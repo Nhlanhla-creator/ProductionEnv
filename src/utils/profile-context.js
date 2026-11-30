@@ -44,12 +44,24 @@ export const setProfileScope = (scope) => {
   window.location.reload()
 }
 
+const getActiveWhiteLabelTenant = () => {
+  if (typeof window === "undefined") return null
+  const params = new URLSearchParams(window.location.search)
+  return params.get("whitelabel") === "true" ? params.get("tenant") : null
+}
+
 const compute = async (user, scope) => {
+  const wlTenant = getActiveWhiteLabelTenant()
+  const effectiveOwnId = wlTenant ? `${wlTenant}__${user.uid}` : user.uid
+
   const own = {
-    profileId: user.uid, ownProfileId: user.uid, companyProfileId: null,
+    profileId: effectiveOwnId, ownProfileId: effectiveOwnId, companyProfileId: null,
     role: "owner", isMember: false, isCmf: false, canSwitch: false, scope: "own",
     companyId: null, companyName: "", accessPermissions: null,
   }
+
+  // White-label tenant sessions stay strictly isolated from main `users` / `companies` collections
+  if (wlTenant) return own
 
   // Facilitator view
   if (sessionStorage.getItem("viewOrigin") === "cmf" && sessionStorage.getItem("viewingSMEId")) {

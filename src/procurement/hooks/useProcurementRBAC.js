@@ -29,7 +29,7 @@ export const BUYER_ROLES = {
     id: "AUDITOR",
     label: "Internal Auditor / Executive Viewer",
     shortLabel: "Auditor / Read-Only",
-    badgeColor: "#6D4C41",
+    badgeColor: "var(--wl-text-muted, #6D4C41)",
     description: "Read-only oversight across all supplier scoring, interactions, stage decisions, and compliance logs.",
   },
 }

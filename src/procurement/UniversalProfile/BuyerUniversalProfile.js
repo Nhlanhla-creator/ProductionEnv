@@ -39,11 +39,10 @@ const SECTIONS = [
   { id: "consent", label: "6. Policy & Consent", icon: Lock, subtitle: "Data Minimisation" },
 ]
 
-export default function BuyerUniversalProfile() {
+export default function BuyerUniversalProfile({ onNextStep = null }) {
   const navigate = useNavigate()
   const [activeSection, setActiveSection] = useState("objectives")
   const [showSummary, setShowSummary] = useState(false)
-  const [initialViewChecked, setInitialViewChecked] = useState(false)
 
   const {
     profile,
@@ -56,15 +55,12 @@ export default function BuyerUniversalProfile() {
     seedCompleteProfile,
   } = useBuyerProfile()
 
-  // Default to summary view if profile is 100% complete; else show edit view
+  // Default/switch to summary view whenever profile reaches 100% completion
   useEffect(() => {
-    if (!loading && !initialViewChecked) {
-      if (stateInfo?.completionPercentage === 100) {
-        setShowSummary(true)
-      }
-      setInitialViewChecked(true)
+    if (!loading && stateInfo?.completionPercentage === 100) {
+      setShowSummary(true)
     }
-  }, [loading, stateInfo?.completionPercentage, initialViewChecked])
+  }, [loading, stateInfo?.completionPercentage])
 
   const currentSectionIndex = SECTIONS.findIndex((s) => s.id === activeSection)
 
@@ -103,8 +99,8 @@ export default function BuyerUniversalProfile() {
       style={{
         padding: "24px 32px",
         minHeight: "100vh",
-        background: "#FAF7F2",
-        color: "#4A352F",
+        background: "var(--wl-bg, #FAF7F2)",
+        color: "var(--wl-primary, #4A352F)",
       }}
     >
       {/* Toast Notification */}
@@ -140,6 +136,7 @@ export default function BuyerUniversalProfile() {
           onEdit={() => setShowSummary(false)}
           onEditSection={handleEditSectionFromSummary}
           onSeed={seedCompleteProfile}
+          onNextStep={onNextStep}
         />
       ) : (
         <>
@@ -147,12 +144,12 @@ export default function BuyerUniversalProfile() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "20px", flexWrap: "wrap", gap: "16px" }}>
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "4px" }}>
-                <Building size={26} color="#4A352F" />
-                <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 700, color: "#4A352F" }}>
+                <Building size={26} color="var(--wl-primary, #4A352F)" />
+                <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                   Procurement Universal Profile
                 </h1>
               </div>
-              <p style={{ margin: 0, fontSize: "0.875rem", color: "#8D6E63", maxWidth: "800px" }}>
+              <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--wl-text-muted, #8D6E63)", maxWidth: "800px" }}>
                 Configure corporate objectives, sourcing demand taxonomy, compliance & accreditation gates, governance roles, and ERP coexistence parameters.
               </p>
             </div>
@@ -164,10 +161,10 @@ export default function BuyerUniversalProfile() {
                 onClick={() => setShowSummary(true)}
                 style={{
                   padding: "9px 16px",
-                  background: "#FAF7F2",
-                  border: "1px solid #4A352F",
+                  background: "var(--wl-bg, #FAF7F2)",
+                  border: "1px solid var(--wl-primary, #4A352F)",
                   borderRadius: "6px",
-                  color: "#4A352F",
+                  color: "var(--wl-primary, #4A352F)",
                   fontSize: "0.825rem",
                   fontWeight: 600,
                   cursor: "pointer",
@@ -182,10 +179,10 @@ export default function BuyerUniversalProfile() {
               {stateInfo.isMatchReady && (
                 <button
                   type="button"
-                  onClick={() => navigate("/procurement/matches")}
+                  onClick={() => (onNextStep ? onNextStep() : navigate("/procurement/matches"))}
                   style={{
                     padding: "9px 16px",
-                    background: "#FAF7F2",
+                    background: "var(--wl-bg, #FAF7F2)",
                     border: "1px solid #2E7D32",
                     borderRadius: "6px",
                     color: "#2E7D32",
@@ -197,7 +194,7 @@ export default function BuyerUniversalProfile() {
                     gap: "6px",
                   }}
                 >
-                  Preferred Suppliers <ArrowRight size={14} />
+                  {onNextStep ? "Next: Visibility Choice" : "Preferred Suppliers"} <ArrowRight size={14} />
                 </button>
               )}
 
@@ -207,10 +204,10 @@ export default function BuyerUniversalProfile() {
                 disabled={saving}
                 style={{
                   padding: "9px 18px",
-                  background: "#4A352F",
+                  background: "var(--wl-primary, #4A352F)",
                   border: "none",
                   borderRadius: "6px",
-                  color: "#FAF7F2",
+                  color: "var(--wl-bg, #FAF7F2)",
                   fontSize: "0.825rem",
                   fontWeight: 600,
                   cursor: "pointer",
@@ -259,15 +256,15 @@ export default function BuyerUniversalProfile() {
                     onClick={() => setActiveSection(section.id)}
                     style={{
                       background: isActive
-                        ? "linear-gradient(135deg, #4A352F, #3E2723)"
+                        ? "linear-gradient(135deg, var(--wl-primary, #4A352F), var(--wl-primary-dark, #3E2723))"
                         : isCompleted
                         ? "#FFFFFF"
-                        : "#FAF7F2",
+                        : "var(--wl-bg, #FAF7F2)",
                       border: isActive
-                        ? "2px solid #3E2723"
+                        ? "2px solid var(--wl-primary-dark, #3E2723)"
                         : isCompleted
                         ? "1.5px solid #2E7D32"
-                        : "1px solid #E8D5C4",
+                        : "1px solid var(--wl-border, #E8D5C4)",
                       borderRadius: "10px",
                       padding: "14px 14px",
                       textAlign: "left",
@@ -289,7 +286,7 @@ export default function BuyerUniversalProfile() {
                             ? "rgba(255,255,255,0.15)"
                             : isCompleted
                             ? "#E8F5E9"
-                            : "#F5F0E1",
+                            : "var(--wl-bg, #F5F0E1)",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -297,7 +294,7 @@ export default function BuyerUniversalProfile() {
                       >
                         <Icon
                           size={15}
-                          color={isActive ? "#FAF7F2" : isCompleted ? "#2E7D32" : "#8D6E63"}
+                          color={isActive ? "var(--wl-bg, #FAF7F2)" : isCompleted ? "#2E7D32" : "var(--wl-text-muted, #8D6E63)"}
                         />
                       </div>
 
@@ -322,7 +319,7 @@ export default function BuyerUniversalProfile() {
                           style={{
                             fontSize: "0.675rem",
                             fontWeight: 600,
-                            color: isActive ? "#D7CCC8" : "#A89482",
+                            color: isActive ? "var(--wl-border, #D7CCC8)" : "var(--wl-text-muted, #A89482)",
                           }}
                         >
                           Pending
@@ -334,7 +331,7 @@ export default function BuyerUniversalProfile() {
                       style={{
                         fontSize: "0.825rem",
                         fontWeight: 700,
-                        color: isActive ? "#FAF7F2" : "#4A352F",
+                        color: isActive ? "var(--wl-bg, #FAF7F2)" : "var(--wl-primary, #4A352F)",
                         lineHeight: "1.2",
                         marginBottom: "2px",
                       }}
@@ -345,7 +342,7 @@ export default function BuyerUniversalProfile() {
                     <div
                       style={{
                         fontSize: "0.7rem",
-                        color: isActive ? "#D7CCC8" : "#8D6E63",
+                        color: isActive ? "var(--wl-border, #D7CCC8)" : "var(--wl-text-muted, #8D6E63)",
                         whiteSpace: "nowrap",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
@@ -363,7 +360,7 @@ export default function BuyerUniversalProfile() {
           <div
             style={{
               background: "#FFFFFF",
-              border: "1px solid #E6D7C3",
+              border: "1px solid var(--wl-border, #E6D7C3)",
               borderRadius: "12px",
               boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
               overflow: "hidden",
@@ -420,8 +417,8 @@ export default function BuyerUniversalProfile() {
             <div
               style={{
                 padding: "16px 28px",
-                borderTop: "1px solid #E8D5C4",
-                background: "#FAF7F2",
+                borderTop: "1px solid var(--wl-border, #E8D5C4)",
+                background: "var(--wl-bg, #FAF7F2)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
@@ -434,9 +431,9 @@ export default function BuyerUniversalProfile() {
                 style={{
                   padding: "8px 16px",
                   background: "#FFFFFF",
-                  border: "1px solid #C8B6A6",
+                  border: "1px solid var(--wl-border, #C8B6A6)",
                   borderRadius: "6px",
-                  color: currentSectionIndex === 0 ? "#BDBDBD" : "#4A352F",
+                  color: currentSectionIndex === 0 ? "#BDBDBD" : "var(--wl-primary, #4A352F)",
                   fontSize: "0.8rem",
                   fontWeight: 600,
                   cursor: currentSectionIndex === 0 ? "not-allowed" : "pointer",
@@ -448,7 +445,7 @@ export default function BuyerUniversalProfile() {
                 <ArrowLeft size={14} /> Previous
               </button>
 
-              <div style={{ fontSize: "0.775rem", color: "#8D6E63" }}>
+              <div style={{ fontSize: "0.775rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                 Section {currentSectionIndex + 1} of {SECTIONS.length}
               </div>
 
@@ -460,9 +457,9 @@ export default function BuyerUniversalProfile() {
                   style={{
                     padding: "8px 16px",
                     background: "#FFFFFF",
-                    border: "1px solid #4A352F",
+                    border: "1px solid var(--wl-primary, #4A352F)",
                     borderRadius: "6px",
-                    color: "#4A352F",
+                    color: "var(--wl-primary, #4A352F)",
                     fontSize: "0.8rem",
                     fontWeight: 600,
                     cursor: "pointer",
@@ -477,10 +474,10 @@ export default function BuyerUniversalProfile() {
                     onClick={handleNextSection}
                     style={{
                       padding: "8px 18px",
-                      background: "#4A352F",
+                      background: "var(--wl-primary, #4A352F)",
                       border: "none",
                       borderRadius: "6px",
-                      color: "#FAF7F2",
+                      color: "var(--wl-bg, #FAF7F2)",
                       fontSize: "0.8rem",
                       fontWeight: 600,
                       cursor: "pointer",

@@ -1,8 +1,9 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { collection, query, where, getDocs, addDoc, updateDoc, doc, serverTimestamp } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
+import { useTenantScope } from "../../context/TenantScopeContext"
 
 const LOCAL_STORAGE_COHORTS_KEY = "procurement_esd_cohorts_v1"
 
@@ -133,13 +134,38 @@ const INITIAL_COHORTS = [
 ]
 
 export function useESDCohorts() {
+  const wl = useTenantScope()
+  const isWL = wl?.isWhiteLabel === true
+  const storageKey = isWL ? wl.localKey("esd_cohorts") : LOCAL_STORAGE_COHORTS_KEY
+
+  // White-label tenants get the demo programmes re-branded to their own fund
+  const seedCohorts = isWL
+    ? INITIAL_COHORTS.map((c) => ({
+        ...c,
+        sponsor: `${wl.brand?.shortName || "Company"} Enterprise & Supplier Development Fund`,
+      }))
+    : INITIAL_COHORTS
+
   const [cohorts, setCohorts] = useState(() => {
     try {
-      const saved = localStorage.getItem(LOCAL_STORAGE_COHORTS_KEY)
+      const saved = localStorage.getItem(storageKey)
       if (saved) return JSON.parse(saved)
     } catch {}
-    return INITIAL_COHORTS
+    return seedCohorts
   })
+
+  // Single persistence path: local cache + (white-label) isolated tenant storage
+  const persistRef = useRef(() => {})
+  persistRef.current = (next) => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next))
+    } catch {}
+    if (isWL) {
+      wl.storage
+        .setDocument("esdCohorts", "all", { cohorts: next }, false)
+        .catch((e) => console.warn("[useESDCohorts] Tenant save failed:", e))
+    }
+  }
 
   const [activeCohortId, setActiveCohortId] = useState("cohort_mining_2026")
   const [loading, setLoading] = useState(false)
@@ -148,16 +174,25 @@ export function useESDCohorts() {
   useEffect(() => {
     const fetchCohorts = async () => {
       const user = auth.currentUser
-      if (!user) return
+      if (!user && !isWL) return
 
       try {
         setLoading(true)
+        if (isWL) {
+          // Isolated tenant storage: whitelabel_tenants/{tenantId}/esdCohorts/all
+          const saved = await wl.storage.getDocument("esdCohorts", "all").catch(() => null)
+          if (Array.isArray(saved?.cohorts) && saved.cohorts.length) {
+            setCohorts(saved.cohorts)
+            localStorage.setItem(storageKey, JSON.stringify(saved.cohorts))
+          }
+          return
+        }
         const q = query(collection(db, "esdCohorts"))
         const snap = await getDocs(q).catch(() => null)
         if (snap && !snap.empty) {
           const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
           setCohorts(list)
-          localStorage.setItem(LOCAL_STORAGE_COHORTS_KEY, JSON.stringify(list))
+          localStorage.setItem(storageKey, JSON.stringify(list))
         }
       } catch (err) {
         console.warn("[useESDCohorts] Remote fetch fallback to local:", err)
@@ -183,7 +218,7 @@ export function useESDCohorts() {
     setCohorts((prev) => {
       const next = [newCohort, ...prev]
       try {
-        localStorage.setItem(LOCAL_STORAGE_COHORTS_KEY, JSON.stringify(next))
+        persistRef.current(next)
       } catch {}
       return next
     })
@@ -218,7 +253,7 @@ export function useESDCohorts() {
         return c
       })
       try {
-        localStorage.setItem(LOCAL_STORAGE_COHORTS_KEY, JSON.stringify(next))
+        persistRef.current(next)
       } catch {}
       return next
     })
@@ -250,7 +285,7 @@ export function useESDCohorts() {
         return c
       })
       try {
-        localStorage.setItem(LOCAL_STORAGE_COHORTS_KEY, JSON.stringify(next))
+        persistRef.current(next)
       } catch {}
       return next
     })
@@ -276,7 +311,7 @@ export function useESDCohorts() {
         return c
       })
       try {
-        localStorage.setItem(LOCAL_STORAGE_COHORTS_KEY, JSON.stringify(next))
+        persistRef.current(next)
       } catch {}
       return next
     })
@@ -304,7 +339,7 @@ export function useESDCohorts() {
         return c
       })
       try {
-        localStorage.setItem(LOCAL_STORAGE_COHORTS_KEY, JSON.stringify(next))
+        persistRef.current(next)
       } catch {}
       return next
     })
@@ -320,7 +355,7 @@ export function useESDCohorts() {
         return c
       })
       try {
-        localStorage.setItem(LOCAL_STORAGE_COHORTS_KEY, JSON.stringify(next))
+        persistRef.current(next)
       } catch {}
       return next
     })

@@ -44,9 +44,9 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
     width: "100%",
     padding: "9px 12px",
     borderRadius: "6px",
-    border: "1px solid #C8B6A6",
+    border: "1px solid var(--wl-border, #C8B6A6)",
     fontSize: "0.85rem",
-    color: "#4A352F",
+    color: "var(--wl-primary, #4A352F)",
     background: "#FFFFFF",
     boxSizing: "border-box",
     outline: "none",
@@ -56,7 +56,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
     display: "block",
     fontSize: "0.775rem",
     fontWeight: 600,
-    color: "#5D4037",
+    color: "var(--wl-primary, #5D4037)",
     marginBottom: "5px",
   }
 
@@ -83,7 +83,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
           width: "100%",
           maxWidth: "600px",
           maxHeight: "90vh",
-          backgroundColor: "#FAF7F2",
+          backgroundColor: "var(--wl-bg, #FAF7F2)",
           borderRadius: "12px",
           boxShadow: "0 24px 48px rgba(0,0,0,0.25)",
           overflow: "hidden",
@@ -96,8 +96,8 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
         <div
           style={{
             padding: "16px 24px",
-            background: "#4A352F",
-            color: "#FAF7F2",
+            background: "var(--wl-primary, #4A352F)",
+            color: "var(--wl-bg, #FAF7F2)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -106,10 +106,10 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <Layers size={20} color="#D4AF37" />
             <div>
-              <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "#FAF7F2" }}>
+              <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "var(--wl-bg, #FAF7F2)" }}>
                 Create Enterprise Development Cohort
               </h3>
-              <div style={{ fontSize: "0.75rem", color: "#D7CCC8", marginTop: "2px" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
                 Structured multi-supplier development and readiness accelerator
               </div>
             </div>
@@ -127,7 +127,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
               alignItems: "center",
               justifyContent: "center",
               cursor: "pointer",
-              color: "#FAF7F2",
+              color: "var(--wl-bg, #FAF7F2)",
             }}
           >
             <X size={16} />
@@ -152,16 +152,16 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
                   style={{
                     padding: "10px",
                     borderRadius: "8px",
-                    border: programType === t.id ? "2px solid #4A352F" : "1px solid #C8B6A6",
-                    background: programType === t.id ? "#FAF7F2" : "#FFFFFF",
+                    border: programType === t.id ? "2px solid var(--wl-primary, #4A352F)" : "1px solid var(--wl-border, #C8B6A6)",
+                    background: programType === t.id ? "var(--wl-bg, #FAF7F2)" : "#FFFFFF",
                     textAlign: "left",
                     cursor: "pointer",
                     transition: "all 0.15s ease",
                   }}
                 >
-                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#4A352F" }}>{t.id}</div>
-                  <div style={{ fontSize: "0.725rem", fontWeight: 600, color: "#6D4C41", marginTop: "2px" }}>{t.label}</div>
-                  <div style={{ fontSize: "0.68rem", color: "#8D6E63", marginTop: "4px", lineHeight: "1.2" }}>{t.desc}</div>
+                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>{t.id}</div>
+                  <div style={{ fontSize: "0.725rem", fontWeight: 600, color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>{t.label}</div>
+                  <div style={{ fontSize: "0.68rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px", lineHeight: "1.2" }}>{t.desc}</div>
                 </button>
               ))}
             </div>
@@ -278,16 +278,16 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
           </div>
 
           {/* Actions */}
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", paddingTop: "8px", borderTop: "1px solid #E8D5C4" }}>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", paddingTop: "8px", borderTop: "1px solid var(--wl-border, #E8D5C4)" }}>
             <button
               type="button"
               onClick={onClose}
               style={{
                 padding: "8px 16px",
                 background: "#FFFFFF",
-                border: "1px solid #C8B6A6",
+                border: "1px solid var(--wl-border, #C8B6A6)",
                 borderRadius: "6px",
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 fontSize: "0.825rem",
                 fontWeight: 600,
                 cursor: "pointer",
@@ -300,10 +300,10 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
               type="submit"
               style={{
                 padding: "8px 20px",
-                background: "#4A352F",
+                background: "var(--wl-primary, #4A352F)",
                 border: "none",
                 borderRadius: "6px",
-                color: "#FAF7F2",
+                color: "var(--wl-bg, #FAF7F2)",
                 fontSize: "0.825rem",
                 fontWeight: 600,
                 cursor: "pointer",

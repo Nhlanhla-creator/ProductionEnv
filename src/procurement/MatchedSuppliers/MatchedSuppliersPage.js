@@ -94,8 +94,8 @@ export default function MatchedSuppliersPage() {
       style={{
         padding: "24px 32px",
         minHeight: "100vh",
-        background: "#FAF7F2",
-        color: "#4A352F",
+        background: "var(--wl-bg, #FAF7F2)",
+        color: "var(--wl-primary, #4A352F)",
       }}
     >
       {/* Toast Notification */}
@@ -106,7 +106,7 @@ export default function MatchedSuppliersPage() {
             bottom: "24px",
             right: "24px",
             zIndex: 1200,
-            background: notification.type === "success" ? "#2E7D32" : "#4A352F",
+            background: notification.type === "success" ? "#2E7D32" : "var(--wl-primary, #4A352F)",
             color: "#FFFFFF",
             padding: "12px 20px",
             borderRadius: "8px",
@@ -127,12 +127,12 @@ export default function MatchedSuppliersPage() {
       {/* Page Header */}
       <div style={{ marginBottom: "20px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "4px" }}>
-          <FolderCheck size={28} color="#4A352F" />
-          <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 700, color: "#4A352F" }}>
+          <FolderCheck size={28} color="var(--wl-primary, #4A352F)" />
+          <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
             Preferred Suppliers
           </h1>
         </div>
-        <p style={{ margin: 0, fontSize: "0.875rem", color: "#8D6E63", maxWidth: "800px" }}>
+        <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--wl-text-muted, #8D6E63)", maxWidth: "800px" }}>
           Identify pre-qualified suppliers meeting enterprise passport, statutory compliance, and BIG score standards. Search Preferred Suppliers first, or extend discovery to the full directory.
         </p>
       </div>
@@ -143,7 +143,7 @@ export default function MatchedSuppliersPage() {
           display: "flex",
           gap: "8px",
           marginBottom: "20px",
-          borderBottom: "1px solid #E8D5C4",
+          borderBottom: "1px solid var(--wl-border, #E8D5C4)",
           paddingBottom: "12px",
         }}
       >
@@ -154,8 +154,8 @@ export default function MatchedSuppliersPage() {
             padding: "10px 20px",
             borderRadius: "6px",
             border: "none",
-            background: directoryTab === "preferred" ? "#4A352F" : "#FFFFFF",
-            color: directoryTab === "preferred" ? "#FAF7F2" : "#5D4037",
+            background: directoryTab === "preferred" ? "var(--wl-primary, #4A352F)" : "#FFFFFF",
+            color: directoryTab === "preferred" ? "var(--wl-bg, #FAF7F2)" : "var(--wl-primary, #5D4037)",
             fontSize: "0.85rem",
             fontWeight: 700,
             cursor: "pointer",
@@ -163,7 +163,7 @@ export default function MatchedSuppliersPage() {
             alignItems: "center",
             gap: "8px",
             boxShadow: directoryTab === "preferred" ? "0 2px 6px rgba(74,53,47,0.2)" : "0 1px 3px rgba(0,0,0,0.05)",
-            border: directoryTab === "preferred" ? "none" : "1px solid #E6D7C3",
+            border: directoryTab === "preferred" ? "none" : "1px solid var(--wl-border, #E6D7C3)",
           }}
         >
           <ShieldCheck size={16} color={directoryTab === "preferred" ? "#4CAF50" : "#2E7D32"} />
@@ -177,8 +177,8 @@ export default function MatchedSuppliersPage() {
             padding: "10px 20px",
             borderRadius: "6px",
             border: "none",
-            background: directoryTab === "directory" ? "#4A352F" : "#FFFFFF",
-            color: directoryTab === "directory" ? "#FAF7F2" : "#5D4037",
+            background: directoryTab === "directory" ? "var(--wl-primary, #4A352F)" : "#FFFFFF",
+            color: directoryTab === "directory" ? "var(--wl-bg, #FAF7F2)" : "var(--wl-primary, #5D4037)",
             fontSize: "0.85rem",
             fontWeight: 700,
             cursor: "pointer",
@@ -186,10 +186,10 @@ export default function MatchedSuppliersPage() {
             alignItems: "center",
             gap: "8px",
             boxShadow: directoryTab === "directory" ? "0 2px 6px rgba(74,53,47,0.2)" : "0 1px 3px rgba(0,0,0,0.05)",
-            border: directoryTab === "directory" ? "none" : "1px solid #E6D7C3",
+            border: directoryTab === "directory" ? "none" : "1px solid var(--wl-border, #E6D7C3)",
           }}
         >
-          <Building size={16} color={directoryTab === "directory" ? "#FAF7F2" : "#8D6E63"} />
+          <Building size={16} color={directoryTab === "directory" ? "var(--wl-bg, #FAF7F2)" : "var(--wl-text-muted, #8D6E63)"} />
           Full Supplier Directory ({totalMatches})
         </button>
       </div>
@@ -207,19 +207,19 @@ export default function MatchedSuppliersPage() {
         <div
           style={{
             background: "#FFFFFF",
-            border: "1px solid #E6D7C3",
+            border: "1px solid var(--wl-border, #E6D7C3)",
             borderRadius: "10px",
             padding: "16px 20px",
             boxShadow: "0 2px 6px rgba(0,0,0,0.03)",
           }}
         >
-          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#8D6E63", textTransform: "uppercase" }}>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
             {directoryTab === "preferred" ? "Preferred Suppliers" : "Total Directory Suppliers"}
           </div>
-          <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#4A352F", marginTop: "4px" }}>
+          <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)", marginTop: "4px" }}>
             {loading ? "..." : displayedSuppliers.length}
           </div>
-          <div style={{ fontSize: "0.725rem", color: "#A89482", marginTop: "2px" }}>
+          <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
             {directoryTab === "preferred" ? "Active Green Passport verified" : "Canonical supplier database"}
           </div>
         </div>
@@ -228,19 +228,19 @@ export default function MatchedSuppliersPage() {
         <div
           style={{
             background: "#FFFFFF",
-            border: "1px solid #E6D7C3",
+            border: "1px solid var(--wl-border, #E6D7C3)",
             borderRadius: "10px",
             padding: "16px 20px",
             boxShadow: "0 2px 6px rgba(0,0,0,0.03)",
           }}
         >
-          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#8D6E63", textTransform: "uppercase" }}>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
             High Alignment (≥75%)
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#2E7D32", marginTop: "4px" }}>
             {loading ? "..." : strongMatches}
           </div>
-          <div style={{ fontSize: "0.725rem", color: "#A89482", marginTop: "2px" }}>
+          <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
             Optimal category & criteria fit
           </div>
         </div>
@@ -249,19 +249,19 @@ export default function MatchedSuppliersPage() {
         <div
           style={{
             background: "#FFFFFF",
-            border: "1px solid #E6D7C3",
+            border: "1px solid var(--wl-border, #E6D7C3)",
             borderRadius: "10px",
             padding: "16px 20px",
             boxShadow: "0 2px 6px rgba(0,0,0,0.03)",
           }}
         >
-          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#8D6E63", textTransform: "uppercase" }}>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
             Passport Active
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#1565C0", marginTop: "4px" }}>
             {loading ? "..." : passportActive}
           </div>
-          <div style={{ fontSize: "0.725rem", color: "#A89482", marginTop: "2px" }}>
+          <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
             Verified statutory compliance
           </div>
         </div>
@@ -270,19 +270,19 @@ export default function MatchedSuppliersPage() {
         <div
           style={{
             background: "#FFFFFF",
-            border: "1px solid #E6D7C3",
+            border: "1px solid var(--wl-border, #E6D7C3)",
             borderRadius: "10px",
             padding: "16px 20px",
             boxShadow: "0 2px 6px rgba(0,0,0,0.03)",
           }}
         >
-          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#8D6E63", textTransform: "uppercase" }}>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
             Readiness Gaps Identified
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#E65100", marginTop: "4px" }}>
             {loading ? "..." : criticalGapsCount}
           </div>
-          <div style={{ fontSize: "0.725rem", color: "#A89482", marginTop: "2px" }}>
+          <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
             Candidates for ESD Cohort support
           </div>
         </div>

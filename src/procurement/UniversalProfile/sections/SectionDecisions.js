@@ -21,9 +21,9 @@ export default function SectionDecisions({ data = {}, onChange }) {
     width: "100%",
     padding: "9px 12px",
     borderRadius: "6px",
-    border: "1px solid #C8B6A6",
+    border: "1px solid var(--wl-border, #C8B6A6)",
     fontSize: "0.85rem",
-    color: "#4A352F",
+    color: "var(--wl-primary, #4A352F)",
     background: "#FFFFFF",
     boxSizing: "border-box",
     outline: "none",
@@ -33,17 +33,17 @@ export default function SectionDecisions({ data = {}, onChange }) {
     display: "block",
     fontSize: "0.775rem",
     fontWeight: 600,
-    color: "#5D4037",
+    color: "var(--wl-primary, #5D4037)",
     marginBottom: "5px",
   }
 
   return (
     <div>
       <div style={{ marginBottom: "20px" }}>
-        <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", fontWeight: 700, color: "#4A352F" }}>
+        <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           Decision Process, Roles & Approval Thresholds
         </h4>
-        <p style={{ margin: 0, fontSize: "0.825rem", color: "#8D6E63" }}>
+        <p style={{ margin: 0, fontSize: "0.825rem", color: "var(--wl-text-muted, #8D6E63)" }}>
           Configure governance roles, approval thresholds, and sign-off delegations across procurement workflows.
         </p>
       </div>
@@ -59,7 +59,7 @@ export default function SectionDecisions({ data = {}, onChange }) {
             onChange={(e) => handleChange("approverRole", e.target.value)}
             style={inputStyle}
           />
-          <div style={{ fontSize: "0.725rem", color: "#8D6E63", marginTop: "4px" }}>
+          <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
             Authorized to record stage-specific decisions, conditional waivers, and buyer outcomes.
           </div>
         </div>
@@ -105,13 +105,13 @@ export default function SectionDecisions({ data = {}, onChange }) {
       {/* Governed Workflow Stages */}
       <div
         style={{
-          background: "#FAF7F2",
-          border: "1px solid #E8D5C4",
+          background: "var(--wl-bg, #FAF7F2)",
+          border: "1px solid var(--wl-border, #E8D5C4)",
           borderRadius: "8px",
           padding: "16px",
         }}
       >
-        <h5 style={{ margin: "0 0 10px 0", fontSize: "0.85rem", fontWeight: 700, color: "#4A352F" }}>
+        <h5 style={{ margin: "0 0 10px 0", fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           Active Procurement Approval Journey
         </h5>
 
@@ -121,7 +121,7 @@ export default function SectionDecisions({ data = {}, onChange }) {
               key={stg.id}
               style={{
                 background: "#FFFFFF",
-                border: "1px solid #E6D7C3",
+                border: "1px solid var(--wl-border, #E6D7C3)",
                 borderRadius: "6px",
                 padding: "10px 14px",
                 display: "flex",
@@ -129,13 +129,13 @@ export default function SectionDecisions({ data = {}, onChange }) {
                 alignItems: "center",
               }}
             >
-              <div style={{ fontSize: "0.8rem", fontWeight: 600, color: "#4A352F" }}>
+              <div style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
                 {stg.label}
               </div>
               <span
                 style={{
-                  background: "#F5F0E1",
-                  color: "#5D4037",
+                  background: "var(--wl-bg, #F5F0E1)",
+                  color: "var(--wl-primary, #5D4037)",
                   fontSize: "0.725rem",
                   fontWeight: 500,
                   padding: "3px 8px",

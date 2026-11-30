@@ -81,9 +81,9 @@ export default function StageDecisionModal({
     width: "100%",
     padding: "9px 12px",
     borderRadius: "6px",
-    border: "1px solid #C8B6A6",
+    border: "1px solid var(--wl-border, #C8B6A6)",
     fontSize: "0.85rem",
-    color: "#4A352F",
+    color: "var(--wl-primary, #4A352F)",
     background: "#FFFFFF",
     boxSizing: "border-box",
     outline: "none",
@@ -93,7 +93,7 @@ export default function StageDecisionModal({
     display: "block",
     fontSize: "0.775rem",
     fontWeight: 600,
-    color: "#5D4037",
+    color: "var(--wl-primary, #5D4037)",
     marginBottom: "5px",
   }
 
@@ -122,7 +122,7 @@ export default function StageDecisionModal({
           width: "100%",
           maxWidth: "660px",
           maxHeight: "92vh",
-          backgroundColor: "#FAF7F2",
+          backgroundColor: "var(--wl-bg, #FAF7F2)",
           borderRadius: "12px",
           boxShadow: "0 24px 48px rgba(0,0,0,0.25)",
           overflow: "hidden",
@@ -135,8 +135,8 @@ export default function StageDecisionModal({
         <div
           style={{
             padding: "16px 24px",
-            background: "#4A352F",
-            color: "#FAF7F2",
+            background: "var(--wl-primary, #4A352F)",
+            color: "var(--wl-bg, #FAF7F2)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -145,10 +145,10 @@ export default function StageDecisionModal({
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <FileCheck size={20} color="#D4AF37" />
             <div>
-              <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "#FAF7F2" }}>
+              <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "var(--wl-bg, #FAF7F2)" }}>
                 Auditable Stage-Gate Governance Decision
               </h3>
-              <div style={{ fontSize: "0.75rem", color: "#D7CCC8", marginTop: "2px" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
                 Target: <strong>{supplier.name}</strong> · Category: {supplier.offeringCategory || "General"}
               </div>
             </div>
@@ -166,7 +166,7 @@ export default function StageDecisionModal({
               alignItems: "center",
               justifyContent: "center",
               cursor: "pointer",
-              color: "#FAF7F2",
+              color: "var(--wl-bg, #FAF7F2)",
             }}
           >
             <X size={16} />
@@ -179,7 +179,7 @@ export default function StageDecisionModal({
           <div
             style={{
               background: "#FFFFFF",
-              border: "1px solid #E6D7C3",
+              border: "1px solid var(--wl-border, #E6D7C3)",
               borderRadius: "8px",
               padding: "12px 16px",
               marginBottom: "16px",
@@ -189,16 +189,16 @@ export default function StageDecisionModal({
             }}
           >
             <div>
-              <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#4A352F" }}>
+              <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                 {supplier.name}
               </div>
-              <div style={{ fontSize: "0.75rem", color: "#8D6E63", marginTop: "2px" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "2px" }}>
                 {supplier.location} · B-BBEE: {supplier.bbbeeLevel} · Turnover: {supplier.turnoverBracket || "QSE"}
               </div>
             </div>
 
             <div style={{ textAlign: "right" }}>
-              <div style={{ fontSize: "1rem", fontWeight: 800, color: "#4A352F" }}>
+              <div style={{ fontSize: "1rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
                 BIG Score: {supplier.bigScore || 50}/100
               </div>
               <div style={{ fontSize: "0.725rem", color: "#2E7D32", fontWeight: 600 }}>
@@ -234,7 +234,7 @@ export default function StageDecisionModal({
                     style={{
                       padding: "10px 12px",
                       borderRadius: "8px",
-                      border: isSelected ? `2px solid ${o.color}` : "1px solid #D7CCC8",
+                      border: isSelected ? `2px solid ${o.color}` : "1px solid var(--wl-border, #D7CCC8)",
                       background: isSelected ? o.bg : "#FFFFFF",
                       cursor: "pointer",
                       textAlign: "center",
@@ -244,7 +244,7 @@ export default function StageDecisionModal({
                     <div style={{ fontSize: "0.8rem", fontWeight: 700, color: o.color }}>
                       {o.id}
                     </div>
-                    <div style={{ fontSize: "0.68rem", color: "#6D4C41", marginTop: "2px" }}>
+                    <div style={{ fontSize: "0.68rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>
                       {o.id === "Approved" ? "Gate Cleared" : o.id === "Conditional" ? "Remediation" : "Discontinued"}
                     </div>
                   </div>
@@ -288,7 +288,7 @@ export default function StageDecisionModal({
                 style={{ ...inputStyle, borderColor: "#D4AF37", resize: "vertical" }}
                 required
               />
-              <div style={{ fontSize: "0.72rem", color: "#8D6E63", marginTop: "3px" }}>
+              <div style={{ fontSize: "0.72rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "3px" }}>
                 These mandatory requirements must be verified before progressing to contract award.
               </div>
             </div>
@@ -321,22 +321,22 @@ export default function StageDecisionModal({
               style={{ ...inputStyle, resize: "vertical" }}
               required
             />
-            <div style={{ fontSize: "0.72rem", color: "#8D6E63", marginTop: "3px" }}>
+            <div style={{ fontSize: "0.72rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "3px" }}>
               Logged permanently in the compliance audit trail for statutory and tender review.
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", paddingTop: "8px", borderTop: "1px solid #E8D5C4" }}>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", paddingTop: "8px", borderTop: "1px solid var(--wl-border, #E8D5C4)" }}>
             <button
               type="button"
               onClick={onClose}
               style={{
                 padding: "8px 16px",
                 background: "#FFFFFF",
-                border: "1px solid #C8B6A6",
+                border: "1px solid var(--wl-border, #C8B6A6)",
                 borderRadius: "6px",
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 fontSize: "0.825rem",
                 fontWeight: 600,
                 cursor: "pointer",
@@ -352,7 +352,7 @@ export default function StageDecisionModal({
                 background: selectedOutcomeConfig.color,
                 border: "none",
                 borderRadius: "6px",
-                color: "#FAF7F2",
+                color: "var(--wl-bg, #FAF7F2)",
                 fontSize: "0.825rem",
                 fontWeight: 600,
                 cursor: "pointer",

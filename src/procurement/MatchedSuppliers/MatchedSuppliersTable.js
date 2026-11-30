@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from "react"
 import { createPortal } from "react-dom"
+import { useTenantScope } from "../../context/TenantScopeContext"
 import {
   Search,
   Filter,
@@ -70,15 +71,15 @@ const HeaderInfoTooltip = ({ text }) => {
       onMouseLeave={() => setRect(null)}
       style={{ display: "inline-flex", cursor: "help", marginLeft: "2px" }}
     >
-      <Info size={12} style={{ color: "#D9C7B8", opacity: 0.8 }} />
+      <Info size={12} style={{ color: "var(--wl-border, #D9C7B8)", opacity: 0.8 }} />
       {rect && (
         <PopupPortal>
           <div
             style={{
               position: "fixed",
               zIndex: 1200,
-              background: "#4A352F",
-              color: "#FAF7F2",
+              background: "var(--wl-primary, #4A352F)",
+              color: "var(--wl-bg, #FAF7F2)",
               fontSize: "0.75rem",
               borderRadius: "8px",
               padding: "8px 12px",
@@ -123,7 +124,7 @@ const SortTrigger = ({ colKey, sortField, sortAsc, onSort }) => {
         justifyContent: "center",
         width: 18,
         height: 18,
-        color: isActive ? "#E6D7C3" : "#C8B6A6",
+        color: isActive ? "var(--wl-border, #E6D7C3)" : "var(--wl-border, #C8B6A6)",
         opacity: isActive ? 1 : 0.65,
       }}
       title={isActive ? (sortAsc ? "Sort descending" : "Clear sort") : "Sort ascending"}
@@ -151,8 +152,8 @@ function BigScoreGauge({ score }) {
   let label = "Strong"
 
   if (isPending) {
-    color = "#8D6E63"
-    bgColor = "#F5F0E1"
+    color = "var(--wl-text-muted, #8D6E63)"
+    bgColor = "var(--wl-bg, #F5F0E1)"
     label = "Pending"
   } else if (numericScore < 50) {
     color = "#E53935"
@@ -198,7 +199,7 @@ function BigScoreGauge({ score }) {
             cy="20"
             r={radius}
             fill="none"
-            stroke="#E8DFD8"
+            stroke="var(--wl-border, #E8DFD8)"
             strokeWidth="3.5"
           />
           {!isPending && validScore > 0 && (
@@ -277,7 +278,7 @@ function RequirementFitCell({ fit, onClick }) {
         userSelect: "none",
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.background = "#F2EAE1"
+        e.currentTarget.style.background = "var(--wl-bg, #F2EAE1)"
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.background = "transparent"
@@ -303,7 +304,7 @@ function RequirementFitCell({ fit, onClick }) {
         </span>
         <HelpCircle
           size={13}
-          color="#8D6E63"
+          color="var(--wl-text-muted, #8D6E63)"
           style={{ opacity: 0.85 }}
         />
       </div>
@@ -313,7 +314,7 @@ function RequirementFitCell({ fit, onClick }) {
           width: "88px",
           height: "4px",
           borderRadius: "3px",
-          background: "#E8DFD8",
+          background: "var(--wl-border, #E8DFD8)",
           overflow: "hidden",
         }}
       >
@@ -346,6 +347,11 @@ export default function MatchedSuppliersTable({
   onExtendSearch,
   isPreferredTab = false,
 }) {
+  // White-label sub-feature flags (always on inside BIG Marketplace)
+  const wl = useTenantScope()
+  const showRFI = !wl?.isWhiteLabel || wl.isWidgetEnabled("rfiButton")
+  const showInspect = !wl?.isWhiteLabel || wl.isWidgetEnabled("inspectButton")
+
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [selectedBBBEE, setSelectedBBBEE] = useState("all")
@@ -495,7 +501,7 @@ export default function MatchedSuppliersTable({
         cursor: "col-resize",
         userSelect: "none",
         zIndex: 10,
-        backgroundColor: resizingColumn === colKey ? "#A67C52" : "transparent",
+        backgroundColor: resizingColumn === colKey ? "var(--wl-accent, #A67C52)" : "transparent",
       }}
     />
   )
@@ -675,8 +681,8 @@ export default function MatchedSuppliersTable({
           <td key={colKey} style={baseStyle}>
             <span
               style={{
-                background: "#F5F0E1",
-                color: "#5D4037",
+                background: "var(--wl-bg, #F5F0E1)",
+                color: "var(--wl-primary, #5D4037)",
                 padding: "3px 8px",
                 borderRadius: "4px",
                 fontSize: "0.75rem",
@@ -691,14 +697,14 @@ export default function MatchedSuppliersTable({
 
       case "location":
         return (
-          <td key={colKey} style={{ ...baseStyle, fontSize: "0.8rem", color: "#5D4037" }}>
+          <td key={colKey} style={{ ...baseStyle, fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)" }}>
             {supplier.location}
           </td>
         )
 
       case "bbbeeLevel":
         return (
-          <td key={colKey} style={{ ...baseStyle, fontSize: "0.8rem", fontWeight: 500, color: "#4A352F" }}>
+          <td key={colKey} style={{ ...baseStyle, fontSize: "0.8rem", fontWeight: 500, color: "var(--wl-primary, #4A352F)" }}>
             {supplier.bbbeeLevel}
           </td>
         )
@@ -724,7 +730,7 @@ export default function MatchedSuppliersTable({
                 transition: "background 0.15s ease",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = "#F2EAE1"
+                e.currentTarget.style.background = "var(--wl-bg, #F2EAE1)"
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.background = "transparent"
@@ -769,7 +775,7 @@ export default function MatchedSuppliersTable({
                 transition: "background 0.15s ease",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = "#F2EAE1"
+                e.currentTarget.style.background = "var(--wl-bg, #F2EAE1)"
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.background = "transparent"
@@ -797,7 +803,7 @@ export default function MatchedSuppliersTable({
               >
                 {supplier.passportLabel || supplier.passportStatus || "Pending"}
               </span>
-              <span style={{ fontSize: "0.7rem", color: "#8D6E63" }}>
+              <span style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                 {supplier.verifiedCoverage ?? 80}% verified • {supplier.criticalGaps?.length || 0} gap{supplier.criticalGaps?.length === 1 ? "" : "s"}
               </span>
             </div>
@@ -806,21 +812,21 @@ export default function MatchedSuppliersTable({
 
       case "capacity":
         return (
-          <td key={colKey} style={{ ...baseStyle, fontSize: "0.75rem", color: "#5D4037" }}>
+          <td key={colKey} style={{ ...baseStyle, fontSize: "0.75rem", color: "var(--wl-primary, #5D4037)" }}>
             {supplier.capacity || "-"}
           </td>
         )
 
       case "ownershipProfile":
         return (
-          <td key={colKey} style={{ ...baseStyle, fontSize: "0.75rem", color: "#5D4037" }}>
+          <td key={colKey} style={{ ...baseStyle, fontSize: "0.75rem", color: "var(--wl-primary, #5D4037)" }}>
             {supplier.ownershipProfile || "-"}
           </td>
         )
 
       case "lastUpdated":
         return (
-          <td key={colKey} style={{ ...baseStyle, fontSize: "0.75rem", color: "#8D6E63" }}>
+          <td key={colKey} style={{ ...baseStyle, fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>
             {supplier.lastUpdated ? new Date(supplier.lastUpdated).toLocaleDateString() : "-"}
           </td>
         )
@@ -835,8 +841,8 @@ export default function MatchedSuppliersTable({
       {/* Table Toolbar */}
       <div
         style={{
-          background: "#FAF7F2",
-          border: "1px solid #E6D7C3",
+          background: "var(--wl-bg, #FAF7F2)",
+          border: "1px solid var(--wl-border, #E6D7C3)",
           borderRadius: "10px",
           padding: "16px 20px",
           marginBottom: "16px",
@@ -849,7 +855,7 @@ export default function MatchedSuppliersTable({
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
           {/* Search box */}
           <div style={{ position: "relative", minWidth: "280px", flex: 1, maxWidth: "420px" }}>
-            <Search size={16} color="#8D6E63" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)" }} />
+            <Search size={16} color="var(--wl-text-muted, #8D6E63)" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)" }} />
             <input
               type="text"
               placeholder="Search by supplier name, category, or location..."
@@ -859,10 +865,10 @@ export default function MatchedSuppliersTable({
                 width: "100%",
                 padding: "9px 12px 9px 36px",
                 borderRadius: "6px",
-                border: "1px solid #C8B6A6",
+                border: "1px solid var(--wl-border, #C8B6A6)",
                 background: "#FFFFFF",
                 fontSize: "0.85rem",
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 outline: "none",
                 boxSizing: "border-box",
               }}
@@ -877,7 +883,7 @@ export default function MatchedSuppliersTable({
                   transform: "translateY(-50%)",
                   background: "none",
                   border: "none",
-                  color: "#8D6E63",
+                  color: "var(--wl-text-muted, #8D6E63)",
                   cursor: "pointer",
                   fontSize: "0.85rem",
                 }}
@@ -897,10 +903,10 @@ export default function MatchedSuppliersTable({
                 }}
                 style={{
                   padding: "8px 14px",
-                  background: "#4A352F",
+                  background: "var(--wl-primary, #4A352F)",
                   border: "none",
                   borderRadius: "6px",
-                  color: "#FAF7F2",
+                  color: "var(--wl-bg, #FAF7F2)",
                   fontSize: "0.8rem",
                   fontWeight: 600,
                   cursor: "pointer",
@@ -915,15 +921,15 @@ export default function MatchedSuppliersTable({
             )}
 
             {/* Density Toggle */}
-            <div style={{ display: "flex", border: "1px solid #C8B6A6", borderRadius: "6px", overflow: "hidden", background: "#FFFFFF" }}>
+            <div style={{ display: "flex", border: "1px solid var(--wl-border, #C8B6A6)", borderRadius: "6px", overflow: "hidden", background: "#FFFFFF" }}>
               {["compact", "comfortable", "spacious"].map((d) => (
                 <button
                   key={d}
                   onClick={() => setDensity(d)}
                   style={{
                     padding: "6px 10px",
-                    background: density === d ? "#7D5A50" : "transparent",
-                    color: density === d ? "#FAF7F2" : "#6D4C41",
+                    background: density === d ? "var(--wl-text-muted, #7D5A50)" : "transparent",
+                    color: density === d ? "var(--wl-bg, #FAF7F2)" : "var(--wl-text-muted, #6D4C41)",
                     border: "none",
                     fontSize: "0.725rem",
                     cursor: "pointer",
@@ -942,9 +948,9 @@ export default function MatchedSuppliersTable({
                 style={{
                   padding: "7px 12px",
                   background: "#FFFFFF",
-                  border: "1px solid #C8B6A6",
+                  border: "1px solid var(--wl-border, #C8B6A6)",
                   borderRadius: "6px",
-                  color: "#4A352F",
+                  color: "var(--wl-primary, #4A352F)",
                   fontSize: "0.8rem",
                   fontWeight: 500,
                   cursor: "pointer",
@@ -964,7 +970,7 @@ export default function MatchedSuppliersTable({
                     top: "100%",
                     marginTop: "6px",
                     background: "#FFFFFF",
-                    border: "1px solid #E6D7C3",
+                    border: "1px solid var(--wl-border, #E6D7C3)",
                     borderRadius: "8px",
                     padding: "12px",
                     boxShadow: "0 6px 18px rgba(0,0,0,0.15)",
@@ -972,7 +978,7 @@ export default function MatchedSuppliersTable({
                     width: "220px",
                   }}
                 >
-                  <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#4A352F", marginBottom: "8px" }}>
+                  <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginBottom: "8px" }}>
                     Configure Visible Columns
                   </div>
                   {columnOrder.map((colKey) => {
@@ -986,7 +992,7 @@ export default function MatchedSuppliersTable({
                           alignItems: "center",
                           gap: "8px",
                           fontSize: "0.75rem",
-                          color: "#5D4037",
+                          color: "var(--wl-primary, #5D4037)",
                           padding: "4px 0",
                           cursor: "pointer",
                         }}
@@ -1010,9 +1016,9 @@ export default function MatchedSuppliersTable({
               style={{
                 padding: "7px 12px",
                 background: "transparent",
-                border: "1px solid #E6D7C3",
+                border: "1px solid var(--wl-border, #E6D7C3)",
                 borderRadius: "6px",
-                color: "#8D6E63",
+                color: "var(--wl-text-muted, #8D6E63)",
                 fontSize: "0.8rem",
                 cursor: "pointer",
                 display: "flex",
@@ -1027,7 +1033,7 @@ export default function MatchedSuppliersTable({
 
         {/* Bottom Row: Filter Dropdowns */}
         <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
-          <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "#6D4C41", textTransform: "uppercase" }}>
+          <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #6D4C41)", textTransform: "uppercase" }}>
             Filter By:
           </span>
 
@@ -1037,10 +1043,10 @@ export default function MatchedSuppliersTable({
             style={{
               padding: "6px 10px",
               borderRadius: "6px",
-              border: "1px solid #C8B6A6",
+              border: "1px solid var(--wl-border, #C8B6A6)",
               background: "#FFFFFF",
               fontSize: "0.775rem",
-              color: "#4A352F",
+              color: "var(--wl-primary, #4A352F)",
             }}
           >
             <option value="all">All Categories ({availableCategories.length})</option>
@@ -1055,10 +1061,10 @@ export default function MatchedSuppliersTable({
             style={{
               padding: "6px 10px",
               borderRadius: "6px",
-              border: "1px solid #C8B6A6",
+              border: "1px solid var(--wl-border, #C8B6A6)",
               background: "#FFFFFF",
               fontSize: "0.775rem",
-              color: "#4A352F",
+              color: "var(--wl-primary, #4A352F)",
             }}
           >
             <option value="all">All B-BBEE Levels</option>
@@ -1073,10 +1079,10 @@ export default function MatchedSuppliersTable({
             style={{
               padding: "6px 10px",
               borderRadius: "6px",
-              border: "1px solid #C8B6A6",
+              border: "1px solid var(--wl-border, #C8B6A6)",
               background: "#FFFFFF",
               fontSize: "0.775rem",
-              color: "#4A352F",
+              color: "var(--wl-primary, #4A352F)",
             }}
           >
             <option value="all">All Passport States</option>
@@ -1091,10 +1097,10 @@ export default function MatchedSuppliersTable({
             style={{
               padding: "6px 10px",
               borderRadius: "6px",
-              border: "1px solid #C8B6A6",
+              border: "1px solid var(--wl-border, #C8B6A6)",
               background: "#FFFFFF",
               fontSize: "0.775rem",
-              color: "#4A352F",
+              color: "var(--wl-primary, #4A352F)",
             }}
           >
             <option value={0}>Any Match %</option>
@@ -1103,7 +1109,7 @@ export default function MatchedSuppliersTable({
             <option value={85}>≥ 85% Optimal Match</option>
           </select>
 
-          <div style={{ marginLeft: "auto", fontSize: "0.775rem", color: "#8D6E63" }}>
+          <div style={{ marginLeft: "auto", fontSize: "0.775rem", color: "var(--wl-text-muted, #8D6E63)" }}>
             Showing <strong>{sortedSuppliers.length}</strong> of <strong>{suppliers.length}</strong> matched suppliers
           </div>
         </div>
@@ -1113,7 +1119,7 @@ export default function MatchedSuppliersTable({
       <div
         style={{
           background: "#FFFFFF",
-          border: "1px solid #E6D7C3",
+          border: "1px solid var(--wl-border, #E6D7C3)",
           borderRadius: "10px",
           overflow: "hidden",
           boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
@@ -1122,7 +1128,7 @@ export default function MatchedSuppliersTable({
         <div style={{ overflowX: "auto", width: "100%" }}>
           {/* Header styling and layout rules copied from AdvisorCohorts */}
           <style>{`
-            .mc-th { color: #faf7f2 !important; vertical-align: top !important; }
+            .mc-th { color: var(--wl-bg, #FAF7F2) !important; vertical-align: top !important; }
             .mc-th-draggable { cursor: grab; }
             .mc-th-draggable:active { cursor: grabbing; }
             .mc-th-row { display: flex; align-items: flex-start; gap: 4px; min-width: 0; }
@@ -1135,7 +1141,7 @@ export default function MatchedSuppliersTable({
           <table className="mc-fit" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", tableLayout: "auto" }}>
             {/* Table Header */}
             <thead>
-              <tr style={{ background: "#4A352F", color: "#FAF7F2", fontSize: "0.8rem", borderBottom: "2px solid #3E2B26" }}>
+              <tr style={{ background: "var(--wl-primary, #4A352F)", color: "var(--wl-bg, #FAF7F2)", fontSize: "0.8rem", borderBottom: "2px solid var(--wl-primary-dark, #3E2B26)" }}>
                 {/* Selection Checkbox */}
                 <th
                   className="mc-th"
@@ -1148,7 +1154,7 @@ export default function MatchedSuppliersTable({
                     position: "sticky",
                     top: 0,
                     zIndex: 20,
-                    backgroundColor: "#4A352F",
+                    backgroundColor: "var(--wl-primary, #4A352F)",
                     borderRight: "1px solid rgba(230, 215, 195, 0.2)",
                   }}
                 >
@@ -1169,7 +1175,7 @@ export default function MatchedSuppliersTable({
                     position: "relative",
                     sticky: "top",
                     zIndex: 20,
-                    backgroundColor: "#4A352F",
+                    backgroundColor: "var(--wl-primary, #4A352F)",
                     borderRight: "1px solid rgba(230, 215, 195, 0.2)",
                   }}
                 >
@@ -1210,7 +1216,7 @@ export default function MatchedSuppliersTable({
                       className={`mc-th mc-th-draggable select-none transition-opacity ${isDragging ? "opacity-40" : ""}`}
                       style={{
                         ...widthStyle(colKey, def.width),
-                        backgroundColor: isDragOver ? "#5A423B" : "#4A352F",
+                        backgroundColor: isDragOver ? "var(--wl-primary, #5A423B)" : "var(--wl-primary, #4A352F)",
                         padding: "12px 14px",
                         position: "relative",
                         textAlign: def.align || "left",
@@ -1226,7 +1232,7 @@ export default function MatchedSuppliersTable({
                       >
                         <GripVertical
                           size={11}
-                          color="#C8B6A6"
+                          color="var(--wl-border, #C8B6A6)"
                           style={{ opacity: 0.5, flexShrink: 0, marginTop: "2px", cursor: "grab" }}
                         />
                         <span className="mc-th-label" title={def.label}>
@@ -1256,7 +1262,7 @@ export default function MatchedSuppliersTable({
                     padding: "12px 14px",
                     ...widthStyle(ACTION_KEY, FIXED_WIDTHS[ACTION_KEY]),
                     position: "relative",
-                    backgroundColor: "#4A352F",
+                    backgroundColor: "var(--wl-primary, #4A352F)",
                   }}
                 >
                   <div className="mc-th-row" style={{ justifyContent: "center" }}>
@@ -1272,9 +1278,9 @@ export default function MatchedSuppliersTable({
             <tbody>
               {loading ? (
                 Array.from({ length: 6 }).map((_, i) => (
-                  <tr key={i} style={{ borderBottom: "1px solid #F0E6D8" }}>
-                    <td colSpan={12} style={{ padding: "16px", textAlign: "center", color: "#8D6E63" }}>
-                      <div style={{ height: "24px", background: "#F5F0E1", borderRadius: "4px", animation: "pulse 1.2s infinite ease-in-out" }} />
+                  <tr key={i} style={{ borderBottom: "1px solid var(--wl-bg, #F0E6D8)" }}>
+                    <td colSpan={12} style={{ padding: "16px", textAlign: "center", color: "var(--wl-text-muted, #8D6E63)" }}>
+                      <div style={{ height: "24px", background: "var(--wl-bg, #F5F0E1)", borderRadius: "4px", animation: "pulse 1.2s infinite ease-in-out" }} />
                     </td>
                   </tr>
                 ))
@@ -1282,11 +1288,11 @@ export default function MatchedSuppliersTable({
                 <tr>
                   <td colSpan={12} style={{ padding: "48px 24px", textAlign: "center" }}>
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
-                      <FileQuestion size={40} color="#A89482" />
-                      <div style={{ fontSize: "1rem", fontWeight: 600, color: "#4A352F" }}>
+                      <FileQuestion size={40} color="var(--wl-text-muted, #A89482)" />
+                      <div style={{ fontSize: "1rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
                         No suppliers match the selected filters
                       </div>
-                      <div style={{ fontSize: "0.825rem", color: "#8D6E63", maxWidth: "400px" }}>
+                      <div style={{ fontSize: "0.825rem", color: "var(--wl-text-muted, #8D6E63)", maxWidth: "400px" }}>
                         Try lowering the minimum requirement fit score or broadening the category and B-BBEE filters.
                       </div>
                       <div style={{ display: "flex", gap: "10px", marginTop: "8px", flexWrap: "wrap", justifyContent: "center" }}>
@@ -1294,10 +1300,10 @@ export default function MatchedSuppliersTable({
                           onClick={resetFilters}
                           style={{
                             padding: "8px 16px",
-                            background: "#4A352F",
+                            background: "var(--wl-primary, #4A352F)",
                             border: "none",
                             borderRadius: "6px",
-                            color: "#FAF7F2",
+                            color: "var(--wl-bg, #FAF7F2)",
                             fontSize: "0.8rem",
                             fontWeight: 600,
                             cursor: "pointer",
@@ -1310,10 +1316,10 @@ export default function MatchedSuppliersTable({
                             onClick={onExtendSearch}
                             style={{
                               padding: "8px 16px",
-                              background: "#FAF7F2",
-                              border: "1px solid #4A352F",
+                              background: "var(--wl-bg, #FAF7F2)",
+                              border: "1px solid var(--wl-primary, #4A352F)",
                               borderRadius: "6px",
-                              color: "#4A352F",
+                              color: "var(--wl-primary, #4A352F)",
                               fontSize: "0.8rem",
                               fontWeight: 600,
                               cursor: "pointer",
@@ -1334,15 +1340,15 @@ export default function MatchedSuppliersTable({
                     <tr
                       key={supplier.id}
                       style={{
-                        borderBottom: "1px solid #F0E6D8",
-                        background: isSelected ? "#FDF8F0" : idx % 2 === 0 ? "#FFFFFF" : "#FAF7F2",
+                        borderBottom: "1px solid var(--wl-bg, #F0E6D8)",
+                        background: isSelected ? "var(--wl-bg, #FDF8F0)" : idx % 2 === 0 ? "#FFFFFF" : "var(--wl-bg, #FAF7F2)",
                         transition: "background 0.15s ease",
                       }}
                       onMouseEnter={(e) => {
-                        if (!isSelected) e.currentTarget.style.background = "#F7F2EA"
+                        if (!isSelected) e.currentTarget.style.background = "var(--wl-bg, #F7F2EA)"
                       }}
                       onMouseLeave={(e) => {
-                        if (!isSelected) e.currentTarget.style.background = idx % 2 === 0 ? "#FFFFFF" : "#FAF7F2"
+                        if (!isSelected) e.currentTarget.style.background = idx % 2 === 0 ? "#FFFFFF" : "var(--wl-bg, #FAF7F2)"
                       }}
                     >
                       {/* Checkbox */}
@@ -1370,7 +1376,7 @@ export default function MatchedSuppliersTable({
                               }}
                               style={{
                                 fontWeight: 600,
-                                color: "#4A352F",
+                                color: "var(--wl-primary, #4A352F)",
                                 fontSize: "0.875rem",
                                 cursor: "pointer",
                                 textDecoration: "underline",
@@ -1384,7 +1390,7 @@ export default function MatchedSuppliersTable({
                             )}
                           </div>
                           {supplier.registeredName && supplier.registeredName !== supplier.name && (
-                            <span style={{ fontSize: "0.725rem", color: "#8D6E63" }}>
+                            <span style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                               {supplier.registeredName}
                             </span>
                           )}
@@ -1400,14 +1406,15 @@ export default function MatchedSuppliersTable({
                       {/* Row Actions */}
                       <td style={{ padding: cellPadding, textAlign: "center", ...widthStyle(ACTION_KEY, FIXED_WIDTHS[ACTION_KEY]) }}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "5px" }}>
+                          {showInspect && (
                           <button
                             onClick={() => onInspectSupplier && onInspectSupplier(supplier)}
                             style={{
                               padding: "5px 10px",
-                              background: "#4A352F",
+                              background: "var(--wl-primary, #4A352F)",
                               border: "none",
                               borderRadius: "4px",
-                              color: "#FAF7F2",
+                              color: "var(--wl-bg, #FAF7F2)",
                               fontSize: "0.75rem",
                               fontWeight: 600,
                               cursor: "pointer",
@@ -1417,15 +1424,17 @@ export default function MatchedSuppliersTable({
                           >
                             Inspect
                           </button>
+                          )}
 
+                          {showRFI && (
                           <button
                             onClick={() => onOpenRFI && onOpenRFI(supplier)}
                             style={{
                               padding: "5px 8px",
                               background: "transparent",
-                              border: "1px solid #C8B6A6",
+                              border: "1px solid var(--wl-border, #C8B6A6)",
                               borderRadius: "4px",
-                              color: "#4A352F",
+                              color: "var(--wl-primary, #4A352F)",
                               fontSize: "0.75rem",
                               fontWeight: 600,
                               cursor: "pointer",
@@ -1435,15 +1444,16 @@ export default function MatchedSuppliersTable({
                           >
                             RFI
                           </button>
+                          )}
 
                           <button
                             onClick={(e) => openRowMenu(supplier, e)}
                             style={{
                               padding: "5px 6px",
                               background: "transparent",
-                              border: "1px solid #C8B6A6",
+                              border: "1px solid var(--wl-border, #C8B6A6)",
                               borderRadius: "4px",
-                              color: "#7D5A50",
+                              color: "var(--wl-text-muted, #7D5A50)",
                               cursor: "pointer",
                               display: "inline-flex",
                               alignItems: "center",
@@ -1478,7 +1488,7 @@ export default function MatchedSuppliersTable({
               backgroundColor: "#FFFFFF",
               borderRadius: "10px",
               boxShadow: "0 10px 30px rgba(0,0,0,0.18)",
-              border: "1px solid #E6D7C3",
+              border: "1px solid var(--wl-border, #E6D7C3)",
               padding: "4px 0",
               width: "230px",
               top: rowMenu.position.y,
@@ -1493,11 +1503,11 @@ export default function MatchedSuppliersTable({
                 alignItems: "center",
                 justifyContent: "space-between",
                 padding: "8px 14px",
-                borderBottom: "1px solid #E6D7C3",
-                background: "#FAF7F2",
+                borderBottom: "1px solid var(--wl-border, #E6D7C3)",
+                background: "var(--wl-bg, #FAF7F2)",
               }}
             >
-              <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#4A352F" }}>
+              <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                 Quick Actions
               </span>
               <button
@@ -1505,7 +1515,7 @@ export default function MatchedSuppliersTable({
                 style={{
                   background: "none",
                   border: "none",
-                  color: "#8D6E63",
+                  color: "var(--wl-text-muted, #8D6E63)",
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
@@ -1533,14 +1543,14 @@ export default function MatchedSuppliersTable({
                 border: "none",
                 fontSize: "0.75rem",
                 fontWeight: 500,
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 cursor: "pointer",
                 textAlign: "left",
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "#FAF7F2" }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)" }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent" }}
             >
-              <Eye size={13} color="#4A352F" /> View Profile & Summary
+              <Eye size={13} color="var(--wl-primary, #4A352F)" /> View Profile & Summary
             </button>
 
             {/* View BIG Score */}
@@ -1560,11 +1570,11 @@ export default function MatchedSuppliersTable({
                 border: "none",
                 fontSize: "0.75rem",
                 fontWeight: 500,
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 cursor: "pointer",
                 textAlign: "left",
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "#FAF7F2" }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)" }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent" }}
             >
               <Award size={13} color="#27AE60" /> View BIG Score
@@ -1587,11 +1597,11 @@ export default function MatchedSuppliersTable({
                 border: "none",
                 fontSize: "0.75rem",
                 fontWeight: 500,
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 cursor: "pointer",
                 textAlign: "left",
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "#FAF7F2" }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)" }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent" }}
             >
               <Sparkles size={13} color="#D4AF37" /> View Match Score
@@ -1614,19 +1624,19 @@ export default function MatchedSuppliersTable({
                 border: "none",
                 fontSize: "0.75rem",
                 fontWeight: 500,
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 cursor: "pointer",
                 textAlign: "left",
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "#FAF7F2" }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)" }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent" }}
             >
               <TrendingUp size={13} color="#1565C0" /> Deep Dive (Dossier 360)
             </button>
 
             {/* Component Views Section */}
-            <div style={{ height: "1px", background: "#E6D7C3", margin: "4px 0" }} />
-            <div style={{ padding: "4px 14px 2px", fontSize: "0.65rem", fontWeight: 700, color: "#8D6E63", textTransform: "uppercase" }}>
+            <div style={{ height: "1px", background: "var(--wl-border, #E6D7C3)", margin: "4px 0" }} />
+            <div style={{ padding: "4px 14px 2px", fontSize: "0.65rem", fontWeight: 700, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
               Component Views
             </div>
 
@@ -1646,14 +1656,14 @@ export default function MatchedSuppliersTable({
                 border: "none",
                 fontSize: "0.75rem",
                 fontWeight: 500,
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 cursor: "pointer",
                 textAlign: "left",
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "#FAF7F2" }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)" }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent" }}
             >
-              <Building size={13} color="#7D5A50" /> Entity Overview
+              <Building size={13} color="var(--wl-text-muted, #7D5A50)" /> Entity Overview
             </button>
 
             <button
@@ -1672,14 +1682,14 @@ export default function MatchedSuppliersTable({
                 border: "none",
                 fontSize: "0.75rem",
                 fontWeight: 500,
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 cursor: "pointer",
                 textAlign: "left",
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "#FAF7F2" }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)" }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent" }}
             >
-              <Layers size={13} color="#7D5A50" /> Capabilities & Fleet
+              <Layers size={13} color="var(--wl-text-muted, #7D5A50)" /> Capabilities & Fleet
             </button>
 
             <button
@@ -1698,19 +1708,20 @@ export default function MatchedSuppliersTable({
                 border: "none",
                 fontSize: "0.75rem",
                 fontWeight: 500,
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 cursor: "pointer",
                 textAlign: "left",
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "#FAF7F2" }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)" }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent" }}
             >
-              <FileText size={13} color="#7D5A50" /> Evidence & Documents
+              <FileText size={13} color="var(--wl-text-muted, #7D5A50)" /> Evidence & Documents
             </button>
 
             {/* Actions & RFI */}
-            <div style={{ height: "1px", background: "#E6D7C3", margin: "4px 0" }} />
+            <div style={{ height: "1px", background: "var(--wl-border, #E6D7C3)", margin: "4px 0" }} />
 
+            {showRFI && (
             <button
               onClick={() => {
                 const s = rowMenu.supplier
@@ -1727,15 +1738,16 @@ export default function MatchedSuppliersTable({
                 border: "none",
                 fontSize: "0.75rem",
                 fontWeight: 600,
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 cursor: "pointer",
                 textAlign: "left",
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "#FAF7F2" }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)" }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent" }}
             >
-              <Send size={13} color="#4A352F" /> Request for Information (RFI)
+              <Send size={13} color="var(--wl-primary, #4A352F)" /> Request for Information (RFI)
             </button>
+            )}
 
             <button
               onClick={() => {
@@ -1753,14 +1765,14 @@ export default function MatchedSuppliersTable({
                 border: "none",
                 fontSize: "0.75rem",
                 fontWeight: 500,
-                color: "#A67C52",
+                color: "var(--wl-accent, #A67C52)",
                 cursor: "pointer",
                 textAlign: "left",
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "#FAF7F2" }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)" }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent" }}
             >
-              <Bookmark size={13} color="#A67C52" /> Toggle Shortlist
+              <Bookmark size={13} color="var(--wl-accent, #A67C52)" /> Toggle Shortlist
             </button>
           </div>
         </PopupPortal>

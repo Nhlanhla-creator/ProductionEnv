@@ -205,8 +205,8 @@ export default function AuditReportsPage() {
       style={{
         padding: "24px 32px",
         minHeight: "100vh",
-        background: "#FAF7F2",
-        color: "#4A352F",
+        background: "var(--wl-bg, #FAF7F2)",
+        color: "var(--wl-primary, #4A352F)",
         boxSizing: "border-box",
       }}
     >
@@ -236,15 +236,15 @@ export default function AuditReportsPage() {
             >
               Auditable Governance
             </span>
-            <span style={{ fontSize: "0.8rem", color: "#8D6E63" }}>
+            <span style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)" }}>
               King IV Governance & POPIA Evidence Minimisation
             </span>
           </div>
 
-          <h1 style={{ fontSize: "1.6rem", fontWeight: 800, color: "#4A352F", margin: 0 }}>
+          <h1 style={{ fontSize: "1.6rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)", margin: 0 }}>
             Audit Trail & Statutory Compliance Reports
           </h1>
-          <p style={{ fontSize: "0.875rem", color: "#5D4037", margin: "6px 0 0 0" }}>
+          <p style={{ fontSize: "0.875rem", color: "var(--wl-primary, #5D4037)", margin: "6px 0 0 0" }}>
             Immutable chronological record of stage-gate evaluations, RFI resolutions, external ERP handoffs, and cohort milestones.
           </p>
         </div>
@@ -259,9 +259,9 @@ export default function AuditReportsPage() {
               gap: "6px",
               padding: "8px 16px",
               background: "#FFFFFF",
-              border: "1px solid #C8B6A6",
+              border: "1px solid var(--wl-border, #C8B6A6)",
               borderRadius: "6px",
-              color: "#4A352F",
+              color: "var(--wl-primary, #4A352F)",
               fontSize: "0.825rem",
               fontWeight: 600,
               cursor: "pointer",
@@ -277,10 +277,10 @@ export default function AuditReportsPage() {
               alignItems: "center",
               gap: "6px",
               padding: "8px 16px",
-              background: "#4A352F",
+              background: "var(--wl-primary, #4A352F)",
               border: "none",
               borderRadius: "6px",
-              color: "#FAF7F2",
+              color: "var(--wl-bg, #FAF7F2)",
               fontSize: "0.825rem",
               fontWeight: 600,
               cursor: "pointer",
@@ -303,19 +303,19 @@ export default function AuditReportsPage() {
         <div
           style={{
             background: "#FFFFFF",
-            border: "1px solid #E6D7C3",
+            border: "1px solid var(--wl-border, #E6D7C3)",
             borderRadius: "10px",
             padding: "16px 20px",
             boxShadow: "0 2px 6px rgba(0,0,0,0.02)",
           }}
         >
-          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#8D6E63", textTransform: "uppercase" }}>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
             Total Auditable Events
           </div>
-          <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#4A352F", marginTop: "4px" }}>
+          <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)", marginTop: "4px" }}>
             {unifiedAuditLogs.length}
           </div>
-          <div style={{ fontSize: "0.725rem", color: "#6D4C41", marginTop: "2px" }}>
+          <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>
             Decisions, RFIs & Handoffs
           </div>
         </div>
@@ -323,13 +323,13 @@ export default function AuditReportsPage() {
         <div
           style={{
             background: "#FFFFFF",
-            border: "1px solid #E6D7C3",
+            border: "1px solid var(--wl-border, #E6D7C3)",
             borderRadius: "10px",
             padding: "16px 20px",
             boxShadow: "0 2px 6px rgba(0,0,0,0.02)",
           }}
         >
-          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#8D6E63", textTransform: "uppercase" }}>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
             Stage-Gate Determinations
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#2E7D32", marginTop: "4px" }}>
@@ -343,13 +343,13 @@ export default function AuditReportsPage() {
         <div
           style={{
             background: "#FFFFFF",
-            border: "1px solid #E6D7C3",
+            border: "1px solid var(--wl-border, #E6D7C3)",
             borderRadius: "10px",
             padding: "16px 20px",
             boxShadow: "0 2px 6px rgba(0,0,0,0.02)",
           }}
         >
-          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#8D6E63", textTransform: "uppercase" }}>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
             ERP Portal Handoffs
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#1565C0", marginTop: "4px" }}>
@@ -363,19 +363,19 @@ export default function AuditReportsPage() {
         <div
           style={{
             background: "#FFFFFF",
-            border: "1px solid #E6D7C3",
+            border: "1px solid var(--wl-border, #E6D7C3)",
             borderRadius: "10px",
             padding: "16px 20px",
             boxShadow: "0 2px 6px rgba(0,0,0,0.02)",
           }}
         >
-          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#8D6E63", textTransform: "uppercase" }}>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
             POPIA Compliance Status
           </div>
           <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "#2E7D32", marginTop: "8px", display: "flex", alignItems: "center", gap: "6px" }}>
             <ShieldCheck size={22} color="#2E7D32" /> 100% Compliant
           </div>
-          <div style={{ fontSize: "0.725rem", color: "#8D6E63", marginTop: "4px" }}>
+          <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
             Evidence Minimisation Active
           </div>
         </div>
@@ -385,7 +385,7 @@ export default function AuditReportsPage() {
       <div
         style={{
           background: "#FFFFFF",
-          border: "1px solid #E6D7C3",
+          border: "1px solid var(--wl-border, #E6D7C3)",
           borderRadius: "12px",
           padding: "18px 24px",
           marginBottom: "24px",
@@ -394,15 +394,15 @@ export default function AuditReportsPage() {
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
           <div>
-            <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "#4A352F" }}>
+            <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
               Statutory Governance & ERP Handoff Scope
             </div>
-            <div style={{ fontSize: "0.775rem", color: "#6D4C41", marginTop: "2px" }}>
+            <div style={{ fontSize: "0.775rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>
               Buyer: <strong>{buyerProfile?.organisation?.legalName || "Anglo American Inyosi Coal (Pty) Ltd"}</strong> · Target ERP: <strong>{buyerProfile?.currentEnvironment?.primaryERP || "SAP S/4HANA"}</strong>
             </div>
           </div>
 
-          <div style={{ display: "flex", gap: "16px", fontSize: "0.75rem", color: "#5D4037" }}>
+          <div style={{ display: "flex", gap: "16px", fontSize: "0.75rem", color: "var(--wl-primary, #5D4037)" }}>
             <div>
               <strong>Lead Approver:</strong> {buyerProfile?.decisionProcess?.approverRole || "Sbonelo Khumalo (CPO)"}
             </div>
@@ -429,7 +429,7 @@ export default function AuditReportsPage() {
       >
         <div style={{ display: "flex", alignItems: "center", gap: "12px", flex: "1 1 400px" }}>
           <div style={{ position: "relative", width: "100%", maxWidth: "340px" }}>
-            <Search size={15} color="#8D6E63" style={{ position: "absolute", left: "10px", top: "10px" }} />
+            <Search size={15} color="var(--wl-text-muted, #8D6E63)" style={{ position: "absolute", left: "10px", top: "10px" }} />
             <input
               type="text"
               placeholder="Search by supplier, action, or ref #..."
@@ -439,9 +439,9 @@ export default function AuditReportsPage() {
                 width: "100%",
                 padding: "8px 12px 8px 32px",
                 borderRadius: "6px",
-                border: "1px solid #C8B6A6",
+                border: "1px solid var(--wl-border, #C8B6A6)",
                 fontSize: "0.825rem",
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 background: "#FFFFFF",
                 boxSizing: "border-box",
               }}
@@ -455,9 +455,9 @@ export default function AuditReportsPage() {
             style={{
               padding: "7px 12px",
               borderRadius: "6px",
-              border: "1px solid #C8B6A6",
+              border: "1px solid var(--wl-border, #C8B6A6)",
               fontSize: "0.8rem",
-              color: "#4A352F",
+              color: "var(--wl-primary, #4A352F)",
               background: "#FFFFFF",
             }}
           >
@@ -469,7 +469,7 @@ export default function AuditReportsPage() {
           </select>
         </div>
 
-        <div style={{ fontSize: "0.775rem", color: "#8D6E63" }}>
+        <div style={{ fontSize: "0.775rem", color: "var(--wl-text-muted, #8D6E63)" }}>
           Showing {filteredLogs.length} of {unifiedAuditLogs.length} auditable events
         </div>
       </div>
@@ -478,7 +478,7 @@ export default function AuditReportsPage() {
       <div
         style={{
           background: "#FFFFFF",
-          border: "1px solid #E6D7C3",
+          border: "1px solid var(--wl-border, #E6D7C3)",
           borderRadius: "12px",
           overflow: "hidden",
           boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
@@ -487,26 +487,26 @@ export default function AuditReportsPage() {
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
             <thead>
-              <tr style={{ background: "#F5EFEB", borderBottom: "1px solid #E6D7C3" }}>
-                <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F" }}>
+              <tr style={{ background: "var(--wl-bg, #F5EFEB)", borderBottom: "1px solid var(--wl-border, #E6D7C3)" }}>
+                <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                   Timestamp
                 </th>
-                <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F" }}>
+                <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                   Category
                 </th>
-                <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F" }}>
+                <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                   Supplier & Offering
                 </th>
-                <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F" }}>
+                <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                   Action / Event Summary
                 </th>
-                <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F" }}>
+                <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                   Actor / Approver
                 </th>
-                <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F" }}>
+                <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                   Outcome / Status
                 </th>
-                <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F", textAlign: "right" }}>
+                <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", textAlign: "right" }}>
                   Audit Ref
                 </th>
               </tr>
@@ -514,7 +514,7 @@ export default function AuditReportsPage() {
             <tbody>
               {filteredLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ padding: "40px 16px", textAlign: "center", color: "#8D6E63" }}>
+                  <td colSpan={7} style={{ padding: "40px 16px", textAlign: "center", color: "var(--wl-text-muted, #8D6E63)" }}>
                     No auditable logs match the selected filter criteria.
                   </td>
                 </tr>
@@ -524,7 +524,7 @@ export default function AuditReportsPage() {
                   const isConditional = log.outcome === "Conditional" || log.outcome === "Submitted"
                   const isRejected = log.outcome === "Rejected" || log.outcome?.includes("Rejected")
 
-                  const statusColor = isApproved ? "#2E7D32" : isConditional ? "#D4AF37" : isRejected ? "#C62828" : "#4A352F"
+                  const statusColor = isApproved ? "#2E7D32" : isConditional ? "#D4AF37" : isRejected ? "#C62828" : "var(--wl-primary, #4A352F)"
                   const statusBg = isApproved
                     ? "rgba(46, 125, 50, 0.12)"
                     : isConditional
@@ -536,11 +536,11 @@ export default function AuditReportsPage() {
                   return (
                     <tr
                       key={log.id}
-                      style={{ borderBottom: "1px solid #F0E6DD", transition: "background 0.15s" }}
-                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#FAF7F2")}
+                      style={{ borderBottom: "1px solid var(--wl-bg, #F0E6DD)", transition: "background 0.15s" }}
+                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)")}
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                     >
-                      <td style={{ padding: "12px 16px", fontSize: "0.75rem", color: "#8D6E63", whiteSpace: "nowrap" }}>
+                      <td style={{ padding: "12px 16px", fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", whiteSpace: "nowrap" }}>
                         {new Date(log.timestamp).toLocaleString("en-ZA", {
                           year: "numeric",
                           month: "short",
@@ -559,7 +559,7 @@ export default function AuditReportsPage() {
                             fontSize: "0.7rem",
                             fontWeight: 700,
                             background: "rgba(74, 53, 47, 0.08)",
-                            color: "#4A352F",
+                            color: "var(--wl-primary, #4A352F)",
                           }}
                         >
                           {log.category}
@@ -567,26 +567,26 @@ export default function AuditReportsPage() {
                       </td>
 
                       <td style={{ padding: "12px 16px" }}>
-                        <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#4A352F" }}>
+                        <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                           {log.supplierName}
                         </div>
-                        <div style={{ fontSize: "0.72rem", color: "#8D6E63" }}>
+                        <div style={{ fontSize: "0.72rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                           {log.supplierCategory}
                         </div>
                       </td>
 
                       <td style={{ padding: "12px 16px", maxWidth: "340px" }}>
-                        <div style={{ fontSize: "0.8rem", color: "#4A352F", fontWeight: 500 }}>
+                        <div style={{ fontSize: "0.8rem", color: "var(--wl-primary, #4A352F)", fontWeight: 500 }}>
                           {log.action}
                         </div>
                         {log.details && (
-                          <div style={{ fontSize: "0.72rem", color: "#8D6E63", marginTop: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          <div style={{ fontSize: "0.72rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                             {log.details}
                           </div>
                         )}
                       </td>
 
-                      <td style={{ padding: "12px 16px", fontSize: "0.8rem", color: "#5D4037", whiteSpace: "nowrap" }}>
+                      <td style={{ padding: "12px 16px", fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)", whiteSpace: "nowrap" }}>
                         {log.actor}
                       </td>
 
@@ -611,7 +611,7 @@ export default function AuditReportsPage() {
                           style={{
                             background: "none",
                             border: "none",
-                            color: "#6D4C41",
+                            color: "var(--wl-text-muted, #6D4C41)",
                             fontSize: "0.75rem",
                             fontWeight: 600,
                             cursor: "pointer",
@@ -653,7 +653,7 @@ export default function AuditReportsPage() {
             style={{
               width: "100%",
               maxWidth: "540px",
-              backgroundColor: "#FAF7F2",
+              backgroundColor: "var(--wl-bg, #FAF7F2)",
               borderRadius: "12px",
               boxShadow: "0 24px 48px rgba(0,0,0,0.25)",
               padding: "24px",
@@ -663,7 +663,7 @@ export default function AuditReportsPage() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <ShieldCheck size={20} color="#2E7D32" />
-                <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "#4A352F" }}>
+                <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                   Audit Record Verification
                 </h3>
               </div>
@@ -674,45 +674,45 @@ export default function AuditReportsPage() {
                   border: "none",
                   cursor: "pointer",
                   fontSize: "1.1rem",
-                  color: "#8D6E63",
+                  color: "var(--wl-text-muted, #8D6E63)",
                 }}
               >
                 ✕
               </button>
             </div>
 
-            <div style={{ background: "#FFFFFF", border: "1px solid #E6D7C3", borderRadius: "8px", padding: "14px", marginBottom: "16px" }}>
-              <div style={{ fontSize: "0.75rem", color: "#8D6E63" }}>Event Category</div>
-              <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "#4A352F", marginTop: "2px" }}>
+            <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "8px", padding: "14px", marginBottom: "16px" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>Event Category</div>
+              <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginTop: "2px" }}>
                 {selectedAuditLog.category}
               </div>
 
-              <div style={{ fontSize: "0.75rem", color: "#8D6E63", marginTop: "10px" }}>Supplier Target</div>
-              <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "#4A352F", marginTop: "2px" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "10px" }}>Supplier Target</div>
+              <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginTop: "2px" }}>
                 {selectedAuditLog.supplierName} ({selectedAuditLog.supplierCategory})
               </div>
 
-              <div style={{ fontSize: "0.75rem", color: "#8D6E63", marginTop: "10px" }}>Action Recorded</div>
-              <div style={{ fontSize: "0.85rem", color: "#4A352F", marginTop: "2px" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "10px" }}>Action Recorded</div>
+              <div style={{ fontSize: "0.85rem", color: "var(--wl-primary, #4A352F)", marginTop: "2px" }}>
                 {selectedAuditLog.action}
               </div>
 
-              <div style={{ fontSize: "0.75rem", color: "#8D6E63", marginTop: "10px" }}>Audit Findings & Justification</div>
-              <div style={{ fontSize: "0.825rem", color: "#5D4037", marginTop: "2px", lineHeight: "1.4" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "10px" }}>Audit Findings & Justification</div>
+              <div style={{ fontSize: "0.825rem", color: "var(--wl-primary, #5D4037)", marginTop: "2px", lineHeight: "1.4" }}>
                 {selectedAuditLog.details || "None specified."}
               </div>
 
               {selectedAuditLog.conditions && (
-                <div style={{ marginTop: "10px", padding: "8px", background: "#FFF8F0", border: "1px solid #E8D5C4", borderRadius: "6px" }}>
+                <div style={{ marginTop: "10px", padding: "8px", background: "var(--wl-bg, #FFF8F0)", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "6px" }}>
                   <div style={{ fontSize: "0.7rem", fontWeight: 700, color: "#D4AF37" }}>Conditional Requirements</div>
-                  <div style={{ fontSize: "0.775rem", color: "#5D4037", marginTop: "2px" }}>
+                  <div style={{ fontSize: "0.775rem", color: "var(--wl-primary, #5D4037)", marginTop: "2px" }}>
                     {selectedAuditLog.conditions}
                   </div>
                 </div>
               )}
             </div>
 
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.75rem", color: "#8D6E63" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>
               <div>Actor: <strong>{selectedAuditLog.actor}</strong></div>
               <div>Timestamp: {new Date(selectedAuditLog.timestamp).toLocaleString("en-ZA")}</div>
             </div>

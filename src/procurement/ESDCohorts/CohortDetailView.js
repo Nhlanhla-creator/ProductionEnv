@@ -177,7 +177,7 @@ export default function CohortDetailView({
             gap: "8px",
             background: "none",
             border: "none",
-            color: "#6D4C41",
+            color: "var(--wl-text-muted, #6D4C41)",
             cursor: "pointer",
             fontSize: "0.85rem",
             fontWeight: 600,
@@ -196,9 +196,9 @@ export default function CohortDetailView({
               gap: "6px",
               padding: "7px 14px",
               background: "#FFFFFF",
-              border: "1px solid #C8B6A6",
+              border: "1px solid var(--wl-border, #C8B6A6)",
               borderRadius: "6px",
-              color: "#4A352F",
+              color: "var(--wl-primary, #4A352F)",
               fontSize: "0.8rem",
               fontWeight: 600,
               cursor: "pointer",
@@ -214,10 +214,10 @@ export default function CohortDetailView({
               alignItems: "center",
               gap: "6px",
               padding: "7px 16px",
-              background: "#4A352F",
+              background: "var(--wl-primary, #4A352F)",
               border: "none",
               borderRadius: "6px",
-              color: "#FAF7F2",
+              color: "var(--wl-bg, #FAF7F2)",
               fontSize: "0.8rem",
               fontWeight: 600,
               cursor: "pointer",
@@ -232,7 +232,7 @@ export default function CohortDetailView({
       <div
         style={{
           background: "#FFFFFF",
-          border: "1px solid #E6D7C3",
+          border: "1px solid var(--wl-border, #E6D7C3)",
           borderRadius: "12px",
           padding: "24px",
           marginBottom: "24px",
@@ -255,20 +255,20 @@ export default function CohortDetailView({
               >
                 {cohort.status}
               </span>
-              <span style={{ fontSize: "0.8rem", color: "#8D6E63", fontWeight: 500 }}>
+              <span style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 500 }}>
                 {cohort.startDate} → {cohort.endDate}
               </span>
             </div>
 
-            <h1 style={{ fontSize: "1.45rem", fontWeight: 700, color: "#4A352F", margin: "0 0 8px 0" }}>
+            <h1 style={{ fontSize: "1.45rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", margin: "0 0 8px 0" }}>
               {cohort.name}
             </h1>
 
-            <p style={{ fontSize: "0.85rem", color: "#5D4037", margin: "0 0 16px 0", lineHeight: "1.45" }}>
+            <p style={{ fontSize: "0.85rem", color: "var(--wl-primary, #5D4037)", margin: "0 0 16px 0", lineHeight: "1.45" }}>
               {cohort.objective}
             </p>
 
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "18px", fontSize: "0.775rem", color: "#6D4C41" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "18px", fontSize: "0.775rem", color: "var(--wl-text-muted, #6D4C41)" }}>
               <div>
                 <strong>Sponsor:</strong> {cohort.sponsor}
               </div>
@@ -288,53 +288,53 @@ export default function CohortDetailView({
           <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
             <div
               style={{
-                background: "#FAF7F2",
-                border: "1px solid #E8D5C4",
+                background: "var(--wl-bg, #FAF7F2)",
+                border: "1px solid var(--wl-border, #E8D5C4)",
                 borderRadius: "8px",
                 padding: "12px 18px",
                 minWidth: "120px",
                 textAlign: "center",
               }}
             >
-              <div style={{ fontSize: "0.725rem", color: "#8D6E63", fontWeight: 600 }}>Enrolled SMMEs</div>
-              <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "#4A352F", marginTop: "2px" }}>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 600 }}>Enrolled SMMEs</div>
+              <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)", marginTop: "2px" }}>
                 {totalMembers}
               </div>
             </div>
 
             <div
               style={{
-                background: "#FAF7F2",
-                border: "1px solid #E8D5C4",
+                background: "var(--wl-bg, #FAF7F2)",
+                border: "1px solid var(--wl-border, #E8D5C4)",
                 borderRadius: "8px",
                 padding: "12px 18px",
                 minWidth: "130px",
                 textAlign: "center",
               }}
             >
-              <div style={{ fontSize: "0.725rem", color: "#8D6E63", fontWeight: 600 }}>Avg Score Delta</div>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 600 }}>Avg Score Delta</div>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", marginTop: "2px" }}>
-                <span style={{ fontSize: "1.3rem", fontWeight: 800, color: "#4A352F" }}>{avgCurrent}</span>
+                <span style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>{avgCurrent}</span>
                 {avgDelta > 0 && (
                   <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#2E7D32" }}>
                     (+{avgDelta})
                   </span>
                 )}
               </div>
-              <div style={{ fontSize: "0.68rem", color: "#8D6E63" }}>Baseline: {avgBaseline}/100</div>
+              <div style={{ fontSize: "0.68rem", color: "var(--wl-text-muted, #8D6E63)" }}>Baseline: {avgBaseline}/100</div>
             </div>
 
             <div
               style={{
-                background: "#FAF7F2",
-                border: "1px solid #E8D5C4",
+                background: "var(--wl-bg, #FAF7F2)",
+                border: "1px solid var(--wl-border, #E8D5C4)",
                 borderRadius: "8px",
                 padding: "12px 18px",
                 minWidth: "120px",
                 textAlign: "center",
               }}
             >
-              <div style={{ fontSize: "0.725rem", color: "#8D6E63", fontWeight: 600 }}>Active Interventions</div>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 600 }}>Active Interventions</div>
               <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "#D4AF37", marginTop: "2px" }}>
                 {activeInterventionsCount}
               </div>
@@ -343,33 +343,33 @@ export default function CohortDetailView({
 
             <div
               style={{
-                background: "#FAF7F2",
-                border: "1px solid #E8D5C4",
+                background: "var(--wl-bg, #FAF7F2)",
+                border: "1px solid var(--wl-border, #E8D5C4)",
                 borderRadius: "8px",
                 padding: "12px 18px",
                 minWidth: "120px",
                 textAlign: "center",
               }}
             >
-              <div style={{ fontSize: "0.725rem", color: "#8D6E63", fontWeight: 600 }}>Contracts / Awards</div>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 600 }}>Contracts / Awards</div>
               <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "#2E7D32", marginTop: "2px" }}>
                 {awardedCount}
               </div>
-              <div style={{ fontSize: "0.68rem", color: "#6D4C41" }}>{tenderedOrPortalCount} in Tender/Portal</div>
+              <div style={{ fontSize: "0.68rem", color: "var(--wl-text-muted, #6D4C41)" }}>{tenderedOrPortalCount} in Tender/Portal</div>
             </div>
           </div>
         </div>
 
         {/* Tab Navigation */}
-        <div style={{ display: "flex", gap: "24px", borderBottom: "1px solid #E8D5C4", marginTop: "24px" }}>
+        <div style={{ display: "flex", gap: "24px", borderBottom: "1px solid var(--wl-border, #E8D5C4)", marginTop: "24px" }}>
           <button
             onClick={() => setActiveTab("members")}
             style={{
               padding: "10px 4px",
               background: "none",
               border: "none",
-              borderBottom: activeTab === "members" ? "3px solid #4A352F" : "3px solid transparent",
-              color: activeTab === "members" ? "#4A352F" : "#8D6E63",
+              borderBottom: activeTab === "members" ? "3px solid var(--wl-primary, #4A352F)" : "3px solid transparent",
+              color: activeTab === "members" ? "var(--wl-primary, #4A352F)" : "var(--wl-text-muted, #8D6E63)",
               fontWeight: activeTab === "members" ? 700 : 500,
               fontSize: "0.875rem",
               cursor: "pointer",
@@ -387,8 +387,8 @@ export default function CohortDetailView({
               padding: "10px 4px",
               background: "none",
               border: "none",
-              borderBottom: activeTab === "interventions" ? "3px solid #4A352F" : "3px solid transparent",
-              color: activeTab === "interventions" ? "#4A352F" : "#8D6E63",
+              borderBottom: activeTab === "interventions" ? "3px solid var(--wl-primary, #4A352F)" : "3px solid transparent",
+              color: activeTab === "interventions" ? "var(--wl-primary, #4A352F)" : "var(--wl-text-muted, #8D6E63)",
               fontWeight: activeTab === "interventions" ? 700 : 500,
               fontSize: "0.875rem",
               cursor: "pointer",
@@ -406,8 +406,8 @@ export default function CohortDetailView({
               padding: "10px 4px",
               background: "none",
               border: "none",
-              borderBottom: activeTab === "progression" ? "3px solid #4A352F" : "3px solid transparent",
-              color: activeTab === "progression" ? "#4A352F" : "#8D6E63",
+              borderBottom: activeTab === "progression" ? "3px solid var(--wl-primary, #4A352F)" : "3px solid transparent",
+              color: activeTab === "progression" ? "var(--wl-primary, #4A352F)" : "var(--wl-text-muted, #8D6E63)",
               fontWeight: activeTab === "progression" ? 700 : 500,
               fontSize: "0.875rem",
               cursor: "pointer",
@@ -428,7 +428,7 @@ export default function CohortDetailView({
         <div
           style={{
             background: "#FFFFFF",
-            border: "1px solid #E6D7C3",
+            border: "1px solid var(--wl-border, #E6D7C3)",
             borderRadius: "12px",
             overflow: "hidden",
             boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
@@ -436,21 +436,21 @@ export default function CohortDetailView({
         >
           {members.length === 0 ? (
             <div style={{ padding: "48px 20px", textAlign: "center" }}>
-              <Users size={40} color="#C8B6A6" style={{ margin: "0 auto 12px" }} />
-              <h3 style={{ fontSize: "1.05rem", color: "#4A352F", margin: "0 0 6px" }}>
+              <Users size={40} color="var(--wl-border, #C8B6A6)" style={{ margin: "0 auto 12px" }} />
+              <h3 style={{ fontSize: "1.05rem", color: "var(--wl-primary, #4A352F)", margin: "0 0 6px" }}>
                 No SMMEs Enrolled Yet
               </h3>
-              <p style={{ fontSize: "0.825rem", color: "#8D6E63", margin: "0 0 16px" }}>
+              <p style={{ fontSize: "0.825rem", color: "var(--wl-text-muted, #8D6E63)", margin: "0 0 16px" }}>
                 Enroll qualified suppliers from the Matched Suppliers pool into this cohort to begin developmental tracking.
               </p>
               <button
                 onClick={onOpenAddMember}
                 style={{
                   padding: "8px 18px",
-                  background: "#4A352F",
+                  background: "var(--wl-primary, #4A352F)",
                   border: "none",
                   borderRadius: "6px",
-                  color: "#FAF7F2",
+                  color: "var(--wl-bg, #FAF7F2)",
                   fontSize: "0.825rem",
                   fontWeight: 600,
                   cursor: "pointer",
@@ -463,32 +463,32 @@ export default function CohortDetailView({
             <div style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
                 <thead>
-                  <tr style={{ background: "#F5EFEB", borderBottom: "1px solid #E6D7C3" }}>
-                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F" }}>
+                  <tr style={{ background: "var(--wl-bg, #F5EFEB)", borderBottom: "1px solid var(--wl-border, #E6D7C3)" }}>
+                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                       Supplier & Category
                     </th>
-                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F" }}>
+                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                       Location
                     </th>
-                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F", textAlign: "center" }}>
+                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", textAlign: "center" }}>
                       Baseline Score
                     </th>
-                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F", textAlign: "center" }}>
+                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", textAlign: "center" }}>
                       Current Score
                     </th>
-                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F", textAlign: "center" }}>
+                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", textAlign: "center" }}>
                       Improvement
                     </th>
-                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F" }}>
+                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                       Active Interventions
                     </th>
-                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F" }}>
+                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                       Primary 5C Bottleneck
                     </th>
-                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F" }}>
+                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                       Commercial Stage
                     </th>
-                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "#4A352F", textAlign: "right" }}>
+                    <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", textAlign: "right" }}>
                       Actions
                     </th>
                   </tr>
@@ -499,8 +499,8 @@ export default function CohortDetailView({
                     return (
                       <tr
                         key={m.supplierId}
-                        style={{ borderBottom: "1px solid #F0E6DD", transition: "background 0.15s" }}
-                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#FAF7F2")}
+                        style={{ borderBottom: "1px solid var(--wl-bg, #F0E6DD)", transition: "background 0.15s" }}
+                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)")}
                         onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                       >
                         <td style={{ padding: "14px 16px" }}>
@@ -512,7 +512,7 @@ export default function CohortDetailView({
                               padding: 0,
                               textAlign: "left",
                               cursor: "pointer",
-                              color: "#4A352F",
+                              color: "var(--wl-primary, #4A352F)",
                               fontWeight: 700,
                               fontSize: "0.85rem",
                               display: "flex",
@@ -520,31 +520,31 @@ export default function CohortDetailView({
                               gap: "4px",
                             }}
                           >
-                            {m.supplierName} <ExternalLink size={12} color="#8D6E63" />
+                            {m.supplierName} <ExternalLink size={12} color="var(--wl-text-muted, #8D6E63)" />
                           </button>
-                          <div style={{ fontSize: "0.75rem", color: "#8D6E63", marginTop: "2px" }}>
+                          <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "2px" }}>
                             {m.category}
                           </div>
                         </td>
 
-                        <td style={{ padding: "14px 16px", fontSize: "0.8rem", color: "#5D4037" }}>
+                        <td style={{ padding: "14px 16px", fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)" }}>
                           {m.location}
                         </td>
 
                         {/* Baseline Score (Locked) */}
                         <td style={{ padding: "14px 16px", textAlign: "center" }}>
-                          <div style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "0.85rem", fontWeight: 700, color: "#6D4C41" }}>
-                            <Lock size={12} color="#8D6E63" title="Locked baseline score upon cohort enrollment" />
+                          <div style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-text-muted, #6D4C41)" }}>
+                            <Lock size={12} color="var(--wl-text-muted, #8D6E63)" title="Locked baseline score upon cohort enrollment" />
                             <span>{m.baselineScore}%</span>
                           </div>
-                          <div style={{ fontSize: "0.7rem", color: "#8D6E63" }}>
+                          <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                             {m.baselineCoverage || 60}% cov
                           </div>
                         </td>
 
                         {/* Current Score */}
                         <td style={{ padding: "14px 16px", textAlign: "center" }}>
-                          <div style={{ fontSize: "0.925rem", fontWeight: 800, color: "#4A352F" }}>
+                          <div style={{ fontSize: "0.925rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
                             {m.currentScore}%
                           </div>
                           <div style={{ fontSize: "0.7rem", color: "#2E7D32" }}>
@@ -580,23 +580,23 @@ export default function CohortDetailView({
                               cursor: "pointer",
                               padding: "6px 10px",
                               borderRadius: "6px",
-                              background: "#FAF7F2",
-                              border: "1px solid #E6D7C3",
+                              background: "var(--wl-bg, #FAF7F2)",
+                              border: "1px solid var(--wl-border, #E6D7C3)",
                               transition: "all 0.15s ease",
                             }}
                             onMouseEnter={(e) => {
-                              e.currentTarget.style.borderColor = "#7D5A50"
-                              e.currentTarget.style.background = "#F2EAE1"
+                              e.currentTarget.style.borderColor = "var(--wl-text-muted, #7D5A50)"
+                              e.currentTarget.style.background = "var(--wl-bg, #F2EAE1)"
                             }}
                             onMouseLeave={(e) => {
-                              e.currentTarget.style.borderColor = "#E6D7C3"
-                              e.currentTarget.style.background = "#FAF7F2"
+                              e.currentTarget.style.borderColor = "var(--wl-border, #E6D7C3)"
+                              e.currentTarget.style.background = "var(--wl-bg, #FAF7F2)"
                             }}
                           >
-                            <div style={{ fontSize: "0.775rem", color: "#4A352F", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            <div style={{ fontSize: "0.775rem", color: "var(--wl-primary, #4A352F)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                               {m.activeIntervention || "Incubation & Diagnostic Audit"}
                             </div>
-                            <div style={{ fontSize: "0.7rem", color: "#8D6E63", marginTop: "2px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                            <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "2px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                               <span>{(m.interventions || []).length} active</span>
                               <span style={{ color: "#2E7D32", fontWeight: 600 }}>Inspect →</span>
                             </div>
@@ -618,8 +618,8 @@ export default function CohortDetailView({
                               fontSize: "0.72rem",
                               fontWeight: 600,
                               background: "rgba(141, 110, 99, 0.1)",
-                              color: "#5D4037",
-                              border: "1px solid #D7CCC8",
+                              color: "var(--wl-primary, #5D4037)",
+                              border: "1px solid var(--wl-border, #D7CCC8)",
                               cursor: "pointer",
                               textAlign: "left",
                               transition: "all 0.15s ease",
@@ -628,7 +628,7 @@ export default function CohortDetailView({
                             onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "rgba(141, 110, 99, 0.1)" }}
                           >
                             <span>{m.primaryConstraint}</span>
-                            <Info size={11} color="#8D6E63" />
+                            <Info size={11} color="var(--wl-text-muted, #8D6E63)" />
                           </button>
                         </td>
 
@@ -651,7 +651,7 @@ export default function CohortDetailView({
                                   ? "#2E7D32"
                                   : m.commercialStage === "No Progression"
                                   ? "#C62828"
-                                  : "#4A352F",
+                                  : "var(--wl-primary, #4A352F)",
                             }}
                           >
                             {m.commercialStage || "Matched"}
@@ -665,10 +665,10 @@ export default function CohortDetailView({
                               title="Assign New Intervention"
                               style={{
                                 padding: "5px 9px",
-                                background: "#FAF7F2",
-                                border: "1px solid #C8B6A6",
+                                background: "var(--wl-bg, #FAF7F2)",
+                                border: "1px solid var(--wl-border, #C8B6A6)",
                                 borderRadius: "4px",
-                                color: "#4A352F",
+                                color: "var(--wl-primary, #4A352F)",
                                 fontSize: "0.75rem",
                                 fontWeight: 600,
                                 cursor: "pointer",
@@ -688,7 +688,7 @@ export default function CohortDetailView({
                                 background: "none",
                                 border: "1px solid transparent",
                                 borderRadius: "4px",
-                                color: "#A1887F",
+                                color: "var(--wl-text-muted, #A1887F)",
                                 cursor: "pointer",
                               }}
                             >
@@ -723,7 +723,7 @@ export default function CohortDetailView({
             }}
           >
             <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-              <div style={{ fontSize: "0.8rem", color: "#6D4C41", fontWeight: 600 }}>Filter by:</div>
+              <div style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #6D4C41)", fontWeight: 600 }}>Filter by:</div>
 
               {/* Status Filter */}
               <select
@@ -732,9 +732,9 @@ export default function CohortDetailView({
                 style={{
                   padding: "6px 12px",
                   borderRadius: "6px",
-                  border: "1px solid #C8B6A6",
+                  border: "1px solid var(--wl-border, #C8B6A6)",
                   fontSize: "0.8rem",
-                  color: "#4A352F",
+                  color: "var(--wl-primary, #4A352F)",
                   background: "#FFFFFF",
                 }}
               >
@@ -751,9 +751,9 @@ export default function CohortDetailView({
                 style={{
                   padding: "6px 12px",
                   borderRadius: "6px",
-                  border: "1px solid #C8B6A6",
+                  border: "1px solid var(--wl-border, #C8B6A6)",
                   fontSize: "0.8rem",
-                  color: "#4A352F",
+                  color: "var(--wl-primary, #4A352F)",
                   background: "#FFFFFF",
                 }}
               >
@@ -764,7 +764,7 @@ export default function CohortDetailView({
               </select>
             </div>
 
-            <div style={{ fontSize: "0.775rem", color: "#8D6E63" }}>
+            <div style={{ fontSize: "0.775rem", color: "var(--wl-text-muted, #8D6E63)" }}>
               Showing {filteredInterventions.length} of {allInterventions.length} interventions
             </div>
           </div>
@@ -773,17 +773,17 @@ export default function CohortDetailView({
             <div
               style={{
                 background: "#FFFFFF",
-                border: "1px solid #E6D7C3",
+                border: "1px solid var(--wl-border, #E6D7C3)",
                 borderRadius: "12px",
                 padding: "48px 20px",
                 textAlign: "center",
               }}
             >
-              <Wrench size={36} color="#C8B6A6" style={{ margin: "0 auto 12px" }} />
-              <div style={{ fontSize: "0.95rem", fontWeight: 600, color: "#4A352F" }}>
+              <Wrench size={36} color="var(--wl-border, #C8B6A6)" style={{ margin: "0 auto 12px" }} />
+              <div style={{ fontSize: "0.95rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
                 No Interventions Found
               </div>
-              <div style={{ fontSize: "0.8rem", color: "#8D6E63", marginTop: "4px" }}>
+              <div style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
                 Assign development interventions to enrolled members to monitor gap closure and readiness.
               </div>
             </div>
@@ -794,7 +794,7 @@ export default function CohortDetailView({
                   key={it.id}
                   style={{
                     background: "#FFFFFF",
-                    border: "1px solid #E6D7C3",
+                    border: "1px solid var(--wl-border, #E6D7C3)",
                     borderRadius: "10px",
                     padding: "16px 20px",
                     display: "flex",
@@ -823,30 +823,30 @@ export default function CohortDetailView({
                             it.status === "Completed"
                               ? "#2E7D32"
                               : it.status === "In Progress"
-                              ? "#8D6E63"
-                              : "#5D4037",
+                              ? "var(--wl-text-muted, #8D6E63)"
+                              : "var(--wl-primary, #5D4037)",
                         }}
                       >
                         {it.status}
                       </span>
 
-                      <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#4A352F" }}>
+                      <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                         {it.supplierName}
                       </span>
-                      <span style={{ fontSize: "0.75rem", color: "#8D6E63" }}>
+                      <span style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                         ({it.supplierCategory})
                       </span>
                     </div>
 
-                    <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "#4A352F", marginBottom: "4px" }}>
+                    <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginBottom: "4px" }}>
                       {it.intervention}
                     </div>
 
-                    <div style={{ fontSize: "0.8rem", color: "#5D4037", marginBottom: "8px" }}>
+                    <div style={{ fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)", marginBottom: "8px" }}>
                       <strong>Identified Gap:</strong> {it.gap}
                     </div>
 
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", fontSize: "0.75rem", color: "#6D4C41" }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
                       <div>
                         <strong>Provider:</strong> {it.provider}
                       </div>
@@ -864,12 +864,12 @@ export default function CohortDetailView({
                     <div
                       style={{
                         marginTop: "8px",
-                        background: "#FFF8F0",
-                        border: "1px dashed #E8D5C4",
+                        background: "var(--wl-bg, #FFF8F0)",
+                        border: "1px dashed var(--wl-border, #E8D5C4)",
                         borderRadius: "6px",
                         padding: "6px 12px",
                         fontSize: "0.75rem",
-                        color: "#4A352F",
+                        color: "var(--wl-primary, #4A352F)",
                       }}
                     >
                       <strong>Evidence Required for Sign-Off:</strong> {it.evidenceRequired}
@@ -884,10 +884,10 @@ export default function CohortDetailView({
                         style={{
                           padding: "6px 12px",
                           background: "#FFFFFF",
-                          border: "1px solid #C8B6A6",
+                          border: "1px solid var(--wl-border, #C8B6A6)",
                           borderRadius: "6px",
                           fontSize: "0.75rem",
-                          color: "#6D4C41",
+                          color: "var(--wl-text-muted, #6D4C41)",
                           cursor: "pointer",
                           fontWeight: 600,
                         }}
@@ -903,7 +903,7 @@ export default function CohortDetailView({
                           border: "none",
                           borderRadius: "6px",
                           fontSize: "0.75rem",
-                          color: "#FAF7F2",
+                          color: "var(--wl-bg, #FAF7F2)",
                           cursor: "pointer",
                           fontWeight: 600,
                           display: "flex",
@@ -932,13 +932,13 @@ export default function CohortDetailView({
           <div
             style={{
               background: "#FFFFFF",
-              border: "1px solid #E6D7C3",
+              border: "1px solid var(--wl-border, #E6D7C3)",
               borderRadius: "12px",
               padding: "20px 24px",
               boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
             }}
           >
-            <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "#4A352F", marginBottom: "12px" }}>
+            <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginBottom: "12px" }}>
               Commercial Progression Lifecycle Pipeline
             </div>
 
@@ -951,17 +951,17 @@ export default function CohortDetailView({
                     style={{
                       flex: 1,
                       minWidth: "120px",
-                      background: "#FAF7F2",
-                      border: "1px solid #E8D5C4",
+                      background: "var(--wl-bg, #FAF7F2)",
+                      border: "1px solid var(--wl-border, #E8D5C4)",
                       borderRadius: "8px",
                       padding: "10px 12px",
                       textAlign: "center",
                     }}
                   >
-                    <div style={{ fontSize: "0.68rem", color: "#8D6E63", fontWeight: 700 }}>
+                    <div style={{ fontSize: "0.68rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 700 }}>
                       STEP {idx + 1}
                     </div>
-                    <div style={{ fontSize: "0.775rem", fontWeight: 700, color: "#4A352F", margin: "2px 0" }}>
+                    <div style={{ fontSize: "0.775rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", margin: "2px 0" }}>
                       {st}
                     </div>
                     <div style={{ fontSize: "1.1rem", fontWeight: 800, color: "#2E7D32" }}>
@@ -974,7 +974,7 @@ export default function CohortDetailView({
               <div
                 style={{
                   minWidth: "120px",
-                  background: "#FFF8F0",
+                  background: "var(--wl-bg, #FFF8F0)",
                   border: "1px solid #FFCDD2",
                   borderRadius: "8px",
                   padding: "10px 12px",
@@ -1006,7 +1006,7 @@ export default function CohortDetailView({
                   key={m.supplierId}
                   style={{
                     background: "#FFFFFF",
-                    border: "1px solid #E6D7C3",
+                    border: "1px solid var(--wl-border, #E6D7C3)",
                     borderRadius: "10px",
                     padding: "16px 20px",
                     boxShadow: "0 2px 4px rgba(0,0,0,0.02)",
@@ -1015,29 +1015,29 @@ export default function CohortDetailView({
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "14px", flexWrap: "wrap", gap: "10px" }}>
                     <div>
                       <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                        <span style={{ fontSize: "0.95rem", fontWeight: 700, color: "#4A352F" }}>
+                        <span style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                           {m.supplierName}
                         </span>
-                        <span style={{ fontSize: "0.75rem", color: "#8D6E63" }}>
+                        <span style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                           · {m.category} · {m.location}
                         </span>
                       </div>
-                      <div style={{ fontSize: "0.75rem", color: "#5D4037", marginTop: "2px" }}>
+                      <div style={{ fontSize: "0.75rem", color: "var(--wl-primary, #5D4037)", marginTop: "2px" }}>
                         Constraint: <strong>{m.primaryConstraint}</strong> · Current BIG Score: <strong>{m.currentScore}/100</strong>
                       </div>
                     </div>
 
                     <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                      <div style={{ fontSize: "0.75rem", color: "#6D4C41" }}>Advance Stage:</div>
+                      <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>Advance Stage:</div>
                       <select
                         value={currentStage}
                         onChange={(e) => handleStageSelect(m.supplierId, e.target.value, m.supplierName)}
                         style={{
                           padding: "6px 12px",
                           borderRadius: "6px",
-                          border: "1px solid #C8B6A6",
+                          border: "1px solid var(--wl-border, #C8B6A6)",
                           fontSize: "0.8rem",
-                          color: "#4A352F",
+                          color: "var(--wl-primary, #4A352F)",
                           background: "#FFFFFF",
                           fontWeight: 600,
                         }}
@@ -1091,8 +1091,8 @@ export default function CohortDetailView({
                                   width: "28px",
                                   height: "28px",
                                   borderRadius: "50%",
-                                  background: isCurrent ? "#4A352F" : isPast ? "#2E7D32" : "#ECEFF1",
-                                  color: isCurrent || isPast ? "#FAF7F2" : "#90A4AE",
+                                  background: isCurrent ? "var(--wl-primary, #4A352F)" : isPast ? "#2E7D32" : "#ECEFF1",
+                                  color: isCurrent || isPast ? "var(--wl-bg, #FAF7F2)" : "#90A4AE",
                                   display: "flex",
                                   alignItems: "center",
                                   justifyContent: "center",
@@ -1107,7 +1107,7 @@ export default function CohortDetailView({
                                 style={{
                                   fontSize: "0.7rem",
                                   fontWeight: isCurrent ? 700 : 500,
-                                  color: isCurrent ? "#4A352F" : isPast ? "#2E7D32" : "#8D6E63",
+                                  color: isCurrent ? "var(--wl-primary, #4A352F)" : isPast ? "#2E7D32" : "var(--wl-text-muted, #8D6E63)",
                                   marginTop: "4px",
                                   textAlign: "center",
                                 }}
@@ -1161,7 +1161,7 @@ export default function CohortDetailView({
             style={{
               width: "100%",
               maxWidth: "480px",
-              backgroundColor: "#FAF7F2",
+              backgroundColor: "var(--wl-bg, #FAF7F2)",
               borderRadius: "12px",
               boxShadow: "0 20px 40px rgba(0,0,0,0.22)",
               padding: "20px 24px",
@@ -1170,18 +1170,18 @@ export default function CohortDetailView({
           >
             <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
               <AlertTriangle size={20} color="#C62828" />
-              <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "#4A352F" }}>
+              <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                 Confirm No Progression
               </h3>
             </div>
 
-            <p style={{ fontSize: "0.825rem", color: "#5D4037", lineHeight: "1.4", margin: "0 0 16px 0" }}>
+            <p style={{ fontSize: "0.825rem", color: "var(--wl-primary, #5D4037)", lineHeight: "1.4", margin: "0 0 16px 0" }}>
               Please specify the audit reason for discontinuing commercial progression for{" "}
               <strong>{noProgressionModal.supplierName}</strong>.
             </p>
 
             <div style={{ marginBottom: "20px" }}>
-              <label style={{ display: "block", fontSize: "0.75rem", fontWeight: 600, color: "#5D4037", marginBottom: "6px" }}>
+              <label style={{ display: "block", fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-primary, #5D4037)", marginBottom: "6px" }}>
                 Root Cause Reason *
               </label>
               <select
@@ -1191,9 +1191,9 @@ export default function CohortDetailView({
                   width: "100%",
                   padding: "9px 12px",
                   borderRadius: "6px",
-                  border: "1px solid #C8B6A6",
+                  border: "1px solid var(--wl-border, #C8B6A6)",
                   fontSize: "0.85rem",
-                  color: "#4A352F",
+                  color: "var(--wl-primary, #4A352F)",
                   background: "#FFFFFF",
                 }}
               >
@@ -1210,9 +1210,9 @@ export default function CohortDetailView({
                 style={{
                   padding: "8px 16px",
                   background: "#FFFFFF",
-                  border: "1px solid #C8B6A6",
+                  border: "1px solid var(--wl-border, #C8B6A6)",
                   borderRadius: "6px",
-                  color: "#4A352F",
+                  color: "var(--wl-primary, #4A352F)",
                   fontSize: "0.825rem",
                   fontWeight: 600,
                   cursor: "pointer",
@@ -1229,7 +1229,7 @@ export default function CohortDetailView({
                   background: "#C62828",
                   border: "none",
                   borderRadius: "6px",
-                  color: "#FAF7F2",
+                  color: "var(--wl-bg, #FAF7F2)",
                   fontSize: "0.825rem",
                   fontWeight: 600,
                   cursor: "pointer",
@@ -1263,7 +1263,7 @@ export default function CohortDetailView({
               width: "100%",
               maxWidth: "640px",
               maxHeight: "85vh",
-              background: "#FAF7F2",
+              background: "var(--wl-bg, #FAF7F2)",
               borderRadius: "12px",
               boxShadow: "0 20px 48px rgba(0,0,0,0.25)",
               overflow: "hidden",
@@ -1275,24 +1275,24 @@ export default function CohortDetailView({
             <div
               style={{
                 padding: "16px 20px",
-                background: "#4A352F",
-                color: "#FAF7F2",
+                background: "var(--wl-primary, #4A352F)",
+                color: "var(--wl-bg, #FAF7F2)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
             >
               <div>
-                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 700, color: "#FAF7F2" }}>
+                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 700, color: "var(--wl-bg, #FAF7F2)" }}>
                   Active Interventions: {selectedMemberForInterventions.supplierName}
                 </h3>
-                <div style={{ fontSize: "0.75rem", color: "#D7CCC8", marginTop: "2px" }}>
+                <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
                   {selectedMemberForInterventions.category} • Current Score: {selectedMemberForInterventions.currentScore}%
                 </div>
               </div>
               <button
                 onClick={() => setSelectedMemberForInterventions(null)}
-                style={{ background: "none", border: "none", color: "#FAF7F2", cursor: "pointer", padding: "4px" }}
+                style={{ background: "none", border: "none", color: "var(--wl-bg, #FAF7F2)", cursor: "pointer", padding: "4px" }}
               >
                 <X size={16} />
               </button>
@@ -1300,7 +1300,7 @@ export default function CohortDetailView({
 
             <div style={{ padding: "20px", overflowY: "auto", flex: 1 }}>
               {(selectedMemberForInterventions.interventions || []).length === 0 ? (
-                <div style={{ textAlign: "center", padding: "30px 20px", color: "#8D6E63", fontSize: "0.85rem" }}>
+                <div style={{ textAlign: "center", padding: "30px 20px", color: "var(--wl-text-muted, #8D6E63)", fontSize: "0.85rem" }}>
                   No individual interventions logged yet. Click below to assign the first gap closure plan.
                 </div>
               ) : (
@@ -1310,13 +1310,13 @@ export default function CohortDetailView({
                       key={it.id || idx}
                       style={{
                         background: "#FFFFFF",
-                        border: "1px solid #E6D7C3",
+                        border: "1px solid var(--wl-border, #E6D7C3)",
                         borderRadius: "8px",
                         padding: "14px 16px",
                       }}
                     >
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "6px" }}>
-                        <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#4A352F" }}>
+                        <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                           {it.intervention}
                         </span>
                         <span
@@ -1332,10 +1332,10 @@ export default function CohortDetailView({
                           {it.status || "In Progress"}
                         </span>
                       </div>
-                      <div style={{ fontSize: "0.775rem", color: "#6D4C41", marginBottom: "6px" }}>
+                      <div style={{ fontSize: "0.775rem", color: "var(--wl-text-muted, #6D4C41)", marginBottom: "6px" }}>
                         <strong>Diagnostic Gap:</strong> {it.gap}
                       </div>
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px", fontSize: "0.725rem", color: "#8D6E63" }}>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px", fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                         <div>Provider: <strong>{it.provider || "ESD Advisory"}</strong></div>
                         <div>Target Due: <strong>{it.dueDate || "Ongoing"}</strong></div>
                         <div>Funding: <strong>{it.fundingSource || "Grant"}</strong></div>
@@ -1347,7 +1347,7 @@ export default function CohortDetailView({
               )}
             </div>
 
-            <div style={{ padding: "12px 20px", borderTop: "1px solid #E6D7C3", background: "#FFFFFF", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ padding: "12px 20px", borderTop: "1px solid var(--wl-border, #E6D7C3)", background: "#FFFFFF", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <button
                 onClick={() => {
                   const target = selectedMemberForInterventions
@@ -1356,10 +1356,10 @@ export default function CohortDetailView({
                 }}
                 style={{
                   padding: "7px 14px",
-                  background: "#4A352F",
+                  background: "var(--wl-primary, #4A352F)",
                   border: "none",
                   borderRadius: "6px",
-                  color: "#FAF7F2",
+                  color: "var(--wl-bg, #FAF7F2)",
                   fontSize: "0.8rem",
                   fontWeight: 600,
                   cursor: "pointer",
@@ -1375,9 +1375,9 @@ export default function CohortDetailView({
                 style={{
                   padding: "7px 14px",
                   background: "transparent",
-                  border: "1px solid #C8B6A6",
+                  border: "1px solid var(--wl-border, #C8B6A6)",
                   borderRadius: "6px",
-                  color: "#4A352F",
+                  color: "var(--wl-primary, #4A352F)",
                   fontSize: "0.8rem",
                   cursor: "pointer",
                 }}
@@ -1409,7 +1409,7 @@ export default function CohortDetailView({
             style={{
               width: "100%",
               maxWidth: "540px",
-              background: "#FAF7F2",
+              background: "var(--wl-bg, #FAF7F2)",
               borderRadius: "12px",
               boxShadow: "0 20px 48px rgba(0,0,0,0.25)",
               overflow: "hidden",
@@ -1419,24 +1419,24 @@ export default function CohortDetailView({
             <div
               style={{
                 padding: "16px 20px",
-                background: "#4A352F",
-                color: "#FAF7F2",
+                background: "var(--wl-primary, #4A352F)",
+                color: "var(--wl-bg, #FAF7F2)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
             >
               <div>
-                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 700, color: "#FAF7F2" }}>
+                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 700, color: "var(--wl-bg, #FAF7F2)" }}>
                   5C Bottleneck Diagnostic
                 </h3>
-                <div style={{ fontSize: "0.75rem", color: "#D7CCC8", marginTop: "2px" }}>
+                <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
                   {selectedMemberForConstraint.supplierName}
                 </div>
               </div>
               <button
                 onClick={() => setSelectedMemberForConstraint(null)}
-                style={{ background: "none", border: "none", color: "#FAF7F2", cursor: "pointer", padding: "4px" }}
+                style={{ background: "none", border: "none", color: "var(--wl-bg, #FAF7F2)", cursor: "pointer", padding: "4px" }}
               >
                 <X size={16} />
               </button>
@@ -1446,46 +1446,46 @@ export default function CohortDetailView({
               <div
                 style={{
                   background: "#FFFFFF",
-                  border: "1px solid #E6D7C3",
+                  border: "1px solid var(--wl-border, #E6D7C3)",
                   borderRadius: "8px",
                   padding: "16px",
                   marginBottom: "14px",
                 }}
               >
-                <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#8D6E63", textTransform: "uppercase" }}>
+                <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
                   Primary Constraint Detected
                 </div>
-                <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "#4A352F", marginTop: "4px" }}>
+                <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginTop: "4px" }}>
                   {selectedMemberForConstraint.primaryConstraint}
                 </div>
-                <p style={{ margin: "8px 0 0", fontSize: "0.8rem", color: "#5D4037", lineHeight: "1.4" }}>
+                <p style={{ margin: "8px 0 0", fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)", lineHeight: "1.4" }}>
                   This constraint was derived from the supplier's initial BIG Score diagnostics and statutory gate evaluation. Addressing this bottleneck directly increases tender qualification probability.
                 </p>
               </div>
 
-              <div style={{ background: "#FFFFFF", border: "1px solid #E6D7C3", borderRadius: "8px", padding: "16px" }}>
-                <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#8D6E63", textTransform: "uppercase", marginBottom: "8px" }}>
+              <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "8px", padding: "16px" }}>
+                <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase", marginBottom: "8px" }}>
                   Remediation Action Plan
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.825rem", color: "#4A352F", fontWeight: 600 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.825rem", color: "var(--wl-primary, #4A352F)", fontWeight: 600 }}>
                   <CheckCircle2 size={16} color="#2E7D32" />
                   {selectedMemberForConstraint.activeIntervention || "Incubation & Diagnostic Audit"}
                 </div>
-                <div style={{ fontSize: "0.75rem", color: "#8D6E63", marginTop: "6px" }}>
+                <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "6px" }}>
                   Progression Stage: <strong>{selectedMemberForConstraint.commercialStage || "Matched"}</strong>
                 </div>
               </div>
             </div>
 
-            <div style={{ padding: "12px 20px", borderTop: "1px solid #E6D7C3", background: "#FFFFFF", display: "flex", justifyContent: "flex-end" }}>
+            <div style={{ padding: "12px 20px", borderTop: "1px solid var(--wl-border, #E6D7C3)", background: "#FFFFFF", display: "flex", justifyContent: "flex-end" }}>
               <button
                 onClick={() => setSelectedMemberForConstraint(null)}
                 style={{
                   padding: "7px 16px",
-                  background: "#4A352F",
+                  background: "var(--wl-primary, #4A352F)",
                   border: "none",
                   borderRadius: "6px",
-                  color: "#FAF7F2",
+                  color: "var(--wl-bg, #FAF7F2)",
                   fontSize: "0.8rem",
                   fontWeight: 600,
                   cursor: "pointer",

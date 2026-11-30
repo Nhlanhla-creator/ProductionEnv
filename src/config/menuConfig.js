@@ -911,7 +911,7 @@ export const procurementMenuItems = [
   },
   {
     id: "procurement",
-    label: "Procurement",
+    label: "Tenders",
     icon: <Briefcase size={18} />,
     route: "/procurement/requests",
   },

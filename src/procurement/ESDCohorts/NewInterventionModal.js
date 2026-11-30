@@ -65,9 +65,9 @@ export default function NewInterventionModal({
     width: "100%",
     padding: "9px 12px",
     borderRadius: "6px",
-    border: "1px solid #C8B6A6",
+    border: "1px solid var(--wl-border, #C8B6A6)",
     fontSize: "0.85rem",
-    color: "#4A352F",
+    color: "var(--wl-primary, #4A352F)",
     background: "#FFFFFF",
     boxSizing: "border-box",
     outline: "none",
@@ -77,7 +77,7 @@ export default function NewInterventionModal({
     display: "block",
     fontSize: "0.775rem",
     fontWeight: 600,
-    color: "#5D4037",
+    color: "var(--wl-primary, #5D4037)",
     marginBottom: "5px",
   }
 
@@ -104,7 +104,7 @@ export default function NewInterventionModal({
           width: "100%",
           maxWidth: "640px",
           maxHeight: "90vh",
-          backgroundColor: "#FAF7F2",
+          backgroundColor: "var(--wl-bg, #FAF7F2)",
           borderRadius: "12px",
           boxShadow: "0 24px 48px rgba(0,0,0,0.25)",
           overflow: "hidden",
@@ -117,8 +117,8 @@ export default function NewInterventionModal({
         <div
           style={{
             padding: "16px 24px",
-            background: "#4A352F",
-            color: "#FAF7F2",
+            background: "var(--wl-primary, #4A352F)",
+            color: "var(--wl-bg, #FAF7F2)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -127,10 +127,10 @@ export default function NewInterventionModal({
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <Wrench size={20} color="#D4AF37" />
             <div>
-              <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "#FAF7F2" }}>
+              <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "var(--wl-bg, #FAF7F2)" }}>
                 Assign Development Intervention
               </h3>
-              <div style={{ fontSize: "0.75rem", color: "#D7CCC8", marginTop: "2px" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
                 Target: <strong>{supplier.supplierName}</strong> ({supplier.category})
               </div>
             </div>
@@ -148,7 +148,7 @@ export default function NewInterventionModal({
               alignItems: "center",
               justifyContent: "center",
               cursor: "pointer",
-              color: "#FAF7F2",
+              color: "var(--wl-bg, #FAF7F2)",
             }}
           >
             <X size={16} />
@@ -160,8 +160,8 @@ export default function NewInterventionModal({
           {/* Supplier constraint recap */}
           <div
             style={{
-              background: "#FFF8F0",
-              border: "1px solid #E8D5C4",
+              background: "var(--wl-bg, #FFF8F0)",
+              border: "1px solid var(--wl-border, #E8D5C4)",
               borderRadius: "8px",
               padding: "10px 14px",
               marginBottom: "16px",
@@ -171,7 +171,7 @@ export default function NewInterventionModal({
             }}
           >
             <AlertCircle size={18} color="#D4AF37" />
-            <div style={{ fontSize: "0.8rem", color: "#4A352F" }}>
+            <div style={{ fontSize: "0.8rem", color: "var(--wl-primary, #4A352F)" }}>
               Primary Diagnostic Constraint: <strong>{supplier.primaryConstraint || "General Capability"}</strong>
             </div>
           </div>
@@ -277,7 +277,7 @@ export default function NewInterventionModal({
               style={inputStyle}
               required
             />
-            <div style={{ fontSize: "0.72rem", color: "#8D6E63", marginTop: "3px" }}>
+            <div style={{ fontSize: "0.72rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "3px" }}>
               Auditable proof required before advancing commercial stage or closing the intervention.
             </div>
           </div>
@@ -309,16 +309,16 @@ export default function NewInterventionModal({
           </div>
 
           {/* Action Buttons */}
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", paddingTop: "8px", borderTop: "1px solid #E8D5C4" }}>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", paddingTop: "8px", borderTop: "1px solid var(--wl-border, #E8D5C4)" }}>
             <button
               type="button"
               onClick={onClose}
               style={{
                 padding: "8px 16px",
                 background: "#FFFFFF",
-                border: "1px solid #C8B6A6",
+                border: "1px solid var(--wl-border, #C8B6A6)",
                 borderRadius: "6px",
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 fontSize: "0.825rem",
                 fontWeight: 600,
                 cursor: "pointer",
@@ -331,10 +331,10 @@ export default function NewInterventionModal({
               type="submit"
               style={{
                 padding: "8px 20px",
-                background: "#4A352F",
+                background: "var(--wl-primary, #4A352F)",
                 border: "none",
                 borderRadius: "6px",
-                color: "#FAF7F2",
+                color: "var(--wl-bg, #FAF7F2)",
                 fontSize: "0.825rem",
                 fontWeight: 600,
                 cursor: "pointer",

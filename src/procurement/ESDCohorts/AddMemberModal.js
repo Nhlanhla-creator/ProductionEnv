@@ -47,9 +47,9 @@ export default function AddMemberModal({
     width: "100%",
     padding: "9px 12px",
     borderRadius: "6px",
-    border: "1px solid #C8B6A6",
+    border: "1px solid var(--wl-border, #C8B6A6)",
     fontSize: "0.85rem",
-    color: "#4A352F",
+    color: "var(--wl-primary, #4A352F)",
     background: "#FFFFFF",
     boxSizing: "border-box",
     outline: "none",
@@ -59,7 +59,7 @@ export default function AddMemberModal({
     display: "block",
     fontSize: "0.775rem",
     fontWeight: 600,
-    color: "#5D4037",
+    color: "var(--wl-primary, #5D4037)",
     marginBottom: "5px",
   }
 
@@ -85,7 +85,7 @@ export default function AddMemberModal({
         style={{
           width: "100%",
           maxWidth: "580px",
-          backgroundColor: "#FAF7F2",
+          backgroundColor: "var(--wl-bg, #FAF7F2)",
           borderRadius: "12px",
           boxShadow: "0 20px 40px rgba(0,0,0,0.22)",
           overflow: "hidden",
@@ -98,8 +98,8 @@ export default function AddMemberModal({
         <div
           style={{
             padding: "16px 24px",
-            background: "#4A352F",
-            color: "#FAF7F2",
+            background: "var(--wl-primary, #4A352F)",
+            color: "var(--wl-bg, #FAF7F2)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -108,10 +108,10 @@ export default function AddMemberModal({
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <Users size={20} color="#D4AF37" />
             <div>
-              <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 600, color: "#FAF7F2" }}>
+              <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 600, color: "var(--wl-bg, #FAF7F2)" }}>
                 Enroll Supplier into ESD Cohort
               </h3>
-              <div style={{ fontSize: "0.75rem", color: "#D7CCC8", marginTop: "2px" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
                 Cohort: {cohort.name}
               </div>
             </div>
@@ -129,7 +129,7 @@ export default function AddMemberModal({
               alignItems: "center",
               justifyContent: "center",
               cursor: "pointer",
-              color: "#FAF7F2",
+              color: "var(--wl-bg, #FAF7F2)",
             }}
           >
             <X size={16} />
@@ -139,7 +139,7 @@ export default function AddMemberModal({
         {/* Form Body */}
         <form onSubmit={handleSubmit} style={{ padding: "20px 24px" }}>
           {availableSuppliers.length === 0 ? (
-            <div style={{ padding: "20px", textAlign: "center", color: "#8D6E63", fontSize: "0.85rem" }}>
+            <div style={{ padding: "20px", textAlign: "center", color: "var(--wl-text-muted, #8D6E63)", fontSize: "0.85rem" }}>
               All eligible suppliers from the Matched Suppliers pool are already enrolled in this cohort.
             </div>
           ) : (
@@ -165,7 +165,7 @@ export default function AddMemberModal({
                 <div
                   style={{
                     background: "#FFFFFF",
-                    border: "1px solid #E6D7C3",
+                    border: "1px solid var(--wl-border, #E6D7C3)",
                     borderRadius: "8px",
                     padding: "12px 16px",
                     marginBottom: "16px",
@@ -175,15 +175,15 @@ export default function AddMemberModal({
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "#4A352F" }}>
+                    <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                       Entry Baseline Snapshot
                     </div>
-                    <div style={{ fontSize: "0.75rem", color: "#8D6E63" }}>
+                    <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                       {selectedSupplier.location} · B-BBEE: {selectedSupplier.bbbeeLevel}
                     </div>
                   </div>
                   <div style={{ textAlign: "right" }}>
-                    <div style={{ fontSize: "1rem", fontWeight: 800, color: "#4A352F" }}>
+                    <div style={{ fontSize: "1rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
                       BIG Score: {selectedSupplier.bigScore || 50}/100
                     </div>
                     <div style={{ fontSize: "0.75rem", color: "#2E7D32" }}>
@@ -205,7 +205,7 @@ export default function AddMemberModal({
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
-                <div style={{ fontSize: "0.725rem", color: "#8D6E63", marginTop: "4px" }}>
+                <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
                   Defines the primary structural bottleneck preventing commercial procurement readiness.
                 </div>
               </div>
@@ -231,9 +231,9 @@ export default function AddMemberModal({
                   style={{
                     padding: "8px 16px",
                     background: "#FFFFFF",
-                    border: "1px solid #C8B6A6",
+                    border: "1px solid var(--wl-border, #C8B6A6)",
                     borderRadius: "6px",
-                    color: "#4A352F",
+                    color: "var(--wl-primary, #4A352F)",
                     fontSize: "0.825rem",
                     fontWeight: 600,
                     cursor: "pointer",
@@ -246,10 +246,10 @@ export default function AddMemberModal({
                   type="submit"
                   style={{
                     padding: "8px 20px",
-                    background: "#4A352F",
+                    background: "var(--wl-primary, #4A352F)",
                     border: "none",
                     borderRadius: "6px",
-                    color: "#FAF7F2",
+                    color: "var(--wl-bg, #FAF7F2)",
                     fontSize: "0.825rem",
                     fontWeight: 600,
                     cursor: "pointer",

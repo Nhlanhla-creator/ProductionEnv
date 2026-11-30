@@ -20,9 +20,9 @@ export default function SectionRequirements({ data = {}, onChange }) {
     width: "100%",
     padding: "9px 12px",
     borderRadius: "6px",
-    border: "1px solid #C8B6A6",
+    border: "1px solid var(--wl-border, #C8B6A6)",
     fontSize: "0.85rem",
-    color: "#4A352F",
+    color: "var(--wl-primary, #4A352F)",
     background: "#FFFFFF",
     boxSizing: "border-box",
     outline: "none",
@@ -32,17 +32,17 @@ export default function SectionRequirements({ data = {}, onChange }) {
     display: "block",
     fontSize: "0.775rem",
     fontWeight: 600,
-    color: "#5D4037",
+    color: "var(--wl-primary, #5D4037)",
     marginBottom: "5px",
   }
 
   return (
     <div>
       <div style={{ marginBottom: "20px" }}>
-        <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", fontWeight: 700, color: "#4A352F" }}>
+        <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           Requirement Templates & Hard Statutory Gates
         </h4>
-        <p style={{ margin: 0, fontSize: "0.825rem", color: "#8D6E63" }}>
+        <p style={{ margin: 0, fontSize: "0.825rem", color: "var(--wl-text-muted, #8D6E63)" }}>
           Defines the mandatory compliance gates that suppliers must satisfy before being shortlisted or passed to the onboarding stage.
         </p>
       </div>
@@ -59,7 +59,7 @@ export default function SectionRequirements({ data = {}, onChange }) {
             <option key={lvl} value={lvl}>{lvl}</option>
           ))}
         </select>
-        <div style={{ fontSize: "0.725rem", color: "#8D6E63", marginTop: "4px" }}>
+        <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
           Suppliers below this threshold will be flagged with a B-BBEE readiness gap in the matches grid.
         </div>
       </div>
@@ -76,8 +76,8 @@ export default function SectionRequirements({ data = {}, onChange }) {
               alignItems: "center",
               gap: "10px",
               padding: "12px 14px",
-              background: data.mandatoryCIPC !== false ? "#FDF8F0" : "#FFFFFF",
-              border: data.mandatoryCIPC !== false ? "1px solid #4A352F" : "1px solid #E8D5C4",
+              background: data.mandatoryCIPC !== false ? "var(--wl-bg, #FDF8F0)" : "#FFFFFF",
+              border: data.mandatoryCIPC !== false ? "1px solid var(--wl-primary, #4A352F)" : "1px solid var(--wl-border, #E8D5C4)",
               borderRadius: "8px",
               cursor: "pointer",
             }}
@@ -89,10 +89,10 @@ export default function SectionRequirements({ data = {}, onChange }) {
               style={{ width: "16px", height: "16px", cursor: "pointer" }}
             />
             <div>
-              <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "#4A352F" }}>
+              <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                 Mandatory CIPC Registration
               </div>
-              <div style={{ fontSize: "0.725rem", color: "#8D6E63" }}>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                 Active South African company registration certificate.
               </div>
             </div>
@@ -105,8 +105,8 @@ export default function SectionRequirements({ data = {}, onChange }) {
               alignItems: "center",
               gap: "10px",
               padding: "12px 14px",
-              background: data.mandatoryTax !== false ? "#FDF8F0" : "#FFFFFF",
-              border: data.mandatoryTax !== false ? "1px solid #4A352F" : "1px solid #E8D5C4",
+              background: data.mandatoryTax !== false ? "var(--wl-bg, #FDF8F0)" : "#FFFFFF",
+              border: data.mandatoryTax !== false ? "1px solid var(--wl-primary, #4A352F)" : "1px solid var(--wl-border, #E8D5C4)",
               borderRadius: "8px",
               cursor: "pointer",
             }}
@@ -118,10 +118,10 @@ export default function SectionRequirements({ data = {}, onChange }) {
               style={{ width: "16px", height: "16px", cursor: "pointer" }}
             />
             <div>
-              <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "#4A352F" }}>
+              <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                 Valid SARS Tax Compliance Pin
               </div>
-              <div style={{ fontSize: "0.725rem", color: "#8D6E63" }}>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                 Verified tax compliance status code.
               </div>
             </div>
@@ -134,8 +134,8 @@ export default function SectionRequirements({ data = {}, onChange }) {
               alignItems: "center",
               gap: "10px",
               padding: "12px 14px",
-              background: data.mandatoryCOIDA === true ? "#FDF8F0" : "#FFFFFF",
-              border: data.mandatoryCOIDA === true ? "1px solid #4A352F" : "1px solid #E8D5C4",
+              background: data.mandatoryCOIDA === true ? "var(--wl-bg, #FDF8F0)" : "#FFFFFF",
+              border: data.mandatoryCOIDA === true ? "1px solid var(--wl-primary, #4A352F)" : "1px solid var(--wl-border, #E8D5C4)",
               borderRadius: "8px",
               cursor: "pointer",
             }}
@@ -147,10 +147,10 @@ export default function SectionRequirements({ data = {}, onChange }) {
               style={{ width: "16px", height: "16px", cursor: "pointer" }}
             />
             <div>
-              <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "#4A352F" }}>
+              <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                 COIDA Letter of Good Standing
               </div>
-              <div style={{ fontSize: "0.725rem", color: "#8D6E63" }}>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                 Mandatory for on-site services, logistics, and construction.
               </div>
             </div>
@@ -163,8 +163,8 @@ export default function SectionRequirements({ data = {}, onChange }) {
               alignItems: "center",
               gap: "10px",
               padding: "12px 14px",
-              background: data.mandatoryBank !== false ? "#FDF8F0" : "#FFFFFF",
-              border: data.mandatoryBank !== false ? "1px solid #4A352F" : "1px solid #E8D5C4",
+              background: data.mandatoryBank !== false ? "var(--wl-bg, #FDF8F0)" : "#FFFFFF",
+              border: data.mandatoryBank !== false ? "1px solid var(--wl-primary, #4A352F)" : "1px solid var(--wl-border, #E8D5C4)",
               borderRadius: "8px",
               cursor: "pointer",
             }}
@@ -176,10 +176,10 @@ export default function SectionRequirements({ data = {}, onChange }) {
               style={{ width: "16px", height: "16px", cursor: "pointer" }}
             />
             <div>
-              <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "#4A352F" }}>
+              <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                 Bank Account Confirmation Letter
               </div>
-              <div style={{ fontSize: "0.725rem", color: "#8D6E63" }}>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                 Stamped banking details less than 3 months old.
               </div>
             </div>
@@ -190,13 +190,13 @@ export default function SectionRequirements({ data = {}, onChange }) {
       {/* Operational Overlays */}
       <div
         style={{
-          background: "#FAF7F2",
-          border: "1px solid #E8D5C4",
+          background: "var(--wl-bg, #FAF7F2)",
+          border: "1px solid var(--wl-border, #E8D5C4)",
           borderRadius: "8px",
           padding: "16px",
         }}
       >
-        <h5 style={{ margin: "0 0 12px 0", fontSize: "0.85rem", fontWeight: 700, color: "#4A352F" }}>
+        <h5 style={{ margin: "0 0 12px 0", fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           Operational & Risk Overlays
         </h5>
 

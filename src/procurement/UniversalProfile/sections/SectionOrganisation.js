@@ -50,9 +50,9 @@ export default function SectionOrganisation({ data = {}, onChange }) {
     width: "100%",
     padding: "9px 12px",
     borderRadius: "6px",
-    border: "1px solid #C8B6A6",
+    border: "1px solid var(--wl-border, #C8B6A6)",
     fontSize: "0.85rem",
-    color: "#4A352F",
+    color: "var(--wl-primary, #4A352F)",
     background: "#FFFFFF",
     boxSizing: "border-box",
     outline: "none",
@@ -62,17 +62,17 @@ export default function SectionOrganisation({ data = {}, onChange }) {
     display: "block",
     fontSize: "0.775rem",
     fontWeight: 600,
-    color: "#5D4037",
+    color: "var(--wl-primary, #5D4037)",
     marginBottom: "5px",
   }
 
   return (
     <div>
       <div style={{ marginBottom: "20px" }}>
-        <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", fontWeight: 700, color: "#4A352F" }}>
+        <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           Organisation & Legal Entity Overview
         </h4>
-        <p style={{ margin: 0, fontSize: "0.825rem", color: "#8D6E63" }}>
+        <p style={{ margin: 0, fontSize: "0.825rem", color: "var(--wl-text-muted, #8D6E63)" }}>
           Defines the corporate legal profile, enterprise operating geographies, and designated procurement lead.
         </p>
       </div>
@@ -142,9 +142,9 @@ export default function SectionOrganisation({ data = {}, onChange }) {
                 style={{
                   padding: "5px 12px",
                   borderRadius: "16px",
-                  border: isSelected ? "1px solid #4A352F" : "1px solid #D7CCC8",
-                  background: isSelected ? "#4A352F" : "#FFFFFF",
-                  color: isSelected ? "#FAF7F2" : "#5D4037",
+                  border: isSelected ? "1px solid var(--wl-primary, #4A352F)" : "1px solid var(--wl-border, #D7CCC8)",
+                  background: isSelected ? "var(--wl-primary, #4A352F)" : "#FFFFFF",
+                  color: isSelected ? "var(--wl-bg, #FAF7F2)" : "var(--wl-primary, #5D4037)",
                   fontSize: "0.775rem",
                   fontWeight: 500,
                   cursor: "pointer",
@@ -160,14 +160,14 @@ export default function SectionOrganisation({ data = {}, onChange }) {
       {/* Key Procurement Lead Contact */}
       <div
         style={{
-          background: "#FAF7F2",
-          border: "1px solid #E8D5C4",
+          background: "var(--wl-bg, #FAF7F2)",
+          border: "1px solid var(--wl-border, #E8D5C4)",
           borderRadius: "8px",
           padding: "16px",
           marginTop: "16px",
         }}
       >
-        <h5 style={{ margin: "0 0 12px 0", fontSize: "0.85rem", fontWeight: 700, color: "#4A352F" }}>
+        <h5 style={{ margin: "0 0 12px 0", fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           Designated Procurement Contact
         </h5>
 

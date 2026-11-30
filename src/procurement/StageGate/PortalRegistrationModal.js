@@ -88,9 +88,9 @@ export default function PortalRegistrationModal({
     width: "100%",
     padding: "9px 12px",
     borderRadius: "6px",
-    border: "1px solid #C8B6A6",
+    border: "1px solid var(--wl-border, #C8B6A6)",
     fontSize: "0.85rem",
-    color: "#4A352F",
+    color: "var(--wl-primary, #4A352F)",
     background: "#FFFFFF",
     boxSizing: "border-box",
     outline: "none",
@@ -100,7 +100,7 @@ export default function PortalRegistrationModal({
     display: "block",
     fontSize: "0.775rem",
     fontWeight: 600,
-    color: "#5D4037",
+    color: "var(--wl-primary, #5D4037)",
     marginBottom: "5px",
   }
 
@@ -127,7 +127,7 @@ export default function PortalRegistrationModal({
           width: "100%",
           maxWidth: "640px",
           maxHeight: "92vh",
-          backgroundColor: "#FAF7F2",
+          backgroundColor: "var(--wl-bg, #FAF7F2)",
           borderRadius: "12px",
           boxShadow: "0 24px 48px rgba(0,0,0,0.25)",
           overflow: "hidden",
@@ -140,8 +140,8 @@ export default function PortalRegistrationModal({
         <div
           style={{
             padding: "16px 24px",
-            background: "#4A352F",
-            color: "#FAF7F2",
+            background: "var(--wl-primary, #4A352F)",
+            color: "var(--wl-bg, #FAF7F2)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -150,10 +150,10 @@ export default function PortalRegistrationModal({
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <Building size={20} color="#D4AF37" />
             <div>
-              <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "#FAF7F2" }}>
+              <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "var(--wl-bg, #FAF7F2)" }}>
                 External Portal Coexistence & Handoff
               </h3>
-              <div style={{ fontSize: "0.75rem", color: "#D7CCC8", marginTop: "2px" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
                 Supplier: <strong>{supplier.name}</strong> ({supplier.offeringCategory || "General"})
               </div>
             </div>
@@ -171,7 +171,7 @@ export default function PortalRegistrationModal({
               alignItems: "center",
               justifyContent: "center",
               cursor: "pointer",
-              color: "#FAF7F2",
+              color: "var(--wl-bg, #FAF7F2)",
             }}
           >
             <X size={16} />
@@ -183,8 +183,8 @@ export default function PortalRegistrationModal({
           {/* Zero Scraping & Security Boundary Banner */}
           <div
             style={{
-              background: "#FFF8F0",
-              border: "1px solid #E8D5C4",
+              background: "var(--wl-bg, #FFF8F0)",
+              border: "1px solid var(--wl-border, #E8D5C4)",
               borderRadius: "8px",
               padding: "12px 14px",
               marginBottom: "18px",
@@ -195,10 +195,10 @@ export default function PortalRegistrationModal({
           >
             <ShieldCheck size={20} color="#2E7D32" style={{ flexShrink: 0, marginTop: "2px" }} />
             <div>
-              <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#4A352F" }}>
+              <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                 Zero-Scraping Credential Boundary
               </div>
-              <div style={{ fontSize: "0.75rem", color: "#6D4C41", marginTop: "2px", lineHeight: "1.4" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px", lineHeight: "1.4" }}>
                 The platform acts as a readiness pre-qualification engine. In adherence to strict security standards, 
                 we do not request, store, or scrape external ERP/portal passwords. Supplier submissions occur directly 
                 within the buyer&apos;s authorized portal.
@@ -226,8 +226,8 @@ export default function PortalRegistrationModal({
                   alignItems: "center",
                   gap: "6px",
                   padding: "9px 14px",
-                  background: "#4A352F",
-                  color: "#FAF7F2",
+                  background: "var(--wl-primary, #4A352F)",
+                  color: "var(--wl-bg, #FAF7F2)",
                   borderRadius: "6px",
                   textDecoration: "none",
                   fontSize: "0.8rem",
@@ -238,7 +238,7 @@ export default function PortalRegistrationModal({
                 Open Portal <ExternalLink size={14} />
               </a>
             </div>
-            <div style={{ fontSize: "0.725rem", color: "#8D6E63", marginTop: "4px" }}>
+            <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
               Underlying Vendor Master: <strong>{defaultERP}</strong> · Managed by: {org.tradingName || "Anglo American Supply Chain"}
             </div>
           </div>
@@ -248,7 +248,7 @@ export default function PortalRegistrationModal({
             <div>
               <label style={labelStyle}>Portal Application / Vendor Ref #</label>
               <div style={{ position: "relative" }}>
-                <Hash size={14} color="#8D6E63" style={{ position: "absolute", left: "10px", top: "11px" }} />
+                <Hash size={14} color="var(--wl-text-muted, #8D6E63)" style={{ position: "absolute", left: "10px", top: "11px" }} />
                 <input
                   type="text"
                   value={referenceNumber}
@@ -282,7 +282,7 @@ export default function PortalRegistrationModal({
               rows={3}
               style={{ ...inputStyle, resize: "vertical" }}
             />
-            <div style={{ fontSize: "0.72rem", color: "#8D6E63", marginTop: "3px" }}>
+            <div style={{ fontSize: "0.72rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "3px" }}>
               Standard prerequisite checklist delivered to the supplier for seamless onboarding.
             </div>
           </div>
@@ -300,16 +300,16 @@ export default function PortalRegistrationModal({
           </div>
 
           {/* Form Actions */}
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", paddingTop: "8px", borderTop: "1px solid #E8D5C4" }}>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", paddingTop: "8px", borderTop: "1px solid var(--wl-border, #E8D5C4)" }}>
             <button
               type="button"
               onClick={onClose}
               style={{
                 padding: "8px 16px",
                 background: "#FFFFFF",
-                border: "1px solid #C8B6A6",
+                border: "1px solid var(--wl-border, #C8B6A6)",
                 borderRadius: "6px",
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 fontSize: "0.825rem",
                 fontWeight: 600,
                 cursor: "pointer",
@@ -322,10 +322,10 @@ export default function PortalRegistrationModal({
               type="submit"
               style={{
                 padding: "8px 20px",
-                background: "#4A352F",
+                background: "var(--wl-primary, #4A352F)",
                 border: "none",
                 borderRadius: "6px",
-                color: "#FAF7F2",
+                color: "var(--wl-bg, #FAF7F2)",
                 fontSize: "0.825rem",
                 fontWeight: 600,
                 cursor: "pointer",

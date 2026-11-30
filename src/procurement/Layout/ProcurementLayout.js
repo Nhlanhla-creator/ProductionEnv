@@ -15,7 +15,7 @@ export default function ProcurementLayout({ children }) {
   }, [])
 
   return (
-    <div className="app-layout" style={{ minHeight: "100vh", display: "flex", backgroundColor: "#FAF7F2" }}>
+    <div className="app-layout" style={{ minHeight: "100vh", display: "flex", backgroundColor: "var(--wl-bg, #FAF7F2)" }}>
       <ProcurementSidebar />
       <div
         className={`${styles.mainContent || ""} ${collapsed ? styles.sidebarCollapsed || "" : styles.sidebarExpanded || ""}`}

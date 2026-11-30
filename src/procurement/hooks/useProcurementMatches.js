@@ -13,6 +13,7 @@ import {
 } from "../../smses/MySupplierMatches/supplierMatching"
 import { DEFAULT_PROCUREMENT_DEMAND } from "../data/defaultDemandContext"
 import { FALLBACK_MOCK_SUPPLIERS } from "../data/mockSuppliersFallback"
+import { useTenantScope } from "../../context/TenantScopeContext"
 
 /**
  * Normalizes text for clean display and filtering
@@ -196,10 +197,10 @@ function docsPresent(val) {
 /**
  * Helper to get active demand context from Universal Profile draft or default
  */
-export const getEffectiveDemand = (customDemand = null) => {
+export const getEffectiveDemand = (customDemand = null, profileStorageKey = "procurement_buyer_universal_profile_v1") => {
   if (customDemand) return customDemand
   try {
-    const saved = typeof window !== "undefined" ? localStorage.getItem("procurement_buyer_universal_profile_v1") : null
+    const saved = typeof window !== "undefined" ? localStorage.getItem(profileStorageKey) : null
     if (saved) {
       const parsed = JSON.parse(saved)
       const d = parsed.demandContext || {}
@@ -239,7 +240,12 @@ export const getEffectiveDemand = (customDemand = null) => {
  * Loads eligible suppliers, merges directory candidates, computes multi-factor procurement scoring.
  */
 export function useProcurementMatches(customDemand = null) {
-  const [demandContext, setDemandContext] = useState(() => getEffectiveDemand(customDemand))
+  const wl = useTenantScope()
+  const isWL = wl?.isWhiteLabel === true
+  const isOptedIn = isWL ? wl.isOptedIn : true
+  const demandKey = isWL ? wl.localKey("buyer_profile") : "procurement_buyer_universal_profile_v1"
+
+  const [demandContext, setDemandContext] = useState(() => getEffectiveDemand(customDemand, demandKey))
   const [suppliers, setSuppliers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -250,6 +256,26 @@ export function useProcurementMatches(customDemand = null) {
     setError(null)
 
     try {
+      // White-label tenant suppliers (isolated pool)
+      let tenantSuppliers = []
+      if (isWL) {
+        const privateRaw = await wl.storage.listDocuments("suppliers").catch(() => [])
+        tenantSuppliers = privateRaw.map((s) => ({
+          ...mapProcurementSupplier(s, s.id, demandContext, {}, {}),
+          source: "private",
+        }))
+      }
+
+      // Private mode: never read the BIG Marketplace pool
+      if (isWL && !isOptedIn) {
+        const pool = tenantSuppliers.length
+          ? tenantSuppliers
+          : FALLBACK_MOCK_SUPPLIERS.map((s) => ({ ...s, source: "private" }))
+        setRatings({})
+        setSuppliers([...pool].sort((a, b) => (b.requirementFit || 0) - (a.requirementFit || 0)))
+        return
+      }
+
       const currentUserId = auth.currentUser?.uid || null
 
       // Parallel fetch: Universal Profiles, Reviews, and AI Cache
@@ -291,9 +317,10 @@ export function useProcurementMatches(customDemand = null) {
         })
 
       // 4. Combine with curated verified enterprise directory suppliers so corporate buyers always have matching candidates for their demand categories
-      const liveIds = new Set(liveSuppliers.map((s) => s.id))
+      const liveIds = new Set([...tenantSuppliers, ...liveSuppliers].map((s) => s.id))
       const combined = [
-        ...liveSuppliers,
+        ...tenantSuppliers,
+        ...liveSuppliers.map((s) => (isWL ? { ...s, source: "big" } : s)),
         ...FALLBACK_MOCK_SUPPLIERS.filter((f) => !liveIds.has(f.id)),
       ].sort((a, b) => (b.requirementFit || 0) - (a.requirementFit || 0))
 
@@ -304,7 +331,7 @@ export function useProcurementMatches(customDemand = null) {
     } finally {
       setLoading(false)
     }
-  }, [demandContext])
+  }, [demandContext, isWL, isOptedIn, wl?.storage])
 
   useEffect(() => {
     fetchMatches()

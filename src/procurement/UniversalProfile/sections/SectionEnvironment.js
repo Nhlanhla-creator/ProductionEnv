@@ -24,9 +24,9 @@ export default function SectionEnvironment({ data = {}, onChange }) {
     width: "100%",
     padding: "9px 12px",
     borderRadius: "6px",
-    border: "1px solid #C8B6A6",
+    border: "1px solid var(--wl-border, #C8B6A6)",
     fontSize: "0.85rem",
-    color: "#4A352F",
+    color: "var(--wl-primary, #4A352F)",
     background: "#FFFFFF",
     boxSizing: "border-box",
     outline: "none",
@@ -36,17 +36,17 @@ export default function SectionEnvironment({ data = {}, onChange }) {
     display: "block",
     fontSize: "0.775rem",
     fontWeight: 600,
-    color: "#5D4037",
+    color: "var(--wl-primary, #5D4037)",
     marginBottom: "5px",
   }
 
   return (
     <div>
       <div style={{ marginBottom: "20px" }}>
-        <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", fontWeight: 700, color: "#4A352F" }}>
+        <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           Current Environment & ERP Coexistence
         </h4>
-        <p style={{ margin: 0, fontSize: "0.825rem", color: "#8D6E63" }}>
+        <p style={{ margin: 0, fontSize: "0.825rem", color: "var(--wl-text-muted, #8D6E63)" }}>
           Configure enterprise ERP coexistence and vendor portal hand-off without replacing your internal vendor master.
         </p>
       </div>
@@ -83,7 +83,7 @@ export default function SectionEnvironment({ data = {}, onChange }) {
           External Supplier-Facing Portal URL *
         </label>
         <div style={{ position: "relative" }}>
-          <Link2 size={16} color="#8D6E63" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)" }} />
+          <Link2 size={16} color="var(--wl-text-muted, #8D6E63)" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)" }} />
           <input
             type="url"
             placeholder="e.g. https://suppliers.angloamerican.com/registration"
@@ -92,7 +92,7 @@ export default function SectionEnvironment({ data = {}, onChange }) {
             style={{ ...inputStyle, paddingLeft: "36px" }}
           />
         </div>
-        <div style={{ fontSize: "0.725rem", color: "#8D6E63", marginTop: "4px" }}>
+        <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
           This link is provided to matched suppliers when initiating a "Request Portal Registration" hand-off.
         </div>
       </div>
@@ -103,8 +103,8 @@ export default function SectionEnvironment({ data = {}, onChange }) {
           display: "flex",
           alignItems: "center",
           gap: "10px",
-          background: "#FAF7F2",
-          border: "1px solid #E8D5C4",
+          background: "var(--wl-bg, #FAF7F2)",
+          border: "1px solid var(--wl-border, #E8D5C4)",
           borderRadius: "8px",
           padding: "12px 16px",
           cursor: "pointer",
@@ -116,7 +116,7 @@ export default function SectionEnvironment({ data = {}, onChange }) {
           onChange={(e) => handleChange("coexistenceAcknowledged", e.target.checked)}
           style={{ width: "16px", height: "16px", cursor: "pointer" }}
         />
-        <span style={{ fontSize: "0.775rem", color: "#4A352F", fontWeight: 500 }}>
+        <span style={{ fontSize: "0.775rem", color: "var(--wl-primary, #4A352F)", fontWeight: 500 }}>
           I confirm that Prism approvals represent internal pre-vetting and do not automatically mutate external ERP vendor-master status without authorized confirmation.
         </span>
       </label>

@@ -85,9 +85,9 @@ export default function SectionObjectives({
     width: "100%",
     padding: "9px 12px",
     borderRadius: "6px",
-    border: "1px solid #C8B6A6",
+    border: "1px solid var(--wl-border, #C8B6A6)",
     fontSize: "0.85rem",
-    color: "#4A352F",
+    color: "var(--wl-primary, #4A352F)",
     background: "#FFFFFF",
     boxSizing: "border-box",
     outline: "none",
@@ -97,7 +97,7 @@ export default function SectionObjectives({
     display: "block",
     fontSize: "0.775rem",
     fontWeight: 600,
-    color: "#5D4037",
+    color: "var(--wl-primary, #5D4037)",
     marginBottom: "5px",
   }
 
@@ -109,10 +109,10 @@ export default function SectionObjectives({
   return (
     <div>
       <div style={{ marginBottom: "20px" }}>
-        <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", fontWeight: 700, color: "#4A352F" }}>
+        <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           Corporate Objectives & Entity Details
         </h4>
-        <p style={{ margin: 0, fontSize: "0.825rem", color: "#8D6E63" }}>
+        <p style={{ margin: 0, fontSize: "0.825rem", color: "var(--wl-text-muted, #8D6E63)" }}>
           Define corporate entity information and strategic procurement objectives that determine matching algorithms and workflow modules.
         </p>
       </div>
@@ -121,15 +121,15 @@ export default function SectionObjectives({
       <div
         style={{
           background: "#FFFFFF",
-          border: "1px solid #E6D7C3",
+          border: "1px solid var(--wl-border, #E6D7C3)",
           borderRadius: "8px",
           padding: "18px",
           marginBottom: "20px",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "14px" }}>
-          <Building size={18} color="#4A352F" />
-          <h5 style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, color: "#4A352F" }}>
+          <Building size={18} color="var(--wl-primary, #4A352F)" />
+          <h5 style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
             Entity Information & Procurement Contact
           </h5>
         </div>
@@ -223,15 +223,15 @@ export default function SectionObjectives({
       <div
         style={{
           background: "#FFFFFF",
-          border: "1px solid #E6D7C3",
+          border: "1px solid var(--wl-border, #E6D7C3)",
           borderRadius: "8px",
           padding: "18px",
           marginBottom: "20px",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "14px" }}>
-          <Target size={18} color="#4A352F" />
-          <h5 style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, color: "#4A352F" }}>
+          <Target size={18} color="var(--wl-primary, #4A352F)" />
+          <h5 style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
             Strategic Procurement Objectives & Priorities
           </h5>
         </div>
@@ -261,9 +261,9 @@ export default function SectionObjectives({
                 <span
                   key={objId}
                   style={{
-                    background: "#F5F0E1",
-                    border: "1px solid #E0D0B8",
-                    color: "#4A352F",
+                    background: "var(--wl-bg, #F5F0E1)",
+                    border: "1px solid var(--wl-border, #E0D0B8)",
+                    color: "var(--wl-primary, #4A352F)",
                     padding: "4px 10px",
                     borderRadius: "14px",
                     fontSize: "0.75rem",
@@ -280,7 +280,7 @@ export default function SectionObjectives({
                     style={{
                       background: "none",
                       border: "none",
-                      color: "#8D6E63",
+                      color: "var(--wl-text-muted, #8D6E63)",
                       cursor: "pointer",
                       padding: 0,
                       fontSize: "0.75rem",
@@ -298,13 +298,13 @@ export default function SectionObjectives({
       {/* Part 3: Success Benchmarks & KPIs */}
       <div
         style={{
-          background: "#FAF7F2",
-          border: "1px solid #E8D5C4",
+          background: "var(--wl-bg, #FAF7F2)",
+          border: "1px solid var(--wl-border, #E8D5C4)",
           borderRadius: "8px",
           padding: "18px",
         }}
       >
-        <h5 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "#4A352F" }}>
+        <h5 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           Target Success Benchmarks & KPIs
         </h5>
 

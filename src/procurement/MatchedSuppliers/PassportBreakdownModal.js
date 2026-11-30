@@ -114,7 +114,7 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
           maxHeight: "90vh",
           overflowY: "auto",
           boxShadow: "0 20px 45px rgba(0,0,0,0.22)",
-          border: "1px solid #E6D7C3",
+          border: "1px solid var(--wl-border, #E6D7C3)",
           display: "flex",
           flexDirection: "column",
         }}
@@ -122,8 +122,8 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
         {/* Header */}
         <div
           style={{
-            background: "linear-gradient(135deg, #4A352F 0%, #6D4C41 100%)",
-            color: "#FAF7F2",
+            background: "linear-gradient(135deg, var(--wl-primary, #4A352F) 0%, var(--wl-text-muted, #6D4C41) 100%)",
+            color: "var(--wl-bg, #FAF7F2)",
             padding: "20px 24px",
             borderTopLeftRadius: "13px",
             borderTopRightRadius: "13px",
@@ -147,14 +147,14 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
               <ShieldCheck size={24} color="#D4AF37" />
             </div>
             <div>
-              <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px", color: "#D7CCC8" }}>
+              <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px", color: "var(--wl-border, #D7CCC8)" }}>
                 Universal Passport Audit
               </div>
               <h3 style={{ margin: "2px 0 0 0", fontSize: "1.15rem", fontWeight: 700, color: "#FFFFFF" }}>
                 {supplier.name}
               </h3>
               {supplier.registeredName && supplier.registeredName !== supplier.name && (
-                <div style={{ fontSize: "0.75rem", color: "#D7CCC8" }}>{supplier.registeredName}</div>
+                <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)" }}>{supplier.registeredName}</div>
               )}
             </div>
           </div>
@@ -165,7 +165,7 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
               background: "rgba(255, 255, 255, 0.12)",
               border: "none",
               borderRadius: "6px",
-              color: "#FAF7F2",
+              color: "var(--wl-bg, #FAF7F2)",
               cursor: "pointer",
               padding: "6px",
               display: "flex",
@@ -187,7 +187,7 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
                 : passportVariant === "warning"
                 ? "#FFF3E0"
                 : "#FFEBEE",
-            borderBottom: "1px solid #E6D7C3",
+            borderBottom: "1px solid var(--wl-border, #E6D7C3)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
@@ -218,7 +218,7 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
               >
                 {passportLabel}
               </div>
-              <div style={{ fontSize: "0.75rem", color: "#5D4037" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-primary, #5D4037)" }}>
                 {passportVariant === "success"
                   ? "All mandatory statutory gates cleared; ready for corporate procurement."
                   : passportVariant === "warning"
@@ -233,15 +233,15 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
               background: "#FFFFFF",
               padding: "6px 14px",
               borderRadius: "20px",
-              border: "1px solid #D7CCC8",
+              border: "1px solid var(--wl-border, #D7CCC8)",
               textAlign: "right",
             }}
           >
-            <div style={{ fontSize: "0.7rem", color: "#8D6E63", textTransform: "uppercase", fontWeight: 600 }}>
+            <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase", fontWeight: 600 }}>
               Verification
             </div>
-            <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "#4A352F" }}>
-              {verifiedCoverage}% <span style={{ fontSize: "0.75rem", fontWeight: 400, color: "#8D6E63" }}>({documentCount} docs)</span>
+            <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
+              {verifiedCoverage}% <span style={{ fontSize: "0.75rem", fontWeight: 400, color: "var(--wl-text-muted, #8D6E63)" }}>({documentCount} docs)</span>
             </div>
           </div>
         </div>
@@ -250,15 +250,15 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
         <div style={{ padding: "20px 24px", display: "flex", flexDirection: "column", gap: "18px" }}>
           {/* Statutory Gates Checklist */}
           <div>
-            <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "#4A352F", marginBottom: "10px", textTransform: "uppercase" }}>
+            <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginBottom: "10px", textTransform: "uppercase" }}>
               Statutory Compliance Gates
             </div>
             <div
               style={{
-                border: "1px solid #E6D7C3",
+                border: "1px solid var(--wl-border, #E6D7C3)",
                 borderRadius: "8px",
                 overflow: "hidden",
-                background: "#FAF7F2",
+                background: "var(--wl-bg, #FAF7F2)",
               }}
             >
               {statutoryGates.map((gate, i) => (
@@ -269,8 +269,8 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
                     alignItems: "center",
                     justifyContent: "space-between",
                     padding: "10px 14px",
-                    borderBottom: i < statutoryGates.length - 1 ? "1px solid #EFE5D9" : "none",
-                    background: i % 2 === 0 ? "#FFFFFF" : "#FAF7F2",
+                    borderBottom: i < statutoryGates.length - 1 ? "1px solid var(--wl-bg, #EFE5D9)" : "none",
+                    background: i % 2 === 0 ? "#FFFFFF" : "var(--wl-bg, #FAF7F2)",
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -280,10 +280,10 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
                       <XCircle size={16} color="#C62828" />
                     )}
                     <div>
-                      <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "#4A352F" }}>
+                      <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
                         {gate.label}
                       </div>
-                      <div style={{ fontSize: "0.725rem", color: "#8D6E63" }}>{gate.details}</div>
+                      <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>{gate.details}</div>
                     </div>
                   </div>
 
@@ -306,7 +306,7 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
 
           {/* Critical Gaps Section */}
           <div>
-            <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "#4A352F", marginBottom: "8px", textTransform: "uppercase" }}>
+            <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginBottom: "8px", textTransform: "uppercase" }}>
               Pre-Onboarding Gaps Assessment
             </div>
             {criticalGaps.length > 0 ? (
@@ -356,7 +356,7 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
           {/* Accreditations & Licenses */}
           {accreditations && accreditations.length > 0 && (
             <div>
-              <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "#4A352F", marginBottom: "8px", textTransform: "uppercase" }}>
+              <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginBottom: "8px", textTransform: "uppercase" }}>
                 Accreditations & Certifications
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
@@ -369,9 +369,9 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
                       gap: "4px",
                       padding: "4px 10px",
                       borderRadius: "6px",
-                      background: "#FAF7F2",
-                      border: "1px solid #D7CCC8",
-                      color: "#4A352F",
+                      background: "var(--wl-bg, #FAF7F2)",
+                      border: "1px solid var(--wl-border, #D7CCC8)",
+                      color: "var(--wl-primary, #4A352F)",
                       fontSize: "0.775rem",
                       fontWeight: 500,
                     }}
@@ -389,8 +389,8 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
         <div
           style={{
             padding: "14px 24px",
-            borderTop: "1px solid #E6D7C3",
-            background: "#FAF7F2",
+            borderTop: "1px solid var(--wl-border, #E6D7C3)",
+            background: "var(--wl-bg, #FAF7F2)",
             borderBottomLeftRadius: "13px",
             borderBottomRightRadius: "13px",
             display: "flex",
@@ -401,8 +401,8 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
             onClick={onClose}
             style={{
               padding: "8px 18px",
-              background: "#4A352F",
-              color: "#FAF7F2",
+              background: "var(--wl-primary, #4A352F)",
+              color: "var(--wl-bg, #FAF7F2)",
               border: "none",
               borderRadius: "6px",
               fontSize: "0.825rem",

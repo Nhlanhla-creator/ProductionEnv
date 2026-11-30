@@ -117,7 +117,7 @@ export default function ProcurementMessages() {
           alignItems: "center",
           height: "60vh",
           fontFamily: "'Inter', sans-serif",
-          color: "#4A352F",
+          color: "var(--wl-primary, #4A352F)",
         }}
       >
         Loading messages...

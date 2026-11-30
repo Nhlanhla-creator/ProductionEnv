@@ -72,9 +72,9 @@ export default function SectionDemand({ data = {}, onChange }) {
     width: "100%",
     padding: "9px 12px",
     borderRadius: "6px",
-    border: "1px solid #C8B6A6",
+    border: "1px solid var(--wl-border, #C8B6A6)",
     fontSize: "0.85rem",
-    color: "#4A352F",
+    color: "var(--wl-primary, #4A352F)",
     background: "#FFFFFF",
     boxSizing: "border-box",
     outline: "none",
@@ -84,7 +84,7 @@ export default function SectionDemand({ data = {}, onChange }) {
     display: "block",
     fontSize: "0.775rem",
     fontWeight: 600,
-    color: "#5D4037",
+    color: "var(--wl-primary, #5D4037)",
     marginBottom: "5px",
   }
 
@@ -94,10 +94,10 @@ export default function SectionDemand({ data = {}, onChange }) {
   return (
     <div>
       <div style={{ marginBottom: "20px" }}>
-        <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", fontWeight: 700, color: "#4A352F" }}>
+        <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           Demand Context & Sourcing Taxonomy
         </h4>
-        <p style={{ margin: 0, fontSize: "0.825rem", color: "#8D6E63" }}>
+        <p style={{ margin: 0, fontSize: "0.825rem", color: "var(--wl-text-muted, #8D6E63)" }}>
           Configure product and service categories, geographic preferences, spend thresholds, and supplier onboarding guidelines.
         </p>
       </div>
@@ -123,7 +123,7 @@ export default function SectionDemand({ data = {}, onChange }) {
       {/* Selected Categories Tags */}
       {categories.length > 0 && (
         <div style={{ marginBottom: "18px" }}>
-          <div style={{ fontSize: "0.725rem", color: "#8D6E63", marginBottom: "6px" }}>
+          <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", marginBottom: "6px" }}>
             Active Sourcing Categories:
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
@@ -131,8 +131,8 @@ export default function SectionDemand({ data = {}, onChange }) {
               <span
                 key={cat}
                 style={{
-                  background: "#4A352F",
-                  color: "#FAF7F2",
+                  background: "var(--wl-primary, #4A352F)",
+                  color: "var(--wl-bg, #FAF7F2)",
                   padding: "4px 10px",
                   borderRadius: "14px",
                   fontSize: "0.75rem",
@@ -149,7 +149,7 @@ export default function SectionDemand({ data = {}, onChange }) {
                   style={{
                     background: "none",
                     border: "none",
-                    color: "#D7CCC8",
+                    color: "var(--wl-border, #D7CCC8)",
                     cursor: "pointer",
                     padding: 0,
                     fontSize: "0.75rem",
@@ -183,8 +183,8 @@ export default function SectionDemand({ data = {}, onChange }) {
           onClick={addCustomCategory}
           style={{
             padding: "8px 16px",
-            background: "#4A352F",
-            color: "#FAF7F2",
+            background: "var(--wl-primary, #4A352F)",
+            color: "var(--wl-bg, #FAF7F2)",
             border: "none",
             borderRadius: "6px",
             fontSize: "0.8rem",
@@ -203,16 +203,16 @@ export default function SectionDemand({ data = {}, onChange }) {
       <div
         style={{
           background: "#FFFFFF",
-          border: "1px solid #E6D7C3",
+          border: "1px solid var(--wl-border, #E6D7C3)",
           borderRadius: "8px",
           padding: "18px",
           marginBottom: "20px",
         }}
       >
-        <h5 style={{ margin: "0 0 4px 0", fontSize: "0.9rem", fontWeight: 700, color: "#4A352F" }}>
+        <h5 style={{ margin: "0 0 4px 0", fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           Geographic Sourcing Preferences
         </h5>
-        <p style={{ margin: "0 0 14px 0", fontSize: "0.775rem", color: "#8D6E63" }}>
+        <p style={{ margin: "0 0 14px 0", fontSize: "0.775rem", color: "var(--wl-text-muted, #8D6E63)" }}>
           Define geographic boundaries and host community localisation tiers. Tender-specific preferences override general corporate settings.
         </p>
 
@@ -271,13 +271,13 @@ export default function SectionDemand({ data = {}, onChange }) {
       <div
         style={{
           background: "#FFFFFF",
-          border: "1px solid #E6D7C3",
+          border: "1px solid var(--wl-border, #E6D7C3)",
           borderRadius: "8px",
           padding: "18px",
           marginBottom: "20px",
         }}
       >
-        <h5 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "#4A352F" }}>
+        <h5 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           Spend Volumes & Operational Scope
         </h5>
 
@@ -335,16 +335,16 @@ export default function SectionDemand({ data = {}, onChange }) {
       {/* Supplier Onboarding Instructions */}
       <div
         style={{
-          background: "#FAF7F2",
-          border: "1px solid #E8D5C4",
+          background: "var(--wl-bg, #FAF7F2)",
+          border: "1px solid var(--wl-border, #E8D5C4)",
           borderRadius: "8px",
           padding: "18px",
         }}
       >
-        <h5 style={{ margin: "0 0 4px 0", fontSize: "0.9rem", fontWeight: 700, color: "#4A352F" }}>
+        <h5 style={{ margin: "0 0 4px 0", fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           Supplier Onboarding Instructions & Guidelines
         </h5>
-        <p style={{ margin: "0 0 12px 0", fontSize: "0.775rem", color: "#8D6E63" }}>
+        <p style={{ margin: "0 0 12px 0", fontSize: "0.775rem", color: "var(--wl-text-muted, #8D6E63)" }}>
           Free-text instructions provided to shortlisted or applicant suppliers detailing requirements for vendor pack submission, mandatory tender documents, and registration steps.
         </p>
 

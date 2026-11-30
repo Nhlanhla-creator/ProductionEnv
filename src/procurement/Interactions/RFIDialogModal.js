@@ -63,9 +63,9 @@ export default function RFIDialogModal({
     width: "100%",
     padding: "9px 12px",
     borderRadius: "6px",
-    border: "1px solid #C8B6A6",
+    border: "1px solid var(--wl-border, #C8B6A6)",
     fontSize: "0.85rem",
-    color: "#4A352F",
+    color: "var(--wl-primary, #4A352F)",
     background: "#FFFFFF",
     boxSizing: "border-box",
     outline: "none",
@@ -75,7 +75,7 @@ export default function RFIDialogModal({
     display: "block",
     fontSize: "0.775rem",
     fontWeight: 600,
-    color: "#5D4037",
+    color: "var(--wl-primary, #5D4037)",
     marginBottom: "5px",
   }
 
@@ -101,7 +101,7 @@ export default function RFIDialogModal({
         style={{
           width: "100%",
           maxWidth: "600px",
-          backgroundColor: "#FAF7F2",
+          backgroundColor: "var(--wl-bg, #FAF7F2)",
           borderRadius: "12px",
           boxShadow: "0 18px 36px rgba(0,0,0,0.22)",
           overflow: "hidden",
@@ -114,8 +114,8 @@ export default function RFIDialogModal({
         <div
           style={{
             padding: "16px 22px",
-            background: "#4A352F",
-            color: "#FAF7F2",
+            background: "var(--wl-primary, #4A352F)",
+            color: "var(--wl-bg, #FAF7F2)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -124,10 +124,10 @@ export default function RFIDialogModal({
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <FileQuestion size={20} color="#D4AF37" />
             <div>
-              <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 600, color: "#FAF7F2" }}>
+              <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 600, color: "var(--wl-bg, #FAF7F2)" }}>
                 Issue Request for Information (RFI)
               </h3>
-              <div style={{ fontSize: "0.75rem", color: "#D7CCC8", marginTop: "2px" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
                 To: {supplier.name} ({supplier.offeringCategory})
               </div>
             </div>
@@ -144,7 +144,7 @@ export default function RFIDialogModal({
               alignItems: "center",
               justifyContent: "center",
               cursor: "pointer",
-              color: "#FAF7F2",
+              color: "var(--wl-bg, #FAF7F2)",
             }}
           >
             <X size={16} />
@@ -209,7 +209,7 @@ export default function RFIDialogModal({
               alignItems: "center",
               gap: "8px",
               background: "#FFFFFF",
-              border: "1px solid #E6D7C3",
+              border: "1px solid var(--wl-border, #E6D7C3)",
               borderRadius: "6px",
               padding: "10px 14px",
               cursor: "pointer",
@@ -222,13 +222,13 @@ export default function RFIDialogModal({
               onChange={(e) => setRequiresUpload(e.target.checked)}
               style={{ width: "16px", height: "16px", cursor: "pointer" }}
             />
-            <span style={{ fontSize: "0.775rem", color: "#4A352F", fontWeight: 500 }}>
+            <span style={{ fontSize: "0.775rem", color: "var(--wl-primary, #4A352F)", fontWeight: 500 }}>
               Requires document attachment / evidence upload from supplier
             </span>
           </label>
 
           {/* Audit Notice */}
-          <div style={{ fontSize: "0.725rem", color: "#8D6E63", marginBottom: "18px" }}>
+          <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", marginBottom: "18px" }}>
             ℹ️ This request creates an auditable interaction thread visible on both the Procurement and Supplier dashboards.
           </div>
 
@@ -240,9 +240,9 @@ export default function RFIDialogModal({
               style={{
                 padding: "8px 16px",
                 background: "#FFFFFF",
-                border: "1px solid #C8B6A6",
+                border: "1px solid var(--wl-border, #C8B6A6)",
                 borderRadius: "6px",
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 fontSize: "0.825rem",
                 fontWeight: 600,
                 cursor: "pointer",
@@ -256,10 +256,10 @@ export default function RFIDialogModal({
               disabled={submitting}
               style={{
                 padding: "8px 20px",
-                background: "#4A352F",
+                background: "var(--wl-primary, #4A352F)",
                 border: "none",
                 borderRadius: "6px",
-                color: "#FAF7F2",
+                color: "var(--wl-bg, #FAF7F2)",
                 fontSize: "0.825rem",
                 fontWeight: 600,
                 cursor: "pointer",

@@ -51,9 +51,9 @@ export default function SectionComplianceGates({ data = {}, onChange }) {
     width: "100%",
     padding: "9px 12px",
     borderRadius: "6px",
-    border: "1px solid #C8B6A6",
+    border: "1px solid var(--wl-border, #C8B6A6)",
     fontSize: "0.85rem",
-    color: "#4A352F",
+    color: "var(--wl-primary, #4A352F)",
     background: "#FFFFFF",
     boxSizing: "border-box",
     outline: "none",
@@ -63,7 +63,7 @@ export default function SectionComplianceGates({ data = {}, onChange }) {
     display: "block",
     fontSize: "0.8rem",
     fontWeight: 700,
-    color: "#4A352F",
+    color: "var(--wl-primary, #4A352F)",
     marginBottom: "5px",
   }
 
@@ -72,17 +72,17 @@ export default function SectionComplianceGates({ data = {}, onChange }) {
   return (
     <div>
       <div style={{ marginBottom: "20px" }}>
-        <h4 style={{ margin: "0 0 4px 0", fontSize: "1rem", fontWeight: 700, color: "#4A352F" }}>
+        <h4 style={{ margin: "0 0 4px 0", fontSize: "1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           Compliance & Accreditation Gates
         </h4>
-        <p style={{ margin: 0, fontSize: "0.825rem", color: "#8D6E63" }}>
+        <p style={{ margin: 0, fontSize: "0.825rem", color: "var(--wl-text-muted, #8D6E63)" }}>
           Define the statutory minimums, mandatory accreditations, and operational overlays required for preferred supplier qualification.
         </p>
       </div>
 
       {/* Tier 1: Statutory Baseline Gates */}
-      <div style={{ background: "#FFFFFF", border: "1px solid #E6D7C3", borderRadius: "8px", padding: "18px", marginBottom: "18px" }}>
-        <h5 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "#4A352F" }}>
+      <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "8px", padding: "18px", marginBottom: "18px" }}>
+        <h5 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           1. Statutory Baseline Gates
         </h5>
 
@@ -100,51 +100,51 @@ export default function SectionComplianceGates({ data = {}, onChange }) {
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-          <label style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", background: "#FAF7F2", border: "1px solid #E8D5C4", borderRadius: "6px", cursor: "pointer" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", background: "var(--wl-bg, #FAF7F2)", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "6px", cursor: "pointer" }}>
             <input
               type="checkbox"
               checked={data.mandatoryCIPC !== false}
               onChange={(e) => handleChange("mandatoryCIPC", e.target.checked)}
-              style={{ width: "16px", height: "16px", accentColor: "#4A352F" }}
+              style={{ width: "16px", height: "16px", accentColor: "var(--wl-primary, #4A352F)" }}
             />
-            <span style={{ fontSize: "0.825rem", fontWeight: 600, color: "#4A352F" }}>Mandatory CIPC Registration</span>
+            <span style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>Mandatory CIPC Registration</span>
           </label>
 
-          <label style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", background: "#FAF7F2", border: "1px solid #E8D5C4", borderRadius: "6px", cursor: "pointer" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", background: "var(--wl-bg, #FAF7F2)", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "6px", cursor: "pointer" }}>
             <input
               type="checkbox"
               checked={data.mandatoryTax !== false}
               onChange={(e) => handleChange("mandatoryTax", e.target.checked)}
-              style={{ width: "16px", height: "16px", accentColor: "#4A352F" }}
+              style={{ width: "16px", height: "16px", accentColor: "var(--wl-primary, #4A352F)" }}
             />
-            <span style={{ fontSize: "0.825rem", fontWeight: 600, color: "#4A352F" }}>SARS Tax Clearance PIN</span>
+            <span style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>SARS Tax Clearance PIN</span>
           </label>
 
-          <label style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", background: "#FAF7F2", border: "1px solid #E8D5C4", borderRadius: "6px", cursor: "pointer" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", background: "var(--wl-bg, #FAF7F2)", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "6px", cursor: "pointer" }}>
             <input
               type="checkbox"
               checked={data.mandatoryCOIDA !== false}
               onChange={(e) => handleChange("mandatoryCOIDA", e.target.checked)}
-              style={{ width: "16px", height: "16px", accentColor: "#4A352F" }}
+              style={{ width: "16px", height: "16px", accentColor: "var(--wl-primary, #4A352F)" }}
             />
-            <span style={{ fontSize: "0.825rem", fontWeight: 600, color: "#4A352F" }}>COIDA Letter of Good Standing</span>
+            <span style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>COIDA Letter of Good Standing</span>
           </label>
 
-          <label style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", background: "#FAF7F2", border: "1px solid #E8D5C4", borderRadius: "6px", cursor: "pointer" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", background: "var(--wl-bg, #FAF7F2)", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "6px", cursor: "pointer" }}>
             <input
               type="checkbox"
               checked={data.mandatoryBankLetter !== false}
               onChange={(e) => handleChange("mandatoryBankLetter", e.target.checked)}
-              style={{ width: "16px", height: "16px", accentColor: "#4A352F" }}
+              style={{ width: "16px", height: "16px", accentColor: "var(--wl-primary, #4A352F)" }}
             />
-            <span style={{ fontSize: "0.825rem", fontWeight: 600, color: "#4A352F" }}>Bank Account Confirmation Letter</span>
+            <span style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>Bank Account Confirmation Letter</span>
           </label>
         </div>
       </div>
 
       {/* Tier 2: Accreditation Gates (MultiSelect Dropdown) */}
-      <div style={{ background: "#FFFFFF", border: "1px solid #E6D7C3", borderRadius: "8px", padding: "18px", marginBottom: "18px" }}>
-        <h5 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "#4A352F" }}>
+      <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "8px", padding: "18px", marginBottom: "18px" }}>
+        <h5 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           2. Accreditation Gates
         </h5>
 
@@ -217,8 +217,8 @@ export default function SectionComplianceGates({ data = {}, onChange }) {
             onClick={addCustomAccreditation}
             style={{
               padding: "8px 16px",
-              background: "#4A352F",
-              color: "#FAF7F2",
+              background: "var(--wl-primary, #4A352F)",
+              color: "var(--wl-bg, #FAF7F2)",
               border: "none",
               borderRadius: "6px",
               fontSize: "0.8rem",
@@ -235,8 +235,8 @@ export default function SectionComplianceGates({ data = {}, onChange }) {
       </div>
 
       {/* Tier 3: Operational & Risk Overlays */}
-      <div style={{ background: "#FFFFFF", border: "1px solid #E6D7C3", borderRadius: "8px", padding: "18px" }}>
-        <h5 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "#4A352F" }}>
+      <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "8px", padding: "18px" }}>
+        <h5 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           3. Operational & Risk Overlays
         </h5>
 

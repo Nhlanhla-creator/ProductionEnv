@@ -122,7 +122,7 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
           maxHeight: "90vh",
           overflowY: "auto",
           boxShadow: "0 20px 45px rgba(0,0,0,0.22)",
-          border: "1px solid #E6D7C3",
+          border: "1px solid var(--wl-border, #E6D7C3)",
           display: "flex",
           flexDirection: "column",
         }}
@@ -130,8 +130,8 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
         {/* Header */}
         <div
           style={{
-            background: "linear-gradient(135deg, #4A352F 0%, #6D4C41 100%)",
-            color: "#FAF7F2",
+            background: "linear-gradient(135deg, var(--wl-primary, #4A352F) 0%, var(--wl-text-muted, #6D4C41) 100%)",
+            color: "var(--wl-bg, #FAF7F2)",
             padding: "20px 24px",
             borderTopLeftRadius: "13px",
             borderTopRightRadius: "13px",
@@ -155,13 +155,13 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
               <TrendingUp size={24} color="#D4AF37" />
             </div>
             <div>
-              <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px", color: "#D7CCC8" }}>
+              <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px", color: "var(--wl-border, #D7CCC8)" }}>
                 Platform Readiness Engine
               </div>
               <h3 style={{ margin: "2px 0 0 0", fontSize: "1.15rem", fontWeight: 700, color: "#FFFFFF" }}>
                 BIG Score Breakdown
               </h3>
-              <div style={{ fontSize: "0.775rem", color: "#D7CCC8" }}>{supplier.name}</div>
+              <div style={{ fontSize: "0.775rem", color: "var(--wl-border, #D7CCC8)" }}>{supplier.name}</div>
             </div>
           </div>
 
@@ -171,7 +171,7 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
               background: "rgba(255, 255, 255, 0.12)",
               border: "none",
               borderRadius: "6px",
-              color: "#FAF7F2",
+              color: "var(--wl-bg, #FAF7F2)",
               cursor: "pointer",
               padding: "6px",
               display: "flex",
@@ -187,8 +187,8 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
         <div
           style={{
             padding: "20px 24px",
-            background: "#FAF7F2",
-            borderBottom: "1px solid #E6D7C3",
+            background: "var(--wl-bg, #FAF7F2)",
+            borderBottom: "1px solid var(--wl-border, #E6D7C3)",
             display: "flex",
             alignItems: "center",
             gap: "24px",
@@ -197,7 +197,7 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
           {/* Circular SVG Gauge */}
           <div style={{ position: "relative", width: 64, height: 64, flexShrink: 0 }}>
             <svg width="64" height="64" viewBox="0 0 64 64">
-              <circle cx="32" cy="32" r={radius} fill="none" stroke="#E8DFD8" strokeWidth="5" />
+              <circle cx="32" cy="32" r={radius} fill="none" stroke="var(--wl-border, #E8DFD8)" strokeWidth="5" />
               <circle
                 cx="32"
                 cy="32"
@@ -229,7 +229,7 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
 
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-              <span style={{ fontSize: "1.1rem", fontWeight: 800, color: "#4A352F" }}>
+              <span style={{ fontSize: "1.1rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
                 {numericScore} / 100
               </span>
               <span
@@ -246,7 +246,7 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
                 {ratingLabel}
               </span>
             </div>
-            <p style={{ margin: 0, fontSize: "0.775rem", color: "#6D4C41", lineHeight: 1.4 }}>
+            <p style={{ margin: 0, fontSize: "0.775rem", color: "var(--wl-text-muted, #6D4C41)", lineHeight: 1.4 }}>
               {summaryText}
             </p>
           </div>
@@ -254,7 +254,7 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
 
         {/* 5-Pillar Score List */}
         <div style={{ padding: "20px 24px", display: "flex", flexDirection: "column", gap: "14px" }}>
-          <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#4A352F", textTransform: "uppercase" }}>
+          <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", textTransform: "uppercase" }}>
             Weighted 5-Pillar Analysis
           </div>
 
@@ -267,23 +267,23 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
               <div
                 key={pillar.key}
                 style={{
-                  background: "#FAF7F2",
-                  border: "1px solid #EFE5D9",
+                  background: "var(--wl-bg, #FAF7F2)",
+                  border: "1px solid var(--wl-bg, #EFE5D9)",
                   borderRadius: "8px",
                   padding: "12px 16px",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: "6px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <Icon size={16} color="#7D5A50" />
+                    <Icon size={16} color="var(--wl-text-muted, #7D5A50)" />
                     <div>
-                      <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "#4A352F" }}>
+                      <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                         {pillar.label}
-                        <span style={{ fontSize: "0.7rem", color: "#8D6E63", fontWeight: 400, marginLeft: "6px" }}>
+                        <span style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 400, marginLeft: "6px" }}>
                           (Weight: {pillar.weight})
                         </span>
                       </div>
-                      <div style={{ fontSize: "0.7rem", color: "#8D6E63" }}>{pillar.desc}</div>
+                      <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>{pillar.desc}</div>
                     </div>
                   </div>
 
@@ -293,7 +293,7 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
                 </div>
 
                 {/* Progress Track */}
-                <div style={{ width: "100%", height: "6px", background: "#E8DFD8", borderRadius: "3px", overflow: "hidden" }}>
+                <div style={{ width: "100%", height: "6px", background: "var(--wl-border, #E8DFD8)", borderRadius: "3px", overflow: "hidden" }}>
                   <div
                     style={{
                       width: `${pillar.score}%`,
@@ -313,8 +313,8 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
         <div
           style={{
             padding: "14px 24px",
-            borderTop: "1px solid #E6D7C3",
-            background: "#FAF7F2",
+            borderTop: "1px solid var(--wl-border, #E6D7C3)",
+            background: "var(--wl-bg, #FAF7F2)",
             borderBottomLeftRadius: "13px",
             borderBottomRightRadius: "13px",
             display: "flex",
@@ -325,8 +325,8 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
             onClick={onClose}
             style={{
               padding: "8px 18px",
-              background: "#4A352F",
-              color: "#FAF7F2",
+              background: "var(--wl-primary, #4A352F)",
+              color: "var(--wl-bg, #FAF7F2)",
               border: "none",
               borderRadius: "6px",
               fontSize: "0.825rem",

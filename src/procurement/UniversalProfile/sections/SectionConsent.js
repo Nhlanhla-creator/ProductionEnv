@@ -12,9 +12,9 @@ export default function SectionConsent({ data = {}, onChange }) {
     width: "100%",
     padding: "9px 12px",
     borderRadius: "6px",
-    border: "1px solid #C8B6A6",
+    border: "1px solid var(--wl-border, #C8B6A6)",
     fontSize: "0.85rem",
-    color: "#4A352F",
+    color: "var(--wl-primary, #4A352F)",
     background: "#FFFFFF",
     boxSizing: "border-box",
     outline: "none",
@@ -24,17 +24,17 @@ export default function SectionConsent({ data = {}, onChange }) {
     display: "block",
     fontSize: "0.775rem",
     fontWeight: 600,
-    color: "#5D4037",
+    color: "var(--wl-primary, #5D4037)",
     marginBottom: "5px",
   }
 
   return (
     <div>
       <div style={{ marginBottom: "20px" }}>
-        <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", fontWeight: 700, color: "#4A352F" }}>
+        <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
           Data Minimisation, Evidence Visibility & Consent Policy
         </h4>
-        <p style={{ margin: 0, fontSize: "0.825rem", color: "#8D6E63" }}>
+        <p style={{ margin: 0, fontSize: "0.825rem", color: "var(--wl-text-muted, #8D6E63)" }}>
           Enforces data access boundaries, restricted document limitations, and benchmark governance.
         </p>
       </div>
@@ -42,20 +42,20 @@ export default function SectionConsent({ data = {}, onChange }) {
       {/* Restricted Evidence Governance Card */}
       <div
         style={{
-          background: "#FAF7F2",
-          border: "1px solid #E8D5C4",
+          background: "var(--wl-bg, #FAF7F2)",
+          border: "1px solid var(--wl-border, #E8D5C4)",
           borderRadius: "8px",
           padding: "16px",
           marginBottom: "20px",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
-          <Lock size={16} color="#8D6E63" />
-          <h5 style={{ margin: 0, fontSize: "0.85rem", fontWeight: 700, color: "#4A352F" }}>
+          <Lock size={16} color="var(--wl-text-muted, #8D6E63)" />
+          <h5 style={{ margin: 0, fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
             Evidence Access Boundaries
           </h5>
         </div>
-        <p style={{ margin: "0 0 12px 0", fontSize: "0.775rem", color: "#5D4037", lineHeight: "1.45" }}>
+        <p style={{ margin: "0 0 12px 0", fontSize: "0.775rem", color: "var(--wl-primary, #5D4037)", lineHeight: "1.45" }}>
           The buyer sees only evidence permitted for that organisation and purpose. Restricted supplier documents (detailed financials, personal medical disclosures) display a clear limitation label rather than disappearing silently or leaking without delegated SHEQ/Finance authority.
         </p>
 
@@ -67,7 +67,7 @@ export default function SectionConsent({ data = {}, onChange }) {
             background: "#FFFFFF",
             padding: "10px 14px",
             borderRadius: "6px",
-            border: "1px solid #E6D7C3",
+            border: "1px solid var(--wl-border, #E6D7C3)",
             cursor: "pointer",
             marginBottom: "8px",
           }}
@@ -78,7 +78,7 @@ export default function SectionConsent({ data = {}, onChange }) {
             onChange={(e) => handleChange("strictEvidenceMinimisation", e.target.checked)}
             style={{ width: "16px", height: "16px", cursor: "pointer" }}
           />
-          <span style={{ fontSize: "0.775rem", color: "#4A352F", fontWeight: 500 }}>
+          <span style={{ fontSize: "0.775rem", color: "var(--wl-primary, #4A352F)", fontWeight: 500 }}>
             Enforce strict evidence minimisation: hide detailed financials and medical files from standard Procurement Managers.
           </span>
         </label>
@@ -91,7 +91,7 @@ export default function SectionConsent({ data = {}, onChange }) {
             background: "#FFFFFF",
             padding: "10px 14px",
             borderRadius: "6px",
-            border: "1px solid #E6D7C3",
+            border: "1px solid var(--wl-border, #E6D7C3)",
             cursor: "pointer",
           }}
         >
@@ -101,7 +101,7 @@ export default function SectionConsent({ data = {}, onChange }) {
             onChange={(e) => handleChange("agreedToBenchmark", e.target.checked)}
             style={{ width: "16px", height: "16px", cursor: "pointer" }}
           />
-          <span style={{ fontSize: "0.775rem", color: "#4A352F", fontWeight: 500 }}>
+          <span style={{ fontSize: "0.775rem", color: "var(--wl-primary, #4A352F)", fontWeight: 500 }}>
             Permit aggregated, anonymized benchmarking of supplier readiness gaps and delivery lead times.
           </span>
         </label>
@@ -138,22 +138,22 @@ export default function SectionConsent({ data = {}, onChange }) {
       {/* Declaration Confirmation */}
       <div
         style={{
-          border: "2px solid #4A352F",
+          border: "2px solid var(--wl-primary, #4A352F)",
           borderRadius: "8px",
           padding: "16px",
-          background: "#FDF8F0",
+          background: "var(--wl-bg, #FDF8F0)",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
           <ShieldCheck size={18} color="#2E7D32" />
-          <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#4A352F" }}>
+          <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
             Corporate Universal Profile Declaration
           </span>
         </div>
-        <p style={{ margin: "0 0 10px 0", fontSize: "0.775rem", color: "#5D4037", lineHeight: "1.4" }}>
+        <p style={{ margin: "0 0 10px 0", fontSize: "0.775rem", color: "var(--wl-primary, #5D4037)", lineHeight: "1.4" }}>
           By submitting this Universal Profile, the organisation agrees that the captured objectives, ERP coexistence parameters, and statutory requirement gates constitute the official ruleset for matching, assessing, and progressing suppliers in BIG Prism.
         </p>
-        <div style={{ fontSize: "0.725rem", color: "#8D6E63" }}>
+        <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>
           Timestamp recorded upon saving: <strong>{new Date().toLocaleString()}</strong>
         </div>
       </div>

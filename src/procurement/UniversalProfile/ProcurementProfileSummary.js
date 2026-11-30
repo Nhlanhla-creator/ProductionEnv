@@ -23,6 +23,7 @@ export default function ProcurementProfileSummary({
   onEdit,
   onEditSection,
   onSeed,
+  onNextStep = null,
 }) {
   const navigate = useNavigate()
 
@@ -74,7 +75,7 @@ export default function ProcurementProfileSummary({
   const fieldLabelStyle = {
     display: "block",
     fontSize: "11px",
-    color: "#7d5a50",
+    color: "var(--wl-text-muted, #7D5A50)",
     marginBottom: "6px",
     fontWeight: "700",
     textTransform: "uppercase",
@@ -83,7 +84,7 @@ export default function ProcurementProfileSummary({
 
   const fieldValueStyle = {
     fontSize: "14px",
-    color: "#4a352f",
+    color: "var(--wl-primary, #4A352F)",
     fontWeight: "600",
     wordBreak: "break-word",
     lineHeight: "1.4",
@@ -104,21 +105,21 @@ export default function ProcurementProfileSummary({
           cursor: "pointer",
           borderRadius: isExpanded ? "14px 14px 0 0" : "14px",
           background: isExpanded
-            ? "linear-gradient(135deg, #a67c52, #7d5a50)"
-            : "linear-gradient(135deg, #e6d7c3, #c8b6a6)",
+            ? "linear-gradient(135deg, var(--wl-accent, #A67C52), var(--wl-text-muted, #7D5A50))"
+            : "linear-gradient(135deg, var(--wl-border, #E6D7C3), var(--wl-border, #C8B6A6))",
           transition: "all 0.2s ease",
           boxShadow: isExpanded ? "0 4px 14px rgba(125, 90, 80, 0.25)" : "none",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-          <Icon size={20} color={isExpanded ? "#faf7f2" : "#4a352f"} />
+          <Icon size={20} color={isExpanded ? "var(--wl-bg, #FAF7F2)" : "var(--wl-primary, #4A352F)"} />
           <div>
             <h2
               style={{
                 margin: 0,
                 fontSize: "clamp(15px, 2.2vw, 18px)",
                 fontWeight: 700,
-                color: isExpanded ? "#faf7f2" : "#4a352f",
+                color: isExpanded ? "var(--wl-bg, #FAF7F2)" : "var(--wl-primary, #4A352F)",
                 display: "inline-block",
                 borderBottom: isExpanded
                   ? "2px solid rgba(250, 247, 242, 0.45)"
@@ -147,7 +148,7 @@ export default function ProcurementProfileSummary({
               background: isExpanded ? "rgba(255, 255, 255, 0.18)" : "rgba(74, 53, 47, 0.1)",
               border: isExpanded ? "1px solid rgba(255, 255, 255, 0.35)" : "1px solid rgba(74, 53, 47, 0.2)",
               borderRadius: "8px",
-              color: isExpanded ? "#faf7f2" : "#4a352f",
+              color: isExpanded ? "var(--wl-bg, #FAF7F2)" : "var(--wl-primary, #4A352F)",
               fontSize: "12px",
               fontWeight: 600,
               cursor: "pointer",
@@ -158,9 +159,9 @@ export default function ProcurementProfileSummary({
           </button>
 
           {isExpanded ? (
-            <ChevronUp size={20} color="#faf7f2" />
+            <ChevronUp size={20} color="var(--wl-bg, #FAF7F2)" />
           ) : (
-            <ChevronDown size={20} color="#4a352f" />
+            <ChevronDown size={20} color="var(--wl-primary, #4A352F)" />
           )}
         </div>
       </div>
@@ -312,7 +313,7 @@ export default function ProcurementProfileSummary({
           <div style={{ flex: 1, minWidth: "250px", textAlign: "left" }}>
             <h1
               style={{
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 fontSize: "clamp(24px, 3.5vw, 34px)",
                 fontWeight: 800,
                 margin: "0 0 6px 0",
@@ -325,14 +326,14 @@ export default function ProcurementProfileSummary({
               style={{
                 width: "60px",
                 height: "3px",
-                background: "#8D6E63",
+                background: "var(--wl-text-muted, #8D6E63)",
                 margin: "0 0 8px 0",
                 borderRadius: "2px",
               }}
             />
             <p
               style={{
-                color: "#7D5A50",
+                color: "var(--wl-text-muted, #7D5A50)",
                 fontSize: "14px",
                 margin: 0,
                 fontWeight: 500,
@@ -352,8 +353,8 @@ export default function ProcurementProfileSummary({
                 alignItems: "center",
                 gap: "8px",
                 padding: "10px 20px",
-                background: "linear-gradient(135deg, #a67c52, #7d5a50)",
-                color: "#FAF7F2",
+                background: "linear-gradient(135deg, var(--wl-accent, #A67C52), var(--wl-text-muted, #7D5A50))",
+                color: "var(--wl-bg, #FAF7F2)",
                 border: "none",
                 borderRadius: "10px",
                 fontSize: "14px",
@@ -368,14 +369,14 @@ export default function ProcurementProfileSummary({
             {stateInfo.isMatchReady && (
               <button
                 type="button"
-                onClick={() => navigate("/procurement/matches")}
+                onClick={() => (onNextStep ? onNextStep() : navigate("/procurement/matches"))}
                 style={{
                   display: "flex",
                   alignItems: "center",
                   gap: "8px",
                   padding: "10px 20px",
-                  background: "#4A352F",
-                  color: "#FAF7F2",
+                  background: "var(--wl-primary, #4A352F)",
+                  color: "var(--wl-bg, #FAF7F2)",
                   border: "none",
                   borderRadius: "10px",
                   fontSize: "14px",
@@ -384,7 +385,7 @@ export default function ProcurementProfileSummary({
                   boxShadow: "0 4px 16px rgba(74, 53, 47, 0.25)",
                 }}
               >
-                Preferred Suppliers <ArrowRight size={14} />
+                {onNextStep ? "Next: Visibility Choice" : "Preferred Suppliers"} <ArrowRight size={14} />
               </button>
             )}
           </div>

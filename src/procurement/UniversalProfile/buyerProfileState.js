@@ -19,8 +19,8 @@ export const PROFILE_STATES = {
     label: "Profile Started",
     description: "Corporate entity details and objectives recorded; demand context incomplete.",
     variant: "neutral",
-    badgeColor: "#8D6E63",
-    badgeBg: "#EFEBE9",
+    badgeColor: "var(--wl-text-muted, #8D6E63)",
+    badgeBg: "var(--wl-bg, #EFEBE9)",
     step: 1,
   },
   CONFIGURATION_REQUIRED: {
@@ -28,8 +28,8 @@ export const PROFILE_STATES = {
     label: "Configuration Required",
     description: "Categories, compliance gates, decision roles or portal workflow still pending.",
     variant: "warning",
-    badgeColor: "#E65100",
-    badgeBg: "#FFF3E0",
+    badgeColor: "var(--wl-primary, #E65100)",
+    badgeBg: "var(--wl-accent-light, #FFF3E0)",
     step: 2,
   },
   MATCH_READY: {

@@ -106,7 +106,7 @@ export default function ProcurementSupplierModal({
           width: "100%",
           maxWidth: "960px",
           height: "90vh",
-          backgroundColor: "#FAF7F2",
+          backgroundColor: "var(--wl-bg, #FAF7F2)",
           borderRadius: "12px",
           boxShadow: "0 20px 48px rgba(0,0,0,0.25)",
           display: "flex",
@@ -119,8 +119,8 @@ export default function ProcurementSupplierModal({
         <div
           style={{
             padding: "20px 28px",
-            background: "#4A352F",
-            color: "#FAF7F2",
+            background: "var(--wl-primary, #4A352F)",
+            color: "var(--wl-bg, #FAF7F2)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "flex-start",
@@ -128,7 +128,7 @@ export default function ProcurementSupplierModal({
         >
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
-              <h2 style={{ margin: 0, fontSize: "1.35rem", fontWeight: 700, color: "#FAF7F2" }}>
+              <h2 style={{ margin: 0, fontSize: "1.35rem", fontWeight: 700, color: "var(--wl-bg, #FAF7F2)" }}>
                 {supplierName}
               </h2>
               {isVerified && (
@@ -150,7 +150,7 @@ export default function ProcurementSupplierModal({
               )}
             </div>
 
-            <div style={{ fontSize: "0.825rem", color: "#D7CCC8", display: "flex", gap: "14px", flexWrap: "wrap" }}>
+            <div style={{ fontSize: "0.825rem", color: "var(--wl-border, #D7CCC8)", display: "flex", gap: "14px", flexWrap: "wrap" }}>
               <span>Category: <strong>{offeringCategory}</strong></span>
               <span>Location: <strong>{location}</strong></span>
               <span>B-BBEE: <strong>{bbbeeLevel}</strong></span>
@@ -165,7 +165,7 @@ export default function ProcurementSupplierModal({
               style={{
                 padding: "7px 14px",
                 background: isShortlisted ? "#D4AF37" : "rgba(255,255,255,0.14)",
-                color: isShortlisted ? "#4A352F" : "#FAF7F2",
+                color: isShortlisted ? "var(--wl-primary, #4A352F)" : "var(--wl-bg, #FAF7F2)",
                 border: "none",
                 borderRadius: "6px",
                 fontSize: "0.8rem",
@@ -176,7 +176,7 @@ export default function ProcurementSupplierModal({
                 gap: "6px",
               }}
             >
-              <Bookmark size={14} fill={isShortlisted ? "#4A352F" : "none"} />
+              <Bookmark size={14} fill={isShortlisted ? "var(--wl-primary, #4A352F)" : "none"} />
               {isShortlisted ? "Shortlisted" : "Shortlist"}
             </button>
 
@@ -187,8 +187,8 @@ export default function ProcurementSupplierModal({
               }}
               style={{
                 padding: "7px 14px",
-                background: "#FAF7F2",
-                color: "#4A352F",
+                background: "var(--wl-bg, #FAF7F2)",
+                color: "var(--wl-primary, #4A352F)",
                 border: "none",
                 borderRadius: "6px",
                 fontSize: "0.8rem",
@@ -210,8 +210,8 @@ export default function ProcurementSupplierModal({
                 }}
                 style={{
                   padding: "7px 14px",
-                  background: "#FAF7F2",
-                  color: "#4A352F",
+                  background: "var(--wl-bg, #FAF7F2)",
+                  color: "var(--wl-primary, #4A352F)",
                   border: "none",
                   borderRadius: "6px",
                   fontSize: "0.8rem",
@@ -234,7 +234,7 @@ export default function ProcurementSupplierModal({
                 }}
                 style={{
                   padding: "7px 14px",
-                  background: "#FAF7F2",
+                  background: "var(--wl-bg, #FAF7F2)",
                   color: "#2E7D32",
                   border: "none",
                   borderRadius: "6px",
@@ -262,7 +262,7 @@ export default function ProcurementSupplierModal({
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: "pointer",
-                color: "#FAF7F2",
+                color: "var(--wl-bg, #FAF7F2)",
               }}
             >
               <X size={18} />
@@ -274,8 +274,8 @@ export default function ProcurementSupplierModal({
         <div
           style={{
             display: "flex",
-            borderBottom: "1px solid #E8D5C4",
-            background: "#FAF7F2",
+            borderBottom: "1px solid var(--wl-border, #E8D5C4)",
+            background: "var(--wl-bg, #FAF7F2)",
             padding: "0 28px",
             overflowX: "auto",
           }}
@@ -291,8 +291,8 @@ export default function ProcurementSupplierModal({
                   padding: "12px 18px",
                   background: "transparent",
                   border: "none",
-                  borderBottom: isActive ? "3px solid #4A352F" : "3px solid transparent",
-                  color: isActive ? "#4A352F" : "#8D6E63",
+                  borderBottom: isActive ? "3px solid var(--wl-primary, #4A352F)" : "3px solid transparent",
+                  color: isActive ? "var(--wl-primary, #4A352F)" : "var(--wl-text-muted, #8D6E63)",
                   fontSize: "0.825rem",
                   fontWeight: isActive ? 700 : 500,
                   cursor: "pointer",
@@ -302,7 +302,7 @@ export default function ProcurementSupplierModal({
                   whiteSpace: "nowrap",
                 }}
               >
-                <Icon size={15} color={isActive ? "#4A352F" : "#8D6E63"} />
+                <Icon size={15} color={isActive ? "var(--wl-primary, #4A352F)" : "var(--wl-text-muted, #8D6E63)"} />
                 {tab.label}
               </button>
             )
@@ -318,7 +318,7 @@ export default function ProcurementSupplierModal({
               <div
                 style={{
                   background: "#FFFFFF",
-                  border: "1px solid #E6D7C3",
+                  border: "1px solid var(--wl-border, #E6D7C3)",
                   borderRadius: "10px",
                   padding: "20px 24px",
                   display: "flex",
@@ -328,13 +328,13 @@ export default function ProcurementSupplierModal({
                 }}
               >
                 <div>
-                  <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#8D6E63", textTransform: "uppercase" }}>
+                  <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
                     Platform Readiness BIG Score
                   </div>
-                  <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "#4A352F", marginTop: "2px" }}>
+                  <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginTop: "2px" }}>
                     {bigScore >= 75 ? "Commercial Ready (Tier 1)" : bigScore >= 50 ? "Emerging Supplier (Tier 2)" : "Development Candidate (ESD)"}
                   </div>
-                  <div style={{ fontSize: "0.775rem", color: "#6D4C41", marginTop: "4px" }}>
+                  <div style={{ fontSize: "0.775rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "4px" }}>
                     Verification Coverage: <strong>{verifiedCoverage}%</strong> ({supplier.documentCount || 5} statutory documents audited)
                   </div>
                 </div>
@@ -344,8 +344,8 @@ export default function ProcurementSupplierModal({
                     width: "72px",
                     height: "72px",
                     borderRadius: "50%",
-                    background: "#4A352F",
-                    color: "#FAF7F2",
+                    background: "var(--wl-primary, #4A352F)",
+                    color: "var(--wl-bg, #FAF7F2)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -358,62 +358,62 @@ export default function ProcurementSupplierModal({
               </div>
 
               {/* 5 Pillars Breakdown */}
-              <h4 style={{ margin: "0 0 12px 0", fontSize: "0.95rem", fontWeight: 700, color: "#4A352F" }}>
+              <h4 style={{ margin: "0 0 12px 0", fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                 BIG Score 5-Pillar Diagnostics
               </h4>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                 {/* Pillar 1 */}
-                <div style={{ background: "#FFFFFF", border: "1px solid #E8D5C4", borderRadius: "8px", padding: "14px" }}>
+                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "14px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#4A352F" }}>1. Statutory & Legal Compliance</span>
+                    <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>1. Statutory & Legal Compliance</span>
                     <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#2E7D32" }}>92%</span>
                   </div>
-                  <div style={{ fontSize: "0.75rem", color: "#6D4C41" }}>
+                  <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
                     Tax pin verified · CIPC active · B-BBEE Level {bbbeeLevel} · COIDA compliant
                   </div>
                 </div>
 
                 {/* Pillar 2 */}
-                <div style={{ background: "#FFFFFF", border: "1px solid #E8D5C4", borderRadius: "8px", padding: "14px" }}>
+                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "14px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#4A352F" }}>2. Financial Health & Solvency</span>
+                    <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>2. Financial Health & Solvency</span>
                     <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#2E7D32" }}>84%</span>
                   </div>
-                  <div style={{ fontSize: "0.75rem", color: "#6D4C41" }}>
+                  <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
                     Bank clearance confirmed · Turnover: {finance.annualRevenue || "R 5M - R 20M"} · Low solvency risk
                   </div>
                 </div>
 
                 {/* Pillar 3 */}
-                <div style={{ background: "#FFFFFF", border: "1px solid #E8D5C4", borderRadius: "8px", padding: "14px" }}>
+                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "14px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#4A352F" }}>3. Operational Strength & Capacity</span>
+                    <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>3. Operational Strength & Capacity</span>
                     <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#F57C00" }}>70%</span>
                   </div>
-                  <div style={{ fontSize: "0.75rem", color: "#6D4C41" }}>
+                  <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
                     Capacity: {supplier.capacity} · Lead Time: {supplier.leadTime} · {ps.numberOfEmployees || "10-50"} workforce
                   </div>
                 </div>
 
                 {/* Pillar 4 */}
-                <div style={{ background: "#FFFFFF", border: "1px solid #E8D5C4", borderRadius: "8px", padding: "14px" }}>
+                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "14px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#4A352F" }}>4. ESG & Ownership Demographics</span>
+                    <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>4. ESG & Ownership Demographics</span>
                     <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#2E7D32" }}>95%</span>
                   </div>
-                  <div style={{ fontSize: "0.75rem", color: "#6D4C41" }}>
+                  <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
                     {supplier.ownershipProfile} · Qualified for Enterprise & Supplier Development bonus points
                   </div>
                 </div>
 
                 {/* Pillar 5 */}
-                <div style={{ background: "#FFFFFF", border: "1px solid #E8D5C4", borderRadius: "8px", padding: "14px", gridColumn: "1 / -1" }}>
+                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "14px", gridColumn: "1 / -1" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#4A352F" }}>5. Quality & Performance Track Record</span>
+                    <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>5. Quality & Performance Track Record</span>
                     <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#2E7D32" }}>88%</span>
                   </div>
-                  <div style={{ fontSize: "0.75rem", color: "#6D4C41" }}>
+                  <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
                     Platform rating: <strong>{supplier.rating > 0 ? `${supplier.rating.toFixed(1)}/5` : "4.8/5"}</strong> · Zero reported safety incidents or delivery defaults
                   </div>
                 </div>
@@ -424,8 +424,8 @@ export default function ProcurementSupplierModal({
           {/* TAB 2: ENTITY PROFILE */}
           {activeTab === "overview" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-              <div style={{ background: "#FFFFFF", border: "1px solid #E6D7C3", borderRadius: "8px", padding: "18px" }}>
-                <h4 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "#4A352F" }}>
+              <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "8px", padding: "18px" }}>
+                <h4 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                   Company Registration & Identifiers
                 </h4>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", fontSize: "0.8rem" }}>
@@ -438,8 +438,8 @@ export default function ProcurementSupplierModal({
                 </div>
               </div>
 
-              <div style={{ background: "#FFFFFF", border: "1px solid #E6D7C3", borderRadius: "8px", padding: "18px" }}>
-                <h4 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "#4A352F" }}>
+              <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "8px", padding: "18px" }}>
+                <h4 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                   Operating Footprint & Sites
                 </h4>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", fontSize: "0.8rem" }}>
@@ -455,19 +455,19 @@ export default function ProcurementSupplierModal({
           {/* TAB 3: CAPABILITIES & FLEET */}
           {activeTab === "capabilities" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-              <div style={{ background: "#FFFFFF", border: "1px solid #E6D7C3", borderRadius: "8px", padding: "18px" }}>
-                <h4 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "#4A352F" }}>
+              <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "8px", padding: "18px" }}>
+                <h4 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                   Offering Scope & Categories
                 </h4>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "14px" }}>
                   {allCategories && allCategories.length > 0 ? (
                     allCategories.map((c, i) => (
-                      <span key={i} style={{ background: "#F5F0E1", color: "#4A352F", padding: "4px 10px", borderRadius: "14px", fontSize: "0.75rem", fontWeight: 600 }}>
+                      <span key={i} style={{ background: "var(--wl-bg, #F5F0E1)", color: "var(--wl-primary, #4A352F)", padding: "4px 10px", borderRadius: "14px", fontSize: "0.75rem", fontWeight: 600 }}>
                         ✓ {typeof c === "string" ? c : c.name || "Category"}
                       </span>
                     ))
                   ) : (
-                    <span style={{ fontSize: "0.8rem", color: "#8D6E63" }}>{offeringCategory}</span>
+                    <span style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)" }}>{offeringCategory}</span>
                   )}
                 </div>
 
@@ -485,55 +485,55 @@ export default function ProcurementSupplierModal({
           {activeTab === "documents" && (
             <div>
               <div style={{ marginBottom: "16px" }}>
-                <h4 style={{ margin: "0 0 4px 0", fontSize: "0.95rem", fontWeight: 700, color: "#4A352F" }}>
+                <h4 style={{ margin: "0 0 4px 0", fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                   Statutory Evidence & Documents
                 </h4>
-                <p style={{ margin: 0, fontSize: "0.775rem", color: "#8D6E63" }}>
+                <p style={{ margin: 0, fontSize: "0.775rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                   Audited documents per the Universal Profile and Data Minimisation Policy.
                 </p>
               </div>
 
               {/* Verified Documents List */}
               <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "20px" }}>
-                <div style={{ background: "#FFFFFF", border: "1px solid #E8D5C4", borderRadius: "8px", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                     <FileText size={18} color="#2E7D32" />
                     <div>
-                      <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "#4A352F" }}>CIPC Certificate of Incorporation</div>
-                      <div style={{ fontSize: "0.725rem", color: "#8D6E63" }}>Verified Active · Registration No Verified</div>
+                      <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>CIPC Certificate of Incorporation</div>
+                      <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>Verified Active · Registration No Verified</div>
                     </div>
                   </div>
                   <span style={{ color: "#2E7D32", fontSize: "0.75rem", fontWeight: 600 }}>✓ Verified</span>
                 </div>
 
-                <div style={{ background: "#FFFFFF", border: "1px solid #E8D5C4", borderRadius: "8px", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                     <FileText size={18} color="#2E7D32" />
                     <div>
-                      <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "#4A352F" }}>SARS Tax Compliance Pin Letter</div>
-                      <div style={{ fontSize: "0.725rem", color: "#8D6E63" }}>Good Standing · Valid through 2026</div>
+                      <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>SARS Tax Compliance Pin Letter</div>
+                      <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>Good Standing · Valid through 2026</div>
                     </div>
                   </div>
                   <span style={{ color: "#2E7D32", fontSize: "0.75rem", fontWeight: 600 }}>✓ Verified</span>
                 </div>
 
-                <div style={{ background: "#FFFFFF", border: "1px solid #E8D5C4", borderRadius: "8px", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                     <FileText size={18} color="#2E7D32" />
                     <div>
-                      <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "#4A352F" }}>B-BBEE Sworn Affidavit / SANAS Certificate</div>
-                      <div style={{ fontSize: "0.725rem", color: "#8D6E63" }}>Level {supplier.bbbeeLevel} Recognition Verified</div>
+                      <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>B-BBEE Sworn Affidavit / SANAS Certificate</div>
+                      <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>Level {supplier.bbbeeLevel} Recognition Verified</div>
                     </div>
                   </div>
                   <span style={{ color: "#2E7D32", fontSize: "0.75rem", fontWeight: 600 }}>✓ Verified</span>
                 </div>
 
-                <div style={{ background: "#FFFFFF", border: "1px solid #E8D5C4", borderRadius: "8px", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                     <FileText size={18} color="#2E7D32" />
                     <div>
-                      <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "#4A352F" }}>Bank Account Confirmation Letter</div>
-                      <div style={{ fontSize: "0.725rem", color: "#8D6E63" }}>Bank stamped within 3 months</div>
+                      <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>Bank Account Confirmation Letter</div>
+                      <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>Bank stamped within 3 months</div>
                     </div>
                   </div>
                   <span style={{ color: "#2E7D32", fontSize: "0.75rem", fontWeight: 600 }}>✓ Verified</span>
@@ -557,7 +557,7 @@ export default function ProcurementSupplierModal({
                   <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#BF360C" }}>
                     Restricted Evidence: Confidential Financial & Medical Disclosures
                   </div>
-                  <p style={{ margin: "4px 0 0 0", fontSize: "0.775rem", color: "#5D4037", lineHeight: "1.45" }}>
+                  <p style={{ margin: "4px 0 0 0", fontSize: "0.775rem", color: "var(--wl-primary, #5D4037)", lineHeight: "1.45" }}>
                     In accordance with the <strong>Data Minimisation Policy (Brief Page 4)</strong>, detailed financial statements, employee medical clearance files, and restricted proprietary source docs are restricted. Standard Procurement Managers see this explicit limitation rather than documents disappearing silently. Access requires delegated SHEQ or Executive Finance privilege.
                   </p>
                 </div>
@@ -570,10 +570,10 @@ export default function ProcurementSupplierModal({
             <div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
                 <div>
-                  <h4 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "#4A352F" }}>
+                  <h4 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                     Auditable Interaction Threads
                   </h4>
-                  <p style={{ margin: "2px 0 0 0", fontSize: "0.775rem", color: "#8D6E63" }}>
+                  <p style={{ margin: "2px 0 0 0", fontSize: "0.775rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                     Recorded RFIs, stage decisions, and supplier responses for this organisation.
                   </p>
                 </div>
@@ -585,10 +585,10 @@ export default function ProcurementSupplierModal({
                   }}
                   style={{
                     padding: "6px 12px",
-                    background: "#4A352F",
+                    background: "var(--wl-primary, #4A352F)",
                     border: "none",
                     borderRadius: "6px",
-                    color: "#FAF7F2",
+                    color: "var(--wl-bg, #FAF7F2)",
                     fontSize: "0.775rem",
                     fontWeight: 600,
                     cursor: "pointer",
@@ -605,11 +605,11 @@ export default function ProcurementSupplierModal({
                 <div
                   style={{
                     background: "#FFFFFF",
-                    border: "1px solid #E8D5C4",
+                    border: "1px solid var(--wl-border, #E8D5C4)",
                     borderRadius: "8px",
                     padding: "36px",
                     textAlign: "center",
-                    color: "#8D6E63",
+                    color: "var(--wl-text-muted, #8D6E63)",
                     fontSize: "0.825rem",
                   }}
                 >
@@ -622,13 +622,13 @@ export default function ProcurementSupplierModal({
                       key={item.id}
                       style={{
                         background: "#FFFFFF",
-                        border: "1px solid #E8D5C4",
+                        border: "1px solid var(--wl-border, #E8D5C4)",
                         borderRadius: "8px",
                         padding: "14px 16px",
                       }}
                     >
                       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
-                        <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#4A352F" }}>
+                        <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                           {item.subject}
                         </span>
                         <span
@@ -644,10 +644,10 @@ export default function ProcurementSupplierModal({
                           {item.status}
                         </span>
                       </div>
-                      <div style={{ fontSize: "0.775rem", color: "#6D4C41", marginBottom: "6px" }}>
+                      <div style={{ fontSize: "0.775rem", color: "var(--wl-text-muted, #6D4C41)", marginBottom: "6px" }}>
                         {item.details}
                       </div>
-                      <div style={{ fontSize: "0.7rem", color: "#A89482" }}>
+                      <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #A89482)" }}>
                         Issued by <strong>{item.createdBy}</strong> ({new Date(item.createdAt).toLocaleDateString()}) · Due: {item.dueDate}
                       </div>
                     </div>
@@ -662,7 +662,7 @@ export default function ProcurementSupplierModal({
         <div
           style={{
             padding: "14px 28px",
-            borderTop: "1px solid #E8D5C4",
+            borderTop: "1px solid var(--wl-border, #E8D5C4)",
             background: "#FFFFFF",
             display: "flex",
             justifyContent: "flex-end",
@@ -672,10 +672,10 @@ export default function ProcurementSupplierModal({
             onClick={onClose}
             style={{
               padding: "8px 20px",
-              background: "#4A352F",
+              background: "var(--wl-primary, #4A352F)",
               border: "none",
               borderRadius: "6px",
-              color: "#FAF7F2",
+              color: "var(--wl-bg, #FAF7F2)",
               fontSize: "0.825rem",
               fontWeight: 600,
               cursor: "pointer",

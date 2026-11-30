@@ -161,17 +161,17 @@ export default function ProcurementRequestsPage() {
   })
 
   return (
-    <div style={{ padding: "24px 32px", minHeight: "100vh", background: "#FAF7F2", color: "#4A352F" }}>
+    <div style={{ padding: "24px 32px", minHeight: "100vh", background: "var(--wl-bg, #FAF7F2)", color: "var(--wl-primary, #4A352F)" }}>
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "20px" }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "4px" }}>
-            <Briefcase size={26} color="#4A352F" />
-            <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 700, color: "#4A352F" }}>
+            <Briefcase size={26} color="var(--wl-primary, #4A352F)" />
+            <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
               Procurement Opportunities & Tenders
             </h1>
           </div>
-          <p style={{ margin: 0, fontSize: "0.875rem", color: "#8D6E63" }}>
+          <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--wl-text-muted, #8D6E63)" }}>
             Issue product or service requests (RFPs / RFQs) to pre-qualified suppliers and manage submissions across the 6-stage lifecycle.
           </p>
         </div>
@@ -182,7 +182,7 @@ export default function ProcurementRequestsPage() {
             onClick={() => setActiveTab("create")}
             style={{
               padding: "9px 18px",
-              background: "#4A352F",
+              background: "var(--wl-primary, #4A352F)",
               color: "#FFFFFF",
               border: "none",
               borderRadius: "6px",
@@ -200,7 +200,7 @@ export default function ProcurementRequestsPage() {
       </div>
 
       {/* View Switcher Tabs */}
-      <div style={{ display: "flex", borderBottom: "1px solid #E8D5C4", marginBottom: "20px" }}>
+      <div style={{ display: "flex", borderBottom: "1px solid var(--wl-border, #E8D5C4)", marginBottom: "20px" }}>
         <button
           type="button"
           onClick={() => setActiveTab("list")}
@@ -208,8 +208,8 @@ export default function ProcurementRequestsPage() {
             padding: "12px 20px",
             background: "none",
             border: "none",
-            borderBottom: activeTab === "list" ? "3px solid #4A352F" : "3px solid transparent",
-            color: activeTab === "list" ? "#4A352F" : "#8D6E63",
+            borderBottom: activeTab === "list" ? "3px solid var(--wl-primary, #4A352F)" : "3px solid transparent",
+            color: activeTab === "list" ? "var(--wl-primary, #4A352F)" : "var(--wl-text-muted, #8D6E63)",
             fontWeight: activeTab === "list" ? 700 : 500,
             fontSize: "0.9rem",
             cursor: "pointer",
@@ -225,8 +225,8 @@ export default function ProcurementRequestsPage() {
             padding: "12px 20px",
             background: "none",
             border: "none",
-            borderBottom: activeTab === "pipeline" ? "3px solid #4A352F" : "3px solid transparent",
-            color: activeTab === "pipeline" ? "#4A352F" : "#8D6E63",
+            borderBottom: activeTab === "pipeline" ? "3px solid var(--wl-primary, #4A352F)" : "3px solid transparent",
+            color: activeTab === "pipeline" ? "var(--wl-primary, #4A352F)" : "var(--wl-text-muted, #8D6E63)",
             fontWeight: activeTab === "pipeline" ? 700 : 500,
             fontSize: "0.9rem",
             cursor: "pointer",
@@ -242,8 +242,8 @@ export default function ProcurementRequestsPage() {
               padding: "12px 20px",
               background: "none",
               border: "none",
-              borderBottom: "3px solid #4A352F",
-              color: "#4A352F",
+              borderBottom: "3px solid var(--wl-primary, #4A352F)",
+              color: "var(--wl-primary, #4A352F)",
               fontWeight: 700,
               fontSize: "0.9rem",
               cursor: "pointer",
@@ -256,11 +256,11 @@ export default function ProcurementRequestsPage() {
 
       {/* VIEW 1: REQUISITION LIST TABLE */}
       {activeTab === "list" && (
-        <div style={{ background: "#FFFFFF", border: "1px solid #E6D7C3", borderRadius: "10px", padding: "20px" }}>
+        <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "20px" }}>
           {/* Filter Bar */}
           <div style={{ display: "flex", gap: "12px", marginBottom: "16px", flexWrap: "wrap", alignItems: "center" }}>
             <div style={{ position: "relative", flex: "1 1 280px" }}>
-              <Search size={15} color="#8D6E63" style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)" }} />
+              <Search size={15} color="var(--wl-text-muted, #8D6E63)" style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)" }} />
               <input
                 type="text"
                 placeholder="Search requisitions by title, ref, or commodity..."
@@ -270,9 +270,9 @@ export default function ProcurementRequestsPage() {
                   width: "100%",
                   padding: "8px 12px 8px 32px",
                   borderRadius: "6px",
-                  border: "1px solid #D7CCC8",
+                  border: "1px solid var(--wl-border, #D7CCC8)",
                   fontSize: "0.85rem",
-                  color: "#4A352F",
+                  color: "var(--wl-primary, #4A352F)",
                   outline: "none",
                   boxSizing: "border-box",
                 }}
@@ -285,9 +285,9 @@ export default function ProcurementRequestsPage() {
               style={{
                 padding: "8px 12px",
                 borderRadius: "6px",
-                border: "1px solid #D7CCC8",
+                border: "1px solid var(--wl-border, #D7CCC8)",
                 fontSize: "0.85rem",
-                color: "#4A352F",
+                color: "var(--wl-primary, #4A352F)",
                 background: "#FFFFFF",
               }}
             >
@@ -302,7 +302,7 @@ export default function ProcurementRequestsPage() {
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.85rem" }}>
               <thead>
-                <tr style={{ background: "#FAF7F2", borderBottom: "2px solid #E6D7C3", color: "#5D4037" }}>
+                <tr style={{ background: "var(--wl-bg, #FAF7F2)", borderBottom: "2px solid var(--wl-border, #E6D7C3)", color: "var(--wl-primary, #5D4037)" }}>
                   <th style={{ padding: "12px 14px", fontWeight: 700 }}>Ref & Requisition</th>
                   <th style={{ padding: "12px 14px", fontWeight: 700 }}>Category</th>
                   <th style={{ padding: "12px 14px", fontWeight: 700 }}>Est. Budget</th>
@@ -319,19 +319,19 @@ export default function ProcurementRequestsPage() {
                     <tr
                       key={req.id}
                       style={{
-                        borderBottom: "1px solid #F0EAE1",
+                        borderBottom: "1px solid var(--wl-bg, #F0EAE1)",
                         transition: "background 0.15s ease",
                       }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = "#FAF7F2")}
+                      onMouseEnter={(e) => (e.currentTarget.style.background = "var(--wl-bg, #FAF7F2)")}
                       onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                     >
                       <td style={{ padding: "14px" }}>
-                        <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#8D6E63" }}>{req.reference}</div>
-                        <div style={{ fontWeight: 600, color: "#4A352F", marginTop: "2px" }}>{req.title}</div>
-                        <div style={{ fontSize: "0.75rem", color: "#A89482", marginTop: "2px" }}>{req.geographicScope}</div>
+                        <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-text-muted, #8D6E63)" }}>{req.reference}</div>
+                        <div style={{ fontWeight: 600, color: "var(--wl-primary, #4A352F)", marginTop: "2px" }}>{req.title}</div>
+                        <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>{req.geographicScope}</div>
                       </td>
 
-                      <td style={{ padding: "14px", color: "#6D4C41" }}>{req.category}</td>
+                      <td style={{ padding: "14px", color: "var(--wl-text-muted, #6D4C41)" }}>{req.category}</td>
 
                       <td style={{ padding: "14px", fontWeight: 700, color: "#2E7D32" }}>{req.budget}</td>
 
@@ -352,10 +352,10 @@ export default function ProcurementRequestsPage() {
                       </td>
 
                       <td style={{ padding: "14px" }}>
-                        <span style={{ fontWeight: 700, color: "#4A352F" }}>{req.bidsCount}</span> qualified bids
+                        <span style={{ fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>{req.bidsCount}</span> qualified bids
                       </td>
 
-                      <td style={{ padding: "14px", color: "#6D4C41" }}>{req.closingDate}</td>
+                      <td style={{ padding: "14px", color: "var(--wl-text-muted, #6D4C41)" }}>{req.closingDate}</td>
 
                       <td style={{ padding: "14px", textAlign: "right" }}>
                         <button
@@ -363,11 +363,11 @@ export default function ProcurementRequestsPage() {
                           onClick={() => navigate("/procurement/matches")}
                           style={{
                             padding: "6px 12px",
-                            background: "#FAF7F2",
-                            border: "1px solid #D7CCC8",
+                            background: "var(--wl-bg, #FAF7F2)",
+                            border: "1px solid var(--wl-border, #D7CCC8)",
                             borderRadius: "6px",
                             fontSize: "0.8rem",
-                            color: "#4A352F",
+                            color: "var(--wl-primary, #4A352F)",
                             fontWeight: 600,
                             cursor: "pointer",
                           }}
@@ -394,14 +394,14 @@ export default function ProcurementRequestsPage() {
                 key={stage.id}
                 style={{
                   background: "#FFFFFF",
-                  border: "1px solid #E6D7C3",
+                  border: "1px solid var(--wl-border, #E6D7C3)",
                   borderRadius: "8px",
                   padding: "14px",
                   minWidth: "190px",
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#4A352F" }}>{stage.short}</div>
+                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>{stage.short}</div>
                   <span
                     style={{
                       background: `${stage.color}20`,
@@ -421,24 +421,24 @@ export default function ProcurementRequestsPage() {
                     <div
                       key={r.id}
                       style={{
-                        background: "#FAF7F2",
-                        border: "1px solid #E8D5C4",
+                        background: "var(--wl-bg, #FAF7F2)",
+                        border: "1px solid var(--wl-border, #E8D5C4)",
                         borderRadius: "6px",
                         padding: "10px",
                         fontSize: "0.8rem",
                       }}
                     >
-                      <div style={{ fontSize: "0.7rem", color: "#8D6E63", fontWeight: 700 }}>{r.reference}</div>
-                      <div style={{ fontWeight: 600, color: "#4A352F", marginTop: "2px" }}>{r.title}</div>
+                      <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 700 }}>{r.reference}</div>
+                      <div style={{ fontWeight: 600, color: "var(--wl-primary, #4A352F)", marginTop: "2px" }}>{r.title}</div>
                       <div style={{ fontSize: "0.75rem", color: "#2E7D32", fontWeight: 700, marginTop: "4px" }}>{r.budget}</div>
-                      <div style={{ fontSize: "0.7rem", color: "#8D6E63", marginTop: "4px" }}>
+                      <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
                         Bids: <strong>{r.bidsCount}</strong>
                       </div>
                     </div>
                   ))}
 
                   {stageRequests.length === 0 && (
-                    <div style={{ textAlign: "center", padding: "20px 0", color: "#A89482", fontSize: "0.75rem", fontStyle: "italic" }}>
+                    <div style={{ textAlign: "center", padding: "20px 0", color: "var(--wl-text-muted, #A89482)", fontSize: "0.75rem", fontStyle: "italic" }}>
                       No requisitions in this stage
                     </div>
                   )}
@@ -451,14 +451,14 @@ export default function ProcurementRequestsPage() {
 
       {/* VIEW 3: CREATE REQUISITION FORM */}
       {activeTab === "create" && (
-        <div style={{ background: "#FFFFFF", border: "1px solid #E6D7C3", borderRadius: "10px", padding: "24px", maxWidth: "800px" }}>
-          <h3 style={{ margin: "0 0 16px 0", fontSize: "1.1rem", fontWeight: 700, color: "#4A352F" }}>
+        <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "24px", maxWidth: "800px" }}>
+          <h3 style={{ margin: "0 0 16px 0", fontSize: "1.1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
             Create New Product / Service Requisition (RFP / RFQ)
           </h3>
 
           <form onSubmit={handleCreateRequest} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
             <div>
-              <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "#5D4037", marginBottom: "4px" }}>
+              <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "var(--wl-primary, #5D4037)", marginBottom: "4px" }}>
                 Requisition Title / Commodity Scope *
               </label>
               <input
@@ -467,19 +467,19 @@ export default function ProcurementRequestsPage() {
                 value={newRequest.title}
                 onChange={(e) => setNewRequest({ ...newRequest, title: e.target.value })}
                 required
-                style={{ width: "100%", padding: "9px 12px", borderRadius: "6px", border: "1px solid #C8B6A6", fontSize: "0.85rem", boxSizing: "border-box" }}
+                style={{ width: "100%", padding: "9px 12px", borderRadius: "6px", border: "1px solid var(--wl-border, #C8B6A6)", fontSize: "0.85rem", boxSizing: "border-box" }}
               />
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
               <div>
-                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "#5D4037", marginBottom: "4px" }}>
+                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "var(--wl-primary, #5D4037)", marginBottom: "4px" }}>
                   Product / Service Category *
                 </label>
                 <select
                   value={newRequest.category}
                   onChange={(e) => setNewRequest({ ...newRequest, category: e.target.value })}
-                  style={{ width: "100%", padding: "9px 12px", borderRadius: "6px", border: "1px solid #C8B6A6", fontSize: "0.85rem", background: "#FFFFFF" }}
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: "6px", border: "1px solid var(--wl-border, #C8B6A6)", fontSize: "0.85rem", background: "#FFFFFF" }}
                 >
                   <option value="PPE & Safety Equipment">PPE & Safety Equipment</option>
                   <option value="Industrial Equipment & Spares">Industrial Equipment & Spares</option>
@@ -491,7 +491,7 @@ export default function ProcurementRequestsPage() {
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "#5D4037", marginBottom: "4px" }}>
+                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "var(--wl-primary, #5D4037)", marginBottom: "4px" }}>
                   Estimated Contract Budget (ZAR)
                 </label>
                 <input
@@ -499,18 +499,18 @@ export default function ProcurementRequestsPage() {
                   placeholder="e.g. R 2,500,000"
                   value={newRequest.budget}
                   onChange={(e) => setNewRequest({ ...newRequest, budget: e.target.value })}
-                  style={{ width: "100%", padding: "9px 12px", borderRadius: "6px", border: "1px solid #C8B6A6", fontSize: "0.85rem", boxSizing: "border-box" }}
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: "6px", border: "1px solid var(--wl-border, #C8B6A6)", fontSize: "0.85rem", boxSizing: "border-box" }}
                 />
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "#5D4037", marginBottom: "4px" }}>
+                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "var(--wl-primary, #5D4037)", marginBottom: "4px" }}>
                   Geographic Sourcing Preference
                 </label>
                 <select
                   value={newRequest.geographicScope}
                   onChange={(e) => setNewRequest({ ...newRequest, geographicScope: e.target.value })}
-                  style={{ width: "100%", padding: "9px 12px", borderRadius: "6px", border: "1px solid #C8B6A6", fontSize: "0.85rem", background: "#FFFFFF" }}
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: "6px", border: "1px solid var(--wl-border, #C8B6A6)", fontSize: "0.85rem", background: "#FFFFFF" }}
                 >
                   <option value="Local / Host Community">Local / Host Community (Mining Perimeter)</option>
                   <option value="Provincial">Provincial</option>
@@ -520,13 +520,13 @@ export default function ProcurementRequestsPage() {
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "#5D4037", marginBottom: "4px" }}>
+                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "var(--wl-primary, #5D4037)", marginBottom: "4px" }}>
                   Minimum B-BBEE Recognition Gate
                 </label>
                 <select
                   value={newRequest.minBBBEE}
                   onChange={(e) => setNewRequest({ ...newRequest, minBBBEE: e.target.value })}
-                  style={{ width: "100%", padding: "9px 12px", borderRadius: "6px", border: "1px solid #C8B6A6", fontSize: "0.85rem", background: "#FFFFFF" }}
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: "6px", border: "1px solid var(--wl-border, #C8B6A6)", fontSize: "0.85rem", background: "#FFFFFF" }}
                 >
                   <option value="Level 1 or 2">Level 1 or 2 (Preferred)</option>
                   <option value="Level 1 to 4">Level 1 to 4 (Enterprise Baseline)</option>
@@ -540,7 +540,7 @@ export default function ProcurementRequestsPage() {
                 type="submit"
                 style={{
                   padding: "10px 20px",
-                  background: "#4A352F",
+                  background: "var(--wl-primary, #4A352F)",
                   color: "#FFFFFF",
                   border: "none",
                   borderRadius: "6px",
@@ -557,8 +557,8 @@ export default function ProcurementRequestsPage() {
                 style={{
                   padding: "10px 18px",
                   background: "#FFFFFF",
-                  color: "#4A352F",
-                  border: "1px solid #C8B6A6",
+                  color: "var(--wl-primary, #4A352F)",
+                  border: "1px solid var(--wl-border, #C8B6A6)",
                   borderRadius: "6px",
                   fontWeight: 600,
                   fontSize: "0.85rem",

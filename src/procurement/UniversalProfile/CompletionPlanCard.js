@@ -14,7 +14,7 @@ export default function CompletionPlanCard({
     <div
       style={{
         background: "#FFFFFF",
-        border: "1px solid #E6D7C3",
+        border: "1px solid var(--wl-border, #E6D7C3)",
         borderRadius: "12px",
         padding: "20px 24px",
         marginBottom: "20px",
@@ -48,32 +48,32 @@ export default function CompletionPlanCard({
             >
               Stage {state.step}/6: {state.label}
             </span>
-            <span style={{ fontSize: "0.85rem", color: "#8D6E63", fontWeight: 500 }}>
+            <span style={{ fontSize: "0.85rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 500 }}>
               Tailored Readiness Engine
             </span>
           </div>
 
-          <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 700, color: "#4A352F" }}>
+          <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
             Procurement Universal Profile Readiness
           </h3>
-          <p style={{ margin: "4px 0 0 0", fontSize: "0.8rem", color: "#6D4C41", maxWidth: "600px" }}>
+          <p style={{ margin: "4px 0 0 0", fontSize: "0.8rem", color: "var(--wl-text-muted, #6D4C41)", maxWidth: "600px" }}>
             {state.description}
           </p>
         </div>
 
         {/* Progress Indicator */}
         <div style={{ textAlign: "right", minWidth: "180px" }}>
-          <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "#4A352F" }}>
+          <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
             {completionPercentage}%
           </div>
-          <div style={{ fontSize: "0.75rem", color: "#8D6E63", marginBottom: "6px" }}>
+          <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginBottom: "6px" }}>
             Profile Completion
           </div>
           <div
             style={{
               width: "100%",
               height: "8px",
-              background: "#F5F0E1",
+              background: "var(--wl-bg, #F5F0E1)",
               borderRadius: "4px",
               overflow: "hidden",
             }}

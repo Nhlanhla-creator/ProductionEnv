@@ -96,8 +96,8 @@ export default function InteractionsPage() {
       style={{
         padding: "24px 32px",
         minHeight: "100vh",
-        background: "#FAF7F2",
-        color: "#4A352F",
+        background: "var(--wl-bg, #FAF7F2)",
+        color: "var(--wl-primary, #4A352F)",
       }}
     >
       {/* Toast Notification */}
@@ -129,12 +129,12 @@ export default function InteractionsPage() {
       {/* Page Header */}
       <div style={{ marginBottom: "24px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "4px" }}>
-          <MessageSquare size={26} color="#4A352F" />
-          <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 700, color: "#4A352F" }}>
+          <MessageSquare size={26} color="var(--wl-primary, #4A352F)" />
+          <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
             Interactions & Auditable Requests
           </h1>
         </div>
-        <p style={{ margin: 0, fontSize: "0.875rem", color: "#8D6E63", maxWidth: "800px" }}>
+        <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--wl-text-muted, #8D6E63)", maxWidth: "800px" }}>
           Manage two-way auditable communications with suppliers. Issue structured Requests for Information (RFIs), track compliance clarifications, review supplier responses, and govern shortlists.
         </p>
       </div>
@@ -148,50 +148,50 @@ export default function InteractionsPage() {
           marginBottom: "24px",
         }}
       >
-        <div style={{ background: "#FFFFFF", border: "1px solid #E6D7C3", borderRadius: "10px", padding: "16px 20px" }}>
-          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#8D6E63", textTransform: "uppercase" }}>
+        <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "16px 20px" }}>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
             Total RFIs Issued
           </div>
-          <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#4A352F", marginTop: "4px" }}>
+          <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)", marginTop: "4px" }}>
             {totalRFIs}
           </div>
-          <div style={{ fontSize: "0.725rem", color: "#A89482", marginTop: "2px" }}>
+          <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
             Auditable interaction threads
           </div>
         </div>
 
-        <div style={{ background: "#FFFFFF", border: "1px solid #E6D7C3", borderRadius: "10px", padding: "16px 20px" }}>
-          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#8D6E63", textTransform: "uppercase" }}>
+        <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "16px 20px" }}>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
             Open / Awaiting Supplier
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#E65100", marginTop: "4px" }}>
             {openRFIs}
           </div>
-          <div style={{ fontSize: "0.725rem", color: "#A89482", marginTop: "2px" }}>
+          <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
             Supplier action pending
           </div>
         </div>
 
-        <div style={{ background: "#FFFFFF", border: "1px solid #E6D7C3", borderRadius: "10px", padding: "16px 20px" }}>
-          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#8D6E63", textTransform: "uppercase" }}>
+        <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "16px 20px" }}>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
             Responses Ready for Review
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#1565C0", marginTop: "4px" }}>
             {submittedRFIs}
           </div>
-          <div style={{ fontSize: "0.725rem", color: "#A89482", marginTop: "2px" }}>
+          <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
             Supplier uploaded answers/evidence
           </div>
         </div>
 
-        <div style={{ background: "#FFFFFF", border: "1px solid #E6D7C3", borderRadius: "10px", padding: "16px 20px" }}>
-          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#8D6E63", textTransform: "uppercase" }}>
+        <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "16px 20px" }}>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
             Shortlisted Suppliers
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#D4AF37", marginTop: "4px" }}>
             {shortlists.length}
           </div>
-          <div style={{ fontSize: "0.725rem", color: "#A89482", marginTop: "2px" }}>
+          <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
             Tagged for upcoming tenders
           </div>
         </div>
@@ -204,9 +204,9 @@ export default function InteractionsPage() {
           style={{
             padding: "9px 18px",
             borderRadius: "6px",
-            border: activeTab === "rfis" ? "none" : "1px solid #C8B6A6",
-            background: activeTab === "rfis" ? "#4A352F" : "#FFFFFF",
-            color: activeTab === "rfis" ? "#FAF7F2" : "#6D4C41",
+            border: activeTab === "rfis" ? "none" : "1px solid var(--wl-border, #C8B6A6)",
+            background: activeTab === "rfis" ? "var(--wl-primary, #4A352F)" : "#FFFFFF",
+            color: activeTab === "rfis" ? "var(--wl-bg, #FAF7F2)" : "var(--wl-text-muted, #6D4C41)",
             fontSize: "0.825rem",
             fontWeight: 600,
             cursor: "pointer",
@@ -223,9 +223,9 @@ export default function InteractionsPage() {
           style={{
             padding: "9px 18px",
             borderRadius: "6px",
-            border: activeTab === "shortlists" ? "none" : "1px solid #C8B6A6",
-            background: activeTab === "shortlists" ? "#4A352F" : "#FFFFFF",
-            color: activeTab === "shortlists" ? "#FAF7F2" : "#6D4C41",
+            border: activeTab === "shortlists" ? "none" : "1px solid var(--wl-border, #C8B6A6)",
+            background: activeTab === "shortlists" ? "var(--wl-primary, #4A352F)" : "#FFFFFF",
+            color: activeTab === "shortlists" ? "var(--wl-bg, #FAF7F2)" : "var(--wl-text-muted, #6D4C41)",
             fontSize: "0.825rem",
             fontWeight: 600,
             cursor: "pointer",
@@ -242,9 +242,9 @@ export default function InteractionsPage() {
           style={{
             padding: "9px 18px",
             borderRadius: "6px",
-            border: activeTab === "stage_decisions" ? "none" : "1px solid #C8B6A6",
-            background: activeTab === "stage_decisions" ? "#4A352F" : "#FFFFFF",
-            color: activeTab === "stage_decisions" ? "#FAF7F2" : "#6D4C41",
+            border: activeTab === "stage_decisions" ? "none" : "1px solid var(--wl-border, #C8B6A6)",
+            background: activeTab === "stage_decisions" ? "var(--wl-primary, #4A352F)" : "#FFFFFF",
+            color: activeTab === "stage_decisions" ? "var(--wl-bg, #FAF7F2)" : "var(--wl-text-muted, #6D4C41)",
             fontSize: "0.825rem",
             fontWeight: 600,
             cursor: "pointer",
@@ -261,9 +261,9 @@ export default function InteractionsPage() {
           style={{
             padding: "9px 18px",
             borderRadius: "6px",
-            border: activeTab === "portal_handoffs" ? "none" : "1px solid #C8B6A6",
-            background: activeTab === "portal_handoffs" ? "#4A352F" : "#FFFFFF",
-            color: activeTab === "portal_handoffs" ? "#FAF7F2" : "#6D4C41",
+            border: activeTab === "portal_handoffs" ? "none" : "1px solid var(--wl-border, #C8B6A6)",
+            background: activeTab === "portal_handoffs" ? "var(--wl-primary, #4A352F)" : "#FFFFFF",
+            color: activeTab === "portal_handoffs" ? "var(--wl-bg, #FAF7F2)" : "var(--wl-text-muted, #6D4C41)",
             fontSize: "0.825rem",
             fontWeight: 600,
             cursor: "pointer",
@@ -282,8 +282,8 @@ export default function InteractionsPage() {
           {/* Toolbar */}
           <div
             style={{
-              background: "#FAF7F2",
-              border: "1px solid #E6D7C3",
+              background: "var(--wl-bg, #FAF7F2)",
+              border: "1px solid var(--wl-border, #E6D7C3)",
               borderRadius: "10px",
               padding: "14px 18px",
               marginBottom: "16px",
@@ -295,7 +295,7 @@ export default function InteractionsPage() {
             }}
           >
             <div style={{ position: "relative", minWidth: "260px", flex: 1, maxWidth: "380px" }}>
-              <Search size={16} color="#8D6E63" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)" }} />
+              <Search size={16} color="var(--wl-text-muted, #8D6E63)" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)" }} />
               <input
                 type="text"
                 placeholder="Search by supplier or RFI subject..."
@@ -305,10 +305,10 @@ export default function InteractionsPage() {
                   width: "100%",
                   padding: "8px 12px 8px 36px",
                   borderRadius: "6px",
-                  border: "1px solid #C8B6A6",
+                  border: "1px solid var(--wl-border, #C8B6A6)",
                   background: "#FFFFFF",
                   fontSize: "0.825rem",
-                  color: "#4A352F",
+                  color: "var(--wl-primary, #4A352F)",
                   boxSizing: "border-box",
                   outline: "none",
                 }}
@@ -322,10 +322,10 @@ export default function InteractionsPage() {
                 style={{
                   padding: "7px 12px",
                   borderRadius: "6px",
-                  border: "1px solid #C8B6A6",
+                  border: "1px solid var(--wl-border, #C8B6A6)",
                   background: "#FFFFFF",
                   fontSize: "0.775rem",
-                  color: "#4A352F",
+                  color: "var(--wl-primary, #4A352F)",
                 }}
               >
                 <option value="all">All Lifecycle States</option>
@@ -341,14 +341,14 @@ export default function InteractionsPage() {
           <div
             style={{
               background: "#FFFFFF",
-              border: "1px solid #E6D7C3",
+              border: "1px solid var(--wl-border, #E6D7C3)",
               borderRadius: "10px",
               overflow: "hidden",
             }}
           >
             <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
               <thead>
-                <tr style={{ background: "#4A352F", color: "#FAF7F2", fontSize: "0.8rem" }}>
+                <tr style={{ background: "var(--wl-primary, #4A352F)", color: "var(--wl-bg, #FAF7F2)", fontSize: "0.8rem" }}>
                   <th style={{ padding: "12px 16px" }}>Supplier</th>
                   <th style={{ padding: "12px 16px" }}>Request Classification</th>
                   <th style={{ padding: "12px 16px" }}>Subject & Details</th>
@@ -361,7 +361,7 @@ export default function InteractionsPage() {
               <tbody>
                 {filteredInteractions.length === 0 ? (
                   <tr>
-                    <td colSpan={7} style={{ padding: "36px", textAlign: "center", color: "#8D6E63", fontSize: "0.85rem" }}>
+                    <td colSpan={7} style={{ padding: "36px", textAlign: "center", color: "var(--wl-text-muted, #8D6E63)", fontSize: "0.85rem" }}>
                       No Requests for Information match the search criteria.
                     </td>
                   </tr>
@@ -370,19 +370,19 @@ export default function InteractionsPage() {
                     <tr
                       key={item.id}
                       style={{
-                        borderBottom: "1px solid #F0E6D8",
-                        background: idx % 2 === 0 ? "#FFFFFF" : "#FAF7F2",
+                        borderBottom: "1px solid var(--wl-bg, #F0E6D8)",
+                        background: idx % 2 === 0 ? "#FFFFFF" : "var(--wl-bg, #FAF7F2)",
                       }}
                     >
-                      <td style={{ padding: "12px 16px", fontWeight: 600, color: "#4A352F", fontSize: "0.85rem" }}>
+                      <td style={{ padding: "12px 16px", fontWeight: 600, color: "var(--wl-primary, #4A352F)", fontSize: "0.85rem" }}>
                         {item.supplierName}
                       </td>
 
                       <td style={{ padding: "12px 16px" }}>
                         <span
                           style={{
-                            background: "#F5F0E1",
-                            color: "#5D4037",
+                            background: "var(--wl-bg, #F5F0E1)",
+                            color: "var(--wl-primary, #5D4037)",
                             padding: "3px 8px",
                             borderRadius: "12px",
                             fontSize: "0.725rem",
@@ -394,10 +394,10 @@ export default function InteractionsPage() {
                       </td>
 
                       <td style={{ padding: "12px 16px", maxWidth: "260px" }}>
-                        <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "#4A352F" }}>
+                        <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
                           {item.subject}
                         </div>
-                        <div style={{ fontSize: "0.725rem", color: "#8D6E63", marginTop: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {item.details}
                         </div>
                         {item.responses && item.responses.length > 0 && (
@@ -436,12 +436,12 @@ export default function InteractionsPage() {
                         </span>
                       </td>
 
-                      <td style={{ padding: "12px 16px", fontSize: "0.775rem", color: "#5D4037" }}>
+                      <td style={{ padding: "12px 16px", fontSize: "0.775rem", color: "var(--wl-primary, #5D4037)" }}>
                         {item.createdBy}
-                        <div style={{ fontSize: "0.7rem", color: "#A89482" }}>{item.buyerRole}</div>
+                        <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #A89482)" }}>{item.buyerRole}</div>
                       </td>
 
-                      <td style={{ padding: "12px 16px", fontSize: "0.775rem", color: "#5D4037" }}>
+                      <td style={{ padding: "12px 16px", fontSize: "0.775rem", color: "var(--wl-primary, #5D4037)" }}>
                         {item.dueDate}
                       </td>
 
@@ -476,8 +476,8 @@ export default function InteractionsPage() {
                               }}
                               style={{
                                 padding: "4px 8px",
-                                background: "#4A352F",
-                                color: "#FAF7F2",
+                                background: "var(--wl-primary, #4A352F)",
+                                color: "var(--wl-bg, #FAF7F2)",
                                 border: "none",
                                 borderRadius: "4px",
                                 fontSize: "0.725rem",
@@ -496,8 +496,8 @@ export default function InteractionsPage() {
                             style={{
                               padding: "4px 8px",
                               background: "transparent",
-                              color: "#4A352F",
-                              border: "1px solid #C8B6A6",
+                              color: "var(--wl-primary, #4A352F)",
+                              border: "1px solid var(--wl-border, #C8B6A6)",
                               borderRadius: "4px",
                               fontSize: "0.725rem",
                               cursor: "pointer",
@@ -521,14 +521,14 @@ export default function InteractionsPage() {
         <div
           style={{
             background: "#FFFFFF",
-            border: "1px solid #E6D7C3",
+            border: "1px solid var(--wl-border, #E6D7C3)",
             borderRadius: "10px",
             overflow: "hidden",
           }}
         >
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
             <thead>
-              <tr style={{ background: "#4A352F", color: "#FAF7F2", fontSize: "0.8rem" }}>
+              <tr style={{ background: "var(--wl-primary, #4A352F)", color: "var(--wl-bg, #FAF7F2)", fontSize: "0.8rem" }}>
                 <th style={{ padding: "12px 16px" }}>Shortlisted Supplier</th>
                 <th style={{ padding: "12px 16px" }}>Category</th>
                 <th style={{ padding: "12px 16px" }}>Location</th>
@@ -541,7 +541,7 @@ export default function InteractionsPage() {
             <tbody>
               {shortlists.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ padding: "36px", textAlign: "center", color: "#8D6E63", fontSize: "0.85rem" }}>
+                  <td colSpan={7} style={{ padding: "36px", textAlign: "center", color: "var(--wl-text-muted, #8D6E63)", fontSize: "0.85rem" }}>
                     No suppliers currently shortlisted. You can shortlist suppliers from the Matched Suppliers Explorer or Supplier Dossier.
                   </td>
                 </tr>
@@ -550,19 +550,19 @@ export default function InteractionsPage() {
                   <tr
                     key={s.supplierId}
                     style={{
-                      borderBottom: "1px solid #F0E6D8",
-                      background: idx % 2 === 0 ? "#FFFFFF" : "#FAF7F2",
+                      borderBottom: "1px solid var(--wl-bg, #F0E6D8)",
+                      background: idx % 2 === 0 ? "#FFFFFF" : "var(--wl-bg, #FAF7F2)",
                     }}
                   >
-                    <td style={{ padding: "12px 16px", fontWeight: 700, color: "#4A352F", fontSize: "0.85rem" }}>
+                    <td style={{ padding: "12px 16px", fontWeight: 700, color: "var(--wl-primary, #4A352F)", fontSize: "0.85rem" }}>
                       {s.supplierName}
                     </td>
 
-                    <td style={{ padding: "12px 16px", fontSize: "0.8rem", color: "#5D4037" }}>
+                    <td style={{ padding: "12px 16px", fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)" }}>
                       {s.offeringCategory || "General Sourcing"}
                     </td>
 
-                    <td style={{ padding: "12px 16px", fontSize: "0.8rem", color: "#5D4037" }}>
+                    <td style={{ padding: "12px 16px", fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)" }}>
                       {s.location || "Gauteng"}
                     </td>
 
@@ -574,9 +574,9 @@ export default function InteractionsPage() {
                       {s.requirementFit || "85"}%
                     </td>
 
-                    <td style={{ padding: "12px 16px", fontSize: "0.75rem", color: "#6D4C41" }}>
+                    <td style={{ padding: "12px 16px", fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
                       <div>{s.reason || "Qualified in Matched Suppliers"}</div>
-                      <div style={{ fontSize: "0.7rem", color: "#A89482" }}>
+                      <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #A89482)" }}>
                         By <strong>{s.shortlistedBy}</strong> ({new Date(s.timestamp).toLocaleDateString()})
                       </div>
                     </td>
@@ -590,8 +590,8 @@ export default function InteractionsPage() {
                           }}
                           style={{
                             padding: "4px 8px",
-                            background: "#4A352F",
-                            color: "#FAF7F2",
+                            background: "var(--wl-primary, #4A352F)",
+                            color: "var(--wl-bg, #FAF7F2)",
                             border: "none",
                             borderRadius: "4px",
                             fontSize: "0.725rem",
@@ -642,10 +642,10 @@ export default function InteractionsPage() {
             }}
           >
             <div>
-              <h2 style={{ fontSize: "1.1rem", fontWeight: 700, margin: 0, color: "#4A352F" }}>
+              <h2 style={{ fontSize: "1.1rem", fontWeight: 700, margin: 0, color: "var(--wl-primary, #4A352F)" }}>
                 Auditable Stage-Gate Governance Log
               </h2>
-              <div style={{ fontSize: "0.8rem", color: "#8D6E63", marginTop: "2px" }}>
+              <div style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "2px" }}>
                 Formal evaluation sign-offs, statutory gates, approver justifications, and conditional passes.
               </div>
             </div>
@@ -660,8 +660,8 @@ export default function InteractionsPage() {
                 alignItems: "center",
                 gap: "6px",
                 padding: "8px 16px",
-                background: "#4A352F",
-                color: "#FAF7F2",
+                background: "var(--wl-primary, #4A352F)",
+                color: "var(--wl-bg, #FAF7F2)",
                 border: "none",
                 borderRadius: "6px",
                 fontSize: "0.825rem",
@@ -677,17 +677,17 @@ export default function InteractionsPage() {
             <div
               style={{
                 background: "#FFFFFF",
-                border: "1px solid #E6D7C3",
+                border: "1px solid var(--wl-border, #E6D7C3)",
                 borderRadius: "10px",
                 padding: "48px 20px",
                 textAlign: "center",
               }}
             >
-              <FileCheck size={36} color="#C8B6A6" style={{ margin: "0 auto 12px" }} />
-              <div style={{ fontSize: "0.95rem", fontWeight: 600, color: "#4A352F" }}>
+              <FileCheck size={36} color="var(--wl-border, #C8B6A6)" style={{ margin: "0 auto 12px" }} />
+              <div style={{ fontSize: "0.95rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
                 No Stage-Gate Decisions Recorded
               </div>
-              <div style={{ fontSize: "0.8rem", color: "#8D6E63", marginTop: "4px" }}>
+              <div style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
                 Record auditable gate determinations for tender readiness, SHEQ compliance, or vendor master onboarding.
               </div>
             </div>
@@ -710,7 +710,7 @@ export default function InteractionsPage() {
                     key={dec.id}
                     style={{
                       background: "#FFFFFF",
-                      border: "1px solid #E6D7C3",
+                      border: "1px solid var(--wl-border, #E6D7C3)",
                       borderRadius: "10px",
                       padding: "18px 22px",
                       boxShadow: "0 2px 4px rgba(0,0,0,0.02)",
@@ -719,14 +719,14 @@ export default function InteractionsPage() {
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px", flexWrap: "wrap", gap: "10px" }}>
                       <div>
                         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                          <span style={{ fontSize: "1rem", fontWeight: 700, color: "#4A352F" }}>
+                          <span style={{ fontSize: "1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                             {dec.supplierName}
                           </span>
-                          <span style={{ fontSize: "0.75rem", color: "#8D6E63" }}>
+                          <span style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                             · {dec.supplierCategory}
                           </span>
                         </div>
-                        <div style={{ fontSize: "0.8rem", fontWeight: 600, color: "#6D4C41", marginTop: "2px" }}>
+                        <div style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>
                           Gate: {dec.gateType}
                         </div>
                       </div>
@@ -751,26 +751,26 @@ export default function InteractionsPage() {
                           {dec.outcome}
                         </span>
 
-                        <span style={{ fontSize: "0.72rem", color: "#A89482" }}>
+                        <span style={{ fontSize: "0.72rem", color: "var(--wl-text-muted, #A89482)" }}>
                           {new Date(dec.timestamp).toLocaleDateString("en-ZA")}
                         </span>
                       </div>
                     </div>
 
-                    <div style={{ fontSize: "0.825rem", color: "#4A352F", lineHeight: "1.45", marginBottom: "10px" }}>
+                    <div style={{ fontSize: "0.825rem", color: "var(--wl-primary, #4A352F)", lineHeight: "1.45", marginBottom: "10px" }}>
                       <strong>Evaluation Findings:</strong> {dec.justification}
                     </div>
 
                     {dec.conditionalRequirements && (
                       <div
                         style={{
-                          background: "#FFF8F0",
-                          border: "1px solid #E8D5C4",
+                          background: "var(--wl-bg, #FFF8F0)",
+                          border: "1px solid var(--wl-border, #E8D5C4)",
                           borderRadius: "6px",
                           padding: "8px 12px",
                           marginBottom: "10px",
                           fontSize: "0.775rem",
-                          color: "#5D4037",
+                          color: "var(--wl-primary, #5D4037)",
                         }}
                       >
                         <strong>Conditional Requirements:</strong> {dec.conditionalRequirements}
@@ -793,7 +793,7 @@ export default function InteractionsPage() {
                       </div>
                     )}
 
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "18px", fontSize: "0.725rem", color: "#8D6E63", paddingTop: "8px", borderTop: "1px dashed #E8D5C4" }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "18px", fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", paddingTop: "8px", borderTop: "1px dashed var(--wl-border, #E8D5C4)" }}>
                       <div>
                         <strong>Approver:</strong> {dec.approver}
                       </div>
@@ -820,8 +820,8 @@ export default function InteractionsPage() {
           {/* Zero Scraping Security Notice */}
           <div
             style={{
-              background: "#FFF8F0",
-              border: "1px solid #E8D5C4",
+              background: "var(--wl-bg, #FFF8F0)",
+              border: "1px solid var(--wl-border, #E8D5C4)",
               borderRadius: "8px",
               padding: "12px 16px",
               display: "flex",
@@ -831,10 +831,10 @@ export default function InteractionsPage() {
           >
             <ShieldCheck size={20} color="#2E7D32" style={{ flexShrink: 0, marginTop: "2px" }} />
             <div>
-              <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "#4A352F" }}>
+              <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                 Zero-Scraping ERP Coexistence Policy
               </div>
-              <div style={{ fontSize: "0.75rem", color: "#6D4C41", marginTop: "2px", lineHeight: "1.4" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px", lineHeight: "1.4" }}>
                 The platform prepares, pre-qualifies, and benchmarks suppliers for procurement readiness. 
                 External vendor master registrations occur strictly on your corporate ERP / procurement portal. 
                 Zero passwords or login credentials are ever requested, scraped, or stored.
@@ -852,10 +852,10 @@ export default function InteractionsPage() {
             }}
           >
             <div>
-              <h2 style={{ fontSize: "1.1rem", fontWeight: 700, margin: 0, color: "#4A352F" }}>
+              <h2 style={{ fontSize: "1.1rem", fontWeight: 700, margin: 0, color: "var(--wl-primary, #4A352F)" }}>
                 External Portal Reference & Vendor Master Handoffs
               </h2>
-              <div style={{ fontSize: "0.8rem", color: "#8D6E63", marginTop: "2px" }}>
+              <div style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "2px" }}>
                 Track external ERP vendor references, portal submission statuses, and onboarding notes.
               </div>
             </div>
@@ -871,8 +871,8 @@ export default function InteractionsPage() {
                 alignItems: "center",
                 gap: "6px",
                 padding: "8px 16px",
-                background: "#4A352F",
-                color: "#FAF7F2",
+                background: "var(--wl-primary, #4A352F)",
+                color: "var(--wl-bg, #FAF7F2)",
                 border: "none",
                 borderRadius: "6px",
                 fontSize: "0.825rem",
@@ -888,17 +888,17 @@ export default function InteractionsPage() {
             <div
               style={{
                 background: "#FFFFFF",
-                border: "1px solid #E6D7C3",
+                border: "1px solid var(--wl-border, #E6D7C3)",
                 borderRadius: "10px",
                 padding: "48px 20px",
                 textAlign: "center",
               }}
             >
-              <Building size={36} color="#C8B6A6" style={{ margin: "0 auto 12px" }} />
-              <div style={{ fontSize: "0.95rem", fontWeight: 600, color: "#4A352F" }}>
+              <Building size={36} color="var(--wl-border, #C8B6A6)" style={{ margin: "0 auto 12px" }} />
+              <div style={{ fontSize: "0.95rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
                 No External Portal Handoffs Recorded
               </div>
-              <div style={{ fontSize: "0.8rem", color: "#8D6E63", marginTop: "4px" }}>
+              <div style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
                 Track vendor master applications and external portal handoff reference numbers for matched suppliers.
               </div>
             </div>
@@ -909,7 +909,7 @@ export default function InteractionsPage() {
                   key={handoff.id}
                   style={{
                     background: "#FFFFFF",
-                    border: "1px solid #E6D7C3",
+                    border: "1px solid var(--wl-border, #E6D7C3)",
                     borderRadius: "10px",
                     padding: "18px 22px",
                     boxShadow: "0 2px 4px rgba(0,0,0,0.02)",
@@ -918,14 +918,14 @@ export default function InteractionsPage() {
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "10px", flexWrap: "wrap", gap: "10px" }}>
                     <div>
                       <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                        <span style={{ fontSize: "1rem", fontWeight: 700, color: "#4A352F" }}>
+                        <span style={{ fontSize: "1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                           {handoff.supplierName}
                         </span>
-                        <span style={{ fontSize: "0.75rem", color: "#8D6E63" }}>
+                        <span style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                           · {handoff.supplierCategory}
                         </span>
                       </div>
-                      <div style={{ fontSize: "0.8rem", color: "#5D4037", marginTop: "2px" }}>
+                      <div style={{ fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)", marginTop: "2px" }}>
                         ERP System: <strong>{handoff.erpSystem || "SAP S/4HANA"}</strong> · Ref #: <strong>{handoff.referenceNumber}</strong>
                       </div>
                     </div>
@@ -937,11 +937,11 @@ export default function InteractionsPage() {
                         style={{
                           padding: "5px 10px",
                           borderRadius: "6px",
-                          border: "1px solid #C8B6A6",
+                          border: "1px solid var(--wl-border, #C8B6A6)",
                           fontSize: "0.75rem",
                           fontWeight: 600,
-                          color: "#4A352F",
-                          background: "#FAF7F2",
+                          color: "var(--wl-primary, #4A352F)",
+                          background: "var(--wl-bg, #FAF7F2)",
                         }}
                       >
                         <option value="Invited to External Portal">Invited to External Portal</option>
@@ -961,10 +961,10 @@ export default function InteractionsPage() {
                           alignItems: "center",
                           gap: "4px",
                           padding: "5px 10px",
-                          background: "#FAF7F2",
-                          border: "1px solid #C8B6A6",
+                          background: "var(--wl-bg, #FAF7F2)",
+                          border: "1px solid var(--wl-border, #C8B6A6)",
                           borderRadius: "6px",
-                          color: "#4A352F",
+                          color: "var(--wl-primary, #4A352F)",
                           fontSize: "0.75rem",
                           fontWeight: 600,
                           textDecoration: "none",
@@ -985,10 +985,10 @@ export default function InteractionsPage() {
                         }}
                         style={{
                           padding: "5px 10px",
-                          background: "#4A352F",
+                          background: "var(--wl-primary, #4A352F)",
                           border: "none",
                           borderRadius: "6px",
-                          color: "#FAF7F2",
+                          color: "var(--wl-bg, #FAF7F2)",
                           fontSize: "0.75rem",
                           fontWeight: 600,
                           cursor: "pointer",
@@ -1000,12 +1000,12 @@ export default function InteractionsPage() {
                   </div>
 
                   {handoff.notes && (
-                    <div style={{ fontSize: "0.8rem", color: "#4A352F", marginBottom: "8px" }}>
+                    <div style={{ fontSize: "0.8rem", color: "var(--wl-primary, #4A352F)", marginBottom: "8px" }}>
                       <strong>Notes:</strong> {handoff.notes}
                     </div>
                   )}
 
-                  <div style={{ fontSize: "0.72rem", color: "#8D6E63" }}>
+                  <div style={{ fontSize: "0.72rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                     Last Updated: {new Date(handoff.updatedAt).toLocaleDateString("en-ZA")} · Buyer Org: {handoff.buyerOrg || "Corporate Buyer"}
                   </div>
                 </div>

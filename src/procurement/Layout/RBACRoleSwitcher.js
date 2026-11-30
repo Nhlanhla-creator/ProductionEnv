@@ -18,13 +18,13 @@ export default function RBACRoleSwitcher() {
           gap: "8px",
           padding: "5px 12px",
           background: "#FFFFFF",
-          border: "1px solid #D7CCC8",
+          border: "1px solid var(--wl-border, #D7CCC8)",
           borderRadius: "20px",
           cursor: "pointer",
           boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
           fontSize: "0.75rem",
           fontWeight: 600,
-          color: "#4A352F",
+          color: "var(--wl-primary, #4A352F)",
         }}
         title="Simulate Buyer Role Privileges (RBAC)"
       >
@@ -38,7 +38,7 @@ export default function RBACRoleSwitcher() {
           }}
         />
         <span>RBAC Role: <strong>{roleMeta.shortLabel}</strong></span>
-        <ChevronDown size={13} color="#8D6E63" />
+        <ChevronDown size={13} color="var(--wl-text-muted, #8D6E63)" />
       </button>
 
       {isOpen && (
@@ -63,7 +63,7 @@ export default function RBACRoleSwitcher() {
               background: "#FFFFFF",
               borderRadius: "10px",
               boxShadow: "0 10px 25px rgba(0,0,0,0.15)",
-              border: "1px solid #E6D7C3",
+              border: "1px solid var(--wl-border, #E6D7C3)",
               zIndex: 1100,
               padding: "8px 0",
               overflow: "hidden",
@@ -72,9 +72,9 @@ export default function RBACRoleSwitcher() {
             <div
               style={{
                 padding: "8px 14px",
-                borderBottom: "1px solid #F0E6DD",
+                borderBottom: "1px solid var(--wl-bg, #F0E6DD)",
                 fontSize: "0.7rem",
-                color: "#8D6E63",
+                color: "var(--wl-text-muted, #8D6E63)",
                 fontWeight: 700,
                 textTransform: "uppercase",
               }}
@@ -101,7 +101,7 @@ export default function RBACRoleSwitcher() {
                     transition: "background 0.15s",
                   }}
                   onMouseEnter={(e) => {
-                    if (!isSelected) e.currentTarget.style.backgroundColor = "#FAF7F2"
+                    if (!isSelected) e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)"
                   }}
                   onMouseLeave={(e) => {
                     if (!isSelected) e.currentTarget.style.backgroundColor = "transparent"
@@ -118,14 +118,14 @@ export default function RBACRoleSwitcher() {
                     }}
                   />
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#4A352F" }}>
+                    <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                       {role.label}
                     </div>
-                    <div style={{ fontSize: "0.7rem", color: "#8D6E63", marginTop: "2px", lineHeight: "1.3" }}>
+                    <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "2px", lineHeight: "1.3" }}>
                       {role.description}
                     </div>
                   </div>
-                  {isSelected && <Check size={14} color="#4A352F" style={{ marginTop: "3px" }} />}
+                  {isSelected && <Check size={14} color="var(--wl-primary, #4A352F)" style={{ marginTop: "3px" }} />}
                 </div>
               )
             })}

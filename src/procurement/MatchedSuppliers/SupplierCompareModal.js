@@ -49,7 +49,7 @@ export default function SupplierCompareModal({
           width: "100%",
           maxWidth: "1000px",
           maxHeight: "90vh",
-          backgroundColor: "#FAF7F2",
+          backgroundColor: "var(--wl-bg, #FAF7F2)",
           borderRadius: "12px",
           boxShadow: "0 20px 40px rgba(0,0,0,0.25)",
           display: "flex",
@@ -62,8 +62,8 @@ export default function SupplierCompareModal({
         <div
           style={{
             padding: "18px 24px",
-            background: "#4A352F",
-            color: "#FAF7F2",
+            background: "var(--wl-primary, #4A352F)",
+            color: "var(--wl-bg, #FAF7F2)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -72,10 +72,10 @@ export default function SupplierCompareModal({
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <Scale size={20} color="#D4AF37" />
             <div>
-              <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 600, color: "#FAF7F2" }}>
+              <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 600, color: "var(--wl-bg, #FAF7F2)" }}>
                 Supplier Fit Comparison ({selectedSuppliers.length} suppliers)
               </h2>
-              <div style={{ fontSize: "0.75rem", color: "#D7CCC8", marginTop: "2px" }}>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
                 Evaluating against Standard Procurement Requirement v1.0
               </div>
             </div>
@@ -92,7 +92,7 @@ export default function SupplierCompareModal({
               alignItems: "center",
               justifyContent: "center",
               cursor: "pointer",
-              color: "#FAF7F2",
+              color: "var(--wl-bg, #FAF7F2)",
             }}
           >
             <X size={18} />
@@ -106,7 +106,7 @@ export default function SupplierCompareModal({
             padding: "8px 24px",
             borderBottom: "1px solid #FFE082",
             fontSize: "0.75rem",
-            color: "#795548",
+            color: "var(--wl-text-muted, #795548)",
             display: "flex",
             alignItems: "center",
             gap: "8px",
@@ -124,14 +124,14 @@ export default function SupplierCompareModal({
             style={{
               display: "grid",
               gridTemplateColumns: `200px repeat(${selectedSuppliers.length}, 1fr)`,
-              border: "1px solid #E8D5C4",
+              border: "1px solid var(--wl-border, #E8D5C4)",
               borderRadius: "8px",
               overflow: "hidden",
               background: "#FFFFFF",
             }}
           >
             {/* Header Row: Names */}
-            <div style={{ padding: "16px", background: "#F5F0E1", fontWeight: 700, color: "#4A352F", borderBottom: "1px solid #E8D5C4", borderRight: "1px solid #E8D5C4" }}>
+            <div style={{ padding: "16px", background: "var(--wl-bg, #F5F0E1)", fontWeight: 700, color: "var(--wl-primary, #4A352F)", borderBottom: "1px solid var(--wl-border, #E8D5C4)", borderRight: "1px solid var(--wl-border, #E8D5C4)" }}>
               Supplier
             </div>
             {selectedSuppliers.map((s) => (
@@ -139,20 +139,20 @@ export default function SupplierCompareModal({
                 key={s.id}
                 style={{
                   padding: "16px",
-                  background: "#FAF7F2",
-                  borderBottom: "1px solid #E8D5C4",
-                  borderRight: "1px solid #E8D5C4",
+                  background: "var(--wl-bg, #FAF7F2)",
+                  borderBottom: "1px solid var(--wl-border, #E8D5C4)",
+                  borderRight: "1px solid var(--wl-border, #E8D5C4)",
                   textAlign: "center",
                 }}
               >
-                <div style={{ fontWeight: 700, color: "#4A352F", fontSize: "0.95rem" }}>{s.name}</div>
-                <div style={{ fontSize: "0.75rem", color: "#8D6E63", marginTop: "2px" }}>{s.offeringCategory}</div>
-                <div style={{ fontSize: "0.75rem", color: "#8D6E63" }}>{s.location}</div>
+                <div style={{ fontWeight: 700, color: "var(--wl-primary, #4A352F)", fontSize: "0.95rem" }}>{s.name}</div>
+                <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "2px" }}>{s.offeringCategory}</div>
+                <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>{s.location}</div>
               </div>
             ))}
 
             {/* Requirement Fit Row */}
-            <div style={{ padding: "14px 16px", background: "#FEFCFA", fontWeight: 600, color: "#5D4037", borderBottom: "1px solid #E8D5C4", borderRight: "1px solid #E8D5C4" }}>
+            <div style={{ padding: "14px 16px", background: "var(--wl-bg, #FEFCFA)", fontWeight: 600, color: "var(--wl-primary, #5D4037)", borderBottom: "1px solid var(--wl-border, #E8D5C4)", borderRight: "1px solid var(--wl-border, #E8D5C4)" }}>
               Requirement Fit %
             </div>
             {selectedSuppliers.map((s) => (
@@ -160,8 +160,8 @@ export default function SupplierCompareModal({
                 key={s.id}
                 style={{
                   padding: "14px 16px",
-                  borderBottom: "1px solid #E8D5C4",
-                  borderRight: "1px solid #E8D5C4",
+                  borderBottom: "1px solid var(--wl-border, #E8D5C4)",
+                  borderRight: "1px solid var(--wl-border, #E8D5C4)",
                   textAlign: "center",
                   fontWeight: 700,
                   fontSize: "1.1rem",
@@ -173,7 +173,7 @@ export default function SupplierCompareModal({
             ))}
 
             {/* BIG Score Row */}
-            <div style={{ padding: "14px 16px", background: "#FEFCFA", fontWeight: 600, color: "#5D4037", borderBottom: "1px solid #E8D5C4", borderRight: "1px solid #E8D5C4" }}>
+            <div style={{ padding: "14px 16px", background: "var(--wl-bg, #FEFCFA)", fontWeight: 600, color: "var(--wl-primary, #5D4037)", borderBottom: "1px solid var(--wl-border, #E8D5C4)", borderRight: "1px solid var(--wl-border, #E8D5C4)" }}>
               BIG Score
             </div>
             {selectedSuppliers.map((s) => (
@@ -181,12 +181,12 @@ export default function SupplierCompareModal({
                 key={s.id}
                 style={{
                   padding: "14px 16px",
-                  borderBottom: "1px solid #E8D5C4",
-                  borderRight: "1px solid #E8D5C4",
+                  borderBottom: "1px solid var(--wl-border, #E8D5C4)",
+                  borderRight: "1px solid var(--wl-border, #E8D5C4)",
                   textAlign: "center",
                   fontWeight: 700,
                   fontSize: "1rem",
-                  color: "#4A352F",
+                  color: "var(--wl-primary, #4A352F)",
                 }}
               >
                 {s.bigScore !== null ? `${s.bigScore}/100` : "Under Review"}
@@ -194,7 +194,7 @@ export default function SupplierCompareModal({
             ))}
 
             {/* Passport Status Row */}
-            <div style={{ padding: "14px 16px", background: "#FEFCFA", fontWeight: 600, color: "#5D4037", borderBottom: "1px solid #E8D5C4", borderRight: "1px solid #E8D5C4" }}>
+            <div style={{ padding: "14px 16px", background: "var(--wl-bg, #FEFCFA)", fontWeight: 600, color: "var(--wl-primary, #5D4037)", borderBottom: "1px solid var(--wl-border, #E8D5C4)", borderRight: "1px solid var(--wl-border, #E8D5C4)" }}>
               Passport Status
             </div>
             {selectedSuppliers.map((s) => (
@@ -202,8 +202,8 @@ export default function SupplierCompareModal({
                 key={s.id}
                 style={{
                   padding: "14px 16px",
-                  borderBottom: "1px solid #E8D5C4",
-                  borderRight: "1px solid #E8D5C4",
+                  borderBottom: "1px solid var(--wl-border, #E8D5C4)",
+                  borderRight: "1px solid var(--wl-border, #E8D5C4)",
                   textAlign: "center",
                   fontSize: "0.85rem",
                   fontWeight: 600,
@@ -215,7 +215,7 @@ export default function SupplierCompareModal({
             ))}
 
             {/* B-BBEE Level Row */}
-            <div style={{ padding: "14px 16px", background: "#FEFCFA", fontWeight: 600, color: "#5D4037", borderBottom: "1px solid #E8D5C4", borderRight: "1px solid #E8D5C4" }}>
+            <div style={{ padding: "14px 16px", background: "var(--wl-bg, #FEFCFA)", fontWeight: 600, color: "var(--wl-primary, #5D4037)", borderBottom: "1px solid var(--wl-border, #E8D5C4)", borderRight: "1px solid var(--wl-border, #E8D5C4)" }}>
               B-BBEE Level
             </div>
             {selectedSuppliers.map((s) => (
@@ -223,11 +223,11 @@ export default function SupplierCompareModal({
                 key={s.id}
                 style={{
                   padding: "14px 16px",
-                  borderBottom: "1px solid #E8D5C4",
-                  borderRight: "1px solid #E8D5C4",
+                  borderBottom: "1px solid var(--wl-border, #E8D5C4)",
+                  borderRight: "1px solid var(--wl-border, #E8D5C4)",
                   textAlign: "center",
                   fontSize: "0.85rem",
-                  color: "#4A352F",
+                  color: "var(--wl-primary, #4A352F)",
                   fontWeight: 500,
                 }}
               >
@@ -236,7 +236,7 @@ export default function SupplierCompareModal({
             ))}
 
             {/* Verification Coverage Row */}
-            <div style={{ padding: "14px 16px", background: "#FEFCFA", fontWeight: 600, color: "#5D4037", borderBottom: "1px solid #E8D5C4", borderRight: "1px solid #E8D5C4" }}>
+            <div style={{ padding: "14px 16px", background: "var(--wl-bg, #FEFCFA)", fontWeight: 600, color: "var(--wl-primary, #5D4037)", borderBottom: "1px solid var(--wl-border, #E8D5C4)", borderRight: "1px solid var(--wl-border, #E8D5C4)" }}>
               Verification Coverage
             </div>
             {selectedSuppliers.map((s) => (
@@ -244,11 +244,11 @@ export default function SupplierCompareModal({
                 key={s.id}
                 style={{
                   padding: "14px 16px",
-                  borderBottom: "1px solid #E8D5C4",
-                  borderRight: "1px solid #E8D5C4",
+                  borderBottom: "1px solid var(--wl-border, #E8D5C4)",
+                  borderRight: "1px solid var(--wl-border, #E8D5C4)",
                   textAlign: "center",
                   fontSize: "0.85rem",
-                  color: "#4A352F",
+                  color: "var(--wl-primary, #4A352F)",
                 }}
               >
                 {s.verifiedCoverage}% ({s.documentCount} docs)
@@ -256,7 +256,7 @@ export default function SupplierCompareModal({
             ))}
 
             {/* Critical Gaps Row */}
-            <div style={{ padding: "14px 16px", background: "#FEFCFA", fontWeight: 600, color: "#5D4037", borderBottom: "1px solid #E8D5C4", borderRight: "1px solid #E8D5C4" }}>
+            <div style={{ padding: "14px 16px", background: "var(--wl-bg, #FEFCFA)", fontWeight: 600, color: "var(--wl-primary, #5D4037)", borderBottom: "1px solid var(--wl-border, #E8D5C4)", borderRight: "1px solid var(--wl-border, #E8D5C4)" }}>
               Critical Gaps
             </div>
             {selectedSuppliers.map((s) => (
@@ -264,8 +264,8 @@ export default function SupplierCompareModal({
                 key={s.id}
                 style={{
                   padding: "14px 16px",
-                  borderBottom: "1px solid #E8D5C4",
-                  borderRight: "1px solid #E8D5C4",
+                  borderBottom: "1px solid var(--wl-border, #E8D5C4)",
+                  borderRight: "1px solid var(--wl-border, #E8D5C4)",
                   fontSize: "0.75rem",
                   color: s.criticalGaps?.length ? "#C62828" : "#2E7D32",
                   textAlign: "center",
@@ -276,7 +276,7 @@ export default function SupplierCompareModal({
             ))}
 
             {/* Action Row */}
-            <div style={{ padding: "14px 16px", background: "#FEFCFA", fontWeight: 600, color: "#5D4037", borderRight: "1px solid #E8D5C4" }}>
+            <div style={{ padding: "14px 16px", background: "var(--wl-bg, #FEFCFA)", fontWeight: 600, color: "var(--wl-primary, #5D4037)", borderRight: "1px solid var(--wl-border, #E8D5C4)" }}>
               Inspect Action
             </div>
             {selectedSuppliers.map((s) => (
@@ -284,7 +284,7 @@ export default function SupplierCompareModal({
                 key={s.id}
                 style={{
                   padding: "14px 16px",
-                  borderRight: "1px solid #E8D5C4",
+                  borderRight: "1px solid var(--wl-border, #E8D5C4)",
                   textAlign: "center",
                 }}
               >
@@ -295,10 +295,10 @@ export default function SupplierCompareModal({
                   }}
                   style={{
                     padding: "6px 12px",
-                    background: "#4A352F",
+                    background: "var(--wl-primary, #4A352F)",
                     border: "none",
                     borderRadius: "4px",
-                    color: "#FAF7F2",
+                    color: "var(--wl-bg, #FAF7F2)",
                     fontSize: "0.75rem",
                     fontWeight: 600,
                     cursor: "pointer",
@@ -315,7 +315,7 @@ export default function SupplierCompareModal({
         <div
           style={{
             padding: "14px 24px",
-            borderTop: "1px solid #E8D5C4",
+            borderTop: "1px solid var(--wl-border, #E8D5C4)",
             background: "#FFFFFF",
             display: "flex",
             justifyContent: "flex-end",
@@ -325,10 +325,10 @@ export default function SupplierCompareModal({
             onClick={onClose}
             style={{
               padding: "8px 18px",
-              background: "#4A352F",
+              background: "var(--wl-primary, #4A352F)",
               border: "none",
               borderRadius: "6px",
-              color: "#FAF7F2",
+              color: "var(--wl-bg, #FAF7F2)",
               fontSize: "0.85rem",
               fontWeight: 600,
               cursor: "pointer",

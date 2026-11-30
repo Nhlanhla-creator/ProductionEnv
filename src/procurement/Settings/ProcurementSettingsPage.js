@@ -139,14 +139,14 @@ export default function ProcurementSettingsPage() {
   ]
 
   return (
-    <div style={{ padding: "32px", maxWidth: "1280px", margin: "0 auto", color: "#4A352F" }}>
+    <div style={{ padding: "32px", maxWidth: "1280px", margin: "0 auto", color: "var(--wl-primary, #4A352F)" }}>
       {/* Page Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "28px" }}>
         <div>
-          <h1 style={{ fontSize: "1.75rem", fontWeight: 700, margin: "0 0 6px 0", color: "#4A352F" }}>
+          <h1 style={{ fontSize: "1.75rem", fontWeight: 700, margin: "0 0 6px 0", color: "var(--wl-primary, #4A352F)" }}>
             Procurement Configuration & Settings
           </h1>
-          <p style={{ margin: 0, color: "#7D5A50", fontSize: "0.95rem" }}>
+          <p style={{ margin: 0, color: "var(--wl-text-muted, #7D5A50)", fontSize: "0.95rem" }}>
             Manage ERP portal hand-off instructions, stage-gate governance thresholds, POPIA compliance, and alert preferences.
           </p>
         </div>
@@ -157,9 +157,9 @@ export default function ProcurementSettingsPage() {
             style={{
               padding: "10px 18px",
               borderRadius: "8px",
-              border: "1px solid #C8B6A6",
+              border: "1px solid var(--wl-border, #C8B6A6)",
               background: "#FFFFFF",
-              color: "#4A352F",
+              color: "var(--wl-primary, #4A352F)",
               fontWeight: 600,
               fontSize: "0.88rem",
               cursor: "pointer",
@@ -179,7 +179,7 @@ export default function ProcurementSettingsPage() {
               padding: "10px 22px",
               borderRadius: "8px",
               border: "none",
-              background: "#4A352F",
+              background: "var(--wl-primary, #4A352F)",
               color: "#FFFFFF",
               fontWeight: 600,
               fontSize: "0.88rem",
@@ -222,7 +222,7 @@ export default function ProcurementSettingsPage() {
         style={{
           background: "#FFFFFF",
           borderRadius: "12px",
-          border: "1px solid #E6D7C3",
+          border: "1px solid var(--wl-border, #E6D7C3)",
           overflow: "hidden",
           boxShadow: "0 2px 8px rgba(74, 53, 47, 0.05)",
         }}
@@ -231,8 +231,8 @@ export default function ProcurementSettingsPage() {
         <div
           style={{
             display: "flex",
-            borderBottom: "1px solid #E6D7C3",
-            background: "#FAF7F2",
+            borderBottom: "1px solid var(--wl-border, #E6D7C3)",
+            background: "var(--wl-bg, #FAF7F2)",
             padding: "0 16px",
           }}
         >
@@ -249,11 +249,11 @@ export default function ProcurementSettingsPage() {
                   padding: "14px 20px",
                   border: "none",
                   background: "transparent",
-                  color: active ? "#4A352F" : "#7D5A50",
+                  color: active ? "var(--wl-primary, #4A352F)" : "var(--wl-text-muted, #7D5A50)",
                   fontWeight: active ? 700 : 500,
                   fontSize: "0.9rem",
                   cursor: "pointer",
-                  borderBottom: active ? "3px solid #4A352F" : "3px solid transparent",
+                  borderBottom: active ? "3px solid var(--wl-primary, #4A352F)" : "3px solid transparent",
                   transition: "all 0.15s ease",
                 }}
               >
@@ -270,10 +270,10 @@ export default function ProcurementSettingsPage() {
           {activeTab === "portal" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
               <div>
-                <h3 style={{ fontSize: "1.15rem", fontWeight: 700, margin: "0 0 4px 0", color: "#4A352F" }}>
+                <h3 style={{ fontSize: "1.15rem", fontWeight: 700, margin: "0 0 4px 0", color: "var(--wl-primary, #4A352F)" }}>
                   ERP & External Supplier Portal Coexistence
                 </h3>
-                <p style={{ margin: 0, color: "#7D5A50", fontSize: "0.88rem" }}>
+                <p style={{ margin: 0, color: "var(--wl-text-muted, #7D5A50)", fontSize: "0.88rem" }}>
                   Configure your primary vendor master portal. BIG Prism passes suppliers to your existing portal with zero scraping and zero credential storage.
                 </p>
               </div>
@@ -289,8 +289,8 @@ export default function ProcurementSettingsPage() {
                   alignItems: "flex-start",
                 }}
               >
-                <Lock size={18} color="#4A352F" style={{ marginTop: "2px" }} />
-                <div style={{ fontSize: "0.85rem", color: "#4A352F", lineHeight: 1.5 }}>
+                <Lock size={18} color="var(--wl-primary, #4A352F)" style={{ marginTop: "2px" }} />
+                <div style={{ fontSize: "0.85rem", color: "var(--wl-primary, #4A352F)", lineHeight: 1.5 }}>
                   <strong>Zero-Scraping Policy Enforced:</strong> BIG Prism never asks for or stores supplier login credentials to your internal vendor portal. Registration occurs directly on your official buyer URL, and progress is confirmed via audited reference hand-off.
                 </div>
               </div>
@@ -307,10 +307,10 @@ export default function ProcurementSettingsPage() {
                       width: "100%",
                       padding: "10px 14px",
                       borderRadius: "6px",
-                      border: "1px solid #D7CCC8",
+                      border: "1px solid var(--wl-border, #D7CCC8)",
                       fontSize: "0.9rem",
                       background: "#FFFFFF",
-                      color: "#4A352F",
+                      color: "var(--wl-primary, #4A352F)",
                     }}
                   >
                     <option value="SAP S/4HANA">SAP S/4HANA Vendor Master</option>
@@ -334,7 +334,7 @@ export default function ProcurementSettingsPage() {
                       width: "100%",
                       padding: "10px 14px",
                       borderRadius: "6px",
-                      border: "1px solid #D7CCC8",
+                      border: "1px solid var(--wl-border, #D7CCC8)",
                       fontSize: "0.9rem",
                     }}
                   />
@@ -354,7 +354,7 @@ export default function ProcurementSettingsPage() {
                     width: "100%",
                     padding: "10px 14px",
                     borderRadius: "6px",
-                    border: "1px solid #D7CCC8",
+                    border: "1px solid var(--wl-border, #D7CCC8)",
                     fontSize: "0.9rem",
                   }}
                 />
@@ -373,7 +373,7 @@ export default function ProcurementSettingsPage() {
                     width: "100%",
                     padding: "10px 14px",
                     borderRadius: "6px",
-                    border: "1px solid #D7CCC8",
+                    border: "1px solid var(--wl-border, #D7CCC8)",
                     fontSize: "0.9rem",
                     fontFamily: "inherit",
                   }}
@@ -386,9 +386,9 @@ export default function ProcurementSettingsPage() {
                   id="zeroScrapingCheck"
                   checked={settings.enforceZeroScraping}
                   onChange={(e) => setSettings({ ...settings, enforceZeroScraping: e.target.checked })}
-                  style={{ width: "16px", height: "16px", accentColor: "#4A352F" }}
+                  style={{ width: "16px", height: "16px", accentColor: "var(--wl-primary, #4A352F)" }}
                 />
-                <label htmlFor="zeroScrapingCheck" style={{ fontSize: "0.88rem", fontWeight: 600, color: "#4A352F" }}>
+                <label htmlFor="zeroScrapingCheck" style={{ fontSize: "0.88rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
                   Require explicit confirmation of ERP Reference Code before closing onboarding stage-gate
                 </label>
               </div>
@@ -399,64 +399,64 @@ export default function ProcurementSettingsPage() {
           {activeTab === "notifications" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
               <div>
-                <h3 style={{ fontSize: "1.15rem", fontWeight: 700, margin: "0 0 4px 0", color: "#4A352F" }}>
+                <h3 style={{ fontSize: "1.15rem", fontWeight: 700, margin: "0 0 4px 0", color: "var(--wl-primary, #4A352F)" }}>
                   Alert & Notification Preferences
                 </h3>
-                <p style={{ margin: 0, color: "#7D5A50", fontSize: "0.88rem" }}>
+                <p style={{ margin: 0, color: "var(--wl-text-muted, #7D5A50)", fontSize: "0.88rem" }}>
                   Control when your corporate procurement team receives automated triggers and matching updates.
                 </p>
               </div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "#FAF7F2", borderRadius: "8px", border: "1px solid #E6D7C3" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "var(--wl-bg, #FAF7F2)", borderRadius: "8px", border: "1px solid var(--wl-border, #E6D7C3)" }}>
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "#4A352F" }}>High-Fit Supplier Match Alerts</div>
-                    <div style={{ fontSize: "0.82rem", color: "#7D5A50" }}>Notify when a newly registered SMME matches your demand context with fit &ge; 80%</div>
+                    <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "var(--wl-primary, #4A352F)" }}>High-Fit Supplier Match Alerts</div>
+                    <div style={{ fontSize: "0.82rem", color: "var(--wl-text-muted, #7D5A50)" }}>Notify when a newly registered SMME matches your demand context with fit &ge; 80%</div>
                   </div>
                   <input
                     type="checkbox"
                     checked={settings.notifyNewMatches}
                     onChange={(e) => setSettings({ ...settings, notifyNewMatches: e.target.checked })}
-                    style={{ width: "18px", height: "18px", accentColor: "#4A352F" }}
+                    style={{ width: "18px", height: "18px", accentColor: "var(--wl-primary, #4A352F)" }}
                   />
                 </label>
 
-                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "#FAF7F2", borderRadius: "8px", border: "1px solid #E6D7C3" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "var(--wl-bg, #FAF7F2)", borderRadius: "8px", border: "1px solid var(--wl-border, #E6D7C3)" }}>
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "#4A352F" }}>RFI & Message Responses</div>
-                    <div style={{ fontSize: "0.82rem", color: "#7D5A50" }}>Alert assigned buyers when suppliers submit responses or clarify technical capabilities</div>
+                    <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "var(--wl-primary, #4A352F)" }}>RFI & Message Responses</div>
+                    <div style={{ fontSize: "0.82rem", color: "var(--wl-text-muted, #7D5A50)" }}>Alert assigned buyers when suppliers submit responses or clarify technical capabilities</div>
                   </div>
                   <input
                     type="checkbox"
                     checked={settings.notifyRFIReplies}
                     onChange={(e) => setSettings({ ...settings, notifyRFIReplies: e.target.checked })}
-                    style={{ width: "18px", height: "18px", accentColor: "#4A352F" }}
+                    style={{ width: "18px", height: "18px", accentColor: "var(--wl-primary, #4A352F)" }}
                   />
                 </label>
 
-                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "#FAF7F2", borderRadius: "8px", border: "1px solid #E6D7C3" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "var(--wl-bg, #FAF7F2)", borderRadius: "8px", border: "1px solid var(--wl-border, #E6D7C3)" }}>
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "#4A352F" }}>Stage-Gate Approval Triggers</div>
-                    <div style={{ fontSize: "0.82rem", color: "#7D5A50" }}>Notify CPO / SHEQ / ESD Leads when a supplier reaches a milestone requiring decision sign-off</div>
+                    <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "var(--wl-primary, #4A352F)" }}>Stage-Gate Approval Triggers</div>
+                    <div style={{ fontSize: "0.82rem", color: "var(--wl-text-muted, #7D5A50)" }}>Notify CPO / SHEQ / ESD Leads when a supplier reaches a milestone requiring decision sign-off</div>
                   </div>
                   <input
                     type="checkbox"
                     checked={settings.notifyStageApprovals}
                     onChange={(e) => setSettings({ ...settings, notifyStageApprovals: e.target.checked })}
-                    style={{ width: "18px", height: "18px", accentColor: "#4A352F" }}
+                    style={{ width: "18px", height: "18px", accentColor: "var(--wl-primary, #4A352F)" }}
                   />
                 </label>
 
-                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "#FAF7F2", borderRadius: "8px", border: "1px solid #E6D7C3" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "var(--wl-bg, #FAF7F2)", borderRadius: "8px", border: "1px solid var(--wl-border, #E6D7C3)" }}>
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "#4A352F" }}>ESD Cohort Progress Summaries</div>
-                    <div style={{ fontSize: "0.82rem", color: "#7D5A50" }}>Receive weekly digest of SMME intervention milestones and commercial pipeline readiness</div>
+                    <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "var(--wl-primary, #4A352F)" }}>ESD Cohort Progress Summaries</div>
+                    <div style={{ fontSize: "0.82rem", color: "var(--wl-text-muted, #7D5A50)" }}>Receive weekly digest of SMME intervention milestones and commercial pipeline readiness</div>
                   </div>
                   <input
                     type="checkbox"
                     checked={settings.notifyCohortMilestones}
                     onChange={(e) => setSettings({ ...settings, notifyCohortMilestones: e.target.checked })}
-                    style={{ width: "18px", height: "18px", accentColor: "#4A352F" }}
+                    style={{ width: "18px", height: "18px", accentColor: "var(--wl-primary, #4A352F)" }}
                   />
                 </label>
               </div>
@@ -472,7 +472,7 @@ export default function ProcurementSettingsPage() {
                     width: "300px",
                     padding: "10px 14px",
                     borderRadius: "6px",
-                    border: "1px solid #D7CCC8",
+                    border: "1px solid var(--wl-border, #D7CCC8)",
                     fontSize: "0.9rem",
                     background: "#FFFFFF",
                   }}
@@ -489,20 +489,20 @@ export default function ProcurementSettingsPage() {
           {activeTab === "governance" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
               <div>
-                <h3 style={{ fontSize: "1.15rem", fontWeight: 700, margin: "0 0 4px 0", color: "#4A352F" }}>
+                <h3 style={{ fontSize: "1.15rem", fontWeight: 700, margin: "0 0 4px 0", color: "var(--wl-primary, #4A352F)" }}>
                   Stage-Gate Governance & Approval Matrix
                 </h3>
-                <p style={{ margin: 0, color: "#7D5A50", fontSize: "0.88rem" }}>
+                <p style={{ margin: 0, color: "var(--wl-text-muted, #7D5A50)", fontSize: "0.88rem" }}>
                   Enforce statutory compliance controls, sign-off limits, and SHEQ mandatory gate approvals before vendor onboarding.
                 </p>
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
-                <div style={{ background: "#FAF7F2", padding: "18px", borderRadius: "8px", border: "1px solid #E6D7C3" }}>
-                  <div style={{ fontWeight: 700, fontSize: "0.92rem", marginBottom: "6px", color: "#4A352F" }}>
+                <div style={{ background: "var(--wl-bg, #FAF7F2)", padding: "18px", borderRadius: "8px", border: "1px solid var(--wl-border, #E6D7C3)" }}>
+                  <div style={{ fontWeight: 700, fontSize: "0.92rem", marginBottom: "6px", color: "var(--wl-primary, #4A352F)" }}>
                     Dual Sign-off Spend Threshold
                   </div>
-                  <div style={{ fontSize: "0.82rem", color: "#7D5A50", marginBottom: "12px" }}>
+                  <div style={{ fontSize: "0.82rem", color: "var(--wl-text-muted, #7D5A50)", marginBottom: "12px" }}>
                     Tenders and pilot awards above this value require both CPO and ESD Lead approval.
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -514,7 +514,7 @@ export default function ProcurementSettingsPage() {
                       style={{
                         padding: "8px 12px",
                         borderRadius: "6px",
-                        border: "1px solid #D7CCC8",
+                        border: "1px solid var(--wl-border, #D7CCC8)",
                         width: "160px",
                         fontSize: "0.9rem",
                       }}
@@ -522,11 +522,11 @@ export default function ProcurementSettingsPage() {
                   </div>
                 </div>
 
-                <div style={{ background: "#FAF7F2", padding: "18px", borderRadius: "8px", border: "1px solid #E6D7C3" }}>
-                  <div style={{ fontWeight: 700, fontSize: "0.92rem", marginBottom: "6px", color: "#4A352F" }}>
+                <div style={{ background: "var(--wl-bg, #FAF7F2)", padding: "18px", borderRadius: "8px", border: "1px solid var(--wl-border, #E6D7C3)" }}>
+                  <div style={{ fontWeight: 700, fontSize: "0.92rem", marginBottom: "6px", color: "var(--wl-primary, #4A352F)" }}>
                     SHEQ Mandatory Clearance
                   </div>
-                  <div style={{ fontSize: "0.82rem", color: "#7D5A50", marginBottom: "12px" }}>
+                  <div style={{ fontSize: "0.82rem", color: "var(--wl-text-muted, #7D5A50)", marginBottom: "12px" }}>
                     Requires verified COIDA Good Standing letter and valid Tax Clearance PIN prior to pilot onboarding.
                   </div>
                   <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer" }}>
@@ -534,19 +534,19 @@ export default function ProcurementSettingsPage() {
                       type="checkbox"
                       checked={settings.requireSHEQApproval}
                       onChange={(e) => setSettings({ ...settings, requireSHEQApproval: e.target.checked })}
-                      style={{ width: "16px", height: "16px", accentColor: "#4A352F" }}
+                      style={{ width: "16px", height: "16px", accentColor: "var(--wl-primary, #4A352F)" }}
                     />
                     <span style={{ fontSize: "0.88rem", fontWeight: 600 }}>Enforce SHEQ sign-off gate</span>
                   </label>
                 </div>
               </div>
 
-              <div style={{ background: "#FFFFFF", border: "1px solid #E6D7C3", borderRadius: "8px", padding: "16px" }}>
-                <h4 style={{ margin: "0 0 12px 0", fontSize: "0.92rem", fontWeight: 700, color: "#4A352F" }}>
+              <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "8px", padding: "16px" }}>
+                <h4 style={{ margin: "0 0 12px 0", fontSize: "0.92rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                   Active Governance Roles in Organization
                 </h4>
                 <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-                  <span style={{ padding: "6px 14px", background: "#EFEBE9", borderRadius: "16px", fontSize: "0.8rem", fontWeight: 600, color: "#4A352F" }}>
+                  <span style={{ padding: "6px 14px", background: "var(--wl-bg, #EFEBE9)", borderRadius: "16px", fontSize: "0.8rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
                     CPO / Head of Procurement
                   </span>
                   <span style={{ padding: "6px 14px", background: "#E8F5E9", borderRadius: "16px", fontSize: "0.8rem", fontWeight: 600, color: "#2E7D32" }}>
@@ -567,38 +567,38 @@ export default function ProcurementSettingsPage() {
           {activeTab === "security" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
               <div>
-                <h3 style={{ fontSize: "1.15rem", fontWeight: 700, margin: "0 0 4px 0", color: "#4A352F" }}>
+                <h3 style={{ fontSize: "1.15rem", fontWeight: 700, margin: "0 0 4px 0", color: "var(--wl-primary, #4A352F)" }}>
                   POPIA Compliance & Evidence Security
                 </h3>
-                <p style={{ margin: 0, color: "#7D5A50", fontSize: "0.88rem" }}>
+                <p style={{ margin: 0, color: "var(--wl-text-muted, #7D5A50)", fontSize: "0.88rem" }}>
                   Manage data minimisation rules, cryptographic audit trails, and document retention policies.
                 </p>
               </div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "#FAF7F2", borderRadius: "8px", border: "1px solid #E6D7C3" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "var(--wl-bg, #FAF7F2)", borderRadius: "8px", border: "1px solid var(--wl-border, #E6D7C3)" }}>
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "#4A352F" }}>POPIA Data Minimisation Filter</div>
-                    <div style={{ fontSize: "0.82rem", color: "#7D5A50" }}>Restricted supplier documents (e.g. employee medicals, detailed bank account balances) are redacted and marked with explicit limitation badges</div>
+                    <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "var(--wl-primary, #4A352F)" }}>POPIA Data Minimisation Filter</div>
+                    <div style={{ fontSize: "0.82rem", color: "var(--wl-text-muted, #7D5A50)" }}>Restricted supplier documents (e.g. employee medicals, detailed bank account balances) are redacted and marked with explicit limitation badges</div>
                   </div>
                   <input
                     type="checkbox"
                     checked={settings.dataMinimisationActive}
                     onChange={(e) => setSettings({ ...settings, dataMinimisationActive: e.target.checked })}
-                    style={{ width: "18px", height: "18px", accentColor: "#4A352F" }}
+                    style={{ width: "18px", height: "18px", accentColor: "var(--wl-primary, #4A352F)" }}
                   />
                 </label>
 
-                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "#FAF7F2", borderRadius: "8px", border: "1px solid #E6D7C3" }}>
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "var(--wl-bg, #FAF7F2)", borderRadius: "8px", border: "1px solid var(--wl-border, #E6D7C3)" }}>
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "#4A352F" }}>Immutable Cryptographic Audit Hashing</div>
-                    <div style={{ fontSize: "0.82rem", color: "#7D5A50" }}>Every stage-gate decision generates an auditable SHA-256 evidence hash for regulatory reporting</div>
+                    <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "var(--wl-primary, #4A352F)" }}>Immutable Cryptographic Audit Hashing</div>
+                    <div style={{ fontSize: "0.82rem", color: "var(--wl-text-muted, #7D5A50)" }}>Every stage-gate decision generates an auditable SHA-256 evidence hash for regulatory reporting</div>
                   </div>
                   <input
                     type="checkbox"
                     checked={settings.immutableAuditHashing}
                     onChange={(e) => setSettings({ ...settings, immutableAuditHashing: e.target.checked })}
-                    style={{ width: "18px", height: "18px", accentColor: "#4A352F" }}
+                    style={{ width: "18px", height: "18px", accentColor: "var(--wl-primary, #4A352F)" }}
                   />
                 </label>
               </div>
@@ -614,7 +614,7 @@ export default function ProcurementSettingsPage() {
                     style={{
                       padding: "10px 14px",
                       borderRadius: "6px",
-                      border: "1px solid #D7CCC8",
+                      border: "1px solid var(--wl-border, #D7CCC8)",
                       fontSize: "0.9rem",
                       background: "#FFFFFF",
                       width: "240px",

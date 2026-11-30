@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react"
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
 import { evaluateBuyerProfileState } from "../UniversalProfile/buyerProfileState"
+import { useTenantScope } from "../../context/TenantScopeContext"
 
 const LOCAL_STORAGE_KEY = "procurement_buyer_universal_profile_v1"
 
@@ -114,35 +115,65 @@ export const COMPLETE_BUYER_PROFILE = {
 
 const INITIAL_PROFILE = COMPLETE_BUYER_PROFILE
 
+// White-label tenants start blank: the Universal Profile is a mandatory onboarding step.
+const EMPTY_PROFILE = Object.fromEntries(Object.keys(COMPLETE_BUYER_PROFILE).map((k) => [k, {}]))
+
+// Root-level fields other modules (header, sidebar, matching) read from.
+const buildRootSync = (p = {}) => ({
+  contactDetails: {
+    contactName: p.organisation?.primaryContact?.name || "",
+    email: p.organisation?.primaryContact?.email || "",
+    phone: p.organisation?.primaryContact?.phone || "",
+  },
+  entityOverview: {
+    registeredName: p.organisation?.registeredName || "",
+    tradingName: p.organisation?.tradingName || "",
+  },
+})
+
 export function useBuyerProfile() {
+  const wl = useTenantScope()
+  const isWL = wl?.isWhiteLabel === true
+  const storageKey = isWL ? wl.localKey("buyer_profile") : LOCAL_STORAGE_KEY
+
   const [profile, setProfile] = useState(() => {
     try {
-      const saved = localStorage.getItem(LOCAL_STORAGE_KEY)
+      const saved = localStorage.getItem(storageKey)
       if (saved) return JSON.parse(saved)
     } catch {}
-    return INITIAL_PROFILE
+    return isWL ? EMPTY_PROFILE : INITIAL_PROFILE
   })
 
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState(false)
 
-  // Fetch from Firestore if user is authenticated
+  // Fetch from Firestore if user is authenticated (only if no local draft exists yet)
   useEffect(() => {
     const fetchFromFirestore = async () => {
       const user = auth.currentUser
-      if (!user) return
+      if (!user && !isWL) return
+
+      // In white-label mode, if localStorage already has a draft from the current wizard session, don't overwrite it with stale remote data
+      if (isWL) {
+        try {
+          const existingLocal = localStorage.getItem(storageKey)
+          if (existingLocal) return
+        } catch {}
+      }
 
       try {
         setLoading(true)
-        const docRef = doc(db, "universalProfiles", user.uid)
-        const snap = await getDoc(docRef)
-        if (snap.exists()) {
-          const remoteData = snap.data()
-          if (remoteData.procurementProfile) {
-            setProfile(remoteData.procurementProfile)
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(remoteData.procurementProfile))
-          }
+        let remoteData = null
+        if (isWL) {
+          remoteData = await wl.storage.getDocument("profile", "buyer")
+        } else {
+          const snap = await getDoc(doc(db, "universalProfiles", user.uid))
+          remoteData = snap.exists() ? snap.data() : null
+        }
+        if (remoteData?.procurementProfile) {
+          setProfile(remoteData.procurementProfile)
+          localStorage.setItem(storageKey, JSON.stringify(remoteData.procurementProfile))
         }
       } catch (err) {
         console.warn("[useBuyerProfile] Could not fetch remote profile, using local draft:", err)
@@ -152,18 +183,45 @@ export function useBuyerProfile() {
     }
 
     fetchFromFirestore()
-  }, [])
+  }, [isWL, storageKey, wl])
 
-  // Update a single section
-  const updateSection = useCallback((sectionKey, sectionData) => {
-    setProfile((prev) => {
-      const next = { ...prev, [sectionKey]: sectionData }
+  // Keep multiple hook instances (e.g. WhiteLabel shell + inner form) in sync
+  useEffect(() => {
+    const syncFromStorage = () => {
       try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(next))
+        const saved = localStorage.getItem(storageKey)
+        if (saved) {
+          setProfile(JSON.parse(saved))
+        } else {
+          setProfile(isWL ? EMPTY_PROFILE : INITIAL_PROFILE)
+        }
       } catch {}
-      return next
-    })
-  }, [])
+    }
+    window.addEventListener("wl-profile-updated", syncFromStorage)
+    return () => window.removeEventListener("wl-profile-updated", syncFromStorage)
+  }, [storageKey, isWL])
+
+  // Update a single section (reads latest from localStorage so back-to-back calls never overwrite each other)
+  const updateSection = useCallback((sectionKey, sectionData) => {
+    let base = null
+    try {
+      const saved = localStorage.getItem(storageKey)
+      if (saved) base = JSON.parse(saved)
+    } catch {}
+    const current = base || (isWL ? EMPTY_PROFILE : INITIAL_PROFILE)
+    const next = {
+      ...current,
+      [sectionKey]: {
+        ...(current[sectionKey] || {}),
+        ...sectionData,
+      },
+    }
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next))
+    } catch {}
+    setProfile(next)
+    window.dispatchEvent(new Event("wl-profile-updated"))
+  }, [storageKey, isWL])
 
   // Persist to Firestore and localStorage
   const saveProfile = useCallback(async () => {
@@ -172,52 +230,184 @@ export function useBuyerProfile() {
 
     try {
       // Always save to localStorage for instant client persistence
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(profile))
-
+      localStorage.setItem(storageKey, JSON.stringify(profile))
+      window.dispatchEvent(new Event("wl-profile-updated"))
       const user = auth.currentUser
-      if (user) {
-        const docRef = doc(db, "universalProfiles", user.uid)
-        await setDoc(
-          docRef,
-          {
+      if (isWL) {
+        setSaveSuccess(true)
+        setTimeout(() => setSaveSuccess(false), 3500)
+        wl.storage
+          .setDocument("profile", "buyer", {
             procurementProfile: profile,
-            updatedAt: serverTimestamp(),
-          },
-          { merge: true }
-        )
+            ...buildRootSync(profile),
+            ownerUid: user?.uid || null,
+          })
+          .catch((e) => console.warn("[useBuyerProfile] Background tenant save warning:", e))
+      } else {
+        if (user) {
+          const docRef = doc(db, "universalProfiles", user.uid)
+          await setDoc(
+            docRef,
+            {
+              procurementProfile: profile,
+              ...buildRootSync(profile),
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true }
+          )
+        }
+        setSaveSuccess(true)
+        setTimeout(() => setSaveSuccess(false), 3500)
       }
-
-      setSaveSuccess(true)
-      setTimeout(() => setSaveSuccess(false), 3500)
     } catch (err) {
       console.error("[useBuyerProfile] Failed to save profile:", err)
     } finally {
       setSaving(false)
     }
-  }, [profile])
+  }, [profile, isWL, wl, storageKey])
 
   // One-click seed profile with 100% complete corporate information & passport ruleset
   const seedCompleteProfile = useCallback(async () => {
     setSaving(true)
     setSaveSuccess(false)
     try {
-      setProfile(COMPLETE_BUYER_PROFILE)
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(COMPLETE_BUYER_PROFILE))
+      let localDraft = profile || {}
+      try {
+        const raw = localStorage.getItem(storageKey)
+        if (raw) localDraft = JSON.parse(raw)
+      } catch {}
 
+      const pf = wl?.config?.prefill || {}
+      const short = wl?.brand?.shortName || "Corporate"
+      const dom = pf.domain || `${short.toLowerCase().replace(/[^a-z0-9]/g, "")}.com`
+      const contactName =
+        localDraft?.organisation?.primaryContact?.name || pf.contactName || `${short} Procurement Lead`
+      const contactEmail =
+        localDraft?.organisation?.primaryContact?.email || pf.contactEmail || `procurement@${dom}`
+      const legalName =
+        localDraft?.organisation?.legalName ||
+        localDraft?.organisation?.registeredName ||
+        pf.legalName ||
+        wl?.brand?.name ||
+        COMPLETE_BUYER_PROFILE.organisation.legalName
+      const tradingName =
+        localDraft?.organisation?.tradingName || pf.tradingName || short
+
+      const seed = isWL
+        ? {
+            ...COMPLETE_BUYER_PROFILE,
+            organisation: {
+              ...COMPLETE_BUYER_PROFILE.organisation,
+              ...(localDraft?.organisation || {}),
+              legalName,
+              registeredName: legalName,
+              tradingName,
+              registrationNumber:
+                localDraft?.organisation?.registrationNumber ||
+                pf.registrationNumber ||
+                "2023/618492/07",
+              entityType:
+                localDraft?.organisation?.entityType ||
+                pf.entityType ||
+                COMPLETE_BUYER_PROFILE.organisation.entityType,
+              industry:
+                localDraft?.organisation?.industry ||
+                pf.industry ||
+                COMPLETE_BUYER_PROFILE.organisation.industry,
+              ownershipGroup: pf.ownershipGroup || `${short} Holdings`,
+              headquartersProvince:
+                pf.headquartersProvince ||
+                COMPLETE_BUYER_PROFILE.organisation.headquartersProvince,
+              operatingGeographies:
+                pf.operatingGeographies ||
+                COMPLETE_BUYER_PROFILE.organisation.operatingGeographies,
+              primaryContact: {
+                name: contactName,
+                email: contactEmail,
+                phone: pf.contactPhone || "+27 11 568 4200",
+                siteAddress: pf.siteAddress || "Johannesburg, Gauteng",
+              },
+            },
+            objectives: {
+              ...COMPLETE_BUYER_PROFILE.objectives,
+              ...(localDraft?.objectives || {}),
+              selectedObjectives:
+                Array.isArray(localDraft?.objectives?.selectedObjectives) &&
+                localDraft.objectives.selectedObjectives.length > 0
+                  ? localDraft.objectives.selectedObjectives
+                  : COMPLETE_BUYER_PROFILE.objectives.selectedObjectives,
+            },
+            demandContext: {
+              ...COMPLETE_BUYER_PROFILE.demandContext,
+              categories: pf.categories || COMPLETE_BUYER_PROFILE.demandContext.categories,
+              selectedProvinces:
+                pf.operatingGeographies ||
+                COMPLETE_BUYER_PROFILE.demandContext.selectedProvinces,
+              urgentDemandCategories: (
+                pf.categories || COMPLETE_BUYER_PROFILE.demandContext.urgentDemandCategories
+              ).slice(0, 2),
+              onboardingInstructions: `Suppliers must maintain verified CIPC status, active SARS Tax PIN, valid COIDA letter of good standing, and ${short} safety & asset compliance files prior to onboarding.`,
+            },
+            requirements: {
+              ...COMPLETE_BUYER_PROFILE.requirements,
+            },
+            decisionProcess: {
+              ...COMPLETE_BUYER_PROFILE.decisionProcess,
+              approverRole: `${contactName} (Head of Supply Chain)`,
+              procurementOfficerName: contactName,
+              procurementOfficerEmail: contactEmail,
+              technicalReviewerEmail: `technical@${dom}`,
+              esdManagerEmail: `esd@${dom}`,
+            },
+            currentEnvironment: {
+              ...COMPLETE_BUYER_PROFILE.currentEnvironment,
+              vendorMasterEmail: `vendormaster@${dom}`,
+              portalUrl: pf.portalUrl || `https://portal.${dom}/registration`,
+              portalName: pf.portalName || `${short} Vendor Portal`,
+              onboardingInstructions: `Upload CIPC certificate, verified Tax PIN, valid COIDA letter, and banking confirmation less than 3 months old to the ${
+                pf.portalName || short + " Vendor Portal"
+              }.`,
+            },
+            dataConsent: {
+              ...COMPLETE_BUYER_PROFILE.dataConsent,
+              ...(localDraft?.dataConsent || {}),
+              strictEvidenceMinimisation: true,
+              agreedToBenchmark: true,
+              rfpDirectContactAuthorized: true,
+              policySignedBy: contactName,
+            },
+          }
+        : COMPLETE_BUYER_PROFILE
+
+      // Update localStorage & React state synchronously so UI immediately hits 100%
+      localStorage.setItem(storageKey, JSON.stringify(seed))
+      setProfile(seed)
+      window.dispatchEvent(new Event("wl-profile-updated"))
+      setSaveSuccess(true)
+      setTimeout(() => setSaveSuccess(false), 3500)
+
+      // Persist to Firestore in background without blocking the UI
       const user = auth.currentUser
-      if (user) {
+      if (isWL) {
+        wl.storage
+          .setDocument("profile", "buyer", {
+            procurementProfile: seed,
+            ...buildRootSync(seed),
+            ownerUid: user?.uid || null,
+          })
+          .catch((e) => console.warn("[useBuyerProfile] Background tenant save warning:", e))
+      } else if (user) {
         const docRef = doc(db, "universalProfiles", user.uid)
-        await setDoc(
+        setDoc(
           docRef,
           {
-            procurementProfile: COMPLETE_BUYER_PROFILE,
+            procurementProfile: seed,
+            ...buildRootSync(seed),
             updatedAt: serverTimestamp(),
           },
           { merge: true }
-        )
+        ).catch((e) => console.warn("[useBuyerProfile] Background save warning:", e))
       }
-      setSaveSuccess(true)
-      setTimeout(() => setSaveSuccess(false), 3500)
       return true
     } catch (err) {
       console.error("[useBuyerProfile] Failed to seed complete profile:", err)
@@ -225,7 +415,7 @@ export function useBuyerProfile() {
     } finally {
       setSaving(false)
     }
-  }, [])
+  }, [isWL, wl, storageKey, profile])
 
   // Evaluated state & completion checklist
   const stateInfo = evaluateBuyerProfileState(profile)
