@@ -35,6 +35,7 @@ const Footer = () => {
         <div style={styles.footerSection}>
           <h3 style={styles.footerHeading}>Quick Links</h3>
           <a href="/" style={styles.footerLink}>Home</a>
+          <a href="/about" style={styles.footerLink}>About us</a>
           <a href="/HowItWorks" style={styles.footerLink}>How it works</a>
           <a href="/BigScorePage" style={styles.footerLink}>BIG score</a>
           <a href="#footer-contact" style={styles.footerLink}>Contact</a>

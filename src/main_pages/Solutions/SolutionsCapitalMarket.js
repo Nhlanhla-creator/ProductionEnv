@@ -662,12 +662,12 @@ const SolutionsCapitalMarket = () => {
           {/* Tab Content */}
           {Object.keys(tabContent).map((key) => {
             const tab = tabContent[key];
-            if (activeTab !== key) return null;
             return (
               <div
                 key={key}
+                data-public-panel="grid"
                 style={{
-                  display: 'grid',
+                  display: activeTab === key ? 'grid' : 'none',
                   gridTemplateColumns: '1fr 1fr',
                   gap: '30px',
                   alignItems: 'center',

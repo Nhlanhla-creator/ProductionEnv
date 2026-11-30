@@ -37,6 +37,7 @@ export function aggregateReport(events,dimension='asset') {
     if(dimension==='reason'){const i=(e.classificationPath?.length||0)-1;key=i>=0?classificationKey(e,i):`legacy:reason:${e.categoryLevel5||e.categoryLevel2||'Unclassified'}`;label=i>=0?classificationLabel(e,i):e.categoryLevel5||e.categoryLevel2||'Unclassified';}
     else if(/^level[1-5]$/.test(dimension)){const i=Number(dimension.slice(-1))-1;key=classificationKey(e,i);label=classificationLabel(e,i);if(e.classificationPath&&e.classificationPath.length<=i){key=`ended:${i}`;label='Branch ends before this level';}}
     else if(dimension==='asset'){key=e.assetId||'unknown';label=e.assetNumber||e.assetName||e.assetId||'Unknown asset';}
+    else if(dimension==='equipment'){key=e.equipmentTypeId||e.assetName||'unknown';label=e.equipmentLabel||e.assetName||e.equipmentTypeId||'Unknown equipment';}
     else if(dimension==='group'){key=e.groupId||'unassigned';label=e.groupName||e.groupId||'No group assigned';}
     else if(dimension==='shift'){key=e.shiftId||'unassigned';label=e.shiftName||e.shiftId||'No shift recorded';}
     else if(dimension==='crew'){key=e.crew||'unassigned';label=e.crew||'No crew recorded';}
@@ -69,4 +70,9 @@ export function downtimeTrend(events,{from='',to='',grain='day',asOf=Date.now()}
     const key=dateKey(bucket);if(!buckets.has(key))buckets.set(key,0);day.setDate(day.getDate()+1);
   }}
   return [...buckets].sort(([a],[b])=>a.localeCompare(b)).map(([key,seconds])=>({key,label:grain==='month'?key.slice(0,7):key,seconds,hours:seconds/3600}));
+}
+
+/** Match the same contributor keys used by aggregateReport, including legacy and shorter branches. */
+export function contributorRows(events, dimension, key) {
+  return events.filter(event => aggregateReport([event], dimension)[0]?.key === key);
 }

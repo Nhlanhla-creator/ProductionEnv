@@ -1,60 +1,120 @@
 "use client"
-import { collection,onSnapshot } from 'firebase/firestore';
+import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../../firebaseConfig';
-import { useCallback,useEffect,useMemo,useState } from 'react';
-import { listCaptureAssets,getDowntimeEventAudit } from '../services/downtimeService';
-import { listGroups,listOperatingSites } from '../services/resourceService';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { listCaptureAssets, getDowntimeEventAudit } from '../services/downtimeService';
+import { listGroups, listOperatingSites } from '../services/resourceService';
 import { listShifts } from '../services/shiftCaptureService';
-import { filterReport,aggregateReport,classificationKey } from '../models/downtimeReporting';
+import { filterReport, contributorRows } from '../models/downtimeReporting';
 import { listDowntimeMasters } from '../services/downtimeMasterService';
 import DowntimeRegisterTable from './DowntimeRegisterTable';
+import DowntimeSummary from './DowntimeSummary';
 import DowntimeDialog from './DowntimeDialog';
 import '../styles/Downtime.css';
-const blank=()=>({assetId:'',groupId:'',siteId:'',contractId:'',activityId:'',serviceId:'',shiftId:'',crew:'',status:'',type:'',search:'',from:'',to:''});
-const stamp=(value,options)=>value?new Date(value).toLocaleString(undefined,options):'Ongoing';
-export default function DowntimeRecords({tenantId,initialAssetId='',initialRange=null,onNavigate,onCorrect,onOpenAsset,onRecord,onCloseEvent}) {
-  const [masters,setMasters]=useState([]),[tableIds,setTableIds]=useState(null),[tableReset,setTableReset]=useState(0);
-  const [events,setEvents]=useState([]),[assets,setAssets]=useState([]),[groups,setGroups]=useState([]),[sites,setSites]=useState([]),[shifts,setShifts]=useState([]);
-  const [filters,setFilters]=useState(()=>({...blank(),...(initialRange||{}),assetId:initialAssetId})),[path,setPath]=useState([]),[dimension,setDimension]=useState('reason');
-  const [asOf,setAsOf]=useState(Date.now()),[loading,setLoading]=useState(true),[error,setError]=useState(''),[audit,setAudit]=useState(null),[analysis,setAnalysis]=useState(true);
-  useEffect(()=>{let live=true;setError('');setAssets([]);setGroups([]);setSites([]);setShifts([]);
-    Promise.all([listCaptureAssets(tenantId,{includeInactive:true}),listGroups(tenantId,{status:null}),listOperatingSites(tenantId,{activeOnly:false}),listShifts(tenantId),listDowntimeMasters(tenantId)]).then(([a,g,s,h,m])=>{if(live){setAssets(a);setGroups(g);setSites(s);setShifts(h);setMasters(m);}}).catch(e=>{if(live)setError(e.message);});
+
+const blank = () => ({assetId:'',groupId:'',siteId:'',contractId:'',activityId:'',serviceId:'',shiftId:'',crew:'',status:'',type:'',search:'',from:'',to:''});
+const stamp = value => value ? new Date(value).toLocaleString() : 'Ongoing';
+
+export default function DowntimeRecords({tenantId,initialAssetId='',initialRange=null,mode='output',onNavigate,onCorrect,onOpenAsset,onRecord,onCloseEvent}) {
+  const [masters,setMasters]=useState([]), [tableIds,setTableIds]=useState(null), [tableReset,setTableReset]=useState(0);
+  const [events,setEvents]=useState([]), [assets,setAssets]=useState([]), [groups,setGroups]=useState([]), [sites,setSites]=useState([]), [shifts,setShifts]=useState([]);
+  const [filters,setFilters]=useState(()=>({...blank(),...(initialRange||{}),assetId:initialAssetId}));
+  const [asOf,setAsOf]=useState(Date.now()), [loading,setLoading]=useState(true), [error,setError]=useState(''), [audit,setAudit]=useState(null);
+  const [drill,setDrill]=useState(null);
+  const [dimension,setDimension]=useState('level4');
+  const detailRef=useRef(null);
+  const summary=mode==='summary';
+  useEffect(()=>{
+    let live=true;setError('');setAssets([]);setGroups([]);setSites([]);setShifts([]);setMasters([]);
+    if(!tenantId)return undefined;
+    Promise.all([listCaptureAssets(tenantId,{includeInactive:true}),listGroups(tenantId,{status:null}),listOperatingSites(tenantId,{activeOnly:false}),listShifts(tenantId),listDowntimeMasters(tenantId)])
+      .then(([a,g,s,h,m])=>{if(live){setAssets(a);setGroups(g);setSites(s);setShifts(h);setMasters(m);}})
+      .catch(e=>{if(live)setError(e.message);});
     return()=>{live=false;};
   },[tenantId]);
-  useEffect(()=>{const t=setInterval(()=>setAsOf(Date.now()),30000);return()=>clearInterval(t);},[]);
-  useEffect(()=>{setLoading(true);setEvents([]);if(!tenantId){setLoading(false);return;}return onSnapshot(collection(db,'digitalTwinTenants',tenantId,'downtimeEvents'),s=>{setAsOf(Date.now());setEvents(s.docs.map(d=>({...d.data(),id:d.id})));setLoading(false);},e=>{setError(e.message);setLoading(false);});},[tenantId]);
-  const enriched=useMemo(()=>events.map(e=>{const a=assets.find(a=>(a.assetId||a.id)===e.assetId);return {...e,assetName:a?.name||e.assetName,assetNumber:a?.internalNumber||e.assetNumber,masterName:masters.find(m=>m.id===e.masterListId)?.published?.name||masters.find(m=>m.id===e.masterListId)?.draft.name||e.masterListId,groupName:groups.find(g=>(g.id||g.groupId)===e.groupId)?.name||e.groupId,siteName:sites.find(s=>s.id===e.siteId)?.name||e.siteId,shiftName:shifts.find(s=>s.id===e.shiftId)?.name||e.shiftId};}),[events,assets,groups,sites,shifts,masters]);
-  const report=useMemo(()=>{try{return {rows:filterReport(enriched,{...filters,asOf,path:path.map(p=>p.key)}).sort((a,b)=>Date.parse(b.eventStart)-Date.parse(a.eventStart)),error:''};}catch(e){return {rows:[],error:e.message};}},[enriched,filters,path,asOf]);
-  // This exact array drives the summary, its totals, export, drill-down and Pareto.
-  const onVisibleRowsChange=useCallback((visible)=>{const ids=visible.map(e=>e.id);setTableIds(old=>JSON.stringify(old)===JSON.stringify(ids)?old:ids);},[]);
-  const rows=useMemo(()=>tableIds===null?report.rows:report.rows.filter(e=>tableIds.includes(e.id)),[report.rows,tableIds]);
-  const total=rows.reduce((sum,e)=>sum+e.periodDurationHours,0),pareto=aggregateReport(rows,dimension),sitesSummary=aggregateReport(rows,'site'),shiftsSummary=aggregateReport(rows,'shift');
-  const pick=(key,value)=>{setFilters(old=>({...old,[key]:value}));setPath([]);};
-  const contributor=row=>{
-    if(['asset','group','site','shift','crew'].includes(dimension)){pick(({asset:'assetId',group:'groupId',site:'siteId',shift:'shiftId',crew:'crew'})[dimension],row.key==='unassigned'?'__none__':row.key);return;}
-    const lookupIndex=Number(dimension.slice(-1))-1,event=rows.find(e=>classificationKey(e,dimension==='reason'?(e.classificationPath?.length||0)-1:lookupIndex)===row.key);
-    const index=dimension==='reason'?(event?.classificationPath?.length||0)-1:lookupIndex;
-    if(event?.classificationPath)setPath(event.classificationPath.slice(0,index+1).map((p,i)=>({key:classificationKey(event,i),label:p.label})));
+  useEffect(()=>{const timer=setInterval(()=>setAsOf(Date.now()),30000);return()=>clearInterval(timer);},[]);
+  useEffect(()=>{
+    setLoading(true);setEvents([]);
+    if(!tenantId){setLoading(false);return undefined;}
+    return onSnapshot(collection(db,'digitalTwinTenants',tenantId,'downtimeEvents'),snapshot=>{
+      setAsOf(Date.now());setEvents(snapshot.docs.map(doc=>({...doc.data(),id:doc.id})));setLoading(false);
+    },e=>{setError(e.message);setLoading(false);});
+  },[tenantId]);
+  useEffect(()=>{if(drill&&summary)detailRef.current?.scrollIntoView?.({behavior:'smooth',block:'start'});},[drill,summary]);
+  const enriched=useMemo(()=>events.map(event=>{
+    const asset=assets.find(a=>(a.assetId||a.id)===event.assetId);
+    const master=masters.find(m=>m.id===event.masterListId);
+    return {...event,assetName:asset?.name||event.assetName,assetNumber:asset?.internalNumber||event.assetNumber,
+      equipmentTypeId:asset?.equipmentTypeId||event.equipmentTypeId,
+      equipmentLabel:asset?.name||event.assetName,
+      assetOperatingHours:asset?.operatingHours??null,
+      masterName:master?.published?.name||master?.draft?.name||event.masterListId,
+      groupName:groups.find(g=>(g.id||g.groupId)===event.groupId)?.name||event.groupId,
+      siteName:sites.find(site=>site.id===event.siteId)?.name||event.siteId,
+      shiftName:shifts.find(shift=>shift.id===event.shiftId)?.name||event.shiftId};
+  }),[events,assets,groups,sites,shifts,masters]);
+  const report=useMemo(()=>{
+    try{return {rows:filterReport(enriched,{...filters,asOf}).sort((a,b)=>Date.parse(b.eventStart)-Date.parse(a.eventStart)),error:''};}
+    catch(e){return {rows:[],error:e.message};}
+  },[enriched,filters,asOf]);
+  const drillRows=useMemo(()=>{
+    if(!drill)return report.rows;
+    const scoped=drill.equipmentKey?contributorRows(report.rows,'equipment',drill.equipmentKey):report.rows;
+    return contributorRows(scoped,drill.dimension,drill.key);
+  },[report.rows,drill]);
+  const onVisibleRowsChange=useCallback(visible=>{
+    const ids=visible.map(event=>event.id);
+    setTableIds(old=>JSON.stringify(old)===JSON.stringify(ids)?old:ids);
+  },[]);
+  const tableRows=tableIds===null?drillRows:drillRows.filter(event=>tableIds.includes(event.id));
+  const total=tableRows.reduce((sum,event)=>sum+event.periodDurationHours,0);
+  const pick=(key,value)=>{setFilters(old=>({...old,[key]:value}));setDrill(null);setTableIds(null);setTableReset(x=>x+1);};
+  const reset=()=>{setFilters(blank());setDrill(null);setTableIds(null);setTableReset(x=>x+1);};
+  const selectBar=selection=>{
+    setDrill({dimension:selection.dimension,key:selection.key,label:selection.label,title:selection.title,equipmentKey:selection.equipmentKey||null});
+    setTableIds(null);setTableReset(x=>x+1);
   };
-  const auditEvent=async event=>{setError('');try{setAudit({event,rows:await getDowntimeEventAudit(tenantId,event.eventId||event.id)});}catch(e){setError(e.message);}};
-  return <section className="dt-workspace"><div className="dt-heading"><div><h2>Downtime Output</h2><p>All logged downtime, including ongoing events. Capture first, then analyse the same records.</p></div><div className="dt-actions"><button className="dt-button dt-button-primary" onClick={()=>onRecord?onRecord():onNavigate?.('capture', {view:'record'})}>+ Record downtime</button></div></div>
+  const clearDrill=()=>{setDrill(null);setTableIds(null);setTableReset(x=>x+1);};
+  const auditEvent=async event=>{
+    setError('');try{setAudit({event,rows:await getDowntimeEventAudit(tenantId,event.eventId||event.id)});}catch(e){setError(e.message);}
+  };
+  const selectOptions=(key,label,options)=> <label className="dt-field" key={key}><span>{label}</span><select value={filters[key]} onChange={event=>pick(key,event.target.value)}>
+    <option value="">All {label.toLowerCase()}</option>{options.map(([id,name])=><option key={id} value={id}>{name}</option>)}
+    {filters[key]&&!options.some(([id])=>id===filters[key])&&<option value={filters[key]}>{filters[key]==='__none__'?'Not recorded':filters[key]}</option>}
+  </select></label>;
+  return <section className={`dt-workspace ${summary?'dt-summary-workspace':''}`}>
+    <div className="dt-heading"><div><h2>{summary?'Downtime Summary':'Downtime Output'}</h2><p>{summary?'':'Review, filter and export captured downtime.'}</p></div>
+      <button type="button" className="dt-button dt-button-primary" onClick={()=>onRecord?onRecord():onNavigate?.('capture',{view:'record'})}>+ Record downtime</button></div>
     {(error||report.error)&&<div role="alert" className="dt-notice dt-notice-error">{error||report.error}</div>}
-    <section className="dt-panel"><div className="dt-panel-head"><h3>Downtime records</h3><button className="dt-button dt-button-small" onClick={()=>{setFilters(blank());setPath([]);setTableIds(null);setTableReset(x=>x+1);}}>Clear all filters</button></div>
-      <div className="dt-actions"><label className="dt-field"><span>From</span><input type="date" value={filters.from} onChange={e=>pick('from',e.target.value)}/></label>
-        <label className="dt-field"><span>To</span><input type="date" value={filters.to} min={filters.from||undefined} onChange={e=>pick('to',e.target.value)}/></label>
-        {Object.entries(filters).some(([key,value])=>value&&!['from','to','search'].includes(key))&&<span className="dt-badge">Filtered by the selected equipment / drill-down</span>}
+    <section className={summary?'dt-compact-filterbar':'dt-panel'} aria-label={summary?'Downtime summary filters':'Reporting dates'}>
+      <div className={summary?'dt-compact-filterline':'dt-summary-filters'}>
+        <label className="dt-field"><span>From</span><input type="date" value={filters.from} onChange={event=>pick('from',event.target.value)}/></label>
+        <label className="dt-field"><span>To</span><input type="date" value={filters.to} min={filters.from||undefined} onChange={event=>pick('to',event.target.value)}/></label>
+        {summary&&<>
+          {selectOptions('assetId','Equipment',assets.map(asset=>[asset.assetId||asset.id,`${asset.internalNumber||asset.assetId||asset.id} · ${asset.name}`]))}
+          {selectOptions('groupId','Group',groups.map(group=>[group.id||group.groupId,group.name]))}
+          {selectOptions('siteId','Site',sites.map(site=>[site.id,site.name]))}
+          {selectOptions('shiftId','Shift',shifts.map(shift=>[shift.id,shift.name]))}
+          {selectOptions('type','Type',[['planned','Planned'],['unplanned','Unplanned']])}
+          {selectOptions('status','Status',[['open','Ongoing'],['completed','Completed']])}
+          <label className="dt-field"><span>Analyse by</span><select aria-label="Chart classification" value={dimension} onChange={event=>{setDimension(event.target.value);clearDrill();}}>
+            {[['level1','L1 · Downtime Type'],['level2','L2 · Delay Category'],['level3','L3 · Classification'],['level4','L4 · Subcategory'],['level5','L5 · Specific Reason'],['group','Equipment Group'],['asset','Asset ID'],['site','Site'],['shift','Shift'],['crew','Crew']].map(([key,label])=><option key={key} value={key}>{label}</option>)}
+          </select></label>
+        </>}
+        <button type="button" className="dt-button dt-button-small" onClick={reset}>Clear all filters</button>
       </div>
-      {path.length>0&&<div className="dt-path"><button className="dt-button dt-button-small" onClick={()=>setPath([])}>Clear reason drill-down</button>{path.map(p=><span className="dt-badge" key={p.key}>{p.label}</span>)}</div>}
-      <p className="dt-muted">{rows.length} records · {total.toFixed(2)} asset-hours · {rows.filter(e=>!e.eventEnd).length} ongoing. Header filters, charts and exports use the same records.</p>
-      <DowntimeRegisterTable key={`${tenantId}:${tableReset}`} tenantId={tenantId} rows={report.rows} loading={loading}
+    </section>
+    {summary&&(loading?<div className="dt-empty">Loading downtime charts…</div>:<DowntimeSummary dimension={dimension} rows={report.rows} asOf={asOf} onSelect={selectBar} selection={drill}/>)}
+    {(!summary||drill)&&<section className="dt-panel" ref={detailRef} aria-label="Downtime source records" style={{scrollMarginTop:24}}>
+      <div className="dt-panel-head"><div><h3>{drill?`${drill.label} — source records`:'Downtime records'}</h3>{drill&&<p className="dt-muted">{drill.title}</p>}</div>
+        {drill&&<button type="button" className="dt-button dt-button-small" onClick={clearDrill}>Clear chart selection</button>}</div>
+      <p className="dt-muted">{tableRows.length} records · {total.toFixed(2)} downtime asset-hours · {tableRows.filter(event=>!event.eventEnd).length} ongoing. Export CSV uses the visible table selection.</p>
+      <DowntimeRegisterTable key={`${tenantId}:${tableReset}`} tenantId={tenantId} rows={drillRows} loading={loading}
         onVisibleRowsChange={onVisibleRowsChange} onOpenAsset={onOpenAsset} onCorrect={onCorrect} onCloseEvent={onCloseEvent} onAudit={auditEvent}
         onMasterCodes={event=>onNavigate?.('setup',{masterId:event.masterListId,groupId:event.groupId||''})}/>
-    </section>
-    {rows.some(e=>!e.eventEnd)&&<p className="dt-notice">Ongoing hours are provisional as of {new Date(asOf).toLocaleString()}. Events remain open until the machine returns online.</p>}
-    <button className="dt-button" aria-expanded={analysis} onClick={()=>setAnalysis(v=>!v)}>{analysis?'Hide analysis':'Analyse this table selection'}</button>
-    {analysis&&<><div className="dt-split" style={{marginTop:20}}>{[['Operating site',sitesSummary,'siteId'],['Shift at event start',shiftsSummary,'shiftId']].map(([label,summary,key])=><section className="dt-panel" key={key}><h3>{label} breakdown</h3>{summary.map(row=><button className="dt-bar-button" key={row.key} onClick={()=>pick(key,row.key==='unassigned'?'__none__':row.key)}><span className="dt-bar-label"><span>{row.label}</span><strong>{row.hours.toFixed(2)} h</strong></span><small>{row.eventCount} records · {row.assets.length} machines</small></button>)}</section>)}</div>
-      <section className="dt-panel"><div className="dt-panel-head"><h3>Pareto — summary table records</h3><select className="dt-input" style={{maxWidth:240}} aria-label="Pareto dimension" value={dimension} onChange={e=>setDimension(e.target.value)}>{[['reason','Specific reason'],['level5','Level 5 reason'],['level4','Subcategory'],['level3','Classification'],['level2','Delay category'],['level1','Downtime type'],['site','Operating site'],['shift','Shift'],['crew','Crew'],['asset','Machine'],['group','Equipment group']].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div><p className="dt-muted">Click a contributor to filter the table. Percentages and cumulative share use the same {rows.length} records and {total.toFixed(2)} hours.</p><div className="dt-bars">{pareto.map(row=><button type="button" key={row.key} className="dt-bar-button" disabled={row.key.startsWith('ended:')||row.key.startsWith('legacy:')} onClick={()=>contributor(row)}><span className="dt-bar-label"><span>{row.label}</span><strong>{row.hours.toFixed(2)} h</strong></span><div className="dt-bar-track"><div className="dt-bar-fill" style={{width:`${pareto[0]?.hours?row.hours/pareto[0].hours*100:0}%`}}/></div><small>{row.share.toFixed(1)}% · {row.cumulative.toFixed(1)}% cumulative · {row.eventCount} records</small></button>)}</div></section>
-    </>}
-    {audit&&<DowntimeDialog title={`Audit — ${audit.event.assetNumber||audit.event.assetId}`} onClose={()=>setAudit(null)}>{audit.rows.length?audit.rows.map(a=><article key={a.id} className="dt-panel"><strong>{a.action}</strong><p>{a.reason||'Initial capture'}</p><small>{stamp(a.at)} · {a.actor?.email||a.actor?.uid}</small></article>):<p>No audit entries for this legacy record.</p>}</DowntimeDialog>}
+    </section>}
+    {audit&&<DowntimeDialog title={`Audit — ${audit.event.assetNumber||audit.event.assetId}`} onClose={()=>setAudit(null)}>
+      {audit.rows.length?audit.rows.map(entry=><article key={entry.id} className="dt-panel"><strong>{entry.action}</strong><p>{entry.reason||'Initial capture'}</p><small>{stamp(entry.at)} · {entry.actor?.email||entry.actor?.uid}</small></article>):<p>No audit entries for this legacy record.</p>}
+    </DowntimeDialog>}
   </section>;
 }

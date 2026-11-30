@@ -78,3 +78,52 @@
 @media (max-width: 460px) {
   .dt-asset-fields, .dt-asset-fields-3 { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Compact downtime summary: one filter line and three comparative SVG charts. */
+.dt-summary-filters { display:flex; gap:12px; align-items:end; flex-wrap:wrap; }
+.dt-summary-workspace .dt-heading { margin:12px 0 16px; align-items:center; }
+.dt-summary-workspace .dt-heading h2 { font-size:24px; margin:0; letter-spacing:-.5px; }
+.dt-summary-workspace .dt-heading p:empty { display:none; }
+.dt-summary-workspace .dt-heading > .dt-button { min-height:32px; padding:6px 12px; font-size:12px; }
+.dt-compact-filterbar { margin-bottom:18px; padding:10px 0 14px; border-bottom:1px solid #e6ded8; }
+.dt-compact-filterline { display:flex; align-items:flex-end; flex-wrap:nowrap; gap:8px; overflow-x:auto; padding:2px 2px 8px; scrollbar-width:thin; }
+.dt-compact-filterline .dt-field { margin:0; gap:4px; min-width:94px; flex:1 0 94px; }
+.dt-compact-filterline .dt-field:has(input[type="date"]) { flex-basis:122px; min-width:122px; }
+.dt-compact-filterline .dt-field:has(select[aria-label="Chart classification"]) { flex-basis:145px; min-width:145px; }
+.dt-compact-filterline .dt-field > span { font-size:10px; font-weight:600; color:#796b64; margin:0; }
+.dt-compact-filterline .dt-field input, .dt-compact-filterline .dt-field select { width:100%; height:32px; min-height:32px; margin:0; padding:4px 7px; font-size:11px; border-radius:6px; text-overflow:ellipsis; }
+.dt-compact-filterline > .dt-button { min-height:32px; height:32px; padding:4px 9px; font-size:11px; flex:0 0 auto; white-space:nowrap; }
+.dt-compact-summary { background:#fff; border:1px solid #e5dcd5; border-radius:10px; overflow:hidden; margin-bottom:20px; }
+.dt-compact-summary-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; background:#352720; color:white; flex-wrap:wrap; }
+.dt-compact-summary-head h3 { margin:0; font-size:15px; color:white; }
+.dt-compact-summary-head h3 span { font-weight:400; color:#dbcbbf; }
+.dt-compact-summary-head > span { font-size:11px; color:#eee4dc; }
+.dt-compact-summary-head i { font-style:normal; margin:0 6px; color:#baa592; }
+.dt-compact-chart-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:20px 8px 12px; }
+.dt-compact-chart { min-width:0; margin:0; padding:0 12px; border-right:1px solid #eee7e2; }
+.dt-compact-chart:last-child { border-right:0; }
+.dt-compact-chart figcaption { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:0 6px 10px; font-size:12px; }
+.dt-compact-chart figcaption strong { color:#352720; overflow-wrap:anywhere; }
+.dt-compact-chart figcaption > span { color:#88776c; font-size:10px; white-space:nowrap; }
+.dt-compact-plot { max-height:460px; overflow-y:auto; scrollbar-width:thin; }
+.dt-compact-plot svg { display:block; width:100%; height:auto; min-height:120px; font-family:inherit; }
+.dt-chart-grid { stroke:#ebe6e1; stroke-width:1; }
+.dt-chart-axis { fill:#95867a; font-size:10px; }
+.dt-chart-label { fill:#4a3c33; font-size:12px; }
+.dt-chart-percent { fill:#352720; font-size:11px; font-weight:650; }
+.dt-chart-value { fill:#54352b; }
+.dt-chart-hit { fill:transparent; }
+.dt-chart-bar { cursor:pointer; outline:none; }
+.dt-chart-bar:hover .dt-chart-hit, .dt-chart-bar:focus .dt-chart-hit, .dt-chart-bar[aria-pressed="true"] .dt-chart-hit { fill:#f4ece5; }
+.dt-chart-bar:hover .dt-chart-value, .dt-chart-bar:focus .dt-chart-value, .dt-chart-bar[aria-pressed="true"] .dt-chart-value { fill:#a06d43; }
+.dt-chart-bar:focus .dt-chart-hit { stroke:#a06d43; stroke-width:1; }
+.dt-compact-empty { padding:45px 10px; color:#88776c; text-align:center; font-size:12px; }
+.dt-compact-chart-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:10px 18px; color:#8a796e; font-size:10px; border-top:1px solid #f0eae5; }
+.dt-compact-chart-footer .dt-button { min-height:26px; height:26px; padding:2px 8px; }
+.dt-compact-observation { margin:0; padding:12px 18px; font-size:11px; line-height:1.6; color:#6e5847; background:#faf7f3; border-top:1px solid #eee5dd; }
+@media(max-width:800px) {
+  .dt-compact-chart-grid { grid-template-columns:1fr; gap:22px; }
+  .dt-compact-chart { border-right:0; border-bottom:1px solid #eee7e2; padding:0 12px 16px; }
+  .dt-compact-chart:last-child { border-bottom:0; }
+  .dt-compact-plot svg { max-width:600px; margin:0 auto; }
+}

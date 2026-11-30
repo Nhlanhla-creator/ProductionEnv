@@ -10,28 +10,31 @@ import {
   loanFields,
   loanPolicy,
   premisesFields,
+  priorJudgmentFields,
   principalContext,
   principalFields,
   principalRoles,
   propertyContext,
   propertyDocuments,
   propertyFields,
-  propertyOffered,
+  resolveLoanDetails,
   samePrincipal,
   shareCertificatesRequired,
   signingAuthority,
+  usesPropertyGuarantee,
 } from "./loanApplication"
 
 const emptyLoanProfile = { legalStructure: "", principals: [] }
 const emptyFiles = []
 const fieldsetStyle = { marginBottom: 24, padding: 16, border: "1px solid #d6c4b7", borderRadius: 8, minWidth: 0 }
 
-// Safe UUID helper that avoids the ESLint no-undef error for globalThis.
-// Uses the standard browser `crypto` global directly.
-const newId = () =>
-  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-    ? crypto.randomUUID()
-    : `id-${Date.now()}-${Math.random().toString(16).slice(2)}`
+// Generate a unique ID without referencing globalThis directly.
+const newId = () => {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID()
+  }
+  return `id-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+}
 
 function LoanField({ field, value, onChange }) {
   const id = useId()
@@ -142,10 +145,13 @@ function upsertRow(rows, id, patch) {
   return rows.map((row) => row.id === id ? { ...row, ...patch } : row)
 }
 
-export default function LoanDetails({ data, update, amountRequested, profile = emptyLoanProfile }) {
+export default function LoanDetails({ data: answers, update, amountRequested, preferredStartDate, guarantees, profile = emptyLoanProfile }) {
+  const data = resolveLoanDetails(answers, profile, guarantees)
   const principals = data.principals || []
   const properties = data.properties || []
-  const profilePeople = profile.principals.filter((person) => !principals.some((row) => samePrincipal(person, row)))
+  const profilePeople = profile.principals || []
+  const propertyRequired = usesPropertyGuarantee(guarantees)
+  const reusedFinancials = eligibilityFields.filter((field) => ["annualTurnover", "annualNetProfit"].includes(field.id) && profile[field.id] != null)
   const newPrincipal = (person = {}) => ({ id: newId(), ...person })
   const updatePrincipals = (rows) => update({ principals: rows, allPrincipalsIncluded: false })
 
@@ -177,56 +183,61 @@ export default function LoanDetails({ data, update, amountRequested, profile = e
       <h2>Loan Application</h2>
       <fieldset style={fieldsetStyle}>
         <legend>Loan and project details</legend>
+        {preferredStartDate && <p>Funds needed by {preferredStartDate} · entered in Application Overview</p>}
         <LoanFields fields={loanFields} data={data} update={update} />
       </fieldset>
       <fieldset style={fieldsetStyle}>
         <legend>Eligibility and disclosures</legend>
-        <LoanFields fields={eligibilityFields} data={data} context={{ ...data, legalStructure: profile.legalStructure }} update={update} />
-        <LoanEligibility data={data} legalStructure={profile.legalStructure} />
+        {reusedFinancials.map((field) => (
+          <p key={field.id}>{field.label} · {profile[field.id].toLocaleString("en-ZA")} from your Universal Profile</p>
+        ))}
+        <LoanFields fields={eligibilityFields.filter((field) => !reusedFinancials.includes(field))} data={data} update={update} />
+        <LoanEligibility data={data} legalStructure={data.legalStructure} />
       </fieldset>
       <fieldset style={fieldsetStyle}>
         <legend>Operating premises and property security</legend>
-        <LoanFields fields={[...premisesFields, propertyOffered]} data={data} update={update} />
-        {data.propertyOffered === "yes" && (
-          <>
-            {properties.map((property, index) => {
-              const updateProperty = (patch) => update({ properties: upsertRow(properties, property.id, patch) })
-              return (
-                <fieldset key={property.id} style={fieldsetStyle}>
-                  <legend>Property {index + 1}</legend>
-                  <LoanFields fields={propertyFields} data={property} context={propertyContext(property)} update={updateProperty} />
-                  <LoanUploads documents={propertyDocuments} data={property} update={updateProperty} />
-                  <button type="button" className="btn btn-secondary" onClick={() => update({ properties: properties.filter((row) => row.id !== property.id) })}>Remove property {index + 1}</button>
-                </fieldset>
-              )
-            })}
-            <button type="button" className="btn btn-secondary" onClick={() => update({ properties: [...properties, { id: newId() }] })}>Add property</button>
-            <LoanToValue data={data} amountRequested={amountRequested} />
-          </>
-        )}
+        {profile.premisesLeased && <p>Leased operating premises · {profile.premisesLeased === "yes" ? "Yes" : "No"} (Universal Profile)</p>}
+        <LoanFields fields={premisesFields.filter((field) => field.id !== "premisesLeased" || !profile.premisesLeased)} data={data} update={update} />
+        {propertyRequired && !properties.length && <p>Add the property listed in Guarantees.</p>}
+        {properties.map((property, index) => {
+          const updateProperty = (patch) => update({ properties: upsertRow(properties, property.id, patch) })
+          return (
+            <fieldset key={property.id} style={fieldsetStyle}>
+              <legend>Property {index + 1}</legend>
+              <LoanFields fields={propertyFields} data={property} context={propertyContext(property)} update={updateProperty} />
+              <LoanUploads documents={propertyDocuments} data={property} update={updateProperty} />
+              <button type="button" className="btn btn-secondary" onClick={() => update({ properties: properties.filter((row) => row.id !== property.id) })}>Remove property {index + 1}</button>
+            </fieldset>
+          )
+        })}
+        <button type="button" className="btn btn-secondary" onClick={() => update({ properties: [...properties, { id: newId() }] })}>Add property offered as security</button>
+        {properties.length > 0 && <LoanToValue data={data} amountRequested={amountRequested} />}
       </fieldset>
       <fieldset style={fieldsetStyle}>
         <legend>Principals and transaction signatory</legend>
-        <p>List each relevant director, member or trustee. Add the authorised signatory if they are a different person.</p>
-        {profilePeople.length > 0 && (
-          <button type="button" className="btn btn-secondary" onClick={() => updatePrincipals([...principals, ...profilePeople.map(newPrincipal)])}>Add people from Universal Profile</button>
-        )}
-        {principals.map((person, index) => (
-          <fieldset key={person.id} style={fieldsetStyle}>
-            <legend>{person.fullName || `Person ${index + 1}`}</legend>
-            <LoanFields
-              fields={principalFields}
-              data={person}
-              context={principalContext(person)}
-              update={(patch) => {
-                const rows = upsertRow(principals, person.id, patch)
-                if (patch.fullName !== undefined || patch.role !== undefined) updatePrincipals(rows)
-                else update({ principals: rows })
-              }}
-            />
-            <button type="button" className="btn btn-secondary" onClick={() => removePrincipal(person.id)}>Remove person {index + 1}</button>
-          </fieldset>
-        ))}
+        <p>Complete the loan details for the people from your Universal Profile. Add any other relevant person or signatory below.</p>
+        {data.legalStructure === "trust" && <p>Trustees listed · {data.trusteeCount}</p>}
+        {principals.map((person, index) => {
+          const fromProfile = profilePeople.some((row) => samePrincipal(row, person))
+          return (
+            <fieldset key={person.id} style={fieldsetStyle}>
+              <legend>{person.fullName || `Person ${index + 1}`}{fromProfile && ` · ${principalRoles[person.role]} (Universal Profile)`}</legend>
+              <LoanFields
+                fields={fromProfile ? principalFields.filter((field) => !["fullName", "role"].includes(field.id)) : principalFields}
+                data={person}
+                context={principalContext(person)}
+                update={(patch) => {
+                  const rows = upsertRow(principals, person.id, patch)
+                  if (patch.fullName !== undefined || patch.role !== undefined) updatePrincipals(rows)
+                  else update({ principals: rows })
+                }}
+              />
+              {!fromProfile && (
+                <button type="button" className="btn btn-secondary" onClick={() => removePrincipal(person.id)}>Remove person {index + 1}</button>
+              )}
+            </fieldset>
+          )
+        })}
         <button type="button" className="btn btn-secondary" onClick={() => updatePrincipals([...principals, newPrincipal()])}>Add person</button>
         <LoanField
           field={{ label: "I confirm all relevant principals are listed.", type: "confirmation" }}
@@ -302,11 +313,11 @@ export function LoanDetailsSummary({ data, amountRequested }) {
       <h3>Loan and project details</h3>
       <SummaryTable fields={loanFields} data={data} />
       <h3>Eligibility and disclosures</h3>
-      <SummaryTable fields={eligibilityFields} data={data} />
+      <SummaryTable fields={[...eligibilityFields, ...priorJudgmentFields]} data={data} />
       <LoanEligibility data={data} legalStructure={data.legalStructure} />
       <h3>Operating premises and security</h3>
-      <SummaryTable fields={[...premisesFields, propertyOffered]} data={data} />
-      {data.propertyOffered === "yes" && (
+      <SummaryTable fields={premisesFields} data={data} />
+      {data.properties?.length > 0 && (
         <>
           <LoanToValue data={data} amountRequested={amountRequested} />
           {(data.properties || []).map((property, index) => (
@@ -319,6 +330,7 @@ export function LoanDetailsSummary({ data, amountRequested }) {
       )}
       <h3>Principals and transaction signatory</h3>
       <p>Signatory · {signatory?.fullName || "Pending"}</p>
+      {data.legalStructure === "trust" && <p>Trustees listed · {resolveLoanDetails(data).trusteeCount}</p>}
       {(data.principals || []).map((person) => (
         <div key={person.id}>
           <h4>{person.fullName || "Principal"}</h4>

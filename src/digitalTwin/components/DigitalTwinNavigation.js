@@ -5,7 +5,7 @@ import '../styles/Downtime.css';
 export default function DigitalTwinNavigation({view}) {
   const navigate=useNavigate();
   const isSetup=['setupHome','assetSetup','shiftSetup','shiftDefinitions','guide','assets','groups','setup','periods','import','packs','convert','measurements','grid'].includes(view);
-  if(isSetup)return null;
+  if(isSetup||['capture','records'].includes(view))return null;
   const active=['performance','analysis','kpis','capacity'].includes(view)?'delivery':['capture','records'].includes(view)?'capture':view;
   const link=(key,label,on)=> <button key={key} type="button" className={`dt-button ${on?'dt-button-primary':''}`} aria-current={on?'page':undefined} onClick={()=>navigate(twinPath(key))}>{label}</button>;
   if(view==='home')return null;

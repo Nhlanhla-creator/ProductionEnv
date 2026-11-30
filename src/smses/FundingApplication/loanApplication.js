@@ -31,7 +31,6 @@ export const yesNo = { yes: "Yes", no: "No" }
 
 export const loanFields = [
   { id: "loanTermMonths", label: "Loan term (months)", type: "months" },
-  { id: "fundsAvailabilityDate", label: "Date funds are needed", type: "date" },
   { id: "repaymentSource", label: "How will the loan be repaid?", type: "textarea" },
   { id: "monthlyInterestAffordable", label: "Can the business afford monthly interest payments?", options: yesNo },
   { id: "interestAffordabilityDetails", label: "How will you cover the monthly interest shortfall?", type: "textarea", when: { monthlyInterestAffordable: "no" } },
@@ -45,13 +44,15 @@ export const eligibilityFields = [
   { id: "taxStandingDetails", label: "Explain the applicant’s current tax position", type: "textarea", when: { taxStanding: "no" } },
   { id: "annualTurnover", label: "Latest annual turnover (ZAR)", type: "money" },
   { id: "annualNetProfit", label: "Latest annual net profit or loss (ZAR)", type: "signedMoney" },
-  { id: "trusteeCount", label: "Number of appointed trustees", type: "count", when: { legalStructure: "trust" } },
   { id: "rescueOrLiquidation", label: "Has the applicant or a related entity ever been in business rescue or liquidation?", options: yesNo },
   { id: "rescueOrLiquidationDetails", label: "List each entity, the dates and the outcome", type: "textarea", when: { rescueOrLiquidation: "yes" } },
-  { id: "legalMatters", label: "Are there any threatened, current, pending or historical legal matters involving the applicant or a related entity?", options: yesNo },
+  { id: "legalMatters", label: "Are there any legal matters you have not already disclosed in Legal & Compliance, such as threatened cases, past judgments or matters involving related entities?", options: yesNo },
   { id: "legalMatterDetails", label: "List the entities, matters, dates and status or outcome", type: "textarea", when: { legalMatters: "yes" } },
-  { id: "historicalJudgments", label: "Have any judgments been entered against the applicant or a related entity?", options: yesNo },
-  { id: "historicalJudgmentDetails", label: "List the judgments, affected entities and outcomes", type: "textarea", when: { historicalJudgments: "yes" } },
+]
+
+export const priorJudgmentFields = [
+  { id: "historicalJudgments", label: "Previously disclosed judgments", options: yesNo, when: { historicalJudgments: "yes" } },
+  { id: "historicalJudgmentDetails", label: "Judgments, affected entities and outcomes", when: { historicalJudgments: "yes" } },
 ]
 
 export const premisesFields = [
@@ -138,7 +139,6 @@ export const propertyDocuments = [
 ]
 
 export const signingAuthority = { id: "signingAuthority", label: "Proof of signing authority (for example, a resolution)", required: true }
-export const propertyOffered = { id: "propertyOffered", label: "Is property being offered as security?", options: yesNo }
 export const shareCertificatesRequired = { id: "shareCertificatesRequired", label: "Are share certificates required for this loan?", options: yesNo }
 
 export const fieldApplies = (field, context) =>
@@ -169,14 +169,52 @@ export function getLoanProfile(profile = {}) {
     role = "owner"
     people = ownership.shareholders || []
   }
+  const financial = profile.financialOverview || {}
+  const isZar = !financial.incomeCurrency || text(financial.incomeCurrency).toUpperCase() === "ZAR"
+  const currentTurnover = parseMoney(financial.incomeTurnoverCurrent)
+  const currentProfit = parseMoney(financial.incomeNetProfitCurrent)
+  const premisesStatus = text(profile.operationsOverview?.premisesStatus).toLowerCase()
+  const premisesLeased = ["rented", "both"].includes(premisesStatus) ? "yes"
+    : ["owned", "donated", "remote"].includes(premisesStatus) ? "no" : undefined
   return {
     legalStructure,
+    premisesLeased,
+    annualTurnover: isZar && currentTurnover >= 0 ? currentTurnover : undefined,
+    annualNetProfit: isZar && Number.isFinite(currentProfit) ? currentProfit : undefined,
     principals: people.filter((row) => text(row?.name)).map((row) => ({ fullName: text(row.name), role })),
   }
 }
 
 export const samePrincipal = (first, second) =>
   first.role === second.role && normalizeName(first.fullName) === normalizeName(second.fullName)
+
+export const usesPropertyGuarantee = (guarantees) =>
+  Array.isArray(guarantees?.securityInstruments) && guarantees.securityInstruments.some(
+    (item) => ["Property", "Land", "Buildings"].includes(item?.instrument)
+  )
+
+export function resolveLoanDetails(loan = {}, profile = {}, guarantees) {
+  const principals = [...(loan.principals || [])]
+  for (const person of profile.principals || []) {
+    if (!principals.some((row) => samePrincipal(person, row))) {
+      principals.push({ ...person, id: `profile-${person.role}-${encodeURIComponent(normalizeName(person.fullName))}` })
+    }
+  }
+
+  const properties = loan.properties || []
+  const trustees = principals.filter((person) => person.role === "trustee" && text(person.fullName))
+  return {
+    ...loan,
+    principals,
+    properties,
+    legalStructure: profile.legalStructure || loan.legalStructure || "",
+    premisesLeased: profile.premisesLeased ?? loan.premisesLeased,
+    annualTurnover: profile.annualTurnover ?? loan.annualTurnover,
+    annualNetProfit: profile.annualNetProfit ?? loan.annualNetProfit,
+    trusteeCount: new Set(trustees.map((person) => normalizeName(person.fullName))).size,
+    propertyOffered: properties.length || usesPropertyGuarantee(guarantees) ? "yes" : "no",
+  }
+}
 
 export const principalContext = (principal) => ({
   ...principal,
@@ -213,9 +251,10 @@ const isValidDate = (value) => {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
-export function getLoanIssues(loan, useOfFunds, profile = {}, policy = loanPolicy) {
+export function getLoanIssues(answers, useOfFunds, profile = {}, policy = loanPolicy, guarantees) {
   if (!requiresLoanDetails(useOfFunds)) return []
 
+  const loan = resolveLoanDetails(answers, profile, guarantees)
   const issues = []
   const checkFields = (fields, values, context = values, prefix = "") => {
     fields.filter((field) => fieldApplies(field, context)).forEach((field) => {
@@ -244,13 +283,13 @@ export function getLoanIssues(loan, useOfFunds, profile = {}, policy = loanPolic
   }
 
   checkFields(loanFields, loan)
-  checkFields(eligibilityFields, loan, { ...loan, legalStructure: profile.legalStructure })
-  checkFields([...premisesFields, propertyOffered, shareCertificatesRequired], loan)
+  checkFields(eligibilityFields, loan)
+  checkFields([...premisesFields, shareCertificatesRequired], loan)
   checkFields(bankFields, loan)
 
   if (loan.propertyOffered === "yes") {
     const properties = loan.properties || []
-    if (!properties.length) issues.push("Add at least one property offered as security.")
+    if (!properties.length) issues.push("Add the property selected under Guarantees and enter its valuation and bond details.")
     properties.forEach((property, index) => {
       checkFields(propertyFields, property, propertyContext(property), `Property ${index + 1} — `)
       if (parseMoney(property.outstandingBond) > 0 && property.encumbered === "no") {
@@ -269,18 +308,10 @@ export function getLoanIssues(loan, useOfFunds, profile = {}, policy = loanPolic
   principals.forEach((principal, index) =>
     checkFields(principalFields, principal, principalContext(principal), `Person ${index + 1} — `)
   )
-  const missingPeople = (profile.principals || []).filter((person) => !principals.some((row) => samePrincipal(person, row)))
-  missingPeople.forEach((person) => issues.push(`Add ${person.fullName} from the Universal Profile.`))
   if (loan.allPrincipalsIncluded !== true) issues.push("Confirm that all relevant directors, members or trustees are listed.")
 
-  if (profile.legalStructure === "trust") {
-    const trusteeCount = Number(loan.trusteeCount)
-    const trustees = new Set(principals.filter((person) => person.role === "trustee").map((person) => normalizeName(person.fullName)))
-    trustees.delete("")
-    if (trusteeCount > 0 && trusteeCount !== trustees.size) issues.push("List each appointed trustee so the count matches.")
-    if (policy.minimumTrustees !== null && trusteeCount < policy.minimumTrustees) {
-      issues.push(`At least ${policy.minimumTrustees} appointed trustees are required.`)
-    }
+  if (loan.legalStructure === "trust" && policy.minimumTrustees !== null && loan.trusteeCount < policy.minimumTrustees) {
+    issues.push(`At least ${policy.minimumTrustees} appointed trustees are required.`)
   }
 
   for (const [field, minimum, label] of [
@@ -306,24 +337,24 @@ export function getLoanIssues(loan, useOfFunds, profile = {}, policy = loanPolic
   return issues
 }
 
-export function loanDataForSave(loan, useOfFunds, profile) {
+export function loanDataForSave(answers, useOfFunds, profile, guarantees) {
   if (!requiresLoanDetails(useOfFunds)) return null
 
+  const loan = resolveLoanDetails(answers, profile, guarantees)
   const clearHiddenFields = (fields, context) => Object.fromEntries(
     fields.filter((field) => !fieldApplies(field, context)).map((field) => [field.id, null])
   )
-  const properties = loan.propertyOffered === "yes" ? (loan.properties || []).map((property) => ({
+  const properties = loan.properties.map((property) => ({
     ...property,
     ...clearHiddenFields([...propertyFields, ...propertyDocuments], propertyContext(property)),
-  })) : []
+  }))
 
   return {
     ...loan,
     ...clearHiddenFields(
       [...loanFields, ...eligibilityFields, ...premisesFields, ...loanDocuments],
-      { ...loan, legalStructure: profile.legalStructure }
+      loan
     ),
-    legalStructure: profile.legalStructure || "",
     properties,
     principals: (loan.principals || []).map((person) => ({
       ...person,

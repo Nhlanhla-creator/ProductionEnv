@@ -1092,7 +1092,8 @@ function App() {
         <Route path="/HowItWorksInterns" element={<HowItWorksInterns />} />
         <Route path="/LoginRegister" element={<LoginRegister />} />
         <Route path="/RetrieveAccount" element={<RetrieveAccount />} />
-        <Route path="/AboutPage" element={<AboutPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/AboutPage" element={<Navigate to="/about" replace />} />
         <Route path="/FAQPage" element={<FAQPage />} />
         <Route path="/HomePage" element={<HomePage />} />
         <Route path="/ContactPage" element={<ContactPage />} />

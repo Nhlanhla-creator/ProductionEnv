@@ -47,16 +47,16 @@ const fundingSections = [
     label: "Use of\nFunds",
   },
   {
-    id: "loanDetails",
-    label: "Loan\nApplication",
-  },
-  {
     id: "enterpriseReadiness",
     label: "Enterprise\nReadiness",
   },
   {
     id: "guarantees",
     label: "Guarantees",
+  },
+  {
+    id: "loanDetails",
+    label: "Loan\nApplication",
   },
   {
     id: "growthPotential",
@@ -755,6 +755,8 @@ const FundingApplication = ({
             data={formData.loanDetails || {}}
             update={(changes) => updateFormData("loanDetails", changes)}
             amountRequested={formData.useOfFunds?.amountRequested}
+            preferredStartDate={formData.applicationOverview?.preferredStartDate}
+            guarantees={formData.guarantees}
             profile={existingUniversalDocs.loanProfile}
           />
         )

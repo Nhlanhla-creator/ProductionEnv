@@ -17,8 +17,8 @@ import {
 } from "react-icons/fa"
 import { MdCorporateFare, MdVerified, MdSmartphone, MdDashboard, MdTrendingUp, MdGroup, MdAdd, MdRemove } from "react-icons/md"
 import "./LandingPage.css"
-import { useNavigate } from "react-router-dom"
 import Chatbox from "./Chatbox"
+import { companyMission, companyPurpose, companyVision } from "./companyStatements"
 
 const C = {
   dark:"#1C1410", sidebar:"#2E2218", primary:"#7C4D2A", secondary:"#A0703E",
@@ -520,7 +520,6 @@ const MobileNotice = ({ onClose }) => {
 // ====================== END MOBILE NOTICE BANNER ======================
 
 const LandingPage = () => {
-  const navigate=useNavigate()
   const [showScroll,setShowScroll]=useState(false)
   const [showModal,setShowModal]=useState(false)
   const [winW,setWinW]=useState(window.innerWidth)
@@ -532,7 +531,6 @@ const LandingPage = () => {
   useEffect(()=>{ const s=()=>setShowScroll(window.scrollY>400); window.addEventListener("scroll",s); return ()=>window.removeEventListener("scroll",s) },[])
 
   const mobile=winW<=768
-  const go=() => navigate('/solutions')
 
   // Benefits data with random online images
   const benefits=[
@@ -611,7 +609,7 @@ const LandingPage = () => {
 
   const css=`
     *{box-sizing:border-box}
-    .lp-a{background:linear-gradient(135deg,${C.amber},${C.secondary});color:#fff;border:none;border-radius:12px;padding:14px 32px;font-size:0.95rem;font-weight:800;cursor:pointer;font-family:inherit;transition:opacity 0.2s,transform 0.14s;letter-spacing:0.01em;box-shadow:0 4px 16px rgba(200,132,58,0.35)}
+    .lp-a{display:inline-block;text-decoration:none;background:linear-gradient(135deg,${C.amber},${C.secondary});color:#fff;border:none;border-radius:12px;padding:14px 32px;font-size:0.95rem;font-weight:800;cursor:pointer;font-family:inherit;transition:opacity 0.2s,transform 0.14s;letter-spacing:0.01em;box-shadow:0 4px 16px rgba(200,132,58,0.35)}
     .lp-a:hover{opacity:0.9;transform:translateY(-1px)}
     .lp-w{background:${C.white};color:${C.dark};border:2px solid ${C.dark};border-radius:12px;padding:14px 32px;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;text-decoration:none;display:inline-block}
     .lp-w:hover{background:${C.dark};color:${C.white};border-color:${C.dark}}
@@ -674,7 +672,7 @@ const LandingPage = () => {
                 BIG Marketplace connects African businesses to funders, partners, and opportunities through one AI-powered credibility score.
               </p>
               <div style={{display:"flex",gap:14,flexWrap:"wrap",marginBottom:40}}>
-                <button className="lp-a" onClick={go}>See Solutions</button>
+                <Link to="/solutions" className="lp-a">See Solutions</Link>
                 <Link to="/HowItWorks" className="lp-w">See How It Works</Link>
               </div>
               <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
@@ -700,7 +698,7 @@ const LandingPage = () => {
         <div style={{position:"absolute",top:0,left:0,right:0,height:"20px",background:`linear-gradient(to right, ${C.primary}, ${C.secondary})`,clipPath:"polygon(0 0, 100% 0, 100% 70%, 0 100%)"}}/>
         <div style={{maxWidth:1100,margin:"0 auto",position:"relative",zIndex:1}}>
           <h2 style={{fontSize:mobile?"1.8rem":"2.2rem",fontWeight:700,marginBottom:"40px",textAlign:"center",color:C.dark,textTransform:"uppercase"}}>
-            OUR PURPOSE: BUILDING AFRICA'S TRUST ECONOMY
+            Our Purpose: {companyPurpose}
           </h2>
           <div style={{display:"grid",gridTemplateColumns:mobile?"1fr":"repeat(auto-fit, minmax(300px, 1fr))",gap:"25px",marginBottom:"30px"}}>
             <div className="vm-card" style={{borderTop:`4px solid ${C.primary}`}}>
@@ -708,14 +706,14 @@ const LandingPage = () => {
                 <FaBullseye size={24} color={C.primary} />
               </div>
               <h3 style={{fontSize:"1.3rem",fontWeight:700,marginBottom:"12px",color:C.dark,textTransform:"uppercase"}}>Our Vision</h3>
-              <p style={{fontSize:"0.9rem",lineHeight:"1.6",color:C.dark}}><strong>To corporatise Africa's boldest businesses.</strong></p>
+              <p style={{fontSize:"0.9rem",lineHeight:"1.6",color:C.dark}}><strong>{companyVision}</strong></p>
             </div>
             <div className="vm-card" style={{borderTop:`4px solid ${C.secondary}`}}>
               <div className="vm-icon-wrap" style={{backgroundColor:`${C.secondary}20`,borderColor:C.secondary}}>
                 <FaHandshake size={24} color={C.secondary} />
               </div>
               <h3 style={{fontSize:"1.3rem",fontWeight:700,marginBottom:"12px",color:C.dark,textTransform:"uppercase"}}>Our Mission</h3>
-              <p style={{fontSize:"0.9rem",lineHeight:"1.6",color:C.dark}}><strong>To give Africa's boldest businesses the credibility, connections, and capital they need — and a seat at every table that matters.</strong></p>
+              <p style={{fontSize:"0.9rem",lineHeight:"1.6",color:C.dark}}><strong>{companyMission}</strong></p>
             </div>
             <div className="vm-card" style={{borderTop:`4px solid ${C.accent}`}}>
               <div className="vm-icon-wrap" style={{backgroundColor:`${C.accent}20`,borderColor:C.accent}}>
@@ -773,7 +771,7 @@ const LandingPage = () => {
                 <p style={{fontSize:"0.78rem",color:C.muted,margin:"0 0 16px",lineHeight:1.55,flexGrow:1}}>{c.desc}</p>
                 <div style={{marginTop:"auto",display:"flex",gap:8}}>
                   <Link to={c.link} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",background:`${c.color}12`,color:c.color,fontWeight:700,textDecoration:"none",fontSize:"0.72rem",padding:"8px 10px",borderRadius:8,gap:4,border:`1px solid ${c.color}28`}}>How It Works <FaChevronRight size={9}/></Link>
-                  <button onClick={go} style={{flex:1,background:c.color,color:"#fff",border:"none",borderRadius:8,padding:"8px 10px",fontSize:"0.72rem",fontWeight:700,cursor:"pointer",fontFamily:"inherit",transition:"opacity 0.2s"}} onMouseOver={e=>{e.currentTarget.style.opacity="0.85"}} onMouseOut={e=>{e.currentTarget.style.opacity="1"}}>See Solutions</button>
+                  <Link to="/solutions" style={{flex:1,textAlign:"center",textDecoration:"none",background:c.color,color:"#fff",border:"none",borderRadius:8,padding:"8px 10px",fontSize:"0.72rem",fontWeight:700,cursor:"pointer",fontFamily:"inherit",transition:"opacity 0.2s"}} onMouseOver={e=>{e.currentTarget.style.opacity="0.85"}} onMouseOut={e=>{e.currentTarget.style.opacity="1"}}>See Solutions</Link>
                 </div>
               </div>
             ))}
@@ -855,7 +853,7 @@ const LandingPage = () => {
           <h2 style={{fontSize:mobile?"1.7rem":"2.4rem",fontWeight:900,color:"#fff",margin:"0 0 14px",letterSpacing:"-0.02em",lineHeight:1.15}}>Ready to build your<br/>business credibility?</h2>
           <p style={{fontSize:"0.95rem",color:"rgba(255,255,255,0.6)",lineHeight:1.7,marginBottom:32}}>Join a trusted ecosystem designed to help African businesses grow, connect, and succeed.</p>
           <div style={{display:"flex",gap:14,justifyContent:"center",flexWrap:"wrap"}}>
-            <button className="lp-a" onClick={go}>See Solutions</button>
+            <Link to="/solutions" className="lp-a">See Solutions</Link>
             <Link to="/HowItWorks" className="lp-w">See the Platform</Link>
           </div>
         </div>

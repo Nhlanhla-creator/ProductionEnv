@@ -620,6 +620,7 @@ const SolutionsCorporates = () => {
           {tabData.map((tab, index) => (
             <div
               key={tab.id}
+              data-public-panel
               style={{
                 display: activeTab === index ? 'block' : 'none',
                 animation: 'fadeIn 0.4s ease',

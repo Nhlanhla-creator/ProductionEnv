@@ -226,16 +226,8 @@ function getIssuesForSection(
   }
 
   switch (sectionId) {
-    case "loanDetails": {
-      const loanIssues = getLoanIssues(data, form.useOfFunds, universalDocs.loanProfile)
-      const propertyGuarantee = form.guarantees?.securityInstruments?.some(
-        (item) => ["Property", "Land", "Buildings"].includes(item?.instrument)
-      )
-      if (requiresLoanDetails(form.useOfFunds) && propertyGuarantee && data.propertyOffered !== "yes") {
-        loanIssues.push("Add the property selected under Guarantees and enter its valuation and bond details.")
-      }
-      return loanIssues
-    }
+    case "loanDetails":
+      return getLoanIssues(data, form.useOfFunds, universalDocs.loanProfile, undefined, form.guarantees)
 
     case "applicationOverview": {
       const requiredFields = {
@@ -1103,7 +1095,7 @@ export const useFundingApplications = ({
           const data = snapshot[id] || {}
           issuesBySection[id] = getIssuesForSection(id, data, universalDocs, snapshot)
           const dataForSave = id === "loanDetails"
-            ? loanDataForSave(data, snapshot.useOfFunds, universalDocs.loanProfile || {})
+            ? loanDataForSave(data, snapshot.useOfFunds, universalDocs.loanProfile || {}, snapshot.guarantees)
             : data
           uploadedSections[id] = await uploadFilesAndReplaceWithURLs(dataForSave, currentUser.uid, documentId, id)
         }
@@ -1437,7 +1429,7 @@ export const useFundingApplications = ({
         uploaded[sectionId] =
           await uploadFilesAndReplaceWithURLs(
             sectionId === "loanDetails"
-              ? loanDataForSave(sectionData || {}, snapshot.useOfFunds, universalDocs.loanProfile)
+              ? loanDataForSave(sectionData || {}, snapshot.useOfFunds, universalDocs.loanProfile, snapshot.guarantees)
               : sectionData || {},
             currentUser.uid,
             documentId,

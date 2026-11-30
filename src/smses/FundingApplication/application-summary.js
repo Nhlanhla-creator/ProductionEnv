@@ -282,7 +282,7 @@ const ApplicationSummary = ({ formData, onEdit, onBack }) => {
                         detail: formData?.applicationOverview?.applicationType === 'other' ? formData?.applicationOverview?.otherApplicationTypeSpecification : null
                       },
                       { label: "Funding Stage", value: formatValue(formData?.applicationOverview?.fundingStage) },
-                      { label: "Preferred Start Date", value: formatValue(formData?.applicationOverview?.preferredStartDate) },
+                      { label: "Preferred Start Date / Date Funds Are Needed", value: formatValue(formData?.applicationOverview?.preferredStartDate || formData?.loanDetails?.fundsAvailabilityDate) },
                       { label: "Submission Channel", value: formatValue(formData?.applicationOverview?.submissionChannel, "Online Portal") },
                       { 
                         label: "Support Required", 
@@ -645,10 +645,6 @@ const ApplicationSummary = ({ formData, onEdit, onBack }) => {
                 </div>
               )}
             </div>
-
-            {requiresLoanDetails(formData?.useOfFunds) && formData?.loanDetails && Object.keys(formData.loanDetails).length > 0 && (
-              <LoanDetailsSummary data={formData.loanDetails} amountRequested={formData.useOfFunds?.amountRequested} />
-            )}
 
             {/* Enterprise Readiness - WITH CREDIT INFORMATION ADDED */}
             <div style={{
@@ -1169,6 +1165,13 @@ const ApplicationSummary = ({ formData, onEdit, onBack }) => {
                 </div>
               )}
             </div>
+
+            {requiresLoanDetails(formData?.useOfFunds) && formData?.loanDetails && Object.keys(formData.loanDetails).length > 0 && (
+              <LoanDetailsSummary
+                data={formData.loanDetails}
+                amountRequested={formData.useOfFunds?.amountRequested}
+              />
+            )}
 
             {/* Growth Potential */}
             <div style={{

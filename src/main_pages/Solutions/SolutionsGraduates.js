@@ -504,7 +504,7 @@ const SolutionsGraduates = () => {
         </section>
 
         {/* ===================== INTERNS TAB ===================== */}
-        <div style={{ display: activeTab === 0 ? 'block' : 'none' }}>
+        <div data-public-panel style={{ display: activeTab === 0 ? 'block' : 'none' }}>
           {/* Benefits Section */}
           <section style={{ marginBottom: '50px' }}>
             <div style={{
@@ -788,7 +788,7 @@ const SolutionsGraduates = () => {
         </div>
 
         {/* ===================== INTERN SPONSORS TAB ===================== */}
-        <div style={{ display: activeTab === 1 ? 'block' : 'none' }}>
+        <div data-public-panel style={{ display: activeTab === 1 ? 'block' : 'none' }}>
           {/* Intro Section */}
           <section style={{ marginBottom: '50px' }}>
             <div style={{

@@ -1,6 +1,7 @@
 import React from 'react';
 import Header from './Header';
 import Footer from './Footer';
+import { companyMission, companyPurpose, companyVision } from './companyStatements';
 import { FaUsers, FaLightbulb, FaHandshake, FaChartLine, FaGlobeAmericas } from 'react-icons/fa';
 import { MdDiversity3 } from 'react-icons/md';
 
@@ -23,7 +24,14 @@ const AboutPage = () => {
         <section className="mission-section">
           <div className="curve-divider-top"></div>
           <div className="container">
-            <h2>Our Mission</h2>
+            <div className="company-statements">
+              <h2>Our Purpose</h2>
+              <p>{companyPurpose}</p>
+              <h2>Our Vision</h2>
+              <p>{companyVision}</p>
+              <h2>Our Mission</h2>
+              <p>{companyMission}</p>
+            </div>
             <div className="mission-grid">
               <div className="mission-card">
                 <FaHandshake className="mission-icon" />
@@ -116,6 +124,12 @@ const AboutPage = () => {
           flex: 1;
         }
         
+        .company-statements {
+          max-width: 680px;
+          margin: 0 auto 2rem;
+          text-align: center;
+        }
+
         /* Hero Section */
         .about-hero {
           background: linear-gradient(rgba(42, 33, 29, 0.85), rgba(42, 33, 29, 0.85)), 

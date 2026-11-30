@@ -1162,7 +1162,7 @@ const BIGScorePage = () => {
             pointerEvents: 'none',
           }} />
 
-          <div style={{
+          <div data-public-ready={bannerLoaded} style={{
             position: 'relative',
             zIndex: 1,
             maxWidth: '750px',
@@ -1414,8 +1414,7 @@ const BIGScorePage = () => {
           padding: isMobile ? '24px 16px 40px' : '40px 20px 60px',
         }}>
 
-          {activeTab === 'score' ? (
-            <>
+          <div data-public-panel hidden={activeTab !== 'score'}>
               {/* What is BIG Score Section */}
               <section style={{
                 backgroundColor: colors.white,
@@ -1703,10 +1702,8 @@ const BIGScorePage = () => {
                   </div>
                 </div>
               </section>
-            </>
-          ) : (
-            // Improve Your BIG Score Tab
-            <>
+          </div>
+          <div data-public-panel hidden={activeTab !== 'improve'}>
               {/* Introduction */}
               <section style={{
                 backgroundColor: colors.white,
@@ -1980,8 +1977,7 @@ const BIGScorePage = () => {
                   </button>
                 </div>
               </section>
-            </>
-          )}
+          </div>
         </div>
 
         {/* Popup Modal */}
