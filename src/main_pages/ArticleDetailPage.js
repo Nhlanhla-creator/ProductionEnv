@@ -4,6 +4,7 @@ import { useParams, Link } from 'react-router-dom';
 import { FiCalendar, FiClock, FiArrowLeft } from 'react-icons/fi';
 import Header from './Header';
 import Footer from './Footer';
+import InsightArticleBody from './InsightArticleBody';
 import { fetchArticleById } from '../services/articleService';
 
 const ArticleDetailPage = () => {
@@ -242,9 +243,10 @@ const ArticleDetailPage = () => {
           </p>
         )}
 
-        <div
+        <InsightArticleBody
+          title={article.title}
+          content={article.content}
           style={{ fontSize: '1.05rem', lineHeight: 1.85, color: '#1C1410' }}
-          dangerouslySetInnerHTML={{ __html: article.content || '' }}
         />
       </div>
     </article>

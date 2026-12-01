@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
+import InsightArticleBody from './InsightArticleBody';
 import styled, { keyframes } from 'styled-components';
 import {
   FiMoreVertical,
@@ -568,10 +569,9 @@ const InsightsPage = () => {
                 fontSize: isMobile ? '0.95rem' : '1.05rem',
               }}
             >
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: selectedArticle.content || selectedArticle.excerpt || '',
-                }}
+              <InsightArticleBody
+                title={selectedArticle.title}
+                content={selectedArticle.content || selectedArticle.excerpt}
               />
             </div>
           </div>
