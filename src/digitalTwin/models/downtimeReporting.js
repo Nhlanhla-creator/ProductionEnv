@@ -11,13 +11,13 @@ export function periodSeconds(e,window={start:-Infinity,end:Infinity},asOf=Date.
   const a=Date.parse(e.eventStart),b=e.eventEnd?Date.parse(e.eventEnd):asOf;
   return Number.isFinite(a)&&Number.isFinite(b)&&b>a?Math.max(0,Math.min(b,window.end)-Math.max(a,window.start))/1000:0;
 }
-export function filterReport(events,{assetId='',groupId='',siteId='',contractId='',activityId='',serviceId='',shiftId='',crew='',status='',search='',type='',from='',to='',path=[],asOf=Date.now()}={}) {
+export function filterReport(events,{assetId='',groupId='',siteId='',contractId='',activityId='',serviceId='',shiftId='',crew='',status='',search='',type='',from='',to='',path=[],levels={},asOf=Date.now()}={}) {
   const window=reportWindow(from,to);
   return events.filter(e=>e.validationStatus!=='void'&&(!assetId||e.assetId===assetId)&&(!groupId||(groupId==='__none__'?!e.groupId:e.groupId===groupId))&&(!siteId||(siteId==='__none__'?!e.siteId:e.siteId===siteId))&&
     [
       ['contractId',contractId],['activityId',activityId],['serviceId',serviceId]
     ].every(([key,value])=>!value||(value==='__none__'?!e[key]:e[key]===value))&&(!shiftId||(shiftId==='__none__'?!e.shiftId:e.shiftId===shiftId))&&(!crew||(crew==='__none__'?!e.crew:e.crew===crew))&&(!status||(status==='open'?!e.eventEnd:!!e.eventEnd))&&
-    (!search||[e.assetName,e.assetNumber,e.assetId,e.notes,e.categoryLevel2,...(e.classificationPath||[]).map(p=>p.label)].some(v=>String(v||'').toLowerCase().includes(search.toLowerCase())))&&(!type||(type==='planned'?e.planned===true:e.planned===false))&&path.every((key,i)=>classificationKey(e,i)===key))
+    (!search||[e.assetName,e.assetNumber,e.assetId,e.notes,e.categoryLevel2,...(e.classificationPath||[]).map(p=>p.label)].some(v=>String(v||'').toLowerCase().includes(search.toLowerCase())))&&(!type||(type==='planned'?e.planned===true:e.planned===false))&&Object.entries(levels).every(([level,key])=>!key||classificationKey(e,Number(level)-1)===key)&&path.every((key,i)=>classificationKey(e,i)===key))
     .map(e=>({...e,asOf:new Date(asOf).toISOString(),periodDurationSeconds:periodSeconds(e,window,asOf),periodDurationHours:periodSeconds(e,window,asOf)/3600}))
     .filter(e=>e.periodDurationSeconds>0);
 }

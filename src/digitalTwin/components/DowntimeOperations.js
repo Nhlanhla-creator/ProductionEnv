@@ -19,7 +19,7 @@ export default function DowntimeOperations({tenantId,defaultAssetId='',initialEv
   const inputs=<DowntimeEventForm tenantId={tenantId} defaultAssetId={defaultAssetId} initialEvent={initialEvent} onNavigate={(key,ctx)=>{if(key==='capture'){setTab('output');onNavigate?.('capture');}else onNavigate?.(key,ctx);}} onBack={()=>{setTab('output');onNavigate?.('capture');}} onSaved={()=>{setTab('output');onNavigate?.('capture',{view:'output'});}} hideNavigation/>;
   return <section>
     <nav className="dt-actions" role="tablist" aria-label="Downtime">
-      {[['summary','Downtime Summary'],['output','Downtime Output'],['inputs','Downtime Inputs']].map(([key,label])=><button key={key} type="button" role="tab" aria-selected={tab===key} aria-controls="dt-downtime-tab-panel" id={`dt-downtime-tab-${key}`} className={`dt-button ${tab===key?'dt-button-primary':''}`} onClick={()=>setTab(key)}>{label}</button>)}
+      {[['summary','Downtime Summary Output'],['output','Downtime Summary Table'],['inputs','Downtime Capture']].map(([key,label])=><button key={key} type="button" role="tab" aria-selected={tab===key} aria-controls="dt-downtime-tab-panel" id={`dt-downtime-tab-${key}`} className={`dt-button ${tab===key?'dt-button-primary':''}`} onClick={()=>setTab(key)}>{label}</button>)}
     </nav>
     {message&&<div role="status" className="dt-notice dt-notice-success">{message}</div>}
     <div role="tabpanel" id={tab==='inputs'?'dt-downtime-tab-panel':undefined} aria-labelledby={`dt-downtime-tab-${tab}`} hidden={tab!=='inputs'}>{tab==='inputs'&&inputs}</div>

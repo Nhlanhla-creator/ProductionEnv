@@ -209,7 +209,6 @@ import ProcurementMessages from "./procurement/Messages/ProcurementMessages"
 
 // Public Pages
 import LandingPage from "./main_pages/LandingPage"
-import AboutPage from "./main_pages/About"
 import HowItWorks from "./main_pages/HowItWorks"
 import BigScorePage from "./main_pages/BIGScorePage"
 import HowItWorksSMSE from "./main_pages/HowItWorksSMSE"
@@ -1092,8 +1091,6 @@ function App() {
         <Route path="/HowItWorksInterns" element={<HowItWorksInterns />} />
         <Route path="/LoginRegister" element={<LoginRegister />} />
         <Route path="/RetrieveAccount" element={<RetrieveAccount />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/AboutPage" element={<Navigate to="/about" replace />} />
         <Route path="/FAQPage" element={<FAQPage />} />
         <Route path="/HomePage" element={<HomePage />} />
         <Route path="/ContactPage" element={<ContactPage />} />

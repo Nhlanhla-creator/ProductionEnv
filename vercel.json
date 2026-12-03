@@ -25,11 +25,9 @@
       "continue": true
     },
     {
-      "src": "/AboutPage/?$",
-      "status": 301,
-      "headers": {
-        "Location": "/about"
-      }
+      "src": "/about(page)?/?$",
+      "status": 404,
+      "caseSensitive": false
     },
     {
       "src": "/api/(.*)",
@@ -38,10 +36,6 @@
     {
       "src": "/$",
       "dest": "/index.html"
-    },
-    {
-      "src": "/about/?$",
-      "dest": "/__public-html/about.html"
     },
     {
       "src": "/solutions/?$",

@@ -127,3 +127,55 @@
   .dt-compact-chart:last-child { border-bottom:0; }
   .dt-compact-plot svg { max-width:600px; margin:0 auto; }
 }
+
+.dt-register-row-actions { flex-wrap:nowrap !important; white-space:nowrap; gap:7px; min-width:210px; }
+.dt-level-reason .dt-field { width:100%; max-width:460px; }
+
+/* Hierarchy analysis: five-level overview, two independent exploration charts. */
+.dt-analysis-views { display:flex; gap:6px; padding:12px 16px; border-bottom:1px solid #eee7e2; }
+.dt-analysis-views button,.dt-analysis-units button,.dt-hierarchy-path button { font:inherit; cursor:pointer; border:1px solid #ded4cb; border-radius:6px; padding:6px 11px; background:#fff; color:#554035; font-size:12px; }
+.dt-analysis-views button[aria-pressed="true"] { background:#f1e9e2; border-color:#bda48f; font-weight:600; }
+.dt-analysis-units { display:flex; gap:2px; }
+.dt-analysis-units button { border-color:#8c7767; color:#fff; background:transparent; padding:4px 9px; font-size:11px; }
+.dt-analysis-units button[aria-pressed="true"] { background:white; color:#352720; }
+.dt-level-overview { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; padding:16px 6px; }
+.dt-level-overview > figure { grid-column:span 2; margin:0 0 18px; }
+.dt-level-overview > figure:nth-child(n+4) { grid-column:span 3; }
+.dt-analysis-chart { border-right:1px solid #eee7e2; min-width:0; }
+.dt-analysis-chart figcaption { border-top:3px solid var(--level-colour); padding-top:9px; align-items:flex-start; }
+.dt-analysis-chart figcaption > div { display:grid; gap:5px; min-width:0; }
+.dt-analysis-chart figcaption small { display:block; font-size:10px; color:#8a796e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+.dt-analysis-chart .dt-compact-plot svg { min-height:148px; }
+.dt-hierarchy-path { display:flex; gap:5px; align-items:center; flex-wrap:wrap; padding:12px 16px 0; }
+.dt-hierarchy-path button { padding:4px 8px; font-size:11px; }
+.dt-two-chart-model { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:16px 6px; gap:10px; }
+.dt-hierarchy-panel { min-width:0; }
+.dt-hierarchy-panel h4,.dt-equipment-comparison h4 { font-size:12px; font-weight:600; margin:0 12px 12px; color:#695246; }
+.dt-full-level-heading { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-right:12px; flex-wrap:wrap; }
+.dt-full-level-heading label { font-size:11px; color:#796b64; margin-bottom:10px; }
+.dt-full-level-heading select { font:inherit; border:1px solid #d7ccc3; border-radius:5px; background:white; padding:4px; max-width:185px; }
+.dt-analysis-hint { margin:8px 16px; color:#8a796e; font-size:11px; line-height:1.5; }
+.dt-equipment-comparison { padding:16px 6px 6px; border-top:1px solid #eee7e2; }
+.dt-equipment-comparison > figure { max-width:780px; border-right:0; }
+.dt-downtime-scope-line .dt-field { flex:0 1 215px; min-width:115px; }
+.dt-downtime-scope-line > .dt-date-range { margin-left:auto; flex:0 0 auto; }
+.dt-date-range > button { display:flex; justify-content:space-between; gap:8px; align-items:center; font:inherit; font-size:11px; min-height:32px; border:1px solid #d8cec6; padding:6px 10px; border-radius:6px; background:white; color:#554035; cursor:pointer; white-space:nowrap; }
+.dt-date-range-menu { position:fixed; z-index:10010; width:350px; max-width:calc(100vw - 16px); box-sizing:border-box; padding:16px; background:white; border:1px solid #ded4cb; border-radius:10px; box-shadow:0 8px 35px #30211824; font-family:inherit; color:#4a352f; }
+.dt-date-range-menu > strong { display:block; font-size:13px; margin-bottom:12px; }
+.dt-date-presets { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+.dt-date-presets button { border:1px solid #e4dbd4; border-radius:5px; padding:5px 8px; font:inherit; font-size:11px; cursor:pointer; background:#faf7f3; color:#554035; }
+.dt-date-custom { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.dt-date-custom label { font-size:11px; display:grid; gap:5px; }
+.dt-date-custom input { width:100%; box-sizing:border-box; border:1px solid #ded4cb; border-radius:5px; padding:6px; font:inherit; }
+.dt-date-range-menu p { font-size:11px; color:#991b1b; }
+@media(max-width:800px) { .dt-level-overview { grid-template-columns:1fr; } .dt-level-overview > figure,.dt-level-overview > figure:nth-child(n+4) { grid-column:span 1; } .dt-two-chart-model { grid-template-columns:1fr; } }
+
+/* Small cascading level charts; upper controls retain their existing layout. */
+.dt-cascade-overview { padding:12px 6px 4px; }
+.dt-cascade-overview > figure { max-width:440px; width:100%; justify-self:center; margin-bottom:12px; box-sizing:border-box; }
+.dt-cascade-overview .dt-compact-plot { max-height:270px; }
+.dt-cascade-overview .dt-compact-plot svg { min-height:120px; }
+.dt-cascade-overview figcaption { padding-top:7px; padding-bottom:7px; font-size:11px; }
+.dt-cascade-overview .dt-chart-context { color:#645044; font-size:10px; }
+.dt-cascade-toolbar { display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap; padding:10px 18px 0; font-size:11px; color:#8a796e; }
+.dt-cascade-toolbar button { font:inherit; font-size:11px; color:#654236; border:1px solid #ded4cb; border-radius:5px; background:#faf7f3; padding:4px 8px; cursor:pointer; }

@@ -83,15 +83,6 @@ async function prepareFirebaseConfig() {
     rule.destination === '/index.html' ? { ...rule, destination: '/' + appShellFile } : rule
   );
   hosting.rewrites = [...staticRewrites, ...spaRewrites];
-  const aboutRedirects = [
-    { source: '/AboutPage', destination: '/about', type: 301 },
-    { source: '/AboutPage/', destination: '/about', type: 301 },
-  ];
-  const legacySources = new Set(aboutRedirects.map(rule => rule.source));
-  hosting.redirects = [
-    ...aboutRedirects,
-    ...(hosting.redirects || []).filter(rule => !legacySources.has(rule.source)),
-  ];
 
   const generatedFile = resolve(configDirectory, basename(configPath, '.json') + '.public-seo.json');
   return { generatedFile, config };

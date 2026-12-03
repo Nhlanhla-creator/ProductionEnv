@@ -15,7 +15,6 @@ const vision = "To corporatise Africa's boldest businesses.";
 
 const routes = [
   ['/', 'Africa’s Trust Infrastructure for Growth', 'Build business credibility and connect with funders, partners and opportunities across Africa through BIG Marketplace and the BIG Score.', "Africa's Trust Infrastructure for Growth.", [vision, 'Building Africa', 'a seat at every table that matters']],
-  ['/about', 'About Us', 'Learn why BIG Marketplace exists, our vision to corporatise Africa’s boldest businesses, and our mission to connect them with credibility, connections and capital.', 'Who We Are', [vision, 'Building Africa', 'a seat at every table that matters']],
   ['/solutions', 'Marketplace Solutions', 'Explore BIG Marketplace solutions for businesses, corporates, investors, catalysts, advisors, graduates and ecosystem organisations.', 'Solutions for Every Stakeholder'],
   ['/solutions/smes', 'Solutions for SMEs and NPOs', 'Build credibility with the BIG Score and connect your business or nonprofit to funding, customers and growth support.', 'Build Credibility. Access Opportunities. Grow with Confidence.'],
   ['/solutions/corporates', 'Solutions for Corporates', 'Discover and assess suppliers, manage development programmes and measure results with BIG Marketplace.', 'Building Better Suppliers, Better Programmes and Better Outcomes'],

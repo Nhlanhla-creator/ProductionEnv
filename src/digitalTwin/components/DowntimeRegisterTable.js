@@ -1,3 +1,4 @@
+import { delayLabel } from "../models/downtimeHierarchy";
 import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, Columns3, Download, Eye,
@@ -8,7 +9,7 @@ const DEFAULTS = [
   ["assetNumber", "Asset ID", 160], ["assetName", "Equipment", 210],
   ["periodDurationHours", "Hours", 115], ["operatingHours", "Operating time", 150], ["eventStatus", "Status", 135],
   ["level1", "L1 — Downtime Type", 175], ["level2", "L2 — Delay Category", 185],
-  ["level3", "L3 — Classification", 195], ["level4", "L4 — Subcategory", 190], ["level5", "L5 — Specific Reason", 220],
+  ["level3", "L3 — Classification", 195], ["level4", "L4 — Subcategory", 190], ["level5", "L5 — Specific Reason", 170],
 ]
 const OPTIONAL = [
   ["groupName", "Equipment group", 180], ["eventDate", "Date", 140], ["reason", "Downtime reason", 240],
@@ -42,12 +43,12 @@ function getLayout(key) {
 function valueFor(row, key) {
   if (key === "assetNumber") return row.assetNumber || row.assetId
   if (key === "operatingHours") return row.assetOperatingHours == null || row.assetOperatingHours === "" ? null : Number(row.assetOperatingHours)
-  if (key === "reason") return row.classificationPath?.slice(-1)[0]?.label || row.categoryLevel5 || row.categoryLevel2 || "Unclassified"
+  if (key === "reason") return delayLabel(row.classificationPath?.slice(-1)[0]?.label || row.categoryLevel5 || row.categoryLevel2 || "Unclassified")
   if (key === "eventDate") return row.eventStart ? new Date(row.eventStart).toLocaleDateString() : ""
   if (key === "planned") return row.planned ? "Planned" : "Unplanned"
   if (key === "eventStatus") return row.eventEnd ? "Completed" : "Ongoing"
   if (key === "eventStart" || key === "eventEnd") return row[key] ? new Date(row[key]).toLocaleString() : "Ongoing"
-  if (/^level[1-5]$/.test(key)) return row.classificationPath?.[Number(key.slice(-1)) - 1]?.label || row[`categoryLevel${key.slice(-1)}`]
+  if (/^level[1-5]$/.test(key)) return delayLabel(row.classificationPath?.[Number(key.slice(-1)) - 1]?.label || row[`categoryLevel${key.slice(-1)}`] || "—")
   return row[key]
 }
 
@@ -189,8 +190,8 @@ export default function DowntimeRegisterTable({ tenantId, rows, loading, onOpenA
       })}</div>
     </section>}
     <div className="dt-table-wrap">
-      <table className="dt-table dt-register-table dt-register-custom" style={{ width: keys.reduce((total, key) => total + widthFor(key), 152) }}>
-        <colgroup>{keys.map((key) => <col key={key} style={{ width: widthFor(key) }} />)}<col style={{ width: 152 }} /></colgroup>
+      <table className="dt-table dt-register-table dt-register-custom" style={{ width: keys.reduce((total, key) => total + widthFor(key), 235) }}>
+        <colgroup>{keys.map((key) => <col key={key} style={{ width: widthFor(key) }} />)}<col style={{ width: 235 }} /></colgroup>
         <thead><tr>{keys.map((key) => {
           const { label } = columns[key]
           const asc = sort?.key === key ? sort.direction === "asc" : null
@@ -218,19 +219,19 @@ export default function DowntimeRegisterTable({ tenantId, rows, loading, onOpenA
         })}<th scope="col"><div className="dt-register-th">Actions</div></th></tr></thead>
         <tbody>{filtered.map((row) => <tr key={row.eventId || row.id}>
           {keys.map((key) => <td key={key} title={display(valueFor(row, key))}>
-            {key === "assetNumber" ? <button type="button" className="dt-button dt-button-text" onClick={() => onOpenAsset?.(row.assetId)}>{display(valueFor(row, key))}</button>
+            {key === "assetNumber" ? row.sample ? <span>{display(valueFor(row,key))}</span> : <button type="button" className="dt-button dt-button-text" onClick={() => onOpenAsset?.(row.assetId)}>{display(valueFor(row, key))}</button>
               : key === "periodDurationHours" ? Number(row.periodDurationHours || 0).toFixed(2)
               : key === "operatingHours" ? valueFor(row, key) == null ? "—" : Number(valueFor(row, key)).toFixed(2)
               : key === "eventStatus" ? <span className={`dt-badge ${row.eventEnd ? "dt-badge-green" : "dt-badge-amber"}`}>{valueFor(row, key)}</span>
               : display(valueFor(row, key))}
           </td>)}
-          <td><div className="dt-actions dt-register-row-actions">
+          <td><div className="dt-actions dt-register-row-actions">{row.sample?<span className="dt-badge">Test preview</span>:<>
             <IconButton icon={Eye} label="Open Asset Register record" onClick={() => onOpenAsset?.(row.assetId)} />
             {row.masterListId && <IconButton icon={BookOpen} label="Open Master Downtime Codes" onClick={() => onMasterCodes?.(row)} />}
             {!row.eventEnd && onCloseEvent && <IconButton icon={Timer} label="Mark back online" onClick={() => onCloseEvent(row)} />}
-            {row.masterListId && onCorrect && <IconButton icon={Pencil} label="Correct downtime record" onClick={() => onCorrect(row)} />}
+            {row.masterListId && onCorrect && <IconButton icon={Pencil} label="Edit downtime record" onClick={() => onCorrect(row)} />}
             <IconButton icon={History} label="View audit history" onClick={() => onAudit?.(row)} />
-          </div></td>
+          </>}</div></td>
         </tr>)}</tbody>
       </table>
     </div>
@@ -242,7 +243,7 @@ export default function DowntimeRegisterTable({ tenantId, rows, loading, onOpenA
           onClick={() => chooseFilter(value)}>{value === "—" ? "Unspecified" : value}</button>)}
     </div>, document.body)}
     {loading ? <div className="dt-empty">Loading downtime…</div> : !filtered.length && <div className="dt-empty">
-      {rows.length ? "No downtime matches these filters." : "No downtime recorded. Use Downtime Inputs to capture an event."}
+      {rows.length ? "No downtime matches these filters." : "No downtime recorded. Use Downtime Capture to capture an event."}
     </div>}
     <p className="dt-muted">{filtered.length} of {rows.length} downtime records. Hours reflect downtime within the selected dates. Operating time is the current Asset Register reading in hours, not runtime during the event; missing readings show —.</p>
   </>
