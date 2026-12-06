@@ -34,71 +34,11 @@
       "dest": "/api/index.js"
     },
     {
-      "src": "/$",
-      "dest": "/index.html"
-    },
-    {
-      "src": "/solutions/?$",
-      "dest": "/__public-html/solutions.html"
-    },
-    {
-      "src": "/solutions/smes/?$",
-      "dest": "/__public-html/solutions/smes.html"
-    },
-    {
-      "src": "/solutions/corporates/?$",
-      "dest": "/__public-html/solutions/corporates.html"
-    },
-    {
-      "src": "/solutions/investors/?$",
-      "dest": "/__public-html/solutions/investors.html"
-    },
-    {
-      "src": "/solutions/catalysts/?$",
-      "dest": "/__public-html/solutions/catalysts.html"
-    },
-    {
-      "src": "/solutions/capital-market/?$",
-      "dest": "/__public-html/solutions/capital-market.html"
-    },
-    {
-      "src": "/solutions/associations/?$",
-      "dest": "/__public-html/solutions/associations.html"
-    },
-    {
-      "src": "/solutions/advisors/?$",
-      "dest": "/__public-html/solutions/advisors.html"
-    },
-    {
-      "src": "/solutions/graduates/?$",
-      "dest": "/__public-html/solutions/graduates.html"
-    },
-    {
-      "src": "/infrastructure/?$",
-      "dest": "/__public-html/infrastructure.html"
-    },
-    {
-      "src": "/BigScorePage/?$",
-      "dest": "/__public-html/BigScorePage.html"
-    },
-    {
-      "src": "/matching-infrastructure/?$",
-      "dest": "/__public-html/matching-infrastructure.html"
-    },
-    {
-      "src": "/growth-suite/?$",
-      "dest": "/__public-html/growth-suite.html"
-    },
-    {
-      "src": "/supply-engine/?$",
-      "dest": "/__public-html/supply-engine.html"
-    },
-    {
       "handle": "filesystem"
     },
     {
       "src": "/.*",
-      "dest": "/__spa-shell.html"
+      "dest": "/index.html"
     }
   ]
 }

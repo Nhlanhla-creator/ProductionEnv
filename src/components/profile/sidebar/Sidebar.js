@@ -1,3 +1,4 @@
+import {sidebarItemMatches} from "../../../utils/sidebar-route"
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import {
@@ -64,15 +65,13 @@ function Sidebar({
   }, [isCollapsed, storageKey])
 
   useEffect(() => {
-    const currentPath = location.pathname
     const desiredExpansions = {}
 
     // If nested submenus are enabled, check 3 levels deep
     if (enableNested) {
       const findParentIds = (items, parentId = null) => {
         for (const item of items) {
-          const isActiveRoute = item.route && 
-            (currentPath === item.route || currentPath.startsWith(item.route + "/"))
+          const isActiveRoute = sidebarItemMatches(item, location, true)
           
           if (isActiveRoute) {
             if (parentId) desiredExpansions[parentId] = true
@@ -102,8 +101,7 @@ function Sidebar({
         if (item.hasSubmenu && item.subItems) {
           const shouldExpand = item.subItems.some(
             (subItem) =>
-              currentPath === subItem.route ||
-              (subItem.route && currentPath.startsWith(subItem.route + "/"))
+              sidebarItemMatches(subItem, location, true)
           )
           if (shouldExpand) desiredExpansions[item.id] = true
         }
@@ -115,7 +113,7 @@ function Sidebar({
       if (JSON.stringify(prev) === JSON.stringify(merged)) return prev
       return merged
     })
-  }, [location.pathname, memoizedMenuItems, enableNested])
+  }, [location.pathname, location.search, memoizedMenuItems, enableNested])
 
   const handleItemClick = useCallback((item) => {
     if (item.hasSubmenu) {
@@ -186,8 +184,8 @@ function Sidebar({
   }, [])
 
   const isMenuItemActive = useCallback((item) => {
-    return location.pathname === item.route
-  }, [location.pathname])
+    return sidebarItemMatches(item,location)
+  }, [location.pathname, location.search])
 
   // NEW: Function to render third level items (sub-submenu)
   const renderSubSubItems = useCallback((subItems) => {
@@ -196,7 +194,7 @@ function Sidebar({
         key={subItem.id}
         title={subItem.label}
         className={`${styles.subSubmenuItem} ${
-          location.pathname === subItem.route ? styles.active : ""
+          sidebarItemMatches(subItem,location) ? styles.active : ""
         }`}
         onClick={(e) => {
           e.stopPropagation()
@@ -212,7 +210,7 @@ function Sidebar({
         <span className={styles.subSubmenuLabel}>{subItem.label}</span>
       </div>
     ))
-  }, [location.pathname, navigate])
+  }, [location.pathname, location.search, navigate])
 
   // Memoize rendered menu items
   const renderedMenuItems = useMemo(() => (
@@ -263,7 +261,7 @@ function Sidebar({
                   <div
                     title={subItem.label}
                     className={`${styles.submenuItem} ${
-                      location.pathname === subItem.route ? styles.active : ""
+                      sidebarItemMatches(subItem,location) ? styles.active : ""
                     } ${hasSubSubmenu ? styles.hasChildren : ""}`}
                     onClick={(e) => {
                       e.stopPropagation()
@@ -306,7 +304,7 @@ function Sidebar({
         )}
       </div>
     ))
-  ), [memoizedMenuItems, isCollapsed, expandedMenus, isMenuItemActive, handleItemClick, location.pathname, navigate, enableNested, renderSubSubItems])
+  ), [memoizedMenuItems, isCollapsed, expandedMenus, isMenuItemActive, handleItemClick, location.pathname, location.search, navigate, enableNested, renderSubSubItems])
 
   return (
     <>

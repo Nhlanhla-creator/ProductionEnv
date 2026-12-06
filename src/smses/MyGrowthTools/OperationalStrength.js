@@ -1,5 +1,10 @@
 "use client";
 
+import {getProfileOwnerId} from '../../utils/profile-context';
+import ChartPeriodFilters from './shared/ChartPeriodFilters';
+import useDeliveryData from '../../digitalTwin/hooks/useDeliveryData';
+import DeliverySummary from '../../digitalTwin/components/DeliverySummary';
+import {calculateDelivery,deliveryMetric,upgradeDeliveryKpis} from '../../digitalTwin/models/deliveryPerformance';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Chart } from "react-chartjs-2";
@@ -316,9 +321,16 @@ const rangeKeys = (frequency, from, to) => {
   }
   return keys;
 };
-const rangeRows = (kpi,from,to) => rangeKeys(kpi.frequency,from,to).map(key=>({key,label:key.slice(2),actual:parseNum(kpi.entries?.[key]?.actual),budget:parseNum(kpi.entries?.[key]?.budget)}));
+const rangeRows = (kpi,from,to) => rangeKeys(kpi.frequency,from,to).map(key=>{
+  let start,end;
+  if(key.startsWith('M:')){const [year,month]=key.slice(2).split('-').map(Number);start=new Date(year,month-1,1);end=monthEnd(year,month-1);}
+  else if(key.startsWith('Q:')){const [year,month]=key.slice(2).split('-').map(Number);start=new Date(year,month-1,1);end=monthEnd(year,month+1);}
+  else {start=localDate(key.slice(2));end=key.startsWith('W:')?addDays(start,6):start;}
+  return {key,label:key.slice(2),actual:kpi.linkedRange?kpi.linkedRange(start,end):parseNum(kpi.entries?.[key]?.actual),budget:parseNum(kpi.entries?.[key]?.budget)};
+});
 const rollupRange = (kpi,from,to) => {
   const rows=rangeRows(kpi,from,to);
+  if(kpi.linkedRange)return {actual:kpi.linkedRange(from,to),budget:rollUp(rows.map(r=>r.budget),kpi.aggregate)};
   return {actual:rollUp(rows.map(r=>r.actual),kpi.aggregate),budget:rollUp(rows.map(r=>r.budget),kpi.aggregate)};
 };
 const resolveMonth = (kpi,year,month) => rollupRange(kpi,monthStart(year,month),monthEnd(year,month));
@@ -1385,7 +1397,9 @@ const baseChartType = (types) => {
   return "scatter";
 };
 
-const TrendChartModal = ({ kpi, period, fy, onClose, onSaveNote, onSaveChart, readOnly }) => {
+const TrendChartModal = ({ kpi, period: initialPeriod, fy, onClose, onSaveNote, onSaveChart, readOnly }) => {
+  const [period,setPeriod]=useState(initialPeriod);
+  useEffect(()=>{setPeriod(initialPeriod);},[initialPeriod,kpi.id]);
   const [noteText, setNoteText] = useState("");
   const [noteState, setNoteState] = useState("idle");
   const [showCustomise, setShowCustomise] = useState(false);
@@ -1518,6 +1532,8 @@ const TrendChartModal = ({ kpi, period, fy, onClose, onSaveNote, onSaveChart, re
         <button onClick={onClose} style={btnPrimary}>Close</button>
       </>}>
 
+      <ChartPeriodFilters periods={PERIODS} period={period} onChange={setPeriod} hasCustomRange={!!fy.range}/>
+
       {showCustomise && (
         <div style={{ ...cardS, marginBottom: "14px", background: T.panel }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "12px" }}>
@@ -1565,7 +1581,7 @@ const TrendChartModal = ({ kpi, period, fy, onClose, onSaveNote, onSaveChart, re
             {key("Budget", swatchFor(prefs.budgetType, prefs.budgetColor))}
             {key("Actual", swatchFor(prefs.actualType, prefs.actualColor))}
             <span style={{ width: 1, height: 14, background: T.lineSoft }} aria-hidden="true" />
-            {key("Favourable", dot(T.green, true))}{key("Unfavourable", dot(T.red, true))}
+            {key("Forecast (Favourable)", dot(T.green, true))}{key("Forecast (Unfavourable)", dot(T.red, true))}
           </div>
         </div>
         <div style={{ paddingLeft: 88, paddingRight: 12, fontSize: 11, fontWeight: 600, color: T.muted, marginBottom: 2 }}>
@@ -2002,6 +2018,7 @@ const AddDataWizard = ({ structure, fy, activeCategoryId, prefs, onSavePrefs, on
   /* Render an input inline (focus-safe) */
   const renderInput = (kpi, periodKey, field, tok) => {
     const val = value(kpi.id, periodKey, field);
+    if(kpi.sourceLinked&&field==='actual')return <div title="Calculated from Digital Twin source records" style={{padding:'7px 8px',background:'#eeeae6',borderRadius:5,color:T.muted,fontSize:11,textAlign:'center'}}>Linked source</div>;
     return (
       <input
         type="number" step="any" value={val} placeholder="—"
@@ -2702,6 +2719,29 @@ const OperationalPerformance = ({ categoryId = null, embedded = false }) => {
 
   const fy = useMemo(() => ({ startMonth: fyStartMonth, startYear: fyStartYearOf(new Date(), fyStartMonth),range:dateRange,period }), [fyStartMonth,dateRange,period]);
 
+  const [deliveryScope,setDeliveryScope]=useState({siteId:'',groupId:'',assetId:''});
+  const deliveryRange=periodWindow(period,fy);
+  const deliveryFrom=isoDate(deliveryRange[0]),deliveryTo=isoDate(deliveryRange[1]);
+  const deliveryYears=Array.from({length:deliveryRange[1].getFullYear()-deliveryRange[0].getFullYear()+1},(_,i)=>deliveryRange[0].getFullYear()+i);
+  const deliverySource=useDeliveryData(user?.uid,[fy.startYear-1,fy.startYear,fy.startYear+1,...deliveryYears]);
+  const [deliveryAsOf,setDeliveryAsOf]=useState(Date.now());
+  useEffect(()=>{const timer=setInterval(()=>setDeliveryAsOf(Date.now()),30000);return()=>clearInterval(timer);},[]);
+  useEffect(()=>{setDeliveryScope({siteId:'',groupId:'',assetId:''});},[user?.uid]);
+  const displayStructure=useMemo(()=>{
+    const cache=new Map();
+    const resolve=(from,to)=>{const key=`${isoDate(from)}:${isoDate(to)}`;if(!cache.has(key))cache.set(key,deliverySource.loading?null:calculateDelivery(deliverySource.data,{...deliveryScope,from:isoDate(from),to:isoDate(to)},deliveryAsOf));return cache.get(key);};
+    return (structure||[]).map(cat=>cat.id!=='delivery'?cat:{...cat,subCategories:cat.subCategories.map(sub=>({...sub,kpis:sub.kpis.map(k=>{
+      const metric=deliveryMetric(k.name);if(!metric)return k;
+      const formulas={availability:'(Configured shift hours − Engineering downtime) ÷ Configured shift hours × 100',utilisation:'(Engineering hours − Production downtime) ÷ Engineering hours × 100',production:'Sum of approved accepted output at the production boundary',outputPerRand:'Production volume ÷ Finance Cost of Sales'};
+      return {...k,name:metric==='outputPerRand'?'Output per rand':k.name,units:metric==='production'?'t':metric==='outputPerRand'?'t/R':'%',direction:'higher',measured:formulas[metric],meaning:formulas[metric],source:'Linked Digital Twin / Finance source records',linkedRange:(from,to)=>resolve(from,to)?.[metric]??null};
+    })}))});
+  },[structure,deliverySource.data,deliverySource.loading,deliverySource.error,deliveryScope,deliveryAsOf]);
+  const changeDeliveryFilters=next=>{
+    const {siteId='',groupId='',assetId=''}=next;setDeliveryScope({siteId,groupId,assetId});
+    if(next.resetDate){setDateRange(null);setPeriod('this_month');}
+    else if(next.from!==deliveryFrom||next.to!==deliveryTo){setDateRange({from:next.from,to:next.to});setPeriod('custom');}
+  };
+
   const notify = (type, message) => {
     setNotification({ type, message: String(message) });
     setTimeout(() => setNotification(null), 4000);
@@ -2727,29 +2767,43 @@ const OperationalPerformance = ({ categoryId = null, embedded = false }) => {
   }, []);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (cu) => setUser(isInvestorView && viewingSMEId ? { uid: viewingSMEId } : cu));
-    return () => unsub();
+    let active=true,generation=0;
+    const unsub=onAuthStateChanged(auth,async cu=>{
+      const request=++generation;setUser(null);
+      if(!cu)return;
+      try{const uid=isInvestorView&&viewingSMEId?viewingSMEId:await getProfileOwnerId()||cu.uid;if(active&&request===generation)setUser({...cu,uid,displayName:cu.displayName,email:cu.email});}
+      catch(e){if(active&&request===generation){setUser(null);notify('error',e.message);}}
+    });
+    return()=>{active=false;generation++;unsub();};
   }, [isInvestorView, viewingSMEId]);
 
   useEffect(() => {
+    let active=true;setStructure(null);setLoading(true);
     (async () => {
       if (!user?.uid) { setLoading(false); return; }
       try {
         const profile = await getDoc(doc(db, "universalProfiles", user.uid));
+        if(!active)return;
         const start = fyStartMonthFromEnd(profile.exists() ? profile.data()?.entityOverview?.financialYearEnd : null);
         setFyStartMonth(start);
         const snap = await getDoc(doc(db, "operationalKpis", user.uid));
         const saved = snap.exists() ? snap.data().structure : null;
-        setStructure(Array.isArray(saved) && saved.length ? saved : buildDefaultStructure(fyStartYearOf(new Date(), start), start));
+        if(!active)return;
+        setStructure(upgradeDeliveryKpis(Array.isArray(saved) && saved.length ? saved : buildDefaultStructure(fyStartYearOf(new Date(), start), start)));
       } catch (err) {
+        if(!active)return;
         console.error("Error loading operational KPIs:", err);
         notify("error", `Could not load your KPIs: ${errText(err)}`);
-        setStructure(buildDefaultStructure(fyStartYearOf(new Date(), 0), 0));
-      } finally { setLoading(false); }
+        setStructure(upgradeDeliveryKpis(buildDefaultStructure(fyStartYearOf(new Date(), 0), 0)));
+      } finally { if(active)setLoading(false); }
     })();
+    return()=>{active=false;};
   }, [user]);
 
   const persist = async (next, { silent = false } = {}) => {
+    // Store manual entries and targets only; linked actuals are computed at read time.
+    next=upgradeDeliveryKpis(next);
+    next=next.map(cat=>({...cat,subCategories:cat.subCategories.map(sub=>({...sub,kpis:sub.kpis.map(({linkedRange,...k})=>k)}))}));
     setStructure(next);
     if (!user?.uid || isInvestorView) return;
     try {
@@ -2779,7 +2833,7 @@ const OperationalPerformance = ({ categoryId = null, embedded = false }) => {
     notify("success", "KPI deleted.");
   };
 
-  const visibleCategories = useMemo(() => (structure || []).filter((c) => !c.hidden && (!categoryId || c.id === categoryId)), [structure, categoryId]);
+  const visibleCategories = useMemo(() => (displayStructure || []).filter((c) => !c.hidden && (!categoryId || c.id === categoryId)), [displayStructure, categoryId]);
 
   useEffect(() => {
     if (!visibleCategories.length) { setActiveCategoryId(null); return; }
@@ -2979,6 +3033,8 @@ const OperationalPerformance = ({ categoryId = null, embedded = false }) => {
         </button>
       </div>
 
+      {activeCategory?.id==='delivery'&&<DeliverySummary source={deliverySource} asOf={deliveryAsOf} filters={{...deliveryScope,from:deliveryFrom,to:deliveryTo}} onFiltersChange={changeDeliveryFilters}/>}
+
       {!activeCategory ? (
         <div style={{ ...cardS, textAlign: "center", padding: "50px 20px" }}>
           <p style={{ fontSize: "14.5px", color: T.body, margin: "0 0 12px" }}>Every category is hidden right now.</p>
@@ -3028,7 +3084,7 @@ const OperationalPerformance = ({ categoryId = null, embedded = false }) => {
           <button onClick={() => { window.location.href = "/raps-actions"; }} style={btnGhost}>
             <ClipboardList size={14} /> Performance Overview <ExternalLink size={11} />
           </button>
-          {!isInvestorView && <button onClick={() => setAddFlow("choose")} style={btnPrimary}><Plus size={14} /> Add KPI/Data</button>}
+          {!isInvestorView && <button onClick={() => setAddFlow("choose")} style={btnPrimary}><Plus size={14} /> Add Data/KPI</button>}
         </div>
       </div>
 
@@ -3208,7 +3264,7 @@ const OperationalPerformance = ({ categoryId = null, embedded = false }) => {
       {infoKpi && <KpiInfoModal kpi={infoKpi} readOnly={isInvestorView} onClose={() => setInfoKpi(null)}
         onSave={(patch) => { updateKpi(infoKpi.id, patch); setInfoKpi({ ...infoKpi, ...patch }); notify("success", "KPI details updated."); }} />}
 
-      {chartKpi && <TrendChartModal kpi={structure.flatMap(c=>c.subCategories.flatMap(sub=>sub.kpis)).find(k=>k.id===chartKpi.id) || chartKpi} period={period} fy={fy} readOnly={isInvestorView} onClose={() => setChartKpi(null)}
+      {chartKpi && <TrendChartModal kpi={displayStructure.flatMap(c=>c.subCategories.flatMap(sub=>sub.kpis)).find(k=>k.id===chartKpi.id) || chartKpi} period={period} fy={fy} readOnly={isInvestorView} onClose={() => setChartKpi(null)}
         onSaveNote={(key, text) => {
           const notes = { ...(chartKpi.periodNotes || {}) };
           if (text.trim()) notes[key] = text.trim(); else delete notes[key];
@@ -3217,7 +3273,7 @@ const OperationalPerformance = ({ categoryId = null, embedded = false }) => {
         }}
         onSaveChart={(chart) => { updateKpi(chartKpi.id, { chart }); setChartKpi({ ...chartKpi, chart }); }} />}
 
-      {analysisKpi && <AnalysisModal kpi={analysisKpi} period={period} fy={fy} onClose={() => setAnalysisKpi(null)} />}
+      {analysisKpi && <AnalysisModal kpi={displayStructure.flatMap(c=>c.subCategories.flatMap(sub=>sub.kpis)).find(k=>k.id===analysisKpi.id)||analysisKpi} period={period} fy={fy} onClose={() => setAnalysisKpi(null)} />}
 
       {actionKpi && <AddActionModal kpi={actionKpi.kpi} period={period} fy={fy}
         categoryName={actionKpi.categoryName} subCategoryName={actionKpi.subCategoryName}
@@ -3259,9 +3315,9 @@ const OperationalPerformance = ({ categoryId = null, embedded = false }) => {
         onBack={() => setAddFlow("choose")} onClose={() => setAddFlow(null)}
         onSave={async (next) => { await persist(next); notify("success", "KPI created."); }} />}
 
-      {showSpreadsheet && <SpreadsheetDownloadModal structure={structure} activeTabId={activeCategoryId} fy={fy} period={period} onClose={()=>setShowSpreadsheet(false)}/>}
+      {showSpreadsheet && <SpreadsheetDownloadModal structure={displayStructure} activeTabId={activeCategoryId} fy={fy} period={period} onClose={()=>setShowSpreadsheet(false)}/>}
       {showReport && <OperationalReportGenerator 
-        structure={structure} 
+        structure={displayStructure} 
         fy={fy} 
         period={period}
         userId={user?.uid}

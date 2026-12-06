@@ -1,3 +1,4 @@
+import {linkedTimeComponents} from './deliveryPerformanceService';
 /**
  * digitalTwin/services/kpiEngine.js
  *
@@ -275,8 +276,10 @@ export const calculateKpi = async (tenantId, {
   const componentDetails = {};
   const contributingMeasurementIds = new Set();
 
+  const linkedTime=['kpi.physical_availability','kpi.utilisation'].includes(kpiId)?await linkedTimeComponents(tenantId,scope,period):null;
+
   for (const comp of kpi.components) {
-    const result = await resolveComponent(tenantId, comp.id, scope, period, {
+    const result = linkedTime?{total:linkedTime.values[comp.id],contributingIds:linkedTime.contributingIds}:await resolveComponent(tenantId, comp.id, scope, period, {
       excludeIntermediate: comp.category === "production",
       excludeRehandled:    comp.category === "production",
       unionOverlaps: comp.category === "time" && comp.id.includes("downtime"),
@@ -327,6 +330,8 @@ export const calculateKpi = async (tenantId, {
     exclusions: Object.values(componentDetails).flatMap((c) => c.exclusions),
     calculatedAt: new Date().toISOString(),
     calculationTimeMs: Date.now() - startedAt,
+    sourceWarnings:linkedTime?.warnings||[],
+    calculationBasis:linkedTime?'Saved shifts minus classified downtime':null,
   };
 };
 

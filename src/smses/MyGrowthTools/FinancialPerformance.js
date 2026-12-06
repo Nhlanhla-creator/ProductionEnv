@@ -1,5 +1,12 @@
 "use client";
 
+import useCommercialForecast from './shared/useCommercialForecast';
+import {commercialForecastDocs} from './shared/commercialForecast';
+
+import ChartPeriodFilters from './shared/ChartPeriodFilters';
+
+import usePerformanceSection from "../../hooks/usePerformanceSection";
+
 import CompanyHealthDiagnostics from "./shared/CompanyHealthDiagnostics";
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
@@ -1011,7 +1018,9 @@ const buildChartSeries = (type, data, color, { label, order } = {}) => {
     borderWidth: 0, borderRadius: 4, barPercentage: 0.7, categoryPercentage: 0.8, order };
 };
 
-const TrendChartModal = ({ kpi, period, fy, onClose, onSaveNote, onSaveChart, readOnly }) => {
+const TrendChartModal = ({ kpi, period: initialPeriod, fy, onClose, onSaveNote, onSaveChart, readOnly }) => {
+  const [period,setPeriod]=useState(initialPeriod);
+  useEffect(()=>{setPeriod(initialPeriod);},[initialPeriod,kpi.id]);
   const [noteText, setNoteText] = useState("");
   const [noteState, setNoteState] = useState("idle");
   const [showCustomise, setShowCustomise] = useState(false);
@@ -1110,6 +1119,8 @@ const TrendChartModal = ({ kpi, period, fy, onClose, onSaveNote, onSaveChart, re
       </>}>
 
 
+      <ChartPeriodFilters periods={PERIODS} period={period} onChange={setPeriod} hasCustomRange={!!fy.range}/>
+
       {showCustomise && (
         <div style={{ ...cardS, marginBottom: "14px", background: T.panel }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "12px" }}>
@@ -1158,7 +1169,7 @@ const TrendChartModal = ({ kpi, period, fy, onClose, onSaveNote, onSaveChart, re
             {key("Actual", swatchFor(prefs.actualType, prefs.actualColor))}
           {forecast.some(Number.isFinite) && key("Forecast · future periods", barChip(FORECAST_COLOR))}
             <span style={{ width: 1, height: 14, background: T.lineSoft }} aria-hidden="true" />
-            {key("Favourable", dot(T.green, true))}{key("Unfavourable", dot(T.red, true))}
+            {key("Forecast (Favourable)", dot(T.green, true))}{key("Forecast (Unfavourable)", dot(T.red, true))}
           </div>
         </div>
         <div style={{ paddingLeft: 88, paddingRight: 12, fontSize: 11, fontWeight: 600, color: T.muted, marginBottom: 2 }}>
@@ -2048,11 +2059,18 @@ const MODE_COLOR = {
    SimpleTrendChartModal — full-featured, matching the KPI trend chart
    ════════════════════════════════════════════════════════════════════════ */
 const SimpleTrendChartModal = ({
-  title, subtitle, labels, actual: rawActual, budget, forecast: rawForecast = [], periodKeys = [],
+  title, subtitle, labels: sourceLabels, actual: sourceActual, budget: sourceBudget, forecast: sourceForecast = [], periodKeys: sourceKeys = [], fy,
   actualLabel = "Actual", budgetLabel = "Budget", direction = "match",
   storageKey, savedPrefs, onSavePrefs,
   onClose,
 }) => {
+  const [period,setPeriod]=useState(fy?.period||'this_year');
+  useEffect(()=>{setPeriod(fy?.period||'this_year');},[fy?.period,title]);
+  const selected=useMemo(()=>{
+    const [from,to]=periodWindow(period,fy);
+    return sourceKeys.map((key,index)=>({key,index,window:bucketWindow(key)})).filter(({window:[start,end]})=>Number.isFinite(+start)&&startOfDay(start)>=startOfDay(from)&&startOfDay(end)<=startOfDay(to)).map(row=>row.index);
+  },[period,fy,sourceKeys]);
+  const labels=selected.map(i=>sourceLabels[i]),rawActual=selected.map(i=>sourceActual[i]),budget=selected.map(i=>sourceBudget[i]),rawForecast=selected.map(i=>sourceForecast[i]),periodKeys=selected.map(i=>sourceKeys[i]);
   const [showCustomise, setShowCustomise] = useState(false);
   const DEFAULTS = {
     actualType: "line", budgetType: "bar", varianceType: "scatter",
@@ -2144,6 +2162,9 @@ const SimpleTrendChartModal = ({
       </>}>
 
 
+      <ChartPeriodFilters periods={PERIODS} period={period} onChange={setPeriod} hasCustomRange={!!fy?.range}/>
+      {!selected.length&&<p style={{color:T.muted,fontSize:12}}>No complete reporting periods are available for this selection.</p>}
+
       {showCustomise && (
         <div style={{ ...cardS, marginBottom: "14px", background: T.panel }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "12px" }}>
@@ -2195,7 +2216,7 @@ const SimpleTrendChartModal = ({
             {keyRow(budgetLabel, swatchFor(prefs.budgetType, prefs.budgetColor))}
             {keyRow(actualLabel, swatchFor(prefs.actualType, prefs.actualColor))}
             <span style={{ width: 1, height: 14, background: T.lineSoft }} aria-hidden="true" />
-            {keyRow("Favourable", dot(T.green, true))}{keyRow("Unfavourable", dot(T.red, true))}
+            {keyRow("Forecast (Favourable)", dot(T.green, true))}{keyRow("Forecast (Unfavourable)", dot(T.red, true))}
           </div>
         </div>
         <div style={{ paddingLeft: 88, paddingRight: 12, fontSize: 11, fontWeight: 600, color: T.muted, marginBottom: 2 }}>
@@ -2553,8 +2574,7 @@ const LoanRepaymentsPanel = ({ loans, readOnly, onSave, fy, chartPrefs, onSaveCh
 
       {chartLoan && (() => {
         const l = loans[chartLoan.idx] || chartLoan.loan;
-        const selected=fy.period?monthsForRange(...periodWindow(fy.period,fy)).map(m=>m.key):null;
-        const months = Number.isInteger(l.startYear)?fyMonths(l.startYear,l.startMonth ?? fy.startMonth).filter(m=>(!selected||selected.includes(m.key)) && m.index>=clampedStart && m.index<clampedStart+monthRange):[];
+        const months = Number.isInteger(l.startYear)?fyMonths(l.startYear,l.startMonth ?? fy.startMonth):[];
         const labels = months.map(m => m.label);
         const scheduled = months.map(m => {
           const v = Array.isArray(l.scheduled) ? l.scheduled[m.index] : null;
@@ -2566,7 +2586,7 @@ const LoanRepaymentsPanel = ({ loans, readOnly, onSave, fy, chartPrefs, onSaveCh
         });
         const storageKey = `loan:${l.id || l.name || chartLoan.idx}`;
         return (
-          <SimpleTrendChartModal
+          <SimpleTrendChartModal fy={fy}
             title={`${l.name || "Loan"} — Repayment trend`}
             subtitle={`FY ${fyLabel(fy.startYear, fy.startMonth)} · Scheduled vs Paid`}
             labels={labels} periodKeys={months.map(m=>m.key)} forecast={months.map(m=>parseNum(l.forecast?.[m.index]))}
@@ -3156,12 +3176,14 @@ const BalanceSheetTab = ({ fy, docs, readOnly, onSaveBsFull, onDeleteSection, on
         <BsSectionModal onClose={() => setSectionModal(null)} onSave={handleSectionSave} />
       )}
       {chartLine && (() => {
-        const labels = months.map(m => m.label);
+        const years=new Set([fy.startYear,fy.startYear+1,...Object.keys(docs).filter(key=>key.startsWith(DOC.bs+'_')).map(key=>Number(key.slice((DOC.bs+'_').length))).filter(Number.isFinite)]);
+        const months=[...years].sort((a,b)=>a-b).flatMap(year=>fyMonths(year,0));
+        const labels = months.map(m => `${m.label} ${m.year}`);
         const actualSeries = bsChartSeries(docs,months,chartLine.path,"actual");
         const budgetSeries = bsChartSeries(docs,months,chartLine.path,"budget");
         const storageKey = `bs:${chartLine.path.join(".")}`;
         return (
-          <SimpleTrendChartModal
+          <SimpleTrendChartModal fy={fy}
             title={`${chartLine.name} — Balance Sheet trend`}
             subtitle={`FY ${fyLabel(fy.startYear, fy.startMonth)} · Actual vs Budget`}
             labels={labels} periodKeys={months.map(m=>m.key)} forecast={bsChartSeries(docs,months,chartLine.path,"forecast")}
@@ -4475,16 +4497,17 @@ const AddDataWizard = ({
                       </td>
                       {months.map((m) => {
                         const future=isFutureBucket(m.key);
+                        const linkedRevenue=future&&kpi.field?.src==='pnl'&&kpi.field?.a==='sales';
                         const tok = future ? FORECAST_STYLE : MODE_COLOR.actual;
                         const val = getEntry(kpi, m.key, "actual");
                         return (
                           <td key={m.key} style={{ padding: "4px 5px", borderBottom: `2px solid ${T.lineStrong}`,
                             borderRight: `1px solid ${tok.border}`, background: tok.cell }}>
-                            <input type="number" step="any" value={val} placeholder={future ? "Forecast" : "—"} aria-label={`${kpi.name} ${m.label} ${future ? "Forecast" : "Actual"}`}
+                            <input readOnly={linkedRevenue} title={linkedRevenue?"Automatically sourced from Commercial Risk-Adjusted Pipeline Value":undefined} type="number" step="any" value={val} placeholder={future ? "Forecast" : "—"} aria-label={`${kpi.name} ${m.label} ${future ? "Forecast" : "Actual"}`}
                               onChange={(e) => setEntry(kpi, m.key, "actual", e.target.value)}
                               style={{ width: "100%", padding: "6px 8px", border: `1.5px solid ${tok.border}`, borderRadius: "5px",
                                 fontSize: "12px", fontFamily: "inherit", fontVariantNumeric: "tabular-nums", textAlign: "right",
-                                background: "#fff", color: tok.input, fontWeight: 600, outline: "none", boxSizing: "border-box" }}
+                                background: linkedRevenue ? "#eeeae6" : "#fff", color: tok.input, fontWeight: 600, outline: "none", boxSizing: "border-box" }}
                               onFocus={(e) => { e.target.style.borderColor = tok.hdr; e.target.style.boxShadow = `0 0 0 3px ${tok.hdr}22`; }}
                               onBlur={(e) => { e.target.style.borderColor = tok.border; e.target.style.boxShadow = "none"; }} />
                           </td>
@@ -5125,7 +5148,7 @@ const AddDataWizard = ({
         const budgetSeries = bsChartSeries(docs,allMonths,chartLine.path,"budget");
         const storageKey = `bs:${chartLine.path.join(".")}`;
         return (
-          <SimpleTrendChartModal
+          <SimpleTrendChartModal fy={fy}
             title={`${chartLine.name} — Balance Sheet trend`}
             subtitle={`FY ${fyLabel(fy.startYear, fy.startMonth)} · Actual vs Budget`}
             labels={labels} periodKeys={allMonths.map(m=>m.key)} forecast={bsChartSeries(docs,allMonths,chartLine.path,"forecast")}
@@ -5211,7 +5234,9 @@ const FinancialPerformance = ({businessId:selectedBusinessId} = {}) => {
   activeBusinessRef.current=user?.uid || null;
   const [userProfile, setUserProfile] = useState(null);
   const [fyStartMonth, setFyStartMonth] = useState(0);
-  const [docs, setDocsState] = useState({});
+  const [storedDocs, setDocsState] = useState({});
+  const commercialForecast=useCommercialForecast(user?.uid);
+  const docs=useMemo(()=>commercialForecastDocs(storedDocs,commercialForecast.pipeline,commercialForecast.meta),[storedDocs,commercialForecast.pipeline,commercialForecast.meta]);
   const liveDocs = useRef({});
   const setDocs = useCallback(next => { liveDocs.current = typeof next === "function" ? next(liveDocs.current) : next; setDocsState(liveDocs.current); }, []);
   const [meta, setMetaState] = useState({ kpis: {}, custom: [], hiddenTabs: [], hiddenKpis: [], loans: [] });
@@ -5232,7 +5257,8 @@ const FinancialPerformance = ({businessId:selectedBusinessId} = {}) => {
   const [viewingSMEName, setViewingSMEName] = useState("");
   const [viewOrigin, setViewOrigin] = useState("investor");
 
-  const [activeTabId, setActiveTabId] = useState(TAB_DEFS[0].id);
+  const [activeTabId, setActiveTabId] = usePerformanceSection("financial-performance")
+  useEffect(() => {  setFilters({ category: "all", kpi: "all", units: "all", frequency: "all", status: "all" }); setSortConfig({ key: null, direction: "asc" });  }, [activeTabId]);
   const [period, setPeriod] = useState("this_month");
   const [dateRange,setDateRange] = useState(null);
 
@@ -5434,6 +5460,7 @@ const FinancialPerformance = ({businessId:selectedBusinessId} = {}) => {
 
   const saveKpiField = async ({ kpi, which, raw, periodKey }) => {
     which=financialValueType(periodKey,which);
+    if(which==='forecast'&&kpi.field?.src==='pnl'&&kpi.field?.a==='sales')throw new Error('Revenue forecast is linked to Commercial Risk-Adjusted Pipeline Value. Update it in Commercial Performance.');
     if(!["actual","budget","forecast"].includes(which)||!Number.isFinite(+bucketWindow(periodKey)[0]))throw new Error("Choose a valid reporting period.");
     if(which==="forecast" && !isFutureBucket(periodKey))throw new Error("Forecast entry is only available for future periods.");
     const freq = kpi.frequency || "Monthly";
@@ -5467,6 +5494,7 @@ const FinancialPerformance = ({businessId:selectedBusinessId} = {}) => {
 
       updates.forEach(({ kpi, which, raw, periodKey }) => {
         which=financialValueType(periodKey,which);
+        if(which==='forecast'&&kpi.field?.src==='pnl'&&kpi.field?.a==='sales')return; // Source-linked revenue must not be AI-generated or manually overwritten.
         if(!Number.isFinite(+bucketWindow(periodKey)[0]) || which==="forecast" && !isFutureBucket(periodKey))throw new Error("Choose a valid future forecast period.");
         if (!["actual","budget","forecast"].includes(which)) throw new Error("Invalid value type");
         if (raw !== "" && raw !== null && raw !== undefined && parseNum(raw) === null) throw new Error("Enter a finite number.");
@@ -5677,7 +5705,7 @@ const FinancialPerformance = ({businessId:selectedBusinessId} = {}) => {
     }));
   }, [docs, meta, fy]);
 
-  const visibleTabs = useMemo(() => tabs.filter((t) => !(meta.hiddenTabs || []).includes(t.id)), [tabs, meta.hiddenTabs]);
+  const visibleTabs = useMemo(() => tabs.filter((t) => t.id === activeTabId || !(meta.hiddenTabs || []).includes(t.id)), [tabs, meta.hiddenTabs, activeTabId]);
 
   useEffect(() => {
     if (!visibleTabs.length) return;
@@ -5808,6 +5836,9 @@ const FinancialPerformance = ({businessId:selectedBusinessId} = {}) => {
         </div>
       )}
 
+      <p style={{fontSize:12,color:T.muted,margin:'0 0 16px'}} role={commercialForecast.error?'alert':undefined}>
+        {commercialForecast.error?`Commercial forecast unavailable: ${commercialForecast.error}`:commercialForecast.loading?'Loading Commercial revenue forecast…':'Future revenue forecasts use the dated monthly Risk-Adjusted Pipeline Value from Commercial Performance. Budget is unchanged. Missing source months remain blank.'}
+      </p>
       {notification && (
         <div style={{ padding: "12px 16px", borderRadius: "10px", marginBottom: "16px", fontSize: "14px",
           display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -5822,7 +5853,7 @@ const FinancialPerformance = ({businessId:selectedBusinessId} = {}) => {
       )}
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px", flexWrap: "wrap", gap: "12px" }}>
-        <h1 style={{ color: T.accent, fontSize: "27px", fontWeight: 650, margin: 0, letterSpacing: "-0.5px" }}>Financial Performance</h1>
+        <h1 style={{ color: T.accent, fontSize: "27px", fontWeight: 650, margin: 0, letterSpacing: "-0.5px" }}>{activeTab?.id === "summary" ? "Overview" : activeTab?.name}</h1>
         <button onClick={() => setShowAbout((v) => !v)} style={btnQuiet}>
           {showAbout ? "See less" : "See more"} {showAbout ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
         </button>
@@ -5856,39 +5887,11 @@ const FinancialPerformance = ({businessId:selectedBusinessId} = {}) => {
         </div>
       )}
 
-      <div style={{ display: "flex", gap: "2px", borderBottom: `1px solid ${T.lineStrong}`, marginBottom: "18px", flexWrap: "wrap", alignItems: "center" }}>
-        {visibleTabs.map((tab) => {
-          const on = tab.id === activeTab?.id;
-          const counts = tab.categories.flatMap((c) => c.kpis || []).reduce((acc, k) => {
-            const key = getStatus(k, period, fy).key; acc[key] = (acc[key] || 0) + 1; return acc;
-          }, {});
-          return (
-            <button key={tab.id} onClick={() => { setActiveTabId(tab.id); clearFilters(); }}
-              style={{ padding: "12px 20px", background: "none", border: "none", cursor: "pointer", fontSize: "14.5px",
-                fontWeight: on ? 600 : 500, color: on ? T.accent : T.body,
-                borderBottom: on ? `2px solid ${T.accent}` : "2px solid transparent",
-                display: "flex", alignItems: "center", gap: "9px", fontFamily: "inherit", marginBottom: "-1px" }}>
-              {tab.name}
-              <span style={{ display: "inline-flex", gap: "4px" }}>
-                {counts.red > 0 && <span style={{ fontSize: "11px", padding: "1px 7px", borderRadius: "999px", background: T.redBg, color: T.red, fontWeight: 700 }}>{counts.red}</span>}
-                {counts.amber > 0 && <span style={{ fontSize: "11px", padding: "1px 7px", borderRadius: "999px", background: T.amberBg, color: T.amber, fontWeight: 700 }}>{counts.amber}</span>}
-              </span>
-            </button>
-          );
-        })}
-        {!isInvestorView && (
-          <button onClick={() => setManageTabs(true)} style={{ ...btnQuiet, marginLeft: "auto", marginBottom: "4px", padding: "6px 12px", fontSize: "12.5px", color: T.muted }}>
-            <Settings2 size={13} /> Tabs & Categories
-          </button>
-        )}
-        <button onClick={() => setShowReport(true)} style={{ ...btnGhost, marginLeft: "4px", marginBottom: "4px", padding: "6px 14px", fontSize: "12.5px" }}>
-          <FileText size={13} /> Download Report
-        </button>
-      </div>
+      
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap", marginBottom: "14px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-          <h3 style={{ margin: 0, fontSize: "15.5px", fontWeight: 600, color: T.accent }}>{activeTab?.name}</h3>
+          
           {isKpiTableTab && (
             <>
               <span style={{ fontSize: "12.5px", color: T.muted }}>{rows.length} of {allRows.length} KPIs</span>
@@ -5932,7 +5935,7 @@ const FinancialPerformance = ({businessId:selectedBusinessId} = {}) => {
             <ArrowUpDown size={14} /> Order categories
           </button>}
           <button onClick={() => setShowSpreadsheet(true)} style={btnGhost}><FileSpreadsheet size={14} /> Spreadsheet</button>
-          {!isInvestorView && <button onClick={() => setAddFlow("choose")} style={btnPrimary}><Plus size={14} /> Add Data</button>}
+          {!isInvestorView && <button onClick={() => setAddFlow("choose")} style={btnPrimary}><Plus size={14} /> Add Data/KPI</button>}
         </div>
       </div>
 

@@ -179,3 +179,26 @@
 .dt-cascade-overview .dt-chart-context { color:#645044; font-size:10px; }
 .dt-cascade-toolbar { display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap; padding:10px 18px 0; font-size:11px; color:#8a796e; }
 .dt-cascade-toolbar button { font:inherit; font-size:11px; color:#654236; border:1px solid #ded4cb; border-radius:5px; background:#faf7f3; padding:4px 8px; cursor:pointer; }
+
+/* Hierarchy exploration and separated detailed rows. */
+.dt-large-drill-chart {max-width:1100px;margin:24px auto 32px;}
+.dt-large-drill-chart .dt-compact-chart {max-width:none;width:100%;}
+.dt-large-drill-chart .dt-compact-plot {max-height:560px;}
+.dt-large-drill-chart svg {width:100%;max-height:540px;min-height:260px;}
+.dt-level-section {margin:28px 0 38px;padding:22px 0 0;border-top:1px solid #e5dcd5;}
+.dt-level-section h4 {font-size:13px;font-weight:600;color:#76665d;margin:0 0 18px;}
+.dt-detailed-row {display:grid;gap:28px;align-items:start;}
+.dt-detailed-row-three {grid-template-columns:repeat(3,minmax(0,1fr));}
+.dt-detailed-row-two {grid-template-columns:repeat(2,minmax(0,1fr));}
+.dt-detailed-row .dt-compact-chart {max-width:none;width:100%;margin:0;}
+.dt-delivery-summary {margin:24px 0 32px;padding:22px;border:1px solid #e5dcd5;border-radius:14px;background:white;}
+.dt-delivery-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0;}
+.dt-delivery-metrics article {padding:14px;background:#f7f4f1;border-radius:9px;}
+.dt-delivery-metrics strong {display:block;font-size:24px;margin-top:9px;}
+.dt-delivery-metrics small {display:block;color:#77675d;line-height:1.5;}
+@media(max-width:1050px){.dt-detailed-row-three {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:700px){.dt-detailed-row-three,.dt-detailed-row-two,.dt-delivery-metrics {grid-template-columns:1fr;}.dt-detailed-row {gap:24px;}}
+
+.dt-downtime-scope-line {flex-wrap:nowrap;overflow-x:auto;align-items:flex-end;padding-bottom:3px;}
+.dt-downtime-scope-line .dt-field {flex:1 0 115px;max-width:200px;}
+.dt-downtime-scope-line > .dt-date-range {margin-left:0;}

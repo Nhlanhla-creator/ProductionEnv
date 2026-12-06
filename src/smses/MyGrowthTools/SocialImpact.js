@@ -1,5 +1,9 @@
 "use client";
 
+import ChartPeriodFilters from './shared/ChartPeriodFilters';
+
+import usePerformanceSection from "../../hooks/usePerformanceSection";
+
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Bar, Line, Pie, Doughnut, Chart } from "react-chartjs-2";
@@ -1457,7 +1461,9 @@ const baseChartType = (types) => {
   return "scatter";
 };
 
-const TrendChartModal = ({ kpi, period, fy, onClose, onSaveNote, onSaveChart, readOnly }) => {
+const TrendChartModal = ({ kpi, period: initialPeriod, fy, onClose, onSaveNote, onSaveChart, readOnly }) => {
+  const [period,setPeriod]=useState(initialPeriod);
+  useEffect(()=>{setPeriod(initialPeriod);},[initialPeriod,kpi.id]);
   const [noteText, setNoteText] = useState("");
   const [noteState, setNoteState] = useState("idle");
   const [showCustomise, setShowCustomise] = useState(false);
@@ -1590,6 +1596,8 @@ const TrendChartModal = ({ kpi, period, fy, onClose, onSaveNote, onSaveChart, re
         <button onClick={onClose} style={btnPrimary}>Close</button>
       </>}>
 
+      <ChartPeriodFilters periods={PERIODS} period={period} onChange={setPeriod} hasCustomRange={!!fy.range}/>
+
       {showCustomise && (
         <div style={{ ...cardS, marginBottom: "14px", background: T.panel }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "12px" }}>
@@ -1637,7 +1645,7 @@ const TrendChartModal = ({ kpi, period, fy, onClose, onSaveNote, onSaveChart, re
             {key("Budget", swatchFor(prefs.budgetType, prefs.budgetColor))}
             {key("Actual", swatchFor(prefs.actualType, prefs.actualColor))}
             <span style={{ width: 1, height: 14, background: T.lineSoft }} aria-hidden="true" />
-            {key("Favourable", dot(T.green, true))}{key("Unfavourable", dot(T.red, true))}
+            {key("Forecast (Favourable)", dot(T.green, true))}{key("Forecast (Unfavourable)", dot(T.red, true))}
           </div>
         </div>
         <div style={{ paddingLeft: 88, paddingRight: 12, fontSize: 11, fontWeight: 600, color: T.muted, marginBottom: 2 }}>
@@ -3007,7 +3015,7 @@ const EnvironmentalDashboard = ({ user, isInvestorView, onSaved }) => {
           <button onClick={() => { window.location.href = "/raps-actions"; }} style={btnGhost}>
             <ClipboardList size={14} /> Performance Overview <ExternalLink size={11} />
           </button>
-          {!isInvestorView && <button onClick={() => setAddFlow("choose")} style={btnPrimary}><Plus size={14} /> Add KPI/Data</button>}
+          {!isInvestorView && <button onClick={() => setAddFlow("choose")} style={btnPrimary}><Plus size={14} /> Add Data/KPI</button>}
         </div>
       </div>
 
@@ -3810,7 +3818,7 @@ const GovernanceTab = ({ userData, isInvestorView }) => {
   return (
     <div>
       <KPITable 
-        title="Governance" 
+        title="" 
         categories={govCategories} 
         data={userData || {}} 
         isInvestorView={isInvestorView}
@@ -4086,8 +4094,9 @@ const SocialTab = ({
 const { SocialTab, GovernanceTab } = LegacyEsgSections;
 
 const ESG = () => {
-  const [activeMainTab, setActiveMainTab] = useState("environmental")
+  const [activeMainTab] = usePerformanceSection("esg-performance")
   const [activeSubTab, setActiveSubTab] = useState("workforce-demographics")
+  useEffect(()=>{if(activeMainTab==="social")setActiveSubTab("workforce-demographics");},[activeMainTab]);
   const [currentUser, setCurrentUser] = useState(null)
   const [isInvestorView, setIsInvestorView] = useState(false)
   const [viewingSMEId, setViewingSMEId] = useState(null)
@@ -4178,11 +4187,7 @@ const ESG = () => {
 
   const getContentStyles = () => ({ width: "100%", marginLeft: "0", minHeight: "100vh", transition: "padding 0.3s ease", boxSizing: "border-box" })
 
-  const mainTabs = [
-    { id: "environmental", label: "Environmental" },
-    { id: "social", label: "Social" },
-    { id: "governance", label: "Governance" },
-  ]
+  
 
   return (
     <div style={{ display: "flex", minHeight: "100vh", background: T.bg }}>
@@ -4203,7 +4208,7 @@ const ESG = () => {
 
         <div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-            <h1 style={{ color: T.accent, fontSize: "32px", fontWeight: "700", margin: 0, letterSpacing: "-0.5px" }}>ESG Impact</h1>
+            <h1 style={{ color: T.accent, fontSize: "32px", fontWeight: "700", margin: 0, letterSpacing: "-0.5px" }}>{{environmental:"Environmental",social:"Social",governance:"Governance"}[activeMainTab]}</h1>
             <button onClick={() => setShowFullDescription(!showFullDescription)} style={btnQuiet}>{showFullDescription ? "See less" : "See more about dashboard"}</button>
           </div>
 
@@ -4243,13 +4248,7 @@ const ESG = () => {
             </div>
           )}
 
-          <div style={{ display: "flex", gap: "2px", borderBottom: `1px solid ${T.lineStrong}`, marginBottom: "20px", flexWrap: "wrap", alignItems: "center" }}>
-            {mainTabs.map((tab) => (
-              <button key={tab.id} onClick={() => { setActiveMainTab(tab.id); if (tab.id === "social") setActiveSubTab("workforce-demographics") }} style={{ padding: "12px 24px", background: "none", border: "none", cursor: "pointer", fontSize: "15px", fontWeight: activeMainTab === tab.id ? 600 : 500, color: activeMainTab === tab.id ? T.accent : T.body, borderBottom: activeMainTab === tab.id ? `2px solid ${T.accent}` : "2px solid transparent", fontFamily: "inherit", marginBottom: "-1px" }}>
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          
 
           {activeMainTab === "environmental" && <EnvironmentalDashboard user={currentUser} isInvestorView={isInvestorView}
             onSaved={patch => setUserData(previous => ({ ...previous, ...patch }))} />}

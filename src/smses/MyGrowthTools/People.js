@@ -1,5 +1,9 @@
 "use client";
 
+import ChartPeriodFilters from './shared/ChartPeriodFilters';
+
+import usePerformanceSection from "../../hooks/usePerformanceSection";
+
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Chart, Pie } from "react-chartjs-2";
@@ -844,7 +848,9 @@ const baseChartType = (types) => {
 };
 
 const CategoryTimelineModal = ({kpi,period,fy,onClose}) => <Modal title={kpi.name} onClose={onClose} footer={<button style={btnGhost} onClick={onClose}>Close</button>}><p>Category history</p><table style={{width:"100%"}}><thead><tr><th>Month</th><th>Target</th><th>Actual</th></tr></thead><tbody>{rangeRows(kpi,...periodWindow(period,fy)).map(row=><tr key={row.key}><td>{row.label}</td><td>{fmtValue(row.budget,kpi)}</td><td>{fmtValue(row.actual,kpi)}</td></tr>)}</tbody></table></Modal>;
-const TrendChartModal = ({ kpi, period, fy, onClose, onSaveNote, onSaveChart, readOnly }) => {
+const TrendChartModal = ({ kpi, period: initialPeriod, fy, onClose, onSaveNote, onSaveChart, readOnly }) => {
+  const [period,setPeriod]=useState(initialPeriod);
+  useEffect(()=>{setPeriod(initialPeriod);},[initialPeriod,kpi.id]);
   const [noteText, setNoteText] = useState("");
   const [noteState, setNoteState] = useState("idle");
   const [showCustomise, setShowCustomise] = useState(false);
@@ -963,6 +969,8 @@ const TrendChartModal = ({ kpi, period, fy, onClose, onSaveNote, onSaveChart, re
         <button onClick={onClose} style={btnPrimary}>Close</button>
       </>}>
 
+      <ChartPeriodFilters periods={PERIODS} period={period} onChange={setPeriod} hasCustomRange={!!fy.range}/>
+
       {showCustomise && (
         <div style={{ ...cardS, marginBottom: "14px", background: T.panel }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "12px" }}>
@@ -1012,7 +1020,7 @@ const TrendChartModal = ({ kpi, period, fy, onClose, onSaveNote, onSaveChart, re
             {key("Target", swatchFor(prefs.budgetType, prefs.budgetColor))}
             {key("Actual", swatchFor(prefs.actualType, prefs.actualColor))}
             <span style={{ width: 1, height: 14, background: T.lineSoft }} aria-hidden="true" />
-            {key("Favourable", dot(T.green, true))}{key("Unfavourable", dot(T.red, true))}
+            {key("Forecast (Favourable)", dot(T.green, true))}{key("Forecast (Unfavourable)", dot(T.red, true))}
           </div>
         </div>
         <div style={{ paddingLeft: 88, paddingRight: 12, fontSize: 11, fontWeight: 600, color: T.muted, marginBottom: 2 }}>
@@ -4033,7 +4041,8 @@ const PeoplePerformance = () => {
   const [viewingSMEName, setViewingSMEName] = useState("");
   const [viewOrigin, setViewOrigin] = useState("investor");
 
-  const [activeTabId, setActiveTabId] = useState(TAB_DEFS[0].id);
+  const [activeTabId, setActiveTabId] = usePerformanceSection("people-performance")
+  useEffect(() => {  setFilters({ category: "all", kpi: "all", units: "all", status: "all" }); setSortConfig({ key: null, direction: "asc" });  }, [activeTabId]);
   const [period, setPeriod] = useState("this_month");
 
   const [filters, setFilters] = useState({ category: "all", kpi: "all", units: "all", status: "all" });
@@ -4298,7 +4307,7 @@ const PeoplePerformance = () => {
     }));
   }, [docs, meta, fy]);
 
-  const visibleTabs = useMemo(() => tabs.filter((t) => !(meta.hiddenTabs || []).includes(t.id)), [tabs, meta.hiddenTabs]);
+  const visibleTabs = useMemo(() => tabs.filter((t) => t.id === activeTabId || !(meta.hiddenTabs || []).includes(t.id)), [tabs, meta.hiddenTabs, activeTabId]);
 
   useEffect(() => {
     if (!visibleTabs.length) return;
@@ -4436,7 +4445,7 @@ const PeoplePerformance = () => {
       )}
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px", flexWrap: "wrap", gap: "12px" }}>
-        <h1 style={{ color: T.accent, fontSize: "27px", fontWeight: 650, margin: 0, letterSpacing: "-0.5px" }}>People Overview</h1>
+        <h1 style={{ color: T.accent, fontSize: "27px", fontWeight: 650, margin: 0, letterSpacing: "-0.5px" }}>{activeTab?.id === "summary" ? "Overview" : activeTab?.name}</h1>
         <button onClick={() => setShowAbout((v) => !v)} style={btnQuiet}>
           {showAbout ? "See less" : "See more"} {showAbout ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
         </button>
@@ -4470,41 +4479,11 @@ const PeoplePerformance = () => {
         </div>
       )}
 
-      <div style={{ display: "flex", gap: "2px", borderBottom: `1px solid ${T.lineStrong}`, marginBottom: "18px", flexWrap: "wrap", alignItems: "center" }}>
-        {visibleTabs.map((tab) => {
-          const on = tab.id === activeTab?.id;
-          const counts = tab.categories.flatMap((c) => c.kpis || []).reduce((acc, k) => {
-            const key = getStatus(k, period, fy).key; acc[key] = (acc[key] || 0) + 1; return acc;
-          }, {});
-          return (
-            <button key={tab.id} onClick={() => { setActiveTabId(tab.id); clearFilters(); }}
-              style={{ padding: "12px 20px", background: "none", border: "none", cursor: "pointer", fontSize: "14.5px",
-                fontWeight: on ? 600 : 500, color: on ? T.accent : T.body,
-                borderBottom: on ? `2px solid ${T.accent}` : "2px solid transparent",
-                display: "flex", alignItems: "center", gap: "9px", fontFamily: "inherit", marginBottom: "-1px" }}>
-              {tab.name}
-              <span style={{ display: "inline-flex", gap: "4px" }}>
-                {counts.red > 0 && <span style={{ fontSize: "11px", padding: "1px 7px", borderRadius: "999px", background: T.redBg, color: T.red, fontWeight: 700 }}>{counts.red}</span>}
-                {counts.amber > 0 && <span style={{ fontSize: "11px", padding: "1px 7px", borderRadius: "999px", background: T.amberBg, color: T.amber, fontWeight: 700 }}>{counts.amber}</span>}
-              </span>
-            </button>
-          );
-        })}
-        {!isInvestorView && (
-          <button onClick={() => setManageTabs(true)} title="Show or hide dashboard tabs"
-            style={{ ...btnQuiet, marginLeft: "auto", marginBottom: "4px", padding: "6px 12px", fontSize: "12.5px", color: T.muted }}>
-            <Settings2 size={13} /> Manage Tabs
-          </button>
-        )}
-        <button onClick={() => setShowReport(true)} title="Generate a Word report"
-          style={{ ...btnGhost, marginLeft: "4px", marginBottom: "4px", padding: "6px 14px", fontSize: "12.5px" }}>
-          <FileText size={13} /> Download Report
-        </button>
-      </div>
+      
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap", marginBottom: "14px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-          <h3 style={{ margin: 0, fontSize: "15.5px", fontWeight: 600, color: T.accent }}>{activeTab?.name}</h3>
+          
           {isKpiTableTab && (
             <>
               <span style={{ fontSize: "12.5px", color: T.muted }}>{rows.length} of {allRows.length} KPIs</span>
@@ -4549,7 +4528,7 @@ const PeoplePerformance = () => {
           <button onClick={() => { window.location.href = "/raps-actions"; }} style={btnGhost}>
             <ClipboardList size={14} /> People Performance <ExternalLink size={11} />
           </button>
-          {!isInvestorView && <button onClick={() => setAddFlow("choose")} style={btnPrimary}><Plus size={14} /> Add Data</button>}
+          {!isInvestorView && <button onClick={() => setAddFlow("choose")} style={btnPrimary}><Plus size={14} /> Add Data/KPI</button>}
         </div>
       </div>
 

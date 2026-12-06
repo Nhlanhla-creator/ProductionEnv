@@ -1,4 +1,5 @@
 "use client"
+import {getProfileOwnerId} from '../../utils/profile-context';
 import { useEffect,useState } from 'react';
 import { useLocation,useNavigate } from 'react-router-dom';
 import { auth } from '../../firebaseConfig';
@@ -28,12 +29,21 @@ export default function DigitalTwinHome({initialActive=null}) {
   const [user,setUser]=useState(null),[authReady,setAuthReady]=useState(false),[tenant,setTenant]=useState(null),[error,setError]=useState('');
   const [correction,setCorrection]=useState(null),[eventLoading,setEventLoading]=useState(false);
   const query=new URLSearchParams(location.search),assetId=query.get('assetId')||'',eventId=query.get('eventId')||'';
-  useEffect(()=>auth.onAuthStateChanged(u=>{setUser(u);setAuthReady(true);setTenant(null);setError('');}),[]);
+  useEffect(()=>{
+    let active=true,generation=0;
+    const stop=auth.onAuthStateChanged(async u=>{
+      const request=++generation;setAuthReady(false);setUser(null);setTenant(null);setError('');
+      try{if(u){const viewer=sessionStorage.getItem('investorViewMode')==='true'?sessionStorage.getItem('viewingSMEId'):null;const uid=viewer||await getProfileOwnerId()||u.uid;if(active&&request===generation)setUser({uid,email:u.email,displayName:u.displayName});}}
+      catch(e){if(active&&request===generation)setError(e.message);}
+      finally{if(active&&request===generation)setAuthReady(true);}
+    });
+    return()=>{active=false;generation++;stop();};
+  },[]);
   useEffect(()=>{let live=true;if(user?.uid)getTenant(user.uid).then(t=>{if(live)setTenant(t);}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[user?.uid]);
   useEffect(()=>{let live=true;setCorrection(null);setEventLoading(!!eventId&&view==='capture');if(user?.uid&&eventId&&view==='capture')getDowntimeEvent(user.uid,eventId).then(e=>{if(live){if(!e)throw new Error('Downtime event not found.');setCorrection(e);}}).catch(e=>{if(live)setError(e.message);}).finally(()=>{if(live)setEventLoading(false);});return()=>{live=false;};},[user?.uid,eventId,view]);
   const go=(key,context={})=>{setError('');navigate(twinPath(key,context));};
   if(!authReady)return <div className="dt-empty">Loading your account…</div>;
-  if(!user)return <div className="dt-notice">Sign in to open Setup and Operations.</div>;
+  if(!user)return <div className="dt-notice" role={error?"alert":undefined}>{error||"Sign in to open Setup and Operations."}</div>;
   const id=user.uid,back=()=>go(['assets','groups','setup'].includes(view)?'assetSetup':'setupHome');
   const edit=correction&&(correction.eventId||correction.id)===eventId?correction:null;
   let content;

@@ -16,6 +16,10 @@ if (positionals.length !== 1 || (options['hosting-target'] && !options['firebase
   throw new Error('Usage: node scripts/prerender-public.mjs <build-dir> [--firebase-config firebase.json] [--hosting-target TARGET]');
 }
 
+const ROUTE_TIMEOUT_MS = 20_000;
+const READY_TIMEOUT_MS = 8_000;
+const LAUNCH_TIMEOUT_MS = 60_000;
+
 const output = resolve(positionals[0]);
 const appShellFile = '__spa-shell.html';
 const source = await readFile(resolve(output, 'index.html'), 'utf8');
@@ -92,7 +96,10 @@ async function capture(page, origin, route) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const main = process.env.PUBLIC_ROOT_SELECTOR || '#root';
-  const response = await page.goto(origin + route.path, { waitUntil: 'domcontentloaded' });
+  const response = await page.goto(origin + route.path, {
+    waitUntil: 'domcontentloaded',
+    timeout: ROUTE_TIMEOUT_MS,
+  });
   if (!response?.ok() || new URL(page.url()).pathname !== route.path) {
     throw new Error(`${route.path} did not load directly as a public page`);
   }
@@ -105,7 +112,7 @@ async function capture(page, origin, route) {
       const normalize = text => text.replace(/\s+/g, ' ').trim().toLowerCase();
       if (headings?.length !== 1 || normalize(headings[0].innerText) !== normalize(heading)) return false;
       return requiredText.every(text => normalize(root.innerText).includes(normalize(text)));
-    }, { main, heading: route.heading, requiredText: route.requiredText }, { timeout: 15_000 });
+    }, { main, heading: route.heading, requiredText: route.requiredText }, { timeout: READY_TIMEOUT_MS });
   } catch {
     const actual = await page.locator(`${main} h1`).allTextContents();
     throw new Error(`${route.path} expected one H1 (“${route.heading}”) and all required copy. Found H1: ${JSON.stringify(actual)}.` +
@@ -207,23 +214,33 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 const snapshots = new Map();
 let browser;
 try {
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE || undefined });
+  browser = await Promise.race([
+    chromium.launch({
+      executablePath: process.env.CHROMIUM_EXECUTABLE || undefined,
+      args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
+      timeout: LAUNCH_TIMEOUT_MS,
+    }),
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`Chromium launch timed out after ${LAUNCH_TIMEOUT_MS}ms`)), LAUNCH_TIMEOUT_MS)
+    ),
+  ]);
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  await context.route('**/*', async request => {
+    if (new URL(request.request().url()).origin === origin) {
+      await request.continue();
+    } else if (request.request().resourceType() === 'image') {
+      await request.fulfill({ contentType: 'image/gif', body: placeholder });
+    } else {
+      await request.abort();
+    }
+  });
   for (const route of publicRoutes) {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+    const page = await context.newPage();
     try {
-      await context.route('**/*', async request => {
-        if (new URL(request.request().url()).origin === origin) {
-          await request.continue();
-        } else if (request.request().resourceType() === 'image') {
-          await request.fulfill({ contentType: 'image/gif', body: placeholder });
-        } else {
-          await request.abort();
-        }
-      });
-      snapshots.set(route.file, await capture(await context.newPage(), origin, route));
+      snapshots.set(route.file, await capture(page, origin, route));
       console.log(`Rendered ${route.path}`);
     } finally {
-      await context.close();
+      await page.close();
     }
   }
 } finally {

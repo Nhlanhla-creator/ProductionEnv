@@ -1,3 +1,4 @@
+import {performanceSections, performanceSectionRoute} from "./performanceSections"
 // File: src/config/menuConfig.js
 import {
   Home,
@@ -730,6 +731,12 @@ export const smeMenuItems = [
         label: "Financial Performance",
         icon: <PieChart size={16} />,
         route: "/FinancialPerformance",
+        hasSubmenu: true,
+        subItems: performanceSections["financial-performance"].sections.map((section,index)=>({
+          id: `financial-performance-${section.id}`, label:section.label, icon:<PieChart size={16}/>,
+          route:performanceSectionRoute("financial-performance",section.id),
+          ...(index===0?{defaultRoute:performanceSections["financial-performance"].route}:{}),
+        })),
       },
       {
         id: "operational-performance", label: "Operations Performance", icon: <Activity size={16} />,
@@ -747,6 +754,12 @@ export const smeMenuItems = [
         label: "People Performance",
         icon: <Users size={16} />,
         route: "/People",
+        hasSubmenu: true,
+        subItems: performanceSections["people-performance"].sections.map((section,index)=>({
+          id: `people-performance-${section.id}`, label:section.label, icon:<Users size={16}/>,
+          route:performanceSectionRoute("people-performance",section.id),
+          ...(index===0?{defaultRoute:performanceSections["people-performance"].route}:{}),
+        })),
       },
       // ─── ESG Performance ────────────────────────────────────────────────
       {
@@ -754,6 +767,12 @@ export const smeMenuItems = [
         label: "ESG Performance",
         icon: <Globe size={16} />,
         route: "/SocialImpact",
+        hasSubmenu: true,
+        subItems: performanceSections["esg-performance"].sections.map((section,index)=>({
+          id: `esg-performance-${section.id}`, label:section.label, icon:<Globe size={16}/>,
+          route:performanceSectionRoute("esg-performance",section.id),
+          ...(index===0?{defaultRoute:performanceSections["esg-performance"].route}:{}),
+        })),
       },
       // ─── Commercial Performance ─────────────────────────────────────────
       {
@@ -761,6 +780,12 @@ export const smeMenuItems = [
         label: "Commercial Performance",
         icon: <BarChart size={16} />,
         route: "/MarketingSales",
+        hasSubmenu: true,
+        subItems: performanceSections["commercial-performance"].sections.map((section,index)=>({
+          id: `commercial-performance-${section.id}`, label:section.label, icon:<BarChart size={16}/>,
+          route:performanceSectionRoute("commercial-performance",section.id),
+          ...(index===0?{defaultRoute:performanceSections["commercial-performance"].route}:{}),
+        })),
       },
     ],
   },

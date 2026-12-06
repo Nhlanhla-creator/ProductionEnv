@@ -1,3 +1,4 @@
+import {performanceSections} from "../config/performanceSections"
 export const SME_OBJECTIVE_VIEW_EVENT = "sme-objective-view-change"
 export const SME_OBJECTIVE_VIEW_STORAGE_KEY = "sme-objective-show-everything"
 
@@ -551,7 +552,7 @@ export const filterMenuForObjective = (menuItems, objectiveId) => {
   const filterItems = (items) =>
     items.reduce((visible, item) => {
       const subItems = item.subItems
-        ? config.includeAllChildren.has(item.id)
+        ? (config.includeAllChildren.has(item.id) || (Object.hasOwn(performanceSections,item.id) && allowedIds.has(item.id)))
           ? item.subItems
           : filterItems(item.subItems)
         : undefined

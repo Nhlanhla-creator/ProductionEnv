@@ -151,17 +151,17 @@ export const CANONICAL_KPIS = [
   // ── Time & utilisation ──────────────────────────────────────────────
   createKpiDefinition({
     kpiId: "kpi.physical_availability",
-    version: 1,
+    version: 2,
     name: "Physical availability",
-    businessMeaning: "Share of scheduled time the asset or circuit was physically able to run.",
+    businessMeaning: "Configured shift hours less Engineering downtime, divided by configured shift hours.",
     category: KPI_CATEGORY.TIME_UTILISATION,
     type: "ratio",
     unit: "percent",
     direction: KPI_DIRECTION.HIGHER_IS_BETTER,
     formula: { op: FORMULA_OPS.PERCENT, numerator: "available_time", denominator: "scheduled_time" },
     components: [
-      { id: "available_time", label: "Available time", unit: "hours" },
-      { id: "scheduled_time", label: "Scheduled time", unit: "hours" },
+      { id: "available_time", label: "Engineering hours (configured shifts − Engineering downtime)", unit: "hours" },
+      { id: "scheduled_time", label: "Configured shift hours", unit: "hours" },
     ],
     grain: { time: "shift", dimensions: ["asset", "activity", "service", "contract", "site", "company"] },
     aggregation: AGGREGATION_METHOD.RECOMPUTE,
@@ -172,17 +172,17 @@ export const CANONICAL_KPIS = [
 
   createKpiDefinition({
     kpiId: "kpi.utilisation",
-    version: 1,
+    version: 2,
     name: "Utilisation of available time",
-    businessMeaning: "Share of available time the asset actually spent operating.",
+    businessMeaning: "Engineering hours less Production downtime, divided by Engineering hours. Standby is not deducted.",
     category: KPI_CATEGORY.TIME_UTILISATION,
     type: "ratio",
     unit: "percent",
     direction: KPI_DIRECTION.HIGHER_IS_BETTER,
     formula: { op: FORMULA_OPS.PERCENT, numerator: "operating_time", denominator: "available_time" },
     components: [
-      { id: "operating_time", label: "Operating time", unit: "hours" },
-      { id: "available_time", label: "Available time", unit: "hours" },
+      { id: "operating_time", label: "Engineering hours − Production downtime", unit: "hours" },
+      { id: "available_time", label: "Engineering hours (configured shifts − Engineering downtime)", unit: "hours" },
     ],
     grain: { time: "shift", dimensions: ["asset", "activity", "service", "contract", "site", "company"] },
     aggregation: AGGREGATION_METHOD.RECOMPUTE,

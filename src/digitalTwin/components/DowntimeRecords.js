@@ -87,8 +87,8 @@ export default function DowntimeRecords({tenantId,initialAssetId='',initialRange
         {selectOptions('siteId','Site',scope.sites)}
         {selectOptions('groupId','Equipment group',scope.groups)}
         {selectOptions('assetId','Equipment',scope.assets)}
-        <button type="button" className="dt-button dt-button-small" onClick={reset}>Clear filters</button>
         <DowntimeDateRange from={filters.from} to={filters.to} onChange={range=>{setFilters(old=>({...old,...range}));resetTableSelection();}}/>
+        <button type="button" className="dt-button dt-button-small" onClick={reset}>Clear filters</button>
       </div>
     </section>
     {summary&&(loading&&!sampleRecords?<div className="dt-empty">Loading downtime charts…</div>:<DowntimeSummary scopeKey={JSON.stringify([tenantId,filters,!!sampleRecords,scopeReset])} scopeLabel={scope.scopeLabel} catalogue={catalogue} rows={report.rows} asOf={asOf}/>)}
