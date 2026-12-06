@@ -3,7 +3,6 @@
 import {getProfileOwnerId} from '../../utils/profile-context';
 import ChartPeriodFilters from './shared/ChartPeriodFilters';
 import useDeliveryData from '../../digitalTwin/hooks/useDeliveryData';
-import DeliverySummary from '../../digitalTwin/components/DeliverySummary';
 import {calculateDelivery,deliveryMetric,upgradeDeliveryKpis} from '../../digitalTwin/models/deliveryPerformance';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
@@ -2719,28 +2718,20 @@ const OperationalPerformance = ({ categoryId = null, embedded = false }) => {
 
   const fy = useMemo(() => ({ startMonth: fyStartMonth, startYear: fyStartYearOf(new Date(), fyStartMonth),range:dateRange,period }), [fyStartMonth,dateRange,period]);
 
-  const [deliveryScope,setDeliveryScope]=useState({siteId:'',groupId:'',assetId:''});
   const deliveryRange=periodWindow(period,fy);
-  const deliveryFrom=isoDate(deliveryRange[0]),deliveryTo=isoDate(deliveryRange[1]);
   const deliveryYears=Array.from({length:deliveryRange[1].getFullYear()-deliveryRange[0].getFullYear()+1},(_,i)=>deliveryRange[0].getFullYear()+i);
   const deliverySource=useDeliveryData(user?.uid,[fy.startYear-1,fy.startYear,fy.startYear+1,...deliveryYears]);
   const [deliveryAsOf,setDeliveryAsOf]=useState(Date.now());
   useEffect(()=>{const timer=setInterval(()=>setDeliveryAsOf(Date.now()),30000);return()=>clearInterval(timer);},[]);
-  useEffect(()=>{setDeliveryScope({siteId:'',groupId:'',assetId:''});},[user?.uid]);
   const displayStructure=useMemo(()=>{
     const cache=new Map();
-    const resolve=(from,to)=>{const key=`${isoDate(from)}:${isoDate(to)}`;if(!cache.has(key))cache.set(key,deliverySource.loading?null:calculateDelivery(deliverySource.data,{...deliveryScope,from:isoDate(from),to:isoDate(to)},deliveryAsOf));return cache.get(key);};
+    const resolve=(from,to)=>{const key=`${isoDate(from)}:${isoDate(to)}`;if(!cache.has(key))cache.set(key,deliverySource.loading?null:calculateDelivery(deliverySource.data,{from:isoDate(from),to:isoDate(to)},deliveryAsOf));return cache.get(key);};
     return (structure||[]).map(cat=>cat.id!=='delivery'?cat:{...cat,subCategories:cat.subCategories.map(sub=>({...sub,kpis:sub.kpis.map(k=>{
       const metric=deliveryMetric(k.name);if(!metric)return k;
       const formulas={availability:'(Configured shift hours − Engineering downtime) ÷ Configured shift hours × 100',utilisation:'(Engineering hours − Production downtime) ÷ Engineering hours × 100',production:'Sum of approved accepted output at the production boundary',outputPerRand:'Production volume ÷ Finance Cost of Sales'};
       return {...k,name:metric==='outputPerRand'?'Output per rand':k.name,units:metric==='production'?'t':metric==='outputPerRand'?'t/R':'%',direction:'higher',measured:formulas[metric],meaning:formulas[metric],source:'Linked Digital Twin / Finance source records',linkedRange:(from,to)=>resolve(from,to)?.[metric]??null};
     })}))});
-  },[structure,deliverySource.data,deliverySource.loading,deliverySource.error,deliveryScope,deliveryAsOf]);
-  const changeDeliveryFilters=next=>{
-    const {siteId='',groupId='',assetId=''}=next;setDeliveryScope({siteId,groupId,assetId});
-    if(next.resetDate){setDateRange(null);setPeriod('this_month');}
-    else if(next.from!==deliveryFrom||next.to!==deliveryTo){setDateRange({from:next.from,to:next.to});setPeriod('custom');}
-  };
+  },[structure,deliverySource.data,deliverySource.loading,deliverySource.error,deliveryAsOf]);
 
   const notify = (type, message) => {
     setNotification({ type, message: String(message) });
@@ -3003,24 +2994,6 @@ const OperationalPerformance = ({ categoryId = null, embedded = false }) => {
       )}
 
       <div style={{ display: "flex", gap: "2px", borderBottom: `1px solid ${T.lineStrong}`, marginBottom: "18px", flexWrap: "wrap", alignItems: "center" }}>
-        {!categoryId && visibleCategories.map((cat) => {
-          const on = cat.id === activeCategory?.id;
-          const counts = cat.subCategories.flatMap((s) => s.kpis).reduce((acc, k) => {
-            const key = getStatus(k, period, fy).key; acc[key] = (acc[key] || 0) + 1; return acc; }, {});
-          return (
-            <button key={cat.id} onClick={() => { setActiveCategoryId(cat.id); clearFilters(); }}
-              style={{ padding: "12px 20px", background: "none", border: "none", cursor: "pointer", fontSize: "14.5px",
-                fontWeight: on ? 600 : 500, color: on ? T.accent : T.body,
-                borderBottom: on ? `2px solid ${T.accent}` : "2px solid transparent",
-                display: "flex", alignItems: "center", gap: "9px", fontFamily: "inherit", marginBottom: "-1px" }}>
-              {cat.name}
-              <span style={{ display: "inline-flex", gap: "4px" }}>
-                {counts.red > 0 && <span style={{ fontSize: "11px", padding: "1px 7px", borderRadius: "999px", background: T.redBg, color: T.red, fontWeight: 700 }}>{counts.red}</span>}
-                {counts.amber > 0 && <span style={{ fontSize: "11px", padding: "1px 7px", borderRadius: "999px", background: T.amberBg, color: T.amber, fontWeight: 700 }}>{counts.amber}</span>}
-              </span>
-            </button>
-          );
-        })}
         {!isInvestorView && (
           <button onClick={() => setManageCats(true)} title="Order tabs, manage visibility or delete a category"
             style={{ ...btnQuiet, marginLeft: "auto", marginBottom: "4px", padding: "6px 12px", fontSize: "12.5px", color: T.muted }}>
@@ -3032,8 +3005,6 @@ const OperationalPerformance = ({ categoryId = null, embedded = false }) => {
           <FileText size={13} /> Download Report
         </button>
       </div>
-
-      {activeCategory?.id==='delivery'&&<DeliverySummary source={deliverySource} asOf={deliveryAsOf} filters={{...deliveryScope,from:deliveryFrom,to:deliveryTo}} onFiltersChange={changeDeliveryFilters}/>}
 
       {!activeCategory ? (
         <div style={{ ...cardS, textAlign: "center", padding: "50px 20px" }}>

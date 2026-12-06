@@ -6,7 +6,6 @@ import { auth } from '../../firebaseConfig';
 import { getTenant } from '../services/hierarchyService';
 import { getDowntimeEvent } from '../services/downtimeService';
 import { twinPath,twinView } from '../models/navigation';
-import DigitalTwinNavigation from './DigitalTwinNavigation';
 import AssetSetup from './AssetSetup';
 import EquipmentGroupManager from './EquipmentGroupManager';
 import ShiftSetup from './ShiftSetup';
@@ -66,5 +65,5 @@ export default function DigitalTwinHome({initialActive=null}) {
   else if(view==='setupHome')content=<div className="dt-heading"><div><h2>Setup</h2><p>Choose an item under Setup in the sidebar.</p></div></div>;
 
   else content=<><div className="dt-heading"><div><h2>{tenant?.displayName||'Your operations'}</h2><p>Set up the structure once, then capture downtime and monitor performance every day.</p></div></div><Cards rows={[["setupHome","Setup","Operating structure, Asset Setup and Team Setup."],["performance","Operations Performance","Supply Chain, Delivery, Safety and Downtime."]]} onPick={go}/></>;
-  return <div className="dt-workspace" style={{maxWidth:1500,margin:'0 auto'}}><DigitalTwinNavigation view={view}/>{error&&<div role="alert" className="dt-notice dt-notice-error">{error}</div>}{content}</div>;
+  return <div className="dt-workspace" style={{maxWidth:1500,margin:'0 auto'}}>{error&&<div role="alert" className="dt-notice dt-notice-error">{error}</div>}{content}</div>;
 }
