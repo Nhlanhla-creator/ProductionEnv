@@ -894,4 +894,5 @@ const AiDataGenModal = ({
   );
 };
 
+export { AiDataGenModal };
 export default AiDataGenModal;

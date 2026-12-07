@@ -28,7 +28,7 @@ import {
 import ChartDataLabels from "chartjs-plugin-datalabels";
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { isTestEnvironment } from "./shared/csvUploadUtils";
-import { AiDataGenModal } from "./shared/AiDataGenModal";
+import AiDataGenModal from "./shared/AiDataGenModal";
 import { getProfileOwnerId } from "../../utils/profile-context";
 
 ChartJS.register(
