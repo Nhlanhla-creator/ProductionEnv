@@ -77,10 +77,53 @@ export const T = {
 export const barColor = (s) =>
   s > 90 ? "#1B5E20" : s >= 81 ? "#4CAF50" : s >= 61 ? "#FF9800" : s >= 41 ? "#F44336" : "#B71C1C";
 
+const buyerReadCopy = (title, areaLabel) => {
+  const specific = {
+    "Compliance": "Compliance evidence helps procurement and supply-chain teams confirm that the supplier meets legal, regulatory and onboarding requirements before work is awarded.",
+    "Legitimacy": "Legitimacy evidence helps procurement and supply-chain teams judge whether the business presents a credible, reachable and established trading identity.",
+    "Leadership": "Leadership evidence helps procurement and supply-chain teams assess whether the people responsible for delivery are experienced, accountable and able to manage key-person risk.",
+    "Governance Strength": "Governance evidence helps procurement and supply-chain teams assess ownership clarity, escalation controls and whether the supplier can manage a contract responsibly.",
+    "Operational Strength": "Operational evidence helps procurement and supply-chain teams judge delivery capacity, continuity, safety, premises and the risk of disruption during a contract.",
+    "Capital Appeal": "Capital Appeal evidence helps procurement and supply-chain teams assess financial resilience, responsible management and the likelihood that the supplier can sustain delivery through the contract lifecycle.",
+    "BIG Score": "The BIG Score helps procurement and supply-chain teams judge overall supplier readiness across compliance, credibility, leadership, operations and financial resilience.",
+  };
+  return specific[title] || `Procurement and supply-chain teams use ${title} evidence to assess supplier eligibility, credibility and execution risk before onboarding or awarding work.`;
+};
+
+const capitalReadCopy = (title) => {
+  const specific = {
+    "Compliance": "Funders and investors use compliance evidence to confirm that the business is legally established, properly controlled and able to meet contractual or reporting obligations.",
+    "Legitimacy": "Funders and investors use legitimacy evidence to judge market credibility, third-party validation and whether the business has a trustworthy public and operating profile.",
+    "Leadership": "Funders and investors use leadership evidence to judge management capability, role coverage, experience and the strength of the team responsible for executing the growth plan.",
+    "Governance Strength": "Funders and investors use governance evidence to assess board oversight, accountability, ownership structure and the controls protecting invested capital.",
+    "Operational Strength": "Funders and investors use operational evidence to judge execution risk, continuity, capacity to scale and whether management can deliver the funded plan reliably.",
+    "Capital Appeal": "Funders and investors use Capital Appeal to assess financial strength, ESG responsibility, governance quality and the business's ability to protect and return capital.",
+    "BIG Score": "Funders and investors use the BIG Score as an overall view of fundability and risk across legal standing, credibility, leadership, operations and financial responsibility.",
+  };
+  return specific[title] || `Funders and investors use ${title} evidence to assess capital readiness, management credibility and the risk of supporting this business.`;
+};
+
 const STATE_STYLE = {
   counted: { dot: "#4CAF50", label: "Counted in full", text: "#2E7D32" },
+  valid: { dot: "#4CAF50", label: "Counted in full", text: "#2E7D32" },
+  verified: { dot: "#4CAF50", label: "Counted in full", text: "#2E7D32" },
+  captured: { dot: "#4CAF50", label: "Counted in full", text: "#2E7D32" },
+  unverifiable: { dot: "#4CAF50", label: "Counted in full", text: "#2E7D32" },
+  pending: { dot: "#90A4AE", label: "Uploaded — check pending", text: "#546E7A" },
   partial: { dot: "#FF9800", label: "Partly counted", text: "#EF6C00" },
-  missing: { dot: "#F44336", label: "Not captured", text: "#C62828" },
+  weak: { dot: "#FF9800", label: "Partly counted", text: "#EF6C00" },
+  questionable: { dot: "#FF9800", label: "Partly counted", text: "#EF6C00" },
+  missing: { dot: "#F44336", label: "Not provided", text: "#C62828" },
+  notCounting: { dot: "#B71C1C", label: "Captured — not counted", text: "#B71C1C" },
+  failed: { dot: "#B71C1C", label: "Captured — not counted", text: "#B71C1C" },
+  invalid: { dot: "#B71C1C", label: "Captured — not counted", text: "#B71C1C" },
+  expired: { dot: "#B71C1C", label: "Captured — not counted", text: "#B71C1C" },
+  wrong_type: { dot: "#B71C1C", label: "Captured — not counted", text: "#B71C1C" },
+  name_mismatch: { dot: "#B71C1C", label: "Captured — not counted", text: "#B71C1C" },
+  incomplete: { dot: "#B71C1C", label: "Captured — not counted", text: "#B71C1C" },
+  rejected: { dot: "#B71C1C", label: "Captured — not counted", text: "#B71C1C" },
+  negative: { dot: "#B71C1C", label: "Answered — counts against score", text: "#B71C1C" },
+  na: { dot: "#90A4AE", label: "Not applicable", text: "#546E7A" },
 };
 
 const defaultFmtPts = (n) => `+${(Math.round(Number(n || 0) * 10) / 10).toFixed(1)}%`;
@@ -555,7 +598,7 @@ function ElementRow({ element, fmtPts, onOpen, openPop, setOpenPop }) {
           </div>
           {counted > 0 && <div>✅ {counted} counted in full</div>}
           {partial > 0 && <div>🟠 {partial} partly counted</div>}
-          {missing > 0 && <div>🔴 {missing} not captured</div>}
+          {missing > 0 && <div>🔴 {missing} not provided</div>}
           {!items.length && !weak.length && <em>No line items recorded for this element.</em>}
           {weak.length > 0 && (
             <div style={{ marginTop: "7px", paddingTop: "7px", borderTop: `1px dashed ${T.line2}` }}>
@@ -951,7 +994,7 @@ export default function ScoreExplorer({
     <>
       <NavTile number="1.1" title="Definition" subtitle="What this score is measuring" onClick={() => push({ view: "aboutDetail", key: "definition", label: "Definition" })} />
       <NavTile number="1.2" title="Assessment areas" subtitle={`The ${blocks.reduce((n, b) => n + b.elements.length, 0)} things assessed`} onClick={() => push({ view: "aboutDetail", key: "areas", label: "Assessment areas" })} />
-      <NavTile number="1.3" title="Score interpretation" subtitle="What each band means to a funder" onClick={() => push({ view: "aboutDetail", key: "interpretation", label: "Score interpretation" })} />
+      <NavTile number="1.3" title="Score interpretation" subtitle="What each band means to funders and buyers" onClick={() => push({ view: "aboutDetail", key: "interpretation", label: "Score interpretation" })} />
       <NavTile number="1.4" title="Score weighting" subtitle="How the arithmetic is done" onClick={() => push({ view: "aboutDetail", key: "weighting", label: "Score weighting" })} />
     </>
   );
@@ -967,6 +1010,14 @@ export default function ScoreExplorer({
               <Prose style={{ fontSize: "12.5px" }}>{n.body}</Prose>
             </div>
           ))}
+          <div style={{ background: "#efebe9", padding: "13px 14px", borderRadius: "8px", borderLeft: `4px solid ${T.brand}`, marginBottom: "10px" }}>
+            <div style={{ fontWeight: 700, color: T.body, marginBottom: "5px", fontSize: "12.5px" }}>What procurement & supply chain read into this</div>
+            <Prose style={{ fontSize: "12.5px" }}>{about.procurementSupplyChainRead || about.procurementRead || buyerReadCopy(title)}</Prose>
+          </div>
+          <div style={{ background: "#efebe9", padding: "13px 14px", borderRadius: "8px", borderLeft: `4px solid ${T.brand}`, marginBottom: "10px" }}>
+            <div style={{ fontWeight: 700, color: T.body, marginBottom: "5px", fontSize: "12.5px" }}>What funders & investors read into this</div>
+            <Prose style={{ fontSize: "12.5px" }}>{about.funderInvestorRead || about.investorRead || about.funderRead || capitalReadCopy(title)}</Prose>
+          </div>
         </>
       );
     }
@@ -980,6 +1031,12 @@ export default function ScoreExplorer({
                 <span style={{ fontSize: "11.5px", color: T.mute, whiteSpace: "nowrap" }}>{area.weightLabel}</span>
               </div>
               <Prose style={{ fontSize: "12.5px", marginTop: "4px" }}>{area.detail}</Prose>
+              <div style={{ marginTop: "8px", paddingTop: "8px", borderTop: `1px solid ${T.hair}` }}>
+                <div style={{ fontSize: "11px", color: T.brandDeep, fontWeight: 700 }}>What procurement & supply chain read into this</div>
+                <Prose style={{ fontSize: "11.5px", marginTop: "2px" }}>{area.procurementSupplyChainRead || area.procurementRead || `For ${area.label.toLowerCase()}, buyers assess whether the evidence supports supplier eligibility, compliant onboarding and reliable contract execution.`}</Prose>
+                <div style={{ fontSize: "11px", color: T.brandDeep, fontWeight: 700, marginTop: "7px" }}>What funders & investors read into this</div>
+                <Prose style={{ fontSize: "11.5px", marginTop: "2px" }}>{area.funderInvestorRead || area.funderRead || area.investorRead || `For ${area.label.toLowerCase()}, funders and investors assess management credibility, capital protection and the risk of not achieving the intended outcome.`}</Prose>
+              </div>
             </div>
           ))}
         </>
@@ -1020,7 +1077,6 @@ export default function ScoreExplorer({
                 <tr style={{ color: T.body }}>
                   <th style={{ textAlign: "left", padding: "4px 6px" }}>{tbl.firstColumn || "Factor"}</th>
                   <th style={{ textAlign: "right", padding: "4px 6px" }}>Weight</th>
-                  <th style={{ textAlign: "right", padding: "4px 6px" }}>Now</th>
                 </tr>
               </thead>
               <tbody>
@@ -1028,7 +1084,6 @@ export default function ScoreExplorer({
                   <tr key={r.label} style={{ color: r.excluded ? T.faint : T.brandDeep, borderTop: `1px solid ${T.hair}` }}>
                     <td style={{ padding: "5px 6px" }}>{r.label}</td>
                     <td style={{ padding: "5px 6px", textAlign: "right" }}>{r.weight}</td>
-                    <td style={{ padding: "5px 6px", textAlign: "right", fontWeight: 700 }}>{r.now}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1054,7 +1109,7 @@ export default function ScoreExplorer({
           icon={BarChart3}
           tone={b.inactive ? "warn" : undefined}
           right={!b.inactive && <Bar percent={b.percent} width={56} />}
-          onClick={() => push({ view: "elements", key: b.key })}
+          onClick={() => b.inactive && b.route ? onNavigate(b.route) : push({ view: "elements", key: b.key })}
         />
       ))}
     </>
@@ -1068,6 +1123,11 @@ export default function ScoreExplorer({
         {b.note && (
           <div style={{ background: b.inactive ? T.warnBg : T.surface, border: `1px solid ${b.inactive ? T.warnLine : T.line}`, borderRadius: "9px", padding: "11px 13px", marginBottom: "12px" }}>
             <Prose style={{ fontSize: "12.5px", color: b.inactive ? T.warn : T.body }}>{b.note}</Prose>
+            {b.inactive && b.route && (
+              <div style={{ marginTop: "10px" }}>
+                <GoButton label={b.cta || "Open the related application"} onClick={() => onNavigate(b.route)} small />
+              </div>
+            )}
           </div>
         )}
         <SectionLabel>Tap a button for a quick look, or open the full view</SectionLabel>
@@ -1195,7 +1255,7 @@ export default function ScoreExplorer({
                 )}
                 {el.analysis.rationale && (
                   <>
-                    <SectionLabel>What a funder reads into this</SectionLabel>
+                    <SectionLabel>What funders & investors read into this</SectionLabel>
                     <Prose>{el.analysis.rationale}</Prose>
                   </>
                 )}
@@ -1427,7 +1487,15 @@ export default function ScoreExplorer({
             key={item.key}
             number={i + 1}
             title={item.label}
-            subtitle={`${item.container} · ${item.state === "missing" ? "Not captured yet" : item.earned > 0 ? "Partly counted" : "Captured — not counting"}`}
+            subtitle={`${item.container} · ${
+              item.state === "missing"
+                ? "Not provided yet"
+                : item.earned >= item.points
+                ? "Counted in full"
+                : item.earned > 0
+                ? "Partly counted"
+                : "Captured — not counted"
+            }`}
             right={<Pill tone="good">{fmtPts(item.pointValue)}</Pill>}
             onClick={() => push({ view: "potentialItem", item })}
           />

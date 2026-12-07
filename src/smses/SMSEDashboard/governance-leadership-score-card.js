@@ -828,6 +828,14 @@ export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpda
           isGov
             ? "Governance Strength asks what structures hold the people running the business to account: ownership and directorship, and how mature the governance around them is. It is one of the four components of Capital Appeal. A capable founder with no board passes Leadership and fails here."
             : "Leadership asks who is running the business and whether they are any good at it. It is scored from uploaded CVs, the operating team and the Business Leadership answers. Governance — the structures that hold them to account — is scored separately, under Capital Appeal.",
+        procurementSupplyChainRead:
+          isGov
+            ? "Procurement and supply-chain teams use governance evidence to assess ownership clarity, accountability, escalation controls and whether the supplier can manage a contract responsibly."
+            : "Procurement and supply-chain teams use leadership evidence to assess delivery ownership, management experience, role coverage and key-person risk throughout a contract.",
+        funderInvestorRead:
+          isGov
+            ? "Funders and investors use governance evidence to assess board oversight, accountability, conflicts of interest and the controls protecting invested or lent capital."
+            : "Funders and investors use leadership evidence to judge management capability, experience, role coverage and whether the team can execute the strategy and protect stakeholder value.",
         definitionNotes: [
           {
             title: "Why Ownership & Structure sits under Governance",

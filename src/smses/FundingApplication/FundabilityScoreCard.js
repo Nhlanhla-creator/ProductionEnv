@@ -2,7 +2,7 @@
 // Financial Proficiency as MERGED 5th component (Solvency + Financial Strength combined)
 
 import { useState, useEffect } from "react"
-import { ChevronDown, ChevronUp, TrendingUp, FileText, Presentation, Shield, RefreshCw, AlertCircle, BarChart3 } from 'lucide-react'
+import { ChevronDown, ChevronUp, TrendingUp, FileText, Presentation, Shield, RefreshCw, AlertCircle, BarChart3, CheckCircle } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { X, DollarSign } from 'lucide-react'
 import { db, auth } from "../../firebaseConfig"
@@ -11,8 +11,9 @@ import { collection, query, where, getDocs } from "firebase/firestore"
 import { useFirebaseFunctions } from '../SMSEDashboard/hooks'
 import { useSolvencyScore } from '../hooks/useSolvencyScore';
 import { normalizeSolvencyScore } from '../MyGrowthTools/financial/data_utils/solvencyScoreUtils';
+import { requiresLoanDetails } from "./loanApplication";
 
-const FundabilityScoreCard = ({ applicationData, user }) => {
+const FundabilityScoreCard = ({ applicationData, completedSections: completedSectionsProp, user }) => {
     const [showModal, setShowModal] = useState(false);
     const [fundabilityScore, setFundabilityScore] = useState(0);
     const [scoreBreakdown, setScoreBreakdown] = useState({});
@@ -197,14 +198,14 @@ const FundabilityScoreCard = ({ applicationData, user }) => {
     }, [auth?.currentUser?.uid, loadLatestSolvencyScore]);
 
 
-    // ====== UPDATED: 5 components with equal weighting (20% each) ======
+    // ====== 6 components with equal weighting (16.67% each) ======
     const calculateFundabilityScore = (data) => {
-        const componentWeight = 1 / 5; // 20%
+        const componentWeight = 1 / 6;
 
         const breakdown = {
             businessPlanAnalysis: { score: 0, max: 100, weight: componentWeight, rawScore: 0, maxRaw: 5 },
             pitchDeckScore: { score: 0, max: 100, weight: componentWeight, rawScore: 0, maxRaw: 5 },
-            guarantees: { score: 0, max: 100, weight: componentWeight, rawScore: 0, maxRaw: 5, uploaded: 0, total: 19 },
+            guarantees: { score: 0, max: 100, weight: componentWeight, rawScore: 0, maxRaw: 5, uploaded: 0, total: 0 },
             creditReport: { score: 0, max: 100, weight: componentWeight, rawScore: 0, maxRaw: 5 },
             financialProficiency: { 
                 score: 0, 
@@ -214,10 +215,11 @@ const FundabilityScoreCard = ({ applicationData, user }) => {
                 maxRaw: 5,
                 solvencyScore: 0,
                 financialStrengthScore: 0
-            }
+            },
+            applicationCompleteness: { score: 0, max: 100, weight: componentWeight, rawScore: 0, maxRaw: 5, completed: 0, total: 0 }
         };
 
-        // Business Plan Analysis (20%)
+        // Business Plan Analysis (16.67%)
         if (businessPlanAnalysis?.score) {
             const rawScore = (businessPlanAnalysis.score / 100) * 5;
             const businessPlanScore = (rawScore / 5) * 100;
@@ -225,7 +227,7 @@ const FundabilityScoreCard = ({ applicationData, user }) => {
             breakdown.businessPlanAnalysis.rawScore = Math.round(rawScore * 10) / 10;
         }
 
-        // Pitch Deck Score (20%)
+        // Pitch Deck Score (16.67%)
         if (pitchDeckAnalysis?.score) {
             const rawScore = (pitchDeckAnalysis.score / 100) * 5;
             const pitchDeckScore = (rawScore / 5) * 100;
@@ -238,53 +240,31 @@ const FundabilityScoreCard = ({ applicationData, user }) => {
             breakdown.pitchDeckScore.rawScore = rawScore;
         }
 
-        // Guarantees (20%) - Calculate based on uploaded documents
+        // Guarantees (16.67%) - Use the current security-instrument AI score,
+        // and count each instrument with at least one supporting file uploaded.
         if (data?.guarantees) {
-            const guaranteeFields = [
-                'signedCustomerContracts',
-                'purchaseOrders',
-                'offtakeAgreements',
-                'subscriptionRevenue',
-                'letterOfGuarantee',
-                'thirdPartyGuarantees',
-                'factoringAgreements',
-                'suretyBonds',
-                'governmentContracts',
-                'approvedSupplierStatus',
-                'incubatorGuarantees',
-                'exportCreditGuarantees',
-                'liensCollateral',
-                'securedAssets',
-                'retentionGuarantees',
-                'exportCreditInsurance',
-                'receivablesFinancing',
-                'personalSurety',
-                'corporateGuarantees'
-            ];
+            const instruments = Array.isArray(data.guarantees.securityInstruments)
+                ? data.guarantees.securityInstruments
+                : [];
+            const uploadedCount = instruments.filter((item) =>
+                Array.isArray(item?.files) && item.files.length > 0
+            ).length;
+            const aiScore = Number(data.guarantees.aiEvaluation?.score);
+            const uploadedPercentage = instruments.length > 0
+                ? (uploadedCount / instruments.length) * 100
+                : 0;
+            const guaranteeScore = Number.isFinite(aiScore)
+                ? Math.round((aiScore * 0.7) + (uploadedPercentage * 0.3))
+                : Math.round(uploadedPercentage);
+            const rawScore = (Math.min(guaranteeScore, 100) / 100) * 5;
 
-            const totalGuarantees = guaranteeFields.length;
-            let uploadedCount = 0;
-
-            guaranteeFields.forEach(field => {
-                const fileField = field + 'Files';
-                if (data.guarantees[field] === 'yes' &&
-                    data.guarantees[fileField] &&
-                    Array.isArray(data.guarantees[fileField]) &&
-                    data.guarantees[fileField].length > 0) {
-                    uploadedCount++;
-                }
-            });
-
-            const percentage = (uploadedCount / totalGuarantees) * 100;
-            const rawScore = (uploadedCount / totalGuarantees) * 5;
-
-            breakdown.guarantees.score = Math.min(percentage, 100);
+            breakdown.guarantees.score = Math.min(guaranteeScore, 100);
             breakdown.guarantees.rawScore = Math.round(rawScore * 10) / 10;
             breakdown.guarantees.uploaded = uploadedCount;
-            breakdown.guarantees.total = totalGuarantees;
+            breakdown.guarantees.total = instruments.length;
         }
 
-        // Credit Report (20%) - Convert from 850 scale to percentage
+        // Credit Report (16.67%) - Convert from 850 scale to percentage
         if (creditReportAnalysis?.score) {
             const scoreOutOf850 = creditReportAnalysis.score;
             const percentageScore = (scoreOutOf850 / 850) * 100;
@@ -293,7 +273,7 @@ const FundabilityScoreCard = ({ applicationData, user }) => {
             breakdown.creditReport.rawScore = Math.round(rawScore * 10) / 10;
         }
 
-        // Financial Proficiency (20%) - MERGED Solvency + Financial Strength
+        // Financial Proficiency (16.67%) - MERGED Solvency + Financial Strength
         if (financialProficiencyAnalysis?.score) {
             const mergedScore = financialProficiencyAnalysis.score;
             const rawScore = (mergedScore / 100) * 5;
@@ -304,13 +284,39 @@ const FundabilityScoreCard = ({ applicationData, user }) => {
             breakdown.financialProficiency.financialStrengthScore = Math.round(financialProficiencyAnalysis.financialStrength.score);
         }
 
-        // Calculate weighted total score with 5 equal components (20% each)
+        // Application completeness (16.67%)
+        const completenessSections = [
+            "applicationOverview",
+            "useOfFunds",
+            "enterpriseReadiness",
+            "guarantees",
+            "growthPotential",
+            "socialImpact",
+            "documentUpload",
+            "declarationCommitment"
+        ];
+        if (requiresLoanDetails(data?.useOfFunds)) {
+            completenessSections.splice(2, 0, "loanDetails");
+        }
+        const sectionStatus = completedSectionsProp && typeof completedSectionsProp === "object"
+            ? completedSectionsProp
+            : {};
+        const completedCount = completenessSections.filter((section) => sectionStatus[section] === true).length;
+        const completenessScore = (completedCount / completenessSections.length) * 100;
+        const completenessRawScore = (completenessScore / 100) * 5;
+        breakdown.applicationCompleteness.score = Math.round(completenessScore);
+        breakdown.applicationCompleteness.rawScore = Math.round(completenessRawScore * 10) / 10;
+        breakdown.applicationCompleteness.completed = completedCount;
+        breakdown.applicationCompleteness.total = completenessSections.length;
+
+        // Calculate weighted total score with 6 equal components
         const totalScore = Math.round(
             (breakdown.businessPlanAnalysis.score * breakdown.businessPlanAnalysis.weight) +
             (breakdown.pitchDeckScore.score * breakdown.pitchDeckScore.weight) +
             (breakdown.guarantees.score * breakdown.guarantees.weight) +
             (breakdown.creditReport.score * breakdown.creditReport.weight) +
-            (breakdown.financialProficiency.score * breakdown.financialProficiency.weight)
+            (breakdown.financialProficiency.score * breakdown.financialProficiency.weight) +
+            (breakdown.applicationCompleteness.score * breakdown.applicationCompleteness.weight)
         );
 
         return {
@@ -390,7 +396,8 @@ const FundabilityScoreCard = ({ applicationData, user }) => {
             pitchDeckScore: "Pitch Deck Score",
             guarantees: "Guarantees & Security",
             creditReport: "Credit Report",
-            financialProficiency: "Financial Proficiency"
+            financialProficiency: "Financial Proficiency",
+            applicationCompleteness: "Application Completeness"
         };
         return names[key] || key;
     };
@@ -543,7 +550,7 @@ const FundabilityScoreCard = ({ applicationData, user }) => {
                         </div>
                     </div>
 
-                    {/* ====== 5-Component Analysis Status Grid ====== */}
+                    {/* ====== 6-Component Analysis Status Grid ====== */}
                     <div style={{
                         display: 'grid',
                         gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
@@ -619,7 +626,7 @@ const FundabilityScoreCard = ({ applicationData, user }) => {
                                 color: '#4CAF50',
                                 fontWeight: '600'
                             }}>
-                                {scoreBreakdown.guarantees?.uploaded || 0}/{scoreBreakdown.guarantees?.total || 19}
+                                {scoreBreakdown.guarantees?.uploaded || 0}/{scoreBreakdown.guarantees?.total || 0} Uploaded
                             </div>
                             {scoreBreakdown.guarantees?.rawScore > 0 && (
                                 <div style={{ fontSize: '11px', color: '#7d5a50', marginTop: '4px' }}>
@@ -704,6 +711,32 @@ const FundabilityScoreCard = ({ applicationData, user }) => {
                                 </div>
                             )}
                         </div>
+
+                        {/* Application Completeness Card */}
+                        <div style={{
+                            padding: '16px',
+                            background: 'white',
+                            borderRadius: '12px',
+                            border: `2px solid #2196F320`,
+                            textAlign: 'center'
+                        }}>
+                            <CheckCircle size={24} color="#2196F3" style={{ margin: '0 auto' }} />
+                            <div style={{ fontWeight: '600', color: '#4a352f', margin: '8px 0 4px 0' }}>
+                                Application Completeness
+                            </div>
+                            <div style={{
+                                fontSize: '12px',
+                                color: '#2196F3',
+                                fontWeight: '600'
+                            }}>
+                                {scoreBreakdown.applicationCompleteness?.completed || 0}/{scoreBreakdown.applicationCompleteness?.total || 9} Sections
+                            </div>
+                            {scoreBreakdown.applicationCompleteness?.rawScore > 0 && (
+                                <div style={{ fontSize: '11px', color: '#7d5a50', marginTop: '4px' }}>
+                                    Score: {scoreBreakdown.applicationCompleteness.rawScore}/5
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     {/* Score Breakdown */}
@@ -750,7 +783,8 @@ const FundabilityScoreCard = ({ applicationData, user }) => {
                                             key === 'pitchDeckScore' ? <Presentation size={12} /> :
                                                 key === 'guarantees' ? <Shield size={12} /> :
                                                     key === 'creditReport' ? <DollarSign size={12} /> :
-                                                        <BarChart3 size={12} />}
+                                                        key === 'applicationCompleteness' ? <CheckCircle size={12} /> :
+                                                            <BarChart3 size={12} />}
                                     </div>
                                     <div style={{ flex: 1 }}>
                                         <span style={{
@@ -768,6 +802,8 @@ const FundabilityScoreCard = ({ applicationData, user }) => {
                                             Weight: {Math.round(data.weight * 100)}%
                                             {key === 'guarantees' && data.uploaded !== undefined &&
                                                 ` • ${data.uploaded}/${data.total} Uploaded`}
+                                            {key === 'applicationCompleteness' &&
+                                                ` • ${data.completed}/${data.total} Sections Complete`}
                                             {data.rawScore > 0 && ` • Score: ${data.rawScore}/${data.maxRaw}`}
                                             {key === 'financialProficiency' && data.solvencyScore > 0 &&
                                                 ` • Solvency: ${data.solvencyScore}% | Strength: ${data.financialStrengthScore}%`}

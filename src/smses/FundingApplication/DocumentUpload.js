@@ -6,13 +6,16 @@ import FileUpload from "./FileUpload"
 import "./FundingApplication.css"
 
 import { db, auth } from "../../firebaseConfig"
-import { doc, getDoc, updateDoc } from "firebase/firestore"
+import { doc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { storage } from "../../firebaseConfig"
+import { getFunctions, httpsCallable } from "firebase/functions"
+import { getDocumentId } from "../../utils/documentMapping"
 
 const documentsList = [
   {
     id: "budgetDocuments",
+    documentLabel: "5 Year Budget",
     label: "5 Year Budget (Income Statement, Cashflows, Balance Sheet)",
     accept: ".pdf,.xlsx,.xls,.doc,.docx",
     required: true,
@@ -21,6 +24,7 @@ const documentsList = [
   },
   {
     id: "bankConfirmation",
+    documentLabel: "Bank Details Confirmation Letter",
     label: "Bank Details Confirmation Letter",
     accept: ".pdf,.jpg,.jpeg,.png",
     required: true,
@@ -29,6 +33,7 @@ const documentsList = [
   },
   {
     id: "financialStatements",
+    documentLabel: "Financial Statements",
     label: "Financial Statements",
     accept: ".pdf,.xlsx,.xls,.csv",
     required: true,
@@ -37,6 +42,7 @@ const documentsList = [
   },
   {
     id: "programReports",
+    documentLabel: "Previous Program Reports",
     label: "Previous Program Reports",
     accept: ".pdf,.doc,.docx",
     required: true,
@@ -45,6 +51,7 @@ const documentsList = [
   },
   {
     id: "loanAgreements",
+    documentLabel: "Loan Agreements",
     label: "Loan Agreements",
     accept: ".pdf,.doc,.docx",
     required: true,
@@ -53,6 +60,7 @@ const documentsList = [
   },
   {
     id: "supportLetters",
+    documentLabel: "Support Letters / Endorsements",
     label: "Support Letters / Endorsements",
     accept: ".pdf,.doc,.docx,.jpg,.jpeg,.png",
     required: true,
@@ -61,6 +69,7 @@ const documentsList = [
   },
   {
     id: "impactStatement",
+    documentLabel: "Impact Statements",
     label: "Optional Impact Statement",
     accept: ".pdf,.doc,.docx",
     required: true,
@@ -75,6 +84,7 @@ function DocumentUpload({ data = {}, updateData }) {
   const [isLoading, setIsLoading] = useState(false)
   const [uploadStatus, setUploadStatus] = useState({})
   const [uploadingDocs, setUploadingDocs] = useState({}) // Track which docs are uploading
+  const [documentAnalysis, setDocumentAnalysis] = useState({})
 
   // Load data from Firebase when component mounts
   useEffect(() => {
@@ -89,8 +99,24 @@ function DocumentUpload({ data = {}, updateData }) {
 
         if (docSnap.exists()) {
           const profileData = docSnap.data();
-          const documentsData = profileData.fundingDocuments || {};
+          const documentsData = {};
+          const analysisData = {};
+          for (const document of documentsList) {
+            const documentId = getDocumentId(document.documentLabel);
+            const copies = profileData.documents?.[`${documentId}_multiple`];
+            let urls = [];
+            if (Array.isArray(copies) && copies.length > 0) {
+              urls = copies.filter((copy) => copy?.url).map((copy) => copy.url);
+              analysisData[document.id] = copies;
+            } else {
+              const direct = profileData.documents?.[documentId] ||
+                profileData.fundingDocuments?.[document.id] || [];
+              urls = Array.isArray(direct) ? direct : direct ? [direct] : [];
+            }
+            documentsData[document.id] = urls;
+          }
           setFormData(documentsData);
+          setDocumentAnalysis(analysisData);
           updateData("documentUpload", documentsData);
 
           const status = {};
@@ -111,9 +137,35 @@ function DocumentUpload({ data = {}, updateData }) {
   }, []);
 
   const uploadToStorage = async (file, userId, documentId) => {
-    const fileRef = ref(storage, `documents/${userId}/${documentId}/${Date.now()}-${file.name}`);
+    const extension = file.name.split(".").pop() || "pdf";
+    const fileRef = ref(storage, `universalProfiles/documents/${userId}/${documentId}-${Date.now()}.${extension}`);
     await uploadBytes(fileRef, file);
     return await getDownloadURL(fileRef);
+  };
+
+  const validateDocumentWithAI = async (documentLabel, file, downloadUrl) => {
+    const registeredName = auth.currentUser?.displayName || "";
+    const profileRef = doc(db, "universalProfiles", auth.currentUser.uid);
+    const profileSnap = await getDoc(profileRef);
+    const companyName =
+      profileSnap.data()?.entityOverview?.registeredName ||
+      profileSnap.data()?.entityOverview?.tradingName ||
+      registeredName;
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result.split(",")[1]);
+      reader.onerror = reject;
+    });
+    const validateMyDocument = httpsCallable(getFunctions(), "validateMyDocument");
+    const result = await validateMyDocument({
+      documentLabel,
+      base64File: base64,
+      mimeType: file.type,
+      registeredName: companyName,
+      documentUrl: downloadUrl,
+    });
+    return result.data?.validationResult || result.data;
   };
 
   const handleFileChange = async (documentId, fileList) => {
@@ -123,22 +175,54 @@ function DocumentUpload({ data = {}, updateData }) {
     setUploadingDocs(prev => ({ ...prev, [documentId]: true }));
 
     try {
-      const urls = [];
+      const document = documentsList.find((item) => item.id === documentId);
+      const documentLabel = document?.documentLabel || documentId;
+      const canonicalId = getDocumentId(documentLabel);
+      const newCopies = [];
       for (let file of fileList) {
         const url = await uploadToStorage(file, userId, documentId);
-        urls.push(url);
+        const validation = await validateDocumentWithAI(documentLabel, file, url);
+        newCopies.push({
+          url,
+          status: validation.status || "verified",
+          message: validation.message || "Document uploaded successfully",
+          analysis: validation.analysis || validation.message || "",
+          identifiedDocumentType: validation.identifiedDocumentType || "",
+          extractedCompanyName: validation.extractedCompanyName || "",
+          missingLevel1Elements: validation.missingLevel1Elements || [],
+          warnings: validation.warnings || [],
+          uploadedAt: new Date().toISOString(),
+          customName: file.name,
+        });
       }
 
+      const existingCopies = documentAnalysis[documentId] || [];
+      const updatedCopies = document?.multiple
+        ? [...existingCopies, ...newCopies]
+        : newCopies;
+      const urls = updatedCopies.map((copy) => copy.url);
       const updatedForm = { ...formData, [documentId]: urls };
       setFormData(updatedForm);
+      setDocumentAnalysis((prev) => ({ ...prev, [documentId]: updatedCopies }));
       updateData("documentUpload", updatedForm);
-
-      await updateDoc(doc(db, "universalProfiles", userId), {
+      const update = {
         [`fundingDocuments.${documentId}`]: urls,
+        [`documents.${canonicalId}`]: document?.multiple ? urls : urls[0] || null,
+        [`documents.${canonicalId}_multiple`]: updatedCopies,
+        [`documents.${canonicalId}_multiple_updated`]: serverTimestamp(),
+        [`documents.${canonicalId}_count`]: updatedCopies.length,
+        [`documents.${canonicalId}UpdatedAt`]: serverTimestamp(),
+        [`verification.${canonicalId}`]: updatedCopies[0] ? {
+          status: updatedCopies[0].status,
+          message: updatedCopies[0].message,
+          analysis: updatedCopies[0].analysis,
+          lastChecked: updatedCopies[0].uploadedAt,
+        } : null,
         ...(documentId === "bankConfirmation" && { "financialOverview.bankConfirmation": urls }),
         ...(documentId === "financialStatements" && { "financialOverview.bankStatements": urls }),
         ...(documentId === "budgetDocuments" && { "financialOverview.budgetDocuments": urls }),
-      });
+      };
+      await updateDoc(doc(db, "universalProfiles", userId), update);
 
       setUploadStatus(prev => ({ ...prev, [documentId]: "success" }));
     } catch (err) {
@@ -152,6 +236,8 @@ function DocumentUpload({ data = {}, updateData }) {
   const getStatusBadge = (documentId, document) => {
     const isUploading = uploadingDocs[documentId]
     const files = formData[documentId] || []
+    const copies = documentAnalysis[documentId] || []
+    const status = copies[0]?.status
     
     if (isUploading) {
       return (
@@ -173,6 +259,7 @@ function DocumentUpload({ data = {}, updateData }) {
     }
     
     if (files.length > 0) {
+      const verified = status === "verified" || status === "verified:not_audited"
       return (
         <span style={{
           display: "inline-flex",
@@ -182,11 +269,13 @@ function DocumentUpload({ data = {}, updateData }) {
           borderRadius: "16px",
           fontSize: "11px",
           fontWeight: "600",
-          backgroundColor: "#e8f5e8",
-          color: "#2e7d32"
+          backgroundColor: verified ? "#e8f5e8" : "#fff3e0",
+          color: verified ? "#2e7d32" : "#ef6c00"
         }}>
-          <CheckCircle style={{ width: "12px", height: "12px" }} />
-          Uploaded
+          {verified
+            ? <CheckCircle style={{ width: "12px", height: "12px" }} />
+            : <XCircle style={{ width: "12px", height: "12px" }} />}
+          {status ? status.replaceAll("_", " ") : "Uploaded"}
         </span>
       )
     } else {
@@ -212,10 +301,15 @@ function DocumentUpload({ data = {}, updateData }) {
   const handleDeleteFile = async (documentId, fileIndex) => {
     const currentFiles = formData[documentId] || []
     const updatedFiles = currentFiles.filter((_, index) => index !== fileIndex)
+    const document = documentsList.find((item) => item.id === documentId)
+    const canonicalId = getDocumentId(document?.documentLabel || documentId)
+    const updatedCopies = (documentAnalysis[documentId] || [])
+      .filter((_, index) => index !== fileIndex)
     
     // Update local state
     const updatedData = { ...formData, [documentId]: updatedFiles }
     setFormData(updatedData)
+    setDocumentAnalysis((prev) => ({ ...prev, [documentId]: updatedCopies }))
     updateData("documentUpload", updatedData)
     
     // Update Firebase
@@ -225,6 +319,16 @@ function DocumentUpload({ data = {}, updateData }) {
         const docRef = doc(db, "universalProfiles", userId)
         const updateData = {
           [`fundingDocuments.${documentId}`]: updatedFiles,
+          [`documents.${canonicalId}`]: document?.multiple ? updatedFiles : updatedFiles[0] || null,
+          [`documents.${canonicalId}_multiple`]: updatedCopies,
+          [`documents.${canonicalId}_multiple_updated`]: serverTimestamp(),
+          [`documents.${canonicalId}_count`]: updatedCopies.length,
+          [`verification.${canonicalId}`]: updatedCopies[0] ? {
+            status: updatedCopies[0].status || "pending",
+            message: updatedCopies[0].message || "",
+            analysis: updatedCopies[0].analysis || "",
+            lastChecked: updatedCopies[0].uploadedAt || new Date().toISOString(),
+          } : null,
         }
 
         // Update specific sections based on document type

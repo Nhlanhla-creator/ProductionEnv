@@ -10,10 +10,10 @@
 //   the reason the user already saw in My Documents. No second opinion,
 //   no filename guessing, no "unchecked" caveat.
 //
-//   FREE TEXT — website, email, address, social handles, client names,
-//   brands. Nothing has ever checked these, so a small AI ballot returns
-//   one of five verdicts per entry, cached against a fingerprint of the
-//   exact value so the same entry always scores the same.
+//   FREE TEXT — website, email, address, client names and brands are checked
+//   by a small AI ballot, cached against a fingerprint of the exact value.
+//   Social links are checked deterministically against their platform domain,
+//   so a valid URL or handle is not penalised for its formatting.
 //
 //   ARITHMETIC — always the code. Verdict → credit → item points →
 //   category percentage → stage weight → final score. No model touches a
@@ -102,10 +102,18 @@ export const documentRoute = (documentId) =>
 export const SECTIONS = {
   contactDetails: { key: "contactDetails", label: "Contact Details" },
   entityOverview: { key: "entityOverview", label: "Entity Overview" },
+  brandAssets: { key: "brandAssets", label: "Brand Assets" },
   productsServices: { key: "productsServices", label: "Products & Services" },
   financialOverview: { key: "financialOverview", label: "Financial Overview" },
 }
 const S = (name) => SECTIONS[name]
+const hasOwn = (value, key) => Object.prototype.hasOwnProperty.call(value || {}, key)
+const readBrandAsset = (data, key) =>
+  hasOwn(data?.brandAssets, key) &&
+  data.brandAssets[key] !== undefined &&
+  data.brandAssets[key] !== null
+    ? data.brandAssets[key]
+    : data?.entityOverview?.[key]
 
 // ─────────────────────────────────────────────────────────────────────────
 // DOCUMENT VERDICTS — read straight from what validateMyDocument stored
@@ -328,13 +336,15 @@ const DEFAULT_DIGITAL_PROFILE = {
   key: "general", label: "General business",
   channels: [
     { key: "website", label: "Website", points: 45, where: "add professional website URL" },
-    { key: "linkedin", label: "LinkedIn company page", points: 55, where: "add LinkedIn profile" },
+    { key: "linkedin", label: "LinkedIn profile or company page", points: 55, where: "add LinkedIn profile or company page" },
   ],
   bonus: ["facebook", "instagram", "whatsapp"], irrelevant: ["x", "youtube"],
 }
 
 const pickDigitalProfile = (industry) =>
-  DIGITAL_PROFILES.find((p) => p.test.test(String(industry || ""))) || DEFAULT_DIGITAL_PROFILE
+  DIGITAL_PROFILES.find((p) =>
+    (Array.isArray(industry) ? industry : [industry]).some((value) => p.test.test(String(value || "")))
+  ) || DEFAULT_DIGITAL_PROFILE
 
 // ─────────────────────────────────────────────────────────────────────────
 // Readers and format checks for free-text fields
@@ -345,10 +355,32 @@ const SOCIAL_BASE = {
   youtube: "https://youtube.com/", website: "",
 }
 
+const SOCIAL_DOMAINS = {
+  facebook: ["facebook.com", "fb.com"],
+  linkedin: ["linkedin.com"],
+  instagram: ["instagram.com"],
+  x: ["x.com", "twitter.com"],
+  youtube: ["youtube.com", "youtu.be"],
+}
+
+export const SOCIAL_LABELS = {
+  facebook: "Facebook",
+  linkedin: "LinkedIn",
+  instagram: "Instagram",
+  x: "X / Twitter",
+  youtube: "YouTube",
+  whatsapp: "WhatsApp Business",
+}
+
 const normalizeSocial = (platform, value) => {
   const v = cleanStr(value)
   if (!v) return ""
   if (/^https?:\/\//i.test(v)) return v
+  if (/^\/\//.test(v)) return `https:${v}`
+  const domains = SOCIAL_DOMAINS[platform] || []
+  if (domains.some((domain) => new RegExp(`^(?:(?:www|m)\\.)?${domain.replace(".", "\\.")}(?:/|$)`, "i").test(v))) {
+    return `https://${v}`
+  }
   const handle = v.replace(/^@/, "")
   if (platform === "website") return `https://${handle}`
   const base = SOCIAL_BASE[platform] ?? ""
@@ -407,6 +439,30 @@ const TIER1 = {
   text: (v, min = 2) => (v.length < min ? t1Fail("Too short to mean anything to a reader.", "Write it out in full.") : T1_OK),
 }
 
+const socialLinkCheck = (platform, value) => {
+  try {
+    const url = new URL(value)
+    const hostname = url.hostname.toLowerCase().replace(/^www\./, "")
+    const allowedDomains = SOCIAL_DOMAINS[platform] || []
+    const isExpectedPlatform = allowedDomains.some(
+      (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
+    )
+    if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("unsupported protocol")
+    if (!isExpectedPlatform || !url.pathname || url.pathname === "/") {
+      return t1Fail(
+        `This does not look like a ${platform} profile link.`,
+        `Enter a ${platform} profile URL or handle.`
+      )
+    }
+    return T1_OK
+  } catch {
+    return t1Fail(
+      `This does not look like a ${platform} profile link.`,
+      `Enter a ${platform} profile URL or handle.`
+    )
+  }
+}
+
 export const fingerprint = (key, evidence) => {
   const basis = `${key}|${cleanStr(evidence).toLowerCase()}`
   let h = 5381
@@ -425,7 +481,12 @@ export const fmtPts = (n) => `${n >= 0 ? "+" : ""}${(Math.round(n * 10) / 10).to
 export const buildLegitimacyAssessment = (data, verdicts = {}) => {
   const stage = mapStageToCategory(data?.entityOverview?.operationStage)
   const weights = weightingsByStage[stage]
-  const industry = cleanStr(data?.entityOverview?.industry) || "Not specified"
+  const economicSectors = Array.isArray(data?.entityOverview?.economicSectors)
+    ? data.entityOverview.economicSectors.map(cleanStr).filter(Boolean)
+    : []
+  const legacyIndustry = cleanStr(data?.entityOverview?.industry)
+  const industry = legacyIndustry || economicSectors.join(", ") || "Not specified"
+  const industryValues = [legacyIndustry, ...economicSectors].filter(Boolean)
   const c = data?.contactDetails || {}
 
   // section is now a declared object, not a parsed string.
@@ -490,7 +551,11 @@ export const buildLegitimacyAssessment = (data, verdicts = {}) => {
   // ── 1. Foundational ──
   const website = normalizeSocial("website", c.website)
   const email = cleanStr(c.email)
-  const logoUrl = urlOf(data?.documents?.companyLogo) || urlOf(data?.entityOverview?.companyLogo)
+  const logoUrl =
+    urlOf(data?.documents?.companyLogo) ||
+    urlOf(data?.brandAssets?.companyLogo) ||
+    urlOf(data?.entityOverview?.companyLogo)
+  const brandAssetsSection = S("brandAssets")
   const address = cleanStr(c.physicalAddress)
 
   const foundationalItems = [
@@ -509,7 +574,7 @@ export const buildLegitimacyAssessment = (data, verdicts = {}) => {
     }),
     mk({
       key: "logo", label: "Company logo", points: 15,
-      section: S("entityOverview"), action: "upload company logo",
+      section: brandAssetsSection, action: "upload company logo",
       present: !!logoUrl, evidence: logoUrl ? "Uploaded" : "",
       tier1: logoUrl && !IMG_EXT.test(logoUrl)
         ? t1Fail("This file is not a readable image.", "Upload a PNG, JPG or WebP.")
@@ -539,18 +604,28 @@ export const buildLegitimacyAssessment = (data, verdicts = {}) => {
     youtube: normalizeSocial("youtube", c.youtube),
     whatsapp: cleanStr(c.businessWhatsApp || c.whatsApp),
   }
-  const digitalProfile = pickDigitalProfile(industry)
+  const digitalProfile = pickDigitalProfile(industryValues)
+  const coreDigitalChannels = new Set(digitalProfile.channels.map((channel) => channel.key))
+  const unscoredPresent = Object.keys(rawSocial).filter(
+    (key) =>
+      !coreDigitalChannels.has(key) &&
+      !!rawSocial[key] &&
+      !isPlaceholder(rawSocial[key])
+  )
   const digitalItems = digitalProfile.channels.map((ch) =>
     mk({
       key: `digital_${ch.key}`, label: ch.label, points: ch.points,
       section: S("contactDetails"), action: ch.where,
       present: !!rawSocial[ch.key] && !isPlaceholder(rawSocial[ch.key]),
       evidence: rawSocial[ch.key],
-      judge: ch.key !== "whatsapp",
-      tier1: ch.key === "website" && website ? TIER1.website(website) : null,
+      judge: false,
+      tier1: ch.key === "website" && website
+        ? TIER1.website(website)
+        : ch.key !== "whatsapp" && rawSocial[ch.key]
+          ? socialLinkCheck(ch.key, rawSocial[ch.key])
+          : null,
     })
   )
-  const bonusPresent = (digitalProfile.bonus || []).filter((k) => !!rawSocial[k])
   const irrelevantSkipped = digitalProfile.irrelevant || []
 
   // ── 3. Track record ──
@@ -561,7 +636,7 @@ export const buildLegitimacyAssessment = (data, verdicts = {}) => {
   const clientCredit = Math.min(clientsReal.length / clientTarget, 1)
   const revenue = cleanStr(data?.financialOverview?.annualRevenue)
   const generatesRevenue = /^yes$/i.test(cleanStr(data?.financialOverview?.generatesRevenue))
-  const brandsOwned = cleanStr(data?.entityOverview?.brandsOwned)
+  const brandsOwned = cleanStr(readBrandAsset(data, "brandsOwned"))
 
   const trackItems = [
     mk({
@@ -596,7 +671,7 @@ export const buildLegitimacyAssessment = (data, verdicts = {}) => {
     }),
     mk({
       key: "brandsOwned", label: "Brands owned", points: 10,
-      section: S("entityOverview"), action: "add brands owned under Brand Assets",
+      section: brandAssetsSection, action: "add brands owned under Brand Assets",
       present: !!brandsOwned && !isPlaceholder(brandsOwned), evidence: brandsOwned,
       tier1: brandsOwned ? TIER1.text(brandsOwned) : null, judge: true,
     }),
@@ -608,9 +683,9 @@ export const buildLegitimacyAssessment = (data, verdicts = {}) => {
     ...(data?.entityOverview?.industryAssociations || []).filter((x) => x && x !== "Other"),
     cleanStr(data?.entityOverview?.industryAssociationsOther),
   ].filter(Boolean)
-  const brandsRep = cleanStr(data?.entityOverview?.brandsRepresented)
-  const franchises = /^yes$/i.test(cleanStr(data?.entityOverview?.holdsFranchises))
-  const agencies = /^yes$/i.test(cleanStr(data?.entityOverview?.holdsAgencies))
+  const brandsRep = cleanStr(readBrandAsset(data, "brandsRepresented"))
+  const franchises = /^yes$/i.test(cleanStr(readBrandAsset(data, "holdsFranchises")))
+  const agencies = /^yes$/i.test(cleanStr(readBrandAsset(data, "holdsAgencies")))
 
   const thirdPartyItems = [
     mkDoc({ key: "bbbee", label: "B-BBEE certificate", points: 20, action: "upload B-BBEE certificate" }),
@@ -635,7 +710,7 @@ export const buildLegitimacyAssessment = (data, verdicts = {}) => {
     }),
     mk({
       key: "externalMandate", label: "Brands represented / franchise / agency held", points: 7,
-      section: S("entityOverview"), action: "add brands represented, franchises or agencies held under Brand Assets",
+      section: brandAssetsSection, action: "add brands represented, franchises or agencies held under Brand Assets",
       guidance: "Another established company staked its name on you. If that applies, record it.",
       present: !!brandsRep || franchises || agencies,
       evidence: [brandsRep, franchises ? "holds franchises" : "", agencies ? "holds agencies" : ""].filter(Boolean).join("; "),
@@ -680,7 +755,7 @@ export const buildLegitimacyAssessment = (data, verdicts = {}) => {
 
   return {
     stage, stageLabel: STAGE_LABELS[stage], weights, industry,
-    digitalProfile, bonusPresent, irrelevantSkipped,
+    digitalProfile, unscoredPresent, irrelevantSkipped,
     clientTarget, clientCount: clientsReal.length,
     categories, allItems, outstanding, deducted, unverified, failedDocs,
     totalRaw, totalScore: Math.round(totalRaw),
@@ -704,7 +779,7 @@ Stage: ${ctx.stageLabel}
 
 VERDICTS — use exactly one of these five strings:
 "valid"         — the value is what the field asks for.
-"weak"          — real and usable, but a weaker form of what was asked for (e.g. a personal profile where a company page was asked for).
+"weak"          — real and usable, but a weaker form of what was asked for.
 "questionable"  — probably counts, but something is off: a name that does not match the business, a value that does not fit the industry.
 "invalid"       — does not evidence what the field asks for at all: a placeholder, nonsense text, plainly the wrong thing, or a link to a different platform than the field asks for.
 "unverifiable"  — you cannot tell from what you were given. It costs the business nothing, and is the right answer whenever you are unsure.

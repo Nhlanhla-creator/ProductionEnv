@@ -1,10 +1,26 @@
 import React, { useState, useEffect, useRef } from "react";
-import { API_KEYS } from "../API.js"
 import { FaRobot } from "react-icons/fa";
 import { httpsCallable } from "firebase/functions";
 import { functions } from "../firebaseConfig";
 
-const API_KEY = API_KEYS.OPENAI;
+const SUGGESTED_QUESTIONS = [
+  "How does the BIG Score work?",
+  "What should an SME prepare before seeking funding?",
+  "How do investors find businesses on BIG Marketplace?",
+];
+
+const renderMessageContent = (text) => text.split(/(https?:\/\/[^\s]+)/g).map((part, index) => {
+  const url = part.match(/^(https?:\/\/[^\s.,!?;:]+)([.,!?;:]*)$/);
+  if (!url) return part;
+  return (
+    <React.Fragment key={`${url[1]}-${index}`}>
+      <a href={url[1]} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>
+        {url[1]}
+      </a>
+      {url[2]}
+    </React.Fragment>
+  );
+});
 
 export default function Chatbox() {
   const [messages, setMessages] = useState([]);
@@ -23,6 +39,7 @@ export default function Chatbox() {
     };
   });
   const chatBoxRef = useRef(null);
+  const chatInputRef = useRef(null);
 
   // Reset daily counter if needed
   useEffect(() => {
@@ -52,14 +69,19 @@ export default function Chatbox() {
   }, [rateLimitInfo]);
 
   useEffect(() => {
-    setMessages([
-      { text: "Hi, welcome! I'm your BIG Marketplace assistant. How can I help you today?", user: false },
-    ]);
+    setMessages([{
+      text: "Hi, I'm the BIG Marketplace assistant. Ask me about the BIG Score, registration, funding, investor matching, programmes, or how the platform works.",
+      user: false,
+    }]);
   }, []);
 
   useEffect(() => {
     chatBoxRef.current?.scrollTo(0, chatBoxRef.current.scrollHeight);
   }, [messages, loading]);
+
+  useEffect(() => {
+    if (isOpen) chatInputRef.current?.focus();
+  }, [isOpen]);
 
   // Simulate rate limit for testing
   const simulateRateLimit = () => {
@@ -95,8 +117,9 @@ export default function Chatbox() {
     }]);
   };
 
-  const sendMessage = async () => {
-    if (!userInput.trim()) return;
+  const sendMessage = async (messageText = userInput) => {
+    const prompt = messageText.trim();
+    if (!prompt) return;
     
     // Check local daily limit
     if (usageStats.today >= globalLimit) {
@@ -112,7 +135,7 @@ export default function Chatbox() {
       return;
     }
 
-    const newUserMessage = { text: userInput.trim(), user: true };
+    const newUserMessage = { text: prompt, user: true };
     setMessages((prev) => [...prev, newUserMessage]);
     setUserInput("");
     setLoading(true);
@@ -123,7 +146,7 @@ export default function Chatbox() {
       const call = httpsCallable(functions, "bigMarketplaceChat");
       const { data } = await call({
         prompt: newUserMessage.text,
-        conversationHistory: messages.slice(-5)
+        conversationHistory: messages.slice(-8)
       });
       
       const botText = data?.content || data?.answer || "I couldn't generate a response.";
@@ -151,7 +174,7 @@ export default function Chatbox() {
       }
       
       // Show warning when approaching limit
-      const remaining = rateLimit?.remaining || (globalLimit - (usageStats.today + 1));
+      const remaining = rateLimit?.remaining ?? (globalLimit - (usageStats.today + 1));
       if (remaining <= 10 && remaining > 0) {
         setRateLimitInfo({
           isLimit: false,
@@ -258,20 +281,32 @@ export default function Chatbox() {
         </div>
       )}
 
-      <div style={styles.floatingIcon} onClick={() => setIsOpen(!isOpen)}>
+      <button
+        type="button"
+        aria-label={isOpen ? "Close BIG Marketplace assistant" : "Open BIG Marketplace assistant"}
+        style={styles.floatingIcon}
+        onClick={() => setIsOpen(!isOpen)}
+      >
         <FaRobot size={30} color="white" />
         {remainingMessages <= 10 && remainingMessages > 0 && (
           <div style={styles.warningBadge}>
             {remainingMessages}
           </div>
         )}
-      </div>
+      </button>
 
       {isOpen && (
         <div style={styles.chatContainer}>
           <div style={styles.header}>
-            <span>💬 BIG Marketplace Assistant</span>
-           
+            <span>BIG Marketplace Assistant</span>
+            <button
+              type="button"
+              aria-label="Close chat"
+              onClick={() => setIsOpen(false)}
+              style={styles.closeButton}
+            >
+              ×
+            </button>
           </div>
 
           {/* Rate Limit Status Bar */}
@@ -302,9 +337,24 @@ export default function Chatbox() {
                   backgroundColor: msg.user ? "#FFA500" : "#754A2D",
                 }}
               >
-                {msg.text}
+                {renderMessageContent(msg.text)}
               </div>
             ))}
+            {messages.length === 1 && !loading && (
+              <div style={styles.suggestedQuestions}>
+                {SUGGESTED_QUESTIONS.map((question) => (
+                  <button
+                    key={question}
+                    type="button"
+                    onClick={() => sendMessage(question)}
+                    disabled={rateLimitInfo?.isLimit}
+                    style={styles.suggestedQuestion}
+                  >
+                    {question}
+                  </button>
+                ))}
+              </div>
+            )}
             {loading && (
               <div style={styles.loading}>
                 <div className="dot-floating"></div>
@@ -321,12 +371,13 @@ export default function Chatbox() {
 
           <div style={styles.inputArea}>
             <input
+              ref={chatInputRef}
               type="text"
-              placeholder={
-                rateLimitInfo?.isLimit 
-                  ? `Rate limited. Try again in ${formatTimeRemaining(rateLimitInfo.retryAfter)}`
-                  : "Ask me about BIG Marketplace..."
-              }
+              aria-label="Ask the BIG Marketplace assistant"
+              maxLength={2000}
+              placeholder={rateLimitInfo?.isLimit
+                ? `Rate limited. Try again in ${formatTimeRemaining(rateLimitInfo.retryAfter)}`
+                : "Ask about BIG Marketplace..."}
               value={userInput}
               onChange={(e) => setUserInput(e.target.value)}
               onKeyDown={handleKeyPress}
@@ -391,8 +442,8 @@ export default function Chatbox() {
 const styles = {
   iconContainer: {
     position: "fixed",
-    bottom: 30,
-    right: 30,
+    bottom: 16,
+    right: 16,
     zIndex: 999,
   },
   testingControls: {
@@ -428,9 +479,13 @@ const styles = {
     borderRadius: "50%",
     padding: 15,
     cursor: "pointer",
+    border: 0,
     boxShadow: "0 4px 12px rgba(0, 0, 0, 0.2)",
     position: "relative",
     transition: "transform 0.2s",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
   },
   warningBadge: {
     position: "absolute",
@@ -450,10 +505,10 @@ const styles = {
   },
   chatContainer: {
     position: "fixed",
-    bottom: 100,
-    right: 30,
-    width: 400,
-    maxHeight: 600,
+    bottom: 88,
+    right: 16,
+    width: "min(400px, calc(100vw - 32px))",
+    maxHeight: "calc(100vh - 120px)",
     backgroundColor: "#fff",
     borderRadius: 12,
     overflow: "hidden",
@@ -470,6 +525,14 @@ const styles = {
     justifyContent: "space-between",
     alignItems: "center",
     fontWeight: "bold",
+  },
+  closeButton: {
+    background: "transparent",
+    border: 0,
+    color: "white",
+    fontSize: 24,
+    lineHeight: 1,
+    cursor: "pointer",
   },
   usageBadge: {
     backgroundColor: "rgba(255,255,255,0.2)",
@@ -498,7 +561,8 @@ const styles = {
   },
   chatBox: {
     padding: 16,
-    height: 350,
+    height: "min(350px, calc(100vh - 250px))",
+    minHeight: 180,
     overflowY: "auto",
     display: "flex",
     flexDirection: "column",
@@ -511,8 +575,26 @@ const styles = {
     maxWidth: "75%",
     color: "white",
     wordWrap: "break-word",
+    whiteSpace: "pre-wrap",
     fontSize: 14,
     lineHeight: 1.4,
+  },
+  suggestedQuestions: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    gap: 6,
+  },
+  suggestedQuestion: {
+    maxWidth: "90%",
+    padding: "7px 10px",
+    border: "1px solid #d6c6b8",
+    borderRadius: 12,
+    background: "white",
+    color: "#5d4037",
+    textAlign: "left",
+    cursor: "pointer",
+    fontSize: 12,
   },
   loading: {
     textAlign: "center",

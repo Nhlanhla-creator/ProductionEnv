@@ -670,10 +670,15 @@ const handleIndividualDocumentUpload = async (docLabel, file, docIndex) => {
       [docLabel]: validationResult
     }));
 
-    const newDocData = {
+   const newDocData = {
       url: downloadURL,
       status: validationResult.status || "verified",
       message: validationResult.message || "Document uploaded successfully",
+      analysis: validationResult.analysis || validationResult.message || "",
+      identifiedDocumentType: validationResult.identifiedDocumentType || "",
+      extractedCompanyName: validationResult.extractedCompanyName || "",
+      missingLevel1Elements: validationResult.missingLevel1Elements || [],
+      warnings: validationResult.warnings || [],
       uploadedAt: new Date().toISOString(),
       customName: null
     };

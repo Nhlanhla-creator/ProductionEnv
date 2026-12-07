@@ -810,8 +810,15 @@ function MyCohorts() {
   // ─── Notes ────────────────────────────────────────────────────────────────
   const fetchNotesForCohort = async (cohort) => {
     try {
-      const snapshot = await getDocs(query(collection(db, "investorNotes"), where("cohortId", "==", cohort.id)))
-      const notes = snapshot.docs.map((d) => d.data()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0))
+      const currentUser = auth.currentUser
+      if (!currentUser) return
+      const snapshot = await getDocs(query(
+        collection(db, "investorNotes"),
+        where("investorId", "==", currentUser.uid)
+      ))
+      const notes = snapshot.docs.map((d) => d.data())
+        .filter((note) => note.cohortId === cohort.id)
+        .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0))
       setNotesByCohort((prev) => ({ ...prev, [cohort.id]: notes }))
     } catch (error) {
       console.error("Error fetching notes:", error)

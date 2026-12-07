@@ -197,6 +197,10 @@ const FundingApplicationManager = ({ embedded = false, onNavigateToMatches }) =>
       {currentView === 'summary' && (
         <ApplicationSummary
           formData={selectedApplicationData?.formData}
+          completedSections={
+            selectedApplicationData?.completedSections ||
+            selectedApplicationData?.formData?.completedSections
+          }
           onEdit={handleEditFromSummary}
           onBack={handleBackToList}
         />

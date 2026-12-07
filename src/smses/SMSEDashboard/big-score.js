@@ -554,6 +554,10 @@ const operationStage = profileData?.formData?.entityOverview?.operationStage;
     about: {
       definition:
         "The BIG score combines your compliance, legitimacy, leadership, operational strength, and capital appeal (financial, environmental, social and governance strength) scores into one comprehensive business readiness metric that reflects your overall organizational maturity and market readiness.",
+      procurementSupplyChainRead:
+        "Procurement and supply-chain teams use the BIG Score as an integrated supplier-readiness view across legal standing, credibility, leadership, delivery capability and financial resilience.",
+      funderInvestorRead:
+        "Funders and investors use the BIG Score as an overall view of investability and risk, combining the business's legal, market, leadership, operational and capital-readiness evidence.",
       definitionNotes: [
         {
           title: "Five key components",

@@ -613,7 +613,7 @@ const loadStoredActiveFilter = () => {
 
 // ─── Overall Business Health (Progress column) ─────────────────────────────
 // Sourced from the same cache the Growth Suite → "Overall Company Health"
-// tab reads/writes: users/{smeId}/cachedAnalyses/health_overview_{smeId}
+// tab reads/writes: users/{smeId}/cachedAnalyses/health_overview_{smeId}_current
 // (see HealthCacheService in that page). We don't re-run the AI analysis
 // here — we just read whatever is already cached for that SME and collapse
 // it to a single red/yellow/green so it fits in a table cell. If the SME
@@ -661,7 +661,7 @@ const deriveOverallHealth = (cachedData) => {
 
 const fetchHealthForSME = async (smeId) => {
   try {
-    const healthRef = doc(db, `users/${smeId}/cachedAnalyses`, `health_overview_${smeId}`)
+    const healthRef = doc(db, `users/${smeId}/cachedAnalyses`, `health_overview_${smeId}_current`)
     const healthSnap = await getDoc(healthRef)
     if (!healthSnap.exists()) return null
     const cached = healthSnap.data()

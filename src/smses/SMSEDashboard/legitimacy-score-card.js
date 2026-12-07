@@ -12,6 +12,7 @@ import {
   buildBallotPrompt,
   buildLegitimacyPrompt,
   parseBallot,
+  SOCIAL_LABELS,
   weightingsByStage,
   STAGE_LABELS,
   CATEGORY_HEADINGS,
@@ -77,7 +78,7 @@ const normLabel = (s) =>
 const FIELDS = [
   { key: "evidence", label: "What was counted", re: /\*\*\s*Evidence\s*:?\s*\*\*/i },
   { key: "withheld", label: "Why points were withheld", re: /\*\*\s*Points withheld\s*:?\s*\*\*/i, tone: "bad" },
-  { key: "rationale", label: "What a funder reads into this", re: /\*\*\s*Rationale\s*:?\s*\*\*/i },
+  { key: "rationale", label: "What funders & investors read into this", re: /\*\*\s*Rationale\s*:?\s*\*\*/i },
 ]
 
 export function parseNarrative(text) {
@@ -342,6 +343,9 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, apiKey
 
     const elements = a.categories.map((c) => {
       const items = c.items.map(withActions)
+      const unscoredLinks = c.key === "digital"
+        ? a.unscoredPresent.map((key) => SOCIAL_LABELS[key] || key).join(", ")
+        : ""
       return {
         key: c.key,
         label: c.heading,
@@ -353,7 +357,7 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, apiKey
         analysis: narrative.map[normLabel(c.heading)] || null,
         sourceNote:
           c.key === "digital"
-            ? `Scored as ${a.digitalProfile.label} — only ${a.digitalProfile.channels.map((ch) => ch.label).join(", ")} count.${a.irrelevantSkipped.length ? " Channels outside this profile are not scored, so missing them costs nothing." : ""}`
+            ? `Scored as ${a.digitalProfile.label} — only ${a.digitalProfile.channels.map((ch) => ch.label).join(", ")} count.${unscoredLinks ? ` Also provided, but not weighted here: ${unscoredLinks}. These entries do not reduce the score.` : ""}${a.irrelevantSkipped.length ? " Channels outside this profile are not scored, so missing them costs nothing." : ""}`
             : `${c.earned} of ${c.possible} item points → ${c.percent}% × ${c.weight}% weight = ${c.weightedScore} points of the final score.`,
       }
     })
@@ -394,6 +398,10 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, apiKey
       about: {
         definition:
           "Legitimacy measures how professionally and credibly this business presents itself in the market — beyond legal compliance. It is the brand presence, digital identity and operational transparency that build trust with funders, partners and clients, weighted for your stage.",
+        procurementSupplyChainRead:
+          "Procurement and supply-chain teams use legitimacy evidence to judge whether the supplier is recognizable, reachable and credible in the market — including its digital presence, track record and third-party validation.",
+        funderInvestorRead:
+          "Funders and investors use legitimacy evidence to assess market credibility, reputational risk and whether the business has genuine external validation behind its growth claims.",
         definitionNotes: [
           {
             title: "Uploaded documents",
@@ -401,7 +409,7 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, apiKey
           },
           {
             title: "Typed entries",
-            body: "Website, email, address, social links, client names and brands are checked separately, since no document backs them. Each is counted in full, at 60%, at 30%, or not at all. The result is stored against the exact value that produced it, so the same entry always earns the same amount — change it and it is checked afresh. If a verdict is wrong, the appeal button on the item clears it and asks for a fresh check.",
+            body: "Website, email, address, client names and brands are checked separately, since no document backs them. Social links are checked against the selected platform, so a valid URL or handle counts regardless of its format. Other typed entries are counted in full, at 60%, at 30%, or not at all; the result is stored against the exact value, and can be rechecked from the appeal button.",
           },
           {
             title: "Stage-adjusted weighting",

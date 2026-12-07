@@ -699,24 +699,25 @@ export default function UniversalProfile() {
               }
             })
             if (data.entityOverview) {
-              const { brandsOwned, brandsRepresented, holdsFranchises, holdsAgencies, companyLogo, companyLetterhead, orgStructure } = data.entityOverview
-              if (brandsOwned || brandsRepresented || holdsFranchises || holdsAgencies || companyLogo || companyLetterhead || orgStructure) {
-                merged.brandAssets = {
-                  ...merged.brandAssets,
-                  brandsOwned: brandsOwned || merged.brandAssets?.brandsOwned || "",
-                  brandsRepresented: brandsRepresented || merged.brandAssets?.brandsRepresented || "",
-                  holdsFranchises: holdsFranchises || merged.brandAssets?.holdsFranchises || "",
-                  holdsAgencies: holdsAgencies || merged.brandAssets?.holdsAgencies || "",
-                  companyLogo: merged.brandAssets?.companyLogoUpdatedAt === null
-                    ? merged.brandAssets?.companyLogo || ""
-                    : merged.brandAssets?.companyLogo || companyLogo || "",
-                  companyLetterhead: merged.brandAssets?.companyLetterheadUpdatedAt === null
-                    ? merged.brandAssets?.companyLetterhead || ""
-                    : merged.brandAssets?.companyLetterhead || companyLetterhead || "",
-                  orgStructure: merged.brandAssets?.orgStructureUpdatedAt === null
-                    ? merged.brandAssets?.orgStructure || ""
-                    : merged.brandAssets?.orgStructure || orgStructure || "",
+              const brandAssetFields = [
+                "brandsOwned", "brandsRepresented", "holdsFranchises", "holdsAgencies",
+                "companyLogo", "companyLetterhead", "orgStructure",
+              ]
+              const currentBrandAssets = data.brandAssets || {}
+              const legacyBrandAssets = {}
+              brandAssetFields.forEach((field) => {
+                if (
+                  (!Object.prototype.hasOwnProperty.call(currentBrandAssets, field) ||
+                    currentBrandAssets[field] === undefined ||
+                    currentBrandAssets[field] === null) &&
+                  data.entityOverview[field] !== undefined &&
+                  data.entityOverview[field] !== null
+                ) {
+                  legacyBrandAssets[field] = data.entityOverview[field]
                 }
+              })
+              if (Object.keys(legacyBrandAssets).length) {
+                merged.brandAssets = { ...merged.brandAssets, ...legacyBrandAssets }
               }
             }
             return merged

@@ -97,7 +97,15 @@ const Documents = () => {
       const profileSnap = await getDoc(profileRef)
       if (profileSnap.exists()) {
         const data = profileSnap.data()
-        return data.entityOverview?.registeredName || data.fundName || ""
+        return (
+          data.formData?.fundManageOverview?.registeredName ||
+          data.fundManageOverview?.registeredName ||
+          data.formData?.entityOverview?.registeredName ||
+          data.entityOverview?.registeredName ||
+          data.registeredName ||
+          data.fundName ||
+          ""
+        )
       }
     } catch (error) {
       console.error("Error fetching registered name:", error)
@@ -107,10 +115,17 @@ const Documents = () => {
 
   const validateDocumentWithAI = async (docLabel, file, registeredName) => {
     try {
-      const base64Data = await new Promise((resolve) => {
+      const base64Data = await new Promise((resolve, reject) => {
         const reader = new FileReader()
         reader.readAsDataURL(file)
-        reader.onload = () => resolve(reader.result.split(',')[1])
+        reader.onerror = () => reject(reader.error || new Error("Could not read the selected file."))
+        reader.onload = () => {
+          if (typeof reader.result !== "string") {
+            reject(new Error("Could not read the selected file."))
+            return
+          }
+          resolve(reader.result.split(",")[1])
+        }
       })
 
       const validateMyDocument = httpsCallable(functions, 'validateMyDocument')
@@ -125,7 +140,7 @@ const Documents = () => {
       return result.data.validationResult
     } catch (error) {
       console.error("AI validation failed:", error)
-      throw new Error("Network error - please check your connection and try again")
+      throw new Error(error?.message || "Document validation failed. Please try again.")
     }
   }
 
@@ -171,7 +186,14 @@ const Documents = () => {
 
     try {
       const registeredName = await getRegisteredName()
-      const validationResult = await validateDocumentWithAI(docLabel, file, registeredName)
+      const validationResult = docLabel === "Company Logo"
+        ? {
+            isValid: true,
+            status: "verified:not_audited",
+            message: "Logo file accepted; document-content validation is not applicable.",
+            warnings: [],
+          }
+        : await validateDocumentWithAI(docLabel, file, registeredName)
       
       setValidationResults(prev => ({
         ...prev,
@@ -340,7 +362,7 @@ const Documents = () => {
 
   return (
     <>
-      <style jsx global>{`
+      <style>{`
         @keyframes spin {
           to { transform: rotate(360deg); }
         }

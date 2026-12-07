@@ -1301,6 +1301,8 @@ ${esgOutputFormat}
         percent: 0,
         blockWeight: a.split.fundability,
         inactive: true,
+        route: FUNDING_ROUTE,
+        cta: "Open the funding application",
         note: `${fundabilityStatus.headline}. The application view is Not assessed (not zero). Your Capital Appeal score is unaffected.`,
         elements: [],
       });
@@ -1457,6 +1459,12 @@ ${esgOutputFormat}
       about: {
         definition:
           "Capital Appeal measures how financially sound and responsibly managed the business is, independent of any funding application: Financial Strength, Environmental Strength, Social Strength and Governance Strength. Environmental and Social Strength are scored from answered Profile Governance and funding application Social Impact fields; each breakdown shows the source answer and how it affected the score. Unanswered fields receive no credit, and No is scored according to what the question means. Where a funding request is complete, Fundability is scored for that request's instrument and shown beside it as an application view. It never changes the Capital Appeal score itself.",
+        procurementRead:
+          "Procurement and supply-chain teams use Capital Appeal to assess whether the supplier is financially stable, properly governed and likely to remain dependable across the full contract lifecycle.",
+        procurementSupplyChainRead:
+          "Procurement and supply-chain teams use Capital Appeal to assess financial resilience, governance and responsible practice — all important indicators of a supplier's ability to honour delivery commitments and absorb operational pressure.",
+        funderInvestorRead:
+          "Funders and investors use Capital Appeal to assess financial strength, ESG responsibility, governance quality and the business's ability to protect and return capital.",
         definitionNotes: [
           {
             title: "The score is calculated in code",

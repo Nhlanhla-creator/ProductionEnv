@@ -256,11 +256,11 @@ export default function ContactDetails({ data = {}, updateData, isNGO: isNgoProp
 
           <FormField label="Website">
             <input
-              type="url"
+              type="text"
               name="website"
               value={formData.website || ""}
               onChange={handleChange}
-              placeholder="https://"
+              placeholder="https://yourbusiness.co.za or yourbusiness.co.za"
               className="w-full px-3 py-2 border border-brown-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brown-500"
             />
           </FormField>
@@ -310,55 +310,55 @@ export default function ContactDetails({ data = {}, updateData, isNGO: isNgoProp
 
           <FormField label="LinkedIn">
             <input
-              type="url"
+              type="text"
               name="linkedin"
               value={formData.linkedin || ""}
               onChange={handleChange}
-              placeholder="https://linkedin.com/company/..."
+              placeholder="LinkedIn profile or company URL, or handle"
               className="w-full px-3 py-2 border border-brown-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brown-500"
             />
           </FormField>
 
           <FormField label="Facebook">
             <input
-              type="url"
+              type="text"
               name="facebook"
               value={formData.facebook || ""}
               onChange={handleChange}
-              placeholder="https://facebook.com/..."
+              placeholder="Facebook page URL or handle"
               className="w-full px-3 py-2 border border-brown-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brown-500"
             />
           </FormField>
 
           <FormField label="X (formerly Twitter)">
             <input
-              type="url"
+              type="text"
               name="x"
               value={formData.x || ""}
               onChange={handleChange}
-              placeholder="https://x.com/..."
+              placeholder="X or Twitter URL, or handle"
               className="w-full px-3 py-2 border border-brown-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brown-500"
             />
           </FormField>
 
           <FormField label="Instagram">
             <input
-              type="url"
+              type="text"
               name="instagram"
               value={formData.instagram || ""}
               onChange={handleChange}
-              placeholder="https://instagram.com/..."
+              placeholder="Instagram URL or handle"
               className="w-full px-3 py-2 border border-brown-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brown-500"
             />
           </FormField>
 
           <FormField label="YouTube">
             <input
-              type="url"
+              type="text"
               name="youtube"
               value={formData.youtube || ""}
               onChange={handleChange}
-              placeholder="https://youtube.com/..."
+              placeholder="YouTube channel URL or handle"
               className="w-full px-3 py-2 border border-brown-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brown-500"
             />
           </FormField>

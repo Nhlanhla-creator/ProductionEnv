@@ -229,11 +229,23 @@ export const uploadDocumentWithSync = async (docLabel, downloadURL, validationRe
     
     // Add verification data if provided
     if (validationResult) {
-      updateData[`verification.${documentId}`] = {
-        status: validationResult.status,
-        message: validationResult.message,
-        lastChecked: timestamp
+      const previousVerification = currentData.verification?.[documentId] || {};
+      const verification = {
+        ...previousVerification,
+        status: validationResult.status || previousVerification.status || "pending",
+        message: validationResult.message || previousVerification.message || "",
+        analysis: validationResult.analysis || validationResult.message || "",
+        lastChecked: timestamp,
       };
+      [
+        "identifiedDocumentType",
+        "extractedCompanyName",
+        "missingLevel1Elements",
+        "warnings",
+      ].forEach((key) => {
+        if (validationResult[key] !== undefined) verification[key] = validationResult[key];
+      });
+      updateData[`verification.${documentId}`] = verification;
     }
     
     // Apply the updates

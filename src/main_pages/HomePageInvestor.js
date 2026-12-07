@@ -6,13 +6,14 @@ import Sidebar from '../Investor/Sidebar/InvestorSidebar';
 import { 
   FaArrowRight, FaUsers, FaUserTie, FaHandHoldingHeart,
   FaChartLine, FaGlobe, FaChevronRight, FaShieldAlt,
-  FaLightbulb, FaHandshake, FaTimes, FaPaperPlane, FaCheck,
+  FaLightbulb, FaHandshake, FaTimes, FaCheck,
   FaComments, FaLightbulb as FaPromise, FaBullseye, FaChartBar,
   FaExclamationTriangle
 } from 'react-icons/fa';
 import { MdCorporateFare, MdTrendingUp } from 'react-icons/md';
 import './LandingPage.css';
 import { useNavigate } from 'react-router-dom';
+import Chatbox from './Chatbox';
 
 const images = {
   pathway: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
@@ -178,11 +179,6 @@ const HomePageInvestor = () => {
   const navigate = useNavigate();
   
   const [showScroll, setShowScroll] = useState(false);
-  const [chatbotOpen, setChatbotOpen] = useState(false);
-  const [messages, setMessages] = useState([
-    { text: "Hello! I'm BIG Marketplace assistant. How can I help you today?", sender: 'bot' }
-  ]);
-  const [inputValue, setInputValue] = useState('');
   const [expandedAbout, setExpandedAbout] = useState(false);
   const [showDisclaimer, setShowDisclaimer] = useState(false);
   const [disclaimerSeen, setDisclaimerSeen] = useState(false);
@@ -202,32 +198,6 @@ const HomePageInvestor = () => {
 
   const scrollTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleSendMessage = () => {
-    if (inputValue.trim() === '') return;
-    
-    const userMessage = { text: inputValue, sender: 'user' };
-    setMessages([...messages, userMessage]);
-    setInputValue('');
-    
-    setTimeout(() => {
-      const responses = [
-        "That's a great question! Our platform connects SMSEs with investors and corporate partners.",
-        "To get started, simply click on the 'Get Started' button and create your profile.",
-        "The BIG Score evaluates businesses across financial health, market potential, management quality, and innovation.",
-        "Our matching algorithm considers your business profile and needs to find the best partners for you.",
-        "You can learn more by visiting our 'How It Works' pages for each user type."
-      ];
-      const randomResponse = responses[Math.floor(Math.random() * responses.length)];
-      setMessages(prev => [...prev, { text: randomResponse, sender: 'bot' }]);
-    }, 1000);
-  };
-
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter') {
-      handleSendMessage();
-    }
   };
 
   const handleGetStartedClick = () => {
@@ -1548,268 +1518,7 @@ const HomePageInvestor = () => {
         </button>
       }
 
-      {/* Chatbot Button */}
-      <button 
-        onClick={() => setChatbotOpen(!chatbotOpen)}
-        style={{
-          position: 'fixed',
-          bottom: '30px',
-          right: '100px',
-          backgroundColor: colors.primary,
-          color: 'white',
-          width: '60px',
-          height: '60px',
-          borderRadius: '50%',
-          border: 'none',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          boxShadow: '0 5px 25px rgba(0,0,0,0.3)',
-          zIndex: 100,
-          transition: 'all 0.3s ease',
-          ':hover': {
-            transform: 'scale(1.1)'
-          }
-        }}
-      >
-        <div style={{
-          position: 'relative',
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center'
-        }}>
-          {/* Robot Head Design */}
-          <div style={{
-            width: '40px',
-            height: '40px',
-            backgroundColor: 'white',
-            borderRadius: '50%',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            position: 'relative'
-          }}>
-            {/* Eyes */}
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-around',
-              width: '100%',
-              marginBottom: '5px'
-            }}>
-              <div style={{
-                width: '8px',
-                height: '8px',
-                backgroundColor: colors.primary,
-                borderRadius: '50%'
-              }}></div>
-              <div style={{
-                width: '8px',
-                height: '8px',
-                backgroundColor: colors.primary,
-                borderRadius: '50%'
-              }}></div>
-            </div>
-            {/* Mouth */}
-            <div style={{
-              width: '16px',
-              height: '6px',
-              backgroundColor: colors.primary,
-              borderRadius: '0 0 8px 8px'
-            }}></div>
-          </div>
-          <div style={{
-            position: 'absolute',
-            top: '-5px',
-            right: '-5px',
-            backgroundColor: colors.secondary,
-            color: 'white',
-            width: '24px',
-            height: '24px',
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '0.8rem',
-            fontWeight: 'bold',
-            boxShadow: '0 2px 5px rgba(0,0,0,0.2)'
-          }}>
-            1
-          </div>
-        </div>
-      </button>
-
-      {/* Chatbot Window with Robot Head */}
-      {chatbotOpen && (
-        <div style={{
-          position: 'fixed',
-          bottom: '100px',
-          right: '100px',
-          width: '350px',
-          backgroundColor: 'white',
-          borderRadius: '12px',
-          boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
-          zIndex: 101,
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          transform: chatbotOpen ? 'translateY(0)' : 'translateY(20px)',
-          opacity: chatbotOpen ? 1 : 0,
-          transition: 'all 0.3s ease'
-        }}>
-          {/* Chatbot Header with Robot Head */}
-          <div style={{
-            backgroundColor: colors.primary,
-            color: 'white',
-            padding: '15px 20px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              {/* Robot Head Icon */}
-              <div style={{
-                marginRight: '10px',
-                width: '30px',
-                height: '30px',
-                backgroundColor: 'white',
-                borderRadius: '50%',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                position: 'relative'
-              }}>
-                {/* Eyes */}
-                <div style={{
-                  display: 'flex',
-                  justifyContent: 'space-around',
-                  width: '100%',
-                  marginBottom: '3px'
-                }}>
-                  <div style={{
-                    width: '6px',
-                    height: '6px',
-                    backgroundColor: colors.primary,
-                    borderRadius: '50%'
-                  }}></div>
-                  <div style={{
-                    width: '6px',
-                    height: '6px',
-                    backgroundColor: colors.primary,
-                    borderRadius: '50%'
-                  }}></div>
-                </div>
-                {/* Mouth */}
-                <div style={{
-                  width: '12px',
-                  height: '4px',
-                  backgroundColor: colors.primary,
-                  borderRadius: '0 0 6px 6px'
-                }}></div>
-              </div>
-              <h3 style={{ margin: 0, fontSize: '1.1rem' }}>
-                BIG Marketplace Assistant
-              </h3>
-            </div>
-            <button 
-              onClick={() => setChatbotOpen(false)}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: 'white',
-                cursor: 'pointer',
-                fontSize: '1.2rem'
-              }}
-            >
-              <FaTimes />
-            </button>
-          </div>
-          
-          {/* Chat Messages */}
-          <div style={{
-            flex: 1,
-            padding: '20px',
-            height: '300px',
-            overflowY: 'auto',
-            backgroundColor: '#f9f9f9'
-          }}>
-            {messages.map((message, index) => (
-              <div 
-                key={index}
-                style={{
-                  marginBottom: '15px',
-                  textAlign: message.sender === 'user' ? 'right' : 'left'
-                }}
-              >
-                <div style={{
-                  display: 'inline-block',
-                  padding: '10px 15px',
-                  borderRadius: message.sender === 'user' 
-                    ? '18px 18px 0 18px' 
-                    : '18px 18px 18px 0',
-                  backgroundColor: message.sender === 'user' 
-                    ? colors.primary 
-                    : '#e5e5ea',
-                  color: message.sender === 'user' ? 'white' : 'black',
-                  maxWidth: '80%'
-                }}>
-                  {message.text}
-                </div>
-              </div>
-            ))}
-          </div>
-          
-          {/* Chat Input */}
-          <div style={{
-            display: 'flex',
-            padding: '15px',
-            borderTop: '1px solid #eee',
-            backgroundColor: 'white'
-          }}>
-            <input
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyPress={handleKeyPress}
-              placeholder="Type your message..."
-              style={{
-                flex: 1,
-                padding: '10px 15px',
-                borderRadius: '20px',
-                border: `1px solid ${colors.neutral}`,
-                outline: 'none',
-                fontSize: '0.9rem'
-              }}
-            />
-            <button
-              onClick={handleSendMessage}
-              style={{
-                backgroundColor: colors.primary,
-                color: 'white',
-                border: 'none',
-                borderRadius: '50%',
-                width: '40px',
-                height: '40px',
-                marginLeft: '10px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                transition: 'all 0.3s ease',
-                ':hover': {
-                  backgroundColor: colors.secondary
-                }
-              }}
-            >
-              <FaPaperPlane />
-            </button>
-          </div>
-        </div>
-      )}
+      <Chatbox />
 
       <Footer />
     </div>

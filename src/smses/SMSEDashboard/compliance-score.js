@@ -102,6 +102,49 @@ const DOC_FAIL = {
   },
 };
 
+export const buildDocumentAnalysisFields = (items) =>
+  items.flatMap((item) =>
+    (item.documentAnalysis || [])
+      .map((copy, index, copies) => {
+        const analysisSummary =
+          typeof copy.analysis === "string"
+            ? copy.analysis
+            : cleanStr(copy.analysis?.summary);
+        const failure = DOC_FAIL[copy.status];
+        const rejectionReason = failure
+          ? copy.message || failure.reason
+          : "";
+        const missingElements = Array.isArray(copy.missingLevel1Elements)
+          ? copy.missingLevel1Elements.filter(Boolean)
+          : [];
+        const warnings = Array.isArray(copy.warnings)
+          ? copy.warnings.filter(Boolean)
+          : [];
+        const details = [
+          rejectionReason ? `Rejection reason: ${rejectionReason}` : "",
+          analysisSummary,
+          copy.identifiedDocumentType
+            ? `Document type identified: ${copy.identifiedDocumentType}.`
+            : "",
+          copy.extractedCompanyName
+            ? `Company name read: ${copy.extractedCompanyName}.`
+            : "",
+          missingElements.length
+            ? `Missing required details: ${missingElements.join(", ")}.`
+            : "",
+          warnings.length ? `Warnings: ${warnings.join(" ")}` : "",
+          !analysisSummary && !rejectionReason && copy.message ? copy.message : "",
+        ].filter(Boolean);
+
+        return {
+          label: `${item.displayName}${copies.length > 1 ? ` · Copy ${index + 1}` : ""}`,
+          text: details.join(" "),
+          tone: failure ? "bad" : undefined,
+        };
+      })
+      .filter((field) => field.text)
+  );
+
 const STATE_STYLE = {
   verified: { dot: "#4CAF50", label: "Verified at upload", text: "#2E7D32" },
   captured: { dot: "#4CAF50", label: "Captured", text: "#2E7D32" },
@@ -172,6 +215,13 @@ const collectCopies = (data, ids, docLabel) => {
             url: urlOf(d),
             status: cleanStr(d.status) || "verified", // pre-validation uploads count
             message: cleanStr(d.message),
+            analysis: d.analysis || null,
+            identifiedDocumentType: cleanStr(d.identifiedDocumentType),
+            extractedCompanyName: cleanStr(d.extractedCompanyName),
+            missingLevel1Elements: Array.isArray(d.missingLevel1Elements)
+              ? d.missingLevel1Elements
+              : [],
+            warnings: Array.isArray(d.warnings) ? d.warnings : [],
           })
         );
     }
@@ -179,11 +229,24 @@ const collectCopies = (data, ids, docLabel) => {
     const single =
       urlOf(docs[id]) || urlOf(legal[id]) || urlOf(entity[id]) || resolved;
     const verification = data?.verification?.[id];
+    const storedDocument = docs[id];
     if (single || verification?.status) {
       out.push({
         url: single,
         status: cleanStr(verification?.status) || "verified",
         message: cleanStr(verification?.message),
+        analysis: verification?.analysis || storedDocument?.analysis || null,
+        identifiedDocumentType:
+          cleanStr(verification?.identifiedDocumentType) ||
+          cleanStr(storedDocument?.identifiedDocumentType),
+        extractedCompanyName:
+          cleanStr(verification?.extractedCompanyName) ||
+          cleanStr(storedDocument?.extractedCompanyName),
+        missingLevel1Elements:
+          verification?.missingLevel1Elements ||
+          storedDocument?.missingLevel1Elements ||
+          [],
+        warnings: verification?.warnings || storedDocument?.warnings || [],
       });
     }
   });
@@ -197,7 +260,7 @@ const collectCopies = (data, ids, docLabel) => {
 
 // The BEST copy wins — a valid certificate next to an old expired one is a
 // business with a valid certificate.
-const readDocVerdict = (data, docLabel) => {
+export const readDocVerdict = (data, docLabel) => {
   const ids = docIdsFor(docLabel);
   const copies = collectCopies(data, ids, docLabel);
   const documentId = ids[0];
@@ -216,6 +279,15 @@ const readDocVerdict = (data, docLabel) => {
       credit: 1,
       state: "verified",
       evidence: `${copies.length} on file · ${passing.length} verified`,
+      documentAnalysis: copies.map((copy) => ({
+        status: copy.status,
+        message: copy.message,
+        analysis: copy.analysis,
+        identifiedDocumentType: copy.identifiedDocumentType,
+        extractedCompanyName: copy.extractedCompanyName,
+        missingLevel1Elements: copy.missingLevel1Elements || [],
+        warnings: copy.warnings || [],
+      })),
       note: stale
         ? `${stale} older cop${
             stale === 1 ? "y is" : "ies are"
@@ -233,6 +305,15 @@ const readDocVerdict = (data, docLabel) => {
     credit: 0,
     state: DOC_FAIL[worst.status] ? worst.status : "rejected",
     evidence: `${copies.length} on file · none counted`,
+    documentAnalysis: copies.map((copy) => ({
+      status: copy.status,
+      message: copy.message,
+      analysis: copy.analysis,
+      identifiedDocumentType: copy.identifiedDocumentType,
+      extractedCompanyName: copy.extractedCompanyName,
+      missingLevel1Elements: copy.missingLevel1Elements || [],
+      warnings: copy.warnings || [],
+    })),
     reason:
       worst.message && worst.message !== "Document verified"
         ? worst.message
@@ -543,6 +624,7 @@ const buildComplianceAssessment = (data) => {
       reason: v.reason || null,
       fix: v.fix || null,
       note: v.note || null,
+      documentAnalysis: v.documentAnalysis || [],
       where: v.where || item.where,
     };
   });
@@ -671,6 +753,10 @@ const explorer = useMemo(() => {
       ? "counted"
       : item.state === "partial"
       ? "partial"
+      : item.state === "pending"
+      ? "pending"
+      : item.present
+      ? "notCounting"
       : "missing";
     return {
       ...item,
@@ -693,6 +779,7 @@ const explorer = useMemo(() => {
     const earned = items.reduce((s, i) => s + i.earned, 0);
     const percent = Math.round((earned / possible) * 100);
     const weight = Math.round(possible); // this group's share of the 100-point score
+    const documentAnalysis = buildDocumentAnalysisFields(items);
     return {
       key: g.key,
       label: g.label,
@@ -700,6 +787,7 @@ const explorer = useMemo(() => {
       weight,
       effectiveWeight: weight,
       breakdown: items,
+      analysis: documentAnalysis.length ? { fields: documentAnalysis } : null,
       improvements: items.filter((i) => i.pointValue > 0.05),
       sourceNote: `${earned} of ${possible} weighted points → ${percent}% of this group, worth ${weight} points of the final score.`,
     };
@@ -731,6 +819,10 @@ const explorer = useMemo(() => {
     about: {
       definition:
         "The compliance score measures whether your business meets the core legal and regulatory requirements needed to operate formally and access funding. Weightings shift with your business stage — a mature business is expected to hold more than an early-stage one.",
+      procurementSupplyChainRead:
+        "Procurement and supply-chain teams use compliance evidence to verify business registration, tax standing, beneficial ownership and the documents required for supplier onboarding. Strong compliance reduces eligibility delays and contract-award risk.",
+      funderInvestorRead:
+        "Funders and investors use compliance evidence to confirm the business is legally established, able to meet reporting duties and sufficiently controlled to support a responsible investment or lending decision.",
       definitionNotes: [
         {
           title: "Uploaded documents",
@@ -776,7 +868,13 @@ const explorer = useMemo(() => {
         return {
           ...w,
           container: COMPLIANCE_GROUPS.find((g) => g.items.includes(i.key))?.label || "Compliance",
-          state: i.present ? (i.credit > 0 ? "partial" : "missing") : "missing",
+          state: !i.present
+            ? "missing"
+            : i.credit >= 1
+            ? "counted"
+            : i.credit > 0
+            ? "partial"
+            : "notCounting",
           importance: i.importance,
         };
       }),

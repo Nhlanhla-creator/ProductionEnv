@@ -135,14 +135,14 @@ export default function BrandAssets({ data = {}, updateData, isNGO = false }) {
                         return brandData[field] || syncedUrl || entityOverview[field] || ""
                     }
 
-                    updateFormData({
-                        brandsOwned: brandData.brandsOwned || entityOverview.brandsOwned || "",
-                        brandsRepresented: brandData.brandsRepresented || entityOverview.brandsRepresented || "",
-                        holdsFranchises: brandData.holdsFranchises || entityOverview.holdsFranchises || "",
-                        holdsAgencies: brandData.holdsAgencies || entityOverview.holdsAgencies || "",
-                        companyLogo: brandFile("companyLogo", companyLogo),
-                        companyLetterhead: brandFile("companyLetterhead", companyLetterhead),
-                        orgStructure: brandFile("orgStructure", orgStructure),
+                     updateFormData({
+                        brandsOwned: brandData.brandsOwned ?? entityOverview.brandsOwned ?? "",
+                        brandsRepresented: brandData.brandsRepresented ?? entityOverview.brandsRepresented ?? "",
+                        holdsFranchises: brandData.holdsFranchises ?? entityOverview.holdsFranchises ?? "",
+                        holdsAgencies: brandData.holdsAgencies ?? entityOverview.holdsAgencies ?? "",
+                        companyLogo: companyLogo || brandData.companyLogo || "",
+                        companyLetterhead: companyLetterhead || brandData.companyLetterhead || "",
+                        orgStructure: orgStructure || brandData.orgStructure || "",
                     })
                 } else {
                     updateFormData(data || {})

@@ -4,7 +4,7 @@ import FundabilityScoreCard from './FundabilityScoreCard'
 import { LoanDetailsSummary } from "./LoanDetails"
 import { requiresLoanDetails } from "./loanApplication"
 
-const ApplicationSummary = ({ formData, onEdit, onBack }) => {
+const ApplicationSummary = ({ formData, completedSections, onEdit, onBack }) => {
   const [expandedSections, setExpandedSections] = useState({
     applicationOverview: false,
     useOfFunds: false,
@@ -159,7 +159,10 @@ const ApplicationSummary = ({ formData, onEdit, onBack }) => {
                 zIndex: 2
               }}>
 
-              <FundabilityScoreCard applicationData={formData} />
+              <FundabilityScoreCard
+                applicationData={formData}
+                completedSections={completedSections || formData?.completedSections}
+              />
 
               <div style={{ textAlign: 'center' }}>
                 <h1 style={{

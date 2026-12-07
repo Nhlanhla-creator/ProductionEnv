@@ -1277,7 +1277,7 @@ const Meetings = ({ stats, setStats, matchesList = [] }) => {
         });
 
         if (newEvent.to) {
-          await addDoc(collection(db, "smeCalendarEvents"), {
+          const inviteEventRef = await addDoc(collection(db, "smeCalendarEvents"), {
             ...eventData,
             smeId: newEvent.to,
             smeName: newEvent.toName,
@@ -1296,6 +1296,8 @@ const Meetings = ({ stats, setStats, matchesList = [] }) => {
               message: `${newEvent.hostName} scheduled a facilitation session: "${newEvent.title}". Please confirm your slot.`,
               type: "calendar_invite",
               eventId: eventRef.id,
+              inviteEventId: inviteEventRef.id,
+              createdBy: user.uid,
               read: false,
               createdAt: serverTimestamp(),
             });

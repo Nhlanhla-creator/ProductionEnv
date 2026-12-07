@@ -558,7 +558,7 @@ const normLabel = (s) =>
 const FIELDS = [
   { key: "evidence", label: "What was counted", re: /\*\*\s*Evidence\s*:?\s*\*\*/i },
   { key: "withheld", label: "Why points were withheld", re: /\*\*\s*Points withheld\s*:?\s*\*\*/i, tone: "bad" },
-  { key: "rationale", label: "What a funder reads into this", re: /\*\*\s*Rationale\s*:?\s*\*\*/i },
+  { key: "rationale", label: "What funders & investors read into this", re: /\*\*\s*Rationale\s*:?\s*\*\*/i },
 ];
 
 function parseNarrative(text) {
@@ -827,6 +827,10 @@ export function OperationalStrengthScoreCard({
       about: {
         definition:
           "Operational strength measures whether this business can reliably execute and deliver — supplier and continuity risk, delivery reliability, safety and compliance, and premises. Every input comes from the Operations Overview form, plus your declared sector, used only to check whether the premises type fits the business.",
+        procurementSupplyChainRead:
+          "Procurement and supply-chain teams use operational evidence to judge delivery capacity, supplier continuity, premises, safety and the likelihood of disruption across a live contract or supply chain.",
+        funderInvestorRead:
+          "Funders and investors use operational evidence to assess execution risk, management's ability to scale and whether the funded growth plan is supportable by real delivery capability.",
         definitionNotes: [
           {
             title: "What is deliberately not scored",

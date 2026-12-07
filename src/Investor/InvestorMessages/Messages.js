@@ -27,8 +27,6 @@ const InvestorMessages = () => {
         const appsQuery = query(
           collection(db, "investorApplications"),
           where("funderId", "==", user.uid)
-          || collection(db, "smeinvestorApplications"),
-          where("funderId", "==", user.uid)
         )
         const appsSnapshot = await getDocs(appsQuery)
         appsSnapshot.forEach(doc => {

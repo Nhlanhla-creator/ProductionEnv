@@ -925,11 +925,13 @@ const FundingApplication = ({
       <>
         <ApplicationSummary
           formData={formData}
+          completedSections={completedSections}
           onEdit={handleEditApplication}
           onBack={
             onBack ? handleBackClick : undefined
           }
         />
+
 
         {renderValidationModal()}
       </>

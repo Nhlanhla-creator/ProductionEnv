@@ -6,6 +6,14 @@ import { doc, getDoc, setDoc, collection, query, where, getDocs } from "firebase
 import { auth, db } from "../../firebaseConfig";
 import { onAuthStateChanged } from "firebase/auth";
 import { Brain, ClipboardList, Info, MessageSquare } from "lucide-react";
+import {
+  HEALTH_PERIOD_OPTIONS,
+  completePeriodEndingLastMonth,
+  currentPeriodAfterBaseline,
+  formatPeriod,
+  recordInPeriod,
+  timestampInPeriod,
+} from "./shared/healthPeriods";
 
 // ==================== VIEWER ORIGINS ====================
 // Every cohorts table that can open this page "as" an SME writes viewOrigin
@@ -43,8 +51,7 @@ const IMPERSONATION_KEYS = [
 ];
 
 // ==================== CACHE SERVICE ====================
-// The cache key includes a hash of the live inputs, so any change to the
-// underlying data (vision, canvas, milestones, risks, ...) invalidates it.
+// The saved report is reusable only for the exact live inputs and section schema.
 
 class HealthCacheService {
   static simpleHash(str) {
@@ -57,40 +64,38 @@ class HealthCacheService {
     return Math.abs(hash).toString(36);
   }
 
-  static getCacheId(userId, hash) {
+  static getCacheId(userId) {
+    return `health_overview_${userId}_current`;
+  }
+
+  static getLegacyCacheId(userId, hash) {
     return `health_overview_${userId}_${hash}`;
   }
 
-  static async save(userId, data, hash) {
-    if (!userId) return false;
-    try {
-      const ref = doc(db, `users/${userId}/cachedAnalyses`, this.getCacheId(userId, hash));
-      await setDoc(ref, {
-        type: "companyHealth",
-        data,
-        createdAt: new Date().toISOString(),
-        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(), // 24h TTL
-      });
-      return true;
-    } catch (e) {
-      console.error("HealthCache save error:", e);
-      return false;
-    }
+  static async save(userId, data, inputHash, createdAt = new Date().toISOString()) {
+    if (!userId) return null;
+    const ref = doc(db, `users/${userId}/cachedAnalyses`, this.getCacheId(userId));
+    await setDoc(ref, { type: "companyHealth", data, inputHash, createdAt });
   }
 
   static async load(userId, hash) {
     if (!userId) return null;
-    try {
-      const ref = doc(db, `users/${userId}/cachedAnalyses`, this.getCacheId(userId, hash));
-      const snap = await getDoc(ref);
-      if (!snap.exists()) return null;
-      const d = snap.data();
-      if (new Date(d.expiresAt) > new Date()) return d;
-      return null;
-    } catch (e) {
-      console.error("HealthCache load error:", e);
-      return null;
+    const currentRef = doc(db, `users/${userId}/cachedAnalyses`, this.getCacheId(userId));
+    const currentSnap = await getDoc(currentRef);
+    if (currentSnap.exists()) {
+      const current = currentSnap.data();
+      if (current.inputHash === hash) return current;
     }
+
+    // Reuse a still-valid report from the previous hash-based cache format.
+    const legacyRef = doc(db, `users/${userId}/cachedAnalyses`, this.getLegacyCacheId(userId, hash));
+    const legacySnap = await getDoc(legacyRef);
+    if (!legacySnap.exists()) return null;
+
+    const legacy = legacySnap.data();
+    if (legacy.expiresAt && new Date(legacy.expiresAt) <= new Date()) return null;
+    await this.save(userId, legacy.data, hash, legacy.createdAt);
+    return legacy;
   }
 }
 
@@ -146,8 +151,8 @@ const riskFor = (s) => (s >= 75 ? "low" : s >= 50 ? "medium" : "high");
  * Sub-scores are keyed by the Strategy page tab names.
  * An empty source scores 0 and is reported as a gap (no evidence ≠ healthy).
  */
-const scoreStrategy = ({ vm, bmc, milestones, risks }) => {
-  const today = new Date().toISOString().split("T")[0];
+const scoreStrategy = ({ vm, bmc, milestones, risks, period }) => {
+  const today = period.endDate;
   const gaps = [];
 
   // ---- Strategic Clarity ----
@@ -224,6 +229,7 @@ const scoreStrategy = ({ vm, bmc, milestones, risks }) => {
     reportedOnly: [],
     gaps,
     facts: {
+      reportingPeriod: formatPeriod(period),
       strategicClarity: {
         vision: (vm.vision || "").slice(0, 300) || null,
         mission: (vm.mission || "").slice(0, 300) || null,
@@ -269,7 +275,6 @@ const scoreStrategy = ({ vm, bmc, milestones, risks }) => {
 
 // ---- Finance: mirrors the calculations in FinancialPerformance.jsx ----
 const FIN_DOC = { pnl: "_pnlManual", bs: "_capitalStructure", cost: "_costAgility", liq: "_liquiditySurvival" };
-const FIN_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
 const fnum = (arr, mi) => { const n = parseFloat(arr?.[mi]); return Number.isFinite(n) ? n : null; };
 const fdiv = (a, b) => (Number.isFinite(a) && Number.isFinite(b) && b !== 0 ? a / b : null);
@@ -351,7 +356,7 @@ const buildFinCtx = (docs, year, mi) => {
 };
 
 /**
- * Finance score from the trailing 12 calendar months (oldest → newest).
+ * Finance score over the selected complete calendar months (oldest → newest).
  * Weights: solvency 20 · liquidity 20 · profitability 25 · cost agility 10 · cash survivability 25.
  * Investability is derived from three of them and is NOT weighted again.
  *
@@ -370,10 +375,7 @@ const scoreFinance = (ms, extras = {}) => {
   ms.forEach((c, i) => { if (hasData(c)) lastIdx = i; });
 
   if (lastIdx === -1) {
-    return {
-      score: 0, status: "risk", riskLevel: "high", subScores: {}, notMeasured: [], reportedOnly: [],
-      gaps: ["No financial data captured in the last 12 months"], facts: { monthsWithData: 0 },
-    };
+    return null;
   }
 
   const latest = (fn) => {
@@ -423,7 +425,7 @@ const scoreFinance = (ms, extras = {}) => {
   const cash = latest((c) => (Number.isFinite(c.cashBalance) ? c.cashBalance : c.cash));
   const burn = latest((c) => c.burnRate);
   const cover = latest((c) => (Number.isFinite(c.cashCover) ? c.cashCover : fdiv(c.cashBalance, c.burnRate)));
-  const cfs = ms.slice(-6).map((c) => c.cashflow).filter(Number.isFinite);
+  const cfs = ms.map((c) => c.cashflow).filter(Number.isFinite);
   const posShare = cfs.length ? cfs.filter((v) => v > 0).length / cfs.length : null;
   const coverScore = burn !== null && burn <= 0 && cash > 0 ? 100 : lin(cover, 1, 6);
   const survival = wavg([[coverScore, 60], [lin(posShare, 0, 1), 40]]);
@@ -465,7 +467,12 @@ const scoreFinance = (ms, extras = {}) => {
   const sumArr = (a) => (Array.isArray(a) ? a.reduce((s, v) => s + (parseFloat(v) || 0), 0) : 0);
   const loanSched = loans.reduce((s, l) => s + sumArr(l.scheduled), 0);
   const loanPaid = loans.reduce((s, l) => s + sumArr(l.paid), 0);
-  const lastDiv = [...dividends].sort((a, b) => (b.year || 0) - (a.year || 0))[0];
+  const lastDiv = [...dividends].sort((a, b) => {
+    const dateOf = (dividend) => dividend.paymentDate
+      ? new Date(`${dividend.paymentDate}T00:00:00`).getTime()
+      : new Date(Number(dividend.year), 11, 31).getTime();
+    return dateOf(b) - dateOf(a);
+  })[0];
 
   return {
     score,
@@ -481,7 +488,7 @@ const scoreFinance = (ms, extras = {}) => {
       monthsWithData: ms.filter(hasData).length,
 
       // Profit & Costs
-      revenue12m: r2(sales12), netProfit12m: r2(np12),
+      revenueInPeriod: r2(sales12), netProfitInPeriod: r2(np12),
       netMarginPct: r2(npMargin), grossMarginPct: r2(gpMargin),
       marginLast3mPct: r2(m3), marginPrior3mPct: r2(mPrev),
       ebitdaVsBudget: bBud > 0 ? r2(bAct / bBud) : null,
@@ -490,7 +497,7 @@ const scoreFinance = (ms, extras = {}) => {
       // Cash & Liquidity
       currentRatio: r2(cr), quickRatio: r2(qr), cashRatio: r2(cashR),
       cashBalance: r2(cash), burnRate: r2(burn), cashCoverMonths: r2(cover),
-      positiveCashflowMonthsOfLast6: cfs.length ? `${cfs.filter((v) => v > 0).length}/${cfs.length}` : null,
+      positiveCashflowMonths: cfs.length ? `${cfs.filter((v) => v > 0).length}/${cfs.length}` : null,
 
       // Financial Strength
       equityRatioPct: r2(eqPct), debtToAssets: r2(d2a), netAssetValue: r2(nav), interestCoverage: r2(icov),
@@ -522,9 +529,9 @@ const scoreFinance = (ms, extras = {}) => {
   };
 };
 
-const loadFinanceInputs = async (uid) => {
-  const now = new Date();
-  const years = [now.getFullYear() - 1, now.getFullYear()];
+const loadFinanceInputs = async (uid, period) => {
+  if (!period.months.length) return null;
+  const years = [...new Set(period.months.map(({ year }) => year))];
   const docs = {};
   await Promise.all(
     years.flatMap((y) => Object.values(FIN_DOC).map((d) => `${d}_${y}`)).map(async (k) => {
@@ -535,27 +542,49 @@ const loadFinanceInputs = async (uid) => {
     })
   );
 
-  // Loans, dividends and cap table (the three headings that aren't scored)
+  // Loans, dividends and cap-table snapshots are limited to the selected period too.
   const safeGet = (ref) => getDoc(ref).catch((e) => { console.error(e); return null; });
   const [metaSnap, divSnap, capSnap] = await Promise.all([
     safeGet(doc(db, "users", uid, "financialData", "financialKpiMeta")),
     safeGet(doc(db, "dividend-history", uid)),
     safeGet(doc(db, "cap-table", uid)),
   ]);
+  const loans = (metaSnap?.exists() ? metaSnap.data().loans || [] : [])
+    .map((loan) => {
+      const startYear = Number(loan.startYear);
+      const startMonth = Number(loan.startMonth);
+      if (!Number.isInteger(startYear) || !Number.isInteger(startMonth) || startMonth < 0 || startMonth > 11) return null;
+      const selectedIndexes = period.months
+        .map(({ year, month }) => (year - startYear) * 12 + month - startMonth)
+        .filter((index) => index >= 0 && index < 12);
+      return {
+        ...loan,
+        scheduled: selectedIndexes.map((index) => loan.scheduled?.[index]),
+        paid: selectedIndexes.map((index) => loan.paid?.[index]),
+      };
+    })
+    .filter(Boolean);
+  const dividends = (divSnap?.exists() ? divSnap.data().dividends || [] : [])
+    .filter((dividend) => {
+      if (dividend.paymentDate) {
+        return timestampInPeriod(`${dividend.paymentDate}T12:00:00`, period);
+      }
+      const monthsInYear = period.months.filter(({ year }) => year === Number(dividend.year)).length;
+      return monthsInYear === 12;
+    });
+  const capTable = capSnap?.exists() && recordInPeriod(capSnap.data(), period)
+    ? capSnap.data()
+    : {};
   const extras = {
-    loans: metaSnap?.exists() ? metaSnap.data().loans || [] : [],
-    dividends: divSnap?.exists() ? divSnap.data().dividends || [] : [],
-    investors: capSnap?.exists() ? capSnap.data().investors || [] : [],
+    loans,
+    dividends,
+    investors: capTable.investors || [],
   };
 
-  const ms = [];
-  for (let i = 11; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    ms.push({
-      ...buildFinCtx(docs, d.getFullYear(), d.getMonth()),
-      label: `${FIN_MONTHS[d.getMonth()]} ${d.getFullYear()}`,
-    });
-  }
+  const ms = period.months.map(({ year, month, label }) => ({
+    ...buildFinCtx(docs, year, month),
+    label,
+  }));
   return scoreFinance(ms, extras);
 };
 
@@ -575,7 +604,7 @@ const rollupOperationalValues = (values, aggregate) => {
   return aggregate === "sum" ? total : total / numericValues.length;
 };
 
-const getCurrentMonthOperationalValue = (kpi, year, month, field) => {
+const getOperationalValueForMonth = (kpi, year, month, field) => {
   const entries = kpi.entries || {};
   const monthKey = `M:${year}-${String(month + 1).padStart(2, "0")}`;
   const direct = entries[monthKey];
@@ -644,7 +673,7 @@ const scoreKpiAgainstTarget = ({ actual, target, direction = "higher", matchTole
   return { status, score: status === "green" ? 100 : status === "amber" ? 60 : 20 };
 };
 
-const scoreMeasuredSections = ({ sections, facts, scoringMethod }) => {
+const scoreMeasuredSections = ({ sections, facts, scoringMethod, reportingPeriod }) => {
   const subScores = {};
   const gaps = [];
   const measuredScores = [];
@@ -666,27 +695,45 @@ const scoreMeasuredSections = ({ sections, facts, scoringMethod }) => {
     status: statusFor(score),
     riskLevel: riskFor(score),
     subScores,
-    facts: { scoringMethod, sections: facts },
+    facts: { ...(reportingPeriod ? { reportingPeriod } : {}), scoringMethod, sections: facts },
     gaps,
     notMeasured: sections.filter((section) => subScores[section] === undefined),
     reportedOnly: [],
   };
 };
 
-const scorePeople = (docs) => {
-  const month = new Date().getMonth();
+const annualSource = (source, year, legacyYear) => (
+  source?.annualData?.[year] || (year === legacyYear ? source : {})
+);
+
+const average = (values) => {
+  const numeric = values.filter(Number.isFinite);
+  return numeric.length ? numeric.reduce((sum, value) => sum + value, 0) / numeric.length : null;
+};
+
+const scorePeople = (docs, period) => {
+  const legacyYear = Number(docs.legacySourceYear) || new Date().getFullYear();
   const metric = (name, source, actualPath, targetPath, direction, benchmark) => {
-    const actualValue = getNestedValue(docs[source], actualPath);
-    const actual = Array.isArray(actualValue) ? actualValue[month] : actualValue;
-    const targetValue = targetPath ? getNestedValue(docs[source], targetPath) : null;
-    const target = operationalNumber(Array.isArray(targetValue) ? targetValue[month] : targetValue) ?? benchmark;
-    const result = scoreKpiAgainstTarget({ actual, target, direction });
+    const observations = period.months.map(({ year, month }) => {
+      const sourceData = annualSource(docs[source], year, legacyYear);
+      const actualValue = getNestedValue(sourceData, actualPath);
+      const actual = operationalNumber(Array.isArray(actualValue) ? actualValue[month] : actualValue);
+      const targetValue = targetPath ? getNestedValue(sourceData, targetPath) : null;
+      const target = operationalNumber(Array.isArray(targetValue) ? targetValue[month] : targetValue) ?? benchmark;
+      const result = scoreKpiAgainstTarget({ actual, target, direction });
+      return result ? { actual, target, ...result } : null;
+    }).filter(Boolean);
+    const score = average(observations.map((observation) => observation.score));
     return {
       name,
-      actual: operationalNumber(actual),
-      target: operationalNumber(target),
+      actual: average(observations.map((observation) => observation.actual)),
+      target: average(observations.map((observation) => observation.target)),
       direction,
-      ...(result || {}),
+      monthsWithData: observations.length,
+      ...(score !== null ? {
+        score,
+        status: score >= 80 ? "green" : score >= 50 ? "amber" : "red",
+      } : {}),
     };
   };
 
@@ -732,12 +779,13 @@ const scorePeople = (docs) => {
   return scoreMeasuredSections({
     sections: HEALTH_DATA.find((row) => row.key === "people").metrics,
     facts,
-    scoringMethod: "Current calendar-month People dashboard actuals are scored against the configured target or dashboard benchmark using direction-aware KPI status thresholds. KPI scores are averaged within each section; measured sections are equally averaged.",
+    reportingPeriod: formatPeriod(period),
+    scoringMethod: "People dashboard actuals are scored against targets or dashboard benchmarks for each complete month in the selected period. Monthly KPI scores are averaged within each section; measured sections are equally averaged.",
   });
 };
 
-const scoreOperations = (structure) => {
-  const now = new Date();
+const scoreOperations = (structure, period) => {
+  if (!period.months.length) return null;
   const sections = ["Supply Chain", "Delivery", "Safety"];
   const subScores = {};
   const sectionFacts = {};
@@ -750,24 +798,29 @@ const scoreOperations = (structure) => {
 
     (category?.subCategories || []).forEach((subCategory) => {
       (subCategory.kpis || []).forEach((kpi) => {
-        const actual = getCurrentMonthOperationalValue(kpi, now.getFullYear(), now.getMonth(), "actual");
-        const budget = getCurrentMonthOperationalValue(kpi, now.getFullYear(), now.getMonth(), "budget");
-        const result = operationalKpiScore(kpi, budget, actual);
-        if (!result) return;
+        const observations = period.months.map(({ year, month }) => {
+          const actual = getOperationalValueForMonth(kpi, year, month, "actual");
+          const budget = getOperationalValueForMonth(kpi, year, month, "budget");
+          const result = operationalKpiScore(kpi, budget, actual);
+          return result ? { actual, budget, ...result } : null;
+        }).filter(Boolean);
+        const score = average(observations.map((observation) => observation.score));
+        if (score === null) return;
         scoredKpis.push({
           name: kpi.name,
           subCategory: subCategory.name,
-          actual,
-          budget,
+          actual: average(observations.map((observation) => observation.actual)),
+          budget: average(observations.map((observation) => observation.budget)),
+          monthsWithData: observations.length,
           units: kpi.units || "",
-          status: result.status,
-          score: result.score,
+          status: score >= 80 ? "green" : score >= 50 ? "amber" : "red",
+          score,
         });
       });
     });
 
     if (!scoredKpis.length) {
-      gaps.push(`${sectionName}: no current-month KPI readings with a usable budget and actual`);
+      gaps.push(`${sectionName}: no KPI readings with a usable budget and actual in the selected period`);
       sectionFacts[sectionName] = { scoredKpis: 0, kpis: [] };
       return;
     }
@@ -789,8 +842,8 @@ const scoreOperations = (structure) => {
     riskLevel: riskFor(score),
     subScores,
     facts: {
-      reportingPeriod: `${now.toLocaleString("en-US", { month: "long" })} ${now.getFullYear()}`,
-      scoringMethod: "Each KPI uses the same green/amber/red budget-attainment thresholds as Operational Performance; KPI scores are averaged within each section, then scored sections are equally averaged.",
+      reportingPeriod: formatPeriod(period),
+      scoringMethod: "Each KPI is scored against its budget for every month in the selected period using the Operational Performance thresholds. Monthly KPI scores are averaged within each section, then scored sections are equally averaged.",
       sections: sectionFacts,
     },
     gaps,
@@ -799,8 +852,9 @@ const scoreOperations = (structure) => {
   };
 };
 
-const scoreMarketing = ({ docs, pipelineRecords }) => {
-  const month = new Date().getMonth();
+const scoreMarketing = ({ docs, pipelineRecords, period }) => {
+  if (!period.months.length) return null;
+  const legacyYear = Number(docs.legacySourceYear) || new Date().getFullYear();
   const definitions = {
     "Pipeline Sufficiency": [
       ["Total Pipeline Value", "pipeline", ["pipelineData", "pipelineValue"], "higher", 1000000],
@@ -824,18 +878,26 @@ const scoreMarketing = ({ docs, pipelineRecords }) => {
 
   Object.entries(definitions).forEach(([section, metrics]) => {
     const kpis = metrics.map(([name, source, path, direction, benchmark]) => {
-      const actual = getNestedValue(docs[source], [...path, "actual"]);
-      const target = getNestedValue(docs[source], [...path, "budget"]);
-      const actualValue = Array.isArray(actual) ? actual[month] : null;
-      const targetValue = Array.isArray(target) ? target[month] : null;
-      const effectiveTarget = operationalNumber(targetValue) ?? benchmark;
-      const result = scoreKpiAgainstTarget({ actual: actualValue, target: effectiveTarget, direction });
+      const observations = period.months.map(({ year, month }) => {
+        const sourceData = annualSource(docs[source], year, legacyYear);
+        const actual = getNestedValue(sourceData, [...path, "actual"]);
+        const target = getNestedValue(sourceData, [...path, "budget"]);
+        const actualValue = operationalNumber(Array.isArray(actual) ? actual[month] : actual);
+        const targetValue = operationalNumber(Array.isArray(target) ? target[month] : target) ?? benchmark;
+        const result = scoreKpiAgainstTarget({ actual: actualValue, target: targetValue, direction });
+        return result ? { actual: actualValue, target: targetValue, ...result } : null;
+      }).filter(Boolean);
+      const score = average(observations.map((observation) => observation.score));
       return {
         name,
-        actual: operationalNumber(actualValue),
-        target: operationalNumber(effectiveTarget),
+        actual: average(observations.map((observation) => observation.actual)),
+        target: average(observations.map((observation) => observation.target)),
         direction,
-        ...(result || {}),
+        monthsWithData: observations.length,
+        ...(score !== null ? {
+          score,
+          status: score >= 80 ? "green" : score >= 50 ? "amber" : "red",
+        } : {}),
       };
     });
     const scored = kpis.filter((kpi) => Number.isFinite(kpi.score));
@@ -851,7 +913,9 @@ const scoreMarketing = ({ docs, pipelineRecords }) => {
     };
   });
 
-  const records = Array.isArray(pipelineRecords) ? pipelineRecords : [];
+  const records = Array.isArray(pipelineRecords)
+    ? pipelineRecords.filter((record) => recordInPeriod(record, period))
+    : [];
   facts["Pipeline Visibility"] = {
     opportunityRecords: records.length,
     activeOpportunities: records.filter((record) => !["closed", "won", "lost"].includes(String(record.status || "").toLowerCase())).length,
@@ -860,7 +924,8 @@ const scoreMarketing = ({ docs, pipelineRecords }) => {
   const result = scoreMeasuredSections({
     sections: HEALTH_DATA.find((row) => row.key === "marketing").metrics.filter((section) => section !== "Pipeline Visibility"),
     facts,
-    scoringMethod: "Current calendar-month Marketing & Sales dashboard actuals are scored against the captured target or dashboard benchmark using direction-aware KPI thresholds. KPI scores are averaged within each scored section; scored sections are equally averaged. Pipeline Visibility reports pipeline-record counts only and is not scored.",
+    reportingPeriod: formatPeriod(period),
+    scoringMethod: "Marketing & Sales dashboard actuals are scored against targets or dashboard benchmarks for each complete month in the selected period. Monthly KPI scores are averaged within each section; scored sections are equally averaged. Pipeline Visibility reports records created or updated during the selected period only and is not scored.",
   });
   if (result) {
     result.reportedOnly = ["Pipeline Visibility"];
@@ -873,11 +938,11 @@ const scoreMarketing = ({ docs, pipelineRecords }) => {
     riskLevel: "unscored",
     subScores: {},
     facts: {
-      reportingPeriod: `${new Date().toLocaleString("en-US", { month: "long" })} ${new Date().getFullYear()}`,
-      scoringMethod: "No Marketing & Sales KPI section has a scoreable current-month actual. Pipeline Visibility reports opportunity-record counts only and does not contribute to a health score.",
+      reportingPeriod: formatPeriod(period),
+      scoringMethod: "No Marketing & Sales KPI section has a scoreable actual in the selected period. Pipeline Visibility reports opportunity-record counts only and does not contribute to a health score.",
       sections: facts,
     },
-    gaps: ["No Marketing & Sales KPI section has a scoreable current-month actual and target or benchmark."],
+    gaps: ["No Marketing & Sales KPI section has a scoreable actual and target or benchmark in the selected period."],
     notMeasured: ["Pipeline Sufficiency", "Revenue Concentration", "Demand Sustainability"],
     reportedOnly: ["Pipeline Visibility"],
     analysisOnly: true,
@@ -890,7 +955,7 @@ const mapEsgScore = (value, mapping) => {
   return mapping[value.trim().toLowerCase()] ?? null;
 };
 
-const scoreEsg = (profileData) => {
+const scoreEsg = (profileData, period) => {
   const governance = profileData?.governance;
   if (!governance || typeof governance !== "object") return null;
 
@@ -986,6 +1051,7 @@ const scoreEsg = (profileData) => {
   return scoreMeasuredSections({
     sections: HEALTH_DATA.find((row) => row.key === "esg").metrics,
     facts,
+    reportingPeriod: formatPeriod(period),
     scoringMethod: "Recorded ESG profile indicators are scored from their explicit values on a 0–100 scale (100 for the favorable documented response, 60 for partial responses, and 20 for unfavorable responses). Indicators are equally averaged within each section; sections with scored indicators are equally averaged.",
   });
 };
@@ -994,46 +1060,80 @@ const scoreEsg = (profileData) => {
  * Loads every live source and returns { [categoryKey]: scoredResult }.
  * Categories without scored live data are absent — the table shows them as pending.
  */
-const loadHealthInputs = async (uid) => {
+const loadHealthInputs = async (uid, period, { includeUserDocument = true } = {}) => {
   const byUser = (name) => getDocs(query(collection(db, name), where("userId", "==", uid)));
+  const latestDocumentData = (snapshot) => {
+    const records = snapshot.docs.map((document, index) => {
+      const data = document.data();
+      const timestamp = data.updatedAt || data.createdAt || data.lastUpdated;
+      const time = timestamp?.toDate
+        ? timestamp.toDate().getTime()
+        : new Date(timestamp || 0).getTime();
+      return { data, index, time: Number.isFinite(time) ? time : 0 };
+    }).filter((record) => timestampInPeriod(
+      record.data.updatedAt || record.data.createdAt || record.data.lastUpdated,
+      period
+    ));
+    return records.sort((a, b) => b.time - a.time || a.index - b.index)[0]?.data || {};
+  };
 
   const peopleDocIds = ["_productivity", "_capabilityTraining", "_executionCapacity", "_stabilityContinuity", "_employeeComposition"];
   const marketingDocIds = ["_pipelineData", "_concentrationData", "_sustainabilityData"];
-  const [vmS, bmcS, msS, rkS, finance, operationsSnap, peopleSnaps, marketingSnaps, pipelineSnap, profileSnap, userSnap] = await Promise.all([
+  const safeMetaGet = (ref, label) => getDoc(ref).catch((loadError) => {
+    console.error(`Could not load ${label}:`, loadError);
+    return null;
+  });
+  const [vmS, bmcS, msS, rkS, finance, operationsSnap, peopleSnaps, marketingSnaps, peopleMetaSnap, marketingMetaSnap, pipelineSnap, profileSnap, userSnap] = await Promise.all([
     byUser("visionMission"),
     byUser("businessModelCanvas"),
     byUser("milestones"),
     byUser("risks"),
-    loadFinanceInputs(uid).catch((e) => { console.error("Finance load failed:", e); return null; }),
+    loadFinanceInputs(uid, period).catch((e) => { console.error("Finance load failed:", e); return null; }),
     getDoc(doc(db, "operationalKpis", uid)),
     Promise.all(peopleDocIds.map((suffix) => getDoc(doc(db, "peopleData", `${uid}${suffix}`)))),
     Promise.all(marketingDocIds.map((suffix) => getDoc(doc(db, "marketingData", `${uid}${suffix}`)))),
+    safeMetaGet(doc(db, "peopleData", `${uid}_peopleKpiMeta`), "people reporting metadata"),
+    safeMetaGet(doc(db, "marketingData", `${uid}_marketingSalesKpiMeta`), "marketing reporting metadata"),
     getDocs(collection(db, "users", uid, "pipelineRecords")),
     getDoc(doc(db, "universalProfiles", uid)),
-    getDoc(doc(db, "users", uid)),
+    includeUserDocument
+      ? getDoc(doc(db, "users", uid))
+      : Promise.resolve(null),
   ]);
   const operations = operationsSnap.exists()
-    ? scoreOperations(operationsSnap.data().structure)
+    ? scoreOperations(operationsSnap.data().structure, period)
     : null;
   const peopleDocs = Object.fromEntries(peopleDocIds.map((suffix, index) => [
     { _productivity: "prod", _capabilityTraining: "cap", _executionCapacity: "exec", _stabilityContinuity: "stab", _employeeComposition: "comp" }[suffix],
     peopleSnaps[index].exists() ? peopleSnaps[index].data() : {},
   ]));
+  peopleDocs.legacySourceYear = peopleMetaSnap?.exists()
+    ? peopleMetaSnap.data().legacySourceYear
+    : new Date().getFullYear();
   const marketingDocs = Object.fromEntries(marketingDocIds.map((suffix, index) => [
     { _pipelineData: "pipeline", _concentrationData: "concentration", _sustainabilityData: "sustainability" }[suffix],
     marketingSnaps[index].exists() ? marketingSnaps[index].data() : {},
   ]));
-  const people = scorePeople(peopleDocs);
+  marketingDocs.legacySourceYear = marketingMetaSnap?.exists()
+    ? marketingMetaSnap.data().legacySourceYear
+    : new Date().getFullYear();
+  const people = scorePeople(peopleDocs, period);
   const marketing = scoreMarketing({
     docs: marketingDocs,
     pipelineRecords: pipelineSnap.docs.map((record) => record.data()),
+    period,
   });
-  const esg = scoreEsg(profileSnap.exists() ? profileSnap.data() : null);
-
   const profile = profileSnap.exists() ? profileSnap.data() : {};
-  const userProfile = userSnap.exists() ? userSnap.data() : {};
+  const esg = profileSnap.exists() && recordInPeriod(profile, period)
+    ? scoreEsg(profile, period)
+    : null;
+
+  const userProfile = userSnap?.exists() ? userSnap.data() : {};
   const profileIdentity = profile.entityOverview || profile.formData?.entityOverview || {};
-  const visionMission = vmS.empty ? {} : vmS.docs[0].data();
+  const visionMission = latestDocumentData(vmS);
+  const businessModel = latestDocumentData(bmcS);
+  const milestones = msS.docs.map((document) => document.data()).filter((record) => recordInPeriod(record, period));
+  const risks = rkS.docs.map((document) => document.data()).filter((record) => recordInPeriod(record, period));
   const strategyPriorities = Array.isArray(visionMission.strategicPriorities)
     ? visionMission.strategicPriorities
     : [];
@@ -1046,8 +1146,12 @@ const loadHealthInputs = async (uid) => {
       .filter(Boolean).join("; ")}`
       : "",
   ].filter(Boolean).join("\n");
+  const strategy = Object.keys(visionMission).length || Object.keys(businessModel).length || milestones.length || risks.length
+    ? scoreStrategy({ vm: visionMission, bmc: businessModel, milestones, risks, period })
+    : null;
 
   return {
+    period,
     companyName:
       profileIdentity.tradingName ||
       profileIdentity.registeredName ||
@@ -1058,12 +1162,7 @@ const loadHealthInputs = async (uid) => {
       userProfile.businessName ||
       "",
     companyGoal,
-    strategy: scoreStrategy({
-      vm: visionMission,
-      bmc: bmcS.empty ? {} : bmcS.docs[0].data(),
-      milestones: msS.docs.map((d) => d.data()),
-      risks: rkS.docs.map((d) => d.data()),
-    }),
+    ...(strategy ? { strategy } : {}),
     ...(finance ? { finance } : {}),
     ...(operations ? { operations } : {}),
     ...(people ? { people } : {}),
@@ -1190,6 +1289,11 @@ function OverallCompanyHealth() {
   const [savingNote, setSavingNote] = useState(false);
   const [healthBaseline, setHealthBaseline] = useState(null);
   const [lockingBaseline, setLockingBaseline] = useState(false);
+  const [baselineMonths, setBaselineMonths] = useState(12);
+  const [currentMonths, setCurrentMonths] = useState(12);
+  const analysisPeriod = healthBaseline
+    ? currentPeriodAfterBaseline(currentMonths, healthBaseline)
+    : completePeriodEndingLastMonth(baselineMonths);
 
   const [isInvestorView, setIsInvestorView] = useState(false);
   const [viewingSMEId, setViewingSMEId] = useState(null);
@@ -1224,17 +1328,25 @@ function OverallCompanyHealth() {
     let active = true;
 
     Promise.all([
-      getDoc(doc(db, "users", user.uid, "companyHealth", "notes")),
+      isInvestorView
+        ? Promise.resolve(null)
+        : getDoc(doc(db, "users", user.uid, "companyHealth", "notes")),
       getDoc(doc(db, "users", user.uid, "companyHealth", "baseline")),
     ]).then(([notesSnapshot, baselineSnapshot]) => {
       if (!active) return;
-      if (notesSnapshot.exists()) setHealthNotes(notesSnapshot.data().notes || {});
-      if (baselineSnapshot.exists()) setHealthBaseline(baselineSnapshot.data());
+      if (notesSnapshot?.exists()) setHealthNotes(notesSnapshot.data().notes || {});
+      if (baselineSnapshot.exists()) {
+        const baseline = baselineSnapshot.data();
+        setHealthBaseline(baseline);
+        if (HEALTH_PERIOD_OPTIONS.includes(baseline.period?.months)) {
+          setBaselineMonths(baseline.period.months);
+        }
+      }
     }).catch((loadError) => {
       console.error("Could not load company health data:", loadError);
     });
     return () => { active = false; };
-  }, [user]);
+  }, [user, isInvestorView]);
 
   // ---- Spin animation ----
   useEffect(() => {
@@ -1256,17 +1368,31 @@ function OverallCompanyHealth() {
 
     try {
       // 1. Real data → computed scores (always runs; this is what the table shows)
-      const inp = await loadHealthInputs(user.uid);
+      if (!analysisPeriod.months.length) {
+        setInputs({ period: analysisPeriod });
+        setAiResults(null);
+        setCachedAt(null);
+        return;
+      }
+
+      const inp = await loadHealthInputs(user.uid, analysisPeriod, { includeUserDocument: !isInvestorView });
       setInputs(inp);
       const nextCompanyContext = {
         companyName: inp.companyName || "",
         companyGoal: inp.companyGoal || "",
       };
       setCompanyContext(nextCompanyContext);
-      // v6 adds company context and the structured strategy plan to the narrative.
-      const hash = HealthCacheService.simpleHash("v6:" + JSON.stringify(inp));
+      // Include both source inputs and section definitions so old narratives are not reused.
+      const hash = HealthCacheService.simpleHash(JSON.stringify({
+        version: 8,
+        sections: HEALTH_DATA,
+        period: analysisPeriod,
+        inputs: inp,
+      }));
+      setAiResults(null);
+      setCachedAt(null);
 
-      // 2. Cached narrative for exactly this data?
+      // 2. Reuse the saved report unless the user explicitly regenerates it.
       if (!forceRegenerate) {
         const cached = await HealthCacheService.load(user.uid, hash);
         if (cached) {
@@ -1274,10 +1400,12 @@ function OverallCompanyHealth() {
           setCachedAt(cached.createdAt);
           return;
         }
+        if (isInvestorView) return;
       }
 
       // 3. Ask the AI to explain the computed results (live categories only)
       const liveRows = HEALTH_DATA.filter((row) => inp[row.key]);
+      if (!liveRows.length) return;
       const loadingMap = {};
       liveRows.forEach((row) => { loadingMap[row.key] = true; });
       setCategoryLoading(loadingMap);
@@ -1286,6 +1414,11 @@ function OverallCompanyHealth() {
       const result = await analyzeHealth({
         companyName: nextCompanyContext.companyName || "Your Business",
         companyGoal: nextCompanyContext.companyGoal,
+        reportingPeriod: {
+          startDate: analysisPeriod.startDate,
+          endDate: analysisPeriod.endDate,
+          completeMonths: analysisPeriod.months.length,
+        },
         categories: liveRows.map((row) => ({
           key: row.key,
           name: row.category,
@@ -1295,9 +1428,10 @@ function OverallCompanyHealth() {
       });
       const data = result.data;
 
-      await HealthCacheService.save(user.uid, data, hash);
+      const generatedAt = new Date().toISOString();
+      if (!isInvestorView) await HealthCacheService.save(user.uid, data, hash, generatedAt);
       setAiResults(data);
-      setCachedAt(data.timestamp);
+      setCachedAt(data.timestamp || generatedAt);
     } catch (err) {
       console.error("Error generating health analysis:", err);
       setError(err.message || "Failed to generate analysis. Please try again.");
@@ -1305,7 +1439,7 @@ function OverallCompanyHealth() {
       setCategoryLoading({});
       setGlobalLoading(false);
     }
-  }, [user]);
+  }, [user, isInvestorView, analysisPeriod]);
 
   const openDetailModal = (row, mode) => {
     setNoteDraft(healthNotes[row.key] || "");
@@ -1331,25 +1465,37 @@ function OverallCompanyHealth() {
   };
 
   const lockHealthBaseline = async () => {
-    if (!user?.uid || isInvestorView || !inputs) return;
+    if (!user?.uid || isInvestorView) return;
     if (healthBaseline?.lockedAt) return;
 
     setLockingBaseline(true);
     setError(null);
-    const snapshot = {};
-    HEALTH_DATA.forEach((row) => {
-      const live = inputs[row.key];
-      if (!live) return;
-      snapshot[row.key] = {
-        score: Number.isFinite(live.score) ? live.score : null,
-        status: live.status || null,
-        riskLevel: live.riskLevel || null,
-      };
-    });
-
     try {
+      const period = completePeriodEndingLastMonth(baselineMonths);
+      const baselineInputs = await loadHealthInputs(user.uid, period);
+      const monthsWithFinancialData = baselineInputs.finance?.facts?.monthsWithData || 0;
+      if (monthsWithFinancialData < baselineMonths) {
+        setError(`A ${baselineMonths}-month baseline needs financial data in all ${baselineMonths} selected months. Found ${monthsWithFinancialData}; select a shorter period if you have 6 or 3 months available.`);
+        return;
+      }
+
+      const snapshot = {};
+      HEALTH_DATA.forEach((row) => {
+        const live = baselineInputs[row.key];
+        if (!live) return;
+        snapshot[row.key] = {
+          score: Number.isFinite(live.score) ? live.score : null,
+          status: live.status || null,
+          riskLevel: live.riskLevel || null,
+        };
+      });
       const baseline = {
         lockedAt: new Date().toISOString(),
+        period: {
+          months: baselineMonths,
+          startDate: period.startDate,
+          endDate: period.endDate,
+        },
         snapshot,
       };
       await setDoc(doc(db, "users", user.uid, "companyHealth", "baseline"), baseline);
@@ -1365,7 +1511,7 @@ function OverallCompanyHealth() {
   // ---- Auto-run once the user is known ----
   useEffect(() => {
     if (user) generateAnalysis(false);
-  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user, baselineMonths, currentMonths, healthBaseline]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleExitInvestorView = () => {
     const origin = sessionStorage.getItem("viewOrigin");
@@ -1394,6 +1540,24 @@ function OverallCompanyHealth() {
   const executiveSummary = aiResults?.executiveSummary;
   const criticalActions = aiResults?.criticalActions || [];
   const viewerCopy = VIEWER_COPY[viewOrigin] || VIEWER_COPY.investor;
+  const noAnalysisMessage = healthBaseline?.lockedAt
+    ? analysisPeriod.months.length
+      ? "No dated health inputs are recorded in the selected current period yet."
+      : "The current period starts after the baseline. Analysis will be available after the first complete month."
+    : "No health inputs are recorded in the selected baseline period yet.";
+  const analysisMatchesPeriod = inputs?.period?.startDate === analysisPeriod.startDate
+    && inputs?.period?.endDate === analysisPeriod.endDate;
+  const baselineFinancialCoverage = analysisMatchesPeriod
+    ? inputs?.finance?.facts?.monthsWithData || 0
+    : 0;
+  const canLockBaseline = !healthBaseline?.lockedAt
+    && analysisMatchesPeriod
+    && baselineFinancialCoverage >= baselineMonths;
+  const baselinePeriodLabel = healthBaseline?.period
+    ? formatPeriod(healthBaseline.period)
+    : healthBaseline?.lockedAt
+      ? `Legacy baseline locked ${new Date(healthBaseline.lockedAt).toLocaleDateString()}`
+      : formatPeriod(completePeriodEndingLastMonth(baselineMonths));
 
   return (
     <div style={{
@@ -1443,6 +1607,38 @@ function OverallCompanyHealth() {
               {companyContext.companyGoal || "No mission or strategic priorities are recorded yet."}
             </p>
           </div>
+          <div style={{ marginTop: "14px", display: "flex", gap: "14px", flexWrap: "wrap" }}>
+            <label style={{ display: "grid", gap: "5px", color: "#5d4037", fontSize: "12px", fontWeight: 700 }}>
+              Baseline period
+              <select
+                aria-label="Baseline period"
+                value={baselineMonths}
+                disabled={Boolean(healthBaseline?.lockedAt)}
+                onChange={(event) => setBaselineMonths(Number(event.target.value))}
+                style={{ padding: "8px 10px", border: "1px solid #d8c8b9", borderRadius: "5px", color: "#4a352f", background: "#fff" }}
+              >
+                {HEALTH_PERIOD_OPTIONS.map((months) => <option key={months} value={months}>{months} months</option>)}
+              </select>
+              <span style={{ fontWeight: 400, color: "#7d5a50" }}>{baselinePeriodLabel}</span>
+            </label>
+            <label style={{ display: "grid", gap: "5px", color: "#5d4037", fontSize: "12px", fontWeight: 700 }}>
+              Current period
+              <select
+                aria-label="Current period"
+                value={currentMonths}
+                onChange={(event) => setCurrentMonths(Number(event.target.value))}
+                style={{ padding: "8px 10px", border: "1px solid #d8c8b9", borderRadius: "5px", color: "#4a352f", background: "#fff" }}
+              >
+                {HEALTH_PERIOD_OPTIONS.map((months) => <option key={months} value={months}>{months} months</option>)}
+              </select>
+              <span style={{ fontWeight: 400, color: "#7d5a50" }}>
+                {healthBaseline?.lockedAt ? formatPeriod(analysisPeriod) : "Begins after baseline is locked"}
+              </span>
+            </label>
+          </div>
+          <p style={{ margin: "8px 0 0", color: "#7d5a50", fontSize: "11px" }}>
+            Only complete months are included. Dated strategy and profile records must fall within the selected period.
+          </p>
           {!isInvestorView && (
             <div style={{ marginTop: "14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
               <div>
@@ -1451,24 +1647,28 @@ function OverallCompanyHealth() {
                 </strong>
                 <div style={{ color: "#7d5a50", fontSize: "12px", marginTop: "3px" }}>
                   {healthBaseline?.lockedAt
-                    ? `Current health can now be tracked from ${new Date(healthBaseline.lockedAt).toLocaleDateString()}.`
-                    : "Lock the current assessment once to start tracking progress."}
+                    ? `Current period starts after the baseline window (${baselinePeriodLabel}).`
+                    : `Financial history: ${baselineFinancialCoverage}/${baselineMonths} months. Choose 6 or 3 months if you have less history.`}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={lockHealthBaseline}
-                disabled={lockingBaseline || Boolean(healthBaseline?.lockedAt) || !inputs}
+                disabled={lockingBaseline || Boolean(healthBaseline?.lockedAt) || !canLockBaseline}
                 style={{
                   padding: "9px 16px", borderRadius: "6px", border: 0,
                   background: healthBaseline?.lockedAt ? "#d1fae5" : "#5d4037",
                   color: healthBaseline?.lockedAt ? "#166534" : "#fff",
                   fontWeight: "700", fontSize: "13px",
                   cursor: healthBaseline?.lockedAt ? "default" : "pointer",
-                  opacity: lockingBaseline || !inputs ? 0.65 : 1,
+                  opacity: lockingBaseline || !canLockBaseline ? 0.65 : 1,
                 }}
               >
-                {healthBaseline?.lockedAt ? "Baseline Locked" : lockingBaseline ? "Locking…" : "Lock Baseline"}
+                {healthBaseline?.lockedAt
+                  ? "Baseline Locked"
+                  : lockingBaseline
+                    ? "Locking…"
+                    : canLockBaseline ? "Lock Baseline" : `Need ${baselineMonths} months of data`}
               </button>
             </div>
           )}
@@ -1492,7 +1692,7 @@ function OverallCompanyHealth() {
               <p style={{ margin: "6px 0 0", fontSize: "13px", opacity: 0.9, lineHeight: "1.6" }}>
                 {globalLoading
                   ? "Analysing your live business data..."
-                  : executiveSummary || "Generate an AI analysis to see the executive summary for your business."}
+                  : executiveSummary || noAnalysisMessage}
               </p>
               {criticalActions.length > 0 && (
                 <div style={{ marginTop: "10px", display: "flex", gap: "8px", flexWrap: "wrap" }}>

@@ -1270,6 +1270,7 @@ const isProfileComplete = (snap) => {
       const userData = userDocSnap.data();
       if (userData.status !== "active") {
         try {
+          await refreshedUser.getIdToken(true);
           await updateDoc(userDocRef, {
             status: "active",
             emailVerifiedAt: userData.emailVerifiedAt || new Date().toISOString(),
@@ -1395,6 +1396,7 @@ const isProfileComplete = (snap) => {
       }
 
       try {
+        await user.getIdToken(true);
         await updateDoc(userDocRef, {
           status: "active",
           emailVerifiedAt: new Date().toISOString(),
