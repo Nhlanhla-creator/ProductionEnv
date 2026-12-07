@@ -7,13 +7,11 @@ import {
   RefreshCw,
   CheckCircle2,
   AlertCircle,
-  Calendar,
-  Layers,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
 import {
-  SCENARIOS,
+  getModuleConfig,
   extractProfileContext,
   getBaseEditableKpis,
   buildPeriodsByFrequency,
@@ -52,6 +50,7 @@ const T = {
 const AiDataGenModal = ({
   isOpen,
   onClose,
+  moduleType = "financial",
   profileData,
   tabName = "Section",
   tabs = [],
@@ -74,18 +73,24 @@ const AiDataGenModal = ({
   const [genResult, setGenResult] = useState(null);
   const [showAllRows, setShowAllRows] = useState(false);
 
+  const modConfig = getModuleConfig(moduleType);
+  const scenarios = modConfig.scenarios;
   const profileContext = extractProfileContext(profileData);
   const hasLocalKey = Boolean(resolveOpenAiKey());
 
-  // Use all KPIs in the current section (Monthly + Weekly + Daily) so one click fills everything in the section
+  // Normalize rows so both { kpi, category } and { kpi, subCategory } work seamlessly
   const currentTabRows = useMemo(() => {
-    if (Array.isArray(sectionKpiRows) && sectionKpiRows.length > 0) {
-      return sectionKpiRows;
-    }
-    return activeKpiRows;
+    const rawRows =
+      Array.isArray(sectionKpiRows) && sectionKpiRows.length > 0
+        ? sectionKpiRows
+        : activeKpiRows;
+    return (rawRows || []).map((r) => ({
+      ...r,
+      category: r.category || r.subCategory || "General",
+    }));
   }, [sectionKpiRows, activeKpiRows]);
 
-  // Available unique categories in this section
+  // Available unique categories / sub-categories in this section
   const availableCategories = useMemo(() => {
     const set = new Set();
     currentTabRows.forEach((r) => {
@@ -94,22 +99,27 @@ const AiDataGenModal = ({
     return ["all", ...Array.from(set)];
   }, [currentTabRows]);
 
-  // All editable KPI rows across ALL core KPI tabs (including Monthly, Weekly, Daily)
+  // All editable KPI rows across ALL tabs/categories in the module
+  // Supports both `t.categories` (Financial/People/Commercial) and `t.subCategories` (Operations)
   const allCoreKpiRows = useMemo(() => {
     const list = [];
     (tabs || []).forEach((t) => {
+      if (!t || t.hidden) return;
       if (t.custom === "balanceSheet" || t.custom === "equity") return;
-      (t.categories || []).forEach((cat) => {
-        if (cat.custom === "loans") return;
+      const groups = t.categories || t.subCategories || [];
+      groups.forEach((cat) => {
+        if (!cat || cat.custom === "loans") return;
         (cat.kpis || []).forEach((k) => {
-          const freq = k.frequency || "Monthly";
-          if (!k.field && !k.custom && freq === "Monthly") return;
+          if (moduleType === "financial") {
+            const freq = k.frequency || "Monthly";
+            if (!k.field && !k.custom && freq === "Monthly") return;
+          }
           list.push({ kpi: k, category: `${t.name} • ${cat.name}` });
         });
       });
     });
     return list;
-  }, [tabs]);
+  }, [tabs, moduleType]);
 
   // Target rows based on scope mode
   const targetKpiRows = useMemo(() => {
@@ -119,17 +129,29 @@ const AiDataGenModal = ({
   }, [scopeMode, allCoreKpiRows, currentTabRows, selectedCategory]);
 
   const editableKpis = useMemo(() => {
-    return getBaseEditableKpis(targetKpiRows);
-  }, [targetKpiRows]);
+    return getBaseEditableKpis(targetKpiRows, moduleType);
+  }, [targetKpiRows, moduleType]);
+
+  const currentSectionEditableCount = useMemo(
+    () => getBaseEditableKpis(currentTabRows, moduleType).length,
+    [currentTabRows, moduleType]
+  );
+
+  const allSectionsEditableCount = useMemo(
+    () => getBaseEditableKpis(allCoreKpiRows, moduleType).length,
+    [allCoreKpiRows, moduleType]
+  );
 
   // Compute period counts across frequencies for the active From -> To range
   const rangeSummary = useMemo(() => {
     if (!fromDate || !toDate || fromDate > toDate) return null;
     const byFreq = buildPeriodsByFrequency(fromDate, toDate);
+    const hasQuarterly = editableKpis.some((r) => r.kpi.frequency === "Quarterly");
     const hasMonthly = editableKpis.some((r) => (r.kpi.frequency || "Monthly") === "Monthly");
     const hasWeekly = editableKpis.some((r) => r.kpi.frequency === "Weekly");
     const hasDaily = editableKpis.some((r) => r.kpi.frequency === "Daily");
     const parts = [];
+    if (hasQuarterly && byFreq.quarterly.length) parts.push(`${byFreq.quarterly.length} qtr`);
     if (hasMonthly && byFreq.monthly.length) parts.push(`${byFreq.monthly.length} mo`);
     if (hasWeekly && byFreq.weekly.length) parts.push(`${byFreq.weekly.length} wk`);
     if (hasDaily && byFreq.daily.length) parts.push(`${byFreq.daily.length} days`);
@@ -169,14 +191,12 @@ const AiDataGenModal = ({
         profileContext.anchorMonthlyRevenue;
       const activeRange = fromDate && toDate ? { from: fromDate, to: toDate } : dateRange;
       const res = await generateRealisticKpiData({
+        moduleType,
         profileData,
-        tabName:
-          scopeMode === "all_kpis"
-            ? "All Financial Sections (Profit & Costs, Cash & Liquidity, Financial Strength)"
-            : tabName,
+        tabName: scopeMode === "all_kpis" ? modConfig.allTabName : tabName,
         categoryName:
           scopeMode === "all_kpis"
-            ? "All Financial Categories"
+            ? modConfig.allCategoryName
             : selectedCategory === "all"
             ? "All Categories"
             : selectedCategory,
@@ -276,7 +296,7 @@ const AiDataGenModal = ({
                     letterSpacing: "-0.01em",
                   }}
                 >
-                  AI Realistic KPI Data Generator
+                  {modConfig.title}
                 </h3>
                 <span
                   style={{
@@ -294,7 +314,7 @@ const AiDataGenModal = ({
                 </span>
               </div>
               <p style={{ margin: "2px 0 0", fontSize: "12.5px", color: T.muted }}>
-                Automatically fills all KPIs (Monthly, Weekly & Daily) across your selected date range in one click.
+                {modConfig.subtitle}
               </p>
             </div>
           </div>
@@ -403,10 +423,10 @@ const AiDataGenModal = ({
           {/* Scenario Selection */}
           <div style={{ marginBottom: "20px" }}>
             <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: T.ink, marginBottom: "8px" }}>
-              Select Business Trajectory Scenario
+              Select Trajectory Scenario
             </label>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "10px" }}>
-              {SCENARIOS.map((sc) => {
+              {scenarios.map((sc) => {
                 const isSelected = selectedScenario === sc.id;
                 return (
                   <div
@@ -449,7 +469,7 @@ const AiDataGenModal = ({
           {/* Module / Scope Selection Tabs */}
           <div style={{ marginBottom: "16px" }}>
             <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: T.ink, marginBottom: "8px" }}>
-              Financial Module Scope
+              Generation Scope
             </label>
             <div
               style={{
@@ -491,43 +511,45 @@ const AiDataGenModal = ({
                     fontWeight: 700,
                   }}
                 >
-                  {getBaseEditableKpis(currentTabRows).length} KPIs
+                  {currentSectionEditableCount} KPIs
                 </span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setScopeMode("all_kpis")}
-                style={{
-                  padding: "7px 14px",
-                  borderRadius: "8px",
-                  border: "none",
-                  fontSize: "12.5px",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                  fontFamily: "inherit",
-                  background: scopeMode === "all_kpis" ? T.bg : "transparent",
-                  color: scopeMode === "all_kpis" ? T.accent : T.muted,
-                  boxShadow: scopeMode === "all_kpis" ? "0 1px 3px rgba(45,32,28,0.12)" : "none",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "6px",
-                }}
-              >
-                <span>All Core Sections (P&L, Cash Flow, Strength)</span>
-                <span
+              {allSectionsEditableCount > currentSectionEditableCount && (
+                <button
+                  type="button"
+                  onClick={() => setScopeMode("all_kpis")}
                   style={{
-                    fontSize: "10.5px",
-                    padding: "1px 6px",
-                    borderRadius: "999px",
-                    background: scopeMode === "all_kpis" ? T.accentTint : T.panel,
+                    padding: "7px 14px",
+                    borderRadius: "8px",
+                    border: "none",
+                    fontSize: "12.5px",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    fontFamily: "inherit",
+                    background: scopeMode === "all_kpis" ? T.bg : "transparent",
                     color: scopeMode === "all_kpis" ? T.accent : T.muted,
-                    fontWeight: 700,
+                    boxShadow: scopeMode === "all_kpis" ? "0 1px 3px rgba(45,32,28,0.12)" : "none",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
                   }}
                 >
-                  {getBaseEditableKpis(allCoreKpiRows).length} KPIs
-                </span>
-              </button>
+                  <span>{modConfig.allSectionsLabel}</span>
+                  <span
+                    style={{
+                      fontSize: "10.5px",
+                      padding: "1px 6px",
+                      borderRadius: "999px",
+                      background: scopeMode === "all_kpis" ? T.accentTint : T.panel,
+                      color: scopeMode === "all_kpis" ? T.accent : T.muted,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {allSectionsEditableCount} KPIs
+                  </span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -589,11 +611,11 @@ const AiDataGenModal = ({
 
             <div>
               <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: T.ink, marginBottom: "4px" }}>
-                Target Monthly Revenue (ZAR)
+                {modConfig.anchorLabel}
               </label>
               <div style={{ position: "relative" }}>
                 <span style={{ position: "absolute", left: "10px", top: "7px", fontSize: "13px", color: T.muted, fontWeight: 600 }}>
-                  R
+                  {modConfig.anchorPrefix}
                 </span>
                 <input
                   type="text"
@@ -614,7 +636,7 @@ const AiDataGenModal = ({
                 />
               </div>
               <span style={{ fontSize: "11px", color: T.muted }}>
-                Auto-derived from profile turnover.
+                {modConfig.anchorHint}
               </span>
             </div>
 
@@ -624,7 +646,7 @@ const AiDataGenModal = ({
               </label>
               {scopeMode === "all_kpis" ? (
                 <div style={{ height: "32px", display: "flex", alignItems: "center", fontSize: "12px", fontWeight: 600, color: T.accent }}>
-                  All Sections (P&L • Cash • Strength)
+                  {modConfig.allSectionsShort}
                 </div>
               ) : (
                 <select
@@ -654,7 +676,7 @@ const AiDataGenModal = ({
                 </select>
               )}
               <span style={{ fontSize: "11px", color: T.muted }}>
-                { editableKpis.length } KPIs ({rangeSummary || `${periods.length} periods`})
+                {editableKpis.length} KPIs ({rangeSummary || `${periods.length} periods`})
               </span>
             </div>
           </div>

@@ -12,6 +12,9 @@ import { getFunctions, httpsCallable } from "firebase/functions";
 import { db, auth } from "../../firebaseConfig";
 import { onAuthStateChanged } from "firebase/auth";
 import ChartDataLabels from "chartjs-plugin-datalabels";
+import { isTestEnvironment } from "./shared/csvUploadUtils";
+import AiDataGenModal from "./shared/AiDataGenModal";
+import { getProfileOwnerId } from "../../utils/profile-context";
 import {
   Eye, LineChart as LineChartIcon, Lightbulb, Plus, StickyNote, X, Save, Pencil, Info,
   ArrowUpDown, ArrowUp, ArrowDown, ChevronDown, ChevronUp, ChevronRight, ChevronLeft,
@@ -2660,7 +2663,7 @@ const RecordsModal = ({ mode, docs, onClose, onSave }) => {
 /* ════════════════════════════════════════════════════════════════════════════
    Add Data — dual Budget/Actual rows + frequency tabs + month-count selector
    ════════════════════════════════════════════════════════════════════════ */
-const AddDataWizard = ({ tabs, fy, docs, prefs, onSavePrefs, onBack: backWizard, onClose: closeWizard, onSaveField, onPullFinancials, currentTabId }) => {
+const AddDataWizard = ({ tabs, fy, docs, prefs, onSavePrefs, onBack: backWizard, onClose: closeWizard, onSaveField, onBatchSaveFields, onPullFinancials, currentTabId, profileData }) => {
   const editableTabs = tabs.filter((t) => {
     const hasEditableKpis = t.categories.some((c) => (c.kpis || []).some((k) => k.field));
     const hasPanel = t.categories.some((c) =>
@@ -2674,12 +2677,18 @@ const AddDataWizard = ({ tabs, fy, docs, prefs, onSavePrefs, onBack: backWizard,
       : editableTabs.some((t) => t.id === currentTabId) ? currentTabId
       : editableTabs[0]?.id
   );
-  const [startYear, setStartYear] = useState(prefs?.startYear ?? fy.startYear);
+  const [startYear, setStartYear] = useState(fy.range ? localDate(fy.range.from).getFullYear() : (prefs?.startYear ?? fy.startYear));
+  const [entryRange, setEntryRange] = useState(fy.period === "custom" && fy.range ? fy.range : null);
   const [monthCount, setMonthCount] = useState(prefs?.monthCount ?? 12);
   const [monthStart, setMonthStart] = useState(prefs?.monthStart ?? 0);
   const [draft, setDraft] = useState({});
+  const draftRef = useRef({});
+  useEffect(() => { draftRef.current = draft; }, [draft]);
   const [saveState, setSaveState] = useState("idle");
   const [pulling, setPulling] = useState(false);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [isApplyingAi, setIsApplyingAi] = useState(false);
+  const isTestEnv = useMemo(() => isTestEnvironment(), []);
   const timer = useRef(null);
   const docsRef = useRef(docs);
   const pending = useRef({}), saveQueue = useRef(Promise.resolve()), saveFieldRef = useRef(onSaveField);
@@ -2707,7 +2716,16 @@ const AddDataWizard = ({ tabs, fy, docs, prefs, onSavePrefs, onBack: backWizard,
   useEffect(() => { docsRef.current = docs; }, [docs]);
 
   const tab = editableTabs.find((t) => t.id === tabId) || editableTabs[0];
-  const allMonths = useMemo(() => fyMonths(startYear, fy.startMonth), [startYear, fy.startMonth]);
+  const allMonths = useMemo(() => {
+    if (!entryRange?.from || !entryRange?.to) return fyMonths(startYear, fy.startMonth);
+    const fromD = localDate(entryRange.from), toD = localDate(entryRange.to), out = [];
+    let idx = 0;
+    for (let d = new Date(fromD.getFullYear(), fromD.getMonth(), 1); d <= toD; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+      const y = d.getFullYear(), m = d.getMonth();
+      out.push({ key: `M:${y}-${String(m + 1).padStart(2, "0")}`, label: `${MONTHS[m]} ${String(y).slice(2)}`, long: `${MONTHS[m]} ${y}`, year: y, month: m, index: idx++ });
+    }
+    return out.length ? out : fyMonths(startYear, fy.startMonth);
+  }, [startYear, fy.startMonth, entryRange]);
 
   const kpiRows = useMemo(() => {
     if (!tab) return [];
@@ -2738,23 +2756,65 @@ const AddDataWizard = ({ tabs, fy, docs, prefs, onSavePrefs, onBack: backWizard,
     c.panel === "capacityLoad" || c.panel === "capacitySpan" ||
     c.panel === "recordsTerm" || c.panel === "recordsHire")?.panel;
 
-  const draftKey = (kpiId, monthIdx, which) => `${allMonths.find(m => m.month === monthIdx)?.key}|${kpiId}|${which}`;
+  const draftKeyByPeriod = (kpiId, periodKey, which) => `${periodKey}|${kpiId}|${which}`;
 
-  const value = (kpi, monthIdx, which) => {
-    const dk = draftKey(kpi.id, monthIdx, which);
+  const valueByPeriod = (kpi, periodKey, which) => {
+    const dk = draftKeyByPeriod(kpi.id, periodKey, which);
     if (draft[dk] !== undefined) return draft[dk];
-    const month = allMonths.find(item => item.month === monthIdx);
-    const raw = kpi.entries?.[month?.key]?.[which];
+    const raw = kpi.entries?.[periodKey]?.[which];
     return raw === null || raw === undefined ? "" : String(raw);
   };
 
-  const setValue = (kpi, monthIdx, which, raw) => {
-    const dk = draftKey(kpi.id, monthIdx, which);
+  const setValueByPeriod = (kpi, periodKey, monthIdx, which, raw) => {
+    const dk = draftKeyByPeriod(kpi.id, periodKey, which);
     setDraft((p) => ({ ...p, [dk]: raw }));
     setSaveState("saving");
     if (timer.current) clearTimeout(timer.current);
-    pending.current[dk] = { kpi, which, raw, monthIndex: monthIdx, periodKey: allMonths.find(m => m.month === monthIdx)?.key };
+    pending.current[dk] = { kpi, which, raw, monthIndex: monthIdx, periodKey };
     timer.current = setTimeout(() => { flush().catch(() => {}); }, 800);
+  };
+
+  const effectiveEntryRange = useMemo(
+    () =>
+      entryRange || {
+        from: dayKeyOf(new Date(startYear, fy.startMonth, 1)).slice(2),
+        to: dayKeyOf(monthEnd(startYear, fy.startMonth + 11)).slice(2),
+      },
+    [entryRange, startYear, fy.startMonth]
+  );
+
+  const handleApplyAiGeneratedData = async (updates, appliedRange) => {
+    if (!updates?.length) return;
+    setIsApplyingAi(true);
+    try {
+      if (timer.current) clearTimeout(timer.current);
+      await flush();
+      if (appliedRange?.from && appliedRange?.to) {
+        setEntryRange(appliedRange);
+        setStartYear(localDate(appliedRange.from).getFullYear());
+      }
+      const nextDraft = { ...draftRef.current };
+      updates.forEach((u) => {
+        nextDraft[draftKeyByPeriod(u.kpi.id, u.periodKey, u.which)] = u.raw;
+      });
+      draftRef.current = nextDraft;
+      setDraft(nextDraft);
+      if (onBatchSaveFields) {
+        await onBatchSaveFields(updates);
+      } else {
+        for (const u of updates) {
+          const mIdx = Number(String(u.periodKey).slice(7, 9)) - 1;
+          await onSaveField({ kpi: u.kpi, which: u.which, raw: u.raw, monthIndex: Math.max(0, mIdx), periodKey: u.periodKey });
+        }
+      }
+      setSaveState("saved");
+      setIsAiModalOpen(false);
+    } catch (err) {
+      console.error("People AI data apply failed:", err);
+      setSaveState("error");
+    } finally {
+      setIsApplyingAi(false);
+    }
   };
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
@@ -2785,8 +2845,8 @@ const AddDataWizard = ({ tabs, fy, docs, prefs, onSavePrefs, onBack: backWizard,
     actual: { hdr: "#166534", hdrText: "#dcfce7", cell: "#f0fdf4", border: "#bbf7d0", input: "#166534" },
   };
 
-  const clampedStart = Math.max(0, Math.min(monthStart, 12 - monthCount));
-  const visibleMonths = allMonths.slice(clampedStart, clampedStart + monthCount);
+  const clampedStart = Math.max(0, Math.min(monthStart, Math.max(0, allMonths.length - monthCount)));
+  const visibleMonths = entryRange ? allMonths : allMonths.slice(clampedStart, clampedStart + monthCount);
 
   return (
     <Modal
@@ -2803,11 +2863,42 @@ const AddDataWizard = ({ tabs, fy, docs, prefs, onSavePrefs, onBack: backWizard,
         <button onClick={onClose} style={btnPrimary}>Done</button>
       </>}>
 
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginBottom: "8px" }}>
+        <DateRangeControls fy={{ ...fy, startYear, range: entryRange || fy.range, period: entryRange ? "custom" : fy.period }} onChange={async (range) => { await flush(); setEntryRange(range); setStartYear(localDate(range.from).getFullYear()); }} />
+        {isTestEnv && kpiRowsOnly.length > 0 && (
+          <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap", marginBottom: "12px" }}>
+            <span style={{
+              fontSize: "11px", color: T.muted, background: T.amberBg,
+              border: "1px solid #fde68a", padding: "3px 8px", borderRadius: "6px", fontWeight: 600,
+            }}>
+              Test / Demo Env
+            </span>
+            <button
+              onClick={() => setIsAiModalOpen(true)}
+              title="Generate realistic people KPI data using AI conditioned on SME profile"
+              style={{
+                ...btnGhost,
+                fontSize: "12px",
+                padding: "6px 12px",
+                color: T.accent,
+                borderColor: T.accent,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                fontWeight: 700,
+                background: T.accentTint,
+              }}
+            >
+              <Sparkles size={13} /> AI Generate
+            </button>
+          </div>
+        )}
+      </div>
       {/* Top controls */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: "10px", marginBottom: "12px", alignItems: "end" }}>
         <div>
           <label style={labelS}>Financial year</label>
-          <select value={startYear} onChange={(e) => setStartYear(Number(e.target.value))} style={selectS}>
+          <select value={startYear} onChange={(e) => { setEntryRange(null); setStartYear(Number(e.target.value)); }} style={selectS}>
             {yearOptions.map((y) => <option key={y.value} value={y.value}>{y.badge} {y.label}</option>)}
           </select>
         </div>
@@ -2975,7 +3066,8 @@ const AddDataWizard = ({ tabs, fy, docs, prefs, onSavePrefs, onBack: backWizard,
                           {visibleMonths.map((m) => {
                             const tok = MODE_COLOR.budget;
                             const monthIdx = isScalar ? 0 : m.month;
-                            const val = hasTarget ? value(kpi, monthIdx, "budget") : "";
+                            const pk = isScalar ? visibleMonths[0]?.key || m.key : m.key;
+                            const val = hasTarget ? valueByPeriod(kpi, pk, "budget") : "";
                             const disabled = !hasTarget;
                             return (
                               <td key={m.key} style={{
@@ -2989,8 +3081,8 @@ const AddDataWizard = ({ tabs, fy, docs, prefs, onSavePrefs, onBack: backWizard,
                                 ) : (
                                   <input
                                     type="number" step="any" value={val} placeholder="—"
-                                    disabled={isScalar && m.month !== 0}
-                                    onChange={(e) => setValue(kpi, monthIdx, "budget", e.target.value)}
+                                    disabled={isScalar && m.key !== visibleMonths[0]?.key}
+                                    onChange={(e) => setValueByPeriod(kpi, pk, monthIdx, "budget", e.target.value)}
                                     style={{
                                       width: "100%", padding: "6px 8px",
                                       border: `1.5px solid ${tok.border}`, borderRadius: "5px",
@@ -3028,9 +3120,8 @@ const AddDataWizard = ({ tabs, fy, docs, prefs, onSavePrefs, onBack: backWizard,
                           {visibleMonths.map((m) => {
                             const tok = MODE_COLOR.actual;
                             const monthIdx = isScalar ? 0 : m.month;
-                            const val = kpi.options
-                              ? value(kpi, monthIdx, "actual")
-                              : value(kpi, monthIdx, "actual");
+                            const pk = isScalar ? visibleMonths[0]?.key || m.key : m.key;
+                            const val = valueByPeriod(kpi, pk, "actual");
                             return (
                               <td key={m.key} style={{
                                 padding: "4px 5px",
@@ -3041,8 +3132,8 @@ const AddDataWizard = ({ tabs, fy, docs, prefs, onSavePrefs, onBack: backWizard,
                                 {kpi.options ? (
                                   <select
                                     value={val}
-                                    disabled={isScalar && m.month !== 0}
-                                    onChange={(e) => setValue(kpi, monthIdx, "actual", e.target.value)}
+                                    disabled={isScalar && m.key !== visibleMonths[0]?.key}
+                                    onChange={(e) => setValueByPeriod(kpi, pk, monthIdx, "actual", e.target.value)}
                                     style={{
                                       width: "100%", padding: "6px 6px",
                                       border: `1.5px solid ${tok.border}`, borderRadius: "5px",
@@ -3060,8 +3151,8 @@ const AddDataWizard = ({ tabs, fy, docs, prefs, onSavePrefs, onBack: backWizard,
                                 ) : (
                                   <input
                                     type="number" step="any" value={val} placeholder="—"
-                                    disabled={isScalar && m.month !== 0}
-                                    onChange={(e) => setValue(kpi, monthIdx, "actual", e.target.value)}
+                                    disabled={isScalar && m.key !== visibleMonths[0]?.key}
+                                    onChange={(e) => setValueByPeriod(kpi, pk, monthIdx, "actual", e.target.value)}
                                     style={{
                                       width: "100%", padding: "6px 8px",
                                       border: `1.5px solid ${tok.border}`, borderRadius: "5px",
@@ -3098,6 +3189,22 @@ const AddDataWizard = ({ tabs, fy, docs, prefs, onSavePrefs, onBack: backWizard,
           Nothing on this tab takes direct input.
         </div>
       )}
+
+      <AiDataGenModal
+        moduleType="people"
+        isOpen={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        profileData={profileData}
+        tabName={tab?.name}
+        tabs={editableTabs}
+        activeSection="monthly"
+        activeKpiRows={kpiRowsOnly}
+        sectionKpiRows={kpiRowsOnly}
+        periods={visibleMonths}
+        dateRange={effectiveEntryRange}
+        onApplyData={handleApplyAiGeneratedData}
+        isApplying={isApplyingAi}
+      />
     </Modal>
   );
 };
@@ -4024,6 +4131,7 @@ const META_DOC = "peopleKpiMeta";
 
 const PeoplePerformance = () => {
   const [user, setUser] = useState(null);
+  const [userProfile, setUserProfile] = useState(null);
   const [fyStartMonth, setFyStartMonth] = useState(0);
   const [docs, setDocsState] = useState({});
   const liveDocs = useRef({});
@@ -4127,7 +4235,23 @@ const PeoplePerformance = () => {
     (async () => {
       if (!user?.uid) { setLoading(false); return; }
       try {
-        const profile = await getDoc(doc(db, "universalProfiles", user.uid));
+        let profileUid = user.uid;
+        try {
+          const ownerId = await getProfileOwnerId();
+          if (ownerId) profileUid = ownerId;
+        } catch (_) {}
+        let profile = await getDoc(doc(db, "universalProfiles", profileUid));
+        if (!profile.exists() && profileUid !== user.uid) {
+          profile = await getDoc(doc(db, "universalProfiles", user.uid));
+        }
+        if (profile.exists()) {
+          setUserProfile(profile.data());
+        } else {
+          try {
+            const raw = localStorage.getItem(`universalProfileData_${user.uid}`) || localStorage.getItem("universalProfileData");
+            if (raw) setUserProfile(JSON.parse(raw));
+          } catch (_) {}
+        }
         setFyStartMonth(fyStartMonthFromEnd(profile.exists() ? profile.data()?.entityOverview?.financialYearEnd : null));
         const [loaded, metaSnap] = await Promise.all([
           loadAll(user.uid),
@@ -4226,6 +4350,61 @@ const PeoplePerformance = () => {
     });
   };
 
+  const batchSavePeopleKpiFields = async (updates) => {
+    if (!user?.uid || isInvestorView || !updates?.length) return;
+    const docMutations = {};
+    const customMetaUpdates = {};
+    const legacyYear = liveMeta.current.legacySourceYear ?? new Date().getFullYear();
+
+    updates.forEach(({ kpi, which, raw, periodKey }) => {
+      if (!kpi || !/^M:\d{4}-\d{2}$/.test(periodKey || "")) return;
+      if (kpi.custom) {
+        if (!customMetaUpdates[kpi.id]) customMetaUpdates[kpi.id] = {};
+        if (!customMetaUpdates[kpi.id][periodKey]) customMetaUpdates[kpi.id][periodKey] = {};
+        customMetaUpdates[kpi.id][periodKey][which] = parseNum(raw);
+        return;
+      }
+      const path = which === "actual" ? kpi.field?.a : kpi.field?.b;
+      const src = kpi.field?.src;
+      if (!path || !src) return;
+      const year = Number(periodKey.slice(2, 6));
+      const monthIndex = Number(periodKey.slice(7, 9)) - 1;
+      if (!Number.isFinite(year) || !Number.isFinite(monthIndex)) return;
+      if (!docMutations[src]) docMutations[src] = [];
+      docMutations[src].push({ path, raw, scalar: !!kpi.field.scalar, year, monthIndex });
+    });
+
+    const docPromises = Object.entries(docMutations).map(([src, changes]) =>
+      writeDoc(src, (d) => {
+        if (!d.annualData) d.annualData = {};
+        changes.forEach(({ path, raw, scalar, year, monthIndex }) => {
+          if (!d.annualData[year]) {
+            d.annualData[year] = year === legacyYear ? JSON.parse(JSON.stringify({ ...d, annualData: undefined })) : {};
+          }
+          setAtPath(d.annualData[year], path, raw, { scalar, monthIndex });
+          if (year === legacyYear) setAtPath(d, path, raw, { scalar, monthIndex });
+        });
+      })
+    );
+
+    let metaPromise = Promise.resolve();
+    if (Object.keys(customMetaUpdates).length > 0) {
+      const nextMetaKpis = { ...(liveMeta.current.kpis || {}) };
+      Object.entries(customMetaUpdates).forEach(([kpiId, periodPatches]) => {
+        const existing = nextMetaKpis[kpiId] || {};
+        const entries = { ...(existing.entries || {}) };
+        Object.entries(periodPatches).forEach(([pk, vals]) => {
+          entries[pk] = { ...(entries[pk] || {}), ...vals };
+        });
+        nextMetaKpis[kpiId] = { ...existing, entries };
+      });
+      metaPromise = persistMeta({ ...liveMeta.current, legacySourceYear: legacyYear, kpis: nextMetaKpis });
+    }
+
+    await Promise.all([...docPromises, metaPromise]);
+    notify("success", `Successfully generated and saved ${updates.length} People KPI entries.`);
+  };
+
   const pullFromFinancials = async () => {
     const pnl = docs.pnl, bs = docs.bs;
     const arr = (a) => (Array.isArray(a) ? a.map((v) => parseFloat(v) || 0) : Array(12).fill(0));
@@ -4275,7 +4454,10 @@ const PeoplePerformance = () => {
 
     const legacyYear = meta.legacySourceYear ?? new Date().getFullYear();
     const yearDocs = year => Object.fromEntries(Object.entries(docs).map(([key, value]) => [key, year === legacyYear ? value : value?.annualData?.[year] || {}]));
-    const months = [...new Map([...fyMonths(legacyYear, 0), ...fyMonths(fy.startYear - 1, fy.startMonth), ...fyMonths(fy.startYear, fy.startMonth),
+    const docYears = Object.values(docs).flatMap((d) => Object.keys(d?.annualData || {}).map(Number)).filter(Number.isFinite);
+    const rangeYears = fy.range?.from && fy.range?.to ? (() => { const out = []; for (let y = localDate(fy.range.from).getFullYear(); y <= localDate(fy.range.to).getFullYear(); y++) out.push(y); return out; })() : [];
+    const allKnownYears = [...new Set([legacyYear, fy.startYear - 1, fy.startYear, fy.startYear + 1, ...docYears, ...rangeYears])];
+    const months = [...new Map([...allKnownYears.flatMap((y) => fyMonths(y, 0)),
       ...Object.values(meta.kpis || {}).flatMap(k => Object.keys(k.entries || {}).filter(key => /^M:\d{4}-\d{2}$/.test(key)).map(key => ({key, month: Number(key.slice(7)) - 1})))].map(m => [m.key,m])).values()];
     return withCustom.map((tab) => ({
       ...tab,
@@ -4821,7 +5003,7 @@ const PeoplePerformance = () => {
 
       {addFlow === "data" && <AddDataWizard tabs={tabs} fy={fy} docs={docs} currentTabId={activeTabId}
         prefs={dataPrefs} onSavePrefs={savePrefs} onBack={() => setAddFlow("choose")} onClose={() => setAddFlow(null)}
-        onSaveField={saveKpiField} onPullFinancials={pullFromFinancials} />}
+        onSaveField={saveKpiField} onBatchSaveFields={batchSavePeopleKpiFields} onPullFinancials={pullFromFinancials} profileData={userProfile} />}
 
       {addFlow === "kpi" && <AddKpiWizard tabs={tabs} currentTabId={activeTabId}
         onBack={() => setAddFlow("choose")} onClose={() => setAddFlow(null)}

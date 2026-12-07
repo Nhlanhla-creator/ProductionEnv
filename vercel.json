@@ -19,8 +19,35 @@
       "src": "/.*",
       "headers": {
         "X-Content-Type-Options": "nosniff",
-        "X-Frame-Options": "DENY",
         "X-XSS-Protection": "1; mode=block"
+      },
+      "continue": true
+    },
+    {
+      "src": "/.*",
+      "missing": [
+        {
+          "type": "query",
+          "key": "whitelabel",
+          "value": "true"
+        }
+      ],
+      "headers": {
+        "X-Frame-Options": "DENY"
+      },
+      "continue": true
+    },
+    {
+      "src": "/.*",
+      "has": [
+        {
+          "type": "query",
+          "key": "whitelabel",
+          "value": "true"
+        }
+      ],
+      "headers": {
+        "Content-Security-Policy": "frame-ancestors 'self' http://localhost:* https://bk-ax.com https://www.bk-ax.com https://*.vercel.app"
       },
       "continue": true
     },

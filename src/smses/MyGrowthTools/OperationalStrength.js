@@ -24,6 +24,8 @@ import {
   PointElement, Title, Tooltip, Legend, Filler, BarController, LineController, ScatterController,
 } from "chart.js";
 import ChartDataLabels from "chartjs-plugin-datalabels";
+import { isTestEnvironment } from "./shared/csvUploadUtils";
+import AiDataGenModal from "./shared/AiDataGenModal";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, Title, Tooltip, Legend, Filler, BarController, LineController, ScatterController);
 
@@ -1899,7 +1901,7 @@ const ManageCategoriesModal = ({ structure, onClose, onSave, notify }) => {
 /* ════════════════════════════════════════════════════════════════════════════
    Add Data Wizard — frequency tabs + dual Budget/Actual rows + month selector
    ════════════════════════════════════════════════════════════════════════ */
-const AddDataWizard = ({ structure, fy, activeCategoryId, prefs, onSavePrefs, onBack, onClose, onSave }) => {
+const AddDataWizard = ({ structure, fy, activeCategoryId, prefs, onSavePrefs, onBack, onClose, onSave, profileData, notify }) => {
   const visible = structure.filter((c) => !c.hidden);
   const [catId, setCatId] = useState(visible.some(c=>c.id===activeCategoryId)?activeCategoryId:prefs?.catId && visible.some((c) => c.id === prefs.catId) ? prefs.catId : visible[0]?.id);
   const [startYear, setStartYear] = useState(fy.startYear);
@@ -1918,6 +1920,9 @@ const AddDataWizard = ({ structure, fy, activeCategoryId, prefs, onSavePrefs, on
   const [saveState, setSaveState] = useState("idle");
   const timer = useRef(null);
   const structureRef = useRef(structure);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [isApplyingAi, setIsApplyingAi] = useState(false);
+  const isTestEnv = useMemo(() => isTestEnvironment(), []);
 
   useEffect(() => { structureRef.current = structure; }, [structure]);
 
@@ -1954,6 +1959,60 @@ const AddDataWizard = ({ structure, fy, activeCategoryId, prefs, onSavePrefs, on
     if (freqTab === "auto") return sections[0].key;
     return sections.some((s) => s.key === freqTab) ? freqTab : sections[0].key;
   }, [freqTab, sections]);
+
+  const activeKpiRows = useMemo(() => {
+    if (activeSection === "monthly") return kpiGroups.monthly;
+    if (activeSection === "weekly") return kpiGroups.weekly;
+    if (activeSection === "daily") return kpiGroups.daily;
+    if (activeSection === "quarterly") return kpiGroups.quarterly;
+    return [];
+  }, [activeSection, kpiGroups]);
+
+  const categoryKpiRows = useMemo(
+    () => [...kpiGroups.monthly, ...kpiGroups.weekly, ...kpiGroups.daily, ...kpiGroups.quarterly],
+    [kpiGroups]
+  );
+
+  const effectiveEntryRange = useMemo(
+    () =>
+      entryRange || {
+        from: dayKeyOf(new Date(startYear, fy.startMonth, 1)).slice(2),
+        to: dayKeyOf(monthEnd(startYear, fy.startMonth + 11)).slice(2),
+      },
+    [entryRange, startYear, fy.startMonth]
+  );
+
+  const handleApplyAiGeneratedData = async (updates, appliedRange) => {
+    if (!updates?.length) return;
+    setIsApplyingAi(true);
+    try {
+      clearTimeout(timer.current);
+      if (appliedRange?.from && appliedRange?.to) {
+        setEntryRange(appliedRange);
+        setStartYear(localDate(appliedRange.from).getFullYear());
+      }
+      const nextDraft = { ...draftRef.current };
+      updates.forEach((u) => {
+        if (!nextDraft[u.kpi.id]) nextDraft[u.kpi.id] = {};
+        if (!nextDraft[u.kpi.id][u.periodKey]) nextDraft[u.kpi.id][u.periodKey] = {};
+        nextDraft[u.kpi.id][u.periodKey][u.which] = u.raw;
+      });
+      draftRef.current = nextDraft;
+      setDraft(nextDraft);
+      const merged = merge(structureRef.current, nextDraft);
+      await onSave(merged, { silent: true });
+      structureRef.current = merged;
+      setSaveState("saved");
+      if (notify) notify("success", `Successfully generated and saved ${updates.length} operational KPI entries.`);
+      setIsAiModalOpen(false);
+    } catch (err) {
+      console.error("AI data apply failed:", err);
+      setSaveState("error");
+      if (notify) notify("error", `Could not save generated KPIs: ${errText(err)}`);
+    } finally {
+      setIsApplyingAi(false);
+    }
+  };
 
   /* Value lookup */
   const value = (kpiId, periodKey, field) => {
@@ -2434,44 +2493,94 @@ const AddDataWizard = ({ structure, fy, activeCategoryId, prefs, onSavePrefs, on
         </div>
       </div>
 
-      {/* Frequency tabs */}
-      {sections.length > 0 && (
-        <div style={{
-          display: "flex", gap: "4px", padding: "4px", borderRadius: "10px",
-          background: T.raised, marginBottom: "14px", flexWrap: "wrap",
-        }}>
-          {sections.map((s) => {
-            const on = activeSection === s.key;
-            return (
-              <button
-                key={s.key}
-                onClick={() => setFreqTab(s.key)}
-                style={{
-                  padding: "8px 16px", borderRadius: "8px",
-                  fontSize: "13.5px", fontWeight: 600,
-                  cursor: "pointer", fontFamily: "inherit", border: "none",
-                  display: "inline-flex", alignItems: "center", gap: "8px",
-                  background: on ? T.bg : "transparent",
-                  color: on ? T.accent : T.body,
-                  boxShadow: on ? "0 1px 3px rgba(45,32,28,0.14)" : "none",
-                }}
-              >
-                {s.label}
-                <span style={{
-                  fontSize: "11px", padding: "1px 8px", borderRadius: "999px",
-                  background: on ? T.accentTint : T.bg,
-                  color: on ? T.accent : T.muted,
-                  fontWeight: 700,
-                }}>
-                  {s.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+      {/* Frequency tabs & AI Generate toolbar */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", flexWrap: "wrap", gap: "10px" }}>
+        {sections.length > 0 && (
+          <div style={{
+            display: "flex", gap: "4px", padding: "4px", borderRadius: "10px",
+            background: T.raised, flexWrap: "wrap",
+          }}>
+            {sections.map((s) => {
+              const on = activeSection === s.key;
+              return (
+                <button
+                  key={s.key}
+                  onClick={() => setFreqTab(s.key)}
+                  style={{
+                    padding: "8px 16px", borderRadius: "8px",
+                    fontSize: "13.5px", fontWeight: 600,
+                    cursor: "pointer", fontFamily: "inherit", border: "none",
+                    display: "inline-flex", alignItems: "center", gap: "8px",
+                    background: on ? T.bg : "transparent",
+                    color: on ? T.accent : T.body,
+                    boxShadow: on ? "0 1px 3px rgba(45,32,28,0.14)" : "none",
+                  }}
+                >
+                  {s.label}
+                  <span style={{
+                    fontSize: "11px", padding: "1px 8px", borderRadius: "999px",
+                    background: on ? T.accentTint : T.bg,
+                    color: on ? T.accent : T.muted,
+                    fontWeight: 700,
+                  }}>
+                    {s.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-      {activeSection === "quarterly" && <div style={{overflowX:"auto"}}><p>Calendar quarters · only complete quarters are included in reporting. Older monthly entries for quarterly KPIs remain saved; review and enter the correct quarter totals here.</p><table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr><th>KPI</th>{[0,3,6,9].map(m=><th key={m}>Q{m/3+1} {startYear}</th>)}</tr></thead><tbody>{kpiGroups.quarterly.flatMap(({kpi}) => ["budget","actual"].map(field=><tr key={`${kpi.id}-${field}`}><td>{kpi.name} · {field === "budget" ? "Budget" : "Actual"}</td>{[0,3,6,9].map(m=><td key={m} style={{padding:8}}>{renderInput(kpi, `Q:${startYear}-${String(m+1).padStart(2,"0")}`,field,MODE_COLOR[field])}</td>)}</tr>))}</tbody></table></div>}
+        {isTestEnv && categoryKpiRows.length > 0 && (
+          <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+            <span style={{
+              fontSize: "11px", color: T.muted, background: T.amberBg,
+              border: "1px solid #fde68a", padding: "3px 8px", borderRadius: "6px", fontWeight: 600,
+            }}>
+              Test / Demo Env
+            </span>
+            <button
+              onClick={() => setIsAiModalOpen(true)}
+              title="Generate realistic operational test data using AI conditioned on SME profile"
+              style={{
+                ...btnGhost,
+                fontSize: "12px",
+                padding: "6px 12px",
+                color: T.accent,
+                borderColor: T.accent,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                fontWeight: 700,
+                background: T.accentTint,
+              }}
+            >
+              <Sparkles size={13} /> AI Generate
+            </button>
+          </div>
+        )}
+      </div>
+
+      {activeSection === "quarterly" && (() => {
+        const qCols = entryRange
+          ? (() => {
+              const fromD = localDate(entryRange.from), toD = localDate(entryRange.to), out = [];
+              for (let d = new Date(fromD.getFullYear(), Math.floor(fromD.getMonth() / 3) * 3, 1); d <= toD; d = new Date(d.getFullYear(), d.getMonth() + 3, 1)) {
+                out.push({ key: `Q:${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, label: `Q${Math.floor(d.getMonth() / 3) + 1} ${d.getFullYear()}` });
+              }
+              return out;
+            })()
+          : [0, 3, 6, 9].map(m => ({ key: `Q:${startYear}-${String(m + 1).padStart(2, "0")}`, label: `Q${m / 3 + 1} ${startYear}` }));
+        return (
+          <div style={{ overflowX: "auto" }}>
+            <p style={{ fontSize: "12.5px", color: T.muted, marginTop: 0 }}>Calendar quarters · only complete quarters are included in reporting. Older monthly entries for quarterly KPIs remain saved; review and enter the correct quarter totals here.</p>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead><tr><th style={{ textAlign: "left", padding: "8px" }}>KPI</th>{qCols.map(q => <th key={q.key} style={{ padding: "8px" }}>{q.label}</th>)}</tr></thead>
+              <tbody>{kpiGroups.quarterly.flatMap(({ kpi }) => ["budget", "actual"].map(field => <tr key={`${kpi.id}-${field}`}><td style={{ padding: "8px", fontSize: "12.5px", fontWeight: 600 }}>{kpi.name} · {field === "budget" ? "Budget" : "Actual"}</td>{qCols.map(q => <td key={q.key} style={{ padding: 8 }}>{renderInput(kpi, q.key, field, MODE_COLOR[field])}</td>)}</tr>))}</tbody>
+            </table>
+          </div>
+        );
+      })()}
       {activeSection === "monthly" && renderMonthlyGrid()}
       {activeSection === "weekly" && renderWeeklyGrid()}
       {activeSection === "daily" && renderDailyGrid()}
@@ -2489,6 +2598,21 @@ const AddDataWizard = ({ structure, fy, activeCategoryId, prefs, onSavePrefs, on
           Every KPI shows two rows — Budget above, Actual below — across the entire period. Use the tabs to switch between capture frequencies.
         </div>
       )}
+
+      <AiDataGenModal
+        moduleType="operations"
+        isOpen={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        profileData={profileData}
+        tabName={category?.name}
+        tabs={visible}
+        activeSection={activeSection}
+        activeKpiRows={activeKpiRows}
+        sectionKpiRows={categoryKpiRows}
+        dateRange={effectiveEntryRange}
+        onApplyData={handleApplyAiGeneratedData}
+        isApplying={isApplyingAi}
+      />
     </Modal>
   );
 };
@@ -2681,6 +2805,7 @@ const PREFS_KEY = "opPerf.addData.prefs.v2";
 
 const OperationalPerformance = ({ categoryId = null, embedded = false }) => {
   const [user, setUser] = useState(null);
+  const [userProfile, setUserProfile] = useState(null);
   const [fyStartMonth, setFyStartMonth] = useState(0);
   const [structure, setStructure] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -2773,8 +2898,24 @@ const OperationalPerformance = ({ categoryId = null, embedded = false }) => {
     (async () => {
       if (!user?.uid) { setLoading(false); return; }
       try {
-        const profile = await getDoc(doc(db, "universalProfiles", user.uid));
-        if(!active)return;
+        let profileUid = user.uid;
+        try {
+          const ownerId = await getProfileOwnerId();
+          if (ownerId) profileUid = ownerId;
+        } catch (_) {}
+        let profile = await getDoc(doc(db, "universalProfiles", profileUid));
+        if (!profile.exists() && profileUid !== user.uid) {
+          profile = await getDoc(doc(db, "universalProfiles", user.uid));
+        }
+        if (!active) return;
+        if (profile.exists()) {
+          setUserProfile(profile.data());
+        } else {
+          try {
+            const raw = localStorage.getItem(`universalProfileData_${user.uid}`) || localStorage.getItem("universalProfileData");
+            if (raw) setUserProfile(JSON.parse(raw));
+          } catch (_) {}
+        }
         const start = fyStartMonthFromEnd(profile.exists() ? profile.data()?.entityOverview?.financialYearEnd : null);
         setFyStartMonth(start);
         const snap = await getDoc(doc(db, "operationalKpis", user.uid));
@@ -3280,7 +3421,7 @@ const OperationalPerformance = ({ categoryId = null, embedded = false }) => {
       {addFlow === "data" && <AddDataWizard structure={structure} fy={fy} activeCategoryId={activeCategoryId}
         prefs={dataPrefs && structure.some((c) => c.id === dataPrefs.catId) ? dataPrefs : null}
         onSavePrefs={savePrefs} onBack={() => setAddFlow("choose")} onClose={() => setAddFlow(null)}
-        onSave={persist} />}
+        onSave={persist} profileData={userProfile} notify={notify} />}
 
       {addFlow === "kpi" && <AddKpiWizard structure={structure} categoryId={activeCategory?.id}
         onBack={() => setAddFlow("choose")} onClose={() => setAddFlow(null)}

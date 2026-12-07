@@ -25,6 +25,9 @@ import {
   PointElement, ArcElement, Title, Tooltip, Legend, Filler, BarController, LineController, ScatterController,
 } from "chart.js";
 import ChartDataLabels from "chartjs-plugin-datalabels";
+import { isTestEnvironment } from "./shared/csvUploadUtils";
+import AiDataGenModal from "./shared/AiDataGenModal";
+import { getProfileOwnerId } from "../../utils/profile-context";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, ArcElement, Title, Tooltip, Legend, Filler, BarController, LineController, ScatterController, ChartDataLabels);
 
@@ -1964,7 +1967,7 @@ const ManageCategoriesModal = ({ structure, onClose, onSave, notify }) => {
 /* ════════════════════════════════════════════════════════════════════════════
    Add Data Wizard — frequency tabs + dual Budget/Actual rows + month selector
    ════════════════════════════════════════════════════════════════════════ */
-const AddDataWizard = ({ structure, fy, activeCategoryId, prefs, onSavePrefs, onBack, onClose, onSave }) => {
+const AddDataWizard = ({ structure, fy, activeCategoryId, prefs, onSavePrefs, onBack, onClose, onSave, profileData, notify }) => {
   const visible = structure.filter((c) => !c.hidden);
   const [catId, setCatId] = useState(visible.some(c=>c.id===activeCategoryId)?activeCategoryId:prefs?.catId && visible.some((c) => c.id === prefs.catId) ? prefs.catId : visible[0]?.id);
   const [startYear, setStartYear] = useState(fy.startYear);
@@ -1983,6 +1986,9 @@ const AddDataWizard = ({ structure, fy, activeCategoryId, prefs, onSavePrefs, on
   const [saveState, setSaveState] = useState("idle");
   const timer = useRef(null);
   const structureRef = useRef(structure);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [isApplyingAi, setIsApplyingAi] = useState(false);
+  const isTestEnv = useMemo(() => isTestEnvironment(), []);
 
   useEffect(() => { structureRef.current = structure; }, [structure]);
 
@@ -2017,6 +2023,59 @@ const AddDataWizard = ({ structure, fy, activeCategoryId, prefs, onSavePrefs, on
     if (freqTab === "auto") return sections[0].key;
     return sections.some((s) => s.key === freqTab) ? freqTab : sections[0].key;
   }, [freqTab, sections]);
+
+  const activeKpiRows = useMemo(() => {
+    if (activeSection === "monthly") return kpiGroups.monthly;
+    if (activeSection === "weekly") return kpiGroups.weekly;
+    if (activeSection === "daily") return kpiGroups.daily;
+    return [];
+  }, [activeSection, kpiGroups]);
+
+  const categoryKpiRows = useMemo(
+    () => [...kpiGroups.monthly, ...kpiGroups.weekly, ...kpiGroups.daily],
+    [kpiGroups]
+  );
+
+  const effectiveEntryRange = useMemo(
+    () =>
+      entryRange || {
+        from: dayKeyOf(new Date(startYear, fy.startMonth, 1)).slice(2),
+        to: dayKeyOf(monthEnd(startYear, fy.startMonth + 11)).slice(2),
+      },
+    [entryRange, startYear, fy.startMonth]
+  );
+
+  const handleApplyAiGeneratedData = async (updates, appliedRange) => {
+    if (!updates?.length) return;
+    setIsApplyingAi(true);
+    try {
+      clearTimeout(timer.current);
+      if (appliedRange?.from && appliedRange?.to) {
+        setEntryRange(appliedRange);
+        setStartYear(localDate(appliedRange.from).getFullYear());
+      }
+      const nextDraft = { ...draftRef.current };
+      updates.forEach((u) => {
+        if (!nextDraft[u.kpi.id]) nextDraft[u.kpi.id] = {};
+        if (!nextDraft[u.kpi.id][u.periodKey]) nextDraft[u.kpi.id][u.periodKey] = {};
+        nextDraft[u.kpi.id][u.periodKey][u.which] = u.raw;
+      });
+      draftRef.current = nextDraft;
+      setDraft(nextDraft);
+      const merged = merge(structureRef.current, nextDraft);
+      await onSave(merged, { silent: true });
+      structureRef.current = merged;
+      setSaveState("saved");
+      if (notify) notify("success", `Successfully generated and saved ${updates.length} ESG Environmental KPI entries.`);
+      setIsAiModalOpen(false);
+    } catch (err) {
+      console.error("ESG AI data apply failed:", err);
+      setSaveState("error");
+      if (notify) notify("error", `Could not save generated KPIs: ${errText(err)}`);
+    } finally {
+      setIsApplyingAi(false);
+    }
+  };
 
   /* Value lookup */
   const value = (kpiId, periodKey, field) => {
@@ -2496,42 +2555,73 @@ const AddDataWizard = ({ structure, fy, activeCategoryId, prefs, onSavePrefs, on
         </div>
       </div>
 
-      {/* Frequency tabs */}
-      {sections.length > 0 && (
-        <div style={{
-          display: "flex", gap: "4px", padding: "4px", borderRadius: "10px",
-          background: T.raised, marginBottom: "14px", flexWrap: "wrap",
-        }}>
-          {sections.map((s) => {
-            const on = activeSection === s.key;
-            return (
-              <button
-                key={s.key}
-                onClick={() => setFreqTab(s.key)}
-                style={{
-                  padding: "8px 16px", borderRadius: "8px",
-                  fontSize: "13.5px", fontWeight: 600,
-                  cursor: "pointer", fontFamily: "inherit", border: "none",
-                  display: "inline-flex", alignItems: "center", gap: "8px",
-                  background: on ? T.bg : "transparent",
-                  color: on ? T.accent : T.body,
-                  boxShadow: on ? "0 1px 3px rgba(45,32,28,0.14)" : "none",
-                }}
-              >
-                {s.label}
-                <span style={{
-                  fontSize: "11px", padding: "1px 8px", borderRadius: "999px",
-                  background: on ? T.accentTint : T.bg,
-                  color: on ? T.accent : T.muted,
-                  fontWeight: 700,
-                }}>
-                  {s.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+      {/* Frequency tabs & AI Generate toolbar */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", flexWrap: "wrap", gap: "10px" }}>
+        {sections.length > 0 && (
+          <div style={{
+            display: "flex", gap: "4px", padding: "4px", borderRadius: "10px",
+            background: T.raised, flexWrap: "wrap",
+          }}>
+            {sections.map((s) => {
+              const on = activeSection === s.key;
+              return (
+                <button
+                  key={s.key}
+                  onClick={() => setFreqTab(s.key)}
+                  style={{
+                    padding: "8px 16px", borderRadius: "8px",
+                    fontSize: "13.5px", fontWeight: 600,
+                    cursor: "pointer", fontFamily: "inherit", border: "none",
+                    display: "inline-flex", alignItems: "center", gap: "8px",
+                    background: on ? T.bg : "transparent",
+                    color: on ? T.accent : T.body,
+                    boxShadow: on ? "0 1px 3px rgba(45,32,28,0.14)" : "none",
+                  }}
+                >
+                  {s.label}
+                  <span style={{
+                    fontSize: "11px", padding: "1px 8px", borderRadius: "999px",
+                    background: on ? T.accentTint : T.bg,
+                    color: on ? T.accent : T.muted,
+                    fontWeight: 700,
+                  }}>
+                    {s.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {isTestEnv && categoryKpiRows.length > 0 && (
+          <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+            <span style={{
+              fontSize: "11px", color: T.muted, background: T.amberBg,
+              border: "1px solid #fde68a", padding: "3px 8px", borderRadius: "6px", fontWeight: 600,
+            }}>
+              Test / Demo Env
+            </span>
+            <button
+              onClick={() => setIsAiModalOpen(true)}
+              title="Generate realistic ESG environmental data using AI conditioned on SME profile"
+              style={{
+                ...btnGhost,
+                fontSize: "12px",
+                padding: "6px 12px",
+                color: T.accent,
+                borderColor: T.accent,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                fontWeight: 700,
+                background: T.accentTint,
+              }}
+            >
+              <Sparkles size={13} /> AI Generate
+            </button>
+          </div>
+        )}
+      </div>
 
       {activeSection === "monthly" && renderMonthlyGrid()}
       {activeSection === "weekly" && renderWeeklyGrid()}
@@ -2550,6 +2640,21 @@ const AddDataWizard = ({ structure, fy, activeCategoryId, prefs, onSavePrefs, on
           Every KPI shows two rows — Budget above, Actual below — across the entire period. Use the tabs to switch between capture frequencies.
         </div>
       )}
+
+      <AiDataGenModal
+        moduleType="esg"
+        isOpen={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        profileData={profileData}
+        tabName={category?.name}
+        tabs={visible}
+        activeSection={activeSection}
+        activeKpiRows={activeKpiRows}
+        sectionKpiRows={categoryKpiRows}
+        dateRange={effectiveEntryRange}
+        onApplyData={handleApplyAiGeneratedData}
+        isApplying={isApplyingAi}
+      />
     </Modal>
   );
 };
@@ -2741,6 +2846,7 @@ const AddChooser = ({ onPick, onClose, prefs, fy, structure }) => {
 const PREFS_KEY = "esg.environmental.addData.prefs.v1";
 
 const EnvironmentalDashboard = ({ user, isInvestorView, onSaved }) => {
+  const [userProfile, setUserProfile] = useState(null);
   const [fyStartMonth, setFyStartMonth] = useState(0);
   const [structure, setStructure] = useState(null);
   const [legacyData, setLegacyData] = useState({});
@@ -2794,11 +2900,27 @@ const EnvironmentalDashboard = ({ user, isInvestorView, onSaved }) => {
       if (!user?.uid) { setStructure(null); setLegacyData({}); setLoading(false); return; }
       setLoading(true); setLoadError(""); setStructure(null); setLegacyData({});
       try {
-        const [profile, snap] = await Promise.all([
-          getDoc(doc(db, "universalProfiles", user.uid)), getDoc(doc(db, "esgData", user.uid)),
+        let profileUid = user.uid;
+        try {
+          const ownerId = await getProfileOwnerId();
+          if (ownerId) profileUid = ownerId;
+        } catch (_) {}
+        let [profile, snap] = await Promise.all([
+          getDoc(doc(db, "universalProfiles", profileUid)), getDoc(doc(db, "esgData", user.uid)),
         ]);
+        if (!profile.exists() && profileUid !== user.uid) {
+          profile = await getDoc(doc(db, "universalProfiles", user.uid));
+        }
         if (cancelled) return;
-        const profileData = profile.exists() ? profile.data() : {};
+        let profileData = profile.exists() ? profile.data() : null;
+        if (!profileData) {
+          try {
+            const raw = localStorage.getItem(`universalProfileData_${user.uid}`) || localStorage.getItem("universalProfileData");
+            if (raw) profileData = JSON.parse(raw);
+          } catch (_) {}
+        }
+        setUserProfile(profileData);
+        profileData = profileData || {};
         const data = snap.exists() ? snap.data() : {};
         const start = fyStartMonthFromEnd(profileData.entityOverview?.financialYearEnd || data.financialYearEnd);
         setFyStartMonth(start); setLegacyData(data);
@@ -3248,7 +3370,7 @@ const EnvironmentalDashboard = ({ user, isInvestorView, onSaved }) => {
       {addFlow === "data" && <AddDataWizard structure={structure} fy={fy} activeCategoryId={activeCategoryId}
         prefs={dataPrefs && structure.some((c) => c.id === dataPrefs.catId) ? dataPrefs : null}
         onSavePrefs={savePrefs} onBack={() => setAddFlow("choose")} onClose={() => setAddFlow(null)}
-        onSave={persist} />}
+        onSave={persist} profileData={userProfile} notify={notify} />}
 
       {addFlow === "kpi" && <AddKpiWizard structure={structure} categoryId={activeCategory?.id}
         onBack={() => setAddFlow("choose")} onClose={() => setAddFlow(null)}

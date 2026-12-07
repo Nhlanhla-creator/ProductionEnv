@@ -3,7 +3,7 @@
  *
  * For Test & Demo environments (localhost and .biz domains).
  * Uses SME profile context (industry, age, turnover, headcount) and chosen business scenario
- * to prompt OpenAI (gpt-4o-mini) and generate coherent, realistic KPI figures.
+ * to prompt OpenAI (gpt-4o-mini) and generate coherent, realistic KPI figures across modules.
  */
 
 import { functions } from "../../../firebaseConfig";
@@ -16,7 +16,7 @@ import { httpsCallable } from "firebase/functions";
 // ============================================================================
 export const LOCAL_OPENAI_API_KEY = "";
 
-export const SCENARIOS = [
+export const FINANCIAL_SCENARIOS = [
   {
     id: "healthy",
     name: "Healthy & Steady Growth",
@@ -43,10 +43,192 @@ export const SCENARIOS = [
   },
 ];
 
+export const OPERATIONS_SCENARIOS = [
+  {
+    id: "healthy",
+    name: "High Reliability & Lean",
+    badge: "Balanced",
+    description: "Strong 95–98% on-time delivery & availability, low defect/rework rates (<1.5%), stable supplier lead times & zero-harm safety.",
+  },
+  {
+    id: "high_growth",
+    name: "Rapid Output Scaling",
+    badge: "Scaling",
+    description: "Rising production volumes (+8–15%), 88–94% capacity utilization, slight lead-time stretch, proactive safety & quality checks.",
+  },
+  {
+    id: "seasonal",
+    name: "Seasonal Demand Swings",
+    badge: "Cyclical",
+    description: "Peak-season volume surges with tighter stock cover days and higher utilization, followed by off-peak maintenance & buffer rebuilds.",
+  },
+  {
+    id: "stressed",
+    name: "Supply & Quality Bottlenecks",
+    badge: "Recovery",
+    description: "Early supplier delays, elevated lead-time variance & rework, followed by corrective actions and H2 operational stabilization.",
+  },
+];
+
+export const PEOPLE_SCENARIOS = [
+  {
+    id: "healthy",
+    name: "High Retention & Capability",
+    badge: "Balanced",
+    description: "Low turnover (<12%), strong 2IC succession cover (>80%), steady revenue per employee, and consistent 3–4% payroll training investment.",
+  },
+  {
+    id: "high_growth",
+    name: "Rapid Hiring & Scaling",
+    badge: "Scaling",
+    description: "Positive net workforce movements, rising headcount & training spend, moderate overtime during onboarding, and improving output per head.",
+  },
+  {
+    id: "seasonal",
+    name: "Seasonal Workforce Cycle",
+    badge: "Cyclical",
+    description: "Peak-period contractor usage & overtime hours with positive seasonal hires, tapering cleanly in off-peak months.",
+  },
+  {
+    id: "stressed",
+    name: "Key-Person Risk & Turnover",
+    badge: "Recovery",
+    description: "Elevated early turnover, single-person dependency & overtime strain, followed by 2IC cross-training and H2 workforce stabilization.",
+  },
+];
+
+export const ESG_SCENARIOS = [
+  {
+    id: "healthy",
+    name: "Green Efficiency & Compliant",
+    badge: "Balanced",
+    description: "Steady improvements in energy/water intensity, rising renewable & recycling shares, 100% valid permits, and zero major incidents.",
+  },
+  {
+    id: "high_growth",
+    name: "Expanding Operations Footprint",
+    badge: "Scaling",
+    description: "Higher total electricity, fuel & water consumption from output growth, paired with improving per-unit intensity and active waste diversion.",
+  },
+  {
+    id: "seasonal",
+    name: "Seasonal Resource Cycle",
+    badge: "Cyclical",
+    description: "Pronounced peak-season spikes in energy, fuel, water & waste volumes, returning to low baseline consumption in off-peak periods.",
+  },
+  {
+    id: "stressed",
+    name: "Compliance & Waste Remediation",
+    badge: "Recovery",
+    description: "Early overdue obligations, elevated waste/emissions & minor incidents in H1, followed by corrective actions and H2 compliance recovery.",
+  },
+];
+
+export const COMMERCIAL_SCENARIOS = [
+  {
+    id: "healthy",
+    name: "Predictable Pipeline & High ROI",
+    badge: "Balanced",
+    description: "Strong 200–260% pipeline coverage, 28–36% lead conversion, efficient marketing ROI (>200%), and steady repeat customer retention.",
+  },
+  {
+    id: "high_growth",
+    name: "Aggressive Outbound & Lead Growth",
+    badge: "Scaling",
+    description: "Rapidly expanding new leads & total pipeline value (+10–18% MoM), higher marketing spend, faster sales velocity, and rising customer acquisition.",
+  },
+  {
+    id: "seasonal",
+    name: "Seasonal Demand Cycles",
+    badge: "Cyclical",
+    description: "Pronounced peak-quarter surges in leads, campaign ROI, and pipeline value, tapering to relationship-nurturing baselines in off-peak months.",
+  },
+  {
+    id: "stressed",
+    name: "Pipeline Contraction & Churn Recovery",
+    badge: "Recovery",
+    description: "Soft H1 lead flow, longer sales velocity days, and compressed marketing ROI, followed by targeted retention campaigns and H2 pipeline rebuild.",
+  },
+];
+
+// Backward-compatible default export
+export const SCENARIOS = FINANCIAL_SCENARIOS;
+
+export const MODULE_CONFIGS = {
+  financial: {
+    moduleType: "financial",
+    title: "AI Realistic KPI Data Generator",
+    subtitle: "Automatically fills all KPIs (Monthly, Weekly & Daily) across your selected date range in one click.",
+    allSectionsLabel: "All Core Sections (P&L, Cash Flow, Strength)",
+    allSectionsShort: "All Sections (P&L • Cash • Strength)",
+    allTabName: "All Financial Sections (Profit & Costs, Cash & Liquidity, Financial Strength)",
+    allCategoryName: "All Financial Categories",
+    anchorLabel: "Target Monthly Revenue (ZAR)",
+    anchorPrefix: "R",
+    anchorHint: "Auto-derived from profile turnover.",
+    scenarios: FINANCIAL_SCENARIOS,
+  },
+  operations: {
+    moduleType: "operations",
+    title: "AI Operations KPI Data Generator",
+    subtitle: "Automatically fills Supply Chain, Delivery & Safety KPIs across your selected date range in one click.",
+    allSectionsLabel: "All Operations Sections (Supply Chain, Delivery, Safety)",
+    allSectionsShort: "All Sections (Supply Chain • Delivery • Safety)",
+    allTabName: "All Operations Performance Sections (Supply Chain, Delivery, Safety)",
+    allCategoryName: "All Operational Sub-Categories",
+    anchorLabel: "Monthly Revenue / Scale Anchor (ZAR)",
+    anchorPrefix: "R",
+    anchorHint: "Calibrates output volume & unit costs to SME scale.",
+    scenarios: OPERATIONS_SCENARIOS,
+  },
+  people: {
+    moduleType: "people",
+    title: "AI People KPI Data Generator",
+    subtitle: "Automatically fills Execution Capacity, Productivity, Training & Stability KPIs across your selected date range.",
+    allSectionsLabel: "All People KPI Sections",
+    allSectionsShort: "All People KPI Categories",
+    allTabName: "People Performance Overview",
+    allCategoryName: "All People Categories",
+    anchorLabel: "Monthly Revenue / Scale Anchor (ZAR)",
+    anchorPrefix: "R",
+    anchorHint: "Calibrates revenue per employee & training spend to SME scale.",
+    scenarios: PEOPLE_SCENARIOS,
+  },
+  esg: {
+    moduleType: "esg",
+    title: "AI ESG Environmental Data Generator",
+    subtitle: "Automatically fills Energy, Water, Waste, Emissions & Environmental Compliance KPIs across your selected date range.",
+    allSectionsLabel: "All Environmental Categories",
+    allSectionsShort: "All Environmental Categories",
+    allTabName: "ESG Environmental Impact",
+    allCategoryName: "All Environmental Sub-Categories",
+    anchorLabel: "Monthly Revenue / Scale Anchor (ZAR)",
+    anchorPrefix: "R",
+    anchorHint: "Calibrates energy, water, waste & emissions footprint to SME scale.",
+    scenarios: ESG_SCENARIOS,
+  },
+  commercial: {
+    moduleType: "commercial",
+    title: "AI Commercial KPI Data Generator",
+    subtitle: "Automatically fills Pipeline, Marketing Spend, ROI & Retention KPIs across your selected date range.",
+    allSectionsLabel: "All Commercial KPI Sections",
+    allSectionsShort: "All Commercial KPI Categories",
+    allTabName: "Marketing & Sales Performance Summary",
+    allCategoryName: "All Commercial Categories",
+    anchorLabel: "Target Monthly Revenue (ZAR)",
+    anchorPrefix: "R",
+    anchorHint: "Calibrates pipeline value, marketing spend & ROI to SME scale.",
+    scenarios: COMMERCIAL_SCENARIOS,
+  },
+};
+
+export const getModuleConfig = (moduleType = "financial") =>
+  MODULE_CONFIGS[moduleType] || MODULE_CONFIGS.financial;
+
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /**
- * Resolve OpenAI API key from LOCAL_OPENAI_API_KEY or environment bindings.
+ * Resolve OpenAI API key ONLY on localhost when a valid "sk-..." key is set in LOCAL_OPENAI_API_KEY.
  */
 export const resolveOpenAiKey = () => {
   const isLocalhost =
@@ -54,6 +236,41 @@ export const resolveOpenAiKey = () => {
     (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   const key = String(LOCAL_OPENAI_API_KEY || "").trim();
   return isLocalhost && key.startsWith("sk-") && key.length > 20 ? key : "";
+};
+
+/**
+ * Smart rounding: preserves up to 2 decimal places for small rates/ratios/days,
+ * and uses clean whole numbers for larger figures or counts.
+ */
+export const formatGeneratedNumber = (val, kpi = null) => {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return null;
+
+  // Option-coded KPIs (e.g. Training Focus: 1=Technical, 2=Leadership, 3=Compliance)
+  if (Array.isArray(kpi?.options) && kpi.options.length > 0) {
+    const validVals = kpi.options.map((o) => Number(o.value)).filter(Number.isFinite);
+    if (validVals.length > 0) {
+      const rounded = Math.round(n);
+      if (validVals.includes(rounded)) return rounded;
+      return validVals.reduce((prev, curr) =>
+        Math.abs(curr - n) < Math.abs(prev - n) ? curr : prev
+      );
+    }
+  }
+
+  const units = String(kpi?.units || "").trim();
+  const idLower = String(kpi?.id || "").toLowerCase();
+  const nameLower = String(kpi?.name || "").toLowerCase();
+  const allowNegativeCount =
+    idLower.includes("movement") ||
+    nameLower.includes("movement") ||
+    nameLower.includes("net change");
+
+  if (units === "#") {
+    return allowNegativeCount ? Math.round(n) : Math.max(0, Math.round(n));
+  }
+  if (Math.abs(n) >= 100 || Number.isInteger(n)) return Math.round(n);
+  return Math.round(n * 100) / 100;
 };
 
 /**
@@ -81,8 +298,9 @@ const addDays = (d, n) => {
 };
 
 /**
- * Builds period keys & labels for a given { from, to } date range and frequency ("monthly" | "weekly" | "daily").
- * Includes touched months/weeks so partial date ranges never result in 0 periods.
+ * Builds period keys & labels for a given { from, to } date range and frequency
+ * ("quarterly" | "monthly" | "weekly" | "daily").
+ * Includes touched quarters/months/weeks so partial date ranges never result in 0 periods.
  */
 export const buildPeriodsForRange = (fromStr, toStr, frequency = "monthly") => {
   const fromDate = parseLocalDate(fromStr);
@@ -90,6 +308,25 @@ export const buildPeriodsForRange = (fromStr, toStr, frequency = "monthly") => {
   if (!fromDate || !toDate || fromDate > toDate) return [];
 
   const freq = String(frequency || "monthly").toLowerCase();
+
+  if (freq === "quarterly") {
+    const quarters = [];
+    const startQMonth = Math.floor(fromDate.getMonth() / 3) * 3;
+    const endQMonth = Math.floor(toDate.getMonth() / 3) * 3;
+    let cursor = new Date(fromDate.getFullYear(), startQMonth, 1);
+    const endQuarter = new Date(toDate.getFullYear(), endQMonth, 1);
+    while (cursor <= endQuarter) {
+      const y = cursor.getFullYear();
+      const qIdx = Math.floor(cursor.getMonth() / 3) + 1;
+      const m = String(cursor.getMonth() + 1).padStart(2, "0");
+      quarters.push({
+        key: `Q:${y}-${m}`,
+        label: `Q${qIdx} ${y}`,
+      });
+      cursor = new Date(y, cursor.getMonth() + 3, 1);
+    }
+    return quarters;
+  }
 
   if (freq === "daily") {
     const days = [];
@@ -142,9 +379,10 @@ export const buildPeriodsForRange = (fromStr, toStr, frequency = "monthly") => {
 };
 
 /**
- * Returns { monthly, weekly, daily } period arrays for a { from, to } date range.
+ * Returns { quarterly, monthly, weekly, daily } period arrays for a { from, to } date range.
  */
 export const buildPeriodsByFrequency = (fromStr, toStr) => ({
+  quarterly: buildPeriodsForRange(fromStr, toStr, "quarterly"),
   monthly: buildPeriodsForRange(fromStr, toStr, "monthly"),
   weekly: buildPeriodsForRange(fromStr, toStr, "weekly"),
   daily: buildPeriodsForRange(fromStr, toStr, "daily"),
@@ -309,28 +547,34 @@ export const extractProfileContext = (profileData) => {
 };
 
 /**
- * Filters out calculated KPIs so the AI only generates primary input cells,
- * leaving formulas (Gross Profit, EBITDA, Net Margin, Solvency ratios) to calculate naturally.
+ * Filters out calculated KPIs so the AI only generates primary input cells.
+ * For non-financial modules (Operations, People, ESG, Commercial), all non-calculated KPIs are direct entries.
  */
-export const getBaseEditableKpis = (kpiRows = []) => {
+export const getBaseEditableKpis = (kpiRows = [], moduleType = "financial") => {
   return kpiRows.filter(({ kpi }) => {
-    if (!kpi) return false;
-    const freq = kpi.frequency || "Monthly";
-    // Must be an editable field, a custom KPI, or a non-monthly (Daily/Weekly) direct entry KPI
-    if (!kpi.field && !kpi.custom && freq === "Monthly") return false;
+    if (!kpi || kpi.isPanel || kpi.panel) return false;
     if (kpi.calculated || kpi.isCalculated || kpi.computed) return false;
-    const name = (kpi.name || "").toLowerCase();
-    const id = (kpi.id || "").toLowerCase();
-    if (
-      name.includes("gross profit") ||
-      name.includes("ebitda") ||
-      name.includes("operating profit") ||
-      name.includes("net profit") ||
-      name.includes("variance") ||
-      id.includes("ebitda") ||
-      id.includes("grossprofit")
-    ) {
-      return false;
+
+    if (moduleType === "people" || moduleType === "commercial") {
+      return Boolean(kpi.field || kpi.custom);
+    }
+
+    if (moduleType === "financial") {
+      const freq = kpi.frequency || "Monthly";
+      if (!kpi.field && !kpi.custom && freq === "Monthly") return false;
+      const name = (kpi.name || "").toLowerCase();
+      const id = (kpi.id || "").toLowerCase();
+      if (
+        name.includes("gross profit") ||
+        name.includes("ebitda") ||
+        name.includes("operating profit") ||
+        name.includes("net profit") ||
+        name.includes("variance") ||
+        id.includes("ebitda") ||
+        id.includes("grossprofit")
+      ) {
+        return false;
+      }
     }
     return true;
   });
@@ -340,6 +584,7 @@ export const getBaseEditableKpis = (kpiRows = []) => {
  * Builds the structured prompt for OpenAI (matches backend Cloud Function prompt).
  */
 const buildLocalAiPrompt = ({
+  moduleType = "financial",
   profileContext = {},
   tabName = "Profit & Costs",
   categoryName = "All Categories",
@@ -352,8 +597,89 @@ const buildLocalAiPrompt = ({
   const periodKeys = periodList.map((p) => p.key || p.label);
   const periodLabels = periodList.map((p) => `${p.key || p.label} (${p.label || p.key})`);
 
+  const isOps = moduleType === "operations";
+  const isPeople = moduleType === "people";
+  const isEsg = moduleType === "esg";
+  const isCommercial = moduleType === "commercial";
+
+  const roleDesc = isOps
+    ? "You are a senior COO and industrial operations analyst generating realistic operational KPI data (Supply Chain, Delivery, Safety) for an African SME."
+    : isPeople
+    ? "You are a senior Chief People Officer and HR analytics specialist generating realistic workforce, productivity, training, and retention KPI data for an African SME."
+    : isEsg
+    ? "You are a senior ESG and Environmental Sustainability specialist generating realistic environmental footprint and compliance KPI data for an African SME."
+    : isCommercial
+    ? "You are a senior Chief Revenue Officer (CRO) and B2B/B2C commercial growth strategist generating realistic sales pipeline, marketing ROI, and customer retention KPI data for an African SME."
+    : "You are a senior financial analyst and management accountant generating realistic demo/test data for an African SME business.";
+
+  const domainRules = isOps
+    ? `OPERATIONS & COHERENCE RULES:
+1. All figures must be contextually realistic for the company's industry, workforce size, and revenue scale.
+2. Respect each KPI's "units" and "direction" ("higher" means higher actual vs budget is favourable; "lower" means lower actual vs budget is favourable, such as Defect Rate, Rework Rate, Lead Time Variance, Safety Incidents, Single Source Flags).
+3. For percentage KPIs (units: "%"):
+   - Availability, Utilization, On-time Delivery, Compliance Status, Certification Status should sit in realistic operational ranges (e.g. 75% to 100%).
+   - Top 3 Supplier Spend typically sits between 35% and 85%.
+   - Defect Rate and Rework Rate should be small realistic percentages (e.g. 0.2% to 4.5%).
+4. For count KPIs (units: "#") such as Safety Incidents, Regulatory Gaps, Single Source Flags, Open Safety Actions, Audit Findings: return realistic non-negative whole integers (e.g. 0 to 8).
+5. For "units" (Production Volume) and "R" (Unit Cost): calibrate Production Volume × Unit Cost so monthly output aligns plausibly with the company's Target Monthly Revenue Anchor.
+6. "budget" values represent planned operational targets; "actual" values reflect operational reality following the chosen SCENARIO.
+7. Return plain numbers only (up to 1-2 decimals for small rates like 0.8 or 2.3; whole integers for "#" counts and large numbers). No unit symbols or strings.
+8. For every KPI in KPIS TO POPULATE, provide "budget" and "actual" arrays of exact length ${periodKeys.length} matching Period Keys.`
+    : isPeople
+    ? `PEOPLE & HR COHERENCE RULES:
+1. Calibrate Head Count ("headCount") to the SME's Workforce / Headcount in the Business Profile (e.g. 8 to 35 employees for Small SMEs).
+2. Calibrate "Revenue per Employee" (units: "R") to roughly (Target Monthly Revenue Anchor / Head Count) per month, and "Training Spend (R)" to ~1%–5% of monthly payroll.
+3. For percentage KPIs (units: "%"):
+   - "% Critical Functions Dependent on 1 Person": 5% to 45% (lower is better; benchmark ~20%).
+   - "% Critical Roles with 2IC": 45% to 95% (higher is better; benchmark ~80%).
+   - "Labour Cost % of Revenue": 20% to 48% (lower is better; benchmark ~35%).
+   - "Training Spend (% of payroll)": 1% to 6% (higher is better; benchmark ~3%).
+   - "Overall Turnover (% Annually)" and "Critical Role Turnover": 4% to 28% (lower is better).
+   - "Contractor Dependence": 5% to 35% (lower is better).
+4. If a KPI has "options" (such as "Training Focus" with allowed values 1=Technical, 2=Leadership, 3=Compliance), ONLY output valid numeric option codes (1, 2, or 3), rotating sensibly across months.
+5. For "Workforce Movements" (net hires minus exits, units: "#"), return realistic small integers (e.g. -2 to +4).
+6. Return plain numbers only (no %, R, or text labels). Provide "budget" and "actual" arrays of exact length ${periodKeys.length} matching Period Keys.`
+    : isEsg
+    ? `ESG & ENVIRONMENTAL COHERENCE RULES:
+1. Scale energy, fuel, water, waste, and emissions figures realistically to the SME's sector (e.g. manufacturing/agri/logistics vs office/services) and Target Monthly Revenue Anchor:
+   - "Electricity consumed" (kWh): e.g. 1,200 to 45,000 kWh/month depending on sector & scale.
+   - "Fuel consumed" (Litres): e.g. 150 to 8,000 L/month.
+   - "Water consumed" (m³): e.g. 25 to 1,500 m³/month.
+   - "Total waste generated" (kg or tonnes): consistent unit scale (e.g. 120 to 4,500 kg/month) with "Hazardous waste generated" much smaller (e.g. 0 to 150 kg).
+   - "Scope 1 emissions" & "Scope 2 emissions" (tCO₂e): realistic small-to-medium tonnage (e.g. 0.5 to 35 tCO₂e/month) coherent with fuel and electricity usage.
+   - Intensity metrics ("Energy intensity", "Water intensity", "Emissions intensity"): realistic small numbers with up to 2 decimals (e.g. 0.15 to 12.5).
+2. For percentage KPIs (units: "%"):
+   - "Renewable electricity share", "Water reused or recycled", "Waste diverted from disposal": 5% to 75% (higher is better).
+   - "Required permits valid", "Corrective actions completed on time": 80% to 100% (higher is better).
+3. For count KPIs (units: "#") such as "Overdue environmental obligations", "Environmental non-compliances recorded", "Environmental incidents", "Overdue corrective actions": non-negative whole integers (e.g. 0 to 4; lower is better).
+4. Return plain numbers only (no units or symbols). Provide "budget" and "actual" arrays of exact length ${periodKeys.length} matching Period Keys.`
+    : isCommercial
+    ? `COMMERCIAL, MARKETING & SALES COHERENCE RULES:
+1. Calibrate currency KPIs (units: "R") to the SME's Target Monthly Revenue Anchor:
+   - "Total Pipeline Value" ("totalPipelineValue"): typically 2.2x to 4.5x Target Monthly Revenue Anchor per month.
+   - "Risk Adjusted Value" ("riskAdjustedValue"): MUST stay coherently lower than Total Pipeline Value (~40% to 68% of Total Pipeline Value).
+   - "Total Marketing Spend" ("totalMarketingSpend", direction: "lower"): typically 4% to 14% of Target Monthly Revenue Anchor.
+2. For percentage KPIs (units: "%") — pay close attention to KPIs that naturally exceed 100%:
+   - "Pipeline Coverage" ("pipelineCoverage"): typically 130% to 320% (benchmark ~200%; higher is better).
+   - "Overall Marketing ROI" ("overallROI") & "Campaign ROI" ("campaignROI"): typically 105% to 360% (benchmarks ~200% and ~150%; higher is better).
+   - "Conversion Rate" ("conversionRate"): 12% to 45% (benchmark ~30%; higher is better).
+   - "Repeat Customer Rate" ("repeatCustomerRate"): 25% to 68% (benchmark ~40%; higher is better).
+   - "Net Retention" ("netRetention"): 15% to 55% (benchmark ~30%; higher is better).
+3. For count & cycle-time KPIs:
+   - "New Leads" ("newLeads", units: "#"): realistic positive whole integers (e.g. 15 to 180 leads/month depending on sector & scale).
+   - "Sales Velocity" ("salesVelocity", units: "days", direction: "lower"): realistic sales cycle length in days (e.g. 14 to 75 days; lower is faster/better).
+4. Return plain numbers only (no %, R, or text labels). Provide "budget" and "actual" arrays of exact length ${periodKeys.length} matching Period Keys.`
+    : `ACCOUNTING & COHERENCE RULES:
+1. All figures must be contextually realistic for the company's sector and scale.
+2. Direct costs / Cost of Goods Sold (COGS) must remain reasonably lower than Sales/Revenue (e.g. standard 30% to 65% gross margins depending on industry).
+3. Operating expenses (salaries, rent, utilities, marketing) must reflect reasonable operational proportions.
+4. For percentage/ratio/days/headcount KPIs (check "units" and "name"), generate realistic values in those units (e.g. percentages between 0 and 100, days between 15 and 90, etc.), NOT currency figures.
+5. "budget" values represent forward planned projections; "actual" values reflect operational reality (with realistic small variances of -15% to +10%).
+6. Return plain numbers only (no currency symbols, no string formatting).
+7. For every KPI in KPIS TO POPULATE, provide "budget" and "actual" arrays of length ${periodKeys.length} matching the exact order of Period Keys.`;
+
   return `
-You are a senior financial analyst and management accountant generating realistic demo/test data for an African SME business.
+${roleDesc}
 
 BUSINESS PROFILE (Derived from Universal Profile):
 - Enterprise: ${profileContext.companyName || "Commercial SME"}${profileContext.tradingName ? ` (Trading as: "${profileContext.tradingName}")` : ""}
@@ -365,9 +691,10 @@ ${profileContext.offerings ? `- Core Offerings & Services: ${profileContext.offe
 ${profileContext.description ? `- Business Summary / Activity: ${profileContext.description}` : ""}
 - Target Monthly Revenue Anchor: ZAR ${Number(targetMonthlyRevenue || 250000).toLocaleString()}
 
-TARGET FINANCIAL MODULE & SCOPE:
-- Module / Section: "${tabName}"
-- Target Category Scope: "${categoryName}"
+TARGET MODULE & SCOPE:
+- Module Type: "${moduleType}"
+- Section: "${tabName}"
+- Category Scope: "${categoryName}"
 - Frequency: ${activeSection}
 
 SCENARIO: "${selectedScenario.name || "Healthy Growth"}"
@@ -380,14 +707,7 @@ ORDERED TIME PERIODS (${periodKeys.length} periods in exact chronological order)
 Period Keys: ${JSON.stringify(periodKeys)}
 Period Labels: ${JSON.stringify(periodLabels)}
 
-ACCOUNTING & COHERENCE RULES:
-1. All figures must be contextually realistic for the company's sector and scale.
-2. Direct costs / Cost of Goods Sold (COGS) must remain reasonably lower than Sales/Revenue (e.g. standard 30% to 65% gross margins depending on industry).
-3. Operating expenses (salaries, rent, utilities, marketing) must reflect reasonable operational proportions.
-4. For percentage/ratio/days/headcount KPIs (check "units" and "name"), generate realistic values in those units (e.g. percentages between 0 and 100, days between 15 and 90, etc.), NOT currency figures.
-5. "budget" values represent forward planned projections; "actual" values reflect operational reality (with realistic small variances of -15% to +10%).
-6. Return ONLY whole rounded numbers (no cents, no currency symbols, no string formatting).
-7. For every KPI in KPIS TO POPULATE, provide "budget" and "actual" arrays of length ${periodKeys.length} matching the exact order of Period Keys.
+${domainRules}
 
 RESPONSE FORMAT:
 Return a valid JSON object matching this exact schema:
@@ -395,8 +715,8 @@ Return a valid JSON object matching this exact schema:
   "kpis": [
     {
       "kpiId": "exact_kpi_id_from_list",
-      "budget": [${periodKeys.slice(0, 6).map((_, idx) => 150000 + idx * 5000).join(", ")}],
-      "actual": [${periodKeys.slice(0, 6).map((_, idx) => 145000 + idx * 5200).join(", ")}]
+      "budget": [${periodKeys.slice(0, 6).map((_, idx) => 95 + (idx % 3)).join(", ")}],
+      "actual": [${periodKeys.slice(0, 6).map((_, idx) => 94 + (idx % 4)).join(", ")}]
     }
   ]
 }
@@ -413,8 +733,9 @@ const normalizeAiResponseToUpdates = (parsed, periodList = []) => {
 
   const pushEntry = (kpiId, which, periodKey, value) => {
     if (!kpiId || !periodKey || !which) return;
-    const numVal = Math.round(Number(value));
-    if (!Number.isFinite(numVal)) return;
+    const rawNum = Number(value);
+    if (!Number.isFinite(rawNum)) return;
+    const numVal = Math.abs(rawNum) >= 100 || Number.isInteger(rawNum) ? Math.round(rawNum) : Math.round(rawNum * 100) / 100;
     flatItems.push({
       kpiId: String(kpiId),
       which: String(which).toLowerCase() === "budget" ? "budget" : "actual",
@@ -491,7 +812,9 @@ const ensureFullPeriodCoverage = (flatItems = [], kpiList = [], periodList = [])
     const w = String(item.which).toLowerCase() === "budget" ? "budget" : "actual";
     const mapKey = `${item.kpiId}|${w}`;
     if (!byKpiAndWhich.has(mapKey)) byKpiAndWhich.set(mapKey, new Map());
-    byKpiAndWhich.get(mapKey).set(String(item.periodKey), Math.round(Number(item.value) || 0));
+    const rawNum = Number(item.value) || 0;
+    const cleanNum = Math.abs(rawNum) >= 100 || Number.isInteger(rawNum) ? Math.round(rawNum) : Math.round(rawNum * 100) / 100;
+    byKpiAndWhich.get(mapKey).set(String(item.periodKey), cleanNum);
   });
 
   const completeItems = [];
@@ -502,7 +825,7 @@ const ensureFullPeriodCoverage = (flatItems = [], kpiList = [], periodList = [])
     ["budget", "actual"].forEach((which) => {
       const seriesMap = byKpiAndWhich.get(`${kpiId}|${which}`) || new Map();
       const knownValues = Array.from(seriesMap.values()).filter((v) => Number.isFinite(v));
-      const fallbackBase = knownValues.length > 0 ? knownValues[knownValues.length - 1] : 100;
+      const fallbackBase = knownValues.length > 0 ? knownValues[knownValues.length - 1] : 10;
 
       let lastVal = knownValues.length > 0 ? knownValues[0] : fallbackBase;
       periodKeys.forEach((pk, idx) => {
@@ -511,7 +834,8 @@ const ensureFullPeriodCoverage = (flatItems = [], kpiList = [], periodList = [])
           completeItems.push({ kpiId, which, periodKey: pk, value: lastVal });
         } else {
           const wave = 1 + (((idx % 7) - 3) * 0.015);
-          const filledVal = Math.max(0, Math.round(lastVal * wave));
+          const rawFilled = Math.max(0, lastVal * wave);
+          const filledVal = formatGeneratedNumber(rawFilled, kpi) ?? 0;
           lastVal = filledVal;
           completeItems.push({ kpiId, which, periodKey: pk, value: filledVal });
         }
@@ -523,10 +847,11 @@ const ensureFullPeriodCoverage = (flatItems = [], kpiList = [], periodList = [])
 };
 
 /**
- * Local direct OpenAI call (used when LOCAL_OPENAI_API_KEY or REACT_APP_OPENAI_API_KEY is set).
+ * Local direct OpenAI call (used when LOCAL_OPENAI_API_KEY is set on localhost).
  */
 const runLocalOpenAiBatch = async ({
   apiKey,
+  moduleType,
   profileContext,
   tabName,
   categoryName,
@@ -537,6 +862,7 @@ const runLocalOpenAiBatch = async ({
   targetMonthlyRevenue,
 }) => {
   const prompt = buildLocalAiPrompt({
+    moduleType,
     profileContext,
     tabName,
     categoryName,
@@ -559,7 +885,7 @@ const runLocalOpenAiBatch = async ({
         {
           role: "system",
           content:
-            "You are a strict financial demo data generator. Return valid JSON only matching the requested schema. No markdown formatting, no commentary.",
+            "You are a strict SME KPI demo data generator. Return valid JSON only matching the requested schema. No markdown formatting, no commentary.",
         },
         { role: "user", content: prompt },
       ],
@@ -597,6 +923,7 @@ const runLocalOpenAiBatch = async ({
  * Executes a single-frequency batch via Local API Key (if configured) or Firebase Cloud Function.
  */
 const runSingleFrequencyBatch = async ({
+  moduleType,
   profileContext,
   tabName,
   categoryName,
@@ -608,10 +935,10 @@ const runSingleFrequencyBatch = async ({
 }) => {
   const localKey = resolveOpenAiKey();
 
-  // If a local OpenAI API key is provided, run directly in browser for instant testing
   if (localKey) {
     return await runLocalOpenAiBatch({
       apiKey: localKey,
+      moduleType,
       profileContext,
       tabName,
       categoryName,
@@ -623,9 +950,9 @@ const runSingleFrequencyBatch = async ({
     });
   }
 
-  // Otherwise call the Firebase Cloud Function
   const callGenerateAiData = httpsCallable(functions, "generateGrowthSuiteAiData");
   const callResult = await callGenerateAiData({
+    moduleType,
     profileContext,
     tabName,
     categoryName,
@@ -643,10 +970,11 @@ const runSingleFrequencyBatch = async ({
 
 /**
  * Main AI Data Generation Function.
- * Automatically groups KPIs by their capture frequency (Monthly / Weekly / Daily)
+ * Automatically groups KPIs by their capture frequency (Quarterly / Monthly / Weekly / Daily)
  * and populates all entries across the selected date range in a single click.
  */
 export const generateRealisticKpiData = async ({
+  moduleType = "financial",
   profileData,
   tabName = "Profit & Costs",
   categoryName = "All Categories",
@@ -657,20 +985,23 @@ export const generateRealisticKpiData = async ({
   scenarioId = "healthy",
   customMonthlyRevenue = null,
 }) => {
-  const baseRows = getBaseEditableKpis(activeKpiRows);
+  const baseRows = getBaseEditableKpis(activeKpiRows, moduleType);
   if (!baseRows.length) {
     throw new Error("No editable input KPIs found in this section to generate data for.");
   }
 
+  const modConfig = getModuleConfig(moduleType);
+  const scenarioList = modConfig.scenarios || SCENARIOS;
   const profileContext = extractProfileContext(profileData);
-  const selectedScenario = SCENARIOS.find((s) => s.id === scenarioId) || SCENARIOS[0];
+  const selectedScenario = scenarioList.find((s) => s.id === scenarioId) || scenarioList[0];
   const targetMonthlyRevenue = customMonthlyRevenue || profileContext.anchorMonthlyRevenue;
 
-  // Group KPIs by their frequency ("monthly", "weekly", "daily")
-  const rowsByFreq = { monthly: [], weekly: [], daily: [] };
+  // Group KPIs by their frequency ("quarterly", "monthly", "weekly", "daily")
+  const rowsByFreq = { quarterly: [], monthly: [], weekly: [], daily: [] };
   baseRows.forEach((row) => {
     const freq = String(row.kpi.frequency || "Monthly").toLowerCase();
-    if (freq === "daily") rowsByFreq.daily.push(row);
+    if (freq === "quarterly") rowsByFreq.quarterly.push(row);
+    else if (freq === "daily") rowsByFreq.daily.push(row);
     else if (freq === "weekly") rowsByFreq.weekly.push(row);
     else rowsByFreq.monthly.push(row);
   });
@@ -693,12 +1024,18 @@ export const generateRealisticKpiData = async ({
 
     if (!freqPeriods.length) return [];
 
-    const kpiList = groupRows.map(({ kpi, category }) => ({
+    const kpiList = groupRows.map(({ kpi, category, subCategory }) => ({
       id: kpi.id,
       name: kpi.name,
-      category: category || "General",
+      category: category || subCategory || "General",
       units: kpi.units || "currency",
+      direction: kpi.direction || "higher",
       frequency: kpi.frequency || "Monthly",
+      ...(kpi.benchmark !== undefined && kpi.benchmark !== null ? { benchmark: kpi.benchmark } : {}),
+      ...(Array.isArray(kpi.options) && kpi.options.length
+        ? { options: kpi.options.map((o) => `${o.value}=${o.label}`).join(", ") }
+        : {}),
+      ...(kpi.meaning ? { meaning: String(kpi.meaning).slice(0, 140) } : {}),
     }));
 
     const periodList = freqPeriods.map((p) => ({
@@ -707,6 +1044,7 @@ export const generateRealisticKpiData = async ({
     }));
 
     return await runSingleFrequencyBatch({
+      moduleType,
       profileContext,
       tabName,
       categoryName,
@@ -728,8 +1066,20 @@ export const generateRealisticKpiData = async ({
     if (!kpi) return;
 
     const which = String(item.which).toLowerCase() === "budget" ? "budget" : "actual";
-    const numVal = Math.round(Number(item.value));
-    if (!Number.isFinite(numVal)) return;
+
+    // Skip read-only benchmark budgets (e.g. KPIs that have kpi.field.a but no kpi.field.b)
+    if (
+      (moduleType === "people" || moduleType === "commercial") &&
+      which === "budget" &&
+      !kpi.custom &&
+      kpi.field &&
+      !kpi.field.b
+    ) {
+      return;
+    }
+
+    const numVal = formatGeneratedNumber(item.value, kpi);
+    if (numVal === null || !Number.isFinite(numVal)) return;
 
     validUpdates.push({
       kpi,
