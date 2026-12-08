@@ -193,7 +193,11 @@ function WhiteLabelJourneyRouter() {
   const requiredPct = wl.config?.core?.requireProfileCompletion ?? 100
   const isProfileUnlocked = liveCompletion >= requiredPct
 
-  const [activeTab, setActiveTab] = useState("matches")
+  const [activeTab, setActiveTab] = useState(() => (isProfileUnlocked ? "matches" : "profile"))
+  const effectiveCorpTab =
+    !isProfileUnlocked && activeTab !== "profile" && activeTab !== "settings"
+      ? "profile"
+      : activeTab
 
   useEffect(() => {
     const p = location.pathname
@@ -1002,7 +1006,7 @@ function WhiteLabelJourneyRouter() {
         >
           {navItems.map((item) => {
             const locked = !item.mandatory && !isProfileUnlocked
-            const isActive = activeTab === item.id
+            const isActive = effectiveCorpTab === item.id
 
             return (
               <button
@@ -1174,15 +1178,15 @@ function WhiteLabelJourneyRouter() {
         </header>
 
         <main style={{ flex: 1, overflowY: "auto" }}>
-          {activeTab === "profile" && <BuyerUniversalProfile />}
-          {activeTab === "matches" && <MatchedSuppliersPage />}
-          {activeTab === "tenders" && (
+          {effectiveCorpTab === "profile" && <BuyerUniversalProfile />}
+          {effectiveCorpTab === "matches" && <MatchedSuppliersPage />}
+          {effectiveCorpTab === "tenders" && (
             <PrismTenderModule profile={profile} registrationMeta={registrationMeta} />
           )}
-          {activeTab === "cohorts" && <ESDCohortWorkspace />}
-          {activeTab === "funding" && <CorporateFundingModule />}
-          {activeTab === "partner_onboarding" && <CorporatePartnershipsModule />}
-          {activeTab === "settings" && <CorporateSettingsModule />}
+          {effectiveCorpTab === "cohorts" && <ESDCohortWorkspace />}
+          {effectiveCorpTab === "funding" && <CorporateFundingModule />}
+          {effectiveCorpTab === "partner_onboarding" && <CorporatePartnershipsModule />}
+          {effectiveCorpTab === "settings" && <CorporateSettingsModule />}
         </main>
       </div>
 
