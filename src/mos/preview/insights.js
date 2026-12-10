@@ -50,10 +50,10 @@ export const INSIGHTS = {
     recommendations: ["Close the two disputed invoices to open invoice discounting and bring debtors days down.", "Make the second client the lead priority: it lifts debt and equity together.", "Scope V2 verification of governance before approaching equity investors."],
   },
   "/mos/passport": {
-    headline: "Nearly supply-chain ready: one expired document is the only blocker for a registered vendor.",
-    observations: ["Registration, tax and B-BBEE are current and mostly source-verified (V2).", "The COIDA letter of good standing expired on 30 November.", "ISO 45001 and ISO 9001 are missing for major buyers."],
-    complications: ["An expired COIDA letter can stop payments under the current contract.", "Public liability insurance and tax status expire in the next 100 days."],
-    recommendations: ["Renew the COIDA letter this week.", "Start ISO 45001 using the existing safety file; it doubles as MHSA evidence.", "Ask Inyanga Coal for a second written reference."],
+    headline: "Nearly ready for corporates and other SMEs; government tenders need three more documents.",
+    observations: ["Corporate: registration, tax and B-BBEE are source-verified (V2); ISO systems are missing for majors.", "SMEs on BIG: a 4.3 of 5 supplier rating from 11 jobs, but we pay our own suppliers late.", "Government: CSD, tax PIN and a Level 3 certificate are in place."],
+    complications: ["The expired COIDA letter blocks both corporate and government work.", "Construction tenders in the growth plan need a CIDB grading we do not have."],
+    recommendations: ["Renew the COIDA letter this week.", "Get the municipal rates clearance and sign the SBD 4 declarations.", "Start the CIDB application before bidding for earthworks."],
   },
   "/mos/risk": {
     headline: "The biggest risks sit outside the pit: coal demand and finance costs.",
