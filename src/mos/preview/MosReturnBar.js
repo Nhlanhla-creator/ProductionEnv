@@ -1,5 +1,5 @@
 /**
- * Shown on Growth Suite screens opened from the MOS ERP preview, so the user can always
+ * Shown on Growth Suite screens opened from the new Growth Suite preview, so the user can always
  * get back to the MOS page they came from. Set by the MOS "Builds on" links.
  */
 import React, { useEffect, useState } from "react";
@@ -27,9 +27,9 @@ export default function MosReturnBar() {
   return (
     <div style={{ position: "sticky", top: 0, zIndex: 50, display: "flex", alignItems: "center", gap: 10, background: "#3E2723", color: "#fff", padding: "8px 16px", fontSize: 13 }}>
       <button onClick={() => { clear(); navigate(ret.url); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "#fff", color: "#3E2723", border: "none", borderRadius: 8, padding: "6px 12px", fontWeight: 700, cursor: "pointer" }}>
-        <ArrowLeft size={15} aria-hidden="true" /> Back to MOS ERP
+        <ArrowLeft size={15} aria-hidden="true" /> Back to Growth Suite
       </button>
-      <span style={{ color: "#E0E0E0" }}>You opened this Growth Suite screen from {ret.label}.</span>
+      <span style={{ color: "#E0E0E0" }}>You opened this Growth tools screen from {ret.label}.</span>
       <button onClick={clear} aria-label="Hide" style={{ marginLeft: "auto", background: "none", border: "none", color: "#E0E0E0", cursor: "pointer", display: "inline-flex" }}><X size={16} aria-hidden="true" /></button>
     </div>
   );

@@ -675,7 +675,7 @@ export const smeMenuItems = [
   },
   {
     id: "growth-tools",
-    label: "My Growth Suite",
+    label: "Growth tools",
     icon: <Wrench size={18} />,
     route: "/growth",
     hasSubmenu: true,

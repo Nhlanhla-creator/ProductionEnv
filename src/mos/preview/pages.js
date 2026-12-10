@@ -10,11 +10,11 @@ import {
 import { Sparkles, RefreshCw, Flag, Target } from "lucide-react";
 import {
   T, Card, Grid, KpiCard, StatusDot, Pill, ModuleTag, Progress, ScoreGauge, ActionStatus, Icon, STATUS,
-  BuildsOn, th, td, fmt, statusOfKpi,
+  BuildsOn, th, td, fmt, statusOfKpi, ViewSwitch, Banner,
 } from "./ui";
 import {
-  MODULES, moduleById, BUCKETS, VISION, GOALS, STRATEGY_MAP, CASCADE_ROWS, HEALTH, RISKS, RISK_AREAS, FORECAST, CAPACITY, WEEK_PLAN, LINEUP, TIME_MODEL, TIERS, ACTIONS, KPIS,
-  COMPANY_KPI_IDS, HEALTH_PEERS, DIAGNOSTIC, WEEKLY_TONNES, DOWNTIME_PARETO, MARGIN_BRIDGE, ALERTS, HORIZONS, STRATEGY_START, ROADMAP, ATTENDANCE, MONTHLY_MARGIN,
+  MODULES, moduleById, BUCKETS, HEALTH, RISKS, RISK_AREAS, FORECAST, CAPACITY, WEEK_PLAN, LINEUP, TIME_MODEL, TIERS, ACTIONS, KPIS,
+  COMPANY_KPI_IDS, HEALTH_PEERS, DIAGNOSTIC, WEEKLY_TONNES, DOWNTIME_PARETO, MARGIN_BRIDGE, ALERTS, ATTENDANCE, MONTHLY_MARGIN,
 } from "./data";
 import { ValueChainMap } from "./views";
 import { AlertList, HandoffMap, TierTable } from "./parts";
@@ -22,8 +22,16 @@ import ModuleOverview from "./modules";
 import ImprovementPage from "./ideas";
 import AcademyPage from "./academy";
 import OperatingModelPage from "./opmodel";
-import { PeriodBar, usePeriod, PlanActualChart, compareLabel } from "./period";
+import { PeriodBar, usePeriod, PlanActualChart, compareLabel, legend } from "./period";
 import BaselinePage from "./baseline";
+import AtAGlance, { HealthScorecard, HealthHeatMap, BaselineDumbbell } from "./overview";
+import { StrategyPage, StrategyExecutionPage } from "./strategy";
+import { FunctionStageSummary, ForecastHorizon } from "./stages";
+import { ReportDashboards, ExportBar } from "./report";
+import DrillChart from "./drill";
+import { FundabilityPage, PassportPage } from "./readiness";
+import KpiSetupPage from "./kpiSetup";
+import { MeetingsSetupPage, BenchmarksPage } from "./setup";
 import { useActions, ActionsPage } from "./actions";
 import { PlanCascade, PlannedEfficiency, UnitEconomics, ShiftProductivity } from "./efficiency";
 import GovernanceCalendar from "./calendar";
@@ -38,7 +46,7 @@ const Note = ({ children }) => <div style={{ fontSize: 12, color: T.muted, margi
 // ─── Overview ─────────────────────────────────────────────────────────────────
 const CHAIN = [
   { bucket: "strategy", to: "/mos/strategy", say: "Sets the goals" },
-  { bucket: "health", to: "/mos/health", say: "Shows where we stand" },
+  { bucket: "overview", label: "Health and risk", to: "/mos/health", say: "Shows where we stand" },
   { bucket: "mos", to: "/mos/forecast", say: "Runs the rhythm" },
   { bucket: "improvement", to: "/mos/improvement", say: "Fixes what the RAPs find" },
   { bucket: "academy", to: "/mos/academy", say: "Builds the skills" },
@@ -75,7 +83,7 @@ function MosWheel({ go }) {
 export function Overview({ mod, go }) {
   if (mod) return <ModuleOverview mod={mod} go={go} />;
   const alerts = ALERTS;
-  return (
+  const howItRuns = (
     <div style={{ display: "grid", gap: 16 }}>
       <Card title="How the business runs" aside="Click any part to open it">
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.6fr) minmax(220px, 1fr)", gap: 20, alignItems: "center" }}>
@@ -93,8 +101,8 @@ export function Overview({ mod, go }) {
                       <Icon name={b.icon} size={20} color={isMos ? T.ink : "#fff"} />
                     </span>
                     <span>
-                      <span style={{ display: "block", fontWeight: 700, color: T.ink, fontSize: 15 }}>{b.label}</span>
-                      <span style={{ display: "block", fontSize: 12, color: T.body }}>{b.question}</span>
+                      <span style={{ display: "block", fontWeight: 700, color: T.ink, fontSize: 15 }}>{step.label || b.label}</span>
+                      <span style={{ display: "block", fontSize: 12, color: T.body }}>{step.label ? "How healthy are we, and what could knock us off course?" : b.question}</span>
                     </span>
                     <span style={{ fontSize: 12, color: T.muted, whiteSpace: "nowrap" }}>{step.say}</span>
                   </button>
@@ -110,14 +118,17 @@ export function Overview({ mod, go }) {
         </div>
       </Card>
 
-      <Grid min={240}>{COMPANY_KPI_IDS.map((id) => <KpiCard key={id} k={kpi(id)} />)}</Grid>
-
       <Card title="The whole operation" aside="From plan to client, with the modules that support every stage">
         <ValueChainMap go={go} />
       </Card>
 
+    </div>
+  );
+  const byFunction = (
+    <div style={{ display: "grid", gap: 16 }}>
+      <Grid min={240}>{COMPANY_KPI_IDS.map((id) => <KpiCard key={id} k={kpi(id)} />)}</Grid>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr)", gap: 16 }}>
-        <Card title="ERP modules" aside="Each runs the same MOS rhythm">
+        <Card title="Functions" aside="Each runs the same MOS rhythm; select one to open it">
           <Grid min={180} gap={10}>
             {MODULES.map((m) => {
               const head = KPIS.find((k) => k.module === m.id);
@@ -148,6 +159,7 @@ export function Overview({ mod, go }) {
       </Card>
     </div>
   );
+  return <AtAGlance go={go} byFunction={byFunction} howItRuns={howItRuns} />;
 }
 
 function Insights() {
@@ -176,117 +188,6 @@ function Insights() {
 
 
 
-
-// ─── Strategy bucket ──────────────────────────────────────────────────────────
-function Roadmap({ horizon }) {
-  const end = STRATEGY_START + horizon - 1;
-  const years = Array.from({ length: horizon }, (_, i) => STRATEGY_START + i);
-  const byYear = (y) => ROADMAP.find((r) => r.year === y)?.items || [];
-  return (
-    <div style={{ overflowX: "auto" }}>
-      <div style={{ display: "grid", gridTemplateColumns: `repeat(${years.length}, minmax(${horizon > 5 ? 120 : 160}px, 1fr))`, minWidth: horizon > 5 ? 1100 : 0, position: "relative" }}>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 21, height: 3, background: T.creamDeep, borderRadius: 3 }} />
-        {years.map((y) => {
-          const items = byYear(y); const now = y === STRATEGY_START; const last = y === end;
-          return (
-            <div key={y} style={{ position: "relative", padding: "0 8px" }}>
-              <div style={{ display: "flex", justifyContent: "center" }}>
-                <span style={{ position: "relative", width: 44, height: 44, borderRadius: "50%", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 12,
-                  background: now ? T.shale : last ? T.brand : "#fff", color: now || last ? "#fff" : T.ink, border: `2px solid ${now || last ? "transparent" : "#D6D6D6"}` }}>{String(y).slice(2)}</span>
-              </div>
-              <div style={{ textAlign: "center", fontSize: 12, color: T.muted, margin: "6px 0 8px" }}>{y}{now ? ", now" : last ? ", horizon" : ""}</div>
-              {items.map((t) => <div key={t} style={{ background: now ? T.creamDeep : T.cream, border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px", fontSize: 12, color: T.ink, marginBottom: 6, textAlign: "center" }}>{t}</div>)}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-export function StrategyPage({ go }) {
-  const [horizon, setHorizon] = useState(5);
-  const end = STRATEGY_START + horizon - 1;
-  return (
-    <div style={{ display: "grid", gap: 16 }}>
-      <BuildsOn go={go} items={[["Strategy & Execution: Strategic Clarity", "/Strategy"], ["Business model canvas", "/Strategy"], ["Milestones", "/Strategy"]]} />
-      <section style={{ background: T.shale, color: "#fff", borderRadius: 14, padding: "22px 24px", display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 20, alignItems: "center" }}>
-        <div>
-          <div style={{ fontSize: 12, color: "#BDBDBD", marginBottom: 6 }}>Our vision for {end}</div>
-          <div style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.3, maxWidth: 760 }}>{VISION}</div>
-        </div>
-        <div>
-          <div style={{ fontSize: 12, color: "#BDBDBD", marginBottom: 6 }}>Strategy horizon</div>
-          <div role="radiogroup" aria-label="Strategy horizon" style={{ display: "inline-flex", gap: 4, padding: 4, background: "rgba(255,255,255,0.1)", borderRadius: 12 }}>
-            {HORIZONS.map((h) => (
-              <button key={h} role="radio" aria-checked={h === horizon} onClick={() => setHorizon(h)} style={{
-                border: "none", cursor: "pointer", borderRadius: 9, padding: "8px 14px", fontWeight: 700, fontSize: 13,
-                background: h === horizon ? "#fff" : "transparent", color: h === horizon ? T.ink : "#E0E0E0",
-              }}>{h} years</button>
-            ))}
-          </div>
-          <div style={{ fontSize: 12, color: "#E0E0E0", marginTop: 6 }}>{STRATEGY_START} to {end}, reviewed every quarter</div>
-        </div>
-      </section>
-      <Card title={`Roadmap: ${STRATEGY_START} to ${end}`} aside="Milestones by year; each becomes goals, KPIs and actions">
-        <Roadmap horizon={horizon} />
-      </Card>
-      <Grid min={200}>
-        {GOALS.map((g) => (
-          <Card key={g.id} pad={16}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}><span style={{ fontSize: 12, color: T.muted }}>{g.perspective}</span><ModuleTag module={moduleById(g.module)} /></div>
-            <div style={{ fontWeight: 700, color: T.ink, fontSize: 16, margin: "6px 0 10px" }}>{g.title}</div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: T.body, marginBottom: 6 }}><span>{g.measure}</span><strong>{g.actual} / {g.target}</strong></div>
-            <Progress value={g.progress} color={g.progress >= 95 ? T.good : g.progress >= 85 ? T.warn : T.bad} />
-          </Card>
-        ))}
-      </Grid>
-      <Card title="Strategy map" aside="People and process drive growth, client and financial results">
-        <div style={{ display: "grid", gap: 10 }}>
-          {STRATEGY_MAP.map((row, i) => (
-            <div key={row.row} style={{ display: "grid", gridTemplateColumns: "110px 1fr", gap: 12, alignItems: "center" }}>
-              <div style={{ fontWeight: 700, color: T.ink, fontSize: 13 }}>{row.row}</div>
-              <div style={{ display: "grid", gridTemplateColumns: `repeat(${row.items.length}, 1fr)`, gap: 10, padding: "10px", background: i % 2 ? "#FCFBF8" : "#fff", border: `1px solid ${T.line}`, borderRadius: 12 }}>
-                {row.items.map((x) => <div key={x} style={{ background: "#fff", border: `1px solid ${T.line}`, borderRadius: 10, padding: "10px 12px", fontSize: 13, color: T.ink, textAlign: "center" }}>{x}</div>)}
-              </div>
-            </div>
-          ))}
-        </div>
-      </Card>
-    </div>
-  );
-}
-
-export function StrategyExecutionPage({ mod, go }) {
-  const rows = forMod(CASCADE_ROWS, mod);
-  const goals = [...new Set(rows.map((r) => r.goal))];
-  return (
-    <div style={{ display: "grid", gap: 16 }}>
-      <BuildsOn go={go} items={[["Strategy Operationalisation", "/Strategy"], ["Milestones", "/Strategy"]]} />
-      <Card title="From goal to KPI to owner" aside="Every goal lands on a KPI that a module owns">
-        <div style={{ display: "grid", gap: 14 }}>
-          {goals.map((gName) => (
-            <div key={gName} style={{ display: "grid", gridTemplateColumns: "minmax(160px, 220px) 1fr", gap: 14 }}>
-              <div style={{ background: T.shale, color: "#fff", borderRadius: 12, padding: 14, display: "flex", alignItems: "center", gap: 10, fontWeight: 700 }}>
-                <Target size={18} color={T.hivis} aria-hidden="true" /> {gName}
-              </div>
-              <div style={{ display: "grid", gap: 8 }}>
-                {rows.filter((r) => r.goal === gName).map((r) => (
-                  <div key={r.kpi} style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr auto auto", gap: 12, alignItems: "center", border: `1px solid ${T.line}`, borderRadius: 10, padding: "10px 12px", fontSize: 13 }}>
-                    <span style={{ color: T.ink }}>{r.objective}</span>
-                    <span style={{ color: T.body, display: "flex", alignItems: "center", gap: 6 }}><StatusDot status={r.status} /> {r.kpi}: {r.target}</span>
-                    <ModuleTag module={moduleById(r.module)} />
-                    <button onClick={() => go("/mos/review", r.module)} style={{ border: "none", background: "none", color: T.shale, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Actions</button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </Card>
-    </div>
-  );
-}
 
 // ─── Health and risk bucket ───────────────────────────────────────────────────
 export function HealthPage({ go }) {
@@ -320,9 +221,9 @@ export function HealthPage({ go }) {
             <ComposedChart data={areas} margin={{ top: 10, right: 10, left: -20 }}>
               <CartesianGrid vertical={false} stroke={T.line} />
               <XAxis dataKey="area" {...axis} /><YAxis domain={[0, 100]} {...axis} />
-              <Tooltip {...chartTip} /><Legend wrapperStyle={{ fontSize: 12 }} />
+              <Tooltip {...chartTip} /><Legend {...legend} />
               {cmp && <Bar dataKey="compare" name={cmp} fill="#D0D0D0" radius={[6, 6, 0, 0]} barSize={18} />}
-              <Bar dataKey="score" name="This period" radius={[6, 6, 0, 0]} barSize={cmp ? 18 : 34}>
+              <Bar dataKey="score" name="This period" fill={T.warn} radius={[6, 6, 0, 0]} barSize={cmp ? 18 : 34}>
                 {areas.map((a) => <Cell key={a.area} fill={a.score >= 75 ? T.good : a.score >= 50 ? T.warn : T.bad} />)}
               </Bar>
               <Line dataKey="baseline" name={`Baseline, ${DIAGNOSTIC.frozen}`} stroke={T.brand} strokeWidth={0} dot={{ r: 5, fill: "#fff", stroke: T.brand, strokeWidth: 2 }} activeDot={false} />
@@ -332,6 +233,13 @@ export function HealthPage({ go }) {
           </ResponsiveContainer>
           <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>Circles show the diagnostic baseline. Dashes show the market median from 38 mining SMEs (sample).</div>
         </Card>
+      </div>
+      <Card title="Health scorecard by area" aside="Baseline locked on the diagnostic date; select a row for detail">
+        <HealthScorecard />
+      </Card>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
+        <Card title="Health since the baseline" aside="Monthly score by area"><HealthHeatMap /></Card>
+        <Card title="Baseline, now and target" aside="One line per area"><BaselineDumbbell /></Card>
       </div>
       <Card title="Health over time" aside="Score against the 75 target, with the forecast to March">
         <PlanActualChart compareName={cmp} height={220} bench="health" rows={[
@@ -406,11 +314,16 @@ export function RiskPage({ mod, go }) {
 }
 
 // ─── MOS bucket ───────────────────────────────────────────────────────────────
-export function ForecastPage({ go }) {
+export function ForecastPage({ mod, go }) {
   const year = FORECAST.reduce((a, r) => ({ c: a.c + r.contract, f: a.f + r.forecast }), { c: 0, f: 0 });
+  const ops = !mod || ["production", "engineering", "commercial", "finance"].includes(mod.id);
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Financial Performance: budget", "/FinancialPerformance"], ["Capacity readiness (digital twin)", "/digital-twin/operations"]]} />
+      <FunctionStageSummary stage="forecast" mod={mod} go={go} path="/mos/forecast" />
+      {ops && <ForecastHorizon monthly={FORECAST} />}
+      {!mod && <Banner title="Volume, capacity and unit economics" sub="The company forecast that every function plans against" icon="gauge" />}
+      {ops && <>
       <UnitEconomics />
       <Grid min={200}>
         <KpiCard k={{ label: "Contract volume, 2027", actual: Math.round(year.c * 1000), plan: Math.round(year.c * 1000), unit: "t", kind: "output", better: "up", spark: FORECAST.map((r) => r.contract) }} />
@@ -439,17 +352,22 @@ export function ForecastPage({ go }) {
         </ResponsiveContainer>
         <Note>Haul trucks are 350 hours short each month. Options: lease two trucks for the rain season (idea I-36) or improve availability.</Note>
       </Card>
+      </>}
     </div>
   );
 }
 
-export function PlanPage({ go }) {
+export function PlanPage({ mod, go }) {
+  const ops = !mod || ["production", "engineering", "people"].includes(mod.id);
   const cell = { running: [T.goodSoft, T.good, "Running"], down: [T.badSoft, T.bad, "In workshop"], gap: [T.warnSoft, T.warn, "No operator"], service: ["#EEEEEE", T.shale, "Service booked"] };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Team setup: shifts", "/digital-twin/setup/shifts"], ["Governance Calendar", "/governance-calendar"]]} />
-      <PlanCascade />
-      <PlannedEfficiency />
+      <FunctionStageSummary stage="plan" mod={mod} go={go} path="/mos/plan" />
+      {!mod && <Banner title="Company plan: from the 5-year plan to the shift" sub="Volumes and efficiency, then this week's pit plan and line-up" icon="gauge" />}
+      {(!mod || ["production", "finance"].includes(mod.id)) && <PlanCascade />}
+      {(!mod || ["production", "finance"].includes(mod.id)) && <PlannedEfficiency />}
+      {ops && <>
       <Card title="This week's plan" aside="Thousand tonnes per day · ✦ blast day">
         <ResponsiveContainer width="100%" height={240}>
           <BarChart data={WEEK_PLAN.map((d) => ({ ...d, day: d.blasts ? `${d.day} ✦` : d.day }))} margin={{ top: 10, right: 10, left: -20 }}>
@@ -477,15 +395,21 @@ export function PlanPage({ go }) {
         </Table>
         <Note>Gaps show before the shift starts, so People and Engineering can fix them in time.</Note>
       </Card>
+      </>}
     </div>
   );
 }
 
-export function ExecutePage({ go }) {
+export function ExecutePage({ mod, go }) {
   const colors = { productive: T.good, operational: "#8D6E63", engineering: T.bad, standby: "#D0D0D0" };
+  const ops = !mod || ["production", "engineering"].includes(mod.id);
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Downtime", "/digital-twin/operations/downtime"], ["Delivery", "/digital-twin/operations/delivery"], ["Safety", "/digital-twin/operations/safety"], ["Supply chain", "/digital-twin/operations/supply-chain"]]} />
+      <FunctionStageSummary stage="execute" mod={mod} go={go} path="/mos/execute" />
+      {mod && <Grid min={210}>{KPIS.filter((k) => k.module === mod.id).map((k) => <KpiCard key={k.id} k={k} />)}</Grid>}
+      {!mod && <Banner title="In the pit right now" sub="Shift productivity, machine status and where the hours went" icon="truck" />}
+      {ops && <>
       <ShiftProductivity />
       <Card title="Machine status now" aside="Day shift · 14:20">
         <Grid min={150} gap={10}>
@@ -517,11 +441,24 @@ export function ExecutePage({ go }) {
         </ResponsiveContainer>
         <Note>Every hour of the shift is accounted for and has an owner: contractor, client or force majeure. This is the time model that drives availability and utilisation.</Note>
       </Card>
+      </>}
     </div>
   );
 }
 
-export function ReviewPage({ mod, go }) {
+export function ReviewPage({ mod, go, initial = "meetings" }) {
+  const [view, setView] = useState(initial);
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <ViewSwitch views={[{ id: "meetings", label: "Meetings and calendar" }, { id: "actions", label: mod ? `${mod.short || mod.label} actions` : "All actions, every function" }, { id: "setup", label: "Meeting setup" }]} active={view} onPick={setView} />
+      {view === "meetings" && <ReviewMeetings mod={mod} go={go} openActions={() => setView("actions")} />}
+      {view === "actions" && <ActionsPage mod={mod} />}
+      {view === "setup" && <MeetingsSetupPage go={go} />}
+    </div>
+  );
+}
+
+function ReviewMeetings({ mod, go, openActions }) {
   const shared = useActions();
   const actions = forMod(shared ? shared.actions : ACTIONS, mod).slice(0, 8);
   const att = mod ? ATTENDANCE.filter((a) => a.module === mod.id) : ATTENDANCE;
@@ -550,7 +487,7 @@ export function ReviewPage({ mod, go }) {
           ))}
           <Note>The MOS checks the pack before the meeting so the time is spent on decisions.</Note>
         </Card>
-        <Card title="Latest actions" aside={<button onClick={() => go("/mos/actions")} style={{ border: "none", background: "none", color: T.brand, fontWeight: 700, cursor: "pointer", fontSize: 12 }}>Open the full Actions register</button>}>
+        <Card title="Latest actions" aside={<button onClick={openActions} style={{ border: "none", background: "none", color: T.brand, fontWeight: 700, cursor: "pointer", fontSize: 12 }}>Open every action</button>}>
           <Table>
             <thead><tr>{["Action", "By whom", "By when", "Status", "Evidence"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
             <tbody>{actions.map((a) => (
@@ -590,7 +527,7 @@ export function ReviewPage({ mod, go }) {
   );
 }
 
-export function ReportPage({ go }) {
+export function ReportPage({ mod, go }) {
   const [period, setPeriod] = usePeriod();
   const cmp = compareLabel(period.compare);
   let running = 0;
@@ -607,6 +544,9 @@ export function ReportPage({ go }) {
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Financial Performance", "/FinancialPerformance"], ["People Performance", "/People"], ["Commercial Performance", "/MarketingSales"], ["ESG Performance", "/SocialImpact"]]} />
       <PeriodBar period={period} onChange={setPeriod} />
+      <ExportBar />
+      <ReportDashboards mod={mod} company={<>
+      <Banner title="Company dashboard" sub="Tonnes, margin, downtime and the margin bridge" icon="grid" />
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 16 }}>
         <Card title="Tonnes: plan, actual and forecast" aside="Thousand tonnes per week">
           <PlanActualChart compareName={cmp} rows={[
@@ -650,6 +590,8 @@ export function ReportPage({ go }) {
           </ResponsiveContainer>
         </Card>
       </div>
+      <Card title="Production across the group: drill down to the asset" aside="Select a bar: site, contract, equipment group, type, asset"><DrillChart metric="tonnes" /></Card>
+      </>} />
     </div>
   );
 }
@@ -658,6 +600,16 @@ export function ReportPage({ go }) {
 
 // ─── Academy ──────────────────────────────────────────────────────────────────
 
+function KpisPage({ go }) {
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <KpiSetupPage go={go} />
+      <Banner title="Benchmarks on your KPIs" sub="OEM figures come from the asset register; your bests are calculated from history; market figures from peers" icon="gauge" />
+      <BenchmarksPage />
+    </div>
+  );
+}
+
 export const PAGES = {
   "/mos": Overview,
   "/mos/strategy": StrategyPage,
@@ -665,13 +617,20 @@ export const PAGES = {
   "/mos/strategy-execution": StrategyExecutionPage,
   "/mos/baseline": BaselinePage,
   "/mos/health": HealthPage,
+  "/mos/fundability": FundabilityPage,
+  "/mos/passport": PassportPage,
   "/mos/risk": RiskPage,
   "/mos/forecast": ForecastPage,
   "/mos/plan": PlanPage,
   "/mos/execute": ExecutePage,
   "/mos/review": ReviewPage,
   "/mos/report": ReportPage,
-  "/mos/actions": ActionsPage,
+  "/mos/actions": (props) => <ReviewPage {...props} initial="actions" />,
+  "/mos/meetings": (props) => <ReviewPage {...props} initial="setup" />,
+  "/mos/setup/meetings": (props) => <ReviewPage {...props} initial="setup" />,
+  "/mos/kpis": KpisPage,
+  "/mos/setup/kpis": KpisPage,
+  "/mos/setup/benchmarks": KpisPage,
   "/mos/improvement": ImprovementPage,
   "/mos/academy": AcademyPage,
 };

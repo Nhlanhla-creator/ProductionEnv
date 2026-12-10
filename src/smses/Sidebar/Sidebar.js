@@ -33,42 +33,44 @@ const CMF_VIEWER_MENU_IDS = [
 // MOS: shown only to companies an admin has switched on (mos/{companyId}.enabled).
 const MOS_MENU_ITEM = {
   id: "mos",
-  label: "MOS ERP",
+  label: "Growth Suite",
   icon: <Gauge size={18} />,
   route: "/mos",
   hasSubmenu: true,
   subItems: [
-    { id: "mos-overview", label: "Overview", route: "/mos" },
-    { id: "mos-actions", label: "Actions", route: "/mos/actions" },
+    { id: "mos-setup", label: "Setup (start here)", route: "/mos/setup" },
     {
-      id: "mos-strategy", label: "Strategy", route: "/mos/strategy", hasSubmenu: true,
+      id: "mos-overview-group", label: "Overview", route: "/mos", hasSubmenu: true,
       subItems: [
-        { id: "mos-strategy-page", label: "Strategy", route: "/mos/strategy" },
-        { id: "mos-operating-model", label: "Operating model", route: "/mos/operating-model" },
-        { id: "mos-strategy-execution", label: "Strategy to execution", route: "/mos/strategy-execution" },
+        { id: "mos-overview", label: "At a glance", route: "/mos" },
+        { id: "mos-baseline", label: "Baseline", route: "/mos/baseline" },
+        { id: "mos-health", label: "Health now", route: "/mos/health" },
+        { id: "mos-fundability", label: "Fundability", route: "/mos/fundability" },
+        { id: "mos-passport", label: "Supplier passport", route: "/mos/passport" },
+        { id: "mos-risk", label: "Risk", route: "/mos/risk" },
       ],
     },
     {
-      id: "mos-health-risk", label: "Health and risk", route: "/mos/baseline", hasSubmenu: true,
+      id: "mos-strategy", label: "Strategy", route: "/mos/strategy", hasSubmenu: true,
       subItems: [
-        { id: "mos-baseline", label: "Baseline", route: "/mos/baseline" },
-        { id: "mos-health", label: "Current health", route: "/mos/health" },
-        { id: "mos-risk", label: "Risk", route: "/mos/risk" },
+        { id: "mos-strategy-page", label: "Vision and goals", route: "/mos/strategy" },
+        { id: "mos-operating-model", label: "Business model", route: "/mos/operating-model" },
+        { id: "mos-strategy-execution", label: "Strategy execution", route: "/mos/strategy-execution" },
       ],
     },
     {
       id: "mos-rhythm", label: "MOS", route: "/mos/forecast", hasSubmenu: true,
       subItems: [
+        { id: "mos-kpis", label: "KPIs and targets", route: "/mos/kpis" },
         { id: "mos-forecast", label: "Forecast", route: "/mos/forecast" },
         { id: "mos-plan", label: "Plan", route: "/mos/plan" },
         { id: "mos-execute", label: "Execute", route: "/mos/execute" },
-        { id: "mos-review", label: "Review", route: "/mos/review" },
+        { id: "mos-review", label: "Review and actions", route: "/mos/review" },
         { id: "mos-report", label: "Report", route: "/mos/report" },
       ],
     },
     { id: "mos-improvement", label: "Continuous improvement", route: "/mos/improvement" },
     { id: "mos-academy", label: "Academy", route: "/mos/academy" },
-    { id: "mos-setup", label: "Setup", route: "/mos/setup" },
   ],
 }
 

@@ -43,11 +43,29 @@ export const INSIGHTS = {
     complications: ["Governance is low because actions slip, which also slows the fleet fixes."],
     recommendations: ["Target Fleet and Governance to reach 75 by March.", "Raise coverage to 90% by connecting the downtime capture."],
   },
+  "/mos/fundability": {
+    headline: "Fundable today for asset finance and contract funding; invoice discounting is close; equity is not yet.",
+    observations: ["Asset finance scores 88: good fleet, contract cover and records.", "Term debt is held back by one client bringing 100% of revenue.", "Equity scores lowest: governance at 52 and no proof the model scales."],
+    complications: ["Most evidence is V0 or V1, so funders will discount it until verified.", "The same issue, one client, blocks both term debt and equity."],
+    recommendations: ["Close the two disputed invoices to open invoice discounting and bring debtors days down.", "Make the second client the lead priority: it lifts debt and equity together.", "Scope V2 verification of governance before approaching equity investors."],
+  },
+  "/mos/passport": {
+    headline: "Nearly supply-chain ready: one expired document is the only blocker for a registered vendor.",
+    observations: ["Registration, tax and B-BBEE are current and mostly source-verified (V2).", "The COIDA letter of good standing expired on 30 November.", "ISO 45001 and ISO 9001 are missing for major buyers."],
+    complications: ["An expired COIDA letter can stop payments under the current contract.", "Public liability insurance and tax status expire in the next 100 days."],
+    recommendations: ["Renew the COIDA letter this week.", "Start ISO 45001 using the existing safety file; it doubles as MHSA evidence.", "Ask Inyanga Coal for a second written reference."],
+  },
   "/mos/risk": {
     headline: "The biggest risks sit outside the pit: coal demand and finance costs.",
     observations: ["Three business-level risks rate 12 or more: coal demand, interest rates and rail limits.", "Truck failures (R1) are the highest operational risk at 16 and rising."],
     complications: ["Coal demand risk could cut volumes at the same time as finance costs rise.", "Seven risks are rising, two of them people risks."],
     recommendations: ["Diversify: the construction growth goal also reduces coal-demand risk.", "Fix truck reliability before the rain season.", "Start wage talks early to reduce strike risk."],
+  },
+  "/mos/kpis": {
+    headline: "Most KPIs have targets, but people and IT lean on output measures with too few inputs.",
+    observations: ["Every function has KPIs from strategy, the business model, the sector pack or its own list.", "OEM benchmarks come straight from the asset register; bests are calculated from history."],
+    complications: ["Without enough input KPIs, RAPs see problems only after the result is missed."],
+    recommendations: ["Add one leading (input) KPI for People and for IT.", "Check every red KPI has an owner and a RAP where it is reviewed."],
   },
   "/mos/forecast": {
     headline: "The year is achievable except in February and November, and haul trucks are short.",
@@ -105,28 +123,30 @@ const ROWS = [
   { key: "recommendations", label: "Recommendations", icon: ArrowRightCircle },
 ];
 
+const ROW_COLORS = { observations: "#2F7A8C", complications: "#B0683A", recommendations: "#2A8077" };
+
 export function InsightPanel({ path, insight, defaultOpen = true }) {
   const data = insight || INSIGHTS[path];
   const [open, setOpen] = useState(defaultOpen);
   if (!data) return null;
   return (
-    <section aria-label="Analysis and insights" style={{ background: "#fff", border: `1px solid ${T.line}`, borderLeft: `5px solid ${T.brand}`, borderRadius: 14, overflow: "hidden" }}>
-      <button onClick={() => setOpen(!open)} aria-expanded={open} style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, textAlign: "left", background: T.cream, border: "none", padding: "14px 18px", cursor: "pointer" }}>
-        <Lightbulb size={20} color={T.brand} aria-hidden="true" />
+    <section aria-label="Analysis and insights" style={{ borderRadius: 16, overflow: "hidden", boxShadow: "0 2px 8px rgba(28,28,28,0.10)", border: `1px solid ${T.shale}` }}>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} style={{ width: "100%", display: "flex", alignItems: "center", gap: 14, textAlign: "left", background: `linear-gradient(120deg, ${T.shale} 0%, ${T.shale2} 100%)`, border: "none", padding: "16px 20px", cursor: "pointer", color: "#fff" }}>
+        <span style={{ width: 40, height: 40, borderRadius: 12, background: "#B0683A", display: "grid", placeItems: "center", flexShrink: 0 }}><Lightbulb size={21} color="#fff" aria-hidden="true" /></span>
         <span style={{ flex: 1 }}>
-          <span style={{ display: "block", fontSize: 12, color: T.muted }}>What this is telling us</span>
-          <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: T.ink }}>{data.headline}</span>
+          <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#FFCCBC", letterSpacing: 0.2 }}>What this is telling us</span>
+          <span style={{ display: "block", fontSize: 18, fontWeight: 700, lineHeight: 1.3, marginTop: 2 }}>{data.headline}</span>
         </span>
-        <ChevronDown size={18} color={T.muted} aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : "none" }} />
+        <span style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", alignItems: "center", gap: 4 }}>{open ? "Hide" : "Show"} detail<ChevronDown size={16} aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : "none" }} /></span>
       </button>
       {open && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 0 }}>
-          {ROWS.map(({ key, label, icon: I }, i) => (
-            <div key={key} style={{ padding: "14px 18px", borderLeft: i ? `1px solid ${T.line}` : "none", borderTop: `1px solid ${T.line}` }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, color: key === "recommendations" ? T.good : key === "complications" ? T.warn : T.ink, fontSize: 13, marginBottom: 8 }}>
-                <I size={16} aria-hidden="true" /> {label}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10, padding: 12, background: "#F7F7F7" }}>
+          {ROWS.map(({ key, label, icon: I }) => (
+            <div key={key} style={{ background: "#fff", borderRadius: 12, borderTop: `4px solid ${ROW_COLORS[key]}`, padding: "12px 14px", boxShadow: "0 1px 2px rgba(28,28,28,0.05)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, color: ROW_COLORS[key], fontSize: 14, marginBottom: 8 }}>
+                <I size={17} aria-hidden="true" /> {label}
               </div>
-              <ul style={{ margin: 0, paddingLeft: 18, color: T.body, fontSize: 13, lineHeight: 1.55 }}>
+              <ul style={{ margin: 0, paddingLeft: 18, color: T.body, fontSize: 13, lineHeight: 1.6 }}>
                 {data[key].map((x) => <li key={x}>{x}</li>)}
               </ul>
             </div>

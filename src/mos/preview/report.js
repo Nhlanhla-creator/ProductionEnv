@@ -1,0 +1,242 @@
+/**
+ * Report: the dashboards and the exports. One company dashboard plus one dashboard per function, built from
+ * the KPI categories and KPIs of Growth tools, the earlier Growth Suite (Financial, Operational, People, Marketing and
+ * Sales, ESG and governance), placed in the function that owns them. Every dashboard is customisable:
+ * add or remove KPIs and categories.
+ */
+import React, { useState } from "react";
+import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ReferenceLine } from "recharts";
+import { FileDown, FileSpreadsheet, Presentation, Mail, Plus, X, TrendingUp, TrendingDown } from "lucide-react";
+import { T, Card, Pill, StatCard, Sparkline, Icon, Banner, SERIES, tint, th, td } from "./ui";
+import { MODULES, moduleById } from "./data";
+import { legend } from "./period";
+import DrillChart from "./drill";
+
+const MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// category: [[KPI, unit, actual, target, better, last six months]]
+export const REPORT_KPIS = {
+  finance: {
+    "Profitability and margins": [["Revenue", "R m", 40.8, 42.0, "up", [37.9, 38.6, 39.4, 40.1, 39.8, 40.8]], ["Gross profit margin", "%", 21.5, 24, "up", [19.0, 19.8, 20.4, 21.0, 21.2, 21.5]], ["EBITDA margin", "%", 17.9, 20, "up", [15.6, 16.0, 16.8, 17.2, 17.5, 17.9]], ["Net profit margin", "%", 9.1, 11, "up", [7.0, 7.4, 8.1, 8.6, 8.8, 9.1]]],
+    "Cash and liquidity": [["Cash cover", "weeks", 5.5, 6, "up", [4.6, 4.9, 5.0, 5.3, 5.4, 5.5]], ["Current ratio", "x", 1.4, 1.5, "up", [1.2, 1.3, 1.3, 1.3, 1.4, 1.4]], ["Debtors days", "days", 45, 30, "down", [58, 55, 52, 49, 47, 45]], ["Quick ratio", "x", 1.1, 1.0, "up", [0.9, 0.9, 1.0, 1.0, 1.1, 1.1]]],
+    "Cost structure": [["Cost per tonne", "R/t", 38.9, 37.5, "down", [40.1, 39.8, 39.6, 39.2, 39.0, 38.9]], ["Fixed costs share", "%", 58, 55, "down", [60, 60, 59, 59, 58, 58]], ["Operating expenses", "R m", 2.9, 2.8, "down", [3.1, 3.0, 3.0, 2.9, 2.9, 2.9]]],
+    "Financial strength": [["Debt to equity", "x", 1.3, 1.2, "down", [1.5, 1.5, 1.4, 1.4, 1.3, 1.3]], ["Interest cover", "x", 3.8, 3.5, "up", [3.1, 3.2, 3.4, 3.5, 3.7, 3.8]], ["Debt service cover", "x", 1.6, 1.4, "up", [1.3, 1.4, 1.4, 1.5, 1.5, 1.6]]],
+  },
+  commercial: {
+    "Contract delivery": [["SLAs met", "of 10", 9, 10, "up", [7, 8, 8, 9, 9, 9]], ["Client scorecard", "of 5", 4.1, 4.5, "up", [3.6, 3.7, 3.8, 3.9, 4.0, 4.1]], ["Claims raised within 7 days", "%", 100, 100, "up", [40, 55, 70, 85, 100, 100]]],
+    "Pipeline": [["Total pipeline value", "R m", 180, 250, "up", [90, 110, 130, 150, 165, 180]], ["Risk-adjusted pipeline", "R m", 62, 90, "up", [30, 38, 45, 52, 58, 62]], ["Bid win rate", "%", 33, 40, "up", [25, 25, 30, 30, 33, 33]], ["Bids in progress", "", 2, 4, "up", [1, 1, 2, 2, 2, 2]]],
+    "Revenue concentration": [["Top client share of revenue", "%", 100, 70, "down", [100, 100, 100, 100, 100, 100]], ["Order book", "months", 38, 36, "up", [43, 42, 41, 40, 39, 38]], ["Repeat client rate", "%", 100, 80, "up", [100, 100, 100, 100, 100, 100]]],
+  },
+  production: {
+    "Delivery": [["Tonnes vs plan", "%", 93, 100, "up", [91, 95, 97, 94, 96, 93]], ["Production volume, month", "kt", 741, 784, "up", [702, 745, 760, 737, 752, 741]], ["Blasts on schedule", "%", 92, 100, "up", [85, 88, 90, 90, 92, 92]]],
+    "Productivity": [["Loads per hour", "", 5.4, 6.0, "up", [5.0, 5.2, 5.3, 5.5, 5.5, 5.4]], ["Net utilisation", "%", 71.5, 75, "up", [68, 69, 70, 71, 72, 71.5]], ["Hot-seat change time", "min", 11, 8, "down", [14, 13, 13, 12, 11, 11]]],
+    "Downtime and quality": [["Operational delay hours", "h", 112, 90, "down", [140, 132, 125, 120, 115, 112]], ["Rehandle (double handling)", "%", 4.2, 3, "down", [5.5, 5.2, 4.9, 4.6, 4.4, 4.2]]],
+  },
+  engineering: {
+    "Availability and reliability": [["Physical availability", "%", 86.2, 88, "up", [82, 83, 84, 85, 86, 86.2]], ["MTBF, haul trucks", "h", 142, 160, "up", [168, 160, 155, 150, 146, 142]], ["MTTR", "h", 6.1, 5, "down", [7.2, 7.0, 6.8, 6.5, 6.3, 6.1]]],
+    "Maintenance": [["PM adherence", "%", 92, 95, "up", [81, 85, 88, 90, 91, 92]], ["Breakdown downtime", "h", 377, 300, "down", [460, 440, 420, 400, 390, 377]], ["Backlog", "crew-weeks", 3.1, 3, "down", [4.2, 3.9, 3.6, 3.4, 3.2, 3.1]]],
+    "Cost and fuel": [["Fuel burn, haul trucks", "L/h", 52, 48, "down", [57, 49, 55, 54, 53, 52]], ["Maintenance cost per hour", "R", 1840, 1700, "down", [1990, 1960, 1920, 1890, 1860, 1840]]],
+  },
+  supply: {
+    "Stock and service": [["Stock-outs", "", 3, 0, "down", [6, 5, 5, 4, 3, 3]], ["Stock cover, critical spares", "days", 9, 21, "up", [5, 6, 7, 8, 8, 9]], ["Supplier on-time delivery", "%", 87, 95, "up", [80, 82, 84, 85, 86, 87]]],
+    "Spend and savings": [["Procurement savings, year to date", "R m", 0.7, 0.9, "up", [0.1, 0.2, 0.3, 0.45, 0.6, 0.7]], ["Lead time variance", "days", 4.5, 2, "down", [7, 6.5, 6, 5.5, 5, 4.5]]],
+    "Supplier risk": [["Top 3 supplier share of spend", "%", 64, 55, "down", [70, 69, 68, 66, 65, 64]], ["Single-source critical items", "", 7, 3, "down", [11, 10, 9, 8, 8, 7]], ["Preferential procurement", "%", 72, 70, "up", [65, 66, 68, 70, 71, 72]]],
+  },
+  safety: {
+    "Lagging": [["LTIs", "", 0, 0, "down", [0, 0, 0, 0, 0, 0]], ["Total recordable injury rate", "", 0.8, 1.0, "down", [1.4, 1.2, 1.1, 1.0, 0.9, 0.8]]],
+    "Leading": [["Task observations a week", "", 18, 20, "up", [12, 14, 15, 16, 17, 18]], ["Near misses reported", "", 6, 5, "up", [2, 3, 4, 5, 6, 6]], ["Open safety actions", "", 4, 2, "down", [9, 8, 7, 6, 5, 4]]],
+  },
+  people: {
+    "Execution capacity": [["Head count", "", 186, 192, "up", [178, 180, 182, 184, 185, 186]], ["Open vacancies", "", 6, 2, "down", [9, 8, 8, 7, 6, 6]], ["Contractor dependence", "%", 12, 10, "down", [16, 15, 14, 13, 12, 12]]],
+    "Productivity and efficiency": [["Revenue per employee", "R k", 219, 230, "up", [205, 208, 212, 214, 217, 219]], ["Labour cost, % of revenue", "%", 28, 27, "down", [30, 30, 29, 29, 28, 28]], ["Overtime hours", "h", 1240, 900, "down", [1500, 1450, 1390, 1320, 1280, 1240]]],
+    "Capability and training": [["Training compliance", "%", 91, 95, "up", [82, 84, 86, 88, 90, 91]], ["Training spend, % of payroll", "%", 2.1, 3, "up", [1.4, 1.5, 1.7, 1.8, 2.0, 2.1]], ["Operators certified", "%", 91, 100, "up", [84, 86, 87, 89, 90, 91]]],
+    "Stability and continuity": [["Staff turnover, rolling 12 months", "%", 11, 8, "down", [14, 13.5, 13, 12, 11.5, 11]], ["Absenteeism", "%", 4.8, 3, "down", [5.6, 5.4, 5.2, 5.0, 4.9, 4.8]], ["Critical-role turnover", "%", 6, 0, "down", [10, 9, 8, 7, 6, 6]]],
+  },
+  esg: {
+    "Environment": [["Diesel emissions per tonne", "kg CO2e", 2.3, 2.1, "down", [2.6, 2.5, 2.5, 2.4, 2.4, 2.3]], ["Water for dust per tonne", "L", 41, 45, "down", [48, 46, 44, 43, 42, 41]]],
+    "Community and ESD": [["CSI spend, % of revenue", "%", 1.1, 1.0, "up", [0.8, 0.9, 0.9, 1.0, 1.0, 1.1]], ["Jobs for local people", "%", 78, 80, "up", [72, 73, 75, 76, 77, 78]], ["Community grievances open", "", 3, 0, "down", [6, 5, 5, 4, 3, 3]]],
+    "Ownership and inclusion": [["HDI spend, % of revenue", "%", 34, 40, "up", [28, 29, 30, 32, 33, 34]], ["Women in senior management", "%", 25, 30, "up", [20, 20, 22, 22, 25, 25]], ["Women on the board", "%", 33, 40, "up", [33, 33, 33, 33, 33, 33]]],
+  },
+  legal: {
+    "Regulatory compliance": [["Compliance obligations met", "%", 94, 100, "up", [86, 88, 90, 92, 93, 94]], ["Required submissions on time", "%", 96, 100, "up", [90, 92, 93, 94, 95, 96]], ["Overdue compliance obligations", "", 2, 0, "down", [6, 5, 4, 3, 2, 2]], ["Audit findings open", "", 5, 2, "down", [9, 8, 7, 6, 6, 5]]],
+    "Governance": [["Policies approved and current", "%", 88, 100, "up", [75, 78, 80, 84, 86, 88]], ["Conflict-of-interest declarations current", "%", 100, 100, "up", [80, 90, 95, 100, 100, 100]], ["Oversight meetings held as planned", "%", 92, 100, "up", [83, 83, 92, 92, 92, 92]], ["Management reports on time", "%", 90, 100, "up", [75, 80, 85, 85, 90, 90]]],
+    "Contracts and matters": [["Contracts and permits expiring in 90 days", "", 4, 0, "down", [2, 3, 3, 4, 4, 4]], ["Open legal matters", "", 3, 2, "down", [4, 4, 3, 3, 3, 3]]],
+  },
+  it: {
+    "Systems": [["Core system uptime", "%", 98.9, 99.5, "up", [97.8, 98.1, 98.4, 98.6, 98.8, 98.9]], ["Shift data captured by 08:00", "%", 91, 98, "up", [80, 83, 86, 88, 90, 91]]],
+    "Security and data": [["Staff with security training", "%", 64, 100, "up", [20, 30, 40, 50, 58, 64]], ["Patching on time", "%", 85, 95, "up", [70, 74, 78, 80, 83, 85]], ["Data-protection requests closed in time", "%", 100, 100, "up", [100, 100, 100, 100, 100, 100]]],
+  },
+};
+const DRILLS = { production: ["tonnes"], engineering: ["downtime", "availability"], supply: ["spend"] };
+
+const good = (k) => (k[4] === "up" ? k[2] >= k[3] : k[2] <= k[3]);
+const near = (k) => Math.abs(k[2] - k[3]) / (Math.abs(k[3]) || 1) <= 0.05;
+const status = (k) => (good(k) ? "green" : near(k) ? "amber" : "red");
+const tone = { green: [T.good, T.goodSoft, "On target"], amber: [T.warn, T.warnSoft, "Close"], red: [T.bad, T.badSoft, "Off target"] };
+const show = (v, u) => (u === "R m" ? `R${v}m` : u === "R k" ? `R${v}k` : u === "R" ? `R${v.toLocaleString("en-ZA")}` : u === "%" ? `${v}%` : u ? `${v} ${u}` : `${v}`);
+
+function trendText(k) {
+  const t = k[5]; const first = t[0], last = t[t.length - 1];
+  const better = k[4] === "up" ? last > first : last < first;
+  const hits = t.filter((v) => (k[4] === "up" ? v >= k[3] : v <= k[3])).length;
+  const best = k[4] === "up" ? Math.max(...t) : Math.min(...t); const bestM = MONTHS[t.indexOf(best)];
+  return `${k[0]} has ${first === last ? "held steady" : better ? "improved" : "worsened"} from ${show(first, k[1])} in July to ${show(last, k[1])} in December, and met its target in ${hits} of 6 months. The best month was ${bestM} at ${show(best, k[1])}.${good(k) ? "" : ` It needs ${show(+(Math.abs(k[3] - last)).toFixed(2), k[1])} more to reach the target of ${show(k[3], k[1])}.`}`;
+}
+
+const btn = { display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 9, padding: "7px 11px", fontSize: 13, fontWeight: 600, cursor: "pointer" };
+const fld = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13 };
+
+export function ExportBar() {
+  const [sent, setSent] = useState(null);
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", background: "#fff", border: `1px solid ${T.line}`, borderRadius: 12, padding: "8px 10px" }}>
+      <strong style={{ fontSize: 13, color: T.ink, marginRight: 4 }}>Export</strong>
+      {[[FileDown, "PDF report"], [FileSpreadsheet, "Excel workbook"], [Presentation, "PowerPoint board pack"], [Mail, "Email monthly"]].map(([I, l]) => (
+        <button key={l} style={btn} onClick={() => setSent(l)}><I size={15} aria-hidden="true" /> {l}</button>
+      ))}
+      {sent && <span style={{ fontSize: 12, color: T.muted }}>{sent} will be available when the reports go live.</span>}
+    </div>
+  );
+}
+
+/** One function's dashboard: KPI cards, the KPI table by category, the trend of the selected KPI with analysis, and drill-downs. */
+export function FunctionDashboard({ moduleId }) {
+  const mod = moduleById(moduleId);
+  const [cats, setCats] = useState(REPORT_KPIS[moduleId]);
+  const [pick, setPick] = useState(() => Object.values(REPORT_KPIS[moduleId])[0][0][0]);
+  const [adding, setAdding] = useState(null);
+  const [draft, setDraft] = useState({ name: "", unit: "", target: "" });
+  const [newCat, setNewCat] = useState("");
+  const all = Object.values(cats).flat();
+  const k = all.find((x) => x[0] === pick) || all[0];
+  const heads = Object.values(cats).map((list) => list[0]).filter(Boolean).slice(0, 4);
+  const onT = all.filter((x) => status(x) === "green").length;
+  const removeKpi = (cat, name) => setCats({ ...cats, [cat]: cats[cat].filter((x) => x[0] !== name) });
+  const addKpi = (cat) => {
+    if (!draft.name.trim()) return;
+    const t = Number(draft.target) || 0;
+    setCats({ ...cats, [cat]: [...cats[cat], [draft.name.trim(), draft.unit, t, t, "up", [t, t, t, t, t, t]]] });
+    setDraft({ name: "", unit: "", target: "" }); setAdding(null);
+  };
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <Banner title={`${mod.label} dashboard`} sub={`${all.length} KPIs in ${Object.keys(cats).length} categories; ${onT} on target`} icon={mod.icon} color={mod.color} />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>
+        {heads.map((h, i) => (
+          <StatCard key={h[0]} color={SERIES[i]} label={h[0]} value={show(h[2], h[1])} unit={`target ${show(h[3], h[1])}`} delta={tone[status(h)][2]} good={status(h) === "green" ? true : status(h) === "red" ? false : undefined} spark={h[5]} onClick={() => setPick(h[0])} />
+        ))}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.35fr) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
+        <Card title="KPIs by category" aside="Select a KPI to see its trend">
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead><tr>{["KPI", "Actual", "Target", "Trend", "Status", ""].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+              <tbody>
+                {Object.entries(cats).map(([cat, list], ci) => (
+                  <React.Fragment key={cat}>
+                    <tr><td colSpan={6} style={{ padding: "10px 10px 6px", fontSize: 12, fontWeight: 800, color: SERIES[ci % SERIES.length], borderBottom: `2px solid ${tint(SERIES[ci % SERIES.length], "40")}` }}>
+                      <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>{cat}
+                        <span style={{ display: "flex", gap: 6 }}>
+                          <button onClick={() => setAdding(adding === cat ? null : cat)} style={{ ...btn, padding: "2px 8px", fontSize: 11 }}><Plus size={12} aria-hidden="true" /> KPI</button>
+                          {!list.length && <button onClick={() => { const c = { ...cats }; delete c[cat]; setCats(c); }} style={{ ...btn, padding: "2px 8px", fontSize: 11 }}>Remove category</button>}
+                        </span>
+                      </span>
+                    </td></tr>
+                    {adding === cat && (
+                      <tr><td colSpan={6} style={{ padding: 8, background: T.cream }}>
+                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                          <input aria-label="KPI name" placeholder="KPI name" style={{ ...fld, flex: 2, minWidth: 160 }} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+                          <input aria-label="Unit" placeholder="Unit, e.g. %" style={{ ...fld, width: 90 }} value={draft.unit} onChange={(e) => setDraft({ ...draft, unit: e.target.value })} />
+                          <input aria-label="Target" placeholder="Target" type="number" style={{ ...fld, width: 90 }} value={draft.target} onChange={(e) => setDraft({ ...draft, target: e.target.value })} />
+                          <button style={{ ...btn, background: T.shale, color: "#fff" }} onClick={() => addKpi(cat)}>Add</button>
+                          <span style={{ fontSize: 12, color: T.muted }}>Or pick one from strategy, the business model or the sector pack under Setup, KPIs and targets.</span>
+                        </div>
+                      </td></tr>
+                    )}
+                    {list.map((x) => {
+                      const st = status(x); const on = x[0] === k[0];
+                      return (
+                        <tr key={x[0]} onClick={() => setPick(x[0])} style={{ cursor: "pointer", background: on ? tint(mod.color, "12") : "transparent" }}>
+                          <td style={{ ...td, color: T.ink, fontWeight: on ? 700 : 500 }}>{x[0]}</td>
+                          <td style={{ ...td, fontWeight: 700, color: T.ink, whiteSpace: "nowrap" }}>{show(x[2], x[1])}</td>
+                          <td style={{ ...td, whiteSpace: "nowrap" }}>{show(x[3], x[1])}</td>
+                          <td style={td}><Sparkline data={x[5]} color={tone[st][0]} width={70} height={20} /></td>
+                          <td style={td}><Pill color={tone[st][0]} bg={tone[st][1]}>{tone[st][2]}</Pill></td>
+                          <td style={td}><button aria-label={`Remove ${x[0]}`} title="Remove KPI" onClick={(e) => { e.stopPropagation(); removeKpi(cat, x[0]); }} style={{ border: "none", background: "none", cursor: "pointer", color: T.muted, padding: 2 }}><X size={14} aria-hidden="true" /></button></td>
+                        </tr>
+                      );
+                    })}
+                  </React.Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div style={{ display: "flex", gap: 6, marginTop: 12, alignItems: "center", flexWrap: "wrap" }}>
+            <input aria-label="New category" placeholder="New category name" style={{ ...fld, minWidth: 200 }} value={newCat} onChange={(e) => setNewCat(e.target.value)} />
+            <button style={btn} onClick={() => { if (newCat.trim() && !cats[newCat.trim()]) { setCats({ ...cats, [newCat.trim()]: [] }); setNewCat(""); } }}><Plus size={14} aria-hidden="true" /> Add category</button>
+          </div>
+        </Card>
+        <Card title={`Trend: ${k[0]}`} aside="Last six months against target">
+          <ResponsiveContainer width="100%" height={230}>
+            <ComposedChart data={k[5].map((v, i) => ({ m: MONTHS[i], actual: v, target: k[3] }))} margin={{ top: 10, right: 10, left: -10 }}>
+              <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="m" tick={{ fontSize: 11, fill: T.muted }} axisLine={false} tickLine={false} /><YAxis tick={{ fontSize: 11, fill: T.muted }} axisLine={false} tickLine={false} domain={["auto", "auto"]} />
+              <Tooltip contentStyle={{ borderRadius: 10, border: `1px solid ${T.line}`, fontSize: 12 }} /><Legend {...legend} />
+              <Bar dataKey="actual" name="Actual" fill={tint(mod.color, "B3")} radius={[6, 6, 0, 0]} barSize={26} />
+              <ReferenceLine y={k[3]} stroke={T.ink} strokeDasharray="5 4" label={{ value: `Target ${show(k[3], k[1])}`, position: "insideTopRight", fontSize: 11, fill: T.ink }} />
+              <Line dataKey="actual" name="Trend" stroke={mod.color} strokeWidth={2} dot={{ r: 3 }} legendType="none" />
+            </ComposedChart>
+          </ResponsiveContainer>
+          <div style={{ display: "flex", gap: 10, alignItems: "flex-start", background: T.cream, borderRadius: 10, padding: "10px 12px", marginTop: 8 }}>
+            {(k[4] === "up" ? k[5][5] >= k[5][0] : k[5][5] <= k[5][0]) ? <TrendingUp size={18} color={T.good} aria-hidden="true" /> : <TrendingDown size={18} color={T.bad} aria-hidden="true" />}
+            <div style={{ fontSize: 13, color: T.ink, lineHeight: 1.5 }}><strong>Trend analysis.</strong> {trendText(k)}</div>
+          </div>
+        </Card>
+      </div>
+      {DRILLS[moduleId] && (
+        <div style={{ display: "grid", gap: 16 }}>
+          {DRILLS[moduleId].map((m) => (
+            <Card key={m} title={{ tonnes: "Production: drill down to the asset", downtime: "Downtime: drill down to the asset", availability: "Availability: drill down to the asset", spend: "Procurement spend: drill down to the asset" }[m]} aside="Select a bar to go a level deeper">
+              <DrillChart metric={m} />
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Company dashboard header: each function's lead KPI as a card. Select one to open that function's dashboard. */
+export function FunctionCards({ onPick }) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 12 }}>
+      {MODULES.map((m) => {
+        const k = Object.values(REPORT_KPIS[m.id])[0][0];
+        const st = status(k);
+        return <StatCard key={m.id} color={m.color} label={`${m.short || m.label}: ${k[0]}`} value={show(k[2], k[1])} unit={`target ${show(k[3], k[1])}`} delta={tone[st][2]} good={st === "green" ? true : st === "red" ? false : undefined} spark={k[5]} onClick={() => onPick(m.id)} />;
+      })}
+    </div>
+  );
+}
+
+/** Function picker plus the chosen dashboard. With a function in view, opens on that function. */
+export function ReportDashboards({ mod, company }) {
+  const [view, setView] = useState(mod ? mod.id : "company");
+  const current = mod ? mod.id : view;
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      {!mod && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {[{ id: "company", label: "Company dashboard", icon: "grid", color: T.shale }, ...MODULES.map((m) => ({ id: m.id, label: m.short || m.label, icon: m.icon, color: m.color }))].map((x) => {
+            const on = x.id === current;
+            return (
+              <button key={x.id} onClick={() => setView(x.id)} aria-pressed={on} style={{ display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${on ? x.color : T.line}`, background: on ? x.color : "#fff", color: on ? "#fff" : T.ink, borderRadius: 999, padding: "6px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+                <Icon name={x.icon} size={14} color={on ? "#fff" : x.color} /> {x.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {current === "company" ? <><FunctionCards onPick={setView} />{company}</> : <FunctionDashboard key={current} moduleId={current} />}
+    </div>
+  );
+}
+

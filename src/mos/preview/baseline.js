@@ -7,8 +7,9 @@ import {
   ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, Cell,
 } from "recharts";
 import { ShieldCheck, ChartLine, Search, Network, Route, FileCheck, Cpu, UserSearch, CircleCheck } from "lucide-react";
+import { legend } from "./period";
 import { T, Card, Pill, ModuleTag, th, td, fmt, PALETTE as P, SERIES, tint } from "./ui";
-import { DIAGNOSTIC as D, HEALTH, HEALTH_PEERS, BENCHMARKS, BENCHMARK_TYPES, moduleById } from "./data";
+import { DIAGNOSTIC as D, HEALTH, HEALTH_PEERS, BENCHMARKS, benchName, moduleById } from "./data";
 
 const axis = { tick: { fontSize: 11, fill: T.muted }, axisLine: false, tickLine: false };
 const tip = { contentStyle: { borderRadius: 10, border: `1px solid ${T.line}`, fontSize: 12 }, cursor: { fill: "rgba(62,39,35,0.04)" } };
@@ -178,9 +179,9 @@ function Performance() {
           <ComposedChart data={areas} margin={{ top: 10, right: 10, left: -20 }}>
             <CartesianGrid vertical={false} stroke={T.line} />
             <XAxis dataKey="area" {...axis} /><YAxis domain={[0, 100]} {...axis} />
-            <Tooltip {...tip} /><Legend wrapperStyle={{ fontSize: 12 }} />
+            <Tooltip {...tip} /><Legend {...legend} />
             <Bar dataKey="base" name={`Baseline, ${D.frozen}`} fill="#D7CCC8" radius={[6, 6, 0, 0]} barSize={20} />
-            <Bar dataKey="now" name="Now" radius={[6, 6, 0, 0]} barSize={20}>{areas.map((a) => <Cell key={a.area} fill={scoreColor(a.now)} />)}</Bar>
+            <Bar dataKey="now" name="Now" fill={T.warn} radius={[6, 6, 0, 0]} barSize={20}>{areas.map((a) => <Cell key={a.area} fill={scoreColor(a.now)} />)}</Bar>
             <Line dataKey="peers" name="Market median" stroke={P.violet} strokeWidth={0} legendType="plainline" activeDot={false}
               dot={({ cx, cy, index }) => <line key={index} x1={cx - 24} x2={cx + 24} y1={cy} y2={cy} stroke={P.violet} strokeWidth={2.5} strokeDasharray="5 3" />} />
           </ComposedChart>
@@ -209,7 +210,7 @@ function Performance() {
                     </div>
                   </td>
                   <td style={{ ...td, fontSize: 12 }}>
-                    {benchOf(k.id).map((b) => <span key={b.type} style={{ marginRight: 10, whiteSpace: "nowrap" }}>{BENCHMARK_TYPES[b.type].label} <strong style={{ color: T.ink }}>{fmt(b.value, k.id === "tonnes" ? "kt" : unit)}</strong></span>)}
+                    {benchOf(k.id).map((b) => <span key={b.type} style={{ marginRight: 10, whiteSpace: "nowrap" }}>{benchName(b)} <strong style={{ color: T.ink }}>{fmt(b.value, k.id === "tonnes" ? "kt" : unit)}</strong></span>)}
                     {!benchOf(k.id).length && <span style={{ color: T.muted }}>None yet</span>}
                   </td>
                 </tr>
