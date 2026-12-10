@@ -104,10 +104,10 @@ export const INSIGHTS = {
     recommendations: ["Every action is reviewed at the owner's next RAP.", "Close only with evidence checked by someone else."],
   },
   "/mos/improvement": {
-    headline: "R8.1m of value is in the pipeline, but most of it is still waiting at assessment.",
-    observations: ["One idea is proven, worth R410k a year.", "The R6.2m growth idea is still being assessed."],
-    complications: ["Ideas stall between assessed and trial because nobody owns the trial."],
-    recommendations: ["Give every idea in trial a named owner and an end date.", "Track benefits monthly against a baseline, signed off by Finance."],
+    headline: "R14.7m is in the pipeline: three-quarters of it is two strategic growth bets, and the must-dos need resourcing first.",
+    observations: ["Strategic: R11m in two growth projects (east pit bid, second client).", "Key operational: four must-dos, led by the HT-07 rebuild and the water use licence.", "Efficiency: four quick wins worth R850k a year; the hot-seat change is locked in."],
+    complications: ["Most value sits at Idea and Evaluation, so little is cash flowing yet.", "The two growth projects need the same commercial team and leased trucks."],
+    recommendations: ["Resource the key operational projects first: we cannot do business without them.", "Pick one strategic bet for 2027 and prove payload monitoring small before scaling.", "Run the prioritisation session with the Cranfield grid before the January board."],
   },
   "/mos/academy": {
     headline: "Your team has access to every BIG course; start with the MOS basics.",
