@@ -81,7 +81,8 @@
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "generate-sitemap": "node generate-sitemap.js",
-    "vercel-build": "npm run build:public"
+    "vercel-build": "npm run build:public",
+    "scan:secrets": "node scripts/scan-secrets.mjs"
   },
   "eslintConfig": {
     "extends": [

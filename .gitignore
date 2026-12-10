@@ -20,8 +20,17 @@ out/
 **/.env*
 !**/.env.example
 *.pem
+*.key
+*.p12
 *serviceAccountKey*.json
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
 *credentials*.json
+.runtimeconfig.json
+**/.runtimeconfig.json
+*.secret.local
+**/.secret.local
 
 # Testing and Scratch
 /coverage
