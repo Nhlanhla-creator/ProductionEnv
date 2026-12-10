@@ -66,6 +66,7 @@ const MOS_MENU_ITEM = {
     },
     { id: "mos-improvement", label: "Continuous improvement", route: "/mos/improvement" },
     { id: "mos-academy", label: "Academy", route: "/mos/academy" },
+    { id: "mos-setup", label: "Setup", route: "/mos/setup" },
   ],
 }
 

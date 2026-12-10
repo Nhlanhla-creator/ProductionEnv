@@ -58,7 +58,8 @@ export const BUCKETS = [
   { id: "academy", label: "Academy", question: "Do our people have the skills to run all of this?", icon: "cap",
     pages: [{ path: "/mos/academy", label: "Academy" }] },
 ];
-export const bucketOfPath = (path) => BUCKETS.find((b) => b.pages.some((p) => p.path === path)) || null;
+// bucketOfPath also finds Setup (defined further down), which is not one of the five steps.
+export const bucketOfPath = (path) => [...BUCKETS, SETUP].find((b) => b.pages.some((p) => p.path === path)) || null;
 
 // ─── Strategy ─────────────────────────────────────────────────────────────────
 export const VISION = "Be the contract miner clients renew first: safe, on plan and fair on price.";
@@ -254,4 +255,136 @@ export const IDPS = [
   { name: "S. Dlamini", role: "Shift supervisor", goal: "Ready for mine overseer in 18 months", progress: 45, rapScore: 82 },
   { name: "B. Mthembu", role: "Engineering foreman", goal: "Lead the reliability programme", progress: 60, rapScore: 76 },
   { name: "N. Mabaso", role: "Stores officer", goal: "Run stock planning for all sites", progress: 25, rapScore: 58 },
+];
+
+// ─── Setup ────────────────────────────────────────────────────────────────────
+// Not a step in the rhythm: done once at the start, then changed now and again.
+export const SETUP = {
+  id: "setup", label: "Setup", question: "Set the MOS up once, then change it when the business changes.", icon: "settings",
+  pages: [
+    { path: "/mos/setup", label: "Checklist" },
+    { path: "/mos/setup/company", label: "Company and sites" },
+    { path: "/mos/setup/contracts", label: "Contracts" },
+    { path: "/mos/setup/assets", label: "Assets" },
+    { path: "/mos/setup/teams", label: "Teams and shifts" },
+    { path: "/mos/setup/people", label: "People and roles" },
+    { path: "/mos/setup/sector-pack", label: "Sector pack" },
+    { path: "/mos/setup/kpis", label: "KPIs and targets" },
+    { path: "/mos/setup/meetings", label: "Meetings" },
+    { path: "/mos/setup/data-sources", label: "Data sources" },
+  ],
+};
+
+export const SETUP_STEPS = [
+  { path: "/mos/setup/company", title: "Company and sites", detail: "Company details, sites, pits and the structure under them", status: "done", owner: "Managing director", minutes: 15 },
+  { path: "/mos/setup/sector-pack", title: "Choose your sector pack", detail: "Mining: equipment groups, downtime codes and KPIs, ready to adjust", status: "done", owner: "Managing director", minutes: 10 },
+  { path: "/mos/setup/contracts", title: "Contracts", detail: "Scope, rates, volumes, SLAs and who owns each kind of delay", status: "done", owner: "Contract manager", minutes: 30 },
+  { path: "/mos/setup/assets", title: "Assets", detail: "Fleet register with groups and ownership", status: "progress", owner: "Engineering manager", minutes: 45 },
+  { path: "/mos/setup/teams", title: "Teams and shifts", detail: "Shift pattern, crews and rosters", status: "progress", owner: "Mine overseer", minutes: 20 },
+  { path: "/mos/setup/people", title: "People and roles", detail: "Who works in which module and what they can do in the MOS", status: "todo", owner: "HR officer", minutes: 30 },
+  { path: "/mos/setup/kpis", title: "KPIs and targets", detail: "Targets and red/amber limits for each module", status: "todo", owner: "Managing director", minutes: 30 },
+  { path: "/mos/setup/meetings", title: "Meetings", detail: "Tiered RAPs with chair, time and the 7Ps", status: "todo", owner: "Managing director", minutes: 20 },
+  { path: "/mos/setup/data-sources", title: "Data sources", detail: "Connect systems or choose manual capture for each data feed", status: "todo", owner: "Engineering manager", minutes: 30 },
+];
+
+export const SITES = [
+  { name: "Pit 2", type: "Site", children: [
+    { name: "Pit 2 North", type: "Pit", children: [{ name: "Coal benches", type: "Area" }, { name: "Overburden dump", type: "Area" }] },
+    { name: "Pit 2 South", type: "Pit", children: [{ name: "Coal benches", type: "Area" }] },
+    { name: "ROM stockpile and weighbridge", type: "Area" },
+    { name: "Workshop and stores", type: "Area" },
+  ] },
+];
+
+export const CONTRACT = {
+  client: "Inyanga Coal (sample client)", term: "1 Feb 2025 to 31 Jan 2030", value: "R 1.9 billion over 5 years",
+  scope: [
+    { line: "Load and haul coal", unit: "R/t", rate: 18.4, volume: "6.4 Mt a year" },
+    { line: "Load and haul overburden", unit: "R/bcm", rate: 24.9, volume: "4.8 Mbcm a year" },
+    { line: "Drill and blast", unit: "R/m drilled", rate: 86, volume: "210 km a year" },
+    { line: "Standby (client-caused)", unit: "R/h per machine", rate: 1450, volume: "As incurred" },
+  ],
+  slas: [
+    ["Monthly volume delivered", "95% of plan"], ["Physical availability, haul fleet", "85% or more"], ["Zero lost-time injuries", "Every month"],
+    ["Shift report to client", "By 08:00 next day"], ["Claims submitted", "Within 7 days of the delay"],
+  ],
+};
+
+// The twin's ten top-level downtime codes, with who owns them under this contract.
+export const DOWNTIME_CODES = [
+  { code: "Planned maintenance", bucket: "Engineering delay", owner: "Contractor", planned: true },
+  { code: "Unplanned mechanical", bucket: "Engineering delay", owner: "Contractor" },
+  { code: "Unplanned electrical or control", bucket: "Engineering delay", owner: "Contractor" },
+  { code: "Operational delay", bucket: "Operational delay", owner: "Contractor" },
+  { code: "Process dependency", bucket: "Operational delay", owner: "Contractor" },
+  { code: "Supply dependency", bucket: "Operational delay", owner: "Contractor" },
+  { code: "External or client delay", bucket: "Standby", owner: "Client" },
+  { code: "Weather and environment", bucket: "Standby", owner: "Force majeure" },
+  { code: "Safety or regulatory", bucket: "Operational delay", owner: "Contractor" },
+  { code: "Commercial or strategic standby", bucket: "Standby", owner: "Client" },
+];
+export const EQUIPMENT_GROUPS = ["Excavators", "Haul trucks", "Drill rigs", "Dozers", "Graders", "Water bowsers", "LDVs", "Fuel bowsers", "Lighting plants"];
+
+export const ASSETS = [
+  { id: "EX-01", group: "Excavators", model: "Komatsu PC2000", ownership: "Owned", hours: 18420, status: "Active" },
+  { id: "EX-04", group: "Excavators", model: "Liebherr R 9100", ownership: "Leased", hours: 6210, status: "Active" },
+  { id: "HT-03", group: "Haul trucks", model: "Cat 777G", ownership: "Owned", hours: 22105, status: "Active" },
+  { id: "HT-07", group: "Haul trucks", model: "Cat 777G", ownership: "Owned", hours: 24980, status: "In workshop" },
+  { id: "HT-12", group: "Haul trucks", model: "Komatsu HD785", ownership: "Leased", hours: 3120, status: "Active" },
+  { id: "DR-02", group: "Drill rigs", model: "Epiroc SmartROC D65", ownership: "Owned", hours: 9340, status: "Active" },
+  { id: "WB-01", group: "Water bowsers", model: "Bell B45E conversion", ownership: "Rented", hours: 1150, status: "Active" },
+];
+
+export const SHIFT_PATTERN = {
+  name: "2 × 12-hour shifts, 4 crews", cycle: "4 days on, 4 days off",
+  shifts: [{ name: "Day", time: "06:00 to 18:00" }, { name: "Night", time: "18:00 to 06:00" }],
+  crews: [
+    { crew: "A", supervisor: "S. Dlamini", size: 34, on: "Day" }, { crew: "B", supervisor: "J. Mahlangu", size: 33, on: "Night" },
+    { crew: "C", supervisor: "P. Nkosi", size: 33, on: "Off" }, { crew: "D", supervisor: "M. Khumalo", size: 32, on: "Off" },
+  ],
+};
+
+export const ROLES = [
+  { role: "Managing director", module: null, rights: ["View all", "Approve targets", "Chair T3 and T4"] },
+  { role: "Mine overseer", module: "production", rights: ["Plan line-up", "Chair T1", "Approve shift reports"] },
+  { role: "Shift supervisor", module: "production", rights: ["Capture shifts", "Chair T0", "Raise actions"] },
+  { role: "Operator", module: "production", rights: ["Pre-shift checks", "Defect cards"] },
+  { role: "Engineering manager", module: "engineering", rights: ["Work orders", "Book services", "Chair maintenance meeting"] },
+  { role: "SHEQ officer", module: "safety", rights: ["Incidents", "Observations", "Chair safety committee"] },
+  { role: "Tally clerk", module: "production", rights: ["Capture loads and tonnes"] },
+  { role: "Financial manager", module: "finance", rights: ["Budgets", "Margin reports"] },
+  { role: "Investor or advisor (outside)", module: null, rights: ["View shared reports only"] },
+];
+
+export const KPI_SETUP = [
+  { kpi: "Tonnes moved", module: "production", kind: "output", target: "196 000 t/week", amber: "within 5%", freq: "Shift" },
+  { kpi: "Loads per hour", module: "production", kind: "output", target: "6.0", amber: "5.6 to 6.0", freq: "Shift" },
+  { kpi: "Physical availability", module: "engineering", kind: "output", target: "88%", amber: "85% to 88%", freq: "Daily" },
+  { kpi: "PM adherence", module: "engineering", kind: "input", target: "95%", amber: "90% to 95%", freq: "Weekly" },
+  { kpi: "Pre-shift checks done", module: "safety", kind: "input", target: "100%", amber: "95% to 100%", freq: "Shift" },
+  { kpi: "Task observations", module: "safety", kind: "input", target: "20 a week", amber: "15 to 20", freq: "Weekly" },
+  { kpi: "Absenteeism", module: "people", kind: "output", target: "3% or less", amber: "3% to 5%", freq: "Weekly" },
+  { kpi: "Cost per tonne", module: "finance", kind: "output", target: "R37.50", amber: "within 3%", freq: "Monthly" },
+  { kpi: "SLAs met", module: "commercial", kind: "output", target: "10 of 10", amber: "9 of 10", freq: "Monthly" },
+  { kpi: "Stock-outs", module: "supply", kind: "input", target: "0", amber: "1 to 2", freq: "Weekly" },
+];
+
+export const MEETING_SETUP = [
+  { tier: 0, name: "Shift start and handover", ps: [true, true, true, true, true, true, true] },
+  { tier: 1, name: "Daily production RAP", ps: [true, true, true, true, true, true, true] },
+  { tier: 1, name: "Daily maintenance planning", ps: [true, true, true, false, true, true, false] },
+  { tier: 2, name: "Weekly contract RAP", ps: [true, true, true, true, true, true, true] },
+  { tier: 2, name: "Weekly safety committee", ps: [true, true, false, false, true, true, false] },
+  { tier: 3, name: "Monthly executive RAP", ps: [true, true, true, true, true, true, true] },
+  { tier: 4, name: "Quarterly board and strategy", ps: [true, false, false, false, true, true, false] },
+];
+export const SEVEN_PS = ["Purpose", "Participants", "Process", "Preparation", "Punctuality", "Place", "Pay-off"];
+
+export const DATA_SOURCES = [
+  { name: "Fleet telematics", vendor: "Cat VisionLink", feeds: "Machine hours, fuel, location", status: "connected", last: "Today 14:05" },
+  { name: "Weighbridge", vendor: "Export file (CSV)", feeds: "Tonnes per load", status: "connected", last: "Today 13:50" },
+  { name: "Accounting", vendor: "Sage Business Cloud", feeds: "Costs, invoices, debtors", status: "import", last: "Monthly import, 1 Dec" },
+  { name: "Payroll", vendor: "Sage Payroll", feeds: "Hours, overtime, leave", status: "import", last: "Weekly import, 7 Dec" },
+  { name: "Downtime", vendor: "No system", feeds: "Delays by code and owner", status: "manual", last: "Tablet capture in the MOS" },
+  { name: "Work orders", vendor: "No system", feeds: "Maintenance jobs and parts", status: "manual", last: "MOS maintenance screens" },
 ];

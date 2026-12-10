@@ -10,12 +10,13 @@
  */
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { LayoutGrid, ChevronRight, Sparkles, Search } from "lucide-react";
+import { LayoutGrid, ChevronRight, Sparkles, Search, Settings } from "lucide-react";
 import { auth } from "../../firebaseConfig";
 import { getMosSwitch } from "../services/mosStore";
 import { T, Icon, PitIllustration } from "./ui";
 import { COMPANY, MODULES, moduleById, BUCKETS, bucketOfPath } from "./data";
 import { PAGES } from "./pages";
+import { SetupArea, SETUP_PATHS } from "./setup";
 
 const ASK_EXAMPLES = [
   "Why are tonnes behind plan this week?",
@@ -89,7 +90,7 @@ function ViewChip({ active, onClick, label, iconEl, dot }) {
 function BucketBar({ path, go }) {
   const current = bucketOfPath(path);
   return (
-    <nav aria-label="MOS ERP sections" style={{ display: "grid", gridTemplateColumns: `minmax(120px, 0.8fr) repeat(${BUCKETS.length}, minmax(150px, 1fr))`, gap: 8, overflowX: "auto", marginBottom: 12 }}>
+    <nav aria-label="MOS ERP sections" style={{ display: "grid", gridTemplateColumns: `minmax(120px, 0.8fr) repeat(${BUCKETS.length}, minmax(150px, 1fr)) minmax(100px, 0.6fr)`, gap: 8, overflowX: "auto", marginBottom: 12 }}>
       <button onClick={() => go("/mos")} aria-current={path === "/mos" ? "page" : undefined} style={{
         position: "relative", display: "flex", alignItems: "center", gap: 10, cursor: "pointer", borderRadius: 12, padding: "10px 12px",
         background: path === "/mos" ? "#fff" : "transparent", border: `1px solid ${path === "/mos" ? T.line : "transparent"}`,
@@ -113,12 +114,23 @@ function BucketBar({ path, go }) {
             </span>
             <span style={{ minWidth: 0 }}>
               <span style={{ display: "block", fontSize: 11, color: T.muted }}>Step {i + 1}</span>
-              <span style={{ display: "block", fontSize: 14, fontWeight: 700, color: T.ink, whiteSpace: "nowrap" }}>{b.label}</span>
+              <span style={{ display: "block", fontSize: 14, fontWeight: 700, color: T.ink, lineHeight: 1.2 }}>{b.label}</span>
             </span>
             {on && <span style={{ position: "absolute", left: 12, right: 12, bottom: -1, height: 3, borderRadius: 3, background: T.hivis }} />}
           </button>
         );
       })}
+      <button onClick={() => go("/mos/setup")} aria-current={current?.id === "setup" ? "page" : undefined} style={{
+        position: "relative", display: "flex", alignItems: "center", gap: 10, cursor: "pointer", borderRadius: 12, padding: "10px 12px",
+        background: current?.id === "setup" ? "#fff" : "transparent", border: `1px solid ${current?.id === "setup" ? T.line : "transparent"}`,
+        borderLeft: `1px solid ${current?.id === "setup" ? T.line : "#D5DDE1"}`,
+      }}>
+        <span style={{ width: 34, height: 34, borderRadius: 9, display: "grid", placeItems: "center", background: current?.id === "setup" ? T.shale : "#E3E8EA" }}>
+          <Settings size={18} color={current?.id === "setup" ? "#fff" : T.body} aria-hidden="true" />
+        </span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: T.ink }}>Setup</span>
+        {current?.id === "setup" && <span style={{ position: "absolute", left: 12, right: 12, bottom: -1, height: 3, borderRadius: 3, background: T.hivis }} />}
+      </button>
     </nav>
   );
 }
@@ -160,7 +172,8 @@ export default function MosPreview() {
   }, []);
 
   const rawPath = location.pathname.replace(/\/+$/, "") || "/mos";
-  const path = PAGES[rawPath] ? rawPath : "/mos";
+  const isSetup = SETUP_PATHS.includes(rawPath);
+  const path = PAGES[rawPath] || isSetup ? rawPath : "/mos";
   const mod = moduleById(new URLSearchParams(location.search).get("module"));
 
   // go(page) keeps the current module; go(page, id) switches module; external opens a Growth Suite screen.
@@ -182,7 +195,7 @@ export default function MosPreview() {
     );
   }
 
-  const Page = PAGES[path];
+  const Page = PAGES[path] || PAGES["/mos"];
   const bucket = bucketOfPath(path);
   return (
     <div style={{ ...frame, padding: 12 }}>
@@ -195,13 +208,13 @@ export default function MosPreview() {
       ) : (
         <>
           <div style={{ margin: "4px 2px 10px" }}>
-            <div style={{ fontSize: 20, fontWeight: 700, color: T.ink }}>{bucket.label}{mod ? `: ${mod.label}` : ""}</div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: T.ink }}>{bucket.label}{mod && !isSetup ? `: ${mod.label}` : ""}</div>
             <div style={{ fontSize: 13, color: T.muted }}>{bucket.question}</div>
           </div>
-          <PageTabs path={path} go={go} />
+          {!isSetup && <PageTabs path={path} go={go} />}
         </>
       )}
-      <Page mod={mod} go={go} />
+      {isSetup ? <SetupArea path={path} go={go} /> : <Page mod={mod} go={go} />}
     </div>
   );
 }
