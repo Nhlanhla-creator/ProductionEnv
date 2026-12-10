@@ -1,9 +1,9 @@
 {
   "firestore": {
-    "rules": "ProductionEnv/src/firestore.rules"
+    "rules": "src/firestore.rules"
   },
   "storage": {
-    "rules": "ProductionEnv/src/storage.rules"
+    "rules": "src/storage.rules"
   },
   "functions": [
     {
