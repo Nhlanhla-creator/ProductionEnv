@@ -57,8 +57,8 @@ function Header({ pilot, mod, pickModule }) {
             <span style={{ width: 38, height: 38, borderRadius: 10, background: T.hivis, display: "grid", placeItems: "center" }}><Icon name="gauge" size={21} color={T.ink} /></span>
             <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: -0.4 }}>MOS ERP</h1>
           </div>
-          <div style={{ fontSize: 14, color: "#C9D3D8", marginTop: 8 }}>{pilot || COMPANY.name}, {COMPANY.site}</div>
-          <div style={{ fontSize: 12, color: "#9FB0B8", marginTop: 2 }}>{COMPANY.week}. {COMPANY.shifts}.</div>
+          <div style={{ fontSize: 14, color: "#E3D5CE", marginTop: 8 }}>{pilot || COMPANY.name}, {COMPANY.site}</div>
+          <div style={{ fontSize: 12, color: "#C2AFA7", marginTop: 2 }}>{COMPANY.week}. {COMPANY.shifts}.</div>
         </div>
         <div style={{ fontSize: 12, color: T.ink, background: T.hivis, borderRadius: 999, padding: "5px 12px", fontWeight: 700, alignSelf: "flex-start" }}>
           Preview with sample data. Nothing saves yet.
@@ -80,7 +80,7 @@ function ViewChip({ active, onClick, label, iconEl, dot }) {
     <button role="tab" aria-selected={active} onClick={onClick} style={{
       display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 13, fontWeight: 600,
       borderRadius: 999, padding: "6px 12px", border: `1px solid ${active ? "#fff" : "rgba(255,255,255,0.22)"}`,
-      background: active ? "#fff" : "rgba(255,255,255,0.08)", color: active ? T.ink : "#E6ECEF",
+      background: active ? "#fff" : "rgba(255,255,255,0.08)", color: active ? T.ink : "#EFE8E2",
     }}>
       <span style={{ color: active && dot ? dot : "inherit", display: "inline-flex" }}>{iconEl}</span>{label}
     </button>
@@ -95,7 +95,7 @@ function BucketBar({ path, go }) {
         position: "relative", display: "flex", alignItems: "center", gap: 10, cursor: "pointer", borderRadius: 12, padding: "10px 12px",
         background: path === "/mos" ? "#fff" : "transparent", border: `1px solid ${path === "/mos" ? T.line : "transparent"}`,
       }}>
-        <span style={{ width: 34, height: 34, borderRadius: 9, display: "grid", placeItems: "center", background: path === "/mos" ? T.shale : "#E3E8EA" }}>
+        <span style={{ width: 34, height: 34, borderRadius: 9, display: "grid", placeItems: "center", background: path === "/mos" ? T.shale : "#F3EEE9" }}>
           <LayoutGrid size={18} color={path === "/mos" ? "#fff" : T.body} aria-hidden="true" />
         </span>
         <span style={{ fontSize: 14, fontWeight: 700, color: T.ink }}>Overview</span>
@@ -107,9 +107,9 @@ function BucketBar({ path, go }) {
           <button key={b.id} onClick={() => go(b.pages[0].path)} aria-current={on ? "page" : undefined} style={{
             position: "relative", display: "flex", alignItems: "center", gap: 10, textAlign: "left", cursor: "pointer",
             background: on ? "#fff" : "transparent", border: `1px solid ${on ? T.line : "transparent"}`, borderRadius: 12, padding: "10px 12px",
-            boxShadow: on ? "0 1px 2px rgba(30,43,51,0.06)" : "none",
+            boxShadow: on ? "0 1px 2px rgba(62,39,35,0.06)" : "none",
           }}>
-            <span style={{ width: 34, height: 34, borderRadius: 9, flexShrink: 0, display: "grid", placeItems: "center", background: on ? (b.id === "mos" ? T.hivis : T.shale) : "#E3E8EA" }}>
+            <span style={{ width: 34, height: 34, borderRadius: 9, flexShrink: 0, display: "grid", placeItems: "center", background: on ? (b.id === "mos" ? T.hivis : T.shale) : "#F3EEE9" }}>
               <Icon name={b.icon} size={18} color={on ? (b.id === "mos" ? T.ink : "#fff") : T.body} />
             </span>
             <span style={{ minWidth: 0 }}>
@@ -123,9 +123,9 @@ function BucketBar({ path, go }) {
       <button onClick={() => go("/mos/setup")} aria-current={current?.id === "setup" ? "page" : undefined} style={{
         position: "relative", display: "flex", alignItems: "center", gap: 10, cursor: "pointer", borderRadius: 12, padding: "10px 12px",
         background: current?.id === "setup" ? "#fff" : "transparent", border: `1px solid ${current?.id === "setup" ? T.line : "transparent"}`,
-        borderLeft: `1px solid ${current?.id === "setup" ? T.line : "#D5DDE1"}`,
+        borderLeft: `1px solid ${current?.id === "setup" ? T.line : "#DED6CF"}`,
       }}>
-        <span style={{ width: 34, height: 34, borderRadius: 9, display: "grid", placeItems: "center", background: current?.id === "setup" ? T.shale : "#E3E8EA" }}>
+        <span style={{ width: 34, height: 34, borderRadius: 9, display: "grid", placeItems: "center", background: current?.id === "setup" ? T.shale : "#F3EEE9" }}>
           <Settings size={18} color={current?.id === "setup" ? "#fff" : T.body} aria-hidden="true" />
         </span>
         <span style={{ fontSize: 14, fontWeight: 700, color: T.ink }}>Setup</span>
@@ -140,14 +140,14 @@ function PageTabs({ path, go }) {
   if (!b || b.pages.length < 2) return null;
   const isMos = b.id === "mos";
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap", margin: "0 0 16px", padding: 4, background: "#E7ECEE", borderRadius: 12, width: "fit-content", maxWidth: "100%" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap", margin: "0 0 16px", padding: 4, background: "#F5EFE8", borderRadius: 12, width: "fit-content", maxWidth: "100%" }}>
       {b.pages.map((p, i) => {
         const on = p.path === path;
         return (
           <React.Fragment key={p.path}>
             <button onClick={() => go(p.path)} aria-current={on ? "page" : undefined} style={{
               border: "none", cursor: "pointer", borderRadius: 9, padding: "7px 14px", fontSize: 13, fontWeight: 600,
-              background: on ? "#fff" : "transparent", color: on ? T.ink : T.body, boxShadow: on ? "0 1px 2px rgba(30,43,51,0.08)" : "none",
+              background: on ? "#fff" : "transparent", color: on ? T.ink : T.body, boxShadow: on ? "0 1px 2px rgba(62,39,35,0.08)" : "none",
             }}>{p.label}</button>
             {isMos && i < b.pages.length - 1 && <ChevronRight size={14} color={T.muted} aria-hidden="true" />}
           </React.Fragment>

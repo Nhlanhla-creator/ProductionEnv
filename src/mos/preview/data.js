@@ -15,7 +15,7 @@ export const COMPANY = {
 
 // ─── Modules (who) ────────────────────────────────────────────────────────────
 export const MODULES = [
-  { id: "production", label: "Production", lead: "Mine overseer", color: "#C98A00", icon: "truck",
+  { id: "production", label: "Production", lead: "Mine overseer", color: "#A9764A", icon: "truck",
     focus: "Move the planned tonnes safely each shift with the machines and people available." },
   { id: "engineering", label: "Engineering", lead: "Engineering manager", color: "#3D6B8C", icon: "wrench",
     focus: "Keep machines available and reliable at the lowest cost per operating hour." },
