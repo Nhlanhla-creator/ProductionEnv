@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { getAuth } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "../../firebaseConfig";
+import { withCompany } from "./shared/companyLink";
+import { dueDateEditFields, newActionDueFields, dueDateMoved } from "./shared/actionDueDates";
 import {
   FaSearch, FaPlus, FaEdit, FaTrash, FaChevronDown, FaChevronUp,
   FaChevronLeft, FaChevronRight, FaCalendarAlt, FaSort, FaSortUp, FaSortDown,
@@ -520,7 +522,6 @@ const RapsActions = ({ isInvestorView, targetUid }) => {
     if (editing) {
       const moved = editing.meetingId !== form.meetingId;
       const patched = (action) => {
-        const dueChanged = (action.dueDate || "") !== (form.dueDate || "");
         return {
           ...action,
           // `description` is left exactly as it was — context attached at
@@ -528,7 +529,7 @@ const RapsActions = ({ isInvestorView, targetUid }) => {
           title: form.action.trim(),
           category: form.category, assignedTo: form.assignedTo,
           dueDate: form.dueDate, status: form.status,
-          revisedDate: dueChanged ? new Date().toISOString().split("T")[0] : action.revisedDate || null,
+          ...dueDateEditFields(action, form.dueDate),
           updatedAt: new Date().toISOString(),
         };
       };
@@ -559,7 +560,8 @@ const RapsActions = ({ isInvestorView, targetUid }) => {
         id: generateId(), title: form.action.trim(), description: "",
         category: form.category, assignedTo: form.assignedTo, dueDate: form.dueDate,
         status: form.status, archived: false, meetingId: form.meetingId,
-        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), revisedDate: null,
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+        ...newActionDueFields(form.dueDate),
       };
       updated = meetings.map((m) =>
         m.id === form.meetingId ? { ...m, actions: [...(m.actions || []), newAction] } : m
@@ -773,7 +775,7 @@ const RapsActions = ({ isInvestorView, targetUid }) => {
         {filterMeetingId && (
           <span style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "#0D47A1", backgroundColor: "#E3F2FD", border: "1px solid #90CAF9", borderRadius: "12px", padding: "4px 12px" }}>
             <FaLayerGroup size={11} /> Scoped to one meeting
-            <button onClick={() => navigate("/raps-actions")}
+            <button onClick={() => navigate(withCompany("/raps-actions", effectiveUid, currentUser?.uid))}
               style={{ background: "white", border: "1px solid #90CAF9", borderRadius: "10px", padding: "1px 9px", cursor: "pointer", fontSize: "11px", color: "#0D47A1", fontWeight: 600 }}>
               View all
             </button>
@@ -888,7 +890,7 @@ const RapsActions = ({ isInvestorView, targetUid }) => {
                   </td>
 
                   <td style={{ ...td, width: widths.meeting, cursor: "pointer" }}
-                    onClick={() => navigate(`/governance-calendar?meeting=${row.meetingId}`)} title="Open this meeting">
+                    onClick={() => navigate(withCompany(`/governance-calendar?meeting=${row.meetingId}`, effectiveUid, currentUser?.uid))} title="Open this meeting">
                     <div style={{ fontWeight: 500, display: "flex", alignItems: "center", gap: "6px" }}>
                       {row.meetingTitle}<FaExternalLinkAlt size={9} color="#bdbdbd" />
                     </div>
@@ -922,6 +924,11 @@ const RapsActions = ({ isInvestorView, targetUid }) => {
                   <td style={{ ...td, width: widths.dueDate }}>
                     {row.dueDate ? <span style={{ color: dueDateColor(row.dueDate), fontWeight: 500 }}>{formatDMY(row.dueDate)}</span>
                       : <span style={{ color: "#bdbdbd" }}>—</span>}
+                    {dueDateMoved(row) && (
+                      <div style={{ fontSize: 11, color: "#9e9e9e" }} title={`Due date moved ${row.dueDateChanges?.length || 1} time(s)`}>
+                        was {formatDMY(row.originalDueDate)}
+                      </div>
+                    )}
                   </td>
 
                   <td style={{ ...td, width: widths.revisedDate }}>
@@ -1116,7 +1123,7 @@ const RapsActions = ({ isInvestorView, targetUid }) => {
         </div>
       )}
 
-      <button onClick={() => navigate("/governance-calendar")}
+      <button onClick={() => navigate(withCompany("/governance-calendar", effectiveUid, currentUser?.uid))}
         style={{ background: "none", border: "none", color: "#7d5a50", fontSize: "14px", fontWeight: 500, marginTop: "20px", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "8px", padding: 0 }}>
         <FaArrowLeft size={12} /> Back to Calendar
       </button>
