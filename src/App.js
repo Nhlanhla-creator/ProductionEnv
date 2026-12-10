@@ -355,6 +355,7 @@ import SocialImpact from "./smses/MyGrowthTools/SocialImpact"
 import MarketingSales from "./smses/MyGrowthTools/MarketingSale"
 import RiskManagement from "./smses/MyGrowthTools/RiskManagement"
 import GovernanceCalendar from "smses/MyGrowthTools/GovernanceCalendar"
+import MosPreview from "mos/preview/MosPreview"
 import RapsActions from "smses/MyGrowthTools/RapsActions"
 import RapsOverview from "smses/MyGrowthTools/RapsOverview"
 
@@ -1228,6 +1229,7 @@ function App() {
         <Route path="/SocialImpact" element={withProtection(SocialImpact, {}, renderSMERoute)} />
         <Route path="/MarketingSales" element={withProtection(MarketingSales, {}, renderSMERoute)} />
         <Route path="/governance-calendar" element={withProtection(GovernanceCalendar, {}, renderSMERoute)} />
+        <Route path="/mos/*" element={withProtection(MosPreview, {}, renderSMERoute)} />
         <Route path="/raps-actions" element={withProtection(RapsActions, {}, renderSMERoute)} />
         <Route path="/raps-overview" element={withProtection(RapsOverview, {}, renderSMERoute)} />
 
