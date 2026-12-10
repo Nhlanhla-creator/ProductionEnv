@@ -1,5 +1,8 @@
 // File: src/smses/Sidebar/Sidebar.jsx
 import { useState, useEffect } from "react"
+import { Gauge } from "lucide-react"
+import { auth } from "../../firebaseConfig"
+import { getMosSwitch } from "../../mos/services/mosStore"
 import Sidebar from "../../components/profile/sidebar/Sidebar"
 import { useUserProfile } from "../../hooks/useUserProfile"
 import { smeMenuItems } from "../../config/menuConfig"
@@ -27,7 +30,36 @@ const CMF_VIEWER_MENU_IDS = [
   "billing",
 ]
 
+// MOS: shown only to companies an admin has switched on (mos/{companyId}.enabled).
+const MOS_MENU_ITEM = {
+  id: "mos",
+  label: "MOS",
+  icon: <Gauge size={18} />,
+  route: "/mos",
+  hasSubmenu: true,
+  subItems: [
+    { id: "mos-home", label: "Home", route: "/mos" },
+    { id: "mos-plan", label: "Plan", route: "/mos/plan" },
+    { id: "mos-implement", label: "Implement", route: "/mos/implement" },
+    { id: "mos-review", label: "Review", route: "/mos/review" },
+    { id: "mos-report", label: "Report", route: "/mos/report" },
+    { id: "mos-health", label: "Health and risk", route: "/mos/health" },
+    { id: "mos-improvement", label: "Improvement", route: "/mos/improvement" },
+    { id: "mos-academy", label: "Academy", route: "/mos/academy" },
+  ],
+}
+
+// Puts the MOS item straight after Home (or first if there is no Home item).
+function withMos(items) {
+  if (items.some((i) => i.id === "mos")) return items
+  const at = items.findIndex((i) => i.id === "home" || i.id === "dashboard")
+  const copy = [...items]
+  copy.splice(at >= 0 ? at + 1 : 0, 0, MOS_MENU_ITEM)
+  return copy
+}
+
 function SMESidebar() {
+  const [mosOn, setMosOn] = useState(false)
   const [isInvestorView, setIsInvestorView] = useState(false)
   const [viewingSMEName, setViewingSMEName] = useState("")
   const [filteredMenuItems, setFilteredMenuItems] = useState([])
@@ -54,6 +86,15 @@ function SMESidebar() {
     !isInvestorView &&
     !isCompanyMember &&
     Boolean(getObjectiveViewConfig(primaryObjective))
+
+  useEffect(() => {
+    let alive = true
+    const unsub = auth.onAuthStateChanged(async (u) => {
+      const sw = u ? await getMosSwitch(u.uid) : { enabled: false }
+      if (alive) setMosOn(sw.enabled)
+    })
+    return () => { alive = false; unsub() }
+  }, [])
 
   const { userName } = useUserProfile(
     "universalProfiles",
@@ -98,11 +139,10 @@ function SMESidebar() {
       setAutoExpandMenus({})
     } else {
       setIsInvestorView(false)
-      setFilteredMenuItems(
-        objectiveViewActive
-          ? filterMenuForObjective(smeMenuItems, primaryObjective)
-          : smeMenuItems
-      )
+      const ownItems = objectiveViewActive
+        ? filterMenuForObjective(smeMenuItems, primaryObjective)
+        : smeMenuItems
+      setFilteredMenuItems(mosOn ? withMos(ownItems) : ownItems)
       setAutoExpandMenus({})
     }
   }, [
@@ -112,6 +152,7 @@ function SMESidebar() {
     permissions,
     primaryObjective,
     objectiveViewActive,
+    mosOn,
   ])
 
   return (
