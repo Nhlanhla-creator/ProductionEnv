@@ -12,6 +12,8 @@ import {
 import { getAuth } from "firebase/auth";
 import { doc, getDoc, setDoc, addDoc, collection } from "firebase/firestore";
 import { db } from "../../firebaseConfig";
+import { withCompany } from "./shared/companyLink";
+import { dueDateEditFields, newActionDueFields } from "./shared/actionDueDates";
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -476,12 +478,11 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
     if (editing) {
       await persist(actions.map((a) => {
         if (a.id !== editing.id) return a;
-        const dueChanged = (a.dueDate || "") !== (form.dueDate || "");
         // `description` is left exactly as it was — context attached at
         // source is not the user's to lose by editing the wording here.
         return { ...a, title: form.action.trim(),
           category: form.category, assignedTo: form.assignedTo, dueDate: form.dueDate, status: form.status,
-          revisedDate: dueChanged ? new Date().toISOString().split("T")[0] : a.revisedDate || null,
+          ...dueDateEditFields(a, form.dueDate),
           updatedAt: new Date().toISOString() };
       }));
     } else {
@@ -489,7 +490,8 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
         id: generateId(), title: form.action.trim(), description: "",
         category: form.category, assignedTo: form.assignedTo, dueDate: form.dueDate,
         status: form.status, archived: false, meetingId: meeting.id,
-        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), revisedDate: null,
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+        ...newActionDueFields(form.dueDate),
       }]);
     }
     setShowForm(false); setEditing(null);
@@ -1977,7 +1979,7 @@ BIG Marketplace Team`;
                         </button>
                       </>
                     )}
-                    <button onClick={() => { const id = showDetailsModal.id; setShowDetailsModal(null); navigate(`/raps-overview?meeting=${id}`); }}
+                    <button onClick={() => { const id = showDetailsModal.id; setShowDetailsModal(null); navigate(withCompany(`/raps-overview?meeting=${id}`, effectiveUid, currentUser?.uid)); }}
                       style={{ padding: "8px 16px", backgroundColor: "#e6d7c3", color: "#4a352f", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: 500, fontSize: "13px", display: "flex", alignItems: "center", gap: "6px" }}>
                       <FaClipboardList size={12} /> View Full Overview
                     </button>
