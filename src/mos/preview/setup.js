@@ -7,9 +7,10 @@ import { CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download
 import { T, Card, Grid, Pill, ModuleTag, Progress, Icon, BuildsOn, th, td } from "./ui";
 import {
   SETUP, SETUP_STEPS, COMPANY, SITES, CONTRACT, DOWNTIME_CODES, EQUIPMENT_GROUPS, ASSETS, SHIFT_PATTERN, ROLES,
-  KPI_SETUP, MEETING_SETUP, SEVEN_PS, DATA_SOURCES, moduleById,
+  MEETING_SETUP, SEVEN_PS, DATA_SOURCES, moduleById,
 } from "./data";
 import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
+import KpiSetupPage from "./kpiSetup";
 
 const Table = ({ children }) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse" }}>{children}</table></div>;
 const Note = ({ children }) => <div style={{ fontSize: 12, color: T.muted, marginTop: 10, lineHeight: 1.5 }}>{children}</div>;
@@ -271,29 +272,6 @@ function SectorPackPage({ go }) {
           ))}
         </Grid>
         <Note>Each code maps to a time bucket, so every lost hour lands in availability or utilisation automatically.</Note>
-      </Card>
-    </div>
-  );
-}
-
-function KpiSetupPage({ go }) {
-  return (
-    <div style={{ display: "grid", gap: 16 }}>
-      <BuildsOn go={go} items={[["Financial Performance", "/FinancialPerformance"], ["People Performance", "/People"], ["Commercial Performance", "/MarketingSales"]]} />
-      <Card title="KPIs and targets" aside="Green at or better than target; amber inside the band; red outside it">
-        <div style={{ marginBottom: 14 }}><GhostButton icon={Plus}>Add KPI from library</GhostButton></div>
-        <Table>
-          <thead><tr>{["KPI", "Module", "Type", "Target", "Amber band", "Measured"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{KPI_SETUP.map((k) => (
-            <tr key={k.kpi}>
-              <td style={{ ...td, fontWeight: 700, color: T.ink }}>{k.kpi}</td>
-              <td style={td}><ModuleTag module={moduleById(k.module)} /></td>
-              <td style={td}><Pill color={k.kind === "input" ? T.shale : T.brand} bg={k.kind === "input" ? "#EFE8E2" : "#EFE7E3"}>{k.kind === "input" ? "Input" : "Output"}</Pill></td>
-              <td style={td}>{k.target}</td><td style={td}>{k.amber}</td><td style={td}>Every {k.freq.toLowerCase()}</td>
-            </tr>
-          ))}</tbody>
-        </Table>
-        <Note>Each module needs at least two input and two output KPIs, so its RAP pack stays balanced. Ratios are always recalculated from their parts, never averaged.</Note>
       </Card>
     </div>
   );

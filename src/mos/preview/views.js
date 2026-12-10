@@ -39,6 +39,8 @@ const KIND_STYLE = {
   lead: { bg: T.shale, fg: "#fff", sub: "#E3D5CE", icon: "users" },
   manager: { bg: T.creamDeep, fg: T.ink, sub: T.muted, icon: "users" },
   crew: { bg: T.cream, fg: T.ink, sub: T.muted, icon: "users" },
+  kpiOut: { bg: T.shale, fg: "#fff", sub: "#E3D5CE", icon: "gauge" },
+  kpiIn: { bg: "#fff", fg: T.ink, sub: T.muted, icon: "trending" },
 };
 
 function isDescendant(nodes, id, maybeChild) {

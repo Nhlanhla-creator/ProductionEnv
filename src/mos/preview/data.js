@@ -388,3 +388,88 @@ export const DATA_SOURCES = [
   { name: "Downtime", vendor: "No system", feeds: "Delays by code and owner", status: "manual", last: "Tablet capture in the MOS" },
   { name: "Work orders", vendor: "No system", feeds: "Maintenance jobs and parts", status: "manual", last: "MOS maintenance screens" },
 ];
+
+// ─── Strategy horizon ─────────────────────────────────────────────────────────
+export const HORIZONS = [3, 5, 10];
+export const STRATEGY_START = 2026;
+// Milestones by year from the start of the strategy; the roadmap shows those inside the horizon.
+export const ROADMAP = [
+  { year: 2026, items: ["MOS live on Pit 2", "Fleet availability 88%"] },
+  { year: 2027, items: ["Margin back to 16%", "Every operator certified"] },
+  { year: 2028, items: ["Contract renewed", "Second client won"] },
+  { year: 2029, items: ["Second site running the MOS"] },
+  { year: 2030, items: ["R500m revenue", "Construction work started"] },
+  { year: 2032, items: ["Three sectors, SADC presence"] },
+  { year: 2035, items: ["Top-5 contract miner in SA"] },
+];
+
+// ─── KPI setup ────────────────────────────────────────────────────────────────
+export const KPI_SOURCES = {
+  strategy: { label: "From strategy", why: "Each strategic goal needs a KPI that shows progress" },
+  vdt: { label: "From the value driver tree", why: "Breaks the results into the drivers that move them" },
+  operating: { label: "From the operating model", why: "Comes with your assets, shifts and contracts" },
+  industry: { label: "Industry history", why: "What contract miners like you usually track" },
+};
+// Suggested, automatically calculated KPIs. People opt in or out.
+export const SUGGESTED_KPIS = [
+  { id: "s1", kpi: "Tonnes vs plan", source: "strategy", from: "Goal: deliver the contract plan", module: "production", kind: "output", target: "100%", on: true },
+  { id: "s2", kpi: "Contract margin", source: "strategy", from: "Goal: earn a healthy margin", module: "finance", kind: "output", target: "16%", on: true },
+  { id: "s3", kpi: "LTIs", source: "strategy", from: "Goal: zero harm", module: "safety", kind: "output", target: "0", on: true },
+  { id: "s4", kpi: "Physical availability", source: "vdt", from: "Driver of trucks available", module: "engineering", kind: "output", target: "88%", on: true },
+  { id: "s5", kpi: "PM adherence", source: "vdt", from: "Driver of availability", module: "engineering", kind: "input", target: "95%", on: true },
+  { id: "s6", kpi: "Operator coverage per shift", source: "vdt", from: "Driver of hours worked", module: "people", kind: "input", target: "100%", on: true },
+  { id: "s7", kpi: "Loads per hour", source: "vdt", from: "Driver of tonnes", module: "production", kind: "output", target: "6.0", on: true },
+  { id: "s8", kpi: "Fuel litres per tonne", source: "vdt", from: "Driver of cost", module: "supply", kind: "output", target: "0.50", on: false },
+  { id: "s9", kpi: "Net utilisation", source: "operating", from: "Shift time model", module: "production", kind: "output", target: "75%", on: true },
+  { id: "s10", kpi: "Services done on time", source: "operating", from: "Asset register: service intervals", module: "engineering", kind: "input", target: "95%", on: true },
+  { id: "s11", kpi: "Pre-shift checks done", source: "industry", from: "Contract miners: leading safety measure", module: "safety", kind: "input", target: "100%", on: true },
+  { id: "s12", kpi: "Payload vs rated", source: "industry", from: "Load-and-haul benchmark", module: "production", kind: "input", target: "95%", on: false },
+  { id: "s13", kpi: "Tyre life (hours)", source: "industry", from: "Load-and-haul benchmark", module: "engineering", kind: "output", target: "4 500 h", on: false },
+];
+
+// Categories for the KPIs people add themselves, each with the question that helps them think.
+export const KPI_CATEGORIES = [
+  { id: "customer", title: "Customers and service levels", icon: "handshake",
+    question: "Who is your customer, inside or outside the company, and what have you promised them?",
+    examples: ["Machines handed to Production by 06:00", "Shift report to the client by 08:00", "Parts issued within 2 hours of a request"] },
+  { id: "process", title: "Process efficiency", icon: "gauge",
+    question: "Which steps in your work waste time, and how will you know they are getting faster?",
+    examples: ["Hot-seat change time", "Work orders closed within 24 hours", "Queue time at the excavator"] },
+  { id: "improvement", title: "Continuous improvement and savings", icon: "trending",
+    question: "What will you improve or save this year, and by how much?",
+    examples: ["Procurement savings vs last year's prices", "Ideas raised per crew per month", "Value of proven ideas"] },
+  { id: "cost", title: "Cost and cash", icon: "coins",
+    question: "Which costs do you control, and what is your target for each?",
+    examples: ["Overtime hours", "Maintenance cost per operating hour", "Debtors days"] },
+  { id: "people", title: "People and behaviour", icon: "users",
+    question: "Which behaviours, if done every day, would move your results?",
+    examples: ["RAP attendance and punctuality", "Actions closed on time with evidence", "Coaching sessions held"] },
+  { id: "safety", title: "Safety and compliance", icon: "shield",
+    question: "What must happen every shift so nobody gets hurt and you stay compliant?",
+    examples: ["Planned task observations", "Licences and medicals up to date", "Inspections done on schedule"] },
+];
+
+export const OWN_KPIS = [
+  { id: "m1", kpi: "Machines handed to Production by 06:00", category: "customer", customer: "Production (internal)", module: "engineering", kind: "input", target: "100% of shifts", freq: "Shift" },
+  { id: "m2", kpi: "Shift report to the client by 08:00", category: "customer", customer: "Inyanga Coal (external)", module: "commercial", kind: "input", target: "Every day", freq: "Daily" },
+  { id: "m3", kpi: "Procurement savings vs last year", category: "improvement", customer: "Finance (internal)", module: "supply", kind: "output", target: "R1.2m this year", freq: "Monthly" },
+  { id: "m4", kpi: "Hot-seat change time", category: "process", customer: "Production (internal)", module: "production", kind: "input", target: "8 minutes", freq: "Shift" },
+  { id: "m5", kpi: "Actions closed on time with evidence", category: "people", customer: "Managing director (internal)", module: null, kind: "input", target: "90%", freq: "Weekly" },
+];
+
+// Value driver tree: how input KPIs drive the margin.
+export const VDT_NODES = [
+  { id: "v0", parent: null, label: "Contract margin", sub: "14.2% · plan 16%", kind: "kpiOut", badge: "Finance" },
+  { id: "v1", parent: "v0", label: "Revenue", sub: "R41.2m this month", kind: "kpiOut", badge: "Finance" },
+  { id: "v2", parent: "v0", label: "Cost", sub: "R35.3m this month", kind: "kpiOut", badge: "Finance" },
+  { id: "v3", parent: "v1", label: "Tonnes moved", sub: "182 400 t WTD", kind: "kpiOut", badge: "Production" },
+  { id: "v4", parent: "v1", label: "Claims recovered", sub: "R0.4m", kind: "kpiIn", badge: "Commercial" },
+  { id: "v5", parent: "v3", label: "Trucks available", sub: "11 of 14", kind: "kpiOut", badge: "Engineering" },
+  { id: "v6", parent: "v3", label: "Loads per hour", sub: "5.4 · plan 6", kind: "kpiOut", badge: "Production" },
+  { id: "v7", parent: "v3", label: "Operator coverage", sub: "93% of seats", kind: "kpiIn", badge: "People" },
+  { id: "v8", parent: "v5", label: "PM adherence", sub: "92%", kind: "kpiIn", badge: "Engineering" },
+  { id: "v9", parent: "v6", label: "Payload vs rated", sub: "91%", kind: "kpiIn", badge: "Production" },
+  { id: "v10", parent: "v2", label: "Fuel per tonne", sub: "0.52 L/t", kind: "kpiOut", badge: "Supply" },
+  { id: "v11", parent: "v2", label: "Overtime", sub: "11% of hours", kind: "kpiIn", badge: "People" },
+  { id: "v12", parent: "v10", label: "Idle time", sub: "1.3 h per shift", kind: "kpiIn", badge: "Production" },
+];

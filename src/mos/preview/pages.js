@@ -16,7 +16,7 @@ import {
   MODULES, moduleById, BUCKETS, VISION, GOALS, STRATEGY_MAP, CASCADE_ROWS, FLEET, VALUE_CHAIN, PEOPLE_BY_MODULE,
   SYSTEMS, HEALTH, RISKS, FORECAST, CAPACITY, WEEK_PLAN, LINEUP, TIME_MODEL, TIERS, ACTIONS, KPIS,
   COMPANY_KPI_IDS, WEEKLY_TONNES, DOWNTIME_PARETO, MARGIN_BRIDGE, ALERTS, HANDOFFS, IDEA_STAGES, IDEAS,
-  COURSES, TRAINING, IDPS,
+  COURSES, TRAINING, IDPS, HORIZONS, STRATEGY_START, ROADMAP,
 } from "./data";
 import { DiagramTree, ValueChainMap, STRUCTURE_NODES, ORG_NODES } from "./views";
 
@@ -251,14 +251,59 @@ function TierTable({ rows, go }) {
 }
 
 // ─── Strategy bucket ──────────────────────────────────────────────────────────
+function Roadmap({ horizon }) {
+  const end = STRATEGY_START + horizon - 1;
+  const years = Array.from({ length: horizon }, (_, i) => STRATEGY_START + i);
+  const byYear = (y) => ROADMAP.find((r) => r.year === y)?.items || [];
+  return (
+    <div style={{ overflowX: "auto" }}>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${years.length}, minmax(${horizon > 5 ? 120 : 160}px, 1fr))`, minWidth: horizon > 5 ? 1100 : 0, position: "relative" }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 21, height: 3, background: T.creamDeep, borderRadius: 3 }} />
+        {years.map((y) => {
+          const items = byYear(y); const now = y === STRATEGY_START; const last = y === end;
+          return (
+            <div key={y} style={{ position: "relative", padding: "0 8px" }}>
+              <div style={{ display: "flex", justifyContent: "center" }}>
+                <span style={{ position: "relative", width: 44, height: 44, borderRadius: "50%", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 12,
+                  background: now ? T.shale : last ? T.brand : "#fff", color: now || last ? "#fff" : T.ink, border: `2px solid ${now || last ? "transparent" : "#D9CFC8"}` }}>{String(y).slice(2)}</span>
+              </div>
+              <div style={{ textAlign: "center", fontSize: 12, color: T.muted, margin: "6px 0 8px" }}>{y}{now ? ", now" : last ? ", horizon" : ""}</div>
+              {items.map((t) => <div key={t} style={{ background: now ? T.creamDeep : T.cream, border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px", fontSize: 12, color: T.ink, marginBottom: 6, textAlign: "center" }}>{t}</div>)}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function StrategyPage({ go }) {
+  const [horizon, setHorizon] = useState(5);
+  const end = STRATEGY_START + horizon - 1;
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Strategy & Execution: Strategic Clarity", "/Strategy"], ["Business model canvas", "/Strategy"], ["Milestones", "/Strategy"]]} />
-      <section style={{ background: T.shale, color: "#fff", borderRadius: 14, padding: "22px 24px" }}>
-        <div style={{ fontSize: 12, color: "#C2AFA7", marginBottom: 6 }}>Our vision</div>
-        <div style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.3, maxWidth: 760 }}>{VISION}</div>
+      <section style={{ background: T.shale, color: "#fff", borderRadius: 14, padding: "22px 24px", display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 20, alignItems: "center" }}>
+        <div>
+          <div style={{ fontSize: 12, color: "#C2AFA7", marginBottom: 6 }}>Our vision for {end}</div>
+          <div style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.3, maxWidth: 760 }}>{VISION}</div>
+        </div>
+        <div>
+          <div style={{ fontSize: 12, color: "#C2AFA7", marginBottom: 6 }}>Strategy horizon</div>
+          <div role="radiogroup" aria-label="Strategy horizon" style={{ display: "inline-flex", gap: 4, padding: 4, background: "rgba(255,255,255,0.1)", borderRadius: 12 }}>
+            {HORIZONS.map((h) => (
+              <button key={h} role="radio" aria-checked={h === horizon} onClick={() => setHorizon(h)} style={{
+                border: "none", cursor: "pointer", borderRadius: 9, padding: "8px 14px", fontWeight: 700, fontSize: 13,
+                background: h === horizon ? "#fff" : "transparent", color: h === horizon ? T.ink : "#E3D5CE",
+              }}>{h} years</button>
+            ))}
+          </div>
+          <div style={{ fontSize: 12, color: "#E3D5CE", marginTop: 6 }}>{STRATEGY_START} to {end}, reviewed every quarter</div>
+        </div>
       </section>
+      <Card title={`Roadmap: ${STRATEGY_START} to ${end}`} aside="Milestones by year; each becomes goals, KPIs and actions">
+        <Roadmap horizon={horizon} />
+      </Card>
       <Grid min={200}>
         {GOALS.map((g) => (
           <Card key={g.id} pad={16}>
