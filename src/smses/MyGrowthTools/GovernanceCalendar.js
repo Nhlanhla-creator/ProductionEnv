@@ -13,6 +13,7 @@ import { getAuth } from "firebase/auth";
 import { doc, getDoc, setDoc, addDoc, collection } from "firebase/firestore";
 import { db } from "../../firebaseConfig";
 import { withCompany } from "./shared/companyLink";
+import MosPilotCard from "../../mos/ui/MosPilotCard";
 import { dueDateEditFields, newActionDueFields } from "./shared/actionDueDates";
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -1565,6 +1566,7 @@ BIG Marketplace Team`;
           </button>
         </div>
       )}
+      <MosPilotCard companyId={effectiveUid} currentUid={currentUser?.uid} />
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", flexWrap: "wrap", marginBottom: "20px", paddingBottom: "16px", borderBottom: "2px solid #e8ddd4" }}>
         <div>
           <h1 style={{ color: "#5d4037", fontSize: "28px", fontWeight: 700, margin: 0, marginBottom: "8px", letterSpacing: "-0.5px" }}>Governance Calendar</h1>

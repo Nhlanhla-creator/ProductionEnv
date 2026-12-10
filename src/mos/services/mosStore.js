@@ -67,3 +67,10 @@ export async function runGovernanceMigration(companyId) {
   await finish.commit();
   return { alreadyRun: false, summary: out.summary };
 }
+
+/** The migration record, or null if the company hasn't brought its RAPs in yet. */
+export async function getGovernanceMigration(companyId) {
+  if (!companyId) return null;
+  const snap = await getDoc(recordRef(companyId, MOS_SECTIONS.MIGRATIONS, MIGRATION_ID));
+  return snap.exists() ? snap.data() : null;
+}
