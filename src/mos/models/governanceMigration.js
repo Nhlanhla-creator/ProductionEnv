@@ -81,6 +81,7 @@ export function migrateMeeting(meeting, { companyId, migratedBy, at }) {
     preparation: meeting.preparations || "",
     participants: meeting.participants || [],
     recurrence: meeting.isRecurring ? meeting.recurrencePattern || "custom" : "none",
+    recurrenceCustom: meeting.recurrenceCustom || null,
     tier: null,
     lookingBack: { highlights: lines(meeting.highlights), lowlights: lines(meeting.lowlights) },
     lookingForward: { opportunities: lines(meeting.opportunities), priorities: lines(meeting.priorities) },

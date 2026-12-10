@@ -35,42 +35,57 @@ export async function listSection(companyId, section) {
 const WRITE_LIMIT = 450; // Firestore allows 500 writes per batch; keep a margin for the log entries.
 
 /**
- * Copies governanceCalendar/{companyId} into the MOS tree. Runs once per company: if the
- * migration record exists it stops, so edits made in the MOS are never overwritten.
+ * Brings anything new from governanceCalendar/{companyId} into the MOS tree. Records already
+ * in the MOS are skipped, never overwritten, so it is safe to run as often as needed.
  * The source document is not changed.
  */
-export async function runGovernanceMigration(companyId) {
+export async function syncGovernanceCalendar(companyId) {
   const user = auth.currentUser;
-  if (!user) throw new Error("Sign in before running the migration.");
-  const done = await getDoc(recordRef(companyId, MOS_SECTIONS.MIGRATIONS, MIGRATION_ID));
-  if (done.exists()) return { alreadyRun: true, summary: done.data() };
-
+  if (!user) throw new Error("Sign in before bringing in your RAPs.");
   const source = await getDoc(doc(mosDb(), "governanceCalendar", companyId));
   const out = migrateGovernanceCalendar(source.exists() ? source.data() : null, { companyId, migratedBy: user.uid });
 
-  const writes = [
-    ...out.meetings.map((r) => [MOS_SECTIONS.MEETINGS, r]),
-    ...out.instances.map((r) => [MOS_SECTIONS.MEETING_INSTANCES, r]),
-    ...out.actions.map((r) => [MOS_SECTIONS.ACTIONS, r]),
+  const sections = [
+    [MOS_SECTIONS.MEETINGS, out.meetings],
+    [MOS_SECTIONS.MEETING_INSTANCES, out.instances],
+    [MOS_SECTIONS.ACTIONS, out.actions],
   ];
+  const existing = await Promise.all(sections.map(([section]) => listSection(companyId, section)));
+  const writes = [];
+  const added = {};
+  sections.forEach(([section, records], i) => {
+    const have = new Set(existing[i].map((r) => r.id));
+    const fresh = records.filter((r) => !have.has(r.id));
+    added[section] = fresh.length;
+    fresh.forEach((r) => writes.push([section, r]));
+  });
   for (let i = 0; i < writes.length; i += WRITE_LIMIT) {
     const batch = writeBatch(mosDb());
     writes.slice(i, i + WRITE_LIMIT).forEach(([section, { id, ...data }]) => batch.set(recordRef(companyId, section, id), data));
     await batch.commit();
   }
-  // Written last: if a batch above fails, the migration can simply be run again.
-  const finish = writeBatch(mosDb());
-  finish.set(recordRef(companyId, MOS_SECTIONS.MIGRATIONS, MIGRATION_ID), { ...out.summary, updatedBy: user.uid });
-  finish.set(doc(sectionRef(companyId, MOS_SECTIONS.AUDIT_LOG)), {
-    companyId, actor: user.uid, at: out.summary.at, event: "migration", detail: { migrationId: MIGRATION_ID, counts: out.summary.counts },
-  });
-  await finish.commit();
-  return { alreadyRun: false, summary: out.summary };
+  const at = out.summary.at;
+  if (writes.length) {
+    const log = writeBatch(mosDb());
+    log.set(recordRef(companyId, MOS_SECTIONS.MIGRATIONS, `gc_sync_${at.replace(/[^0-9]/g, "")}`),
+      { companyId, updatedBy: user.uid, at, migrationId: MIGRATION_ID, added, skipped: out.summary.skipped });
+    log.set(doc(sectionRef(companyId, MOS_SECTIONS.AUDIT_LOG)),
+      { companyId, actor: user.uid, at, event: "governance_sync", detail: { added } });
+    await log.commit();
+  }
+  return { added, summary: await getMosSummary(companyId) };
 }
 
-/** The migration record, or null if the company hasn't brought its RAPs in yet. */
-export async function getGovernanceMigration(companyId) {
-  if (!companyId) return null;
-  const snap = await getDoc(recordRef(companyId, MOS_SECTIONS.MIGRATIONS, MIGRATION_ID));
-  return snap.exists() ? snap.data() : null;
+/** What the company has in the MOS so far. */
+export async function getMosSummary(companyId) {
+  const [meetings, instances, actions] = await Promise.all([
+    listSection(companyId, MOS_SECTIONS.MEETINGS),
+    listSection(companyId, MOS_SECTIONS.MEETING_INSTANCES),
+    listSection(companyId, MOS_SECTIONS.ACTIONS),
+  ]);
+  return {
+    counts: { meetings: meetings.length, instances: instances.length, actions: actions.length },
+    unlinkedOwners: actions.filter((a) => !a.byWhom).length,
+    legacyDoneWithoutEvidence: actions.filter((a) => a.legacyClosedWithoutEvidence).length,
+  };
 }
