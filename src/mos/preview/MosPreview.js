@@ -71,7 +71,7 @@ function Header({ pilot, mod, pickModule }) {
       <div style={{ position: "relative", display: "flex", gap: 6, flexWrap: "wrap", marginTop: 16 }} role="tablist" aria-label="View">
         <ViewChip active={!mod} onClick={() => pickModule(null)} label="Whole company" iconEl={<LayoutGrid size={14} aria-hidden="true" />} />
         {MODULES.map((m) => (
-          <ViewChip key={m.id} active={mod?.id === m.id} onClick={() => pickModule(m.id)} label={m.label} iconEl={<Icon name={m.icon} size={14} />} dot={m.color} />
+          <ViewChip key={m.id} active={mod?.id === m.id} onClick={() => pickModule(m.id)} label={m.short || m.label} iconEl={<Icon name={m.icon} size={14} />} dot={m.color} />
         ))}
       </div>
     </header>

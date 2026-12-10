@@ -45,13 +45,13 @@ export const INSIGHTS = {
   },
   "/mos/forecast": {
     headline: "The year is achievable except in February and November, and haul trucks are short.",
-    observations: ["Forecast is 98.7% of contract volume for the year.", "Haul trucks are 350 hours a month short of what the plan needs."],
+    observations: ["Forecast is 98.7% of contract volume for the year.", "Haul trucks are 350 hours a month short of what the plan needs.", "The plan earns R3.62 a tonne; every R1 of extra cost per tonne takes 28% of the margin."],
     complications: ["The shortfall lands in the rain season, when catching up is hardest."],
     recommendations: ["Decide on leasing two trucks for the rain season by end January.", "Build the excavator rebuild into November's plan now."],
   },
   "/mos/plan": {
     headline: "Tomorrow's line-up has two gaps that will cost about 1 600 tonnes if not fixed.",
-    observations: ["HT-07 is in the workshop; HT-09 has no night operator.", "Three blasts are planned this week."],
+    observations: ["HT-07 is in the workshop; HT-09 has no night operator.", "Seven of the eight efficiency drivers the plan depends on are below plan.", "Three blasts are planned this week."],
     complications: ["Without HT-09 at night, two excavators will wait for trucks."],
     recommendations: ["Fill HT-09 from the relief pool or move an operator from day shift.", "Confirm HT-07's return time before the 17:30 handover."],
   },

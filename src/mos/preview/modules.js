@@ -315,7 +315,147 @@ function Finance() {
   );
 }
 
-const PANELS = { commercial: Commercial, production: Production, engineering: Engineering, supply: Supply, safety: Safety, people: People, finance: Finance };
+// ─── BIG Marketplace inside each module ───────────────────────────────────────
+// The SME's applications (products and services, funding, advisors, interns, customers)
+// raised from the module where the need arises, using the existing application screens.
+const MARKET = {
+  supply: {
+    title: "Get suppliers: quotes and tenders", lead: "Send a request for quotes or a tender to suppliers on BIG Marketplace, straight from a stock-out or a planned purchase.",
+    items: [["RFQ-118", "Hydraulic pumps, Cat 777 (2 units)", "5 quotes in", "Compare quotes"], ["TND-022", "Tyre supply and management, 24 months", "Closes 15 Jan", "Open"], ["RFQ-121", "Dust suppression chemicals", "Draft", "Finish and send"]],
+    buttons: [["Request quotes or send a tender", "/applications/products-services"], ["See matched suppliers", "/supplier-matches"]],
+  },
+  finance: {
+    title: "Apply for funding and support", lead: "Funding needs come from the plan: fleet replacement, working capital while the client pays late, or growth. Apply here and track it next to the numbers it affects.",
+    items: [["FIN-07", "Working capital facility, R15m", "With 2 funders", "Track"], ["FIN-08", "Asset finance: 2 haul trucks", "Matched with 4 funders", "Choose funders"]],
+    buttons: [["Apply for funding", "/applications/funding"], ["See matched funders", "/funding-matches"], ["Support programmes", "/support-program-matches"]],
+  },
+  people: {
+    title: "Add capacity: interns and advisors", lead: "Fill short-term gaps or bring in expertise without a permanent hire.",
+    items: [["INT-03", "2 engineering interns for the reliability programme", "6 matches", "Review"], ["ADV-02", "Labour relations advisor before wage talks", "Requested", "Track"]],
+    buttons: [["Apply for interns", "/applications/interns"], ["Find advisors or board members", "/applications/advisors"]],
+  },
+  commercial: {
+    title: "Find new customers", lead: "The growth goal needs new work. Customers looking for contract miners are matched to you on BIG Marketplace.",
+    items: [["OPP-31", "Overburden removal, Witbank area", "Matched", "Prepare bid"], ["OPP-34", "Bulk earthworks for a solar farm", "New match", "Review"]],
+    buttons: [["See matched customers", "/customer-matches"]],
+  },
+};
+
+function Marketplace({ moduleId, go }) {
+  const m = MARKET[moduleId];
+  if (!m) return null;
+  return (
+    <Card title={m.title} aside="BIG Marketplace">
+      <div style={{ fontSize: 13, color: T.body, marginBottom: 12 }}>{m.lead}</div>
+      <Table>
+        <thead><tr>{["Ref", "Request", "Status", ""].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+        <tbody>{m.items.map(([ref, what, status, next]) => (
+          <tr key={ref}><td style={{ ...td, fontWeight: 700, color: T.ink }}>{ref}</td><td style={{ ...td, color: T.ink }}>{what}</td><td style={td}><Pill>{status}</Pill></td><td style={{ ...td, color: T.brand, fontWeight: 600, fontSize: 12 }}>{next}</td></tr>
+        ))}</tbody>
+      </Table>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
+        {m.buttons.map(([label, route], i) => (
+          <button key={label} onClick={() => go(route, null, true)} style={{ border: i ? `1px solid ${T.line}` : "none", background: i ? "#fff" : T.shale, color: i ? T.ink : "#fff", borderRadius: 9, padding: "8px 14px", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>{label}</button>
+        ))}
+      </div>
+      <Note>These open your existing My Applications screens, with a bar to come back here. Once everything is reachable from the modules, My Applications can be folded in.</Note>
+    </Card>
+  );
+}
+
+// ─── Efficiency and unit economics per module ─────────────────────────────────
+const EFFICIENCY = {
+  commercial: [["Revenue per tonne", "R22.60", "R22.60", true], ["Margin per tonne", "R3.21", "R3.62", false], ["Bid win rate", "25%", "33%", false], ["Claims recovered per R1m revenue", "R9 700", "R10 000", false]],
+  production: [["Tonnes per machine operating hour", "312", "335", false], ["Tonnes per operator hour", "118", "125", false], ["Loads per hour", "5.4", "6.0", false], ["Payload vs rated", "91%", "95%", false]],
+  engineering: [["Maintenance cost per operating hour", "R1 840", "R1 700", false], ["Planned work share", "71%", "80%", false], ["Wrench time", "52%", "60%", false], ["MTTR", "6.1 h", "5 h", false]],
+  supply: [["Fuel litres per tonne", "0.52", "0.50", false], ["Stock turns a year", "5.1", "6", false], ["Cost per purchase order", "R410", "R350", false], ["Spend under contract", "78%", "85%", false]],
+  safety: [["Observations per 100 workers a month", "12", "13", false], ["Incident closure time", "9 days", "7 days", false], ["Safety cost per tonne", "R0.31", "R0.30", false], ["Inspection hours per week", "22", "20", true]],
+  people: [["Tonnes per employee a month", "5 380", "5 600", false], ["Labour cost per tonne", "R10.90", "R10.20", false], ["Overtime share of hours", "11%", "8%", false], ["Training hours per employee", "6", "8", false]],
+  esg: [["kg CO2e per tonne", "2.3", "2.1", false], ["Litres of water per tonne", "41", "45", true], ["Local spend share", "72%", "70%", true], ["Rehabilitated hectares vs disturbed", "18%", "20%", false]],
+  finance: [["Cost per tonne", "R38.90", "R37.50", false], ["Revenue per employee a year", "R2.68m", "R2.80m", false], ["Cash conversion days", "45", "30", false], ["Overhead share of cost", "9.9%", "9.5%", false]],
+};
+
+function Efficiency({ moduleId }) {
+  const rows = EFFICIENCY[moduleId];
+  if (!rows) return null;
+  return (
+    <Card title="Efficiency and unit economics" aside="Planned efficiency against what we achieve">
+      <Grid min={200} gap={10}>
+        {rows.map(([k, actual, plan, ok]) => (
+          <div key={k} style={{ border: `1px solid ${T.line}`, borderTop: `3px solid ${ok ? T.good : T.warn}`, borderRadius: 12, padding: 12 }}>
+            <div style={{ fontSize: 12, color: T.muted }}>{k}</div>
+            <div style={{ fontSize: 22, fontWeight: 700, color: T.ink, margin: "4px 0 2px" }}>{actual}</div>
+            <div style={{ fontSize: 12, color: T.body }}>Planned {plan}</div>
+          </div>
+        ))}
+      </Grid>
+      <Note>Each unit measure is planned with the volumes in Forecast and Plan, then tracked at the RAPs like any other KPI.</Note>
+    </Card>
+  );
+}
+
+// ─── ESG and corporate affairs ────────────────────────────────────────────────
+function Esg() {
+  const pillars = [
+    { p: "Environmental", score: 64, items: [["Diesel emissions per tonne", "2.3 kg", false], ["Dust monitoring exceedances", "1 this month", false], ["Water per tonne", "41 L", true], ["Rehabilitation", "18% of disturbed land", false]] },
+    { p: "Social", score: 71, items: [["Local employment", "68% of staff", true], ["SLP projects on schedule", "3 of 4", false], ["Community grievances open", "3", false], ["Spend with local and B-BBEE suppliers", "72%", true]] },
+    { p: "Governance", score: 70, items: [["Board meetings held", "4 of 4", true], ["Policies up to date", "11 of 13", false], ["Ethics hotline cases closed", "2 of 2", true], ["B-BBEE level", "Level 3", false]] },
+  ];
+  const reports = [["Quarterly ESG report to client", "15 Jan", "In progress"], ["Social and Labour Plan annual report", "31 Mar", "Not started"], ["B-BBEE verification", "30 Apr", "Booked"], ["Environmental audit", "Feb", "Booked"], ["Annual integrated report", "30 Jun", "Not started"]];
+  return (
+    <>
+      <Grid min={260}>
+        {pillars.map((x) => (
+          <Card key={x.p} title={x.p} aside={`Score ${x.score}`}>
+            <Progress value={x.score} color={x.score >= 75 ? T.good : T.warn} height={10} />
+            <div style={{ marginTop: 10 }}>
+              {x.items.map(([k, v, ok]) => (
+                <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}>
+                  <span style={{ color: T.ink }}>{k}</span><strong style={{ color: Tone(ok) }}>{v}</strong>
+                </div>
+              ))}
+            </div>
+          </Card>
+        ))}
+      </Grid>
+      <Card title="Reporting calendar" aside="What we report, to whom, and when">
+        <Table>
+          <thead><tr>{["Report", "Due", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{reports.map(([r, d, st]) => (
+            <tr key={r}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{r}</td><td style={td}>{d}</td><td style={td}><Pill color={st === "Not started" ? T.warn : st === "Booked" ? T.ink : T.good} bg={st === "Not started" ? T.warnSoft : st === "Booked" ? "#EEEEEE" : T.goodSoft}>{st}</Pill></td></tr>
+          ))}</tbody>
+        </Table>
+        <Note>Numbers for these reports come from the other modules (fuel from Supply, people from People, spend from Supply), so nobody re-types them.</Note>
+      </Card>
+    </>
+  );
+}
+
+// ─── Transformation under Supply ──────────────────────────────────────────────
+function Transformation() {
+  const spend = [["Black-owned suppliers", 41, 40], ["Black women-owned suppliers", 14, 12], ["Local suppliers (within 50 km)", 33, 30], ["Exempted micro and QSE suppliers", 22, 20]];
+  return (
+    <Card title="Transformation: preferential procurement and development" aside="Share of measured spend, year to date">
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr)", gap: 16 }}>
+        <div>
+          {spend.map(([k, v, target]) => (
+            <div key={k} style={{ padding: "7px 0" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}><span style={{ color: T.ink }}>{k}</span><strong style={{ color: Tone(v >= target) }}>{v}% · target {target}%</strong></div>
+              <Progress value={v * 2} color={Tone(v >= target)} />
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "grid", gap: 10, alignContent: "start" }}>
+          {[["Supplier development", "3 local suppliers in the programme", "R420k this year"], ["Enterprise development", "2 community businesses supported", "R180k this year"]].map(([k, a, b]) => (
+            <div key={k} style={{ border: `1px solid ${T.line}`, borderRadius: 12, padding: 12 }}><div style={{ fontWeight: 700, color: T.ink }}>{k}</div><div style={{ fontSize: 13, color: T.body }}>{a}</div><div style={{ fontSize: 12, color: T.muted }}>{b}</div></div>
+          ))}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+const PANELS = { commercial: Commercial, production: Production, engineering: Engineering, supply: Supply, safety: Safety, people: People, esg: Esg, finance: Finance };
 
 const MODULE_INSIGHTS = {
   commercial: { headline: "The client is mostly happy, but growth depends on bids we have not started.", observations: ["9 of 10 SLAs met; volume is the one missed.", "Order book covers 38 months of work.", "Two bids are live against a goal of four."], complications: ["Missing volume puts the renewal at risk even though the rest is good."], recommendations: ["Share the recovery plan with the client before they ask.", "Start two more bids this quarter."] },
@@ -324,6 +464,7 @@ const MODULE_INSIGHTS = {
   supply: { headline: "Savings are on track, but a stock-out is stopping a truck.", observations: ["R0.7m saved so far against R0.9m.", "No hydraulic pumps in stock; minimum is 2.", "Supplier on-time delivery fell to 87%."], complications: ["The cheapest supplier is the slowest, so savings can cost tonnes."], recommendations: ["Hold two pumps as critical spares.", "Score suppliers on delivery as well as price."] },
   safety: { headline: "Safety is strong: leading work is done and nothing serious has happened.", observations: ["214 days without an LTI.", "18 observations reported this month.", "2 incidents still need evidence to close."], complications: ["Night-shift observations are half of day shift."], recommendations: ["Close the two incidents with evidence this week.", "Set a night-shift observation target."] },
   people: { headline: "Turnover and vacancies are rising just as growth will need more people.", observations: ["Turnover 11% against 8%.", "6 vacancies, 3 of them operators.", "No successor for the engineering manager."], complications: ["Operator gaps hit night shift tonnes directly."], recommendations: ["Fill operator vacancies through a relief pool.", "Name a successor for the engineering manager.", "Prepare for wage talks in March."] },
+  esg: { headline: "Social and governance are on track; emissions and rehabilitation need work.", observations: ["Emissions are 2.3 kg CO2e per tonne against 2.1.", "Local and B-BBEE spend is 72%, above target.", "One SLP project is behind and 3 community grievances are open."], complications: ["The client's ESG report is due 15 January and depends on fuel data from Supply."], recommendations: ["Link idling time to emissions at the daily RAP.", "Close the community grievances before the quarterly review.", "Book rehabilitation work into the dry season plan."] },
   finance: { headline: "Profit is R1.8m below budget, and slow payment is squeezing cash.", observations: ["Revenue R1.8m below budget.", "Debtors at 45 days against 30.", "Cash cover is 5.5 weeks."], complications: ["Lower revenue and slower cash arrive together."], recommendations: ["Agree a payment plan with the client.", "Prepare the fuel rate adjustment claim."] },
 };
 
@@ -348,6 +489,9 @@ export default function ModuleOverview({ mod, go }) {
       <InsightPanel insight={MODULE_INSIGHTS[mod.id]} />
       <Grid min={210}>{kpis.map((k) => <KpiCard key={k.id} k={k} />)}</Grid>
       {Panel && <Panel />}
+      {mod.id === "supply" && <Transformation />}
+      <Efficiency moduleId={mod.id} />
+      <Marketplace moduleId={mod.id} go={go} />
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr)", gap: 16 }}>
         <Card title={`${mod.label} actions`} aside={<button onClick={() => go("/mos/actions", mod.id)} style={{ border: "none", background: "none", color: T.brand, fontWeight: 700, cursor: "pointer", fontSize: 12 }}>All actions</button>}>
           {actions.length ? actions.slice(0, 6).map((a) => (

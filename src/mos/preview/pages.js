@@ -24,6 +24,8 @@ import AcademyPage from "./academy";
 import OperatingModelPage from "./opmodel";
 import { PeriodBar, usePeriod, PlanActualChart, compareLabel } from "./period";
 import { useActions, ActionsPage } from "./actions";
+import { PlanCascade, PlannedEfficiency, UnitEconomics, ShiftProductivity } from "./efficiency";
+import GovernanceCalendar from "./calendar";
 
 const kpi = (id) => KPIS.find((k) => k.id === id);
 const forMod = (list, mod, key = "module") => (mod ? list.filter((x) => x[key] === mod.id) : list);
@@ -399,6 +401,7 @@ export function ForecastPage({ go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Financial Performance: budget", "/FinancialPerformance"], ["Capacity readiness (digital twin)", "/digital-twin/operations"]]} />
+      <UnitEconomics />
       <Grid min={200}>
         <KpiCard k={{ label: "Contract volume, 2027", actual: Math.round(year.c * 1000), plan: Math.round(year.c * 1000), unit: "t", kind: "output", better: "up", spark: FORECAST.map((r) => r.contract) }} />
         <KpiCard k={{ label: "Forecast volume, 2027", actual: Math.round(year.f * 1000), plan: Math.round(year.c * 1000), unit: "t", kind: "output", better: "up", spark: FORECAST.map((r) => r.forecast) }} />
@@ -435,6 +438,8 @@ export function PlanPage({ go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Team setup: shifts", "/digital-twin/setup/shifts"], ["Governance Calendar", "/governance-calendar"]]} />
+      <PlanCascade />
+      <PlannedEfficiency />
       <Card title="This week's plan" aside="Thousand tonnes per day · ✦ blast day">
         <ResponsiveContainer width="100%" height={240}>
           <BarChart data={WEEK_PLAN.map((d) => ({ ...d, day: d.blasts ? `${d.day} ✦` : d.day }))} margin={{ top: 10, right: 10, left: -20 }}>
@@ -471,6 +476,7 @@ export function ExecutePage({ go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Downtime", "/digital-twin/operations/downtime"], ["Delivery", "/digital-twin/operations/delivery"], ["Safety", "/digital-twin/operations/safety"], ["Supply chain", "/digital-twin/operations/supply-chain"]]} />
+      <ShiftProductivity />
       <Card title="Machine status now" aside="Day shift · 14:20">
         <Grid min={150} gap={10}>
           {LINEUP.map((l) => {
@@ -516,6 +522,7 @@ export function ReviewPage({ mod, go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Governance Calendar", "/governance-calendar"], ["Integrated Actions", "/raps-actions"], ["RAPs overview", "/raps-overview"]]} />
+      <GovernanceCalendar mod={mod} />
       <Card title="Tiered RAPs" aside="Each tier feeds the one above"><TierTable rows={mod ? TIERS.filter((t) => t.module === mod.id || t.module === null) : TIERS} go={go} /></Card>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(260px, 1fr) minmax(0, 2fr)", gap: 16 }}>
         <Card title="RAP pack check" aside="Weekly contract RAP">
