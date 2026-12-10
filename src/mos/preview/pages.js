@@ -22,7 +22,7 @@ import ModuleOverview from "./modules";
 import ImprovementPage from "./ideas";
 import AcademyPage from "./academy";
 import OperatingModelPage from "./opmodel";
-import { PeriodBar, usePeriod, PlanActualChart, compareLabel } from "./period";
+import { PeriodBar, usePeriod, PlanActualChart, compareLabel, legend } from "./period";
 import BaselinePage from "./baseline";
 import { useActions, ActionsPage } from "./actions";
 import { PlanCascade, PlannedEfficiency, UnitEconomics, ShiftProductivity } from "./efficiency";
@@ -320,9 +320,9 @@ export function HealthPage({ go }) {
             <ComposedChart data={areas} margin={{ top: 10, right: 10, left: -20 }}>
               <CartesianGrid vertical={false} stroke={T.line} />
               <XAxis dataKey="area" {...axis} /><YAxis domain={[0, 100]} {...axis} />
-              <Tooltip {...chartTip} /><Legend wrapperStyle={{ fontSize: 12 }} />
+              <Tooltip {...chartTip} /><Legend {...legend} />
               {cmp && <Bar dataKey="compare" name={cmp} fill="#D0D0D0" radius={[6, 6, 0, 0]} barSize={18} />}
-              <Bar dataKey="score" name="This period" radius={[6, 6, 0, 0]} barSize={cmp ? 18 : 34}>
+              <Bar dataKey="score" name="This period" fill={T.warn} radius={[6, 6, 0, 0]} barSize={cmp ? 18 : 34}>
                 {areas.map((a) => <Cell key={a.area} fill={a.score >= 75 ? T.good : a.score >= 50 ? T.warn : T.bad} />)}
               </Bar>
               <Line dataKey="baseline" name={`Baseline, ${DIAGNOSTIC.frozen}`} stroke={T.brand} strokeWidth={0} dot={{ r: 5, fill: "#fff", stroke: T.brand, strokeWidth: 2 }} activeDot={false} />

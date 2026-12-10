@@ -48,6 +48,23 @@ export function PeriodBar({ period, onChange }) {
 export const compareLabel = (c) => (c === "previous" ? "Previous period" : c === "last_year" ? "Last year" : null);
 
 const axis = { tick: { fontSize: 11, fill: T.muted }, axisLine: false, tickLine: false };
+// Legend text stays readable even when a series is pale (the forecast).
+export const legend = { wrapperStyle: { fontSize: 12 }, formatter: (v) => <span style={{ color: T.body }}>{v}</span> };
+
+/** Fan out labels of benchmarks that sit close together so their text never overlaps. */
+export function benchLabels(list) {
+  const sorted = [...list].sort((a, b) => b.value - a.value);
+  const span = Math.max(1, Math.abs(sorted[0] ? sorted[0].value : 1));
+  let prev = null;
+  return sorted.map((b) => {
+    let dy = 0;
+    if (prev && Math.abs(prev.value - b.value) / span < 0.12) dy = prev.dy + 13;
+    const out = { ...b, dy };
+    prev = out;
+    return out;
+  });
+}
+
 const tip = { contentStyle: { borderRadius: 10, border: `1px solid ${T.line}`, fontSize: 12 }, cursor: { fill: "rgba(62,39,35,0.04)" } };
 
 /**
@@ -79,30 +96,30 @@ export function PlanActualChart({ rows, better = "up", unit = "", height = 260, 
       )}
       <ResponsiveContainer width="100%" height={height}>
         {view === "values" ? (
-          <ComposedChart data={data} margin={{ top: 10, right: 10, left: -10 }}>
+          <ComposedChart data={data} margin={{ top: 10, right: showBench && benches.length ? 92 : 10, left: -10 }}>
             <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="x" {...axis} /><YAxis {...axis} unit={unit} />
-            <Tooltip {...tip} /><Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="actual" name="Actual" radius={[6, 6, 0, 0]} barSize={24}>
+            <Tooltip {...tip} /><Legend {...legend} />
+            <Bar dataKey="actual" name="Actual" fill={T.shale2} radius={[6, 6, 0, 0]} barSize={24}>
               {data.map((r) => <Cell key={r.x} fill={r.actual == null ? "transparent" : good(r) ? T.good : T.bad} />)}
             </Bar>
-            {hasForecast && <Bar dataKey="forecast" name="Forecast" fill="#E0E0E0" radius={[6, 6, 0, 0]} barSize={24} />}
+            {hasForecast && <Bar dataKey="forecast" name="Forecast" fill="#D6D6D6" radius={[6, 6, 0, 0]} barSize={24} />}
             <Line dataKey="plan" name="Plan" stroke={T.ink} strokeDasharray="5 4" strokeWidth={2} dot={false} />
             {compareName && <Line dataKey="compare" name={compareName} stroke="#A1887F" strokeWidth={2} dot={{ r: 2 }} />}
-            {showBench && benches.map((b) => {
+            {showBench && benchLabels(benches).map((b) => {
               const bt = BENCHMARK_TYPES[b.type];
               return <ReferenceLine key={b.type} y={b.value} stroke={bt.color} strokeDasharray={bt.dash} strokeWidth={1.5} ifOverflow="extendDomain"
-                label={{ value: `${bt.label} ${b.value}${unit}`, position: "insideTopRight", fontSize: 11, fill: bt.color }} />;
+                label={{ value: `${bt.label} ${b.value}${unit}`, position: "right", dy: b.dy, fontSize: 11, fontWeight: 600, fill: bt.color }} />;
             })}
           </ComposedChart>
         ) : (
           <ComposedChart data={data} margin={{ top: 10, right: 10, left: -10 }}>
             <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="x" {...axis} /><YAxis {...axis} unit={unit} />
-            <Tooltip {...tip} /><Legend wrapperStyle={{ fontSize: 12 }} />
+            <Tooltip {...tip} /><Legend {...legend} />
             <ReferenceLine y={0} stroke={T.ink} />
-            <Bar dataKey="variance" name="Variance to plan" radius={[4, 4, 4, 4]} barSize={24}>
+            <Bar dataKey="variance" name="Variance to plan" fill={T.shale2} radius={[4, 4, 4, 4]} barSize={24}>
               {data.map((r) => <Cell key={r.x} fill={r.variance == null ? "transparent" : (better === "up" ? r.variance >= 0 : r.variance <= 0) ? T.good : T.bad} />)}
             </Bar>
-            {hasForecast && <Bar dataKey="forecastVariance" name="Forecast variance" fill="#E0E0E0" radius={[4, 4, 4, 4]} barSize={24} />}
+            {hasForecast && <Bar dataKey="forecastVariance" name="Forecast variance" fill="#D6D6D6" radius={[4, 4, 4, 4]} barSize={24} />}
           </ComposedChart>
         )}
       </ResponsiveContainer>
