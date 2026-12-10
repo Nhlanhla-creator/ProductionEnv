@@ -27,7 +27,7 @@ import DiagnosticPage from "./diagnostic";
 import AtAGlance, { HealthScorecard, HealthHeatMap, BaselineDumbbell, RiskMini } from "./overview";
 import { StrategyPage, StrategyExecutionPage } from "./strategy";
 import { FunctionStageSummary, ForecastHorizon } from "./stages";
-import { ReportDashboards, ExportBar } from "./report";
+import { ReportDashboards, ExportBar, FunctionKpiTargets, PlanKpiMap } from "./report";
 import DrillChart from "./drill";
 import { FundabilityPage, PassportPage } from "./readiness";
 import KpiSetupPage from "./kpiSetup";
@@ -601,12 +601,14 @@ export function ReportPage({ mod, go }) {
 
 // ─── Academy ──────────────────────────────────────────────────────────────────
 
-function KpisPage({ go }) {
+function KpisPage({ go, mod }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <KpiSetupPage go={go} />
-      <Banner title="Benchmarks on your KPIs" sub="OEM figures come from the asset register; your bests are calculated from history; market figures from peers" icon="gauge" />
-      <BenchmarksPage />
+      <PlanKpiMap mod={mod} />
+      {mod && <FunctionKpiTargets key={mod.id} mod={mod} />}
+      <KpiSetupPage key={mod ? mod.id : "all"} go={go} mod={mod} />
+      <Banner title={mod ? `Benchmarks on ${mod.label} KPIs` : "Benchmarks on your KPIs"} sub="OEM figures come from the asset register; your bests are calculated from history; market figures from peers" icon="gauge" />
+      <BenchmarksPage mod={mod} />
     </div>
   );
 }

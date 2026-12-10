@@ -439,8 +439,10 @@ function DataSourcesPage({ go }) {
   );
 }
 
-export function BenchmarksPage() {
-  const rows = Object.entries(BENCHMARKS).flatMap(([key, list]) => list.map((b) => ({ key, ...b, kpi: KPIS.find((k) => k.id === key) })));
+const CHART_BENCH_MODULE = { tonnes_week: "production", savings_month: "supply", health: null };
+export function BenchmarksPage({ mod }) {
+  const all = Object.entries(BENCHMARKS).flatMap(([key, list]) => list.map((b) => ({ key, ...b, kpi: KPIS.find((k) => k.id === key) })));
+  const rows = mod ? all.filter((r) => (r.kpi ? r.kpi.module : CHART_BENCH_MODULE[r.key]) === mod.id) : all;
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <Grid min={230}>
@@ -461,7 +463,8 @@ export function BenchmarksPage() {
           );
         })}
       </Grid>
-      <Card title="Benchmarks in use" aside="Each one shows on the matching KPI card and chart">
+      <Card title="Benchmarks in use" aside={mod ? `${rows.length} on ${mod.label} KPIs` : "Each one shows on the matching KPI card and chart"}>
+        {mod && !rows.length && <div style={{ fontSize: 13, color: T.muted, marginBottom: 8 }}>No benchmarks on {mod.label} KPIs yet. Market benchmarks appear once enough peers report the same KPI.</div>}
         <Table>
           <thead><tr>{["KPI", "Type", "Value", "Source", "Date", "Show"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
           <tbody>{rows.map((r) => {

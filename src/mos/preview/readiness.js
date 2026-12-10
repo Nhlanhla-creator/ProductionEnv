@@ -5,7 +5,8 @@
  */
 import React, { useState } from "react";
 import { CircleCheck, CircleDashed, CircleX, ArrowRight, Landmark, Truck, FileText, ShoppingCart, PieChart, Globe, Gift, BadgeCheck } from "lucide-react";
-import { T, Card, Pill, Banner, PALETTE as P, tint, th, td } from "./ui";
+import { T, Card, Pill, Banner, ModuleTag, PALETTE as P, tint, th, td } from "./ui";
+import { moduleById } from "./data";
 
 const MARK = { met: [CircleCheck, T.good, "Met"], partly: [CircleDashed, T.warn, "Partly"], no: [CircleX, T.bad, "Not met"] };
 const VERDICT = (score) => (score >= 80 ? ["Fundable", T.good, T.goodSoft] : score >= 60 ? ["Nearly", T.warn, T.warnSoft] : ["Not yet", T.bad, T.badSoft]);
@@ -13,42 +14,81 @@ const VERDICT = (score) => (score >= 80 ? ["Fundable", T.good, T.goodSoft] : sco
 // Each check: [what the funder looks for, what they need, where we are, status]
 export const FUNDING = [
   { id: "debt", name: "Term debt", icon: Landmark, color: P.wine, who: "Banks and debt funds", what: "A loan repaid from cash flow over 3 to 7 years", checks: [
-    ["Trading history", "3 years or more", "5 years", "met"], ["Audited financial statements", "2 years", "3 years, unqualified", "met"],
-    ["Debt service cover", "1.3x or better", "1.6x", "met"], ["Debt to equity", "1.5x or lower", "1.3x", "met"],
-    ["Security available", "Unencumbered assets", "70% of the fleet already pledged", "partly"], ["Client concentration", "No client above 60% of revenue", "One client, 100%", "no"]],
+    ["Trading history", "3 years or more", "5 years", "met", "finance"],
+    ["Audited financial statements", "2 years", "3 years, unqualified", "met", "finance"],
+    ["Debt service cover", "1.3x or better", "1.6x", "met", "finance"],
+    ["Debt to equity", "1.5x or lower", "1.3x", "met", "finance"],
+    ["Security available", "Unencumbered assets", "70% of the fleet already pledged", "partly", "finance"],
+    ["Client concentration", "No client above 60% of revenue", "One client, 100%", "no", "commercial"]],
     fix: ["Win a second client or show a long contract with cession of proceeds", "Release security as fleet loans are paid down in 2027"] },
   { id: "asset", name: "Asset finance", icon: Truck, color: P.petrol, who: "Dealer finance, banks, leasing houses", what: "Finance secured on the equipment itself", checks: [
-    ["Asset quality and resale value", "Mainstream makes, under 30 000 hours", "Cat and Komatsu, average 18 000 hours", "met"], ["Deposit", "10 to 20% of the price", "Cash cover 5.5 weeks covers a 15% deposit", "partly"],
-    ["Work for the asset", "Contract covering the term", "Contract to 2028", "met"], ["Maintenance records", "Complete service history", "PM adherence 92%, full records", "met"]],
+    ["Asset quality and resale value", "Mainstream makes, under 30 000 hours", "Cat and Komatsu, average 18 000 hours", "met", "engineering"],
+    ["Deposit", "10 to 20% of the price", "Cash cover 5.5 weeks covers a 15% deposit", "partly", "finance"],
+    ["Work for the asset", "Contract covering the term", "Contract to 2028", "met", "commercial"],
+    ["Maintenance records", "Complete service history", "PM adherence 92%, full records", "met", "engineering"]],
     fix: ["Keep cash cover above 6 weeks before the next fleet purchase"] },
   { id: "invoice", name: "Invoice discounting", icon: FileText, color: P.teal, who: "Banks and trade-finance funds", what: "Cash against approved invoices before the client pays", checks: [
-    ["Creditworthy client", "Investment-grade or listed debtor", "Inyanga Coal, listed", "met"], ["Undisputed invoices", "No disputes over 30 days", "Two invoices disputed", "partly"],
-    ["Debtors days", "Under 60 days", "45 days", "met"], ["Contract allows cession", "Cession of receivables permitted", "Clause 18.3 allows it; client consent to confirm", "partly"]],
+    ["Creditworthy client", "Investment-grade or listed debtor", "Inyanga Coal, listed", "met", "commercial"],
+    ["Undisputed invoices", "No disputes over 30 days", "Two invoices disputed", "partly", "finance"],
+    ["Debtors days", "Under 60 days", "45 days", "met", "finance"],
+    ["Contract allows cession", "Cession of receivables permitted", "Clause 18.3 allows it; client consent to confirm", "partly", "legal"]],
     fix: ["Close the two disputed invoices", "Get the client's written consent to cession"] },
   { id: "po", name: "Purchase-order and contract funding", icon: ShoppingCart, color: P.copper, who: "PO and contract-finance funders", what: "Funding to deliver a confirmed order or contract", checks: [
-    ["Confirmed order from a credible buyer", "Signed PO or contract", "Signed 5-year contract", "met"], ["Gross margin on the work", "20% or more", "21.5%", "met"],
-    ["Capacity to deliver", "Fleet and people in place", "Availability 86%, six vacancies", "partly"], ["Track record on similar work", "At least one completed job", "Two years on this contract", "met"]],
+    ["Confirmed order from a credible buyer", "Signed PO or contract", "Signed 5-year contract", "met", "commercial"],
+    ["Gross margin on the work", "20% or more", "21.5%", "met", "finance"],
+    ["Capacity to deliver", "Fleet and people in place", "Availability 86%, six vacancies", "partly", "production"],
+    ["Track record on similar work", "At least one completed job", "Two years on this contract", "met", "commercial"],
+    ["Supplier terms in place", "Supply agreements cover the order", "Fuel, tyres and parts contracted", "met", "supply"]],
     fix: ["Fill the night-shift vacancies before taking on more volume"] },
   { id: "equity", name: "Equity", icon: PieChart, color: P.plum, who: "Private equity, angel and impact investors", what: "Investment for a share of the business", checks: [
-    ["Growth story", "Clear plan to grow 3x or more", "R412m to R500m plan, second client", "partly"], ["Management depth and governance", "Board, controls, succession", "Governance score 52; no succession plan", "no"],
-    ["Scalable model", "Proven beyond one client", "One client so far", "no"], ["Clean shareholding", "Clear cap table, no disputes", "Clean, two shareholders", "met"],
-    ["Exit route", "Sale or buy-back within 5 to 7 years", "Not yet defined", "partly"]],
+    ["Growth story", "Clear plan to grow 3x or more", "R412m to R500m plan, second client", "partly", "commercial"],
+    ["Management depth and governance", "Board, controls, succession", "Governance score 52; no succession plan", "no", "legal"],
+    ["Scalable model", "Proven beyond one client", "One client so far", "no", "commercial"],
+    ["Clean shareholding", "Clear cap table, no disputes", "Clean, two shareholders", "met", "legal"],
+    ["Exit route", "Sale or buy-back within 5 to 7 years", "Not yet defined", "partly", "finance"],
+    ["Reliable management information", "Monthly numbers from systems, not spreadsheets", "Shift data 91% on time; finance on spreadsheets", "partly", "it"]],
     fix: ["Lift governance to V2 evidence: board charter, risk committee, succession plan", "Win the second client to prove the model scales", "Agree an exit view with shareholders"] },
   { id: "dfi", name: "Development finance", icon: Globe, color: P.sage, who: "DFIs and blended-finance funds", what: "Patient, often cheaper finance for impact", checks: [
-    ["Transformation", "B-BBEE Level 2 or better", "Level 3", "partly"], ["Jobs and local impact", "Measured local jobs", "78% local, 186 jobs", "met"],
-    ["ESG management system", "Policy, register and reporting", "ESG reported quarterly, partly manual", "partly"], ["Bankable plan", "Financial model and strategy", "In Growth Suite", "met"]],
+    ["Transformation", "B-BBEE Level 2 or better", "Level 3", "partly", "esg"],
+    ["Jobs and local impact", "Measured local jobs", "78% local, 186 jobs", "met", "people"],
+    ["ESG management system", "Policy, register and reporting", "ESG reported quarterly, partly manual", "partly", "esg"],
+    ["Bankable plan", "Financial model and strategy", "In Growth Suite", "met", "finance"],
+    ["Safety record", "No fatalities; LTIs tracked", "No LTIs in 18 months", "met", "safety"]],
     fix: ["Reach B-BBEE Level 2 (priority in the ESG strategy)", "Connect the ESG data feeds"] },
   { id: "grant", name: "Grants and support programmes", icon: Gift, color: P.violet, who: "Government, ESD and enterprise programmes", what: "Non-repayable support for a defined project", checks: [
-    ["Eligibility", "SME size and ownership rules", "Qualifies", "met"], ["Project with clear impact", "Jobs, skills or innovation", "Operator academy proposal", "met"], ["Matching funds", "Often 30 to 50% of the project", "Not yet set aside", "partly"]],
+    ["Eligibility", "SME size and ownership rules", "Qualifies", "met", "legal"],
+    ["Project with clear impact", "Jobs, skills or innovation", "Operator academy proposal", "met", "people"],
+    ["Matching funds", "Often 30 to 50% of the project", "Not yet set aside", "partly", "finance"]],
     fix: ["Set aside matching funds in the 2027 budget"] },
 ];
 const scoreOf = (f) => Math.round((f.checks.reduce((n, c) => n + (c[3] === "met" ? 1 : c[3] === "partly" ? 0.5 : 0), 0) / f.checks.length) * 100);
 
-export function FundabilityPage({ go }) {
+/** On a function's view: every check or item that function owns, across all funding types or buyer types. */
+function OwnedBy({ mod, rows, title, intro }) {
+  const open = rows.filter((r) => r.status !== "met").length;
+  return (
+    <Card title={title} aside={`${rows.length} owned · ${open} to fix`} accent={mod.color}>
+      <div style={{ fontSize: 13, color: T.body, marginBottom: 10 }}>{intro}</div>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead><tr>{["Where it counts", "Item", "Where we are", "Result"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{rows.map((r) => { const [I, col, label] = MARK[r.status]; return (
+            <tr key={r.where + r.item}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{r.where}</td><td style={td}>{r.item}</td><td style={td}>{r.now}</td>
+              <td style={td}><span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: col, fontWeight: 700, fontSize: 12, whiteSpace: "nowrap" }}><I size={16} aria-hidden="true" />{label}</span></td></tr>
+          ); })}</tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
+export function FundabilityPage({ mod, go }) {
   const [pick, setPick] = useState(null);
   const f = FUNDING.find((x) => x.id === pick);
+  const owned = mod ? FUNDING.flatMap((x) => x.checks.filter((c) => c[4] === mod.id).map((c) => ({ where: x.name, item: c[0], now: c[2], status: c[3] }))) : [];
   return (
     <div style={{ display: "grid", gap: 16 }}>
+      {mod && <OwnedBy mod={mod} rows={owned} title={`What ${mod.label} owns in fundability`} intro={mod.id === "finance" ? "Finance leads fundability. These are the checks Finance owns directly; the rest sit with the functions shown in each assessment." : `Finance leads fundability, but funders also check things ${mod.label} delivers. These are the checks ${mod.label} owns across every funding type.`} />}
       <Card title="Is the business fundable?" aside="Select a funding type to see its assessment">
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 10 }}>
           {FUNDING.map((x) => {
@@ -79,9 +119,9 @@ export function FundabilityPage({ go }) {
               <Card title="What funders check" aside="Our position against each requirement">
                 <div style={{ overflowX: "auto" }}>
                   <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                    <thead><tr>{["Check", "Funders want", "Where we are", "Result"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-                    <tbody>{f.checks.map(([c, need, now, st]) => { const [I, col, label] = MARK[st]; return (
-                      <tr key={c}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{c}</td><td style={td}>{need}</td><td style={td}>{now}</td>
+                    <thead><tr>{["Check", "Funders want", "Where we are", "Owner", "Result"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+                    <tbody>{f.checks.map(([c, need, now, st, own]) => { const [I, col, label] = MARK[st]; return (
+                      <tr key={c} style={{ background: mod && own === mod.id ? tint(mod.color, "12") : "transparent" }}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{c}</td><td style={td}>{need}</td><td style={td}>{now}</td><td style={td}><ModuleTag module={moduleById(own)} /></td>
                         <td style={td}><span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: col, fontWeight: 700, fontSize: 12, whiteSpace: "nowrap" }}><I size={16} aria-hidden="true" />{label}</span></td></tr>
                     ); })}</tbody>
                   </table>
@@ -104,22 +144,22 @@ export function FundabilityPage({ go }) {
 // ─── Supplier passport ────────────────────────────────────────────────────────
 // [requirement, group, status, evidence level, expiry or note, which buyers require it]
 export const PASSPORT = [
-  ["Company registration (CIPC)", "Legal and registration", "met", "V2", "Current", "all"],
-  ["Central Supplier Database (CSD)", "Legal and registration", "met", "V2", "Current", "all"],
-  ["Tax compliance status (SARS)", "Legal and registration", "met", "V2", "Expires 14 Mar 2027", "all"],
-  ["Bank confirmation letter", "Financial", "met", "V2", "Issued Nov 2026", "all"],
-  ["Audited financial statements", "Financial", "met", "V1", "FY2026 signed", "major"],
-  ["B-BBEE certificate", "Transformation", "met", "V1", "Level 3, expires 30 Jun 2027", "all"],
-  ["COIDA letter of good standing", "Safety and people", "no", "V0", "Expired 30 Nov 2026", "all"],
-  ["Safety file and SHE policy (MHSA)", "Safety and people", "met", "V1", "Reviewed Sep 2026", "mining"],
-  ["ISO 45001 safety management", "Safety and people", "no", "V0", "Not certified", "major"],
-  ["ISO 9001 quality management", "Quality", "partly", "V0", "Gap assessment done", "major"],
-  ["Environmental management plan or ISO 14001", "Environment and ESG", "partly", "V1", "EMPr approved; no ISO 14001", "mining"],
-  ["ESG and sustainability policy", "Environment and ESG", "met", "V0", "Self-declared", "major"],
-  ["Public liability insurance", "Insurance", "met", "V1", "Expires 31 Jan 2027", "all"],
-  ["POPIA compliance", "Governance", "met", "V1", "Information officer registered", "all"],
-  ["Anti-bribery and code of conduct", "Governance", "met", "V0", "Self-declared", "major"],
-  ["Client references", "Track record", "partly", "V3", "One reference; two needed", "major"],
+  ["Company registration (CIPC)", "Legal and registration", "met", "V2", "Current", "all", "legal"],
+  ["Central Supplier Database (CSD)", "Legal and registration", "met", "V2", "Current", "all", "finance"],
+  ["Tax compliance status (SARS)", "Legal and registration", "met", "V2", "Expires 14 Mar 2027", "all", "finance"],
+  ["Bank confirmation letter", "Financial", "met", "V2", "Issued Nov 2026", "all", "finance"],
+  ["Audited financial statements", "Financial", "met", "V1", "FY2026 signed", "major", "finance"],
+  ["B-BBEE certificate", "Transformation", "met", "V1", "Level 3, expires 30 Jun 2027", "all", "esg"],
+  ["COIDA letter of good standing", "Safety and people", "no", "V0", "Expired 30 Nov 2026", "all", "people"],
+  ["Safety file and SHE policy (MHSA)", "Safety and people", "met", "V1", "Reviewed Sep 2026", "mining", "safety"],
+  ["ISO 45001 safety management", "Safety and people", "no", "V0", "Not certified", "major", "safety"],
+  ["ISO 9001 quality management", "Quality", "partly", "V0", "Gap assessment done", "major", "production"],
+  ["Environmental management plan or ISO 14001", "Environment and ESG", "partly", "V1", "EMPr approved; no ISO 14001", "mining", "esg"],
+  ["ESG and sustainability policy", "Environment and ESG", "met", "V0", "Self-declared", "major", "esg"],
+  ["Public liability insurance", "Insurance", "met", "V1", "Expires 31 Jan 2027", "all", "finance"],
+  ["POPIA compliance", "Governance", "met", "V1", "Information officer registered", "all", "it"],
+  ["Anti-bribery and code of conduct", "Governance", "met", "V0", "Self-declared", "major", "legal"],
+  ["Client references", "Track record", "partly", "V3", "One reference; two needed", "major", "commercial"],
 ];
 const TIERS = [
   { id: "all", name: "Registered vendor", detail: "What every corporate checks before a first order" },
@@ -129,27 +169,27 @@ const TIERS = [
 const LEVEL_SHADE = { V0: "#BDBDBD", V1: "#8FC1BB", V2: "#4E9A91", V3: "#2A8077", V4: "#1B5650" };
 
 // Other SMEs on BIG Marketplace mostly ask one thing: will this supplier deliver? That is the BIG Score supplier rating.
-const SME_ITEMS = [
-  ["BIG Score supplier rating", "Rating", "met", "V4", "4.3 of 5 from 11 completed jobs"],
-  ["On-time delivery on BIG jobs", "Rating", "met", "V4", "10 of 11 jobs on time"],
-  ["Quality and rework", "Rating", "met", "V4", "No rework claims in 12 months"],
-  ["Pays its own suppliers on time", "Rating", "partly", "V2", "Average 38 days against 30 promised"],
-  ["Registration and bank details verified", "Trust", "met", "V2", "CIPC and bank letter confirmed at source"],
-  ["Responds to RFQs", "Responsiveness", "partly", "V4", "Median 3 days; buyers on BIG expect 2"],
-  ["Profile complete: services, capacity, areas served", "Profile", "met", "V1", "Updated Nov 2026"],
+export const SME_ITEMS = [
+  ["BIG Score supplier rating", "Rating", "met", "V4", "4.3 of 5 from 11 completed jobs", "commercial"],
+  ["On-time delivery on BIG jobs", "Rating", "met", "V4", "10 of 11 jobs on time", "production"],
+  ["Quality and rework", "Rating", "met", "V4", "No rework claims in 12 months", "production"],
+  ["Pays its own suppliers on time", "Rating", "partly", "V2", "Average 38 days against 30 promised", "finance"],
+  ["Registration and bank details verified", "Trust", "met", "V2", "CIPC and bank letter confirmed at source", "finance"],
+  ["Responds to RFQs", "Responsiveness", "partly", "V4", "Median 3 days; buyers on BIG expect 2", "commercial"],
+  ["Profile complete: services, capacity, areas served", "Profile", "met", "V1", "Updated Nov 2026", "commercial"],
 ];
 // Government and public entities: the bid pack every organ of state checks.
-const GOV_ITEMS = [
-  ["Central Supplier Database (CSD) registration", "Registration", "met", "V2", "Active; bank and directors verified by CSD"],
-  ["Tax compliance status PIN (SARS)", "Registration", "met", "V2", "Compliant; expires 14 Mar 2027"],
-  ["B-BBEE: SANAS-accredited certificate", "Preference points", "met", "V2", "Level 3. Turnover is above R50m, so a sworn affidavit does not apply"],
-  ["Standard bidding documents ready (SBD 1, SBD 4, SBD 6.1)", "Bid pack", "partly", "V1", "Templates filled; directors' declarations of interest to sign"],
-  ["COIDA letter of good standing", "Compliance", "no", "V0", "Expired 30 Nov 2026"],
-  ["Municipal rates and taxes clearance", "Compliance", "no", "V0", "Needed for municipal tenders; not obtained"],
-  ["CIDB grading (construction works only)", "Sector registration", "no", "V0", "Needed for road and earthworks tenders in the growth plan"],
-  ["Audited financial statements, 3 years", "Financial", "met", "V1", "FY2024 to FY2026"],
-  ["Public liability insurance", "Financial", "met", "V1", "Expires 31 Jan 2027"],
-  ["Past public-sector work and references", "Track record", "partly", "V1", "One municipal subcontract; no direct award yet"],
+export const GOV_ITEMS = [
+  ["Central Supplier Database (CSD) registration", "Registration", "met", "V2", "Active; bank and directors verified by CSD", "finance"],
+  ["Tax compliance status PIN (SARS)", "Registration", "met", "V2", "Compliant; expires 14 Mar 2027", "finance"],
+  ["B-BBEE: SANAS-accredited certificate", "Preference points", "met", "V2", "Level 3. Turnover is above R50m, so a sworn affidavit does not apply", "esg"],
+  ["Standard bidding documents ready (SBD 1, SBD 4, SBD 6.1)", "Bid pack", "partly", "V1", "Templates filled; directors' declarations of interest to sign", "legal"],
+  ["COIDA letter of good standing", "Compliance", "no", "V0", "Expired 30 Nov 2026", "people"],
+  ["Municipal rates and taxes clearance", "Compliance", "no", "V0", "Needed for municipal tenders; not obtained", "finance"],
+  ["CIDB grading (construction works only)", "Sector registration", "no", "V0", "Needed for road and earthworks tenders in the growth plan", "legal"],
+  ["Audited financial statements, 3 years", "Financial", "met", "V1", "FY2024 to FY2026", "finance"],
+  ["Public liability insurance", "Financial", "met", "V1", "Expires 31 Jan 2027", "finance"],
+  ["Past public-sector work and references", "Track record", "partly", "V1", "One municipal subcontract; no direct award yet", "commercial"],
 ];
 const AUDIENCES = [
   { id: "corporate", name: "Corporate buyers", asks: "Is this supplier compliant, safe and low risk for us?", color: "#2F7A8C" },
@@ -158,18 +198,19 @@ const AUDIENCES = [
 ];
 const scoreRows = (rows) => Math.round((rows.reduce((n, r) => n + (r[2] === "met" ? 1 : r[2] === "partly" ? 0.5 : 0), 0) / rows.length) * 100);
 
-function RequirementTable({ rows, color }) {
+function RequirementTable({ rows, color, mod }) {
   const groups = [...new Set(rows.map((r) => r[1]))];
   return (
     <div style={{ overflowX: "auto" }}>
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead><tr>{["Requirement", "Status", "Evidence", "Expiry or note"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+        <thead><tr>{["Requirement", "Owner", "Status", "Evidence", "Expiry or note"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
         <tbody>{groups.map((g) => (
           <React.Fragment key={g}>
-            <tr><td colSpan={4} style={{ padding: "10px 10px 4px", fontSize: 12, fontWeight: 800, color }}>{g}</td></tr>
+            <tr><td colSpan={5} style={{ padding: "10px 10px 4px", fontSize: 12, fontWeight: 800, color }}>{g}</td></tr>
             {rows.filter((r) => r[1] === g).map((r) => { const [I, col, label] = MARK[r[2]]; const warn = /Expired|not obtained/.test(r[4]); return (
-              <tr key={r[0]}>
+              <tr key={r[0]} style={{ background: mod && r[r.length - 1] === mod.id ? tint(mod.color, "12") : "transparent" }}>
                 <td style={{ ...td, color: T.ink, fontWeight: 600 }}>{r[0]}</td>
+                <td style={td}><ModuleTag module={moduleById(r[r.length - 1])} /></td>
                 <td style={td}><span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: col, fontWeight: 700, fontSize: 12, whiteSpace: "nowrap" }}><I size={16} aria-hidden="true" />{label}</span></td>
                 <td style={td}><span style={{ fontSize: 11, fontWeight: 700, color: "#fff", background: LEVEL_SHADE[r[3]], borderRadius: 6, padding: "2px 7px" }}>{r[3]}</span></td>
                 <td style={{ ...td, color: warn ? T.bad : T.body, fontWeight: warn ? 700 : 400 }}>{r[4]}</td>
@@ -193,7 +234,7 @@ function FixList({ rows, note }) {
   );
 }
 
-export function PassportPage() {
+export function PassportPage({ mod }) {
   const [aud, setAud] = useState("corporate");
   const [tier, setTier] = useState("major");
   const order = ["all", "mining", "major"];
@@ -204,8 +245,12 @@ export function PassportPage() {
   const score = scoreRows(rows);
   const verdict = score >= 90 ? "Ready" : score >= 70 ? "Nearly ready" : "Not ready yet";
   const pts = (r) => (r[2] === "met" ? 1 : r[2] === "partly" ? 0.5 : 0);
+  const ownerOf = (r) => r[r.length - 1];
+  const owned = mod ? [["Corporate buyers", PASSPORT], ["SMEs on BIG", SME_ITEMS], ["Government", GOV_ITEMS]].flatMap(([where, list]) => list.filter((r) => ownerOf(r) === mod.id).map((r) => ({ where, item: r[0], now: r[4], status: r[2] }))) : [];
   return (
     <div style={{ display: "grid", gap: 16 }}>
+      {mod && (owned.length ? <OwnedBy mod={mod} rows={owned} title={`What ${mod.label} owns in the supplier passport`} intro={`These passport items are ${mod.label}'s to keep current, across all three kinds of buyer.`} />
+        : <Card title={`${mod.label} and the supplier passport`} accent={mod.color}><div style={{ fontSize: 13, color: T.body }}>{mod.label} owns no passport items directly. Its numbers still feed the BIG Score supplier rating that other SMEs see.</div></Card>)}
       <div role="radiogroup" aria-label="Who is buying" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
         {AUDIENCES.map((a) => {
           const sc = scoreRows(a.id === "corporate" ? PASSPORT : rowsFor(a.id)); const on = a.id === aud;
@@ -253,7 +298,7 @@ export function PassportPage() {
         </div>
       )}
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.7fr) minmax(250px, 1fr)", gap: 16, alignItems: "start" }}>
-        <Card title={`What ${A.name.toLowerCase()} check`} aside={`${rows.length} items`}><RequirementTable rows={rows} color={A.color} /></Card>
+        <Card title={`What ${A.name.toLowerCase()} check`} aside={`${rows.length} items`}><RequirementTable rows={rows} color={A.color} mod={mod} /></Card>
         <FixList rows={rows} note={aud === "sme" ? "The supplier rating comes from completed jobs on BIG Marketplace, so it builds with every job delivered." : aud === "gov" ? "Each tender lists its own returnable documents and specific goals; check the tender before submitting." : "Raising evidence from V0 or V1 to V2 (source-verified) makes the passport count with corporate buyers. Verification is scoped separately."} />
       </div>
     </div>

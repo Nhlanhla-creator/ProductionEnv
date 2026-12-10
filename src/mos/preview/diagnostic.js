@@ -11,7 +11,7 @@ import { MODULES, moduleById, HEALTH_CATS, HEALTH_PEERS, KPIS, DIAGNOSTIC } from
 import BaselinePage from "./baseline";
 
 // Sample write-ups per function. [gaps, what went wrong, what we can do, evidence, confidence, status]
-const FINDINGS = {
+export const FINDINGS = {
   finance: [["Margin 11.8% against 16% at baseline", "Debtors at 58 days against 30 in the contract", "No cost per tonne by pit"],
     ["Fuel and parts costs rose faster than the rate review allowed", "Client delays were not claimed, so revenue was lost", "Invoices waited for month-end measurement"],
     ["Weekly cost per tonne by pit, reviewed at the contract RAP", "Agree a payment-terms plan with the client", "Claim every client delay within 7 days"],

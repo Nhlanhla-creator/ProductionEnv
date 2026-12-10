@@ -21,6 +21,7 @@ import { SetupArea, SETUP_PATHS, SetupProvider, useSetup } from "./setup";
 import { rememberMosPage } from "./MosReturnBar";
 import { ActionsProvider, AddActionButton } from "./actions";
 import { InsightPanel } from "./insights";
+import { moduleInsight } from "./insightsByModule";
 import { StrategyProvider } from "./strategy";
 
 // Example questions follow the page and the function in view, so people can see where they are.
@@ -256,7 +257,7 @@ export default function MosPreview() {
         {!isSetup && <AddActionButton source={pageLabel} module={mod?.id} />}
       </div>
       {!isSetup && <PageTabs path={path} go={go} />}
-      {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel path={PAGE_ALIAS[path] || path} /></div>}
+      {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod) || undefined} /></div>}
       {isSetup ? <SetupArea path={path} go={go} /> : <Page mod={mod} go={go} />}
     </div>
     </ScopeContext.Provider>

@@ -8,7 +8,7 @@ import React, { useState } from "react";
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ReferenceLine } from "recharts";
 import { FileDown, FileSpreadsheet, Presentation, Mail, Plus, X, TrendingUp, TrendingDown } from "lucide-react";
 import { T, Card, Pill, StatCard, Sparkline, Icon, Banner, SERIES, tint, th, td } from "./ui";
-import { MODULES, moduleById } from "./data";
+import { MODULES, moduleById, FUNCTION_STRATEGY } from "./data";
 import { legend } from "./period";
 import DrillChart from "./drill";
 
@@ -38,7 +38,7 @@ export const REPORT_KPIS = {
   },
   supply: {
     "Stock and service": [["Stock-outs", "", 3, 0, "down", [6, 5, 5, 4, 3, 3]], ["Stock cover, critical spares", "days", 9, 21, "up", [5, 6, 7, 8, 8, 9]], ["Supplier on-time delivery", "%", 87, 95, "up", [80, 82, 84, 85, 86, 87]]],
-    "Spend and savings": [["Procurement savings, year to date", "R m", 0.7, 0.9, "up", [0.1, 0.2, 0.3, 0.45, 0.6, 0.7]], ["Lead time variance", "days", 4.5, 2, "down", [7, 6.5, 6, 5.5, 5, 4.5]]],
+    "Spend and savings": [["Spend on fuel, tyres and parts, month", "R m", 12.5, 12.0, "down", [13.4, 13.1, 12.9, 12.8, 12.6, 12.5]], ["Procurement savings, year to date", "R m", 0.7, 0.9, "up", [0.1, 0.2, 0.3, 0.45, 0.6, 0.7]], ["Lead time variance", "days", 4.5, 2, "down", [7, 6.5, 6, 5.5, 5, 4.5]]],
     "Supplier risk": [["Top 3 supplier share of spend", "%", 64, 55, "down", [70, 69, 68, 66, 65, 64]], ["Single-source critical items", "", 7, 3, "down", [11, 10, 9, 8, 8, 7]], ["Preferential procurement", "%", 72, 70, "up", [65, 66, 68, 70, 71, 72]]],
   },
   safety: {
@@ -66,6 +66,51 @@ export const REPORT_KPIS = {
     "Security and data": [["Staff with security training", "%", 64, 100, "up", [20, 30, 40, 50, 58, 64]], ["Patching on time", "%", 85, 95, "up", [70, 74, 78, 80, 83, 85]], ["Data-protection requests closed in time", "%", 100, 100, "up", [100, 100, 100, 100, 100, 100]]],
   },
 };
+// The few KPIs each function forecasts and plans, and the levels they cascade through.
+// Everything else is reported, not forecast, so planning stays focused.
+export const PLAN_KPIS = {
+  finance: [["Revenue", ["5 years", "Year", "Month"], "Sets the budget and the bank's view of us"], ["Cost per tonne", ["Year", "Month", "Week"], "The margin lever we control"], ["Cash cover", ["Month", "Week"], "Keeps us able to pay wages and suppliers"]],
+  commercial: [["Order book", ["5 years", "Year", "Quarter"], "How much work is secured"], ["Total pipeline value", ["Year", "Quarter", "Month"], "Where the next contract comes from"]],
+  production: [["Production volume, month", ["Life of mine", "Year", "Month", "Week", "Day", "Shift"], "The volume every other function plans against"], ["Loads per hour", ["Week", "Shift", "Hour"], "The hourly rate that delivers the shift plan"]],
+  engineering: [["Physical availability", ["Year", "Month", "Week", "Shift"], "Machine hours available to Production"], ["PM adherence", ["Month", "Week"], "Planned work that protects availability"]],
+  supply: [["Spend on fuel, tyres and parts, month", ["Year", "Month"], "The biggest variable cost after labour"], ["Stock cover, critical spares", ["Month", "Week"], "Parts on hand for planned work"]],
+  safety: [["Task observations a week", ["Month", "Week", "Shift"], "Leading safety work planned into every shift"], ["Total recordable injury rate", ["Year", "Month"], "The result the plan protects"]],
+  people: [["Head count", ["5 years", "Year", "Month"], "People needed for the volume plan"], ["Operators certified", ["Year", "Quarter", "Month"], "Skills to run the planned fleet"]],
+  esg: [["Diesel emissions per tonne", ["5 years", "Year", "Quarter"], "Follows the volume and fuel plan"], ["CSI spend, % of revenue", ["Year", "Quarter"], "Commitments in the social and labour plan"]],
+  legal: [["Compliance obligations met", ["Year", "Month"], "Renewals and filings due, planned in advance"], ["Contracts and permits expiring in 90 days", ["Quarter", "Month"], "Nothing expires unplanned"]],
+  it: [["Core system uptime", ["Year", "Month"], "Systems the plan depends on"], ["Shift data captured by 08:00", ["Month", "Day"], "Data on time for the morning RAP"]],
+};
+export const isPlanKpi = (moduleId, name) => (PLAN_KPIS[moduleId] || []).some((p) => p[0] === name);
+const LEVELS_ALL = ["Life of mine", "5 years", "Year", "Quarter", "Month", "Week", "Day", "Shift", "Hour"];
+
+/** Company view: which KPIs each function forecasts and plans, and how far down they cascade. */
+export function PlanKpiMap({ mod }) {
+  const mods = mod ? [mod] : MODULES;
+  const total = Object.values(REPORT_KPIS).reduce((n, c) => n + Object.values(c).flat().length, 0);
+  const planned = Object.values(PLAN_KPIS).flat().length;
+  return (
+    <Card title="Which KPIs are forecast and planned" aside={mod ? `${PLAN_KPIS[mod.id].length} of ${Object.values(REPORT_KPIS[mod.id]).flat().length} ${mod.label} KPIs` : `${planned} of ${total} KPIs; the rest are reported only`}>
+      <div style={{ fontSize: 13, color: T.body, lineHeight: 1.5, marginBottom: 12 }}>
+        Forecast and Plan use only the few KPIs that volumes, resources and money hang on, cascaded from the long-term horizon down to the shift or hour.
+        Execute, Review and Report use the full set.
+      </div>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 820 }}>
+          <thead><tr><th style={th}>Function</th><th style={th}>KPI</th><th style={th}>Why it is planned</th>{LEVELS_ALL.map((l) => <th key={l} style={{ ...th, textAlign: "center", fontSize: 11 }}>{l}</th>)}</tr></thead>
+          <tbody>{mods.map((m) => PLAN_KPIS[m.id].map(([k, levels, why], i) => (
+            <tr key={m.id + k}>
+              <td style={{ ...td, fontWeight: 700, color: m.color, whiteSpace: "nowrap" }}>{i === 0 ? (m.short || m.label) : ""}</td>
+              <td style={{ ...td, fontWeight: 600, color: T.ink }}>{k}</td>
+              <td style={{ ...td, fontSize: 12 }}>{why}</td>
+              {LEVELS_ALL.map((l) => <td key={l} style={{ ...td, textAlign: "center" }}>{levels.includes(l) ? <span title={`Planned by ${l.toLowerCase()}`} style={{ display: "inline-block", width: 14, height: 14, borderRadius: 4, background: m.color }} /> : <span style={{ color: "#D0D0D0" }}>·</span>}</td>)}
+            </tr>
+          )))}</tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
 const DRILLS = { production: ["tonnes"], engineering: ["downtime", "availability"], supply: ["spend"] };
 
 const good = (k) => (k[4] === "up" ? k[2] >= k[3] : k[2] <= k[3]);
@@ -240,3 +285,42 @@ export function ReportDashboards({ mod, company }) {
   );
 }
 
+
+/** On a function's KPIs page: its KPI catalogue by category with targets, limits and where each KPI comes from. */
+export function FunctionKpiTargets({ mod }) {
+  const cats = REPORT_KPIS[mod.id];
+  const fromStrategy = new Set((FUNCTION_STRATEGY.find((f) => f.module === mod.id) || { priorities: [] }).priorities.map((p) => p.kpi.toLowerCase()));
+  const [targets, setTargets] = useState({});
+  return (
+    <Card title={`${mod.label} KPIs and targets`} aside="Targets and limits are yours to set; amber is within 5% of target" accent={mod.color}>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead><tr>{["KPI", "Source", "Used in", "Better when", "Now", "Target", "Amber from", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{Object.entries(cats).map(([cat, list], ci) => (
+            <React.Fragment key={cat}>
+              <tr><td colSpan={8} style={{ padding: "10px 10px 4px", fontSize: 12, fontWeight: 800, color: SERIES[ci % SERIES.length] }}>{cat}</td></tr>
+              {list.map((k) => {
+                const t = targets[k[0]] ?? k[3]; const kk = [k[0], k[1], k[2], Number(t), k[4], k[5]]; const st = status(kk);
+                const amber = k[4] === "up" ? +(t * 0.95).toFixed(2) : +(t * 1.05).toFixed(2);
+                const src = fromStrategy.has(k[0].toLowerCase()) ? "Strategy" : "Sector pack";
+                return (
+                  <tr key={k[0]}>
+                    <td style={{ ...td, fontWeight: 600, color: T.ink }}>{k[0]}</td>
+                    <td style={td}><Pill color={src === "Strategy" ? "#fff" : T.body} bg={src === "Strategy" ? mod.color : "#EEEEEE"}>{src}</Pill></td>
+                    <td style={{ ...td, fontSize: 12, whiteSpace: "nowrap", fontWeight: isPlanKpi(mod.id, k[0]) ? 700 : 400, color: isPlanKpi(mod.id, k[0]) ? mod.color : T.muted }}>{isPlanKpi(mod.id, k[0]) ? "Forecast, plan, report" : "Execute and report"}</td>
+                    <td style={td}>{k[4] === "up" ? "Higher" : "Lower"}</td>
+                    <td style={{ ...td, fontWeight: 700, color: T.ink, whiteSpace: "nowrap" }}>{show(k[2], k[1])}</td>
+                    <td style={td}><input aria-label={`Target for ${k[0]}`} type="number" value={t} onChange={(e) => setTargets({ ...targets, [k[0]]: e.target.value })} style={{ width: 80, border: `1px solid ${T.line}`, borderRadius: 7, padding: "4px 6px", fontSize: 13 }} /> <span style={{ fontSize: 12, color: T.muted }}>{k[1]}</span></td>
+                    <td style={{ ...td, whiteSpace: "nowrap" }}>{show(amber, k[1])}</td>
+                    <td style={td}><Pill color={tone[st][0]} bg={tone[st][1]}>{tone[st][2]}</Pill></td>
+                  </tr>
+                );
+              })}
+            </React.Fragment>
+          ))}</tbody>
+        </table>
+      </div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>"Strategy" KPIs come from {mod.label}'s three priorities; the rest come from the sector pack. Add or remove KPIs on the {mod.label} dashboard in Report.</div>
+    </Card>
+  );
+}

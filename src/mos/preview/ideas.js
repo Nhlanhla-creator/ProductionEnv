@@ -66,7 +66,18 @@ const MORE = [
     problem: "HT-07 has failed twice in three weeks on the same pump.", idea: "Replace the pump, hoses and cooler with the OEM rebuild kit, not patch repairs.",
     kpi: "Availability HT-07", baseline: "61%", target: "88%", cost: 310000, raised: "25 Nov", history: [["Idea", "25 Nov"], ["Evaluation", "27 Nov"], ["Implementation", "2 Dec"]] },
 ];
-const SEED_IDEAS = [...SEED.map((i) => ({ ...i, cranfield: CLASS[i.id][0], score: CLASS[i.id][1], ease: CLASS[i.id][2], history: i.history.map(([g, d]) => [RENAME[g] || g, d]) })), ...MORE];
+MORE.push(
+  { id: "CI-048", title: "Invoice weekly on measured tonnes, not monthly", gate: "g2", track: "Opex", module: "finance", owner: "A. Venter", sponsor: "Financial manager", value: 450000, realised: 0, cranfield: "efficiency", score: 6, ease: 8,
+    problem: "Invoices wait for month-end survey, so cash arrives 45 days after the work.", idea: "Agree weekly provisional invoices on weighbridge tonnes, trued up at month-end.",
+    kpi: "Debtors days", baseline: "45", target: "32", cost: 20000, raised: "2 Dec", history: [["Idea", "2 Dec"], ["Evaluation", "9 Dec"]] },
+  { id: "CI-049", title: "Fatigue monitoring trial on night-shift trucks", gate: "g1", track: "Capex", module: "safety", owner: "S. Nkosi", sponsor: "SHEQ officer", value: 300000, realised: 0, cranfield: "highpot", score: 6, ease: 5,
+    problem: "Two night-shift near misses this quarter involved drowsy operators.", idea: "Fit fatigue cameras to four trucks for 3 months and compare alerts with near misses.",
+    kpi: "Night-shift near misses", baseline: "2 a quarter", target: "0", cost: 180000, raised: "5 Dec", history: [["Idea", "5 Dec"]] },
+  { id: "CI-050", title: "Tablet shift capture at both pits", gate: "g3", track: "Capex", module: "it", owner: "J. Smit", sponsor: "Engineering manager", value: 200000, realised: 0, cranfield: "keyop", score: 7, ease: 7,
+    problem: "Paper tally sheets mean 9% of shift data arrives after the 08:00 RAP.", idea: "Supervisors capture loads, hours and delays on rugged tablets that sync at the pit office.",
+    kpi: "Shift data captured by 08:00", baseline: "91%", target: "98%", cost: 95000, raised: "20 Nov", history: [["Idea", "20 Nov"], ["Evaluation", "26 Nov"], ["Implementation", "3 Dec"]] },
+);
+export const SEED_IDEAS = [...SEED.map((i) => ({ ...i, cranfield: CLASS[i.id][0], score: CLASS[i.id][1], ease: CLASS[i.id][2], history: i.history.map(([g, d]) => [RENAME[g] || g, d]) })), ...MORE];
 
 const axis = { tick: { fontSize: 11, fill: T.muted }, axisLine: false, tickLine: false };
 const tip = { contentStyle: { borderRadius: 10, border: `1px solid ${T.line}`, fontSize: 12 }, cursor: { fill: "rgba(62,39,35,0.04)" } };

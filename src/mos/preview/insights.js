@@ -104,8 +104,8 @@ export const INSIGHTS = {
     recommendations: ["Every action is reviewed at the owner's next RAP.", "Close only with evidence checked by someone else."],
   },
   "/mos/improvement": {
-    headline: "R14.7m is in the pipeline: three-quarters of it is two strategic growth bets, and the must-dos need resourcing first.",
-    observations: ["Strategic: R11m in two growth projects (east pit bid, second client).", "Key operational: four must-dos, led by the HT-07 rebuild and the water use licence.", "Efficiency: four quick wins worth R850k a year; the hot-seat change is locked in."],
+    headline: "R15.7m is in the pipeline: most of it is two strategic growth bets, and the must-dos need resourcing first.",
+    observations: ["Strategic: R11m in two growth projects (east pit bid, second client).", "Key operational: five must-dos, led by the HT-07 rebuild, tablet capture and the water use licence.", "Efficiency: five quick wins worth R1.3m a year; the hot-seat change is locked in."],
     complications: ["Most value sits at Idea and Evaluation, so little is cash flowing yet.", "The two growth projects need the same commercial team and leased trucks."],
     recommendations: ["Resource the key operational projects first: we cannot do business without them.", "Pick one strategic bet for 2027 and prove payload monitoring small before scaling.", "Run the prioritisation session with the Cranfield grid before the January board."],
   },
