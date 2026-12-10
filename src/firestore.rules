@@ -1781,6 +1781,68 @@ match /opportunitySubmissions/{submissionId} {
 
    allow update, delete: if false;
   }
+
+  // MOS ERP: one tree per company, mos/{companyId}. companyId is the owner's uid.
+  // Readers match the Growth Suite RAPs today: the owner, company members, and investors,
+  // catalysts and advisors the company has given access. Only admins switch a company on
+  // (root doc: enabled, sectorPack, pilot). Company editors write records once it is on.
+  // Keep the section list in step with src/mos/models/store.js.
+  function mosSection(s) {
+   return s in ['meetings', 'meetingInstances', 'actions', 'kpiDefinitions', 'kpiTargets',
+    'rapPacks', 'ownerOverrides', 'healthBaselines', 'migrations'];
+  }
+  function mosOn(companyId) {
+   let rootPath = /databases/$(database)/documents/mos/$(companyId);
+   return exists(rootPath) && get(rootPath).data.get('enabled', false) == true;
+  }
+  function mosEditor(companyId) {
+   return signedIn() && ownerWrite(companyId) && mosOn(companyId);
+  }
+  function mosStamped(companyId) {
+   return request.resource.data.get('companyId', '') == companyId
+    && request.resource.data.get('updatedBy', '') == request.auth.uid;
+  }
+  // An action is closed only with evidence and the name of the person who checked it.
+  function mosEvidenced() {
+   let d = request.resource.data;
+   return d.get('evidence', []) is list && d.get('evidence', []).size() > 0
+    && d.get('checkedBy', '') is string && d.get('checkedBy', '') != '';
+  }
+  // Migrated actions that were Done before the MOS may stay done without evidence.
+  function mosActionCreate() {
+   let d = request.resource.data;
+   return d.get('byWhen', '') is string && d.get('byWhen', '') != ''
+    && (d.get('status', '') != 'done' || mosEvidenced() || d.get('legacyClosedWithoutEvidence', false) == true);
+  }
+  // The original due date and the legacy flag never change; moves go in revisedDate.
+  function mosActionUpdate() {
+   let d = request.resource.data;
+   let legacyDone = resource.data.get('legacyClosedWithoutEvidence', false) == true
+    && resource.data.get('status', '') == 'done';
+   return d.get('byWhen', '') == resource.data.get('byWhen', '')
+    && d.get('legacyClosedWithoutEvidence', false) == resource.data.get('legacyClosedWithoutEvidence', false)
+    && (d.get('status', '') != 'done' || mosEvidenced() || legacyDone);
+  }
+  match /mos/{companyId} {
+   allow read: if growthSuiteRead(companyId);
+   allow write: if admin();
+   match /{section}/{id} {
+    allow read: if (mosSection(section) || section == 'auditLog') && growthSuiteRead(companyId);
+    // Most sections: editors create, change and remove records.
+    allow create, update: if mosSection(section) && !(section in ['actions', 'migrations'])
+     && mosEditor(companyId) && mosStamped(companyId);
+    allow delete: if mosSection(section) && !(section in ['actions', 'migrations'])
+     && mosEditor(companyId);
+    // Actions are never deleted; they are cancelled.
+    allow create: if section == 'actions' && mosEditor(companyId) && mosStamped(companyId) && mosActionCreate();
+    allow update: if section == 'actions' && mosEditor(companyId) && mosStamped(companyId) && mosActionUpdate();
+    // Migration records and the audit log are written once and never changed.
+    allow create: if section == 'migrations' && mosEditor(companyId) && mosStamped(companyId);
+    allow create: if section == 'auditLog' && mosEditor(companyId)
+     && request.resource.data.get('companyId', '') == companyId
+     && request.resource.data.get('actor', '') == request.auth.uid;
+   }
+  }
   
  
 

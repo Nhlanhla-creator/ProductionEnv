@@ -10,3 +10,5 @@ export * from "./models/actionRegister";
 export * from "./models/rapPack";
 export * from "./models/healthScore";
 export * from "./models/maintenance";
+export * from "./models/store";
+export * from "./models/governanceMigration";

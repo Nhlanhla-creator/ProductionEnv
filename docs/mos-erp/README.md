@@ -85,3 +85,30 @@ CI=true npm test -- src/mos
 4. RAP definitions, pack build, meeting mode and board mode for meeting-room screens, using
    `actionRegister` and `rapPack`.
 5. Company health fed live, using `healthScore`.
+
+## Firestore: `mos/{companyId}`
+
+`companyId` is the owner's uid, the same key used by `digitalTwinTenants` and `governanceCalendar`.
+
+| Path | What | Who writes |
+|---|---|---|
+| `mos/{companyId}` | Company switch: `enabled`, `sectorPack` (`mining` first), `pilot` | Admins only |
+| `mos/{companyId}/meetings`, `meetingInstances`, `kpiDefinitions`, `kpiTargets`, `rapPacks`, `ownerOverrides`, `healthBaselines` | MOS records | Company editors, once the company is switched on |
+| `mos/{companyId}/actions` | Action register | Editors. Never deleted (cancel instead). `byWhen` never changes. `done` needs evidence and `checkedBy` |
+| `mos/{companyId}/migrations` | One record per migration run | Written once |
+| `mos/{companyId}/auditLog` | Change log | Written once, never changed |
+
+Readers are the same as the Growth Suite RAPs today (`growthSuiteRead`): the owner, company
+members, and investors, catalysts and advisors the company has given access.
+
+Every record carries `companyId` and `updatedBy` (the signed-in user); the rules check both.
+All MOS reads and writes go through `src/mos/services/mosStore.js` and its single `mosDb()` handle.
+
+### Switching on the KELE pilot
+
+1. An admin creates `mos/{KELE owner uid}` with `{ enabled: true, sectorPack: "mining", pilot: "KELE" }`.
+2. Signed in as the KELE owner (or an admin), run `runGovernanceMigration(companyId)` once. It copies
+   meetings, instances and actions from `governanceCalendar/{uid}` and leaves the source unchanged.
+   Running it again does nothing.
+3. After migration, link each action's `byWhomName` to a person (the Growth Suite stored names, not users).
+   Actions that were Done before the MOS are kept as done with `legacyClosedWithoutEvidence: true`.
