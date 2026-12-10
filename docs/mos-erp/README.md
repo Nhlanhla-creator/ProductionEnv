@@ -104,10 +104,13 @@ members, and investors, catalysts and advisors the company has given access.
 Every record carries `companyId` and `updatedBy` (the signed-in user); the rules check both.
 All MOS reads and writes go through `src/mos/services/mosStore.js` and its single `mosDb()` handle.
 
-### Switching on the KELE pilot
+### Switching on the pilot (Ocean Blue Mine)
 
-1. An admin creates `mos/{KELE owner uid}` with `{ enabled: true, sectorPack: "mining", pilot: "KELE" }`.
-2. Signed in as the KELE owner (or an admin), run `runGovernanceMigration(companyId)` once. It copies
+The pilot runs on the demo site as **Ocean Blue Mine**, a demo company standing in for the first contract-miner client.
+
+1. An admin creates `mos/{Ocean Blue Mine owner uid}` with `{ enabled: true, sectorPack: "mining", pilot: "Ocean Blue Mine" }`
+   in the Firebase project the demo site uses.
+2. Signed in as the Ocean Blue Mine owner (or an admin), run `runGovernanceMigration(companyId)` once. It copies
    meetings, instances and actions from `governanceCalendar/{uid}` and leaves the source unchanged.
    Running it again does nothing.
 3. After migration, link each action's `byWhomName` to a person (the Growth Suite stored names, not users).

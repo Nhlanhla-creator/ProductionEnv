@@ -19,7 +19,7 @@ const source = {
 };
 
 describe("migrateGovernanceCalendar", () => {
-  const out = migrateGovernanceCalendar(source, { companyId: "kele", migratedBy: "admin1", at: "2026-12-10T10:00:00.000Z" });
+  const out = migrateGovernanceCalendar(source, { companyId: "ocean-blue", migratedBy: "admin1", at: "2026-12-10T10:00:00.000Z" });
 
   test("counts and skips", () => {
     expect(out.summary.migrationId).toBe(MIGRATION_ID);
@@ -62,7 +62,7 @@ describe("migrateGovernanceCalendar", () => {
   });
 
   test("same input gives the same IDs", () => {
-    const again = migrateGovernanceCalendar(source, { companyId: "kele", migratedBy: "admin1", at: "2026-12-11T10:00:00.000Z" });
+    const again = migrateGovernanceCalendar(source, { companyId: "ocean-blue", migratedBy: "admin1", at: "2026-12-11T10:00:00.000Z" });
     expect(again.actions.map((a) => a.id)).toEqual(out.actions.map((a) => a.id));
   });
 
@@ -79,7 +79,7 @@ describe("store helpers", () => {
   test("company switch is off unless explicitly on", () => {
     expect(mosSwitch(null).enabled).toBe(false);
     expect(mosSwitch({ enabled: "yes" }).enabled).toBe(false);
-    expect(mosSwitch({ enabled: true, sectorPack: "mining", pilot: "KELE" })).toEqual({ enabled: true, sectorPack: "mining", pilot: "KELE" });
+    expect(mosSwitch({ enabled: true, sectorPack: "mining", pilot: "Ocean Blue Mine" })).toEqual({ enabled: true, sectorPack: "mining", pilot: "Ocean Blue Mine" });
     expect(mosSwitch({ enabled: true, sectorPack: "farming" }).sectorPack).toBe(null);
   });
 });

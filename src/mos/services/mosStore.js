@@ -15,7 +15,7 @@ export const companyRef = (companyId) => doc(mosDb(), MOS_ROOT, companyId);
 export const sectionRef = (companyId, section) => collection(mosDb(), MOS_ROOT, companyId, section);
 export const recordRef = (companyId, section, id) => doc(mosDb(), MOS_ROOT, companyId, section, id);
 
-/** True only when an admin has switched the company on (the KELE pilot first). */
+/** True only when an admin has switched the company on (Ocean Blue Mine is the pilot). */
 export async function getMosSwitch(companyId) {
   if (!companyId) return mosSwitch(null);
   try {
