@@ -199,7 +199,7 @@ function AgainstStrategy({ go }) {
   );
 }
 
-export default function AtAGlance({ go, byFunction, howItRuns, healthNow, baseline, initial = "health" }) {
+export default function AtAGlance({ go, byFunction, howItRuns, healthNow, initial = "health" }) {
   const s = useStrategy();
   const shared = useActions();
   const [view, setView] = useState(initial);
@@ -212,15 +212,14 @@ export default function AtAGlance({ go, byFunction, howItRuns, healthNow, baseli
     <div style={{ display: "grid", gap: 16 }}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12 }}>
         <StatCard icon={HeartPulse} color={P.teal} label="Company health" value={HEALTH.score} unit="of 100" delta={`+${HEALTH.score - HEALTH.baseline} since baseline`} good spark={HEALTH.trend.map((t) => t.s)} onClick={() => setView("health")} />
-        <StatCard icon={ShieldCheck} color={P.petrol} label="BIG Score" value={DIAGNOSTIC.bigScore.score} unit="of 100" delta="Mostly V1 evidence" onClick={() => setView("baseline")} />
+        <StatCard icon={ShieldCheck} color={P.petrol} label="BIG Score" value={DIAGNOSTIC.bigScore.score} unit="of 100" delta="Mostly V1 evidence" onClick={() => go("/mos/diagnostic")} />
         <StatCard icon={Target} color={P.copper} label="Goals on track" value={onTrack} unit={`of ${s.goals.length}`} delta={`${redPriorities} priorities off track`} good={redPriorities === 0} onClick={() => go("/mos/strategy")} />
         <StatCard icon={Coins} color={P.wine} label="Contract margin" value={`${margin.actual}%`} unit={`plan ${margin.plan}%`} delta={`${(margin.actual - margin.plan).toFixed(1)} pts to plan`} good={false} spark={margin.spark} onClick={() => go("/mos/report")} />
         <StatCard icon={TriangleAlert} color={P.sienna} label="High risks" value={highRisks} unit="rated 12+" delta={`${RISKS.filter((r) => r.trend === "up").length} rising`} good={false} onClick={() => go("/mos/risk")} />
         <StatCard icon={ListChecks} color={P.plum} label="Overdue actions" value={overdue} unit="company-wide" delta={overdue ? "Raise at the next RAP" : "None overdue"} good={!overdue} onClick={() => go("/mos/review")} />
       </div>
-      <ViewSwitch views={[{ id: "health", label: "Health against the baseline" }, { id: "baseline", label: "The diagnostic baseline" }, { id: "strategy", label: "Against the strategy" }, { id: "functions", label: "By function" }, { id: "runs", label: "How the business runs" }]} active={view} onPick={setView} />
+      <ViewSwitch views={[{ id: "health", label: "Health against the baseline" }, { id: "strategy", label: "Against the strategy" }, { id: "functions", label: "By function" }, { id: "runs", label: "How the business runs" }]} active={view} onPick={setView} />
       {view === "health" && healthNow}
-      {view === "baseline" && baseline}
       {view === "strategy" && <AgainstStrategy go={go} />}
       {view === "functions" && byFunction}
       {view === "runs" && howItRuns}

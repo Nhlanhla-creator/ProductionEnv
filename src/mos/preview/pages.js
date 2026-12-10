@@ -23,7 +23,7 @@ import ImprovementPage from "./ideas";
 import AcademyPage from "./academy";
 import OperatingModelPage from "./opmodel";
 import { PeriodBar, usePeriod, PlanActualChart, compareLabel, legend } from "./period";
-import BaselinePage from "./baseline";
+import DiagnosticPage from "./diagnostic";
 import AtAGlance, { HealthScorecard, HealthHeatMap, BaselineDumbbell, RiskMini } from "./overview";
 import { StrategyPage, StrategyExecutionPage } from "./strategy";
 import { FunctionStageSummary, ForecastHorizon } from "./stages";
@@ -159,7 +159,7 @@ export function Overview({ mod, go, initial }) {
       </Card>
     </div>
   );
-  return <AtAGlance go={go} byFunction={byFunction} howItRuns={howItRuns} healthNow={<HealthPage go={go} />} baseline={<BaselinePage go={go} />} initial={initial} />;
+  return <AtAGlance go={go} byFunction={byFunction} howItRuns={howItRuns} healthNow={<HealthPage go={go} />} initial={initial} />;
 }
 
 function Insights() {
@@ -214,7 +214,7 @@ export function HealthPage({ go }) {
             {cmp && <Pill color={T.good} bg={T.goodSoft}>+{HEALTH.score - Math.round(HEALTH.score * factor)} vs {cmp.toLowerCase()}</Pill>}
           </div>
           <Note>Coverage shows how much of the score comes from measured data rather than self-assessment. The baseline comes from the BIG diagnostic frozen on {DIAGNOSTIC.frozen}.{" "}
-            <button onClick={() => go("/mos/baseline")} style={{ border: "none", background: "none", padding: 0, color: T.brand, fontWeight: 600, cursor: "pointer", fontSize: 12, textDecoration: "underline" }}>See the baseline</button></Note>
+            <button onClick={() => go("/mos/diagnostic")} style={{ border: "none", background: "none", padding: 0, color: T.brand, fontWeight: 600, cursor: "pointer", fontSize: 12, textDecoration: "underline" }}>Open the diagnostic</button></Note>
         </Card>
         <Card title="Health by area" aside="75 and above is healthy, below 50 is at risk">
           <ResponsiveContainer width="100%" height={260}>
@@ -616,7 +616,8 @@ export const PAGES = {
   "/mos/strategy": StrategyPage,
   "/mos/operating-model": OperatingModelPage,
   "/mos/strategy-execution": StrategyExecutionPage,
-  "/mos/baseline": (props) => <Overview {...props} initial="baseline" />,
+  "/mos/diagnostic": DiagnosticPage,
+  "/mos/baseline": DiagnosticPage,
   "/mos/health": (props) => <Overview {...props} initial="health" />,
   "/mos/fundability": FundabilityPage,
   "/mos/passport": PassportPage,

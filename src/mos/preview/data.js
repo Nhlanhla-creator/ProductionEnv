@@ -43,6 +43,7 @@ export const BUCKETS = [
   { id: "overview", label: "Overview", question: "Where do we stand against our baseline, our strategy and our risks?", icon: "grid",
     pages: [
       { path: "/mos", label: "At a glance" },
+      { path: "/mos/diagnostic", label: "Diagnostic" },
       { path: "/mos/fundability", label: "Fundability" },
       { path: "/mos/passport", label: "Supplier passport" },
       { path: "/mos/risk", label: "Risk" },
@@ -68,7 +69,7 @@ export const BUCKETS = [
     pages: [{ path: "/mos/academy", label: "Academy" }] },
 ];
 // Old addresses that now live inside another page. bucketOfPath also finds Setup (defined further down).
-export const PAGE_ALIAS = { "/mos/baseline": "/mos", "/mos/health": "/mos", "/mos/actions": "/mos/review", "/mos/meetings": "/mos/review", "/mos/setup/kpis": "/mos/kpis", "/mos/setup/meetings": "/mos/review", "/mos/setup/benchmarks": "/mos/kpis" };
+export const PAGE_ALIAS = { "/mos/baseline": "/mos/diagnostic", "/mos/health": "/mos", "/mos/actions": "/mos/review", "/mos/meetings": "/mos/review", "/mos/setup/kpis": "/mos/kpis", "/mos/setup/meetings": "/mos/review", "/mos/setup/benchmarks": "/mos/kpis" };
 export const bucketOfPath = (path) => { const p = PAGE_ALIAS[path] || path; return [...BUCKETS, SETUP].find((b) => b.pages.some((x) => x.path === p)) || null; };
 
 // ─── Strategy ─────────────────────────────────────────────────────────────────

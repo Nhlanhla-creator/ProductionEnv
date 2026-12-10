@@ -43,6 +43,7 @@ const MOS_MENU_ITEM = {
       id: "mos-overview-group", label: "Overview", route: "/mos", hasSubmenu: true,
       subItems: [
         { id: "mos-overview", label: "At a glance", route: "/mos" },
+        { id: "mos-diagnostic", label: "Diagnostic", route: "/mos/diagnostic" },
         { id: "mos-fundability", label: "Fundability", route: "/mos/fundability" },
         { id: "mos-passport", label: "Supplier passport", route: "/mos/passport" },
         { id: "mos-risk", label: "Risk", route: "/mos/risk" },

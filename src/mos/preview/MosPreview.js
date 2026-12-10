@@ -26,7 +26,7 @@ import { StrategyProvider } from "./strategy";
 // Example questions follow the page and the function in view, so people can see where they are.
 const ASK = {
   "/mos": ["What has changed most since the baseline?", "Which function is furthest behind its goals?", "What should the board focus on this month?"],
-  "/mos/baseline": ["Which baseline gaps have we closed so far?", "Where is our BIG Score evidence weakest?", "What would move us from V1 to V2 verification?"],
+  "/mos/diagnostic": ["What went wrong in Engineering, and what do we do?", "Which findings are still in draft?", "Where is our BIG Score evidence weakest?"],
   "/mos/health": ["Why is fleet health still below 75?", "Which areas fell since last quarter?", "How do we compare with other contract miners?"],
   "/mos/fundability": ["Which funding can we get today, and how much?", "What stops us getting a bank loan?", "What would make us ready for equity?"],
   "/mos/passport": ["Which passport documents expire next?", "What do we need to supply a mining major?", "Which items are only self-declared?"],
