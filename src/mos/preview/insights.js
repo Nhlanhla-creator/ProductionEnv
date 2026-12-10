@@ -1,0 +1,132 @@
+/**
+ * Analysis and insights: every page explains what its numbers are telling us, in the same
+ * shape everywhere: what it tells us, observations, complications, recommendations.
+ */
+import React, { useState } from "react";
+import { Lightbulb, Eye, TriangleAlert, ArrowRightCircle, ChevronDown } from "lucide-react";
+import { T } from "./ui";
+
+export const INSIGHTS = {
+  "/mos": {
+    headline: "The plan is slipping in haulage, and it is starting to show in margin.",
+    observations: ["Tonnes are 7% behind plan this week and behind in 4 of the last 5 weeks.", "Availability is 86.2% against 88%; one truck, HT-07, accounts for most of the gap.", "Safety leading indicators are on track; no LTIs this month."],
+    complications: ["Two of the four overdue actions have slipped twice, so the RAPs are not closing the loop.", "Night-shift operator gaps and HT-07 hit the same shifts, so the losses stack up."],
+    recommendations: ["Make HT-07's pump failure a root-cause action at Monday's contract RAP.", "Ask People for a relief-operator pool before the rain season.", "Escalate the two twice-slipped actions to the monthly executive RAP."],
+  },
+  "/mos/strategy": {
+    headline: "Most goals are on track; growth and the workforce are the ones to watch.",
+    observations: ["Revenue is at 82% of the R500m ambition with four years to go.", "Staff turnover at 11% is above the 8% goal.", "Safety and fleet goals are within reach."],
+    complications: ["Growth needs a second client, but bids depend on people we are already short of.", "Margin is below 16%, which limits money for growth."],
+    recommendations: ["Set a 2027 growth milestone: one new bid a quarter.", "Link the workforce goal to the growth plan: who do we need for a second site?", "Review the roadmap each quarter at the board RAP."],
+  },
+  "/mos/operating-model": {
+    headline: "We earn on tonnes moved, but most of our cost is fixed, so lost hours hurt margin directly.",
+    observations: ["Coal and overburden haulage bring in 87% of revenue.", "Fixed costs (fleet finance, salaries) are 58% of total cost.", "The client pays in 45 days on average against 30 in the contract."],
+    complications: ["When tonnes drop, revenue falls but most cost stays, so margin falls faster.", "Slow payment ties up about R12m of cash."],
+    recommendations: ["Protect hours first: availability and operator coverage are the biggest margin levers.", "Agree a payment-terms plan with the client at the next monthly meeting.", "Look at leasing versus owning for the next fleet replacement."],
+  },
+  "/mos/strategy-execution": {
+    headline: "Every goal has a KPI and an owner, but three KPIs are red and need actions.",
+    observations: ["16 objectives are linked to 8 goals across all seven modules.", "Red: tonnes vs plan, stock-outs, cost per tonne and staff turnover."],
+    complications: ["Stock-outs and turnover both feed the tonnes problem, so fixing tonnes alone will not hold."],
+    recommendations: ["Raise actions for each red KPI from this page.", "Review this cascade at the monthly executive RAP."],
+  },
+  "/mos/health": {
+    headline: "Health is improving but still in the watch band, held back by fleet and governance.",
+    observations: ["Score is 72, up 11 points since July.", "Safety (88) and Client (79) are healthy; Fleet (64) and Governance (66) are lowest.", "Coverage is 78%, so the score is mostly measured, not guessed."],
+    complications: ["Governance is low because actions slip, which also slows the fleet fixes."],
+    recommendations: ["Target Fleet and Governance to reach 75 by March.", "Raise coverage to 90% by connecting the downtime capture."],
+  },
+  "/mos/risk": {
+    headline: "The biggest risks sit outside the pit: coal demand and finance costs.",
+    observations: ["Three business-level risks rate 12 or more: coal demand, interest rates and rail limits.", "Truck failures (R1) are the highest operational risk at 16 and rising."],
+    complications: ["Coal demand risk could cut volumes at the same time as finance costs rise.", "Seven risks are rising, two of them people risks."],
+    recommendations: ["Diversify: the construction growth goal also reduces coal-demand risk.", "Fix truck reliability before the rain season.", "Start wage talks early to reduce strike risk."],
+  },
+  "/mos/forecast": {
+    headline: "The year is achievable except in February and November, and haul trucks are short.",
+    observations: ["Forecast is 98.7% of contract volume for the year.", "Haul trucks are 350 hours a month short of what the plan needs.", "The plan earns R3.62 a tonne; every R1 of extra cost per tonne takes 28% of the margin."],
+    complications: ["The shortfall lands in the rain season, when catching up is hardest."],
+    recommendations: ["Decide on leasing two trucks for the rain season by end January.", "Build the excavator rebuild into November's plan now."],
+  },
+  "/mos/plan": {
+    headline: "Tomorrow's line-up has two gaps that will cost about 1 600 tonnes if not fixed.",
+    observations: ["HT-07 is in the workshop; HT-09 has no night operator.", "Seven of the eight efficiency drivers the plan depends on are below plan.", "Three blasts are planned this week."],
+    complications: ["Without HT-09 at night, two excavators will wait for trucks."],
+    recommendations: ["Fill HT-09 from the relief pool or move an operator from day shift.", "Confirm HT-07's return time before the 17:30 handover."],
+  },
+  "/mos/execute": {
+    headline: "Most lost time today is breakdowns and standby, not slow operating.",
+    observations: ["HT-07 lost the whole shift to a breakdown.", "HT-09 stood for 3.6 hours with no operator.", "Productive time on running machines is 76%."],
+    complications: ["Standby for no operator counts against us, not the client, so it cannot be claimed."],
+    recommendations: ["Log HT-07 as a repeat failure for root-cause analysis.", "Track operator coverage as an input KPI at the daily RAP."],
+  },
+  "/mos/review": {
+    headline: "The RAPs are meeting on time, but actions are slipping and attendance in two functions is low.",
+    observations: ["7 tiered meetings with 36 open actions.", "Two actions have slipped twice.", "Finance and Supply attend fewer than 75% of the RAPs they should."],
+    complications: ["Low attendance means hand-overs (parts, costs) are agreed without the people who deliver them."],
+    recommendations: ["Escalate twice-slipped actions to the next tier.", "Make attendance and punctuality a KPI for every function.", "Send the pack 24 hours before, every time."],
+  },
+  "/mos/report": {
+    headline: "Tonnes are below plan in 4 of the last 5 weeks; most lost hours are our own and cannot be claimed.",
+    observations: ["Hydraulics and no-operator delays are 53% of lost hours.", "Client-caused delays (12 h) are claimable.", "Margin is 1.8 points below plan; lower tonnes explain 1.1 points."],
+    complications: ["The forecast for the next three weeks stays below plan unless availability recovers."],
+    recommendations: ["Claim the 12 client hours this week.", "Focus the improvement team on hydraulics.", "Report the recovery plan to the client with the SLA scorecard."],
+  },
+  "/mos/actions": {
+    headline: "One register for every action, wherever it was raised.",
+    observations: ["Actions come from RAPs, risks, ideas, KPIs and setup.", "Four are overdue; two have slipped twice."],
+    complications: ["Actions raised outside meetings are easy to forget unless they land in a RAP."],
+    recommendations: ["Every action is reviewed at the owner's next RAP.", "Close only with evidence checked by someone else."],
+  },
+  "/mos/improvement": {
+    headline: "R8.1m of value is in the pipeline, but most of it is still waiting at assessment.",
+    observations: ["One idea is proven, worth R410k a year.", "The R6.2m growth idea is still being assessed."],
+    complications: ["Ideas stall between assessed and trial because nobody owns the trial."],
+    recommendations: ["Give every idea in trial a named owner and an end date.", "Track benefits monthly against a baseline, signed off by Finance."],
+  },
+  "/mos/academy": {
+    headline: "Your team has access to every BIG course; start with the MOS basics.",
+    observations: ["3 of 12 supervisors have finished Running a RAP.", "Financial literacy is the most requested course."],
+    complications: ["Courses compete with shift time, so short modules work best."],
+    recommendations: ["Assign Running a RAP to every supervisor this quarter.", "Use the 15-minute modules at shift start."],
+  },
+};
+
+const ROWS = [
+  { key: "observations", label: "Observations", icon: Eye },
+  { key: "complications", label: "Complications", icon: TriangleAlert },
+  { key: "recommendations", label: "Recommendations", icon: ArrowRightCircle },
+];
+
+export function InsightPanel({ path, insight, defaultOpen = true }) {
+  const data = insight || INSIGHTS[path];
+  const [open, setOpen] = useState(defaultOpen);
+  if (!data) return null;
+  return (
+    <section aria-label="Analysis and insights" style={{ background: "#fff", border: `1px solid ${T.line}`, borderLeft: `5px solid ${T.brand}`, borderRadius: 14, overflow: "hidden" }}>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, textAlign: "left", background: T.cream, border: "none", padding: "14px 18px", cursor: "pointer" }}>
+        <Lightbulb size={20} color={T.brand} aria-hidden="true" />
+        <span style={{ flex: 1 }}>
+          <span style={{ display: "block", fontSize: 12, color: T.muted }}>What this is telling us</span>
+          <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: T.ink }}>{data.headline}</span>
+        </span>
+        <ChevronDown size={18} color={T.muted} aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : "none" }} />
+      </button>
+      {open && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 0 }}>
+          {ROWS.map(({ key, label, icon: I }, i) => (
+            <div key={key} style={{ padding: "14px 18px", borderLeft: i ? `1px solid ${T.line}` : "none", borderTop: `1px solid ${T.line}` }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, color: key === "recommendations" ? T.good : key === "complications" ? T.warn : T.ink, fontSize: 13, marginBottom: 8 }}>
+                <I size={16} aria-hidden="true" /> {label}
+              </div>
+              <ul style={{ margin: 0, paddingLeft: 18, color: T.body, fontSize: 13, lineHeight: 1.55 }}>
+                {data[key].map((x) => <li key={x}>{x}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}

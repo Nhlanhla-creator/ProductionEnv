@@ -7,8 +7,10 @@ import { CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download
 import { T, Card, Grid, Pill, ModuleTag, Progress, Icon, BuildsOn, th, td } from "./ui";
 import {
   SETUP, SETUP_STEPS, COMPANY, SITES, CONTRACT, DOWNTIME_CODES, EQUIPMENT_GROUPS, ASSETS, SHIFT_PATTERN, ROLES,
-  KPI_SETUP, MEETING_SETUP, SEVEN_PS, DATA_SOURCES, moduleById,
+  MEETING_SETUP, SEVEN_PS, DATA_SOURCES, moduleById,
 } from "./data";
+import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
+import KpiSetupPage from "./kpiSetup";
 
 const Table = ({ children }) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse" }}>{children}</table></div>;
 const Note = ({ children }) => <div style={{ fontSize: 12, color: T.muted, marginTop: 10, lineHeight: 1.5 }}>{children}</div>;
@@ -37,7 +39,7 @@ function Checklist({ go }) {
       <section style={{ background: T.shale, color: "#fff", borderRadius: 14, padding: 20, display: "grid", gridTemplateColumns: "1fr auto", gap: 16, alignItems: "center" }}>
         <div>
           <div style={{ fontSize: 20, fontWeight: 700 }}>{done} of {SETUP_STEPS.length} setup steps done</div>
-          <div style={{ fontSize: 13, color: "#C9D3D8", margin: "4px 0 12px" }}>Next: {next.title.toLowerCase()}, about {next.minutes} minutes, led by the {next.owner.toLowerCase()}.</div>
+          <div style={{ fontSize: 13, color: "#E0E0E0", margin: "4px 0 12px" }}>Next: {next.title.toLowerCase()}, about {next.minutes} minutes, led by the {next.owner.toLowerCase()}.</div>
           <div style={{ maxWidth: 460 }}><Progress value={pct} color={T.hivis} height={10} /></div>
         </div>
         <button onClick={() => go(next.path)} style={{ background: T.hivis, color: T.ink, border: "none", borderRadius: 10, padding: "10px 16px", fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
@@ -73,7 +75,7 @@ function Tree({ nodes, depth = 0 }) {
   return nodes.map((n) => (
     <div key={`${depth}-${n.name}`}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", marginLeft: depth * 26, borderLeft: depth ? `2px solid ${T.line}` : "none" }}>
-        <span style={{ width: 28, height: 28, borderRadius: 8, display: "grid", placeItems: "center", background: depth === 0 ? T.shale : depth === 1 ? T.hivisSoft : "#EEF1F2" }}>
+        <span style={{ width: 28, height: 28, borderRadius: 8, display: "grid", placeItems: "center", background: depth === 0 ? T.shale : depth === 1 ? T.hivisSoft : "#F2F2F2" }}>
           <MapPin size={15} color={depth === 0 ? "#fff" : T.ink} aria-hidden="true" />
         </span>
         <span style={{ fontWeight: depth < 2 ? 700 : 500, color: T.ink, fontSize: 14 }}>{n.name}</span>
@@ -95,17 +97,20 @@ function CompanyPage({ go }) {
           ))}
           <div style={{ marginTop: 12 }}><GhostButton icon={PenLine}>Edit details</GhostButton></div>
         </Card>
-        <Card title="Sites and structure" aside="Everything else hangs off this tree">
+        <Card title="Sites list" aside="The same structure as a list">
           <Tree nodes={SITES} />
           <div style={{ marginTop: 12 }}><GhostButton icon={Plus}>Add site or area</GhostButton></div>
         </Card>
       </Grid>
+      <Card title="Structure diagram" aside="Everything else hangs off this structure">
+        <DiagramTree initial={STRUCTURE_NODES} editable />
+      </Card>
     </div>
   );
 }
 
 function ContractsPage({ go }) {
-  const ownerColor = { Contractor: [T.shale, "#E6ECEF"], Client: [T.warn, T.warnSoft], "Force majeure": [T.muted, "#EEF1F2"] };
+  const ownerColor = { Contractor: [T.shale, "#EEEEEE"], Client: [T.warn, T.warnSoft], "Force majeure": [T.muted, "#F2F2F2"] };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Strategy & Execution: Operating Model", "/Strategy"]]} />
@@ -148,7 +153,7 @@ function ContractsPage({ go }) {
 }
 
 function AssetsPage({ go }) {
-  const owned = { Owned: [T.shale, "#E6ECEF"], Leased: [T.warn, T.warnSoft], Rented: ["#8E5BA8", "#F1E9F5"] };
+  const owned = { Owned: [T.shale, "#EEEEEE"], Leased: [T.warn, T.warnSoft], Rented: ["#8E5BA8", "#F1E9F5"] };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Asset setup", "/digital-twin/setup/asset-setup"]]} />
@@ -177,7 +182,7 @@ function AssetsPage({ go }) {
 }
 
 function TeamsPage({ go }) {
-  const onColor = { Day: [T.ink, T.hivisSoft], Night: ["#fff", T.shale], Off: [T.muted, "#EEF1F2"] };
+  const onColor = { Day: [T.ink, T.hivisSoft], Night: ["#fff", T.shale], Off: [T.muted, "#F2F2F2"] };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Team setup", "/digital-twin/setup/shifts"]]} />
@@ -230,19 +235,22 @@ function PeoplePage({ go }) {
         </Table>
         <Note>People only see what their role allows. Investors, catalysts and advisors see only what the company shares with them.</Note>
       </Card>
+      <Card title="Org chart" aside="Drag people or teams to change who they report to">
+        <DiagramTree initial={ORG_NODES} editable />
+      </Card>
     </div>
   );
 }
 
 function SectorPackPage({ go }) {
-  const bucketColor = { "Engineering delay": T.bad, "Operational delay": T.hivis, Standby: "#A9B7BE" };
+  const bucketColor = { "Engineering delay": T.bad, "Operational delay": T.hivis, Standby: "#BDBDBD" };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Downtime master codes", "/digital-twin/operations/downtime"], ["Asset setup: equipment groups", "/digital-twin/setup/asset-setup"]]} />
       <Grid min={180}>
         {[["Mining", "In use", true, "excavator"], ["Construction", "Coming next", false, "dozer"], ["Manufacturing", "Planned", false, "building"]].map(([name, state, on, icon]) => (
           <div key={name} style={{ border: `2px solid ${on ? T.hivis : T.line}`, background: on ? T.hivisSoft : "#fff", borderRadius: 14, padding: 16 }}>
-            <span style={{ width: 40, height: 40, borderRadius: 10, display: "grid", placeItems: "center", background: on ? T.hivis : "#EEF1F2", marginBottom: 10 }}><Icon name={icon} size={20} color={T.ink} /></span>
+            <span style={{ width: 40, height: 40, borderRadius: 10, display: "grid", placeItems: "center", background: on ? T.hivis : "#F2F2F2", marginBottom: 10 }}><Icon name={icon} size={20} color={T.ink} /></span>
             <div style={{ fontWeight: 700, color: T.ink, fontSize: 16 }}>{name}</div>
             <div style={{ fontSize: 12, color: on ? T.ink : T.muted }}>{state}</div>
           </div>
@@ -250,7 +258,7 @@ function SectorPackPage({ go }) {
       </Grid>
       <Card title="Equipment groups" aside="From the mining pack; add or rename your own">
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {EQUIPMENT_GROUPS.map((g) => <Pill key={g} color={T.ink} bg="#EEF1F2" style={{ fontSize: 13, padding: "6px 12px" }}>{g}</Pill>)}
+          {EQUIPMENT_GROUPS.map((g) => <Pill key={g} color={T.ink} bg="#F2F2F2" style={{ fontSize: 13, padding: "6px 12px" }}>{g}</Pill>)}
           <GhostButton icon={Plus}>Add group</GhostButton>
         </div>
       </Card>
@@ -269,29 +277,6 @@ function SectorPackPage({ go }) {
   );
 }
 
-function KpiSetupPage({ go }) {
-  return (
-    <div style={{ display: "grid", gap: 16 }}>
-      <BuildsOn go={go} items={[["Financial Performance", "/FinancialPerformance"], ["People Performance", "/People"], ["Commercial Performance", "/MarketingSales"]]} />
-      <Card title="KPIs and targets" aside="Green at or better than target; amber inside the band; red outside it">
-        <div style={{ marginBottom: 14 }}><GhostButton icon={Plus}>Add KPI from library</GhostButton></div>
-        <Table>
-          <thead><tr>{["KPI", "Module", "Type", "Target", "Amber band", "Measured"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{KPI_SETUP.map((k) => (
-            <tr key={k.kpi}>
-              <td style={{ ...td, fontWeight: 700, color: T.ink }}>{k.kpi}</td>
-              <td style={td}><ModuleTag module={moduleById(k.module)} /></td>
-              <td style={td}><Pill color={k.kind === "input" ? T.shale : T.brand} bg={k.kind === "input" ? "#E6ECEF" : "#EFE7E3"}>{k.kind === "input" ? "Input" : "Output"}</Pill></td>
-              <td style={td}>{k.target}</td><td style={td}>{k.amber}</td><td style={td}>Every {k.freq.toLowerCase()}</td>
-            </tr>
-          ))}</tbody>
-        </Table>
-        <Note>Each module needs at least two input and two output KPIs, so its RAP pack stays balanced. Ratios are always recalculated from their parts, never averaged.</Note>
-      </Card>
-    </div>
-  );
-}
-
 function MeetingsSetupPage({ go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -305,7 +290,7 @@ function MeetingsSetupPage({ go }) {
             return (
               <tr key={m.name}>
                 <td style={td}><span style={{ display: "inline-grid", placeItems: "center", width: 28, height: 28, borderRadius: 8, background: T.shale, color: "#fff", fontWeight: 700, fontSize: 11, marginRight: 8 }}>T{m.tier}</span><strong style={{ color: T.ink }}>{m.name}</strong></td>
-                {m.ps.map((ok, i) => <td key={i} style={{ ...td, textAlign: "center" }}>{ok ? <CircleCheck size={18} color={T.good} aria-label="Set" /> : <Circle size={18} color="#C5CED2" aria-label="Not set" />}</td>)}
+                {m.ps.map((ok, i) => <td key={i} style={{ ...td, textAlign: "center" }}>{ok ? <CircleCheck size={18} color={T.good} aria-label="Set" /> : <Circle size={18} color="#D0D0D0" aria-label="Not set" />}</td>)}
                 <td style={td}><Pill color={ready ? T.good : T.warn} bg={ready ? T.goodSoft : T.warnSoft}>{ready ? "Ready" : "Incomplete"}</Pill></td>
               </tr>
             );
@@ -317,7 +302,7 @@ function MeetingsSetupPage({ go }) {
 }
 
 function DataSourcesPage({ go }) {
-  const st = { connected: [T.good, T.goodSoft, "Connected"], import: [T.shale, "#E6ECEF", "Import"], manual: [T.warn, T.warnSoft, "Manual capture"] };
+  const st = { connected: [T.good, T.goodSoft, "Connected"], import: [T.shale, "#EEEEEE", "Import"], manual: [T.warn, T.warnSoft, "Manual capture"] };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Operational data sources", "/digital-twin/setup/imports"]]} />

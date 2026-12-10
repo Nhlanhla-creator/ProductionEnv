@@ -39,6 +39,7 @@ const MOS_MENU_ITEM = {
   hasSubmenu: true,
   subItems: [
     { id: "mos-overview", label: "Overview", route: "/mos" },
+    { id: "mos-actions", label: "Actions", route: "/mos/actions" },
     {
       id: "mos-strategy", label: "Strategy", route: "/mos/strategy", hasSubmenu: true,
       subItems: [

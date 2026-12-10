@@ -7,20 +7,21 @@ import React from "react";
 import {
   Compass, HeartPulse, Gauge, TrendingUp, GraduationCap, Truck, Wrench, ShieldCheck, Users, Coins,
   Handshake, Package, Pickaxe, Drill, Construction, Car, Building2, ArrowUpRight, ArrowDownRight, Minus,
-  CircleCheck, CircleDashed, Circle, TriangleAlert, ExternalLink, Settings,
+  CircleCheck, CircleDashed, Circle, TriangleAlert, ExternalLink, Settings, Leaf, Scale, Server,
 } from "lucide-react";
 
 export const T = {
-  ink: "#1E2B33", body: "#3B4A52", muted: "#6F7C83", line: "#E2E6E8", canvas: "#F2F4F3", card: "#FFFFFF",
-  brand: "#5D4037", hivis: "#F2A900", hivisSoft: "#FFF5D6",
-  good: "#2E7D5B", goodSoft: "#E6F3EC", bad: "#C2352B", badSoft: "#FBE9E7", warn: "#C77700", warnSoft: "#FFF1DC",
-  shale: "#26343C", shale2: "#34464F",
+  // Brand: chocolate browns, cream-white, neutral greys and near-black. No beige.
+  ink: "#1C1C1C", body: "#424242", muted: "#757575", line: "#E4E4E4", canvas: "#FFFFFF", card: "#FFFFFF",
+  brand: "#5D4037", hivis: "#9E9E9E", hivisSoft: "#F5F5F5", cream: "#FCFBF8", creamDeep: "#F1F1F1",
+  good: "#2E7D5B", goodSoft: "#E6F3EC", bad: "#C2352B", badSoft: "#FBE9E7", warn: "#B86E00", warnSoft: "#FFF1DC",
+  shale: "#3E2723", shale2: "#5D4037",
 };
 
 export const ICONS = {
   compass: Compass, heart: HeartPulse, gauge: Gauge, trending: TrendingUp, cap: GraduationCap,
   truck: Truck, wrench: Wrench, shield: ShieldCheck, users: Users, coins: Coins, handshake: Handshake, package: Package,
-  excavator: Pickaxe, drill: Drill, dozer: Construction, ldv: Car, building: Building2, settings: Settings,
+  excavator: Pickaxe, drill: Drill, dozer: Construction, ldv: Car, building: Building2, settings: Settings, leaf: Leaf, scale: Scale, server: Server,
 };
 export const Icon = ({ name, size = 18, color, strokeWidth = 2 }) => {
   const C = ICONS[name] || Circle;
@@ -51,7 +52,7 @@ export const rands = (v) => (v >= 1e6 ? `R${(v / 1e6).toFixed(1)}m` : `R${Math.r
 
 export function Card({ title, aside, children, style, pad = 18 }) {
   return (
-    <section style={{ background: T.card, border: `1px solid ${T.line}`, borderRadius: 14, padding: pad, boxShadow: "0 1px 2px rgba(30,43,51,0.04)", minWidth: 0, ...style }}>
+    <section style={{ background: T.card, border: `1px solid ${T.line}`, borderRadius: 14, padding: pad, boxShadow: "0 1px 2px rgba(62,39,35,0.04)", minWidth: 0, ...style }}>
       {(title || aside) && (
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, marginBottom: 14 }}>
           {title && <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: T.ink }}>{title}</h3>}
@@ -91,7 +92,7 @@ export function KpiCard({ k, onClick }) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
         <div style={{ fontSize: 12, color: T.muted, lineHeight: 1.3 }}>{k.label}</div>
         <span title={k.kind === "input" ? "Input KPI: a leading measure the team controls" : "Output KPI: a lagging result"}
-          style={{ fontSize: 10, fontWeight: 700, color: k.kind === "input" ? T.shale : T.brand, background: k.kind === "input" ? "#E6ECEF" : "#EFE7E3", borderRadius: 6, padding: "2px 6px", whiteSpace: "nowrap" }}>
+          style={{ fontSize: 10, fontWeight: 700, color: k.kind === "input" ? T.shale : T.brand, background: k.kind === "input" ? "#EEEEEE" : "#EFEBE9", borderRadius: 6, padding: "2px 6px", whiteSpace: "nowrap" }}>
           {k.kind === "input" ? "Input" : "Output"}
         </span>
       </div>
@@ -111,7 +112,7 @@ export function StatusDot({ status, size = 9 }) {
   return <span style={{ display: "inline-block", width: size, height: size, borderRadius: "50%", background: c, flexShrink: 0 }} />;
 }
 
-export function Pill({ children, color = T.body, bg = "#EEF1F2", style }) {
+export function Pill({ children, color = T.body, bg = "#F2F2F2", style }) {
   return <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 600, color, background: bg, borderRadius: 999, padding: "3px 10px", whiteSpace: "nowrap", ...style }}>{children}</span>;
 }
 
@@ -126,7 +127,7 @@ export function ModuleTag({ module }) {
 
 export function Progress({ value, color = T.good, height = 8 }) {
   return (
-    <div style={{ background: "#E9EDEE", borderRadius: 99, height, overflow: "hidden" }}>
+    <div style={{ background: "#EEEEEE", borderRadius: 99, height, overflow: "hidden" }}>
       <div style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color, height: "100%", borderRadius: 99 }} />
     </div>
   );
@@ -144,7 +145,7 @@ export function ScoreGauge({ score, baseline, size = 200 }) {
   const color = score >= 75 ? T.good : score >= 50 ? T.warn : T.bad;
   return (
     <svg width={size} height={size / 2 + 34} viewBox={`0 0 ${size} ${size / 2 + 34}`} role="img" aria-label={`Health score ${score} out of 100`}>
-      <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="#E9EDEE" strokeWidth="16" strokeLinecap="round" />
+      <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="#EEEEEE" strokeWidth="16" strokeLinecap="round" />
       <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${ex} ${ey}`} fill="none" stroke={color} strokeWidth="16" strokeLinecap="round" />
       <circle cx={bx} cy={by} r="5" fill="#fff" stroke={T.muted} strokeWidth="2" />
       <text x={cx} y={cy - 12} textAnchor="middle" fontSize="40" fontWeight="700" fill={T.ink}>{score}</text>
@@ -179,7 +180,8 @@ export function BuildsOn({ items, go }) {
   );
 }
 
-export const th = { textAlign: "left", fontSize: 12, fontWeight: 600, color: T.muted, padding: "8px 10px", borderBottom: `1px solid ${T.line}`, whiteSpace: "nowrap" };
+// Headers carry their own background and colour: the app's global CSS styles every thead.
+export const th = { textAlign: "left", fontSize: 12, fontWeight: 700, color: T.brand, background: T.creamDeep, padding: "9px 10px", borderBottom: `1px solid ${T.line}`, whiteSpace: "nowrap" };
 export const td = { padding: "10px", borderBottom: `1px solid ${T.line}`, fontSize: 13, color: T.body, verticalAlign: "middle" };
 
 /** Open-pit benches with a haul truck: the hero illustration. */
@@ -188,21 +190,37 @@ export function PitIllustration({ width = 420, height = 150 }) {
     <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
       <defs>
         <linearGradient id="mosBench" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#4A5D66" /><stop offset="1" stopColor="#2B3A42" />
+          <stop offset="0" stopColor="#6D4C41" /><stop offset="1" stopColor="#3E2723" />
         </linearGradient>
       </defs>
       <path d={`M0 ${height} L0 40 L70 40 L90 62 L160 62 L180 84 L250 84 L270 106 L330 106 L350 128 L${width} 128 L${width} ${height} Z`} fill="url(#mosBench)" opacity="0.9" />
-      <path d="M0 40 L70 40 L90 62 L160 62 L180 84 L250 84 L270 106 L330 106 L350 128 L420 128" fill="none" stroke="#F2A900" strokeWidth="2" strokeDasharray="5 6" opacity="0.8" />
+      <path d="M0 40 L70 40 L90 62 L160 62 L180 84 L250 84 L270 106 L330 106 L350 128 L420 128" fill="none" stroke="#E0E0E0" strokeWidth="2" strokeDasharray="5 6" opacity="0.8" />
       <g transform="translate(186 58)">
-        <rect x="0" y="6" width="40" height="15" rx="2" fill="#F2A900" />
-        <path d="M40 9 L52 9 L56 16 L56 21 L40 21 Z" fill="#E0A000" />
-        <rect x="43" y="11" width="8" height="5" fill="#26343C" />
-        <circle cx="10" cy="24" r="5" fill="#1E2B33" /><circle cx="46" cy="24" r="5" fill="#1E2B33" />
-        <circle cx="10" cy="24" r="2" fill="#6F7C83" /><circle cx="46" cy="24" r="2" fill="#6F7C83" />
+        <rect x="0" y="6" width="40" height="15" rx="2" fill="#E0E0E0" />
+        <path d="M40 9 L52 9 L56 16 L56 21 L40 21 Z" fill="#8A8A8A" />
+        <rect x="43" y="11" width="8" height="5" fill="#3E2723" />
+        <circle cx="10" cy="24" r="5" fill="#1C1C1C" /><circle cx="46" cy="24" r="5" fill="#1C1C1C" />
+        <circle cx="10" cy="24" r="2" fill="#9E9E9E" /><circle cx="46" cy="24" r="2" fill="#9E9E9E" />
       </g>
-      <g transform="translate(60 18)" stroke="#F2A900" strokeWidth="2" fill="none">
+      <g transform="translate(60 18)" stroke="#E0E0E0" strokeWidth="2" fill="none">
         <path d="M0 22 L10 22 L10 10 L16 4 L26 10" /><path d="M26 10 L30 18 L22 20" />
       </g>
     </svg>
+  );
+}
+
+export function ViewSwitch({ views, active, onPick }) {
+  return (
+    <div role="tablist" aria-label="Views" style={{ display: "inline-flex", gap: 4, padding: 4, background: "#F2F2F2", borderRadius: 12, flexWrap: "wrap" }}>
+      {views.map((v) => {
+        const on = v.id === active;
+        return (
+          <button key={v.id} role="tab" aria-selected={on} onClick={() => onPick(v.id)} style={{
+            border: "none", cursor: "pointer", borderRadius: 9, padding: "7px 14px", fontSize: 13, fontWeight: 600,
+            background: on ? T.shale : "transparent", color: on ? "#fff" : T.body,
+          }}>{v.label}</button>
+        );
+      })}
+    </div>
   );
 }
