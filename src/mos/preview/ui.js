@@ -231,7 +231,7 @@ export function BuildsOn({ items, go }) {
   if (!items?.length) return null;
   return (
     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, margin: "0 0 18px", fontSize: 12, color: T.muted }}>
-      <span>Builds on your current Growth Suite:</span>
+      <span>Builds on Growth tools:</span>
       {items.map(([label, route]) => (
         <button key={label} onClick={() => go(route, null, true)} style={{ display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${T.line}`, background: "#fff", color: T.body, borderRadius: 999, padding: "4px 10px", fontSize: 12, cursor: "pointer" }}>
           {label} <ExternalLink size={11} aria-hidden="true" />

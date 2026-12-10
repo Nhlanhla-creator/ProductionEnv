@@ -1,6 +1,6 @@
 /**
  * Report: the dashboards and the exports. One company dashboard plus one dashboard per function, built from
- * the KPI categories and KPIs of the current Growth Suite (Financial, Operational, People, Marketing and
+ * the KPI categories and KPIs of Growth tools, the earlier Growth Suite (Financial, Operational, People, Marketing and
  * Sales, ESG and governance), placed in the function that owns them. Every dashboard is customisable:
  * add or remove KPIs and categories.
  */
