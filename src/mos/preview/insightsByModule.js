@@ -131,7 +131,7 @@ const BUILD = {
     const gain = [...ks].sort((a, b) => (b[4] === "up" ? 1 : -1) * slope(b) / (Math.abs(b[3]) || 1) - (a[4] === "up" ? 1 : -1) * slope(a) / (Math.abs(a[3]) || 1))[0];
     return {
       headline: `${on.length} of ${ks.length} ${mod.label} KPIs are on target${gain ? `; the biggest gain is ${low(gain[0])}` : ""}.`,
-      observations: on.slice(0, 3).map((k) => `${k[0]} at ${show(k[2], k[1])}, target ${show(k[3], k[1])}.`),
+      observations: on.length ? on.slice(0, 3).map((k) => `${k[0]} at ${show(k[2], k[1])}, target ${show(k[3], k[1])}.`) : [`No ${mod.label} KPI is on target yet.`, ...(gain ? [`${gain[0]} moved most in six months, now ${show(gain[2], gain[1])}.`] : [])],
       complications: pad(ks.filter(offTarget).slice(0, 3).map((k) => `${k[0]} at ${show(k[2], k[1])} against ${show(k[3], k[1])}.`), "Every KPI is on target."),
       recommendations: [`Send the ${mod.label} dashboard with the monthly pack.`, ...ks.filter(worsening).slice(0, 1).map((k) => `Find the cause behind ${low(k[0])} before the next review.`)],
     };

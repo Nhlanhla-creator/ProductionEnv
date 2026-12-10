@@ -116,9 +116,12 @@ function Header({ pilot, mod, pickModule, path, scope, setScope }) {
       {structure !== "single" && (
         <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 8, marginTop: 16 }}>
           <label htmlFor="mos-where" style={{ fontSize: 12, fontWeight: 700, color: "#D7CCC8" }}>Where</label>
-          <select id="mos-where" value={scope} onChange={(e) => setScope(e.target.value)} style={{ background: "rgba(255,255,255,0.12)", color: "#fff", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 9, padding: "6px 10px", fontSize: 13, fontWeight: 600 }}>
-            {SCOPES.map((x) => <option key={x.id} value={x.id} style={{ color: T.ink }}>{x.label}</option>)}
+          <select id="mos-where" value={scope} onChange={(e) => setScope(e.target.value)} style={{ background: scope === "all" ? "rgba(255,255,255,0.12)" : SCOPES.find((x) => x.id === scope).color, color: "#fff", border: `1px solid ${scope === "all" ? "rgba(255,255,255,0.3)" : "#fff"}`, borderRadius: 9, padding: "6px 10px", fontSize: 13, fontWeight: 700 }}>
+            {SCOPES.map((x) => <option key={x.id} value={x.id} style={{ color: "#fff", background: x.color, fontWeight: 700 }}>{x.label}</option>)}
           </select>
+          <span style={{ display: "flex", gap: 4 }} aria-label="Site colours">
+            {SCOPES.filter((x) => x.id !== "all").map((x) => <button key={x.id} title={x.label} aria-label={`Show ${x.label}`} onClick={() => setScope(x.id)} style={{ width: 16, height: 16, borderRadius: 8, background: x.color, border: scope === x.id ? "2px solid #fff" : "2px solid rgba(255,255,255,0.25)", cursor: "pointer", padding: 0 }} />)}
+          </span>
           <span style={{ fontSize: 12, color: "#D7CCC8" }}>Who</span>
         </div>
       )}
@@ -246,12 +249,20 @@ export default function MosPreview() {
     <StrategyProvider>
     <SetupProvider>
     <ScopeContext.Provider value={SCOPES.find((x) => x.id === scope)}>
-    <div style={{ ...frame, padding: 14 }}>
+    <div style={{ ...frame, padding: 14, boxShadow: !isSetup && scope !== "all" ? `inset 0 0 0 3px ${SCOPES.find((x) => x.id === scope).color}` : frame.boxShadow }}>
       <Header pilot={access.pilot} mod={mod} pickModule={pickModule} path={path} scope={scope} setScope={setScope} />
+      {!isSetup && scope !== "all" && (() => { const sc = SCOPES.find((x) => x.id === scope); return (
+        <div role="status" style={{ display: "flex", alignItems: "center", gap: 10, background: sc.color, color: "#fff", borderRadius: 10, padding: "8px 14px", margin: "10px 0 0", fontSize: 13 }}>
+          <span style={{ width: 10, height: 10, borderRadius: 5, background: "#fff" }} aria-hidden="true" />
+          <span>You are looking at <strong>{sc.label}</strong>. Numbers are for this site only.</span>
+          <span style={{ flex: 1 }} />
+          <button onClick={() => setScope("all")} style={{ background: "rgba(255,255,255,0.18)", color: "#fff", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Back to all sites</button>
+        </div>
+      ); })()}
       <BucketBar path={path} go={go} />
       <div style={{ margin: "4px 2px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
         <div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: T.shale }}>{moduleHome ? `${mod.label} at a glance` : `${bucket.label}${mod && !isSetup ? `: ${mod.label}` : ""}`}{!isSetup && scope !== "all" && <span style={{ fontSize: 14, fontWeight: 600, color: T.muted }}> · {SCOPES.find((x) => x.id === scope).label}</span>}</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: T.shale }}>{moduleHome ? `${mod.label} at a glance` : `${bucket.label}${mod && !isSetup ? `: ${mod.label}` : ""}`}{!isSetup && scope !== "all" && <span style={{ fontSize: 13, fontWeight: 700, color: "#fff", background: SCOPES.find((x) => x.id === scope).color, borderRadius: 999, padding: "3px 10px", marginLeft: 10, verticalAlign: "middle" }}>{SCOPES.find((x) => x.id === scope).label}</span>}</div>
           <div style={{ fontSize: 13, color: T.muted }}>{moduleHome ? "This function's MOS and how it connects to the others." : bucket.question}</div>
         </div>
         {!isSetup && <AddActionButton source={pageLabel} module={mod?.id} />}

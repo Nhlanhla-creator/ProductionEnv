@@ -519,12 +519,13 @@ export const STRUCTURES = [
     ] }] },
 ];
 // Places the "where" selector offers for Ocean Blue (multi-site).
+// Each site or contract has its own colour so it is obvious when you are not looking at the whole company.
 export const SCOPES = [
-  { id: "all", label: "Ocean Blue: all sites", path: [] },
-  { id: "pit2", label: "Pit 2, Mpumalanga", path: ["Pit 2, Mpumalanga"] },
-  { id: "pit2-lh", label: "Pit 2: Inyanga load and haul", path: ["Pit 2, Mpumalanga", "Inyanga Coal: load and haul"] },
-  { id: "pit2-db", label: "Pit 2: Inyanga drill and blast", path: ["Pit 2, Mpumalanga", "Inyanga Coal: drill and blast"] },
-  { id: "pit5", label: "Pit 5, Limpopo", path: ["Pit 5, Limpopo"] },
+  { id: "all", label: "Ocean Blue: all sites", path: [], color: "#5D4037" },
+  { id: "pit2", label: "Pit 2, Mpumalanga", path: ["Pit 2, Mpumalanga"], color: "#2A8077" },
+  { id: "pit2-lh", label: "Pit 2: Inyanga load and haul", path: ["Pit 2, Mpumalanga", "Inyanga Coal: load and haul"], color: "#1D5F8A" },
+  { id: "pit2-db", label: "Pit 2: Inyanga drill and blast", path: ["Pit 2, Mpumalanga", "Inyanga Coal: drill and blast"], color: "#5F8A3A" },
+  { id: "pit5", label: "Pit 5, Limpopo", path: ["Pit 5, Limpopo"], color: "#B0683A" },
 ];
 
 // ─── Asset models: OEM data and benchmarks ────────────────────────────────────
