@@ -24,7 +24,7 @@ import AcademyPage from "./academy";
 import OperatingModelPage from "./opmodel";
 import { PeriodBar, usePeriod, PlanActualChart, compareLabel, legend } from "./period";
 import BaselinePage from "./baseline";
-import AtAGlance, { HealthScorecard, HealthHeatMap, BaselineDumbbell } from "./overview";
+import AtAGlance, { HealthScorecard, HealthHeatMap, BaselineDumbbell, RiskMini } from "./overview";
 import { StrategyPage, StrategyExecutionPage } from "./strategy";
 import { FunctionStageSummary, ForecastHorizon } from "./stages";
 import { ReportDashboards, ExportBar } from "./report";
@@ -80,7 +80,7 @@ function MosWheel({ go }) {
   );
 }
 
-export function Overview({ mod, go }) {
+export function Overview({ mod, go, initial }) {
   if (mod) return <ModuleOverview mod={mod} go={go} />;
   const alerts = ALERTS;
   const howItRuns = (
@@ -159,7 +159,7 @@ export function Overview({ mod, go }) {
       </Card>
     </div>
   );
-  return <AtAGlance go={go} byFunction={byFunction} howItRuns={howItRuns} />;
+  return <AtAGlance go={go} byFunction={byFunction} howItRuns={howItRuns} healthNow={<HealthPage go={go} />} baseline={<BaselinePage go={go} />} initial={initial} />;
 }
 
 function Insights() {
@@ -237,10 +237,11 @@ export function HealthPage({ go }) {
       <Card title="Health scorecard by area" aside="Baseline locked on the diagnostic date; select a row for detail">
         <HealthScorecard />
       </Card>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
-        <Card title="Health since the baseline" aside="Monthly score by area"><HealthHeatMap /></Card>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.6fr) minmax(260px, 1fr)", gap: 16, alignItems: "start" }}>
         <Card title="Baseline, now and target" aside="One line per area"><BaselineDumbbell /></Card>
+        <Card title="Risk heat map" aside="Select a cell for the risk register"><RiskMini go={go} /></Card>
       </div>
+      <Card title="Health since the baseline" aside="Monthly score by area"><HealthHeatMap /></Card>
       <Card title="Health over time" aside="Score against the 75 target, with the forecast to March">
         <PlanActualChart compareName={cmp} height={220} bench="health" rows={[
           ...trend.map((t) => ({ x: t.m, plan: 75, actual: t.s, compare: cmp ? t.compare : undefined })),
@@ -615,8 +616,8 @@ export const PAGES = {
   "/mos/strategy": StrategyPage,
   "/mos/operating-model": OperatingModelPage,
   "/mos/strategy-execution": StrategyExecutionPage,
-  "/mos/baseline": BaselinePage,
-  "/mos/health": HealthPage,
+  "/mos/baseline": (props) => <Overview {...props} initial="baseline" />,
+  "/mos/health": (props) => <Overview {...props} initial="health" />,
   "/mos/fundability": FundabilityPage,
   "/mos/passport": PassportPage,
   "/mos/risk": RiskPage,
