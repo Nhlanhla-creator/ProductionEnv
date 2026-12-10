@@ -21,6 +21,7 @@ const MEETINGS = [
   { id: "t3f", tier: 3, name: "Monthly finance close", time: "14:00", chair: "Financial manager", module: "finance", rule: (d) => d.getDate() === 4 },
   { id: "t3c", tier: 3, name: "Monthly client meeting", time: "10:00", chair: "Contract manager", module: "commercial", rule: (d) => d.getDay() === 4 && d.getDate() > 7 && d.getDate() <= 14 },
   { id: "t3p", tier: 3, name: "Monthly people review", time: "10:00", chair: "HR manager", module: "people", rule: (d) => { const n = new Date(d); n.setDate(d.getDate() + 7); return d.getDay() === 4 && n.getMonth() !== d.getMonth(); } },
+  { id: "t3l", tier: 3, name: "Monthly compliance and IT review", time: "10:00", chair: "Company secretary", module: "legal", alsoFor: ["it"], rule: (d) => d.getDay() === 3 && d.getDate() > 14 && d.getDate() <= 21 },
   { id: "t3g", tier: 3, name: "Quarterly ESG and stakeholder review", time: "10:00", chair: "Corporate affairs and ESG lead", module: "esg", rule: (d) => d.getMonth() === 0 && d.getDate() === 28 },
   { id: "t4b", tier: 4, name: "Quarterly board and strategy", time: "09:00", chair: "Board chair", module: null, rule: (d) => d.getMonth() === 0 && d.getDate() === 21 },
 ];
@@ -75,7 +76,7 @@ export default function GovernanceCalendar({ mod }) {
   const days = new Date(y, m + 1, 0).getDate();
   const lead = (first.getDay() + 6) % 7; // Monday first
   const cells = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => new Date(y, m, i + 1))];
-  const visible = MEETINGS.filter((x) => (showDaily || x.tier > 1) && (!mod || x.module === mod.id || x.module === null));
+  const visible = MEETINGS.filter((x) => (showDaily || x.tier > 1) && (!mod || x.module === mod.id || x.module === null || (x.alsoFor || []).includes(mod.id)));
   return (
     <Card title="Governance calendar" aside="Every RAP, coloured by tier. Click a meeting for its 7Ps.">
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>

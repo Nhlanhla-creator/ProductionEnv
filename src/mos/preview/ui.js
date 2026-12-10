@@ -7,7 +7,7 @@ import React from "react";
 import {
   Compass, HeartPulse, Gauge, TrendingUp, GraduationCap, Truck, Wrench, ShieldCheck, Users, Coins,
   Handshake, Package, Pickaxe, Drill, Construction, Car, Building2, ArrowUpRight, ArrowDownRight, Minus,
-  CircleCheck, CircleDashed, Circle, TriangleAlert, ExternalLink, Settings, Leaf,
+  CircleCheck, CircleDashed, Circle, TriangleAlert, ExternalLink, Settings, Leaf, Scale, Server,
 } from "lucide-react";
 
 export const T = {
@@ -21,7 +21,7 @@ export const T = {
 export const ICONS = {
   compass: Compass, heart: HeartPulse, gauge: Gauge, trending: TrendingUp, cap: GraduationCap,
   truck: Truck, wrench: Wrench, shield: ShieldCheck, users: Users, coins: Coins, handshake: Handshake, package: Package,
-  excavator: Pickaxe, drill: Drill, dozer: Construction, ldv: Car, building: Building2, settings: Settings, leaf: Leaf,
+  excavator: Pickaxe, drill: Drill, dozer: Construction, ldv: Car, building: Building2, settings: Settings, leaf: Leaf, scale: Scale, server: Server,
 };
 export const Icon = ({ name, size = 18, color, strokeWidth = 2 }) => {
   const C = ICONS[name] || Circle;

@@ -334,6 +334,16 @@ const MARKET = {
     items: [["INT-03", "2 engineering interns for the reliability programme", "6 matches", "Review"], ["ADV-02", "Labour relations advisor before wage talks", "Requested", "Track"]],
     buttons: [["Apply for interns", "/applications/interns"], ["Find advisors or board members", "/applications/advisors"]],
   },
+  legal: {
+    title: "Get legal and compliance help", lead: "Bring in a specialist for a renewal, a dispute or an audit, without a permanent hire.",
+    items: [["ADV-04", "Environmental lawyer for the water use licence renewal", "3 matches", "Review"]],
+    buttons: [["Find advisors", "/applications/advisors"]],
+  },
+  it: {
+    title: "Get IT products and services", lead: "Ask suppliers on BIG Marketplace for quotes on hardware, connectivity or security services.",
+    items: [["RFQ-124", "Wi-Fi coverage for Pit 2 South", "4 quotes in", "Compare quotes"], ["RFQ-125", "Managed backup and security service", "Draft", "Finish and send"]],
+    buttons: [["Request quotes", "/applications/products-services"]],
+  },
   commercial: {
     title: "Find new customers", lead: "The growth goal needs new work. Customers looking for contract miners are matched to you on BIG Marketplace.",
     items: [["OPP-31", "Overburden removal, Witbank area", "Matched", "Prepare bid"], ["OPP-34", "Bulk earthworks for a solar farm", "New match", "Review"]],
@@ -372,6 +382,8 @@ const EFFICIENCY = {
   safety: [["Observations per 100 workers a month", "12", "13", false], ["Incident closure time", "9 days", "7 days", false], ["Safety cost per tonne", "R0.31", "R0.30", false], ["Inspection hours per week", "22", "20", true]],
   people: [["Tonnes per employee a month", "5 380", "5 600", false], ["Labour cost per tonne", "R10.90", "R10.20", false], ["Overtime share of hours", "11%", "8%", false], ["Training hours per employee", "6", "8", false]],
   esg: [["kg CO2e per tonne", "2.3", "2.1", false], ["Litres of water per tonne", "41", "45", true], ["Local spend share", "72%", "70%", true], ["Rehabilitated hectares vs disturbed", "18%", "20%", false]],
+  legal: [["Legal cost per R1m revenue", "R4 100", "R3 500", false], ["Days to review a contract", "6", "5", false], ["Obligations checked on schedule", "92%", "100%", false], ["Claims letters within 7 days", "100%", "100%", true]],
+  it: [["IT cost per employee a month", "R1 150", "R1 200", true], ["Tickets fixed within a day", "81%", "90%", false], ["Data captured by 08:00", "91%", "98%", false], ["Manual re-typing hours a week", "14", "5", false]],
   finance: [["Cost per tonne", "R38.90", "R37.50", false], ["Revenue per employee a year", "R2.68m", "R2.80m", false], ["Cash conversion days", "45", "30", false], ["Overhead share of cost", "9.9%", "9.5%", false]],
 };
 
@@ -455,7 +467,82 @@ function Transformation() {
   );
 }
 
-const PANELS = { commercial: Commercial, production: Production, engineering: Engineering, supply: Supply, safety: Safety, people: People, esg: Esg, finance: Finance };
+// ─── Legal and compliance ─────────────────────────────────────────────────────
+function Legal() {
+  const obligations = [
+    ["Mine Health and Safety Act: appointments and codes of practice", "Current", "ok"],
+    ["Water use licence (NWA)", "Renewal due 28 Feb", "due"],
+    ["Environmental authorisation conditions (NEMA)", "1 condition open", "due"],
+    ["POPIA: information officer and records", "Current", "ok"],
+    ["B-BBEE certificate", "Expires 30 Apr", "due"],
+    ["Tax clearance and CIDB registration", "Current", "ok"],
+    ["Labour Relations Act: recognition agreement", "Current", "ok"],
+    ["Explosives licence and magazine permit", "Inspection overdue", "bad"],
+  ];
+  const contracts = [["Inyanga Coal: mining services", "31 Jan 2030", "Client"], ["Fleet lease: 4 haul trucks", "30 Jun 2027", "Lease"], ["Tyre supply agreement", "28 Feb 2027", "Supplier"], ["Site office lease", "31 Mar 2027", "Lease"]];
+  const tone = { ok: [T.good, T.goodSoft], due: [T.warn, T.warnSoft], bad: [T.bad, T.badSoft] };
+  return (
+    <>
+      <Card title="Compliance obligations register" aside="Law, licence or permit, and its status">
+        <Table>
+          <thead><tr>{["Obligation", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{obligations.map(([o, st, t]) => (
+            <tr key={o}><td style={{ ...td, color: T.ink }}>{o}</td><td style={td}><Pill color={tone[t][0]} bg={tone[t][1]}>{st}</Pill></td></tr>
+          ))}</tbody>
+        </Table>
+      </Card>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.2fr) minmax(0, 1fr)", gap: 16 }}>
+        <Card title="Contracts register" aside="Next to expire first">
+          <Table>
+            <thead><tr>{["Contract", "Type", "Ends"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+            <tbody>{[...contracts].sort((a, b) => new Date(a[1]) - new Date(b[1])).map(([c, e, ty]) => (
+              <tr key={c}><td style={{ ...td, color: T.ink, fontWeight: 600 }}>{c}</td><td style={td}>{ty}</td><td style={td}>{e}</td></tr>
+            ))}</tbody>
+          </Table>
+        </Card>
+        <Card title="Legal matters" aside="3 open">
+          {[["Claim against the client: weighbridge outage", "Letter sent", "R0.4m"], ["CCMA dismissal dispute", "Conciliation", "Risk: R180k"], ["Supplier dispute: late tyre deliveries", "Negotiating", "R95k"]].map(([m, st, v]) => (
+            <div key={m} style={{ padding: "8px 0", borderBottom: `1px solid ${T.line}` }}>
+              <div style={{ fontSize: 13, color: T.ink, fontWeight: 600 }}>{m}</div>
+              <div style={{ fontSize: 12, color: T.muted }}>{st} · {v}</div>
+            </div>
+          ))}
+        </Card>
+      </div>
+    </>
+  );
+}
+
+// ─── IT and data ──────────────────────────────────────────────────────────────
+function It() {
+  const systems = [["Fleet telematics", "99.8%", "2 min ago", true], ["Weighbridge feed", "99.1%", "14 min ago", true], ["MOS (shift capture)", "99.9%", "Live", true], ["Sage accounting", "99.6%", "Synced 06:00", true], ["Site network and Wi-Fi", "96.2%", "Pit 2 South patchy", false], ["Email and Microsoft 365", "99.9%", "Live", true]];
+  const cyber = [["Backups tested this month", "Yes", true], ["Multi-factor sign-in on all accounts", "78%", false], ["Laptops with up-to-date security", "88%", false], ["Staff with security training", "64%", false], ["Phishing test click rate", "12%", false]];
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.2fr) minmax(0, 1fr)", gap: 16 }}>
+      <Card title="Systems and data feeds" aside="Uptime last 30 days and last data received">
+        <Grid min={170} gap={10}>
+          {systems.map(([n, up, last, ok]) => (
+            <div key={n} style={{ border: `1px solid ${T.line}`, borderTop: `4px solid ${ok ? T.good : T.warn}`, borderRadius: 12, padding: 12 }}>
+              <div style={{ fontWeight: 700, color: T.ink, fontSize: 13 }}>{n}</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: T.ink, margin: "4px 0" }}>{up}</div>
+              <div style={{ fontSize: 11, color: ok ? T.muted : T.warn }}>{last}</div>
+            </div>
+          ))}
+        </Grid>
+      </Card>
+      <Card title="Cyber security" aside="Basics that stop most attacks">
+        {cyber.map(([k, v, ok]) => (
+          <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "8px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}>
+            <span style={{ color: T.ink }}>{k}</span><strong style={{ color: Tone(ok) }}>{v}</strong>
+          </div>
+        ))}
+        <Note>Ransomware is a rising risk (R10): shift capture and invoicing both stop if it hits.</Note>
+      </Card>
+    </div>
+  );
+}
+
+const PANELS = { commercial: Commercial, production: Production, engineering: Engineering, supply: Supply, safety: Safety, people: People, esg: Esg, legal: Legal, it: It, finance: Finance };
 
 const MODULE_INSIGHTS = {
   commercial: { headline: "The client is mostly happy, but growth depends on bids we have not started.", observations: ["9 of 10 SLAs met; volume is the one missed.", "Order book covers 38 months of work.", "Two bids are live against a goal of four."], complications: ["Missing volume puts the renewal at risk even though the rest is good."], recommendations: ["Share the recovery plan with the client before they ask.", "Start two more bids this quarter."] },
@@ -465,6 +552,8 @@ const MODULE_INSIGHTS = {
   safety: { headline: "Safety is strong: leading work is done and nothing serious has happened.", observations: ["214 days without an LTI.", "18 observations reported this month.", "2 incidents still need evidence to close."], complications: ["Night-shift observations are half of day shift."], recommendations: ["Close the two incidents with evidence this week.", "Set a night-shift observation target."] },
   people: { headline: "Turnover and vacancies are rising just as growth will need more people.", observations: ["Turnover 11% against 8%.", "6 vacancies, 3 of them operators.", "No successor for the engineering manager."], complications: ["Operator gaps hit night shift tonnes directly."], recommendations: ["Fill operator vacancies through a relief pool.", "Name a successor for the engineering manager.", "Prepare for wage talks in March."] },
   esg: { headline: "Social and governance are on track; emissions and rehabilitation need work.", observations: ["Emissions are 2.3 kg CO2e per tonne against 2.1.", "Local and B-BBEE spend is 72%, above target.", "One SLP project is behind and 3 community grievances are open."], complications: ["The client's ESG report is due 15 January and depends on fuel data from Supply."], recommendations: ["Link idling time to emissions at the daily RAP.", "Close the community grievances before the quarterly review.", "Book rehabilitation work into the dry season plan."] },
+  legal: { headline: "Most obligations are current, but three renewals land in the next quarter.", observations: ["94% of obligations are current.", "The water use licence and B-BBEE certificate expire by April.", "The explosives magazine inspection is overdue."], complications: ["A lapsed water use licence could stop dust suppression and with it the pit."], recommendations: ["Book the magazine inspection this week.", "Start the water use licence renewal now.", "Put every renewal date into the governance calendar."] },
+  it: { headline: "Systems are mostly up, but late shift data and weak security basics are risks.", observations: ["Shift data is in by 08:00 on 91% of days against 98%.", "Wi-Fi at Pit 2 South drops out.", "Only 64% of staff have done security training."], complications: ["Late data means the daily RAP starts without the numbers."], recommendations: ["Add a Wi-Fi repeater at Pit 2 South.", "Switch on multi-factor sign-in for every account this month.", "Run security training at shift start."] },
   finance: { headline: "Profit is R1.8m below budget, and slow payment is squeezing cash.", observations: ["Revenue R1.8m below budget.", "Debtors at 45 days against 30.", "Cash cover is 5.5 weeks."], complications: ["Lower revenue and slower cash arrive together."], recommendations: ["Agree a payment plan with the client.", "Prepare the fuel rate adjustment claim."] },
 };
 
@@ -473,7 +562,7 @@ export default function ModuleOverview({ mod, go }) {
   const kpis = KPIS.filter((k) => k.module === mod.id);
   const alerts = ALERTS.filter((a) => a.modules.includes(mod.id));
   const actions = (shared ? shared.actions : []).filter((a) => a.module === mod.id);
-  const meetings = TIERS.filter((t) => t.module === mod.id || t.module === null);
+  const meetings = TIERS.filter((t) => t.module === mod.id || t.module === null || (t.alsoFor || []).includes(mod.id));
   const Panel = PANELS[mod.id];
   return (
     <div style={{ display: "grid", gap: 16 }}>

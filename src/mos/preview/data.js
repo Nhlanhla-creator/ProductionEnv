@@ -29,6 +29,10 @@ export const MODULES = [
     focus: "The right people, skilled, present and growing: administration, labour relations, development and workforce planning." },
   { id: "esg", label: "ESG and corporate affairs", short: "ESG", lead: "Corporate affairs and ESG lead", color: "#4F7A6A", icon: "leaf",
     focus: "Report and improve environmental, social and governance performance; manage community, regulator and stakeholder relations." },
+  { id: "legal", label: "Legal and compliance", short: "Legal", lead: "Company secretary and compliance officer", color: "#7B5E57", icon: "scale",
+    focus: "Keep every licence, permit, contract and obligation current, and manage legal matters before they become costly." },
+  { id: "it", label: "IT and data", short: "IT", lead: "IT and data lead", color: "#455A64", icon: "server",
+    focus: "Keep systems running and data flowing on time, and protect the company's information." },
   { id: "finance", label: "Finance", lead: "Financial manager", color: "#5D4037", icon: "coins",
     focus: "Every tonne invoiced, costs controlled, cash collected and the margin understood." },
 ];
@@ -75,6 +79,7 @@ export const GOALS = [
   { id: "g6", title: "Zero harm", measure: "LTIs this year", target: "0", actual: "0", progress: 100, perspective: "People", module: "safety" },
   { id: "g7", title: "A skilled, stable workforce", measure: "Operators certified · staff turnover", target: "100% · under 8%", actual: "91% · 11%", progress: 80, perspective: "People", module: "people" },
   { id: "g9", title: "Licence to operate", measure: "ESG score · B-BBEE level", target: "75 · Level 2", actual: "68 · Level 3", progress: 85, perspective: "People", module: "esg" },
+  { id: "g10", title: "Compliant and secure", measure: "Obligations met · system uptime", target: "100% · 99.5%", actual: "94% · 98.9%", progress: 94, perspective: "Process", module: "legal" },
   { id: "g8", title: "Earn a healthy margin", measure: "Contract margin", target: "16%", actual: "14.2%", progress: 89, perspective: "Financial", module: "finance" },
 ];
 export const STRATEGY_MAP = [
@@ -101,6 +106,9 @@ export const CASCADE_ROWS = [
   { goal: "Licence to operate", objective: "Cut diesel emissions per tonne", kpi: "kg CO2e per tonne", module: "esg", target: "2.1", status: "amber" },
   { goal: "Licence to operate", objective: "Spend locally and with B-BBEE suppliers", kpi: "Preferential procurement", module: "supply", target: "70% of spend", status: "green" },
   { goal: "Licence to operate", objective: "Keep community commitments", kpi: "SLP projects on schedule", module: "esg", target: "4 of 4", status: "amber" },
+  { goal: "Compliant and secure", objective: "Keep every licence and permit current", kpi: "Compliance obligations met", module: "legal", target: "100%", status: "amber" },
+  { goal: "Compliant and secure", objective: "Shift data in on time, every day", kpi: "Data captured by 08:00", module: "it", target: "98%", status: "amber" },
+  { goal: "Compliant and secure", objective: "Protect systems and data", kpi: "Staff with security training", module: "it", target: "100%", status: "red" },
   { goal: "Earn a healthy margin", objective: "Control cost", kpi: "Cost per tonne", module: "finance", target: "R37.50", status: "red" },
   { goal: "Earn a healthy margin", objective: "Claim client delays", kpi: "Claims raised within 7 days", module: "commercial", target: "100%", status: "green" },
 ];
@@ -116,7 +124,7 @@ export const FLEET = [
 export const VALUE_CHAIN = ["Client contract", "Mine plan", "Drill and blast", "Load and haul", "Measure and invoice"];
 export const PEOPLE_BY_MODULE = [
   { module: "production", count: 96 }, { module: "engineering", count: 38 }, { module: "safety", count: 6 },
-  { module: "people", count: 4 }, { module: "finance", count: 5 }, { module: "commercial", count: 2 }, { module: "supply", count: 4 }, { module: "esg", count: 2 },
+  { module: "people", count: 4 }, { module: "finance", count: 5 }, { module: "commercial", count: 2 }, { module: "supply", count: 4 }, { module: "esg", count: 2 }, { module: "legal", count: 1 }, { module: "it", count: 2 },
 ];
 export const SYSTEMS = [
   { area: "Machine hours and loads", system: "Fleet telematics (Cat VisionLink)", mode: "Automatic" },
@@ -145,6 +153,8 @@ export const RISK_AREAS = [
   { id: "safety", label: "Safety", color: "#2E7D5B" },
   { id: "people", label: "People", color: "#8E5BA8" },
   { id: "esg", label: "ESG and corporate affairs", color: "#4F7A6A" },
+  { id: "legal", label: "Legal and compliance", color: "#7B5E57" },
+  { id: "it", label: "IT and data", color: "#455A64" },
   { id: "finance", label: "Finance", color: "#5D4037" },
 ];
 export const RISKS = [
@@ -160,6 +170,9 @@ export const RISKS = [
   { id: "R5", title: "Shortage of certified operators", likelihood: 3, impact: 3, area: "people", module: "people", owner: "HR manager", trend: "up" },
   { id: "R6", title: "Explosives delivery delays", likelihood: 2, impact: 3, area: "supply", module: "supply", owner: "Stores officer", trend: "flat" },
   { id: "R7", title: "Rain season stops pit for days", likelihood: 4, impact: 3, area: "production", module: "production", owner: "Mine overseer", trend: "up" },
+  { id: "R9", title: "Water use licence lapses before renewal", likelihood: 2, impact: 4, area: "legal", module: "legal", owner: "Compliance officer", trend: "up" },
+  { id: "R10", title: "Ransomware stops shift capture and invoicing", likelihood: 3, impact: 4, area: "it", module: "it", owner: "IT and data lead", trend: "up" },
+  { id: "R11", title: "Personal information breach under POPIA", likelihood: 2, impact: 3, area: "legal", module: "legal", owner: "Compliance officer", trend: "flat" },
   { id: "R8", title: "Wage negotiations lead to a strike", likelihood: 2, impact: 4, area: "people", module: "people", owner: "HR manager", trend: "up" },
 ];
 
@@ -204,6 +217,7 @@ export const TIERS = [
   { tier: 2, name: "Weekly safety committee", cadence: "Wednesday 14:00, 60 min", chair: "SHEQ officer", next: "Wed 16 Dec", open: 4, module: "safety" },
   { tier: 3, name: "Monthly executive RAP", cadence: "First Tuesday, 2 h", chair: "Managing director", next: "Tue 5 Jan", open: 5, module: null },
   { tier: 3, name: "Quarterly ESG and stakeholder review", cadence: "Quarterly, 90 min", chair: "Corporate affairs and ESG lead", next: "Thu 28 Jan", open: 3, module: "esg" },
+  { tier: 3, name: "Monthly compliance and IT review", cadence: "Third Wednesday, 60 min", chair: "Company secretary", next: "Wed 20 Jan", open: 4, module: "legal", alsoFor: ["it"] },
   { tier: 4, name: "Quarterly board and strategy", cadence: "Quarterly, half day", chair: "Board chair", next: "Thu 21 Jan", open: 2, module: null },
 ];
 export const ACTIONS = [
@@ -248,7 +262,13 @@ export const KPIS = [
   { id: "water", label: "Water for dust suppression per tonne", actual: 41, plan: 45, unit: "L", kind: "output", better: "down", module: "esg", spark: [48, 46, 45, 44, 42, 41, 41] },
   { id: "local_spend", label: "Spend with local and B-BBEE suppliers", actual: 72, plan: 70, unit: "%", kind: "input", better: "up", module: "esg", spark: [64, 66, 67, 69, 70, 71, 72] },
   { id: "grievances", label: "Community grievances open", actual: 3, plan: 0, unit: "", kind: "input", better: "down", module: "esg", spark: [1, 1, 2, 2, 3, 3, 3] },
-  { id: "pref_proc", label: "Preferential procurement", actual: 72, plan: 70, unit: "%", kind: "output", better: "up", module: "supply", spark: [64, 66, 67, 69, 70, 71, 72] }
+  { id: "pref_proc", label: "Preferential procurement", actual: 72, plan: 70, unit: "%", kind: "output", better: "up", module: "supply", spark: [64, 66, 67, 69, 70, 71, 72] },
+  { id: "obligations", label: "Compliance obligations met", actual: 94, plan: 100, unit: "%", kind: "output", better: "up", module: "legal", spark: [97, 97, 96, 95, 95, 94, 94] },
+  { id: "expiring", label: "Contracts and permits expiring in 90 days", actual: 4, plan: 0, unit: "", kind: "input", better: "down", module: "legal", spark: [1, 2, 2, 3, 3, 4, 4] },
+  { id: "matters", label: "Open legal matters", actual: 3, plan: 2, unit: "", kind: "output", better: "down", module: "legal", spark: [2, 2, 3, 3, 3, 3, 3] },
+  { id: "uptime", label: "Core system uptime", actual: 98.9, plan: 99.5, unit: "%", kind: "output", better: "up", module: "it", spark: [99.6, 99.5, 99.4, 99.2, 99, 98.8, 98.9] },
+  { id: "data_on_time", label: "Shift data captured by 08:00", actual: 91, plan: 98, unit: "%", kind: "input", better: "up", module: "it", spark: [95, 94, 93, 92, 92, 91, 91] },
+  { id: "security_training", label: "Staff with security training", actual: 64, plan: 100, unit: "%", kind: "input", better: "up", module: "it", spark: [40, 45, 50, 55, 60, 62, 64] }
 ];
 export const COMPANY_KPI_IDS = ["tonnes", "availability", "net_util", "cost_t", "pm", "preshift", "ltis", "overdue"];
 export const WEEKLY_TONNES = [
@@ -281,6 +301,10 @@ export const HANDOFFS = [
   { from: "finance", to: "commercial", what: "Margin by activity for rate reviews", status: "ok" },
   { from: "supply", to: "esg", what: "Spend by supplier B-BBEE level and location", status: "ok" },
   { from: "esg", to: "commercial", what: "ESG and community report for the client", status: "ok" },
+  { from: "legal", to: "commercial", what: "Contract reviews and claim letters", status: "ok" },
+  { from: "legal", to: "esg", what: "Permit and licence conditions to report on", status: "ok" },
+  { from: "it", to: "production", what: "Telematics and shift capture working every shift", status: "late" },
+  { from: "it", to: "finance", what: "Weighbridge and accounting data synced daily", status: "ok" },
 ];
 
 // ─── Continuous improvement ───────────────────────────────────────────────────
@@ -431,6 +455,7 @@ export const MEETING_SETUP = [
   { tier: 2, name: "Weekly safety committee", ps: [true, true, false, false, true, true, false] },
   { tier: 3, name: "Monthly executive RAP", ps: [true, true, true, true, true, true, true] },
   { tier: 3, name: "Quarterly ESG and stakeholder review", ps: [true, true, true, false, true, true, true] },
+  { tier: 3, name: "Monthly compliance and IT review", ps: [true, true, true, true, true, false, true] },
   { tier: 4, name: "Quarterly board and strategy", ps: [true, false, false, false, true, true, false] },
 ];
 export const SEVEN_PS = ["Purpose", "Participants", "Process", "Preparation", "Punctuality", "Place", "Pay-off"];
@@ -538,6 +563,8 @@ export const ATTENDANCE = [
   { module: "safety", attended: 100, onTime: 96, packOnTime: 100 },
   { module: "people", attended: 81, onTime: 79, packOnTime: 75 },
   { module: "esg", attended: 83, onTime: 80, packOnTime: 85 },
+  { module: "legal", attended: 75, onTime: 88, packOnTime: 100 },
+  { module: "it", attended: 79, onTime: 74, packOnTime: 70 },
   { module: "finance", attended: 71, onTime: 70, packOnTime: 90 },
 ];
 export const MONTHLY_MARGIN = [
