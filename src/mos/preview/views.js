@@ -15,31 +15,31 @@ const TREE_CSS = `
 .mos-tree ul { display: flex; justify-content: center; padding-top: 22px; position: relative; }
 .mos-tree li { position: relative; padding: 22px 6px 0; display: flex; flex-direction: column; align-items: center; }
 .mos-tree > li { padding-top: 0; }
-.mos-tree li::before, .mos-tree li::after { content: ""; position: absolute; top: 0; width: 50%; height: 22px; border-top: 2px solid #D9CFC8; }
+.mos-tree li::before, .mos-tree li::after { content: ""; position: absolute; top: 0; width: 50%; height: 22px; border-top: 2px solid #D6D6D6; }
 .mos-tree li::before { right: 50%; }
-.mos-tree li::after { left: 50%; border-left: 2px solid #D9CFC8; }
+.mos-tree li::after { left: 50%; border-left: 2px solid #D6D6D6; }
 .mos-tree li:only-child::before, .mos-tree li:only-child::after { display: none; }
 .mos-tree li:only-child { padding-top: 0; }
 .mos-tree li:first-child::before, .mos-tree li:last-child::after { border: 0 none; }
-.mos-tree li:last-child::before { border-right: 2px solid #D9CFC8; border-radius: 0 8px 0 0; }
+.mos-tree li:last-child::before { border-right: 2px solid #D6D6D6; border-radius: 0 8px 0 0; }
 .mos-tree li:first-child::after { border-radius: 8px 0 0 0; }
 .mos-tree > li::before, .mos-tree > li::after { display: none; }
-.mos-tree ul::before { content: ""; position: absolute; top: 0; left: 50%; height: 22px; border-left: 2px solid #D9CFC8; }
+.mos-tree ul::before { content: ""; position: absolute; top: 0; left: 50%; height: 22px; border-left: 2px solid #D6D6D6; }
 .mos-tree-node { transition: box-shadow 120ms ease, transform 120ms ease; }
-.mos-tree-node.drop { box-shadow: 0 0 0 3px #A39C97; transform: translateY(-1px); }
+.mos-tree-node.drop { box-shadow: 0 0 0 3px #9E9E9E; transform: translateY(-1px); }
 @media (prefers-reduced-motion: reduce) { .mos-tree-node { transition: none; } }
 `;
 
 const KIND_STYLE = {
-  company: { bg: T.shale, fg: "#fff", sub: "#E3D5CE", icon: "building" },
-  site: { bg: T.brand, fg: "#fff", sub: "#E3D5CE", icon: "compass" },
+  company: { bg: T.shale, fg: "#fff", sub: "#E0E0E0", icon: "building" },
+  site: { bg: T.brand, fg: "#fff", sub: "#E0E0E0", icon: "compass" },
   pit: { bg: T.creamDeep, fg: T.ink, sub: T.muted, icon: "excavator" },
   area: { bg: "#fff", fg: T.ink, sub: T.muted, icon: "dozer" },
   person: { bg: "#fff", fg: T.ink, sub: T.muted, icon: "users" },
-  lead: { bg: T.shale, fg: "#fff", sub: "#E3D5CE", icon: "users" },
+  lead: { bg: T.shale, fg: "#fff", sub: "#E0E0E0", icon: "users" },
   manager: { bg: T.creamDeep, fg: T.ink, sub: T.muted, icon: "users" },
   crew: { bg: T.cream, fg: T.ink, sub: T.muted, icon: "users" },
-  kpiOut: { bg: T.shale, fg: "#fff", sub: "#E3D5CE", icon: "gauge" },
+  kpiOut: { bg: T.shale, fg: "#fff", sub: "#E0E0E0", icon: "gauge" },
   kpiIn: { bg: "#fff", fg: T.ink, sub: T.muted, icon: "trending" },
 };
 
@@ -102,7 +102,7 @@ export function DiagramTree({ initial, editable = false, note }) {
             <span style={{ fontWeight: 700, fontSize: 13, lineHeight: 1.25 }}>{n.label}</span>
           </div>
           {n.sub && <div style={{ fontSize: 11, color: k.sub, marginTop: 3, lineHeight: 1.3 }}>{n.sub}</div>}
-          {n.badge && <div style={{ marginTop: 6 }}><Pill color={k.fg === "#fff" ? T.ink : T.body} bg={k.fg === "#fff" ? "#fff" : "#F3EEE9"} style={{ fontSize: 11, padding: "2px 8px" }}>{n.badge}</Pill></div>}
+          {n.badge && <div style={{ marginTop: 6 }}><Pill color={k.fg === "#fff" ? T.ink : T.body} bg={k.fg === "#fff" ? "#fff" : "#F2F2F2"} style={{ fontSize: 11, padding: "2px 8px" }}>{n.badge}</Pill></div>}
         </div>
         {kids.length > 0 && <ul>{kids.map(renderNode)}</ul>}
       </li>
@@ -155,7 +155,7 @@ export function ValueChainMap({ go }) {
           return (
             <React.Fragment key={s.id}>
               <button onClick={() => go && go("/mos/execute", s.module)} style={{
-                flex: "1 0 150px", textAlign: "left", cursor: "pointer", background: "#fff", border: `1px solid ${s.bottleneck ? "#F0C2BC" : T.line}`,
+                flex: "1 0 150px", textAlign: "left", cursor: "pointer", background: "#fff", border: `1px solid ${s.bottleneck ? "#F3C9C3" : T.line}`,
                 borderTop: `5px solid ${sc}`, borderRadius: 14, padding: 12, display: "flex", flexDirection: "column", gap: 8, position: "relative",
               }}>
                 {s.bottleneck && <span style={{ position: "absolute", top: -14, right: 10 }}><Pill color="#fff" bg={T.bad} style={{ fontSize: 11 }}>Bottleneck today</Pill></span>}
@@ -167,16 +167,16 @@ export function ValueChainMap({ go }) {
                 {s.bottleneck && <span style={{ fontSize: 11, color: T.bad, lineHeight: 1.35 }}>{s.bottleneck}</span>}
               </button>
               {i < CHAIN_STAGES.length - 1 && (
-                <span aria-hidden="true" style={{ flex: "0 0 26px", display: "grid", placeItems: "center" }}><ArrowRight size={20} color="#BFB4AC" /></span>
+                <span aria-hidden="true" style={{ flex: "0 0 26px", display: "grid", placeItems: "center" }}><ArrowRight size={20} color="#BDBDBD" /></span>
               )}
             </React.Fragment>
           );
         })}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "8px 0 14px", fontSize: 12, color: T.muted }}>
-        <span style={{ flex: 1, height: 0, borderTop: `2px dashed #CDBFB6` }} />
+        <span style={{ flex: 1, height: 0, borderTop: `2px dashed #CFCFCF` }} />
         Material flow: about 28 000 tonnes a day, from bench to client
-        <span style={{ flex: 1, height: 0, borderTop: `2px dashed #CDBFB6` }} />
+        <span style={{ flex: 1, height: 0, borderTop: `2px dashed #CFCFCF` }} />
       </div>
       <div style={{ display: "grid", gap: 8 }}>
         {CHAIN_SUPPORT.map((s) => (

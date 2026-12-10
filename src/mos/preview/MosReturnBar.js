@@ -29,8 +29,8 @@ export default function MosReturnBar() {
       <button onClick={() => { clear(); navigate(ret.url); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "#fff", color: "#3E2723", border: "none", borderRadius: 8, padding: "6px 12px", fontWeight: 700, cursor: "pointer" }}>
         <ArrowLeft size={15} aria-hidden="true" /> Back to MOS ERP
       </button>
-      <span style={{ color: "#E3D5CE" }}>You opened this Growth Suite screen from {ret.label}.</span>
-      <button onClick={clear} aria-label="Hide" style={{ marginLeft: "auto", background: "none", border: "none", color: "#E3D5CE", cursor: "pointer", display: "inline-flex" }}><X size={16} aria-hidden="true" /></button>
+      <span style={{ color: "#E0E0E0" }}>You opened this Growth Suite screen from {ret.label}.</span>
+      <button onClick={clear} aria-label="Hide" style={{ marginLeft: "auto", background: "none", border: "none", color: "#E0E0E0", cursor: "pointer", display: "inline-flex" }}><X size={16} aria-hidden="true" /></button>
     </div>
   );
 }

@@ -15,20 +15,20 @@ export const COMPANY = {
 
 // ─── Modules (who) ────────────────────────────────────────────────────────────
 export const MODULES = [
+  { id: "commercial", label: "Sales and commercial", short: "Commercial", lead: "Contract manager", color: "#B5473A", icon: "handshake",
+    focus: "Win and keep the right work: deliver what the contract promises, claim what the client owes, grow the order book." },
   { id: "production", label: "Production", lead: "Mine overseer", color: "#A9764A", icon: "truck",
     focus: "Move the planned tonnes safely each shift with the machines and people available." },
   { id: "engineering", label: "Engineering", lead: "Engineering manager", color: "#3D6B8C", icon: "wrench",
     focus: "Keep machines available and reliable at the lowest cost per operating hour." },
-  { id: "safety", label: "Safety", lead: "SHEQ officer", color: "#2E7D5B", icon: "shield",
-    focus: "Nobody gets hurt: leading safety work done every shift, incidents closed with evidence." },
-  { id: "people", label: "People", lead: "HR officer", color: "#8E5BA8", icon: "users",
-    focus: "The right people, trained and present, with development plans linked to RAP performance." },
-  { id: "finance", label: "Finance", lead: "Financial manager", color: "#5D4037", icon: "coins",
-    focus: "Every tonne invoiced, costs controlled, and the contract margin understood." },
-  { id: "commercial", label: "Commercial", lead: "Contract manager", color: "#B5473A", icon: "handshake",
-    focus: "Deliver what the contract promises, claim what the client owes, grow the relationship." },
   { id: "supply", label: "Supply", lead: "Procurement and stores officer", color: "#6B7A2E", icon: "package",
     focus: "Parts, fuel and explosives on site when needed, bought at the right price." },
+  { id: "safety", label: "Safety", lead: "SHEQ officer", color: "#2E7D5B", icon: "shield",
+    focus: "Nobody gets hurt: leading safety work done every shift, incidents closed with evidence." },
+  { id: "people", label: "People", lead: "HR manager", color: "#8E5BA8", icon: "users",
+    focus: "The right people, skilled, present and growing: administration, labour relations, development and workforce planning." },
+  { id: "finance", label: "Finance", lead: "Financial manager", color: "#5D4037", icon: "coins",
+    focus: "Every tonne invoiced, costs controlled, cash collected and the margin understood." },
 ];
 export const moduleById = (id) => MODULES.find((m) => m.id === id) || null;
 
@@ -59,33 +59,44 @@ export const BUCKETS = [
     pages: [{ path: "/mos/academy", label: "Academy" }] },
 ];
 // bucketOfPath also finds Setup (defined further down), which is not one of the five steps.
-export const bucketOfPath = (path) => [...BUCKETS, SETUP].find((b) => b.pages.some((p) => p.path === path)) || null;
+export const ACTIONS_SECTION = { id: "actions", label: "Actions", question: "Every action in the company, wherever it was raised. Everyone can see this register.", icon: "list", pages: [{ path: "/mos/actions", label: "Actions" }] };
+export const bucketOfPath = (path) => [...BUCKETS, SETUP, ACTIONS_SECTION].find((b) => b.pages.some((p) => p.path === path)) || null;
 
 // ─── Strategy ─────────────────────────────────────────────────────────────────
 export const VISION = "Be the contract miner clients renew first: safe, on plan and fair on price.";
 export const GOALS = [
-  { id: "g1", title: "Zero harm", measure: "LTIs this year", target: "0", actual: "0", progress: 100, perspective: "People" },
-  { id: "g2", title: "Deliver the contract plan", measure: "Tonnes vs plan, year to date", target: "100%", actual: "96%", progress: 96, perspective: "Client" },
-  { id: "g3", title: "Earn a healthy margin", measure: "Contract margin", target: "16%", actual: "14.2%", progress: 89, perspective: "Financial" },
-  { id: "g4", title: "Win the contract renewal", measure: "Client scorecard", target: "4.5 of 5", actual: "4.1", progress: 91, perspective: "Client" },
-  { id: "g5", title: "Reliable fleet", measure: "Physical availability", target: "88%", actual: "86.2%", progress: 98, perspective: "Process" },
+  { id: "g1", title: "Grow the business", measure: "Revenue, R million a year", target: "500", actual: "412", progress: 82, perspective: "Growth", module: "commercial" },
+  { id: "g2", title: "Win the contract renewal", measure: "Client scorecard", target: "4.5 of 5", actual: "4.1", progress: 91, perspective: "Client", module: "commercial" },
+  { id: "g3", title: "Deliver the contract plan", measure: "Tonnes vs plan, year to date", target: "100%", actual: "96%", progress: 96, perspective: "Client", module: "production" },
+  { id: "g4", title: "Reliable fleet", measure: "Physical availability", target: "88%", actual: "86.2%", progress: 98, perspective: "Process", module: "engineering" },
+  { id: "g5", title: "Secure supply at lower cost", measure: "Procurement savings this year", target: "R1.2m", actual: "R0.7m", progress: 58, perspective: "Process", module: "supply" },
+  { id: "g6", title: "Zero harm", measure: "LTIs this year", target: "0", actual: "0", progress: 100, perspective: "People", module: "safety" },
+  { id: "g7", title: "A skilled, stable workforce", measure: "Operators certified · staff turnover", target: "100% · under 8%", actual: "91% · 11%", progress: 80, perspective: "People", module: "people" },
+  { id: "g8", title: "Earn a healthy margin", measure: "Contract margin", target: "16%", actual: "14.2%", progress: 89, perspective: "Financial", module: "finance" },
 ];
 export const STRATEGY_MAP = [
-  { row: "Financial", items: ["Grow margin to 16%", "Cut cost per tonne by 5%", "Collect within 30 days"] },
-  { row: "Client", items: ["Hit the monthly plan", "Meet all 10 SLAs", "Renew the contract in 2028"] },
-  { row: "Process", items: ["Fleet availability 88%", "Plan every shift the day before", "Close actions with evidence"] },
-  { row: "People", items: ["Zero harm", "Every operator certified", "Supervisors run effective RAPs"] },
+  { row: "Financial", items: ["Grow revenue to R500m", "Margin back to 16%", "Collect within 30 days"] },
+  { row: "Growth and client", items: ["Renew the contract in 2028", "Win a second client", "Enter construction by 2030"] },
+  { row: "Process", items: ["Fleet availability 88%", "Hit the monthly plan", "Cut procurement cost by 5%"] },
+  { row: "People", items: ["Zero harm", "Every operator certified", "Turnover under 8%", "Supervisors run effective RAPs"] },
 ];
 export const CASCADE_ROWS = [
+  { goal: "Grow the business", objective: "Win a second mining client", kpi: "Bids submitted", module: "commercial", target: "4 this year", status: "amber" },
+  { goal: "Grow the business", objective: "Enter construction earthworks", kpi: "Construction revenue", module: "commercial", target: "R40m by 2030", status: "green" },
+  { goal: "Grow the business", objective: "Assess one acquisition", kpi: "Targets screened", module: "finance", target: "3 by June", status: "amber" },
+  { goal: "Win the contract renewal", objective: "Meet every SLA", kpi: "SLAs met", module: "commercial", target: "10 of 10", status: "amber" },
   { goal: "Deliver the contract plan", objective: "Hit weekly tonnes", kpi: "Tonnes vs plan", module: "production", target: "196 000 t/week", status: "red" },
   { goal: "Deliver the contract plan", objective: "Load trucks faster", kpi: "Loads per hour", module: "production", target: "6.0", status: "amber" },
   { goal: "Reliable fleet", objective: "Do planned maintenance on time", kpi: "PM adherence", module: "engineering", target: "95%", status: "amber" },
   { goal: "Reliable fleet", objective: "Fewer breakdowns", kpi: "MTBF", module: "engineering", target: "160 h", status: "amber" },
+  { goal: "Secure supply at lower cost", objective: "Renegotiate tyres and fuel", kpi: "Procurement savings", module: "supply", target: "R1.2m", status: "amber" },
+  { goal: "Secure supply at lower cost", objective: "Critical spares on site", kpi: "Stock-outs", module: "supply", target: "0", status: "red" },
   { goal: "Zero harm", objective: "Leading safety work every shift", kpi: "Task observations", module: "safety", target: "20/week", status: "amber" },
+  { goal: "A skilled, stable workforce", objective: "Certify every operator", kpi: "Operators certified", module: "people", target: "100%", status: "amber" },
+  { goal: "A skilled, stable workforce", objective: "Keep good people", kpi: "Staff turnover", module: "people", target: "Under 8%", status: "red" },
+  { goal: "A skilled, stable workforce", objective: "Plan the workforce for growth", kpi: "Critical roles with a successor", module: "people", target: "80%", status: "amber" },
   { goal: "Earn a healthy margin", objective: "Control cost", kpi: "Cost per tonne", module: "finance", target: "R37.50", status: "red" },
-  { goal: "Earn a healthy margin", objective: "Claim client delays", kpi: "Claims raised", module: "commercial", target: "All within 7 days", status: "green" },
-  { goal: "Reliable fleet", objective: "Parts on site", kpi: "Stock-outs", module: "supply", target: "0", status: "red" },
-  { goal: "Zero harm", objective: "Trained operators", kpi: "Training compliance", module: "people", target: "95%", status: "amber" },
+  { goal: "Earn a healthy margin", objective: "Claim client delays", kpi: "Claims raised within 7 days", module: "commercial", target: "100%", status: "green" },
 ];
 
 // ─── Operating model ──────────────────────────────────────────────────────────
@@ -99,7 +110,7 @@ export const FLEET = [
 export const VALUE_CHAIN = ["Client contract", "Mine plan", "Drill and blast", "Load and haul", "Measure and invoice"];
 export const PEOPLE_BY_MODULE = [
   { module: "production", count: 96 }, { module: "engineering", count: 38 }, { module: "safety", count: 6 },
-  { module: "people", count: 3 }, { module: "finance", count: 5 }, { module: "commercial", count: 2 }, { module: "supply", count: 4 },
+  { module: "people", count: 4 }, { module: "finance", count: 5 }, { module: "commercial", count: 2 }, { module: "supply", count: 4 },
 ];
 export const SYSTEMS = [
   { area: "Machine hours and loads", system: "Fleet telematics (Cat VisionLink)", mode: "Automatic" },
@@ -119,14 +130,30 @@ export const HEALTH = {
   ],
   trend: [{ m: "Jul", s: 61 }, { m: "Aug", s: 63 }, { m: "Sep", s: 66 }, { m: "Oct", s: 69 }, { m: "Nov", s: 70 }, { m: "Dec", s: 72 }],
 };
+export const RISK_AREAS = [
+  { id: "business", label: "Business (external)", color: "#3E2723" },
+  { id: "commercial", label: "Sales and commercial", color: "#B5473A" },
+  { id: "production", label: "Production", color: "#A9764A" },
+  { id: "engineering", label: "Engineering", color: "#3D6B8C" },
+  { id: "supply", label: "Supply", color: "#6B7A2E" },
+  { id: "safety", label: "Safety", color: "#2E7D5B" },
+  { id: "people", label: "People", color: "#8E5BA8" },
+  { id: "finance", label: "Finance", color: "#5D4037" },
+];
 export const RISKS = [
-  { id: "R1", title: "Key haul trucks fail repeatedly", likelihood: 4, impact: 4, module: "engineering", owner: "Engineering manager", trend: "up" },
-  { id: "R2", title: "Client cuts volumes in 2027", likelihood: 2, impact: 5, module: "commercial", owner: "Contract manager", trend: "flat" },
-  { id: "R3", title: "Fuel price increase not recovered in rates", likelihood: 3, impact: 4, module: "finance", owner: "Financial manager", trend: "up" },
-  { id: "R4", title: "Serious injury on haul road at night", likelihood: 2, impact: 5, module: "safety", owner: "SHEQ officer", trend: "down" },
-  { id: "R5", title: "Shortage of certified operators", likelihood: 3, impact: 3, module: "people", owner: "HR officer", trend: "up" },
-  { id: "R6", title: "Explosives delivery delays", likelihood: 2, impact: 3, module: "supply", owner: "Stores officer", trend: "flat" },
-  { id: "R7", title: "Rain season stops pit for days", likelihood: 4, impact: 3, module: "production", owner: "Mine overseer", trend: "up" },
+  { id: "B1", title: "Coal demand falls as export markets shift to renewables", likelihood: 3, impact: 5, area: "business", module: null, owner: "Managing director", trend: "up" },
+  { id: "B2", title: "Interest rates and the rand raise equipment finance costs", likelihood: 4, impact: 3, area: "business", module: null, owner: "Financial manager", trend: "flat" },
+  { id: "B3", title: "Mining Charter or licence changes affect the client", likelihood: 2, impact: 4, area: "business", module: null, owner: "Managing director", trend: "flat" },
+  { id: "B4", title: "Load-shedding and Transnet rail limits cut client volumes", likelihood: 3, impact: 4, area: "business", module: null, owner: "Contract manager", trend: "down" },
+  { id: "B5", title: "Community unrest blocks access to site", likelihood: 2, impact: 4, area: "business", module: null, owner: "Managing director", trend: "up" },
+  { id: "R1", title: "Key haul trucks fail repeatedly", likelihood: 4, impact: 4, area: "engineering", module: "engineering", owner: "Engineering manager", trend: "up" },
+  { id: "R2", title: "Client cuts volumes in 2027", likelihood: 2, impact: 5, area: "commercial", module: "commercial", owner: "Contract manager", trend: "flat" },
+  { id: "R3", title: "Fuel price increase not recovered in rates", likelihood: 3, impact: 4, area: "finance", module: "finance", owner: "Financial manager", trend: "up" },
+  { id: "R4", title: "Serious injury on haul road at night", likelihood: 2, impact: 5, area: "safety", module: "safety", owner: "SHEQ officer", trend: "down" },
+  { id: "R5", title: "Shortage of certified operators", likelihood: 3, impact: 3, area: "people", module: "people", owner: "HR manager", trend: "up" },
+  { id: "R6", title: "Explosives delivery delays", likelihood: 2, impact: 3, area: "supply", module: "supply", owner: "Stores officer", trend: "flat" },
+  { id: "R7", title: "Rain season stops pit for days", likelihood: 4, impact: 3, area: "production", module: "production", owner: "Mine overseer", trend: "up" },
+  { id: "R8", title: "Wage negotiations lead to a strike", likelihood: 2, impact: 4, area: "people", module: "people", owner: "HR manager", trend: "up" },
 ];
 
 // ─── MOS: forecast, plan, execute, review, report ─────────────────────────────
@@ -197,6 +224,18 @@ export const KPIS = [
   { id: "margin", label: "Contract margin, month to date", actual: 14.2, plan: 16, unit: "%", kind: "output", better: "up", module: "finance", spark: [15.8, 15.5, 15.1, 14.9, 14.6, 14.4, 14.2] },
   { id: "sla", label: "SLAs met", actual: 9, plan: 10, unit: "of 10", kind: "output", better: "up", module: "commercial", spark: [10, 10, 9, 9, 9, 9, 9] },
   { id: "stockouts", label: "Stock-outs this week", actual: 3, plan: 0, unit: "", kind: "input", better: "down", module: "supply", spark: [0, 0, 1, 1, 2, 3, 3] },
+  { id: "orderbook", label: "Order book", actual: 38, plan: 36, unit: "months", kind: "output", better: "up", module: "commercial", spark: [42, 41, 40, 40, 39, 38, 38] },
+  { id: "bids", label: "Bids in progress", actual: 2, plan: 4, unit: "", kind: "input", better: "up", module: "commercial", spark: [1, 1, 2, 2, 2, 2, 2] },
+  { id: "claims_rand", label: "Claims raised, month to date", actual: 0.4, plan: 0.4, unit: "Rm", kind: "input", better: "up", module: "commercial", spark: [0.1, 0.1, 0.2, 0.2, 0.3, 0.4, 0.4] },
+  { id: "hotseat", label: "Hot-seat change time", actual: 11, plan: 8, unit: "min", kind: "input", better: "down", module: "production", spark: [9, 10, 10, 11, 12, 11, 11] },
+  { id: "mtbf", label: "MTBF, haul trucks", actual: 142, plan: 160, unit: "h", kind: "output", better: "up", module: "engineering", spark: [168, 160, 155, 150, 146, 142, 142] },
+  { id: "savings", label: "Procurement savings, year to date", actual: 0.7, plan: 0.9, unit: "Rm", kind: "output", better: "up", module: "supply", spark: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7] },
+  { id: "otd", label: "Supplier on-time delivery", actual: 87, plan: 95, unit: "%", kind: "input", better: "up", module: "supply", spark: [93, 92, 90, 89, 88, 87, 87] },
+  { id: "nearmiss", label: "Near misses reported", actual: 6, plan: 5, unit: "", kind: "input", better: "up", module: "safety", spark: [1, 2, 3, 4, 5, 6, 6] },
+  { id: "turnover", label: "Staff turnover, rolling 12 months", actual: 11, plan: 8, unit: "%", kind: "output", better: "down", module: "people", spark: [9, 9.5, 10, 10, 10.5, 11, 11] },
+  { id: "vacancies", label: "Open vacancies", actual: 6, plan: 2, unit: "", kind: "input", better: "down", module: "people", spark: [3, 3, 4, 5, 5, 6, 6] },
+  { id: "debtors", label: "Debtors days", actual: 45, plan: 30, unit: "days", kind: "output", better: "down", module: "finance", spark: [38, 40, 41, 43, 44, 45, 45] },
+  { id: "cash_weeks", label: "Cash cover", actual: 5.5, plan: 6, unit: "weeks", kind: "output", better: "up", module: "finance", spark: [7, 6.8, 6.5, 6.2, 5.9, 5.6, 5.5] },
 ];
 export const COMPANY_KPI_IDS = ["tonnes", "availability", "net_util", "cost_t", "pm", "preshift", "ltis", "overdue"];
 export const WEEKLY_TONNES = [
@@ -472,4 +511,20 @@ export const VDT_NODES = [
   { id: "v10", parent: "v2", label: "Fuel per tonne", sub: "0.52 L/t", kind: "kpiOut", badge: "Supply" },
   { id: "v11", parent: "v2", label: "Overtime", sub: "11% of hours", kind: "kpiIn", badge: "People" },
   { id: "v12", parent: "v10", label: "Idle time", sub: "1.3 h per shift", kind: "kpiIn", badge: "Production" },
+];
+
+// RAP attendance and punctuality by function over the last four weeks.
+export const ATTENDANCE = [
+  { module: "commercial", attended: 92, onTime: 88, packOnTime: 100 },
+  { module: "production", attended: 97, onTime: 90, packOnTime: 95 },
+  { module: "engineering", attended: 89, onTime: 72, packOnTime: 80 },
+  { module: "supply", attended: 68, onTime: 61, packOnTime: 60 },
+  { module: "safety", attended: 100, onTime: 96, packOnTime: 100 },
+  { module: "people", attended: 81, onTime: 79, packOnTime: 75 },
+  { module: "finance", attended: 71, onTime: 70, packOnTime: 90 },
+];
+export const MONTHLY_MARGIN = [
+  { x: "Jul", plan: 16, actual: 16.4, ly: 15.1 }, { x: "Aug", plan: 16, actual: 15.8, ly: 15.4 }, { x: "Sep", plan: 16, actual: 15.2, ly: 15.9 },
+  { x: "Oct", plan: 16, actual: 14.9, ly: 16.2 }, { x: "Nov", plan: 16, actual: 14.6, ly: 15.6 }, { x: "Dec", plan: 16, actual: 14.2, ly: 14.8 },
+  { x: "Jan", plan: 16, forecast: 14.8 }, { x: "Feb", plan: 16, forecast: 15.3 }, { x: "Mar", plan: 16, forecast: 15.9 },
 ];

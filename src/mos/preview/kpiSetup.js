@@ -10,21 +10,20 @@
  */
 import React, { useState } from "react";
 import { Plus, Sparkles, Zap, PenLine } from "lucide-react";
-import { T, Card, Grid, Pill, ModuleTag, Icon, Progress, BuildsOn, th, td } from "./ui";
+import { T, Card, Grid, Pill, ModuleTag, Icon, Progress, BuildsOn, th, td , ViewSwitch } from "./ui";
 import { MODULES, moduleById, KPI_SOURCES, SUGGESTED_KPIS, KPI_CATEGORIES, OWN_KPIS, VDT_NODES } from "./data";
 import { DiagramTree } from "./views";
-import { ViewSwitch } from "./pages";
 
 const Note = ({ children }) => <div style={{ fontSize: 12, color: T.muted, marginTop: 10, lineHeight: 1.5 }}>{children}</div>;
 const KindPill = ({ kind }) => (
-  <Pill color={kind === "input" ? T.shale : T.brand} bg={kind === "input" ? "#EFE8E2" : "#EFE7E3"}>{kind === "input" ? "Input" : "Output"}</Pill>
+  <Pill color={kind === "input" ? T.shale : T.brand} bg={kind === "input" ? "#EEEEEE" : "#EFEBE9"}>{kind === "input" ? "Input" : "Output"}</Pill>
 );
 
 function Toggle({ on, onChange, label }) {
   return (
     <button role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} style={{
       width: 42, height: 24, borderRadius: 99, border: "none", cursor: "pointer", position: "relative", flexShrink: 0,
-      background: on ? T.good : "#D3CBC5",
+      background: on ? T.good : "#D0D0D0",
     }}>
       <span style={{ position: "absolute", top: 3, left: on ? 21 : 3, width: 18, height: 18, borderRadius: "50%", background: "#fff", transition: "left 120ms ease" }} />
     </button>
@@ -87,7 +86,7 @@ function AddKpiForm({ category, onAdd, onCancel }) {
       </Grid>
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
         <button type="button" onClick={onCancel} style={{ border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 8, padding: "7px 14px", fontWeight: 600, cursor: "pointer" }}>Cancel</button>
-        <button type="submit" disabled={!valid} style={{ border: "none", background: valid ? T.shale : "#BFB4AC", color: "#fff", borderRadius: 8, padding: "7px 14px", fontWeight: 700, cursor: valid ? "pointer" : "not-allowed" }}>Add KPI</button>
+        <button type="submit" disabled={!valid} style={{ border: "none", background: valid ? T.shale : "#BDBDBD", color: "#fff", borderRadius: 8, padding: "7px 14px", fontWeight: 700, cursor: valid ? "pointer" : "not-allowed" }}>Add KPI</button>
       </div>
       {category === "customer" && <div style={{ fontSize: 12, color: T.muted }}>Every customer KPI needs a named customer, so the service level has an owner on both sides.</div>}
     </form>
@@ -126,7 +125,7 @@ function OwnKpis({ list, setList }) {
               {!rows.length && <div style={{ fontSize: 12, color: T.muted, marginBottom: 6 }}>Ideas: {c.examples.join("; ")}.</div>}
               {adding === c.id
                 ? <AddKpiForm category={c.id} onCancel={() => setAdding(null)} onAdd={(k) => { setList([...list, { ...k, id: `m${Date.now()}` }]); setAdding(null); }} />
-                : <button onClick={() => setAdding(c.id)} style={{ display: "inline-flex", alignItems: "center", gap: 6, border: `1px dashed #CDBFB6`, background: "#fff", color: T.ink, borderRadius: 9, padding: "7px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer", marginTop: 4 }}>
+                : <button onClick={() => setAdding(c.id)} style={{ display: "inline-flex", alignItems: "center", gap: 6, border: `1px dashed #CFCFCF`, background: "#fff", color: T.ink, borderRadius: 9, padding: "7px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer", marginTop: 4 }}>
                     <Plus size={15} aria-hidden="true" /> Add KPI
                   </button>}
             </Card>
@@ -177,8 +176,8 @@ function Balance({ suggested, own }) {
                 <td style={{ ...td, fontWeight: 700, color: T.ink }}>{i}</td>
                 <td style={{ ...td, fontWeight: 700, color: T.ink }}>{o}</td>
                 <td style={{ ...td, minWidth: 140 }}>
-                  <div style={{ display: "flex", height: 10, borderRadius: 9, overflow: "hidden", background: "#EFE9E4" }}>
-                    <div style={{ width: `${(i / Math.max(1, i + o)) * 100}%`, background: T.shale }} /><div style={{ flex: 1, background: "#CDBFB6" }} />
+                  <div style={{ display: "flex", height: 10, borderRadius: 9, overflow: "hidden", background: "#EEEEEE" }}>
+                    <div style={{ width: `${(i / Math.max(1, i + o)) * 100}%`, background: T.shale }} /><div style={{ flex: 1, background: "#CFCFCF" }} />
                   </div>
                 </td>
                 <td style={{ ...td, color: ok ? T.good : T.warn, fontWeight: 600 }}>{tip}</td>

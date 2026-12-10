@@ -5,20 +5,25 @@
 import React, { useState } from "react";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, ComposedChart, Line,
-  AreaChart, Area, Legend,
+  Legend,
 } from "recharts";
-import { ArrowRight, Sparkles, RefreshCw, Flag, Lightbulb, Target } from "lucide-react";
+import { Sparkles, RefreshCw, Flag, Target } from "lucide-react";
 import {
   T, Card, Grid, KpiCard, StatusDot, Pill, ModuleTag, Progress, ScoreGauge, ActionStatus, Icon, STATUS,
-  BuildsOn, th, td, fmt, rands, statusOfKpi,
+  BuildsOn, th, td, fmt, statusOfKpi,
 } from "./ui";
 import {
-  MODULES, moduleById, BUCKETS, VISION, GOALS, STRATEGY_MAP, CASCADE_ROWS, FLEET, VALUE_CHAIN, PEOPLE_BY_MODULE,
-  SYSTEMS, HEALTH, RISKS, FORECAST, CAPACITY, WEEK_PLAN, LINEUP, TIME_MODEL, TIERS, ACTIONS, KPIS,
-  COMPANY_KPI_IDS, WEEKLY_TONNES, DOWNTIME_PARETO, MARGIN_BRIDGE, ALERTS, HANDOFFS, IDEA_STAGES, IDEAS,
-  COURSES, TRAINING, IDPS, HORIZONS, STRATEGY_START, ROADMAP,
+  MODULES, moduleById, BUCKETS, VISION, GOALS, STRATEGY_MAP, CASCADE_ROWS, HEALTH, RISKS, RISK_AREAS, FORECAST, CAPACITY, WEEK_PLAN, LINEUP, TIME_MODEL, TIERS, ACTIONS, KPIS,
+  COMPANY_KPI_IDS, WEEKLY_TONNES, DOWNTIME_PARETO, MARGIN_BRIDGE, ALERTS, HORIZONS, STRATEGY_START, ROADMAP, ATTENDANCE, MONTHLY_MARGIN,
 } from "./data";
-import { DiagramTree, ValueChainMap, STRUCTURE_NODES, ORG_NODES } from "./views";
+import { ValueChainMap } from "./views";
+import { AlertList, HandoffMap, TierTable } from "./parts";
+import ModuleOverview from "./modules";
+import ImprovementPage from "./ideas";
+import AcademyPage from "./academy";
+import OperatingModelPage from "./opmodel";
+import { PeriodBar, usePeriod, PlanActualChart, compareLabel } from "./period";
+import { useActions, ActionsPage } from "./actions";
 
 const kpi = (id) => KPIS.find((k) => k.id === id);
 const forMod = (list, mod, key = "module") => (mod ? list.filter((x) => x[key] === mod.id) : list);
@@ -48,8 +53,8 @@ function MosWheel({ go }) {
       <circle cx={c} cy={c} r={r} fill="none" stroke={T.hivis} strokeWidth="18" strokeDasharray={`${(2 * Math.PI * r) / 5 - 6} 6`} transform={`rotate(-90 ${c} ${c})`} opacity="0.95" />
       <circle cx={c} cy={c} r="54" fill={T.shale} />
       <text x={c} y={c - 4} textAnchor="middle" fontSize="20" fontWeight="700" fill="#fff">MOS</text>
-      <text x={c} y={c + 14} textAnchor="middle" fontSize="9.5" fill="#E3D5CE">every shift,</text>
-      <text x={c} y={c + 26} textAnchor="middle" fontSize="9.5" fill="#E3D5CE">every week</text>
+      <text x={c} y={c + 14} textAnchor="middle" fontSize="9.5" fill="#E0E0E0">every shift,</text>
+      <text x={c} y={c + 26} textAnchor="middle" fontSize="9.5" fill="#E0E0E0">every week</text>
       {RHYTHM.map((s, i) => {
         const a = (-90 + i * 72) * (Math.PI / 180);
         const x = c + (r + 2) * Math.cos(a), y = c + (r + 2) * Math.sin(a);
@@ -160,95 +165,14 @@ function Insights() {
           </div>
         );
       })}
-      <div style={{ fontSize: 11, color: "#C2AFA7", marginTop: 6 }}>Sample findings. The intelligence layer reads your RAPs, downtime and KPIs.</div>
+      <div style={{ fontSize: 11, color: "#BDBDBD", marginTop: 6 }}>Sample findings. The intelligence layer reads your RAPs, downtime and KPIs.</div>
     </section>
   );
 }
 
-function AlertList({ list, go }) {
-  if (!list.length) return <div style={{ fontSize: 13, color: T.muted }}>Nothing needs attention.</div>;
-  return list.map((a, i) => {
-    const s = STATUS[a.level];
-    return (
-      <button key={i} onClick={() => go(a.go)} style={{ display: "block", width: "100%", textAlign: "left", cursor: "pointer", background: s.bg, border: "none", borderLeft: `4px solid ${s.fg}`, borderRadius: 8, padding: "9px 12px", marginBottom: 8, fontSize: 13, color: T.ink, lineHeight: 1.45 }}>
-        {a.text}
-      </button>
-    );
-  });
-}
 
-function HandoffMap({ go, mod }) {
-  const rows = mod ? HANDOFFS.filter((h) => h.from === mod.id || h.to === mod.id) : HANDOFFS;
-  return (
-    <Grid min={300} gap={10}>
-      {rows.map((h, i) => {
-        const f = moduleById(h.from), t = moduleById(h.to);
-        return (
-          <div key={i} style={{ border: `1px solid ${h.status === "late" ? "#F3C9C3" : T.line}`, background: h.status === "late" ? T.badSoft : "#fff", borderRadius: 12, padding: "10px 12px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-              <button onClick={() => go("/mos", f.id)} style={{ all: "unset", cursor: "pointer" }}><ModuleTag module={f} /></button>
-              <ArrowRight size={14} color={T.muted} aria-hidden="true" />
-              <button onClick={() => go("/mos", t.id)} style={{ all: "unset", cursor: "pointer" }}><ModuleTag module={t} /></button>
-              {h.status === "late" && <Pill color={T.bad} bg="#fff" style={{ marginLeft: "auto" }}>Late today</Pill>}
-            </div>
-            <div style={{ fontSize: 13, color: T.body, marginTop: 8 }}>{h.what}</div>
-          </div>
-        );
-      })}
-    </Grid>
-  );
-}
 
-function ModuleOverview({ mod, go }) {
-  const kpis = KPIS.filter((k) => k.module === mod.id);
-  const alerts = ALERTS.filter((a) => a.modules.includes(mod.id));
-  const actions = ACTIONS.filter((a) => a.module === mod.id);
-  const meetings = TIERS.filter((t) => t.module === mod.id || t.module === null);
-  return (
-    <div style={{ display: "grid", gap: 16 }}>
-      <section style={{ background: `linear-gradient(120deg, ${mod.color}22, #fff 70%)`, border: `1px solid ${T.line}`, borderRadius: 14, padding: 20, display: "flex", gap: 16, alignItems: "center" }}>
-        <span style={{ width: 56, height: 56, borderRadius: 14, background: mod.color, display: "grid", placeItems: "center", flexShrink: 0 }}><Icon name={mod.icon} size={28} color="#fff" /></span>
-        <div>
-          <div style={{ fontSize: 22, fontWeight: 700, color: T.ink }}>{mod.label} MOS</div>
-          <div style={{ fontSize: 14, color: T.body, marginTop: 2 }}>{mod.focus}</div>
-          <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>Led by the {mod.lead.toLowerCase()}</div>
-        </div>
-      </section>
-      <Grid min={200}>{kpis.map((k) => <KpiCard key={k.id} k={k} />)}</Grid>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr)", gap: 16 }}>
-        <Card title={`${mod.label} actions`} aside={`${actions.filter((a) => a.status !== "done").length} open`}>
-          {actions.length ? actions.map((a) => (
-            <div key={a.id} style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 10, padding: "9px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}>
-              <div><div style={{ color: T.ink }}>{a.text}</div><div style={{ color: T.muted, fontSize: 12 }}>{a.owner} · due {a.due}</div></div>
-              <ActionStatus a={a} />
-            </div>
-          )) : <div style={{ fontSize: 13, color: T.muted }}>No open actions.</div>}
-        </Card>
-        <Card title="Needs attention"><AlertList list={alerts} go={go} /></Card>
-      </div>
-      <Card title={`What ${mod.label} gives and receives`}><HandoffMap go={go} mod={mod} /></Card>
-      <Card title={`${mod.label} meetings`}><TierTable rows={meetings} go={go} /></Card>
-    </div>
-  );
-}
 
-function TierTable({ rows, go }) {
-  return (
-    <Table>
-      <thead><tr>{["Tier", "Meeting", "When", "Chair", "Next", "Open actions"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-      <tbody>
-        {rows.map((t, i) => (
-          <tr key={i} onClick={() => go("/mos/review")} style={{ cursor: "pointer" }}>
-            <td style={td}><span style={{ display: "inline-grid", placeItems: "center", width: 30, height: 30, borderRadius: 8, background: T.shale, color: "#fff", fontWeight: 700, fontSize: 12 }}>T{t.tier}</span></td>
-            <td style={{ ...td, fontWeight: 600, color: T.ink }}>{t.name}</td>
-            <td style={td}>{t.cadence}</td><td style={td}>{t.chair}</td><td style={td}>{t.next}</td>
-            <td style={{ ...td, fontWeight: 700, color: T.ink }}>{t.open}</td>
-          </tr>
-        ))}
-      </tbody>
-    </Table>
-  );
-}
 
 // ─── Strategy bucket ──────────────────────────────────────────────────────────
 function Roadmap({ horizon }) {
@@ -265,7 +189,7 @@ function Roadmap({ horizon }) {
             <div key={y} style={{ position: "relative", padding: "0 8px" }}>
               <div style={{ display: "flex", justifyContent: "center" }}>
                 <span style={{ position: "relative", width: 44, height: 44, borderRadius: "50%", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 12,
-                  background: now ? T.shale : last ? T.brand : "#fff", color: now || last ? "#fff" : T.ink, border: `2px solid ${now || last ? "transparent" : "#D9CFC8"}` }}>{String(y).slice(2)}</span>
+                  background: now ? T.shale : last ? T.brand : "#fff", color: now || last ? "#fff" : T.ink, border: `2px solid ${now || last ? "transparent" : "#D6D6D6"}` }}>{String(y).slice(2)}</span>
               </div>
               <div style={{ textAlign: "center", fontSize: 12, color: T.muted, margin: "6px 0 8px" }}>{y}{now ? ", now" : last ? ", horizon" : ""}</div>
               {items.map((t) => <div key={t} style={{ background: now ? T.creamDeep : T.cream, border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px", fontSize: 12, color: T.ink, marginBottom: 6, textAlign: "center" }}>{t}</div>)}
@@ -285,20 +209,20 @@ export function StrategyPage({ go }) {
       <BuildsOn go={go} items={[["Strategy & Execution: Strategic Clarity", "/Strategy"], ["Business model canvas", "/Strategy"], ["Milestones", "/Strategy"]]} />
       <section style={{ background: T.shale, color: "#fff", borderRadius: 14, padding: "22px 24px", display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 20, alignItems: "center" }}>
         <div>
-          <div style={{ fontSize: 12, color: "#C2AFA7", marginBottom: 6 }}>Our vision for {end}</div>
+          <div style={{ fontSize: 12, color: "#BDBDBD", marginBottom: 6 }}>Our vision for {end}</div>
           <div style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.3, maxWidth: 760 }}>{VISION}</div>
         </div>
         <div>
-          <div style={{ fontSize: 12, color: "#C2AFA7", marginBottom: 6 }}>Strategy horizon</div>
+          <div style={{ fontSize: 12, color: "#BDBDBD", marginBottom: 6 }}>Strategy horizon</div>
           <div role="radiogroup" aria-label="Strategy horizon" style={{ display: "inline-flex", gap: 4, padding: 4, background: "rgba(255,255,255,0.1)", borderRadius: 12 }}>
             {HORIZONS.map((h) => (
               <button key={h} role="radio" aria-checked={h === horizon} onClick={() => setHorizon(h)} style={{
                 border: "none", cursor: "pointer", borderRadius: 9, padding: "8px 14px", fontWeight: 700, fontSize: 13,
-                background: h === horizon ? "#fff" : "transparent", color: h === horizon ? T.ink : "#E3D5CE",
+                background: h === horizon ? "#fff" : "transparent", color: h === horizon ? T.ink : "#E0E0E0",
               }}>{h} years</button>
             ))}
           </div>
-          <div style={{ fontSize: 12, color: "#E3D5CE", marginTop: 6 }}>{STRATEGY_START} to {end}, reviewed every quarter</div>
+          <div style={{ fontSize: 12, color: "#E0E0E0", marginTop: 6 }}>{STRATEGY_START} to {end}, reviewed every quarter</div>
         </div>
       </section>
       <Card title={`Roadmap: ${STRATEGY_START} to ${end}`} aside="Milestones by year; each becomes goals, KPIs and actions">
@@ -307,116 +231,24 @@ export function StrategyPage({ go }) {
       <Grid min={200}>
         {GOALS.map((g) => (
           <Card key={g.id} pad={16}>
-            <div style={{ fontSize: 12, color: T.muted }}>{g.perspective}</div>
-            <div style={{ fontWeight: 700, color: T.ink, fontSize: 16, margin: "2px 0 10px" }}>{g.title}</div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}><span style={{ fontSize: 12, color: T.muted }}>{g.perspective}</span><ModuleTag module={moduleById(g.module)} /></div>
+            <div style={{ fontWeight: 700, color: T.ink, fontSize: 16, margin: "6px 0 10px" }}>{g.title}</div>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: T.body, marginBottom: 6 }}><span>{g.measure}</span><strong>{g.actual} / {g.target}</strong></div>
             <Progress value={g.progress} color={g.progress >= 95 ? T.good : g.progress >= 85 ? T.warn : T.bad} />
           </Card>
         ))}
       </Grid>
-      <Card title="Strategy map" aside="Balanced scorecard: people and process drive client and financial results">
+      <Card title="Strategy map" aside="People and process drive growth, client and financial results">
         <div style={{ display: "grid", gap: 10 }}>
           {STRATEGY_MAP.map((row, i) => (
             <div key={row.row} style={{ display: "grid", gridTemplateColumns: "110px 1fr", gap: 12, alignItems: "center" }}>
               <div style={{ fontWeight: 700, color: T.ink, fontSize: 13 }}>{row.row}</div>
-              <div style={{ display: "grid", gridTemplateColumns: `repeat(${row.items.length}, 1fr)`, gap: 10, padding: "10px", background: i % 2 ? "#FBF7F2" : "#fff", border: `1px solid ${T.line}`, borderRadius: 12 }}>
+              <div style={{ display: "grid", gridTemplateColumns: `repeat(${row.items.length}, 1fr)`, gap: 10, padding: "10px", background: i % 2 ? "#FCFBF8" : "#fff", border: `1px solid ${T.line}`, borderRadius: 12 }}>
                 {row.items.map((x) => <div key={x} style={{ background: "#fff", border: `1px solid ${T.line}`, borderRadius: 10, padding: "10px 12px", fontSize: 13, color: T.ink, textAlign: "center" }}>{x}</div>)}
               </div>
             </div>
           ))}
         </div>
-      </Card>
-    </div>
-  );
-}
-
-const OPMODEL_VIEWS = [
-  { id: "chain", label: "Value chain" },
-  { id: "structure", label: "Site structure" },
-  { id: "org", label: "Org chart" },
-  { id: "fleet", label: "Fleet, people and systems" },
-];
-
-export function ViewSwitch({ views, active, onPick }) {
-  return (
-    <div role="tablist" aria-label="Views" style={{ display: "inline-flex", gap: 4, padding: 4, background: "#F5EFE8", borderRadius: 12, flexWrap: "wrap" }}>
-      {views.map((v) => {
-        const on = v.id === active;
-        return (
-          <button key={v.id} role="tab" aria-selected={on} onClick={() => onPick(v.id)} style={{
-            border: "none", cursor: "pointer", borderRadius: 9, padding: "7px 14px", fontSize: 13, fontWeight: 600,
-            background: on ? T.shale : "transparent", color: on ? "#fff" : T.body,
-          }}>{v.label}</button>
-        );
-      })}
-    </div>
-  );
-}
-
-export function OperatingModelPage({ go }) {
-  const [view, setView] = useState("chain");
-  return (
-    <div style={{ display: "grid", gap: 16 }}>
-      <BuildsOn go={go} items={[["Strategy & Execution: Operating Model", "/Strategy"], ["Operating structure", "/digital-twin/setup/guide"], ["Asset setup", "/digital-twin/setup/asset-setup"], ["Team setup", "/digital-twin/setup/shifts"], ["Operational data sources", "/digital-twin/setup/imports"]]} />
-      <ViewSwitch views={OPMODEL_VIEWS} active={view} onPick={setView} />
-      {view === "chain" && <Card title="The whole operation" aside="Core activities and the modules that support them"><ValueChainMap go={go} /></Card>}
-      {view === "structure" && <Card title="Site structure" aside="Company, sites, pits and areas"><DiagramTree initial={STRUCTURE_NODES} note="Change the structure under Setup, Company and sites." /></Card>}
-      {view === "org" && <Card title="Org chart" aside="Who leads each module, with crews and teams"><DiagramTree initial={ORG_NODES} note="Change reporting lines under Setup, People and roles." /></Card>}
-      {view === "fleet" && <FleetAndSystems />}
-    </div>
-  );
-}
-
-function FleetAndSystems() {
-  const total = FLEET.reduce((n, f) => n + f.count, 0), owned = FLEET.reduce((n, f) => n + f.owned, 0);
-  return (
-    <div style={{ display: "grid", gap: 16 }}>
-      <Card title="How we create value" aside="From contract to cash">
-        <div style={{ display: "flex", alignItems: "stretch", gap: 0, overflowX: "auto" }}>
-          {VALUE_CHAIN.map((v, i) => (
-            <div key={v} style={{ flex: "1 0 150px", background: i === 3 ? T.hivis : T.shale, color: i === 3 ? T.ink : "#fff", padding: "16px 22px 16px 28px", fontWeight: 700, fontSize: 14,
-              clipPath: i === 0 ? "polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%)" : "polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%)", marginLeft: i ? -6 : 0 }}>{v}</div>
-          ))}
-        </div>
-        <Note>Load and haul is the core activity: most of the people, fleet and cost sit there.</Note>
-      </Card>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr)", gap: 16 }}>
-        <Card title="Fleet" aside={`${total} machines · ${owned} owned, ${total - owned} leased`}>
-          <Grid min={150} gap={10}>
-            {FLEET.map((f) => (
-              <div key={f.group} style={{ border: `1px solid ${T.line}`, borderRadius: 12, padding: 12 }}>
-                <span style={{ width: 36, height: 36, borderRadius: 10, background: T.hivisSoft, display: "grid", placeItems: "center", marginBottom: 8 }}><Icon name={f.icon} size={19} color={T.ink} /></span>
-                <div style={{ fontSize: 26, fontWeight: 700, color: T.ink }}>{f.count}</div>
-                <div style={{ fontSize: 12, color: T.body }}>{f.group}</div>
-                <div style={{ display: "flex", height: 6, borderRadius: 9, overflow: "hidden", marginTop: 8 }}>
-                  <div style={{ width: `${(f.owned / f.count) * 100}%`, background: T.shale }} /><div style={{ flex: 1, background: T.hivis }} />
-                </div>
-                <div style={{ fontSize: 11, color: T.muted, marginTop: 4 }}>{f.owned} owned · {f.leased} leased</div>
-              </div>
-            ))}
-          </Grid>
-        </Card>
-        <Card title="People by module" aside="154 people">
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={PEOPLE_BY_MODULE.map((p) => ({ ...p, label: moduleById(p.module).label }))} layout="vertical" margin={{ left: 10, right: 20 }}>
-              <XAxis type="number" hide /><YAxis type="category" dataKey="label" width={90} {...axis} />
-              <Tooltip {...chartTip} />
-              <Bar dataKey="count" name="People" radius={[0, 6, 6, 0]} barSize={16}>
-                {PEOPLE_BY_MODULE.map((p) => <Cell key={p.module} fill={moduleById(p.module).color} />)}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </Card>
-      </div>
-      <Card title="Systems register" aside="Where each piece of data comes from">
-        <Table>
-          <thead><tr>{["Data", "Source", "How it arrives"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{SYSTEMS.map((s) => (
-            <tr key={s.area}><td style={{ ...td, color: T.ink, fontWeight: 600 }}>{s.area}</td><td style={td}>{s.system}</td>
-              <td style={td}><Pill color={s.mode === "Automatic" ? T.good : s.mode === "Import" ? T.shale : T.warn} bg={s.mode === "Automatic" ? T.goodSoft : s.mode === "Import" ? "#EFE8E2" : T.warnSoft}>{s.mode}</Pill></td></tr>
-          ))}</tbody>
-        </Table>
-        <Note>Where there is no system, the MOS gives a simple capture screen or template, so every number still has a source and an owner.</Note>
       </Card>
     </div>
   );
@@ -455,9 +287,15 @@ export function StrategyExecutionPage({ mod, go }) {
 
 // ─── Health and risk bucket ───────────────────────────────────────────────────
 export function HealthPage({ go }) {
+  const [period, setPeriod] = usePeriod();
+  const cmp = compareLabel(period.compare);
+  const factor = period.compare === "last_year" ? 0.86 : 0.95;
+  const areas = HEALTH.areas.map((a) => ({ ...a, compare: Math.round(a.score * factor) }));
+  const trend = HEALTH.trend.map((t) => ({ ...t, compare: Math.round(t.s * factor) }));
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Overall Company Health", "/overall-company-health"]]} />
+      <PeriodBar period={period} onChange={setPeriod} />
       <div style={{ display: "grid", gridTemplateColumns: "minmax(260px, 1fr) minmax(0, 2fr)", gap: 16 }}>
         <Card title="Company health">
           <div style={{ display: "grid", placeItems: "center" }}><ScoreGauge score={HEALTH.score} baseline={HEALTH.baseline} /></div>
@@ -465,43 +303,55 @@ export function HealthPage({ go }) {
             <Pill color={T.warn} bg={T.warnSoft}>{HEALTH.band}</Pill>
             <Pill>Coverage {HEALTH.coverage}%</Pill>
             <Pill>Confidence: {HEALTH.confidence}</Pill>
+            {cmp && <Pill color={T.good} bg={T.goodSoft}>+{HEALTH.score - Math.round(HEALTH.score * factor)} vs {cmp.toLowerCase()}</Pill>}
           </div>
-          <Note>Up 11 points since the baseline in July. Coverage shows how much of the score comes from measured data rather than self-assessment.</Note>
+          <Note>Coverage shows how much of the score comes from measured data rather than self-assessment.</Note>
         </Card>
         <Card title="Health by area" aside="75 and above is healthy, below 50 is at risk">
           <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={HEALTH.areas} margin={{ top: 10, right: 10, left: -20 }}>
+            <BarChart data={areas} margin={{ top: 10, right: 10, left: -20 }}>
               <CartesianGrid vertical={false} stroke={T.line} />
               <XAxis dataKey="area" {...axis} /><YAxis domain={[0, 100]} {...axis} />
-              <Tooltip {...chartTip} />
-              <Bar dataKey="score" name="Score" radius={[6, 6, 0, 0]} barSize={34}>
-                {HEALTH.areas.map((a) => <Cell key={a.area} fill={a.score >= 75 ? T.good : a.score >= 50 ? T.warn : T.bad} />)}
+              <Tooltip {...chartTip} />{cmp && <Legend wrapperStyle={{ fontSize: 12 }} />}
+              {cmp && <Bar dataKey="compare" name={cmp} fill="#D0D0D0" radius={[6, 6, 0, 0]} barSize={18} />}
+              <Bar dataKey="score" name="This period" radius={[6, 6, 0, 0]} barSize={cmp ? 18 : 34}>
+                {areas.map((a) => <Cell key={a.area} fill={a.score >= 75 ? T.good : a.score >= 50 ? T.warn : T.bad} />)}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </Card>
       </div>
-      <Card title="Health over time">
-        <ResponsiveContainer width="100%" height={200}>
-          <AreaChart data={HEALTH.trend} margin={{ top: 10, right: 10, left: -20 }}>
-            <defs><linearGradient id="mosHealth" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={T.good} stopOpacity="0.35" /><stop offset="1" stopColor={T.good} stopOpacity="0" /></linearGradient></defs>
-            <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="m" {...axis} /><YAxis domain={[40, 100]} {...axis} />
-            <Tooltip {...chartTip} /><Area dataKey="s" name="Score" stroke={T.good} strokeWidth={2.5} fill="url(#mosHealth)" />
-          </AreaChart>
-        </ResponsiveContainer>
+      <Card title="Health over time" aside="Score against the 75 target, with the forecast to March">
+        <PlanActualChart compareName={cmp} height={220} rows={[
+          ...trend.map((t) => ({ x: t.m, plan: 75, actual: t.s, compare: cmp ? t.compare : undefined })),
+          { x: "Jan", plan: 75, forecast: 73 }, { x: "Feb", plan: 75, forecast: 74 }, { x: "Mar", plan: 75, forecast: 76 },
+        ]} />
       </Card>
     </div>
   );
 }
 
 export function RiskPage({ mod, go }) {
-  const risks = forMod(RISKS, mod);
-  const cellColor = (l, i) => { const s = l * i; return s >= 15 ? "#E9A39A" : s >= 8 ? "#F6D49B" : "#CFE6D8"; };
+  const [area, setArea] = useState("all");
+  const base = mod ? RISKS.filter((r) => r.module === mod.id || r.area === "business") : RISKS;
+  const risks = area === "all" ? base : base.filter((r) => r.area === area);
+  const areaOf = (id) => RISK_AREAS.find((a) => a.id === id);
+  const cellColor = (l, i) => { const sc = l * i; return sc >= 15 ? "#F3C9C3" : sc >= 8 ? "#FBEBD0" : "#DCEFE3"; };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Strategy & Execution: Strategic Risk Control", "/Strategy"]]} />
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(300px, 1fr) minmax(0, 1.3fr)", gap: 16 }}>
-        <Card title="Risk heat map" aside="Likelihood × impact">
+      <div role="group" aria-label="Filter by area" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        {[{ id: "all", label: "All areas", color: T.ink }, ...RISK_AREAS].map((a) => {
+          const on = area === a.id;
+          return (
+            <button key={a.id} onClick={() => setArea(a.id)} aria-pressed={on} style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", borderRadius: 999, padding: "6px 12px", fontSize: 12, fontWeight: 600, border: `1px solid ${on ? a.color : T.line}`, background: on ? a.color : "#fff", color: on ? "#fff" : T.body }}>
+              {a.id !== "all" && <span style={{ width: 10, height: 10, borderRadius: 3, background: on ? "#fff" : a.color }} />}{a.label}
+            </button>
+          );
+        })}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(320px, 1fr) minmax(0, 1.3fr)", gap: 16 }}>
+        <Card title="Risk heat map" aside="Likelihood × impact; labels coloured by area">
           <div style={{ display: "grid", gridTemplateColumns: "24px repeat(5, 1fr)", gap: 4 }}>
             {[5, 4, 3, 2, 1].map((l) => (
               <React.Fragment key={l}>
@@ -510,7 +360,7 @@ export function RiskPage({ mod, go }) {
                   const here = risks.filter((r) => r.likelihood === l && r.impact === i);
                   return (
                     <div key={i} style={{ aspectRatio: "1", background: cellColor(l, i), borderRadius: 8, display: "flex", flexWrap: "wrap", alignContent: "center", justifyContent: "center", gap: 3, padding: 3 }}>
-                      {here.map((r) => <span key={r.id} title={r.title} style={{ background: T.ink, color: "#fff", fontSize: 10, fontWeight: 700, borderRadius: 6, padding: "2px 5px" }}>{r.id}</span>)}
+                      {here.map((r) => <span key={r.id} title={`${r.title} (${areaOf(r.area).label})`} style={{ background: areaOf(r.area).color, color: "#fff", fontSize: 10, fontWeight: 700, borderRadius: 6, padding: "2px 5px" }}>{r.id}</span>)}
                     </div>
                   );
                 })}
@@ -519,18 +369,18 @@ export function RiskPage({ mod, go }) {
             <div />
             {[1, 2, 3, 4, 5].map((i) => <div key={i} style={{ fontSize: 11, color: T.muted, textAlign: "center" }}>{i}</div>)}
           </div>
-          <Note>Rows: likelihood, from rare (1) to almost certain (5). Columns: impact, from minor (1) to severe (5).</Note>
+          <Note>Rows: likelihood, from rare (1) to almost certain (5). Columns: impact, from minor (1) to severe (5). B is a business-level risk looking outward; R is a risk inside a function.</Note>
         </Card>
-        <Card title="Top risks" aside={`${risks.length} risks`}>
+        <Card title="Risk register" aside={`${risks.length} risks`}>
           <Table>
             <thead><tr>{["", "Risk", "Rating", "Owner", "Trend"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
             <tbody>{[...risks].sort((a, b) => b.likelihood * b.impact - a.likelihood * a.impact).map((r) => {
-              const s = r.likelihood * r.impact;
+              const sc = r.likelihood * r.impact; const ar = areaOf(r.area);
               return (
                 <tr key={r.id}>
-                  <td style={{ ...td, fontWeight: 700, color: T.ink }}>{r.id}</td>
-                  <td style={{ ...td, color: T.ink }}>{r.title}<div style={{ marginTop: 4 }}><ModuleTag module={moduleById(r.module)} /></div></td>
-                  <td style={td}><Pill color={s >= 15 ? T.bad : s >= 8 ? T.warn : T.good} bg={s >= 15 ? T.badSoft : s >= 8 ? T.warnSoft : T.goodSoft}>{s}</Pill></td>
+                  <td style={td}><span style={{ background: ar.color, color: "#fff", fontWeight: 700, fontSize: 11, borderRadius: 6, padding: "3px 6px" }}>{r.id}</span></td>
+                  <td style={{ ...td, color: T.ink }}>{r.title}<div style={{ marginTop: 4 }}><Pill color={ar.color} bg={`${ar.color}14`}>{ar.label}</Pill></div></td>
+                  <td style={td}><Pill color={sc >= 15 ? T.bad : sc >= 8 ? T.warn : T.good} bg={sc >= 15 ? T.badSoft : sc >= 8 ? T.warnSoft : T.goodSoft}>{sc}</Pill></td>
                   <td style={td}>{r.owner}</td>
                   <td style={{ ...td, color: r.trend === "up" ? T.bad : r.trend === "down" ? T.good : T.muted, fontWeight: 600 }}>{r.trend === "up" ? "Rising" : r.trend === "down" ? "Falling" : "Steady"}</td>
                 </tr>
@@ -559,7 +409,7 @@ export function ForecastPage({ go }) {
           <ComposedChart data={FORECAST} margin={{ top: 10, right: 10, left: -10 }}>
             <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="m" {...axis} /><YAxis {...axis} />
             <Tooltip {...chartTip} /><Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="contract" name="Contract" fill="#DED6CF" radius={[6, 6, 0, 0]} barSize={22} />
+            <Bar dataKey="contract" name="Contract" fill="#E0E0E0" radius={[6, 6, 0, 0]} barSize={22} />
             <Line dataKey="forecast" name="Our forecast" stroke={T.brand} strokeWidth={3} dot={{ r: 3, fill: T.brand }} />
           </ComposedChart>
         </ResponsiveContainer>
@@ -581,7 +431,7 @@ export function ForecastPage({ go }) {
 }
 
 export function PlanPage({ go }) {
-  const cell = { running: [T.goodSoft, T.good, "Running"], down: [T.badSoft, T.bad, "In workshop"], gap: [T.warnSoft, T.warn, "No operator"], service: ["#EFE8E2", T.shale, "Service booked"] };
+  const cell = { running: [T.goodSoft, T.good, "Running"], down: [T.badSoft, T.bad, "In workshop"], gap: [T.warnSoft, T.warn, "No operator"], service: ["#EEEEEE", T.shale, "Service booked"] };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Team setup: shifts", "/digital-twin/setup/shifts"], ["Governance Calendar", "/governance-calendar"]]} />
@@ -591,7 +441,7 @@ export function PlanPage({ go }) {
             <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="day" {...axis} /><YAxis {...axis} />
             <Tooltip {...chartTip} /><Legend wrapperStyle={{ fontSize: 12 }} />
             <Bar dataKey="coal" name="Coal" stackId="a" fill={T.shale} barSize={30} />
-            <Bar dataKey="waste" name="Waste" stackId="a" fill="#BFB4AC" radius={[6, 6, 0, 0]} barSize={30} />
+            <Bar dataKey="waste" name="Waste" stackId="a" fill="#BDBDBD" radius={[6, 6, 0, 0]} barSize={30} />
           </BarChart>
         </ResponsiveContainer>
       </Card>
@@ -617,7 +467,7 @@ export function PlanPage({ go }) {
 }
 
 export function ExecutePage({ go }) {
-  const colors = { productive: T.good, operational: "#8D6E63", engineering: T.bad, standby: "#D3CBC5" };
+  const colors = { productive: T.good, operational: "#8D6E63", engineering: T.bad, standby: "#D0D0D0" };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Downtime", "/digital-twin/operations/downtime"], ["Delivery", "/digital-twin/operations/delivery"], ["Safety", "/digital-twin/operations/safety"], ["Supply chain", "/digital-twin/operations/supply-chain"]]} />
@@ -656,7 +506,10 @@ export function ExecutePage({ go }) {
 }
 
 export function ReviewPage({ mod, go }) {
-  const actions = forMod(ACTIONS, mod);
+  const shared = useActions();
+  const actions = forMod(shared ? shared.actions : ACTIONS, mod).slice(0, 8);
+  const att = mod ? ATTENDANCE.filter((a) => a.module === mod.id) : ATTENDANCE;
+  const avgAtt = Math.round(att.reduce((n, a) => n + a.attended, 0) / Math.max(1, att.length));
   const pack = KPIS.filter((k) => !mod || k.module === mod.id);
   const inputs = pack.filter((k) => k.kind === "input").length, outputs = pack.length - inputs;
   const redWithoutAction = pack.filter((k) => statusOfKpi(k) === "red" && !ACTIONS.some((a) => a.module === k.module && a.status !== "done")).length;
@@ -671,6 +524,7 @@ export function ReviewPage({ mod, go }) {
             ["Every red KPI has an action", redWithoutAction ? `${redWithoutAction} without` : "Yes", !redWithoutAction],
             ["Actions start with a checkable verb", "6 of 7", false],
             ["Pack sent 24 hours before", "Yes", true],
+            ["Attendance, last 4 weeks", `${avgAtt}%`, avgAtt >= 90],
           ].map(([label, value, ok]) => (
             <div key={label} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "10px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}>
               <span style={{ display: "flex", alignItems: "center", gap: 8, color: T.ink }}><StatusDot status={ok ? "green" : "amber"} /> {label}</span>
@@ -679,7 +533,7 @@ export function ReviewPage({ mod, go }) {
           ))}
           <Note>The MOS checks the pack before the meeting so the time is spent on decisions.</Note>
         </Card>
-        <Card title="Action register" aside="Closes only with evidence">
+        <Card title="Latest actions" aside={<button onClick={() => go("/mos/actions")} style={{ border: "none", background: "none", color: T.brand, fontWeight: 700, cursor: "pointer", fontSize: 12 }}>Open the full Actions register</button>}>
           <Table>
             <thead><tr>{["Action", "By whom", "By when", "Status", "Evidence"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
             <tbody>{actions.map((a) => (
@@ -694,11 +548,34 @@ export function ReviewPage({ mod, go }) {
           </Table>
         </Card>
       </div>
+      <Card title="RAP attendance and punctuality" aside="Last 4 weeks. Attending, on time and prepared is part of the culture we are building.">
+        <Table>
+          <thead><tr>{["Function", "Attended", "On time", "Pack sent on time", ""].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{att.map((a) => {
+            const m = moduleById(a.module); const tone = (v) => (v >= 90 ? T.good : v >= 75 ? T.warn : T.bad);
+            return (
+              <tr key={a.module}>
+                <td style={td}><ModuleTag module={m} /></td>
+                {[a.attended, a.onTime, a.packOnTime].map((v, n) => (
+                  <td key={n} style={{ ...td, minWidth: 150 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <div style={{ flex: 1 }}><Progress value={v} color={tone(v)} /></div><strong style={{ color: tone(v), fontSize: 13, width: 38 }}>{v}%</strong>
+                    </div>
+                  </td>
+                ))}
+                <td style={{ ...td, fontSize: 12, color: a.attended < 75 ? T.bad : T.muted }}>{a.attended < 75 ? "Raise with the function head" : ""}</td>
+              </tr>
+            );
+          })}</tbody>
+        </Table>
+      </Card>
     </div>
   );
 }
 
 export function ReportPage({ go }) {
+  const [period, setPeriod] = usePeriod();
+  const cmp = compareLabel(period.compare);
   let running = 0;
   const bridge = MARGIN_BRIDGE.map((s) => {
     if (s.kind === "total") { running = s.value; return { step: s.step, base: 0, value: s.value, fill: T.shale }; }
@@ -712,18 +589,18 @@ export function ReportPage({ go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Financial Performance", "/FinancialPerformance"], ["People Performance", "/People"], ["Commercial Performance", "/MarketingSales"], ["ESG Performance", "/SocialImpact"]]} />
-      <Card title="Tonnes: plan versus actual" aside="Thousand tonnes per week">
-        <ResponsiveContainer width="100%" height={250}>
-          <ComposedChart data={WEEKLY_TONNES} margin={{ top: 10, right: 10, left: -10 }}>
-            <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="w" {...axis} /><YAxis domain={[170, 200]} {...axis} />
-            <Tooltip {...chartTip} /><Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="actual" name="Actual" radius={[6, 6, 0, 0]} barSize={26}>
-              {WEEKLY_TONNES.map((w) => <Cell key={w.w} fill={w.actual >= w.plan ? T.good : w.actual >= w.plan * 0.95 ? T.warn : T.bad} />)}
-            </Bar>
-            <Line dataKey="plan" name="Plan" stroke={T.ink} strokeDasharray="5 4" strokeWidth={2} dot={false} />
-          </ComposedChart>
-        </ResponsiveContainer>
-      </Card>
+      <PeriodBar period={period} onChange={setPeriod} />
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 16 }}>
+        <Card title="Tonnes: plan, actual and forecast" aside="Thousand tonnes per week">
+          <PlanActualChart compareName={cmp} rows={[
+            ...WEEKLY_TONNES.map((w, n) => ({ x: w.w, plan: w.plan, actual: w.actual, compare: cmp ? [188, 190, 193, 185, 191, 187, 192, 189][n] : undefined })),
+            { x: "W51", plan: 196, forecast: 188 }, { x: "W52", plan: 150, forecast: 146 }, { x: "W53", plan: 120, forecast: 118 },
+          ]} />
+        </Card>
+        <Card title="Contract margin" aside="% of revenue by month">
+          <PlanActualChart unit="%" compareName={cmp} rows={MONTHLY_MARGIN.map((m) => ({ x: m.x, plan: m.plan, actual: m.actual, forecast: m.forecast, compare: cmp && m.ly ? m.ly : undefined }))} />
+        </Card>
+      </div>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 16 }}>
         <Card title="Downtime Pareto" aside="Last 4 weeks, hours">
           <ResponsiveContainer width="100%" height={260}>
@@ -733,7 +610,7 @@ export function ReportPage({ go }) {
               <YAxis yAxisId="h" {...axis} /><YAxis yAxisId="p" orientation="right" domain={[0, 100]} {...axis} unit="%" />
               <Tooltip {...chartTip} />
               <Bar yAxisId="h" dataKey="hours" name="Hours" radius={[6, 6, 0, 0]} barSize={24}>
-                {pareto.map((d) => <Cell key={d.code} fill={d.owner === "Contractor" ? T.shale : d.owner === "Client" ? "#A1887F" : "#DED6CF"} />)}
+                {pareto.map((d) => <Cell key={d.code} fill={d.owner === "Contractor" ? T.shale : d.owner === "Client" ? "#A1887F" : "#E0E0E0"} />)}
               </Bar>
               <Line yAxisId="p" dataKey="cumulative" name="Cumulative %" stroke={T.bad} strokeWidth={2} dot={{ r: 3 }} />
             </ComposedChart>
@@ -741,7 +618,7 @@ export function ReportPage({ go }) {
           <div style={{ display: "flex", gap: 12, fontSize: 12, color: T.muted, flexWrap: "wrap" }}>
             <span><span style={{ display: "inline-block", width: 10, height: 10, background: T.shale, borderRadius: 2 }} /> Contractor</span>
             <span><span style={{ display: "inline-block", width: 10, height: 10, background: "#A1887F", borderRadius: 2 }} /> Client (claimable)</span>
-            <span><span style={{ display: "inline-block", width: 10, height: 10, background: "#DED6CF", borderRadius: 2 }} /> Force majeure</span>
+            <span><span style={{ display: "inline-block", width: 10, height: 10, background: "#E0E0E0", borderRadius: 2 }} /> Force majeure</span>
           </div>
         </Card>
         <Card title="Margin bridge" aside="Month to date, % of revenue">
@@ -761,104 +638,8 @@ export function ReportPage({ go }) {
 }
 
 // ─── Continuous improvement ───────────────────────────────────────────────────
-export function ImprovementPage({ mod, go }) {
-  const ideas = forMod(IDEAS, mod);
-  const tracks = ["Opex", "Capex", "Growth", "Management processes"];
-  const byTrack = tracks.map((t) => ({ track: t, value: ideas.filter((i) => i.track === t).reduce((n, i) => n + i.value, 0) / 1e6 }));
-  return (
-    <div style={{ display: "grid", gap: 16 }}>
-      <Grid min={220}>
-        {tracks.map((t) => {
-          const list = ideas.filter((i) => i.track === t);
-          return (
-            <Card key={t} pad={16}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, color: T.muted, fontSize: 12 }}><Lightbulb size={15} aria-hidden="true" /> {t}</div>
-              <div style={{ fontSize: 24, fontWeight: 700, color: T.ink, marginTop: 4 }}>{rands(list.reduce((n, i) => n + i.value, 0) || 0)}</div>
-              <div style={{ fontSize: 12, color: T.body }}>{list.length} ideas a year of value</div>
-            </Card>
-          );
-        })}
-      </Grid>
-      <Card title="Ideas pipeline" aside="From raised to proven">
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${IDEA_STAGES.length}, minmax(200px, 1fr))`, gap: 12, overflowX: "auto" }}>
-          {IDEA_STAGES.map((stage) => (
-            <div key={stage} style={{ background: "#FBF7F2", borderRadius: 12, padding: 10, minHeight: 160 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, color: T.ink, fontSize: 13, margin: "2px 4px 10px" }}>
-                {stage} <span style={{ color: T.muted, fontWeight: 600 }}>{ideas.filter((i) => i.stage === stage).length}</span>
-              </div>
-              {ideas.filter((i) => i.stage === stage).map((i) => (
-                <div key={i.id} style={{ background: "#fff", border: `1px solid ${T.line}`, borderRadius: 10, padding: 10, marginBottom: 8 }}>
-                  <div style={{ fontSize: 13, color: T.ink, lineHeight: 1.4 }}>{i.title}</div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8, gap: 6, flexWrap: "wrap" }}>
-                    <ModuleTag module={moduleById(i.module)} />
-                    {i.value > 0 && <strong style={{ fontSize: 12, color: T.good }}>{rands(i.value)}/yr</strong>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      </Card>
-      <Card title="Value by track" aside="R million per year">
-        <ResponsiveContainer width="100%" height={200}>
-          <BarChart data={byTrack} margin={{ top: 10, right: 10, left: -20 }}>
-            <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="track" {...axis} /><YAxis {...axis} />
-            <Tooltip {...chartTip} formatter={(v) => [`R${v.toFixed(2)}m`, "Value"]} />
-            <Bar dataKey="value" fill={T.hivis} radius={[6, 6, 0, 0]} barSize={46} />
-          </BarChart>
-        </ResponsiveContainer>
-        <Note>Ideas come from anywhere: RAP lowlights, downtime causes, red KPIs or a suggestion on the shift.</Note>
-      </Card>
-      <div style={{ fontSize: 12, color: T.muted }}><button onClick={() => go("/mos/review")} style={{ border: "none", background: "none", color: T.shale, cursor: "pointer", padding: 0, fontWeight: 600 }}>See the RAP actions these ideas came from</button></div>
-    </div>
-  );
-}
 
 // ─── Academy ──────────────────────────────────────────────────────────────────
-export function AcademyPage({ mod }) {
-  const people = forMod(TRAINING, mod);
-  const dot = { done: [T.good, "Done"], progress: [T.hivis, "In progress"], none: ["#DED6CF", "Not started"] };
-  return (
-    <div style={{ display: "grid", gap: 16 }}>
-      <Card title="MOS skills by person" aside="What each role needs to run the MOS well">
-        <Table>
-          <thead><tr><th style={th}>Person</th>{COURSES.map((c) => <th key={c} style={{ ...th, textAlign: "center", whiteSpace: "normal", minWidth: 90 }}>{c}</th>)}</tr></thead>
-          <tbody>{people.map((p) => (
-            <tr key={p.name}>
-              <td style={td}><div style={{ fontWeight: 600, color: T.ink }}>{p.name}</div><div style={{ fontSize: 12, color: T.muted }}>{p.role}</div></td>
-              {p.status.map((s, i) => (
-                <td key={i} style={{ ...td, textAlign: "center" }}>
-                  <span title={dot[s][1]} style={{ display: "inline-block", width: 16, height: 16, borderRadius: "50%", background: dot[s][0], border: s === "progress" ? `3px solid ${T.hivisSoft}` : "none" }} />
-                </td>
-              ))}
-            </tr>
-          ))}</tbody>
-        </Table>
-        <div style={{ display: "flex", gap: 14, fontSize: 12, color: T.muted, marginTop: 10, flexWrap: "wrap" }}>
-          {Object.values(dot).map(([c, l]) => <span key={l} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: "50%", background: c }} /> {l}</span>)}
-        </div>
-      </Card>
-      <Card title="Development plans" aside="Linked to how each person performs in the RAPs">
-        <Grid min={240}>
-          {IDPS.map((p) => (
-            <div key={p.name} style={{ border: `1px solid ${T.line}`, borderRadius: 12, padding: 14 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ width: 38, height: 38, borderRadius: "50%", background: T.shale, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 13 }}>{p.name.split(" ").map((x) => x[0]).join("")}</span>
-                <div><div style={{ fontWeight: 700, color: T.ink }}>{p.name}</div><div style={{ fontSize: 12, color: T.muted }}>{p.role}</div></div>
-              </div>
-              <div style={{ fontSize: 13, color: T.body, margin: "12px 0 8px" }}>{p.goal}</div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: T.muted, marginBottom: 4 }}><span>Plan progress</span><span>{p.progress}%</span></div>
-              <Progress value={p.progress} color={T.shale} />
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: T.muted, margin: "10px 0 4px" }}><span>RAP performance</span><span>{p.rapScore}</span></div>
-              <Progress value={p.rapScore} color={p.rapScore >= 75 ? T.good : p.rapScore >= 60 ? T.warn : T.bad} />
-            </div>
-          ))}
-        </Grid>
-        <Note>RAP performance comes from actions closed on time with evidence, attendance and KPI results in the person's area.</Note>
-      </Card>
-    </div>
-  );
-}
 
 export const PAGES = {
   "/mos": Overview,
@@ -872,6 +653,7 @@ export const PAGES = {
   "/mos/execute": ExecutePage,
   "/mos/review": ReviewPage,
   "/mos/report": ReportPage,
+  "/mos/actions": ActionsPage,
   "/mos/improvement": ImprovementPage,
   "/mos/academy": AcademyPage,
 };

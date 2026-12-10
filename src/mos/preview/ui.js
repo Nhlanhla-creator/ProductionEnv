@@ -11,9 +11,9 @@ import {
 } from "lucide-react";
 
 export const T = {
-  // Brand: deep chocolate brown, warm greys, white and cream.
-  ink: "#2E1F1A", body: "#4E423D", muted: "#8A7F7A", line: "#ECE6E1", canvas: "#FFFFFF", card: "#FFFFFF",
-  brand: "#5D4037", hivis: "#A39C97", hivisSoft: "#F8F2EA", cream: "#FBF7F2", creamDeep: "#F3EADF",
+  // Brand: chocolate browns, cream-white, neutral greys and near-black. No beige.
+  ink: "#1C1C1C", body: "#424242", muted: "#757575", line: "#E4E4E4", canvas: "#FFFFFF", card: "#FFFFFF",
+  brand: "#5D4037", hivis: "#9E9E9E", hivisSoft: "#F5F5F5", cream: "#FCFBF8", creamDeep: "#F1F1F1",
   good: "#2E7D5B", goodSoft: "#E6F3EC", bad: "#C2352B", badSoft: "#FBE9E7", warn: "#B86E00", warnSoft: "#FFF1DC",
   shale: "#3E2723", shale2: "#5D4037",
 };
@@ -92,7 +92,7 @@ export function KpiCard({ k, onClick }) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
         <div style={{ fontSize: 12, color: T.muted, lineHeight: 1.3 }}>{k.label}</div>
         <span title={k.kind === "input" ? "Input KPI: a leading measure the team controls" : "Output KPI: a lagging result"}
-          style={{ fontSize: 10, fontWeight: 700, color: k.kind === "input" ? T.shale : T.brand, background: k.kind === "input" ? "#EFE8E2" : "#EFE7E3", borderRadius: 6, padding: "2px 6px", whiteSpace: "nowrap" }}>
+          style={{ fontSize: 10, fontWeight: 700, color: k.kind === "input" ? T.shale : T.brand, background: k.kind === "input" ? "#EEEEEE" : "#EFEBE9", borderRadius: 6, padding: "2px 6px", whiteSpace: "nowrap" }}>
           {k.kind === "input" ? "Input" : "Output"}
         </span>
       </div>
@@ -112,7 +112,7 @@ export function StatusDot({ status, size = 9 }) {
   return <span style={{ display: "inline-block", width: size, height: size, borderRadius: "50%", background: c, flexShrink: 0 }} />;
 }
 
-export function Pill({ children, color = T.body, bg = "#F3EEE9", style }) {
+export function Pill({ children, color = T.body, bg = "#F2F2F2", style }) {
   return <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 600, color, background: bg, borderRadius: 999, padding: "3px 10px", whiteSpace: "nowrap", ...style }}>{children}</span>;
 }
 
@@ -127,7 +127,7 @@ export function ModuleTag({ module }) {
 
 export function Progress({ value, color = T.good, height = 8 }) {
   return (
-    <div style={{ background: "#EFE9E4", borderRadius: 99, height, overflow: "hidden" }}>
+    <div style={{ background: "#EEEEEE", borderRadius: 99, height, overflow: "hidden" }}>
       <div style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color, height: "100%", borderRadius: 99 }} />
     </div>
   );
@@ -145,7 +145,7 @@ export function ScoreGauge({ score, baseline, size = 200 }) {
   const color = score >= 75 ? T.good : score >= 50 ? T.warn : T.bad;
   return (
     <svg width={size} height={size / 2 + 34} viewBox={`0 0 ${size} ${size / 2 + 34}`} role="img" aria-label={`Health score ${score} out of 100`}>
-      <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="#EFE9E4" strokeWidth="16" strokeLinecap="round" />
+      <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="#EEEEEE" strokeWidth="16" strokeLinecap="round" />
       <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${ex} ${ey}`} fill="none" stroke={color} strokeWidth="16" strokeLinecap="round" />
       <circle cx={bx} cy={by} r="5" fill="#fff" stroke={T.muted} strokeWidth="2" />
       <text x={cx} y={cy - 12} textAnchor="middle" fontSize="40" fontWeight="700" fill={T.ink}>{score}</text>
@@ -194,17 +194,33 @@ export function PitIllustration({ width = 420, height = 150 }) {
         </linearGradient>
       </defs>
       <path d={`M0 ${height} L0 40 L70 40 L90 62 L160 62 L180 84 L250 84 L270 106 L330 106 L350 128 L${width} 128 L${width} ${height} Z`} fill="url(#mosBench)" opacity="0.9" />
-      <path d="M0 40 L70 40 L90 62 L160 62 L180 84 L250 84 L270 106 L330 106 L350 128 L420 128" fill="none" stroke="#D7CCC8" strokeWidth="2" strokeDasharray="5 6" opacity="0.8" />
+      <path d="M0 40 L70 40 L90 62 L160 62 L180 84 L250 84 L270 106 L330 106 L350 128 L420 128" fill="none" stroke="#E0E0E0" strokeWidth="2" strokeDasharray="5 6" opacity="0.8" />
       <g transform="translate(186 58)">
-        <rect x="0" y="6" width="40" height="15" rx="2" fill="#D7CCC8" />
-        <path d="M40 9 L52 9 L56 16 L56 21 L40 21 Z" fill="#8E8681" />
+        <rect x="0" y="6" width="40" height="15" rx="2" fill="#E0E0E0" />
+        <path d="M40 9 L52 9 L56 16 L56 21 L40 21 Z" fill="#8A8A8A" />
         <rect x="43" y="11" width="8" height="5" fill="#3E2723" />
-        <circle cx="10" cy="24" r="5" fill="#2E1F1A" /><circle cx="46" cy="24" r="5" fill="#2E1F1A" />
-        <circle cx="10" cy="24" r="2" fill="#A39C97" /><circle cx="46" cy="24" r="2" fill="#A39C97" />
+        <circle cx="10" cy="24" r="5" fill="#1C1C1C" /><circle cx="46" cy="24" r="5" fill="#1C1C1C" />
+        <circle cx="10" cy="24" r="2" fill="#9E9E9E" /><circle cx="46" cy="24" r="2" fill="#9E9E9E" />
       </g>
-      <g transform="translate(60 18)" stroke="#D7CCC8" strokeWidth="2" fill="none">
+      <g transform="translate(60 18)" stroke="#E0E0E0" strokeWidth="2" fill="none">
         <path d="M0 22 L10 22 L10 10 L16 4 L26 10" /><path d="M26 10 L30 18 L22 20" />
       </g>
     </svg>
+  );
+}
+
+export function ViewSwitch({ views, active, onPick }) {
+  return (
+    <div role="tablist" aria-label="Views" style={{ display: "inline-flex", gap: 4, padding: 4, background: "#F2F2F2", borderRadius: 12, flexWrap: "wrap" }}>
+      {views.map((v) => {
+        const on = v.id === active;
+        return (
+          <button key={v.id} role="tab" aria-selected={on} onClick={() => onPick(v.id)} style={{
+            border: "none", cursor: "pointer", borderRadius: 9, padding: "7px 14px", fontSize: 13, fontWeight: 600,
+            background: on ? T.shale : "transparent", color: on ? "#fff" : T.body,
+          }}>{v.label}</button>
+        );
+      })}
+    </div>
   );
 }

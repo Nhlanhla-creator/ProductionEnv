@@ -1,0 +1,367 @@
+/**
+ * Module views. Every module shares a frame (KPIs, actions, alerts, hand-overs, meetings),
+ * but each has its own panels that fit how that function actually works.
+ */
+import React, { useState } from "react";
+import {
+  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, Legend, AreaChart, Area,
+} from "recharts";
+import { T, Card, Grid, KpiCard, Pill, Progress, Icon, ActionStatus, ViewSwitch, th, td } from "./ui";
+import { KPIS, ALERTS, TIERS, COURSES, TRAINING, IDPS } from "./data";
+import { AlertList, HandoffMap, TierTable } from "./parts";
+import { PlanActualChart } from "./period";
+import { InsightPanel } from "./insights";
+import { useActions, AddActionButton } from "./actions";
+
+const axis = { tick: { fontSize: 11, fill: T.muted }, axisLine: false, tickLine: false };
+const tip = { contentStyle: { borderRadius: 10, border: `1px solid ${T.line}`, fontSize: 12 }, cursor: { fill: "rgba(62,39,35,0.04)" } };
+const Table = ({ children }) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse" }}>{children}</table></div>;
+const Note = ({ children }) => <div style={{ fontSize: 12, color: T.muted, marginTop: 10, lineHeight: 1.5 }}>{children}</div>;
+const Tone = (ok) => (ok ? T.good : T.bad);
+
+// ─── Sales and commercial ─────────────────────────────────────────────────────
+function Commercial() {
+  const pipeline = [
+    { stage: "Leads", n: 6, value: 310 }, { stage: "Qualified", n: 4, value: 220 }, { stage: "Bidding", n: 2, value: 140 }, { stage: "Negotiating", n: 1, value: 62 }, { stage: "Won", n: 0, value: 0 },
+  ];
+  const slas = [["Monthly volume delivered", false], ["Haul fleet availability 85%+", true], ["Zero LTIs", true], ["Shift report by 08:00", true], ["Claims within 7 days", true], ["Dust suppression", true], ["Road maintenance", true], ["Blast notices 24 h", true], ["Monthly safety stats", true], ["Survey reconciliation", true]];
+  return (
+    <>
+      <Card title="Sales pipeline" aside="New work, R million contract value">
+        <div style={{ display: "flex", gap: 0, overflowX: "auto" }}>
+          {pipeline.map((p, i) => (
+            <div key={p.stage} style={{ flex: "1 0 140px", padding: "14px 20px 14px 26px", marginLeft: i ? -6 : 0, background: i === pipeline.length - 1 ? T.good : i % 2 ? "#5D4037" : "#3E2723", color: "#fff",
+              clipPath: i === 0 ? "polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%)" : "polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%)" }}>
+              <div style={{ fontSize: 12, opacity: 0.85 }}>{p.stage}</div>
+              <div style={{ fontSize: 20, fontWeight: 700 }}>R{p.value}m</div>
+              <div style={{ fontSize: 12, opacity: 0.85 }}>{p.n} opportunities</div>
+            </div>
+          ))}
+        </div>
+        <Note>Growth goal: win a second client. Two bids are live; the strategy needs four this year.</Note>
+      </Card>
+      <Card title="Client service levels" aside="Inyanga Coal, this month: 9 of 10 met">
+        <Grid min={220} gap={8}>
+          {slas.map(([name, ok]) => (
+            <div key={name} style={{ display: "flex", alignItems: "center", gap: 8, border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px", fontSize: 13 }}>
+              <span style={{ width: 10, height: 10, borderRadius: "50%", background: Tone(ok) }} /> <span style={{ color: T.ink }}>{name}</span>
+            </div>
+          ))}
+        </Grid>
+      </Card>
+    </>
+  );
+}
+
+// ─── Production ───────────────────────────────────────────────────────────────
+function Production() {
+  const crews = [{ crew: "Crew A, day", t: 27.4 }, { crew: "Crew B, night", t: 23.1 }, { crew: "Crew C, day", t: 26.2 }, { crew: "Crew D, night", t: 21.8 }];
+  return (
+    <>
+      <Card title="Tonnes by week: plan, actual and forecast" aside="Thousand tonnes">
+        <PlanActualChart rows={[
+          { x: "W46", plan: 190, actual: 186 }, { x: "W47", plan: 196, actual: 193 }, { x: "W48", plan: 196, actual: 184 }, { x: "W49", plan: 196, actual: 189 },
+          { x: "W50", plan: 196, actual: 182 }, { x: "W51", plan: 196, forecast: 188 }, { x: "W52", plan: 150, forecast: 146 },
+        ]} />
+      </Card>
+      <Card title="Average tonnes per shift by crew" aside="Last 4 weeks, thousand tonnes">
+        <ResponsiveContainer width="100%" height={200}>
+          <BarChart data={crews} margin={{ top: 10, right: 10, left: -20 }}>
+            <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="crew" {...axis} /><YAxis {...axis} /><Tooltip {...tip} />
+            <Bar dataKey="t" name="Tonnes per shift" radius={[6, 6, 0, 0]} barSize={40}>{crews.map((c) => <Cell key={c.crew} fill={c.crew.includes("night") ? "#6D4C41" : T.shale} />)}</Bar>
+          </BarChart>
+        </ResponsiveContainer>
+        <Note>Night shifts move about 15% less. Operator gaps and slower hot-seat changes explain most of it.</Note>
+      </Card>
+    </>
+  );
+}
+
+// ─── Engineering ──────────────────────────────────────────────────────────────
+function Engineering() {
+  const avail = [{ m: "HT-03", a: 94 }, { m: "EX-01", a: 92 }, { m: "HT-12", a: 91 }, { m: "DR-02", a: 88 }, { m: "EX-02", a: 86 }, { m: "HT-09", a: 84 }, { m: "HT-07", a: 61 }];
+  const wo = [{ s: "Requested", n: 14 }, { s: "Planned", n: 9 }, { s: "Scheduled", n: 7 }, { s: "In progress", n: 4 }, { s: "Waiting parts", n: 5 }];
+  const due = [["DR-02", "250-hour service", "38 h", true], ["HT-03", "500-hour service", "72 h", false], ["EX-01", "Track inspection", "4 days", false], ["HT-12", "Tyre rotation", "6 days", false]];
+  return (
+    <>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.2fr) minmax(0, 1fr)", gap: 16 }}>
+        <Card title="Availability by machine" aside="Last 4 weeks, target 88%">
+          <ResponsiveContainer width="100%" height={240}>
+            <BarChart data={avail} layout="vertical" margin={{ left: 0, right: 20 }}>
+              <CartesianGrid horizontal={false} stroke={T.line} /><XAxis type="number" domain={[0, 100]} {...axis} /><YAxis type="category" dataKey="m" width={52} {...axis} /><Tooltip {...tip} />
+              <Bar dataKey="a" name="Availability %" radius={[0, 6, 6, 0]} barSize={16}>{avail.map((x) => <Cell key={x.m} fill={x.a >= 88 ? T.good : x.a >= 80 ? T.warn : T.bad} />)}</Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </Card>
+        <Card title="Work order backlog" aside="39 open · 3.1 crew-weeks">
+          {wo.map((w) => (
+            <div key={w.s} style={{ display: "grid", gridTemplateColumns: "110px 1fr 28px", gap: 10, alignItems: "center", padding: "6px 0" }}>
+              <span style={{ fontSize: 13, color: T.ink }}>{w.s}</span>
+              <div style={{ height: 12, background: "#F2F2F2", borderRadius: 9 }}><div style={{ width: `${(w.n / 14) * 100}%`, height: "100%", background: w.s === "Waiting parts" ? T.warn : T.shale, borderRadius: 9 }} /></div>
+              <strong style={{ fontSize: 13, color: T.ink }}>{w.n}</strong>
+            </div>
+          ))}
+          <Note>Five jobs wait for parts: a hand-over Supply owes Engineering.</Note>
+        </Card>
+      </div>
+      <Card title="Services due next">
+        <Table>
+          <thead><tr>{["Machine", "Service", "Due in", "Booked in line-up"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{due.map(([m, s, d, urgent]) => (
+            <tr key={m}><td style={{ ...td, fontWeight: 700, color: T.ink }}>{m}</td><td style={td}>{s}</td><td style={{ ...td, color: urgent ? T.bad : T.body, fontWeight: urgent ? 700 : 400 }}>{d}</td><td style={td}><Pill color={urgent ? T.bad : T.good} bg={urgent ? T.badSoft : T.goodSoft}>{urgent ? "Not yet" : "Booked"}</Pill></td></tr>
+          ))}</tbody>
+        </Table>
+      </Card>
+    </>
+  );
+}
+
+// ─── Supply ───────────────────────────────────────────────────────────────────
+function Supply() {
+  const spares = [["Hydraulic pump, Cat 777", 0, 2], ["Tyres 27.00R49", 6, 8], ["Ground engaging tools", 14, 12], ["Filters service kit", 22, 20], ["Drill bits 165 mm", 9, 15]];
+  const tanks = [["Diesel, main tank", 62], ["Diesel, ramp 3 bowser", 38], ["Emulsion explosives", 71]];
+  return (
+    <>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr)", gap: 16 }}>
+        <Card title="Critical spares" aside="On hand against minimum">
+          {spares.map(([name, have, min]) => {
+            const ok = have >= min;
+            return (
+              <div key={name} style={{ padding: "7px 0" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}><span style={{ color: T.ink }}>{name}</span><strong style={{ color: Tone(ok) }}>{have} / min {min}</strong></div>
+                <Progress value={Math.min(100, (have / (min * 1.5)) * 100)} color={Tone(ok)} />
+              </div>
+            );
+          })}
+        </Card>
+        <Card title="Fuel and explosives" aside="Level now">
+          <div style={{ display: "flex", gap: 14, justifyContent: "space-around", alignItems: "flex-end" }}>
+            {tanks.map(([name, lvl]) => (
+              <div key={name} style={{ textAlign: "center", width: 84 }}>
+                <div style={{ height: 130, width: 54, margin: "0 auto", border: `2px solid ${T.shale}`, borderRadius: 10, position: "relative", overflow: "hidden", background: "#FCFBF8" }}>
+                  <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${lvl}%`, background: lvl < 40 ? T.warn : "#6D4C41" }} />
+                </div>
+                <div style={{ fontWeight: 700, color: T.ink, marginTop: 6 }}>{lvl}%</div>
+                <div style={{ fontSize: 11, color: T.muted }}>{name}</div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+      <Card title="Procurement savings" aside="R thousand per month against target">
+        <PlanActualChart rows={[
+          { x: "Jul", plan: 100, actual: 90 }, { x: "Aug", plan: 100, actual: 120 }, { x: "Sep", plan: 100, actual: 140 }, { x: "Oct", plan: 100, actual: 160 },
+          { x: "Nov", plan: 100, actual: 110 }, { x: "Dec", plan: 100, actual: 80 }, { x: "Jan", plan: 100, forecast: 95 }, { x: "Feb", plan: 100, forecast: 105 },
+        ]} height={220} />
+      </Card>
+    </>
+  );
+}
+
+// ─── Safety ───────────────────────────────────────────────────────────────────
+function Safety() {
+  const pyramid = [["Lost-time injuries", 0, T.bad], ["Medical treatment cases", 2, "#C77A6E"], ["First-aid cases", 6, T.warn], ["Near misses", 6, "#9E9E9E"], ["Observations and hazards reported", 18, T.good]];
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 16 }}>
+      <Card title="Safety pyramid" aside="This month: report more at the bottom, so less happens at the top">
+        <div style={{ display: "grid", gap: 4, justifyItems: "center" }}>
+          {pyramid.map(([label, n, c], i) => (
+            <div key={label} style={{ width: `${30 + i * 17}%`, background: c, color: "#fff", borderRadius: 6, padding: "8px 10px", textAlign: "center", fontSize: 12 }}>
+              <strong style={{ fontSize: 16 }}>{n}</strong> {label}
+            </div>
+          ))}
+        </div>
+      </Card>
+      <Card title="Leading and lagging" aside="Leading work prevents the lagging results">
+        {[["Pre-shift risk assessments", "98%", true, "Leading"], ["Planned task observations", "18 of 20", false, "Leading"], ["Inspections on schedule", "11 of 12", false, "Leading"], ["Incidents closed with evidence", "5 of 7", false, "Lagging"], ["Days since last LTI", "214", true, "Lagging"]].map(([k, v, ok, kind]) => (
+          <div key={k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}>
+            <span style={{ color: T.ink }}>{k} <Pill style={{ marginLeft: 6 }}>{kind}</Pill></span><strong style={{ color: Tone(ok) }}>{v}</strong>
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
+
+// ─── People: the HR functions ─────────────────────────────────────────────────
+const HR_VIEWS = [
+  { id: "admin", label: "Administration" },
+  { id: "relations", label: "Labour relations" },
+  { id: "development", label: "Training and development" },
+  { id: "workforce", label: "Workforce planning" },
+];
+function People() {
+  const [view, setView] = useState("admin");
+  const dot = { done: [T.good, "Done"], progress: ["#9E9E9E", "In progress"], none: ["#E0E0E0", "Not started"] };
+  return (
+    <Card title="People: HR functions">
+      <div style={{ marginBottom: 14 }}><ViewSwitch views={HR_VIEWS} active={view} onPick={setView} /></div>
+      {view === "admin" && (
+        <div style={{ display: "grid", gap: 16 }}>
+          <Grid min={170} gap={10}>
+            {[["On leave today", "9"], ["Leave requests waiting", "4"], ["Contracts ending in 60 days", "3"], ["Medicals due this month", "7"], ["Starters in onboarding", "5"]].map(([l, v]) => (
+              <div key={l} style={{ border: `1px solid ${T.line}`, borderRadius: 12, padding: 12 }}><div style={{ fontSize: 24, fontWeight: 700, color: T.ink }}>{v}</div><div style={{ fontSize: 12, color: T.muted }}>{l}</div></div>
+            ))}
+          </Grid>
+          <div>
+            <div style={{ fontWeight: 700, color: T.ink, marginBottom: 8 }}>Onboarding</div>
+            {[["N. Zulu", "Haul truck operator", 4], ["T. Shabalala", "Diesel mechanic", 3], ["P. Maseko", "Tally clerk", 2]].map(([n, r, step]) => (
+              <div key={n} style={{ display: "grid", gridTemplateColumns: "160px 1fr", gap: 12, alignItems: "center", padding: "6px 0" }}>
+                <div><div style={{ fontWeight: 600, color: T.ink, fontSize: 13 }}>{n}</div><div style={{ fontSize: 12, color: T.muted }}>{r}</div></div>
+                <div style={{ display: "flex", gap: 4 }}>
+                  {["Contract", "Medical", "Induction", "Licence check", "On the roster"].map((s, i) => (
+                    <span key={s} title={s} style={{ flex: 1, textAlign: "center", fontSize: 11, padding: "5px 2px", borderRadius: 6, background: i < step ? T.shale : "#F2F2F2", color: i < step ? "#fff" : T.muted }}>{s}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {view === "relations" && (
+        <div style={{ display: "grid", gap: 16 }}>
+          <Grid min={170} gap={10}>
+            {[["Union membership", "72%"], ["Open grievances", "3"], ["Disciplinary cases", "2"], ["CCMA matters", "1"], ["Wage talks start", "March"]].map(([l, v]) => (
+              <div key={l} style={{ border: `1px solid ${T.line}`, borderRadius: 12, padding: 12 }}><div style={{ fontSize: 24, fontWeight: 700, color: T.ink }}>{v}</div><div style={{ fontSize: 12, color: T.muted }}>{l}</div></div>
+            ))}
+          </Grid>
+          <Table>
+            <thead><tr>{["Case", "Type", "Opened", "Stage", "Owner"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+            <tbody>{[["LR-14", "Grievance: overtime allocation", "2 Dec", "Hearing set", "HR manager"], ["LR-12", "Disciplinary: absence", "18 Nov", "Outcome due", "Mine overseer"], ["LR-09", "CCMA: dismissal dispute", "3 Oct", "Conciliation", "HR manager"]].map((r) => (
+              <tr key={r[0]}>{r.map((c, i) => <td key={i} style={{ ...td, fontWeight: i === 0 ? 700 : 400, color: i === 0 ? T.ink : T.body }}>{c}</td>)}</tr>
+            ))}</tbody>
+          </Table>
+        </div>
+      )}
+      {view === "development" && (
+        <div style={{ display: "grid", gap: 16 }}>
+          <div>
+            <div style={{ fontWeight: 700, color: T.ink, marginBottom: 8 }}>Skills matrix</div>
+            <Table>
+              <thead><tr><th style={th}>Person</th>{COURSES.map((c) => <th key={c} style={{ ...th, textAlign: "center", whiteSpace: "normal", minWidth: 90 }}>{c}</th>)}</tr></thead>
+              <tbody>{TRAINING.map((p) => (
+                <tr key={p.name}>
+                  <td style={td}><div style={{ fontWeight: 600, color: T.ink }}>{p.name}</div><div style={{ fontSize: 12, color: T.muted }}>{p.role}</div></td>
+                  {p.status.map((s, i) => <td key={i} style={{ ...td, textAlign: "center" }}><span title={dot[s][1]} style={{ display: "inline-block", width: 16, height: 16, borderRadius: "50%", background: dot[s][0] }} /></td>)}
+                </tr>
+              ))}</tbody>
+            </Table>
+            <div style={{ display: "flex", gap: 14, fontSize: 12, color: T.muted, marginTop: 8 }}>{Object.values(dot).map(([c, l]) => <span key={l} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: "50%", background: c }} />{l}</span>)}</div>
+          </div>
+          <div>
+            <div style={{ fontWeight: 700, color: T.ink, marginBottom: 8 }}>Individual development plans</div>
+            <Grid min={240}>
+              {IDPS.map((p) => (
+                <div key={p.name} style={{ border: `1px solid ${T.line}`, borderRadius: 12, padding: 14 }}>
+                  <div style={{ fontWeight: 700, color: T.ink }}>{p.name}</div><div style={{ fontSize: 12, color: T.muted }}>{p.role}</div>
+                  <div style={{ fontSize: 13, color: T.body, margin: "10px 0 8px" }}>{p.goal}</div>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: T.muted, marginBottom: 4 }}><span>Plan progress</span><span>{p.progress}%</span></div>
+                  <Progress value={p.progress} color={T.shale} />
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: T.muted, margin: "10px 0 4px" }}><span>RAP performance</span><span>{p.rapScore}</span></div>
+                  <Progress value={p.rapScore} color={p.rapScore >= 75 ? T.good : p.rapScore >= 60 ? T.warn : T.bad} />
+                </div>
+              ))}
+            </Grid>
+            <Note>RAP performance comes from actions closed on time with evidence, attendance and the KPIs in the person's area. Courses come from the Academy.</Note>
+          </div>
+        </div>
+      )}
+      {view === "workforce" && (
+        <div style={{ display: "grid", gap: 16 }}>
+          <ResponsiveContainer width="100%" height={220}>
+            <AreaChart data={[{ q: "Q1 26", plan: 150, actual: 148 }, { q: "Q2 26", plan: 152, actual: 151 }, { q: "Q3 26", plan: 156, actual: 152 }, { q: "Q4 26", plan: 160, actual: 154 }, { q: "Q1 27", plan: 168 }, { q: "Q2 27", plan: 190 }]} margin={{ top: 10, right: 10, left: -20 }}>
+              <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="q" {...axis} /><YAxis {...axis} /><Tooltip {...tip} /><Legend wrapperStyle={{ fontSize: 12 }} />
+              <Area dataKey="plan" name="Headcount plan" stroke={T.shale} fill="#EEEEEE" strokeDasharray="5 4" />
+              <Area dataKey="actual" name="Actual" stroke={T.brand} fill="rgba(93,64,55,0.25)" strokeWidth={2} />
+            </AreaChart>
+          </ResponsiveContainer>
+          <Table>
+            <thead><tr>{["Critical role", "People in role", "Successor ready", "Risk"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+            <tbody>{[["Mine overseer", 1, "In 18 months", "Medium"], ["Engineering manager", 1, "None", "High"], ["Shift supervisor", 4, "2 ready", "Low"], ["Blaster", 3, "1 ready", "Medium"]].map((r) => (
+              <tr key={r[0]}><td style={{ ...td, fontWeight: 700, color: T.ink }}>{r[0]}</td><td style={td}>{r[1]}</td><td style={td}>{r[2]}</td><td style={td}><Pill color={r[3] === "High" ? T.bad : r[3] === "Medium" ? T.warn : T.good} bg={r[3] === "High" ? T.badSoft : r[3] === "Medium" ? T.warnSoft : T.goodSoft}>{r[3]}</Pill></td></tr>
+            ))}</tbody>
+          </Table>
+          <Note>Q2 2027 jumps to 190 people if the second-client bid is won: the workforce plan follows the growth goal.</Note>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+// ─── Finance ──────────────────────────────────────────────────────────────────
+function Finance() {
+  const pl = [["Revenue", 41.2, 43.0], ["Direct costs", 31.8, 31.9], ["Gross margin", 9.4, 11.1], ["Overheads", 3.5, 3.4], ["Operating profit", 5.9, 7.7]];
+  const ageing = [{ b: "Current", v: 22.1 }, { b: "30 days", v: 14.8 }, { b: "60 days", v: 4.2 }, { b: "90+ days", v: 1.1 }];
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.1fr) minmax(0, 1fr)", gap: 16 }}>
+      <Card title="Profit and loss" aside="December, R million">
+        <Table>
+          <thead><tr>{["", "Actual", "Budget", "Variance"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{pl.map(([k, a, b]) => {
+            const cost = k.includes("cost") || k === "Overheads"; const v = +(a - b).toFixed(1); const good = cost ? v <= 0 : v >= 0;
+            return <tr key={k}><td style={{ ...td, fontWeight: 700, color: T.ink }}>{k}</td><td style={td}>{a}</td><td style={td}>{b}</td><td style={{ ...td, fontWeight: 700, color: Tone(good) }}>{v > 0 ? "+" : ""}{v}</td></tr>;
+          })}</tbody>
+        </Table>
+      </Card>
+      <Card title="Debtors ageing" aside="R million owed">
+        <ResponsiveContainer width="100%" height={220}>
+          <BarChart data={ageing} margin={{ top: 10, right: 10, left: -20 }}>
+            <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="b" {...axis} /><YAxis {...axis} /><Tooltip {...tip} />
+            <Bar dataKey="v" name="R million" radius={[6, 6, 0, 0]} barSize={36}>{ageing.map((a, i) => <Cell key={a.b} fill={[T.shale, "#6D4C41", T.warn, T.bad][i]} />)}</Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </Card>
+    </div>
+  );
+}
+
+const PANELS = { commercial: Commercial, production: Production, engineering: Engineering, supply: Supply, safety: Safety, people: People, finance: Finance };
+
+const MODULE_INSIGHTS = {
+  commercial: { headline: "The client is mostly happy, but growth depends on bids we have not started.", observations: ["9 of 10 SLAs met; volume is the one missed.", "Order book covers 38 months of work.", "Two bids are live against a goal of four."], complications: ["Missing volume puts the renewal at risk even though the rest is good."], recommendations: ["Share the recovery plan with the client before they ask.", "Start two more bids this quarter."] },
+  production: { headline: "Night shifts and one truck explain most of the tonnes gap.", observations: ["Tonnes 7% behind plan this week.", "Night crews move about 15% less per shift.", "Hot-seat changes take 11 minutes against 8."], complications: ["The forecast stays below plan for two more weeks."], recommendations: ["Fill night operator gaps first.", "Coach hot-seat changes at shift start."] },
+  engineering: { headline: "One truck is dragging the fleet down, and parts are the bottleneck.", observations: ["HT-07 availability is 61%, the rest average 89%.", "5 work orders wait for parts.", "DR-02's service is due in 38 hours and not booked."], complications: ["Waiting for parts turns small jobs into long breakdowns."], recommendations: ["Root-cause HT-07's hydraulics this week.", "Book DR-02 into Friday night's line-up.", "Agree critical-spares levels with Supply."] },
+  supply: { headline: "Savings are on track, but a stock-out is stopping a truck.", observations: ["R0.7m saved so far against R0.9m.", "No hydraulic pumps in stock; minimum is 2.", "Supplier on-time delivery fell to 87%."], complications: ["The cheapest supplier is the slowest, so savings can cost tonnes."], recommendations: ["Hold two pumps as critical spares.", "Score suppliers on delivery as well as price."] },
+  safety: { headline: "Safety is strong: leading work is done and nothing serious has happened.", observations: ["214 days without an LTI.", "18 observations reported this month.", "2 incidents still need evidence to close."], complications: ["Night-shift observations are half of day shift."], recommendations: ["Close the two incidents with evidence this week.", "Set a night-shift observation target."] },
+  people: { headline: "Turnover and vacancies are rising just as growth will need more people.", observations: ["Turnover 11% against 8%.", "6 vacancies, 3 of them operators.", "No successor for the engineering manager."], complications: ["Operator gaps hit night shift tonnes directly."], recommendations: ["Fill operator vacancies through a relief pool.", "Name a successor for the engineering manager.", "Prepare for wage talks in March."] },
+  finance: { headline: "Profit is R1.8m below budget, and slow payment is squeezing cash.", observations: ["Revenue R1.8m below budget.", "Debtors at 45 days against 30.", "Cash cover is 5.5 weeks."], complications: ["Lower revenue and slower cash arrive together."], recommendations: ["Agree a payment plan with the client.", "Prepare the fuel rate adjustment claim."] },
+};
+
+export default function ModuleOverview({ mod, go }) {
+  const shared = useActions();
+  const kpis = KPIS.filter((k) => k.module === mod.id);
+  const alerts = ALERTS.filter((a) => a.modules.includes(mod.id));
+  const actions = (shared ? shared.actions : []).filter((a) => a.module === mod.id);
+  const meetings = TIERS.filter((t) => t.module === mod.id || t.module === null);
+  const Panel = PANELS[mod.id];
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <section style={{ background: `linear-gradient(120deg, ${mod.color}22, #fff 70%)`, border: `1px solid ${T.line}`, borderRadius: 14, padding: 20, display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+        <span style={{ width: 56, height: 56, borderRadius: 14, background: mod.color, display: "grid", placeItems: "center", flexShrink: 0 }}><Icon name={mod.icon} size={28} color="#fff" /></span>
+        <div style={{ flex: 1, minWidth: 240 }}>
+          <div style={{ fontSize: 22, fontWeight: 700, color: T.ink }}>{mod.label} MOS</div>
+          <div style={{ fontSize: 14, color: T.body, marginTop: 2 }}>{mod.focus}</div>
+          <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>Led by the {mod.lead.replace(/^([A-Z])(?![A-Z])/, (c) => c.toLowerCase())}</div>
+        </div>
+        <AddActionButton source={`${mod.label} view`} module={mod.id} />
+      </section>
+      <InsightPanel insight={MODULE_INSIGHTS[mod.id]} />
+      <Grid min={210}>{kpis.map((k) => <KpiCard key={k.id} k={k} />)}</Grid>
+      {Panel && <Panel />}
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr)", gap: 16 }}>
+        <Card title={`${mod.label} actions`} aside={<button onClick={() => go("/mos/actions", mod.id)} style={{ border: "none", background: "none", color: T.brand, fontWeight: 700, cursor: "pointer", fontSize: 12 }}>All actions</button>}>
+          {actions.length ? actions.slice(0, 6).map((a) => (
+            <div key={a.id} style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 10, padding: "9px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}>
+              <div><div style={{ color: T.ink }}>{a.text}</div><div style={{ color: T.muted, fontSize: 12 }}>{a.owner} · due {a.due} · {a.source}</div></div>
+              <ActionStatus a={a} />
+            </div>
+          )) : <div style={{ fontSize: 13, color: T.muted }}>No actions yet. Use Add action to raise one.</div>}
+        </Card>
+        <Card title="Needs attention"><AlertList list={alerts} go={go} /></Card>
+      </div>
+      <Card title={`What ${mod.label} gives and receives`}><HandoffMap go={go} mod={mod} /></Card>
+      <Card title={`${mod.label} meetings`}><TierTable rows={meetings} go={go} /></Card>
+    </div>
+  );
+}
+
