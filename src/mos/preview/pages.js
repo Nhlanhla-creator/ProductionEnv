@@ -532,10 +532,10 @@ export function ReportPage({ mod, go }) {
   const cmp = compareLabel(period.compare);
   let running = 0;
   const bridge = MARGIN_BRIDGE.map((s) => {
-    if (s.kind === "total") { running = s.value; return { step: s.step, base: 0, value: s.value, fill: T.shale }; }
+    if (s.kind === "total") { running = s.value; return { step: s.step, base: 0, value: s.value, tone: T.shale }; }
     const base = s.value < 0 ? running + s.value : running;
     running += s.value;
-    return { step: s.step, base, value: Math.abs(s.value), fill: s.value < 0 ? T.bad : T.good };
+    return { step: s.step, base, value: Math.abs(s.value), tone: s.value < 0 ? T.bad : T.good };
   });
   const totalHours = DOWNTIME_PARETO.reduce((n, d) => n + d.hours, 0);
   let cum = 0;
@@ -584,8 +584,8 @@ export function ReportPage({ mod, go }) {
               <CartesianGrid vertical={false} stroke={T.line} />
               <XAxis dataKey="step" {...axis} interval={0} angle={-30} textAnchor="end" height={50} /><YAxis domain={[0, 18]} {...axis} />
               <Tooltip {...chartTip} formatter={(v, n) => (n === "base" ? null : [`${v} pts`, "Change"])} />
-              <Bar dataKey="base" stackId="b" fill="transparent" />
-              <Bar dataKey="value" stackId="b" radius={[4, 4, 0, 0]} barSize={34}>{bridge.map((b) => <Cell key={b.step} fill={b.fill} />)}</Bar>
+              <Bar dataKey="base" stackId="b" fill="transparent" isAnimationActive={false} />
+              <Bar dataKey="value" stackId="b" radius={[4, 4, 0, 0]} barSize={34}>{bridge.map((b) => <Cell key={b.step} fill={b.tone} />)}</Bar>
             </BarChart>
           </ResponsiveContainer>
         </Card>

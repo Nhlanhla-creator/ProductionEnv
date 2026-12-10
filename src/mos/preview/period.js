@@ -110,7 +110,7 @@ export function PlanActualChart({ rows, better = "up", unit = "", height = 260, 
             {showBench && benchLabels(benches).map((b) => {
               const bt = BENCHMARK_TYPES[b.type];
               return <ReferenceLine key={b.type} y={b.value} stroke={bt.color} strokeDasharray={bt.dash} strokeWidth={1.5} ifOverflow="extendDomain"
-                label={{ value: `${benchName(b)}: ${b.value}${unit}`, position: "right", dy: b.dy, fontSize: 11, fontWeight: 600, fill: bt.color }} />;
+                label={{ value: `${b.type === "best" ? `Best ${b.period || "month"}` : bt.label}: ${b.value}${unit}`, position: "right", dy: b.dy, fontSize: 11, fontWeight: 600, fill: bt.color }} />;
             })}
           </ComposedChart>
         ) : (
