@@ -18,6 +18,9 @@ import { AGGREGATION_METHOD, KPI_CATEGORY, KPI_DIRECTION } from "../../digitalTw
 
 /** Primitive components the MOS adds to the twin's COMPONENT_CATALOGUE. */
 export const MOS_COMPONENTS = Object.freeze({
+  shift_time: { label: "Shift hours (configured)", unit: "hours", category: "time" },
+  total_downtime: { label: "Total downtime: engineering + production + standby", unit: "hours", category: "time" },
+  net_operating_time: { label: "Shift hours − total downtime", unit: "hours", category: "time" },
   productive_time: { label: "Productive time", unit: "hours", category: "time" },
   client_standby_time: { label: "Standby owned by the client", unit: "hours", category: "time" },
   rated_output: { label: "Rated output (operating hours × rated rate)", unit: "tonnes", category: "production" },
@@ -81,6 +84,14 @@ const ratio = ({ kpiId, name, meaning, category, numerator, denominator, kind, f
 });
 
 export const MOS_KPIS = [
+  ratio({
+    kpiId: "kpi.mos.net_utilisation", name: "Net utilisation",
+    meaning: "Shift hours less total downtime (engineering, production and standby), divided by shift hours. Unlike utilisation, standby is deducted.",
+    category: KPI_CATEGORY.TIME_UTILISATION, numerator: "net_operating_time", denominator: "shift_time",
+    kind: "output", focusArea: "production",
+    drivenBy: ["kpi.mos.schedule_adherence", "kpi.mos.commitment_fill", "kpi.pm_adherence"],
+    thresholds: { target: 65, warning: 60, critical: 55 }, time: "shift",
+  }),
   ratio({
     kpiId: "kpi.mos.efficiency", name: "Efficiency",
     meaning: "Productive time divided by operating time.",

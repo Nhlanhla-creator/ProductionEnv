@@ -1,4 +1,4 @@
-import { TIME_BUCKETS as B, bucketHours, bucketOf, ownerOf, tileShift, toShiftComponents } from "../timeModel";
+import { MOS_OWNER, TIME_BUCKETS as B, bucketHours, bucketOf, ownerOf, setOwnerOverride, tileShift, toShiftComponents } from "../timeModel";
 import { DOWNTIME_LEVEL_1 as L1, DOWNTIME_RESPONSIBILITY as OWNER } from "../../../digitalTwin/models/enums";
 
 const day = "2026-12-14";
@@ -66,13 +66,41 @@ describe("bucketHours and toShiftComponents", () => {
     expect(result.plannedEngineering).toBeCloseTo(1);
     expect(result.byOwner[OWNER.CLIENT]).toBeCloseTo(1);
   });
-  test("produces twin shift components; standby handling is switchable", () => {
-    const twin = toShiftComponents(result);
-    expect(twin.scheduled_time).toBeCloseTo(12);
-    expect(twin.available_time).toBeCloseTo(9);
-    expect(twin.operating_time).toBeCloseTo(8.5); // 7 + 0.5 + standby 1, matching kpi.utilisation v2
-    expect(twin.planned_downtime).toBeCloseTo(1);
-    const strict = toShiftComponents(result, { standbyCountsAsOperating: false });
-    expect(strict.operating_time).toBeCloseTo(7.5);
+  test("produces twin components (utilisation keeps standby) and net utilisation components", () => {
+    const c = toShiftComponents(result);
+    expect(c.scheduled_time).toBeCloseTo(12);
+    expect(c.available_time).toBeCloseTo(9); // engineering hours
+    expect(c.operating_time).toBeCloseTo(8.5); // 9 − 0.5 production downtime; standby not deducted
+    expect(c.planned_downtime).toBeCloseTo(1);
+    expect(c.standby_time).toBeCloseTo(1);
+    expect(c.total_downtime).toBeCloseTo(4.5); // 3 engineering + 0.5 production + 1 standby
+    expect(c.net_operating_time).toBeCloseTo(7.5);
+    // utilisation 8.5 / 9 = 94.4%; net utilisation 7.5 / 12 = 62.5%
+    expect((c.operating_time / c.available_time) * 100).toBeCloseTo(94.44, 1);
+    expect((c.net_operating_time / c.shift_time) * 100).toBeCloseTo(62.5);
+  });
+  test("commercial standby counts as standby in net utilisation", () => {
+    const parked = bucketHours([
+      { start: t("06:00"), end: t("12:00"), bucket: B.PRODUCTIVE },
+      { start: t("12:00"), end: t("18:00"), level1Code: L1.COMMERCIAL_STANDBY },
+    ]);
+    const c = toShiftComponents(parked);
+    expect(c.operating_time).toBeCloseTo(12);
+    expect(c.net_operating_time).toBeCloseTo(6);
+  });
+});
+
+describe("force majeure and owner overrides", () => {
+  test("a contract can re-assign weather and strikes to force majeure, with an audit trail", () => {
+    let o = setOwnerOverride({}, { level: "level1", code: L1.WEATHER_ENVIRONMENT, owner: MOS_OWNER.FORCE_MAJEURE, reason: "Clause 33: force majeure", by: "u-contract-mgr", at: "2026-12-10T09:00:00Z" });
+    o = setOwnerOverride(o, { level: "level2", code: "strike", owner: MOS_OWNER.FORCE_MAJEURE, reason: "Clause 33", by: "u-contract-mgr" });
+    expect(ownerOf({ level1Code: L1.WEATHER_ENVIRONMENT }, o)).toBe("force_majeure");
+    expect(ownerOf({ level1Code: L1.EXTERNAL_DELAY, level2Code: "strike" }, o)).toBe("force_majeure");
+    expect(o.history).toHaveLength(2);
+    expect(o.history[0].previous).toBeNull();
+  });
+  test("refuses unknown owners and changes without a reason", () => {
+    expect(() => setOwnerOverride({}, { level: "level1", code: L1.WEATHER_ENVIRONMENT, owner: "god", reason: "x", by: "u1" })).toThrow();
+    expect(() => setOwnerOverride({}, { level: "level1", code: L1.WEATHER_ENVIRONMENT, owner: "force_majeure", reason: "", by: "u1" })).toThrow();
   });
 });

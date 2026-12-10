@@ -18,7 +18,7 @@ Nothing in `src/digitalTwin` changes. The MOS reuses it and adds to it.
 | Company structure, contracts, sites, assets | `NODE_TYPES`, hierarchy, effective-dated assignments, asset register | Contract baselines and SLA lines; ownership status on assets |
 | Shift capture | `shiftCapture.js`, `measurementService`, measurement states, data confidence | Line-ups, time states that tile the shift, offline tablet capture |
 | Time model | `DOWNTIME_LEVEL_1`, `DOWNTIME_RESPONSIBILITY`, `SHIFT_COMPONENTS` | `mos/models/timeModel.js`: buckets, default owners, contract overrides, shift tiling |
-| KPIs | `kpiSchema.js` factory, validation, recompute rule, `kpiEngine` | `mos/models/mosKpis.js`: 16 MOS KPIs, input/output and focus-area classification |
+| KPIs | `kpiSchema.js` factory, validation, recompute rule, `kpiEngine` | `mos/models/mosKpis.js`: 17 MOS KPIs (including net utilisation), input/output and focus-area classification |
 | Status and trends | `VARIANCE_STATUS`, KPI thresholds | `mos/models/status.js`: red/amber/green and the three-period trend flag |
 | Review | — | `actionRegister.js` (six fields plus evidence), `rapPack.js` (pack quality and KPI balance checks) |
 | Company health | — | `healthScore.js`: indicator to company scores, coverage, confidence, baseline change |
@@ -40,7 +40,7 @@ src/mos/
     rapPack.js          RAP pack quality checks and KPI balance check
     healthScore.js      company health scoring
     maintenance.js      work orders, backlog, services due, planned work ratio
-    __tests__/          49 Jest tests
+    __tests__/          52 Jest tests
 docs/mos-erp/README.md  this file
 ```
 
@@ -60,21 +60,22 @@ CI=true npm test -- src/mos
   them; screens never calculate KPIs themselves.
 - KPI ids for MOS KPIs start with `kpi.mos.`. Ratios always use `aggregation: recompute`.
 
-## Decisions needed from the team
+## Decisions made (10 December 2026)
 
-1. **Standby in utilisation.** The twin's `kpi.utilisation` v2 says "standby is not deducted", so
-   operating time includes standby. The MOS design deducts standby, so client-caused standby shows
-   as lost utilisation that can be claimed. `toShiftComponents` defaults to the twin's current
-   rule until this is decided. If the MOS rule is adopted, it should be `kpi.utilisation` v3, not
-   an edit to v2.
-2. **Level-1 delay codes.** The MOS adopts the twin's ten level-1 codes rather than the seven in the
-   design doc. `LEVEL1_BUCKET` maps each code to a time bucket and default owner; please check
-   the mapping, especially `commercial_or_strategic_standby` (mapped to "not required", owner client).
-3. **Roles.** `TWIN_ROLES` has no planner, shift supervisor, operator or tally clerk. The MOS needs
-   these; propose adding them to the twin's roles rather than keeping a second list.
-4. **Stack.** The build spec in the design doc assumed a separate Next.js app. Building inside
-   this app, on the twin, is faster and avoids duplicating the hierarchy, measurements and KPI
-   engine. The spec will be updated to match once you agree.
+1. **Utilisation and net utilisation.** `kpi.utilisation` stays as it is:
+   (engineering hours − production downtime) ÷ engineering hours, standby not deducted.
+   A separate KPI, `kpi.mos.net_utilisation`, is added:
+   (shift hours − total downtime) ÷ shift hours, where total downtime is engineering downtime,
+   production downtime and standby (including commercial standby).
+   `toShiftComponents` returns the components for both.
+2. **Level-1 delay codes.** The twin's ten level-1 codes are used, mapped by `LEVEL1_BUCKET`.
+   Owners are editable per contract with `setOwnerOverride` (audited, reason required). Owners
+   include **force majeure** (`MOS_OWNER.FORCE_MAJEURE`) for "acts of God" such as severe weather
+   and strikes; `FORCE_MAJEURE_SUGGESTIONS` lists codes contracts commonly re-assign.
+3. **Roles.** Planner, shift supervisor, operator and tally clerk are added to `TWIN_ROLES`
+   (one role list for the twin and the MOS).
+4. **Stack.** The MOS is built inside this app, on the twin. The design doc's build spec is being
+   updated to match.
 
 ## Next changes (release 1 sprints)
 
