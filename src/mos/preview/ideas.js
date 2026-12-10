@@ -6,13 +6,20 @@
 import React, { useState } from "react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, LineChart, Line, Legend } from "recharts";
 import { Pencil, Plus, X, Check, Lightbulb } from "lucide-react";
-import { T, Card, Grid, Pill, ModuleTag, th, td, rands } from "./ui";
+import { T, Card, Grid, Pill, ModuleTag, ViewSwitch, th, td, rands } from "./ui";
+import { CranfieldGrid, PipelineSummary, Classifier, SessionSteps, QUADRANTS, TYPE_COLORS } from "./cranfield";
 import { MODULES, moduleById } from "./data";
 
 const TRACKS = ["Opex", "Capex", "Growth", "Management processes"];
+// Default gates follow BIG's business-improvement method; every company can rename or add gates.
 const START_GATES = [
-  { id: "g1", name: "Raised" }, { id: "g2", name: "Assessed" }, { id: "g3", name: "Approved" }, { id: "g4", name: "In trial" }, { id: "g5", name: "Proven" },
+  { id: "g1", name: "Idea", exit: "Idea form complete and signed off" },
+  { id: "g2", name: "Evaluation", exit: "Business case, risks, action plan and KPIs agreed" },
+  { id: "g3", name: "Implementation", exit: "Owner runs the action plan; weekly review" },
+  { id: "g4", name: "Cash flowing", exit: "At least 50% of the expected benefit achieved" },
+  { id: "g5", name: "Locked in", exit: "100% of the benefit sustained for 3 months" },
 ];
+const RENAME = { Raised: "Idea", Assessed: "Evaluation", Approved: "Implementation", "In trial": "Cash flowing", Proven: "Locked in" };
 const SEED = [
   { id: "CI-031", title: "Hot-seat changes at the pit instead of the workshop", gate: "g5", track: "Opex", module: "production", owner: "T. Mokoena", sponsor: "Managing director", value: 410000, realised: 290000,
     problem: "Operators drive trucks to the workshop for shift change, losing 25 minutes per truck per shift.", idea: "Change operators at a marked bay at the pit edge, with a bus bringing the next crew.",
@@ -36,6 +43,30 @@ const SEED = [
     problem: "Night shift loses tonnes when operators are absent.", idea: "Train six relief operators who can drive any haul truck.",
     kpi: "Operator coverage per shift", baseline: "93%", target: "99%", cost: 90000, raised: "6 Dec", history: [["Raised", "6 Dec"]] },
 ];
+
+// Cranfield quadrant, value score (1 to 10) and ease (1 to 10, 10 = easiest) for each seed idea.
+const CLASS = {
+  "CI-031": ["efficiency", 7, 9], "CI-034": ["efficiency", 6, 9], "CI-036": ["keyop", 8, 5], "CI-038": ["strategic", 9, 4],
+  "CI-040": ["efficiency", 5, 8], "CI-041": ["efficiency", 4, 7], "CI-042": ["keyop", 7, 7],
+};
+const MORE = [
+  { id: "CI-043", title: "Renew the water use licence and fix dust-suppression runoff", gate: "g2", track: "Opex", module: "legal", owner: "P. Zulu", sponsor: "Managing director", value: 0, realised: 0, cranfield: "keyop", score: 9, ease: 6,
+    problem: "The water use licence expires in March and runoff from dust suppression breaches a condition.", idea: "Lodge the renewal now and add a silt trap at the haul road low point.",
+    kpi: "Compliance obligations met", baseline: "94%", target: "100%", cost: 140000, raised: "1 Dec", history: [["Idea", "1 Dec"], ["Evaluation", "8 Dec"]] },
+  { id: "CI-044", title: "Second coal client: mobilise a mini-fleet for a 6-month trial", gate: "g1", track: "Growth", module: "commercial", owner: "R. Pillay", sponsor: "Managing director", value: 4800000, realised: 0, cranfield: "strategic", score: 8, ease: 3,
+    problem: "One client brings 100% of revenue, which blocks debt and equity funding.", idea: "Offer a second miner a 6-month trial with three trucks and one excavator.",
+    kpi: "Top client share of revenue", baseline: "100%", target: "80%", cost: 600000, raised: "4 Dec", history: [["Idea", "4 Dec"]] },
+  { id: "CI-045", title: "Trial payload monitoring to stop underloading", gate: "g2", track: "Capex", module: "engineering", owner: "B. Mthembu", sponsor: "Engineering manager", value: 950000, realised: 0, cranfield: "highpot", score: 7, ease: 5,
+    problem: "Trucks carry 6 to 8% below rated payload on average; we cannot see it per load.", idea: "Fit payload monitors to two trucks for 3 months and compare tonnes per load.",
+    kpi: "Tonnes per load", baseline: "84 t", target: "89 t", cost: 220000, raised: "15 Nov", history: [["Idea", "15 Nov"], ["Evaluation", "29 Nov"]] },
+  { id: "CI-046", title: "Solar and battery for the workshop", gate: "g1", track: "Capex", module: "esg", owner: "M. Khumalo", sponsor: "Financial manager", value: 380000, realised: 0, cranfield: "highpot", score: 5, ease: 4,
+    problem: "Load shedding stops the workshop and diesel generators cost R31 000 a month.", idea: "Size a solar and battery system for the workshop and stores.",
+    kpi: "Generator diesel per month", baseline: "R31 000", target: "R8 000", cost: 1900000, raised: "28 Nov", history: [["Idea", "28 Nov"]] },
+  { id: "CI-047", title: "Rebuild HT-07 hydraulics with the OEM kit", gate: "g3", track: "Capex", module: "engineering", owner: "B. Mthembu", sponsor: "Engineering manager", value: 520000, realised: 0, cranfield: "keyop", score: 8, ease: 8,
+    problem: "HT-07 has failed twice in three weeks on the same pump.", idea: "Replace the pump, hoses and cooler with the OEM rebuild kit, not patch repairs.",
+    kpi: "Availability HT-07", baseline: "61%", target: "88%", cost: 310000, raised: "25 Nov", history: [["Idea", "25 Nov"], ["Evaluation", "27 Nov"], ["Implementation", "2 Dec"]] },
+];
+const SEED_IDEAS = [...SEED.map((i) => ({ ...i, cranfield: CLASS[i.id][0], score: CLASS[i.id][1], ease: CLASS[i.id][2], history: i.history.map(([g, d]) => [RENAME[g] || g, d]) })), ...MORE];
 
 const axis = { tick: { fontSize: 11, fill: T.muted }, axisLine: false, tickLine: false };
 const tip = { contentStyle: { borderRadius: 10, border: `1px solid ${T.line}`, fontSize: 12 }, cursor: { fill: "rgba(62,39,35,0.04)" } };
@@ -71,6 +102,7 @@ function Gates({ gates, setGates, ideas }) {
               )}
               <div style={{ fontSize: 22, fontWeight: 700, marginTop: 4 }}>{v ? rands(v) : "R0"}</div>
               <div style={{ fontSize: 12, opacity: 0.85 }}>{n === 1 ? "1 idea" : `${n} ideas`}, value a year</div>
+              {g.exit && <div style={{ fontSize: 11, opacity: 0.8, marginTop: 4, lineHeight: 1.35 }}>Exit: {g.exit}</div>}
             </div>
           );
         })}
@@ -99,7 +131,10 @@ function IdeaDetail({ idea, gates, onClose }) {
           <div>
             <div style={{ fontSize: 12, color: T.muted }}>{idea.id} · {idea.track} · raised {idea.raised}</div>
             <h2 style={{ margin: "4px 0 8px", fontSize: 20, color: T.ink }}>{idea.title}</h2>
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><ModuleTag module={moduleById(idea.module)} /><Pill color="#fff" bg={T.shale}>{gateName(idea.gate)}</Pill></div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><ModuleTag module={moduleById(idea.module)} /><Pill color="#fff" bg={T.shale}>{gateName(idea.gate)}</Pill>
+              {idea.cranfield && <Pill color="#fff" bg={QUADRANTS[idea.cranfield].color}>{QUADRANTS[idea.cranfield].name}</Pill>}
+              <Pill color="#fff" bg={TYPE_COLORS[idea.track]}>{idea.track}</Pill>
+              {idea.score && <Pill>Value {idea.score}/10 · ease {idea.ease}/10</Pill>}</div>
           </div>
           <button onClick={onClose} aria-label="Close" style={{ background: "none", border: "none", cursor: "pointer" }}><X size={20} color={T.muted} aria-hidden="true" /></button>
         </div>
@@ -134,7 +169,7 @@ function IdeaDetail({ idea, gates, onClose }) {
 }
 
 function NewIdeaForm({ gates, onAdd, onClose }) {
-  const [f, setF] = useState({ title: "", problem: "", idea: "", track: "Opex", module: "production", owner: "", kpi: "", baseline: "", target: "", value: "", cost: "" });
+  const [f, setF] = useState({ title: "", problem: "", idea: "", track: "Opex", cranfield: "efficiency", score: "5", ease: "5", module: "production", owner: "", kpi: "", baseline: "", target: "", value: "", cost: "" });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const valid = f.title.trim() && f.problem.trim() && f.owner.trim();
   return (
@@ -148,7 +183,10 @@ function NewIdeaForm({ gates, onAdd, onClose }) {
         <label style={lbl}>What is the problem?<textarea rows={2} style={field} value={f.problem} onChange={set("problem")} placeholder="What goes wrong, how often, and what it costs" /></label>
         <label style={lbl}>What is the idea?<textarea rows={2} style={field} value={f.idea} onChange={set("idea")} placeholder="What will be done differently" /></label>
         <Grid min={160} gap={10}>
-          <label style={lbl}>Track<select style={field} value={f.track} onChange={set("track")}>{TRACKS.map((t) => <option key={t}>{t}</option>)}</select></label>
+          <label style={lbl}>Type<select style={field} value={f.track} onChange={set("track")}>{TRACKS.map((t) => <option key={t}>{t}</option>)}</select></label>
+          <label style={lbl}>Cranfield quadrant<select style={field} value={f.cranfield} onChange={set("cranfield")}>{Object.entries(QUADRANTS).map(([id, q]) => <option key={id} value={id}>{q.name}</option>)}</select></label>
+          <label style={lbl}>Value, 1 to 10<input type="number" min={1} max={10} style={field} value={f.score} onChange={set("score")} /></label>
+          <label style={lbl}>Ease, 1 to 10 (10 = easiest)<input type="number" min={1} max={10} style={field} value={f.ease} onChange={set("ease")} /></label>
           <label style={lbl}>Module<select style={field} value={f.module} onChange={set("module")}>{MODULES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select></label>
           <label style={lbl}>Owner<input style={field} value={f.owner} onChange={set("owner")} placeholder="Who drives it" /></label>
           <label style={lbl}>KPI it should move<input style={field} value={f.kpi} onChange={set("kpi")} placeholder="e.g. Fuel litres per tonne" /></label>
@@ -166,9 +204,10 @@ function NewIdeaForm({ gates, onAdd, onClose }) {
   );
 }
 
-export default function ImprovementPage({ mod }) {
+export default function ImprovementPage({ mod, go }) {
   const [gates, setGates] = useState(START_GATES);
-  const [ideas, setIdeas] = useState(SEED);
+  const [ideas, setIdeas] = useState(SEED_IDEAS);
+  const [view, setView] = useState("pipeline");
   const [open, setOpen] = useState(null);
   const [adding, setAdding] = useState(false);
   const list = mod ? ideas.filter((i) => i.module === mod.id) : ideas;
@@ -176,26 +215,39 @@ export default function ImprovementPage({ mod }) {
   const byTrack = TRACKS.map((t) => ({ track: t, value: list.filter((i) => i.track === t).reduce((n, i) => n + i.value, 0) / 1e6 }));
   const add = (f) => {
     const num = 31 + ideas.length + 12;
-    setIdeas([...ideas, { ...f, id: `CI-0${num}`, gate: gates[0].id, value: Number(f.value) || 0, cost: Number(f.cost) || 0, realised: 0, sponsor: "To be agreed", raised: "Today", history: [[gates[0].name, "Today"]] }]);
+    setIdeas([...ideas, { ...f, id: `CI-0${num}`, gate: gates[0].id, value: Number(f.value) || 0, cost: Number(f.cost) || 0, score: Math.min(10, Math.max(1, Number(f.score) || 5)), ease: Math.min(10, Math.max(1, Number(f.ease) || 5)), realised: 0, sponsor: "To be agreed", raised: "Today", history: [[gates[0].name, "Today"]] }]);
     setAdding(false);
   };
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <ViewSwitch views={[{ id: "pipeline", label: "Pipeline and gates" }, { id: "grid", label: "Prioritise: Cranfield grid" }]} active={view} onPick={setView} />
         <button onClick={() => setAdding(true)} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: T.shale, color: "#fff", border: "none", borderRadius: 10, padding: "8px 14px", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
           <Lightbulb size={15} aria-hidden="true" /> New idea
         </button>
       </div>
+      {view === "grid" && (
+        <>
+          <CranfieldGrid ideas={list} onOpen={setOpen} />
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
+            <Classifier ideas={list} onApply={(id, q) => setIdeas(ideas.map((i) => (i.id === id ? { ...i, cranfield: q } : i)))} />
+            <SessionSteps go={go} />
+          </div>
+          <PipelineSummary ideas={list} gates={gates} />
+        </>
+      )}
+      {view === "pipeline" && <>
       <Gates gates={gates} setGates={setGates} ideas={list} />
       <Card title="Idea register" aside="Click an idea to see the full detail">
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead><tr>{["ID", "Idea", "Track", "Module", "Owner", "Gate", "Value a year", "Realised"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+            <thead><tr>{["ID", "Idea", "Type", "Quadrant", "Module", "Owner", "Gate", "Value a year", "Realised"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
             <tbody>{list.map((i) => (
               <tr key={i.id} onClick={() => setOpen(i)} onKeyDown={(e) => { if (e.key === "Enter") setOpen(i); }} tabIndex={0} style={{ cursor: "pointer" }}>
                 <td style={{ ...td, fontWeight: 700, color: T.brand, whiteSpace: "nowrap" }}>{i.id}</td>
                 <td style={{ ...td, color: T.ink, minWidth: 220 }}>{i.title}</td>
-                <td style={td}>{i.track}</td>
+                <td style={td}><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: "50%", background: TYPE_COLORS[i.track] }} />{i.track}</span></td>
+                <td style={td}>{i.cranfield ? <Pill color={QUADRANTS[i.cranfield].color} bg={`${QUADRANTS[i.cranfield].color}1A`}>{QUADRANTS[i.cranfield].name}</Pill> : "–"}</td>
                 <td style={td}><ModuleTag module={moduleById(i.module)} /></td>
                 <td style={td}>{i.owner}</td>
                 <td style={td}><Pill>{gateName(i.gate)}</Pill></td>
@@ -207,12 +259,12 @@ export default function ImprovementPage({ mod }) {
         </div>
       </Card>
       <Grid min={320}>
-        <Card title="Value by track" aside="R million a year">
+        <Card title="Value by type" aside="R million a year">
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={byTrack} margin={{ top: 10, right: 10, left: -20 }}>
               <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="track" {...axis} /><YAxis {...axis} />
               <Tooltip {...tip} formatter={(v) => [`R${v.toFixed(2)}m`, "Value"]} />
-              <Bar dataKey="value" radius={[6, 6, 0, 0]} barSize={46}>{byTrack.map((b, i) => <Cell key={b.track} fill={["#3E2723", "#6D4C41", "#9E9E9E", "#BDBDBD"][i]} />)}</Bar>
+              <Bar dataKey="value" radius={[6, 6, 0, 0]} barSize={46}>{byTrack.map((b) => <Cell key={b.track} fill={TYPE_COLORS[b.track]} />)}</Bar>
             </BarChart>
           </ResponsiveContainer>
         </Card>
@@ -226,6 +278,7 @@ export default function ImprovementPage({ mod }) {
           </ol>
         </Card>
       </Grid>
+      </>}
       {open && <IdeaDetail idea={open} gates={gates} onClose={() => setOpen(null)} />}
       {adding && <NewIdeaForm gates={gates} onAdd={add} onClose={() => setAdding(false)} />}
     </div>
