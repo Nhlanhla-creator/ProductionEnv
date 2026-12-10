@@ -49,9 +49,10 @@ const MOS_MENU_ITEM = {
       ],
     },
     {
-      id: "mos-health-risk", label: "Health and risk", route: "/mos/health", hasSubmenu: true,
+      id: "mos-health-risk", label: "Health and risk", route: "/mos/baseline", hasSubmenu: true,
       subItems: [
-        { id: "mos-health", label: "Company health", route: "/mos/health" },
+        { id: "mos-baseline", label: "Baseline", route: "/mos/baseline" },
+        { id: "mos-health", label: "Current health", route: "/mos/health" },
         { id: "mos-risk", label: "Risk", route: "/mos/risk" },
       ],
     },

@@ -9,6 +9,7 @@ import {
   Handshake, Package, Pickaxe, Drill, Construction, Car, Building2, ArrowUpRight, ArrowDownRight, Minus,
   CircleCheck, CircleDashed, Circle, TriangleAlert, ExternalLink, Settings, Leaf, Scale, Server,
 } from "lucide-react";
+import { BENCHMARKS, BENCHMARK_TYPES } from "./data";
 
 export const T = {
   // Brand: chocolate browns, cream-white, neutral greys and near-black. No beige.
@@ -17,6 +18,16 @@ export const T = {
   good: "#2E7D5B", goodSoft: "#E6F3EC", bad: "#C2352B", badSoft: "#FBE9E7", warn: "#B86E00", warnSoft: "#FFF1DC",
   shale: "#3E2723", shale2: "#5D4037",
 };
+
+// Accent colours chosen round the colour wheel from the chocolate-brown anchor (hue about 15°):
+// analogous sienna and copper, complementary teal and petrol, triadic sage and violet, plus plum and wine.
+// Muted to the same depth as the browns. No yellow, beige or navy.
+export const PALETTE = {
+  sienna: "#8C4A2F", copper: "#B0683A", olive: "#5E7D45", sage: "#5F8A64", teal: "#2A8077",
+  petrol: "#2F7A8C", slate: "#546E7A", violet: "#5E5A8C", plum: "#7E4F7A", wine: "#7D3C52",
+};
+export const SERIES = [PALETTE.teal, PALETTE.copper, PALETTE.violet, PALETTE.sage, PALETTE.plum, PALETTE.petrol, PALETTE.sienna, PALETTE.wine];
+export const tint = (hex, a = "1A") => `${hex}${a}`;
 
 export const ICONS = {
   compass: Compass, heart: HeartPulse, gauge: Gauge, trending: TrendingUp, cap: GraduationCap,
@@ -103,6 +114,12 @@ export function KpiCard({ k, onClick }) {
         </div>
         <Sparkline data={k.spark} color={s.fg} width={72} height={22} />
       </div>
+      {BENCHMARKS[k.id] && (
+        <div title={BENCHMARKS[k.id].map((b) => `${BENCHMARK_TYPES[b.type].label}: ${b.source}`).join("\n")}
+          style={{ display: "flex", flexWrap: "wrap", gap: "2px 10px", marginTop: 6, paddingTop: 6, borderTop: `1px dashed ${T.line}`, fontSize: 11, color: T.muted }}>
+          {BENCHMARKS[k.id].map((b) => <span key={b.type} style={{ whiteSpace: "nowrap" }}>{BENCHMARK_TYPES[b.type].label} <strong style={{ color: T.body }}>{fmt(b.value, k.unit)}</strong></span>)}
+        </div>
+      )}
     </div>
   );
 }

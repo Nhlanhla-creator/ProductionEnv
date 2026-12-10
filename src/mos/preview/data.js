@@ -15,25 +15,25 @@ export const COMPANY = {
 
 // ─── Modules (who) ────────────────────────────────────────────────────────────
 export const MODULES = [
-  { id: "commercial", label: "Sales and commercial", short: "Commercial", lead: "Contract manager", color: "#B5473A", icon: "handshake",
+  { id: "commercial", label: "Sales and commercial", short: "Commercial", lead: "Contract manager", color: "#B0683A", icon: "handshake",
     focus: "Win and keep the right work: deliver what the contract promises, claim what the client owes, grow the order book." },
-  { id: "production", label: "Production", lead: "Mine overseer", color: "#A9764A", icon: "truck",
+  { id: "production", label: "Production", lead: "Mine overseer", color: "#8C4A2F", icon: "truck",
     focus: "Move the planned tonnes safely each shift with the machines and people available." },
-  { id: "engineering", label: "Engineering", lead: "Engineering manager", color: "#3D6B8C", icon: "wrench",
+  { id: "engineering", label: "Engineering", lead: "Engineering manager", color: "#2F7A8C", icon: "wrench",
     focus: "Keep machines available and reliable at the lowest cost per operating hour." },
-  { id: "supply", label: "Supply", lead: "Procurement and stores officer", color: "#6B7A2E", icon: "package",
+  { id: "supply", label: "Supply", lead: "Procurement and stores officer", color: "#5E7D45", icon: "package",
     focus: "Parts, fuel and explosives on site when needed, bought at the right price." },
-  { id: "safety", label: "Safety", lead: "SHEQ officer", color: "#2E7D5B", icon: "shield",
+  { id: "safety", label: "Safety", lead: "SHEQ officer", color: "#2A8077", icon: "shield",
     focus: "Nobody gets hurt: leading safety work done every shift, incidents closed with evidence." },
-  { id: "people", label: "People", lead: "HR manager", color: "#8E5BA8", icon: "users",
+  { id: "people", label: "People", lead: "HR manager", color: "#7E4F7A", icon: "users",
     focus: "The right people, skilled, present and growing: administration, labour relations, development and workforce planning." },
-  { id: "esg", label: "ESG and corporate affairs", short: "ESG", lead: "Corporate affairs and ESG lead", color: "#4F7A6A", icon: "leaf",
+  { id: "esg", label: "ESG and corporate affairs", short: "ESG", lead: "Corporate affairs and ESG lead", color: "#5F8A64", icon: "leaf",
     focus: "Report and improve environmental, social and governance performance; manage community, regulator and stakeholder relations." },
-  { id: "legal", label: "Legal and compliance", short: "Legal", lead: "Company secretary and compliance officer", color: "#7B5E57", icon: "scale",
+  { id: "legal", label: "Legal and compliance", short: "Legal", lead: "Company secretary and compliance officer", color: "#5E5A8C", icon: "scale",
     focus: "Keep every licence, permit, contract and obligation current, and manage legal matters before they become costly." },
-  { id: "it", label: "IT and data", short: "IT", lead: "IT and data lead", color: "#455A64", icon: "server",
+  { id: "it", label: "IT and data", short: "IT", lead: "IT and data lead", color: "#546E7A", icon: "server",
     focus: "Keep systems running and data flowing on time, and protect the company's information." },
-  { id: "finance", label: "Finance", lead: "Financial manager", color: "#5D4037", icon: "coins",
+  { id: "finance", label: "Finance", lead: "Financial manager", color: "#7D3C52", icon: "coins",
     focus: "Every tonne invoiced, costs controlled, cash collected and the margin understood." },
 ];
 export const moduleById = (id) => MODULES.find((m) => m.id === id) || null;
@@ -48,7 +48,8 @@ export const BUCKETS = [
     ] },
   { id: "health", label: "Health and risk", question: "How healthy are we, and what could knock us off course?", icon: "heart",
     pages: [
-      { path: "/mos/health", label: "Company health" },
+      { path: "/mos/baseline", label: "Baseline" },
+      { path: "/mos/health", label: "Current health" },
       { path: "/mos/risk", label: "Risk" },
     ] },
   { id: "mos", label: "MOS", question: "Are we delivering, week by week and shift by shift?", icon: "gauge",
@@ -251,6 +252,7 @@ export const KPIS = [
   { id: "claims_rand", label: "Claims raised, month to date", actual: 0.4, plan: 0.4, unit: "Rm", kind: "input", better: "up", module: "commercial", spark: [0.1, 0.1, 0.2, 0.2, 0.3, 0.4, 0.4] },
   { id: "hotseat", label: "Hot-seat change time", actual: 11, plan: 8, unit: "min", kind: "input", better: "down", module: "production", spark: [9, 10, 10, 11, 12, 11, 11] },
   { id: "mtbf", label: "MTBF, haul trucks", actual: 142, plan: 160, unit: "h", kind: "output", better: "up", module: "engineering", spark: [168, 160, 155, 150, 146, 142, 142] },
+  { id: "fuel_lph", label: "Fuel burn, haul trucks", actual: 52, plan: 48, unit: "L/h", kind: "input", better: "down", module: "engineering", spark: [57, 56, 55, 54, 53, 53, 52] },
   { id: "savings", label: "Procurement savings, year to date", actual: 0.7, plan: 0.9, unit: "Rm", kind: "output", better: "up", module: "supply", spark: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7] },
   { id: "otd", label: "Supplier on-time delivery", actual: 87, plan: 95, unit: "%", kind: "input", better: "up", module: "supply", spark: [93, 92, 90, 89, 88, 87, 87] },
   { id: "nearmiss", label: "Near misses reported", actual: 6, plan: 5, unit: "", kind: "input", better: "up", module: "safety", spark: [1, 2, 3, 4, 5, 6, 6] },
@@ -350,6 +352,7 @@ export const SETUP = {
     { path: "/mos/setup/kpis", label: "KPIs and targets" },
     { path: "/mos/setup/meetings", label: "Meetings" },
     { path: "/mos/setup/data-sources", label: "Data sources" },
+    { path: "/mos/setup/benchmarks", label: "Benchmarks" },
   ],
 };
 
@@ -572,3 +575,126 @@ export const MONTHLY_MARGIN = [
   { x: "Oct", plan: 16, actual: 14.9, ly: 16.2 }, { x: "Nov", plan: 16, actual: 14.6, ly: 15.6 }, { x: "Dec", plan: 16, actual: 14.2, ly: 14.8 },
   { x: "Jan", plan: 16, forecast: 14.8 }, { x: "Feb", plan: 16, forecast: 15.3 }, { x: "Mar", plan: 16, forecast: 15.9 },
 ];
+
+// ─── Benchmarks ───────────────────────────────────────────────────────────────
+// Every benchmark carries its type, source and date. Preview values are samples, not published figures.
+export const BENCHMARK_TYPES = {
+  oem: { label: "OEM", color: "#2A8077", dash: "2 3", detail: "Equipment maker's rated figure for the model and duty" },
+  market: { label: "Market", color: "#5E5A8C", dash: "8 4", detail: "Median of anonymised peers on BIG Marketplace" },
+  best: { label: "Your best", color: "#7E4F7A", dash: "1 4", detail: "Your own best sustained period" },
+  industry: { label: "Industry", color: "#B0683A", dash: "6 3", detail: "Published industry or association figure" },
+};
+export const BENCHMARKS = {
+  fuel_lph: [
+    { type: "oem", value: 46, source: "Cat 777G performance handbook, medium load factor", date: "2026" },
+    { type: "market", value: 51, source: "11 contract miners with 90 to 100 t rigid haulers", date: "Nov 2026" },
+    { type: "best", value: 49, source: "Best month", date: "Aug 2026" },
+  ],
+  availability: [
+    { type: "oem", value: 90, source: "OEM availability guideline for a maintained rigid hauler fleet", date: "2026" },
+    { type: "market", value: 85, source: "14 contract miners on BIG Marketplace", date: "Nov 2026" },
+  ],
+  mtbf: [{ type: "market", value: 155, source: "14 contract miners on BIG Marketplace", date: "Nov 2026" }],
+  margin: [
+    { type: "market", value: 12.5, source: "Contract miners on BIG Marketplace, median", date: "Q3 2026" },
+    { type: "industry", value: 13, source: "Listed contract miners, annual reports", date: "FY2026" },
+  ],
+  cost_t: [{ type: "market", value: 39.5, source: "Coal load-and-haul contracts on BIG Marketplace", date: "Q3 2026" }],
+  health: [{ type: "market", value: 64, source: "Median health score of 38 mining SMEs on BIG Marketplace", date: "Nov 2026" }],
+  tonnes_week: [{ type: "best", value: 193, source: "Best week, W47", date: "Nov 2026" }],
+  savings_month: [{ type: "best", value: 160, source: "Best month", date: "Oct 2026" }],
+  turnover: [{ type: "market", value: 9, source: "Mining SMEs on BIG Marketplace", date: "Nov 2026" }],
+  debtors: [{ type: "market", value: 52, source: "Mining service SMEs on BIG Marketplace", date: "Q3 2026" }],
+  ltis: [{ type: "industry", value: 0, source: "Zero harm is the industry standard", date: "" }],
+};
+export const HEALTH_PEERS = { Safety: 80, Production: 66, Fleet: 67, Finance: 65, People: 68, Client: 72, Governance: 58 };
+export const BENCHMARK_SOURCES = [
+  { name: "OEM performance handbooks", type: "oem", covers: "Fuel burn, availability, payload, cycle times by model", refresh: "When the model or duty changes", status: "Sample" },
+  { name: "BIG Marketplace peer group", type: "market", covers: "Anonymised medians from companies in the same sector and size band", refresh: "Monthly, once 5 or more peers report", status: "Sample" },
+  { name: "Your own history", type: "best", covers: "Your best sustained period for each KPI", refresh: "Automatic", status: "Live" },
+  { name: "Industry reports", type: "industry", covers: "Annual reports, Minerals Council and association figures", refresh: "Yearly", status: "Sample" },
+];
+
+// ─── Diagnostic baseline (BIG Score + BIG Performance IQ) ─────────────────────
+export const DIAGNOSTIC = {
+  frozen: "10 Jul 2026", started: "1 Jul 2026", tier: "Standard", days: 7, channel: "Independent SME",
+  consultants: [
+    { role: "Finance and commercial", name: "BIG Consulting" },
+    { role: "Operations and organisation", name: "BIG Consulting" },
+    { role: "Business analyst", name: "BIG Consulting" },
+  ],
+  signedOff: "N. Dlamini, BIG Consulting",
+  screening: [
+    { dim: "Operating model", weight: 30, score: 3, detail: "Two pits, one contract, shared workshop" },
+    { dim: "Data and systems", weight: 25, score: 3, detail: "Fleet system and spreadsheets; partial reconciliation" },
+    { dim: "Financial and commercial", weight: 20, score: 3, detail: "One client, rate-based contract with delay clauses" },
+    { dim: "Organisation", weight: 15, score: 2, detail: "Three management layers, 186 people" },
+    { dim: "Diagnostic depth", weight: 10, score: 3, detail: "12 interviews, no specialist studies" },
+  ],
+  bigScore: {
+    score: 64,
+    dims: [
+      { dim: "Compliance", score: 71, level: "V2", note: "Tax, B-BBEE and mining permits current; water use licence renewal open" },
+      { dim: "Legitimacy", score: 82, level: "V2", note: "Registration, ownership and banking confirmed at source" },
+      { dim: "Leadership", score: 66, level: "V1", note: "Experienced team; succession for two key roles not documented" },
+      { dim: "Governance", score: 52, level: "V1", note: "Board meets, but risk and action follow-up are informal" },
+      { dim: "Capital appeal", score: 58, level: "V1", note: "Profitable, but one client and high debtors days" },
+    ],
+    evidence: { V0: 9, V1: 14, V2: 11, V3: 0, V4: 0 },
+  },
+  piq: {
+    score: 61,
+    areas: [
+      { area: "Safety", base: 84 }, { area: "Production", base: 60 }, { area: "Fleet", base: 55 }, { area: "Finance", base: 63 },
+      { area: "People", base: 70 }, { area: "Client", base: 74 }, { area: "Governance", base: 58 },
+    ],
+  },
+  questions: [
+    { n: 1, q: "What should be happening?", by: "BIG infrastructure", answer: "196 kt a week at R37.50 a tonne and a 16% margin, with 88% fleet availability.", confidence: "High" },
+    { n: 2, q: "What is actually happening?", by: "BIG infrastructure", answer: "Over the last 12 months: 181 kt a week, R40.10 a tonne, 11.8% margin and 82% availability.", confidence: "High" },
+    { n: 3, q: "Where are the gaps?", by: "BIG infrastructure", answer: "Tonnes 8% short, cost 7% over, margin 4.2 points short. Night shift loads 18% fewer trucks an hour than day shift.", confidence: "High" },
+    { n: 4, q: "Why are the gaps occurring?", by: "Consultants", answer: "Haul trucks fail on the same components, night shift lacks relief operators, and client delays are not claimed.", confidence: "Medium" },
+    { n: 5, q: "How are problems connected?", by: "Consultants", answer: "Truck failures idle the excavators, which drives overtime and cost per tonne; unclaimed delays then cut margin.", confidence: "Medium" },
+    { n: 6, q: "Which improvements matter most?", by: "Consultants", answer: "Five priorities worth about R9.6m a year, led by fleet reliability and delay claims.", confidence: "Medium" },
+  ],
+  kpis: [
+    { id: "tonnes", label: "Tonnes a week", unit: "kt", base: 181, target: 196, now: 182.4, better: "up" },
+    { id: "availability", label: "Physical availability", unit: "%", base: 82, target: 88, now: 86.2, better: "up" },
+    { id: "cost_t", label: "Cost per tonne", unit: "R/t", base: 40.1, target: 37.5, now: 38.9, better: "down" },
+    { id: "margin", label: "Contract margin", unit: "%", base: 11.8, target: 16, now: 14.2, better: "up" },
+    { id: "fuel_lph", label: "Fuel burn, haul trucks", unit: "L/h", base: 57, target: 48, now: 52, better: "down" },
+    { id: "pm", label: "PM adherence", unit: "%", base: 81, target: 95, now: 92, better: "up" },
+    { id: "turnover", label: "Staff turnover", unit: "%", base: 14, target: 8, now: 11, better: "down" },
+    { id: "debtors", label: "Debtors days", unit: "days", base: 58, target: 30, now: 45, better: "down" },
+  ],
+  causes: [
+    { id: "c1", text: "Repeat failures on the same truck components", module: "engineering", leads: ["e1"] },
+    { id: "c2", text: "Too few relief operators on night shift", module: "people", leads: ["e2", "e3"] },
+    { id: "c3", text: "Client delays not logged or claimed", module: "commercial", leads: ["e4"] },
+    { id: "c4", text: "Parts ordered only when trucks break", module: "supply", leads: ["e1"] },
+  ],
+  effects: [
+    { id: "e1", text: "Lower fleet availability", leads: ["r1", "r2"] },
+    { id: "e2", text: "Excavators wait for trucks", leads: ["r1"] },
+    { id: "e3", text: "Overtime to recover tonnes", leads: ["r2"] },
+    { id: "e4", text: "Revenue lost on client delays", leads: ["r3"] },
+  ],
+  results: [
+    { id: "r1", text: "Tonnes 8% short of plan" },
+    { id: "r2", text: "Cost per tonne 7% over" },
+    { id: "r3", text: "Margin 4.2 points short" },
+  ],
+  roadmap: [
+    { id: "p1", title: "Fix repeat truck failures with root-cause reviews", module: "engineering", value: 3.4, when: "0 to 3 months", status: "In progress" },
+    { id: "p2", title: "Log every client delay and claim within 7 days", module: "commercial", value: 2.6, when: "0 to 3 months", status: "Done" },
+    { id: "p3", title: "Build a relief-operator pool for night shift", module: "people", value: 1.5, when: "3 to 6 months", status: "In progress" },
+    { id: "p4", title: "Hold critical spares for the haul fleet", module: "supply", value: 1.2, when: "3 to 6 months", status: "Not started" },
+    { id: "p5", title: "Run tiered RAPs and close actions with evidence", module: "finance", value: 0.9, when: "0 to 3 months", status: "Done" },
+  ],
+  timeline: [
+    { phase: "Onboard", days: "Days 1 to 2", dates: "1 to 2 Jul", detail: "Scope, historical data and BIG Score" },
+    { phase: "Analyse", days: "Days 3 to 4", dates: "3 to 6 Jul", detail: "Six-question diagnostic, gaps and drivers" },
+    { phase: "Validate", days: "Days 5 to 6", dates: "7 to 8 Jul", detail: "Clarifications, evidence and interpretation" },
+    { phase: "Report", days: "Day 7", dates: "9 to 10 Jul", detail: "Frozen baseline and improvement roadmap" },
+  ],
+};
