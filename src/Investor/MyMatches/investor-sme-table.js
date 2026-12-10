@@ -32,6 +32,7 @@ import {
 } from "./investorStageConfig";
 import {
   calculateHybridScore, calculateAdjustedBigScore, getFunderScoreWeightings, normalizeSMEProfile,
+  CATEGORY_LABELS,
   buildScoringFund, normalizeAmount, formatInvestmentStage, readScoreValue,
 } from "./funderMatching";
 
@@ -832,6 +833,18 @@ export function InvestorSMETable({ filters, stageFilter, onDealComplete, onSMEsL
 
         unsubscribeData = onSnapshot(q, async (querySnapshot) => {
           try {
+            await Promise.all(
+              querySnapshot.docs.map(async (docSnap) => {
+                const { smeId } = docSnap.data();
+                if (!smeId) return;
+                await setDoc(
+                  doc(db, "investorSmeAccess", smeId, "readers", currentUser.uid),
+                  { smeId, investorId: currentUser.uid, applicationId: docSnap.id },
+                  { merge: true },
+                );
+              }),
+            );
+
             const processed = getProcessed();
             const newProcessed = new Set(processed);
             const breakdowns = {};
@@ -1179,13 +1192,37 @@ export function InvestorSMETable({ filters, stageFilter, onDealComplete, onSMEsL
   // (viewingSMEId / viewingSMEName / investorViewMode / viewOrigin), plus the
   // viewOnlyBigScore flag that Dashboard.jsx checks to lock the view down to
   // that one tab.
-  const handleViewBigScorePage = (sme) => {
-    sessionStorage.setItem("viewingSMEId", sme.userId || sme.smeId || sme.id);
-    sessionStorage.setItem("viewingSMEName", sme.name);
-    sessionStorage.setItem("investorViewMode", "true");
-    sessionStorage.setItem("viewOrigin", "investor");
-    sessionStorage.setItem("viewOnlyBigScore", "true");
-    window.location.href = "/dashboard";
+  const handleViewBigScorePage = async (sme) => {
+    const investorId = auth.currentUser?.uid;
+    const smeId = sme.smeId || sme.userId;
+    if (!investorId || !smeId || !sme.id) {
+      setNotification({ type: "error", message: "Unable to verify this investor-business match." });
+      return;
+    }
+
+    try {
+      const applicationSnapshot = await getDoc(doc(db, "investorApplications", sme.id));
+      const application = applicationSnapshot.exists() ? applicationSnapshot.data() : null;
+      if (application?.funderId !== investorId || application?.smeId !== smeId) {
+        throw new Error("No matching investor application was found.");
+      }
+
+      await setDoc(
+        doc(db, "investorSmeAccess", smeId, "readers", investorId),
+        { smeId, investorId, applicationId: sme.id },
+        { merge: true },
+      );
+
+      sessionStorage.setItem("viewingSMEId", smeId);
+      sessionStorage.setItem("viewingSMEName", sme.name);
+      sessionStorage.setItem("investorViewMode", "true");
+      sessionStorage.setItem("viewOrigin", "investor");
+      sessionStorage.setItem("viewOnlyBigScore", "true");
+      window.location.href = "/dashboard";
+    } catch (error) {
+      console.error("Could not authorize matched BIG Score view:", error);
+      setNotification({ type: "error", message: `Could not open BIG Score: ${error.message}` });
+    }
   };
 
     const sendMessageToSME = async ({ investorUser, sme, subject, content }) => {
@@ -1577,6 +1614,14 @@ export function InvestorSMETable({ filters, stageFilter, onDealComplete, onSMEsL
         };
       }
       if (stageFields.showAvailability) updateData.availableDates = availabilityData;
+      const meetingEventId =
+        stageFields.showAvailability && availabilityData.length > 0
+          ? `investor_${sme.id}`
+          : null;
+      if (meetingEventId) {
+        updateData.meetingRequestId = meetingEventId;
+        updateData.meetingStatus = "pending";
+      }
       if (stageFields.showFundingDetails) {
         updateData.fundingDetails = {
           amountAsked: stageUpdateData.amountAsked,
@@ -1607,27 +1652,28 @@ export function InvestorSMETable({ filters, stageFilter, onDealComplete, onSMEsL
         await updateDoc(smeSnapshot.docs[0].ref, updateData);
       }
 
-           if (stageFields.showAvailability && availabilityData.length > 0) {
+           if (meetingEventId) {
         const proposedMeetingSlots = buildMeetingAvailableDates(availabilities, stageUpdateData.meetingTime);
         const requesterName =
           investorProfile?.entityOverview?.tradingName ||
           investorProfile?.entityOverview?.registeredName ||
           currentUser.email?.split("@")[0] ||
           "Investor";
-        const meetingEventId = `investor_${sme.id}`;
-
         await setDoc(
           doc(db, "smeCalendarEvents", meetingEventId),
           {
             smeId: sme.smeId,
             smeName: sme.name,
             funderId: currentUser.uid,
+            to: sme.smeId,
+            toName: sme.name,
             requesterId: currentUser.uid,
             requesterName,
             requesterType: "Investor",
             createdBy: currentUser.uid,
             createdByName: requesterName,
             applicationId: sme.id,
+            applicationCollection: "investorApplications",
             title: stageUpdateData.meetingPurpose || "Meeting",
             purpose: stageUpdateData.meetingPurpose || "Meeting",
             description: stageUpdateData.message?.trim() || `Meeting request from ${requesterName}`,
@@ -1645,8 +1691,6 @@ export function InvestorSMETable({ filters, stageFilter, onDealComplete, onSMEsL
           { merge: true }
         );
 
-        updateData.meetingRequestId = meetingEventId;
-        updateData.meetingStatus = "pending";
       }
 
       // In-app message to the business (inbox + sent copies).
@@ -2710,6 +2754,32 @@ export function InvestorSMETable({ filters, stageFilter, onDealComplete, onSMEsL
                     </div>
                   );
                 })
+              )}
+              {selectedSMEForPopup.adjustedBigScore?.adjusted && (
+                <div className="rounded-xl border border-[#e6d7c3] bg-white p-3">
+                  <h4 className="text-xs font-semibold text-[#4a352f]">Your adjusted BIG Score</h4>
+                  <p className="mt-1 text-[11px] text-[#7d5a50]">
+                    Reweights scored pillars by your investment criteria; missing pillars are excluded and the remaining weights are renormalized.
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-[#4a352f]">
+                    {selectedSMEForPopup.adjustedBigScore.base ?? "—"} base → {selectedSMEForPopup.adjustedBigScore.score} adjusted
+                    {selectedSMEForPopup.adjustedBigScore.base !== null &&
+                      ` (${selectedSMEForPopup.adjustedBigScore.delta > 0 ? "+" : ""}${selectedSMEForPopup.adjustedBigScore.delta})`}
+                    {selectedSMEForPopup.adjustedBigScore.provisional && " · provisional"}
+                  </p>
+                  <ul className="mt-2 space-y-1 text-[11px] text-[#7d5a50]">
+                    {selectedSMEForPopup.adjustedBigScore.categories.map(({ key, value, share }) => (
+                      <li key={key}>
+                        {CATEGORY_LABELS[key] || key}: {value}% × {share}% of scored weight
+                      </li>
+                    ))}
+                  </ul>
+                  {selectedSMEForPopup.adjustedBigScore.missing.length > 0 && (
+                    <p className="mt-2 text-[10px] text-[#a16207]">
+                      Not scored yet: {selectedSMEForPopup.adjustedBigScore.missing.map((key) => CATEGORY_LABELS[key] || key).join(", ")}.
+                    </p>
+                  )}
+                </div>
               )}
             </div>
 

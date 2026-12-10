@@ -120,6 +120,7 @@ const Calendar = ({ role = "sme" }) => {
 
         <section className="calendar-meetings-section">
           <Meetings
+            role={role}
             stats={stats}
             setStats={setStats}
             matchesList={matchesList}

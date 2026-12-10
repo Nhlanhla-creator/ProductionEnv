@@ -10,11 +10,12 @@ import {
 } from "lucide-react"
 
 // Firebase
-import { firebaseConfig } from "../../firebaseConfig"
+import { firebaseConfig, functions as firebaseFunctions } from "../../firebaseConfig"
 import { getFirestore, doc, setDoc, getDoc, getDocs, collection, query, where, deleteDoc } from "firebase/firestore"
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword as createUserAuth, signInWithEmailAndPassword } from "firebase/auth"
 import { initializeApp, deleteApp, getApp } from "firebase/app"
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage"
+import { getStorage, ref, uploadBytes, getDownloadURL, getBlob } from "firebase/storage"
+import { httpsCallable } from "firebase/functions"
 
 // Business Subcomponents
 import Instructions from "../../smses/UniversalProfile/instructions"
@@ -27,8 +28,9 @@ import FinancialOverview from "../../smses/UniversalProfile/FinancialOverview"
 import OperationsOverview from "../../smses/UniversalProfile/OperationsOverview"
 import Governance from "../../smses/UniversalProfile/governance"
 import HowDidYouHear from "../../smses/UniversalProfile/how-did-you-hear"
-import Documents from "../../smses/UniversalProfile/Documents"
+import Documents, { buildDocumentsList } from "../../smses/UniversalProfile/Documents"
 import DeclarationConsent from "../../smses/UniversalProfile/declaration-consent"
+import { checkIsNGO } from "../../smses/UniversalProfile/ngoTaxonomy"
 
 // Funder Subcomponents
 import FunderInstructions from "../../Investor/InvestorUniversalProfile/Instructions"
@@ -38,7 +40,7 @@ import FunderInvestmentRequirements from "../../Investor/InvestorUniversalProfil
 import FunderGeneralInvestmentPreference from "../../Investor/InvestorUniversalProfile/GeneralInvestmentPreference​"
 import FunderFundDetails from "../../Investor/InvestorUniversalProfile/FundDetails​"
 import FunderApplicationBrief from "../../Investor/InvestorUniversalProfile/ApplicationBrief​"
-import FunderDocumentUpload from "../../Investor/InvestorUniversalProfile/DocumentUpload"
+import FunderDocumentUpload, { documentsList as FUNDER_DOCUMENTS } from "../../Investor/InvestorUniversalProfile/DocumentUpload"
 import FunderDeclarationConsent from "../../Investor/InvestorUniversalProfile/DeclarationConsent"
 
 // Catalyst Subcomponents
@@ -47,8 +49,12 @@ import CatalystInstructions from "../../catalyst/CatalystUniversalProfile/cataly
 import CatalystEntityOverview from "../../catalyst/CatalystUniversalProfile/catalyst-entity-overview"
 import CatalystContactDetails from "../../catalyst/CatalystUniversalProfile/catalyst-contact-details"
 import CatalystProgrammeSetup from "../../catalyst/CatalystUniversalProfile/catalyst-programme-setup"
-import CatalystDocumentUpload from "../../catalyst/CatalystUniversalProfile/catalyst-document-upload"
+import CatalystDocumentUpload, { documentsList as CATALYST_DOCUMENTS } from "../../catalyst/CatalystUniversalProfile/catalyst-document-upload"
 import CatalystDeclarationConsent from "../../catalyst/CatalystUniversalProfile/catalyst-declaration-consent"
+import {
+  getCohortRegisteredName,
+  getDocumentValidationFunctionName,
+} from "./documentValidation"
 
 // CMF Subcomponents & Centralized Config
 import {
@@ -932,6 +938,99 @@ const isFileOrBlob = (val) => {
   return tag === "[object File]" || tag === "[object Blob]" || val.constructor?.name === "File" || val.constructor?.name === "Blob"
 }
 
+const DOCUMENT_SECTION_BY_PROFILE_TYPE = {
+  Business: "documents",
+  Funder: "documentUpload",
+  Catalyst: "documentUpload",
+  CMF: "legalVerification",
+}
+
+const FUNDER_VALIDATION_LABELS = {
+  registrationDocs: "Registration Docs",
+  idOffund: "Fund Leader ID",
+  fundMandate: "Fund Mandate",
+}
+
+const CMF_VALIDATION_LABELS = {
+  entityRegistrationDoc: "CIPC Registration Document",
+  identityVerificationDoc: "Identity Verification of Account Holder",
+  professionalAuthorisationDoc: "Licence / Regulatory Authorisation Evidence",
+  mandateEvidenceDoc: "Formal Funder, Buyer or Programme Mandate",
+  supportingCredentialDocs: "Qualification, Accreditation or Membership",
+}
+
+const getDocumentDefinition = (profileType, pathPrefix, allFormData) => {
+  const pathParts = pathPrefix.split("/").filter(Boolean).reverse()
+  let documentDefinitions = []
+
+  if (profileType === "Business") {
+    documentDefinitions = buildDocumentsList(checkIsNGO(allFormData), allFormData)
+  } else if (profileType === "Funder") {
+    documentDefinitions = FUNDER_DOCUMENTS.map((document) => ({
+      ...document,
+      label: FUNDER_VALIDATION_LABELS[document.id],
+    }))
+  } else if (profileType === "Catalyst") {
+    documentDefinitions = CATALYST_DOCUMENTS
+  } else if (profileType === "CMF") {
+    documentDefinitions = Object.entries(CMF_VALIDATION_LABELS).map(([id, label]) => ({ id, label }))
+  }
+
+  for (const part of pathParts) {
+    const definition = documentDefinitions.find((document) => document.id === part && document.label)
+    if (definition) return definition
+  }
+
+  if (profileType === "Catalyst" && pathParts.includes("accreditations")) {
+    return { id: "accreditations", label: "Professional Accreditation" }
+  }
+
+  return null
+}
+
+const fileToBase64 = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader()
+  reader.onerror = () => reject(reader.error || new Error("Could not read the selected document."))
+  reader.onload = () => {
+    if (typeof reader.result !== "string") {
+      reject(new Error("Could not read the selected document."))
+      return
+    }
+
+    const separatorIndex = reader.result.indexOf(",")
+    if (separatorIndex < 0) {
+      reject(new Error("Could not encode the selected document for validation."))
+      return
+    }
+
+    resolve(reader.result.slice(separatorIndex + 1))
+  }
+  reader.readAsDataURL(file)
+})
+
+const validateCohortDocument = async (profileType, documentLabel, file, registeredName) => {
+  const mimeType = file.type
+  if (!mimeType) {
+    throw new Error(`The file type for "${documentLabel}" could not be determined.`)
+  }
+
+  const functionName = getDocumentValidationFunctionName(profileType)
+  const validateDocument = httpsCallable(firebaseFunctions, functionName)
+  const response = await validateDocument({
+    documentLabel,
+    base64File: await fileToBase64(file),
+    mimeType,
+    registeredName,
+  })
+  const result = response.data?.validationResult
+
+  if (!result || typeof result.isValid !== "boolean" || !result.status) {
+    throw new Error(`${documentLabel} validation returned an incomplete result.`)
+  }
+
+  return result
+}
+
 export default function CMFOnboardProfile() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -1784,27 +1883,92 @@ export default function CMFOnboardProfile() {
   }
 
   // Upload files and replace with URLs
-  const uploadFilesAndReplaceWithURLs = async (data, sectionName, targetUserId) => {
+  const uploadFilesAndReplaceWithURLs = async (data, sectionName, targetUserId, documentAnalysis) => {
     const facilitatorUid = currentUser?.uid || auth.currentUser?.uid || "cmf_facilitator"
+    const documentSection = DOCUMENT_SECTION_BY_PROFILE_TYPE[profileType]
+    const isDocumentSection = sectionName === documentSection
+    const registeredName = getCohortRegisteredName(profileType, formData)
+
     const uploadRecursive = async (item, pathPrefix) => {
-      if (isFileOrBlob(item)) {
-        const safeName = (item.name || "file").replace(/[^a-zA-Z0-9._-]/g, "_")
+      if (isDocumentSection && item && typeof item === "object" && item.isDraftFilePlaceholder) {
+        throw new Error(`The saved draft file "${item.name || pathPrefix}" is unavailable for analysis. Please upload it again.`)
+      }
+
+      const isDraftFile = item && typeof item === "object" && item.isDraftFile && item.storagePath
+      let fileToUpload = isFileOrBlob(item) ? item : null
+
+      if (!fileToUpload && isDraftFile) {
+        fileToUpload = await getBlob(ref(storage, item.storagePath))
+      }
+
+      if (fileToUpload) {
+        const documentDefinition = isDocumentSection
+          ? getDocumentDefinition(profileType, pathPrefix, formData)
+          : null
+        if (isDocumentSection && !documentDefinition) {
+          throw new Error(`No document validation mapping exists for "${pathPrefix}".`)
+        }
+
+        const fileName = item.name || fileToUpload.name || "file"
+        const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_")
+        const documentPathParts = pathPrefix.split("/").filter(Boolean)
+        const documentId = documentPathParts.length > 1 ? documentPathParts[1] : ""
+        const documentIndex = Number(documentPathParts[2] || 0)
+        const prevalidatedResult = profileType === "Business" && sectionName === "documents"
+          ? formData.documents?._validationResults?.[documentId]?.[documentIndex]
+          : null
+        const validationResult = documentDefinition
+          ? prevalidatedResult || await validateCohortDocument(
+              profileType,
+              documentDefinition.label,
+              fileToUpload,
+              registeredName
+            )
+          : null
+        const safePathPrefix = pathPrefix.replace(/[^a-zA-Z0-9._/-]/g, "_")
+        const storagePath = `cmfOnboardedFiles/${facilitatorUid}/cohorts/${profileType.toLowerCase()}/${targetUserId}/${sectionName}/${safePathPrefix}_${safeName}`
+
         try {
-          const fileRef = ref(storage, `cmfDraftFiles/${facilitatorUid}/${targetUserId}/${sectionName}/${pathPrefix}_${safeName}`)
-          await uploadBytes(fileRef, item)
-          return await getDownloadURL(fileRef)
+          const fileRef = ref(storage, storagePath)
+          await uploadBytes(fileRef, fileToUpload)
+          const downloadURL = await getDownloadURL(fileRef)
+
+          if (validationResult && documentDefinition) {
+            const analysisKey = `${sectionName}_${pathPrefix.replace(/\//g, "_")}`
+            documentAnalysis[analysisKey] = {
+              documentId: documentDefinition.id,
+              documentLabel: documentDefinition.label,
+              cohortRole: profileType,
+              status: validationResult.status,
+              isValid: validationResult.isValid,
+              message: validationResult.message || "",
+              identifiedDocumentType: validationResult.identifiedDocumentType || "",
+              warnings: Array.isArray(validationResult.warnings) ? validationResult.warnings : [],
+              fileName,
+              storagePath,
+              url: downloadURL,
+              analyzedAt: new Date().toISOString(),
+            }
+          }
+
+          return downloadURL
         } catch (uploadErr) {
-          console.warn(`Storage upload skipped or unauthorized for file "${safeName}":`, uploadErr)
-          // Fall back gracefully so document uploads never block submission
-          return item.downloadURL || item.url || `https://storage.googleapis.com/bigmarketplace-docs/${safeName}`
+          console.error(`Could not save "${fileName}" for the ${profileType} cohort:`, uploadErr)
+          throw new Error(`Could not save "${fileName}" for the ${profileType} cohort: ${uploadErr.message}`)
         }
       } else if (item && typeof item === "object" && (item.isDraftFile || item.isUploaded) && (item.downloadURL || item.url)) {
+        if (isDocumentSection) {
+          throw new Error(`The saved draft file "${item.name || pathPrefix}" is unavailable for analysis. Please upload it again.`)
+        }
         return item.downloadURL || item.url
       } else if (Array.isArray(item)) {
         return await Promise.all(item.map((entry, idx) => uploadRecursive(entry, `${pathPrefix}/${idx}`)))
       } else if (typeof item === "object" && item !== null) {
         const updated = {}
-        for (const key in item) { updated[key] = await uploadRecursive(item[key], `${pathPrefix}/${key}`) }
+        for (const key in item) {
+          if (isDocumentSection && pathPrefix === "files" && key === "_validationResults") continue
+          updated[key] = await uploadRecursive(item[key], `${pathPrefix}/${key}`)
+        }
         return updated
       } else { return item }
     }
@@ -2019,8 +2183,14 @@ export default function CMFOnboardProfile() {
 
       // 3. Process uploads for all sections containing files
       const cleanFormData = {}
+      const documentAnalysis = {}
       for (const sectionKey of Object.keys(formData)) {
-        cleanFormData[sectionKey] = await uploadFilesAndReplaceWithURLs(formData[sectionKey], sectionKey, newEntityId)
+        cleanFormData[sectionKey] = await uploadFilesAndReplaceWithURLs(
+          formData[sectionKey],
+          sectionKey,
+          newEntityId,
+          documentAnalysis
+        )
       }
 
       // 4. Create new universal profile record
@@ -2068,6 +2238,31 @@ export default function CMFOnboardProfile() {
       }
 
       const activeConfig = mapping[profileType]
+      activeConfig.payload.documentAnalysis = {
+        cohortRole: activeConfig.roleName,
+        profileCollection: activeConfig.collectionName,
+        documents: documentAnalysis,
+        updatedAt: new Date().toISOString(),
+      }
+
+      if (profileType === "Business") {
+        activeConfig.payload.verification = {
+          ...(activeConfig.payload.verification || {}),
+          ...Object.values(documentAnalysis).reduce((verification, analysis) => {
+            verification[analysis.documentId] = {
+              status: analysis.status,
+              message: analysis.message,
+              isValid: analysis.isValid,
+              identifiedDocumentType: analysis.identifiedDocumentType,
+              warnings: analysis.warnings,
+              analysis: analysis.message,
+              lastChecked: analysis.analyzedAt,
+            }
+            return verification
+          }, {}),
+        }
+      }
+
       const agreementFormUrl = "https://www.bigmarketplace.biz/terms-and-conditions"
       activeConfig.payload.documents = {
         ...(activeConfig.payload.documents || {}),
@@ -2249,7 +2444,7 @@ export default function CMFOnboardProfile() {
         }
         case "governance": return <Governance data={formData.governance || {}} updateData={(section, data) => updateFormData(section, data)} />
         case "howDidYouHear": return <HowDidYouHear {...commonProps} />
-        case "documents": return <Documents {...commonProps} />
+        case "documents": return <Documents {...commonProps} allFormData={formData} isOnboarding />
         case "declarationConsent": return <DeclarationConsent {...commonProps} allFormData={formData} onComplete={() => setCompletedSections(prev => ({ ...prev, declarationConsent: true }))} />
         default: return <Instructions />
       }
@@ -2304,7 +2499,7 @@ export default function CMFOnboardProfile() {
         case "feesEngagement":
           return <CmfFeesEngagement {...commonProps} />
         case "legalVerification":
-          return <CmfLegalVerification {...commonProps} allFormData={formData} />
+          return <CmfLegalVerification {...commonProps} allFormData={formData} isOnboarding />
         case "contactDetails":
           return <CmfContactDetails {...commonProps} />
         case "declarationConsent":

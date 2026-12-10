@@ -1,6 +1,6 @@
 // src/components/Subscriptions/Subscriptions.js
 "use client"
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect } from "react"
 import { v4 as uuidv4 } from "uuid"
 import { getAuth } from "firebase/auth"
 import { collection, getFirestore, query, where, getDocs, doc, getDoc, setDoc, addDoc, updateDoc } from "firebase/firestore"
@@ -36,7 +36,7 @@ import {
   requiresVerifiedPlan,
   getSmeStaleState
 } from "../../config/subscriptionsConfig"
-
+import { onAuthStateChanged } from "firebase/auth"
 // FRONTEND-ONLY: Mock payment processing
 const processMockPayment = async (paymentDetails) => {
   console.log("🔄 Processing mock payment:", paymentDetails)
@@ -50,21 +50,33 @@ const processMockPayment = async (paymentDetails) => {
   }
 }
 
+const omitUndefined = (value) => {
+  if (Array.isArray(value)) return value.filter((item) => item !== undefined).map(omitUndefined)
+  if (value && typeof value === "object" && !(value instanceof Date)) {
+    return Object.entries(value).reduce((result, [key, nestedValue]) => {
+      if (nestedValue !== undefined) result[key] = omitUndefined(nestedValue)
+      return result
+    }, {})
+  }
+  return value
+}
+
 // FRONTEND-ONLY: Save subscription to Firestore
 const saveSubscriptionToFirebase = async (subscriptionData) => {
   try {
     const db = getFirestore()
     const subscriptionRef = doc(collection(db, "subscriptions"))
-    await setDoc(subscriptionRef, {
+    await setDoc(subscriptionRef, omitUndefined({
       ...subscriptionData,
       id: subscriptionRef.id,
       createdAt: new Date().toISOString()
-    })
+    }))
     const userRef = doc(db, "users", subscriptionData.userId)
-    await setDoc(userRef, {
+    await setDoc(userRef, omitUndefined({
       currentSubscription: {
         plan: subscriptionData.plan,
         status: subscriptionData.status,
+        userType: subscriptionData.userType,
         amount: subscriptionData.amount,
         cycle: subscriptionData.cycle,
         lastUpdated: new Date().toISOString(),
@@ -80,7 +92,7 @@ const saveSubscriptionToFirebase = async (subscriptionData) => {
         scoreState: subscriptionData.scoreState || null,
         warningSent: false,
       }
-    }, { merge: true })
+    }), { merge: true })
     return subscriptionRef.id
   } catch (error) {
     console.error("Error saving to Firebase:", error)
@@ -97,20 +109,20 @@ const updateCurrentPlan = async (planName, billingCycle, additionalData = {}) =>
     if (!user) throw new Error("No user logged in")
     const userRef = doc(db, "users", user.uid)
     
-    const updateData = {
+    const updateData = omitUndefined({
       plan: planName,
       cycle: billingCycle,
       lastUpdated: new Date().toISOString(),
       ...additionalData
-    }
+    })
     
     if (additionalData.source === "voucher" || additionalData.source === "voucher_expired") {
       updateData.warningSent = false
     }
     
-    await setDoc(userRef, {
+    await setDoc(userRef, omitUndefined({
       currentSubscription: updateData
-    }, { merge: true })
+    }), { merge: true })
     return true
   } catch (error) {
     console.error("Error updating current plan:", error)
@@ -134,21 +146,9 @@ const ReusableSubscription = ({
 }) => {
   const auth = getAuth()
   const db = getFirestore()
-  const isInvestorView =
-    (sessionStorage.getItem("investorViewMode") === "true" ||
-      sessionStorage.getItem("viewOrigin") === "cmf") &&
-    Boolean(sessionStorage.getItem("viewingSMEId"))
-  const viewingSMEId = sessionStorage.getItem("viewingSMEId")
-  const rawUser = auth.currentUser
-  const effectiveUserId = (isInvestorView && viewingSMEId) ? viewingSMEId : rawUser?.uid
-
-  const user = useMemo(() => {
-    if (!rawUser) return null
-    if (isInvestorView && viewingSMEId) {
-      return { ...rawUser, uid: viewingSMEId }
-    }
-    return rawUser
-  }, [rawUser?.uid, isInvestorView, viewingSMEId])
+  const [user, setUser] = useState(auth.currentUser)
+  const effectiveUserId = user?.uid
+  useEffect(() => onAuthStateChanged(auth, setUser), [auth])
   const navigate = useNavigate()
 
   const {
@@ -761,6 +761,7 @@ const ReusableSubscription = ({
         currentSubscription: { 
           plan: appliedVoucher.planName, 
           status: "Success", 
+          userType,
           amount: 0, 
           cycle: "monthly", 
           source: "voucher", 
@@ -781,6 +782,7 @@ const ReusableSubscription = ({
         userId: user.uid, 
         userEmail: user.email, 
         userName: user.displayName || 'Valued Customer', 
+        userType,
         plan: appliedVoucher.planName, 
         cycle: "monthly", 
         amount: 0, 
@@ -803,6 +805,7 @@ const ReusableSubscription = ({
         cycle: "monthly", 
         createdAt: new Date().toISOString(), 
         userId: user.uid, 
+        userType,
         autoRenew: false, 
         source: "voucher", 
         voucherId: appliedVoucher.id, 
@@ -1233,18 +1236,18 @@ const ReusableSubscription = ({
           const userDoc = await getDoc(doc(db, "users", effectiveUserId))
           if (userDoc.exists()) {
             const userData = userDoc.data()
-            setEmail(userData.email || rawUser?.email || defaultData.email)
+            setEmail(userData.email || user?.email || defaultData.email)
             setFullName(userData.displayName || userData.fullName || defaultData.fullName)
             setCompanyName(userData.companyName || "")
           } else {
-            setEmail(rawUser?.email || defaultData.email)
-            setFullName(rawUser?.displayName || defaultData.fullName)
+            setEmail(user?.email || defaultData.email)
+            setFullName(user?.displayName || defaultData.fullName)
           }
           await loadUserSubscription(effectiveUserId)
         } catch (error) {
           console.error("Error loading user data:", error)
-          setEmail(rawUser?.email || defaultData.email)
-          setFullName(rawUser?.displayName || defaultData.fullName)
+          setEmail(user?.email || defaultData.email)
+          setFullName(user?.displayName || defaultData.fullName)
           await loadUserSubscription(effectiveUserId)
         }
       }

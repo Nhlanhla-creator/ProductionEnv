@@ -1,550 +1,1924 @@
 rules_version = '2';
 service cloud.firestore {
-  match /databases/{database}/documents {
+ match /databases/{database}/documents {
+  function sharedRuleList1() { return ['Investor', 'SME', 'SMSE', 'SMEs', 'SMSEs', 'Business', 'NonProfit', 'Advisor', 'Advisors', 'Catalyst', 'Catalysts', 'Intern', 'Interns', 'ProgramSponsor', 'Program Sponsor', 'Associator', 'Capital and Market Facilitator', 'Capital Market Facilitator', 'CMF', 'Procurement', 'Procurement Manager', 'Buyer']; }
+  function sharedRuleList2() { return ['owner', 'admin', 'editor', 'companyadmin', 'manager', 'employee', 'viewer']; }
 
-    // ────────────────────────────────────────────────────────────────────
-    // HELPERS
-    // ────────────────────────────────────────────────────────────────────
+  function signedIn() { return request.auth != null; }
 
-    function isSignedIn() {
-      return request.auth != null;
+  function storedAdminRole(d) {
+   return (d.get('roleArray', []) is list
+      && d.get('roleArray', []).hasAny(['Admin', 'admin']))
+    || (d.get('roles', []) is list
+      && d.get('roles', []).hasAny(['Admin', 'admin']))
+    || (d.get('role', '') is string
+      && d.get('role', '').matches('(^|.*,[ ]*)(Admin|admin)([ ]*,.*|$)'));
+  }
+  function admin() {
+   return signedIn() && (
+    request.auth.token.get('admin', false) == true
+    || (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+      && storedAdminRole(get(/databases/$(database)/documents/users/$(request.auth.uid)).data))
+   );
+  }
+  function self(uid) { return signedIn() && request.auth.uid == uid; }
+
+  function portalRoles(d) {
+   return d.get('roleArray', []).hasOnly(sharedRuleList1())
+    && d.get('roles', []).hasOnly(sharedRuleList1())
+    && d.get('currentRole', 'SMSE') in sharedRuleList1()
+    && d.get('role', 'SMSE') is string
+    && d.get('role', 'SMSE').matches('^(Investor|SME|SMSE|SMEs|SMSEs|Business|NonProfit|Advisor|Advisors|Catalyst|Catalysts|Intern|Interns|ProgramSponsor|Program Sponsor|Associator|Capital and Market Facilitator|Capital Market Facilitator|CMF|Procurement|Procurement Manager|Buyer)(, *(Investor|SME|SMSE|SMEs|SMSEs|Business|NonProfit|Advisor|Advisors|Catalyst|Catalysts|Intern|Interns|ProgramSponsor|Program Sponsor|Associator|Capital and Market Facilitator|Capital Market Facilitator|CMF|Procurement|Procurement Manager|Buyer))*$');
+  }
+
+  function trustedCmf() {
+   return signedIn() && (request.auth.token.get('cmf', false) == true ||
+    (exists(/databases/$(database)/documents/cmfAccess/$(request.auth.uid)) &&
+     get(/databases/$(database)/documents/cmfAccess/$(request.auth.uid)).data.enabled == true));
+  }
+  match /cmfAccess/{uid} {
+   allow read: if admin() || self(uid);
+   allow write: if admin();
+  }
+
+  function legacyCompanyMember(companyId) {
+   let account = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+   return account.get('companyId', '') == companyId
+    && account.get('userRole', '') in sharedRuleList2()
+    && account.get('membershipActive', true) == true;
+  }
+  function activeCompanyMember(companyId) {
+   return signedIn() && companyId is string && companyId != ''
+    && (exists(/databases/$(database)/documents/companies/$(companyId)/members/$(request.auth.uid))
+      ? (get(/databases/$(database)/documents/companies/$(companyId)/members/$(request.auth.uid)).data.keys().hasAny(['active'])
+        ? get(/databases/$(database)/documents/companies/$(companyId)/members/$(request.auth.uid)).data.active == true
+        : legacyCompanyMember(companyId))
+      : (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && legacyCompanyMember(companyId)));
+  }
+  function companyRole(companyId) {
+   return exists(/databases/$(database)/documents/companies/$(companyId)/members/$(request.auth.uid))
+    ? get(/databases/$(database)/documents/companies/$(companyId)/members/$(request.auth.uid)).data.get('role', get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('userRole', 'viewer'))
+    : get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('userRole', 'viewer');
+  }
+  function companyOwner(companyId) {
+   return signedIn() && companyId is string && companyId != ''
+    && exists(/databases/$(database)/documents/companies/$(companyId))
+    && (get(/databases/$(database)/documents/companies/$(companyId)).data.get('createdBy', '') == request.auth.uid
+      || get(/databases/$(database)/documents/companies/$(companyId)).data.get('ownerId', '') == request.auth.uid);
+  }
+ function companyManager(companyId) {
+  return signedIn() && (
+    companyOwner(companyId)
+    || (
+      activeCompanyMember(companyId)
+      && companyRole(companyId) in ['owner', 'admin', 'companyadmin']
+    )
+  );
+}
+  function companyMember(companyId, targetUid, edit) {
+   return signedIn() && companyId is string && companyId != ''
+    && exists(/databases/$(database)/documents/companies/$(companyId))
+    && (get(/databases/$(database)/documents/companies/$(companyId)).data.get('createdBy', '') == targetUid
+      || get(/databases/$(database)/documents/companies/$(companyId)).data.get('ownerId', '') == targetUid)
+    && (companyOwner(companyId) || activeCompanyMember(companyId))
+    && (!edit || companyRole(companyId) in ['admin', 'editor']);
+  }
+  function companyProfileSections(role) {
+   return role in ['owner', 'admin', 'editor', 'companyadmin']
+    ? allMemberProfileSections()
+    : role == 'manager'
+      ? ['contactDetails', 'productsServices', 'operationsOverview', 'documents']
+      : role == 'employee' ? ['contactDetails', 'documents'] : [];
+  }
+
+  function allMemberProfileSections() {
+   return ['instructions', 'entityOverview', 'brandAssets', 'productsServices',
+    'ownershipManagement', 'legalCompliance', 'operationsOverview',
+    'financialOverview', 'governance', 'contactDetails', 'documents',
+    'declarationConsent'];
+  }
+  function memberProfileSections() {
+   let account = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+   let permissions = account.get('accessPermissions', {});
+   return permissions is map
+    ? permissions.get('profileSections', allMemberProfileSections())
+    : allMemberProfileSections();
+  }
+  function companyProfileEdit(ownerUid) {
+   let companyId = get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('companyId', '');
+   let sections = companyProfileSections(companyRole(companyId));
+   let granted = memberProfileSections();
+   return memberSidebarGranted(['profile']) && granted is list && companyMember(companyId, ownerUid, false) && sections.size() > 0
+    && changesOnly(sections.concat(['updatedAt', 'lastUpdated', 'completedSections']))
+    && changesOnly(granted.concat(['updatedAt', 'lastUpdated', 'completedSections']))
+    && request.resource.data.get('completedSections', {}).diff(resource.data.get('completedSections', {})).affectedKeys().hasOnly(granted)
+    && request.resource.data.get('completedSections', {}).diff(resource.data.get('completedSections', {})).affectedKeys().hasOnly(sections)
+    && request.resource.data.get('entityOverview', {}).get('sponsorType', '') == resource.data.get('entityOverview', {}).get('sponsorType', '')
+    && request.resource.data.get('entityOverview', {}).get('sponsorName', '') == resource.data.get('entityOverview', {}).get('sponsorName', '')
+    && request.resource.data.get('entityOverview', {}).get('sponsorViewPermission', '') == resource.data.get('entityOverview', {}).get('sponsorViewPermission', '');
+  }
+  function member(uid, edit) {
+   return signedIn()
+    && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+    && companyMember(get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('companyId', ''), uid, edit);
+  }
+
+  function companyApplicationRead(d) {
+   let company = get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('companyId', '');
+   let applicant = d.get('userId', d.get('smeId', ''));
+   return signedIn() && company is string && company != ''
+    && (companyOwner(company) || activeCompanyMember(company))
+    && (d.get('companyId', '') == company
+      || companyMember(company, applicant, false)
+      || (applicant is string && applicant != ''
+        && exists(/databases/$(database)/documents/users/$(applicant))
+        && get(/databases/$(database)/documents/users/$(applicant)).data.get('companyId', '') == company));
+  }
+
+  function defaultMemberSidebar(role) {
+   return role in ['owner', 'admin', 'editor', 'companyadmin']
+    ? ['profile', 'documents', 'dashboard', 'applications', 'matches', 'growth-tools', 'insights', 'messages', 'calendar', 'billing', 'settings']
+    : role == 'manager'
+     ? ['profile', 'documents', 'dashboard', 'applications', 'matches', 'growth-tools', 'insights', 'messages', 'calendar', 'settings']
+     : role == 'employee'
+      ? ['profile', 'documents', 'dashboard', 'applications', 'matches', 'messages', 'calendar', 'settings']
+      : ['profile', 'documents', 'dashboard', 'settings'];
+  }
+
+  function memberSidebarGranted(sections) {
+   let account = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+   let permissions = account.get('accessPermissions', {});
+   let defaults = defaultMemberSidebar(companyRole(account.get('companyId', '')));
+   let selected = permissions is map ? permissions.get('sidebarSections', defaults) : defaults;
+   return selected is list && selected.hasAny(sections);
+  }
+
+  function companyMatchRead(smeUid, sections) {
+   return signedIn() && (self(smeUid)
+    || (member(smeUid, false) && memberSidebarGranted(sections)));
+  }
+  function ownerRead(uid) { return admin() || self(uid) || (signedIn() && member(uid, false)); }
+  function ownerWrite(uid) { return admin() || self(uid) || (signedIn() && member(uid, true)); }
+  function liveMatch(m) {
+   return m.get('archived', false) == false
+    && m.get('currentStatus', m.get('pipelineStage', '')) in [
+     'Matched', 'Evaluation', 'Active Support', 'Active', 'Connected'
+    ]
+    && !(m.get('pipelineStage', '') in [
+     'Exited', 'Decline', 'Declined', 'Rejected', 'Withdrawn', 'Disconnected'
+    ]);
+  }
+  function onboardedByMe(uid) {
+
+   return signedIn()
+    && exists(/databases/$(database)/documents/users/$(uid))
+    && get(/databases/$(database)/documents/users/$(uid)).data.get('onboardedBy', '') == request.auth.uid;
+  }
+  function cmfSponsorConsent(d) {
+   let entity = d.get('entityOverview', {});
+   return signedIn() && entity.get('sponsorType', '') == 'CMF'
+    && entity.get('sponsorViewPermission', '') == 'yes'
+    && entity.get('sponsorName', '') in [request.auth.uid, request.auth.uid + '_cmf'];
+  }
+  function cmfRead(uid) { return trustedCmf(); }
+  function growthSuiteSponsorConsent(uid) {
+   let profilePath = /databases/$(database)/documents/universalProfiles/$(uid);
+   return signedIn() && exists(profilePath)
+    && get(profilePath).data.get('entityOverview', {}).get('sponsorViewPermission', '') == 'yes'
+    && get(profilePath).data.get('entityOverview', {}).get('sponsorName', '') in [request.auth.uid, request.auth.uid + '_cmf'];
+  }
+
+  function cmfMatchedProfileAccess(smeUid) {
+   let matchId = request.auth.uid + '_' + smeUid;
+   return trustedCmf()
+    && exists(/databases/$(database)/documents/cmfBusinessMatches/$(matchId))
+    && get(/databases/$(database)/documents/cmfBusinessMatches/$(matchId)).data.get('facilitatorId', '') == request.auth.uid
+    && get(/databases/$(database)/documents/cmfBusinessMatches/$(matchId)).data.get('smeId', '') == smeUid
+    && liveMatch(get(/databases/$(database)/documents/cmfBusinessMatches/$(matchId)).data);
+  }
+  function grant(uid, scope) {
+   return signedIn()
+    && exists(/databases/$(database)/documents/smeAccess/$(uid)/readers/$(request.auth.uid))
+    && get(/databases/$(database)/documents/smeAccess/$(uid)/readers/$(request.auth.uid)).data.get('smeId', '') == uid
+    && get(/databases/$(database)/documents/smeAccess/$(uid)/readers/$(request.auth.uid)).data.get('recipientId', '') == request.auth.uid
+    && get(/databases/$(database)/documents/smeAccess/$(uid)/readers/$(request.auth.uid)).data.get('active', false) == true
+    && get(/databases/$(database)/documents/smeAccess/$(uid)/readers/$(request.auth.uid)).data.get(scope, false) == true;
+  }
+  function businessRead(uid) {
+   return ownerRead(uid) || (signedIn() && (cmfRead(uid) || onboardedByMe(uid) || (!trustedCmf() && grant(uid, 'business'))));
+  }
+  function profileRead(uid) {
+   return businessRead(uid) || (signedIn() && !trustedCmf() && grant(uid, 'profile'));
+  }
+  function catalystDefaultRead(sme) {
+
+   return signedIn() && (
+    applicationPair('catalystApplications', request.auth.uid + '_' + sme + '_0', sme, 'catalystId', request.auth.uid)
+    || applicationPair('smeCatalystApplications', request.auth.uid + '_' + sme + '_0', sme, 'catalystId', request.auth.uid)
+   );
+  }
+  function dashboardRead(uid) {
+   return businessRead(uid) || (signedIn() && !trustedCmf() && (catalystDefaultRead(uid) || grant(uid, 'dashboard')));
+  }
+
+  function validInvestorApplication(smeUid, investorUid, applicationId) {
+   let applicationPath = /databases/$(database)/documents/investorApplications/$(applicationId);
+   return applicationId is string && applicationId != ''
+    && exists(applicationPath)
+    && get(applicationPath).data.get('smeId', '') == smeUid
+    && get(applicationPath).data.get('funderId', '') == investorUid;
+  }
+  function investorMatchedRead(smeUid) {
+   let grantPath = /databases/$(database)/documents/investorSmeAccess/$(smeUid)/readers/$(request.auth.uid);
+   return signedIn() && smeUid is string && smeUid != ''
+    && exists(grantPath)
+    && get(grantPath).data.get('smeId', '') == smeUid
+    && get(grantPath).data.get('investorId', '') == request.auth.uid
+    && validInvestorApplication(
+     smeUid,
+     request.auth.uid,
+     get(grantPath).data.get('applicationId', '')
+    );
+  }
+  function growthSuiteRead(uid) {
+   return dashboardRead(uid) || investorMatchedRead(uid);
+  }
+  function overallHealthRead(uid) {
+   return dashboardRead(uid) || growthSuiteSponsorConsent(uid);
+  }
+  function growthAnalysisWrite(uid) {
+   return ownerWrite(uid);
+  }
+
+  function evaluationWrite(uid) {
+   return ownerWrite(uid) || (trustedCmf() && (onboardedByMe(uid)
+    || cmfMatchedProfileAccess(uid) || grant(uid, 'evaluations')));
+  }
+  function evaluationRead(uid) {
+   return dashboardRead(uid) || evaluationWrite(uid) || investorMatchedRead(uid);
+  }
+  function evaluationIdentity(uid) {
+   return request.resource.data.get('userId', uid) == uid;
+  }
+
+  function unchanged(fields) {
+   return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+  }
+  function changesOnly(fields) {
+   return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+  }
+  function participant(d, field) {
+   return ownerRead(d.get(field, ''))
+    || (signedIn() && d.get('submittedBy', '') == request.auth.uid)
+    || businessRead(d.get('smeId', ''));
+  }
+  function matchingApplicationRead(d, collectionName) {
+   let applicationId = d.get('applicationId', '');
+   return signedIn() && applicationId is string && applicationId != ''
+    && exists(/databases/$(database)/documents/$(collectionName)/$(applicationId))
+    && get(/databases/$(database)/documents/$(collectionName)/$(applicationId)).data.get('userId', '') == d.get('smeId', '')
+    && businessRead(d.get('smeId', ''));
+  }
+
+  function profileMatchingRead() { return signedIn(); }
+  function applicationWriter(uid) { return ownerWrite(uid) || onboardedByMe(uid); }
+  function applicationCreate(field) {
+   let d = request.resource.data;
+   return signedIn() && applicationWriter(d.smeId)
+    && d.get(field, '') is string && d.get(field, '') != ''
+    && d.submittedBy == request.auth.uid
+    && d.get('status', 'Pending') in ['Pending', 'Applied', 'Contacted']
+    && d.get('pipelineStage', 'Application Sent') in ['Application Sent', 'Applied', 'Contacted'];
+  }
+  function stageFields() {
+   return ['status', 'stage', 'pipelineStage', 'nextStage', 'currentStage',
+    'updatedAt', 'lastUpdated', 'lastActivity', 'lastMessage', 'firstRespondedAt',
+    'pipelineHistory', 'statusHistory', 'availableDates', 'meetingLocation',
+    'meetingPurpose', 'meetingDetails', 'meetingTime', 'meetingRequestId',
+    'meetingStatus', 'amountAsked', 'amountApproved', 'investmentType',
+    'paymentDeployment', 'fundingDetails', 'termSheetUrl', 'termsheetUrl',
+    'termSheetName', 'termSheet', 'termSheetURL', 'termSheetFile',
+    'attachments', 'attachmentNames', 'smeName', 'termsheetStatus', 'reopenedFrom'];
+  }
+  function applicationUpdate(field) {
+   return unchanged(['smeId', field, 'submittedBy', 'submittedByRole', 'createdAt', 'fundName', 'fundKey'])
+    && ((applicationWriter(resource.data.smeId) && changesOnly(['status', 'updatedAt', 'smeActedAt', 'meetingStatus', 'meetingDetails', 'lastUpdated', 'lastActivity']))
+     || (self(resource.data.get(field, '')) && changesOnly(stageFields())));
+  }
+  function applicationPair(collectionName, id, sme, partnerField, partner) {
+   return exists(/databases/$(database)/documents/$(collectionName)/$(id))
+    && get(/databases/$(database)/documents/$(collectionName)/$(id)).data.get('smeId', '') == sme
+    && get(/databases/$(database)/documents/$(collectionName)/$(id)).data.get(partnerField, '') == partner;
+  }
+  function advisorRelationship(sme, advisor) {
+   return applicationPair('AdvisorApplications', advisor + '_' + sme, sme, 'advisorId', advisor)
+    || applicationPair('SmeAdvisorApplications', sme + '_' + advisor, sme, 'advisorId', advisor)
+    || applicationPair('SmeAdvisorApplications', advisor + '_' + sme, sme, 'advisorId', advisor);
+  }
+  function advisorMirrorCreate(id, advisorSide) {
+   let d = request.resource.data;
+   return signedIn() && d.advisorId == request.auth.uid && d.smeId is string
+    && id == (advisorSide ? d.advisorId + '_' + d.smeId : d.smeId + '_' + d.advisorId)
+    && advisorRelationship(d.smeId, d.advisorId)
+    && d.keys().hasOnly(stageFields().concat(['advisorId', 'smeId']))
+    && d.get('status', 'Contacted') in [
+     'New Match', 'Viewed', 'Shortlisted', 'Contacted', 'Under Review',
+     'Interviewing', 'Accepted', 'Engaged/Placed', 'Declined', 'Closed'
+    ];
+  }
+  match /smeAccess/{uid}/readers/{reader} {
+   allow read: if admin() || self(uid) || self(reader);
+   allow write: if admin();
+  }
+  match /investorSmeAccess/{smeUid}/readers/{investorUid} {
+   function validGrant() {
+    return self(investorUid)
+     && request.resource.data.keys().hasOnly(['smeId', 'investorId', 'applicationId'])
+     && request.resource.data.get('smeId', '') == smeUid
+     && request.resource.data.get('investorId', '') == investorUid
+     && validInvestorApplication(smeUid, investorUid, request.resource.data.get('applicationId', ''));
+   }
+   allow read: if admin() || self(smeUid) || self(investorUid);
+   allow create: if validGrant();
+   allow update: if validGrant() && unchanged(['smeId', 'investorId']);
+   allow delete: if admin();
+  }
+  function connectedIdentity(peer) {
+   return signedIn() && (
+    contact(peer)
+    || grant(peer, 'profile') || grant(peer, 'dashboard')
+    || (exists(/databases/$(database)/documents/smeAccess/$(request.auth.uid)/readers/$(peer))
+      && get(/databases/$(database)/documents/smeAccess/$(request.auth.uid)/readers/$(peer)).data.get('active', false) == true
+      && get(/databases/$(database)/documents/smeAccess/$(request.auth.uid)/readers/$(peer)).data.get('recipientId', '') == peer
+      && get(/databases/$(database)/documents/smeAccess/$(request.auth.uid)/readers/$(peer)).data.get('smeId', '') == request.auth.uid)
+    || applicationPair('AdvisorApplications', peer + '_' + request.auth.uid, request.auth.uid, 'advisorId', peer)
+    || applicationPair('AdvisorApplications', request.auth.uid + '_' + peer, peer, 'advisorId', request.auth.uid)
+    || applicationPair('SmeAdvisorApplications', request.auth.uid + '_' + peer, request.auth.uid, 'advisorId', peer)
+    || applicationPair('SmeAdvisorApplications', peer + '_' + request.auth.uid, peer, 'advisorId', request.auth.uid)
+   );
+  }
+
+  function validSmeAccess(p) {
+   return p is map
+    && p.keys().hasOnly(['sidebarSections', 'profileSections'])
+    && p.sidebarSections is list && p.sidebarSections.size() <= 200
+    && p.profileSections is list && p.profileSections.size() <= 100;
+  }
+  function mayManageMemberAccess(targetUid, d) {
+   let company = d.get('companyId', '');
+   return signedIn() && targetUid != request.auth.uid
+    && companyManager(company)
+    && d.get('userRole', '') != 'owner'
+    && get(/databases/$(database)/documents/companies/$(company)).data.get('createdBy', '') != targetUid
+    && get(/databases/$(database)/documents/companies/$(company)).data.get('ownerId', '') != targetUid;
+  }
+  match /users/{uid} {
+   allow update: if mayManageMemberAccess(uid, resource.data)
+    && changesOnly(['accessPermissions'])
+    && validSmeAccess(request.resource.data.accessPermissions);
+
+   allow read: if signedIn() && resource.data.get('companyId', '') is string
+    && resource.data.get('companyId', '') != ''
+    && (companyOwner(resource.data.companyId) || activeCompanyMember(resource.data.companyId));
+
+   allow read: if signedIn() && resource.data.get('onboardedBy', '') == request.auth.uid;
+   allow get: if connectedIdentity(uid);
+
+   allow read: if (trustedCmf() && resource.data.get('onboardedBy', '') == request.auth.uid) || dashboardRead(uid);
+   allow create: if admin() || (self(uid)
+    && !request.resource.data.keys().hasAny([
+     'admin', 'isAdmin', 'permissions', 'customClaims', 'companyId', 'userRole', 'membershipActive', 'accessPermissions', 'membershipInvitationId',
+     'onboardedBy', 'currentSubscription', 'subscription', 'billing', 'credits'
+    ])
+    && (request.resource.data.get('status', 'pending_verification') == 'pending_verification'
+      || (request.resource.data.get('status', '') == 'active' && request.auth.token.get('email_verified', false) == true))
+
+    && (request.resource.data.get('emailVerifiedAt', null) == null
+      || (request.auth.token.get('email_verified', false) == true
+        && request.resource.data.emailVerifiedAt is string))
+    && request.resource.data.get('email', '') == request.auth.token.get('email', '')
+    && portalRoles(request.resource.data));
+
+   allow update: if admin() || (self(uid) && unchanged([
+    'admin', 'isAdmin', 'permissions', 'customClaims', 'companyId', 'userRole', 'membershipActive', 'accessPermissions', 'membershipInvitationId',
+    'onboardedBy', 'currentSubscription', 'subscription', 'billing', 'credits',
+    'status', 'emailVerifiedAt', 'email'
+   ]) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'roleArray', 'roles', 'currentRole'])
+    || portalRoles(request.resource.data)));
+   // Demo subscriptions may update only their own subscription state.
+   allow update: if self(uid)
+    && changesOnly(['currentSubscription'])
+    && request.resource.data.get('currentSubscription', null) is map;
+   allow delete: if admin();
+   allow update: if self(uid)
+    && request.auth.token.get('email_verified', false) == true
+    && resource.data.get('status', 'pending_verification') in ['pending_verification', 'active']
+    && request.resource.data.status == 'active'
+    && request.resource.data.emailVerifiedAt is string
+    && changesOnly(['status', 'emailVerifiedAt']);
+
+   allow list: if signedIn() && resource.data.get('onboardedBy', '') == request.auth.uid;
+
+  }
+  match /users/{uid}/companyHealth/{id} {
+   allow read: if dashboardRead(uid);
+   allow get: if id == 'baseline'
+    && overallHealthRead(uid);
+   allow create: if ownerWrite(uid) && request.resource.data.get('userId', uid) == uid;
+   allow update: if ownerWrite(uid) && unchanged(['userId'])
+    && request.resource.data.get('userId', uid) == uid;
+   allow delete: if ownerWrite(uid);
+  }
+
+  match /termsAcceptance/{uid} {
+   allow read: if admin() || self(uid);
+   allow create, update: if admin() || (self(uid)
+    && request.resource.data.keys().hasOnly([
+     'userInfo', 'termsAccepted', 'ndaAccepted', 'acceptanceDate',
+     'termsVersion', 'fullTermsContent', 'ipAddress', 'userAgent', 'timestamp'
+    ])
+    && request.resource.data.userInfo is map
+    && request.resource.data.userInfo.get('email', '') == request.auth.token.get('email', '')
+    && portalRoles(request.resource.data.userInfo)
+    && request.resource.data.termsAccepted == true
+    && request.resource.data.ndaAccepted == true
+    && request.resource.data.acceptanceDate is string
+    && request.resource.data.termsVersion is string
+    && request.resource.data.fullTermsContent is string
+    && request.resource.data.timestamp is string);
+   allow delete: if admin();
+  }
+
+  match /users/{uid}/costAgilityAnalyses/{id} {
+   allow read: if businessRead(uid);
+   allow write: if ownerWrite(uid);
+  }
+  match /users/{uid}/esgAnalyses/{id} {
+   allow read: if businessRead(uid);
+   allow write: if ownerWrite(uid);
+  }
+  match /users/{uid}/liquidityAnalyses/{id} {
+   allow read: if growthSuiteRead(uid);
+   allow write: if ownerWrite(uid);
+  }
+  match /users/{uid}/metricAnalyses/{id} {
+   allow read: if growthSuiteRead(uid);
+   allow write: if ownerWrite(uid);
+  }
+  match /users/{uid}/peopleAnalyses/{id} {
+   allow read: if growthSuiteRead(uid);
+   allow write: if ownerWrite(uid);
+  }
+  match /users/{uid}/performanceAnalyses/{id} {
+   allow read: if growthSuiteRead(uid);
+   allow write: if ownerWrite(uid);
+  }
+  match /users/{uid}/pipelineDeals/{id} {
+   allow read: if growthSuiteRead(uid);
+   allow write: if ownerWrite(uid);
+  }
+  match /users/{uid}/pipelineRecords/{id} {
+   allow read: if overallHealthRead(uid);
+   allow write: if ownerWrite(uid);
+  }
+  match /users/{uid}/savedRiskAnalyses/{id} {
+   allow read: if growthSuiteRead(uid);
+   allow write: if ownerWrite(uid);
+  }
+  match /companies/{companyId} {
+   allow read: if admin() || companyOwner(companyId) || activeCompanyMember(companyId);
+
+   allow write: if admin();
+   match /members/{uid} {
+    allow read: if admin() || self(uid) || companyOwner(companyId) || activeCompanyMember(companyId);
+    allow write: if admin();
+   }
+  }
+match /invitations/{id} {
+
+  allow read: if admin()
+    || companyManager(resource.data.get('companyId', ''));
+
+  allow create: if admin() || (
+    signedIn()
+    && companyManager(request.resource.data.companyId)
+    && request.resource.data.keys().hasOnly([
+      'email', 'companyId', 'companyName', 'role',
+      'sectionAccess', 'profileSectionAccess', 'accessPermissions',
+      'invitedBy', 'invitedByEmail', 'invitedByName',
+      'status', 'token', 'createdAt', 'expiresAt',
+      'emailSent', 'emailSentAt'
+    ])
+    && (!request.resource.data.keys().hasAny(['accessPermissions'])
+      || validSmeAccess(request.resource.data.accessPermissions))
+    && request.resource.data.invitedBy == request.auth.uid
+    && request.resource.data.invitedByEmail
+      == request.auth.token.get('email', '')
+    && request.resource.data.email is string
+    && request.resource.data.email.size() > 0
+    && request.resource.data.role in [
+      'admin', 'companyadmin', 'editor',
+      'manager', 'employee', 'viewer'
+    ]
+    && request.resource.data.status == 'pending'
+    && request.resource.data.token == id
+    && request.resource.data.token is string
+    && request.resource.data.token.size() >= 20
+    && request.resource.data.createdAt is string
+    && request.resource.data.expiresAt is string
+    && request.resource.data.emailSent == false
+    && request.resource.data.emailSentAt == null
+  );
+
+  allow update: if admin() || (
+    companyManager(resource.data.get('companyId', ''))
+    && resource.data.status == 'pending'
+    && (
+      (
+        changesOnly(['accessPermissions'])
+        && request.resource.data.status == 'pending'
+        && validSmeAccess(request.resource.data.accessPermissions)
+      )
+      || (
+        changesOnly(['status'])
+        && request.resource.data.status == 'cancelled'
+      )
+      || (
+        changesOnly([
+          'expiresAt', 'emailSent', 'emailSentAt', 'resentAt'
+        ])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.expiresAt is string
+        && request.resource.data.resentAt is string
+        && request.resource.data.emailSent == false
+        && request.resource.data.emailSentAt == null
+      )
+    )
+  );
+
+  allow delete: if admin();
+}
+
+  function memberCompanyProfileRead(profileUid) {
+   let account = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+   let companyId = account.get('companyId', '');
+   let company = get(/databases/$(database)/documents/companies/$(companyId)).data;
+   let membership = exists(/databases/$(database)/documents/companies/$(companyId)/members/$(request.auth.uid))
+    ? get(/databases/$(database)/documents/companies/$(companyId)/members/$(request.auth.uid)).data : {};
+   let permissions = account.get('accessPermissions', {});
+   let selected = permissions is map ? permissions.get('sidebarSections', defaultMemberSidebar(account.get('userRole', 'viewer'))) : defaultMemberSidebar(account.get('userRole', 'viewer'));
+   return companyId is string && companyId != ''
+    && account.get('membershipActive', true) == true
+    && membership.get('active', true) == true
+    && (account.get('userRole', '') in sharedRuleList2()
+      || request.auth.uid in company.get('members', [])
+      || membership.get('role', '') in sharedRuleList2())
+    && profileUid in [companyId, company.get('createdBy', ''), company.get('ownerId', '')]
+    && selected is list
+    && selected.hasAny(profileDependencySections());
+  }
+  function profileDependencySections() {
+   return ['profile', 'documents', 'dashboard', 'applications', 'products-services',
+    'funding-programs', 'advisors', 'interns', 'matches', 'customer-matches',
+    'supplier-matches', 'funder-matches', 'support-matches', 'advisor-matches',
+    'intern-matches', 'growth-tools', 'overall-health', 'operations',
+    'operations-setup', 'operations-overview', 'operations-assets',
+    'operations-downtime', 'operations-imports', 'strategy-execution',
+    'financial-performance', 'operational-performance', 'people-performance',
+    'esg-performance', 'commercial-performance', 'raps', 'raps-calendar',
+    'raps-actions', 'insights'];
+  }
+  match /universalProfiles/{uid} {
+   allow get: if signedIn() && (self(uid) || memberCompanyProfileRead(uid));
+
+   allow read: if profileMatchingRead();
+   allow get: if signedIn() && (onboardedByMe(uid) || cmfMatchedProfileAccess(uid));
+   allow get: if (!trustedCmf() && connectedIdentity(uid)) || overallHealthRead(uid);
+   allow read: if ownerRead(uid)
+    || (trustedCmf() && (cmfSponsorConsent(resource.data) || onboardedByMe(uid)))
+    || (!trustedCmf() && profileRead(uid));
+   allow update: if evaluationWrite(uid) && changesOnly([
+    'triggerComplianceEvaluation', 'triggerLegitimacyEvaluation',
+    'triggerGovernanceEvaluation', 'triggerLeadershipEvaluation',
+    'triggerOperationalEvaluation', 'triggerFundabilityEvaluation',
+    'fundabilityEvaluationRequestId', 'fundabilityEvaluationRequestedAt',
+    'fundabilityEvaluationApplicationId', 'fundabilityEvaluationSource',
+    'fundabilityEvaluationSection', 'analysisFailures'
+   ]);
+   allow update: if signedIn() && companyProfileEdit(uid);
+   allow create: if (admin() || self(uid)) && !request.resource.data.keys().hasAny([
+    'bigScore', 'verificationScore', 'role', 'userRole', 'onboardedBy', 'companyId'
+   ]);
+   allow update: if (admin() || self(uid)) && unchanged([
+    'bigScore', 'bigScoreUpdatedAt', 'verificationScore', 'role', 'userRole', 'onboardedBy', 'companyId'
+   ]);
+   allow update: if signedIn() && (onboardedByMe(uid) || cmfMatchedProfileAccess(uid))
+    && unchanged(['bigScore', 'bigScoreUpdatedAt', 'verificationScore', 'role',
+       'userRole', 'onboardedBy', 'companyId', 'admin', 'isAdmin', 'permissions',
+       'customClaims', 'billing', 'credits', 'currentSubscription', 'subscription'])
+    && request.resource.data.get('entityOverview', {}).get('sponsorType', '') == resource.data.get('entityOverview', {}).get('sponsorType', '')
+    && request.resource.data.get('entityOverview', {}).get('sponsorName', '') == resource.data.get('entityOverview', {}).get('sponsorName', '')
+    && request.resource.data.get('entityOverview', {}).get('sponsorViewPermission', '') == resource.data.get('entityOverview', {}).get('sponsorViewPermission', '');
+   allow delete: if admin() || self(uid);
+  }
+  match /smeDashboardViews/{uid} {
+   allow read: if dashboardRead(uid);
+   allow write: if admin();
+  }
+
+  match /{ruleCollection}/{recordId} {
+   function includedCollection() {
+    return ruleCollection in [
+     'publicProfiles', 'articles'
+    ];
+   } allow read: if includedCollection() && (true); allow write: if includedCollection() && (admin());
+  }
+  function cmfMatchCreate(id, targetField) {
+   let d = request.resource.data;
+   return trustedCmf() && d.facilitatorId == request.auth.uid
+    && d.get(targetField, '') is string && d.get(targetField, '') != ''
+    && id == request.auth.uid + '_' + d[targetField]
+    && d.id == id
+    && d.currentStatus in ['Matched', 'Active Support']
+    && d.pipelineStage == d.currentStatus
+    && d.matchPercentage is number && d.matchPercentage >= 0 && d.matchPercentage <= 100
+    && d.keys().hasOnly([
+      'id', 'facilitatorId', targetField, 'pipelineStage', 'currentStatus',
+      'matchPercentage', 'reason', 'createdAt', 'updatedAt'
+    ]);
+  }
+  function cmfMatchUpdate(targetField) {
+   return trustedCmf() && resource.data.facilitatorId == request.auth.uid
+    && unchanged(['id', 'facilitatorId', targetField, 'createdAt'])
+    && changesOnly(['pipelineStage', 'currentStatus', 'updatedAt', 'archived'])
+    && request.resource.data.get('currentStatus', request.resource.data.get('pipelineStage', '')) in [
+     'Matched', 'Evaluation', 'Active Support', 'Active', 'Connected',
+     'Exited', 'Decline', 'Declined', 'Rejected', 'Withdrawn', 'Disconnected'
+    ];
+  }
+  match /cmfBusinessMatches/{id} {
+   allow read: if admin() || participant(resource.data, 'facilitatorId');
+   allow create: if admin() || cmfMatchCreate(id, 'smeId');
+   allow update: if admin() || cmfMatchUpdate('smeId');
+   allow delete: if admin();
+  }
+
+  match /users/{uid}/financialData/{id} {
+   allow read: if overallHealthRead(uid); allow write: if ownerWrite(uid);
+  }
+  match /users/{uid}/savedAnalyses/{id} {
+   allow read: if growthSuiteRead(uid); allow write: if ownerWrite(uid);
+  }
+  match /users/{uid}/cachedAnalyses/{id} {
+   allow read: if growthSuiteRead(uid); allow write: if ownerWrite(uid);
+   allow get: if id.matches('^health_overview_.+_[^_]+$')
+    && overallHealthRead(uid);
+  }
+  match /users/{uid}/aiAnalyses/{id} {
+   allow read: if growthSuiteRead(uid); allow write: if ownerWrite(uid);
+  }
+  match /users/{uid}/summary/{id} {
+   allow read: if businessRead(uid); allow write: if admin();
+  }
+  match /users/{uid}/solvencyScores/{id} {
+   allow read: if businessRead(uid); allow write: if ownerWrite(uid);
+  }
+  match /{ruleCollection}/{recordId} {
+   function includedCollection() {
+    return ruleCollection in [
+     'MyuniversalProfiles', 'catalystProfiles'
+    ];
+   }
+
+   allow read: if includedCollection() && (signedIn());
+   allow read: if includedCollection() && (profileMatchingRead());
+   allow get: if includedCollection() && (connectedIdentity(recordId));
+   allow read: if includedCollection() && (trustedCmf() || ownerRead(recordId));
+   allow create: if includedCollection() && (ownerWrite(recordId) && !request.resource.data.keys().hasAny(['verificationScore', 'role', 'userRole', 'onboardedBy']));
+   allow update: if includedCollection() && (ownerWrite(recordId) && unchanged(['verificationScore', 'role', 'userRole', 'onboardedBy']));
+   allow delete: if includedCollection() && (admin());
+
+  }
+  match /advisorProfiles/{uid} {
+
+   allow read: if signedIn();
+   allow read: if profileMatchingRead();
+   allow get: if connectedIdentity(uid);
+   allow read: if ownerRead(uid);
+   allow create: if ownerWrite(uid) && !request.resource.data.keys().hasAny(['verificationScore', 'role', 'userRole', 'onboardedBy']);
+   allow update: if ownerWrite(uid) && unchanged(['verificationScore', 'role', 'userRole', 'onboardedBy']);
+   allow delete: if admin();
+  }
+
+  match /cmfProfiles/{profileId} {
+
+   allow read: if signedIn();
+   allow get: if connectedIdentity(profileId);
+   function cmfOwner() {
+    return signedIn() && (profileId == request.auth.uid
+     || profileId == request.auth.uid + '_cmf');
+   }
+   allow read: if admin() || cmfOwner() || onboardedByMe(profileId);
+
+   allow create: if admin() || (cmfOwner()
+    && request.resource.data.get('role', 'CMF') == 'CMF'
+    && !request.resource.data.keys().hasAny([
+      'verificationScore', 'userRole', 'onboardedBy', 'admin', 'isAdmin',
+      'permissions', 'customClaims'
+    ]));
+   allow update: if admin() || (cmfOwner()
+    && request.resource.data.get('role', 'CMF') == 'CMF'
+    && unchanged(['verificationScore', 'userRole', 'onboardedBy',
+       'admin', 'isAdmin', 'permissions', 'customClaims']));
+   allow delete: if admin();
+  }
+  match /capitalMarketProfiles/{uid} {
+   allow read: if ownerRead(uid);
+   allow create: if ownerWrite(uid) && !request.resource.data.keys().hasAny(['verificationScore', 'role', 'userRole', 'onboardedBy']);
+   allow update: if ownerWrite(uid) && unchanged(['verificationScore', 'role', 'userRole', 'onboardedBy']);
+   allow delete: if admin();
+  }
+  match /{ruleCollection}/{recordId} {
+   function includedCollection() {
+    return ruleCollection in [
+     'Aisummaryreports', 'summaryReports', 'profileEvaluations', 'aiFinancialEvaluations',
+     'aiFundabilityEvaluations', 'aiGovernanceEvaluation', 'aiLeadershipEvaluation', 'aiLegitimacyEvaluation',
+     'aiOperationalEvaluations', 'aiPitchEvaluations', 'aiProfileEvaluations'
+    ];
+   }
+   allow get: if includedCollection() && ((evaluationRead(recordId)));
+   allow read: if includedCollection() && ((evaluationRead(resource.data.get('userId', ''))));
+   allow create, update: if includedCollection() && ((evaluationWrite(recordId) && evaluationIdentity(recordId)));
+   allow delete: if includedCollection() && ((admin()));
+
+  }
+
+  match /bigEvaluations/{uid} {
+   allow get: if companyMatchRead(uid, ['dashboard', 'insights', 'applications', 'funding-programs', 'matches', 'funder-matches', 'support-matches', 'advisor-matches', 'supplier-matches', 'customer-matches', 'intern-matches']);
+
+   allow get: if evaluationRead(uid);
+
+   allow get: if evaluationRead(uid);
+   allow read: if (ownerRead(resource.data.get('userId', '')));
+   allow read: if (dashboardRead(uid)); allow write: if (admin());
+  }
+
+  match /{ruleCollection}/{recordId} {
+   function includedCollection() {
+    return ruleCollection in [
+     'InternSummaryReports', 'aiAcademicEvaluation', 'aiPresentationEvaluation', 'aiProfessionalSkillsEvaluation',
+     'aiWorkExperienceEvaluation'
+    ];
+   }
+   allow read: if includedCollection() && (ownerRead(resource.data.get('userId', ''))); allow read: if includedCollection() && (ownerRead(recordId)); allow write: if includedCollection() && (admin());
+  }
+
+  match /{ruleCollection}/{recordId} {
+   function includedCollection() {
+    return ruleCollection in [
+     'cap-table', 'dividend-history', 'operationalKpis'
+    ];
+   }
+   allow read: if includedCollection() && ((overallHealthRead(recordId))); allow write: if includedCollection() && ((ownerWrite(recordId)));
+
+  }
+
+  match /{ruleCollection}/{recordId} {
+   function includedCollection() {
+    return ruleCollection in [
+     'governanceCalendar', 'esgData'
+    ];
+   }
+   allow read: if includedCollection() && ((growthSuiteRead(recordId))); allow write: if includedCollection() && ((ownerWrite(recordId)));
+
+  }
+
+  match /{ruleCollection}/{recordId} {
+   function includedCollection() {
+    return ruleCollection in [
+     'strategicClarityAnalysis', 'businessModelCanvasAnalysis', 'strategyOperationalisationAnalysis', 'strategicRiskControlAnalysis',
+     'changeAdaptabilityAnalysis'
+    ];
+   }
+   allow read: if includedCollection() && (growthSuiteRead(recordId));
+   allow create: if includedCollection() && (growthAnalysisWrite(recordId) && request.resource.data.get('userId', recordId) == recordId);
+   allow update: if includedCollection() && (growthAnalysisWrite(recordId) && unchanged(['userId'])
+    && request.resource.data.get('userId', recordId) == recordId);
+   allow delete: if includedCollection() && (admin());
+
+  }
+
+  match /capitalNavigationEvaluations/{uid} {
+   allow read: if ownerRead(resource.data.get('userId', '')); allow read: if businessRead(uid); allow write: if admin(); }
+  match /{ruleCollection}/{recordId} {
+   function includedCollection() {
+    return ruleCollection in [
+     'financialData', 'peopleData', 'visionMission', 'businessModelCanvas',
+     'milestones', 'risks'
+    ];
+   }
+   allow read: if includedCollection() && ((overallHealthRead(resource.data.userId)));
+   allow create: if includedCollection() && ((ownerWrite(request.resource.data.userId)));
+   allow update: if includedCollection() && ((ownerWrite(resource.data.userId) && unchanged(['userId'])));
+   allow delete: if includedCollection() && ((ownerWrite(resource.data.userId)));
+
+  }
+
+  match /{ruleCollection}/{recordId} {
+   function includedCollection() {
+    return ruleCollection in [
+     'boardDirectors', 'adjustments', 'chartPreferences'
+    ];
+   }
+   allow read: if includedCollection() && (businessRead(resource.data.userId));
+   allow create: if includedCollection() && (ownerWrite(request.resource.data.userId));
+   allow update: if includedCollection() && (ownerWrite(resource.data.userId) && unchanged(['userId']));
+   allow delete: if includedCollection() && (ownerWrite(resource.data.userId));
+
+  }
+
+  match /campaign-roi/{id} {
+   allow read: if (businessRead(resource.data.userId));
+   allow create: if (ownerWrite(request.resource.data.userId));
+   allow update: if (ownerWrite(resource.data.userId) && unchanged(['userId']));
+   allow delete: if (ownerWrite(resource.data.userId));
+  }
+  match /{ruleCollection}/{recordId} {
+   function includedCollection() {
+    return ruleCollection in [
+     'advisoryApplications', 'productApplications'
+    ];
+   }
+   allow read: if includedCollection() && ((signedIn() && companyApplicationRead(resource.data)));
+
+   allow get: if includedCollection() && ((evaluationRead(recordId)));
+   allow read: if includedCollection() && ((businessRead(resource.data.userId)));
+   allow create: if includedCollection() && ((applicationWriter(request.resource.data.userId)));
+   allow update: if includedCollection() && ((applicationWriter(resource.data.userId) && unchanged(['userId'])));
+   allow delete: if includedCollection() && ((ownerWrite(resource.data.userId)));
+
+  }
+  match /{ruleCollection}/{recordId} {
+   function includedCollection() {
+    return ruleCollection in [
+     'advisoryApplicationsV2', 'internApplicationsV2'
+    ];
+   }
+   allow read: if includedCollection() && ((signedIn() && companyApplicationRead(resource.data)));
+   allow read: if includedCollection() && ((businessRead(resource.data.userId)));
+   allow create: if includedCollection() && ((applicationWriter(request.resource.data.userId)));
+   allow update: if includedCollection() && ((applicationWriter(resource.data.userId) && unchanged(['userId'])));
+   allow delete: if includedCollection() && ((ownerWrite(resource.data.userId)));
+
+  }
+
+  match /fundingApplicationsV2/{id} {
+   allow read: if (signedIn() && companyApplicationRead(resource.data));
+   allow read: if (evaluationRead(resource.data.userId));
+   allow update: if (evaluationWrite(resource.data.userId)
+    && changesOnly(['fundabilityAssessment', 'fundabilityNarrative']));
+   match /fundabilityResults/{signature} {
+    function applicationOwner() {
+     return get(/databases/$(database)/documents/fundingApplicationsV2/$(id)).data.userId;
     }
+    allow read: if evaluationRead(applicationOwner());
+    allow create, update: if evaluationWrite(applicationOwner());
+    allow delete: if admin();
+   }
+   allow read: if (businessRead(resource.data.userId));
+   allow create: if (applicationWriter(request.resource.data.userId));
+   allow update: if (applicationWriter(resource.data.userId) && unchanged(['userId']));
+   allow delete: if (ownerWrite(resource.data.userId));
+  }
+  match /internApplications/{uid} {
+   allow get: if evaluationRead(uid);
+   allow read: if evaluationRead(resource.data.get('userId', ''));
+   allow create: if applicationWriter(uid) && request.resource.data.get('userId', uid) == uid;
+   allow update: if applicationWriter(uid) && unchanged(['userId']);
+   allow delete: if admin();
+  }
 
-    function uid() {
-      return request.auth.uid;
-    }
+  match /supplierReviews/{id} {
+   allow read: if signedIn();
+   allow create: if signedIn()
+    && request.resource.data.keys().hasOnly(['supplierId', 'supplierName', 'rating', 'comment', 'customerId', 'customerName', 'engagementId', 'date', 'createdAt'])
+    && request.resource.data.customerId in [null, request.auth.uid]
+    && request.resource.data.rating is number
+    && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+    && request.resource.data.comment is string && request.resource.data.comment.size() <= 500
+    && request.resource.data.createdAt == request.time
+    && exists(/databases/$(database)/documents/SmeSupplierApplications/$(request.resource.data.engagementId))
+    && get(/databases/$(database)/documents/SmeSupplierApplications/$(request.resource.data.engagementId)).data.supplierId == request.resource.data.supplierId
+    && ownerWrite(get(/databases/$(database)/documents/SmeSupplierApplications/$(request.resource.data.engagementId)).data.smeId);
+   allow update, delete: if admin();
+  }
 
-    function isOwner(userId) {
-      return isSignedIn() && uid() == userId;
-    }
+  match /{ruleCollection}/{recordId} {
+   function includedCollection() {
+    return ruleCollection in [
+     'combinedEvaluations', 'creditAnalyses'
+    ];
+   }
+   allow read: if includedCollection() && (evaluationRead(resource.data.userId));
+   allow create: if includedCollection() && (evaluationWrite(request.resource.data.userId));
+   allow update: if includedCollection() && (evaluationWrite(resource.data.userId) && unchanged(['userId']));
+   allow delete: if includedCollection() && (admin());
 
-    function userDoc() {
-      return get(/databases/$(database)/documents/users/$(uid())).data;
-    }
+  }
+  match /{ruleCollection}/{recordId} {
+   function includedCollection() {
+    return ruleCollection in [
+     'investorApplications', 'smeApplications'
+    ];
+   }
+   allow read: if includedCollection() && ((signedIn() && companyApplicationRead(resource.data)));
+   allow read: if includedCollection() && ((admin() || participant(resource.data, 'funderId')));
+   allow create: if includedCollection() && ((admin() || applicationCreate('funderId')));
+   allow update: if includedCollection() && ((admin() || applicationUpdate('funderId')));
+   allow delete: if includedCollection() && ((admin()));
 
-    function userRole() {
-      return userDoc().userRole;
-    }
+  }
+  match /investorNotes/{id} {
+   allow read: if admin() || self(resource.data.get('investorId', ''));
+   allow create: if self(request.resource.data.get('investorId', ''))
+    && request.resource.data.keys().hasOnly([
+     'investorId', 'smeId', 'cohortId', 'note', 'createdAt', 'createdAtMs', 'authorName'
+    ])
+    && request.resource.data.get('smeId', '') is string
+    && request.resource.data.get('cohortId', '') is string
+    && request.resource.data.get('note', '') is string
+    && request.resource.data.note.size() <= 20000
+    && request.resource.data.get('createdAt', null) == request.time
+    && request.resource.data.get('createdAtMs', 0) is int
+    && request.resource.data.get('authorName', '') is string;
+   allow update: if self(resource.data.get('investorId', ''))
+    && unchanged(['investorId', 'smeId', 'cohortId', 'createdAt'])
+    && changesOnly(['note']) && request.resource.data.note is string
+    && request.resource.data.note.size() <= 20000;
+   allow delete: if admin() || self(resource.data.get('investorId', ''));
+  }
 
-    function companyId() {
-      return userDoc().companyId;
-    }
+  match /loan-repayments/{smeId} {
+   allow get: if admin() || (signedIn()
+    && exists(/databases/$(database)/documents/investorApplications/$(smeId))
+    && get(/databases/$(database)/documents/investorApplications/$(smeId)).data.get('smeId', '') == smeId
+    && get(/databases/$(database)/documents/investorApplications/$(smeId)).data.get('funderId', '') == request.auth.uid);
+   allow list: if admin();
+   allow write: if admin();
+  }
 
-    function isCompanyOwner() {
-      return isSignedIn() && userRole() == 'owner';
-    }
+  match /AdvisorApplications/{id} {
+   allow read: if (admin() || participant(resource.data, 'advisorId'));
+   allow create: if (admin() || applicationCreate('advisorId') || advisorMirrorCreate(id, true));
+   allow update: if (admin() || applicationUpdate('advisorId'));
+   allow delete: if (admin());
+  }
+  match /SmeAdvisorApplications/{id} {
+   allow read: if (admin() || participant(resource.data, 'advisorId'));
+   allow create: if (admin() || applicationCreate('advisorId') || advisorMirrorCreate(id, false));
+   allow update: if (admin() || applicationUpdate('advisorId'));
+   allow delete: if (admin());
+  }
+  function catalystProgrammeUnchanged() {
+   return (resource.data.keys().hasAny(['programIndex'])
+      && unchanged(['programIndex']))
+    || (!resource.data.keys().hasAny(['programIndex'])
+      && request.resource.data.get('programIndex', '0') in ['0', 0]);
+  }
+  function catalystStageUpdate() {
+   return self(resource.data.get('catalystId', ''))
+    && unchanged(['catalystId', 'smeId', 'submittedBy', 'submittedByRole', 'createdAt'])
+    && catalystProgrammeUnchanged()
+    && changesOnly(stageFields().concat(['programIndex', 'saved', 'savedAt']))
+    && request.resource.data.get('saved', false) is bool;
+  }
+  function catalystMirrorCreate(id, otherCollection) {
+   let d = request.resource.data;
+   return signedIn() && d.catalystId == request.auth.uid && d.smeId is string
+    && applicationPair(otherCollection, id, d.smeId, 'catalystId', request.auth.uid)
+    && d.get('programIndex', '0') == get(/databases/$(database)/documents/$(otherCollection)/$(id)).data.get('programIndex', '0')
+    && d.keys().hasOnly(stageFields().concat(['catalystId', 'smeId', 'programIndex', 'saved', 'savedAt']));
+  }
+  match /catalystApplications/{id} {
+   allow read: if companyMatchRead(resource.data.get('smeId', ''), ['matches', 'support-matches', 'applications', 'funding-programs']);
+   allow read: if (admin() || participant(resource.data, 'catalystId'));
+   allow create: if (admin() || applicationCreate('catalystId') || catalystMirrorCreate(id, 'smeCatalystApplications'));
+   allow update: if (admin() || applicationUpdate('catalystId') || catalystStageUpdate());
+   allow delete: if (admin());
+  }
+  function supplierTrackingCreate() {
+   let d = request.resource.data;
+   return applicationWriter(d.smeId) && d.supplierId is string && d.supplierId != ''
+    && d.get('submittedBy', request.auth.uid) == request.auth.uid
+    && d.get('customerId', d.smeId) == d.smeId
+    && d.get('status', 'Shortlisted') in ['Viewed', 'Shortlisted', 'Saved', 'Not Interested', 'Quote Requested'];
+  }
+  match /SmeSupplierApplications/{id} {
+   allow create: if (supplierTrackingCreate());
+   allow update: if (applicationWriter(resource.data.smeId)
+    && unchanged(['smeId', 'supplierId', 'customerId', 'submittedBy', 'createdAt'])
+    && changesOnly(['status', 'saved', 'savedAt', 'notes', 'updatedAt', 'supplierName', 'viewType', 'matchPercentage']));
+   allow read: if (admin() || participant(resource.data, 'supplierId'));
+   allow create: if (admin() || applicationCreate('supplierId'));
+   allow update: if (admin() || applicationUpdate('supplierId'));
+   allow delete: if (admin());
+  }
+  match /supplierApplications/{id} {
+   allow create: if supplierTrackingCreate() && request.resource.data.status == 'Quote Requested';
 
-    function isCompanyMember(company) {
-      return isSignedIn() && companyId() != null && companyId() == company;
-    }
+   allow read: if admin() || (signedIn() && (
+    ownerRead(resource.data.get('customerId', ''))
+    || ownerRead(resource.data.get('supplierId', ''))));
+   allow create: if admin() || (signedIn()
+    && request.resource.data.get('customerId', '') == request.auth.uid
+    && request.resource.data.get('supplierId', '') is string
+    && request.resource.data.supplierId != ''
+    && request.resource.data.get('status', 'Pending') in ['Pending', 'Applied', 'Contacted']);
+   allow update: if admin() || (signedIn()
+    && unchanged(['customerId', 'supplierId', 'submittedBy', 'createdAt'])
+    && ((self(resource.data.get('customerId', '')) &&
+       changesOnly(['status', 'currentStage', 'nextStage', 'lastActivity', 'updatedAt']))
+     || (self(resource.data.get('supplierId', '')) && changesOnly(stageFields()))));
+   allow delete: if admin();
+  }
+  match /internshipApplications/{id} {
 
-    // Admin emails (matches your current admin check)
-    function isAdmin() {
-      return isSignedIn() && (
-        request.auth.token.email == 'admin@bigmarketplace.co.za' ||
-        request.auth.token.email.matches('.*@bigmarketplace\\.co\\.za')
+   allow read: if admin() || (signedIn() && (
+    ownerRead(resource.data.get('sponsorId', ''))
+    || ownerRead(resource.data.get('applicantId', ''))));
+
+   allow write: if admin();
+  }
+  match /AdvisoryMatches/{id} { allow read: if (admin() || participant(resource.data, 'advisorId')); allow write: if (admin()); }
+  function smeFunderTrackingFields() {
+   return ['smeId', 'funderId', 'fundName', 'funderName', 'fundKey',
+    'matchPercentage', 'createdAt', 'updatedAt', 'status', 'notes'];
+  }
+  function smeFunderTrackingShape(d) {
+   return d.smeId is string && d.smeId != ''
+    && d.funderId is string && d.funderId != ''
+    && d.fundName is string && d.fundKey is string
+    && d.funderName is string
+    && d.matchPercentage is number && d.matchPercentage >= 0 && d.matchPercentage <= 100
+    && d.get('status', 'Viewed') in ['Viewed', 'Shortlisted', 'Application Started', 'Applied']
+    && d.get('notes', []) is list && d.get('notes', []).size() <= 100;
+  }
+  match /SmeFunderMatches/{id} {
+   allow read: if companyMatchRead(resource.data.get('smeId', ''), ['matches', 'funder-matches']);
+   allow read: if (admin() || participant(resource.data, 'funderId'));
+
+   allow create: if (admin() || (signedIn()
+    && applicationWriter(request.resource.data.smeId)
+    && request.resource.data.keys().hasOnly(smeFunderTrackingFields())
+    && smeFunderTrackingShape(request.resource.data)
+    && id == request.resource.data.smeId + '__' + request.resource.data.funderId + '__' + request.resource.data.fundName
+    && exists(/databases/$(database)/documents/MyuniversalProfiles/$(request.resource.data.funderId))));
+   allow update: if (admin() || (signedIn()
+    && applicationWriter(resource.data.smeId)
+    && unchanged(['smeId', 'funderId', 'fundName', 'fundKey'])
+
+    && (request.resource.data.createdAt == resource.data.createdAt || request.resource.data.createdAt == request.time)
+    && changesOnly(['funderName', 'matchPercentage', 'createdAt', 'updatedAt', 'status', 'notes'])
+    && smeFunderTrackingShape(request.resource.data)));
+   allow delete: if (admin());
+  }
+  match /smseFundingMatches/{id} {
+   allow read: if companyMatchRead(resource.data.get('smeId', ''), ['matches', 'funder-matches', 'applications', 'funding-programs']);
+   allow read: if (signedIn() && companyApplicationRead(resource.data));
+   allow read: if (admin() || participant(resource.data, 'funderId')
+    || matchingApplicationRead(resource.data, 'fundingApplicationsV2'));
+   allow write: if (admin());
+  }
+  match /smseAdvisoryMatches/{id} {
+   allow read: if admin() || participant(resource.data, 'advisorId')
+    || matchingApplicationRead(resource.data, 'advisoryApplicationsV2');
+   allow write: if admin();
+  }
+  match /aiAdvisorMatches/{id} { allow read: if admin() || participant(resource.data, 'advisorId'); allow write: if admin(); }
+  match /aiSecondaryMatches/{id} { allow get: if evaluationRead(id) || (exists(/databases/$(database)/documents/productApplications/$(id)) && evaluationRead(get(/databases/$(database)/documents/productApplications/$(id)).data.get('userId', id))); allow read: if admin() || participant(resource.data, 'recipientId'); allow write: if admin(); }
+  match /cmfFunderMatches/{id} {
+   allow read: if ownerRead(resource.data.facilitatorId);
+   allow create: if admin() || cmfMatchCreate(id, 'funderId');
+   allow update: if admin() || cmfMatchUpdate('funderId');
+   allow delete: if admin();
+  }
+  match /cmfCatalystMatches/{id} {
+   allow read: if ownerRead(resource.data.facilitatorId);
+   allow create: if admin() || cmfMatchCreate(id, 'catalystId');
+   allow update: if admin() || cmfMatchUpdate('catalystId');
+   allow delete: if admin();
+  }
+  match /removedFunders/{id} {
+   allow read: if companyMatchRead(resource.data.get('userId', ''), ['matches', 'funder-matches']);
+   allow read: if ownerRead(resource.data.userId);
+   allow create: if ownerWrite(request.resource.data.userId);
+   allow update: if false;
+   allow delete: if ownerWrite(resource.data.userId);
+  }
+  match /billingProfiles/{uid} { allow read: if ownerRead(uid); allow write: if admin(); }
+  match /billingsAndPayments/{id} { allow read: if ownerRead(resource.data.userId); allow write: if admin(); }
+  match /rateLimits/{uid} { allow read, write: if admin(); }
+
+  match /businessCards/{id} {
+   allow read: if true;
+   allow create: if self(request.resource.data.userId);
+   allow update: if self(resource.data.userId) && unchanged(['userId']);
+   allow delete: if admin() || self(resource.data.userId);
+  }
+
+  match /{ruleCollection}/{recordId} {
+   function includedCollection() {
+    return ruleCollection in [
+     'InternToSmsesRatings', 'SmeToAdvisorRating', 'SmeToAdvisorReviews'
+    ];
+   } allow read: if includedCollection() && (resource.data.get('published', false) == true || admin()); allow write: if includedCollection() && (admin());
+  }
+
+  function contact(peer) {
+   return signedIn() && (peer == request.auth.uid ||
+    (exists(/databases/$(database)/documents/userContacts/$(request.auth.uid)/contacts/$(peer))
+     && get(/databases/$(database)/documents/userContacts/$(request.auth.uid)/contacts/$(peer)).data.active == true));
+  }
+  match /userContacts/{uid}/contacts/{peer} {
+
+   allow read: if self(uid) || admin();
+   allow write: if admin();
+  }
+  function mailboxOwner(d) {
+   return signedIn() && ((d.type == 'inbox' && d.to == request.auth.uid)
+    || (d.type == 'sent' && d.from == request.auth.uid));
+  }
+  match /messages/{id} {
+   allow read: if admin() || (signedIn() &&
+    (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid));
+   allow create: if admin() || (signedIn()
+    && request.resource.data.get('to', '') == request.auth.uid
+    && request.resource.data.get('from', '') == 'BigMarketplace Billing'
+    && request.resource.data.get('type', '') == 'billing'
+    && request.resource.data.get('billingType', '') is string
+    && request.resource.data.get('subject', '') is string
+    && request.resource.data.subject.size() <= 300
+    && request.resource.data.get('content', '') is string
+    && request.resource.data.content.size() <= 20000
+    && request.resource.data.get('read', false) == false
+    && request.resource.data.get('date', '') is string)
+    || (signedIn()
+    && request.resource.data.from == request.auth.uid
+    && request.resource.data.to is string && request.resource.data.to != ''
+    && exists(/databases/$(database)/documents/users/$(request.resource.data.to))
+    && request.resource.data.content is string
+    && request.resource.data.content.size() <= 20000
+    && request.resource.data.subject is string && request.resource.data.subject.size() <= 300
+    && request.resource.data.read is bool
+    && request.resource.data.type in ['inbox', 'sent']
+    && (request.resource.data.type == 'sent' || request.resource.data.read == false)
+    && request.resource.data.get('deleted', false) == false
+    && request.resource.data.keys().hasOnly([
+     'from', 'to', 'fromName', 'toName', 'fromEmail', 'toEmail', 'sender',
+     'subject', 'content', 'date', 'read', 'type', 'applicationId', 'attachments',
+     'availableDates', 'meetingId', 'timeZone', 'termsheetResponse', 'deleted', 'deletedAt', 'attachmentNames'
+    ]));
+   allow update: if admin() || (mailboxOwner(resource.data)
+    && changesOnly(['read', 'deleted', 'deletedAt'])
+    && request.resource.data.read is bool
+    && request.resource.data.get('deleted', false) is bool)
+    || (self(resource.data.to) && resource.data.type == 'inbox'
+      && changesOnly(['termsheetResponse'])
+      && request.resource.data.termsheetResponse.respondedBy == request.auth.uid
+      && request.resource.data.termsheetResponse.status in ['accepted', 'accepted_with_conditions', 'declined']);
+   allow delete: if admin() || mailboxOwner(resource.data);
+  }
+  function calendarParticipant(d) {
+   return signedIn() && (
+    d.get('to', '') == request.auth.uid ||
+    d.get('smeId', '') == request.auth.uid ||
+    d.get('supplierId', '') == request.auth.uid ||
+    d.get('customerId', '') == request.auth.uid ||
+    d.get('advisorId', '') == request.auth.uid ||
+    d.get('funderId', '') == request.auth.uid ||
+    d.get('catalystId', '') == request.auth.uid ||
+    d.get('requesterId', '') == request.auth.uid ||
+    d.get('createdBy', '') == request.auth.uid ||
+    request.auth.uid in d.get('participantIds', [])
+   );
+  }
+  function partnerEventCreate() {
+   let d = request.resource.data;
+   return signedIn() && d.get('smeId', '') is string && d.smeId != ''
+    && d.get('title', '') is string && d.title.size() <= 300
+    && d.get('availableDates', []) is list
+    && (
+     (d.get('advisorId', '') == request.auth.uid
+      && d.get('createdBy', '') == request.auth.uid
+      && d.get('requesterId', '') == request.auth.uid
+      && advisorRelationship(d.smeId, request.auth.uid)
+      && d.get('status', '') == 'pending'
+      && d.get('meetingStatus', '') == 'pending'
+      && d.keys().hasOnly([
+       'smeId', 'smeName', 'advisorId', 'requesterId', 'requesterName',
+       'requesterType', 'createdBy', 'createdByName', 'advisorApplicationId',
+       'applicationId', 'title', 'purpose', 'description', 'location',
+       'availableDates', 'timeZone', 'status', 'meetingStatus', 'requestType',
+       'source', 'isInvitation', 'createdAt', 'updatedAt'
+      ]))
+     || (d.get('funderId', '') == request.auth.uid
+      && (contact(d.smeId) || grant(d.smeId, 'dashboard'))
+      && d.keys().hasOnly([
+       'smeId', 'funderId', 'title', 'date', 'location', 'type', 'createdAt', 'availableDates'
+      ]))
+    );
+  }
+
+  function advisorEventUpdate() {
+   return self(resource.data.get('advisorId', ''))
+    && resource.data.get('createdBy', '') == request.auth.uid
+    && advisorRelationship(resource.data.smeId, request.auth.uid)
+    && unchanged(['smeId', 'advisorId', 'requesterId', 'createdBy',
+       'applicationId', 'advisorApplicationId'])
+    && changesOnly(['smeName', 'requesterName', 'requesterType', 'createdByName',
+      'title', 'purpose', 'description', 'location', 'availableDates', 'timeZone',
+      'status', 'meetingStatus', 'requestType', 'source', 'isInvitation', 'updatedAt', 'createdAt']);
+  }
+  function catalystEventCreate() {
+   let d = request.resource.data;
+   return signedIn() && d.get('catalystId', '') == request.auth.uid
+    && d.get('requesterId', '') == request.auth.uid
+    && d.get('createdBy', '') == request.auth.uid
+    && d.smeId is string && d.catalystApplicationId is string
+    && d.applicationId == d.catalystApplicationId
+    && applicationPair('catalystApplications', d.catalystApplicationId, d.smeId, 'catalystId', request.auth.uid)
+    && d.get('programIndex', '0') == get(/databases/$(database)/documents/catalystApplications/$(d.catalystApplicationId)).data.get('programIndex', '0')
+    && d.title is string && d.title.size() <= 300
+    && d.availableDates is list
+    && d.status == 'pending' && d.meetingStatus == 'pending'
+    && d.keys().hasOnly([
+     'smeId', 'smeName', 'catalystId', 'requesterId', 'requesterName', 'requesterType',
+     'createdBy', 'createdByName', 'catalystApplicationId', 'applicationId',
+     'programIndex', 'programmeName', 'title', 'purpose', 'description', 'location',
+     'availableDates', 'timeZone', 'status', 'meetingStatus', 'requestType',
+     'source', 'isInvitation', 'createdAt', 'updatedAt'
+    ]);
+  }
+  function catalystEventUpdate() {
+   return self(resource.data.get('catalystId', ''))
+    && unchanged(['smeId', 'catalystId', 'requesterId', 'createdBy',
+       'applicationId', 'catalystApplicationId', 'programIndex'])
+    && applicationPair('catalystApplications', resource.data.catalystApplicationId,
+       resource.data.smeId, 'catalystId', request.auth.uid)
+    && changesOnly(['smeName', 'requesterName', 'requesterType', 'createdByName',
+     'programmeName', 'title', 'purpose', 'description', 'location', 'availableDates',
+     'timeZone', 'status', 'meetingStatus', 'requestType', 'source', 'isInvitation',
+     'createdAt', 'updatedAt']);
+  }
+
+  function investorApplicationEventCreate() {
+   let d = request.resource.data;
+   return signedIn() && d.get('funderId', '') == request.auth.uid
+    && d.get('createdBy', '') == request.auth.uid
+    && d.get('requesterId', '') == request.auth.uid
+    && d.get('applicationId', '') is string
+    && d.get('applicationCollection', '') == 'investorApplications'
+    && d.get('to', '') == d.get('smeId', '')
+    && applicationPair('investorApplications', d.applicationId, d.smeId, 'funderId', request.auth.uid)
+    && d.title is string && d.title.size() <= 300
+    && d.availableDates is list
+    && d.status == 'pending' && d.meetingStatus == 'pending'
+    && d.keys().hasOnly([
+      'smeId', 'smeName', 'funderId', 'to', 'toName', 'requesterId', 'requesterName', 'requesterType',
+      'createdBy', 'createdByName', 'applicationId', 'applicationCollection', 'title', 'purpose', 'description',
+      'location', 'availableDates', 'timeZone', 'status', 'meetingStatus', 'requestType',
+      'source', 'isInvitation', 'createdAt', 'updatedAt'
+    ]);
+  }
+  function investorApplicationEventUpdate() {
+   return self(resource.data.get('funderId', ''))
+    && unchanged(['smeId', 'funderId', 'to', 'requesterId', 'createdBy', 'applicationId'])
+    && (request.resource.data.get('applicationCollection', '') == resource.data.get('applicationCollection', '')
+      || (!resource.data.keys().hasAny(['applicationCollection'])
+        && request.resource.data.get('applicationCollection', '') == 'investorApplications'))
+    && applicationPair('investorApplications', resource.data.applicationId, resource.data.smeId, 'funderId', request.auth.uid)
+    && changesOnly(['smeName', 'requesterName', 'requesterType', 'createdByName', 'title',
+      'purpose', 'description', 'location', 'availableDates', 'timeZone', 'status',
+      'meetingStatus', 'requestType', 'source', 'isInvitation', 'createdAt', 'updatedAt',
+      'applicationCollection']);
+  }
+  function eventCreate() {
+   let d = request.resource.data;
+   return signedIn() && d.createdBy == request.auth.uid
+    && d.to is string
+    && (d.to == '' || exists(/databases/$(database)/documents/users/$(d.to)))
+    && (d.smeId == request.auth.uid || (d.to != '' && d.smeId == d.to))
+    && d.title is string && d.title.size() > 0 && d.title.size() <= 300
+    && d.status in ['pending', 'scheduled']
+    && d.meetingStatus == d.status
+    && d.availableDates is list
+    && d.keys().hasOnly([
+     'title', 'date', 'time', 'duration', 'location', 'meetingType', 'meetingLink',
+     'description', 'host', 'to', 'toName', 'toEmail', 'createdBy', 'createdByName',
+     'createdAt', 'updatedAt', 'status', 'meetingStatus', 'smeId', 'smeName',
+     'availableDates', 'isInvitation', 'originEventId', 'originCollection', 'inviteeEventId'
+    ]);
+  }
+  function eventUpdate() {
+   return calendarParticipant(resource.data)
+    && ((self(resource.data.get('createdBy', '')) && changesOnly([
+       'title', 'description', 'location', 'meetingLink', 'meetingType',
+       'availableDates', 'updatedAt', 'originEventId', 'originCollection', 'inviteeEventId',
+       'status', 'meetingStatus', 'scheduledDate', 'scheduledTimeSlot', 'declineReason'
+      ])) || changesOnly([
+       'status', 'meetingStatus', 'scheduledDate', 'scheduledTimeSlot',
+       'availableDates', 'updatedAt', 'declineReason', 'respondedAt'
+      ]))
+    && request.resource.data.status in [
+      'pending', 'scheduled', 'completed', 'rescheduled', 'cancelled',
+      'Confirmed', 'Declined', 'confirmed', 'declined'
+     ];
+  }
+  match /smeCalendarEvents/{id} {
+   allow read: if admin() || calendarParticipant(resource.data);
+   allow create: if admin() || eventCreate() || partnerEventCreate() || catalystEventCreate() || investorApplicationEventCreate();
+   allow update: if admin() || eventUpdate() || advisorEventUpdate() || catalystEventUpdate() || investorApplicationEventUpdate();
+   allow delete: if admin() || self(resource.data.get('createdBy', ''));
+  }
+  match /notifications/{id} {
+   allow read: if admin() || self(resource.data.get('userId', ''));
+   allow create: if (signedIn()
+    && request.resource.data.get('userId', '') == request.auth.uid
+    && request.resource.data.get('title', '') is string
+    && request.resource.data.get('message', '') is string
+    && request.resource.data.get('type', '') in ['error', 'status_change']
+    && request.resource.data.get('read', false) == false
+    && request.resource.data.get('createdAt', '') is string)
+    || (signedIn()
+    && request.resource.data.keys().hasOnly([
+     'userId', 'title', 'message', 'type', 'eventId', 'inviteEventId',
+     'createdBy', 'read', 'createdAt'
+    ])
+    && request.resource.data.get('createdBy', '') == request.auth.uid
+    && request.resource.data.get('userId', '') is string
+    && request.resource.data.get('type', '') == 'calendar_invite'
+    && request.resource.data.get('read', false) == false
+    && request.resource.data.get('title', '') is string
+    && request.resource.data.get('message', '') is string
+    && request.resource.data.get('createdAt', null) == request.time
+    && request.resource.data.get('eventId', '') is string
+    && request.resource.data.get('inviteEventId', '') is string
+    && exists(/databases/$(database)/documents/smeCalendarEvents/$(request.resource.data.eventId))
+    && exists(/databases/$(database)/documents/smeCalendarEvents/$(request.resource.data.inviteEventId))
+    && get(/databases/$(database)/documents/smeCalendarEvents/$(request.resource.data.eventId)).data.get('createdBy', '') == request.auth.uid
+    && get(/databases/$(database)/documents/smeCalendarEvents/$(request.resource.data.inviteEventId)).data.get('createdBy', '') == request.auth.uid
+    && get(/databases/$(database)/documents/smeCalendarEvents/$(request.resource.data.inviteEventId)).data.get('smeId', '') == request.resource.data.userId
+    && get(/databases/$(database)/documents/smeCalendarEvents/$(request.resource.data.inviteEventId)).data.get('originEventId', '') == request.resource.data.eventId
+    && get(/databases/$(database)/documents/smeCalendarEvents/$(request.resource.data.inviteEventId)).data.get('isInvitation', false) == true);
+   allow update: if self(resource.data.get('userId', ''))
+    && unchanged(['userId', 'createdBy', 'eventId', 'inviteEventId', 'createdAt'])
+    && changesOnly(['read']) && request.resource.data.get('read', false) is bool;
+   allow delete: if admin();
+  }
+  match /supplierCalendarEvents/{id} {
+   allow read: if admin() || calendarParticipant(resource.data);
+
+   allow create: if admin();
+   allow update: if admin() || eventUpdate();
+   allow delete: if admin() || self(resource.data.get('createdBy', ''));
+  }
+
+  match /adminTemplates/{templateId} {
+   allow read: if signedIn();
+   allow write: if admin();
+  }
+  // Demo mode: users may manage only subscription records they own.
+  match /subscriptions/{id} {
+   allow read: if admin() || self(resource.data.get('userId', ''));
+   allow create: if admin() || self(request.resource.data.get('userId', ''));
+   allow update: if admin() || (self(resource.data.get('userId', ''))
+    && request.resource.data.get('userId', '') == request.auth.uid
+    && unchanged(['userId']));
+   allow delete: if admin();
+  }
+  match /{ruleCollection}/{recordId} {
+   function includedCollection() {
+    return ruleCollection in [
+     'subscriptions', 'growthToolsPurchases', 'voucherPurchases'
+    ];
+   }
+   allow read: if includedCollection() && (admin() || self(resource.data.get('userId', '')));
+   allow write: if includedCollection() && (admin());
+
+  }
+
+  match /managedSMEs/{id} {
+   allow read: if admin() || (trustedCmf() && self(resource.data.get('cmfUserId', '')));
+   allow create: if trustedCmf()
+    && self(request.resource.data.get('cmfUserId', ''))
+    && request.resource.data.keys().hasOnly([
+     'cmfUserId', 'name', 'isPilot', 'sponsored', 'voucherSponsor', 'createdAt'
+    ])
+    && request.resource.data.get('name', '') is string
+    && request.resource.data.get('isPilot', false) is bool
+    && request.resource.data.get('sponsored', false) is bool
+    && request.resource.data.get('voucherSponsor', '') is string
+    && request.resource.data.get('createdAt', '') is string;
+   allow update: if trustedCmf() && self(resource.data.get('cmfUserId', ''))
+    && unchanged(['cmfUserId', 'createdAt'])
+    && changesOnly(['name', 'isPilot', 'sponsored', 'voucherSponsor', 'deleted'])
+    && (!request.resource.data.keys().hasAny(['deleted'])
+      || request.resource.data.deleted is bool);
+   allow delete: if admin();
+  }
+  match /managedGroups/{id} {
+   allow read: if admin() || (trustedCmf() && self(resource.data.get('cmfUserId', '')));
+   allow create: if trustedCmf()
+    && self(request.resource.data.get('cmfUserId', ''))
+    && request.resource.data.keys().hasOnly([
+     'cmfUserId', 'name', 'type', 'optionKey', 'createdAt'
+    ])
+    && request.resource.data.get('name', '') is string
+    && request.resource.data.get('type', '') is string
+    && request.resource.data.get('optionKey', '') is string
+    && request.resource.data.get('createdAt', '') is string;
+   allow update: if trustedCmf() && self(resource.data.get('cmfUserId', ''))
+    && unchanged(['cmfUserId', 'createdAt'])
+    && changesOnly(['name', 'type', 'optionKey', 'deleted'])
+    && (!request.resource.data.keys().hasAny(['deleted'])
+      || request.resource.data.deleted is bool);
+   allow delete: if admin();
+  }
+
+  match /cmfOnboardingDrafts/{id} {
+   allow read: if ownerRead(resource.data.get('facilitatorId', ''));
+   allow create: if admin() || self(request.resource.data.get('facilitatorId', ''));
+   allow update: if admin() || (self(resource.data.get('facilitatorId', ''))
+    && request.resource.data.get('facilitatorId', '') == resource.data.get('facilitatorId', ''));
+   allow delete: if admin() || self(resource.data.get('facilitatorId', ''));
+  }
+
+  match /cmfActivities/{id} {
+   allow read: if ownerRead(resource.data.get('facilitatorId', ''));
+   allow create: if trustedCmf() && self(request.resource.data.get('facilitatorId', ''))
+    && request.resource.data.get('smeId', '') is string
+    && (cmfRead(request.resource.data.smeId) || onboardedByMe(request.resource.data.smeId));
+   allow update: if admin() || (trustedCmf() && self(resource.data.get('facilitatorId', ''))
+    && unchanged(['facilitatorId', 'smeId', 'createdAt']));
+   allow delete: if admin() || (trustedCmf() && self(resource.data.get('facilitatorId', '')));
+  }
+
+  match /cmfNotes/{id} {
+   allow read: if admin() || (trustedCmf() &&
+    (cmfRead(resource.data.cohortId) || onboardedByMe(resource.data.cohortId)));
+   allow create: if trustedCmf()
+    && request.resource.data.userId == request.auth.uid
+    && request.resource.data.cohortId == request.resource.data.smeId
+    && (cmfRead(request.resource.data.smeId) || onboardedByMe(request.resource.data.smeId))
+    && request.resource.data.note is string && request.resource.data.note.size() <= 20000
+    && request.resource.data.keys().hasOnly([
+      'userId', 'smeId', 'cohortId', 'note', 'createdAt', 'createdAtMs', 'authorName'
+    ]);
+   allow update: if admin() || (trustedCmf() && self(resource.data.userId)
+    && (cmfRead(resource.data.smeId) || onboardedByMe(resource.data.smeId))
+    && changesOnly(['note']) && request.resource.data.note is string
+    && request.resource.data.note.size() <= 20000);
+   allow delete: if admin() || (trustedCmf() && self(resource.data.userId));
+  }
+  match /cmfApplications/{id} {
+   allow read: if admin() || self(resource.data.get('cmfId', ''))
+    || ownerRead(resource.data.get('smeId', resource.data.get('userId', '')));
+   allow create, delete: if admin();
+   allow update: if admin() || (trustedCmf() && self(resource.data.get('cmfId', ''))
+    && changesOnly(['status', 'pipelineStage', 'currentStatus', 'statusHistory', 'lastActivity', 'lastMessage', 'archived', 'updatedAt']));
+  }
+  match /SmeInternApplications/{id} {
+   allow read: if (admin() || self(resource.data.get('submittedBy', ''))
+    || businessRead(resource.data.get('smeId', '')));
+   allow write: if (admin());
+  }
+  match /smeCatalystApplications/{id} {
+   allow read: if companyMatchRead(resource.data.get('smeId', ''), ['matches', 'support-matches', 'applications', 'funding-programs']);
+   allow read: if (admin() || participant(resource.data, 'catalystId'));
+   allow create: if (admin() || applicationCreate('catalystId') || catalystMirrorCreate(id, 'catalystApplications'));
+   allow update: if (admin() || applicationUpdate('catalystId') || catalystStageUpdate());
+   allow delete: if (admin());
+  }
+  match /internProfiles/{uid} {
+   allow get: if ownerRead(uid) || connectedIdentity(uid);
+   allow list: if admin();
+   allow write: if admin();
+  }
+
+  function peopleSourceUid(id) {
+   return id.replace('_(productivity|capabilityTraining|executionCapacity|stabilityContinuity|employeeComposition|employeeTracking|terminationData|newHireData|qualification|workforceRegister|peopleKpiMeta)$', '');
+  }
+  match /peopleData/{id} {
+   allow get: if (id.matches('^.+_(productivity|capabilityTraining|executionCapacity|stabilityContinuity|employeeComposition|employeeTracking|terminationData|newHireData|qualification|workforceRegister|peopleKpiMeta)$')
+    && overallHealthRead(peopleSourceUid(id)));
+  }
+
+  function legacyFinanceUid(id) {
+   return id.replace('_(pnlManual|capitalStructure|costAgility|liquiditySurvival)(_[0-9]{4})?$', '');
+  }
+  match /financialData/{id} {
+   allow get: if (id.matches('^.+_(pnlManual|capitalStructure|costAgility|liquiditySurvival)(_[0-9]{4})?$')
+    && overallHealthRead(legacyFinanceUid(id)));
+  }
+  function marketingSourceUid(id) {
+
+   return id.replace('_[^_]+$', '');
+  }
+  match /marketingData/{id} {
+
+   allow get: if (overallHealthRead(id)
+    || (id.matches('^.+_[^_]+$') && overallHealthRead(marketingSourceUid(id)))
+    || (resource != null && overallHealthRead(resource.data.get('userId', ''))));
+
+   allow list: if (overallHealthRead(resource.data.get('userId', '')));
+   allow create: if request.resource.data.get('userId', marketingSourceUid(id)) == marketingSourceUid(id)
+    && ownerWrite(marketingSourceUid(id));
+   allow update: if ownerWrite(marketingSourceUid(id))
+    && request.resource.data.get('userId', marketingSourceUid(id)) == marketingSourceUid(id)
+    && (resource.data.get('userId', '') == '' || unchanged(['userId']));
+   allow delete: if ownerWrite(marketingSourceUid(id));
+  }
+
+  match /cmfSponsorDirectory/{uid} {
+   allow read: if signedIn();
+   allow write: if admin();
+  }
+
+  match /shared_nda/{id} {
+   allow read: if admin() || self(resource.data.get('catalystId', ''));
+
+   allow write: if admin();
+  }
+  match /aiEvaluations/{id} {
+   allow get: if evaluationRead(id);
+   allow read: if evaluationRead(resource.data.get('userId', ''));
+   allow create: if evaluationWrite(request.resource.data.userId);
+   allow update: if evaluationWrite(resource.data.userId) && unchanged(['userId']);
+   allow delete: if admin();
+  }
+  match /legitimacyVerdicts/{uid} {
+   allow read: if (evaluationRead(uid));
+   allow create, update: if (evaluationWrite(uid) && evaluationIdentity(uid));
+   allow delete: if (admin());
+  }
+
+  match /userCVData/{uid}/cvs/{cvId} {
+   allow read: if evaluationRead(uid);
+   allow create, update: if ownerWrite(uid);
+   allow delete: if ownerWrite(uid);
+  }
+
+function investorFirmOwner(firmId) {
+  return signedIn()
+    && exists(/databases/$(database)/documents/investorFirms/$(firmId))
+    && get(
+      /databases/$(database)/documents/investorFirms/$(firmId)
+    ).data.ownerId == request.auth.uid;
+}
+
+match /investorFirms/{firmId} {
+
+  allow read: if admin() || self(resource.data.ownerId);
+
+  allow create: if admin() || (
+    self(request.resource.data.ownerId)
+    && request.resource.data.firmId == firmId
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.updatedAt == request.time
+  );
+
+  allow update: if admin() || (
+    self(resource.data.ownerId)
+    && unchanged(['ownerId', 'userId', 'firmId', 'createdAt'])
+    && request.resource.data.updatedAt == request.time
+    && request.resource.data.updatedBy == request.auth.uid
+  );
+
+  allow delete: if admin() || self(resource.data.ownerId);
+
+  match /programmes/{programmeId} {
+    allow read: if admin() || investorFirmOwner(firmId);
+
+    allow create: if admin() || (
+      investorFirmOwner(firmId)
+      && request.resource.data.firmId == firmId
+      && request.resource.data.programmeId == programmeId
+      && request.resource.data.createdAt == request.time
+      && request.resource.data.updatedAt == request.time
+    );
+
+    allow update: if admin() || (
+      investorFirmOwner(firmId)
+      && unchanged([
+        'ownerId', 'userId', 'firmId',
+        'programmeId', 'createdAt'
+      ])
+      && request.resource.data.updatedAt == request.time
+      && request.resource.data.updatedBy == request.auth.uid
+    );
+
+    allow delete: if admin() || investorFirmOwner(firmId);
+
+    match /opportunities/{opportunityId} {
+      allow read: if admin() || investorFirmOwner(firmId);
+
+      allow create: if admin() || (
+        investorFirmOwner(firmId)
+        && request.resource.data.firmId == firmId
+        && request.resource.data.programmeId == programmeId
+        && request.resource.data.opportunityId == opportunityId
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
       );
-    }
 
-    // ────────────────────────────────────────────────────────────────────
-    // USERS — own document only, plus company members can read the owner's
-    // ────────────────────────────────────────────────────────────────────
-
-    match /users/{userId} {
-      allow read: if isOwner(userId) || isAdmin() ||
-        (isSignedIn() && companyId() == userId);
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId) || isAdmin();
-      allow delete: if isAdmin();
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // COMPANIES — members read; owner creates/updates; owner deletes
-    // ────────────────────────────────────────────────────────────────────
-
-    match /companies/{companyId} {
-      allow read: if isSignedIn() && (
-        resource.data.members is list &&
-        uid() in resource.data.members
+      allow update: if admin() || (
+        investorFirmOwner(firmId)
+        && unchanged([
+          'ownerId', 'userId', 'firmId',
+          'programmeId', 'opportunityId', 'createdAt'
+        ])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
       );
-      allow create: if isSignedIn();
-      allow update: if isCompanyOwner() && (
-        uid() in resource.data.members
-      );
-      allow delete: if isCompanyOwner();
-    }
 
-    // ────────────────────────────────────────────────────────────────────
-    // UNIVERSAL PROFILE (SME)
-    // - Anyone signed in may READ (needed for matching / funder view)
-    // - Only the owner (or the company owner for member profiles) may WRITE
-    // ────────────────────────────────────────────────────────────────────
+      allow delete: if admin() || investorFirmOwner(firmId);
 
-    match /universalProfiles/{userId} {
-      allow read: if isSignedIn();
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId) ||
-        (isSignedIn() && userRole() in ['owner', 'companyadmin'] && companyId() == userId);
-      allow delete: if isOwner(userId) || isAdmin();
+      match /requirementRules/{ruleId} {
+        allow read: if admin() || investorFirmOwner(firmId);
 
-      // Sub-collections (solvencyScores, etc.)
-      match /{sub=**} {
-        allow read: if isSignedIn() && (isOwner(userId) || isAdmin());
-        allow write: if isOwner(userId);
+        allow create: if admin() || (
+          investorFirmOwner(firmId)
+          && request.resource.data.ruleId == ruleId
+          && request.resource.data.updatedAt == request.time
+        );
+
+        allow update: if admin() || (
+          investorFirmOwner(firmId)
+          && unchanged(['ruleId'])
+          && request.resource.data.updatedAt == request.time
+        );
+
+        allow delete: if admin() || investorFirmOwner(firmId);
       }
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // INVESTOR PROFILE (MyuniversalProfiles)
-    // ────────────────────────────────────────────────────────────────────
-
-    match /MyuniversalProfiles/{userId} {
-      allow read: if isSignedIn();
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId);
-      allow delete: if isOwner(userId) || isAdmin();
-
-      match /{sub=**} {
-        allow read: if isSignedIn();
-        allow write: if isOwner(userId);
-      }
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // OTHER PROFILE TYPES — read for all signed-in, write for owner
-    // ────────────────────────────────────────────────────────────────────
-
-    match /catalystProfiles/{userId} {
-      allow read: if isSignedIn();
-      allow write: if isOwner(userId);
-    }
-
-    match /advisorProfiles/{userId} {
-      allow read: if isSignedIn();
-      allow write: if isOwner(userId);
-    }
-
-    match /cmfProfiles/{userId} {
-      allow read: if isSignedIn();
-      allow write: if isOwner(userId);
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // FUNDING APPLICATIONS (V2) — owner only
-    // ────────────────────────────────────────────────────────────────────
-
-    match /fundingApplicationsV2/{appId} {
-      allow read: if isSignedIn() && (
-        resource.data.userId == uid() || isAdmin()
-      );
-      allow create: if isSignedIn() &&
-        request.resource.data.userId == uid();
-      allow update: if isSignedIn() &&
-        resource.data.userId == uid();
-      allow delete: if isSignedIn() &&
-        resource.data.userId == uid();
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // MATCHES — SME reads their own matches; funder reads matches for them
-    // ────────────────────────────────────────────────────────────────────
-
-    match /smseFundingMatches/{matchId} {
-      allow read: if isSignedIn() && (
-        resource.data.smeId == uid() ||
-        resource.data.funderId == uid() ||
-        isAdmin()
-      );
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && (
-        resource.data.smeId == uid() ||
-        resource.data.funderId == uid()
-      );
-      allow delete: if isAdmin();
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // APPLICATIONS — SME owns their application, funder sees what they receive
-    // ────────────────────────────────────────────────────────────────────
-
-    match /smeApplications/{docId} {
-      allow read: if isSignedIn() && (
-        resource.data.smeId == uid() ||
-        resource.data.funderId == uid() ||
-        isAdmin()
-      );
-      allow create: if isSignedIn() &&
-        request.resource.data.smeId == uid();
-      allow update: if isSignedIn() && (
-        resource.data.smeId == uid() ||
-        resource.data.funderId == uid()
-      );
-      allow delete: if isAdmin();
-    }
-
-    match /investorApplications/{docId} {
-      allow read: if isSignedIn() && (
-        resource.data.investorId == uid() ||
-        resource.data.smeId == uid() ||
-        isAdmin()
-      );
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && (
-        resource.data.investorId == uid() ||
-        resource.data.smeId == uid()
-      );
-      allow delete: if isAdmin();
-    }
-
-    match /productApplications/{documentId} {
-      allow read: if isSignedIn() && (
-        resource.data.userId == uid() ||
-        resource.data.funderId == uid() ||
-        isAdmin()
-      );
-      allow create: if isSignedIn() &&
-        request.resource.data.userId == uid();
-      allow update: if isSignedIn() &&
-        resource.data.userId == uid();
-      allow delete: if isSignedIn() &&
-        resource.data.userId == uid();
-    }
-
-    match /supplierApplications/{applicationId} {
-      allow create: if isSignedIn() &&
-        request.resource.data.supplierId == uid();
-      allow read: if isSignedIn() && (
-        resource.data.supplierId == uid() ||
-        resource.data.customerId == uid() ||
-        isAdmin()
-      );
-      allow update: if isSignedIn() && (
-        (resource.data.customerId == uid() &&
-          request.resource.data.keys().hasOnly(['status', 'currentStage', 'nextStage', 'lastActivity'])) ||
-        (resource.data.supplierId == uid() &&
-          request.resource.data.keys().hasOnly(['lastActivity']))
-      );
-      allow delete: if false;
-    }
-
-    match /advisoryApplications/{userId} {
-      allow read, write: if isOwner(userId) || isAdmin();
-    }
-
-    match /internshipApplications/{application} {
-      allow read: if isSignedIn() && (
-        resource.data.sponsorId == uid() ||
-        resource.data.applicantId == uid() ||
-        isAdmin()
-      );
-      allow write: if isSignedIn() &&
-        request.resource.data.applicantId == uid();
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // AI EVALUATIONS — own only
-    // ────────────────────────────────────────────────────────────────────
-
-    match /aiEvaluations/{docId} {
-      allow read: if isSignedIn() && (
-        resource.data.userId == uid() || isAdmin()
-      );
-      allow create: if isSignedIn() &&
-        request.resource.data.userId == uid();
-      allow update: if isSignedIn() &&
-        resource.data.userId == uid();
-      allow delete: if isSignedIn() &&
-        resource.data.userId == uid();
-    }
-
-    match /aiPitchEvaluations/{docId} {
-      allow read: if isSignedIn() && (
-        resource.data.userId == uid() || isAdmin()
-      );
-      allow create: if isSignedIn() &&
-        request.resource.data.userId == uid();
-      allow update: if isSignedIn() &&
-        resource.data.userId == uid();
-      allow delete: if isSignedIn() &&
-        resource.data.userId == uid();
-    }
-
-    match /creditAnalyses/{docId} {
-      allow read: if isSignedIn() && (
-        resource.data.userId == uid() || isAdmin()
-      );
-      allow create: if isSignedIn() &&
-        request.resource.data.userId == uid();
-      allow update: if isSignedIn() &&
-        resource.data.userId == uid();
-      allow delete: if isSignedIn() &&
-        resource.data.userId == uid();
-    }
-
-    match /aiFinancialEvaluations/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId);
-    }
-
-    match /aiFundabilityEvaluations/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId);
-    }
-
-    match /aiLegitimacyEvaluation/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId);
-    }
-
-    match /aiAcademicEvaluation/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId);
-    }
-
-    match /profileEvaluations/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId);
-    }
-
-    match /combinedEvaluations/{docId} {
-      allow read: if isSignedIn() && (
-        resource.data.userId == uid() || isAdmin()
-      );
-      allow write: if isSignedIn() &&
-        request.resource.data.userId == uid();
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // BIG EVALUATIONS — own only
-    // ────────────────────────────────────────────────────────────────────
-
-    match /bigEvaluations/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId);
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // SCORES (new, from the brief §6)
-    // ────────────────────────────────────────────────────────────────────
-
-    match /scores/{scoreId} {
-      allow read: if isSignedIn() && (
-        resource.data.smeId == uid() ||
-        resource.data.funderId == uid() ||
-        isAdmin()
-      );
-      allow create: if isSignedIn();
-      allow update: if false;   // score records are immutable
-      allow delete: if isAdmin();
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // MATCH RECORDS (brief §8)
-    // ────────────────────────────────────────────────────────────────────
-
-    match /matchRecords/{matchId} {
-      allow read: if isSignedIn() && (
-        resource.data.smeId == uid() ||
-        resource.data.funderId == uid() ||
-        isAdmin()
-      );
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && (
-        resource.data.smeId == uid() ||
-        resource.data.funderId == uid()
-      );
-      allow delete: if isAdmin();
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // OPPORTUNITY SUBMISSIONS (brief §8) — owner + recipient funder + admin
-    // ────────────────────────────────────────────────────────────────────
-
-    match /opportunitySubmissions/{submissionId} {
-      allow read: if isSignedIn() && (
-        resource.data.smeId == uid() ||
-        resource.data.funderId == uid() ||
-        isAdmin()
-      );
-      allow create: if isSignedIn() &&
-        request.resource.data.smeId == uid();
-      allow update: if false;   // immutable; new version = new document
-      allow delete: if isAdmin();
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // REQUIREMENT RULES (funder-authored, SME read-only)
-    // ────────────────────────────────────────────────────────────────────
-
-    match /requirementRules/{ruleId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() &&
-        request.resource.data.funderId == uid();
-      allow update: if isSignedIn() &&
-        resource.data.funderId == uid();
-      allow delete: if isSignedIn() &&
-        resource.data.funderId == uid();
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // INVESTOR SCORING PROFILE (funder-authored)
-    // ────────────────────────────────────────────────────────────────────
-
-    match /investorScoringProfiles/{profileId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() &&
-        request.resource.data.funderId == uid();
-      allow update: if isSignedIn() &&
-        resource.data.funderId == uid();
-      allow delete: if isSignedIn() &&
-        resource.data.funderId == uid();
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // VAULT DOCUMENTS (brief §8)
-    // ────────────────────────────────────────────────────────────────────
-
-    match /vaultDocuments/{docId} {
-      allow read: if isSignedIn() && (
-        resource.data.ownerId == uid() ||
-        isAdmin()
-      );
-      allow create: if isSignedIn() &&
-        request.resource.data.ownerId == uid();
-      allow update: if isSignedIn() &&
-        resource.data.ownerId == uid();
-      allow delete: if isSignedIn() &&
-        resource.data.ownerId == uid();
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // SOLVENCY SCORES (subcollection under users)
-    // ────────────────────────────────────────────────────────────────────
-
-    match /users/{userId}/solvencyScores/{year} {
-      allow read, write: if isOwner(userId);
-    }
-
-    match /users/{userId}/cachedAnalyses/{analysisId} {
-      allow read, write: if isOwner(userId);
-    }
-
-    match /users/{userId}/savedAnalyses/{savedId} {
-      allow read, write: if isOwner(userId);
-    }
-
-    match /users/{userId}/aiAnalyses/{analysisId} {
-      allow read, write: if isOwner(userId);
-    }
-
-    match /solvencyScores/{docId} {
-      allow read, write: if isSignedIn() && docId.matches(uid() + '.*');
-    }
-
-    match /financialData/{docId} {
-      allow read, write: if isSignedIn() && docId.matches(uid() + '.*');
-    }
-
-    match /cap-table/{userId} {
-      allow read, write: if isOwner(userId);
-    }
-
-    match /dividend-history/{userId} {
-      allow read, write: if isOwner(userId);
-    }
-
-    match /rateLimits/{userId} {
-      allow read, write: if isOwner(userId);
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // MESSAGES / NOTIFICATIONS — recipient only
-    // ────────────────────────────────────────────────────────────────────
-
-    match /messages/{messageId} {
-      allow read: if isSignedIn() && (
-        resource.data.to == uid() ||
-        resource.data.from == uid()
-      );
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && resource.data.to == uid();
-      allow delete: if isSignedIn() && resource.data.to == uid();
-    }
-
-    match /notifications/{notifId} {
-      allow read: if isSignedIn() &&
-        resource.data.userId == uid();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() &&
-        resource.data.userId == uid();
-      allow delete: if isSignedIn() &&
-        resource.data.userId == uid();
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // SME CALENDAR EVENTS
-    // ────────────────────────────────────────────────────────────────────
-
-    match /smeCalendarEvents/{eventId} {
-      allow create: if isSignedIn() && (
-        request.resource.data.createdBy == uid() ||
-        request.resource.data.catalystId == uid() ||
-        request.resource.data.requesterId == uid()
-      );
-      allow read: if isSignedIn() && (
-        resource.data.smeId == uid() ||
-        resource.data.createdBy == uid() ||
-        resource.data.catalystId == uid() ||
-        resource.data.requesterId == uid()
-      );
-      allow update: if isSignedIn() && (
-        resource.data.smeId == uid() ||
-        resource.data.createdBy == uid() ||
-        resource.data.catalystId == uid() ||
-        resource.data.requesterId == uid()
-      );
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // ARTICLES — public read, admin write
-    // ────────────────────────────────────────────────────────────────────
-
-    match /articles/{articleId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // BUSINESS CARDS — public read, owner write
-    // ────────────────────────────────────────────────────────────────────
-
-    match /businessCards/{cardId} {
-      allow read: if true;
-      allow write: if isSignedIn() &&
-        request.resource.data.userId == uid();
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // INVITATIONS — signed-in read, signed-in create, owner update
-    // ────────────────────────────────────────────────────────────────────
-
-    match /invitations/{invitationId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() &&
-        resource.data.createdBy == uid();
-    }
-
-    // ────────────────────────────────────────────────────────────────────
-    // FALLBACK — deny everything else by default
-    // ────────────────────────────────────────────────────────────────────
-    // Previously this was:
-    //   match /{document=**} { allow read, write: if request.auth != null; }
-    // That allowed every signed-in user to read/write the whole database.
-    // The following denies anything not covered above.
-
-    match /{document=**} {
-      allow read, write: if isAdmin();
     }
   }
 }
+
+match /investorScoringProfiles/{profileId} {
+
+  allow read: if admin()
+    || investorFirmOwner(resource.data.firmId);
+
+  allow create: if admin() || (
+    investorFirmOwner(request.resource.data.firmId)
+    && request.resource.data.profileId == profileId
+    && request.resource.data.get('status', 'draft') == 'draft'
+    && !request.resource.data.keys().hasAny([
+      'approvedBy', 'approvedAt'
+    ])
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.updatedAt == request.time
+  );
+
+  allow update: if admin() || (
+    investorFirmOwner(resource.data.firmId)
+    && resource.data.get('status', 'draft') != 'approved'
+    && request.resource.data.get('status', 'draft') != 'approved'
+    && unchanged([
+      'ownerId', 'userId', 'firmId', 'opportunityId',
+      'profileId', 'createdAt', 'approvedBy', 'approvedAt'
+    ])
+    && request.resource.data.updatedAt == request.time
+    && request.resource.data.updatedBy == request.auth.uid
+  );
+
+  allow delete: if admin();
+}
+
+match /opportunitySubmissions/{submissionId} {
+
+  allow read: if admin() || (
+    signedIn()
+    && (
+      resource.data.get('smeId', '') == request.auth.uid
+      || resource.data.get('funderId', '') == request.auth.uid
+    )
+  );
+
+  allow create, update, delete: if admin();
+}
+
+  match /vaultDocuments/{documentId} {
+   allow read: if ownerRead(resource.data.ownerId)
+    || (signedIn() && (
+     onboardedByMe(resource.data.ownerId)
+     || cmfRead(resource.data.ownerId)
+     || cmfMatchedProfileAccess(resource.data.ownerId)
+     || grant(resource.data.ownerId, 'vault')
+    ));
+
+   allow write: if admin();
+  }
+
+  match /fundingRequests/{requestId} {
+   allow read: if (signedIn() && companyApplicationRead(resource.data));
+   allow read: if (evaluationRead(resource.data.userId));
+   allow create: if (admin() || (
+    evaluationWrite(request.resource.data.userId)
+    && request.resource.data.userId is string
+    && request.resource.data.userId != ''
+    && request.resource.data.requestId == requestId
+    && request.resource.data.status == 'draft'
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.updatedAt == request.time
+   ));
+   allow update: if (admin() || (
+    evaluationWrite(resource.data.userId)
+    && unchanged(['userId', 'userEmail', 'requestId', 'createdAt'])
+
+    && resource.data.status != 'submitted'
+    && request.resource.data.status in ['draft', 'ready', 'matched', 'submitted', 'archived']
+    && request.resource.data.updatedAt == request.time
+    && request.resource.data.updatedBy == request.auth.uid
+    && request.resource.data.version == resource.data.get('version', 1) + 1
+   ));
+   allow delete: if (admin());
+  }
+
+  // Tenant owners and existing company editors manage operational data.
+  match /digitalTwinTenants/{tenantId} {
+   allow read: if businessRead(tenantId);
+   allow write: if ownerWrite(tenantId);
+   match /{section}/{id} {
+    allow read: if section in ['onboarding', 'nodes', 'relations', 'setups',
+     'activePacks', 'reportingPeriods', 'shifts', 'people', 'shiftAttendance',
+     'measurements', 'resources', 'groups', 'assignments', 'downtimeMasterLists',
+     'downtimeEvents', 'downtimeAssetLocks'] && businessRead(tenantId);
+    allow write: if section in ['onboarding', 'nodes', 'relations', 'setups',
+     'activePacks', 'reportingPeriods', 'shifts', 'people', 'shiftAttendance',
+     'measurements', 'resources', 'groups', 'assignments', 'downtimeMasterLists',
+     'downtimeEvents', 'downtimeAssetLocks'] && ownerWrite(tenantId);
+   }
+   match /{section}/{id}/{child}/{childId} {
+    allow read: if section in ['downtimeMasterLists', 'downtimeEvents']
+     && child in ['validation', 'versions', 'auditLog'] && businessRead(tenantId);
+    allow create: if section in ['downtimeMasterLists', 'downtimeEvents']
+     && child in ['validation', 'versions', 'auditLog'] && ownerWrite(tenantId);
+    allow update: if section in ['downtimeMasterLists', 'downtimeEvents']
+     && child == 'validation' && ownerWrite(tenantId);
+   }
+  }
+  match /digitalTwinTenants/{tenantId}/assetIdentifiers/{assetNumber} {
+   allow read: if businessRead(tenantId);
+   allow create: if ownerWrite(tenantId)
+    && request.resource.data.keys().hasOnly(['resourceId', 'internalNumber', 'createdAt', 'createdBy'])
+    && request.resource.data.internalNumber == assetNumber
+    && assetNumber.matches('^[A-Z0-9][A-Z0-9._-]{0,79}$')
+    && request.resource.data.resourceId is string
+    && request.resource.data.createdBy.uid == request.auth.uid
+    && request.resource.data.createdAt is string
+    && getAfter(/databases/$(database)/documents/digitalTwinTenants/$(tenantId)/resources/$(request.resource.data.resourceId)).data.internalNumber == assetNumber;
+
+   allow update, delete: if false;
+  }
+  
+ 
+
+  match /internMatchResults/{matchId} {
+   allow read: if admin() || (
+    businessRead(resource.data.get('smeId', ''))
+   );
+   allow write: if admin();
+  }
+
+  match /vouchers/{voucherId} {
+   allow read: if admin()
+    || (businessRead(resource.data.get('smeId', '')))
+    || (trustedCmf() && self(resource.data.get('createdBy', '')))
+    || self(resource.data.get('userId', ''));
+   allow create: if trustedCmf()
+    && self(request.resource.data.get('createdBy', ''))
+    && request.resource.data.get('smeId', '') is string
+    && (cmfRead(request.resource.data.smeId) || onboardedByMe(request.resource.data.smeId))
+    && request.resource.data.keys().hasOnly([
+     'code', 'type', 'seats', 'planName', 'createdAt', 'expiresAt',
+     'expirationDays', 'expirationMinutes', 'isTestMode', 'status',
+     'remainingSeats', 'redeemedSeats', 'voucherCodes', 'createdBy',
+     'createdForSME', 'catalystId', 'smeId', 'smeName', 'catalystName',
+     'cohortId', 'createdAtTimestamp'
+    ])
+    && request.resource.data.get('code', '') is string
+    && request.resource.data.get('type', '') is string
+    && request.resource.data.get('seats', 0) is int
+    && request.resource.data.get('status', '') == 'active'
+    && request.resource.data.get('catalystId', '') == request.auth.uid;
+   allow update, delete: if admin();
+  }
+
+  // Matching profiles remain discoverable; evaluation and Growth Suite reads require ownership or a recorded investor match.
+  match /{sharedCollection}/{id} {
+   allow read: if signedIn() && sharedCollection in [
+    'universalProfiles', 'MyuniversalProfiles', 'advisorProfiles', 'catalystProfiles',
+    'capitalMarketProfiles'
+   ];
+   allow read: if signedIn() && sharedCollection in [
+    'bigEvaluations', 'Aisummaryreports', 'summaryReports',
+    'profileEvaluations', 'aiFinancialEvaluations', 'aiFundabilityEvaluations', 'aiGovernanceEvaluation',
+    'aiLeadershipEvaluation', 'aiLegitimacyEvaluation', 'aiOperationalEvaluations', 'aiPitchEvaluations',
+    'aiProfileEvaluations', 'combinedEvaluations', 'creditAnalyses', 'capitalNavigationEvaluations',
+    'aiEvaluations', 'legitimacyVerdicts', 'strategicClarityAnalysis', 'businessModelCanvasAnalysis',
+    'strategyOperationalisationAnalysis', 'strategicRiskControlAnalysis', 'changeAdaptabilityAnalysis', 'financialData',
+    'peopleData', 'marketingData', 'operationalKpis', 'esgData',
+    'cap-table', 'dividend-history', 'governanceCalendar', 'visionMission',
+    'businessModelCanvas', 'milestones', 'risks', 'boardDirectors',
+    'adjustments', 'chartPreferences', 'campaign-roi', 'loan-repayments'
+   ] && (ownerRead(growthDataUid(sharedCollection, id, resource.data))
+    || investorMatchedRead(growthDataUid(sharedCollection, id, resource.data)));
+  }
+  match /users/{uid}/{growthSection}/{id} {
+   allow read: if growthSuiteRead(uid) && growthSection in [
+    'companyHealth', 'costAgilityAnalyses', 'esgAnalyses', 'liquidityAnalyses',
+    'metricAnalyses', 'peopleAnalyses', 'performanceAnalyses', 'pipelineDeals',
+    'pipelineRecords', 'savedRiskAnalyses', 'financialData', 'savedAnalyses',
+    'cachedAnalyses', 'aiAnalyses', 'summary', 'solvencyScores'
+   ];
+  }
+  match /digitalTwinTenants/{tenantId}/{path=**} {
+   allow read: if signedIn();
+  }
+  // Direct application reads for the applicant, creator and recipient.
+  match /{applicationCollection}/{id} {
+   allow read: if signedIn() && applicationCollection in [
+    'advisoryApplications', 'advisoryApplicationsV2', 'productApplications', 'fundingApplicationsV2',
+    'internApplications', 'internApplicationsV2', 'investorApplications', 'smeApplications',
+    'AdvisorApplications', 'SmeAdvisorApplications', 'catalystApplications', 'smeCatalystApplications',
+    'SmeSupplierApplications', 'supplierApplications', 'internshipApplications', 'SmeInternApplications'
+   ] && (id == request.auth.uid || request.auth.uid in [
+    resource.data.get('userId', ''), resource.data.get('smeId', ''),
+    resource.data.get('ownerId', ''), resource.data.get('applicantId', ''),
+    resource.data.get('submittedBy', ''), resource.data.get('funderId', ''),
+    resource.data.get('advisorId', ''), resource.data.get('supplierId', ''),
+    resource.data.get('catalystId', ''), resource.data.get('internId', '')]);
+  }
+
+  // Growth Suite source data: signed-in reads and owner saves.
+  function growthSourceCollection(name) {
+   return name in ['peopleData', 'marketingData', 'financialData', 'operationalKpis',
+    'esgData', 'cap-table', 'dividend-history', 'governanceCalendar', 'visionMission',
+    'businessModelCanvas', 'milestones', 'risks', 'boardDirectors', 'adjustments',
+    'chartPreferences', 'campaign-roi', 'strategicClarityAnalysis',
+    'businessModelCanvasAnalysis', 'strategyOperationalisationAnalysis',
+    'strategicRiskControlAnalysis', 'changeAdaptabilityAnalysis'];
+  }
+  function growthDataUid(name, id, data) {
+   let storedUid = data.get('userId', '');
+   return storedUid is string && storedUid != '' ? storedUid
+    : name == 'peopleData' ? peopleSourceUid(id)
+    : name == 'marketingData' ? marketingSourceUid(id)
+    : name == 'financialData' ? legacyFinanceUid(id)
+    : id;
+  }
+  function growthDocumentOwner(name, id) {
+   return self(id)
+    || (name == 'peopleData' && self(peopleSourceUid(id)))
+    || (name == 'marketingData' && self(marketingSourceUid(id)))
+    || (name == 'financialData' && self(legacyFinanceUid(id)));
+  }
+  match /{growthCollection}/{id} {
+   allow read: if signedIn() && growthSourceCollection(growthCollection)
+    && (ownerRead(growthDataUid(growthCollection, id, resource.data))
+     || investorMatchedRead(growthDataUid(growthCollection, id, resource.data)));
+   allow create: if signedIn() && growthSourceCollection(growthCollection)
+    && (growthDocumentOwner(growthCollection, id)
+     || self(request.resource.data.get('userId', '')));
+   allow update: if signedIn() && growthSourceCollection(growthCollection)
+    && (growthDocumentOwner(growthCollection, id) || self(resource.data.get('userId', '')))
+    && (request.resource.data.get('userId', '') == resource.data.get('userId', '')
+     || (resource.data.get('userId', '') == '' && self(request.resource.data.get('userId', ''))));
+   allow delete: if signedIn() && growthSourceCollection(growthCollection)
+    && (growthDocumentOwner(growthCollection, id) || self(resource.data.get('userId', '')));
+  }
+  match /users/{uid}/{growthSection}/{id} {
+   allow read: if growthSuiteRead(uid) && growthSection in ['companyHealth', 'costAgilityAnalyses',
+    'esgAnalyses', 'liquidityAnalyses', 'metricAnalyses', 'peopleAnalyses',
+    'performanceAnalyses', 'pipelineDeals', 'pipelineRecords', 'savedRiskAnalyses',
+    'financialData', 'savedAnalyses', 'cachedAnalyses', 'aiAnalyses', 'summary', 'solvencyScores'];
+   allow write: if self(uid) && growthSection in ['companyHealth', 'costAgilityAnalyses',
+    'esgAnalyses', 'liquidityAnalyses', 'metricAnalyses', 'peopleAnalyses',
+    'performanceAnalyses', 'pipelineDeals', 'pipelineRecords', 'savedRiskAnalyses',
+    'financialData', 'savedAnalyses', 'cachedAnalyses', 'aiAnalyses', 'summary', 'solvencyScores'];
+  }
+   match /peopleData/{documentId_capabilityTraining} {
+ allow read: if ownerRead(growthDataUid('peopleData', documentId_capabilityTraining, resource.data))
+  || investorMatchedRead(growthDataUid('peopleData', documentId_capabilityTraining, resource.data));
+}
+
+match /bigEvaluations/{uid} {
+  allow read: if request.auth != null;
+  allow write: if admin();
+}
+
+  match /{document=**} { allow read, write: if admin(); }
+ }
+}
+

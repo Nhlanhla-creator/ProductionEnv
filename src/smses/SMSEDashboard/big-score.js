@@ -7,17 +7,23 @@ import NeedHelp from "../../NeedHelp"
 import { useNavigate } from "react-router-dom"
 import { useState, useEffect, useRef, useMemo } from "react"
 import ScoreExplorer from "./ScoreExplorer"
+import { COMPONENT_WEIGHTS, resolveStage } from "./big-score-methodology"
 
 
 // Same values calculateBigScore always used — hoisted so the About/weighting
 // table in the explorer can read them without a second copy to keep in sync.
-const STAGE_WEIGHTS = {
-  startup: { compliance: 0.25, legitimacy: 0.15, leadership: 0.12, operational: 0.13, fundability: 0.35 },
-  growth: { compliance: 0.28, legitimacy: 0.13, leadership: 0.10, operational: 0.14, fundability: 0.35 },
-  scaling: { compliance: 0.32, legitimacy: 0.12, leadership: 0.08, operational: 0.13, fundability: 0.35 },
-  turnaround: { compliance: 0.30, legitimacy: 0.13, leadership: 0.10, operational: 0.12, fundability: 0.35 },
-  mature: { compliance: 0.38, legitimacy: 0.08, leadership: 0.07, operational: 0.12, fundability: 0.35 },
-}
+const STAGE_WEIGHTS = Object.fromEntries(
+  Object.entries(COMPONENT_WEIGHTS).map(([stage, weights]) => [
+    stage,
+    {
+      compliance: weights.compliance / 100,
+      legitimacy: weights.legitimacy / 100,
+      leadership: weights.governanceLeadership / 100,
+      operational: weights.operational / 100,
+      fundability: weights.capitalAppeal / 100,
+    },
+  ]),
+)
 
 const STAGE_LABELS_DISPLAY = {
   startup: "Startup",
@@ -411,7 +417,8 @@ export function BigScoreCard({
   }
 
   const calculateBigScore = (compliance, legitimacy, fundability, leadership, operational, data) => {
-    const stage = data?.entityOverview?.operationStage?.toLowerCase() || "startup"
+    const stageInfo = resolveStage(data || {})
+    const stage = stageInfo.stage || "startup"
     // 5 pillars: Compliance, Legitimacy, Leadership, Operational Strength, Capital Appeal (Fundability)
     const stageWeights = {
       startup: { compliance: 0.25, legitimacy: 0.15, leadership: 0.12, operational: 0.13, fundability: 0.35 },

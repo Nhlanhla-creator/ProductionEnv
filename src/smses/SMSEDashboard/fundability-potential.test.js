@@ -6,9 +6,44 @@ jest.mock("firebase/firestore", () => ({
   serverTimestamp: jest.fn(),
 }))
 
-import { scoreEnvironmentalStrength, scoreSocialStrength } from "./fundability-potential"
+import {
+  scoreEnvironmentalStrength,
+  scoreSocialStrength,
+  capitalAppealShares,
+  buildCapitalAppealAssessment,
+} from "./fundability-potential"
 
 describe("Environmental and Social Strength scoring", () => {
+  test("always gives Environmental and Social 25% of Capital Appeal and missing evidence scores zero", () => {
+    expect(capitalAppealShares({
+      hasGovernance: false,
+      hasEnvironmental: false,
+      hasSocial: false,
+    })).toEqual({
+      financialStrength: 25,
+      environmental: 25,
+      social: 25,
+      governance: 25,
+    })
+
+    const assessment = buildCapitalAppealAssessment({
+      profileData: {},
+      hasAppliedForFunding: false,
+      governancePercent: null,
+      environmentalPercent: null,
+      socialPercent: null,
+    })
+
+    expect(assessment.capitalAppeal.environmentalPercent).toBe(0)
+    expect(assessment.capitalAppeal.socialPercent).toBe(0)
+    expect(assessment.capitalAppeal.governancePercent).toBe(0)
+    expect(assessment.capitalAppeal.shares).toEqual({
+      financialStrength: 25,
+      environmental: 25,
+      social: 25,
+      governance: 25,
+    })
+  })
   test("does not award full environmental credit for a single answer", () => {
     const result = scoreEnvironmentalStrength({
       governance: { complianceRequired: "no" },

@@ -1,6 +1,38 @@
 import { useState, useEffect } from "react"
 import { auth, db } from "../firebaseConfig"
+import { onAuthStateChanged } from "firebase/auth"
 import { doc, getDoc } from "firebase/firestore"
+
+export const resolveSubscriptionPlan = (userData = {}, expectedUserType = "investor") => {
+  const planData = userData.currentSubscription || userData.currentPlan
+  const planObject = planData && typeof planData === "object" ? planData : null
+  const subscriptionUserType = typeof planObject?.userType === "string"
+    ? planObject.userType.toLowerCase()
+    : ""
+  const subscriptionStatus = typeof planObject?.status === "string"
+    ? planObject.status.toLowerCase()
+    : ""
+
+  const normalizedExpectedUserType = expectedUserType === "sme" ? "smse" : expectedUserType
+  if (subscriptionUserType && subscriptionUserType !== normalizedExpectedUserType) return "basic"
+  if (subscriptionStatus && !["active", "success", "trial", "trialing"].includes(subscriptionStatus)) {
+    return "basic"
+  }
+
+  const planName = String(
+    planObject?.plan ||
+    planObject?.name ||
+    (typeof planData === "string" ? planData : userData.investorPlan) ||
+    "discover"
+  ).toLowerCase()
+
+  if (planName.includes("basic") || planName.includes("discover") || planName.includes("free")) {
+    return "basic"
+  }
+  if (planName.includes("standard") || planName.includes("engage")) return "standard"
+  if (planName.includes("premium") || planName.includes("partner")) return "premium"
+  return "basic"
+}
 
 /**
  * Hook to fetch and return the original subscription plan names.
@@ -10,64 +42,55 @@ import { doc, getDoc } from "firebase/firestore"
  * @param {string} providedUid optional uid to fetch (defaults to auth.currentUser)
  * @returns {{ currentPlan: string|null, subscriptionLoading: boolean }}
  */
-export default function useSubscriptionPlan(providedUid) {
+export default function useSubscriptionPlan(providedUid, expectedUserType = "investor") {
   const [currentPlan, setCurrentPlan] = useState(null)
   const [subscriptionLoading, setSubscriptionLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
+    let requestId = 0
 
-    const fetchPlan = async () => {
+    const fetchPlan = async (uid) => {
+      const currentRequestId = ++requestId
       try {
         setSubscriptionLoading(true)
-        const uid = providedUid || auth.currentUser?.uid
-
         if (!uid) {
-          if (!cancelled) {
-            setCurrentPlan("basic")
-            setSubscriptionLoading(false)
-          }
+          if (!cancelled && currentRequestId === requestId) setCurrentPlan("basic")
           return
         }
 
-        const userDocRef = doc(db, "users", uid)
-        const userDocSnap = await getDoc(userDocRef)
+        const userDocSnap = await getDoc(doc(db, "users", uid))
+        const plan = userDocSnap.exists()
+          ? resolveSubscriptionPlan(userDocSnap.data(), expectedUserType)
+          : "basic"
 
-        let originalPlan = "basic"
-
-        if (userDocSnap.exists()) {
-          const userData = userDocSnap.data()
-          const planData = userData?.currentSubscription || userData?.currentPlan
-
-          const planName = (planData?.plan || planData?.name || userData.investorPlan || "discover").toLowerCase()
-
-          // Direct mapping to original plan names
-          if (planName.includes("basic") || planName.includes("discover")) {
-            originalPlan = "basic"
-          } else if (planName.includes("standard") || planName.includes("engage")) {
-            originalPlan = "standard"
-          } else if (planName.includes("premium") || planName.includes("partner")) {
-            originalPlan = "premium"
-          } else {
-            originalPlan = "basic"
-          }
-        }
-
-        if (!cancelled) setCurrentPlan(originalPlan)
+        if (!cancelled && currentRequestId === requestId) setCurrentPlan(plan)
       } catch (error) {
         console.error("Error fetching subscription:", error)
-        if (!cancelled) setCurrentPlan("basic")
+        if (!cancelled && currentRequestId === requestId) setCurrentPlan("basic")
       } finally {
-        if (!cancelled) setSubscriptionLoading(false)
+        if (!cancelled && currentRequestId === requestId) setSubscriptionLoading(false)
       }
     }
 
-    fetchPlan()
+    if (providedUid) {
+      fetchPlan(providedUid)
+      return () => {
+        cancelled = true
+        requestId += 1
+      }
+    }
+
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      fetchPlan(firebaseUser?.uid)
+    })
 
     return () => {
       cancelled = true
+      requestId += 1
+      unsubscribe()
     }
-  }, [providedUid])
+  }, [providedUid, expectedUserType])
 
   return { currentPlan, subscriptionLoading }
 }

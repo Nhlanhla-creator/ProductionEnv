@@ -4,7 +4,7 @@ import React, { useRef } from "react"
 import { ShieldCheck, Lock, Upload, CheckCircle2, FileText, AlertCircle, Building, UserCheck } from "lucide-react"
 import CMFSelectDropdown from "../../components/CMFSelectDropdown"
 
-export default function CMFLegalVerification({ data = {}, allFormData = {}, updateData = () => {} }) {
+export default function CMFLegalVerification({ data = {}, allFormData = {}, updateData = () => {}, isOnboarding = false }) {
   const isOrg = (allFormData?.entityOverview?.profileType || data?.profileType) !== "Individual practitioner"
 
   const handleChange = (field, value) => {
@@ -13,12 +13,14 @@ export default function CMFLegalVerification({ data = {}, allFormData = {}, upda
 
   const handleFileUpload = (field, file) => {
     if (!file) return
-    handleChange(field, {
+    const fileData = {
       name: file.name,
       size: file.size,
       type: file.type,
       uploadedAt: new Date().toISOString()
-    })
+    }
+    if (isOnboarding) fileData.file = file
+    handleChange(field, fileData)
   }
 
   const renderFileUploader = (field, label, required = false, description = "") => {

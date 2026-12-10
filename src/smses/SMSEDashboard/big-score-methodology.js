@@ -4,7 +4,7 @@ export const METHODOLOGY_VERSION = "3.0";
 export const STAGES = ["startup", "growth", "scaling", "turnaround", "mature"];
 export const roundDisplay = n => Math.round(n * 10) / 10;
 export function resolveStage(profile = {}) {
-  const e = profile.entityOverview || profile;
+  const e = profile.formData?.entityOverview || profile.entityOverview || profile;
   const raw = String(e.baseMaturityStage || e.operationStage || "").trim().toLowerCase();
   const aliases = { seed: "startup", ideation: "startup", early: "startup", "pre-seed": "startup", established: "mature", scale: "scaling", "scale-up": "scaling" };
   const base = aliases[raw] || raw;

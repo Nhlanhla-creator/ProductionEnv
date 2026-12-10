@@ -57,7 +57,7 @@ export default function FundingMatchesPage() {
   const [activeTab, setActiveTab] = useState("matches")
   
   // Use subscription hook
-  const { currentPlan, subscriptionLoading } = useSubscriptionPlan()
+  const { currentPlan, subscriptionLoading } = useSubscriptionPlan(undefined, "smse")
 
   const navigate = useNavigate()
 

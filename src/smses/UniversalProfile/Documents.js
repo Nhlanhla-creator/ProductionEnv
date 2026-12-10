@@ -4,7 +4,9 @@ import FileUpload from "./file-upload"
 import './UniversalProfile.css';
 import { GoogleGenAI } from "@google/genai";
 import { db, auth } from "../../firebaseConfig"
+import { functions as firebaseFunctions } from "../../firebaseConfig"
 import { doc, getDoc, updateDoc, serverTimestamp  } from "firebase/firestore"
+import { httpsCallable } from "firebase/functions"
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { 
   getProfileDocuments, 
@@ -16,6 +18,45 @@ import {
 import { useDocumentSync } from "../../components/useDocumentSync";
 import { checkIsNGO } from "./ngoTaxonomy";
 import { getProfileOwnerId } from "../../utils/profile-context";
+import { getCohortRegisteredName } from "../../cmf/CMFOnboardProfile/documentValidation";
+
+const validateOnboardingDocument = async (documentLabel, file, registeredName) => {
+  const base64File = await new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = () => reject(reader.error || new Error("Could not read the selected document."))
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        reject(new Error("Could not read the selected document."))
+        return
+      }
+
+      const separatorIndex = reader.result.indexOf(",")
+      if (separatorIndex < 0) {
+        reject(new Error("Could not encode the selected document for validation."))
+        return
+      }
+
+      resolve(reader.result.slice(separatorIndex + 1))
+    }
+    reader.readAsDataURL(file)
+  })
+
+  const validateMyDocument = httpsCallable(firebaseFunctions, "validateMyDocument")
+  const response = await validateMyDocument({
+    documentLabel,
+    base64File,
+    mimeType: file.type,
+    registeredName,
+  })
+  const validationResult = response.data?.validationResult
+
+  if (!validationResult || typeof validationResult.isValid !== "boolean" || !validationResult.status) {
+    throw new Error(`${documentLabel} validation returned an incomplete result.`)
+  }
+
+  return validationResult
+}
+
 
 const ai = new GoogleGenAI({ 
   apiKey: ""
@@ -403,7 +444,7 @@ export const buildDocumentsList = (isNGO, allFormData) => {
   ];
 };
 
-export default function Documents({ data = {}, updateData, isNGO: isNGOProp, allFormData }) {
+export default function Documents({ data = {}, updateData, isNGO: isNGOProp, allFormData, isOnboarding = false }) {
   const isNGO = isNGOProp ?? checkIsNGO(allFormData || data);
   const documentsList = useMemo(() => buildDocumentsList(isNGO, allFormData), [isNGO, allFormData]);
 
@@ -425,8 +466,8 @@ export default function Documents({ data = {}, updateData, isNGO: isNGOProp, all
     const loadDocuments = async () => {
       try {
         setIsLoading(true);
-        const isOnboarding = sessionStorage.getItem("isOnboarding") === "true";
-        if (isOnboarding) {
+        const isOnboardingFlow = isOnboarding || sessionStorage.getItem("isOnboarding") === "true";
+        if (isOnboardingFlow) {
           setFormData(data || {});
           setIsLoading(false);
           return;
@@ -850,6 +891,7 @@ ANALYZE THE UPLOADED FILE AND RESPOND WITH:
 
 const handleFileChange = async (documentId, files) => {
   console.log("🎯 handleFileChange STARTED");
+  const isCmfOnboarding = isOnboarding || sessionStorage.getItem("isOnboarding") === "true";
   
   const documentConfig = documentsList.find(doc => doc.id === documentId);
   const documentLabel = documentConfig?.label || getDocumentLabel(documentId);
@@ -890,39 +932,54 @@ const handleFileChange = async (documentId, files) => {
       }
     }
     
-    // Get registered name
-    setUploadProgress(prev => ({ ...prev, currentStep: 'Verifying company details...' }));
-    
-    const registeredName = await getRegisteredName();
-    console.log("🏢 Registered Name:", registeredName);
-    
     let validationResult;
-    
-    // Validate each file
-    for (const file of filesArray) {
-      setUploadProgress(prev => ({ ...prev, currentStep: 'Analyzing document content...' }));
-      validationResult = await validateDocumentWithAI(documentLabel, file, registeredName);
-      
-      // ✅ CRITICAL: Check if validation failed
-      if (!validationResult.isValid) {
-        alert(`Validation failed: ${validationResult.message}`);
-        setUploadingDocs(prev => ({ ...prev, [documentId]: false }));
-        setUploadProgress({ isUploading: false, currentStep: '', documentName: '' });
-        return; // ✅ STOP HERE - don't upload to database
+    let onboardingValidationResults = [];
+
+    if (!isCmfOnboarding) {
+      setUploadProgress(prev => ({ ...prev, currentStep: 'Verifying company details...' }));
+      const registeredName = await getRegisteredName();
+      console.log("🏢 Registered Name:", registeredName);
+
+      for (const file of filesArray) {
+        setUploadProgress(prev => ({ ...prev, currentStep: 'Analyzing document content...' }));
+        validationResult = await validateDocumentWithAI(documentLabel, file, registeredName);
+
+        if (!validationResult.isValid) {
+          alert(`Validation failed: ${validationResult.message}`);
+          setUploadingDocs(prev => ({ ...prev, [documentId]: false }));
+          setUploadProgress({ isUploading: false, currentStep: '', documentName: '' });
+          return;
+        }
+      }
+    } else {
+      const registeredName = getCohortRegisteredName("Business", allFormData).trim()
+      if (!registeredName) {
+        throw new Error("Enter the SME's registered or trading name before validating its documents.");
+      }
+
+      for (const file of filesArray) {
+        setUploadProgress(prev => ({ ...prev, currentStep: 'Analyzing document content...' }));
+        const result = await validateOnboardingDocument(documentLabel, file, registeredName);
+        onboardingValidationResults.push({
+          ...result,
+          documentId,
+          documentLabel,
+          registeredName,
+          fileName: file.name,
+          analyzedAt: new Date().toISOString(),
+        });
       }
     }
 
-    if (!validationResult) {
+    if (!isCmfOnboarding && !validationResult) {
       console.error("No validation result obtained");
       setUploadingDocs(prev => ({ ...prev, [documentId]: false }));
       setUploadProgress({ isUploading: false, currentStep: '', documentName: '' });
       return;
     }
 
-
-      // ✅ USE FUNCTION FORM
+    if (validationResult) {
       setUploadProgress(prev => ({ ...prev, currentStep: 'Updating verification status...' }));
-      
       setVerificationStatus(prev => ({
         ...prev,
         [documentId]: {
@@ -931,19 +988,42 @@ const handleFileChange = async (documentId, files) => {
           lastChecked: new Date()
         }
       }));
+    }
 
-      const updatedData = { ...formData, [documentId]: filesArray };
-      setFormData(updatedData);
-      updateData(updatedData);
-        
-      setUploadStatus(prev => ({
+    const updatedData = {
+      ...formData,
+      [documentId]: filesArray,
+      ...(isCmfOnboarding
+        ? {
+            _validationResults: {
+              ...(formData._validationResults || {}),
+              [documentId]: onboardingValidationResults,
+            },
+          }
+        : {}),
+    };
+    setFormData(updatedData);
+    updateData(updatedData);
+
+    if (isCmfOnboarding && onboardingValidationResults.length > 0) {
+      const latestResult = onboardingValidationResults[onboardingValidationResults.length - 1];
+      setVerificationStatus(prev => ({
         ...prev,
-        [documentId]: files.length > 0 ? 'success' : 'pending'
+        [documentId]: {
+          ...latestResult,
+          lastChecked: latestResult.analyzedAt,
+        },
       }));
+    }
 
+    setUploadStatus(prev => ({
+      ...prev,
+      [documentId]: files.length > 0 ? 'success' : 'pending'
+    }));
+
+    if (!isCmfOnboarding) {
       const userId = await getProfileOwnerId();
       if (userId) {
-        // ✅ USE FUNCTION FORM
         setUploadProgress(prev => ({ ...prev, currentStep: 'Uploading to secure storage...' }));
         
         const docRef = doc(db, "universalProfiles", userId);
@@ -1005,17 +1085,16 @@ const handleFileChange = async (documentId, files) => {
         
         console.log(`Document ${documentId} uploaded with status: ${validationResult.status}`);
       }
-
-      // ✅ UPLOAD COMPLETE - KEEP THIS
-      setUploadProgress({ isUploading: false, currentStep: '', documentName: '' });
-      
-      } catch (error) {
-        console.error("Error uploading files:", error);
-        alert('Upload failed - please try again');
-        setUploadProgress({ isUploading: false, currentStep: '', documentName: '' });
-      } finally {
-        setUploadingDocs(prev => ({ ...prev, [documentId]: false }));
       }
+
+      setUploadProgress({ isUploading: false, currentStep: '', documentName: '' });
+    } catch (error) {
+      console.error("Error uploading files:", error);
+      alert(error.message || "Upload failed - please try again");
+      setUploadProgress({ isUploading: false, currentStep: '', documentName: '' });
+    } finally {
+      setUploadingDocs(prev => ({ ...prev, [documentId]: false }));
+    }
   };
 
   const getStatusBadge = (documentId, document) => {

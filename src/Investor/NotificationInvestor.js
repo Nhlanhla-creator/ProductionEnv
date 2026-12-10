@@ -9,6 +9,7 @@ import { auth, db } from "../firebaseConfig";
 // Override calendarSources if the investor Meetings page uses different names.
 const DEFAULT_CALENDAR_SOURCES = [
   { collectionName: "smeCalendarEvents", userField: "smeId" },
+  { collectionName: "smeCalendarEvents", userField: "funderId" },
 ];
 const MAX_NOTIFICATIONS = 50;
 const storageKey = (uid, kind) => `investorNotifications_${uid}_${kind}`;

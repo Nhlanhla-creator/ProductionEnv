@@ -50,15 +50,13 @@ export default function Upsell({
   const handlePrimary = () => {
     if (typeof onPrimary === "function") return onPrimary()
 
-    
-    
     switch (userType) {
       case "investor":
-        navigate("/investor/billing/subscriptions")
+        return navigate("/investor/billing/subscriptions")
       case "sme":
-        navigate("/billing/subscriptions")
+        return navigate("/billing/subscriptions")
       default:
-        navigate("/investor/billing/subscriptions")
+        return navigate("/investor/billing/subscriptions")
     }
   }
 

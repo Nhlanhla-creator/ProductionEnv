@@ -2,9 +2,9 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { httpsCallable, getFunctions } from "firebase/functions";
-import { doc, getDoc, setDoc, collection, query, where, getDocs } from "firebase/firestore";
-import { auth, db } from "../../firebaseConfig";
-import { onAuthStateChanged } from "firebase/auth";
+import { doc, getDoc as firebaseGetDoc, setDoc as firebaseSetDoc, collection, query, where, getDocs as firebaseGetDocs } from "firebase/firestore";
+import { db } from "../../firebaseConfig";
+import { getAuth, onAuthStateChanged } from "firebase/auth";
 import { Brain, ClipboardList, Info, MessageSquare } from "lucide-react";
 import {
   HEALTH_PERIOD_OPTIONS,
@@ -14,6 +14,33 @@ import {
   recordInPeriod,
   timestampInPeriod,
 } from "./shared/healthPeriods";
+
+// Use the same app instance for Auth, Firestore and callable Functions.
+const healthAuth = getAuth(db.app);
+
+async function runHealthFirestore(operation, reference, action) {
+  try {
+    return await action();
+  } catch (failure) {
+    const details = {
+      operation,
+      path: reference.path || "Growth Suite query filtered by userId",
+      projectId: db.app.options.projectId,
+      signedInUid: healthAuth.currentUser?.uid || null,
+      code: failure.code,
+    };
+    console.error("Company Health Firebase request failed", details, failure);
+    if (failure.code === "permission-denied") {
+      failure.message = `Permission denied during ${operation} at ${details.path}. ` +
+        `Project: ${details.projectId}. Signed-in UID: ${details.signedInUid || "none"}.`;
+    }
+    throw failure;
+  }
+}
+
+const getDoc = (reference) => runHealthFirestore("read", reference, () => firebaseGetDoc(reference));
+const getDocs = (reference) => runHealthFirestore("query", reference, () => firebaseGetDocs(reference));
+const setDoc = (reference, data) => runHealthFirestore("save", reference, () => firebaseSetDoc(reference, data));
 
 // ==================== VIEWER ORIGINS ====================
 // Every cohorts table that can open this page "as" an SME writes viewOrigin
@@ -78,7 +105,7 @@ class HealthCacheService {
     await setDoc(ref, { type: "companyHealth", data, inputHash, createdAt });
   }
 
-  static async load(userId, hash) {
+  static async load(userId, hash, { readOnly = false } = {}) {
     if (!userId) return null;
     const currentRef = doc(db, `users/${userId}/cachedAnalyses`, this.getCacheId(userId));
     const currentSnap = await getDoc(currentRef);
@@ -94,7 +121,7 @@ class HealthCacheService {
 
     const legacy = legacySnap.data();
     if (legacy.expiresAt && new Date(legacy.expiresAt) <= new Date()) return null;
-    await this.save(userId, legacy.data, hash, legacy.createdAt);
+    if (!readOnly) await this.save(userId, legacy.data, hash, legacy.createdAt);
     return legacy;
   }
 }
@@ -1315,8 +1342,10 @@ function OverallCompanyHealth() {
   }, []);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(isInvestorView && viewingSMEId ? { uid: viewingSMEId } : currentUser);
+    const unsubscribe = onAuthStateChanged(healthAuth, (currentUser) => {
+      setUser(currentUser
+        ? (isInvestorView && viewingSMEId ? { uid: viewingSMEId } : currentUser)
+        : null);
     });
     return () => unsubscribe();
   }, [isInvestorView, viewingSMEId]);
@@ -1367,6 +1396,9 @@ function OverallCompanyHealth() {
     setError(null);
 
     try {
+      const signedInUser = healthAuth.currentUser;
+      if (!signedInUser) throw new Error("Please sign in again to load company health.");
+      await signedInUser.getIdToken();
       // 1. Real data → computed scores (always runs; this is what the table shows)
       if (!analysisPeriod.months.length) {
         setInputs({ period: analysisPeriod });
@@ -1394,7 +1426,7 @@ function OverallCompanyHealth() {
 
       // 2. Reuse the saved report unless the user explicitly regenerates it.
       if (!forceRegenerate) {
-        const cached = await HealthCacheService.load(user.uid, hash);
+        const cached = await HealthCacheService.load(user.uid, hash, { readOnly: isInvestorView });
         if (cached) {
           setAiResults(cached.data);
           setCachedAt(cached.createdAt);
@@ -1410,7 +1442,7 @@ function OverallCompanyHealth() {
       liveRows.forEach((row) => { loadingMap[row.key] = true; });
       setCategoryLoading(loadingMap);
 
-      const analyzeHealth = httpsCallable(getFunctions(), "analyzeCompanyHealth");
+      const analyzeHealth = httpsCallable(getFunctions(db.app, "us-central1"), "analyzeCompanyHealth");
       const result = await analyzeHealth({
         companyName: nextCompanyContext.companyName || "Your Business",
         companyGoal: nextCompanyContext.companyGoal,

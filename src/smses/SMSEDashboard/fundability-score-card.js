@@ -121,8 +121,8 @@ const assessAll = (pd, apps, analyses, fallbackApplied, governancePercent = null
       unmappedInstruments: detected.unmapped,
       securityInstruments: securityFor(app, profileSecurity),
       governancePercent,
-      environmentalPercent: environmental.available ? environmental.percent : null,
-      socialPercent: social.available ? social.percent : null,
+      environmentalPercent: environmental.percent == null ? 0 : environmental.percent,
+      socialPercent: social.percent == null ? 0 : social.percent,
       environmentalBreakdown: environmental.breakdown || [],
       socialBreakdown: social.breakdown || [],
       ...engineAnalyses,
@@ -719,9 +719,9 @@ export function FundabilityScoreCard({ styles = {}, profileData, onScoreUpdate, 
     const esgSectionData = `
 === ENVIRONMENTAL, SOCIAL AND GOVERNANCE PROFILE DATA ===
 ${JSON.stringify(esgProfileData, null, 2)}
-Environmental Strength score: ${a.capitalAppeal?.environmentalPercent ?? "Not scored yet — not a zero"}%
-Social Strength score: ${a.capitalAppeal?.socialPercent ?? "Not scored yet — not a zero"}%
-Governance Strength score: ${a.capitalAppeal?.governancePercent ?? "Not scored yet — not a zero"}%
+Environmental Strength score: ${Math.round(a.capitalAppeal?.environmentalPercent ?? 0)}%
+Social Strength score: ${Math.round(a.capitalAppeal?.socialPercent ?? 0)}%
+Governance Strength score: ${Math.round(a.capitalAppeal?.governancePercent ?? 0)}%
 Assess these as separate Capital Appeal components. Use only the supplied profile fields; do not infer missing answers as facts.
 SCORING ROWS:
 ${esgRows || "No Environmental or Social evidence rows are currently scored."}
@@ -1236,11 +1236,11 @@ ${esgOutputFormat}
       {
         key: "environmental",
         label: "Environmental Strength",
-        percent: a.capitalAppeal.environmentalPercent ?? 0,
+        percent: a.capitalAppeal.environmentalPercent,
         blockWeight: Math.round(shares.environmental || 0),
-        inactive: a.capitalAppeal.environmentalPercent == null,
-        note: a.capitalAppeal.environmentalPercent == null
-          ? "Complete the Environment information in Profile Governance or the Social Impact section of a funding application to activate this component."
+        inactive: false,
+        note: a.capitalAppeal.environmentalPercent === 0
+          ? "No Environmental Strength evidence is currently on file. This 25% component is scored at 0 and reduces Capital Appeal until evidence is supplied."
           : "Environmental exposure, compliance and permits, incidents, controls, environmental impact and SDG alignment are scored from the answers shown in each breakdown. Unanswered fields earn no credit; a response does not automatically earn full points.",
         elements: impactElements(
           a.capitalAppeal.environmentalBreakdown || [],
@@ -1252,11 +1252,11 @@ ${esgOutputFormat}
       {
         key: "social",
         label: "Social Strength",
-        percent: a.capitalAppeal.socialPercent ?? 0,
+        percent: a.capitalAppeal.socialPercent,
         blockWeight: Math.round(shares.social || 0),
-        inactive: a.capitalAppeal.socialPercent == null,
-        note: a.capitalAppeal.socialPercent == null
-          ? "Complete the Social information in Profile Governance or the Social Impact section of a funding application to activate this component."
+        inactive: false,
+        note: a.capitalAppeal.socialPercent === 0
+          ? "No Social Strength evidence is currently on file. This 25% component is scored at 0 and reduces Capital Appeal until evidence is supplied."
           : "Workforce, safeguards, incidents, jobs, inclusion, local value, community investment and beneficiaries are scored from the answers shown in each breakdown. Unanswered fields earn no credit; No earns zero for positive-practice questions and full credit only when it represents a favourable outcome such as no incidents.",
         elements: impactElements(
           a.capitalAppeal.socialBreakdown || [],
@@ -1331,20 +1331,20 @@ ${esgOutputFormat}
           { label: "Financial Strength", weight: `${Math.round(shares.financialStrength)}%`, now: `${Math.round(a.financialStrength.percent)}%` },
           {
             label: "Environmental Strength",
-            weight: shares.environmental ? `${Math.round(shares.environmental)}%` : "—",
-            now: a.capitalAppeal.environmentalPercent == null ? "Not scored yet" : `${Math.round(a.capitalAppeal.environmentalPercent)}%`,
-            excluded: a.capitalAppeal.environmentalPercent == null,
+            weight: `${Math.round(shares.environmental)}%`,
+            now: `${Math.round(a.capitalAppeal.environmentalPercent)}%`,
+            excluded: false,
           },
           {
             label: "Social Strength",
-            weight: shares.social ? `${Math.round(shares.social)}%` : "—",
-            now: a.capitalAppeal.socialPercent == null ? "Not scored yet" : `${Math.round(a.capitalAppeal.socialPercent)}%`,
-            excluded: a.capitalAppeal.socialPercent == null,
+            weight: `${Math.round(shares.social)}%`,
+            now: `${Math.round(a.capitalAppeal.socialPercent)}%`,
+            excluded: false,
           },
           { label: "Governance Strength", weight: govBlock ? `${Math.round(shares.governance)}%` : "—", now: govBlock ? `${Math.round(govBlock.percent)}%` : "—", excluded: !govBlock },
           { label: "Fundability", weight: "—", now: "—", excluded: true },
         ],
-        note: "The four components are weighted equally. A component that is not scored yet is left out and the rest share its weight. Fundability belongs to a funding request and never changes this score.",
+        note: "The four components are weighted equally at 25% each. Missing Environmental or Social evidence scores 0 and is not omitted or renormalised. Fundability belongs to a funding request and never changes this score.",
       },
       {
         title: `With a funding request — ${stageLabel} stage split`,
