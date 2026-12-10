@@ -1,0 +1,208 @@
+/**
+ * Visual building blocks for the MOS ERP preview.
+ * Palette: shale ink and cool canvas for a site-office feel, BIG brown for brand,
+ * hi-vis amber as the one strong accent (attention, the current step).
+ */
+import React from "react";
+import {
+  Compass, HeartPulse, Gauge, TrendingUp, GraduationCap, Truck, Wrench, ShieldCheck, Users, Coins,
+  Handshake, Package, Pickaxe, Drill, Construction, Car, Building2, ArrowUpRight, ArrowDownRight, Minus,
+  CircleCheck, CircleDashed, Circle, TriangleAlert, ExternalLink,
+} from "lucide-react";
+
+export const T = {
+  ink: "#1E2B33", body: "#3B4A52", muted: "#6F7C83", line: "#E2E6E8", canvas: "#F2F4F3", card: "#FFFFFF",
+  brand: "#5D4037", hivis: "#F2A900", hivisSoft: "#FFF5D6",
+  good: "#2E7D5B", goodSoft: "#E6F3EC", bad: "#C2352B", badSoft: "#FBE9E7", warn: "#C77700", warnSoft: "#FFF1DC",
+  shale: "#26343C", shale2: "#34464F",
+};
+
+export const ICONS = {
+  compass: Compass, heart: HeartPulse, gauge: Gauge, trending: TrendingUp, cap: GraduationCap,
+  truck: Truck, wrench: Wrench, shield: ShieldCheck, users: Users, coins: Coins, handshake: Handshake, package: Package,
+  excavator: Pickaxe, drill: Drill, dozer: Construction, ldv: Car, building: Building2,
+};
+export const Icon = ({ name, size = 18, color, strokeWidth = 2 }) => {
+  const C = ICONS[name] || Circle;
+  return <C size={size} color={color} strokeWidth={strokeWidth} aria-hidden="true" />;
+};
+
+export const STATUS = {
+  red: { fg: T.bad, bg: T.badSoft, label: "Off plan" },
+  amber: { fg: T.warn, bg: T.warnSoft, label: "Watch" },
+  green: { fg: T.good, bg: T.goodSoft, label: "On plan" },
+};
+
+export function statusOfKpi(k) {
+  const good = k.better === "up" ? k.actual >= k.plan : k.actual <= k.plan;
+  if (good) return "green";
+  const gap = Math.abs(k.actual - k.plan) / (Math.abs(k.plan) || 1);
+  return k.plan === 0 || gap > 0.05 ? "red" : "amber";
+}
+
+export function fmt(v, unit) {
+  const n = typeof v === "number" && Math.abs(v) >= 1000 ? v.toLocaleString("en-ZA") : v;
+  if (unit === "%") return `${n}%`;
+  if (unit === "R/t") return `R${n}/t`;
+  if (unit === "t") return `${n} t`;
+  return unit ? `${n} ${unit}` : `${n}`;
+}
+export const rands = (v) => (v >= 1e6 ? `R${(v / 1e6).toFixed(1)}m` : `R${Math.round(v / 1000)}k`);
+
+export function Card({ title, aside, children, style, pad = 18 }) {
+  return (
+    <section style={{ background: T.card, border: `1px solid ${T.line}`, borderRadius: 14, padding: pad, boxShadow: "0 1px 2px rgba(30,43,51,0.04)", minWidth: 0, ...style }}>
+      {(title || aside) && (
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, marginBottom: 14 }}>
+          {title && <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: T.ink }}>{title}</h3>}
+          {aside && <div style={{ fontSize: 12, color: T.muted }}>{aside}</div>}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+export const Grid = ({ min = 220, gap = 16, children, style }) => (
+  <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))`, gap, ...style }}>{children}</div>
+);
+
+export function Sparkline({ data, color = T.ink, width = 88, height = 26 }) {
+  if (!data || data.length < 2) return null;
+  const min = Math.min(...data), max = Math.max(...data), span = max - min || 1;
+  const pts = data.map((v, i) => `${(i / (data.length - 1)) * width},${height - 3 - ((v - min) / span) * (height - 6)}`).join(" ");
+  const last = pts.split(" ").pop().split(",");
+  return (
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+      <polyline points={pts} fill="none" stroke={color} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={last[0]} cy={last[1]} r="2.6" fill={color} />
+    </svg>
+  );
+}
+
+export function KpiCard({ k, onClick }) {
+  if (!k) return null;
+  const s = STATUS[statusOfKpi(k)];
+  const trendUp = k.spark[k.spark.length - 1] >= k.spark[0];
+  const TrendIcon = k.spark[k.spark.length - 1] === k.spark[0] ? Minus : trendUp ? ArrowUpRight : ArrowDownRight;
+  return (
+    <div onClick={onClick} style={{ border: `1px solid ${T.line}`, borderRadius: 12, padding: "12px 14px", background: "#fff", position: "relative", overflow: "hidden", cursor: onClick ? "pointer" : "default" }}>
+      <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, background: s.fg }} />
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
+        <div style={{ fontSize: 12, color: T.muted, lineHeight: 1.3 }}>{k.label}</div>
+        <span title={k.kind === "input" ? "Input KPI: a leading measure the team controls" : "Output KPI: a lagging result"}
+          style={{ fontSize: 10, fontWeight: 700, color: k.kind === "input" ? T.shale : T.brand, background: k.kind === "input" ? "#E6ECEF" : "#EFE7E3", borderRadius: 6, padding: "2px 6px", whiteSpace: "nowrap" }}>
+          {k.kind === "input" ? "Input" : "Output"}
+        </span>
+      </div>
+      <div style={{ fontSize: 24, fontWeight: 700, color: T.ink, fontVariantNumeric: "tabular-nums", letterSpacing: -0.3, whiteSpace: "nowrap", marginTop: 6 }}>{fmt(k.actual, k.unit)}</div>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 2 }}>
+        <div style={{ fontSize: 12, color: T.body, display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}>
+          <TrendIcon size={13} color={s.fg} aria-hidden="true" /> plan {fmt(k.plan, k.unit)}
+        </div>
+        <Sparkline data={k.spark} color={s.fg} width={72} height={22} />
+      </div>
+    </div>
+  );
+}
+
+export function StatusDot({ status, size = 9 }) {
+  const c = STATUS[status]?.fg || T.muted;
+  return <span style={{ display: "inline-block", width: size, height: size, borderRadius: "50%", background: c, flexShrink: 0 }} />;
+}
+
+export function Pill({ children, color = T.body, bg = "#EEF1F2", style }) {
+  return <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 600, color, background: bg, borderRadius: 999, padding: "3px 10px", whiteSpace: "nowrap", ...style }}>{children}</span>;
+}
+
+export function ModuleTag({ module }) {
+  if (!module) return <Pill>Whole company</Pill>;
+  return (
+    <Pill color={module.color} bg={`${module.color}18`}>
+      <Icon name={module.icon} size={12} color={module.color} /> {module.label}
+    </Pill>
+  );
+}
+
+export function Progress({ value, color = T.good, height = 8 }) {
+  return (
+    <div style={{ background: "#E9EDEE", borderRadius: 99, height, overflow: "hidden" }}>
+      <div style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color, height: "100%", borderRadius: 99 }} />
+    </div>
+  );
+}
+
+/** Half-ring gauge for scores out of 100. */
+export function ScoreGauge({ score, baseline, size = 200 }) {
+  const r = size / 2 - 14, cx = size / 2, cy = size / 2 + 6;
+  const arc = (v) => {
+    const a = Math.PI * (1 - v / 100);
+    return [cx + r * Math.cos(a), cy - r * Math.sin(a)];
+  };
+  const [ex, ey] = arc(score);
+  const [bx, by] = arc(baseline);
+  const color = score >= 75 ? T.good : score >= 50 ? T.warn : T.bad;
+  return (
+    <svg width={size} height={size / 2 + 34} viewBox={`0 0 ${size} ${size / 2 + 34}`} role="img" aria-label={`Health score ${score} out of 100`}>
+      <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="#E9EDEE" strokeWidth="16" strokeLinecap="round" />
+      <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${ex} ${ey}`} fill="none" stroke={color} strokeWidth="16" strokeLinecap="round" />
+      <circle cx={bx} cy={by} r="5" fill="#fff" stroke={T.muted} strokeWidth="2" />
+      <text x={cx} y={cy - 12} textAnchor="middle" fontSize="40" fontWeight="700" fill={T.ink}>{score}</text>
+      <text x={cx} y={cy + 14} textAnchor="middle" fontSize="12" fill={T.muted}>out of 100 · baseline {baseline}</text>
+    </svg>
+  );
+}
+
+export function ActionStatus({ a }) {
+  const map = {
+    done: { icon: CircleCheck, c: T.good, t: "Closed with evidence" },
+    open: { icon: CircleDashed, c: T.body, t: "Open" },
+    at_risk: { icon: TriangleAlert, c: T.warn, t: "At risk" },
+    overdue: { icon: TriangleAlert, c: T.bad, t: "Overdue" },
+  }[a.status];
+  const I = map.icon;
+  return <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: map.c, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}><I size={15} aria-hidden="true" />{map.t}</span>;
+}
+
+/** Links to the existing Growth Suite screens a page builds on. */
+export function BuildsOn({ items, go }) {
+  if (!items?.length) return null;
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, margin: "0 0 18px", fontSize: 12, color: T.muted }}>
+      <span>Builds on your current Growth Suite:</span>
+      {items.map(([label, route]) => (
+        <button key={label} onClick={() => go(route, null, true)} style={{ display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${T.line}`, background: "#fff", color: T.body, borderRadius: 999, padding: "4px 10px", fontSize: 12, cursor: "pointer" }}>
+          {label} <ExternalLink size={11} aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export const th = { textAlign: "left", fontSize: 12, fontWeight: 600, color: T.muted, padding: "8px 10px", borderBottom: `1px solid ${T.line}`, whiteSpace: "nowrap" };
+export const td = { padding: "10px", borderBottom: `1px solid ${T.line}`, fontSize: 13, color: T.body, verticalAlign: "middle" };
+
+/** Open-pit benches with a haul truck: the hero illustration. */
+export function PitIllustration({ width = 420, height = 150 }) {
+  return (
+    <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+      <defs>
+        <linearGradient id="mosBench" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#4A5D66" /><stop offset="1" stopColor="#2B3A42" />
+        </linearGradient>
+      </defs>
+      <path d={`M0 ${height} L0 40 L70 40 L90 62 L160 62 L180 84 L250 84 L270 106 L330 106 L350 128 L${width} 128 L${width} ${height} Z`} fill="url(#mosBench)" opacity="0.9" />
+      <path d="M0 40 L70 40 L90 62 L160 62 L180 84 L250 84 L270 106 L330 106 L350 128 L420 128" fill="none" stroke="#F2A900" strokeWidth="2" strokeDasharray="5 6" opacity="0.8" />
+      <g transform="translate(186 58)">
+        <rect x="0" y="6" width="40" height="15" rx="2" fill="#F2A900" />
+        <path d="M40 9 L52 9 L56 16 L56 21 L40 21 Z" fill="#E0A000" />
+        <rect x="43" y="11" width="8" height="5" fill="#26343C" />
+        <circle cx="10" cy="24" r="5" fill="#1E2B33" /><circle cx="46" cy="24" r="5" fill="#1E2B33" />
+        <circle cx="10" cy="24" r="2" fill="#6F7C83" /><circle cx="46" cy="24" r="2" fill="#6F7C83" />
+      </g>
+      <g transform="translate(60 18)" stroke="#F2A900" strokeWidth="2" fill="none">
+        <path d="M0 22 L10 22 L10 10 L16 4 L26 10" /><path d="M26 10 L30 18 L22 20" />
+      </g>
+    </svg>
+  );
+}

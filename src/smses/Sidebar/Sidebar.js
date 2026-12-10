@@ -33,18 +33,38 @@ const CMF_VIEWER_MENU_IDS = [
 // MOS: shown only to companies an admin has switched on (mos/{companyId}.enabled).
 const MOS_MENU_ITEM = {
   id: "mos",
-  label: "MOS",
+  label: "MOS ERP",
   icon: <Gauge size={18} />,
   route: "/mos",
   hasSubmenu: true,
   subItems: [
-    { id: "mos-home", label: "Home", route: "/mos" },
-    { id: "mos-plan", label: "Plan", route: "/mos/plan" },
-    { id: "mos-implement", label: "Implement", route: "/mos/implement" },
-    { id: "mos-review", label: "Review", route: "/mos/review" },
-    { id: "mos-report", label: "Report", route: "/mos/report" },
-    { id: "mos-health", label: "Health and risk", route: "/mos/health" },
-    { id: "mos-improvement", label: "Improvement", route: "/mos/improvement" },
+    { id: "mos-overview", label: "Overview", route: "/mos" },
+    {
+      id: "mos-strategy", label: "Strategy", route: "/mos/strategy", hasSubmenu: true,
+      subItems: [
+        { id: "mos-strategy-page", label: "Strategy", route: "/mos/strategy" },
+        { id: "mos-operating-model", label: "Operating model", route: "/mos/operating-model" },
+        { id: "mos-strategy-execution", label: "Strategy to execution", route: "/mos/strategy-execution" },
+      ],
+    },
+    {
+      id: "mos-health-risk", label: "Health and risk", route: "/mos/health", hasSubmenu: true,
+      subItems: [
+        { id: "mos-health", label: "Company health", route: "/mos/health" },
+        { id: "mos-risk", label: "Risk", route: "/mos/risk" },
+      ],
+    },
+    {
+      id: "mos-rhythm", label: "MOS", route: "/mos/forecast", hasSubmenu: true,
+      subItems: [
+        { id: "mos-forecast", label: "Forecast", route: "/mos/forecast" },
+        { id: "mos-plan", label: "Plan", route: "/mos/plan" },
+        { id: "mos-execute", label: "Execute", route: "/mos/execute" },
+        { id: "mos-review", label: "Review", route: "/mos/review" },
+        { id: "mos-report", label: "Report", route: "/mos/report" },
+      ],
+    },
+    { id: "mos-improvement", label: "Continuous improvement", route: "/mos/improvement" },
     { id: "mos-academy", label: "Academy", route: "/mos/academy" },
   ],
 }
