@@ -17,6 +17,7 @@ import { T, Icon, PitIllustration } from "./ui";
 import { COMPANY, MODULES, moduleById, BUCKETS, bucketOfPath } from "./data";
 import { PAGES } from "./pages";
 import { SetupArea, SETUP_PATHS } from "./setup";
+import { rememberMosPage } from "./MosReturnBar";
 
 const ASK_EXAMPLES = [
   "Why are tonnes behind plan this week?",
@@ -178,6 +179,10 @@ export default function MosPreview() {
 
   // go(page) keeps the current module; go(page, id) switches module; external opens a Growth Suite screen.
   const go = (p, moduleId, external = false) => {
+    if (external) {
+      const here = bucketOfPath(path)?.pages.find((x) => x.path === path)?.label || "the MOS overview";
+      rememberMosPage(`${location.pathname}${location.search}`, here);
+    }
     const m = external ? null : moduleId === undefined ? mod?.id : moduleId;
     navigate(m ? `${p}?module=${m}` : p);
     window.scrollTo(0, 0);

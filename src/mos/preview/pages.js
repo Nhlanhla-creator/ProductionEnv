@@ -2,7 +2,7 @@
  * MOS ERP preview pages. Each page takes { mod, go }: mod is the module being viewed
  * (null for the whole company), go navigates within the preview.
  */
-import React from "react";
+import React, { useState } from "react";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, ComposedChart, Line,
   AreaChart, Area, Legend,
@@ -18,6 +18,7 @@ import {
   COMPANY_KPI_IDS, WEEKLY_TONNES, DOWNTIME_PARETO, MARGIN_BRIDGE, ALERTS, HANDOFFS, IDEA_STAGES, IDEAS,
   COURSES, TRAINING, IDPS,
 } from "./data";
+import { DiagramTree, ValueChainMap, STRUCTURE_NODES, ORG_NODES } from "./views";
 
 const kpi = (id) => KPIS.find((k) => k.id === id);
 const forMod = (list, mod, key = "module") => (mod ? list.filter((x) => x[key] === mod.id) : list);
@@ -102,6 +103,10 @@ export function Overview({ mod, go }) {
       </Card>
 
       <Grid min={240}>{COMPANY_KPI_IDS.map((id) => <KpiCard key={id} k={kpi(id)} />)}</Grid>
+
+      <Card title="The whole operation" aside="From plan to client, with the modules that support every stage">
+        <ValueChainMap go={go} />
+      </Card>
 
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr)", gap: 16 }}>
         <Card title="ERP modules" aside="Each runs the same MOS rhythm">
@@ -280,11 +285,47 @@ export function StrategyPage({ go }) {
   );
 }
 
+const OPMODEL_VIEWS = [
+  { id: "chain", label: "Value chain" },
+  { id: "structure", label: "Site structure" },
+  { id: "org", label: "Org chart" },
+  { id: "fleet", label: "Fleet, people and systems" },
+];
+
+export function ViewSwitch({ views, active, onPick }) {
+  return (
+    <div role="tablist" aria-label="Views" style={{ display: "inline-flex", gap: 4, padding: 4, background: "#F5EFE8", borderRadius: 12, flexWrap: "wrap" }}>
+      {views.map((v) => {
+        const on = v.id === active;
+        return (
+          <button key={v.id} role="tab" aria-selected={on} onClick={() => onPick(v.id)} style={{
+            border: "none", cursor: "pointer", borderRadius: 9, padding: "7px 14px", fontSize: 13, fontWeight: 600,
+            background: on ? T.shale : "transparent", color: on ? "#fff" : T.body,
+          }}>{v.label}</button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function OperatingModelPage({ go }) {
-  const total = FLEET.reduce((n, f) => n + f.count, 0), owned = FLEET.reduce((n, f) => n + f.owned, 0);
+  const [view, setView] = useState("chain");
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Strategy & Execution: Operating Model", "/Strategy"], ["Operating structure", "/digital-twin/setup/guide"], ["Asset setup", "/digital-twin/setup/asset-setup"], ["Team setup", "/digital-twin/setup/shifts"], ["Operational data sources", "/digital-twin/setup/imports"]]} />
+      <ViewSwitch views={OPMODEL_VIEWS} active={view} onPick={setView} />
+      {view === "chain" && <Card title="The whole operation" aside="Core activities and the modules that support them"><ValueChainMap go={go} /></Card>}
+      {view === "structure" && <Card title="Site structure" aside="Company, sites, pits and areas"><DiagramTree initial={STRUCTURE_NODES} note="Change the structure under Setup, Company and sites." /></Card>}
+      {view === "org" && <Card title="Org chart" aside="Who leads each module, with crews and teams"><DiagramTree initial={ORG_NODES} note="Change reporting lines under Setup, People and roles." /></Card>}
+      {view === "fleet" && <FleetAndSystems />}
+    </div>
+  );
+}
+
+function FleetAndSystems() {
+  const total = FLEET.reduce((n, f) => n + f.count, 0), owned = FLEET.reduce((n, f) => n + f.owned, 0);
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
       <Card title="How we create value" aside="From contract to cash">
         <div style={{ display: "flex", alignItems: "stretch", gap: 0, overflowX: "auto" }}>
           {VALUE_CHAIN.map((v, i) => (

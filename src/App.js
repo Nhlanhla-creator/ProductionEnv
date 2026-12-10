@@ -356,6 +356,7 @@ import MarketingSales from "./smses/MyGrowthTools/MarketingSale"
 import RiskManagement from "./smses/MyGrowthTools/RiskManagement"
 import GovernanceCalendar from "smses/MyGrowthTools/GovernanceCalendar"
 import MosPreview from "mos/preview/MosPreview"
+import MosReturnBar from "mos/preview/MosReturnBar"
 import RapsActions from "smses/MyGrowthTools/RapsActions"
 import RapsOverview from "smses/MyGrowthTools/RapsOverview"
 
@@ -758,6 +759,7 @@ function App() {
         <div className={`${styles.mainContent} ${collapsed ? styles.sidebarCollapsed : styles.sidebarExpanded}`}>
           <SMSEHeader companyName={companyName} profileImage={profileImage} setProfileImage={setProfileImage} />
           {renderUniversalViewerBanner("Dashboard")}
+          <MosReturnBar />
           <div>{children}</div>
         </div>
         <RegistrationSummary data={formData} open={showSummary} onClose={() => setShowSummary(false)} />

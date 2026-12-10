@@ -9,6 +9,7 @@ import {
   SETUP, SETUP_STEPS, COMPANY, SITES, CONTRACT, DOWNTIME_CODES, EQUIPMENT_GROUPS, ASSETS, SHIFT_PATTERN, ROLES,
   KPI_SETUP, MEETING_SETUP, SEVEN_PS, DATA_SOURCES, moduleById,
 } from "./data";
+import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
 
 const Table = ({ children }) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse" }}>{children}</table></div>;
 const Note = ({ children }) => <div style={{ fontSize: 12, color: T.muted, marginTop: 10, lineHeight: 1.5 }}>{children}</div>;
@@ -95,11 +96,14 @@ function CompanyPage({ go }) {
           ))}
           <div style={{ marginTop: 12 }}><GhostButton icon={PenLine}>Edit details</GhostButton></div>
         </Card>
-        <Card title="Sites and structure" aside="Everything else hangs off this tree">
+        <Card title="Sites list" aside="The same structure as a list">
           <Tree nodes={SITES} />
           <div style={{ marginTop: 12 }}><GhostButton icon={Plus}>Add site or area</GhostButton></div>
         </Card>
       </Grid>
+      <Card title="Structure diagram" aside="Everything else hangs off this structure">
+        <DiagramTree initial={STRUCTURE_NODES} editable />
+      </Card>
     </div>
   );
 }
@@ -229,6 +233,9 @@ function PeoplePage({ go }) {
           ))}</tbody>
         </Table>
         <Note>People only see what their role allows. Investors, catalysts and advisors see only what the company shares with them.</Note>
+      </Card>
+      <Card title="Org chart" aside="Drag people or teams to change who they report to">
+        <DiagramTree initial={ORG_NODES} editable />
       </Card>
     </div>
   );
