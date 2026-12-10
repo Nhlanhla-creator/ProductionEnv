@@ -53,13 +53,13 @@ const CHAIN = [
 ];
 const RHYTHM = [
   { label: "Forecast", to: "/mos/forecast" }, { label: "Plan", to: "/mos/plan" }, { label: "Execute", to: "/mos/execute" },
-  { label: "Review", to: "/mos/review" }, { label: "Report", to: "/mos/report" },
+  { label: "Report", to: "/mos/report" }, { label: "Review", to: "/mos/review" },
 ];
 
 function MosWheel({ go }) {
   const size = 260, c = size / 2, r = 92;
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: 280 }} role="img" aria-label="The MOS rhythm: forecast, plan, execute, review, report, repeat">
+    <svg viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: 280 }} role="img" aria-label="The MOS rhythm: forecast, plan, execute, report, review, repeat">
       <circle cx={c} cy={c} r={r} fill="none" stroke={T.line} strokeWidth="18" />
       <circle cx={c} cy={c} r={r} fill="none" stroke={T.hivis} strokeWidth="18" strokeDasharray={`${(2 * Math.PI * r) / 5 - 6} 6`} transform={`rotate(-90 ${c} ${c})`} opacity="0.95" />
       <circle cx={c} cy={c} r="54" fill={T.shale} />

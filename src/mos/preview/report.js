@@ -92,7 +92,7 @@ export function PlanKpiMap({ mod }) {
     <Card title="Which KPIs are forecast and planned" aside={mod ? `${PLAN_KPIS[mod.id].length} of ${Object.values(REPORT_KPIS[mod.id]).flat().length} ${mod.label} KPIs` : `${planned} of ${total} KPIs; the rest are reported only`}>
       <div style={{ fontSize: 13, color: T.body, lineHeight: 1.5, marginBottom: 12 }}>
         Forecast and Plan use only the few KPIs that volumes, resources and money hang on, cascaded from the long-term horizon down to the shift or hour.
-        Execute, Review and Report use the full set.
+        Execute, Report and Review use the full set.
       </div>
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 820 }}>
