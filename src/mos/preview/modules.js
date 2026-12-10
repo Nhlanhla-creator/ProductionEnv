@@ -7,11 +7,12 @@ import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, Legend, AreaChart, Area, ReferenceLine,
 } from "recharts";
 import { T, Card, Grid, KpiCard, Pill, Progress, Icon, ActionStatus, ViewSwitch, th, td } from "./ui";
-import { KPIS, ALERTS, TIERS, COURSES, TRAINING, IDPS, BENCHMARKS, BENCHMARK_TYPES } from "./data";
+import { KPIS, ALERTS, TIERS, COURSES, TRAINING, IDPS, BENCHMARKS, BENCHMARK_TYPES, benchName } from "./data";
 import { AlertList, HandoffMap, TierTable } from "./parts";
 import { PlanActualChart, BenchmarkNote, benchLabels } from "./period";
 import { InsightPanel } from "./insights";
 import { useActions, AddActionButton } from "./actions";
+import { FunctionStrategyPanel } from "./strategy";
 
 const axis = { tick: { fontSize: 11, fill: T.muted }, axisLine: false, tickLine: false };
 const tip = { contentStyle: { borderRadius: 10, border: `1px solid ${T.line}`, fontSize: 12 }, cursor: { fill: "rgba(62,39,35,0.04)" } };
@@ -92,7 +93,7 @@ function Engineering() {
               <CartesianGrid horizontal={false} stroke={T.line} /><XAxis type="number" domain={[0, 100]} {...axis} /><YAxis type="category" dataKey="m" width={52} {...axis} /><Tooltip {...tip} />
               <Bar dataKey="a" name="Availability %" radius={[0, 6, 6, 0]} barSize={16}>{avail.map((x) => <Cell key={x.m} fill={x.a >= 88 ? T.good : x.a >= 80 ? T.warn : T.bad} />)}</Bar>
               {benchLabels(BENCHMARKS.availability).map((b, i) => <ReferenceLine key={b.type} x={b.value} stroke={BENCHMARK_TYPES[b.type].color} strokeDasharray={BENCHMARK_TYPES[b.type].dash} strokeWidth={1.5}
-                label={{ value: `${BENCHMARK_TYPES[b.type].label} ${b.value}`, position: "top", dy: -i * 13, fontSize: 11, fontWeight: 600, fill: BENCHMARK_TYPES[b.type].color }} />)}
+                label={{ value: `${benchName(b)}: ${b.value}`, position: "top", dy: -i * 13, fontSize: 11, fontWeight: 600, fill: BENCHMARK_TYPES[b.type].color }} />)}
             </BarChart>
           </ResponsiveContainer>
           <BenchmarkNote items={BENCHMARKS.availability} unit="%" />
@@ -121,7 +122,7 @@ function Engineering() {
               <CartesianGrid horizontal={false} stroke={T.line} /><XAxis type="number" domain={[0, 70]} {...axis} /><YAxis type="category" dataKey="m" width={52} {...axis} /><Tooltip {...tip} />
               <Bar dataKey="l" name="Litres per hour" radius={[0, 6, 6, 0]} barSize={16}>{fuel.map((x) => <Cell key={x.m} fill={x.l <= 48 ? T.good : x.l <= 52 ? T.warn : T.bad} />)}</Bar>
               {benchLabels(BENCHMARKS.fuel_lph).map((b, i) => <ReferenceLine key={b.type} x={b.value} stroke={BENCHMARK_TYPES[b.type].color} strokeDasharray={BENCHMARK_TYPES[b.type].dash} strokeWidth={1.5}
-                label={{ value: `${BENCHMARK_TYPES[b.type].label} ${b.value}`, position: "top", dy: -i * 13, fontSize: 11, fontWeight: 600, fill: BENCHMARK_TYPES[b.type].color }} />)}
+                label={{ value: `${benchName(b)}: ${b.value}`, position: "top", dy: -i * 13, fontSize: 11, fontWeight: 600, fill: BENCHMARK_TYPES[b.type].color }} />)}
             </BarChart>
           </ResponsiveContainer>
           <BenchmarkNote items={BENCHMARKS.fuel_lph} unit=" L/h" />
@@ -600,6 +601,7 @@ export default function ModuleOverview({ mod, go }) {
         <AddActionButton source={`${mod.label} view`} module={mod.id} />
       </section>
       <InsightPanel insight={MODULE_INSIGHTS[mod.id]} />
+      <FunctionStrategyPanel mod={mod} go={go} />
       <Grid min={210}>{kpis.map((k) => <KpiCard key={k.id} k={k} />)}</Grid>
       {Panel && <Panel />}
       {mod.id === "supply" && <Transformation />}

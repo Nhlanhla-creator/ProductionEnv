@@ -15,6 +15,8 @@ export const COMPANY = {
 
 // ─── Modules (who) ────────────────────────────────────────────────────────────
 export const MODULES = [
+  { id: "finance", label: "Finance", lead: "Financial manager", color: "#7D3C52", icon: "coins",
+    focus: "Every tonne invoiced, costs controlled, cash collected and the margin understood." },
   { id: "commercial", label: "Sales and commercial", short: "Commercial", lead: "Contract manager", color: "#B0683A", icon: "handshake",
     focus: "Win and keep the right work: deliver what the contract promises, claim what the client owes, grow the order book." },
   { id: "production", label: "Production", lead: "Mine overseer", color: "#8C4A2F", icon: "truck",
@@ -33,31 +35,32 @@ export const MODULES = [
     focus: "Keep every licence, permit, contract and obligation current, and manage legal matters before they become costly." },
   { id: "it", label: "IT and data", short: "IT", lead: "IT and data lead", color: "#546E7A", icon: "server",
     focus: "Keep systems running and data flowing on time, and protect the company's information." },
-  { id: "finance", label: "Finance", lead: "Financial manager", color: "#7D3C52", icon: "coins",
-    focus: "Every tonne invoiced, costs controlled, cash collected and the margin understood." },
 ];
 export const moduleById = (id) => MODULES.find((m) => m.id === id) || null;
 
 // ─── Buckets (what) and their pages ───────────────────────────────────────────
 export const BUCKETS = [
+  { id: "overview", label: "Overview", question: "Where do we stand against our baseline, our strategy and our risks?", icon: "grid",
+    pages: [
+      { path: "/mos", label: "At a glance" },
+      { path: "/mos/baseline", label: "Baseline" },
+      { path: "/mos/health", label: "Health now" },
+      { path: "/mos/fundability", label: "Fundability" },
+      { path: "/mos/passport", label: "Supplier passport" },
+      { path: "/mos/risk", label: "Risk" },
+    ] },
   { id: "strategy", label: "Strategy", question: "Where are we going, and how are we set up to get there?", icon: "compass",
     pages: [
-      { path: "/mos/strategy", label: "Strategy" },
-      { path: "/mos/operating-model", label: "Operating model" },
-      { path: "/mos/strategy-execution", label: "Strategy to execution" },
-    ] },
-  { id: "health", label: "Health and risk", question: "How healthy are we, and what could knock us off course?", icon: "heart",
-    pages: [
-      { path: "/mos/baseline", label: "Baseline" },
-      { path: "/mos/health", label: "Current health" },
-      { path: "/mos/risk", label: "Risk" },
+      { path: "/mos/strategy", label: "Vision and goals" },
+      { path: "/mos/operating-model", label: "Business model" },
+      { path: "/mos/strategy-execution", label: "Strategy execution" },
     ] },
   { id: "mos", label: "MOS", question: "Are we delivering, week by week and shift by shift?", icon: "gauge",
     pages: [
       { path: "/mos/forecast", label: "Forecast" },
       { path: "/mos/plan", label: "Plan" },
       { path: "/mos/execute", label: "Execute" },
-      { path: "/mos/review", label: "Review" },
+      { path: "/mos/review", label: "Review and actions" },
       { path: "/mos/report", label: "Report" },
     ] },
   { id: "improvement", label: "Continuous improvement", question: "How do we keep getting better?", icon: "trending",
@@ -65,24 +68,98 @@ export const BUCKETS = [
   { id: "academy", label: "Academy", question: "Do our people have the skills to run all of this?", icon: "cap",
     pages: [{ path: "/mos/academy", label: "Academy" }] },
 ];
-// bucketOfPath also finds Setup (defined further down), which is not one of the five steps.
-export const ACTIONS_SECTION = { id: "actions", label: "Actions", question: "Every action in the company, wherever it was raised. Everyone can see this register.", icon: "list", pages: [{ path: "/mos/actions", label: "Actions" }] };
-export const bucketOfPath = (path) => [...BUCKETS, SETUP, ACTIONS_SECTION].find((b) => b.pages.some((p) => p.path === path)) || null;
+// Old addresses that now live inside another page. bucketOfPath also finds Setup (defined further down).
+export const PAGE_ALIAS = { "/mos/actions": "/mos/review" };
+export const bucketOfPath = (path) => { const p = PAGE_ALIAS[path] || path; return [...BUCKETS, SETUP].find((b) => b.pages.some((x) => x.path === p)) || null; };
 
 // ─── Strategy ─────────────────────────────────────────────────────────────────
 export const VISION = "Be the contract miner clients renew first: safe, on plan and fair on price.";
-export const GOALS = [
-  { id: "g1", title: "Grow the business", measure: "Revenue, R million a year", target: "500", actual: "412", progress: 82, perspective: "Growth", module: "commercial" },
-  { id: "g2", title: "Win the contract renewal", measure: "Client scorecard", target: "4.5 of 5", actual: "4.1", progress: 91, perspective: "Client", module: "commercial" },
-  { id: "g3", title: "Deliver the contract plan", measure: "Tonnes vs plan, year to date", target: "100%", actual: "96%", progress: 96, perspective: "Client", module: "production" },
-  { id: "g4", title: "Reliable fleet", measure: "Physical availability", target: "88%", actual: "86.2%", progress: 98, perspective: "Process", module: "engineering" },
-  { id: "g5", title: "Secure supply at lower cost", measure: "Procurement savings this year", target: "R1.2m", actual: "R0.7m", progress: 58, perspective: "Process", module: "supply" },
-  { id: "g6", title: "Zero harm", measure: "LTIs this year", target: "0", actual: "0", progress: 100, perspective: "People", module: "safety" },
-  { id: "g7", title: "A skilled, stable workforce", measure: "Operators certified · staff turnover", target: "100% · under 8%", actual: "91% · 11%", progress: 80, perspective: "People", module: "people" },
-  { id: "g9", title: "Licence to operate", measure: "ESG score · B-BBEE level", target: "75 · Level 2", actual: "68 · Level 3", progress: 85, perspective: "People", module: "esg" },
-  { id: "g10", title: "Compliant and secure", measure: "Obligations met · system uptime", target: "100% · 99.5%", actual: "94% · 98.9%", progress: 94, perspective: "Process", module: "legal" },
-  { id: "g8", title: "Earn a healthy margin", measure: "Contract margin", target: "16%", actual: "14.2%", progress: 89, perspective: "Financial", module: "finance" },
+export const MISSION = "We move ore and waste for mining clients safely, on plan and at a fair price, with skilled local people and a fleet we keep reliable.";
+export const VALUES = [
+  { name: "Safety first", means: "We stop the job when it is not safe, and nobody is blamed for stopping it." },
+  { name: "Own it", means: "We do what we said by the date we said, and close actions with evidence." },
+  { name: "Straight talk", means: "We say what the numbers show, good or bad, early." },
+  { name: "Better every shift", means: "We look for one thing to improve every shift and share it." },
+  { name: "Grow our people", means: "We train, coach and promote from within, and hire locally first." },
 ];
+// Default goal headings: recognisable balanced-scorecard style categories. Every company can rename, add or remove them.
+export const GOAL_CATEGORIES = [
+  { id: "financial", label: "Financial", question: "How do we create value for owners and funders?" },
+  { id: "customer", label: "Customers and growth", question: "How do we keep clients and win new work?" },
+  { id: "delivery", label: "Operations and delivery", question: "What must we do brilliantly every day?" },
+  { id: "people", label: "People and capability", question: "What skills and culture do we need?" },
+  { id: "sustainability", label: "Safety and sustainability", question: "How do we keep people safe and keep our licence to operate?" },
+  { id: "governance", label: "Governance and compliance", question: "How do we stay in control and compliant?" },
+];
+export const GOALS = [
+  { id: "g8", title: "Earn a healthy margin", measure: "Contract margin", target: "16%", actual: "14.2%", progress: 89, category: "financial", module: "finance" },
+  { id: "g11", title: "A strong cash position", measure: "Debtors days · cash cover", target: "30 days · 6 weeks", actual: "45 days · 5.5 weeks", progress: 72, category: "financial", module: "finance" },
+  { id: "g1", title: "Grow the business", measure: "Revenue, R million a year", target: "500", actual: "412", progress: 82, category: "customer", module: "commercial" },
+  { id: "g2", title: "Win the contract renewal", measure: "Client scorecard", target: "4.5 of 5", actual: "4.1", progress: 91, category: "customer", module: "commercial" },
+  { id: "g3", title: "Deliver the contract plan", measure: "Tonnes vs plan, year to date", target: "100%", actual: "96%", progress: 96, category: "delivery", module: "production" },
+  { id: "g4", title: "Reliable fleet", measure: "Physical availability", target: "88%", actual: "86.2%", progress: 98, category: "delivery", module: "engineering" },
+  { id: "g5", title: "Secure supply at lower cost", measure: "Procurement savings this year", target: "R1.2m", actual: "R0.7m", progress: 58, category: "delivery", module: "supply" },
+  { id: "g7", title: "A skilled, stable workforce", measure: "Operators certified · staff turnover", target: "100% · under 8%", actual: "91% · 11%", progress: 80, category: "people", module: "people" },
+  { id: "g6", title: "Zero harm", measure: "LTIs this year", target: "0", actual: "0", progress: 100, category: "sustainability", module: "safety" },
+  { id: "g9", title: "Licence to operate", measure: "ESG score · B-BBEE level", target: "75 · Level 2", actual: "68 · Level 3", progress: 85, category: "sustainability", module: "esg" },
+  { id: "g10", title: "Compliant and secure", measure: "Obligations met · system uptime", target: "100% · 99.5%", actual: "94% · 98.9%", progress: 94, category: "governance", module: "legal" },
+];
+// Each function's ultimate goal, the company goal it serves, and its three priorities with KPI and milestones.
+export const FUNCTION_STRATEGY = [
+  { module: "commercial", goal: "Keep our client and win the next one", serves: ["g2", "g1"], priorities: [
+    { title: "Meet every SLA, every month", kpi: "SLAs met", target: "10 of 10", status: "amber", milestones: [["Q1 2027", "SLA review with client", "done"], ["Q3 2027", "Renewal proposal submitted", "planned"]] },
+    { title: "Submit four quality bids a year", kpi: "Bids submitted", target: "4 a year", status: "amber", milestones: [["Q1 2027", "Bid team and templates in place", "on_track"], ["Q4 2027", "Two bids submitted", "planned"]] },
+    { title: "Claim every client delay within 7 days", kpi: "Claims raised within 7 days", target: "100%", status: "green", milestones: [["Q1 2027", "Delay log live in the MOS", "done"]] },
+  ] },
+  { module: "production", goal: "Deliver the plan safely, every shift", serves: ["g3"], priorities: [
+    { title: "Hit weekly tonnes", kpi: "Tonnes vs plan", target: "196 kt a week", status: "red", milestones: [["Q1 2027", "Weekly plan locked every Friday", "late"], ["Q2 2027", "Four weeks in a row on plan", "planned"]] },
+    { title: "Load trucks faster", kpi: "Loads per hour", target: "6.0", status: "amber", milestones: [["Q1 2027", "Bench and ramp standards agreed", "on_track"]] },
+    { title: "Cut hot-seat change time", kpi: "Hot-seat change", target: "8 min", status: "red", milestones: [["Q2 2027", "Hot-seat bays at both pits", "planned"]] },
+  ] },
+  { module: "engineering", goal: "Keep machines available and reliable", serves: ["g4"], priorities: [
+    { title: "Fleet availability at 88%", kpi: "Physical availability", target: "88%", status: "amber", milestones: [["Q1 2027", "HT-07 pump root cause closed", "on_track"], ["Q2 2027", "88% for a full month", "planned"]] },
+    { title: "Planned maintenance on time", kpi: "PM adherence", target: "95%", status: "amber", milestones: [["Q1 2027", "Services booked in every line-up", "on_track"]] },
+    { title: "Stop repeat failures", kpi: "MTBF, haul trucks", target: "160 h", status: "amber", milestones: [["Q2 2027", "Top-5 failure modes fixed", "planned"]] },
+  ] },
+  { module: "supply", goal: "Right part, right place, lowest total cost", serves: ["g5"], priorities: [
+    { title: "No stock-outs on critical spares", kpi: "Stock-outs", target: "0", status: "red", milestones: [["Q1 2027", "Critical spares list agreed with Engineering", "late"]] },
+    { title: "Save R1.2m on tyres and fuel", kpi: "Procurement savings", target: "R1.2m", status: "amber", milestones: [["Q2 2027", "Tyre contract renegotiated", "planned"]] },
+    { title: "Buy local and from B-BBEE suppliers", kpi: "Preferential procurement", target: "70%", status: "green", milestones: [["Q1 2027", "Local supplier day", "done"]] },
+  ] },
+  { module: "safety", goal: "Everyone home unharmed, every day", serves: ["g6"], priorities: [
+    { title: "Leading safety work every shift", kpi: "Task observations", target: "20 a week", status: "amber", milestones: [["Q1 2027", "Observation app on every supervisor's phone", "on_track"]] },
+    { title: "Close every near miss within 7 days", kpi: "Near misses closed in 7 days", target: "100%", status: "amber", milestones: [["Q1 2027", "Near-miss review in daily RAP", "done"]] },
+    { title: "Critical controls checked", kpi: "Critical-control checks", target: "100%", status: "green", milestones: [["Q2 2027", "Fatal-risk protocols audited", "planned"]] },
+  ] },
+  { module: "people", goal: "The right skilled people, and they stay", serves: ["g7"], priorities: [
+    { title: "Certify every operator", kpi: "Operators certified", target: "100%", status: "amber", milestones: [["Q1 2027", "Night-shift relief pool trained", "late"]] },
+    { title: "Keep good people", kpi: "Staff turnover", target: "Under 8%", status: "red", milestones: [["Q2 2027", "Stay interviews for all supervisors", "planned"]] },
+    { title: "Successors for critical roles", kpi: "Critical roles with a successor", target: "80%", status: "amber", milestones: [["Q3 2027", "Succession plan approved", "planned"]] },
+  ] },
+  { module: "esg", goal: "Keep our licence to operate", serves: ["g9"], priorities: [
+    { title: "Cut diesel emissions per tonne", kpi: "kg CO2e per tonne", target: "2.1", status: "amber", milestones: [["Q2 2027", "Idle-time limits on all trucks", "planned"]] },
+    { title: "Keep community commitments", kpi: "SLP projects on schedule", target: "4 of 4", status: "amber", milestones: [["Q1 2027", "Community forum held", "done"]] },
+    { title: "Reach B-BBEE Level 2", kpi: "B-BBEE level", target: "Level 2", status: "amber", milestones: [["Q4 2027", "Verification audit", "planned"]] },
+  ] },
+  { module: "legal", goal: "Always compliant, no surprises", serves: ["g10"], priorities: [
+    { title: "Every licence and permit current", kpi: "Compliance obligations met", target: "100%", status: "amber", milestones: [["Q1 2027", "Water use licence renewal lodged", "on_track"]] },
+    { title: "No contract expires unnoticed", kpi: "Expiring in 90 days, unplanned", target: "0", status: "amber", milestones: [["Q1 2027", "Contract register with alerts", "done"]] },
+    { title: "Close legal matters within 90 days", kpi: "Open legal matters", target: "2 or fewer", status: "red", milestones: [["Q2 2027", "Two oldest matters settled", "planned"]] },
+  ] },
+  { module: "it", goal: "Reliable data and secure systems", serves: ["g10"], priorities: [
+    { title: "Shift data in by 08:00", kpi: "Data captured by 08:00", target: "98%", status: "amber", milestones: [["Q1 2027", "Tablet capture at both pits", "on_track"]] },
+    { title: "Core systems always up", kpi: "Core system uptime", target: "99.5%", status: "amber", milestones: [["Q2 2027", "Backup link to site office", "planned"]] },
+    { title: "Everyone security-trained", kpi: "Staff with security training", target: "100%", status: "red", milestones: [["Q1 2027", "Phishing training for all office staff", "late"]] },
+  ] },
+  { module: "finance", goal: "Healthy margin and strong cash", serves: ["g8", "g11"], priorities: [
+    { title: "Cost per tonne at R37.50", kpi: "Cost per tonne", target: "R37.50", status: "red", milestones: [["Q1 2027", "Cost per tonne by pit, weekly", "on_track"]] },
+    { title: "Get paid in 30 days", kpi: "Debtors days", target: "30", status: "red", milestones: [["Q1 2027", "Payment-terms plan agreed with client", "late"]] },
+    { title: "Six weeks of cash cover", kpi: "Cash cover", target: "6 weeks", status: "amber", milestones: [["Q3 2027", "Overdraft facility renewed", "planned"]] },
+  ] },
+];
+// Functions whose strategy has already been pushed into their own MOS in the sample.
+export const PUSHED_DEFAULT = ["production", "engineering", "safety"];
+
 export const STRATEGY_MAP = [
   { row: "Financial", items: ["Grow revenue to R500m", "Margin back to 16%", "Collect within 30 days"] },
   { row: "Growth and client", items: ["Renew the contract in 2028", "Win a second client", "Enter construction by 2030"] },
@@ -137,13 +214,48 @@ export const SYSTEMS = [
 ];
 
 // ─── Health and risk ──────────────────────────────────────────────────────────
+// Health by area, each owned by a function. "data": live (connected), partly (some manual), pending (not connected yet).
+export const HEALTH_CATS = [
+  { area: "Finance", module: "finance", base: 63, now: 70, data: "live", risk: "Medium",
+    sections: [["Profit and costs", 68], ["Cash and liquidity", 62], ["Balance sheet", 78], ["Debt service", 74]],
+    why: "Margin is up 2.4 points since July, but debtors at 45 days hold cash back.", how: "Margin, cost per tonne, debtors days, cash cover and loan covenants from the ledger." },
+  { area: "Client", module: "commercial", base: 74, now: 79, data: "live", risk: "Medium",
+    sections: [["SLA delivery", 80], ["Revenue concentration", 45], ["Order book", 88], ["Claims recovered", 85]],
+    why: "SLAs and claims improved; one client still brings 100% of revenue.", how: "SLA scorecard, order book months, claims raised and share of revenue from the biggest client." },
+  { area: "Production", module: "production", base: 60, now: 68, data: "live", risk: "High",
+    sections: [["Tonnes vs plan", 64], ["Loads per hour", 70], ["Shift handover", 72]],
+    why: "Tonnes are still 7% short, mostly on night shift.", how: "Weighbridge tonnes against plan, truck cycles and shift reports." },
+  { area: "Fleet", module: "engineering", base: 55, now: 64, data: "live", risk: "High",
+    sections: [["Availability", 72], ["Reliability (MTBF)", 58], ["PM adherence", 80], ["Fuel efficiency", 55]],
+    why: "Availability is up 4 points, but HT-07 keeps failing and fuel burn is high.", how: "Telematics hours, downtime codes, work orders and fuel issues." },
+  { area: "Supply", module: "supply", base: 57, now: 62, data: "partly", risk: "Medium",
+    sections: [["Critical spares", 48], ["Supplier delivery", 70], ["Savings", 66]],
+    why: "Stock-outs of critical spares are the main drag; stores counts are still manual.", how: "Stores register (manual count weekly), purchase orders and supplier deliveries." },
+  { area: "Safety", module: "safety", base: 84, now: 88, data: "live", risk: "Low",
+    sections: [["Lagging (LTIs)", 100], ["Leading work", 82], ["Near-miss close-out", 80]],
+    why: "No LTIs, and leading safety work is mostly done.", how: "Incident register, task observations and near-miss close-out." },
+  { area: "People", module: "people", base: 70, now: 74, data: "live", risk: "Medium",
+    sections: [["Capacity", 70], ["Capability and training", 78], ["Stability", 66], ["Productivity", 80]],
+    why: "Training is up, but turnover at 11% and six vacancies stretch night shift.", how: "Payroll, training records, absenteeism and vacancies." },
+  { area: "ESG", module: "esg", base: 61, now: 66, data: "partly", risk: "Medium",
+    sections: [["Environment", 64], ["Social", 70], ["B-BBEE", 62]],
+    why: "Community commitments are on track; emissions per tonne still above target.", how: "Fuel-based emissions, water use, SLP projects and the B-BBEE scorecard (entered quarterly)." },
+  { area: "Governance", module: "legal", base: 58, now: 66, data: "live", risk: "Medium",
+    sections: [["Compliance obligations", 74], ["Action discipline", 58], ["Board and RAP rhythm", 70]],
+    why: "RAPs run on time, but actions slip and four permits expire within 90 days.", how: "Obligations register, action closure with evidence and meeting attendance." },
+  { area: "IT and data", module: "it", base: null, now: null, data: "pending", risk: "Not assessed",
+    sections: [["Data on time", null], ["Uptime", null], ["Security", null]],
+    why: "Not scored yet: connect the system monitoring feed to start.", how: "System uptime, data capture times and security training, once connected." },
+];
 export const HEALTH = {
   score: 72, baseline: 61, band: "Watch", coverage: 78, confidence: "Medium",
-  areas: [
-    { area: "Safety", score: 88 }, { area: "Production", score: 68 }, { area: "Fleet", score: 64 },
-    { area: "Finance", score: 70 }, { area: "People", score: 74 }, { area: "Client", score: 79 }, { area: "Governance", score: 66 },
-  ],
+  areas: HEALTH_CATS.filter((c) => c.now != null).map((c) => ({ area: c.area, score: c.now })),
   trend: [{ m: "Jul", s: 61 }, { m: "Aug", s: 63 }, { m: "Sep", s: 66 }, { m: "Oct", s: 69 }, { m: "Nov", s: 70 }, { m: "Dec", s: 72 }],
+  // Monthly score by area since the baseline, for the heat map.
+  history: {
+    Finance: [63, 64, 66, 67, 69, 70], Client: [74, 75, 76, 77, 78, 79], Production: [60, 61, 64, 66, 66, 68], Fleet: [55, 57, 58, 61, 62, 64],
+    Supply: [57, 56, 58, 60, 61, 62], Safety: [84, 85, 86, 86, 87, 88], People: [70, 70, 71, 72, 73, 74], ESG: [61, 62, 63, 64, 65, 66], Governance: [58, 60, 61, 63, 64, 66],
+  },
 };
 export const RISK_AREAS = [
   { id: "business", label: "Business (external)", color: "#3E2723" },
@@ -578,17 +690,19 @@ export const MONTHLY_MARGIN = [
 
 // ─── Benchmarks ───────────────────────────────────────────────────────────────
 // Every benchmark carries its type, source and date. Preview values are samples, not published figures.
+// "Your best" always says which period it is: best shift, day, week, month or year.
+export const benchName = (b) => (b.type === "best" ? `Best ${b.period || "month"}${b.date ? ` (${b.date})` : ""}` : BENCHMARK_TYPES[b.type].label);
 export const BENCHMARK_TYPES = {
   oem: { label: "OEM", color: "#2A8077", dash: "2 3", detail: "Equipment maker's rated figure for the model and duty" },
   market: { label: "Market", color: "#5E5A8C", dash: "8 4", detail: "Median of anonymised peers on BIG Marketplace" },
-  best: { label: "Your best", color: "#7E4F7A", dash: "1 4", detail: "Your own best sustained period" },
+  best: { label: "Your best", color: "#7E4F7A", dash: "1 4", detail: "Your own best shift, day, week, month or year, named on every chart" },
   industry: { label: "Industry", color: "#B0683A", dash: "6 3", detail: "Published industry or association figure" },
 };
 export const BENCHMARKS = {
   fuel_lph: [
     { type: "oem", value: 46, source: "Cat 777G performance handbook, medium load factor", date: "2026" },
     { type: "market", value: 51, source: "11 contract miners with 90 to 100 t rigid haulers", date: "Nov 2026" },
-    { type: "best", value: 49, source: "Best month", date: "Aug 2026" },
+    { type: "best", period: "month", value: 49, source: "Best month, fleet average", date: "Aug 2026" },
   ],
   availability: [
     { type: "oem", value: 90, source: "OEM availability guideline for a maintained rigid hauler fleet", date: "2026" },
@@ -601,17 +715,17 @@ export const BENCHMARKS = {
   ],
   cost_t: [{ type: "market", value: 39.5, source: "Coal load-and-haul contracts on BIG Marketplace", date: "Q3 2026" }],
   health: [{ type: "market", value: 64, source: "Median health score of 38 mining SMEs on BIG Marketplace", date: "Nov 2026" }],
-  tonnes_week: [{ type: "best", value: 193, source: "Best week, W47", date: "Nov 2026" }],
-  savings_month: [{ type: "best", value: 160, source: "Best month", date: "Oct 2026" }],
+  tonnes_week: [{ type: "best", period: "week", value: 193, source: "Best week, W47", date: "Nov 2026" }],
+  savings_month: [{ type: "best", period: "month", value: 160, source: "Best month", date: "Oct 2026" }],
   turnover: [{ type: "market", value: 9, source: "Mining SMEs on BIG Marketplace", date: "Nov 2026" }],
   debtors: [{ type: "market", value: 52, source: "Mining service SMEs on BIG Marketplace", date: "Q3 2026" }],
   ltis: [{ type: "industry", value: 0, source: "Zero harm is the industry standard", date: "" }],
 };
-export const HEALTH_PEERS = { Safety: 80, Production: 66, Fleet: 67, Finance: 65, People: 68, Client: 72, Governance: 58 };
+export const HEALTH_PEERS = { Finance: 65, Client: 72, Production: 66, Fleet: 67, Supply: 60, Safety: 80, People: 68, ESG: 62, Governance: 58 };
 export const BENCHMARK_SOURCES = [
   { name: "OEM performance handbooks", type: "oem", covers: "Fuel burn, availability, payload, cycle times by model", refresh: "When the model or duty changes", status: "Sample" },
   { name: "BIG Marketplace peer group", type: "market", covers: "Anonymised medians from companies in the same sector and size band", refresh: "Monthly, once 5 or more peers report", status: "Sample" },
-  { name: "Your own history", type: "best", covers: "Your best sustained period for each KPI", refresh: "Automatic", status: "Live" },
+  { name: "Your own history", type: "best", covers: "Your best shift, day, week, month or year for each KPI, and when it was", refresh: "Automatic", status: "Live" },
   { name: "Industry reports", type: "industry", covers: "Annual reports, Minerals Council and association figures", refresh: "Yearly", status: "Sample" },
 ];
 
@@ -645,8 +759,8 @@ export const DIAGNOSTIC = {
   piq: {
     score: 61,
     areas: [
-      { area: "Safety", base: 84 }, { area: "Production", base: 60 }, { area: "Fleet", base: 55 }, { area: "Finance", base: 63 },
-      { area: "People", base: 70 }, { area: "Client", base: 74 }, { area: "Governance", base: 58 },
+      { area: "Finance", base: 63 }, { area: "Client", base: 74 }, { area: "Production", base: 60 }, { area: "Fleet", base: 55 },
+      { area: "Supply", base: 57 }, { area: "Safety", base: 84 }, { area: "People", base: 70 }, { area: "ESG", base: 61 }, { area: "Governance", base: 58 },
     ],
   },
   questions: [

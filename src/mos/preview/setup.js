@@ -7,7 +7,7 @@ import { CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download
 import { T, Card, Grid, Pill, ModuleTag, Progress, Icon, BuildsOn, th, td } from "./ui";
 import {
   SETUP, SETUP_STEPS, COMPANY, SITES, CONTRACT, DOWNTIME_CODES, EQUIPMENT_GROUPS, ASSETS, SHIFT_PATTERN, ROLES,
-  MEETING_SETUP, SEVEN_PS, DATA_SOURCES, moduleById, BENCHMARKS, BENCHMARK_TYPES, BENCHMARK_SOURCES, KPIS,
+  MEETING_SETUP, SEVEN_PS, DATA_SOURCES, moduleById, BENCHMARKS, BENCHMARK_TYPES, benchName, BENCHMARK_SOURCES, KPIS,
 } from "./data";
 import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
 import KpiSetupPage from "./kpiSetup";
@@ -359,7 +359,7 @@ function BenchmarksPage() {
             return (
               <tr key={r.key + r.type + r.source}>
                 <td style={{ ...td, fontWeight: 600, color: T.ink }}>{r.kpi ? r.kpi.label : ({ health: "Company health score", tonnes_week: "Tonnes a week (thousand)", savings_month: "Procurement savings a month (R thousand)" }[r.key] || r.key)}</td>
-                <td style={td}><Pill color={bt.color} bg={`${bt.color}1A`}>{bt.label}</Pill></td>
+                <td style={td}><Pill color={bt.color} bg={`${bt.color}1A`}>{benchName(r)}</Pill></td>
                 <td style={{ ...td, fontWeight: 700, color: T.ink }}>{r.value}{r.kpi && r.kpi.unit ? ` ${r.kpi.unit}` : ""}</td>
                 <td style={td}>{r.source}</td>
                 <td style={td}>{r.date || "Ongoing"}</td>

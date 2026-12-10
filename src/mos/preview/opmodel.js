@@ -33,14 +33,65 @@ const CANVAS = [
   { key: "rhythm", title: "How we run it", icon: Clock3, items: ["Two 12-hour shifts, 4 crews", "Tiered RAPs: shift to board", "Monthly client meeting"] },
 ];
 
+// Best-practice elements of a business model, drawn from the Business Model Canvas, the four-box model
+// (customer value, profit formula, key resources, key processes), the Operating Model Canvas, Porter's
+// competitive advantage and the Lean Canvas, and where each one lives in Growth Suite.
+const ELEMENTS = [
+  ["Customer segments", "Business Model Canvas", "customers", "done"],
+  ["Value proposition", "Canvas, four-box model", "customers", "done"],
+  ["Channels: how we win work", "Business Model Canvas", "customers", "done"],
+  ["Customer relationships and contracts", "Business Model Canvas", "customers", "done"],
+  ["Competitive advantage and competitors", "Porter, Lean Canvas", "customers", "partly"],
+  ["Revenue streams and pricing", "Canvas, four-box model", "revenue", "done"],
+  ["Cost structure", "Business Model Canvas", "cost", "done"],
+  ["Profit formula and unit economics", "Four-box model", "cost", "done"],
+  ["Key activities and value chain", "Canvas, Porter", "chain", "done"],
+  ["Key resources: fleet, people, data", "Canvas, four-box model", "assets", "done"],
+  ["Capabilities: what we must be good at", "Four-box model, Operating Model Canvas", "partners", "done"],
+  ["Key partners and suppliers", "Business Model Canvas", "partners", "done"],
+  ["Organisation and roles", "Operating Model Canvas", "org", "done"],
+  ["Locations and sites", "Operating Model Canvas", "structure", "done"],
+  ["Information and systems", "Operating Model Canvas", "assets", "done"],
+  ["Management system (the MOS)", "Operating Model Canvas", "mos", "done"],
+  ["Licence to operate and regulation", "Mining practice, ESG", "partners", "partly"],
+  ["Capital and funding structure", "Finance practice", "funding", "partly"],
+  ["Key risks and assumptions", "Lean Canvas", "risk", "done"],
+  ["Growth options and scalability", "Strategy practice", "strategy", "partly"],
+];
+const SEGMENTS = [
+  { seg: "Coal miners needing load and haul", who: "Inyanga Coal (current, 100% of revenue)", need: "Planned tonnes every month at a predictable rate", promise: "Planned tonnes, 85%+ availability, zero harm, shift report by 08:00", win: "Tender, then renewal on performance", rel: "5-year contract; monthly client meeting; SLA scorecard", share: 100 },
+  { seg: "Second coal client", who: "Two mid-tier miners in Mpumalanga (target)", need: "A contractor who can start fast and report well", promise: "Mobilise in 6 weeks with MOS reporting from day one", win: "Invited tenders; referrals from Inyanga", rel: "Target: 3- to 5-year contract", share: 0 },
+  { seg: "Construction earthworks", who: "Road and dam contractors (target, 2030)", need: "Bulk earthmoving on fixed programmes", promise: "Fleet and operators on short notice", win: "Subcontract tenders", rel: "Project-based", share: 0 },
+];
+const COMPETITORS = [
+  ["Large listed contract miners", "Scale, balance sheet", "Higher overheads; less flexible on small pits"],
+  ["Other local SME contractors", "Price, local presence", "Weaker reporting and safety systems"],
+  ["Owner-operated fleets (client in-house)", "Control", "Capital tied up; fleet management burden"],
+];
+const PARTNERS = [
+  ["Equipment dealer (Cat, Komatsu)", "Parts, support, warranty", "High", "Single dealer for the Cat fleet"],
+  ["Fuel supplier", "Diesel on site every second day", "High", "No backup supplier contracted"],
+  ["Explosives supplier", "Product and blasting services", "High", "Licensed suppliers are few"],
+  ["Tyre supplier", "Tyres and tyre management", "Medium", "14-week lead time"],
+  ["Bank", "Fleet finance and overdraft", "High", "Covenants on debt service cover"],
+  ["Training provider", "Operator certification", "Medium", "MQA-accredited provider needed"],
+];
+const CAPABILITIES = [
+  ["Run a reliable fleet", 3, 4], ["Plan and hit tonnes every week", 3, 4], ["Keep people safe", 4, 4], ["Measure and claim every hour", 2, 4],
+  ["Win and mobilise new contracts", 2, 3], ["Develop operators and supervisors", 3, 4],
+];
+
 const VIEWS = [
   { id: "canvas", label: "Overview" },
+  { id: "customers", label: "Customers, value and competition" },
   { id: "revenue", label: "How we earn" },
   { id: "cost", label: "Cost structure" },
   { id: "chain", label: "Value chain" },
   { id: "structure", label: "Site structure" },
   { id: "org", label: "Org chart" },
   { id: "assets", label: "Assets and systems" },
+  { id: "partners", label: "Partners and capabilities" },
+  { id: "check", label: "Best-practice check" },
 ];
 const axis = { tick: { fontSize: 11, fill: T.muted }, axisLine: false, tickLine: false };
 const tip = { contentStyle: { borderRadius: 10, border: `1px solid ${T.line}`, fontSize: 12 }, cursor: { fill: "rgba(62,39,35,0.04)" } };
@@ -50,7 +101,7 @@ function Canvas() {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <section style={{ background: T.shale, color: "#fff", borderRadius: 14, padding: "16px 20px", fontSize: 14, lineHeight: 1.55 }}>
-        <strong>What the operating model is for.</strong> It shows how the strategy is delivered day to day: who we serve and what we promise them, how we earn,
+        <strong>What the business model is for.</strong> It shows how the strategy is delivered day to day: who we serve and what we promise them, how we earn,
         what it costs, how the work gets done, and what we need to do it. Every KPI, plan and RAP in the MOS hangs off this picture.
       </section>
       <Grid min={240} gap={12}>
@@ -190,6 +241,93 @@ function AssetsAndSystems() {
   );
 }
 
+function Customers() {
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <Card title="Who we serve, what we promise and how we win" aside="Customer segments, value proposition, channels and relationships">
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead><tr>{["Segment", "Who", "What they need", "What we promise", "How we win the work", "Relationship", "Revenue"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+            <tbody>{SEGMENTS.map((r) => (
+              <tr key={r.seg}>
+                <td style={{ ...td, fontWeight: 700, color: T.ink }}>{r.seg}</td><td style={td}>{r.who}</td><td style={td}>{r.need}</td><td style={td}>{r.promise}</td><td style={td}>{r.win}</td><td style={td}>{r.rel}</td>
+                <td style={{ ...td, fontWeight: 700, color: r.share ? T.ink : T.muted }}>{r.share ? `${r.share}%` : "Target"}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+        <Note>One client brings all the revenue today: the biggest single risk in the business model. The second-client segment is where the strategy points.</Note>
+      </Card>
+      <Card title="Competitive position" aside="Why clients choose us, and who else they could choose">
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 1fr) minmax(0, 2fr)", gap: 16 }}>
+          <div style={{ background: T.shale, color: "#fff", borderRadius: 12, padding: 14 }}>
+            <div style={{ fontSize: 12, color: "#D7CCC8" }}>Our edge</div>
+            <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 13, lineHeight: 1.7 }}>
+              <li>Local, flexible and quick to mobilise</li><li>MOS reporting the client can see daily</li><li>Safety record: no LTIs in 18 months</li>
+            </ul>
+            <div style={{ fontSize: 12, color: "#FFCCBC", marginTop: 10 }}>Still to prove: cost per tonne below larger rivals.</div>
+          </div>
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead><tr>{["Alternative", "Their strength", "Their weakness"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+              <tbody>{COMPETITORS.map(([a, b, c]) => <tr key={a}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{a}</td><td style={td}>{b}</td><td style={td}>{c}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function Partners() {
+  const dep = { High: [T.bad, T.badSoft], Medium: [T.warn, T.warnSoft], Low: [T.good, T.goodSoft] };
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <Card title="Key partners and suppliers" aside="Who we depend on, and how much">
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead><tr>{["Partner", "What they give us", "Dependency", "Watch-out"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+            <tbody>{PARTNERS.map(([a, b, c, d]) => <tr key={a}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{a}</td><td style={td}>{b}</td><td style={td}><Pill color={dep[c][0]} bg={dep[c][1]}>{c}</Pill></td><td style={td}>{d}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </Card>
+      <Card title="Capabilities: what we must be good at" aside="Maturity 1 to 5: now and where the strategy needs us">
+        {CAPABILITIES.map(([c, now, need]) => (
+          <div key={c} style={{ display: "grid", gridTemplateColumns: "minmax(180px, 1fr) 2fr 80px", gap: 12, alignItems: "center", padding: "7px 0", borderBottom: `1px solid ${T.line}` }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: T.ink }}>{c}</span>
+            <div style={{ display: "flex", gap: 4 }}>{[1, 2, 3, 4, 5].map((n) => <span key={n} style={{ flex: 1, height: 12, borderRadius: 3, background: n <= now ? "#2A8077" : n <= need ? "#2A807733" : "#EEEEEE", outline: n === need ? `2px solid ${T.ink}` : "none" }} />)}</div>
+            <span style={{ fontSize: 12, color: now < need ? T.bad : T.good, fontWeight: 700, textAlign: "right" }}>{now < need ? `${need - now} to go` : "There"}</span>
+          </div>
+        ))}
+        <Note>Filled is today; pale is the level the strategy needs; the outlined block is the target. Gaps become Academy courses and improvement ideas.</Note>
+      </Card>
+    </div>
+  );
+}
+
+function Checklist({ setView, go }) {
+  const tone = { done: ["Captured", T.good, T.goodSoft], partly: ["Partly", T.warn, T.warnSoft], missing: ["Missing", T.bad, T.badSoft] };
+  const open = (where) => {
+    if (where === "mos") go("/mos/forecast"); else if (where === "funding") go("/mos/fundability"); else if (where === "risk") go("/mos/risk"); else if (where === "strategy") go("/mos/strategy"); else setView(where);
+  };
+  const done = ELEMENTS.filter((e) => e[3] === "done").length;
+  return (
+    <Card title="Is anything missing from our business model?" aside={`${done} of ${ELEMENTS.length} elements fully captured`}>
+      <div style={{ fontSize: 13, color: T.body, lineHeight: 1.55, marginBottom: 12 }}>
+        Growth Suite does not use the Business Model Canvas as a form to fill in. It keeps the elements that best practice agrees on, from the canvas, the four-box model, the Operating Model Canvas, Porter and the Lean Canvas, and puts each where it is used: in the business model views, the MOS, risk or fundability.
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 8 }}>
+        {ELEMENTS.map(([name, source, where, st]) => (
+          <button key={name} onClick={() => open(where)} style={{ all: "unset", cursor: "pointer", border: `1px solid ${T.line}`, borderLeft: `4px solid ${tone[st][1]}`, borderRadius: 10, padding: "9px 12px", display: "grid", gap: 3, background: "#fff" }}>
+            <span style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><strong style={{ fontSize: 13, color: T.ink }}>{name}</strong><Pill color={tone[st][1]} bg={tone[st][2]}>{tone[st][0]}</Pill></span>
+            <span style={{ fontSize: 12, color: T.muted }}>From: {source}</span>
+          </button>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
 export default function OperatingModelPage({ go }) {
   const [view, setView] = useState("canvas");
   return (
@@ -203,6 +341,9 @@ export default function OperatingModelPage({ go }) {
       {view === "structure" && <Card title="Site structure" aside="Company, sites, pits and areas"><DiagramTree initial={STRUCTURE_NODES} note="Change the structure under Setup, Company and sites." /></Card>}
       {view === "org" && <Card title="Org chart" aside="Who leads each module, with crews and teams"><DiagramTree initial={ORG_NODES} note="Change reporting lines under Setup, People and roles." /></Card>}
       {view === "assets" && <AssetsAndSystems />}
+      {view === "customers" && <Customers />}
+      {view === "partners" && <Partners />}
+      {view === "check" && <Checklist setView={setView} go={go} />}
     </div>
   );
 }

@@ -7,13 +7,13 @@ import React from "react";
 import {
   Compass, HeartPulse, Gauge, TrendingUp, GraduationCap, Truck, Wrench, ShieldCheck, Users, Coins,
   Handshake, Package, Pickaxe, Drill, Construction, Car, Building2, ArrowUpRight, ArrowDownRight, Minus,
-  CircleCheck, CircleDashed, Circle, TriangleAlert, ExternalLink, Settings, Leaf, Scale, Server,
+  CircleCheck, CircleDashed, Circle, TriangleAlert, ExternalLink, Settings, Leaf, Scale, Server, LayoutGrid, ListChecks,
 } from "lucide-react";
-import { BENCHMARKS, BENCHMARK_TYPES } from "./data";
+import { BENCHMARKS, benchName } from "./data";
 
 export const T = {
   // Brand: chocolate browns, cream-white, neutral greys and near-black. No beige.
-  ink: "#1C1C1C", body: "#424242", muted: "#757575", line: "#E4E4E4", canvas: "#FFFFFF", card: "#FFFFFF",
+  ink: "#1C1C1C", body: "#424242", muted: "#757575", line: "#E4E4E4", canvas: "#F3F3F3", card: "#FFFFFF",
   brand: "#5D4037", hivis: "#9E9E9E", hivisSoft: "#F5F5F5", cream: "#FCFBF8", creamDeep: "#F1F1F1",
   good: "#2E7D5B", goodSoft: "#E6F3EC", bad: "#C2352B", badSoft: "#FBE9E7", warn: "#B86E00", warnSoft: "#FFF1DC",
   shale: "#3E2723", shale2: "#5D4037",
@@ -32,7 +32,7 @@ export const tint = (hex, a = "1A") => `${hex}${a}`;
 export const ICONS = {
   compass: Compass, heart: HeartPulse, gauge: Gauge, trending: TrendingUp, cap: GraduationCap,
   truck: Truck, wrench: Wrench, shield: ShieldCheck, users: Users, coins: Coins, handshake: Handshake, package: Package,
-  excavator: Pickaxe, drill: Drill, dozer: Construction, ldv: Car, building: Building2, settings: Settings, leaf: Leaf, scale: Scale, server: Server,
+  excavator: Pickaxe, drill: Drill, dozer: Construction, ldv: Car, building: Building2, settings: Settings, leaf: Leaf, scale: Scale, server: Server, grid: LayoutGrid, list: ListChecks,
 };
 export const Icon = ({ name, size = 18, color, strokeWidth = 2 }) => {
   const C = ICONS[name] || Circle;
@@ -63,15 +63,52 @@ export const rands = (v) => (v >= 1e6 ? `R${(v / 1e6).toFixed(1)}m` : `R${Math.r
 
 export function Card({ title, aside, children, style, pad = 18 }) {
   return (
-    <section style={{ background: T.card, border: `1px solid ${T.line}`, borderRadius: 14, padding: pad, boxShadow: "0 1px 2px rgba(62,39,35,0.04)", minWidth: 0, ...style }}>
+    <section style={{ background: T.card, border: `1px solid ${T.line}`, borderRadius: 14, boxShadow: "0 1px 3px rgba(28,28,28,0.07)", minWidth: 0, overflow: "hidden", ...style }}>
       {(title || aside) && (
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, marginBottom: 14 }}>
-          {title && <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: T.ink }}>{title}</h3>}
-          {aside && <div style={{ fontSize: 12, color: T.muted }}>{aside}</div>}
-        </div>
+        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: `11px ${pad}px`, background: "#F7F7F7", borderBottom: `1px solid ${T.line}` }}>
+          {title && <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: T.shale, display: "flex", alignItems: "center", gap: 9 }}>
+            <span aria-hidden="true" style={{ width: 4, height: 17, borderRadius: 2, background: T.brand, flexShrink: 0 }} />{title}</h3>}
+          {aside && <div style={{ fontSize: 12, color: T.muted, textAlign: "right" }}>{aside}</div>}
+        </header>
       )}
-      {children}
+      <div style={{ padding: pad }}>{children}</div>
     </section>
+  );
+}
+
+/** KPI card (stat tile): one number that matters, with its context, trend and a link to the detail. */
+export function StatCard({ icon: I, color = T.brand, label, value, unit, delta, good, spark, onClick }) {
+  const tone = good === true ? [T.good, T.goodSoft] : good === false ? [T.bad, T.badSoft] : [T.body, "#F0F0F0"];
+  return (
+    <button onClick={onClick} disabled={!onClick} style={{ all: "unset", cursor: onClick ? "pointer" : "default", display: "grid", gap: 8, background: "#fff", border: `1px solid ${T.line}`, borderRadius: 14, padding: "14px 16px", boxShadow: "0 1px 3px rgba(28,28,28,0.07)", position: "relative", overflow: "hidden" }}>
+      <span aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 4, background: color }} />
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        {I && <span style={{ width: 34, height: 34, borderRadius: 10, background: `${color}1F`, display: "grid", placeItems: "center", flexShrink: 0 }}><I size={18} color={color} aria-hidden="true" /></span>}
+        <span style={{ fontSize: 13, fontWeight: 700, color: T.body, lineHeight: 1.25 }}>{label}</span>
+      </div>
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 8 }}>
+        <div style={{ whiteSpace: "nowrap" }}>
+          <span style={{ fontSize: 30, fontWeight: 800, color: T.ink, letterSpacing: -0.6, fontVariantNumeric: "tabular-nums" }}>{value}</span>
+          {unit && <span style={{ fontSize: 12, color: T.muted, marginLeft: 5 }}>{unit}</span>}
+        </div>
+        {spark && <Sparkline data={spark} color={color} width={70} height={26} />}
+      </div>
+      {delta && <span style={{ justifySelf: "start", fontSize: 12, fontWeight: 600, color: tone[0], background: tone[1], borderRadius: 999, padding: "3px 9px" }}>{delta}</span>}
+    </button>
+  );
+}
+
+/** Full-width band that opens a group of sections on a long page. */
+export function Banner({ title, sub, icon, color = T.shale, aside }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 12, background: color, color: "#fff", borderRadius: 12, padding: "12px 18px", marginTop: 6 }}>
+      {icon && <span style={{ width: 32, height: 32, borderRadius: 9, background: "rgba(255,255,255,0.14)", display: "grid", placeItems: "center", flexShrink: 0 }}><Icon name={icon} size={17} color="#fff" /></span>}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, letterSpacing: -0.2 }}>{title}</h2>
+        {sub && <div style={{ fontSize: 13, color: "rgba(255,255,255,0.78)", marginTop: 2 }}>{sub}</div>}
+      </div>
+      {aside}
+    </div>
   );
 }
 
@@ -115,9 +152,9 @@ export function KpiCard({ k, onClick }) {
         <Sparkline data={k.spark} color={s.fg} width={72} height={22} />
       </div>
       {BENCHMARKS[k.id] && (
-        <div title={BENCHMARKS[k.id].map((b) => `${BENCHMARK_TYPES[b.type].label}: ${b.source}`).join("\n")}
+        <div title={BENCHMARKS[k.id].map((b) => `${benchName(b)}: ${b.source}`).join("\n")}
           style={{ display: "flex", flexWrap: "wrap", gap: "2px 10px", marginTop: 6, paddingTop: 6, borderTop: `1px dashed ${T.line}`, fontSize: 11, color: T.muted }}>
-          {BENCHMARKS[k.id].map((b) => <span key={b.type} style={{ whiteSpace: "nowrap" }}>{BENCHMARK_TYPES[b.type].label} <strong style={{ color: T.body }}>{fmt(b.value, k.unit)}</strong></span>)}
+          {BENCHMARKS[k.id].map((b) => <span key={b.type} style={{ whiteSpace: "nowrap" }}>{benchName(b)} <strong style={{ color: T.body }}>{fmt(b.value, k.unit)}</strong></span>)}
         </div>
       )}
     </div>

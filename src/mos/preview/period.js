@@ -8,13 +8,15 @@ import {
 } from "recharts";
 import { CalendarRange } from "lucide-react";
 import { T } from "./ui";
-import { BENCHMARKS, BENCHMARK_TYPES } from "./data";
+import { BENCHMARKS, BENCHMARK_TYPES, benchName } from "./data";
 
-export const PRESETS = ["This week", "This month", "This quarter", "Year to date", "Custom"];
+export const PRESETS = ["Today", "This week", "This month", "This quarter", "This year", "Year to date", "Last month", "Last quarter", "Last year", "Last 12 months", "Custom"];
 export const COMPARE = [
   { id: "none", label: "No comparison" },
   { id: "previous", label: "Previous period" },
   { id: "last_year", label: "Same period last year" },
+  { id: "budget", label: "Budget or plan" },
+  { id: "baseline", label: "Diagnostic baseline" },
 ];
 
 export function usePeriod() {
@@ -45,7 +47,7 @@ export function PeriodBar({ period, onChange }) {
   );
 }
 
-export const compareLabel = (c) => (c === "previous" ? "Previous period" : c === "last_year" ? "Last year" : null);
+export const compareLabel = (c) => ({ previous: "Previous period", last_year: "Last year", budget: "Budget", baseline: "Baseline" }[c] || null);
 
 const axis = { tick: { fontSize: 11, fill: T.muted }, axisLine: false, tickLine: false };
 // Legend text stays readable even when a series is pale (the forecast).
@@ -108,7 +110,7 @@ export function PlanActualChart({ rows, better = "up", unit = "", height = 260, 
             {showBench && benchLabels(benches).map((b) => {
               const bt = BENCHMARK_TYPES[b.type];
               return <ReferenceLine key={b.type} y={b.value} stroke={bt.color} strokeDasharray={bt.dash} strokeWidth={1.5} ifOverflow="extendDomain"
-                label={{ value: `${bt.label} ${b.value}${unit}`, position: "right", dy: b.dy, fontSize: 11, fontWeight: 600, fill: bt.color }} />;
+                label={{ value: `${benchName(b)}: ${b.value}${unit}`, position: "right", dy: b.dy, fontSize: 11, fontWeight: 600, fill: bt.color }} />;
             })}
           </ComposedChart>
         ) : (
@@ -139,7 +141,7 @@ export function BenchmarkNote({ items, unit = "" }) {
         return (
           <span key={b.type + b.source} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <svg width="18" height="6" aria-hidden="true"><line x1="0" y1="3" x2="18" y2="3" stroke={bt.color} strokeWidth="2" strokeDasharray={bt.dash} /></svg>
-            <strong style={{ color: T.body, fontWeight: 600 }}>{bt.label} {b.value}{unit}</strong> {b.source}{b.date ? `, ${b.date}` : ""}
+            <strong style={{ color: T.body, fontWeight: 600 }}>{benchName(b)}: {b.value}{unit}</strong> {b.source}{b.date ? `, ${b.date}` : ""}
           </span>
         );
       })}
