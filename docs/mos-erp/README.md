@@ -110,8 +110,11 @@ The pilot runs on the demo site as **Ocean Blue Mine**, a demo company standing 
 
 1. An admin creates `mos/{Ocean Blue Mine owner uid}` with `{ enabled: true, sectorPack: "mining", pilot: "Ocean Blue Mine" }`
    in the Firebase project the demo site uses.
-2. Signed in as the Ocean Blue Mine owner (or an admin), run `runGovernanceMigration(companyId)` once. It copies
-   meetings, instances and actions from `governanceCalendar/{uid}` and leaves the source unchanged.
-   Running it again does nothing.
+2. Signed in as the Ocean Blue Mine owner, open the Governance Calendar and click **Bring in new RAPs**
+   on the MOS pilot card (`syncGovernanceCalendar`). It copies meetings, meeting dates and actions that
+   are not yet in the MOS from `governanceCalendar/{uid}`, skips anything already there and leaves the
+   source unchanged. It is safe to run as often as needed; each run that adds something writes a
+   `migrations/gc_sync_<time>` record and an audit log entry. Changes to items already brought in
+   are not copied: during the pilot the calendar remains the place to edit them.
 3. After migration, link each action's `byWhomName` to a person (the Growth Suite stored names, not users).
    Actions that were Done before the MOS are kept as done with `legacyClosedWithoutEvidence: true`.
