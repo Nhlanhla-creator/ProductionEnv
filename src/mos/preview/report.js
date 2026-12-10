@@ -192,7 +192,7 @@ export function FunctionDashboard({ moduleId }) {
         </Card>
       </div>
       {DRILLS[moduleId] && (
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${DRILLS[moduleId].length}, minmax(0, 1fr))`, gap: 16 }}>
+        <div style={{ display: "grid", gap: 16 }}>
           {DRILLS[moduleId].map((m) => (
             <Card key={m} title={{ tonnes: "Production: drill down to the asset", downtime: "Downtime: drill down to the asset", availability: "Availability: drill down to the asset", spend: "Procurement spend: drill down to the asset" }[m]} aside="Select a bar to go a level deeper">
               <DrillChart metric={m} />

@@ -14,9 +14,10 @@ import { LayoutGrid, ChevronRight, Sparkles, Search, Settings } from "lucide-rea
 import { auth } from "../../firebaseConfig";
 import { getMosSwitch } from "../services/mosStore";
 import { T, Icon, PitIllustration } from "./ui";
-import { COMPANY, MODULES, moduleById, BUCKETS, bucketOfPath, PAGE_ALIAS } from "./data";
+import { COMPANY, MODULES, moduleById, BUCKETS, bucketOfPath, PAGE_ALIAS, SCOPES } from "./data";
+import { ScopeContext } from "./drill";
 import { PAGES } from "./pages";
-import { SetupArea, SETUP_PATHS } from "./setup";
+import { SetupArea, SETUP_PATHS, SetupProvider, useSetup } from "./setup";
 import { rememberMosPage } from "./MosReturnBar";
 import { ActionsProvider, AddActionButton } from "./actions";
 import { InsightPanel } from "./insights";
@@ -36,6 +37,7 @@ const ASK = {
   "/mos/forecast": ["Will we deliver the 2027 contract volume?", "Where are we short of capacity next quarter?", "What if the client asks for 10% more tonnes?"],
   "/mos/plan": ["Is next week's plan possible with the fleet we have?", "Which shifts are short of operators?", "Which services clash with the plan?"],
   "/mos/execute": ["Why are tonnes behind plan this week?", "Which machines cost us the most hours this month?", "How did night shift compare with day shift?"],
+  "/mos/kpis": ["Which KPIs have no target yet?", "Are our input and output KPIs balanced?", "Which KPIs come from the strategy?"],
   "/mos/review": ["Which actions have slipped twice?", "What will the board want to know on 21 January?", "Which red KPIs have no action?"],
   "/mos/report": ["How did margin compare with last year?", "Which KPIs got worse this month?", "Draft the monthly client report for me."],
   "/mos/improvement": ["Which ideas will pay back fastest?", "How much benefit have we banked this year?", "Which ideas are stuck at a gate?"],
@@ -91,7 +93,8 @@ function AskBar({ path, mod }) {
   );
 }
 
-function Header({ pilot, mod, pickModule, path }) {
+function Header({ pilot, mod, pickModule, path, scope, setScope }) {
+  const { structure } = useSetup();
   return (
     <header style={{ position: "relative", overflow: "hidden", borderRadius: 16, background: `linear-gradient(135deg, ${T.shale} 0%, ${T.shale2} 100%)`, color: "#fff", padding: "22px 24px 18px", marginBottom: 14 }}>
       <div style={{ position: "absolute", right: 0, bottom: 0, width: "46%", maxWidth: 520, opacity: 0.5, pointerEvents: "none" }}><PitIllustration /></div>
@@ -109,7 +112,16 @@ function Header({ pilot, mod, pickModule, path }) {
         </div>
       </div>
       <AskBar key={path + (mod ? mod.id : "")} path={path} mod={mod} />
-      <div style={{ position: "relative", display: "flex", gap: 6, flexWrap: "wrap", marginTop: 16 }} role="tablist" aria-label="View">
+      {structure !== "single" && (
+        <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 8, marginTop: 16 }}>
+          <label htmlFor="mos-where" style={{ fontSize: 12, fontWeight: 700, color: "#D7CCC8" }}>Where</label>
+          <select id="mos-where" value={scope} onChange={(e) => setScope(e.target.value)} style={{ background: "rgba(255,255,255,0.12)", color: "#fff", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 9, padding: "6px 10px", fontSize: 13, fontWeight: 600 }}>
+            {SCOPES.map((x) => <option key={x.id} value={x.id} style={{ color: T.ink }}>{x.label}</option>)}
+          </select>
+          <span style={{ fontSize: 12, color: "#D7CCC8" }}>Who</span>
+        </div>
+      )}
+      <div style={{ position: "relative", display: "flex", gap: 6, flexWrap: "wrap", marginTop: structure !== "single" ? 8 : 16 }} role="tablist" aria-label="View">
         <ViewChip active={!mod} onClick={() => pickModule(null)} label="Whole company" iconEl={<LayoutGrid size={14} aria-hidden="true" />} />
         {MODULES.map((m) => (
           <ViewChip key={m.id} active={mod?.id === m.id} onClick={() => pickModule(m.id)} label={m.short || m.label} iconEl={<Icon name={m.icon} size={14} />} dot={m.color} />
@@ -134,25 +146,26 @@ function ViewChip({ active, onClick, label, iconEl, dot }) {
 function BucketBar({ path, go }) {
   const current = bucketOfPath(path);
   const steps = BUCKETS.filter((b) => b.id !== "overview");
+  const STEP_COLORS = { setup: "#546E7A", overview: "#2A8077", strategy: "#B0683A", mos: "#2F7A8C", improvement: "#5F8A64", academy: "#7E4F7A" };
   const tile = (on, iconEl, label, step, onClick, key) => (
     <button key={key} onClick={onClick} aria-current={on ? "page" : undefined} style={{
       position: "relative", display: "flex", alignItems: "center", gap: 10, textAlign: "left", cursor: "pointer",
       background: on ? "#fff" : "transparent", border: `1px solid ${on ? T.line : "transparent"}`, borderRadius: 12, padding: "10px 12px",
       boxShadow: on ? "0 1px 3px rgba(28,28,28,0.08)" : "none",
     }}>
-      <span style={{ width: 34, height: 34, borderRadius: 9, flexShrink: 0, display: "grid", placeItems: "center", background: on ? T.shale : "#E8E8E8" }}>{iconEl(on)}</span>
+      <span style={{ width: 34, height: 34, borderRadius: 9, flexShrink: 0, display: "grid", placeItems: "center", background: on ? STEP_COLORS[key] : `${STEP_COLORS[key]}22` }}>{iconEl(on, STEP_COLORS[key])}</span>
       <span style={{ minWidth: 0 }}>
         {step && <span style={{ display: "block", fontSize: 11, color: T.muted }}>{step}</span>}
         <span style={{ display: "block", fontSize: 14, fontWeight: 700, color: T.ink, lineHeight: 1.2 }}>{label}</span>
       </span>
-      {on && <span style={{ position: "absolute", left: 12, right: 12, bottom: -1, height: 3, borderRadius: 3, background: T.brand }} />}
+      {on && <span style={{ position: "absolute", left: 12, right: 12, bottom: -1, height: 3, borderRadius: 3, background: STEP_COLORS[key] }} />}
     </button>
   );
   return (
-    <nav aria-label="Growth Suite sections" style={{ display: "grid", gridTemplateColumns: `minmax(130px, 0.8fr) repeat(${steps.length}, minmax(150px, 1fr)) minmax(100px, 0.6fr)`, gap: 8, overflowX: "auto", marginBottom: 12 }}>
-      {tile(current?.id === "overview", (on) => <LayoutGrid size={18} color={on ? "#fff" : T.body} aria-hidden="true" />, "Overview", null, () => go("/mos"), "overview")}
-      {steps.map((b, i) => tile(current?.id === b.id, (on) => <Icon name={b.icon} size={18} color={on ? "#fff" : T.body} />, b.label, `Step ${i + 1}`, () => go(b.pages[0].path), b.id))}
-      {tile(current?.id === "setup", (on) => <Settings size={18} color={on ? "#fff" : T.body} aria-hidden="true" />, "Setup", null, () => go("/mos/setup"), "setup")}
+    <nav aria-label="Growth Suite sections" style={{ display: "grid", gridTemplateColumns: `minmax(120px, 0.8fr) minmax(130px, 0.9fr) repeat(${steps.length}, minmax(150px, 1fr))`, gap: 8, overflowX: "auto", marginBottom: 12 }}>
+      {tile(current?.id === "setup", (on, c) => <Settings size={18} color={on ? "#fff" : c} aria-hidden="true" />, "Setup", "Start here", () => go("/mos/setup"), "setup")}
+      {tile(current?.id === "overview", (on, c) => <LayoutGrid size={18} color={on ? "#fff" : c} aria-hidden="true" />, "Overview", "Where we stand", () => go("/mos"), "overview")}
+      {steps.map((b, i) => tile(current?.id === b.id, (on, c) => <Icon name={b.icon} size={18} color={on ? "#fff" : c} />, b.label, `Step ${i + 1}`, () => go(b.pages[0].path), b.id))}
     </nav>
   );
 }
@@ -184,6 +197,7 @@ export default function MosPreview() {
   const location = useLocation();
   const navigate = useNavigate();
   const [access, setAccess] = useState({ loading: true, on: false, pilot: null });
+  const [scope, setScope] = useState("all");
 
   useEffect(() => {
     let alive = true;
@@ -229,12 +243,14 @@ export default function MosPreview() {
   return (
     <ActionsProvider>
     <StrategyProvider>
+    <SetupProvider>
+    <ScopeContext.Provider value={SCOPES.find((x) => x.id === scope)}>
     <div style={{ ...frame, padding: 14 }}>
-      <Header pilot={access.pilot} mod={mod} pickModule={pickModule} path={path} />
+      <Header pilot={access.pilot} mod={mod} pickModule={pickModule} path={path} scope={scope} setScope={setScope} />
       <BucketBar path={path} go={go} />
       <div style={{ margin: "4px 2px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
         <div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: T.shale }}>{moduleHome ? `${mod.label} at a glance` : `${bucket.label}${mod && !isSetup ? `: ${mod.label}` : ""}`}</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: T.shale }}>{moduleHome ? `${mod.label} at a glance` : `${bucket.label}${mod && !isSetup ? `: ${mod.label}` : ""}`}{!isSetup && scope !== "all" && <span style={{ fontSize: 14, fontWeight: 600, color: T.muted }}> · {SCOPES.find((x) => x.id === scope).label}</span>}</div>
           <div style={{ fontSize: 13, color: T.muted }}>{moduleHome ? "This function's MOS and how it connects to the others." : bucket.question}</div>
         </div>
         {!isSetup && <AddActionButton source={pageLabel} module={mod?.id} />}
@@ -243,6 +259,8 @@ export default function MosPreview() {
       {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel path={PAGE_ALIAS[path] || path} /></div>}
       {isSetup ? <SetupArea path={path} go={go} /> : <Page mod={mod} go={go} />}
     </div>
+    </ScopeContext.Provider>
+    </SetupProvider>
     </StrategyProvider>
     </ActionsProvider>
   );

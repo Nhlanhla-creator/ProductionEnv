@@ -61,6 +61,12 @@ export const INSIGHTS = {
     complications: ["Coal demand risk could cut volumes at the same time as finance costs rise.", "Seven risks are rising, two of them people risks."],
     recommendations: ["Diversify: the construction growth goal also reduces coal-demand risk.", "Fix truck reliability before the rain season.", "Start wage talks early to reduce strike risk."],
   },
+  "/mos/kpis": {
+    headline: "Most KPIs have targets, but people and IT lean on output measures with too few inputs.",
+    observations: ["Every function has KPIs from strategy, the business model, the sector pack or its own list.", "OEM benchmarks come straight from the asset register; bests are calculated from history."],
+    complications: ["Without enough input KPIs, RAPs see problems only after the result is missed."],
+    recommendations: ["Add one leading (input) KPI for People and for IT.", "Check every red KPI has an owner and a RAP where it is reviewed."],
+  },
   "/mos/forecast": {
     headline: "The year is achievable except in February and November, and haul trucks are short.",
     observations: ["Forecast is 98.7% of contract volume for the year.", "Haul trucks are 350 hours a month short of what the plan needs.", "The plan earns R3.62 a tonne; every R1 of extra cost per tonne takes 28% of the margin."],

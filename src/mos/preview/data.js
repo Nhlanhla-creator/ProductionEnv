@@ -57,6 +57,7 @@ export const BUCKETS = [
     ] },
   { id: "mos", label: "MOS", question: "Are we delivering, week by week and shift by shift?", icon: "gauge",
     pages: [
+      { path: "/mos/kpis", label: "KPIs and targets" },
       { path: "/mos/forecast", label: "Forecast" },
       { path: "/mos/plan", label: "Plan" },
       { path: "/mos/execute", label: "Execute" },
@@ -69,7 +70,7 @@ export const BUCKETS = [
     pages: [{ path: "/mos/academy", label: "Academy" }] },
 ];
 // Old addresses that now live inside another page. bucketOfPath also finds Setup (defined further down).
-export const PAGE_ALIAS = { "/mos/actions": "/mos/review" };
+export const PAGE_ALIAS = { "/mos/actions": "/mos/review", "/mos/meetings": "/mos/review", "/mos/setup/kpis": "/mos/kpis", "/mos/setup/meetings": "/mos/review", "/mos/setup/benchmarks": "/mos/kpis" };
 export const bucketOfPath = (path) => { const p = PAGE_ALIAS[path] || path; return [...BUCKETS, SETUP].find((b) => b.pages.some((x) => x.path === p)) || null; };
 
 // ─── Strategy ─────────────────────────────────────────────────────────────────
@@ -452,32 +453,99 @@ export const IDPS = [
 // ─── Setup ────────────────────────────────────────────────────────────────────
 // Not a step in the rhythm: done once at the start, then changed now and again.
 export const SETUP = {
-  id: "setup", label: "Setup", question: "Set the MOS up once, then change it when the business changes.", icon: "settings",
+  id: "setup", label: "Setup", question: "Start here: describe the business as it is today. Everything else in Growth Suite runs off this.", icon: "settings",
   pages: [
     { path: "/mos/setup", label: "Checklist" },
-    { path: "/mos/setup/company", label: "Company and sites" },
+    { path: "/mos/setup/sector-pack", label: "1. Sector pack" },
+    { path: "/mos/setup/company", label: "Company and structure" },
     { path: "/mos/setup/contracts", label: "Contracts" },
-    { path: "/mos/setup/assets", label: "Assets" },
+    { path: "/mos/setup/assets", label: "Assets and OEM data" },
     { path: "/mos/setup/teams", label: "Teams and shifts" },
     { path: "/mos/setup/people", label: "People and roles" },
-    { path: "/mos/setup/sector-pack", label: "Sector pack" },
-    { path: "/mos/setup/kpis", label: "KPIs and targets" },
-    { path: "/mos/setup/meetings", label: "Meetings" },
-    { path: "/mos/setup/data-sources", label: "Data sources" },
-    { path: "/mos/setup/benchmarks", label: "Benchmarks" },
+    { path: "/mos/setup/data-sources", label: "Data and history" },
   ],
 };
 
 export const SETUP_STEPS = [
-  { path: "/mos/setup/company", title: "Company and sites", detail: "Company details, sites, pits and the structure under them", status: "done", owner: "Managing director", minutes: 15 },
-  { path: "/mos/setup/sector-pack", title: "Choose your sector pack", detail: "Mining: equipment groups, downtime codes and KPIs, ready to adjust", status: "done", owner: "Managing director", minutes: 10 },
+  { path: "/mos/setup/sector-pack", title: "Choose your sector pack first", detail: "It sets the words, drop-downs, equipment groups, downtime codes and default KPIs for every other step", status: "done", owner: "Managing director", minutes: 10 },
+  { path: "/mos/setup/company", title: "Company and structure", detail: "Single site, multi-site or group with divisions, using your sector's level names", status: "done", owner: "Managing director", minutes: 20 },
   { path: "/mos/setup/contracts", title: "Contracts", detail: "Scope, rates, volumes, SLAs and who owns each kind of delay", status: "done", owner: "Contract manager", minutes: 30 },
-  { path: "/mos/setup/assets", title: "Assets", detail: "Fleet register with groups and ownership", status: "progress", owner: "Engineering manager", minutes: 45 },
+  { path: "/mos/setup/assets", title: "Assets and OEM data", detail: "Fleet register, plus each model's capacity, fill factor, fuel burn and other OEM figures", status: "progress", owner: "Engineering manager", minutes: 45 },
   { path: "/mos/setup/teams", title: "Teams and shifts", detail: "Shift pattern, crews and rosters", status: "progress", owner: "Mine overseer", minutes: 20 },
-  { path: "/mos/setup/people", title: "People and roles", detail: "Who works in which module and what they can do in the MOS", status: "todo", owner: "HR officer", minutes: 30 },
-  { path: "/mos/setup/kpis", title: "KPIs and targets", detail: "Targets and red/amber limits for each module", status: "todo", owner: "Managing director", minutes: 30 },
-  { path: "/mos/setup/meetings", title: "Meetings", detail: "Tiered RAPs with chair, time and the 7Ps", status: "todo", owner: "Managing director", minutes: 20 },
-  { path: "/mos/setup/data-sources", title: "Data sources", detail: "Connect systems or choose manual capture for each data feed", status: "todo", owner: "Engineering manager", minutes: 30 },
+  { path: "/mos/setup/people", title: "People and roles", detail: "Who's who: functions, reporting lines and access", status: "todo", owner: "HR officer", minutes: 30 },
+  { path: "/mos/setup/data-sources", title: "Data and history", detail: "Connect each feed and load 12 months of history for the baseline and your bests", status: "todo", owner: "Engineering manager", minutes: 30 },
+];
+
+// ─── Sector packs: each drives the drop-downs used everywhere in setup ─────────
+export const SECTOR_PACKS = {
+  mining: { name: "Mining and minerals", levels: ["Mine or operation", "Value-chain stage", "Pit or shaft", "Processing plant", "Bench or section", "Contract"], unitOfWork: "Tonnes and bcm",
+    groups: ["Haul trucks", "Excavators", "Drill rigs", "Dozers and graders", "Water bowsers", "Support vehicles"], downtime: ["Breakdown", "Planned maintenance", "Waiting for loader", "Blast delay", "Weather", "Client delay"],
+    kpis: ["Tonnes vs plan", "Physical availability", "Utilisation", "Loads per hour", "Cost per tonne", "Fuel burn"] },
+  agriculture: { name: "Agriculture", levels: ["Farm", "Block or orchard", "Field or row", "Packhouse"], unitOfWork: "Hectares, tonnes and cartons",
+    groups: ["Tractors", "Harvesters", "Sprayers", "Irrigation pumps", "Bakkies"], downtime: ["Breakdown", "Rain", "Waiting for labour", "Water shortage", "Load shedding"],
+    kpis: ["Yield per hectare", "Pack-out rate", "Cost per carton", "Water per hectare", "Labour productivity"] },
+  construction: { name: "Construction", levels: ["Project", "Site", "Section or chainage", "Work package"], unitOfWork: "m³, m² and metres",
+    groups: ["Excavators", "ADTs", "Rollers", "Graders", "Cranes", "Concrete plant"], downtime: ["Breakdown", "Weather", "Design change", "Waiting for materials", "Community stoppage"],
+    kpis: ["Progress vs programme", "Earned value", "Cost to complete", "Rework", "Plant utilisation"] },
+  manufacturing: { name: "Manufacturing", levels: ["Plant", "Line", "Cell or machine", "Product family"], unitOfWork: "Units and kilograms",
+    groups: ["Production lines", "Presses", "CNC machines", "Packing machines", "Forklifts"], downtime: ["Breakdown", "Changeover", "Waiting for material", "Quality hold", "Power outage"],
+    kpis: ["OEE", "Units vs plan", "Scrap rate", "Changeover time", "Cost per unit"] },
+};
+
+// ─── Structure templates ──────────────────────────────────────────────────────
+// One tree with levels the company chooses. A level with a single member folds away in views and drill-downs.
+export const STRUCTURES = [
+  { id: "single", name: "Single operation", detail: "One site, no separate head office. Everything is one.", levels: ["Company", "Contract", "Equipment group", "Asset"],
+    tree: [{ name: "Mapula Earthworks", type: "Company", children: [{ name: "Municipal dam contract", type: "Contract", children: [{ name: "ADTs", type: "Equipment group" }, { name: "Excavators", type: "Equipment group" }] }] }] },
+  { id: "multi", name: "Multi-site", detail: "A company with several sites; head office is a site with no production.", levels: ["Company", "Site", "Contract", "Equipment group", "Asset"],
+    tree: [{ name: "Ocean Blue Mine", type: "Company", children: [
+      { name: "Head office, Witbank", type: "Site (no production)" },
+      { name: "Pit 2, Mpumalanga", type: "Site", children: [{ name: "Inyanga Coal: load and haul", type: "Contract" }, { name: "Inyanga Coal: drill and blast", type: "Contract" }] },
+      { name: "Pit 5, Limpopo", type: "Site", children: [{ name: "Sable Coal: overburden trial", type: "Contract" }] },
+    ] }] },
+  { id: "integrated", name: "Mine with the full value chain", detail: "One mine runs everything from pit to port; contractors run parts and feed in their own MOS.", levels: ["Mine", "Value-chain stage", "Area or plant", "Equipment group", "Asset"],
+    tree: [{ name: "Example Colliery", type: "Mine", children: [
+      { name: "Mining", type: "Stage", children: [{ name: "Drill and blast", type: "Area · contractor MOS" }, { name: "Load and haul", type: "Area · contractor MOS" }] },
+      { name: "Processing plant", type: "Stage", children: [{ name: "Crushing and screening", type: "Plant" }, { name: "Wash plant", type: "Plant" }] },
+      { name: "Stockpiles and logistics", type: "Stage", children: [{ name: "Product stockpiles", type: "Area" }, { name: "Rail siding", type: "Area" }] },
+      { name: "Sales and shipping", type: "Stage", children: [{ name: "Port allocation", type: "Area" }] },
+      { name: "Mine services", type: "Stage (support)", children: [{ name: "Engineering workshop", type: "Area" }, { name: "Water and power", type: "Area" }] },
+    ] }] },
+  { id: "group", name: "Group with divisions", detail: "A group whose divisions run different businesses, each with its own sites and sector pack.", levels: ["Group", "Division", "Site", "Contract", "Equipment group", "Asset"],
+    tree: [{ name: "Example Group", type: "Group", children: [
+      { name: "Mining services", type: "Division · mining pack", children: [{ name: "Pit 2", type: "Site" }, { name: "Pit 5", type: "Site" }] },
+      { name: "Plant hire", type: "Division · plant hire pack", children: [{ name: "Witbank yard", type: "Site" }, { name: "Rustenburg yard", type: "Site" }] },
+      { name: "Construction", type: "Division · construction pack", children: [{ name: "N4 road upgrade", type: "Site" }] },
+      { name: "Group office", type: "Head office (no production)" },
+    ] }] },
+];
+// Places the "where" selector offers for Ocean Blue (multi-site).
+export const SCOPES = [
+  { id: "all", label: "Ocean Blue: all sites", path: [] },
+  { id: "pit2", label: "Pit 2, Mpumalanga", path: ["Pit 2, Mpumalanga"] },
+  { id: "pit2-lh", label: "Pit 2: Inyanga load and haul", path: ["Pit 2, Mpumalanga", "Inyanga Coal: load and haul"] },
+  { id: "pit2-db", label: "Pit 2: Inyanga drill and blast", path: ["Pit 2, Mpumalanga", "Inyanga Coal: drill and blast"] },
+  { id: "pit5", label: "Pit 5, Limpopo", path: ["Pit 5, Limpopo"] },
+];
+
+// ─── Asset models: OEM data and benchmarks ────────────────────────────────────
+// Per model, from the OEM handbook. Sample figures for the preview.
+export const ASSET_MODELS = [
+  { model: "Cat 777G", group: "Haul trucks", count: 4, capacity: "90 t payload", fill: "–", fuel: [38, 46, 58], avail: 90, rate: "Cycle 22 min at 3 km", service: "250 h", source: "Cat performance handbook" },
+  { model: "Komatsu HD785", group: "Haul trucks", count: 2, capacity: "91 t payload", fill: "–", fuel: [36, 44, 55], avail: 90, rate: "Cycle 22 min at 3 km", service: "250 h", source: "Komatsu specification" },
+  { model: "Bell B45E", group: "Haul trucks (ADT)", count: 2, capacity: "41 t payload", fill: "–", fuel: [18, 24, 31], avail: 88, rate: "Cycle 18 min at 2 km", service: "500 h", source: "Bell specification" },
+  { model: "Komatsu PC2000", group: "Excavators", count: 2, capacity: "12 m³ bucket", fill: "0.90", fuel: [70, 90, 110], avail: 88, rate: "4 passes to load a 777G", service: "250 h", source: "Komatsu specification" },
+  { model: "Liebherr R 9100", group: "Excavators", count: 1, capacity: "6.5 m³ bucket", fill: "0.85", fuel: [45, 58, 72], avail: 88, rate: "5 passes to load a B45E", service: "500 h", source: "Liebherr specification" },
+  { model: "Epiroc SmartROC D65", group: "Drill rigs", count: 2, capacity: "115 to 203 mm holes", fill: "–", fuel: [28, 35, 42], avail: 85, rate: "35 to 45 m an hour", service: "250 h", source: "Epiroc specification" },
+];
+// "Your best", calculated from the history loaded for the baseline. Nothing to set up.
+export const HISTORY_BESTS = [
+  { kpi: "Tonnes hauled", unit: "kt", day: ["31.2", "14 Aug"], week: ["193", "W47"], month: ["812", "Aug"], year: ["8 960", "FY2026"] },
+  { kpi: "Physical availability", unit: "%", day: ["94.1", "3 Sep"], week: ["90.2", "W36"], month: ["88.4", "Aug"], year: ["85.1", "FY2026"] },
+  { kpi: "Fuel burn, haul trucks", unit: "L/h", day: ["44", "22 Aug"], week: ["47", "W34"], month: ["49", "Aug"], year: ["53", "FY2026"] },
+  { kpi: "Loads per hour", unit: "", day: ["6.8", "9 Oct"], week: ["6.1", "W41"], month: ["5.8", "Oct"], year: ["5.4", "FY2026"] },
+  { kpi: "Cost per tonne", unit: "R/t", day: ["33.90", "14 Aug"], week: ["36.10", "W47"], month: ["37.80", "Aug"], year: ["39.60", "FY2026"] },
+  { kpi: "Contract margin", unit: "%", day: ["–", ""], week: ["–", ""], month: ["16.4", "Aug"], year: ["13.1", "FY2026"] },
 ];
 
 export const SITES = [
@@ -700,12 +768,12 @@ export const BENCHMARK_TYPES = {
 };
 export const BENCHMARKS = {
   fuel_lph: [
-    { type: "oem", value: 46, source: "Cat 777G performance handbook, medium load factor", date: "2026" },
+    { type: "oem", value: 46, source: "Asset register: Cat 777G, medium load factor", date: "2026" },
     { type: "market", value: 51, source: "11 contract miners with 90 to 100 t rigid haulers", date: "Nov 2026" },
-    { type: "best", period: "month", value: 49, source: "Best month, fleet average", date: "Aug 2026" },
+    { type: "best", period: "month", value: 49, source: "Fleet average, from history", date: "Aug 2026" },
   ],
   availability: [
-    { type: "oem", value: 90, source: "OEM availability guideline for a maintained rigid hauler fleet", date: "2026" },
+    { type: "oem", value: 90, source: "Asset register: haul truck OEM availability", date: "2026" },
     { type: "market", value: 85, source: "14 contract miners on BIG Marketplace", date: "Nov 2026" },
   ],
   mtbf: [{ type: "market", value: 155, source: "14 contract miners on BIG Marketplace", date: "Nov 2026" }],
@@ -715,17 +783,17 @@ export const BENCHMARKS = {
   ],
   cost_t: [{ type: "market", value: 39.5, source: "Coal load-and-haul contracts on BIG Marketplace", date: "Q3 2026" }],
   health: [{ type: "market", value: 64, source: "Median health score of 38 mining SMEs on BIG Marketplace", date: "Nov 2026" }],
-  tonnes_week: [{ type: "best", period: "week", value: 193, source: "Best week, W47", date: "Nov 2026" }],
-  savings_month: [{ type: "best", period: "month", value: 160, source: "Best month", date: "Oct 2026" }],
+  tonnes_week: [{ type: "best", period: "week", value: 193, source: "Week 47, from history", date: "Nov 2026" }],
+  savings_month: [{ type: "best", period: "month", value: 160, source: "From history", date: "Oct 2026" }],
   turnover: [{ type: "market", value: 9, source: "Mining SMEs on BIG Marketplace", date: "Nov 2026" }],
   debtors: [{ type: "market", value: 52, source: "Mining service SMEs on BIG Marketplace", date: "Q3 2026" }],
   ltis: [{ type: "industry", value: 0, source: "Zero harm is the industry standard", date: "" }],
 };
 export const HEALTH_PEERS = { Finance: 65, Client: 72, Production: 66, Fleet: 67, Supply: 60, Safety: 80, People: 68, ESG: 62, Governance: 58 };
 export const BENCHMARK_SOURCES = [
-  { name: "OEM performance handbooks", type: "oem", covers: "Fuel burn, availability, payload, cycle times by model", refresh: "When the model or duty changes", status: "Sample" },
+  { name: "Asset register (OEM data)", type: "oem", covers: "Fuel burn, availability, payload, bucket size, fill factor and cycle times, per model", refresh: "Set once per model in Setup, Assets and OEM data", status: "Sample" },
   { name: "BIG Marketplace peer group", type: "market", covers: "Anonymised medians from companies in the same sector and size band", refresh: "Monthly, once 5 or more peers report", status: "Sample" },
-  { name: "Your own history", type: "best", covers: "Your best shift, day, week, month or year for each KPI, and when it was", refresh: "Automatic", status: "Live" },
+  { name: "Your own history", type: "best", covers: "Best day, week, month and year for each KPI, and when it was", refresh: "Calculated automatically from the history loaded for the baseline", status: "Calculated" },
   { name: "Industry reports", type: "industry", covers: "Annual reports, Minerals Council and association figures", refresh: "Yearly", status: "Sample" },
 ];
 

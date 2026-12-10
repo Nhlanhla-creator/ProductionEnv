@@ -38,6 +38,7 @@ const MOS_MENU_ITEM = {
   route: "/mos",
   hasSubmenu: true,
   subItems: [
+    { id: "mos-setup", label: "Setup (start here)", route: "/mos/setup" },
     {
       id: "mos-overview-group", label: "Overview", route: "/mos", hasSubmenu: true,
       subItems: [
@@ -60,6 +61,7 @@ const MOS_MENU_ITEM = {
     {
       id: "mos-rhythm", label: "MOS", route: "/mos/forecast", hasSubmenu: true,
       subItems: [
+        { id: "mos-kpis", label: "KPIs and targets", route: "/mos/kpis" },
         { id: "mos-forecast", label: "Forecast", route: "/mos/forecast" },
         { id: "mos-plan", label: "Plan", route: "/mos/plan" },
         { id: "mos-execute", label: "Execute", route: "/mos/execute" },
@@ -69,7 +71,6 @@ const MOS_MENU_ITEM = {
     },
     { id: "mos-improvement", label: "Continuous improvement", route: "/mos/improvement" },
     { id: "mos-academy", label: "Academy", route: "/mos/academy" },
-    { id: "mos-setup", label: "Setup", route: "/mos/setup" },
   ],
 }
 

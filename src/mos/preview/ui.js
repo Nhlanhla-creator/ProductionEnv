@@ -61,13 +61,18 @@ export function fmt(v, unit) {
 }
 export const rands = (v) => (v >= 1e6 ? `R${(v / 1e6).toFixed(1)}m` : `R${Math.round(v / 1000)}k`);
 
-export function Card({ title, aside, children, style, pad = 18 }) {
+// Accent for a section: the same title always gets the same colour from the wheel.
+const ACCENTS = ["#2A8077", "#B0683A", "#5E5A8C", "#2F7A8C", "#7E4F7A", "#5F8A64", "#8C4A2F", "#7D3C52"];
+export const accentFor = (text) => { const t = typeof text === "string" ? text : ""; let h = 0; for (let i = 0; i < t.length; i += 1) h = (h * 31 + t.charCodeAt(i)) % 9973; return ACCENTS[h % ACCENTS.length]; };
+
+export function Card({ title, aside, children, style, pad = 18, accent }) {
+  const a = accent || accentFor(title);
   return (
     <section style={{ background: T.card, border: `1px solid ${T.line}`, borderRadius: 14, boxShadow: "0 1px 3px rgba(28,28,28,0.07)", minWidth: 0, overflow: "hidden", ...style }}>
       {(title || aside) && (
-        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: `11px ${pad}px`, background: "#F7F7F7", borderBottom: `1px solid ${T.line}` }}>
+        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: `11px ${pad}px`, background: `${a}12`, borderBottom: `2px solid ${a}40` }}>
           {title && <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: T.shale, display: "flex", alignItems: "center", gap: 9 }}>
-            <span aria-hidden="true" style={{ width: 4, height: 17, borderRadius: 2, background: T.brand, flexShrink: 0 }} />{title}</h3>}
+            <span aria-hidden="true" style={{ width: 5, height: 18, borderRadius: 2, background: a, flexShrink: 0 }} />{title}</h3>}
           {aside && <div style={{ fontSize: 12, color: T.muted, textAlign: "right" }}>{aside}</div>}
         </header>
       )}
@@ -99,10 +104,12 @@ export function StatCard({ icon: I, color = T.brand, label, value, unit, delta, 
 }
 
 /** Full-width band that opens a group of sections on a long page. */
-export function Banner({ title, sub, icon, color = T.shale, aside }) {
+export function Banner({ title, sub, icon, color, aside }) {
+  const a = accentFor(title);
+  const bg = color || `linear-gradient(110deg, ${T.shale} 0%, ${T.shale} 55%, ${a} 140%)`;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, background: color, color: "#fff", borderRadius: 12, padding: "12px 18px", marginTop: 6 }}>
-      {icon && <span style={{ width: 32, height: 32, borderRadius: 9, background: "rgba(255,255,255,0.14)", display: "grid", placeItems: "center", flexShrink: 0 }}><Icon name={icon} size={17} color="#fff" /></span>}
+    <div style={{ display: "flex", alignItems: "center", gap: 12, background: bg, color: "#fff", borderRadius: 12, padding: "12px 18px", marginTop: 6, borderLeft: color ? "none" : `6px solid ${a}` }}>
+      {icon && <span style={{ width: 32, height: 32, borderRadius: 9, background: color ? "rgba(255,255,255,0.16)" : a, display: "grid", placeItems: "center", flexShrink: 0 }}><Icon name={icon} size={17} color="#fff" /></span>}
       <div style={{ flex: 1, minWidth: 0 }}>
         <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, letterSpacing: -0.2 }}>{title}</h2>
         {sub && <div style={{ fontSize: 13, color: "rgba(255,255,255,0.78)", marginTop: 2 }}>{sub}</div>}

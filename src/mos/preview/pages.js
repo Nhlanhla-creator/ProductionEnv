@@ -30,6 +30,8 @@ import { FunctionStageSummary, ForecastHorizon } from "./stages";
 import { ReportDashboards, ExportBar } from "./report";
 import DrillChart from "./drill";
 import { FundabilityPage, PassportPage } from "./readiness";
+import KpiSetupPage from "./kpiSetup";
+import { MeetingsSetupPage, BenchmarksPage } from "./setup";
 import { useActions, ActionsPage } from "./actions";
 import { PlanCascade, PlannedEfficiency, UnitEconomics, ShiftProductivity } from "./efficiency";
 import GovernanceCalendar from "./calendar";
@@ -448,8 +450,10 @@ export function ReviewPage({ mod, go, initial = "meetings" }) {
   const [view, setView] = useState(initial);
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <ViewSwitch views={[{ id: "meetings", label: "Meetings and calendar" }, { id: "actions", label: mod ? `${mod.short || mod.label} actions` : "All actions, every function" }]} active={view} onPick={setView} />
-      {view === "meetings" ? <ReviewMeetings mod={mod} go={go} openActions={() => setView("actions")} /> : <ActionsPage mod={mod} />}
+      <ViewSwitch views={[{ id: "meetings", label: "Meetings and calendar" }, { id: "actions", label: mod ? `${mod.short || mod.label} actions` : "All actions, every function" }, { id: "setup", label: "Meeting setup" }]} active={view} onPick={setView} />
+      {view === "meetings" && <ReviewMeetings mod={mod} go={go} openActions={() => setView("actions")} />}
+      {view === "actions" && <ActionsPage mod={mod} />}
+      {view === "setup" && <MeetingsSetupPage go={go} />}
     </div>
   );
 }
@@ -596,6 +600,16 @@ export function ReportPage({ mod, go }) {
 
 // ─── Academy ──────────────────────────────────────────────────────────────────
 
+function KpisPage({ go }) {
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <KpiSetupPage go={go} />
+      <Banner title="Benchmarks on your KPIs" sub="OEM figures come from the asset register; your bests are calculated from history; market figures from peers" icon="gauge" />
+      <BenchmarksPage />
+    </div>
+  );
+}
+
 export const PAGES = {
   "/mos": Overview,
   "/mos/strategy": StrategyPage,
@@ -612,6 +626,11 @@ export const PAGES = {
   "/mos/review": ReviewPage,
   "/mos/report": ReportPage,
   "/mos/actions": (props) => <ReviewPage {...props} initial="actions" />,
+  "/mos/meetings": (props) => <ReviewPage {...props} initial="setup" />,
+  "/mos/setup/meetings": (props) => <ReviewPage {...props} initial="setup" />,
+  "/mos/kpis": KpisPage,
+  "/mos/setup/kpis": KpisPage,
+  "/mos/setup/benchmarks": KpisPage,
   "/mos/improvement": ImprovementPage,
   "/mos/academy": AcademyPage,
 };

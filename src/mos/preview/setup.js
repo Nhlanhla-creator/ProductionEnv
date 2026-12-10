@@ -2,15 +2,16 @@
  * MOS ERP preview: Setup. Done once at the start, then changed when the business changes.
  * A checklist page plus one page per setup area, shown with a settings-style side menu.
  */
-import React from "react";
+import React, { createContext, useContext, useState } from "react";
 import { CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download, Link2, PenLine, MapPin } from "lucide-react";
 import { T, Card, Grid, Pill, ModuleTag, Progress, Icon, BuildsOn, th, td } from "./ui";
 import {
   SETUP, SETUP_STEPS, COMPANY, SITES, CONTRACT, DOWNTIME_CODES, EQUIPMENT_GROUPS, ASSETS, SHIFT_PATTERN, ROLES,
   MEETING_SETUP, SEVEN_PS, DATA_SOURCES, moduleById, BENCHMARKS, BENCHMARK_TYPES, benchName, BENCHMARK_SOURCES, KPIS,
+  SECTOR_PACKS, STRUCTURES, ASSET_MODELS, HISTORY_BESTS,
 } from "./data";
 import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
-import KpiSetupPage from "./kpiSetup";
+
 
 const Table = ({ children }) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse" }}>{children}</table></div>;
 const Note = ({ children }) => <div style={{ fontSize: 12, color: T.muted, marginTop: 10, lineHeight: 1.5 }}>{children}</div>;
@@ -29,6 +30,16 @@ const STEP_STATUS = {
   progress: { icon: CircleDashed, color: T.warn, label: "In progress" },
   todo: { icon: Circle, color: T.muted, label: "Not started" },
 };
+
+// Setup choices shared by every setup page (and the header's "where" selector).
+const SetupContext = createContext(null);
+export function SetupProvider({ children }) {
+  const [sector, setSector] = useState("mining");
+  const [structure, setStructure] = useState("multi");
+  const [levels, setLevels] = useState(() => Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])));
+  return <SetupContext.Provider value={{ sector, setSector, structure, setStructure, levels, setLevels }}>{children}</SetupContext.Provider>;
+}
+export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {} };
 
 function Checklist({ go }) {
   const done = SETUP_STEPS.filter((s) => s.status === "done").length;
@@ -87,22 +98,67 @@ function Tree({ nodes, depth = 0 }) {
 }
 
 function CompanyPage({ go }) {
+  const { sector, structure, setStructure, levels, setLevels } = useSetup();
+  const pack = SECTOR_PACKS[sector];
+  const t = STRUCTURES.find((x) => x.id === structure);
+  const options = [...new Set(["Group", "Division", "Region", "Company", "Site", "Head office", ...pack.levels, "Contract", "Equipment group", "Asset"])];
+  const setLevel = (i) => (e) => setLevels({ ...levels, [structure]: levels[structure].map((l, n) => (n === i ? e.target.value : l)) });
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Operating structure", "/digital-twin/setup/guide"], ["My Profile", "/profile"]]} />
+      <Card title="How is the business structured?" aside={`Using the ${pack.name.toLowerCase()} pack's level names`}>
+        <div role="radiogroup" aria-label="Structure type" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
+          {STRUCTURES.map((x) => {
+            const on = x.id === structure;
+            return (
+              <button key={x.id} role="radio" aria-checked={on} onClick={() => setStructure(x.id)} style={{ all: "unset", cursor: "pointer", border: `2px solid ${on ? T.brand : T.line}`, borderRadius: 12, padding: 12, background: on ? T.cream : "#fff" }}>
+                <div style={{ fontWeight: 700, fontSize: 15, color: T.ink }}>{x.name}</div>
+                <div style={{ fontSize: 12, color: T.muted, marginTop: 4, lineHeight: 1.4 }}>{x.detail}</div>
+              </button>
+            );
+          })}
+        </div>
+        <div style={{ marginTop: 14 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: T.muted, marginBottom: 6 }}>Levels, top to bottom (choose from your sector's names, or rename)</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            {levels[structure].map((l, i) => (
+              <React.Fragment key={i}>
+                {i > 0 && <ChevronRight size={14} color={T.muted} aria-hidden="true" />}
+                <select aria-label={`Level ${i + 1}`} value={l} onChange={setLevel(i)} style={{ border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, color: T.ink, background: "#fff" }}>
+                  {[...new Set([l, ...options])].map((o) => <option key={o}>{o}</option>)}
+                </select>
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(240px, 0.8fr)", gap: 16, marginTop: 16 }}>
+          <div style={{ border: `1px solid ${T.line}`, borderRadius: 12, padding: 12 }}><Tree nodes={t.tree} /></div>
+          <div style={{ fontSize: 13, color: T.body, lineHeight: 1.6 }}>
+            <strong style={{ color: T.ink }}>How Growth Suite handles this structure</strong>
+            <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+              <li>The header gets a <em>where</em> selector for each level, beside the function chips.</li>
+              <li>Numbers roll up the tree: volumes and costs add; rates such as availability are weighted by hours.</li>
+              <li>A level with only one member folds away, so a single operation never sees a scope picker.</li>
+              <li>Head office is a site with no production: it carries overheads and people, not tonnes.</li>
+              {structure === "group" && <li>Each division can use its own sector pack, and strategy cascades group, division, function.</li>}
+              {structure === "integrated" && <li>Value-chain stages are both a level and a slicer, so you can see pit to port end to end or one stage at a time. Contractors running a stage keep their own MOS and feed it into the mine's view; hand-overs between stages (ROM to plant, plant to rail) are tracked like hand-overs between functions.</li>}
+            </ul>
+          </div>
+        </div>
+      </Card>
       <Grid min={260}>
         <Card title="Company">
-          {[["Name", COMPANY.name], ["Sector", "Mining: contract miner"], ["Country", "South Africa"], ["Financial year", "March to February"], ["Currency", "Rand (ZAR)"]].map(([k, v]) => (
+          {[["Name", COMPANY.name], ["Sector", `${pack.name}: contract miner`], ["Country", "South Africa"], ["Financial year", "March to February"], ["Currency", "Rand (ZAR)"]].map(([k, v]) => (
             <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "8px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}><span style={{ color: T.muted }}>{k}</span><span style={{ color: T.ink, fontWeight: 600, textAlign: "right" }}>{v}</span></div>
           ))}
           <div style={{ marginTop: 12 }}><GhostButton icon={PenLine}>Edit details</GhostButton></div>
         </Card>
-        <Card title="Sites list" aside="The same structure as a list">
+        <Card title="Inside Pit 2" aside="Pits and areas below the site">
           <Tree nodes={SITES} />
-          <div style={{ marginTop: 12 }}><GhostButton icon={Plus}>Add site or area</GhostButton></div>
+          <div style={{ marginTop: 12 }}><GhostButton icon={Plus}>Add a pit, plant or area</GhostButton></div>
         </Card>
       </Grid>
-      <Card title="Structure diagram" aside="Everything else hangs off this structure">
+      <Card title="Structure diagram" aside="Drag to rearrange; everything else hangs off this structure">
         <DiagramTree initial={STRUCTURE_NODES} editable />
       </Card>
     </div>
@@ -177,6 +233,19 @@ function AssetsPage({ go }) {
         </Table>
         <Note>Showing 7 of 35. Ownership can be owned, leased, rented or loaned; it drives cost per hour and the capex view.</Note>
       </Card>
+      <Card title="Models and OEM data" aside="Set once per model; it becomes the OEM benchmark on every chart">
+        <Table>
+          <thead><tr>{["Model", "Group", "Fleet", "Capacity", "Fill factor", "Fuel burn L/h (low, medium, high load)", "OEM availability", "Productivity", "Service interval", "Source"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{ASSET_MODELS.map((m) => (
+            <tr key={m.model}>
+              <td style={{ ...td, fontWeight: 700, color: T.ink, whiteSpace: "nowrap" }}>{m.model}</td><td style={td}>{m.group}</td><td style={td}>{m.count}</td><td style={td}>{m.capacity}</td><td style={td}>{m.fill}</td>
+              <td style={{ ...td, whiteSpace: "nowrap" }}>{m.fuel.join(" · ")}</td><td style={td}>{m.avail}%</td><td style={td}>{m.rate}</td><td style={td}>{m.service}</td><td style={{ ...td, fontSize: 12, color: T.muted }}>{m.source}</td>
+            </tr>
+          ))}</tbody>
+        </Table>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}><GhostButton icon={Plus}>Add model</GhostButton><GhostButton icon={Upload}>Upload OEM handbook</GhostButton></div>
+        <Note>Sample figures. Fuel burn at the duty you run (medium for most haul roads) becomes the OEM line on fuel charts; OEM availability becomes the line on availability charts. Market and your-best benchmarks are worked out for you.</Note>
+      </Card>
     </div>
   );
 }
@@ -243,41 +312,61 @@ function PeoplePage({ go }) {
 }
 
 function SectorPackPage({ go }) {
+  const { sector, setSector } = useSetup();
+  const pack = SECTOR_PACKS[sector];
   const bucketColor = { "Engineering delay": T.bad, "Operational delay": T.hivis, Standby: "#BDBDBD" };
+  const icons = { mining: "excavator", agriculture: "leaf", construction: "dozer", manufacturing: "building" };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Downtime master codes", "/digital-twin/operations/downtime"], ["Asset setup: equipment groups", "/digital-twin/setup/asset-setup"]]} />
-      <Grid min={180}>
-        {[["Mining", "In use", true, "excavator"], ["Construction", "Coming next", false, "dozer"], ["Manufacturing", "Planned", false, "building"]].map(([name, state, on, icon]) => (
-          <div key={name} style={{ border: `2px solid ${on ? T.hivis : T.line}`, background: on ? T.hivisSoft : "#fff", borderRadius: 14, padding: 16 }}>
-            <span style={{ width: 40, height: 40, borderRadius: 10, display: "grid", placeItems: "center", background: on ? T.hivis : "#F2F2F2", marginBottom: 10 }}><Icon name={icon} size={20} color={T.ink} /></span>
-            <div style={{ fontWeight: 700, color: T.ink, fontSize: 16 }}>{name}</div>
-            <div style={{ fontSize: 12, color: on ? T.ink : T.muted }}>{state}</div>
-          </div>
-        ))}
+      <div style={{ background: T.shale, color: "#fff", borderRadius: 14, padding: "14px 18px", fontSize: 14, lineHeight: 1.55 }}>
+        <strong>Start here.</strong> The sector pack sets the words and drop-downs for every other setup step: the names of your structure levels, equipment groups, downtime codes, units of work and the default KPIs. A group with different businesses can choose a pack for each division.
+      </div>
+      <div role="radiogroup" aria-label="Sector pack" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>
+        {Object.entries(SECTOR_PACKS).map(([id, p]) => {
+          const on = id === sector;
+          return (
+            <button key={id} role="radio" aria-checked={on} onClick={() => setSector(id)} style={{ all: "unset", cursor: "pointer", border: `2px solid ${on ? T.brand : T.line}`, background: "#fff", borderRadius: 14, padding: 16, display: "grid", gap: 6 }}>
+              <span style={{ width: 40, height: 40, borderRadius: 10, display: "grid", placeItems: "center", background: on ? T.shale : "#F2F2F2" }}><Icon name={icons[id]} size={20} color={on ? "#fff" : T.ink} /></span>
+              <span style={{ fontWeight: 700, color: T.ink, fontSize: 16 }}>{p.name}</span>
+              <span style={{ fontSize: 12, color: T.muted }}>{id === "mining" ? "Most complete pack" : "Preview of the pack"}</span>
+            </button>
+          );
+        })}
+      </div>
+      <Grid min={260}>
+        <Card title="Structure level names" aside="Used in Company and structure">
+          <ol style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: T.ink, lineHeight: 1.8 }}>{pack.levels.map((l) => <li key={l}>{l}</li>)}</ol>
+          <Note>Unit of work: {pack.unitOfWork}.</Note>
+        </Card>
+        <Card title="Default KPIs" aside="Ready to switch on in the MOS">
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{pack.kpis.map((k) => <Pill key={k}>{k}</Pill>)}</div>
+        </Card>
       </Grid>
-      <Card title="Equipment groups" aside="From the mining pack; add or rename your own">
+      <Card title="Equipment groups" aside={`From the ${pack.name.toLowerCase()} pack; add or rename your own`}>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {EQUIPMENT_GROUPS.map((g) => <Pill key={g} color={T.ink} bg="#F2F2F2" style={{ fontSize: 13, padding: "6px 12px" }}>{g}</Pill>)}
+          {(sector === "mining" ? EQUIPMENT_GROUPS : pack.groups).map((g) => <Pill key={g} color={T.ink} bg="#F2F2F2" style={{ fontSize: 13, padding: "6px 12px" }}>{g}</Pill>)}
           <GhostButton icon={Plus}>Add group</GhostButton>
         </div>
       </Card>
       <Card title="Downtime codes" aside="Top level shown; each has detailed codes underneath">
-        <Grid min={240} gap={10}>
-          {DOWNTIME_CODES.map((d) => (
-            <div key={d.code} style={{ border: `1px solid ${T.line}`, borderLeft: `4px solid ${bucketColor[d.bucket]}`, borderRadius: 10, padding: "10px 12px" }}>
-              <div style={{ fontWeight: 600, color: T.ink, fontSize: 14 }}>{d.code}</div>
-              <div style={{ fontSize: 12, color: T.muted, marginTop: 2 }}>{d.bucket}{d.planned ? ", planned" : ""} · owner: {d.owner}</div>
-            </div>
-          ))}
-        </Grid>
+        {sector === "mining" ? (
+          <Grid min={240} gap={10}>
+            {DOWNTIME_CODES.map((d) => (
+              <div key={d.code} style={{ border: `1px solid ${T.line}`, borderLeft: `4px solid ${bucketColor[d.bucket]}`, borderRadius: 10, padding: "10px 12px" }}>
+                <div style={{ fontWeight: 600, color: T.ink, fontSize: 14 }}>{d.code}</div>
+                <div style={{ fontSize: 12, color: T.muted, marginTop: 2 }}>{d.bucket}{d.planned ? ", planned" : ""} · owner: {d.owner}</div>
+              </div>
+            ))}
+          </Grid>
+        ) : <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{pack.downtime.map((d) => <Pill key={d} color={T.ink} bg="#F2F2F2">{d}</Pill>)}</div>}
         <Note>Each code maps to a time bucket, so every lost hour lands in availability or utilisation automatically.</Note>
       </Card>
     </div>
   );
 }
 
-function MeetingsSetupPage({ go }) {
+export function MeetingsSetupPage({ go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Governance Calendar", "/governance-calendar"]]} />
@@ -325,11 +414,32 @@ function DataSourcesPage({ go }) {
         })}
       </Grid>
       <Note>Every number in the MOS shows where it came from and how sure we are of it: system, import or manual.</Note>
+      <Card title="History for the baseline" aside="Load at least 12 months; 24 is better">
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, marginBottom: 14 }}>
+          {[["Production and loads", "24 months", T.good], ["Downtime and hours", "18 months", T.good], ["Fuel issues", "12 months", T.good], ["Financials", "36 months", T.good], ["People and payroll", "6 months", T.warn]].map(([n, m, c]) => (
+            <div key={n} style={{ border: `1px solid ${T.line}`, borderLeft: `4px solid ${c}`, borderRadius: 10, padding: "10px 12px" }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: T.ink }}>{n}</div><div style={{ fontSize: 12, color: c === T.good ? T.body : T.warn }}>{m} loaded</div>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}><GhostButton icon={Upload}>Upload history</GhostButton><GhostButton icon={Download}>Download history template</GhostButton></div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: T.ink, marginBottom: 6 }}>Your best, calculated from history</div>
+        <Table>
+          <thead><tr>{["KPI", "Best day", "Best week", "Best month", "Best year"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{HISTORY_BESTS.map((b) => (
+            <tr key={b.kpi}>
+              <td style={{ ...td, fontWeight: 600, color: T.ink }}>{b.kpi}</td>
+              {[b.day, b.week, b.month, b.year].map(([v, when], i) => <td key={i} style={td}>{v === "–" ? <span style={{ color: T.muted }}>–</span> : <><strong style={{ color: T.ink }}>{v}{b.unit === "%" ? "%" : b.unit ? ` ${b.unit}` : ""}</strong> <span style={{ fontSize: 12, color: T.muted }}>{when}</span></>}</td>)}
+            </tr>
+          ))}</tbody>
+        </Table>
+        <Note>Nothing to set up: the bests are worked out from the history loaded for the baseline and update as new data arrives. Charts show them as "Best week", "Best month" and so on.</Note>
+      </Card>
     </div>
   );
 }
 
-function BenchmarksPage() {
+export function BenchmarksPage() {
   const rows = Object.entries(BENCHMARKS).flatMap(([key, list]) => list.map((b) => ({ key, ...b, kpi: KPIS.find((k) => k.id === key) })));
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -340,7 +450,7 @@ function BenchmarksPage() {
             <Card key={src.name} pad={16} style={{ borderTop: `3px solid ${bt.color}` }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
                 <div style={{ fontWeight: 700, color: T.ink, fontSize: 15 }}>{src.name}</div>
-                <Pill color={src.status === "Live" ? T.good : T.body} bg={src.status === "Live" ? T.goodSoft : "#F2F2F2"}>{src.status}</Pill>
+                <Pill color={src.status === "Calculated" ? T.good : T.body} bg={src.status === "Calculated" ? T.goodSoft : "#F2F2F2"}>{src.status}</Pill>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "8px 0", fontSize: 12, color: bt.color, fontWeight: 700 }}>
                 <svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke={bt.color} strokeWidth="2.5" strokeDasharray={bt.dash} /></svg>{bt.label} line on charts
@@ -368,8 +478,8 @@ function BenchmarksPage() {
             );
           })}</tbody>
         </Table>
-        <div style={{ marginTop: 12 }}><GhostButton icon={Plus}>Add a benchmark</GhostButton></div>
-        <Note>Market benchmarks appear only when at least 5 peers in the same sector and size band report, and no single company can be identified. Every value in the preview is a sample, not a published figure.</Note>
+        <div style={{ marginTop: 12 }}><GhostButton icon={Plus}>Add a market or industry benchmark</GhostButton></div>
+        <Note>OEM figures come from the asset register (Setup, Assets and OEM data). Your bests are calculated from the history loaded for the baseline. Market benchmarks appear only when at least 5 peers in the same sector and size band report, and no single company can be identified. Every value in the preview is a sample, not a published figure.</Note>
       </Card>
     </div>
   );
@@ -383,10 +493,7 @@ const SETUP_PAGES = {
   "/mos/setup/teams": TeamsPage,
   "/mos/setup/people": PeoplePage,
   "/mos/setup/sector-pack": SectorPackPage,
-  "/mos/setup/kpis": KpiSetupPage,
-  "/mos/setup/meetings": MeetingsSetupPage,
   "/mos/setup/data-sources": DataSourcesPage,
-  "/mos/setup/benchmarks": BenchmarksPage,
 };
 
 /** Settings-style layout: menu on the left, the chosen setup page on the right. */
@@ -402,7 +509,7 @@ export function SetupArea({ path, go }) {
             <button key={p.path} onClick={() => go(p.path)} aria-current={on ? "page" : undefined} style={{
               width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, textAlign: "left", cursor: "pointer",
               border: "none", borderRadius: 9, padding: "9px 10px", fontSize: 13, fontWeight: on ? 700 : 500,
-              background: on ? T.hivisSoft : "transparent", color: T.ink,
+              background: on ? T.creamDeep : "transparent", color: T.ink,
             }}>
               <span>{p.label}</span>
               {I && <I size={15} color={STEP_STATUS[s].color} aria-hidden="true" />}
