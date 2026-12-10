@@ -14,7 +14,7 @@ import {
 } from "./ui";
 import {
   MODULES, moduleById, BUCKETS, VISION, GOALS, STRATEGY_MAP, CASCADE_ROWS, HEALTH, RISKS, RISK_AREAS, FORECAST, CAPACITY, WEEK_PLAN, LINEUP, TIME_MODEL, TIERS, ACTIONS, KPIS,
-  COMPANY_KPI_IDS, WEEKLY_TONNES, DOWNTIME_PARETO, MARGIN_BRIDGE, ALERTS, HORIZONS, STRATEGY_START, ROADMAP, ATTENDANCE, MONTHLY_MARGIN,
+  COMPANY_KPI_IDS, HEALTH_PEERS, DIAGNOSTIC, WEEKLY_TONNES, DOWNTIME_PARETO, MARGIN_BRIDGE, ALERTS, HORIZONS, STRATEGY_START, ROADMAP, ATTENDANCE, MONTHLY_MARGIN,
 } from "./data";
 import { ValueChainMap } from "./views";
 import { AlertList, HandoffMap, TierTable } from "./parts";
@@ -23,6 +23,7 @@ import ImprovementPage from "./ideas";
 import AcademyPage from "./academy";
 import OperatingModelPage from "./opmodel";
 import { PeriodBar, usePeriod, PlanActualChart, compareLabel } from "./period";
+import BaselinePage from "./baseline";
 import { useActions, ActionsPage } from "./actions";
 import { PlanCascade, PlannedEfficiency, UnitEconomics, ShiftProductivity } from "./efficiency";
 import GovernanceCalendar from "./calendar";
@@ -292,7 +293,10 @@ export function HealthPage({ go }) {
   const [period, setPeriod] = usePeriod();
   const cmp = compareLabel(period.compare);
   const factor = period.compare === "last_year" ? 0.86 : 0.95;
-  const areas = HEALTH.areas.map((a) => ({ ...a, compare: Math.round(a.score * factor) }));
+  const areas = HEALTH.areas.map((a) => ({
+    ...a, compare: Math.round(a.score * factor), peers: HEALTH_PEERS[a.area],
+    baseline: (DIAGNOSTIC.piq.areas.find((b) => b.area === a.area) || {}).base,
+  }));
   const trend = HEALTH.trend.map((t) => ({ ...t, compare: Math.round(t.s * factor) }));
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -305,26 +309,32 @@ export function HealthPage({ go }) {
             <Pill color={T.warn} bg={T.warnSoft}>{HEALTH.band}</Pill>
             <Pill>Coverage {HEALTH.coverage}%</Pill>
             <Pill>Confidence: {HEALTH.confidence}</Pill>
+            <Pill color={T.good} bg={T.goodSoft}>+{HEALTH.score - HEALTH.baseline} since baseline</Pill>
             {cmp && <Pill color={T.good} bg={T.goodSoft}>+{HEALTH.score - Math.round(HEALTH.score * factor)} vs {cmp.toLowerCase()}</Pill>}
           </div>
-          <Note>Coverage shows how much of the score comes from measured data rather than self-assessment.</Note>
+          <Note>Coverage shows how much of the score comes from measured data rather than self-assessment. The baseline comes from the BIG diagnostic frozen on {DIAGNOSTIC.frozen}.{" "}
+            <button onClick={() => go("/mos/baseline")} style={{ border: "none", background: "none", padding: 0, color: T.brand, fontWeight: 600, cursor: "pointer", fontSize: 12, textDecoration: "underline" }}>See the baseline</button></Note>
         </Card>
         <Card title="Health by area" aside="75 and above is healthy, below 50 is at risk">
           <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={areas} margin={{ top: 10, right: 10, left: -20 }}>
+            <ComposedChart data={areas} margin={{ top: 10, right: 10, left: -20 }}>
               <CartesianGrid vertical={false} stroke={T.line} />
               <XAxis dataKey="area" {...axis} /><YAxis domain={[0, 100]} {...axis} />
-              <Tooltip {...chartTip} />{cmp && <Legend wrapperStyle={{ fontSize: 12 }} />}
+              <Tooltip {...chartTip} /><Legend wrapperStyle={{ fontSize: 12 }} />
               {cmp && <Bar dataKey="compare" name={cmp} fill="#D0D0D0" radius={[6, 6, 0, 0]} barSize={18} />}
               <Bar dataKey="score" name="This period" radius={[6, 6, 0, 0]} barSize={cmp ? 18 : 34}>
                 {areas.map((a) => <Cell key={a.area} fill={a.score >= 75 ? T.good : a.score >= 50 ? T.warn : T.bad} />)}
               </Bar>
-            </BarChart>
+              <Line dataKey="baseline" name={`Baseline, ${DIAGNOSTIC.frozen}`} stroke={T.brand} strokeWidth={0} dot={{ r: 5, fill: "#fff", stroke: T.brand, strokeWidth: 2 }} activeDot={false} />
+              <Line dataKey="peers" name="Market median" stroke="#5E5A8C" strokeWidth={0} legendType="plainline" activeDot={false}
+                dot={({ cx, cy, index }) => <line key={index} x1={cx - 18} x2={cx + 18} y1={cy} y2={cy} stroke="#5E5A8C" strokeWidth={2.5} strokeDasharray="5 3" />} />
+            </ComposedChart>
           </ResponsiveContainer>
+          <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>Circles show the diagnostic baseline. Dashes show the market median from 38 mining SMEs (sample).</div>
         </Card>
       </div>
       <Card title="Health over time" aside="Score against the 75 target, with the forecast to March">
-        <PlanActualChart compareName={cmp} height={220} rows={[
+        <PlanActualChart compareName={cmp} height={220} bench="health" rows={[
           ...trend.map((t) => ({ x: t.m, plan: 75, actual: t.s, compare: cmp ? t.compare : undefined })),
           { x: "Jan", plan: 75, forecast: 73 }, { x: "Feb", plan: 75, forecast: 74 }, { x: "Mar", plan: 75, forecast: 76 },
         ]} />
@@ -602,10 +612,10 @@ export function ReportPage({ go }) {
           <PlanActualChart compareName={cmp} rows={[
             ...WEEKLY_TONNES.map((w, n) => ({ x: w.w, plan: w.plan, actual: w.actual, compare: cmp ? [188, 190, 193, 185, 191, 187, 192, 189][n] : undefined })),
             { x: "W51", plan: 196, forecast: 188 }, { x: "W52", plan: 150, forecast: 146 }, { x: "W53", plan: 120, forecast: 118 },
-          ]} />
+          ]} bench="tonnes_week" />
         </Card>
         <Card title="Contract margin" aside="% of revenue by month">
-          <PlanActualChart unit="%" compareName={cmp} rows={MONTHLY_MARGIN.map((m) => ({ x: m.x, plan: m.plan, actual: m.actual, forecast: m.forecast, compare: cmp && m.ly ? m.ly : undefined }))} />
+          <PlanActualChart unit="%" bench="margin" compareName={cmp} rows={MONTHLY_MARGIN.map((m) => ({ x: m.x, plan: m.plan, actual: m.actual, forecast: m.forecast, compare: cmp && m.ly ? m.ly : undefined }))} />
         </Card>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 16 }}>
@@ -653,6 +663,7 @@ export const PAGES = {
   "/mos/strategy": StrategyPage,
   "/mos/operating-model": OperatingModelPage,
   "/mos/strategy-execution": StrategyExecutionPage,
+  "/mos/baseline": BaselinePage,
   "/mos/health": HealthPage,
   "/mos/risk": RiskPage,
   "/mos/forecast": ForecastPage,

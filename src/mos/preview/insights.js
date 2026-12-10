@@ -31,6 +31,12 @@ export const INSIGHTS = {
     complications: ["Stock-outs and turnover both feed the tonnes problem, so fixing tonnes alone will not hold."],
     recommendations: ["Raise actions for each red KPI from this page.", "Review this cascade at the monthly executive RAP."],
   },
+  "/mos/baseline": {
+    headline: "The diagnostic found a credible business losing margin to fleet failures and unclaimed delays.",
+    observations: ["BIG Score 64: legitimacy (82) is strong, governance (52) is weakest.", "Performance IQ was 61 at baseline and is 72 now.", "Margin has closed 57% of its gap to target since July; staff turnover only 50%."],
+    complications: ["Most BIG Score evidence is at V0 or V1, so funders will discount it until it is verified.", "Truck failures sit behind both the tonnes gap and the cost gap, so fixing them pays twice."],
+    recommendations: ["Finish the truck root-cause programme first: it carries R3.4m of the R9.6m roadmap.", "Scope V2 verification for governance and capital appeal before the next funding application.", "Re-run Performance IQ in January to confirm the gains hold."],
+  },
   "/mos/health": {
     headline: "Health is improving but still in the watch band, held back by fleet and governance.",
     observations: ["Score is 72, up 11 points since July.", "Safety (88) and Client (79) are healthy; Fleet (64) and Governance (66) are lowest.", "Coverage is 78%, so the score is mostly measured, not guessed."],

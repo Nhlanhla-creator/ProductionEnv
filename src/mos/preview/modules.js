@@ -4,12 +4,12 @@
  */
 import React, { useState } from "react";
 import {
-  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, Legend, AreaChart, Area,
+  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, Legend, AreaChart, Area, ReferenceLine,
 } from "recharts";
 import { T, Card, Grid, KpiCard, Pill, Progress, Icon, ActionStatus, ViewSwitch, th, td } from "./ui";
-import { KPIS, ALERTS, TIERS, COURSES, TRAINING, IDPS } from "./data";
+import { KPIS, ALERTS, TIERS, COURSES, TRAINING, IDPS, BENCHMARKS, BENCHMARK_TYPES } from "./data";
 import { AlertList, HandoffMap, TierTable } from "./parts";
-import { PlanActualChart } from "./period";
+import { PlanActualChart, BenchmarkNote } from "./period";
 import { InsightPanel } from "./insights";
 import { useActions, AddActionButton } from "./actions";
 
@@ -62,7 +62,7 @@ function Production() {
         <PlanActualChart rows={[
           { x: "W46", plan: 190, actual: 186 }, { x: "W47", plan: 196, actual: 193 }, { x: "W48", plan: 196, actual: 184 }, { x: "W49", plan: 196, actual: 189 },
           { x: "W50", plan: 196, actual: 182 }, { x: "W51", plan: 196, forecast: 188 }, { x: "W52", plan: 150, forecast: 146 },
-        ]} />
+        ]} bench="tonnes_week" />
       </Card>
       <Card title="Average tonnes per shift by crew" aside="Last 4 weeks, thousand tonnes">
         <ResponsiveContainer width="100%" height={200}>
@@ -81,6 +81,7 @@ function Production() {
 function Engineering() {
   const avail = [{ m: "HT-03", a: 94 }, { m: "EX-01", a: 92 }, { m: "HT-12", a: 91 }, { m: "DR-02", a: 88 }, { m: "EX-02", a: 86 }, { m: "HT-09", a: 84 }, { m: "HT-07", a: 61 }];
   const wo = [{ s: "Requested", n: 14 }, { s: "Planned", n: 9 }, { s: "Scheduled", n: 7 }, { s: "In progress", n: 4 }, { s: "Waiting parts", n: 5 }];
+  const fuel = [{ m: "HT-12", l: 47 }, { m: "HT-03", l: 49 }, { m: "HT-09", l: 52 }, { m: "HT-05", l: 53 }, { m: "HT-07", l: 56 }];
   const due = [["DR-02", "250-hour service", "38 h", true], ["HT-03", "500-hour service", "72 h", false], ["EX-01", "Track inspection", "4 days", false], ["HT-12", "Tyre rotation", "6 days", false]];
   return (
     <>
@@ -90,8 +91,11 @@ function Engineering() {
             <BarChart data={avail} layout="vertical" margin={{ left: 0, right: 20 }}>
               <CartesianGrid horizontal={false} stroke={T.line} /><XAxis type="number" domain={[0, 100]} {...axis} /><YAxis type="category" dataKey="m" width={52} {...axis} /><Tooltip {...tip} />
               <Bar dataKey="a" name="Availability %" radius={[0, 6, 6, 0]} barSize={16}>{avail.map((x) => <Cell key={x.m} fill={x.a >= 88 ? T.good : x.a >= 80 ? T.warn : T.bad} />)}</Bar>
+              {BENCHMARKS.availability.map((b) => <ReferenceLine key={b.type} x={b.value} stroke={BENCHMARK_TYPES[b.type].color} strokeDasharray={BENCHMARK_TYPES[b.type].dash} strokeWidth={1.5}
+                label={{ value: BENCHMARK_TYPES[b.type].label, position: "top", fontSize: 11, fill: BENCHMARK_TYPES[b.type].color }} />)}
             </BarChart>
           </ResponsiveContainer>
+          <BenchmarkNote items={BENCHMARKS.availability} unit="%" />
         </Card>
         <Card title="Work order backlog" aside="39 open · 3.1 crew-weeks">
           {wo.map((w) => (
@@ -102,6 +106,25 @@ function Engineering() {
             </div>
           ))}
           <Note>Five jobs wait for parts: a hand-over Supply owes Engineering.</Note>
+        </Card>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.2fr) minmax(0, 1fr)", gap: 16 }}>
+        <Card title="Haul truck fuel burn: plan, actual and forecast" aside="Litres per engine hour, fleet average">
+          <PlanActualChart better="down" bench="fuel_lph" height={220} rows={[
+            { x: "Jul", plan: 48, actual: 57 }, { x: "Aug", plan: 48, actual: 49 }, { x: "Sep", plan: 48, actual: 55 }, { x: "Oct", plan: 48, actual: 54 },
+            { x: "Nov", plan: 48, actual: 53 }, { x: "Dec", plan: 48, actual: 52 }, { x: "Jan", plan: 48, forecast: 50 }, { x: "Feb", plan: 48, forecast: 49 },
+          ]} />
+        </Card>
+        <Card title="Fuel burn by truck" aside="Last 4 weeks, litres per engine hour">
+          <ResponsiveContainer width="100%" height={240}>
+            <BarChart data={fuel} layout="vertical" margin={{ left: 0, right: 20 }}>
+              <CartesianGrid horizontal={false} stroke={T.line} /><XAxis type="number" domain={[0, 70]} {...axis} /><YAxis type="category" dataKey="m" width={52} {...axis} /><Tooltip {...tip} />
+              <Bar dataKey="l" name="Litres per hour" radius={[0, 6, 6, 0]} barSize={16}>{fuel.map((x) => <Cell key={x.m} fill={x.l <= 48 ? T.good : x.l <= 52 ? T.warn : T.bad} />)}</Bar>
+              {BENCHMARKS.fuel_lph.map((b) => <ReferenceLine key={b.type} x={b.value} stroke={BENCHMARK_TYPES[b.type].color} strokeDasharray={BENCHMARK_TYPES[b.type].dash} strokeWidth={1.5}
+                label={{ value: BENCHMARK_TYPES[b.type].label, position: "top", fontSize: 11, fill: BENCHMARK_TYPES[b.type].color }} />)}
+            </BarChart>
+          </ResponsiveContainer>
+          <Note>HT-07 burns 22% more than the OEM figure for its duty: check idling and the injector service.</Note>
         </Card>
       </div>
       <Card title="Services due next">
@@ -152,7 +175,7 @@ function Supply() {
         <PlanActualChart rows={[
           { x: "Jul", plan: 100, actual: 90 }, { x: "Aug", plan: 100, actual: 120 }, { x: "Sep", plan: 100, actual: 140 }, { x: "Oct", plan: 100, actual: 160 },
           { x: "Nov", plan: 100, actual: 110 }, { x: "Dec", plan: 100, actual: 80 }, { x: "Jan", plan: 100, forecast: 95 }, { x: "Feb", plan: 100, forecast: 105 },
-        ]} height={220} />
+        ]} height={220} bench="savings_month" />
       </Card>
     </>
   );

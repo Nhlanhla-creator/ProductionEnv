@@ -7,7 +7,7 @@ import { CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download
 import { T, Card, Grid, Pill, ModuleTag, Progress, Icon, BuildsOn, th, td } from "./ui";
 import {
   SETUP, SETUP_STEPS, COMPANY, SITES, CONTRACT, DOWNTIME_CODES, EQUIPMENT_GROUPS, ASSETS, SHIFT_PATTERN, ROLES,
-  MEETING_SETUP, SEVEN_PS, DATA_SOURCES, moduleById,
+  MEETING_SETUP, SEVEN_PS, DATA_SOURCES, moduleById, BENCHMARKS, BENCHMARK_TYPES, BENCHMARK_SOURCES, KPIS,
 } from "./data";
 import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
 import KpiSetupPage from "./kpiSetup";
@@ -329,6 +329,52 @@ function DataSourcesPage({ go }) {
   );
 }
 
+function BenchmarksPage() {
+  const rows = Object.entries(BENCHMARKS).flatMap(([key, list]) => list.map((b) => ({ key, ...b, kpi: KPIS.find((k) => k.id === key) })));
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <Grid min={230}>
+        {BENCHMARK_SOURCES.map((src) => {
+          const bt = BENCHMARK_TYPES[src.type];
+          return (
+            <Card key={src.name} pad={16} style={{ borderTop: `3px solid ${bt.color}` }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
+                <div style={{ fontWeight: 700, color: T.ink, fontSize: 15 }}>{src.name}</div>
+                <Pill color={src.status === "Live" ? T.good : T.body} bg={src.status === "Live" ? T.goodSoft : "#F2F2F2"}>{src.status}</Pill>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "8px 0", fontSize: 12, color: bt.color, fontWeight: 700 }}>
+                <svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke={bt.color} strokeWidth="2.5" strokeDasharray={bt.dash} /></svg>{bt.label} line on charts
+              </div>
+              <div style={{ fontSize: 13, color: T.body }}>{src.covers}</div>
+              <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>Refreshed: {src.refresh}</div>
+            </Card>
+          );
+        })}
+      </Grid>
+      <Card title="Benchmarks in use" aside="Each one shows on the matching KPI card and chart">
+        <Table>
+          <thead><tr>{["KPI", "Type", "Value", "Source", "Date", "Show"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{rows.map((r) => {
+            const bt = BENCHMARK_TYPES[r.type];
+            return (
+              <tr key={r.key + r.type + r.source}>
+                <td style={{ ...td, fontWeight: 600, color: T.ink }}>{r.kpi ? r.kpi.label : ({ health: "Company health score", tonnes_week: "Tonnes a week (thousand)", savings_month: "Procurement savings a month (R thousand)" }[r.key] || r.key)}</td>
+                <td style={td}><Pill color={bt.color} bg={`${bt.color}1A`}>{bt.label}</Pill></td>
+                <td style={{ ...td, fontWeight: 700, color: T.ink }}>{r.value}{r.kpi && r.kpi.unit ? ` ${r.kpi.unit}` : ""}</td>
+                <td style={td}>{r.source}</td>
+                <td style={td}>{r.date || "Ongoing"}</td>
+                <td style={td}><input type="checkbox" defaultChecked aria-label={`Show ${bt.label} benchmark`} /></td>
+              </tr>
+            );
+          })}</tbody>
+        </Table>
+        <div style={{ marginTop: 12 }}><GhostButton icon={Plus}>Add a benchmark</GhostButton></div>
+        <Note>Market benchmarks appear only when at least 5 peers in the same sector and size band report, and no single company can be identified. Every value in the preview is a sample, not a published figure.</Note>
+      </Card>
+    </div>
+  );
+}
+
 const SETUP_PAGES = {
   "/mos/setup": Checklist,
   "/mos/setup/company": CompanyPage,
@@ -340,6 +386,7 @@ const SETUP_PAGES = {
   "/mos/setup/kpis": KpiSetupPage,
   "/mos/setup/meetings": MeetingsSetupPage,
   "/mos/setup/data-sources": DataSourcesPage,
+  "/mos/setup/benchmarks": BenchmarksPage,
 };
 
 /** Settings-style layout: menu on the left, the chosen setup page on the right. */

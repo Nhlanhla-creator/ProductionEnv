@@ -8,6 +8,7 @@ import {
 } from "recharts";
 import { CalendarRange } from "lucide-react";
 import { T } from "./ui";
+import { BENCHMARKS, BENCHMARK_TYPES } from "./data";
 
 export const PRESETS = ["This week", "This month", "This quarter", "Year to date", "Custom"];
 export const COMPARE = [
@@ -51,10 +52,12 @@ const tip = { contentStyle: { borderRadius: 10, border: `1px solid ${T.line}`, f
 
 /**
  * rows: [{ x, plan, actual?, forecast?, compare? }] — actual missing for future periods, forecast present.
- * better: "up" or "down".
+ * better: "up" or "down". bench: a key into BENCHMARKS; each benchmark is drawn as a labelled line.
  */
-export function PlanActualChart({ rows, better = "up", unit = "", height = 260, compareName }) {
+export function PlanActualChart({ rows, better = "up", unit = "", height = 260, compareName, bench }) {
   const [view, setView] = useState("values");
+  const benches = (bench && BENCHMARKS[bench]) || [];
+  const [showBench, setShowBench] = useState(true);
   const good = (r) => (better === "up" ? r.actual >= r.plan : r.actual <= r.plan);
   const data = rows.map((r) => ({
     ...r,
@@ -69,6 +72,11 @@ export function PlanActualChart({ rows, better = "up", unit = "", height = 260, 
           <button key={id} role="tab" aria-selected={view === id} onClick={() => setView(id)} style={{ border: "none", cursor: "pointer", borderRadius: 8, padding: "5px 12px", fontSize: 12, fontWeight: 600, background: view === id ? T.shale : "transparent", color: view === id ? "#fff" : T.body }}>{label}</button>
         ))}
       </div>
+      {benches.length > 0 && view === "values" && (
+        <button aria-pressed={showBench} onClick={() => setShowBench(!showBench)} style={{ marginLeft: 8, border: `1px solid ${T.line}`, cursor: "pointer", borderRadius: 8, padding: "5px 12px", fontSize: 12, fontWeight: 600, background: showBench ? T.creamDeep : "#fff", color: T.body }}>
+          {showBench ? "Hide benchmarks" : "Show benchmarks"}
+        </button>
+      )}
       <ResponsiveContainer width="100%" height={height}>
         {view === "values" ? (
           <ComposedChart data={data} margin={{ top: 10, right: 10, left: -10 }}>
@@ -80,6 +88,11 @@ export function PlanActualChart({ rows, better = "up", unit = "", height = 260, 
             {hasForecast && <Bar dataKey="forecast" name="Forecast" fill="#E0E0E0" radius={[6, 6, 0, 0]} barSize={24} />}
             <Line dataKey="plan" name="Plan" stroke={T.ink} strokeDasharray="5 4" strokeWidth={2} dot={false} />
             {compareName && <Line dataKey="compare" name={compareName} stroke="#A1887F" strokeWidth={2} dot={{ r: 2 }} />}
+            {showBench && benches.map((b) => {
+              const bt = BENCHMARK_TYPES[b.type];
+              return <ReferenceLine key={b.type} y={b.value} stroke={bt.color} strokeDasharray={bt.dash} strokeWidth={1.5} ifOverflow="extendDomain"
+                label={{ value: `${bt.label} ${b.value}${unit}`, position: "insideTopRight", fontSize: 11, fill: bt.color }} />;
+            })}
           </ComposedChart>
         ) : (
           <ComposedChart data={data} margin={{ top: 10, right: 10, left: -10 }}>
@@ -94,6 +107,26 @@ export function PlanActualChart({ rows, better = "up", unit = "", height = 260, 
         )}
       </ResponsiveContainer>
       {hasForecast && <div style={{ fontSize: 12, color: T.muted, marginTop: 4 }}>Grey bars are the forecast for periods still to come.</div>}
+      {showBench && view === "values" && <BenchmarkNote items={benches} unit={unit} />}
+    </div>
+  );
+}
+
+/** Names where each benchmark comes from, so nobody mistakes a sample for a published figure. */
+export function BenchmarkNote({ items, unit = "" }) {
+  if (!items || !items.length) return null;
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", marginTop: 8, fontSize: 12, color: T.muted }}>
+      {items.map((b) => {
+        const bt = BENCHMARK_TYPES[b.type];
+        return (
+          <span key={b.type + b.source} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <svg width="18" height="6" aria-hidden="true"><line x1="0" y1="3" x2="18" y2="3" stroke={bt.color} strokeWidth="2" strokeDasharray={bt.dash} /></svg>
+            <strong style={{ color: T.body, fontWeight: 600 }}>{bt.label} {b.value}{unit}</strong> {b.source}{b.date ? `, ${b.date}` : ""}
+          </span>
+        );
+      })}
+      <span style={{ fontStyle: "italic" }}>Sample benchmarks for the preview.</span>
     </div>
   );
 }
