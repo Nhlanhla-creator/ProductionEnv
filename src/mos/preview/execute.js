@@ -28,7 +28,7 @@ export const EXECUTE = {
     lead: "Daily delivery to the client is evidenced, claimed and invoiced; bids and contracts are managed below.",
     captures: [["Daily reports sent to the client by 08:00", 9, 10, "Shift summary", "Report for 4 Dec sent at 10:40"], ["Client timesheets signed", 8, 10, "Client supervisor", "Two night shifts unsigned"], ["Claim notices within 7 days", 3, 3, "Delay log", ""], ["Client meetings minuted", 2, 2, "Meeting notes", ""]],
     processes: [{ name: "Monthly client review", cadence: "Monthly", due: "16 Dec", owner: "Contract manager", steps: [["Scorecard data pulled", "done", "Contract manager", "12 Dec"], ["Claims and variations listed", "doing", "Commercial", "14 Dec"], ["Pack sent to the client", "todo", "Contract manager", "15 Dec"], ["Meeting held and minuted", "todo", "Managing director", "16 Dec"]] }],
-    table: { title: "Delay and claim log", aside: "Every hour the client causes is claimed", cols: ["Date", "What happened", "Hours", "Notice sent", "Claim"], flag: 3, rows: [["14 Oct", "Rain: ramp closed (force majeure)", "72", "Yes, 15 Oct", "R0.4m, awaiting sign-off"], ["2 Dec", "Waiting on client blast", "6", "Yes, 3 Dec", "R46k"], ["9 Dec", "Client weighbridge down", "4", "Missing", "Not claimed yet"]] },
+    table: { title: "Delay and claim log", aside: "Claimed where the contract's delay clause applies (Inyanga Coal, clause 14.3)", cols: ["Date", "What happened", "Hours", "Notice sent", "Claim"], flag: 3, rows: [["14 Oct", "Rain: ramp closed (force majeure)", "72", "Yes, 15 Oct", "R0.4m, awaiting sign-off"], ["2 Dec", "Waiting on client blast", "6", "Yes, 3 Dec", "R46k"], ["9 Dec", "Client weighbridge down", "4", "Missing", "Not claimed yet"]] },
   },
   production: {
     lead: "Every shift captures loads, hours and delays by machine; the time model and tonnes come from this.",
@@ -38,15 +38,15 @@ export const EXECUTE = {
   },
   engineering: {
     lead: "Every stoppage is captured with a cause and a work order; planned work is scheduled and closed with evidence.",
-    captures: [["Breakdowns with a cause captured", 11, 13, "Downtime capture", "HT-07, DR-02"], ["Breakdowns with a work order", 10, 13, "Maintenance system", "3 without a job card"], ["Services done on time this week", 9, 10, "Service schedule", "HT-03 250 h service 2 days late"], ["Job cards closed with parts and hours", 18, 22, "Job cards", "4 open with no parts booked"]],
+    captures: [["Breakdowns with a cause captured", 11, 13, "Downtime capture", "HT-07, DR-02"], ["Breakdowns with a work order", 10, 13, "Maintenance system", "3 without a job card"], ["Services done on time this week", 9, 10, "Service schedule", "HT-05 500 h service moved to 15 Dec"], ["Job cards closed with parts and hours", 18, 22, "Job cards", "4 open with no parts booked"]],
     processes: [{ name: "Weekly maintenance plan", cadence: "Weekly", due: "Friday 12:00", owner: "Maintenance planner", steps: [["Backlog reviewed", "done", "Planner", "Mon"], ["Parts confirmed", "doing", "Stores", "Wed"], ["Plan agreed with Production", "todo", "Engineering manager", "Thu"], ["Plan issued to crews", "todo", "Planner", "Fri"]] }],
-    table: { title: "Downtime capture", aside: "Machines stopped in the last 48 hours", cols: ["Machine", "Down since", "Cause", "Work order", "Parts", "Back in"], flag: 3, rows: [["HT-07", "Today 04:10", "Hydraulic pump, second failure", "WO-4471", "Waiting: pump from OEM", "Thu"], ["DR-02", "Yesterday 15:30", "Missing", "Missing", "–", "Unknown"], ["HT-03", "Yesterday 09:00", "Service overrun", "WO-4466", "In stock", "Today 16:00"], ["EX-02", "Today 07:20", "Bucket teeth", "Missing", "In stock", "Today 12:00"]] },
+    table: null, // The shared downtime register (opsMos.js) is the capture table for Engineering and Production.
   },
   supply: {
     lead: "Requests become orders, orders are received and matched, and stock is counted; sourcing and suppliers are below.",
-    captures: [["Requests turned into orders within 2 days", 31, 36, "Requisitions", "5 waiting for quotes"], ["Deliveries received and booked", 44, 47, "Goods received notes", "3 delivered, not booked"], ["Cycle counts done this week", 40, 60, "Stores", "Tyres and lubes bays not counted"], ["Fuel issues captured by machine", 412, 420, "Fuel bowser app", "8 issues from paper"]],
+    captures: [["Requests turned into orders within 2 days", 31, 36, "Requests raised in the last 30 days", "3 waiting for quotes, 1 for approval, 1 order number not captured"], ["Deliveries received and booked", 44, 47, "Goods received notes", "3 delivered, not booked"], ["Cycle counts done this week", 40, 60, "Stores", "Tyres and lubes bays not counted"], ["Fuel issues captured by machine", 412, 420, "Fuel bowser app", "8 issues from paper"]],
     processes: [{ name: "Monthly stock count", cadence: "Monthly", due: "31 Dec", owner: "Stores controller", steps: [["Count sheets issued", "done", "Stores", "29 Dec"], ["Count done", "todo", "Stores", "31 Dec"], ["Variances checked", "todo", "Stores controller", "2 Jan"], ["Adjustments approved", "todo", "Finance manager", "3 Jan"]] }],
-    table: { title: "Requests waiting", aside: "Oldest first", cols: ["Request", "For", "Raised", "Route", "Order"], flag: 4, rows: [["Hydraulic pump, PC2000", "Engineering", "8 Dec", "Quotes", "Missing"], ["Air filters x 20", "Engineering", "9 Dec", "Catalogue", "PO-2291"], ["Reflective vests x 40", "Safety", "9 Dec", "Quotes", "Missing"], ["Diesel 60 kL", "Production", "10 Dec", "Contract", "PO-2293"]] },
+    table: { title: "Requests waiting", aside: "Oldest first. Waiting for quotes or approval is not the same as a missing order number", cols: ["Request", "For", "Raised", "Needed by", "Route", "Where it is"], flag: 5, rows: [["Hydraulic pump, PC2000", "Engineering", "8 Dec", "Today: HT-07 is down", "Quotes", "Waiting for quotes: 2 of 3 in"], ["Reflective vests x 40", "Safety", "9 Dec", "18 Dec", "Quotes", "Waiting for approval: financial manager"], ["Air filters x 20", "Engineering", "9 Dec", "16 Dec", "Catalogue", "PO-2291"], ["Diesel 60 kL", "Production", "10 Dec", "11 Dec", "Contract", "Missing: ordered by phone, order number not captured"]] },
   },
   safety: {
     lead: "Checks, observations and inspections are captured every shift; incidents are reported and investigated.",
@@ -61,7 +61,7 @@ export const EXECUTE = {
       { name: "Monthly payroll", cadence: "Monthly", due: "Pay day 24 Dec", owner: "Payroll officer", steps: [["Timesheets closed", "done", "Supervisors", "15 Dec"], ["Overtime approved", "doing", "Managers", "17 Dec"], ["Payroll run and checked", "todo", "Payroll officer", "19 Dec"], ["Approved and paid", "todo", "Finance manager", "23 Dec"]] },
       { name: "Recruit 2 night-shift operators", cadence: "Vacancy", due: "15 Jan", owner: "HR officer", steps: [["Request approved", "done", "Managing director", "1 Dec"], ["Advertised", "done", "HR officer", "3 Dec"], ["Interviews and trade tests", "doing", "Production", "16 Dec"], ["Offer and medical", "todo", "HR officer", "8 Jan"], ["Induction", "todo", "Safety", "15 Jan"]] },
     ],
-    table: { title: "Attendance and capacity by crew, today", aside: "Seats to fill against operators here", cols: ["Crew", "Rostered", "Here", "Absent", "Seats to fill", "Cover"], flag: 5, rows: [["Day: trucks", "28", "26", "1 sick, 1 leave", "14", "Yes"], ["Day: loading", "8", "8", "–", "4", "Yes"], ["Night: trucks", "26", "22", "2 unknown, 2 leave", "14", "Missing"], ["Workshop", "22", "21", "1 sick", "–", "Yes"], ["Drill and blast", "14", "13", "1 leave", "4", "Yes"]] },
+    table: null, // Coverage today is its own view (people.js), so unknown and uncovered stay apart.
   },
   esg: {
     lead: "Meter readings, monitoring and community contacts are captured as they happen.",
@@ -77,9 +77,9 @@ export const EXECUTE = {
   },
   it: {
     lead: "Data flows in from site every shift, backups run and access is kept tidy.",
-    captures: [["Tablets synced by 08:00", 21, 23, "Device sync", "Tablets T-14 and T-19"], ["Backups completed", 7, 7, "Backup log", ""], ["Access requests handled within a day", 5, 6, "Service desk", "New planner's login"], ["Support requests closed", 17, 20, "Service desk", "3 open over 2 days"]],
+    captures: [["Shift records complete by 08:00", 12, 14, "Shift capture", "Pit 2 night shift, workshop"], ["Tablets synced since 06:00", 3, 6, "Device sync", "Both Pit 5 tablets; T-19 in repair"], ["Backups completed", 7, 7, "Backup log", ""], ["Access requests handled within a day", 5, 6, "Service desk", "New planner's login"], ["Support requests closed", 17, 20, "Service desk", "3 open over 2 days"]],
     processes: [{ name: "Quarterly access review", cadence: "Quarterly", due: "20 Dec", owner: "IT administrator", steps: [["User list pulled", "done", "IT", "10 Dec"], ["Managers confirm access", "doing", "Managers", "17 Dec"], ["Leavers removed", "todo", "IT", "19 Dec"], ["Signed off", "todo", "Finance manager", "20 Dec"]] }],
-    table: { title: "Devices on site", aside: "Shift data capture", cols: ["Device", "Used by", "Last sync", "Status"], flag: 3, rows: [["T-11", "Day supervisor", "Today 06:12", "Synced"], ["T-14", "Night supervisor", "8 Dec", "Missing"], ["T-19", "Workshop", "9 Dec", "Missing"], ["Bowser app", "Fuel attendant", "Today 07:40", "Synced"]] },
+    table: null, // Devices, people changes and shift data each have their own view (it.js).
   },
 };
 
@@ -134,12 +134,13 @@ const BAD = /^(Missing|No|Late|Unknown|To raise)/;
 /** One function's Execute workspace. */
 export function ExecuteWorkspace({ mod }) {
   const e = EXECUTE[mod.id];
-  const [rows, setRows] = useState(e.table.rows);
-  const score = captureScore(mod.id);
+  const [rows, setRows] = useState(e.table ? e.table.rows : []);
+  // Each capture is counted against what was expected today; the banner counts complete captures, not an average of unlike things.
+  const complete = e.captures.filter((x) => x[1] >= x[2]).length;
   const gaps = rows.filter((r) => r.some((c) => BAD.test(c))).length;
   return (
     <>
-      <Banner title={`${mod.label}: doing the work`} sub={e.lead} icon={mod.icon} color={mod.color} aside={<Pill color="#fff" bg="rgba(255,255,255,0.18)">{score}% captured</Pill>} />
+      <Banner title={`${mod.label}: doing the work`} sub={e.lead} icon={mod.icon} color={mod.color} aside={<Pill color="#fff" bg="rgba(255,255,255,0.18)">{complete} of {e.captures.length} captures complete today</Pill>} />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 12 }}>
         {e.captures.map(([what, got, of, src, missing]) => {
           const p = pct(got, of);
@@ -156,12 +157,7 @@ export function ExecuteWorkspace({ mod }) {
           );
         })}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.2fr) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
-        <div style={{ display: "grid", gap: 10 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, color: T.ink, fontSize: 15 }}><ClipboardList size={18} color={mod.color} aria-hidden="true" /> Processes running</div>
-          {e.processes.map((p) => <Process key={p.name} p={p} color={mod.color} />)}
-        </div>
-        <Card title={e.table.title} aside={`${e.table.aside}. ${gaps} with gaps.`}>
+      {e.table && <Card title={e.table.title} aside={`${e.table.aside}. ${gaps} with gaps.`}>
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead><tr>{e.table.cols.map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
@@ -179,8 +175,11 @@ export function ExecuteWorkspace({ mod }) {
             </table>
           </div>
           <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Red cells are still to capture. In the live Growth Suite each opens the capture form or the source system.</div>
-        </Card>
-      </div>
+        </Card>}
+      <div style={{ display: "grid", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, color: T.ink, fontSize: 15 }}><ClipboardList size={18} color={mod.color} aria-hidden="true" /> Processes running</div>
+          {e.processes.map((p) => <div key={p.name} style={{ overflowX: "auto" }}><Process p={p} color={mod.color} /></div>)}
+        </div>
     </>
   );
 }

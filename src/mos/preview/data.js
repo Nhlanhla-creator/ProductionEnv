@@ -46,6 +46,7 @@ export const BUCKETS = [
       { path: "/mos/diagnostic", label: "Diagnostic" },
       { path: "/mos/fundability", label: "Fundability" },
       { path: "/mos/passport", label: "Supplier passport" },
+      { path: "/mos/documents", label: "Documents and BIG Score" },
       { path: "/mos/risk", label: "Risk" },
     ] },
   { id: "strategy", label: "Strategy", question: "Where are we going, and how are we set up to get there?", icon: "compass",
@@ -100,7 +101,7 @@ export const GOALS = [
   { id: "g4", title: "Reliable fleet", measure: "Physical availability", target: "88%", actual: "86.2%", progress: 98, category: "delivery", module: "engineering" },
   { id: "g5", title: "Secure supply at lower cost", measure: "Procurement savings this year", target: "R1.2m", actual: "R0.7m", progress: 58, category: "delivery", module: "supply" },
   { id: "g7", title: "A skilled, stable workforce", measure: "Operators certified · staff turnover", target: "100% · under 8%", actual: "91% · 11%", progress: 80, category: "people", module: "people" },
-  { id: "g6", title: "Zero harm", measure: "LTIs this year", target: "0", actual: "0", progress: 100, category: "sustainability", module: "safety" },
+  { id: "g6", title: "Zero harm", measure: "LTIs this year (zero harm is our objective, tracked through LTIs and critical controls)", target: "0", actual: "0", progress: 100, category: "sustainability", module: "safety" },
   { id: "g9", title: "Licence to operate", measure: "ESG score · B-BBEE level", target: "75 · Level 2", actual: "68 · Level 3", progress: 85, category: "sustainability", module: "esg" },
   { id: "g10", title: "Compliant and secure", measure: "Obligations met · system uptime", target: "100% · 99.5%", actual: "94% · 98.9%", progress: 94, category: "governance", module: "legal" },
 ];
@@ -124,7 +125,7 @@ export const FUNCTION_STRATEGY = [
   { module: "supply", goal: "Right part, right place, lowest total cost", serves: ["g5"], priorities: [
     { title: "No stock-outs on critical spares", kpi: "Stock-outs", target: "0", status: "red", milestones: [["Q1 2027", "Critical spares list agreed with Engineering", "late"]] },
     { title: "Save R1.2m on tyres and fuel", kpi: "Procurement savings", target: "R1.2m", status: "amber", milestones: [["Q2 2027", "Tyre contract renegotiated", "planned"]] },
-    { title: "Buy local and from B-BBEE suppliers", kpi: "Preferential procurement", target: "70%", status: "green", milestones: [["Q1 2027", "Local supplier day", "done"]] },
+    { title: "Buy local and from B-BBEE suppliers", kpi: "B-BBEE procurement spend, % of total measured procurement spend", target: "70%", status: "green", milestones: [["Q1 2027", "Local supplier day", "done"]] },
   ] },
   { module: "safety", goal: "Everyone home unharmed, every day", serves: ["g6"], priorities: [
     { title: "Leading safety work every shift", kpi: "Task observations", target: "20 a week", status: "amber", milestones: [["Q1 2027", "Observation app on every supervisor's phone", "on_track"]] },
@@ -182,7 +183,7 @@ export const CASCADE_ROWS = [
   { goal: "A skilled, stable workforce", objective: "Keep good people", kpi: "Staff turnover", module: "people", target: "Under 8%", status: "red" },
   { goal: "A skilled, stable workforce", objective: "Plan the workforce for growth", kpi: "Critical roles with a successor", module: "people", target: "80%", status: "amber" },
   { goal: "Licence to operate", objective: "Cut diesel emissions per tonne", kpi: "kg CO2e per tonne", module: "esg", target: "2.1", status: "amber" },
-  { goal: "Licence to operate", objective: "Spend locally and with B-BBEE suppliers", kpi: "Preferential procurement", module: "supply", target: "70% of spend", status: "green" },
+  { goal: "Licence to operate", objective: "Spend locally and with B-BBEE suppliers", kpi: "B-BBEE procurement spend, % of total measured procurement spend", module: "supply", target: "70% of spend", status: "green" },
   { goal: "Licence to operate", objective: "Keep community commitments", kpi: "SLP projects on schedule", module: "esg", target: "4 of 4", status: "amber" },
   { goal: "Compliant and secure", objective: "Keep every licence and permit current", kpi: "Compliance obligations met", module: "legal", target: "100%", status: "amber" },
   { goal: "Compliant and secure", objective: "Shift data in on time, every day", kpi: "Data captured by 08:00", module: "it", target: "98%", status: "amber" },
@@ -221,7 +222,7 @@ export const HEALTH_CATS = [
     why: "Margin is up 2.4 points since July, but debtors at 45 days hold cash back.", how: "Margin, cost per tonne, debtors days, cash cover and loan covenants from the ledger." },
   { area: "Client", module: "commercial", base: 74, now: 79, data: "live", risk: "Medium",
     sections: [["SLA delivery", 80], ["Revenue concentration", 45], ["Order book", 88], ["Claims recovered", 85]],
-    why: "SLAs and claims improved; one client still brings 100% of revenue.", how: "SLA scorecard, order book months, claims raised and share of revenue from the biggest client." },
+    why: "SLAs and claims improved; one client (Inyanga, two contracts) still brings 97% of revenue.", how: "SLA scorecard, order book months, claims raised and share of revenue from the biggest client." },
   { area: "Production", module: "production", base: 60, now: 68, data: "live", risk: "High",
     sections: [["Tonnes vs plan", 64], ["Loads per hour", 70], ["Shift handover", 72]],
     why: "Tonnes are still 7% short, mostly on night shift.", how: "Weighbridge tonnes against plan, truck cycles and shift reports." },
@@ -286,6 +287,8 @@ export const RISKS = [
   { id: "R9", title: "Water use licence lapses before renewal", likelihood: 2, impact: 4, area: "legal", module: "legal", owner: "Compliance officer", trend: "up" },
   { id: "R10", title: "Ransomware stops shift capture and invoicing", likelihood: 3, impact: 4, area: "it", module: "it", owner: "IT and data lead", trend: "up" },
   { id: "R11", title: "Personal information breach under POPIA", likelihood: 2, impact: 3, area: "legal", module: "legal", owner: "Compliance officer", trend: "flat" },
+  { id: "R12", title: "Founder dependency: only the managing director can release payroll and sign client contracts", likelihood: 3, impact: 4, area: "people", module: "people", owner: "Managing director", trend: "flat" },
+  { id: "R13", title: "Founder capacity: approvals queue behind the managing director (11 waiting over 3 days)", likelihood: 3, impact: 3, area: "people", module: "people", owner: "Managing director", trend: "up" },
   { id: "R8", title: "Wage negotiations lead to a strike", likelihood: 2, impact: 4, area: "people", module: "people", owner: "HR manager", trend: "up" },
 ];
 
@@ -312,7 +315,7 @@ export const LINEUP = [
   { machine: "HT-03", type: "Haul truck", day: "L. Sithole", night: "J. Mahlangu", status: "running" },
   { machine: "HT-07", type: "Haul truck", day: "Workshop", night: "Workshop", status: "down" },
   { machine: "HT-09", type: "Haul truck", day: "N. Zulu", night: "No operator", status: "gap" },
-  { machine: "DR-02", type: "Drill rig", day: "K. Ndlovu", night: "Service 22:00", status: "service" },
+  { machine: "DR-02", type: "Drill rig", day: "K. Ndlovu", night: "Service on hold: stopped 23:30, cause unknown", status: "down" },
 ];
 export const TIME_MODEL = [
   { machine: "EX-01", productive: 9.1, operational: 1.2, engineering: 0.4, standby: 1.3 },
@@ -326,7 +329,7 @@ export const TIERS = [
   { tier: 0, name: "Shift start and handover", cadence: "Every shift, 15 min", chair: "Shift supervisor", next: "Today 18:00", open: 3, module: "production" },
   { tier: 1, name: "Daily production RAP", cadence: "Daily 07:30, 30 min", chair: "Mine overseer", next: "Tomorrow 07:30", open: 7, module: "production" },
   { tier: 1, name: "Daily maintenance planning", cadence: "Daily 07:00, 20 min", chair: "Engineering foreman", next: "Tomorrow 07:00", open: 6, module: "engineering" },
-  { tier: 2, name: "Weekly contract RAP", cadence: "Monday 10:00, 60 min", chair: "Contract manager", next: "Mon 14 Dec", open: 9, module: "commercial" },
+  { tier: 2, name: "Weekly contract RAP", cadence: "Monday 10:00, 60 min", chair: "Contract manager", next: "Mon 14 Dec", open: 2, module: "commercial" },
   { tier: 2, name: "Weekly safety committee", cadence: "Wednesday 14:00, 60 min", chair: "SHEQ officer", next: "Wed 16 Dec", open: 4, module: "safety" },
   { tier: 3, name: "Monthly executive RAP", cadence: "First Tuesday, 2 h", chair: "Managing director", next: "Tue 5 Jan", open: 5, module: null },
   { tier: 3, name: "Quarterly ESG and stakeholder review", cadence: "Quarterly, 90 min", chair: "Corporate affairs and ESG lead", next: "Thu 28 Jan", open: 3, module: "esg" },
@@ -338,7 +341,9 @@ export const ACTIONS = [
   { id: "A-108", text: "Book DR-02 250-hour service into Friday night line-up", owner: "K. Ndlovu", module: "engineering", due: "11 Dec", original: "11 Dec", slips: 0, status: "open", evidence: false, tier: 1 },
   { id: "A-104", text: "Submit tonnes recovery plan for week 51", owner: "T. Mokoena", module: "production", due: "14 Dec", original: "14 Dec", slips: 0, status: "open", evidence: false, tier: 2 },
   { id: "A-097", text: "Train two night-shift relief operators on haul trucks", owner: "L. Botha", module: "people", due: "18 Dec", original: "4 Dec", slips: 2, status: "overdue", evidence: false, tier: 2 },
-  { id: "A-095", text: "Raise claim for 6 h client weighbridge outage on 2 Dec", owner: "R. Pillay", module: "commercial", due: "9 Dec", original: "9 Dec", slips: 0, status: "done", evidence: true, tier: 2 },
+  { id: "A-114", text: "Get the bank rating letter for the Pit 6 extension bid", owner: "R. Pillay", module: "commercial", due: "16 Dec", original: "16 Dec", slips: 0, status: "open", evidence: false, tier: 2 },
+  { id: "A-110", text: "Send written drill and blast renewal terms: escalation and a minimum", owner: "Thabo M.", module: "commercial", due: "22 Dec", original: "22 Dec", slips: 0, status: "open", evidence: false, tier: 2 },
+  { id: "A-095", text: "Raise claim for 6 h waiting on the client's blast on 2 Dec", owner: "R. Pillay", module: "commercial", due: "9 Dec", original: "9 Dec", slips: 0, status: "done", evidence: true, tier: 2 },
   { id: "A-091", text: "Install berm on haul road bend at ramp 3", owner: "S. Dlamini", module: "safety", due: "8 Dec", original: "8 Dec", slips: 0, status: "done", evidence: true, tier: 0 },
   { id: "A-088", text: "Agree emergency stock levels for HT hydraulic pumps", owner: "N. Mabaso", module: "supply", due: "7 Dec", original: "30 Nov", slips: 2, status: "overdue", evidence: false, tier: 2 },
 ];
@@ -376,7 +381,7 @@ export const KPIS = [
   { id: "water", label: "Water for dust suppression per tonne", actual: 41, plan: 45, unit: "L", kind: "output", better: "down", module: "esg", spark: [48, 46, 45, 44, 42, 41, 41] },
   { id: "local_spend", label: "Spend with local and B-BBEE suppliers", actual: 72, plan: 70, unit: "%", kind: "input", better: "up", module: "esg", spark: [64, 66, 67, 69, 70, 71, 72] },
   { id: "grievances", label: "Community grievances open", actual: 3, plan: 0, unit: "", kind: "input", better: "down", module: "esg", spark: [1, 1, 2, 2, 3, 3, 3] },
-  { id: "pref_proc", label: "Preferential procurement", actual: 72, plan: 70, unit: "%", kind: "output", better: "up", module: "supply", spark: [64, 66, 67, 69, 70, 71, 72] },
+  { id: "pref_proc", label: "B-BBEE procurement spend, % of total measured procurement spend", actual: 72, plan: 70, unit: "%", kind: "output", better: "up", module: "supply", spark: [64, 66, 67, 69, 70, 71, 72] },
   { id: "obligations", label: "Compliance obligations met", actual: 94, plan: 100, unit: "%", kind: "output", better: "up", module: "legal", spark: [97, 97, 96, 95, 95, 94, 94] },
   { id: "expiring", label: "Contracts and permits expiring in 90 days", actual: 4, plan: 0, unit: "", kind: "input", better: "down", module: "legal", spark: [1, 2, 2, 3, 3, 4, 4] },
   { id: "matters", label: "Open legal matters", actual: 3, plan: 2, unit: "", kind: "output", better: "down", module: "legal", spark: [2, 2, 3, 3, 3, 3, 3] },
@@ -486,6 +491,9 @@ export const SECTOR_PACKS = {
   construction: { name: "Construction", levels: ["Project", "Site", "Section or chainage", "Work package"], unitOfWork: "m³, m² and metres",
     groups: ["Excavators", "ADTs", "Rollers", "Graders", "Cranes", "Concrete plant"], downtime: ["Breakdown", "Weather", "Design change", "Waiting for materials", "Community stoppage"],
     kpis: ["Progress vs programme", "Earned value", "Cost to complete", "Rework", "Plant utilisation"] },
+  energy: { name: "Energy and fuel services", levels: ["Region", "Client site", "Fuel farm or installation", "Contract"], unitOfWork: "Litres and kilowatt-hours",
+    groups: ["Fuel bowsers", "Fuel tanks", "Dispensing units", "Lube trucks", "Generators"], downtime: ["Pump or meter breakdown", "Waiting for supply", "Calibration", "Client stoppage", "Power outage"],
+    kpis: ["Litres dispensed", "Fuel loss", "Stock cover", "Deliveries on time", "Margin per litre"] },
   manufacturing: { name: "Manufacturing", levels: ["Plant", "Line", "Cell or machine", "Product family"], unitOfWork: "Units and kilograms",
     groups: ["Production lines", "Presses", "CNC machines", "Packing machines", "Forklifts"], downtime: ["Breakdown", "Changeover", "Waiting for material", "Quality hold", "Power outage"],
     kpis: ["OEE", "Units vs plan", "Scrap rate", "Changeover time", "Cost per unit"] },
@@ -837,7 +845,6 @@ export const BENCHMARKS = {
   savings_month: [{ type: "best", period: "month", value: 160, source: "From history", date: "Oct 2026" }],
   turnover: [{ type: "market", value: 9, source: "Mining SMEs on BIG Marketplace", date: "Nov 2026" }],
   debtors: [{ type: "market", value: 52, source: "Mining service SMEs on BIG Marketplace", date: "Q3 2026" }],
-  ltis: [{ type: "industry", value: 0, source: "Zero harm is the industry standard", date: "" }],
 };
 export const HEALTH_PEERS = { Finance: 65, Client: 72, Production: 66, Fleet: 67, Supply: 60, Safety: 80, People: 68, ESG: 62, Governance: 58 };
 export const BENCHMARK_SOURCES = [

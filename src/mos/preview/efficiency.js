@@ -4,7 +4,7 @@
  */
 import React from "react";
 import { ChevronRight } from "lucide-react";
-import { T, Card, Grid, Pill, th, td, PlanBar } from "./ui";
+import { T, Card, Grid, Pill, th, td, PlanBar, attainment } from "./ui";
 
 const CASCADE = [
   { level: "5 years", when: "2026 to 2030", value: "53.9 Mt", note: "Strategy volume" },
@@ -18,15 +18,15 @@ const CASCADE = [
 
 // What the plan assumes about efficiency, and where we are today.
 const ASSUMPTIONS = [
-  { driver: "Haul trucks available", plan: "12 of 14 (88%)", now: "11 of 14", ok: false, owner: "Engineering" },
-  { driver: "Loads per truck per hour", plan: "6.0", now: "5.4", ok: false, owner: "Production" },
-  { driver: "Payload vs rated", plan: "95%", now: "91%", ok: false, owner: "Production" },
-  { driver: "Productive hours per 12-hour shift", plan: "9.5", now: "9.1", ok: false, owner: "Production" },
-  { driver: "Operator coverage", plan: "100%", now: "93%", ok: false, owner: "People" },
-  { driver: "Fuel per tonne", plan: "0.50 L", now: "0.52 L", ok: false, owner: "Supply" },
-  { driver: "Cost per tonne", plan: "R37.50", now: "R38.90", ok: false, owner: "Finance" },
-  { driver: "Pre-shift checks done", plan: "100%", now: "98%", ok: true, owner: "Safety" },
-];
+  { driver: "Haul trucks available", plan: "12 of 14 (86%)", now: "11 of 14", better: "up", owner: "Engineering" },
+  { driver: "Loads per truck per hour", plan: "6.0", now: "5.4", better: "up", owner: "Production" },
+  { driver: "Payload vs rated", plan: "95%", now: "91%", better: "up", owner: "Production" },
+  { driver: "Productive hours per 12-hour shift", plan: "9.5", now: "9.1", better: "up", owner: "Production" },
+  { driver: "Operator coverage", plan: "100%", now: "93%", better: "up", owner: "People" },
+  { driver: "Fuel per tonne", plan: "0.50 L", now: "0.52 L", better: "down", owner: "Supply" },
+  { driver: "Cost per tonne", plan: "R37.50", now: "R38.90", better: "down", owner: "Finance" },
+  { driver: "Pre-shift checks done", plan: "100%", now: "98%", better: "up", owner: "Safety" },
+].map((a) => ({ ...a, ok: attainment(a.now, a.plan, false, a.better) >= 100 }));
 
 export function PlanCascade() {
   return (
@@ -56,7 +56,7 @@ export function PlannedEfficiency() {
           <tbody>{ASSUMPTIONS.map((a) => (
             <tr key={a.driver}>
               <td style={{ ...td, fontWeight: 600, color: T.ink }}>{a.driver}</td><td style={td}>{a.plan}</td>
-              <td style={{ ...td, fontWeight: 700, color: a.ok ? T.good : T.bad }}>{a.now}</td><td style={td}><PlanBar actual={a.now} plan={a.plan} ok={a.ok} /></td><td style={td}><Pill>{a.owner}</Pill></td>
+              <td style={{ ...td, fontWeight: 700, color: a.ok ? T.good : T.bad }}>{a.now}</td><td style={td}><PlanBar actual={a.now} plan={a.plan} better={a.better} /></td><td style={td}><Pill>{a.owner}</Pill></td>
             </tr>
           ))}</tbody>
         </table>
@@ -68,20 +68,22 @@ export function PlannedEfficiency() {
 
 // Planned unit economics per tonne for the year.
 const PER_TONNE = [
-  { item: "Revenue", value: 22.6, kind: "rev" },
-  { item: "Labour", value: -6.2 }, { item: "Fleet finance and leases", value: -4.6 }, { item: "Fuel", value: -3.4 },
-  { item: "Maintenance and parts", value: -2.5 }, { item: "Tyres and explosives", value: -1.6 }, { item: "Overheads", value: -0.68 },
-  { item: "Margin (16%)", value: 3.62, kind: "total" },
+  { item: "Revenue (R494m ÷ 9.8 Mt)", value: 50.4, kind: "rev" },
+  { item: "Labour", value: -11.2 }, { item: "Fuel (0.52 L at R21.90)", value: -11.4 }, { item: "Maintenance and parts", value: -6.1 },
+  { item: "Tyres and explosives", value: -3.6 }, { item: "Overheads", value: -5.2 },
+  { item: "Operating cost (the cost-per-tonne plan)", value: -37.5, kind: "sub" },
+  { item: "Fleet finance and leases", value: -4.6 },
+  { item: "Margin after finance (16.5%)", value: 8.3, kind: "total" },
 ];
 
 export function UnitEconomics() {
-  const max = 22.6;
+  const max = 50.4;
   return (
     <Card title="Unit economics: one tonne, planned for 2027" aside="Rand per tonne">
       <div style={{ display: "grid", gap: 6 }}>
         {PER_TONNE.map((r) => {
           const w = (Math.abs(r.value) / max) * 100;
-          const color = r.kind === "rev" ? T.shale : r.kind === "total" ? T.good : "#9E9E9E";
+          const color = r.kind === "rev" ? T.shale : r.kind === "total" ? T.good : r.kind === "sub" ? "#6D4C41" : "#9E9E9E";
           return (
             <div key={r.item} style={{ display: "grid", gridTemplateColumns: "170px 1fr 70px", gap: 10, alignItems: "center" }}>
               <span style={{ fontSize: 13, color: T.ink, fontWeight: r.kind ? 700 : 400 }}>{r.item}</span>
@@ -91,8 +93,9 @@ export function UnitEconomics() {
           );
         })}
       </div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Per tonne of coal delivered under the contract, for the 2027 plan. Operating cost matches the R37.50 cost-per-tonne plan; it runs at R38.90 today. Fleet finance sits below it, which is why the plan margin (16.5%) is lower than the EBITDA margin.</div>
       <Grid min={150} gap={10} style={{ marginTop: 14 }}>
-        {[["Tonnes per machine hour", "335"], ["Tonnes per employee a month", "5 600"], ["Break-even", "82% of plan"]].map(([k, v]) => (
+        {[["Tonnes per machine hour", "335"], ["Tonnes per employee a month", "5 600"], ["Break-even", "84% of plan"]].map(([k, v]) => (
           <div key={k} style={{ border: `1px solid ${T.line}`, borderRadius: 10, padding: 10 }}><div style={{ fontSize: 11, color: T.muted }}>{k}</div><div style={{ fontSize: 18, fontWeight: 700, color: T.ink }}>{v}</div></div>
         ))}
       </Grid>
@@ -103,16 +106,18 @@ export function UnitEconomics() {
 const PRODUCTIVITY = [["EX-01", 328, 335], ["EX-02", 296, 335], ["HT-03", 121, 125], ["HT-09", 84, 125], ["DR-02", 41, 45]];
 export function ShiftProductivity() {
   return (
-    <Card title="Productivity this shift" aside="Tonnes (drill: metres) per operating hour against plan">
+    <Card title="Productivity this shift" aside="Each machine against its own plan, in its own unit. Units are never added together.">
       {PRODUCTIVITY.map(([m, now, plan]) => {
         const ok = now >= plan * 0.97;
+        const unit = m.startsWith("DR") ? "metres an hour" : "tonnes an hour";
+        if (m === "DR-02") return <div key={m} style={{ display: "grid", gridTemplateColumns: "60px 1fr", gap: 10, padding: "6px 0", fontSize: 12 }}><strong style={{ color: T.ink, fontSize: 13 }}>{m}</strong><span style={{ color: T.muted }}>No rate: stopped since 23:30 last night (DT-2040), so there are no operating hours this shift.</span></div>;
         return (
           <div key={m} style={{ display: "grid", gridTemplateColumns: "60px 1fr 110px", gap: 10, alignItems: "center", padding: "6px 0" }}>
             <strong style={{ color: T.ink, fontSize: 13 }}>{m}</strong>
             <div style={{ height: 12, background: "#F2F2F2", borderRadius: 9, position: "relative" }}>
               <div style={{ width: `${Math.min(100, (now / plan) * 100)}%`, height: "100%", background: ok ? T.good : T.warn, borderRadius: 9 }} />
             </div>
-            <span style={{ fontSize: 12, color: T.body, textAlign: "right" }}><strong style={{ color: ok ? T.good : T.warn }}>{now}</strong> / plan {plan}</span>
+            <span style={{ fontSize: 12, color: T.body, textAlign: "right" }}><strong style={{ color: ok ? T.good : T.warn }}>{now}</strong> / plan {plan}<span style={{ display: "block", fontSize: 10, color: T.muted }}>{unit}</span></span>
           </div>
         );
       })}

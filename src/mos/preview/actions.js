@@ -5,7 +5,7 @@
  */
 import React, { createContext, useContext, useMemo, useState } from "react";
 import { Plus, X, ListChecks } from "lucide-react";
-import { T, Card, Grid, Pill, ModuleTag, ActionStatus, th, td } from "./ui";
+import { T, Card, Grid, Pill, ModuleTag, ActionStatus, actionState, th, td } from "./ui";
 import { ACTIONS, MODULES, moduleById } from "./data";
 
 const ActionsContext = createContext(null);
@@ -81,12 +81,14 @@ export function ActionsPage({ mod }) {
   const [status, setStatus] = useState("all");
   const [source, setSource] = useState("all");
   const sources = [...new Set(actions.map((a) => a.source))];
-  const rows = actions.filter((a) => (!mod || a.module === mod.id) && (status === "all" || a.status === status) && (source === "all" || a.source === source));
-  const count = (s) => actions.filter((a) => (!mod || a.module === mod.id) && a.status === s).length;
+  // Statuses come from the dates (see actionState), so overdue and rescheduled always agree with the due column.
+  const st = (a) => { const x = actionState(a); return x === "missed" ? "rescheduled" : x; };
+  const rows = actions.filter((a) => (!mod || a.module === mod.id) && (status === "all" || st(a) === status) && (source === "all" || a.source === source));
+  const count = (s) => actions.filter((a) => (!mod || a.module === mod.id) && st(a) === s).length;
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <Grid min={170} gap={10}>
-        {[["Open", count("open"), T.ink], ["At risk", count("at_risk"), T.warn], ["Overdue", count("overdue"), T.bad], ["Closed with evidence", count("done"), T.good]].map(([l, n, c]) => (
+        {[["Open", count("open"), T.ink], ["At risk", count("at_risk"), T.warn], ["Rescheduled", count("rescheduled"), T.warn], ["Overdue", count("overdue"), T.bad], ["Closed with evidence", count("done"), T.good]].map(([l, n, c]) => (
           <div key={l} style={{ background: "#fff", border: `1px solid ${T.line}`, borderRadius: 12, padding: 14 }}>
             <div style={{ fontSize: 28, fontWeight: 700, color: c }}>{n}</div><div style={{ fontSize: 12, color: T.muted }}>{l}</div>
           </div>
@@ -96,7 +98,7 @@ export function ActionsPage({ mod }) {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12, alignItems: "center" }}>
           <ListChecks size={17} color={T.brand} aria-hidden="true" />
           <select aria-label="Status" style={sel} value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="all">All statuses</option><option value="open">Open</option><option value="at_risk">At risk</option><option value="overdue">Overdue</option><option value="done">Closed</option>
+            <option value="all">All statuses</option><option value="open">Open</option><option value="at_risk">At risk</option><option value="rescheduled">Rescheduled</option><option value="overdue">Overdue</option><option value="done">Closed</option>
           </select>
           <select aria-label="Raised from" style={sel} value={source} onChange={(e) => setSource(e.target.value)}>
             <option value="all">Raised anywhere</option>{sources.map((s) => <option key={s}>{s}</option>)}
@@ -112,7 +114,7 @@ export function ActionsPage({ mod }) {
                 <td style={{ ...td, color: T.ink, minWidth: 240 }}>{a.text}<div style={{ marginTop: 4, display: "flex", gap: 6, flexWrap: "wrap" }}><ModuleTag module={moduleById(a.module)} /><Pill>T{a.tier}</Pill></div></td>
                 <td style={td}>{a.source}</td>
                 <td style={td}>{a.owner}</td>
-                <td style={td}>{a.due}{a.slips > 0 && <div style={{ fontSize: 11, color: a.slips > 1 ? T.bad : T.warn }}>was {a.original} · moved {a.slips}×</div>}</td>
+                <td style={td}>{a.due}{a.slips > 0 && <div style={{ fontSize: 11, color: a.slips > 1 ? T.bad : T.warn }}>Original date {a.original}, moved {a.slips === 1 ? "once" : `${a.slips} times`}</div>}</td>
                 <td style={td}><ActionStatus a={a} /></td>
                 <td style={td}>{a.evidence ? <Pill color={T.good} bg={T.goodSoft}>Checked</Pill> : <span style={{ color: T.muted, fontSize: 12 }}>None yet</span>}</td>
               </tr>

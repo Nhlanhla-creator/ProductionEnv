@@ -3,7 +3,7 @@
  * shape everywhere: what it tells us, observations, complications, recommendations.
  */
 import React, { useState } from "react";
-import { Lightbulb, Eye, TriangleAlert, ArrowRightCircle, ChevronDown } from "lucide-react";
+import { Lightbulb, Eye, TriangleAlert, ArrowRightCircle, ChevronDown, Plus, X } from "lucide-react";
 import { T } from "./ui";
 
 export const INSIGHTS = {
@@ -45,9 +45,15 @@ export const INSIGHTS = {
   },
   "/mos/fundability": {
     headline: "Fundable today for asset finance and contract funding; invoice discounting is close; equity is not yet.",
-    observations: ["Asset finance scores 88: good fleet, contract cover and records.", "Term debt is held back by one client bringing 100% of revenue.", "Equity scores lowest: governance at 52 and no proof the model scales."],
+    observations: ["Asset finance scores 88: good fleet, contract cover and records.", "Term debt is held back by one client bringing 97% of revenue.", "Equity scores lowest: governance at 52 and no proof the model scales."],
     complications: ["Most evidence is V0 or V1, so funders will discount it until verified.", "The same issue, one client, blocks both term debt and equity."],
     recommendations: ["Close the two disputed invoices to open invoice discounting and bring debtors days down.", "Make the second client the lead priority: it lifts debt and equity together.", "Scope V2 verification of governance before approaching equity investors."],
+  },
+  "/mos/documents": {
+    headline: "20 documents in one vault: 3 waiting to be checked would add 1.5 BIG Score points; 5 need attention.",
+    observations: ["The tax compliance status came in from the profile and the funding application: it is stored once, with three versions.", "The client reference from Inyanga Coal was confirmed with the issuer and added 0.8 points.", "The BIG Score is 65.9, up 0.6 since 30 November from checked evidence only."],
+    complications: ["The COIDA letter expired on 30 November: it cost 0.6 points and blocks the Pit 6 bid and the Nkangala tender.", "The bank rating letter is missing and the Pit 6 bid closes on 18 December.", "The business plan's 2027 revenue does not match the Commercial forecast."],
+    recommendations: ["Renew the COIDA letter this week.", "Ask the bank for the rating letter today.", "Update the business plan before the next funding application."],
   },
   "/mos/passport": {
     headline: "Nearly ready for corporates and other SMEs; government tenders need three more documents.",
@@ -87,7 +93,7 @@ export const INSIGHTS = {
   },
   "/mos/review": {
     headline: "The RAPs are meeting on time, but actions are slipping and attendance in two functions is low.",
-    observations: ["7 tiered meetings with 36 open actions.", "Two actions have slipped twice.", "Finance and Supply attend fewer than 75% of the RAPs they should."],
+    observations: ["Nine tiered meetings; the action register holds 7 open actions, 3 of them moved at least once.", "Two actions have slipped twice.", "Finance and Supply attend fewer than 75% of the RAPs they should."],
     complications: ["Low attendance means hand-overs (parts, costs) are agreed without the people who deliver them."],
     recommendations: ["Escalate twice-slipped actions to the next tier.", "Make attendance and punctuality a KPI for every function.", "Send the pack 24 hours before, every time."],
   },
@@ -125,9 +131,27 @@ const ROWS = [
 
 const ROW_COLORS = { observations: "#2F7A8C", complications: "#B0683A", recommendations: "#2A8077" };
 
+// What the team adds, kept per page for the session (saved with the company once the backend is connected).
+const TEAM = new Map();
+const AUTHOR = "Jomo Khomo";
+
+function AddPoint({ label, color, onAdd }) {
+  const [v, setV] = useState("");
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); if (v.trim()) { onAdd(v.trim()); setV(""); } }} style={{ display: "flex", gap: 6, marginTop: 8 }}>
+      <input aria-label={`Add your own ${label.toLowerCase().replace(/s$/, "")}`} placeholder={`Add your own ${label.toLowerCase().replace(/s$/, "")}`} value={v} onChange={(e) => setV(e.target.value)} style={{ flex: 1, minWidth: 0, border: `1px solid ${T.line}`, borderRadius: 8, padding: "5px 8px", fontSize: 12, fontFamily: "inherit" }} />
+      <button type="submit" disabled={!v.trim()} aria-label={`Add ${label.toLowerCase().replace(/s$/, "")}`} style={{ border: "none", borderRadius: 8, padding: "5px 10px", fontSize: 12, fontWeight: 700, background: v.trim() ? color : "#E0E0E0", color: "#fff", cursor: v.trim() ? "pointer" : "not-allowed" }}><Plus size={13} aria-hidden="true" /></button>
+    </form>
+  );
+}
+
+const tag = (team) => ({ fontSize: 10, fontWeight: 800, borderRadius: 5, padding: "1px 5px", marginRight: 6, background: team ? "#EFEBE9" : "#E0F2F1", color: team ? "#4E342E" : "#00695C" });
+
 export function InsightPanel({ path, insight, defaultOpen = true }) {
   const data = insight || INSIGHTS[path];
   const [open, setOpen] = useState(defaultOpen);
+  const [team, setTeamState] = useState(() => TEAM.get(path) || {});
+  const setTeam = (next) => { TEAM.set(path, next); setTeamState(next); };
   if (!data) return null;
   return (
     <section aria-label="Analysis and insights" style={{ borderRadius: 16, overflow: "hidden", boxShadow: "0 2px 8px rgba(28,28,28,0.10)", border: `1px solid ${T.shale}` }}>
@@ -137,7 +161,10 @@ export function InsightPanel({ path, insight, defaultOpen = true }) {
           <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#FFCCBC", letterSpacing: 0.2 }}>What this is telling us</span>
           <span style={{ display: "block", fontSize: 18, fontWeight: 700, lineHeight: 1.3, marginTop: 2 }}>{data.headline}</span>
         </span>
-        <span style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", alignItems: "center", gap: 4 }}>{open ? "Hide" : "Show"} detail<ChevronDown size={16} aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : "none" }} /></span>
+        <span style={{ display: "grid", justifyItems: "end", gap: 4, flexShrink: 0 }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, background: open ? "rgba(255,255,255,0.14)" : "#FFCCBC", color: open ? "#fff" : T.ink, borderRadius: 999, padding: "5px 12px", fontSize: 12, fontWeight: 800 }}>{open ? "Hide the detail" : "Show the detail"}<ChevronDown size={15} aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : "none" }} /></span>
+          <span style={{ fontSize: 11, color: "#D7CCC8" }}>AI analysis plus your team's{Object.values(team).flat().length ? ` (${Object.values(team).flat().length} added)` : ""}</span>
+        </span>
       </button>
       {open && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10, padding: 12, background: "#F7F7F7" }}>
@@ -147,8 +174,14 @@ export function InsightPanel({ path, insight, defaultOpen = true }) {
                 <I size={17} aria-hidden="true" /> {label}
               </div>
               <ul style={{ margin: 0, paddingLeft: 18, color: T.body, fontSize: 13, lineHeight: 1.6 }}>
-                {data[key].map((x) => <li key={x}>{x}</li>)}
+                {data[key].map((x) => <li key={x}><span style={tag(false)}>AI</span>{x}</li>)}
+                {(team[key] || []).map((x, i) => (
+                  <li key={`t${i}`}><span style={tag(true)}>{x.by}</span>{x.text}
+                    <button onClick={() => setTeam({ ...team, [key]: team[key].filter((_, j) => j !== i) })} aria-label={`Remove: ${x.text}`} style={{ border: "none", background: "none", cursor: "pointer", color: T.muted, padding: "0 4px", verticalAlign: "middle" }}><X size={12} aria-hidden="true" /></button>
+                  </li>
+                ))}
               </ul>
+              <AddPoint label={label} color={ROW_COLORS[key]} onAdd={(text) => setTeam({ ...team, [key]: [...(team[key] || []), { text, by: AUTHOR }] })} />
             </div>
           ))}
         </div>

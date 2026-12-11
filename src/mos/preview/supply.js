@@ -9,6 +9,7 @@ import React, { useState } from "react";
 import { ResponsiveContainer, ComposedChart, BarChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
 import { Package, Fuel, FileText, Gavel, Send, Inbox, Scale, Award, Plus, CircleCheck, TriangleAlert, Wallet, PiggyBank, ShieldCheck, Timer } from "lucide-react";
 import { T, Card, Pill, StatCard, Banner, PALETTE as P, tint, th, td } from "./ui";
+import { useFnView, shows, FnViewChips } from "./fnView";
 import { legend } from "./period";
 import { Donut } from "./finance";
 
@@ -39,36 +40,81 @@ const STOCK = [
   ["Air filters, 777G", "each", 9, 0.6, 10, 8, 20, "OEM dealer"],
 ];
 
+// Work views inside Supply, led by the same supply manager.
+export const SUPPLY_VIEWS = [
+  { id: "all", label: "All Supply" },
+  { id: "buying", label: "Buying and sourcing" },
+  { id: "suppliers", label: "Suppliers and contracts" },
+  { id: "inventory", label: "Inventory and materials" },
+];
+export const SupplyViewChips = () => <FnViewChips fn="supply" views={SUPPLY_VIEWS} note="One Supply function, led by the supply manager. Start with what could stop delivery." />;
+
+// Projected shortages, earliest impact first. Usable stock is net of reservations. Intermittent spares use a
+// minimum holding and dated job demand, because days of cover would mislead.
+// [item, basis, impact date, sort key, next receipt, receipt confirmed, gap, what it affects, owner]
+const SHORTAGES = [
+  ["Hydraulic pump, PC2000 and 777G (critical spare)", "Minimum holding 2; 0 usable", "Now", 0, "None: request waiting for quotes", false, "2 pumps", "HT-07 down since 04:10 (WO-4471)", "Buyer"],
+  ["Hydraulic hose kit, PC2000", "2 usable, 1 reserved for the 22 Dec service", "22 Dec", 11, "30 Dec, estimated", false, "1 kit", "PC2000 22 Dec service", "Buyer"],
+  ["Cat 777G tyres 27.00R49", "3 usable; about 1 fitted a week", "29 Dec", 18, "Mar 2027 after the tyre tender, estimated", false, "11 tyres to cover the 12-week lead time", "Haul trucks HT-01 to HT-12", "Supply manager"],
+  ["Komatsu HD785 tyres", "4 usable; about 1 fitted every 2 weeks", "6 Feb", 57, "None ordered", false, "1 tyre", "HD785 haul trucks", "Supply manager"],
+];
+
 export function SupplyForecast() {
+  const [view] = useFnView("supply");
+  const [cat, setCat] = useState("diesel");
+  const [raised, setRaised] = useState({});
   const rows = STOCK.map(([item, unit, oh, use, lead, min, max, src]) => {
     const days = use ? oh / use : 999;
     const status = days < lead ? "red" : oh <= min ? "amber" : "green";
     return { item, unit, oh, use, lead, min, max, src, days, status };
   });
-  const red = rows.filter((r) => r.status === "red").length, amber = rows.filter((r) => r.status === "amber").length;
+  const red = rows.filter((r) => r.status === "red");
+  const amber = rows.filter((r) => r.status === "amber").length;
+  const CATS = { diesel: ["Diesel", "million litres", P.copper], tyres: ["Tyres", "tyres fitted", P.teal], parts: ["Parts", "R million", P.violet] };
   return (
     <>
-      <Banner title="Demand and inventory" sub="What the production plan will use, and whether stock lasts until the next delivery" icon="package" />
+      <Banner title="Demand and inventory" sub="What the plan will use, and what runs short before the next delivery" icon="package" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>
-        <StatCard icon={Fuel} color={P.copper} label="Diesel, next 6 months" value="6.9" unit="million litres" delta="Up 14% with the Pit 5 ramp-up" spark={DEMAND.map((d) => d.diesel)} />
-        <StatCard icon={Package} color={P.teal} label="Tyres, next 6 months" value="36" unit="tyres" delta="Lead time 12 weeks" spark={DEMAND.map((d) => d.tyres)} />
-        <StatCard icon={TriangleAlert} color={P.wine} label="Items that run out before delivery" value={`${red}`} unit={`of ${rows.length}, ${amber} at minimum`} good={red === 0} delta="Order now" />
-        <StatCard icon={Wallet} color={P.violet} label="Stock value" value="R6.4m" unit="target R5.5m" good={false} delta="Slow movers R0.9m" />
+        <StatCard icon={Fuel} color={P.copper} label="Diesel, Jan to Jun 2027" value="6.9" unit="million litres" delta="Up 14% with the Pit 5 ramp-up" spark={DEMAND.map((d) => d.diesel)} />
+        <StatCard icon={TriangleAlert} color={P.wine} label="Projected to run out before delivery" value={`${red.length} of ${rows.length}`} unit={`stock items; ${amber} at minimum`} good={red.length === 0} delta="Two tyre sizes and the hose kit" />
+        <StatCard icon={Package} color={P.teal} label="Stock-outs this month (observed)" value="3" unit="requests that could not be filled" good={false} />
+        <StatCard icon={Wallet} color={P.violet} label="Stock value, today" value="R6.4m" unit="target R5.5m" good={false} delta="Slow movers R0.9m" />
       </div>
-      <div style={grid("minmax(0, 1fr) minmax(0, 1.25fr)")}>
-        <Card title="Demand forecast" aside="From the production plan, next 6 months">
-          <ResponsiveContainer width="100%" height={240}>
-            <ComposedChart data={DEMAND} margin={{ top: 10, right: 6, left: -12 }}>
-              <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="m" {...axis} /><YAxis yAxisId="l" {...axis} /><YAxis yAxisId="r" orientation="right" {...axis} />
-              <Tooltip {...tip} /><Legend {...legend} />
-              <Bar yAxisId="l" dataKey="diesel" name="Diesel, million L" fill={P.copper} barSize={20} radius={[5, 5, 0, 0]} />
-              <Line yAxisId="r" dataKey="tyres" name="Tyres" stroke={P.teal} strokeWidth={2} />
-              <Line yAxisId="l" dataKey="parts" name="Parts, R m" stroke={P.violet} strokeWidth={2} />
-            </ComposedChart>
-          </ResponsiveContainer>
-          <div style={{ fontSize: 12, color: T.muted }}>Diesel at 1.4 L a tonne, tyres at 5 000 h each, parts by service hours. Change the plan and this updates.</div>
+      {shows(view, "inventory", "buying") && (
+        <Card title="Projected shortages, earliest impact first" aside="An alert raises a request for the buyer. It never places an order by itself.">
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 980 }}>
+              <thead><tr>{["Item", "Short from", "Next receipt", "Gap", "Affects", "Owner", ""].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+              <tbody>{SHORTAGES.map((r) => (
+                <tr key={r[0]}>
+                  <td style={{ ...td, color: T.ink, fontWeight: 700 }}>{r[0]}<div style={{ fontSize: 11, color: T.muted, fontWeight: 400 }}>{r[1]}</div></td>
+                  <td style={{ ...td, fontWeight: 800, color: r[3] <= 14 ? T.bad : T.warn, whiteSpace: "nowrap" }}>{r[2]}</td>
+                  <td style={{ ...td, fontSize: 12 }}>{r[4]}<div style={{ color: r[5] ? T.good : T.muted }}>{r[5] ? "Confirmed by the supplier" : "Not confirmed"}</div></td>
+                  <td style={{ ...td, fontSize: 12 }}>{r[6]}</td>
+                  <td style={{ ...td, fontSize: 12 }}>{r[7]}</td>
+                  <td style={{ ...td, fontSize: 12 }}>{r[8]}</td>
+                  <td style={td}>{raised[r[0]] ? <Pill color={T.good} bg={T.goodSoft}>Request raised</Pill> : <button style={btn} onClick={() => setRaised({ ...raised, [r[0]]: true })}>Raise request</button>}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
         </Card>
-        <Card title="Inventory cover" aside="Days of stock against the supplier's lead time">
+      )}
+      <div style={grid("minmax(0, 1fr) minmax(0, 1.25fr)")}>
+        {shows(view, "buying") && <Card title="Demand forecast, Jan to Jun 2027" aside="From the production and maintenance plans">
+          <div role="radiogroup" aria-label="Demand category" style={{ display: "flex", gap: 6, marginBottom: 8 }}>
+            {Object.entries(CATS).map(([k, [l]]) => <button key={k} role="radio" aria-checked={cat === k} onClick={() => setCat(k)} style={cat === k ? { ...dark, padding: "3px 10px" } : { ...btn, padding: "3px 10px" }}>{l}</button>)}
+          </div>
+          <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={DEMAND} margin={{ top: 10, right: 6, left: -12 }}>
+              <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="m" {...axis} /><YAxis {...axis} />
+              <Tooltip {...tip} />
+              <Bar dataKey={cat} name={`${CATS[cat][0]}, ${CATS[cat][1]}`} fill={CATS[cat][2]} barSize={26} radius={[5, 5, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+          <div style={{ fontSize: 12, color: T.muted }}>{CATS[cat][0]} in {CATS[cat][1]}. Diesel at 1.4 L a tonne, tyres at 5 000 h each, parts by service hours. One unit per chart.</div>
+        </Card>}
+        {shows(view, "inventory") && <Card title="Inventory cover" aside="Days of usable stock against the supplier's lead time">
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead><tr>{["Item", "On hand", "Days of cover", "Lead time", "Min to max", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
@@ -87,13 +133,19 @@ export function SupplyForecast() {
                   </td>
                   <td style={td}>{r.lead} days</td>
                   <td style={{ ...td, whiteSpace: "nowrap" }}>{r.min} to {r.max}</td>
-                  <td style={td}>{r.status === "red" ? <Pill color={T.bad} bg={T.badSoft}>Order now</Pill> : r.status === "amber" ? <Pill color={T.warn} bg={T.warnSoft}>At minimum</Pill> : <Pill color={T.good} bg={T.goodSoft}>Covered</Pill>}</td>
+                  <td style={td}>{r.status === "red" ? <Pill color={T.bad} bg={T.badSoft}>Runs out first</Pill> : r.status === "amber" ? <Pill color={T.warn} bg={T.warnSoft}>At minimum</Pill> : <Pill color={T.good} bg={T.goodSoft}>Covered</Pill>}</td>
                 </tr>
               ))}</tbody>
             </table>
           </div>
-          <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>The black tick is the lead time. A bar that stops short of it means the item runs out before a new order can arrive.</div>
-        </Card>
+          <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>Cover uses the last 30 days' use. The black tick is the lead time: a bar that stops short of it runs out before a new order can arrive.</div>
+        </Card>}
+        {shows(view, "suppliers") && <Card title="Supplier contracts ending in 2027" aside="Renew, re-tender or replace">
+          {[["Tyre contract", "Mar 2027", "Tender out in January"], ["Bulk fuel contract", "Jun 2027", "Tender scope in February"], ["Guarding contract", "Jul 2027", "Renew or re-tender in March"], ["Explosives contract", "Sep 2027", "Market scan in April"]].map(([c, e, n]) => (
+            <div key={c} style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "7px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}><span><strong style={{ color: T.ink }}>{c}</strong><span style={{ display: "block", fontSize: 12, color: T.muted }}>{n}</span></span><strong style={{ whiteSpace: "nowrap" }}>{e}</strong></div>
+          ))}
+          <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Seven critical items have only one verified supplier; HT hydraulic pumps have none in stock locally.</div>
+        </Card>}
       </div>
     </>
   );
@@ -120,6 +172,7 @@ const PLAN = [
 ];
 
 export function ProcurementPlan() {
+  const [view] = useFnView("supply");
   const [limits, setLimits] = useState({ quotes: 50, tender: 1000 });
   const [plan, setPlan] = useState(PLAN);
   const total = plan.reduce((n, r) => n + r[1], 0);
@@ -127,9 +180,10 @@ export function ProcurementPlan() {
   const route = (v) => (v >= limits.tender ? "Tender" : v >= limits.quotes ? "Quotes" : "Catalogue");
   return (
     <>
+      {shows(view, "buying") && <>
       <Banner title="Procurement plan" sub="What gets tendered, what goes out for quotes and what sits in a catalogue" icon="package" />
       <div style={grid("minmax(0, 1.7fr) minmax(260px, 1fr)")}>
-        <Card title="Plan by category" aside={`${rk(total)} a year across ${plan.length} categories`}>
+        <Card title="Plan by category, 2027" aside={`${rk(total)} planned across ${plan.length} categories. The R36m outlook in Forecast adds expected price rises.`}>
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead><tr>{["Category", "Spend a year", "How we buy", "Now on", "Ends", "Next step", "When", "Owner"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
@@ -155,16 +209,16 @@ export function ProcurementPlan() {
           </div>
         </Card>
         <div style={{ display: "grid", gap: 16 }}>
-          <Card title="Buying rules" aside="Your procurement policy">
+          <Card title="Buying rules" aside="Procurement policy, approved Jun 2025. Review overdue since Jun 2026 (Legal's policy register).">
             <div style={{ display: "grid", gap: 10, fontSize: 13 }}>
               {Object.entries(ROUTES).map(([k, r]) => (
                 <div key={k} style={{ borderLeft: `4px solid ${r.color}`, paddingLeft: 10 }}>
                   <strong style={{ color: T.ink }}>{k}</strong>
                   <div style={{ color: T.muted, fontSize: 12 }}>{r.how}</div>
                   <div style={{ color: T.body, fontSize: 12, marginTop: 3 }}>
-                    {k === "Catalogue" && <>Any order on an agreed price list, or below R{limits.quotes}k</>}
-                    {k === "Quotes" && <>From R<input aria-label="Quotes from, R thousand" type="number" value={limits.quotes} onChange={(e) => setLimits({ ...limits, quotes: Number(e.target.value) })} style={{ ...fld, width: 64, padding: "2px 5px" }} />k: three written quotes</>}
-                    {k === "Tender" && <>From R<input aria-label="Tender from, R thousand" type="number" value={limits.tender} onChange={(e) => setLimits({ ...limits, tender: Number(e.target.value) })} style={{ ...fld, width: 70, padding: "2px 5px" }} />k a year: formal tender</>}
+                    {k === "Catalogue" && <>Any order on an agreed price list, or a single order below R{limits.quotes}k</>}
+                    {k === "Quotes" && <>From R<input aria-label="Quotes from, R thousand" type="number" value={limits.quotes} onChange={(e) => setLimits({ ...limits, quotes: Number(e.target.value) })} style={{ ...fld, width: 64, padding: "2px 5px" }} />k for a single order: three written quotes</>}
+                    {k === "Tender" && <>From R<input aria-label="Tender from, R thousand" type="number" value={limits.tender} onChange={(e) => setLimits({ ...limits, tender: Number(e.target.value) })} style={{ ...fld, width: 70, padding: "2px 5px" }} />k a year for a category or contract (all orders added up): formal tender</>}
                   </div>
                 </div>
               ))}
@@ -175,6 +229,33 @@ export function ProcurementPlan() {
           </Card>
         </div>
       </div>
+      <Card title="Who approves" aside="From Legal's delegations register">
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10, fontSize: 13 }}>
+          {[["Up to R250k", "Financial manager", "Managing director stands in"], ["Above R250k", "Managing director", "Board stands in"], ["Sole source or emergency", "Managing director", "Reason recorded; reported to the next board"]].map(([v, who, alt]) => (
+            <div key={v} style={{ border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px" }}><strong style={{ color: T.ink }}>{v}</strong><div style={{ color: T.body }}>{who}</div><div style={{ fontSize: 12, color: T.muted }}>{alt}</div></div>
+          ))}
+        </div>
+        <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>A request from R50k is approved before it goes out. One person may hold several roles where the delegations allow it.</div>
+      </Card>
+      </>}
+      {shows(view, "suppliers", "inventory") && (
+        <Card title="Coming up" aside="Supplier renewals, ordering windows and stock targets">
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead><tr>{["What", "When", "Owner", "Workstream"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+              <tbody>{[
+                ["Tyre contract ends: award the new tender", "Mar 2027", "Supply manager", "suppliers"],
+                ["Bulk fuel contract ends", "Jun 2027", "Supply manager", "suppliers"],
+                ["Bulk fuel supplier: B-BBEE certificate expires", "31 Jan 2027", "Buyer", "suppliers"],
+                ["Order 777G tyres 12 weeks before they are needed", "Every month", "Buyer", "inventory"],
+                ["Monthly stock count", "31 Dec", "Stores controller", "inventory"],
+                ["Bring stock value from R6.4m to R5.5m: sell or return slow movers", "Jun 2027", "Stores controller", "inventory"],
+                ["Critical spares cover from 9 days to 21", "Jun 2027", "Supply manager with Engineering", "inventory"],
+              ].filter((r) => shows(view, r[3])).map((r) => <tr key={r[0]}><td style={{ ...td, color: T.ink, fontWeight: 600 }}>{r[0]}</td><td style={{ ...td, whiteSpace: "nowrap" }}>{r[1]}</td><td style={td}>{r[2]}</td><td style={td}><Pill>{SUPPLY_VIEWS.find((v) => v.id === r[3]).label}</Pill></td></tr>)}</tbody>
+            </table>
+          </div>
+        </Card>
+      )}
     </>
   );
 }
@@ -189,7 +270,7 @@ const EVENTS = [
     bids: [
       { s: "Tyre Corp SA", price: 11200, scores: { "Lead time and stock": 8, "Technical and service": 9, "B-BBEE and local": 6 }, bbbee: 2, docs: true, note: "Holds 6 tyres in Witbank" },
       { s: "Mpumalanga Tyre Services", price: 11850, scores: { "Lead time and stock": 9, "Technical and service": 8, "B-BBEE and local": 10 }, bbbee: 1, docs: true, note: "Black-owned, Emalahleni; fitting on site" },
-      { s: "GlobalTread Mining", price: 10600, scores: { "Lead time and stock": 5, "Technical and service": 7, "B-BBEE and local": 4 }, bbbee: 4, docs: false, note: "No tax clearance yet; imports, 16-week lead time" },
+      { s: "GlobalTread Mining", price: 10600, scores: { "Lead time and stock": 5, "Technical and service": 7, "B-BBEE and local": 4 }, bbbee: 4, docs: false, reason: "no tax compliance status", note: "Imports, 16-week lead time" },
       { s: "Bandag Highveld", price: 12400, scores: { "Lead time and stock": 7, "Technical and service": 8, "B-BBEE and local": 7 }, bbbee: 2, docs: true, note: "Includes retreading" },
     ],
   },
@@ -207,17 +288,77 @@ const EVENTS = [
   { id: "Q-0409", kind: "Quotes", title: "Bucket teeth, PC2000", category: "Ground engaging tools", value: 120, stage: "Awarded", closes: "27 Nov 2026", owner: "Buyer", weights: { Price: 80, "Lead time and stock": 20 }, bids: [{ s: "GET Supplies", price: 112, scores: { "Lead time and stock": 8 }, bbbee: 1, docs: true, note: "Awarded" }], award: "GET Supplies" },
 ];
 
+// Eligibility first: a bid without its returnable documents is set aside with its reason and never scored.
+// Price points are then worked out against the lowest eligible bid only.
 function scoreBids(ev) {
-  if (!ev.bids.length) return [];
-  const low = Math.min(...ev.bids.map((b) => b.price));
-  return ev.bids.map((b) => {
+  const valid = ev.bids.filter((b) => b.docs);
+  if (!valid.length) return [];
+  const low = Math.min(...valid.map((b) => b.price));
+  return valid.map((b) => {
     const parts = Object.entries(ev.weights).map(([k, w]) => [k, k === "Price" ? (low / b.price) * w : ((b.scores[k] || 0) / 10) * w]);
-    return { ...b, parts, total: b.docs ? parts.reduce((n, p) => n + p[1], 0) : 0 };
+    return { ...b, parts, total: parts.reduce((n, p) => n + p[1], 0) };
   }).sort((a, b) => b.total - a.total);
+}
+const ineligible = (ev) => ev.bids.filter((b) => !b.docs);
+
+// Same record as My Applications: Products and services. Who can see it, and who approved it going out.
+const VISIBILITY = [
+  ["invited", "Invited only", "Only the suppliers you invite, inside or outside BIG"],
+  ["ecosystem", "Invited and BIG ecosystem", "Matched SMEs on BIG Marketplace can respond too"],
+  ["public", "Public", "Also on your website and BIG's public opportunities page. A summary only; the full pack opens after sign-up to BIG."],
+];
+const approverFor = (v) => (v > 250 ? "Managing director" : "Financial manager");
+const EXTRA = {
+  "T-2027-01": { req: "REQ-2027-014", visibility: "ecosystem", approved: "Approved by the managing director, 20 Nov", steps: ["Recommended by the adjudication committee, 9 Dec", null, null] },
+  "Q-0412": { req: "REQ-2026-311", visibility: "ecosystem", approved: "Approved by the financial manager, 2 Dec" },
+  "Q-0413": { req: "REQ-2026-318", visibility: "public", approved: "Approved by the managing director, 4 Dec" },
+  "T-2027-02": { req: "REQ-2027-021", visibility: "ecosystem", approved: null },
+  "Q-0409": { req: "REQ-2026-296", visibility: "invited", approved: "Approved by the financial manager, 12 Nov" },
+};
+
+function VisibilityAndApproval({ ev, onChange }) {
+  const [share, setShare] = useState(false);
+  const needs = ev.value >= 50;
+  return (
+    <div style={{ display: "grid", gap: 10, border: `1px solid ${T.line}`, borderRadius: 10, padding: 12, background: "#fff" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", fontSize: 12, color: T.muted }}>
+        <span>Same request as <strong style={{ color: T.ink }}>My Applications: Products and services</strong> ({ev.req}). Change it in either place.</span>
+      </div>
+      <div role="radiogroup" aria-label="Who can see this request" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 6 }}>
+        {VISIBILITY.map(([id, l, d]) => (
+          <button key={id} role="radio" aria-checked={ev.visibility === id} onClick={() => onChange({ visibility: id })} style={{ all: "unset", cursor: "pointer", border: `1.5px solid ${ev.visibility === id ? T.shale : T.line}`, background: ev.visibility === id ? T.cream : "#fff", borderRadius: 10, padding: "7px 9px" }}>
+            <strong style={{ fontSize: 12, color: T.ink }}>{l}</strong><div style={{ fontSize: 11, color: T.muted, lineHeight: 1.35 }}>{d}</div>
+          </button>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 12 }}>
+        {!needs ? <Pill>Below R50k: no approval needed</Pill> : ev.approved ? <Pill color={T.good} bg={T.goodSoft}>{ev.approved}</Pill> : (
+          <>
+            <Pill color={T.warn} bg={T.warnSoft}>Needs approval before it goes out: {approverFor(ev.value)} (delegations register)</Pill>
+            <button style={{ ...btn, padding: "3px 9px" }} onClick={() => onChange({ approved: `Approved by the ${approverFor(ev.value).toLowerCase()}, 11 Dec` })}>Record approval</button>
+          </>
+        )}
+        {ev.visibility === "public" && <button style={{ ...btn, padding: "3px 9px" }} aria-expanded={share} onClick={() => setShare(!share)}>{share ? "Hide" : "Show"} what the public sees</button>}
+      </div>
+      {ev.visibility === "public" && share && (
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 12, alignItems: "start", background: T.cream, borderRadius: 10, padding: 12 }}>
+          <div style={{ fontSize: 13, color: T.body, lineHeight: 1.5 }}>
+            <strong style={{ color: T.ink }}>{ev.title}</strong><div>{ev.category}. Closes {ev.closes}. Emalahleni, Mpumalanga.</div>
+            <div>Returnables: tax compliance status, B-BBEE certificate, CSD number.</div>
+            <div style={{ color: T.muted, fontSize: 12 }}>No names or contact details. Questions go through BIG. Sign up to BIG to see the full pack and respond; everyone gets the same pack and closing date.</div>
+          </div>
+          <div style={{ display: "grid", gap: 6 }}>
+            {["Copy link", "Embed code for your website", "QR code", "LinkedIn post", "WhatsApp message"].map((x) => <button key={x} style={{ ...btn, padding: "3px 9px" }}>{x}</button>)}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function SourcingWorkspace() {
-  const [events, setEvents] = useState(EVENTS);
+  const [view] = useFnView("supply");
+  const [events, setEvents] = useState(() => EVENTS.map((e) => ({ ...e, ...(EXTRA[e.id] || {}) })));
   const [pick, setPick] = useState(EVENTS[0].id);
   const [kindFilter, setKindFilter] = useState("all");
   const [draft, setDraft] = useState(null);
@@ -225,14 +366,17 @@ export function SourcingWorkspace() {
   const ranked = scoreBids(ev);
   const shown = events.filter((e) => kindFilter === "all" || e.kind === kindFilter);
   const move = (stage, extra = {}) => setEvents(events.map((e) => (e.id === ev.id ? { ...e, stage, ...extra } : e)));
+  const patch = (extra) => setEvents(events.map((e) => (e.id === ev.id ? { ...e, ...extra } : e)));
+  const open = events.filter((e) => e.stage !== "Awarded").length;
   const create = () => {
     if (!draft.title.trim()) return;
-    const n = { id: `${draft.kind === "Tender" ? "T-2027-" : "Q-0"}${420 + events.length}`, kind: draft.kind, title: draft.title.trim(), category: draft.category, value: Number(draft.value) || 0, stage: "Draft", closes: draft.closes || "Not set", owner: "You", weights: draft.kind === "Tender" ? { Price: 60, "Lead time and stock": 15, "Technical and service": 15, "B-BBEE and local": 10 } : { Price: 70, "Lead time and stock": 30 }, bids: [] };
+    const n = { req: `REQ-2027-0${30 + events.length}`, visibility: "ecosystem", approved: null, id: `${draft.kind === "Tender" ? "T-2027-" : "Q-0"}${420 + events.length}`, kind: draft.kind, title: draft.title.trim(), category: draft.category, value: Number(draft.value) || 0, stage: "Draft", closes: draft.closes || "Not set", owner: "You", weights: draft.kind === "Tender" ? { Price: 60, "Lead time and stock": 15, "Technical and service": 15, "B-BBEE and local": 10 } : { Price: 70, "Lead time and stock": 30 }, bids: [] };
     setEvents([n, ...events]); setPick(n.id); setDraft(null);
   };
+  if (!shows(view, "buying")) return null;
   return (
     <>
-      <Banner title="Sourcing workspace" sub="Prepare a quote request or a tender, send it, take in responses, adjudicate and award" icon="package" />
+      <Banner title="Sourcing workspace" sub={`Prepare a quote request or a tender, send it, adjudicate and award. ${open} open now; ${events.length - open} awarded this quarter.`} icon="package" />
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         {SOURCING_STAGES.map((s, i) => {
           const I = STAGE_ICON[s]; const n = events.filter((e) => e.stage === s).length;
@@ -311,13 +455,17 @@ export function SourcingWorkspace() {
                   <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>From My Matches: Suppliers. Match % scores each supplier against this request; their tax clearance and B-BBEE certificate come from their profile.</div>
                 </div>
               </div>
-              <button style={{ ...dark, justifySelf: "start" }} onClick={() => move("Sent")}><Send size={13} aria-hidden="true" /> Send to suppliers</button>
+              <VisibilityAndApproval ev={ev} onChange={patch} />
+              {ev.value >= 50 && !ev.approved
+                ? <div style={{ fontSize: 12, color: T.bad }}>Record the approval before this request goes out.</div>
+                : <button style={{ ...dark, justifySelf: "start" }} onClick={() => move("Sent")}><Send size={13} aria-hidden="true" /> Send{ev.visibility === "invited" ? " to invited suppliers" : ev.visibility === "public" ? " and publish" : " to suppliers and BIG matches"}</button>}
             </div>
           )}
 
           {ev.stage === "Sent" && (
             <div style={{ display: "grid", gap: 8 }}>
               <div style={{ fontSize: 13, color: T.body }}>Sent to {(ev.invited || ["3 suppliers"]).join(", ")}. Closes {ev.closes}.</div>
+              <VisibilityAndApproval ev={ev} onChange={patch} />
               {(ev.invited || []).map((s, i) => <div key={s} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "6px 0", borderBottom: `1px solid ${T.line}` }}><span>{s}</span>{i === 0 ? <Pill color={T.good} bg={T.goodSoft}>Quote Received</Pill> : <Pill color={T.warn} bg={T.warnSoft}>Quote Requested</Pill>}</div>)}
               <div style={{ display: "flex", gap: 6 }}><button style={btn}>Send a reminder</button><button style={dark} onClick={() => move("Responses in")}>Close and open responses</button></div>
             </div>
@@ -325,14 +473,15 @@ export function SourcingWorkspace() {
 
           {["Responses in", "Adjudication", "Awarded"].includes(ev.stage) && ranked.length > 0 && (
             <div style={{ display: "grid", gap: 12 }}>
-              <div style={{ fontSize: 12, color: T.muted }}>Weights: {Object.entries(ev.weights).map(([k, w]) => `${k} ${w}`).join(", ")}. Price scores the lowest valid bid in full. A bid missing returnable documents scores zero.</div>
+              <div style={{ fontSize: 12, color: T.muted }}>Weights: {Object.entries(ev.weights).map(([k, w]) => `${k} ${w}`).join(", ")}. Eligibility is checked first. Price points are worked out against the lowest eligible bid.</div>
+              {ineligible(ev).length > 0 && <div style={{ fontSize: 13, color: T.ink, background: T.badSoft, borderRadius: 10, padding: "8px 10px" }}><strong>Not eligible, so not scored:</strong> {ineligible(ev).map((b) => `${b.s} (${rk(b.price)}): ${b.reason || "returnable documents missing"}`).join("; ")}.</div>}
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse" }}>
                   <thead><tr>{["Rank", "Supplier", "Bid price", ...Object.entries(ev.weights).map(([k, w]) => `${k} (${w})`), "Total (100)", "Documents"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
                   <tbody>{ranked.map((b, i) => (
-                    <tr key={b.s} style={{ background: i === 0 && b.docs ? T.goodSoft : "transparent" }}>
-                      <td style={{ ...td, fontWeight: 800, color: T.ink }}>{b.docs ? i + 1 : "–"}</td>
-                      <td style={{ ...td, color: T.ink, fontWeight: 700 }}>{b.s}<div style={{ fontSize: 11, color: T.muted, fontWeight: 400 }}>B-BBEE level {b.bbbee}. {b.note}</div></td>
+                    <tr key={b.s} style={{ background: i === 0 ? T.goodSoft : "transparent" }}>
+                      <td style={{ ...td, fontWeight: 800, color: T.ink }}>{i + 1}</td>
+                      <td style={{ ...td, color: T.ink, fontWeight: 700, minWidth: 180 }}>{b.s}<div style={{ fontSize: 11, color: T.muted, fontWeight: 400 }}>B-BBEE level {b.bbbee}. {b.note}</div></td>
                       <td style={{ ...td, whiteSpace: "nowrap" }}>{rk(b.price)}</td>
                       {b.parts.map(([k, v]) => <td key={k} style={td}>{v.toFixed(1)}</td>)}
                       <td style={{ ...td, fontWeight: 800, color: T.ink }}>{b.total.toFixed(1)}</td>
@@ -341,20 +490,26 @@ export function SourcingWorkspace() {
                   ))}</tbody>
                 </table>
               </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+                {["Recommendation", "Approved award", "Signed contract"].map((k, i) => { const v = (ev.steps || [])[i]; return (
+                  <div key={k} style={{ border: `1px solid ${v ? T.good : T.line}`, background: v ? T.goodSoft : "#fff", borderRadius: 10, padding: "7px 10px" }}>
+                    <strong style={{ fontSize: 12, color: T.ink }}>{k}</strong><div style={{ fontSize: 11, color: v ? T.good : T.muted }}>{v || (i === 2 ? "Legal, after the award is approved" : "Not yet")}</div>
+                  </div>
+                ); })}
+              </div>
               {ev.stage !== "Awarded" ? (
                 <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", background: T.cream, borderRadius: 10, padding: "10px 12px" }}>
                   <Gavel size={18} color={T.ink} aria-hidden="true" />
                   <div style={{ flex: 1, fontSize: 13, color: T.ink, minWidth: 240 }}>
                     <strong>Recommendation:</strong> award to {ranked[0].s} at {rk(ranked[0].price)}.
-                    {ranked.find((b) => !b.docs) && ` ${ranked.find((b) => !b.docs).s} was cheapest but is disqualified for missing documents.`}
-                    {ev.kind === "Tender" && " Needs sign-off by the managing director (above R1m)."}
+                    {` Award needs approval by the ${approverFor(ev.value).toLowerCase()} (delegations register).`}
                   </div>
                   {ev.stage === "Responses in" && <button style={btn} onClick={() => move("Adjudication")}>Send to adjudication</button>}
-                  <button style={dark} onClick={() => move("Awarded", { award: ranked[0].s })}><Award size={13} aria-hidden="true" /> Award</button>
+                  <button style={dark} onClick={() => move("Awarded", { award: ranked[0].s, steps: [(ev.steps || [])[0] || "Recommended, 11 Dec", `Approved by the ${approverFor(ev.value).toLowerCase()}, 11 Dec`, null] })}><Award size={13} aria-hidden="true" /> Record approved award</button>
                 </div>
               ) : (
                 <div style={{ display: "flex", gap: 10, alignItems: "center", background: T.goodSoft, borderRadius: 10, padding: "10px 12px", fontSize: 13, color: T.ink }}>
-                  <CircleCheck size={18} color={T.good} aria-hidden="true" /> Awarded to <strong>{ev.award}</strong>. {ev.kind === "Tender" ? "Contract goes to Legal for signature; the prices load into the catalogue." : "Purchase order raised."} Unsuccessful suppliers are told why.
+                  <CircleCheck size={18} color={T.good} aria-hidden="true" /> Award approved for <strong>{ev.award}</strong>. {ev.kind === "Tender" ? "The contract goes to Legal for signature, then the prices load into the catalogue." : "Purchase order raised."} Unsuccessful suppliers are told why.
                 </div>
               )}
             </div>
@@ -375,22 +530,26 @@ const SPEND_MONTHS = [
   { m: "Dec", Fuel: 1230, Tyres: 330, Parts: 560, Explosives: 285, Other: 400, onContract: 86 },
 ];
 const SUPPLIERS = [["Bulk fuel contract", 7200, "Contract", 2], ["Cat dealer", 2100, "Catalogue", 4], ["Tyre Corp SA", 1900, "Contract", 2], ["Explosives contract", 1665, "Contract", 1], ["Komatsu dealer", 1060, "Catalogue", 4], ["Hosetech Witbank", 420, "Quotes", 1], ["Equipment hire firms", 390, "Quotes", 3], ["Other (64 suppliers)", 1580, "Mixed", null]];
-const SAVINGS = [["Hoses: 3 quotes instead of the dealer", 33, "Q-0412"], ["Bucket teeth catalogue price", 18, "Q-0409"], ["Diesel rebate claimed on time", 410, "SARS"], ["Tyre rotation, fewer early scraps", 120, "Engineering"]];
+// [what, R k this quarter, evidence, who it belongs to, stage]. Kept apart so nothing is counted twice.
+const SAVINGS = [["Hoses: 3 quotes instead of the dealer", 33, "Q-0412", "Procurement", "Realised"], ["Bucket teeth catalogue price", 18, "Q-0409", "Procurement", "Negotiated"], ["Diesel rebate claimed on time", 410, "SARS refund", "Finance rebate", "Realised"], ["Tyre rotation, fewer early scraps", 120, "Engineering", "Engineering efficiency", "Projected"]];
 
 export function SpendAnalytics() {
+  const [view] = useFnView("supply");
   const cats = ["Fuel", "Tyres", "Parts", "Explosives", "Other"];
   const colors = [P.copper, P.teal, P.violet, P.wine, P.slate];
   const total = SPEND_MONTHS.reduce((n, r) => n + cats.reduce((s, c) => s + r[c], 0), 0);
   const last = SPEND_MONTHS[5];
   const lastTotal = cats.reduce((s, c) => s + last[c], 0);
   const top3 = SUPPLIERS.slice(0, 3).reduce((n, s) => n + s[1], 0);
+  const proc = SAVINGS.filter((x) => x[3] === "Procurement").reduce((n, x) => n + x[1], 0);
+  if (!shows(view, "buying", "suppliers")) return null;
   return (
     <>
-      <Banner title="Spend analytics" sub="What we spent, with whom, how we bought it and what we saved" icon="coins" />
+      <Banner title="Spend analytics" sub="Materials and services bought through Supply, July to December 2026. Payroll, fleet finance and overheads are in Finance." icon="coins" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
-        <StatCard icon={Wallet} color={P.copper} label="Spend this month" value={rk(lastTotal)} unit={`${rk(total)} in six months`} spark={SPEND_MONTHS.map((r) => cats.reduce((s, c) => s + r[c], 0))} />
+        <StatCard icon={Wallet} color={P.copper} label="Supply spend, December" value={rk(lastTotal)} unit={`${rk(total)} Jul to Dec`} spark={SPEND_MONTHS.map((r) => cats.reduce((s, c) => s + r[c], 0))} />
         <StatCard icon={ShieldCheck} color={P.teal} label="Spend on contract or catalogue" value={`${last.onContract}%`} unit="target 90%" good={false} delta="14% bought off contract" spark={SPEND_MONTHS.map((r) => r.onContract)} />
-        <StatCard icon={PiggyBank} color={P.sage} label="Savings this quarter" value={rk(SAVINGS.reduce((n, s) => n + s[1], 0))} unit="against last price paid" good delta="4 initiatives" />
+        <StatCard icon={PiggyBank} color={P.sage} label="Procurement savings this quarter" value={rk(proc)} unit="against the last price paid" good delta="Rebates and efficiencies shown apart" />
         <StatCard icon={Scale} color={P.violet} label="Local and B-BBEE spend" value="72%" unit="target 70%" good delta="Black-owned 46%" />
         <StatCard icon={Timer} color={P.petrol} label="Request to order" value="3.2" unit="days, target 2" good={false} delta="Tenders excluded" />
       </div>
@@ -413,7 +572,7 @@ export function SpendAnalytics() {
         </Card>
       </div>
       <div style={grid("minmax(0, 1.3fr) minmax(0, 1fr)")}>
-        <Card title="Top suppliers" aside={`Top 3 take ${Math.round((top3 / total) * 100)}% of spend`}>
+        <Card title="Top suppliers, Jul to Dec" aside={`Top 3 take ${Math.round((top3 / total) * 100)}% of Supply spend: the same figure as the KPI`}>
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={SUPPLIERS.map(([s, v]) => ({ s, v }))} layout="vertical" margin={{ top: 4, right: 20, left: 40 }}>
               <CartesianGrid horizontal={false} stroke={T.line} /><XAxis type="number" {...axis} /><YAxis type="category" dataKey="s" width={130} {...axis} />
@@ -422,8 +581,8 @@ export function SpendAnalytics() {
             </BarChart>
           </ResponsiveContainer>
         </Card>
-        <Card title="Savings and price movement" aside="This quarter">
-          {SAVINGS.map(([k, v, src]) => <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, padding: "7px 0", borderBottom: `1px solid ${T.line}` }}><span style={{ color: T.body }}>{k}<span style={{ display: "block", fontSize: 11, color: T.muted }}>{src}</span></span><strong style={{ color: T.good }}>{rk(v)}</strong></div>)}
+        <Card title="Savings and price movement" aside="This quarter. Each saving belongs to one function.">
+          {SAVINGS.map(([k, v, src, who, stage]) => <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, padding: "7px 0", borderBottom: `1px solid ${T.line}` }}><span style={{ color: T.body }}>{k}<span style={{ display: "block", fontSize: 11, color: T.muted }}>{who}. {stage}. {src}</span></span><strong style={{ color: T.good }}>{rk(v)}</strong></div>)}
           <div style={{ display: "grid", gap: 4, marginTop: 10, fontSize: 12 }}>
             {[["Diesel price a litre", "+3.8%", false], ["777G tyre price", "+6.1%", false], ["Engine oil", "−2.0%", true]].map(([k, v, ok]) => <div key={k} style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: T.muted }}>{k}, vs six months ago</span><strong style={{ color: ok ? T.good : T.bad }}>{v}</strong></div>)}
           </div>
@@ -443,10 +602,23 @@ const SUPPLIER_CONTRACTS = [
   ["Guarding contract", "Site security", "Jul 2027", 1800, [["Guards on post per shift", "6", "6", true], ["Incident reports within 2 hours", "100%", "100%", true]]],
 ];
 
+// Supplier records: evidence each supplier must keep current before we buy from them.
+// [supplier, evidence, status, date, owner]
+const SUPPLIER_EVIDENCE = [
+  ["Mpumalanga Tyre Services", "Onboarding: bank details confirmed with the bank", "Pending", "Needed before the first order", "Buyer"],
+  ["GlobalTread Mining", "Tax compliance status", "Missing", "Not eligible for the tyre tender", "Buyer"],
+  ["Bulk fuel contract", "B-BBEE certificate", "Expiring", "31 Jan 2027", "Buyer"],
+  ["Cat dealer", "Tax compliance status and B-BBEE certificate", "Current", "Checked Nov 2026", "Buyer"],
+  ["Guarding contract", "PSIRA registration", "Current", "Checked Oct 2026", "Admin manager"],
+];
+const EV_TONE = { Current: [T.good, T.goodSoft], Pending: [T.warn, T.warnSoft], Expiring: [T.warn, T.warnSoft], Missing: [T.bad, T.badSoft] };
+
 export function SupplierManagement() {
+  const [view] = useFnView("supply");
   const [pick, setPick] = useState(SUPPLIER_CONTRACTS[0][0]);
   const rows = SUPPLIER_CONTRACTS.map(([s, c, end, spend, kpis]) => ({ s, c, end, spend, kpis, met: kpis.filter((k) => k[3]).length }));
   const sel = rows.find((r) => r.s === pick);
+  if (!shows(view, "suppliers")) return null;
   return (
     <>
       <Banner title="Suppliers and their contracts" sub="Each supplier is held to what their contract says. These KPIs are pulled from the contracts automatically." icon="handshake" />
@@ -480,6 +652,14 @@ export function SupplierManagement() {
           <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Only what the contract says is tracked here. Add other supplier KPIs under KPIs and targets, Suppliers.</div>
         </Card>
       </div>
+      <Card title="Supplier records and evidence" aside="Checked before we buy, and kept current. Verified evidence is reused if the supplier is also on BIG Marketplace.">
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead><tr>{["Supplier", "Evidence", "Status", "Date", "Owner"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+            <tbody>{SUPPLIER_EVIDENCE.map((r) => <tr key={r[0] + r[1]}><td style={{ ...td, color: T.ink, fontWeight: 700 }}>{r[0]}</td><td style={td}>{r[1]}</td><td style={td}><Pill color={EV_TONE[r[2]][0]} bg={EV_TONE[r[2]][1]}>{r[2]}</Pill></td><td style={{ ...td, fontSize: 12 }}>{r[3]}</td><td style={{ ...td, fontSize: 12 }}>{r[4]}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </Card>
     </>
   );
 }

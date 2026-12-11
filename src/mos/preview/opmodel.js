@@ -59,7 +59,7 @@ const ELEMENTS = [
   ["Growth options and scalability", "Strategy practice", "strategy", "partly"],
 ];
 const SEGMENTS = [
-  { seg: "Coal miners needing load and haul", who: "Inyanga Coal (current, 100% of revenue)", need: "Planned tonnes every month at a predictable rate", promise: "Planned tonnes, 85%+ availability, zero harm, shift report by 08:00", win: "Tender, then renewal on performance", rel: "5-year contract; monthly client meeting; SLA scorecard", share: 100 },
+  { seg: "Coal miners needing load and haul", who: "Inyanga Coal (current, 97% of revenue); Sable Coal (trial)", need: "Planned tonnes every month at a predictable rate", promise: "Planned tonnes, 85%+ availability, zero harm, shift report by 08:00", win: "Tender, then renewal on performance", rel: "5-year contract; monthly client meeting; SLA scorecard", share: 100 },
   { seg: "Second coal client", who: "Two mid-tier miners in Mpumalanga (target)", need: "A contractor who can start fast and report well", promise: "Mobilise in 6 weeks with MOS reporting from day one", win: "Invited tenders; referrals from Inyanga", rel: "Target: 3- to 5-year contract", share: 0 },
   { seg: "Construction earthworks", who: "Road and dam contractors (target, 2030)", need: "Bulk earthmoving on fixed programmes", promise: "Fleet and operators on short notice", win: "Subcontract tenders", rel: "Project-based", share: 0 },
 ];

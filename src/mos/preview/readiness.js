@@ -18,10 +18,10 @@ export const FUNDING = [
   { id: "debt", name: "Term debt", icon: Landmark, color: P.wine, who: "Banks and debt funds", what: "A loan repaid from cash flow over 3 to 7 years", checks: [
     ["Trading history", "3 years or more", "5 years", "met", "finance"],
     ["Audited financial statements", "2 years", "3 years, unqualified", "met", "finance"],
-    ["Debt service cover", "1.3x or better", "1.6x", "met", "finance"],
+    ["Debt service cover", "1.3x or better (bank formula)", "1.5x on the bank's formula (1.6x on ours)", "met", "finance"],
     ["Debt to equity", "1.5x or lower", "1.3x", "met", "finance"],
     ["Security available", "Unencumbered assets", "70% of the fleet already pledged", "partly", "finance"],
-    ["Client concentration", "No client above 60% of revenue", "One client, 100%", "no", "commercial"]],
+    ["Client concentration", "No client above 60% of revenue", "One client (two contracts), 97%", "no", "commercial"]],
     fix: ["Win a second client or show a long contract with cession of proceeds", "Release security as fleet loans are paid down in 2027"] },
   { id: "asset", name: "Asset finance", icon: Truck, color: P.petrol, who: "Dealer finance, banks, leasing houses", what: "Finance secured on the equipment itself", checks: [
     ["Asset quality and resale value", "Mainstream makes, under 30 000 hours", "Cat and Komatsu, average 18 000 hours", "met", "engineering"],
@@ -63,6 +63,60 @@ export const FUNDING = [
     ["Matching funds", "Often 30 to 50% of the project", "Not yet set aside", "partly", "finance"]],
     fix: ["Set aside matching funds in the 2027 budget"] },
 ];
+// Which instruments fit each funding need, best fit first. With no need chosen, the order is easiest to hardest.
+export const NEEDS = [
+  ["", "No need chosen: easiest to hardest", FUNDING_ORDER],
+  ["cash", "Bridge a cash shortfall", ["invoice", "po", "debt", "grant", "dfi", "asset", "equity"]],
+  ["equipment", "Buy equipment", ["asset", "debt", "dfi", "po", "invoice", "grant", "equity"]],
+  ["contract", "Deliver a new contract or order", ["po", "invoice", "asset", "debt", "dfi", "grant", "equity"]],
+  ["growth", "Grow into new clients or regions", ["equity", "dfi", "debt", "asset", "po", "invoice", "grant"]],
+  ["impact", "A jobs, skills or impact project", ["grant", "dfi", "debt", "equity", "asset", "po", "invoice"]],
+];
+// How sure we are of the evidence behind each assessment, and when it was last checked.
+const EVIDENCE = { invoice: ["High", "Debtors ledger and contract, synced daily", "10 Dec"], asset: ["High", "Asset register and service history", "8 Dec"], po: ["Medium", "Contract on file; capacity from last month's availability", "1 Dec"], debt: ["Medium", "Audited FY2026; management accounts to November", "5 Dec"], dfi: ["Medium", "B-BBEE certificate; ESG data partly manual", "20 Nov"], grant: ["Low", "Self-declared eligibility", "2 Nov"], equity: ["Low", "Governance self-assessment", "2 Nov"] };
+const CONF_COLOR = { High: T.good, Medium: T.warn, Low: T.bad };
+
+// A funding case: one need, the instrument we are pursuing and where it stands. Asked, offered and received are kept apart.
+const STAGES = ["Draft", "Ready", "Submitted", "Diligence", "Offer", "Conditions", "Signed", "Available", "Drawn"];
+export const CASES = [
+  { id: "fc1", need: "equipment", title: "Two haul trucks for the Sable expansion", use: "2 × Cat 777G, delivered April 2027", by: "1 Mar 2027", owner: "Financial manager", instrument: "asset", backup: "debt", stage: 0, asked: 19.2, offered: null, received: 0, tasks: [["Supplier quotes", "done"], ["Deposit plan (15%)", "done"], ["Management accounts to November", "open"], ["Board approval", "open"]], next: "Upload November management accounts to the funder pack" },
+  { id: "fc2", need: "cash", title: "Cover the February cash low point", use: "Wages and the VAT payment in W6 while Inyanga pays on day 45", by: "26 Jan 2027", owner: "Financial manager", instrument: "invoice", backup: "debt", stage: 5, asked: 15, offered: 12, received: 0, tasks: [["Facility offer accepted", "done"], ["Client consent to cession (clause 18.3)", "open"], ["Two disputed invoices closed", "open"]], conditions: "Client consent to cession; no invoice in dispute over 30 days", next: "Get Inyanga's written consent to cession" },
+];
+
+export function FundingCases({ need }) {
+  const list = need ? CASES.filter((c) => c.need === need) : CASES;
+  if (!list.length) return <Card title="Funding cases"><div style={{ fontSize: 13, color: T.muted }}>No funding case for this need yet. Start one from a cash gap in Forecast or an approved investment in Plan.</div></Card>;
+  return (
+    <Card title="Funding cases" aside="One per need: what we are asking for, what was offered and what has arrived are kept apart">
+      <div style={{ display: "grid", gap: 12 }}>
+        {list.map((c) => { const f = FUNDING.find((x) => x.id === c.instrument), b = FUNDING.find((x) => x.id === c.backup); return (
+          <div key={c.id} style={{ border: `1px solid ${T.line}`, borderLeft: `5px solid ${f.color}`, borderRadius: 12, padding: 12, display: "grid", gap: 8 }}>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "baseline" }}>
+              <strong style={{ fontSize: 15, color: T.ink }}>{c.title}</strong>
+              <span style={{ fontSize: 12, color: T.muted }}>{NEEDS.find((n) => n[0] === c.need)[1]} · needed by {c.by} · owner {c.owner}</span>
+            </div>
+            <div style={{ fontSize: 13, color: T.body }}>Use of funds: {c.use}. Pursuing <strong style={{ color: T.ink }}>{f.name.toLowerCase()}</strong>; backup {b.name.toLowerCase()}.</div>
+            <div style={{ display: "flex", gap: 2, flexWrap: "wrap" }} aria-label={`Stage: ${STAGES[c.stage]}`}>
+              {STAGES.map((st, i) => <span key={st} style={{ fontSize: 10.5, fontWeight: 700, padding: "3px 7px", borderRadius: 5, background: i < c.stage ? tint(f.color, "33") : i === c.stage ? f.color : "#EEE", color: i === c.stage ? "#fff" : i < c.stage ? T.ink : T.muted }}>{st}</span>)}
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+              {[["Asked for", c.asked], ["Offered", c.offered], ["Received in the bank", c.received]].map(([l, v]) => (
+                <div key={l} style={{ background: "#FAFAFA", border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px" }}>
+                  <div style={{ fontSize: 11, color: T.muted }}>{l}</div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: v ? T.ink : T.muted }}>{v === null ? "No offer yet" : `R${v}m`}</div>
+                </div>
+              ))}
+            </div>
+            {c.conditions && <div style={{ fontSize: 12, color: T.body }}>Conditions before drawing: {c.conditions}.</div>}
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{c.tasks.map(([t, st]) => <Pill key={t} color={st === "done" ? T.good : T.bad} bg={st === "done" ? T.goodSoft : T.badSoft}>{st === "done" ? "Done" : "To do"}: {t}</Pill>)}</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: T.ink }}>Next: {c.next}</div>
+          </div>
+        ); })}
+      </div>
+    </Card>
+  );
+}
+
 const scoreOf = (f) => Math.round((f.checks.reduce((n, c) => n + (c[3] === "met" ? 1 : c[3] === "partly" ? 0.5 : 0), 0) / f.checks.length) * 100);
 
 /** On a function's view: every check or item that function owns, across all funding types or buyer types. */
@@ -86,37 +140,48 @@ function OwnedBy({ mod, rows, title, intro }) {
 
 export function FundabilityPage({ mod, go }) {
   const [pick, setPick] = useState(null);
+  const [need, setNeed] = useState("");
+  const order = NEEDS.find((n) => n[0] === need)[2];
   const f = FUNDING.find((x) => x.id === pick);
   const owned = mod ? FUNDING.flatMap((x) => x.checks.filter((c) => c[4] === mod.id).map((c) => ({ where: x.name, item: c[0], now: c[2], status: c[3] }))) : [];
   return (
     <div style={{ display: "grid", gap: 16 }}>
       {mod && <OwnedBy mod={mod} rows={owned} title={`What ${mod.label} owns in fundability`} intro={mod.id === "finance" ? "Finance leads fundability. These are the checks Finance owns directly; the rest sit with the functions shown in each assessment." : `Finance leads fundability, but funders also check things ${mod.label} delivers. These are the checks ${mod.label} owns across every funding type.`} />}
-      <Card title="Is the business fundable?" aside="From the easiest funding to get to the hardest. Select one to see its assessment.">
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, fontSize: 12, fontWeight: 700 }}>
-          <span style={{ color: T.good }}>Easiest</span>
-          <span style={{ flex: 1, height: 6, borderRadius: 3, background: `linear-gradient(90deg, ${T.good}, ${T.warn}, ${T.bad})` }} />
-          <span style={{ color: T.bad }}>Hardest</span>
+      <Card title="Is the business fundable?" aside={need ? "Best fit for this need first. Select one to see its assessment." : "From the easiest funding to get to the hardest. Select one to see its assessment."}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+          <label style={{ fontSize: 13, fontWeight: 700, color: T.ink, display: "inline-flex", gap: 8, alignItems: "center" }}>What do you need funding for?
+            <select aria-label="Funding need" value={need} onChange={(e) => setNeed(e.target.value)} style={{ border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit" }}>{NEEDS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select>
+          </label>
+          <span style={{ flex: 1, display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 700, minWidth: 220 }}>
+            <span style={{ color: T.good }}>{need ? "Best fit" : "Easiest"}</span>
+            <span style={{ flex: 1, height: 6, borderRadius: 3, background: `linear-gradient(90deg, ${T.good}, ${T.warn}, ${T.bad})` }} />
+            <span style={{ color: T.bad }}>{need ? "Poor fit" : "Hardest"}</span>
+          </span>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 10 }}>
-          {[...FUNDING].sort((a, b) => FUNDING_ORDER.indexOf(a.id) - FUNDING_ORDER.indexOf(b.id)).map((x, rank) => {
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10 }}>
+          {[...FUNDING].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)).map((x, rank) => {
             const s = scoreOf(x); const [v, fg, bg] = VERDICT(s); const I = x.icon; const on = x.id === pick;
+            const blocker = x.checks.find((c) => c[3] === "no") || x.checks.find((c) => c[3] === "partly"); const [conf, , checked] = EVIDENCE[x.id];
             return (
               <button key={x.id} onClick={() => setPick(on ? null : x.id)} aria-pressed={on} style={{ all: "unset", cursor: "pointer", border: `2px solid ${on ? x.color : T.line}`, borderRadius: 14, padding: 14, background: on ? tint(x.color, "10") : "#fff", display: "grid", gap: 8 }}>
                 <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span style={{ width: 32, height: 32, borderRadius: 9, background: tint(x.color, "22"), display: "grid", placeItems: "center" }}><I size={17} color={x.color} aria-hidden="true" /></span>
                   <strong style={{ fontSize: 14, color: T.ink, lineHeight: 1.25, flex: 1 }}>{x.name}</strong>
-                  <span title="Order from easiest to hardest to get" style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>{rank + 1}</span>
+                  <span title={need ? "Order by fit to the need" : "Order from easiest to hardest to get"} style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>{rank + 1}</span>
                 </span>
                 <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                   <ScoreRing value={s} color={fg} size={60} />
                   <Pill color={fg} bg={bg}>{v}</Pill>
                 </span>
                 <span style={{ fontSize: 12, color: T.muted }}>{x.who}</span>
+                <span style={{ fontSize: 12, color: T.body }}><span style={{ fontWeight: 700, color: CONF_COLOR[conf] }}>{conf} confidence</span> · checked {checked}</span>
+                {blocker && <span style={{ fontSize: 12, color: T.ink, borderTop: `1px solid ${T.line}`, paddingTop: 6 }}><strong>Blocker:</strong> {blocker[0].toLowerCase()} ({blocker[2]})</span>}
               </button>
             );
           })}
         </div>
       </Card>
+      {(!mod || mod.id === "finance") && <FundingCases need={need} />}
       {f && (() => {
         const s = scoreOf(f); const [v, fg, bg] = VERDICT(s);
         return (
@@ -201,22 +266,132 @@ export const GOV_ITEMS = [
 const AUDIENCES = [
   { id: "corporate", name: "Corporate buyers", asks: "Is this supplier compliant, safe and low risk for us?", color: "#2F7A8C" },
   { id: "sme", name: "SMEs on BIG Marketplace", asks: "Will this supplier deliver, on time and as promised?", color: "#B0683A" },
-  { id: "gov", name: "Government and public entities", asks: "Is the bid pack complete, and how many preference points can it earn?", color: "#5E5A8C" },
+  { id: "gov", name: "Government and public entities", asks: "Is the bid pack complete, and which preference points can we evidence?", color: "#5E5A8C" },
 ];
 const scoreRows = (rows) => Math.round((rows.reduce((n, r) => n + (r[2] === "met" ? 1 : r[2] === "partly" ? 0.5 : 0), 0) / rows.length) * 100);
+
+// How each requirement counts for the profile: Required (a gap can stop the buyer), Scored (adds or loses points), Optional.
+const KIND = {
+  "ISO 45001 safety management": "Scored", "ISO 9001 quality management": "Scored", "ESG and sustainability policy": "Optional", "Client references": "Scored",
+  "Environmental management plan or ISO 14001": "Scored", "Pays its own suppliers on time": "Scored", "Responds to RFQs": "Scored", "Quality and rework": "Scored",
+  "Past public-sector work and references": "Scored", "Municipal rates and taxes clearance": "Required for municipal tenders", "CIDB grading (construction works only)": "Required for construction tenders",
+};
+const kindOf = (r) => KIND[r[0]] || "Required";
+// Gap: [due, next action]. The owner is the function on the requirement.
+const NEXT = {
+  "COIDA letter of good standing": ["18 Dec", "Renew the letter of good standing with the Compensation Fund"],
+  "ISO 45001 safety management": ["Jun 2027", "Gap assessment, then a certification audit"],
+  "ISO 9001 quality management": ["Mar 2027", "Close the six gaps from the assessment"],
+  "Environmental management plan or ISO 14001": ["Sep 2027", "Decide whether to certify to ISO 14001"],
+  "Client references": ["31 Jan", "Ask Sable Coal for a reference from the Pit 5 trial"],
+  "Pays its own suppliers on time": ["31 Jan", "Bring supplier payments back to 30 days"],
+  "Responds to RFQs": ["Ongoing", "Reply to every request for quotation within 2 days"],
+  "Standard bidding documents ready (SBD 1, SBD 4, SBD 6.1)": ["15 Dec", "Directors sign the SBD 4 declarations of interest"],
+  "Municipal rates and taxes clearance": ["15 Jan", "Ask Emalahleni municipality for a clearance certificate"],
+  "CIDB grading (construction works only)": ["31 Jan", "Apply for a CIDB grading in civil engineering"],
+  "Past public-sector work and references": ["Mar 2027", "Get a reference from the municipal subcontract"],
+};
+
+// A government tender, read by AI from its document and confirmed by a person. The tender sets its own scheme and specific goals.
+const TENDER = {
+  id: "NDM/2027/04", buyer: "Nkangala District Municipality", title: "Rehabilitation of a gravel access road", value: "About R18m", closes: "29 Jan 2027", scheme: "80/20",
+  doc: "NDM-2027-04 tender document, 46 pages",
+  // [goal, points, our evidence, status: met | pending | no]
+  goals: [
+    ["At least 51% black-owned", 10, "B-BBEE certificate: checked in the vault", "met"],
+    ["At least 30% women-owned", 4, "Share register shows 18% women ownership", "no"],
+    ["Exempted micro or qualifying small enterprise", 3, "Turnover above R50m, so not an EME or QSE", "no"],
+    ["Business located in the Nkangala district", 3, "Proof of address uploaded, not yet checked", "pending"],
+  ],
+  // [returnable, status, note, mandatory]
+  returnables: [
+    ["CSD registration", "met", "Active", true], ["Tax compliance status PIN", "met", "Expires 14 Mar 2027", true],
+    ["SBD 1, SBD 4 and SBD 6.1", "partly", "SBD 4 declarations to sign", true], ["CIDB grading 4CE or higher", "no", "No CIDB grading", true],
+    ["Municipal rates and taxes clearance", "no", "Not obtained", true], ["Compulsory briefing, 14 Jan 2027", "partly", "Not yet attended", true],
+    ["COIDA letter of good standing", "no", "Expired 30 Nov 2026", true], ["Priced bill of quantities", "partly", "Commercial to prepare", true],
+  ],
+};
+
+function TenderCheck({ color }) {
+  const [confirmed, setConfirmed] = useState(false);
+  const t = TENDER;
+  const met = t.goals.filter((g) => g[3] === "met").reduce((n, g) => n + g[1], 0);
+  const pending = t.goals.filter((g) => g[3] === "pending").reduce((n, g) => n + g[1], 0);
+  const max = t.goals.reduce((n, g) => n + g[1], 0);
+  const blocking = t.returnables.filter((r) => r[3] && r[1] === "no");
+  return (
+    <Card title={`Tender check: ${t.title}`} aside={`${t.buyer}, ${t.id}. Closes ${t.closes}.`} accent={color}>
+      <div style={{ fontSize: 12, color: T.ink, background: confirmed ? T.goodSoft : T.warnSoft, borderRadius: 8, padding: "8px 10px", marginBottom: 12, display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <span>{confirmed ? "Scheme, specific goals and returnables confirmed by you." : `AI read the scheme, specific goals and returnables from the ${t.doc}. A person confirms them before they are used.`}</span>
+        {!confirmed && <button onClick={() => setConfirmed(true)} style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: "3px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Confirm extraction</button>}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10, marginBottom: 12 }}>
+        {[["Scheme", `${t.scheme}: 80 points for price, 20 for specific goals (${t.value}, under R50m)`], ["Goals we can evidence", `${met} of ${max} points; ${pending} more once checked`], ["Price points", "Not estimated: they depend on the lowest acceptable bid"], ["Eligible to bid?", blocking.length ? `Not yet: ${blocking.length} mandatory returnables missing` : "Yes"]].map(([h, v], i) => (
+          <div key={h} style={{ background: "#fff", border: `1px solid ${T.line}`, borderLeft: `4px solid ${i === 3 && blocking.length ? T.bad : color}`, borderRadius: 10, padding: "8px 10px" }}>
+            <div style={{ fontSize: 12, fontWeight: 800, color: i === 3 && blocking.length ? T.bad : color }}>{h}</div><div style={{ fontSize: 12, color: T.body, marginTop: 2, lineHeight: 1.45 }}>{v}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 800, color: T.ink, marginBottom: 6 }}>Specific goals in this tender</div>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead><tr>{["Goal", "Points", "Our evidence"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+            <tbody>{t.goals.map(([g, p, ev, st]) => (
+              <tr key={g}><td style={{ ...td, color: T.ink, fontWeight: 600 }}>{g}</td><td style={{ ...td, fontWeight: 800, color: st === "met" ? T.good : st === "pending" ? T.warn : T.muted }}>{st === "met" ? p : st === "pending" ? `${p} pending` : `0 of ${p}`}</td><td style={{ ...td, fontSize: 12 }}>{ev}</td></tr>
+            ))}</tbody>
+          </table>
+        </div>
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 800, color: T.ink, marginBottom: 6 }}>Returnables, mandatory first</div>
+          {t.returnables.map(([r, st, note]) => { const [I, col, label] = MARK[st]; return (
+            <div key={r} style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "6px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}>
+              <span><strong style={{ color: T.ink, fontWeight: 600 }}>{r}</strong><span style={{ display: "block", fontSize: 11, color: T.muted }}>{note}</span></span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: col, fontWeight: 700, fontSize: 12, whiteSpace: "nowrap" }}><I size={15} aria-hidden="true" />{label}</span>
+            </div>
+          ); })}
+        </div>
+      </div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>Each tender sets its own scheme and goals, so this check is for this tender only. It is separate from the general readiness score above.</div>
+    </Card>
+  );
+}
+
+function GapList({ rows, color }) {
+  const [tasks, setTasks] = useState({});
+  const gaps = rows.filter((r) => r[2] !== "met").sort((a, b) => (kindOf(a) === "Required" ? 0 : 1) - (kindOf(b) === "Required" ? 0 : 1));
+  if (!gaps.length) return <Card title="Gaps"><div style={{ fontSize: 13, color: T.good, fontWeight: 700 }}>Nothing outstanding for this profile.</div></Card>;
+  return (
+    <Card title="Gaps to close, mandatory first" aside="Each gap has an owner, a date and one next step">
+      <div style={{ display: "grid", gap: 8 }}>
+        {gaps.map((r) => { const kind = kindOf(r); const [due, step] = NEXT[r[0]] || ["Set a date", "Agree the next step"]; const owner = r[r.length - 1]; return (
+          <div key={r[0]} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 10, alignItems: "center", border: `1px solid ${T.line}`, borderLeft: `4px solid ${kind === "Required" ? T.bad : color}`, borderRadius: 10, padding: "8px 10px" }}>
+            <div>
+              <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}><strong style={{ fontSize: 13, color: T.ink }}>{r[0]}</strong><Pill color={kind === "Required" ? T.bad : T.body} bg={kind === "Required" ? T.badSoft : "#F2F2F2"}>{kind === "Required" ? "Mandatory" : kind}</Pill></div>
+              <div style={{ fontSize: 12, color: T.body, marginTop: 2 }}>{r[4]}</div>
+              <div style={{ fontSize: 12, color: T.muted, marginTop: 2, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}><ModuleTag module={moduleById(owner)} /> Due {due}. Next: {step}</div>
+            </div>
+            {tasks[r[0]] ? <Pill color={T.good} bg={T.goodSoft}>Task created</Pill> : <button onClick={() => setTasks({ ...tasks, [r[0]]: true })} style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: "5px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>Create task</button>}
+          </div>
+        ); })}
+      </div>
+    </Card>
+  );
+}
 
 function RequirementTable({ rows, color, mod }) {
   const groups = [...new Set(rows.map((r) => r[1]))];
   return (
     <div style={{ overflowX: "auto" }}>
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead><tr>{["Requirement", "Owner", "Status", "Evidence", "Expiry or note"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+        <thead><tr>{["Requirement", "Counts as", "Owner", "Status", "Evidence", "Expiry or note"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
         <tbody>{groups.map((g) => (
           <React.Fragment key={g}>
-            <tr><td colSpan={5} style={{ padding: "10px 10px 4px", fontSize: 12, fontWeight: 800, color }}>{g}</td></tr>
+            <tr><td colSpan={6} style={{ padding: "10px 10px 4px", fontSize: 12, fontWeight: 800, color }}>{g}</td></tr>
             {rows.filter((r) => r[1] === g).map((r) => { const [I, col, label] = MARK[r[2]]; const warn = /Expired|not obtained/.test(r[4]); return (
               <tr key={r[0]} style={{ background: mod && r[r.length - 1] === mod.id ? tint(mod.color, "12") : "transparent" }}>
                 <td style={{ ...td, color: T.ink, fontWeight: 600 }}>{r[0]}</td>
+                <td style={{ ...td, fontSize: 12 }}>{kindOf(r) === "Required" ? "Mandatory" : kindOf(r)}</td>
                 <td style={td}><ModuleTag module={moduleById(r[r.length - 1])} /></td>
                 <td style={td}><span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: col, fontWeight: 700, fontSize: 12, whiteSpace: "nowrap" }}><I size={16} aria-hidden="true" />{label}</span></td>
                 <td style={td}><span style={{ fontSize: 11, fontWeight: 700, color: "#fff", background: LEVEL_SHADE[r[3]], borderRadius: 6, padding: "2px 7px" }}>{r[3]}</span></td>
@@ -230,28 +405,18 @@ function RequirementTable({ rows, color, mod }) {
   );
 }
 
-function FixList({ rows, note }) {
-  const blockers = rows.filter((r) => r[2] !== "met");
-  return (
-    <Card title="To be ready for this buyer">
-      {blockers.length ? <ol style={{ margin: 0, paddingLeft: 20, fontSize: 13, color: T.ink, lineHeight: 1.7 }}>{blockers.map((r) => <li key={r[0]}><strong>{r[0]}</strong>: {r[4]}</li>)}</ol>
-        : <div style={{ fontSize: 13, color: T.good, fontWeight: 700 }}>Nothing outstanding.</div>}
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 10, lineHeight: 1.5 }}>{note}</div>
-    </Card>
-  );
-}
-
 export function PassportPage({ mod }) {
   const [aud, setAud] = useState("corporate");
   const [tier, setTier] = useState("major");
+  const [showAll, setShowAll] = useState(false);
   const order = ["all", "mining", "major"];
   const corpRows = PASSPORT.filter((r) => order.indexOf(r[5]) <= order.indexOf(tier));
   const rowsFor = (id) => (id === "corporate" ? corpRows : id === "sme" ? SME_ITEMS : GOV_ITEMS);
   const A = AUDIENCES.find((a) => a.id === aud);
   const rows = rowsFor(aud);
   const score = scoreRows(rows);
-  const verdict = score >= 90 ? "Ready" : score >= 70 ? "Nearly ready" : "Not ready yet";
-  const pts = (r) => (r[2] === "met" ? 1 : r[2] === "partly" ? 0.5 : 0);
+  const mandatory = rows.filter((r) => r[2] !== "met" && kindOf(r) === "Required").length;
+  const verdict = mandatory ? "Not ready yet" : score >= 90 ? "Ready" : "Nearly ready";
   const ownerOf = (r) => r[r.length - 1];
   const owned = mod ? [["Corporate buyers", PASSPORT], ["SMEs on BIG", SME_ITEMS], ["Government", GOV_ITEMS]].flatMap(([where, list]) => list.filter((r) => ownerOf(r) === mod.id).map((r) => ({ where, item: r[0], now: r[4], status: r[2] }))) : [];
   return (
@@ -260,7 +425,8 @@ export function PassportPage({ mod }) {
         : <Card title={`${mod.label} and the supplier passport`} accent={mod.color}><div style={{ fontSize: 13, color: T.body }}>{mod.label} owns no passport items directly. Its numbers still feed the BIG Score supplier rating that other SMEs see.</div></Card>)}
       <div role="radiogroup" aria-label="Who is buying" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
         {AUDIENCES.map((a) => {
-          const sc = scoreRows(a.id === "corporate" ? PASSPORT : rowsFor(a.id)); const on = a.id === aud;
+          const list = a.id === "corporate" ? corpRows : rowsFor(a.id);
+          const sc = scoreRows(list); const mg = list.filter((r) => r[2] !== "met" && kindOf(r) === "Required").length; const on = a.id === aud;
           return (
             <button key={a.id} role="radio" aria-checked={on} onClick={() => setAud(a.id)} style={{ all: "unset", cursor: "pointer", borderRadius: 14, padding: 14, background: on ? a.color : "#fff", color: on ? "#fff" : T.ink, border: `2px solid ${a.color}`, display: "grid", gap: 6 }}>
               <span style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
@@ -268,24 +434,16 @@ export function PassportPage({ mod }) {
                 <span style={{ fontSize: 26, fontWeight: 800 }}>{sc}</span>
               </span>
               <span style={{ fontSize: 12, opacity: 0.85 }}>{a.asks}</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: on ? "#fff" : mg ? T.bad : T.good }}>{mg ? `${mg} mandatory ${mg === 1 ? "gap" : "gaps"}` : "No mandatory gaps"}</span>
             </button>
           );
         })}
       </div>
-      <section style={{ background: `linear-gradient(120deg, ${T.shale}, ${A.color})`, color: "#fff", borderRadius: 16, padding: 20, display: "grid", gridTemplateColumns: "auto minmax(0, 1fr) auto", gap: 20, alignItems: "center" }}>
-        <span style={{ width: 60, height: 60, borderRadius: 16, background: "rgba(255,255,255,0.14)", display: "grid", placeItems: "center" }}><BadgeCheck size={32} color="#fff" aria-hidden="true" /></span>
-        <div>
-          <div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)" }}>BIG supplier passport: {A.name.toLowerCase()}</div>
-          <div style={{ fontSize: 22, fontWeight: 800 }}>{verdict}{aud === "corporate" ? ` as a ${TIERS.find((t) => t.id === tier).name.toLowerCase()}` : ""}</div>
-          <div style={{ fontSize: 13, color: "rgba(255,255,255,0.88)", marginTop: 4 }}>{rows.filter((r) => r[2] !== "met").length} items to fix. Every item shows its evidence level, from V0 (self-declared) to V4 (performance-backed).</div>
-        </div>
-        <div style={{ textAlign: "center" }}><div style={{ fontSize: 40, fontWeight: 800 }}>{score}</div><div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)" }}>passport score</div></div>
-      </section>
       {aud === "corporate" && (
-        <div role="radiogroup" aria-label="Corporate buyer type" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
+        <div role="radiogroup" aria-label="Buyer profile" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
           {TIERS.map((t) => {
             const r = PASSPORT.filter((x) => order.indexOf(x[5]) <= order.indexOf(t.id));
-            const sc = Math.round((r.reduce((n, x) => n + pts(x), 0) / r.length) * 100); const on = t.id === tier;
+            const sc = scoreRows(r); const on = t.id === tier;
             return (
               <button key={t.id} role="radio" aria-checked={on} onClick={() => setTier(t.id)} style={{ all: "unset", cursor: "pointer", border: `2px solid ${on ? A.color : T.line}`, background: "#fff", borderRadius: 12, padding: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><strong style={{ fontSize: 14, color: T.ink }}>{t.name}</strong><span style={{ fontSize: 20, fontWeight: 800, color: sc >= 90 ? T.good : sc >= 70 ? T.warn : T.bad }}>{sc}</span></div>
@@ -295,19 +453,23 @@ export function PassportPage({ mod }) {
           })}
         </div>
       )}
-      {aud === "gov" && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
-          {[["Price points", "80 out of 100 for tenders up to R50m; 90 above R50m"], ["Preference points", "The other 20 or 10 go to the specific goals each organ of state sets in the tender, often B-BBEE level or ownership"], ["Our position", "Level 3 B-BBEE today; Level 2 would earn more points where B-BBEE is the specific goal"]].map(([h, t]) => (
-            <div key={h} style={{ background: "#fff", border: `1px solid ${T.line}`, borderLeft: `4px solid ${A.color}`, borderRadius: 10, padding: "10px 12px" }}>
-              <div style={{ fontSize: 13, fontWeight: 800, color: A.color }}>{h}</div><div style={{ fontSize: 12, color: T.body, marginTop: 2, lineHeight: 1.45 }}>{t}</div>
-            </div>
-          ))}
+      <section style={{ background: `linear-gradient(120deg, ${T.shale}, ${A.color})`, color: "#fff", borderRadius: 16, padding: 18, display: "grid", gridTemplateColumns: "auto minmax(0, 1fr) auto", gap: 18, alignItems: "center" }}>
+        <span style={{ width: 52, height: 52, borderRadius: 14, background: "rgba(255,255,255,0.14)", display: "grid", placeItems: "center" }}><BadgeCheck size={28} color="#fff" aria-hidden="true" /></span>
+        <div>
+          <div style={{ fontSize: 20, fontWeight: 800 }}>{verdict}{aud === "corporate" ? ` as a ${TIERS.find((t) => t.id === tier).name.toLowerCase()}` : ""}</div>
+          <div style={{ fontSize: 13, color: "rgba(255,255,255,0.88)", marginTop: 4 }}>{mandatory ? `${mandatory} mandatory ${mandatory === 1 ? "gap" : "gaps"} first, then ${rows.filter((r) => r[2] !== "met").length - mandatory} scored or optional.` : `${rows.filter((r) => r[2] !== "met").length} scored or optional items to improve.`} This is passport readiness: it is not the match strength in My Matches, and not the buyer's own approval.</div>
         </div>
-      )}
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.7fr) minmax(250px, 1fr)", gap: 16, alignItems: "start" }}>
-        <Card title={`What ${A.name.toLowerCase()} check`} aside={`${rows.length} items`}><RequirementTable rows={rows} color={A.color} mod={mod} /></Card>
-        <FixList rows={rows} note={aud === "sme" ? "The supplier rating comes from completed jobs on BIG Marketplace, so it builds with every job delivered." : aud === "gov" ? "Each tender lists its own returnable documents and specific goals; check the tender before submitting." : "Raising evidence from V0 or V1 to V2 (source-verified) makes the passport count with corporate buyers. Verification is scoped separately."} />
+        <div style={{ textAlign: "center" }}><div style={{ fontSize: 36, fontWeight: 800 }}>{score}</div><div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)" }}>readiness</div></div>
+      </section>
+      {aud === "gov" && <TenderCheck color={A.color} />}
+      <GapList key={aud + tier} rows={rows} color={A.color} />
+      <div style={{ display: "grid", gap: 8 }}>
+        <button onClick={() => setShowAll(!showAll)} aria-expanded={showAll} style={{ justifySelf: "start", border: `1px solid ${T.line}`, background: "#fff", borderRadius: 999, padding: "6px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", color: T.ink }}>
+          {showAll ? "Hide" : "Show"} all {rows.length} requirements and their evidence
+        </button>
+        {showAll && <Card title={`What ${A.name.toLowerCase()} check`} aside="Evidence from V0 (self-declared) to V4 (performance-backed)"><RequirementTable rows={rows} color={A.color} mod={mod} /></Card>}
       </div>
+      <div style={{ fontSize: 12, color: T.muted }}>{aud === "sme" ? "The supplier rating comes from completed jobs on BIG Marketplace: 11 jobs in the last 12 months." : aud === "gov" ? "The general readiness score and a tender's preference points are separate results." : "Profiles are starting points. A specific buyer's pack or onboarding form can add, drop or tighten requirements."} Evidence lives once in the document vault and is reused across profiles.</div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
+import { useNavigate } from "react-router-dom"
 import { DashboardHeader } from "./dashboard-header"
 import { ApplicationTracker } from "./application-tracker"
 import { LegitimacyScoreCard } from "./legitimacy-score-card"
@@ -10,7 +11,6 @@ import { BigScoreCard } from "./big-score"
 import { GovernanceLeadershipScoreCard } from "./governance-leadership-score-card"
 import { OperationalStrengthScoreCard } from "./Operationalstrength"
 import { CustomerReviewsCard } from "./customer-reviews-card"
-import ShopToolsPage from "../../smses/MyGrowthTools/shop"
 import { doc, getDoc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
 import { resolveProfileContext } from "../../utils/profile-context";
@@ -1138,6 +1138,7 @@ export function Dashboard() {
   const [authChecked, setAuthChecked] = useState(false)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [activeTab, setActiveTab] = useState("bigscore")
+  const navigate = useNavigate()
 
   const [complianceScore, setComplianceScore] = useState(null)
   const [legitimacyScore, setLegitimacyScore] = useState(null)
@@ -1502,7 +1503,7 @@ useEffect(() => {
                 BIG Score
               </button>
               <button
-                onClick={() => setActiveTab("tools")}
+                onClick={() => navigate("/growth/improve-big-score")}
                 style={{
                   flex: 1,
                   padding: '18px 24px',
@@ -1695,11 +1696,7 @@ useEffect(() => {
                 </section>
               )}
             </>
-          ) : (
-            <section className="tools-section">
-              <ShopToolsPage />
-            </section>
-          )}
+          ) : null}
         </main>
       </div>
 

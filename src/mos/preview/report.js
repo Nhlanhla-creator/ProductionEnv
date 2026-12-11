@@ -6,17 +6,20 @@
  */
 import React, { useContext, useState } from "react";
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Cell } from "recharts";
-import { FileDown, FileSpreadsheet, Presentation, Mail, Plus, X, TrendingUp, TrendingDown } from "lucide-react";
-import { T, Card, Pill, StatCard, Sparkline, Icon, Banner, SERIES, tint, th, td } from "./ui";
+import { FileDown, FileSpreadsheet, Presentation, Mail, Plus, X, TrendingUp, TrendingDown, ChevronDown, ChevronRight } from "lucide-react";
+import { T, Card, Pill, StatCard, Sparkline, Icon, Banner, SERIES, tint, th, td, PALETTE as P } from "./ui";
 import { MODULES, moduleById, FUNCTION_STRATEGY } from "./data";
 import { CashFirst, FinancePosition, MixCard, GroupConsolidation } from "./finance";
 import { keleKpis, keleMix } from "./kele";
+import { SAMPLE_COS, sampleKpis, sampleMix } from "./sample";
 import { useSetup } from "./setup";
-import { PipelineSection } from "./pipeline";
+import { CommercialReport, MarketingReport } from "./commercialMos";
 import { SpendAnalytics } from "./supply";
 import { useCallouts, CalloutStrip, CalloutPanel, typeColor } from "./callouts";
 import { AddKpiForm } from "./kpiSetup";
 import DrillChart, { ScopeContext } from "./drill";
+import { ServiceContracts } from "./serviceContracts";
+import { metaFor, DATA_LABEL } from "./kpiMeta";
 
 const MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // category: [[KPI, unit, actual, target, better, last six months]]
@@ -29,8 +32,8 @@ export const REPORT_KPIS = {
   },
   commercial: {
     "Contract delivery": [["SLAs met", "of 10", 9, 10, "up", [7, 8, 8, 9, 9, 9]], ["Client scorecard", "of 5", 4.1, 4.5, "up", [3.6, 3.7, 3.8, 3.9, 4.0, 4.1]], ["Claims raised within 7 days", "%", 100, 100, "up", [40, 55, 70, 85, 100, 100]]],
-    "Pipeline": [["Total pipeline value", "R m", 180, 250, "up", [90, 110, 130, 150, 165, 180]], ["Risk-adjusted pipeline", "R m", 76, 90, "up", [30, 38, 45, 52, 64, 76]], ["Bid win rate", "%", 33, 40, "up", [25, 25, 30, 30, 33, 33]], ["Bids in progress", "", 2, 4, "up", [1, 1, 2, 2, 2, 2]]],
-    "Revenue concentration": [["Top client share of revenue", "%", 100, 70, "down", [100, 100, 100, 100, 100, 100]], ["Order book", "months", 38, 36, "up", [43, 42, 41, 40, 39, 38]], ["Repeat client rate", "%", 100, 80, "up", [100, 100, 100, 100, 100, 100]]],
+    "Pipeline": [["Open pipeline, a year", "R m", 180, 250, "up", [90, 110, 130, 150, 165, 180]], ["Weighted pipeline, a year", "R m", 76, 90, "up", [30, 38, 45, 52, 64, 76]], ["Bid win rate", "%", 33, 40, "up", [25, 25, 30, 30, 33, 33]], ["Bids in progress", "", 2, 4, "up", [1, 1, 2, 2, 2, 2]]],
+    "Revenue concentration": [["Top client share of revenue", "%", 97, 70, "down", [100, 100, 100, 100, 97, 97]], ["Order book", "months", 38, 36, "up", [43, 42, 41, 40, 39, 38]], ["Repeat client rate", "%", 100, 80, "up", [100, 100, 100, 100, 100, 100]]],
   },
   production: {
     "Delivery": [["Tonnes vs plan", "%", 93, 100, "up", [91, 95, 97, 83, 96, 93]], ["Production volume, month", "kt", 741, 784, "up", [702, 745, 760, 648, 752, 741]], ["Blasts on schedule", "%", 92, 100, "up", [85, 88, 90, 90, 92, 92]]],
@@ -44,15 +47,15 @@ export const REPORT_KPIS = {
   },
   supply: {
     "Stock and service": [["Stock-outs", "", 3, 0, "down", [6, 5, 5, 4, 3, 3]], ["Stock cover, critical spares", "days", 9, 21, "up", [5, 6, 7, 8, 8, 9]], ["Supplier on-time delivery", "%", 87, 95, "up", [80, 82, 84, 85, 86, 87]]],
-    "Spend and savings": [["Spend on fuel, tyres and parts, month", "R m", 12.5, 12.0, "down", [13.4, 13.1, 12.9, 12.8, 12.6, 12.5]], ["Procurement savings, year to date", "R m", 0.7, 0.9, "up", [0.1, 0.2, 0.3, 0.45, 0.6, 0.7]], ["Lead time variance", "days", 4.5, 2, "down", [7, 6.5, 6, 5.5, 5, 4.5]]],
-    "Supplier risk": [["Top 3 supplier share of spend", "%", 64, 55, "down", [70, 69, 68, 66, 65, 64]], ["Single-source critical items", "", 7, 3, "down", [11, 10, 9, 8, 8, 7]], ["Preferential procurement", "%", 72, 70, "up", [65, 66, 68, 70, 71, 72]]],
+    "Spend and savings": [["Spend on fuel, tyres and parts, month", "R m", 2.1, 2.0, "down", [2.0, 2.2, 2.0, 1.9, 2.1, 2.1]], ["Procurement savings, year to date", "R m", 0.7, 0.9, "up", [0.1, 0.2, 0.3, 0.45, 0.6, 0.7]], ["Lead time variance", "days", 4.5, 2, "down", [7, 6.5, 6, 5.5, 5, 4.5]]],
+    "Supplier risk": [["Top 3 supplier share of spend", "%", 68, 55, "down", [73, 72, 71, 70, 69, 68]], ["Single-source critical items", "", 7, 3, "down", [11, 10, 9, 8, 8, 7]], ["B-BBEE procurement spend, % of total measured procurement spend", "%", 72, 70, "up", [65, 66, 68, 70, 71, 72]]],
   },
   safety: {
     "Lagging": [["LTIs", "", 0, 0, "down", [0, 0, 0, 0, 0, 0]], ["Total recordable injury rate", "", 0.8, 1.0, "down", [1.4, 1.2, 1.1, 1.0, 0.9, 0.8]]],
     "Leading": [["Task observations a week", "", 18, 20, "up", [12, 14, 15, 16, 17, 18]], ["Near misses reported", "", 6, 5, "up", [2, 3, 4, 5, 6, 6]], ["Open safety actions", "", 4, 2, "down", [9, 8, 7, 6, 5, 4]]],
   },
   people: {
-    "Execution capacity": [["Head count", "", 186, 192, "up", [178, 180, 182, 184, 185, 186]], ["Open vacancies", "", 6, 2, "down", [9, 8, 8, 7, 6, 6]], ["Contractor dependence", "%", 12, 10, "down", [16, 15, 14, 13, 12, 12]]],
+    "Execution capacity": [["Operator coverage per shift", "%", 93, 100, "up", [89, 90, 92, 91, 94, 93]], ["Head count", "", 186, 192, "up", [178, 180, 182, 184, 185, 186]], ["Open vacancies", "", 6, 2, "down", [9, 8, 8, 7, 6, 6]], ["Contractor dependence", "%", 12, 10, "down", [16, 15, 14, 13, 12, 12]]],
     "Productivity and efficiency": [["Revenue per employee", "R k", 219, 230, "up", [205, 208, 212, 214, 217, 219]], ["Labour cost, % of revenue", "%", 28, 27, "down", [30, 30, 29, 29, 28, 28]], ["Overtime hours", "h", 1240, 900, "down", [1500, 1450, 1390, 1320, 1280, 1240]]],
     "Capability and training": [["Training compliance", "%", 91, 95, "up", [82, 84, 86, 88, 90, 91]], ["Training spend, % of payroll", "%", 2.1, 3, "up", [1.4, 1.5, 1.7, 1.8, 2.0, 2.1]], ["Operators certified", "%", 91, 100, "up", [84, 86, 87, 89, 90, 91]]],
     "Stability and continuity": [["Staff turnover, rolling 12 months", "%", 11, 8, "down", [14, 13.5, 13, 12, 11.5, 11]], ["Absenteeism", "%", 4.8, 3, "down", [5.6, 5.4, 5.2, 5.0, 4.9, 4.8]], ["Critical-role turnover", "%", 6, 0, "down", [10, 9, 8, 7, 6, 6]]],
@@ -60,7 +63,7 @@ export const REPORT_KPIS = {
   esg: {
     "Environment": [["Diesel emissions per tonne", "kg CO2e", 2.3, 2.1, "down", [2.6, 2.5, 2.5, 2.4, 2.4, 2.3]], ["Water for dust per tonne", "L", 41, 45, "down", [48, 46, 44, 43, 42, 41]]],
     "Community and ESD": [["CSI spend, % of revenue", "%", 1.1, 1.0, "up", [0.8, 0.9, 0.9, 1.0, 1.0, 1.1]], ["Jobs for local people", "%", 78, 80, "up", [72, 73, 75, 76, 77, 78]], ["Community grievances open", "", 3, 0, "down", [6, 5, 5, 4, 3, 3]]],
-    "Ownership and inclusion": [["HDI spend, % of revenue", "%", 34, 40, "up", [28, 29, 30, 32, 33, 34]], ["Women in senior management", "%", 25, 30, "up", [20, 20, 22, 22, 25, 25]], ["Women on the board", "%", 33, 40, "up", [33, 33, 33, 33, 33, 33]]],
+    "Ownership and inclusion": [["B-BBEE procurement spend, % of total measured procurement spend", "%", 72, 70, "up", [66, 67, 69, 70, 71, 72]], ["Spend with suppliers at least 51% black-owned, % of measured procurement", "%", 34, 40, "up", [28, 29, 30, 32, 33, 34]], ["Spend with suppliers at least 30% black women-owned, % of measured procurement", "%", 9, 12, "up", [6, 7, 7, 8, 8, 9]], ["Women in senior and top management", "%", 17, 30, "up", [17, 17, 17, 17, 17, 17]], ["Women on the board", "%", 20, 40, "up", [20, 20, 20, 20, 20, 20]]],
   },
   legal: {
     "Regulatory compliance": [["Compliance obligations met", "%", 94, 100, "up", [86, 88, 90, 92, 93, 94]], ["Required submissions on time", "%", 96, 100, "up", [90, 92, 93, 94, 95, 96]], ["Overdue compliance obligations", "", 2, 0, "down", [6, 5, 4, 3, 2, 2]], ["Audit findings open", "", 5, 2, "down", [9, 8, 7, 6, 6, 5]]],
@@ -76,7 +79,7 @@ export const REPORT_KPIS = {
 // Everything else is reported, not forecast, so planning stays focused.
 export const PLAN_KPIS = {
   finance: [["Revenue", ["5 years", "Year", "Month"], "Sets the budget and the bank's view of us"], ["Cost per tonne", ["Year", "Month", "Week"], "The margin lever we control"], ["Cash cover", ["Month", "Week"], "Keeps us able to pay wages and suppliers"]],
-  commercial: [["Order book", ["5 years", "Year", "Quarter"], "How much work is secured"], ["Total pipeline value", ["Year", "Quarter", "Month"], "Where the next contract comes from"]],
+  commercial: [["Order book", ["5 years", "Year", "Quarter"], "How much work is secured"], ["Open pipeline, a year", ["Year", "Quarter", "Month"], "Where the next contract comes from"]],
   production: [["Production volume, month", ["Life of mine", "Year", "Month", "Week", "Day", "Shift"], "The volume every other function plans against"], ["Loads per hour", ["Week", "Shift", "Hour"], "The hourly rate that delivers the shift plan"]],
   engineering: [["Physical availability", ["Year", "Month", "Week", "Shift"], "Machine hours available to Production"], ["PM adherence", ["Month", "Week"], "Planned work that protects availability"]],
   supply: [["Spend on fuel, tyres and parts, month", ["Year", "Month"], "The biggest variable cost after labour"], ["Stock cover, critical spares", ["Month", "Week"], "Parts on hand for planned work"]],
@@ -125,7 +128,7 @@ const DRILLS = { production: ["tonnes"], engineering: ["downtime", "availability
 
 const good = (k) => (k[4] === "match" ? Math.abs(k[2] - k[3]) <= (k[6] || 0) : k[4] === "up" ? k[2] >= k[3] : k[2] <= k[3]);
 const near = (k) => Math.abs(k[2] - k[3]) / (Math.abs(k[3]) || 1) <= 0.05;
-const status = (k) => (good(k) ? "green" : near(k) ? "amber" : "red");
+export const status = (k) => (good(k) ? "green" : near(k) ? "amber" : "red");
 const tone = { green: [T.good, T.goodSoft, "On target"], amber: [T.warn, T.warnSoft, "Close"], red: [T.bad, T.badSoft, "Off target"] };
 const show = (v, u) => (u === "R m" ? `R${v}m` : u === "R k" ? `R${v}k` : u === "R" ? `R${v.toLocaleString("en-ZA")}` : u === "%" ? `${v}%` : u ? `${v} ${u}` : `${v}`);
 
@@ -171,11 +174,18 @@ export function ExportBar() {
 
 /** One function's dashboard: KPI cards, the KPI table by category, the trend of the selected KPI with analysis, and drill-downs. */
 /** The KPI set for a function at the header's Where scope: Ocean Blue's own, or a group's sample. */
+/** The KPI set for a function, for whichever company is set up. */
+export function companyKpis(sc, fnModes, id) {
+  if (sc.register === "kele") return keleKpis(id, sc, fnModes, REPORT_KPIS[id]);
+  if (SAMPLE_COS[sc.register]) return sampleKpis(sc.register, id, sc, REPORT_KPIS[id]);
+  return REPORT_KPIS[id];
+}
 export function useKpiSource() {
   const sc = useContext(ScopeContext) || { register: "ob" };
   const { fnModes } = useSetup();
-  const kele = sc.register === "kele";
-  return { sc, kele, kpis: (id) => (kele ? keleKpis(id, sc, fnModes, REPORT_KPIS[id]) : REPORT_KPIS[id]) };
+  // "kele" here means any company with its own sample figures, so Ocean Blue-only sections step aside.
+  const kele = !!sc.register && sc.register !== "ob";
+  return { sc, kele, kpis: (id) => companyKpis(sc, fnModes, id) };
 }
 
 export function FunctionDashboard({ moduleId }) {
@@ -211,11 +221,14 @@ function FunctionDashboardInner({ moduleId, source, kele, sc }) {
   };
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <Banner title={`${mod.label} dashboard${kele ? `: ${sc.id === "all" ? "KELE Group" : sc.label}` : ""}`} sub={`${all.length} KPIs in ${Object.keys(cats).length} categories; ${onT} on target`} icon={mod.icon} color={mod.color} />
-      {kele && moduleId === "finance" && !sc.division && <GroupConsolidation />}
-      {kele && ["finance", "commercial", "supply"].includes(moduleId) && <div style={{ fontSize: 12, color: T.muted, background: T.cream, borderRadius: 10, padding: "8px 12px" }}>The detailed {moduleId === "finance" ? "cash flow and statements" : moduleId === "commercial" ? "pipeline" : "spend analytics"} use Ocean Blue's sample data for now. Switch Setup back to Ocean Blue to see them.</div>}
+      <Banner title={`${mod.label} dashboard${kele ? `: ${sc.label.replace(/: all (divisions|sites)$/, "")}` : ""}`} sub={`${all.length} KPIs in ${Object.keys(cats).length} categories; ${onT} on target`} icon={mod.icon} color={mod.color} />
+      <DataReadiness mod={mod} list={all} />
+      <ServiceContracts only={moduleId} />
+      {sc.register === "kele" && moduleId === "finance" && !sc.division && <GroupConsolidation />}
+      {kele && ["finance", "commercial", "supply"].includes(moduleId) && <div style={{ fontSize: 12, color: T.muted, background: T.cream, borderRadius: 10, padding: "8px 12px" }}>The detailed {moduleId === "finance" ? "cash flow and statements" : moduleId === "commercial" ? "pipeline" : "spend analytics"} use Ocean Blue's sample data for now. Load the Ocean Blue example in Setup to see them.</div>}
       {!kele && moduleId === "finance" && <CashFirst />}
-      {!kele && moduleId === "commercial" && <PipelineSection />}
+      {!kele && moduleId === "commercial" && <CommercialReport />}
+      {!kele && moduleId === "commercial" && <MarketingReport />}
       {!kele && moduleId === "supply" && <SpendAnalytics />}
       {moduleId === "supply" && <Banner title="Supply KPIs" sub="Stock, delivery and buying performance against target" icon="trending" />}
       {moduleId === "commercial" && <Banner title="Commercial KPIs" sub="Revenue, clients and contracts against target" icon="trending" />}
@@ -301,7 +314,7 @@ function FunctionDashboardInner({ moduleId, source, kele, sc }) {
           </div>
           <CalloutPanel key={k[0]} periods={MONTHS} co={co} />
         </Card>
-        <MixCard moduleId={moduleId} list={kele ? keleMix(moduleId, sc) : undefined} />
+        <MixCard moduleId={moduleId} list={sc.register === "kele" ? keleMix(moduleId, sc) : SAMPLE_COS[sc.register] ? sampleMix(sc.register, moduleId, sc) : undefined} />
         </div>
       </div>
       {!kele && moduleId === "finance" && <FinancePosition />}
@@ -356,40 +369,79 @@ export function ReportDashboards({ mod, company }) {
 
 
 /** On a function's KPIs page: its KPI catalogue by category with targets, limits and where each KPI comes from. */
+/** Which of this dashboard's numbers are current, out of date, missing or not applicable, and who owns each gap. */
+function DataReadiness({ mod, list }) {
+  const rows = list.map((k) => [k, metaFor(mod, k)]).filter(([, m]) => m.state !== "current");
+  if (!rows.length) return <div style={{ fontSize: 12, color: T.body }}><strong style={{ color: T.good }}>All {list.length} KPIs have current data</strong>, updated 10 Dec.</div>;
+  return (
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", background: "#fff", border: `1px solid ${T.line}`, borderRadius: 12, padding: "8px 12px", fontSize: 12 }}>
+      <strong style={{ color: T.ink }}>Data: {list.length - rows.length} of {list.length} current.</strong>
+      {rows.map(([k, m]) => <span key={k[0]} style={{ borderLeft: `4px solid ${DATA_LABEL[m.state][1]}`, paddingLeft: 6, color: T.body }}><strong style={{ color: T.ink }}>{k[0]}</strong>: {DATA_LABEL[m.state][0].toLowerCase()}{m.asOf ? ` (${m.asOf})` : ""}{m.gap ? `. ${m.gap}` : ""}</span>)}
+    </div>
+  );
+}
+
 export function FunctionKpiTargets({ mod }) {
   const cats = REPORT_KPIS[mod.id];
-  const fromStrategy = new Set((FUNCTION_STRATEGY.find((f) => f.module === mod.id) || { priorities: [] }).priorities.map((p) => p.kpi.toLowerCase()));
+  const priorities = (FUNCTION_STRATEGY.find((f) => f.module === mod.id) || { priorities: [] }).priorities;
+  const priorityOf = (name) => (priorities.find((p) => p.kpi.toLowerCase() === name.toLowerCase()) || {}).title;
   const [targets, setTargets] = useState({});
+  const [open, setOpen] = useState(null);
+  const all = Object.values(cats).flat();
+  const counts = { current: 0, stale: 0, missing: 0, na: 0 };
+  all.forEach((k) => { counts[metaFor(mod, k).state] += 1; });
   return (
-    <Card title={`${mod.label} KPIs and targets`} aside="Targets and limits are yours to set; amber is within 5% of target" accent={mod.color}>
+    <Card title={`${mod.label} KPIs and targets`} aside="Open a KPI to see where its numbers come from and who set its target" accent={mod.color}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 8 }}>
+        {Object.entries(counts).filter(([, n]) => n).map(([st, n]) => <span key={st} style={{ borderLeft: `4px solid ${DATA_LABEL[st][1]}`, paddingLeft: 6, color: T.body }}><strong style={{ color: T.ink }}>{n}</strong> {DATA_LABEL[st][0].toLowerCase()}</span>)}
+      </div>
       <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr>{["KPI", "Source", "Used in", "Better when", "Now", "Target", "Amber from", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 720 }}>
+          <thead><tr>{["", "KPI", "Why we track it", "Owner", "Now", "Target", "Status"].map((h, i) => <th key={i} style={th}>{h}</th>)}</tr></thead>
           <tbody>{Object.entries(cats).map(([cat, list], ci) => (
             <React.Fragment key={cat}>
-              <tr><td colSpan={8} style={{ padding: "10px 10px 4px", fontSize: 12, fontWeight: 800, color: SERIES[ci % SERIES.length] }}>{cat}</td></tr>
+              <tr><td colSpan={7} style={{ padding: "10px 10px 4px", fontSize: 12, fontWeight: 800, color: SERIES[ci % SERIES.length] }}>{cat}</td></tr>
               {list.map((k) => {
                 const t = targets[k[0]] ?? k[3]; const kk = [k[0], k[1], k[2], Number(t), k[4], k[5]]; const st = status(kk);
                 const amber = k[4] === "up" ? +(t * 0.95).toFixed(2) : +(t * 1.05).toFixed(2);
-                const src = fromStrategy.has(k[0].toLowerCase()) ? "Strategy" : "Sector pack";
+                const m = metaFor(mod, k, priorityOf(k[0])); const isOpen = open === k[0];
+                const noData = m.state === "missing" || m.state === "na";
                 return (
-                  <tr key={k[0]}>
-                    <td style={{ ...td, fontWeight: 600, color: T.ink }}>{k[0]}</td>
-                    <td style={td}><Pill color={src === "Strategy" ? "#fff" : T.body} bg={src === "Strategy" ? mod.color : "#EEEEEE"}>{src}</Pill></td>
-                    <td style={{ ...td, fontSize: 12, whiteSpace: "nowrap", fontWeight: isPlanKpi(mod.id, k[0]) ? 700 : 400, color: isPlanKpi(mod.id, k[0]) ? mod.color : T.muted }}>{isPlanKpi(mod.id, k[0]) ? "Forecast, plan, report" : "Execute and report"}</td>
-                    <td style={td}>{k[4] === "up" ? "Higher" : "Lower"}</td>
-                    <td style={{ ...td, fontWeight: 700, color: T.ink, whiteSpace: "nowrap" }}>{show(k[2], k[1])}</td>
-                    <td style={td}><input aria-label={`Target for ${k[0]}`} type="number" value={t} onChange={(e) => setTargets({ ...targets, [k[0]]: e.target.value })} style={{ width: 80, border: `1px solid ${T.line}`, borderRadius: 7, padding: "4px 6px", fontSize: 13 }} /> <span style={{ fontSize: 12, color: T.muted }}>{k[1]}</span></td>
-                    <td style={{ ...td, whiteSpace: "nowrap" }}>{show(amber, k[1])}</td>
-                    <td style={td}><Pill color={tone[st][0]} bg={tone[st][1]}>{tone[st][2]}</Pill></td>
-                  </tr>
+                  <React.Fragment key={k[0]}>
+                    <tr style={{ background: isOpen ? tint(mod.color, "0A") : "transparent" }}>
+                      <td style={{ ...td, width: 26 }}><button onClick={() => setOpen(isOpen ? null : k[0])} aria-expanded={isOpen} aria-label={`${isOpen ? "Hide" : "Show"} detail for ${k[0]}`} style={{ border: "none", background: "none", cursor: "pointer", padding: 0, display: "grid" }}>{isOpen ? <ChevronDown size={16} color={T.muted} /> : <ChevronRight size={16} color={T.muted} />}</button></td>
+                      <td style={{ ...td, fontWeight: 600, color: T.ink }}>{k[0]}{m.agreements.length > 0 && <div style={{ fontSize: 11, color: P.petrol, fontWeight: 700 }}>Also in {m.agreements.length === 1 ? "an agreement" : `${m.agreements.length} agreements`}</div>}{m.shared && <div style={{ fontSize: 11, color: "#5E7D45", fontWeight: 700 }}>Shared: owned by {m.shared === "supply" ? "Supply" : m.shared}, same definition</div>}</td>
+                      <td style={td}><Pill color={m.why.startsWith("Strategy") ? "#fff" : T.body} bg={m.why.startsWith("Strategy") ? mod.color : "#EEEEEE"}>{m.why.startsWith("Strategy") ? "Strategy" : "Sector pack"}</Pill></td>
+                      <td style={{ ...td, fontSize: 13 }}>{m.owner}</td>
+                      <td style={{ ...td, fontWeight: 700, color: noData ? T.muted : T.ink, whiteSpace: "nowrap" }}>{noData ? "No value" : show(k[2], k[1])}{m.state === "stale" && <div style={{ fontSize: 11, fontWeight: 600, color: DATA_LABEL.stale[1] }}>as of {m.asOf}</div>}</td>
+                      <td style={td}><input aria-label={`Target for ${k[0]}`} type="number" value={t} onChange={(e) => setTargets({ ...targets, [k[0]]: e.target.value })} style={{ width: 80, border: `1px solid ${T.line}`, borderRadius: 7, padding: "4px 6px", fontSize: 13 }} /> <span style={{ fontSize: 12, color: T.muted }}>{k[1]}</span></td>
+                      <td style={td}>{noData || m.state === "stale" ? <Pill color={DATA_LABEL[m.state][1]} bg={tint(DATA_LABEL[m.state][1], "1A")}>{DATA_LABEL[m.state][0]}</Pill> : <Pill color={tone[st][0]} bg={tone[st][1]}>{tone[st][2]}</Pill>}</td>
+                    </tr>
+                    {isOpen && (
+                      <tr><td colSpan={7} style={{ ...td, background: tint(mod.color, "0A") }}>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 12, fontSize: 13, color: T.body }}>
+                          <div><div style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>Why we track it</div>{m.why}</div>
+                          <div><div style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>Where the actuals come from</div>{m.source}{m.basis && <div style={{ marginTop: 4 }}>Counted as: {m.basis}</div>}</div>
+                          <div><div style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>Who set the target</div>{m.authority}
+                            <div style={{ marginTop: 4 }}>{m.history.map(([when, v]) => <div key={when}>{when}: <strong style={{ color: T.ink }}>{show(v, k[1])}</strong></div>)}</div>
+                          </div>
+                          <div><div style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>Data</div>
+                            <span style={{ color: DATA_LABEL[m.state][1], fontWeight: 700 }}>{DATA_LABEL[m.state][0]}</span>{m.asOf && m.state !== "current" ? `, last updated ${m.asOf}` : m.state === "current" ? `, updated ${m.asOf}` : ""}
+                            {m.gap && <div style={{ marginTop: 4 }}>{m.gap}</div>}
+                          </div>
+                          <div><div style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>How it is judged</div>{k[4] === "up" ? "Higher is better" : "Lower is better"}; close (amber) from {show(amber, k[1])}. {isPlanKpi(mod.id, k[0]) ? "Forecast and planned, then reported." : "Captured in Execute and reported."}</div>
+                          {m.agreements.length > 0 && <div><div style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>Targets in signed agreements</div>{m.agreements.map(([doc, v, scope]) => <div key={doc}><strong style={{ color: T.ink }}>{v}</strong> · {doc} · {scope}</div>)}<div style={{ fontSize: 11, color: T.muted, marginTop: 2 }}>Judged separately from our own target. Changed only when the agreement changes.</div></div>}
+                        </div>
+                      </td></tr>
+                    )}
+                  </React.Fragment>
                 );
               })}
             </React.Fragment>
           ))}</tbody>
         </table>
       </div>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>"Strategy" KPIs come from {mod.label}'s three priorities; the rest come from the sector pack. Add or remove KPIs on the {mod.label} dashboard in Report.</div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>"Strategy" KPIs come from {mod.label}'s priorities; the rest come from the sector pack. Missing, out-of-date and not-applicable data is shown as such, never as zero. Add or remove KPIs in the suggestions below.</div>
     </Card>
   );
 }

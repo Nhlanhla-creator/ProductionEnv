@@ -10,14 +10,14 @@
  */
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { LayoutGrid, ChevronRight, Sparkles, Search, Settings } from "lucide-react";
+import { LayoutGrid, ChevronRight, Sparkles, Search, Settings, Target, TrendingUp, CalendarDays, Play, BarChart3, ListChecks, MapPin, Stethoscope, Banknote, BadgeCheck, ShieldAlert, Compass, Boxes, Flag, FileText } from "lucide-react";
 import { auth } from "../../firebaseConfig";
 import { getMosSwitch } from "../services/mosStore";
-import { T, Icon, PitIllustration } from "./ui";
+import { T, Icon } from "./ui";
 import { COMPANY, MODULES, moduleById, BUCKETS, bucketOfPath, PAGE_ALIAS } from "./data";
 import { useScopes } from "./scopes";
-import { keleKpis } from "./kele";
-import { REPORT_KPIS } from "./report";
+import { companyKpis } from "./report";
+import { fxRate } from "./sectorSetup";
 import { ScopeContext } from "./drill";
 import { PAGES } from "./pages";
 import { SetupArea, SETUP_PATHS, SetupProvider, useSetup } from "./setup";
@@ -52,7 +52,7 @@ const ASK_FOR_MODULE = {
   strategy: (n) => [`Are ${n}'s three priorities on track?`, `Which ${n} milestones are due this quarter?`],
   "/mos/forecast": (n) => [`What does ${n} need for next quarter's forecast?`, `Where will ${n} be short of capacity?`],
   "/mos/plan": (n) => [`Is ${n} ready for next week's plan?`, `What could stop ${n} delivering the plan?`],
-  "/mos/execute": (n) => [`What is holding ${n} back this week?`, `How did ${n} do on each shift?`],
+  "/mos/execute": (n, shifts) => [`What is holding ${n} back this week?`, shifts ? `How did ${n} do on each shift?` : `What is overdue in ${n}, and who has it?`],
   "/mos/review": (n) => [`Which ${n} actions are overdue?`, `What should ${n} raise at the next RAP?`],
   "/mos/report": (n) => [`How did ${n} do this month against plan?`, `Which ${n} KPIs moved most?`],
   improvement: (n) => [`Which ${n} ideas are worth the most?`, `Where can ${n} save money next?`],
@@ -65,26 +65,28 @@ function examplesFor(path, mod) {
   const b = bucketOfPath(p);
   const f = ASK_FOR_MODULE[p] || (b && ASK_FOR_MODULE[b.id]);
   const name = mod.short || mod.label;
-  return f ? [...f(name), base[0]] : base;
+  // Functions that do not run the fleet or shifts get no tonnes or shift prompts.
+  const ops = ["production", "engineering", "safety", "people", "supply"].includes(mod.id);
+  return f ? [...f(name, ops), ...(ops ? [base[0]] : [])] : base;
 }
 
-function AskBar({ path, mod }) {
+function AskBar({ path, mod, light = false }) {
   const [q, setQ] = useState("");
   const [shown, setShown] = useState(false);
   const examples = examplesFor(path, mod);
   return (
-    <div style={{ position: "relative", marginTop: 16, maxWidth: 680 }}>
-      <form onSubmit={(e) => { e.preventDefault(); setShown(true); }} style={{ display: "flex", alignItems: "center", gap: 10, background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.22)", borderRadius: 12, padding: "8px 12px" }}>
+    <div style={{ position: "relative", marginTop: light ? 0 : 16, maxWidth: 680 }}>
+      <form onSubmit={(e) => { e.preventDefault(); setShown(true); }} style={{ display: "flex", alignItems: "center", gap: 10, background: light ? "#fff" : "rgba(255,255,255,0.1)", border: light ? `1px solid ${T.line}` : "1px solid rgba(255,255,255,0.22)", borderRadius: 12, padding: "8px 12px" }}>
         <Sparkles size={17} color={T.hivis} aria-hidden="true" />
         <label htmlFor="mos-ask" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Ask Growth Suite</label>
         <input id="mos-ask" value={q} onChange={(e) => { setQ(e.target.value); setShown(false); }} placeholder={`Ask Growth Suite: ${examples[0]}`}
-          style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#fff", fontSize: 14 }} />
+          style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: light ? T.ink : "#fff", fontSize: 14 }} />
         <button type="submit" aria-label="Ask" style={{ border: "none", background: T.hivis, color: T.ink, borderRadius: 8, padding: "5px 10px", cursor: "pointer", display: "inline-flex" }}><Search size={15} aria-hidden="true" /></button>
       </form>
       <div style={{ display: "flex", flexWrap: "nowrap", gap: 6, marginTop: 8, overflowX: "auto", scrollbarWidth: "none", width: "max-content", maxWidth: "calc(100vw - 120px)" }}>
-        <span style={{ fontSize: 12, color: "#A1887F", alignSelf: "center", flexShrink: 0 }}>Try</span>
+        <span style={{ fontSize: 12, color: light ? T.muted : "#A1887F", alignSelf: "center", flexShrink: 0 }}>Try</span>
         {examples.map((x) => (
-          <button key={x} type="button" onClick={() => { setQ(x); setShown(true); }} style={{ flexShrink: 0, whiteSpace: "nowrap", border: "none", background: "transparent", color: "#D7CCC8", borderRadius: 999, padding: "3px 8px", fontSize: 12, cursor: "pointer", textDecoration: "underline", textDecorationColor: "rgba(215,204,200,0.35)", textUnderlineOffset: 3 }}>{x}</button>
+          <button key={x} type="button" onClick={() => { setQ(x); setShown(true); }} style={{ flexShrink: 0, whiteSpace: "nowrap", border: "none", background: "transparent", color: light ? T.body : "#D7CCC8", borderRadius: 999, padding: "3px 8px", fontSize: 12, cursor: "pointer", textDecoration: "underline", textDecorationColor: "rgba(215,204,200,0.35)", textUnderlineOffset: 3 }}>{x}</button>
         ))}
       </div>
       {shown && (
@@ -97,124 +99,9 @@ function AskBar({ path, mod }) {
   );
 }
 
-function Header({ pilot, mod, pickModule, path, scope, setScope, setup, scopes, sc }) {
-  const { structure, fnModes, fnApplies } = useSetup();
-  return (
-    <header style={{ position: "relative", overflow: "hidden", borderRadius: 16, background: `linear-gradient(135deg, ${T.shale} 0%, ${T.shale2} 100%)`, color: "#fff", padding: "22px 24px 18px", marginBottom: 14 }}>
-      <div style={{ position: "absolute", right: 0, top: 30, width: "40%", maxWidth: 460, opacity: 0.35, pointerEvents: "none" }}><PitIllustration /></div>
-      <div style={{ position: "relative", display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-        <div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ width: 38, height: 38, borderRadius: 10, background: T.hivis, display: "grid", placeItems: "center" }}><Icon name="gauge" size={21} color={T.ink} /></span>
-            <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: -0.4 }}>Growth Suite</h1>
-          </div>
-          <div style={{ fontSize: 15, fontWeight: 600, color: "#EFEBE9", marginTop: 10 }}>{pilot || COMPANY.name}, {COMPANY.site}</div>
-          <div style={{ fontSize: 12, color: "#A1887F", marginTop: 3 }}>{COMPANY.week}. {COMPANY.shifts}.</div>
-        </div>
-        <div style={{ fontSize: 11, color: "#D7CCC8", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 999, padding: "4px 10px", fontWeight: 600, alignSelf: "flex-start" }}>
-          Preview with sample data. Nothing saves yet.
-        </div>
-      </div>
-      <AskBar key={path + (mod ? mod.id : "")} path={path} mod={mod} />
-      <div style={{ position: "relative", margin: "20px -24px -18px", padding: "14px 24px 16px", background: "rgba(0,0,0,0.24)", borderTop: "1px solid rgba(255,255,255,0.08)", display: "grid", gap: 12 }}>
-        {structure !== "single" && (
-          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <label htmlFor="mos-where" style={{ fontSize: 12, fontWeight: 600, color: "#A1887F", width: 64 }}>Site</label>
-            <select id="mos-where" value={sc.id} onChange={(e) => setScope(e.target.value)} style={{ background: sc.id === "all" ? "rgba(255,255,255,0.1)" : sc.color, color: "#fff", border: `1px solid ${sc.id === "all" ? "rgba(255,255,255,0.25)" : "#fff"}`, borderRadius: 9, padding: "6px 10px", fontSize: 13, fontWeight: 700 }}>
-              {[[null, "Where"], ["shared", "Sites shared between divisions"], ["country", "By country"], ["region", "By province or region"], ["service", "One service, everywhere"]].map(([kind, title]) => {
-                const list = scopes.filter((x) => (x.kind || null) === kind);
-                const opts = list.map((x) => <option key={x.id} value={x.id} style={{ color: "#fff", background: x.color, fontWeight: 700 }}>{x.site ? `\u00a0\u00a0\u00a0${x.short}` : x.label}</option>);
-                return !list.length ? null : kind ? <optgroup key={kind} label={title}>{opts}</optgroup> : opts;
-              })}
-            </select>
-            <span style={{ display: "flex", gap: 5, alignItems: "center" }} aria-label="Site colours">
-              {scopes.filter((x) => !x.kind).map((x) => <button key={x.id} title={x.label} aria-label={`Show ${x.label}`} onClick={() => setScope(x.id)} style={{ width: x.site ? 12 : 16, height: x.site ? 12 : 16, borderRadius: 8, background: x.color, border: sc.id === x.id ? "2px solid #fff" : "2px solid rgba(255,255,255,0.2)", cursor: "pointer", padding: 0 }} />)}
-            </span>
-          </div>
-        )}
-        {setup ? (
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: "#A1887F", width: 64, flexShrink: 0 }}>Function</span>
-            <span style={{ fontSize: 13, color: "#D7CCC8" }}>Setup is for the whole company. Each function's own settings (KPIs, plans, capture) live in its MOS pages.</span>
-          </div>
-        ) : (
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: "#A1887F", width: 64, flexShrink: 0 }}>Function</span>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} role="tablist" aria-label="Function">
-            <ViewChip active={!mod} onClick={() => pickModule(null)} label="Whole company" iconEl={<LayoutGrid size={14} aria-hidden="true" />} />
-            {MODULES.map((m) => {
-              const off = sc.division && fnModes[m.id] === "division" && fnApplies[m.id] && fnApplies[m.id][sc.division] === false;
-              return <ViewChip key={m.id} active={mod?.id === m.id} onClick={() => !off && pickModule(m.id)} label={`${m.short || m.label}${sc.division && fnModes[m.id] === "shared" ? " (group)" : ""}`} iconEl={<Icon name={m.icon} size={14} />} dot={m.color} disabled={off} />;
-            })}
-          </div>
-        </div>
-        )}
-      </div>
-    </header>
-  );
-}
 
-function ViewChip({ active, onClick, label, iconEl, dot, disabled }) {
-  return (
-    <button role="tab" aria-selected={active} aria-disabled={disabled || undefined} title={disabled ? "This division does not run this function" : undefined} onClick={onClick} style={{ opacity: disabled ? 0.35 : 1,
-      display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 13, fontWeight: 600,
-      borderRadius: 999, padding: "6px 12px", border: `1px solid ${active ? "#fff" : "rgba(255,255,255,0.22)"}`,
-      background: active ? "#fff" : "rgba(255,255,255,0.08)", color: active ? T.ink : "#EEEEEE",
-    }}>
-      <span style={{ color: active && dot ? dot : "inherit", display: "inline-flex" }}>{iconEl}</span>{label}
-    </button>
-  );
-}
 
-function BucketBar({ path, go }) {
-  const current = bucketOfPath(path);
-  const steps = BUCKETS.filter((b) => b.id !== "overview");
-  const STEP_COLORS = { setup: "#546E7A", overview: "#2A8077", strategy: "#B0683A", mos: "#2F7A8C", improvement: "#5F8A64", academy: "#7E4F7A" };
-  const tile = (on, iconEl, label, step, onClick, key) => (
-    <button key={key} onClick={onClick} aria-current={on ? "page" : undefined} style={{
-      position: "relative", display: "flex", alignItems: "center", gap: 10, textAlign: "left", cursor: "pointer",
-      background: on ? "#fff" : "transparent", border: `1px solid ${on ? T.line : "transparent"}`, borderRadius: 12, padding: "10px 12px",
-      boxShadow: on ? "0 1px 3px rgba(28,28,28,0.08)" : "none",
-    }}>
-      <span style={{ width: 34, height: 34, borderRadius: 9, flexShrink: 0, display: "grid", placeItems: "center", background: on ? STEP_COLORS[key] : `${STEP_COLORS[key]}22` }}>{iconEl(on, STEP_COLORS[key])}</span>
-      <span style={{ minWidth: 0 }}>
-        {step && <span style={{ display: "block", fontSize: 11, color: T.muted }}>{step}</span>}
-        <span style={{ display: "block", fontSize: 14, fontWeight: 700, color: T.ink, lineHeight: 1.2 }}>{label}</span>
-      </span>
-      {on && <span style={{ position: "absolute", left: 12, right: 12, bottom: -1, height: 3, borderRadius: 3, background: STEP_COLORS[key] }} />}
-    </button>
-  );
-  return (
-    <nav aria-label="Growth Suite sections" style={{ display: "grid", gridTemplateColumns: `minmax(120px, 0.8fr) minmax(130px, 0.9fr) repeat(${steps.length}, minmax(150px, 1fr))`, gap: 8, overflowX: "auto", marginBottom: 12 }}>
-      {tile(current?.id === "setup", (on, c) => <Settings size={18} color={on ? "#fff" : c} aria-hidden="true" />, "Setup", "Start here", () => go("/mos/setup"), "setup")}
-      {tile(current?.id === "overview", (on, c) => <LayoutGrid size={18} color={on ? "#fff" : c} aria-hidden="true" />, "Overview", "Where we stand", () => go("/mos"), "overview")}
-      {steps.map((b, i) => tile(current?.id === b.id, (on, c) => <Icon name={b.icon} size={18} color={on ? "#fff" : c} />, b.label, `Step ${i + 1}`, () => go(b.pages[0].path), b.id))}
-    </nav>
-  );
-}
 
-function PageTabs({ path, go }) {
-  const b = bucketOfPath(path);
-  if (!b || b.pages.length < 2) return null;
-  const here = PAGE_ALIAS[path] || path;
-  const isMos = b.id === "mos";
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap", margin: "0 0 16px", padding: 4, background: "#F2F2F2", borderRadius: 12, width: "fit-content", maxWidth: "100%" }}>
-      {b.pages.map((p, i) => {
-        const on = p.path === here;
-        return (
-          <React.Fragment key={p.path}>
-            <button onClick={() => go(p.path)} aria-current={on ? "page" : undefined} style={{
-              border: "none", cursor: "pointer", borderRadius: 9, padding: "7px 14px", fontSize: 13, fontWeight: 600,
-              background: on ? "#fff" : "transparent", color: on ? T.ink : T.body, boxShadow: on ? "0 1px 2px rgba(62,39,35,0.08)" : "none",
-            }}>{p.label}</button>
-            {isMos && i < b.pages.length - 1 && <ChevronRight size={14} color={T.muted} aria-hidden="true" />}
-          </React.Fragment>
-        );
-      })}
-    </div>
-  );
-}
 
 export default function MosPreview() {
   const location = useLocation();
@@ -274,6 +161,70 @@ export default function MosPreview() {
   );
 }
 
+/**
+ * Proposed compact layout, shown on one page first (Finance, Execute) so it can be judged before it goes everywhere.
+ * One sticky bar holds the company, Where, function, period and the stage tabs; the AI prompts open from a button.
+ */
+// An icon on every stage so none of them is missed.
+const STAGE_ICONS = { "/mos": LayoutGrid, "/mos/diagnostic": Stethoscope, "/mos/fundability": Banknote, "/mos/passport": BadgeCheck, "/mos/documents": FileText, "/mos/risk": ShieldAlert, "/mos/strategy": Compass, "/mos/operating-model": Boxes, "/mos/strategy-execution": Flag, "/mos/kpis": Target, "/mos/forecast": TrendingUp, "/mos/plan": CalendarDays, "/mos/execute": Play, "/mos/report": BarChart3, "/mos/review": ListChecks };
+const SECTION_COLORS = { setup: "#90A4AE", overview: "#80CBC4", strategy: "#FFAB91", mos: "#81D4FA", improvement: "#A5D6A7" };
+
+/**
+ * The one header on every Growth Suite page: a compact sticky bar.
+ * Row 1: company, Where, Function, Ask Growth Suite (opens on click) and Add action.
+ * Row 2: the sections (Setup, Overview, Strategy, MOS, Continuous improvement).
+ * Row 3: the pages in the current section, each with an icon (the MOS stages).
+ */
+function CompactBar({ mod, path, go, pickModule, scopes, sc, setScope, pilot, bucket, pageLabel, isSetup }) {
+  const { structure, fnModes, fnApplies } = useSetup();
+  const [ask, setAsk] = useState(false);
+  const sel = { border: "1px solid rgba(255,255,255,0.35)", background: "rgba(255,255,255,0.10)", color: "#fff", borderRadius: 8, padding: "5px 8px", fontSize: 13, fontFamily: "inherit", maxWidth: 260 };
+  const here = PAGE_ALIAS[path] || path;
+  const sections = [{ id: "setup", label: "Setup", icon: "settings", to: "/mos/setup" }, ...BUCKETS.filter((x) => x.id !== "academy").map((x) => ({ id: x.id, label: x.label, icon: x.icon, to: x.id === "overview" ? "/mos" : x.pages[0].path }))];
+  const pages = bucket && bucket.pages.length > 1 ? bucket.pages : [];
+  return (
+    <div style={{ position: "sticky", top: 0, zIndex: 50, marginBottom: 12 }}>
+      <header style={{ background: T.shale, color: "#fff", borderRadius: 12, padding: "10px 14px", display: "grid", gap: 8, boxShadow: "0 2px 6px rgba(0,0,0,0.18)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <strong style={{ fontSize: 16 }}>Growth Suite</strong>
+          <span style={{ fontSize: 12, color: "#D7CCC8" }}>{pilot || COMPANY.name} · {COMPANY.week.split(",")[0]}</span>
+          <span title="This is a preview with sample data. Nothing saves yet." style={{ fontSize: 11, color: "#D7CCC8", border: "1px solid rgba(255,255,255,0.25)", borderRadius: 999, padding: "1px 8px" }}>Sample data</span>
+          <span style={{ flex: 1 }} />
+          {structure !== "single" && <label style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", gap: 6, alignItems: "center" }}><MapPin size={15} color="#FFCCBC" aria-hidden="true" />Where
+            <select id="mos-where" aria-label="Where" value={sc.id} onChange={(e) => setScope(e.target.value)} style={{ ...sel, background: sc.id === "all" ? sel.background : sc.color, borderColor: sc.id === "all" ? "rgba(255,255,255,0.35)" : "#fff", fontWeight: 700 }}>
+              {[[null, "Where"], ["shared", "Sites shared between divisions"], ["country", "By country"], ["region", "By province or region"], ["service", "One service, everywhere"]].map(([kind, title]) => {
+                const list = scopes.filter((x) => (x.kind || null) === kind);
+                const opts = list.map((x) => <option key={x.id} value={x.id} style={{ color: "#fff", background: x.color, fontWeight: 700 }}>{x.site ? `\u00a0\u00a0\u00a0${x.short}` : x.label}</option>);
+                return !list.length ? null : kind ? <optgroup key={kind} label={title}>{opts}</optgroup> : opts;
+              })}
+            </select></label>}
+          <label style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", gap: 6, alignItems: "center" }} title={isSetup ? "Setup is for the whole company. Each function's own settings live in its MOS pages." : undefined}><LayoutGrid size={15} color="#FFCCBC" aria-hidden="true" />Function
+            <select aria-label="Function" disabled={isSetup} value={mod ? mod.id : ""} onChange={(e) => pickModule(e.target.value || null)} style={{ ...sel, opacity: isSetup ? 0.6 : 1 }}>
+              <option value="" style={{ color: T.ink }}>{isSetup ? "Whole company (Setup)" : "Whole company"}</option>
+              {MODULES.map((m) => {
+                const off = sc.division && fnModes[m.id] === "division" && fnApplies[m.id] && fnApplies[m.id][sc.division] === false;
+                return <option key={m.id} value={m.id} disabled={off} style={{ color: T.ink }}>{m.label}{sc.division && fnModes[m.id] === "shared" ? " (group)" : ""}{off ? " (not run here)" : ""}</option>;
+              })}
+            </select></label>
+          <button onClick={() => setAsk(!ask)} aria-expanded={ask} style={{ border: "none", background: ask ? "#fff" : "#FFCCBC", color: T.ink, borderRadius: 999, padding: "6px 12px", fontSize: 13, fontWeight: 800, cursor: "pointer", display: "inline-flex", gap: 6, alignItems: "center" }}><Sparkles size={15} color={T.ink} aria-hidden="true" /> {ask ? "Close" : "Ask Growth Suite"}</button>
+          {!isSetup && <AddActionButton source={pageLabel} module={mod?.id} />}
+        </div>
+        <nav aria-label="Growth Suite sections" style={{ display: "flex", gap: 4, flexWrap: "wrap", borderTop: "1px solid rgba(255,255,255,0.12)", paddingTop: 7 }}>
+          {sections.map((x) => { const on = isSetup ? x.id === "setup" : bucket?.id === x.id; return (
+            <button key={x.id} onClick={() => go(x.to)} aria-current={on ? "true" : undefined} style={{ border: "none", background: on ? "rgba(255,255,255,0.16)" : "transparent", color: on ? "#fff" : "#D7CCC8", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: on ? 800 : 600, cursor: "pointer", display: "inline-flex", gap: 6, alignItems: "center", boxShadow: on ? `inset 0 -2px 0 ${SECTION_COLORS[x.id]}` : "none" }}>
+              {x.id === "setup" ? <Settings size={14} color={SECTION_COLORS[x.id]} aria-hidden="true" /> : <Icon name={x.icon} size={14} color={SECTION_COLORS[x.id]} />}{x.label}
+            </button>
+          ); })}
+        </nav>
+        {!isSetup && pages.length > 0 && <nav aria-label={`${bucket.label} pages`} style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+          {pages.map((pg) => { const on = pg.path === here; const I = STAGE_ICONS[pg.path] || ChevronRight; return <button key={pg.path} onClick={() => go(pg.path)} aria-current={on ? "page" : undefined} style={{ border: on ? "none" : "1px solid rgba(255,255,255,0.18)", background: on ? "#fff" : "rgba(255,255,255,0.06)", color: on ? T.ink : "#EFEBE9", borderRadius: 9, padding: "6px 12px", fontSize: 13, fontWeight: 700, cursor: "pointer", display: "inline-flex", gap: 7, alignItems: "center" }}><I size={16} color={on ? T.shale : "#FFCCBC"} aria-hidden="true" />{pg.label}</button>; })}
+        </nav>}
+      </header>
+      {ask && <div style={{ background: "#fff", border: `1px solid ${T.line}`, borderRadius: 12, padding: 12, marginTop: 6, boxShadow: "0 4px 12px rgba(0,0,0,0.10)" }}><AskBar key={path + (mod ? mod.id : "")} path={path} mod={mod} light /></div>}
+    </div>
+  );
+}
+
 /** Everything inside the providers, so the Where options can follow Setup. */
 function Shell({ access, mod, path, isSetup, go, pickModule, Page, bucket, pageLabel, moduleHome, frame, scope, setScope }) {
   const scopes = useScopes();
@@ -282,7 +233,7 @@ function Shell({ access, mod, path, isSetup, go, pickModule, Page, bucket, pageL
   return (
     <ScopeContext.Provider value={sc}>
     <div style={{ ...frame, padding: 14, boxShadow: !isSetup && sc.id !== "all" ? `inset 0 0 0 3px ${sc.color}` : frame.boxShadow }}>
-      <Header pilot={access.pilot} mod={mod} pickModule={pickModule} path={path} scope={scope} setScope={setScope} setup={isSetup} scopes={scopes} sc={sc} />
+      <CompactBar {...{ mod, path, go, pickModule, scopes, sc, setScope, pilot: access.pilot, bucket, pageLabel, isSetup }} />
       {!isSetup && sc.id !== "all" && (() => { return (
         <div role="status" style={{ display: "flex", alignItems: "center", gap: 10, background: sc.color, color: "#fff", borderRadius: 10, padding: "8px 14px", margin: "10px 0 0", fontSize: 13 }}>
           <span style={{ width: 10, height: 10, borderRadius: 5, background: "#fff" }} aria-hidden="true" />
@@ -291,17 +242,14 @@ function Shell({ access, mod, path, isSetup, go, pickModule, Page, bucket, pageL
           <button onClick={() => setScope("all")} style={{ background: "rgba(255,255,255,0.18)", color: "#fff", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Back to {sc.division ? "the whole group" : "all sites"}</button>
         </div>
       ); })()}
+      {!isSetup && sc.currency && sc.currency !== setupCtx.reportCur && <div style={{ margin: "10px 0 0", fontSize: 12, color: T.body, background: T.cream, border: `1px dashed ${T.line}`, borderRadius: 10, padding: "7px 12px" }}>{sc.label.replace(/ \(.*/, "")} trades in {sc.currency}. Money is shown in {setupCtx.reportCur}, converted at the month's average rate (sample: {fxRate(sc.currency, setupCtx.reportCur)} {setupCtx.reportCur} per {sc.currency}).</div>}
+      {!isSetup && sc.register && sc.register !== "ob" && ["/mos/forecast", "/mos/plan", "/mos/execute"].includes(path) && <div style={{ margin: "10px 0 0", fontSize: 12, color: T.body, background: T.cream, border: `1px dashed ${T.line}`, borderRadius: 10, padding: "7px 12px" }}>KPIs, projects, contracts and the drill-downs follow {sc.label.replace(/: all (divisions|sites)$/, "")}. The shift-level views on this page (machines, line-up, loads) still use Ocean Blue's sample until this company's shift data is loaded.</div>}
       {!isSetup && sc.register === null && <div style={{ margin: "10px 0 0", fontSize: 12, color: T.body, background: T.cream, border: `1px dashed ${T.line}`, borderRadius: 10, padding: "7px 12px" }}>This company is set up, but the preview has no sample figures for it yet, so the numbers below are Ocean Blue's. Its own figures appear once its data is loaded under Setup, Data and history.</div>}
-      <BucketBar path={path} go={go} />
-      <div style={{ margin: "4px 2px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
-        <div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: T.shale }}>{moduleHome ? `${mod.label} at a glance` : `${bucket.label}${mod && !isSetup ? `: ${mod.label}` : ""}`}{!isSetup && sc.id !== "all" && <span style={{ fontSize: 13, fontWeight: 700, color: "#fff", background: sc.color, borderRadius: 999, padding: "3px 10px", marginLeft: 10, verticalAlign: "middle" }}>{sc.label}</span>}</div>
-          <div style={{ fontSize: 13, color: T.muted }}>{moduleHome ? "This function's MOS and how it connects to the others." : bucket.question}</div>
-        </div>
-        {!isSetup && <AddActionButton source={pageLabel} module={mod?.id} />}
-      </div>
-      {!isSetup && <PageTabs path={path} go={go} />}
-      {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod, sc.register === "kele" ? (id) => keleKpis(id, sc, setupCtx.fnModes, REPORT_KPIS[id]) : null) || undefined} /></div>}
+      {!isSetup && (moduleHome || sc.id !== "all") && <div style={{ margin: "0 2px 10px" }}>
+        <div style={{ fontSize: 18, fontWeight: 800, color: T.shale }}>{moduleHome ? `${mod.label} at a glance` : `${pageLabel}${mod ? `: ${mod.label}` : ""}`}{sc.id !== "all" && <span style={{ fontSize: 12, fontWeight: 700, color: "#fff", background: sc.color, borderRadius: 999, padding: "3px 10px", marginLeft: 10, verticalAlign: "middle" }}>{sc.label}</span>}</div>
+        {moduleHome && <div style={{ fontSize: 13, color: T.muted }}>This function's MOS and how it connects to the others.</div>}
+      </div>}
+      {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel defaultOpen={false} key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod, sc.register && sc.register !== "ob" ? (id) => companyKpis(sc, setupCtx.fnModes, id) : null) || undefined} /></div>}
       {isSetup ? <SetupArea path={path} go={go} /> : <Page key={sc.id} mod={mod} go={go} />}
     </div>
     </ScopeContext.Provider>

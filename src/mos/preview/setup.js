@@ -11,7 +11,8 @@ import {
   SECTOR_PACKS, STRUCTURES, ASSET_MODELS,
 } from "./data";
 import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
-import { SectorSetup, LegalAppointments, OCEAN_BLUE, KELE, WASHBAY, SHUTDOWNS, FUELSERV, SITESERV, SECTOR_LIBRARY, DIV_COLORS, SITE_INFO } from "./sectorSetup";
+import { SourcingCard, SOURCING_DEFAULT } from "./serviceContracts";
+import { SectorSetup, LegalAppointments, OCEAN_BLUE, KELE, WASHBAY, SHUTDOWNS, FUELSERV, SITESERV, CIVILS, SECTOR_LIBRARY, DIV_COLORS, SITE_INFO } from "./sectorSetup";
 import { INTERCO, KELE_DIVS } from "./kele";
 
 
@@ -112,13 +113,15 @@ export function SetupProvider({ children }) {
   const [fnModes, setFnModes] = useState(FN_DEFAULT);
   const [fnApplies, setFnApplies] = useState({});
   const [siteInfo, setSiteInfo] = useState(SITE_INFO);
+  const [reportCur, setReportCur] = useState("ZAR");
+  const [sourcing, setSourcing] = useState(SOURCING_DEFAULT);
   const [structure, setStructure] = useState("multi");
   const [levels, setLevels] = useState(() => Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])));
   const sector = divisions[0]?.sector || "mining";
   const setSector = (v) => setDivisions(divisions.map((d, i) => (i ? d : { ...d, sector: v, sel: {} })));
-  return <SetupContext.Provider value={{ sector, setSector, structure, setStructure, levels, setLevels, divisions, setDivisions, fnModes, setFnModes, fnApplies, setFnApplies, siteInfo, setSiteInfo }}>{children}</SetupContext.Provider>;
+  return <SetupContext.Provider value={{ sector, setSector, structure, setStructure, levels, setLevels, divisions, setDivisions, fnModes, setFnModes, fnApplies, setFnApplies, siteInfo, setSiteInfo, reportCur, setReportCur, sourcing, setSourcing }}>{children}</SetupContext.Provider>;
 }
-export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {}, divisions: OCEAN_BLUE, setDivisions() {}, fnModes: FN_DEFAULT, setFnModes() {}, fnApplies: {}, setFnApplies() {}, siteInfo: SITE_INFO, setSiteInfo() {} };
+export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {}, divisions: OCEAN_BLUE, setDivisions() {}, fnModes: FN_DEFAULT, setFnModes() {}, fnApplies: {}, setFnApplies() {}, siteInfo: SITE_INFO, setSiteInfo() {}, reportCur: "ZAR", setReportCur() {}, sourcing: SOURCING_DEFAULT, setSourcing() {} };
 
 function Checklist({ go }) {
   const done = SETUP_STEPS.filter((s) => s.status === "done").length;
@@ -229,6 +232,7 @@ function CompanyPage({ go }) {
         </div>
       </Card>
       <FunctionsGrid />
+      <SourcingCard />
       <IntercoCard />
       <Grid min={260}>
         <Card title="Company">
@@ -398,19 +402,19 @@ function PeoplePage({ go }) {
 }
 
 function SectorPackPage({ go }) {
-  const { divisions, setDivisions, setStructure, setFnApplies, setFnModes, siteInfo, setSiteInfo } = useSetup();
+  const { divisions, setDivisions, setStructure, setFnApplies, setFnModes, siteInfo, setSiteInfo, reportCur, setReportCur } = useSetup();
   const bucketColor = { "Engineering delay": T.bad, "Operational delay": T.hivis, Standby: "#BDBDBD" };
   const sector = divisions[0]?.sector || "mining";
   const pack = SECTOR_PACKS[sector] || SECTOR_PACKS.mining;
   const example = (k) => {
-    const presets = { kele: [KELE, "group", KELE_APPLIES], ob: [OCEAN_BLUE, "multi", {}], wash: [WASHBAY, "single", {}], shut: [SHUTDOWNS, "multi", {}], fuel: [FUELSERV, "multi", {}], site: [SITESERV, "multi", {}] };
+    const presets = { kele: [KELE, "group", KELE_APPLIES], ob: [OCEAN_BLUE, "multi", {}], wash: [WASHBAY, "single", {}], shut: [SHUTDOWNS, "multi", {}], fuel: [FUELSERV, "multi", {}], site: [SITESERV, "multi", {}], civils: [CIVILS, "multi", {}] };
     const [d, st, ap] = presets[k] || presets.ob;
     setDivisions(d); setStructure(st); setFnApplies(ap); setFnModes(FN_DEFAULT);
   };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Downtime master codes", "/digital-twin/operations/downtime"], ["Asset setup: equipment groups", "/digital-twin/setup/asset-setup"]]} />
-      <SectorSetup divisions={divisions} setDivisions={setDivisions} onExample={example} siteInfo={siteInfo} setSiteInfo={setSiteInfo} />
+      <SectorSetup divisions={divisions} setDivisions={setDivisions} onExample={example} siteInfo={siteInfo} setSiteInfo={setSiteInfo} reportCur={reportCur} setReportCur={setReportCur} />
       <Card title="Downtime codes" aside="Top level shown; each has detailed codes underneath">
         {sector === "mining" ? (
           <Grid min={240} gap={10}>
@@ -516,6 +520,8 @@ function DataSourcesPage({ go }) {
   );
 }
 
+// Equipment (OEM) benchmarks only mean something for functions that run or buy for the fleet.
+export const ASSET_FUNCTIONS = ["production", "engineering", "supply"];
 const CHART_BENCH_MODULE = { tonnes_week: "production", savings_month: "supply", health: null };
 export function BenchmarksPage({ mod }) {
   const all = Object.entries(BENCHMARKS).flatMap(([key, list]) => list.map((b) => ({ key, ...b, kpi: KPIS.find((k) => k.id === key) })));
@@ -523,7 +529,7 @@ export function BenchmarksPage({ mod }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <Grid min={230}>
-        {BENCHMARK_SOURCES.map((src) => {
+        {BENCHMARK_SOURCES.filter((src) => src.type !== "oem" || !mod || ASSET_FUNCTIONS.includes(mod.id)).map((src) => {
           const bt = BENCHMARK_TYPES[src.type];
           return (
             <Card key={src.name} pad={16} style={{ borderTop: `3px solid ${bt.color}` }}>
@@ -559,7 +565,7 @@ export function BenchmarksPage({ mod }) {
           })}</tbody>
         </Table>
         <div style={{ marginTop: 12 }}><GhostButton icon={Plus}>Add a market or industry benchmark</GhostButton></div>
-        <Note>OEM figures come from the asset register (Setup, Assets and OEM data). Your bests are calculated from the history loaded for the baseline. Market benchmarks appear only when at least 5 peers in the same sector and size band report, and no single company can be identified. Every value in the preview is a sample, not a published figure.</Note>
+        <Note>{!mod || ASSET_FUNCTIONS.includes(mod.id) ? "OEM figures come from the asset register (Setup, Assets and OEM data). " : ""}Your bests are calculated from the history loaded for the baseline. Market benchmarks appear only when at least 5 peers in the same sector and size band report, and no single company can be identified. Every value in the preview is a sample, not a published figure.</Note>
       </Card>
     </div>
   );

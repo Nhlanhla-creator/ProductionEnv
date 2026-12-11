@@ -54,7 +54,7 @@ const MORE = [
     problem: "The water use licence expires in March and runoff from dust suppression breaches a condition.", idea: "Lodge the renewal now and add a silt trap at the haul road low point.",
     kpi: "Compliance obligations met", baseline: "94%", target: "100%", cost: 140000, raised: "1 Dec", history: [["Idea", "1 Dec"], ["Evaluation", "8 Dec"]] },
   { id: "CI-044", title: "Second coal client: mobilise a mini-fleet for a 6-month trial", gate: "g1", track: "Growth", module: "commercial", owner: "R. Pillay", sponsor: "Managing director", value: 4800000, realised: 0, cranfield: "strategic", score: 8, ease: 3,
-    problem: "One client brings 100% of revenue, which blocks debt and equity funding.", idea: "Offer a second miner a 6-month trial with three trucks and one excavator.",
+    problem: "One client brings 97% of revenue (two Inyanga contracts), which blocks debt and equity funding.", idea: "Offer a second miner a 6-month trial with three trucks and one excavator.",
     kpi: "Top client share of revenue", baseline: "100%", target: "80%", cost: 600000, raised: "4 Dec", history: [["Idea", "4 Dec"]] },
   { id: "CI-045", title: "Trial payload monitoring to stop underloading", gate: "g2", track: "Capex", module: "engineering", owner: "B. Mthembu", sponsor: "Engineering manager", value: 950000, realised: 0, cranfield: "highpot", score: 7, ease: 5,
     problem: "Trucks carry 6 to 8% below rated payload on average; we cannot see it per load.", idea: "Fit payload monitors to two trucks for 3 months and compare tonnes per load.",

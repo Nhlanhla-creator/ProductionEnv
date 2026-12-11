@@ -1220,6 +1220,7 @@ function App() {
         {/* Growth Tools Sub-Routes */}
         <Route path="/growth/my-tools" element={withProtection(MyToolsPage, {}, renderSMERoute)} />
         <Route path="/growth/shop" element={withProtection(ShopToolsPage, {}, renderSMERoute)} />
+        <Route path="/growth/improve-big-score" element={withProtection(ShopToolsPage, {}, renderSMERoute)} />
 
         {/* Growth Suite Routes */}
         <Route path="/growth-suite-landing" element={withProtection(GrowthSuiteLanding, {}, renderSMERoute)} />

@@ -17,20 +17,20 @@ const grid = (cols) => ({ display: "grid", gridTemplateColumns: cols, gap: 16, a
 export const CUSTOMER_STAGES = ["New Match", "Viewed", "Shortlisted", "Contacted", "Application Started", "Applied", "Under Review", "Accepted"];
 const STAGE_COLOR = { "New Match": P.slate, Viewed: P.slate, Shortlisted: P.petrol, Contacted: P.petrol, "Application Started": P.teal, Applied: P.violet, "Under Review": P.violet, Accepted: P.sage, Declined: "#9E9E9E", Closed: "#9E9E9E" };
 
-// [id, customer, need, type, value, closes, status, match, source, location, term]
+// [id, customer, need, type, value, closes, sales stage, match strength, source, location, term, buyer approval]
 const OPPS = [
-  ["O-101", "Sable Coal", "Load and haul, Pit 5 full scope", "Tender", "R150m", "15 Dec", "Under Review", 94, "Direct invitation", "Limpopo", "36 months"],
-  ["O-102", "Inyanga Coal", "Pit 6 extension, new scope", "Tender", "R72m", "18 Dec", "Application Started", 97, "Existing client", "Mpumalanga", "36 months"],
-  ["O-103", "Mafube Colliery", "Overburden stripping, east block", "Tender", "R58m", "20 Jan", "Applied", 88, "BIG Marketplace match", "Mpumalanga", "24 months"],
-  ["O-104", "Kriel Aggregates", "Drill and blast services", "Quotation", "R19m", "12 Jan", "Contacted", 81, "BIG Marketplace match", "Mpumalanga", "24 months"],
-  ["O-105", "Leeuwpan Mining", "Coal haulage to rail siding", "Tender", "R54m", "Feb", "Shortlisted", 79, "eTenders portal", "Mpumalanga", "36 months"],
-  ["O-106", "Msobo Coal", "Rehabilitation and dozing", "Quotation", "R11m", "14 Jan", "Viewed", 72, "BIG Marketplace match", "Mpumalanga", "18 months"],
-  ["O-107", "Exxaro Belfast", "Contractor panel: overburden and coal", "Panel", "R58m", "Q1", "New Match", 76, "Supplier development programme", "Mpumalanga", "48 months"],
-  ["O-108", "Glencore Tweefontein", "Supplier development: load and haul", "Panel", "R72m", "Q1", "New Match", 70, "Supplier portal", "Mpumalanga", "36 months"],
-  ["O-109", "Inyanga Coal", "Weighbridge and stockpile management", "Quotation", "R7m", "–", "Accepted", 92, "Existing client", "Mpumalanga", "12 months"],
-  ["O-110", "Kangra Coal", "Load and haul, Savmore", "Tender", "R130m", "Nov", "Declined", 84, "Direct invitation", "Mpumalanga", "36 months"],
+  ["O-101", "Sable Coal", "Load and haul, Pit 5 full scope", "Tender", "R150m", "15 Dec", "Under Review", 94, "Direct invitation", "Limpopo", "36 months", "Approved vendor"],
+  ["O-102", "Inyanga Coal", "Pit 6 extension, new scope", "Tender", "R72m", "18 Dec", "Application Started", 97, "Existing client", "Mpumalanga", "36 months", "Approved vendor"],
+  ["O-103", "Mafube Colliery", "Overburden stripping, east block", "Tender", "R58m", "20 Jan", "Applied", 88, "BIG Marketplace match", "Mpumalanga", "24 months", "Not registered"],
+  ["O-104", "Kriel Aggregates", "Drill and blast services", "Quotation", "R19m", "12 Jan", "Contacted", 81, "BIG Marketplace match", "Mpumalanga", "24 months", "Registration pending"],
+  ["O-105", "Leeuwpan Mining", "Coal haulage to rail siding", "Tender", "R54m", "Feb", "Shortlisted", 79, "eTenders portal", "Mpumalanga", "36 months", "Not registered"],
+  ["O-106", "Msobo Coal", "Rehabilitation and dozing", "Quotation", "R11m", "14 Jan", "Viewed", 72, "BIG Marketplace match", "Mpumalanga", "18 months", "Not registered"],
+  ["O-107", "Exxaro Belfast", "Contractor panel: overburden and coal", "Panel", "R58m", "Q1", "New Match", 76, "Supplier development programme", "Mpumalanga", "48 months", "Panel application due"],
+  ["O-108", "Glencore Tweefontein", "Supplier development: load and haul", "Panel", "R72m", "Q1", "New Match", 70, "Supplier portal", "Mpumalanga", "36 months", "Portal registration due"],
+  ["O-109", "Inyanga Coal", "Weighbridge and stockpile management", "Quotation", "R7m", "–", "Accepted", 92, "Existing client", "Mpumalanga", "12 months", "Approved vendor"],
+  ["O-110", "Kangra Coal", "Load and haul, Savmore", "Tender", "R130m", "Nov", "Declined", 84, "Direct invitation", "Mpumalanga", "36 months", "Approved vendor"],
 ];
-const toOpp = (r) => ({ id: r[0], customer: r[1], need: r[2], type: r[3], value: r[4], closes: r[5], status: r[6], match: r[7], source: r[8], location: r[9], term: r[10] });
+const toOpp = (r) => ({ id: r[0], customer: r[1], need: r[2], type: r[3], value: r[4], closes: r[5], status: r[6], match: r[7], source: r[8], location: r[9], term: r[10], approval: r[11] });
 
 // Tenders we are responding to.
 const TENDERS = [
@@ -45,14 +45,14 @@ const TENDERS = [
     gonogo: [["We can do the work with our fleet", 3], ["Margin at the rates we need", 4], ["Client pays on time", 3], ["Fits our strategy (grow with the client)", 4], ["Chance of winning", 5]],
   },
 ];
-// [document, profile status, note]
+// Returnables come from the document vault. [document, vault status, note]
+// Status: ok = checked and current; unchecked = uploaded, not yet checked; expired; missing.
 const RETURNABLES = [
-  ["Tax clearance (SARS PIN)", "ok", "Valid to Aug 2027"], ["B-BBEE certificate, level 1", "ok", "Valid to Mar 2027"], ["CSD supplier number", "ok", "MAAA0874412"],
-  ["Company registration (CIPC)", "ok", "On file"], ["Letter of good standing, COIDA", "expiring", "Expires 31 Dec 2026, renew now"], ["Safety file and SHE plan", "ok", "Updated Nov 2026"],
-  ["Audited financials FY2026", "ok", "On file"], ["Fleet list and age", "ok", "From the asset register"], ["Bank rating letter", "missing", "Ask the bank, 5 working days"],
+  ["Tax compliance status (SARS PIN)", "ok", "Checked; expires 14 Mar 2027"], ["B-BBEE certificate, level 3", "ok", "Checked; expires 30 Jun 2027"], ["CSD supplier number", "ok", "MAAA0874412"],
+  ["Company registration (CIPC)", "ok", "Checked at source"], ["COIDA letter of good standing", "expired", "Expired 30 Nov 2026: People to renew"], ["Safety file and SHE plan", "ok", "Reviewed Sep 2026"],
+  ["Audited financials FY2026", "ok", "Signed"], ["Fleet list and age", "unchecked", "From the asset register; not yet checked"], ["Bank rating letter", "missing", "Finance to ask the bank: 5 working days"],
   ["Mine Health and Safety Act appointments", "ok", "From People"],
 ];
-
 // Contract assessment: [criterion, weight, what good looks like]
 export const CRITERIA = [
   ["Margin at contract rates", 25, "EBITDA margin of 20% or more at the agreed rates"],
@@ -107,9 +107,10 @@ function Opportunities() {
         ))}
       </div>
       <Card title="Opportunities" aside="From My Matches: Customers, tender portals and existing clients. Click a stage to filter.">
+        <div style={{ fontSize: 12, color: T.muted, marginBottom: 8 }}>Four different things, kept apart: match strength (how well the need fits us), sales stage (where we are), bid status (in Tender responses) and buyer approval (whether the buyer has registered us).</div>
         <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 980 }}>
-            <thead><tr>{["Match", "Customer", "Product or service required", "Type", "Estimated value", "Term", "Closing", "Source", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 1080 }}>
+            <thead><tr>{["Match strength", "Customer", "Product or service required", "Type", "Estimated value", "Term", "Closing", "Source", "Buyer approval", "Sales stage"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
             <tbody>{rows.map((o) => (
               <tr key={o.id}>
                 <td style={td}><span style={{ display: "inline-grid", placeItems: "center", width: 40, height: 40, borderRadius: 20, border: `3px solid ${o.match >= 85 ? T.good : o.match >= 75 ? P.petrol : T.muted}`, fontSize: 12, fontWeight: 800, color: T.ink }}>{o.match}%</span></td>
@@ -120,6 +121,7 @@ function Opportunities() {
                 <td style={{ ...td, whiteSpace: "nowrap" }}>{o.term}</td>
                 <td style={{ ...td, whiteSpace: "nowrap" }}>{o.closes}</td>
                 <td style={{ ...td, fontSize: 12 }}>{o.source}</td>
+                <td style={{ ...td, fontSize: 12, color: /^Approved/.test(o.approval) ? T.good : T.body, fontWeight: /^Approved/.test(o.approval) ? 700 : 400 }}>{o.approval}</td>
                 <td style={td}>
                   <select aria-label={`Status of ${o.customer}`} value={o.status} onChange={(e) => setOpps(opps.map((x) => (x.id === o.id ? { ...x, status: e.target.value } : x)))} style={{ ...fld, width: "auto", padding: "4px 6px", borderLeft: `4px solid ${STAGE_COLOR[o.status]}` }}>
                     {[...CUSTOMER_STAGES, "Declined", "Closed"].map((s) => <option key={s}>{s}</option>)}
@@ -141,6 +143,7 @@ function TenderResponse() {
   const set = (patch) => setTenders(tenders.map((x) => (x.id === t.id ? { ...x, ...patch } : x)));
   const go = Math.round((t.gonogo.reduce((n, g) => n + g[1], 0) / (t.gonogo.length * 5)) * 100);
   const missing = RETURNABLES.filter((r) => r[1] !== "ok");
+  const [confirmed, setConfirmed] = useState(false);
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <div style={{ display: "flex", gap: 12, alignItems: "flex-end", flexWrap: "wrap", background: "#fff", border: `1px solid ${T.line}`, borderRadius: 14, padding: "14px 16px" }}>
@@ -184,22 +187,26 @@ function TenderResponse() {
                   <label style={{ fontSize: 12, fontWeight: 700, color: T.ink }}>Local content<input value={t.local} onChange={(e) => set({ local: e.target.value })} style={{ ...fld, marginTop: 4 }} /></label>
                 </div>
                 <div style={{ fontSize: 12, color: T.muted }}>Price check: at R2.0m a month and our cost of R1.62m, the margin is 19%, just below the 20% the business needs.</div>
-                <button style={{ ...dark, justifyContent: "center", padding: "9px 12px", opacity: missing.some((m) => m[1] === "missing") ? 0.6 : 1 }} onClick={() => set({ submitted: true })}><Send size={14} aria-hidden="true" /> Submit bid with the profile pack</button>
-                {missing.some((m) => m[1] === "missing") && <div style={{ fontSize: 12, color: T.bad }}>One returnable is missing. You can still submit, but the bid may be disqualified.</div>}
+                <button style={{ ...dark, justifyContent: "center", padding: "9px 12px", opacity: missing.some((m) => ["missing", "expired"].includes(m[1])) ? 0.6 : 1 }} onClick={() => set({ submitted: true })}><Send size={14} aria-hidden="true" /> Submit bid with the profile pack</button>
+                {missing.some((m) => ["missing", "expired"].includes(m[1])) && <div style={{ fontSize: 12, color: T.bad }}>{missing.filter((m) => ["missing", "expired"].includes(m[1])).length} required returnables are missing or expired. You can still submit, but the bid may be disqualified.</div>}
               </div>
             )}
           </Card>
         </div>
-        <Card title="Returnables" aside="Linked from your Universal Profile">
+        <Card title="Returnables" aside="Checked against the document vault">
+          <div style={{ fontSize: 12, color: T.ink, background: confirmed ? T.goodSoft : T.warnSoft, borderRadius: 8, padding: "8px 10px", marginBottom: 8, display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+            <span>{confirmed ? "List confirmed by you. It now drives the bid checks." : "AI read this list from the tender document. A person confirms it before it drives the bid checks."}</span>
+            {!confirmed && <button style={{ ...btn, padding: "3px 9px" }} onClick={() => setConfirmed(true)}>Confirm list</button>}
+          </div>
           <div style={{ display: "grid", gap: 6 }}>
             {RETURNABLES.map(([d, st, note]) => (
               <div key={d} style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center", border: `1px solid ${T.line}`, borderRadius: 8, padding: "7px 10px", fontSize: 13 }}>
                 <span style={{ display: "flex", gap: 8, alignItems: "center" }}><FileText size={14} color={T.muted} aria-hidden="true" /><span><strong style={{ color: T.ink, fontWeight: 600 }}>{d}</strong><span style={{ display: "block", fontSize: 11, color: T.muted }}>{note}</span></span></span>
-                {st === "ok" ? <Pill color={T.good} bg={T.goodSoft}>Attached</Pill> : st === "expiring" ? <Pill color={T.warn} bg={T.warnSoft}>Expiring</Pill> : <Pill color={T.bad} bg={T.badSoft}>Missing</Pill>}
+                {st === "ok" ? <Pill color={T.good} bg={T.goodSoft}>Checked</Pill> : st === "unchecked" ? <Pill color={T.warn} bg={T.warnSoft}>Not checked</Pill> : st === "expired" ? <Pill color={T.bad} bg={T.badSoft}>Expired</Pill> : <Pill color={T.bad} bg={T.badSoft}>Missing</Pill>}
               </div>
             ))}
           </div>
-          <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Documents verified in the Universal Profile attach to every bid; fix them once, there.</div>
+          <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Each document lives once in the vault and attaches to every bid that needs it. Renew it there and every bid picks it up.</div>
         </Card>
       </div>
     </div>
@@ -257,8 +264,10 @@ function Contracts() {
   );
 }
 
-export function BidsAndContracts() {
-  const [view, setView] = useState("opps");
+export function BidsAndContracts({ views }) {
+  const all = [{ id: "opps", label: "Opportunities" }, { id: "tenders", label: "Tender responses" }, { id: "contracts", label: "Contracts" }];
+  const list = views ? all.filter((v) => views.includes(v.id)) : all;
+  const [view, setView] = useState(list[0].id);
   const won = CONTRACTS.reduce((n, c) => n + c.monthly, 0);
   const onerous = CONTRACTS.filter((c) => scoreOf(c) < 55).length;
   return (
@@ -267,10 +276,10 @@ export function BidsAndContracts() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>
         <StatCard icon={Target} color={P.petrol} label="Open opportunities" value={`${OPPS.filter((o) => !["Accepted", "Declined", "Closed"].includes(o[6])).length}`} unit="matched or invited" />
         <StatCard icon={FileCheck} color={P.violet} label="Bids in progress" value={`${TENDERS.length}`} unit="closing in December" delta="1 submitted" />
-        <StatCard icon={ShieldCheck} color={P.copper} label="Returnables ready" value={`${RETURNABLES.filter((r) => r[1] === "ok").length} of ${RETURNABLES.length}`} unit="1 missing, 1 expiring" good={false} />
+        <StatCard icon={ShieldCheck} color={P.copper} label="Returnables ready" value={`${RETURNABLES.filter((r) => r[1] === "ok").length} of ${RETURNABLES.length}`} unit="1 missing, 1 expired, 1 not checked" good={false} />
         <StatCard icon={Award} color={P.sage} label="Contracts live" value={`R${won.toFixed(1)}m`} unit="a month" delta={`${onerous} onerous`} good={onerous === 0} />
       </div>
-      <ViewSwitch views={[{ id: "opps", label: "Opportunities" }, { id: "tenders", label: "Tender responses" }, { id: "contracts", label: "Contracts" }]} active={view} onPick={setView} />
+      {list.length > 1 && <ViewSwitch views={list} active={view} onPick={setView} />}
       {view === "opps" && <Opportunities />}
       {view === "tenders" && <TenderResponse />}
       {view === "contracts" && <Contracts />}

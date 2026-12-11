@@ -7,6 +7,7 @@ import React, { createContext, useContext, useState } from "react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, ReferenceLine } from "recharts";
 import { ChevronRight, CornerLeftUp } from "lucide-react";
 import { T, PALETTE as P } from "./ui";
+import { SAMPLE_REGISTERS } from "./sample";
 
 // [site, contract, group, type, asset, tonnes kt (4 wks), downtime h, availability %, spend R thousand]
 const REGISTER = [
@@ -44,6 +45,7 @@ const KELE_REGISTER = [
 export const REGISTERS = {
   ob: { root: "Ocean Blue group", levels: ["Corporate", "Site", "Contract", "Equipment group", "Equipment type", "Asset"], rows: REGISTER },
   kele: { root: "KELE Group", levels: ["Group", "Division", "Site", "Contract", "Equipment group", "Equipment type", "Asset"], rows: KELE_REGISTER },
+  ...SAMPLE_REGISTERS,
 };
 // The service a contract delivers, so the same service can be seen across every site and division.
 export const serviceOf = (contract) => { const c = contract.toLowerCase(); return c.includes("load and haul") ? "Load and haul" : c.includes("overburden") || c.includes("box-cut") ? "Overburden and box-cut" : c.includes("drill") || c.includes("core") || c.includes("rc") ? "Drilling" : c.includes("structural") || c.includes("earthworks") ? "Construction" : c.includes("coal to") || c.includes("abnormal") ? "Haulage" : "Other"; };
@@ -55,12 +57,12 @@ const SHIFT_SPLIT = { 5: [0.56, 0.44], 6: [0.45, 0.55], 7: [1, 1], 8: [0.5, 0.5]
 export const ScopeContext = createContext(null);
 
 export const DRILL_METRICS = {
-  tonnes: { col: 5, label: "Tonnes hauled", unit: "kt", agg: "sum", better: "up", note: "Last 4 weeks, thousand tonnes" },
-  downtime: { col: 6, label: "Downtime", unit: "h", agg: "sum", better: "down", note: "Last 4 weeks, hours" },
-  availability: { col: 7, label: "Availability", unit: "%", agg: "avg", better: "up", target: 88, note: "Last 4 weeks, % of hours" },
+  tonnes: { col: 5, label: "Tonnes hauled", unit: "kt", agg: "sum", better: "up", note: "Last 4 weeks, thousand tonnes hauled by the trucks listed. The monthly KPI is tonnes billed for the calendar month, so the two differ." },
+  downtime: { col: 6, label: "Downtime", unit: "h", agg: "sum", better: "down", note: "Last 4 weeks, asset-hours of all downtime: breakdowns, operating delays and standby. The Breakdown downtime KPI counts breakdowns only." },
+  availability: { col: 7, label: "Availability", unit: "%", agg: "avg", better: "up", target: 88, note: "Last 4 weeks; every asset counts equally because all are scheduled for the same hours. The monthly KPI (86.2%) is the calendar month." },
   spend: { col: 8, label: "Procurement spend", unit: "R k", agg: "sum", better: "down", note: "Fuel, parts and tyres, last 4 weeks, R thousand" },
 };
-const fmtV = (v, unit) => (unit === "R k" ? `R${Math.round(v).toLocaleString("en-ZA")}k` : unit === "%" ? `${v.toFixed(1)}%` : `${Math.round(v).toLocaleString("en-ZA")} ${unit}`);
+const fmtV = (v, unit) => (unit === "R k" ? `R${Math.round(v).toLocaleString("en-ZA")}k` : unit === "%" ? `${v.toFixed(1)}%` : `${Math.round(v).toLocaleString("en-ZA")}${unit ? ` ${unit}` : ""}`);
 
 function aggregate(rows, col, agg) {
   const vals = rows.map((r) => r[col]).filter((v) => v != null);
@@ -72,9 +74,10 @@ function aggregate(rows, col, agg) {
 const chip = (on) => ({ border: `1px solid ${on ? T.shale : T.line}`, background: on ? T.shale : "#fff", color: on ? "#fff" : T.ink, borderRadius: 999, padding: "4px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer" });
 
 export default function DrillChart({ metric = "tonnes", height = 260 }) {
-  const m0 = DRILL_METRICS[metric];
   const scope = useContext(ScopeContext);
   const reg = scope && scope.register === null ? null : REGISTERS[scope?.register || "ob"];
+  // A company whose output is not tonnes (machines washed, litres) names its own output measure.
+  const m0 = metric === "tonnes" && reg?.out ? { ...DRILL_METRICS.tonnes, ...reg.out } : DRILL_METRICS[metric];
   const base = scope ? scope.path : [];
   const [picked, setPicked] = useState([]); // levels chosen below the header scope
   const [shift, setShift] = useState("all");
@@ -86,7 +89,7 @@ export default function DrillChart({ metric = "tonnes", height = 260 }) {
   const LEVELS = reg.levels;
   const siteCol = reg === REGISTERS.kele ? 1 : 0, contractCol = siteCol + 1;
   const sliced = reg.rows.filter((r) => r[m.col] != null && (own === "all" || (OWNED[r[PC - 1]] || "Owned") === own) && (!types.length || types.includes(r[PC - 2]))
-    && (!scope?.siteAcross || r[siteCol] === scope.siteAcross) && (!scope?.service || serviceOf(r[contractCol]) === scope.service) && (!scope?.sites || scope.sites.includes(r[siteCol])))
+    && (!scope?.siteAcross || r[siteCol] === scope.siteAcross) && (!scope?.service || (reg.svcOf ? (reg.svcOf[r[contractCol]] || []).includes(scope.service) : serviceOf(r[contractCol]) === scope.service)) && (!scope?.sites || scope.sites.includes(r[siteCol])))
     .map((r) => { if (shift === "all") return r; const f = (SHIFT_SPLIT[m0.col] || [0.5, 0.5])[shift === "day" ? 0 : 1]; const c = [...r]; c[m.col] = r[m.col] * f; return c; });
   // Fold any level with a single member, so nobody clicks through one bar.
   const path = [...base, ...picked];

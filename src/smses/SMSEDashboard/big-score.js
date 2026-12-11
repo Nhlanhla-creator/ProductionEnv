@@ -637,7 +637,7 @@ const goTo = (route) => {
   if (route.startsWith("tab:")) {
     const tab = route.slice(4);
     setShowModal(false);
-    if (setActiveTab) setActiveTab("tools", tab);
+    navigate(`/growth/improve-big-score${tab ? `?tab=${tab}` : ""}`);
     return;
   }
   navigate(route);
@@ -684,8 +684,8 @@ const goTo = (route) => {
 
     if (rec.url) {
       window.location.href = rec.url
-    } else if (rec.tab && setActiveTab) {
-      setActiveTab("tools", rec.tab)
+    } else if (rec.tab) {
+      navigate(`/growth/improve-big-score?tab=${rec.tab}`)
     }
   }
 

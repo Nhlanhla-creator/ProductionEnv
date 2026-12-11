@@ -10,31 +10,34 @@ import { MODULES, moduleById, FUNCTION_STRATEGY, TIERS } from "./data";
 import { REPORT_KPIS, PLAN_KPIS, isPlanKpi } from "./report";
 import { legend } from "./period";
 import { SupplyForecast, ProcurementPlan, SourcingWorkspace, SupplierManagement } from "./supply";
-import { BidsAndContracts } from "./commercial";
+import { CommercialExecute } from "./commercialMos";
+import { FnShow } from "./fnView";
 import { EXECUTE, captureScore } from "./execute";
+import { ProjectsBoard } from "./projects";
+import { ServiceContracts } from "./serviceContracts";
 
 // For each stage and function: a headline number, its status and the two things that matter most.
 export const FUNCTION_STAGES = {
   forecast: {
-    finance: ["R494m", "Revenue forecast, 2027", "amber", ["Cash cover dips to 4.8 weeks in February", "Fuel is up 9% since the last rate review"]],
-    commercial: ["38 months", "Order book, secured work", "green", ["Client signals 5% more coal from Q3", "Pipeline of R180m a year across two bids due in 2027"]],
+    finance: ["R31.8m", "Lowest cash in the next 13 weeks (W11, March), only R1.8m above the R30m buffer", "amber", ["Revenue forecast R494m for 2027; February short in the rain season", "Fuel is up 9% since the last rate review"]],
+    commercial: ["38 months", "Order book, secured work", "green", ["Client signals 5% more coal from Q3", "Open pipeline of R180m a year (R76m weighted); the Pit 5 and Pit 6 bids decide 2027"]],
     production: ["2.23 Mt", "Our volume forecast, 2027", "amber", ["February and November short of contract", "Rain season costs about 60 kt"]],
-    engineering: ["350 h", "Haul truck hours short a month", "red", ["EX-02 rebuild planned for November", "Three trucks pass 25 000 hours in 2027"]],
-    supply: ["R36m", "Spend forecast, 2027", "amber", ["Diesel up 14% with the Pit 5 ramp-up", "Tyre lead time now 12 weeks: 2 items run out before delivery"]],
-    safety: ["0.8", "Recordable injury rate, 2027 target", "green", ["Exposure rises to 1.9m hours with the volume plan", "Highwall work rises in Q2; two new operators per crew need induction"]],
-    people: ["+12", "People needed by June", "red", ["Six operators short for night shift", "Two artisans retire in 2027"]],
+    engineering: ["350 h", "Haul truck hours short a month", "red", ["EX-02 rebuild planned for November 2027", "Three trucks pass 25 000 hours in 2027"]],
+    supply: ["R36m", "Supply spend outlook, 2027", "amber", ["Plan of R35.6m plus expected price rises; diesel up 14% with the Pit 5 ramp-up", "Three items run out before their next delivery: both haul-truck tyre sizes and the PC2000 hose kit"]],
+    safety: ["1.0", "Recordable injury rate target, 2027 (now 0.8 per 200 000 hours worked)", "green", ["Exposure rises to 1.9m hours with the volume plan", "Highwall work rises in Q2; two new operators per crew need induction"]],
+    people: ["12", "Haul truck operators short in April, when the Sable crew starts", "red", ["Recruiting takes about 10 weeks: decide by mid-January", "Two artisans retire in 2027"]],
     esg: ["2.2", "kg CO2e per tonne, 2027", "amber", ["Idle-time limits would save 0.1 kg a tonne", "SLP spend of R3.2m due"]],
     legal: ["9", "Licences and contracts to renew, 2027", "amber", ["Water use licence renewal in March", "Main contract renewal talks in 2028"]],
-    it: ["99.5%", "Core system uptime planned, 2027", "green", ["Tablet capture at both pits in Q1", "Backup link to the site office in Q2"]],
+    it: ["99.6%", "Uptime forecast for Q1 2027, against a 99.5% target", "green", ["Tablet capture at both pits in Q1", "Backup link to the site office in Q2"]],
   },
   plan: {
-    finance: ["R40.8m", "Revenue planned, December", "amber", ["Budget 2027 to the board on 21 January", "Cost per tonne plan R37.50"]],
-    commercial: ["R180m", "Pipeline to work this quarter", "amber", ["Two bids to prepare: east pit and a second coal client", "Monthly client meeting on 16 December"]],
+    finance: ["R42.0m", "Revenue in the approved budget, December (last month actual R40.8m)", "amber", ["Budget 2027 to the board on 21 January", "Cost per tonne plan R37.50"]],
+    commercial: ["R180m", "Open pipeline, a year at full run rate (R76m weighted)", "amber", ["Two bids to prepare: east pit and a second coal client", "Monthly client meeting on 16 December"]],
     production: ["196 kt", "Tonnes planned this week", "amber", ["Blasts on Tuesday and Friday", "Night shift short of two operators"]],
-    engineering: ["7", "Services booked this week", "amber", ["DR-02 250-hour service not yet in the line-up", "HT-07 pump arrives Thursday"]],
+    engineering: ["7", "Services booked this week", "amber", ["DR-02 stopped overnight with no cause captured, so its 250-hour service is on hold", "HT-07 pump expected 13 Dec, not yet confirmed by the Cat dealer"]],
     supply: ["4", "Tenders to run in 2027", "amber", ["Tyres out to tender in January, diesel in February", "Bucket teeth and hoses move from ad hoc quotes to a catalogue"]],
     safety: ["20", "Task observations planned", "green", ["Highwall inspection on Wednesday", "Toolbox talk: working near water"]],
-    people: ["4", "Crews rostered, 12-hour shifts", "red", ["Two relief operators in training", "Leave peak from 18 December"]],
+    people: ["3", "Seats without a qualified person next week (B crew, night)", "red", ["Two relief operators in training", "Leave peak from 18 December"]],
     esg: ["1", "Community forum this month", "green", ["Dust monitoring weekly", "B-BBEE file update due"]],
     legal: ["4", "Permits expiring within 90 days", "amber", ["Lodge water use licence renewal", "Explosives magazine permit audit"]],
     it: ["98%", "Shift data on time, target", "amber", ["Patch the weighbridge PC on Sunday", "Phishing training for office staff"]],
@@ -44,7 +47,7 @@ export const FUNCTION_STAGES = {
     commercial: ["2", "Bids closing in December", "amber", ["Pit 6 extension bid due 18 December: bank letter still missing", "Drill and blast contract renewal notice due 31 December"]],
     production: ["182 kt", "Tonnes this week, 93% of plan", "red", ["Night shift 18% fewer loads an hour", "HT-07 down 14 hours"]],
     engineering: ["86.2%", "Fleet availability", "amber", ["HT-07 hydraulic pump, second failure", "5 jobs waiting for parts"]],
-    supply: ["5", "Sourcing events open", "amber", ["Tyre tender in adjudication: recommend Tyre Corp SA", "Hose quotes in; PPE quotes close 18 December"]],
+    supply: ["4", "Sourcing events open (1 more awarded this quarter)", "amber", ["Tyre tender: Mpumalanga Tyre Services recommended (92.2 against Tyre Corp SA's 91.5); award awaits the managing director", "Hose quotes in; PPE quotes close 18 December"]],
     safety: ["0", "LTIs this month", "green", ["18 of 20 task observations done", "6 near misses reported"]],
     people: ["4.8%", "Absenteeism this week", "red", ["Two night-shift trucks without operators", "Six vacancies open"]],
     esg: ["41 L", "Water per tonne for dust", "green", ["Emissions at 2.3 kg a tonne", "Three community grievances open"]],
@@ -132,7 +135,9 @@ export function FunctionStageSummary({ stage, mod, go, path }) {
       <>
       {mod.id === "supply" && <SourcingWorkspace />}
       {mod.id === "supply" && <SupplierManagement />}
-      {mod.id === "commercial" && <BidsAndContracts />}
+      {mod.id === "supply" && <FnShow fn="supply" tags={["suppliers"]}><ServiceContracts /></FnShow>}
+      {mod.id === "commercial" && <CommercialExecute go={go} />}
+      {mod.id === "production" && <ProjectsBoard />}
       </>
     );
   }
@@ -164,7 +169,8 @@ export function FunctionStageSummary({ stage, mod, go, path }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 12 }}>
         {MODULES.map((m) => {
           const ex = stage === "execute" ? EXECUTE[m.id] : null, cs = ex ? captureScore(m.id) : 0;
-          const [value, label, status, items] = ex ? [`${cs}%`, "Of today's records captured", cs >= 95 ? "green" : cs >= 85 ? "amber" : "red", ex.captures.filter((c) => c[4]).slice(0, 2).map((c) => `${c[0]}: ${c[4]}`)] : data[m.id];
+          const done = ex ? ex.captures.filter((c) => c[1] >= c[2]).length : 0;
+          const [value, label, status, items] = ex ? [`${done} of ${ex.captures.length}`, "Captures complete today", cs >= 95 ? "green" : cs >= 85 ? "amber" : "red", ex.captures.filter((c) => c[4]).slice(0, 2).map((c) => `${c[0]}: ${c[1]} of ${c[2]} (${c[4]})`)] : data[m.id];
           return (
             <button key={m.id} onClick={() => go(path, m.id)} style={{ all: "unset", cursor: "pointer", background: "#fff", border: `1px solid ${T.line}`, borderTop: `4px solid ${m.color}`, borderRadius: 14, padding: 14, display: "grid", gap: 8, boxShadow: "0 1px 3px rgba(28,28,28,0.06)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
