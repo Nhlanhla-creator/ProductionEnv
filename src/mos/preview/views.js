@@ -146,11 +146,11 @@ export const CHAIN_SUPPORT = [
   { module: "finance", what: "Costs, invoicing from measured tonnes, margin" },
 ];
 
-export function ValueChainMap({ go }) {
+export function ValueChainMap({ go, stages = CHAIN_STAGES, support = CHAIN_SUPPORT, flow = "Material flow: about 28 000 tonnes a day, from bench to client" }) {
   return (
     <div>
       <div style={{ display: "flex", alignItems: "stretch", gap: 0, overflowX: "auto", padding: "16px 2px 6px" }}>
-        {CHAIN_STAGES.map((s, i) => {
+        {stages.map((s, i) => {
           const sc = s.status === "red" ? T.bad : s.status === "amber" ? T.warn : T.good;
           return (
             <React.Fragment key={s.id}>
@@ -166,7 +166,7 @@ export function ValueChainMap({ go }) {
                 <span style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 700, color: sc, fontSize: 14 }}><StatusDot status={s.status} /> {s.value}</span>
                 {s.bottleneck && <span style={{ fontSize: 11, color: T.bad, lineHeight: 1.35 }}>{s.bottleneck}</span>}
               </button>
-              {i < CHAIN_STAGES.length - 1 && (
+              {i < stages.length - 1 && (
                 <span aria-hidden="true" style={{ flex: "0 0 26px", display: "grid", placeItems: "center" }}><ArrowRight size={20} color="#BDBDBD" /></span>
               )}
             </React.Fragment>
@@ -175,18 +175,18 @@ export function ValueChainMap({ go }) {
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "8px 0 14px", fontSize: 12, color: T.muted }}>
         <span style={{ flex: 1, height: 0, borderTop: `2px dashed #CFCFCF` }} />
-        Material flow: about 28 000 tonnes a day, from bench to client
+        {flow}
         <span style={{ flex: 1, height: 0, borderTop: `2px dashed #CFCFCF` }} />
       </div>
       <div style={{ display: "grid", gap: 8 }}>
-        {CHAIN_SUPPORT.map((s) => (
+        {support.map((s) => (
           <button key={s.module} onClick={() => go && go("/mos", s.module)} style={{ display: "grid", gridTemplateColumns: "150px 1fr", gap: 12, alignItems: "center", textAlign: "left", cursor: "pointer", background: T.cream, border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 12px" }}>
             <ModuleTag module={moduleById(s.module)} />
             <span style={{ fontSize: 13, color: T.body }}>{s.what}</span>
           </button>
         ))}
       </div>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>Top row: the core activities that move rock. Below: the support modules that keep every stage running. Click a stage or module to open it.</div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>Top row: the core activities that deliver the work. Below: the support modules that keep every stage running. Click a stage or module to open it.</div>
     </div>
   );
 }
