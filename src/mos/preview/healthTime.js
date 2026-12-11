@@ -4,7 +4,7 @@
  * the diagnostic; after it, from the live MOS. Sample figures.
  */
 import React, { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Flag } from "lucide-react";
+import { Flag } from "lucide-react";
 import { T, Card, PALETTE as P } from "./ui";
 import { HEALTH, DIAGNOSTIC } from "./data";
 
@@ -32,7 +32,7 @@ const avgOf = (series, idx) => Math.round(idx.reduce((n, i) => n + series[i], 0)
 const band = (v) => (v >= 75 ? ["#CFE8DA", "#1E5A40", T.good] : v >= 65 ? ["#FBE3C2", "#7A4A00", "#C98A1B"] : v >= 50 ? ["#F6CBA3", "#7A3B00", T.warn] : ["#F3C0BA", "#7F1D16", T.bad]);
 const sel = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "5px 8px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink };
 
-export function HealthOverTime() {
+export function HealthOverTime({ breakdown = true, extra = null }) {
   const [grain, setGrain] = useState("month");
   const groups = useMemo(() => bucket(grain), [grain]);
   const preset = (g, which) => {
@@ -41,7 +41,7 @@ export function HealthOverTime() {
     return which === "baseline" ? [baseG, gs.length - 1] : which === "12" ? [Math.max(0, gs.findIndex((x) => x.idx.includes(12))), gs.length - 1] : [0, gs.length - 1];
   };
   const [range, setRange] = useState(() => preset("month", "baseline"));
-  const [open, setOpen] = useState(false);
+  const open = breakdown;
   const pickGrain = (g) => { setGrain(g); setRange(preset(g, g === "month" ? "baseline" : "all")); };
   const [from, to] = range;
   const shown = groups.slice(from, to + 1);
@@ -58,7 +58,7 @@ export function HealthOverTime() {
   const baseAt = co.findIndex((c) => c.base);
 
   return (
-    <Card title="Company health over time" aside="Select the graphic to break it down by area">
+    <Card title="Company health over time" aside={breakdown ? "Company score, then the breakdown by area for the same periods" : "Overall score from the baseline to now; healthy from 75"}>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 10 }}>
         <div role="tablist" aria-label="Period" style={{ display: "inline-flex", gap: 3, padding: 3, background: "#F2F2F2", borderRadius: 10 }}>
           {GRAINS.map(([g, l]) => <button key={g} role="tab" aria-selected={grain === g} onClick={() => pickGrain(g)} style={{ border: "none", borderRadius: 8, padding: "5px 12px", fontSize: 13, fontWeight: 700, cursor: "pointer", background: grain === g ? T.shale : "transparent", color: grain === g ? "#fff" : T.body }}>{l}</button>)}
@@ -74,13 +74,13 @@ export function HealthOverTime() {
         </span>
       </div>
 
-      <button onClick={() => setOpen(!open)} aria-expanded={open} style={{ all: "unset", cursor: "pointer", display: "grid", gridTemplateColumns: "170px minmax(0, 1fr)", gap: 14, alignItems: "center", width: "100%", boxSizing: "border-box", border: `1px solid ${T.line}`, borderRadius: 14, padding: 12, background: "linear-gradient(180deg, #FFFFFF 0%, #FAFAFA 100%)" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "190px minmax(0, 1fr)", gap: 14, alignItems: "center", width: "100%", boxSizing: "border-box", border: `1px solid ${T.line}`, borderRadius: 14, padding: 12, background: "linear-gradient(180deg, #FFFFFF 0%, #FAFAFA 100%)" }}>
         <div style={{ display: "grid", gap: 4, justifyItems: "start" }}>
           <div style={{ fontSize: 12, color: T.muted }}>{co[co.length - 1]?.key}</div>
           <div style={{ fontSize: 46, fontWeight: 800, color: band(last)[2], lineHeight: 1, letterSpacing: -1 }}>{last}</div>
           <div style={{ fontSize: 13, fontWeight: 700, color: last >= first ? T.good : T.bad }}>{last >= first ? "+" : ""}{last - first} since {co[0]?.key}</div>
           <div style={{ fontSize: 12, color: T.muted }}>Healthy from 75</div>
-          <span style={{ marginTop: 6, display: "inline-flex", gap: 4, alignItems: "center", fontSize: 12, fontWeight: 700, color: T.brand }}>{open ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}{open ? "Hide" : "Show"} the breakdown by area</span>
+          {extra}
         </div>
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Company health by ${grain}: ${co.map((c) => `${c.key} ${c.v}`).join(", ")}`}>
           <defs><linearGradient id="hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={P.teal} stopOpacity="0.28" /><stop offset="100%" stopColor={P.teal} stopOpacity="0.02" /></linearGradient></defs>
@@ -97,7 +97,7 @@ export function HealthOverTime() {
             </g>
           ))}
         </svg>
-      </button>
+      </div>
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: 12, color: T.muted, marginTop: 6 }}>
         <span><span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 5, border: `2px solid ${T.warn}`, marginRight: 5, verticalAlign: -1 }} />Before the baseline: history loaded for the diagnostic</span>
         <span><span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 5, background: T.warn, marginRight: 5, verticalAlign: -1 }} />After the baseline: live MOS data</span>
@@ -106,7 +106,8 @@ export function HealthOverTime() {
       </div>
 
       {open && (
-        <div style={{ overflowX: "auto", marginTop: 14 }}>
+        <div style={{ overflowX: "auto", marginTop: 14, borderTop: `1px solid ${T.line}`, paddingTop: 12 }}>
+          <div style={{ fontSize: 14, fontWeight: 800, color: T.ink, marginBottom: 8 }}>Breakdown by area</div>
           <div role="table" aria-label="Health score by area and period" style={{ display: "grid", gridTemplateColumns: `110px repeat(${shown.length}, minmax(52px, 1fr))`, gap: 4, minWidth: 110 + shown.length * 56 }}>
             <div role="columnheader" style={{ fontSize: 12, fontWeight: 700, color: T.muted }}>Area</div>
             {shown.map((g) => <div key={g.key} role="columnheader" style={{ fontSize: 12, fontWeight: 700, color: T.muted, textAlign: "center" }}>{g.key}</div>)}

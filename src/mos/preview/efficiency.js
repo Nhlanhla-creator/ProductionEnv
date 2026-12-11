@@ -4,7 +4,7 @@
  */
 import React from "react";
 import { ChevronRight } from "lucide-react";
-import { T, Card, Grid, Pill, th, td } from "./ui";
+import { T, Card, Grid, Pill, th, td, PlanBar } from "./ui";
 
 const CASCADE = [
   { level: "5 years", when: "2026 to 2030", value: "53.9 Mt", note: "Strategy volume" },
@@ -52,11 +52,11 @@ export function PlannedEfficiency() {
     <Card title="Efficiency the plan depends on" aside="If a driver falls short, the tonnes above it fall short too">
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr>{["Driver", "Planned", "Now", "Owner"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <thead><tr>{["Driver", "Planned", "Now", "Against plan", "Owner"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
           <tbody>{ASSUMPTIONS.map((a) => (
             <tr key={a.driver}>
               <td style={{ ...td, fontWeight: 600, color: T.ink }}>{a.driver}</td><td style={td}>{a.plan}</td>
-              <td style={{ ...td, fontWeight: 700, color: a.ok ? T.good : T.bad }}>{a.now}</td><td style={td}><Pill>{a.owner}</Pill></td>
+              <td style={{ ...td, fontWeight: 700, color: a.ok ? T.good : T.bad }}>{a.now}</td><td style={td}><PlanBar actual={a.now} plan={a.plan} ok={a.ok} /></td><td style={td}><Pill>{a.owner}</Pill></td>
             </tr>
           ))}</tbody>
         </table>

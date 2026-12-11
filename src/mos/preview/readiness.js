@@ -5,13 +5,15 @@
  */
 import React, { useState } from "react";
 import { CircleCheck, CircleDashed, CircleX, ArrowRight, Landmark, Truck, FileText, ShoppingCart, PieChart, Globe, Gift, BadgeCheck } from "lucide-react";
-import { T, Card, Pill, Banner, ModuleTag, PALETTE as P, tint, th, td } from "./ui";
+import { T, Card, Pill, Banner, ModuleTag, PALETTE as P, tint, th, td, ScoreRing } from "./ui";
 import { moduleById } from "./data";
 
 const MARK = { met: [CircleCheck, T.good, "Met"], partly: [CircleDashed, T.warn, "Partly"], no: [CircleX, T.bad, "Not met"] };
 const VERDICT = (score) => (score >= 80 ? ["Fundable", T.good, T.goodSoft] : score >= 60 ? ["Nearly", T.warn, T.warnSoft] : ["Not yet", T.bad, T.badSoft]);
 
 // Each check: [what the funder looks for, what they need, where we are, status]
+// Easiest to reach first: secured on invoices, equipment or a confirmed order, then lenders who look at the whole business, then equity.
+export const FUNDING_ORDER = ["invoice", "asset", "po", "debt", "dfi", "grant", "equity"];
 export const FUNDING = [
   { id: "debt", name: "Term debt", icon: Landmark, color: P.wine, who: "Banks and debt funds", what: "A loan repaid from cash flow over 3 to 7 years", checks: [
     ["Trading history", "3 years or more", "5 years", "met", "finance"],
@@ -89,21 +91,26 @@ export function FundabilityPage({ mod, go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       {mod && <OwnedBy mod={mod} rows={owned} title={`What ${mod.label} owns in fundability`} intro={mod.id === "finance" ? "Finance leads fundability. These are the checks Finance owns directly; the rest sit with the functions shown in each assessment." : `Finance leads fundability, but funders also check things ${mod.label} delivers. These are the checks ${mod.label} owns across every funding type.`} />}
-      <Card title="Is the business fundable?" aside="Select a funding type to see its assessment">
+      <Card title="Is the business fundable?" aside="From the easiest funding to get to the hardest. Select one to see its assessment.">
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, fontSize: 12, fontWeight: 700 }}>
+          <span style={{ color: T.good }}>Easiest</span>
+          <span style={{ flex: 1, height: 6, borderRadius: 3, background: `linear-gradient(90deg, ${T.good}, ${T.warn}, ${T.bad})` }} />
+          <span style={{ color: T.bad }}>Hardest</span>
+        </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 10 }}>
-          {FUNDING.map((x) => {
+          {[...FUNDING].sort((a, b) => FUNDING_ORDER.indexOf(a.id) - FUNDING_ORDER.indexOf(b.id)).map((x, rank) => {
             const s = scoreOf(x); const [v, fg, bg] = VERDICT(s); const I = x.icon; const on = x.id === pick;
             return (
               <button key={x.id} onClick={() => setPick(on ? null : x.id)} aria-pressed={on} style={{ all: "unset", cursor: "pointer", border: `2px solid ${on ? x.color : T.line}`, borderRadius: 14, padding: 14, background: on ? tint(x.color, "10") : "#fff", display: "grid", gap: 8 }}>
                 <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span style={{ width: 32, height: 32, borderRadius: 9, background: tint(x.color, "22"), display: "grid", placeItems: "center" }}><I size={17} color={x.color} aria-hidden="true" /></span>
-                  <strong style={{ fontSize: 14, color: T.ink, lineHeight: 1.25 }}>{x.name}</strong>
+                  <strong style={{ fontSize: 14, color: T.ink, lineHeight: 1.25, flex: 1 }}>{x.name}</strong>
+                  <span title="Order from easiest to hardest to get" style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>{rank + 1}</span>
                 </span>
-                <span style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-                  <span style={{ fontSize: 26, fontWeight: 800, color: T.ink }}>{s}<span style={{ fontSize: 12, color: T.muted, fontWeight: 500 }}> /100</span></span>
+                <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                  <ScoreRing value={s} color={fg} size={60} />
                   <Pill color={fg} bg={bg}>{v}</Pill>
                 </span>
-                <span style={{ height: 6, background: "#EEE", borderRadius: 4 }}><span style={{ display: "block", width: `${s}%`, height: "100%", background: fg, borderRadius: 4 }} /></span>
                 <span style={{ fontSize: 12, color: T.muted }}>{x.who}</span>
               </button>
             );

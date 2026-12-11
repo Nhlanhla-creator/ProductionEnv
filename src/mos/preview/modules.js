@@ -6,7 +6,7 @@ import React, { useState } from "react";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, Legend, AreaChart, Area, ReferenceLine,
 } from "recharts";
-import { T, Card, Grid, KpiCard, Pill, Progress, Icon, ActionStatus, ViewSwitch, th, td } from "./ui";
+import { T, Card, Grid, KpiCard, Pill, Progress, Icon, ActionStatus, ViewSwitch, th, td, PlanGauge, ScoreRing, numOf } from "./ui";
 import { KPIS, ALERTS, TIERS, COURSES, TRAINING, IDPS, BENCHMARKS, BENCHMARK_TYPES } from "./data";
 import { AlertList, HandoffMap, TierTable } from "./parts";
 import { PlanActualChart, BenchmarkNote, benchLabels } from "./period";
@@ -418,13 +418,7 @@ function Efficiency({ moduleId }) {
   return (
     <Card title="Efficiency and unit economics" aside="Planned efficiency against what we achieve">
       <Grid min={200} gap={10}>
-        {rows.map(([k, actual, plan, ok]) => (
-          <div key={k} style={{ border: `1px solid ${T.line}`, borderTop: `3px solid ${ok ? T.good : T.warn}`, borderRadius: 12, padding: 12 }}>
-            <div style={{ fontSize: 12, color: T.muted }}>{k}</div>
-            <div style={{ fontSize: 22, fontWeight: 700, color: T.ink, margin: "4px 0 2px" }}>{actual}</div>
-            <div style={{ fontSize: 12, color: T.body }}>Planned {plan}</div>
-          </div>
-        ))}
+        {rows.map(([k, actual, plan, ok]) => <PlanGauge key={k} label={k} actual={actual} plan={plan} ok={ok} />)}
       </Grid>
       <Note>Each unit measure is planned with the volumes in Forecast and Plan, then tracked at the RAPs like any other KPI.</Note>
     </Card>
@@ -547,10 +541,9 @@ function It() {
       <Card title="Systems and data feeds" aside="Uptime last 30 days and last data received">
         <Grid min={170} gap={10}>
           {systems.map(([n, up, last, ok]) => (
-            <div key={n} style={{ border: `1px solid ${T.line}`, borderTop: `4px solid ${ok ? T.good : T.warn}`, borderRadius: 12, padding: 12 }}>
-              <div style={{ fontWeight: 700, color: T.ink, fontSize: 13 }}>{n}</div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: T.ink, margin: "4px 0" }}>{up}</div>
-              <div style={{ fontSize: 11, color: ok ? T.muted : T.warn }}>{last}</div>
+            <div key={n} style={{ display: "flex", gap: 10, alignItems: "center", border: `1px solid ${T.line}`, borderRadius: 12, padding: 10 }}>
+              <ScoreRing value={Math.round(numOf(up))} color={ok ? T.good : T.warn} size={56} suffix="%" />
+              <div style={{ minWidth: 0 }}><div style={{ fontWeight: 700, color: T.ink, fontSize: 13 }}>{n}</div><div style={{ fontSize: 11, color: T.muted }}>Uptime {up}</div><div style={{ fontSize: 11, color: ok ? T.muted : T.warn }}>{last}</div></div>
             </div>
           ))}
         </Grid>

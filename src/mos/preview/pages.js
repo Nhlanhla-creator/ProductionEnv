@@ -9,12 +9,12 @@ import {
 } from "recharts";
 import { Sparkles, RefreshCw, Flag, Target } from "lucide-react";
 import {
-  T, Card, Grid, KpiCard, StatusDot, Pill, ModuleTag, Progress, ScoreGauge, ActionStatus, Icon, STATUS,
+  T, Card, Grid, KpiCard, StatusDot, Pill, ModuleTag, Progress, ActionStatus, Icon, STATUS,
   BuildsOn, th, td, fmt, statusOfKpi, ViewSwitch, Banner,
 } from "./ui";
 import {
   MODULES, moduleById, BUCKETS, HEALTH, RISKS, RISK_AREAS, FORECAST, CAPACITY, WEEK_PLAN, LINEUP, TIME_MODEL, TIERS, ACTIONS, KPIS,
-  COMPANY_KPI_IDS, HEALTH_PEERS, DIAGNOSTIC, WEEKLY_TONNES, DOWNTIME_PARETO, MARGIN_BRIDGE, ALERTS, ATTENDANCE, MONTHLY_MARGIN,
+  COMPANY_KPI_IDS, WEEKLY_TONNES, DOWNTIME_PARETO, MARGIN_BRIDGE, ALERTS, ATTENDANCE, MONTHLY_MARGIN,
 } from "./data";
 import { ValueChainMap } from "./views";
 import { AlertList, HandoffMap, TierTable } from "./parts";
@@ -22,9 +22,9 @@ import ModuleOverview from "./modules";
 import ImprovementPage from "./ideas";
 import AcademyPage from "./academy";
 import OperatingModelPage from "./opmodel";
-import { PeriodBar, usePeriod, PlanActualChart, compareLabel, legend } from "./period";
+import { PeriodBar, usePeriod, PlanActualChart, compareLabel } from "./period";
 import DiagnosticPage from "./diagnostic";
-import AtAGlance, { HealthScorecard, BaselineDumbbell, RiskMini } from "./overview";
+import AtAGlance, { HealthScorecard, RiskMini } from "./overview";
 import { HealthOverTime } from "./healthTime";
 import { ExecuteWorkspace } from "./execute";
 import { StrategyPage, StrategyExecutionPage } from "./strategy";
@@ -193,63 +193,21 @@ function Insights() {
 
 // ─── Health and risk bucket ───────────────────────────────────────────────────
 export function HealthPage({ go }) {
-  const [period, setPeriod] = usePeriod();
-  const cmp = compareLabel(period.compare);
-  const factor = period.compare === "last_year" ? 0.86 : 0.95;
-  const areas = HEALTH.areas.map((a) => ({
-    ...a, compare: Math.round(a.score * factor), peers: HEALTH_PEERS[a.area],
-    baseline: (DIAGNOSTIC.piq.areas.find((b) => b.area === a.area) || {}).base,
-  }));
-  const trend = HEALTH.trend.map((t) => ({ ...t, compare: Math.round(t.s * factor) }));
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Overall Company Health", "/overall-company-health"]]} />
-      <PeriodBar period={period} onChange={setPeriod} />
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(260px, 1fr) minmax(0, 2fr)", gap: 16 }}>
-        <Card title="Company health">
-          <div style={{ display: "grid", placeItems: "center" }}><ScoreGauge score={HEALTH.score} baseline={HEALTH.baseline} /></div>
-          <div style={{ display: "flex", justifyContent: "center", gap: 8, flexWrap: "wrap", marginTop: 6 }}>
-            <Pill color={T.warn} bg={T.warnSoft}>{HEALTH.band}</Pill>
-            <Pill>Coverage {HEALTH.coverage}%</Pill>
-            <Pill>Confidence: {HEALTH.confidence}</Pill>
-            <Pill color={T.good} bg={T.goodSoft}>+{HEALTH.score - HEALTH.baseline} since baseline</Pill>
-            {cmp && <Pill color={T.good} bg={T.goodSoft}>+{HEALTH.score - Math.round(HEALTH.score * factor)} vs {cmp.toLowerCase()}</Pill>}
-          </div>
-          <Note>Coverage shows how much of the score comes from measured data rather than self-assessment. The baseline comes from the BIG diagnostic frozen on {DIAGNOSTIC.frozen}.{" "}
-            <button onClick={() => go("/mos/diagnostic")} style={{ border: "none", background: "none", padding: 0, color: T.brand, fontWeight: 600, cursor: "pointer", fontSize: 12, textDecoration: "underline" }}>Open the diagnostic</button></Note>
-        </Card>
-        <Card title="Health by area" aside="75 and above is healthy, below 50 is at risk">
-          <ResponsiveContainer width="100%" height={260}>
-            <ComposedChart data={areas} margin={{ top: 10, right: 10, left: -20 }}>
-              <CartesianGrid vertical={false} stroke={T.line} />
-              <XAxis dataKey="area" {...axis} /><YAxis domain={[0, 100]} {...axis} />
-              <Tooltip {...chartTip} /><Legend {...legend} />
-              {cmp && <Bar dataKey="compare" name={cmp} fill="#D0D0D0" radius={[6, 6, 0, 0]} barSize={18} />}
-              <Bar dataKey="score" name="This period" fill={T.warn} radius={[6, 6, 0, 0]} barSize={cmp ? 18 : 34}>
-                {areas.map((a) => <Cell key={a.area} fill={a.score >= 75 ? T.good : a.score >= 50 ? T.warn : T.bad} />)}
-              </Bar>
-              <Line dataKey="baseline" name={`Baseline, ${DIAGNOSTIC.frozen}`} stroke={T.brand} strokeWidth={0} dot={{ r: 5, fill: "#fff", stroke: T.brand, strokeWidth: 2 }} activeDot={false} />
-              <Line dataKey="peers" name="Market median" stroke="#5E5A8C" strokeWidth={0} legendType="plainline" activeDot={false}
-                dot={({ cx, cy, index }) => <line key={index} x1={cx - 18} x2={cx + 18} y1={cy} y2={cy} stroke="#5E5A8C" strokeWidth={2.5} strokeDasharray="5 3" />} />
-            </ComposedChart>
-          </ResponsiveContainer>
-          <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>Circles show the diagnostic baseline. Dashes show the market median from 38 mining SMEs (sample).</div>
-        </Card>
-      </div>
-      <Card title="Health scorecard by area" aside="Baseline locked on the diagnostic date; select a row for detail">
+      <HealthOverTime breakdown={false} extra={
+        <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 6 }}>
+          <Pill color={T.warn} bg={T.warnSoft}>{HEALTH.band}</Pill>
+          <Pill>Coverage {HEALTH.coverage}%</Pill>
+          <Pill>Confidence: {HEALTH.confidence}</Pill>
+          <button onClick={() => go("/mos/diagnostic")} style={{ border: "none", background: "none", padding: "2px 0", color: T.brand, fontWeight: 700, cursor: "pointer", fontSize: 12, textDecoration: "underline" }}>Open the diagnostic</button>
+        </div>
+      } />
+      <Card title="Health by area" aside="Baseline, now and the market median for each area. Select a row for detail.">
         <HealthScorecard />
       </Card>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.6fr) minmax(260px, 1fr)", gap: 16, alignItems: "start" }}>
-        <Card title="Baseline, now and target" aside="One line per area"><BaselineDumbbell /></Card>
-        <Card title="Risk heat map" aside="Select a cell for the risk register"><RiskMini go={go} /></Card>
-      </div>
-      <HealthOverTime />
-      <Card title="Health over time" aside="Score against the 75 target, with the forecast to March">
-        <PlanActualChart compareName={cmp} height={220} bench="health" rows={[
-          ...trend.map((t) => ({ x: t.m, plan: 75, actual: t.s, compare: cmp ? t.compare : undefined })),
-          { x: "Jan", plan: 75, forecast: 73 }, { x: "Feb", plan: 75, forecast: 74 }, { x: "Mar", plan: 75, forecast: 76 },
-        ]} />
-      </Card>
+      <Card title="Risk heat map" aside="Select a cell for the risk register"><div style={{ maxWidth: 620 }}><RiskMini go={go} /></div></Card>
     </div>
   );
 }
