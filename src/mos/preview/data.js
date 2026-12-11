@@ -725,6 +725,15 @@ export const SUGGESTED_KPIS = [
   { id: "y7", kpi: "Litres dispensed", source: "sectorPack", from: "Support services: fuel", module: "production", kind: "output", target: "Per client plan", on: true, needs: "svc:Fuel supply and management" },
   { id: "y8", kpi: "Fuel loss and stock variance", source: "sectorPack", from: "Support services: fuel", module: "finance", kind: "output", target: "Below 0.3%", on: true, needs: "svc:Fuel supply and management" },
   { id: "y9", kpi: "Client run-outs", source: "sectorPack", from: "Support services: fuel", module: "supply", kind: "output", target: "0", on: true, needs: "svc:Fuel supply and management" },
+  { id: "z1", kpi: "Haul road condition score", source: "sectorPack", from: "Technical support: roads", module: "production", kind: "output", target: "4 of 5", on: true, needs: "svc:Haul road construction and maintenance" },
+  { id: "z2", kpi: "Dust exceedances", source: "sectorPack", from: "Technical support: dust suppression", module: "esg", kind: "output", target: "0", on: true, needs: "svc:Dust suppression" },
+  { id: "z3", kpi: "Project milestones on time", source: "sectorPack", from: "Technical support: project management", module: "production", kind: "output", target: "95%", on: true, needs: "svc:Project management" },
+  { id: "z4", kpi: "Medicals done before expiry", source: "sectorPack", from: "Non-technical support: clinic", module: "people", kind: "output", target: "100%", on: true, needs: "svc:Clinic and occupational health" },
+  { id: "z5", kpi: "Security incidents", source: "sectorPack", from: "Non-technical support: security", module: "safety", kind: "output", target: "0", on: true, needs: "svc:Security" },
+  { id: "z6", kpi: "Food safety audit score", source: "sectorPack", from: "Non-technical support: catering", module: "safety", kind: "output", target: "95%", on: true, needs: "svc:Catering and canteens" },
+  { id: "z7", kpi: "Client satisfaction score", source: "sectorPack", from: "Non-technical support: consulting", module: "commercial", kind: "output", target: "4.5 of 5", on: true, needs: "svc:Business consulting (HR, finance, legal, B-BBEE)" },
+  { id: "z8", kpi: "Stock count accuracy", source: "sectorPack", from: "Technical support: warehouse and stores", module: "supply", kind: "output", target: "98%", on: true, needs: "svc:Warehouse and stores management" },
+  { id: "z9", kpi: "Parts issued within 2 hours of a request", source: "sectorPack", from: "Technical support: warehouse and stores", module: "supply", kind: "input", target: "95%", on: true, needs: "svc:Warehouse and stores management" },
   { id: "p5", kpi: "Guards on post per shift", source: "supplierContracts", from: "Guarding contract, schedule A", module: "supply", kind: "output", target: "6 every shift", on: false },
 ];
 

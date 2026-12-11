@@ -20,7 +20,8 @@ const M_SERVICES = {
   "Processing and beneficiation": ["Crushing and screening", "Wash plant", "Concentrator", "Smelting"],
   "Logistics and export": ["Road haulage", "Rail loading", "Stockpile management", "Weighbridge"],
   "Rehabilitation and closure": ["Backfilling", "Topsoil and shaping", "Revegetation", "Water treatment"],
-  "Support services": ["Equipment wash bays", "Fuel supply and management", "Lubricants management", "Shutdowns and planned maintenance", "Tyre management", "Plant and equipment hire", "Labour hire", "Personnel transport", "Camp and catering", "Security", "Cleaning and hygiene", "Environmental monitoring"],
+  "Technical support services": ["Haul road construction and maintenance", "Dust suppression", "Water management and pumping", "Equipment wash bays", "Fuel supply and management", "Lubricants management", "Tyre management", "Shutdowns and planned maintenance", "Electrical and instrumentation", "Plant and equipment hire", "Project management", "Technical consulting (engineering, geology, mine planning)", "Surveying and drone mapping", "Laboratory and assay", "Environmental monitoring", "IT and OT support", "Warehouse and stores management"],
+  "Non-technical support services": ["Clinic and occupational health", "Security", "Business consulting (HR, finance, legal, B-BBEE)", "Training and skills development", "Procurement services", "Cleaning and hygiene", "Catering and canteens", "Camp and accommodation", "Laundry", "Personnel transport", "Labour hire", "Waste management and recycling", "Landscaping and grounds"],
 };
 const UG_ONLY = ["Stoping", "Mucking", "Roof and support installation", "Ventilation", "Shaft sinking"];
 const SURFACE_ONLY = ["Load and haul", "Overburden removal", "Dozing and grading", "Box-cut and ramps"];
@@ -31,6 +32,9 @@ const M_EQUIP = {
   Stoping: ["Rock drills", "Scraper winches"], Mucking: ["LHDs", "Underground trucks"], "Roof and support installation": ["Roof bolters"], Ventilation: ["Fans"], "Shaft sinking": ["Winders", "Sinking stages"],
   "Crushing and screening": ["Mobile crushers", "Screens"], "Wash plant": ["Plant"], "Road haulage": ["Side tippers", "Interlinks"], "Rail loading": ["Front-end loaders"], "Stockpile management": ["Front-end loaders", "Dozers"],
   Backfilling: ["Haul trucks", "Dozers"], "Topsoil and shaping": ["Dozers", "Graders"],
+  "Haul road construction and maintenance": ["Graders", "Rollers", "Water bowsers"], "Dust suppression": ["Water bowsers", "Dust suppression units"], "Water management and pumping": ["Pumps", "Pipelines"],
+  "Electrical and instrumentation": ["Cherry pickers", "Test equipment"], "Surveying and drone mapping": ["Drones", "GNSS survey kits"], "Laboratory and assay": ["Lab equipment"], "IT and OT support": ["Network equipment"], "Warehouse and stores management": ["Forklifts", "Racking", "Stores system"],
+  "Clinic and occupational health": ["Clinic equipment", "Ambulances"], "Catering and canteens": ["Kitchens"], "Camp and accommodation": ["Accommodation units"], "Laundry": ["Laundry machines"], "Waste management and recycling": ["Skip trucks", "Compactors"], "Landscaping and grounds": ["Mowers", "Tractors"],
   "Equipment wash bays": ["Wash bays", "High-pressure washers", "Water recycling plant"], "Fuel supply and management": ["Fuel bowsers", "Fuel tanks", "Dispensing units", "Fuel management system"],
   "Lubricants management": ["Lube trucks", "Lube bays"], "Shutdowns and planned maintenance": ["Cranes", "Scaffolding", "Welding plant", "Specialised tooling"], "Tyre management": ["Tyre handlers", "Service trucks"],
   "Plant and equipment hire": ["Hire fleet"], "Personnel transport": ["Buses", "Personnel carriers"], "Camp and catering": ["Kitchens"], "Security": ["Patrol vehicles"], "Environmental monitoring": ["Monitoring stations"],
@@ -43,8 +47,8 @@ const L_EQUIP = { "Bulk haulage": ["Side tippers", "Interlinks"], "Cross-border 
 
 export const SECTOR_LIBRARY = {
   mining: { name: "Mining and minerals", status: "full", levels: [
-    { id: "conditions", label: "Operating conditions", multi: true, options: () => Object.keys(M_COMMODITY) },
-    { id: "commodities", label: "Commodities", multi: true, options: (s) => pick(M_COMMODITY, s.conditions || []) },
+    { id: "conditions", label: "Operating conditions", multi: true, hint: "Where your clients mine. Optional for support services", options: () => Object.keys(M_COMMODITY) },
+    { id: "commodities", label: "Commodities", multi: true, hint: "Optional for support services", options: (s) => pick(M_COMMODITY, (s.conditions || []).length ? s.conditions : Object.keys(M_COMMODITY)) },
     { id: "stages", label: "Value-chain stages", multi: true, whole: "The entire value chain", options: () => Object.keys(M_SERVICES), hint: "Choosing a service below adds its stage" },
     { id: "services", label: "Services you can offer", multi: true, stageKey: "stages",
       groups: (s) => { const ug = (s.conditions || []).includes("Underground"), surf = !(s.conditions || []).length || (s.conditions || []).some((c) => c !== "Underground"); return Object.fromEntries(Object.entries(M_SERVICES).map(([st, list]) => [st, list.filter((x) => (ug || !UG_ONLY.includes(x)) && (surf || !SURFACE_ONLY.includes(x)))])); },
@@ -128,7 +132,7 @@ export const OCEAN_BLUE = [
 export const WASHBAY = [
   { id: "w1", name: "Wash bay services", sector: "mining", role: "Service provider", sites: ["Leeuwfontein Colliery"], contracts: [
     { id: "c1", name: "Leeuwfontein wash bays", client: "Leeuwfontein Coal", site: "Leeuwfontein Colliery", type: "Fixed term", when: "Mar 2025 to Feb 2028", services: ["Equipment wash bays"] },
-  ], sel: { conditions: ["Open cast"], commodities: ["Coal"], stages: ["Support services"], services: ["Equipment wash bays"], equipment: ["Wash bays", "High-pressure washers", "Water recycling plant"] } },
+  ], sel: { conditions: ["Open cast"], commodities: ["Coal"], stages: ["Technical support services"], services: ["Equipment wash bays"], equipment: ["Wash bays", "High-pressure washers", "Water recycling plant"] } },
 ];
 export const SHUTDOWNS = [
   { id: "s1", name: "Shutdown services", sector: "mining", role: "Service provider", sites: ["Secunda smelter", "Rustenburg concentrator", "Kathu sinter plant"], contracts: [
@@ -136,7 +140,7 @@ export const SHUTDOWNS = [
     { id: "c2", name: "Mill shutdown", client: "Client F", site: "Rustenburg concentrator", type: "Project or shutdown", when: "14 to 20 Mar 2027", services: ["Shutdowns and planned maintenance"] },
     { id: "c3", name: "Annual sinter plant shutdown", client: "Client G", site: "Kathu sinter plant", type: "Project or shutdown", when: "May 2027", services: ["Shutdowns and planned maintenance", "Plant and equipment hire"] },
     { id: "c4", name: "Standby call-out", client: "Client F", site: "Rustenburg concentrator", type: "Call-off", when: "All year", services: ["Shutdowns and planned maintenance"] },
-  ], sel: { conditions: ["Open cast", "Underground"], commodities: ["PGMs", "Iron ore", "Chrome"], stages: ["Processing and beneficiation", "Support services"], services: ["Shutdowns and planned maintenance", "Plant and equipment hire"], equipment: ["Cranes", "Scaffolding", "Welding plant", "Specialised tooling", "Hire fleet"] } },
+  ], sel: { conditions: ["Open cast", "Underground"], commodities: ["PGMs", "Iron ore", "Chrome"], stages: ["Processing and beneficiation", "Technical support services"], services: ["Shutdowns and planned maintenance", "Plant and equipment hire"], equipment: ["Cranes", "Scaffolding", "Welding plant", "Specialised tooling", "Hire fleet"] } },
 ];
 export const FUELSERV = [
   { id: "f1", name: "Fuel supply and management", sector: "mining", role: "Supplier", sites: ["Fuel depot, Polokwane", "Mogalakwena", "Sishen", "Kolwezi", "Jwaneng"], contracts: [
@@ -144,7 +148,15 @@ export const FUELSERV = [
     { id: "c2", name: "Sishen diesel supply", client: "Client G", site: "Sishen", type: "Fixed term", when: "2025 to 2028", services: ["Fuel supply and management"] },
     { id: "c3", name: "Kolwezi fuel farm", client: "Client J", site: "Kolwezi", type: "Fixed term", when: "2026 to 2031", services: ["Fuel supply and management"] },
     { id: "c4", name: "Jwaneng diesel and lubes", client: "Client K", site: "Jwaneng", type: "Fixed term", when: "2025 to 2027", services: ["Fuel supply and management", "Lubricants management"] },
-  ], sel: { conditions: ["Open cast", "Underground"], commodities: ["PGMs", "Iron ore", "Copper", "Diamonds"], stages: ["Support services"], services: ["Fuel supply and management", "Lubricants management"], equipment: ["Fuel bowsers", "Fuel tanks", "Dispensing units", "Fuel management system", "Lube trucks"] } },
+  ], sel: { conditions: ["Open cast", "Underground"], commodities: ["PGMs", "Iron ore", "Copper", "Diamonds"], stages: ["Technical support services"], services: ["Fuel supply and management", "Lubricants management"], equipment: ["Fuel bowsers", "Fuel tanks", "Dispensing units", "Fuel management system", "Lube trucks"] } },
+];
+
+export const SITESERV = [
+  { id: "n1", name: "Site services", sector: "mining", role: "Service provider", sites: ["Leeuwfontein Colliery", "Mogalakwena", "Sishen"], contracts: [
+    { id: "c1", name: "Leeuwfontein clinic and security", client: "Leeuwfontein Coal", site: "Leeuwfontein Colliery", type: "Fixed term", when: "2025 to 2028", services: ["Clinic and occupational health", "Security"] },
+    { id: "c2", name: "Mogalakwena canteens and cleaning", client: "Client H", site: "Mogalakwena", type: "Fixed term", when: "2026 to 2029", services: ["Catering and canteens", "Cleaning and hygiene"] },
+    { id: "c3", name: "Sishen HR and B-BBEE advisory", client: "Client G", site: "Sishen", type: "Call-off", when: "As needed", services: ["Business consulting (HR, finance, legal, B-BBEE)"] },
+  ], sel: { conditions: [], commodities: ["Coal", "PGMs", "Iron ore"], stages: ["Non-technical support services"], services: ["Clinic and occupational health", "Security", "Catering and canteens", "Cleaning and hygiene", "Business consulting (HR, finance, legal, B-BBEE)"], equipment: ["Clinic equipment", "Ambulances", "Kitchens", "Patrol vehicles"] } },
 ];
 
 export const KELE = [
@@ -350,6 +362,7 @@ export function SectorSetup({ divisions, setDivisions, onExample, siteInfo, setS
             <option value="wash">Wash bay operator: one contract, one site</option>
             <option value="shut">Shutdown specialist: many short contracts</option>
             <option value="fuel">Fuel supply and management: clients in three countries</option>
+            <option value="site">Site services: clinic, security, canteens and consulting</option>
           </select>
         </label>
       </div>
@@ -366,10 +379,10 @@ export function SectorSetup({ divisions, setDivisions, onExample, siteInfo, setS
 const APPOINTMENTS = [
   ["Chief executive officer, accountable for health and safety", "company", () => true, "Mine Health and Safety Act; Occupational Health and Safety Act"],
   ["Mine manager or contractor's responsible manager", "site", (d) => d.sector === "mining", "Mine Health and Safety Act"],
-  ["Engineer responsible for machinery", "site", (d) => d.sector === "mining" && (d.sel.equipment || []).length > 0, "Mine Health and Safety Act regulations"],
+  ["Engineer responsible for machinery", "site", (d) => d.sector === "mining" && (d.sel.equipment || []).length > 0 && (d.sel.stages || []).some((st) => st !== "Non-technical support services"), "Mine Health and Safety Act regulations"],
   ["Mine overseer or surface supervisor", "site", (d) => d.sector === "mining" && (d.sel.stages || []).some((st) => ["Mine development", "Mining (extraction)"].includes(st)), "Mine Health and Safety Act regulations"],
-  ["Blasting supervisor and licensed shot-firer", "site", (d) => (d.sel.services || []).includes("Blasting"), "Explosives Act; Mine Health and Safety Act"],
-  ["Explosives magazine master", "site", (d) => (d.sel.services || []).includes("Blasting"), "Explosives Act"],
+  ["Blasting supervisor and licensed shot-firer", "site", (d) => (d.sel.services || []).includes("Blasting"), "Explosives Act; Mine Health and Safety Act", "Blasting"],
+  ["Explosives magazine master", "site", (d) => (d.sel.services || []).includes("Blasting"), "Explosives Act", "Blasting"],
   ["Ventilation officer", "site", (d) => (d.sel.conditions || []).includes("Underground"), "Mine Health and Safety Act regulations"],
   ["Rock engineering practitioner", "site", (d) => (d.sel.conditions || []).includes("Underground"), "Mine Health and Safety Act regulations"],
   ["Mine surveyor", "site", (d) => d.sector === "mining" && (d.sel.stages || []).some((st) => ["Mine development", "Mining (extraction)", "Rehabilitation and closure"].includes(st)), "Mine Health and Safety Act regulations"],
@@ -378,9 +391,13 @@ const APPOINTMENTS = [
   ["Crane and lifting equipment inspector", "site", (d) => (d.sel.equipment || []).includes("Cranes"), "Driven Machinery Regulations"],
   ["Operator's responsible person (vehicle operator registration)", "company", (d) => d.sector === "logistics", "National Road Traffic Act"],
   ["Dangerous goods responsible person", "company", (d) => (d.sel.services || []).some((s) => s.includes("dangerous goods") || s === "Fuel supply and management"), "National Road Traffic Act regulations"],
-  ["Fuel installation responsible person (site licence and tank inspections)", "site", (d) => (d.sel.services || []).includes("Fuel supply and management"), "Petroleum Products Act; fire and environmental by-laws"],
-  ["Lifting and rigging supervisor", "site", (d) => (d.sel.services || []).includes("Shutdowns and planned maintenance"), "Driven Machinery Regulations"],
-  ["Wastewater and discharge responsible person", "site", (d) => (d.sel.services || []).includes("Equipment wash bays"), "National Water Act"],
+  ["Fuel installation responsible person (site licence and tank inspections)", "site", (d) => (d.sel.services || []).includes("Fuel supply and management"), "Petroleum Products Act; fire and environmental by-laws", "Fuel supply and management"],
+  ["Lifting and rigging supervisor", "site", (d) => (d.sel.services || []).includes("Shutdowns and planned maintenance"), "Driven Machinery Regulations", "Shutdowns and planned maintenance"],
+  ["Wastewater and discharge responsible person", "site", (d) => (d.sel.services || []).includes("Equipment wash bays"), "National Water Act", "Equipment wash bays"],
+  ["Clinic: registered nurse or doctor in charge", "site", (d) => (d.sel.services || []).includes("Clinic and occupational health"), "Health Professions Act; Nursing Act", "Clinic and occupational health"],
+  ["Registered security provider and site supervisor", "site", (d) => (d.sel.services || []).includes("Security"), "Private Security Industry Regulation Act", "Security"],
+  ["Food premises certificate holder", "site", (d) => (d.sel.services || []).includes("Catering and canteens"), "Foodstuffs regulations, Health Act", "Catering and canteens"],
+  ["Waste transporter and site licence holder", "company", (d) => (d.sel.services || []).includes("Waste management and recycling"), "National Environmental Management: Waste Act"],
   ["Abnormal load permit holder", "company", (d) => (d.sel.services || []).includes("Abnormal load transport"), "National Road Traffic Act"],
   ["Health and safety representatives", "site", () => true, "Mine Health and Safety Act; Occupational Health and Safety Act"],
   ["Occupational medical practitioner", "company", (d) => d.sector === "mining", "Mine Health and Safety Act"],
@@ -394,8 +411,10 @@ const CLIENT_MAKES = { "Mine manager or contractor's responsible manager": "Cont
 export function LegalAppointments({ divisions, siteInfo = {} }) {
   const [names, setNames] = useState(FILLED);
   const rows = [];
-  divisions.forEach((d, i) => APPOINTMENTS.filter((a) => a[2](d)).forEach(([a0, scope, , law]) => {
-    const places = scope === "company" ? ["Company"] : d.sites.length ? d.sites : ["Site not named yet"];
+  divisions.forEach((d, i) => APPOINTMENTS.filter((a) => a[2](d)).forEach(([a0, scope, , law, svc]) => {
+    // A service-driven appointment is only needed where a contract uses that service.
+    const svcSites = svc && (d.contracts || []).length ? [...new Set(d.contracts.filter((c) => c.services.includes(svc)).map((c) => c.site))] : null;
+    const places = scope === "company" ? ["Company"] : svcSites || (d.sites.length ? d.sites : ["Site not named yet"]);
     places.forEach((pl) => {
       const client = scope === "site" && siteInfo[pl]?.owner === "client" ? siteInfo[pl].client || "the client" : null;
       // Our own depot or yard is not a mine unless this division mines or processes there.
