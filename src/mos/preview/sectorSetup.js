@@ -89,6 +89,7 @@ export const ROLES_IN_CHAIN = ["Contractor to the owner", "Owner and operator", 
 
 // Whose site each one is. On a client's mine the client makes the mine's statutory appointments; we appoint ours under them.
 export const SITE_INFO = {
+  "Mine processing plant, Limpopo": { owner: "client", client: "Mine", region: "Limpopo", country: "South Africa" }, "Aggregates quarry, Gauteng": { owner: "client", client: "Quarry owner", region: "Gauteng", country: "South Africa" },
   "District road upgrade, Emalahleni": { owner: "client", client: "Municipality", region: "Mpumalanga", country: "South Africa" }, "Mine access road, Middelburg": { owner: "client", client: "Coal mine", region: "Mpumalanga", country: "South Africa" }, "Plant yard, Witbank": { owner: "client", client: "Plant owner", region: "Mpumalanga", country: "South Africa" },
   "Pit 2, Mpumalanga": { owner: "client", client: "Inyanga Coal", region: "Mpumalanga", country: "South Africa" }, "Pit 5, Limpopo": { owner: "client", client: "Sable Coal", region: "Limpopo", country: "South Africa" },
   "Mine site A": { owner: "client", client: "Client A", region: "Mpumalanga", country: "South Africa" }, "Mine site B": { owner: "client", client: "Client B", region: "Limpopo", country: "South Africa" }, "Exploration camp": { owner: "client", client: "Client C", region: "North West", country: "South Africa" },
@@ -208,6 +209,13 @@ export const CIVILS = [
     { id: "c2", name: "Mine access road", client: "Coal mine", site: "Mine access road, Middelburg", type: "Project or shutdown", when: "Oct 2026 to May 2027", services: ["Earthworks", "Layer works", "Drainage"] },
     { id: "c3", name: "Plant yard terraces", client: "Plant owner", site: "Plant yard, Witbank", type: "Project or shutdown", when: "Nov 2026 to Mar 2027", services: ["Earthworks", "Drainage"] },
   ], sel: { types: ["Civil works", "Roads"], services: ["Earthworks", "Layer works", "Drainage"], equipment: ["Excavators", "ADTs", "Dozers", "Graders", "Rollers", "Water bowsers", "TLBs"] } },
+];
+
+export const PLANT = [
+  { id: "p1", name: "Crushing and screening", sector: "mining", role: "Service provider", sites: ["Mine processing plant, Limpopo", "Aggregates quarry, Gauteng"], contracts: [
+    { id: "c1", name: "Ore crushing contract", client: "Mine", site: "Mine processing plant, Limpopo", type: "Fixed term", when: "2025 to 2029", services: ["Crushing and screening", "Plant maintenance"] },
+    { id: "c2", name: "Quarry crushing contract", client: "Quarry owner", site: "Aggregates quarry, Gauteng", type: "Fixed term", when: "2026 to 2028", services: ["Crushing and screening"] },
+  ], sel: { conditions: ["Open cast"], commodities: ["Iron ore", "Aggregates"], stages: ["Processing and beneficiation"], services: ["Crushing and screening", "Plant maintenance"], equipment: ["Crushers", "Screens", "Conveyors", "Front-end loaders"] } },
 ];
 
 export const KELE = [
@@ -422,6 +430,7 @@ export function SectorSetup({ divisions, setDivisions, onExample, siteInfo, setS
             <option value="fuel">Fuel supply and management: clients in three countries</option>
             <option value="site">Site services: clinic, security, canteens and consulting</option>
             <option value="civils">Earthworks and civils: construction, three projects</option>
+            <option value="plant">Crushing and screening: a mine plant and a quarry</option>
           </select>
         </label>
       </div>

@@ -1,7 +1,7 @@
 /**
  * Sample figures for the example companies other than Ocean Blue and KELE, so every view follows the company in
  * Setup: a wash bay operator, a shutdown specialist, a fuel supplier, a site services company and an earthworks and
- * civils contractor (the first non-mining example). Made-up numbers
+ * civils contractor (the first non-mining example) and a crushing and screening plant. Made-up numbers
  * that behave like the real thing (a wash bay's output is machines washed, a fuel supplier's is litres).
  * KPI format matches REPORT_KPIS: { category: [[KPI, unit, actual, target, "up" | "down", last six months]] }.
  */
@@ -210,11 +210,45 @@ SAMPLE_COS.e1 = {
   }),
 };
 
+// The plant example: crushing and screening. The same model covers a mine's processing plant, a quarry and,
+// later, a factory line: output in tonnes an hour, one line stop that idles several machines at once.
+SAMPLE_COS.p1 = {
+  name: "Crushing and screening", siteShare: { "Mine processing plant, Limpopo": 0.62, "Aggregates quarry, Gauteng": 0.38 }, svcShare: { "Crushing and screening": 0.84, "Plant maintenance": 0.16 },
+  out: { label: "Product tonnes", unit: "kt", note: "Last 4 weeks, thousand tonnes of product to stockpile, by belt scale" },
+  root: "Crushing and screening", levels: ["Company", "Site", "Contract", "Equipment group", "Equipment type", "Asset"],
+  rows: [
+    ["Mine processing plant, Limpopo", "Ore crushing contract", "Crushers", "Primary jaw crusher", "JC-01", 182, 14, 92, 310],
+    ["Mine processing plant, Limpopo", "Ore crushing contract", "Crushers", "Secondary cone crusher", "CC-01", 176, 22, 88, 280],
+    ["Mine processing plant, Limpopo", "Ore crushing contract", "Screens", "Double-deck screen", "SC-01", 174, 9, 95, 60],
+    ["Mine processing plant, Limpopo", "Ore crushing contract", "Conveyors", "Plant conveyors", "CV-03", null, 11, 94, 40],
+    ["Aggregates quarry, Gauteng", "Quarry crushing contract", "Crushers", "Primary jaw crusher", "JC-02", 104, 18, 90, 190],
+    ["Aggregates quarry, Gauteng", "Quarry crushing contract", "Crushers", "Vertical shaft impactor", "VS-01", 61, 26, 85, 150],
+    ["Aggregates quarry, Gauteng", "Quarry crushing contract", "Screens", "Triple-deck screen", "SC-03", 98, 7, 96, 50],
+    ["Aggregates quarry, Gauteng", "Quarry crushing contract", "Front-end loaders", "Cat 980", "FL-02", null, 12, 93, 90],
+  ],
+  svcOf: { "Ore crushing contract": ["Crushing and screening", "Plant maintenance"], "Quarry crushing contract": ["Crushing and screening"] },
+  mix: { finance: [["Revenue by client", [["Mine (ore crushing)", 62], ["Quarry owner (aggregates)", 38]]]], production: [["Product by size", [["Ore minus 12 mm", 58], ["Aggregate 19 mm", 17], ["Aggregate 13 mm", 12], ["Crusher dust", 13]]]] },
+  health: 1,
+  kpis: common({
+    rev: 7.6, revT: 8.2, gp: 22, ebitda: 13, cash: 4.8, debtors: 41, unitCost: ["Cost per tonne crushed", "R", 38, 35], sla: 95, complaints: 1, pipe: 64, won: 2, topClient: 62,
+    spendName: "Spend on liners, screens, belts and power, month", spend: 2.3, lti: 0, trifr: 1.1, obs: 14, hc: 74, turnover: 11, envKpi: ["Power per tonne", "kWh", 3.4, 3.0], appts: 84, expiring: 1,
+    production: {
+      "Delivery": [k("Product tonnes, month", "kt", 795, 840, "up", 8), k("Product in specification", "%", 96.4, 98, "up", 0.3)],
+      "Productivity": [k("Plant throughput", "tph", 612, 650, "up", 4), k("Plant run time", "%", 81, 85, "up", 0.5)],
+      "Quality": [k("Oversize in product", "%", 3.6, 2, "down", 0.2)],
+    },
+    engineering: {
+      "Availability and reliability": [k("Plant availability", "%", 90.8, 93, "up", 0.3), k("Conveyor belt stops, a month", "", 9, 4, "down", 0.6)],
+      "Maintenance": [k("Cone crusher liner life", "h", 610, 700, "up", 8), k("Services done on time", "%", 91, 95, "up", 0.6)],
+    },
+  }),
+};
+
 /** Which sample company the Setup divisions are, if any. */
 export const sampleKey = (divisions) => (divisions.length === 1 && SAMPLE_COS[divisions[0].id] ? divisions[0].id : null);
 
 // Additive measures scale with the share of the business in view; rates and percentages do not.
-const ADDITIVE = new Set(["R m", "kL", "k", "", "t", "k m³", "h"]);
+const ADDITIVE = new Set(["R m", "kL", "k", "", "t", "k m³", "h", "kt"]);
 const scale = (cats, f) => (f === 1 ? cats : Object.fromEntries(Object.entries(cats).map(([c, list]) => [c, list.map((x) => (ADDITIVE.has(x[1]) && x[2] > 3 ? [x[0], x[1], +(x[2] * f).toFixed(1), +(x[3] * f).toFixed(1), x[4], x[5].map((v) => +(v * f).toFixed(1))] : x))])));
 /** The share of the company the header's Where scope covers. */
 export function shareOf(key, sc) {

@@ -467,6 +467,8 @@ export const SETUP = {
     { path: "/mos/setup/teams", label: "Teams and shifts" },
     { path: "/mos/setup/people", label: "People and roles" },
     { path: "/mos/setup/data-sources", label: "Data and history" },
+    { path: "/mos/setup/import", label: "Import and mapping review" },
+    { path: "/mos/setup/capture-fields", label: "Capture fields" },
   ],
 };
 

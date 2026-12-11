@@ -49,6 +49,14 @@ export const DOWNTIME_EVENTS = [
     segments: [["06:00", "14:00", "Planned service window", "Engineering"], ["14:00", "17:00", "Overrun", "Engineering"]],
   },
   {
+    id: "DT-2038", asset: "HT-05", what: "Cat 777G haul truck, Pit 5", kind: "Operating delay", stopped: "10 Dec 02:10", status: "restored",
+    technical: "Not a technical stop", operating: "Waited for the dozer to clear a spill on the Pit 5 ramp",
+    blocker: "None", owner: "Closed", wo: "Not needed", eta: "Restored 10 Dec 03:40",
+    contract: "Ours: no client relief", tech: 0, op: 1.5,
+    capture: "Captured offline on tablet T-19 at 02:12 (no signal in Pit 5); synced at 06:05. Event time and capture time are kept apart.",
+    segments: [["02:10", "03:40", "Waiting for the ramp to be cleared", "Production"]],
+  },
+  {
     id: "DT-2036", asset: "Weighbridge", what: "Client weighbridge, Pit 2", kind: "Operating delay", stopped: "9 Dec 13:00", status: "restored",
     technical: "Not our asset", operating: "Loads held for 4 hours; 6 trucks queued, then re-routed (9 truck-hours)",
     blocker: "None", owner: "Closed", wo: "Not needed", eta: "Restored 9 Dec 17:00",
@@ -62,6 +70,8 @@ export function DowntimeRegister({ role }) {
   const [pick, setPick] = useState(events[0].id);
   const [show, setShow] = useState("open");
   const [form, setForm] = useState(null);
+  const [fix, setFix] = useState(null);
+  const [fixForm, setFixForm] = useState(null);
   const ev = events.find((e) => e.id === pick) || events[0];
   const rows = events.filter((e) => show === "all" || e.status === show);
   const open = events.filter((e) => e.status === "open");
@@ -120,6 +130,16 @@ export function DowntimeRegister({ role }) {
           {ev.overrun && <div style={{ fontSize: 12, color: T.warn, marginTop: 6 }}>{ev.overrun}</div>}
           <div style={{ fontSize: 12, fontWeight: 800, color: T.ink, margin: "10px 0 4px", display: "flex", gap: 5, alignItems: "center" }}><Clock size={13} aria-hidden="true" /> Time segments, no overlaps</div>
           {ev.segments.map(([a, b, what, who]) => <div key={a + what} style={{ display: "grid", gridTemplateColumns: "92px 1fr auto", gap: 6, fontSize: 12, padding: "3px 0" }}><span style={{ color: T.muted }}>{a} to {b}</span><span style={{ color: T.ink }}>{what}</span><Pill>{who}</Pill></div>)}
+          {ev.capture && <div style={{ marginTop: 8, fontSize: 12, color: T.ink, background: T.cream, borderRadius: 8, padding: "6px 8px" }}>{ev.capture}</div>}
+          {(ev.revisions || []).length > 0 && <div style={{ marginTop: 8, fontSize: 12 }}><strong>Corrections</strong>{ev.revisions.map((r) => <div key={r} style={{ color: T.body }}>{r}</div>)}<div style={{ color: T.muted }}>The original record is kept; reports built on it show which version they used.</div></div>}
+          {fix === ev.id ? (
+            <div style={{ display: "grid", gap: 6, marginTop: 8, background: T.cream, borderRadius: 8, padding: 8 }}>
+              <select aria-label="Field to correct" value={fixForm?.field || "Stop time"} onChange={(e) => setFixForm({ ...(fixForm || {}), field: e.target.value })} style={fld}>{["Stop time", "Effect on the work", "Cause"].map((x) => <option key={x}>{x}</option>)}</select>
+              <input aria-label="Corrected value" placeholder="Corrected value" value={fixForm?.value || ""} onChange={(e) => setFixForm({ ...(fixForm || {}), value: e.target.value })} style={fld} />
+              <input aria-label="Reason" placeholder="Reason" value={fixForm?.reason || ""} onChange={(e) => setFixForm({ ...(fixForm || {}), reason: e.target.value })} style={fld} />
+              <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}><button style={btn} onClick={() => { setFix(null); setFixForm(null); }}>Cancel</button><button style={dark} onClick={() => { if (!fixForm?.value || !fixForm?.reason) return; const n = (ev.revisions || []).length + 2; setEvents(events.map((x) => (x.id === ev.id ? { ...x, revisions: [...(x.revisions || []), `Version ${n}: ${form.field || "Stop time"} changed to "${form.value}". ${form.reason}. By ${eng ? "Engineering" : "the shift supervisor"}, just now.`] } : x))); setFix(null); setFixForm(null); }}>Save correction</button></div>
+            </div>
+          ) : <button style={{ ...btn, marginTop: 8 }} onClick={() => { setFix(ev.id); setFixForm({ field: "Stop time", value: "", reason: "" }); }}>Correct this record</button>}
           {ev.missing && <div style={{ marginTop: 8, fontSize: 12, color: T.ink, background: T.badSoft, borderRadius: 8, padding: "6px 8px" }}><strong>Still to capture:</strong> {ev.missing.join(", ")}. The interval counts as unclassified until then.</div>}
           {eng && ev.status === "open" && <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
             <button style={btn} onClick={() => setEvents(events.map((x) => (x.id === ev.id ? { ...x, technical: x.technical.startsWith("Unknown") ? "Triaged: cause being confirmed" : x.technical, missing: x.missing ? x.missing.filter((m) => m !== "Cause") : x.missing } : x)))}>Record triage</button>
@@ -288,6 +308,46 @@ export function ConstructionWork() {
           <thead><tr>{["Certificate", "Contract", "Period", "Certified", "Retention (10%)", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
           <tbody>{CERTS.map((r) => <tr key={r[0]}><td style={{ ...td, color: T.ink, fontWeight: 700 }}>{r[0]}</td><td style={td}>{r[1]}</td><td style={td}>{r[2]}</td><td style={td}>R{r[3].toFixed(1)}m</td><td style={td}>R{r[4].toFixed(2)}m</td><td style={{ ...td, fontSize: 12 }}>{r[5]}</td></tr>)}</tbody>
         </table>
+      </Card>
+    </div>
+  );
+}
+
+// ─── Plant example: one line, one stop that idles several machines ───────────
+const PLANT_HOURS = [["06:00", 640], ["07:00", 655], ["08:00", 290], ["09:00", 648], ["10:00", 470], ["11:00", 662], ["12:00", 651], ["13:00", 644]];
+const PLANT_STOPS = [
+  ["07:40 to 08:25", "CV-03 belt torn at the transfer chute", "Line stop", "45 min", "CV-03: 0.75 h technical. JC-01, CC-01, SC-01 idle: 0.75 h each, operating loss", "Engineering"],
+  ["10:10 to 10:40", "Cone crusher CC-01 choked: wet feed", "Reduced rate, not a stop", "30 min at about 70%", "No machine down; lost tonnes counted against throughput", "Production"],
+];
+
+export function PlantRun() {
+  const target = 650;
+  const tonnes = PLANT_HOURS.reduce((n, h) => n + h[1], 0);
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <Banner title="Plant run, mine processing plant, day shift" sub="Crushing and screening: tonnes an hour by belt scale; one line stop counted once, each idle machine's hours counted apart" icon="gauge" />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>
+        <StatCard color={P.teal} label="Product to stockpile so far" value={`${(tonnes / 1000).toFixed(2)} kt`} unit={`plan ${(target * PLANT_HOURS.length / 1000).toFixed(2)} kt by 14:00`} good={false} />
+        <StatCard color={P.copper} label="Line interruptions" value="45 min" unit="1 stop, counted once" good={false} />
+        <StatCard color={P.wine} label="Machine-hours lost" value="3.0 h" unit="CV-03 down 0.75 h; 3 machines idle 0.75 h each" good={false} />
+        <StatCard color={P.sage} label="Oversize in product" value="3.6%" unit="12:00 sample, target 2%" good={false} />
+      </div>
+      <Card title="Tonnes an hour" aside={`Target ${target} tph`}>
+        <div style={{ display: "grid", gap: 4 }}>{PLANT_HOURS.map(([h, t]) => (
+          <div key={h} style={{ display: "grid", gridTemplateColumns: "50px 1fr 60px", gap: 8, alignItems: "center", fontSize: 12 }}>
+            <span style={{ color: T.muted }}>{h}</span>
+            <div style={{ height: 12, background: "#F0F0F0", borderRadius: 6, position: "relative" }}><div style={{ width: `${(t / 700) * 100}%`, height: 12, borderRadius: 6, background: t >= target * 0.97 ? T.good : T.warn }} /><span style={{ position: "absolute", left: `${(target / 700) * 100}%`, top: -2, height: 16, width: 2, background: T.ink }} /></div>
+            <strong style={{ color: T.ink, textAlign: "right" }}>{t}</strong>
+          </div>
+        ))}</div>
+      </Card>
+      <Card title="Stops and slowdowns" aside="Same downtime register as every other operation">
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 860 }}>
+            <thead><tr>{["When", "What happened", "Kind", "Line lost", "Machine hours", "Owner"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+            <tbody>{PLANT_STOPS.map((r) => <tr key={r[0]}>{r.map((c, j) => <td key={j} style={{ ...td, fontSize: j === 4 ? 12 : 13, color: j === 1 ? T.ink : T.body, fontWeight: j === 1 ? 700 : 400 }}>{c}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
       </Card>
     </div>
   );
