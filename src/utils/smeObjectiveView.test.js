@@ -16,23 +16,21 @@ const menu = [
   { id: "documents" },
   {
     id: "applications",
-    route: "/applications",
+    route: "/requests",
     subItems: [
-      { id: "products-services", route: "/applications/products-services" },
-      { id: "funding-programs", route: "/applications/funding" },
-      { id: "advisors", route: "/applications/advisors" },
-      { id: "interns", route: "/applications/interns" },
+      { id: "products-services", route: "/requests/products-services" },
+      { id: "advisors", route: "/requests/advisors" },
+      { id: "interns", route: "/requests/interns" },
     ],
   },
   {
     id: "matches",
+    route: "/opportunities",
     subItems: [
-      { id: "customer-matches" },
-      { id: "supplier-matches" },
-      { id: "funder-matches" },
-      { id: "support-matches" },
-      { id: "advisor-matches" },
-      { id: "intern-matches" },
+      { id: "customer-matches", route: "/opportunities/customers" },
+      { id: "tender-matches", route: "/opportunities/tenders" },
+      { id: "funding-programs", route: "/opportunities/funding" },
+      { id: "support-matches", route: "/opportunities/support" },
     ],
   },
   { id: "growth-tools", subItems: [{ id: "raps", subItems: [{ id: "raps-actions" }] }] },
@@ -148,17 +146,18 @@ describe("SME objective views", () => {
       "products-services",
     ])
     expect(customerItems.find(({ id }) => id === "applications").route).toBe(
-      "/applications/products-services"
+      "/requests/products-services"
     )
 
     const fundingItems = filterMenuForObjective(menu, "funding")
-    expect(fundingItems.find(({ id }) => id === "applications").route).toBe(
-      "/applications/funding"
-    )
+    expect(fundingItems.find(({ id }) => id === "matches").subItems.map(({ id }) => id)).toEqual([
+      "funding-programs",
+    ])
 
+    // Supplier matches are a tab inside the products and services request page.
     const supplierItems = filterMenuForObjective(menu, "find-suppliers")
-    expect(supplierItems.find(({ id }) => id === "matches").subItems.map(({ id }) => id)).toEqual([
-      "supplier-matches",
+    expect(supplierItems.find(({ id }) => id === "applications").subItems.map(({ id }) => id)).toEqual([
+      "products-services",
     ])
 
     expect(filterMenuForObjective(menu, "sell-b2b").map(({ id }) => id)).not.toContain(
@@ -178,6 +177,9 @@ describe("SME objective views", () => {
     expect(isApplicationAllowedForObjective("find-advisor", "/applications/advisory")).toBe(true)
     expect(isApplicationAllowedForObjective("find-advisor", "/applications/intern")).toBe(false)
     expect(isApplicationAllowedForObjective("", "/applications/funding")).toBe(true)
+    expect(isApplicationAllowedForObjective("funding", "/opportunities/funding")).toBe(true)
+    expect(isApplicationAllowedForObjective("funding", "/requests/products-services")).toBe(false)
+    expect(isApplicationAllowedForObjective("find-suppliers", "/requests/products-services")).toBe(true)
   })
 
   test("keeps the existing credibility helper aligned with the general filter", () => {

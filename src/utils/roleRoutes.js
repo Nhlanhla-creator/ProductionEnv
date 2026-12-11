@@ -184,6 +184,8 @@ const PORTAL_TESTS = [
       p === "/settings" ||
       p === "/my-documents" ||
       p === "/documents" ||
+      p.startsWith("/requests") ||
+      p.startsWith("/opportunities") ||
       p === "/customer-matches" ||
       p === "/supplier-matches" ||
       p === "/funding-matches" ||
