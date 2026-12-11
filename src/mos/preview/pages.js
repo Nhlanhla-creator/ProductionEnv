@@ -40,6 +40,7 @@ import { FnShow } from "./fnView";
 import { DocumentsPage } from "./vault";
 import { DowntimeRegister, ContractCases, ProductionDemand, EngineeringCapacity, MaintenanceWindows, ConstructionWork, PlantRun } from "./opsMos";
 import { KpiTrace, DailyRapRoom, Reconciliation, AsAtReplay, ActionAcrossMeetings } from "./acceptance";
+import { HaulageReplay, HaulageRecon } from "./haulage";
 import KpiSetupPage from "./kpiSetup";
 import { MeetingsSetupPage, BenchmarksPage, ASSET_FUNCTIONS } from "./setup";
 import { ActionsPage } from "./actions";
@@ -313,7 +314,7 @@ export function RiskPage({ mod, go }) {
 export function ForecastPage({ mod, go }) {
   const year = FORECAST.reduce((a, r) => ({ c: a.c + r.contract, f: a.f + r.forecast }), { c: 0, f: 0 });
   const reg = useKpiSource().sc.register;
-  const civ = reg === "e1" || reg === "p1";
+  const civ = reg === "e1" || reg === "p1" || reg === "h1";
   const ops = (!mod || ["production", "engineering", "finance"].includes(mod.id)) && !civ;
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -368,7 +369,7 @@ function LinkedDrivers({ title, sub, children }) {
 
 export function PlanPage({ mod, go }) {
   const reg = useKpiSource().sc.register;
-  const civ = reg === "e1" || reg === "p1";
+  const civ = reg === "e1" || reg === "p1" || reg === "h1";
   const ops = (!mod || ["production", "engineering"].includes(mod.id)) && !civ;
   const cell = { running: [T.goodSoft, T.good, "Running"], down: [T.badSoft, T.bad, "In workshop"], gap: [T.warnSoft, T.warn, "No operator"], service: ["#EEEEEE", T.shale, "Service booked"] };
   return (
@@ -424,7 +425,7 @@ export function PlanPage({ mod, go }) {
 export function ExecutePage({ mod, go }) {
   const colors = { productive: T.good, operational: "#8D6E63", engineering: T.bad, standby: "#D0D0D0" };
   const reg = useKpiSource().sc.register;
-  const civ = reg === "e1" || reg === "p1";
+  const civ = reg === "e1" || reg === "p1" || reg === "h1";
   const ops = (!mod || ["production", "engineering"].includes(mod.id)) && !civ;
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -447,6 +448,7 @@ export function ExecutePage({ mod, go }) {
       {mod?.id === "it" && <ShiftDataAndRooms />}
       {mod?.id === "production" && reg === "e1" && <ConstructionWork />}
       {mod?.id === "production" && reg === "p1" && <PlantRun />}
+      {mod?.id === "production" && reg === "h1" && <HaulageReplay />}
       {["production", "engineering"].includes(mod?.id) && !civ && <DowntimeRegister role={mod.id} />}
       {mod?.id === "production" && !civ && <ContractCases />}
       {mod?.id === "finance" && !civ && <ContractCases readOnly who="Finance" />}
@@ -566,6 +568,7 @@ function ReviewMeetings({ mod, go }) {
 }
 
 export function ReportPage({ mod, go }) {
+  const repReg = useKpiSource().sc.register;
   const [period, setPeriod] = usePeriod();
   const cmp = compareLabel(period.compare);
   let running = 0;
@@ -585,7 +588,8 @@ export function ReportPage({ mod, go }) {
       {mod?.id === "supply" && <SupplyViewChips />}
       <PeriodBar period={period} onChange={setPeriod} />
       <ExportBar />
-      {(!mod || mod.id === "production") && <Reconciliation />}
+      {(!mod || mod.id === "production") && repReg === "ob" && <Reconciliation />}
+      {(!mod || mod.id === "production") && repReg === "h1" && <HaulageRecon />}
       <ReportDashboards mod={mod} company={<>
       <Banner title="Company dashboard" sub="Tonnes, margin, downtime and the margin bridge" icon="grid" />
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 16 }}>

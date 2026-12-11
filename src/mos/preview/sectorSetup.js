@@ -89,6 +89,7 @@ export const ROLES_IN_CHAIN = ["Contractor to the owner", "Owner and operator", 
 
 // Whose site each one is. On a client's mine the client makes the mine's statutory appointments; we appoint ours under them.
 export const SITE_INFO = {
+  "Mine to rail siding route": { owner: "client", client: "Mine", region: "Limpopo", country: "South Africa" },
   "Mine processing plant, Limpopo": { owner: "client", client: "Mine", region: "Limpopo", country: "South Africa" }, "Aggregates quarry, Gauteng": { owner: "client", client: "Quarry owner", region: "Gauteng", country: "South Africa" },
   "District road upgrade, Emalahleni": { owner: "client", client: "Municipality", region: "Mpumalanga", country: "South Africa" }, "Mine access road, Middelburg": { owner: "client", client: "Coal mine", region: "Mpumalanga", country: "South Africa" }, "Plant yard, Witbank": { owner: "client", client: "Plant owner", region: "Mpumalanga", country: "South Africa" },
   "Pit 2, Mpumalanga": { owner: "client", client: "Inyanga Coal", region: "Mpumalanga", country: "South Africa" }, "Pit 5, Limpopo": { owner: "client", client: "Sable Coal", region: "Limpopo", country: "South Africa" },
@@ -216,6 +217,12 @@ export const PLANT = [
     { id: "c1", name: "Ore crushing contract", client: "Mine", site: "Mine processing plant, Limpopo", type: "Fixed term", when: "2025 to 2029", services: ["Crushing and screening", "Plant maintenance"] },
     { id: "c2", name: "Quarry crushing contract", client: "Quarry owner", site: "Aggregates quarry, Gauteng", type: "Fixed term", when: "2026 to 2028", services: ["Crushing and screening"] },
   ], sel: { conditions: ["Open cast"], commodities: ["Iron ore", "Aggregates"], stages: ["Processing and beneficiation"], services: ["Crushing and screening", "Plant maintenance"], equipment: ["Crushers", "Screens", "Conveyors", "Front-end loaders"] } },
+];
+
+export const HAULAGE = [
+  { id: "h1", name: "Haulage (made-up data)", sector: "logistics", role: "Contractor to the owner", sites: ["Mine to rail siding route"], contracts: [
+    { id: "c1", name: "Ore haulage contract", client: "Mine", site: "Mine to rail siding route", type: "Fixed term", when: "2025 to 2027", services: ["Bulk haulage"] },
+  ], sel: { modes: ["Road freight"], cargo: ["Bulk minerals"], services: ["Bulk haulage"], equipment: ["Side tippers", "Interlinks"] } },
 ];
 
 export const KELE = [
@@ -431,6 +438,7 @@ export function SectorSetup({ divisions, setDivisions, onExample, siteInfo, setS
             <option value="site">Site services: clinic, security, canteens and consulting</option>
             <option value="civils">Earthworks and civils: construction, three projects</option>
             <option value="plant">Crushing and screening: a mine plant and a quarry</option>
+            <option value="haul">Haulage replay: made-up data in a client's tally layout</option>
           </select>
         </label>
       </div>

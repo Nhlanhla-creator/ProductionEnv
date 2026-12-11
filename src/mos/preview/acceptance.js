@@ -13,6 +13,8 @@
 import React, { useState } from "react";
 import { Upload, CircleCheck, CircleHelp, Ban, Monitor, Clock, Eye, Gavel, History, ArrowRight } from "lucide-react";
 import { T, Card, Pill, StatCard, Banner, PALETTE as P, th, td, tint } from "./ui";
+import { useKpiSource } from "./report";
+import { HAULAGE_MAPPING } from "./haulage";
 
 const btn = { display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
 const dark = { ...btn, background: T.shale, color: "#fff", border: `1px solid ${T.shale}` };
@@ -36,8 +38,14 @@ const MAPPING = [
 ];
 
 export function ImportReview() {
-  const [rows, setRows] = useState(MAPPING.map((r) => ({ src: r[0], col: r[1], sample: r[2], to: r[3], unit: r[4], status: r[5], q: r[6], opts: r[7], answer: "" })));
-  const [scope, setScope] = useState("Ocean Blue: Pit 2, Inyanga load and haul");
+  const haul = useKpiSource().sc.register === "h1";
+  return <ImportReviewFor key={haul ? "h1" : "ob"} haul={haul} />;
+}
+
+function ImportReviewFor({ haul }) {
+  const [rows, setRows] = useState((haul ? HAULAGE_MAPPING : MAPPING).map((r) => ({ src: r[0], col: r[1], sample: r[2], to: r[3], unit: r[4], status: r[5], q: r[6], opts: r[7], answer: "" })));
+  const scopes = haul ? ["Haulage (made-up data): Mine to rail siding route, Ore haulage contract"] : ["Ocean Blue: Pit 2, Inyanga load and haul", "Ocean Blue: Pit 5, Sable trial", "Ocean Blue: all sites"];
+  const [scope, setScope] = useState(scopes[0]);
   const [published, setPublished] = useState(false);
   const open = rows.filter((r) => r.status === "ask" && !r.answer).length;
   const set = (i, answer) => setRows(rows.map((r, j) => (j === i ? { ...r, answer } : r)));
@@ -46,10 +54,10 @@ export function ImportReview() {
     <div style={{ display: "grid", gap: 16 }}>
       <Banner title="Import and mapping review" sub="AI reads your tally workbook and RAP pack and proposes where each column goes. You check it before anything is published." icon="list" />
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", background: "#fff", border: `1px solid ${T.line}`, borderRadius: 12, padding: "10px 12px" }}>
-        <Upload size={16} aria-hidden="true" /><strong style={{ fontSize: 13 }}>Tally workbook.xlsx and RAP pack, week 49.pdf</strong>
-        <span style={{ fontSize: 12, color: T.muted }}>Read 11 Dec 08:12. 4 sheets, 12 months of history.</span>
+        <Upload size={16} aria-hidden="true" /><strong style={{ fontSize: 13 }}>{haul ? "Haulage replay workbook (made-up).xlsx" : "Tally workbook.xlsx and RAP pack, week 49.pdf"}</strong>
+        <span style={{ fontSize: 12, color: T.muted }}>{haul ? "Read 11 Dec 15:40. 5 sheets: daily tally, weekly report, monthly invoice, weekly RAP pack, read me." : "Read 11 Dec 08:12. 4 sheets, 12 months of history."}</span>
         <span style={{ flex: 1 }} />
-        <label style={{ fontSize: 12, fontWeight: 700, color: T.muted }}>Lands in <select aria-label="Lands in" value={scope} onChange={(e) => setScope(e.target.value)} style={fld}>{["Ocean Blue: Pit 2, Inyanga load and haul", "Ocean Blue: Pit 5, Sable trial", "Ocean Blue: all sites"].map((s) => <option key={s}>{s}</option>)}</select></label>
+        <label style={{ fontSize: 12, fontWeight: 700, color: T.muted }}>Lands in <select aria-label="Lands in" value={scope} onChange={(e) => setScope(e.target.value)} style={fld}>{scopes.map((s) => <option key={s}>{s}</option>)}</select></label>
       </div>
       <Card title="Proposed mapping" aside={`${rows.length} columns. ${open} need your answer before publishing.`}>
         <div style={{ overflowX: "auto" }}>
@@ -74,11 +82,11 @@ export function ImportReview() {
       </Card>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         {published
-          ? <Pill color={T.good} bg={T.goodSoft}>Published to {scope}: 12 months of loads, payloads and targets</Pill>
+          ? <Pill color={T.good} bg={T.goodSoft}>Published to {scope}: {haul ? "November tickets, targets, the invoice and 6 open actions" : "12 months of loads, payloads and targets"}</Pill>
           : <button style={{ ...dark, opacity: open ? 0.5 : 1 }} disabled={open > 0} onClick={() => setPublished(true)}>Publish the mapping</button>}
         {!published && open > 0 && <span style={{ fontSize: 12, color: T.bad }}>Answer the {open} open {open === 1 ? "question" : "questions"} first.</span>}
       </div>
-      <div style={{ fontSize: 12, color: T.muted }}>A client's own workbook is read in a private session and never stored on the demo site. This example uses Ocean Blue sample figures in the same layout.</div>
+      <div style={{ fontSize: 12, color: T.muted }}>A client's own workbook is read in a private session and never stored on the demo site. {haul ? "This replay uses made-up figures in a client's layout." : "This example uses Ocean Blue sample figures in the same layout."}</div>
     </div>
   );
 }
