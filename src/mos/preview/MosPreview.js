@@ -78,10 +78,10 @@ function AskBar({ path, mod }) {
           style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#fff", fontSize: 14 }} />
         <button type="submit" aria-label="Ask" style={{ border: "none", background: T.hivis, color: T.ink, borderRadius: 8, padding: "5px 10px", cursor: "pointer", display: "inline-flex" }}><Search size={15} aria-hidden="true" /></button>
       </form>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
-        <span style={{ fontSize: 12, color: "#BCAAA4", alignSelf: "center" }}>Try:</span>
+      <div style={{ display: "flex", flexWrap: "nowrap", gap: 6, marginTop: 8, overflowX: "auto", scrollbarWidth: "none", width: "max-content", maxWidth: "calc(100vw - 120px)" }}>
+        <span style={{ fontSize: 12, color: "#A1887F", alignSelf: "center", flexShrink: 0 }}>Try</span>
         {examples.map((x) => (
-          <button key={x} type="button" onClick={() => { setQ(x); setShown(true); }} style={{ border: "1px solid rgba(255,255,255,0.22)", background: "rgba(255,255,255,0.06)", color: "#EFEBE9", borderRadius: 999, padding: "4px 10px", fontSize: 12, cursor: "pointer" }}>{x}</button>
+          <button key={x} type="button" onClick={() => { setQ(x); setShown(true); }} style={{ flexShrink: 0, whiteSpace: "nowrap", border: "none", background: "transparent", color: "#D7CCC8", borderRadius: 999, padding: "3px 8px", fontSize: 12, cursor: "pointer", textDecoration: "underline", textDecorationColor: "rgba(215,204,200,0.35)", textUnderlineOffset: 3 }}>{x}</button>
         ))}
       </div>
       {shown && (
@@ -98,38 +98,42 @@ function Header({ pilot, mod, pickModule, path, scope, setScope }) {
   const { structure } = useSetup();
   return (
     <header style={{ position: "relative", overflow: "hidden", borderRadius: 16, background: `linear-gradient(135deg, ${T.shale} 0%, ${T.shale2} 100%)`, color: "#fff", padding: "22px 24px 18px", marginBottom: 14 }}>
-      <div style={{ position: "absolute", right: 0, bottom: 0, width: "46%", maxWidth: 520, opacity: 0.5, pointerEvents: "none" }}><PitIllustration /></div>
+      <div style={{ position: "absolute", right: 0, top: 30, width: "40%", maxWidth: 460, opacity: 0.35, pointerEvents: "none" }}><PitIllustration /></div>
       <div style={{ position: "relative", display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <span style={{ width: 38, height: 38, borderRadius: 10, background: T.hivis, display: "grid", placeItems: "center" }}><Icon name="gauge" size={21} color={T.ink} /></span>
             <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: -0.4 }}>Growth Suite</h1>
           </div>
-          <div style={{ fontSize: 14, color: "#E0E0E0", marginTop: 8 }}>{pilot || COMPANY.name}, {COMPANY.site}</div>
-          <div style={{ fontSize: 12, color: "#BDBDBD", marginTop: 2 }}>{COMPANY.week}. {COMPANY.shifts}.</div>
+          <div style={{ fontSize: 15, fontWeight: 600, color: "#EFEBE9", marginTop: 10 }}>{pilot || COMPANY.name}, {COMPANY.site}</div>
+          <div style={{ fontSize: 12, color: "#A1887F", marginTop: 3 }}>{COMPANY.week}. {COMPANY.shifts}.</div>
         </div>
-        <div style={{ fontSize: 12, color: T.ink, background: T.hivis, borderRadius: 999, padding: "5px 12px", fontWeight: 700, alignSelf: "flex-start" }}>
+        <div style={{ fontSize: 11, color: "#D7CCC8", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 999, padding: "4px 10px", fontWeight: 600, alignSelf: "flex-start" }}>
           Preview with sample data. Nothing saves yet.
         </div>
       </div>
       <AskBar key={path + (mod ? mod.id : "")} path={path} mod={mod} />
-      {structure !== "single" && (
-        <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 8, marginTop: 16 }}>
-          <label htmlFor="mos-where" style={{ fontSize: 12, fontWeight: 700, color: "#D7CCC8" }}>Where</label>
-          <select id="mos-where" value={scope} onChange={(e) => setScope(e.target.value)} style={{ background: scope === "all" ? "rgba(255,255,255,0.12)" : SCOPES.find((x) => x.id === scope).color, color: "#fff", border: `1px solid ${scope === "all" ? "rgba(255,255,255,0.3)" : "#fff"}`, borderRadius: 9, padding: "6px 10px", fontSize: 13, fontWeight: 700 }}>
-            {SCOPES.map((x) => <option key={x.id} value={x.id} style={{ color: "#fff", background: x.color, fontWeight: 700 }}>{x.label}</option>)}
-          </select>
-          <span style={{ display: "flex", gap: 4 }} aria-label="Site colours">
-            {SCOPES.filter((x) => x.id !== "all").map((x) => <button key={x.id} title={x.label} aria-label={`Show ${x.label}`} onClick={() => setScope(x.id)} style={{ width: 16, height: 16, borderRadius: 8, background: x.color, border: scope === x.id ? "2px solid #fff" : "2px solid rgba(255,255,255,0.25)", cursor: "pointer", padding: 0 }} />)}
-          </span>
-          <span style={{ fontSize: 12, color: "#D7CCC8" }}>Who</span>
+      <div style={{ position: "relative", margin: "20px -24px -18px", padding: "14px 24px 16px", background: "rgba(0,0,0,0.24)", borderTop: "1px solid rgba(255,255,255,0.08)", display: "grid", gap: 12 }}>
+        {structure !== "single" && (
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <label htmlFor="mos-where" style={{ fontSize: 12, fontWeight: 600, color: "#A1887F", width: 64 }}>Site</label>
+            <select id="mos-where" value={scope} onChange={(e) => setScope(e.target.value)} style={{ background: scope === "all" ? "rgba(255,255,255,0.1)" : SCOPES.find((x) => x.id === scope).color, color: "#fff", border: `1px solid ${scope === "all" ? "rgba(255,255,255,0.25)" : "#fff"}`, borderRadius: 9, padding: "6px 10px", fontSize: 13, fontWeight: 700 }}>
+              {SCOPES.map((x) => <option key={x.id} value={x.id} style={{ color: "#fff", background: x.color, fontWeight: 700 }}>{x.label}</option>)}
+            </select>
+            <span style={{ display: "flex", gap: 5 }} aria-label="Site colours">
+              {SCOPES.map((x) => <button key={x.id} title={x.label} aria-label={`Show ${x.label}`} onClick={() => setScope(x.id)} style={{ width: 16, height: 16, borderRadius: 8, background: x.color, border: scope === x.id ? "2px solid #fff" : "2px solid rgba(255,255,255,0.2)", cursor: "pointer", padding: 0 }} />)}
+            </span>
+          </div>
+        )}
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: "#A1887F", width: 64, flexShrink: 0 }}>Function</span>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} role="tablist" aria-label="Function">
+            <ViewChip active={!mod} onClick={() => pickModule(null)} label="Whole company" iconEl={<LayoutGrid size={14} aria-hidden="true" />} />
+            {MODULES.map((m) => (
+              <ViewChip key={m.id} active={mod?.id === m.id} onClick={() => pickModule(m.id)} label={m.short || m.label} iconEl={<Icon name={m.icon} size={14} />} dot={m.color} />
+            ))}
+          </div>
         </div>
-      )}
-      <div style={{ position: "relative", display: "flex", gap: 6, flexWrap: "wrap", marginTop: structure !== "single" ? 8 : 16 }} role="tablist" aria-label="View">
-        <ViewChip active={!mod} onClick={() => pickModule(null)} label="Whole company" iconEl={<LayoutGrid size={14} aria-hidden="true" />} />
-        {MODULES.map((m) => (
-          <ViewChip key={m.id} active={mod?.id === m.id} onClick={() => pickModule(m.id)} label={m.short || m.label} iconEl={<Icon name={m.icon} size={14} />} dot={m.color} />
-        ))}
       </div>
     </header>
   );

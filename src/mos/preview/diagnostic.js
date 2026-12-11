@@ -9,6 +9,7 @@ import { Plus, X, Pencil, Check, Search, Wrench, Lightbulb } from "lucide-react"
 import { T, Card, Pill, Icon, ViewSwitch, KpiCard, tint, rands } from "./ui";
 import { MODULES, moduleById, HEALTH_CATS, HEALTH_PEERS, KPIS, DIAGNOSTIC } from "./data";
 import BaselinePage from "./baseline";
+import { MaturityCurve } from "./maturity";
 
 // Sample write-ups per function. [gaps, what went wrong, what we can do, evidence, confidence, status]
 export const FINDINGS = {
@@ -157,8 +158,9 @@ export default function DiagnosticPage({ mod, go }) {
   const current = mod ? mod.id : pick;
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <ViewSwitch views={[{ id: "report", label: "Diagnostic report" }, { id: "functions", label: "Deep dive by function" }]} active={view} onPick={setView} />
+      <ViewSwitch views={[{ id: "report", label: "Diagnostic report" }, { id: "maturity", label: "Maturity curve" }, { id: "functions", label: "Deep dive by function" }]} active={view} onPick={setView} />
       {view === "report" && <BaselinePage mod={mod} go={go} />}
+      {view === "maturity" && <MaturityCurve mod={mod} />}
       {view === "functions" && (
         <div style={{ display: "grid", gridTemplateColumns: mod ? "minmax(0, 1fr)" : "220px minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
           {!mod && (

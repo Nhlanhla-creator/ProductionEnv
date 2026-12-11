@@ -9,6 +9,8 @@ import { T, Card, Pill, Icon, StatusDot, STATUS, Banner, tint, th, td } from "./
 import { MODULES, moduleById, FUNCTION_STRATEGY, TIERS } from "./data";
 import { REPORT_KPIS, PLAN_KPIS, isPlanKpi } from "./report";
 import { legend } from "./period";
+import { SupplyForecast, ProcurementPlan, SourcingWorkspace } from "./supply";
+import { BidsAndContracts } from "./commercial";
 
 // For each stage and function: a headline number, its status and the two things that matter most.
 export const FUNCTION_STAGES = {
@@ -17,7 +19,7 @@ export const FUNCTION_STAGES = {
     commercial: ["38 months", "Order book, secured work", "green", ["Client signals 5% more coal from Q3", "Pipeline of R180m a year across two bids due in 2027"]],
     production: ["2.23 Mt", "Our volume forecast, 2027", "amber", ["February and November short of contract", "Rain season costs about 60 kt"]],
     engineering: ["350 h", "Haul truck hours short a month", "red", ["EX-02 rebuild planned for November", "Three trucks pass 25 000 hours in 2027"]],
-    supply: ["R74m", "Fuel, tyres and explosives, 2027", "amber", ["Tyre lead time now 14 weeks", "Explosives price review in April"]],
+    supply: ["R36m", "Spend forecast, 2027", "amber", ["Diesel up 14% with the Pit 5 ramp-up", "Tyre lead time now 12 weeks: 2 items run out before delivery"]],
     safety: ["0.8", "Recordable injury rate, 2027 target", "green", ["Exposure rises to 1.9m hours with the volume plan", "Highwall work rises in Q2; two new operators per crew need induction"]],
     people: ["+12", "People needed by June", "red", ["Six operators short for night shift", "Two artisans retire in 2027"]],
     esg: ["2.2", "kg CO2e per tonne, 2027", "amber", ["Idle-time limits would save 0.1 kg a tonne", "SLP spend of R3.2m due"]],
@@ -29,7 +31,7 @@ export const FUNCTION_STAGES = {
     commercial: ["R180m", "Pipeline to work this quarter", "amber", ["Two bids to prepare: east pit and a second coal client", "Monthly client meeting on 16 December"]],
     production: ["196 kt", "Tonnes planned this week", "amber", ["Blasts on Tuesday and Friday", "Night shift short of two operators"]],
     engineering: ["7", "Services booked this week", "amber", ["DR-02 250-hour service not yet in the line-up", "HT-07 pump arrives Thursday"]],
-    supply: ["14", "Purchase orders to place", "red", ["Critical spares list still not agreed", "Diesel delivery every second day"]],
+    supply: ["4", "Tenders to run in 2027", "amber", ["Tyres out to tender in January, diesel in February", "Bucket teeth and hoses move from ad hoc quotes to a catalogue"]],
     safety: ["20", "Task observations planned", "green", ["Highwall inspection on Wednesday", "Toolbox talk: working near water"]],
     people: ["4", "Crews rostered, 12-hour shifts", "red", ["Two relief operators in training", "Leave peak from 18 December"]],
     esg: ["1", "Community forum this month", "green", ["Dust monitoring weekly", "B-BBEE file update due"]],
@@ -38,10 +40,10 @@ export const FUNCTION_STAGES = {
   },
   execute: {
     finance: ["R31.4m", "Invoiced month to date", "amber", ["Debtors at 45 days", "Two supplier invoices disputed"]],
-    commercial: ["9 of 10", "SLAs met this month", "amber", ["One delay claim raised this week", "Client scorecard 4.1 of 5"]],
+    commercial: ["2", "Bids closing in December", "amber", ["Pit 6 extension bid due 18 December: bank letter still missing", "Drill and blast contract renewal notice due 31 December"]],
     production: ["182 kt", "Tonnes this week, 93% of plan", "red", ["Night shift 18% fewer loads an hour", "HT-07 down 14 hours"]],
     engineering: ["86.2%", "Fleet availability", "amber", ["HT-07 hydraulic pump, second failure", "5 jobs waiting for parts"]],
-    supply: ["3", "Stock-outs this week", "red", ["Hydraulic pump not in stock", "Diesel at 62% in the main tank"]],
+    supply: ["5", "Sourcing events open", "amber", ["Tyre tender in adjudication: recommend Tyre Corp SA", "Hose quotes in; PPE quotes close 18 December"]],
     safety: ["0", "LTIs this month", "green", ["18 of 20 task observations done", "6 near misses reported"]],
     people: ["4.8%", "Absenteeism this week", "red", ["Two night-shift trucks without operators", "Six vacancies open"]],
     esg: ["41 L", "Water per tonne for dust", "green", ["Emissions at 2.3 kg a tonne", "Three community grievances open"]],
@@ -140,6 +142,10 @@ export function FunctionStageSummary({ stage, mod, go, path }) {
       </Card>
       {stage === "forecast" && <FunctionOutlook mod={mod} />}
       {stage === "plan" && <FunctionPlanDue mod={mod} />}
+      {stage === "forecast" && mod.id === "supply" && <SupplyForecast />}
+      {stage === "plan" && mod.id === "supply" && <ProcurementPlan />}
+      {stage === "execute" && mod.id === "supply" && <SourcingWorkspace />}
+      {stage === "execute" && mod.id === "commercial" && <BidsAndContracts />}
       </>
     );
   }

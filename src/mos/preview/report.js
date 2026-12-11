@@ -12,6 +12,7 @@ import { MODULES, moduleById, FUNCTION_STRATEGY } from "./data";
 import { legend } from "./period";
 import { CashFirst, FinancePosition, MixCard } from "./finance";
 import { PipelineSection } from "./pipeline";
+import { SpendAnalytics } from "./supply";
 import { useCallouts, CalloutStrip, CalloutPanel, typeColor } from "./callouts";
 import DrillChart from "./drill";
 
@@ -176,6 +177,8 @@ export function FunctionDashboard({ moduleId }) {
       <Banner title={`${mod.label} dashboard`} sub={`${all.length} KPIs in ${Object.keys(cats).length} categories; ${onT} on target`} icon={mod.icon} color={mod.color} />
       {moduleId === "finance" && <CashFirst />}
       {moduleId === "commercial" && <PipelineSection />}
+      {moduleId === "supply" && <SpendAnalytics />}
+      {moduleId === "supply" && <Banner title="Supply KPIs" sub="Stock, delivery and buying performance against target" icon="trending" />}
       {moduleId === "commercial" && <Banner title="Commercial KPIs" sub="Revenue, clients and contracts against target" icon="trending" />}
       {moduleId === "finance" && <Banner title="Profit and performance" sub="The finance KPIs, their trend and how revenue and cost split" icon="trending" />}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>

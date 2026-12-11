@@ -24,7 +24,8 @@ import AcademyPage from "./academy";
 import OperatingModelPage from "./opmodel";
 import { PeriodBar, usePeriod, PlanActualChart, compareLabel, legend } from "./period";
 import DiagnosticPage from "./diagnostic";
-import AtAGlance, { HealthScorecard, HealthHeatMap, BaselineDumbbell, RiskMini } from "./overview";
+import AtAGlance, { HealthScorecard, BaselineDumbbell, RiskMini } from "./overview";
+import { HealthOverTime } from "./healthTime";
 import { StrategyPage, StrategyExecutionPage } from "./strategy";
 import { FunctionStageSummary, ForecastHorizon } from "./stages";
 import { ReportDashboards, ExportBar, FunctionKpiTargets, PlanKpiMap } from "./report";
@@ -241,7 +242,7 @@ export function HealthPage({ go }) {
         <Card title="Baseline, now and target" aside="One line per area"><BaselineDumbbell /></Card>
         <Card title="Risk heat map" aside="Select a cell for the risk register"><RiskMini go={go} /></Card>
       </div>
-      <Card title="Health since the baseline" aside="Monthly score by area"><HealthHeatMap /></Card>
+      <HealthOverTime />
       <Card title="Health over time" aside="Score against the 75 target, with the forecast to March">
         <PlanActualChart compareName={cmp} height={220} bench="health" rows={[
           ...trend.map((t) => ({ x: t.m, plan: 75, actual: t.s, compare: cmp ? t.compare : undefined })),
