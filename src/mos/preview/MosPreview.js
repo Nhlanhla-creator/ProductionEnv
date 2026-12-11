@@ -94,7 +94,7 @@ function AskBar({ path, mod }) {
   );
 }
 
-function Header({ pilot, mod, pickModule, path, scope, setScope }) {
+function Header({ pilot, mod, pickModule, path, scope, setScope, setup }) {
   const { structure } = useSetup();
   return (
     <header style={{ position: "relative", overflow: "hidden", borderRadius: 16, background: `linear-gradient(135deg, ${T.shale} 0%, ${T.shale2} 100%)`, color: "#fff", padding: "22px 24px 18px", marginBottom: 14 }}>
@@ -125,6 +125,12 @@ function Header({ pilot, mod, pickModule, path, scope, setScope }) {
             </span>
           </div>
         )}
+        {setup ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: "#A1887F", width: 64, flexShrink: 0 }}>Function</span>
+            <span style={{ fontSize: 13, color: "#D7CCC8" }}>Setup is for the whole company. Each function's own settings (KPIs, plans, capture) live in its MOS pages.</span>
+          </div>
+        ) : (
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span style={{ fontSize: 12, fontWeight: 600, color: "#A1887F", width: 64, flexShrink: 0 }}>Function</span>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} role="tablist" aria-label="Function">
@@ -134,6 +140,7 @@ function Header({ pilot, mod, pickModule, path, scope, setScope }) {
             ))}
           </div>
         </div>
+        )}
       </div>
     </header>
   );
@@ -254,7 +261,7 @@ export default function MosPreview() {
     <SetupProvider>
     <ScopeContext.Provider value={SCOPES.find((x) => x.id === scope)}>
     <div style={{ ...frame, padding: 14, boxShadow: !isSetup && scope !== "all" ? `inset 0 0 0 3px ${SCOPES.find((x) => x.id === scope).color}` : frame.boxShadow }}>
-      <Header pilot={access.pilot} mod={mod} pickModule={pickModule} path={path} scope={scope} setScope={setScope} />
+      <Header pilot={access.pilot} mod={mod} pickModule={pickModule} path={path} scope={scope} setScope={setScope} setup={isSetup} />
       {!isSetup && scope !== "all" && (() => { const sc = SCOPES.find((x) => x.id === scope); return (
         <div role="status" style={{ display: "flex", alignItems: "center", gap: 10, background: sc.color, color: "#fff", borderRadius: 10, padding: "8px 14px", margin: "10px 0 0", fontSize: 13 }}>
           <span style={{ width: 10, height: 10, borderRadius: 5, background: "#fff" }} aria-hidden="true" />

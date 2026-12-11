@@ -3,14 +3,15 @@
  * A checklist page plus one page per setup area, shown with a settings-style side menu.
  */
 import React, { createContext, useContext, useState } from "react";
-import { CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download, Link2, PenLine, MapPin } from "lucide-react";
-import { T, Card, Grid, Pill, ModuleTag, Progress, Icon, BuildsOn, th, td } from "./ui";
+import { CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download, PenLine, MapPin } from "lucide-react";
+import { T, Card, Grid, Pill, ModuleTag, Progress, BuildsOn, th, td } from "./ui";
 import {
-  SETUP, SETUP_STEPS, COMPANY, SITES, CONTRACT, DOWNTIME_CODES, EQUIPMENT_GROUPS, ASSETS, SHIFT_PATTERN, ROLES,
-  MEETING_SETUP, SEVEN_PS, DATA_SOURCES, moduleById, BENCHMARKS, BENCHMARK_TYPES, benchName, BENCHMARK_SOURCES, KPIS,
-  SECTOR_PACKS, STRUCTURES, ASSET_MODELS, HISTORY_BESTS,
+  SETUP, SETUP_STEPS, COMPANY, SITES, CONTRACT, DOWNTIME_CODES, ASSETS, SHIFT_PATTERN, ROLES,
+  MEETING_SETUP, SEVEN_PS, moduleById, BENCHMARKS, BENCHMARK_TYPES, benchName, BENCHMARK_SOURCES, KPIS,
+  SECTOR_PACKS, STRUCTURES, ASSET_MODELS,
 } from "./data";
 import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
+import { SectorSetup, LegalAppointments, OCEAN_BLUE, KELE, SECTOR_LIBRARY } from "./sectorSetup";
 
 
 const Table = ({ children }) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse" }}>{children}</table></div>;
@@ -34,12 +35,14 @@ const STEP_STATUS = {
 // Setup choices shared by every setup page (and the header's "where" selector).
 const SetupContext = createContext(null);
 export function SetupProvider({ children }) {
-  const [sector, setSector] = useState("mining");
+  const [divisions, setDivisions] = useState(OCEAN_BLUE);
   const [structure, setStructure] = useState("multi");
   const [levels, setLevels] = useState(() => Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])));
-  return <SetupContext.Provider value={{ sector, setSector, structure, setStructure, levels, setLevels }}>{children}</SetupContext.Provider>;
+  const sector = divisions[0]?.sector || "mining";
+  const setSector = (v) => setDivisions(divisions.map((d, i) => (i ? d : { ...d, sector: v, sel: {} })));
+  return <SetupContext.Provider value={{ sector, setSector, structure, setStructure, levels, setLevels, divisions, setDivisions }}>{children}</SetupContext.Provider>;
 }
-export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {} };
+export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {}, divisions: OCEAN_BLUE, setDivisions() {} };
 
 function Checklist({ go }) {
   const done = SETUP_STEPS.filter((s) => s.status === "done").length;
@@ -98,9 +101,12 @@ function Tree({ nodes, depth = 0 }) {
 }
 
 function CompanyPage({ go }) {
-  const { sector, structure, setStructure, levels, setLevels } = useSetup();
-  const pack = SECTOR_PACKS[sector];
-  const t = STRUCTURES.find((x) => x.id === structure);
+  const { sector, structure, setStructure, levels, setLevels, divisions } = useSetup();
+  const pack = SECTOR_PACKS[sector] || SECTOR_PACKS.mining;
+  const base = STRUCTURES.find((x) => x.id === structure);
+  // A group's tree is built from the divisions chosen in the sector pack step.
+  const groupName = divisions[0]?.name.startsWith("KELE") ? "KELE Group" : COMPANY.name;
+  const t = structure === "group" && divisions.length ? { ...base, tree: [{ name: groupName, type: "Group", children: divisions.map((d) => ({ name: d.name, type: `Division: ${SECTOR_LIBRARY[d.sector].name}`, children: d.sites.map((st) => ({ name: st, type: "Site", children: (d.sel.services || []).slice(0, 3).map((sv) => ({ name: sv.replace(/^\+ /, ""), type: "Service" })) })) })) }] } : base;
   const options = [...new Set(["Group", "Division", "Region", "Company", "Site", "Head office", ...pack.levels, "Contract", "Equipment group", "Asset"])];
   const setLevel = (i) => (e) => setLevels({ ...levels, [structure]: levels[structure].map((l, n) => (n === i ? e.target.value : l)) });
   return (
@@ -287,9 +293,11 @@ function TeamsPage({ go }) {
 }
 
 function PeoplePage({ go }) {
+  const { divisions } = useSetup();
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["People Performance", "/People"], ["Team setup", "/digital-twin/setup/shifts"]]} />
+      <LegalAppointments divisions={divisions} />
       <Card title="MOS roles" aside="What each role can do">
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}><GhostButton icon={Plus}>Invite a person</GhostButton><GhostButton icon={Upload}>Import staff list</GhostButton></div>
         <Table>
@@ -312,43 +320,15 @@ function PeoplePage({ go }) {
 }
 
 function SectorPackPage({ go }) {
-  const { sector, setSector } = useSetup();
-  const pack = SECTOR_PACKS[sector];
+  const { divisions, setDivisions, setStructure } = useSetup();
   const bucketColor = { "Engineering delay": T.bad, "Operational delay": T.hivis, Standby: "#BDBDBD" };
-  const icons = { mining: "excavator", agriculture: "leaf", construction: "dozer", manufacturing: "building" };
+  const sector = divisions[0]?.sector || "mining";
+  const pack = SECTOR_PACKS[sector] || SECTOR_PACKS.mining;
+  const example = (k) => { if (k === "kele") { setDivisions(KELE); setStructure("group"); } else { setDivisions(OCEAN_BLUE); setStructure("multi"); } };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Downtime master codes", "/digital-twin/operations/downtime"], ["Asset setup: equipment groups", "/digital-twin/setup/asset-setup"]]} />
-      <div style={{ background: T.shale, color: "#fff", borderRadius: 14, padding: "14px 18px", fontSize: 14, lineHeight: 1.55 }}>
-        <strong>Start here.</strong> The sector pack sets the words and drop-downs for every other setup step: the names of your structure levels, equipment groups, downtime codes, units of work and the default KPIs. A group with different businesses can choose a pack for each division.
-      </div>
-      <div role="radiogroup" aria-label="Sector pack" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>
-        {Object.entries(SECTOR_PACKS).map(([id, p]) => {
-          const on = id === sector;
-          return (
-            <button key={id} role="radio" aria-checked={on} onClick={() => setSector(id)} style={{ all: "unset", cursor: "pointer", border: `2px solid ${on ? T.brand : T.line}`, background: "#fff", borderRadius: 14, padding: 16, display: "grid", gap: 6 }}>
-              <span style={{ width: 40, height: 40, borderRadius: 10, display: "grid", placeItems: "center", background: on ? T.shale : "#F2F2F2" }}><Icon name={icons[id]} size={20} color={on ? "#fff" : T.ink} /></span>
-              <span style={{ fontWeight: 700, color: T.ink, fontSize: 16 }}>{p.name}</span>
-              <span style={{ fontSize: 12, color: T.muted }}>{id === "mining" ? "Most complete pack" : "Preview of the pack"}</span>
-            </button>
-          );
-        })}
-      </div>
-      <Grid min={260}>
-        <Card title="Structure level names" aside="Used in Company and structure">
-          <ol style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: T.ink, lineHeight: 1.8 }}>{pack.levels.map((l) => <li key={l}>{l}</li>)}</ol>
-          <Note>Unit of work: {pack.unitOfWork}.</Note>
-        </Card>
-        <Card title="Default KPIs" aside="Ready to switch on in the MOS">
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{pack.kpis.map((k) => <Pill key={k}>{k}</Pill>)}</div>
-        </Card>
-      </Grid>
-      <Card title="Equipment groups" aside={`From the ${pack.name.toLowerCase()} pack; add or rename your own`}>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {(sector === "mining" ? EQUIPMENT_GROUPS : pack.groups).map((g) => <Pill key={g} color={T.ink} bg="#F2F2F2" style={{ fontSize: 13, padding: "6px 12px" }}>{g}</Pill>)}
-          <GhostButton icon={Plus}>Add group</GhostButton>
-        </div>
-      </Card>
+      <SectorSetup divisions={divisions} setDivisions={setDivisions} onExample={example} />
       <Card title="Downtime codes" aside="Top level shown; each has detailed codes underneath">
         {sector === "mining" ? (
           <Grid min={240} gap={10}>
@@ -362,6 +342,7 @@ function SectorPackPage({ go }) {
         ) : <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{pack.downtime.map((d) => <Pill key={d} color={T.ink} bg="#F2F2F2">{d}</Pill>)}</div>}
         <Note>Each code maps to a time bucket, so every lost hour lands in availability or utilisation automatically.</Note>
       </Card>
+      <Note>Default KPIs for each sector and service are switched on under MOS, KPIs and targets, so they are set up in one place.</Note>
     </div>
   );
 }
@@ -390,51 +371,65 @@ export function MeetingsSetupPage({ go }) {
   );
 }
 
+// Systems a company might run, with the history we ask for. [name, product, what it feeds, status, how often its data comes, months of history loaded]
+const SYSTEMS = [
+  ["Fleet telematics", "Cat VisionLink", "Machine hours, fuel, location", "connected", "Daily", 36],
+  ["Weighbridge", "Export file (CSV)", "Tonnes per load", "connected", "Daily", 30],
+  ["Accounting", "Sage Business Cloud", "Costs, invoices, debtors", "import", "Monthly", 36],
+  ["Payroll", "Sage Payroll", "Hours, overtime, leave", "import", "Weekly", 18],
+  ["Procurement", "Not chosen yet", "Requests, orders, receipts, supplier invoices", "manual", "Daily", 0],
+  ["Downtime", "No system", "Delays by code and owner", "manual", "Daily", 14],
+  ["Work orders", "No system", "Maintenance jobs and parts", "manual", "Daily", 6],
+];
+const HISTORY_OPTIONS = [36, 24, 18, 12, 6, 0];
+
 function DataSourcesPage({ go }) {
   const st = { connected: [T.good, T.goodSoft, "Connected"], import: [T.shale, "#EEEEEE", "Import"], manual: [T.warn, T.warnSoft, "Manual capture"] };
+  const [systems, setSystems] = useState(SYSTEMS);
+  const [draft, setDraft] = useState({ name: "", product: "", feeds: "" });
+  const setRow = (i, k, v) => setSystems(systems.map((r, j) => (j === i ? Object.assign([...r], { [k]: v }) : r)));
+  const fld = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink };
+  const full = systems.filter((r) => r[5] >= 36).length;
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Operational data sources", "/digital-twin/setup/imports"]]} />
-      <Grid min={260}>
-        {DATA_SOURCES.map((d) => {
-          const [fg, bg, label] = st[d.status];
-          return (
-            <Card key={d.name} pad={16}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-                <div><div style={{ fontWeight: 700, color: T.ink, fontSize: 15 }}>{d.name}</div><div style={{ fontSize: 12, color: T.muted }}>{d.vendor}</div></div>
-                <Pill color={fg} bg={bg}>{label}</Pill>
-              </div>
-              <div style={{ fontSize: 13, color: T.body, margin: "10px 0 4px" }}>{d.feeds}</div>
-              <div style={{ fontSize: 12, color: T.muted }}>{d.last}</div>
-              <div style={{ marginTop: 12 }}>
-                {d.status === "manual" ? <GhostButton icon={Download}>Download capture template</GhostButton> : <GhostButton icon={Link2}>Manage connection</GhostButton>}
-              </div>
-            </Card>
-          );
-        })}
-      </Grid>
-      <Note>Every number in the MOS shows where it came from and how sure we are of it: system, import or manual.</Note>
-      <Card title="History for the baseline" aside="Load at least 12 months; 24 is better">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, marginBottom: 14 }}>
-          {[["Production and loads", "24 months", T.good], ["Downtime and hours", "18 months", T.good], ["Fuel issues", "12 months", T.good], ["Financials", "36 months", T.good], ["People and payroll", "6 months", T.warn]].map(([n, m, c]) => (
-            <div key={n} style={{ border: `1px solid ${T.line}`, borderLeft: `4px solid ${c}`, borderRadius: 10, padding: "10px 12px" }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: T.ink }}>{n}</div><div style={{ fontSize: 12, color: c === T.good ? T.body : T.warn }}>{m} loaded</div>
-            </div>
-          ))}
+      <div style={{ background: T.shale, color: "#fff", borderRadius: 14, padding: "14px 18px", fontSize: 14, lineHeight: 1.55 }}>
+        <strong>Load three years of history from each system if you can.</strong> If you only have 24 months, or less, load what you have. Growth Suite uses it for the baseline, for your best day, week and month on every KPI chart, and for forecasts.
+      </div>
+      <Card title="Your systems" aside={`${full} of ${systems.length} with three years of history`}>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 900 }}>
+            <thead><tr>{["System", "Feeds", "Status", "Data comes", "History loaded", ""].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+            <tbody>{systems.map((r, i) => {
+              const [fg, bg, label] = st[r[3]];
+              const h = r[5]; const hc = h >= 36 ? T.good : h >= 12 ? T.warn : T.bad;
+              return (
+                <tr key={r[0] + i}>
+                  <td style={td}><strong style={{ color: T.ink }}>{r[0]}</strong><div style={{ fontSize: 12, color: T.muted }}>{r[1]}</div></td>
+                  <td style={{ ...td, fontSize: 12 }}>{r[2]}</td>
+                  <td style={td}><Pill color={fg} bg={bg}>{label}</Pill></td>
+                  <td style={td}><select aria-label={`How often ${r[0]} data comes`} value={r[4]} onChange={(e) => setRow(i, 4, e.target.value)} style={fld}>{["Every shift", "Daily", "Weekly", "Monthly"].map((x) => <option key={x}>{x}</option>)}</select></td>
+                  <td style={td}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <select aria-label={`History loaded for ${r[0]}`} value={h} onChange={(e) => setRow(i, 5, Number(e.target.value))} style={fld}>{HISTORY_OPTIONS.map((m) => <option key={m} value={m}>{m ? `${m} months` : "None yet"}</option>)}</select>
+                      <span style={{ width: 80, height: 7, background: "#EEE", borderRadius: 4 }}><span style={{ display: "block", width: `${Math.min(h / 36, 1) * 100}%`, height: 7, background: hc, borderRadius: 4 }} /></span>
+                    </div>
+                  </td>
+                  <td style={td}>{r[3] === "manual" ? <GhostButton icon={Download}>Template</GhostButton> : <GhostButton icon={Upload}>Upload history</GhostButton>}</td>
+                </tr>
+              );
+            })}</tbody>
+          </table>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}><GhostButton icon={Upload}>Upload history</GhostButton><GhostButton icon={Download}>Download history template</GhostButton></div>
-        <div style={{ fontSize: 13, fontWeight: 700, color: T.ink, marginBottom: 6 }}>Your best, calculated from history</div>
-        <Table>
-          <thead><tr>{["KPI", "Best day", "Best week", "Best month", "Best year"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{HISTORY_BESTS.map((b) => (
-            <tr key={b.kpi}>
-              <td style={{ ...td, fontWeight: 600, color: T.ink }}>{b.kpi}</td>
-              {[b.day, b.week, b.month, b.year].map(([v, when], i) => <td key={i} style={td}>{v === "–" ? <span style={{ color: T.muted }}>–</span> : <><strong style={{ color: T.ink }}>{v}{b.unit === "%" ? "%" : b.unit ? ` ${b.unit}` : ""}</strong> <span style={{ fontSize: 12, color: T.muted }}>{when}</span></>}</td>)}
-            </tr>
-          ))}</tbody>
-        </Table>
-        <Note>Nothing to set up: the bests are worked out from the history loaded for the baseline and update as new data arrives. Charts show them as "Best week", "Best month" and so on.</Note>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginTop: 12, background: T.cream, borderRadius: 10, padding: 10 }}>
+          <strong style={{ fontSize: 13, color: T.ink, marginRight: 4 }}>Another system</strong>
+          <input aria-label="System" placeholder="What it is, e.g. Fuel management" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} style={{ ...fld, flex: "1 1 180px" }} />
+          <input aria-label="Product" placeholder="Product, e.g. FMS Pro" value={draft.product} onChange={(e) => setDraft({ ...draft, product: e.target.value })} style={{ ...fld, flex: "1 1 140px" }} />
+          <input aria-label="What it feeds" placeholder="What it feeds" value={draft.feeds} onChange={(e) => setDraft({ ...draft, feeds: e.target.value })} style={{ ...fld, flex: "1 1 180px" }} />
+          <button onClick={() => { if (draft.name.trim()) { setSystems([...systems, [draft.name.trim(), draft.product || "Not set", draft.feeds || "–", "import", "Monthly", 0]]); setDraft({ name: "", product: "", feeds: "" }); } }} style={{ border: "none", background: T.shale, color: "#fff", borderRadius: 8, padding: "7px 12px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Add system</button>
+        </div>
       </Card>
+      <Note>Every number in the MOS shows where it came from and how sure we are of it: system, import or manual. Bests and the baseline are worked out from this history and shown on each KPI chart in Report, and they update as new data arrives.</Note>
     </div>
   );
 }

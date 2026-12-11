@@ -1,0 +1,253 @@
+/**
+ * Sector setup: a company is one or more divisions, and each division picks its own sector and then works down
+ * the sector's levels (for mining: operating conditions, commodities, value-chain stages, services, equipment
+ * groups). Each level is a dynamic list that depends on the choices above it, and most allow several choices.
+ * Legal appointments follow from what each division does and where it operates. Sample data.
+ */
+import React, { useState } from "react";
+import { Plus, X, Building2, ChevronDown, ChevronRight, Sparkles, UserCheck } from "lucide-react";
+import { T, Card, Pill, Banner, tint, PALETTE as P, th, td } from "./ui";
+
+const pick = (map, keys) => [...new Set(keys.flatMap((k) => map[k] || []))];
+
+// ─── Sector library ───────────────────────────────────────────────────────────
+// status: full | preview | soon. Each level: id, label, multi, options(sel) returning the list to choose from.
+const M_COMMODITY = { "Open cast": ["Coal", "Iron ore", "Manganese", "Chrome", "Copper", "Diamonds", "Gold", "PGMs", "Vanadium"], Underground: ["Gold", "PGMs", "Coal", "Chrome", "Copper", "Diamonds", "Manganese"], Quarry: ["Aggregates", "Limestone", "Dimension stone"], Alluvial: ["Diamonds", "Gold", "Heavy minerals", "Sand"], "Tailings retreatment": ["Gold", "PGMs", "Chrome", "Coal discards"] };
+const M_SERVICES = {
+  Exploration: ["Core drilling", "Reverse circulation drilling", "Geological services", "Surveying"],
+  "Mine development": ["Shaft sinking", "Box-cut and ramps", "Haul road construction", "Development drilling"],
+  "Mining (extraction)": ["Drilling", "Blasting", "Load and haul", "Overburden removal", "Dozing and grading", "Water management", "Stoping", "Mucking", "Roof and support installation", "Ventilation"],
+  "Processing and beneficiation": ["Crushing and screening", "Wash plant", "Concentrator", "Smelting"],
+  "Logistics and export": ["Road haulage", "Rail loading", "Stockpile management", "Weighbridge"],
+  "Rehabilitation and closure": ["Backfilling", "Topsoil and shaping", "Revegetation", "Water treatment"],
+};
+const UG_ONLY = ["Stoping", "Mucking", "Roof and support installation", "Ventilation", "Shaft sinking"];
+const SURFACE_ONLY = ["Load and haul", "Overburden removal", "Dozing and grading", "Box-cut and ramps"];
+const M_EQUIP = {
+  Drilling: ["Drill rigs", "Compressors"], "Core drilling": ["Core drill rigs", "Support vehicles"], "Reverse circulation drilling": ["RC drill rigs", "Compressors"], "Development drilling": ["Drill rigs"],
+  Blasting: ["Explosives trucks", "Charging units"], "Load and haul": ["Haul trucks", "Excavators", "Front-end loaders"], "Overburden removal": ["Haul trucks", "Excavators", "Dozers"],
+  "Dozing and grading": ["Dozers", "Graders"], "Water management": ["Water bowsers", "Pumps"], "Haul road construction": ["Graders", "Rollers", "Water bowsers"],
+  Stoping: ["Rock drills", "Scraper winches"], Mucking: ["LHDs", "Underground trucks"], "Roof and support installation": ["Roof bolters"], Ventilation: ["Fans"], "Shaft sinking": ["Winders", "Sinking stages"],
+  "Crushing and screening": ["Mobile crushers", "Screens"], "Wash plant": ["Plant"], "Road haulage": ["Side tippers", "Interlinks"], "Rail loading": ["Front-end loaders"], "Stockpile management": ["Front-end loaders", "Dozers"],
+  Backfilling: ["Haul trucks", "Dozers"], "Topsoil and shaping": ["Dozers", "Graders"],
+};
+const C_SERV = { "Civil works": ["Earthworks", "Concrete works", "Pipelines", "Drainage"], Roads: ["Earthworks", "Layer works", "Asphalt", "Road markings"], Buildings: ["Concrete works", "Structural steel", "Building finishes"], "Mining infrastructure": ["Earthworks", "Structural steel", "Mechanical installation", "Plant maintenance", "Electrical installation"], Energy: ["Electrical installation", "Structural steel", "Civil works for solar"] };
+const C_EQUIP = { Earthworks: ["Excavators", "ADTs", "Dozers", "Graders"], "Layer works": ["Graders", "Rollers", "Water bowsers"], Asphalt: ["Pavers", "Rollers"], "Concrete works": ["Concrete mixers", "Concrete pumps"], "Structural steel": ["Cranes", "Welding plant"], "Mechanical installation": ["Cranes", "Telehandlers"], "Plant maintenance": ["Service trucks", "Welding plant"], "Electrical installation": ["Cherry pickers"], Pipelines: ["Excavators", "Pipe layers"], Drainage: ["TLBs"], "Civil works for solar": ["Pile drivers", "TLBs"], "Building finishes": ["Scaffolding"], "Road markings": ["Marking machines"] };
+const L_CARGO = { "Road freight": ["Bulk minerals", "Containers", "Fuel and chemicals", "Abnormal loads", "General freight"], Rail: ["Bulk minerals", "Containers"], "Port and terminal": ["Bulk minerals", "Containers"], Warehousing: ["General freight", "Spares and consumables"] };
+const L_SERV = { "Bulk minerals": ["Bulk haulage", "Cross-border haulage", "Stockpile loading"], Containers: ["Container haulage", "Depot handling"], "Fuel and chemicals": ["Tanker haulage (dangerous goods)"], "Abnormal loads": ["Abnormal load transport", "Escort services"], "General freight": ["Distribution", "Cross-border haulage"], "Spares and consumables": ["Warehousing", "Inventory management"] };
+const L_EQUIP = { "Bulk haulage": ["Side tippers", "Interlinks"], "Cross-border haulage": ["Interlinks", "Tautliners"], "Stockpile loading": ["Front-end loaders"], "Container haulage": ["Skeletal trailers"], "Depot handling": ["Reach stackers", "Forklifts"], "Tanker haulage (dangerous goods)": ["Fuel tankers"], "Abnormal load transport": ["Lowbeds", "Prime movers"], "Escort services": ["Escort vehicles"], Distribution: ["Rigid trucks"], Warehousing: ["Forklifts"], "Inventory management": ["Forklifts"] };
+
+export const SECTOR_LIBRARY = {
+  mining: { name: "Mining and minerals", status: "full", levels: [
+    { id: "conditions", label: "Operating conditions", multi: true, options: () => Object.keys(M_COMMODITY) },
+    { id: "commodities", label: "Commodities", multi: true, options: (s) => pick(M_COMMODITY, s.conditions || []) },
+    { id: "stages", label: "Value-chain stages", multi: true, whole: "The entire value chain", options: () => Object.keys(M_SERVICES) },
+    { id: "services", label: "Services you provide or run", multi: true, options: (s) => { const ug = (s.conditions || []).includes("Underground"), surf = (s.conditions || []).some((c) => c !== "Underground"); return pick(M_SERVICES, s.stages || []).filter((x) => (ug || !UG_ONLY.includes(x)) && (surf || !SURFACE_ONLY.includes(x))); } },
+    { id: "equipment", label: "Equipment groups", multi: true, options: (s) => pick(M_EQUIP, s.services || []) },
+  ] },
+  construction: { name: "Construction and engineering", status: "preview", levels: [
+    { id: "types", label: "Type of work", multi: true, options: () => Object.keys(C_SERV) },
+    { id: "services", label: "Services", multi: true, options: (s) => pick(C_SERV, s.types || []) },
+    { id: "equipment", label: "Equipment groups", multi: true, options: (s) => pick(C_EQUIP, s.services || []) },
+  ] },
+  logistics: { name: "Logistics and transport", status: "preview", levels: [
+    { id: "modes", label: "Modes", multi: true, options: () => Object.keys(L_CARGO) },
+    { id: "cargo", label: "Cargo", multi: true, options: (s) => pick(L_CARGO, s.modes || []) },
+    { id: "services", label: "Services", multi: true, options: (s) => pick(L_SERV, s.cargo || []) },
+    { id: "equipment", label: "Equipment groups", multi: true, options: (s) => pick(L_EQUIP, s.services || []) },
+  ] },
+  agriculture: { name: "Agriculture", status: "preview", levels: [
+    { id: "types", label: "Farming type", multi: true, options: () => ["Field crops", "Fruit", "Livestock", "Forestry"] },
+    { id: "equipment", label: "Equipment groups", multi: true, options: () => ["Tractors", "Harvesters", "Sprayers", "Irrigation pumps", "Bakkies"] },
+  ] },
+  manufacturing: { name: "Manufacturing", status: "preview", levels: [
+    { id: "types", label: "What you make", multi: true, options: () => ["Metal products", "Food and beverage", "Plastics", "Chemicals"] },
+    { id: "equipment", label: "Equipment groups", multi: true, options: () => ["Production lines", "Presses", "CNC machines", "Packing machines", "Forklifts"] },
+  ] },
+  energy: { name: "Energy and utilities", status: "soon" }, oilgas: { name: "Oil and gas", status: "soon" }, water: { name: "Water and waste", status: "soon" },
+  forestry: { name: "Forestry and timber", status: "soon" }, telecoms: { name: "Telecoms infrastructure", status: "soon" },
+};
+export const ROLES_IN_CHAIN = ["Contractor to the owner", "Owner and operator", "Service provider", "Supplier"];
+
+export const OCEAN_BLUE = [
+  { id: "d1", name: "Contract mining", sector: "mining", role: "Contractor to the owner", sites: ["Pit 2, Mpumalanga", "Pit 5, Limpopo"], sel: { conditions: ["Open cast"], commodities: ["Coal"], stages: ["Mining (extraction)"], services: ["Drilling", "Blasting", "Load and haul", "Overburden removal"], equipment: ["Drill rigs", "Compressors", "Explosives trucks", "Charging units", "Haul trucks", "Excavators", "Front-end loaders", "Dozers"] } },
+];
+export const KELE = [
+  { id: "k1", name: "KELE Mining", sector: "mining", role: "Contractor to the owner", sites: ["Mine site A", "Mine site B"], sel: { conditions: ["Open cast"], commodities: ["Coal", "Chrome"], stages: ["Mine development", "Mining (extraction)", "Rehabilitation and closure"], services: ["Box-cut and ramps", "Haul road construction", "Load and haul", "Overburden removal", "Dozing and grading", "Topsoil and shaping"], equipment: ["Haul trucks", "Excavators", "Front-end loaders", "Dozers", "Graders", "Rollers", "Water bowsers"] } },
+  { id: "k2", name: "KELE Drilling", sector: "mining", role: "Service provider", sites: ["Exploration camp", "Mine site A"], sel: { conditions: ["Open cast", "Underground"], commodities: ["Coal", "Gold", "PGMs"], stages: ["Exploration", "Mining (extraction)"], services: ["Core drilling", "Reverse circulation drilling", "Drilling"], equipment: ["Core drill rigs", "Support vehicles", "RC drill rigs", "Compressors", "Drill rigs"] } },
+  { id: "k3", name: "KELE Engineering and Construction", sector: "construction", role: "Contractor to the owner", sites: ["Plant upgrade project"], sel: { types: ["Mining infrastructure", "Civil works"], services: ["Earthworks", "Structural steel", "Mechanical installation", "Plant maintenance", "Concrete works"], equipment: ["Excavators", "ADTs", "Dozers", "Graders", "Cranes", "Welding plant", "Telehandlers", "Service trucks", "Concrete mixers", "Concrete pumps"] } },
+  { id: "k4", name: "KELE Logistics", sector: "logistics", role: "Service provider", sites: ["Depot, Witbank"], sel: { modes: ["Road freight"], cargo: ["Bulk minerals", "Abnormal loads"], services: ["Bulk haulage", "Cross-border haulage", "Abnormal load transport"], equipment: ["Side tippers", "Interlinks", "Tautliners", "Lowbeds", "Prime movers"] } },
+];
+
+const sel = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "7px 9px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink };
+const btn = { display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 9, padding: "6px 11px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
+const DIV_COLORS = [P.sienna, P.petrol, P.olive, P.violet, P.wine, P.teal];
+
+function SectorSelect({ value, onChange }) {
+  return (
+    <select aria-label="Sector" value={value} onChange={(e) => onChange(e.target.value)} style={{ ...sel, fontWeight: 700, minWidth: 260 }}>
+      {Object.entries(SECTOR_LIBRARY).map(([id, s]) => <option key={id} value={id} disabled={s.status === "soon"}>{s.name}{s.status === "preview" ? " (preview)" : s.status === "soon" ? " (coming soon)" : ""}</option>)}
+    </select>
+  );
+}
+
+function Level({ level, sel: s, onSet, color, n }) {
+  const opts = level.options(s);
+  const chosen = (s[level.id] || []).filter((x) => opts.includes(x));
+  const [custom, setCustom] = useState("");
+  const toggle = (o) => onSet(chosen.includes(o) ? chosen.filter((x) => x !== o) : [...chosen, o]);
+  const extra = (s[level.id] || []).filter((x) => !opts.includes(x) && x.startsWith("+ "));
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "28px 190px minmax(0, 1fr)", gap: 10, alignItems: "start", padding: "10px 0", borderTop: n ? `1px dashed ${T.line}` : "none" }}>
+      <span style={{ width: 24, height: 24, borderRadius: 12, background: chosen.length || extra.length ? color : "#E0E0E0", color: "#fff", fontSize: 12, fontWeight: 800, display: "grid", placeItems: "center" }}>{n + 1}</span>
+      <div><div style={{ fontSize: 13, fontWeight: 700, color: T.ink }}>{level.label}</div><div style={{ fontSize: 11, color: T.muted }}>{level.multi ? "Choose all that apply" : "Choose one"}</div></div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+        {!opts.length && <span style={{ fontSize: 12, color: T.muted }}>Choose the level above first.</span>}
+        {level.whole && opts.length > 0 && <button onClick={() => onSet(chosen.length === opts.length ? [] : opts)} style={{ ...btn, borderRadius: 999, borderStyle: "dashed", color }}>{chosen.length === opts.length ? "Clear" : level.whole}</button>}
+        {opts.map((o) => { const on = chosen.includes(o); return <button key={o} aria-pressed={on} onClick={() => toggle(o)} style={{ border: `1px solid ${on ? color : T.line}`, background: on ? color : "#fff", color: on ? "#fff" : T.body, borderRadius: 999, padding: "4px 11px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{o}</button>; })}
+        {extra.map((o) => <span key={o} style={{ border: `1px solid ${color}`, background: tint(color, "18"), color: T.ink, borderRadius: 999, padding: "4px 6px 4px 11px", fontSize: 12, fontWeight: 600, display: "inline-flex", gap: 4, alignItems: "center" }}>{o.slice(2)}<button aria-label={`Remove ${o.slice(2)}`} onClick={() => onSet((s[level.id] || []).filter((x) => x !== o))} style={{ border: "none", background: "none", cursor: "pointer", padding: 0, color: T.muted }}><X size={12} /></button></span>)}
+        {opts.length > 0 && <span style={{ display: "inline-flex", gap: 4 }}><input aria-label={`Add your own ${level.label.toLowerCase()}`} value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="Add your own" style={{ ...sel, padding: "4px 8px", fontSize: 12, width: 120 }} /><button style={{ ...btn, padding: "4px 8px" }} onClick={() => { if (custom.trim()) { onSet([...(s[level.id] || []), `+ ${custom.trim()}`]); setCustom(""); } }}><Plus size={12} aria-hidden="true" /></button></span>}
+      </div>
+    </div>
+  );
+}
+
+function DivisionCard({ d, i, onChange, onRemove, single }) {
+  const [open, setOpen] = useState(true);
+  const lib = SECTOR_LIBRARY[d.sector];
+  const color = DIV_COLORS[i % DIV_COLORS.length];
+  const setSel = (lvl, v) => onChange({ ...d, sel: { ...d.sel, [lvl]: v } });
+  const summary = lib.levels ? lib.levels.map((l) => (d.sel[l.id] || []).length).join(" › ") : "";
+  return (
+    <section style={{ border: `1px solid ${tint(color, "55")}`, borderRadius: 14, overflow: "hidden", background: "#fff" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", background: color, color: "#fff", padding: "10px 14px" }}>
+        <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? "Collapse" : "Expand"} style={{ border: "none", background: "rgba(255,255,255,0.18)", color: "#fff", borderRadius: 7, width: 26, height: 26, cursor: "pointer", display: "grid", placeItems: "center" }}>{open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}</button>
+        <Building2 size={17} aria-hidden="true" />
+        <input aria-label="Division name" value={d.name} onChange={(e) => onChange({ ...d, name: e.target.value })} style={{ border: "none", background: "rgba(255,255,255,0.14)", color: "#fff", fontWeight: 800, fontSize: 15, borderRadius: 7, padding: "4px 8px", fontFamily: "inherit", width: `${Math.max(d.name.length + 2, 14)}ch` }} />
+        <span style={{ fontSize: 12, opacity: 0.85 }}>{lib.name}{summary ? `: ${summary} chosen` : ""}</span>
+        <span style={{ flex: 1 }} />
+        {!single && <button onClick={onRemove} style={{ border: "none", background: "rgba(255,255,255,0.18)", color: "#fff", borderRadius: 7, padding: "4px 9px", fontSize: 12, cursor: "pointer" }}>Remove</button>}
+      </div>
+      {open && (
+        <div style={{ padding: "8px 14px 12px", background: tint(color, "08") }}>
+          <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center", padding: "6px 0 10px" }}>
+            <label style={{ fontSize: 12, fontWeight: 700, color: T.body, display: "flex", gap: 6, alignItems: "center" }}>Sector <SectorSelect value={d.sector} onChange={(v) => onChange({ ...d, sector: v, sel: {} })} /></label>
+            <label style={{ fontSize: 12, fontWeight: 700, color: T.body, display: "flex", gap: 6, alignItems: "center" }}>Our role <select style={sel} value={d.role} onChange={(e) => onChange({ ...d, role: e.target.value })}>{ROLES_IN_CHAIN.map((r) => <option key={r}>{r}</option>)}</select></label>
+            {lib.status === "preview" && <Pill color={T.warn} bg={T.warnSoft}>Preview pack: fewer options for now</Pill>}
+          </div>
+          {lib.levels.map((l, n) => <Level key={l.id} level={l} sel={d.sel} n={n} color={color} onSet={(v) => setSel(l.id, v)} />)}
+          <div style={{ display: "grid", gridTemplateColumns: "28px 190px minmax(0, 1fr)", gap: 10, alignItems: "center", paddingTop: 10, borderTop: `1px dashed ${T.line}` }}>
+            <span /><div style={{ fontSize: 13, fontWeight: 700, color: T.ink }}>Sites</div>
+            <input aria-label="Sites, separated by commas" value={d.sites.join(", ")} onChange={(e) => onChange({ ...d, sites: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} style={{ ...sel, width: "100%", boxSizing: "border-box" }} placeholder="e.g. Pit 2, Pit 5" />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** The structure the choices build: division, then each level down to equipment groups. */
+function StructurePreview({ divisions }) {
+  return (
+    <Card title="The structure this builds" aside="Used for Company and structure, the Where filter, assets and drill-downs">
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(${divisions.length > 2 ? 240 : 300}px, 1fr))`, gap: 12 }}>
+        {divisions.map((d, i) => {
+          const lib = SECTOR_LIBRARY[d.sector]; const color = DIV_COLORS[i % DIV_COLORS.length];
+          return (
+            <div key={d.id} style={{ border: `1px solid ${T.line}`, borderTop: `4px solid ${color}`, borderRadius: 12, padding: 12, display: "grid", gap: 6 }}>
+              <strong style={{ color: T.ink, fontSize: 14 }}>{d.name}</strong>
+              <div style={{ fontSize: 12, color: T.muted }}>{lib.name}. {d.role}. {d.sites.length} site{d.sites.length === 1 ? "" : "s"}</div>
+              {lib.levels.map((l, n) => {
+                const v = (d.sel[l.id] || []).map((x) => x.replace(/^\+ /, ""));
+                return (
+                  <div key={l.id} style={{ marginLeft: n * 10, borderLeft: `2px solid ${tint(color, "66")}`, paddingLeft: 8 }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color }}>{l.label}</div>
+                    <div style={{ fontSize: 12, color: v.length ? T.body : T.muted }}>{v.length ? v.join(", ") : "Not chosen yet"}</div>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })}
+      </div>
+    </Card>
+  );
+}
+
+export function SectorSetup({ divisions, setDivisions, onExample }) {
+  const add = () => setDivisions([...divisions, { id: `d${Date.now()}`, name: `Division ${divisions.length + 1}`, sector: "mining", role: ROLES_IN_CHAIN[0], sites: [], sel: {} }]);
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <Banner title="1. Sector pack and what you do" sub="Pick the sector, then work down: where you operate, what you mine or move, which value-chain stages and services, and the equipment that does it" icon="compass" />
+      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", background: tint(P.teal, "10"), borderLeft: `5px solid ${P.teal}`, borderRadius: 12, padding: "10px 14px", fontSize: 13, color: T.body }}>
+        <span style={{ flex: 1, minWidth: 260 }}>A company that does more than one thing adds a division for each: a different value chain, service or sector. Each division gets its own sector pack, so its words, KPIs, downtime codes and legal appointments fit.</span>
+        <button style={btn} onClick={() => onExample("kele")}><Sparkles size={13} aria-hidden="true" /> Load the KELE Group example</button>
+        <button style={btn} onClick={() => onExample("ob")}>Back to Ocean Blue</button>
+      </div>
+      {divisions.map((d, i) => <DivisionCard key={d.id} d={d} i={i} single={divisions.length === 1} onChange={(nd) => setDivisions(divisions.map((x) => (x.id === d.id ? nd : x)))} onRemove={() => setDivisions(divisions.filter((x) => x.id !== d.id))} />)}
+      <button onClick={add} style={{ ...btn, justifySelf: "start", borderStyle: "dashed", padding: "9px 14px", fontSize: 13 }}><Plus size={15} aria-hidden="true" /> Add another division, value chain or sector</button>
+      <StructurePreview divisions={divisions} />
+    </div>
+  );
+}
+
+// ─── Legal appointments ───────────────────────────────────────────────────────
+// [appointment, scope: company | site, applies(division) → boolean, law]
+const APPOINTMENTS = [
+  ["Chief executive officer, accountable for health and safety", "company", () => true, "Mine Health and Safety Act; Occupational Health and Safety Act"],
+  ["Mine manager or contractor's responsible manager", "site", (d) => d.sector === "mining", "Mine Health and Safety Act"],
+  ["Engineer responsible for machinery", "site", (d) => d.sector === "mining" && (d.sel.equipment || []).length > 0, "Mine Health and Safety Act regulations"],
+  ["Mine overseer or surface supervisor", "site", (d) => d.sector === "mining", "Mine Health and Safety Act regulations"],
+  ["Blasting supervisor and licensed shot-firer", "site", (d) => (d.sel.services || []).includes("Blasting"), "Explosives Act; Mine Health and Safety Act"],
+  ["Explosives magazine master", "site", (d) => (d.sel.services || []).includes("Blasting"), "Explosives Act"],
+  ["Ventilation officer", "site", (d) => (d.sel.conditions || []).includes("Underground"), "Mine Health and Safety Act regulations"],
+  ["Rock engineering practitioner", "site", (d) => (d.sel.conditions || []).includes("Underground"), "Mine Health and Safety Act regulations"],
+  ["Mine surveyor", "site", (d) => d.sector === "mining" && (d.sel.stages || []).some((s) => s !== "Exploration"), "Mine Health and Safety Act regulations"],
+  ["Construction manager", "site", (d) => d.sector === "construction", "Construction Regulations"],
+  ["Construction health and safety officer", "site", (d) => d.sector === "construction", "Construction Regulations"],
+  ["Crane and lifting equipment inspector", "site", (d) => (d.sel.equipment || []).includes("Cranes"), "Driven Machinery Regulations"],
+  ["Operator's responsible person (vehicle operator registration)", "company", (d) => d.sector === "logistics", "National Road Traffic Act"],
+  ["Dangerous goods responsible person", "company", (d) => (d.sel.services || []).some((s) => s.includes("dangerous goods")), "National Road Traffic Act regulations"],
+  ["Abnormal load permit holder", "company", (d) => (d.sel.services || []).includes("Abnormal load transport"), "National Road Traffic Act"],
+  ["Health and safety representatives", "site", () => true, "Mine Health and Safety Act; Occupational Health and Safety Act"],
+  ["Occupational medical practitioner", "company", (d) => d.sector === "mining", "Mine Health and Safety Act"],
+  ["Information officer", "company", () => true, "Protection of Personal Information Act"],
+];
+const FILLED = { "Chief executive officer, accountable for health and safety|Company": "J. Khomo", "Mine manager or contractor's responsible manager|Pit 2, Mpumalanga": "P. Mahlangu", "Engineer responsible for machinery|Pit 2, Mpumalanga": "R. Naidoo", "Mine overseer or surface supervisor|Pit 2, Mpumalanga": "S. Nkosi", "Blasting supervisor and licensed shot-firer|Pit 2, Mpumalanga": "T. Mokoena", "Health and safety representatives|Pit 2, Mpumalanga": "4 elected", "Information officer|Company": "L. Dlamini", "Mine surveyor|Pit 2, Mpumalanga": "Contract surveyor" };
+
+export function LegalAppointments({ divisions }) {
+  const [names, setNames] = useState(FILLED);
+  const rows = [];
+  divisions.forEach((d, i) => APPOINTMENTS.filter((a) => a[2](d)).forEach(([a, scope, , law]) => {
+    const places = scope === "company" ? ["Company"] : d.sites.length ? d.sites : ["Site not named yet"];
+    places.forEach((pl) => { const key = `${a}|${pl}`; if (!rows.some((r) => r.key === key)) rows.push({ key, a, pl, law, div: scope === "company" ? "All divisions" : d.name, color: DIV_COLORS[i % DIV_COLORS.length] }); });
+  }));
+  rows.sort((a, b) => (a.div === "All divisions" ? -1 : 0) - (b.div === "All divisions" ? -1 : 0));
+  const missing = rows.filter((r) => !(names[r.key] || "").trim()).length;
+  return (
+    <Card title="Legal appointments" aside={`${rows.length - missing} of ${rows.length} filled. Worked out from what each division does and where`}>
+      {missing > 0 && <div style={{ display: "flex", gap: 8, alignItems: "center", background: T.badSoft, color: T.bad, borderRadius: 10, padding: "8px 12px", fontSize: 13, fontWeight: 600, marginBottom: 10 }}><UserCheck size={16} aria-hidden="true" /> {missing} appointment{missing > 1 ? "s" : ""} still need a person. A site should not operate without them.</div>}
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead><tr>{["Appointment", "Where", "Person appointed", "Required by"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{rows.map((r, i) => {
+            const v = names[r.key] || "";
+            const head = i === 0 || rows[i - 1].div !== r.div;
+            return (
+              <React.Fragment key={r.key}>
+              {head && <tr><td colSpan={4} style={{ background: r.div === "All divisions" ? T.shale : r.color, color: "#fff", fontWeight: 800, fontSize: 13, padding: "7px 12px", borderTop: "4px solid #fff" }}>{r.div === "All divisions" ? "Company-wide" : r.div}</td></tr>}
+              <tr style={{ background: v ? "transparent" : tint(T.bad, "08") }}>
+                <td style={{ ...td, color: T.ink, fontWeight: 600, borderLeft: `4px solid ${r.color}` }}>{r.a}</td>
+                <td style={{ ...td, whiteSpace: "nowrap" }}>{r.pl}</td>
+                <td style={td}><input aria-label={`Person for ${r.a}, ${r.pl}`} value={v} onChange={(e) => setNames({ ...names, [r.key]: e.target.value })} placeholder="Name and appointment letter" style={{ border: `1px solid ${v ? T.line : T.bad}`, borderRadius: 7, padding: "5px 8px", fontSize: 13, width: 190, fontFamily: "inherit" }} /></td>
+                <td style={{ ...td, fontSize: 12, color: T.muted }}>{r.law}</td>
+              </tr>
+              </React.Fragment>
+            );
+          })}</tbody>
+        </table>
+      </div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>A starting list from the sector packs. Check the exact appointments and sections that apply to you with your legal or safety adviser, and add any we missed.</div>
+    </Card>
+  );
+}
