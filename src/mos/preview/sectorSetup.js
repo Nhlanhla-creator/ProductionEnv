@@ -81,7 +81,7 @@ export const KELE = [
 
 const sel = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "7px 9px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink };
 const btn = { display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 9, padding: "6px 11px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
-const DIV_COLORS = [P.sienna, P.petrol, P.olive, P.violet, P.wine, P.teal];
+export const DIV_COLORS = [P.sienna, P.petrol, P.olive, P.violet, P.wine, P.teal];
 
 function SectorSelect({ value, onChange }) {
   return (

@@ -14,7 +14,8 @@ import { LayoutGrid, ChevronRight, Sparkles, Search, Settings } from "lucide-rea
 import { auth } from "../../firebaseConfig";
 import { getMosSwitch } from "../services/mosStore";
 import { T, Icon, PitIllustration } from "./ui";
-import { COMPANY, MODULES, moduleById, BUCKETS, bucketOfPath, PAGE_ALIAS, SCOPES } from "./data";
+import { COMPANY, MODULES, moduleById, BUCKETS, bucketOfPath, PAGE_ALIAS } from "./data";
+import { useScopes } from "./scopes";
 import { ScopeContext } from "./drill";
 import { PAGES } from "./pages";
 import { SetupArea, SETUP_PATHS, SetupProvider, useSetup } from "./setup";
@@ -94,8 +95,8 @@ function AskBar({ path, mod }) {
   );
 }
 
-function Header({ pilot, mod, pickModule, path, scope, setScope, setup }) {
-  const { structure } = useSetup();
+function Header({ pilot, mod, pickModule, path, scope, setScope, setup, scopes, sc }) {
+  const { structure, fnModes, fnApplies } = useSetup();
   return (
     <header style={{ position: "relative", overflow: "hidden", borderRadius: 16, background: `linear-gradient(135deg, ${T.shale} 0%, ${T.shale2} 100%)`, color: "#fff", padding: "22px 24px 18px", marginBottom: 14 }}>
       <div style={{ position: "absolute", right: 0, top: 30, width: "40%", maxWidth: 460, opacity: 0.35, pointerEvents: "none" }}><PitIllustration /></div>
@@ -117,11 +118,11 @@ function Header({ pilot, mod, pickModule, path, scope, setScope, setup }) {
         {structure !== "single" && (
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <label htmlFor="mos-where" style={{ fontSize: 12, fontWeight: 600, color: "#A1887F", width: 64 }}>Site</label>
-            <select id="mos-where" value={scope} onChange={(e) => setScope(e.target.value)} style={{ background: scope === "all" ? "rgba(255,255,255,0.1)" : SCOPES.find((x) => x.id === scope).color, color: "#fff", border: `1px solid ${scope === "all" ? "rgba(255,255,255,0.25)" : "#fff"}`, borderRadius: 9, padding: "6px 10px", fontSize: 13, fontWeight: 700 }}>
-              {SCOPES.map((x) => <option key={x.id} value={x.id} style={{ color: "#fff", background: x.color, fontWeight: 700 }}>{x.label}</option>)}
+            <select id="mos-where" value={sc.id} onChange={(e) => setScope(e.target.value)} style={{ background: sc.id === "all" ? "rgba(255,255,255,0.1)" : sc.color, color: "#fff", border: `1px solid ${sc.id === "all" ? "rgba(255,255,255,0.25)" : "#fff"}`, borderRadius: 9, padding: "6px 10px", fontSize: 13, fontWeight: 700 }}>
+              {scopes.map((x) => <option key={x.id} value={x.id} style={{ color: "#fff", background: x.color, fontWeight: 700 }}>{x.site ? `\u00a0\u00a0\u00a0${x.short}` : x.label}</option>)}
             </select>
-            <span style={{ display: "flex", gap: 5 }} aria-label="Site colours">
-              {SCOPES.map((x) => <button key={x.id} title={x.label} aria-label={`Show ${x.label}`} onClick={() => setScope(x.id)} style={{ width: 16, height: 16, borderRadius: 8, background: x.color, border: scope === x.id ? "2px solid #fff" : "2px solid rgba(255,255,255,0.2)", cursor: "pointer", padding: 0 }} />)}
+            <span style={{ display: "flex", gap: 5, alignItems: "center" }} aria-label="Site colours">
+              {scopes.map((x) => <button key={x.id} title={x.label} aria-label={`Show ${x.label}`} onClick={() => setScope(x.id)} style={{ width: x.site ? 12 : 16, height: x.site ? 12 : 16, borderRadius: 8, background: x.color, border: sc.id === x.id ? "2px solid #fff" : "2px solid rgba(255,255,255,0.2)", cursor: "pointer", padding: 0 }} />)}
             </span>
           </div>
         )}
@@ -135,9 +136,10 @@ function Header({ pilot, mod, pickModule, path, scope, setScope, setup }) {
           <span style={{ fontSize: 12, fontWeight: 600, color: "#A1887F", width: 64, flexShrink: 0 }}>Function</span>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} role="tablist" aria-label="Function">
             <ViewChip active={!mod} onClick={() => pickModule(null)} label="Whole company" iconEl={<LayoutGrid size={14} aria-hidden="true" />} />
-            {MODULES.map((m) => (
-              <ViewChip key={m.id} active={mod?.id === m.id} onClick={() => pickModule(m.id)} label={m.short || m.label} iconEl={<Icon name={m.icon} size={14} />} dot={m.color} />
-            ))}
+            {MODULES.map((m) => {
+              const off = sc.division && fnModes[m.id] === "division" && fnApplies[m.id] && fnApplies[m.id][sc.division] === false;
+              return <ViewChip key={m.id} active={mod?.id === m.id} onClick={() => !off && pickModule(m.id)} label={`${m.short || m.label}${sc.division && fnModes[m.id] === "shared" ? " (group)" : ""}`} iconEl={<Icon name={m.icon} size={14} />} dot={m.color} disabled={off} />;
+            })}
           </div>
         </div>
         )}
@@ -146,9 +148,9 @@ function Header({ pilot, mod, pickModule, path, scope, setScope, setup }) {
   );
 }
 
-function ViewChip({ active, onClick, label, iconEl, dot }) {
+function ViewChip({ active, onClick, label, iconEl, dot, disabled }) {
   return (
-    <button role="tab" aria-selected={active} onClick={onClick} style={{
+    <button role="tab" aria-selected={active} aria-disabled={disabled || undefined} title={disabled ? "This division does not run this function" : undefined} onClick={onClick} style={{ opacity: disabled ? 0.35 : 1,
       display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 13, fontWeight: 600,
       borderRadius: 999, padding: "6px 12px", border: `1px solid ${active ? "#fff" : "rgba(255,255,255,0.22)"}`,
       background: active ? "#fff" : "rgba(255,255,255,0.08)", color: active ? T.ink : "#EEEEEE",
@@ -259,32 +261,42 @@ export default function MosPreview() {
     <ActionsProvider>
     <StrategyProvider>
     <SetupProvider>
-    <ScopeContext.Provider value={SCOPES.find((x) => x.id === scope)}>
-    <div style={{ ...frame, padding: 14, boxShadow: !isSetup && scope !== "all" ? `inset 0 0 0 3px ${SCOPES.find((x) => x.id === scope).color}` : frame.boxShadow }}>
-      <Header pilot={access.pilot} mod={mod} pickModule={pickModule} path={path} scope={scope} setScope={setScope} setup={isSetup} />
-      {!isSetup && scope !== "all" && (() => { const sc = SCOPES.find((x) => x.id === scope); return (
+    <Shell {...{ access, mod, path, isSetup, go, pickModule, Page, bucket, pageLabel, moduleHome, frame, scope, setScope }} />
+    </SetupProvider>
+    </StrategyProvider>
+    </ActionsProvider>
+  );
+}
+
+/** Everything inside the providers, so the Where options can follow Setup. */
+function Shell({ access, mod, path, isSetup, go, pickModule, Page, bucket, pageLabel, moduleHome, frame, scope, setScope }) {
+  const scopes = useScopes();
+  const setupCtx = useSetup();
+  const sc = scopes.find((x) => x.id === scope) || scopes[0];
+  return (
+    <ScopeContext.Provider value={sc}>
+    <div style={{ ...frame, padding: 14, boxShadow: !isSetup && sc.id !== "all" ? `inset 0 0 0 3px ${sc.color}` : frame.boxShadow }}>
+      <Header pilot={access.pilot} mod={mod} pickModule={pickModule} path={path} scope={scope} setScope={setScope} setup={isSetup} scopes={scopes} sc={sc} />
+      {!isSetup && sc.id !== "all" && (() => { return (
         <div role="status" style={{ display: "flex", alignItems: "center", gap: 10, background: sc.color, color: "#fff", borderRadius: 10, padding: "8px 14px", margin: "10px 0 0", fontSize: 13 }}>
           <span style={{ width: 10, height: 10, borderRadius: 5, background: "#fff" }} aria-hidden="true" />
-          <span>You are looking at <strong>{sc.label}</strong>. Numbers are for this site only.</span>
+          <span>You are looking at <strong>{sc.label}</strong>. Numbers are for this {sc.site ? "site" : sc.division ? "division" : "site"} only.{mod && sc.division && setupCtx.fnModes[mod.id] === "shared" ? ` ${mod.label} is run once for the whole group, so this is ${sc.site ? "the site's" : "the division's"} share.` : ""}</span>
           <span style={{ flex: 1 }} />
-          <button onClick={() => setScope("all")} style={{ background: "rgba(255,255,255,0.18)", color: "#fff", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Back to all sites</button>
+          <button onClick={() => setScope("all")} style={{ background: "rgba(255,255,255,0.18)", color: "#fff", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Back to {sc.division ? "the whole group" : "all sites"}</button>
         </div>
       ); })()}
       <BucketBar path={path} go={go} />
       <div style={{ margin: "4px 2px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
         <div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: T.shale }}>{moduleHome ? `${mod.label} at a glance` : `${bucket.label}${mod && !isSetup ? `: ${mod.label}` : ""}`}{!isSetup && scope !== "all" && <span style={{ fontSize: 13, fontWeight: 700, color: "#fff", background: SCOPES.find((x) => x.id === scope).color, borderRadius: 999, padding: "3px 10px", marginLeft: 10, verticalAlign: "middle" }}>{SCOPES.find((x) => x.id === scope).label}</span>}</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: T.shale }}>{moduleHome ? `${mod.label} at a glance` : `${bucket.label}${mod && !isSetup ? `: ${mod.label}` : ""}`}{!isSetup && sc.id !== "all" && <span style={{ fontSize: 13, fontWeight: 700, color: "#fff", background: sc.color, borderRadius: 999, padding: "3px 10px", marginLeft: 10, verticalAlign: "middle" }}>{sc.label}</span>}</div>
           <div style={{ fontSize: 13, color: T.muted }}>{moduleHome ? "This function's MOS and how it connects to the others." : bucket.question}</div>
         </div>
         {!isSetup && <AddActionButton source={pageLabel} module={mod?.id} />}
       </div>
       {!isSetup && <PageTabs path={path} go={go} />}
       {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod) || undefined} /></div>}
-      {isSetup ? <SetupArea path={path} go={go} /> : <Page mod={mod} go={go} />}
+      {isSetup ? <SetupArea path={path} go={go} /> : <Page key={sc.id} mod={mod} go={go} />}
     </div>
     </ScopeContext.Provider>
-    </SetupProvider>
-    </StrategyProvider>
-    </ActionsProvider>
   );
 }

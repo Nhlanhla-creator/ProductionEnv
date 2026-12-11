@@ -4,14 +4,14 @@
  */
 import React, { createContext, useContext, useState } from "react";
 import { CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download, PenLine, MapPin } from "lucide-react";
-import { T, Card, Grid, Pill, ModuleTag, Progress, BuildsOn, th, td } from "./ui";
+import { T, Card, Grid, Pill, ModuleTag, Progress, BuildsOn, th, td, tint } from "./ui";
 import {
-  SETUP, SETUP_STEPS, COMPANY, SITES, CONTRACT, DOWNTIME_CODES, ASSETS, SHIFT_PATTERN, ROLES,
+  SETUP, SETUP_STEPS, COMPANY, MODULES, SITES, CONTRACT, DOWNTIME_CODES, ASSETS, SHIFT_PATTERN, ROLES,
   MEETING_SETUP, SEVEN_PS, moduleById, BENCHMARKS, BENCHMARK_TYPES, benchName, BENCHMARK_SOURCES, KPIS,
   SECTOR_PACKS, STRUCTURES, ASSET_MODELS,
 } from "./data";
 import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
-import { SectorSetup, LegalAppointments, OCEAN_BLUE, KELE, SECTOR_LIBRARY } from "./sectorSetup";
+import { SectorSetup, LegalAppointments, OCEAN_BLUE, KELE, SECTOR_LIBRARY, DIV_COLORS } from "./sectorSetup";
 
 
 const Table = ({ children }) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse" }}>{children}</table></div>;
@@ -34,15 +34,62 @@ const STEP_STATUS = {
 
 // Setup choices shared by every setup page (and the header's "where" selector).
 const SetupContext = createContext(null);
+// Which functions a group runs once for everyone, and which each division runs itself.
+const FN_DEFAULT = { finance: "shared", people: "shared", it: "shared", legal: "shared", esg: "shared", supply: "shared", commercial: "division", production: "division", engineering: "division", safety: "division" };
+// KELE: E&C and Logistics have no production team of their own in the mining sense; Logistics has no engineering workshop (maintenance is outsourced).
+const KELE_APPLIES = { production: { k3: false }, engineering: { k4: false } };
+
+function FunctionsGrid() {
+  const { divisions, fnModes, setFnModes, fnApplies, setFnApplies } = useSetup();
+  const single = divisions.length < 2;
+  const applies = (f, d) => !(fnApplies[f] && fnApplies[f][d] === false);
+  return (
+    <Card title="Who runs each function" aside={single ? "One company: every function is run once" : "Run once for the whole group, or by each division"}>
+      {single ? <div style={{ fontSize: 13, color: T.body }}>With one division, each function is run once for the company. Add divisions in the sector pack step to share some functions across a group.</div> : (
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 720 }}>
+            <thead><tr><th style={th}>Function</th><th style={th}>How it is run</th>{divisions.map((d, i) => <th key={d.id} style={{ ...th, textAlign: "center", background: DIV_COLORS[i % DIV_COLORS.length], color: "#fff" }}>{d.name.replace(/^KELE /, "")}</th>)}</tr></thead>
+            <tbody>{MODULES.map((m) => {
+              const shared = fnModes[m.id] === "shared";
+              return (
+                <tr key={m.id}>
+                  <td style={td}><ModuleTag module={m} /></td>
+                  <td style={td}>
+                    <div role="radiogroup" aria-label={`How ${m.label} is run`} style={{ display: "inline-flex", gap: 3, padding: 3, background: "#F2F2F2", borderRadius: 8 }}>
+                      {[["shared", "Once for the group"], ["division", "By each division"]].map(([v, l]) => <button key={v} role="radio" aria-checked={fnModes[m.id] === v} onClick={() => setFnModes({ ...fnModes, [m.id]: v })} style={{ border: "none", borderRadius: 6, padding: "4px 9px", fontSize: 12, fontWeight: 700, cursor: "pointer", background: fnModes[m.id] === v ? T.shale : "transparent", color: fnModes[m.id] === v ? "#fff" : T.body }}>{l}</button>)}
+                    </div>
+                  </td>
+                  {divisions.map((d, i) => (
+                    <td key={d.id} style={{ ...td, textAlign: "center", background: tint(DIV_COLORS[i % DIV_COLORS.length], "0D") }}>
+                      {shared ? <span style={{ fontSize: 11, fontWeight: 700, color: T.muted }}>From the group</span> : (
+                        <label style={{ display: "inline-flex", gap: 5, alignItems: "center", fontSize: 12, cursor: "pointer", color: applies(m.id, d.id) ? T.ink : T.muted }}>
+                          <input type="checkbox" checked={applies(m.id, d.id)} onChange={(e) => setFnApplies({ ...fnApplies, [m.id]: { ...(fnApplies[m.id] || {}), [d.id]: e.target.checked } })} />
+                          {applies(m.id, d.id) ? "Own team" : "Not needed"}
+                        </label>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}</tbody>
+          </table>
+        </div>
+      )}
+      {!single && <Note>Shared functions show one MOS for the group, with each division's share when you filter by division. Functions run by each division get their own KPIs, plans and RAPs per division; a division that does not need one does not see it.</Note>}
+    </Card>
+  );
+}
 export function SetupProvider({ children }) {
   const [divisions, setDivisions] = useState(OCEAN_BLUE);
+  const [fnModes, setFnModes] = useState(FN_DEFAULT);
+  const [fnApplies, setFnApplies] = useState({});
   const [structure, setStructure] = useState("multi");
   const [levels, setLevels] = useState(() => Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])));
   const sector = divisions[0]?.sector || "mining";
   const setSector = (v) => setDivisions(divisions.map((d, i) => (i ? d : { ...d, sector: v, sel: {} })));
-  return <SetupContext.Provider value={{ sector, setSector, structure, setStructure, levels, setLevels, divisions, setDivisions }}>{children}</SetupContext.Provider>;
+  return <SetupContext.Provider value={{ sector, setSector, structure, setStructure, levels, setLevels, divisions, setDivisions, fnModes, setFnModes, fnApplies, setFnApplies }}>{children}</SetupContext.Provider>;
 }
-export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {}, divisions: OCEAN_BLUE, setDivisions() {} };
+export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {}, divisions: OCEAN_BLUE, setDivisions() {}, fnModes: FN_DEFAULT, setFnModes() {}, fnApplies: {}, setFnApplies() {} };
 
 function Checklist({ go }) {
   const done = SETUP_STEPS.filter((s) => s.status === "done").length;
@@ -152,6 +199,7 @@ function CompanyPage({ go }) {
           </div>
         </div>
       </Card>
+      <FunctionsGrid />
       <Grid min={260}>
         <Card title="Company">
           {[["Name", COMPANY.name], ["Sector", `${pack.name}: contract miner`], ["Country", "South Africa"], ["Financial year", "March to February"], ["Currency", "Rand (ZAR)"]].map(([k, v]) => (
@@ -320,11 +368,11 @@ function PeoplePage({ go }) {
 }
 
 function SectorPackPage({ go }) {
-  const { divisions, setDivisions, setStructure } = useSetup();
+  const { divisions, setDivisions, setStructure, setFnApplies, setFnModes } = useSetup();
   const bucketColor = { "Engineering delay": T.bad, "Operational delay": T.hivis, Standby: "#BDBDBD" };
   const sector = divisions[0]?.sector || "mining";
   const pack = SECTOR_PACKS[sector] || SECTOR_PACKS.mining;
-  const example = (k) => { if (k === "kele") { setDivisions(KELE); setStructure("group"); } else { setDivisions(OCEAN_BLUE); setStructure("multi"); } };
+  const example = (k) => { if (k === "kele") { setDivisions(KELE); setStructure("group"); setFnApplies(KELE_APPLIES); setFnModes(FN_DEFAULT); } else { setDivisions(OCEAN_BLUE); setStructure("multi"); setFnApplies({}); } };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Downtime master codes", "/digital-twin/operations/downtime"], ["Asset setup: equipment groups", "/digital-twin/setup/asset-setup"]]} />
