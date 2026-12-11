@@ -10,9 +10,31 @@
  */
 import React, { useState } from "react";
 import { Plus, Sparkles, Zap, PenLine } from "lucide-react";
-import { T, Card, Grid, Pill, ModuleTag, Icon, Progress, BuildsOn, th, td , ViewSwitch } from "./ui";
+import { T, Card, Grid, Pill, ModuleTag, Icon, Progress, BuildsOn, th, td, ViewSwitch, PALETTE as P, tint } from "./ui";
 import { MODULES, moduleById, KPI_SOURCES, SUGGESTED_KPIS, KPI_CATEGORIES, OWN_KPIS, VDT_NODES } from "./data";
 import { DiagramTree } from "./views";
+
+// Each block gets its own colour so the page reads as sections, not a wall of text.
+const CAT_COLOR = { customer: P.petrol, process: P.teal, improvement: P.sage, cost: P.copper, people: P.violet, safety: P.wine };
+const SRC_COLOR = { strategy: P.violet, vdt: P.teal, operating: P.copper, industry: P.petrol };
+const SRC_ICON = { strategy: "compass", vdt: "grid", operating: "settings", industry: "building" };
+
+/** A block with a full-width coloured header row and a lightly tinted body. */
+function Block({ color, icon, title, sub, count, children }) {
+  return (
+    <section style={{ borderRadius: 14, overflow: "hidden", border: `1px solid ${tint(color, "40")}`, background: tint(color, "0A"), boxShadow: "0 1px 3px rgba(28,28,28,0.06)" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, background: color, color: "#fff", padding: "11px 14px" }}>
+        <span style={{ width: 32, height: 32, borderRadius: 9, background: "rgba(255,255,255,0.18)", display: "grid", placeItems: "center", flexShrink: 0 }}><Icon name={icon} size={17} color="#fff" /></span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontWeight: 800, fontSize: 15 }}>{title}</div>
+          {sub && <div style={{ fontSize: 12, opacity: 0.85, marginTop: 1 }}>{sub}</div>}
+        </div>
+        {count != null && <span style={{ background: "rgba(255,255,255,0.2)", borderRadius: 999, padding: "2px 10px", fontSize: 12, fontWeight: 800 }}>{count}</span>}
+      </div>
+      <div style={{ padding: 14 }}>{children}</div>
+    </section>
+  );
+}
 
 const Note = ({ children }) => <div style={{ fontSize: 12, color: T.muted, marginTop: 10, lineHeight: 1.5 }}>{children}</div>;
 const KindPill = ({ kind }) => (
@@ -33,7 +55,7 @@ function Toggle({ on, onChange, label }) {
 function Suggested({ list, setList }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <section style={{ background: T.cream, border: `1px solid ${T.line}`, borderRadius: 14, padding: 16, display: "flex", gap: 12, alignItems: "flex-start" }}>
+      <section style={{ background: tint(P.teal, "12"), borderLeft: `5px solid ${P.teal}`, borderRadius: 12, padding: 14, display: "flex", gap: 12, alignItems: "flex-start" }}>
         <Zap size={20} color={T.brand} aria-hidden="true" style={{ marginTop: 2, flexShrink: 0 }} />
         <div style={{ fontSize: 13, color: T.body, lineHeight: 1.5 }}>
           <strong style={{ color: T.ink }}>These KPIs are calculated for you.</strong> They come from your strategy, your value driver tree, your operating model and what similar
@@ -43,9 +65,9 @@ function Suggested({ list, setList }) {
       {Object.entries(KPI_SOURCES).map(([src, meta]) => {
         const rows = list.filter((k) => k.source === src);
         return (
-          <Card key={src} title={meta.label} aside={meta.why}>
+          <Block key={src} color={SRC_COLOR[src]} icon={SRC_ICON[src]} title={meta.label} sub={meta.why} count={`${rows.filter((k) => k.on).length} of ${rows.length} on`}>
             {rows.map((k, i) => (
-              <div key={k.id} style={{ display: "grid", gridTemplateColumns: "minmax(180px, 1.4fr) minmax(160px, 1.2fr) auto auto auto auto", gap: 12, alignItems: "center", padding: "10px 0", borderTop: i ? `1px solid ${T.line}` : "none", opacity: k.on ? 1 : 0.55 }}>
+              <div key={k.id} style={{ display: "grid", gridTemplateColumns: "minmax(180px, 1.4fr) minmax(160px, 1.2fr) auto auto auto auto", gap: 12, alignItems: "center", padding: "10px 12px", marginTop: i ? 6 : 0, background: "#fff", borderRadius: 10, borderLeft: `4px solid ${k.on ? SRC_COLOR[src] : "#D0D0D0"}`, opacity: k.on ? 1 : 0.6 }}>
                 <div><div style={{ fontWeight: 700, color: T.ink, fontSize: 14 }}>{k.kpi}</div><div style={{ fontSize: 12, color: T.muted }}>Target {k.target}</div></div>
                 <div style={{ fontSize: 12, color: T.body }}>{k.from}</div>
                 <ModuleTag module={moduleById(k.module)} />
@@ -54,7 +76,7 @@ function Suggested({ list, setList }) {
                 <Toggle on={k.on} label={`Use ${k.kpi}`} onChange={(v) => setList(list.map((x) => (x.id === k.id ? { ...x, on: v } : x)))} />
               </div>
             ))}
-          </Card>
+          </Block>
         );
       })}
     </div>
@@ -64,13 +86,39 @@ function Suggested({ list, setList }) {
 const field = { width: "100%", border: `1px solid ${T.line}`, borderRadius: 8, padding: "8px 10px", fontSize: 13, color: T.ink, background: "#fff", boxSizing: "border-box" };
 const lbl = { fontSize: 12, fontWeight: 600, color: T.body, display: "grid", gap: 4 };
 
+// Data a calculated KPI can be built from (from the sector pack and the connected sources).
+const MEASURES = ["Tonnes hauled", "Planned tonnes", "Loads", "Operating hours", "Available hours", "Calendar hours", "Downtime hours", "Fuel litres", "Revenue", "Total cost", "Headcount", "Hours worked", "Incidents"];
+const SOURCES = ["Entered by hand", "Weighbridge", "Fleet telematics", "Accounting ledger", "Timesheets and payroll", "Maintenance system", "Supplier invoices", "Other"];
+const PERIODS = {
+  Week: Array.from({ length: 13 }, (_, i) => `W${i + 1}`),
+  Month: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  Quarter: ["Q1", "Q2", "Q3", "Q4"],
+  Year: ["2027", "2028", "2029", "2030", "2031"],
+};
+const chip = { border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 999, padding: "3px 9px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" };
+const seg = (on) => ({ flex: 1, border: "none", borderRadius: 7, padding: "6px 8px", fontSize: 12, fontWeight: 700, cursor: "pointer", background: on ? T.shale : "transparent", color: on ? "#fff" : T.body, fontFamily: "inherit" });
+
+/** A short description of how a KPI is worked out and what its target is, for lists. */
+export function kpiDefinitionText(k) {
+  const how = k.calc === "calculated" ? `Calculated: ${k.formula || "formula not set"}` : `Measured: ${k.source || "entered by hand"}`;
+  const tgt = k.targetMode === "varies" ? `target varies by ${k.targetPeriod.toLowerCase()} (${Object.entries(k.targets || {}).filter(([, v]) => v !== "").slice(0, 3).map(([p, v]) => `${p} ${v}`).join(", ")}${Object.values(k.targets || {}).filter((v) => v !== "").length > 3 ? ", …" : ""})` : `target ${k.target}`;
+  return [how, tgt];
+}
+
 function AddKpiForm({ category, onAdd, onCancel }) {
-  const [f, setF] = useState({ kpi: "", customerType: "internal", customer: "", module: "production", kind: "input", target: "", freq: "Weekly" });
+  const [f, setF] = useState({ kpi: "", customerType: "internal", customer: "", module: "production", kind: "input", target: "", freq: "Weekly", unit: "", better: "higher", calc: "measured", source: SOURCES[0], formula: "", targetMode: "constant", targetPeriod: "Month", targets: {} });
+  const [fill, setFill] = useState("");
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  const valid = f.kpi.trim() && f.target.trim() && (category !== "customer" || f.customer.trim());
+  const add = (tok) => setF({ ...f, formula: `${f.formula}${f.formula && !/[\s(]$/.test(f.formula) ? " " : ""}${tok}` });
+  const periods = PERIODS[f.targetPeriod];
+  const filled = periods.filter((p) => (f.targets[p] ?? "") !== "").length;
+  const targetOk = f.targetMode === "constant" ? f.target.trim() : filled === periods.length;
+  const calcOk = f.calc === "measured" || f.formula.trim();
+  const valid = f.kpi.trim() && targetOk && calcOk && (category !== "customer" || f.customer.trim());
+  const submit = () => onAdd({ ...f, target: f.targetMode === "constant" ? f.target : `by ${f.targetPeriod.toLowerCase()}`, customer: f.customer ? `${f.customer} (${f.customerType})` : "", category });
   return (
-    <form onSubmit={(e) => { e.preventDefault(); if (valid) onAdd({ ...f, customer: f.customer ? `${f.customer} (${f.customerType})` : "", category }); }}
-      style={{ display: "grid", gap: 10, background: T.cream, border: `1px solid ${T.line}`, borderRadius: 12, padding: 14, marginTop: 10 }}>
+    <form onSubmit={(e) => { e.preventDefault(); if (valid) submit(); }}
+      style={{ display: "grid", gap: 12, background: T.cream, border: `1px solid ${T.line}`, borderRadius: 12, padding: 14, marginTop: 10 }}>
       <Grid min={180} gap={10}>
         <label style={lbl}>KPI name<input style={field} value={f.kpi} onChange={set("kpi")} placeholder="Say what you count, e.g. machines ready by 06:00" /></label>
         <label style={lbl}>Who is the customer?
@@ -81,10 +129,66 @@ function AddKpiForm({ category, onAdd, onCancel }) {
         </label>
         <label style={lbl}>Module<select style={field} value={f.module} onChange={set("module")}>{MODULES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select></label>
         <label style={lbl}>Type<select style={field} value={f.kind} onChange={set("kind")}><option value="input">Input: something we do</option><option value="output">Output: a result</option></select></label>
-        <label style={lbl}>Target<input style={field} value={f.target} onChange={set("target")} placeholder="e.g. 95%" /></label>
-        <label style={lbl}>Measured<select style={field} value={f.freq} onChange={set("freq")}>{["Shift", "Daily", "Weekly", "Monthly"].map((x) => <option key={x}>{x}</option>)}</select></label>
+        <label style={lbl}>Unit<input style={field} value={f.unit} onChange={set("unit")} placeholder="e.g. %, t, hours, R" /></label>
+        <label style={lbl}>Better when<select style={field} value={f.better} onChange={set("better")}><option value="higher">Higher</option><option value="lower">Lower</option></select></label>
+        <label style={lbl}>Reported<select style={field} value={f.freq} onChange={set("freq")}>{["Shift", "Daily", "Weekly", "Monthly"].map((x) => <option key={x}>{x}</option>)}</select></label>
       </Grid>
-      <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+
+      <div style={{ background: "#fff", border: `1px solid ${T.line}`, borderRadius: 10, padding: 12, display: "grid", gap: 8 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: T.ink }}>How is it worked out?</div>
+        <div role="radiogroup" aria-label="How it is worked out" style={{ display: "flex", gap: 3, padding: 3, background: "#F2F2F2", borderRadius: 9, maxWidth: 420 }}>
+          <button type="button" role="radio" aria-checked={f.calc === "measured"} onClick={() => setF({ ...f, calc: "measured" })} style={seg(f.calc === "measured")}>Measured: we count or read it</button>
+          <button type="button" role="radio" aria-checked={f.calc === "calculated"} onClick={() => setF({ ...f, calc: "calculated" })} style={seg(f.calc === "calculated")}>Calculated from other data</button>
+        </div>
+        {f.calc === "measured" ? (
+          <label style={{ ...lbl, maxWidth: 320 }}>Where the number comes from<select style={field} value={f.source} onChange={set("source")}>{SOURCES.map((x) => <option key={x}>{x}</option>)}</select></label>
+        ) : (
+          <div style={{ display: "grid", gap: 6 }}>
+            <label style={lbl}>Formula<input style={{ ...field, fontFamily: "inherit", fontWeight: 600 }} value={f.formula} onChange={set("formula")} placeholder="e.g. Tonnes hauled ÷ Planned tonnes × 100" /></label>
+            <div style={{ display: "flex", gap: 4, flexWrap: "wrap", alignItems: "center" }}>
+              <span style={{ fontSize: 11, color: T.muted, marginRight: 2 }}>Data</span>
+              {MEASURES.map((m) => <button type="button" key={m} onClick={() => add(m)} style={chip}>{m}</button>)}
+            </div>
+            <div style={{ display: "flex", gap: 4, flexWrap: "wrap", alignItems: "center" }}>
+              <span style={{ fontSize: 11, color: T.muted, marginRight: 2 }}>Maths</span>
+              {["+", "−", "×", "÷", "(", ")", "× 100"].map((o) => <button type="button" key={o} onClick={() => add(o)} style={{ ...chip, fontWeight: 800, minWidth: 30 }}>{o}</button>)}
+              <button type="button" onClick={() => setF({ ...f, formula: "" })} style={{ ...chip, color: T.muted }}>Clear</button>
+            </div>
+            {f.formula && <div style={{ fontSize: 12, color: T.body }}>{f.kpi || "This KPI"} = <strong>{f.formula}</strong>{f.unit ? `, in ${f.unit}` : ""}. Growth Suite works it out from the data each {f.freq.toLowerCase()}.</div>}
+          </div>
+        )}
+      </div>
+
+      <div style={{ background: "#fff", border: `1px solid ${T.line}`, borderRadius: 10, padding: 12, display: "grid", gap: 8 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: T.ink }}>Target</div>
+        <div role="radiogroup" aria-label="Target type" style={{ display: "flex", gap: 3, padding: 3, background: "#F2F2F2", borderRadius: 9, maxWidth: 420 }}>
+          <button type="button" role="radio" aria-checked={f.targetMode === "constant"} onClick={() => setF({ ...f, targetMode: "constant" })} style={seg(f.targetMode === "constant")}>The same every period</button>
+          <button type="button" role="radio" aria-checked={f.targetMode === "varies"} onClick={() => setF({ ...f, targetMode: "varies" })} style={seg(f.targetMode === "varies")}>Changes by period</button>
+        </div>
+        {f.targetMode === "constant" ? (
+          <label style={{ ...lbl, maxWidth: 200 }}>Target<input style={field} value={f.target} onChange={set("target")} placeholder="e.g. 95" /></label>
+        ) : (
+          <div style={{ display: "grid", gap: 8 }}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
+              <label style={{ ...lbl, width: 160 }}>Changes by<select style={field} value={f.targetPeriod} onChange={(e) => setF({ ...f, targetPeriod: e.target.value, targets: {} })}>{Object.keys(PERIODS).map((p) => <option key={p}>{p}</option>)}</select></label>
+              <label style={{ ...lbl, width: 120 }}>Fill all with<input style={field} value={fill} onChange={(e) => setFill(e.target.value)} placeholder="e.g. 90" /></label>
+              <button type="button" onClick={() => setF({ ...f, targets: Object.fromEntries(periods.map((p) => [p, fill])) })} style={{ ...chip, padding: "7px 12px", borderRadius: 8 }}>Fill</button>
+              <span style={{ fontSize: 12, color: filled === periods.length ? T.good : T.muted }}>{filled} of {periods.length} set</span>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${f.targetPeriod === "Week" ? 62 : 74}px, 1fr))`, gap: 6 }}>
+              {periods.map((p) => (
+                <label key={p} style={{ display: "grid", gap: 2, fontSize: 11, fontWeight: 700, color: T.muted, textAlign: "center" }}>{p}
+                  <input aria-label={`Target for ${p}`} value={f.targets[p] ?? ""} onChange={(e) => setF({ ...f, targets: { ...f.targets, [p]: e.target.value } })} style={{ ...field, padding: "6px 4px", textAlign: "center" }} />
+                </label>
+              ))}
+            </div>
+            <div style={{ fontSize: 12, color: T.muted }}>Use this for seasonal targets, such as fewer tonnes in the rainy months or a ramp-up on a new pit.</div>
+          </div>
+        )}
+      </div>
+
+      <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", alignItems: "center" }}>
+        {!valid && <span style={{ fontSize: 12, color: T.muted, marginRight: "auto" }}>Still needed: {[!f.kpi.trim() && "a name", !calcOk && "the formula", !targetOk && (f.targetMode === "constant" ? "a target" : "a target for every period"), category === "customer" && !f.customer.trim() && "the customer"].filter(Boolean).join(", ")}</span>}
         <button type="button" onClick={onCancel} style={{ border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 8, padding: "7px 14px", fontWeight: 600, cursor: "pointer" }}>Cancel</button>
         <button type="submit" disabled={!valid} style={{ border: "none", background: valid ? T.shale : "#BDBDBD", color: "#fff", borderRadius: 8, padding: "7px 14px", fontWeight: 700, cursor: valid ? "pointer" : "not-allowed" }}>Add KPI</button>
       </div>
@@ -97,7 +201,7 @@ function OwnKpis({ list, setList }) {
   const [adding, setAdding] = useState(null);
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <section style={{ background: T.cream, border: `1px solid ${T.line}`, borderRadius: 14, padding: 16, display: "flex", gap: 12, alignItems: "flex-start" }}>
+      <section style={{ background: tint(P.copper, "12"), borderLeft: `5px solid ${P.copper}`, borderRadius: 12, padding: 14, display: "flex", gap: 12, alignItems: "flex-start" }}>
         <PenLine size={20} color={T.brand} aria-hidden="true" style={{ marginTop: 2, flexShrink: 0 }} />
         <div style={{ fontSize: 13, color: T.body, lineHeight: 1.5 }}>
           <strong style={{ color: T.ink }}>Add the KPIs only you know you need.</strong> Work through each category and answer its question. Most of these should be inputs:
@@ -108,17 +212,13 @@ function OwnKpis({ list, setList }) {
         {KPI_CATEGORIES.map((c) => {
           const rows = list.filter((k) => k.category === c.id);
           return (
-            <Card key={c.id} pad={16}>
-              <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 6 }}>
-                <span style={{ width: 34, height: 34, borderRadius: 9, background: T.creamDeep, display: "grid", placeItems: "center" }}><Icon name={c.icon} size={18} color={T.shale} /></span>
-                <div style={{ fontWeight: 700, color: T.ink, fontSize: 15 }}>{c.title}</div>
-                <Pill style={{ marginLeft: "auto" }}>{rows.length}</Pill>
-              </div>
-              <div style={{ fontSize: 13, color: T.body, fontStyle: "italic", marginBottom: 10 }}>{c.question}</div>
+            <Block key={c.id} color={CAT_COLOR[c.id] || P.slate} icon={c.icon} title={c.title} count={rows.length}>
+              <div style={{ fontSize: 13, color: CAT_COLOR[c.id] || T.body, fontWeight: 600, marginBottom: 10, lineHeight: 1.45 }}>{c.question}</div>
               {rows.map((k) => (
-                <div key={k.id} style={{ border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px", marginBottom: 6 }}>
+                <div key={k.id} style={{ background: "#fff", borderLeft: `4px solid ${CAT_COLOR[c.id] || P.slate}`, borderRadius: 10, padding: "8px 10px", marginBottom: 6, boxShadow: "0 1px 2px rgba(0,0,0,0.04)" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><strong style={{ fontSize: 13, color: T.ink }}>{k.kpi}</strong><KindPill kind={k.kind} /></div>
-                  <div style={{ fontSize: 12, color: T.muted, marginTop: 4 }}>{k.customer ? `For ${k.customer} · ` : ""}target {k.target} · {k.freq.toLowerCase()}</div>
+                  <div style={{ fontSize: 12, color: T.muted, marginTop: 4 }}>{k.customer ? `For ${k.customer}. ` : ""}{k.calc ? kpiDefinitionText(k)[1] : `target ${k.target}`}{k.unit ? ` ${k.unit}` : ""}, reported {k.freq.toLowerCase()}</div>
+                  {k.calc && <div style={{ fontSize: 12, color: T.body, marginTop: 2 }}>{kpiDefinitionText(k)[0]}</div>}
                   <div style={{ marginTop: 6 }}><ModuleTag module={moduleById(k.module)} /></div>
                 </div>
               ))}
@@ -128,7 +228,7 @@ function OwnKpis({ list, setList }) {
                 : <button onClick={() => setAdding(c.id)} style={{ display: "inline-flex", alignItems: "center", gap: 6, border: `1px dashed #CFCFCF`, background: "#fff", color: T.ink, borderRadius: 9, padding: "7px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer", marginTop: 4 }}>
                     <Plus size={15} aria-hidden="true" /> Add KPI
                   </button>}
-            </Card>
+            </Block>
           );
         })}
       </Grid>
@@ -206,9 +306,9 @@ export default function KpiSetupPage({ go, mod }) {
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Financial Performance", "/FinancialPerformance"], ["People Performance", "/People"], ["Commercial Performance", "/MarketingSales"]]} />
       <Grid min={180} gap={10}>
-        {[["Automatic KPIs in use", `${onCount} of ${suggested.length}`, Zap], ["Your own KPIs", `${own.length}`, PenLine], ["Inputs", `${Math.round((([...suggested.filter((k) => k.on), ...own].filter((k) => k.kind === "input").length) / Math.max(1, onCount + own.length)) * 100)}%`, Sparkles]].map(([label, value, I]) => (
-          <div key={label} style={{ border: `1px solid ${T.line}`, borderRadius: 12, padding: 14, display: "flex", gap: 12, alignItems: "center", background: "#fff" }}>
-            <span style={{ width: 38, height: 38, borderRadius: 10, background: T.creamDeep, display: "grid", placeItems: "center" }}><I size={18} color={T.shale} aria-hidden="true" /></span>
+        {[["Automatic KPIs in use", `${onCount} of ${suggested.length}`, Zap, P.teal], ["Your own KPIs", `${own.length}`, PenLine, P.copper], ["Inputs", `${Math.round((([...suggested.filter((k) => k.on), ...own].filter((k) => k.kind === "input").length) / Math.max(1, onCount + own.length)) * 100)}%`, Sparkles, P.violet]].map(([label, value, I, c]) => (
+          <div key={label} style={{ border: `1px solid ${T.line}`, borderTop: `4px solid ${c}`, borderRadius: 12, padding: 14, display: "flex", gap: 12, alignItems: "center", background: "#fff" }}>
+            <span style={{ width: 38, height: 38, borderRadius: 10, background: tint(c, "1F"), display: "grid", placeItems: "center" }}><I size={18} color={c} aria-hidden="true" /></span>
             <div><div style={{ fontSize: 22, fontWeight: 700, color: T.ink }}>{value}</div><div style={{ fontSize: 12, color: T.muted }}>{label}</div></div>
           </div>
         ))}

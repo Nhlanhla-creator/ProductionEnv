@@ -100,15 +100,19 @@ export function PlanKpiMap({ mod }) {
       </div>
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 820 }}>
-          <thead><tr><th style={th}>Function</th><th style={th}>KPI</th><th style={th}>Why it is planned</th>{LEVELS_ALL.map((l) => <th key={l} style={{ ...th, textAlign: "center", fontSize: 11 }}>{l}</th>)}</tr></thead>
-          <tbody>{mods.map((m) => PLAN_KPIS[m.id].map(([k, levels, why], i) => (
-            <tr key={m.id + k}>
-              <td style={{ ...td, fontWeight: 700, color: m.color, whiteSpace: "nowrap" }}>{i === 0 ? (m.short || m.label) : ""}</td>
-              <td style={{ ...td, fontWeight: 600, color: T.ink }}>{k}</td>
-              <td style={{ ...td, fontSize: 12 }}>{why}</td>
-              {LEVELS_ALL.map((l) => <td key={l} style={{ ...td, textAlign: "center" }}>{levels.includes(l) ? <span title={`Planned by ${l.toLowerCase()}`} style={{ display: "inline-block", width: 14, height: 14, borderRadius: 4, background: m.color }} /> : <span style={{ color: "#D0D0D0" }}>·</span>}</td>)}
-            </tr>
-          )))}</tbody>
+          <thead><tr><th style={th}>KPI</th><th style={th}>Why it is planned</th>{LEVELS_ALL.map((l) => <th key={l} style={{ ...th, textAlign: "center", fontSize: 11 }}>{l}</th>)}</tr></thead>
+          <tbody>{mods.map((m) => (
+            <React.Fragment key={m.id}>
+              {!mod && <tr><td colSpan={2 + LEVELS_ALL.length} style={{ background: m.color, color: "#fff", fontWeight: 800, fontSize: 13, padding: "7px 12px", borderTop: "4px solid #fff" }}>{m.label} <span style={{ fontWeight: 500, opacity: 0.85 }}>· {PLAN_KPIS[m.id].length} planned KPIs</span></td></tr>}
+              {PLAN_KPIS[m.id].map(([k, levels, why], i) => (
+                <tr key={m.id + k} style={{ background: tint(m.color, i % 2 ? "0D" : "17") }}>
+                  <td style={{ ...td, fontWeight: 700, color: T.ink, borderLeft: `4px solid ${m.color}` }}>{k}</td>
+                  <td style={{ ...td, fontSize: 12 }}>{why}</td>
+                  {LEVELS_ALL.map((l) => <td key={l} style={{ ...td, textAlign: "center" }}>{levels.includes(l) ? <span title={`Planned by ${l.toLowerCase()}`} style={{ display: "inline-block", width: 14, height: 14, borderRadius: 4, background: m.color }} /> : <span style={{ color: "#C8C8C8" }}>·</span>}</td>)}
+                </tr>
+              ))}
+            </React.Fragment>
+          ))}</tbody>
         </table>
       </div>
     </Card>
