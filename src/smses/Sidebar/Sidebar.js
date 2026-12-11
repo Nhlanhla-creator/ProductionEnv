@@ -73,12 +73,13 @@ const MOS_MENU_ITEM = {
   ],
 }
 
-// Puts the MOS item straight after Home (or first if there is no Home item).
+// Puts the MOS item just above Growth tools (or after Home if Growth tools is not in the menu).
 function withMos(items) {
   if (items.some((i) => i.id === "mos")) return items
-  const at = items.findIndex((i) => i.id === "home" || i.id === "dashboard")
+  const tools = items.findIndex((i) => i.id === "growth-tools")
+  const home = items.findIndex((i) => i.id === "home" || i.id === "dashboard")
   const copy = [...items]
-  copy.splice(at >= 0 ? at + 1 : 0, 0, MOS_MENU_ITEM)
+  copy.splice(tools >= 0 ? tools : home >= 0 ? home + 1 : 0, 0, MOS_MENU_ITEM)
   return copy
 }
 
