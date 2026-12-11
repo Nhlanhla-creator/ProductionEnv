@@ -97,8 +97,9 @@ const DATA_TAG = { live: ["Live", T.good, T.goodSoft], partly: ["Partly manual",
 const RISK_TONE = { Low: [T.good, T.goodSoft], Medium: [T.warn, T.warnSoft], High: [T.bad, T.badSoft], "Not assessed": [T.body, "#EEEEEE"] };
 
 /** One row per area: baseline, now, status, risk and data, with a drill-down into what was assessed. */
-export function HealthScorecard({ mod, open: openProp, compact = false, onPick, picked }) {
-  const rows = mod ? HEALTH_CATS.filter((c) => c.module === mod.id) : HEALTH_CATS;
+export function HealthScorecard({ mod, open: openProp, compact = false, onPick, picked, cats }) {
+  const src = cats || HEALTH_CATS;
+  const rows = mod ? src.filter((c) => c.module === mod.id) : src;
   const [open, setOpen] = useState(openProp || null);
   const [tab, setTab] = useState("sections");
   const [notes, setNotes] = useState({});

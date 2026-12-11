@@ -45,6 +45,8 @@ export const REGISTERS = {
   ob: { root: "Ocean Blue group", levels: ["Corporate", "Site", "Contract", "Equipment group", "Equipment type", "Asset"], rows: REGISTER },
   kele: { root: "KELE Group", levels: ["Group", "Division", "Site", "Contract", "Equipment group", "Equipment type", "Asset"], rows: KELE_REGISTER },
 };
+// The service a contract delivers, so the same service can be seen across every site and division.
+export const serviceOf = (contract) => { const c = contract.toLowerCase(); return c.includes("load and haul") ? "Load and haul" : c.includes("overburden") || c.includes("box-cut") ? "Overburden and box-cut" : c.includes("drill") || c.includes("core") || c.includes("rc") ? "Drilling" : c.includes("structural") || c.includes("earthworks") ? "Construction" : c.includes("coal to") || c.includes("abnormal") ? "Haulage" : "Other"; };
 // Ownership per asset; leased and rented machines are marked here.
 const OWNED = { "HT-12": "Leased", "HT-14": "Leased", "EX-04": "Leased", "AT-01": "Rented", "AT-02": "Rented", "KL-ST-12": "Leased", "KE-CR-01": "Rented" };
 // How each measure splits between day and night shift in the sample.
@@ -82,7 +84,9 @@ export default function DrillChart({ metric = "tonnes", height = 260 }) {
   const PC = reg.levels.length - 1; // path columns before the measures
   const m = { ...m0, col: m0.col + (PC - 5) };
   const LEVELS = reg.levels;
-  const sliced = reg.rows.filter((r) => r[m.col] != null && (own === "all" || (OWNED[r[PC - 1]] || "Owned") === own) && (!types.length || types.includes(r[PC - 2])))
+  const siteCol = reg === REGISTERS.kele ? 1 : 0, contractCol = siteCol + 1;
+  const sliced = reg.rows.filter((r) => r[m.col] != null && (own === "all" || (OWNED[r[PC - 1]] || "Owned") === own) && (!types.length || types.includes(r[PC - 2]))
+    && (!scope?.siteAcross || r[siteCol] === scope.siteAcross) && (!scope?.service || serviceOf(r[contractCol]) === scope.service))
     .map((r) => { if (shift === "all") return r; const f = (SHIFT_SPLIT[m0.col] || [0.5, 0.5])[shift === "day" ? 0 : 1]; const c = [...r]; c[m.col] = r[m.col] * f; return c; });
   // Fold any level with a single member, so nobody clicks through one bar.
   const path = [...base, ...picked];

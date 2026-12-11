@@ -16,7 +16,8 @@ import { QUADRANTS } from "./cranfield";
 const low = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : t);
 const money = (v) => (v >= 1e6 ? `R${(v / 1e6).toFixed(1)}m` : `R${Math.round(v / 1000)}k`);
 const show = (v, u) => (u === "R m" ? `R${v}m` : u === "R k" ? `R${v}k` : u === "R" ? `R${v}` : u === "%" ? `${v}%` : u ? `${v} ${u}` : `${v}`);
-const kpisOf = (id) => Object.values(REPORT_KPIS[id] || {}).flat();
+let KPI_SRC = null; // set per call when the Where scope uses a different sample, such as a group
+const kpisOf = (id) => Object.values((KPI_SRC ? KPI_SRC(id) : REPORT_KPIS[id]) || {}).flat();
 const offTarget = (k) => (k[4] === "up" ? k[2] < k[3] : k[2] > k[3]);
 const slope = (k) => (k[5][5] - k[5][0]) / 5;
 const worsening = (k) => (k[4] === "up" ? slope(k) < 0 : slope(k) > 0);
@@ -160,7 +161,8 @@ const BUILD = {
   },
 };
 
-export function moduleInsight(path, mod) {
+export function moduleInsight(path, mod, kpiSource = null) {
+  KPI_SRC = kpiSource;
   const p = PAGE_ALIAS[path] || path;
   const f = mod && BUILD[p];
   return f ? f(mod) : null;

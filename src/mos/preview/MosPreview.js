@@ -16,6 +16,8 @@ import { getMosSwitch } from "../services/mosStore";
 import { T, Icon, PitIllustration } from "./ui";
 import { COMPANY, MODULES, moduleById, BUCKETS, bucketOfPath, PAGE_ALIAS } from "./data";
 import { useScopes } from "./scopes";
+import { keleKpis } from "./kele";
+import { REPORT_KPIS } from "./report";
 import { ScopeContext } from "./drill";
 import { PAGES } from "./pages";
 import { SetupArea, SETUP_PATHS, SetupProvider, useSetup } from "./setup";
@@ -119,10 +121,14 @@ function Header({ pilot, mod, pickModule, path, scope, setScope, setup, scopes, 
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <label htmlFor="mos-where" style={{ fontSize: 12, fontWeight: 600, color: "#A1887F", width: 64 }}>Site</label>
             <select id="mos-where" value={sc.id} onChange={(e) => setScope(e.target.value)} style={{ background: sc.id === "all" ? "rgba(255,255,255,0.1)" : sc.color, color: "#fff", border: `1px solid ${sc.id === "all" ? "rgba(255,255,255,0.25)" : "#fff"}`, borderRadius: 9, padding: "6px 10px", fontSize: 13, fontWeight: 700 }}>
-              {scopes.map((x) => <option key={x.id} value={x.id} style={{ color: "#fff", background: x.color, fontWeight: 700 }}>{x.site ? `\u00a0\u00a0\u00a0${x.short}` : x.label}</option>)}
+              {[[null, "Where"], ["shared", "Sites shared between divisions"], ["service", "One service, everywhere"]].map(([kind, title]) => {
+                const list = scopes.filter((x) => (x.kind || null) === kind);
+                const opts = list.map((x) => <option key={x.id} value={x.id} style={{ color: "#fff", background: x.color, fontWeight: 700 }}>{x.site ? `\u00a0\u00a0\u00a0${x.short}` : x.label}</option>);
+                return !list.length ? null : kind ? <optgroup key={kind} label={title}>{opts}</optgroup> : opts;
+              })}
             </select>
             <span style={{ display: "flex", gap: 5, alignItems: "center" }} aria-label="Site colours">
-              {scopes.map((x) => <button key={x.id} title={x.label} aria-label={`Show ${x.label}`} onClick={() => setScope(x.id)} style={{ width: x.site ? 12 : 16, height: x.site ? 12 : 16, borderRadius: 8, background: x.color, border: sc.id === x.id ? "2px solid #fff" : "2px solid rgba(255,255,255,0.2)", cursor: "pointer", padding: 0 }} />)}
+              {scopes.filter((x) => !x.kind).map((x) => <button key={x.id} title={x.label} aria-label={`Show ${x.label}`} onClick={() => setScope(x.id)} style={{ width: x.site ? 12 : 16, height: x.site ? 12 : 16, borderRadius: 8, background: x.color, border: sc.id === x.id ? "2px solid #fff" : "2px solid rgba(255,255,255,0.2)", cursor: "pointer", padding: 0 }} />)}
             </span>
           </div>
         )}
@@ -280,7 +286,7 @@ function Shell({ access, mod, path, isSetup, go, pickModule, Page, bucket, pageL
       {!isSetup && sc.id !== "all" && (() => { return (
         <div role="status" style={{ display: "flex", alignItems: "center", gap: 10, background: sc.color, color: "#fff", borderRadius: 10, padding: "8px 14px", margin: "10px 0 0", fontSize: 13 }}>
           <span style={{ width: 10, height: 10, borderRadius: 5, background: "#fff" }} aria-hidden="true" />
-          <span>You are looking at <strong>{sc.label}</strong>. Numbers are for this {sc.site ? "site" : sc.division ? "division" : "site"} only.{mod && sc.division && setupCtx.fnModes[mod.id] === "shared" ? ` ${mod.label} is run once for the whole group, so this is ${sc.site ? "the site's" : "the division's"} share.` : ""}</span>
+          <span>You are looking at <strong>{sc.label}</strong>. {sc.kind === "service" ? "Numbers are for this service across every site." : sc.kind === "shared" ? "Numbers are for every division working at this site." : `Numbers are for this ${sc.site ? "site" : sc.division ? "division" : "site"} only.`}{mod && sc.division && setupCtx.fnModes[mod.id] === "shared" ? ` ${mod.label} is run once for the whole group, so this is ${sc.site ? "the site's" : "the division's"} share.` : ""}</span>
           <span style={{ flex: 1 }} />
           <button onClick={() => setScope("all")} style={{ background: "rgba(255,255,255,0.18)", color: "#fff", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Back to {sc.division ? "the whole group" : "all sites"}</button>
         </div>
@@ -294,7 +300,7 @@ function Shell({ access, mod, path, isSetup, go, pickModule, Page, bucket, pageL
         {!isSetup && <AddActionButton source={pageLabel} module={mod?.id} />}
       </div>
       {!isSetup && <PageTabs path={path} go={go} />}
-      {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod) || undefined} /></div>}
+      {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod, sc.register === "kele" ? (id) => keleKpis(id, sc, setupCtx.fnModes, REPORT_KPIS[id]) : null) || undefined} /></div>}
       {isSetup ? <SetupArea path={path} go={go} /> : <Page key={sc.id} mod={mod} go={go} />}
     </div>
     </ScopeContext.Provider>

@@ -510,7 +510,7 @@ export const STRUCTURES = [
       { name: "Sales and shipping", type: "Stage", children: [{ name: "Port allocation", type: "Area" }] },
       { name: "Mine services", type: "Stage (support)", children: [{ name: "Engineering workshop", type: "Area" }, { name: "Water and power", type: "Area" }] },
     ] }] },
-  { id: "group", name: "Group with divisions", detail: "A group whose divisions run different businesses, each with its own sites and sector pack.", levels: ["Group", "Division", "Site", "Contract", "Equipment group", "Asset"],
+  { id: "group", name: "Group with divisions", detail: "A group whose divisions run different businesses, each with its own sites and sector pack.", levels: ["Group", "Division", "Site", "Service", "Contract", "Equipment group", "Asset"],
     tree: [{ name: "Example Group", type: "Group", children: [
       { name: "Mining services", type: "Division · mining pack", children: [{ name: "Pit 2", type: "Site" }, { name: "Pit 5", type: "Site" }] },
       { name: "Plant hire", type: "Division · plant hire pack", children: [{ name: "Witbank yard", type: "Site" }, { name: "Rustenburg yard", type: "Site" }] },
@@ -674,6 +674,7 @@ export const KPI_SOURCES = {
   industry: { label: "Industry history", why: "What contract miners like you usually track" },
   customerContracts: { label: "From customer contracts", why: "What you promised your clients, read from the signed contracts" },
   funderContracts: { label: "From funder agreements", why: "Covenants and reporting your lenders and investors require" },
+  sectorPack: { label: "From your other sector packs", why: "KPIs for each division's sector and services, beyond mining" },
   supplierContracts: { label: "From supplier contracts", why: "What your suppliers agreed to deliver, so you can hold them to it" },
 };
 // Suggested, automatically calculated KPIs. People opt in or out.
@@ -706,6 +707,15 @@ export const SUGGESTED_KPIS = [
   { id: "p2", kpi: "777G tyres held in Witbank stock", source: "supplierContracts", from: "Tyre Corp SA, clause 5", module: "supply", kind: "output", target: "6 tyres", on: true },
   { id: "p3", kpi: "Explosives delivered for the blast plan", source: "supplierContracts", from: "Explosives contract, SLA 2", module: "supply", kind: "output", target: "100% of blasts", on: true },
   { id: "p4", kpi: "OEM parts filled first time", source: "supplierContracts", from: "Cat dealer support agreement", module: "supply", kind: "output", target: "90%", on: true },
+  { id: "x1", kpi: "Metres per rig shift", source: "sectorPack", from: "Exploration drilling pack", module: "production", kind: "output", target: "130 m", on: true, needs: "drilling" },
+  { id: "x2", kpi: "Core recovery", source: "sectorPack", from: "Exploration drilling pack", module: "production", kind: "output", target: "95%", on: true, needs: "drilling" },
+  { id: "x3", kpi: "Metres per bit", source: "sectorPack", from: "Exploration drilling pack", module: "supply", kind: "input", target: "300 m", on: true, needs: "drilling" },
+  { id: "x4", kpi: "Progress against programme", source: "sectorPack", from: "Construction pack", module: "production", kind: "output", target: "100%", on: true, needs: "construction" },
+  { id: "x5", kpi: "Earned value index", source: "sectorPack", from: "Construction pack", module: "commercial", kind: "output", target: "1.0", on: true, needs: "construction" },
+  { id: "x6", kpi: "Rework as a share of work done", source: "sectorPack", from: "Construction pack", module: "production", kind: "input", target: "Below 2%", on: true, needs: "construction" },
+  { id: "x7", kpi: "Loads delivered on time", source: "sectorPack", from: "Logistics pack", module: "production", kind: "output", target: "97%", on: true, needs: "logistics" },
+  { id: "x8", kpi: "Empty kilometres", source: "sectorPack", from: "Logistics pack", module: "production", kind: "input", target: "Below 30%", on: true, needs: "logistics" },
+  { id: "x9", kpi: "Drivers with fatigue checks", source: "sectorPack", from: "Logistics pack", module: "safety", kind: "input", target: "100%", on: true, needs: "logistics" },
   { id: "p5", kpi: "Guards on post per shift", source: "supplierContracts", from: "Guarding contract, schedule A", module: "supply", kind: "output", target: "6 every shift", on: false },
 ];
 

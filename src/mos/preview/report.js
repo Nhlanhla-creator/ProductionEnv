@@ -4,17 +4,19 @@
  * Sales, ESG and governance), placed in the function that owns them. Every dashboard is customisable:
  * add or remove KPIs and categories.
  */
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Cell } from "recharts";
 import { FileDown, FileSpreadsheet, Presentation, Mail, Plus, X, TrendingUp, TrendingDown } from "lucide-react";
 import { T, Card, Pill, StatCard, Sparkline, Icon, Banner, SERIES, tint, th, td } from "./ui";
 import { MODULES, moduleById, FUNCTION_STRATEGY } from "./data";
-import { CashFirst, FinancePosition, MixCard } from "./finance";
+import { CashFirst, FinancePosition, MixCard, GroupConsolidation } from "./finance";
+import { keleKpis, keleMix } from "./kele";
+import { useSetup } from "./setup";
 import { PipelineSection } from "./pipeline";
 import { SpendAnalytics } from "./supply";
 import { useCallouts, CalloutStrip, CalloutPanel, typeColor } from "./callouts";
 import { AddKpiForm } from "./kpiSetup";
-import DrillChart from "./drill";
+import DrillChart, { ScopeContext } from "./drill";
 
 const MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // category: [[KPI, unit, actual, target, better, last six months]]
@@ -168,10 +170,25 @@ export function ExportBar() {
 }
 
 /** One function's dashboard: KPI cards, the KPI table by category, the trend of the selected KPI with analysis, and drill-downs. */
+/** The KPI set for a function at the header's Where scope: Ocean Blue's own, or a group's sample. */
+export function useKpiSource() {
+  const sc = useContext(ScopeContext) || { register: "ob" };
+  const { fnModes } = useSetup();
+  const kele = sc.register === "kele";
+  return { sc, kele, kpis: (id) => (kele ? keleKpis(id, sc, fnModes, REPORT_KPIS[id]) : REPORT_KPIS[id]) };
+}
+
 export function FunctionDashboard({ moduleId }) {
+  const src = useKpiSource();
+  const source = src.kpis(moduleId);
+  if (!source) return <Card title={`${moduleById(moduleId).label} dashboard`}><div style={{ fontSize: 13, color: T.body }}>{src.sc.label} does not run {moduleById(moduleId).label.toLowerCase()} itself. Change this in Setup, Company and structure, under Who runs each function.</div></Card>;
+  return <FunctionDashboardInner moduleId={moduleId} source={source} kele={src.kele} sc={src.sc} />;
+}
+
+function FunctionDashboardInner({ moduleId, source, kele, sc }) {
   const mod = moduleById(moduleId);
-  const [cats, setCats] = useState(REPORT_KPIS[moduleId]);
-  const [pick, setPick] = useState(() => Object.values(REPORT_KPIS[moduleId])[0][0][0]);
+  const [cats, setCats] = useState(source);
+  const [pick, setPick] = useState(() => Object.values(source)[0][0][0]);
   const [adding, setAdding] = useState(null);
 
   const [newCat, setNewCat] = useState("");
@@ -194,10 +211,12 @@ export function FunctionDashboard({ moduleId }) {
   };
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <Banner title={`${mod.label} dashboard`} sub={`${all.length} KPIs in ${Object.keys(cats).length} categories; ${onT} on target`} icon={mod.icon} color={mod.color} />
-      {moduleId === "finance" && <CashFirst />}
-      {moduleId === "commercial" && <PipelineSection />}
-      {moduleId === "supply" && <SpendAnalytics />}
+      <Banner title={`${mod.label} dashboard${kele ? `: ${sc.id === "all" ? "KELE Group" : sc.label}` : ""}`} sub={`${all.length} KPIs in ${Object.keys(cats).length} categories; ${onT} on target`} icon={mod.icon} color={mod.color} />
+      {kele && moduleId === "finance" && !sc.division && <GroupConsolidation />}
+      {kele && ["finance", "commercial", "supply"].includes(moduleId) && <div style={{ fontSize: 12, color: T.muted, background: T.cream, borderRadius: 10, padding: "8px 12px" }}>The detailed {moduleId === "finance" ? "cash flow and statements" : moduleId === "commercial" ? "pipeline" : "spend analytics"} use Ocean Blue's sample data for now. Switch Setup back to Ocean Blue to see them.</div>}
+      {!kele && moduleId === "finance" && <CashFirst />}
+      {!kele && moduleId === "commercial" && <PipelineSection />}
+      {!kele && moduleId === "supply" && <SpendAnalytics />}
       {moduleId === "supply" && <Banner title="Supply KPIs" sub="Stock, delivery and buying performance against target" icon="trending" />}
       {moduleId === "commercial" && <Banner title="Commercial KPIs" sub="Revenue, clients and contracts against target" icon="trending" />}
       {moduleId === "finance" && <Banner title="Profit and performance" sub="The finance KPIs, their trend and how revenue and cost split" icon="trending" />}
@@ -282,10 +301,10 @@ export function FunctionDashboard({ moduleId }) {
           </div>
           <CalloutPanel key={k[0]} periods={MONTHS} co={co} />
         </Card>
-        <MixCard moduleId={moduleId} />
+        <MixCard moduleId={moduleId} list={kele ? keleMix(moduleId, sc) : undefined} />
         </div>
       </div>
-      {moduleId === "finance" && <FinancePosition />}
+      {!kele && moduleId === "finance" && <FinancePosition />}
       {DRILLS[moduleId] && (
         <div style={{ display: "grid", gap: 16 }}>
           {DRILLS[moduleId].map((m) => (

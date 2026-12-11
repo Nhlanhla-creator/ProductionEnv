@@ -69,6 +69,40 @@ export const SECTOR_LIBRARY = {
 };
 export const ROLES_IN_CHAIN = ["Contractor to the owner", "Owner and operator", "Service provider", "Supplier"];
 
+// Whose site each one is. On a client's mine the client makes the mine's statutory appointments; we appoint ours under them.
+export const SITE_INFO = {
+  "Pit 2, Mpumalanga": { owner: "client", client: "Inyanga Coal" }, "Pit 5, Limpopo": { owner: "client", client: "Sable Coal" },
+  "Mine site A": { owner: "client", client: "Client A" }, "Mine site B": { owner: "client", client: "Client B" }, "Exploration camp": { owner: "client", client: "Client C" },
+  "Plant upgrade project": { owner: "client", client: "Client A" }, "Depot, Witbank": { owner: "ours", client: "" },
+};
+
+export function SitesCard({ divisions, siteInfo, setSiteInfo }) {
+  const sites = {};
+  divisions.forEach((d, i) => d.sites.forEach((st) => { (sites[st] = sites[st] || []).push([d, i]); }));
+  const set = (st, patch) => setSiteInfo({ ...siteInfo, [st]: { ...(siteInfo[st] || { owner: "ours", client: "" }), ...patch } });
+  return (
+    <Card title="Sites, who works there and whose site it is" aside="A site several divisions share is set up once">
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead><tr>{["Site", "Divisions working there", "Whose site", "Client"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{Object.entries(sites).map(([st, ds]) => {
+            const info = siteInfo[st] || { owner: "ours", client: "" };
+            return (
+              <tr key={st}>
+                <td style={{ ...td, fontWeight: 700, color: T.ink }}>{st}{ds.length > 1 && <div style={{ fontSize: 11, color: P.petrol, fontWeight: 700 }}>Shared by {ds.length} divisions</div>}</td>
+                <td style={td}><div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{ds.map(([d, i]) => <Pill key={d.id} color="#fff" bg={DIV_COLORS[i % DIV_COLORS.length]}>{d.name.replace(/^KELE /, "")}</Pill>)}</div></td>
+                <td style={td}><select aria-label={`Whose site is ${st}`} value={info.owner} onChange={(e) => set(st, { owner: e.target.value })} style={sel}><option value="ours">Ours</option><option value="client">A client's site</option></select></td>
+                <td style={td}>{info.owner === "client" ? <input aria-label={`Client at ${st}`} value={info.client} onChange={(e) => set(st, { client: e.target.value })} style={{ ...sel, width: 150 }} /> : <span style={{ fontSize: 12, color: T.muted }}>–</span>}</td>
+              </tr>
+            );
+          })}</tbody>
+        </table>
+      </div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>A shared site appears once in the Where selector under "Sites shared between divisions", so you can see everyone working there together. On a client's site, the client makes the mine's own legal appointments and you appoint yours under them.</div>
+    </Card>
+  );
+}
+
 export const OCEAN_BLUE = [
   { id: "d1", name: "Contract mining", sector: "mining", role: "Contractor to the owner", sites: ["Pit 2, Mpumalanga", "Pit 5, Limpopo"], sel: { conditions: ["Open cast"], commodities: ["Coal"], stages: ["Mining (extraction)"], services: ["Drilling", "Blasting", "Load and haul", "Overburden removal"], equipment: ["Drill rigs", "Compressors", "Explosives trucks", "Charging units", "Haul trucks", "Excavators", "Front-end loaders", "Dozers"] } },
 ];
@@ -174,7 +208,7 @@ function StructurePreview({ divisions }) {
   );
 }
 
-export function SectorSetup({ divisions, setDivisions, onExample }) {
+export function SectorSetup({ divisions, setDivisions, onExample, siteInfo, setSiteInfo }) {
   const add = () => setDivisions([...divisions, { id: `d${Date.now()}`, name: `Division ${divisions.length + 1}`, sector: "mining", role: ROLES_IN_CHAIN[0], sites: [], sel: {} }]);
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -187,6 +221,7 @@ export function SectorSetup({ divisions, setDivisions, onExample }) {
       {divisions.map((d, i) => <DivisionCard key={d.id} d={d} i={i} single={divisions.length === 1} onChange={(nd) => setDivisions(divisions.map((x) => (x.id === d.id ? nd : x)))} onRemove={() => setDivisions(divisions.filter((x) => x.id !== d.id))} />)}
       <button onClick={add} style={{ ...btn, justifySelf: "start", borderStyle: "dashed", padding: "9px 14px", fontSize: 13 }}><Plus size={15} aria-hidden="true" /> Add another division, value chain or sector</button>
       <StructurePreview divisions={divisions} />
+      {siteInfo && <SitesCard divisions={divisions} siteInfo={siteInfo} setSiteInfo={setSiteInfo} />}
     </div>
   );
 }
@@ -215,12 +250,20 @@ const APPOINTMENTS = [
 ];
 const FILLED = { "Chief executive officer, accountable for health and safety|Company": "J. Khomo", "Mine manager or contractor's responsible manager|Pit 2, Mpumalanga": "P. Mahlangu", "Engineer responsible for machinery|Pit 2, Mpumalanga": "R. Naidoo", "Mine overseer or surface supervisor|Pit 2, Mpumalanga": "S. Nkosi", "Blasting supervisor and licensed shot-firer|Pit 2, Mpumalanga": "T. Mokoena", "Health and safety representatives|Pit 2, Mpumalanga": "4 elected", "Information officer|Company": "L. Dlamini", "Mine surveyor|Pit 2, Mpumalanga": "Contract surveyor" };
 
-export function LegalAppointments({ divisions }) {
+// On a client's site these are the client's appointments; the contractor appoints its own responsible person instead.
+const CLIENT_MAKES = { "Mine manager or contractor's responsible manager": "Contractor's responsible person (the mine manager is the client's)", "Mine surveyor": null, "Ventilation officer": null, "Rock engineering practitioner": null };
+export function LegalAppointments({ divisions, siteInfo = {} }) {
   const [names, setNames] = useState(FILLED);
   const rows = [];
-  divisions.forEach((d, i) => APPOINTMENTS.filter((a) => a[2](d)).forEach(([a, scope, , law]) => {
+  divisions.forEach((d, i) => APPOINTMENTS.filter((a) => a[2](d)).forEach(([a0, scope, , law]) => {
     const places = scope === "company" ? ["Company"] : d.sites.length ? d.sites : ["Site not named yet"];
-    places.forEach((pl) => { const key = `${a}|${pl}`; if (!rows.some((r) => r.key === key)) rows.push({ key, a, pl, law, div: scope === "company" ? "All divisions" : d.name, color: DIV_COLORS[i % DIV_COLORS.length] }); });
+    places.forEach((pl) => {
+      const client = scope === "site" && siteInfo[pl]?.owner === "client" ? siteInfo[pl].client || "the client" : null;
+      let a = a0;
+      if (client && a0 in CLIENT_MAKES) { if (CLIENT_MAKES[a0] === null) return; a = CLIENT_MAKES[a0]; }
+      const key = `${a0}|${pl}`;
+      if (!rows.some((r) => r.key === key)) rows.push({ key, a, pl: client ? `${pl} (${client}'s site)` : pl, law, div: scope === "company" ? "All divisions" : d.name, color: DIV_COLORS[i % DIV_COLORS.length] });
+    });
   }));
   rows.sort((a, b) => (a.div === "All divisions" ? -1 : 0) - (b.div === "All divisions" ? -1 : 0));
   const missing = rows.filter((r) => !(names[r.key] || "").trim()).length;
