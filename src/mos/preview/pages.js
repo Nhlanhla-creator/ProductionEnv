@@ -9,7 +9,7 @@ import {
 } from "recharts";
 import { Sparkles, RefreshCw, Flag, Target } from "lucide-react";
 import {
-  T, Card, Grid, KpiCard, StatusDot, Pill, ModuleTag, Progress, ScoreGauge, ActionStatus, Icon, STATUS,
+  T, Card, Grid, KpiCard, StatusDot, Pill, ModuleTag, Progress, ScoreGauge, Icon, STATUS,
   BuildsOn, th, td, fmt, statusOfKpi, ViewSwitch, Banner,
 } from "./ui";
 import {
@@ -36,12 +36,13 @@ import DrillChart from "./drill";
 import { FundabilityPage, PassportPage } from "./readiness";
 import KpiSetupPage from "./kpiSetup";
 import { MeetingsSetupPage, BenchmarksPage } from "./setup";
-import { useActions, ActionsPage } from "./actions";
+import { ActionsPage } from "./actions";
 import { PlanCascade, PlannedEfficiency, UnitEconomics, ShiftProductivity } from "./efficiency";
-import GovernanceCalendar from "./calendar";
+import GovernanceCalendar, { SAMPLE_EXTERNAL } from "./calendar";
+import { SAMPLE_COS, sampleHealth } from "./sample";
+import { useEcosystemEvents } from "../services/ecosystemEvents";
 
 const kpi = (id) => KPIS.find((k) => k.id === id);
-const forMod = (list, mod, key = "module") => (mod ? list.filter((x) => x[key] === mod.id) : list);
 const chartTip = { contentStyle: { borderRadius: 10, border: `1px solid ${T.line}`, fontSize: 12 }, cursor: { fill: "rgba(62,39,35,0.04)" } };
 const axis = { tick: { fontSize: 11, fill: T.muted }, axisLine: false, tickLine: false };
 const Table = ({ children }) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse" }}>{children}</table></div>;
@@ -197,7 +198,7 @@ function Insights() {
 export function HealthPage({ go }) {
   const [area, setArea] = useState(null);
   const sc = useContext(ScopeContext);
-  const kh = sc?.register === "kele" ? keleHealth(sc, HEALTH_CATS) : null;
+  const kh = sc?.register === "kele" ? keleHealth(sc, HEALTH_CATS) : SAMPLE_COS[sc?.register] ? sampleHealth(sc.register, sc, HEALTH_CATS) : null;
   const CATS = kh ? kh.cats : HEALTH_CATS;
   const hc = area ? CATS.find((c) => c.area === area) : null;
   const score = hc ? hc.now : kh ? kh.score : HEALTH.score, base = hc ? hc.base : kh ? kh.baseline : HEALTH.baseline;
@@ -213,7 +214,7 @@ export function HealthPage({ go }) {
         })}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(250px, 0.8fr) minmax(0, 2.2fr)", gap: 16, alignItems: "stretch" }}>
-        <Card title={hc ? `${hc.area} health` : kh ? `${sc.id === "all" ? "KELE Group" : sc.label} health` : "Company health"}>
+        <Card title={hc ? `${hc.area} health` : kh ? `${sc.label.replace(/: all (divisions|sites)$/, "")} health` : "Company health"}>
           <div style={{ display: "grid", placeItems: "center" }}><ScoreGauge score={score} baseline={base} /></div>
           <div style={{ display: "flex", justifyContent: "center", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
             <Pill color={score >= 75 ? T.good : T.warn} bg={score >= 75 ? T.goodSoft : T.warnSoft}>{score >= 75 ? "Healthy" : score >= 50 ? "Watch" : "At risk"}</Pill>
@@ -437,16 +438,18 @@ export function ReviewPage({ mod, go, initial = "meetings" }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <ViewSwitch views={[{ id: "meetings", label: "Meetings and calendar" }, { id: "actions", label: mod ? `${mod.short || mod.label} actions` : "All actions, every function" }, { id: "setup", label: "Meeting setup" }]} active={view} onPick={setView} />
-      {view === "meetings" && <ReviewMeetings mod={mod} go={go} openActions={() => setView("actions")} />}
-      {view === "actions" && <ActionsPage mod={mod} />}
+      {view === "meetings" && <ReviewMeetings mod={mod} go={go} />}
+      {view === "actions" && <div style={{ display: "grid", gap: 16 }}>
+        <Card title="Tiered RAPs" aside="Each tier feeds the one above; their actions are below"><TierTable rows={mod ? TIERS.filter((t) => t.module === mod.id || t.module === null) : TIERS} go={go} /></Card>
+        <ActionsPage mod={mod} />
+      </div>}
       {view === "setup" && <MeetingsSetupPage go={go} />}
     </div>
   );
 }
 
-function ReviewMeetings({ mod, go, openActions }) {
-  const shared = useActions();
-  const actions = forMod(shared ? shared.actions : ACTIONS, mod).slice(0, 8);
+function ReviewMeetings({ mod, go }) {
+  const eco = useEcosystemEvents();
   const att = mod ? ATTENDANCE.filter((a) => a.module === mod.id) : ATTENDANCE;
   const avgAtt = Math.round(att.reduce((n, a) => n + a.attended, 0) / Math.max(1, att.length));
   const pack = KPIS.filter((k) => !mod || k.module === mod.id);
@@ -455,9 +458,8 @@ function ReviewMeetings({ mod, go, openActions }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Governance Calendar", "/governance-calendar"], ["Integrated Actions", "/raps-actions"], ["RAPs overview", "/raps-overview"]]} />
-      <GovernanceCalendar mod={mod} />
-      <Card title="Tiered RAPs" aside="Each tier feeds the one above"><TierTable rows={mod ? TIERS.filter((t) => t.module === mod.id || t.module === null) : TIERS} go={go} /></Card>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(260px, 1fr) minmax(0, 2fr)", gap: 16 }}>
+      <GovernanceCalendar mod={mod} mods={MODULES} external={eco.length ? eco : SAMPLE_EXTERNAL} title="Governance calendar" />
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.3fr)", gap: 16, alignItems: "start" }}>
         <Card title="RAP pack check" aside="Weekly contract RAP">
           {[
             ["KPIs balanced", `${inputs} input, ${outputs} output`, inputs >= 2 && outputs >= 2],
@@ -473,22 +475,7 @@ function ReviewMeetings({ mod, go, openActions }) {
           ))}
           <Note>The MOS checks the pack before the meeting so the time is spent on decisions.</Note>
         </Card>
-        <Card title="Latest actions" aside={<button onClick={openActions} style={{ border: "none", background: "none", color: T.brand, fontWeight: 700, cursor: "pointer", fontSize: 12 }}>Open every action</button>}>
-          <Table>
-            <thead><tr>{["Action", "By whom", "By when", "Status", "Evidence"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-            <tbody>{actions.map((a) => (
-              <tr key={a.id}>
-                <td style={{ ...td, color: T.ink, minWidth: 240 }}>{a.text}<div style={{ marginTop: 4, display: "flex", gap: 6, flexWrap: "wrap" }}><ModuleTag module={moduleById(a.module)} /><Pill>T{a.tier}</Pill></div></td>
-                <td style={td}>{a.owner}</td>
-                <td style={td}>{a.due}{a.slips > 0 && <div style={{ fontSize: 11, color: a.slips > 1 ? T.bad : T.warn }}>was {a.original} · moved {a.slips}×</div>}</td>
-                <td style={td}><ActionStatus a={a} /></td>
-                <td style={td}>{a.evidence ? <Pill color={T.good} bg={T.goodSoft}>Checked</Pill> : <span style={{ color: T.muted, fontSize: 12 }}>None yet</span>}</td>
-              </tr>
-            ))}</tbody>
-          </Table>
-        </Card>
-      </div>
-      <Card title="RAP attendance and punctuality" aside="Last 4 weeks. Attending, on time and prepared is part of the culture we are building.">
+        <Card title="RAP attendance and punctuality" aside="Last 4 weeks. Attending, on time and prepared is part of the culture we are building.">
         <Table>
           <thead><tr>{["Function", "Attended", "On time", "Pack sent on time", ""].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
           <tbody>{att.map((a) => {
@@ -508,7 +495,8 @@ function ReviewMeetings({ mod, go, openActions }) {
             );
           })}</tbody>
         </Table>
-      </Card>
+        </Card>
+      </div>
     </div>
   );
 }

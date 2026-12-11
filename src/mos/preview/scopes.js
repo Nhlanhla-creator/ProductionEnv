@@ -12,6 +12,8 @@ import { useSetup } from "./setup";
 import { DIV_COLORS } from "./sectorSetup";
 import { REGISTERS, serviceOf } from "./drill";
 import { tint } from "./ui";
+import { sampleKey } from "./sample";
+import { currencyOf } from "./sectorSetup";
 
 const servicesOf = (reg) => [...new Set(REGISTERS[reg].rows.map((r) => serviceOf(r[reg === "kele" ? 2 : 1])))].filter((x) => x !== "Other");
 
@@ -19,7 +21,7 @@ export function useScopes() {
   const { divisions, structure, siteInfo } = useSetup();
   const isOB = divisions.length === 1 && divisions[0].id === "d1";
   const isKele = divisions.length > 1 && divisions.every((d) => d.name.startsWith("KELE"));
-  const register = isOB ? "ob" : isKele ? "kele" : null;
+  const register = isOB ? "ob" : isKele ? "kele" : sampleKey(divisions);
   let out;
   if (isOB) out = SCOPES.map((s) => ({ ...s, register }));
   else {
@@ -45,10 +47,10 @@ export function useScopes() {
     const groups = {};
     allSites.forEach((st) => { const v = siteInfo[st]?.[key]; if (v) (groups[v] = groups[v] || []).push(st); });
     const useful = Object.keys(groups).length > 1 && (key === "country" || Object.values(groups).some((g) => g.length > 1));
-    if (useful) Object.entries(groups).forEach(([v, sts]) => out.push({ id: `${key}:${v}`, label: `${v} (${sts.length} site${sts.length > 1 ? "s" : ""})`, path: [], color: key === "country" ? "#4E342E" : "#6D4C41", register, sites: sts, kind: key }));
+    if (useful) Object.entries(groups).forEach(([v, sts]) => { const cur = key === "country" ? currencyOf(siteInfo[sts[0]]) : null; out.push({ id: `${key}:${v}`, label: `${v} (${sts.length} site${sts.length > 1 ? "s" : ""}${cur && cur !== "ZAR" ? `, ${cur}` : ""})`, path: [], color: key === "country" ? "#4E342E" : "#6D4C41", register, sites: sts, kind: key, currency: cur }); });
   });
   // Each service across every site.
-  const services = register ? servicesOf(register) : [...new Set(divisions.flatMap((d) => (d.contracts || []).flatMap((c) => c.services)))];
+  const services = register === "ob" || register === "kele" ? servicesOf(register) : [...new Set(divisions.flatMap((d) => (d.contracts || []).flatMap((c) => c.services)))];
   if (services.length > 1) services.forEach((sv) => out.push({ id: `svc:${sv}`, label: `${sv}, every site`, path: [], color: "#455A64", register, service: sv, kind: "service" }));
   return out;
 }

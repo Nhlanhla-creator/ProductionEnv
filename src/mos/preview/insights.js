@@ -3,7 +3,7 @@
  * shape everywhere: what it tells us, observations, complications, recommendations.
  */
 import React, { useState } from "react";
-import { Lightbulb, Eye, TriangleAlert, ArrowRightCircle, ChevronDown } from "lucide-react";
+import { Lightbulb, Eye, TriangleAlert, ArrowRightCircle, ChevronDown, Plus, X } from "lucide-react";
 import { T } from "./ui";
 
 export const INSIGHTS = {
@@ -125,9 +125,27 @@ const ROWS = [
 
 const ROW_COLORS = { observations: "#2F7A8C", complications: "#B0683A", recommendations: "#2A8077" };
 
+// What the team adds, kept per page for the session (saved with the company once the backend is connected).
+const TEAM = new Map();
+const AUTHOR = "Jomo Khomo";
+
+function AddPoint({ label, color, onAdd }) {
+  const [v, setV] = useState("");
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); if (v.trim()) { onAdd(v.trim()); setV(""); } }} style={{ display: "flex", gap: 6, marginTop: 8 }}>
+      <input aria-label={`Add your own ${label.toLowerCase().replace(/s$/, "")}`} placeholder={`Add your own ${label.toLowerCase().replace(/s$/, "")}`} value={v} onChange={(e) => setV(e.target.value)} style={{ flex: 1, minWidth: 0, border: `1px solid ${T.line}`, borderRadius: 8, padding: "5px 8px", fontSize: 12, fontFamily: "inherit" }} />
+      <button type="submit" disabled={!v.trim()} aria-label={`Add ${label.toLowerCase().replace(/s$/, "")}`} style={{ border: "none", borderRadius: 8, padding: "5px 10px", fontSize: 12, fontWeight: 700, background: v.trim() ? color : "#E0E0E0", color: "#fff", cursor: v.trim() ? "pointer" : "not-allowed" }}><Plus size={13} aria-hidden="true" /></button>
+    </form>
+  );
+}
+
+const tag = (team) => ({ fontSize: 10, fontWeight: 800, borderRadius: 5, padding: "1px 5px", marginRight: 6, background: team ? "#EFEBE9" : "#E0F2F1", color: team ? "#4E342E" : "#00695C" });
+
 export function InsightPanel({ path, insight, defaultOpen = true }) {
   const data = insight || INSIGHTS[path];
   const [open, setOpen] = useState(defaultOpen);
+  const [team, setTeamState] = useState(() => TEAM.get(path) || {});
+  const setTeam = (next) => { TEAM.set(path, next); setTeamState(next); };
   if (!data) return null;
   return (
     <section aria-label="Analysis and insights" style={{ borderRadius: 16, overflow: "hidden", boxShadow: "0 2px 8px rgba(28,28,28,0.10)", border: `1px solid ${T.shale}` }}>
@@ -137,7 +155,7 @@ export function InsightPanel({ path, insight, defaultOpen = true }) {
           <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#FFCCBC", letterSpacing: 0.2 }}>What this is telling us</span>
           <span style={{ display: "block", fontSize: 18, fontWeight: 700, lineHeight: 1.3, marginTop: 2 }}>{data.headline}</span>
         </span>
-        <span style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", alignItems: "center", gap: 4 }}>{open ? "Hide" : "Show"} detail<ChevronDown size={16} aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : "none" }} /></span>
+        <span style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", alignItems: "center", gap: 4 }}>AI analysis plus your team's{Object.values(team).flat().length ? ` (${Object.values(team).flat().length} added)` : ""}. {open ? "Hide" : "Show"} detail<ChevronDown size={16} aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : "none" }} /></span>
       </button>
       {open && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10, padding: 12, background: "#F7F7F7" }}>
@@ -147,8 +165,14 @@ export function InsightPanel({ path, insight, defaultOpen = true }) {
                 <I size={17} aria-hidden="true" /> {label}
               </div>
               <ul style={{ margin: 0, paddingLeft: 18, color: T.body, fontSize: 13, lineHeight: 1.6 }}>
-                {data[key].map((x) => <li key={x}>{x}</li>)}
+                {data[key].map((x) => <li key={x}><span style={tag(false)}>AI</span>{x}</li>)}
+                {(team[key] || []).map((x, i) => (
+                  <li key={`t${i}`}><span style={tag(true)}>{x.by}</span>{x.text}
+                    <button onClick={() => setTeam({ ...team, [key]: team[key].filter((_, j) => j !== i) })} aria-label={`Remove: ${x.text}`} style={{ border: "none", background: "none", cursor: "pointer", color: T.muted, padding: "0 4px", verticalAlign: "middle" }}><X size={12} aria-hidden="true" /></button>
+                  </li>
+                ))}
               </ul>
+              <AddPoint label={label} color={ROW_COLORS[key]} onAdd={(text) => setTeam({ ...team, [key]: [...(team[key] || []), { text, by: AUTHOR }] })} />
             </div>
           ))}
         </div>

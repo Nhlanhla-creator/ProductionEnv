@@ -16,8 +16,8 @@ import { getMosSwitch } from "../services/mosStore";
 import { T, Icon, PitIllustration } from "./ui";
 import { COMPANY, MODULES, moduleById, BUCKETS, bucketOfPath, PAGE_ALIAS } from "./data";
 import { useScopes } from "./scopes";
-import { keleKpis } from "./kele";
-import { REPORT_KPIS } from "./report";
+import { companyKpis } from "./report";
+import { fxRate } from "./sectorSetup";
 import { ScopeContext } from "./drill";
 import { PAGES } from "./pages";
 import { SetupArea, SETUP_PATHS, SetupProvider, useSetup } from "./setup";
@@ -168,7 +168,8 @@ function ViewChip({ active, onClick, label, iconEl, dot, disabled }) {
 
 function BucketBar({ path, go }) {
   const current = bucketOfPath(path);
-  const steps = BUCKETS.filter((b) => b.id !== "overview");
+  // The Academy is a Growth tool (learning), so it is reached from Growth tools, not as a Growth Suite step.
+  const steps = BUCKETS.filter((b) => b.id !== "overview" && b.id !== "academy");
   const STEP_COLORS = { setup: "#546E7A", overview: "#2A8077", strategy: "#B0683A", mos: "#2F7A8C", improvement: "#5F8A64", academy: "#7E4F7A" };
   const tile = (on, iconEl, label, step, onClick, key) => (
     <button key={key} onClick={onClick} aria-current={on ? "page" : undefined} style={{
@@ -291,6 +292,8 @@ function Shell({ access, mod, path, isSetup, go, pickModule, Page, bucket, pageL
           <button onClick={() => setScope("all")} style={{ background: "rgba(255,255,255,0.18)", color: "#fff", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Back to {sc.division ? "the whole group" : "all sites"}</button>
         </div>
       ); })()}
+      {!isSetup && sc.currency && sc.currency !== setupCtx.reportCur && <div style={{ margin: "10px 0 0", fontSize: 12, color: T.body, background: T.cream, border: `1px dashed ${T.line}`, borderRadius: 10, padding: "7px 12px" }}>{sc.label.replace(/ \(.*/, "")} trades in {sc.currency}. Money is shown in {setupCtx.reportCur}, converted at the month's average rate (sample: {fxRate(sc.currency, setupCtx.reportCur)} {setupCtx.reportCur} per {sc.currency}).</div>}
+      {!isSetup && sc.register && sc.register !== "ob" && ["/mos/forecast", "/mos/plan", "/mos/execute"].includes(path) && <div style={{ margin: "10px 0 0", fontSize: 12, color: T.body, background: T.cream, border: `1px dashed ${T.line}`, borderRadius: 10, padding: "7px 12px" }}>KPIs, projects, contracts and the drill-downs follow {sc.label.replace(/: all (divisions|sites)$/, "")}. The shift-level views on this page (machines, line-up, loads) still use Ocean Blue's sample until this company's shift data is loaded.</div>}
       {!isSetup && sc.register === null && <div style={{ margin: "10px 0 0", fontSize: 12, color: T.body, background: T.cream, border: `1px dashed ${T.line}`, borderRadius: 10, padding: "7px 12px" }}>This company is set up, but the preview has no sample figures for it yet, so the numbers below are Ocean Blue's. Its own figures appear once its data is loaded under Setup, Data and history.</div>}
       <BucketBar path={path} go={go} />
       <div style={{ margin: "4px 2px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
@@ -301,7 +304,7 @@ function Shell({ access, mod, path, isSetup, go, pickModule, Page, bucket, pageL
         {!isSetup && <AddActionButton source={pageLabel} module={mod?.id} />}
       </div>
       {!isSetup && <PageTabs path={path} go={go} />}
-      {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod, sc.register === "kele" ? (id) => keleKpis(id, sc, setupCtx.fnModes, REPORT_KPIS[id]) : null) || undefined} /></div>}
+      {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod, sc.register && sc.register !== "ob" ? (id) => companyKpis(sc, setupCtx.fnModes, id) : null) || undefined} /></div>}
       {isSetup ? <SetupArea path={path} go={go} /> : <Page key={sc.id} mod={mod} go={go} />}
     </div>
     </ScopeContext.Provider>

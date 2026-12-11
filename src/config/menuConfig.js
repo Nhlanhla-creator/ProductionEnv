@@ -680,6 +680,9 @@ export const smeMenuItems = [
     route: "/growth",
     hasSubmenu: true,
     subItems: [
+      // Growth tools: learning (BIG Academy) and products that raise the BIG Score.
+      { id: "big-academy", label: "BIG Academy", icon: <GraduationCap size={16} />, route: "/mos/academy" },
+      { id: "improve-big-score", label: "Improve Your BIG Score", icon: <TrendingUp size={16} />, route: "/growth/improve-big-score" },
       // Configure once under Setup; run daily work under Operations.
       {
         id: "operations-setup", label: "Setup", icon: <Settings size={16} />,
@@ -788,12 +791,6 @@ export const smeMenuItems = [
         })),
       },
     ],
-  },
-  {
-    id: "insights",
-    label: "BIG Insights",
-    icon: <Lightbulb size={18} />,
-    route: "/insights",
   },
   {
     id: "messages",

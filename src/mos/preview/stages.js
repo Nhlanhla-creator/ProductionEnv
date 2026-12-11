@@ -12,6 +12,8 @@ import { legend } from "./period";
 import { SupplyForecast, ProcurementPlan, SourcingWorkspace, SupplierManagement } from "./supply";
 import { BidsAndContracts } from "./commercial";
 import { EXECUTE, captureScore } from "./execute";
+import { ProjectsBoard } from "./projects";
+import { ServiceContracts } from "./serviceContracts";
 
 // For each stage and function: a headline number, its status and the two things that matter most.
 export const FUNCTION_STAGES = {
@@ -132,7 +134,9 @@ export function FunctionStageSummary({ stage, mod, go, path }) {
       <>
       {mod.id === "supply" && <SourcingWorkspace />}
       {mod.id === "supply" && <SupplierManagement />}
+      {mod.id === "supply" && <ServiceContracts />}
       {mod.id === "commercial" && <BidsAndContracts />}
+      {mod.id === "production" && <ProjectsBoard />}
       </>
     );
   }

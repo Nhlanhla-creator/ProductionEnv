@@ -11,6 +11,7 @@ import {
   SECTOR_PACKS, STRUCTURES, ASSET_MODELS,
 } from "./data";
 import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
+import { SourcingCard, SOURCING_DEFAULT } from "./serviceContracts";
 import { SectorSetup, LegalAppointments, OCEAN_BLUE, KELE, WASHBAY, SHUTDOWNS, FUELSERV, SITESERV, SECTOR_LIBRARY, DIV_COLORS, SITE_INFO } from "./sectorSetup";
 import { INTERCO, KELE_DIVS } from "./kele";
 
@@ -112,13 +113,15 @@ export function SetupProvider({ children }) {
   const [fnModes, setFnModes] = useState(FN_DEFAULT);
   const [fnApplies, setFnApplies] = useState({});
   const [siteInfo, setSiteInfo] = useState(SITE_INFO);
+  const [reportCur, setReportCur] = useState("ZAR");
+  const [sourcing, setSourcing] = useState(SOURCING_DEFAULT);
   const [structure, setStructure] = useState("multi");
   const [levels, setLevels] = useState(() => Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])));
   const sector = divisions[0]?.sector || "mining";
   const setSector = (v) => setDivisions(divisions.map((d, i) => (i ? d : { ...d, sector: v, sel: {} })));
-  return <SetupContext.Provider value={{ sector, setSector, structure, setStructure, levels, setLevels, divisions, setDivisions, fnModes, setFnModes, fnApplies, setFnApplies, siteInfo, setSiteInfo }}>{children}</SetupContext.Provider>;
+  return <SetupContext.Provider value={{ sector, setSector, structure, setStructure, levels, setLevels, divisions, setDivisions, fnModes, setFnModes, fnApplies, setFnApplies, siteInfo, setSiteInfo, reportCur, setReportCur, sourcing, setSourcing }}>{children}</SetupContext.Provider>;
 }
-export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {}, divisions: OCEAN_BLUE, setDivisions() {}, fnModes: FN_DEFAULT, setFnModes() {}, fnApplies: {}, setFnApplies() {}, siteInfo: SITE_INFO, setSiteInfo() {} };
+export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {}, divisions: OCEAN_BLUE, setDivisions() {}, fnModes: FN_DEFAULT, setFnModes() {}, fnApplies: {}, setFnApplies() {}, siteInfo: SITE_INFO, setSiteInfo() {}, reportCur: "ZAR", setReportCur() {}, sourcing: SOURCING_DEFAULT, setSourcing() {} };
 
 function Checklist({ go }) {
   const done = SETUP_STEPS.filter((s) => s.status === "done").length;
@@ -229,6 +232,7 @@ function CompanyPage({ go }) {
         </div>
       </Card>
       <FunctionsGrid />
+      <SourcingCard />
       <IntercoCard />
       <Grid min={260}>
         <Card title="Company">
@@ -398,7 +402,7 @@ function PeoplePage({ go }) {
 }
 
 function SectorPackPage({ go }) {
-  const { divisions, setDivisions, setStructure, setFnApplies, setFnModes, siteInfo, setSiteInfo } = useSetup();
+  const { divisions, setDivisions, setStructure, setFnApplies, setFnModes, siteInfo, setSiteInfo, reportCur, setReportCur } = useSetup();
   const bucketColor = { "Engineering delay": T.bad, "Operational delay": T.hivis, Standby: "#BDBDBD" };
   const sector = divisions[0]?.sector || "mining";
   const pack = SECTOR_PACKS[sector] || SECTOR_PACKS.mining;
@@ -410,7 +414,7 @@ function SectorPackPage({ go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Downtime master codes", "/digital-twin/operations/downtime"], ["Asset setup: equipment groups", "/digital-twin/setup/asset-setup"]]} />
-      <SectorSetup divisions={divisions} setDivisions={setDivisions} onExample={example} siteInfo={siteInfo} setSiteInfo={setSiteInfo} />
+      <SectorSetup divisions={divisions} setDivisions={setDivisions} onExample={example} siteInfo={siteInfo} setSiteInfo={setSiteInfo} reportCur={reportCur} setReportCur={setReportCur} />
       <Card title="Downtime codes" aside="Top level shown; each has detailed codes underneath">
         {sector === "mining" ? (
           <Grid min={240} gap={10}>

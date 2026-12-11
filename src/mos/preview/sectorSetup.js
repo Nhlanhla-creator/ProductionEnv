@@ -45,6 +45,9 @@ const L_CARGO = { "Road freight": ["Bulk minerals", "Containers", "Fuel and chem
 const L_SERV = { "Bulk minerals": ["Bulk haulage", "Cross-border haulage", "Stockpile loading"], Containers: ["Container haulage", "Depot handling"], "Fuel and chemicals": ["Tanker haulage (dangerous goods)"], "Abnormal loads": ["Abnormal load transport", "Escort services"], "General freight": ["Distribution", "Cross-border haulage"], "Spares and consumables": ["Warehousing", "Inventory management"] };
 const L_EQUIP = { "Bulk haulage": ["Side tippers", "Interlinks"], "Cross-border haulage": ["Interlinks", "Tautliners"], "Stockpile loading": ["Front-end loaders"], "Container haulage": ["Skeletal trailers"], "Depot handling": ["Reach stackers", "Forklifts"], "Tanker haulage (dangerous goods)": ["Fuel tankers"], "Abnormal load transport": ["Lowbeds", "Prime movers"], "Escort services": ["Escort vehicles"], Distribution: ["Rigid trucks"], Warehousing: ["Forklifts"], "Inventory management": ["Forklifts"] };
 
+// Fuel and energy services to mines and industry (for example a fuel supplier that also runs the client's fuel farm).
+const E_SERV = { Diesel: ["Fuel supply and management", "Bulk fuel delivery", "Fuel farm build and operate", "Fuel quality testing", "Fuel loss control"], Lubricants: ["Lubricants management", "Oil analysis"], "Solar and storage": ["Solar PV and batteries, operate and maintain"], Generators: ["Generator hire and maintenance"] };
+const E_EQUIP = { "Fuel supply and management": ["Fuel bowsers", "Dispensing units", "Fuel management system"], "Bulk fuel delivery": ["Fuel tankers"], "Fuel farm build and operate": ["Fuel tanks", "Dispensing units"], "Fuel quality testing": ["Test kits"], "Fuel loss control": ["Fuel management system", "Tank probes"], "Lubricants management": ["Lube trucks"], "Oil analysis": ["Test kits"], "Solar PV and batteries, operate and maintain": ["Inverters", "Battery banks"], "Generator hire and maintenance": ["Generators"] };
 export const SECTOR_LIBRARY = {
   mining: { name: "Mining and minerals", status: "full", levels: [
     { id: "conditions", label: "Operating conditions", multi: true, hint: "Where your clients mine. Optional for support services", options: () => Object.keys(M_COMMODITY) },
@@ -74,7 +77,12 @@ export const SECTOR_LIBRARY = {
     { id: "types", label: "What you make", multi: true, options: () => ["Metal products", "Food and beverage", "Plastics", "Chemicals"] },
     { id: "equipment", label: "Equipment groups", multi: true, options: () => ["Production lines", "Presses", "CNC machines", "Packing machines", "Forklifts"] },
   ] },
-  energy: { name: "Energy and utilities", status: "soon" }, oilgas: { name: "Oil and gas", status: "soon" }, water: { name: "Water and waste", status: "soon" },
+  energy: { name: "Energy and fuel services", status: "preview", levels: [
+    { id: "products", label: "Products", multi: true, options: () => Object.keys(E_SERV) },
+    { id: "services", label: "Services", multi: true, options: (s) => pick(E_SERV, s.products || []) },
+    { id: "equipment", label: "Equipment groups", multi: true, options: (s) => pick(E_EQUIP, s.services || []) },
+  ] },
+  oilgas: { name: "Oil and gas", status: "soon" }, water: { name: "Water and waste", status: "soon" },
   forestry: { name: "Forestry and timber", status: "soon" }, telecoms: { name: "Telecoms infrastructure", status: "soon" },
 };
 export const ROLES_IN_CHAIN = ["Contractor to the owner", "Owner and operator", "Service provider", "Supplier"];
@@ -93,15 +101,47 @@ export const SITE_INFO = {
   "Kolwezi": { owner: "client", client: "Client J", region: "Lualaba", country: "DR Congo" }, "Jwaneng": { owner: "client", client: "Client K", region: "Southern", country: "Botswana" }, "Fuel depot, Polokwane": { owner: "ours", client: "", region: "Limpopo", country: "South Africa" },
 };
 
-export function SitesCard({ divisions, siteInfo, setSiteInfo }) {
+// Each country's currency (sample rates, rand per unit) and the local laws that stand in for South Africa's.
+// A starting list to check with a local legal adviser; anything not mapped is flagged to find.
+export const COUNTRIES = {
+  "South Africa": { cur: "ZAR", sym: "R", zar: 1, laws: {} },
+  Botswana: { cur: "BWP", sym: "P", zar: 1.33, laws: { "Mine Health and Safety Act": "Mines, Quarries, Works and Machinery Act", "Occupational Health and Safety Act": "Factories Act", "Explosives Act": "Explosives Act", "Protection of Personal Information Act": "Data Protection Act, 2018", "National Road Traffic Act": "Road Traffic Act", "Petroleum Products Act": "Botswana Energy Regulatory Authority Act, 2016", "National Water Act": "Water Act, 2018", "Private Security Industry Regulation Act": "Control of Security Guard Services Act", "Construction Regulations": "Factories Act" } },
+  "DR Congo": { cur: "USD", sym: "US$", zar: 18.2, laws: { "Mine Health and Safety Act": "Mining Code, 2018 and Mining Regulations", "Occupational Health and Safety Act": "Labour Code", "Explosives Act": "Mining Regulations (explosives)", "Protection of Personal Information Act": "Digital Code, 2023", "National Road Traffic Act": "Road traffic law", "Petroleum Products Act": "Hydrocarbons Law, 2015", "National Water Act": "Water Law, 2015" } },
+  Zambia: { cur: "ZMW", sym: "K", zar: 0.68, laws: { "Mine Health and Safety Act": "Mines and Minerals Development Act, 2015", "Occupational Health and Safety Act": "Occupational Health and Safety Act, 2010", "Protection of Personal Information Act": "Data Protection Act, 2021", "National Road Traffic Act": "Road Traffic Act, 2002", "Petroleum Products Act": "Energy Regulation Act, 2019", "National Water Act": "Water Resources Management Act, 2011" } },
+  Namibia: { cur: "NAD", sym: "N$", zar: 1, laws: { "Mine Health and Safety Act": "Minerals (Prospecting and Mining) Act, 1992 and mine health and safety regulations", "Occupational Health and Safety Act": "Labour Act, 2007 (health and safety regulations)", "National Road Traffic Act": "Road Traffic and Transport Act, 1999", "Petroleum Products Act": "Petroleum Products and Energy Act, 1990", "National Water Act": "Water Resources Management Act, 2013" } },
+  Zimbabwe: { cur: "USD", sym: "US$", zar: 18.2, laws: { "Mine Health and Safety Act": "Mines and Minerals Act and Mining (Health and Safety) Regulations", "Occupational Health and Safety Act": "Labour Act and NSSA safety regulations", "Protection of Personal Information Act": "Cyber and Data Protection Act, 2021", "National Road Traffic Act": "Road Traffic Act", "Petroleum Products Act": "Petroleum Act" } },
+};
+export const CURRENCIES = [...new Set(Object.values(COUNTRIES).map((c) => c.cur))];
+const zarPer = (cur) => Object.values(COUNTRIES).find((c) => c.cur === cur)?.zar || 1;
+/** Sample conversion rate: units of `to` for one unit of `from`. */
+export const fxRate = (from, to) => +(zarPer(from) / zarPer(to)).toFixed(2);
+export const currencyOf = (info) => (info && (info.currency || COUNTRIES[info.country]?.cur)) || "ZAR";
+/** The law that applies in a country, part by part. */
+export function lawFor(law, country) {
+  const c = COUNTRIES[country];
+  if (!country || country === "South Africa") return law;
+  return law.split("; ").map((part) => {
+    const key = Object.keys(c?.laws || {}).find((k) => part.startsWith(k));
+    return key ? c.laws[key] : `${part}: find the ${country} equivalent`;
+  }).filter((x, i, a) => a.indexOf(x) === i).join("; ");
+}
+
+export function SitesCard({ divisions, siteInfo, setSiteInfo, reportCur = "ZAR", setReportCur }) {
   const sites = {};
   divisions.forEach((d, i) => d.sites.forEach((st) => { (sites[st] = sites[st] || []).push([d, i]); }));
   const set = (st, patch) => setSiteInfo({ ...siteInfo, [st]: { ...(siteInfo[st] || { owner: "ours", client: "" }), ...patch } });
   return (
     <Card title="Sites, who works there and whose site it is" aside="A site several divisions share is set up once">
+      <datalist id="mos-countries">{Object.keys(COUNTRIES).map((c) => <option key={c} value={c} />)}</datalist>
+      <datalist id="mos-clients">{[...new Set([...Object.values(siteInfo).map((x) => x && x.client), ...divisions.flatMap((d) => (d.contracts || []).map((c) => c.client))].filter(Boolean))].map((c) => <option key={c} value={c} />)}</datalist>
+      {setReportCur && <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 10, fontSize: 13, color: T.body }}>
+        <label htmlFor="mos-report-cur" style={{ fontWeight: 700, color: T.ink }}>Report in</label>
+        <select id="mos-report-cur" value={reportCur} onChange={(e) => setReportCur(e.target.value)} style={sel}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
+        <span style={{ fontSize: 12, color: T.muted }}>Each site keeps its own currency; group figures are converted to this one at the month's average rate.</span>
+      </div>}
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr>{["Site", "Divisions working there", "Province or region", "Country", "Whose site", "Client"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <thead><tr>{["Site", "Divisions working there", "Province or region", "Country", "Currency", "Whose site", "Client"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
           <tbody>{Object.entries(sites).map(([st, ds]) => {
             const info = siteInfo[st] || { owner: "ours", client: "" };
             return (
@@ -109,9 +149,10 @@ export function SitesCard({ divisions, siteInfo, setSiteInfo }) {
                 <td style={{ ...td, fontWeight: 700, color: T.ink }}>{st}{ds.length > 1 && <div style={{ fontSize: 11, color: P.petrol, fontWeight: 700 }}>Shared by {ds.length} divisions</div>}</td>
                 <td style={td}><div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{ds.map(([d, i]) => <Pill key={d.id} color="#fff" bg={DIV_COLORS[i % DIV_COLORS.length]}>{d.name.replace(/^KELE /, "")}</Pill>)}</div></td>
                 <td style={td}><input aria-label={`Province or region of ${st}`} value={info.region || ""} onChange={(e) => set(st, { region: e.target.value })} style={{ ...sel, width: 120 }} /></td>
-                <td style={td}><input aria-label={`Country of ${st}`} value={info.country || ""} onChange={(e) => set(st, { country: e.target.value })} style={{ ...sel, width: 110 }} /></td>
+                <td style={td}><input list="mos-countries" aria-label={`Country of ${st}`} value={info.country || ""} onChange={(e) => set(st, { country: e.target.value, currency: undefined })} style={{ ...sel, width: 110 }} /></td>
+                <td style={td}><select aria-label={`Currency at ${st}`} value={currencyOf(info)} onChange={(e) => set(st, { currency: e.target.value })} style={sel}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></td>
                 <td style={td}><select aria-label={`Whose site is ${st}`} value={info.owner} onChange={(e) => set(st, { owner: e.target.value })} style={sel}><option value="ours">Ours</option><option value="client">A client's site</option></select></td>
-                <td style={td}>{info.owner === "client" ? <input aria-label={`Client at ${st}`} value={info.client} onChange={(e) => set(st, { client: e.target.value })} style={{ ...sel, width: 150 }} /> : <span style={{ fontSize: 12, color: T.muted }}>–</span>}</td>
+                <td style={td}>{info.owner === "client" ? <input list="mos-clients" aria-label={`Client at ${st}`} value={info.client} onChange={(e) => set(st, { client: e.target.value })} style={{ ...sel, width: 150 }} /> : <span style={{ fontSize: 12, color: T.muted }}>–</span>}</td>
               </tr>
             );
           })}</tbody>
@@ -139,16 +180,17 @@ export const SHUTDOWNS = [
     { id: "c1", name: "Furnace 3 reline", client: "Client E", site: "Secunda smelter", type: "Project or shutdown", when: "3 to 21 Feb 2027", services: ["Shutdowns and planned maintenance"] },
     { id: "c2", name: "Mill shutdown", client: "Client F", site: "Rustenburg concentrator", type: "Project or shutdown", when: "14 to 20 Mar 2027", services: ["Shutdowns and planned maintenance"] },
     { id: "c3", name: "Annual sinter plant shutdown", client: "Client G", site: "Kathu sinter plant", type: "Project or shutdown", when: "May 2027", services: ["Shutdowns and planned maintenance", "Plant and equipment hire"] },
+    { id: "c5", name: "Kiln 2 shutdown", client: "Client E", site: "Secunda smelter", type: "Project or shutdown", when: "9 to 22 Nov 2026", services: ["Shutdowns and planned maintenance"] },
     { id: "c4", name: "Standby call-out", client: "Client F", site: "Rustenburg concentrator", type: "Call-off", when: "All year", services: ["Shutdowns and planned maintenance"] },
   ], sel: { conditions: ["Open cast", "Underground"], commodities: ["PGMs", "Iron ore", "Chrome"], stages: ["Processing and beneficiation", "Technical support services"], services: ["Shutdowns and planned maintenance", "Plant and equipment hire"], equipment: ["Cranes", "Scaffolding", "Welding plant", "Specialised tooling", "Hire fleet"] } },
 ];
 export const FUELSERV = [
-  { id: "f1", name: "Fuel supply and management", sector: "mining", role: "Supplier", sites: ["Fuel depot, Polokwane", "Mogalakwena", "Sishen", "Kolwezi", "Jwaneng"], contracts: [
+  { id: "f1", name: "Fuel supply and management", sector: "energy", role: "Supplier", sites: ["Fuel depot, Polokwane", "Mogalakwena", "Sishen", "Kolwezi", "Jwaneng"], contracts: [
     { id: "c1", name: "Mogalakwena fuel management", client: "Client H", site: "Mogalakwena", type: "Fixed term", when: "2024 to 2029", services: ["Fuel supply and management", "Lubricants management"] },
     { id: "c2", name: "Sishen diesel supply", client: "Client G", site: "Sishen", type: "Fixed term", when: "2025 to 2028", services: ["Fuel supply and management"] },
-    { id: "c3", name: "Kolwezi fuel farm", client: "Client J", site: "Kolwezi", type: "Fixed term", when: "2026 to 2031", services: ["Fuel supply and management"] },
+    { id: "c3", name: "Kolwezi fuel farm", client: "Client J", site: "Kolwezi", type: "Fixed term", when: "2026 to 2031", services: ["Fuel supply and management", "Fuel farm build and operate"] },
     { id: "c4", name: "Jwaneng diesel and lubes", client: "Client K", site: "Jwaneng", type: "Fixed term", when: "2025 to 2027", services: ["Fuel supply and management", "Lubricants management"] },
-  ], sel: { conditions: ["Open cast", "Underground"], commodities: ["PGMs", "Iron ore", "Copper", "Diamonds"], stages: ["Technical support services"], services: ["Fuel supply and management", "Lubricants management"], equipment: ["Fuel bowsers", "Fuel tanks", "Dispensing units", "Fuel management system", "Lube trucks"] } },
+  ], sel: { products: ["Diesel", "Lubricants"], services: ["Fuel supply and management", "Fuel farm build and operate", "Lubricants management"], equipment: ["Fuel bowsers", "Fuel tanks", "Dispensing units", "Fuel management system", "Lube trucks"] } },
 ];
 
 export const SITESERV = [
@@ -169,7 +211,7 @@ export const KELE = [
     { id: "c2", name: "Client A: production drilling", client: "Client A", site: "Mine site A", services: ["Production drilling"] },
   ], sel: { conditions: ["Open cast", "Underground"], commodities: ["Coal", "Gold", "PGMs"], stages: ["Exploration", "Mining (extraction)"], services: ["Core drilling", "Reverse circulation drilling", "Production drilling"], equipment: ["Core drill rigs", "Support vehicles", "RC drill rigs", "Compressors", "Drill rigs"] } },
   { id: "k3", name: "KELE Engineering and Construction", sector: "construction", role: "Contractor to the owner", sites: ["Plant upgrade project"], contracts: [
-    { id: "c1", name: "Plant upgrade", client: "Client A", site: "Plant upgrade project", services: ["Earthworks", "Structural steel", "Mechanical installation", "Concrete works"] },
+    { id: "c1", name: "Plant upgrade", client: "Client A", site: "Plant upgrade project", type: "Project or shutdown", when: "Jul 2026 to Jun 2027", services: ["Earthworks", "Structural steel", "Mechanical installation", "Concrete works"] },
     { id: "c2", name: "Plant maintenance (for KELE Mining)", client: "KELE Mining", site: "Plant upgrade project", services: ["Plant maintenance"] },
   ], sel: { types: ["Mining infrastructure", "Civil works"], services: ["Earthworks", "Structural steel", "Mechanical installation", "Plant maintenance", "Concrete works"], equipment: ["Excavators", "ADTs", "Dozers", "Graders", "Cranes", "Welding plant", "Telehandlers", "Service trucks", "Concrete mixers", "Concrete pumps"] } },
   { id: "k4", name: "KELE Logistics", sector: "logistics", role: "Service provider", sites: ["Depot, Witbank"], contracts: [
@@ -260,7 +302,7 @@ function ContractsBlock({ d, onChange, color }) {
           <div key={c.id} style={{ background: "#fff", border: `1px solid ${T.line}`, borderLeft: `4px solid ${color}`, borderRadius: 9, padding: "7px 9px", display: "grid", gap: 6 }}>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
               <input aria-label="Contract" value={c.name} onChange={(e) => set(c.id, { name: e.target.value })} style={{ ...inp, fontWeight: 700, flex: "1 1 180px" }} />
-              <input aria-label="Client" placeholder="Client" value={c.client} onChange={(e) => set(c.id, { client: e.target.value })} style={{ ...inp, width: 120 }} />
+              <input list="mos-clients" aria-label="Client" placeholder="Client" value={c.client} onChange={(e) => set(c.id, { client: e.target.value })} style={{ ...inp, width: 120 }} />
               <select aria-label="Site" value={c.site} onChange={(e) => set(c.id, { site: e.target.value })} style={inp}>{d.sites.map((st) => <option key={st}>{st}</option>)}</select>
               <select aria-label="Contract type" value={c.type || "Ongoing"} onChange={(e) => set(c.id, { type: e.target.value })} style={inp}>{["Ongoing", "Fixed term", "Project or shutdown", "Call-off"].map((x) => <option key={x}>{x}</option>)}</select>
               <input aria-label="Runs" placeholder="Runs, e.g. 3 to 21 Feb" value={c.when || ""} onChange={(e) => set(c.id, { when: e.target.value })} style={{ ...inp, width: 130 }} />
@@ -277,7 +319,7 @@ function ContractsBlock({ d, onChange, color }) {
   );
 }
 
-function DivisionCard({ d, i, onChange, onRemove, single }) {
+function DivisionCard({ d, i, onChange, onRemove, single, known = [] }) {
   const [open, setOpen] = useState(true);
   const lib = SECTOR_LIBRARY[d.sector];
   const color = DIV_COLORS[i % DIV_COLORS.length];
@@ -305,6 +347,12 @@ function DivisionCard({ d, i, onChange, onRemove, single }) {
             <span /><div style={{ fontSize: 13, fontWeight: 700, color: T.ink }}>Sites</div>
             <input aria-label="Sites, separated by commas" value={d.sites.join(", ")} onChange={(e) => onChange({ ...d, sites: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} style={{ ...sel, width: "100%", boxSizing: "border-box" }} placeholder="e.g. Pit 2, Pit 5" />
           </div>
+          {known.filter((st) => !d.sites.includes(st)).length > 0 && (
+            <div style={{ display: "grid", gridTemplateColumns: "28px 190px minmax(0, 1fr)", gap: 10, alignItems: "center", paddingTop: 6 }}>
+              <span /><div style={{ fontSize: 11, color: T.muted }}>Sites already set up</div>
+              <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{known.filter((st) => !d.sites.includes(st)).map((st) => <button key={st} onClick={() => onChange({ ...d, sites: [...d.sites, st] })} style={{ ...btn, padding: "2px 9px", fontSize: 11, borderStyle: "dashed" }}><Plus size={11} aria-hidden="true" /> {st}</button>)}</div>
+            </div>
+          )}
           <ContractsBlock d={d} onChange={onChange} color={color} />
         </div>
       )}
@@ -346,7 +394,8 @@ function StructurePreview({ divisions }) {
   );
 }
 
-export function SectorSetup({ divisions, setDivisions, onExample, siteInfo, setSiteInfo }) {
+export function SectorSetup({ divisions, setDivisions, onExample, siteInfo, setSiteInfo, reportCur, setReportCur }) {
+  const known = [...new Set(divisions.flatMap((d) => d.sites))];
   const add = () => setDivisions([...divisions, { id: `d${Date.now()}`, name: `Division ${divisions.length + 1}`, sector: "mining", role: ROLES_IN_CHAIN[0], sites: [], sel: {} }]);
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -366,10 +415,10 @@ export function SectorSetup({ divisions, setDivisions, onExample, siteInfo, setS
           </select>
         </label>
       </div>
-      {divisions.map((d, i) => <DivisionCard key={d.id} d={d} i={i} single={divisions.length === 1} onChange={(nd) => setDivisions(divisions.map((x) => (x.id === d.id ? nd : x)))} onRemove={() => setDivisions(divisions.filter((x) => x.id !== d.id))} />)}
+      {divisions.map((d, i) => <DivisionCard key={d.id} d={d} i={i} known={known} single={divisions.length === 1} onChange={(nd) => setDivisions(divisions.map((x) => (x.id === d.id ? nd : x)))} onRemove={() => setDivisions(divisions.filter((x) => x.id !== d.id))} />)}
       <button onClick={add} style={{ ...btn, justifySelf: "start", borderStyle: "dashed", padding: "9px 14px", fontSize: 13 }}><Plus size={15} aria-hidden="true" /> Add another division, value chain or sector</button>
       <StructurePreview divisions={divisions} />
-      {siteInfo && <SitesCard divisions={divisions} siteInfo={siteInfo} setSiteInfo={setSiteInfo} />}
+      {siteInfo && <SitesCard divisions={divisions} siteInfo={siteInfo} setSiteInfo={setSiteInfo} reportCur={reportCur} setReportCur={setReportCur} />}
     </div>
   );
 }
@@ -390,8 +439,9 @@ const APPOINTMENTS = [
   ["Construction health and safety officer", "site", (d) => d.sector === "construction", "Construction Regulations"],
   ["Crane and lifting equipment inspector", "site", (d) => (d.sel.equipment || []).includes("Cranes"), "Driven Machinery Regulations"],
   ["Operator's responsible person (vehicle operator registration)", "company", (d) => d.sector === "logistics", "National Road Traffic Act"],
-  ["Dangerous goods responsible person", "company", (d) => (d.sel.services || []).some((s) => s.includes("dangerous goods") || s === "Fuel supply and management"), "National Road Traffic Act regulations"],
+  ["Dangerous goods responsible person", "company", (d) => (d.sel.services || []).some((s) => s.includes("dangerous goods") || s === "Fuel supply and management" || s === "Bulk fuel delivery"), "National Road Traffic Act regulations"],
   ["Fuel installation responsible person (site licence and tank inspections)", "site", (d) => (d.sel.services || []).includes("Fuel supply and management"), "Petroleum Products Act; fire and environmental by-laws", "Fuel supply and management"],
+  ["Petroleum wholesale and site licence holder", "company", (d) => d.sector === "energy" && (d.sel.products || []).includes("Diesel"), "Petroleum Products Act"],
   ["Lifting and rigging supervisor", "site", (d) => (d.sel.services || []).includes("Shutdowns and planned maintenance"), "Driven Machinery Regulations", "Shutdowns and planned maintenance"],
   ["Wastewater and discharge responsible person", "site", (d) => (d.sel.services || []).includes("Equipment wash bays"), "National Water Act", "Equipment wash bays"],
   ["Clinic: registered nurse or doctor in charge", "site", (d) => (d.sel.services || []).includes("Clinic and occupational health"), "Health Professions Act; Nursing Act", "Clinic and occupational health"],
@@ -411,6 +461,10 @@ const CLIENT_MAKES = { "Mine manager or contractor's responsible manager": "Cont
 export function LegalAppointments({ divisions, siteInfo = {} }) {
   const [names, setNames] = useState(FILLED);
   const rows = [];
+  const countryOf = (pl) => siteInfo[pl]?.country || "South Africa";
+  // Company-wide appointments follow the home country: where our own sites are, else South Africa.
+  const home = Object.entries(siteInfo).find(([st, x]) => x?.owner === "ours" && divisions.some((d) => d.sites.includes(st)))?.[1]?.country || "South Africa";
+  const abroad = [...new Set(divisions.flatMap((d) => d.sites).map(countryOf))].filter((c) => c !== home);
   divisions.forEach((d, i) => APPOINTMENTS.filter((a) => a[2](d)).forEach(([a0, scope, , law, svc]) => {
     // A service-driven appointment is only needed where a contract uses that service.
     const svcSites = svc && (d.contracts || []).length ? [...new Set(d.contracts.filter((c) => c.services.includes(svc)).map((c) => c.site))] : null;
@@ -423,9 +477,12 @@ export function LegalAppointments({ divisions, siteInfo = {} }) {
       let a = a0;
       if (client && a0 in CLIENT_MAKES) { if (CLIENT_MAKES[a0] === null) return; a = CLIENT_MAKES[a0]; }
       const key = `${a0}|${pl}`;
-      if (!rows.some((r) => r.key === key)) rows.push({ key, a, pl: client ? `${pl} (${client}'s site)` : pl, law, div: scope === "company" ? "All divisions" : d.name, color: DIV_COLORS[i % DIV_COLORS.length] });
+      const where = scope === "company" ? home : countryOf(pl);
+      if (!rows.some((r) => r.key === key)) rows.push({ key, a, pl: client ? `${pl} (${client}'s site)` : pl, law: lawFor(law, where), country: where, div: scope === "company" ? "All divisions" : d.name, color: DIV_COLORS[i % DIV_COLORS.length] });
     });
   }));
+  // Working in another country needs a registered local presence and someone accountable there.
+  abroad.forEach((c) => rows.push({ key: `Local registration|${c}`, a: `Local company registration and country representative, ${c}`, pl: "Company", law: `Company and investment law of ${c}`, country: c, div: "All divisions", color: T.shale }));
   rows.sort((a, b) => (a.div === "All divisions" ? -1 : 0) - (b.div === "All divisions" ? -1 : 0));
   const missing = rows.filter((r) => !(names[r.key] || "").trim()).length;
   return (
@@ -433,7 +490,7 @@ export function LegalAppointments({ divisions, siteInfo = {} }) {
       {missing > 0 && <div style={{ display: "flex", gap: 8, alignItems: "center", background: T.badSoft, color: T.bad, borderRadius: 10, padding: "8px 12px", fontSize: 13, fontWeight: 600, marginBottom: 10 }}><UserCheck size={16} aria-hidden="true" /> {missing} appointment{missing > 1 ? "s" : ""} still need a person. A site should not operate without them.</div>}
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr>{["Appointment", "Where", "Person appointed", "Required by"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <thead><tr>{["Appointment", "Where", "Person appointed", abroad.length ? "Required by (country)" : "Required by"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
           <tbody>{rows.map((r, i) => {
             const v = names[r.key] || "";
             const head = i === 0 || rows[i - 1].div !== r.div;
@@ -444,14 +501,14 @@ export function LegalAppointments({ divisions, siteInfo = {} }) {
                 <td style={{ ...td, color: T.ink, fontWeight: 600, borderLeft: `4px solid ${r.color}` }}>{r.a}</td>
                 <td style={{ ...td, whiteSpace: "nowrap" }}>{r.pl}</td>
                 <td style={td}><input aria-label={`Person for ${r.a}, ${r.pl}`} value={v} onChange={(e) => setNames({ ...names, [r.key]: e.target.value })} placeholder="Name and appointment letter" style={{ border: `1px solid ${v ? T.line : T.bad}`, borderRadius: 7, padding: "5px 8px", fontSize: 13, width: 190, fontFamily: "inherit" }} /></td>
-                <td style={{ ...td, fontSize: 12, color: T.muted }}>{r.law}</td>
+                <td style={{ ...td, fontSize: 12, color: T.muted }}>{abroad.length > 0 && <strong style={{ color: r.country === home ? T.body : P.petrol }}>{r.country}: </strong>}{r.law}</td>
               </tr>
               </React.Fragment>
             );
           })}</tbody>
         </table>
       </div>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>A starting list from the sector packs. Check the exact appointments and sections that apply to you with your legal or safety adviser, and add any we missed.</div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>A starting list from the sector packs and each country's laws. Check the exact appointments and sections that apply to you with your legal or safety adviser, and add any we missed.</div>
     </Card>
   );
 }

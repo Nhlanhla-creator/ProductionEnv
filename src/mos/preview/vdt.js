@@ -97,6 +97,7 @@ export const VDT_TEMPLATES = {
   mining: { label: "Mining", services: { loadhaul: ["Load and haul", LOAD_AND_HAUL], drillblast: ["Drill and blast", DRILL_AND_BLAST], exploration: ["Exploration drilling", EXPLORATION_DRILLING], fuel: ["Fuel supply and management", FUEL_MANAGEMENT], shutdown: ["Shutdowns", SHUTDOWN], washbay: ["Wash bays", WASH_BAY] } },
   construction: { label: "Construction", services: { project: ["Construction project", CONSTRUCTION] } },
   logistics: { label: "Logistics", services: { haulage: ["Road haulage", ROAD_HAULAGE] } },
+  energy: { label: "Energy and fuel", services: { fuel: ["Fuel supply and management", FUEL_MANAGEMENT] } },
 };
 const toNodes = (rows) => rows.map(([id, parent, label, value, module, kind, op]) => ({ id, parent, label, value, module, kind, op: op || "", hidden: false }));
 const OPS = ["+", "−", "×", "÷"];

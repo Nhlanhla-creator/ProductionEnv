@@ -11,12 +11,14 @@ import { T, Card, Pill, StatCard, Sparkline, Icon, Banner, SERIES, tint, th, td 
 import { MODULES, moduleById, FUNCTION_STRATEGY } from "./data";
 import { CashFirst, FinancePosition, MixCard, GroupConsolidation } from "./finance";
 import { keleKpis, keleMix } from "./kele";
+import { SAMPLE_COS, sampleKpis, sampleMix } from "./sample";
 import { useSetup } from "./setup";
 import { PipelineSection } from "./pipeline";
 import { SpendAnalytics } from "./supply";
 import { useCallouts, CalloutStrip, CalloutPanel, typeColor } from "./callouts";
 import { AddKpiForm } from "./kpiSetup";
 import DrillChart, { ScopeContext } from "./drill";
+import { ServiceContracts } from "./serviceContracts";
 
 const MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // category: [[KPI, unit, actual, target, better, last six months]]
@@ -171,11 +173,18 @@ export function ExportBar() {
 
 /** One function's dashboard: KPI cards, the KPI table by category, the trend of the selected KPI with analysis, and drill-downs. */
 /** The KPI set for a function at the header's Where scope: Ocean Blue's own, or a group's sample. */
+/** The KPI set for a function, for whichever company is set up. */
+export function companyKpis(sc, fnModes, id) {
+  if (sc.register === "kele") return keleKpis(id, sc, fnModes, REPORT_KPIS[id]);
+  if (SAMPLE_COS[sc.register]) return sampleKpis(sc.register, id, sc, REPORT_KPIS[id]);
+  return REPORT_KPIS[id];
+}
 export function useKpiSource() {
   const sc = useContext(ScopeContext) || { register: "ob" };
   const { fnModes } = useSetup();
-  const kele = sc.register === "kele";
-  return { sc, kele, kpis: (id) => (kele ? keleKpis(id, sc, fnModes, REPORT_KPIS[id]) : REPORT_KPIS[id]) };
+  // "kele" here means any company with its own sample figures, so Ocean Blue-only sections step aside.
+  const kele = !!sc.register && sc.register !== "ob";
+  return { sc, kele, kpis: (id) => companyKpis(sc, fnModes, id) };
 }
 
 export function FunctionDashboard({ moduleId }) {
@@ -211,9 +220,10 @@ function FunctionDashboardInner({ moduleId, source, kele, sc }) {
   };
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <Banner title={`${mod.label} dashboard${kele ? `: ${sc.id === "all" ? "KELE Group" : sc.label}` : ""}`} sub={`${all.length} KPIs in ${Object.keys(cats).length} categories; ${onT} on target`} icon={mod.icon} color={mod.color} />
-      {kele && moduleId === "finance" && !sc.division && <GroupConsolidation />}
-      {kele && ["finance", "commercial", "supply"].includes(moduleId) && <div style={{ fontSize: 12, color: T.muted, background: T.cream, borderRadius: 10, padding: "8px 12px" }}>The detailed {moduleId === "finance" ? "cash flow and statements" : moduleId === "commercial" ? "pipeline" : "spend analytics"} use Ocean Blue's sample data for now. Switch Setup back to Ocean Blue to see them.</div>}
+      <Banner title={`${mod.label} dashboard${kele ? `: ${sc.label.replace(/: all (divisions|sites)$/, "")}` : ""}`} sub={`${all.length} KPIs in ${Object.keys(cats).length} categories; ${onT} on target`} icon={mod.icon} color={mod.color} />
+      <ServiceContracts only={moduleId} />
+      {sc.register === "kele" && moduleId === "finance" && !sc.division && <GroupConsolidation />}
+      {kele && ["finance", "commercial", "supply"].includes(moduleId) && <div style={{ fontSize: 12, color: T.muted, background: T.cream, borderRadius: 10, padding: "8px 12px" }}>The detailed {moduleId === "finance" ? "cash flow and statements" : moduleId === "commercial" ? "pipeline" : "spend analytics"} use Ocean Blue's sample data for now. Load the Ocean Blue example in Setup to see them.</div>}
       {!kele && moduleId === "finance" && <CashFirst />}
       {!kele && moduleId === "commercial" && <PipelineSection />}
       {!kele && moduleId === "supply" && <SpendAnalytics />}
@@ -301,7 +311,7 @@ function FunctionDashboardInner({ moduleId, source, kele, sc }) {
           </div>
           <CalloutPanel key={k[0]} periods={MONTHS} co={co} />
         </Card>
-        <MixCard moduleId={moduleId} list={kele ? keleMix(moduleId, sc) : undefined} />
+        <MixCard moduleId={moduleId} list={sc.register === "kele" ? keleMix(moduleId, sc) : SAMPLE_COS[sc.register] ? sampleMix(sc.register, moduleId, sc) : undefined} />
         </div>
       </div>
       {!kele && moduleId === "finance" && <FinancePosition />}
