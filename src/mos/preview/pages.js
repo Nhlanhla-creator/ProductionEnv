@@ -41,6 +41,7 @@ import { DocumentsPage } from "./vault";
 import { DowntimeRegister, ContractCases, ProductionDemand, EngineeringCapacity, MaintenanceWindows, ConstructionWork, PlantRun } from "./opsMos";
 import { KpiTrace, DailyRapRoom, Reconciliation, AsAtReplay, ActionAcrossMeetings } from "./acceptance";
 import { HaulageReplay, HaulageRecon } from "./haulage";
+import { MeetingScreens } from "./meetings";
 import KpiSetupPage from "./kpiSetup";
 import { MeetingsSetupPage, BenchmarksPage, ASSET_FUNCTIONS } from "./setup";
 import { ActionsPage } from "./actions";
@@ -568,6 +569,16 @@ function ReviewMeetings({ mod, go }) {
 }
 
 export function ReportPage({ mod, go }) {
+  const [repView, setRepView] = useState("meetings");
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <ViewSwitch views={[{ id: "meetings", label: "Meeting screens" }, { id: "dashboards", label: "Dashboards and exports" }]} active={repView} onPick={setRepView} />
+      {repView === "meetings" ? <MeetingScreens mod={mod} go={go} /> : <ReportDashboardPage mod={mod} go={go} />}
+    </div>
+  );
+}
+
+function ReportDashboardPage({ mod, go }) {
   const repReg = useKpiSource().sc.register;
   const [period, setPeriod] = usePeriod();
   const cmp = compareLabel(period.compare);
