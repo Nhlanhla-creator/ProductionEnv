@@ -55,7 +55,7 @@ export const REPORT_KPIS = {
     "Leading": [["Task observations a week", "", 18, 20, "up", [12, 14, 15, 16, 17, 18]], ["Near misses reported", "", 6, 5, "up", [2, 3, 4, 5, 6, 6]], ["Open safety actions", "", 4, 2, "down", [9, 8, 7, 6, 5, 4]]],
   },
   people: {
-    "Execution capacity": [["Head count", "", 186, 192, "up", [178, 180, 182, 184, 185, 186]], ["Open vacancies", "", 6, 2, "down", [9, 8, 8, 7, 6, 6]], ["Contractor dependence", "%", 12, 10, "down", [16, 15, 14, 13, 12, 12]]],
+    "Execution capacity": [["Operator coverage per shift", "%", 93, 100, "up", [89, 90, 92, 91, 94, 93]], ["Head count", "", 186, 192, "up", [178, 180, 182, 184, 185, 186]], ["Open vacancies", "", 6, 2, "down", [9, 8, 8, 7, 6, 6]], ["Contractor dependence", "%", 12, 10, "down", [16, 15, 14, 13, 12, 12]]],
     "Productivity and efficiency": [["Revenue per employee", "R k", 219, 230, "up", [205, 208, 212, 214, 217, 219]], ["Labour cost, % of revenue", "%", 28, 27, "down", [30, 30, 29, 29, 28, 28]], ["Overtime hours", "h", 1240, 900, "down", [1500, 1450, 1390, 1320, 1280, 1240]]],
     "Capability and training": [["Training compliance", "%", 91, 95, "up", [82, 84, 86, 88, 90, 91]], ["Training spend, % of payroll", "%", 2.1, 3, "up", [1.4, 1.5, 1.7, 1.8, 2.0, 2.1]], ["Operators certified", "%", 91, 100, "up", [84, 86, 87, 89, 90, 91]]],
     "Stability and continuity": [["Staff turnover, rolling 12 months", "%", 11, 8, "down", [14, 13.5, 13, 12, 11.5, 11]], ["Absenteeism", "%", 4.8, 3, "down", [5.6, 5.4, 5.2, 5.0, 4.9, 4.8]], ["Critical-role turnover", "%", 6, 0, "down", [10, 9, 8, 7, 6, 6]]],

@@ -158,7 +158,7 @@ export function FundabilityPage({ mod, go }) {
             <span style={{ color: T.bad }}>{need ? "Poor fit" : "Hardest"}</span>
           </span>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(175px, 1fr))", gap: 10 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10 }}>
           {[...FUNDING].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)).map((x, rank) => {
             const s = scoreOf(x); const [v, fg, bg] = VERDICT(s); const I = x.icon; const on = x.id === pick;
             const blocker = x.checks.find((c) => c[3] === "no") || x.checks.find((c) => c[3] === "partly"); const [conf, , checked] = EVIDENCE[x.id];

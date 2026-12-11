@@ -286,6 +286,8 @@ export const RISKS = [
   { id: "R9", title: "Water use licence lapses before renewal", likelihood: 2, impact: 4, area: "legal", module: "legal", owner: "Compliance officer", trend: "up" },
   { id: "R10", title: "Ransomware stops shift capture and invoicing", likelihood: 3, impact: 4, area: "it", module: "it", owner: "IT and data lead", trend: "up" },
   { id: "R11", title: "Personal information breach under POPIA", likelihood: 2, impact: 3, area: "legal", module: "legal", owner: "Compliance officer", trend: "flat" },
+  { id: "R12", title: "Founder dependency: only the managing director can release payroll and sign client contracts", likelihood: 3, impact: 4, area: "people", module: "people", owner: "Managing director", trend: "flat" },
+  { id: "R13", title: "Founder capacity: approvals queue behind the managing director (11 waiting over 3 days)", likelihood: 3, impact: 3, area: "people", module: "people", owner: "Managing director", trend: "up" },
   { id: "R8", title: "Wage negotiations lead to a strike", likelihood: 2, impact: 4, area: "people", module: "people", owner: "HR manager", trend: "up" },
 ];
 

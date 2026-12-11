@@ -38,6 +38,8 @@ import KpiSetupPage from "./kpiSetup";
 import { MeetingsSetupPage, BenchmarksPage, ASSET_FUNCTIONS } from "./setup";
 import { ActionsPage } from "./actions";
 import { CashForecast, FinanceCommitments } from "./finance";
+import { DeviceRegister, JoinersLeavers, ShiftDataAndRooms } from "./it";
+import { PeopleForecast, CoverageSchedule, CoverageToday } from "./people";
 import { SafetyForecast, IncidentRegister, SafetyReadiness, RateBasis, SafetyPlan } from "./safety";
 import { WorkQueue } from "./workQueue";
 import { ReportPacks } from "./reportPacks";
@@ -309,6 +311,7 @@ export function ForecastPage({ mod, go }) {
       {mod?.id === "finance" && <CashForecast />}
       <FunctionStageSummary stage="forecast" mod={mod} go={go} path="/mos/forecast" />
       {mod?.id === "safety" && <SafetyForecast />}
+      {mod?.id === "people" && <PeopleForecast />}
       {ops && <ForecastHorizon monthly={FORECAST} />}
       {!mod && <Banner title="Volume, capacity and unit economics" sub="The company forecast that every function plans against" icon="gauge" />}
       {ops && <>
@@ -349,13 +352,14 @@ function LinkedDrivers({ title, sub, children }) {
 }
 
 export function PlanPage({ mod, go }) {
-  const ops = !mod || ["production", "engineering", "people"].includes(mod.id);
+  const ops = !mod || ["production", "engineering"].includes(mod.id);
   const cell = { running: [T.goodSoft, T.good, "Running"], down: [T.badSoft, T.bad, "In workshop"], gap: [T.warnSoft, T.warn, "No operator"], service: ["#EEEEEE", T.shale, "Service booked"] };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={mod?.id === "finance" ? [["Financial Performance: budget", "/FinancialPerformance"]] : [["Team setup: shifts", "/digital-twin/setup/shifts"], ["Governance Calendar", "/governance-calendar"]]} />
       {mod?.id === "finance" && <FinanceCommitments />}
       {mod?.id === "safety" && <SafetyPlan />}
+      {mod?.id === "people" && <CoverageSchedule />}
       <FunctionStageSummary stage="plan" mod={mod} go={go} path="/mos/plan" />
       {!mod && <Banner title="Company plan: from the 5-year plan to the shift" sub="Volumes and efficiency, then this week's pit plan and line-up" icon="gauge" />}
       {(!mod || mod.id === "production") && <PlanCascade />}
@@ -406,6 +410,10 @@ export function ExecutePage({ mod, go }) {
         return items.length ? <BuildsOn go={go} items={items} /> : null;
       })()}
       <WorkQueue key={mod ? mod.id : "all"} mod={mod} />
+      {mod?.id === "people" && <CoverageToday />}
+      {mod?.id === "it" && <DeviceRegister />}
+      {mod?.id === "it" && <JoinersLeavers />}
+      {mod?.id === "it" && <ShiftDataAndRooms />}
       {mod?.id === "safety" && <IncidentRegister />}
       {mod?.id === "safety" && <SafetyReadiness />}
       {mod && <ExecuteWorkspace mod={mod} />}

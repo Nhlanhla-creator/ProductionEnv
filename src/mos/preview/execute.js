@@ -61,7 +61,7 @@ export const EXECUTE = {
       { name: "Monthly payroll", cadence: "Monthly", due: "Pay day 24 Dec", owner: "Payroll officer", steps: [["Timesheets closed", "done", "Supervisors", "15 Dec"], ["Overtime approved", "doing", "Managers", "17 Dec"], ["Payroll run and checked", "todo", "Payroll officer", "19 Dec"], ["Approved and paid", "todo", "Finance manager", "23 Dec"]] },
       { name: "Recruit 2 night-shift operators", cadence: "Vacancy", due: "15 Jan", owner: "HR officer", steps: [["Request approved", "done", "Managing director", "1 Dec"], ["Advertised", "done", "HR officer", "3 Dec"], ["Interviews and trade tests", "doing", "Production", "16 Dec"], ["Offer and medical", "todo", "HR officer", "8 Jan"], ["Induction", "todo", "Safety", "15 Jan"]] },
     ],
-    table: { title: "Attendance and capacity by crew, today", aside: "Seats to fill against operators here", cols: ["Crew", "Rostered", "Here", "Absent", "Seats to fill", "Cover"], flag: 5, rows: [["Day: trucks", "28", "26", "1 sick, 1 leave", "14", "Yes"], ["Day: loading", "8", "8", "–", "4", "Yes"], ["Night: trucks", "26", "22", "2 unknown, 2 leave", "14", "Missing"], ["Workshop", "22", "21", "1 sick", "–", "Yes"], ["Drill and blast", "14", "13", "1 leave", "4", "Yes"]] },
+    table: null, // Coverage today is its own view (people.js), so unknown and uncovered stay apart.
   },
   esg: {
     lead: "Meter readings, monitoring and community contacts are captured as they happen.",
@@ -77,9 +77,9 @@ export const EXECUTE = {
   },
   it: {
     lead: "Data flows in from site every shift, backups run and access is kept tidy.",
-    captures: [["Tablets synced by 08:00", 21, 23, "Device sync", "Tablets T-14 and T-19"], ["Backups completed", 7, 7, "Backup log", ""], ["Access requests handled within a day", 5, 6, "Service desk", "New planner's login"], ["Support requests closed", 17, 20, "Service desk", "3 open over 2 days"]],
+    captures: [["Shift records complete by 08:00", 12, 14, "Shift capture", "Pit 2 night shift, workshop"], ["Tablets synced since 06:00", 3, 6, "Device sync", "Both Pit 5 tablets; T-19 in repair"], ["Backups completed", 7, 7, "Backup log", ""], ["Access requests handled within a day", 5, 6, "Service desk", "New planner's login"], ["Support requests closed", 17, 20, "Service desk", "3 open over 2 days"]],
     processes: [{ name: "Quarterly access review", cadence: "Quarterly", due: "20 Dec", owner: "IT administrator", steps: [["User list pulled", "done", "IT", "10 Dec"], ["Managers confirm access", "doing", "Managers", "17 Dec"], ["Leavers removed", "todo", "IT", "19 Dec"], ["Signed off", "todo", "Finance manager", "20 Dec"]] }],
-    table: { title: "Devices on site", aside: "Shift data capture", cols: ["Device", "Used by", "Last sync", "Status"], flag: 3, rows: [["T-11", "Day supervisor", "Today 06:12", "Synced"], ["T-14", "Night supervisor", "8 Dec", "Missing"], ["T-19", "Workshop", "9 Dec", "Missing"], ["Bowser app", "Fuel attendant", "Today 07:40", "Synced"]] },
+    table: null, // Devices, people changes and shift data each have their own view (it.js).
   },
 };
 
@@ -134,7 +134,7 @@ const BAD = /^(Missing|No|Late|Unknown|To raise)/;
 /** One function's Execute workspace. */
 export function ExecuteWorkspace({ mod }) {
   const e = EXECUTE[mod.id];
-  const [rows, setRows] = useState(e.table.rows);
+  const [rows, setRows] = useState(e.table ? e.table.rows : []);
   // Each capture is counted against what was expected today; the banner counts complete captures, not an average of unlike things.
   const complete = e.captures.filter((x) => x[1] >= x[2]).length;
   const gaps = rows.filter((r) => r.some((c) => BAD.test(c))).length;
@@ -157,7 +157,7 @@ export function ExecuteWorkspace({ mod }) {
           );
         })}
       </div>
-      <Card title={e.table.title} aside={`${e.table.aside}. ${gaps} with gaps.`}>
+      {e.table && <Card title={e.table.title} aside={`${e.table.aside}. ${gaps} with gaps.`}>
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead><tr>{e.table.cols.map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
@@ -175,7 +175,7 @@ export function ExecuteWorkspace({ mod }) {
             </table>
           </div>
           <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Red cells are still to capture. In the live Growth Suite each opens the capture form or the source system.</div>
-        </Card>
+        </Card>}
       <div style={{ display: "grid", gap: 10 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, color: T.ink, fontSize: 15 }}><ClipboardList size={18} color={mod.color} aria-hidden="true" /> Processes running</div>
           {e.processes.map((p) => <div key={p.name} style={{ overflowX: "auto" }}><Process p={p} color={mod.color} /></div>)}
