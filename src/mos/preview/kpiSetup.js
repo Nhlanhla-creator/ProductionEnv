@@ -11,13 +11,13 @@
 import React, { useState } from "react";
 import { Plus, Sparkles, Zap, PenLine } from "lucide-react";
 import { T, Card, Grid, Pill, ModuleTag, Icon, Progress, BuildsOn, th, td, ViewSwitch, PALETTE as P, tint } from "./ui";
-import { MODULES, moduleById, KPI_SOURCES, SUGGESTED_KPIS, KPI_CATEGORIES, OWN_KPIS, VDT_NODES } from "./data";
-import { DiagramTree } from "./views";
+import { MODULES, moduleById, KPI_SOURCES, SUGGESTED_KPIS, KPI_CATEGORIES, OWN_KPIS } from "./data";
+import { ValueDriverTree } from "./vdt";
 
 // Each block gets its own colour so the page reads as sections, not a wall of text.
-const CAT_COLOR = { customer: P.petrol, process: P.teal, improvement: P.sage, cost: P.copper, people: P.violet, safety: P.wine };
-const SRC_COLOR = { strategy: P.violet, vdt: P.teal, operating: P.copper, industry: P.petrol };
-const SRC_ICON = { strategy: "compass", vdt: "grid", operating: "settings", industry: "building" };
+const CAT_COLOR = { customer: P.petrol, process: P.teal, improvement: P.sage, cost: P.copper, people: P.violet, safety: P.wine, supplier: P.olive };
+const SRC_COLOR = { strategy: P.violet, vdt: P.teal, operating: P.copper, industry: P.petrol, customerContracts: P.wine, funderContracts: P.sienna, supplierContracts: P.olive };
+const SRC_ICON = { strategy: "compass", vdt: "grid", operating: "settings", industry: "building", customerContracts: "handshake", funderContracts: "coins", supplierContracts: "package" };
 
 /** A block with a full-width coloured header row and a lightly tinted body. */
 function Block({ color, icon, title, sub, count, children }) {
@@ -102,11 +102,11 @@ const seg = (on) => ({ flex: 1, border: "none", borderRadius: 7, padding: "6px 8
 export function kpiDefinitionText(k) {
   const how = k.calc === "calculated" ? `Calculated: ${k.formula || "formula not set"}` : `Measured: ${k.source || "entered by hand"}`;
   const tgt = k.targetMode === "varies" ? `target varies by ${k.targetPeriod.toLowerCase()} (${Object.entries(k.targets || {}).filter(([, v]) => v !== "").slice(0, 3).map(([p, v]) => `${p} ${v}`).join(", ")}${Object.values(k.targets || {}).filter((v) => v !== "").length > 3 ? ", …" : ""})` : `target ${k.target}`;
-  return [how, tgt];
+  return [how, k.better === "match" ? `${tgt}, must match${k.tolerance ? ` within ${k.tolerance}` : ""}` : tgt];
 }
 
-function AddKpiForm({ category, onAdd, onCancel }) {
-  const [f, setF] = useState({ kpi: "", customerType: "internal", customer: "", module: "production", kind: "input", target: "", freq: "Weekly", unit: "", better: "higher", calc: "measured", source: SOURCES[0], formula: "", targetMode: "constant", targetPeriod: "Month", targets: {} });
+export function AddKpiForm({ category, onAdd, onCancel, module }) {
+  const [f, setF] = useState({ kpi: "", tolerance: "", customerType: "internal", customer: "", module: module || "production", kind: "input", target: "", freq: "Weekly", unit: "", better: "higher", calc: "measured", source: SOURCES[0], formula: "", targetMode: "constant", targetPeriod: "Month", targets: {} });
   const [fill, setFill] = useState("");
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const add = (tok) => setF({ ...f, formula: `${f.formula}${f.formula && !/[\s(]$/.test(f.formula) ? " " : ""}${tok}` });
@@ -114,23 +114,28 @@ function AddKpiForm({ category, onAdd, onCancel }) {
   const filled = periods.filter((p) => (f.targets[p] ?? "") !== "").length;
   const targetOk = f.targetMode === "constant" ? f.target.trim() : filled === periods.length;
   const calcOk = f.calc === "measured" || f.formula.trim();
-  const valid = f.kpi.trim() && targetOk && calcOk && (category !== "customer" || f.customer.trim());
-  const submit = () => onAdd({ ...f, target: f.targetMode === "constant" ? f.target : `by ${f.targetPeriod.toLowerCase()}`, customer: f.customer ? `${f.customer} (${f.customerType})` : "", category });
+  const valid = f.kpi.trim() && targetOk && calcOk && (!["customer", "supplier"].includes(category) || f.customer.trim());
+  const submit = () => onAdd({ ...f, target: f.targetMode === "constant" ? f.target : `by ${f.targetPeriod.toLowerCase()}`, customer: f.customer ? (category === "supplier" ? `${f.customer} (supplier)` : `${f.customer} (${f.customerType})`) : "", category });
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (valid) submit(); }}
       style={{ display: "grid", gap: 12, background: T.cream, border: `1px solid ${T.line}`, borderRadius: 12, padding: 14, marginTop: 10 }}>
       <Grid min={180} gap={10}>
         <label style={lbl}>KPI name<input style={field} value={f.kpi} onChange={set("kpi")} placeholder="Say what you count, e.g. machines ready by 06:00" /></label>
-        <label style={lbl}>Who is the customer?
-          <div style={{ display: "flex", gap: 6 }}>
-            <select style={{ ...field, width: 110 }} value={f.customerType} onChange={set("customerType")}><option value="internal">Internal</option><option value="external">External</option></select>
-            <input style={field} value={f.customer} onChange={set("customer")} placeholder={f.customerType === "internal" ? "e.g. Production" : "e.g. the client"} />
-          </div>
-        </label>
+        {category === "supplier" ? (
+          <label style={lbl}>Which supplier?<input style={field} value={f.customer} onChange={set("customer")} placeholder="e.g. Bulk fuel contract" /></label>
+        ) : (
+          <label style={lbl}>Who is the customer?
+            <div style={{ display: "flex", gap: 6 }}>
+              <select style={{ ...field, width: 110 }} value={f.customerType} onChange={set("customerType")}><option value="internal">Internal</option><option value="external">External</option></select>
+              <input style={field} value={f.customer} onChange={set("customer")} placeholder={f.customerType === "internal" ? "e.g. Production" : "e.g. the client"} />
+            </div>
+          </label>
+        )}
         <label style={lbl}>Module<select style={field} value={f.module} onChange={set("module")}>{MODULES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select></label>
         <label style={lbl}>Type<select style={field} value={f.kind} onChange={set("kind")}><option value="input">Input: something we do</option><option value="output">Output: a result</option></select></label>
         <label style={lbl}>Unit<input style={field} value={f.unit} onChange={set("unit")} placeholder="e.g. %, t, hours, R" /></label>
-        <label style={lbl}>Better when<select style={field} value={f.better} onChange={set("better")}><option value="higher">Higher</option><option value="lower">Lower</option></select></label>
+        <label style={lbl}>Good when<select style={field} value={f.better} onChange={set("better")}><option value="higher">Higher is better</option><option value="lower">Lower is better</option><option value="match">It matches the target</option></select></label>
+        {f.better === "match" && <label style={lbl}>Allowed either side<input style={field} value={f.tolerance || ""} onChange={set("tolerance")} placeholder="e.g. 2 or 5%" /></label>}
         <label style={lbl}>Reported<select style={field} value={f.freq} onChange={set("freq")}>{["Shift", "Daily", "Weekly", "Monthly"].map((x) => <option key={x}>{x}</option>)}</select></label>
       </Grid>
 
@@ -188,7 +193,7 @@ function AddKpiForm({ category, onAdd, onCancel }) {
       </div>
 
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", alignItems: "center" }}>
-        {!valid && <span style={{ fontSize: 12, color: T.muted, marginRight: "auto" }}>Still needed: {[!f.kpi.trim() && "a name", !calcOk && "the formula", !targetOk && (f.targetMode === "constant" ? "a target" : "a target for every period"), category === "customer" && !f.customer.trim() && "the customer"].filter(Boolean).join(", ")}</span>}
+        {!valid && <span style={{ fontSize: 12, color: T.muted, marginRight: "auto" }}>Still needed: {[!f.kpi.trim() && "a name", !calcOk && "the formula", !targetOk && (f.targetMode === "constant" ? "a target" : "a target for every period"), category === "customer" && !f.customer.trim() && "the customer", category === "supplier" && !f.customer.trim() && "the supplier"].filter(Boolean).join(", ")}</span>}
         <button type="button" onClick={onCancel} style={{ border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 8, padding: "7px 14px", fontWeight: 600, cursor: "pointer" }}>Cancel</button>
         <button type="submit" disabled={!valid} style={{ border: "none", background: valid ? T.shale : "#BDBDBD", color: "#fff", borderRadius: 8, padding: "7px 14px", fontWeight: 700, cursor: valid ? "pointer" : "not-allowed" }}>Add KPI</button>
       </div>
@@ -316,11 +321,7 @@ export default function KpiSetupPage({ go, mod }) {
       <ViewSwitch views={KPI_VIEWS} active={view} onPick={setView} />
       {view === "suggested" && <Suggested list={suggested} setList={setSuggested} />}
       {view === "own" && <OwnKpis list={own} setList={setOwn} />}
-      {view === "vdt" && (
-        <Card title="Value driver tree" aside="Dark boxes are results (outputs); white boxes are what teams do (inputs)">
-          <DiagramTree initial={VDT_NODES} note="Every box is a KPI. Moving an input at the bottom moves the result above it. KPIs here are offered automatically under Suggested." />
-        </Card>
-      )}
+      {view === "vdt" && <ValueDriverTree />}
       {view === "balance" && <Balance suggested={suggested} own={own} />}
     </div>
   );

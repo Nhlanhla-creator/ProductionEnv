@@ -9,8 +9,9 @@ import { T, Card, Pill, Icon, StatusDot, STATUS, Banner, tint, th, td } from "./
 import { MODULES, moduleById, FUNCTION_STRATEGY, TIERS } from "./data";
 import { REPORT_KPIS, PLAN_KPIS, isPlanKpi } from "./report";
 import { legend } from "./period";
-import { SupplyForecast, ProcurementPlan, SourcingWorkspace } from "./supply";
+import { SupplyForecast, ProcurementPlan, SourcingWorkspace, SupplierManagement } from "./supply";
 import { BidsAndContracts } from "./commercial";
+import { EXECUTE, captureScore } from "./execute";
 
 // For each stage and function: a headline number, its status and the two things that matter most.
 export const FUNCTION_STAGES = {
@@ -126,6 +127,15 @@ function FunctionPlanDue({ mod }) {
 /** Whole company: one card per function for this stage. Function view: the function's own card, larger. */
 export function FunctionStageSummary({ stage, mod, go, path }) {
   const data = FUNCTION_STAGES[stage];
+  if (mod && stage === "execute") {
+    return (
+      <>
+      {mod.id === "supply" && <SourcingWorkspace />}
+      {mod.id === "supply" && <SupplierManagement />}
+      {mod.id === "commercial" && <BidsAndContracts />}
+      </>
+    );
+  }
   if (mod) {
     const [value, label, status, items] = data[mod.id];
     return (
@@ -144,8 +154,6 @@ export function FunctionStageSummary({ stage, mod, go, path }) {
       {stage === "plan" && <FunctionPlanDue mod={mod} />}
       {stage === "forecast" && mod.id === "supply" && <SupplyForecast />}
       {stage === "plan" && mod.id === "supply" && <ProcurementPlan />}
-      {stage === "execute" && mod.id === "supply" && <SourcingWorkspace />}
-      {stage === "execute" && mod.id === "commercial" && <BidsAndContracts />}
       </>
     );
   }
@@ -155,7 +163,8 @@ export function FunctionStageSummary({ stage, mod, go, path }) {
       <Banner title={`All functions: ${stage}`} sub={STAGE_TEXT[stage]} icon="grid" aside={<Pill color="#fff" bg="rgba(255,255,255,0.16)">{off} of {MODULES.length} off track</Pill>} />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 12 }}>
         {MODULES.map((m) => {
-          const [value, label, status, items] = data[m.id];
+          const ex = stage === "execute" ? EXECUTE[m.id] : null, cs = ex ? captureScore(m.id) : 0;
+          const [value, label, status, items] = ex ? [`${cs}%`, "Of today's records captured", cs >= 95 ? "green" : cs >= 85 ? "amber" : "red", ex.captures.filter((c) => c[4]).slice(0, 2).map((c) => `${c[0]}: ${c[4]}`)] : data[m.id];
           return (
             <button key={m.id} onClick={() => go(path, m.id)} style={{ all: "unset", cursor: "pointer", background: "#fff", border: `1px solid ${T.line}`, borderTop: `4px solid ${m.color}`, borderRadius: 14, padding: 14, display: "grid", gap: 8, boxShadow: "0 1px 3px rgba(28,28,28,0.06)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

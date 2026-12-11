@@ -14,6 +14,7 @@ import { CashFirst, FinancePosition, MixCard } from "./finance";
 import { PipelineSection } from "./pipeline";
 import { SpendAnalytics } from "./supply";
 import { useCallouts, CalloutStrip, CalloutPanel, typeColor } from "./callouts";
+import { AddKpiForm } from "./kpiSetup";
 import DrillChart from "./drill";
 
 const MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -121,7 +122,7 @@ export function PlanKpiMap({ mod }) {
 
 const DRILLS = { production: ["tonnes"], engineering: ["downtime", "availability"], supply: ["spend"] };
 
-const good = (k) => (k[4] === "up" ? k[2] >= k[3] : k[2] <= k[3]);
+const good = (k) => (k[4] === "match" ? Math.abs(k[2] - k[3]) <= (k[6] || 0) : k[4] === "up" ? k[2] >= k[3] : k[2] <= k[3]);
 const near = (k) => Math.abs(k[2] - k[3]) / (Math.abs(k[3]) || 1) <= 0.05;
 const status = (k) => (good(k) ? "green" : near(k) ? "amber" : "red");
 const tone = { green: [T.good, T.goodSoft, "On target"], amber: [T.warn, T.warnSoft, "Close"], red: [T.bad, T.badSoft, "Off target"] };
@@ -161,7 +162,7 @@ export function FunctionDashboard({ moduleId }) {
   const [cats, setCats] = useState(REPORT_KPIS[moduleId]);
   const [pick, setPick] = useState(() => Object.values(REPORT_KPIS[moduleId])[0][0][0]);
   const [adding, setAdding] = useState(null);
-  const [draft, setDraft] = useState({ name: "", unit: "", target: "" });
+
   const [newCat, setNewCat] = useState("");
   const all = Object.values(cats).flat();
   const k = all.find((x) => x[0] === pick) || all[0];
@@ -170,11 +171,13 @@ export function FunctionDashboard({ moduleId }) {
   const heads = Object.values(cats).map((list) => list[0]).filter(Boolean).slice(0, 4);
   const onT = all.filter((x) => status(x) === "green").length;
   const removeKpi = (cat, name) => setCats({ ...cats, [cat]: cats[cat].filter((x) => x[0] !== name) });
-  const addKpi = (cat) => {
-    if (!draft.name.trim()) return;
-    const t = Number(draft.target) || 0;
-    setCats({ ...cats, [cat]: [...cats[cat], [draft.name.trim(), draft.unit, t, t, "up", [t, t, t, t, t, t]]] });
-    setDraft({ name: "", unit: "", target: "" }); setAdding(null);
+  // Same form as KPI setup, so a KPI added here is fully defined (formula, target by period, good when).
+  const addKpi = (cat, k) => {
+    const first = k.targetMode === "varies" ? Object.values(k.targets)[0] : k.target;
+    const t = parseFloat(String(first).replace(/[^0-9.-]/g, "")) || 0;
+    const tol = parseFloat(String(k.tolerance || "").replace(/[^0-9.]/g, "")) || 0;
+    setCats({ ...cats, [cat]: [...cats[cat], [k.kpi.trim(), k.unit, t, t, k.better === "lower" ? "down" : k.better === "match" ? "match" : "up", [t, t, t, t, t, t], tol]] });
+    setAdding(null);
   };
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -207,14 +210,8 @@ export function FunctionDashboard({ moduleId }) {
                       </span>
                     </td></tr>
                     {adding === cat && (
-                      <tr><td colSpan={6} style={{ padding: 8, background: T.cream }}>
-                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                          <input aria-label="KPI name" placeholder="KPI name" style={{ ...fld, flex: 2, minWidth: 160 }} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-                          <input aria-label="Unit" placeholder="Unit, e.g. %" style={{ ...fld, width: 90 }} value={draft.unit} onChange={(e) => setDraft({ ...draft, unit: e.target.value })} />
-                          <input aria-label="Target" placeholder="Target" type="number" style={{ ...fld, width: 90 }} value={draft.target} onChange={(e) => setDraft({ ...draft, target: e.target.value })} />
-                          <button style={{ ...btn, background: T.shale, color: "#fff" }} onClick={() => addKpi(cat)}>Add</button>
-                          <span style={{ fontSize: 12, color: T.muted }}>Or pick one from strategy, the business model or the sector pack under Setup, KPIs and targets.</span>
-                        </div>
+                      <tr><td colSpan={6} style={{ padding: 0 }}>
+                        <AddKpiForm module={moduleId} onCancel={() => setAdding(null)} onAdd={(k) => addKpi(cat, k)} />
                       </td></tr>
                     )}
                     {list.map((x) => {

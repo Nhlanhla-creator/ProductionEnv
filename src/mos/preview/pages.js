@@ -26,6 +26,7 @@ import { PeriodBar, usePeriod, PlanActualChart, compareLabel, legend } from "./p
 import DiagnosticPage from "./diagnostic";
 import AtAGlance, { HealthScorecard, BaselineDumbbell, RiskMini } from "./overview";
 import { HealthOverTime } from "./healthTime";
+import { ExecuteWorkspace } from "./execute";
 import { StrategyPage, StrategyExecutionPage } from "./strategy";
 import { FunctionStageSummary, ForecastHorizon } from "./stages";
 import { ReportDashboards, ExportBar, FunctionKpiTargets, PlanKpiMap } from "./report";
@@ -407,9 +408,14 @@ export function ExecutePage({ mod, go }) {
   const ops = !mod || ["production", "engineering"].includes(mod.id);
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <BuildsOn go={go} items={[["Downtime", "/digital-twin/operations/downtime"], ["Delivery", "/digital-twin/operations/delivery"], ["Safety", "/digital-twin/operations/safety"], ["Supply chain", "/digital-twin/operations/supply-chain"]]} />
+      {(() => {
+        const all = { downtime: ["Downtime", "/digital-twin/operations/downtime"], delivery: ["Delivery", "/digital-twin/operations/delivery"], safety: ["Safety", "/digital-twin/operations/safety"], supply: ["Supply chain", "/digital-twin/operations/supply-chain"], fin: ["Financial Performance", "/FinancialPerformance"], ppl: ["People Performance", "/People"], com: ["Commercial Performance", "/MarketingSales"] };
+        const pick = { production: ["downtime", "delivery"], engineering: ["downtime"], safety: ["safety"], supply: ["supply"], finance: ["fin"], people: ["ppl"], commercial: ["com", "delivery"] };
+        const items = (mod ? pick[mod.id] || [] : ["downtime", "delivery", "safety", "supply"]).map((k) => all[k]);
+        return items.length ? <BuildsOn go={go} items={items} /> : null;
+      })()}
+      {mod && <ExecuteWorkspace mod={mod} />}
       <FunctionStageSummary stage="execute" mod={mod} go={go} path="/mos/execute" />
-      {mod && <Grid min={210}>{KPIS.filter((k) => k.module === mod.id).map((k) => <KpiCard key={k.id} k={k} />)}</Grid>}
       {!mod && <Banner title="In the pit right now" sub="Shift productivity, machine status and where the hours went" icon="truck" />}
       {ops && <>
       <ShiftProductivity />

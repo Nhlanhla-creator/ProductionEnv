@@ -672,6 +672,9 @@ export const KPI_SOURCES = {
   vdt: { label: "From the value driver tree", why: "Breaks the results into the drivers that move them" },
   operating: { label: "From the operating model", why: "Comes with your assets, shifts and contracts" },
   industry: { label: "Industry history", why: "What contract miners like you usually track" },
+  customerContracts: { label: "From customer contracts", why: "What you promised your clients, read from the signed contracts" },
+  funderContracts: { label: "From funder agreements", why: "Covenants and reporting your lenders and investors require" },
+  supplierContracts: { label: "From supplier contracts", why: "What your suppliers agreed to deliver, so you can hold them to it" },
 };
 // Suggested, automatically calculated KPIs. People opt in or out.
 export const SUGGESTED_KPIS = [
@@ -688,6 +691,22 @@ export const SUGGESTED_KPIS = [
   { id: "s11", kpi: "Pre-shift checks done", source: "industry", from: "Contract miners: leading safety measure", module: "safety", kind: "input", target: "100%", on: true },
   { id: "s12", kpi: "Payload vs rated", source: "industry", from: "Load-and-haul benchmark", module: "production", kind: "input", target: "95%", on: false },
   { id: "s13", kpi: "Tyre life (hours)", source: "industry", from: "Load-and-haul benchmark", module: "engineering", kind: "output", target: "4 500 h", on: false },
+  { id: "c1", kpi: "Tonnes delivered against the contract plan", source: "customerContracts", from: "Inyanga Coal load and haul, clause 6.2", module: "production", kind: "output", target: "784 kt a month", on: true },
+  { id: "c2", kpi: "Fleet availability guaranteed to the client", source: "customerContracts", from: "Inyanga Coal, schedule 3", module: "engineering", kind: "output", target: "85% or more", on: true },
+  { id: "c3", kpi: "Daily production report by 08:00", source: "customerContracts", from: "Inyanga Coal, clause 9.1", module: "commercial", kind: "input", target: "Every day", on: true },
+  { id: "c4", kpi: "Delay claims notified within 7 days", source: "customerContracts", from: "Inyanga Coal, clause 14.3", module: "commercial", kind: "input", target: "100%", on: true },
+  { id: "c5", kpi: "Lost-time injuries on the client's site", source: "customerContracts", from: "Inyanga Coal, safety schedule", module: "safety", kind: "output", target: "0", on: true },
+  { id: "c6", kpi: "Pit 5 trial: tonnes per day", source: "customerContracts", from: "Sable Coal trial letter", module: "production", kind: "output", target: "2 000 t a day", on: true },
+  { id: "f1", kpi: "Debt service cover", source: "funderContracts", from: "Bank term loan, covenant 2", module: "finance", kind: "output", target: "1.3x or more", on: true },
+  { id: "f2", kpi: "Debt to equity", source: "funderContracts", from: "Bank term loan, covenant 3", module: "finance", kind: "output", target: "1.5x or less", on: true },
+  { id: "f3", kpi: "Current ratio", source: "funderContracts", from: "Bank term loan, covenant 4", module: "finance", kind: "output", target: "1.2x or more", on: true },
+  { id: "f4", kpi: "Management accounts to the bank", source: "funderContracts", from: "Cat Financial, reporting clause", module: "finance", kind: "input", target: "Within 30 days of month end", on: true },
+  { id: "f5", kpi: "Fleet insurance current", source: "funderContracts", from: "Komatsu Finance, clause 11", module: "legal", kind: "input", target: "Always", on: true },
+  { id: "p1", kpi: "Diesel delivered within 24 hours of order", source: "supplierContracts", from: "Bulk fuel contract, SLA 1", module: "supply", kind: "output", target: "98%", on: true },
+  { id: "p2", kpi: "777G tyres held in Witbank stock", source: "supplierContracts", from: "Tyre Corp SA, clause 5", module: "supply", kind: "output", target: "6 tyres", on: true },
+  { id: "p3", kpi: "Explosives delivered for the blast plan", source: "supplierContracts", from: "Explosives contract, SLA 2", module: "supply", kind: "output", target: "100% of blasts", on: true },
+  { id: "p4", kpi: "OEM parts filled first time", source: "supplierContracts", from: "Cat dealer support agreement", module: "supply", kind: "output", target: "90%", on: true },
+  { id: "p5", kpi: "Guards on post per shift", source: "supplierContracts", from: "Guarding contract, schedule A", module: "supply", kind: "output", target: "6 every shift", on: false },
 ];
 
 // Categories for the KPIs people add themselves, each with the question that helps them think.
@@ -710,6 +729,9 @@ export const KPI_CATEGORIES = [
   { id: "safety", title: "Safety and compliance", icon: "shield",
     question: "What must happen every shift so nobody gets hurt and you stay compliant?",
     examples: ["Planned task observations", "Licences and medicals up to date", "Inspections done on schedule"] },
+  { id: "supplier", title: "Suppliers and their service levels", icon: "package",
+    question: "Which suppliers do you depend on, and what did they agree to deliver?",
+    examples: ["Diesel delivered within 24 hours", "Parts filled first time", "Invoices that match the order"] },
 ];
 
 export const OWN_KPIS = [
