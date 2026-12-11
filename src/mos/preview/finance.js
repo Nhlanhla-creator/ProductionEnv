@@ -89,12 +89,94 @@ const LOANS = [
   ["Bank term loan", "Working capital and rebuilds", 52, "Prime + 1%", 1.3, "Nov 2028", "Covenants below"],
   ["Shareholder loan", "Founders, subordinated", 30, "0%", 0, "No fixed term", "Ranks behind the bank"],
 ];
-const COVENANTS = [["Debt service cover", "1.3x or more", "1.6x", true], ["Debt to equity", "1.5x or less", "1.3x", true], ["Current ratio", "1.2x or more", "1.4x", true], ["Dividends", "Only if debt service cover stays above 1.5x", "Allowed", true]];
+const COVENANTS = [["Debt service cover (bank formula)", "1.3x or more", "1.5x (1.6x on our own formula, target 1.4x)", true], ["Debt to equity", "1.5x or less", "1.3x", true], ["Current ratio", "1.2x or more", "1.4x", true], ["Dividends", "Only if debt service cover stays above 1.5x", "Allowed", true]];
 const HOLDERS = [["Founder A", 51, "Black-owned; managing director"], ["Founder B", 34, "Operations director"], ["Employee share trust", 15, "186 employees, vesting over 5 years"]];
 const DIVIDENDS = [["FY2024", 6.0, 22, "Paid"], ["FY2025", 8.0, 25, "Paid"], ["FY2026", 0, 0, "Retained for fleet rebuilds"], ["FY2027 interim", null, null, "Board decides in March 2027"]];
 
 const axis = { tick: { fontSize: 11, fill: T.muted }, axisLine: false, tickLine: false };
 const rm = (v) => `R${Number.isInteger(v) ? v : v.toFixed(1)}m`;
+
+// Forecast scenarios: changes to weekly receipts and payments (R m) against the base case.
+const SCENARIOS = {
+  base: ["Base case", {}, "Client pays on day 45; costs as budgeted."],
+  late: ["Inyanga pays 2 weeks late", { 5: -31, 7: 31, 9: -36, 11: 36 }, "Both January and February payments slip two weeks."],
+  fuel: ["Diesel up 10%", Object.fromEntries(Array.from({ length: 13 }, (_, i) => [i, -0.8])), "About R0.8m more on fuel every week."],
+};
+/** Forecast, Finance: the next 13 weeks of cash, its lowest point, the date and how far above the buffer it stays. */
+export function CashForecast() {
+  const [sc, setSc] = useState("base");
+  const [label, delta, why] = SCENARIOS[sc];
+  let b = 44.8;
+  const rows = WEEKS.map((w, i) => { const net = IN[i] - OUT[i] + (delta[i] || 0); b = +(b + net).toFixed(1); return { w, in: IN[i] + Math.max(0, delta[i] || 0), out: -(OUT[i] - Math.min(0, delta[i] || 0)), balance: b }; });
+  const low = Math.min(...rows.map((r) => r.balance)); const lowW = rows.find((r) => r.balance === low).w; const head = +(low - 30).toFixed(1);
+  return (
+    <Card title="Cash: the next 13 weeks" aside="Weekly receipts and payments; closing balance against the R30m buffer" accent={T.shale}>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
+        <span style={{ fontSize: 12, fontWeight: 700, color: T.body }}>Scenario</span>
+        {Object.entries(SCENARIOS).map(([id, [l]]) => <button key={id} aria-pressed={sc === id} onClick={() => setSc(id)} style={{ border: `1px solid ${sc === id ? T.shale : T.line}`, background: sc === id ? T.shale : "#fff", color: sc === id ? "#fff" : T.ink, borderRadius: 999, padding: "4px 11px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{l}</button>)}
+        <span style={{ fontSize: 12, color: T.muted }}>{why}</span>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10, marginBottom: 8 }}>
+        {[["Lowest balance", `R${low}m`, head < 0 ? T.bad : head < 5 ? T.warn : T.good], ["When", lowW === "W1" || /^W\d$|^W1[0-1]$/.test(lowW) ? `${lowW} 2027` : `${lowW} 2026`, T.ink], ["Headroom over the R30m buffer", `${head < 0 ? "−" : ""}R${Math.abs(head)}m`, head < 0 ? T.bad : head < 5 ? T.warn : T.good], ["Cash today", "R44.8m", T.ink]].map(([l, v, c]) => (
+          <div key={l} style={{ border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px" }}><div style={{ fontSize: 11, color: T.muted }}>{l}</div><div style={{ fontSize: 20, fontWeight: 800, color: c }}>{v}</div></div>
+        ))}
+      </div>
+      <ResponsiveContainer width="100%" height={250}>
+        <ComposedChart data={rows} margin={{ top: 10, right: 12, left: -6 }} stackOffset="sign">
+          <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="w" {...axis} /><YAxis {...axis} />
+          <Tooltip contentStyle={{ borderRadius: 10, border: `1px solid ${T.line}`, fontSize: 12 }} formatter={(v, n) => [rm(Math.abs(v)), n]} /><Legend {...legend} />
+          <Bar dataKey="in" name="Receipts" fill={P.sage} stackId="c" barSize={16} />
+          <Bar dataKey="out" name="Payments" fill={P.copper} stackId="c" barSize={16} />
+          <Line dataKey="balance" name="Closing balance" stroke={T.ink} strokeWidth={3} dot={{ r: 3 }} />
+          <ReferenceLine y={30} stroke={T.bad} strokeDasharray="5 4" label={{ value: "Buffer R30m", position: "insideTopRight", fontSize: 11, fill: T.bad }} />
+          <ReferenceLine x={lowW} stroke={T.warn} strokeDasharray="3 3" label={{ value: `Low point ${lowW}`, position: "insideTop", fontSize: 11, fill: T.warn }} />
+        </ComposedChart>
+      </ResponsiveContainer>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>{label}. Includes confirmed receipts, the payment runs, wages, VAT, loan instalments and approved capex. {head < 5 ? "Too close to the buffer: see the funding case on Fundability, or agree what to move." : "Stays above the buffer."}</div>
+    </Card>
+  );
+}
+
+// [commitment, kind, amount, date, decision owner, approved by, status]
+const COMMITMENTS = [
+  ["2027 budget: revenue R494m, cost per tonne R37.50", "Budget", "R494m", "21 Jan 2027", "Financial manager", "Board (pending)", "To approve"],
+  ["Weekly payment run, Thursdays", "Payments", "R3.1m next run", "Every Thursday", "Financial manager", "Managing director", "Approved"],
+  ["Collect the Inyanga December claim by day 45", "Collections", "R12.9m", "24 Jan 2027", "Credit controller", "Financial manager", "On track"],
+  ["Keep at least R30m cash (buffer)", "Cash", "R30m minimum", "All year", "Financial manager", "Board", "Approved"],
+  ["HT-07 engine rebuild", "Capex", "R2.4m", "Nov 2027", "Engineering manager", "Managing director", "Approved"],
+  ["Two haul trucks (asset finance case)", "Funding", "R19.2m", "1 Mar 2027", "Financial manager", "Board (pending)", "Case in draft"],
+  ["Overdraft facility renewal", "Funding", "R15m facility", "30 Sep 2027", "Financial manager", "Board", "Not started"],
+  ["Q4 covenant certificate to the bank", "Obligation", "DSCR 1.3x or more", "23 Dec 2026", "Financial manager", "Managing director", "Due"],
+  ["Provisional tax, second payment", "Obligation", "R3.8m", "28 Feb 2027", "Financial manager", "Managing director", "Planned"],
+];
+const BUDGET_VS = [["Dec", 42.0, 40.2], ["Jan", 39.5, 38.9], ["Feb", 37.0, 34.6], ["Mar", 43.5, 43.9]];
+/** Plan, Finance: what Finance has committed to (money, dates, who decides), then the approved budget against the forecast. */
+export function FinanceCommitments() {
+  const tone = { Approved: T.good, "On track": T.good, "To approve": T.warn, Due: T.warn, "Case in draft": T.warn, Planned: T.body, "Not started": T.muted };
+  return (
+    <>
+      <Card title="Finance commitments" aside="Money, dates and who decides; approved items become work in Execute" accent={P.wine}>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 720 }}>
+            <thead><tr>{["Commitment", "Type", "Amount", "By when", "Decision owner", "Approved by", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+            <tbody>{COMMITMENTS.map(([c, k, a, d, o, ap, st]) => (
+              <tr key={c}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{c}</td><td style={td}><Pill>{k}</Pill></td><td style={{ ...td, whiteSpace: "nowrap", fontWeight: 700, color: T.ink }}>{a}</td><td style={{ ...td, whiteSpace: "nowrap" }}>{d}</td><td style={td}>{o}</td><td style={td}>{ap}</td><td style={{ ...td, fontWeight: 700, color: tone[st] || T.body, whiteSpace: "nowrap" }}>{st}</td></tr>
+            ))}</tbody>
+          </table>
+        </div>
+      </Card>
+      <Card title="Revenue: approved budget against the forecast" aside="R million a month; the budget does not move, the forecast does">
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead><tr>{["Month", "Approved budget", "Latest forecast", "Difference"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+            <tbody>{BUDGET_VS.map(([m, b, f]) => { const d = +(f - b).toFixed(1); return <tr key={m}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{m}</td><td style={td}>R{b}m</td><td style={td}>R{f}m</td><td style={{ ...td, fontWeight: 700, color: d < 0 ? T.bad : T.good }}>{d < 0 ? "−" : "+"}R{Math.abs(d)}m</td></tr>; })}</tbody>
+          </table>
+        </div>
+        <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>November actual was R40.8m against a R42.0m budget. February's gap is the rain season.</div>
+      </Card>
+    </>
+  );
+}
 
 export function CashFirst() {
   const low = Math.min(...CASH.map((c) => c.balance)); const lowW = CASH.find((c) => c.balance === low).w;

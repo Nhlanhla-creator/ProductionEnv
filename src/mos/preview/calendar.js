@@ -37,6 +37,8 @@ export const SAMPLE_CRITICAL = [
   { id: "ce9", title: "Main contract renewal notice", module: "commercial", date: rel(41), remind: 30, note: "Give written notice of intent to renew." },
   { id: "ce10", title: "Fire equipment service", module: "safety", date: rel(9), remind: 7, note: "Extinguishers and hoses serviced and tagged." },
   { id: "ce11", title: "Diesel supply tender closes", module: "supply", date: rel(55), remind: 14, note: "Evaluate and award before the current contract ends." },
+  { id: "ce13", title: "Client safety audit, Inyanga (Pit 2)", module: "safety", date: new Date(2027, 0, 28), remind: 30, note: "From the safety plan. Close the berm findings first; the SHEQ officer owns preparation." },
+  { id: "ce14", title: "Emergency drill: pit evacuation", module: "safety", date: new Date(2027, 1, 4), remind: 14, note: "From the safety plan. Production and Engineering take part." },
   { id: "ce12", title: "Disaster recovery test", module: "it", date: rel(70), remind: 14, note: "Restore last night's backup to a test machine." },
 ];
 // Conferences, training and other events people may need to attend.

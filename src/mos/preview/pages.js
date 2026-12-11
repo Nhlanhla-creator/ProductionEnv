@@ -37,6 +37,8 @@ import { FundabilityPage, PassportPage } from "./readiness";
 import KpiSetupPage from "./kpiSetup";
 import { MeetingsSetupPage, BenchmarksPage, ASSET_FUNCTIONS } from "./setup";
 import { ActionsPage } from "./actions";
+import { CashForecast, FinanceCommitments } from "./finance";
+import { SafetyForecast, IncidentRegister, SafetyReadiness, RateBasis, SafetyPlan } from "./safety";
 import { WorkQueue } from "./workQueue";
 import { ReportPacks } from "./reportPacks";
 import { PlanCascade, PlannedEfficiency, UnitEconomics, ShiftProductivity } from "./efficiency";
@@ -304,7 +306,9 @@ export function ForecastPage({ mod, go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Financial Performance: budget", "/FinancialPerformance"], ["Capacity readiness (digital twin)", "/digital-twin/operations"]]} />
+      {mod?.id === "finance" && <CashForecast />}
       <FunctionStageSummary stage="forecast" mod={mod} go={go} path="/mos/forecast" />
+      {mod?.id === "safety" && <SafetyForecast />}
       {ops && <ForecastHorizon monthly={FORECAST} />}
       {!mod && <Banner title="Volume, capacity and unit economics" sub="The company forecast that every function plans against" icon="gauge" />}
       {ops && <>
@@ -330,16 +334,33 @@ export function ForecastPage({ mod, go }) {
   );
 }
 
+/** Another function's numbers that this plan depends on, folded away until opened. */
+function LinkedDrivers({ title, sub, children }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ border: `1px dashed ${T.line}`, borderRadius: 14, padding: 12, background: "#fff" }}>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} style={{ all: "unset", cursor: "pointer", display: "flex", gap: 10, alignItems: "center", width: "100%" }}>
+        <span style={{ flex: 1 }}><strong style={{ color: T.ink, fontSize: 15 }}>{title}</strong><div style={{ fontSize: 12, color: T.muted }}>{sub}</div></span>
+        <span style={{ fontSize: 12, fontWeight: 800, color: T.ink, background: "#FFCCBC", borderRadius: 999, padding: "4px 12px" }}>{open ? "Hide" : "Show"}</span>
+      </button>
+      {open && <div style={{ display: "grid", gap: 16, marginTop: 12 }}>{children}</div>}
+    </div>
+  );
+}
+
 export function PlanPage({ mod, go }) {
   const ops = !mod || ["production", "engineering", "people"].includes(mod.id);
   const cell = { running: [T.goodSoft, T.good, "Running"], down: [T.badSoft, T.bad, "In workshop"], gap: [T.warnSoft, T.warn, "No operator"], service: ["#EEEEEE", T.shale, "Service booked"] };
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <BuildsOn go={go} items={[["Team setup: shifts", "/digital-twin/setup/shifts"], ["Governance Calendar", "/governance-calendar"]]} />
+      <BuildsOn go={go} items={mod?.id === "finance" ? [["Financial Performance: budget", "/FinancialPerformance"]] : [["Team setup: shifts", "/digital-twin/setup/shifts"], ["Governance Calendar", "/governance-calendar"]]} />
+      {mod?.id === "finance" && <FinanceCommitments />}
+      {mod?.id === "safety" && <SafetyPlan />}
       <FunctionStageSummary stage="plan" mod={mod} go={go} path="/mos/plan" />
       {!mod && <Banner title="Company plan: from the 5-year plan to the shift" sub="Volumes and efficiency, then this week's pit plan and line-up" icon="gauge" />}
-      {(!mod || ["production", "finance"].includes(mod.id)) && <PlanCascade />}
-      {(!mod || ["production", "finance"].includes(mod.id)) && <PlannedEfficiency />}
+      {(!mod || mod.id === "production") && <PlanCascade />}
+      {(!mod || mod.id === "production") && <PlannedEfficiency />}
+      {mod?.id === "finance" && <LinkedDrivers title="Operating drivers this plan depends on" sub="Owned by Production, Engineering, People, Supply and Safety. Shown here because they move revenue and cost."><PlanCascade /><PlannedEfficiency /></LinkedDrivers>}
       {ops && <>
       <Card title="This week's plan" aside="Thousand tonnes per day · ✦ blast day">
         <ResponsiveContainer width="100%" height={240}>
@@ -385,6 +406,8 @@ export function ExecutePage({ mod, go }) {
         return items.length ? <BuildsOn go={go} items={items} /> : null;
       })()}
       <WorkQueue key={mod ? mod.id : "all"} mod={mod} />
+      {mod?.id === "safety" && <IncidentRegister />}
+      {mod?.id === "safety" && <SafetyReadiness />}
       {mod && <ExecuteWorkspace mod={mod} />}
       <FunctionStageSummary stage="execute" mod={mod} go={go} path="/mos/execute" />
       {!mod && <Banner title="In the pit right now" sub="Shift productivity, machine status and where the hours went" icon="truck" />}
@@ -558,6 +581,7 @@ export function ReportPage({ mod, go }) {
       </div>
       <Card title="Production across the group: drill down to the asset" aside="Select a bar: site, contract, equipment group, type, asset"><DrillChart metric="tonnes" /></Card>
       </>} />
+      {mod?.id === "safety" && <RateBasis />}
       {mod && <ReportPacks key={mod.id} mod={mod} />}
     </div>
   );

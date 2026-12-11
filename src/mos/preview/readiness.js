@@ -18,10 +18,10 @@ export const FUNDING = [
   { id: "debt", name: "Term debt", icon: Landmark, color: P.wine, who: "Banks and debt funds", what: "A loan repaid from cash flow over 3 to 7 years", checks: [
     ["Trading history", "3 years or more", "5 years", "met", "finance"],
     ["Audited financial statements", "2 years", "3 years, unqualified", "met", "finance"],
-    ["Debt service cover", "1.3x or better", "1.6x", "met", "finance"],
+    ["Debt service cover", "1.3x or better (bank formula)", "1.5x on the bank's formula (1.6x on ours)", "met", "finance"],
     ["Debt to equity", "1.5x or lower", "1.3x", "met", "finance"],
     ["Security available", "Unencumbered assets", "70% of the fleet already pledged", "partly", "finance"],
-    ["Client concentration", "No client above 60% of revenue", "One client, 100%", "no", "commercial"]],
+    ["Client concentration", "No client above 60% of revenue", "One client (two contracts), 97%", "no", "commercial"]],
     fix: ["Win a second client or show a long contract with cession of proceeds", "Release security as fleet loans are paid down in 2027"] },
   { id: "asset", name: "Asset finance", icon: Truck, color: P.petrol, who: "Dealer finance, banks, leasing houses", what: "Finance secured on the equipment itself", checks: [
     ["Asset quality and resale value", "Mainstream makes, under 30 000 hours", "Cat and Komatsu, average 18 000 hours", "met", "engineering"],
@@ -63,6 +63,60 @@ export const FUNDING = [
     ["Matching funds", "Often 30 to 50% of the project", "Not yet set aside", "partly", "finance"]],
     fix: ["Set aside matching funds in the 2027 budget"] },
 ];
+// Which instruments fit each funding need, best fit first. With no need chosen, the order is easiest to hardest.
+export const NEEDS = [
+  ["", "No need chosen: easiest to hardest", FUNDING_ORDER],
+  ["cash", "Bridge a cash shortfall", ["invoice", "po", "debt", "grant", "dfi", "asset", "equity"]],
+  ["equipment", "Buy equipment", ["asset", "debt", "dfi", "po", "invoice", "grant", "equity"]],
+  ["contract", "Deliver a new contract or order", ["po", "invoice", "asset", "debt", "dfi", "grant", "equity"]],
+  ["growth", "Grow into new clients or regions", ["equity", "dfi", "debt", "asset", "po", "invoice", "grant"]],
+  ["impact", "A jobs, skills or impact project", ["grant", "dfi", "debt", "equity", "asset", "po", "invoice"]],
+];
+// How sure we are of the evidence behind each assessment, and when it was last checked.
+const EVIDENCE = { invoice: ["High", "Debtors ledger and contract, synced daily", "10 Dec"], asset: ["High", "Asset register and service history", "8 Dec"], po: ["Medium", "Contract on file; capacity from last month's availability", "1 Dec"], debt: ["Medium", "Audited FY2026; management accounts to November", "5 Dec"], dfi: ["Medium", "B-BBEE certificate; ESG data partly manual", "20 Nov"], grant: ["Low", "Self-declared eligibility", "2 Nov"], equity: ["Low", "Governance self-assessment", "2 Nov"] };
+const CONF_COLOR = { High: T.good, Medium: T.warn, Low: T.bad };
+
+// A funding case: one need, the instrument we are pursuing and where it stands. Asked, offered and received are kept apart.
+const STAGES = ["Draft", "Ready", "Submitted", "Diligence", "Offer", "Conditions", "Signed", "Available", "Drawn"];
+export const CASES = [
+  { id: "fc1", need: "equipment", title: "Two haul trucks for the Sable expansion", use: "2 × Cat 777G, delivered April 2027", by: "1 Mar 2027", owner: "Financial manager", instrument: "asset", backup: "debt", stage: 0, asked: 19.2, offered: null, received: 0, tasks: [["Supplier quotes", "done"], ["Deposit plan (15%)", "done"], ["Management accounts to November", "open"], ["Board approval", "open"]], next: "Upload November management accounts to the funder pack" },
+  { id: "fc2", need: "cash", title: "Cover the February cash low point", use: "Wages and the VAT payment in W6 while Inyanga pays on day 45", by: "26 Jan 2027", owner: "Financial manager", instrument: "invoice", backup: "debt", stage: 5, asked: 15, offered: 12, received: 0, tasks: [["Facility offer accepted", "done"], ["Client consent to cession (clause 18.3)", "open"], ["Two disputed invoices closed", "open"]], conditions: "Client consent to cession; no invoice in dispute over 30 days", next: "Get Inyanga's written consent to cession" },
+];
+
+export function FundingCases({ need }) {
+  const list = need ? CASES.filter((c) => c.need === need) : CASES;
+  if (!list.length) return <Card title="Funding cases"><div style={{ fontSize: 13, color: T.muted }}>No funding case for this need yet. Start one from a cash gap in Forecast or an approved investment in Plan.</div></Card>;
+  return (
+    <Card title="Funding cases" aside="One per need: what we are asking for, what was offered and what has arrived are kept apart">
+      <div style={{ display: "grid", gap: 12 }}>
+        {list.map((c) => { const f = FUNDING.find((x) => x.id === c.instrument), b = FUNDING.find((x) => x.id === c.backup); return (
+          <div key={c.id} style={{ border: `1px solid ${T.line}`, borderLeft: `5px solid ${f.color}`, borderRadius: 12, padding: 12, display: "grid", gap: 8 }}>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "baseline" }}>
+              <strong style={{ fontSize: 15, color: T.ink }}>{c.title}</strong>
+              <span style={{ fontSize: 12, color: T.muted }}>{NEEDS.find((n) => n[0] === c.need)[1]} · needed by {c.by} · owner {c.owner}</span>
+            </div>
+            <div style={{ fontSize: 13, color: T.body }}>Use of funds: {c.use}. Pursuing <strong style={{ color: T.ink }}>{f.name.toLowerCase()}</strong>; backup {b.name.toLowerCase()}.</div>
+            <div style={{ display: "flex", gap: 2, flexWrap: "wrap" }} aria-label={`Stage: ${STAGES[c.stage]}`}>
+              {STAGES.map((st, i) => <span key={st} style={{ fontSize: 10.5, fontWeight: 700, padding: "3px 7px", borderRadius: 5, background: i < c.stage ? tint(f.color, "33") : i === c.stage ? f.color : "#EEE", color: i === c.stage ? "#fff" : i < c.stage ? T.ink : T.muted }}>{st}</span>)}
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+              {[["Asked for", c.asked], ["Offered", c.offered], ["Received in the bank", c.received]].map(([l, v]) => (
+                <div key={l} style={{ background: "#FAFAFA", border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px" }}>
+                  <div style={{ fontSize: 11, color: T.muted }}>{l}</div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: v ? T.ink : T.muted }}>{v === null ? "No offer yet" : `R${v}m`}</div>
+                </div>
+              ))}
+            </div>
+            {c.conditions && <div style={{ fontSize: 12, color: T.body }}>Conditions before drawing: {c.conditions}.</div>}
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{c.tasks.map(([t, st]) => <Pill key={t} color={st === "done" ? T.good : T.bad} bg={st === "done" ? T.goodSoft : T.badSoft}>{st === "done" ? "Done" : "To do"}: {t}</Pill>)}</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: T.ink }}>Next: {c.next}</div>
+          </div>
+        ); })}
+      </div>
+    </Card>
+  );
+}
+
 const scoreOf = (f) => Math.round((f.checks.reduce((n, c) => n + (c[3] === "met" ? 1 : c[3] === "partly" ? 0.5 : 0), 0) / f.checks.length) * 100);
 
 /** On a function's view: every check or item that function owns, across all funding types or buyer types. */
@@ -86,37 +140,48 @@ function OwnedBy({ mod, rows, title, intro }) {
 
 export function FundabilityPage({ mod, go }) {
   const [pick, setPick] = useState(null);
+  const [need, setNeed] = useState("");
+  const order = NEEDS.find((n) => n[0] === need)[2];
   const f = FUNDING.find((x) => x.id === pick);
   const owned = mod ? FUNDING.flatMap((x) => x.checks.filter((c) => c[4] === mod.id).map((c) => ({ where: x.name, item: c[0], now: c[2], status: c[3] }))) : [];
   return (
     <div style={{ display: "grid", gap: 16 }}>
       {mod && <OwnedBy mod={mod} rows={owned} title={`What ${mod.label} owns in fundability`} intro={mod.id === "finance" ? "Finance leads fundability. These are the checks Finance owns directly; the rest sit with the functions shown in each assessment." : `Finance leads fundability, but funders also check things ${mod.label} delivers. These are the checks ${mod.label} owns across every funding type.`} />}
-      <Card title="Is the business fundable?" aside="From the easiest funding to get to the hardest. Select one to see its assessment.">
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, fontSize: 12, fontWeight: 700 }}>
-          <span style={{ color: T.good }}>Easiest</span>
-          <span style={{ flex: 1, height: 6, borderRadius: 3, background: `linear-gradient(90deg, ${T.good}, ${T.warn}, ${T.bad})` }} />
-          <span style={{ color: T.bad }}>Hardest</span>
+      <Card title="Is the business fundable?" aside={need ? "Best fit for this need first. Select one to see its assessment." : "From the easiest funding to get to the hardest. Select one to see its assessment."}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+          <label style={{ fontSize: 13, fontWeight: 700, color: T.ink, display: "inline-flex", gap: 8, alignItems: "center" }}>What do you need funding for?
+            <select aria-label="Funding need" value={need} onChange={(e) => setNeed(e.target.value)} style={{ border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit" }}>{NEEDS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select>
+          </label>
+          <span style={{ flex: 1, display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 700, minWidth: 220 }}>
+            <span style={{ color: T.good }}>{need ? "Best fit" : "Easiest"}</span>
+            <span style={{ flex: 1, height: 6, borderRadius: 3, background: `linear-gradient(90deg, ${T.good}, ${T.warn}, ${T.bad})` }} />
+            <span style={{ color: T.bad }}>{need ? "Poor fit" : "Hardest"}</span>
+          </span>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 10 }}>
-          {[...FUNDING].sort((a, b) => FUNDING_ORDER.indexOf(a.id) - FUNDING_ORDER.indexOf(b.id)).map((x, rank) => {
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(175px, 1fr))", gap: 10 }}>
+          {[...FUNDING].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)).map((x, rank) => {
             const s = scoreOf(x); const [v, fg, bg] = VERDICT(s); const I = x.icon; const on = x.id === pick;
+            const blocker = x.checks.find((c) => c[3] === "no") || x.checks.find((c) => c[3] === "partly"); const [conf, , checked] = EVIDENCE[x.id];
             return (
               <button key={x.id} onClick={() => setPick(on ? null : x.id)} aria-pressed={on} style={{ all: "unset", cursor: "pointer", border: `2px solid ${on ? x.color : T.line}`, borderRadius: 14, padding: 14, background: on ? tint(x.color, "10") : "#fff", display: "grid", gap: 8 }}>
                 <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span style={{ width: 32, height: 32, borderRadius: 9, background: tint(x.color, "22"), display: "grid", placeItems: "center" }}><I size={17} color={x.color} aria-hidden="true" /></span>
                   <strong style={{ fontSize: 14, color: T.ink, lineHeight: 1.25, flex: 1 }}>{x.name}</strong>
-                  <span title="Order from easiest to hardest to get" style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>{rank + 1}</span>
+                  <span title={need ? "Order by fit to the need" : "Order from easiest to hardest to get"} style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>{rank + 1}</span>
                 </span>
                 <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                   <ScoreRing value={s} color={fg} size={60} />
                   <Pill color={fg} bg={bg}>{v}</Pill>
                 </span>
                 <span style={{ fontSize: 12, color: T.muted }}>{x.who}</span>
+                <span style={{ fontSize: 12, color: T.body }}><span style={{ fontWeight: 700, color: CONF_COLOR[conf] }}>{conf} confidence</span> · checked {checked}</span>
+                {blocker && <span style={{ fontSize: 12, color: T.ink, borderTop: `1px solid ${T.line}`, paddingTop: 6 }}><strong>Blocker:</strong> {blocker[0].toLowerCase()} ({blocker[2]})</span>}
               </button>
             );
           })}
         </div>
       </Card>
+      {(!mod || mod.id === "finance") && <FundingCases need={need} />}
       {f && (() => {
         const s = scoreOf(f); const [v, fg, bg] = VERDICT(s);
         return (

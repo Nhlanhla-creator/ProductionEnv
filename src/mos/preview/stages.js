@@ -18,7 +18,7 @@ import { ServiceContracts } from "./serviceContracts";
 // For each stage and function: a headline number, its status and the two things that matter most.
 export const FUNCTION_STAGES = {
   forecast: {
-    finance: ["R494m", "Revenue forecast, 2027", "amber", ["Cash cover dips to 4.8 weeks in February", "Fuel is up 9% since the last rate review"]],
+    finance: ["R31.8m", "Lowest cash in the next 13 weeks (W11, March), only R1.8m above the R30m buffer", "amber", ["Revenue forecast R494m for 2027; February short in the rain season", "Fuel is up 9% since the last rate review"]],
     commercial: ["38 months", "Order book, secured work", "green", ["Client signals 5% more coal from Q3", "Pipeline of R180m a year across two bids due in 2027"]],
     production: ["2.23 Mt", "Our volume forecast, 2027", "amber", ["February and November short of contract", "Rain season costs about 60 kt"]],
     engineering: ["350 h", "Haul truck hours short a month", "red", ["EX-02 rebuild planned for November", "Three trucks pass 25 000 hours in 2027"]],

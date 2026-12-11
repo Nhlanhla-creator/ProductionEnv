@@ -24,7 +24,7 @@ const PROFILES = {
   ],
   finance: [
     { id: "bank-q", name: "Bank: quarterly covenant pack", recipient: "Bank, relationship manager", scopes: ["Ocean Blue Mine (Pty) Ltd"], periods: ["Q4 2026", "Q3 2026"], source: "Facility agreement, clause 14", items: [
-      ["dscr", "Debt service cover (bank formula)", "KPI", "req", "Clause 14.2", "1.42× (covenant 1.3×)"], ["ma", "Management accounts", "Table", "req", "Clause 14.1"], ["age", "Debtors age analysis", "Table", "req", "Clause 14.3"],
+      ["dscr", "Debt service cover (bank formula)", "KPI", "req", "Clause 14.2", "1.5× on the bank formula (covenant 1.3×)"], ["ma", "Management accounts", "Table", "req", "Clause 14.1"], ["age", "Debtors age analysis", "Table", "req", "Clause 14.3"],
       ["cash", "13-week cash forecast", "Chart", "opt"], ["rev", "Revenue", "KPI", "opt"], ["pay", "Payroll detail", "Table", "restricted", "Total payroll cost only"],
     ] },
     { id: "board-m", name: "Board: monthly finance pack", recipient: "Board of directors", scopes: ["Ocean Blue group"], periods: ["November 2026"], source: "Board finance pack template, v2", items: [

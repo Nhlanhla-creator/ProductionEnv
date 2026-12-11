@@ -100,7 +100,7 @@ export const GOALS = [
   { id: "g4", title: "Reliable fleet", measure: "Physical availability", target: "88%", actual: "86.2%", progress: 98, category: "delivery", module: "engineering" },
   { id: "g5", title: "Secure supply at lower cost", measure: "Procurement savings this year", target: "R1.2m", actual: "R0.7m", progress: 58, category: "delivery", module: "supply" },
   { id: "g7", title: "A skilled, stable workforce", measure: "Operators certified · staff turnover", target: "100% · under 8%", actual: "91% · 11%", progress: 80, category: "people", module: "people" },
-  { id: "g6", title: "Zero harm", measure: "LTIs this year", target: "0", actual: "0", progress: 100, category: "sustainability", module: "safety" },
+  { id: "g6", title: "Zero harm", measure: "LTIs this year (zero harm is our objective, tracked through LTIs and critical controls)", target: "0", actual: "0", progress: 100, category: "sustainability", module: "safety" },
   { id: "g9", title: "Licence to operate", measure: "ESG score · B-BBEE level", target: "75 · Level 2", actual: "68 · Level 3", progress: 85, category: "sustainability", module: "esg" },
   { id: "g10", title: "Compliant and secure", measure: "Obligations met · system uptime", target: "100% · 99.5%", actual: "94% · 98.9%", progress: 94, category: "governance", module: "legal" },
 ];
@@ -840,7 +840,6 @@ export const BENCHMARKS = {
   savings_month: [{ type: "best", period: "month", value: 160, source: "From history", date: "Oct 2026" }],
   turnover: [{ type: "market", value: 9, source: "Mining SMEs on BIG Marketplace", date: "Nov 2026" }],
   debtors: [{ type: "market", value: 52, source: "Mining service SMEs on BIG Marketplace", date: "Q3 2026" }],
-  ltis: [{ type: "industry", value: 0, source: "Zero harm is the industry standard", date: "" }],
 };
 export const HEALTH_PEERS = { Finance: 65, Client: 72, Production: 66, Fleet: 67, Supply: 60, Safety: 80, People: 68, ESG: 62, Governance: 58 };
 export const BENCHMARK_SOURCES = [

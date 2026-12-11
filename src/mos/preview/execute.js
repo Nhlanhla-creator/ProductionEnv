@@ -157,12 +157,7 @@ export function ExecuteWorkspace({ mod }) {
           );
         })}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.2fr) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
-        <div style={{ display: "grid", gap: 10 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, color: T.ink, fontSize: 15 }}><ClipboardList size={18} color={mod.color} aria-hidden="true" /> Processes running</div>
-          {e.processes.map((p) => <Process key={p.name} p={p} color={mod.color} />)}
-        </div>
-        <Card title={e.table.title} aside={`${e.table.aside}. ${gaps} with gaps.`}>
+      <Card title={e.table.title} aside={`${e.table.aside}. ${gaps} with gaps.`}>
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead><tr>{e.table.cols.map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
@@ -181,7 +176,10 @@ export function ExecuteWorkspace({ mod }) {
           </div>
           <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Red cells are still to capture. In the live Growth Suite each opens the capture form or the source system.</div>
         </Card>
-      </div>
+      <div style={{ display: "grid", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, color: T.ink, fontSize: 15 }}><ClipboardList size={18} color={mod.color} aria-hidden="true" /> Processes running</div>
+          {e.processes.map((p) => <div key={p.name} style={{ overflowX: "auto" }}><Process p={p} color={mod.color} /></div>)}
+        </div>
     </>
   );
 }

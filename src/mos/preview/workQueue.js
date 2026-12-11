@@ -14,9 +14,9 @@ import { useSetup } from "./setup";
 const Q = {
   finance: [
     ["f1", "Claim for November load and haul not yet invoiced", "Get the signed weighbridge summary from Production", "Handoff", "Production: T. Mokoena", "Financial manager", -2, "overdue", "Mark summary received", "Billing calendar", "Signed weighbridge summary"],
-    ["f2", "Inyanga receipt R6.2m expected Friday", "Confirm the payment date with the client's creditors clerk", "Person", "Credit controller", "Financial manager", 1, "due", "Record confirmed date", "13-week cash forecast", "Client remittance or email"],
+    ["f2", "Inyanga receipt R6.2m expected Monday", "Confirm the payment date with the client's creditors clerk", "Person", "Credit controller", "Financial manager", 1, "due", "Record confirmed date", "13-week cash forecast", "Client remittance or email"],
     ["f3", "Bank statement for 10 December not matched", "Match 14 unallocated receipts", "System", "Bank import", "Bookkeeper", 0, "missing", "Re-run the bank match", "Bank feed", "Bank statement"],
-    ["f4", "Supplier payment run, Friday", "Approve 23 invoices (R3.1m)", "Person", "Managing director", "Financial manager", 1, "due", "Approve the run", "Payables", "Matched order, delivery and invoice"],
+    ["f4", "Supplier payment run, Thursday 17 December", "Approve 23 invoices (R3.1m) by Wednesday", "Person", "Managing director", "Financial manager", 5, "due", "Approve the run", "Payables", "Matched order, delivery and invoice"],
     ["f5", "Covenant certificate to the bank", "Prepare DSCR workings for Q4", "Person", "Financial manager", "Managing director", 12, "waiting", "Open workings", "Facility agreement, clause 14", "Signed covenant certificate"],
     ["f6", "Asset finance application: two haul trucks", "Upload management accounts to the funder pack", "Person", "Financial manager", "Managing director", 4, "due", "Open the funding case", "Funding case", "Management accounts, quotes"],
   ],

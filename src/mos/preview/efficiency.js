@@ -68,20 +68,22 @@ export function PlannedEfficiency() {
 
 // Planned unit economics per tonne for the year.
 const PER_TONNE = [
-  { item: "Revenue", value: 22.6, kind: "rev" },
-  { item: "Labour", value: -6.2 }, { item: "Fleet finance and leases", value: -4.6 }, { item: "Fuel", value: -3.4 },
-  { item: "Maintenance and parts", value: -2.5 }, { item: "Tyres and explosives", value: -1.6 }, { item: "Overheads", value: -0.68 },
-  { item: "Margin (16%)", value: 3.62, kind: "total" },
+  { item: "Revenue (R494m ÷ 9.8 Mt)", value: 50.4, kind: "rev" },
+  { item: "Labour", value: -11.2 }, { item: "Fuel (0.52 L at R21.90)", value: -11.4 }, { item: "Maintenance and parts", value: -6.1 },
+  { item: "Tyres and explosives", value: -3.6 }, { item: "Overheads", value: -5.2 },
+  { item: "Operating cost (the cost-per-tonne plan)", value: -37.5, kind: "sub" },
+  { item: "Fleet finance and leases", value: -4.6 },
+  { item: "Margin after finance (16.5%)", value: 8.3, kind: "total" },
 ];
 
 export function UnitEconomics() {
-  const max = 22.6;
+  const max = 50.4;
   return (
     <Card title="Unit economics: one tonne, planned for 2027" aside="Rand per tonne">
       <div style={{ display: "grid", gap: 6 }}>
         {PER_TONNE.map((r) => {
           const w = (Math.abs(r.value) / max) * 100;
-          const color = r.kind === "rev" ? T.shale : r.kind === "total" ? T.good : "#9E9E9E";
+          const color = r.kind === "rev" ? T.shale : r.kind === "total" ? T.good : r.kind === "sub" ? "#6D4C41" : "#9E9E9E";
           return (
             <div key={r.item} style={{ display: "grid", gridTemplateColumns: "170px 1fr 70px", gap: 10, alignItems: "center" }}>
               <span style={{ fontSize: 13, color: T.ink, fontWeight: r.kind ? 700 : 400 }}>{r.item}</span>
@@ -91,8 +93,9 @@ export function UnitEconomics() {
           );
         })}
       </div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Per tonne of coal delivered under the contract, for the 2027 plan. Operating cost matches the R37.50 cost-per-tonne plan; it runs at R38.90 today. Fleet finance sits below it, which is why the plan margin (16.5%) is lower than the EBITDA margin.</div>
       <Grid min={150} gap={10} style={{ marginTop: 14 }}>
-        {[["Tonnes per machine hour", "335"], ["Tonnes per employee a month", "5 600"], ["Break-even", "82% of plan"]].map(([k, v]) => (
+        {[["Tonnes per machine hour", "335"], ["Tonnes per employee a month", "5 600"], ["Break-even", "84% of plan"]].map(([k, v]) => (
           <div key={k} style={{ border: `1px solid ${T.line}`, borderRadius: 10, padding: 10 }}><div style={{ fontSize: 11, color: T.muted }}>{k}</div><div style={{ fontSize: 18, fontWeight: 700, color: T.ink }}>{v}</div></div>
         ))}
       </Grid>
