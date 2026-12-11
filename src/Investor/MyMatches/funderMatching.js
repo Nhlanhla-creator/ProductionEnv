@@ -427,11 +427,7 @@ export const getFunderScoreWeightings = (form = {}) =>
    treated as zero. */
 export function calculateAdjustedBigScore(bigEvaluation, funderWeightings) {
   const scores = bigEvaluation?.scores || {}
-  const scoreInRange = (value) => {
-    const score = readScoreValue(value)
-    return Number.isFinite(score) ? Math.max(0, Math.min(100, score)) : Number.NaN
-  }
-  const base = scoreInRange(scores.bigScore)
+  const base = readScoreValue(scores.bigScore)
   const baseScore = Number.isFinite(base) ? Math.round(base) : null
   const plain = { score: baseScore, base: baseScore, adjusted: false, delta: 0, categories: [], missing: [], provisional: false }
 
@@ -442,7 +438,7 @@ export function calculateAdjustedBigScore(bigEvaluation, funderWeightings) {
   )
   if (wanted.length === 0) return plain
 
-  const scored = wanted.map((c) => ({ ...c, value: scoreInRange(scores[c.key]) }))
+  const scored = wanted.map((c) => ({ ...c, value: readScoreValue(scores[c.key]) }))
   const usable = scored.filter((c) => Number.isFinite(c.value))
   const missing = scored.filter((c) => !Number.isFinite(c.value)).map((c) => c.key)
 
@@ -451,27 +447,13 @@ export function calculateAdjustedBigScore(bigEvaluation, funderWeightings) {
 
   const weighted = usable.reduce((sum, c) => sum + c.value * (c.weight / totalWeight), 0)
   const score = Math.round(weighted)
-  const shares = usable.map((category) => {
-    const exact = (category.weight / totalWeight) * 100
-    return { whole: Math.floor(exact), remainder: exact - Math.floor(exact) }
-  })
-  let remainingShare = 100 - shares.reduce((sum, share) => sum + share.whole, 0)
-  shares
-    .map((share, index) => ({ ...share, index }))
-    .sort((a, b) => b.remainder - a.remainder)
-    .forEach(({ index }) => {
-      if (remainingShare > 0) {
-        shares[index].whole += 1
-        remainingShare -= 1
-      }
-    })
 
   return {
     score,
     base: baseScore,
     adjusted: true,
     delta: baseScore === null ? 0 : score - baseScore,
-    categories: usable.map((category, index) => ({ ...category, share: shares[index].whole })),
+    categories: usable.map((c) => ({ ...c, share: Math.round((c.weight / totalWeight) * 100) })),
     missing,
     provisional: missing.length > 0,
   }
@@ -619,7 +601,7 @@ export const DEFAULT_MIN_BIG_SCORE = 75
 const asList = asListLocal
 
 export const buildFundRequirements = (prefs = {}) => ({
-  minimumBigScore: normalizeAmount(prefs.minimumBigScore) || DEFAULT_MIN_BIG_SCORE,
+  minimumBigScore: (prefs.minimumBigScore === "" || prefs.minimumBigScore == null ? DEFAULT_MIN_BIG_SCORE : normalizeAmount(prefs.minimumBigScore)),
   minimumCompliance: normalizeAmount(prefs.minimumComplianceScore),
   minimumFinancialStrength: normalizeAmount(prefs.minimumFinancialStrength),
   minimumOperational: normalizeAmount(prefs.minimumOperationalStrength),
@@ -634,7 +616,7 @@ export function evaluateFundRequirements(req = {}, { bigScore, adjusted, evaluat
 
   // The funder's own weighting decides the score it is judged on.
   const effective = Number.isFinite(adjusted?.score) ? adjusted.score : num(bigScore)
-  const minBig = req.minimumBigScore || DEFAULT_MIN_BIG_SCORE
+  const minBig = req.minimumBigScore ?? DEFAULT_MIN_BIG_SCORE
   if (!Number.isFinite(effective) || effective < minBig) {
     unmet.push({
       key: "bigScore",

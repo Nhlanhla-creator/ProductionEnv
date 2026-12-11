@@ -43,18 +43,11 @@ export default function LegalCompliance({ data = {}, updateData }) {
     <div>
       <h2 className="text-2xl font-bold text-brown-800 mb-6">Legal & Compliance</h2>
 
+      <p className="mb-6 text-brown-700">Enter your Tax Number and VAT Registration Number once in Fund Manager Overview. Use this section for compliance status and certificates.</p>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <FormField label="Tax Number" required>
-            <input
-              type="text"
-              name="taxNumber"
-              value={data.taxNumber || ""}
-              onChange={handleChange}
-              className="w-full px-3 py-2 border border-brown-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brown-500"
-              required
-            />
-          </FormField>
+
 
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Tax Compliance PIN" required>
@@ -80,15 +73,7 @@ export default function LegalCompliance({ data = {}, updateData }) {
             </FormField>
           </div>
 
-          <FormField label="VAT Number">
-            <input
-              type="text"
-              name="vatNumber"
-              value={data.vatNumber || ""}
-              onChange={handleChange}
-              className="w-full px-3 py-2 border border-brown-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brown-500"
-            />
-          </FormField>
+
 
         </div>
 

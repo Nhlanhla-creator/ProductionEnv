@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { CheckCircle, ChevronRight, ChevronLeft, Save, X, ArrowRight } from 'lucide-react'
 import styles from "./InvestorUniversalProfile.module.css"
 
+import { normaliseInvestorProfile } from "./profileFieldConsistency"
 import Instructions from "./Instructions"
 import EntityOverview from "./FundManageOverview"
 import ContactDetails from "./ContactDetails"
@@ -99,7 +100,7 @@ const mergeSections = (base, incoming) => {
     const value = incoming[key]
     out[key] = value && typeof value === "object" && !Array.isArray(value) ? { ...(base[key] || {}), ...value } : value
   })
-  return out
+  return normaliseInvestorProfile(out)
 }
 
 const validateContactDetails = (data) => {
@@ -350,7 +351,7 @@ export default function UniversalProfile() {
           const savedData = localStorage.getItem("investorProfileData")
           const savedCompletedSections = localStorage.getItem("investorProfileCompletedSections")
           const savedSubmissionStatus = localStorage.getItem("investorProfileSubmitted")
-          if (savedData && !firebaseData) setFormData(JSON.parse(savedData))
+          if (savedData && !firebaseData) setFormData(prev => mergeSections(prev, JSON.parse(savedData)))
           if (savedCompletedSections && !firebaseCompletedSections) setCompletedSections(JSON.parse(savedCompletedSections))
           if (savedSubmissionStatus === "true" && !firebaseSubmissionStatus) {
             setProfileSubmitted(true); setShowSummary(true)
@@ -368,7 +369,7 @@ export default function UniversalProfile() {
           const savedData = localStorage.getItem("investorProfileData")
           const savedCompletedSections = localStorage.getItem("investorProfileCompletedSections")
           const savedSubmissionStatus = localStorage.getItem("investorProfileSubmitted")
-          if (savedData) setFormData(JSON.parse(savedData))
+          if (savedData) setFormData(prev => mergeSections(prev, JSON.parse(savedData)))
           if (savedCompletedSections) setCompletedSections(JSON.parse(savedCompletedSections))
           if (savedSubmissionStatus === "true") { setProfileSubmitted(true); setShowSummary(true) }
         }
@@ -398,7 +399,7 @@ export default function UniversalProfile() {
   }, [profileSubmitted])
 
   const updateFormData = (section, data) => {
-    setFormData((prev) => ({ ...prev, [section]: { ...prev[section], ...data } }))
+    setFormData((prev) => normaliseInvestorProfile({ ...prev, [section]: { ...prev[section], ...data } }))
   }
 
   const markSectionAsCompleted = async (section) => {
@@ -481,7 +482,14 @@ export default function UniversalProfile() {
       const uploaded = section
         ? { ...(section !== "instructions" && { [section]: await uploadFilesAndReplaceWithURLs(sectionData, section) }) }
         : await uploadFilesAndReplaceWithURLs(sectionData, "full")
-      const dataToSave = { formData: section ? { ...uploaded } : uploaded, completedSections }
+      // Persist canonical answers with their migration flag together, including on a section save.
+      const related = section ? await uploadFilesAndReplaceWithURLs({
+        investmentRequirements: formData.investmentRequirements,
+        fundManageOverview: formData.fundManageOverview,
+        generalInvestmentPreference: formData.generalInvestmentPreference,
+        fundDetails: formData.fundDetails,
+      }, "profilePreferences") : {}
+      const dataToSave = { formData: section ? { ...uploaded, ...related } : uploaded, completedSections }
       if (includingSubmissionStatus) dataToSave.profileSubmitted = profileSubmitted
       await setDoc(docRef, dataToSave, { merge: true })
       return true

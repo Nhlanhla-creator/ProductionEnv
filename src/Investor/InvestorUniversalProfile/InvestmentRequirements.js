@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
+import { requirementFields } from "./profileFieldConsistency"
 import { ChevronDown, ChevronUp } from "lucide-react"
 
 /* ════════════════════════════════════════════════════════════════════════════
@@ -23,15 +24,6 @@ import { ChevronDown, ChevronUp } from "lucide-react"
                           not set criteria
    ════════════════════════════════════════════════════════════════════════ */
 
-const businessStages = [
-  { id: "ideation", label: "Ideation Stage" },
-  { id: "prototype", label: "Prototype/MVP Stage" },
-  { id: "startup", label: "Startup Stage" },
-  { id: "early-growth", label: "Early Growth Stage" },
-  { id: "growth", label: "Growth Stage" },
-  { id: "scale-up", label: "Scale-up Stage" },
-  { id: "mature", label: "Mature Business" },
-]
 
 const categories = [
   {
@@ -184,7 +176,6 @@ const toWeights = (averages) => {
 const getScoreColor = (score) => (score >= 75 ? "#2e7d32" : score >= 50 ? "#a67c52" : score > 0 ? "#c0392b" : "#a89482")
 
 export default function InvestmentRequirements({ data = {}, updateData }) {
-  const [businessStage, setBusinessStage] = useState(data.businessStage || "")
   const [expanded, setExpanded] = useState({})
   const [allScores, setAllScores] = useState(() =>
     Object.fromEntries(categories.map((cat) => [cat.id, readSavedScores(data, cat)])),
@@ -211,14 +202,13 @@ export default function InvestmentRequirements({ data = {}, updateData }) {
 
   useEffect(() => {
     updateData({
-      businessStage,
       weights,
       categoryScores: averages,
       ...Object.fromEntries(categories.map((cat) => [`${cat.id}Scores`, allScores[cat.id]])),
       ...LEGACY_KEYS_TO_CLEAR,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allScores, businessStage])
+  }, [allScores])
 
   const handleScoreChange = (categoryId, itemId, raw) => {
     setAllScores((prev) => ({
@@ -242,30 +232,33 @@ export default function InvestmentRequirements({ data = {}, updateData }) {
       <h2 style={{ fontSize: "1.5rem", fontWeight: 700, color: "#4a352f", marginBottom: "8px" }}>
         Investment Requirements
       </h2>
-      <p style={{ fontSize: "14px", color: "#7d5a50", marginBottom: "24px", maxWidth: "720px", lineHeight: 1.5 }}>
-        Rate how much each item matters to your investment decision, from 0 (irrelevant) to 100 (essential). Your
-        ratings are your criteria: they set the weight each BIG Score category carries when businesses are scored
-        against your fund. Leave everything at 0 to use the standard BIG Score.
+      <p style={{ fontSize: "14px", color: "#7d5a50", marginBottom: "20px", lineHeight: 1.5 }}>
+        Set the minimum requirements a business must meet to match with you. Enter these once here.
       </p>
-
-      <div style={{ marginBottom: "24px", maxWidth: "420px" }}>
-        <label style={{ display: "block", fontSize: "14px", fontWeight: 600, color: "#4a352f", marginBottom: "6px" }}>
-          Business stage you mainly invest in (optional)
-        </label>
-        <select
-          value={businessStage}
-          onChange={(e) => setBusinessStage(e.target.value)}
-          style={{ width: "100%", padding: "10px 12px", border: "1px solid #c8b6a6", borderRadius: "8px", fontSize: "14px" }}
-        >
-          <option value="">Select a stage</option>
-          {businessStages.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-      </div>
-
+      <section aria-label="Minimum matching requirements" style={{ ...card, padding: "20px" }}>
+        <h3 style={{ color: "#4a352f", marginTop: 0 }}>Minimum Matching Requirements</h3>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "20px" }}>
+          {requirementFields.map(({ key, label, max, hint }) => <div key={key}>
+            <label htmlFor={`requirement-${key}`} style={{ display: "block", color: "#4a352f", fontWeight: 600, marginBottom: "6px" }}>{label}</label>
+            <input id={`requirement-${key}`} name={key} type="number" min="0" max={max} step={key === 'minimumRevenue' ? '0.01' : '1'}
+              value={data[key] ?? ''} placeholder="Optional"
+              onChange={event => {
+                const raw = event.target.value;
+                if (raw === '') { updateData({ [key]: '' }); return; }
+                const value = Number(raw);
+                if (Number.isFinite(value)) updateData({ [key]: Math.min(max ?? Infinity, Math.max(0, value)) });
+              }}
+              style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", border: "1px solid #c8b6a6", borderRadius: "8px" }} />
+            <small style={{ display: "block", marginTop: "6px", color: "#7d5a50", lineHeight: 1.4 }}>{hint}</small>
+          </div>)}
+        </div>
+      </section>
+      <details style={{ ...card, padding: "20px" }}>
+        <summary style={{ cursor: "pointer", color: "#4a352f", fontWeight: 700 }}>Customise matching priorities (optional)</summary>
+        <p style={{ fontSize: "14px", color: "#7d5a50", lineHeight: 1.5 }}>
+          These importance ratings control the weight of each category. They do not set another minimum BIG Score.
+          Leave them at zero to use the standard BIG Score weighting. Existing ratings are retained.
+        </p>
       {/* How the ratings turn into weights */}
       <div
         style={{
@@ -389,6 +382,7 @@ export default function InvestmentRequirements({ data = {}, updateData }) {
           </div>
         )
       })}
+      </details>
     </div>
   )
 }

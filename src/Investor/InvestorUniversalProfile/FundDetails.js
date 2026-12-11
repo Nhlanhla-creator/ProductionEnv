@@ -1,6 +1,7 @@
 "use client"
 import { useState, useEffect } from "react"
 import { Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react"
+import { fundSizeCategory } from "./profileFieldConsistency"
 import FormField from "./FormField"
 import FileUpload from "./FileUpload"
 import styles from "./InvestorUniversalProfile.module.css"
@@ -21,6 +22,7 @@ const fundStructureOptions = [
   { value: "Open-end", label: "Open-end" },
   { value: "Evergreen", label: "Evergreen" },
   { value: "Fund-of-Funds", label: "Fund-of-Funds" },
+  { value: "Hybrid", label: "Hybrid" },
 ]
 
 // Fund Legal Structure options
@@ -107,7 +109,7 @@ export default function ProductsServices({ data = {}, updateData }) {
 
   const updateFund = (index, field, value) => {
     const funds = [...(data.funds || [])]
-    funds[index] = { ...funds[index], [field]: value }
+    funds[index] = { ...funds[index], [field]: value, ...(field === "size" ? { fundSizeCategory: fundSizeCategory(value) } : {}) }
     updateData({ funds })
   }
 
@@ -276,7 +278,7 @@ export default function ProductsServices({ data = {}, updateData }) {
 
             {/* Fund Size Section */}
             <div style={{ marginTop: '2rem', paddingTop: '1rem', borderTop: '1px solid #e5e7eb' }}>
-              <h5 style={{ fontSize: '1.1rem', fontWeight: '600', color: '#5d4037', marginBottom: '1rem' }}>Fund Size (Optional)</h5>
+              <h5 style={{ fontSize: '1.1rem', fontWeight: '600', color: '#5d4037', marginBottom: '1rem' }}>Investment Amounts and Follow-On Terms</h5>
               
               {/* Revenue Threshold and Fund Size Category */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
@@ -296,19 +298,8 @@ export default function ProductsServices({ data = {}, updateData }) {
                   </select>
                 </FormField>
 
-                <FormField label="Fund Size Category">
-                  <select
-                    value={fund.fundSizeCategory || ""}
-                    onChange={(e) => updateFund(fundIndex, "fundSizeCategory", e.target.value)}
-                    className={styles.formInput}
-                  >
-                    <option value="">Select</option>
-                    {fundSizeOptions.map(({ value, label }) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
+                <FormField label="Fund Size Category (calculated)">
+                  <input readOnly value={fundSizeOptions.find(option => option.value === fundSizeCategory(fund.size))?.label || 'Enter the fund size above'} className={styles.formInput} style={{ backgroundColor: '#f3f4f6' }} />
                 </FormField>
               </div>
 
