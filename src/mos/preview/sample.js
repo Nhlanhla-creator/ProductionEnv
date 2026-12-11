@@ -1,6 +1,7 @@
 /**
  * Sample figures for the example companies other than Ocean Blue and KELE, so every view follows the company in
- * Setup: a wash bay operator, a shutdown specialist, a fuel supplier and a site services company. Made-up numbers
+ * Setup: a wash bay operator, a shutdown specialist, a fuel supplier, a site services company and an earthworks and
+ * civils contractor (the first non-mining example). Made-up numbers
  * that behave like the real thing (a wash bay's output is machines washed, a fuel supplier's is litres).
  * KPI format matches REPORT_KPIS: { category: [[KPI, unit, actual, target, "up" | "down", last six months]] }.
  */
@@ -174,11 +175,46 @@ export const SAMPLE_COS = {
   },
 };
 
+// The first non-mining example: an earthworks and civil works contractor. Same model, different units:
+// cubic metres accepted against the programme, paid by monthly certificate with retention.
+SAMPLE_COS.e1 = {
+  name: "Earthworks and civils", siteShare: { "District road upgrade, Emalahleni": 0.46, "Mine access road, Middelburg": 0.34, "Plant yard, Witbank": 0.2 }, svcShare: { Earthworks: 0.58, "Layer works": 0.27, Drainage: 0.15 },
+  out: { label: "Cubic metres accepted", unit: "k m³", note: "Last 4 weeks, thousand cubic metres measured and accepted by the client's engineer" },
+  root: "Earthworks and civils", levels: ["Company", "Site", "Contract", "Equipment group", "Equipment type", "Asset"],
+  rows: [
+    ["District road upgrade, Emalahleni", "Road upgrade, phase 2", "Excavators", "Cat 336", "EX-01", 38, 14, 91, 120],
+    ["District road upgrade, Emalahleni", "Road upgrade, phase 2", "ADTs", "Bell B40E", "AD-03", 31, 22, 87, 160],
+    ["District road upgrade, Emalahleni", "Road upgrade, phase 2", "Graders", "Cat 140", "GR-02", 12, 9, 94, 60],
+    ["District road upgrade, Emalahleni", "Road upgrade, phase 2", "Rollers", "Bomag BW 213", "RO-01", 10, 6, 96, 30],
+    ["Mine access road, Middelburg", "Mine access road", "Excavators", "Komatsu PC300", "EX-04", 29, 18, 89, 110],
+    ["Mine access road, Middelburg", "Mine access road", "ADTs", "Bell B30E", "AD-06", 24, 31, 83, 140],
+    ["Mine access road, Middelburg", "Mine access road", "Water bowsers", "Water bowser 18 kL", "WB-02", null, 8, 95, 40],
+    ["Plant yard, Witbank", "Plant yard terraces", "Dozers", "Cat D6", "DZ-01", 16, 12, 90, 70],
+    ["Plant yard, Witbank", "Plant yard terraces", "TLBs", "JCB 3CX", "TL-02", 4, 5, 97, 18],
+  ],
+  svcOf: { "Road upgrade, phase 2": ["Earthworks", "Layer works"], "Mine access road": ["Earthworks", "Layer works", "Drainage"], "Plant yard terraces": ["Earthworks", "Drainage"] },
+  mix: { finance: [["Revenue by client", [["Municipality (road upgrade)", 46], ["Coal mine (access road)", 34], ["Plant owner (yard)", 20]]], ["Certified, paid and retained", [["Paid", 78], ["Certified, not yet paid", 14], ["Retention held by clients", 8]]]], production: [["Cubic metres by activity", [["Cut to fill", 48], ["Cut to spoil", 21], ["Layer works", 23], ["Drainage trenches", 8]]]] },
+  health: 0,
+  kpis: common({
+    rev: 11.2, revT: 12.5, gp: 18, ebitda: 10, cash: 3.6, debtors: 58, unitCost: ["Cost per cubic metre", "R", 61, 55], sla: 90, complaints: 2, pipe: 140, won: 3, topClient: 46,
+    spendName: "Spend on diesel, hire and materials, month", spend: 3.8, lti: 0, trifr: 1.6, obs: 12, hc: 118, turnover: 15, envKpi: ["Dust complaints, a month", "", 3, 0], appts: 81, expiring: 2,
+    production: {
+      "Delivery": [k("Cubic metres accepted, month", "k m³", 162, 180, "up", 3), k("Progress against programme", "%", 94, 100, "up", 0.6), k("Earned value index", "", 0.96, 1.0, "up", 0.01)],
+      "Productivity": [k("Cubic metres per excavator hour", "m³", 118, 130, "up", 1.2), k("ADT cycle time", "min", 14, 12, "down", 0.2)],
+      "Quality": [k("Layer works accepted first time", "%", 87, 95, "up", 0.8), k("Rework, cubic metres", "k m³", 4.1, 2, "down", 0.2)],
+    },
+    engineering: {
+      "Availability and reliability": [k("Plant availability", "%", 89.6, 92, "up", 0.4), k("Hired plant on standby", "h", 64, 30, "down", 3)],
+      "Maintenance": [k("Services done on time", "%", 88, 95, "up", 1)],
+    },
+  }),
+};
+
 /** Which sample company the Setup divisions are, if any. */
 export const sampleKey = (divisions) => (divisions.length === 1 && SAMPLE_COS[divisions[0].id] ? divisions[0].id : null);
 
 // Additive measures scale with the share of the business in view; rates and percentages do not.
-const ADDITIVE = new Set(["R m", "kL", "k", "", "t"]);
+const ADDITIVE = new Set(["R m", "kL", "k", "", "t", "k m³", "h"]);
 const scale = (cats, f) => (f === 1 ? cats : Object.fromEntries(Object.entries(cats).map(([c, list]) => [c, list.map((x) => (ADDITIVE.has(x[1]) && x[2] > 3 ? [x[0], x[1], +(x[2] * f).toFixed(1), +(x[3] * f).toFixed(1), x[4], x[5].map((v) => +(v * f).toFixed(1))] : x))])));
 /** The share of the company the header's Where scope covers. */
 export function shareOf(key, sc) {

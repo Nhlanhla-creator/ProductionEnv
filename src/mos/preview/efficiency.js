@@ -106,16 +106,18 @@ export function UnitEconomics() {
 const PRODUCTIVITY = [["EX-01", 328, 335], ["EX-02", 296, 335], ["HT-03", 121, 125], ["HT-09", 84, 125], ["DR-02", 41, 45]];
 export function ShiftProductivity() {
   return (
-    <Card title="Productivity this shift" aside="Tonnes (drill: metres) per operating hour against plan">
+    <Card title="Productivity this shift" aside="Each machine against its own plan, in its own unit. Units are never added together.">
       {PRODUCTIVITY.map(([m, now, plan]) => {
         const ok = now >= plan * 0.97;
+        const unit = m.startsWith("DR") ? "metres an hour" : "tonnes an hour";
+        if (m === "DR-02") return <div key={m} style={{ display: "grid", gridTemplateColumns: "60px 1fr", gap: 10, padding: "6px 0", fontSize: 12 }}><strong style={{ color: T.ink, fontSize: 13 }}>{m}</strong><span style={{ color: T.muted }}>No rate: stopped since 23:30 last night (DT-2040), so there are no operating hours this shift.</span></div>;
         return (
           <div key={m} style={{ display: "grid", gridTemplateColumns: "60px 1fr 110px", gap: 10, alignItems: "center", padding: "6px 0" }}>
             <strong style={{ color: T.ink, fontSize: 13 }}>{m}</strong>
             <div style={{ height: 12, background: "#F2F2F2", borderRadius: 9, position: "relative" }}>
               <div style={{ width: `${Math.min(100, (now / plan) * 100)}%`, height: "100%", background: ok ? T.good : T.warn, borderRadius: 9 }} />
             </div>
-            <span style={{ fontSize: 12, color: T.body, textAlign: "right" }}><strong style={{ color: ok ? T.good : T.warn }}>{now}</strong> / plan {plan}</span>
+            <span style={{ fontSize: 12, color: T.body, textAlign: "right" }}><strong style={{ color: ok ? T.good : T.warn }}>{now}</strong> / plan {plan}<span style={{ display: "block", fontSize: 10, color: T.muted }}>{unit}</span></span>
           </div>
         );
       })}

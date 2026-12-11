@@ -13,10 +13,11 @@
 import React, { useState } from "react";
 import { useFnView, shows, FnViewChips } from "./fnView";
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
-import { Megaphone, Inbox, CalendarRange, ShieldAlert, Check, Undo2, XCircle, ArrowRight, Lock, Sparkles } from "lucide-react";
+import { Megaphone, Inbox, CalendarRange, ShieldAlert, Check, Undo2, XCircle, ArrowRight, Sparkles } from "lucide-react";
 import { T, Card, Pill, StatCard, Banner, PALETTE as P, th, td, tint } from "./ui";
 import { PIPELINE, PipelineSection } from "./pipeline";
 import { BidsAndContracts } from "./commercial";
+import { ContractCases } from "./opsMos";
 
 // ─── The view chips ───────────────────────────────────────────────────────────
 export const COM_VIEWS = [
@@ -315,30 +316,6 @@ function MarketingAssets({ go }) {
   );
 }
 
-// ─── Execute: contract exceptions raised by Production (read-only here) ─────
-// [date, contract, what happened, hours, clause, notice, claim]
-const EXCEPTIONS = [
-  ["9 Dec", "Load and haul, Pit 2", "Client weighbridge down", "4", "14.3 (client delay)", "Due 16 Dec", "Not claimed yet"],
-  ["2 Dec", "Load and haul, Pit 2", "Waiting on the client's blast", "6", "14.3 (client delay)", "Sent 3 Dec", "Claimed, R46k"],
-  ["14 Oct", "Load and haul, Pit 2", "Rain: ramp closed", "72", "16.1 (force majeure: standby rate)", "Sent 15 Oct", "R0.4m, awaiting sign-off"],
-];
-
-function ContractExceptions() {
-  return (
-    <Card title="Contract exceptions raised by Production" aside="Read-only here. Production raises them in Execute; Commercial and Finance see them.">
-      <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 820 }}>
-          <thead><tr>{["Date", "Contract", "What happened", "Hours", "Clause", "Notice", "Claim"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{EXCEPTIONS.map((e) => (
-            <tr key={e[0] + e[2]}>{e.map((c, j) => <td key={j} style={{ ...td, color: j === 2 ? T.ink : T.body, fontWeight: j === 2 ? 600 : 400, whiteSpace: j === 0 ? "nowrap" : "normal" }}>{j === 5 && c.startsWith("Due") ? <Pill color={T.warn} bg={T.warnSoft}>{c}</Pill> : c}</td>)}</tr>
-          ))}</tbody>
-        </table>
-      </div>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 8, display: "flex", gap: 6, alignItems: "center" }}><Lock size={13} aria-hidden="true" /> Notice timing is tracked apart from the claim. A claim moves from likely to approved, billed and paid; Finance bills it.</div>
-    </Card>
-  );
-}
-
 /** Commercial Execute below the work queue and the delivery captures, filtered by the view. */
 export function CommercialExecute({ go }) {
   const [view] = useComView();
@@ -347,7 +324,7 @@ export function CommercialExecute({ go }) {
       {shows(view, "marketing", "sales") && <LeadHandoff />}
       {shows(view, "sales") && <PipelineSection />}
       {shows(view, "sales", "accounts") && <BidsAndContracts key={view} views={view === "sales" ? ["opps", "tenders"] : view === "accounts" ? ["contracts"] : undefined} />}
-      {shows(view, "accounts") && <ContractExceptions />}
+      {shows(view, "accounts") && <ContractCases readOnly who="Commercial" />}
       {shows(view, "marketing") && <MarketingAssets go={go} />}
     </>
   );

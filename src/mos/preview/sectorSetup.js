@@ -89,6 +89,7 @@ export const ROLES_IN_CHAIN = ["Contractor to the owner", "Owner and operator", 
 
 // Whose site each one is. On a client's mine the client makes the mine's statutory appointments; we appoint ours under them.
 export const SITE_INFO = {
+  "District road upgrade, Emalahleni": { owner: "client", client: "Municipality", region: "Mpumalanga", country: "South Africa" }, "Mine access road, Middelburg": { owner: "client", client: "Coal mine", region: "Mpumalanga", country: "South Africa" }, "Plant yard, Witbank": { owner: "client", client: "Plant owner", region: "Mpumalanga", country: "South Africa" },
   "Pit 2, Mpumalanga": { owner: "client", client: "Inyanga Coal", region: "Mpumalanga", country: "South Africa" }, "Pit 5, Limpopo": { owner: "client", client: "Sable Coal", region: "Limpopo", country: "South Africa" },
   "Mine site A": { owner: "client", client: "Client A", region: "Mpumalanga", country: "South Africa" }, "Mine site B": { owner: "client", client: "Client B", region: "Limpopo", country: "South Africa" }, "Exploration camp": { owner: "client", client: "Client C", region: "North West", country: "South Africa" },
   "Plant upgrade project": { owner: "client", client: "Client A", region: "Mpumalanga", country: "South Africa" }, "Depot, Witbank": { owner: "ours", client: "", region: "Mpumalanga", country: "South Africa" },
@@ -199,6 +200,14 @@ export const SITESERV = [
     { id: "c2", name: "Mogalakwena canteens and cleaning", client: "Client H", site: "Mogalakwena", type: "Fixed term", when: "2026 to 2029", services: ["Catering and canteens", "Cleaning and hygiene"] },
     { id: "c3", name: "Sishen HR and B-BBEE advisory", client: "Client G", site: "Sishen", type: "Call-off", when: "As needed", services: ["Business consulting (HR, finance, legal, B-BBEE)"] },
   ], sel: { conditions: [], commodities: ["Coal", "PGMs", "Iron ore"], stages: ["Non-technical support services"], services: ["Clinic and occupational health", "Security", "Catering and canteens", "Cleaning and hygiene", "Business consulting (HR, finance, legal, B-BBEE)"], equipment: ["Clinic equipment", "Ambulances", "Kitchens", "Patrol vehicles"] } },
+];
+
+export const CIVILS = [
+  { id: "e1", name: "Earthworks and civils", sector: "construction", role: "Contractor to the owner", sites: ["District road upgrade, Emalahleni", "Mine access road, Middelburg", "Plant yard, Witbank"], contracts: [
+    { id: "c1", name: "Road upgrade, phase 2", client: "Municipality", site: "District road upgrade, Emalahleni", type: "Project or shutdown", when: "Aug 2026 to Sep 2027", services: ["Earthworks", "Layer works"] },
+    { id: "c2", name: "Mine access road", client: "Coal mine", site: "Mine access road, Middelburg", type: "Project or shutdown", when: "Oct 2026 to May 2027", services: ["Earthworks", "Layer works", "Drainage"] },
+    { id: "c3", name: "Plant yard terraces", client: "Plant owner", site: "Plant yard, Witbank", type: "Project or shutdown", when: "Nov 2026 to Mar 2027", services: ["Earthworks", "Drainage"] },
+  ], sel: { types: ["Civil works", "Roads"], services: ["Earthworks", "Layer works", "Drainage"], equipment: ["Excavators", "ADTs", "Dozers", "Graders", "Rollers", "Water bowsers", "TLBs"] } },
 ];
 
 export const KELE = [
@@ -412,6 +421,7 @@ export function SectorSetup({ divisions, setDivisions, onExample, siteInfo, setS
             <option value="shut">Shutdown specialist: many short contracts</option>
             <option value="fuel">Fuel supply and management: clients in three countries</option>
             <option value="site">Site services: clinic, security, canteens and consulting</option>
+            <option value="civils">Earthworks and civils: construction, three projects</option>
           </select>
         </label>
       </div>

@@ -38,9 +38,9 @@ export const EXECUTE = {
   },
   engineering: {
     lead: "Every stoppage is captured with a cause and a work order; planned work is scheduled and closed with evidence.",
-    captures: [["Breakdowns with a cause captured", 11, 13, "Downtime capture", "HT-07, DR-02"], ["Breakdowns with a work order", 10, 13, "Maintenance system", "3 without a job card"], ["Services done on time this week", 9, 10, "Service schedule", "HT-03 250 h service 2 days late"], ["Job cards closed with parts and hours", 18, 22, "Job cards", "4 open with no parts booked"]],
+    captures: [["Breakdowns with a cause captured", 11, 13, "Downtime capture", "HT-07, DR-02"], ["Breakdowns with a work order", 10, 13, "Maintenance system", "3 without a job card"], ["Services done on time this week", 9, 10, "Service schedule", "HT-05 500 h service moved to 15 Dec"], ["Job cards closed with parts and hours", 18, 22, "Job cards", "4 open with no parts booked"]],
     processes: [{ name: "Weekly maintenance plan", cadence: "Weekly", due: "Friday 12:00", owner: "Maintenance planner", steps: [["Backlog reviewed", "done", "Planner", "Mon"], ["Parts confirmed", "doing", "Stores", "Wed"], ["Plan agreed with Production", "todo", "Engineering manager", "Thu"], ["Plan issued to crews", "todo", "Planner", "Fri"]] }],
-    table: { title: "Downtime capture", aside: "Machines stopped in the last 48 hours", cols: ["Machine", "Down since", "Cause", "Work order", "Parts", "Back in"], flag: 3, rows: [["HT-07", "Today 04:10", "Hydraulic pump, second failure", "WO-4471", "Waiting: pump from OEM", "Thu"], ["DR-02", "Yesterday 15:30", "Missing", "Missing", "–", "Unknown"], ["HT-03", "Yesterday 09:00", "Service overrun", "WO-4466", "In stock", "Today 16:00"], ["EX-02", "Today 07:20", "Bucket teeth", "Missing", "In stock", "Today 12:00"]] },
+    table: null, // The shared downtime register (opsMos.js) is the capture table for Engineering and Production.
   },
   supply: {
     lead: "Requests become orders, orders are received and matched, and stock is counted; sourcing and suppliers are below.",

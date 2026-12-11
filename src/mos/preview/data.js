@@ -314,7 +314,7 @@ export const LINEUP = [
   { machine: "HT-03", type: "Haul truck", day: "L. Sithole", night: "J. Mahlangu", status: "running" },
   { machine: "HT-07", type: "Haul truck", day: "Workshop", night: "Workshop", status: "down" },
   { machine: "HT-09", type: "Haul truck", day: "N. Zulu", night: "No operator", status: "gap" },
-  { machine: "DR-02", type: "Drill rig", day: "K. Ndlovu", night: "Service 22:00", status: "service" },
+  { machine: "DR-02", type: "Drill rig", day: "K. Ndlovu", night: "Service on hold: stopped 23:30, cause unknown", status: "down" },
 ];
 export const TIME_MODEL = [
   { machine: "EX-01", productive: 9.1, operational: 1.2, engineering: 0.4, standby: 1.3 },

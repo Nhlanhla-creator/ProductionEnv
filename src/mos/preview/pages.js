@@ -31,12 +31,13 @@ import { keleHealth } from "./kele";
 import { ExecuteWorkspace } from "./execute";
 import { StrategyPage, StrategyExecutionPage } from "./strategy";
 import { FunctionStageSummary, ForecastHorizon } from "./stages";
-import { ReportDashboards, ExportBar, FunctionKpiTargets, PlanKpiMap } from "./report";
+import { ReportDashboards, ExportBar, FunctionKpiTargets, PlanKpiMap, useKpiSource } from "./report";
 import DrillChart from "./drill";
 import { FundabilityPage, PassportPage } from "./readiness";
 import { ComViewChips, ComShow, CommercialForecast, CommercialPlan } from "./commercialMos";
 import { SupplyViewChips } from "./supply";
 import { FnShow } from "./fnView";
+import { DowntimeRegister, ContractCases, ProductionDemand, EngineeringCapacity, MaintenanceWindows, ConstructionWork } from "./opsMos";
 import KpiSetupPage from "./kpiSetup";
 import { MeetingsSetupPage, BenchmarksPage, ASSET_FUNCTIONS } from "./setup";
 import { ActionsPage } from "./actions";
@@ -309,7 +310,8 @@ export function RiskPage({ mod, go }) {
 // ─── MOS bucket ───────────────────────────────────────────────────────────────
 export function ForecastPage({ mod, go }) {
   const year = FORECAST.reduce((a, r) => ({ c: a.c + r.contract, f: a.f + r.forecast }), { c: 0, f: 0 });
-  const ops = !mod || ["production", "engineering", "finance"].includes(mod.id);
+  const civ = useKpiSource().sc.register === "e1";
+  const ops = (!mod || ["production", "engineering", "finance"].includes(mod.id)) && !civ;
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Financial Performance: budget", "/FinancialPerformance"], ["Capacity readiness (digital twin)", "/digital-twin/operations"]]} />
@@ -320,9 +322,11 @@ export function ForecastPage({ mod, go }) {
       <FunctionStageSummary stage="forecast" mod={mod} go={go} path="/mos/forecast" />
       {mod?.id === "safety" && <SafetyForecast />}
       {mod?.id === "people" && <PeopleForecast />}
-      {ops && <ForecastHorizon monthly={FORECAST} />}
+      {mod?.id === "production" && !civ && <ProductionDemand />}
+      {mod?.id === "engineering" && !civ && <EngineeringCapacity />}
+      {ops && (!mod || ["production", "finance"].includes(mod.id)) && <ForecastHorizon monthly={FORECAST} />}
       {!mod && <Banner title="Volume, capacity and unit economics" sub="The company forecast that every function plans against" icon="gauge" />}
-      {ops && <>
+      {ops && (!mod || mod.id === "finance") && <>
       <UnitEconomics />
       <Grid min={200}>
         <KpiCard k={{ label: "Contract volume, 2027", actual: Math.round(year.c * 1000), plan: Math.round(year.c * 1000), unit: "t", kind: "output", better: "up", spark: FORECAST.map((r) => r.contract) }} />
@@ -360,7 +364,8 @@ function LinkedDrivers({ title, sub, children }) {
 }
 
 export function PlanPage({ mod, go }) {
-  const ops = !mod || ["production", "engineering"].includes(mod.id);
+  const civ = useKpiSource().sc.register === "e1";
+  const ops = (!mod || ["production", "engineering"].includes(mod.id)) && !civ;
   const cell = { running: [T.goodSoft, T.good, "Running"], down: [T.badSoft, T.bad, "In workshop"], gap: [T.warnSoft, T.warn, "No operator"], service: ["#EEEEEE", T.shale, "Service booked"] };
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -375,8 +380,9 @@ export function PlanPage({ mod, go }) {
       {mod?.id === "legal" && <DecisionsComingUp />}
       <FunctionStageSummary stage="plan" mod={mod} go={go} path="/mos/plan" />
       {!mod && <Banner title="Company plan: from the 5-year plan to the shift" sub="Volumes and efficiency, then this week's pit plan and line-up" icon="gauge" />}
-      {(!mod || mod.id === "production") && <PlanCascade />}
-      {(!mod || mod.id === "production") && <PlannedEfficiency />}
+      {["production", "engineering"].includes(mod?.id) && !civ && <MaintenanceWindows />}
+      {(!mod || mod.id === "production") && !civ && <PlanCascade />}
+      {(!mod || mod.id === "production") && !civ && <PlannedEfficiency />}
       {mod?.id === "finance" && <LinkedDrivers title="Operating drivers this plan depends on" sub="Owned by Production, Engineering, People, Supply and Safety. Shown here because they move revenue and cost."><PlanCascade /><PlannedEfficiency /></LinkedDrivers>}
       {ops && <>
       <Card title="This week's plan" aside="Thousand tonnes per day · ✦ blast day">
@@ -413,7 +419,8 @@ export function PlanPage({ mod, go }) {
 
 export function ExecutePage({ mod, go }) {
   const colors = { productive: T.good, operational: "#8D6E63", engineering: T.bad, standby: "#D0D0D0" };
-  const ops = !mod || ["production", "engineering"].includes(mod.id);
+  const civ = useKpiSource().sc.register === "e1";
+  const ops = (!mod || ["production", "engineering"].includes(mod.id)) && !civ;
   return (
     <div style={{ display: "grid", gap: 16 }}>
       {(() => {
@@ -424,7 +431,7 @@ export function ExecutePage({ mod, go }) {
       })()}
       {mod?.id === "commercial" && <ComViewChips />}
       {mod?.id === "supply" && <SupplyViewChips />}
-      <WorkQueue key={mod ? mod.id : "all"} mod={mod} />
+      {!(civ && mod?.id === "production") && <WorkQueue key={mod ? mod.id : "all"} mod={mod} />}
       {mod?.id === "people" && <CoverageToday />}
       {mod?.id === "esg" && <Grievances />}
       {mod?.id === "legal" && <LegalRequests />}
@@ -433,9 +440,13 @@ export function ExecutePage({ mod, go }) {
       {mod?.id === "it" && <DeviceRegister />}
       {mod?.id === "it" && <JoinersLeavers />}
       {mod?.id === "it" && <ShiftDataAndRooms />}
+      {mod?.id === "production" && civ && <ConstructionWork />}
+      {["production", "engineering"].includes(mod?.id) && !civ && <DowntimeRegister role={mod.id} />}
+      {mod?.id === "production" && !civ && <ContractCases />}
+      {mod?.id === "finance" && !civ && <ContractCases readOnly who="Finance" />}
       {mod?.id === "safety" && <IncidentRegister />}
       {mod?.id === "safety" && <SafetyReadiness />}
-      {mod && !["commercial", "supply"].includes(mod.id) && <ExecuteWorkspace mod={mod} />}
+      {mod && !["commercial", "supply"].includes(mod.id) && !(civ && mod.id === "production") && <ExecuteWorkspace mod={mod} />}
       {mod?.id === "supply" && <FnShow fn="supply" tags={["buying", "inventory"]}><ExecuteWorkspace mod={mod} /></FnShow>}
       {mod?.id === "commercial" && <ComShow tags={["accounts"]}><ExecuteWorkspace mod={mod} /></ComShow>}
       <FunctionStageSummary stage="execute" mod={mod} go={go} path="/mos/execute" />

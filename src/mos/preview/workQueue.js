@@ -33,7 +33,7 @@ const Q = {
     ["p4", "Weighbridge file for 10 December", "Imports automatically at 06:00", "System", "Weighbridge import", "Tally clerk", 0, "passed", "View import", "Weighbridge", "Weighbridge file"],
   ],
   engineering: [
-    ["e1", "HT-07 hydraulic pump: second failure", "Fit the new pump when it arrives Thursday", "Person", "Fitter: K. Venter", "Engineering manager", 0, "due", "Record job done", "Work order WO-4471", "Job card and photos"],
+    ["e1", "HT-07 hydraulic pump: second failure", "Fit the new pump when it arrives (expected 13 Dec)", "Person", "Fitter: K. Venter", "Engineering manager", 0, "due", "Record job done", "Work order WO-4471", "Job card and photos"],
     ["e2", "DR-02 250-hour service not in the line-up", "Book it into Friday night", "Handoff", "Mine overseer", "Maintenance planner", 1, "waiting", "Book service", "Service plan", "Updated line-up"],
     ["e3", "Five jobs waiting for parts", "Expedite with Stores", "Handoff", "Stores officer", "Engineering manager", -3, "overdue", "Open jobs", "Work orders", "Parts received"],
     ["e4", "Lifting equipment load test, crane CR-01", "Book the competent person", "Person", "Maintenance planner", "Engineering manager", 26, "due", "Book test", "Critical events", "Load test certificate"],

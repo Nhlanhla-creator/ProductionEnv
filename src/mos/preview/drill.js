@@ -57,9 +57,9 @@ const SHIFT_SPLIT = { 5: [0.56, 0.44], 6: [0.45, 0.55], 7: [1, 1], 8: [0.5, 0.5]
 export const ScopeContext = createContext(null);
 
 export const DRILL_METRICS = {
-  tonnes: { col: 5, label: "Tonnes hauled", unit: "kt", agg: "sum", better: "up", note: "Last 4 weeks, thousand tonnes" },
-  downtime: { col: 6, label: "Downtime", unit: "h", agg: "sum", better: "down", note: "Last 4 weeks, hours" },
-  availability: { col: 7, label: "Availability", unit: "%", agg: "avg", better: "up", target: 88, note: "Last 4 weeks, % of hours" },
+  tonnes: { col: 5, label: "Tonnes hauled", unit: "kt", agg: "sum", better: "up", note: "Last 4 weeks, thousand tonnes hauled by the trucks listed. The monthly KPI is tonnes billed for the calendar month, so the two differ." },
+  downtime: { col: 6, label: "Downtime", unit: "h", agg: "sum", better: "down", note: "Last 4 weeks, asset-hours of all downtime: breakdowns, operating delays and standby. The Breakdown downtime KPI counts breakdowns only." },
+  availability: { col: 7, label: "Availability", unit: "%", agg: "avg", better: "up", target: 88, note: "Last 4 weeks; every asset counts equally because all are scheduled for the same hours. The monthly KPI (86.2%) is the calendar month." },
   spend: { col: 8, label: "Procurement spend", unit: "R k", agg: "sum", better: "down", note: "Fuel, parts and tyres, last 4 weeks, R thousand" },
 };
 const fmtV = (v, unit) => (unit === "R k" ? `R${Math.round(v).toLocaleString("en-ZA")}k` : unit === "%" ? `${v.toFixed(1)}%` : `${Math.round(v).toLocaleString("en-ZA")}${unit ? ` ${unit}` : ""}`);
