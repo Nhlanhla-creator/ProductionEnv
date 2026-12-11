@@ -32,7 +32,7 @@ const avgOf = (series, idx) => Math.round(idx.reduce((n, i) => n + series[i], 0)
 const band = (v) => (v >= 75 ? ["#CFE8DA", "#1E5A40", T.good] : v >= 65 ? ["#FBE3C2", "#7A4A00", "#C98A1B"] : v >= 50 ? ["#F6CBA3", "#7A3B00", T.warn] : ["#F3C0BA", "#7F1D16", T.bad]);
 const sel = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "5px 8px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink };
 
-export function HealthOverTime({ breakdown = true, extra = null }) {
+export function HealthOverTime({ breakdown = true, extra = null, area = null, compact = false }) {
   const [grain, setGrain] = useState("month");
   const groups = useMemo(() => bucket(grain), [grain]);
   const preset = (g, which) => {
@@ -45,7 +45,8 @@ export function HealthOverTime({ breakdown = true, extra = null }) {
   const pickGrain = (g) => { setGrain(g); setRange(preset(g, g === "month" ? "baseline" : "all")); };
   const [from, to] = range;
   const shown = groups.slice(from, to + 1);
-  const co = shown.map((g) => ({ key: g.key, v: avgOf(COMPANY, g.idx), base: g.idx.includes(BASE_I), pre: g.idx[g.idx.length - 1] < BASE_I }));
+  const series = area && AREAS[area] ? AREAS[area] : COMPANY;
+  const co = shown.map((g) => ({ key: g.key, v: avgOf(series, g.idx), base: g.idx.includes(BASE_I), pre: g.idx[g.idx.length - 1] < BASE_I }));
   const first = co[0]?.v ?? 0, last = co[co.length - 1]?.v ?? 0;
 
   // Graphic geometry
@@ -54,11 +55,11 @@ export function HealthOverTime({ breakdown = true, extra = null }) {
   const x = (i) => L + (co.length === 1 ? (W - L - R) / 2 : (i / (co.length - 1)) * (W - L - R));
   const y = (v) => TOP + (1 - (v - lo) / (hi - lo)) * (H - TOP - B);
   const line = co.map((c, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(c.v).toFixed(1)}`).join(" ");
-  const area = co.length ? `${line} L${x(co.length - 1)},${y(lo)} L${x(0)},${y(lo)} Z` : "";
+  const areaPath = co.length ? `${line} L${x(co.length - 1)},${y(lo)} L${x(0)},${y(lo)} Z` : "";
   const baseAt = co.findIndex((c) => c.base);
 
   return (
-    <Card title="Company health over time" aside={breakdown ? "Company score, then the breakdown by area for the same periods" : "Overall score from the baseline to now; healthy from 75"}>
+    <Card title={`${area || "Company"} health over time`} aside={breakdown ? "Company score, then the breakdown by area for the same periods" : "Overall score from the baseline to now; healthy from 75"}>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 10 }}>
         <div role="tablist" aria-label="Period" style={{ display: "inline-flex", gap: 3, padding: 3, background: "#F2F2F2", borderRadius: 10 }}>
           {GRAINS.map(([g, l]) => <button key={g} role="tab" aria-selected={grain === g} onClick={() => pickGrain(g)} style={{ border: "none", borderRadius: 8, padding: "5px 12px", fontSize: 13, fontWeight: 700, cursor: "pointer", background: grain === g ? T.shale : "transparent", color: grain === g ? "#fff" : T.body }}>{l}</button>)}
@@ -74,20 +75,20 @@ export function HealthOverTime({ breakdown = true, extra = null }) {
         </span>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "190px minmax(0, 1fr)", gap: 14, alignItems: "center", width: "100%", boxSizing: "border-box", border: `1px solid ${T.line}`, borderRadius: 14, padding: 12, background: "linear-gradient(180deg, #FFFFFF 0%, #FAFAFA 100%)" }}>
-        <div style={{ display: "grid", gap: 4, justifyItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: compact ? "minmax(0, 1fr)" : "190px minmax(0, 1fr)", gap: 14, alignItems: "center", width: "100%", boxSizing: "border-box", border: `1px solid ${T.line}`, borderRadius: 14, padding: 12, background: "linear-gradient(180deg, #FFFFFF 0%, #FAFAFA 100%)" }}>
+        {!compact && <div style={{ display: "grid", gap: 4, justifyItems: "start" }}>
           <div style={{ fontSize: 12, color: T.muted }}>{co[co.length - 1]?.key}</div>
           <div style={{ fontSize: 46, fontWeight: 800, color: band(last)[2], lineHeight: 1, letterSpacing: -1 }}>{last}</div>
           <div style={{ fontSize: 13, fontWeight: 700, color: last >= first ? T.good : T.bad }}>{last >= first ? "+" : ""}{last - first} since {co[0]?.key}</div>
           <div style={{ fontSize: 12, color: T.muted }}>Healthy from 75</div>
           {extra}
-        </div>
+        </div>}
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Company health by ${grain}: ${co.map((c) => `${c.key} ${c.v}`).join(", ")}`}>
           <defs><linearGradient id="hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={P.teal} stopOpacity="0.28" /><stop offset="100%" stopColor={P.teal} stopOpacity="0.02" /></linearGradient></defs>
           {[[75, hi, "#E8F4EE"], [65, 75, "#FDF4E6"], [50, 65, "#FCEBDD"], [lo, 50, "#FBE7E4"]].map(([a, b, c]) => <rect key={a} x={L} y={y(b)} width={W - L - R} height={y(a) - y(b)} fill={c} />)}
           {[50, 65, 75].map((v) => <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={v === 75 ? T.good : "#E0E0E0"} strokeDasharray={v === 75 ? "6 4" : "0"} /><text x={L - 6} y={y(v) + 4} textAnchor="end" fontSize="10" fill={T.muted}>{v}</text></g>)}
           {baseAt >= 0 && <g><line x1={x(baseAt)} x2={x(baseAt)} y1={TOP} y2={H - B} stroke={T.brand} strokeDasharray="3 3" /><text x={x(baseAt) + 5} y={TOP + 11} fontSize="11" fontWeight="700" fill={T.brand}>Baseline</text></g>}
-          <path d={area} fill="url(#hz)" />
+          <path d={areaPath} fill="url(#hz)" />
           <path d={line} fill="none" stroke={T.ink} strokeWidth="2.5" strokeLinejoin="round" />
           {co.map((c, i) => (
             <g key={c.key}>

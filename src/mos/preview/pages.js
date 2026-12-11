@@ -9,12 +9,12 @@ import {
 } from "recharts";
 import { Sparkles, RefreshCw, Flag, Target } from "lucide-react";
 import {
-  T, Card, Grid, KpiCard, StatusDot, Pill, ModuleTag, Progress, ActionStatus, Icon, STATUS,
+  T, Card, Grid, KpiCard, StatusDot, Pill, ModuleTag, Progress, ScoreGauge, ActionStatus, Icon, STATUS,
   BuildsOn, th, td, fmt, statusOfKpi, ViewSwitch, Banner,
 } from "./ui";
 import {
   MODULES, moduleById, BUCKETS, HEALTH, RISKS, RISK_AREAS, FORECAST, CAPACITY, WEEK_PLAN, LINEUP, TIME_MODEL, TIERS, ACTIONS, KPIS,
-  COMPANY_KPI_IDS, WEEKLY_TONNES, DOWNTIME_PARETO, MARGIN_BRIDGE, ALERTS, ATTENDANCE, MONTHLY_MARGIN,
+  COMPANY_KPI_IDS, HEALTH_CATS, DIAGNOSTIC, WEEKLY_TONNES, DOWNTIME_PARETO, MARGIN_BRIDGE, ALERTS, ATTENDANCE, MONTHLY_MARGIN,
 } from "./data";
 import { ValueChainMap } from "./views";
 import { AlertList, HandoffMap, TierTable } from "./parts";
@@ -193,21 +193,37 @@ function Insights() {
 
 // ─── Health and risk bucket ───────────────────────────────────────────────────
 export function HealthPage({ go }) {
+  const [area, setArea] = useState(null);
+  const hc = area ? HEALTH_CATS.find((c) => c.area === area) : null;
+  const score = hc ? hc.now : HEALTH.score, base = hc ? hc.base : HEALTH.baseline;
+  const areas = HEALTH_CATS.filter((c) => c.now != null);
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Overall Company Health", "/overall-company-health"]]} />
-      <HealthOverTime breakdown={false} extra={
-        <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 6 }}>
-          <Pill color={T.warn} bg={T.warnSoft}>{HEALTH.band}</Pill>
-          <Pill>Coverage {HEALTH.coverage}%</Pill>
-          <Pill>Confidence: {HEALTH.confidence}</Pill>
-          <button onClick={() => go("/mos/diagnostic")} style={{ border: "none", background: "none", padding: "2px 0", color: T.brand, fontWeight: 700, cursor: "pointer", fontSize: 12, textDecoration: "underline" }}>Open the diagnostic</button>
-        </div>
-      } />
-      <Card title="Health by area" aside="Baseline, now and the market median for each area. Select a row for detail.">
-        <HealthScorecard />
+      <div role="tablist" aria-label="Health for" style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+        <span style={{ fontSize: 12, fontWeight: 700, color: T.muted, marginRight: 4 }}>Show health for</span>
+        {[null, ...areas.map((c) => c.area)].map((a) => {
+          const m = a ? moduleById(HEALTH_CATS.find((c) => c.area === a).module) : null; const on = area === a;
+          return <button key={a || "all"} role="tab" aria-selected={on} onClick={() => setArea(a)} style={{ border: `1px solid ${on ? (m ? m.color : T.shale) : T.line}`, background: on ? (m ? m.color : T.shale) : "#fff", color: on ? "#fff" : T.ink, borderRadius: 999, padding: "5px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{a || "Whole company"}</button>;
+        })}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(250px, 0.8fr) minmax(0, 2.2fr)", gap: 16, alignItems: "stretch" }}>
+        <Card title={hc ? `${hc.area} health` : "Company health"}>
+          <div style={{ display: "grid", placeItems: "center" }}><ScoreGauge score={score} baseline={base} /></div>
+          <div style={{ display: "flex", justifyContent: "center", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
+            <Pill color={score >= 75 ? T.good : T.warn} bg={score >= 75 ? T.goodSoft : T.warnSoft}>{score >= 75 ? "Healthy" : score >= 50 ? "Watch" : "At risk"}</Pill>
+            <Pill color={T.good} bg={T.goodSoft}>+{score - base} since baseline</Pill>
+            {hc ? <Pill>Risk: {hc.risk}</Pill> : <><Pill>Coverage {HEALTH.coverage}%</Pill><Pill>Confidence: {HEALTH.confidence}</Pill></>}
+          </div>
+          <Note>{hc ? hc.why : <>The baseline comes from the BIG diagnostic frozen on {DIAGNOSTIC.frozen}. Coverage shows how much of the score is measured rather than self-assessed.</>}{" "}
+            <button onClick={() => go("/mos/diagnostic", hc ? hc.module : undefined)} style={{ border: "none", background: "none", padding: 0, color: T.brand, fontWeight: 600, cursor: "pointer", fontSize: 12, textDecoration: "underline" }}>Open the diagnostic</button></Note>
+        </Card>
+        <HealthOverTime key={area || "all"} breakdown={false} compact area={area} />
+      </div>
+      <Card title="Health by department, with risk" aside="Hollow circle: baseline. Filled: now. Green ring: target. Select a row for detail; it also filters the charts above.">
+        <HealthScorecard compact onPick={setArea} picked={area} />
       </Card>
-      <Card title="Risk heat map" aside="Select a cell for the risk register"><div style={{ maxWidth: 620 }}><RiskMini go={go} /></div></Card>
+      <Card title="Risk heat map" aside="Select a cell for the risk register"><RiskMini go={go} /></Card>
     </div>
   );
 }
