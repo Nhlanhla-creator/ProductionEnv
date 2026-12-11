@@ -35,6 +35,8 @@ import { ReportDashboards, ExportBar, FunctionKpiTargets, PlanKpiMap } from "./r
 import DrillChart from "./drill";
 import { FundabilityPage, PassportPage } from "./readiness";
 import { ComViewChips, ComShow, CommercialForecast, CommercialPlan } from "./commercialMos";
+import { SupplyViewChips } from "./supply";
+import { FnShow } from "./fnView";
 import KpiSetupPage from "./kpiSetup";
 import { MeetingsSetupPage, BenchmarksPage, ASSET_FUNCTIONS } from "./setup";
 import { ActionsPage } from "./actions";
@@ -312,6 +314,7 @@ export function ForecastPage({ mod, go }) {
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Financial Performance: budget", "/FinancialPerformance"], ["Capacity readiness (digital twin)", "/digital-twin/operations"]]} />
       {mod?.id === "commercial" && <ComViewChips />}
+      {mod?.id === "supply" && <SupplyViewChips />}
       {mod?.id === "finance" && <CashForecast />}
       {mod?.id === "commercial" && <CommercialForecast />}
       <FunctionStageSummary stage="forecast" mod={mod} go={go} path="/mos/forecast" />
@@ -363,6 +366,7 @@ export function PlanPage({ mod, go }) {
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={mod?.id === "finance" ? [["Financial Performance: budget", "/FinancialPerformance"]] : [["Team setup: shifts", "/digital-twin/setup/shifts"], ["Governance Calendar", "/governance-calendar"]]} />
       {mod?.id === "commercial" && <ComViewChips />}
+      {mod?.id === "supply" && <SupplyViewChips />}
       {mod?.id === "commercial" && <CommercialPlan />}
       {mod?.id === "finance" && <FinanceCommitments />}
       {mod?.id === "safety" && <SafetyPlan />}
@@ -419,6 +423,7 @@ export function ExecutePage({ mod, go }) {
         return items.length ? <BuildsOn go={go} items={items} /> : null;
       })()}
       {mod?.id === "commercial" && <ComViewChips />}
+      {mod?.id === "supply" && <SupplyViewChips />}
       <WorkQueue key={mod ? mod.id : "all"} mod={mod} />
       {mod?.id === "people" && <CoverageToday />}
       {mod?.id === "esg" && <Grievances />}
@@ -430,7 +435,8 @@ export function ExecutePage({ mod, go }) {
       {mod?.id === "it" && <ShiftDataAndRooms />}
       {mod?.id === "safety" && <IncidentRegister />}
       {mod?.id === "safety" && <SafetyReadiness />}
-      {mod && mod.id !== "commercial" && <ExecuteWorkspace mod={mod} />}
+      {mod && !["commercial", "supply"].includes(mod.id) && <ExecuteWorkspace mod={mod} />}
+      {mod?.id === "supply" && <FnShow fn="supply" tags={["buying", "inventory"]}><ExecuteWorkspace mod={mod} /></FnShow>}
       {mod?.id === "commercial" && <ComShow tags={["accounts"]}><ExecuteWorkspace mod={mod} /></ComShow>}
       <FunctionStageSummary stage="execute" mod={mod} go={go} path="/mos/execute" />
       {!mod && <Banner title="In the pit right now" sub="Shift productivity, machine status and where the hours went" icon="truck" />}
@@ -556,6 +562,7 @@ export function ReportPage({ mod, go }) {
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Financial Performance", "/FinancialPerformance"], ["People Performance", "/People"], ["Commercial Performance", "/MarketingSales"], ["ESG Performance", "/SocialImpact"]]} />
       {mod?.id === "commercial" && <ComViewChips />}
+      {mod?.id === "supply" && <SupplyViewChips />}
       <PeriodBar period={period} onChange={setPeriod} />
       <ExportBar />
       <ReportDashboards mod={mod} company={<>

@@ -47,8 +47,8 @@ export const REPORT_KPIS = {
   },
   supply: {
     "Stock and service": [["Stock-outs", "", 3, 0, "down", [6, 5, 5, 4, 3, 3]], ["Stock cover, critical spares", "days", 9, 21, "up", [5, 6, 7, 8, 8, 9]], ["Supplier on-time delivery", "%", 87, 95, "up", [80, 82, 84, 85, 86, 87]]],
-    "Spend and savings": [["Spend on fuel, tyres and parts, month", "R m", 12.5, 12.0, "down", [13.4, 13.1, 12.9, 12.8, 12.6, 12.5]], ["Procurement savings, year to date", "R m", 0.7, 0.9, "up", [0.1, 0.2, 0.3, 0.45, 0.6, 0.7]], ["Lead time variance", "days", 4.5, 2, "down", [7, 6.5, 6, 5.5, 5, 4.5]]],
-    "Supplier risk": [["Top 3 supplier share of spend", "%", 64, 55, "down", [70, 69, 68, 66, 65, 64]], ["Single-source critical items", "", 7, 3, "down", [11, 10, 9, 8, 8, 7]], ["B-BBEE procurement spend, % of total measured procurement spend", "%", 72, 70, "up", [65, 66, 68, 70, 71, 72]]],
+    "Spend and savings": [["Spend on fuel, tyres and parts, month", "R m", 2.1, 2.0, "down", [2.0, 2.2, 2.0, 1.9, 2.1, 2.1]], ["Procurement savings, year to date", "R m", 0.7, 0.9, "up", [0.1, 0.2, 0.3, 0.45, 0.6, 0.7]], ["Lead time variance", "days", 4.5, 2, "down", [7, 6.5, 6, 5.5, 5, 4.5]]],
+    "Supplier risk": [["Top 3 supplier share of spend", "%", 68, 55, "down", [73, 72, 71, 70, 69, 68]], ["Single-source critical items", "", 7, 3, "down", [11, 10, 9, 8, 8, 7]], ["B-BBEE procurement spend, % of total measured procurement spend", "%", 72, 70, "up", [65, 66, 68, 70, 71, 72]]],
   },
   safety: {
     "Lagging": [["LTIs", "", 0, 0, "down", [0, 0, 0, 0, 0, 0]], ["Total recordable injury rate", "", 0.8, 1.0, "down", [1.4, 1.2, 1.1, 1.0, 0.9, 0.8]]],

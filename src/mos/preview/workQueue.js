@@ -39,9 +39,10 @@ const Q = {
     ["e4", "Lifting equipment load test, crane CR-01", "Book the competent person", "Person", "Maintenance planner", "Engineering manager", 26, "due", "Book test", "Critical events", "Load test certificate"],
   ],
   supply: [
-    ["s1", "Tyre tender in adjudication", "Committee signs the award", "Person", "Adjudication committee", "Stores officer", 2, "due", "Record award", "Sourcing event TND-07", "Signed adjudication report"],
-    ["s2", "Hydraulic pump stock below minimum", "Raise an order for two pumps", "Person", "Buyer", "Stores officer", -1, "overdue", "Raise order", "Stock levels", "Purchase order"],
-    ["s3", "Delivery note not matched to invoice (Mpumalanga Tyre Services)", "Get the signed delivery note from site", "Handoff", "Site clerk", "Buyer", 0, "missing", "Mark received", "Three-way match", "Signed delivery note"],
+    ["s1", "Tyre tender: recommendation made, award not yet approved", "Managing director approves the award (above R250k)", "Person", "Managing director", "Supply manager", 2, "due", "Record approval", "Sourcing event TND-07", "Signed adjudication report"],
+    ["s2", "Hydraulic pumps: none in stock, HT-07 down", "Chase the third quote, then order two pumps", "Person", "Buyer", "Stores officer", -1, "overdue", "Chase quote", "Request for quotes, 8 Dec", "Purchase order"],
+    ["s3", "Delivery note not matched to invoice (Tyre Corp SA)", "Get the signed delivery note from site", "Handoff", "Site clerk", "Buyer", 0, "missing", "Mark received", "Three-way match", "Signed delivery note"],
+    ["s5", "Reflective vests request waiting 2 days for approval", "Approve or send back", "Person", "Financial manager", "Buyer", -1, "overdue", "Approve", "Delegations register: up to R250k", "Approval record"],
     ["s4", "PPE quotes close 18 December", "Compare quotes", "Person", "Buyer", "Stores officer", 7, "due", "Open quotes", "Sourcing event RFQ-12", "Quote comparison"],
   ],
   safety: [

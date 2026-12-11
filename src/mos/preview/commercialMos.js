@@ -10,9 +10,10 @@
  * Report reads the same records: funnel, revenue bridge and bid outcomes with a stated denominator.
  * Sample data for Ocean Blue.
  */
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
+import { useFnView, shows, FnViewChips } from "./fnView";
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
-import { Megaphone, Inbox, CalendarRange, ShieldAlert, Filter, Check, Undo2, XCircle, ArrowRight, Lock, Sparkles } from "lucide-react";
+import { Megaphone, Inbox, CalendarRange, ShieldAlert, Check, Undo2, XCircle, ArrowRight, Lock, Sparkles } from "lucide-react";
 import { T, Card, Pill, StatCard, Banner, PALETTE as P, th, td, tint } from "./ui";
 import { PIPELINE, PipelineSection } from "./pipeline";
 import { BidsAndContracts } from "./commercial";
@@ -24,31 +25,12 @@ export const COM_VIEWS = [
   { id: "sales", label: "Sales and bids" },
   { id: "accounts", label: "Accounts and contracts" },
 ];
-let current = "all";
-const listeners = new Set();
 /** The selected view, shared across the Commercial stage pages. */
-export function useComView() {
-  const [v, setV] = useState(current);
-  useEffect(() => { const f = (x) => setV(x); listeners.add(f); return () => listeners.delete(f); }, []);
-  return [v, (x) => { current = x; listeners.forEach((f) => f(x)); }];
-}
-/** True when a section tagged with these views should show. */
-export const shows = (view, ...tags) => view === "all" || tags.includes(view);
+export const useComView = () => useFnView("commercial");
+export { shows };
 
 export function ComViewChips() {
-  const [view, setView] = useComView();
-  return (
-    <div role="radiogroup" aria-label="Commercial view" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700, color: T.muted }}><Filter size={14} aria-hidden="true" /> Show</span>
-      {COM_VIEWS.map((v) => (
-        <button key={v.id} role="radio" aria-checked={view === v.id} onClick={() => setView(v.id)}
-          style={{ border: `1.5px solid ${view === v.id ? T.shale : T.line}`, background: view === v.id ? T.shale : "#fff", color: view === v.id ? "#fff" : T.ink, borderRadius: 999, padding: "5px 13px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
-          {v.label}
-        </button>
-      ))}
-      <span style={{ fontSize: 12, color: T.muted }}>One Commercial function, led by the commercial manager. The view filters what you see.</span>
-    </div>
-  );
+  return <FnViewChips fn="commercial" views={COM_VIEWS} note="One Commercial function, led by the commercial manager. The view filters what you see." />;
 }
 
 const btn = { display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 8, padding: "4px 9px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };

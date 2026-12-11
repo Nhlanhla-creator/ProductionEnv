@@ -11,6 +11,7 @@ import { REPORT_KPIS, PLAN_KPIS, isPlanKpi } from "./report";
 import { legend } from "./period";
 import { SupplyForecast, ProcurementPlan, SourcingWorkspace, SupplierManagement } from "./supply";
 import { CommercialExecute } from "./commercialMos";
+import { FnShow } from "./fnView";
 import { EXECUTE, captureScore } from "./execute";
 import { ProjectsBoard } from "./projects";
 import { ServiceContracts } from "./serviceContracts";
@@ -22,7 +23,7 @@ export const FUNCTION_STAGES = {
     commercial: ["38 months", "Order book, secured work", "green", ["Client signals 5% more coal from Q3", "Open pipeline of R180m a year (R76m weighted); the Pit 5 and Pit 6 bids decide 2027"]],
     production: ["2.23 Mt", "Our volume forecast, 2027", "amber", ["February and November short of contract", "Rain season costs about 60 kt"]],
     engineering: ["350 h", "Haul truck hours short a month", "red", ["EX-02 rebuild planned for November", "Three trucks pass 25 000 hours in 2027"]],
-    supply: ["R36m", "Spend forecast, 2027", "amber", ["Diesel up 14% with the Pit 5 ramp-up", "Tyre lead time now 12 weeks: 2 items run out before delivery"]],
+    supply: ["R36m", "Supply spend outlook, 2027", "amber", ["Plan of R35.6m plus expected price rises; diesel up 14% with the Pit 5 ramp-up", "Three items run out before their next delivery: both haul-truck tyre sizes and the PC2000 hose kit"]],
     safety: ["1.0", "Recordable injury rate target, 2027 (now 0.8 per 200 000 hours worked)", "green", ["Exposure rises to 1.9m hours with the volume plan", "Highwall work rises in Q2; two new operators per crew need induction"]],
     people: ["12", "Haul truck operators short in April, when the Sable crew starts", "red", ["Recruiting takes about 10 weeks: decide by mid-January", "Two artisans retire in 2027"]],
     esg: ["2.2", "kg CO2e per tonne, 2027", "amber", ["Idle-time limits would save 0.1 kg a tonne", "SLP spend of R3.2m due"]],
@@ -46,7 +47,7 @@ export const FUNCTION_STAGES = {
     commercial: ["2", "Bids closing in December", "amber", ["Pit 6 extension bid due 18 December: bank letter still missing", "Drill and blast contract renewal notice due 31 December"]],
     production: ["182 kt", "Tonnes this week, 93% of plan", "red", ["Night shift 18% fewer loads an hour", "HT-07 down 14 hours"]],
     engineering: ["86.2%", "Fleet availability", "amber", ["HT-07 hydraulic pump, second failure", "5 jobs waiting for parts"]],
-    supply: ["5", "Sourcing events open", "amber", ["Tyre tender in adjudication: Mpumalanga Tyre Services scores highest (89 against Tyre Corp SA's 88)", "Hose quotes in; PPE quotes close 18 December"]],
+    supply: ["4", "Sourcing events open (1 more awarded this quarter)", "amber", ["Tyre tender: Mpumalanga Tyre Services recommended (92.2 against Tyre Corp SA's 91.5); award awaits the managing director", "Hose quotes in; PPE quotes close 18 December"]],
     safety: ["0", "LTIs this month", "green", ["18 of 20 task observations done", "6 near misses reported"]],
     people: ["4.8%", "Absenteeism this week", "red", ["Two night-shift trucks without operators", "Six vacancies open"]],
     esg: ["41 L", "Water per tonne for dust", "green", ["Emissions at 2.3 kg a tonne", "Three community grievances open"]],
@@ -134,7 +135,7 @@ export function FunctionStageSummary({ stage, mod, go, path }) {
       <>
       {mod.id === "supply" && <SourcingWorkspace />}
       {mod.id === "supply" && <SupplierManagement />}
-      {mod.id === "supply" && <ServiceContracts />}
+      {mod.id === "supply" && <FnShow fn="supply" tags={["suppliers"]}><ServiceContracts /></FnShow>}
       {mod.id === "commercial" && <CommercialExecute go={go} />}
       {mod.id === "production" && <ProjectsBoard />}
       </>
