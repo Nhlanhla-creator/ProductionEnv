@@ -244,6 +244,32 @@ SAMPLE_COS.p1 = {
   }),
 };
 
+// The replay company: made-up data in the layout of a client's haulage tally workbook. Two own trucks on the tally,
+// two subcontracted trucks only on the client's weighbridge statement. November 2026.
+SAMPLE_COS.h1 = {
+  name: "Haulage (made-up data)", siteShare: { "Mine to rail siding route": 1 }, svcShare: { "Bulk haulage": 1 },
+  out: { label: "Loads delivered", unit: "", note: "Last 4 weeks, loads by the two own trucks on the tally" },
+  root: "Haulage (made-up data)", levels: ["Company", "Site", "Contract", "Equipment group", "Equipment type", "Asset"],
+  rows: [
+    ["Mine to rail siding route", "Ore haulage contract", "Side tippers", "Interlink side tipper", "TR-01", 45, 6, 96, 140],
+    ["Mine to rail siding route", "Ore haulage contract", "Side tippers", "Interlink side tipper", "TR-02", 38, 22, 86, 150],
+  ],
+  svcOf: { "Ore haulage contract": ["Bulk haulage"] },
+  mix: { finance: [["Invoiced tonnes by truck, November", [["TR-01 (own)", 29], ["TR-02 (own)", 25], ["TR-03 (subcontractor)", 25], ["TR-04 (subcontractor)", 21]]]], production: [["Loads by truck, November", [["TR-01", 54], ["TR-02", 46]]]] },
+  health: -1,
+  kpis: common({
+    rev: 0.97, revT: 1.1, gp: 18, ebitda: 11, cash: 3.1, debtors: 44, unitCost: ["Cost per tonne hauled", "R", 162, 150], sla: 88, complaints: 1, pipe: 6, won: 1, topClient: 100,
+    spendName: "Spend on diesel, tyres and repairs, month", spend: 0.41, lti: 0, trifr: 0.8, obs: 4, hc: 9, turnover: 12, envKpi: ["Diesel per tonne", "L", 1.9, 1.7], appts: 70, expiring: 1,
+    production: {
+      "Delivery": [k("Loads a week, own trucks", "", 18, 20, "up", 0.4), k("Weighed tonnes, November, all trucks", "t", 4972, 5400, "up", 60)],
+      "Productivity": [k("Average weighed payload", "t", 32.3, 33, "up", 0.1), k("Turnaround at the loading bay", "min", 52, 40, "down", 1.5)],
+    },
+    engineering: {
+      "Availability and reliability": [k("Truck availability", "%", 86, 95, "up", 0.8)],
+    },
+  }),
+};
+
 /** Which sample company the Setup divisions are, if any. */
 export const sampleKey = (divisions) => (divisions.length === 1 && SAMPLE_COS[divisions[0].id] ? divisions[0].id : null);
 
