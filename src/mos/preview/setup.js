@@ -2,6 +2,7 @@
  * MOS ERP preview: Setup. Done once at the start, then changed when the business changes.
  * A checklist page plus one page per setup area, shown with a settings-style side menu.
  */
+import { ImportReview, CaptureFields } from "./acceptance";
 import React, { createContext, useContext, useState } from "react";
 import { CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download, PenLine, MapPin } from "lucide-react";
 import { T, Card, Grid, Pill, ModuleTag, Progress, BuildsOn, th, td, tint } from "./ui";
@@ -12,7 +13,7 @@ import {
 } from "./data";
 import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
 import { SourcingCard, SOURCING_DEFAULT } from "./serviceContracts";
-import { SectorSetup, LegalAppointments, OCEAN_BLUE, KELE, WASHBAY, SHUTDOWNS, FUELSERV, SITESERV, CIVILS, SECTOR_LIBRARY, DIV_COLORS, SITE_INFO } from "./sectorSetup";
+import { SectorSetup, LegalAppointments, OCEAN_BLUE, KELE, WASHBAY, SHUTDOWNS, FUELSERV, SITESERV, CIVILS, PLANT, SECTOR_LIBRARY, DIV_COLORS, SITE_INFO } from "./sectorSetup";
 import { INTERCO, KELE_DIVS } from "./kele";
 
 
@@ -407,7 +408,7 @@ function SectorPackPage({ go }) {
   const sector = divisions[0]?.sector || "mining";
   const pack = SECTOR_PACKS[sector] || SECTOR_PACKS.mining;
   const example = (k) => {
-    const presets = { kele: [KELE, "group", KELE_APPLIES], ob: [OCEAN_BLUE, "multi", {}], wash: [WASHBAY, "single", {}], shut: [SHUTDOWNS, "multi", {}], fuel: [FUELSERV, "multi", {}], site: [SITESERV, "multi", {}], civils: [CIVILS, "multi", {}] };
+    const presets = { kele: [KELE, "group", KELE_APPLIES], ob: [OCEAN_BLUE, "multi", {}], wash: [WASHBAY, "single", {}], shut: [SHUTDOWNS, "multi", {}], fuel: [FUELSERV, "multi", {}], site: [SITESERV, "multi", {}], civils: [CIVILS, "multi", {}], plant: [PLANT, "multi", {}] };
     const [d, st, ap] = presets[k] || presets.ob;
     setDivisions(d); setStructure(st); setFnApplies(ap); setFnModes(FN_DEFAULT);
   };
@@ -580,6 +581,8 @@ const SETUP_PAGES = {
   "/mos/setup/people": PeoplePage,
   "/mos/setup/sector-pack": SectorPackPage,
   "/mos/setup/data-sources": DataSourcesPage,
+  "/mos/setup/import": ImportReview,
+  "/mos/setup/capture-fields": CaptureFields,
 };
 
 /** Settings-style layout: menu on the left, the chosen setup page on the right. */

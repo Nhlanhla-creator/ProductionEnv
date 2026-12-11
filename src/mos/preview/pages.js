@@ -38,7 +38,8 @@ import { ComViewChips, ComShow, CommercialForecast, CommercialPlan } from "./com
 import { SupplyViewChips } from "./supply";
 import { FnShow } from "./fnView";
 import { DocumentsPage } from "./vault";
-import { DowntimeRegister, ContractCases, ProductionDemand, EngineeringCapacity, MaintenanceWindows, ConstructionWork } from "./opsMos";
+import { DowntimeRegister, ContractCases, ProductionDemand, EngineeringCapacity, MaintenanceWindows, ConstructionWork, PlantRun } from "./opsMos";
+import { KpiTrace, DailyRapRoom, Reconciliation, AsAtReplay, ActionAcrossMeetings } from "./acceptance";
 import KpiSetupPage from "./kpiSetup";
 import { MeetingsSetupPage, BenchmarksPage, ASSET_FUNCTIONS } from "./setup";
 import { ActionsPage } from "./actions";
@@ -311,7 +312,8 @@ export function RiskPage({ mod, go }) {
 // ─── MOS bucket ───────────────────────────────────────────────────────────────
 export function ForecastPage({ mod, go }) {
   const year = FORECAST.reduce((a, r) => ({ c: a.c + r.contract, f: a.f + r.forecast }), { c: 0, f: 0 });
-  const civ = useKpiSource().sc.register === "e1";
+  const reg = useKpiSource().sc.register;
+  const civ = reg === "e1" || reg === "p1";
   const ops = (!mod || ["production", "engineering", "finance"].includes(mod.id)) && !civ;
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -365,7 +367,8 @@ function LinkedDrivers({ title, sub, children }) {
 }
 
 export function PlanPage({ mod, go }) {
-  const civ = useKpiSource().sc.register === "e1";
+  const reg = useKpiSource().sc.register;
+  const civ = reg === "e1" || reg === "p1";
   const ops = (!mod || ["production", "engineering"].includes(mod.id)) && !civ;
   const cell = { running: [T.goodSoft, T.good, "Running"], down: [T.badSoft, T.bad, "In workshop"], gap: [T.warnSoft, T.warn, "No operator"], service: ["#EEEEEE", T.shale, "Service booked"] };
   return (
@@ -420,7 +423,8 @@ export function PlanPage({ mod, go }) {
 
 export function ExecutePage({ mod, go }) {
   const colors = { productive: T.good, operational: "#8D6E63", engineering: T.bad, standby: "#D0D0D0" };
-  const civ = useKpiSource().sc.register === "e1";
+  const reg = useKpiSource().sc.register;
+  const civ = reg === "e1" || reg === "p1";
   const ops = (!mod || ["production", "engineering"].includes(mod.id)) && !civ;
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -441,7 +445,8 @@ export function ExecutePage({ mod, go }) {
       {mod?.id === "it" && <DeviceRegister />}
       {mod?.id === "it" && <JoinersLeavers />}
       {mod?.id === "it" && <ShiftDataAndRooms />}
-      {mod?.id === "production" && civ && <ConstructionWork />}
+      {mod?.id === "production" && reg === "e1" && <ConstructionWork />}
+      {mod?.id === "production" && reg === "p1" && <PlantRun />}
       {["production", "engineering"].includes(mod?.id) && !civ && <DowntimeRegister role={mod.id} />}
       {mod?.id === "production" && !civ && <ContractCases />}
       {mod?.id === "finance" && !civ && <ContractCases readOnly who="Finance" />}
@@ -493,10 +498,13 @@ export function ReviewPage({ mod, go, initial = "meetings" }) {
   const [view, setView] = useState(initial);
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <ViewSwitch views={[{ id: "meetings", label: "Meetings and calendar" }, { id: "actions", label: mod ? `${mod.short || mod.label} actions` : "All actions, every function" }, { id: "setup", label: "Meeting setup" }]} active={view} onPick={setView} />
+      <ViewSwitch views={[{ id: "meetings", label: "Meetings and calendar" }, { id: "room", label: "Daily RAP room" }, { id: "actions", label: mod ? `${mod.short || mod.label} actions` : "All actions, every function" }, { id: "replay", label: "Replay a past RAP" }, { id: "setup", label: "Meeting setup" }]} active={view} onPick={setView} />
+      {view === "room" && <DailyRapRoom />}
+      {view === "replay" && <AsAtReplay />}
       {view === "meetings" && <ReviewMeetings mod={mod} go={go} />}
       {view === "actions" && <div style={{ display: "grid", gap: 16 }}>
         <Card title="Tiered RAPs" aside="Each tier feeds the one above; their actions are below"><TierTable rows={mod ? TIERS.filter((t) => t.module === mod.id || t.module === null) : TIERS} go={go} /></Card>
+        {(!mod || mod.id === "engineering") && <ActionAcrossMeetings />}
         <ActionsPage mod={mod} />
       </div>}
       {view === "setup" && <MeetingsSetupPage go={go} />}
@@ -577,6 +585,7 @@ export function ReportPage({ mod, go }) {
       {mod?.id === "supply" && <SupplyViewChips />}
       <PeriodBar period={period} onChange={setPeriod} />
       <ExportBar />
+      {(!mod || mod.id === "production") && <Reconciliation />}
       <ReportDashboards mod={mod} company={<>
       <Banner title="Company dashboard" sub="Tonnes, margin, downtime and the margin bridge" icon="grid" />
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 16 }}>
@@ -638,6 +647,7 @@ export function ReportPage({ mod, go }) {
 function KpisPage({ go, mod }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
+      {(!mod || ["production", "engineering"].includes(mod.id)) && <KpiTrace />}
       <PlanKpiMap mod={mod} />
       {mod && <FunctionKpiTargets key={`targets-${mod.id}`} mod={mod} />}
       <KpiSetupPage key={`setup-${mod ? mod.id : "all"}`} go={go} mod={mod} />
