@@ -60,7 +60,7 @@ export const DATA_STATE = {
   "Women on the board": ["stale", "30 Jun", "Company secretary: board register not updated since June"],
   "Data-protection requests closed in time": ["na", null, "No requests due this period"],
   "Near misses reported": ["missing", null, "SHEQ officer: Pit 5 forms not in for week 50"],
-  "Bid win rate": ["stale", "15 Nov", "Commercial manager: two bid results not recorded"],
+  "Bid win rate": ["current", "11 Dec", "From the pipeline: awarded of decided bids, last 12 months"],
 };
 
 // One definition, shown in more than one function: who owns it.

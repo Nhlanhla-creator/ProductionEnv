@@ -34,6 +34,7 @@ import { FunctionStageSummary, ForecastHorizon } from "./stages";
 import { ReportDashboards, ExportBar, FunctionKpiTargets, PlanKpiMap } from "./report";
 import DrillChart from "./drill";
 import { FundabilityPage, PassportPage } from "./readiness";
+import { ComViewChips, ComShow, CommercialForecast, CommercialPlan } from "./commercialMos";
 import KpiSetupPage from "./kpiSetup";
 import { MeetingsSetupPage, BenchmarksPage, ASSET_FUNCTIONS } from "./setup";
 import { ActionsPage } from "./actions";
@@ -306,11 +307,13 @@ export function RiskPage({ mod, go }) {
 // ─── MOS bucket ───────────────────────────────────────────────────────────────
 export function ForecastPage({ mod, go }) {
   const year = FORECAST.reduce((a, r) => ({ c: a.c + r.contract, f: a.f + r.forecast }), { c: 0, f: 0 });
-  const ops = !mod || ["production", "engineering", "commercial", "finance"].includes(mod.id);
+  const ops = !mod || ["production", "engineering", "finance"].includes(mod.id);
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Financial Performance: budget", "/FinancialPerformance"], ["Capacity readiness (digital twin)", "/digital-twin/operations"]]} />
+      {mod?.id === "commercial" && <ComViewChips />}
       {mod?.id === "finance" && <CashForecast />}
+      {mod?.id === "commercial" && <CommercialForecast />}
       <FunctionStageSummary stage="forecast" mod={mod} go={go} path="/mos/forecast" />
       {mod?.id === "safety" && <SafetyForecast />}
       {mod?.id === "people" && <PeopleForecast />}
@@ -359,6 +362,8 @@ export function PlanPage({ mod, go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={mod?.id === "finance" ? [["Financial Performance: budget", "/FinancialPerformance"]] : [["Team setup: shifts", "/digital-twin/setup/shifts"], ["Governance Calendar", "/governance-calendar"]]} />
+      {mod?.id === "commercial" && <ComViewChips />}
+      {mod?.id === "commercial" && <CommercialPlan />}
       {mod?.id === "finance" && <FinanceCommitments />}
       {mod?.id === "safety" && <SafetyPlan />}
       {mod?.id === "people" && <CoverageSchedule />}
@@ -413,6 +418,7 @@ export function ExecutePage({ mod, go }) {
         const items = (mod ? pick[mod.id] || [] : ["downtime", "delivery", "safety", "supply"]).map((k) => all[k]);
         return items.length ? <BuildsOn go={go} items={items} /> : null;
       })()}
+      {mod?.id === "commercial" && <ComViewChips />}
       <WorkQueue key={mod ? mod.id : "all"} mod={mod} />
       {mod?.id === "people" && <CoverageToday />}
       {mod?.id === "esg" && <Grievances />}
@@ -424,7 +430,8 @@ export function ExecutePage({ mod, go }) {
       {mod?.id === "it" && <ShiftDataAndRooms />}
       {mod?.id === "safety" && <IncidentRegister />}
       {mod?.id === "safety" && <SafetyReadiness />}
-      {mod && <ExecuteWorkspace mod={mod} />}
+      {mod && mod.id !== "commercial" && <ExecuteWorkspace mod={mod} />}
+      {mod?.id === "commercial" && <ComShow tags={["accounts"]}><ExecuteWorkspace mod={mod} /></ComShow>}
       <FunctionStageSummary stage="execute" mod={mod} go={go} path="/mos/execute" />
       {!mod && <Banner title="In the pit right now" sub="Shift productivity, machine status and where the hours went" icon="truck" />}
       {ops && <>
@@ -548,6 +555,7 @@ export function ReportPage({ mod, go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Financial Performance", "/FinancialPerformance"], ["People Performance", "/People"], ["Commercial Performance", "/MarketingSales"], ["ESG Performance", "/SocialImpact"]]} />
+      {mod?.id === "commercial" && <ComViewChips />}
       <PeriodBar period={period} onChange={setPeriod} />
       <ExportBar />
       <ReportDashboards mod={mod} company={<>

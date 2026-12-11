@@ -64,7 +64,7 @@ const MEETINGS = [
   { id: "t2f", tier: 2, name: "Weekly stores and fuel review", time: "09:00", chair: "Stores officer", module: "supply", rule: (d) => d.getDay() === 5 },
   { id: "t3e", tier: 3, name: "Monthly executive RAP", time: "09:00", chair: "Managing director", module: null, rule: (d) => d.getDay() === 2 && d.getDate() <= 7 },
   { id: "t3f", tier: 3, name: "Monthly finance close", time: "14:00", chair: "Financial manager", module: "finance", rule: (d) => d.getDate() === 4 },
-  { id: "t3c", tier: 3, name: "Monthly client meeting", time: "10:00", chair: "Contract manager", module: "commercial", rule: (d) => d.getDay() === 4 && d.getDate() > 7 && d.getDate() <= 14 },
+  { id: "t3c", tier: 3, name: "Monthly client meeting", time: "10:00", chair: "Contract manager", module: "commercial", rule: (d) => d.getDay() === 3 && d.getDate() >= 15 && d.getDate() <= 21 },
   { id: "t3p", tier: 3, name: "Monthly people review", time: "10:00", chair: "HR manager", module: "people", rule: (d) => { const n = new Date(d); n.setDate(d.getDate() + 7); return d.getDay() === 4 && n.getMonth() !== d.getMonth(); } },
   { id: "t3l", tier: 3, name: "Monthly compliance and IT review", time: "10:00", chair: "Company secretary", module: "legal", alsoFor: ["it"], rule: (d) => d.getDay() === 3 && d.getDate() > 14 && d.getDate() <= 21 },
   { id: "t3g", tier: 3, name: "Quarterly ESG and stakeholder review", time: "10:00", chair: "Corporate affairs and ESG lead", module: "esg", rule: (d) => d.getMonth() === 0 && d.getDate() === 28 },

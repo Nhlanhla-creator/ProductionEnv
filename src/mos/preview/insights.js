@@ -87,7 +87,7 @@ export const INSIGHTS = {
   },
   "/mos/review": {
     headline: "The RAPs are meeting on time, but actions are slipping and attendance in two functions is low.",
-    observations: ["Nine tiered meetings; the action register holds 5 open actions, 3 of them moved at least once.", "Two actions have slipped twice.", "Finance and Supply attend fewer than 75% of the RAPs they should."],
+    observations: ["Nine tiered meetings; the action register holds 7 open actions, 3 of them moved at least once.", "Two actions have slipped twice.", "Finance and Supply attend fewer than 75% of the RAPs they should."],
     complications: ["Low attendance means hand-overs (parts, costs) are agreed without the people who deliver them."],
     recommendations: ["Escalate twice-slipped actions to the next tier.", "Make attendance and punctuality a KPI for every function.", "Send the pack 24 hours before, every time."],
   },

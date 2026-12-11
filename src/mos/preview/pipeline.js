@@ -20,7 +20,7 @@ const HORIZON = MON.map((m) => `${m} 27`);
 // [id, client, opportunity, scope, stage, probability %, R m per month, term months, start month index from Jan 2027, owner, next step, next date]
 export const PIPELINE = [
   ["P-01", "Sable Coal", "Pit 5 load and haul, full scope", "Load and haul", "Negotiation", 75, 4.2, 36, 1, "Thabo M.", "Final rates meeting", "15 Dec"],
-  ["P-02", "Inyanga Coal", "Pit 6 extension, new scope", "Load and haul", "Bid submitted", 60, 2.0, 36, 6, "Jomo K.", "Clarification session", "18 Dec"],
+  ["P-02", "Inyanga Coal", "Pit 6 extension, new scope", "Load and haul", "Qualified", 60, 2.0, 36, 6, "Jomo K.", "Submit the bid", "18 Dec"],
   ["P-03", "Mafube Colliery", "Overburden stripping, east block", "Overburden", "Bid submitted", 40, 2.4, 24, 3, "Thabo M.", "Awaiting adjudication", "20 Jan"],
   ["P-04", "Kriel Aggregates", "Drill and blast services", "Drill and blast", "Qualified", 35, 0.8, 24, 4, "Lerato S.", "Site visit", "12 Jan"],
   ["P-05", "Leeuwpan Mining", "Coal haulage to rail siding", "Haulage", "Qualified", 25, 1.5, 36, 6, "Jomo K.", "Request for tender expected", "Feb"],
@@ -30,6 +30,7 @@ export const PIPELINE = [
   ["P-09", "Seriti Klipspruit", "Haul road maintenance", "Support services", "Target", 5, 0.3, 24, 8, "Lerato S.", "Warm intro via the chamber", "Q1"],
   ["P-10", "Inyanga Coal", "Weighbridge and stockpile management", "Support services", "Won", 100, 0.6, 12, 0, "Jomo K.", "Mobilise", "4 Jan"],
   ["P-11", "Kangra Coal", "Load and haul, Savmore", "Load and haul", "Lost", 0, 3.6, 36, 2, "Thabo M.", "Lost on price; debrief held", "Nov"],
+  ["P-12", "Zibulo Colliery", "Overburden trial, north pit", "Overburden", "Lost", 0, 0.9, 6, 0, "Thabo M.", "Lost on mobilisation time", "Aug"],
 ];
 const toObj = (r) => ({ id: r[0], client: r[1], opp: r[2], scope: r[3], stage: r[4], prob: r[5], monthly: r[6], term: r[7], start: r[8], owner: r[9], next: r[10], when: r[11] });
 const rm = (v) => (v >= 1000 ? `R${(v / 1000).toFixed(2)}bn` : `R${v.toFixed(1)}m`);
@@ -40,10 +41,10 @@ const fld = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "5px 7px"
 const btn = { display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: "6px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer", color: T.ink, fontFamily: "inherit" };
 const axis = { tick: { fontSize: 11, fill: T.muted }, axisLine: false, tickLine: false };
 
-export function PipelineSection() {
+export function PipelineSection({ readOnly = false }) {
   const [deals, setDeals] = useState(() => PIPELINE.map(toObj));
   const [filter, setFilter] = useState("open");
-  const [view, setView] = useState("table");
+  const [view, setView] = useState(readOnly ? "revenue" : "table");
   const set = (id, patch) => setDeals(deals.map((d) => (d.id === id ? { ...d, ...patch } : d)));
   const add = () => {
     const n = deals.length + 1;
@@ -81,16 +82,16 @@ export function PipelineSection() {
 
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <Banner title="Pipeline and revenue potential" sub="Targets, leads and bids in one list, and the revenue they could add" icon="handshake" />
+      <Banner title="Pipeline and revenue potential" sub={readOnly ? "Read from the pipeline kept in Execute: Sales and bids" : "Targets, leads and bids in one list, and the revenue they could add"} icon="handshake" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>
         <StatCard icon={Target} color={P.violet} label="Open pipeline, a year" value={rm(annual)} unit={`${live.length} opportunities; ${rm(total)} over full terms`} />
         <StatCard icon={Percent} color={P.copper} label="Weighted by probability, a year" value={rm(annualW)} unit={`${rm(weighted)} over full terms`} />
         <StatCard icon={CalendarClock} color={P.teal} label="Expected revenue, next 12 months" value={rm(next12)} unit="weighted, includes won" />
-        <StatCard icon={TrendingUp} color={P.sage} label="Monthly run rate by Dec 2027" value={rm(runRate)} unit="on top of today's R40.8m" delta={`Win rate ${winRate}%`} good={winRate >= 30} />
+        <StatCard icon={TrendingUp} color={P.sage} label="Monthly run rate by Dec 2027" value={rm(runRate)} unit="on top of today's R40.8m" delta={`Win rate ${winRate}% (${won.length} of ${won.length + lost.length} decided)`} good={winRate >= 30} />
       </div>
-      <ViewSwitch views={[{ id: "table", label: "Pipeline table" }, { id: "revenue", label: "Revenue potential" }]} active={view} onPick={setView} />
+      {!readOnly && <ViewSwitch views={[{ id: "table", label: "Pipeline table" }, { id: "revenue", label: "Revenue potential" }]} active={view} onPick={setView} />}
 
-      {view === "table" && (
+      {view === "table" && !readOnly && (
         <Card title="Pipeline" aside="Edit any cell. Changing the stage resets the probability to the stage default.">
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10, alignItems: "center" }}>
             {[["open", "Open"], ["all", "All"], ...STAGES.map(([k]) => [k, k])].map(([id, l]) => (
@@ -161,7 +162,7 @@ export function PipelineSection() {
               </div>
             ))}
             <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-              <Pill color={T.good} bg={T.goodSoft}>Won this year: {won.length}</Pill><Pill color={T.bad} bg={T.badSoft}>Lost: {lost.length}</Pill><Pill>Win rate {winRate}%</Pill>
+              <Pill color={T.good} bg={T.goodSoft}>Awarded, last 12 months: {won.length}</Pill><Pill color={T.bad} bg={T.badSoft}>Lost: {lost.length}</Pill><Pill>Win rate {winRate}%: awarded of decided bids</Pill>
             </div>
           </Card>
         </div>

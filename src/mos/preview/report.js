@@ -13,7 +13,7 @@ import { CashFirst, FinancePosition, MixCard, GroupConsolidation } from "./finan
 import { keleKpis, keleMix } from "./kele";
 import { SAMPLE_COS, sampleKpis, sampleMix } from "./sample";
 import { useSetup } from "./setup";
-import { PipelineSection } from "./pipeline";
+import { CommercialReport, MarketingReport } from "./commercialMos";
 import { SpendAnalytics } from "./supply";
 import { useCallouts, CalloutStrip, CalloutPanel, typeColor } from "./callouts";
 import { AddKpiForm } from "./kpiSetup";
@@ -32,7 +32,7 @@ export const REPORT_KPIS = {
   },
   commercial: {
     "Contract delivery": [["SLAs met", "of 10", 9, 10, "up", [7, 8, 8, 9, 9, 9]], ["Client scorecard", "of 5", 4.1, 4.5, "up", [3.6, 3.7, 3.8, 3.9, 4.0, 4.1]], ["Claims raised within 7 days", "%", 100, 100, "up", [40, 55, 70, 85, 100, 100]]],
-    "Pipeline": [["Total pipeline value", "R m", 180, 250, "up", [90, 110, 130, 150, 165, 180]], ["Risk-adjusted pipeline", "R m", 76, 90, "up", [30, 38, 45, 52, 64, 76]], ["Bid win rate", "%", 33, 40, "up", [25, 25, 30, 30, 33, 33]], ["Bids in progress", "", 2, 4, "up", [1, 1, 2, 2, 2, 2]]],
+    "Pipeline": [["Open pipeline, a year", "R m", 180, 250, "up", [90, 110, 130, 150, 165, 180]], ["Weighted pipeline, a year", "R m", 76, 90, "up", [30, 38, 45, 52, 64, 76]], ["Bid win rate", "%", 33, 40, "up", [25, 25, 30, 30, 33, 33]], ["Bids in progress", "", 2, 4, "up", [1, 1, 2, 2, 2, 2]]],
     "Revenue concentration": [["Top client share of revenue", "%", 97, 70, "down", [100, 100, 100, 100, 97, 97]], ["Order book", "months", 38, 36, "up", [43, 42, 41, 40, 39, 38]], ["Repeat client rate", "%", 100, 80, "up", [100, 100, 100, 100, 100, 100]]],
   },
   production: {
@@ -79,7 +79,7 @@ export const REPORT_KPIS = {
 // Everything else is reported, not forecast, so planning stays focused.
 export const PLAN_KPIS = {
   finance: [["Revenue", ["5 years", "Year", "Month"], "Sets the budget and the bank's view of us"], ["Cost per tonne", ["Year", "Month", "Week"], "The margin lever we control"], ["Cash cover", ["Month", "Week"], "Keeps us able to pay wages and suppliers"]],
-  commercial: [["Order book", ["5 years", "Year", "Quarter"], "How much work is secured"], ["Total pipeline value", ["Year", "Quarter", "Month"], "Where the next contract comes from"]],
+  commercial: [["Order book", ["5 years", "Year", "Quarter"], "How much work is secured"], ["Open pipeline, a year", ["Year", "Quarter", "Month"], "Where the next contract comes from"]],
   production: [["Production volume, month", ["Life of mine", "Year", "Month", "Week", "Day", "Shift"], "The volume every other function plans against"], ["Loads per hour", ["Week", "Shift", "Hour"], "The hourly rate that delivers the shift plan"]],
   engineering: [["Physical availability", ["Year", "Month", "Week", "Shift"], "Machine hours available to Production"], ["PM adherence", ["Month", "Week"], "Planned work that protects availability"]],
   supply: [["Spend on fuel, tyres and parts, month", ["Year", "Month"], "The biggest variable cost after labour"], ["Stock cover, critical spares", ["Month", "Week"], "Parts on hand for planned work"]],
@@ -227,7 +227,8 @@ function FunctionDashboardInner({ moduleId, source, kele, sc }) {
       {sc.register === "kele" && moduleId === "finance" && !sc.division && <GroupConsolidation />}
       {kele && ["finance", "commercial", "supply"].includes(moduleId) && <div style={{ fontSize: 12, color: T.muted, background: T.cream, borderRadius: 10, padding: "8px 12px" }}>The detailed {moduleId === "finance" ? "cash flow and statements" : moduleId === "commercial" ? "pipeline" : "spend analytics"} use Ocean Blue's sample data for now. Load the Ocean Blue example in Setup to see them.</div>}
       {!kele && moduleId === "finance" && <CashFirst />}
-      {!kele && moduleId === "commercial" && <PipelineSection />}
+      {!kele && moduleId === "commercial" && <CommercialReport />}
+      {!kele && moduleId === "commercial" && <MarketingReport />}
       {!kele && moduleId === "supply" && <SpendAnalytics />}
       {moduleId === "supply" && <Banner title="Supply KPIs" sub="Stock, delivery and buying performance against target" icon="trending" />}
       {moduleId === "commercial" && <Banner title="Commercial KPIs" sub="Revenue, clients and contracts against target" icon="trending" />}

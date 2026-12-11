@@ -18,7 +18,7 @@ const CASCADE = [
 
 // What the plan assumes about efficiency, and where we are today.
 const ASSUMPTIONS = [
-  { driver: "Haul trucks available", plan: "12 of 14 (88%)", now: "11 of 14", better: "up", owner: "Engineering" },
+  { driver: "Haul trucks available", plan: "12 of 14 (86%)", now: "11 of 14", better: "up", owner: "Engineering" },
   { driver: "Loads per truck per hour", plan: "6.0", now: "5.4", better: "up", owner: "Production" },
   { driver: "Payload vs rated", plan: "95%", now: "91%", better: "up", owner: "Production" },
   { driver: "Productive hours per 12-hour shift", plan: "9.5", now: "9.1", better: "up", owner: "Production" },

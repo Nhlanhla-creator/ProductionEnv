@@ -10,7 +10,7 @@ import { MODULES, moduleById, FUNCTION_STRATEGY, TIERS } from "./data";
 import { REPORT_KPIS, PLAN_KPIS, isPlanKpi } from "./report";
 import { legend } from "./period";
 import { SupplyForecast, ProcurementPlan, SourcingWorkspace, SupplierManagement } from "./supply";
-import { BidsAndContracts } from "./commercial";
+import { CommercialExecute } from "./commercialMos";
 import { EXECUTE, captureScore } from "./execute";
 import { ProjectsBoard } from "./projects";
 import { ServiceContracts } from "./serviceContracts";
@@ -19,7 +19,7 @@ import { ServiceContracts } from "./serviceContracts";
 export const FUNCTION_STAGES = {
   forecast: {
     finance: ["R31.8m", "Lowest cash in the next 13 weeks (W11, March), only R1.8m above the R30m buffer", "amber", ["Revenue forecast R494m for 2027; February short in the rain season", "Fuel is up 9% since the last rate review"]],
-    commercial: ["38 months", "Order book, secured work", "green", ["Client signals 5% more coal from Q3", "Pipeline of R180m a year across two bids due in 2027"]],
+    commercial: ["38 months", "Order book, secured work", "green", ["Client signals 5% more coal from Q3", "Open pipeline of R180m a year (R76m weighted); the Pit 5 and Pit 6 bids decide 2027"]],
     production: ["2.23 Mt", "Our volume forecast, 2027", "amber", ["February and November short of contract", "Rain season costs about 60 kt"]],
     engineering: ["350 h", "Haul truck hours short a month", "red", ["EX-02 rebuild planned for November", "Three trucks pass 25 000 hours in 2027"]],
     supply: ["R36m", "Spend forecast, 2027", "amber", ["Diesel up 14% with the Pit 5 ramp-up", "Tyre lead time now 12 weeks: 2 items run out before delivery"]],
@@ -31,7 +31,7 @@ export const FUNCTION_STAGES = {
   },
   plan: {
     finance: ["R42.0m", "Revenue in the approved budget, December (last month actual R40.8m)", "amber", ["Budget 2027 to the board on 21 January", "Cost per tonne plan R37.50"]],
-    commercial: ["R180m", "Pipeline to work this quarter", "amber", ["Two bids to prepare: east pit and a second coal client", "Monthly client meeting on 16 December"]],
+    commercial: ["R180m", "Open pipeline, a year at full run rate (R76m weighted)", "amber", ["Two bids to prepare: east pit and a second coal client", "Monthly client meeting on 16 December"]],
     production: ["196 kt", "Tonnes planned this week", "amber", ["Blasts on Tuesday and Friday", "Night shift short of two operators"]],
     engineering: ["7", "Services booked this week", "amber", ["DR-02 250-hour service not yet in the line-up", "HT-07 pump arrives Thursday"]],
     supply: ["4", "Tenders to run in 2027", "amber", ["Tyres out to tender in January, diesel in February", "Bucket teeth and hoses move from ad hoc quotes to a catalogue"]],
@@ -46,7 +46,7 @@ export const FUNCTION_STAGES = {
     commercial: ["2", "Bids closing in December", "amber", ["Pit 6 extension bid due 18 December: bank letter still missing", "Drill and blast contract renewal notice due 31 December"]],
     production: ["182 kt", "Tonnes this week, 93% of plan", "red", ["Night shift 18% fewer loads an hour", "HT-07 down 14 hours"]],
     engineering: ["86.2%", "Fleet availability", "amber", ["HT-07 hydraulic pump, second failure", "5 jobs waiting for parts"]],
-    supply: ["5", "Sourcing events open", "amber", ["Tyre tender in adjudication: recommend Tyre Corp SA", "Hose quotes in; PPE quotes close 18 December"]],
+    supply: ["5", "Sourcing events open", "amber", ["Tyre tender in adjudication: Mpumalanga Tyre Services scores highest (89 against Tyre Corp SA's 88)", "Hose quotes in; PPE quotes close 18 December"]],
     safety: ["0", "LTIs this month", "green", ["18 of 20 task observations done", "6 near misses reported"]],
     people: ["4.8%", "Absenteeism this week", "red", ["Two night-shift trucks without operators", "Six vacancies open"]],
     esg: ["41 L", "Water per tonne for dust", "green", ["Emissions at 2.3 kg a tonne", "Three community grievances open"]],
@@ -135,7 +135,7 @@ export function FunctionStageSummary({ stage, mod, go, path }) {
       {mod.id === "supply" && <SourcingWorkspace />}
       {mod.id === "supply" && <SupplierManagement />}
       {mod.id === "supply" && <ServiceContracts />}
-      {mod.id === "commercial" && <BidsAndContracts />}
+      {mod.id === "commercial" && <CommercialExecute go={go} />}
       {mod.id === "production" && <ProjectsBoard />}
       </>
     );
