@@ -155,7 +155,10 @@ export function InsightPanel({ path, insight, defaultOpen = true }) {
           <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#FFCCBC", letterSpacing: 0.2 }}>What this is telling us</span>
           <span style={{ display: "block", fontSize: 18, fontWeight: 700, lineHeight: 1.3, marginTop: 2 }}>{data.headline}</span>
         </span>
-        <span style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", alignItems: "center", gap: 4 }}>AI analysis plus your team's{Object.values(team).flat().length ? ` (${Object.values(team).flat().length} added)` : ""}. {open ? "Hide" : "Show"} detail<ChevronDown size={16} aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : "none" }} /></span>
+        <span style={{ display: "grid", justifyItems: "end", gap: 4, flexShrink: 0 }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, background: open ? "rgba(255,255,255,0.14)" : "#FFCCBC", color: open ? "#fff" : T.ink, borderRadius: 999, padding: "5px 12px", fontSize: 12, fontWeight: 800 }}>{open ? "Hide the detail" : "Show the detail"}<ChevronDown size={15} aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : "none" }} /></span>
+          <span style={{ fontSize: 11, color: "#D7CCC8" }}>AI analysis plus your team's{Object.values(team).flat().length ? ` (${Object.values(team).flat().length} added)` : ""}</span>
+        </span>
       </button>
       {open && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10, padding: 12, background: "#F7F7F7" }}>

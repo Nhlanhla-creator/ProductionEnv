@@ -10,7 +10,7 @@
  */
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { LayoutGrid, ChevronRight, Sparkles, Search, Settings } from "lucide-react";
+import { LayoutGrid, ChevronRight, Sparkles, Search, Settings, Target, TrendingUp, CalendarDays, Play, BarChart3, ListChecks, MapPin } from "lucide-react";
 import { auth } from "../../firebaseConfig";
 import { getMosSwitch } from "../services/mosStore";
 import { T, Icon, PitIllustration } from "./ui";
@@ -281,6 +281,8 @@ export default function MosPreview() {
  * Proposed compact layout, shown on one page first (Finance, Execute) so it can be judged before it goes everywhere.
  * One sticky bar holds the company, Where, function, period and the stage tabs; the AI prompts open from a button.
  */
+// An icon on every stage so none of them is missed.
+const STAGE_ICONS = { "/mos/kpis": Target, "/mos/forecast": TrendingUp, "/mos/plan": CalendarDays, "/mos/execute": Play, "/mos/report": BarChart3, "/mos/review": ListChecks };
 function CompactBar({ mod, path, go, pickModule, scopes, scope, setScope, pilot, bucket, pageLabel }) {
   const [ask, setAsk] = useState(false);
   const sel = { border: "1px solid rgba(255,255,255,0.35)", background: "rgba(255,255,255,0.10)", color: "#fff", borderRadius: 8, padding: "5px 8px", fontSize: 13, fontFamily: "inherit" };
@@ -292,13 +294,13 @@ function CompactBar({ mod, path, go, pickModule, scopes, scope, setScope, pilot,
           <strong style={{ fontSize: 16 }}>Growth Suite</strong>
           <span style={{ fontSize: 12, color: "#D7CCC8" }}>{pilot || COMPANY.name} · {COMPANY.week.split(",")[0]}</span>
           <span style={{ flex: 1 }} />
-          <label style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", gap: 6, alignItems: "center" }}>Where <select aria-label="Where" value={scope} onChange={(e) => setScope(e.target.value)} style={sel}>{scopes.map((x) => <option key={x.id} value={x.id} style={{ color: T.ink }}>{x.label}</option>)}</select></label>
-          <label style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", gap: 6, alignItems: "center" }}>Function <select aria-label="Function" value={mod ? mod.id : ""} onChange={(e) => pickModule(e.target.value || null)} style={sel}><option value="" style={{ color: T.ink }}>Whole company</option>{MODULES.map((m) => <option key={m.id} value={m.id} style={{ color: T.ink }}>{m.label}</option>)}</select></label>
-          <button onClick={() => setAsk(!ask)} aria-expanded={ask} style={{ ...sel, cursor: "pointer", fontWeight: 700, display: "inline-flex", gap: 6, alignItems: "center" }}><Sparkles size={14} aria-hidden="true" /> Ask Growth Suite</button>
+          <label style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", gap: 6, alignItems: "center" }}><MapPin size={15} color="#FFCCBC" aria-hidden="true" />Where <select aria-label="Where" value={scope} onChange={(e) => setScope(e.target.value)} style={sel}>{scopes.map((x) => <option key={x.id} value={x.id} style={{ color: T.ink }}>{x.label}</option>)}</select></label>
+          <label style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", gap: 6, alignItems: "center" }}><LayoutGrid size={15} color="#FFCCBC" aria-hidden="true" />Function <select aria-label="Function" value={mod ? mod.id : ""} onChange={(e) => pickModule(e.target.value || null)} style={sel}><option value="" style={{ color: T.ink }}>Whole company</option>{MODULES.map((m) => <option key={m.id} value={m.id} style={{ color: T.ink }}>{m.label}</option>)}</select></label>
+          <button onClick={() => setAsk(!ask)} aria-expanded={ask} style={{ border: "none", background: ask ? "#fff" : "#FFCCBC", color: T.ink, borderRadius: 999, padding: "6px 12px", fontSize: 13, fontWeight: 800, cursor: "pointer", display: "inline-flex", gap: 6, alignItems: "center" }}><Sparkles size={15} color={T.ink} aria-hidden="true" /> {ask ? "Close" : "Ask Growth Suite"}</button>
           <AddActionButton source={pageLabel} module={mod?.id} />
         </div>
         <nav aria-label="MOS stages" style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-          {bucket.pages.map((pg) => { const on = pg.path === here; return <button key={pg.path} onClick={() => go(pg.path)} aria-current={on ? "page" : undefined} style={{ border: "none", background: on ? "#fff" : "transparent", color: on ? T.ink : "#EFEBE9", borderRadius: 8, padding: "5px 11px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>{pg.label}</button>; })}
+          {bucket.pages.map((pg) => { const on = pg.path === here; const I = STAGE_ICONS[pg.path] || ChevronRight; return <button key={pg.path} onClick={() => go(pg.path)} aria-current={on ? "page" : undefined} style={{ border: on ? "none" : "1px solid rgba(255,255,255,0.18)", background: on ? "#fff" : "rgba(255,255,255,0.06)", color: on ? T.ink : "#EFEBE9", borderRadius: 9, padding: "6px 12px", fontSize: 13, fontWeight: 700, cursor: "pointer", display: "inline-flex", gap: 7, alignItems: "center" }}><I size={16} color={on ? T.shale : "#FFCCBC"} aria-hidden="true" />{pg.label}</button>; })}
         </nav>
       </header>
       {ask && <div style={{ background: "#fff", border: `1px solid ${T.line}`, borderRadius: 12, padding: 12, marginTop: 6, boxShadow: "0 4px 12px rgba(0,0,0,0.10)" }}><AskBar path={path} mod={mod} light /></div>}
