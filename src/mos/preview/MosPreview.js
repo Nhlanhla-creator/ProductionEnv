@@ -24,6 +24,7 @@ import { SetupArea, SETUP_PATHS, SetupProvider, useSetup } from "./setup";
 import { rememberMosPage } from "./MosReturnBar";
 import { ActionsProvider, AddActionButton } from "./actions";
 import { InsightPanel } from "./insights";
+import { opModelInsight } from "./opmodelData";
 import { moduleInsight } from "./insightsByModule";
 import { StrategyProvider } from "./strategy";
 
@@ -187,7 +188,7 @@ function CompactBar({ mod, path, go, pickModule, scopes, sc, setScope, pilot, bu
       <header style={{ background: T.shale, color: "#fff", borderRadius: 12, padding: "10px 14px", display: "grid", gap: 8, boxShadow: "0 2px 6px rgba(0,0,0,0.18)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <strong style={{ fontSize: 16 }}>Growth Suite</strong>
-          <span style={{ fontSize: 12, color: "#D7CCC8" }}>{pilot || COMPANY.name} · {COMPANY.week.split(",")[0]}</span>
+          <span style={{ fontSize: 12, color: "#D7CCC8" }}>{pilot || (sc.register === "ob" || !scopes?.[0] ? COMPANY.name : scopes[0].label.replace(/: all (divisions|sites)$/, ""))} · {COMPANY.week.split(",")[0]}</span>
           <span title="This is a preview with sample data. Nothing saves yet." style={{ fontSize: 11, color: "#D7CCC8", border: "1px solid rgba(255,255,255,0.25)", borderRadius: 999, padding: "1px 8px" }}>Sample data</span>
           <span style={{ flex: 1 }} />
           {structure !== "single" && <label style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", gap: 6, alignItems: "center" }}><MapPin size={15} color="#FFCCBC" aria-hidden="true" />Where
@@ -249,7 +250,7 @@ function Shell({ access, mod, path, isSetup, go, pickModule, Page, bucket, pageL
         <div style={{ fontSize: 18, fontWeight: 800, color: T.shale }}>{moduleHome ? `${mod.label} at a glance` : `${pageLabel}${mod ? `: ${mod.label}` : ""}`}{sc.id !== "all" && <span style={{ fontSize: 12, fontWeight: 700, color: "#fff", background: sc.color, borderRadius: 999, padding: "3px 10px", marginLeft: 10, verticalAlign: "middle" }}>{sc.label}</span>}</div>
         {moduleHome && <div style={{ fontSize: 13, color: T.muted }}>This function's MOS and how it connects to the others.</div>}
       </div>}
-      {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel defaultOpen={false} key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod, sc.register && sc.register !== "ob" ? (id) => companyKpis(sc, setupCtx.fnModes, id) : null) || undefined} /></div>}
+      {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel defaultOpen={false} key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod, sc.register && sc.register !== "ob" ? (id) => companyKpis(sc, setupCtx.fnModes, id) : null) || (path === "/mos/operating-model" && !mod ? opModelInsight(sc.register) : null) || undefined} /></div>}
       {isSetup ? <SetupArea path={path} go={go} /> : <Page key={sc.id} mod={mod} go={go} />}
     </div>
     </ScopeContext.Provider>
