@@ -510,7 +510,7 @@ export const STRUCTURES = [
       { name: "Sales and shipping", type: "Stage", children: [{ name: "Port allocation", type: "Area" }] },
       { name: "Mine services", type: "Stage (support)", children: [{ name: "Engineering workshop", type: "Area" }, { name: "Water and power", type: "Area" }] },
     ] }] },
-  { id: "group", name: "Group with divisions", detail: "A group whose divisions run different businesses, each with its own sites and sector pack.", levels: ["Group", "Division", "Site", "Service", "Contract", "Equipment group", "Asset"],
+  { id: "group", name: "Group with divisions", detail: "A group whose divisions run different businesses, each with its own sites and sector pack.", levels: ["Group", "Division", "Site", "Contract", "Service", "Equipment group", "Asset"],
     tree: [{ name: "Example Group", type: "Group", children: [
       { name: "Mining services", type: "Division · mining pack", children: [{ name: "Pit 2", type: "Site" }, { name: "Pit 5", type: "Site" }] },
       { name: "Plant hire", type: "Division · plant hire pack", children: [{ name: "Witbank yard", type: "Site" }, { name: "Rustenburg yard", type: "Site" }] },

@@ -182,7 +182,7 @@ function CompanyPage({ go }) {
   const base = STRUCTURES.find((x) => x.id === structure);
   // A group's tree is built from the divisions chosen in the sector pack step.
   const groupName = divisions[0]?.name.startsWith("KELE") ? "KELE Group" : COMPANY.name;
-  const t = structure === "group" && divisions.length ? { ...base, tree: [{ name: groupName, type: "Group", children: divisions.map((d) => ({ name: d.name, type: `Division: ${SECTOR_LIBRARY[d.sector].name}`, children: d.sites.map((st) => ({ name: st, type: "Site", children: (d.sel.services || []).slice(0, 3).map((sv) => ({ name: sv.replace(/^\+ /, ""), type: "Service" })) })) })) }] } : base;
+  const t = structure === "group" && divisions.length ? { ...base, tree: [{ name: groupName, type: "Group", children: divisions.map((d) => ({ name: d.name, type: `Division: ${SECTOR_LIBRARY[d.sector].name}`, children: d.sites.map((st) => ({ name: st, type: "Site", children: (d.contracts || []).filter((c) => c.site === st).map((c) => ({ name: c.name, type: "Contract", children: c.services.map((sv) => ({ name: sv, type: "Service" })) })) })) })) }] } : base;
   const options = [...new Set(["Group", "Division", "Region", "Company", "Site", "Head office", ...pack.levels, "Contract", "Equipment group", "Asset"])];
   const setLevel = (i) => (e) => setLevels({ ...levels, [structure]: levels[structure].map((l, n) => (n === i ? e.target.value : l)) });
   return (
