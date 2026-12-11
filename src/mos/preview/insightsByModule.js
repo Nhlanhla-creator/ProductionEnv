@@ -13,7 +13,7 @@ import { SEED_IDEAS } from "./ideas";
 import { ROLE } from "./opmodel";
 import { QUADRANTS } from "./cranfield";
 
-const low = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+const low = (t) => (t && !/^[A-Z]{2}/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
 const money = (v) => (v >= 1e6 ? `R${(v / 1e6).toFixed(1)}m` : `R${Math.round(v / 1000)}k`);
 const show = (v, u) => (u === "R m" ? `R${v}m` : u === "R k" ? `R${v}k` : u === "R" ? `R${v}` : u === "%" ? `${v}%` : u ? `${v} ${u}` : `${v}`);
 let KPI_SRC = null; // set per call when the Where scope uses a different sample, such as a group
@@ -26,6 +26,27 @@ const nextSteps = (id) => (fnOf(id) ? fnOf(id).priorities.flatMap((p) => p.miles
 const pad = (list, fill) => (list.length ? list : [fill]);
 
 function stage(stageId, mod) {
+  // A company with its own sample figures gets a headline from its own KPIs, not Ocean Blue's words.
+  if (KPI_SRC) {
+    const ks = kpisOf(mod.id);
+    if (!ks.length) return null;
+    const k = ks.find(offTarget) || ks[0];
+    const r1 = (v) => Math.round(v * 10) / 10;
+    const f = ks.find(worsening) || ks[0];
+    const pk = ks.filter(offTarget)[1] || ks[1] || ks[0];
+    const head = stageId === "forecast"
+      ? `${mod.label}. Trend: ${low(f[0])} is ${show(f[2], f[1])} now and heading for ${show(r1(f[2] + slope(f) * 3), f[1])} in three months, against a target of ${show(f[3], f[1])}.`
+      : stageId === "plan"
+        ? `${mod.label}. Plan: ${low(pk[0])} has to move from ${show(pk[2], pk[1])} to ${show(pk[3], pk[1])}${offTarget(pk) ? "" : ", already reached"}.`
+        : `${mod.label}. Now: ${low(k[0])} is ${show(k[2], k[1])} against a target of ${show(k[3], k[1])}, ${offTarget(k) ? "off target" : "on target"}.`;
+    const fmtK = (x) => `${x[0]} ${show(x[2], x[1])} against a target of ${show(x[3], x[1])}`;
+    return {
+      headline: head,
+      observations: ks.slice(0, 3).map((x) => `${fmtK(x)}.`),
+      complications: pad(ks.filter(worsening).slice(0, 3).map((x) => `${x[0]} is moving the wrong way: ${show(x[5][0], x[1])} to ${show(x[2], x[1])}.`), `No ${mod.label} KPI is getting worse.`),
+      recommendations: pad(ks.filter(offTarget).slice(0, 2).map((x) => `Agree an action to bring ${low(x[0])} back to ${show(x[3], x[1])}.`), "Keep the current plan and review it at the next RAP."),
+    };
+  }
   const [value, label, status, items] = FUNCTION_STAGES[stageId][mod.id];
   const worse = kpisOf(mod.id).filter(worsening).map((k) => `${k[0]} is moving the wrong way: ${show(k[5][0], k[1])} to ${show(k[2], k[1])}.`);
   const off = kpisOf(mod.id).filter(offTarget).slice(0, 2).map((k) => `${k[0]} at ${show(k[2], k[1])} against ${show(k[3], k[1])}.`);

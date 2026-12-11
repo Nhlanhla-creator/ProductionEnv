@@ -49,7 +49,7 @@ const TENDERS = [
 // Status: ok = checked and current; unchecked = uploaded, not yet checked; expired; missing.
 const RETURNABLES = [
   ["Tax compliance status (SARS PIN)", "ok", "Checked; expires 14 Mar 2027"], ["B-BBEE certificate, level 3", "ok", "Checked; expires 30 Jun 2027"], ["CSD supplier number", "ok", "MAAA0874412"],
-  ["Company registration (CIPC)", "ok", "Checked at source"], ["COIDA letter of good standing", "expired", "Expired 30 Nov 2026: People to renew"], ["Safety file and SHE plan", "ok", "Updated Nov 2026"],
+  ["Company registration (CIPC)", "ok", "Checked at source"], ["COIDA letter of good standing", "expired", "Expired 30 Nov 2026: People to renew"], ["Safety file and SHE plan", "ok", "Reviewed Sep 2026"],
   ["Audited financials FY2026", "ok", "Signed"], ["Fleet list and age", "unchecked", "From the asset register; not yet checked"], ["Bank rating letter", "missing", "Finance to ask the bank: 5 working days"],
   ["Mine Health and Safety Act appointments", "ok", "From People"],
 ];
