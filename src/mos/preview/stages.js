@@ -5,30 +5,33 @@
 import React, { useState } from "react";
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
 import { ArrowRight, CalendarRange } from "lucide-react";
-import { T, Card, Pill, Icon, StatusDot, STATUS, Banner, tint } from "./ui";
-import { MODULES, moduleById } from "./data";
+import { T, Card, Pill, Icon, StatusDot, STATUS, Banner, tint, th, td } from "./ui";
+import { MODULES, moduleById, FUNCTION_STRATEGY, TIERS } from "./data";
+import { REPORT_KPIS, PLAN_KPIS, isPlanKpi } from "./report";
 import { legend } from "./period";
+import { SupplyForecast, ProcurementPlan, SourcingWorkspace } from "./supply";
+import { BidsAndContracts } from "./commercial";
 
 // For each stage and function: a headline number, its status and the two things that matter most.
 export const FUNCTION_STAGES = {
   forecast: {
     finance: ["R494m", "Revenue forecast, 2027", "amber", ["Cash cover dips to 4.8 weeks in February", "Fuel is up 9% since the last rate review"]],
-    commercial: ["2.31 Mt", "Client demand, 2027", "green", ["Client signals 5% more coal from Q3", "Two bids due in 2027 worth R180m a year"]],
+    commercial: ["38 months", "Order book, secured work", "green", ["Client signals 5% more coal from Q3", "Pipeline of R180m a year across two bids due in 2027"]],
     production: ["2.23 Mt", "Our volume forecast, 2027", "amber", ["February and November short of contract", "Rain season costs about 60 kt"]],
     engineering: ["350 h", "Haul truck hours short a month", "red", ["EX-02 rebuild planned for November", "Three trucks pass 25 000 hours in 2027"]],
-    supply: ["R74m", "Fuel, tyres and explosives, 2027", "amber", ["Tyre lead time now 14 weeks", "Explosives price review in April"]],
-    safety: ["1.9m", "Exposure hours, 2027", "green", ["Highwall work rises in Q2", "Two new operators per crew need induction"]],
+    supply: ["R36m", "Spend forecast, 2027", "amber", ["Diesel up 14% with the Pit 5 ramp-up", "Tyre lead time now 12 weeks: 2 items run out before delivery"]],
+    safety: ["0.8", "Recordable injury rate, 2027 target", "green", ["Exposure rises to 1.9m hours with the volume plan", "Highwall work rises in Q2; two new operators per crew need induction"]],
     people: ["+12", "People needed by June", "red", ["Six operators short for night shift", "Two artisans retire in 2027"]],
     esg: ["2.2", "kg CO2e per tonne, 2027", "amber", ["Idle-time limits would save 0.1 kg a tonne", "SLP spend of R3.2m due"]],
     legal: ["9", "Licences and contracts to renew, 2027", "amber", ["Water use licence renewal in March", "Main contract renewal talks in 2028"]],
-    it: ["2", "System changes planned, 2027", "green", ["Tablet capture at both pits in Q1", "Backup link to the site office in Q2"]],
+    it: ["99.5%", "Core system uptime planned, 2027", "green", ["Tablet capture at both pits in Q1", "Backup link to the site office in Q2"]],
   },
   plan: {
     finance: ["R40.8m", "Revenue planned, December", "amber", ["Budget 2027 to the board on 21 January", "Cost per tonne plan R37.50"]],
-    commercial: ["10", "SLAs to deliver this month", "amber", ["Monthly client meeting on 16 December", "Rate adjustment claim to prepare"]],
+    commercial: ["R180m", "Pipeline to work this quarter", "amber", ["Two bids to prepare: east pit and a second coal client", "Monthly client meeting on 16 December"]],
     production: ["196 kt", "Tonnes planned this week", "amber", ["Blasts on Tuesday and Friday", "Night shift short of two operators"]],
     engineering: ["7", "Services booked this week", "amber", ["DR-02 250-hour service not yet in the line-up", "HT-07 pump arrives Thursday"]],
-    supply: ["14", "Purchase orders to place", "red", ["Critical spares list still not agreed", "Diesel delivery every second day"]],
+    supply: ["4", "Tenders to run in 2027", "amber", ["Tyres out to tender in January, diesel in February", "Bucket teeth and hoses move from ad hoc quotes to a catalogue"]],
     safety: ["20", "Task observations planned", "green", ["Highwall inspection on Wednesday", "Toolbox talk: working near water"]],
     people: ["4", "Crews rostered, 12-hour shifts", "red", ["Two relief operators in training", "Leave peak from 18 December"]],
     esg: ["1", "Community forum this month", "green", ["Dust monitoring weekly", "B-BBEE file update due"]],
@@ -37,10 +40,10 @@ export const FUNCTION_STAGES = {
   },
   execute: {
     finance: ["R31.4m", "Invoiced month to date", "amber", ["Debtors at 45 days", "Two supplier invoices disputed"]],
-    commercial: ["9 of 10", "SLAs met this month", "amber", ["One delay claim raised this week", "Client scorecard 4.1 of 5"]],
+    commercial: ["2", "Bids closing in December", "amber", ["Pit 6 extension bid due 18 December: bank letter still missing", "Drill and blast contract renewal notice due 31 December"]],
     production: ["182 kt", "Tonnes this week, 93% of plan", "red", ["Night shift 18% fewer loads an hour", "HT-07 down 14 hours"]],
     engineering: ["86.2%", "Fleet availability", "amber", ["HT-07 hydraulic pump, second failure", "5 jobs waiting for parts"]],
-    supply: ["3", "Stock-outs this week", "red", ["Hydraulic pump not in stock", "Diesel at 62% in the main tank"]],
+    supply: ["5", "Sourcing events open", "amber", ["Tyre tender in adjudication: recommend Tyre Corp SA", "Hose quotes in; PPE quotes close 18 December"]],
     safety: ["0", "LTIs this month", "green", ["18 of 20 task observations done", "6 near misses reported"]],
     people: ["4.8%", "Absenteeism this week", "red", ["Two night-shift trucks without operators", "Six vacancies open"]],
     esg: ["41 L", "Water per tonne for dust", "green", ["Emissions at 2.3 kg a tonne", "Three community grievances open"]],
@@ -55,12 +58,78 @@ const STAGE_TEXT = {
   execute: "How each function is doing today and this week.",
 };
 
+const unitShow = (v, u) => (u === "R m" ? `R${v}m` : u === "R k" ? `R${v}k` : u === "R" ? `R${Math.round(v).toLocaleString("en-ZA")}` : u === "%" ? `${v}%` : u ? `${v} ${u}` : `${v}`);
+
+/** Forecast for one function: each KPI projected three months ahead from its last six months. */
+function FunctionOutlook({ mod }) {
+  const all = Object.values(REPORT_KPIS[mod.id]).flat();
+  const rows = all.filter((k) => isPlanKpi(mod.id, k[0]));
+  return (
+    <Card title={`${mod.label} forecast KPIs`} aside={`The ${rows.length} KPIs ${mod.label} forecasts; the other ${all.length - rows.length} are reported in Report`} accent={mod.color}>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead><tr>{["KPI", "Now", "Target", "In 3 months", "Outlook"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{rows.map(([name, unit, now, target, better, trend]) => {
+            const slope = (trend[5] - trend[0]) / 5;
+            const proj = +(now + slope * 3).toFixed(unit === "%" || now < 20 ? 1 : 0);
+            const hits = better === "up" ? proj >= target : proj <= target;
+            const moving = better === "up" ? slope > 0 : slope < 0;
+            const label = hits ? "On target by March" : moving ? "Improving, short of target" : slope === 0 ? "Flat: needs action" : "Getting worse";
+            const c = hits ? T.good : moving ? T.warn : T.bad;
+            return (
+              <tr key={name}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{name}</td><td style={td}>{unitShow(now, unit)}</td><td style={td}>{unitShow(target, unit)}</td>
+                <td style={{ ...td, fontWeight: 700, color: T.ink }}>{unitShow(proj, unit)}</td><td style={td}><Pill color={c} bg={tint(c, "1A")}>{label}</Pill></td></tr>
+            );
+          })}</tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
+/** Plan for one function: milestones due, this period's targets and the meetings where they are reviewed. */
+function FunctionPlanDue({ mod }) {
+  const fn = FUNCTION_STRATEGY.find((f) => f.module === mod.id);
+  const due = fn ? fn.priorities.flatMap((p) => p.milestones.filter(([q, , st]) => st !== "done" && (q === "Q1 2027" || q === "Q2 2027")).map(([q, t, st]) => ({ q, t, st, p: p.title }))) : [];
+  const meetings = TIERS.filter((t) => t.module === mod.id || t.module === null || (t.alsoFor || []).includes(mod.id));
+  const msc = { on_track: [T.good, "On track"], planned: [T.body, "Planned"], late: [T.bad, "Late"] };
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
+      <Card title={`${mod.label}: what is planned for the next two quarters`} aside="Milestones from its three priorities" accent={mod.color}>
+        {due.length ? due.map((d) => (
+          <div key={d.t} style={{ display: "grid", gridTemplateColumns: "70px 1fr auto", gap: 10, alignItems: "center", padding: "7px 0", borderBottom: `1px solid ${T.line}` }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: T.muted }}>{d.q}</span>
+            <div><div style={{ fontSize: 13, color: T.ink, fontWeight: 600 }}>{d.t}</div><div style={{ fontSize: 12, color: T.muted }}>For: {d.p}</div></div>
+            <Pill color={msc[d.st][0]} bg={tint(msc[d.st][0], "1A")}>{msc[d.st][1]}</Pill>
+          </div>
+        )) : <div style={{ fontSize: 13, color: T.muted }}>No milestones due. Push {mod.label}'s strategy from Strategy to plan its milestones.</div>}
+      </Card>
+      <Card title={`What ${mod.label} plans, and how far down`} aside="Its planning KPIs">
+        {PLAN_KPIS[mod.id].map(([k, levels]) => (
+          <div key={k} style={{ padding: "7px 0", borderBottom: `1px solid ${T.line}` }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: T.ink }}>{k}</div>
+            <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}>{levels.map((l) => <Pill key={l} color="#fff" bg={mod.color} style={{ fontSize: 11 }}>{l}</Pill>)}</div>
+          </div>
+        ))}
+      </Card>
+      <Card title={`Where ${mod.label}'s plan is reviewed`} aside="Its RAPs and meetings">
+        {meetings.map((t) => (
+          <div key={t.name} style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "7px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}>
+            <span style={{ color: T.ink, fontWeight: 600 }}>{t.name}</span><span style={{ color: T.muted, whiteSpace: "nowrap" }}>{t.cadence}</span>
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
+
 /** Whole company: one card per function for this stage. Function view: the function's own card, larger. */
 export function FunctionStageSummary({ stage, mod, go, path }) {
   const data = FUNCTION_STAGES[stage];
   if (mod) {
     const [value, label, status, items] = data[mod.id];
     return (
+      <>
       <Card title={`${mod.label}: ${stage === "execute" ? "today and this week" : stage === "plan" ? "the plan" : "the forecast"}`} aside={STAGE_TEXT[stage]}>
         <div style={{ display: "grid", gridTemplateColumns: "minmax(200px, 260px) minmax(0, 1fr)", gap: 16, alignItems: "center" }}>
           <div style={{ background: tint(mod.color, "14"), borderLeft: `5px solid ${mod.color}`, borderRadius: 12, padding: 16 }}>
@@ -71,6 +140,13 @@ export function FunctionStageSummary({ stage, mod, go, path }) {
           <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14, color: T.ink, lineHeight: 1.8 }}>{items.map((x) => <li key={x}>{x}</li>)}</ul>
         </div>
       </Card>
+      {stage === "forecast" && <FunctionOutlook mod={mod} />}
+      {stage === "plan" && <FunctionPlanDue mod={mod} />}
+      {stage === "forecast" && mod.id === "supply" && <SupplyForecast />}
+      {stage === "plan" && mod.id === "supply" && <ProcurementPlan />}
+      {stage === "execute" && mod.id === "supply" && <SourcingWorkspace />}
+      {stage === "execute" && mod.id === "commercial" && <BidsAndContracts />}
+      </>
     );
   }
   const off = MODULES.filter((m) => data[m.id][2] === "red").length;

@@ -23,11 +23,12 @@ import ImprovementPage from "./ideas";
 import AcademyPage from "./academy";
 import OperatingModelPage from "./opmodel";
 import { PeriodBar, usePeriod, PlanActualChart, compareLabel, legend } from "./period";
-import BaselinePage from "./baseline";
-import AtAGlance, { HealthScorecard, HealthHeatMap, BaselineDumbbell } from "./overview";
+import DiagnosticPage from "./diagnostic";
+import AtAGlance, { HealthScorecard, BaselineDumbbell, RiskMini } from "./overview";
+import { HealthOverTime } from "./healthTime";
 import { StrategyPage, StrategyExecutionPage } from "./strategy";
 import { FunctionStageSummary, ForecastHorizon } from "./stages";
-import { ReportDashboards, ExportBar } from "./report";
+import { ReportDashboards, ExportBar, FunctionKpiTargets, PlanKpiMap } from "./report";
 import DrillChart from "./drill";
 import { FundabilityPage, PassportPage } from "./readiness";
 import KpiSetupPage from "./kpiSetup";
@@ -53,13 +54,13 @@ const CHAIN = [
 ];
 const RHYTHM = [
   { label: "Forecast", to: "/mos/forecast" }, { label: "Plan", to: "/mos/plan" }, { label: "Execute", to: "/mos/execute" },
-  { label: "Review", to: "/mos/review" }, { label: "Report", to: "/mos/report" },
+  { label: "Report", to: "/mos/report" }, { label: "Review", to: "/mos/review" },
 ];
 
 function MosWheel({ go }) {
   const size = 260, c = size / 2, r = 92;
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: 280 }} role="img" aria-label="The MOS rhythm: forecast, plan, execute, review, report, repeat">
+    <svg viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: 280 }} role="img" aria-label="The MOS rhythm: forecast, plan, execute, report, review, repeat">
       <circle cx={c} cy={c} r={r} fill="none" stroke={T.line} strokeWidth="18" />
       <circle cx={c} cy={c} r={r} fill="none" stroke={T.hivis} strokeWidth="18" strokeDasharray={`${(2 * Math.PI * r) / 5 - 6} 6`} transform={`rotate(-90 ${c} ${c})`} opacity="0.95" />
       <circle cx={c} cy={c} r="54" fill={T.shale} />
@@ -80,7 +81,7 @@ function MosWheel({ go }) {
   );
 }
 
-export function Overview({ mod, go }) {
+export function Overview({ mod, go, initial }) {
   if (mod) return <ModuleOverview mod={mod} go={go} />;
   const alerts = ALERTS;
   const howItRuns = (
@@ -159,7 +160,7 @@ export function Overview({ mod, go }) {
       </Card>
     </div>
   );
-  return <AtAGlance go={go} byFunction={byFunction} howItRuns={howItRuns} />;
+  return <AtAGlance go={go} byFunction={byFunction} howItRuns={howItRuns} healthNow={<HealthPage go={go} />} initial={initial} />;
 }
 
 function Insights() {
@@ -214,7 +215,7 @@ export function HealthPage({ go }) {
             {cmp && <Pill color={T.good} bg={T.goodSoft}>+{HEALTH.score - Math.round(HEALTH.score * factor)} vs {cmp.toLowerCase()}</Pill>}
           </div>
           <Note>Coverage shows how much of the score comes from measured data rather than self-assessment. The baseline comes from the BIG diagnostic frozen on {DIAGNOSTIC.frozen}.{" "}
-            <button onClick={() => go("/mos/baseline")} style={{ border: "none", background: "none", padding: 0, color: T.brand, fontWeight: 600, cursor: "pointer", fontSize: 12, textDecoration: "underline" }}>See the baseline</button></Note>
+            <button onClick={() => go("/mos/diagnostic")} style={{ border: "none", background: "none", padding: 0, color: T.brand, fontWeight: 600, cursor: "pointer", fontSize: 12, textDecoration: "underline" }}>Open the diagnostic</button></Note>
         </Card>
         <Card title="Health by area" aside="75 and above is healthy, below 50 is at risk">
           <ResponsiveContainer width="100%" height={260}>
@@ -237,10 +238,11 @@ export function HealthPage({ go }) {
       <Card title="Health scorecard by area" aside="Baseline locked on the diagnostic date; select a row for detail">
         <HealthScorecard />
       </Card>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
-        <Card title="Health since the baseline" aside="Monthly score by area"><HealthHeatMap /></Card>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.6fr) minmax(260px, 1fr)", gap: 16, alignItems: "start" }}>
         <Card title="Baseline, now and target" aside="One line per area"><BaselineDumbbell /></Card>
+        <Card title="Risk heat map" aside="Select a cell for the risk register"><RiskMini go={go} /></Card>
       </div>
+      <HealthOverTime />
       <Card title="Health over time" aside="Score against the 75 target, with the forecast to March">
         <PlanActualChart compareName={cmp} height={220} bench="health" rows={[
           ...trend.map((t) => ({ x: t.m, plan: 75, actual: t.s, compare: cmp ? t.compare : undefined })),
@@ -532,10 +534,10 @@ export function ReportPage({ mod, go }) {
   const cmp = compareLabel(period.compare);
   let running = 0;
   const bridge = MARGIN_BRIDGE.map((s) => {
-    if (s.kind === "total") { running = s.value; return { step: s.step, base: 0, value: s.value, fill: T.shale }; }
+    if (s.kind === "total") { running = s.value; return { step: s.step, base: 0, value: s.value, tone: T.shale }; }
     const base = s.value < 0 ? running + s.value : running;
     running += s.value;
-    return { step: s.step, base, value: Math.abs(s.value), fill: s.value < 0 ? T.bad : T.good };
+    return { step: s.step, base, value: Math.abs(s.value), tone: s.value < 0 ? T.bad : T.good };
   });
   const totalHours = DOWNTIME_PARETO.reduce((n, d) => n + d.hours, 0);
   let cum = 0;
@@ -584,8 +586,8 @@ export function ReportPage({ mod, go }) {
               <CartesianGrid vertical={false} stroke={T.line} />
               <XAxis dataKey="step" {...axis} interval={0} angle={-30} textAnchor="end" height={50} /><YAxis domain={[0, 18]} {...axis} />
               <Tooltip {...chartTip} formatter={(v, n) => (n === "base" ? null : [`${v} pts`, "Change"])} />
-              <Bar dataKey="base" stackId="b" fill="transparent" />
-              <Bar dataKey="value" stackId="b" radius={[4, 4, 0, 0]} barSize={34}>{bridge.map((b) => <Cell key={b.step} fill={b.fill} />)}</Bar>
+              <Bar dataKey="base" stackId="b" fill="transparent" isAnimationActive={false} />
+              <Bar dataKey="value" stackId="b" radius={[4, 4, 0, 0]} barSize={34}>{bridge.map((b) => <Cell key={b.step} fill={b.tone} />)}</Bar>
             </BarChart>
           </ResponsiveContainer>
         </Card>
@@ -600,12 +602,14 @@ export function ReportPage({ mod, go }) {
 
 // ─── Academy ──────────────────────────────────────────────────────────────────
 
-function KpisPage({ go }) {
+function KpisPage({ go, mod }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <KpiSetupPage go={go} />
-      <Banner title="Benchmarks on your KPIs" sub="OEM figures come from the asset register; your bests are calculated from history; market figures from peers" icon="gauge" />
-      <BenchmarksPage />
+      <PlanKpiMap mod={mod} />
+      {mod && <FunctionKpiTargets key={mod.id} mod={mod} />}
+      <KpiSetupPage key={mod ? mod.id : "all"} go={go} mod={mod} />
+      <Banner title={mod ? `Benchmarks on ${mod.label} KPIs` : "Benchmarks on your KPIs"} sub="OEM figures come from the asset register; your bests are calculated from history; market figures from peers" icon="gauge" />
+      <BenchmarksPage mod={mod} />
     </div>
   );
 }
@@ -615,8 +619,9 @@ export const PAGES = {
   "/mos/strategy": StrategyPage,
   "/mos/operating-model": OperatingModelPage,
   "/mos/strategy-execution": StrategyExecutionPage,
-  "/mos/baseline": BaselinePage,
-  "/mos/health": HealthPage,
+  "/mos/diagnostic": DiagnosticPage,
+  "/mos/baseline": DiagnosticPage,
+  "/mos/health": (props) => <Overview {...props} initial="health" />,
   "/mos/fundability": FundabilityPage,
   "/mos/passport": PassportPage,
   "/mos/risk": RiskPage,

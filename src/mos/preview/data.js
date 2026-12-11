@@ -43,8 +43,7 @@ export const BUCKETS = [
   { id: "overview", label: "Overview", question: "Where do we stand against our baseline, our strategy and our risks?", icon: "grid",
     pages: [
       { path: "/mos", label: "At a glance" },
-      { path: "/mos/baseline", label: "Baseline" },
-      { path: "/mos/health", label: "Health now" },
+      { path: "/mos/diagnostic", label: "Diagnostic" },
       { path: "/mos/fundability", label: "Fundability" },
       { path: "/mos/passport", label: "Supplier passport" },
       { path: "/mos/risk", label: "Risk" },
@@ -61,8 +60,8 @@ export const BUCKETS = [
       { path: "/mos/forecast", label: "Forecast" },
       { path: "/mos/plan", label: "Plan" },
       { path: "/mos/execute", label: "Execute" },
-      { path: "/mos/review", label: "Review and actions" },
       { path: "/mos/report", label: "Report" },
+      { path: "/mos/review", label: "Review and actions" },
     ] },
   { id: "improvement", label: "Continuous improvement", question: "How do we keep getting better?", icon: "trending",
     pages: [{ path: "/mos/improvement", label: "Continuous improvement" }] },
@@ -70,7 +69,7 @@ export const BUCKETS = [
     pages: [{ path: "/mos/academy", label: "Academy" }] },
 ];
 // Old addresses that now live inside another page. bucketOfPath also finds Setup (defined further down).
-export const PAGE_ALIAS = { "/mos/actions": "/mos/review", "/mos/meetings": "/mos/review", "/mos/setup/kpis": "/mos/kpis", "/mos/setup/meetings": "/mos/review", "/mos/setup/benchmarks": "/mos/kpis" };
+export const PAGE_ALIAS = { "/mos/baseline": "/mos/diagnostic", "/mos/health": "/mos", "/mos/actions": "/mos/review", "/mos/meetings": "/mos/review", "/mos/setup/kpis": "/mos/kpis", "/mos/setup/meetings": "/mos/review", "/mos/setup/benchmarks": "/mos/kpis" };
 export const bucketOfPath = (path) => { const p = PAGE_ALIAS[path] || path; return [...BUCKETS, SETUP].find((b) => b.pages.some((x) => x.path === p)) || null; };
 
 // ─── Strategy ─────────────────────────────────────────────────────────────────
@@ -520,12 +519,13 @@ export const STRUCTURES = [
     ] }] },
 ];
 // Places the "where" selector offers for Ocean Blue (multi-site).
+// Each site or contract has its own colour so it is obvious when you are not looking at the whole company.
 export const SCOPES = [
-  { id: "all", label: "Ocean Blue: all sites", path: [] },
-  { id: "pit2", label: "Pit 2, Mpumalanga", path: ["Pit 2, Mpumalanga"] },
-  { id: "pit2-lh", label: "Pit 2: Inyanga load and haul", path: ["Pit 2, Mpumalanga", "Inyanga Coal: load and haul"] },
-  { id: "pit2-db", label: "Pit 2: Inyanga drill and blast", path: ["Pit 2, Mpumalanga", "Inyanga Coal: drill and blast"] },
-  { id: "pit5", label: "Pit 5, Limpopo", path: ["Pit 5, Limpopo"] },
+  { id: "all", label: "Ocean Blue: all sites", path: [], color: "#5D4037" },
+  { id: "pit2", label: "Pit 2, Mpumalanga", path: ["Pit 2, Mpumalanga"], color: "#2A8077" },
+  { id: "pit2-lh", label: "Pit 2: Inyanga load and haul", path: ["Pit 2, Mpumalanga", "Inyanga Coal: load and haul"], color: "#1D5F8A" },
+  { id: "pit2-db", label: "Pit 2: Inyanga drill and blast", path: ["Pit 2, Mpumalanga", "Inyanga Coal: drill and blast"], color: "#5F8A3A" },
+  { id: "pit5", label: "Pit 5, Limpopo", path: ["Pit 5, Limpopo"], color: "#B0683A" },
 ];
 
 // ─── Asset models: OEM data and benchmarks ────────────────────────────────────

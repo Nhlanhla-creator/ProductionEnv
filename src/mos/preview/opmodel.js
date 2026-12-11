@@ -328,11 +328,35 @@ function Checklist({ setView, go }) {
   );
 }
 
-export default function OperatingModelPage({ go }) {
-  const [view, setView] = useState("canvas");
+// Each function's part in the business model, and the views that matter most to it.
+export const ROLE = {
+  finance: ["How we earn, what it costs and the profit formula: rates, cost structure, cash cycle and break-even.", ["revenue", "cost", "check"]],
+  commercial: ["Who we serve, what we promise and how we win and keep work, against the competition.", ["customers", "revenue", "check"]],
+  production: ["The value chain: turning the plan into tonnes moved, safely, shift after shift.", ["chain", "structure", "canvas"]],
+  engineering: ["The key resources: the fleet and workshop that make the value chain possible.", ["assets", "chain", "partners"]],
+  supply: ["Key partners and suppliers: fuel, tyres, parts and explosives on site at the right cost.", ["partners", "cost", "chain"]],
+  safety: ["The licence to keep operating: safe work is part of what we promise every client.", ["customers", "partners", "chain"]],
+  people: ["The organisation and capabilities: the people, roles and skills the model depends on.", ["org", "partners", "canvas"]],
+  esg: ["Licence to operate: communities, environment and transformation that keep the model viable.", ["partners", "customers", "check"]],
+  legal: ["Contracts, permits and regulation: the rules the model runs within.", ["customers", "partners", "check"]],
+  it: ["Information and systems: the data the whole model runs on.", ["assets", "chain", "check"]],
+};
+
+export default function OperatingModelPage({ go, mod }) {
+  const [view, setView] = useState(mod ? ROLE[mod.id][1][0] : "canvas");
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Strategy & Execution: Operating Model", "/Strategy"], ["Business model canvas", "/Strategy"], ["Operating structure", "/digital-twin/setup/guide"], ["Asset setup", "/digital-twin/setup/asset-setup"], ["Financial Performance", "/FinancialPerformance"]]} />
+      {mod && (
+        <section style={{ background: `linear-gradient(110deg, ${mod.color}22, #fff 70%)`, border: `1px solid ${T.line}`, borderLeft: `6px solid ${mod.color}`, borderRadius: 14, padding: "14px 18px", display: "grid", gap: 8 }}>
+          <div style={{ fontSize: 15, fontWeight: 800, color: T.ink }}>{mod.label}'s part in the business model</div>
+          <div style={{ fontSize: 13, color: T.body }}>{ROLE[mod.id][0]}</div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <span style={{ fontSize: 12, color: T.muted, alignSelf: "center" }}>Most relevant:</span>
+            {ROLE[mod.id][1].map((id) => <button key={id} onClick={() => setView(id)} style={{ border: `1px solid ${mod.color}`, background: view === id ? mod.color : "#fff", color: view === id ? "#fff" : T.ink, borderRadius: 999, padding: "4px 11px", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>{VIEWS.find((v) => v.id === id).label}</button>)}
+          </div>
+        </section>
+      )}
       <ViewSwitch views={VIEWS} active={view} onPick={setView} />
       {view === "canvas" && <Canvas />}
       {view === "revenue" && <Revenue />}

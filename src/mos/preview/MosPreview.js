@@ -21,12 +21,13 @@ import { SetupArea, SETUP_PATHS, SetupProvider, useSetup } from "./setup";
 import { rememberMosPage } from "./MosReturnBar";
 import { ActionsProvider, AddActionButton } from "./actions";
 import { InsightPanel } from "./insights";
+import { moduleInsight } from "./insightsByModule";
 import { StrategyProvider } from "./strategy";
 
 // Example questions follow the page and the function in view, so people can see where they are.
 const ASK = {
   "/mos": ["What has changed most since the baseline?", "Which function is furthest behind its goals?", "What should the board focus on this month?"],
-  "/mos/baseline": ["Which baseline gaps have we closed so far?", "Where is our BIG Score evidence weakest?", "What would move us from V1 to V2 verification?"],
+  "/mos/diagnostic": ["What went wrong in Engineering, and what do we do?", "Which findings are still in draft?", "Where is our BIG Score evidence weakest?"],
   "/mos/health": ["Why is fleet health still below 75?", "Which areas fell since last quarter?", "How do we compare with other contract miners?"],
   "/mos/fundability": ["Which funding can we get today, and how much?", "What stops us getting a bank loan?", "What would make us ready for equity?"],
   "/mos/passport": ["Which passport documents expire next?", "What do we need to supply a mining major?", "Which items are only self-declared?"],
@@ -77,10 +78,10 @@ function AskBar({ path, mod }) {
           style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#fff", fontSize: 14 }} />
         <button type="submit" aria-label="Ask" style={{ border: "none", background: T.hivis, color: T.ink, borderRadius: 8, padding: "5px 10px", cursor: "pointer", display: "inline-flex" }}><Search size={15} aria-hidden="true" /></button>
       </form>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
-        <span style={{ fontSize: 12, color: "#BCAAA4", alignSelf: "center" }}>Try:</span>
+      <div style={{ display: "flex", flexWrap: "nowrap", gap: 6, marginTop: 8, overflowX: "auto", scrollbarWidth: "none", width: "max-content", maxWidth: "calc(100vw - 120px)" }}>
+        <span style={{ fontSize: 12, color: "#A1887F", alignSelf: "center", flexShrink: 0 }}>Try</span>
         {examples.map((x) => (
-          <button key={x} type="button" onClick={() => { setQ(x); setShown(true); }} style={{ border: "1px solid rgba(255,255,255,0.22)", background: "rgba(255,255,255,0.06)", color: "#EFEBE9", borderRadius: 999, padding: "4px 10px", fontSize: 12, cursor: "pointer" }}>{x}</button>
+          <button key={x} type="button" onClick={() => { setQ(x); setShown(true); }} style={{ flexShrink: 0, whiteSpace: "nowrap", border: "none", background: "transparent", color: "#D7CCC8", borderRadius: 999, padding: "3px 8px", fontSize: 12, cursor: "pointer", textDecoration: "underline", textDecorationColor: "rgba(215,204,200,0.35)", textUnderlineOffset: 3 }}>{x}</button>
         ))}
       </div>
       {shown && (
@@ -97,35 +98,42 @@ function Header({ pilot, mod, pickModule, path, scope, setScope }) {
   const { structure } = useSetup();
   return (
     <header style={{ position: "relative", overflow: "hidden", borderRadius: 16, background: `linear-gradient(135deg, ${T.shale} 0%, ${T.shale2} 100%)`, color: "#fff", padding: "22px 24px 18px", marginBottom: 14 }}>
-      <div style={{ position: "absolute", right: 0, bottom: 0, width: "46%", maxWidth: 520, opacity: 0.5, pointerEvents: "none" }}><PitIllustration /></div>
+      <div style={{ position: "absolute", right: 0, top: 30, width: "40%", maxWidth: 460, opacity: 0.35, pointerEvents: "none" }}><PitIllustration /></div>
       <div style={{ position: "relative", display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <span style={{ width: 38, height: 38, borderRadius: 10, background: T.hivis, display: "grid", placeItems: "center" }}><Icon name="gauge" size={21} color={T.ink} /></span>
             <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: -0.4 }}>Growth Suite</h1>
           </div>
-          <div style={{ fontSize: 14, color: "#E0E0E0", marginTop: 8 }}>{pilot || COMPANY.name}, {COMPANY.site}</div>
-          <div style={{ fontSize: 12, color: "#BDBDBD", marginTop: 2 }}>{COMPANY.week}. {COMPANY.shifts}.</div>
+          <div style={{ fontSize: 15, fontWeight: 600, color: "#EFEBE9", marginTop: 10 }}>{pilot || COMPANY.name}, {COMPANY.site}</div>
+          <div style={{ fontSize: 12, color: "#A1887F", marginTop: 3 }}>{COMPANY.week}. {COMPANY.shifts}.</div>
         </div>
-        <div style={{ fontSize: 12, color: T.ink, background: T.hivis, borderRadius: 999, padding: "5px 12px", fontWeight: 700, alignSelf: "flex-start" }}>
+        <div style={{ fontSize: 11, color: "#D7CCC8", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 999, padding: "4px 10px", fontWeight: 600, alignSelf: "flex-start" }}>
           Preview with sample data. Nothing saves yet.
         </div>
       </div>
       <AskBar key={path + (mod ? mod.id : "")} path={path} mod={mod} />
-      {structure !== "single" && (
-        <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 8, marginTop: 16 }}>
-          <label htmlFor="mos-where" style={{ fontSize: 12, fontWeight: 700, color: "#D7CCC8" }}>Where</label>
-          <select id="mos-where" value={scope} onChange={(e) => setScope(e.target.value)} style={{ background: "rgba(255,255,255,0.12)", color: "#fff", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 9, padding: "6px 10px", fontSize: 13, fontWeight: 600 }}>
-            {SCOPES.map((x) => <option key={x.id} value={x.id} style={{ color: T.ink }}>{x.label}</option>)}
-          </select>
-          <span style={{ fontSize: 12, color: "#D7CCC8" }}>Who</span>
+      <div style={{ position: "relative", margin: "20px -24px -18px", padding: "14px 24px 16px", background: "rgba(0,0,0,0.24)", borderTop: "1px solid rgba(255,255,255,0.08)", display: "grid", gap: 12 }}>
+        {structure !== "single" && (
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <label htmlFor="mos-where" style={{ fontSize: 12, fontWeight: 600, color: "#A1887F", width: 64 }}>Site</label>
+            <select id="mos-where" value={scope} onChange={(e) => setScope(e.target.value)} style={{ background: scope === "all" ? "rgba(255,255,255,0.1)" : SCOPES.find((x) => x.id === scope).color, color: "#fff", border: `1px solid ${scope === "all" ? "rgba(255,255,255,0.25)" : "#fff"}`, borderRadius: 9, padding: "6px 10px", fontSize: 13, fontWeight: 700 }}>
+              {SCOPES.map((x) => <option key={x.id} value={x.id} style={{ color: "#fff", background: x.color, fontWeight: 700 }}>{x.label}</option>)}
+            </select>
+            <span style={{ display: "flex", gap: 5 }} aria-label="Site colours">
+              {SCOPES.map((x) => <button key={x.id} title={x.label} aria-label={`Show ${x.label}`} onClick={() => setScope(x.id)} style={{ width: 16, height: 16, borderRadius: 8, background: x.color, border: scope === x.id ? "2px solid #fff" : "2px solid rgba(255,255,255,0.2)", cursor: "pointer", padding: 0 }} />)}
+            </span>
+          </div>
+        )}
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: "#A1887F", width: 64, flexShrink: 0 }}>Function</span>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} role="tablist" aria-label="Function">
+            <ViewChip active={!mod} onClick={() => pickModule(null)} label="Whole company" iconEl={<LayoutGrid size={14} aria-hidden="true" />} />
+            {MODULES.map((m) => (
+              <ViewChip key={m.id} active={mod?.id === m.id} onClick={() => pickModule(m.id)} label={m.short || m.label} iconEl={<Icon name={m.icon} size={14} />} dot={m.color} />
+            ))}
+          </div>
         </div>
-      )}
-      <div style={{ position: "relative", display: "flex", gap: 6, flexWrap: "wrap", marginTop: structure !== "single" ? 8 : 16 }} role="tablist" aria-label="View">
-        <ViewChip active={!mod} onClick={() => pickModule(null)} label="Whole company" iconEl={<LayoutGrid size={14} aria-hidden="true" />} />
-        {MODULES.map((m) => (
-          <ViewChip key={m.id} active={mod?.id === m.id} onClick={() => pickModule(m.id)} label={m.short || m.label} iconEl={<Icon name={m.icon} size={14} />} dot={m.color} />
-        ))}
       </div>
     </header>
   );
@@ -245,18 +253,26 @@ export default function MosPreview() {
     <StrategyProvider>
     <SetupProvider>
     <ScopeContext.Provider value={SCOPES.find((x) => x.id === scope)}>
-    <div style={{ ...frame, padding: 14 }}>
+    <div style={{ ...frame, padding: 14, boxShadow: !isSetup && scope !== "all" ? `inset 0 0 0 3px ${SCOPES.find((x) => x.id === scope).color}` : frame.boxShadow }}>
       <Header pilot={access.pilot} mod={mod} pickModule={pickModule} path={path} scope={scope} setScope={setScope} />
+      {!isSetup && scope !== "all" && (() => { const sc = SCOPES.find((x) => x.id === scope); return (
+        <div role="status" style={{ display: "flex", alignItems: "center", gap: 10, background: sc.color, color: "#fff", borderRadius: 10, padding: "8px 14px", margin: "10px 0 0", fontSize: 13 }}>
+          <span style={{ width: 10, height: 10, borderRadius: 5, background: "#fff" }} aria-hidden="true" />
+          <span>You are looking at <strong>{sc.label}</strong>. Numbers are for this site only.</span>
+          <span style={{ flex: 1 }} />
+          <button onClick={() => setScope("all")} style={{ background: "rgba(255,255,255,0.18)", color: "#fff", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Back to all sites</button>
+        </div>
+      ); })()}
       <BucketBar path={path} go={go} />
       <div style={{ margin: "4px 2px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
         <div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: T.shale }}>{moduleHome ? `${mod.label} at a glance` : `${bucket.label}${mod && !isSetup ? `: ${mod.label}` : ""}`}{!isSetup && scope !== "all" && <span style={{ fontSize: 14, fontWeight: 600, color: T.muted }}> · {SCOPES.find((x) => x.id === scope).label}</span>}</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: T.shale }}>{moduleHome ? `${mod.label} at a glance` : `${bucket.label}${mod && !isSetup ? `: ${mod.label}` : ""}`}{!isSetup && scope !== "all" && <span style={{ fontSize: 13, fontWeight: 700, color: "#fff", background: SCOPES.find((x) => x.id === scope).color, borderRadius: 999, padding: "3px 10px", marginLeft: 10, verticalAlign: "middle" }}>{SCOPES.find((x) => x.id === scope).label}</span>}</div>
           <div style={{ fontSize: 13, color: T.muted }}>{moduleHome ? "This function's MOS and how it connects to the others." : bucket.question}</div>
         </div>
         {!isSetup && <AddActionButton source={pageLabel} module={mod?.id} />}
       </div>
       {!isSetup && <PageTabs path={path} go={go} />}
-      {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel path={PAGE_ALIAS[path] || path} /></div>}
+      {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod) || undefined} /></div>}
       {isSetup ? <SetupArea path={path} go={go} /> : <Page mod={mod} go={go} />}
     </div>
     </ScopeContext.Provider>

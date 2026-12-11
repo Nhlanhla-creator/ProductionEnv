@@ -197,10 +197,10 @@ const KPI_VIEWS = [
   { id: "balance", label: "4. Balance check" },
 ];
 
-export default function KpiSetupPage({ go }) {
+export default function KpiSetupPage({ go, mod }) {
   const [view, setView] = useState("suggested");
-  const [suggested, setSuggested] = useState(SUGGESTED_KPIS);
-  const [own, setOwn] = useState(OWN_KPIS);
+  const [suggested, setSuggested] = useState(() => (mod ? SUGGESTED_KPIS.filter((k) => k.module === mod.id) : SUGGESTED_KPIS));
+  const [own, setOwn] = useState(() => (mod ? OWN_KPIS.filter((k) => k.module === mod.id) : OWN_KPIS));
   const onCount = suggested.filter((k) => k.on).length;
   return (
     <div style={{ display: "grid", gap: 16 }}>

@@ -31,7 +31,7 @@ export const INSIGHTS = {
     complications: ["Stock-outs and turnover both feed the tonnes problem, so fixing tonnes alone will not hold."],
     recommendations: ["Raise actions for each red KPI from this page.", "Review this cascade at the monthly executive RAP."],
   },
-  "/mos/baseline": {
+  "/mos/diagnostic": {
     headline: "The diagnostic found a credible business losing margin to fleet failures and unclaimed delays.",
     observations: ["BIG Score 64: legitimacy (82) is strong, governance (52) is weakest.", "Performance IQ was 61 at baseline and is 72 now.", "Margin has closed 57% of its gap to target since July; staff turnover only 50%."],
     complications: ["Most BIG Score evidence is at V0 or V1, so funders will discount it until it is verified.", "Truck failures sit behind both the tonnes gap and the cost gap, so fixing them pays twice."],
@@ -50,10 +50,10 @@ export const INSIGHTS = {
     recommendations: ["Close the two disputed invoices to open invoice discounting and bring debtors days down.", "Make the second client the lead priority: it lifts debt and equity together.", "Scope V2 verification of governance before approaching equity investors."],
   },
   "/mos/passport": {
-    headline: "Nearly supply-chain ready: one expired document is the only blocker for a registered vendor.",
-    observations: ["Registration, tax and B-BBEE are current and mostly source-verified (V2).", "The COIDA letter of good standing expired on 30 November.", "ISO 45001 and ISO 9001 are missing for major buyers."],
-    complications: ["An expired COIDA letter can stop payments under the current contract.", "Public liability insurance and tax status expire in the next 100 days."],
-    recommendations: ["Renew the COIDA letter this week.", "Start ISO 45001 using the existing safety file; it doubles as MHSA evidence.", "Ask Inyanga Coal for a second written reference."],
+    headline: "Nearly ready for corporates and other SMEs; government tenders need three more documents.",
+    observations: ["Corporate: registration, tax and B-BBEE are source-verified (V2); ISO systems are missing for majors.", "SMEs on BIG: a 4.3 of 5 supplier rating from 11 jobs, but we pay our own suppliers late.", "Government: CSD, tax PIN and a Level 3 certificate are in place."],
+    complications: ["The expired COIDA letter blocks both corporate and government work.", "Construction tenders in the growth plan need a CIDB grading we do not have."],
+    recommendations: ["Renew the COIDA letter this week.", "Get the municipal rates clearance and sign the SBD 4 declarations.", "Start the CIDB application before bidding for earthworks."],
   },
   "/mos/risk": {
     headline: "The biggest risks sit outside the pit: coal demand and finance costs.",
@@ -104,10 +104,10 @@ export const INSIGHTS = {
     recommendations: ["Every action is reviewed at the owner's next RAP.", "Close only with evidence checked by someone else."],
   },
   "/mos/improvement": {
-    headline: "R8.1m of value is in the pipeline, but most of it is still waiting at assessment.",
-    observations: ["One idea is proven, worth R410k a year.", "The R6.2m growth idea is still being assessed."],
-    complications: ["Ideas stall between assessed and trial because nobody owns the trial."],
-    recommendations: ["Give every idea in trial a named owner and an end date.", "Track benefits monthly against a baseline, signed off by Finance."],
+    headline: "R15.7m is in the pipeline: most of it is two strategic growth bets, and the must-dos need resourcing first.",
+    observations: ["Strategic: R11m in two growth projects (east pit bid, second client).", "Key operational: five must-dos, led by the HT-07 rebuild, tablet capture and the water use licence.", "Efficiency: five quick wins worth R1.3m a year; the hot-seat change is locked in."],
+    complications: ["Most value sits at Idea and Evaluation, so little is cash flowing yet.", "The two growth projects need the same commercial team and leased trucks."],
+    recommendations: ["Resource the key operational projects first: we cannot do business without them.", "Pick one strategic bet for 2027 and prove payload monitoring small before scaling.", "Run the prioritisation session with the Cranfield grid before the January board."],
   },
   "/mos/academy": {
     headline: "Your team has access to every BIG course; start with the MOS basics.",
