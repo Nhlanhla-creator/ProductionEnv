@@ -2,7 +2,7 @@
  * MOS ERP preview pages. Each page takes { mod, go }: mod is the module being viewed
  * (null for the whole company), go navigates within the preview.
  */
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, ComposedChart, Line,
   Legend,
@@ -24,8 +24,10 @@ import AcademyPage from "./academy";
 import OperatingModelPage from "./opmodel";
 import { PeriodBar, usePeriod, PlanActualChart, compareLabel } from "./period";
 import DiagnosticPage from "./diagnostic";
-import AtAGlance, { HealthScorecard, RiskMini } from "./overview";
+import AtAGlance, { HealthScorecard } from "./overview";
 import { HealthOverTime } from "./healthTime";
+import { ScopeContext } from "./drill";
+import { keleHealth } from "./kele";
 import { ExecuteWorkspace } from "./execute";
 import { StrategyPage, StrategyExecutionPage } from "./strategy";
 import { FunctionStageSummary, ForecastHorizon } from "./stages";
@@ -194,21 +196,24 @@ function Insights() {
 // ─── Health and risk bucket ───────────────────────────────────────────────────
 export function HealthPage({ go }) {
   const [area, setArea] = useState(null);
-  const hc = area ? HEALTH_CATS.find((c) => c.area === area) : null;
-  const score = hc ? hc.now : HEALTH.score, base = hc ? hc.base : HEALTH.baseline;
-  const areas = HEALTH_CATS.filter((c) => c.now != null);
+  const sc = useContext(ScopeContext);
+  const kh = sc?.register === "kele" ? keleHealth(sc, HEALTH_CATS) : null;
+  const CATS = kh ? kh.cats : HEALTH_CATS;
+  const hc = area ? CATS.find((c) => c.area === area) : null;
+  const score = hc ? hc.now : kh ? kh.score : HEALTH.score, base = hc ? hc.base : kh ? kh.baseline : HEALTH.baseline;
+  const areas = CATS.filter((c) => c.now != null);
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Overall Company Health", "/overall-company-health"]]} />
       <div role="tablist" aria-label="Health for" style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
         <span style={{ fontSize: 12, fontWeight: 700, color: T.muted, marginRight: 4 }}>Show health for</span>
         {[null, ...areas.map((c) => c.area)].map((a) => {
-          const m = a ? moduleById(HEALTH_CATS.find((c) => c.area === a).module) : null; const on = area === a;
+          const m = a ? moduleById(CATS.find((c) => c.area === a).module) : null; const on = area === a;
           return <button key={a || "all"} role="tab" aria-selected={on} onClick={() => setArea(a)} style={{ border: `1px solid ${on ? (m ? m.color : T.shale) : T.line}`, background: on ? (m ? m.color : T.shale) : "#fff", color: on ? "#fff" : T.ink, borderRadius: 999, padding: "5px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{a || "Whole company"}</button>;
         })}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(250px, 0.8fr) minmax(0, 2.2fr)", gap: 16, alignItems: "stretch" }}>
-        <Card title={hc ? `${hc.area} health` : "Company health"}>
+        <Card title={hc ? `${hc.area} health` : kh ? `${sc.id === "all" ? "KELE Group" : sc.label} health` : "Company health"}>
           <div style={{ display: "grid", placeItems: "center" }}><ScoreGauge score={score} baseline={base} /></div>
           <div style={{ display: "flex", justifyContent: "center", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
             <Pill color={score >= 75 ? T.good : T.warn} bg={score >= 75 ? T.goodSoft : T.warnSoft}>{score >= 75 ? "Healthy" : score >= 50 ? "Watch" : "At risk"}</Pill>
@@ -218,12 +223,11 @@ export function HealthPage({ go }) {
           <Note>{hc ? hc.why : <>The baseline comes from the BIG diagnostic frozen on {DIAGNOSTIC.frozen}. Coverage shows how much of the score is measured rather than self-assessed.</>}{" "}
             <button onClick={() => go("/mos/diagnostic", hc ? hc.module : undefined)} style={{ border: "none", background: "none", padding: 0, color: T.brand, fontWeight: 600, cursor: "pointer", fontSize: 12, textDecoration: "underline" }}>Open the diagnostic</button></Note>
         </Card>
-        <HealthOverTime key={area || "all"} breakdown={false} compact area={area} />
+        <HealthOverTime key={area || "all"} breakdown={false} compact area={area} offset={kh ? (hc ? hc.now - (HEALTH_CATS.find((c) => c.area === area)?.now ?? hc.now) : kh.score - HEALTH.score) : 0} />
       </div>
       <Card title="Health by department, with risk" aside="Hollow circle: baseline. Filled: now. Green ring: target. Select a row for detail; it also filters the charts above.">
-        <HealthScorecard compact onPick={setArea} picked={area} />
+        <HealthScorecard compact onPick={setArea} picked={area} cats={kh ? kh.cats : undefined} />
       </Card>
-      <Card title="Risk heat map" aside="Select a cell for the risk register"><RiskMini go={go} /></Card>
     </div>
   );
 }

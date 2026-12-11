@@ -32,7 +32,7 @@ const avgOf = (series, idx) => Math.round(idx.reduce((n, i) => n + series[i], 0)
 const band = (v) => (v >= 75 ? ["#CFE8DA", "#1E5A40", T.good] : v >= 65 ? ["#FBE3C2", "#7A4A00", "#C98A1B"] : v >= 50 ? ["#F6CBA3", "#7A3B00", T.warn] : ["#F3C0BA", "#7F1D16", T.bad]);
 const sel = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "5px 8px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink };
 
-export function HealthOverTime({ breakdown = true, extra = null, area = null, compact = false }) {
+export function HealthOverTime({ breakdown = true, extra = null, area = null, compact = false, offset = 0 }) {
   const [grain, setGrain] = useState("month");
   const groups = useMemo(() => bucket(grain), [grain]);
   const preset = (g, which) => {
@@ -45,7 +45,7 @@ export function HealthOverTime({ breakdown = true, extra = null, area = null, co
   const pickGrain = (g) => { setGrain(g); setRange(preset(g, g === "month" ? "baseline" : "all")); };
   const [from, to] = range;
   const shown = groups.slice(from, to + 1);
-  const series = area && AREAS[area] ? AREAS[area] : COMPANY;
+  const series = (area && AREAS[area] ? AREAS[area] : COMPANY).map((v) => v + offset);
   const co = shown.map((g) => ({ key: g.key, v: avgOf(series, g.idx), base: g.idx.includes(BASE_I), pre: g.idx[g.idx.length - 1] < BASE_I }));
   const first = co[0]?.v ?? 0, last = co[co.length - 1]?.v ?? 0;
 

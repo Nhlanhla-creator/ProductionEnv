@@ -4,14 +4,15 @@
  */
 import React, { createContext, useContext, useState } from "react";
 import { CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download, PenLine, MapPin } from "lucide-react";
-import { T, Card, Grid, Pill, ModuleTag, Progress, BuildsOn, th, td } from "./ui";
+import { T, Card, Grid, Pill, ModuleTag, Progress, BuildsOn, th, td, tint } from "./ui";
 import {
-  SETUP, SETUP_STEPS, COMPANY, SITES, CONTRACT, DOWNTIME_CODES, ASSETS, SHIFT_PATTERN, ROLES,
+  SETUP, SETUP_STEPS, COMPANY, MODULES, SITES, CONTRACT, DOWNTIME_CODES, ASSETS, SHIFT_PATTERN, ROLES,
   MEETING_SETUP, SEVEN_PS, moduleById, BENCHMARKS, BENCHMARK_TYPES, benchName, BENCHMARK_SOURCES, KPIS,
   SECTOR_PACKS, STRUCTURES, ASSET_MODELS,
 } from "./data";
 import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
-import { SectorSetup, LegalAppointments, OCEAN_BLUE, KELE, SECTOR_LIBRARY } from "./sectorSetup";
+import { SectorSetup, LegalAppointments, OCEAN_BLUE, KELE, WASHBAY, SHUTDOWNS, FUELSERV, SITESERV, SECTOR_LIBRARY, DIV_COLORS, SITE_INFO } from "./sectorSetup";
+import { INTERCO, KELE_DIVS } from "./kele";
 
 
 const Table = ({ children }) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse" }}>{children}</table></div>;
@@ -34,15 +35,90 @@ const STEP_STATUS = {
 
 // Setup choices shared by every setup page (and the header's "where" selector).
 const SetupContext = createContext(null);
+// Which functions a group runs once for everyone, and which each division runs itself.
+const FN_DEFAULT = { finance: "shared", people: "shared", it: "shared", legal: "shared", esg: "shared", supply: "shared", commercial: "division", production: "division", engineering: "division", safety: "division" };
+// KELE: E&C and Logistics have no production team of their own in the mining sense; Logistics has no engineering workshop (maintenance is outsourced).
+const KELE_APPLIES = { production: { k3: false }, engineering: { k4: false } };
+
+function IntercoCard() {
+  const { divisions } = useSetup();
+  const [rows, setRows] = useState(INTERCO);
+  const [d, setD] = useState({ from: "", to: "", what: "", v: "" });
+  if (divisions.length < 2) return null;
+  const name = (id) => (KELE_DIVS[id] ? KELE_DIVS[id].name : divisions.find((x) => x.id === id)?.name || id);
+  const fld = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink };
+  return (
+    <Card title="Work between divisions" aside="Left out of group totals so nothing is counted twice">
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead><tr>{["Done by", "For", "What", "A month"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{rows.map(([f, t, w, v], i) => <tr key={i}><td style={{ ...td, fontWeight: 700, color: T.ink }}>{name(f)}</td><td style={td}>{name(t)}</td><td style={td}>{w}</td><td style={{ ...td, fontWeight: 700 }}>R{v}m</td></tr>)}</tbody>
+        </table>
+      </div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10, background: T.cream, borderRadius: 10, padding: 10 }}>
+        <select aria-label="Done by" value={d.from} onChange={(e) => setD({ ...d, from: e.target.value })} style={fld}><option value="">Done by…</option>{divisions.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+        <select aria-label="For" value={d.to} onChange={(e) => setD({ ...d, to: e.target.value })} style={fld}><option value="">For…</option>{divisions.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+        <input aria-label="What" placeholder="What, e.g. haulage to the siding" value={d.what} onChange={(e) => setD({ ...d, what: e.target.value })} style={{ ...fld, flex: "1 1 200px" }} />
+        <input aria-label="Rand million a month" placeholder="R m a month" type="number" value={d.v} onChange={(e) => setD({ ...d, v: e.target.value })} style={{ ...fld, width: 110 }} />
+        <button onClick={() => { if (d.from && d.to && d.from !== d.to && d.what.trim()) { setRows([...rows, [d.from, d.to, d.what.trim(), Number(d.v) || 0]]); setD({ from: "", to: "", what: "", v: "" }); } }} style={{ border: "none", background: T.shale, color: "#fff", borderRadius: 8, padding: "7px 12px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Add</button>
+      </div>
+      <Note>It stays as revenue for the division doing the work and cost for the one receiving it, so each division is judged on its own results. Group finance leaves it out.</Note>
+    </Card>
+  );
+}
+
+function FunctionsGrid() {
+  const { divisions, fnModes, setFnModes, fnApplies, setFnApplies } = useSetup();
+  const single = divisions.length < 2;
+  const applies = (f, d) => !(fnApplies[f] && fnApplies[f][d] === false);
+  return (
+    <Card title="Who runs each function" aside={single ? "One company: every function is run once" : "Run once for the whole group, or by each division"}>
+      {single ? <div style={{ fontSize: 13, color: T.body }}>With one division, each function is run once for the company. Add divisions in the sector pack step to share some functions across a group.</div> : (
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 720 }}>
+            <thead><tr><th style={th}>Function</th><th style={th}>How it is run</th>{divisions.map((d, i) => <th key={d.id} style={{ ...th, textAlign: "center", background: DIV_COLORS[i % DIV_COLORS.length], color: "#fff" }}>{d.name.replace(/^KELE /, "")}</th>)}</tr></thead>
+            <tbody>{MODULES.map((m) => {
+              const shared = fnModes[m.id] === "shared";
+              return (
+                <tr key={m.id}>
+                  <td style={td}><ModuleTag module={m} /></td>
+                  <td style={td}>
+                    <div role="radiogroup" aria-label={`How ${m.label} is run`} style={{ display: "inline-flex", gap: 3, padding: 3, background: "#F2F2F2", borderRadius: 8 }}>
+                      {[["shared", "Once for the group"], ["division", "By each division"]].map(([v, l]) => <button key={v} role="radio" aria-checked={fnModes[m.id] === v} onClick={() => setFnModes({ ...fnModes, [m.id]: v })} style={{ border: "none", borderRadius: 6, padding: "4px 9px", fontSize: 12, fontWeight: 700, cursor: "pointer", background: fnModes[m.id] === v ? T.shale : "transparent", color: fnModes[m.id] === v ? "#fff" : T.body }}>{l}</button>)}
+                    </div>
+                  </td>
+                  {divisions.map((d, i) => (
+                    <td key={d.id} style={{ ...td, textAlign: "center", background: tint(DIV_COLORS[i % DIV_COLORS.length], "0D") }}>
+                      {shared ? <span style={{ fontSize: 11, fontWeight: 700, color: T.muted }}>From the group</span> : (
+                        <label style={{ display: "inline-flex", gap: 5, alignItems: "center", fontSize: 12, cursor: "pointer", color: applies(m.id, d.id) ? T.ink : T.muted }}>
+                          <input type="checkbox" checked={applies(m.id, d.id)} onChange={(e) => setFnApplies({ ...fnApplies, [m.id]: { ...(fnApplies[m.id] || {}), [d.id]: e.target.checked } })} />
+                          {applies(m.id, d.id) ? "Own team" : "Not needed"}
+                        </label>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}</tbody>
+          </table>
+        </div>
+      )}
+      {!single && <Note>Shared functions show one MOS for the group, with each division's share when you filter by division. Functions run by each division get their own KPIs, plans and RAPs per division; a division that does not need one does not see it.</Note>}
+    </Card>
+  );
+}
 export function SetupProvider({ children }) {
   const [divisions, setDivisions] = useState(OCEAN_BLUE);
+  const [fnModes, setFnModes] = useState(FN_DEFAULT);
+  const [fnApplies, setFnApplies] = useState({});
+  const [siteInfo, setSiteInfo] = useState(SITE_INFO);
   const [structure, setStructure] = useState("multi");
   const [levels, setLevels] = useState(() => Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])));
   const sector = divisions[0]?.sector || "mining";
   const setSector = (v) => setDivisions(divisions.map((d, i) => (i ? d : { ...d, sector: v, sel: {} })));
-  return <SetupContext.Provider value={{ sector, setSector, structure, setStructure, levels, setLevels, divisions, setDivisions }}>{children}</SetupContext.Provider>;
+  return <SetupContext.Provider value={{ sector, setSector, structure, setStructure, levels, setLevels, divisions, setDivisions, fnModes, setFnModes, fnApplies, setFnApplies, siteInfo, setSiteInfo }}>{children}</SetupContext.Provider>;
 }
-export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {}, divisions: OCEAN_BLUE, setDivisions() {} };
+export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {}, divisions: OCEAN_BLUE, setDivisions() {}, fnModes: FN_DEFAULT, setFnModes() {}, fnApplies: {}, setFnApplies() {}, siteInfo: SITE_INFO, setSiteInfo() {} };
 
 function Checklist({ go }) {
   const done = SETUP_STEPS.filter((s) => s.status === "done").length;
@@ -106,7 +182,7 @@ function CompanyPage({ go }) {
   const base = STRUCTURES.find((x) => x.id === structure);
   // A group's tree is built from the divisions chosen in the sector pack step.
   const groupName = divisions[0]?.name.startsWith("KELE") ? "KELE Group" : COMPANY.name;
-  const t = structure === "group" && divisions.length ? { ...base, tree: [{ name: groupName, type: "Group", children: divisions.map((d) => ({ name: d.name, type: `Division: ${SECTOR_LIBRARY[d.sector].name}`, children: d.sites.map((st) => ({ name: st, type: "Site", children: (d.sel.services || []).slice(0, 3).map((sv) => ({ name: sv.replace(/^\+ /, ""), type: "Service" })) })) })) }] } : base;
+  const t = structure === "group" && divisions.length ? { ...base, tree: [{ name: groupName, type: "Group", children: divisions.map((d) => ({ name: d.name, type: `Division: ${SECTOR_LIBRARY[d.sector].name}`, children: d.sites.map((st) => ({ name: st, type: "Site", children: (d.contracts || []).filter((c) => c.site === st).map((c) => ({ name: c.name, type: "Contract", children: c.services.map((sv) => ({ name: sv, type: "Service" })) })) })) })) }] } : base;
   const options = [...new Set(["Group", "Division", "Region", "Company", "Site", "Head office", ...pack.levels, "Contract", "Equipment group", "Asset"])];
   const setLevel = (i) => (e) => setLevels({ ...levels, [structure]: levels[structure].map((l, n) => (n === i ? e.target.value : l)) });
   return (
@@ -152,6 +228,8 @@ function CompanyPage({ go }) {
           </div>
         </div>
       </Card>
+      <FunctionsGrid />
+      <IntercoCard />
       <Grid min={260}>
         <Card title="Company">
           {[["Name", COMPANY.name], ["Sector", `${pack.name}: contract miner`], ["Country", "South Africa"], ["Financial year", "March to February"], ["Currency", "Rand (ZAR)"]].map(([k, v]) => (
@@ -293,11 +371,11 @@ function TeamsPage({ go }) {
 }
 
 function PeoplePage({ go }) {
-  const { divisions } = useSetup();
+  const { divisions, siteInfo } = useSetup();
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["People Performance", "/People"], ["Team setup", "/digital-twin/setup/shifts"]]} />
-      <LegalAppointments divisions={divisions} />
+      <LegalAppointments divisions={divisions} siteInfo={siteInfo} />
       <Card title="MOS roles" aside="What each role can do">
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}><GhostButton icon={Plus}>Invite a person</GhostButton><GhostButton icon={Upload}>Import staff list</GhostButton></div>
         <Table>
@@ -320,15 +398,19 @@ function PeoplePage({ go }) {
 }
 
 function SectorPackPage({ go }) {
-  const { divisions, setDivisions, setStructure } = useSetup();
+  const { divisions, setDivisions, setStructure, setFnApplies, setFnModes, siteInfo, setSiteInfo } = useSetup();
   const bucketColor = { "Engineering delay": T.bad, "Operational delay": T.hivis, Standby: "#BDBDBD" };
   const sector = divisions[0]?.sector || "mining";
   const pack = SECTOR_PACKS[sector] || SECTOR_PACKS.mining;
-  const example = (k) => { if (k === "kele") { setDivisions(KELE); setStructure("group"); } else { setDivisions(OCEAN_BLUE); setStructure("multi"); } };
+  const example = (k) => {
+    const presets = { kele: [KELE, "group", KELE_APPLIES], ob: [OCEAN_BLUE, "multi", {}], wash: [WASHBAY, "single", {}], shut: [SHUTDOWNS, "multi", {}], fuel: [FUELSERV, "multi", {}], site: [SITESERV, "multi", {}] };
+    const [d, st, ap] = presets[k] || presets.ob;
+    setDivisions(d); setStructure(st); setFnApplies(ap); setFnModes(FN_DEFAULT);
+  };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Downtime master codes", "/digital-twin/operations/downtime"], ["Asset setup: equipment groups", "/digital-twin/setup/asset-setup"]]} />
-      <SectorSetup divisions={divisions} setDivisions={setDivisions} onExample={example} />
+      <SectorSetup divisions={divisions} setDivisions={setDivisions} onExample={example} siteInfo={siteInfo} setSiteInfo={setSiteInfo} />
       <Card title="Downtime codes" aside="Top level shown; each has detailed codes underneath">
         {sector === "mining" ? (
           <Grid min={240} gap={10}>

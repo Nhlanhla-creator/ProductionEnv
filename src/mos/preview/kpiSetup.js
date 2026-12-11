@@ -13,11 +13,12 @@ import { Plus, Sparkles, Zap, PenLine } from "lucide-react";
 import { T, Card, Grid, Pill, ModuleTag, Icon, Progress, BuildsOn, th, td, ViewSwitch, PALETTE as P, tint } from "./ui";
 import { MODULES, moduleById, KPI_SOURCES, SUGGESTED_KPIS, KPI_CATEGORIES, OWN_KPIS } from "./data";
 import { ValueDriverTree } from "./vdt";
+import { useSetup } from "./setup";
 
 // Each block gets its own colour so the page reads as sections, not a wall of text.
 const CAT_COLOR = { customer: P.petrol, process: P.teal, improvement: P.sage, cost: P.copper, people: P.violet, safety: P.wine, supplier: P.olive };
-const SRC_COLOR = { strategy: P.violet, vdt: P.teal, operating: P.copper, industry: P.petrol, customerContracts: P.wine, funderContracts: P.sienna, supplierContracts: P.olive };
-const SRC_ICON = { strategy: "compass", vdt: "grid", operating: "settings", industry: "building", customerContracts: "handshake", funderContracts: "coins", supplierContracts: "package" };
+const SRC_COLOR = { sectorPack: P.plum, strategy: P.violet, vdt: P.teal, operating: P.copper, industry: P.petrol, customerContracts: P.wine, funderContracts: P.sienna, supplierContracts: P.olive };
+const SRC_ICON = { sectorPack: "compass", strategy: "compass", vdt: "grid", operating: "settings", industry: "building", customerContracts: "handshake", funderContracts: "coins", supplierContracts: "package" };
 
 /** A block with a full-width coloured header row and a lightly tinted body. */
 function Block({ color, icon, title, sub, count, children }) {
@@ -52,7 +53,12 @@ function Toggle({ on, onChange, label }) {
   );
 }
 
-function Suggested({ list, setList }) {
+// A sector-pack KPI shows only when a division has that sector, or (for drilling) exploration drilling services.
+const hasNeed = (divisions, need) => !need || divisions.some((d) => (need.startsWith("svc:") ? (d.sel.services || []).includes(need.slice(4)) : need === "drilling" ? d.sector === "mining" && (d.sel.services || []).some((x) => /core|reverse/i.test(x)) : d.sector === need));
+
+function Suggested({ list: all, setList }) {
+  const { divisions } = useSetup();
+  const list = all.filter((k) => hasNeed(divisions, k.needs));
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <section style={{ background: tint(P.teal, "12"), borderLeft: `5px solid ${P.teal}`, borderRadius: 12, padding: 14, display: "flex", gap: 12, alignItems: "flex-start" }}>
@@ -64,6 +70,7 @@ function Suggested({ list, setList }) {
       </section>
       {Object.entries(KPI_SOURCES).map(([src, meta]) => {
         const rows = list.filter((k) => k.source === src);
+        if (!rows.length) return null;
         return (
           <Block key={src} color={SRC_COLOR[src]} icon={SRC_ICON[src]} title={meta.label} sub={meta.why} count={`${rows.filter((k) => k.on).length} of ${rows.length} on`}>
             {rows.map((k, i) => (
@@ -73,7 +80,7 @@ function Suggested({ list, setList }) {
                 <ModuleTag module={moduleById(k.module)} />
                 <KindPill kind={k.kind} />
                 <Pill color={T.good} bg={T.goodSoft}><Zap size={11} aria-hidden="true" /> Automatic</Pill>
-                <Toggle on={k.on} label={`Use ${k.kpi}`} onChange={(v) => setList(list.map((x) => (x.id === k.id ? { ...x, on: v } : x)))} />
+                <Toggle on={k.on} label={`Use ${k.kpi}`} onChange={(v) => setList(all.map((x) => (x.id === k.id ? { ...x, on: v } : x)))} />
               </div>
             ))}
           </Block>

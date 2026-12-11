@@ -16,20 +16,28 @@ const M_COMMODITY = { "Open cast": ["Coal", "Iron ore", "Manganese", "Chrome", "
 const M_SERVICES = {
   Exploration: ["Core drilling", "Reverse circulation drilling", "Geological services", "Surveying"],
   "Mine development": ["Shaft sinking", "Box-cut and ramps", "Haul road construction", "Development drilling"],
-  "Mining (extraction)": ["Drilling", "Blasting", "Load and haul", "Overburden removal", "Dozing and grading", "Water management", "Stoping", "Mucking", "Roof and support installation", "Ventilation"],
+  "Mining (extraction)": ["Production drilling", "Blasting", "Load and haul", "Overburden removal", "Dozing and grading", "Water management", "Stoping", "Mucking", "Roof and support installation", "Ventilation"],
   "Processing and beneficiation": ["Crushing and screening", "Wash plant", "Concentrator", "Smelting"],
   "Logistics and export": ["Road haulage", "Rail loading", "Stockpile management", "Weighbridge"],
   "Rehabilitation and closure": ["Backfilling", "Topsoil and shaping", "Revegetation", "Water treatment"],
+  "Technical support services": ["Haul road construction and maintenance", "Dust suppression", "Water management and pumping", "Equipment wash bays", "Fuel supply and management", "Lubricants management", "Tyre management", "Shutdowns and planned maintenance", "Electrical and instrumentation", "Plant and equipment hire", "Project management", "Technical consulting (engineering, geology, mine planning)", "Surveying and drone mapping", "Laboratory and assay", "Environmental monitoring", "IT and OT support", "Warehouse and stores management"],
+  "Non-technical support services": ["Clinic and occupational health", "Security", "Business consulting (HR, finance, legal, B-BBEE)", "Training and skills development", "Procurement services", "Cleaning and hygiene", "Catering and canteens", "Camp and accommodation", "Laundry", "Personnel transport", "Labour hire", "Waste management and recycling", "Landscaping and grounds"],
 };
 const UG_ONLY = ["Stoping", "Mucking", "Roof and support installation", "Ventilation", "Shaft sinking"];
 const SURFACE_ONLY = ["Load and haul", "Overburden removal", "Dozing and grading", "Box-cut and ramps"];
 const M_EQUIP = {
-  Drilling: ["Drill rigs", "Compressors"], "Core drilling": ["Core drill rigs", "Support vehicles"], "Reverse circulation drilling": ["RC drill rigs", "Compressors"], "Development drilling": ["Drill rigs"],
+  "Production drilling": ["Drill rigs", "Compressors"], "Core drilling": ["Core drill rigs", "Support vehicles"], "Reverse circulation drilling": ["RC drill rigs", "Compressors"], "Development drilling": ["Drill rigs"],
   Blasting: ["Explosives trucks", "Charging units"], "Load and haul": ["Haul trucks", "Excavators", "Front-end loaders"], "Overburden removal": ["Haul trucks", "Excavators", "Dozers"],
   "Dozing and grading": ["Dozers", "Graders"], "Water management": ["Water bowsers", "Pumps"], "Haul road construction": ["Graders", "Rollers", "Water bowsers"],
   Stoping: ["Rock drills", "Scraper winches"], Mucking: ["LHDs", "Underground trucks"], "Roof and support installation": ["Roof bolters"], Ventilation: ["Fans"], "Shaft sinking": ["Winders", "Sinking stages"],
   "Crushing and screening": ["Mobile crushers", "Screens"], "Wash plant": ["Plant"], "Road haulage": ["Side tippers", "Interlinks"], "Rail loading": ["Front-end loaders"], "Stockpile management": ["Front-end loaders", "Dozers"],
   Backfilling: ["Haul trucks", "Dozers"], "Topsoil and shaping": ["Dozers", "Graders"],
+  "Haul road construction and maintenance": ["Graders", "Rollers", "Water bowsers"], "Dust suppression": ["Water bowsers", "Dust suppression units"], "Water management and pumping": ["Pumps", "Pipelines"],
+  "Electrical and instrumentation": ["Cherry pickers", "Test equipment"], "Surveying and drone mapping": ["Drones", "GNSS survey kits"], "Laboratory and assay": ["Lab equipment"], "IT and OT support": ["Network equipment"], "Warehouse and stores management": ["Forklifts", "Racking", "Stores system"],
+  "Clinic and occupational health": ["Clinic equipment", "Ambulances"], "Catering and canteens": ["Kitchens"], "Camp and accommodation": ["Accommodation units"], "Laundry": ["Laundry machines"], "Waste management and recycling": ["Skip trucks", "Compactors"], "Landscaping and grounds": ["Mowers", "Tractors"],
+  "Equipment wash bays": ["Wash bays", "High-pressure washers", "Water recycling plant"], "Fuel supply and management": ["Fuel bowsers", "Fuel tanks", "Dispensing units", "Fuel management system"],
+  "Lubricants management": ["Lube trucks", "Lube bays"], "Shutdowns and planned maintenance": ["Cranes", "Scaffolding", "Welding plant", "Specialised tooling"], "Tyre management": ["Tyre handlers", "Service trucks"],
+  "Plant and equipment hire": ["Hire fleet"], "Personnel transport": ["Buses", "Personnel carriers"], "Camp and catering": ["Kitchens"], "Security": ["Patrol vehicles"], "Environmental monitoring": ["Monitoring stations"],
 };
 const C_SERV = { "Civil works": ["Earthworks", "Concrete works", "Pipelines", "Drainage"], Roads: ["Earthworks", "Layer works", "Asphalt", "Road markings"], Buildings: ["Concrete works", "Structural steel", "Building finishes"], "Mining infrastructure": ["Earthworks", "Structural steel", "Mechanical installation", "Plant maintenance", "Electrical installation"], Energy: ["Electrical installation", "Structural steel", "Civil works for solar"] };
 const C_EQUIP = { Earthworks: ["Excavators", "ADTs", "Dozers", "Graders"], "Layer works": ["Graders", "Rollers", "Water bowsers"], Asphalt: ["Pavers", "Rollers"], "Concrete works": ["Concrete mixers", "Concrete pumps"], "Structural steel": ["Cranes", "Welding plant"], "Mechanical installation": ["Cranes", "Telehandlers"], "Plant maintenance": ["Service trucks", "Welding plant"], "Electrical installation": ["Cherry pickers"], Pipelines: ["Excavators", "Pipe layers"], Drainage: ["TLBs"], "Civil works for solar": ["Pile drivers", "TLBs"], "Building finishes": ["Scaffolding"], "Road markings": ["Marking machines"] };
@@ -39,10 +47,12 @@ const L_EQUIP = { "Bulk haulage": ["Side tippers", "Interlinks"], "Cross-border 
 
 export const SECTOR_LIBRARY = {
   mining: { name: "Mining and minerals", status: "full", levels: [
-    { id: "conditions", label: "Operating conditions", multi: true, options: () => Object.keys(M_COMMODITY) },
-    { id: "commodities", label: "Commodities", multi: true, options: (s) => pick(M_COMMODITY, s.conditions || []) },
-    { id: "stages", label: "Value-chain stages", multi: true, whole: "The entire value chain", options: () => Object.keys(M_SERVICES) },
-    { id: "services", label: "Services you provide or run", multi: true, options: (s) => { const ug = (s.conditions || []).includes("Underground"), surf = (s.conditions || []).some((c) => c !== "Underground"); return pick(M_SERVICES, s.stages || []).filter((x) => (ug || !UG_ONLY.includes(x)) && (surf || !SURFACE_ONLY.includes(x))); } },
+    { id: "conditions", label: "Operating conditions", multi: true, hint: "Where your clients mine. Optional for support services", options: () => Object.keys(M_COMMODITY) },
+    { id: "commodities", label: "Commodities", multi: true, hint: "Optional for support services", options: (s) => pick(M_COMMODITY, (s.conditions || []).length ? s.conditions : Object.keys(M_COMMODITY)) },
+    { id: "stages", label: "Value-chain stages", multi: true, whole: "The entire value chain", options: () => Object.keys(M_SERVICES), hint: "Choosing a service below adds its stage" },
+    { id: "services", label: "Services you can offer", multi: true, stageKey: "stages",
+      groups: (s) => { const ug = (s.conditions || []).includes("Underground"), surf = !(s.conditions || []).length || (s.conditions || []).some((c) => c !== "Underground"); return Object.fromEntries(Object.entries(M_SERVICES).map(([st, list]) => [st, list.filter((x) => (ug || !UG_ONLY.includes(x)) && (surf || !SURFACE_ONLY.includes(x)))])); },
+      options: (s) => Object.values(SECTOR_LIBRARY.mining.levels[3].groups(s)).flat() },
     { id: "equipment", label: "Equipment groups", multi: true, options: (s) => pick(M_EQUIP, s.services || []) },
   ] },
   construction: { name: "Construction and engineering", status: "preview", levels: [
@@ -69,19 +79,109 @@ export const SECTOR_LIBRARY = {
 };
 export const ROLES_IN_CHAIN = ["Contractor to the owner", "Owner and operator", "Service provider", "Supplier"];
 
+// Whose site each one is. On a client's mine the client makes the mine's statutory appointments; we appoint ours under them.
+export const SITE_INFO = {
+  "Pit 2, Mpumalanga": { owner: "client", client: "Inyanga Coal", region: "Mpumalanga", country: "South Africa" }, "Pit 5, Limpopo": { owner: "client", client: "Sable Coal", region: "Limpopo", country: "South Africa" },
+  "Mine site A": { owner: "client", client: "Client A", region: "Mpumalanga", country: "South Africa" }, "Mine site B": { owner: "client", client: "Client B", region: "Limpopo", country: "South Africa" }, "Exploration camp": { owner: "client", client: "Client C", region: "North West", country: "South Africa" },
+  "Plant upgrade project": { owner: "client", client: "Client A", region: "Mpumalanga", country: "South Africa" }, "Depot, Witbank": { owner: "ours", client: "", region: "Mpumalanga", country: "South Africa" },
+  // Wash bay operator: one contract on one site.
+  "Leeuwfontein Colliery": { owner: "client", client: "Leeuwfontein Coal", region: "Mpumalanga", country: "South Africa" },
+  // Shutdown specialist: many short contracts at clients' plants.
+  "Secunda smelter": { owner: "client", client: "Client E", region: "Mpumalanga", country: "South Africa" }, "Rustenburg concentrator": { owner: "client", client: "Client F", region: "North West", country: "South Africa" }, "Kathu sinter plant": { owner: "client", client: "Client G", region: "Northern Cape", country: "South Africa" },
+  // Fuel services: many clients, provinces and countries.
+  "Mogalakwena": { owner: "client", client: "Client H", region: "Limpopo", country: "South Africa" }, "Sishen": { owner: "client", client: "Client G", region: "Northern Cape", country: "South Africa" },
+  "Kolwezi": { owner: "client", client: "Client J", region: "Lualaba", country: "DR Congo" }, "Jwaneng": { owner: "client", client: "Client K", region: "Southern", country: "Botswana" }, "Fuel depot, Polokwane": { owner: "ours", client: "", region: "Limpopo", country: "South Africa" },
+};
+
+export function SitesCard({ divisions, siteInfo, setSiteInfo }) {
+  const sites = {};
+  divisions.forEach((d, i) => d.sites.forEach((st) => { (sites[st] = sites[st] || []).push([d, i]); }));
+  const set = (st, patch) => setSiteInfo({ ...siteInfo, [st]: { ...(siteInfo[st] || { owner: "ours", client: "" }), ...patch } });
+  return (
+    <Card title="Sites, who works there and whose site it is" aside="A site several divisions share is set up once">
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead><tr>{["Site", "Divisions working there", "Province or region", "Country", "Whose site", "Client"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{Object.entries(sites).map(([st, ds]) => {
+            const info = siteInfo[st] || { owner: "ours", client: "" };
+            return (
+              <tr key={st}>
+                <td style={{ ...td, fontWeight: 700, color: T.ink }}>{st}{ds.length > 1 && <div style={{ fontSize: 11, color: P.petrol, fontWeight: 700 }}>Shared by {ds.length} divisions</div>}</td>
+                <td style={td}><div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{ds.map(([d, i]) => <Pill key={d.id} color="#fff" bg={DIV_COLORS[i % DIV_COLORS.length]}>{d.name.replace(/^KELE /, "")}</Pill>)}</div></td>
+                <td style={td}><input aria-label={`Province or region of ${st}`} value={info.region || ""} onChange={(e) => set(st, { region: e.target.value })} style={{ ...sel, width: 120 }} /></td>
+                <td style={td}><input aria-label={`Country of ${st}`} value={info.country || ""} onChange={(e) => set(st, { country: e.target.value })} style={{ ...sel, width: 110 }} /></td>
+                <td style={td}><select aria-label={`Whose site is ${st}`} value={info.owner} onChange={(e) => set(st, { owner: e.target.value })} style={sel}><option value="ours">Ours</option><option value="client">A client's site</option></select></td>
+                <td style={td}>{info.owner === "client" ? <input aria-label={`Client at ${st}`} value={info.client} onChange={(e) => set(st, { client: e.target.value })} style={{ ...sel, width: 150 }} /> : <span style={{ fontSize: 12, color: T.muted }}>–</span>}</td>
+              </tr>
+            );
+          })}</tbody>
+        </table>
+      </div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>A shared site appears once in the Where selector under "Sites shared between divisions", so you can see everyone working there together. Sites in more than one province or country can also be viewed by province and by country. On a client's site, the client makes the mine's own legal appointments and you appoint yours under them.</div>
+    </Card>
+  );
+}
+
 export const OCEAN_BLUE = [
-  { id: "d1", name: "Contract mining", sector: "mining", role: "Contractor to the owner", sites: ["Pit 2, Mpumalanga", "Pit 5, Limpopo"], sel: { conditions: ["Open cast"], commodities: ["Coal"], stages: ["Mining (extraction)"], services: ["Drilling", "Blasting", "Load and haul", "Overburden removal"], equipment: ["Drill rigs", "Compressors", "Explosives trucks", "Charging units", "Haul trucks", "Excavators", "Front-end loaders", "Dozers"] } },
+  { id: "d1", name: "Contract mining", sector: "mining", role: "Contractor to the owner", sites: ["Pit 2, Mpumalanga", "Pit 5, Limpopo"], contracts: [
+    { id: "c1", name: "Inyanga load and haul", client: "Inyanga Coal", site: "Pit 2, Mpumalanga", services: ["Load and haul", "Overburden removal"] },
+    { id: "c2", name: "Inyanga drill and blast", client: "Inyanga Coal", site: "Pit 2, Mpumalanga", services: ["Production drilling", "Blasting"] },
+    { id: "c3", name: "Sable overburden trial", client: "Sable Coal", site: "Pit 5, Limpopo", services: ["Overburden removal"] },
+  ], sel: { conditions: ["Open cast"], commodities: ["Coal"], stages: ["Mining (extraction)"], services: ["Production drilling", "Blasting", "Load and haul", "Overburden removal"], equipment: ["Drill rigs", "Compressors", "Explosives trucks", "Charging units", "Haul trucks", "Excavators", "Front-end loaders", "Dozers"] } },
 ];
+export const WASHBAY = [
+  { id: "w1", name: "Wash bay services", sector: "mining", role: "Service provider", sites: ["Leeuwfontein Colliery"], contracts: [
+    { id: "c1", name: "Leeuwfontein wash bays", client: "Leeuwfontein Coal", site: "Leeuwfontein Colliery", type: "Fixed term", when: "Mar 2025 to Feb 2028", services: ["Equipment wash bays"] },
+  ], sel: { conditions: ["Open cast"], commodities: ["Coal"], stages: ["Technical support services"], services: ["Equipment wash bays"], equipment: ["Wash bays", "High-pressure washers", "Water recycling plant"] } },
+];
+export const SHUTDOWNS = [
+  { id: "s1", name: "Shutdown services", sector: "mining", role: "Service provider", sites: ["Secunda smelter", "Rustenburg concentrator", "Kathu sinter plant"], contracts: [
+    { id: "c1", name: "Furnace 3 reline", client: "Client E", site: "Secunda smelter", type: "Project or shutdown", when: "3 to 21 Feb 2027", services: ["Shutdowns and planned maintenance"] },
+    { id: "c2", name: "Mill shutdown", client: "Client F", site: "Rustenburg concentrator", type: "Project or shutdown", when: "14 to 20 Mar 2027", services: ["Shutdowns and planned maintenance"] },
+    { id: "c3", name: "Annual sinter plant shutdown", client: "Client G", site: "Kathu sinter plant", type: "Project or shutdown", when: "May 2027", services: ["Shutdowns and planned maintenance", "Plant and equipment hire"] },
+    { id: "c4", name: "Standby call-out", client: "Client F", site: "Rustenburg concentrator", type: "Call-off", when: "All year", services: ["Shutdowns and planned maintenance"] },
+  ], sel: { conditions: ["Open cast", "Underground"], commodities: ["PGMs", "Iron ore", "Chrome"], stages: ["Processing and beneficiation", "Technical support services"], services: ["Shutdowns and planned maintenance", "Plant and equipment hire"], equipment: ["Cranes", "Scaffolding", "Welding plant", "Specialised tooling", "Hire fleet"] } },
+];
+export const FUELSERV = [
+  { id: "f1", name: "Fuel supply and management", sector: "mining", role: "Supplier", sites: ["Fuel depot, Polokwane", "Mogalakwena", "Sishen", "Kolwezi", "Jwaneng"], contracts: [
+    { id: "c1", name: "Mogalakwena fuel management", client: "Client H", site: "Mogalakwena", type: "Fixed term", when: "2024 to 2029", services: ["Fuel supply and management", "Lubricants management"] },
+    { id: "c2", name: "Sishen diesel supply", client: "Client G", site: "Sishen", type: "Fixed term", when: "2025 to 2028", services: ["Fuel supply and management"] },
+    { id: "c3", name: "Kolwezi fuel farm", client: "Client J", site: "Kolwezi", type: "Fixed term", when: "2026 to 2031", services: ["Fuel supply and management"] },
+    { id: "c4", name: "Jwaneng diesel and lubes", client: "Client K", site: "Jwaneng", type: "Fixed term", when: "2025 to 2027", services: ["Fuel supply and management", "Lubricants management"] },
+  ], sel: { conditions: ["Open cast", "Underground"], commodities: ["PGMs", "Iron ore", "Copper", "Diamonds"], stages: ["Technical support services"], services: ["Fuel supply and management", "Lubricants management"], equipment: ["Fuel bowsers", "Fuel tanks", "Dispensing units", "Fuel management system", "Lube trucks"] } },
+];
+
+export const SITESERV = [
+  { id: "n1", name: "Site services", sector: "mining", role: "Service provider", sites: ["Leeuwfontein Colliery", "Mogalakwena", "Sishen"], contracts: [
+    { id: "c1", name: "Leeuwfontein clinic and security", client: "Leeuwfontein Coal", site: "Leeuwfontein Colliery", type: "Fixed term", when: "2025 to 2028", services: ["Clinic and occupational health", "Security"] },
+    { id: "c2", name: "Mogalakwena canteens and cleaning", client: "Client H", site: "Mogalakwena", type: "Fixed term", when: "2026 to 2029", services: ["Catering and canteens", "Cleaning and hygiene"] },
+    { id: "c3", name: "Sishen HR and B-BBEE advisory", client: "Client G", site: "Sishen", type: "Call-off", when: "As needed", services: ["Business consulting (HR, finance, legal, B-BBEE)"] },
+  ], sel: { conditions: [], commodities: ["Coal", "PGMs", "Iron ore"], stages: ["Non-technical support services"], services: ["Clinic and occupational health", "Security", "Catering and canteens", "Cleaning and hygiene", "Business consulting (HR, finance, legal, B-BBEE)"], equipment: ["Clinic equipment", "Ambulances", "Kitchens", "Patrol vehicles"] } },
+];
+
 export const KELE = [
-  { id: "k1", name: "KELE Mining", sector: "mining", role: "Contractor to the owner", sites: ["Mine site A", "Mine site B"], sel: { conditions: ["Open cast"], commodities: ["Coal", "Chrome"], stages: ["Mine development", "Mining (extraction)", "Rehabilitation and closure"], services: ["Box-cut and ramps", "Haul road construction", "Load and haul", "Overburden removal", "Dozing and grading", "Topsoil and shaping"], equipment: ["Haul trucks", "Excavators", "Front-end loaders", "Dozers", "Graders", "Rollers", "Water bowsers"] } },
-  { id: "k2", name: "KELE Drilling", sector: "mining", role: "Service provider", sites: ["Exploration camp", "Mine site A"], sel: { conditions: ["Open cast", "Underground"], commodities: ["Coal", "Gold", "PGMs"], stages: ["Exploration", "Mining (extraction)"], services: ["Core drilling", "Reverse circulation drilling", "Drilling"], equipment: ["Core drill rigs", "Support vehicles", "RC drill rigs", "Compressors", "Drill rigs"] } },
-  { id: "k3", name: "KELE Engineering and Construction", sector: "construction", role: "Contractor to the owner", sites: ["Plant upgrade project"], sel: { types: ["Mining infrastructure", "Civil works"], services: ["Earthworks", "Structural steel", "Mechanical installation", "Plant maintenance", "Concrete works"], equipment: ["Excavators", "ADTs", "Dozers", "Graders", "Cranes", "Welding plant", "Telehandlers", "Service trucks", "Concrete mixers", "Concrete pumps"] } },
-  { id: "k4", name: "KELE Logistics", sector: "logistics", role: "Service provider", sites: ["Depot, Witbank"], sel: { modes: ["Road freight"], cargo: ["Bulk minerals", "Abnormal loads"], services: ["Bulk haulage", "Cross-border haulage", "Abnormal load transport"], equipment: ["Side tippers", "Interlinks", "Tautliners", "Lowbeds", "Prime movers"] } },
+  { id: "k1", name: "KELE Mining", sector: "mining", role: "Contractor to the owner", sites: ["Mine site A", "Mine site B"], contracts: [
+    { id: "c1", name: "Client A: load and haul", client: "Client A", site: "Mine site A", services: ["Load and haul", "Crushing and screening"] },
+    { id: "c2", name: "Client B: box-cut and overburden", client: "Client B", site: "Mine site B", services: ["Box-cut and ramps", "Haul road construction", "Overburden removal", "Dozing and grading", "Topsoil and shaping"] },
+  ], sel: { conditions: ["Open cast"], commodities: ["Coal", "Chrome"], stages: ["Mine development", "Mining (extraction)", "Processing and beneficiation", "Rehabilitation and closure"], services: ["Box-cut and ramps", "Haul road construction", "Load and haul", "Overburden removal", "Dozing and grading", "Crushing and screening", "Topsoil and shaping"], equipment: ["Haul trucks", "Excavators", "Front-end loaders", "Dozers", "Graders", "Rollers", "Water bowsers", "Mobile crushers", "Screens"] } },
+  { id: "k2", name: "KELE Drilling", sector: "mining", role: "Service provider", sites: ["Exploration camp", "Mine site A"], contracts: [
+    { id: "c1", name: "Exploration programme", client: "Client C", site: "Exploration camp", services: ["Core drilling", "Reverse circulation drilling"] },
+    { id: "c2", name: "Client A: production drilling", client: "Client A", site: "Mine site A", services: ["Production drilling"] },
+  ], sel: { conditions: ["Open cast", "Underground"], commodities: ["Coal", "Gold", "PGMs"], stages: ["Exploration", "Mining (extraction)"], services: ["Core drilling", "Reverse circulation drilling", "Production drilling"], equipment: ["Core drill rigs", "Support vehicles", "RC drill rigs", "Compressors", "Drill rigs"] } },
+  { id: "k3", name: "KELE Engineering and Construction", sector: "construction", role: "Contractor to the owner", sites: ["Plant upgrade project"], contracts: [
+    { id: "c1", name: "Plant upgrade", client: "Client A", site: "Plant upgrade project", services: ["Earthworks", "Structural steel", "Mechanical installation", "Concrete works"] },
+    { id: "c2", name: "Plant maintenance (for KELE Mining)", client: "KELE Mining", site: "Plant upgrade project", services: ["Plant maintenance"] },
+  ], sel: { types: ["Mining infrastructure", "Civil works"], services: ["Earthworks", "Structural steel", "Mechanical installation", "Plant maintenance", "Concrete works"], equipment: ["Excavators", "ADTs", "Dozers", "Graders", "Cranes", "Welding plant", "Telehandlers", "Service trucks", "Concrete mixers", "Concrete pumps"] } },
+  { id: "k4", name: "KELE Logistics", sector: "logistics", role: "Service provider", sites: ["Depot, Witbank"], contracts: [
+    { id: "c1", name: "Bulk coal to Richards Bay", client: "Client D", site: "Depot, Witbank", services: ["Bulk haulage", "Cross-border haulage"] },
+    { id: "c2", name: "Coal haulage for KELE Mining", client: "KELE Mining", site: "Depot, Witbank", services: ["Bulk haulage"] },
+    { id: "c3", name: "Abnormal loads", client: "Various", site: "Depot, Witbank", services: ["Abnormal load transport"] },
+  ], sel: { modes: ["Road freight"], cargo: ["Bulk minerals", "Abnormal loads"], services: ["Bulk haulage", "Cross-border haulage", "Abnormal load transport"], equipment: ["Side tippers", "Interlinks", "Tautliners", "Lowbeds", "Prime movers"] } },
 ];
 
 const sel = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "7px 9px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink };
 const btn = { display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 9, padding: "6px 11px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
-const DIV_COLORS = [P.sienna, P.petrol, P.olive, P.violet, P.wine, P.teal];
+export const DIV_COLORS = [P.sienna, P.petrol, P.olive, P.violet, P.wine, P.teal];
 
 function SectorSelect({ value, onChange }) {
   return (
@@ -91,7 +191,8 @@ function SectorSelect({ value, onChange }) {
   );
 }
 
-function Level({ level, sel: s, onSet, color, n }) {
+function Level({ level, sel: s, onSet, onSetMany, color, n }) {
+  if (level.groups) return <GroupedLevel level={level} sel={s} onSetMany={onSetMany} color={color} n={n} />;
   const opts = level.options(s);
   const chosen = (s[level.id] || []).filter((x) => opts.includes(x));
   const [custom, setCustom] = useState("");
@@ -100,13 +201,77 @@ function Level({ level, sel: s, onSet, color, n }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "28px 190px minmax(0, 1fr)", gap: 10, alignItems: "start", padding: "10px 0", borderTop: n ? `1px dashed ${T.line}` : "none" }}>
       <span style={{ width: 24, height: 24, borderRadius: 12, background: chosen.length || extra.length ? color : "#E0E0E0", color: "#fff", fontSize: 12, fontWeight: 800, display: "grid", placeItems: "center" }}>{n + 1}</span>
-      <div><div style={{ fontSize: 13, fontWeight: 700, color: T.ink }}>{level.label}</div><div style={{ fontSize: 11, color: T.muted }}>{level.multi ? "Choose all that apply" : "Choose one"}</div></div>
+      <div><div style={{ fontSize: 13, fontWeight: 700, color: T.ink }}>{level.label}</div><div style={{ fontSize: 11, color: T.muted }}>{level.hint || (level.multi ? "Choose all that apply" : "Choose one")}</div></div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
         {!opts.length && <span style={{ fontSize: 12, color: T.muted }}>Choose the level above first.</span>}
         {level.whole && opts.length > 0 && <button onClick={() => onSet(chosen.length === opts.length ? [] : opts)} style={{ ...btn, borderRadius: 999, borderStyle: "dashed", color }}>{chosen.length === opts.length ? "Clear" : level.whole}</button>}
         {opts.map((o) => { const on = chosen.includes(o); return <button key={o} aria-pressed={on} onClick={() => toggle(o)} style={{ border: `1px solid ${on ? color : T.line}`, background: on ? color : "#fff", color: on ? "#fff" : T.body, borderRadius: 999, padding: "4px 11px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{o}</button>; })}
         {extra.map((o) => <span key={o} style={{ border: `1px solid ${color}`, background: tint(color, "18"), color: T.ink, borderRadius: 999, padding: "4px 6px 4px 11px", fontSize: 12, fontWeight: 600, display: "inline-flex", gap: 4, alignItems: "center" }}>{o.slice(2)}<button aria-label={`Remove ${o.slice(2)}`} onClick={() => onSet((s[level.id] || []).filter((x) => x !== o))} style={{ border: "none", background: "none", cursor: "pointer", padding: 0, color: T.muted }}><X size={12} /></button></span>)}
         {opts.length > 0 && <span style={{ display: "inline-flex", gap: 4 }}><input aria-label={`Add your own ${level.label.toLowerCase()}`} value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="Add your own" style={{ ...sel, padding: "4px 8px", fontSize: 12, width: 120 }} /><button style={{ ...btn, padding: "4px 8px" }} onClick={() => { if (custom.trim()) { onSet([...(s[level.id] || []), `+ ${custom.trim()}`]); setCustom(""); } }}><Plus size={12} aria-hidden="true" /></button></span>}
+      </div>
+    </div>
+  );
+}
+
+/** Services grouped by value-chain stage. Every stage is offered; picking a service also ticks its stage. */
+function GroupedLevel({ level, sel: s, onSetMany, color, n }) {
+  const groups = level.groups(s);
+  const chosen = s[level.id] || [];
+  const toggle = (stage, o) => {
+    const on = chosen.includes(o);
+    const next = on ? chosen.filter((x) => x !== o) : [...chosen, o];
+    const stages = s[level.stageKey] || [];
+    onSetMany({ [level.id]: next, ...(on || stages.includes(stage) ? {} : { [level.stageKey]: [...stages, stage] }) });
+  };
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "28px 190px minmax(0, 1fr)", gap: 10, alignItems: "start", padding: "10px 0", borderTop: `1px dashed ${T.line}` }}>
+      <span style={{ width: 24, height: 24, borderRadius: 12, background: chosen.length ? color : "#E0E0E0", color: "#fff", fontSize: 12, fontWeight: 800, display: "grid", placeItems: "center" }}>{n + 1}</span>
+      <div><div style={{ fontSize: 13, fontWeight: 700, color: T.ink }}>{level.label}</div><div style={{ fontSize: 11, color: T.muted }}>All you can do, at any stage. Each contract then picks the ones it uses.</div></div>
+      <div style={{ display: "grid", gap: 8 }}>
+        {Object.entries(groups).filter(([, list]) => list.length).map(([stage, list]) => {
+          const inStage = (s[level.stageKey] || []).includes(stage);
+          return (
+            <div key={stage} style={{ display: "grid", gridTemplateColumns: "150px minmax(0, 1fr)", gap: 8, alignItems: "start" }}>
+              <span style={{ fontSize: 11, fontWeight: 800, color: inStage ? color : T.muted, paddingTop: 5 }}>{stage}</span>
+              <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+                {list.map((o) => { const on = chosen.includes(o); return <button key={o} aria-pressed={on} onClick={() => toggle(stage, o)} style={{ border: `1px solid ${on ? color : T.line}`, background: on ? color : "#fff", color: on ? "#fff" : T.body, borderRadius: 999, padding: "3px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{o}</button>; })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Contracts a division holds, each using some of the division's services. */
+function ContractsBlock({ d, onChange, color }) {
+  const services = (d.sel.services || []).map((x) => x.replace(/^\+ /, ""));
+  const list = d.contracts || [];
+  const set = (id, patch) => onChange({ ...d, contracts: list.map((c) => (c.id === id ? { ...c, ...patch } : c)) });
+  const add = () => onChange({ ...d, contracts: [...list, { id: `c${Date.now()}`, name: "New contract", client: "", site: d.sites[0] || "", services: services.slice(0, 1) }] });
+  const inp = { border: `1px solid ${T.line}`, borderRadius: 7, padding: "4px 7px", fontSize: 12, fontFamily: "inherit", background: "#fff", color: T.ink };
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "28px 190px minmax(0, 1fr)", gap: 10, alignItems: "start", paddingTop: 10, borderTop: `1px dashed ${T.line}` }}>
+      <span />
+      <div><div style={{ fontSize: 13, fontWeight: 700, color: T.ink }}>Contracts</div><div style={{ fontSize: 11, color: T.muted }}>Which services each contract uses</div></div>
+      <div style={{ display: "grid", gap: 6 }}>
+        {list.map((c) => (
+          <div key={c.id} style={{ background: "#fff", border: `1px solid ${T.line}`, borderLeft: `4px solid ${color}`, borderRadius: 9, padding: "7px 9px", display: "grid", gap: 6 }}>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+              <input aria-label="Contract" value={c.name} onChange={(e) => set(c.id, { name: e.target.value })} style={{ ...inp, fontWeight: 700, flex: "1 1 180px" }} />
+              <input aria-label="Client" placeholder="Client" value={c.client} onChange={(e) => set(c.id, { client: e.target.value })} style={{ ...inp, width: 120 }} />
+              <select aria-label="Site" value={c.site} onChange={(e) => set(c.id, { site: e.target.value })} style={inp}>{d.sites.map((st) => <option key={st}>{st}</option>)}</select>
+              <select aria-label="Contract type" value={c.type || "Ongoing"} onChange={(e) => set(c.id, { type: e.target.value })} style={inp}>{["Ongoing", "Fixed term", "Project or shutdown", "Call-off"].map((x) => <option key={x}>{x}</option>)}</select>
+              <input aria-label="Runs" placeholder="Runs, e.g. 3 to 21 Feb" value={c.when || ""} onChange={(e) => set(c.id, { when: e.target.value })} style={{ ...inp, width: 130 }} />
+              <button aria-label="Remove contract" onClick={() => onChange({ ...d, contracts: list.filter((x) => x.id !== c.id) })} style={{ border: "none", background: "none", cursor: "pointer", color: T.muted }}><X size={13} /></button>
+            </div>
+            <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+              {services.map((sv) => { const on = c.services.includes(sv); return <button key={sv} aria-pressed={on} onClick={() => set(c.id, { services: on ? c.services.filter((x) => x !== sv) : [...c.services, sv] })} style={{ border: `1px solid ${on ? color : T.line}`, background: on ? tint(color, "22") : "#fff", color: T.ink, borderRadius: 999, padding: "2px 9px", fontSize: 11, fontWeight: on ? 700 : 500, cursor: "pointer", fontFamily: "inherit" }}>{sv}</button>; })}
+            </div>
+          </div>
+        ))}
+        <button onClick={add} style={{ ...btn, justifySelf: "start", borderStyle: "dashed", padding: "4px 9px" }}><Plus size={12} aria-hidden="true" /> Add a contract</button>
       </div>
     </div>
   );
@@ -135,11 +300,12 @@ function DivisionCard({ d, i, onChange, onRemove, single }) {
             <label style={{ fontSize: 12, fontWeight: 700, color: T.body, display: "flex", gap: 6, alignItems: "center" }}>Our role <select style={sel} value={d.role} onChange={(e) => onChange({ ...d, role: e.target.value })}>{ROLES_IN_CHAIN.map((r) => <option key={r}>{r}</option>)}</select></label>
             {lib.status === "preview" && <Pill color={T.warn} bg={T.warnSoft}>Preview pack: fewer options for now</Pill>}
           </div>
-          {lib.levels.map((l, n) => <Level key={l.id} level={l} sel={d.sel} n={n} color={color} onSet={(v) => setSel(l.id, v)} />)}
+          {lib.levels.map((l, n) => <Level key={l.id} level={l} sel={d.sel} n={n} color={color} onSet={(v) => setSel(l.id, v)} onSetMany={(patch) => onChange({ ...d, sel: { ...d.sel, ...patch } })} />)}
           <div style={{ display: "grid", gridTemplateColumns: "28px 190px minmax(0, 1fr)", gap: 10, alignItems: "center", paddingTop: 10, borderTop: `1px dashed ${T.line}` }}>
             <span /><div style={{ fontSize: 13, fontWeight: 700, color: T.ink }}>Sites</div>
             <input aria-label="Sites, separated by commas" value={d.sites.join(", ")} onChange={(e) => onChange({ ...d, sites: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} style={{ ...sel, width: "100%", boxSizing: "border-box" }} placeholder="e.g. Pit 2, Pit 5" />
           </div>
+          <ContractsBlock d={d} onChange={onChange} color={color} />
         </div>
       )}
     </section>
@@ -157,6 +323,12 @@ function StructurePreview({ divisions }) {
             <div key={d.id} style={{ border: `1px solid ${T.line}`, borderTop: `4px solid ${color}`, borderRadius: 12, padding: 12, display: "grid", gap: 6 }}>
               <strong style={{ color: T.ink, fontSize: 14 }}>{d.name}</strong>
               <div style={{ fontSize: 12, color: T.muted }}>{lib.name}. {d.role}. {d.sites.length} site{d.sites.length === 1 ? "" : "s"}</div>
+              {(d.contracts || []).length > 0 && (
+                <div style={{ background: tint(color, "10"), borderRadius: 8, padding: "6px 8px", display: "grid", gap: 4 }}>
+                  <div style={{ fontSize: 11, fontWeight: 800, color }}>Contracts</div>
+                  {d.contracts.map((c) => <div key={c.id} style={{ fontSize: 12, color: T.body }}><strong style={{ color: T.ink }}>{c.name}</strong> at {c.site}: {c.services.join(", ") || "no services yet"}</div>)}
+                </div>
+              )}
               {lib.levels.map((l, n) => {
                 const v = (d.sel[l.id] || []).map((x) => x.replace(/^\+ /, ""));
                 return (
@@ -174,7 +346,7 @@ function StructurePreview({ divisions }) {
   );
 }
 
-export function SectorSetup({ divisions, setDivisions, onExample }) {
+export function SectorSetup({ divisions, setDivisions, onExample, siteInfo, setSiteInfo }) {
   const add = () => setDivisions([...divisions, { id: `d${Date.now()}`, name: `Division ${divisions.length + 1}`, sector: "mining", role: ROLES_IN_CHAIN[0], sites: [], sel: {} }]);
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -182,11 +354,22 @@ export function SectorSetup({ divisions, setDivisions, onExample }) {
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", background: tint(P.teal, "10"), borderLeft: `5px solid ${P.teal}`, borderRadius: 12, padding: "10px 14px", fontSize: 13, color: T.body }}>
         <span style={{ flex: 1, minWidth: 260 }}>A company that does more than one thing adds a division for each: a different value chain, service or sector. Each division gets its own sector pack, so its words, KPIs, downtime codes and legal appointments fit.</span>
         <button style={btn} onClick={() => onExample("kele")}><Sparkles size={13} aria-hidden="true" /> Load the KELE Group example</button>
-        <button style={btn} onClick={() => onExample("ob")}>Back to Ocean Blue</button>
+        <label style={{ fontSize: 12, fontWeight: 700, color: T.body, display: "inline-flex", gap: 6, alignItems: "center" }}>More examples
+          <select aria-label="Load an example company" value="" onChange={(e) => e.target.value && onExample(e.target.value)} style={sel}>
+            <option value="">Choose…</option>
+            <option value="ob">Ocean Blue: contract miner, two sites</option>
+            <option value="kele">KELE Group: four divisions</option>
+            <option value="wash">Wash bay operator: one contract, one site</option>
+            <option value="shut">Shutdown specialist: many short contracts</option>
+            <option value="fuel">Fuel supply and management: clients in three countries</option>
+            <option value="site">Site services: clinic, security, canteens and consulting</option>
+          </select>
+        </label>
       </div>
       {divisions.map((d, i) => <DivisionCard key={d.id} d={d} i={i} single={divisions.length === 1} onChange={(nd) => setDivisions(divisions.map((x) => (x.id === d.id ? nd : x)))} onRemove={() => setDivisions(divisions.filter((x) => x.id !== d.id))} />)}
       <button onClick={add} style={{ ...btn, justifySelf: "start", borderStyle: "dashed", padding: "9px 14px", fontSize: 13 }}><Plus size={15} aria-hidden="true" /> Add another division, value chain or sector</button>
       <StructurePreview divisions={divisions} />
+      {siteInfo && <SitesCard divisions={divisions} siteInfo={siteInfo} setSiteInfo={setSiteInfo} />}
     </div>
   );
 }
@@ -196,18 +379,25 @@ export function SectorSetup({ divisions, setDivisions, onExample }) {
 const APPOINTMENTS = [
   ["Chief executive officer, accountable for health and safety", "company", () => true, "Mine Health and Safety Act; Occupational Health and Safety Act"],
   ["Mine manager or contractor's responsible manager", "site", (d) => d.sector === "mining", "Mine Health and Safety Act"],
-  ["Engineer responsible for machinery", "site", (d) => d.sector === "mining" && (d.sel.equipment || []).length > 0, "Mine Health and Safety Act regulations"],
-  ["Mine overseer or surface supervisor", "site", (d) => d.sector === "mining", "Mine Health and Safety Act regulations"],
-  ["Blasting supervisor and licensed shot-firer", "site", (d) => (d.sel.services || []).includes("Blasting"), "Explosives Act; Mine Health and Safety Act"],
-  ["Explosives magazine master", "site", (d) => (d.sel.services || []).includes("Blasting"), "Explosives Act"],
+  ["Engineer responsible for machinery", "site", (d) => d.sector === "mining" && (d.sel.equipment || []).length > 0 && (d.sel.stages || []).some((st) => st !== "Non-technical support services"), "Mine Health and Safety Act regulations"],
+  ["Mine overseer or surface supervisor", "site", (d) => d.sector === "mining" && (d.sel.stages || []).some((st) => ["Mine development", "Mining (extraction)"].includes(st)), "Mine Health and Safety Act regulations"],
+  ["Blasting supervisor and licensed shot-firer", "site", (d) => (d.sel.services || []).includes("Blasting"), "Explosives Act; Mine Health and Safety Act", "Blasting"],
+  ["Explosives magazine master", "site", (d) => (d.sel.services || []).includes("Blasting"), "Explosives Act", "Blasting"],
   ["Ventilation officer", "site", (d) => (d.sel.conditions || []).includes("Underground"), "Mine Health and Safety Act regulations"],
   ["Rock engineering practitioner", "site", (d) => (d.sel.conditions || []).includes("Underground"), "Mine Health and Safety Act regulations"],
-  ["Mine surveyor", "site", (d) => d.sector === "mining" && (d.sel.stages || []).some((s) => s !== "Exploration"), "Mine Health and Safety Act regulations"],
+  ["Mine surveyor", "site", (d) => d.sector === "mining" && (d.sel.stages || []).some((st) => ["Mine development", "Mining (extraction)", "Rehabilitation and closure"].includes(st)), "Mine Health and Safety Act regulations"],
   ["Construction manager", "site", (d) => d.sector === "construction", "Construction Regulations"],
   ["Construction health and safety officer", "site", (d) => d.sector === "construction", "Construction Regulations"],
   ["Crane and lifting equipment inspector", "site", (d) => (d.sel.equipment || []).includes("Cranes"), "Driven Machinery Regulations"],
   ["Operator's responsible person (vehicle operator registration)", "company", (d) => d.sector === "logistics", "National Road Traffic Act"],
-  ["Dangerous goods responsible person", "company", (d) => (d.sel.services || []).some((s) => s.includes("dangerous goods")), "National Road Traffic Act regulations"],
+  ["Dangerous goods responsible person", "company", (d) => (d.sel.services || []).some((s) => s.includes("dangerous goods") || s === "Fuel supply and management"), "National Road Traffic Act regulations"],
+  ["Fuel installation responsible person (site licence and tank inspections)", "site", (d) => (d.sel.services || []).includes("Fuel supply and management"), "Petroleum Products Act; fire and environmental by-laws", "Fuel supply and management"],
+  ["Lifting and rigging supervisor", "site", (d) => (d.sel.services || []).includes("Shutdowns and planned maintenance"), "Driven Machinery Regulations", "Shutdowns and planned maintenance"],
+  ["Wastewater and discharge responsible person", "site", (d) => (d.sel.services || []).includes("Equipment wash bays"), "National Water Act", "Equipment wash bays"],
+  ["Clinic: registered nurse or doctor in charge", "site", (d) => (d.sel.services || []).includes("Clinic and occupational health"), "Health Professions Act; Nursing Act", "Clinic and occupational health"],
+  ["Registered security provider and site supervisor", "site", (d) => (d.sel.services || []).includes("Security"), "Private Security Industry Regulation Act", "Security"],
+  ["Food premises certificate holder", "site", (d) => (d.sel.services || []).includes("Catering and canteens"), "Foodstuffs regulations, Health Act", "Catering and canteens"],
+  ["Waste transporter and site licence holder", "company", (d) => (d.sel.services || []).includes("Waste management and recycling"), "National Environmental Management: Waste Act"],
   ["Abnormal load permit holder", "company", (d) => (d.sel.services || []).includes("Abnormal load transport"), "National Road Traffic Act"],
   ["Health and safety representatives", "site", () => true, "Mine Health and Safety Act; Occupational Health and Safety Act"],
   ["Occupational medical practitioner", "company", (d) => d.sector === "mining", "Mine Health and Safety Act"],
@@ -215,12 +405,26 @@ const APPOINTMENTS = [
 ];
 const FILLED = { "Chief executive officer, accountable for health and safety|Company": "J. Khomo", "Mine manager or contractor's responsible manager|Pit 2, Mpumalanga": "P. Mahlangu", "Engineer responsible for machinery|Pit 2, Mpumalanga": "R. Naidoo", "Mine overseer or surface supervisor|Pit 2, Mpumalanga": "S. Nkosi", "Blasting supervisor and licensed shot-firer|Pit 2, Mpumalanga": "T. Mokoena", "Health and safety representatives|Pit 2, Mpumalanga": "4 elected", "Information officer|Company": "L. Dlamini", "Mine surveyor|Pit 2, Mpumalanga": "Contract surveyor" };
 
-export function LegalAppointments({ divisions }) {
+const MINE_ONLY = new Set(["Mine manager or contractor's responsible manager", "Mine overseer or surface supervisor", "Mine surveyor", "Ventilation officer", "Rock engineering practitioner", "Engineer responsible for machinery"]);
+// On a client's site these are the client's appointments; the contractor appoints its own responsible person instead.
+const CLIENT_MAKES = { "Mine manager or contractor's responsible manager": "Contractor's responsible person (the mine manager is the client's)", "Mine surveyor": null, "Ventilation officer": null, "Rock engineering practitioner": null };
+export function LegalAppointments({ divisions, siteInfo = {} }) {
   const [names, setNames] = useState(FILLED);
   const rows = [];
-  divisions.forEach((d, i) => APPOINTMENTS.filter((a) => a[2](d)).forEach(([a, scope, , law]) => {
-    const places = scope === "company" ? ["Company"] : d.sites.length ? d.sites : ["Site not named yet"];
-    places.forEach((pl) => { const key = `${a}|${pl}`; if (!rows.some((r) => r.key === key)) rows.push({ key, a, pl, law, div: scope === "company" ? "All divisions" : d.name, color: DIV_COLORS[i % DIV_COLORS.length] }); });
+  divisions.forEach((d, i) => APPOINTMENTS.filter((a) => a[2](d)).forEach(([a0, scope, , law, svc]) => {
+    // A service-driven appointment is only needed where a contract uses that service.
+    const svcSites = svc && (d.contracts || []).length ? [...new Set(d.contracts.filter((c) => c.services.includes(svc)).map((c) => c.site))] : null;
+    const places = scope === "company" ? ["Company"] : svcSites || (d.sites.length ? d.sites : ["Site not named yet"]);
+    places.forEach((pl) => {
+      const client = scope === "site" && siteInfo[pl]?.owner === "client" ? siteInfo[pl].client || "the client" : null;
+      // Our own depot or yard is not a mine unless this division mines or processes there.
+      const mines = (d.sel.stages || []).some((st) => ["Mine development", "Mining (extraction)", "Processing and beneficiation"].includes(st));
+      if (scope === "site" && !client && !mines && d.sector === "mining" && MINE_ONLY.has(a0)) return;
+      let a = a0;
+      if (client && a0 in CLIENT_MAKES) { if (CLIENT_MAKES[a0] === null) return; a = CLIENT_MAKES[a0]; }
+      const key = `${a0}|${pl}`;
+      if (!rows.some((r) => r.key === key)) rows.push({ key, a, pl: client ? `${pl} (${client}'s site)` : pl, law, div: scope === "company" ? "All divisions" : d.name, color: DIV_COLORS[i % DIV_COLORS.length] });
+    });
   }));
   rows.sort((a, b) => (a.div === "All divisions" ? -1 : 0) - (b.div === "All divisions" ? -1 : 0));
   const missing = rows.filter((r) => !(names[r.key] || "").trim()).length;

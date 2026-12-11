@@ -40,8 +40,63 @@ const DRILL_AND_BLAST = [
   ["d7", "d2", "Explosives", "R1.4m", "supply", "out", ""], ["d8", "d2", "Labour", "R1.2m", "people", "out", "+"], ["d9", "d2", "Drill consumables", "R0.9m", "engineering", "out", "+"],
   ["d10", "d7", "Powder factor", "0.62 kg/bcm", "production", "in", ""], ["d11", "d7", "Volume blasted", "2.2 Mbcm", "production", "out", "×"], ["d12", "d7", "Price per kg", "R1.02", "supply", "in", "×"],
 ];
+const EXPLORATION_DRILLING = [
+  ["e0", null, "Drilling margin", "R7.4m a month", "finance", "out"],
+  ["e1", "e0", "Revenue", "R46m", "finance", "out", ""], ["e2", "e0", "Cost", "R38.6m", "finance", "out", "−"],
+  ["e3", "e1", "Metres drilled", "41 200 m", "production", "out", ""], ["e4", "e1", "Rate per metre", "R1 080", "commercial", "in", "×"], ["e5", "e1", "Standby and mobilisation", "R1.5m", "commercial", "in", "+"],
+  ["e6", "e3", "Rig shifts worked", "350", "production", "out", ""], ["e7", "e3", "Metres per rig shift", "118 m", "production", "out", "×"],
+  ["e8", "e6", "Rigs available", "87%", "engineering", "out", ""], ["e9", "e6", "Shifts planned", "400", "production", "in", "×"],
+  ["e10", "e7", "Penetration rate", "14 m/h", "production", "in", ""], ["e11", "e7", "Productive hours a shift", "8.4 h", "production", "out", "×"],
+  ["e12", "e11", "Moving between holes", "1.6 h", "production", "in", ""], ["e13", "e11", "Waiting on water or consumables", "0.9 h", "supply", "in", "+"],
+  ["e14", "e2", "Crew", "R14.2m", "people", "out", ""], ["e15", "e2", "Bits, rods and consumables", "R9.8m", "supply", "out", "+"], ["e16", "e2", "Rig maintenance", "R6.1m", "engineering", "out", "+"], ["e17", "e2", "Fuel and camp", "R8.5m", "supply", "out", "+"],
+  ["e18", "e15", "Metres per bit", "290 m", "production", "in", ""], ["e19", "e15", "Price per bit", "R9 600", "supply", "in", "÷"],
+];
+const CONSTRUCTION = [
+  ["c0", null, "Project margin", "R6.1m a month", "finance", "out"],
+  ["c1", "c0", "Value certified", "R61m", "commercial", "out", ""], ["c2", "c0", "Cost to date", "R54.9m", "finance", "out", "−"],
+  ["c3", "c1", "Work done", "94% of programme", "production", "out", ""], ["c4", "c1", "Contract value per % complete", "R0.65m", "commercial", "in", "×"], ["c5", "c1", "Variations approved", "R1.8m", "commercial", "in", "+"],
+  ["c6", "c3", "Planned progress", "100%", "production", "in", ""], ["c7", "c3", "Productivity factor", "0.94", "production", "out", "×"],
+  ["c8", "c7", "Crew hours on productive work", "68%", "people", "out", ""], ["c9", "c7", "Rework", "3.1%", "production", "in", "−"], ["c10", "c7", "Waiting for materials", "4.2%", "supply", "in", "−"],
+  ["c11", "c2", "Labour", "R21.4m", "people", "out", ""], ["c12", "c2", "Materials", "R18.6m", "supply", "out", "+"], ["c13", "c2", "Plant", "R9.2m", "engineering", "out", "+"], ["c14", "c2", "Subcontractors", "R5.7m", "commercial", "out", "+"],
+  ["c15", "c13", "Plant hours", "4 100 h", "engineering", "out", ""], ["c16", "c13", "Cost per plant hour", "R2 240", "engineering", "in", "×"],
+];
+const ROAD_HAULAGE = [
+  ["r0", null, "Haulage margin", "R8.6m a month", "finance", "out"],
+  ["r1", "r0", "Revenue", "R72m", "finance", "out", ""], ["r2", "r0", "Cost", "R63.4m", "finance", "out", "−"],
+  ["r3", "r1", "Tonnes delivered", "410 kt", "production", "out", ""], ["r4", "r1", "Rate per tonne", "R172", "commercial", "in", "×"], ["r5", "r1", "Abnormal loads", "R1.5m", "commercial", "in", "+"],
+  ["r6", "r3", "Trips", "11 700", "production", "out", ""], ["r7", "r3", "Payload per trip", "35 t", "production", "out", "×"],
+  ["r8", "r6", "Trucks on the road", "45 of 50", "engineering", "out", ""], ["r9", "r6", "Trips per truck", "5.2 a week", "production", "out", "×"],
+  ["r10", "r9", "Turnaround at the mine", "2.4 h", "production", "in", ""], ["r11", "r9", "Turnaround at the siding", "1.8 h", "production", "in", "+"], ["r12", "r9", "Driving time", "7.6 h", "production", "in", "+"],
+  ["r13", "r2", "Fuel", "R24.8m", "supply", "out", ""], ["r14", "r2", "Drivers", "R13.1m", "people", "out", "+"], ["r15", "r2", "Tyres and maintenance", "R9.4m", "engineering", "out", "+"], ["r16", "r2", "Truck finance", "R12.6m", "finance", "in", "+"], ["r17", "r2", "Tolls and permits", "R3.5m", "legal", "in", "+"],
+  ["r18", "r13", "Litres per 100 km", "48", "engineering", "out", ""], ["r19", "r13", "Kilometres", "1.9 million", "production", "out", "×"], ["r20", "r13", "Price per litre", "R22.10", "supply", "in", "×"], ["r21", "r19", "Empty kilometres", "38%", "production", "in", ""],
+];
+const FUEL_MANAGEMENT = [
+  ["f0", null, "Fuel services margin", "R4.9m a month", "finance", "out"],
+  ["f1", "f0", "Revenue", "R96m", "finance", "out", ""], ["f2", "f0", "Cost", "R91.1m", "finance", "out", "−"],
+  ["f3", "f1", "Litres sold", "4.1 million", "production", "out", ""], ["f4", "f1", "Margin per litre", "R1.20", "commercial", "in", "×"], ["f5", "f1", "Management fee", "R0.8m", "commercial", "in", "+"],
+  ["f6", "f3", "Client demand", "4.2 million L", "commercial", "in", ""], ["f7", "f3", "Run-outs avoided", "99.6%", "supply", "out", "×"],
+  ["f8", "f2", "Fuel bought", "R82.4m", "supply", "out", ""], ["f9", "f2", "Stock losses", "0.4%", "finance", "out", "+"], ["f10", "f2", "Delivery and site costs", "R7.9m", "supply", "out", "+"],
+  ["f11", "f9", "Tank dips reconciled daily", "92%", "production", "in", ""], ["f12", "f9", "Dispensing by tag only", "96%", "it", "in", "+"],
+];
+const SHUTDOWN = [
+  ["s0", null, "Shutdown margin", "R2.2m this quarter", "finance", "out"],
+  ["s1", "s0", "Contract value earned", "R14.5m", "commercial", "out", ""], ["s2", "s0", "Cost", "R12.3m", "finance", "out", "−"],
+  ["s3", "s1", "Shutdowns delivered", "3", "production", "out", ""], ["s4", "s1", "Value per shutdown", "R4.2m", "commercial", "in", "×"], ["s5", "s1", "Approved variations", "R1.9m", "commercial", "in", "+"],
+  ["s6", "s2", "Labour hours", "R6.8m", "people", "out", ""], ["s7", "s2", "Equipment and tooling", "R3.1m", "engineering", "out", "+"], ["s8", "s2", "Overruns", "R0.9m", "production", "out", "+"],
+  ["s9", "s8", "Days over schedule", "1.5", "production", "in", ""], ["s10", "s8", "Crew cost per day", "R0.6m", "people", "in", "×"],
+  ["s11", "s6", "Planned hours", "9 800", "production", "in", ""], ["s12", "s6", "Rate per hour", "R690", "people", "in", "×"],
+];
+const WASH_BAY = [
+  ["w0", null, "Wash bay margin", "R0.4m a month", "finance", "out"],
+  ["w1", "w0", "Revenue", "R1.6m", "finance", "out", ""], ["w2", "w0", "Cost", "R1.2m", "finance", "out", "−"],
+  ["w3", "w1", "Machines washed", "1 120", "production", "out", ""], ["w4", "w1", "Rate per wash", "R1 430", "commercial", "in", "×"],
+  ["w5", "w3", "Bays available", "3 of 3", "engineering", "out", ""], ["w6", "w3", "Washes per bay per shift", "6.2", "production", "out", "×"], ["w7", "w6", "Turnaround per machine", "38 min", "production", "in", ""],
+  ["w8", "w2", "Water", "R0.2m", "esg", "out", ""], ["w9", "w2", "Labour", "R0.7m", "people", "out", "+"], ["w10", "w2", "Chemicals and power", "R0.3m", "supply", "out", "+"], ["w11", "w8", "Water recycled", "76%", "esg", "in", ""],
+];
 export const VDT_TEMPLATES = {
-  mining: { label: "Mining", services: { loadhaul: ["Load and haul", LOAD_AND_HAUL], drillblast: ["Drill and blast", DRILL_AND_BLAST] } },
+  mining: { label: "Mining", services: { loadhaul: ["Load and haul", LOAD_AND_HAUL], drillblast: ["Drill and blast", DRILL_AND_BLAST], exploration: ["Exploration drilling", EXPLORATION_DRILLING], fuel: ["Fuel supply and management", FUEL_MANAGEMENT], shutdown: ["Shutdowns", SHUTDOWN], washbay: ["Wash bays", WASH_BAY] } },
+  construction: { label: "Construction", services: { project: ["Construction project", CONSTRUCTION] } },
+  logistics: { label: "Logistics", services: { haulage: ["Road haulage", ROAD_HAULAGE] } },
 };
 const toNodes = (rows) => rows.map(([id, parent, label, value, module, kind, op]) => ({ id, parent, label, value, module, kind, op: op || "", hidden: false }));
 const OPS = ["+", "−", "×", "÷"];
@@ -50,10 +105,27 @@ const fld = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px"
 const btn = { display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 8, padding: "5px 9px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
 
 export function ValueDriverTree() {
-  const { sector } = useSetup();
+  const { divisions } = useSetup();
+  const [divId, setDivId] = useState(divisions[0]?.id);
+  const div = divisions.find((d) => d.id === divId) || divisions[0];
+  return <VdtFor key={div.id} div={div} divisions={divisions} setDivId={setDivId} />;
+}
+
+// The best-fitting standard tree for a division's services.
+const firstService = (pack, div) => {
+  const sv = (div.sel.services || []).join(" ").toLowerCase();
+  if (pack.services.exploration && /core|reverse/.test(sv) && !/load and haul/.test(sv)) return "exploration";
+  if (pack.services.fuel && /fuel supply/.test(sv) && !/load and haul/.test(sv)) return "fuel";
+  if (pack.services.shutdown && /shutdowns/.test(sv) && !/load and haul/.test(sv)) return "shutdown";
+  if (pack.services.washbay && /wash bays/.test(sv) && !/load and haul/.test(sv)) return "washbay";
+  return Object.keys(pack.services)[0];
+};
+
+function VdtFor({ div, divisions, setDivId }) {
+  const sector = div.sector;
   const pack = VDT_TEMPLATES[sector] || VDT_TEMPLATES.mining;
-  const [service, setService] = useState("loadhaul");
-  const [nodes, setNodes] = useState(() => toNodes(pack.services.loadhaul[1]));
+  const [service, setService] = useState(() => firstService(pack, div));
+  const [nodes, setNodes] = useState(() => toNodes(pack.services[firstService(pack, div)][1]));
   const root = nodes.find((n) => !n.parent);
   const [focus, setFocus] = useState(root.id);
   const [sel, setSel] = useState(null);
@@ -91,6 +163,7 @@ export function ValueDriverTree() {
     <div style={{ display: "grid", gap: 16 }}>
       <Banner title="Value driver tree" sub="Standard for your sector and service, built by AI from your sector pack, contracts and assets. Edit it to fit." icon="grid" />
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", background: "#fff", border: `1px solid ${T.line}`, borderRadius: 12, padding: "10px 14px" }}>
+        {divisions.length > 1 && <><span style={{ fontSize: 12, color: T.muted }}>Division</span><select aria-label="Division" value={div.id} onChange={(e) => setDivId(e.target.value)} style={{ border: `1px solid ${T.line}`, borderRadius: 8, padding: "5px 8px", fontSize: 13, fontWeight: 700 }}>{divisions.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></>}
         <span style={{ fontSize: 12, color: T.muted }}>Sector</span><Pill color="#fff" bg={T.shale}>{pack.label}</Pill>
         <span style={{ fontSize: 12, color: T.muted, marginLeft: 6 }}>Service</span>
         <div role="tablist" aria-label="Service" style={{ display: "inline-flex", gap: 3, padding: 3, background: "#F2F2F2", borderRadius: 9 }}>

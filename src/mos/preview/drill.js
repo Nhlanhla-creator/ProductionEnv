@@ -24,9 +24,31 @@ const REGISTER = [
   ["Pit 5, Limpopo", "Sable Coal: overburden trial", "Haul trucks", "Bell B45E", "AT-02", 38, 24, 87, 640],
   ["Pit 5, Limpopo", "Sable Coal: overburden trial", "Excavators", "Liebherr R 9100", "EX-04", null, 26, 89, 720],
 ];
-const LEVELS = ["Corporate", "Site", "Contract", "Equipment group", "Equipment type", "Asset"];
+// KELE Group sample: [division, site, contract, group, type, asset, tonnes kt, downtime h, availability %, spend R thousand]
+const KELE_REGISTER = [
+  ["KELE Mining", "Mine site A", "Client A: load and haul", "Haul trucks", "Cat 777G", "KM-HT-01", 92, 30, 91, 1210],
+  ["KELE Mining", "Mine site A", "Client A: load and haul", "Haul trucks", "Cat 777G", "KM-HT-02", 81, 52, 85, 1290],
+  ["KELE Mining", "Mine site A", "Client A: load and haul", "Excavators", "Komatsu PC2000", "KM-EX-01", null, 28, 92, 990],
+  ["KELE Mining", "Mine site B", "Client B: box-cut and overburden", "Haul trucks", "Komatsu HD785", "KM-HT-07", 74, 61, 82, 1180],
+  ["KELE Mining", "Mine site B", "Client B: box-cut and overburden", "Dozers", "Cat D10T", "KM-DZ-02", null, 22, 90, 540],
+  ["KELE Drilling", "Exploration camp", "Exploration programme: core", "Drill rigs", "Sandvik DE710", "KD-CR-01", null, 34, 87, 380],
+  ["KELE Drilling", "Exploration camp", "Exploration programme: RC", "Drill rigs", "Schramm T685", "KD-RC-02", null, 41, 84, 420],
+  ["KELE Drilling", "Mine site A", "Client A: production drilling", "Drill rigs", "Epiroc SmartROC D65", "KD-PD-04", null, 19, 92, 450],
+  ["KELE Engineering and Construction", "Plant upgrade project", "Plant upgrade: structural", "Cranes", "Liebherr LTM 1100", "KE-CR-01", null, 12, 94, 310],
+  ["KELE Engineering and Construction", "Plant upgrade project", "Plant upgrade: earthworks", "Excavators", "Volvo EC480", "KE-EX-03", null, 26, 88, 360],
+  ["KELE Logistics", "Depot, Witbank", "Bulk coal to Richards Bay", "Side tippers", "Scania G460", "KL-ST-11", 38, 16, 93, 880],
+  ["KELE Logistics", "Depot, Witbank", "Bulk coal to Richards Bay", "Side tippers", "Scania G460", "KL-ST-12", 35, 29, 89, 910],
+  ["KELE Logistics", "Depot, Witbank", "Abnormal loads", "Lowbeds", "Mercedes Actros 4157", "KL-LB-02", null, 9, 95, 260],
+];
+// One register per sample structure; a structure with no data yet shows a note instead of a chart.
+export const REGISTERS = {
+  ob: { root: "Ocean Blue group", levels: ["Corporate", "Site", "Contract", "Equipment group", "Equipment type", "Asset"], rows: REGISTER },
+  kele: { root: "KELE Group", levels: ["Group", "Division", "Site", "Contract", "Equipment group", "Equipment type", "Asset"], rows: KELE_REGISTER },
+};
+// The service a contract delivers, so the same service can be seen across every site and division.
+export const serviceOf = (contract) => { const c = contract.toLowerCase(); return c.includes("load and haul") ? "Load and haul" : c.includes("overburden") || c.includes("box-cut") ? "Overburden and box-cut" : c.includes("drill") || c.includes("core") || c.includes("rc") ? "Drilling" : c.includes("structural") || c.includes("earthworks") ? "Construction" : c.includes("coal to") || c.includes("abnormal") ? "Haulage" : "Other"; };
 // Ownership per asset; leased and rented machines are marked here.
-const OWNED = { "HT-12": "Leased", "HT-14": "Leased", "EX-04": "Leased", "AT-01": "Rented", "AT-02": "Rented" };
+const OWNED = { "HT-12": "Leased", "HT-14": "Leased", "EX-04": "Leased", "AT-01": "Rented", "AT-02": "Rented", "KL-ST-12": "Leased", "KE-CR-01": "Rented" };
 // How each measure splits between day and night shift in the sample.
 const SHIFT_SPLIT = { 5: [0.56, 0.44], 6: [0.45, 0.55], 7: [1, 1], 8: [0.5, 0.5] };
 /** The header's "where" selection: a path into the structure. */
@@ -50,21 +72,28 @@ function aggregate(rows, col, agg) {
 const chip = (on) => ({ border: `1px solid ${on ? T.shale : T.line}`, background: on ? T.shale : "#fff", color: on ? "#fff" : T.ink, borderRadius: 999, padding: "4px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer" });
 
 export default function DrillChart({ metric = "tonnes", height = 260 }) {
-  const m = DRILL_METRICS[metric];
+  const m0 = DRILL_METRICS[metric];
   const scope = useContext(ScopeContext);
+  const reg = scope && scope.register === null ? null : REGISTERS[scope?.register || "ob"];
   const base = scope ? scope.path : [];
   const [picked, setPicked] = useState([]); // levels chosen below the header scope
   const [shift, setShift] = useState("all");
   const [own, setOwn] = useState("all");
   const [types, setTypes] = useState([]);
-  const sliced = REGISTER.filter((r) => r[m.col] != null && (own === "all" || (OWNED[r[4]] || "Owned") === own) && (!types.length || types.includes(r[3])))
-    .map((r) => { if (shift === "all") return r; const f = (SHIFT_SPLIT[m.col] || [0.5, 0.5])[shift === "day" ? 0 : 1]; const c = [...r]; c[m.col] = r[m.col] * f; return c; });
+  if (!reg) return <div style={{ fontSize: 13, color: T.muted, padding: "18px 4px" }}>No asset data loaded for this structure yet. Upload the asset register and history under Setup, Data and history, and this chart drills from the group down to each machine.</div>;
+  const PC = reg.levels.length - 1; // path columns before the measures
+  const m = { ...m0, col: m0.col + (PC - 5) };
+  const LEVELS = reg.levels;
+  const siteCol = reg === REGISTERS.kele ? 1 : 0, contractCol = siteCol + 1;
+  const sliced = reg.rows.filter((r) => r[m.col] != null && (own === "all" || (OWNED[r[PC - 1]] || "Owned") === own) && (!types.length || types.includes(r[PC - 2]))
+    && (!scope?.siteAcross || r[siteCol] === scope.siteAcross) && (!scope?.service || serviceOf(r[contractCol]) === scope.service) && (!scope?.sites || scope.sites.includes(r[siteCol])))
+    .map((r) => { if (shift === "all") return r; const f = (SHIFT_SPLIT[m0.col] || [0.5, 0.5])[shift === "day" ? 0 : 1]; const c = [...r]; c[m.col] = r[m.col] * f; return c; });
   // Fold any level with a single member, so nobody clicks through one bar.
   const path = [...base, ...picked];
   const auto = [];
   for (;;) {
     const p = [...path, ...auto];
-    if (p.length >= 4) break;
+    if (p.length >= PC - 1) break;
     const names = [...new Set(sliced.filter((r) => p.every((n, i) => r[i] === n)).map((r) => r[p.length]))];
     if (names.length !== 1) break;
     auto.push(names[0]);
@@ -75,18 +104,18 @@ export default function DrillChart({ metric = "tonnes", height = 260 }) {
   const groups = [...new Set(rows.map((r) => r[depth]))].map((name) => ({ name, value: aggregate(rows.filter((r) => r[depth] === name), m.col, m.agg) }))
     .sort((a, b) => b.value - a.value);
   const total = aggregate(rows, m.col, m.agg);
-  const atAsset = depth >= 4;
+  const atAsset = depth >= PC - 1;
   const drill = (name) => { if (!atAsset && name) setPicked([...picked, ...auto, name]); };
   const goTo = (i) => setPicked(full.slice(base.length, i));
   const max = Math.max(...groups.map((g) => g.value), 1);
   const color = (v) => (m.target ? (v >= m.target ? T.good : v >= m.target - 8 ? T.warn : T.bad) : P.petrol);
-  const allTypes = [...new Set(REGISTER.filter((r) => r[m.col] != null).map((r) => r[3]))];
+  const allTypes = [...new Set(reg.rows.filter((r) => r[m.col] != null).map((r) => r[PC - 2]))];
   const active = (shift !== "all") + (own !== "all") + types.length;
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 190px", gap: 16 }}>
       <div style={{ minWidth: 0 }}>
         <nav aria-label="Drill-down level" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 4, marginBottom: 10, fontSize: 13 }}>
-          {["Ocean Blue group", ...full].map((name, i) => {
+          {[reg.root, ...full].map((name, i) => {
             const here = i === depth; const locked = base.length > 0 && i <= base.length && !here; const folded = i > path.length && i <= depth && !here;
             return (
               <React.Fragment key={i}>
@@ -99,7 +128,7 @@ export default function DrillChart({ metric = "tonnes", height = 260 }) {
           {picked.length > 0 && <button onClick={() => setPicked(picked.slice(0, -1))} style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 4, border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: "4px 9px", fontSize: 12, fontWeight: 600, cursor: "pointer", color: T.ink }}><CornerLeftUp size={13} aria-hidden="true" /> Roll up</button>}
         </nav>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: T.muted, marginBottom: 4 }}>
-          <span>By {LEVELS[Math.min(depth + 1, 5)].toLowerCase()}{atAsset ? " (lowest level)" : ": select a bar to go deeper"}</span>
+          <span>By {LEVELS[Math.min(depth + 1, PC)].toLowerCase()}{atAsset ? " (lowest level)" : ": select a bar to go deeper"}</span>
           <span>{m.agg === "avg" ? "Average" : "Total"} <strong style={{ color: T.ink }}>{total != null ? fmtV(total, m.unit) : "–"}</strong></span>
         </div>
         <ResponsiveContainer width="100%" height={height}>

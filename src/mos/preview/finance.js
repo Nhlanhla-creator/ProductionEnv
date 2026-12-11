@@ -8,6 +8,7 @@ import { Wallet, Banknote, TrendingUp, Landmark } from "lucide-react";
 import { T, Card, Pill, StatCard, ViewSwitch, Banner, PALETTE as P, th, td } from "./ui";
 import { legend } from "./period";
 import { PIPELINE } from "./pipeline";
+import { KELE_DIVS, INTERCO, intercoTotal } from "./kele";
 
 const C = [P.wine, P.copper, P.teal, P.violet, P.sage, P.petrol, P.plum, P.sienna, "#9E9E9E"];
 
@@ -59,8 +60,8 @@ export const MIX = {
   it: [["Support requests", [["Shift capture", 45], ["Access", 25], ["Hardware", 20], ["Other", 10]]], ["Systems", [["Cloud", 60], ["On site", 40]]]],
 };
 
-export function MixCard({ moduleId }) {
-  const list = MIX[moduleId];
+export function MixCard({ moduleId, list: given }) {
+  const list = given || MIX[moduleId];
   if (!list) return null;
   return (
     <Card title="The mix" aside="How the totals split">
@@ -226,6 +227,44 @@ export function FinancePosition() {
       {view === "balance" && <BalanceSheet />}
       {view === "loans" && <Loans />}
       {view === "equity" && <Equity />}
+    </>
+  );
+}
+
+/** A group's revenue by division, less work one division does for another. */
+export function GroupConsolidation() {
+  const divs = Object.entries(KELE_DIVS);
+  const gross = divs.reduce((n, [, d]) => n + d.revenue, 0);
+  const max = Math.max(...divs.map(([, d]) => d.revenue));
+  const C2 = [P.sienna, P.petrol, P.olive, P.violet];
+  return (
+    <>
+      <Banner title="Group results" sub="Revenue by division, less work the divisions do for each other" icon="building" />
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.2fr) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
+        <Card title="Revenue this month, R million" aside="Before and after eliminations">
+          {divs.map(([id, d], i) => (
+            <div key={id} style={{ display: "grid", gridTemplateColumns: "190px 1fr 70px", gap: 10, alignItems: "center", padding: "6px 0" }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: T.ink }}>{d.name}</span>
+              <span style={{ height: 14, background: "#F2F2F2", borderRadius: 7 }}><span style={{ display: "block", width: `${(d.revenue / max) * 100}%`, height: 14, background: C2[i], borderRadius: 7 }} /></span>
+              <strong style={{ fontSize: 13, textAlign: "right" }}>R{d.revenue}m</strong>
+            </div>
+          ))}
+          <div style={{ borderTop: `1px solid ${T.line}`, marginTop: 6, paddingTop: 8, display: "grid", gap: 4, fontSize: 13 }}>
+            <div style={{ display: "flex", justifyContent: "space-between" }}><span>All divisions</span><strong>R{gross}m</strong></div>
+            <div style={{ display: "flex", justifyContent: "space-between", color: T.bad }}><span>Less work between divisions</span><strong>−R{intercoTotal.toFixed(1)}m</strong></div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15 }}><strong>Group revenue</strong><strong>R{(gross - intercoTotal).toFixed(1)}m</strong></div>
+          </div>
+        </Card>
+        <Card title="Work between divisions" aside="Left out of group totals, kept in each division's own figures">
+          {INTERCO.map(([from, to, what, v]) => (
+            <div key={what} style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8, padding: "7px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}>
+              <span><strong style={{ color: T.ink }}>{KELE_DIVS[from].short} → {KELE_DIVS[to].short}</strong><span style={{ display: "block", fontSize: 12, color: T.muted }}>{what}</span></span>
+              <strong>R{v}m</strong>
+            </div>
+          ))}
+          <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Record these in Setup, Company and structure. Each one counts as revenue for the division doing the work and cost for the one receiving it, so divisions are still judged fairly.</div>
+        </Card>
+      </div>
     </>
   );
 }
