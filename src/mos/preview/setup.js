@@ -11,7 +11,7 @@ import {
   SECTOR_PACKS, STRUCTURES, ASSET_MODELS,
 } from "./data";
 import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
-import { SectorSetup, LegalAppointments, OCEAN_BLUE, KELE, SECTOR_LIBRARY, DIV_COLORS, SITE_INFO } from "./sectorSetup";
+import { SectorSetup, LegalAppointments, OCEAN_BLUE, KELE, WASHBAY, SHUTDOWNS, FUELSERV, SECTOR_LIBRARY, DIV_COLORS, SITE_INFO } from "./sectorSetup";
 import { INTERCO, KELE_DIVS } from "./kele";
 
 
@@ -402,7 +402,11 @@ function SectorPackPage({ go }) {
   const bucketColor = { "Engineering delay": T.bad, "Operational delay": T.hivis, Standby: "#BDBDBD" };
   const sector = divisions[0]?.sector || "mining";
   const pack = SECTOR_PACKS[sector] || SECTOR_PACKS.mining;
-  const example = (k) => { if (k === "kele") { setDivisions(KELE); setStructure("group"); setFnApplies(KELE_APPLIES); setFnModes(FN_DEFAULT); } else { setDivisions(OCEAN_BLUE); setStructure("multi"); setFnApplies({}); } };
+  const example = (k) => {
+    const presets = { kele: [KELE, "group", KELE_APPLIES], ob: [OCEAN_BLUE, "multi", {}], wash: [WASHBAY, "single", {}], shut: [SHUTDOWNS, "multi", {}], fuel: [FUELSERV, "multi", {}] };
+    const [d, st, ap] = presets[k] || presets.ob;
+    setDivisions(d); setStructure(st); setFnApplies(ap); setFnModes(FN_DEFAULT);
+  };
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Downtime master codes", "/digital-twin/operations/downtime"], ["Asset setup: equipment groups", "/digital-twin/setup/asset-setup"]]} />

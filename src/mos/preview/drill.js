@@ -74,7 +74,7 @@ const chip = (on) => ({ border: `1px solid ${on ? T.shale : T.line}`, background
 export default function DrillChart({ metric = "tonnes", height = 260 }) {
   const m0 = DRILL_METRICS[metric];
   const scope = useContext(ScopeContext);
-  const reg = REGISTERS[scope?.register || "ob"];
+  const reg = scope && scope.register === null ? null : REGISTERS[scope?.register || "ob"];
   const base = scope ? scope.path : [];
   const [picked, setPicked] = useState([]); // levels chosen below the header scope
   const [shift, setShift] = useState("all");
@@ -86,7 +86,7 @@ export default function DrillChart({ metric = "tonnes", height = 260 }) {
   const LEVELS = reg.levels;
   const siteCol = reg === REGISTERS.kele ? 1 : 0, contractCol = siteCol + 1;
   const sliced = reg.rows.filter((r) => r[m.col] != null && (own === "all" || (OWNED[r[PC - 1]] || "Owned") === own) && (!types.length || types.includes(r[PC - 2]))
-    && (!scope?.siteAcross || r[siteCol] === scope.siteAcross) && (!scope?.service || serviceOf(r[contractCol]) === scope.service))
+    && (!scope?.siteAcross || r[siteCol] === scope.siteAcross) && (!scope?.service || serviceOf(r[contractCol]) === scope.service) && (!scope?.sites || scope.sites.includes(r[siteCol])))
     .map((r) => { if (shift === "all") return r; const f = (SHIFT_SPLIT[m0.col] || [0.5, 0.5])[shift === "day" ? 0 : 1]; const c = [...r]; c[m.col] = r[m.col] * f; return c; });
   // Fold any level with a single member, so nobody clicks through one bar.
   const path = [...base, ...picked];

@@ -121,7 +121,7 @@ function Header({ pilot, mod, pickModule, path, scope, setScope, setup, scopes, 
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <label htmlFor="mos-where" style={{ fontSize: 12, fontWeight: 600, color: "#A1887F", width: 64 }}>Site</label>
             <select id="mos-where" value={sc.id} onChange={(e) => setScope(e.target.value)} style={{ background: sc.id === "all" ? "rgba(255,255,255,0.1)" : sc.color, color: "#fff", border: `1px solid ${sc.id === "all" ? "rgba(255,255,255,0.25)" : "#fff"}`, borderRadius: 9, padding: "6px 10px", fontSize: 13, fontWeight: 700 }}>
-              {[[null, "Where"], ["shared", "Sites shared between divisions"], ["service", "One service, everywhere"]].map(([kind, title]) => {
+              {[[null, "Where"], ["shared", "Sites shared between divisions"], ["country", "By country"], ["region", "By province or region"], ["service", "One service, everywhere"]].map(([kind, title]) => {
                 const list = scopes.filter((x) => (x.kind || null) === kind);
                 const opts = list.map((x) => <option key={x.id} value={x.id} style={{ color: "#fff", background: x.color, fontWeight: 700 }}>{x.site ? `\u00a0\u00a0\u00a0${x.short}` : x.label}</option>);
                 return !list.length ? null : kind ? <optgroup key={kind} label={title}>{opts}</optgroup> : opts;
@@ -286,11 +286,12 @@ function Shell({ access, mod, path, isSetup, go, pickModule, Page, bucket, pageL
       {!isSetup && sc.id !== "all" && (() => { return (
         <div role="status" style={{ display: "flex", alignItems: "center", gap: 10, background: sc.color, color: "#fff", borderRadius: 10, padding: "8px 14px", margin: "10px 0 0", fontSize: 13 }}>
           <span style={{ width: 10, height: 10, borderRadius: 5, background: "#fff" }} aria-hidden="true" />
-          <span>You are looking at <strong>{sc.label}</strong>. {sc.kind === "service" ? "Numbers are for this service across every site." : sc.kind === "shared" ? "Numbers are for every division working at this site." : `Numbers are for this ${sc.site ? "site" : sc.division ? "division" : "site"} only.`}{mod && sc.division && setupCtx.fnModes[mod.id] === "shared" ? ` ${mod.label} is run once for the whole group, so this is ${sc.site ? "the site's" : "the division's"} share.` : ""}</span>
+          <span>You are looking at <strong>{sc.label}</strong>. {sc.kind === "service" ? "Numbers are for this service across every site." : sc.kind === "country" || sc.kind === "region" ? "Numbers are for every site here." : sc.kind === "shared" ? "Numbers are for every division working at this site." : `Numbers are for this ${sc.site ? "site" : sc.division ? "division" : "site"} only.`}{mod && sc.division && setupCtx.fnModes[mod.id] === "shared" ? ` ${mod.label} is run once for the whole group, so this is ${sc.site ? "the site's" : "the division's"} share.` : ""}</span>
           <span style={{ flex: 1 }} />
           <button onClick={() => setScope("all")} style={{ background: "rgba(255,255,255,0.18)", color: "#fff", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Back to {sc.division ? "the whole group" : "all sites"}</button>
         </div>
       ); })()}
+      {!isSetup && sc.register === null && <div style={{ margin: "10px 0 0", fontSize: 12, color: T.body, background: T.cream, border: `1px dashed ${T.line}`, borderRadius: 10, padding: "7px 12px" }}>This company is set up, but the preview has no sample figures for it yet, so the numbers below are Ocean Blue's. Its own figures appear once its data is loaded under Setup, Data and history.</div>}
       <BucketBar path={path} go={go} />
       <div style={{ margin: "4px 2px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
         <div>

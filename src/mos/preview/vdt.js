@@ -70,8 +70,31 @@ const ROAD_HAULAGE = [
   ["r13", "r2", "Fuel", "R24.8m", "supply", "out", ""], ["r14", "r2", "Drivers", "R13.1m", "people", "out", "+"], ["r15", "r2", "Tyres and maintenance", "R9.4m", "engineering", "out", "+"], ["r16", "r2", "Truck finance", "R12.6m", "finance", "in", "+"], ["r17", "r2", "Tolls and permits", "R3.5m", "legal", "in", "+"],
   ["r18", "r13", "Litres per 100 km", "48", "engineering", "out", ""], ["r19", "r13", "Kilometres", "1.9 million", "production", "out", "×"], ["r20", "r13", "Price per litre", "R22.10", "supply", "in", "×"], ["r21", "r19", "Empty kilometres", "38%", "production", "in", ""],
 ];
+const FUEL_MANAGEMENT = [
+  ["f0", null, "Fuel services margin", "R4.9m a month", "finance", "out"],
+  ["f1", "f0", "Revenue", "R96m", "finance", "out", ""], ["f2", "f0", "Cost", "R91.1m", "finance", "out", "−"],
+  ["f3", "f1", "Litres sold", "4.1 million", "production", "out", ""], ["f4", "f1", "Margin per litre", "R1.20", "commercial", "in", "×"], ["f5", "f1", "Management fee", "R0.8m", "commercial", "in", "+"],
+  ["f6", "f3", "Client demand", "4.2 million L", "commercial", "in", ""], ["f7", "f3", "Run-outs avoided", "99.6%", "supply", "out", "×"],
+  ["f8", "f2", "Fuel bought", "R82.4m", "supply", "out", ""], ["f9", "f2", "Stock losses", "0.4%", "finance", "out", "+"], ["f10", "f2", "Delivery and site costs", "R7.9m", "supply", "out", "+"],
+  ["f11", "f9", "Tank dips reconciled daily", "92%", "production", "in", ""], ["f12", "f9", "Dispensing by tag only", "96%", "it", "in", "+"],
+];
+const SHUTDOWN = [
+  ["s0", null, "Shutdown margin", "R2.2m this quarter", "finance", "out"],
+  ["s1", "s0", "Contract value earned", "R14.5m", "commercial", "out", ""], ["s2", "s0", "Cost", "R12.3m", "finance", "out", "−"],
+  ["s3", "s1", "Shutdowns delivered", "3", "production", "out", ""], ["s4", "s1", "Value per shutdown", "R4.2m", "commercial", "in", "×"], ["s5", "s1", "Approved variations", "R1.9m", "commercial", "in", "+"],
+  ["s6", "s2", "Labour hours", "R6.8m", "people", "out", ""], ["s7", "s2", "Equipment and tooling", "R3.1m", "engineering", "out", "+"], ["s8", "s2", "Overruns", "R0.9m", "production", "out", "+"],
+  ["s9", "s8", "Days over schedule", "1.5", "production", "in", ""], ["s10", "s8", "Crew cost per day", "R0.6m", "people", "in", "×"],
+  ["s11", "s6", "Planned hours", "9 800", "production", "in", ""], ["s12", "s6", "Rate per hour", "R690", "people", "in", "×"],
+];
+const WASH_BAY = [
+  ["w0", null, "Wash bay margin", "R0.4m a month", "finance", "out"],
+  ["w1", "w0", "Revenue", "R1.6m", "finance", "out", ""], ["w2", "w0", "Cost", "R1.2m", "finance", "out", "−"],
+  ["w3", "w1", "Machines washed", "1 120", "production", "out", ""], ["w4", "w1", "Rate per wash", "R1 430", "commercial", "in", "×"],
+  ["w5", "w3", "Bays available", "3 of 3", "engineering", "out", ""], ["w6", "w3", "Washes per bay per shift", "6.2", "production", "out", "×"], ["w7", "w6", "Turnaround per machine", "38 min", "production", "in", ""],
+  ["w8", "w2", "Water", "R0.2m", "esg", "out", ""], ["w9", "w2", "Labour", "R0.7m", "people", "out", "+"], ["w10", "w2", "Chemicals and power", "R0.3m", "supply", "out", "+"], ["w11", "w8", "Water recycled", "76%", "esg", "in", ""],
+];
 export const VDT_TEMPLATES = {
-  mining: { label: "Mining", services: { loadhaul: ["Load and haul", LOAD_AND_HAUL], drillblast: ["Drill and blast", DRILL_AND_BLAST], exploration: ["Exploration drilling", EXPLORATION_DRILLING] } },
+  mining: { label: "Mining", services: { loadhaul: ["Load and haul", LOAD_AND_HAUL], drillblast: ["Drill and blast", DRILL_AND_BLAST], exploration: ["Exploration drilling", EXPLORATION_DRILLING], fuel: ["Fuel supply and management", FUEL_MANAGEMENT], shutdown: ["Shutdowns", SHUTDOWN], washbay: ["Wash bays", WASH_BAY] } },
   construction: { label: "Construction", services: { project: ["Construction project", CONSTRUCTION] } },
   logistics: { label: "Logistics", services: { haulage: ["Road haulage", ROAD_HAULAGE] } },
 };
@@ -92,6 +115,9 @@ export function ValueDriverTree() {
 const firstService = (pack, div) => {
   const sv = (div.sel.services || []).join(" ").toLowerCase();
   if (pack.services.exploration && /core|reverse/.test(sv) && !/load and haul/.test(sv)) return "exploration";
+  if (pack.services.fuel && /fuel supply/.test(sv) && !/load and haul/.test(sv)) return "fuel";
+  if (pack.services.shutdown && /shutdowns/.test(sv) && !/load and haul/.test(sv)) return "shutdown";
+  if (pack.services.washbay && /wash bays/.test(sv) && !/load and haul/.test(sv)) return "washbay";
   return Object.keys(pack.services)[0];
 };
 

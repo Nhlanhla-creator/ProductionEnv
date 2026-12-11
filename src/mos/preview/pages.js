@@ -24,7 +24,7 @@ import AcademyPage from "./academy";
 import OperatingModelPage from "./opmodel";
 import { PeriodBar, usePeriod, PlanActualChart, compareLabel } from "./period";
 import DiagnosticPage from "./diagnostic";
-import AtAGlance, { HealthScorecard, RiskMini } from "./overview";
+import AtAGlance, { HealthScorecard } from "./overview";
 import { HealthOverTime } from "./healthTime";
 import { ScopeContext } from "./drill";
 import { keleHealth } from "./kele";
@@ -228,7 +228,6 @@ export function HealthPage({ go }) {
       <Card title="Health by department, with risk" aside="Hollow circle: baseline. Filled: now. Green ring: target. Select a row for detail; it also filters the charts above.">
         <HealthScorecard compact onPick={setArea} picked={area} cats={kh ? kh.cats : undefined} />
       </Card>
-      <Card title="Risk heat map" aside="Select a cell for the risk register"><RiskMini go={go} /></Card>
     </div>
   );
 }

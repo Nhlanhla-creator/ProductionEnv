@@ -54,7 +54,7 @@ function Toggle({ on, onChange, label }) {
 }
 
 // A sector-pack KPI shows only when a division has that sector, or (for drilling) exploration drilling services.
-const hasNeed = (divisions, need) => !need || divisions.some((d) => (need === "drilling" ? d.sector === "mining" && (d.sel.services || []).some((x) => /core|reverse/i.test(x)) : d.sector === need));
+const hasNeed = (divisions, need) => !need || divisions.some((d) => (need.startsWith("svc:") ? (d.sel.services || []).includes(need.slice(4)) : need === "drilling" ? d.sector === "mining" && (d.sel.services || []).some((x) => /core|reverse/i.test(x)) : d.sector === need));
 
 function Suggested({ list: all, setList }) {
   const { divisions } = useSetup();

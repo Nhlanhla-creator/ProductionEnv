@@ -716,6 +716,15 @@ export const SUGGESTED_KPIS = [
   { id: "x7", kpi: "Loads delivered on time", source: "sectorPack", from: "Logistics pack", module: "production", kind: "output", target: "97%", on: true, needs: "logistics" },
   { id: "x8", kpi: "Empty kilometres", source: "sectorPack", from: "Logistics pack", module: "production", kind: "input", target: "Below 30%", on: true, needs: "logistics" },
   { id: "x9", kpi: "Drivers with fatigue checks", source: "sectorPack", from: "Logistics pack", module: "safety", kind: "input", target: "100%", on: true, needs: "logistics" },
+  { id: "y1", kpi: "Machines washed per shift", source: "sectorPack", from: "Support services: wash bays", module: "production", kind: "output", target: "40", on: true, needs: "svc:Equipment wash bays" },
+  { id: "y2", kpi: "Wash turnaround per machine", source: "sectorPack", from: "Support services: wash bays", module: "production", kind: "input", target: "35 min", on: true, needs: "svc:Equipment wash bays" },
+  { id: "y3", kpi: "Water recycled", source: "sectorPack", from: "Support services: wash bays", module: "esg", kind: "output", target: "80%", on: true, needs: "svc:Equipment wash bays" },
+  { id: "y4", kpi: "Shutdown finished on schedule", source: "sectorPack", from: "Support services: shutdowns", module: "production", kind: "output", target: "100%", on: true, needs: "svc:Shutdowns and planned maintenance" },
+  { id: "y5", kpi: "Scope growth during the shutdown", source: "sectorPack", from: "Support services: shutdowns", module: "commercial", kind: "output", target: "Below 10%", on: true, needs: "svc:Shutdowns and planned maintenance" },
+  { id: "y6", kpi: "Crew mobilised on the planned day", source: "sectorPack", from: "Support services: shutdowns", module: "people", kind: "input", target: "100%", on: true, needs: "svc:Shutdowns and planned maintenance" },
+  { id: "y7", kpi: "Litres dispensed", source: "sectorPack", from: "Support services: fuel", module: "production", kind: "output", target: "Per client plan", on: true, needs: "svc:Fuel supply and management" },
+  { id: "y8", kpi: "Fuel loss and stock variance", source: "sectorPack", from: "Support services: fuel", module: "finance", kind: "output", target: "Below 0.3%", on: true, needs: "svc:Fuel supply and management" },
+  { id: "y9", kpi: "Client run-outs", source: "sectorPack", from: "Support services: fuel", module: "supply", kind: "output", target: "0", on: true, needs: "svc:Fuel supply and management" },
   { id: "p5", kpi: "Guards on post per shift", source: "supplierContracts", from: "Guarding contract, schedule A", module: "supply", kind: "output", target: "6 every shift", on: false },
 ];
 

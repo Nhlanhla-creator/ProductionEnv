@@ -20,6 +20,7 @@ const M_SERVICES = {
   "Processing and beneficiation": ["Crushing and screening", "Wash plant", "Concentrator", "Smelting"],
   "Logistics and export": ["Road haulage", "Rail loading", "Stockpile management", "Weighbridge"],
   "Rehabilitation and closure": ["Backfilling", "Topsoil and shaping", "Revegetation", "Water treatment"],
+  "Support services": ["Equipment wash bays", "Fuel supply and management", "Lubricants management", "Shutdowns and planned maintenance", "Tyre management", "Plant and equipment hire", "Labour hire", "Personnel transport", "Camp and catering", "Security", "Cleaning and hygiene", "Environmental monitoring"],
 };
 const UG_ONLY = ["Stoping", "Mucking", "Roof and support installation", "Ventilation", "Shaft sinking"];
 const SURFACE_ONLY = ["Load and haul", "Overburden removal", "Dozing and grading", "Box-cut and ramps"];
@@ -30,6 +31,9 @@ const M_EQUIP = {
   Stoping: ["Rock drills", "Scraper winches"], Mucking: ["LHDs", "Underground trucks"], "Roof and support installation": ["Roof bolters"], Ventilation: ["Fans"], "Shaft sinking": ["Winders", "Sinking stages"],
   "Crushing and screening": ["Mobile crushers", "Screens"], "Wash plant": ["Plant"], "Road haulage": ["Side tippers", "Interlinks"], "Rail loading": ["Front-end loaders"], "Stockpile management": ["Front-end loaders", "Dozers"],
   Backfilling: ["Haul trucks", "Dozers"], "Topsoil and shaping": ["Dozers", "Graders"],
+  "Equipment wash bays": ["Wash bays", "High-pressure washers", "Water recycling plant"], "Fuel supply and management": ["Fuel bowsers", "Fuel tanks", "Dispensing units", "Fuel management system"],
+  "Lubricants management": ["Lube trucks", "Lube bays"], "Shutdowns and planned maintenance": ["Cranes", "Scaffolding", "Welding plant", "Specialised tooling"], "Tyre management": ["Tyre handlers", "Service trucks"],
+  "Plant and equipment hire": ["Hire fleet"], "Personnel transport": ["Buses", "Personnel carriers"], "Camp and catering": ["Kitchens"], "Security": ["Patrol vehicles"], "Environmental monitoring": ["Monitoring stations"],
 };
 const C_SERV = { "Civil works": ["Earthworks", "Concrete works", "Pipelines", "Drainage"], Roads: ["Earthworks", "Layer works", "Asphalt", "Road markings"], Buildings: ["Concrete works", "Structural steel", "Building finishes"], "Mining infrastructure": ["Earthworks", "Structural steel", "Mechanical installation", "Plant maintenance", "Electrical installation"], Energy: ["Electrical installation", "Structural steel", "Civil works for solar"] };
 const C_EQUIP = { Earthworks: ["Excavators", "ADTs", "Dozers", "Graders"], "Layer works": ["Graders", "Rollers", "Water bowsers"], Asphalt: ["Pavers", "Rollers"], "Concrete works": ["Concrete mixers", "Concrete pumps"], "Structural steel": ["Cranes", "Welding plant"], "Mechanical installation": ["Cranes", "Telehandlers"], "Plant maintenance": ["Service trucks", "Welding plant"], "Electrical installation": ["Cherry pickers"], Pipelines: ["Excavators", "Pipe layers"], Drainage: ["TLBs"], "Civil works for solar": ["Pile drivers", "TLBs"], "Building finishes": ["Scaffolding"], "Road markings": ["Marking machines"] };
@@ -73,9 +77,16 @@ export const ROLES_IN_CHAIN = ["Contractor to the owner", "Owner and operator", 
 
 // Whose site each one is. On a client's mine the client makes the mine's statutory appointments; we appoint ours under them.
 export const SITE_INFO = {
-  "Pit 2, Mpumalanga": { owner: "client", client: "Inyanga Coal" }, "Pit 5, Limpopo": { owner: "client", client: "Sable Coal" },
-  "Mine site A": { owner: "client", client: "Client A" }, "Mine site B": { owner: "client", client: "Client B" }, "Exploration camp": { owner: "client", client: "Client C" },
-  "Plant upgrade project": { owner: "client", client: "Client A" }, "Depot, Witbank": { owner: "ours", client: "" },
+  "Pit 2, Mpumalanga": { owner: "client", client: "Inyanga Coal", region: "Mpumalanga", country: "South Africa" }, "Pit 5, Limpopo": { owner: "client", client: "Sable Coal", region: "Limpopo", country: "South Africa" },
+  "Mine site A": { owner: "client", client: "Client A", region: "Mpumalanga", country: "South Africa" }, "Mine site B": { owner: "client", client: "Client B", region: "Limpopo", country: "South Africa" }, "Exploration camp": { owner: "client", client: "Client C", region: "North West", country: "South Africa" },
+  "Plant upgrade project": { owner: "client", client: "Client A", region: "Mpumalanga", country: "South Africa" }, "Depot, Witbank": { owner: "ours", client: "", region: "Mpumalanga", country: "South Africa" },
+  // Wash bay operator: one contract on one site.
+  "Leeuwfontein Colliery": { owner: "client", client: "Leeuwfontein Coal", region: "Mpumalanga", country: "South Africa" },
+  // Shutdown specialist: many short contracts at clients' plants.
+  "Secunda smelter": { owner: "client", client: "Client E", region: "Mpumalanga", country: "South Africa" }, "Rustenburg concentrator": { owner: "client", client: "Client F", region: "North West", country: "South Africa" }, "Kathu sinter plant": { owner: "client", client: "Client G", region: "Northern Cape", country: "South Africa" },
+  // Fuel services: many clients, provinces and countries.
+  "Mogalakwena": { owner: "client", client: "Client H", region: "Limpopo", country: "South Africa" }, "Sishen": { owner: "client", client: "Client G", region: "Northern Cape", country: "South Africa" },
+  "Kolwezi": { owner: "client", client: "Client J", region: "Lualaba", country: "DR Congo" }, "Jwaneng": { owner: "client", client: "Client K", region: "Southern", country: "Botswana" }, "Fuel depot, Polokwane": { owner: "ours", client: "", region: "Limpopo", country: "South Africa" },
 };
 
 export function SitesCard({ divisions, siteInfo, setSiteInfo }) {
@@ -86,13 +97,15 @@ export function SitesCard({ divisions, siteInfo, setSiteInfo }) {
     <Card title="Sites, who works there and whose site it is" aside="A site several divisions share is set up once">
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr>{["Site", "Divisions working there", "Whose site", "Client"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <thead><tr>{["Site", "Divisions working there", "Province or region", "Country", "Whose site", "Client"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
           <tbody>{Object.entries(sites).map(([st, ds]) => {
             const info = siteInfo[st] || { owner: "ours", client: "" };
             return (
               <tr key={st}>
                 <td style={{ ...td, fontWeight: 700, color: T.ink }}>{st}{ds.length > 1 && <div style={{ fontSize: 11, color: P.petrol, fontWeight: 700 }}>Shared by {ds.length} divisions</div>}</td>
                 <td style={td}><div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{ds.map(([d, i]) => <Pill key={d.id} color="#fff" bg={DIV_COLORS[i % DIV_COLORS.length]}>{d.name.replace(/^KELE /, "")}</Pill>)}</div></td>
+                <td style={td}><input aria-label={`Province or region of ${st}`} value={info.region || ""} onChange={(e) => set(st, { region: e.target.value })} style={{ ...sel, width: 120 }} /></td>
+                <td style={td}><input aria-label={`Country of ${st}`} value={info.country || ""} onChange={(e) => set(st, { country: e.target.value })} style={{ ...sel, width: 110 }} /></td>
                 <td style={td}><select aria-label={`Whose site is ${st}`} value={info.owner} onChange={(e) => set(st, { owner: e.target.value })} style={sel}><option value="ours">Ours</option><option value="client">A client's site</option></select></td>
                 <td style={td}>{info.owner === "client" ? <input aria-label={`Client at ${st}`} value={info.client} onChange={(e) => set(st, { client: e.target.value })} style={{ ...sel, width: 150 }} /> : <span style={{ fontSize: 12, color: T.muted }}>–</span>}</td>
               </tr>
@@ -100,7 +113,7 @@ export function SitesCard({ divisions, siteInfo, setSiteInfo }) {
           })}</tbody>
         </table>
       </div>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>A shared site appears once in the Where selector under "Sites shared between divisions", so you can see everyone working there together. On a client's site, the client makes the mine's own legal appointments and you appoint yours under them.</div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>A shared site appears once in the Where selector under "Sites shared between divisions", so you can see everyone working there together. Sites in more than one province or country can also be viewed by province and by country. On a client's site, the client makes the mine's own legal appointments and you appoint yours under them.</div>
     </Card>
   );
 }
@@ -112,6 +125,28 @@ export const OCEAN_BLUE = [
     { id: "c3", name: "Sable overburden trial", client: "Sable Coal", site: "Pit 5, Limpopo", services: ["Overburden removal"] },
   ], sel: { conditions: ["Open cast"], commodities: ["Coal"], stages: ["Mining (extraction)"], services: ["Production drilling", "Blasting", "Load and haul", "Overburden removal"], equipment: ["Drill rigs", "Compressors", "Explosives trucks", "Charging units", "Haul trucks", "Excavators", "Front-end loaders", "Dozers"] } },
 ];
+export const WASHBAY = [
+  { id: "w1", name: "Wash bay services", sector: "mining", role: "Service provider", sites: ["Leeuwfontein Colliery"], contracts: [
+    { id: "c1", name: "Leeuwfontein wash bays", client: "Leeuwfontein Coal", site: "Leeuwfontein Colliery", type: "Fixed term", when: "Mar 2025 to Feb 2028", services: ["Equipment wash bays"] },
+  ], sel: { conditions: ["Open cast"], commodities: ["Coal"], stages: ["Support services"], services: ["Equipment wash bays"], equipment: ["Wash bays", "High-pressure washers", "Water recycling plant"] } },
+];
+export const SHUTDOWNS = [
+  { id: "s1", name: "Shutdown services", sector: "mining", role: "Service provider", sites: ["Secunda smelter", "Rustenburg concentrator", "Kathu sinter plant"], contracts: [
+    { id: "c1", name: "Furnace 3 reline", client: "Client E", site: "Secunda smelter", type: "Project or shutdown", when: "3 to 21 Feb 2027", services: ["Shutdowns and planned maintenance"] },
+    { id: "c2", name: "Mill shutdown", client: "Client F", site: "Rustenburg concentrator", type: "Project or shutdown", when: "14 to 20 Mar 2027", services: ["Shutdowns and planned maintenance"] },
+    { id: "c3", name: "Annual sinter plant shutdown", client: "Client G", site: "Kathu sinter plant", type: "Project or shutdown", when: "May 2027", services: ["Shutdowns and planned maintenance", "Plant and equipment hire"] },
+    { id: "c4", name: "Standby call-out", client: "Client F", site: "Rustenburg concentrator", type: "Call-off", when: "All year", services: ["Shutdowns and planned maintenance"] },
+  ], sel: { conditions: ["Open cast", "Underground"], commodities: ["PGMs", "Iron ore", "Chrome"], stages: ["Processing and beneficiation", "Support services"], services: ["Shutdowns and planned maintenance", "Plant and equipment hire"], equipment: ["Cranes", "Scaffolding", "Welding plant", "Specialised tooling", "Hire fleet"] } },
+];
+export const FUELSERV = [
+  { id: "f1", name: "Fuel supply and management", sector: "mining", role: "Supplier", sites: ["Fuel depot, Polokwane", "Mogalakwena", "Sishen", "Kolwezi", "Jwaneng"], contracts: [
+    { id: "c1", name: "Mogalakwena fuel management", client: "Client H", site: "Mogalakwena", type: "Fixed term", when: "2024 to 2029", services: ["Fuel supply and management", "Lubricants management"] },
+    { id: "c2", name: "Sishen diesel supply", client: "Client G", site: "Sishen", type: "Fixed term", when: "2025 to 2028", services: ["Fuel supply and management"] },
+    { id: "c3", name: "Kolwezi fuel farm", client: "Client J", site: "Kolwezi", type: "Fixed term", when: "2026 to 2031", services: ["Fuel supply and management"] },
+    { id: "c4", name: "Jwaneng diesel and lubes", client: "Client K", site: "Jwaneng", type: "Fixed term", when: "2025 to 2027", services: ["Fuel supply and management", "Lubricants management"] },
+  ], sel: { conditions: ["Open cast", "Underground"], commodities: ["PGMs", "Iron ore", "Copper", "Diamonds"], stages: ["Support services"], services: ["Fuel supply and management", "Lubricants management"], equipment: ["Fuel bowsers", "Fuel tanks", "Dispensing units", "Fuel management system", "Lube trucks"] } },
+];
+
 export const KELE = [
   { id: "k1", name: "KELE Mining", sector: "mining", role: "Contractor to the owner", sites: ["Mine site A", "Mine site B"], contracts: [
     { id: "c1", name: "Client A: load and haul", client: "Client A", site: "Mine site A", services: ["Load and haul", "Crushing and screening"] },
@@ -215,6 +250,8 @@ function ContractsBlock({ d, onChange, color }) {
               <input aria-label="Contract" value={c.name} onChange={(e) => set(c.id, { name: e.target.value })} style={{ ...inp, fontWeight: 700, flex: "1 1 180px" }} />
               <input aria-label="Client" placeholder="Client" value={c.client} onChange={(e) => set(c.id, { client: e.target.value })} style={{ ...inp, width: 120 }} />
               <select aria-label="Site" value={c.site} onChange={(e) => set(c.id, { site: e.target.value })} style={inp}>{d.sites.map((st) => <option key={st}>{st}</option>)}</select>
+              <select aria-label="Contract type" value={c.type || "Ongoing"} onChange={(e) => set(c.id, { type: e.target.value })} style={inp}>{["Ongoing", "Fixed term", "Project or shutdown", "Call-off"].map((x) => <option key={x}>{x}</option>)}</select>
+              <input aria-label="Runs" placeholder="Runs, e.g. 3 to 21 Feb" value={c.when || ""} onChange={(e) => set(c.id, { when: e.target.value })} style={{ ...inp, width: 130 }} />
               <button aria-label="Remove contract" onClick={() => onChange({ ...d, contracts: list.filter((x) => x.id !== c.id) })} style={{ border: "none", background: "none", cursor: "pointer", color: T.muted }}><X size={13} /></button>
             </div>
             <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
@@ -305,7 +342,16 @@ export function SectorSetup({ divisions, setDivisions, onExample, siteInfo, setS
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", background: tint(P.teal, "10"), borderLeft: `5px solid ${P.teal}`, borderRadius: 12, padding: "10px 14px", fontSize: 13, color: T.body }}>
         <span style={{ flex: 1, minWidth: 260 }}>A company that does more than one thing adds a division for each: a different value chain, service or sector. Each division gets its own sector pack, so its words, KPIs, downtime codes and legal appointments fit.</span>
         <button style={btn} onClick={() => onExample("kele")}><Sparkles size={13} aria-hidden="true" /> Load the KELE Group example</button>
-        <button style={btn} onClick={() => onExample("ob")}>Back to Ocean Blue</button>
+        <label style={{ fontSize: 12, fontWeight: 700, color: T.body, display: "inline-flex", gap: 6, alignItems: "center" }}>More examples
+          <select aria-label="Load an example company" value="" onChange={(e) => e.target.value && onExample(e.target.value)} style={sel}>
+            <option value="">Choose…</option>
+            <option value="ob">Ocean Blue: contract miner, two sites</option>
+            <option value="kele">KELE Group: four divisions</option>
+            <option value="wash">Wash bay operator: one contract, one site</option>
+            <option value="shut">Shutdown specialist: many short contracts</option>
+            <option value="fuel">Fuel supply and management: clients in three countries</option>
+          </select>
+        </label>
       </div>
       {divisions.map((d, i) => <DivisionCard key={d.id} d={d} i={i} single={divisions.length === 1} onChange={(nd) => setDivisions(divisions.map((x) => (x.id === d.id ? nd : x)))} onRemove={() => setDivisions(divisions.filter((x) => x.id !== d.id))} />)}
       <button onClick={add} style={{ ...btn, justifySelf: "start", borderStyle: "dashed", padding: "9px 14px", fontSize: 13 }}><Plus size={15} aria-hidden="true" /> Add another division, value chain or sector</button>
@@ -321,17 +367,20 @@ const APPOINTMENTS = [
   ["Chief executive officer, accountable for health and safety", "company", () => true, "Mine Health and Safety Act; Occupational Health and Safety Act"],
   ["Mine manager or contractor's responsible manager", "site", (d) => d.sector === "mining", "Mine Health and Safety Act"],
   ["Engineer responsible for machinery", "site", (d) => d.sector === "mining" && (d.sel.equipment || []).length > 0, "Mine Health and Safety Act regulations"],
-  ["Mine overseer or surface supervisor", "site", (d) => d.sector === "mining", "Mine Health and Safety Act regulations"],
+  ["Mine overseer or surface supervisor", "site", (d) => d.sector === "mining" && (d.sel.stages || []).some((st) => ["Mine development", "Mining (extraction)"].includes(st)), "Mine Health and Safety Act regulations"],
   ["Blasting supervisor and licensed shot-firer", "site", (d) => (d.sel.services || []).includes("Blasting"), "Explosives Act; Mine Health and Safety Act"],
   ["Explosives magazine master", "site", (d) => (d.sel.services || []).includes("Blasting"), "Explosives Act"],
   ["Ventilation officer", "site", (d) => (d.sel.conditions || []).includes("Underground"), "Mine Health and Safety Act regulations"],
   ["Rock engineering practitioner", "site", (d) => (d.sel.conditions || []).includes("Underground"), "Mine Health and Safety Act regulations"],
-  ["Mine surveyor", "site", (d) => d.sector === "mining" && (d.sel.stages || []).some((s) => s !== "Exploration"), "Mine Health and Safety Act regulations"],
+  ["Mine surveyor", "site", (d) => d.sector === "mining" && (d.sel.stages || []).some((st) => ["Mine development", "Mining (extraction)", "Rehabilitation and closure"].includes(st)), "Mine Health and Safety Act regulations"],
   ["Construction manager", "site", (d) => d.sector === "construction", "Construction Regulations"],
   ["Construction health and safety officer", "site", (d) => d.sector === "construction", "Construction Regulations"],
   ["Crane and lifting equipment inspector", "site", (d) => (d.sel.equipment || []).includes("Cranes"), "Driven Machinery Regulations"],
   ["Operator's responsible person (vehicle operator registration)", "company", (d) => d.sector === "logistics", "National Road Traffic Act"],
-  ["Dangerous goods responsible person", "company", (d) => (d.sel.services || []).some((s) => s.includes("dangerous goods")), "National Road Traffic Act regulations"],
+  ["Dangerous goods responsible person", "company", (d) => (d.sel.services || []).some((s) => s.includes("dangerous goods") || s === "Fuel supply and management"), "National Road Traffic Act regulations"],
+  ["Fuel installation responsible person (site licence and tank inspections)", "site", (d) => (d.sel.services || []).includes("Fuel supply and management"), "Petroleum Products Act; fire and environmental by-laws"],
+  ["Lifting and rigging supervisor", "site", (d) => (d.sel.services || []).includes("Shutdowns and planned maintenance"), "Driven Machinery Regulations"],
+  ["Wastewater and discharge responsible person", "site", (d) => (d.sel.services || []).includes("Equipment wash bays"), "National Water Act"],
   ["Abnormal load permit holder", "company", (d) => (d.sel.services || []).includes("Abnormal load transport"), "National Road Traffic Act"],
   ["Health and safety representatives", "site", () => true, "Mine Health and Safety Act; Occupational Health and Safety Act"],
   ["Occupational medical practitioner", "company", (d) => d.sector === "mining", "Mine Health and Safety Act"],
@@ -339,6 +388,7 @@ const APPOINTMENTS = [
 ];
 const FILLED = { "Chief executive officer, accountable for health and safety|Company": "J. Khomo", "Mine manager or contractor's responsible manager|Pit 2, Mpumalanga": "P. Mahlangu", "Engineer responsible for machinery|Pit 2, Mpumalanga": "R. Naidoo", "Mine overseer or surface supervisor|Pit 2, Mpumalanga": "S. Nkosi", "Blasting supervisor and licensed shot-firer|Pit 2, Mpumalanga": "T. Mokoena", "Health and safety representatives|Pit 2, Mpumalanga": "4 elected", "Information officer|Company": "L. Dlamini", "Mine surveyor|Pit 2, Mpumalanga": "Contract surveyor" };
 
+const MINE_ONLY = new Set(["Mine manager or contractor's responsible manager", "Mine overseer or surface supervisor", "Mine surveyor", "Ventilation officer", "Rock engineering practitioner", "Engineer responsible for machinery"]);
 // On a client's site these are the client's appointments; the contractor appoints its own responsible person instead.
 const CLIENT_MAKES = { "Mine manager or contractor's responsible manager": "Contractor's responsible person (the mine manager is the client's)", "Mine surveyor": null, "Ventilation officer": null, "Rock engineering practitioner": null };
 export function LegalAppointments({ divisions, siteInfo = {} }) {
@@ -348,6 +398,9 @@ export function LegalAppointments({ divisions, siteInfo = {} }) {
     const places = scope === "company" ? ["Company"] : d.sites.length ? d.sites : ["Site not named yet"];
     places.forEach((pl) => {
       const client = scope === "site" && siteInfo[pl]?.owner === "client" ? siteInfo[pl].client || "the client" : null;
+      // Our own depot or yard is not a mine unless this division mines or processes there.
+      const mines = (d.sel.stages || []).some((st) => ["Mine development", "Mining (extraction)", "Processing and beneficiation"].includes(st));
+      if (scope === "site" && !client && !mines && d.sector === "mining" && MINE_ONLY.has(a0)) return;
       let a = a0;
       if (client && a0 in CLIENT_MAKES) { if (CLIENT_MAKES[a0] === null) return; a = CLIENT_MAKES[a0]; }
       const key = `${a0}|${pl}`;
