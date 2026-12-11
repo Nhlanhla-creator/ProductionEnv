@@ -46,7 +46,16 @@ const indexDescendants = (items) => {
 }
 indexDescendants(smeMenuItems)
 
-export const expandSmeSidebarSections = (sections = []) => {
+// Match lists that became tabs inside a request or opportunity page. Saved permissions that name them keep working.
+const LEGACY_SECTION_IDS = {
+  "supplier-matches": "products-services",
+  "funder-matches": "funding-programs",
+  "advisor-matches": "advisors",
+  "intern-matches": "interns",
+}
+
+export const expandSmeSidebarSections = (saved = []) => {
+  const sections = saved.map((id) => LEGACY_SECTION_IDS[id] || id)
   const selected = new Set(sections.filter((id) => sectionIds.has(id)))
   sections.forEach((id) => (descendantsById.get(id) || []).forEach((childId) => selected.add(childId)))
   return allSidebarSections.filter((id) => selected.has(id))
@@ -75,11 +84,13 @@ export const resolveSmeAccessPermissions = (role, savedPermissions) => {
   return createDefaultSmeAccessPermissions(role)
 }
 
-export const canAccessSmeSection = (permissions, sectionId) =>
-  Boolean(
+export const canAccessSmeSection = (permissions, requested) => {
+  const sectionId = LEGACY_SECTION_IDS[requested] || requested
+  return Boolean(
     permissions?.sidebarSections?.includes(sectionId) ||
     (descendantsById.get(sectionId) || []).some((id) => permissions?.sidebarSections?.includes(id))
   )
+}
 
 export const filterSmeMenuItems = (items, sidebarSections) => items.reduce((visible, item) => {
   const subItems = item.subItems
@@ -108,7 +119,16 @@ export const getSmeRouteForSection = (sectionId) => {
 const routeAliases = [
   ["/documents", "profile"],
   ["/find-matches", "matches"],
-  ["/opportunity-matches", "matches"],
+  ["/opportunity-matches", "tender-matches"],
+  ["/customer-matches", "customer-matches"],
+  ["/supplier-matches", "products-services"],
+  ["/funding-matches", "funding-programs"],
+  ["/support-program-matches", "support-matches"],
+  ["/find-advisors", "advisors"],
+  ["/applications/products-services", "products-services"],
+  ["/applications/funding", "funding-programs"],
+  ["/applications/advisors", "advisors"],
+  ["/applications/interns", "interns"],
   ["/funding-new", "funding-programs"],
   ["/digital-twin", "operations"],
   ["/growth-suite-landing", "growth-tools"],
@@ -116,10 +136,10 @@ const routeAliases = [
   ["/growth/shop", "growth-tools"],
   ["/growth/improve-big-score", "growth-tools"],
   ["/raps-overview", "overall-health"],
-  ["/intern-matches-page", "intern-matches"],
-  ["/intern-dealflow-page", "intern-matches"],
-  ["/intern-insights-page", "intern-matches"],
-  ["/intern-table-page", "intern-matches"],
+  ["/intern-matches-page", "interns"],
+  ["/intern-dealflow-page", "interns"],
+  ["/intern-insights-page", "interns"],
+  ["/intern-table-page", "interns"],
   ["/applications/product", "products-services"],
   ["/applications/advisory", "advisors"],
   ["/applications/intern", "interns"],

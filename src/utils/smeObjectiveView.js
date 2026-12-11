@@ -158,7 +158,6 @@ const OBJECTIVE_CONFIGS = {
     menuIds: ["home", "profile", "documents", "dashboard", "insights"],
     menuSubItemIds: [
       "funding-programs",
-      "funder-matches",
       "growth-tools",
       "raps",
       "raps-actions",
@@ -286,7 +285,7 @@ const OBJECTIVE_CONFIGS = {
     menuIds: ["home", "profile", "documents", "dashboard", "insights"],
     menuSubItemIds: [
       "advisors",
-      "advisor-matches",
+      "advisors",
       "growth-tools",
       "raps",
       "raps-actions",
@@ -319,7 +318,7 @@ const OBJECTIVE_CONFIGS = {
     menuIds: ["home", "profile", "documents", "dashboard", "insights"],
     menuSubItemIds: [
       "interns",
-      "intern-matches",
+      "interns",
       "growth-tools",
       "raps",
       "raps-actions",
@@ -432,7 +431,8 @@ const OBJECTIVE_CONFIGS = {
     key: "sourcing",
     title: "supplier sourcing",
     menuIds: ["home", "profile", "documents"],
-    menuSubItemIds: ["supplier-matches"],
+    menuSubItemIds: ["products-services"],
+    applicationScopes: ["product"],
     profileSections: [
       ...BASE_PROFILE_SECTIONS,
       "productsServices",
@@ -456,7 +456,7 @@ const OBJECTIVE_CONFIGS = {
     key: "services",
     title: "professional services",
     menuIds: ["home", "profile", "documents", "insights"],
-    menuSubItemIds: ["products-services", "customer-matches", "advisor-matches"],
+    menuSubItemIds: ["products-services", "customer-matches", "advisors"],
     profileSections: [
       ...BASE_PROFILE_SECTIONS,
       "brandAssets",
@@ -594,21 +594,24 @@ export const isApplicationAllowedForObjective = (objectiveId, pathname) => {
 
   const path = pathname.toLowerCase()
   let scope = null
-  if (path.startsWith("/applications/funding") || path.startsWith("/funding-new")) {
+  if (path.startsWith("/applications/funding") || path.startsWith("/funding-new") || path.startsWith("/opportunities/funding")) {
     scope = "funding"
   } else if (
     path.startsWith("/applications/product") ||
-    path.startsWith("/applications/products-services")
+    path.startsWith("/applications/products-services") ||
+    path.startsWith("/requests/products-services")
   ) {
     scope = "product"
   } else if (
     path.startsWith("/applications/advisory") ||
-    path.startsWith("/applications/advisors")
+    path.startsWith("/applications/advisors") ||
+    path.startsWith("/requests/advisors")
   ) {
     scope = "advisory"
   } else if (
     path.startsWith("/applications/intern") ||
-    path.startsWith("/applications/interns")
+    path.startsWith("/applications/interns") ||
+    path.startsWith("/requests/interns")
   ) {
     scope = "intern"
   }
