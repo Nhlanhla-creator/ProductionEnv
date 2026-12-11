@@ -42,7 +42,7 @@ export const FINDINGS = {
     ["Stay interviews for supervisors", "Relief operator training", "Succession plan for critical roles"],
     "Payroll, training records, exit interviews", "Medium", "Validated"],
   esg: [["Emissions 2.6 kg CO2e a tonne", "B-BBEE Level 3"],
-    ["Trucks idle during shift changes and queues", "Preferential procurement not tracked monthly"],
+    ["Trucks idle during shift changes and queues", "B-BBEE procurement spend not tracked monthly"],
     ["Idle-time limits on all trucks", "Track preferential procurement monthly", "B-BBEE Level 2 plan"],
     "Fuel issues, B-BBEE scorecard, SLP report", "Medium", "Draft"],
   legal: [["Four permits expiring within 90 days", "Actions slip at the RAPs"],

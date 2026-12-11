@@ -48,7 +48,7 @@ export const REPORT_KPIS = {
   supply: {
     "Stock and service": [["Stock-outs", "", 3, 0, "down", [6, 5, 5, 4, 3, 3]], ["Stock cover, critical spares", "days", 9, 21, "up", [5, 6, 7, 8, 8, 9]], ["Supplier on-time delivery", "%", 87, 95, "up", [80, 82, 84, 85, 86, 87]]],
     "Spend and savings": [["Spend on fuel, tyres and parts, month", "R m", 12.5, 12.0, "down", [13.4, 13.1, 12.9, 12.8, 12.6, 12.5]], ["Procurement savings, year to date", "R m", 0.7, 0.9, "up", [0.1, 0.2, 0.3, 0.45, 0.6, 0.7]], ["Lead time variance", "days", 4.5, 2, "down", [7, 6.5, 6, 5.5, 5, 4.5]]],
-    "Supplier risk": [["Top 3 supplier share of spend", "%", 64, 55, "down", [70, 69, 68, 66, 65, 64]], ["Single-source critical items", "", 7, 3, "down", [11, 10, 9, 8, 8, 7]], ["Preferential procurement", "%", 72, 70, "up", [65, 66, 68, 70, 71, 72]]],
+    "Supplier risk": [["Top 3 supplier share of spend", "%", 64, 55, "down", [70, 69, 68, 66, 65, 64]], ["Single-source critical items", "", 7, 3, "down", [11, 10, 9, 8, 8, 7]], ["B-BBEE procurement spend, % of total measured procurement spend", "%", 72, 70, "up", [65, 66, 68, 70, 71, 72]]],
   },
   safety: {
     "Lagging": [["LTIs", "", 0, 0, "down", [0, 0, 0, 0, 0, 0]], ["Total recordable injury rate", "", 0.8, 1.0, "down", [1.4, 1.2, 1.1, 1.0, 0.9, 0.8]]],
@@ -63,7 +63,7 @@ export const REPORT_KPIS = {
   esg: {
     "Environment": [["Diesel emissions per tonne", "kg CO2e", 2.3, 2.1, "down", [2.6, 2.5, 2.5, 2.4, 2.4, 2.3]], ["Water for dust per tonne", "L", 41, 45, "down", [48, 46, 44, 43, 42, 41]]],
     "Community and ESD": [["CSI spend, % of revenue", "%", 1.1, 1.0, "up", [0.8, 0.9, 0.9, 1.0, 1.0, 1.1]], ["Jobs for local people", "%", 78, 80, "up", [72, 73, 75, 76, 77, 78]], ["Community grievances open", "", 3, 0, "down", [6, 5, 5, 4, 3, 3]]],
-    "Ownership and inclusion": [["HDI spend, % of revenue", "%", 34, 40, "up", [28, 29, 30, 32, 33, 34]], ["Women in senior management", "%", 25, 30, "up", [20, 20, 22, 22, 25, 25]], ["Women on the board", "%", 33, 40, "up", [33, 33, 33, 33, 33, 33]]],
+    "Ownership and inclusion": [["B-BBEE procurement spend, % of total measured procurement spend", "%", 72, 70, "up", [66, 67, 69, 70, 71, 72]], ["Spend with suppliers at least 51% black-owned, % of measured procurement", "%", 34, 40, "up", [28, 29, 30, 32, 33, 34]], ["Spend with suppliers at least 30% black women-owned, % of measured procurement", "%", 9, 12, "up", [6, 7, 7, 8, 8, 9]], ["Women in senior and top management", "%", 17, 30, "up", [17, 17, 17, 17, 17, 17]], ["Women on the board", "%", 20, 40, "up", [20, 20, 20, 20, 20, 20]]],
   },
   legal: {
     "Regulatory compliance": [["Compliance obligations met", "%", 94, 100, "up", [86, 88, 90, 92, 93, 94]], ["Required submissions on time", "%", 96, 100, "up", [90, 92, 93, 94, 95, 96]], ["Overdue compliance obligations", "", 2, 0, "down", [6, 5, 4, 3, 2, 2]], ["Audit findings open", "", 5, 2, "down", [9, 8, 7, 6, 6, 5]]],
@@ -409,7 +409,7 @@ export function FunctionKpiTargets({ mod }) {
                   <React.Fragment key={k[0]}>
                     <tr style={{ background: isOpen ? tint(mod.color, "0A") : "transparent" }}>
                       <td style={{ ...td, width: 26 }}><button onClick={() => setOpen(isOpen ? null : k[0])} aria-expanded={isOpen} aria-label={`${isOpen ? "Hide" : "Show"} detail for ${k[0]}`} style={{ border: "none", background: "none", cursor: "pointer", padding: 0, display: "grid" }}>{isOpen ? <ChevronDown size={16} color={T.muted} /> : <ChevronRight size={16} color={T.muted} />}</button></td>
-                      <td style={{ ...td, fontWeight: 600, color: T.ink }}>{k[0]}{m.agreements.length > 0 && <div style={{ fontSize: 11, color: P.petrol, fontWeight: 700 }}>Also in {m.agreements.length === 1 ? "an agreement" : `${m.agreements.length} agreements`}</div>}</td>
+                      <td style={{ ...td, fontWeight: 600, color: T.ink }}>{k[0]}{m.agreements.length > 0 && <div style={{ fontSize: 11, color: P.petrol, fontWeight: 700 }}>Also in {m.agreements.length === 1 ? "an agreement" : `${m.agreements.length} agreements`}</div>}{m.shared && <div style={{ fontSize: 11, color: "#5E7D45", fontWeight: 700 }}>Shared: owned by {m.shared === "supply" ? "Supply" : m.shared}, same definition</div>}</td>
                       <td style={td}><Pill color={m.why.startsWith("Strategy") ? "#fff" : T.body} bg={m.why.startsWith("Strategy") ? mod.color : "#EEEEEE"}>{m.why.startsWith("Strategy") ? "Strategy" : "Sector pack"}</Pill></td>
                       <td style={{ ...td, fontSize: 13 }}>{m.owner}</td>
                       <td style={{ ...td, fontWeight: 700, color: noData ? T.muted : T.ink, whiteSpace: "nowrap" }}>{noData ? "No value" : show(k[2], k[1])}{m.state === "stale" && <div style={{ fontSize: 11, fontWeight: 600, color: DATA_LABEL.stale[1] }}>as of {m.asOf}</div>}</td>

@@ -38,6 +38,8 @@ import KpiSetupPage from "./kpiSetup";
 import { MeetingsSetupPage, BenchmarksPage, ASSET_FUNCTIONS } from "./setup";
 import { ActionsPage } from "./actions";
 import { CashForecast, FinanceCommitments } from "./finance";
+import { ObligationsRegister, LegalRequests, GovernanceRegisters, DecisionsComingUp } from "./legal";
+import { EsgCommitments, Grievances, Demographics } from "./esg";
 import { DeviceRegister, JoinersLeavers, ShiftDataAndRooms } from "./it";
 import { PeopleForecast, CoverageSchedule, CoverageToday } from "./people";
 import { SafetyForecast, IncidentRegister, SafetyReadiness, RateBasis, SafetyPlan } from "./safety";
@@ -360,6 +362,8 @@ export function PlanPage({ mod, go }) {
       {mod?.id === "finance" && <FinanceCommitments />}
       {mod?.id === "safety" && <SafetyPlan />}
       {mod?.id === "people" && <CoverageSchedule />}
+      {mod?.id === "esg" && <EsgCommitments />}
+      {mod?.id === "legal" && <DecisionsComingUp />}
       <FunctionStageSummary stage="plan" mod={mod} go={go} path="/mos/plan" />
       {!mod && <Banner title="Company plan: from the 5-year plan to the shift" sub="Volumes and efficiency, then this week's pit plan and line-up" icon="gauge" />}
       {(!mod || mod.id === "production") && <PlanCascade />}
@@ -411,6 +415,10 @@ export function ExecutePage({ mod, go }) {
       })()}
       <WorkQueue key={mod ? mod.id : "all"} mod={mod} />
       {mod?.id === "people" && <CoverageToday />}
+      {mod?.id === "esg" && <Grievances />}
+      {mod?.id === "legal" && <LegalRequests />}
+      {mod?.id === "legal" && <ObligationsRegister />}
+      {mod?.id === "legal" && <GovernanceRegisters />}
       {mod?.id === "it" && <DeviceRegister />}
       {mod?.id === "it" && <JoinersLeavers />}
       {mod?.id === "it" && <ShiftDataAndRooms />}
@@ -590,6 +598,7 @@ export function ReportPage({ mod, go }) {
       <Card title="Production across the group: drill down to the asset" aside="Select a bar: site, contract, equipment group, type, asset"><DrillChart metric="tonnes" /></Card>
       </>} />
       {mod?.id === "safety" && <RateBasis />}
+      {mod?.id === "esg" && <Demographics />}
       {mod && <ReportPacks key={mod.id} mod={mod} />}
     </div>
   );

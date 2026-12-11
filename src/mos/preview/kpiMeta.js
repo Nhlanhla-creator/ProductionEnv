@@ -12,7 +12,7 @@ const SOURCE_RULES = [
   [/cash|debtors|ratio|debt|interest|service cover/i, "Bank feed, debtors ledger and facility statements (Finance Execute: bank match and collections)"],
   [/tonnes|volume|loads|blasts|utilisation|hot-seat|delay|rehandle/i, "Weighbridge, truck dispatch and shift logs (Production Execute: shift capture)"],
   [/availability|mtbf|mttr|pm adherence|breakdown|backlog|fuel burn|maintenance cost/i, "Downtime capture and maintenance system (Engineering Execute: job cards)"],
-  [/stock|supplier|spend|savings|lead time|single-source|procurement/i, "Purchasing and stores records (Supply Execute: orders, receipts and counts)"],
+  [/stock|supplier|spend|savings|lead time|single-source|procurement|black-owned|women-owned/i, "Purchasing and stores records (Supply Execute: orders, receipts and counts)"],
   [/lti|injury|observation|near miss|safety action/i, "Safety queue: checks, observations and incidents (Safety Execute)"],
   [/head count|vacanc|contractor|overtime|training compliance|certified|turnover|absent|coverage/i, "HR, roster, clock-in and payroll records (People Execute)"],
   [/emission|water|csi|local|grievance|hdi|women/i, "ESG monitoring, Finance ledger and People records (ESG Execute)"],
@@ -36,7 +36,9 @@ const BASIS = {
   "Core system uptime": "Minutes up in the service window ÷ minutes in the window; planned downtime excluded",
   "Compliance obligations met": "Obligations completed by their legal deadline, with evidence ÷ obligations due",
   "Top client share of revenue": "Revenue from the largest client (all its contracts) ÷ total revenue",
-  "HDI spend, % of revenue": "To be replaced by B-BBEE procurement spend ÷ Total Measured Procurement Spend (ESG round)",
+  "B-BBEE procurement spend, % of total measured procurement spend": "B-BBEE procurement spend from all suppliers, weighted by each supplier's B-BBEE recognition level ÷ total measured procurement spend, as in the B-BBEE Codes (preferential procurement)",
+  "Spend with suppliers at least 51% black-owned, % of measured procurement": "Spend with suppliers whose verified certificate or affidavit shows at least 51% black ownership ÷ total measured procurement spend",
+  "Spend with suppliers at least 30% black women-owned, % of measured procurement": "Spend with suppliers whose verified certificate or affidavit shows at least 30% black women ownership ÷ total measured procurement spend",
   "Cash cover": "Unrestricted cash ÷ average weekly cash costs",
   "Debt service cover": "Cash available for debt service ÷ interest and capital due (our formula; the bank's covenant formula is shown separately)",
 };
@@ -61,15 +63,22 @@ export const DATA_STATE = {
   "Bid win rate": ["stale", "15 Nov", "Commercial manager: two bid results not recorded"],
 };
 
+// One definition, shown in more than one function: who owns it.
+export const SHARED_OWNER = {
+  "B-BBEE procurement spend, % of total measured procurement spend": ["supply", "Stores officer (Supply owns it; ESG reports it)"],
+  "Spend with suppliers at least 51% black-owned, % of measured procurement": ["supply", "Stores officer (Supply owns it; ESG reports it)"],
+  "Spend with suppliers at least 30% black women-owned, % of measured procurement": ["supply", "Stores officer (Supply owns it; ESG reports it)"],
+};
 export function metaFor(mod, k, strategyPriority) {
   const [name] = k;
+  const shared = SHARED_OWNER[name];
   const src = (SOURCE_RULES.find(([re]) => re.test(name)) || [null, "Manual entry each month (no system mapped yet)"])[1];
   const why = strategyPriority ? `Strategy: ${strategyPriority}` : "Sector pack: standard for contract miners";
   const role = FN_OWNER[mod.id].replace(/^([A-Z])([a-z])/, (_, a, b) => a.toLowerCase() + b);
   const authority = strategyPriority ? `${mod.label}'s strategy priority, approved at the board on 21 Jan 2026` : `Set by the ${role} from the sector pack default; approved at the monthly ${mod.label} RAP, Nov 2026`;
   const history = [["Jan to Dec 2026", k[3]], ["From Jan 2027 (proposed)", k[4] === "up" ? +(k[3] * 1.03).toFixed(2) : +(k[3] * 0.97).toFixed(2)]];
   const [state, asOf, gap] = DATA_STATE[name] || ["current", "10 Dec", null];
-  return { owner: FN_OWNER[mod.id], why, source: src, basis: BASIS[name], authority, history, agreements: AGREEMENT_TARGETS[name] || [], state, asOf, gap };
+  return { owner: shared ? shared[1] : FN_OWNER[mod.id], shared: shared && shared[0] !== mod.id ? shared[0] : null, why, source: src, basis: BASIS[name], authority, history, agreements: AGREEMENT_TARGETS[name] || [], state, asOf, gap };
 }
 
 export const DATA_LABEL = { current: ["Current", "#2E7D5B"], stale: ["Out of date", "#B86E00"], missing: ["Missing data", "#C2352B"], na: ["Not applicable", "#9E9E9E"] };

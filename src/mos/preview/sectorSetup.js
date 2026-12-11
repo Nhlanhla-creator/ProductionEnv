@@ -458,8 +458,8 @@ const FILLED = { "Chief executive officer, accountable for health and safety|Com
 const MINE_ONLY = new Set(["Mine manager or contractor's responsible manager", "Mine overseer or surface supervisor", "Mine surveyor", "Ventilation officer", "Rock engineering practitioner", "Engineer responsible for machinery"]);
 // On a client's site these are the client's appointments; the contractor appoints its own responsible person instead.
 const CLIENT_MAKES = { "Mine manager or contractor's responsible manager": "Contractor's responsible person (the mine manager is the client's)", "Mine surveyor": null, "Ventilation officer": null, "Rock engineering practitioner": null };
-export function LegalAppointments({ divisions, siteInfo = {} }) {
-  const [names, setNames] = useState(FILLED);
+/** The legal appointments a company needs, worked out from Setup. Also feeds Legal's obligations register. */
+export function appointmentRows(divisions, siteInfo = {}) {
   const rows = [];
   const countryOf = (pl) => siteInfo[pl]?.country || "South Africa";
   // Company-wide appointments follow the home country: where our own sites are, else South Africa.
@@ -484,6 +484,13 @@ export function LegalAppointments({ divisions, siteInfo = {} }) {
   // Working in another country needs a registered local presence and someone accountable there.
   abroad.forEach((c) => rows.push({ key: `Local registration|${c}`, a: `Local company registration and country representative, ${c}`, pl: "Company", law: `Company and investment law of ${c}`, country: c, div: "All divisions", color: T.shale }));
   rows.sort((a, b) => (a.div === "All divisions" ? -1 : 0) - (b.div === "All divisions" ? -1 : 0));
+  return { rows, abroad, home };
+}
+export const APPOINTED = FILLED;
+
+export function LegalAppointments({ divisions, siteInfo = {} }) {
+  const [names, setNames] = useState(FILLED);
+  const { rows, abroad, home } = appointmentRows(divisions, siteInfo);
   const missing = rows.filter((r) => !(names[r.key] || "").trim()).length;
   return (
     <Card title="Legal appointments" aside={`${rows.length - missing} of ${rows.length} filled. Worked out from what each division does and where`}>

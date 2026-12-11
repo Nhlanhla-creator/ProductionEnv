@@ -124,7 +124,7 @@ export const FUNCTION_STRATEGY = [
   { module: "supply", goal: "Right part, right place, lowest total cost", serves: ["g5"], priorities: [
     { title: "No stock-outs on critical spares", kpi: "Stock-outs", target: "0", status: "red", milestones: [["Q1 2027", "Critical spares list agreed with Engineering", "late"]] },
     { title: "Save R1.2m on tyres and fuel", kpi: "Procurement savings", target: "R1.2m", status: "amber", milestones: [["Q2 2027", "Tyre contract renegotiated", "planned"]] },
-    { title: "Buy local and from B-BBEE suppliers", kpi: "Preferential procurement", target: "70%", status: "green", milestones: [["Q1 2027", "Local supplier day", "done"]] },
+    { title: "Buy local and from B-BBEE suppliers", kpi: "B-BBEE procurement spend, % of total measured procurement spend", target: "70%", status: "green", milestones: [["Q1 2027", "Local supplier day", "done"]] },
   ] },
   { module: "safety", goal: "Everyone home unharmed, every day", serves: ["g6"], priorities: [
     { title: "Leading safety work every shift", kpi: "Task observations", target: "20 a week", status: "amber", milestones: [["Q1 2027", "Observation app on every supervisor's phone", "on_track"]] },
@@ -182,7 +182,7 @@ export const CASCADE_ROWS = [
   { goal: "A skilled, stable workforce", objective: "Keep good people", kpi: "Staff turnover", module: "people", target: "Under 8%", status: "red" },
   { goal: "A skilled, stable workforce", objective: "Plan the workforce for growth", kpi: "Critical roles with a successor", module: "people", target: "80%", status: "amber" },
   { goal: "Licence to operate", objective: "Cut diesel emissions per tonne", kpi: "kg CO2e per tonne", module: "esg", target: "2.1", status: "amber" },
-  { goal: "Licence to operate", objective: "Spend locally and with B-BBEE suppliers", kpi: "Preferential procurement", module: "supply", target: "70% of spend", status: "green" },
+  { goal: "Licence to operate", objective: "Spend locally and with B-BBEE suppliers", kpi: "B-BBEE procurement spend, % of total measured procurement spend", module: "supply", target: "70% of spend", status: "green" },
   { goal: "Licence to operate", objective: "Keep community commitments", kpi: "SLP projects on schedule", module: "esg", target: "4 of 4", status: "amber" },
   { goal: "Compliant and secure", objective: "Keep every licence and permit current", kpi: "Compliance obligations met", module: "legal", target: "100%", status: "amber" },
   { goal: "Compliant and secure", objective: "Shift data in on time, every day", kpi: "Data captured by 08:00", module: "it", target: "98%", status: "amber" },
@@ -378,7 +378,7 @@ export const KPIS = [
   { id: "water", label: "Water for dust suppression per tonne", actual: 41, plan: 45, unit: "L", kind: "output", better: "down", module: "esg", spark: [48, 46, 45, 44, 42, 41, 41] },
   { id: "local_spend", label: "Spend with local and B-BBEE suppliers", actual: 72, plan: 70, unit: "%", kind: "input", better: "up", module: "esg", spark: [64, 66, 67, 69, 70, 71, 72] },
   { id: "grievances", label: "Community grievances open", actual: 3, plan: 0, unit: "", kind: "input", better: "down", module: "esg", spark: [1, 1, 2, 2, 3, 3, 3] },
-  { id: "pref_proc", label: "Preferential procurement", actual: 72, plan: 70, unit: "%", kind: "output", better: "up", module: "supply", spark: [64, 66, 67, 69, 70, 71, 72] },
+  { id: "pref_proc", label: "B-BBEE procurement spend, % of total measured procurement spend", actual: 72, plan: 70, unit: "%", kind: "output", better: "up", module: "supply", spark: [64, 66, 67, 69, 70, 71, 72] },
   { id: "obligations", label: "Compliance obligations met", actual: 94, plan: 100, unit: "%", kind: "output", better: "up", module: "legal", spark: [97, 97, 96, 95, 95, 94, 94] },
   { id: "expiring", label: "Contracts and permits expiring in 90 days", actual: 4, plan: 0, unit: "", kind: "input", better: "down", module: "legal", spark: [1, 2, 2, 3, 3, 4, 4] },
   { id: "matters", label: "Open legal matters", actual: 3, plan: 2, unit: "", kind: "output", better: "down", module: "legal", spark: [2, 2, 3, 3, 3, 3, 3] },

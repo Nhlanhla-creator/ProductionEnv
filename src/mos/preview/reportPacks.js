@@ -32,6 +32,20 @@ const PROFILES = {
       ["fund", "Funding pipeline", "Table", "opt"], ["risk", "Finance risks", "Table", "opt"],
     ] },
   ],
+  esg: [
+    { id: "bbbee", name: "B-BBEE verification agency: evidence pack", recipient: "Verification agency (template)", scopes: ["Ocean Blue Mine (Pty) Ltd"], periods: ["FY2026"], source: "Generic Codes scorecard; confirm the sector code and agency's request list", items: [
+      ["own", "Ownership schedule (shareholders and voting rights)", "Table", "req", "Ownership element"], ["mc", "Management control: board and senior management by group and gender", "Table", "req", "Management control element"], ["skills", "Skills development spend and beneficiaries", "Table", "req", "Skills development element"],
+      ["proc", "B-BBEE procurement spend, % of total measured procurement spend", "KPI", "req", "Preferential procurement", "72%"], ["esd", "Enterprise and supplier development contributions", "Table", "opt"], ["sed", "Socio-economic development spend", "Table", "opt"], ["payroll", "Payroll per person", "Table", "restricted", "Totals by level only"],
+    ] },
+    { id: "slp", name: "Inyanga Coal: SLP evidence from its contractor", recipient: "Inyanga Coal, SLP coordinator", scopes: ["Pit 2, Mpumalanga"], periods: ["2026"], source: "Inyanga contract, schedule 6; Inyanga files its own SLP report with the DMPR", items: [
+      ["jobs", "Local people employed at Pit 2", "KPI", "req", "Schedule 6.1", "78%"], ["train", "Training delivered and learnerships", "Table", "req", "Schedule 6.2"], ["proc", "Local and B-BBEE procurement spend", "Table", "req", "Schedule 6.3"],
+      ["wf", "Workforce by occupational level, group and gender", "Table", "opt"], ["names", "Named list of local employees", "Table", "restricted", "Totals only; names stay with HR"],
+    ] },
+    { id: "ee", name: "Employment equity report (template)", recipient: "Department of Employment and Labour (template)", scopes: ["Ocean Blue Mine (Pty) Ltd"], periods: ["1 Oct 2025 to 30 Sep 2026"], source: "Confirm the current EEA2 and EEA4 form versions and whether the company is a designated employer before filing", items: [
+      ["profile", "Workforce profile by occupational level, group and gender", "Table", "req", "EEA2 section"], ["moves", "Recruitment, promotions and terminations", "Table", "req", "EEA2 section"], ["dev", "Skills development by group and gender", "Table", "req", "EEA2 section"],
+      ["pay", "Income differentials (EEA4)", "Table", "restricted", "Prepared by Payroll; totals by level only"], ["plan", "Employment equity plan progress", "Table", "opt"],
+    ] },
+  ],
   people: [
     { id: "inyanga-wf", name: "Inyanga Coal: monthly contractor workforce pack", recipient: "Inyanga Coal, mine manager", scopes: ["Pit 2, Mpumalanga"], periods: ["November 2026"], source: "Inyanga contract, schedule 5 (workforce)", items: [
       ["hc", "Head count on site", "KPI", "req", "Schedule 5.1", "148"], ["cert", "Operators certified", "KPI", "req", "Schedule 5.2"], ["train", "Training compliance", "KPI", "req", "Schedule 5.3"],
@@ -89,7 +103,7 @@ export function ReportPacks({ mod }) {
               </label>
             );
           })}
-          <div style={{ fontSize: 11, color: T.muted, marginTop: 6 }}>Required items come from the agreement and cannot be left out. New items are left out of external packs until you tick them.</div>
+          <div style={{ fontSize: 11, color: T.muted, marginTop: 6 }}>Required items come from the agreement or form behind this pack and cannot be left out. New items are left out of external packs until you tick them.</div>
         </div>
         <div style={{ border: `2px solid ${tint(mod.color, "55")}`, borderRadius: 12, padding: 12, background: "#fff" }}>
           <div style={{ fontSize: 11, color: T.muted }}>Preview: exactly what {p.recipient} will see</div>
