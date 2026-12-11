@@ -45,7 +45,7 @@ export function BaselineDumbbell({ onPick }) {
         <span><span style={{ display: "inline-block", width: 10, height: 10, borderRadius: "50%", border: `2px solid ${T.brand}`, marginRight: 5, verticalAlign: -1 }} />Baseline, {DIAGNOSTIC.frozen}</span>
         <span><span style={{ display: "inline-block", width: 10, height: 10, borderRadius: "50%", background: T.warn, marginRight: 5, verticalAlign: -1 }} />Now</span>
         <span><span style={{ display: "inline-block", width: 3, height: 12, background: P.violet, marginRight: 5, verticalAlign: -2 }} />Market median (sample)</span>
-        <span><span style={{ display: "inline-block", width: 2, height: 12, background: T.good, marginRight: 5, verticalAlign: -2 }} />Healthy from 75</span>
+        <span><span style={{ display: "inline-block", width: 10, height: 10, borderRadius: "50%", border: `2px solid ${T.good}`, background: T.goodSoft, marginRight: 5, verticalAlign: -1 }} />Target: healthy from 75</span>
       </div>
     </div>
   );
@@ -97,7 +97,7 @@ const DATA_TAG = { live: ["Live", T.good, T.goodSoft], partly: ["Partly manual",
 const RISK_TONE = { Low: [T.good, T.goodSoft], Medium: [T.warn, T.warnSoft], High: [T.bad, T.badSoft], "Not assessed": [T.body, "#EEEEEE"] };
 
 /** One row per area: baseline, now, status, risk and data, with a drill-down into what was assessed. */
-export function HealthScorecard({ mod, open: openProp }) {
+export function HealthScorecard({ mod, open: openProp, compact = false, onPick, picked }) {
   const rows = mod ? HEALTH_CATS.filter((c) => c.module === mod.id) : HEALTH_CATS;
   const [open, setOpen] = useState(openProp || null);
   const [tab, setTab] = useState("sections");
@@ -105,7 +105,7 @@ export function HealthScorecard({ mod, open: openProp }) {
   return (
     <div style={{ overflowX: "auto" }}>
       <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 760 }}>
-        <thead><tr>{["Area", "Owner", "Baseline", "Now", "Change", "Status", "Risk", "Data", ""].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+        <thead><tr>{(compact ? ["Department", "Baseline, now and target", "Change", "Risk", ""] : ["Area", "Owner", "Baseline, now and market", "Change", "Status", "Risk", "Data", ""]).map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
         <tbody>
           {rows.map((r) => {
             const d = r.now != null && r.base != null ? r.now - r.base : null;
@@ -114,19 +114,30 @@ export function HealthScorecard({ mod, open: openProp }) {
             const [dl, dfg, dbg] = DATA_TAG[r.data]; const [rfg, rbg] = RISK_TONE[r.risk];
             return (
               <React.Fragment key={r.area}>
-                <tr onClick={() => setOpen(isOpen ? null : r.area)} style={{ cursor: "pointer", background: isOpen ? T.cream : "transparent" }}>
-                  <td style={{ ...td, fontWeight: 700, color: T.ink }}>{r.area}</td>
-                  <td style={td}><ModuleTag module={moduleById(r.module)} /></td>
-                  <td style={td}>{r.base ?? "–"}</td>
-                  <td style={{ ...td, fontWeight: 800, color: scoreColor(r.now) }}>{r.now ?? "–"}</td>
+                <tr onClick={() => { setOpen(isOpen ? null : r.area); if (onPick) onPick(r.area); }} style={{ cursor: "pointer", background: isOpen || picked === r.area ? T.cream : "transparent" }}>
+                  <td style={{ ...td, fontWeight: 700, color: T.ink, borderLeft: `4px solid ${moduleById(r.module)?.color || T.line}` }}>{r.area}{compact && (moduleById(r.module)?.short || moduleById(r.module)?.label) !== r.area && <div style={{ fontSize: 11, color: T.muted, fontWeight: 500 }}>{moduleById(r.module)?.short || moduleById(r.module)?.label}</div>}</td>
+                  {!compact && <td style={td}><ModuleTag module={moduleById(r.module)} /></td>}
+                  <td style={{ ...td, minWidth: compact ? 320 : 230 }}>
+                    {r.now == null ? <span style={{ fontSize: 12, color: T.muted }}>Not connected yet</span> : (
+                      <div style={{ position: "relative", height: 30 }} title={`Baseline ${r.base ?? "–"}, now ${r.now}, market ${HEALTH_PEERS[r.area] ?? "–"}`}>
+                        <div style={{ position: "absolute", left: 0, right: 0, top: 13, height: 4, background: "#ECECEC", borderRadius: 2 }} />
+                        <div title="Target 75" style={{ position: "absolute", left: "calc(75% - 6px)", top: 9, width: 12, height: 12, borderRadius: "50%", background: T.goodSoft, border: `2px solid ${T.good}` }} />
+                        {r.base != null && <div style={{ position: "absolute", left: `${Math.min(r.base, r.now)}%`, width: `${Math.abs(r.now - r.base)}%`, top: 12, height: 6, background: tint(scoreColor(r.now), "66"), borderRadius: 3 }} />}
+                        {!compact && HEALTH_PEERS[r.area] != null && <div style={{ position: "absolute", left: `calc(${HEALTH_PEERS[r.area]}% - 1px)`, top: 7, height: 16, width: 3, background: P.violet, borderRadius: 1 }} />}
+                        {r.base != null && <div style={{ position: "absolute", left: `calc(${r.base}% - 6px)`, top: 9, width: 12, height: 12, borderRadius: "50%", background: "#fff", border: `2px solid ${T.brand}` }} />}
+                        <div style={{ position: "absolute", left: `calc(${r.now}% - 8px)`, top: 7, width: 16, height: 16, borderRadius: "50%", background: scoreColor(r.now), border: "2px solid #fff", boxShadow: "0 0 0 1px rgba(0,0,0,0.15)" }} />
+                        <span style={{ position: "absolute", left: `calc(${r.now}% - 10px)`, top: -6, fontSize: 11, fontWeight: 800, color: scoreColor(r.now) }}>{r.now}</span>
+                      </div>
+                    )}
+                  </td>
                   <td style={{ ...td, fontWeight: 700, color: d == null ? T.muted : d >= 0 ? T.good : T.bad }}>{d == null ? "–" : `${d > 0 ? "+" : ""}${d}`}</td>
-                  <td style={td}><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: "50%", background: scoreColor(r.now) }} />{status}</span></td>
-                  <td style={td}><Pill color={rfg} bg={rbg}>{r.risk}</Pill></td>
-                  <td style={td}><Pill color={dfg} bg={dbg}>{dl}</Pill></td>
+                  {!compact && <td style={td}><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: "50%", background: scoreColor(r.now) }} />{status}</span></td>}
+                  <td style={td}><Pill color={rfg} bg={rbg}>{r.risk}</Pill>{compact && <div style={{ fontSize: 11, color: T.muted, marginTop: 2 }}>{(() => { const n = RISKS.filter((k) => k.module === r.module).length; return `${n} open risk${n === 1 ? "" : "s"}`; })()}</div>}</td>
+                  {!compact && <td style={td}><Pill color={dfg} bg={dbg}>{dl}</Pill></td>}
                   <td style={{ ...td, color: T.brand, fontWeight: 700, whiteSpace: "nowrap" }}>{isOpen ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}<span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden" }}>{isOpen ? "Hide detail" : "Show detail"}</span></td>
                 </tr>
                 {isOpen && (
-                  <tr><td colSpan={9} style={{ padding: 0, borderBottom: `1px solid ${T.line}` }}>
+                  <tr><td colSpan={compact ? 5 : 8} style={{ padding: 0, borderBottom: `1px solid ${T.line}` }}>
                     <div style={{ background: T.cream, padding: "12px 16px", display: "grid", gap: 10 }}>
                       <ViewSwitch views={[{ id: "sections", label: "Sections assessed" }, { id: "analysis", label: "Analysis" }, { id: "how", label: "How it is scored" }, { id: "notes", label: "Notes" }]} active={tab} onPick={setTab} />
                       {tab === "sections" && (
@@ -150,6 +161,12 @@ export function HealthScorecard({ mod, open: openProp }) {
           })}
         </tbody>
       </table>
+      <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 12, color: T.muted, marginTop: 8 }}>
+        <span><span style={{ display: "inline-block", width: 10, height: 10, borderRadius: "50%", border: `2px solid ${T.brand}`, marginRight: 5, verticalAlign: -1 }} />Baseline, {DIAGNOSTIC.frozen}</span>
+        <span><span style={{ display: "inline-block", width: 10, height: 10, borderRadius: "50%", background: T.warn, marginRight: 5, verticalAlign: -1 }} />Now</span>
+        {!compact && <span><span style={{ display: "inline-block", width: 3, height: 12, background: P.violet, marginRight: 5, verticalAlign: -2 }} />Market median (sample)</span>}
+        <span><span style={{ display: "inline-block", width: 10, height: 10, borderRadius: "50%", border: `2px solid ${T.good}`, background: T.goodSoft, marginRight: 5, verticalAlign: -1 }} />Target: healthy from 75</span>
+      </div>
       <Note>Select a row to see what was assessed, the analysis, how it is scored and notes. "Not connected" areas start scoring once their data feed is connected under Setup.</Note>
     </div>
   );

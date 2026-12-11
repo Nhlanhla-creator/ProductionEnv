@@ -14,7 +14,7 @@ import {
 } from "./ui";
 import {
   MODULES, moduleById, BUCKETS, HEALTH, RISKS, RISK_AREAS, FORECAST, CAPACITY, WEEK_PLAN, LINEUP, TIME_MODEL, TIERS, ACTIONS, KPIS,
-  COMPANY_KPI_IDS, HEALTH_PEERS, DIAGNOSTIC, WEEKLY_TONNES, DOWNTIME_PARETO, MARGIN_BRIDGE, ALERTS, ATTENDANCE, MONTHLY_MARGIN,
+  COMPANY_KPI_IDS, HEALTH_CATS, DIAGNOSTIC, WEEKLY_TONNES, DOWNTIME_PARETO, MARGIN_BRIDGE, ALERTS, ATTENDANCE, MONTHLY_MARGIN,
 } from "./data";
 import { ValueChainMap } from "./views";
 import { AlertList, HandoffMap, TierTable } from "./parts";
@@ -22,10 +22,11 @@ import ModuleOverview from "./modules";
 import ImprovementPage from "./ideas";
 import AcademyPage from "./academy";
 import OperatingModelPage from "./opmodel";
-import { PeriodBar, usePeriod, PlanActualChart, compareLabel, legend } from "./period";
+import { PeriodBar, usePeriod, PlanActualChart, compareLabel } from "./period";
 import DiagnosticPage from "./diagnostic";
-import AtAGlance, { HealthScorecard, BaselineDumbbell, RiskMini } from "./overview";
+import AtAGlance, { HealthScorecard, RiskMini } from "./overview";
 import { HealthOverTime } from "./healthTime";
+import { ExecuteWorkspace } from "./execute";
 import { StrategyPage, StrategyExecutionPage } from "./strategy";
 import { FunctionStageSummary, ForecastHorizon } from "./stages";
 import { ReportDashboards, ExportBar, FunctionKpiTargets, PlanKpiMap } from "./report";
@@ -192,63 +193,37 @@ function Insights() {
 
 // ─── Health and risk bucket ───────────────────────────────────────────────────
 export function HealthPage({ go }) {
-  const [period, setPeriod] = usePeriod();
-  const cmp = compareLabel(period.compare);
-  const factor = period.compare === "last_year" ? 0.86 : 0.95;
-  const areas = HEALTH.areas.map((a) => ({
-    ...a, compare: Math.round(a.score * factor), peers: HEALTH_PEERS[a.area],
-    baseline: (DIAGNOSTIC.piq.areas.find((b) => b.area === a.area) || {}).base,
-  }));
-  const trend = HEALTH.trend.map((t) => ({ ...t, compare: Math.round(t.s * factor) }));
+  const [area, setArea] = useState(null);
+  const hc = area ? HEALTH_CATS.find((c) => c.area === area) : null;
+  const score = hc ? hc.now : HEALTH.score, base = hc ? hc.base : HEALTH.baseline;
+  const areas = HEALTH_CATS.filter((c) => c.now != null);
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Overall Company Health", "/overall-company-health"]]} />
-      <PeriodBar period={period} onChange={setPeriod} />
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(260px, 1fr) minmax(0, 2fr)", gap: 16 }}>
-        <Card title="Company health">
-          <div style={{ display: "grid", placeItems: "center" }}><ScoreGauge score={HEALTH.score} baseline={HEALTH.baseline} /></div>
-          <div style={{ display: "flex", justifyContent: "center", gap: 8, flexWrap: "wrap", marginTop: 6 }}>
-            <Pill color={T.warn} bg={T.warnSoft}>{HEALTH.band}</Pill>
-            <Pill>Coverage {HEALTH.coverage}%</Pill>
-            <Pill>Confidence: {HEALTH.confidence}</Pill>
-            <Pill color={T.good} bg={T.goodSoft}>+{HEALTH.score - HEALTH.baseline} since baseline</Pill>
-            {cmp && <Pill color={T.good} bg={T.goodSoft}>+{HEALTH.score - Math.round(HEALTH.score * factor)} vs {cmp.toLowerCase()}</Pill>}
+      <div role="tablist" aria-label="Health for" style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+        <span style={{ fontSize: 12, fontWeight: 700, color: T.muted, marginRight: 4 }}>Show health for</span>
+        {[null, ...areas.map((c) => c.area)].map((a) => {
+          const m = a ? moduleById(HEALTH_CATS.find((c) => c.area === a).module) : null; const on = area === a;
+          return <button key={a || "all"} role="tab" aria-selected={on} onClick={() => setArea(a)} style={{ border: `1px solid ${on ? (m ? m.color : T.shale) : T.line}`, background: on ? (m ? m.color : T.shale) : "#fff", color: on ? "#fff" : T.ink, borderRadius: 999, padding: "5px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{a || "Whole company"}</button>;
+        })}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(250px, 0.8fr) minmax(0, 2.2fr)", gap: 16, alignItems: "stretch" }}>
+        <Card title={hc ? `${hc.area} health` : "Company health"}>
+          <div style={{ display: "grid", placeItems: "center" }}><ScoreGauge score={score} baseline={base} /></div>
+          <div style={{ display: "flex", justifyContent: "center", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
+            <Pill color={score >= 75 ? T.good : T.warn} bg={score >= 75 ? T.goodSoft : T.warnSoft}>{score >= 75 ? "Healthy" : score >= 50 ? "Watch" : "At risk"}</Pill>
+            <Pill color={T.good} bg={T.goodSoft}>+{score - base} since baseline</Pill>
+            {hc ? <Pill>Risk: {hc.risk}</Pill> : <><Pill>Coverage {HEALTH.coverage}%</Pill><Pill>Confidence: {HEALTH.confidence}</Pill></>}
           </div>
-          <Note>Coverage shows how much of the score comes from measured data rather than self-assessment. The baseline comes from the BIG diagnostic frozen on {DIAGNOSTIC.frozen}.{" "}
-            <button onClick={() => go("/mos/diagnostic")} style={{ border: "none", background: "none", padding: 0, color: T.brand, fontWeight: 600, cursor: "pointer", fontSize: 12, textDecoration: "underline" }}>Open the diagnostic</button></Note>
+          <Note>{hc ? hc.why : <>The baseline comes from the BIG diagnostic frozen on {DIAGNOSTIC.frozen}. Coverage shows how much of the score is measured rather than self-assessed.</>}{" "}
+            <button onClick={() => go("/mos/diagnostic", hc ? hc.module : undefined)} style={{ border: "none", background: "none", padding: 0, color: T.brand, fontWeight: 600, cursor: "pointer", fontSize: 12, textDecoration: "underline" }}>Open the diagnostic</button></Note>
         </Card>
-        <Card title="Health by area" aside="75 and above is healthy, below 50 is at risk">
-          <ResponsiveContainer width="100%" height={260}>
-            <ComposedChart data={areas} margin={{ top: 10, right: 10, left: -20 }}>
-              <CartesianGrid vertical={false} stroke={T.line} />
-              <XAxis dataKey="area" {...axis} /><YAxis domain={[0, 100]} {...axis} />
-              <Tooltip {...chartTip} /><Legend {...legend} />
-              {cmp && <Bar dataKey="compare" name={cmp} fill="#D0D0D0" radius={[6, 6, 0, 0]} barSize={18} />}
-              <Bar dataKey="score" name="This period" fill={T.warn} radius={[6, 6, 0, 0]} barSize={cmp ? 18 : 34}>
-                {areas.map((a) => <Cell key={a.area} fill={a.score >= 75 ? T.good : a.score >= 50 ? T.warn : T.bad} />)}
-              </Bar>
-              <Line dataKey="baseline" name={`Baseline, ${DIAGNOSTIC.frozen}`} stroke={T.brand} strokeWidth={0} dot={{ r: 5, fill: "#fff", stroke: T.brand, strokeWidth: 2 }} activeDot={false} />
-              <Line dataKey="peers" name="Market median" stroke="#5E5A8C" strokeWidth={0} legendType="plainline" activeDot={false}
-                dot={({ cx, cy, index }) => <line key={index} x1={cx - 18} x2={cx + 18} y1={cy} y2={cy} stroke="#5E5A8C" strokeWidth={2.5} strokeDasharray="5 3" />} />
-            </ComposedChart>
-          </ResponsiveContainer>
-          <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>Circles show the diagnostic baseline. Dashes show the market median from 38 mining SMEs (sample).</div>
-        </Card>
+        <HealthOverTime key={area || "all"} breakdown={false} compact area={area} />
       </div>
-      <Card title="Health scorecard by area" aside="Baseline locked on the diagnostic date; select a row for detail">
-        <HealthScorecard />
+      <Card title="Health by department, with risk" aside="Hollow circle: baseline. Filled: now. Green ring: target. Select a row for detail; it also filters the charts above.">
+        <HealthScorecard compact onPick={setArea} picked={area} />
       </Card>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.6fr) minmax(260px, 1fr)", gap: 16, alignItems: "start" }}>
-        <Card title="Baseline, now and target" aside="One line per area"><BaselineDumbbell /></Card>
-        <Card title="Risk heat map" aside="Select a cell for the risk register"><RiskMini go={go} /></Card>
-      </div>
-      <HealthOverTime />
-      <Card title="Health over time" aside="Score against the 75 target, with the forecast to March">
-        <PlanActualChart compareName={cmp} height={220} bench="health" rows={[
-          ...trend.map((t) => ({ x: t.m, plan: 75, actual: t.s, compare: cmp ? t.compare : undefined })),
-          { x: "Jan", plan: 75, forecast: 73 }, { x: "Feb", plan: 75, forecast: 74 }, { x: "Mar", plan: 75, forecast: 76 },
-        ]} />
-      </Card>
+      <Card title="Risk heat map" aside="Select a cell for the risk register"><RiskMini go={go} /></Card>
     </div>
   );
 }
@@ -407,9 +382,14 @@ export function ExecutePage({ mod, go }) {
   const ops = !mod || ["production", "engineering"].includes(mod.id);
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <BuildsOn go={go} items={[["Downtime", "/digital-twin/operations/downtime"], ["Delivery", "/digital-twin/operations/delivery"], ["Safety", "/digital-twin/operations/safety"], ["Supply chain", "/digital-twin/operations/supply-chain"]]} />
+      {(() => {
+        const all = { downtime: ["Downtime", "/digital-twin/operations/downtime"], delivery: ["Delivery", "/digital-twin/operations/delivery"], safety: ["Safety", "/digital-twin/operations/safety"], supply: ["Supply chain", "/digital-twin/operations/supply-chain"], fin: ["Financial Performance", "/FinancialPerformance"], ppl: ["People Performance", "/People"], com: ["Commercial Performance", "/MarketingSales"] };
+        const pick = { production: ["downtime", "delivery"], engineering: ["downtime"], safety: ["safety"], supply: ["supply"], finance: ["fin"], people: ["ppl"], commercial: ["com", "delivery"] };
+        const items = (mod ? pick[mod.id] || [] : ["downtime", "delivery", "safety", "supply"]).map((k) => all[k]);
+        return items.length ? <BuildsOn go={go} items={items} /> : null;
+      })()}
+      {mod && <ExecuteWorkspace mod={mod} />}
       <FunctionStageSummary stage="execute" mod={mod} go={go} path="/mos/execute" />
-      {mod && <Grid min={210}>{KPIS.filter((k) => k.module === mod.id).map((k) => <KpiCard key={k.id} k={k} />)}</Grid>}
       {!mod && <Banner title="In the pit right now" sub="Shift productivity, machine status and where the hours went" icon="truck" />}
       {ops && <>
       <ShiftProductivity />

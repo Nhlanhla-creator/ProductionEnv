@@ -285,3 +285,65 @@ export function ViewSwitch({ views, active, onPick }) {
     </div>
   );
 }
+
+// ─── Infographic helpers ──────────────────────────────────────────────────────
+/** First number in a label such as "R2.68m", "5 380" or "12 of 14". */
+export const numOf = (s) => { const m = String(s).replace(/(\d)\s(?=\d{3}\b)/g, "$1").match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : NaN; };
+/** How much of the plan was achieved, whichever direction is better. ok tells us which side of the plan is good. */
+export const attainment = (actual, plan, ok) => {
+  const a = numOf(actual), p = numOf(plan);
+  if (!isFinite(a) || !isFinite(p) || !a || !p) return ok ? 100 : 0;
+  const higher = ok ? a >= p : a < p;
+  return Math.round((higher ? a / p : p / a) * 100);
+};
+const attColor = (att, ok) => (ok || att >= 100 ? T.good : att >= 95 ? T.warn : T.bad);
+
+/** Half-dial showing actual against plan, with the plan marked. */
+export function PlanGauge({ label, actual, plan, ok, size = 132 }) {
+  const att = attainment(actual, plan, ok); const c = attColor(att, ok);
+  const w = size, h = size * 0.58, r = size / 2 - 10, cx = w / 2, cy = h - 4;
+  const pt = (f) => [cx - r * Math.cos(Math.PI * f), cy - r * Math.sin(Math.PI * f)];
+  const arc = (f0, f1) => { const [x0, y0] = pt(f0), [x1, y1] = pt(f1); return `M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}`; };
+  const fill = Math.min(att, 120) / 120, planF = 100 / 120;
+  const [tx0, ty0] = [cx - (r - 9) * Math.cos(Math.PI * planF), cy - (r - 9) * Math.sin(Math.PI * planF)], [tx1, ty1] = [cx - (r + 7) * Math.cos(Math.PI * planF), cy - (r + 7) * Math.sin(Math.PI * planF)];
+  return (
+    <div style={{ display: "grid", justifyItems: "center", gap: 2, background: "#fff", border: `1px solid ${T.line}`, borderRadius: 14, padding: "12px 10px 10px" }}>
+      <div style={{ fontSize: 12, color: T.body, fontWeight: 600, textAlign: "center", minHeight: 30, lineHeight: 1.25 }}>{label}</div>
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${label}: ${actual} against a plan of ${plan}, ${att}% of plan`}>
+        <path d={arc(0, 1)} fill="none" stroke="#EEE" strokeWidth="11" strokeLinecap="round" />
+        {fill > 0 && <path d={arc(0, Math.max(fill, 0.01))} fill="none" stroke={c} strokeWidth="11" strokeLinecap="round" />}
+        <line x1={tx0} y1={ty0} x2={tx1} y2={ty1} stroke={T.ink} strokeWidth="2.5" />
+        <text x={cx} y={cy - 16} textAnchor="middle" fontSize="18" fontWeight="800" fill={T.ink}>{actual}</text>
+        <text x={cx} y={cy - 2} textAnchor="middle" fontSize="10" fill={T.muted}>plan {plan}</text>
+      </svg>
+      <span style={{ fontSize: 11, fontWeight: 800, color: c, background: `${c}1A`, borderRadius: 999, padding: "2px 8px" }}>{att}% of plan</span>
+    </div>
+  );
+}
+
+/** A thin bar of actual against plan, with the plan line, for tables. */
+export function PlanBar({ actual, plan, ok, width = 110 }) {
+  const att = attainment(actual, plan, ok); const c = attColor(att, ok);
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }} title={`${att}% of plan`}>
+      <span style={{ position: "relative", width, height: 8, background: "#EEE", borderRadius: 4 }}>
+        <span style={{ position: "absolute", left: 0, top: 0, height: 8, width: `${Math.min(att, 120) / 1.2}%`, background: c, borderRadius: 4 }} />
+        <span style={{ position: "absolute", left: `${100 / 1.2}%`, top: -3, width: 2, height: 14, background: T.ink }} />
+      </span>
+      <span style={{ fontSize: 11, fontWeight: 800, color: c }}>{att}%</span>
+    </span>
+  );
+}
+
+/** A score out of 100 as a ring. */
+export function ScoreRing({ value, color, size = 62, suffix = "" }) {
+  const r = size / 2 - 6, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, value));
+  const col = color || (v >= 75 ? T.good : v >= 50 ? T.warn : T.bad);
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" style={{ flexShrink: 0 }}>
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#EEE" strokeWidth="7" />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={col} strokeWidth="7" strokeLinecap="round" strokeDasharray={`${(v / 100) * c} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+      <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" fontSize={size > 70 ? 16 : 13} fontWeight="800" fill={T.ink}>{value}{suffix}</text>
+    </svg>
+  );
+}

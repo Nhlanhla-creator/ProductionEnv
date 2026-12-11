@@ -8,7 +8,7 @@
 import React, { useState } from "react";
 import { ResponsiveContainer, ComposedChart, BarChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
 import { Package, Fuel, FileText, Gavel, Send, Inbox, Scale, Award, Plus, CircleCheck, TriangleAlert, Wallet, PiggyBank, ShieldCheck, Timer } from "lucide-react";
-import { T, Card, Pill, StatCard, Banner, PALETTE as P, th, td } from "./ui";
+import { T, Card, Pill, StatCard, Banner, PALETTE as P, tint, th, td } from "./ui";
 import { legend } from "./period";
 import { Donut } from "./finance";
 
@@ -427,6 +427,57 @@ export function SpendAnalytics() {
           <div style={{ display: "grid", gap: 4, marginTop: 10, fontSize: 12 }}>
             {[["Diesel price a litre", "+3.8%", false], ["777G tyre price", "+6.1%", false], ["Engine oil", "−2.0%", true]].map(([k, v, ok]) => <div key={k} style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: T.muted }}>{k}, vs six months ago</span><strong style={{ color: ok ? T.good : T.bad }}>{v}</strong></div>)}
           </div>
+        </Card>
+      </div>
+    </>
+  );
+}
+
+// ─── Execute: suppliers and what their contracts promise ─────────────────────
+// [supplier, contract, ends, spend a year R k, [[KPI agreed in the contract, agreed, actual, met]]]
+const SUPPLIER_CONTRACTS = [
+  ["Bulk fuel contract", "Diesel supply", "Jun 2027", 14800, [["Delivered within 24 hours of order", "98%", "96%", false], ["Fuel quality certificate per load", "100%", "100%", true], ["Invoice matches delivery note", "99%", "97%", false]]],
+  ["Tyre Corp SA", "777G and HD785 tyres", "Mar 2027", 3900, [["777G tyres held in Witbank stock", "6", "3", false], ["Fitting on site within 8 hours", "95%", "92%", false], ["Scrap report per tyre", "100%", "100%", true]]],
+  ["Explosives contract", "Bulk emulsion and accessories", "Sep 2027", 3400, [["Delivered for the blast plan", "100%", "100%", true], ["Shot-firer on site", "Every blast", "Every blast", true]]],
+  ["Cat dealer", "Parts and support agreement", "Rolling", 2100, [["Parts filled first time", "90%", "81%", false], ["Critical parts within 48 hours", "95%", "88%", false], ["Field technician within 24 hours", "95%", "97%", true]]],
+  ["Guarding contract", "Site security", "Jul 2027", 1800, [["Guards on post per shift", "6", "6", true], ["Incident reports within 2 hours", "100%", "100%", true]]],
+];
+
+export function SupplierManagement() {
+  const [pick, setPick] = useState(SUPPLIER_CONTRACTS[0][0]);
+  const rows = SUPPLIER_CONTRACTS.map(([s, c, end, spend, kpis]) => ({ s, c, end, spend, kpis, met: kpis.filter((k) => k[3]).length }));
+  const sel = rows.find((r) => r.s === pick);
+  return (
+    <>
+      <Banner title="Suppliers and their contracts" sub="Each supplier is held to what their contract says. These KPIs are pulled from the contracts automatically." icon="handshake" />
+      <div style={grid("minmax(0, 1.1fr) minmax(0, 1fr)")}>
+        <Card title="Key suppliers" aside="Select one to see its contract KPIs">
+          <div style={{ display: "grid", gap: 8 }}>
+            {rows.map((r) => {
+              const p = Math.round((r.met / r.kpis.length) * 100); const c = p === 100 ? T.good : p >= 50 ? T.warn : T.bad;
+              return (
+                <button key={r.s} onClick={() => setPick(r.s)} style={{ all: "unset", cursor: "pointer", display: "grid", gridTemplateColumns: "1fr auto", gap: 10, alignItems: "center", background: r.s === pick ? tint(P.olive, "14") : "#fff", border: `1px solid ${r.s === pick ? P.olive : T.line}`, borderLeft: `5px solid ${c}`, borderRadius: 10, padding: "9px 12px" }}>
+                  <div><strong style={{ color: T.ink, fontSize: 13 }}>{r.s}</strong><div style={{ fontSize: 12, color: T.muted }}>{r.c}. Ends {r.end}. {rk(r.spend)} a year</div></div>
+                  <div style={{ textAlign: "right" }}>
+                    <div style={{ display: "flex", gap: 3, justifyContent: "flex-end" }}>{r.kpis.map((k) => <span key={k[0]} title={k[0]} style={{ width: 12, height: 12, borderRadius: 3, background: k[3] ? T.good : T.bad }} />)}</div>
+                    <div style={{ fontSize: 11, color: c, fontWeight: 700, marginTop: 3 }}>{r.met} of {r.kpis.length} met</div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </Card>
+        <Card title={`${sel.s}: what the contract promises`} aside={`${sel.c}, ends ${sel.end}`}>
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead><tr>{["Agreed in the contract", "Agreed", "This month", ""].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+              <tbody>{sel.kpis.map(([k, a, now, ok]) => (
+                <tr key={k}><td style={{ ...td, color: T.ink, fontWeight: 600 }}>{k}</td><td style={td}>{a}</td><td style={{ ...td, fontWeight: 800, color: ok ? T.good : T.bad }}>{now}</td><td style={td}>{ok ? <Pill color={T.good} bg={T.goodSoft}>Met</Pill> : <Pill color={T.bad} bg={T.badSoft}>Missed</Pill>}</td></tr>
+              ))}</tbody>
+            </table>
+          </div>
+          {sel.met < sel.kpis.length && <div style={{ marginTop: 10, fontSize: 13, color: T.ink, background: T.cream, borderRadius: 10, padding: "8px 10px" }}><strong>Next step:</strong> raise the misses at the monthly supplier meeting, and check whether the contract allows a penalty or credit.</div>}
+          <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Only what the contract says is tracked here. Add other supplier KPIs under KPIs and targets, Suppliers.</div>
         </Card>
       </div>
     </>

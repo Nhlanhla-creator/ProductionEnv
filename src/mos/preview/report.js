@@ -5,15 +5,15 @@
  * add or remove KPIs and categories.
  */
 import React, { useState } from "react";
-import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ReferenceLine, Cell } from "recharts";
+import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Cell } from "recharts";
 import { FileDown, FileSpreadsheet, Presentation, Mail, Plus, X, TrendingUp, TrendingDown } from "lucide-react";
 import { T, Card, Pill, StatCard, Sparkline, Icon, Banner, SERIES, tint, th, td } from "./ui";
 import { MODULES, moduleById, FUNCTION_STRATEGY } from "./data";
-import { legend } from "./period";
 import { CashFirst, FinancePosition, MixCard } from "./finance";
 import { PipelineSection } from "./pipeline";
 import { SpendAnalytics } from "./supply";
 import { useCallouts, CalloutStrip, CalloutPanel, typeColor } from "./callouts";
+import { AddKpiForm } from "./kpiSetup";
 import DrillChart from "./drill";
 
 const MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -100,15 +100,19 @@ export function PlanKpiMap({ mod }) {
       </div>
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 820 }}>
-          <thead><tr><th style={th}>Function</th><th style={th}>KPI</th><th style={th}>Why it is planned</th>{LEVELS_ALL.map((l) => <th key={l} style={{ ...th, textAlign: "center", fontSize: 11 }}>{l}</th>)}</tr></thead>
-          <tbody>{mods.map((m) => PLAN_KPIS[m.id].map(([k, levels, why], i) => (
-            <tr key={m.id + k}>
-              <td style={{ ...td, fontWeight: 700, color: m.color, whiteSpace: "nowrap" }}>{i === 0 ? (m.short || m.label) : ""}</td>
-              <td style={{ ...td, fontWeight: 600, color: T.ink }}>{k}</td>
-              <td style={{ ...td, fontSize: 12 }}>{why}</td>
-              {LEVELS_ALL.map((l) => <td key={l} style={{ ...td, textAlign: "center" }}>{levels.includes(l) ? <span title={`Planned by ${l.toLowerCase()}`} style={{ display: "inline-block", width: 14, height: 14, borderRadius: 4, background: m.color }} /> : <span style={{ color: "#D0D0D0" }}>·</span>}</td>)}
-            </tr>
-          )))}</tbody>
+          <thead><tr><th style={th}>KPI</th><th style={th}>Why it is planned</th>{LEVELS_ALL.map((l) => <th key={l} style={{ ...th, textAlign: "center", fontSize: 11 }}>{l}</th>)}</tr></thead>
+          <tbody>{mods.map((m) => (
+            <React.Fragment key={m.id}>
+              {!mod && <tr><td colSpan={2 + LEVELS_ALL.length} style={{ background: m.color, color: "#fff", fontWeight: 800, fontSize: 13, padding: "7px 12px", borderTop: "4px solid #fff" }}>{m.label} <span style={{ fontWeight: 500, opacity: 0.85 }}>· {PLAN_KPIS[m.id].length} planned KPIs</span></td></tr>}
+              {PLAN_KPIS[m.id].map(([k, levels, why], i) => (
+                <tr key={m.id + k} style={{ background: tint(m.color, i % 2 ? "0D" : "17") }}>
+                  <td style={{ ...td, fontWeight: 700, color: T.ink, borderLeft: `4px solid ${m.color}` }}>{k}</td>
+                  <td style={{ ...td, fontSize: 12 }}>{why}</td>
+                  {LEVELS_ALL.map((l) => <td key={l} style={{ ...td, textAlign: "center" }}>{levels.includes(l) ? <span title={`Planned by ${l.toLowerCase()}`} style={{ display: "inline-block", width: 14, height: 14, borderRadius: 4, background: m.color }} /> : <span style={{ color: "#C8C8C8" }}>·</span>}</td>)}
+                </tr>
+              ))}
+            </React.Fragment>
+          ))}</tbody>
         </table>
       </div>
     </Card>
@@ -117,11 +121,23 @@ export function PlanKpiMap({ mod }) {
 
 const DRILLS = { production: ["tonnes"], engineering: ["downtime", "availability"], supply: ["spend"] };
 
-const good = (k) => (k[4] === "up" ? k[2] >= k[3] : k[2] <= k[3]);
+const good = (k) => (k[4] === "match" ? Math.abs(k[2] - k[3]) <= (k[6] || 0) : k[4] === "up" ? k[2] >= k[3] : k[2] <= k[3]);
 const near = (k) => Math.abs(k[2] - k[3]) / (Math.abs(k[3]) || 1) <= 0.05;
 const status = (k) => (good(k) ? "green" : near(k) ? "amber" : "red");
 const tone = { green: [T.good, T.goodSoft, "On target"], amber: [T.warn, T.warnSoft, "Close"], red: [T.bad, T.badSoft, "Off target"] };
 const show = (v, u) => (u === "R m" ? `R${v}m` : u === "R k" ? `R${v}k` : u === "R" ? `R${v.toLocaleString("en-ZA")}` : u === "%" ? `${v}%` : u ? `${v} ${u}` : `${v}`);
+
+// Baseline, best month and forecast for a KPI's chart. History before July is the data loaded in Setup.
+const HIST_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function refLines(k) {
+  const up = k[4] !== "down";
+  const hist = Array.from({ length: 30 }, (_, i) => +(k[5][0] * (1 - (up ? 1 : -1) * (0.04 + (((i * 7) % 5) - 2) * 0.015))).toFixed(2));
+  const all = [...hist.map((v, i) => [v, `${HIST_MON[i % 12]} ${24 + Math.floor(i / 12)}`]), ...k[5].map((v, i) => [v, `${MONTHS[i]} 26`])];
+  const bestPair = all.reduce((b, p) => (k[4] === "match" ? (Math.abs(p[0] - k[3]) < Math.abs(b[0] - k[3]) ? p : b) : (up ? p[0] > b[0] : p[0] < b[0]) ? p : b), all[0]);
+  const t = k[5]; const slope = (t[5] - t[3]) / 2;
+  const rows = [...t.map((v, i) => ({ m: MONTHS[i], actual: v, forecast: i === 5 ? v : undefined })), ...["Jan", "Feb", "Mar"].map((m, j) => ({ m, forecast: +(t[5] + slope * (j + 1)).toFixed(2) }))];
+  return { baseline: t[0], best: bestPair[0], bestWhen: bestPair[1], rows, months: all.length };
+}
 
 function trendText(k, skip = []) {
   const t = k[5]; const first = t[0], last = t[t.length - 1];
@@ -157,20 +173,24 @@ export function FunctionDashboard({ moduleId }) {
   const [cats, setCats] = useState(REPORT_KPIS[moduleId]);
   const [pick, setPick] = useState(() => Object.values(REPORT_KPIS[moduleId])[0][0][0]);
   const [adding, setAdding] = useState(null);
-  const [draft, setDraft] = useState({ name: "", unit: "", target: "" });
+
   const [newCat, setNewCat] = useState("");
   const all = Object.values(cats).flat();
   const k = all.find((x) => x[0] === pick) || all[0];
   const co = useCallouts(`${moduleId}|${k[0]}`);
   const skip = [...new Set(co.list.filter((c) => c.exclude).map((c) => c.period))];
+  const [lines, setLines] = useState({ target: true, baseline: true, best: true, forecast: true });
+  const ref = refLines(k);
   const heads = Object.values(cats).map((list) => list[0]).filter(Boolean).slice(0, 4);
   const onT = all.filter((x) => status(x) === "green").length;
   const removeKpi = (cat, name) => setCats({ ...cats, [cat]: cats[cat].filter((x) => x[0] !== name) });
-  const addKpi = (cat) => {
-    if (!draft.name.trim()) return;
-    const t = Number(draft.target) || 0;
-    setCats({ ...cats, [cat]: [...cats[cat], [draft.name.trim(), draft.unit, t, t, "up", [t, t, t, t, t, t]]] });
-    setDraft({ name: "", unit: "", target: "" }); setAdding(null);
+  // Same form as KPI setup, so a KPI added here is fully defined (formula, target by period, good when).
+  const addKpi = (cat, k) => {
+    const first = k.targetMode === "varies" ? Object.values(k.targets)[0] : k.target;
+    const t = parseFloat(String(first).replace(/[^0-9.-]/g, "")) || 0;
+    const tol = parseFloat(String(k.tolerance || "").replace(/[^0-9.]/g, "")) || 0;
+    setCats({ ...cats, [cat]: [...cats[cat], [k.kpi.trim(), k.unit, t, t, k.better === "lower" ? "down" : k.better === "match" ? "match" : "up", [t, t, t, t, t, t], tol]] });
+    setAdding(null);
   };
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -203,14 +223,8 @@ export function FunctionDashboard({ moduleId }) {
                       </span>
                     </td></tr>
                     {adding === cat && (
-                      <tr><td colSpan={6} style={{ padding: 8, background: T.cream }}>
-                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                          <input aria-label="KPI name" placeholder="KPI name" style={{ ...fld, flex: 2, minWidth: 160 }} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-                          <input aria-label="Unit" placeholder="Unit, e.g. %" style={{ ...fld, width: 90 }} value={draft.unit} onChange={(e) => setDraft({ ...draft, unit: e.target.value })} />
-                          <input aria-label="Target" placeholder="Target" type="number" style={{ ...fld, width: 90 }} value={draft.target} onChange={(e) => setDraft({ ...draft, target: e.target.value })} />
-                          <button style={{ ...btn, background: T.shale, color: "#fff" }} onClick={() => addKpi(cat)}>Add</button>
-                          <span style={{ fontSize: 12, color: T.muted }}>Or pick one from strategy, the business model or the sector pack under Setup, KPIs and targets.</span>
-                        </div>
+                      <tr><td colSpan={6} style={{ padding: 0 }}>
+                        <AddKpiForm module={moduleId} onCancel={() => setAdding(null)} onAdd={(k) => addKpi(cat, k)} />
                       </td></tr>
                     )}
                     {list.map((x) => {
@@ -238,18 +252,29 @@ export function FunctionDashboard({ moduleId }) {
         </Card>
         <div style={{ display: "grid", gap: 16, minWidth: 0 }}>
         <Card title={`Trend: ${k[0]}`} aside="Last six months against target. Add a call-out to explain a dip.">
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
+            {[["target", "Target", T.ink], ["baseline", `Baseline (Jul): ${show(ref.baseline, k[1])}`, "#5E5A8C"], ["best", `Best month: ${show(ref.best, k[1])}, ${ref.bestWhen}`, T.good], ["forecast", "Forecast", mod.color]].map(([id, l, c]) => (
+              <button key={id} aria-pressed={lines[id]} onClick={() => setLines({ ...lines, [id]: !lines[id] })} style={{ display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${lines[id] ? c : T.line}`, background: lines[id] ? tint(c, "14") : "#fff", color: lines[id] ? T.ink : T.muted, borderRadius: 999, padding: "3px 9px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>
+                <span style={{ width: 14, height: 0, borderTop: `2px ${id === "baseline" ? "solid" : "dashed"} ${c}` }} />{l}
+              </button>
+            ))}
+          </div>
           <ResponsiveContainer width="100%" height={230}>
-            <ComposedChart data={k[5].map((v, i) => ({ m: MONTHS[i], actual: v, target: k[3] }))} margin={{ top: 10, right: 10, left: -10 }}>
+            <ComposedChart data={ref.rows} margin={{ top: 10, right: 10, left: -10 }}>
               <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="m" tick={{ fontSize: 11, fill: T.muted }} axisLine={false} tickLine={false} /><YAxis tick={{ fontSize: 11, fill: T.muted }} axisLine={false} tickLine={false} domain={["auto", "auto"]} />
-              <Tooltip contentStyle={{ borderRadius: 10, border: `1px solid ${T.line}`, fontSize: 12 }} /><Legend {...legend} />
+              <Tooltip contentStyle={{ borderRadius: 10, border: `1px solid ${T.line}`, fontSize: 12 }} />
               <Bar dataKey="actual" name="Actual" fill={tint(mod.color, "B3")} radius={[6, 6, 0, 0]} barSize={26}>
-                {MONTHS.map((m) => <Cell key={m} fill={skip.includes(m) ? "#CFCFCF" : tint(mod.color, "B3")} />)}
+                {ref.rows.map((r) => <Cell key={r.m} fill={skip.includes(r.m) ? "#CFCFCF" : tint(mod.color, "B3")} />)}
               </Bar>
               {co.list.map((c, i) => <ReferenceLine key={c.id} x={c.period} stroke={typeColor(c.type)} strokeWidth={2} label={{ value: `${i + 1}`, position: "top", fontSize: 12, fontWeight: 800, fill: typeColor(c.type) }} />)}
-              <ReferenceLine y={k[3]} stroke={T.ink} strokeDasharray="5 4" label={{ value: `Target ${show(k[3], k[1])}`, position: "insideTopRight", fontSize: 11, fill: T.ink }} />
-              <Line dataKey="actual" name="Trend" stroke={mod.color} strokeWidth={2} dot={{ r: 3 }} legendType="none" />
+              {lines.target && <ReferenceLine y={k[3]} stroke={T.ink} strokeDasharray="5 4" />}
+              {lines.baseline && <ReferenceLine y={ref.baseline} stroke="#5E5A8C" strokeWidth={2} />}
+              {lines.best && <ReferenceLine y={ref.best} stroke={T.good} strokeDasharray="2 3" strokeWidth={2} />}
+              <Line dataKey="actual" name="Trend" stroke={mod.color} strokeWidth={2} dot={{ r: 3 }} legendType="none" connectNulls={false} />
+              {lines.forecast && <Line dataKey="forecast" name="Forecast" stroke={mod.color} strokeWidth={2} strokeDasharray="6 4" dot={{ r: 3, fill: "#fff" }} />}
             </ComposedChart>
           </ResponsiveContainer>
+          <div style={{ fontSize: 11, color: T.muted }}>Baseline and best month come from the history loaded in Setup ({ref.months} months). Forecast continues the last three months' trend.</div>
           <CalloutStrip periods={MONTHS} list={co.list} />
           <div style={{ display: "flex", gap: 10, alignItems: "flex-start", background: T.cream, borderRadius: 10, padding: "10px 12px", marginTop: 8 }}>
             {(k[4] === "up" ? k[5][5] >= k[5][0] : k[5][5] <= k[5][0]) ? <TrendingUp size={18} color={T.good} aria-hidden="true" /> : <TrendingDown size={18} color={T.bad} aria-hidden="true" />}
