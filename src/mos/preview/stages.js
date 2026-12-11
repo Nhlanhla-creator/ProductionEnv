@@ -23,14 +23,14 @@ export const FUNCTION_STAGES = {
     production: ["2.23 Mt", "Our volume forecast, 2027", "amber", ["February and November short of contract", "Rain season costs about 60 kt"]],
     engineering: ["350 h", "Haul truck hours short a month", "red", ["EX-02 rebuild planned for November", "Three trucks pass 25 000 hours in 2027"]],
     supply: ["R36m", "Spend forecast, 2027", "amber", ["Diesel up 14% with the Pit 5 ramp-up", "Tyre lead time now 12 weeks: 2 items run out before delivery"]],
-    safety: ["0.8", "Recordable injury rate, 2027 target", "green", ["Exposure rises to 1.9m hours with the volume plan", "Highwall work rises in Q2; two new operators per crew need induction"]],
+    safety: ["1.0", "Recordable injury rate target, 2027 (now 0.8 per 200 000 hours worked)", "green", ["Exposure rises to 1.9m hours with the volume plan", "Highwall work rises in Q2; two new operators per crew need induction"]],
     people: ["+12", "People needed by June", "red", ["Six operators short for night shift", "Two artisans retire in 2027"]],
     esg: ["2.2", "kg CO2e per tonne, 2027", "amber", ["Idle-time limits would save 0.1 kg a tonne", "SLP spend of R3.2m due"]],
     legal: ["9", "Licences and contracts to renew, 2027", "amber", ["Water use licence renewal in March", "Main contract renewal talks in 2028"]],
     it: ["99.5%", "Core system uptime planned, 2027", "green", ["Tablet capture at both pits in Q1", "Backup link to the site office in Q2"]],
   },
   plan: {
-    finance: ["R40.8m", "Revenue planned, December", "amber", ["Budget 2027 to the board on 21 January", "Cost per tonne plan R37.50"]],
+    finance: ["R42.0m", "Revenue in the approved budget, December (last month actual R40.8m)", "amber", ["Budget 2027 to the board on 21 January", "Cost per tonne plan R37.50"]],
     commercial: ["R180m", "Pipeline to work this quarter", "amber", ["Two bids to prepare: east pit and a second coal client", "Monthly client meeting on 16 December"]],
     production: ["196 kt", "Tonnes planned this week", "amber", ["Blasts on Tuesday and Friday", "Night shift short of two operators"]],
     engineering: ["7", "Services booked this week", "amber", ["DR-02 250-hour service not yet in the line-up", "HT-07 pump arrives Thursday"]],
@@ -168,7 +168,8 @@ export function FunctionStageSummary({ stage, mod, go, path }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 12 }}>
         {MODULES.map((m) => {
           const ex = stage === "execute" ? EXECUTE[m.id] : null, cs = ex ? captureScore(m.id) : 0;
-          const [value, label, status, items] = ex ? [`${cs}%`, "Of today's records captured", cs >= 95 ? "green" : cs >= 85 ? "amber" : "red", ex.captures.filter((c) => c[4]).slice(0, 2).map((c) => `${c[0]}: ${c[4]}`)] : data[m.id];
+          const done = ex ? ex.captures.filter((c) => c[1] >= c[2]).length : 0;
+          const [value, label, status, items] = ex ? [`${done} of ${ex.captures.length}`, "Captures complete today", cs >= 95 ? "green" : cs >= 85 ? "amber" : "red", ex.captures.filter((c) => c[4]).slice(0, 2).map((c) => `${c[0]}: ${c[1]} of ${c[2]} (${c[4]})`)] : data[m.id];
           return (
             <button key={m.id} onClick={() => go(path, m.id)} style={{ all: "unset", cursor: "pointer", background: "#fff", border: `1px solid ${T.line}`, borderTop: `4px solid ${m.color}`, borderRadius: 14, padding: 14, display: "grid", gap: 8, boxShadow: "0 1px 3px rgba(28,28,28,0.06)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

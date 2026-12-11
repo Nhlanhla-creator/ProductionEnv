@@ -4,7 +4,7 @@
  */
 import React, { useState } from "react";
 import { HeartPulse, ShieldCheck, Target, TriangleAlert, ListChecks, Coins, ChevronDown, ChevronRight } from "lucide-react";
-import { T, Card, Pill, ViewSwitch, StatusDot, ModuleTag, Progress, StatCard, PALETTE as P, tint, th, td } from "./ui";
+import { T, Card, Pill, ViewSwitch, StatusDot, ModuleTag, Progress, StatCard, PALETTE as P, tint, th, td, actionState } from "./ui";
 import { HEALTH, HEALTH_CATS, HEALTH_PEERS, DIAGNOSTIC, RISKS, KPIS, moduleById, MODULES } from "./data";
 import { useActions } from "./actions";
 import { useStrategy } from "./strategy";
@@ -221,7 +221,7 @@ export default function AtAGlance({ go, byFunction, howItRuns, healthNow, initia
   const s = useStrategy();
   const shared = useActions();
   const [view, setView] = useState(initial);
-  const overdue = (shared ? shared.actions : []).filter((a) => a.status === "overdue").length;
+  const overdue = (shared ? shared.actions : []).filter((a) => actionState(a) === "overdue").length;
   const highRisks = RISKS.filter((r) => r.likelihood * r.impact >= 12).length;
   const onTrack = s.goals.filter((g) => g.progress >= 95).length;
   const redPriorities = s.functions.flatMap((f) => f.priorities).filter((p) => p.status === "red").length;

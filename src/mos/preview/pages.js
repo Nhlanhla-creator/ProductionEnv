@@ -35,8 +35,10 @@ import { ReportDashboards, ExportBar, FunctionKpiTargets, PlanKpiMap } from "./r
 import DrillChart from "./drill";
 import { FundabilityPage, PassportPage } from "./readiness";
 import KpiSetupPage from "./kpiSetup";
-import { MeetingsSetupPage, BenchmarksPage } from "./setup";
+import { MeetingsSetupPage, BenchmarksPage, ASSET_FUNCTIONS } from "./setup";
 import { ActionsPage } from "./actions";
+import { WorkQueue } from "./workQueue";
+import { ReportPacks } from "./reportPacks";
 import { PlanCascade, PlannedEfficiency, UnitEconomics, ShiftProductivity } from "./efficiency";
 import GovernanceCalendar, { SAMPLE_EXTERNAL } from "./calendar";
 import { SAMPLE_COS, sampleHealth } from "./sample";
@@ -312,17 +314,6 @@ export function ForecastPage({ mod, go }) {
         <KpiCard k={{ label: "Forecast volume, 2027", actual: Math.round(year.f * 1000), plan: Math.round(year.c * 1000), unit: "t", kind: "output", better: "up", spark: FORECAST.map((r) => r.forecast) }} />
         <KpiCard k={{ label: "Haul truck hours short", actual: 350, plan: 0, unit: "h", kind: "input", better: "down", spark: [0, 0, 120, 200, 260, 350] }} />
       </Grid>
-      <Card title="2027 volume: contract versus forecast" aside="Thousand tonnes per month">
-        <ResponsiveContainer width="100%" height={280}>
-          <ComposedChart data={FORECAST} margin={{ top: 10, right: 10, left: -10 }}>
-            <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="m" {...axis} /><YAxis {...axis} />
-            <Tooltip {...chartTip} /><Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="contract" name="Contract" fill="#E0E0E0" radius={[6, 6, 0, 0]} barSize={22} />
-            <Line dataKey="forecast" name="Our forecast" stroke={T.brand} strokeWidth={3} dot={{ r: 3, fill: T.brand }} />
-          </ComposedChart>
-        </ResponsiveContainer>
-        <Note>February and November fall short: the rain season and the planned excavator rebuild.</Note>
-      </Card>
       <Card title="Capacity check" aside="Machine hours per month">
         <ResponsiveContainer width="100%" height={200}>
           <BarChart data={CAPACITY} layout="vertical" margin={{ left: 10, right: 20 }}>
@@ -393,6 +384,7 @@ export function ExecutePage({ mod, go }) {
         const items = (mod ? pick[mod.id] || [] : ["downtime", "delivery", "safety", "supply"]).map((k) => all[k]);
         return items.length ? <BuildsOn go={go} items={items} /> : null;
       })()}
+      <WorkQueue key={mod ? mod.id : "all"} mod={mod} />
       {mod && <ExecuteWorkspace mod={mod} />}
       <FunctionStageSummary stage="execute" mod={mod} go={go} path="/mos/execute" />
       {!mod && <Banner title="In the pit right now" sub="Shift productivity, machine status and where the hours went" icon="truck" />}
@@ -566,6 +558,7 @@ export function ReportPage({ mod, go }) {
       </div>
       <Card title="Production across the group: drill down to the asset" aside="Select a bar: site, contract, equipment group, type, asset"><DrillChart metric="tonnes" /></Card>
       </>} />
+      {mod && <ReportPacks key={mod.id} mod={mod} />}
     </div>
   );
 }
@@ -578,9 +571,9 @@ function KpisPage({ go, mod }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <PlanKpiMap mod={mod} />
-      {mod && <FunctionKpiTargets key={mod.id} mod={mod} />}
-      <KpiSetupPage key={mod ? mod.id : "all"} go={go} mod={mod} />
-      <Banner title={mod ? `Benchmarks on ${mod.label} KPIs` : "Benchmarks on your KPIs"} sub="OEM figures come from the asset register; your bests are calculated from history; market figures from peers" icon="gauge" />
+      {mod && <FunctionKpiTargets key={`targets-${mod.id}`} mod={mod} />}
+      <KpiSetupPage key={`setup-${mod ? mod.id : "all"}`} go={go} mod={mod} />
+      <Banner title={mod ? `Benchmarks on ${mod.label} KPIs` : "Benchmarks on your KPIs"} sub={`${!mod || ASSET_FUNCTIONS.includes(mod.id) ? "OEM figures come from the asset register; y" : "Y"}our bests are calculated from history; market figures come from peers`} icon="gauge" />
       <BenchmarksPage mod={mod} />
     </div>
   );

@@ -3,10 +3,10 @@
  * so the analysis always matches what is on screen: its stage status, strategy priorities, risks, KPIs,
  * actions, diagnostic findings, fundability checks, passport items, ideas and training.
  */
-import { STATUS } from "./ui";
+import { STATUS, actionState } from "./ui";
 import { FUNCTION_STRATEGY, RISKS, ACTIONS, ATTENDANCE, HEALTH_CATS, KPIS, TRAINING, PAGE_ALIAS } from "./data";
 import { FUNCTION_STAGES } from "./stages";
-import { REPORT_KPIS } from "./report";
+import { REPORT_KPIS, status as kpiStatus } from "./report";
 import { FUNDING, PASSPORT, SME_ITEMS, GOV_ITEMS } from "./readiness";
 import { FINDINGS } from "./diagnostic";
 import { SEED_IDEAS } from "./ideas";
@@ -104,11 +104,13 @@ const BUILD = {
     };
   },
   "/mos/kpis": (mod) => {
-    const ks = kpisOf(mod.id); const off = ks.filter(offTarget);
+    const ks = kpisOf(mod.id); const off = ks.filter((k) => kpiStatus(k) === "red"); const close = ks.filter((k) => kpiStatus(k) === "amber");
     const live = KPIS.filter((k) => k.module === mod.id); const inputs = live.filter((k) => k.kind === "input").length;
+    const on = ks.length - off.length - close.length;
     return {
-      headline: `${mod.label} tracks ${ks.length} KPIs; ${off.length} are off target.`,
-      observations: off.slice(0, 3).map((k) => `${k[0]}: ${show(k[2], k[1])} against ${show(k[3], k[1])}.`),
+      // Same status rules as the KPI table: on target, close (within the amber band) or off target.
+      headline: `${mod.label} tracks ${ks.length} KPIs: ${on} on target, ${close.length} close, ${off.length} off target.`,
+      observations: [...off, ...close].slice(0, 3).map((k) => `${k[0]}: ${show(k[2], k[1])} against ${show(k[3], k[1])}.`),
       complications: [inputs < 2 ? `Only ${inputs} input (leading) ${inputs === 1 ? "KPI" : "KPIs"} on the live board, so problems show late.` : `${inputs} input KPIs give early warning before results slip.`],
       recommendations: [inputs < 2 ? `Add a leading KPI for ${mod.label}, for example one of its strategy priorities.` : "Check every red KPI has an owner and an action.", "Set amber limits so issues show before they turn red."],
     };
@@ -119,7 +121,7 @@ const BUILD = {
   "/mos/review": (mod) => {
     const as = ACTIONS.filter((a) => a.module === mod.id && a.status !== "done");
     const att = ATTENDANCE.find((a) => a.module === mod.id);
-    const over = as.filter((a) => a.status === "overdue");
+    const over = as.filter((a) => actionState(a) === "overdue");
     return {
       headline: `${mod.label}: ${as.length} open ${as.length === 1 ? "action" : "actions"}, ${over.length} overdue${att ? `; RAP attendance ${att.attended}%` : ""}.`,
       observations: pad(as.slice(0, 3).map((a) => `${a.text} (${a.owner}, due ${a.due}).`), "No open actions."),

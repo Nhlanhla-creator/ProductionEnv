@@ -45,7 +45,7 @@ export const INSIGHTS = {
   },
   "/mos/fundability": {
     headline: "Fundable today for asset finance and contract funding; invoice discounting is close; equity is not yet.",
-    observations: ["Asset finance scores 88: good fleet, contract cover and records.", "Term debt is held back by one client bringing 100% of revenue.", "Equity scores lowest: governance at 52 and no proof the model scales."],
+    observations: ["Asset finance scores 88: good fleet, contract cover and records.", "Term debt is held back by one client bringing 97% of revenue.", "Equity scores lowest: governance at 52 and no proof the model scales."],
     complications: ["Most evidence is V0 or V1, so funders will discount it until verified.", "The same issue, one client, blocks both term debt and equity."],
     recommendations: ["Close the two disputed invoices to open invoice discounting and bring debtors days down.", "Make the second client the lead priority: it lifts debt and equity together.", "Scope V2 verification of governance before approaching equity investors."],
   },
@@ -87,7 +87,7 @@ export const INSIGHTS = {
   },
   "/mos/review": {
     headline: "The RAPs are meeting on time, but actions are slipping and attendance in two functions is low.",
-    observations: ["7 tiered meetings with 36 open actions.", "Two actions have slipped twice.", "Finance and Supply attend fewer than 75% of the RAPs they should."],
+    observations: ["Nine tiered meetings; the action register holds 5 open actions, 3 of them moved at least once.", "Two actions have slipped twice.", "Finance and Supply attend fewer than 75% of the RAPs they should."],
     complications: ["Low attendance means hand-overs (parts, costs) are agreed without the people who deliver them."],
     recommendations: ["Escalate twice-slipped actions to the next tier.", "Make attendance and punctuality a KPI for every function.", "Send the pack 24 hours before, every time."],
   },

@@ -17,7 +17,7 @@ export const FINDINGS = {
     ["Fuel and parts costs rose faster than the rate review allowed", "Client delays were not claimed, so revenue was lost", "Invoices waited for month-end measurement"],
     ["Weekly cost per tonne by pit, reviewed at the contract RAP", "Agree a payment-terms plan with the client", "Claim every client delay within 7 days"],
     "Management accounts FY2025 and FY2026, debtors age analysis, 6 interviews", "High", "Signed off"],
-  commercial: [["One client brings 100% of revenue", "Client scorecard 3.6 of 5", "No bids submitted in 18 months"],
+  commercial: [["One client brings 97% of revenue (two Inyanga contracts)", "Client scorecard 3.6 of 5", "No bids submitted in 18 months"],
     ["The team is fully absorbed by the current contract", "SLA misses were not explained to the client in time"],
     ["Monthly SLA scorecard shared before the client meeting", "Build a small bid team and templates", "Target a second coal client by 2028"],
     "Contract, SLA scorecards, client interview", "Medium", "Signed off"],

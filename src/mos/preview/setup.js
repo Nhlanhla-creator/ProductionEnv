@@ -520,6 +520,8 @@ function DataSourcesPage({ go }) {
   );
 }
 
+// Equipment (OEM) benchmarks only mean something for functions that run or buy for the fleet.
+export const ASSET_FUNCTIONS = ["production", "engineering", "supply"];
 const CHART_BENCH_MODULE = { tonnes_week: "production", savings_month: "supply", health: null };
 export function BenchmarksPage({ mod }) {
   const all = Object.entries(BENCHMARKS).flatMap(([key, list]) => list.map((b) => ({ key, ...b, kpi: KPIS.find((k) => k.id === key) })));
@@ -527,7 +529,7 @@ export function BenchmarksPage({ mod }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <Grid min={230}>
-        {BENCHMARK_SOURCES.map((src) => {
+        {BENCHMARK_SOURCES.filter((src) => src.type !== "oem" || !mod || ASSET_FUNCTIONS.includes(mod.id)).map((src) => {
           const bt = BENCHMARK_TYPES[src.type];
           return (
             <Card key={src.name} pad={16} style={{ borderTop: `3px solid ${bt.color}` }}>
@@ -563,7 +565,7 @@ export function BenchmarksPage({ mod }) {
           })}</tbody>
         </Table>
         <div style={{ marginTop: 12 }}><GhostButton icon={Plus}>Add a market or industry benchmark</GhostButton></div>
-        <Note>OEM figures come from the asset register (Setup, Assets and OEM data). Your bests are calculated from the history loaded for the baseline. Market benchmarks appear only when at least 5 peers in the same sector and size band report, and no single company can be identified. Every value in the preview is a sample, not a published figure.</Note>
+        <Note>{!mod || ASSET_FUNCTIONS.includes(mod.id) ? "OEM figures come from the asset register (Setup, Assets and OEM data). " : ""}Your bests are calculated from the history loaded for the baseline. Market benchmarks appear only when at least 5 peers in the same sector and size band report, and no single company can be identified. Every value in the preview is a sample, not a published figure.</Note>
       </Card>
     </div>
   );

@@ -3,6 +3,7 @@ import React from "react";
 import { ArrowRight } from "lucide-react";
 import { T, Grid, Pill, ModuleTag, STATUS, th, td } from "./ui";
 import { HANDOFFS, moduleById } from "./data";
+import { useActions } from "./actions";
 
 const Table = ({ children }) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse" }}>{children}</table></div>;
 
@@ -41,6 +42,10 @@ export function HandoffMap({ go, mod }) {
 }
 
 export function TierTable({ rows, go }) {
+  // Open actions come from the one action register, so this table and the register always agree.
+  const shared = useActions();
+  const list = shared ? shared.actions : [];
+  const openAt = (t) => list.filter((a) => a.status !== "done" && a.tier === t.tier && (t.module === null || a.module === t.module || (t.alsoFor || []).includes(a.module))).length;
   return (
     <Table>
       <thead><tr>{["Tier", "Meeting", "When", "Chair", "Next", "Open actions"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
@@ -50,7 +55,7 @@ export function TierTable({ rows, go }) {
             <td style={td}><span style={{ display: "inline-grid", placeItems: "center", width: 30, height: 30, borderRadius: 8, background: T.shale, color: "#fff", fontWeight: 700, fontSize: 12 }}>T{t.tier}</span></td>
             <td style={{ ...td, fontWeight: 600, color: T.ink }}>{t.name}</td>
             <td style={td}>{t.cadence}</td><td style={td}>{t.chair}</td><td style={td}>{t.next}</td>
-            <td style={{ ...td, fontWeight: 700, color: T.ink }}>{t.open}</td>
+            <td style={{ ...td, fontWeight: 700, color: T.ink }}>{openAt(t)}</td>
           </tr>
         ))}
       </tbody>

@@ -221,7 +221,7 @@ export const HEALTH_CATS = [
     why: "Margin is up 2.4 points since July, but debtors at 45 days hold cash back.", how: "Margin, cost per tonne, debtors days, cash cover and loan covenants from the ledger." },
   { area: "Client", module: "commercial", base: 74, now: 79, data: "live", risk: "Medium",
     sections: [["SLA delivery", 80], ["Revenue concentration", 45], ["Order book", 88], ["Claims recovered", 85]],
-    why: "SLAs and claims improved; one client still brings 100% of revenue.", how: "SLA scorecard, order book months, claims raised and share of revenue from the biggest client." },
+    why: "SLAs and claims improved; one client (Inyanga, two contracts) still brings 97% of revenue.", how: "SLA scorecard, order book months, claims raised and share of revenue from the biggest client." },
   { area: "Production", module: "production", base: 60, now: 68, data: "live", risk: "High",
     sections: [["Tonnes vs plan", 64], ["Loads per hour", 70], ["Shift handover", 72]],
     why: "Tonnes are still 7% short, mostly on night shift.", how: "Weighbridge tonnes against plan, truck cycles and shift reports." },

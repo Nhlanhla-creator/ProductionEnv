@@ -215,13 +215,27 @@ export function ScoreGauge({ score, baseline, size = 200 }) {
   );
 }
 
+// The preview's "today" (week 50 of the sample data). Action dates like "18 Dec" fall between July 2026 and June 2027.
+export const PREVIEW_TODAY = new Date(2026, 11, 11);
+const MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const actionDate = (s) => { const m = String(s || "").match(/(\d{1,2})\s+([A-Z][a-z]{2})/); if (!m) return null; const mo = MON3.indexOf(m[2]); return mo < 0 ? null : new Date(mo >= 6 ? 2026 : 2027, mo, +m[1]); };
+/** Status from the dates: overdue is judged on the current due date; a moved action says so. */
+export function actionState(a) {
+  if (a.status === "done") return "done";
+  const due = actionDate(a.due), orig = actionDate(a.original);
+  if (due && due < PREVIEW_TODAY) return "overdue";
+  if (a.slips > 0) return orig && orig < PREVIEW_TODAY ? "missed" : "rescheduled";
+  return a.status === "at_risk" ? "at_risk" : a.status === "overdue" ? "overdue" : "open";
+}
 export function ActionStatus({ a }) {
   const map = {
     done: { icon: CircleCheck, c: T.good, t: "Closed with evidence" },
     open: { icon: CircleDashed, c: T.body, t: "Open" },
     at_risk: { icon: TriangleAlert, c: T.warn, t: "At risk" },
     overdue: { icon: TriangleAlert, c: T.bad, t: "Overdue" },
-  }[a.status];
+    missed: { icon: TriangleAlert, c: T.warn, t: "Rescheduled: missed original date" },
+    rescheduled: { icon: CircleDashed, c: T.warn, t: "Rescheduled" },
+  }[actionState(a)];
   const I = map.icon;
   return <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: map.c, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}><I size={15} aria-hidden="true" />{map.t}</span>;
 }
@@ -290,9 +304,11 @@ export function ViewSwitch({ views, active, onPick }) {
 /** First number in a label such as "R2.68m", "5 380" or "12 of 14". */
 export const numOf = (s) => { const m = String(s).replace(/(\d)\s(?=\d{3}\b)/g, "$1").match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : NaN; };
 /** How much of the plan was achieved, whichever direction is better. ok tells us which side of the plan is good. */
-export const attainment = (actual, plan, ok) => {
+// Pass `better` ("up" or "down") when known; otherwise the side of the plan is guessed from ok.
+export const attainment = (actual, plan, ok, better) => {
   const a = numOf(actual), p = numOf(plan);
   if (!isFinite(a) || !isFinite(p) || !a || !p) return ok ? 100 : 0;
+  if (better) return Math.round((better === "down" ? p / a : a / p) * 100);
   const higher = ok ? a >= p : a < p;
   return Math.round((higher ? a / p : p / a) * 100);
 };
@@ -322,8 +338,8 @@ export function PlanGauge({ label, actual, plan, ok, size = 132 }) {
 }
 
 /** A thin bar of actual against plan, with the plan line, for tables. */
-export function PlanBar({ actual, plan, ok, width = 110 }) {
-  const att = attainment(actual, plan, ok); const c = attColor(att, ok);
+export function PlanBar({ actual, plan, ok, better, width = 110 }) {
+  const att = attainment(actual, plan, ok, better); const c = attColor(att, better ? att >= 100 : ok);
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }} title={`${att}% of plan`}>
       <span style={{ position: "relative", width, height: 8, background: "#EEE", borderRadius: 4 }}>

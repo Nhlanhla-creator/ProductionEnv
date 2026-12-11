@@ -52,7 +52,7 @@ const ASK_FOR_MODULE = {
   strategy: (n) => [`Are ${n}'s three priorities on track?`, `Which ${n} milestones are due this quarter?`],
   "/mos/forecast": (n) => [`What does ${n} need for next quarter's forecast?`, `Where will ${n} be short of capacity?`],
   "/mos/plan": (n) => [`Is ${n} ready for next week's plan?`, `What could stop ${n} delivering the plan?`],
-  "/mos/execute": (n) => [`What is holding ${n} back this week?`, `How did ${n} do on each shift?`],
+  "/mos/execute": (n, shifts) => [`What is holding ${n} back this week?`, shifts ? `How did ${n} do on each shift?` : `What is overdue in ${n}, and who has it?`],
   "/mos/review": (n) => [`Which ${n} actions are overdue?`, `What should ${n} raise at the next RAP?`],
   "/mos/report": (n) => [`How did ${n} do this month against plan?`, `Which ${n} KPIs moved most?`],
   improvement: (n) => [`Which ${n} ideas are worth the most?`, `Where can ${n} save money next?`],
@@ -65,26 +65,28 @@ function examplesFor(path, mod) {
   const b = bucketOfPath(p);
   const f = ASK_FOR_MODULE[p] || (b && ASK_FOR_MODULE[b.id]);
   const name = mod.short || mod.label;
-  return f ? [...f(name), base[0]] : base;
+  // Functions that do not run the fleet or shifts get no tonnes or shift prompts.
+  const ops = ["production", "engineering", "safety", "people", "supply"].includes(mod.id);
+  return f ? [...f(name, ops), ...(ops ? [base[0]] : [])] : base;
 }
 
-function AskBar({ path, mod }) {
+function AskBar({ path, mod, light = false }) {
   const [q, setQ] = useState("");
   const [shown, setShown] = useState(false);
   const examples = examplesFor(path, mod);
   return (
-    <div style={{ position: "relative", marginTop: 16, maxWidth: 680 }}>
-      <form onSubmit={(e) => { e.preventDefault(); setShown(true); }} style={{ display: "flex", alignItems: "center", gap: 10, background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.22)", borderRadius: 12, padding: "8px 12px" }}>
+    <div style={{ position: "relative", marginTop: light ? 0 : 16, maxWidth: 680 }}>
+      <form onSubmit={(e) => { e.preventDefault(); setShown(true); }} style={{ display: "flex", alignItems: "center", gap: 10, background: light ? "#fff" : "rgba(255,255,255,0.1)", border: light ? `1px solid ${T.line}` : "1px solid rgba(255,255,255,0.22)", borderRadius: 12, padding: "8px 12px" }}>
         <Sparkles size={17} color={T.hivis} aria-hidden="true" />
         <label htmlFor="mos-ask" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Ask Growth Suite</label>
         <input id="mos-ask" value={q} onChange={(e) => { setQ(e.target.value); setShown(false); }} placeholder={`Ask Growth Suite: ${examples[0]}`}
-          style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#fff", fontSize: 14 }} />
+          style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: light ? T.ink : "#fff", fontSize: 14 }} />
         <button type="submit" aria-label="Ask" style={{ border: "none", background: T.hivis, color: T.ink, borderRadius: 8, padding: "5px 10px", cursor: "pointer", display: "inline-flex" }}><Search size={15} aria-hidden="true" /></button>
       </form>
       <div style={{ display: "flex", flexWrap: "nowrap", gap: 6, marginTop: 8, overflowX: "auto", scrollbarWidth: "none", width: "max-content", maxWidth: "calc(100vw - 120px)" }}>
-        <span style={{ fontSize: 12, color: "#A1887F", alignSelf: "center", flexShrink: 0 }}>Try</span>
+        <span style={{ fontSize: 12, color: light ? T.muted : "#A1887F", alignSelf: "center", flexShrink: 0 }}>Try</span>
         {examples.map((x) => (
-          <button key={x} type="button" onClick={() => { setQ(x); setShown(true); }} style={{ flexShrink: 0, whiteSpace: "nowrap", border: "none", background: "transparent", color: "#D7CCC8", borderRadius: 999, padding: "3px 8px", fontSize: 12, cursor: "pointer", textDecoration: "underline", textDecorationColor: "rgba(215,204,200,0.35)", textUnderlineOffset: 3 }}>{x}</button>
+          <button key={x} type="button" onClick={() => { setQ(x); setShown(true); }} style={{ flexShrink: 0, whiteSpace: "nowrap", border: "none", background: "transparent", color: light ? T.body : "#D7CCC8", borderRadius: 999, padding: "3px 8px", fontSize: 12, cursor: "pointer", textDecoration: "underline", textDecorationColor: "rgba(215,204,200,0.35)", textUnderlineOffset: 3 }}>{x}</button>
         ))}
       </div>
       {shown && (
@@ -275,15 +277,53 @@ export default function MosPreview() {
   );
 }
 
+/**
+ * Proposed compact layout, shown on one page first (Finance, Execute) so it can be judged before it goes everywhere.
+ * One sticky bar holds the company, Where, function, period and the stage tabs; the AI prompts open from a button.
+ */
+function CompactBar({ mod, path, go, pickModule, scopes, scope, setScope, pilot, bucket, pageLabel }) {
+  const [ask, setAsk] = useState(false);
+  const sel = { border: "1px solid rgba(255,255,255,0.35)", background: "rgba(255,255,255,0.10)", color: "#fff", borderRadius: 8, padding: "5px 8px", fontSize: 13, fontFamily: "inherit" };
+  const here = PAGE_ALIAS[path] || path;
+  return (
+    <div style={{ position: "sticky", top: 0, zIndex: 50, marginBottom: 12 }}>
+      <header style={{ background: T.shale, color: "#fff", borderRadius: 12, padding: "10px 14px", display: "grid", gap: 8, boxShadow: "0 2px 6px rgba(0,0,0,0.18)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <strong style={{ fontSize: 16 }}>Growth Suite</strong>
+          <span style={{ fontSize: 12, color: "#D7CCC8" }}>{pilot || COMPANY.name} · {COMPANY.week.split(",")[0]}</span>
+          <span style={{ flex: 1 }} />
+          <label style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", gap: 6, alignItems: "center" }}>Where <select aria-label="Where" value={scope} onChange={(e) => setScope(e.target.value)} style={sel}>{scopes.map((x) => <option key={x.id} value={x.id} style={{ color: T.ink }}>{x.label}</option>)}</select></label>
+          <label style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", gap: 6, alignItems: "center" }}>Function <select aria-label="Function" value={mod ? mod.id : ""} onChange={(e) => pickModule(e.target.value || null)} style={sel}><option value="" style={{ color: T.ink }}>Whole company</option>{MODULES.map((m) => <option key={m.id} value={m.id} style={{ color: T.ink }}>{m.label}</option>)}</select></label>
+          <button onClick={() => setAsk(!ask)} aria-expanded={ask} style={{ ...sel, cursor: "pointer", fontWeight: 700, display: "inline-flex", gap: 6, alignItems: "center" }}><Sparkles size={14} aria-hidden="true" /> Ask Growth Suite</button>
+          <AddActionButton source={pageLabel} module={mod?.id} />
+        </div>
+        <nav aria-label="MOS stages" style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+          {bucket.pages.map((pg) => { const on = pg.path === here; return <button key={pg.path} onClick={() => go(pg.path)} aria-current={on ? "page" : undefined} style={{ border: "none", background: on ? "#fff" : "transparent", color: on ? T.ink : "#EFEBE9", borderRadius: 8, padding: "5px 11px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>{pg.label}</button>; })}
+        </nav>
+      </header>
+      {ask && <div style={{ background: "#fff", border: `1px solid ${T.line}`, borderRadius: 12, padding: 12, marginTop: 6, boxShadow: "0 4px 12px rgba(0,0,0,0.10)" }}><AskBar path={path} mod={mod} light /></div>}
+    </div>
+  );
+}
+
 /** Everything inside the providers, so the Where options can follow Setup. */
 function Shell({ access, mod, path, isSetup, go, pickModule, Page, bucket, pageLabel, moduleHome, frame, scope, setScope }) {
   const scopes = useScopes();
   const setupCtx = useSetup();
   const sc = scopes.find((x) => x.id === scope) || scopes[0];
+  // The sample page for the proposed layout; a switch lets you compare it with the current one.
+  const samplePage = path === "/mos/execute" && mod?.id === "finance";
+  const [newLayout, setNewLayout] = useState(true);
+  const compact = samplePage && newLayout;
   return (
     <ScopeContext.Provider value={sc}>
     <div style={{ ...frame, padding: 14, boxShadow: !isSetup && sc.id !== "all" ? `inset 0 0 0 3px ${sc.color}` : frame.boxShadow }}>
-      <Header pilot={access.pilot} mod={mod} pickModule={pickModule} path={path} scope={scope} setScope={setScope} setup={isSetup} scopes={scopes} sc={sc} />
+      {samplePage && <div role="note" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", background: "#FFF8E1", border: "1px solid #E0C068", borderRadius: 10, padding: "6px 12px", marginBottom: 10, fontSize: 13, color: T.ink }}>
+        <strong>Layout sample.</strong> This page shows the proposed compact layout. Compare it with the current one, then tell us whether to use it everywhere.
+        <span style={{ flex: 1 }} />
+        <button onClick={() => setNewLayout(!newLayout)} style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Show the {newLayout ? "current" : "proposed"} layout</button>
+      </div>}
+      {compact ? <CompactBar {...{ mod, path, go, pickModule, scopes, scope, setScope, pilot: access.pilot, bucket, pageLabel }} /> : <Header pilot={access.pilot} mod={mod} pickModule={pickModule} path={path} scope={scope} setScope={setScope} setup={isSetup} scopes={scopes} sc={sc} />}
       {!isSetup && sc.id !== "all" && (() => { return (
         <div role="status" style={{ display: "flex", alignItems: "center", gap: 10, background: sc.color, color: "#fff", borderRadius: 10, padding: "8px 14px", margin: "10px 0 0", fontSize: 13 }}>
           <span style={{ width: 10, height: 10, borderRadius: 5, background: "#fff" }} aria-hidden="true" />
@@ -295,16 +335,16 @@ function Shell({ access, mod, path, isSetup, go, pickModule, Page, bucket, pageL
       {!isSetup && sc.currency && sc.currency !== setupCtx.reportCur && <div style={{ margin: "10px 0 0", fontSize: 12, color: T.body, background: T.cream, border: `1px dashed ${T.line}`, borderRadius: 10, padding: "7px 12px" }}>{sc.label.replace(/ \(.*/, "")} trades in {sc.currency}. Money is shown in {setupCtx.reportCur}, converted at the month's average rate (sample: {fxRate(sc.currency, setupCtx.reportCur)} {setupCtx.reportCur} per {sc.currency}).</div>}
       {!isSetup && sc.register && sc.register !== "ob" && ["/mos/forecast", "/mos/plan", "/mos/execute"].includes(path) && <div style={{ margin: "10px 0 0", fontSize: 12, color: T.body, background: T.cream, border: `1px dashed ${T.line}`, borderRadius: 10, padding: "7px 12px" }}>KPIs, projects, contracts and the drill-downs follow {sc.label.replace(/: all (divisions|sites)$/, "")}. The shift-level views on this page (machines, line-up, loads) still use Ocean Blue's sample until this company's shift data is loaded.</div>}
       {!isSetup && sc.register === null && <div style={{ margin: "10px 0 0", fontSize: 12, color: T.body, background: T.cream, border: `1px dashed ${T.line}`, borderRadius: 10, padding: "7px 12px" }}>This company is set up, but the preview has no sample figures for it yet, so the numbers below are Ocean Blue's. Its own figures appear once its data is loaded under Setup, Data and history.</div>}
-      <BucketBar path={path} go={go} />
-      <div style={{ margin: "4px 2px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
+      {!compact && <BucketBar path={path} go={go} />}
+      {!compact && <div style={{ margin: "4px 2px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
         <div>
           <div style={{ fontSize: 22, fontWeight: 800, color: T.shale }}>{moduleHome ? `${mod.label} at a glance` : `${bucket.label}${mod && !isSetup ? `: ${mod.label}` : ""}`}{!isSetup && sc.id !== "all" && <span style={{ fontSize: 13, fontWeight: 700, color: "#fff", background: sc.color, borderRadius: 999, padding: "3px 10px", marginLeft: 10, verticalAlign: "middle" }}>{sc.label}</span>}</div>
           <div style={{ fontSize: 13, color: T.muted }}>{moduleHome ? "This function's MOS and how it connects to the others." : bucket.question}</div>
         </div>
         {!isSetup && <AddActionButton source={pageLabel} module={mod?.id} />}
-      </div>
-      {!isSetup && <PageTabs path={path} go={go} />}
-      {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod, sc.register && sc.register !== "ob" ? (id) => companyKpis(sc, setupCtx.fnModes, id) : null) || undefined} /></div>}
+      </div>}
+      {!isSetup && !compact && <PageTabs path={path} go={go} />}
+      {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel defaultOpen={!compact} key={path + (mod ? mod.id : "") + (compact ? "c" : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod, sc.register && sc.register !== "ob" ? (id) => companyKpis(sc, setupCtx.fnModes, id) : null) || undefined} /></div>}
       {isSetup ? <SetupArea path={path} go={go} /> : <Page key={sc.id} mod={mod} go={go} />}
     </div>
     </ScopeContext.Provider>

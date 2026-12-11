@@ -135,11 +135,12 @@ const BAD = /^(Missing|No|Late|Unknown|To raise)/;
 export function ExecuteWorkspace({ mod }) {
   const e = EXECUTE[mod.id];
   const [rows, setRows] = useState(e.table.rows);
-  const score = captureScore(mod.id);
+  // Each capture is counted against what was expected today; the banner counts complete captures, not an average of unlike things.
+  const complete = e.captures.filter((x) => x[1] >= x[2]).length;
   const gaps = rows.filter((r) => r.some((c) => BAD.test(c))).length;
   return (
     <>
-      <Banner title={`${mod.label}: doing the work`} sub={e.lead} icon={mod.icon} color={mod.color} aside={<Pill color="#fff" bg="rgba(255,255,255,0.18)">{score}% captured</Pill>} />
+      <Banner title={`${mod.label}: doing the work`} sub={e.lead} icon={mod.icon} color={mod.color} aside={<Pill color="#fff" bg="rgba(255,255,255,0.18)">{complete} of {e.captures.length} captures complete today</Pill>} />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 12 }}>
         {e.captures.map(([what, got, of, src, missing]) => {
           const p = pct(got, of);

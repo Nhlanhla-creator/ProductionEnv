@@ -6,8 +6,8 @@
  */
 import React, { useContext, useState } from "react";
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Cell } from "recharts";
-import { FileDown, FileSpreadsheet, Presentation, Mail, Plus, X, TrendingUp, TrendingDown } from "lucide-react";
-import { T, Card, Pill, StatCard, Sparkline, Icon, Banner, SERIES, tint, th, td } from "./ui";
+import { FileDown, FileSpreadsheet, Presentation, Mail, Plus, X, TrendingUp, TrendingDown, ChevronDown, ChevronRight } from "lucide-react";
+import { T, Card, Pill, StatCard, Sparkline, Icon, Banner, SERIES, tint, th, td, PALETTE as P } from "./ui";
 import { MODULES, moduleById, FUNCTION_STRATEGY } from "./data";
 import { CashFirst, FinancePosition, MixCard, GroupConsolidation } from "./finance";
 import { keleKpis, keleMix } from "./kele";
@@ -19,6 +19,7 @@ import { useCallouts, CalloutStrip, CalloutPanel, typeColor } from "./callouts";
 import { AddKpiForm } from "./kpiSetup";
 import DrillChart, { ScopeContext } from "./drill";
 import { ServiceContracts } from "./serviceContracts";
+import { metaFor, DATA_LABEL } from "./kpiMeta";
 
 const MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // category: [[KPI, unit, actual, target, better, last six months]]
@@ -32,7 +33,7 @@ export const REPORT_KPIS = {
   commercial: {
     "Contract delivery": [["SLAs met", "of 10", 9, 10, "up", [7, 8, 8, 9, 9, 9]], ["Client scorecard", "of 5", 4.1, 4.5, "up", [3.6, 3.7, 3.8, 3.9, 4.0, 4.1]], ["Claims raised within 7 days", "%", 100, 100, "up", [40, 55, 70, 85, 100, 100]]],
     "Pipeline": [["Total pipeline value", "R m", 180, 250, "up", [90, 110, 130, 150, 165, 180]], ["Risk-adjusted pipeline", "R m", 76, 90, "up", [30, 38, 45, 52, 64, 76]], ["Bid win rate", "%", 33, 40, "up", [25, 25, 30, 30, 33, 33]], ["Bids in progress", "", 2, 4, "up", [1, 1, 2, 2, 2, 2]]],
-    "Revenue concentration": [["Top client share of revenue", "%", 100, 70, "down", [100, 100, 100, 100, 100, 100]], ["Order book", "months", 38, 36, "up", [43, 42, 41, 40, 39, 38]], ["Repeat client rate", "%", 100, 80, "up", [100, 100, 100, 100, 100, 100]]],
+    "Revenue concentration": [["Top client share of revenue", "%", 97, 70, "down", [100, 100, 100, 100, 97, 97]], ["Order book", "months", 38, 36, "up", [43, 42, 41, 40, 39, 38]], ["Repeat client rate", "%", 100, 80, "up", [100, 100, 100, 100, 100, 100]]],
   },
   production: {
     "Delivery": [["Tonnes vs plan", "%", 93, 100, "up", [91, 95, 97, 83, 96, 93]], ["Production volume, month", "kt", 741, 784, "up", [702, 745, 760, 648, 752, 741]], ["Blasts on schedule", "%", 92, 100, "up", [85, 88, 90, 90, 92, 92]]],
@@ -127,7 +128,7 @@ const DRILLS = { production: ["tonnes"], engineering: ["downtime", "availability
 
 const good = (k) => (k[4] === "match" ? Math.abs(k[2] - k[3]) <= (k[6] || 0) : k[4] === "up" ? k[2] >= k[3] : k[2] <= k[3]);
 const near = (k) => Math.abs(k[2] - k[3]) / (Math.abs(k[3]) || 1) <= 0.05;
-const status = (k) => (good(k) ? "green" : near(k) ? "amber" : "red");
+export const status = (k) => (good(k) ? "green" : near(k) ? "amber" : "red");
 const tone = { green: [T.good, T.goodSoft, "On target"], amber: [T.warn, T.warnSoft, "Close"], red: [T.bad, T.badSoft, "Off target"] };
 const show = (v, u) => (u === "R m" ? `R${v}m` : u === "R k" ? `R${v}k` : u === "R" ? `R${v.toLocaleString("en-ZA")}` : u === "%" ? `${v}%` : u ? `${v} ${u}` : `${v}`);
 
@@ -221,6 +222,7 @@ function FunctionDashboardInner({ moduleId, source, kele, sc }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <Banner title={`${mod.label} dashboard${kele ? `: ${sc.label.replace(/: all (divisions|sites)$/, "")}` : ""}`} sub={`${all.length} KPIs in ${Object.keys(cats).length} categories; ${onT} on target`} icon={mod.icon} color={mod.color} />
+      <DataReadiness mod={mod} list={all} />
       <ServiceContracts only={moduleId} />
       {sc.register === "kele" && moduleId === "finance" && !sc.division && <GroupConsolidation />}
       {kele && ["finance", "commercial", "supply"].includes(moduleId) && <div style={{ fontSize: 12, color: T.muted, background: T.cream, borderRadius: 10, padding: "8px 12px" }}>The detailed {moduleId === "finance" ? "cash flow and statements" : moduleId === "commercial" ? "pipeline" : "spend analytics"} use Ocean Blue's sample data for now. Load the Ocean Blue example in Setup to see them.</div>}
@@ -366,40 +368,79 @@ export function ReportDashboards({ mod, company }) {
 
 
 /** On a function's KPIs page: its KPI catalogue by category with targets, limits and where each KPI comes from. */
+/** Which of this dashboard's numbers are current, out of date, missing or not applicable, and who owns each gap. */
+function DataReadiness({ mod, list }) {
+  const rows = list.map((k) => [k, metaFor(mod, k)]).filter(([, m]) => m.state !== "current");
+  if (!rows.length) return <div style={{ fontSize: 12, color: T.body }}><strong style={{ color: T.good }}>All {list.length} KPIs have current data</strong>, updated 10 Dec.</div>;
+  return (
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", background: "#fff", border: `1px solid ${T.line}`, borderRadius: 12, padding: "8px 12px", fontSize: 12 }}>
+      <strong style={{ color: T.ink }}>Data: {list.length - rows.length} of {list.length} current.</strong>
+      {rows.map(([k, m]) => <span key={k[0]} style={{ borderLeft: `4px solid ${DATA_LABEL[m.state][1]}`, paddingLeft: 6, color: T.body }}><strong style={{ color: T.ink }}>{k[0]}</strong>: {DATA_LABEL[m.state][0].toLowerCase()}{m.asOf ? ` (${m.asOf})` : ""}{m.gap ? `. ${m.gap}` : ""}</span>)}
+    </div>
+  );
+}
+
 export function FunctionKpiTargets({ mod }) {
   const cats = REPORT_KPIS[mod.id];
-  const fromStrategy = new Set((FUNCTION_STRATEGY.find((f) => f.module === mod.id) || { priorities: [] }).priorities.map((p) => p.kpi.toLowerCase()));
+  const priorities = (FUNCTION_STRATEGY.find((f) => f.module === mod.id) || { priorities: [] }).priorities;
+  const priorityOf = (name) => (priorities.find((p) => p.kpi.toLowerCase() === name.toLowerCase()) || {}).title;
   const [targets, setTargets] = useState({});
+  const [open, setOpen] = useState(null);
+  const all = Object.values(cats).flat();
+  const counts = { current: 0, stale: 0, missing: 0, na: 0 };
+  all.forEach((k) => { counts[metaFor(mod, k).state] += 1; });
   return (
-    <Card title={`${mod.label} KPIs and targets`} aside="Targets and limits are yours to set; amber is within 5% of target" accent={mod.color}>
+    <Card title={`${mod.label} KPIs and targets`} aside="Open a KPI to see where its numbers come from and who set its target" accent={mod.color}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 8 }}>
+        {Object.entries(counts).filter(([, n]) => n).map(([st, n]) => <span key={st} style={{ borderLeft: `4px solid ${DATA_LABEL[st][1]}`, paddingLeft: 6, color: T.body }}><strong style={{ color: T.ink }}>{n}</strong> {DATA_LABEL[st][0].toLowerCase()}</span>)}
+      </div>
       <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr>{["KPI", "Source", "Used in", "Better when", "Now", "Target", "Amber from", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 720 }}>
+          <thead><tr>{["", "KPI", "Why we track it", "Owner", "Now", "Target", "Status"].map((h, i) => <th key={i} style={th}>{h}</th>)}</tr></thead>
           <tbody>{Object.entries(cats).map(([cat, list], ci) => (
             <React.Fragment key={cat}>
-              <tr><td colSpan={8} style={{ padding: "10px 10px 4px", fontSize: 12, fontWeight: 800, color: SERIES[ci % SERIES.length] }}>{cat}</td></tr>
+              <tr><td colSpan={7} style={{ padding: "10px 10px 4px", fontSize: 12, fontWeight: 800, color: SERIES[ci % SERIES.length] }}>{cat}</td></tr>
               {list.map((k) => {
                 const t = targets[k[0]] ?? k[3]; const kk = [k[0], k[1], k[2], Number(t), k[4], k[5]]; const st = status(kk);
                 const amber = k[4] === "up" ? +(t * 0.95).toFixed(2) : +(t * 1.05).toFixed(2);
-                const src = fromStrategy.has(k[0].toLowerCase()) ? "Strategy" : "Sector pack";
+                const m = metaFor(mod, k, priorityOf(k[0])); const isOpen = open === k[0];
+                const noData = m.state === "missing" || m.state === "na";
                 return (
-                  <tr key={k[0]}>
-                    <td style={{ ...td, fontWeight: 600, color: T.ink }}>{k[0]}</td>
-                    <td style={td}><Pill color={src === "Strategy" ? "#fff" : T.body} bg={src === "Strategy" ? mod.color : "#EEEEEE"}>{src}</Pill></td>
-                    <td style={{ ...td, fontSize: 12, whiteSpace: "nowrap", fontWeight: isPlanKpi(mod.id, k[0]) ? 700 : 400, color: isPlanKpi(mod.id, k[0]) ? mod.color : T.muted }}>{isPlanKpi(mod.id, k[0]) ? "Forecast, plan, report" : "Execute and report"}</td>
-                    <td style={td}>{k[4] === "up" ? "Higher" : "Lower"}</td>
-                    <td style={{ ...td, fontWeight: 700, color: T.ink, whiteSpace: "nowrap" }}>{show(k[2], k[1])}</td>
-                    <td style={td}><input aria-label={`Target for ${k[0]}`} type="number" value={t} onChange={(e) => setTargets({ ...targets, [k[0]]: e.target.value })} style={{ width: 80, border: `1px solid ${T.line}`, borderRadius: 7, padding: "4px 6px", fontSize: 13 }} /> <span style={{ fontSize: 12, color: T.muted }}>{k[1]}</span></td>
-                    <td style={{ ...td, whiteSpace: "nowrap" }}>{show(amber, k[1])}</td>
-                    <td style={td}><Pill color={tone[st][0]} bg={tone[st][1]}>{tone[st][2]}</Pill></td>
-                  </tr>
+                  <React.Fragment key={k[0]}>
+                    <tr style={{ background: isOpen ? tint(mod.color, "0A") : "transparent" }}>
+                      <td style={{ ...td, width: 26 }}><button onClick={() => setOpen(isOpen ? null : k[0])} aria-expanded={isOpen} aria-label={`${isOpen ? "Hide" : "Show"} detail for ${k[0]}`} style={{ border: "none", background: "none", cursor: "pointer", padding: 0, display: "grid" }}>{isOpen ? <ChevronDown size={16} color={T.muted} /> : <ChevronRight size={16} color={T.muted} />}</button></td>
+                      <td style={{ ...td, fontWeight: 600, color: T.ink }}>{k[0]}{m.agreements.length > 0 && <div style={{ fontSize: 11, color: P.petrol, fontWeight: 700 }}>Also in {m.agreements.length === 1 ? "an agreement" : `${m.agreements.length} agreements`}</div>}</td>
+                      <td style={td}><Pill color={m.why.startsWith("Strategy") ? "#fff" : T.body} bg={m.why.startsWith("Strategy") ? mod.color : "#EEEEEE"}>{m.why.startsWith("Strategy") ? "Strategy" : "Sector pack"}</Pill></td>
+                      <td style={{ ...td, fontSize: 13 }}>{m.owner}</td>
+                      <td style={{ ...td, fontWeight: 700, color: noData ? T.muted : T.ink, whiteSpace: "nowrap" }}>{noData ? "No value" : show(k[2], k[1])}{m.state === "stale" && <div style={{ fontSize: 11, fontWeight: 600, color: DATA_LABEL.stale[1] }}>as of {m.asOf}</div>}</td>
+                      <td style={td}><input aria-label={`Target for ${k[0]}`} type="number" value={t} onChange={(e) => setTargets({ ...targets, [k[0]]: e.target.value })} style={{ width: 80, border: `1px solid ${T.line}`, borderRadius: 7, padding: "4px 6px", fontSize: 13 }} /> <span style={{ fontSize: 12, color: T.muted }}>{k[1]}</span></td>
+                      <td style={td}>{noData || m.state === "stale" ? <Pill color={DATA_LABEL[m.state][1]} bg={tint(DATA_LABEL[m.state][1], "1A")}>{DATA_LABEL[m.state][0]}</Pill> : <Pill color={tone[st][0]} bg={tone[st][1]}>{tone[st][2]}</Pill>}</td>
+                    </tr>
+                    {isOpen && (
+                      <tr><td colSpan={7} style={{ ...td, background: tint(mod.color, "0A") }}>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 12, fontSize: 13, color: T.body }}>
+                          <div><div style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>Why we track it</div>{m.why}</div>
+                          <div><div style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>Where the actuals come from</div>{m.source}{m.basis && <div style={{ marginTop: 4 }}>Counted as: {m.basis}</div>}</div>
+                          <div><div style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>Who set the target</div>{m.authority}
+                            <div style={{ marginTop: 4 }}>{m.history.map(([when, v]) => <div key={when}>{when}: <strong style={{ color: T.ink }}>{show(v, k[1])}</strong></div>)}</div>
+                          </div>
+                          <div><div style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>Data</div>
+                            <span style={{ color: DATA_LABEL[m.state][1], fontWeight: 700 }}>{DATA_LABEL[m.state][0]}</span>{m.asOf && m.state !== "current" ? `, last updated ${m.asOf}` : m.state === "current" ? `, updated ${m.asOf}` : ""}
+                            {m.gap && <div style={{ marginTop: 4 }}>{m.gap}</div>}
+                          </div>
+                          <div><div style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>How it is judged</div>{k[4] === "up" ? "Higher is better" : "Lower is better"}; close (amber) from {show(amber, k[1])}. {isPlanKpi(mod.id, k[0]) ? "Forecast and planned, then reported." : "Captured in Execute and reported."}</div>
+                          {m.agreements.length > 0 && <div><div style={{ fontSize: 11, fontWeight: 800, color: T.muted }}>Targets in signed agreements</div>{m.agreements.map(([doc, v, scope]) => <div key={doc}><strong style={{ color: T.ink }}>{v}</strong> · {doc} · {scope}</div>)}<div style={{ fontSize: 11, color: T.muted, marginTop: 2 }}>Judged separately from our own target. Changed only when the agreement changes.</div></div>}
+                        </div>
+                      </td></tr>
+                    )}
+                  </React.Fragment>
                 );
               })}
             </React.Fragment>
           ))}</tbody>
         </table>
       </div>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>"Strategy" KPIs come from {mod.label}'s three priorities; the rest come from the sector pack. Add or remove KPIs on the {mod.label} dashboard in Report.</div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>"Strategy" KPIs come from {mod.label}'s priorities; the rest come from the sector pack. Missing, out-of-date and not-applicable data is shown as such, never as zero. Add or remove KPIs in the suggestions below.</div>
     </Card>
   );
 }
