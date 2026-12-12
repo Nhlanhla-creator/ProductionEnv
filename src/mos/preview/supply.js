@@ -6,7 +6,8 @@
  * Sample figures for Ocean Blue.
  */
 import React, { useState } from "react";
-import { ResponsiveContainer, ComposedChart, BarChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
+import { ComposedChart, BarChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
+import { ResponsiveContainer } from "./chartKit";
 import { Package, Fuel, FileText, Gavel, Send, Inbox, Scale, Award, Plus, CircleCheck, TriangleAlert, Wallet, PiggyBank, ShieldCheck, Timer } from "lucide-react";
 import { T, Card, Pill, StatCard, Banner, PALETTE as P, tint, th, td } from "./ui";
 import { useFnView, shows, FnViewChips } from "./fnView";
@@ -619,6 +620,12 @@ export function SupplierManagement() {
   const [pick, setPick] = useState(SUPPLIER_CONTRACTS[0][0]);
   const [cons, setCons] = useSession("supply:supplierContracts", () => SUPPLIER_CONTRACTS.map(([s2, c, end, spend, kpis]) => ({ s: s2, c, end, spend, kpis: kpis.map(([k, a, now, ok]) => ({ k, a, now, ok: ok ? "Met" : "Missed" })) })));
   const [evid, setEvid] = useSession("supply:supplierEvidence", () => SUPPLIER_EVIDENCE.map(([sup, ev, st, date, owner]) => ({ sup, ev, st, date, owner, src: /Cat dealer|Bulk fuel/.test(sup) ? "Supplier's BIG profile" : "Uploaded by the buyer" })));
+  const [single, setSingle] = useSession("supply:singleSource", [
+    { item: "Haul truck final drives", sup: "OEM dealer", only: "Yes", alt: "", lead: "10 weeks", risk: "High" },
+    { item: "Emulsion explosives", sup: "Explosives supplier", only: "Yes", alt: "Second licensed supplier (quote requested)", lead: "2 weeks", risk: "High" },
+    { item: "Diesel", sup: "Bulk fuel supplier", only: "No", alt: "Two approved fuel suppliers", lead: "3 days", risk: "Medium" },
+    { item: "Tyres, 27.00R49", sup: "Tyre supplier", only: "No", alt: "Second tyre importer", lead: "6 weeks", risk: "Medium" },
+  ]);
   const [add, setAdd] = useState(null);
   const rows = cons.map((x) => ({ ...x, met: x.kpis.filter((k) => k.ok === "Met").length }));
   const sel = rows.find((r) => r.s === pick) || rows[0];
@@ -661,6 +668,11 @@ export function SupplierManagement() {
         rows={evid} setRows={setEvid} blank={{ sup: "", ev: "", st: "Pending", date: "", owner: "Buyer", src: "Uploaded by the buyer" }}
         render={{ sup: (v) => <strong style={{ color: T.ink }}>{v}</strong>, st: (v) => <Pill color={(EV_TONE[v] || EV_TONE.Pending)[0]} bg={(EV_TONE[v] || EV_TONE.Pending)[1]}>{v}</Pill>, src: (v) => <span style={{ fontSize: 12, color: v === "Supplier's BIG profile" ? T.good : T.body, fontWeight: v === "Supplier's BIG profile" ? 700 : 400 }}>{v}</span> }}
         note="When a supplier is on BIG, its tax, B-BBEE and registration documents come from its own Universal Profile and refresh when it updates them." />
+      <EditableCard title="Single-source and critical items" aside={`${single.filter((x) => x.only === "Yes").length} single-source · disruption risk index 38 of 100`} label="item"
+        cols={[{ key: "item", label: "Item" }, { key: "sup", label: "Supplier" }, { key: "only", label: "Single source", options: ["Yes", "No"] }, { key: "alt", label: "Alternative supplier", width: 180 }, { key: "lead", label: "Lead time" }, { key: "risk", label: "Disruption risk", options: ["High", "Medium", "Low"] }]}
+        rows={single} setRows={setSingle} blank={{ item: "", sup: "", only: "Yes", alt: "", lead: "", risk: "Medium" }}
+        render={{ item: (v) => <strong style={{ color: T.ink }}>{v}</strong>, only: (v) => <Pill color={v === "Yes" ? T.bad : T.good} bg={v === "Yes" ? T.badSoft : T.goodSoft}>{v}</Pill>, risk: (v) => <span style={{ color: v === "High" ? T.bad : v === "Medium" ? T.warn : T.good, fontWeight: 700 }}>{v}</span> }}
+        note="The disruption risk index weighs single-source items, lead times and supplier concentration. Give every single-source critical item an alternative or a buffer stock." />
     </>
   );
 }

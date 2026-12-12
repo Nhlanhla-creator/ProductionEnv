@@ -121,3 +121,26 @@ export function CoverageToday() {
     </Card>
   );
 }
+
+// Employee register with hire and exit records and reviews (old Growth Suite: Workforce register, new hires,
+// terminations, qualifications, mid-term and annual reviews). Sample people.
+const EMPLOYEES = [
+  { name: "S. Dlamini", role: "Shift supervisor", site: "Pit 2", start: "2019-03-01", status: "Active", exit: "", why: "", quals: "Blasting certificate; first aid", mid: "Done", annual: "Due" },
+  { name: "N. Khumalo", role: "Tally clerk", site: "Pit 2", start: "2024-06-10", status: "Active", exit: "", why: "", quals: "Induction", mid: "Done", annual: "Done" },
+  { name: "B. Mthembu", role: "Diesel mechanic", site: "Workshop", start: "2021-01-15", status: "Active", exit: "", why: "", quals: "Red seal artisan", mid: "Overdue", annual: "Due" },
+  { name: "T. Sithole", role: "Haul truck operator", site: "Pit 1", start: "2026-11-02", status: "Probation", exit: "", why: "", quals: "Code 14; truck ticket", mid: "Not yet", annual: "Not yet" },
+  { name: "R. Pillay", role: "IT coordinator", site: "Office", start: "2022-05-01", status: "Left", exit: "2026-12-10", why: "Resigned: moved city", quals: "", mid: "Done", annual: "Done" },
+];
+const REVIEW_TONE = { Done: [T.good, "#E6F3EC"], Due: [T.warn, "#FFF1DC"], Overdue: [T.bad, "#FBE9E7"], "Not yet": [T.muted, "#F2F2F2"] };
+export function EmployeeRegister() {
+  const [rows, setRows] = useSession("people:employees", EMPLOYEES);
+  const active = rows.filter((r) => r.status !== "Left").length;
+  const overdue = rows.filter((r) => r.status !== "Left" && (r.mid === "Overdue" || r.annual === "Overdue")).length;
+  return (
+    <EditableCard title="Employee register" aside={`${active} active · ${overdue} review${overdue === 1 ? "" : "s"} overdue`} label="employee"
+      cols={[{ key: "name", label: "Name" }, { key: "role", label: "Role" }, { key: "site", label: "Site" }, { key: "start", label: "Started" }, { key: "status", label: "Status", options: ["Active", "Probation", "Left"] }, { key: "exit", label: "Left on" }, { key: "why", label: "Reason for leaving", width: 180 }, { key: "quals", label: "Qualifications and clearances", width: 200 }, { key: "mid", label: "Mid-term review", options: ["Done", "Due", "Overdue", "Not yet"] }, { key: "annual", label: "Annual review", options: ["Done", "Due", "Overdue", "Not yet"] }]}
+      rows={rows} setRows={setRows} blank={{ name: "", role: "", site: "", start: "", status: "Probation", exit: "", why: "", quals: "", mid: "Not yet", annual: "Not yet" }}
+      render={{ name: (v) => <strong style={{ color: T.ink }}>{v}</strong>, mid: (v) => <span style={{ color: (REVIEW_TONE[v] || REVIEW_TONE["Not yet"])[0], fontWeight: 700 }}>{v}</span>, annual: (v) => <span style={{ color: (REVIEW_TONE[v] || REVIEW_TONE["Not yet"])[0], fontWeight: 700 }}>{v}</span>, status: (v) => <span style={{ color: v === "Left" ? T.muted : v === "Probation" ? T.warn : T.good, fontWeight: 700 }}>{v}</span> }}
+      note="Hires and exits here feed head count, turnover and the joiner and leaver handoffs in IT. Personal details stay in HR records; this register holds what managers need." />
+  );
+}

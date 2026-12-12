@@ -3,9 +3,8 @@
  * but each has its own panels that fit how that function actually works.
  */
 import React, { useState } from "react";
-import {
-  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, Legend, AreaChart, Area, ReferenceLine,
-} from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, Legend, AreaChart, Area, ReferenceLine } from "recharts";
+import { ResponsiveContainer } from "./chartKit";
 import { T, Card, Grid, KpiCard, Pill, Progress, Icon, ActionStatus, ViewSwitch, th, td, PlanGauge, ScoreRing, numOf } from "./ui";
 import { KPIS, ALERTS, TIERS, COURSES, TRAINING, IDPS, BENCHMARKS, BENCHMARK_TYPES } from "./data";
 import { AlertList, HandoffMap, TierTable } from "./parts";

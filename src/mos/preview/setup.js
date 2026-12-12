@@ -406,6 +406,30 @@ function PeoplePage({ go }) {
   );
 }
 
+// Start from your profile: the offerings on the business's BIG profile become a first draft of the operating
+// structure (replaces the old capability-to-twin converter). Nothing is written until the person confirms.
+const OFFERINGS = [
+  { id: "haul", name: "Coal and overburden haulage", groups: ["Haul trucks", "Excavators", "Water bowsers"], crews: ["Day shift", "Night shift"] },
+  { id: "hire", name: "Plant hire with operators", groups: ["Excavators", "Front-end loaders", "Graders"], crews: ["Operators pool"] },
+  { id: "roads", name: "Haul road maintenance", groups: ["Graders", "Water bowsers", "Rollers"], crews: ["Roads crew"] },
+];
+function StartFromProfile({ go }) {
+  const [f, setF] = useState({ offer: "", site: "", contract: "", client: "" });
+  const [done, setDone] = useSession("setup:fromProfile", "");
+  const o = OFFERINGS.find((x) => x.id === f.offer);
+  const fld2 = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit" };
+  return (
+    <Card title="Start from your profile" aside="Optional: drafts the structure from what you offer on BIG">
+      {done ? <div role="status" style={{ fontSize: 13, color: T.good }}>{done} Review it in Company and structure, then Assets. <button onClick={() => go && go("/mos/setup/company")} style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Go there</button></div> : <div style={{ display: "grid", gap: 8 }}>
+        <div role="radiogroup" aria-label="Offering from your profile" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{OFFERINGS.map((x) => <button key={x.id} type="button" role="radio" aria-checked={f.offer === x.id} onClick={() => setF({ ...f, offer: x.id })} style={{ border: `1px solid ${f.offer === x.id ? T.shale : T.line}`, background: f.offer === x.id ? T.shale : "#fff", color: f.offer === x.id ? "#fff" : T.ink, borderRadius: 999, padding: "5px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{x.name}</button>)}</div>
+        {o && <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{[["site", "Site"], ["contract", "Contract"], ["client", "Client"]].map(([k, l]) => <input key={k} aria-label={`${l} for the draft`} placeholder={l} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} style={fld2} />)}</div>}
+        {o && f.site && <div style={{ fontSize: 13, color: T.body, background: T.cream, borderRadius: 10, padding: 10 }}><strong style={{ color: T.ink }}>Draft:</strong> {f.site}{f.contract ? ` → ${f.contract}` : ""}{f.client ? ` for ${f.client}` : ""} → equipment groups: {o.groups.join(", ")} → crews: {o.crews.join(", ")}. Nothing is saved until you confirm.</div>}
+        <div><button disabled={!o || !f.site} onClick={() => setDone(`Draft created for ${o.name} at ${f.site}.`)} style={{ border: "none", background: o && f.site ? T.shale : "#BDBDBD", color: "#fff", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: o && f.site ? "pointer" : "not-allowed" }}>Use this draft</button></div>
+      </div>}
+    </Card>
+  );
+}
+
 function SectorPackPage({ go }) {
   const { divisions, setDivisions, setStructure, setFnApplies, setFnModes, siteInfo, setSiteInfo, reportCur, setReportCur } = useSetup();
   const bucketColor = { "Engineering delay": T.bad, "Operational delay": T.hivis, Standby: "#BDBDBD" };
@@ -418,6 +442,7 @@ function SectorPackPage({ go }) {
   };
   return (
     <div style={{ display: "grid", gap: 16 }}>
+      <StartFromProfile go={go} />
       <BuildsOn go={go} items={[["Downtime master codes", "/digital-twin/operations/downtime"], ["Asset setup: equipment groups", "/digital-twin/setup/asset-setup"]]} />
       <SectorSetup divisions={divisions} setDivisions={setDivisions} onExample={example} siteInfo={siteInfo} setSiteInfo={setSiteInfo} reportCur={reportCur} setReportCur={setReportCur} />
       <Card title="Downtime codes" aside="Top level shown; each has detailed codes underneath">

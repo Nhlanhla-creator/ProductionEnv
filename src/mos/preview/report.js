@@ -5,7 +5,8 @@
  * add or remove KPIs and categories.
  */
 import React, { useContext, useState } from "react";
-import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Cell } from "recharts";
+import { ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Cell } from "recharts";
+import { ResponsiveContainer } from "./chartKit";
 import { FileDown, FileSpreadsheet, Presentation, Mail, Plus, X, TrendingUp, TrendingDown, ChevronDown, ChevronRight } from "lucide-react";
 import { T, Card, Pill, StatCard, Sparkline, Icon, Banner, SERIES, tint, th, td, PALETTE as P } from "./ui";
 import { MODULES, moduleById, FUNCTION_STRATEGY } from "./data";
@@ -20,6 +21,28 @@ import { AddKpiForm } from "./kpiSetup";
 import DrillChart, { ScopeContext } from "./drill";
 import { ServiceContracts } from "./serviceContracts";
 import { metaFor, DATA_LABEL } from "./kpiMeta";
+import { useSession, ImportCsv } from "./setupEdit";
+
+/** Notes on a KPI, and values loaded from a spreadsheet (old Growth Suite audit). */
+function KpiNotesAndData({ moduleId, kpi }) {
+  const [notes, setNotes] = useSession(`kpiNotes:${moduleId}:${kpi}`, []);
+  const [loaded, setLoaded] = useSession(`kpiData:${moduleId}:${kpi}`, []);
+  const [text, setText] = useState("");
+  return (
+    <div style={{ display: "grid", gap: 8, marginTop: 10, borderTop: `1px solid ${T.line}`, paddingTop: 10 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <strong style={{ fontSize: 13, color: T.ink }}>Notes on {kpi}</strong>
+        <ImportCsv cols={["period", "actual", "target", "note"]} label="Load values from a spreadsheet" onRows={(rows) => setLoaded([...loaded, ...rows])} template={{ name: `${kpi.replace(/[^A-Za-z0-9 ]/g, "")} values template.csv`, example: { period: "2026-11", actual: "40.1", target: "42", note: "Optional" } }} />
+      </div>
+      {loaded.length > 0 && <div role="status" style={{ fontSize: 12, color: T.good }}>{loaded.length} value{loaded.length === 1 ? "" : "s"} loaded. They are checked in Import review before the chart uses them.</div>}
+      <form onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; setNotes([{ text: text.trim(), when: new Date().toLocaleDateString("en-ZA", { day: "numeric", month: "short" }) }, ...notes]); setText(""); }} style={{ display: "flex", gap: 6 }}>
+        <input aria-label={`Add a note on ${kpi}`} value={text} onChange={(e) => setText(e.target.value)} placeholder="What explains this number, or what are we doing about it?" style={{ flex: 1, border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 9px", fontSize: 13, fontFamily: "inherit" }} />
+        <button type="submit" style={{ border: "none", background: T.shale, color: "#fff", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Add note</button>
+      </form>
+      {notes.map((n, i) => <div key={i} style={{ fontSize: 13, color: T.body }}><span style={{ color: T.muted }}>{n.when}:</span> {n.text}</div>)}
+    </div>
+  );
+}
 
 const MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // category: [[KPI, unit, actual, target, better, last six months]]
@@ -29,16 +52,19 @@ export const REPORT_KPIS = {
     "Cash and liquidity": [["Cash cover", "weeks", 5.5, 6, "up", [4.6, 4.9, 5.0, 5.3, 5.4, 5.5]], ["Current ratio", "x", 1.4, 1.5, "up", [1.2, 1.3, 1.3, 1.3, 1.4, 1.4]], ["Debtors days", "days", 45, 30, "down", [58, 55, 52, 49, 47, 45]], ["Quick ratio", "x", 1.1, 1.0, "up", [0.9, 0.9, 1.0, 1.0, 1.1, 1.1]]],
     "Cost structure": [["Cost per tonne", "R/t", 38.9, 37.5, "down", [40.1, 39.8, 39.6, 39.2, 39.0, 38.9]], ["Fixed costs share", "%", 58, 55, "down", [60, 60, 59, 59, 58, 58]], ["Operating expenses", "R m", 2.9, 2.8, "down", [3.1, 3.0, 3.0, 2.9, 2.9, 2.9]]],
     "Financial strength": [["Debt to equity", "x", 1.3, 1.2, "down", [1.5, 1.5, 1.4, 1.4, 1.3, 1.3]], ["Interest cover", "x", 3.8, 3.5, "up", [3.1, 3.2, 3.4, 3.5, 3.7, 3.8]], ["Debt service cover", "x", 1.6, 1.4, "up", [1.3, 1.4, 1.4, 1.5, 1.5, 1.6]]],
+    "Cash, cost and returns": [["Daily cash collected", "R k", 1350, 1400, "up", [1120, 1190, 1240, 1280, 1310, 1350]], ["Cost of sales", "R m", 32.0, 31.9, "down", [30.7, 31.0, 31.4, 31.7, 31.3, 32.0]], ["Investor IRR, to date", "%", 14, 18, "up", [9, 10, 11, 12, 13, 14]]],
   },
   commercial: {
     "Contract delivery": [["SLAs met", "of 10", 9, 10, "up", [7, 8, 8, 9, 9, 9]], ["Customer scorecard", "of 5", 4.1, 4.5, "up", [3.6, 3.7, 3.8, 3.9, 4.0, 4.1]], ["Claims raised within 7 days", "%", 100, 100, "up", [40, 55, 70, 85, 100, 100]]],
     "Pipeline": [["Open pipeline, a year", "R m", 180, 250, "up", [90, 110, 130, 150, 165, 180]], ["Weighted pipeline, a year", "R m", 76, 90, "up", [30, 38, 45, 52, 64, 76]], ["Bid win rate", "%", 33, 40, "up", [25, 25, 30, 30, 33, 33]], ["Bids in progress", "", 2, 4, "up", [1, 1, 2, 2, 2, 2]]],
     "Revenue concentration": [["Top customer share of revenue", "%", 97, 70, "down", [100, 100, 100, 100, 97, 97]], ["Order book", "months", 38, 36, "up", [43, 42, 41, 40, 39, 38]], ["Repeat customer rate", "%", 100, 80, "up", [100, 100, 100, 100, 100, 100]]],
+    "Customers and marketing": [["Repeat customer rate", "%", 82, 85, "up", [76, 78, 79, 80, 81, 82]], ["Net revenue retention", "%", 104, 105, "up", [98, 100, 101, 102, 103, 104]], ["Sales velocity, days lead to award", "days", 96, 75, "down", [128, 120, 112, 106, 100, 96]], ["Marketing spend", "R k", 85, 90, "down", [60, 72, 80, 95, 88, 85]]],
   },
   production: {
     "Delivery": [["Tonnes vs plan", "%", 93, 100, "up", [91, 95, 97, 83, 96, 93]], ["Production volume, month", "kt", 741, 784, "up", [702, 745, 760, 648, 752, 741]], ["Blasts on schedule", "%", 92, 100, "up", [85, 88, 90, 90, 92, 92]]],
     "Productivity": [["Loads per hour", "", 5.4, 6.0, "up", [5.0, 5.2, 5.3, 5.5, 5.5, 5.4]], ["Net utilisation", "%", 71.5, 75, "up", [68, 69, 70, 71, 72, 71.5]], ["Hot-seat change time", "min", 11, 8, "down", [14, 13, 13, 12, 11, 11]]],
     "Downtime and quality": [["Operational delay hours", "h", 112, 90, "down", [140, 132, 125, 120, 115, 112]], ["Rehandle (double handling)", "%", 4.2, 3, "down", [5.5, 5.2, 4.9, 4.6, 4.4, 4.2]]],
+    "Quality": [["Rework rate", "%", 2.4, 2.0, "down", [3.6, 3.3, 3.0, 2.8, 2.6, 2.4]]],
   },
   engineering: {
     "Availability and reliability": [["Physical availability", "%", 86.2, 88, "up", [82, 83, 84, 85, 86, 86.2]], ["MTBF, haul trucks", "h", 142, 160, "up", [168, 160, 155, 150, 146, 142]], ["MTTR", "h", 6.1, 5, "down", [7.2, 7.0, 6.8, 6.5, 6.3, 6.1]]],
@@ -49,6 +75,7 @@ export const REPORT_KPIS = {
     "Stock and service": [["Stock-outs", "", 3, 0, "down", [6, 5, 5, 4, 3, 3]], ["Stock cover, critical spares", "days", 9, 21, "up", [5, 6, 7, 8, 8, 9]], ["Supplier on-time delivery", "%", 87, 95, "up", [80, 82, 84, 85, 86, 87]]],
     "Spend and savings": [["Spend on fuel, tyres and parts, month", "R m", 2.1, 2.0, "down", [2.0, 2.2, 2.0, 1.9, 2.1, 2.1]], ["Procurement savings, year to date", "R m", 0.7, 0.9, "up", [0.1, 0.2, 0.3, 0.45, 0.6, 0.7]], ["Lead time variance", "days", 4.5, 2, "down", [7, 6.5, 6, 5.5, 5, 4.5]]],
     "Supplier risk": [["Top 3 supplier share of spend", "%", 68, 55, "down", [73, 72, 71, 70, 69, 68]], ["Single-source critical items", "", 7, 3, "down", [11, 10, 9, 8, 8, 7]], ["B-BBEE procurement spend, % of total measured procurement spend", "%", 72, 70, "up", [65, 66, 68, 70, 71, 72]]],
+    "Supply risk": [["Supply disruption risk index", "of 100", 38, 30, "down", [52, 49, 46, 43, 40, 38]]],
   },
   safety: {
     "Lagging": [["LTIs", "", 0, 0, "down", [0, 0, 0, 0, 0, 0]], ["Total recordable injury rate", "", 0.8, 1.0, "down", [1.4, 1.2, 1.1, 1.0, 0.9, 0.8]]],
@@ -59,6 +86,7 @@ export const REPORT_KPIS = {
     "Productivity and efficiency": [["Revenue per employee", "R k", 219, 230, "up", [205, 208, 212, 214, 217, 219]], ["Labour cost, % of revenue", "%", 28, 27, "down", [30, 30, 29, 29, 28, 28]], ["Overtime hours", "h", 1240, 900, "down", [1500, 1450, 1390, 1320, 1280, 1240]]],
     "Capability and training": [["Training compliance", "%", 91, 95, "up", [82, 84, 86, 88, 90, 91]], ["Training spend, % of payroll", "%", 2.1, 3, "up", [1.4, 1.5, 1.7, 1.8, 2.0, 2.1]], ["Operators certified", "%", 91, 100, "up", [84, 86, 87, 89, 90, 91]]],
     "Stability and continuity": [["Staff turnover, rolling 12 months", "%", 11, 8, "down", [14, 13.5, 13, 12, 11.5, 11]], ["Absenteeism", "%", 4.8, 3, "down", [5.6, 5.4, 5.2, 5.0, 4.9, 4.8]], ["Critical-role turnover", "%", 6, 0, "down", [10, 9, 8, 7, 6, 6]]],
+    "Structure and development": [["Span of control", "people per supervisor", 14, 12, "down", [17, 16, 16, 15, 15, 14]], ["Training spend, % of payroll", "%", 1.6, 2, "up", [0.9, 1.1, 1.2, 1.4, 1.5, 1.6]]],
   },
   esg: {
     "Environment": [["Diesel emissions per tonne", "kg CO2e", 2.3, 2.1, "down", [2.6, 2.5, 2.5, 2.4, 2.4, 2.3]], ["Water for dust per tonne", "L", 41, 45, "down", [48, 46, 44, 43, 42, 41]]],
@@ -313,6 +341,7 @@ function FunctionDashboardInner({ moduleId, source, kele, sc }) {
             <div style={{ fontSize: 13, color: T.ink, lineHeight: 1.5 }}><strong>Trend analysis.</strong> {trendText(k, skip)}</div>
           </div>
           <CalloutPanel key={k[0]} periods={MONTHS} co={co} />
+          <KpiNotesAndData key={`nd-${k[0]}`} moduleId={moduleId} kpi={k[0]} />
         </Card>
         <MixCard moduleId={moduleId} list={sc.register === "kele" ? keleMix(moduleId, sc) : SAMPLE_COS[sc.register] ? sampleMix(sc.register, moduleId, sc) : undefined} />
         </div>

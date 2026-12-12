@@ -4,7 +4,8 @@
  * template to record new ideas. Preview only: changes stay on screen.
  */
 import React, { useState } from "react";
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, LineChart, Line, Legend } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, LineChart, Line, Legend } from "recharts";
+import { ResponsiveContainer } from "./chartKit";
 import { Pencil, Plus, X, Check, Lightbulb } from "lucide-react";
 import { T, Card, Grid, Pill, ModuleTag, ViewSwitch, th, td, rands } from "./ui";
 import { CranfieldGrid, PipelineSummary, Classifier, SessionSteps, QUADRANTS, TYPE_COLORS } from "./cranfield";

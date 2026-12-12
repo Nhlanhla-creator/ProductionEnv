@@ -3,7 +3,8 @@
  * Weighted value = contract value x probability. Revenue by month spreads each deal's monthly value over its term from the expected start.
  */
 import React, { useMemo, useState } from "react";
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ReferenceLine } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ReferenceLine } from "recharts";
+import { ResponsiveContainer } from "./chartKit";
 import { Target, Percent, CalendarClock, Plus, X, TrendingUp } from "lucide-react";
 import { T, Card, Pill, StatCard, Banner, ViewSwitch, PALETTE as P, th, td } from "./ui";
 import { legend } from "./period";

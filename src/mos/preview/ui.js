@@ -65,6 +65,7 @@ export const rands = (v) => (v >= 1e6 ? `R${(v / 1e6).toFixed(1)}m` : `R${Math.r
 const ACCENTS = ["#2A8077", "#B0683A", "#5E5A8C", "#2F7A8C", "#7E4F7A", "#5F8A64", "#8C4A2F", "#7D3C52"];
 export const accentFor = (text) => { const t = typeof text === "string" ? text : ""; let h = 0; for (let i = 0; i < t.length; i += 1) h = (h * 31 + t.charCodeAt(i)) % 9973; return ACCENTS[h % ACCENTS.length]; };
 
+export const CardTitle = React.createContext("");
 export function Card({ title, aside, children, style, pad = 18, accent }) {
   const a = accent || accentFor(title);
   return (
@@ -76,7 +77,7 @@ export function Card({ title, aside, children, style, pad = 18, accent }) {
           {aside && <div style={{ fontSize: 12, color: T.muted, textAlign: "right" }}>{aside}</div>}
         </header>
       )}
-      <div style={{ padding: pad }}>{children}</div>
+      <div style={{ padding: pad }}><CardTitle.Provider value={typeof title === "string" ? title : ""}>{children}</CardTitle.Provider></div>
     </section>
   );
 }

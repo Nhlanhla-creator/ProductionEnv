@@ -12,7 +12,8 @@
  */
 import React, { useState } from "react";
 import { useFnView, shows, FnViewChips } from "./fnView";
-import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
+import { ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
+import { ResponsiveContainer } from "./chartKit";
 import { Megaphone, Inbox, CalendarRange, ShieldAlert, Check, Undo2, XCircle, ArrowRight, Sparkles, Plus } from "lucide-react";
 import { T, Card, Pill, StatCard, Banner, PALETTE as P, th, td, tint } from "./ui";
 import { PIPELINE, PipelineSection } from "./pipeline";
@@ -340,6 +341,7 @@ export function CommercialExecute({ go }) {
     <>
       {shows(view, "marketing", "sales") && <LeadHandoff />}
       {shows(view, "sales") && <PipelineSection />}
+      {shows(view, "sales") && <TargetAccounts />}
       {shows(view, "sales", "accounts") && <BidsAndContracts key={view} views={view === "sales" ? ["opps", "tenders"] : view === "accounts" ? ["contracts"] : undefined} />}
       {shows(view, "accounts") && <ContractCases readOnly who="Commercial" />}
       {shows(view, "marketing") && <MarketingAssets go={go} />}
@@ -415,4 +417,21 @@ export function MarketingReport() {
 export function ComShow({ tags, children }) {
   const [view] = useComView();
   return shows(view, ...tags) ? children : null;
+}
+
+// Target accounts with key contacts and warm introductions (old Growth Suite: Market and portfolio intelligence).
+// Contacts are named by role; personal details stay in the CRM or the BIG profile.
+export function TargetAccounts() {
+  const [rows, setRows] = useSession("commercial:targets", [
+    { acc: "Sample Colliery B", sector: "Coal mining", contact: "Procurement manager", last: "28 Nov", intro: "Through our current customer's mine manager", route: "Supply chain pipeline", next: "Site visit in January", owner: "Contract manager" },
+    { acc: "Sample Chrome Mine", sector: "Chrome mining", contact: "Mining engineer", last: "Not yet", intro: "BIG ecosystem: a supplier we share", route: "Both", next: "Ask BIG for an introduction", owner: "Managing director" },
+    { acc: "Municipal roads unit", sector: "Public sector", contact: "Project manager", last: "4 Dec", intro: "Cold: tender only", route: "None", next: "Watch eTenders for haul road work", owner: "Contract manager" },
+  ]);
+  return (
+    <EditableCard title="Target accounts" aside="Who we want to win next, and the warmest way in" label="account"
+      cols={[{ key: "acc", label: "Account" }, { key: "sector", label: "Sector" }, { key: "contact", label: "Key contact (role)" }, { key: "last", label: "Last engagement" }, { key: "intro", label: "Warm intro path", width: 200 }, { key: "route", label: "BIG route", options: ["Supply chain pipeline", "Funding pipeline", "Both", "None"] }, { key: "next", label: "Next step", width: 180 }, { key: "owner", label: "Owner" }]}
+      rows={rows} setRows={setRows} blank={{ acc: "", sector: "", contact: "", last: "", intro: "", route: "None", next: "", owner: "" }}
+      render={{ acc: (v) => <strong style={{ color: T.ink }}>{v}</strong>, route: (v) => v === "None" ? <span style={{ color: T.muted }}>None</span> : <Pill color={P.teal} bg={tint(P.teal, "1A")}>{v}</Pill> }}
+      note="BIG route: the account is reachable through BIG's prevetted supply chain or funding pipelines, so an introduction can come from BIG instead of a cold approach." />
+  );
 }

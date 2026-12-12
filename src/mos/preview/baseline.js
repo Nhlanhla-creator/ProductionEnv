@@ -3,9 +3,8 @@
  * signed off. Current health measures progress against it.
  */
 import React from "react";
-import {
-  ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, Cell,
-} from "recharts";
+import { ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, Cell } from "recharts";
+import { ResponsiveContainer } from "./chartKit";
 import { ShieldCheck, ChartLine, Search, Network, Route, FileCheck, Cpu, UserSearch, CircleCheck } from "lucide-react";
 import { legend } from "./period";
 import { T, Card, Pill, ModuleTag, th, td, fmt, PALETTE as P, SERIES, tint } from "./ui";
