@@ -3,12 +3,11 @@ import { getAuth } from "firebase/auth";
 import { getDoc, doc, updateDoc, serverTimestamp, onSnapshot,  deleteDoc, collection, getDocs } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { db, auth } from "../../firebaseConfig";
-import { FileText, ExternalLink, Upload, Filter, ChevronDown, ChevronUp, Trash2, Plus, Minus, Eye } from "lucide-react";
+import { ChevronDown, ChevronUp, Eye } from "lucide-react";
 import { onAuthStateChanged } from "firebase/auth";
 import { GoogleGenAI } from "@google/genai";
 import {
  getDocumentId,
- UNIFIED_DOCUMENT_PATHS,
  getDocumentCategory,
  DOCUMENT_CATEGORIES
 } from "../../utils/documentMapping";
@@ -24,10 +23,9 @@ import { getFunctions, httpsCallable } from "firebase/functions";
 import { useVerificationNudges } from "../../hooks/useVerificationNudges";
 import { useSmeObjectiveView } from "../../hooks/useSmeObjectiveView";
 import { useSmeAccess } from "../SMEAccess";
-import DocumentLayers from "./documentLayers";
+import UnifiedDocuments from "./unifiedDocuments";
 import {
   getObjectiveDocumentCategories,
-  getObjectiveDocumentLabels,
   getObjectiveViewConfig,
 } from "../../utils/smeObjectiveView";
 
@@ -153,7 +151,16 @@ const MULTI_UPLOAD_DOCUMENTS = [
   "Loan Agreements",
   "Financial Statements",
   "Funder/Catalyst Contract",
-  "CV"
+  "CV",
+  "Customer Contracts",
+  "Supplier Contracts",
+  "Partnership Agreements",
+  "Licences and Permits",
+  "Equipment Quotes",
+  "Supplier Quotes",
+  "Purchase Order or Letter of Award",
+  "Equipment Handbooks",
+  "ISO Certificates"
 ];
 
 // ─── Impersonation session flags ────────────────────────────────────────────
@@ -201,8 +208,8 @@ const BACK_LABEL = {
 const MyDocuments = () => {
   const [profileData, setProfileData] = useState({});
   const [filter, setFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [searchTerm, setSearchTerm] = useState("");
+  const [, setStatusFilter] = useState("all");
+  const [, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [isOverlayVisible, setIsOverlayVisible] = useState(false);
@@ -210,27 +217,27 @@ const MyDocuments = () => {
   const [rejectionReasons, setRejectionReasons] = useState({});
   const [submittedDocuments, setSubmittedDocuments] = useState([]);
   const [showStatusFilter, setShowStatusFilter] = useState(false);
-  const [expandedIDs, setExpandedIDs] = useState(false);
-  const [expandedCVs, setExpandedCVs] = useState(false);
-  const [expandedClientReferences, setExpandedClientReferences] = useState(false);
-  const [expandedGuarantees, setExpandedGuarantees] = useState(false);
-  const [expandedAccreditations, setExpandedAccreditations] = useState(false);
-  const [expandedLoanAgreements, setExpandedLoanAgreements] = useState(false);
+  const [, setExpandedIDs] = useState(false);
+  const [, setExpandedCVs] = useState(false);
+  const [, setExpandedClientReferences] = useState(false);
+  const [, setExpandedGuarantees] = useState(false);
+  const [, setExpandedAccreditations] = useState(false);
+  const [, setExpandedLoanAgreements] = useState(false);
   const [isInvestorView, setIsInvestorView] = useState(false);
  const [viewingSMEId, setViewingSMEId] = useState(null);
  const [viewingSMEName, setViewingSMEName] = useState("");
  // Read alongside the other flags so the banner and the exit button can tell
  // a catalyst from an investor from a facilitator.
  const [viewOrigin, setViewOrigin] = useState("investor");
-  const [expandedFinancialStatements, setExpandedFinancialStatements] = useState(false);
-  const [expandedFunderContracts, setExpandedFunderContracts] = useState(false);
+  const [, setExpandedFinancialStatements] = useState(false);
+  const [, setExpandedFunderContracts] = useState(false);
   const [catalystCoreDocuments, setCatalystCoreDocuments] = useState([]);
   const [activeSection, setActiveSection] = useState('documents');
   const functions = getFunctions();
-  const [loadingCoreDocs, setLoadingCoreDocs] = useState(false);
+  const [, setLoadingCoreDocs] = useState(false);
   // State for editing document names
-  const [editingDoc, setEditingDoc] = useState({ docLabel: null, docIndex: null });
-  const [editNameValue, setEditNameValue] = useState("");
+  const [, setEditingDoc] = useState({ docLabel: null, docIndex: null });
+  const [, setEditNameValue] = useState("");
   // State for guidelines expand/collapse
   const [showFullGuidelines, setShowFullGuidelines] = useState(false);
 const [highlightedDoc, setHighlightedDoc] = useState(null);
@@ -246,7 +253,6 @@ const [highlightedDoc, setHighlightedDoc] = useState(null);
     loading: accessLoading,
     error: accessError,
   } = useSmeAccess();
-  const objectiveDocumentLabels = getObjectiveDocumentLabels(primaryObjective)
   const objectiveDocumentCategories =
     getObjectiveDocumentCategories(primaryObjective)
   const objectiveViewActive =
@@ -800,291 +806,6 @@ const handleDeleteIndividualDocument = async (docLabel, displayIndex) => {
   }
 };
 
- const handleAddNewDocument = async (docLabel) => {
-   const auth = getAuth();
-   const user = auth.currentUser;
-   if (!user) return;
-
-   try {
-     const documentId = getMyDocumentId(docLabel);
-     const profileRef = doc(db, "universalProfiles", user.uid);
-
-     const currentDocs = getMultipleDocumentData(docLabel, profileData);
-     const newDocData = {
-       url: "",
-       status: "pending",
-       message: "No document uploaded",
-       uploadedAt: new Date().toISOString(),
-       customName: null
-     };
-
-     const updatedDocs = [...currentDocs, newDocData];
-
-     const updateData = {
-       [`documents.${documentId}_multiple`]: updatedDocs,
-       [`documents.${documentId}_multiple_updated`]: serverTimestamp(),
-       [`documents.${documentId}_count`]: updatedDocs.length
-     };
-
-     await updateDoc(profileRef, updateData);
-
-     const updatedProfileSnap = await getDoc(profileRef);
-     if (updatedProfileSnap.exists()) {
-       setProfileData(updatedProfileSnap.data());
-     }
-
-   } catch (error) {
-     console.error("Error adding new document slot:", error);
-     alert('Failed to add new document slot. Please try again.');
-   }
- };
-
- const renderDocumentLinkForIndividual = (doc) => {
-   if (!doc.url || doc.url === "") {
-     return (
-       <span style={{
-         color: "#8d6e63",
-         fontSize: "12px",
-         fontStyle: "italic"
-       }}>
-         No document uploaded
-       </span>
-     );
-   }
-
-   return (
-     <a
-       href={doc.url}
-       target="_blank"
-       rel="noopener noreferrer"
-       style={{
-         display: "inline-flex",
-         alignItems: "center",
-         gap: "6px",
-         color: "#5d4037",
-         textDecoration: "none",
-         fontSize: "12px",
-         fontWeight: "500",
-         padding: "4px 0",
-         borderBottom: "1px solid #5d4037",
-         transition: "all 0.2s ease"
-       }}
-       onMouseEnter={(e) => {
-         e.target.style.color = "#8d6e63";
-         e.target.style.borderBottomColor = "#8d6e63";
-       }}
-       onMouseLeave={(e) => {
-         e.target.style.color = "#5d4037";
-         e.target.style.borderBottomColor = "#5d4037";
-       }}
-     >
-       <FileText size={14} />
-       <span>View Document</span>
-       <ExternalLink size={12} />
-     </a>
-   );
- };
-
-  const renderIndividualDocumentActions = (docLabel, docIndex, doc) => {
-    // Regular actions for all multi-upload documents (including CVs)
-    return (
-      <div style={{ display: "flex", gap: "8px", justifyContent: "center" }}>
-        <label style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "6px",
-          padding: "6px 12px",
-          backgroundColor: "#a67c52",
-          color: "white",
-          borderRadius: "6px",
-          fontSize: "11px",
-          fontWeight: "600",
-          cursor: "pointer",
-          transition: "all 0.2s ease"
-        }}
-        onMouseEnter={(e) => {
-          e.target.style.backgroundColor = "#8d6e63";
-        }}
-        onMouseLeave={(e) => {
-          e.target.style.backgroundColor = "#a67c52";
-        }}
-        >
-          <Upload size={12} />
-          {doc.url ? "Update" : "Upload"}
-          <input
-            type="file"
-            style={{ display: 'none' }}
-            onChange={(e) => {
-              const file = e.target.files[0];
-              if (file) {
-                handleIndividualDocumentUpload(docLabel, file, docIndex);
-              }
-            }}
-            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-          />
-        </label>
-        <button
-          onClick={() => handleDeleteIndividualDocument(docLabel, docIndex)}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "4px",
-            padding: "6px 12px",
-            backgroundColor: "#d32f2f",
-            color: "white",
-            border: "none",
-            borderRadius: "6px",
-            fontSize: "11px",
-            cursor: "pointer",
-            fontWeight: "600",
-            transition: "all 0.2s ease"
-          }}
-          onMouseEnter={(e) => {
-            e.target.style.backgroundColor = "#b71c1c";
-          }}
-          onMouseLeave={(e) => {
-            e.target.style.backgroundColor = "#d32f2f";
-          }}
-        >
-          <Trash2 size={12} />
-          Delete
-        </button>
-      </div>
-    );
-  };
-
-  const renderDocumentLink = (label) => {
-    if (MULTI_UPLOAD_DOCUMENTS.includes(label)) {
-      const allDocs = getMultipleDocumentData(label, profileData);
-      const hasDocuments = allDocs.some(doc => doc.url && doc.url !== "");
-      
-      if (!hasDocuments) {
-        return (
-          <span style={{
-            color: "#8d6e63",
-            fontSize: "12px",
-            fontStyle: "italic"
-          }}>
-            No documents uploaded
-          </span>
-        );
-      }
-
-      const getExpandedState = () => {
-        switch(label) {
-          case "IDs of Directors & Shareholders":
-            return { isExpanded: expandedIDs, setExpanded: setExpandedIDs };
-          case "Client References & Support Letters":
-            return { isExpanded: expandedClientReferences, setExpanded: setExpandedClientReferences };
-          case "Guarantee/Collateral":
-            return { isExpanded: expandedGuarantees, setExpanded: setExpandedGuarantees };
-          case "Industry Accreditations":
-            return { isExpanded: expandedAccreditations, setExpanded: setExpandedAccreditations };
-          case "Loan Agreements":
-            return { isExpanded: expandedLoanAgreements, setExpanded: setExpandedLoanAgreements };
-          case "Financial Statements":
-            return { isExpanded: expandedFinancialStatements, setExpanded: setExpandedFinancialStatements };
-          case "Funder/Catalyst Contract":
-            return { isExpanded: expandedFunderContracts, setExpanded: setExpandedFunderContracts };
-          case "CV":
-            return { isExpanded: expandedCVs, setExpanded: setExpandedCVs };
-          default:
-            return { isExpanded: false, setExpanded: () => {} };
-        }
-      };
-
-     const { isExpanded, setExpanded } = getExpandedState();
-     const documentName = label === "CV" ? "CV" : label.split('/')[0].trim();
-
-     return (
-       <div style={{ textAlign: "center" }}>
-         <span style={{
-           color: "#5d4037",
-           fontSize: "12px",
-           fontWeight: "500"
-         }}>
-           {allDocs.filter(doc => doc.url && doc.url !== "").length} {documentName}{allDocs.filter(doc => doc.url && doc.url !== "").length !== 1 ? 's' : ''} uploaded
-         </span>
-         <div style={{ marginTop: "4px" }}>
-           <button
-             onClick={() => setExpanded(!isExpanded)}
-             style={{
-               display: "inline-flex",
-               alignItems: "center",
-               gap: "4px",
-               padding: "2px 8px",
-               backgroundColor: "transparent",
-               color: "#8d6e63",
-               border: "1px solid #8d6e63",
-               borderRadius: "4px",
-               fontSize: "10px",
-               cursor: "pointer",
-               transition: "all 0.2s ease"
-             }}
-             onMouseEnter={(e) => {
-               e.target.style.backgroundColor = "#8d6e63";
-               e.target.style.color = "white";
-             }}
-             onMouseLeave={(e) => {
-               e.target.style.backgroundColor = "transparent";
-               e.target.style.color = "#8d6e63";
-             }}
-           >
-             {isExpanded ? <Minus size={10} /> : <Plus size={10} />}
-             {isExpanded ? "Hide" : "Show"} {documentName}s
-           </button>
-         </div>
-       </div>
-     );
-   }
-
-   const url = getMyDocumentUrl(label, profileData);
-
-   if (!url) {
-     return (
-       <span style={{
-         color: "#8d6e63",
-         fontSize: "12px",
-         fontStyle: "italic"
-       }}>
-         No document uploaded
-       </span>
-     );
-   }
-
-   return (
-     <a
-       href={url}
-       target="_blank"
-       rel="noopener noreferrer"
-       style={{
-         display: "inline-flex",
-         alignItems: "center",
-         gap: "6px",
-         color: "#5d4037",
-         textDecoration: "none",
-         fontSize: "12px",
-         fontWeight: "500",
-         padding: "4px 0",
-         borderBottom: "1px solid #5d4037",
-         transition: "all 0.2s ease"
-       }}
-       onMouseEnter={(e) => {
-         e.target.style.color = "#8d6e63";
-         e.target.style.borderBottomColor = "#8d6e63";
-       }}
-       onMouseLeave={(e) => {
-         e.target.style.color = "#5d4037";
-         e.target.style.borderBottomColor = "#5d4037";
-       }}
-     >
-       <FileText size={14} />
-       <span>View Document</span>
-       <ExternalLink size={12} />
-     </a>
-   );
- };
-
 const handleFileUpload = async (docLabel, file) => {
   const auth = getAuth();
   const user = auth.currentUser;
@@ -1243,102 +964,32 @@ console.info("Download URL retrieved successfully");
     return uploaded ? "checking" : "missing";
   };
 
-  const hasDocumentMatchingStatusFilter = (docLabel, statusFilter) => {
-    if (!MULTI_UPLOAD_DOCUMENTS.includes(docLabel)) {
-      return getDocumentStatus(docLabel) === statusFilter;
-    }
-    
-    const allDocs = getMultipleDocumentData(docLabel, profileData);
-    
-    if (statusFilter === "pending") {
-      return allDocs.some(doc => !doc.url || doc.url === "");
-    }
-    
-    if (statusFilter === "expired") {
-      return allDocs.some(doc => doc.url && doc.url !== "" && doc.status === "expired");
-    }
-    
-    if (statusFilter === "rejected") {
-      return allDocs.some(doc => 
-        doc.url && doc.url !== "" && (
-          doc.status === "wrong_type" || 
-          doc.status === "name_mismatch" || 
-          doc.status === "incomplete" || 
-          doc.status === "rejected"
-        )
-      );
-    }
-    
-    if (statusFilter === "verified") {
-      return allDocs.some(doc => 
-        doc.url && doc.url !== "" && (
-          doc.status === "verified" || doc.status === "verified:not_audited"
-        )
-      );
-    }
-    
-    if (statusFilter === "uploaded") {
-      return allDocs.some(doc => 
-        doc.url && doc.url !== "" && !(
-          doc.status === "verified" || 
-          doc.status === "verified:not_audited" ||
-          doc.status === "wrong_type" || 
-          doc.status === "name_mismatch" || 
-          doc.status === "incomplete" || 
-          doc.status === "rejected" ||
-          doc.status === "expired"
-        )
-      );
-    }
-    
-    return true;
+  // Everything the unified document view needs, built on the existing upload, check and storage logic.
+  const expiryOf = (docLabel) => {
+    const docId = getMyDocumentId(docLabel);
+    const verification = profileData.verification?.[docId];
+    const raw = verification?.expiryDate || verification?.validUntil || profileData.documents?.[`${docId}_expiry`];
+    if (verification?.status === "expired") return { date: raw || "", daysLeft: 0, expired: true };
+    if (!raw) return null;
+    const t = new Date(raw).getTime();
+    if (isNaN(t)) return null;
+    const daysLeft = Math.ceil((t - Date.now()) / 86400000);
+    return { date: new Date(t).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }), daysLeft, expired: daysLeft <= 0 };
   };
-
-  const getIndividualDocumentsMatchingFilter = (docLabel, statusFilter) => {
-    if (!MULTI_UPLOAD_DOCUMENTS.includes(docLabel)) {
-      return [];
-    }
-    
-    const allDocs = getMultipleDocumentData(docLabel, profileData);
-    
-    return allDocs.filter(doc => {
-      if (statusFilter === "pending") {
-        return !doc.url || doc.url === "";
-      }
-      
-      if (statusFilter === "expired") {
-        return doc.url && doc.url !== "" && doc.status === "expired";
-      }
-      
-      if (statusFilter === "rejected") {
-        return doc.url && doc.url !== "" && (
-          doc.status === "wrong_type" || 
-          doc.status === "name_mismatch" || 
-          doc.status === "incomplete" || 
-          doc.status === "rejected"
-        );
-      }
-      
-      if (statusFilter === "verified") {
-        return doc.url && doc.url !== "" && (
-          doc.status === "verified" || doc.status === "verified:not_audited"
-        );
-      }
-      
-      if (statusFilter === "uploaded") {
-        return doc.url && doc.url !== "" && !(
-          doc.status === "verified" || 
-          doc.status === "verified:not_audited" ||
-          doc.status === "wrong_type" || 
-          doc.status === "name_mismatch" || 
-          doc.status === "incomplete" || 
-          doc.status === "rejected" ||
-          doc.status === "expired"
-        );
-      }
-      
-      return true;
-    });
+  const docHandlers = {
+    statusOf: layerStatus,
+    isMulti: (docLabel) => MULTI_UPLOAD_DOCUMENTS.includes(docLabel),
+    filesOf: (docLabel) => getMultipleDocumentData(docLabel, profileData).map((d, index) => ({
+      url: d.url, index, name: d.customName || (MULTI_UPLOAD_DOCUMENTS.includes(docLabel) ? `${docLabel} ${index + 1}` : docLabel),
+      status: !d.url ? "missing" : d.status === "verified" || d.status === "verified:not_audited" ? "verified" : ["wrong_type", "name_mismatch", "incomplete", "rejected", "expired"].includes(d.status) ? "rejected" : "checking",
+    })),
+    expiryOf,
+    messageOf: (docLabel) => validationResults[docLabel]?.message || profileData.verification?.[getMyDocumentId(docLabel)]?.message || "",
+    onUpload: handleFileUpload,
+    onAddMulti: (docLabel, file) => handleIndividualDocumentUpload(docLabel, file, getMultipleDocumentData(docLabel, profileData).filter((d) => d.url).length),
+    onReplaceMulti: (docLabel, file, index) => handleIndividualDocumentUpload(docLabel, file, index),
+    onDelete: (docLabel, index) => (MULTI_UPLOAD_DOCUMENTS.includes(docLabel) ? handleDeleteIndividualDocument(docLabel, index) : handleDeleteDocument(docLabel)),
+    onRename: (docLabel, index, name) => handleUpdateDocName(docLabel, index, name),
   };
   
   // A catalyst can pin a required set in their Application Brief, and when they
@@ -1350,108 +1001,6 @@ console.info("Download URL retrieved successfully");
   // on a page that had loaded perfectly well. Falling back to the full list
   // shows what the business actually has on file instead of a blank table.
   const hasRequiredDocSet = catalystCoreDocuments.length > 0;
-  const documentsToDisplay = isInvestorView
-    ? (hasRequiredDocSet ? catalystCoreDocuments : DOCUMENTS.filter((label) => !BRAND_ASSET_DOCUMENTS[label] || label === "Company Letterhead"))
-    : DOCUMENTS;
-    
-  const filteredDocuments = documentsToDisplay.filter((docLabel) => {
-   const isBrandAsset = Boolean(BRAND_ASSET_DOCUMENTS[docLabel]);
-   const isInObjectiveScope =
-     !objectiveViewActive ||
-     isBrandAsset ||
-     objectiveDocumentLabels?.has(docLabel);
-   if (!isInObjectiveScope) return false;
-
-   const documentId = getMyDocumentId(docLabel);
-
-   const fundingDocuments = [
-     "5 Year Budget",
-     "Bank Details Confirmation Letter",
-     "Financial Statements",
-     "Loan Agreements",
-   ];
-
-   const complianceDocuments = [
-     "Company Registration Certificate",
-     "Tax Clearance Certificate",
-     "B-BBEE Certificate",
-     "Bank Details Confirmation Letter",
-     "COIDA Letter of Good Standing",
-     "Proof of Address",
-     "Company Profile / Brochure"
-   ];
-
-   const legitimacyDocuments = [
-     "Client References & Support Letters",
-     "Company Profile / Brochure",
-   ];
-
-   const leadershipDocuments = [
-     "CV"
-   ];
-
-   const governanceDocuments = [
-     "IDs of Directors & Shareholders",
-     "Share Register",
-       "Employment Contract",
-    "Non-Disclosure Agreement (NDA)",
-    "Employee Code of Conduct",
-    "Memorandum of Understanding (MOU)",
-    "Supplier Contracts",
-    "Ethics Policy",
-    "Whistleblowing Policy",
-    "Leave Policy",
-    "Disciplinary & Grievance Policy",
-    "Health & Safety Policy",
-    "Privacy & Data Protection Policy",
-    "Remote Work Policy",
-    "Conflict of Interest Policy",
-    "Intellectual Property Protection",
-    "Social Media Use Policy",
-    "Expense Reimbursement Policy",
-    "Overtime & Compensation Policy",
-    "Termination Policy",
-    "Performance Review Policy"
-   ];
-
-   const capitalAppealDocuments = [
-     "Financial Statements",
-     "5 Year Budget",
-     "Business Plan",
-     "Pitch Deck",
-     "Loan Agreements",
-     "Guarantee/Collateral"
-   ];
-
-
-    const operationsDocuments = [
-     "Industry Accreditations",
-    
-   ];
-
-
-   const matchFilter = filter === "all" || (filter === "Brand Assets" && isBrandAsset) || (
-     objectiveViewActive
-       ? Boolean(objectiveDocumentCategories?.[filter]?.has(docLabel))
-       : (filter === "Funding" && fundingDocuments.includes(docLabel)) ||
-         (filter === "Compliance" && complianceDocuments.includes(docLabel)) ||
-         (filter === "Legitimacy" && legitimacyDocuments.includes(docLabel)) ||
-         (filter === "Leadership" && leadershipDocuments.includes(docLabel)) ||
-         (filter === "Governance" && governanceDocuments.includes(docLabel)) ||
-         (filter === "Operations" && operationsDocuments.includes(docLabel)) ||
-         (filter === "Capital Appeal" && capitalAppealDocuments.includes(docLabel))
-   );
-
-   const matchStatusFilter =
-     statusFilter === "all" ||
-     hasDocumentMatchingStatusFilter(docLabel, statusFilter);
-
-   const search = searchTerm.trim().toLowerCase();
-   const searchLabel = docLabel === "Org Structure" ? "org structure organisational structure organization chart organogram" : docLabel.toLowerCase();
-   const matchSearch = searchLabel.includes(search);
-
-   return matchFilter && matchStatusFilter && matchSearch;
- });
 
   useEffect(() => {
     if (objectiveViewActive && !documentFilterTypes.includes(filter)) {
@@ -1485,121 +1034,6 @@ console.info("Download URL retrieved successfully");
    }
  };
 
-  
- const getStatusBadge = (docLabel, individualDoc = null, docIndex = null) => {
-  if (individualDoc && docIndex !== null) {
-    let status = "pending";
-    let displayStatus = "Pending";
-    
-    if (!individualDoc.url || individualDoc.url === "") {
-      status = "pending";
-      displayStatus = "Pending";
-    } else if (
-      individualDoc.status === "wrong_type" || 
-      individualDoc.status === "name_mismatch" || 
-      individualDoc.status === "incomplete" || 
-      individualDoc.status === "rejected" ||
-      individualDoc.status === "expired"
-    ) {
-      status = "rejected";
-      displayStatus = "Rejected";
-    } else if (individualDoc.status === "verified" || individualDoc.status === "verified:not_audited") {
-      status = "verified";
-      displayStatus = "Verified";
-    }
-    
-    return <span style={badgeStyles(status)}>{displayStatus}</span>;
-  }
-  
-  if (MULTI_UPLOAD_DOCUMENTS.includes(docLabel)) {
-    const allDocs = getMultipleDocumentData(docLabel, profileData);
-    const uploadedDocs = allDocs.filter(doc => doc.url && doc.url !== "");
-    
-    if (uploadedDocs.length === 0) {
-      return <span style={badgeStyles("pending")}>Pending</span>;
-    }
-
-   const rejectedCount = uploadedDocs.filter(doc =>
-     doc.status === "wrong_type" ||
-     doc.status === "name_mismatch" ||
-     doc.status === "incomplete" ||
-     doc.status === "rejected" ||
-     doc.status === "expired"
-   ).length;
-
-   if (rejectedCount > 0) {
-     return <span style={badgeStyles("rejected")}>{rejectedCount}/{uploadedDocs.length} Rejected</span>;
-   }
-
-   const allVerified = uploadedDocs.every(doc =>
-     doc.status === "verified" || doc.status === "verified:not_audited"
-   );
-
-   if (allVerified) {
-     return <span style={badgeStyles("verified")}>{uploadedDocs.length} Verified</span>;
-   }
-
-   return <span style={badgeStyles("pending")}>Pending</span>;
- }
-
- const documentId = getMyDocumentId(docLabel);
- const url = getMyDocumentUrl(docLabel, profileData);
- const verification = profileData.verification?.[documentId];
-
- if (!url) {
-   return <span style={badgeStyles("pending")}>Pending</span>;
- }
-
- let status = "pending";
- let displayStatus = BRAND_ASSET_DOCUMENTS[docLabel] ? "Uploaded" : "Pending";
-
- if (verification) {
-   if (verification.status === "verified" || verification.status === "verified:not_audited") {
-     status = "verified";
-     displayStatus = "Verified";
-   } else if (verification.status === "expired") {
-      status = "expired";
-      displayStatus = "Expired";
-    } else if (!BRAND_ASSET_DOCUMENTS[docLabel] || !["ok", "warning"].includes(verification.status)) {
-     status = "rejected";
-     displayStatus = "Rejected";
-   }
- }
-
- return <span style={badgeStyles(status)}>{displayStatus}</span>;
-};
-
-const badgeStyles = (status) => {
- const styles = {
-   pending: {
-     backgroundColor: "#fff3e0",
-     color: "#ef6c00"
-   },
-   verified: {
-     backgroundColor: "#e8f5e8",
-     color: "#2e7d32"
-   },
-    expired: {
-      backgroundColor: "#fff3e0",
-      color: "#c62828"
-    },
-   rejected: {
-     backgroundColor: "#ffebee",
-     color: "#c62828"
-   }
- };
-
- return {
-   display: "inline-flex",
-   alignItems: "center",
-   padding: "4px 8px",
-   borderRadius: "12px",
-   fontSize: "11px",
-   fontWeight: "600",
-   ...styles[status]
- };
-};
-
   const getContainerStyles = () => ({
     fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
     width: "100%",
@@ -1613,340 +1047,6 @@ const badgeStyles = (status) => {
     transition: "padding 0.3s ease",
     backgroundColor: "#faf8f6"
   });
-  const renderExpandedRows = (docLabel, docs, isExpanded) => {
-  if (!isExpanded) return null;
-
-  const getExpandedState = () => {
-    switch(docLabel) {
-      case "IDs of Directors & Shareholders":
-        return expandedIDs;
-      case "Client References & Support Letters":
-        return expandedClientReferences;
-      case "Guarantee/Collateral":
-        return expandedGuarantees;
-      case "Industry Accreditations":
-        return expandedAccreditations;
-      case "Loan Agreements":
-        return expandedLoanAgreements;
-      case "Financial Statements":
-        return expandedFinancialStatements;
-      case "Funder/Catalyst Contract":
-        return expandedFunderContracts;
-      case "CV":
-        return expandedCVs;
-      default:
-        return false;
-    }
-  };
-
-  if (!getExpandedState()) return null;
-
-  let filteredDocs = docs;
-  if (statusFilter !== "all") {
-    filteredDocs = getIndividualDocumentsMatchingFilter(docLabel, statusFilter);
-  }
-
-  if (filteredDocs.length === 0) {
-    return (
-      <React.Fragment>
-        <tr style={{ backgroundColor: "#f5f2f0", borderBottom: "1px solid #e8d8cf" }}>
-          <td colSpan="6" style={{ padding: "12px 20px", textAlign: "center", color: "#8d6e63", fontSize: "12px", fontWeight: "500" }}>
-            Documents
-          </td>
-        </tr>
-        <tr style={{ backgroundColor: "#faf8f6", borderBottom: "1px solid #e8d8cf" }}>
-          <td colSpan="6" style={{ padding: "20px", textAlign: "center", color: "#6d4c41" }}>
-            {!isInvestorView ? (
-              <button
-                onClick={() => handleAddNewDocument(docLabel)}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "6px",
-                  padding: "6px 16px",
-                  color: "#5d4037",
-                  backgroundColor: "transparent",
-                  border: "1px solid #5d4037",
-                  borderRadius: "4px",
-                  fontSize: "12px",
-                  cursor: "pointer",
-                  fontWeight: "500",
-                  transition: "all 0.2s ease"
-                }}
-                onMouseEnter={(e) => {
-                  e.target.style.backgroundColor = "#5d4037";
-                  e.target.style.color = "white";
-                }}
-                onMouseLeave={(e) => {
-                  e.target.style.backgroundColor = "transparent";
-                  e.target.style.color = "#5d4037";
-                }}
-              >
-                <Plus size={14} />
-                Add {docLabel === "CV" ? "CV" : docLabel.split('/')[0].trim()}
-              </button>
-            ) : (
-              <span style={{ color: "#8d6e63", fontStyle: "italic" }}>No documents uploaded</span>
-            )}
-          </td>
-        </tr>
-      </React.Fragment>
-    );
-  }
-
-  return (
-    <React.Fragment>
-      <tr style={{ backgroundColor: "#f5f2f0", borderBottom: "1px solid #e8d8cf" }}>
-        <td colSpan="6" style={{ padding: "12px 20px", textAlign: "center", color: "#8d6e63", fontSize: "12px", fontWeight: "500" }}>
-          Documents
-        </td>
-      </tr>
-      {filteredDocs.map((doc, docIndex) => {
-        let displayName = "";
-        if (docLabel === "IDs of Directors & Shareholders") {
-          displayName = doc.role && doc.personName ?
-            `${doc.personName} (${doc.role} ${doc.directorIndex !== undefined ? doc.directorIndex + 1 : doc.executiveIndex + 1})` :
-            `ID ${docIndex + 1}`;
-        } else {
-          const baseName = docLabel === "CV" ? "CV" : docLabel.split('/')[0].trim();
-          displayName = doc.customName || `${baseName} ${docIndex + 1}`;
-        }
-        
-        let statusDisplay = "Pending";
-        let statusStyle = "pending";
-        
-        if (!doc.url || doc.url === "") {
-          statusDisplay = "Pending";
-          statusStyle = "pending";
-        } else if (doc.status === "verified" || doc.status === "verified:not_audited") {
-          statusDisplay = "Verified";
-          statusStyle = "verified";
-        } else if (doc.status === "expired") {
-          statusDisplay = "Expired";
-          statusStyle = "expired";
-        } else if (
-          doc.status === "wrong_type" || 
-          doc.status === "name_mismatch" || 
-          doc.status === "incomplete" || 
-          doc.status === "rejected"
-        ) {
-          statusDisplay = "Rejected";
-          statusStyle = "rejected";
-        }
-        
-        return (
-          <tr 
-            key={`${docLabel}-${docIndex}`}
-            style={{
-              backgroundColor: docIndex % 2 === 0 ? "#f9f5f3" : "#f5f2f0",
-              borderBottom: "1px solid #e8d8cf",
-              transition: "background-color 0.2s ease"
-            }}
-          >
-            <td style={{
-              padding: "12px 20px 12px 40px",
-              fontSize: "13px",
-              color: "#6d4c41",
-              fontWeight: "500",
-              verticalAlign: "middle",
-              borderLeft: "3px solid #8d6e63"
-            }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <span style={{ 
-                  display: "inline-flex", 
-                  alignItems: "center", 
-                  justifyContent: "center",
-                  width: "20px",
-                  height: "20px",
-                  backgroundColor: "#8d6e63",
-                  color: "white",
-                  borderRadius: "50%",
-                  fontSize: "10px",
-                  fontWeight: "600"
-                }}>
-                  {docIndex + 1}
-                </span>
-                
-                {/* Editable Name Field */}
-                {editingDoc.docLabel === docLabel && editingDoc.docIndex === docIndex ? (
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <input
-                      type="text"
-                      value={editNameValue}
-                      onChange={(e) => setEditNameValue(e.target.value)}
-                      style={{
-                        padding: "4px 8px",
-                        border: "1px solid #8d6e63",
-                        borderRadius: "4px",
-                        fontSize: "13px",
-                        width: "200px",
-                        outline: "none"
-                      }}
-                      autoFocus
-                      onKeyPress={(e) => {
-                        if (e.key === "Enter") {
-                          handleUpdateDocName(docLabel, docIndex, editNameValue);
-                        }
-                      }}
-                    />
-                    <button
-                      onClick={() => handleUpdateDocName(docLabel, docIndex, editNameValue)}
-                      style={{
-                        padding: "4px 8px",
-                        backgroundColor: "#8d6e63",
-                        color: "white",
-                        border: "none",
-                        borderRadius: "4px",
-                        fontSize: "11px",
-                        cursor: "pointer"
-                      }}
-                    >
-                      Save
-                    </button>
-                    <button
-                      onClick={() => {
-                        setEditingDoc({ docLabel: null, docIndex: null });
-                        setEditNameValue("");
-                      }}
-                      style={{
-                        padding: "4px 8px",
-                        backgroundColor: "#ccc",
-                        color: "#666",
-                        border: "none",
-                        borderRadius: "4px",
-                        fontSize: "11px",
-                        cursor: "pointer"
-                      }}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                ) : (
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <span style={{ cursor: !isInvestorView ? "pointer" : "default" }}>
-                      {displayName}
-                    </span>
-                    {!isInvestorView && (
-                      <button
-                        onClick={() => {
-                          setEditingDoc({ docLabel, docIndex });
-                          setEditNameValue(displayName);
-                        }}
-                        style={{
-                          background: "none",
-                          border: "none",
-                          cursor: "pointer",
-                          color: "#8d6e63",
-                          fontSize: "10px",
-                          padding: "2px 4px",
-                          borderRadius: "3px"
-                        }}
-                        onMouseEnter={(e) => e.target.style.backgroundColor = "#efebe9"}
-                        onMouseLeave={(e) => e.target.style.backgroundColor = "transparent"}
-                      >
-                        ✎
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            </td>
-            <td style={{
-              padding: "12px 20px",
-              textAlign: "center",
-              verticalAlign: "middle"
-            }}>
-              {renderDocumentLinkForIndividual(doc)}
-            </td>
-            <td style={{
-              padding: "12px 20px",
-              fontSize: "12px",
-              color: "#6d4c41",
-              textAlign: "center",
-              verticalAlign: "middle"
-            }}>
-              {doc.uploadedAt ? new Date(doc.uploadedAt).toLocaleDateString() : "-"}
-            </td>
-            <td style={{
-              padding: "12px 20px",
-              fontSize: "12px",
-              color: "#6d4c41",
-              textAlign: "center",
-              verticalAlign: "middle"
-            }}>
-              {doc.message || (doc.url ? "Document uploaded" : "No document uploaded")}
-            </td>
-            <td style={{
-              padding: "12px 20px",
-              textAlign: "center",
-              verticalAlign: "middle"
-            }}>
-              <span style={{
-                display: "inline-flex",
-                alignItems: "center",
-                padding: "4px 8px",
-                borderRadius: "12px",
-                fontSize: "10px",
-                fontWeight: "600",
-                backgroundColor: statusStyle === "verified" ? "#e8f5e8" : 
-                              statusStyle === "pending" ? "#fff3e0" : 
-                              statusStyle === "expired" ? "#fff3e0" : "#ffebee",
-                color: statusStyle === "verified" ? "#2e7d32" : 
-                      statusStyle === "pending" ? "#ef6c00" :
-                      statusStyle === "expired" ? "#c62828" : "#c62828"
-              }}>
-                {statusDisplay}
-              </span>
-            </td>
-            <td style={{
-              padding: "12px 20px",
-              textAlign: "center",
-              verticalAlign: "middle"
-            }}>
-              {renderIndividualDocumentActions(docLabel, docIndex, doc)}
-            </td>
-          </tr>
-        );
-      })}
-      {!isInvestorView && (
-        <tr style={{ backgroundColor: "#f5f2f0", borderBottom: "1px solid #e8d8cf" }}>
-          <td colSpan="6" style={{ padding: "12px 20px", textAlign: "center" }}>
-            <button
-              onClick={() => handleAddNewDocument(docLabel)}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "6px",
-                padding: "6px 16px",
-                color: "#5d4037",
-                backgroundColor: "transparent",
-                border: "1px solid #5d4037",
-                borderRadius: "4px",
-                fontSize: "12px",
-                cursor: "pointer",
-                fontWeight: "500",
-                transition: "all 0.2s ease"
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.backgroundColor = "#5d4037";
-                e.target.style.color = "white";
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.backgroundColor = "transparent";
-                e.target.style.color = "#5d4037";
-              }}
-            >
-              <Plus size={14} />
-              Add New {docLabel === "CV" ? "CV" : docLabel.split('/')[0].trim()}
-            </button>
-          </td>
-        </tr>
-      )}
-    </React.Fragment>
-  );
-};
  if (!getAuth().currentUser && !loading) {
    return (
      <div style={getContainerStyles()}>
@@ -2320,341 +1420,13 @@ const badgeStyles = (status) => {
            </div>
          )}
 
-         {!isInvestorView && (
-           <DocumentLayers
-             statusOf={layerStatus}
-             onUpload={handleFileUpload}
-             uploading={isUploading}
-             primaryObjective={primaryObjective}
-           />
-         )}
-
-         <h2 style={{ fontSize: "20px", color: "#3E2723", margin: "0 0 12px 0" }}>{isInvestorView ? "Documents" : "All documents"}</h2>
-
-         <div className="document-controls" style={{
-           display: "flex",
-           justifyContent: "space-between",
-           alignItems: "center",
-           marginBottom: "32px",
-           padding: "20px 24px",
-           backgroundColor: "#f5f2f0",
-           borderRadius: "12px",
-           boxShadow: "0 2px 4px rgba(0, 0, 0, 0.05)",
-           border: "1px solid #d7ccc8",
-           width: "100%",
-           boxSizing: "border-box"
-         }}>
-           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-             {documentFilterTypes.map((type) => (
-               <button
-                 key={type}
-                 onClick={() => setFilter(type)}
-                 style={{
-                   padding: "10px 20px",
-                   border: filter === type ? "2px solid #8d6e63" : "2px solid #d7ccc8",
-                   backgroundColor: filter === type ? "#8d6e63" : "#faf8f6",
-                   color: filter === type ? "white" : "#6d4c41",
-                   borderRadius: "8px",
-                   fontWeight: "500",
-                   fontSize: "0.875rem",
-                   cursor: "pointer",
-                   transition: "all 0.2s ease",
-                   textTransform: "uppercase",
-                   letterSpacing: "0.5px",
-                   minWidth: "100px"
-                 }}
-                 onMouseEnter={(e) => {
-                   if (filter !== type) {
-                     e.target.style.backgroundColor = "#efebe9";
-                     e.target.style.borderColor = "#a67c52";
-                   }
-                 }}
-                 onMouseLeave={(e) => {
-                   if (filter !== type) {
-                     e.target.style.backgroundColor = "#faf8f6";
-                     e.target.style.borderColor = "#d7ccc8";
-                   }
-                 }}
-               >
-                 {type.charAt(0).toUpperCase() + type.slice(1)}
-               </button>
-             ))}
-           </div>
-
-           <input
-             className="search-box"
-             type="text"
-             placeholder="Search documents..."
-             value={searchTerm}
-             onChange={(e) => setSearchTerm(e.target.value)}
-             style={{
-               padding: "12px 16px",
-               border: "2px solid #d7ccc8",
-               borderRadius: "8px",
-               fontSize: "0.875rem",
-               backgroundColor: "#faf8f6",
-               color: "#5d4037",
-               minWidth: "200px",
-               width: "280px",
-               outline: "none",
-               boxSizing: "border-box"
-             }}
-             onFocus={(e) => {
-               e.target.style.borderColor = "#8d6e63";
-               e.target.style.boxShadow = "0 0 0 3px rgba(141, 110, 99, 0.1)";
-             }}
-             onBlur={(e) => {
-               e.target.style.borderColor = "#d7ccc8";
-               e.target.style.boxShadow = "none";
-             }}
-           />
-         </div>
-
-         {loading || (isInvestorView && loadingCoreDocs) ? (
-           <div style={{
-             textAlign: "center",
-             padding: "80px 32px",
-             backgroundColor: "#f5f2f0",
-             borderRadius: "16px",
-             border: "2px dashed #d7ccc8",
-             color: "#6d4c41",
-             fontSize: "1.125rem",
-             fontWeight: "500",
-             width: "100%"
-           }}>Loading documents...</div>
-         ) : filteredDocuments.length === 0 ? (
-           <div style={{
-             textAlign: "center",
-             padding: "80px 32px",
-             backgroundColor: "#f5f2f0",
-             borderRadius: "16px",
-             border: "2px dashed #d7ccc8",
-             color: "#6d4c41",
-             fontSize: "1.125rem",
-             fontWeight: "500",
-             width: "100%"
-           }}>
-             {isInvestorView
-               ? (hasRequiredDocSet ? "No required documents match the current filters" : "This business hasn't uploaded any documents yet")
-               : "No documents found"}
-           </div>
-         ) : (
-           <div className="documents-table-container" style={{
-             backgroundColor: "white",
-             borderRadius: "12px",
-             boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-             border: "1px solid #d7ccc8",
-             width: "100%",
-             overflowX: "auto",
-             position: "relative"
-           }}>
-             <table className="documents-table" style={{
-               width: "100%",
-               borderCollapse: "collapse",
-               minWidth: "800px"
-             }}>
-               <thead>
-                 <tr style={{
-                   backgroundColor: "#8d6e63",
-                   color: "white",
-                   height: "50px"
-                 }}>
-                   <th style={{ padding: "16px 20px", textAlign: "left", fontWeight: "600", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.5px", borderBottom: "2px solid #6d4c41", width: "25%" }}>Document Name</th>
-                   <th style={{ padding: "16px 20px", textAlign: "center", fontWeight: "600", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.5px", borderBottom: "2px solid #6d4c41", width: "20%" }}>Uploaded Document</th>
-                   <th style={{ padding: "16px 20px", textAlign: "center", fontWeight: "600", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.5px", borderBottom: "2px solid #6d4c41", width: "15%" }}>Last Updated</th>
-                   <th style={{ padding: "16px 20px", textAlign: "center", fontWeight: "600", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.5px", borderBottom: "2px solid #6d4c41", width: "15%" }}>Notes</th>
-                   <th style={{ padding: "16px 20px", textAlign: "center", fontWeight: "600", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.5px", borderBottom: "2px solid #6d4c41", width: "15%", position: "relative" }}>
-                     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", cursor: "pointer", position: "relative" }} onClick={() => setShowStatusFilter(!showStatusFilter)}>
-                       Status
-                       <Filter size={14} />
-                       {showStatusFilter && (
-                         <div style={{
-                           position: "absolute",
-                           top: "100%",
-                           left: "50%",
-                           transform: "translateX(-50%)",
-                           backgroundColor: "white",
-                           border: "1px solid #d7ccc8",
-                           borderRadius: "8px",
-                           boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
-                           zIndex: 9999,
-                           minWidth: "200px",
-                           marginTop: "8px",
-                           overflow: "hidden"
-                         }}>
-                           <div style={{ padding: "8px 12px", backgroundColor: "#f5f2f0", borderBottom: "1px solid #d7ccc8", fontSize: "12px", fontWeight: "600", color: "#5d4037" }}>Filter by Status</div>
-                           <div style={{ maxHeight: "300px", overflowY: "auto" }}>
-                             {["all", "pending", "verified", "rejected", "expired"].map((status) => {
-                               const statusLabels = { all: "All", pending: "Pending", verified: "Verified", rejected: "Rejected", expired: "Expired" };
-                               return (
-                                 <button
-                                   key={status}
-                                   onClick={(e) => { e.stopPropagation(); setStatusFilter(status); setShowStatusFilter(false); }}
-                                   style={{
-                                     display: "block",
-                                     width: "100%",
-                                     padding: "10px 16px",
-                                     textAlign: "left",
-                                     border: "none",
-                                     backgroundColor: statusFilter === status ? "#efebe9" : "white",
-                                     color: "#5d4037",
-                                     fontSize: "13px",
-                                     cursor: "pointer",
-                                     transition: "all 0.2s ease",
-                                     borderBottom: "1px solid #f5f2f0"
-                                   }}
-                                   onMouseEnter={(e) => { e.target.style.backgroundColor = statusFilter === status ? "#efebe9" : "#faf8f6"; }}
-                                   onMouseLeave={(e) => { e.target.style.backgroundColor = statusFilter === status ? "#efebe9" : "white"; }}
-                                 >
-                                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                                     <span>{statusLabels[status]}</span>
-                                     {statusFilter === status && <span style={{ color: "#8d6e63", fontSize: "12px" }}>✓</span>}
-                                   </div>
-                                 </button>
-                               );
-                             })}
-                           </div>
-                         </div>
-                       )}
-                     </div>
-                   </th>
-                   <th style={{ padding: "16px 20px", textAlign: "center", fontWeight: "600", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.5px", borderBottom: "2px solid #6d4c41", width: isInvestorView ? "15%" : "25%" }}>{isInvestorView ? "Access" : "Actions"}</th>
-                 </tr>
-               </thead>
-               <tbody>
-                 {filteredDocuments.map((docLabel, index) => {
-                   const documentId = getMyDocumentId(docLabel);
-                   const unifiedPath = UNIFIED_DOCUMENT_PATHS[documentId];
-                   const brandAsset = BRAND_ASSET_DOCUMENTS[docLabel];
-                      const isHighlighted = highlightedDoc === docLabel;
-                   let updatedAt =
-                     (brandAsset && profileData.brandAssets?.[`${brandAsset.field}UpdatedAt`]) ||
-                     profileData?.documents?.[`${documentId}UpdatedAt`] || 
-                     profileData?.documents?.[`${documentId}_multiple_updated`] ||
-                     profileData?.[`${documentId}UpdatedAt`] ||
-                     profileData?.[`${documentId}_multiple_updated`];
-
-                   if (!updatedAt && unifiedPath) {
-                     updatedAt = profileData?.documents?.[`${unifiedPath}UpdatedAt`] ||
-                                 profileData?.[`${unifiedPath}UpdatedAt`];
-                   }
-
-                   const isMultiUpload = MULTI_UPLOAD_DOCUMENTS.includes(docLabel);
-                   
-                   const url = getMyDocumentUrl(docLabel, profileData);
-                   const formattedDate = updatedAt && (!brandAsset || url) ?
-                     (updatedAt.seconds ? new Date(updatedAt.seconds * 1000).toLocaleDateString() : new Date(updatedAt).toLocaleDateString()) :
-                     brandAsset && url ? "—" : "Never";
-
-                   const allDocs = isMultiUpload ? getMultipleDocumentData(docLabel, profileData) : [];
-                   const validationResult = validationResults[docLabel];
-                   const verification = profileData.verification?.[documentId];
-                   
-                   return (
-                     <React.Fragment key={docLabel}>
-                                              <tr
-  id={`doc-row-${documentId}`}
-  style={{
-    backgroundColor: isHighlighted
-      ? "#fff8e1"
-      : index % 2 === 0
-      ? "white"
-      : "#faf8f6",
-    boxShadow: isHighlighted ? "inset 4px 0 0 #a67c52" : "none",
-    borderBottom: "1px solid #e8d8cf",
-    transition: "background-color 0.2s ease, box-shadow 0.2s ease",
-    height: "60px",
-  }}
-  onMouseEnter={(e) =>
-    (e.target.closest("tr").style.backgroundColor = "#efebe9")
-  }
-  onMouseLeave={(e) =>
-    (e.target.closest("tr").style.backgroundColor = isHighlighted
-      ? "#fff8e1"
-      : index % 2 === 0
-      ? "white"
-      : "#faf8f6")
-  }
->
-                         <td style={{ padding: "16px 20px", fontSize: "14px", color: "#5d4037", fontWeight: "600", verticalAlign: "middle" }}>
-                           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "4px" }}>
-                             <div>{docLabel.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}</div>
-                           </div>
-                         </td>
-                         <td style={{ padding: "16px 20px", textAlign: "center", verticalAlign: "middle", backgroundColor: "transparent" }}>
-                           {renderDocumentLink(docLabel)}
-                         </td>
-                         <td style={{ padding: "16px 20px", fontSize: "13px", color: "#6d4c41", textAlign: "center", verticalAlign: "middle", backgroundColor: "transparent" }}>
-                           {formattedDate}
-                         </td>
-                         <td style={{ padding: "16px 20px", fontSize: "12px", color: "#6d4c41", textAlign: "center", verticalAlign: "middle", backgroundColor: "transparent" }}>
-                           {isMultiUpload ? (
-                             (() => {
-                               const uploadedCount = allDocs.filter(d => d.url && d.url !== "").length;
-                               const verifiedCount = allDocs.filter(d => d.url && d.url !== "" && (d.status === "verified" || d.status === "verified:not_audited")).length;
-                               if (uploadedCount === 0) return "No documents uploaded";
-                               const baseName = docLabel === "CV" ? "CV" : docLabel.split('/')[0].trim();
-                               return `${verifiedCount}/${uploadedCount} ${baseName}${uploadedCount !== 1 ? 's' : ''} verified`;
-                             })()
-                           ) : (
-                             (() => {
-                               if (!url) return "No document uploaded";
-                               if (validationResult) return validationResult.message || "Document uploaded";
-                               if (brandAsset && !verification) return "Available in Brand Assets";
-                               if (!verification) return "Uploaded - Pending Verification";
-                               return verification.message || "Document uploaded";
-                             })()
-                           )}
-                         </td>
-                         <td style={{ padding: "16px 20px", textAlign: "center", verticalAlign: "middle", backgroundColor: "transparent" }}>
-                           {getStatusBadge(docLabel)}
-                         </td>
-                         <td style={{ padding: "16px 20px", textAlign: "center", verticalAlign: "middle", backgroundColor: "transparent" }}>
-                           {isMultiUpload ? (
-                             <div style={{ display: "flex", gap: "8px", justifyContent: "center", alignItems: "center" }}>
-                               {isInvestorView ? (
-                                 <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "4px 8px", backgroundColor: "#f5f2f0", color: "#8d6e63", borderRadius: "4px", fontSize: "10px", fontWeight: "500" }}>
-                                   <Eye size={12} /> Read only
-                                 </span>
-                               ) : (
-                                 <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "8px 16px", backgroundColor: "#a67c52", color: "white", borderRadius: "6px", fontSize: "11px", fontWeight: "600", cursor: "pointer", transition: "all 0.2s ease", textTransform: "uppercase", letterSpacing: "0.5px" }}
-                                   onMouseEnter={(e) => { e.target.style.backgroundColor = "#8d6e63"; e.target.style.transform = "translateY(-1px)"; }}
-                                   onMouseLeave={(e) => { e.target.style.backgroundColor = "#a67c52"; e.target.style.transform = "translateY(0)"; }}>
-                                   <Upload size={12} /> Upload
-                                   <input type="file" style={{ display: "none" }} onChange={(e) => { const files = e.target.files; if (files && files.length > 0) { handleIndividualDocumentUpload(docLabel, files[0], 0); } }} accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" />
-                                 </label>
-                               )}
-                             </div>
-                           ) : (
-                             <div style={{ display: "flex", gap: "8px", justifyContent: "center", alignItems: "center" }}>
-                               {isInvestorView ? (
-                                 <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "4px 8px", backgroundColor: "#f5f2f0", color: "#8d6e63", borderRadius: "4px", fontSize: "10px", fontWeight: "500" }}>
-                                   <Eye size={12} /> Read only
-                                 </span>
-                               ) : brandAsset && docLabel !== "Company Letterhead" ? (
-                                 <a href="/profile?section=brandAssets" style={{ color: "#5d4037", fontSize: "12px", fontWeight: "600" }}>
-                                   {url ? "Manage in Brand Assets" : "Upload in Brand Assets"}
-                                 </a>
-                               ) : (
-                                 <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "8px 16px", backgroundColor: "#a67c52", color: "white", borderRadius: "6px", fontSize: "11px", fontWeight: "600", cursor: "pointer", transition: "all 0.2s ease", textTransform: "uppercase", letterSpacing: "0.5px" }}
-                                   onMouseEnter={(e) => { e.target.style.backgroundColor = "#8d6e63"; e.target.style.transform = "translateY(-1px)"; }}
-                                   onMouseLeave={(e) => { e.target.style.backgroundColor = "#a67c52"; e.target.style.transform = "translateY(0)"; }}>
-                                   <Upload size={12} /> {getMyDocumentUrl(docLabel, profileData) ? "Update" : "Upload"}
-                                   <input type="file" style={{ display: "none" }} onChange={(e) => handleFileUpload(docLabel, e.target.files[0])} accept=".pdf,.jpg,.jpeg,.png" />
-                                 </label>
-                               )}
-                             </div>
-                           )}
-                         </td>
-                       </tr>
-                       {isMultiUpload && renderExpandedRows(docLabel, allDocs, true)}
-                     </React.Fragment>
-                   );
-                 })}
-               </tbody>
-             </table>
-           </div>
-         )}
+         <UnifiedDocuments
+           h={docHandlers}
+           readOnly={isInvestorView}
+           uploading={isUploading}
+           requiredSet={isInvestorView && hasRequiredDocSet ? catalystCoreDocuments : null}
+           viewerName={viewingSMEName}
+         />
        </div>
      </div>
 
