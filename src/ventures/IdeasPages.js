@@ -10,7 +10,7 @@ import Header from "../main_pages/Header";
 import Footer from "../main_pages/Footer";
 import { VENTURES } from "./ventures";
 import { GATES } from "./cases";
-import { ROUTES, SUPPORT, SUPPORT_MODE, COMP, compLabel, SECTORS, STAGE_OPTIONS, LIMITS, validate, newRef, newClaimCode, slugOf, EMPTY_DRAFT, useDraft, useIdeas, VISIBILITY, STATUS_LABEL, stamp } from "./ideas";
+import { ROUTES, SUPPORT, SUPPORT_MODE, COMP, PROPOSED_STAKE, compLabel, SECTORS, STAGE_OPTIONS, LIMITS, validate, newRef, newClaimCode, slugOf, EMPTY_DRAFT, useDraft, useIdeas, VISIBILITY, STATUS_LABEL, stamp } from "./ideas";
 
 const C = { ink: "#3E2723", body: "#5D4037", muted: "#8D6E63", line: "#D7CCC8", cream: "#F5F2F0", shale: "#4E342E", good: "#2E7D32", goodSoft: "#E8F5E9", warn: "#B26A00", warnSoft: "#FFF4E0", bad: "#B23B2E", badSoft: "#FBE9E7", plum: "#6A4C93", teal: "#00796B" };
 const btn = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, border: `1px solid ${C.muted}`, background: "#fff", color: C.body, borderRadius: 8, padding: "8px 14px", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", textDecoration: "none" };
@@ -31,10 +31,11 @@ function useUser() {
 // ---------- /ideas ----------
 const FAQ = [
   ["Does submitting an idea earn me a reward?", "No. A submission records your preference. A reward exists only once terms are agreed in writing and the agreed milestone is reached."],
-  ["What can I ask for?", "A small share of the venture, a royalty on sales, a fixed reward, nothing, or to discuss it later. BIG shows its own proposed share separately from yours."],
+  ["What can I ask for?", `If BIG finds a founder for your idea, you can keep a small stake (proposed ${PROPOSED_STAKE}%), keep a stake and stay involved as an adviser or co-founder, or donate the idea with no reward. BIG shows its own proposed share separately from yours.`],
+  ["When is a stake earned?", "When the founder signs and the venture is set up, not when you submit. It can be diluted later like other shares, for example when investors join."],
   ["Who sees my idea?", "Only BIG reviewers. Nothing is public unless you request a listing and approve the exact short summary. Founder candidates see a founder-search idea only if you give a separate match mandate."],
   ["Can I stay anonymous?", "Yes. You can submit without an account and keep the receipt BIG shows you. Without an account BIG cannot send updates, credit or pay you, and a lost receipt cannot be recovered automatically."],
-  ["What if I want to run it myself?", "Choose \"I want to run it\". BIG assesses your support request and reserves the founder role for you during review. Nobody else can apply to lead your idea."],
+  ["What if I want to run it myself?", "Choose \"I want to run it\". BIG assesses the idea and you as its founder. If we think someone else is better placed, we will say so and explain why. We only look for another founder if you agree in writing, and you keep a stake. If you say no, we stop."],
 ];
 export function IdeasLanding() {
   const [ideas] = useIdeas();
@@ -53,7 +54,7 @@ export function IdeasLanding() {
             <h2 style={{ margin: 0, fontSize: 22, color: C.ink }}>{r.label}</h2>
             <p style={{ margin: 0, fontSize: 15, color: C.body }}>{r.intent}</p>
             <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14, color: C.body, display: "grid", gap: 4 }}>
-              {(k === "run" ? ["Ask for a feasibility study, a full package, an MVP or funding readiness", "Get a quote, a sponsor or a BIG partnership review", "The founder role stays yours"] : ["BIG tests demand, costs the business and packages it", "A founder is chosen by reviewers and a panel", "Ask for a share, a royalty, a fixed reward or nothing"]).map((x) => <li key={x}>{x}</li>)}
+              {(k === "run" ? ["Ask for validation, feasibility, a full package, an MVP or funding readiness", "BIG assesses the idea and you as its founder", "Another founder only with your written agreement, and you keep a stake"] : ["BIG tests demand, costs the business and packages it", "A founder is chosen by reviewers and a panel", `Keep a stake (proposed ${PROPOSED_STAKE}%), stay involved, or donate the idea`]).map((x) => <li key={x}>{x}</li>)}
             </ul>
             <a href={`/ideas/new?route=${k}`} style={{ ...dark, justifySelf: "start" }}>{k === "run" ? "Start: I want to run it" : "Start: find a founder"}</a>
           </article>
@@ -80,20 +81,50 @@ export function IdeasLanding() {
           </a>
         ))}</div>
       </section>}
+      <section style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, padding: 16, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", justifyContent: "space-between" }}>
+        <span style={{ fontSize: 15, color: C.body }}><strong style={{ color: C.ink }}>Want to run a venture rather than start one?</strong> {open.length} packaged ventures are looking for founders.</span>
+        <a href="/big-opportunities" style={btn}>See BIG Opportunities</a>
+      </section>
+      <section style={{ display: "grid", gap: 8 }}>
+        <h2 style={{ margin: 0, fontSize: 22, color: C.ink }}>Rewards and credit</h2>
+        {FAQ.map(([q, a]) => <details key={q} style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 10, padding: "10px 14px" }}><summary style={{ cursor: "pointer", fontWeight: 700, color: C.ink, fontSize: 14 }}>{q}</summary><p style={{ margin: "8px 0 0", fontSize: 14, color: C.body }}>{a}</p></details>)}
+      </section>
+    </Page>
+  );
+}
+
+// ---------- /big-opportunities ----------
+export function OpportunitiesPublic() {
+  const open = VENTURES.filter((v) => v.status === "open");
+  const soon = VENTURES.filter((v) => v.status !== "open");
+  return (
+    <Page>
+      <header style={{ display: "grid", gap: 10 }}>
+        <h1 style={{ margin: 0, fontSize: 36, color: C.ink, lineHeight: 1.15 }}>BIG Opportunities</h1>
+        <p style={{ margin: 0, fontSize: 17, color: C.body, maxWidth: 700 }}>Ventures BIG has researched and packaged, looking for founders to run them. The founder leads the company. BIG contributes research, a business package and support for an agreed stake.</p>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><a href="/opportunities/ventures" style={dark}>Sign in to apply</a><a href="/ideas" style={btn}>Have an idea instead?</a></div>
+      </header>
       <section style={{ display: "grid", gap: 10 }}>
-        <h2 style={{ margin: 0, fontSize: 22, color: C.ink }}>Ventures looking for founders</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 12 }}>{open.map((v) => (
-          <article key={v.id} style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, padding: 14, display: "grid", gap: 6, alignContent: "start" }}>
-            <strong style={{ fontSize: 16, color: C.ink }}>{v.name}</strong><span style={{ fontSize: 14, color: C.body }}>{v.oneLiner}</span>
+        <h2 style={{ margin: 0, fontSize: 22, color: C.ink }}>Looking for founders</h2>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 12 }}>{open.map((v) => (
+          <article key={v.id} style={{ background: "#fff", border: `1px solid ${C.line}`, borderTop: `5px solid ${C.plum}`, borderRadius: 12, padding: 16, display: "grid", gap: 6, alignContent: "start" }}>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><Pill>{v.sector}</Pill><Pill>{v.province}</Pill></div>
+            <strong style={{ fontSize: 18, color: C.ink }}>{v.name}</strong><span style={{ fontSize: 14, color: C.body }}>{v.oneLiner}</span>
             <span style={{ fontSize: 13, color: C.body }}><strong style={{ color: C.ink }}>Open role:</strong> {v.role}</span>
+            <span style={{ fontSize: 13, color: C.body }}><strong style={{ color: C.ink }}>Stage:</strong> {v.stage}</span>
+            <span style={{ fontSize: 13, color: C.body }}><strong style={{ color: C.ink }}>Proposed equity:</strong> {v.equity}</span>
             <span style={{ fontSize: 13, color: C.muted }}>Applications close {v.closes}. No application fee.</span>
             <a href="/opportunities/ventures" style={{ ...btn, justifySelf: "start", fontSize: 13 }} aria-label={`See more about ${v.name}`}>Sign in to see more</a>
           </article>
         ))}</div>
       </section>
-      <section style={{ display: "grid", gap: 8 }}>
-        <h2 style={{ margin: 0, fontSize: 22, color: C.ink }}>Rewards and credit</h2>
-        {FAQ.map(([q, a]) => <details key={q} style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 10, padding: "10px 14px" }}><summary style={{ cursor: "pointer", fontWeight: 700, color: C.ink, fontSize: 14 }}>{q}</summary><p style={{ margin: "8px 0 0", fontSize: 14, color: C.body }}>{a}</p></details>)}
+      {soon.length > 0 && <section style={{ display: "grid", gap: 8 }}>
+        <h2 style={{ margin: 0, fontSize: 22, color: C.ink }}>Coming soon</h2>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 10 }}>{soon.map((v) => <div key={v.id} style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, padding: 12, display: "grid", gap: 4 }}><strong style={{ color: C.ink }}>{v.name}</strong><span style={{ fontSize: 13, color: C.body }}>{v.oneLiner}</span><span style={{ fontSize: 12, color: C.muted }}>Founder profile: {v.role}</span></div>)}</div>
+      </section>}
+      <section style={{ display: "grid", gap: 6 }}>
+        <h2 style={{ margin: 0, fontSize: 22, color: C.ink }}>How founders are chosen</h2>
+        <p style={{ margin: 0, fontSize: 14, color: C.body, maxWidth: 760 }}>First, a free founder BIG Score pre-vets you. For each venture, two independent reviewers then score a practical task on a rubric published before applications open, and a panel decides. Paid BIG members see the full invitation, deck and model summary. No payment buys selection.</p>
       </section>
     </Page>
   );
@@ -123,7 +154,7 @@ export function IdeaWizard() {
     const dup = ideas.find((i) => i.submitKey === key);
     if (dup) { setReceipt({ ref: dup.ref, code: null, route: dup.route }); return; }
     const ref = newRef(); const code = user ? null : newClaimCode();
-    const rec = { ...d, submitKey: key, ref, owner: user?.uid || "", guest: !user, claim: code ? { code, expires: (() => { const x = new Date(); x.setDate(x.getDate() + 7); return x.toISOString().slice(0, 10); })() } : null, date: stamp(), stage: 0, status: "received", nextAction: "Intake check", actionOwner: "BIG intake coordinator", reviewDate: "", version: 1, teaser: { state: d.consent.publish ? "requested" : "none", title: d.title, summary: d.problem.slice(0, LIMITS.teaserMax), slug: slugOf(d.title) }, reward: d.route === "search" && !["none", "later"].includes(d.comp) ? { basis: d.comp, status: "Requested" } : null, timeline: [{ date: stamp(), who: user ? "You" : "Guest", text: `Submitted (version 1). Route: ${ROUTES[d.route].label}.` }] };
+    const rec = { ...d, ...(d.route === "run" ? { founderFit: "pending" } : {}), submitKey: key, ref, owner: user?.uid || "", guest: !user, claim: code ? { code, expires: (() => { const x = new Date(); x.setDate(x.getDate() + 7); return x.toISOString().slice(0, 10); })() } : null, date: stamp(), stage: 0, status: "received", nextAction: "Intake check", actionOwner: "BIG intake coordinator", reviewDate: "", version: 1, teaser: { state: d.consent.publish ? "requested" : "none", title: d.title, summary: d.problem.slice(0, LIMITS.teaserMax), slug: slugOf(d.title) }, reward: d.route === "search" && d.comp !== "none" ? { basis: d.comp, status: "Requested" } : null, timeline: [{ date: stamp(), who: user ? "You" : "Guest", text: `Submitted (version 1). Route: ${ROUTES[d.route].label}.` }] };
     setIdeas([...ideas, rec]); setD({ ...EMPTY_DRAFT }); setReceipt({ ref, code, route: d.route }); setBusy(false);
   };
   const route = receipt?.route || d.route;
@@ -183,8 +214,8 @@ export function IdeaWizard() {
           <h2 style={{ margin: 0, fontSize: 20, color: C.ink }}>What would you like if it becomes a business?</h2>
           <div role="radiogroup" aria-label="Compensation preference" style={{ display: "grid", gap: 8 }}>{COMP.map(([k, l, help]) => <label key={k} style={{ display: "grid", gridTemplateColumns: "20px minmax(0,1fr)", gap: 8, fontSize: 14, color: C.body, border: `1px solid ${d.comp === k ? C.shale : C.line}`, borderRadius: 10, padding: 10 }}><input type="radio" name="comp" checked={d.comp === k} onChange={() => set({ comp: k })} /><span><strong style={{ color: C.ink }}>{l}</strong><br /><span style={{ fontSize: 13 }}>{help}</span></span></label>)}</div>
           {errs.comp && <span style={errS}>{errs.comp}</span>}
-          {["equity", "royalty", "fixed"].includes(d.comp) && <label style={lab}>What you would ask for<input value={d.compDetail} onChange={(x) => set({ compDetail: x.target.value })} style={fld} placeholder="For example 1% at signing" /></label>}
-          <span style={hint}>This is a preference, not an agreement. No match or reward is guaranteed.</span>
+          {d.comp === "involved" && <label style={lab}>How you would like to be involved<select aria-invalid={!!errs.compDetail} value={d.compDetail} onChange={(x) => set({ compDetail: x.target.value })} style={fld}><option value="">Choose</option><option>Adviser</option><option>Co-founder</option><option>Not sure yet</option></select>{errs.compDetail && <span style={errS}>{errs.compDetail}</span>}</label>}
+          <span style={hint}>This is a preference, not an agreement. No match is guaranteed. Any stake is agreed in writing before packaging and is a proposal subject to legal review.</span>
         </>)}
         {step === 4 && <>
           <h2 style={{ margin: 0, fontSize: 20, color: C.ink }}>Check what is private and what could be public</h2>
@@ -240,6 +271,26 @@ export function IdeaTeaser() {
   );
 }
 
+function SwitchOffer({ i, upd }) {
+  const [f, setF] = useState({ comp: "stake", role: "", mandate: false, sure: false });
+  const ok = f.mandate && f.sure && (f.comp !== "involved" || f.role);
+  return (
+    <div style={{ background: C.warnSoft, borderRadius: 10, padding: 12, display: "grid", gap: 8, fontSize: 14, color: C.body }}>
+      <strong style={{ color: C.ink }}>BIG recommends finding another founder</strong>
+      <span>{i.fitReason}</span>
+      <span>You decide. If you agree, BIG looks for a founder and you keep a stake. If you say no, BIG stops work on this idea: no package and no recruitment, and the idea stays yours.</span>
+      <div role="radiogroup" aria-label="Your stake" style={{ display: "grid", gap: 4 }}>{COMP.filter((c) => c[0] !== "none").map(([k, l]) => <label key={k} style={{ display: "flex", gap: 8 }}><input type="radio" name={`sw-${i.ref}`} checked={f.comp === k} onChange={() => setF({ ...f, comp: k })} />{l}</label>)}</div>
+      {f.comp === "involved" && <select aria-label="How you would like to be involved" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })} style={{ ...fld, width: 220 }}><option value="">Choose a role</option><option>Adviser</option><option>Co-founder</option></select>}
+      <label style={{ display: "flex", gap: 8 }}><input type="checkbox" checked={f.mandate} onChange={(e) => setF({ ...f, mandate: e.target.checked })} />BIG may share this idea with founder candidates once it is released.</label>
+      <label style={{ display: "flex", gap: 8 }}><input type="checkbox" checked={f.sure} onChange={(e) => setF({ ...f, sure: e.target.checked })} />I agree in writing that BIG looks for another founder to run this idea.</label>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <button disabled={!ok} onClick={() => upd(i.ref, { route: "search", founderFit: "switch_agreed", comp: f.comp, compDetail: f.role, reward: { basis: f.comp, status: "Requested" }, consent: { ...i.consent, mandate: true }, nextAction: "BIG records your stake and continues the assessment", actionOwner: "BIG" }, `Agreed in writing that BIG finds another founder. Your choice: ${compLabel(f.comp)}${f.role ? ` (${f.role})` : ""}.`)} style={{ ...dark, opacity: ok ? 1 : 0.45 }}>Agree: find another founder</button>
+        <button onClick={() => upd(i.ref, { founderFit: "switch_declined", status: "withdrawn", nextAction: "None. The idea stays yours.", actionOwner: "You" }, "Declined the recommendation. BIG has stopped work on this idea.")} style={btn}>No: stop here</button>
+      </div>
+    </div>
+  );
+}
+
 // ---------- /me/ideas ----------
 export function MyIdeas({ embedded }) {
   const user = useUser();
@@ -279,7 +330,9 @@ export function MyIdeas({ embedded }) {
             </div>
             <div style={{ fontSize: 14, color: C.body }}><strong style={{ color: C.ink }}>Next:</strong> {i.nextAction} · <strong style={{ color: C.ink }}>{i.actionOwner}</strong>{i.reviewDate ? ` · review by ${i.reviewDate}` : ""}</div>
             {open && <div style={{ display: "grid", gap: 10, borderTop: `1px solid ${C.line}`, paddingTop: 10 }}>
-              {i.proposal && i.proposal.status === "quoted" && <div style={{ background: C.cream, borderRadius: 10, padding: 12, display: "grid", gap: 6, fontSize: 14, color: C.body }}><strong style={{ color: C.ink }}>Quote from BIG</strong><span>{i.proposal.deliverables}: R{i.proposal.price.toLocaleString("en-ZA")}, sponsor contribution R{i.proposal.sponsor.toLocaleString("en-ZA")}. <strong>You would pay R{(i.proposal.price - i.proposal.sponsor).toLocaleString("en-ZA")}.</strong></span><span style={hint}>Prices in the preview are samples. Payment opens after legal review.</span><div style={{ display: "flex", gap: 8 }}><button onClick={() => upd(i.ref, { proposal: { ...i.proposal, status: "accepted" }, nextAction: "BIG schedules the work", actionOwner: "BIG" }, "Accepted the quote")} style={dark}>Accept quote</button><button onClick={() => upd(i.ref, { proposal: { ...i.proposal, status: "declined" }, nextAction: "Nothing further unless you ask", actionOwner: "You" }, "Declined the quote. BIG cannot recruit another founder for this idea.")} style={btn}>Decline</button></div></div>}
+              {i.route === "run" && i.founderFit === "offered" && <SwitchOffer i={i} upd={upd} />}
+              {i.route === "run" && i.founderFit === "confirmed" && <span style={{ fontSize: 13, color: C.good, fontWeight: 600 }}>BIG confirmed you as the founder for this idea.</span>}
+              {i.proposal && i.proposal.status === "quoted" && i.founderFit !== "offered" && <div style={{ background: C.cream, borderRadius: 10, padding: 12, display: "grid", gap: 6, fontSize: 14, color: C.body }}><strong style={{ color: C.ink }}>Quote from BIG</strong><span>{i.proposal.deliverables}: R{i.proposal.price.toLocaleString("en-ZA")}, sponsor contribution R{i.proposal.sponsor.toLocaleString("en-ZA")}. <strong>You would pay R{(i.proposal.price - i.proposal.sponsor).toLocaleString("en-ZA")}.</strong></span><span style={hint}>Prices in the preview are samples. Payment opens after legal review.</span><div style={{ display: "flex", gap: 8 }}><button onClick={() => upd(i.ref, { proposal: { ...i.proposal, status: "accepted" }, nextAction: "BIG schedules the work", actionOwner: "BIG" }, "Accepted the quote")} style={dark}>Accept quote</button><button onClick={() => upd(i.ref, { proposal: { ...i.proposal, status: "declined" }, nextAction: "Nothing further unless you ask", actionOwner: "You" }, "Declined the quote. BIG cannot recruit another founder for this idea.")} style={btn}>Decline</button></div></div>}
               {i.proposal && i.proposal.status !== "quoted" && <span style={{ fontSize: 13, color: C.body }}>Quote {i.proposal.status}.</span>}
               <div><strong style={{ fontSize: 13, color: C.ink }}>Timeline</strong>{[...i.timeline].reverse().map((t, n) => <div key={n} style={{ fontSize: 13, color: C.body, padding: "3px 0" }}>{t.date} · {t.who}: {t.text}</div>)}</div>
               {edit?.ref === i.ref ? (

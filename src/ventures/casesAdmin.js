@@ -102,7 +102,8 @@ function Decision({ c, save }) {
   const idea = c.ideaRef && ideas.find((x) => x.ref === c.ideaRef);
   // Route rules from the BIG Ideas brief.
   const routeRules = [
-    c.gate === 4 && c.route === "run" && [c.proposal?.status === "accepted", "The founder has accepted a support proposal"],
+    c.gate >= 2 && c.route === "run" && [idea?.founderFit === "confirmed", "BIG has confirmed the contributor as the founder"],
+    c.gate === 4 && c.route === "run" && [(idea?.proposal?.status || c.proposal?.status) === "accepted", "The founder has accepted a support proposal"],
     c.gate === 4 && c.route === "search" && [!!c.terms?.documented, "Contributor terms are documented"],
     c.gate === 5 && c.route === "search" && [!!idea?.consent?.mandate, "The contributor's match mandate is valid"],
     c.gate === 6 && c.route === "run" && [ticks.includes("Original founder accepted"), "The original founder confirmed acceptance"],
@@ -218,8 +219,32 @@ function ProposalCard({ c, save }) {
   );
 }
 
+function FounderFitCard({ c, save }) {
+  const [ideas, setIdeas] = useIdeas();
+  const [why, setWhy] = useState("");
+  const idea = ideas.find((x) => x.ref === c.ideaRef);
+  if (!idea) return null;
+  const fit = idea.founderFit || "pending";
+  const tell = (patch, text, decision) => { setIdeas(ideas.map((x) => (x.ref === idea.ref ? { ...x, ...patch, timeline: [...x.timeline, { date: today(), who: "BIG", text }] } : x))); save({ ...c, log: [...c.log, { date: today(), gate: c.gate, decision, by: "Founder assessment panel", reason: why || text }] }); setWhy(""); };
+  const LABEL = { pending: "Not assessed yet", confirmed: "Confirmed as founder", offered: "Another founder recommended: waiting for the contributor", switch_agreed: "Contributor agreed in writing: find another founder", switch_declined: "Contributor said no: work stopped" };
+  return (
+    <Card title="Founder assessment" aside={LABEL[fit]}>
+      <div style={{ fontSize: 13, color: C.body, marginBottom: 8 }}>The contributor wants to run this idea. Assess them against what this idea needs (founder BIG Score plus a review). If someone else is better placed, recommend it with a reason: the switch happens only if the contributor agrees in writing, and they keep a stake. If they say no, work stops.</div>
+      {fit === "pending" && <div style={{ display: "grid", gap: 6 }}>
+        <input aria-label="Assessment reason" value={why} onChange={(e) => setWhy(e.target.value)} style={fld} placeholder="Reason, shown to the contributor" />
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <button disabled={!why.trim()} onClick={() => tell({ founderFit: "confirmed" }, `Confirmed as the founder for this idea. ${why}`, "Founder confirmed")} style={{ ...dark, opacity: why.trim() ? 1 : 0.45 }}>Confirm as founder</button>
+          <button disabled={!why.trim()} onClick={() => tell({ founderFit: "offered", fitReason: why, nextAction: "Decide on BIG's recommendation", actionOwner: "You" }, "BIG recommends finding another founder. Your decision is needed.", "Another founder recommended")} style={{ ...btn, opacity: why.trim() ? 1 : 0.45 }}>Recommend another founder</button>
+        </div>
+      </div>}
+      {fit === "switch_agreed" && c.route === "run" && <button onClick={() => save({ ...c, route: "search", terms: { documented: false, comp: idea.comp, status: "Requested" }, contributions: [{ who: idea.consent?.displayName || idea.ref, share: `Originator (${compLabel(idea.comp)})`, date: idea.date }], log: [...c.log, { date: today(), gate: c.gate, decision: "Route changed to founder search", by: "Opportunity lead", reason: "Contributor's written agreement on file; permissions re-reviewed" }] })} style={dark}>Move the case to founder search</button>}
+      {fit === "switch_declined" && <div style={{ fontSize: 13, color: C.bad }}>Stop all work: no package, no recruitment. Close the case with this reason.</div>}
+    </Card>
+  );
+}
+
 function ContributorCard({ c, save }) {
-  const [ev, setEv] = useState({ milestone: "", amount: "", evidence: "", by: "" });
+  const [ev, setEv] = useState({ milestone: "", evidence: "", by: "" });
   const [pay, setPay] = useState({});
   const t = c.terms || { documented: false, comp: "", status: "Requested" };
   const events = c.rewardEvents || [];
@@ -228,29 +253,29 @@ function ContributorCard({ c, save }) {
     e.preventDefault(); if (!ev.milestone.trim() || !ev.by.trim()) return;
     const key = `${c.id}:${ev.milestone.trim().toLowerCase()}`;
     if (events.find((x) => x.key === key)) return;
-    save({ ...c, rewardEvents: [...events, { key, milestone: ev.milestone.trim(), amount: Number(ev.amount || 0), evidence: ev.evidence, recordedBy: ev.by.trim(), status: "Earned", date: today() }] }); setEv({ milestone: "", amount: "", evidence: "", by: "" });
+    save({ ...c, rewardEvents: [...events, { key, milestone: ev.milestone.trim(), evidence: ev.evidence, recordedBy: ev.by.trim(), status: "Earned", date: today() }] }); setEv({ milestone: "", evidence: "", by: "" });
   };
-  const markPaid = (k) => { const p = pay[k] || {}; const x = events.find((y) => y.key === k); if (!p.approver?.trim() || !p.proof?.trim() || p.approver.trim() === x.recordedBy) return; save({ ...c, rewardEvents: events.map((y) => (y.key === k ? { ...y, status: "Paid", approver: p.approver.trim(), proof: p.proof.trim() } : y)) }); };
+  const markPaid = (k) => { const p = pay[k] || {}; const x = events.find((y) => y.key === k); if (!p.approver?.trim() || !p.proof?.trim() || p.approver.trim() === x.recordedBy) return; save({ ...c, rewardEvents: events.map((y) => (y.key === k ? { ...y, status: "Issued", approver: p.approver.trim(), proof: p.proof.trim() } : y)) }); };
   return (
     <Card title="Contributor terms" aside="Preference first, then a written agreement. Nothing is awarded automatically.">
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}><Pill>Preference: {compLabel(t.comp)}</Pill><Pill fg={t.documented ? C.good : C.warn} bg={t.documented ? C.goodSoft : C.warnSoft}>{t.documented ? "Terms documented" : "Terms not documented"}</Pill><Pill>Status: {t.status}</Pill></div>
       <div style={{ fontSize: 13, color: C.body, display: "grid", gap: 4 }}>
         <span><strong style={{ color: C.ink }}>Contribution register:</strong> {(c.contributions || []).map((x) => `${x.who} (${x.share}, ${x.date})`).join("; ") || "None recorded"}</span>
-        <span><strong style={{ color: C.ink }}>Illustrative split, before investors or an option pool</strong> (never chosen automatically): founder 89%, BIG 10%, contributor 1%; or, if BIG funds the contributor's 1% from its own share, founder 90%, BIG 9%, contributor 1%.</span>
+        <span><strong style={{ color: C.ink }}>Illustrative split, before investors or an option pool</strong> (the committee chooses per venture; never automatic): founder 88%, BIG 10%, idea contributor 2%; or, if BIG gives the 2% from its own share, founder 90%, BIG 8%, contributor 2%.</span>
+        <span>The stake is earned when the founder signs and the venture is set up, and dilutes like other shares. {c.terms?.comp === "involved" ? "The contributor also wants to stay involved; agree the role with the founder." : ""}</span>
       </div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
         <button onClick={() => set({ documented: !t.documented }, t.documented ? "Contributor terms marked not documented" : "Contributor terms documented")} style={btn}>{t.documented ? "Mark not documented" : "Record terms as documented"}</button>
-        <select aria-label="Agreement status" value={t.status} onChange={(e) => set({ status: e.target.value }, `Contributor terms: ${e.target.value}`)} style={fld}>{["None requested", "Requested", "Agreed", "Earned", "Paid"].map((x) => <option key={x}>{x}</option>)}</select>
+        <select aria-label="Agreement status" value={t.status} onChange={(e) => set({ status: e.target.value }, `Contributor terms: ${e.target.value}`)} style={fld}>{["None requested", "Requested", "Agreed", "Earned", "Issued"].map((x) => <option key={x}>{x}</option>)}</select>
       </div>
-      <div style={{ fontSize: 13, fontWeight: 700, color: C.ink, marginTop: 10 }}>Reward events</div>
-      {events.map((x) => <div key={x.key} style={{ fontSize: 13, color: C.body, padding: "4px 0", borderBottom: `1px solid ${C.line}`, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}><strong style={{ color: C.ink }}>{x.milestone}</strong>{R(x.amount)} · {x.status} · recorded by {x.recordedBy}{x.status === "Paid" ? ` · approved by ${x.approver}` : <><input aria-label={`Second approver for ${x.milestone}`} value={pay[x.key]?.approver || ""} onChange={(e) => setPay({ ...pay, [x.key]: { ...pay[x.key], approver: e.target.value } })} style={{ ...fld, width: 150 }} placeholder="Second approver" /><input aria-label={`Payment evidence for ${x.milestone}`} value={pay[x.key]?.proof || ""} onChange={(e) => setPay({ ...pay, [x.key]: { ...pay[x.key], proof: e.target.value } })} style={{ ...fld, width: 170 }} placeholder="Payment evidence" /><button onClick={() => markPaid(x.key)} style={btn}>Record paid</button>{pay[x.key]?.approver?.trim() === x.recordedBy && <span style={{ fontSize: 12, color: C.bad }}>The approver must be a different person.</span>}</>}</div>)}
+      <div style={{ fontSize: 13, fontWeight: 700, color: C.ink, marginTop: 10 }}>Stake milestones</div>
+      {events.map((x) => <div key={x.key} style={{ fontSize: 13, color: C.body, padding: "4px 0", borderBottom: `1px solid ${C.line}`, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}><strong style={{ color: C.ink }}>{x.milestone}</strong>{x.status} · recorded by {x.recordedBy}{x.status === "Issued" ? ` · approved by ${x.approver}` : <><input aria-label={`Second approver for ${x.milestone}`} value={pay[x.key]?.approver || ""} onChange={(e) => setPay({ ...pay, [x.key]: { ...pay[x.key], approver: e.target.value } })} style={{ ...fld, width: 150 }} placeholder="Second approver" /><input aria-label={`Evidence for ${x.milestone}`} value={pay[x.key]?.proof || ""} onChange={(e) => setPay({ ...pay, [x.key]: { ...pay[x.key], proof: e.target.value } })} style={{ ...fld, width: 170 }} placeholder="Evidence, for example the share register" /><button onClick={() => markPaid(x.key)} style={btn}>Record shares issued</button>{pay[x.key]?.approver?.trim() === x.recordedBy && <span style={{ fontSize: 12, color: C.bad }}>The approver must be a different person.</span>}</>}</div>)}
       <form onSubmit={addEvent} style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
-        <input aria-label="Milestone" value={ev.milestone} onChange={(e) => setEv({ ...ev, milestone: e.target.value })} style={fld} placeholder="Agreed milestone" />
-        <input aria-label="Amount" type="number" min="0" value={ev.amount} onChange={(e) => setEv({ ...ev, amount: e.target.value })} style={{ ...fld, width: 110 }} placeholder="Amount (R)" />
+        <input aria-label="Milestone" value={ev.milestone} onChange={(e) => setEv({ ...ev, milestone: e.target.value })} style={fld} placeholder="Agreed milestone, for example founder signs" />
         <input aria-label="Recorded by" value={ev.by} onChange={(e) => setEv({ ...ev, by: e.target.value })} style={{ ...fld, width: 140 }} placeholder="Recorded by" />
         <button type="submit" disabled={!t.documented || c.dispute} style={{ ...btn, opacity: t.documented && !c.dispute ? 1 : 0.45 }}>Record milestone reached</button>
       </form>
-      <div style={{ fontSize: 11, color: C.muted, marginTop: 6 }}>Each milestone can be recorded once, so retries never create a second award. A dispute blocks awards and settlement. Live payments stay off until BIG's advisers approve the contracting entity, wording, tax and reward arrangements.</div>
+      <div style={{ fontSize: 11, color: C.muted, marginTop: 6 }}>Each milestone can be recorded once, so retries never create a second award. A dispute blocks awards. Issuing shares needs evidence and a second approver. Live agreements stay off until BIG's advisers approve the contracting entity, wording and tax treatment.</div>
     </Card>
   );
 }
@@ -259,7 +284,6 @@ function CaseDetail({ c, save, onClose }) {
   const [sp, setSp] = useState("");
   useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, [onClose]);
   const [st, label, fg, bg] = [c.status, ...(STATUS[c.status] || STATUS.active)];
-  const sponsor = c.funding?.kind === "sponsor";
   return (
     <div role="dialog" aria-modal="true" aria-label={`${c.id} ${c.title}`} onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(30,20,15,0.45)", zIndex: 1000, display: "flex", justifyContent: "flex-end" }}>
       <div onClick={(e) => e.stopPropagation()} style={{ width: "min(900px, 100%)", height: "100%", overflowY: "auto", background: C.cream, padding: 20, boxSizing: "border-box", display: "grid", gap: 12, alignContent: "start" }}>
@@ -279,6 +303,7 @@ function CaseDetail({ c, save, onClose }) {
           {c.spent > c.maxSpend && c.maxSpend > 0 && <div role="alert" style={{ fontSize: 12, color: C.bad, marginTop: 6 }}>Over the gate's spending limit: stop work or record a decision that raises it.</div>}
           <div style={{ fontSize: 11, color: C.muted, marginTop: 6 }}>Cash counts only when collected. Work funded by a sponsor is never invoiced twice, and support promised for equity is never invoiced later.</div>
         </Card>
+        {c.ideaRef && (c.route === "run" || c.contributions?.[0]?.share?.startsWith("Originator (")) && <FounderFitCard c={c} save={save} />}
         {c.route === "run" && <ProposalCard c={c} save={save} />}
         {c.route === "search" && <ContributorCard c={c} save={save} />}
         {c.opportunityLink && <Card title="Linked opportunity" aside="One per release"><div style={{ fontSize: 13, color: C.body }}>{c.opportunityLink.key} · package version {c.opportunityLink.version} · {c.opportunityLink.status} (created {c.opportunityLink.created}). Publishing it as a founder search needs a separate authorised publication in BIG Ventures.</div></Card>}
@@ -286,7 +311,7 @@ function CaseDetail({ c, save, onClose }) {
           <Card title="Proposed founder terms" aside="Proposal for testing. Needs legal review before anyone signs.">
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>{EQUITY_STAGES.map(([m, p]) => <Pill key={m}>{m}: {p} points</Pill>)}<Pill fg={C.ink} bg="#fff">Ceiling: 10%</Pill></div>
             <div style={{ fontSize: 13, color: C.body }}>Each stage is earned only when BIG's delivery for that stage is accepted. Unearned stages expire. The founder sees what each point buys. Cash investment or full-time BIG staff need a separate proposal.</div>
-            {c.contributorPrefs?.reward && <div style={{ fontSize: 13, color: C.body, marginTop: 6 }}>Contributor reward: {sponsor ? "a fixed reward funded by the sponsor, paid after the founder signs, the first pilot milestone is accepted and the funds clear." : "none promised: this case has no sponsor funding for rewards."}</div>}
+            {c.terms && c.terms.comp !== "none" && <div style={{ fontSize: 13, color: C.body, marginTop: 6 }}>Idea contributor: {compLabel(c.terms.comp)}, shown separately from BIG's share.</div>}
           </Card>
         )}
         <Card title="Decision log" aside={`${c.log.length} entries`}>

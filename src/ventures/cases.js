@@ -137,7 +137,7 @@ SAMPLE_CASES.push(
     owner: "Research lead", nextTest: "Interview ten farmers outside the contributor's network", due: d(10), maxSpend: 6000, spent: 1800,
     funding: { kind: "internal", who: "BIG internal budget", status: "Approved budget", invoiced: 0, collected: 0 },
     log: [{ date: d(-18), gate: 0, decision: "Registered", by: "Intake coordinator", reason: "From BI-K7Q2MX; consent and authority recorded; match mandate given" }, { date: d(-6), gate: 1, decision: "Advanced to gate 2", by: "Screening analyst", reason: "Clear user and payer" }],
-    links: [], conflicts: [], contributorPrefs: { reward: true }, terms: { documented: false, comp: "royalty", status: "Requested" }, contributions: [{ who: "Thandi M.", share: "Sole originator", date: d(-20) }],
+    links: [], conflicts: [], contributorPrefs: { reward: true }, terms: { documented: false, comp: "involved", status: "Requested" }, contributions: [{ who: "Thandi M.", share: "Sole originator (stake and adviser role)", date: d(-20) }],
   },
   {
     id: "OPP-0014", title: "Mobile hose repair for small mines", source: "idea", route: "run", ideaRef: "BI-R4T9PA", contributor: "Registered founder (BI-R4T9PA)", gate: 1, status: "active", outcome: "",

@@ -64,11 +64,12 @@ const Header = ({ onLoginClick }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   // Single source of truth for which desktop dropdown is open.
-  // Values: 'howItWorks' | 'solutions' | 'infrastructure' | null
+  // Values: 'howItWorks' | 'solutions' | 'infrastructure' | 'opportunities' | null
   const [openDropdown, setOpenDropdown] = useState(null);
   const howItWorksRef = useRef(null);
   const solutionsRef = useRef(null);
   const infrastructureRef = useRef(null);
+  const opportunitiesRef = useRef(null);
   const timeoutRef = useRef(null);
 
   // ── AUTH AWARENESS ─────────────────────────────────────────────────────────
@@ -113,7 +114,8 @@ const Header = ({ onLoginClick }) => {
       const clickedInsideAny =
         (howItWorksRef.current && howItWorksRef.current.contains(event.target)) ||
         (solutionsRef.current && solutionsRef.current.contains(event.target)) ||
-        (infrastructureRef.current && infrastructureRef.current.contains(event.target));
+        (infrastructureRef.current && infrastructureRef.current.contains(event.target)) ||
+        (opportunitiesRef.current && opportunitiesRef.current.contains(event.target));
 
       if (!clickedInsideAny) {
         setOpenDropdown(null);
@@ -198,6 +200,12 @@ const handleLoginClick = async () => {
     { label: 'Matching Infrastructure', path: '/matching-infrastructure' },
     { label: 'Growth Suite', path: '/growth-suite' },
     { label: 'Supply Engine', path: '/supply-engine' },
+  ];
+
+  // BIG Opportunities dropdown items
+  const opportunitiesItems = [
+    { label: 'Ventures looking for founders', path: '/big-opportunities' },
+    { label: 'BIG Ideas', path: '/ideas' },
   ];
 
   // How It Works dropdown items
@@ -796,24 +804,54 @@ const handleLoginClick = async () => {
               BIG Pulse
             </button>
 
-            {/* BIG Ideas */}
-            <button
-              className="nav-btn"
-              onClick={() => handleNavigation('/ideas')}
-              style={styles.navButton}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#372C27';
-                e.currentTarget.style.transform = 'translateY(-1px)';
-                e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.15)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#5D432C';
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = 'none';
-              }}
+            {/* BIG Opportunities Dropdown */}
+            <div
+              ref={opportunitiesRef}
+              style={styles.dropdownWrapper}
+              onMouseEnter={() => handleMouseEnter('opportunities')}
+              onMouseLeave={handleMouseLeave}
             >
-              BIG Ideas
-            </button>
+              <button
+                className="nav-btn dropdown-btn"
+                style={{
+                  ...styles.dropdownButton,
+                  backgroundColor: openDropdown === 'opportunities' ? '#372C27' : '#5D432C',
+                }}
+                onClick={() => setOpenDropdown(openDropdown === 'opportunities' ? null : 'opportunities')}
+              >
+                BIG Opportunities
+                <span style={{
+                  ...styles.dropdownArrow,
+                  transform: openDropdown === 'opportunities' ? 'rotate(180deg)' : 'rotate(0deg)',
+                }}>▼</span>
+              </button>
+
+              <div style={{
+                ...styles.dropdownMenu,
+                ...(openDropdown === 'opportunities' ? styles.dropdownMenuOpen : {}),
+                left: 'auto',
+                right: '0',
+                transform: 'none',
+              }}>
+                {opportunitiesItems.map((item) => (
+                  <button
+                    key={item.label}
+                    style={styles.dropdownItem}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = '#F5F0E8';
+                      e.currentTarget.style.color = '#754A2D';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                      e.currentTarget.style.color = '#372C27';
+                    }}
+                    onClick={() => handleNavigation(item.path)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             {/* BIG Academy - Sixth */}
             <button
@@ -1102,19 +1140,32 @@ const handleLoginClick = async () => {
           BIG Pulse
         </button>
 
-        {/* BIG Ideas in mobile */}
-        <button
-          style={styles.mobileNavButton}
-          onClick={() => handleNavigation('/ideas')}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = '#372C27';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = '#5D432C';
-          }}
-        >
-          BIG Ideas
-        </button>
+        {/* BIG Opportunities in mobile */}
+        <div>
+          <button
+            style={styles.mobileDropdownHeader}
+            onClick={() => {
+              const items = document.getElementById('mobileOpportunitiesDropdownItems');
+              if (items) {
+                const isOpen = items.style.maxHeight === '500px';
+                items.style.maxHeight = isOpen ? '0' : '500px';
+              }
+            }}
+          >
+            BIG Opportunities ▼
+          </button>
+          <div id="mobileOpportunitiesDropdownItems" style={styles.mobileDropdownItems}>
+            {opportunitiesItems.map((item) => (
+              <button
+                key={item.label}
+                style={styles.mobileDropdownItem}
+                onClick={() => handleNavigation(item.path)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {/* BIG Academy - Sixth in mobile */}
         <button

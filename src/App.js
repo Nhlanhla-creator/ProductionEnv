@@ -31,7 +31,7 @@ import ArticleManagement from "./admin/pages/ArticleManagement"
 import OpportunityConsole from "./opportunities/AdminConsole"
 import VenturesAdmin from "./ventures/VenturesAdmin";
 import IdeasAdmin from "./ventures/IdeasAdmin";
-import { IdeasLanding, IdeaWizard, IdeaTeaser, MyIdeas } from "./ventures/IdeasPages";
+import { IdeasLanding, IdeaWizard, IdeaTeaser, MyIdeas, OpportunitiesPublic } from "./ventures/IdeasPages";
 // Add these after the Solutions imports (around line 40-50)
 import MatchingInfrastructure from "./main_pages/BIGInfrastructure/MatchingInfrastructure";
 import GrowthSuite from "./main_pages/BIGInfrastructure/GrowthSuite";
@@ -1081,6 +1081,7 @@ function App() {
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/big-opportunities" element={<OpportunitiesPublic />} />
         <Route path="/ideas" element={<IdeasLanding />} />
         <Route path="/ideas/new" element={<IdeaWizard />} />
         <Route path="/ideas/i/:slug" element={<IdeaTeaser />} />
