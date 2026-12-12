@@ -12,6 +12,7 @@ import { T, Card, Pill, Sparkline, PALETTE as P, tint, th, td } from "./ui";
 import { TIERS, GOALS, RISKS, HANDOFFS, DOWNTIME_PARETO, MARGIN_BRIDGE, LINEUP, ALERTS, moduleById } from "./data";
 import { useKpiSource } from "./report";
 import { useActions, AddActionButton } from "./actions";
+import { useSetup } from "./setup";
 
 const btn = { display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 8, padding: "5px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
 const dark = { ...btn, background: T.shale, color: "#fff", border: `1px solid ${T.shale}` };
@@ -275,7 +276,8 @@ function Presenter({ meeting, reg, go, onClose }) {
 export function MeetingScreens({ mod, go }) {
   const { sc } = useKpiSource();
   const reg = sc.register || "none";
-  const list = MEETING_LIST.filter((m) => !mod || m.module === mod.id || (m.alsoFor || []).includes(mod.id) || (mod.id === "production" && m.tier === 0));
+  const { meetings } = useSetup();
+  const list = (meetings || MEETING_LIST).filter((m) => !mod || m.module === mod.id || (m.alsoFor || []).includes(mod.id) || (mod.id === "production" && m.tier === 0));
   const [id, setId] = useState(list[0]?.id);
   const [presenting, setPresenting] = useState(false);
   const meeting = list.find((m) => m.id === id) || list[0];

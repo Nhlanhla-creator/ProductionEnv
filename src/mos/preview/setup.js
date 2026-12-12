@@ -4,13 +4,15 @@
  */
 import { ImportReview, CaptureFields } from "./acceptance";
 import React, { createContext, useContext, useState } from "react";
-import { CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download, PenLine, MapPin } from "lucide-react";
+import { CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download, MapPin, X, FileText } from "lucide-react";
 import { T, Card, Grid, Pill, ModuleTag, Progress, BuildsOn, th, td, tint } from "./ui";
 import {
   SETUP, SETUP_STEPS, COMPANY, MODULES, SITES, CONTRACT, DOWNTIME_CODES, ASSETS, SHIFT_PATTERN, ROLES,
   MEETING_SETUP, SEVEN_PS, moduleById, BENCHMARKS, BENCHMARK_TYPES, benchName, BENCHMARK_SOURCES, KPIS,
-  SECTOR_PACKS, STRUCTURES, ASSET_MODELS,
+  SECTOR_PACKS, STRUCTURES, ASSET_MODELS, TIERS,
 } from "./data";
+import { CompanyDetails, SiteTree, ContractsEditor, EditableCard, ImportCsv, downloadCsv, useSession, btn, dark, fld } from "./setupEdit";
+import { SAMPLE_REGISTERS } from "./sample";
 import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
 import { SourcingCard, SOURCING_DEFAULT } from "./serviceContracts";
 import { SectorSetup, LegalAppointments, OCEAN_BLUE, KELE, WASHBAY, SHUTDOWNS, FUELSERV, SITESERV, CIVILS, PLANT, HAULAGE, SECTOR_LIBRARY, DIV_COLORS, SITE_INFO } from "./sectorSetup";
@@ -19,15 +21,6 @@ import { INTERCO, KELE_DIVS } from "./kele";
 
 const Table = ({ children }) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse" }}>{children}</table></div>;
 const Note = ({ children }) => <div style={{ fontSize: 12, color: T.muted, marginTop: 10, lineHeight: 1.5 }}>{children}</div>;
-
-// Buttons look real but do nothing in the preview.
-function GhostButton({ icon: I, children }) {
-  return (
-    <button type="button" title="Available when the MOS goes live" style={{ display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 9, padding: "7px 12px", fontSize: 13, fontWeight: 600, cursor: "not-allowed" }}>
-      {I && <I size={15} aria-hidden="true" />} {children}
-    </button>
-  );
-}
 
 const STEP_STATUS = {
   done: { icon: CircleCheck, color: T.good, label: "Done" },
@@ -109,6 +102,21 @@ function FunctionsGrid() {
     </Card>
   );
 }
+// The company's meetings: tiered RAPs plus the weekly management scorecard, with their 7Ps.
+export const MEETINGS_DEFAULT = [...TIERS.slice(0, 3), { tier: 2, id: "scorecard", name: "Weekly management scorecard", cadence: "Monday 08:00, 60 min", chair: "Managing director", module: null }, ...TIERS.slice(3)]
+  .map((m, i) => ({ ...m, id: m.id || `m${i}`, ps: (MEETING_SETUP.find((x) => x.name === m.name) || { ps: [true, true, true, true, true, true, false] }).ps }));
+
+/** Which company is set up: Ocean Blue, a sample company, or another. */
+export function useCompany() {
+  const { divisions } = useSetup();
+  const d0 = divisions[0] || {};
+  const key = d0.id === "d1" ? "ob" : divisions.length > 1 ? "group" : d0.id || "none";
+  const sample = SAMPLE_REGISTERS[key] ? key : null;
+  const name = key === "ob" ? COMPANY.name : divisions.length > 1 ? (d0.name.startsWith("KELE") ? "KELE Group" : `${d0.name} group`) : d0.name || "This company";
+  const sites = divisions.flatMap((d) => d.sites || []);
+  return { key, sample, name, sites, divisions };
+}
+
 export function SetupProvider({ children }) {
   const [divisions, setDivisions] = useState(OCEAN_BLUE);
   const [fnModes, setFnModes] = useState(FN_DEFAULT);
@@ -117,12 +125,13 @@ export function SetupProvider({ children }) {
   const [reportCur, setReportCur] = useState("ZAR");
   const [sourcing, setSourcing] = useState(SOURCING_DEFAULT);
   const [structure, setStructure] = useState("multi");
+  const [meetings, setMeetings] = useState(MEETINGS_DEFAULT);
   const [levels, setLevels] = useState(() => Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])));
   const sector = divisions[0]?.sector || "mining";
   const setSector = (v) => setDivisions(divisions.map((d, i) => (i ? d : { ...d, sector: v, sel: {} })));
-  return <SetupContext.Provider value={{ sector, setSector, structure, setStructure, levels, setLevels, divisions, setDivisions, fnModes, setFnModes, fnApplies, setFnApplies, siteInfo, setSiteInfo, reportCur, setReportCur, sourcing, setSourcing }}>{children}</SetupContext.Provider>;
+  return <SetupContext.Provider value={{ sector, setSector, structure, setStructure, levels, setLevels, divisions, setDivisions, fnModes, setFnModes, fnApplies, setFnApplies, siteInfo, setSiteInfo, reportCur, setReportCur, sourcing, setSourcing, meetings, setMeetings }}>{children}</SetupContext.Provider>;
 }
-export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {}, divisions: OCEAN_BLUE, setDivisions() {}, fnModes: FN_DEFAULT, setFnModes() {}, fnApplies: {}, setFnApplies() {}, siteInfo: SITE_INFO, setSiteInfo() {}, reportCur: "ZAR", setReportCur() {}, sourcing: SOURCING_DEFAULT, setSourcing() {} };
+export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {}, divisions: OCEAN_BLUE, setDivisions() {}, fnModes: FN_DEFAULT, setFnModes() {}, fnApplies: {}, setFnApplies() {}, siteInfo: SITE_INFO, setSiteInfo() {}, reportCur: "ZAR", setReportCur() {}, sourcing: SOURCING_DEFAULT, setSourcing() {}, meetings: MEETINGS_DEFAULT, setMeetings() {} };
 
 function Checklist({ go }) {
   const done = SETUP_STEPS.filter((s) => s.status === "done").length;
@@ -182,6 +191,7 @@ function Tree({ nodes, depth = 0 }) {
 
 function CompanyPage({ go }) {
   const { sector, structure, setStructure, levels, setLevels, divisions } = useSetup();
+  const co = useCompany();
   const pack = SECTOR_PACKS[sector] || SECTOR_PACKS.mining;
   const base = STRUCTURES.find((x) => x.id === structure);
   // A group's tree is built from the divisions chosen in the sector pack step.
@@ -235,18 +245,10 @@ function CompanyPage({ go }) {
       <FunctionsGrid />
       <SourcingCard />
       <IntercoCard />
-      <Grid min={260}>
-        <Card title="Company">
-          {[["Name", COMPANY.name], ["Sector", `${pack.name}: contract miner`], ["Country", "South Africa"], ["Financial year", "March to February"], ["Currency", "Rand (ZAR)"]].map(([k, v]) => (
-            <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "8px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}><span style={{ color: T.muted }}>{k}</span><span style={{ color: T.ink, fontWeight: 600, textAlign: "right" }}>{v}</span></div>
-          ))}
-          <div style={{ marginTop: 12 }}><GhostButton icon={PenLine}>Edit details</GhostButton></div>
-        </Card>
-        <Card title="Inside Pit 2" aside="Pits and areas below the site">
-          <Tree nodes={SITES} />
-          <div style={{ marginTop: 12 }}><GhostButton icon={Plus}>Add a pit, plant or area</GhostButton></div>
-        </Card>
-      </Grid>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 16 }}>
+        <CompanyDetails key={co.key} coKey={co.key} name={co.name} sites={co.sites} sector={pack.name} />
+        <SiteTree key={`t${co.key}`} coKey={co.key} title={co.key === "ob" ? "Inside the sites" : "Sites and areas"} initial={co.key === "ob" ? SITES : co.sites.map((x) => ({ name: x, type: "Site" }))} />
+      </div>
       <Card title="Structure diagram" aside="Drag to rearrange; everything else hangs off this structure">
         <DiagramTree initial={STRUCTURE_NODES} editable />
       </Card>
@@ -254,124 +256,122 @@ function CompanyPage({ go }) {
   );
 }
 
+const UNIT = { "R/t": "tonne", "R/bcm": "bcm", "R/m drilled": "metre drilled", "R/h per machine": "hour per machine" };
 function ContractsPage({ go }) {
-  const ownerColor = { Contractor: [T.shale, "#EEEEEE"], Client: [T.warn, T.warnSoft], "Force majeure": [T.muted, "#F2F2F2"] };
+  const co = useCompany();
+  const initial = co.key === "ob"
+    ? [{ client: CONTRACT.client, name: "Load and haul, Pit 2", term: CONTRACT.term, value: CONTRACT.value, scope: CONTRACT.scope.map((x) => ({ line: x.line, rate: x.rate, unit: UNIT[x.unit] || x.unit, volume: x.volume })), slas: CONTRACT.slas.map(([what, target]) => ({ what, target })) }]
+    : co.divisions.flatMap((d) => (d.contracts || []).map((c) => ({ client: c.client, name: c.name, term: "To confirm", value: "To confirm", scope: (c.services || []).map((sv) => ({ line: sv, rate: "", unit: "month", volume: "" })), slas: [] })));
+  const awards = co.key === "ob" ? [{ client: "Sable Coal", name: "Pit 5 trial: load and haul", from: "Commercial: bid won", term: "6 months", value: "R14m", scope: [{ line: "Load and haul coal, trial", rate: 19.2, unit: "tonne", volume: "120 kt" }] }] : [];
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Strategy & Execution: Operating Model", "/Strategy"]]} />
-      <section style={{ background: "#fff", border: `1px solid ${T.line}`, borderLeft: `6px solid ${T.hivis}`, borderRadius: 14, padding: 18, display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-        <div>
-          <div style={{ fontSize: 12, color: T.muted }}>Contract</div>
-          <div style={{ fontSize: 18, fontWeight: 700, color: T.ink }}>{CONTRACT.client}</div>
-          <div style={{ fontSize: 13, color: T.body }}>{CONTRACT.term} · {CONTRACT.value}</div>
-        </div>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}><GhostButton icon={Upload}>Upload contract PDF</GhostButton><GhostButton icon={Plus}>Add contract</GhostButton></div>
-      </section>
-      <Card title="Scope and rates" aside="The contract baseline the plan and margin are measured against">
-        <Table>
-          <thead><tr>{["Scope line", "Rate", "Volume"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{CONTRACT.scope.map((s) => (
-            <tr key={s.line}><td style={{ ...td, color: T.ink, fontWeight: 600 }}>{s.line}</td><td style={td}>R{s.rate >= 1000 ? s.rate.toLocaleString("en-ZA") : s.rate.toFixed(2)} {s.unit.replace("R/", "per ")}</td><td style={td}>{s.volume}</td></tr>
-          ))}</tbody>
-        </Table>
-      </Card>
-      <Grid min={320}>
-        <Card title="Service levels (SLAs)">
-          {CONTRACT.slas.map(([k, v]) => (
-            <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "9px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}><span style={{ color: T.ink }}>{k}</span><strong style={{ color: T.body }}>{v}</strong></div>
-          ))}
-        </Card>
-        <Card title="Who owns each kind of delay" aside="Decides what can be claimed">
-          {DOWNTIME_CODES.map((d) => {
-            const [fg, bg] = ownerColor[d.owner];
-            return (
-              <div key={d.code} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}>
-                <span style={{ color: T.ink }}>{d.code}</span><Pill color={fg} bg={bg}>{d.owner}</Pill>
-              </div>
-            );
-          })}
-          <Note>Owners can be changed per contract, with a reason, for example when the client agrees weather is theirs.</Note>
-        </Card>
-      </Grid>
+      <ContractsEditor key={co.key} coKey={co.key} initial={initial.length ? initial : [{ client: "First client", name: "Contract", term: "To confirm", value: "To confirm", scope: [], slas: [], draft: true }]} awards={awards}
+        owners={DOWNTIME_CODES.map((d) => ({ code: d.code, owner: d.owner }))} ownerList={["Contractor", "Client", "Force majeure"]} />
     </div>
   );
 }
 
+const ASSET_COLS = [{ key: "id", label: "Asset", required: true }, { key: "group", label: "Group", required: true }, { key: "model", label: "Make and model", width: 170 }, { key: "ownership", label: "Ownership", options: ["Owned", "Leased", "Rented", "Loaned", "Hired"] }, { key: "hours", label: "Engine hours", num: true }, { key: "status", label: "Status", options: ["Active", "Down", "Standby", "Disposed"] }];
+const MODEL_COLS = [{ key: "model", label: "Model", width: 140 }, { key: "group", label: "Group" }, { key: "count", label: "Fleet", num: true }, { key: "capacity", label: "Capacity" }, { key: "fill", label: "Fill factor" }, { key: "fuel", label: "Fuel burn L/h (low, medium, high)", width: 150 }, { key: "avail", label: "OEM availability %", num: true }, { key: "rate", label: "Productivity", width: 150 }, { key: "service", label: "Service interval" }, { key: "source", label: "Source", width: 150 }];
 function AssetsPage({ go }) {
-  const owned = { Owned: [T.shale, "#EEEEEE"], Leased: [T.warn, T.warnSoft], Rented: ["#8E5BA8", "#F1E9F5"] };
+  const co = useCompany();
+  const owned = { Owned: [T.shale, "#EEEEEE"], Leased: [T.warn, T.warnSoft], Rented: ["#8E5BA8", "#F1E9F5"], Hired: ["#8E5BA8", "#F1E9F5"], Loaned: [T.muted, "#F2F2F2"] };
+  const init = co.key === "ob" ? ASSETS.map((a) => ({ ...a })) : co.sample ? SAMPLE_REGISTERS[co.sample].rows.map((r) => ({ id: r[4], group: r[2], model: r[3], ownership: "Owned", hours: "", status: "Active" })) : [];
+  const [assets, setAssets] = useSession(`assets:${co.key}`, init);
+  const [models, setModels] = useSession(`models:${co.key}`, () => (co.key === "ob" ? ASSET_MODELS.map((m) => ({ ...m, fuel: m.fuel.join(" · ") })) : []));
+  const [awards, setAwards] = useSession(`assetAwards:${co.key}`, co.key === "ob" ? [{ id: "WB-01", group: "Water bowsers", model: "Volvo A40 water bowser", ownership: "Hired", hours: "", status: "Active", from: "Supply award: water bowser hire, 6 months" }] : []);
+  const [msg, setMsg] = useState("");
+  const hb = React.useRef(null);
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Asset setup", "/digital-twin/setup/asset-setup"]]} />
-      <Card title="Asset register" aside="35 machines in 9 groups">
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
-          <GhostButton icon={Plus}>Add asset</GhostButton><GhostButton icon={Upload}>Import from spreadsheet</GhostButton><GhostButton icon={Download}>Download template</GhostButton>
-        </div>
-        <Table>
-          <thead><tr>{["Asset", "Group", "Make and model", "Ownership", "Engine hours", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{ASSETS.map((a) => {
-            const [fg, bg] = owned[a.ownership];
-            return (
-              <tr key={a.id}>
-                <td style={{ ...td, fontWeight: 700, color: T.ink }}>{a.id}</td><td style={td}>{a.group}</td><td style={td}>{a.model}</td>
-                <td style={td}><Pill color={fg} bg={bg}>{a.ownership}</Pill></td>
-                <td style={{ ...td, fontVariantNumeric: "tabular-nums" }}>{a.hours.toLocaleString("en-ZA")}</td>
-                <td style={td}><Pill color={a.status === "Active" ? T.good : T.bad} bg={a.status === "Active" ? T.goodSoft : T.badSoft}>{a.status}</Pill></td>
-              </tr>
-            );
-          })}</tbody>
-        </Table>
-        <Note>Showing 7 of 35. Ownership can be owned, leased, rented or loaned; it drives cost per hour and the capex view.</Note>
-      </Card>
-      <Card title="Models and OEM data" aside="Set once per model; it becomes the OEM benchmark on every chart">
-        <Table>
-          <thead><tr>{["Model", "Group", "Fleet", "Capacity", "Fill factor", "Fuel burn L/h (low, medium, high load)", "OEM availability", "Productivity", "Service interval", "Source"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{ASSET_MODELS.map((m) => (
-            <tr key={m.model}>
-              <td style={{ ...td, fontWeight: 700, color: T.ink, whiteSpace: "nowrap" }}>{m.model}</td><td style={td}>{m.group}</td><td style={td}>{m.count}</td><td style={td}>{m.capacity}</td><td style={td}>{m.fill}</td>
-              <td style={{ ...td, whiteSpace: "nowrap" }}>{m.fuel.join(" · ")}</td><td style={td}>{m.avail}%</td><td style={td}>{m.rate}</td><td style={td}>{m.service}</td><td style={{ ...td, fontSize: 12, color: T.muted }}>{m.source}</td>
-            </tr>
-          ))}</tbody>
-        </Table>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}><GhostButton icon={Plus}>Add model</GhostButton><GhostButton icon={Upload}>Upload OEM handbook</GhostButton></div>
-        <Note>Sample figures. Fuel burn at the duty you run (medium for most haul roads) becomes the OEM line on fuel charts; OEM availability becomes the line on availability charts. Market and your-best benchmarks are worked out for you.</Note>
-      </Card>
+      {awards.length > 0 && (
+        <Card title="Bought or hired through Supply" aside="Add them to the register">
+          {awards.map((a, i) => (
+            <div key={a.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center", fontSize: 13, flexWrap: "wrap" }}>
+              <span><strong style={{ color: T.ink }}>{a.id}</strong> {a.model} · <span style={{ color: T.muted }}>{a.from}</span></span>
+              <button onClick={() => { const { from, ...rest } = a; setAssets([...assets, rest]); setAwards(awards.filter((_, j) => j !== i)); setMsg(`${a.id} added to the register.`); }} style={dark}><Plus size={13} aria-hidden="true" /> Add to register</button>
+            </div>
+          ))}
+        </Card>
+      )}
+      <EditableCard title="Asset register" aside={`${assets.length} asset${assets.length === 1 ? "" : "s"} in ${new Set(assets.map((a) => a.group)).size} groups`} label="asset"
+        cols={ASSET_COLS} rows={assets} setRows={setAssets} blank={{ id: "", group: "", model: "", ownership: "Owned", hours: "", status: "Active" }}
+        render={{ ownership: (v) => <Pill color={(owned[v] || owned.Owned)[0]} bg={(owned[v] || owned.Owned)[1]}>{v}</Pill>, hours: (v) => (v === "" ? "–" : Number(v).toLocaleString("en-ZA")), status: (v) => <Pill color={v === "Active" ? T.good : v === "Down" ? T.bad : T.muted} bg={v === "Active" ? T.goodSoft : v === "Down" ? T.badSoft : "#F2F2F2"}>{v}</Pill> }}
+        extra={<><ImportCsv cols={ASSET_COLS} onRows={(rows) => { setAssets([...assets, ...rows.map((r) => ({ ownership: "Owned", status: "Active", ...Object.fromEntries(Object.entries(r).filter(([, v]) => v !== "")) }))]); setMsg(`${rows.length} asset${rows.length === 1 ? "" : "s"} imported.`); }} template={{ name: "Asset register template.csv", example: { id: "HT-21", group: "Haul trucks", model: "Cat 777G", ownership: "Owned", hours: "12400", status: "Active" } }} />{msg && <span role="status" style={{ fontSize: 12, color: T.good, fontWeight: 600 }}>{msg}</span>}</>}
+        note="Ownership can be owned, leased, rented, hired or loaned; it drives cost per hour and the capex view." />
+      <EditableCard title="Models and OEM data" aside="Set once per model; it becomes the OEM benchmark on every chart" label="model" cols={MODEL_COLS} rows={models} setRows={setModels}
+        blank={{ model: "", group: "", count: "", capacity: "", fill: "", fuel: "", avail: "", rate: "", service: "", source: "" }} render={{ avail: (v) => (v === "" ? "–" : `${v}%`) }}
+        extra={<><input ref={hb} type="file" accept=".pdf,application/pdf" aria-label="Choose an OEM handbook" style={{ display: "none" }} onChange={(e) => { const f = e.target.files[0]; e.target.value = ""; if (f) setMsg(`${f.name} attached. When the MOS is live, AI reads it and suggests model figures for you to confirm.`); }} /><button onClick={() => hb.current.click()} style={btn}><Upload size={15} aria-hidden="true" /> Upload OEM handbook</button></>}
+        note="Fuel burn at the duty you run becomes the OEM line on fuel charts; OEM availability becomes the line on availability charts." />
     </div>
   );
 }
 
 function TeamsPage({ go }) {
+  const co = useCompany();
   const onColor = { Day: [T.ink, T.hivisSoft], Night: ["#fff", T.shale], Off: [T.muted, "#F2F2F2"] };
+  const [pat, setPat] = useSession(`pattern:${co.key}`, () => ({ name: SHIFT_PATTERN.name, cycle: SHIFT_PATTERN.cycle }));
+  const [shifts, setShifts] = useSession(`shifts:${co.key}`, () => SHIFT_PATTERN.shifts.map((x) => ({ ...x })));
+  const [crews, setCrews] = useSession(`crews:${co.key}`, () => SHIFT_PATTERN.crews.map((x) => ({ ...x })));
+  const [edit, setEdit] = useState(false);
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Team setup", "/digital-twin/setup/shifts"]]} />
-      <Grid min={260}>
-        <Card title="Shift pattern">
-          <div style={{ fontSize: 16, fontWeight: 700, color: T.ink }}>{SHIFT_PATTERN.name}</div>
-          <div style={{ fontSize: 13, color: T.body, marginBottom: 12 }}>{SHIFT_PATTERN.cycle}</div>
-          {SHIFT_PATTERN.shifts.map((s) => (
-            <div key={s.name} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}><span style={{ color: T.ink, fontWeight: 600 }}>{s.name} shift</span><span>{s.time}</span></div>
-          ))}
-          <div style={{ marginTop: 12 }}><GhostButton icon={PenLine}>Change pattern</GhostButton></div>
-        </Card>
-        <Card title="Crews" aside="Who is on today">
-          <Grid min={150} gap={10}>
-            {SHIFT_PATTERN.crews.map((c) => {
-              const [fg, bg] = onColor[c.on];
-              return (
-                <div key={c.crew} style={{ border: `1px solid ${T.line}`, borderRadius: 12, padding: 12 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span style={{ fontSize: 22, fontWeight: 700, color: T.ink }}>Crew {c.crew}</span>
-                    <Pill color={fg} bg={bg}>{c.on === "Off" ? "Off" : `${c.on} shift`}</Pill>
-                  </div>
-                  <div style={{ fontSize: 12, color: T.body, marginTop: 6 }}>{c.supervisor}, supervisor</div>
-                  <div style={{ fontSize: 12, color: T.muted }}>{c.size} people</div>
-                </div>
-              );
-            })}
-          </Grid>
-        </Card>
-      </Grid>
+      <Card title="Shift pattern" aside={<button onClick={() => setEdit(!edit)} style={edit ? dark : btn} aria-pressed={edit}>{edit ? "Done" : "Change pattern"}</button>}>
+        {edit
+          ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 8 }}>
+              <label style={{ display: "grid", gap: 3, fontSize: 12, color: T.muted }}>Pattern<input aria-label="Pattern" style={fld} value={pat.name} onChange={(e) => setPat({ ...pat, name: e.target.value })} /></label>
+              <label style={{ display: "grid", gap: 3, fontSize: 12, color: T.muted }}>Cycle<input aria-label="Cycle" style={fld} value={pat.cycle} onChange={(e) => setPat({ ...pat, cycle: e.target.value })} /></label>
+            </div>
+          : <><div style={{ fontSize: 16, fontWeight: 700, color: T.ink }}>{pat.name}</div><div style={{ fontSize: 13, color: T.body }}>{pat.cycle}</div></>}
+      </Card>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 16 }}>
+        <EditableCard title="Shifts" label="shift" cols={[{ key: "name", label: "Shift" }, { key: "time", label: "Times" }]} rows={shifts} setRows={setShifts} blank={{ name: "", time: "" }} />
+        <EditableCard title="Crews" aside="Who is on today" label="crew" cols={[{ key: "crew", label: "Crew" }, { key: "supervisor", label: "Supervisor" }, { key: "size", label: "People", num: true }, { key: "on", label: "On today", options: ["Day", "Night", "Off"] }]}
+          rows={crews} setRows={setCrews} blank={{ crew: "", supervisor: "", size: "", on: "Off" }} render={{ crew: (v) => `Crew ${v}`, on: (v) => <Pill color={(onColor[v] || onColor.Off)[0]} bg={(onColor[v] || onColor.Off)[1]}>{v === "Off" ? "Off" : `${v} shift`}</Pill> }} />
+      </div>
     </div>
+  );
+}
+
+const PEOPLE_COLS = [{ key: "name", label: "Name", required: true }, { key: "email", label: "Email", width: 190 }, { key: "role", label: "MOS role", options: ROLES.map((r) => r.role) }, { key: "crew", label: "Team or crew" }, { key: "status", label: "Status", options: ["Active", "Invite ready", "Left"] }];
+function PeopleList() {
+  const co = useCompany();
+  const [people, setPeople] = useSession(`people:${co.key}`, () => (co.key === "ob" ? [{ name: "S. Dlamini", email: "s.dlamini@oceanblue.example", role: "Shift supervisor", crew: "Crew A", status: "Active" }, { name: "B. Mthembu", email: "b.mthembu@oceanblue.example", role: "Engineering foreman", crew: "Workshop", status: "Active" }, { name: "K. Ndlovu", email: "k.ndlovu@oceanblue.example", role: "Planner", crew: "Engineering", status: "Active" }] : []));
+  const [from, setFrom] = useSession(`peopleFrom:${co.key}`, co.key === "ob" ? [{ name: "T. Ndaba", role: "Engineering intern", crew: "Workshop", from: "My Requests: Interns (placed)" }, { name: "Dr L. Moyo", role: "Advisory board member", crew: "Board", from: "My Requests: Advisors (appointed)" }] : []);
+  const [inv, setInv] = useState(null);
+  const [msg, setMsg] = useState("");
+  return (
+    <>
+      {from.length > 0 && (
+        <Card title="Placed or appointed through My Requests" aside="Add them so they count in coverage and the org chart">
+          {from.map((p, i) => (
+            <div key={p.name} style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center", fontSize: 13, padding: "4px 0", flexWrap: "wrap" }}>
+              <span><strong style={{ color: T.ink }}>{p.name}</strong>, {p.role} · <span style={{ color: T.muted }}>{p.from}</span></span>
+              <button onClick={() => { setPeople([...people, { name: p.name, email: "", role: p.role.includes("intern") ? "Shift supervisor" : "Managing director", crew: p.crew, status: "Invite ready" }]); setFrom(from.filter((_, j) => j !== i)); setMsg(`${p.name} added. Check their MOS role.`); }} style={dark}><Plus size={13} aria-hidden="true" /> Add</button>
+            </div>
+          ))}
+        </Card>
+      )}
+      <EditableCard title="People" aside={`${people.length} on the MOS`} label="person" cols={PEOPLE_COLS} rows={people} setRows={setPeople} blank={{ name: "", email: "", role: ROLES[0].role, crew: "", status: "Invite ready" }}
+        render={{ status: (v) => <Pill color={v === "Active" ? T.good : v === "Left" ? T.muted : T.warn} bg={v === "Active" ? T.goodSoft : v === "Left" ? "#F2F2F2" : T.warnSoft}>{v}</Pill> }}
+        extra={<>
+          <button onClick={() => setInv({ name: "", email: "", role: ROLES[2].role })} style={btn}><Plus size={15} aria-hidden="true" /> Invite a person</button>
+          <ImportCsv label="Import staff list" cols={PEOPLE_COLS.slice(0, 4)} onRows={(rows) => { setPeople([...people, ...rows.map((r) => ({ ...r, role: ROLES.some((x) => x.role === r.role) ? r.role : ROLES[2].role, status: "Invite ready" }))]); setMsg(`${rows.length} people imported.`); }} template={{ name: "Staff list template.csv", example: { name: "N. Zulu", email: "n.zulu@company.co.za", role: "Shift supervisor", crew: "Crew B" } }} />
+          {msg && <span role="status" style={{ fontSize: 12, color: T.good, fontWeight: 600 }}>{msg}</span>}
+        </>}
+        note="Invites go out when the MOS is live. A person who leaves stays in the history; IT gets the leaver handoff." />
+      {inv && (
+        <form onSubmit={(e) => { e.preventDefault(); if (inv.name.trim() && /@/.test(inv.email)) { setPeople([...people, { ...inv, crew: "", status: "Invite ready" }]); setInv(null); setMsg(`Invite ready for ${inv.name}.`); } }} style={{ display: "flex", gap: 8, flexWrap: "wrap", background: T.cream, borderRadius: 12, padding: 12 }}>
+          <input aria-label="Name" placeholder="Name" value={inv.name} onChange={(e) => setInv({ ...inv, name: e.target.value })} style={{ ...fld, width: 180 }} />
+          <input aria-label="Email" placeholder="Email" value={inv.email} onChange={(e) => setInv({ ...inv, email: e.target.value })} style={{ ...fld, width: 220 }} />
+          <select aria-label="MOS role" value={inv.role} onChange={(e) => setInv({ ...inv, role: e.target.value })} style={{ ...fld, width: 200 }}>{ROLES.map((r) => <option key={r.role}>{r.role}</option>)}</select>
+          <button type="submit" style={dark}>Invite</button><button type="button" onClick={() => setInv(null)} style={btn}>Cancel</button>
+        </form>
+      )}
+    </>
   );
 }
 
@@ -382,7 +382,6 @@ function PeoplePage({ go }) {
       <BuildsOn go={go} items={[["People Performance", "/People"], ["Team setup", "/digital-twin/setup/shifts"]]} />
       <LegalAppointments divisions={divisions} siteInfo={siteInfo} />
       <Card title="MOS roles" aside="What each role can do">
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}><GhostButton icon={Plus}>Invite a person</GhostButton><GhostButton icon={Upload}>Import staff list</GhostButton></div>
         <Table>
           <thead><tr>{["Role", "Module", "Can do"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
           <tbody>{ROLES.map((r) => (
@@ -395,6 +394,7 @@ function PeoplePage({ go }) {
         </Table>
         <Note>People only see what their role allows. Investors, catalysts and advisors see only what the company shares with them.</Note>
       </Card>
+      <PeopleList />
       <Card title="Org chart" aside="Drag people or teams to change who they report to">
         <DiagramTree initial={ORG_NODES} editable />
       </Card>
@@ -435,24 +435,39 @@ function SectorPackPage({ go }) {
 }
 
 export function MeetingsSetupPage({ go }) {
+  const { meetings, setMeetings } = useSetup();
+  const [f, setF] = useState(null);
+  const toggle = (i, j) => setMeetings(meetings.map((m, n) => (n === i ? { ...m, ps: m.ps.map((x, k) => (k === j ? !x : x)) } : m)));
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Governance Calendar", "/governance-calendar"]]} />
-      <Card title="RAP meetings and the 7Ps" aside="A meeting is ready when all seven are set">
-        <div style={{ marginBottom: 14 }}><GhostButton icon={Plus}>Add meeting</GhostButton></div>
+      <Card title="RAP meetings and the 7Ps" aside="A meeting is ready when all seven are set. These are the meetings on Report's meeting screens.">
+        <div style={{ marginBottom: 14, display: "flex", gap: 8 }}><button onClick={() => setF({ name: "", tier: "2", cadence: "", chair: "", module: "" })} style={btn}><Plus size={15} aria-hidden="true" /> Add meeting</button></div>
+        {f && (
+          <form onSubmit={(e) => { e.preventDefault(); if (f.name.trim() && f.chair.trim()) { setMeetings([...meetings, { id: `new${meetings.length}`, name: f.name.trim(), tier: Number(f.tier), cadence: f.cadence || "To set", chair: f.chair.trim(), module: f.module || null, ps: [true, false, false, false, false, false, false] }]); setF(null); } }} style={{ display: "flex", gap: 8, flexWrap: "wrap", background: T.cream, borderRadius: 12, padding: 12, marginBottom: 12 }}>
+            <input aria-label="Meeting name" placeholder="Meeting, e.g. Weekly fuel review" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} style={{ ...fld, width: 220 }} />
+            <select aria-label="Tier" value={f.tier} onChange={(e) => setF({ ...f, tier: e.target.value })} style={{ ...fld, width: 110 }}>{[0, 1, 2, 3, 4].map((t) => <option key={t} value={t}>Tier {t}</option>)}</select>
+            <input aria-label="When" placeholder="When, e.g. Friday 09:00, 45 min" value={f.cadence} onChange={(e) => setF({ ...f, cadence: e.target.value })} style={{ ...fld, width: 210 }} />
+            <input aria-label="Chair" placeholder="Chair, e.g. Stores officer" value={f.chair} onChange={(e) => setF({ ...f, chair: e.target.value })} style={{ ...fld, width: 180 }} />
+            <select aria-label="Function" value={f.module} onChange={(e) => setF({ ...f, module: e.target.value })} style={{ ...fld, width: 170 }}><option value="">Whole company</option>{MODULES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select>
+            <button type="submit" style={dark}>Add</button><button type="button" onClick={() => setF(null)} style={btn}>Cancel</button>
+          </form>
+        )}
         <Table>
-          <thead><tr><th style={th}>Meeting</th>{SEVEN_PS.map((p) => <th key={p} style={{ ...th, textAlign: "center" }}>{p}</th>)}<th style={th}>Ready</th></tr></thead>
-          <tbody>{MEETING_SETUP.map((m) => {
+          <thead><tr><th style={th}>Meeting</th>{SEVEN_PS.map((p) => <th key={p} style={{ ...th, textAlign: "center" }}>{p}</th>)}<th style={th}>Ready</th><th style={th}><span style={{ position: "absolute", left: -9999 }}>Remove</span></th></tr></thead>
+          <tbody>{meetings.map((m, i) => {
             const ready = m.ps.every(Boolean);
             return (
-              <tr key={m.name}>
-                <td style={td}><span style={{ display: "inline-grid", placeItems: "center", width: 28, height: 28, borderRadius: 8, background: T.shale, color: "#fff", fontWeight: 700, fontSize: 11, marginRight: 8 }}>T{m.tier}</span><strong style={{ color: T.ink }}>{m.name}</strong></td>
-                {m.ps.map((ok, i) => <td key={i} style={{ ...td, textAlign: "center" }}>{ok ? <CircleCheck size={18} color={T.good} aria-label="Set" /> : <Circle size={18} color="#D0D0D0" aria-label="Not set" />}</td>)}
+              <tr key={m.id}>
+                <td style={td}><span style={{ display: "inline-grid", placeItems: "center", width: 28, height: 28, borderRadius: 8, background: T.shale, color: "#fff", fontWeight: 700, fontSize: 11, marginRight: 8 }}>T{m.tier}</span><strong style={{ color: T.ink }}>{m.name}</strong><div style={{ fontSize: 11, color: T.muted, marginLeft: 36 }}>{m.cadence} · {m.chair}</div></td>
+                {m.ps.map((ok, j) => <td key={j} style={{ ...td, textAlign: "center" }}><button onClick={() => toggle(i, j)} aria-label={`${SEVEN_PS[j]} for ${m.name}: ${ok ? "set" : "not set"}`} aria-pressed={ok} style={{ all: "unset", cursor: "pointer" }}>{ok ? <CircleCheck size={18} color={T.good} aria-hidden="true" /> : <Circle size={18} color="#D0D0D0" aria-hidden="true" />}</button></td>)}
                 <td style={td}><Pill color={ready ? T.good : T.warn} bg={ready ? T.goodSoft : T.warnSoft}>{ready ? "Ready" : "Incomplete"}</Pill></td>
+                <td style={td}><button onClick={() => setMeetings(meetings.filter((_, n) => n !== i))} aria-label={`Remove ${m.name}`} style={{ ...btn, padding: "4px 7px" }}><X size={13} aria-hidden="true" /></button></td>
               </tr>
             );
           })}</tbody>
         </Table>
+        <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>Click a circle to mark one of the 7Ps as set or not set.</div>
       </Card>
     </div>
   );
@@ -469,6 +484,17 @@ const SYSTEMS = [
   ["Work orders", "No system", "Maintenance jobs and parts", "manual", "Daily", 6],
 ];
 const HISTORY_OPTIONS = [36, 24, 18, 12, 6, 0];
+
+function HistoryUpload({ name, got, onFile }) {
+  const ref = React.useRef(null);
+  return (
+    <span style={{ display: "inline-grid", gap: 3 }}>
+      <input ref={ref} type="file" aria-label={`Choose a history file for ${name}`} style={{ display: "none" }} onChange={(e) => { if (e.target.files[0]) onFile(e.target.files[0].name); e.target.value = ""; }} />
+      <button onClick={() => ref.current.click()} style={btn}><Upload size={14} aria-hidden="true" /> Upload history</button>
+      {got && <span role="status" style={{ fontSize: 11, color: T.good, display: "inline-flex", gap: 4, alignItems: "center" }}><FileText size={11} aria-hidden="true" />{got} received; months are counted after it is checked</span>}
+    </span>
+  );
+}
 
 function DataSourcesPage({ go }) {
   const st = { connected: [T.good, T.goodSoft, "Connected"], import: [T.shale, "#EEEEEE", "Import"], manual: [T.warn, T.warnSoft, "Manual capture"] };
@@ -502,7 +528,9 @@ function DataSourcesPage({ go }) {
                       <span style={{ width: 80, height: 7, background: "#EEE", borderRadius: 4 }}><span style={{ display: "block", width: `${Math.min(h / 36, 1) * 100}%`, height: 7, background: hc, borderRadius: 4 }} /></span>
                     </div>
                   </td>
-                  <td style={td}>{r[3] === "manual" ? <GhostButton icon={Download}>Template</GhostButton> : <GhostButton icon={Upload}>Upload history</GhostButton>}</td>
+                  <td style={td}>{r[3] === "manual"
+                    ? <button onClick={() => downloadCsv(`${r[0]} template.csv`, [{ key: "d", label: "Date" }, { key: "s", label: "Shift" }, { key: "w", label: "Where" }, { key: "a", label: "Asset or item" }, { key: "v", label: "Value" }, { key: "u", label: "Unit" }, { key: "n", label: "Note" }])} style={btn}><Download size={14} aria-hidden="true" /> Template</button>
+                    : <HistoryUpload name={r[0]} got={r[6]} onFile={(f) => setRow(i, 6, f)} />}</td>
                 </tr>
               );
             })}</tbody>
@@ -525,7 +553,9 @@ function DataSourcesPage({ go }) {
 export const ASSET_FUNCTIONS = ["production", "engineering", "supply"];
 const CHART_BENCH_MODULE = { tonnes_week: "production", savings_month: "supply", health: null };
 export function BenchmarksPage({ mod }) {
-  const all = Object.entries(BENCHMARKS).flatMap(([key, list]) => list.map((b) => ({ key, ...b, kpi: KPIS.find((k) => k.id === key) })));
+  const [added, setAdded] = useSession("benchmarks:added", []);
+  const [f, setF] = useState(null);
+  const all = [...Object.entries(BENCHMARKS).flatMap(([key, list]) => list.map((b) => ({ key, ...b, kpi: KPIS.find((k) => k.id === key) }))), ...added.map((b) => ({ ...b, kpi: KPIS.find((k) => k.id === b.key) }))];
   const rows = mod ? all.filter((r) => (r.kpi ? r.kpi.module : CHART_BENCH_MODULE[r.key]) === mod.id) : all;
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -565,7 +595,18 @@ export function BenchmarksPage({ mod }) {
             );
           })}</tbody>
         </Table>
-        <div style={{ marginTop: 12 }}><GhostButton icon={Plus}>Add a market or industry benchmark</GhostButton></div>
+        <div style={{ marginTop: 12 }}>
+          {f ? (
+            <form onSubmit={(e) => { e.preventDefault(); if (f.key && f.value && f.source.trim()) { setAdded([...added, { key: f.key, type: f.type, value: f.value, source: f.source.trim(), date: f.date }]); setF(null); } }} style={{ display: "flex", gap: 8, flexWrap: "wrap", background: T.cream, borderRadius: 12, padding: 12 }}>
+              <select aria-label="KPI" value={f.key} onChange={(e) => setF({ ...f, key: e.target.value })} style={{ ...fld, width: 230 }}><option value="">Choose the KPI</option>{KPIS.filter((k) => !mod || k.module === mod.id).map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}</select>
+              <select aria-label="Benchmark type" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })} style={{ ...fld, width: 150 }}>{Object.keys(BENCHMARK_TYPES).filter((t) => t === "market" || t === "industry" || t === "oem").map((t) => <option key={t} value={t}>{BENCHMARK_TYPES[t].label}</option>)}</select>
+              <input aria-label="Value" placeholder="Value" value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} style={{ ...fld, width: 100 }} />
+              <input aria-label="Source" placeholder="Source, e.g. Minerals Council 2026" value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })} style={{ ...fld, width: 230 }} />
+              <input aria-label="Date" placeholder="Date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} style={{ ...fld, width: 110 }} />
+              <button type="submit" style={dark}>Add</button><button type="button" onClick={() => setF(null)} style={btn}>Cancel</button>
+            </form>
+          ) : <button onClick={() => setF({ key: "", type: Object.keys(BENCHMARK_TYPES).find((t) => t === "industry") || Object.keys(BENCHMARK_TYPES)[0], value: "", source: "", date: "" })} style={btn}><Plus size={15} aria-hidden="true" /> Add a market or industry benchmark</button>}
+        </div>
         <Note>{!mod || ASSET_FUNCTIONS.includes(mod.id) ? "OEM figures come from the asset register (Setup, Assets and OEM data). " : ""}Your bests are calculated from the history loaded for the baseline. Market benchmarks appear only when at least 5 peers in the same sector and size band report, and no single company can be identified. Every value in the preview is a sample, not a published figure.</Note>
       </Card>
     </div>
