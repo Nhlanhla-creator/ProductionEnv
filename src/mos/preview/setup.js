@@ -17,6 +17,7 @@ import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
 import { SourcingCard, SOURCING_DEFAULT } from "./serviceContracts";
 import { SectorSetup, LegalAppointments, OCEAN_BLUE, KELE, WASHBAY, SHUTDOWNS, FUELSERV, SITESERV, CIVILS, PLANT, HAULAGE, SECTOR_LIBRARY, DIV_COLORS, SITE_INFO } from "./sectorSetup";
 import { INTERCO, KELE_DIVS } from "./kele";
+import { AccessPage } from "./accessPages";
 
 
 const Table = ({ children }) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse" }}>{children}</table></div>;
@@ -337,9 +338,12 @@ function TeamsPage({ go }) {
 }
 
 const PEOPLE_COLS = [{ key: "name", label: "Name", required: true }, { key: "email", label: "Email", width: 190 }, { key: "role", label: "MOS role", options: ROLES.map((r) => r.role) }, { key: "crew", label: "Team or crew" }, { key: "status", label: "Status", options: ["Active", "Invite ready", "Left"] }];
+/** The people on the MOS for a company; Ocean Blue has sample people. Shared with Access and roles. */
+export const defaultPeople = (key) => (key === "ob" ? [{ name: "S. Dlamini", email: "s.dlamini@oceanblue.example", role: "Shift supervisor", crew: "Crew A", status: "Active" }, { name: "B. Mthembu", email: "b.mthembu@oceanblue.example", role: "Engineering foreman", crew: "Workshop", status: "Active" }, { name: "K. Ndlovu", email: "k.ndlovu@oceanblue.example", role: "Planner", crew: "Engineering", status: "Active" }, { name: "N. Khumalo", email: "n.khumalo@oceanblue.example", role: "Tally clerk", crew: "Crew A", status: "Active" }, { name: "R. Naidoo", email: "r.naidoo@oceanblue.example", role: "Financial manager", crew: "Head office", status: "Active" }] : []);
+
 function PeopleList() {
   const co = useCompany();
-  const [people, setPeople] = useSession(`people:${co.key}`, () => (co.key === "ob" ? [{ name: "S. Dlamini", email: "s.dlamini@oceanblue.example", role: "Shift supervisor", crew: "Crew A", status: "Active" }, { name: "B. Mthembu", email: "b.mthembu@oceanblue.example", role: "Engineering foreman", crew: "Workshop", status: "Active" }, { name: "K. Ndlovu", email: "k.ndlovu@oceanblue.example", role: "Planner", crew: "Engineering", status: "Active" }] : []));
+  const [people, setPeople] = useSession(`people:${co.key}`, () => defaultPeople(co.key));
   const [from, setFrom] = useSession(`peopleFrom:${co.key}`, co.key === "ob" ? [{ name: "T. Ndaba", role: "Engineering intern", crew: "Workshop", from: "My Requests: Interns (placed)" }, { name: "Dr L. Moyo", role: "Advisory board member", crew: "Board", from: "My Requests: Advisors (appointed)" }] : []);
   const [inv, setInv] = useState(null);
   const [msg, setMsg] = useState("");
@@ -624,6 +628,7 @@ const SETUP_PAGES = {
   "/mos/setup/data-sources": DataSourcesPage,
   "/mos/setup/import": ImportReview,
   "/mos/setup/capture-fields": CaptureFields,
+  "/mos/setup/access": AccessPage,
 };
 
 /** Settings-style layout: menu on the left, the chosen setup page on the right. */
