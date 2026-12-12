@@ -160,6 +160,7 @@ const OBJECTIVE_CONFIGS = {
     menuIds: ["home", "profile", "documents", "dashboard", "insights"],
     menuSubItemIds: [
       "funding-programs",
+      "event-matches",
       "growth-tools",
       "raps",
       "raps-actions",
@@ -235,7 +236,7 @@ const OBJECTIVE_CONFIGS = {
     key: "seller",
     title: "marketplace seller",
     menuIds: ["home", "profile", "documents", "insights"],
-    menuSubItemIds: ["products-services", "customer-matches"],
+    menuSubItemIds: ["products-services", "customer-matches", "tender-matches", "event-matches"],
     profileSections: [
       ...BASE_PROFILE_SECTIONS,
       "brandAssets",

@@ -15,6 +15,7 @@ import UnifiedCalendar from "../../mos/preview/calendar";
 import { MODULES } from "../../mos/preview/data";
 import { useEcosystemEvents } from "../../mos/services/ecosystemEvents";
 import { getMosSwitch } from "../../mos/services/mosStore";
+import { useRecords, useMine, calendarItems } from "../../opportunities/engine";
 
 const Calendar = ({ role = "sme" }) => {
   const roleConfig = CALENDAR_ROLES[role] || CALENDAR_ROLES.sme;
@@ -29,7 +30,11 @@ const Calendar = ({ role = "sme" }) => {
 
   const [matchesList, setMatchesList] = useState([]);
   // One calendar: ecosystem meetings for everyone, plus internal Growth Suite meetings when the company has it.
-  const ecosystem = useEcosystemEvents();
+  const meetings = useEcosystemEvents();
+  // Tenders followed, bids in progress and events saved on My Opportunities add their dates here.
+  const opportunities = useRecords();
+  const [mineOpps] = useMine();
+  const ecosystem = [...meetings, ...calendarItems(opportunities, mineOpps)];
   const [mosOn, setMosOn] = useState(false);
   useEffect(() => {
     if (role !== "sme") return undefined;
