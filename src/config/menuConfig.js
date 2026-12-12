@@ -40,6 +40,8 @@ import {
   Truck,
   Upload,
   CheckSquare,
+  Megaphone,
+  Newspaper,
 } from "lucide-react";
 
 export const advisorMenuItems = [
@@ -680,6 +682,8 @@ export const smeMenuItems = [
       // Growth tools: learning (BIG Academy) and products that raise the BIG Score.
       { id: "big-academy", label: "BIG Academy", icon: <GraduationCap size={16} />, route: "/mos/academy" },
       { id: "improve-big-score", label: "Improve Your BIG Score", icon: <TrendingUp size={16} />, route: "/growth/improve-big-score" },
+      { id: "marketing-studio", label: "Marketing studio", icon: <Megaphone size={16} />, route: "/growth/marketing-studio" },
+      { id: "market-pulse", label: "My market pulse", icon: <Newspaper size={16} />, route: "/growth/market-pulse" },
       // Configure once under Setup; run daily work under Operations.
       {
         id: "operations-setup", label: "Setup", icon: <Settings size={16} />,

@@ -135,6 +135,8 @@ const routeAliases = [
   ["/growth/my-tools", "growth-tools"],
   ["/growth/shop", "growth-tools"],
   ["/growth/improve-big-score", "growth-tools"],
+  ["/growth/marketing-studio", "growth-tools"],
+  ["/growth/market-pulse", "growth-tools"],
   ["/raps-overview", "overall-health"],
   ["/intern-matches-page", "interns"],
   ["/intern-dealflow-page", "interns"],

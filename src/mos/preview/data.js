@@ -66,7 +66,7 @@ export const BUCKETS = [
   { id: "improvement", label: "Continuous improvement", question: "How do we keep getting better?", icon: "trending",
     pages: [{ path: "/mos/improvement", label: "Continuous improvement" }] },
   { id: "academy", label: "Academy", question: "Do our people have the skills to run all of this?", icon: "cap",
-    pages: [{ path: "/mos/academy", label: "Academy" }] },
+    pages: [{ path: "/mos/start", label: "Start here" }, { path: "/mos/academy", label: "Academy" }] },
 ];
 // Old addresses that now live inside another page. bucketOfPath also finds Setup (defined further down).
 export const PAGE_ALIAS = { "/mos/baseline": "/mos/diagnostic", "/mos/health": "/mos", "/mos/actions": "/mos/review", "/mos/meetings": "/mos/review", "/mos/setup/kpis": "/mos/kpis", "/mos/setup/meetings": "/mos/review", "/mos/setup/benchmarks": "/mos/kpis" };

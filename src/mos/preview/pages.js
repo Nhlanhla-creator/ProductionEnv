@@ -22,6 +22,7 @@ import { AlertList, HandoffMap, TierTable } from "./parts";
 import ModuleOverview from "./modules";
 import ImprovementPage from "./ideas";
 import AcademyPage from "./academy";
+import StartHerePage from "./guides";
 import OperatingModelPage from "./opmodel";
 import { PeriodBar, usePeriod, PlanActualChart, compareLabel } from "./period";
 import DiagnosticPage from "./diagnostic";
@@ -456,7 +457,7 @@ export function ExecutePage({ mod, go }) {
         const items = (mod ? pick[mod.id] || [] : ["downtime", "delivery", "safety", "supply"]).map((k) => all[k]);
         return items.length ? <BuildsOn go={go} items={items} /> : null;
       })()}
-      <CaptureSignOff mod={mod} />
+      <CaptureSignOff mod={mod} go={go} />
       {mod?.id === "commercial" && <ComViewChips />}
       {mod?.id === "supply" && <SupplyViewChips />}
       {!(civ && mod?.id === "production") && <WorkQueue key={mod ? mod.id : "all"} mod={mod} />}
@@ -715,4 +716,5 @@ export const PAGES = {
   "/mos/setup/benchmarks": KpisPage,
   "/mos/improvement": ImprovementPage,
   "/mos/academy": AcademyPage,
+  "/mos/start": StartHerePage,
 };
