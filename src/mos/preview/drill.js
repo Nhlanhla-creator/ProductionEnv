@@ -4,7 +4,8 @@
  * availability and procurement spend from one asset register.
  */
 import React, { createContext, useContext, useState } from "react";
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, ReferenceLine } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, ReferenceLine } from "recharts";
+import { ResponsiveContainer } from "./chartKit";
 import { ChevronRight, CornerLeftUp } from "lucide-react";
 import { T, PALETTE as P } from "./ui";
 import { SAMPLE_REGISTERS } from "./sample";

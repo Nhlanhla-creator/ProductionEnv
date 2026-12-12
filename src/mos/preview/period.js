@@ -3,9 +3,8 @@
  * forecast for future periods and can switch to a variance-only view.
  */
 import React, { useState } from "react";
-import {
-  ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Cell, Legend, ReferenceLine,
-} from "recharts";
+import { ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Cell, Legend, ReferenceLine } from "recharts";
+import { ResponsiveContainer } from "./chartKit";
 import { CalendarRange } from "lucide-react";
 import { T } from "./ui";
 import { BENCHMARKS, BENCHMARK_TYPES, benchName } from "./data";
