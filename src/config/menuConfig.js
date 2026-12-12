@@ -657,6 +657,12 @@ export const smeMenuItems = [
         route: "/opportunities/events",
       },
       {
+        id: "venture-matches",
+        label: "BIG Ventures",
+        icon: <Rocket size={16} />,
+        route: "/opportunities/ventures",
+      },
+      {
         id: "support-matches",
         label: "Support programmes",
         icon: <HelpCircle size={16} />,
