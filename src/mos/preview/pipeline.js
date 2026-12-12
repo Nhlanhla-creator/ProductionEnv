@@ -7,6 +7,8 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGri
 import { Target, Percent, CalendarClock, Plus, X, TrendingUp } from "lucide-react";
 import { T, Card, Pill, StatCard, Banner, ViewSwitch, PALETTE as P, th, td } from "./ui";
 import { legend } from "./period";
+import { useKpiSource } from "./report";
+import { COMMERCIAL_BY } from "./commercialData";
 
 // Stage, default probability and colour. Probability can be overridden per deal.
 export const STAGES = [
@@ -42,7 +44,12 @@ const btn = { display: "inline-flex", alignItems: "center", gap: 5, border: `1px
 const axis = { tick: { fontSize: 11, fill: T.muted }, axisLine: false, tickLine: false };
 
 export function PipelineSection({ readOnly = false }) {
-  const [deals, setDeals] = useState(() => PIPELINE.map(toObj));
+  const reg = useKpiSource().sc.register || "none";
+  const rows = reg === "ob" ? PIPELINE : COMMERCIAL_BY[reg] ? COMMERCIAL_BY[reg].pipeline : [];
+  return <PipelineFor key={reg} rows={rows} readOnly={readOnly} />;
+}
+function PipelineFor({ rows: initialRows, readOnly }) {
+  const [deals, setDeals] = useState(() => initialRows.map(toObj));
   const [filter, setFilter] = useState("open");
   const [view, setView] = useState(readOnly ? "revenue" : "table");
   const set = (id, patch) => setDeals(deals.map((d) => (d.id === id ? { ...d, ...patch } : d)));

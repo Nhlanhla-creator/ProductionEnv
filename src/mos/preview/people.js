@@ -7,6 +7,7 @@
  */
 import React, { useState } from "react";
 import { T, Card, tint, th, td } from "./ui";
+import { EditableCard, useSession } from "./setupEdit";
 
 // Haul truck operators: [month, required, available now and confirmed, known exits, hires and trainees ready]
 const OUTLOOK = [["Jan", 52, 46, 0, 2], ["Feb", 52, 46, 1, 2], ["Mar", 54, 45, 0, 4], ["Apr", 62, 45, 1, 6], ["May", 62, 44, 0, 8], ["Jun", 62, 44, 1, 10]];
@@ -70,33 +71,22 @@ const HR_PLAN = [
   ["Workplace Skills Plan to the SETA", "30 Apr", "HR manager", "Training records for 2026", "Planned"],
 ];
 export function CoverageSchedule() {
+  const [cover, setCover] = useSession("people:cover", () => COVER.map(([c, r, seats, asg, leave, inel, relief]) => ({ c, r, seats, asg, leave, inel, relief, intern: c === "Workshop, day" ? 1 : 0 })));
+  const [plan, setPlan] = useSession("people:hrPlan", () => HR_PLAN.map(([w, d, o, pre, st]) => ({ w, d, o, pre, st })));
+  const n = (v) => Number(v) || 0;
+  const gapOf = (x) => Math.min(0, n(x.asg) - n(x.leave) - n(x.inel) + n(x.relief) + n(x.intern) - n(x.seats));
+  const stTone = { Due: T.warn, Waiting: T.warn, "On track": T.good, Planned: T.body, Done: T.good };
   return (
     <>
-      <Card title="Coverage schedule: next week" aside="Seats that need a qualified person, against who is assigned; leave and eligibility taken off" accent="#7E4F7A">
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 720 }}>
-            <thead><tr>{["Crew and shift", "Role", "Seats", "Assigned", "On leave", "Not eligible", "Relief", "Gap"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-            <tbody>{COVER.map(([c, r, seats, asg, leave, inel, relief]) => {
-              const gap = Math.min(0, asg - leave - inel + relief - seats);
-              return (
-                <tr key={c + r}><td style={{ ...td, fontWeight: 700, color: T.ink }}>{c}</td><td style={td}>{r}</td><td style={td}>{seats}</td><td style={td}>{asg}</td><td style={td}>{leave || "–"}</td><td style={{ ...td, color: inel ? T.warn : T.body }}>{inel ? `${inel} (licence or medical)` : "–"}</td><td style={td}>{relief || "–"}</td>
-                  <td style={{ ...td, fontWeight: 800, color: gap < 0 ? T.bad : T.good }}>{gap < 0 ? `${-gap} seat${gap < -1 ? "s" : ""} uncovered` : "Covered"}</td></tr>
-              );
-            })}</tbody>
-          </table>
-        </div>
-        <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>Machine availability comes from Engineering's line-up and is shown there; this view is about people. Gaps go to the mine overseer to assign relief or overtime before the shift.</div>
-      </Card>
-      <Card title="HR delivery schedule" aside="Owned dates; each becomes work in Execute">
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead><tr>{["What", "Due", "Owner", "Needed first", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-            <tbody>{HR_PLAN.map(([w, d, o, pre, st]) => (
-              <tr key={w}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{w}</td><td style={{ ...td, whiteSpace: "nowrap" }}>{d}</td><td style={td}>{o}</td><td style={{ ...td, fontSize: 12 }}>{pre}</td><td style={{ ...td, fontWeight: 700, color: st === "Waiting" ? T.warn : st === "Due" ? T.warn : T.good }}>{st}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>
-      </Card>
+      <EditableCard title="Coverage schedule: next week" aside="Seats that need a qualified person, against who is assigned; leave and eligibility taken off" accent="#7E4F7A" label="roster line"
+        cols={[{ key: "c", label: "Crew and shift" }, { key: "r", label: "Role", width: 170 }, { key: "seats", label: "Seats", num: true }, { key: "asg", label: "Assigned", num: true }, { key: "leave", label: "On leave", num: true }, { key: "inel", label: "Not eligible", num: true }, { key: "relief", label: "Relief", num: true }, { key: "intern", label: "Placed interns", num: true }, { key: "gap", label: "Gap" }]}
+        rows={cover.map((x) => ({ ...x, gap: gapOf(x) }))} setRows={(rs) => setCover(rs.map(({ gap, ...x }) => x))} blank={{ c: "", r: "", seats: "", asg: "", leave: "0", inel: "0", relief: "0", intern: "0" }}
+        render={{ leave: (v) => n(v) || "–", inel: (v) => n(v) || "–", relief: (v) => n(v) || "–", intern: (v) => n(v) || "–", gap: (v) => <strong style={{ color: v < 0 ? T.bad : T.good }}>{v < 0 ? `${-v} seat${v < -1 ? "s" : ""} uncovered` : "Covered"}</strong> }}
+        note="Placed interns come from My Requests: Interns once they are added under Setup, People. Machine availability comes from Engineering's line-up; this view is about people. Gaps go to the mine overseer to assign relief or overtime." />
+      <EditableCard title="HR delivery schedule" aside="Owned dates; each becomes work in Execute" label="item"
+        cols={[{ key: "w", label: "What", width: 220 }, { key: "d", label: "Due" }, { key: "o", label: "Owner" }, { key: "pre", label: "Needed first", width: 200 }, { key: "st", label: "Status", options: ["Planned", "Due", "On track", "Waiting", "Done"] }]}
+        rows={plan} setRows={setPlan} blank={{ w: "", d: "", o: "HR officer", pre: "", st: "Planned" }}
+        render={{ st: (v) => <strong style={{ color: stTone[v] || T.body }}>{v}</strong> }} />
     </>
   );
 }

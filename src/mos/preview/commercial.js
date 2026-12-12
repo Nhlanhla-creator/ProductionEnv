@@ -8,6 +8,8 @@ import React, { useState } from "react";
 import { Target, Send, FileCheck, Award, CircleCheck, TriangleAlert, FileText, Clock, MapPin, ShieldCheck, ThumbsUp, ThumbsDown } from "lucide-react";
 import { T, Card, Pill, StatCard, Banner, ViewSwitch, PALETTE as P, th, td } from "./ui";
 import { useSession } from "./setupEdit";
+import { useKpiSource } from "./report";
+import { COMMERCIAL_BY } from "./commercialData";
 
 const fld = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "7px 9px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink, width: "100%", boxSizing: "border-box" };
 const btn = { display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 9, padding: "6px 11px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
@@ -94,9 +96,23 @@ const INBOX = [
   { id: "N-1", customer: "Mafube Colliery", need: "Coal haulage, west block", type: "Tender", value: "R41m", closes: "29 Jan", match: 86, source: "My Opportunities: Tenders", location: "Mpumalanga", term: "24 months", approval: "Not registered" },
   { id: "N-2", customer: "Universal Coal", need: "Rehabilitation dozing, Kangala", type: "Quotation", value: "R9m", closes: "15 Jan", match: 74, source: "My Opportunities: Customers", location: "Mpumalanga", term: "12 months", approval: "Not registered" },
 ];
+/** The commercial lists for the company chosen in Setup: Ocean Blue's, a sample company's, or none yet. */
+function useCommercialSet() {
+  const reg = useKpiSource().sc.register || "none";
+  const c = COMMERCIAL_BY[reg];
+  const toInbox = (x) => ({ id: x[0], customer: x[1], need: x[2], type: x[3], value: x[4], closes: x[5], match: x[6], source: x[7], location: x[8], term: x[9], approval: x[10] });
+  if (reg === "ob") return { reg, opps: OPPS, inbox: INBOX, tenders: TENDERS };
+  return { reg, opps: c ? c.opps : [], inbox: c ? c.inbox.map(toInbox) : [], tenders: c ? [c.tender] : [] };
+}
+
 function Opportunities() {
-  const [opps, setOpps] = useSession("commercial:opps", () => OPPS.map(toOpp));
-  const [inbox, setInbox] = useSession("commercial:inbox", INBOX);
+  const set = useCommercialSet();
+  return <OpportunitiesFor key={set.reg} set={set} />;
+}
+function OpportunitiesFor({ set }) {
+  const OPPS = set.opps;
+  const [opps, setOpps] = useSession(`commercial:opps:${set.reg}`, () => OPPS.map(toOpp));
+  const [inbox, setInbox] = useSession(`commercial:inbox:${set.reg}`, set.inbox);
   const [enq, setEnq] = useState(null);
   const [drop, setDrop] = useState(null);
   const [stage, setStage] = useState("all");
@@ -121,14 +137,14 @@ function Opportunities() {
             <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 13 }}>
               <span><strong style={{ color: T.ink }}>{o.customer}</strong>: {o.need} · {o.value} · closes {o.closes} <span style={{ color: T.muted }}>· {o.source}{o.match ? ` · ${o.match}% match` : ""}</span></span>
               <span style={{ display: "flex", gap: 6 }}>
-                <button onClick={() => { setOpps([{ ...o, id: `O-${111 + opps.length - OPPS.length}`, status: "Shortlisted" }, ...opps]); setInbox(inbox.filter((x) => x.id !== o.id)); }} style={dark}><ThumbsUp size={13} aria-hidden="true" /> Qualify</button>
+                <button onClick={() => { setOpps([{ ...o, id: o.id.replace("N-", "O-"), status: "Shortlisted" }, ...opps]); setInbox(inbox.filter((x) => x.id !== o.id)); }} style={dark}><ThumbsUp size={13} aria-hidden="true" /> Qualify</button>
                 <button onClick={() => setDrop({ id: o.id, why: "" })} style={btn}><ThumbsDown size={13} aria-hidden="true" /> Drop</button>
               </span>
             </div>
             {drop?.id === o.id && (
               <div style={{ display: "flex", gap: 6 }}>
                 <input aria-label="Why drop it" placeholder="Why, e.g. outside our region" value={drop.why} onChange={(e) => setDrop({ ...drop, why: e.target.value })} style={fld} />
-                <button disabled={!drop.why.trim()} onClick={() => { setOpps([...opps, { ...o, id: `O-${111 + opps.length - OPPS.length}`, status: "Declined", approval: `Dropped: ${drop.why.trim()}` }]); setInbox(inbox.filter((x) => x.id !== o.id)); setDrop(null); }} style={drop.why.trim() ? dark : { ...btn, opacity: 0.5 }}>Drop</button>
+                <button disabled={!drop.why.trim()} onClick={() => { setOpps([...opps, { ...o, id: o.id.replace("N-", "O-"), status: "Declined", approval: `Dropped: ${drop.why.trim()}` }]); setInbox(inbox.filter((x) => x.id !== o.id)); setDrop(null); }} style={drop.why.trim() ? dark : { ...btn, opacity: 0.5 }}>Drop</button>
                 <button onClick={() => setDrop(null)} style={btn}>Cancel</button>
               </div>
             )}
@@ -177,9 +193,14 @@ function Opportunities() {
 }
 
 function TenderResponse() {
-  const [tenders, setTenders] = useState(TENDERS);
-  const [pick, setPick] = useState(TENDERS[1].id);
-  const t = tenders.find((x) => x.id === pick);
+  const set = useCommercialSet();
+  if (!set.tenders.length) return <Card title="Tender responses"><div style={{ fontSize: 13, color: T.muted }}>No tenders being responded to yet. Qualify a tender under Opportunities to start a response.</div></Card>;
+  return <TenderResponseFor key={set.reg} list={set.tenders} />;
+}
+function TenderResponseFor({ list }) {
+  const [tenders, setTenders] = useState(list);
+  const [pick, setPick] = useState((list[1] || list[0]).id);
+  const t = tenders.find((x) => x.id === pick) || tenders[0];
   const set = (patch) => setTenders(tenders.map((x) => (x.id === t.id ? { ...x, ...patch } : x)));
   const go = Math.round((t.gonogo.reduce((n, g) => n + g[1], 0) / (t.gonogo.length * 5)) * 100);
   const missing = RETURNABLES.filter((r) => r[1] !== "ok");
@@ -308,14 +329,15 @@ export function BidsAndContracts({ views }) {
   const all = [{ id: "opps", label: "Opportunities" }, { id: "tenders", label: "Tender responses" }, { id: "contracts", label: "Contracts" }];
   const list = views ? all.filter((v) => views.includes(v.id)) : all;
   const [view, setView] = useState(list[0].id);
+  const cset = useCommercialSet();
   const won = CONTRACTS.reduce((n, c) => n + c.monthly, 0);
   const onerous = CONTRACTS.filter((c) => scoreOf(c) < 55).length;
   return (
     <>
       <Banner title="Bids and contracts" sub="Find customers, respond to their tenders, and manage the contracts we win" icon="handshake" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>
-        <StatCard icon={Target} color={P.petrol} label="Open opportunities" value={`${OPPS.filter((o) => !["Accepted", "Declined", "Closed"].includes(o[6])).length}`} unit="matched or invited" />
-        <StatCard icon={FileCheck} color={P.violet} label="Bids in progress" value={`${TENDERS.length}`} unit="closing in December" delta="1 submitted" />
+        <StatCard icon={Target} color={P.petrol} label="Open opportunities" value={`${cset.opps.filter((o) => !["Accepted", "Declined", "Closed"].includes(o[6])).length}`} unit={`matched or invited${cset.inbox.length ? `; ${cset.inbox.length} new to qualify` : ""}`} />
+        <StatCard icon={FileCheck} color={P.violet} label="Bids in progress" value={`${cset.tenders.length}`} unit={cset.tenders.length ? `closing ${cset.tenders.map((x) => x.closes.replace(/ 20\d\d$/, "")).join(" and ")}` : "none yet"} delta={`${cset.tenders.filter((x) => x.submitted).length} submitted`} />
         <StatCard icon={ShieldCheck} color={P.copper} label="Returnables ready" value={`${RETURNABLES.filter((r) => r[1] === "ok").length} of ${RETURNABLES.length}`} unit="1 missing, 1 expired, 1 not checked" good={false} />
         <StatCard icon={Award} color={P.sage} label="Contracts live" value={`R${won.toFixed(1)}m`} unit="a month" delta={`${onerous} onerous`} good={onerous === 0} />
       </div>

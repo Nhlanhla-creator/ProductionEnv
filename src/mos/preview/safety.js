@@ -8,6 +8,9 @@
  */
 import React, { useState } from "react";
 import { T, Card, Pill, tint, th, td } from "./ui";
+import { EditableCard, useSession } from "./setupEdit";
+import { useSetup } from "./setup";
+import { appointmentRows, APPOINTED } from "./sectorSetup";
 
 // Exposure: hours worked by everyone on site (thousand), and the safety work the volume plan brings.
 const EXPOSURE = [["Jan", 142, 12, 4, 3], ["Feb", 131, 11, 6, 2], ["Mar", 158, 13, 2, 5], ["Apr", 166, 14, 8, 2], ["May", 171, 14, 3, 4], ["Jun", 168, 14, 2, 6]];
@@ -99,19 +102,18 @@ const READY = [
   ["New starters (Sable crew)", 8, 2, 0, 6, 0, "Induction 14 to 18 Dec"],
 ];
 export function SafetyReadiness() {
+  const [rows, setRows] = useSession("safety:ready", () => READY.map(([r, n, ind, comp, fit, lic, next]) => ({ r, n, ind, comp, fit, lic, next })));
+  const { divisions, siteInfo } = useSetup();
+  const ap = appointmentRows(divisions, siteInfo).rows;
+  const filled = ap.filter((x) => (APPOINTED[x.key] || "").trim()).length;
+  const num = (v) => Number(v) || 0;
+  const cell = (k) => (v, r) => <strong style={{ color: num(v) < num(r.n) ? T.bad : T.good }}>{num(v)} of {num(r.n)}</strong>;
   return (
-    <Card title="Who is ready to work" aside="Induction, competency, fitness and licences by role. Fitness shows fit or not fit only." accent="#2F7A8C">
-      <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 680 }}>
-          <thead><tr>{["Role", "People", "Inducted", "Competency signed off", "Fit for work", "Licences current", "Ready to work", "Next"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{READY.map(([r, n, ind, comp, fit, lic, next]) => {
-            const ready = Math.min(ind, comp, fit, lic); const cell = (v) => <td style={{ ...td, fontWeight: 700, color: v < n ? T.bad : T.good }}>{v} of {n}</td>;
-            return <tr key={r}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{r}</td><td style={td}>{n}</td>{cell(ind)}{cell(comp)}{cell(fit)}{cell(lic)}<td style={{ ...td, fontWeight: 800, color: ready < n ? T.bad : T.good }}>{ready} of {n}</td><td style={{ ...td, fontSize: 12 }}>{next}</td></tr>;
-          })}</tbody>
-        </table>
-      </div>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Production sees who is ready when it builds the line-up; anyone not ready cannot be rostered on that machine. Missing evidence stays visible until it is in.</div>
-    </Card>
+    <EditableCard title="Who is ready to work" aside="Induction, competency, fitness and licences by role. Fitness shows fit or not fit only." accent="#2F7A8C" label="role"
+      cols={[{ key: "r", label: "Role", width: 180 }, { key: "n", label: "People", num: true }, { key: "ind", label: "Inducted", num: true }, { key: "comp", label: "Competency signed off", num: true }, { key: "fit", label: "Fit for work", num: true }, { key: "lic", label: "Licences current", num: true }, { key: "ready", label: "Ready to work" }, { key: "next", label: "Next", width: 170 }]}
+      rows={rows.map((x) => ({ ...x, ready: Math.min(num(x.ind), num(x.comp), num(x.fit), num(x.lic)) }))} setRows={(rs) => setRows(rs.map(({ ready, ...x }) => x))} blank={{ r: "", n: "", ind: "0", comp: "0", fit: "0", lic: "0", next: "" }}
+      render={{ ind: cell("ind"), comp: cell("comp"), fit: cell("fit"), lic: cell("lic"), ready: (v, r) => <strong style={{ color: v < num(r.n) ? T.bad : T.good }}>{v} of {num(r.n)}</strong> }}
+      note={`Legal appointments from Setup: ${filled} of ${ap.length} filled${ap.length - filled ? `; ${ap.length - filled} still needed before work starts at those sites` : ""}. Production sees who is ready when it builds the line-up; anyone not ready cannot be rostered on that machine.`} />
   );
 }
 
@@ -147,16 +149,10 @@ const SAFETY_PLAN = [
   ["Emergency drill: pit evacuation", "4 Feb 2027", "Pit 2", "SHEQ officer", "Emergency plan", "–", "Critical events calendar"],
 ];
 export function SafetyPlan() {
+  const [rows, setRows] = useSession("safety:plan", () => SAFETY_PLAN.map(([w, when, where, own, why, pre, to]) => ({ w, when, where, own, why, pre, to })));
   return (
-    <Card title="Safety plan: checks, inspections and dates" aside="Each line has an owner and lands in the work queue or the calendar" accent="#2F7A8C">
-      <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 760 }}>
-          <thead><tr>{["What", "When", "Where", "Owner", "Why", "Needed first", "Goes to"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{SAFETY_PLAN.map(([w, when, where, own, why, pre, to]) => (
-            <tr key={w}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{w}</td><td style={{ ...td, whiteSpace: "nowrap" }}>{when}</td><td style={td}>{where}</td><td style={td}>{own}</td><td style={{ ...td, fontSize: 12 }}>{why}</td><td style={{ ...td, fontSize: 12, color: pre === "–" ? T.muted : T.warn, fontWeight: pre === "–" ? 400 : 700 }}>{pre}</td><td style={td}><Pill>{to}</Pill></td></tr>
-          ))}</tbody>
-        </table>
-      </div>
-    </Card>
+    <EditableCard title="Safety plan: checks, inspections and dates" aside="Each line has an owner and lands in the work queue or the calendar" accent="#2F7A8C" label="plan line"
+      cols={[{ key: "w", label: "What", width: 220 }, { key: "when", label: "When" }, { key: "where", label: "Where" }, { key: "own", label: "Owner" }, { key: "why", label: "Why", width: 180 }, { key: "pre", label: "Needed first", width: 170 }, { key: "to", label: "Goes to", options: ["Work queue", "Critical events calendar", "Work queue and calendar"] }]}
+      rows={rows} setRows={setRows} blank={{ w: "", when: "", where: "", own: "SHEQ officer", why: "", pre: "–", to: "Work queue" }} render={{ why: (v) => <span style={{ fontSize: 12 }}>{v}</span> }} />
   );
 }

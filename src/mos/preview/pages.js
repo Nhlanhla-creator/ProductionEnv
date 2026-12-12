@@ -3,6 +3,7 @@
  * (null for the whole company), go navigates within the preview.
  */
 import React, { useContext, useState } from "react";
+import { EditableCard, useSession } from "./setupEdit";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, ComposedChart, Line,
   Legend,
@@ -249,11 +250,21 @@ export function HealthPage({ go }) {
   );
 }
 
+// Risks suggested by RAPs and KPI trends, waiting to be accepted into the register.
+const RISK_SUGGESTIONS = [
+  { title: "Haul truck availability below plan for 4 weeks running", area: "engineering", module: "engineering", likelihood: 4, impact: 3, owner: "Engineering manager", from: "KPI trend: haul truck availability" },
+  { title: "One fuel supplier and no backup contract", area: "supply", module: "supply", likelihood: 2, impact: 5, owner: "Stores officer", from: "Raised at the weekly contract RAP (A-114)" },
+];
 export function RiskPage({ mod, go }) {
   const [area, setArea] = useState("all");
-  const base = mod ? RISKS.filter((r) => r.module === mod.id || r.area === "business") : RISKS;
+  const [all, setAll] = useSession("risk:register", () => RISKS.map((r) => ({ ...r, controls: r.controls || "", review: r.review || "" })));
+  const [sugg, setSugg] = useSession("risk:suggestions", RISK_SUGGESTIONS);
+  const [msg, setMsg] = useState("");
+  const RISKS_ = all.map((r) => ({ ...r, likelihood: Number(r.likelihood) || 1, impact: Number(r.impact) || 1 }));
+  const base = mod ? RISKS_.filter((r) => r.module === mod.id || r.area === "business") : RISKS_;
   const risks = area === "all" ? base : base.filter((r) => r.area === area);
-  const areaOf = (id) => RISK_AREAS.find((a) => a.id === id);
+  const areaOf = (id) => RISK_AREAS.find((a) => a.id === id) || RISK_AREAS[0];
+  const nextId = (a) => { const pre = a === "business" ? "B" : "R"; const n = Math.max(0, ...all.filter((x) => x.id.startsWith(pre)).map((x) => Number(x.id.slice(1)) || 0)) + 1; return `${pre}${n}`; };
   const cellColor = (l, i) => { const sc = l * i; return sc >= 15 ? "#F3C9C3" : sc >= 8 ? "#FBEBD0" : "#DCEFE3"; };
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -289,29 +300,38 @@ export function RiskPage({ mod, go }) {
           </div>
           <Note>Rows: likelihood, from rare (1) to almost certain (5). Columns: impact, from minor (1) to severe (5). B is a business-level risk looking outward; R is a risk inside a function.</Note>
         </Card>
-        <Card title="Risk register" aside={`${risks.length} risks`}>
-          <Table>
-            <thead><tr>{["", "Risk", "Rating", "Owner", "Trend"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-            <tbody>{[...risks].sort((a, b) => b.likelihood * b.impact - a.likelihood * a.impact).map((r) => {
-              const sc = r.likelihood * r.impact; const ar = areaOf(r.area);
-              return (
-                <tr key={r.id}>
-                  <td style={td}><span style={{ background: ar.color, color: "#fff", fontWeight: 700, fontSize: 11, borderRadius: 6, padding: "3px 6px" }}>{r.id}</span></td>
-                  <td style={{ ...td, color: T.ink }}>{r.title}<div style={{ marginTop: 4 }}><Pill color={ar.color} bg={`${ar.color}14`}>{ar.label}</Pill></div></td>
-                  <td style={td}><Pill color={sc >= 15 ? T.bad : sc >= 8 ? T.warn : T.good} bg={sc >= 15 ? T.badSoft : sc >= 8 ? T.warnSoft : T.goodSoft}>{sc}</Pill></td>
-                  <td style={td}>{r.owner}</td>
-                  <td style={{ ...td, color: r.trend === "up" ? T.bad : r.trend === "down" ? T.good : T.muted, fontWeight: 600 }}>{r.trend === "up" ? "Rising" : r.trend === "down" ? "Falling" : "Steady"}</td>
-                </tr>
-              );
-            })}</tbody>
-          </Table>
-        </Card>
+        <EditableCard title="Risk register" aside={`${risks.length} risks`} label="risk"
+          cols={[{ key: "id", label: "ID" }, { key: "title", label: "Risk", width: 220 }, { key: "area", label: "Area", options: RISK_AREAS.map((x) => x.id) }, { key: "likelihood", label: "Likelihood (1 to 5)", options: ["1", "2", "3", "4", "5"] }, { key: "impact", label: "Impact (1 to 5)", options: ["1", "2", "3", "4", "5"] }, { key: "owner", label: "Owner" }, { key: "trend", label: "Trend", options: ["up", "flat", "down"] }, { key: "controls", label: "Controls", width: 180 }, { key: "review", label: "Review date" }]}
+          rows={[...risks].sort((a, b) => b.likelihood * b.impact - a.likelihood * a.impact).map((r) => ({ ...r, likelihood: String(r.likelihood), impact: String(r.impact) }))}
+          setRows={(rs) => { const shown = new Set(risks.map((x) => x.id)); setAll([...all.filter((x) => !shown.has(x.id)), ...rs.map((x) => ({ ...x, id: x.id || nextId(x.area), module: x.area === "business" ? null : x.area }))]); }}
+          blank={{ id: "", title: "", area: mod ? mod.id : "business", likelihood: "3", impact: "3", owner: "", trend: "flat", controls: "", review: "" }}
+          render={{
+            id: (v, r) => <span style={{ background: areaOf(r.area).color, color: "#fff", fontWeight: 700, fontSize: 11, borderRadius: 6, padding: "3px 6px" }}>{v || "New"}</span>,
+            title: (v, r) => <span style={{ color: T.ink }}>{v}{r.from && <div style={{ fontSize: 11, color: T.muted }}>From {r.from}</div>}</span>,
+            area: (v) => <Pill color={areaOf(v).color} bg={`${areaOf(v).color}14`}>{areaOf(v).label}</Pill>,
+            likelihood: (v, r) => { const sc = Number(r.likelihood) * Number(r.impact); return <Pill color={sc >= 15 ? T.bad : sc >= 8 ? T.warn : T.good} bg={sc >= 15 ? T.badSoft : sc >= 8 ? T.warnSoft : T.goodSoft}>{v} × {r.impact} = {sc}</Pill>; },
+            impact: (v) => v,
+            trend: (v) => <span style={{ color: v === "up" ? T.bad : v === "down" ? T.good : T.muted, fontWeight: 600 }}>{v === "up" ? "Rising" : v === "down" ? "Falling" : "Steady"}</span>,
+            controls: (v) => <span style={{ fontSize: 12 }}>{v || "–"}</span>,
+          }}
+          note="Areas use their short names when editing: business, commercial, production, engineering, supply, safety, people, esg and the rest." />
       </div>
+      <Card title="Suggested risks" aside="Raised in RAPs or spotted in KPI trends; accept to add to the register, or dismiss">
+        {sugg.length ? sugg.map((x, i) => (
+          <div key={x.title} style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center", padding: "7px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13, flexWrap: "wrap" }}>
+            <span><strong style={{ color: T.ink }}>{x.title}</strong> <span style={{ color: T.muted }}>· {x.from} · suggested {x.likelihood} × {x.impact}</span></span>
+            <span style={{ display: "flex", gap: 6 }}>
+              <button onClick={() => { const id = nextId(x.area); setAll([...all, { ...x, id, trend: "up", controls: "", review: "" }]); setSugg(sugg.filter((_, j) => j !== i)); setMsg(`${id} added. Set its controls and review date.`); }} style={{ border: "none", background: T.shale, color: "#fff", borderRadius: 8, padding: "5px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Accept</button>
+              <button onClick={() => setSugg(sugg.filter((_, j) => j !== i))} style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: "5px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>Dismiss</button>
+            </span>
+          </div>
+        )) : <div style={{ fontSize: 13, color: T.muted }}>No suggestions waiting.</div>}
+        {msg && <div role="status" style={{ fontSize: 12, color: T.good, fontWeight: 600, marginTop: 6 }}>{msg}</div>}
+      </Card>
     </div>
   );
 }
 
-// ─── MOS bucket ───────────────────────────────────────────────────────────────
 export function ForecastPage({ mod, go }) {
   const year = FORECAST.reduce((a, r) => ({ c: a.c + r.contract, f: a.f + r.forecast }), { c: 0, f: 0 });
   const reg = useKpiSource().sc.register;

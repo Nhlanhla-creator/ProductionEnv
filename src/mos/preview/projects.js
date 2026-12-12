@@ -6,6 +6,7 @@ import React, { useState } from "react";
 import { CheckCircle2, Circle } from "lucide-react";
 import { T, Card, Pill, tint, PALETTE as P, th, td } from "./ui";
 import { useSetup } from "./setup";
+import { useSession } from "./setupEdit";
 
 const PHASES = ["Plan", "Mobilise", "Execute", "Close-out"];
 const PHASE_COLORS = [P.violet, P.sienna, P.petrol, P.olive];
@@ -43,11 +44,15 @@ const stateFor = (c, i) => {
   return [toGo <= 60 ? 1 : 0, toGo <= 60 ? 3 : 2, base[2], base[3], 0, 0, toGo];
 };
 
+const d0 = (c) => `${c.div}|${c.id}`;
+const numIn = { border: `1px solid ${T.line}`, borderRadius: 7, padding: "4px 6px", fontSize: 12, fontFamily: "inherit", width: 70 };
 export function ProjectsBoard() {
   const { divisions } = useSetup();
   const projects = divisions.flatMap((d) => (d.contracts || []).filter((c) => c.type === "Project or shutdown").map((c) => ({ ...c, div: d.name })));
-  const list = projects.map((c, i) => { const [phase, done, budget, forecast, plan, actual, days] = stateFor(c, i); return { ...c, phase, done, budget, forecast, plan, actual, days }; });
+  const [edits, setEdits] = useSession("projects:edits", {});
+  const list = projects.map((c, i) => { const [phase, done, budget, forecast, plan, actual, days] = stateFor(c, i); return { ...c, phase, done, budget, forecast, plan, actual, days, ...(edits[`${d0(c)}`] || {}) }; });
   const [pick, setPick] = useState(list[0]?.id ? `${list[0].div}|${list[0].id}` : null);
+  const setP = (x, patch) => setEdits({ ...edits, [d0(x)]: { ...(edits[d0(x)] || {}), ...patch } });
   if (!list.length) return null;
   const p = list.find((x) => `${x.div}|${x.id}` === pick) || list[0];
   const gates = GATES[PHASES[p.phase]];
@@ -94,9 +99,21 @@ export function ProjectsBoard() {
         <div style={{ border: `1px solid ${T.line}`, borderRadius: 12, padding: 12 }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: T.ink, marginBottom: 6 }}>{PHASES[p.phase]} gate: {p.done} of {gates.length} done</div>
           {gates.map((g, i) => (
-            <div key={g} style={{ display: "flex", gap: 7, alignItems: "center", fontSize: 13, color: i < p.done ? T.body : T.ink, padding: "3px 0" }}>
+            <button key={g} onClick={() => setP(p, { done: i < p.done ? i : i + 1 })} aria-pressed={i < p.done} style={{ all: "unset", cursor: "pointer", display: "flex", gap: 7, alignItems: "center", fontSize: 13, color: i < p.done ? T.body : T.ink, padding: "3px 0" }}>
               {i < p.done ? <CheckCircle2 size={15} color={T.good} aria-hidden="true" /> : <Circle size={15} color={T.bad} aria-hidden="true" />}{g}
-            </div>
+            </button>
+          ))}
+          <div style={{ fontSize: 11, color: T.muted, marginTop: 4 }}>Click an item to tick it off. Items are done in order.</div>
+        </div>
+        <div style={{ border: `1px solid ${T.line}`, borderRadius: 12, padding: 12, display: "grid", gap: 8, alignContent: "start" }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: T.ink }}>Update this project</div>
+          <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, color: T.muted }}>Phase
+            <select aria-label={`Phase of ${p.name}`} value={p.phase} onChange={(e) => setP(p, { phase: Number(e.target.value), done: 0 })} style={{ ...numIn, width: 120 }}>{PHASES.map((ph, i) => <option key={ph} value={i}>{ph}</option>)}</select>
+          </label>
+          {[["budget", "Budget (R m)"], ["forecast", "Forecast (R m)"], ["plan", "Planned progress (%)"], ["actual", "Actual progress (%)"]].map(([k, l]) => (
+            <label key={k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, color: T.muted }}>{l}
+              <input aria-label={`${l}, ${p.name}`} value={p[k]} onChange={(e) => { const v = e.target.value.replace(/[^\d.]/g, ""); setP(p, { [k]: v === "" ? 0 : Number(v) }); }} style={numIn} />
+            </label>
           ))}
         </div>
       </div>

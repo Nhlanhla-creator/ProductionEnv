@@ -12,6 +12,7 @@
 import React, { useState } from "react";
 import { Plus, Clock, Wrench, Truck, Lock } from "lucide-react";
 import { T, Card, Pill, StatCard, Banner, PALETTE as P, th, td, tint } from "./ui";
+import { EditableCard, useSession } from "./setupEdit";
 
 const btn = { display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 8, padding: "4px 9px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
 const dark = { ...btn, background: T.shale, color: "#fff", border: `1px solid ${T.shale}` };
@@ -249,15 +250,13 @@ const WINDOWS = [
 const WIN_TONE = { Released: [T.good, T.goodSoft], "On hold": [T.bad, T.badSoft], Provisional: [T.warn, T.warnSoft], Booked: [P.petrol, "#E3F0F4"], "In progress": [P.violet, "#ECEBF4"] };
 
 export function MaintenanceWindows() {
+  const [wins, setWins] = useSession("ops:windows", () => WINDOWS.map(([m, w, win, st, note]) => ({ m, w, win, st, note })));
   return (
-    <Card title="Maintenance windows and machine release" aside="Shared by Production and Engineering. Provisional, booked, in progress and released are different states.">
-      <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr>{["Machine", "Work", "Window", "State", "Note"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{WINDOWS.map((w) => <tr key={w[0] + w[1]}><td style={{ ...td, color: T.ink, fontWeight: 700 }}>{w[0]}</td><td style={td}>{w[1]}</td><td style={{ ...td, fontSize: 12 }}>{w[2]}</td><td style={td}><Pill color={WIN_TONE[w[3]][0]} bg={WIN_TONE[w[3]][1]}>{w[3]}</Pill></td><td style={{ ...td, fontSize: 12 }}>{w[4]}</td></tr>)}</tbody>
-        </table>
-      </div>
-    </Card>
+    <EditableCard title="Maintenance windows and machine release" aside="Shared by Production and Engineering. Provisional, booked, in progress and released are different states." label="window"
+      cols={[{ key: "m", label: "Machine" }, { key: "w", label: "Work" }, { key: "win", label: "Window" }, { key: "st", label: "State", options: ["Provisional", "Booked", "In progress", "Released", "On hold"] }, { key: "note", label: "Note", width: 240 }]}
+      rows={wins} setRows={setWins} blank={{ m: "", w: "", win: "", st: "Provisional", note: "" }}
+      render={{ st: (v) => <Pill color={(WIN_TONE[v] || WIN_TONE.Provisional)[0]} bg={(WIN_TONE[v] || WIN_TONE.Provisional)[1]}>{v}</Pill>, note: (v) => <span style={{ fontSize: 12 }}>{v}</span> }}
+      note="Production books the window; Engineering releases the machine. Moving a booked window is logged for both." />
   );
 }
 
@@ -279,36 +278,31 @@ const CERTS = [
 ];
 
 export function ConstructionWork() {
-  const held = CERTS.reduce((n, r) => n + r[4], 0) + 1.12; // earlier certificates on these contracts hold R1.12m
-  const sum = (i) => PACKAGES.filter((r) => r[2] === "k m³").reduce((n, r) => n + r[i], 0);
+  const [pk, setPk] = useSession("ops:packages", () => PACKAGES.map(([p, c, u, plan, meas, acc, next]) => ({ p, c, u, plan, meas, acc, next })));
+  const [ct, setCt] = useSession("ops:certs", () => CERTS.map(([n, c, per, cert, ret, st]) => ({ n, c, per, cert, ret, st })));
+  const PK = pk.map((x) => [x.p, x.c, x.u, Number(x.plan) || 0, Number(x.meas) || 0, Number(x.acc) || 0, x.next]);
+  const held = ct.reduce((n, r) => n + (Number(r.ret) || 0), 0) + 1.12; // earlier certificates on these contracts hold R1.12m
+  const sum = (i) => PK.filter((r) => r[2] === "k m³").reduce((n, r) => n + r[i], 0);
   const pct = Math.round((sum(5) / sum(3)) * 100);
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <Banner title="Work packages and payment certificates" sub="Earthworks and civils: cubic metres measured and accepted against the programme; paid monthly by certificate, less 10% retention" icon="gauge" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>
         <StatCard color={P.teal} label="Accepted against programme" value={`${pct}%`} unit="of the cubic metres due to date" />
-        <StatCard color={P.copper} label="Claimed for November" value="R11.1m" unit="3 certificates, 2 certified; before retention" />
+        <StatCard color={P.copper} label="Claimed for November" value={`R${ct.filter((r) => r.per === "November").reduce((n, r) => n + (Number(r.cert) || 0), 0).toFixed(1)}m`} unit={`${ct.filter((r) => r.per === "November").length} certificates; before retention`} />
         <StatCard color={P.violet} label="Retention held by clients" value={`R${held.toFixed(1)}m`} unit="half released at practical completion" />
         <StatCard color={P.wine} label="Measured, not yet accepted" value={`${sum(4) - sum(5)}k m³`} unit="waiting for the engineer" good={false} />
       </div>
-      <Card title="Work packages" aside="Measured is our survey; accepted is the client's engineer">
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 820 }}>
-            <thead><tr>{["Package", "Contract", "Programme to date", "Measured", "Accepted", "Next milestone"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-            <tbody>{PACKAGES.map(([p, c, u, plan, meas, acc, next]) => (
-              <tr key={p}><td style={{ ...td, color: T.ink, fontWeight: 700 }}>{p}</td><td style={{ ...td, fontSize: 12 }}>{c}</td><td style={td}>{plan.toLocaleString("en-ZA")} {u}</td><td style={td}>{meas.toLocaleString("en-ZA")} {u}</td>
-                <td style={{ ...td, fontWeight: 800, color: acc / plan >= 0.95 ? T.good : acc / plan >= 0.85 ? T.warn : T.bad }}>{acc.toLocaleString("en-ZA")} {u} ({Math.round((acc / plan) * 100)}%)</td><td style={{ ...td, fontSize: 12 }}>{next}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>
-        <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Cubic metres and metres of channel are kept apart; they are never added together.</div>
-      </Card>
-      <Card title="Payment certificates" aside="Certified, retained and paid are separate amounts">
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr>{["Certificate", "Contract", "Period", "Certified", "Retention (10%)", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{CERTS.map((r) => <tr key={r[0]}><td style={{ ...td, color: T.ink, fontWeight: 700 }}>{r[0]}</td><td style={td}>{r[1]}</td><td style={td}>{r[2]}</td><td style={td}>R{r[3].toFixed(1)}m</td><td style={td}>R{r[4].toFixed(2)}m</td><td style={{ ...td, fontSize: 12 }}>{r[5]}</td></tr>)}</tbody>
-        </table>
-      </Card>
+      <EditableCard title="Work packages" aside="Measured is our survey; accepted is the client's engineer" label="package"
+        cols={[{ key: "p", label: "Package", width: 190 }, { key: "c", label: "Contract" }, { key: "u", label: "Unit", options: ["k m³", "m", "m²", "t", "each"] }, { key: "plan", label: "Programme to date", num: true }, { key: "meas", label: "Measured", num: true }, { key: "acc", label: "Accepted", num: true }, { key: "next", label: "Next milestone", width: 180 }]}
+        rows={pk} setRows={setPk} blank={{ p: "", c: "", u: "k m³", plan: "", meas: "", acc: "", next: "" }}
+        render={{ plan: (v, r) => `${Number(v || 0).toLocaleString("en-ZA")} ${r.u}`, meas: (v, r) => `${Number(v || 0).toLocaleString("en-ZA")} ${r.u}`, acc: (v, r) => { const a = Number(v) || 0, pl = Number(r.plan) || 1; return <strong style={{ color: a / pl >= 0.95 ? T.good : a / pl >= 0.85 ? T.warn : T.bad }}>{a.toLocaleString("en-ZA")} {r.u} ({Math.round((a / pl) * 100)}%)</strong>; } }}
+        note="Cubic metres and metres of channel are kept apart; they are never added together. Measured quantities come from the survey export when it is connected." />
+      <EditableCard title="Payment certificates" aside="Certified, retained and paid are separate amounts" label="certificate"
+        cols={[{ key: "n", label: "Certificate" }, { key: "c", label: "Contract" }, { key: "per", label: "Period" }, { key: "cert", label: "Certified (R m)", num: true }, { key: "ret", label: "Retention (R m)", num: true }, { key: "st", label: "Status", width: 200 }]}
+        rows={ct} setRows={(rows) => setCt(rows.map((r) => ({ ...r, ret: r.ret === "" && r.cert !== "" ? +(Number(r.cert) * 0.1).toFixed(2) : r.ret })))} blank={{ n: `PC-0${ct.length + 2}`, c: "", per: "", cert: "", ret: "", st: "Draft" }}
+        render={{ cert: (v) => (v === "" ? "–" : `R${Number(v).toFixed(1)}m`), ret: (v) => (v === "" ? "–" : `R${Number(v).toFixed(2)}m`) }}
+        note="Retention fills in at 10% of the certified amount unless the contract says otherwise." />
     </div>
   );
 }

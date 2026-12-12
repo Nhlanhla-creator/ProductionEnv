@@ -2,9 +2,10 @@
  * Efficiency in the MOS rhythm: the plan cascades from the 5-year volume down to the hour,
  * and every level carries the efficiency it assumes (unit economics, productivity).
  */
-import React from "react";
+import React, { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { T, Card, Grid, Pill, th, td, PlanBar, attainment } from "./ui";
+import { useSession } from "./setupEdit";
 
 const CASCADE = [
   { level: "5 years", when: "2026 to 2030", value: "53.9 Mt", note: "Strategy volume" },
@@ -18,9 +19,9 @@ const CASCADE = [
 
 // What the plan assumes about efficiency, and where we are today.
 const ASSUMPTIONS = [
-  { driver: "Haul trucks available", plan: "12 of 14 (86%)", now: "11 of 14", better: "up", owner: "Engineering" },
-  { driver: "Loads per truck per hour", plan: "6.0", now: "5.4", better: "up", owner: "Production" },
-  { driver: "Payload vs rated", plan: "95%", now: "91%", better: "up", owner: "Production" },
+  { driver: "Haul trucks available", plan: "12 of 14 (86%)", now: "11 of 14", better: "up", owner: "Engineering", src: "OEM availability, Cat 777G (Setup)" },
+  { driver: "Loads per truck per hour", plan: "6.0", now: "5.4", better: "up", owner: "Production", src: "OEM cycle time, 22 min at 3 km (Setup)" },
+  { driver: "Payload vs rated", plan: "95%", now: "91%", better: "up", owner: "Production", src: "OEM rated payload, 90 t (Setup)" },
   { driver: "Productive hours per 12-hour shift", plan: "9.5", now: "9.1", better: "up", owner: "Production" },
   { driver: "Operator coverage", plan: "100%", now: "93%", better: "up", owner: "People" },
   { driver: "Fuel per tonne", plan: "0.50 L", now: "0.52 L", better: "down", owner: "Supply" },
@@ -48,20 +49,34 @@ export function PlanCascade() {
 }
 
 export function PlannedEfficiency() {
+  const [ov, setOv] = useSession("efficiency:overrides", {});
+  const [edit, setEdit] = useState(null);
+  const rows = ASSUMPTIONS.map((a) => { const o = ov[a.driver]; const plan = o ? o.plan : a.plan; return { ...a, plan, base: a.plan, o, ok: attainment(a.now, plan, false, a.better) >= 100 }; });
+  const fld = { border: `1px solid ${T.line}`, borderRadius: 7, padding: "4px 6px", fontSize: 12, fontFamily: "inherit" };
+  const btn = { border: `1px solid ${T.line}`, background: "#fff", borderRadius: 7, padding: "3px 8px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", color: T.ink };
   return (
     <Card title="Efficiency the plan depends on" aside="If a driver falls short, the tonnes above it fall short too">
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr>{["Driver", "Planned", "Now", "Against plan", "Owner"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{ASSUMPTIONS.map((a) => (
+          <thead><tr>{["Driver", "Planned", "Now", "Against plan", "Owner", ""].map((h, i) => <th key={i} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{rows.map((a) => (
             <tr key={a.driver}>
-              <td style={{ ...td, fontWeight: 600, color: T.ink }}>{a.driver}</td><td style={td}>{a.plan}</td>
+              <td style={{ ...td, fontWeight: 600, color: T.ink }}>{a.driver}{a.src && <div style={{ fontSize: 11, color: T.muted, fontWeight: 400 }}>From {a.src}</div>}</td>
+              <td style={td}>{edit?.driver === a.driver ? (
+                <span style={{ display: "grid", gap: 4 }}>
+                  <input aria-label={`Planned value, ${a.driver}`} value={edit.plan} onChange={(e) => setEdit({ ...edit, plan: e.target.value })} style={{ ...fld, width: 110 }} />
+                  <input aria-label={`Reason, ${a.driver}`} placeholder="Reason (needed), e.g. long haul at Pit 5" value={edit.note} onChange={(e) => setEdit({ ...edit, note: e.target.value })} style={{ ...fld, width: 220 }} />
+                </span>
+              ) : <>{a.plan}{a.o && <div style={{ fontSize: 11, color: T.warn }}>Overridden from {a.base}: {a.o.note}</div>}</>}</td>
               <td style={{ ...td, fontWeight: 700, color: a.ok ? T.good : T.bad }}>{a.now}</td><td style={td}><PlanBar actual={a.now} plan={a.plan} better={a.better} /></td><td style={td}><Pill>{a.owner}</Pill></td>
+              <td style={{ ...td, whiteSpace: "nowrap" }}>{edit?.driver === a.driver
+                ? <span style={{ display: "flex", gap: 4 }}><button disabled={!edit.note.trim() || !edit.plan.trim()} onClick={() => { setOv({ ...ov, [a.driver]: { plan: edit.plan.trim(), note: edit.note.trim() } }); setEdit(null); }} style={{ ...btn, background: T.shale, color: "#fff", opacity: edit.note.trim() && edit.plan.trim() ? 1 : 0.5 }}>Save</button><button onClick={() => setEdit(null)} style={btn}>Cancel</button></span>
+                : <span style={{ display: "flex", gap: 4 }}><button onClick={() => setEdit({ driver: a.driver, plan: a.plan, note: a.o ? a.o.note : "" })} style={btn} aria-label={`Override the plan for ${a.driver}`}>{a.src ? "Override" : "Edit"}</button>{a.o && <button onClick={() => { const n = { ...ov }; delete n[a.driver]; setOv(n); }} style={btn}>Reset</button>}</span>}</td>
             </tr>
           ))}</tbody>
         </table>
       </div>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>Set these when you plan, not after the fact. They become input KPIs for the modules that own them.</div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>Drivers that come from the OEM figures in Setup update when a model changes there. An override needs a reason and applies to this plan only. These become input KPIs for the modules that own them.</div>
     </Card>
   );
 }

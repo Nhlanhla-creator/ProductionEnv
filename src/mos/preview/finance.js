@@ -298,7 +298,7 @@ function Equity() {
 }
 
 // Finance facts held in the Universal Profile (sample).
-const PROFILE_FIN = [["Financial year end", "End of February"], ["Auditor", "Mazars, Witbank office"], ["Accounting software", "Sage Business Cloud"], ["Books up to date", "Yes, to November 2026"], ["Overdraft facility", "R20m, Standard Bank"], ["Client payment terms", "30 days (contract)"], ["Insurance", "Fleet and liability, renewed Sep 2026"]];
+const PROFILE_FIN = [["Financial year end", "End of February"], ["Auditor", "Mazars, Witbank office"], ["Accounting software", "Sage Business Cloud"], ["Books up to date", "Yes, to November 2026"], ["Overdraft facility", "R20m, Standard Bank"], ["Client payment terms", "30 days (contract)"], ["Public liability insurance", "To 31 Jan 2027"]];
 function ProfileFacts() {
   return (
     <Card title="From your Universal Profile" aside="Read-only here; change them in the profile so funders see the same">
