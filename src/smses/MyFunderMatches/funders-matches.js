@@ -205,7 +205,7 @@ export default function FundingMatchesPage() {
         expandedWidth={280}
         collapsedWidth={80}
         plans={["Premium"]}
-        upgradeMessage={"Upgrade to Premium to access exclusive funding matching features including direct investor communication and deal flow management."}
+        upgradeMessage={"Upgrade to Growth Suite to access exclusive funding matching features including direct investor communication and deal flow management."}
         primaryLabel={"View Premium Plan"}
       />
     )

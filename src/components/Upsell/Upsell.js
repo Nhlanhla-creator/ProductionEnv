@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react"
 import { Lock, ArrowRight, X } from "lucide-react"
 import { useNavigate } from "react-router-dom"
+import { planLabel } from "../../config/subscriptionsConfig"
 
 export default function Upsell({
   userType = "investor",
@@ -124,7 +125,7 @@ export default function Upsell({
               lineHeight: "1.6",
             }}
           >
-            <strong>Available on {plans.join(" & ")} plans</strong>
+            <strong>Available on {plans.map((p) => (["sme", "smse"].includes(userType) ? planLabel(p) : p)).join(" & ")} plans</strong>
             <br />
             {upgradeMessage}
           </p>

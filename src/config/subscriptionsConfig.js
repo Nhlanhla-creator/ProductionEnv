@@ -103,6 +103,7 @@ export const investorPlanOrder = { discover: 0, engage: 1, partner: 2 };
 export const smsePlans = {
   free: {
     name: "Free",
+    label: "Start",
     price: { monthly: 0, annually: 0 },
     currency: "ZAR",
     description: "Get started with an initial BIG Score snapshot and a basic profile.",
@@ -128,6 +129,7 @@ export const smsePlans = {
   },
   verified: {
     name: "Verified",
+    label: "Verified",
     price: { monthly: 120, annually: 1200 },
     currency: "ZAR",
     description: "Maintain a trusted, up-to-date business profile.",
@@ -154,6 +156,7 @@ export const smsePlans = {
   },
   standard: {
     name: "Standard",
+    label: "Matchmaking",
     price: { monthly: 450, annually: 4500 },
     currency: "ZAR",
     description: "Access opportunities and grow your business.",
@@ -180,6 +183,7 @@ export const smsePlans = {
   },
   premium: {
     name: "Premium",
+    label: "Growth Suite",
     price: { monthly: 1200, annually: 12000 },
     currency: "ZAR",
     description: "Scale with capital, tools, and full ecosystem access.",
@@ -946,3 +950,8 @@ export const getSmeStaleState = () => ({
   is_verified: false,
   expiryMessage: smsePlans.verified.expiryMessage,
 });
+// SME plans keep their stored names (Free, Verified, Standard, Premium) in subscriptions and billing records.
+// People see names that say what each plan does. Use these helpers wherever a plan name is shown.
+export const SME_PLAN_LABELS = { Free: "Start", Verified: "Verified", Standard: "Matchmaking", Premium: "Growth Suite" };
+export const planLabel = (storedName) => SME_PLAN_LABELS[storedName] || storedName;
+export const planDisplay = (plan) => (plan && (plan.label || plan.name)) || "";

@@ -341,7 +341,7 @@ const FAQPage = () => {
       },
       {
         question: "Is registration free?",
-        answer: "Yes, we offer a free Basic plan for all users. We also have Standard and Premium subscription plans with additional features, plus various add-ons for specific needs.",
+        answer: "Yes, we offer a free Start plan for every business. Verified, Matchmaking and Growth Suite add checked documents, matching with customers, tenders and funders, and the full Growth Suite toolkit, plus add-ons for specific needs.",
         icon: <FaMoneyBillWave />
       },
       {

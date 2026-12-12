@@ -125,7 +125,7 @@ export default function BidAssistant({ tenderId }) {
 
   const tabs = [["assess", "Chances: estimated points"], ["pack", "Bid pack (Word)"], ["portal", "Portal copy mode"], ["review", "Review before submission"]];
   return (
-    <Card title="Bid assistant" aside="Growth Suite on Premium. AI estimates and drafts; you check, sign and submit.">
+    <Card title="Bid assistant" aside="Growth Suite plan. AI estimates and drafts; you check, sign and submit.">
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
         <Pill color={band[1]} bg={band[2]}>{band[0]}</Pill>
         <span style={{ fontSize: 13, color: T.body }}>{fails.length ? `${fails.length} mandatory item${fails.length === 1 ? "" : "s"} would disqualify the bid today.` : `Functionality ${fMin} to ${fMax} of 100 (pass mark ${a.threshold}); price and preference about ${totalMin.toFixed(0)} to ${totalMax.toFixed(0)} of 100 if we are ${gap}% above the lowest bid.`}</span>
