@@ -114,6 +114,22 @@ function DocTable({ rows, statusOf, onUpload, uploading, current }) {
   );
 }
 
+// The five BIG Score components; Leadership documents count under Governance and leadership.
+const COMPONENTS = [["Compliance", ["Compliance"]], ["Legitimacy", ["Legitimacy"]], ["Governance and leadership", ["Governance", "Leadership"]], ["Operations", ["Operations"]], ["Capital appeal", ["Capital Appeal"]]];
+const DOC_STATUS_FILTERS = [["all", "All statuses"], ["verified", "Checked"], ["checking", "Being checked"], ["rejected", "Needs attention"], ["missing", "Not uploaded"]];
+const GS_STATUS_FILTERS = [["all", "All statuses"], ["checked", "Checked"], ["draft", "Draft"], ["expiring", "Expiring"], ["problem", "Needs attention"]];
+
+function FilterBar({ label, chips, chip, setChip, statuses, status, setStatus, q, setQ, shown }) {
+  return (
+    <div role="group" aria-label={`${label} filters`} style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", background: C.cream, borderRadius: 12, padding: "10px 12px" }}>
+      {["All", ...chips].map((c) => <button key={c} type="button" aria-pressed={chip === c} onClick={() => setChip(c)} style={{ ...btn, borderRadius: 999, background: chip === c ? C.shale : "#fff", color: chip === c ? "#fff" : C.body, borderColor: chip === c ? C.shale : C.line }}>{c}</button>)}
+      <select aria-label={`${label}: status`} value={status} onChange={(e) => setStatus(e.target.value)} style={{ ...btn, fontWeight: 500 }}>{statuses.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+      <input type="search" aria-label={`${label}: search documents`} placeholder="Search documents" value={q} onChange={(e) => setQ(e.target.value)} style={{ ...btn, fontWeight: 500, minWidth: 170, cursor: "text" }} />
+      <span style={{ fontSize: 12, color: C.muted, marginLeft: "auto" }}>{shown}</span>
+    </div>
+  );
+}
+
 const Summary = ({ rows, statusOf }) => {
   const st = rows.map(([l]) => statusOf(l));
   const n = (k) => st.filter((x) => x === k).length;
@@ -124,6 +140,10 @@ export default function DocumentLayers({ statusOf, onUpload, uploading, primaryO
   const [layer, setLayer] = useState("big");
   const [user, setUser] = useState({ interests: [], matches: [], plan: "" });
   const [openPack, setOpenPack] = useState({});
+  const [f, setF] = useState({ big: { chip: "All", status: "all", q: "" }, packs: { chip: "All", status: "all", q: "" }, growth: { chip: "All", status: "all", q: "" } });
+  const set = (l, k) => (v) => setF((x) => ({ ...x, [l]: { ...x[l], [k]: v } }));
+  const fb = (l) => ({ chip: f[l].chip, setChip: set(l, "chip"), status: f[l].status, setStatus: set(l, "status"), q: f[l].q, setQ: set(l, "q") });
+  const keep = (l, label, st) => (f[l].status === "all" || st === f[l].status) && (!f[l].q.trim() || label.toLowerCase().includes(f[l].q.trim().toLowerCase()));
   useEffect(() => {
     let live = true;
     const uid = auth.currentUser?.uid;
@@ -144,7 +164,13 @@ export default function DocumentLayers({ statusOf, onUpload, uploading, primaryO
   };
   const growthChosen = user.interests.includes("growthSuite");
   const growthPlan = ["Standard", "Premium"].includes(user.plan);
-  const bigRows = Object.entries(BIG_SCORE_DOCUMENT_CATEGORIES).filter(([k]) => k !== "Funding");
+  const bigRows = COMPONENTS.map(([name, cats]) => [name, [...new Set(cats.flatMap((c) => BIG_SCORE_DOCUMENT_CATEGORIES[c] || []))]]);
+  const bigShown = bigRows.filter(([c]) => f.big.chip === "All" || f.big.chip === c).map(([c, labels]) => [c, labels.filter((l) => keep("big", l, statusOf(l)))]).filter(([, l]) => l.length);
+  const packFiltered = f.packs.chip !== "All" || f.packs.status !== "all" || f.packs.q.trim();
+  const packShown = [...PACKS.filter((p) => chose[p.id]), ...PACKS.filter((p) => !chose[p.id])].filter((p) => f.packs.chip === "All" || f.packs.chip === p.title).map((p) => ({ ...p, rows: p.docs.filter(([l]) => keep("packs", l, statusOf(l))) })).filter((p) => p.rows.length);
+  const gsShown = GROWTH_SUITE.filter(([g]) => f.growth.chip === "All" || f.growth.chip === g).map(([g, rows]) => [g, rows.filter(([d, fn, st]) => keep("growth", `${d} ${fn}`, st))]).filter(([, r]) => r.length);
+  const count = (n, what) => `${n} ${what}${n === 1 ? "" : "s"} shown`;
+  const Empty = () => <div style={{ fontSize: 14, color: C.body, padding: "10px 2px" }}>No documents match these filters. Choose All or clear the search to see everything.</div>;
   const tabs = [["big", "1. BIG Score pre-vetting"], ["packs", "2. Opportunity packs"], ["growth", "3. Growth Suite documents"]];
   return (
     <section style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box", background: "#fff", border: `2px solid ${C.line}`, borderRadius: 16, padding: 20, marginBottom: 28 }}>
@@ -161,8 +187,10 @@ export default function DocumentLayers({ statusOf, onUpload, uploading, primaryO
           <p style={{ margin: 0, fontSize: 14, color: C.body }}>The BIG Score is the first line of vetting. These are the documents it uses, by pillar. Every business needs these, on every plan.</p>
           {user.plan === "Free" && <div style={{ fontSize: 13, color: C.body, background: C.cream, borderRadius: 10, padding: "8px 12px" }}>On the Free plan you can upload. Document checks, expiry tracking and alerts come with Verified and above.</div>}
           <div style={{ fontSize: 13, color: C.body, border: `1px dashed ${C.line}`, borderRadius: 10, padding: "8px 12px" }}><strong style={{ color: C.ink }}>BIG Score changes</strong>: each checked, expired or replaced document will show here with the points it moved. Coming with the next backend update.</div>
-          {bigRows.map(([pillar, labels]) => {
-            const rows = labels.map((l) => [l, `Counts towards the ${pillar.toLowerCase()} pillar`]);
+          <FilterBar label="BIG Score" chips={COMPONENTS.map((c) => c[0])} statuses={DOC_STATUS_FILTERS} shown={count(bigShown.reduce((a, [, l]) => a + l.length, 0), "document")} {...fb("big")} />
+          {!bigShown.length && <Empty />}
+          {bigShown.map(([pillar, labels]) => {
+            const rows = labels.map((l) => [l, `Counts towards ${pillar.toLowerCase()}`]);
             return (
               <div key={pillar} style={{ border: `1px solid ${C.line}`, borderRadius: 12, padding: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 6 }}><strong style={{ color: C.ink, fontSize: 15 }}>{pillar}</strong><Summary rows={rows} statusOf={statusOf} /></div>
@@ -176,15 +204,17 @@ export default function DocumentLayers({ statusOf, onUpload, uploading, primaryO
       {layer === "packs" && (
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14 }}>
           <p style={{ margin: 0, fontSize: 14, color: C.body }}>The next layer of documents, for the opportunities you go after. Packs for the opportunities you chose are open; the others wait under "Not needed yet". Documents you already have for the BIG Score count here too.</p>
-          {[...PACKS.filter((p) => chose[p.id]), ...PACKS.filter((p) => !chose[p.id])].map((p) => {
-            const open = openPack[p.id] ?? chose[p.id];
+          <FilterBar label="Opportunity packs" chips={PACKS.map((p) => p.title)} statuses={DOC_STATUS_FILTERS} shown={count(packShown.reduce((a, p) => a + p.rows.length, 0), "document")} {...fb("packs")} />
+          {!packShown.length && <Empty />}
+          {packShown.map((p) => {
+            const open = packFiltered ? true : openPack[p.id] ?? chose[p.id];
             return (
               <div key={p.id} style={{ border: `1px solid ${C.line}`, borderLeft: `5px solid ${chose[p.id] ? C.shale : C.line}`, borderRadius: 12, padding: 12, background: chose[p.id] ? "#fff" : C.cream }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                   <div><strong style={{ color: C.ink, fontSize: 15 }}>{p.title}</strong> <span style={{ fontSize: 12, color: C.muted }}>· {p.for}</span>{!chose[p.id] && <span style={{ fontSize: 12, color: C.muted, marginLeft: 6 }}>· Not needed yet</span>}</div>
-                  <span style={{ display: "flex", gap: 10, alignItems: "center" }}><Summary rows={p.docs} statusOf={statusOf} /><button type="button" onClick={() => setOpenPack({ ...openPack, [p.id]: !open })} aria-expanded={open} style={btn}>{open ? "Hide" : "Show"}</button></span>
+                  <span style={{ display: "flex", gap: 10, alignItems: "center" }}><Summary rows={p.docs} statusOf={statusOf} />{!packFiltered && <button type="button" onClick={() => setOpenPack({ ...openPack, [p.id]: !open })} aria-expanded={open} style={btn}>{open ? "Hide" : "Show"}</button>}</span>
                 </div>
-                {open && <div style={{ marginTop: 8 }}><DocTable rows={p.docs} statusOf={statusOf} onUpload={onUpload} uploading={uploading} current={p.title} /></div>}
+                {open && <div style={{ marginTop: 8 }}><DocTable rows={p.rows} statusOf={statusOf} onUpload={onUpload} uploading={uploading} current={p.title} /></div>}
               </div>
             );
           })}
@@ -199,7 +229,9 @@ export default function DocumentLayers({ statusOf, onUpload, uploading, primaryO
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14 }}>
             <p style={{ margin: 0, fontSize: 14, color: C.body }}>The documents Growth Suite runs on, grouped by what they are. Growth Suite pages link here instead of keeping their own copies. <em>Sample records until they are stored for real.</em></p>
-            {GROWTH_SUITE.map(([group, rows]) => (
+            <FilterBar label="Growth Suite documents" chips={GROWTH_SUITE.map((g) => g[0])} statuses={GS_STATUS_FILTERS} shown={count(gsShown.reduce((a, [, r]) => a + r.length, 0), "document")} {...fb("growth")} />
+            {!gsShown.length && <Empty />}
+            {gsShown.map(([group, rows]) => (
               <div key={group} style={{ border: `1px solid ${C.line}`, borderRadius: 12, padding: 12 }}>
                 <strong style={{ color: C.ink, fontSize: 15 }}>{group}</strong>
                 {rows.map(([d, fn, st, note]) => (
