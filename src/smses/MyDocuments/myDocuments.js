@@ -24,6 +24,7 @@ import { getFunctions, httpsCallable } from "firebase/functions";
 import { useVerificationNudges } from "../../hooks/useVerificationNudges";
 import { useSmeObjectiveView } from "../../hooks/useSmeObjectiveView";
 import { useSmeAccess } from "../SMEAccess";
+import DocumentLayers from "./documentLayers";
 import {
   getObjectiveDocumentCategories,
   getObjectiveDocumentLabels,
@@ -1232,6 +1233,16 @@ console.info("Download URL retrieved successfully");
     }
   };
 
+  // Status for the layered view: not uploaded, uploaded and being checked, checked, or needs attention.
+  const layerStatus = (docLabel) => {
+    const st = getDocumentStatus(docLabel);
+    if (st !== "pending") return st === "verified" ? "verified" : "rejected";
+    const uploaded = MULTI_UPLOAD_DOCUMENTS.includes(docLabel)
+      ? getMultipleDocumentData(docLabel, profileData).some((d) => d.url)
+      : Boolean(getMyDocumentUrl(docLabel, profileData));
+    return uploaded ? "checking" : "missing";
+  };
+
   const hasDocumentMatchingStatusFilter = (docLabel, statusFilter) => {
     if (!MULTI_UPLOAD_DOCUMENTS.includes(docLabel)) {
       return getDocumentStatus(docLabel) === statusFilter;
@@ -2308,6 +2319,17 @@ const badgeStyles = (status) => {
              </div>
            </div>
          )}
+
+         {!isInvestorView && (
+           <DocumentLayers
+             statusOf={layerStatus}
+             onUpload={handleFileUpload}
+             uploading={isUploading}
+             primaryObjective={primaryObjective}
+           />
+         )}
+
+         <h2 style={{ fontSize: "20px", color: "#3E2723", margin: "0 0 12px 0" }}>{isInvestorView ? "Documents" : "All documents"}</h2>
 
          <div className="document-controls" style={{
            display: "flex",

@@ -101,6 +101,8 @@ const DOCUMENT_CATEGORIES = {
   ],
 }
 
+export const BIG_SCORE_DOCUMENT_CATEGORIES = DOCUMENT_CATEGORIES
+
 const createConfig = ({
   key,
   title,

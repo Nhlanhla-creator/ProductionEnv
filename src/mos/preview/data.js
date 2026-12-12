@@ -46,7 +46,6 @@ export const BUCKETS = [
       { path: "/mos/diagnostic", label: "Diagnostic" },
       { path: "/mos/fundability", label: "Fundability" },
       { path: "/mos/passport", label: "Supplier passport" },
-      { path: "/mos/documents", label: "Documents and BIG Score" },
       { path: "/mos/risk", label: "Risk" },
     ] },
   { id: "strategy", label: "Strategy", question: "Where are we going, and how are we set up to get there?", icon: "compass",

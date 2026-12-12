@@ -10,7 +10,7 @@
  */
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { LayoutGrid, ChevronRight, Sparkles, Search, Settings, Target, TrendingUp, CalendarDays, Play, BarChart3, ListChecks, MapPin, Stethoscope, Banknote, BadgeCheck, ShieldAlert, Compass, Boxes, Flag, FileText } from "lucide-react";
+import { LayoutGrid, ChevronRight, Sparkles, Search, Settings, Target, TrendingUp, CalendarDays, Play, BarChart3, ListChecks, MapPin, Stethoscope, Banknote, BadgeCheck, ShieldAlert, Compass, Boxes, Flag } from "lucide-react";
 import { auth } from "../../firebaseConfig";
 import { getMosSwitch } from "../services/mosStore";
 import { T, Icon } from "./ui";
@@ -167,7 +167,7 @@ export default function MosPreview() {
  * One sticky bar holds the company, Where, function, period and the stage tabs; the AI prompts open from a button.
  */
 // An icon on every stage so none of them is missed.
-const STAGE_ICONS = { "/mos": LayoutGrid, "/mos/diagnostic": Stethoscope, "/mos/fundability": Banknote, "/mos/passport": BadgeCheck, "/mos/documents": FileText, "/mos/risk": ShieldAlert, "/mos/strategy": Compass, "/mos/operating-model": Boxes, "/mos/strategy-execution": Flag, "/mos/kpis": Target, "/mos/forecast": TrendingUp, "/mos/plan": CalendarDays, "/mos/execute": Play, "/mos/report": BarChart3, "/mos/review": ListChecks };
+const STAGE_ICONS = { "/mos": LayoutGrid, "/mos/diagnostic": Stethoscope, "/mos/fundability": Banknote, "/mos/passport": BadgeCheck, "/mos/risk": ShieldAlert, "/mos/strategy": Compass, "/mos/operating-model": Boxes, "/mos/strategy-execution": Flag, "/mos/kpis": Target, "/mos/forecast": TrendingUp, "/mos/plan": CalendarDays, "/mos/execute": Play, "/mos/report": BarChart3, "/mos/review": ListChecks };
 const SECTION_COLORS = { setup: "#90A4AE", overview: "#80CBC4", strategy: "#FFAB91", mos: "#81D4FA", improvement: "#A5D6A7" };
 
 /**

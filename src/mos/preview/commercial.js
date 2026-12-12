@@ -254,7 +254,7 @@ function TenderResponseFor({ list }) {
             )}
           </Card>
         </div>
-        <Card title="Returnables" aside="Checked against the document vault">
+        <Card title="Returnables" aside="Checked against My Documents">
           <div style={{ fontSize: 12, color: T.ink, background: confirmed ? T.goodSoft : T.warnSoft, borderRadius: 8, padding: "8px 10px", marginBottom: 8, display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
             <span>{confirmed ? "List confirmed by you. It now drives the bid checks." : "AI read this list from the tender document. A person confirms it before it drives the bid checks."}</span>
             {!confirmed && <button style={{ ...btn, padding: "3px 9px" }} onClick={() => setConfirmed(true)}>Confirm list</button>}
