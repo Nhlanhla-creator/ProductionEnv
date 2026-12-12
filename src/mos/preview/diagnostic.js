@@ -14,16 +14,16 @@ import { MaturityCurve } from "./maturity";
 // Sample write-ups per function. [gaps, what went wrong, what we can do, evidence, confidence, status]
 export const FINDINGS = {
   finance: [["Margin 11.8% against 16% at baseline", "Debtors at 58 days against 30 in the contract", "No cost per tonne by pit"],
-    ["Fuel and parts costs rose faster than the rate review allowed", "Client delays were not claimed, so revenue was lost", "Invoices waited for month-end measurement"],
-    ["Weekly cost per tonne by pit, reviewed at the contract RAP", "Agree a payment-terms plan with the client", "Claim every client delay within 7 days"],
+    ["Fuel and parts costs rose faster than the rate review allowed", "Customer delays were not claimed, so revenue was lost", "Invoices waited for month-end measurement"],
+    ["Weekly cost per tonne by pit, reviewed at the contract RAP", "Agree a payment-terms plan with the customer", "Claim every customer delay within 7 days"],
     "Management accounts FY2025 and FY2026, debtors age analysis, 6 interviews", "High", "Signed off"],
-  commercial: [["One client brings 97% of revenue (two Inyanga contracts)", "Client scorecard 3.6 of 5", "No bids submitted in 18 months"],
-    ["The team is fully absorbed by the current contract", "SLA misses were not explained to the client in time"],
-    ["Monthly SLA scorecard shared before the client meeting", "Build a small bid team and templates", "Target a second coal client by 2028"],
-    "Contract, SLA scorecards, client interview", "Medium", "Signed off"],
+  commercial: [["One customer brings 97% of revenue (two Inyanga contracts)", "Customer scorecard 3.6 of 5", "No bids submitted in 18 months"],
+    ["The team is fully absorbed by the current contract", "SLA misses were not explained to the customer in time"],
+    ["Monthly SLA scorecard shared before the customer meeting", "Build a small bid team and templates", "Target a second coal customer by 2028"],
+    "Contract, SLA scorecards, customer interview", "Medium", "Signed off"],
   production: [["Tonnes 8% below plan", "Night shift loads 18% fewer trucks an hour", "Hot-seat changes take 14 minutes"],
     ["Excavators wait for trucks when the fleet is down", "Night shift is short of relief operators", "Shift change happens at the workshop, far from the face"],
-    ["Hot-seat bays at the pit", "Bench and ramp standards agreed with the client", "Relief operator pool for night shift"],
+    ["Hot-seat bays at the pit", "Bench and ramp standards agreed with the customer", "Relief operator pool for night shift"],
     "12 months of weighbridge and cycle data, 3 shift observations", "High", "Signed off"],
   engineering: [["Availability 82% against 88%", "MTBF on haul trucks falling", "PM adherence 81%"],
     ["Repeat failures on the same components", "Parts ordered only when trucks break", "Services not booked into the line-up"],
@@ -153,10 +153,10 @@ function FunctionDeepDive({ moduleId, notes, setNotes, go }) {
 
 // ─── AI analysis, checked by the consultants ─────────────────────────────────
 // Every finding shows who wrote it. AI drafts from the data; a consultant agrees, changes or rejects it, and can add their own.
-const DIAG_NAME = { finance: "Financial diagnostic", commercial: "Commercial diagnostic", production: "Operations diagnostic", engineering: "Maintenance and asset diagnostic", supply: "Supply chain diagnostic", safety: "Safety diagnostic", people: "People and organisation diagnostic", esg: "ESG diagnostic", legal: "Legal and compliance diagnostic", it: "IT and data diagnostic" };
+const DIAG_NAME = { finance: "Financial diagnostic", commercial: "Commercial diagnostic", production: "Operations diagnostic", engineering: "Maintenance and asset diagnostic", supply: "Supply chain diagnostic", safety: "Safety diagnostic", people: "People and organisation diagnostic", esg: "ESG diagnostic", legal: "Governance, legal and compliance diagnostic", it: "IT and data diagnostic" };
 const COMPANY_AI = [
   ["Margin fell from 16% to 11.8% while volumes held: costs grew faster than rates.", "Management accounts FY2025 to FY2026", "High"],
-  ["One client brings all revenue, so any contract change is a risk to the whole business.", "Revenue by client", "High"],
+  ["One customer brings all revenue, so any contract change is a risk to the whole business.", "Revenue by customer", "High"],
   ["Fleet availability of 82% is the biggest single constraint on tonnes.", "Telematics and downtime codes, 12 months", "High"],
   ["Night shift is 18% less productive than day shift, mostly from operator gaps.", "Cycle data by shift", "Medium"],
   ["Meetings happen, but actions slip: 40% closed late and few with evidence.", "RAP minutes and action log", "Medium"],

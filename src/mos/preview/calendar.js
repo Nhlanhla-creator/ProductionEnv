@@ -39,7 +39,7 @@ export const SAMPLE_CRITICAL = [
   { id: "ce11", title: "Diesel supply tender closes", module: "supply", date: rel(55), remind: 14, note: "Evaluate and award before the current contract ends." },
   { id: "ce15", title: "Drill and blast contract: our decision date", module: "legal", date: new Date(2026, 11, 20), remind: 7, note: "Internal cut-off so notice can go out in time. Moving this date does not move the notice deadline." },
   { id: "ce16", title: "Drill and blast contract: last day to give notice", module: "legal", date: new Date(2026, 11, 31), remind: 14, note: "Contract clause 21. Linked to the decision date of 20 December." },
-  { id: "ce13", title: "Client safety audit, Inyanga (Pit 2)", module: "safety", date: new Date(2027, 0, 28), remind: 30, note: "From the safety plan. Close the berm findings first; the SHEQ officer owns preparation." },
+  { id: "ce13", title: "Customer safety audit, Inyanga (Pit 2)", module: "safety", date: new Date(2027, 0, 28), remind: 30, note: "From the safety plan. Close the berm findings first; the SHEQ officer owns preparation." },
   { id: "ce14", title: "Emergency drill: pit evacuation", module: "safety", date: new Date(2027, 1, 4), remind: 14, note: "From the safety plan. Production and Engineering take part." },
   { id: "ce12", title: "Disaster recovery test", module: "it", date: rel(70), remind: 14, note: "Restore last night's backup to a test machine." },
 ];
@@ -64,7 +64,7 @@ const MEETINGS = [
   { id: "t2f", tier: 2, name: "Weekly stores and fuel review", time: "09:00", chair: "Stores officer", module: "supply", rule: (d) => d.getDay() === 5 },
   { id: "t3e", tier: 3, name: "Monthly executive RAP", time: "09:00", chair: "Managing director", module: null, rule: (d) => d.getDay() === 2 && d.getDate() <= 7 },
   { id: "t3f", tier: 3, name: "Monthly finance close", time: "14:00", chair: "Financial manager", module: "finance", rule: (d) => d.getDate() === 4 },
-  { id: "t3c", tier: 3, name: "Monthly client meeting", time: "10:00", chair: "Contract manager", module: "commercial", rule: (d) => d.getDay() === 3 && d.getDate() >= 15 && d.getDate() <= 21 },
+  { id: "t3c", tier: 3, name: "Monthly customer meeting", time: "10:00", chair: "Contract manager", module: "commercial", rule: (d) => d.getDay() === 3 && d.getDate() >= 15 && d.getDate() <= 21 },
   { id: "t3p", tier: 3, name: "Monthly people review", time: "10:00", chair: "HR manager", module: "people", rule: (d) => { const n = new Date(d); n.setDate(d.getDate() + 7); return d.getDay() === 4 && n.getMonth() !== d.getMonth(); } },
   { id: "t3l", tier: 3, name: "Monthly compliance and IT review", time: "10:00", chair: "Company secretary", module: "legal", alsoFor: ["it"], rule: (d) => d.getDay() === 3 && d.getDate() > 14 && d.getDate() <= 21 },
   { id: "t3g", tier: 3, name: "Quarterly ESG and stakeholder review", time: "10:00", chair: "Corporate affairs and ESG lead", module: "esg", rule: (d) => d.getMonth() === 0 && d.getDate() === 28 },

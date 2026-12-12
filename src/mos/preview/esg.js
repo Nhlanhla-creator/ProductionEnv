@@ -8,6 +8,7 @@
 import React, { useState } from "react";
 import { T, Card, th, td } from "./ui";
 import { EditableCard, useSession } from "./setupEdit";
+import { useKpiSource } from "./report";
 
 // [commitment, site or entity, owner, due, budget, comes from, evidence to close, status]
 const COMMITMENTS = [
@@ -15,7 +16,7 @@ const COMMITMENTS = [
   ["Dust monitoring, weekly", "Pit 2", "Environmental officer", "Every Friday", "R8k a month", "Environmental management programme (EMPr)", "Lab results", "Behind: November dam reading missing"],
   ["Community forum, quarterly", "Leeukop village", "Corporate affairs lead", "28 Jan 2027", "R15k", "Inyanga's stakeholder plan (contractor role)", "Minutes and commitments log", "On plan"],
   ["B-BBEE verification", "Ocean Blue", "Corporate affairs lead", "Book by 15 May 2027", "R45k", "Certificate expires 30 Jun 2027", "Verification certificate", "Not started"],
-  ["SLP evidence for Inyanga's annual report", "Pit 2", "HR manager", "15 Feb 2027", "–", "Inyanga contract, schedule 6 (supports the client's SLP)", "Local jobs, training and spend schedule", "On plan"],
+  ["SLP evidence for Inyanga's annual report", "Pit 2", "HR manager", "15 Feb 2027", "–", "Inyanga contract, schedule 6 (supports the customer's SLP)", "Local jobs, training and spend schedule", "On plan"],
   ["Idle-time limit on haul trucks (fuel and emissions)", "Pit 2", "Mine overseer", "Q1 2027", "–", "Strategy: lower diesel per tonne", "Telematics idle report", "On plan"],
 ];
 export function EsgCommitments() {
@@ -106,6 +107,24 @@ export function Demographics() {
         {[["Women in senior and top management", "1 of 6"], ["Women on the board", "1 of 5 (as at 30 Jun: board register not updated)"], ["Local people employed", "78% (Pit 2), 61% (Pit 5)"], ["People with a disability", "3 declared"]].map(([k, v]) => <div key={k} style={{ border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px" }}><div style={{ fontSize: 11, color: T.muted }}>{k}</div><div style={{ fontSize: 15, fontWeight: 800, color: T.ink }}>{v}</div></div>)}
       </div>
       <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Counts come from what each person declared to HR. Levels follow the Employment Equity Act's occupational levels. Groups of fewer than five are not shown in reports that leave the company.</div>
+    </Card>
+  );
+}
+
+/** The G in the ESG report: governance measures owned by Governance, legal and compliance, read here so the report is complete. */
+export function EsgGovernanceMeasures({ go }) {
+  const { kpis } = useKpiSource();
+  const list = Object.values(kpis("legal") || {}).flat();
+  const ok = (k) => (k[4] === "up" ? k[2] >= k[3] : k[2] <= k[3]);
+  return (
+    <Card title="Governance: the G in ESG" aside={<button onClick={() => go && go("/mos/report", "legal")} style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>Owned by Governance, legal and compliance</button>} accent="#5E7D45">
+      {list.length ? (
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead><tr>{["Measure", "Now", "Target"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{list.map((k) => <tr key={k[0]}><td style={{ ...td, color: T.ink, fontWeight: 600 }}>{k[0]}</td><td style={{ ...td, fontWeight: 700, color: ok(k) ? T.good : T.bad }}>{k[2]}{k[1] === "%" ? "%" : k[1] ? ` ${k[1]}` : ""}</td><td style={td}>{k[3]}{k[1] === "%" ? "%" : k[1] ? ` ${k[1]}` : ""}</td></tr>)}</tbody>
+        </table>
+      ) : <div style={{ fontSize: 13, color: T.muted }}>No governance measures set yet.</div>}
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Environment and social are run here; governance (board, delegations, policies, compliance) is run by Governance, legal and compliance and read into the ESG report, so nothing is entered twice.</div>
     </Card>
   );
 }

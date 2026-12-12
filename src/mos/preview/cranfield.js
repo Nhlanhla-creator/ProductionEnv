@@ -10,7 +10,7 @@ import { T, Card, Pill, PALETTE as P, tint, th, td, rands } from "./ui";
 export const QUADRANTS = {
   strategic: { name: "Strategic", flower: "Orchids: wonderful, but hard to grow", color: P.plum, row: 0, col: 0,
     says: "Critical to sustaining the business strategy. A small number of proven themes that set us apart; use them across the company.",
-    value: "Strategic contribution: market share, new revenue, client reward" },
+    value: "Strategic contribution: market share, new revenue, customer reward" },
   highpot: { name: "High potential", flower: "Nursery: careful tending of delicate seedlings", color: P.violet, row: 0, col: 1,
     says: "May be important for the strategy but not proven. High uncertainty, so prove them small before scaling.",
     value: "Upside if it is proven" },
@@ -146,7 +146,7 @@ export function Classifier({ ideas, onApply }) {
           {ideas.map((i) => <option key={i.id} value={i.id}>{i.id}: {i.title}</option>)}
         </select>
       </label>
-      {Q("strategic", "Will it deliver a strategic objective? Will clients reward us, or competitors worry?")}
+      {Q("strategic", "Will it deliver a strategic objective? Will customers reward us, or competitors worry?")}
       {Q("proven", "Is it proven: done before, here or elsewhere?", a.strategic === true)}
       {Q("keyop", "Will we lose business we want to keep, carry a significant risk, or are we forced to do it?", a.strategic === false)}
       {Q("cost", "Will costs come down within 12 months?", a.keyop === false)}

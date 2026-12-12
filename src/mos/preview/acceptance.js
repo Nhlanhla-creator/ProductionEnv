@@ -86,7 +86,7 @@ function ImportReviewFor({ haul }) {
           : <button style={{ ...dark, opacity: open ? 0.5 : 1 }} disabled={open > 0} onClick={() => setPublished(true)}>Publish the mapping</button>}
         {!published && open > 0 && <span style={{ fontSize: 12, color: T.bad }}>Answer the {open} open {open === 1 ? "question" : "questions"} first.</span>}
       </div>
-      <div style={{ fontSize: 12, color: T.muted }}>A client's own workbook is read in a private session and never stored on the demo site. {haul ? "This replay uses made-up figures in a client's layout." : "This example uses Ocean Blue sample figures in the same layout."}</div>
+      <div style={{ fontSize: 12, color: T.muted }}>A customer's own workbook is read in a private session and never stored on the demo site. {haul ? "This replay uses made-up figures in a customer's layout." : "This example uses Ocean Blue sample figures in the same layout."}</div>
     </div>
   );
 }
@@ -95,8 +95,8 @@ function ImportReviewFor({ haul }) {
 // [field, why it is needed, where it comes from, owner, when, how it is captured]
 const FIELDS = [
   ["Machine and operator", "Handover, operator coverage (People)", "Prefilled from the line-up", "Shift supervisor", "Start of shift", "Prefilled"],
-  ["Loads by truck", "Tonnes KPI, client invoice", "Truck dispatch; paper ticket as fallback", "Dispatcher", "Every load", "Every shift"],
-  ["Weighed payload", "Client invoice, delay claims", "Client weighbridge import", "System", "Every load", "Imported"],
+  ["Loads by truck", "Tonnes KPI, customer invoice", "Truck dispatch; paper ticket as fallback", "Dispatcher", "Every load", "Every shift"],
+  ["Weighed payload", "Customer invoice, delay claims", "Customer weighbridge import", "System", "Every load", "Imported"],
   ["Stop: start, end, reason", "Downtime register, claims under clause 14.3", "Supervisor tablet", "Shift supervisor", "When a stop happens", "Exception only"],
   ["Fuel issued by machine", "Fuel KPI, Supply stock", "Fuel bowser app", "System", "Each issue", "Imported"],
   ["Pre-start check", "Mine Health and Safety Act obligation", "Operator app", "Operator", "Before the machine starts", "Every shift"],
@@ -143,7 +143,7 @@ const TRACES = {
   avail: {
     name: "Physical availability", definition: "Scheduled machine hours less technical downtime, over scheduled machine hours", unit: "%", period: "Calendar month",
     scope: "Haul trucks and loading tools, Pit 2 and Pit 5", denominator: "Scheduled machine hours: 14 trucks, 2 shifts of 12 h", baseline: "84.0% (Jul to Sep 2026)",
-    target: "88% internal, from 1 Jul 2026; 85% guaranteed to the client; 90% OEM benchmark, shown apart", plan: "Approved plan v1 (1 Dec): 88%", forecast: "Forecast v3 (10 Dec): 86.5%; the plan stays at 88%",
+    target: "88% internal, from 1 Jul 2026; 85% guaranteed to the customer; 90% OEM benchmark, shown apart", plan: "Approved plan v1 (1 Dec): 88%", forecast: "Forecast v3 (10 Dec): 86.5%; the plan stays at 88%",
     report: "December to date: 86.2%", days: [["HT-07, 11 Dec", "Down", "Counted against availability: technical"], ["HT-03, 10 Dec", "Planned window", "Planned maintenance: kept out of technical downtime"], ["DR-02, 11 Dec", "Unclassified", "Cause not captured yet: shown in coverage"]],
   },
 };
@@ -182,7 +182,7 @@ const SHIFTS = {
     carry: [["Night shift: loads for HT-04 and HT-09 not captured", "Night supervisor"], ["DR-02 service booking on hold until triage (A-108)", "Engineering foreman"]] },
   night: { label: "Night shift, Thursday 10 Dec", updated: "06:05", age: 507, tiles: [["Tonnes", "11.8 kt", "plan 13.5 kt", false], ["Loads an hour", "5.1", "plan 6.0", false], ["Machines down", "1", "DR-02 from 23:30", false], ["Injuries", "0", "", true]],
     exceptions: [["DR-02 stopped 23:30, cause unknown", "Engineering foreman", "DT-2040 captured by the night supervisor."]],
-    carry: [["HT-11 back at 11:00 after client ramp closure (DT-2039)", "Day supervisor"]] },
+    carry: [["HT-11 back at 11:00 after customer ramp closure (DT-2039)", "Day supervisor"]] },
 };
 
 export function DailyRapRoom() {
@@ -263,7 +263,7 @@ export function Reconciliation() {
   const tot = (i) => RECON.reduce((n, r) => n + r[i], 0);
   const gsT = tot(3), xlT = tot(2) * RATED;
   return (
-    <Card title="Reconcile to the client's Excel pack, week 49" aside="Same records, the client's familiar daily and weekly view">
+    <Card title="Reconcile to the customer's Excel pack, week 49" aside="Same records, the customer's familiar daily and weekly view">
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 900 }}>
           <thead><tr>{["Day", "Loads: Growth Suite", "Loads: Excel", "Tonnes: Growth Suite (weighed)", "Tonnes: Excel (loads x 91 t)", "Why they differ"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
@@ -277,7 +277,7 @@ export function Reconciliation() {
         </table>
       </div>
       <div style={{ display: "grid", gap: 4, marginTop: 10, fontSize: 13 }}>
-        <div><strong>Intentional difference:</strong> the Excel pack works tonnes out as loads x 91 t rated payload. Growth Suite reports weighed nett ({(gsT / tot(1)).toFixed(1)} t a load). The client agrees which one is invoiced before go-live.</div>
+        <div><strong>Intentional difference:</strong> the Excel pack works tonnes out as loads x 91 t rated payload. Growth Suite reports weighed nett ({(gsT / tot(1)).toFixed(1)} t a load). The customer agrees which one is invoiced before go-live.</div>
         <div><strong>Denominator:</strong> loads an hour uses available truck hours (Growth Suite), not scheduled hours (Excel).</div>
         <div><strong>Exports:</strong> the CSV and PDF of this report carry the same totals and the report version (week 49 v2).</div>
       </div>

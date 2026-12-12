@@ -17,9 +17,9 @@ const common = (c) => ({
     "Cost structure": [k(c.unitCost[0], c.unitCost[1], c.unitCost[2], c.unitCost[3], "down", c.unitCost[2] * 0.01)],
   },
   commercial: {
-    "Contract delivery": [k("SLAs met", "%", c.sla, 98, "up", 0.6), k("Client complaints, a month", "", c.complaints, 1, "down", 0.3)],
+    "Contract delivery": [k("SLAs met", "%", c.sla, 98, "up", 0.6), k("Customer complaints, a month", "", c.complaints, 1, "down", 0.3)],
     "Pipeline": [k("Pipeline value", "R m", c.pipe, c.pipe * 1.2, "up", c.pipe * 0.03), k("Bids won, year to date", "", c.won, c.won + 2, "up", 0.4)],
-    "Revenue concentration": [k("Top client share of revenue", "%", c.topClient, 40, "down", 0.8)],
+    "Revenue concentration": [k("Top customer share of revenue", "%", c.topClient, 40, "down", 0.8)],
   },
   production: c.production,
   engineering: c.engineering,
@@ -95,7 +95,7 @@ export const SAMPLE_COS = {
       ["Kathu sinter plant", "Annual sinter plant shutdown", "Scaffolding", "System scaffold, 25 t", "SC-05", 9, 3, 98, 75],
     ],
     svcOf: { "Furnace 3 reline": ["Shutdowns and planned maintenance"], "Kiln 2 shutdown": ["Shutdowns and planned maintenance"], "Mill shutdown": ["Shutdowns and planned maintenance"], "Standby call-out": ["Shutdowns and planned maintenance"], "Annual sinter plant shutdown": ["Shutdowns and planned maintenance", "Plant and equipment hire"] },
-    mix: { finance: [["Revenue by client", [["Client E", 44], ["Client F", 33], ["Client G", 23]]]], production: [["Labour hours by trade", [["Boilermakers", 38], ["Riggers", 22], ["Fitters", 24], ["Scaffolders", 16]]]] },
+    mix: { finance: [["Revenue by customer", [["Customer E", 44], ["Customer F", 33], ["Customer G", 23]]]], production: [["Labour hours by trade", [["Boilermakers", 38], ["Riggers", 22], ["Fitters", 24], ["Scaffolders", 16]]]] },
     health: -1,
     kpis: common({
       rev: 6.4, revT: 7.5, gp: 24, ebitda: 15, cash: 3.9, debtors: 61, unitCost: ["Cost per labour hour", "R", 612, 560], sla: 91, complaints: 1, pipe: 48, won: 5, topClient: 44,
@@ -135,7 +135,7 @@ export const SAMPLE_COS = {
       spendName: "Fuel bought, month", spend: 196, lti: 0, trifr: 0.9, obs: 18, hc: 96, turnover: 9, envKpi: ["Fuel spills, a quarter", "", 2, 0], appts: 82, expiring: 2,
       production: {
         "Delivery": [k("Diesel dispensed, a month", "kL", 11030, 11600, "up", 120), k("Deliveries on time", "%", 95, 98, "up", 0.4)],
-        "Stock and losses": [k("Fuel loss, dispensed vs received", "%", 0.42, 0.25, "down", 0.02), k("Stock cover at client sites", "days", 4.6, 5, "up", 0.1)],
+        "Stock and losses": [k("Fuel loss, dispensed vs received", "%", 0.42, 0.25, "down", 0.02), k("Stock cover at customer sites", "days", 4.6, 5, "up", 0.1)],
         "Quality": [k("Fuel samples passing tests", "%", 98.6, 100, "up", 0.2)],
       },
       engineering: {
@@ -179,7 +179,7 @@ export const SAMPLE_COS = {
 // cubic metres accepted against the programme, paid by monthly certificate with retention.
 SAMPLE_COS.e1 = {
   name: "Earthworks and civils", siteShare: { "District road upgrade, Emalahleni": 0.46, "Mine access road, Middelburg": 0.34, "Plant yard, Witbank": 0.2 }, svcShare: { Earthworks: 0.58, "Layer works": 0.27, Drainage: 0.15 },
-  out: { label: "Cubic metres accepted", unit: "k m³", note: "Last 4 weeks, thousand cubic metres measured and accepted by the client's engineer" },
+  out: { label: "Cubic metres accepted", unit: "k m³", note: "Last 4 weeks, thousand cubic metres measured and accepted by the customer's engineer" },
   root: "Earthworks and civils", levels: ["Company", "Site", "Contract", "Equipment group", "Equipment type", "Asset"],
   rows: [
     ["District road upgrade, Emalahleni", "Road upgrade, phase 2", "Excavators", "Cat 336", "EX-01", 38, 14, 91, 120],
@@ -193,7 +193,7 @@ SAMPLE_COS.e1 = {
     ["Plant yard, Witbank", "Plant yard terraces", "TLBs", "JCB 3CX", "TL-02", 4, 5, 97, 18],
   ],
   svcOf: { "Road upgrade, phase 2": ["Earthworks", "Layer works"], "Mine access road": ["Earthworks", "Layer works", "Drainage"], "Plant yard terraces": ["Earthworks", "Drainage"] },
-  mix: { finance: [["Revenue by client", [["Municipality (road upgrade)", 46], ["Coal mine (access road)", 34], ["Plant owner (yard)", 20]]], ["Certified, paid and retained", [["Paid", 78], ["Certified, not yet paid", 14], ["Retention held by clients", 8]]]], production: [["Cubic metres by activity", [["Cut to fill", 48], ["Cut to spoil", 21], ["Layer works", 23], ["Drainage trenches", 8]]]] },
+  mix: { finance: [["Revenue by customer", [["Municipality (road upgrade)", 46], ["Coal mine (access road)", 34], ["Plant owner (yard)", 20]]], ["Certified, paid and retained", [["Paid", 78], ["Certified, not yet paid", 14], ["Retention held by customers", 8]]]], production: [["Cubic metres by activity", [["Cut to fill", 48], ["Cut to spoil", 21], ["Layer works", 23], ["Drainage trenches", 8]]]] },
   health: 0,
   kpis: common({
     rev: 11.2, revT: 12.5, gp: 18, ebitda: 10, cash: 3.6, debtors: 58, unitCost: ["Cost per cubic metre", "R", 61, 55], sla: 90, complaints: 2, pipe: 140, won: 3, topClient: 46,
@@ -227,7 +227,7 @@ SAMPLE_COS.p1 = {
     ["Aggregates quarry, Gauteng", "Quarry crushing contract", "Front-end loaders", "Cat 980", "FL-02", null, 12, 93, 90],
   ],
   svcOf: { "Ore crushing contract": ["Crushing and screening", "Plant maintenance"], "Quarry crushing contract": ["Crushing and screening"] },
-  mix: { finance: [["Revenue by client", [["Mine (ore crushing)", 62], ["Quarry owner (aggregates)", 38]]]], production: [["Product by size", [["Ore minus 12 mm", 58], ["Aggregate 19 mm", 17], ["Aggregate 13 mm", 12], ["Crusher dust", 13]]]] },
+  mix: { finance: [["Revenue by customer", [["Mine (ore crushing)", 62], ["Quarry owner (aggregates)", 38]]]], production: [["Product by size", [["Ore minus 12 mm", 58], ["Aggregate 19 mm", 17], ["Aggregate 13 mm", 12], ["Crusher dust", 13]]]] },
   health: 1,
   kpis: common({
     rev: 7.6, revT: 8.2, gp: 22, ebitda: 13, cash: 4.8, debtors: 41, unitCost: ["Cost per tonne crushed", "R", 38, 35], sla: 95, complaints: 1, pipe: 64, won: 2, topClient: 62,
@@ -296,7 +296,7 @@ export function sampleMix(key, moduleId, sc) {
 }
 
 // [area, module, baseline, now]; each company moves these by its offset, and each site a little more.
-const HEALTH_BASE = [["Finance", "finance", 58, 64], ["Client", "commercial", 64, 70], ["Production", "production", 60, 66], ["Fleet", "engineering", 57, 63], ["Supply", "supply", 55, 60], ["Safety", "safety", 70, 77], ["People", "people", 60, 64], ["ESG", "esg", 54, 59], ["Governance", "legal", 56, 62]];
+const HEALTH_BASE = [["Finance", "finance", 58, 64], ["Customer", "commercial", 64, 70], ["Production", "production", 60, 66], ["Fleet", "engineering", 57, 63], ["Supply", "supply", 55, 60], ["Safety", "safety", 70, 77], ["People", "people", 60, 64], ["ESG", "esg", 54, 59], ["Governance", "legal", 56, 62]];
 export function sampleHealth(key, sc, cats) {
   const co = SAMPLE_COS[key];
   const siteIdx = sc.sites && sc.sites.length === 1 ? Object.keys(co.siteShare).indexOf(sc.sites[0]) : -1;

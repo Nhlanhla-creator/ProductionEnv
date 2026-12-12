@@ -48,7 +48,7 @@ import { MeetingsSetupPage, BenchmarksPage, ASSET_FUNCTIONS } from "./setup";
 import { ActionsPage } from "./actions";
 import { CashForecast, FinanceCommitments } from "./finance";
 import { ObligationsRegister, LegalRequests, GovernanceRegisters, DecisionsComingUp } from "./legal";
-import { EsgCommitments, Grievances, Demographics } from "./esg";
+import { EsgCommitments, Grievances, Demographics, EsgGovernanceMeasures } from "./esg";
 import { DeviceRegister, JoinersLeavers, ShiftDataAndRooms } from "./it";
 import { PeopleForecast, CoverageSchedule, CoverageToday } from "./people";
 import { SafetyForecast, IncidentRegister, SafetyReadiness, RateBasis, SafetyPlan } from "./safety";
@@ -140,7 +140,7 @@ export function Overview({ mod, go, initial }) {
         </div>
       </Card>
 
-      <Card title="The whole operation" aside="From plan to client, with the modules that support every stage">
+      <Card title="The whole operation" aside="From plan to customer, with the modules that support every stage">
         <ValueChainMap go={go} />
       </Card>
 
@@ -510,7 +510,7 @@ export function ExecutePage({ mod, go }) {
             <Bar dataKey="standby" name="Standby" stackId="t" fill={colors.standby} radius={[0, 6, 6, 0]} />
           </BarChart>
         </ResponsiveContainer>
-        <Note>Every hour of the shift is accounted for and has an owner: contractor, client or force majeure. This is the time model that drives availability and utilisation.</Note>
+        <Note>Every hour of the shift is accounted for and has an owner: contractor, customer or force majeure. This is the time model that drives availability and utilisation.</Note>
       </Card>
       </>}
     </div>
@@ -643,14 +643,14 @@ function ReportDashboardPage({ mod, go }) {
               <YAxis yAxisId="h" {...axis} /><YAxis yAxisId="p" orientation="right" domain={[0, 100]} {...axis} unit="%" />
               <Tooltip {...chartTip} />
               <Bar yAxisId="h" dataKey="hours" name="Hours" radius={[6, 6, 0, 0]} barSize={24}>
-                {pareto.map((d) => <Cell key={d.code} fill={d.owner === "Contractor" ? T.shale : d.owner === "Client" ? "#A1887F" : "#E0E0E0"} />)}
+                {pareto.map((d) => <Cell key={d.code} fill={d.owner === "Contractor" ? T.shale : d.owner === "Customer" ? "#A1887F" : "#E0E0E0"} />)}
               </Bar>
               <Line yAxisId="p" dataKey="cumulative" name="Cumulative %" stroke={T.bad} strokeWidth={2} dot={{ r: 3 }} />
             </ComposedChart>
           </ResponsiveContainer>
           <div style={{ display: "flex", gap: 12, fontSize: 12, color: T.muted, flexWrap: "wrap" }}>
             <span><span style={{ display: "inline-block", width: 10, height: 10, background: T.shale, borderRadius: 2 }} /> Contractor</span>
-            <span><span style={{ display: "inline-block", width: 10, height: 10, background: "#A1887F", borderRadius: 2 }} /> Client (claimable)</span>
+            <span><span style={{ display: "inline-block", width: 10, height: 10, background: "#A1887F", borderRadius: 2 }} /> Customer (claimable)</span>
             <span><span style={{ display: "inline-block", width: 10, height: 10, background: "#E0E0E0", borderRadius: 2 }} /> Force majeure</span>
           </div>
         </Card>
@@ -670,6 +670,7 @@ function ReportDashboardPage({ mod, go }) {
       </>} />
       {mod?.id === "safety" && <RateBasis />}
       {mod?.id === "esg" && <Demographics />}
+      {mod?.id === "esg" && <EsgGovernanceMeasures go={go} />}
       {mod && <ReportPacks key={mod.id} mod={mod} />}
     </div>
   );

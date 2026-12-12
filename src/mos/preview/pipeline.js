@@ -109,13 +109,13 @@ function PipelineFor({ rows: initialRows, readOnly }) {
           </div>
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 1180 }}>
-              <thead><tr>{["Client or target", "Opportunity", "Stage", "Probability", "R m a month", "Term", "Contract value", "Weighted", "Start", "Owner", "Next step", ""].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+              <thead><tr>{["Customer or target", "Opportunity", "Stage", "Probability", "R m a month", "Term", "Contract value", "Weighted", "Start", "Owner", "Next step", ""].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
               <tbody>
                 {rows.map((d) => {
                   const [, , c] = stageOf(d.stage);
                   return (
                     <tr key={d.id}>
-                      <td style={td}><input aria-label="Client" value={d.client} onChange={(e) => set(d.id, { client: e.target.value })} style={{ ...fld, fontWeight: 700, width: 150 }} /></td>
+                      <td style={td}><input aria-label="Customer" value={d.client} onChange={(e) => set(d.id, { client: e.target.value })} style={{ ...fld, fontWeight: 700, width: 150 }} /></td>
                       <td style={td}><input aria-label="Opportunity" value={d.opp} onChange={(e) => set(d.id, { opp: e.target.value })} style={{ ...fld, width: 210 }} /><div style={{ fontSize: 11, color: T.muted, marginTop: 2 }}>{d.scope}</div></td>
                       <td style={td}><select aria-label="Stage" value={d.stage} onChange={(e) => set(d.id, { stage: e.target.value, prob: stageOf(e.target.value)[1] })} style={{ ...fld, borderLeft: `4px solid ${c}` }}>{STAGES.map(([k]) => <option key={k}>{k}</option>)}</select></td>
                       <td style={td}><div style={{ display: "flex", alignItems: "center", gap: 6 }}><input aria-label="Probability" type="number" min={0} max={100} value={d.prob} onChange={(e) => set(d.id, { prob: Math.max(0, Math.min(100, Number(e.target.value))) })} style={{ ...fld, width: 52 }} /><span style={{ width: 40, height: 6, background: "#EEE", borderRadius: 3 }}><span style={{ display: "block", width: `${d.prob}%`, height: 6, background: c, borderRadius: 3 }} /></span></div></td>

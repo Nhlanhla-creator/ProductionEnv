@@ -22,10 +22,10 @@ const SHIFTS = {
   },
   difficult: {
     label: "Difficult: Thu 26 to Fri 27 Nov", target: 8,
-    trips: [["TR-01", 1, 15430, 47690, "Thu"], ["TR-01", 2, 15500, 47940, "Thu"], ["TR-02", 1, 15660, 48130, "Thu"], ["TR-01", 1, 15440, 47810, "Fri"], ["TR-01", 2, 15470, 46090, "Fri. Corrected: the tally says 46 990 kg gross; the client's re-weighed ticket says 46 090 kg."]],
+    trips: [["TR-01", 1, 15430, 47690, "Thu"], ["TR-01", 2, 15500, 47940, "Thu"], ["TR-02", 1, 15660, 48130, "Thu"], ["TR-01", 1, 15440, 47810, "Fri"], ["TR-01", 2, 15470, 46090, "Fri. Corrected: the tally says 46 990 kg gross; the customer's re-weighed ticket says 46 090 kg."]],
     events: [
-      { id: "DT-H11", what: "TR-02 stopped on trip 2, Thu 17:40", cause: "Unknown at the end of the shift; Fri 08:30 workshop found the fuel lift pump", clocks: "Technical: 7.6 truck-hours inside shift hours (Thu 17:40 to 18:00, Fri 06:00 to 13:20). Work lost: TR-02's trip 2 on Thursday and both trips on Friday.", owner: "Workshop foreman", status: "Restored Fri 13:20", contract: "Ours: no client relief" },
-      { id: "DT-H10", what: "Client loading bay closed, Thu 09:00 to 11:30", cause: "Client's front-end loader under repair", clocks: "Elapsed: 2.5 h. Truck-hours: 5.0 (both trucks waiting). Claimable under the standby clause (after the first 60 min): 3.0 truck-hours.", owner: "Operations manager", status: "Disputed", contract: "Client says the closure was emailed Wed 16:10. Evidence: gate log and the email. Notice sent Fri 27 Nov." },
+      { id: "DT-H11", what: "TR-02 stopped on trip 2, Thu 17:40", cause: "Unknown at the end of the shift; Fri 08:30 workshop found the fuel lift pump", clocks: "Technical: 7.6 truck-hours inside shift hours (Thu 17:40 to 18:00, Fri 06:00 to 13:20). Work lost: TR-02's trip 2 on Thursday and both trips on Friday.", owner: "Workshop foreman", status: "Restored Fri 13:20", contract: "Ours: no customer relief" },
+      { id: "DT-H10", what: "Customer loading bay closed, Thu 09:00 to 11:30", cause: "Customer's front-end loader under repair", clocks: "Elapsed: 2.5 h. Truck-hours: 5.0 (both trucks waiting). Claimable under the standby clause (after the first 60 min): 3.0 truck-hours.", owner: "Operations manager", status: "Disputed", contract: "Customer says the closure was emailed Wed 16:10. Evidence: gate log and the email. Notice sent Fri 27 Nov." },
     ],
     handover: ["Thu night to Fri day: TR-02 stopped, cause unknown; workshop first thing (DT-H11).", "Standby notice for the loading bay to go out Friday (DT-H10).", "Friday's daily report reissued after the corrected ticket (version 2)."],
   },
@@ -37,14 +37,14 @@ export function HaulageReplay() {
   const nett = s.trips.reduce((n, t) => n + (t[3] - t[2]), 0);
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <Banner title="Haulage replay: two shifts from the tally workbook" sub="Made-up data in a client's layout. Each weighbridge ticket is captured once; the weekly report, the RAP and the invoice read the same records." icon="truck" />
+      <Banner title="Haulage replay: two shifts from the tally workbook" sub="Made-up data in a customer's layout. Each weighbridge ticket is captured once; the weekly report, the RAP and the invoice read the same records." icon="truck" />
       <div role="radiogroup" aria-label="Shift to replay" style={{ display: "flex", gap: 6 }}>{Object.entries(SHIFTS).map(([id, x]) => <button key={id} role="radio" aria-checked={pick === id} onClick={() => setPick(id)} style={pick === id ? dark : btn}>{x.label}</button>)}</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>
         <StatCard color={P.teal} label="Loads" value={`${s.trips.length} of ${s.target}`} unit="target 2 a truck a weekday" good={s.trips.length >= s.target} />
         <StatCard color={P.copper} label="Weighed tonnes" value={`${(nett / 1000).toFixed(1)} t`} unit={`the weekly report would say ${s.trips.length * 35} t (loads x 35 t)`} />
         <StatCard color={P.wine} label="Stops and delays" value={`${s.events.length}`} unit={s.events.length ? "one event each, shared with Engineering and Commercial" : "none"} good={!s.events.length} />
       </div>
-      <Card title="Weighbridge tickets" aside="Imported from the client's weighbridge, not retyped">
+      <Card title="Weighbridge tickets" aside="Imported from the customer's weighbridge, not retyped">
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead><tr>{["Truck", "Trip", "Tare (t)", "Gross (t)", "Nett (t)", "Note"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
           <tbody>{s.trips.map(([tk, n, ta, g, note]) => (
@@ -79,7 +79,7 @@ export function HaulageReplay() {
 const RECON = [
   ["Loads, own trucks, 1 to 30 Nov", "83", "80 (2 to 29 Nov only)", "83", "The weekly report skips 1 and 30 Nov (4 loads) and counts TR-01's Wed 25 Nov load twice (3 typed, 2 on the tally)."],
   ["Tonnes, own trucks", "2 680.84 (weighed)", "2 800 (loads x 35 t)", "2 679.94", "The weekly report estimates 35 t a load; trucks average 32.3 t. The invoice has Friday 27 Nov's corrected ticket, 0.90 t lower."],
-  ["Loads, subcontracted trucks TR-03 and TR-04", "Not on the tally", "Not on the report", "71", "Only on the client's weighbridge statement. Growth Suite adds them as subcontracted trucks with weighbridge-only records."],
+  ["Loads, subcontracted trucks TR-03 and TR-04", "Not on the tally", "Not on the report", "71", "Only on the customer's weighbridge statement. Growth Suite adds them as subcontracted trucks with weighbridge-only records."],
   ["Tonnes, subcontracted trucks", "–", "–", "2 292.10", "Same: the invoice is 85% higher than the tally because of these trucks."],
   ["Invoice, November", "–", "–", "4 972.04 t, R969 547.80 at R195 a tonne", "Growth Suite's total for all four trucks equals the invoice to the cent."],
   ["Weekly RAP, week of 23 Nov: loads", "18", "19", "–", "The double-counted Wednesday load reached the RAP pack. The RAP judged the week on 19."],
@@ -119,6 +119,6 @@ export const HAULAGE_MAPPING = [
   ["Weekly report", "Target loads", "2 a truck a weekday", "Target: loads a week", "loads", "mapped", "", []],
   ["Monthly invoice", "TR-03, TR-04", "71 loads, 2 292.10 t", "Subcontracted trucks", "t", "ask", "Not on the tally. Add them as subcontracted trucks with weighbridge-only records?", ["Add as subcontracted trucks", "Leave out of operations"]],
   ["Monthly invoice", "Rate", "R195 a tonne", "Contract rate (Commercial)", "R/t", "mapped", "", []],
-  ["Weekly RAP pack", "Measures", "Loads, tonnage, availability, client delays", "KPIs", "–", "mapped", "", []],
+  ["Weekly RAP pack", "Measures", "Loads, tonnage, availability, customer delays", "KPIs", "–", "mapped", "", []],
   ["Weekly RAP pack", "Action log", "6 actions: 1 overdue, 1 carried over", "Actions", "–", "mapped", "Owners and due dates carried over as they are.", []],
 ];

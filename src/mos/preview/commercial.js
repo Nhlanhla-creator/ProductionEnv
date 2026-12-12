@@ -23,14 +23,14 @@ const STAGE_COLOR = { "New Match": P.slate, Viewed: P.slate, Shortlisted: P.petr
 // [id, customer, need, type, value, closes, sales stage, match strength, source, location, term, buyer approval]
 const OPPS = [
   ["O-101", "Sable Coal", "Load and haul, Pit 5 full scope", "Tender", "R150m", "15 Dec", "Under Review", 94, "Direct invitation", "Limpopo", "36 months", "Approved vendor"],
-  ["O-102", "Inyanga Coal", "Pit 6 extension, new scope", "Tender", "R72m", "18 Dec", "Application Started", 97, "Existing client", "Mpumalanga", "36 months", "Approved vendor"],
+  ["O-102", "Inyanga Coal", "Pit 6 extension, new scope", "Tender", "R72m", "18 Dec", "Application Started", 97, "Existing customer", "Mpumalanga", "36 months", "Approved vendor"],
   ["O-103", "Mafube Colliery", "Overburden stripping, east block", "Tender", "R58m", "20 Jan", "Applied", 88, "BIG Marketplace match", "Mpumalanga", "24 months", "Not registered"],
   ["O-104", "Kriel Aggregates", "Drill and blast services", "Quotation", "R19m", "12 Jan", "Contacted", 81, "BIG Marketplace match", "Mpumalanga", "24 months", "Registration pending"],
   ["O-105", "Leeuwpan Mining", "Coal haulage to rail siding", "Tender", "R54m", "Feb", "Shortlisted", 79, "eTenders portal", "Mpumalanga", "36 months", "Not registered"],
   ["O-106", "Msobo Coal", "Rehabilitation and dozing", "Quotation", "R11m", "14 Jan", "Viewed", 72, "BIG Marketplace match", "Mpumalanga", "18 months", "Not registered"],
   ["O-107", "Exxaro Belfast", "Contractor panel: overburden and coal", "Panel", "R58m", "Q1", "New Match", 76, "Supplier development programme", "Mpumalanga", "48 months", "Panel application due"],
   ["O-108", "Glencore Tweefontein", "Supplier development: load and haul", "Panel", "R72m", "Q1", "New Match", 70, "Supplier portal", "Mpumalanga", "36 months", "Portal registration due"],
-  ["O-109", "Inyanga Coal", "Weighbridge and stockpile management", "Quotation", "R7m", "–", "Accepted", 92, "Existing client", "Mpumalanga", "12 months", "Approved vendor"],
+  ["O-109", "Inyanga Coal", "Weighbridge and stockpile management", "Quotation", "R7m", "–", "Accepted", 92, "Existing customer", "Mpumalanga", "12 months", "Approved vendor"],
   ["O-110", "Kangra Coal", "Load and haul, Savmore", "Tender", "R130m", "Nov", "Declined", 84, "Direct invitation", "Mpumalanga", "36 months", "Approved vendor"],
 ];
 const toOpp = (r) => ({ id: r[0], customer: r[1], need: r[2], type: r[3], value: r[4], closes: r[5], status: r[6], match: r[7], source: r[8], location: r[9], term: r[10], approval: r[11] });
@@ -40,12 +40,12 @@ const TENDERS = [
   {
     id: "SBC-T-2026-14", opp: "O-101", title: "Load and haul, Pit 5 full scope", customer: "Sable Coal", value: "R150m over 36 months", closes: "15 Dec 2026", site: "Pit 5, Limpopo", submitted: true,
     price: "R4.2m a month", lead: "21 days to mobilise", local: "68%",
-    gonogo: [["We can do the work with our fleet", 4], ["Margin at the rates we need", 3], ["Client pays on time", 4], ["Fits our strategy (second client)", 5], ["Chance of winning", 4]],
+    gonogo: [["We can do the work with our fleet", 4], ["Margin at the rates we need", 3], ["Customer pays on time", 4], ["Fits our strategy (second customer)", 5], ["Chance of winning", 4]],
   },
   {
     id: "INY-T-2026-31", opp: "O-102", title: "Pit 6 extension, new scope", customer: "Inyanga Coal", value: "R72m over 36 months", closes: "18 Dec 2026", site: "Pit 6, Mpumalanga", submitted: false,
     price: "R2.0m a month", lead: "14 days to mobilise", local: "72%",
-    gonogo: [["We can do the work with our fleet", 3], ["Margin at the rates we need", 4], ["Client pays on time", 3], ["Fits our strategy (grow with the client)", 4], ["Chance of winning", 5]],
+    gonogo: [["We can do the work with our fleet", 3], ["Margin at the rates we need", 4], ["Customer pays on time", 3], ["Fits our strategy (grow with the customer)", 4], ["Chance of winning", 5]],
   },
 ];
 // Returnables come from the document vault. [document, vault status, note]
@@ -62,7 +62,7 @@ export const CRITERIA = [
   ["Payment terms", 15, "Paid within 30 days of invoice"],
   ["Rate escalation", 15, "Fuel and labour escalate monthly on published indices"],
   ["Penalties and liquidated damages", 15, "Capped, and only for causes we control"],
-  ["Volume commitment", 10, "Minimum tonnes or standby paid if the client stops"],
+  ["Volume commitment", 10, "Minimum tonnes or standby paid if the customer stops"],
   ["Termination rights", 10, "Notice of 90 days or more, and fleet costs covered"],
   ["Liability and guarantees", 10, "Liability capped at contract value; guarantee 10% or less"],
 ];
@@ -80,7 +80,7 @@ const CONTRACTS = [
   {
     id: "C-SAB-TR", client: "Sable Coal", name: "Pit 5 trial", monthly: 1.2, start: "Sep 2026", end: "Feb 2027", notice: "Converts if the Pit 5 tender is won", next: "Trial review 20 Jan 2027", owner: "Thabo M.",
     scores: [4, 5, 4, 4, 3, 2, 4],
-    notes: ["Paid at 21 days.", "Client can end the trial with 14 days' notice, so mobilisation costs are at risk."],
+    notes: ["Paid at 21 days.", "Customer can end the trial with 14 days' notice, so mobilisation costs are at risk."],
   },
   {
     id: "C-INY-WB", client: "Inyanga Coal", name: "Weighbridge and stockpile", monthly: 0.6, start: "Jan 2027", end: "Dec 2027", notice: "–", next: "Mobilise 4 Jan 2027", owner: "Jomo K.",
@@ -162,7 +162,7 @@ function OpportunitiesFor({ set }) {
           ) : <button onClick={() => setEnq({ customer: "", need: "", value: "", closes: "" })} style={btn}>Log a direct enquiry</button>}
         </div>
       </Card>
-      <Card title="Opportunities" aside="From My Opportunities: Customers and Tenders, tender portals and existing clients. Click a stage to filter.">
+      <Card title="Opportunities" aside="From My Opportunities: Customers and Tenders, tender portals and existing customers. Click a stage to filter.">
         <div style={{ fontSize: 12, color: T.muted, marginBottom: 8 }}>Four different things, kept apart: match strength (how well the need fits us), sales stage (where we are), bid status (in Tender responses) and buyer approval (whether the buyer has registered us).</div>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 1080 }}>
@@ -283,7 +283,7 @@ function Contracts() {
       <Card title="Contract register" aside="Select a contract to see its assessment">
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead><tr>{["Contract", "Client", "Per month", "Runs", "Next key date", "Owner", "Assessment"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+            <thead><tr>{["Contract", "Customer", "Per month", "Runs", "Next key date", "Owner", "Assessment"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
             <tbody>{CONTRACTS.map((x) => { const sc = scoreOf(x); const [vv, f, b] = verdict(sc); return (
               <tr key={x.id} onClick={() => setPick(x.id)} style={{ cursor: "pointer", background: x.id === pick ? T.cream : "transparent" }}>
                 <td style={{ ...td, color: T.ink, fontWeight: 700 }}>{x.name}<div style={{ fontSize: 11, color: T.muted, fontWeight: 400 }}>{x.id}</div></td>

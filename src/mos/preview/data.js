@@ -7,7 +7,7 @@
 export const COMPANY = {
   name: "Ocean Blue Mine",
   site: "Pit 2, Mpumalanga coalfield",
-  client: "Inyanga Coal (sample client)",
+  client: "Inyanga Coal (sample customer)",
   contract: "Load-and-haul and drill-and-blast, 5 years, year 2",
   week: "Week 50, 7 to 13 December 2026",
   shifts: "Day 06:00 to 18:00, night 18:00 to 06:00",
@@ -18,7 +18,7 @@ export const MODULES = [
   { id: "finance", label: "Finance", lead: "Financial manager", color: "#7D3C52", icon: "coins",
     focus: "Every tonne invoiced, costs controlled, cash collected and the margin understood." },
   { id: "commercial", label: "Sales and commercial", short: "Commercial", lead: "Contract manager", color: "#B0683A", icon: "handshake",
-    focus: "Win and keep the right work: deliver what the contract promises, claim what the client owes, grow the order book." },
+    focus: "Win and keep the right work: deliver what the contract promises, claim what the customer owes, grow the order book." },
   { id: "production", label: "Production", lead: "Mine overseer", color: "#8C4A2F", icon: "truck",
     focus: "Move the planned tonnes safely each shift with the machines and people available." },
   { id: "engineering", label: "Engineering", lead: "Engineering manager", color: "#2F7A8C", icon: "wrench",
@@ -29,10 +29,10 @@ export const MODULES = [
     focus: "Nobody gets hurt: leading safety work done every shift, incidents closed with evidence." },
   { id: "people", label: "People", lead: "HR manager", color: "#7E4F7A", icon: "users",
     focus: "The right people, skilled, present and growing: administration, labour relations, development and workforce planning." },
-  { id: "esg", label: "ESG and corporate affairs", short: "ESG", lead: "Corporate affairs and ESG lead", color: "#5F8A64", icon: "leaf",
-    focus: "Report and improve environmental, social and governance performance; manage community, regulator and stakeholder relations." },
-  { id: "legal", label: "Legal and compliance", short: "Legal", lead: "Company secretary and compliance officer", color: "#5E5A8C", icon: "scale",
-    focus: "Keep every licence, permit, contract and obligation current, and manage legal matters before they become costly." },
+  { id: "esg", label: "Sustainability (ESG) and corporate affairs", short: "ESG", lead: "Corporate affairs and ESG lead", color: "#5F8A64", icon: "leaf",
+    focus: "Run environmental and social performance, report ESG in full (governance measures come from Governance, legal and compliance), and manage community, regulator and stakeholder relations." },
+  { id: "legal", label: "Governance, legal and compliance", short: "Governance", lead: "Company secretary and compliance officer", color: "#5E5A8C", icon: "scale",
+    focus: "Run the board, delegations and policies; keep every licence, permit, contract and obligation current; and manage legal matters before they become costly. The G in ESG." },
   { id: "it", label: "IT and data", short: "IT", lead: "IT and data lead", color: "#546E7A", icon: "server",
     focus: "Keep systems running and data flowing on time, and protect the company's information." },
 ];
@@ -74,8 +74,8 @@ export const PAGE_ALIAS = { "/mos/baseline": "/mos/diagnostic", "/mos/health": "
 export const bucketOfPath = (path) => { const p = PAGE_ALIAS[path] || path; return [...BUCKETS, SETUP].find((b) => b.pages.some((x) => x.path === p)) || null; };
 
 // ─── Strategy ─────────────────────────────────────────────────────────────────
-export const VISION = "Be the contract miner clients renew first: safe, on plan and fair on price.";
-export const MISSION = "We move ore and waste for mining clients safely, on plan and at a fair price, with skilled local people and a fleet we keep reliable.";
+export const VISION = "Be the contract miner customers renew first: safe, on plan and fair on price.";
+export const MISSION = "We move ore and waste for mining customers safely, on plan and at a fair price, with skilled local people and a fleet we keep reliable.";
 export const VALUES = [
   { name: "Safety first", means: "We stop the job when it is not safe, and nobody is blamed for stopping it." },
   { name: "Own it", means: "We do what we said by the date we said, and close actions with evidence." },
@@ -86,7 +86,7 @@ export const VALUES = [
 // Default goal headings: recognisable balanced-scorecard style categories. Every company can rename, add or remove them.
 export const GOAL_CATEGORIES = [
   { id: "financial", label: "Financial", question: "How do we create value for owners and funders?" },
-  { id: "customer", label: "Customers and growth", question: "How do we keep clients and win new work?" },
+  { id: "customer", label: "Customers and growth", question: "How do we keep customers and win new work?" },
   { id: "delivery", label: "Operations and delivery", question: "What must we do brilliantly every day?" },
   { id: "people", label: "People and capability", question: "What skills and culture do we need?" },
   { id: "sustainability", label: "Safety and sustainability", question: "How do we keep people safe and keep our licence to operate?" },
@@ -96,7 +96,7 @@ export const GOALS = [
   { id: "g8", title: "Earn a healthy margin", measure: "Contract margin", target: "16%", actual: "14.2%", progress: 89, category: "financial", module: "finance" },
   { id: "g11", title: "A strong cash position", measure: "Debtors days · cash cover", target: "30 days · 6 weeks", actual: "45 days · 5.5 weeks", progress: 72, category: "financial", module: "finance" },
   { id: "g1", title: "Grow the business", measure: "Revenue, R million a year", target: "500", actual: "412", progress: 82, category: "customer", module: "commercial" },
-  { id: "g2", title: "Win the contract renewal", measure: "Client scorecard", target: "4.5 of 5", actual: "4.1", progress: 91, category: "customer", module: "commercial" },
+  { id: "g2", title: "Win the contract renewal", measure: "Customer scorecard", target: "4.5 of 5", actual: "4.1", progress: 91, category: "customer", module: "commercial" },
   { id: "g3", title: "Deliver the contract plan", measure: "Tonnes vs plan, year to date", target: "100%", actual: "96%", progress: 96, category: "delivery", module: "production" },
   { id: "g4", title: "Reliable fleet", measure: "Physical availability", target: "88%", actual: "86.2%", progress: 98, category: "delivery", module: "engineering" },
   { id: "g5", title: "Secure supply at lower cost", measure: "Procurement savings this year", target: "R1.2m", actual: "R0.7m", progress: 58, category: "delivery", module: "supply" },
@@ -107,10 +107,10 @@ export const GOALS = [
 ];
 // Each function's ultimate goal, the company goal it serves, and its three priorities with KPI and milestones.
 export const FUNCTION_STRATEGY = [
-  { module: "commercial", goal: "Keep our client and win the next one", serves: ["g2", "g1"], priorities: [
-    { title: "Meet every SLA, every month", kpi: "SLAs met", target: "10 of 10", status: "amber", milestones: [["Q1 2027", "SLA review with client", "done"], ["Q3 2027", "Renewal proposal submitted", "planned"]] },
+  { module: "commercial", goal: "Keep our customer and win the next one", serves: ["g2", "g1"], priorities: [
+    { title: "Meet every SLA, every month", kpi: "SLAs met", target: "10 of 10", status: "amber", milestones: [["Q1 2027", "SLA review with customer", "done"], ["Q3 2027", "Renewal proposal submitted", "planned"]] },
     { title: "Submit four quality bids a year", kpi: "Bids submitted", target: "4 a year", status: "amber", milestones: [["Q1 2027", "Bid team and templates in place", "on_track"], ["Q4 2027", "Two bids submitted", "planned"]] },
-    { title: "Claim every client delay within 7 days", kpi: "Claims raised within 7 days", target: "100%", status: "green", milestones: [["Q1 2027", "Delay log live in the MOS", "done"]] },
+    { title: "Claim every customer delay within 7 days", kpi: "Claims raised within 7 days", target: "100%", status: "green", milestones: [["Q1 2027", "Delay log live in the MOS", "done"]] },
   ] },
   { module: "production", goal: "Deliver the plan safely, every shift", serves: ["g3"], priorities: [
     { title: "Hit weekly tonnes", kpi: "Tonnes vs plan", target: "196 kt a week", status: "red", milestones: [["Q1 2027", "Weekly plan locked every Friday", "late"], ["Q2 2027", "Four weeks in a row on plan", "planned"]] },
@@ -154,7 +154,7 @@ export const FUNCTION_STRATEGY = [
   ] },
   { module: "finance", goal: "Healthy margin and strong cash", serves: ["g8", "g11"], priorities: [
     { title: "Cost per tonne at R37.50", kpi: "Cost per tonne", target: "R37.50", status: "red", milestones: [["Q1 2027", "Cost per tonne by pit, weekly", "on_track"]] },
-    { title: "Get paid in 30 days", kpi: "Debtors days", target: "30", status: "red", milestones: [["Q1 2027", "Payment-terms plan agreed with client", "late"]] },
+    { title: "Get paid in 30 days", kpi: "Debtors days", target: "30", status: "red", milestones: [["Q1 2027", "Payment-terms plan agreed with customer", "late"]] },
     { title: "Six weeks of cash cover", kpi: "Cash cover", target: "6 weeks", status: "amber", milestones: [["Q3 2027", "Overdraft facility renewed", "planned"]] },
   ] },
 ];
@@ -163,12 +163,12 @@ export const PUSHED_DEFAULT = ["production", "engineering", "safety"];
 
 export const STRATEGY_MAP = [
   { row: "Financial", items: ["Grow revenue to R500m", "Margin back to 16%", "Collect within 30 days"] },
-  { row: "Growth and client", items: ["Renew the contract in 2028", "Win a second client", "Enter construction by 2030"] },
+  { row: "Growth and customer", items: ["Renew the contract in 2028", "Win a second customer", "Enter construction by 2030"] },
   { row: "Process", items: ["Fleet availability 88%", "Hit the monthly plan", "Cut procurement cost by 5%"] },
   { row: "People and society", items: ["Zero harm", "Every operator certified", "Turnover under 8%", "B-BBEE Level 2 and community trust"] },
 ];
 export const CASCADE_ROWS = [
-  { goal: "Grow the business", objective: "Win a second mining client", kpi: "Bids submitted", module: "commercial", target: "4 this year", status: "amber" },
+  { goal: "Grow the business", objective: "Win a second mining customer", kpi: "Bids submitted", module: "commercial", target: "4 this year", status: "amber" },
   { goal: "Grow the business", objective: "Enter construction earthworks", kpi: "Construction revenue", module: "commercial", target: "R40m by 2030", status: "green" },
   { goal: "Grow the business", objective: "Assess one acquisition", kpi: "Targets screened", module: "finance", target: "3 by June", status: "amber" },
   { goal: "Win the contract renewal", objective: "Meet every SLA", kpi: "SLAs met", module: "commercial", target: "10 of 10", status: "amber" },
@@ -189,7 +189,7 @@ export const CASCADE_ROWS = [
   { goal: "Compliant and secure", objective: "Shift data in on time, every day", kpi: "Data captured by 08:00", module: "it", target: "98%", status: "amber" },
   { goal: "Compliant and secure", objective: "Protect systems and data", kpi: "Staff with security training", module: "it", target: "100%", status: "red" },
   { goal: "Earn a healthy margin", objective: "Control cost", kpi: "Cost per tonne", module: "finance", target: "R37.50", status: "red" },
-  { goal: "Earn a healthy margin", objective: "Claim client delays", kpi: "Claims raised within 7 days", module: "commercial", target: "100%", status: "green" },
+  { goal: "Earn a healthy margin", objective: "Claim customer delays", kpi: "Claims raised within 7 days", module: "commercial", target: "100%", status: "green" },
 ];
 
 // ─── Operating model ──────────────────────────────────────────────────────────
@@ -200,7 +200,7 @@ export const FLEET = [
   { group: "Dozers and graders", icon: "dozer", count: 5, owned: 5, leased: 0 },
   { group: "Water bowsers and LDVs", icon: "ldv", count: 9, owned: 4, leased: 5 },
 ];
-export const VALUE_CHAIN = ["Client contract", "Mine plan", "Drill and blast", "Load and haul", "Measure and invoice"];
+export const VALUE_CHAIN = ["Customer contract", "Mine plan", "Drill and blast", "Load and haul", "Measure and invoice"];
 export const PEOPLE_BY_MODULE = [
   { module: "production", count: 96 }, { module: "engineering", count: 38 }, { module: "safety", count: 6 },
   { module: "people", count: 4 }, { module: "finance", count: 5 }, { module: "commercial", count: 2 }, { module: "supply", count: 4 }, { module: "esg", count: 2 }, { module: "legal", count: 1 }, { module: "it", count: 2 },
@@ -220,9 +220,9 @@ export const HEALTH_CATS = [
   { area: "Finance", module: "finance", base: 63, now: 70, data: "live", risk: "Medium",
     sections: [["Profit and costs", 68], ["Cash and liquidity", 62], ["Balance sheet", 78], ["Debt service", 74]],
     why: "Margin is up 2.4 points since July, but debtors at 45 days hold cash back.", how: "Margin, cost per tonne, debtors days, cash cover and loan covenants from the ledger." },
-  { area: "Client", module: "commercial", base: 74, now: 79, data: "live", risk: "Medium",
+  { area: "Customer", module: "commercial", base: 74, now: 79, data: "live", risk: "Medium",
     sections: [["SLA delivery", 80], ["Revenue concentration", 45], ["Order book", 88], ["Claims recovered", 85]],
-    why: "SLAs and claims improved; one client (Inyanga, two contracts) still brings 97% of revenue.", how: "SLA scorecard, order book months, claims raised and share of revenue from the biggest client." },
+    why: "SLAs and claims improved; one customer (Inyanga, two contracts) still brings 97% of revenue.", how: "SLA scorecard, order book months, claims raised and share of revenue from the biggest customer." },
   { area: "Production", module: "production", base: 60, now: 68, data: "live", risk: "High",
     sections: [["Tonnes vs plan", 64], ["Loads per hour", 70], ["Shift handover", 72]],
     why: "Tonnes are still 7% short, mostly on night shift.", how: "Weighbridge tonnes against plan, truck cycles and shift reports." },
@@ -254,7 +254,7 @@ export const HEALTH = {
   trend: [{ m: "Jul", s: 61 }, { m: "Aug", s: 63 }, { m: "Sep", s: 66 }, { m: "Oct", s: 69 }, { m: "Nov", s: 70 }, { m: "Dec", s: 72 }],
   // Monthly score by area since the baseline, for the heat map.
   history: {
-    Finance: [63, 64, 66, 67, 69, 70], Client: [74, 75, 76, 77, 78, 79], Production: [60, 61, 64, 66, 66, 68], Fleet: [55, 57, 58, 61, 62, 64],
+    Finance: [63, 64, 66, 67, 69, 70], Customer: [74, 75, 76, 77, 78, 79], Production: [60, 61, 64, 66, 66, 68], Fleet: [55, 57, 58, 61, 62, 64],
     Supply: [57, 56, 58, 60, 61, 62], Safety: [84, 85, 86, 86, 87, 88], People: [70, 70, 71, 72, 73, 74], ESG: [61, 62, 63, 64, 65, 66], Governance: [58, 60, 61, 63, 64, 66],
   },
 };
@@ -266,19 +266,19 @@ export const RISK_AREAS = [
   { id: "supply", label: "Supply", color: "#6B7A2E" },
   { id: "safety", label: "Safety", color: "#2E7D5B" },
   { id: "people", label: "People", color: "#8E5BA8" },
-  { id: "esg", label: "ESG and corporate affairs", color: "#4F7A6A" },
-  { id: "legal", label: "Legal and compliance", color: "#7B5E57" },
+  { id: "esg", label: "Sustainability (ESG) and corporate affairs", color: "#4F7A6A" },
+  { id: "legal", label: "Governance, legal and compliance", color: "#7B5E57" },
   { id: "it", label: "IT and data", color: "#455A64" },
   { id: "finance", label: "Finance", color: "#5D4037" },
 ];
 export const RISKS = [
   { id: "B1", title: "Coal demand falls as export markets shift to renewables", likelihood: 3, impact: 5, area: "business", module: null, owner: "Managing director", trend: "up" },
   { id: "B2", title: "Interest rates and the rand raise equipment finance costs", likelihood: 4, impact: 3, area: "business", module: null, owner: "Financial manager", trend: "flat" },
-  { id: "B3", title: "Mining Charter or licence changes affect the client", likelihood: 2, impact: 4, area: "business", module: null, owner: "Managing director", trend: "flat" },
-  { id: "B4", title: "Load-shedding and Transnet rail limits cut client volumes", likelihood: 3, impact: 4, area: "business", module: null, owner: "Contract manager", trend: "down" },
+  { id: "B3", title: "Mining Charter or licence changes affect the customer", likelihood: 2, impact: 4, area: "business", module: null, owner: "Managing director", trend: "flat" },
+  { id: "B4", title: "Load-shedding and Transnet rail limits cut customer volumes", likelihood: 3, impact: 4, area: "business", module: null, owner: "Contract manager", trend: "down" },
   { id: "B5", title: "Community unrest blocks access to site", likelihood: 2, impact: 4, area: "business", module: null, owner: "Managing director", trend: "up" },
   { id: "R1", title: "Key haul trucks fail repeatedly", likelihood: 4, impact: 4, area: "engineering", module: "engineering", owner: "Engineering manager", trend: "up" },
-  { id: "R2", title: "Client cuts volumes in 2027", likelihood: 2, impact: 5, area: "commercial", module: "commercial", owner: "Contract manager", trend: "flat" },
+  { id: "R2", title: "Customer cuts volumes in 2027", likelihood: 2, impact: 5, area: "commercial", module: "commercial", owner: "Contract manager", trend: "flat" },
   { id: "R3", title: "Fuel price increase not recovered in rates", likelihood: 3, impact: 4, area: "finance", module: "finance", owner: "Financial manager", trend: "up" },
   { id: "R4", title: "Serious injury on haul road at night", likelihood: 2, impact: 5, area: "safety", module: "safety", owner: "SHEQ officer", trend: "down" },
   { id: "R5", title: "Shortage of certified operators", likelihood: 3, impact: 3, area: "people", module: "people", owner: "HR manager", trend: "up" },
@@ -287,7 +287,7 @@ export const RISKS = [
   { id: "R9", title: "Water use licence lapses before renewal", likelihood: 2, impact: 4, area: "legal", module: "legal", owner: "Compliance officer", trend: "up" },
   { id: "R10", title: "Ransomware stops shift capture and invoicing", likelihood: 3, impact: 4, area: "it", module: "it", owner: "IT and data lead", trend: "up" },
   { id: "R11", title: "Personal information breach under POPIA", likelihood: 2, impact: 3, area: "legal", module: "legal", owner: "Compliance officer", trend: "flat" },
-  { id: "R12", title: "Founder dependency: only the managing director can release payroll and sign client contracts", likelihood: 3, impact: 4, area: "people", module: "people", owner: "Managing director", trend: "flat" },
+  { id: "R12", title: "Founder dependency: only the managing director can release payroll and sign customer contracts", likelihood: 3, impact: 4, area: "people", module: "people", owner: "Managing director", trend: "flat" },
   { id: "R13", title: "Founder capacity: approvals queue behind the managing director (11 waiting over 3 days)", likelihood: 3, impact: 3, area: "people", module: "people", owner: "Managing director", trend: "up" },
   { id: "R8", title: "Wage negotiations lead to a strike", likelihood: 2, impact: 4, area: "people", module: "people", owner: "HR manager", trend: "up" },
 ];
@@ -343,7 +343,7 @@ export const ACTIONS = [
   { id: "A-097", text: "Train two night-shift relief operators on haul trucks", owner: "L. Botha", module: "people", due: "18 Dec", original: "4 Dec", slips: 2, status: "overdue", evidence: false, tier: 2 },
   { id: "A-114", text: "Get the bank rating letter for the Pit 6 extension bid", owner: "R. Pillay", module: "commercial", due: "16 Dec", original: "16 Dec", slips: 0, status: "open", evidence: false, tier: 2 },
   { id: "A-110", text: "Send written drill and blast renewal terms: escalation and a minimum", owner: "Thabo M.", module: "commercial", due: "22 Dec", original: "22 Dec", slips: 0, status: "open", evidence: false, tier: 2 },
-  { id: "A-095", text: "Raise claim for 6 h waiting on the client's blast on 2 Dec", owner: "R. Pillay", module: "commercial", due: "9 Dec", original: "9 Dec", slips: 0, status: "done", evidence: true, tier: 2 },
+  { id: "A-095", text: "Raise claim for 6 h waiting on the customer's blast on 2 Dec", owner: "R. Pillay", module: "commercial", due: "9 Dec", original: "9 Dec", slips: 0, status: "done", evidence: true, tier: 2 },
   { id: "A-091", text: "Install berm on haul road bend at ramp 3", owner: "S. Dlamini", module: "safety", due: "8 Dec", original: "8 Dec", slips: 0, status: "done", evidence: true, tier: 0 },
   { id: "A-088", text: "Agree emergency stock levels for HT hydraulic pumps", owner: "N. Mabaso", module: "supply", due: "7 Dec", original: "30 Nov", slips: 2, status: "overdue", evidence: false, tier: 2 },
 ];
@@ -397,7 +397,7 @@ export const WEEKLY_TONNES = [
 export const DOWNTIME_PARETO = [
   { code: "Hydraulics", hours: 46, owner: "Contractor" }, { code: "No operator", hours: 31, owner: "Contractor" },
   { code: "Waiting on blast", hours: 22, owner: "Contractor" }, { code: "Rain", hours: 18, owner: "Force majeure" },
-  { code: "Client weighbridge", hours: 12, owner: "Client" }, { code: "Tyres", hours: 9, owner: "Contractor" }, { code: "Refuelling", hours: 7, owner: "Contractor" },
+  { code: "Customer weighbridge", hours: 12, owner: "Customer" }, { code: "Tyres", hours: 9, owner: "Contractor" }, { code: "Refuelling", hours: 7, owner: "Contractor" },
 ];
 export const MARGIN_BRIDGE = [
   { step: "Planned margin", value: 16.0, kind: "total" }, { step: "Lower tonnes", value: -1.1 }, { step: "Fuel price", value: -0.6 },
@@ -415,11 +415,11 @@ export const HANDOFFS = [
   { from: "people", to: "production", what: "Operators rostered and trained per machine", status: "late" },
   { from: "safety", to: "production", what: "Area clearances and blast exclusion times", status: "ok" },
   { from: "production", to: "finance", what: "Measured tonnes and hours for invoicing", status: "ok" },
-  { from: "production", to: "commercial", what: "Client-caused delays for claims", status: "ok" },
+  { from: "production", to: "commercial", what: "Customer-caused delays for claims", status: "ok" },
   { from: "supply", to: "engineering", what: "Parts on site for each work order", status: "late" },
   { from: "finance", to: "commercial", what: "Margin by activity for rate reviews", status: "ok" },
   { from: "supply", to: "esg", what: "Spend by supplier B-BBEE level and location", status: "ok" },
-  { from: "esg", to: "commercial", what: "ESG and community report for the client", status: "ok" },
+  { from: "esg", to: "commercial", what: "ESG and community report for the customer", status: "ok" },
   { from: "legal", to: "commercial", what: "Contract reviews and claim letters", status: "ok" },
   { from: "legal", to: "esg", what: "Permit and licence conditions to report on", status: "ok" },
   { from: "it", to: "production", what: "Telematics and shift capture working every shift", status: "late" },
@@ -432,7 +432,7 @@ export const IDEAS = [
   { id: "I-31", title: "Hot-seat changes at the pit instead of the workshop", stage: "Proven", track: "Opex", value: 410000, module: "production" },
   { id: "I-34", title: "Hydraulic hose inspection added to pre-shift check", stage: "In trial", track: "Opex", value: 260000, module: "engineering" },
   { id: "I-36", title: "Lease two extra trucks for rain-season recovery", stage: "Assessed", track: "Capex", value: 900000, module: "commercial" },
-  { id: "I-38", title: "Bid for the client's new east pit overburden", stage: "Assessed", track: "Growth", value: 6200000, module: "commercial" },
+  { id: "I-38", title: "Bid for the customer's new east pit overburden", stage: "Assessed", track: "Growth", value: 6200000, module: "commercial" },
   { id: "I-40", title: "Shorter daily RAP with one-page pack", stage: "In trial", track: "Management processes", value: 0, module: null },
   { id: "I-41", title: "Fuel bowser at ramp 3 to cut queueing", stage: "Raised", track: "Opex", value: 180000, module: "supply" },
   { id: "I-42", title: "Night-shift relief operator pool", stage: "Raised", track: "Management processes", value: 120000, module: "people" },
@@ -485,7 +485,7 @@ export const SETUP_STEPS = [
 // ─── Sector packs: each drives the drop-downs used everywhere in setup ─────────
 export const SECTOR_PACKS = {
   mining: { name: "Mining and minerals", levels: ["Mine or operation", "Value-chain stage", "Pit or shaft", "Processing plant", "Bench or section", "Contract"], unitOfWork: "Tonnes and bcm",
-    groups: ["Haul trucks", "Excavators", "Drill rigs", "Dozers and graders", "Water bowsers", "Support vehicles"], downtime: ["Breakdown", "Planned maintenance", "Waiting for loader", "Blast delay", "Weather", "Client delay"],
+    groups: ["Haul trucks", "Excavators", "Drill rigs", "Dozers and graders", "Water bowsers", "Support vehicles"], downtime: ["Breakdown", "Planned maintenance", "Waiting for loader", "Blast delay", "Weather", "Customer delay"],
     kpis: ["Tonnes vs plan", "Physical availability", "Utilisation", "Loads per hour", "Cost per tonne", "Fuel burn"] },
   agriculture: { name: "Agriculture", levels: ["Farm", "Block or orchard", "Field or row", "Packhouse"], unitOfWork: "Hectares, tonnes and cartons",
     groups: ["Tractors", "Harvesters", "Sprayers", "Irrigation pumps", "Bakkies"], downtime: ["Breakdown", "Rain", "Waiting for labour", "Water shortage", "Load shedding"],
@@ -493,8 +493,8 @@ export const SECTOR_PACKS = {
   construction: { name: "Construction", levels: ["Project", "Site", "Section or chainage", "Work package"], unitOfWork: "m³, m² and metres",
     groups: ["Excavators", "ADTs", "Rollers", "Graders", "Cranes", "Concrete plant"], downtime: ["Breakdown", "Weather", "Design change", "Waiting for materials", "Community stoppage"],
     kpis: ["Progress vs programme", "Earned value", "Cost to complete", "Rework", "Plant utilisation"] },
-  energy: { name: "Energy and fuel services", levels: ["Region", "Client site", "Fuel farm or installation", "Contract"], unitOfWork: "Litres and kilowatt-hours",
-    groups: ["Fuel bowsers", "Fuel tanks", "Dispensing units", "Lube trucks", "Generators"], downtime: ["Pump or meter breakdown", "Waiting for supply", "Calibration", "Client stoppage", "Power outage"],
+  energy: { name: "Energy and fuel services", levels: ["Region", "Customer site", "Fuel farm or installation", "Contract"], unitOfWork: "Litres and kilowatt-hours",
+    groups: ["Fuel bowsers", "Fuel tanks", "Dispensing units", "Lube trucks", "Generators"], downtime: ["Pump or meter breakdown", "Waiting for supply", "Calibration", "Customer stoppage", "Power outage"],
     kpis: ["Litres dispensed", "Fuel loss", "Stock cover", "Deliveries on time", "Margin per litre"] },
   manufacturing: { name: "Manufacturing", levels: ["Plant", "Line", "Cell or machine", "Product family"], unitOfWork: "Units and kilograms",
     groups: ["Production lines", "Presses", "CNC machines", "Packing machines", "Forklifts"], downtime: ["Breakdown", "Changeover", "Waiting for material", "Quality hold", "Power outage"],
@@ -568,16 +568,16 @@ export const SITES = [
 ];
 
 export const CONTRACT = {
-  client: "Inyanga Coal (sample client)", term: "1 Feb 2025 to 31 Jan 2030", value: "R 1.9 billion over 5 years",
+  client: "Inyanga Coal (sample customer)", term: "1 Feb 2025 to 31 Jan 2030", value: "R 1.9 billion over 5 years",
   scope: [
     { line: "Load and haul coal", unit: "R/t", rate: 18.4, volume: "6.4 Mt a year" },
     { line: "Load and haul overburden", unit: "R/bcm", rate: 24.9, volume: "4.8 Mbcm a year" },
     { line: "Drill and blast", unit: "R/m drilled", rate: 86, volume: "210 km a year" },
-    { line: "Standby (client-caused)", unit: "R/h per machine", rate: 1450, volume: "As incurred" },
+    { line: "Standby (customer-caused)", unit: "R/h per machine", rate: 1450, volume: "As incurred" },
   ],
   slas: [
     ["Monthly volume delivered", "95% of plan"], ["Physical availability, haul fleet", "85% or more"], ["Zero lost-time injuries", "Every month"],
-    ["Shift report to client", "By 08:00 next day"], ["Claims submitted", "Within 7 days of the delay"],
+    ["Shift report to customer", "By 08:00 next day"], ["Claims submitted", "Within 7 days of the delay"],
   ],
 };
 
@@ -589,10 +589,10 @@ export const DOWNTIME_CODES = [
   { code: "Operational delay", bucket: "Operational delay", owner: "Contractor" },
   { code: "Process dependency", bucket: "Operational delay", owner: "Contractor" },
   { code: "Supply dependency", bucket: "Operational delay", owner: "Contractor" },
-  { code: "External or client delay", bucket: "Standby", owner: "Client" },
+  { code: "External or customer delay", bucket: "Standby", owner: "Customer" },
   { code: "Weather and environment", bucket: "Standby", owner: "Force majeure" },
   { code: "Safety or regulatory", bucket: "Operational delay", owner: "Contractor" },
-  { code: "Commercial or strategic standby", bucket: "Standby", owner: "Client" },
+  { code: "Commercial or strategic standby", bucket: "Standby", owner: "Customer" },
 ];
 export const EQUIPMENT_GROUPS = ["Excavators", "Haul trucks", "Drill rigs", "Dozers", "Graders", "Water bowsers", "LDVs", "Fuel bowsers", "Lighting plants"];
 
@@ -669,7 +669,7 @@ export const STRATEGY_START = 2026;
 export const ROADMAP = [
   { year: 2026, items: ["MOS live on Pit 2", "Fleet availability 88%"] },
   { year: 2027, items: ["Margin back to 16%", "Every operator certified"] },
-  { year: 2028, items: ["Contract renewed", "Second client won"] },
+  { year: 2028, items: ["Contract renewed", "Second customer won"] },
   { year: 2029, items: ["Second site running the MOS"] },
   { year: 2030, items: ["R500m revenue", "Construction work started"] },
   { year: 2032, items: ["Three sectors, SADC presence"] },
@@ -682,7 +682,7 @@ export const KPI_SOURCES = {
   vdt: { label: "From the value driver tree", why: "Breaks the results into the drivers that move them" },
   operating: { label: "From the operating model", why: "Comes with your assets, shifts and contracts" },
   industry: { label: "Industry history", why: "What contract miners like you usually track" },
-  customerContracts: { label: "From customer contracts", why: "What you promised your clients, read from the signed contracts" },
+  customerContracts: { label: "From customer contracts", why: "What you promised your customers, read from the signed contracts" },
   funderContracts: { label: "From funder agreements", why: "Covenants and reporting your lenders and investors require" },
   sectorPack: { label: "From your other sector packs", why: "KPIs for each division's sector and services, beyond mining" },
   supplierContracts: { label: "From supplier contracts", why: "What your suppliers agreed to deliver, so you can hold them to it" },
@@ -703,10 +703,10 @@ export const SUGGESTED_KPIS = [
   { id: "s12", kpi: "Payload vs rated", source: "industry", from: "Load-and-haul benchmark", module: "production", kind: "input", target: "95%", on: false },
   { id: "s13", kpi: "Tyre life (hours)", source: "industry", from: "Load-and-haul benchmark", module: "engineering", kind: "output", target: "4 500 h", on: false },
   { id: "c1", kpi: "Tonnes delivered against the contract plan", source: "customerContracts", from: "Inyanga Coal load and haul, clause 6.2", module: "production", kind: "output", target: "784 kt a month", on: true },
-  { id: "c2", kpi: "Fleet availability guaranteed to the client", source: "customerContracts", from: "Inyanga Coal, schedule 3", module: "engineering", kind: "output", target: "85% or more", on: true },
+  { id: "c2", kpi: "Fleet availability guaranteed to the customer", source: "customerContracts", from: "Inyanga Coal, schedule 3", module: "engineering", kind: "output", target: "85% or more", on: true },
   { id: "c3", kpi: "Daily production report by 08:00", source: "customerContracts", from: "Inyanga Coal, clause 9.1", module: "commercial", kind: "input", target: "Every day", on: true },
   { id: "c4", kpi: "Delay claims notified within 7 days", source: "customerContracts", from: "Inyanga Coal, clause 14.3", module: "commercial", kind: "input", target: "100%", on: true },
-  { id: "c5", kpi: "Lost-time injuries on the client's site", source: "customerContracts", from: "Inyanga Coal, safety schedule", module: "safety", kind: "output", target: "0", on: true },
+  { id: "c5", kpi: "Lost-time injuries on the customer's site", source: "customerContracts", from: "Inyanga Coal, safety schedule", module: "safety", kind: "output", target: "0", on: true },
   { id: "c6", kpi: "Pit 5 trial: tonnes per day", source: "customerContracts", from: "Sable Coal trial letter", module: "production", kind: "output", target: "2 000 t a day", on: true },
   { id: "f1", kpi: "Debt service cover", source: "funderContracts", from: "Bank term loan, covenant 2", module: "finance", kind: "output", target: "1.3x or more", on: true },
   { id: "f2", kpi: "Debt to equity", source: "funderContracts", from: "Bank term loan, covenant 3", module: "finance", kind: "output", target: "1.5x or less", on: true },
@@ -732,16 +732,16 @@ export const SUGGESTED_KPIS = [
   { id: "y4", kpi: "Shutdown finished on schedule", source: "sectorPack", from: "Support services: shutdowns", module: "production", kind: "output", target: "100%", on: true, needs: "svc:Shutdowns and planned maintenance" },
   { id: "y5", kpi: "Scope growth during the shutdown", source: "sectorPack", from: "Support services: shutdowns", module: "commercial", kind: "output", target: "Below 10%", on: true, needs: "svc:Shutdowns and planned maintenance" },
   { id: "y6", kpi: "Crew mobilised on the planned day", source: "sectorPack", from: "Support services: shutdowns", module: "people", kind: "input", target: "100%", on: true, needs: "svc:Shutdowns and planned maintenance" },
-  { id: "y7", kpi: "Litres dispensed", source: "sectorPack", from: "Support services: fuel", module: "production", kind: "output", target: "Per client plan", on: true, needs: "svc:Fuel supply and management" },
+  { id: "y7", kpi: "Litres dispensed", source: "sectorPack", from: "Support services: fuel", module: "production", kind: "output", target: "Per customer plan", on: true, needs: "svc:Fuel supply and management" },
   { id: "y8", kpi: "Fuel loss and stock variance", source: "sectorPack", from: "Support services: fuel", module: "finance", kind: "output", target: "Below 0.3%", on: true, needs: "svc:Fuel supply and management" },
-  { id: "y9", kpi: "Client run-outs", source: "sectorPack", from: "Support services: fuel", module: "supply", kind: "output", target: "0", on: true, needs: "svc:Fuel supply and management" },
+  { id: "y9", kpi: "Customer run-outs", source: "sectorPack", from: "Support services: fuel", module: "supply", kind: "output", target: "0", on: true, needs: "svc:Fuel supply and management" },
   { id: "z1", kpi: "Haul road condition score", source: "sectorPack", from: "Technical support: roads", module: "production", kind: "output", target: "4 of 5", on: true, needs: "svc:Haul road construction and maintenance" },
   { id: "z2", kpi: "Dust exceedances", source: "sectorPack", from: "Technical support: dust suppression", module: "esg", kind: "output", target: "0", on: true, needs: "svc:Dust suppression" },
   { id: "z3", kpi: "Project milestones on time", source: "sectorPack", from: "Technical support: project management", module: "production", kind: "output", target: "95%", on: true, needs: "svc:Project management" },
   { id: "z4", kpi: "Medicals done before expiry", source: "sectorPack", from: "Non-technical support: clinic", module: "people", kind: "output", target: "100%", on: true, needs: "svc:Clinic and occupational health" },
   { id: "z5", kpi: "Security incidents", source: "sectorPack", from: "Non-technical support: security", module: "safety", kind: "output", target: "0", on: true, needs: "svc:Security" },
   { id: "z6", kpi: "Food safety audit score", source: "sectorPack", from: "Non-technical support: catering", module: "safety", kind: "output", target: "95%", on: true, needs: "svc:Catering and canteens" },
-  { id: "z7", kpi: "Client satisfaction score", source: "sectorPack", from: "Non-technical support: consulting", module: "commercial", kind: "output", target: "4.5 of 5", on: true, needs: "svc:Business consulting (HR, finance, legal, B-BBEE)" },
+  { id: "z7", kpi: "Customer satisfaction score", source: "sectorPack", from: "Non-technical support: consulting", module: "commercial", kind: "output", target: "4.5 of 5", on: true, needs: "svc:Business consulting (HR, finance, legal, B-BBEE)" },
   { id: "z8", kpi: "Stock count accuracy", source: "sectorPack", from: "Technical support: warehouse and stores", module: "supply", kind: "output", target: "98%", on: true, needs: "svc:Warehouse and stores management" },
   { id: "z9", kpi: "Parts issued within 2 hours of a request", source: "sectorPack", from: "Technical support: warehouse and stores", module: "supply", kind: "input", target: "95%", on: true, needs: "svc:Warehouse and stores management" },
   { id: "p5", kpi: "Guards on post per shift", source: "supplierContracts", from: "Guarding contract, schedule A", module: "supply", kind: "output", target: "6 every shift", on: false },
@@ -751,7 +751,7 @@ export const SUGGESTED_KPIS = [
 export const KPI_CATEGORIES = [
   { id: "customer", title: "Customers and service levels", icon: "handshake",
     question: "Who is your customer, inside or outside the company, and what have you promised them?",
-    examples: ["Machines handed to Production by 06:00", "Shift report to the client by 08:00", "Parts issued within 2 hours of a request"] },
+    examples: ["Machines handed to Production by 06:00", "Shift report to the customer by 08:00", "Parts issued within 2 hours of a request"] },
   { id: "process", title: "Process efficiency", icon: "gauge",
     question: "Which steps in your work waste time, and how will you know they are getting faster?",
     examples: ["Hot-seat change time", "Work orders closed within 24 hours", "Queue time at the excavator"] },
@@ -774,7 +774,7 @@ export const KPI_CATEGORIES = [
 
 export const OWN_KPIS = [
   { id: "m1", kpi: "Machines handed to Production by 06:00", category: "customer", customer: "Production (internal)", module: "engineering", kind: "input", target: "100% of shifts", freq: "Shift" },
-  { id: "m2", kpi: "Shift report to the client by 08:00", category: "customer", customer: "Inyanga Coal (external)", module: "commercial", kind: "input", target: "Every day", freq: "Daily" },
+  { id: "m2", kpi: "Shift report to the customer by 08:00", category: "customer", customer: "Inyanga Coal (external)", module: "commercial", kind: "input", target: "Every day", freq: "Daily" },
   { id: "m3", kpi: "Procurement savings vs last year", category: "improvement", customer: "Finance (internal)", module: "supply", kind: "output", target: "R1.2m this year", freq: "Monthly" },
   { id: "m4", kpi: "Hot-seat change time", category: "process", customer: "Production (internal)", module: "production", kind: "input", target: "8 minutes", freq: "Shift" },
   { id: "m5", kpi: "Actions closed on time with evidence", category: "people", customer: "Managing director (internal)", module: null, kind: "input", target: "90%", freq: "Weekly" },
@@ -848,7 +848,7 @@ export const BENCHMARKS = {
   turnover: [{ type: "market", value: 9, source: "Mining SMEs on BIG Marketplace", date: "Nov 2026" }],
   debtors: [{ type: "market", value: 52, source: "Mining service SMEs on BIG Marketplace", date: "Q3 2026" }],
 };
-export const HEALTH_PEERS = { Finance: 65, Client: 72, Production: 66, Fleet: 67, Supply: 60, Safety: 80, People: 68, ESG: 62, Governance: 58 };
+export const HEALTH_PEERS = { Finance: 65, Customer: 72, Production: 66, Fleet: 67, Supply: 60, Safety: 80, People: 68, ESG: 62, Governance: 58 };
 export const BENCHMARK_SOURCES = [
   { name: "Asset register (OEM data)", type: "oem", covers: "Fuel burn, availability, payload, bucket size, fill factor and cycle times, per model", refresh: "Set once per model in Setup, Assets and OEM data", status: "Sample" },
   { name: "BIG Marketplace peer group", type: "market", covers: "Anonymised medians from companies in the same sector and size band", refresh: "Monthly, once 5 or more peers report", status: "Sample" },
@@ -868,7 +868,7 @@ export const DIAGNOSTIC = {
   screening: [
     { dim: "Operating model", weight: 30, score: 3, detail: "Two pits, one contract, shared workshop" },
     { dim: "Data and systems", weight: 25, score: 3, detail: "Fleet system and spreadsheets; partial reconciliation" },
-    { dim: "Financial and commercial", weight: 20, score: 3, detail: "One client, rate-based contract with delay clauses" },
+    { dim: "Financial and commercial", weight: 20, score: 3, detail: "One customer, rate-based contract with delay clauses" },
     { dim: "Organisation", weight: 15, score: 2, detail: "Three management layers, 186 people" },
     { dim: "Diagnostic depth", weight: 10, score: 3, detail: "12 interviews, no specialist studies" },
   ],
@@ -879,14 +879,14 @@ export const DIAGNOSTIC = {
       { dim: "Legitimacy", score: 82, level: "V2", note: "Registration, ownership and banking confirmed at source" },
       { dim: "Leadership", score: 66, level: "V1", note: "Experienced team; succession for two key roles not documented" },
       { dim: "Governance", score: 52, level: "V1", note: "Board meets, but risk and action follow-up are informal" },
-      { dim: "Capital appeal", score: 58, level: "V1", note: "Profitable, but one client and high debtors days" },
+      { dim: "Capital appeal", score: 58, level: "V1", note: "Profitable, but one customer and high debtors days" },
     ],
     evidence: { V0: 9, V1: 14, V2: 11, V3: 0, V4: 0 },
   },
   piq: {
     score: 61,
     areas: [
-      { area: "Finance", base: 63 }, { area: "Client", base: 74 }, { area: "Production", base: 60 }, { area: "Fleet", base: 55 },
+      { area: "Finance", base: 63 }, { area: "Customer", base: 74 }, { area: "Production", base: 60 }, { area: "Fleet", base: 55 },
       { area: "Supply", base: 57 }, { area: "Safety", base: 84 }, { area: "People", base: 70 }, { area: "ESG", base: 61 }, { area: "Governance", base: 58 },
     ],
   },
@@ -894,7 +894,7 @@ export const DIAGNOSTIC = {
     { n: 1, q: "What should be happening?", by: "BIG infrastructure", answer: "196 kt a week at R37.50 a tonne and a 16% margin, with 88% fleet availability.", confidence: "High" },
     { n: 2, q: "What is actually happening?", by: "BIG infrastructure", answer: "Over the last 12 months: 181 kt a week, R40.10 a tonne, 11.8% margin and 82% availability.", confidence: "High" },
     { n: 3, q: "Where are the gaps?", by: "BIG infrastructure", answer: "Tonnes 8% short, cost 7% over, margin 4.2 points short. Night shift loads 18% fewer trucks an hour than day shift.", confidence: "High" },
-    { n: 4, q: "Why are the gaps occurring?", by: "Consultants", answer: "Haul trucks fail on the same components, night shift lacks relief operators, and client delays are not claimed.", confidence: "Medium" },
+    { n: 4, q: "Why are the gaps occurring?", by: "Consultants", answer: "Haul trucks fail on the same components, night shift lacks relief operators, and customer delays are not claimed.", confidence: "Medium" },
     { n: 5, q: "How are problems connected?", by: "Consultants", answer: "Truck failures idle the excavators, which drives overtime and cost per tonne; unclaimed delays then cut margin.", confidence: "Medium" },
     { n: 6, q: "Which improvements matter most?", by: "Consultants", answer: "Five priorities worth about R9.6m a year, led by fleet reliability and delay claims.", confidence: "Medium" },
   ],
@@ -911,14 +911,14 @@ export const DIAGNOSTIC = {
   causes: [
     { id: "c1", text: "Repeat failures on the same truck components", module: "engineering", leads: ["e1"] },
     { id: "c2", text: "Too few relief operators on night shift", module: "people", leads: ["e2", "e3"] },
-    { id: "c3", text: "Client delays not logged or claimed", module: "commercial", leads: ["e4"] },
+    { id: "c3", text: "Customer delays not logged or claimed", module: "commercial", leads: ["e4"] },
     { id: "c4", text: "Parts ordered only when trucks break", module: "supply", leads: ["e1"] },
   ],
   effects: [
     { id: "e1", text: "Lower fleet availability", leads: ["r1", "r2"] },
     { id: "e2", text: "Excavators wait for trucks", leads: ["r1"] },
     { id: "e3", text: "Overtime to recover tonnes", leads: ["r2"] },
-    { id: "e4", text: "Revenue lost on client delays", leads: ["r3"] },
+    { id: "e4", text: "Revenue lost on customer delays", leads: ["r3"] },
   ],
   results: [
     { id: "r1", text: "Tonnes 8% short of plan" },
@@ -927,7 +927,7 @@ export const DIAGNOSTIC = {
   ],
   roadmap: [
     { id: "p1", title: "Fix repeat truck failures with root-cause reviews", module: "engineering", value: 3.4, when: "0 to 3 months", status: "In progress" },
-    { id: "p2", title: "Log every client delay and claim within 7 days", module: "commercial", value: 2.6, when: "0 to 3 months", status: "Done" },
+    { id: "p2", title: "Log every customer delay and claim within 7 days", module: "commercial", value: 2.6, when: "0 to 3 months", status: "Done" },
     { id: "p3", title: "Build a relief-operator pool for night shift", module: "people", value: 1.5, when: "3 to 6 months", status: "In progress" },
     { id: "p4", title: "Hold critical spares for the haul fleet", module: "supply", value: 1.2, when: "3 to 6 months", status: "Not started" },
     { id: "p5", title: "Run tiered RAPs and close actions with evidence", module: "finance", value: 0.9, when: "0 to 3 months", status: "Done" },

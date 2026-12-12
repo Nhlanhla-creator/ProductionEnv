@@ -15,9 +15,9 @@ export const typeColor = (t) => (CALLOUT_TYPES.find((x) => x[0] === t) || CALLOU
 
 // key "module|KPI" -> [{ id, period, type, text, exclude, by }]
 const STORE = {
-  "production|Production volume, month": [{ id: 1, period: "Oct", type: "Weather", text: "Heavy rain closed the Pit 2 ramp for 3 days (force majeure declared to the client). No loading on 14 to 16 October.", exclude: true, by: "Pit superintendent" }],
+  "production|Production volume, month": [{ id: 1, period: "Oct", type: "Weather", text: "Heavy rain closed the Pit 2 ramp for 3 days (force majeure declared to the customer). No loading on 14 to 16 October.", exclude: true, by: "Pit superintendent" }],
   "production|Tonnes vs plan": [{ id: 2, period: "Oct", type: "Weather", text: "Pit 2 ramp closed for 3 days after heavy rain.", exclude: true, by: "Pit superintendent" }],
-  "finance|Revenue": [{ id: 3, period: "Nov", type: "Strike or stoppage", text: "Client's plant stopped for 2 days; we could not haul to the stockpile, so fewer tonnes were billed.", exclude: false, by: "Finance manager" }],
+  "finance|Revenue": [{ id: 3, period: "Nov", type: "Strike or stoppage", text: "Customer's plant stopped for 2 days; we could not haul to the stockpile, so fewer tonnes were billed.", exclude: false, by: "Finance manager" }],
   "engineering|Breakdown downtime": [{ id: 4, period: "Aug", type: "Planned maintenance", text: "HT-03 and HT-05 engine rebuilds booked as breakdown hours; reclassified from September.", exclude: false, by: "Engineering manager" }],
 };
 let nextId = 10;

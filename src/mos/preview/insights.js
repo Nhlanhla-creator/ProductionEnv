@@ -16,14 +16,14 @@ export const INSIGHTS = {
   "/mos/strategy": {
     headline: "Most goals are on track; growth and the workforce are the ones to watch.",
     observations: ["Revenue is at 82% of the R500m ambition with four years to go.", "Staff turnover at 11% is above the 8% goal.", "Safety and fleet goals are within reach."],
-    complications: ["Growth needs a second client, but bids depend on people we are already short of.", "Margin is below 16%, which limits money for growth."],
+    complications: ["Growth needs a second customer, but bids depend on people we are already short of.", "Margin is below 16%, which limits money for growth."],
     recommendations: ["Set a 2027 growth milestone: one new bid a quarter.", "Link the workforce goal to the growth plan: who do we need for a second site?", "Review the roadmap each quarter at the board RAP."],
   },
   "/mos/operating-model": {
     headline: "We earn on tonnes moved, but most of our cost is fixed, so lost hours hurt margin directly.",
-    observations: ["Coal and overburden haulage bring in 87% of revenue.", "Fixed costs (fleet finance, salaries) are 58% of total cost.", "The client pays in 45 days on average against 30 in the contract."],
+    observations: ["Coal and overburden haulage bring in 87% of revenue.", "Fixed costs (fleet finance, salaries) are 58% of total cost.", "The customer pays in 45 days on average against 30 in the contract."],
     complications: ["When tonnes drop, revenue falls but most cost stays, so margin falls faster.", "Slow payment ties up about R12m of cash."],
-    recommendations: ["Protect hours first: availability and operator coverage are the biggest margin levers.", "Agree a payment-terms plan with the client at the next monthly meeting.", "Look at leasing versus owning for the next fleet replacement."],
+    recommendations: ["Protect hours first: availability and operator coverage are the biggest margin levers.", "Agree a payment-terms plan with the customer at the next monthly meeting.", "Look at leasing versus owning for the next fleet replacement."],
   },
   "/mos/strategy-execution": {
     headline: "Every goal has a KPI and an owner, but three KPIs are red and need actions.",
@@ -39,19 +39,19 @@ export const INSIGHTS = {
   },
   "/mos/health": {
     headline: "Health is improving but still in the watch band, held back by fleet and governance.",
-    observations: ["Score is 72, up 11 points since July.", "Safety (88) and Client (79) are healthy; Fleet (64) and Governance (66) are lowest.", "Coverage is 78%, so the score is mostly measured, not guessed."],
+    observations: ["Score is 72, up 11 points since July.", "Safety (88) and Customer (79) are healthy; Fleet (64) and Governance (66) are lowest.", "Coverage is 78%, so the score is mostly measured, not guessed."],
     complications: ["Governance is low because actions slip, which also slows the fleet fixes."],
     recommendations: ["Target Fleet and Governance to reach 75 by March.", "Raise coverage to 90% by connecting the downtime capture."],
   },
   "/mos/fundability": {
     headline: "Fundable today for asset finance and contract funding; invoice discounting is close; equity is not yet.",
-    observations: ["Asset finance scores 88: good fleet, contract cover and records.", "Term debt is held back by one client bringing 97% of revenue.", "Equity scores lowest: governance at 52 and no proof the model scales."],
-    complications: ["Most evidence is V0 or V1, so funders will discount it until verified.", "The same issue, one client, blocks both term debt and equity."],
-    recommendations: ["Close the two disputed invoices to open invoice discounting and bring debtors days down.", "Make the second client the lead priority: it lifts debt and equity together.", "Scope V2 verification of governance before approaching equity investors."],
+    observations: ["Asset finance scores 88: good fleet, contract cover and records.", "Term debt is held back by one customer bringing 97% of revenue.", "Equity scores lowest: governance at 52 and no proof the model scales."],
+    complications: ["Most evidence is V0 or V1, so funders will discount it until verified.", "The same issue, one customer, blocks both term debt and equity."],
+    recommendations: ["Close the two disputed invoices to open invoice discounting and bring debtors days down.", "Make the second customer the lead priority: it lifts debt and equity together.", "Scope V2 verification of governance before approaching equity investors."],
   },
   "/mos/documents": {
     headline: "20 documents in one vault: 3 waiting to be checked would add 1.5 BIG Score points; 5 need attention.",
-    observations: ["The tax compliance status came in from the profile and the funding application: it is stored once, with three versions.", "The client reference from Inyanga Coal was confirmed with the issuer and added 0.8 points.", "The BIG Score is 65.9, up 0.6 since 30 November from checked evidence only."],
+    observations: ["The tax compliance status came in from the profile and the funding application: it is stored once, with three versions.", "The customer reference from Inyanga Coal was confirmed with the issuer and added 0.8 points.", "The BIG Score is 65.9, up 0.6 since 30 November from checked evidence only."],
     complications: ["The COIDA letter expired on 30 November: it cost 0.6 points and blocks the Pit 6 bid and the Nkangala tender.", "The bank rating letter is missing and the Pit 6 bid closes on 18 December.", "The business plan's 2027 revenue does not match the Commercial forecast."],
     recommendations: ["Renew the COIDA letter this week.", "Ask the bank for the rating letter today.", "Update the business plan before the next funding application."],
   },
@@ -88,7 +88,7 @@ export const INSIGHTS = {
   "/mos/execute": {
     headline: "Most lost time today is breakdowns and standby, not slow operating.",
     observations: ["HT-07 lost the whole shift to a breakdown.", "HT-09 stood for 3.6 hours with no operator.", "Productive time on running machines is 76%."],
-    complications: ["Standby for no operator counts against us, not the client, so it cannot be claimed."],
+    complications: ["Standby for no operator counts against us, not the customer, so it cannot be claimed."],
     recommendations: ["Log HT-07 as a repeat failure for root-cause analysis.", "Track operator coverage as an input KPI at the daily RAP."],
   },
   "/mos/review": {
@@ -99,9 +99,9 @@ export const INSIGHTS = {
   },
   "/mos/report": {
     headline: "Tonnes are below plan in 4 of the last 5 weeks; most lost hours are our own and cannot be claimed.",
-    observations: ["Hydraulics and no-operator delays are 53% of lost hours.", "Client-caused delays (12 h) are claimable.", "Margin is 1.8 points below plan; lower tonnes explain 1.1 points."],
+    observations: ["Hydraulics and no-operator delays are 53% of lost hours.", "Customer-caused delays (12 h) are claimable.", "Margin is 1.8 points below plan; lower tonnes explain 1.1 points."],
     complications: ["The forecast for the next three weeks stays below plan unless availability recovers."],
-    recommendations: ["Claim the 12 client hours this week.", "Focus the improvement team on hydraulics.", "Report the recovery plan to the client with the SLA scorecard."],
+    recommendations: ["Claim the 12 customer hours this week.", "Focus the improvement team on hydraulics.", "Report the recovery plan to the customer with the SLA scorecard."],
   },
   "/mos/actions": {
     headline: "One register for every action, wherever it was raised.",
@@ -111,7 +111,7 @@ export const INSIGHTS = {
   },
   "/mos/improvement": {
     headline: "R15.7m is in the pipeline: most of it is two strategic growth bets, and the must-dos need resourcing first.",
-    observations: ["Strategic: R11m in two growth projects (east pit bid, second client).", "Key operational: five must-dos, led by the HT-07 rebuild, tablet capture and the water use licence.", "Efficiency: five quick wins worth R1.3m a year; the hot-seat change is locked in."],
+    observations: ["Strategic: R11m in two growth projects (east pit bid, second customer).", "Key operational: five must-dos, led by the HT-07 rebuild, tablet capture and the water use licence.", "Efficiency: five quick wins worth R1.3m a year; the hot-seat change is locked in."],
     complications: ["Most value sits at Idea and Evaluation, so little is cash flowing yet.", "The two growth projects need the same commercial team and leased trucks."],
     recommendations: ["Resource the key operational projects first: we cannot do business without them.", "Pick one strategic bet for 2027 and prove payload monitoring small before scaling.", "Run the prioritisation session with the Cranfield grid before the January board."],
   },

@@ -12,10 +12,10 @@ const PHASES = ["Plan", "Mobilise", "Execute", "Close-out"];
 const PHASE_COLORS = [P.violet, P.sienna, P.petrol, P.olive];
 // What each phase has to get done before the next starts.
 const GATES = {
-  Plan: ["Scope and work packs signed by the client", "Critical path schedule baselined", "Permits and isolations planned", "People, cranes and scaffolding booked", "Long-lead spares ordered"],
+  Plan: ["Scope and work packs signed by the customer", "Critical path schedule baselined", "Permits and isolations planned", "People, cranes and scaffolding booked", "Long-lead spares ordered"],
   Mobilise: ["People inducted and medically fit", "Lifting equipment certified on site", "Tools calibrated and tagged", "Laydown area and site office set up", "Pre-start risk assessment signed"],
   Execute: ["Daily progress against the critical path", "Permits closed at the end of every shift", "Changes to scope approved before work", "Quality hold points signed off"],
-  "Close-out": ["Punch list cleared", "Handover certificate signed by the client", "Final invoice and variations raised", "Equipment demobilised and returned", "Lessons learned captured"],
+  "Close-out": ["Punch list cleared", "Handover certificate signed by the customer", "Final invoice and variations raised", "Equipment demobilised and returned", "Lessons learned captured"],
 };
 // Sample state per project, in order: phase, % gate items done, budget R m, forecast R m, planned %, actual %, days to go (negative is late).
 const SAMPLE = [[2, 3, 8.4, 9.1, 62, 55, 6], [1, 3, 3.1, 3.0, 0, 0, 12], [0, 2, 6.8, 6.8, 0, 0, 140], [3, 3, 4.2, 4.5, 100, 100, -19], [2, 2, 120, 126, 48, 44, 190]];
@@ -61,7 +61,7 @@ export function ProjectsBoard() {
     <Card title="Projects and shutdowns" aside={`${list.length} from Setup: plan, mobilise, execute, close out`}>
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr>{["Project", "Client and site", "Runs", "Phase", "Budget vs forecast", "Progress"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <thead><tr>{["Project", "Customer and site", "Runs", "Phase", "Budget vs forecast", "Progress"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
           <tbody>{list.map((x) => {
             const on = x === p;
             return (

@@ -20,7 +20,7 @@ import { ServiceContracts } from "./serviceContracts";
 export const FUNCTION_STAGES = {
   forecast: {
     finance: ["R31.8m", "Lowest cash in the next 13 weeks (W11, March), only R1.8m above the R30m buffer", "amber", ["Revenue forecast R494m for 2027; February short in the rain season", "Fuel is up 9% since the last rate review"]],
-    commercial: ["38 months", "Order book, secured work", "green", ["Client signals 5% more coal from Q3", "Open pipeline of R180m a year (R76m weighted); the Pit 5 and Pit 6 bids decide 2027"]],
+    commercial: ["38 months", "Order book, secured work", "green", ["Customer signals 5% more coal from Q3", "Open pipeline of R180m a year (R76m weighted); the Pit 5 and Pit 6 bids decide 2027"]],
     production: ["2.23 Mt", "Our volume forecast, 2027", "amber", ["February and November short of contract", "Rain season costs about 60 kt"]],
     engineering: ["350 h", "Haul truck hours short a month", "red", ["EX-02 rebuild planned for November 2027", "Three trucks pass 25 000 hours in 2027"]],
     supply: ["R36m", "Supply spend outlook, 2027", "amber", ["Plan of R35.6m plus expected price rises; diesel up 14% with the Pit 5 ramp-up", "Three items run out before their next delivery: both haul-truck tyre sizes and the PC2000 hose kit"]],
@@ -32,7 +32,7 @@ export const FUNCTION_STAGES = {
   },
   plan: {
     finance: ["R42.0m", "Revenue in the approved budget, December (last month actual R40.8m)", "amber", ["Budget 2027 to the board on 21 January", "Cost per tonne plan R37.50"]],
-    commercial: ["R180m", "Open pipeline, a year at full run rate (R76m weighted)", "amber", ["Two bids to prepare: east pit and a second coal client", "Monthly client meeting on 16 December"]],
+    commercial: ["R180m", "Open pipeline, a year at full run rate (R76m weighted)", "amber", ["Two bids to prepare: east pit and a second coal customer", "Monthly customer meeting on 16 December"]],
     production: ["196 kt", "Tonnes planned this week", "amber", ["Blasts on Tuesday and Friday", "Night shift short of two operators"]],
     engineering: ["7", "Services booked this week", "amber", ["DR-02 stopped overnight with no cause captured, so its 250-hour service is on hold", "HT-07 pump expected 13 Dec, not yet confirmed by the Cat dealer"]],
     supply: ["4", "Tenders to run in 2027", "amber", ["Tyres out to tender in January, diesel in February", "Bucket teeth and hoses move from ad hoc quotes to a catalogue"]],

@@ -50,7 +50,7 @@ export const MIX = {
   finance: [["Revenue by stream", [["Load and haul coal", 52], ["Overburden", 35], ["Drill and blast", 10], ["Standby and claims", 3]]],
     ["Revenue by contract", [["Inyanga: load and haul", 87], ["Inyanga: drill and blast", 10], ["Sable: trial", 3]]],
     ["Where the money goes", [["Labour", 33], ["Fleet finance", 25], ["Fuel", 18], ["Maintenance", 13], ["Tyres", 5], ["Explosives", 4], ["Overheads", 2]]]],
-  commercial: [["Revenue by client", [["Inyanga Coal", 97], ["Sable Coal (trial)", 3]]], ["Open pipeline by stage", ["Target", "Lead", "Qualified", "Bid submitted", "Negotiation"].map((st) => [st, Math.round(PIPELINE.filter((r) => r[4] === st).reduce((n, r) => n + r[6] * r[7], 0))])]],
+  commercial: [["Revenue by customer", [["Inyanga Coal", 97], ["Sable Coal (trial)", 3]]], ["Open pipeline by stage", ["Target", "Lead", "Qualified", "Bid submitted", "Negotiation"].map((st) => [st, Math.round(PIPELINE.filter((r) => r[4] === st).reduce((n, r) => n + r[6] * r[7], 0))])]],
   production: [["Tonnes by pit", [["Pit 2 North", 52], ["Pit 2 South", 35], ["Pit 5", 13]]], ["Tonnes by shift", [["Day", 56], ["Night", 44]]], ["Material", [["Coal", 58], ["Overburden", 42]]]],
   engineering: [["Downtime by cause", [["Hydraulics", 46], ["No operator", 31], ["Waiting on blast", 22], ["Rain", 18], ["Weighbridge", 12], ["Tyres", 9]]], ["Maintenance hours", [["Planned", 62], ["Breakdown", 38]]]],
   supply: [["Spend by category", [["Fuel", 50], ["Parts", 38], ["Tyres", 13]]], ["Spend by supplier type", [["Local and B-BBEE", 72], ["Other", 28]]]],
@@ -99,7 +99,7 @@ const rm = (v) => `R${Number.isInteger(v) ? v : v.toFixed(1)}m`;
 
 // Forecast scenarios: changes to weekly receipts and payments (R m) against the base case.
 const SCENARIOS = {
-  base: ["Base case", {}, "Client pays on day 45; costs as budgeted."],
+  base: ["Base case", {}, "Customer pays on day 45; costs as budgeted."],
   late: ["Inyanga pays 2 weeks late", { 5: -31, 7: 31, 9: -36, 11: 36 }, "Both January and February payments slip two weeks."],
   fuel: ["Diesel up 10%", Object.fromEntries(Array.from({ length: 13 }, (_, i) => [i, -0.8])), "About R0.8m more on fuel every week."],
 };
@@ -142,7 +142,7 @@ export function CashForecast() {
     <EditableCard title="Receipts and payments added to the forecast" aside="Anything the accounts do not know about yet; the chart above updates" label="item"
       cols={[{ key: "what", label: "What", width: 220 }, { key: "kind", label: "Receipt or payment", options: ["Payment", "Receipt"] }, { key: "week", label: "Week", options: WEEKS }, { key: "amount", label: "Amount (R m)", num: true }]}
       rows={adds} setRows={setAdds} blank={{ what: "", kind: "Payment", week: WEEKS[2], amount: "" }} render={{ amount: (v, r) => (v === "" ? "–" : `${r.kind === "Receipt" ? "+" : "−"}R${v}m`) }}
-      note="Receipts and payments from the accounting system load automatically. Use this for what they cannot know yet, such as a deposit you have agreed or a payment a client has promised." />
+      note="Receipts and payments from the accounting system load automatically. Use this for what they cannot know yet, such as a deposit you have agreed or a payment a customer has promised." />
     </>
   );
 }
@@ -203,7 +203,7 @@ export function CashFirst() {
               <ReferenceLine y={30} stroke={T.bad} strokeDasharray="5 4" label={{ value: "Buffer R30m", position: "insideTopRight", fontSize: 11, fill: T.bad }} />
             </ComposedChart>
           </ResponsiveContainer>
-          <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>Big receipts are the client's monthly payments; the dips are wages, loan instalments and VAT. Lowest point {rm(low)} in {lowW}.</div>
+          <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>Big receipts are the customer's monthly payments; the dips are wages, loan instalments and VAT. Lowest point {rm(low)} in {lowW}.</div>
         </Card>
         <Card title="Cash flow this month" aside="Where cash came from and went">
           {CF.map(([k, v, why]) => (
@@ -298,7 +298,7 @@ function Equity() {
 }
 
 // Finance facts held in the Universal Profile (sample).
-const PROFILE_FIN = [["Financial year end", "End of February"], ["Auditor", "Mazars, Witbank office"], ["Accounting software", "Sage Business Cloud"], ["Books up to date", "Yes, to November 2026"], ["Overdraft facility", "R20m, Standard Bank"], ["Client payment terms", "30 days (contract)"], ["Public liability insurance", "To 31 Jan 2027"]];
+const PROFILE_FIN = [["Financial year end", "End of February"], ["Auditor", "Mazars, Witbank office"], ["Accounting software", "Sage Business Cloud"], ["Books up to date", "Yes, to November 2026"], ["Overdraft facility", "R20m, Standard Bank"], ["Customer payment terms", "30 days (contract)"], ["Public liability insurance", "To 31 Jan 2027"]];
 function ProfileFacts() {
   return (
     <Card title="From your Universal Profile" aside="Read-only here; change them in the profile so funders see the same">

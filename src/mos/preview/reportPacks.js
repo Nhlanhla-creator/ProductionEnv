@@ -83,7 +83,7 @@ export function ReportPacks({ mod }) {
   const download = () => { const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); const a = document.createElement("a"); a.href = url; a.download = `${p.name.replace(/[^A-Za-z0-9 ]/g, "")} ${period}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); add("Downloaded"); };
   const sel = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink };
   return (
-    <Card title="Report packs for clients, the bank and the board" aside="Captured once in Execute; each recipient gets only what their profile allows" accent={mod.color}>
+    <Card title="Report packs for customers, the bank and the board" aside="Captured once in Execute; each recipient gets only what their profile allows" accent={mod.color}>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
         <label style={{ fontSize: 12, fontWeight: 700, color: T.body, display: "inline-flex", gap: 6, alignItems: "center" }}>For <select aria-label="Report profile" value={p.id} onChange={(e) => { const np = profiles.find((x) => x.id === e.target.value); setPid(np.id); setScope(np.scopes[0]); setPeriod(np.periods[0]); }} style={sel}>{profiles.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
         <label style={{ fontSize: 12, fontWeight: 700, color: T.body, display: "inline-flex", gap: 6, alignItems: "center" }}>Site or contract <select aria-label="Site or contract" value={scope} onChange={(e) => setScope(e.target.value)} style={sel}>{p.scopes.map((x) => <option key={x}>{x}</option>)}</select></label>
