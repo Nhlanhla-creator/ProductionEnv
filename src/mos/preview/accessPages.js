@@ -24,7 +24,7 @@ function Chips({ all, value, onChange, label }) {
 
 function RoleEditor({ settings, setSettings }) {
   const [f, setF] = useState(null);
-  const pages = [["/mos", "Overview"], ["/mos/strategy", "Strategy"], ["/mos/kpis", "KPIs and targets"], ["/mos/forecast", "Forecast"], ["/mos/plan", "Plan"], ["/mos/execute", "Execute"], ["/mos/report", "Report"], ["/mos/review", "Review and actions"], ["/mos/improvement", "Continuous improvement"], ["/mos/academy", "Academy"]];
+  const pages = [["/mos/start", "Start here"], ["/mos", "Overview"], ["/mos/strategy", "Strategy"], ["/mos/kpis", "KPIs and targets"], ["/mos/forecast", "Forecast"], ["/mos/plan", "Plan"], ["/mos/execute", "Execute"], ["/mos/report", "Report"], ["/mos/review", "Review and actions"], ["/mos/improvement", "Continuous improvement"], ["/mos/academy", "Academy"]];
   return (
     <Card title="Roles" aside="Five to start with; add your own">
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -105,7 +105,7 @@ const RECORDS = [
 ];
 const ST = { draft: ["Draft: can still be edited", T.warn, T.warnSoft], signed: ["Signed off: locked", T.good, T.goodSoft], change: ["Change requested", T.bad, T.badSoft] };
 
-export function CaptureSignOff({ mod }) {
+export function CaptureSignOff({ mod, go }) {
   const access = useAccess();
   const [recs, setRecs] = useSession("capture:records", RECORDS);
   const [log, setLog] = useSession("capture:audit", [{ at: "11 Dec 18:20", who: "S. Dlamini", what: "Signed off tally sheet, 11 Dec day shift" }]);
@@ -116,7 +116,7 @@ export function CaptureSignOff({ mod }) {
   const now = () => new Date().toLocaleString("en-ZA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const update = (id, patch, note) => { setRecs(recs.map((r) => (r.id === id ? { ...r, ...patch } : r))); setLog([{ at: now(), who: me, what: note }, ...log]); };
   return (
-    <Card title="Captured data and sign-off" aside="Drafts can be edited; signed-off records change only through an approval">
+    <Card title="Captured data and sign-off" aside={<span>Drafts can be edited; signed-off records change only through an approval · <a href="#start" onClick={(e) => { e.preventDefault(); go && go("/mos/start"); }} style={{ color: "inherit", fontWeight: 700 }}>How to capture</a></span>}>
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 760 }}>
           <thead><tr>{["Record", "Captured by", "Value", "Status", ""].map((h, i) => <th key={i} style={th}>{h}</th>)}</tr></thead>

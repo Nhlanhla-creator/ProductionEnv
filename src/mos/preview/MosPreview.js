@@ -212,6 +212,7 @@ function CompactBar({ mod, path, go, pickModule, scopes, sc, setScope, pilot, bu
               })}
             </select></label>
           <button onClick={() => setAsk(!ask)} aria-expanded={ask} style={{ border: "none", background: ask ? "#fff" : "#FFCCBC", color: T.ink, borderRadius: 999, padding: "6px 12px", fontSize: 13, fontWeight: 800, cursor: "pointer", display: "inline-flex", gap: 6, alignItems: "center" }}><Sparkles size={15} color={T.ink} aria-hidden="true" /> {ask ? "Close" : "Ask Growth Suite"}</button>
+          {acc.canPage("/mos/start") && path !== "/mos/start" && <button onClick={() => go("/mos/start")} style={{ border: "1px solid rgba(255,255,255,0.35)", background: "transparent", color: "#fff", borderRadius: 8, padding: "5px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Start here</button>}
           {!isSetup && <AddActionButton source={pageLabel} module={mod?.id} />}
         </div>
         <nav aria-label="Growth Suite sections" style={{ display: "flex", gap: 4, flexWrap: "wrap", borderTop: "1px solid rgba(255,255,255,0.12)", paddingTop: 7 }}>
