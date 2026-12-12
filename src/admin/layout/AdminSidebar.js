@@ -300,7 +300,7 @@ function AdminSidebar() {
     },
     {
       id: "ideas",
-      label: "BIG Ideas",
+      label: "Venture studio",
       icon: <Lightbulb size={18} />,
       route: "/admin/ideas",
     },
