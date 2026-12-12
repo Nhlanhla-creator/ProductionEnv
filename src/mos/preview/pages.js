@@ -57,6 +57,7 @@ import { PlanCascade, PlannedEfficiency, UnitEconomics, ShiftProductivity } from
 import GovernanceCalendar, { SAMPLE_EXTERNAL } from "./calendar";
 import { SAMPLE_COS, sampleHealth } from "./sample";
 import { useEcosystemEvents } from "../services/ecosystemEvents";
+import { CaptureSignOff } from "./accessPages";
 
 const kpi = (id) => KPIS.find((k) => k.id === id);
 const chartTip = { contentStyle: { borderRadius: 10, border: `1px solid ${T.line}`, fontSize: 12 }, cursor: { fill: "rgba(62,39,35,0.04)" } };
@@ -455,6 +456,7 @@ export function ExecutePage({ mod, go }) {
         const items = (mod ? pick[mod.id] || [] : ["downtime", "delivery", "safety", "supply"]).map((k) => all[k]);
         return items.length ? <BuildsOn go={go} items={items} /> : null;
       })()}
+      <CaptureSignOff mod={mod} />
       {mod?.id === "commercial" && <ComViewChips />}
       {mod?.id === "supply" && <SupplyViewChips />}
       {!(civ && mod?.id === "production") && <WorkQueue key={mod ? mod.id : "all"} mod={mod} />}

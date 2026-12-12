@@ -468,6 +468,7 @@ export const SETUP = {
     { path: "/mos/setup/data-sources", label: "Data and history" },
     { path: "/mos/setup/import", label: "Import and mapping review" },
     { path: "/mos/setup/capture-fields", label: "Capture fields" },
+    { path: "/mos/setup/access", label: "Access and roles" },
   ],
 };
 

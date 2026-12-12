@@ -20,7 +20,9 @@ import { companyKpis } from "./report";
 import { fxRate } from "./sectorSetup";
 import { ScopeContext } from "./drill";
 import { PAGES } from "./pages";
-import { SetupArea, SETUP_PATHS, SetupProvider, useSetup } from "./setup";
+import { SetupArea, SETUP_PATHS, SetupProvider, useSetup, useCompany, defaultPeople } from "./setup";
+import { AccessProvider, useAccess, useAccessSettings, usePreviewAs, grantFor, permissionsOf, Blocked } from "./access";
+import { useSession } from "./setupEdit";
 import { rememberMosPage } from "./MosReturnBar";
 import { ActionsProvider, AddActionButton } from "./actions";
 import { InsightPanel } from "./insights";
@@ -182,7 +184,9 @@ function CompactBar({ mod, path, go, pickModule, scopes, sc, setScope, pilot, bu
   const sel = { border: "1px solid rgba(255,255,255,0.35)", background: "rgba(255,255,255,0.10)", color: "#fff", borderRadius: 8, padding: "5px 8px", fontSize: 13, fontFamily: "inherit", maxWidth: 260 };
   const here = PAGE_ALIAS[path] || path;
   const sections = [{ id: "setup", label: "Setup", icon: "settings", to: "/mos/setup" }, ...BUCKETS.filter((x) => x.id !== "academy").map((x) => ({ id: x.id, label: x.label, icon: x.icon, to: x.id === "overview" ? "/mos" : x.pages[0].path }))];
-  const pages = bucket && bucket.pages.length > 1 ? bucket.pages : [];
+  const acc = useAccess();
+  const visibleSections = sections.filter((x) => (x.id === "setup" ? acc.setup : acc.canPage(x.to) || (BUCKETS.find((b) => b.id === x.id)?.pages || []).some((pg) => acc.canPage(pg.path))));
+  const pages = (bucket && bucket.pages.length > 1 ? bucket.pages : []).filter((pg) => acc.canPage(pg.path));
   return (
     <div style={{ position: "sticky", top: 0, zIndex: 50, marginBottom: 12 }}>
       <header style={{ background: T.shale, color: "#fff", borderRadius: 12, padding: "10px 14px", display: "grid", gap: 8, boxShadow: "0 2px 6px rgba(0,0,0,0.18)" }}>
@@ -203,7 +207,7 @@ function CompactBar({ mod, path, go, pickModule, scopes, sc, setScope, pilot, bu
             <select aria-label="Function" disabled={isSetup} value={mod ? mod.id : ""} onChange={(e) => pickModule(e.target.value || null)} style={{ ...sel, opacity: isSetup ? 0.6 : 1 }}>
               <option value="" style={{ color: T.ink }}>{isSetup ? "Whole company (Setup)" : "Whole company"}</option>
               {MODULES.map((m) => {
-                const off = sc.division && fnModes[m.id] === "division" && fnApplies[m.id] && fnApplies[m.id][sc.division] === false;
+                const off = (sc.division && fnModes[m.id] === "division" && fnApplies[m.id] && fnApplies[m.id][sc.division] === false) || (acc.functions !== "all" && !acc.functions.includes(m.id));
                 return <option key={m.id} value={m.id} disabled={off} style={{ color: T.ink }}>{m.label}{sc.division && fnModes[m.id] === "shared" ? " (group)" : ""}{off ? " (not run here)" : ""}</option>;
               })}
             </select></label>
@@ -211,7 +215,7 @@ function CompactBar({ mod, path, go, pickModule, scopes, sc, setScope, pilot, bu
           {!isSetup && <AddActionButton source={pageLabel} module={mod?.id} />}
         </div>
         <nav aria-label="Growth Suite sections" style={{ display: "flex", gap: 4, flexWrap: "wrap", borderTop: "1px solid rgba(255,255,255,0.12)", paddingTop: 7 }}>
-          {sections.map((x) => { const on = isSetup ? x.id === "setup" : bucket?.id === x.id; return (
+          {visibleSections.map((x) => { const on = isSetup ? x.id === "setup" : bucket?.id === x.id; return (
             <button key={x.id} onClick={() => go(x.to)} aria-current={on ? "true" : undefined} style={{ border: "none", background: on ? "rgba(255,255,255,0.16)" : "transparent", color: on ? "#fff" : "#D7CCC8", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: on ? 800 : 600, cursor: "pointer", display: "inline-flex", gap: 6, alignItems: "center", boxShadow: on ? `inset 0 -2px 0 ${SECTION_COLORS[x.id]}` : "none" }}>
               {x.id === "setup" ? <Settings size={14} color={SECTION_COLORS[x.id]} aria-hidden="true" /> : <Icon name={x.icon} size={14} color={SECTION_COLORS[x.id]} />}{x.label}
             </button>
@@ -227,9 +231,26 @@ function CompactBar({ mod, path, go, pickModule, scopes, sc, setScope, pilot, bu
 }
 
 /** Everything inside the providers, so the Where options can follow Setup. */
-function Shell({ access, mod, path, isSetup, go, pickModule, Page, bucket, pageLabel, moduleHome, frame, scope, setScope }) {
+function Shell(props) {
+  // Who is using Growth Suite: the owner (superuser) or, when previewing, one of the company's people.
+  const co = useCompany();
+  const [settings] = useAccessSettings(co.key);
+  const [people] = useSession(`people:${co.key}`, () => defaultPeople(co.key));
+  const [preview, setPreview] = usePreviewAs();
+  const person = preview ? people.find((p) => (p.email || p.name) === preview) : null;
+  const perms = person ? permissionsOf(grantFor(person, settings), settings, settings.admins.includes(preview)) : permissionsOf(null, settings, true);
+  return <AccessProvider value={{ ...perms, person, mod: props.mod, stopPreview: () => setPreview("") }}><ShellInner {...props} /></AccessProvider>;
+}
+
+function ShellInner({ access, mod, path, isSetup, go, pickModule, Page, bucket, pageLabel, moduleHome, frame, scope, setScope }) {
   const scopes = useScopes();
   const setupCtx = useSetup();
+  const acc = useAccess();
+  const allowed = isSetup ? acc.setup || acc.superuser : acc.canPage(PAGE_ALIAS[path] || path);
+  // A person limited to some functions never lands on the whole-company view or another function.
+  const fnLock = !acc.superuser && acc.functions !== "all" && acc.functions.length && (!mod || !acc.functions.includes(mod.id)) ? acc.functions[0] : null;
+  useEffect(() => { if (fnLock && !isSetup) pickModule(fnLock); }, [fnLock, isSetup]); // eslint-disable-line react-hooks/exhaustive-deps
+  const firstAllowed = acc.superuser ? null : [...BUCKETS.flatMap((b) => b.pages.map((pg) => pg.path))].find((p2) => acc.canPage(p2));
   const sc = scopes.find((x) => x.id === scope) || scopes[0];
   return (
     <ScopeContext.Provider value={sc}>
@@ -251,7 +272,8 @@ function Shell({ access, mod, path, isSetup, go, pickModule, Page, bucket, pageL
         {moduleHome && <div style={{ fontSize: 13, color: T.muted }}>This function's MOS and how it connects to the others.</div>}
       </div>}
       {!isSetup && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel defaultOpen={false} key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod, sc.register && sc.register !== "ob" ? (id) => companyKpis(sc, setupCtx.fnModes, id) : null) || (path === "/mos/operating-model" && !mod ? opModelInsight(sc.register) : null) || undefined} /></div>}
-      {isSetup ? <SetupArea path={path} go={go} /> : <Page key={sc.id} mod={mod} go={go} />}
+      {acc.person && <div role="status" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", background: "#5E5A8C", color: "#fff", borderRadius: 10, padding: "8px 14px", margin: "0 0 12px", fontSize: 13 }}><span>Previewing as <strong>{acc.person.name}</strong> ({acc.superuser ? "company admin" : acc.role.label}). Pages, functions and buttons are what this person gets.</span><span style={{ flex: 1 }} /><button onClick={acc.stopPreview} style={{ background: "rgba(255,255,255,0.18)", color: "#fff", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Back to my view</button></div>}
+      {!allowed ? <Blocked person={acc.person?.name || "This person"} role={acc.role?.label || ""} go={go} first={firstAllowed} /> : isSetup ? <SetupArea path={path} go={go} /> : <Page key={sc.id} mod={mod} go={go} />}
     </div>
     </ScopeContext.Provider>
   );
