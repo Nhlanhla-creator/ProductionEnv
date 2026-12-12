@@ -6,7 +6,8 @@
  * Edits last for the session only; saving them is in the backend list.
  */
 import React, { useMemo, useState } from "react";
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, PieChart, Pie } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, PieChart, Pie } from "recharts";
+import { ResponsiveContainer } from "./chartKit";
 import { Users, Target, Coins, Wallet, Workflow, Boxes, Handshake, Clock3, Pencil, Plus, X, Check, History as HistoryIcon, ShieldCheck, ArrowUpRight, Sparkles } from "lucide-react";
 import { T, Card, Grid, Pill, ModuleTag, Icon, BuildsOn, th, td, ViewSwitch, PALETTE as P, tint } from "./ui";
 import { FLEET, PEOPLE_BY_MODULE, SYSTEMS, moduleById } from "./data";

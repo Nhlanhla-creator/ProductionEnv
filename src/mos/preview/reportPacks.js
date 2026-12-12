@@ -6,6 +6,7 @@
  */
 import React, { useMemo, useState } from "react";
 import { Lock, Download, CheckCircle2 } from "lucide-react";
+import { analyseRows } from "./chartKit";
 import { T, Card, Pill, tint, th, td } from "./ui";
 import { REPORT_KPIS } from "./report";
 
@@ -59,6 +60,14 @@ const generic = (mod) => [
 const FLAG = { req: ["Required", T.ink], opt: ["Optional", T.muted], na: ["No data", T.bad], restricted: ["Totals only", "#7E4F7A"] };
 
 const norm = (x) => x.toLowerCase().replace(/^total /, "").replace(/\(.*\)/, "").trim();
+const kpiOf = (mod, label) => Object.values(REPORT_KPIS[mod.id] || {}).flat().find((x) => norm(label).startsWith(norm(x[0])) || norm(x[0]).startsWith(norm(label)));
+// Chart analysis for a pack line, from the KPI's history against its target (same rules as "Analyse this chart").
+const analysisOf = (mod, label) => {
+  const k = kpiOf(mod, label);
+  if (!k || !Array.isArray(k[5]) || k[5].length < 2) return null;
+  const a = analyseRows(k[5].map((v, i) => ({ x: `period ${i + 1}`, actual: v, plan: typeof k[3] === "number" ? k[3] : undefined })), k[0], k[4] === "down");
+  return a ? [a.observations[0], a.trends[0], a.issues[0]].join(" ") : null;
+};
 const valueOf = (mod, label, given) => {
   if (given) return given;
   const k = Object.values(REPORT_KPIS[mod.id] || {}).flat().find((x) => norm(label).startsWith(norm(x[0])) || norm(x[0]).startsWith(norm(label)));
@@ -73,13 +82,14 @@ export function ReportPacks({ mod }) {
   const [period, setPeriod] = useState(p.periods[0]);
   const [ticked, setTicked] = useState(() => Object.fromEntries(profiles.map((x) => [x.id, x.items.filter((i) => i[3] === "req" || i[3] === "restricted").map((i) => i[0])])));
   const [log, setLog] = useState([]);
+  const [withAnalysis, setWithAnalysis] = useState(false);
   const on = ticked[p.id] || [];
   const toggle = (id) => setTicked({ ...ticked, [p.id]: on.includes(id) ? on.filter((x) => x !== id) : [...on, id] });
   const included = p.items.filter((i) => on.includes(i[0]));
   const blockers = p.items.filter((i) => i[3] === "req" && !on.includes(i[0]));
   const approved = log.some((l) => l.what === "Approved" && l.pack === p.id);
   const add = (what) => setLog([{ what, pack: p.id, when: "11 Dec 2026", by: "J. Khomo" }, ...log]);
-  const csv = useMemo(() => [["Item", "Type", "Value or note"], ...included.map((i) => [i[1], i[2], i[3] === "restricted" ? `Totals only: ${i[4]}` : valueOf(mod, i[1], i[5]) || "See attached"])].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n"), [included, mod]);
+  const csv = useMemo(() => [["Item", "Type", "Value or note", ...(withAnalysis ? ["Analysis"] : [])], ...included.map((i) => [i[1], i[2], i[3] === "restricted" ? `Totals only: ${i[4]}` : valueOf(mod, i[1], i[5]) || "See attached", ...(withAnalysis ? [i[3] === "restricted" ? "" : analysisOf(mod, i[1]) || ""] : [])])].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n"), [included, mod, withAnalysis]);
   const download = () => { const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); const a = document.createElement("a"); a.href = url; a.download = `${p.name.replace(/[^A-Za-z0-9 ]/g, "")} ${period}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); add("Downloaded"); };
   const sel = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink };
   return (
@@ -103,7 +113,8 @@ export function ReportPacks({ mod }) {
               </label>
             );
           })}
-          <div style={{ fontSize: 11, color: T.muted, marginTop: 6 }}>Required items come from the agreement or form behind this pack and cannot be left out. New items are left out of external packs until you tick them.</div>
+          <label style={{ display: "flex", gap: 8, alignItems: "center", padding: "8px 0 0", fontSize: 13, color: T.ink }}><input type="checkbox" checked={withAnalysis} onChange={(e) => setWithAnalysis(e.target.checked)} />Include chart analysis</label>
+          <div style={{ fontSize: 11, color: T.muted, marginTop: 6 }}>Required items come from the agreement or form behind this pack and cannot be left out. New items are left out of external packs until you tick them. Chart analysis is left out unless you tick it.</div>
         </div>
         <div style={{ border: `2px solid ${tint(mod.color, "55")}`, borderRadius: 12, padding: 12, background: "#fff" }}>
           <div style={{ fontSize: 11, color: T.muted }}>Preview: exactly what {p.recipient} will see</div>
@@ -116,6 +127,7 @@ export function ReportPacks({ mod }) {
             ))}
             {!included.length && <tr><td colSpan={2} style={{ ...td, color: T.muted }}>Nothing ticked yet.</td></tr>}</tbody>
           </table>
+          {withAnalysis && <div style={{ marginTop: 8 }}><div style={{ fontSize: 12, fontWeight: 800, color: T.ink }}>Analysis</div>{included.filter((i) => i[3] !== "restricted").map((i) => [i[1], analysisOf(mod, i[1])]).filter(([, x]) => x).map(([l, x]) => <div key={l} style={{ fontSize: 12, color: T.body, padding: "3px 0" }}><strong>{l}:</strong> {x}</div>)}{!included.some((i) => i[3] !== "restricted" && analysisOf(mod, i[1])) && <div style={{ fontSize: 12, color: T.muted }}>No KPI history in this pack to analyse.</div>}</div>}
           {blockers.length > 0 && <div style={{ fontSize: 12, color: T.bad, marginTop: 8 }}>Required and missing: {blockers.map((b) => b[1]).join(", ")}.</div>}
           {p.items.some((i) => i[3] === "na") && <div style={{ fontSize: 12, color: T.warn, marginTop: 6 }}>{p.items.filter((i) => i[3] === "na").map((i) => `${i[1]}: ${i[4]}`).join(". ")}. Sent to the owner to capture.</div>}
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>

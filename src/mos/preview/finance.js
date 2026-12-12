@@ -3,7 +3,8 @@
  * then the balance sheet, loan accounts with covenants, and equity and dividends. Sample figures.
  */
 import React, { useState } from "react";
-import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ReferenceLine, Cell, BarChart } from "recharts";
+import { ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ReferenceLine, Cell, BarChart } from "recharts";
+import { ResponsiveContainer } from "./chartKit";
 import { Wallet, Banknote, TrendingUp, Landmark } from "lucide-react";
 import { T, Card, Pill, StatCard, ViewSwitch, Banner, PALETTE as P } from "./ui";
 import { legend } from "./period";

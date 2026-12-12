@@ -4,10 +4,8 @@
  */
 import React, { useContext, useState } from "react";
 import { EditableCard, useSession } from "./setupEdit";
-import {
-  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, ComposedChart, Line,
-  Legend,
-} from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, ComposedChart, Line, Legend } from "recharts";
+import { ResponsiveContainer } from "./chartKit";
 import { Sparkles, RefreshCw, Flag, Target } from "lucide-react";
 import {
   T, Card, Grid, KpiCard, StatusDot, Pill, ModuleTag, Progress, ScoreGauge, Icon, STATUS,
@@ -25,6 +23,7 @@ import AcademyPage from "./academy";
 import StartHerePage from "./guides";
 import OperatingModelPage from "./opmodel";
 import { PeriodBar, usePeriod, PlanActualChart, compareLabel } from "./period";
+import { EmployeeRegister } from "./people";
 import DiagnosticPage from "./diagnostic";
 import AtAGlance, { HealthScorecard } from "./overview";
 import { HealthOverTime } from "./healthTime";
@@ -256,14 +255,20 @@ const RISK_SUGGESTIONS = [
   { title: "Haul truck availability below plan for 4 weeks running", area: "engineering", module: "engineering", likelihood: 4, impact: 3, owner: "Engineering manager", from: "KPI trend: haul truck availability" },
   { title: "One fuel supplier and no backup contract", area: "supply", module: "supply", likelihood: 2, impact: 5, owner: "Stores officer", from: "Raised at the weekly contract RAP (A-114)" },
 ];
+// Risk types carried over from the old Growth Suite's Strategic Risk Control.
+const RISK_TYPES = ["Strategic", "Market", "Financial", "Operational", "People", "Compliance", "Reputational", "Technology"];
+const TYPE_GUESS = [[/demand|market|customer|competit/i, "Market"], [/interest|rand|fuel price|cost|cash/i, "Financial"], [/licence|charter|compliance|permit|law/i, "Compliance"], [/community|unrest|reputation/i, "Reputational"], [/ransom|cyber|system|data/i, "Technology"], [/operator|staff|skill|people|wage/i, "People"], [/truck|fail|rain|delivery|injur|road|shortage/i, "Operational"]];
+const typeOf = (r) => r.type || (TYPE_GUESS.find(([re]) => re.test(r.title)) || [null, "Strategic"])[1];
+
 export function RiskPage({ mod, go }) {
   const [area, setArea] = useState("all");
+  const [rtype, setRtype] = useState("all");
   const [all, setAll] = useSession("risk:register", () => RISKS.map((r) => ({ ...r, controls: r.controls || "", review: r.review || "" })));
   const [sugg, setSugg] = useSession("risk:suggestions", RISK_SUGGESTIONS);
   const [msg, setMsg] = useState("");
   const RISKS_ = all.map((r) => ({ ...r, likelihood: Number(r.likelihood) || 1, impact: Number(r.impact) || 1 }));
   const base = mod ? RISKS_.filter((r) => r.module === mod.id || r.area === "business") : RISKS_;
-  const risks = area === "all" ? base : base.filter((r) => r.area === area);
+  const risks = (area === "all" ? base : base.filter((r) => r.area === area)).map((r) => ({ ...r, type: typeOf(r) })).filter((r) => rtype === "all" || r.type === rtype);
   const areaOf = (id) => RISK_AREAS.find((a) => a.id === id) || RISK_AREAS[0];
   const nextId = (a) => { const pre = a === "business" ? "B" : "R"; const n = Math.max(0, ...all.filter((x) => x.id.startsWith(pre)).map((x) => Number(x.id.slice(1)) || 0)) + 1; return `${pre}${n}`; };
   const cellColor = (l, i) => { const sc = l * i; return sc >= 15 ? "#F3C9C3" : sc >= 8 ? "#FBEBD0" : "#DCEFE3"; };
@@ -280,6 +285,7 @@ export function RiskPage({ mod, go }) {
           );
         })}
       </div>
+      <label style={{ fontSize: 12, fontWeight: 700, color: T.body, display: "inline-flex", gap: 6, alignItems: "center" }}>Risk type <select aria-label="Risk type" value={rtype} onChange={(e) => setRtype(e.target.value)} style={{ border: `1px solid ${T.line}`, borderRadius: 8, padding: "5px 8px", fontSize: 13, fontFamily: "inherit" }}><option value="all">All eight types</option>{RISK_TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(320px, 1fr) minmax(0, 1.3fr)", gap: 16 }}>
         <Card title="Risk heat map" aside="Likelihood × impact; labels coloured by area">
           <div style={{ display: "grid", gridTemplateColumns: "24px repeat(5, 1fr)", gap: 4 }}>
@@ -302,10 +308,10 @@ export function RiskPage({ mod, go }) {
           <Note>Rows: likelihood, from rare (1) to almost certain (5). Columns: impact, from minor (1) to severe (5). B is a business-level risk looking outward; R is a risk inside a function.</Note>
         </Card>
         <EditableCard title="Risk register" aside={`${risks.length} risks`} label="risk"
-          cols={[{ key: "id", label: "ID" }, { key: "title", label: "Risk", width: 220 }, { key: "area", label: "Area", options: RISK_AREAS.map((x) => x.id) }, { key: "likelihood", label: "Likelihood (1 to 5)", options: ["1", "2", "3", "4", "5"] }, { key: "impact", label: "Impact (1 to 5)", options: ["1", "2", "3", "4", "5"] }, { key: "owner", label: "Owner" }, { key: "trend", label: "Trend", options: ["up", "flat", "down"] }, { key: "controls", label: "Controls", width: 180 }, { key: "review", label: "Review date" }]}
+          cols={[{ key: "id", label: "ID" }, { key: "title", label: "Risk", width: 220 }, { key: "type", label: "Type", options: RISK_TYPES }, { key: "area", label: "Area", options: RISK_AREAS.map((x) => x.id) }, { key: "likelihood", label: "Likelihood (1 to 5)", options: ["1", "2", "3", "4", "5"] }, { key: "impact", label: "Impact (1 to 5)", options: ["1", "2", "3", "4", "5"] }, { key: "owner", label: "Owner" }, { key: "trend", label: "Trend", options: ["up", "flat", "down"] }, { key: "controls", label: "Controls", width: 180 }, { key: "review", label: "Review date" }]}
           rows={[...risks].sort((a, b) => b.likelihood * b.impact - a.likelihood * a.impact).map((r) => ({ ...r, likelihood: String(r.likelihood), impact: String(r.impact) }))}
           setRows={(rs) => { const shown = new Set(risks.map((x) => x.id)); setAll([...all.filter((x) => !shown.has(x.id)), ...rs.map((x) => ({ ...x, id: x.id || nextId(x.area), module: x.area === "business" ? null : x.area }))]); }}
-          blank={{ id: "", title: "", area: mod ? mod.id : "business", likelihood: "3", impact: "3", owner: "", trend: "flat", controls: "", review: "" }}
+          blank={{ id: "", title: "", type: "Operational", area: mod ? mod.id : "business", likelihood: "3", impact: "3", owner: "", trend: "flat", controls: "", review: "" }}
           render={{
             id: (v, r) => <span style={{ background: areaOf(r.area).color, color: "#fff", fontWeight: 700, fontSize: 11, borderRadius: 6, padding: "3px 6px" }}>{v || "New"}</span>,
             title: (v, r) => <span style={{ color: T.ink }}>{v}{r.from && <div style={{ fontSize: 11, color: T.muted }}>From {r.from}</div>}</span>,
@@ -462,6 +468,7 @@ export function ExecutePage({ mod, go }) {
       {mod?.id === "supply" && <SupplyViewChips />}
       {!(civ && mod?.id === "production") && <WorkQueue key={mod ? mod.id : "all"} mod={mod} />}
       {mod?.id === "people" && <CoverageToday />}
+      {mod?.id === "people" && <EmployeeRegister />}
       {mod?.id === "esg" && <Grievances />}
       {mod?.id === "legal" && <LegalRequests />}
       {mod?.id === "legal" && <ObligationsRegister />}

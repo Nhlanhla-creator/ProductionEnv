@@ -3,7 +3,8 @@
  * all functions for that stage; on a function's view it shows that function's own detail.
  */
 import React, { useState } from "react";
-import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
+import { ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
+import { ResponsiveContainer } from "./chartKit";
 import { ArrowRight, CalendarRange } from "lucide-react";
 import { T, Card, Pill, Icon, StatusDot, STATUS, Banner, tint, th, td } from "./ui";
 import { MODULES, moduleById, FUNCTION_STRATEGY, TIERS } from "./data";
