@@ -26,12 +26,13 @@ const BAND = { Strong: [C.good, C.goodSoft], Good: [C.warn, C.warnSoft], Weak: [
 
 /** The signed-in SME's profile and plan, read once. */
 function useSme() {
-  const [sme, setSme] = useState({ ready: false, profile: {}, plan: "Free" });
+  const [sme, setSme] = useState({ ready: false, profile: {}, plan: "Free", growthSuite: false });
   useEffect(() => onAuthStateChanged(auth, async (u) => {
     if (!u) { setSme({ ready: true, profile: {}, plan: "Free" }); return; }
     try {
       const [p, us] = await Promise.all([getDoc(doc(db, "universalProfiles", u.uid)), getDoc(doc(db, "users", u.uid))]);
-      setSme({ ready: true, profile: p.exists() ? p.data() : {}, plan: (us.exists() && us.data().currentSubscription?.plan) || "Free" });
+      const ud = us.exists() ? us.data() : {};
+      setSme({ ready: true, profile: p.exists() ? p.data() : {}, plan: ud.currentSubscription?.plan || "Free", growthSuite: (ud.onboardingInterests?.primary || []).includes("growthSuite") });
     } catch { setSme({ ready: true, profile: {}, plan: "Free" }); }
   }), []);
   return sme;
@@ -59,7 +60,7 @@ function Locked({ what }) {
   return <div style={{ fontSize: 13, color: C.body, background: C.cream, borderRadius: 10, padding: "10px 12px" }}>{what} come with the Standard and Premium plans. <a href="/billing/subscriptions" style={{ color: C.shale, fontWeight: 700 }}>See plans</a></div>;
 }
 
-function Detail({ o, m, mine, update, plan, onClose }) {
+function Detail({ o, m, mine, update, plan, growthSuite, onClose }) {
   const paid = PAID.includes(plan);
   const following = mine.followed.includes(o.id) || mine.saved.includes(o.id);
   const bid = mine.bids[o.id];
@@ -130,6 +131,9 @@ function Detail({ o, m, mine, update, plan, onClose }) {
               <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}><span style={{ fontSize: 13, color: C.body }}>Adds this tender to My bids with its returnables checklist, and puts the briefing and closing dates in My Calendar.</span><button onClick={startBid} style={dark}>Prepare a bid</button></div>
             ) : (
               <div style={{ display: "grid", gap: 8 }}>
+                {plan === "Premium" && growthSuite
+                  ? <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", background: C.cream, borderRadius: 10, padding: "8px 12px" }}><span style={{ fontSize: 13, color: C.body }}>Your chances in estimated points, a Word bid pack, portal answers to copy and a review before you submit.</span><a href="/mos/execute" style={dark}>Open Growth Suite</a><span style={{ fontSize: 12, color: C.muted }}>Execute, Sales and commercial, Tender responses</span></div>
+                  : <div style={{ fontSize: 12, color: C.muted }}>Estimated points against the tender's scoring and AI help to write the bid come with Premium and Growth Suite, where the fleet, people, projects and costs the assessment needs are kept.</div>}
                 <div style={{ fontSize: 13, color: C.body }}>Started {fmtDate(bid.started, false)}. {m.can?.missing.length ? `${m.can.missing.length} returnables still to get.` : "All returnables are in My Documents."}</div>
                 <label style={{ fontSize: 13, color: C.body, display: "flex", gap: 8, alignItems: "center" }}>Stage <select value={bid.stage} onChange={(e) => setBid("stage", e.target.value)} style={fld}>{["Preparing", "Bid or no bid decided", "Submitted", "Won", "Lost", "Withdrawn"].map((s) => <option key={s}>{s}</option>)}</select></label>
                 <label style={{ fontSize: 13, color: C.body, display: "grid", gap: 4 }}>Bid or no-bid notes<textarea value={bid.decision} onChange={(e) => setBid("decision", e.target.value)} rows={2} style={fld} placeholder="Why we are bidding, partner, price strategy" /></label>
@@ -298,7 +302,7 @@ export default function OpportunityHub({ types, intro, liveFeed = false }) {
             ))}
           </div>
         )}
-      {openItem && <Detail o={openItem.o} m={openItem.m} mine={mine} update={update} plan={sme.plan} onClose={() => setOpen(null)} />}
+      {openItem && <Detail o={openItem.o} m={openItem.m} mine={mine} update={update} plan={sme.plan} growthSuite={sme.growthSuite} onClose={() => setOpen(null)} />}
     </div>
   );
 }

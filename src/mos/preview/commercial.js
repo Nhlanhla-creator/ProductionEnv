@@ -10,6 +10,7 @@ import { T, Card, Pill, StatCard, Banner, ViewSwitch, PALETTE as P, th, td } fro
 import { useSession } from "./setupEdit";
 import { useKpiSource } from "./report";
 import { COMMERCIAL_BY } from "./commercialData";
+import BidAssistant, { ASSIST } from "./bidAssistant";
 
 const fld = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "7px 9px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink, width: "100%", boxSizing: "border-box" };
 const btn = { display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 9, padding: "6px 11px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
@@ -46,6 +47,11 @@ const TENDERS = [
     id: "INY-T-2026-31", opp: "O-102", title: "Pit 6 extension, new scope", customer: "Inyanga Coal", value: "R72m over 36 months", closes: "18 Dec 2026", site: "Pit 6, Mpumalanga", submitted: false,
     price: "R2.0m a month", lead: "14 days to mobilise", local: "72%",
     gonogo: [["We can do the work with our fleet", 3], ["Margin at the rates we need", 4], ["Customer pays on time", 3], ["Fits our strategy (grow with the customer)", 4], ["Chance of winning", 5]],
+  },
+  {
+    id: "NDM/2027/04", opp: "O-105", title: "Gravel access road rehabilitation, 14 km", customer: "Nkangala District Municipality", value: "About R18m over 6 months", closes: "29 Jan 2027", site: "Nkangala district, Mpumalanga", submitted: false,
+    price: "R17.4m", lead: "21 days to mobilise", local: "90%",
+    gonogo: [["We can do the work with our fleet", 4], ["Margin at the rates we need", 3], ["Customer pays on time", 2], ["Fits our strategy (first public-sector work)", 4], ["Chance of winning", 3]],
   },
 ];
 // Returnables come from the document vault. [document, vault status, note]
@@ -199,7 +205,7 @@ function TenderResponse() {
 }
 function TenderResponseFor({ list }) {
   const [tenders, setTenders] = useState(list);
-  const [pick, setPick] = useState((list[1] || list[0]).id);
+  const [pick, setPick] = useState((list.find((x) => ASSIST[x.id]) || list[1] || list[0]).id);
   const t = tenders.find((x) => x.id === pick) || tenders[0];
   const set = (patch) => setTenders(tenders.map((x) => (x.id === t.id ? { ...x, ...patch } : x)));
   const go = Math.round((t.gonogo.reduce((n, g) => n + g[1], 0) / (t.gonogo.length * 5)) * 100);
@@ -236,7 +242,7 @@ function TenderResponseFor({ list }) {
           <Card title="Our bid" aside={t.submitted ? "Submitted" : "Draft"}>
             {t.submitted ? (
               <div style={{ background: T.goodSoft, borderRadius: 10, padding: 14, color: T.ink, fontSize: 13 }}>
-                <div style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 800 }}><CircleCheck size={18} color={T.good} aria-hidden="true" /> Bid submitted to {t.customer}</div>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 800 }}><CircleCheck size={18} color={T.good} aria-hidden="true" /> Bid submitted to {t.customer} (by us, on their portal or by hand)</div>
                 <div style={{ marginTop: 6 }}>Price <strong>{t.price}</strong>, mobilisation <strong>{t.lead}</strong>, local content <strong>{t.local}</strong>.</div>
                 <div style={{ marginTop: 4, color: T.muted }}>Status: Under Review, technical evaluation.</div>
               </div>
@@ -248,7 +254,7 @@ function TenderResponseFor({ list }) {
                   <label style={{ fontSize: 12, fontWeight: 700, color: T.ink }}>Local content<input value={t.local} onChange={(e) => set({ local: e.target.value })} style={{ ...fld, marginTop: 4 }} /></label>
                 </div>
                 <div style={{ fontSize: 12, color: T.muted }}>Price check: at R2.0m a month and our cost of R1.62m, the margin is 19%, just below the 20% the business needs.</div>
-                <button style={{ ...dark, justifyContent: "center", padding: "9px 12px", opacity: missing.some((m) => ["missing", "expired"].includes(m[1])) ? 0.6 : 1 }} onClick={() => set({ submitted: true })}><Send size={14} aria-hidden="true" /> Submit bid with the profile pack</button>
+                <button style={{ ...dark, justifyContent: "center", padding: "9px 12px", opacity: missing.some((m) => ["missing", "expired"].includes(m[1])) ? 0.6 : 1 }} onClick={() => set({ submitted: true })}><Send size={14} aria-hidden="true" /> Mark as submitted with the profile pack</button>
                 {missing.some((m) => ["missing", "expired"].includes(m[1])) && <div style={{ fontSize: 12, color: T.bad }}>{missing.filter((m) => ["missing", "expired"].includes(m[1])).length} required returnables are missing or expired. You can still submit, but the bid may be disqualified.</div>}
               </div>
             )}
@@ -267,9 +273,10 @@ function TenderResponseFor({ list }) {
               </div>
             ))}
           </div>
-          <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Each document lives once in the vault and attaches to every bid that needs it. Renew it there and every bid picks it up.</div>
+          <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Each document lives once in My Documents and attaches to every bid that needs it. Renew it there and every bid picks it up.</div>
         </Card>
       </div>
+      {ASSIST[t.id] ? <BidAssistant key={t.id} tenderId={t.id} /> : <Card title="Bid assistant" aside="Growth Suite on Premium"><div style={{ fontSize: 13, color: T.muted }}>Estimated points and AI drafting start once this tender's pack has been read. Open Nkangala District Municipality's road tender (NDM/2027/04) to see the sample.</div></Card>}
     </div>
   );
 }
