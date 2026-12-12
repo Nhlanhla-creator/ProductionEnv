@@ -651,6 +651,12 @@ export const smeMenuItems = [
         route: "/opportunities/funding",
       },
       {
+        id: "event-matches",
+        label: "Events",
+        icon: <Calendar size={16} />,
+        route: "/opportunities/events",
+      },
+      {
         id: "support-matches",
         label: "Support programmes",
         icon: <HelpCircle size={16} />,

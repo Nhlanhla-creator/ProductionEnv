@@ -20,6 +20,7 @@ import FundingMatchesPage from "../MyFunderMatches/funders-matches"
 import CustomerMatchesPage from "../MyCustomerMatches/customer-matches"
 import OpportunityMatchesPage from "../MyOpportunityMatches/opportunity-matches"
 import SupportProgramMatchesPage from "../MyAccelatorMatches/accelearator-matches"
+import OpportunityHub from "../../opportunities/OpportunityHub"
 
 const BROWN = "#5D4037"
 
@@ -126,7 +127,10 @@ export function OpportunityTenders() {
     <TabbedPage
       title="Tenders"
       intro="Public and private tenders that fit what you do, with their closing dates."
-      tabs={[{ id: "tenders", label: "Open tenders", render: () => <OpportunityMatchesPage /> }]}
+      tabs={[
+        { id: "tenders", label: "BIG BIDS: matched tenders", render: () => <OpportunityHub types={["tender"]} liveFeed intro="Government, SOE and corporate tenders, including tenders posted by corporates on BIG. Each one shows how well it fits you and whether you hold its returnables." /> },
+        { id: "search", label: "eTenders search", render: () => <OpportunityMatchesPage /> },
+      ]}
     />
   )
 }
@@ -139,6 +143,7 @@ export function OpportunityFunding() {
       tabs={[
         { id: "applications", label: "My funding applications", render: () => <FundingApplicationManager /> },
         { id: "matches", label: "Funder matches", render: () => <FundingMatchesPage /> },
+        { id: "calls", label: "Open calls", render: () => <OpportunityHub types={["funding"]} intro="BIG RADAR: funding calls, grants and competitions from funders, DFIs and corporates, matched to your business." /> },
       ]}
     />
   )
@@ -149,7 +154,20 @@ export function OpportunitySupport() {
     <TabbedPage
       title="Support programmes"
       intro="Accelerators, incubators and enterprise development programmes that match your business."
-      tabs={[{ id: "matches", label: "Programme matches", render: () => <SupportProgramMatchesPage /> }]}
+      tabs={[
+        { id: "matches", label: "Programme matches", render: () => <SupportProgramMatchesPage /> },
+        { id: "calls", label: "Open calls", render: () => <OpportunityHub types={["programme", "training"]} intro="BIG RADAR: accelerator, supplier development and training intakes that are open now." /> },
+      ]}
+    />
+  )
+}
+
+export function OpportunityEvents() {
+  return (
+    <TabbedPage
+      title="Events"
+      intro="BIG RADAR: supplier open days, procurement briefings, webinars and networking events. Save one to put it in My Calendar."
+      tabs={[{ id: "events", label: "Events for you", render: () => <OpportunityHub types={["event"]} /> }]}
     />
   )
 }

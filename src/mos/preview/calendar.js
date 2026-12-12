@@ -104,7 +104,7 @@ function ExternalDetail({ e, onClose }) {
           <div>
             <div style={{ fontSize: 12, color: T.muted }}>{e.date.toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long" })}{e.time ? ` · ${e.time}` : ""}</div>
             <h2 style={{ margin: "4px 0 8px", fontSize: 20, color: T.ink }}>{e.title}</h2>
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><Pill color="#fff" bg={c}>Ecosystem: {e.type}</Pill>{e.with && <Pill>With {e.with}</Pill>}<Pill>{e.status}</Pill></div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><Pill color="#fff" bg={c}>{e.from === "My Opportunities" ? "From My Opportunities" : `Ecosystem: ${e.type}`}</Pill>{e.with && <Pill>With {e.with}</Pill>}<Pill>{e.status}</Pill></div>
             {e.from && <div style={{ fontSize: 12, color: T.muted }}>Booked on BIG through {e.from}; it appears here automatically and moves if it is rescheduled there.</div>}
           </div>
           <button onClick={onClose} aria-label="Close" style={{ background: "none", border: "none", cursor: "pointer", alignSelf: "flex-start" }}><X size={20} color={T.muted} aria-hidden="true" /></button>
@@ -214,7 +214,7 @@ export default function GovernanceCalendar({ mod, external = [], showInternal = 
       visible.filter((x) => x.rule(d)).forEach((x) => evs.push({ id: `${x.id}-${d.toISOString().slice(0, 10)}`, title: x.name, start: at(d, x.time), minutes: x.tier >= 3 ? 120 : 60, where: "Site boardroom", notes: `Growth Suite RAP. Chair: ${x.chair}` }));
     }
     [...crit, ...oth].filter((e) => e.date >= new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate())).forEach((e) => evs.push({ id: e.id, title: e.title, start: at(e.date, "08:00"), minutes: 60, notes: e.note, alarmDays: e.remind }));
-    ext.filter((e) => e.date >= new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate())).forEach((e) => evs.push({ id: e.id, title: e.with ? `${e.title} with ${e.with}` : e.title, start: at(e.date, e.time), minutes: e.duration, where: e.where, notes: `BIG Marketplace meeting (${e.type})` }));
+    ext.filter((e) => e.date >= new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate())).forEach((e) => evs.push({ id: e.id, title: e.with ? `${e.title} with ${e.with}` : e.title, start: at(e.date, e.time), minutes: e.duration, where: e.where, notes: e.from === "My Opportunities" ? "From My Opportunities on BIG Marketplace" : `BIG Marketplace meeting (${e.type})` }));
     downloadIcs(evs, "big-calendar.ics", "BIG Marketplace");
   };
   const chip = (on, c) => ({ display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${on ? c : T.line}`, background: on ? `${c}1A` : "#fff", color: on ? T.ink : T.muted, borderRadius: 999, padding: "4px 11px", fontSize: 12, fontWeight: 700, cursor: "pointer" });
@@ -227,7 +227,7 @@ export default function GovernanceCalendar({ mod, external = [], showInternal = 
         {showInternal && <button aria-pressed={layers.internal} onClick={() => setLayers({ ...layers, internal: !layers.internal })} style={chip(layers.internal, "#3E2723")}><span style={{ width: 10, height: 10, borderRadius: 3, background: "#3E2723" }} />Internal: Growth Suite RAPs</button>}
         {showInternal && <button aria-pressed={layers.critical} onClick={() => setLayers({ ...layers, critical: !layers.critical })} style={chip(layers.critical, T.bad)}><span style={{ width: 9, height: 9, transform: "rotate(45deg)", background: T.bad }} />Critical events</button>}
         <button aria-pressed={layers.other} onClick={() => setLayers({ ...layers, other: !layers.other })} style={chip(layers.other, OTHER_COLOR)}><span style={{ width: 10, height: 10, borderRadius: 3, border: `1.5px dashed ${OTHER_COLOR}` }} />Conferences and other events</button>
-        <button aria-pressed={layers.external} onClick={() => setLayers({ ...layers, external: !layers.external })} style={chip(layers.external, EXTERNAL_COLORS.Investor)}><span style={{ width: 10, height: 10, borderRadius: 3, background: EXTERNAL_COLORS.Investor }} />Ecosystem meetings ({external.length})</button>
+        <button aria-pressed={layers.external} onClick={() => setLayers({ ...layers, external: !layers.external })} style={chip(layers.external, EXTERNAL_COLORS.Investor)}><span style={{ width: 10, height: 10, borderRadius: 3, background: EXTERNAL_COLORS.Investor }} />Ecosystem meetings and opportunity dates ({external.length})</button>
         {showInternal && layers.internal && <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: T.body }}><input type="checkbox" checked={showDaily} onChange={(e) => setShowDaily(e.target.checked)} /> Daily RAPs</label>}
         <span style={{ flex: 1 }} />
         <button onClick={() => setAdding(!adding)} aria-expanded={adding} style={linkBtn}><CalendarPlus size={13} aria-hidden="true" /> Add an event</button>
@@ -278,7 +278,7 @@ export default function GovernanceCalendar({ mod, external = [], showInternal = 
           );
         })}
       </div>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>{showInternal ? "Shift starts (T0) happen every shift and are not shown. Internal meetings come from Setup, Meetings. " : ""}Critical events are deadlines that come once a year or once off, with a reminder before each. Ecosystem meetings come from matchmaking in My Calendar. Download the .ics file to add everything to Outlook, Google or Apple Calendar, or add one meeting at a time from its details.</div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>{showInternal ? "Shift starts (T0) happen every shift and are not shown. Internal meetings come from Setup, Meetings. " : ""}Critical events are deadlines that come once a year or once off, with a reminder before each. Ecosystem meetings come from matchmaking in My Calendar; tender, event and funding dates come from what you follow or save on My Opportunities. Download the .ics file to add everything to Outlook, Google or Apple Calendar, or add one meeting at a time from its details.</div>
       {open && open.meeting && <MeetingDetail meeting={open.meeting} date={open.date} onClose={() => setOpen(null)} />}
       {open && open.ext && <ExternalDetail e={open.ext} onClose={() => setOpen(null)} />}
       {open && open.ev && <EventDetail e={open.ev} onClose={() => setOpen(null)} />}
