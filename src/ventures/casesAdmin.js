@@ -3,7 +3,8 @@
  * board report. Rules in cases.js. Front-end round: sample data, kept in this browser.
  */
 import React, { useEffect, useState } from "react";
-import { SOURCES, sourceLabel, GATES, CRITERIA, scoreCase, band, OUTCOMES, outcomeLabel, EQUITY_STAGES, useCases, PRODUCTS, quadrant, gateAdvice } from "./cases";
+import { SOURCES, sourceLabel, GATES, CRITERIA, SCALE, DECISIONS, decisionLabel, STATES, scoreCase, band, OUTCOMES, outcomeLabel, EQUITY_STAGES, useCases, PRODUCTS, quadrant, gateAdvice } from "./cases";
+import { EvidencePanel, AssumptionsPanel, RisksPanel, BudgetJobsPanel } from "./studio";
 import { useIdeas, ROUTES, compLabel, stamp } from "./ideas";
 import { SAMPLE_PORTFOLIO } from "./ventures";
 
@@ -16,7 +17,7 @@ const td = { padding: "8px 10px", borderBottom: `1px solid ${C.line}`, fontSize:
 const Pill = ({ fg = C.body, bg = C.cream, children }) => <span style={{ fontSize: 12, fontWeight: 700, color: fg, background: bg, borderRadius: 999, padding: "3px 9px", whiteSpace: "nowrap" }}>{children}</span>;
 const Card = ({ title, aside, children }) => <section style={{ border: `1px solid ${C.line}`, borderRadius: 12, padding: 14, background: "#fff" }}>{title && <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 8 }}><strong style={{ color: C.ink, fontSize: 15 }}>{title}</strong>{aside && <span style={{ fontSize: 12, color: C.muted }}>{aside}</span>}</div>}{children}</section>;
 const TONE = { good: [C.good, C.goodSoft], warn: [C.warn, C.warnSoft], bad: [C.bad, C.badSoft] };
-const STATUS = { active: ["Active", C.good, C.goodSoft], hold: ["On hold", C.warn, C.warnSoft], declined: ["Declined", C.bad, C.badSoft], routed: ["Routed", C.teal, "#E0F2F1"], released: ["Released", C.plum, "#EDE7F6"] };
+const stateTone = (st) => (st === "STOPPED" ? [C.bad, C.badSoft] : st === "HELD" || st === "AWAITING_DECISION" || st === "QA_FAILED" ? [C.warn, C.warnSoft] : st === "ROUTED" ? [C.teal, "#E0F2F1"] : st === "RECRUITING" || st === "PUBLISHED" ? [C.plum, "#EDE7F6"] : [C.good, C.goodSoft]);
 const R = (n) => `R${Math.round(n || 0).toLocaleString("en-ZA")}`;
 const today = () => new Date().toISOString().slice(0, 10);
 const words = (t) => new Set((t || "").toLowerCase().match(/[a-z]{5,}/g) || []);
@@ -32,7 +33,7 @@ export function Intake({ goCase }) {
   const upd = (ref, patch, text) => setIdeas(ideas.map((x) => (x.ref === ref ? { ...x, ...patch, timeline: text ? note(x, text) : x.timeline } : x)));
   const register = (idea) => {
     const id = `OPP-${String(12 + cases.length).padStart(4, "0")}`;
-    const c = { id, title: idea.title, source: "idea", route: idea.route, ideaRef: idea.ref, contributor: idea.guest ? `Guest (${idea.ref})` : `${idea.consent?.displayName || "Registered contributor"} (${idea.ref})`, gate: 1, status: "active", outcome: "", summary: idea.problem, ratings: {}, evidence: {}, owner: "Screening analyst", nextTest: "Identify the user, payer, current alternative and reason to change", due: "", maxSpend: 3000, spent: 0, funding: { kind: "internal", who: "BIG internal budget", status: "Approved budget", invoiced: 0, collected: 0 }, log: [{ date: stamp(), gate: 0, decision: "Registered", by: "Intake coordinator", reason: `From ${idea.ref} (${ROUTES[idea.route].label}); assessment permission and authority recorded on version ${idea.version || 1}${idea.route === "run" ? "; founder role reserved for the contributor" : idea.consent?.mandate ? "; match mandate given" : "; no match mandate yet"}` }], links: [], conflicts: [], contributorPrefs: { reward: !!idea.reward }, ...(idea.route === "search" ? { terms: { documented: false, comp: idea.comp, status: idea.reward ? "Requested" : "None requested" }, contributions: [{ who: idea.consent?.displayName || idea.ref, share: "Originator", date: idea.date }] } : {}) };
+    const c = { id, title: idea.title, source: "idea", route: idea.route, ideaRef: idea.ref, contributor: idea.guest ? `Guest (${idea.ref})` : `${idea.consent?.displayName || "Registered contributor"} (${idea.ref})`, gate: 1, state: "ASSESSING", revision: 1, status: "active", outcome: "", summary: idea.problem, ratings: {}, evidence: {}, claims: [], assumptions: [], blockers: [], jobs: [], budget: { authorised: 3000, reserved: 0, spent: 0 }, owner: "Research lead", nextTest: "Demand evidence from people unconnected to the contributor", due: "", maxSpend: 3000, spent: 0, funding: { kind: "internal", who: "BIG internal budget", status: "Approved budget", invoiced: 0, collected: 0 }, log: [{ date: stamp(), gate: 0, decision: "Pass", by: "Venture owner", reason: `From ${idea.ref} (${ROUTES[idea.route].label}); assessment permission and authority recorded on version ${idea.version || 1}${idea.route === "run" ? "; founder role reserved for the contributor" : idea.consent?.mandate ? "; match mandate given" : "; no match mandate yet"}` }], links: [], conflicts: [], contributorPrefs: { reward: !!idea.reward }, ...(idea.route === "search" ? { terms: { documented: false, comp: idea.comp, status: idea.reward ? "Requested" : "None requested" }, contributions: [{ who: idea.consent?.displayName || idea.ref, share: "Originator", date: idea.date }] } : {}) };
     setCases([...cases, c]); upd(idea.ref, { status: "in_review", stage: 1, caseId: id, nextAction: "Screening", actionOwner: "BIG screening analyst" }, `Registered for screening as ${id}`); goCase(id);
   };
   return (
@@ -93,6 +94,7 @@ export function Listings() {
 }
 
 // ---------- Case detail ----------
+const STALE = "Stale after pivot";
 function Decision({ c, save }) {
   const g = GATES[c.gate];
   const ticks = c.checks?.[c.gate] || [];
@@ -100,65 +102,91 @@ function Decision({ c, save }) {
   const funded = ["Signed scope", "Approved budget"].includes(c.funding?.status);
   const [ideas, setIdeas] = useIdeas();
   const idea = c.ideaRef && ideas.find((x) => x.ref === c.ideaRef);
-  // Route rules from the BIG Ideas brief.
+  const sc = scoreCase(c);
+  const openCritical = (c.blockers || []).filter((b) => b.severity === "Critical" && b.status !== "Resolved");
+  const overBudget = c.budget && c.budget.spent > c.budget.authorised;
+  // Route rules from the BIG Ideas brief, placed on the nine gates.
   const routeRules = [
-    c.gate >= 2 && c.route === "run" && [idea?.founderFit === "confirmed", "BIG has confirmed the contributor as the founder"],
+    c.gate === 4 && c.route === "run" && [idea?.founderFit === "confirmed", "BIG has confirmed the contributor as the founder"],
     c.gate === 4 && c.route === "run" && [(idea?.proposal?.status || c.proposal?.status) === "accepted", "The founder has accepted a support proposal"],
     c.gate === 4 && c.route === "search" && [!!c.terms?.documented, "Contributor terms are documented"],
-    c.gate === 5 && c.route === "search" && [!!idea?.consent?.mandate, "The contributor's match mandate is valid"],
-    c.gate === 6 && c.route === "run" && [ticks.includes("Original founder accepted"), "The original founder confirmed acceptance"],
+    c.gate === 6 && c.route === "search" && [!!idea?.consent?.mandate, "The contributor's match mandate is valid"],
+    c.gate === 7 && c.route === "run" && [ticks.includes("Original founder accepted"), "The original founder confirmed acceptance"],
     c.gate >= 4 && (idea?.status === "disputed" || c.dispute) && [false, "No unresolved ownership dispute"],
   ].filter(Boolean);
   const routeBlock = routeRules.filter(([ok]) => !ok).map(([, l]) => l);
-  const [f, setF] = useState({ kind: "advance", reason: "", owner: GATES[Math.min(c.gate + 1, 7)].owner, nextTest: "", due: "", maxSpend: "", outcome: c.outcome || "venture", fact: "", who: "", review: "", resubmit: "" });
-  const gate4Block = c.gate === 4 && f.kind === "advance" && (!allTicked || !funded);
-  const missing = (f.kind === "advance" && (!f.nextTest.trim() || !f.due || !f.maxSpend)) || (f.kind === "hold" && (!f.fact.trim() || !f.who.trim() || !f.review)) || (f.kind === "decline" && !f.resubmit.trim());
-  const ok = f.reason.trim() && !missing && !gate4Block && !(f.kind === "advance" && routeBlock.length) && c.status !== "declined";
+  const [f, setF] = useState({ kind: "PASS", reason: "", owner: GATES[Math.min(c.gate + 1, 8)].owner, nextTest: "", due: "", maxSpend: "", outcome: c.outcome || "venture", fact: "", who: "", review: "", resubmit: "", scope: "", conditions: "", expires: "", change: "" });
+  const passing = f.kind === "PASS" || f.kind === "CONDITIONAL_PASS";
+  const hardStops = [
+    passing && openCritical.length && `Resolve the critical blocker${openCritical.length > 1 ? "s" : ""} first (${openCritical.map((b) => b.id).join(", ")}). A conditional pass cannot waive safety, legal or security blockers.`,
+    passing && c.gate >= 1 && c.gate <= 4 && f.kind === "PASS" && sc.total === null && `No score yet: required dimensions missing (${sc.missing.join(", ")}). Score them, or use a conditional pass.`,
+    passing && c.gate === 4 && (!allTicked || !funded) && `${!funded ? "Development needs a signed sponsor scope or an approved internal budget. " : ""}${!allTicked ? "Tick every exit item before authorising development." : ""}`,
+    passing && overBudget && "Spend is over the authorised budget: raise the budget or stop work first.",
+    passing && routeBlock.length && `Needed first: ${routeBlock.join("; ")}.`,
+  ].filter(Boolean);
+  const lowScore = passing && sc.total !== null && sc.total < 60;
+  const missing = (lowScore && !(f.override || "").trim()) || (passing && (!f.nextTest.trim() || !f.due)) || (f.kind === "CONDITIONAL_PASS" && (!f.scope.trim() || !f.conditions.trim() || !f.expires)) || (f.kind === "HOLD" && (!f.fact.trim() || !f.who.trim() || !f.review)) || (f.kind === "PIVOT" && !f.change.trim()) || (f.kind === "STOP" && !f.resubmit.trim());
+  const ok = f.reason.trim() && !missing && !hardStops.length && c.state !== "STOPPED";
   const tellIdea = (patch, text) => idea && setIdeas(ideas.map((x) => (x.ref === idea.ref ? { ...x, ...patch, timeline: [...x.timeline, { date: today(), who: "BIG", text }] } : x)));
+  const STATE_AFTER = { 4: "DEVELOPMENT_AUTHORISED", 5: "RELEASE_READY", 6: "PUBLISHED", 7: "HANDED_OVER" };
   const apply = (e) => {
     e.preventDefault(); if (!ok) return;
-    const entry = { date: today(), gate: c.gate, by: g.owner, reason: f.reason };
-    if (f.kind === "advance") {
-      const routed = c.gate === 3 && f.outcome !== "venture";
-      const link = c.gate === 5 && c.route === "search" ? c.opportunityLink || { key: `${c.id}:release`, version: "1.0", status: "Draft opportunity", created: today() } : c.opportunityLink;
-      const next = routed ? 3 : Math.min(c.gate + 1, 7);
-      save({ ...c, gate: next, status: routed ? (f.outcome === "closed" ? "declined" : "routed") : c.gate === 5 ? "released" : "active", outcome: c.gate === 3 ? f.outcome : c.outcome, owner: f.owner, nextTest: f.nextTest, due: f.due, maxSpend: Number(f.maxSpend), hold: null, opportunityLink: link, log: [...c.log, { ...entry, decision: routed ? `Routed: ${outcomeLabel(f.outcome)}` : c.gate === 5 ? (c.route === "search" ? `Package released; draft opportunity ${link.key} (one per release)` : "Package released privately to the founder") : `Advanced to gate ${c.gate + 1}` }] });
-      tellIdea({ stage: next, status: c.gate === 5 ? "released" : "in_review", nextAction: f.nextTest, actionOwner: f.owner, reviewDate: f.due }, routed ? `Routed to ${outcomeLabel(f.outcome).toLowerCase()}. Reason: ${f.public || f.reason}` : `Moved to ${GATES[next].short}. Reason: ${f.public || f.reason}`);
-    } else if (f.kind === "hold") { save({ ...c, status: "hold", hold: { fact: f.fact, who: f.who, review: f.review }, log: [...c.log, { ...entry, decision: "Hold" }] }); tellIdea({ status: "hold", nextAction: f.fact, actionOwner: f.who, reviewDate: f.review }, `On hold until ${f.review}: ${f.public || f.fact}`); }
-    else if (f.kind === "return") { save({ ...c, gate: Math.max(c.gate - 1, 0), status: "active", log: [...c.log, { ...entry, decision: "Returned for refinement" }] }); tellIdea({ stage: Math.max(c.gate - 1, 0) }, `Returned for refinement: ${f.public || f.reason}`); }
-    else { save({ ...c, status: "declined", outcome: "closed", decline: { reason: f.reason, resubmit: f.resubmit }, log: [...c.log, { ...entry, decision: "Declined" }] }); tellIdea({ status: "declined", nextAction: "Resubmit with new evidence if you wish", actionOwner: "You" }, `Not taken forward: ${f.public || f.reason}. To resubmit: ${f.resubmit}`); }
+    const entry = { date: today(), gate: c.gate, by: g.owner, reason: f.reason, revision: c.revision || 1 };
+    if (passing) {
+      const routed = c.gate === 1 && f.outcome !== "venture";
+      const link = c.gate === 6 && c.route === "search" ? c.opportunityLink || { key: `${c.id}:release`, version: "1.0", status: "Draft opportunity", created: today() } : c.opportunityLink;
+      const next = routed ? 1 : Math.min(c.gate + 1, 8);
+      const state = routed ? (f.outcome === "closed" ? "STOPPED" : "ROUTED") : c.gate === 6 ? "RECRUITING" : STATE_AFTER[c.gate] || "ASSESSING";
+      const cond = f.kind === "CONDITIONAL_PASS" ? { scope: f.scope, conditions: f.conditions, owner: f.owner, due: f.due, expires: f.expires } : null;
+      save({ ...c, gate: next, state, status: routed ? (f.outcome === "closed" ? "declined" : "routed") : "active", outcome: c.gate === 1 ? f.outcome : c.outcome, owner: f.owner, nextTest: f.nextTest, due: f.due, maxSpend: Number(f.maxSpend || c.maxSpend || 0), hold: null, conditional: cond || c.conditional, opportunityLink: link,
+        budget: c.gate === 4 && f.maxSpend ? { ...(c.budget || {}), authorised: Number(f.maxSpend) } : c.budget,
+        log: [...c.log, { ...entry, ...(lowScore ? { reason: `${f.reason}. Override of a score of ${sc.total}: ${f.override}` } : {}), decision: `${decisionLabel(f.kind)}${routed ? `: routed to ${outcomeLabel(f.outcome).toLowerCase()}` : ""}${cond ? ` (scope: ${cond.scope}; conditions: ${cond.conditions}; expires ${cond.expires})` : ""}${link && link !== c.opportunityLink ? `; draft opportunity ${link.key}` : ""}` }] });
+      tellIdea({ stage: next, status: c.gate === 6 ? "released" : "in_review", nextAction: f.nextTest, actionOwner: f.owner, reviewDate: f.due }, `${routed ? `Routed to ${outcomeLabel(f.outcome).toLowerCase()}` : `Moved to ${GATES[next].short}`}. Reason: ${f.public || f.reason}`);
+    } else if (f.kind === "HOLD") { save({ ...c, state: "HELD", status: "hold", hold: { fact: f.fact, who: f.who, review: f.review }, log: [...c.log, { ...entry, decision: "Hold" }] }); tellIdea({ status: "hold", nextAction: f.fact, actionOwner: f.who, reviewDate: f.review }, `On hold until ${f.review}: ${f.public || f.fact}`); }
+    else if (f.kind === "PIVOT") {
+      const rev = (c.revision || 1) + 1;
+      save({ ...c, revision: rev, gate: 1, state: "ASSESSING", status: "active", summary: `${f.change} (revision ${rev}; was: ${c.summary})`, ratings: {}, log: [...c.log.map((l) => (l.gate >= 1 && !l.stale ? { ...l, stale: STALE } : l)), { ...entry, decision: `Pivot to revision ${rev}`, reason: `${f.change}. ${f.reason}` }] });
+      tellIdea({ stage: 1 }, `BIG changed the concept (revision ${rev}): ${f.public || f.change}`);
+    } else { save({ ...c, state: "STOPPED", status: "declined", outcome: "closed", decline: { reason: f.reason, resubmit: f.resubmit }, log: [...c.log, { ...entry, decision: "Stop" }] }); tellIdea({ status: "declined", nextAction: "Resubmit with new evidence if you wish", actionOwner: "You" }, `Not taken forward: ${f.public || f.reason}. To resubmit: ${f.resubmit}`); }
   };
   const s = (k) => (e) => setF({ ...f, [k]: e.target.value });
   return (
-    <Card title={`Gate ${g.n}: ${g.short}`} aside={`Decided by: ${g.owner}`}>
-      <div style={{ fontSize: 13, color: C.body, marginBottom: 6 }}>Output: {g.out}{c.route && <> · Route: <strong>{ROUTES[c.route].label}</strong></>}</div>
+    <Card title={`G${g.n} ${g.short}`} aside={`Decided by: ${g.owner}`}>
+      <div style={{ fontSize: 13, color: C.body, marginBottom: 6 }}>Exit: {g.out}{c.route && <> · Route: <strong>{ROUTES[c.route].label}</strong></>} · Revision {c.revision || 1}</div>
+      {c.conditional && <div style={{ fontSize: 12, color: C.warn, background: C.warnSoft, borderRadius: 8, padding: "6px 10px", marginBottom: 8 }}>Conditional pass in force: {c.conditional.scope}. Conditions: {c.conditional.conditions}. Owner {c.conditional.owner}; due {c.conditional.due}; expires {c.conditional.expires}.</div>}
       {routeRules.length > 0 && <div style={{ display: "grid", gap: 3, marginBottom: 8 }}>{routeRules.map(([okR, l]) => <span key={l} style={{ fontSize: 12, color: okR ? C.good : C.bad }}>{okR ? "Done" : "Not yet"}: {l}</span>)}</div>}
-      <div role="group" aria-label="Evidence needed" style={{ display: "grid", gap: 4, marginBottom: 10 }}>
-        {[...g.need, ...(c.gate === 6 && c.route === "run" ? ["Original founder accepted"] : [])].map((n) => <label key={n} style={{ display: "flex", gap: 8, fontSize: 13, color: C.body }}><input type="checkbox" checked={ticks.includes(n)} onChange={(e) => save({ ...c, checks: { ...(c.checks || {}), [c.gate]: e.target.checked ? [...ticks, n] : ticks.filter((t) => t !== n) } })} />{n}</label>)}
+      <div role="group" aria-label="Exit items" style={{ display: "grid", gap: 4, marginBottom: 10 }}>
+        {[...g.need, ...(c.gate === 7 && c.route === "run" ? ["Original founder accepted"] : [])].map((n) => <label key={n} style={{ display: "flex", gap: 8, fontSize: 13, color: C.body }}><input type="checkbox" checked={ticks.includes(n)} onChange={(e) => save({ ...c, checks: { ...(c.checks || {}), [c.gate]: e.target.checked ? [...ticks, n] : ticks.filter((t) => t !== n) } })} />{n}</label>)}
       </div>
-      {c.status === "declined" ? <div style={{ fontSize: 13, color: C.bad }}>Declined: {c.decline?.reason}. Route to resubmit: {c.decline?.resubmit}</div> : (
+      {c.state === "STOPPED" ? <div style={{ display: "grid", gap: 6 }}><div style={{ fontSize: 13, color: C.bad }}>Stopped: {c.decline?.reason}. To resubmit: {c.decline?.resubmit}. The evidence is kept.</div><Reopen c={c} save={save} /></div> : (
         <form onSubmit={apply} style={{ display: "grid", gap: 8, background: C.cream, borderRadius: 10, padding: 10 }}>
           <div role="radiogroup" aria-label="Decision" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {[["advance", c.gate === 3 ? "Recommend a route" : c.gate === 5 ? "Release the package" : "Advance"], ["hold", "Hold"], ["return", "Return for refinement"], ["decline", "Decline"]].map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={f.kind === k} onClick={() => setF({ ...f, kind: k })} style={f.kind === k ? dark : btn}>{l}</button>)}
+            {DECISIONS.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={f.kind === k} onClick={() => setF({ ...f, kind: k })} style={f.kind === k ? dark : btn}>{l}</button>)}
           </div>
           <input aria-label="Reason and evidence" value={f.reason} onChange={s("reason")} style={fld} placeholder="Reason, and the evidence it rests on (internal)" />
           {idea && <input aria-label="Reason shown to the contributor" value={f.public || ""} onChange={s("public")} style={fld} placeholder="Reason shown to the contributor (defaults to the reason above)" />}
-          {f.kind === "advance" && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 6 }}>
-            {c.gate === 3 && <select aria-label="Route" value={f.outcome} onChange={s("outcome")} style={fld}>{OUTCOMES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>}
+          {passing && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 6 }}>
+            {c.gate === 1 && <select aria-label="Route" value={f.outcome} onChange={s("outcome")} style={fld}>{OUTCOMES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>}
             <input aria-label="Accountable owner" value={f.owner} onChange={s("owner")} style={fld} placeholder="Accountable owner" />
-            <input aria-label="Next test" value={f.nextTest} onChange={s("nextTest")} style={fld} placeholder="Next test" />
+            <input aria-label="Next test" value={f.nextTest} onChange={s("nextTest")} style={fld} placeholder="Next test or task" />
             <input aria-label="Deadline" type="date" value={f.due} onChange={s("due")} style={fld} />
-            <input aria-label="Maximum spend" type="number" min="0" value={f.maxSpend} onChange={s("maxSpend")} style={fld} placeholder="Maximum spend (R)" />
+            <input aria-label={c.gate === 4 ? "Authorised development budget" : "Maximum spend"} type="number" min="0" value={f.maxSpend} onChange={s("maxSpend")} style={fld} placeholder={c.gate === 4 ? "Authorised budget (R)" : "Maximum spend (R)"} />
           </div>}
-          {f.kind === "hold" && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 6 }}>
+          {lowScore && <input aria-label="Override reason" value={f.override || ""} onChange={s("override")} style={{ ...fld, borderColor: C.warn }} placeholder={`The score is ${sc.total}, a stop candidate. Why pass anyway? (recorded with your name)`} />}
+          {f.kind === "CONDITIONAL_PASS" && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 6 }}>
+            <input aria-label="Permitted scope" value={f.scope} onChange={s("scope")} style={fld} placeholder="Permitted scope, for example a demo only" />
+            <input aria-label="Unresolved conditions" value={f.conditions} onChange={s("conditions")} style={fld} placeholder="Conditions still open" />
+            <input aria-label="Expiry" type="date" value={f.expires} onChange={s("expires")} style={fld} />
+          </div>}
+          {f.kind === "HOLD" && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 6 }}>
             <input aria-label="Missing fact" value={f.fact} onChange={s("fact")} style={fld} placeholder="The specific missing fact" />
             <input aria-label="Person responsible" value={f.who} onChange={s("who")} style={fld} placeholder="Person responsible" />
             <input aria-label="Review date" type="date" value={f.review} onChange={s("review")} style={fld} />
           </div>}
-          {f.kind === "decline" && <input aria-label="Route to resubmit" value={f.resubmit} onChange={s("resubmit")} style={fld} placeholder="What new evidence would let them resubmit?" />}
-          {c.gate === 3 && f.kind === "advance" && f.outcome !== "venture" && <div style={{ fontSize: 12, color: C.teal }}>Only a new venture goes on to founder recruitment and an equity discussion. {f.outcome === "supplier" ? "This case goes to supplier matching." : f.outcome === "sme" ? "This case goes to the existing SME as a growth opportunity." : ""}</div>}
-          {f.kind === "advance" && routeBlock.length > 0 && <div role="alert" style={{ fontSize: 12, color: C.bad }}>Needed first: {routeBlock.join("; ")}.</div>}
-          {gate4Block && <div role="alert" style={{ fontSize: 12, color: C.bad }}>{!funded ? "Development needs a signed sponsor scope or an approved internal budget. " : ""}{!allTicked ? "Tick every minimum-evidence item before approving the package." : ""}</div>}
+          {f.kind === "PIVOT" && <input aria-label="What changes in the concept" value={f.change} onChange={s("change")} style={fld} placeholder="What changes in the concept (creates a new revision; earlier approvals become stale)" />}
+          {f.kind === "STOP" && <input aria-label="Route to resubmit" value={f.resubmit} onChange={s("resubmit")} style={fld} placeholder="What new evidence would reopen it?" />}
+          {c.gate === 1 && passing && f.outcome !== "venture" && <div style={{ fontSize: 12, color: C.teal }}>Only a new venture goes on through the studio. {f.outcome === "supplier" ? "This case goes to supplier matching." : f.outcome === "sme" ? "This case goes to the existing SME as a growth opportunity." : ""}</div>}
+          {hardStops.map((h) => <div key={h} role="alert" style={{ fontSize: 12, color: C.bad }}>{h}</div>)}
           <div><button type="submit" disabled={!ok} style={{ ...dark, opacity: ok ? 1 : 0.45 }}>Record decision</button></div>
         </form>
       )}
@@ -166,28 +194,41 @@ function Decision({ c, save }) {
   );
 }
 
+function Reopen({ c, save }) {
+  const [f, setF] = useState({ why: "", by: "" });
+  const ok = f.why.trim() && f.by.trim();
+  return (
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+      <input aria-label="Reason to reopen" value={f.why} onChange={(e) => setF({ ...f, why: e.target.value })} style={fld} placeholder="Reason to reopen" />
+      <input aria-label="Authorised by" value={f.by} onChange={(e) => setF({ ...f, by: e.target.value })} style={fld} placeholder="Authorised by" />
+      <button disabled={!ok} onClick={() => save({ ...c, state: "ASSESSING", status: "active", outcome: "", decline: null, log: [...c.log, { date: today(), gate: c.gate, decision: "Reopened", by: f.by, reason: f.why }] })} style={{ ...btn, opacity: ok ? 1 : 0.45 }}>Reopen</button>
+    </div>
+  );
+}
+
 function ScoreCard({ c, save }) {
   const sc = scoreCase(c); const [label, tone] = band(sc.total);
   return (
-    <Card title="Opportunity score" aside="Ranks cases for research time; evidence decides spending">
+    <Card title="Opportunity score" aside="0 to 10 per dimension; unknown stays blank">
       <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
-        <div style={{ fontSize: 34, fontWeight: 800, color: C.ink }}>{sc.total}<span style={{ fontSize: 14, color: C.muted }}> / 100</span></div>
+        <div style={{ fontSize: 34, fontWeight: 800, color: C.ink }}>{sc.total === null ? "–" : sc.total}<span style={{ fontSize: 14, color: C.muted }}> / 100</span></div>
         <Pill fg={TONE[tone][0]} bg={TONE[tone][1]}>{label}</Pill>
-        <span style={{ fontSize: 13, color: sc.coverage < 50 ? C.warn : C.body }}>Evidence coverage {sc.coverage}%{sc.unknown.length ? ` · not rated: ${sc.unknown.join(", ")}` : ""}</span>
+        <span style={{ fontSize: 13, color: sc.coverage < 70 ? C.warn : C.body }}>Coverage {sc.coverage}% of the weight · evidence on {sc.evidence}% of dimensions</span>
       </div>
-      {sc.total >= 70 && sc.coverage < 50 && <div style={{ fontSize: 12, color: C.warn, marginBottom: 8 }}>High score on thin evidence: keep the case where it is until a buyer confirms a requirement or an independent test supports demand.</div>}
+      {sc.missing.length > 0 && <div style={{ fontSize: 12, color: C.warn, marginBottom: 8 }}>Required and not scored: {sc.missing.join(", ")}.</div>}
+      {(c.blockers || []).some((b) => b.severity === "Critical" && b.status !== "Resolved") && <div style={{ fontSize: 12, color: C.bad, marginBottom: 8 }}>An open critical blocker stops progress, whatever the score.</div>}
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead><tr>{["Criterion", "Weight", "Rating", "Evidence"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-        <tbody>{CRITERIA.map(([k, l, w, q]) => (
+        <thead><tr>{["Dimension", "Weight", "Score", "Evidence"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+        <tbody>{CRITERIA.map(([k, l, w, q, req]) => (
           <tr key={k}>
-            <td style={{ ...td, color: C.ink }}>{l}<div style={{ fontSize: 11, color: C.muted }}>{q}</div></td>
-            <td style={td}>{w}%</td>
-            <td style={td}><select aria-label={`${l} rating`} value={c.ratings?.[k] ?? ""} onChange={(e) => save({ ...c, ratings: { ...c.ratings, [k]: e.target.value === "" ? "" : Number(e.target.value) } })} style={fld}><option value="">Unknown</option>{[0, 1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</select></td>
-            <td style={td}><input aria-label={`${l} evidence`} value={c.evidence?.[k] || ""} onChange={(e) => save({ ...c, evidence: { ...c.evidence, [k]: e.target.value } })} style={{ ...fld, width: "100%" }} placeholder="Source and date" /></td>
+            <td style={{ ...td, color: C.ink }}>{l}{req && <span style={{ color: C.muted, fontSize: 11 }}> (required)</span>}<div style={{ fontSize: 11, color: C.muted }}>{q}</div></td>
+            <td style={td}>{w}</td>
+            <td style={td}><select aria-label={`${l} score`} value={c.ratings?.[k] ?? ""} onChange={(e) => save({ ...c, ratings: { ...c.ratings, [k]: e.target.value === "" ? "" : Number(e.target.value) } })} style={fld}><option value="">Unknown</option>{SCALE.map(([n, t]) => <option key={n} value={n}>{t}</option>)}</select></td>
+            <td style={td}><input aria-label={`${l} evidence`} value={c.evidence?.[k] || ""} onChange={(e) => save({ ...c, evidence: { ...c.evidence, [k]: e.target.value } })} style={{ ...fld, width: "100%" }} placeholder="Claim or source" /></td>
           </tr>
         ))}</tbody>
       </table>
-      <div style={{ fontSize: 11, color: C.muted, marginTop: 6 }}>0 unsupported, 3 plausible with a documented test, 5 independently demonstrated. 85 and above: prioritise review; 70 to 84: feasibility queue; 55 to 69: targeted revision; 40 to 54: park; below 40: archive with a reason. Any override is recorded with its approver in the decision log.</div>
+      <div style={{ fontSize: 11, color: C.muted, marginTop: 6 }}>Weighted score = sum of weight × score ÷ 10, shown only when every required dimension is scored. 75 and above: pass candidate; 60 to 74: hold or pivot candidate; below 60: stop candidate. The score never overrides a failed gate criterion, and any override is recorded with its reason.</div>
     </Card>
   );
 }
@@ -280,44 +321,44 @@ function ContributorCard({ c, save }) {
   );
 }
 
+const TABS = [["decision", "Gate decision"], ["score", "Score"], ["evidence", "Evidence"], ["assumptions", "Assumptions"], ["risks", "Risks and blockers"], ["budget", "Budget and jobs"], ["terms", "Founder and terms"], ["log", "Log"]];
 function CaseDetail({ c, save, onClose }) {
-  const [sp, setSp] = useState("");
+  const [tab, setTab] = useState("decision");
   useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, [onClose]);
-  const [st, label, fg, bg] = [c.status, ...(STATUS[c.status] || STATUS.active)];
+  const stateTone = c.state === "STOPPED" ? [C.bad, C.badSoft] : c.state === "HELD" || c.state === "AWAITING_DECISION" ? [C.warn, C.warnSoft] : [C.good, C.goodSoft];
+  const openBlock = (c.blockers || []).filter((b) => b.status !== "Resolved").length;
   return (
     <div role="dialog" aria-modal="true" aria-label={`${c.id} ${c.title}`} onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(30,20,15,0.45)", zIndex: 1000, display: "flex", justifyContent: "flex-end" }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width: "min(900px, 100%)", height: "100%", overflowY: "auto", background: C.cream, padding: 20, boxSizing: "border-box", display: "grid", gap: 12, alignContent: "start" }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ width: "min(960px, 100%)", height: "100%", overflowY: "auto", background: C.cream, padding: 20, boxSizing: "border-box", display: "grid", gap: 12, alignContent: "start" }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-          <div><div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}><Pill>{c.id}</Pill><Pill>{sourceLabel(c.source)}</Pill><Pill fg={fg} bg={bg}>{label}</Pill>{c.outcome && <Pill fg={C.teal} bg="#E0F2F1">{outcomeLabel(c.outcome)}</Pill>}</div><h2 style={{ margin: 0, fontSize: 21, color: C.ink }}>{c.title}</h2><div style={{ fontSize: 13, color: C.body, marginTop: 4 }}>{c.summary} · Contributor: {c.contributor}</div></div>
+          <div><div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}><Pill>{c.id}</Pill><Pill>{sourceLabel(c.source)}</Pill><Pill fg={stateTone[0]} bg={stateTone[1]}>{STATES[c.state] || c.state}</Pill><Pill>Revision {c.revision || 1}</Pill>{c.outcome && <Pill fg={C.teal} bg="#E0F2F1">{outcomeLabel(c.outcome)}</Pill>}{c.legacy && <Pill fg={C.plum} bg="#EDE7F6">Legacy record: verify</Pill>}</div><h2 style={{ margin: 0, fontSize: 21, color: C.ink }}>{c.title}</h2><div style={{ fontSize: 13, color: C.body, marginTop: 4 }}>{c.summary} · Contributor: {c.contributor}</div></div>
           <button autoFocus onClick={onClose} style={{ ...btn, alignSelf: "start" }}>Close</button>
         </div>
-        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{GATES.map((g) => <Pill key={g.n} fg={g.n <= c.gate ? "#fff" : C.muted} bg={g.n < c.gate ? C.good : g.n === c.gate ? C.shale : "#ECE7E4"}>{g.n} {g.short}</Pill>)}</div>
-        {st === "hold" && c.hold && <div role="status" style={{ fontSize: 13, color: C.warn, background: C.warnSoft, borderRadius: 10, padding: "8px 12px" }}>On hold until {c.hold.review}: {c.hold.fact} ({c.hold.who})</div>}
-        <Decision c={c} save={save} />
-        <ScoreCard c={c} save={save} />
-        <Card title="Spend and funding" aside="Track every rand against the case">
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>{[["Spent to date", R(c.spent)], ["Maximum for this gate", R(c.maxSpend)], ["Funding", `${c.funding?.who} (${c.funding?.status})`], ["Invoiced", R(c.funding?.invoiced)], ["Collected", R(c.funding?.collected)]].map(([l, v]) => <div key={l} style={{ flex: "1 1 140px", border: `1px solid ${C.line}`, borderRadius: 10, padding: "8px 10px", background: "#fff" }}><div style={{ fontSize: 15, fontWeight: 800, color: l === "Spent to date" && c.spent > c.maxSpend ? C.bad : C.ink }}>{v}</div><div style={{ fontSize: 11, color: C.muted }}>{l}</div></div>)}</div>
-          <form onSubmit={(e) => { e.preventDefault(); const n = Number(sp); if (!n) return; save({ ...c, spent: (c.spent || 0) + n, log: [...c.log, { date: today(), gate: c.gate, decision: `Spend recorded: ${R(n)}`, by: c.owner, reason: "Hours and costs against this gate" }] }); setSp(""); }} style={{ display: "flex", gap: 6 }}>
-            <input aria-label="Add spend" type="number" min="0" value={sp} onChange={(e) => setSp(e.target.value)} style={fld} placeholder="Add spend (R)" /><button type="submit" style={btn}>Record</button>
-          </form>
-          {c.spent > c.maxSpend && c.maxSpend > 0 && <div role="alert" style={{ fontSize: 12, color: C.bad, marginTop: 6 }}>Over the gate's spending limit: stop work or record a decision that raises it.</div>}
-          <div style={{ fontSize: 11, color: C.muted, marginTop: 6 }}>Cash counts only when collected. Work funded by a sponsor is never invoiced twice, and support promised for equity is never invoiced later.</div>
-        </Card>
-        {c.ideaRef && (c.route === "run" || c.contributions?.[0]?.share?.startsWith("Originator (")) && <FounderFitCard c={c} save={save} />}
-        {c.route === "run" && <ProposalCard c={c} save={save} />}
-        {c.route === "search" && <ContributorCard c={c} save={save} />}
-        {c.opportunityLink && <Card title="Linked opportunity" aside="One per release"><div style={{ fontSize: 13, color: C.body }}>{c.opportunityLink.key} · package version {c.opportunityLink.version} · {c.opportunityLink.status} (created {c.opportunityLink.created}). Publishing it as a founder search needs a separate authorised publication in BIG Ventures.</div></Card>}
-        {c.gate >= 4 && c.outcome === "venture" && c.route !== "run" && (
-          <Card title="Proposed founder terms" aside="Proposal for testing. Needs legal review before anyone signs.">
+        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{GATES.map((g) => <Pill key={g.n} fg={g.n <= c.gate ? "#fff" : C.muted} bg={g.n < c.gate ? C.good : g.n === c.gate ? C.shale : "#ECE7E4"}>G{g.n} {g.short}</Pill>)}</div>
+        {c.hold && c.state === "HELD" && <div role="status" style={{ fontSize: 13, color: C.warn, background: C.warnSoft, borderRadius: 10, padding: "8px 12px" }}>On hold until {c.hold.review}: {c.hold.fact} ({c.hold.who})</div>}
+        <div role="tablist" aria-label="Case sections" style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} style={tab === k ? dark : btn}>{l}{k === "risks" && openBlock ? ` (${openBlock})` : k === "evidence" ? ` (${(c.claims || []).length})` : ""}</button>)}</div>
+        {tab === "decision" && <Decision c={c} save={save} />}
+        {tab === "score" && <ScoreCard c={c} save={save} />}
+        {tab === "evidence" && <EvidencePanel c={c} save={save} />}
+        {tab === "assumptions" && <AssumptionsPanel c={c} save={save} />}
+        {tab === "risks" && <RisksPanel c={c} save={save} />}
+        {tab === "budget" && <BudgetJobsPanel c={c} save={save} />}
+        {tab === "terms" && <>
+          {c.ideaRef && (c.route === "run" || c.contributions?.[0]?.share?.startsWith("Originator (")) && <FounderFitCard c={c} save={save} />}
+          {c.route === "run" && <ProposalCard c={c} save={save} />}
+          {c.route === "search" && <ContributorCard c={c} save={save} />}
+          {c.opportunityLink && <Card title="Linked opportunity" aside="One per release"><div style={{ fontSize: 13, color: C.body }}>{c.opportunityLink.key} · package version {c.opportunityLink.version} · {c.opportunityLink.status} (created {c.opportunityLink.created}). Publishing it as a founder search needs a separate authorised publication in BIG Ventures.</div></Card>}
+          {c.outcome === "venture" && c.route !== "run" && <Card title="Proposed founder terms" aside="Proposal for testing. Needs legal review before anyone signs.">
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>{EQUITY_STAGES.map(([m, p]) => <Pill key={m}>{m}: {p} points</Pill>)}<Pill fg={C.ink} bg="#fff">Ceiling: 10%</Pill></div>
-            <div style={{ fontSize: 13, color: C.body }}>Each stage is earned only when BIG's delivery for that stage is accepted. Unearned stages expire. The founder sees what each point buys. Cash investment or full-time BIG staff need a separate proposal.</div>
+            <div style={{ fontSize: 13, color: C.body }}>BIG equity and any revenue participation are kept separate from the venture's own economics. Each stage is earned only when BIG's delivery is accepted; unearned stages expire.</div>
             {c.terms && c.terms.comp !== "none" && <div style={{ fontSize: 13, color: C.body, marginTop: 6 }}>Idea contributor: {compLabel(c.terms.comp)}, shown separately from BIG's share.</div>}
-          </Card>
-        )}
-        <Card title="Decision log" aside={`${c.log.length} entries`}>
-          {[...c.log].reverse().map((l, i) => <div key={i} style={{ fontSize: 13, color: C.body, padding: "5px 0", borderBottom: `1px solid ${C.line}` }}><strong style={{ color: C.ink }}>{l.date} · Gate {l.gate} · {l.decision}</strong> · {l.by}<div>{l.reason}</div></div>)}
+          </Card>}
+          {!c.ideaRef && c.outcome !== "venture" && <div style={{ fontSize: 13, color: C.muted }}>Founder and terms open once the route is a new venture.</div>}
+        </>}
+        {tab === "log" && <Card title="Decision log" aside={`${c.log.length} entries`}>
+          {[...c.log].reverse().map((l, i) => <div key={i} style={{ fontSize: 13, color: l.stale ? C.muted : C.body, padding: "5px 0", borderBottom: `1px solid ${C.line}` }}><strong style={{ color: l.stale ? C.muted : C.ink }}>{l.date} · G{l.gate} · {l.decision}</strong> · {l.by}{l.stale && <> <Pill fg={C.plum} bg="#EDE7F6">{l.stale}</Pill></>}<div>{l.reason}</div></div>)}
           {!!c.links?.length && <div style={{ fontSize: 12, color: C.muted, marginTop: 6 }}>Linked cases: {c.links.join(", ")}. Linked cases keep their own histories.</div>}
-        </Card>
+        </Card>}
       </div>
     </div>
   );
@@ -327,28 +368,28 @@ function CaseDetail({ c, save, onClose }) {
 export function Register({ openId, setOpenId }) {
   const [cases, setCases] = useCases();
   const [f, setF] = useState({ source: "all", gate: "all", status: "all" });
-  const list = cases.filter((c) => (f.source === "all" || c.source === f.source) && (f.gate === "all" || String(c.gate) === f.gate) && (f.status === "all" || c.status === f.status));
+  const list = cases.filter((c) => (f.source === "all" || c.source === f.source) && (f.gate === "all" || String(c.gate) === f.gate) && (f.status === "all" || c.state === f.status));
   const open = cases.find((c) => c.id === openId);
   const save = (n) => setCases(cases.map((c) => (c.id === n.id ? n : c)));
   return (
     <div style={{ display: "grid", gap: 10 }}>
       <div role="group" aria-label="Case filters" style={{ display: "flex", gap: 8, flexWrap: "wrap", background: C.cream, borderRadius: 12, padding: "10px 12px" }}>
         <select aria-label="Source" value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })} style={fld}><option value="all">All sources</option>{SOURCES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-        <select aria-label="Gate" value={f.gate} onChange={(e) => setF({ ...f, gate: e.target.value })} style={fld}><option value="all">All gates</option>{GATES.map((g) => <option key={g.n} value={String(g.n)}>Gate {g.n}: {g.short}</option>)}</select>
-        <select aria-label="Status" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })} style={fld}><option value="all">All statuses</option>{Object.entries(STATUS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select>
+        <select aria-label="Gate" value={f.gate} onChange={(e) => setF({ ...f, gate: e.target.value })} style={fld}><option value="all">All gates</option>{GATES.map((g) => <option key={g.n} value={String(g.n)}>G{g.n} {g.short}</option>)}</select>
+        <select aria-label="Status" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })} style={fld}><option value="all">All states</option>{Object.entries(STATES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       </div>
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 1000, background: "#fff" }}>
-          <thead><tr>{["Case", "Source", "Gate", "Score", "Owner and next test", "Due", "Spend", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{list.map((c) => { const sc = scoreCase(c); const [l, fg, bg] = STATUS[c.status] || STATUS.active; const late = c.due && c.due < today() && c.status === "active"; return (
+          <thead><tr>{["Case", "Source", "Gate", "Score", "Owner and next task", "Due", "Spend", "State"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{list.map((c) => { const sc = scoreCase(c); const [fg, bg] = stateTone(c.state); const l = STATES[c.state] || c.state; const late = c.due && c.due < today() && c.state !== "STOPPED"; return (
             <tr key={c.id}>
               <td style={td}><button onClick={() => setOpenId(c.id)} style={{ background: "none", border: 0, padding: 0, textAlign: "left", cursor: "pointer", fontFamily: "inherit", color: C.ink, fontWeight: 700, fontSize: 13 }}>{c.id}: {c.title}</button></td>
               <td style={td}>{sourceLabel(c.source)}</td>
-              <td style={td}>{c.gate} {GATES[c.gate].short}</td>
-              <td style={td}>{sc.total}<div style={{ fontSize: 11, color: C.muted }}>evidence {sc.coverage}%</div></td>
+              <td style={td}>G{c.gate} {GATES[c.gate].short}{c.legacy && <div style={{ fontSize: 11, color: C.plum }}>Legacy: verify</div>}</td>
+              <td style={td}>{sc.total === null ? "–" : sc.total}<div style={{ fontSize: 11, color: C.muted }}>coverage {sc.coverage}%</div></td>
               <td style={td}>{c.owner}<div style={{ fontSize: 11, color: C.muted }}>{c.hold ? `Hold: ${c.hold.fact}` : c.decline ? `Declined: ${c.decline.reason}` : c.nextTest}</div></td>
               <td style={{ ...td, color: late ? C.bad : C.body }}>{c.hold?.review || c.due || "–"}</td>
-              <td style={{ ...td, color: c.maxSpend && c.spent > c.maxSpend ? C.bad : C.body }}>{R(c.spent)}<div style={{ fontSize: 11, color: C.muted }}>limit {R(c.maxSpend)}</div></td>
+              <td style={{ ...td, color: c.budget && c.budget.spent > c.budget.authorised ? C.bad : C.body }}>{R(c.budget?.spent ?? c.spent)}<div style={{ fontSize: 11, color: C.muted }}>of {R(c.budget?.authorised ?? c.maxSpend)}</div></td>
               <td style={td}><Pill fg={fg} bg={bg}>{l}</Pill></td>
             </tr>
           ); })}{!list.length && <tr><td colSpan={8} style={{ ...td, color: C.muted }}>No cases match these filters.</td></tr>}</tbody>
@@ -372,7 +413,7 @@ export function Localisation({ goCase }) {
   const existing = cases.find((c) => c.product === p.id);
   const openCase = () => {
     const id = `OPP-${String(12 + cases.length).padStart(4, "0")}`;
-    setCases([...cases, { id, title: `Local supply: ${p.name}`, source: p.source, product: p.id, contributor: p.source === "prism" ? "BIG Prism analyst" : "BIG analyst", gate: route === "venture" ? 2 : 1, status: route === "supplier" || route === "closed" ? (route === "closed" ? "declined" : "routed") : "active", outcome: route === "supplier" ? "supplier" : route === "closed" ? "closed" : "", summary: `${p.why}. Imports R${p.imports}m a year (sample figures, ${p.age}).`, ratings: {}, evidence: {}, owner: route === "venture" ? "Research lead" : "Screening analyst", nextTest: route === "venture" ? "Buyer sample test and acceptance criteria" : route === "supplier" ? "Introduce the buyer to the local SMEs" : "", due: "", maxSpend: 5000, spent: 0, funding: { kind: "internal", who: "BIG internal budget", status: "Approved budget", invoiced: 0, collected: 0 }, log: [{ date: today(), gate: 0, decision: "Registered from the localisation matrix", by: "Intake coordinator", reason: advice }], links: [], conflicts: [] }]);
+    setCases([...cases, { id, title: `Local supply: ${p.name}`, source: p.source, product: p.id, contributor: p.source === "prism" ? "BIG Prism analyst" : "BIG analyst", gate: 1, revision: 1, state: route === "supplier" ? "ROUTED" : route === "closed" ? "STOPPED" : "ASSESSING", claims: [], assumptions: [], blockers: [], jobs: [], budget: { authorised: 5000, reserved: 0, spent: 0 }, status: route === "supplier" || route === "closed" ? (route === "closed" ? "declined" : "routed") : "active", outcome: route === "supplier" ? "supplier" : route === "closed" ? "closed" : "", summary: `${p.why}. Imports R${p.imports}m a year (sample figures, ${p.age}).`, ratings: {}, evidence: {}, owner: route === "venture" ? "Research lead" : "Screening analyst", nextTest: route === "venture" ? "Buyer sample test and acceptance criteria" : route === "supplier" ? "Introduce the buyer to the local SMEs" : "", due: "", maxSpend: 5000, spent: 0, funding: { kind: "internal", who: "BIG internal budget", status: "Approved budget", invoiced: 0, collected: 0 }, log: [{ date: today(), gate: 0, decision: "Pass: registered from the localisation matrix", by: "Venture owner", reason: advice }], links: [], conflicts: [] }]);
     goCase(id);
   };
   return (
@@ -424,7 +465,7 @@ export function Board() {
   const max = Math.max(...spendByGate.map((x) => x[1]), 1);
   return (
     <div style={{ display: "grid", gap: 12 }}>
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{[["Ideas received", ideas.length], ["Cases", cases.length], ["Reached the demand test", `${reached2} of ${cases.length}`], ["Direct spend", R(spent)], ["Invoiced", R(inv)], ["Cash collected", R(col)], ["Equity earned (points)", earned], ["Cash from equity", R(0)]].map(([l, v]) => <div key={l} style={{ flex: "1 1 150px", border: `1px solid ${C.line}`, borderRadius: 12, padding: "10px 14px", background: "#fff" }}><div style={{ fontSize: 20, fontWeight: 800, color: C.ink }}>{v}</div><div style={{ fontSize: 12, color: C.muted }}>{l}</div></div>)}</div>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{[["Ideas received", ideas.length], ["Cases", cases.length], ["Passed feasibility", `${reached2} of ${cases.length}`], ["Direct spend", R(spent)], ["Invoiced", R(inv)], ["Cash collected", R(col)], ["Equity earned (points)", earned], ["Cash from equity", R(0)]].map(([l, v]) => <div key={l} style={{ flex: "1 1 150px", border: `1px solid ${C.line}`, borderRadius: 12, padding: "10px 14px", background: "#fff" }}><div style={{ fontSize: 20, fontWeight: 800, color: C.ink }}>{v}</div><div style={{ fontSize: 12, color: C.muted }}>{l}</div></div>)}</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 12 }}>
         <Card title="Cases by source">{Object.entries(bySource).map(([k, n]) => <div key={k} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "4px 0", borderBottom: `1px solid ${C.line}` }}><span>{k}</span><strong style={{ color: C.ink }}>{n}</strong></div>)}</Card>
         <Card title="Spend by current gate" aside="Direct cost, including staff time">{spendByGate.map(([g, v, n]) => <div key={g} style={{ display: "grid", gridTemplateColumns: "130px minmax(0, 1fr) 90px", gap: 8, alignItems: "center", fontSize: 12, padding: "3px 0" }}><span>{g} ({n})</span><span style={{ background: C.cream, borderRadius: 4, height: 10 }}><span style={{ display: "block", width: `${(v / max) * 100}%`, height: 10, borderRadius: 4, background: C.shale }} /></span><span style={{ textAlign: "right" }}>{R(v)}</span></div>)}</Card>

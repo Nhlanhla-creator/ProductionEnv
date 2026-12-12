@@ -63,12 +63,13 @@ export function IdeasLanding() {
       <section style={{ display: "grid", gap: 10 }}>
         <h2 style={{ margin: 0, fontSize: 22, color: C.ink }}>How BIG assesses ideas</h2>
         <ol style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: C.body, display: "grid", gap: 4 }}>
-          <li>Intake: we check consent, completeness and similar ideas.</li>
-          <li>Screening: we score the problem, demand and revenue, and show how much evidence there is.</li>
-          <li>Demand test: we talk to buyers who are not connected to you.</li>
-          <li>Feasibility: we cost the smallest test and choose a route: new venture, existing business, partner or supplier.</li>
-          <li>Approval: a committee signs off scope, budget, who pays, and the terms.</li>
-          <li>Release, founder award and launch, with reviews at 30, 60 and 90 days.</li>
+          <li>Intake: we check consent, completeness and similar ideas, and confirm the concept.</li>
+          <li>Feasibility: we test demand with people who are not connected to you, and check technical, operational and legal limits.</li>
+          <li>Competition: who else solves this, at what price, and why someone would switch.</li>
+          <li>Market and economics: the market sized bottom-up, unit economics and a downside case.</li>
+          <li>Business model: how it makes money, who should run it, and the budget to build it.</li>
+          <li>Development and release: the package is built and checked independently, and a person approves publication.</li>
+          <li>Founder selection and launch, with reviews at 30, 60 and 90 days.</li>
         </ol>
         <p style={{ margin: 0, fontSize: 13, color: C.muted }}>Every decision has a named reviewer and a reason you can see. You can ask for reconsideration.</p>
       </section>

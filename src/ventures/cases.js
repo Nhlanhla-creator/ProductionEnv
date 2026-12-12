@@ -1,15 +1,18 @@
 /**
- * BIG Opportunities case register: from an idea or a demand signal to a released venture package.
+ * BIG Opportunities venture studio: from an idea or a demand signal to a released, founder-ready package.
  *
- * Agreed 12 Dec 2026 (playbook v2.0): run cases through named gates before commissioning a bigger platform.
- * - One record per opportunity; the original source stays attached even when submissions are merged.
- * - Each gate releases a defined amount of work. A decision records evidence, reason, owner, next test, deadline
- *   and maximum spend. A hold needs a missing fact, a person and a review date. A decline gives a reason and a way
- *   to resubmit. AI may organise and flag similarities; named reviewers decide.
- * - The opportunity score ranks cases for research time; evidence coverage is reported beside it.
- * - Commercial terms, equity stages and contributor rewards are proposals for testing, subject to legal review.
+ * Agreed 12 Dec 2026 (BIG Opportunities developer brief v1.0, playbook v2.0 and the BIG Ideas brief):
+ * - Nine gates (G0 to G8). The playbook's real-world demand test sits inside G1 Feasibility: desk research cannot
+ *   prove willingness to pay, so external validation tasks stay open until evidence is uploaded.
+ * - Gate outcomes: pass, conditional pass, hold, pivot, stop. A conditional pass names its scope, conditions, owner,
+ *   due date and expiry, and never waives a safety, legal or security blocker. A pivot creates a new revision and
+ *   marks earlier approvals stale. Stop archives without deleting evidence; reopening needs a reason and authority.
+ * - Scoring (the brief's rubric): nine dimensions scored 0 to 10, unknown is blank (not zero), weighted score shown
+ *   only when every required dimension is scored, coverage shown separately, an open critical blocker stops progress.
+ * - No automatic publication, founder appointment or spend beyond the authorised budget. People decide.
+ * - Backend: Firebase. The server enforces gates, budgets and access in the backend round.
  *
- * Sample data only: every case, product and figure below is made up.
+ * Sample data only. The five legacy ventures carry listing-level facts only; their packages stay out of the code.
  */
 import { useStored } from "./ventures";
 
@@ -24,36 +27,57 @@ export const SOURCES = [
 export const sourceLabel = (k) => (SOURCES.find((s) => s[0] === k) || [k, k])[1];
 
 export const GATES = [
-  { n: 0, short: "Intake", owner: "Intake coordinator", need: ["Minimum brief complete", "Consent recorded", "Source recorded", "Duplicate search done", "First rights check"], out: "Register, link related ideas, ask for missing details or reject misuse" },
-  { n: 1, short: "Screening", owner: "Screening analyst", need: ["User named", "Payer named", "Current alternative described", "Reason to change", "Preliminary score"], out: "Shortlist, return for refinement or archive with reasons" },
-  { n: 2, short: "Demand test", owner: "Research lead", need: ["Interviews with unrelated prospects", "Spend records, a priced response or a buyer trial brief", "Competitors checked"], out: "Approve a bounded feasibility study or pause for a named demand test" },
-  { n: 3, short: "Feasibility", owner: "Commercial and technical leads", need: ["Smallest test costed", "Margin and cash needs estimated", "Execution risks named", "Route to market confirmed"], out: "Recommend a venture, an existing SME, a partner route or closure" },
-  { n: 4, short: "Packaging approval", owner: "BIG committee", need: ["Independent demand evidence", "Costed test", "Credible operator profile", "Permission to develop the assets", "Funded work plan (signed sponsor scope or internal budget)", "No blocking rights, safety or regulatory issue", "Reviewers with a financial interest stepped aside"], out: "Approve a funded brief with scope, owner and due date; otherwise defer or decline" },
-  { n: 5, short: "Release review", owner: "Independent reviewer", need: ["Figures reconciled across plan, deck and model", "Prototype tested", "Asset rights inspected", "An unfamiliar operator ran the first task"], out: "Release a versioned package or return a defect list" },
-  { n: 6, short: "Founder award", owner: "Selection panel", need: ["Scored applications", "Practical task", "References", "Conflicts recorded", "Terms negotiated"], out: "Select, reopen or withdraw; release agreed assets after signatures" },
-  { n: 7, short: "Activation", owner: "Founder and adviser", need: ["Receipt confirmed", "First customer test", "Cash plan", "Delivery milestones", "Outstanding approvals"], out: "At 30, 60 and 90 days: continue, change course or stop" },
+  { n: 0, short: "Intake", owner: "Venture owner", need: ["Original idea and concept recorded", "Target users and problem", "Current alternatives", "Duplicate check", "Consent and rights check", "Scope confirmed by the owner"], out: "Owner confirms the concept" },
+  { n: 1, short: "Feasibility", owner: "Research lead", need: ["Demand evidence, including interviews with people unconnected to the contributor", "Technical options", "Operational constraints", "Regulatory and safety risks", "Route chosen: new venture, existing SME, licensing or supplier match"], out: "Mandatory feasibility criteria and blockers reviewed" },
+  { n: 2, short: "Competition", owner: "Analyst", need: ["Local and global competitors", "Substitutes and pricing", "Source-backed competitor matrix", "Differentiation and pivot options"], out: "Positioning accepted" },
+  { n: 3, short: "Market and economics", owner: "Commercial lead", need: ["Segments", "Bottom-up market size", "Pricing and unit economics", "Cash flow, capital and scenarios", "Downside reviewed"], out: "Commercial assumptions and downside reviewed" },
+  { n: 4, short: "Business model", owner: "Venture owner and BIG committee", need: ["Revenue streams and operating model", "Go-to-market and partnerships", "Founder profile", "BIG participation options", "Development scope and budget"], out: "Development scope and spend authorised" },
+  { n: 5, short: "Development", owner: "Developer, then independent QA", need: ["Product requirements", "Prototype", "Financial model", "Documents and pitch", "Package", "Independent QA passed"], out: "Independent QA passes" },
+  { n: 6, short: "Release", owner: "Publisher", need: ["Public and private assets approved", "Preview link", "Manifest complete"], out: "Explicit human approval to publish" },
+  { n: 7, short: "Recruitment", owner: "Selection panel", need: ["Applications with consent", "Screening and interviews", "Conflicts recorded", "Decision"], out: "A person appoints the founder" },
+  { n: 8, short: "Incubation", owner: "Founder and adviser", need: ["Handover", "Milestones", "Agreements", "Growth Suite linked"], out: "Acceptance and a governance rhythm" },
 ];
 
-// Opportunity score: rate 0 to 5, multiply by the weight, divide by five; sums to 100.
-export const CRITERIA = [
-  ["severity", "Problem severity", 15, "How often does the problem occur and what does it cost?"],
-  ["demand", "Demand", 15, "Which customers have confirmed a requirement at a plausible price?"],
-  ["revenue", "Revenue potential", 15, "Who pays, how often, and what margin remains after delivery?"],
-  ["difference", "Differentiation", 10, "Why would a buyer switch from what they use now?"],
-  ["technical", "Technical feasibility", 10, "Can the core promise be shown with accessible technology?"],
-  ["operations", "Operations", 10, "Who can deliver, keep quality and recover from failures?"],
-  ["capital", "Capital access", 10, "Can the pilot and working capital be financed on credible terms?"],
-  ["scale", "Scalability", 10, "What can be repeated without costs growing faster than revenue?"],
-  ["impact", "Impact", 5, "Which local jobs, savings or other benefits can be measured?"],
+// Gate outcomes. Old records used advance, hold, return and decline.
+export const DECISIONS = [
+  ["PASS", "Pass"], ["CONDITIONAL_PASS", "Conditional pass"], ["HOLD", "Hold"], ["PIVOT", "Pivot"], ["STOP", "Stop"],
 ];
+export const decisionLabel = (k) => (DECISIONS.find((d) => d[0] === k) || [k, k])[1];
+
+// Opportunity states shown to people.
+export const STATES = {
+  DRAFT: "Draft", ASSESSING: "Assessing", AWAITING_DECISION: "Awaiting decision", HELD: "On hold", STOPPED: "Stopped",
+  DEVELOPMENT_AUTHORISED: "Development authorised", BUILDING: "Building", QA_FAILED: "QA failed", RELEASE_READY: "Release ready",
+  PUBLISHED: "Published", RECRUITING: "Recruiting", HANDED_OVER: "Handed over", ROUTED: "Routed elsewhere",
+};
+
+// The brief's rubric: score 0 to 10 (0 contradicted, 2 weak, 5 plausible, 8 strong, 10 demonstrated); unknown is blank.
+export const SCALE = [[0, "0: contradicted"], [2, "2: weak"], [5, "5: plausible"], [8, "8: strong"], [10, "10: demonstrated"]];
+export const CRITERIA = [
+  ["demand", "Demand", 15, "Which customers have shown a real requirement at a plausible price?", true],
+  ["technical", "Technical", 10, "Can the core promise be shown with accessible technology?", true],
+  ["opsreg", "Operational and regulatory", 10, "Can it be delivered safely and lawfully, and recover from failures?", true],
+  ["difference", "Differentiation", 15, "Why would a buyer switch from what they use now?", true],
+  ["market", "Market", 15, "How big is the reachable market, sized bottom-up?", true],
+  ["economics", "Economics", 15, "Does contribution stay positive in the downside case?", true],
+  ["scale", "Scalability", 10, "What can be repeated without costs growing faster than revenue?", false],
+  ["capital", "Capital efficiency", 5, "How much cash does it need before it pays its way?", false],
+  ["fit", "BIG fit", 5, "Does it use BIG's network, data or ecosystem?", false],
+];
+const isSet = (v) => v !== undefined && v !== null && v !== "";
 export function scoreCase(c) {
   const r = c.ratings || {};
-  const rated = CRITERIA.filter(([k]) => r[k] !== undefined && r[k] !== null && r[k] !== "");
-  const total = Math.round(CRITERIA.reduce((a, [k, , w]) => a + (Number(r[k] || 0) * w) / 5, 0));
+  const rated = CRITERIA.filter(([k]) => isSet(r[k]));
+  const missing = CRITERIA.filter(([k, , , , req]) => req && !isSet(r[k])).map((x) => x[1]);
+  const weight = rated.reduce((a, [, , w]) => a + w, 0);
+  const total = missing.length ? null : Math.round(rated.reduce((a, [k, , w]) => a + (w * Number(r[k])) / 10, 0));
   const evidenced = CRITERIA.filter(([k]) => (c.evidence?.[k] || "").trim());
-  return { total, rated: rated.length, coverage: Math.round((evidenced.length / CRITERIA.length) * 100), unknown: CRITERIA.filter(([k]) => !rated.find((x) => x[0] === k)).map((x) => x[1]) };
+  return { total, coverage: Math.round(weight), evidence: Math.round((evidenced.length / CRITERIA.length) * 100), missing, unknown: CRITERIA.filter(([k]) => !isSet(r[k])).map((x) => x[1]) };
 }
-export const band = (s) => (s >= 85 ? ["Prioritise review", "good"] : s >= 70 ? ["Feasibility queue", "good"] : s >= 55 ? ["Ask for a targeted revision", "warn"] : s >= 40 ? ["Park for fresh evidence", "warn"] : ["Archive with a reason", "bad"]);
+export const band = (s) => (s === null ? ["No score: required dimensions missing", "warn"] : s >= 75 ? ["Pass candidate", "good"] : s >= 60 ? ["Hold or pivot candidate", "warn"] : ["Stop candidate", "bad"]);
+
+export const CLASSES = [["verified", "Verified"], ["corroborated", "Corroborated"], ["estimated", "Estimated"], ["hypothesis", "Hypothesis"], ["unknown", "Unknown"]];
+export const SEVERITIES = ["Critical", "High", "Medium", "Low"];
 
 export const OUTCOMES = [["venture", "New venture"], ["sme", "Existing SME expansion"], ["licence", "Licensing partnership"], ["supplier", "Supplier match"], ["closed", "Closed"]];
 export const outcomeLabel = (k) => (OUTCOMES.find((o) => o[0] === k) || ["", "Not decided"])[1];
@@ -61,95 +85,103 @@ export const outcomeLabel = (k) => (OUTCOMES.find((o) => o[0] === k) || ["", "No
 // Equity: proposal only (ceiling and stages to be tested, then reviewed by counsel).
 export const EQUITY_STAGES = [["Handover", 5], ["Day 90", 2], ["Month 6", 2], ["Month 12", 1]];
 
-// ---------- Sample cases (made up) ----------
+// ---------- Sample cases ----------
 const d = (n) => { const x = new Date("2026-12-12"); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+const internal = { kind: "internal", who: "BIG internal budget", status: "Approved budget", invoiced: 0, collected: 0 };
+const legacyLog = (gates, note) => gates.map((g) => ({ date: "Before 12 Dec 2026", gate: g, decision: "Legacy: unverified", by: "Migration", reason: note }));
+// The five ventures BIG packaged before the studio existed. Their earlier gate records are marked legacy and unverified:
+// approvals are never invented during migration.
+const LEGACY = [
+  { id: "OPP-0001", title: "BIG Mobility", venture: "mobility", sector: "Transport and logistics", gate: 7, state: "RECRUITING", summary: "Ride service with women drivers, verified passenger profiles and journey assistance; delivery as a second opportunity. Fourways and Dainfern.", gatesDone: [1, 2, 3, 4, 5, 6], note: "Package V9 (concept, plan, operating model, competitor analysis, scenarios, pitch, developer brief, front-end simulation). Live transport for unaccompanied children needs a separate readiness review." },
+  { id: "OPP-0002", title: "StrandIQ", venture: "strandiq", sector: "Consumer and beauty", gate: 7, state: "RECRUITING", summary: "Hair and grooming intelligence for Black women and men: adaptive advice, product commerce and professional services.", gatesDone: [1, 2, 3, 4, 5, 6], note: "Package with founder invitation, concept, business plan, historical feasibility, pitch and MVP." },
+  { id: "OPP-0003", title: "CrownMirror", venture: "crownmirror", sector: "Consumer and beauty", gate: 6, state: "AWAITING_DECISION", summary: "AI styling and commerce for the hair industry: virtual hairstyle, colour and wig discovery with retail, influencer boutiques and services.", gatesDone: [1, 2, 3, 4, 5], note: "Its own stage-gate document records a conditional approval for a demonstration MVP only. Real photo transformation is a separate proof needing consent, provider evaluation and product-fidelity tests.", conditional: { scope: "Demonstration MVP only", conditions: "Customer and merchant interviews, supplier quotes, a real AI benchmark, and privacy and security reviews", owner: "Venture owner", due: d(60), expires: d(90) } },
+  { id: "OPP-0004", title: "Fitness Buddy", venture: "fitnessbuddy", sector: "Health and fitness", gate: 6, state: "AWAITING_DECISION", summary: "Matching adults with exercise partners at two staffed gyms around Fourways and Dainfern, with women-only circles and public meeting points.", gatesDone: [1, 2, 3, 4, 5], note: "Package with listing, concept and feasibility, plan, model, pitch, developer brief and MVP. Demand is unverified." },
+  { id: "OPP-0005", title: "Interior Decor", venture: "interiordecor", sector: "Home and retail", gate: 6, state: "AWAITING_DECISION", summary: "One-room makeovers for Johannesburg households within an all-in budget, combining licensed collections with local products.", gatesDone: [1, 2, 3, 4, 5], note: "Package with listing, concept and feasibility, plan, model, pitch, developer brief and MVP. Demand is unverified." },
+].map((x) => ({
+  ...x, source: "network", contributor: "BIG founder", status: "active", outcome: "venture", legacy: true, revision: 1, ratings: {}, evidence: {},
+  owner: GATES[x.gate].owner, nextTest: x.gate === 7 ? "Panel review of scored applications" : "Re-run the release checks before publishing", due: d(x.gate === 7 ? 60 : 21),
+  maxSpend: 15000, spent: 0, budget: { authorised: 60000, reserved: 0, spent: 0 }, funding: internal,
+  log: legacyLog(x.gatesDone, x.note).concat(x.conditional ? [{ date: "Before 12 Dec 2026", gate: 5, decision: "Conditional pass (from its own document, unverified)", by: "Migration", reason: `${x.conditional.scope}. Conditions: ${x.conditional.conditions}` }] : []),
+  blockers: x.id === "OPP-0001" ? [{ id: "BLK-1", text: "Transport for unaccompanied children: licensing, insurance and safeguarding", severity: "Critical", owner: "Venture owner", mitigation: "Adult riders only until a separate readiness review passes", status: "Open" }] : [],
+  claims: [], assumptions: [], links: [], conflicts: [],
+}));
+
 export const SAMPLE_CASES = [
+  ...LEGACY,
   {
-    id: "OPP-0007", title: "Locally made chute liners for crushing plants", source: "prism", contributor: "Buyer contact (sample mine)", gate: 3, status: "active", outcome: "",
+    id: "OPP-0007", title: "Locally made chute liners for crushing plants", source: "prism", contributor: "Buyer contact (sample mine)", gate: 3, state: "ASSESSING", status: "active", outcome: "venture", revision: 1,
     summary: "Three sample buyers import the same wear-resistant chute liner grade; lead times run 10 to 14 weeks.",
-    ratings: { severity: 4, demand: 4, revenue: 3, difference: 3, technical: 3, operations: 3, capital: 2, scale: 3, impact: 4 }, evidence: { severity: "Downtime log extracts from two buyers", demand: "Buyer defined a sample test and acceptance criteria", technical: "Fabricator quote for one sample set" },
-    owner: "Commercial lead", nextTest: "Cost one sample set and the buyer's acceptance test", due: d(9), maxSpend: 18000, spent: 11500,
+    ratings: { demand: 8, technical: 5, opsreg: 5, difference: 5, market: 5, economics: 2 }, evidence: { demand: "Buyer trial brief and acceptance criteria", technical: "Fabricator quote for one sample set" },
+    owner: "Commercial lead", nextTest: "Cost one sample set and the buyer's acceptance test", due: d(9), maxSpend: 18000, spent: 11500, budget: { authorised: 30000, reserved: 6000, spent: 11500 },
     funding: { kind: "sponsor", who: "Sample mining sponsor", status: "Signed scope", invoiced: 30000, collected: 30000 },
-    log: [
-      { date: d(-40), gate: 0, decision: "Registered", by: "Intake coordinator", reason: "Authorised spend extract from a sample buyer; consent on file" },
-      { date: d(-31), gate: 1, decision: "Shortlisted", by: "Screening analyst", reason: "User, payer and workaround (import with long lead time) clear" },
-      { date: d(-12), gate: 2, decision: "Feasibility approved", by: "Research lead", reason: "Buyer wrote a trial brief; second buyer confirmed the grade" },
+    claims: [
+      { id: "CL-1", text: "Three buyers import the same liner grade", cls: "verified", source: "Authorised spend extract from BIG Prism", publisher: "Sample buyers", date: d(-40), independent: true },
+      { id: "CL-2", text: "A local fabricator can make the grade at a lower landed cost", cls: "estimated", source: "Fabricator quote", publisher: "Sample fabricator", date: d(-20), independent: false },
+      { id: "CL-3", text: "Buyers will pay a 5% premium for a 4-week lead time", cls: "hypothesis", source: "", publisher: "", date: "", independent: false },
     ],
+    assumptions: [{ key: "Sample set cost", unit: "R", base: 42000, down: 52000, up: 38000, source: "Fabricator quote", owner: "Commercial lead", status: "Draft" }, { key: "Liner sets a year per buyer", unit: "sets", base: 6, down: 4, up: 8, source: "Spend extract", owner: "Analyst", status: "Approved" }],
+    blockers: [], log: [
+      { date: d(-40), gate: 0, decision: "Pass", by: "Venture owner", reason: "Authorised spend extract; consent on file" },
+      { date: d(-25), gate: 1, decision: "Pass", by: "Research lead", reason: "Buyer wrote a trial brief; second buyer confirmed the grade. Route: new venture (no local SME has the capacity)" },
+      { date: d(-12), gate: 2, decision: "Pass", by: "Analyst", reason: "No local maker of this grade; two importers" },
+    ],
+    jobs: [{ id: "J-31", task: "Market sizing: liner demand at 12 mines", gate: 3, status: "RUNNING", cost: 180, cap: 600, retries: 0 }, { id: "J-30", task: "Competitor matrix", gate: 2, status: "SUCCEEDED", cost: 240, cap: 400, retries: 1 }],
     links: ["OPP-0011"], conflicts: [],
   },
   {
-    id: "OPP-0009", title: "After-school ride sharing for working parents", source: "idea", contributor: "Registered innovator (sample)", gate: 2, status: "hold", outcome: "",
+    id: "OPP-0009", title: "After-school ride sharing for working parents", source: "idea", contributor: "Registered innovator (sample)", gate: 1, state: "HELD", status: "hold", outcome: "", revision: 1,
     summary: "Parents in one suburb share school runs informally on messaging groups.",
-    ratings: { severity: 4, demand: 2, revenue: 3, difference: 3, technical: 4, operations: 2, capital: 3, scale: 3, impact: 3 }, evidence: { severity: "Six parent interviews" },
-    owner: "Research lead", nextTest: "Ten interviews with parents unrelated to the contributor", due: d(14), maxSpend: 6000, spent: 2400,
-    hold: { fact: "Will parents pay a monthly fee rather than per ride?", who: "Research lead", review: d(14) },
-    funding: { kind: "internal", who: "BIG internal budget", status: "Approved budget", invoiced: 0, collected: 0 },
-    log: [
-      { date: d(-30), gate: 0, decision: "Registered", by: "Intake coordinator", reason: "Submitted through BIG Ideas; contributor wants credit and an operating role" },
-      { date: d(-20), gate: 1, decision: "Shortlisted", by: "Screening analyst", reason: "Clear user and payer" },
-      { date: d(-4), gate: 2, decision: "Hold", by: "Research lead", reason: "All interviews so far came from the contributor's own network" },
-    ],
-    links: [], conflicts: [], contributorPrefs: { credit: true, reward: true, role: true },
+    ratings: { demand: 2, technical: 8, opsreg: 2 }, evidence: { demand: "Six parent interviews, all from the contributor's network" },
+    owner: "Research lead", nextTest: "Ten interviews with parents unrelated to the contributor", due: d(14), maxSpend: 6000, spent: 2400, budget: { authorised: 8000, reserved: 0, spent: 2400 },
+    hold: { fact: "Will parents pay a monthly fee rather than per ride?", who: "Research lead", review: d(14) }, funding: internal,
+    claims: [{ id: "CL-4", text: "Parents would pay a monthly fee", cls: "hypothesis", source: "", publisher: "", date: "", independent: false }],
+    assumptions: [], blockers: [{ id: "BLK-2", text: "Child transport safeguarding", severity: "Critical", owner: "Research lead", mitigation: "Overlaps BIG Mobility; decide whether to link the cases", status: "Open" }],
+    log: [{ date: d(-30), gate: 0, decision: "Pass", by: "Venture owner", reason: "Submitted through BIG Ideas; contributor wants credit and an operating role" }, { date: d(-4), gate: 1, decision: "Hold", by: "Research lead", reason: "All interviews so far came from the contributor's own network" }],
+    jobs: [{ id: "J-28", task: "Desk research: school transport rules", gate: 1, status: "WAITING_INPUT", cost: 90, cap: 300, retries: 0 }],
+    links: ["OPP-0001"], conflicts: [], contributorPrefs: { credit: true, reward: true, role: true },
   },
   {
-    id: "OPP-0011", title: "Imported conveyor belt splicing kits", source: "trade", contributor: "BIG analyst", gate: 1, status: "active", outcome: "",
-    summary: "High import value for one kit grade; local capacity unclear.",
-    ratings: { severity: 3, demand: 2, revenue: 3, difference: 2, technical: 3, operations: 3, capital: 3, scale: 3, impact: 3 }, evidence: {},
-    owner: "Screening analyst", nextTest: "Check whether a local SME already makes this grade", due: d(5), maxSpend: 3000, spent: 600,
-    funding: { kind: "internal", who: "BIG internal budget", status: "Approved budget", invoiced: 0, collected: 0 },
-    log: [{ date: d(-8), gate: 0, decision: "Registered", by: "Intake coordinator", reason: "From the localisation matrix; linked to OPP-0007 (same buyers)" }],
+    id: "OPP-0011", title: "Imported conveyor belt splicing kits", source: "trade", contributor: "BIG analyst", gate: 1, state: "ASSESSING", status: "active", outcome: "", revision: 1,
+    summary: "High import value for one kit grade; local capacity unclear.", ratings: {}, evidence: {},
+    owner: "Research lead", nextTest: "Check whether a local SME already makes this grade", due: d(5), maxSpend: 3000, spent: 600, budget: { authorised: 3000, reserved: 0, spent: 600 }, funding: internal,
+    claims: [], assumptions: [], blockers: [], log: [{ date: d(-8), gate: 0, decision: "Pass", by: "Venture owner", reason: "From the localisation matrix; linked to OPP-0007 (same buyers)" }],
+    jobs: [{ id: "J-29", task: "Desk research: local splicing kit makers", gate: 1, status: "FAILED", cost: 40, cap: 300, retries: 2, error: "Source site refused access" }],
     links: ["OPP-0007"], conflicts: [],
   },
   {
-    id: "OPP-0004", title: "Hair-care guidance for textured hair", source: "network", contributor: "BIG founder", gate: 6, status: "active", outcome: "venture", venture: "strandiq",
-    summary: "Listed as StrandIQ. Founder applications open.",
-    ratings: { severity: 4, demand: 3, revenue: 4, difference: 4, technical: 4, operations: 3, capital: 3, scale: 4, impact: 3 }, evidence: { severity: "Consumer interviews", demand: "Survey with price question", revenue: "Model with retailer commission", technical: "Interactive concept" },
-    owner: "Selection panel", nextTest: "Panel review of scored applications", due: d(110), maxSpend: 15000, spent: 41000,
-    funding: { kind: "internal", who: "BIG internal budget", status: "Approved budget", invoiced: 0, collected: 0 },
-    log: [{ date: d(-120), gate: 4, decision: "Package approved", by: "BIG committee", reason: "Scientific validation listed as the first test" }, { date: d(-30), gate: 5, decision: "Released V0.4", by: "Independent reviewer", reason: "Two defects fixed; outsider walkthrough recorded" }],
+    id: "OPP-0006", title: "Second-hand school uniform exchange", source: "idea", contributor: "Anonymous", gate: 1, state: "STOPPED", status: "declined", outcome: "closed", revision: 1,
+    summary: "Swap and resale of uniforms between parents.", ratings: { demand: 2, technical: 8, opsreg: 8, difference: 2, market: 2, economics: 0 }, evidence: {},
+    owner: "Research lead", nextTest: "", due: "", maxSpend: 0, spent: 900, budget: { authorised: 1000, reserved: 0, spent: 900 }, funding: internal,
+    decline: { reason: "Payer unclear and contribution negative after collection costs", resubmit: "Resubmit with a school or retailer willing to pay for the service" },
+    claims: [], assumptions: [], blockers: [], jobs: [],
+    log: [{ date: d(-25), gate: 0, decision: "Pass", by: "Venture owner", reason: "Anonymous submission" }, { date: d(-15), gate: 1, decision: "Stop", by: "Research lead", reason: "Payer unclear; contribution negative" }],
     links: [], conflicts: [],
   },
-  {
-    id: "OPP-0003", title: "Women-led ride service with verified passengers", source: "network", contributor: "BIG founder", gate: 6, status: "active", outcome: "venture", venture: "mobility",
-    summary: "Listed as BIG Mobility. Founder applications open.",
-    ratings: { severity: 5, demand: 3, revenue: 3, difference: 4, technical: 4, operations: 2, capital: 2, scale: 3, impact: 4 }, evidence: { severity: "Parent interviews", technical: "Front-end simulation" },
-    owner: "Selection panel", nextTest: "Practical task for shortlisted founders", due: d(78), maxSpend: 15000, spent: 52000,
-    funding: { kind: "internal", who: "BIG internal budget", status: "Approved budget", invoiced: 0, collected: 0 },
-    log: [{ date: d(-90), gate: 4, decision: "Package approved", by: "BIG committee", reason: "Live trips excluded until licensing, insurance and safeguarding are cleared" }, { date: d(-20), gate: 5, decision: "Released V5", by: "Independent reviewer", reason: "Plan, deck and model reconciled" }],
-    links: [], conflicts: [],
-  },
-  {
-    id: "OPP-0005", title: "Second-hand school uniform exchange", source: "idea", contributor: "Anonymous (IDEA-2026-0012)", gate: 1, status: "declined", outcome: "closed",
-    summary: "Swap and resale of uniforms between parents.",
-    ratings: { severity: 2, demand: 2, revenue: 1, difference: 1, technical: 4, operations: 2, capital: 3, scale: 2, impact: 3 }, evidence: {},
-    owner: "Screening analyst", nextTest: "", due: "", maxSpend: 0, spent: 900,
-    decline: { reason: "Payer unclear and margin too thin after collection costs", resubmit: "Resubmit with a school or retailer willing to pay for the service" },
-    funding: { kind: "internal", who: "BIG internal budget", status: "Approved budget", invoiced: 0, collected: 0 },
-    log: [{ date: d(-25), gate: 0, decision: "Registered", by: "Intake coordinator", reason: "Anonymous submission" }, { date: d(-15), gate: 1, decision: "Archived", by: "Screening analyst", reason: "Score 41: payer unclear" }],
-    links: [], conflicts: [],
-  },
+  ...[["OPP-0015", "Uptime as a service for SME contractors", "Sensors and AI that warn SME contractors before a machine fails."], ["OPP-0016", "Plant share", "A rental marketplace for idle yellow plant, with telematics."], ["OPP-0017", "Artisan earn-while-you-learn", "Apprentices placed with SME employers, funded through SETA learnerships."]].map(([id, title, summary]) => ({
+    id, title, summary, source: "network", contributor: "BIG team", gate: 0, state: "DRAFT", status: "active", outcome: "", revision: 1, ratings: {}, evidence: {}, owner: "Venture owner", nextTest: "Confirm the concept and the scope", due: d(30), maxSpend: 2000, spent: 0, budget: { authorised: 2000, reserved: 0, spent: 0 }, funding: internal, claims: [], assumptions: [], blockers: [], jobs: [], log: [], links: [], conflicts: [],
+  })),
 ];
 SAMPLE_CASES.push(
   {
-    id: "OPP-0013", title: "Surplus tomato processing for small farmers", source: "idea", route: "search", ideaRef: "BI-K7Q2MX", contributor: "Thandi M. (registered)", gate: 2, status: "active", outcome: "",
+    id: "OPP-0013", title: "Surplus tomato processing for small farmers", source: "idea", route: "search", ideaRef: "BI-K7Q2MX", contributor: "Thandi M. (registered)", gate: 1, state: "ASSESSING", status: "active", outcome: "", revision: 1,
     summary: "Shared drying and sauce kitchen for small farmers' summer surplus.",
-    ratings: { severity: 4, demand: 3, revenue: 3, difference: 3, technical: 4, operations: 3, capital: 3, scale: 3, impact: 4 }, evidence: { severity: "Count from eight farmers" },
+    ratings: { demand: 5, technical: 8, opsreg: 5 }, evidence: { demand: "Count from eight farmers" }, claims: [], assumptions: [], blockers: [], jobs: [], budget: { authorised: 6000, reserved: 0, spent: 1800 },
     owner: "Research lead", nextTest: "Interview ten farmers outside the contributor's network", due: d(10), maxSpend: 6000, spent: 1800,
     funding: { kind: "internal", who: "BIG internal budget", status: "Approved budget", invoiced: 0, collected: 0 },
-    log: [{ date: d(-18), gate: 0, decision: "Registered", by: "Intake coordinator", reason: "From BI-K7Q2MX; consent and authority recorded; match mandate given" }, { date: d(-6), gate: 1, decision: "Advanced to gate 2", by: "Screening analyst", reason: "Clear user and payer" }],
+    log: [{ date: d(-18), gate: 0, decision: "Pass", by: "Venture owner", reason: "From BI-K7Q2MX; consent and authority recorded; match mandate given" }, { date: d(-6), gate: 1, decision: "Pass", by: "Venture owner", reason: "Concept confirmed; clear user and payer" }],
     links: [], conflicts: [], contributorPrefs: { reward: true }, terms: { documented: false, comp: "involved", status: "Requested" }, contributions: [{ who: "Thandi M.", share: "Sole originator (stake and adviser role)", date: d(-20) }],
   },
   {
-    id: "OPP-0014", title: "Mobile hose repair for small mines", source: "idea", route: "run", ideaRef: "BI-R4T9PA", contributor: "Registered founder (BI-R4T9PA)", gate: 1, status: "active", outcome: "",
+    id: "OPP-0014", title: "Mobile hose repair for small mines", source: "idea", route: "run", ideaRef: "BI-R4T9PA", contributor: "Registered founder (BI-R4T9PA)", gate: 1, state: "AWAITING_DECISION", status: "active", outcome: "", revision: 1,
     summary: "Van-based hose crimping and testing; the contributor will run it.",
-    ratings: { severity: 4, demand: 3, revenue: 3, difference: 3, technical: 4, operations: 3, capital: 3, scale: 2, impact: 3 }, evidence: { demand: "Two planners' current prices" },
+    ratings: { demand: 5, technical: 8 }, evidence: { demand: "Two planners' current prices" }, claims: [], assumptions: [], blockers: [], jobs: [], budget: { authorised: 3000, reserved: 0, spent: 900 },
     owner: "Screening analyst", nextTest: "Contributor to accept or decline the feasibility quote", due: d(5), maxSpend: 3000, spent: 900,
     funding: { kind: "internal", who: "BIG internal budget", status: "Approved budget", invoiced: 0, collected: 0 },
-    log: [{ date: d(-7), gate: 0, decision: "Registered", by: "Intake coordinator", reason: "Founder-led: role reserved for the contributor" }],
+    log: [{ date: d(-7), gate: 0, decision: "Pass", by: "Venture owner", reason: "Founder-led: role reserved for the contributor" }],
     links: [], conflicts: [], proposal: { deliverables: "Feasibility study and funding readiness pack", price: 18000, sponsor: 6000, status: "quoted" },
   },
 );
-export const useCases = () => useStored(() => "bigOpps:cases", SAMPLE_CASES);
+export const useCases = () => useStored(() => "bigOpps:cases:v2", SAMPLE_CASES);
 
 // ---------- Localisation matrix (sample figures) ----------
 // Rand millions, five-year averages. Attractiveness and ease 0 to 10. Funding: alignment with a known funding programme.
