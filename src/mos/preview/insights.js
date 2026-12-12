@@ -49,12 +49,6 @@ export const INSIGHTS = {
     complications: ["Most evidence is V0 or V1, so funders will discount it until verified.", "The same issue, one customer, blocks both term debt and equity."],
     recommendations: ["Close the two disputed invoices to open invoice discounting and bring debtors days down.", "Make the second customer the lead priority: it lifts debt and equity together.", "Scope V2 verification of governance before approaching equity investors."],
   },
-  "/mos/documents": {
-    headline: "20 documents in one vault: 3 waiting to be checked would add 1.5 BIG Score points; 5 need attention.",
-    observations: ["The tax compliance status came in from the profile and the funding application: it is stored once, with three versions.", "The customer reference from Inyanga Coal was confirmed with the issuer and added 0.8 points.", "The BIG Score is 65.9, up 0.6 since 30 November from checked evidence only."],
-    complications: ["The COIDA letter expired on 30 November: it cost 0.6 points and blocks the Pit 6 bid and the Nkangala tender.", "The bank rating letter is missing and the Pit 6 bid closes on 18 December.", "The business plan's 2027 revenue does not match the Commercial forecast."],
-    recommendations: ["Renew the COIDA letter this week.", "Ask the bank for the rating letter today.", "Update the business plan before the next funding application."],
-  },
   "/mos/passport": {
     headline: "Nearly ready for corporates and other SMEs; government tenders need three more documents.",
     observations: ["Corporate: registration, tax and B-BBEE are source-verified (V2); ISO systems are missing for majors.", "SMEs on BIG: a 4.3 of 5 supplier rating from 11 jobs, but we pay our own suppliers late.", "Government: CSD, tax PIN and a Level 3 certificate are in place."],

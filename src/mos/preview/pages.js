@@ -38,7 +38,6 @@ import { FundabilityPage, PassportPage } from "./readiness";
 import { ComViewChips, ComShow, CommercialForecast, CommercialPlan } from "./commercialMos";
 import { SupplyViewChips } from "./supply";
 import { FnShow } from "./fnView";
-import { DocumentsPage } from "./vault";
 import { DowntimeRegister, ContractCases, ProductionDemand, EngineeringCapacity, MaintenanceWindows, ConstructionWork, PlantRun } from "./opsMos";
 import { KpiTrace, DailyRapRoom, Reconciliation, AsAtReplay, ActionAcrossMeetings } from "./acceptance";
 import { HaulageReplay, HaulageRecon } from "./haulage";
@@ -703,7 +702,6 @@ export const PAGES = {
   "/mos/health": (props) => <Overview {...props} initial="health" />,
   "/mos/fundability": FundabilityPage,
   "/mos/passport": PassportPage,
-  "/mos/documents": DocumentsPage,
   "/mos/risk": RiskPage,
   "/mos/forecast": ForecastPage,
   "/mos/plan": PlanPage,

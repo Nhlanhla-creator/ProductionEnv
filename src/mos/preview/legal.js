@@ -58,7 +58,7 @@ const REQUESTS = [
   ["LR-14", "Can we subcontract part of the Sable trial?", "Commercial manager", "Mokoena Attorneys", "counsel", "4 Dec", "4 Dec", "Counsel to reply with written advice", "9 Dec"],
   ["LR-15", "Review the Sable contract variation (second crew)", "Commercial manager", "Mokoena Attorneys", "counsel", "8 Dec", "10 Dec: questions back", "We answer counsel's two questions", "15 Dec"],
   ["LR-16", "Customer's request for consent to cession (invoice discounting)", "Financial manager", "Company secretary", "us", "10 Dec", "–", "Draft the consent request to Inyanga", "16 Dec"],
-  ["LR-12", "Employment contract template for fixed-term operators", "HR manager", "Mokoena Attorneys", "done", "20 Nov", "2 Dec: template received", "Closed: template in the document vault", "–"],
+  ["LR-12", "Employment contract template for fixed-term operators", "HR manager", "Mokoena Attorneys", "done", "20 Nov", "2 Dec: template received", "Closed: template in My Documents", "–"],
 ];
 export function LegalRequests() {
   const [reqs, setReqs] = useSession("legal:requests", () => REQUESTS.map(([ref, q, from, withWhom, wait, sent, heard, next, due]) => ({ ref, q, from, withWhom, wait, sent, heard, next, due })));

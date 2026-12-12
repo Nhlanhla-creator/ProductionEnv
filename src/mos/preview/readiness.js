@@ -8,6 +8,13 @@ import { CircleCheck, CircleDashed, CircleX, ArrowRight, Landmark, Truck, FileTe
 import { T, Card, Pill, Banner, ModuleTag, PALETTE as P, tint, th, td, ScoreRing } from "./ui";
 import { moduleById } from "./data";
 import { useSession } from "./setupEdit";
+import { useNavigate } from "react-router-dom";
+
+// Documents live in My Documents (main menu), not in the MOS. Evidence links there.
+function OpenMyDocuments({ label = "Open My Documents" }) {
+  const navigate = useNavigate();
+  return <button type="button" onClick={() => navigate("/my-documents")} style={{ display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}><FileText size={13} aria-hidden="true" />{label}</button>;
+}
 import { partnerRule, RULE_LABEL, PartnerGuidance, PartnerRoute, usePartnerCover } from "./partner";
 
 const MARK = { met: [CircleCheck, T.good, "Met"], partly: [CircleDashed, T.warn, "Partly"], no: [CircleX, T.bad, "Not met"] };
@@ -87,7 +94,7 @@ export const CASES = [
 
 // Evidence behind the assessments, filled in from the Universal Profile and Documents. [evidence, from, state, used for]
 const FUND_EVIDENCE = [
-  ["Audited financial statements FY2026", "Documents, checked 5 Dec", "Checked", "Term debt, DFI, equity"],
+  ["Audited financial statements FY2026", "My Documents, checked 5 Dec", "Checked", "Term debt, DFI, equity"],
   ["Management accounts to November", "Universal Profile: books up to date", "Uploaded, not checked", "Term debt, asset finance"],
   ["Debtors ledger and customer contract", "Accounting system, synced daily", "Checked", "Invoice discounting"],
   ["Asset register and service history", "Setup: assets", "Checked", "Asset finance"],
@@ -111,6 +118,7 @@ function FundabilityEvidence() {
       </div>
       <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
         <button onClick={() => { setRows(rows.map((x) => (x[1].startsWith("Universal Profile") && x[2] === "Uploaded, not checked" ? [x[0], x[1], "Checked", x[3]] : x))); setMsg("Refreshed from the Universal Profile: November management accounts now checked."); }} style={btnS}>Refresh from the profile</button>
+        <OpenMyDocuments />
         {msg && <span role="status" style={{ fontSize: 12, color: T.good, fontWeight: 600 }}>{msg}</span>}
       </div>
     </Card>
@@ -359,7 +367,7 @@ const TENDER = {
   doc: "NDM-2027-04 tender document, 46 pages",
   // [goal, points, our evidence, status: met | pending | no]
   goals: [
-    ["At least 51% black-owned", 10, "B-BBEE certificate: checked in the vault", "met"],
+    ["At least 51% black-owned", 10, "B-BBEE certificate: checked in My Documents", "met"],
     ["At least 30% women-owned", 4, "Share register shows 18% women ownership", "no"],
     ["Exempted micro or qualifying small enterprise", 3, "Turnover above R50m, so not an EME or QSE", "no"],
     ["Business located in the Nkangala district", 3, "Proof of address uploaded, not yet checked", "pending"],
@@ -455,11 +463,11 @@ function GapList({ rows, color, partnerRoute }) {
 
 // Where each requirement fills in from: the Universal Profile, Documents or BIG Marketplace ratings.
 const SOURCE_OF = (name) => (/CIPC|CSD|Tax|B-BBEE|COIDA|CIDB|rates and taxes|registration and bank|Registration and bank/i.test(name) ? "Universal Profile: legal and compliance"
-  : /Bank confirmation|Audited|insurance/i.test(name) ? "Universal Profile: financial overview, with the file in Documents"
-  : /ISO|Safety file|Environmental|ESG|POPIA|Anti-bribery|code of conduct|bidding documents/i.test(name) ? "Documents (policies and certificates)"
+  : /Bank confirmation|Audited|insurance/i.test(name) ? "Universal Profile: financial overview, with the file in My Documents"
+  : /ISO|Safety file|Environmental|ESG|POPIA|Anti-bribery|code of conduct|bidding documents/i.test(name) ? "My Documents (policies and certificates)"
   : /BIG Score|On-time|Quality and rework|Pays its own|Responds/i.test(name) ? "BIG Marketplace ratings"
   : /Profile complete/i.test(name) ? "Universal Profile: products and services"
-  : /reference|Past public/i.test(name) ? "Documents (reference letters)" : "Entered here");
+  : /reference|Past public/i.test(name) ? "My Documents (reference letters)" : "Entered here");
 function RequirementTable({ rows, color, mod }) {
   const groups = [...new Set(rows.map((r) => r[1]))];
   return (
@@ -551,7 +559,8 @@ export function PassportPage({ mod }) {
         </button>
         {showAll && <Card title={`What ${A.name.toLowerCase()} check`} aside="Evidence from V0 (self-declared) to V4 (performance-backed)"><RequirementTable rows={rows} color={A.color} mod={mod} /></Card>}
       </div>
-      <div style={{ fontSize: 12, color: T.muted }}>{aud === "sme" ? "The supplier rating comes from completed jobs on BIG Marketplace: 11 jobs in the last 12 months." : aud === "gov" ? "The general readiness score and a tender's preference points are separate results." : "Profiles are starting points. A specific buyer's pack or onboarding form can add, drop or tighten requirements."} Evidence lives once in the document vault and is reused across profiles.</div>
+      <div style={{ fontSize: 12, color: T.muted }}>{aud === "sme" ? "The supplier rating comes from completed jobs on BIG Marketplace: 11 jobs in the last 12 months." : aud === "gov" ? "The general readiness score and a tender's preference points are separate results." : "Profiles are starting points. A specific buyer's pack or onboarding form can add, drop or tighten requirements."} Evidence lives once in My Documents and is reused across profiles.</div>
+      <div style={{ marginTop: 6 }}><OpenMyDocuments label="Upload or update in My Documents" /></div>
     </div>
   );
 }
