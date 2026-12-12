@@ -13,11 +13,12 @@
 import React, { useState } from "react";
 import { useFnView, shows, FnViewChips } from "./fnView";
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
-import { Megaphone, Inbox, CalendarRange, ShieldAlert, Check, Undo2, XCircle, ArrowRight, Sparkles } from "lucide-react";
+import { Megaphone, Inbox, CalendarRange, ShieldAlert, Check, Undo2, XCircle, ArrowRight, Sparkles, Plus } from "lucide-react";
 import { T, Card, Pill, StatCard, Banner, PALETTE as P, th, td, tint } from "./ui";
 import { PIPELINE, PipelineSection } from "./pipeline";
 import { BidsAndContracts } from "./commercial";
 import { ContractCases } from "./opsMos";
+import { EditableCard, useSession, fld } from "./setupEdit";
 
 // ─── The view chips ───────────────────────────────────────────────────────────
 export const COM_VIEWS = [
@@ -181,11 +182,30 @@ const CALENDAR = [
 ];
 const VIEW_LABEL = { marketing: "Marketing", sales: "Sales and bids", accounts: "Accounts and contracts" };
 
+// What we sell, as captured under Products and services in the Universal Profile.
+const OFFERINGS = [
+  { what: "Load and haul (coal and overburden)", who: "Coal miners", where: "Mpumalanga, Limpopo", cap: "14 haul trucks, 4 excavators", src: "Universal Profile" },
+  { what: "Drill and blast", who: "Coal miners, quarries", where: "Mpumalanga", cap: "3 drill rigs", src: "Universal Profile" },
+  { what: "Bulk earthworks and haul roads", who: "Mines, civil contractors", where: "Mpumalanga", cap: "Dozers and graders", src: "Universal Profile" },
+  { what: "Plant hire with operators", who: "Mines, contractors", where: "Mpumalanga", cap: "Idle machines between contracts", src: "Universal Profile" },
+];
+function WhatWeSell() {
+  const [rows, setRows] = useSession("commercial:offerings", OFFERINGS);
+  return (
+    <EditableCard title="What we sell" aside="Offerings, who buys them, where and with what capacity" label="offering"
+      cols={[{ key: "what", label: "Offering", width: 200 }, { key: "who", label: "Industries served" }, { key: "where", label: "Coverage" }, { key: "cap", label: "Capacity" }, { key: "src", label: "From", options: ["Universal Profile", "Refined here"] }]}
+      rows={rows} setRows={(rs) => setRows(rs.map((r, i) => (rows[i] && JSON.stringify({ ...rows[i], src: 0 }) !== JSON.stringify({ ...r, src: 0 }) ? { ...r, src: "Refined here" } : r)))} blank={{ what: "", who: "", where: "", cap: "", src: "Refined here" }}
+      render={{ src: (v) => <Pill color={v === "Universal Profile" ? T.good : P.copper} bg={v === "Universal Profile" ? T.goodSoft : "#F6EDE6"}>{v}</Pill> }}
+      note="Filled from Products and services in the Universal Profile, which is also what matching uses. Refine the wording here for plans and bids; update the profile too if buyers should see the change." />
+  );
+}
+
 export function CommercialPlan() {
   const [view] = useComView();
   const rows = COMMITMENTS.filter((c) => shows(view, c[0]));
   return (
     <div style={{ display: "grid", gap: 16 }}>
+      {shows(view, "marketing", "sales") && <WhatWeSell />}
       <Card title="Commercial commitments" aside={`${rows.length} commitments, each with an owner, a date and where it comes from`}>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -228,7 +248,8 @@ const LEADS = [
 const LEAD_TONE = { New: [P.petrol, "#E3F0F4"], Accepted: [T.good, T.goodSoft], Converted: [T.good, T.goodSoft], Returned: [T.warn, T.warnSoft], Disqualified: ["#757575", "#EEEEEE"] };
 
 function LeadHandoff() {
-  const [leads, setLeads] = useState(LEADS);
+  const [leads, setLeads] = useSession("commercial:leads", LEADS);
+  const [f, setF] = useState(null);
   const set = (id, status, reason = "", opp = "") => setLeads(leads.map((l) => (l[0] === id ? [...l.slice(0, 6), status, reason, opp] : l)));
   const converted = leads.filter((l) => l[6] === "Converted").length;
   const unknown = leads.filter((l) => l[2] === "Unknown").length;
@@ -258,6 +279,15 @@ function LeadHandoff() {
           ); })}</tbody>
         </table>
       </div>
+      <div style={{ marginTop: 10 }}>{f ? (
+        <form onSubmit={(e) => { e.preventDefault(); if (f.company.trim() && f.need.trim()) { setLeads([...leads, [`L-${36 + leads.length - LEADS.length}`, "Today", f.source, f.campaign || "–", f.company.trim(), f.need.trim(), "New", "", ""]]); setF(null); } }} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 6, background: T.cream, borderRadius: 10, padding: 10 }}>
+          <input aria-label="Company" placeholder="Company" value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} style={fld} />
+          <input aria-label="What they need" placeholder="What they need" value={f.need} onChange={(e) => setF({ ...f, need: e.target.value })} style={fld} />
+          <select aria-label="Source" value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })} style={fld}>{["Website enquiry", "BIG Marketplace match", "Referral", "LinkedIn", "Event", "Phone call", "Unknown"].map((x) => <option key={x}>{x}</option>)}</select>
+          <input aria-label="Campaign" placeholder="Campaign (if any)" value={f.campaign} onChange={(e) => setF({ ...f, campaign: e.target.value })} style={fld} />
+          <span style={{ display: "flex", gap: 6 }}><button type="submit" style={{ ...btn, background: T.shale, color: "#fff" }}>Add</button><button type="button" onClick={() => setF(null)} style={btn}>Cancel</button></span>
+        </form>
+      ) : <button onClick={() => setF({ company: "", need: "", source: "Website enquiry", campaign: "" })} style={btn}><Plus size={13} aria-hidden="true" /> Log a lead</button>}</div>
       <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Cost per qualified lead shows only once Finance posts campaign spend that matches the lead dates. December spend is not posted yet.</div>
     </Card>
   );
@@ -281,37 +311,24 @@ const CAMPAIGNS = [
 
 function MarketingAssets({ go }) {
   const [tasks, setTasks] = useState({});
+  const [assets, setAssets] = useSession("commercial:assets", () => ASSETS.map(([asset, aud, owner, ver, st, review, crit, chk]) => ({ asset, aud, owner, ver, st, review, crit, chk })));
+  const [camps, setCamps] = useSession("commercial:campaigns", () => CAMPAIGNS.map(([c, when, budget, done, leads, st]) => ({ c, when, budget, done, leads, st })));
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <Card title="Approved materials" aside="Each asset has an owner, a version and a review date. An expired or missing asset becomes a task.">
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 900 }}>
-            <thead><tr>{["Asset", "Audience", "Owner and version", "Status", "BIG Score link", "Next step"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-            <tbody>{ASSETS.map((a) => { const [fg, bg] = ASSET_TONE[a[4]]; const gap = a[4] !== "Current"; return (
-              <tr key={a[0]}>
-                <td style={{ ...td, color: T.ink, fontWeight: 700 }}>{a[0]}</td>
-                <td style={td}>{a[1]}</td>
-                <td style={{ ...td, fontSize: 12 }}>{a[2]}<div style={{ color: T.muted }}>{a[3]}</div></td>
-                <td style={td}><Pill color={fg} bg={bg}>{a[4]}</Pill><div style={{ fontSize: 11, color: T.muted, marginTop: 3 }}>Review: {a[5]}</div></td>
-                <td style={{ ...td, fontSize: 12 }}>{a[6]}<div style={{ color: a[7] === "Checked" || a[7].startsWith("Confirmed") ? T.good : T.warn, fontWeight: 600 }}>{a[7]}</div></td>
-                <td style={td}>{!gap ? <span style={{ fontSize: 12, color: T.muted }}>Nothing due</span> : tasks[a[0]] ? <Pill color={T.good} bg={T.goodSoft}>Task created</Pill> : (
-                  <span style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                    <button style={btn} onClick={() => setTasks({ ...tasks, [a[0]]: true })}>Create task</button>
-                    {a[4] === "Missing" && <button style={{ ...btn, borderColor: P.copper, color: P.copper }} onClick={() => go && go("/growth/improve-big-score")}><Sparkles size={13} aria-hidden="true" /> Get it done: First Impressions</button>}
-                  </span>
-                )}</td>
-              </tr>
-            ); })}</tbody>
-          </table>
-        </div>
-        <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>A brochure or website can support a BIG Score criterion once it is checked. It does not prove the claims written in it. Only checked evidence moves the score.</div>
-      </Card>
-      <Card title="Campaigns" aside="Spend comes from Finance; leads from the lead list above">
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr>{["Campaign", "When", "Budget", "Delivered", "Leads", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{CAMPAIGNS.map((c) => <tr key={c[0]}>{c.map((x, j) => <td key={j} style={{ ...td, color: j === 0 ? T.ink : T.body, fontWeight: j === 0 ? 700 : 400 }}>{j === 5 ? <Pill>{x}</Pill> : x}</td>)}</tr>)}</tbody>
-        </table>
-      </Card>
+      <EditableCard title="Approved materials" aside="Each asset has an owner, a version and a review date. An expired or missing asset becomes a task." label="asset"
+        cols={[{ key: "asset", label: "Asset", width: 190 }, { key: "aud", label: "Audience" }, { key: "owner", label: "Owner" }, { key: "ver", label: "Version" }, { key: "st", label: "Status", options: ["Current", "Review due", "Expired", "Missing"] }, { key: "review", label: "Review" }, { key: "crit", label: "BIG Score link", width: 170 }, { key: "chk", label: "Checked", options: ["Checked", "Uploaded, not checked", "Confirmed with the issuer", "Needs client permission", "–"] }]}
+        rows={assets} setRows={setAssets} blank={{ asset: "", aud: "", owner: "", ver: "", st: "Missing", review: "", crit: "Legitimacy: company profile", chk: "–" }}
+        render={{ st: (v) => <Pill color={(ASSET_TONE[v] || ASSET_TONE.Missing)[0]} bg={(ASSET_TONE[v] || ASSET_TONE.Missing)[1]}>{v}</Pill>, chk: (v) => <span style={{ fontSize: 12, color: v === "Checked" || v.startsWith("Confirmed") ? T.good : T.warn, fontWeight: 600 }}>{v}</span> }}
+        action={{ label: "Next step", render: (a) => (a.st === "Current" ? <span style={{ fontSize: 12, color: T.muted }}>Nothing due</span> : tasks[a.asset] ? <Pill color={T.good} bg={T.goodSoft}>Task created</Pill> : (
+          <span style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+            <button style={btn} onClick={() => setTasks({ ...tasks, [a.asset]: true })}>Create task</button>
+            {a.st === "Missing" && <button style={{ ...btn, borderColor: P.copper, color: P.copper }} onClick={() => go && go("/growth/improve-big-score")}><Sparkles size={13} aria-hidden="true" /> Get it done: First Impressions</button>}
+          </span>
+        )) }}
+        note="A brochure or website can support a BIG Score criterion once it is checked. It does not prove the claims written in it. Only checked evidence moves the score. Files themselves live in Documents." />
+      <EditableCard title="Campaigns" aside="Spend comes from Finance; leads from the lead list above" label="campaign"
+        cols={[{ key: "c", label: "Campaign", width: 200 }, { key: "when", label: "When" }, { key: "budget", label: "Budget" }, { key: "done", label: "Delivered" }, { key: "leads", label: "Leads" }, { key: "st", label: "Status", options: ["Planned", "Running", "Decision due", "Done", "Stopped"] }]}
+        rows={camps} setRows={setCamps} blank={{ c: "", when: "", budget: "", done: "", leads: "0", st: "Planned" }} render={{ st: (v) => <Pill>{v}</Pill> }} />
     </div>
   );
 }

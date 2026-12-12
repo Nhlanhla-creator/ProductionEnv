@@ -12,6 +12,7 @@ import { T, Card, Pill, StatCard, Banner, PALETTE as P, tint, th, td } from "./u
 import { useFnView, shows, FnViewChips } from "./fnView";
 import { legend } from "./period";
 import { Donut } from "./finance";
+import { EditableCard, useSession } from "./setupEdit";
 
 const axis = { tick: { fontSize: 11, fill: T.muted }, axisLine: false, tickLine: false };
 const tip = { contentStyle: { borderRadius: 10, border: `1px solid ${T.line}`, fontSize: 12 } };
@@ -616,8 +617,11 @@ const EV_TONE = { Current: [T.good, T.goodSoft], Pending: [T.warn, T.warnSoft], 
 export function SupplierManagement() {
   const [view] = useFnView("supply");
   const [pick, setPick] = useState(SUPPLIER_CONTRACTS[0][0]);
-  const rows = SUPPLIER_CONTRACTS.map(([s, c, end, spend, kpis]) => ({ s, c, end, spend, kpis, met: kpis.filter((k) => k[3]).length }));
-  const sel = rows.find((r) => r.s === pick);
+  const [cons, setCons] = useSession("supply:supplierContracts", () => SUPPLIER_CONTRACTS.map(([s2, c, end, spend, kpis]) => ({ s: s2, c, end, spend, kpis: kpis.map(([k, a, now, ok]) => ({ k, a, now, ok: ok ? "Met" : "Missed" })) })));
+  const [evid, setEvid] = useSession("supply:supplierEvidence", () => SUPPLIER_EVIDENCE.map(([sup, ev, st, date, owner]) => ({ sup, ev, st, date, owner, src: /Cat dealer|Bulk fuel/.test(sup) ? "Supplier's BIG profile" : "Uploaded by the buyer" })));
+  const [add, setAdd] = useState(null);
+  const rows = cons.map((x) => ({ ...x, met: x.kpis.filter((k) => k.ok === "Met").length }));
+  const sel = rows.find((r) => r.s === pick) || rows[0];
   if (!shows(view, "suppliers")) return null;
   return (
     <>
@@ -626,40 +630,37 @@ export function SupplierManagement() {
         <Card title="Key suppliers" aside="Select one to see its contract KPIs">
           <div style={{ display: "grid", gap: 8 }}>
             {rows.map((r) => {
-              const p = Math.round((r.met / r.kpis.length) * 100); const c = p === 100 ? T.good : p >= 50 ? T.warn : T.bad;
+              const p = r.kpis.length ? Math.round((r.met / r.kpis.length) * 100) : 0; const c = !r.kpis.length ? T.muted : p === 100 ? T.good : p >= 50 ? T.warn : T.bad;
               return (
                 <button key={r.s} onClick={() => setPick(r.s)} style={{ all: "unset", cursor: "pointer", display: "grid", gridTemplateColumns: "1fr auto", gap: 10, alignItems: "center", background: r.s === pick ? tint(P.olive, "14") : "#fff", border: `1px solid ${r.s === pick ? P.olive : T.line}`, borderLeft: `5px solid ${c}`, borderRadius: 10, padding: "9px 12px" }}>
                   <div><strong style={{ color: T.ink, fontSize: 13 }}>{r.s}</strong><div style={{ fontSize: 12, color: T.muted }}>{r.c}. Ends {r.end}. {rk(r.spend)} a year</div></div>
                   <div style={{ textAlign: "right" }}>
-                    <div style={{ display: "flex", gap: 3, justifyContent: "flex-end" }}>{r.kpis.map((k) => <span key={k[0]} title={k[0]} style={{ width: 12, height: 12, borderRadius: 3, background: k[3] ? T.good : T.bad }} />)}</div>
-                    <div style={{ fontSize: 11, color: c, fontWeight: 700, marginTop: 3 }}>{r.met} of {r.kpis.length} met</div>
+                    <div style={{ display: "flex", gap: 3, justifyContent: "flex-end" }}>{r.kpis.map((k, i) => <span key={i} title={k.k} style={{ width: 12, height: 12, borderRadius: 3, background: k.ok === "Met" ? T.good : T.bad }} />)}</div>
+                    <div style={{ fontSize: 11, color: c, fontWeight: 700, marginTop: 3 }}>{r.kpis.length ? `${r.met} of ${r.kpis.length} met` : "No KPIs yet"}</div>
                   </div>
                 </button>
               );
             })}
           </div>
+          <div style={{ marginTop: 10 }}>{add ? (
+            <form onSubmit={(e) => { e.preventDefault(); if (add.s.trim()) { setCons([...cons, { s: add.s.trim(), c: add.c || "Contract", end: add.end || "To confirm", spend: Number(add.spend) || 0, kpis: [] }]); setPick(add.s.trim()); setAdd(null); } }} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 6, background: T.cream, borderRadius: 10, padding: 10 }}>
+              {[["s", "Supplier"], ["c", "Contract"], ["end", "Ends"], ["spend", "Spend a year (R k)"]].map(([k, l]) => <input key={k} aria-label={l} placeholder={l} value={add[k]} onChange={(e) => setAdd({ ...add, [k]: k === "spend" ? e.target.value.replace(/[^\d]/g, "") : e.target.value })} style={{ border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit" }} />)}
+              <span style={{ display: "flex", gap: 6 }}><button type="submit" style={{ ...btn, background: T.shale, color: "#fff", border: `1px solid ${T.shale}` }}>Add</button><button type="button" onClick={() => setAdd(null)} style={btn}>Cancel</button></span>
+            </form>
+          ) : <button onClick={() => setAdd({ s: "", c: "", end: "", spend: "" })} style={btn}>Add a supplier contract</button>}</div>
+          <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>An award in Sourcing adds the supplier and its contract here.</div>
         </Card>
-        <Card title={`${sel.s}: what the contract promises`} aside={`${sel.c}, ends ${sel.end}`}>
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead><tr>{["Agreed in the contract", "Agreed", "This month", ""].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-              <tbody>{sel.kpis.map(([k, a, now, ok]) => (
-                <tr key={k}><td style={{ ...td, color: T.ink, fontWeight: 600 }}>{k}</td><td style={td}>{a}</td><td style={{ ...td, fontWeight: 800, color: ok ? T.good : T.bad }}>{now}</td><td style={td}>{ok ? <Pill color={T.good} bg={T.goodSoft}>Met</Pill> : <Pill color={T.bad} bg={T.badSoft}>Missed</Pill>}</td></tr>
-              ))}</tbody>
-            </table>
-          </div>
-          {sel.met < sel.kpis.length && <div style={{ marginTop: 10, fontSize: 13, color: T.ink, background: T.cream, borderRadius: 10, padding: "8px 10px" }}><strong>Next step:</strong> raise the misses at the monthly supplier meeting, and check whether the contract allows a penalty or credit.</div>}
-          <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Only what the contract says is tracked here. Add other supplier KPIs under KPIs and targets, Suppliers.</div>
-        </Card>
+        <EditableCard key={sel.s} title={`${sel.s}: what the contract promises`} aside={`${sel.c}, ends ${sel.end}`} label="contract KPI"
+          cols={[{ key: "k", label: "Agreed in the contract", width: 200 }, { key: "a", label: "Agreed" }, { key: "now", label: "This month" }, { key: "ok", label: "Met", options: ["Met", "Missed"] }]}
+          rows={sel.kpis} setRows={(k) => setCons(cons.map((x) => (x.s === sel.s ? { ...x, kpis: k } : x)))} blank={{ k: "", a: "", now: "", ok: "Met" }}
+          render={{ now: (v, r) => <strong style={{ color: r.ok === "Met" ? T.good : T.bad }}>{v}</strong>, ok: (v) => <Pill color={v === "Met" ? T.good : T.bad} bg={v === "Met" ? T.goodSoft : T.badSoft}>{v}</Pill> }}
+          note={sel.met < sel.kpis.length ? "Next step: raise the misses at the monthly supplier meeting, and check whether the contract allows a penalty or credit. Only what the contract says is tracked here." : "Only what the contract says is tracked here. Add other supplier KPIs under KPIs and targets, Suppliers."} />
       </div>
-      <Card title="Supplier records and evidence" aside="Checked before we buy, and kept current. Verified evidence is reused if the supplier is also on BIG Marketplace.">
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead><tr>{["Supplier", "Evidence", "Status", "Date", "Owner"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-            <tbody>{SUPPLIER_EVIDENCE.map((r) => <tr key={r[0] + r[1]}><td style={{ ...td, color: T.ink, fontWeight: 700 }}>{r[0]}</td><td style={td}>{r[1]}</td><td style={td}><Pill color={EV_TONE[r[2]][0]} bg={EV_TONE[r[2]][1]}>{r[2]}</Pill></td><td style={{ ...td, fontSize: 12 }}>{r[3]}</td><td style={{ ...td, fontSize: 12 }}>{r[4]}</td></tr>)}</tbody>
-          </table>
-        </div>
-      </Card>
+      <EditableCard title="Supplier records and evidence" aside="Checked before we buy, and kept current. Verified evidence is reused if the supplier is also on BIG Marketplace." label="evidence item"
+        cols={[{ key: "sup", label: "Supplier" }, { key: "ev", label: "Evidence", width: 220 }, { key: "st", label: "Status", options: ["Current", "Pending", "Expiring", "Missing"] }, { key: "date", label: "Date" }, { key: "owner", label: "Owner" }, { key: "src", label: "Comes from", options: ["Supplier's BIG profile", "Uploaded by the buyer"] }]}
+        rows={evid} setRows={setEvid} blank={{ sup: "", ev: "", st: "Pending", date: "", owner: "Buyer", src: "Uploaded by the buyer" }}
+        render={{ sup: (v) => <strong style={{ color: T.ink }}>{v}</strong>, st: (v) => <Pill color={(EV_TONE[v] || EV_TONE.Pending)[0]} bg={(EV_TONE[v] || EV_TONE.Pending)[1]}>{v}</Pill>, src: (v) => <span style={{ fontSize: 12, color: v === "Supplier's BIG profile" ? T.good : T.body, fontWeight: v === "Supplier's BIG profile" ? 700 : 400 }}>{v}</span> }}
+        note="When a supplier is on BIG, its tax, B-BBEE and registration documents come from its own Universal Profile and refresh when it updates them." />
     </>
   );
 }

@@ -15,11 +15,11 @@ import { downloadIcs, googleLink, outlookLink } from "../services/ics";
 export const EXTERNAL_COLORS = { Investor: "#2A8077", Customer: "#2F7A8C", Supplier: "#5E7D45", Catalyst: "#5E5A8C", Advisor: "#7E4F7A", SME: "#546E7A" };
 // Shown in the Growth Suite preview so the colours make sense before any real matchmaking meetings exist.
 export const SAMPLE_EXTERNAL = [
-  { id: "x1", title: "Asset finance discussion", date: new Date(2026, 11, 15), time: "11:00", with: "Ubuntu Growth Capital", type: "Investor", status: "confirmed", where: "Online", duration: 60 },
-  { id: "x2", title: "Supplier introduction: tyres", date: new Date(2026, 11, 17), time: "09:30", with: "Mpumalanga Tyre Services", type: "Supplier", status: "confirmed", where: "Witbank", duration: 45 },
-  { id: "x3", title: "Pit 5 tender clarification", date: new Date(2026, 11, 18), time: "14:00", with: "Sable Coal", type: "Customer", status: "pending", where: "Online", duration: 60 },
-  { id: "x4", title: "Enterprise development programme check-in", date: new Date(2027, 0, 12), time: "10:00", with: "Innovate SA", type: "Catalyst", status: "confirmed", where: "Online", duration: 60 },
-  { id: "x5", title: "Fundability review", date: new Date(2027, 0, 20), time: "15:00", with: "M. Khumalo, advisor", type: "Advisor", status: "pending", where: "Online", duration: 90 },
+  { id: "x1", title: "Asset finance discussion", date: new Date(2026, 11, 15), time: "11:00", with: "Ubuntu Growth Capital", type: "Investor", status: "confirmed", where: "Online", duration: 60, from: "My Opportunities: Funding" },
+  { id: "x2", title: "Supplier introduction: tyres", date: new Date(2026, 11, 17), time: "09:30", with: "Mpumalanga Tyre Services", type: "Supplier", status: "confirmed", where: "Witbank", duration: 45, from: "My Requests: Products and services" },
+  { id: "x3", title: "Pit 5 tender clarification", date: new Date(2026, 11, 18), time: "14:00", with: "Sable Coal", type: "Customer", status: "pending", where: "Online", duration: 60, from: "My Opportunities: Tenders" },
+  { id: "x4", title: "Enterprise development programme check-in", date: new Date(2027, 0, 12), time: "10:00", with: "Innovate SA", type: "Catalyst", status: "confirmed", where: "Online", duration: 60, from: "My Opportunities: Support" },
+  { id: "x5", title: "Fundability review", date: new Date(2027, 0, 20), time: "15:00", with: "M. Khumalo, advisor", type: "Advisor", status: "pending", where: "Online", duration: 90, from: "My Requests: Advisors" },
 ];
 
 // Once-off or yearly deadlines that must not be missed, per function, with a reminder this many days before.
@@ -105,6 +105,7 @@ function ExternalDetail({ e, onClose }) {
             <div style={{ fontSize: 12, color: T.muted }}>{e.date.toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long" })}{e.time ? ` · ${e.time}` : ""}</div>
             <h2 style={{ margin: "4px 0 8px", fontSize: 20, color: T.ink }}>{e.title}</h2>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><Pill color="#fff" bg={c}>Ecosystem: {e.type}</Pill>{e.with && <Pill>With {e.with}</Pill>}<Pill>{e.status}</Pill></div>
+            {e.from && <div style={{ fontSize: 12, color: T.muted }}>Booked on BIG through {e.from}; it appears here automatically and moves if it is rescheduled there.</div>}
           </div>
           <button onClick={onClose} aria-label="Close" style={{ background: "none", border: "none", cursor: "pointer", alignSelf: "flex-start" }}><X size={20} color={T.muted} aria-hidden="true" /></button>
         </div>

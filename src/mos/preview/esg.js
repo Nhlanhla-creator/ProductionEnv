@@ -7,6 +7,7 @@
  */
 import React, { useState } from "react";
 import { T, Card, th, td } from "./ui";
+import { EditableCard, useSession } from "./setupEdit";
 
 // [commitment, site or entity, owner, due, budget, comes from, evidence to close, status]
 const COMMITMENTS = [
@@ -18,18 +19,14 @@ const COMMITMENTS = [
   ["Idle-time limit on haul trucks (fuel and emissions)", "Pit 2", "Mine overseer", "Q1 2027", "–", "Strategy: lower diesel per tonne", "Telematics idle report", "On plan"],
 ];
 export function EsgCommitments() {
-  const tone = (s) => (/Behind|Not started/.test(s) ? T.warn : T.good);
+  const tone = (x) => (/Behind|Not started/.test(x) ? T.warn : T.good);
+  const [rows, setRows] = useSession("esg:commitments", () => COMMITMENTS.map(([c, w, o, d, b, src, ev, st]) => ({ c, w, o, d, b, src, ev, st })));
   return (
-    <Card title="ESG commitments" aside="Each has an owner, a date, a budget, where it comes from and the evidence that closes it" accent="#5E7D45">
-      <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 860 }}>
-          <thead><tr>{["Commitment", "Where", "Owner", "Due", "Budget", "Comes from", "Evidence to close", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{COMMITMENTS.map(([c, w, o, d, b, src, ev, st]) => (
-            <tr key={c}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{c}</td><td style={td}>{w}</td><td style={td}>{o}</td><td style={{ ...td, whiteSpace: "nowrap" }}>{d}</td><td style={td}>{b}</td><td style={{ ...td, fontSize: 12 }}>{src}</td><td style={{ ...td, fontSize: 12 }}>{ev}</td><td style={{ ...td, fontWeight: 700, color: tone(st) }}>{st}</td></tr>
-          ))}</tbody>
-        </table>
-      </div>
-    </Card>
+    <EditableCard title="ESG commitments" aside="Each has an owner, a date, a budget, where it comes from and the evidence that closes it" accent="#5E7D45" label="commitment"
+      cols={[{ key: "c", label: "Commitment", width: 200 }, { key: "w", label: "Where" }, { key: "o", label: "Owner" }, { key: "d", label: "Due" }, { key: "b", label: "Budget" }, { key: "src", label: "Comes from", width: 180 }, { key: "ev", label: "Evidence to close", width: 170 }, { key: "st", label: "Status", width: 160 }]}
+      rows={rows} setRows={setRows} blank={{ c: "", w: "", o: "", d: "", b: "–", src: "", ev: "", st: "Not started" }}
+      render={{ st: (v) => <strong style={{ color: tone(v) }}>{v}</strong>, src: (v) => <span style={{ fontSize: 12 }}>{v}</span> }}
+      note="B-BBEE level 3 (certificate to 30 Jun 2027) comes from the Universal Profile; workforce totals come from People. Change them there, not here." />
   );
 }
 
@@ -40,18 +37,28 @@ const GRIEVANCES = [
   ["G-027", "4 Nov", "Damaged farm fence next to the access road", "Low", "Repair checked by the farmer", "Mine overseer", "Closed 1 Dec"],
 ];
 export function Grievances() {
-  const age = (opened) => { const [d, m] = opened.split(" "); const dt = new Date(2026, ["Nov", "Dec"].indexOf(m) + 10, +d); return Math.round((new Date(2026, 11, 11) - dt) / 86400000); };
+  const age = (opened) => { const [d, m] = String(opened).split(" "); const mi = ["Nov", "Dec"].indexOf(m); if (mi < 0 || !+d) return 0; const dt = new Date(2026, mi + 10, +d); return Math.max(0, Math.round((new Date(2026, 11, 11) - dt) / 86400000)); };
+  const [rows, setRows] = useSession("esg:grievances", () => GRIEVANCES.map(([id, opened, about, sev, next, own, due]) => ({ id, opened, about, sev, next, own, due })));
+  const [f, setF] = useState(null);
+  const fld = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", background: "#fff" };
+  const btn = { border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: "6px 11px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", color: T.ink };
   return (
-    <Card title="Community grievances" aside="Status, age and next step; the case file stays with the corporate affairs lead" accent="#5E7D45">
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead><tr>{["Case", "About", "Severity", "Open for", "Next step", "Owner", "Due"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-        <tbody>{GRIEVANCES.map(([id, opened, about, sev, next, own, due]) => { const closed = /Closed/.test(due); return (
-          <tr key={id} style={{ opacity: closed ? 0.6 : 1 }}><td style={{ ...td, fontWeight: 700, color: T.ink }}>{id}</td><td style={td}>{about}</td>
-            <td style={{ ...td, fontWeight: 700, color: sev === "High" ? T.bad : sev === "Medium" ? T.warn : T.body }}>{sev}</td>
-            <td style={td}>{closed ? "Closed" : `${age(opened)} days`}</td><td style={td}>{next}</td><td style={td}>{own}</td><td style={{ ...td, whiteSpace: "nowrap" }}>{due}</td></tr>
-        ); })}</tbody>
-      </table>
-    </Card>
+    <>
+      <EditableCard title="Community grievances" aside="Status, age and next step; the case file stays with the corporate affairs lead" accent="#5E7D45" label="grievance"
+        cols={[{ key: "id", label: "Case" }, { key: "about", label: "About", width: 220 }, { key: "sev", label: "Severity", options: ["High", "Medium", "Low"] }, { key: "opened", label: "Opened" }, { key: "next", label: "Next step", width: 200 }, { key: "own", label: "Owner" }, { key: "due", label: "Due" }]}
+        rows={rows} setRows={setRows} blank={{ id: `G-0${32 + rows.length - GRIEVANCES.length}`, about: "", sev: "Medium", opened: "11 Dec", next: "", own: "Corporate affairs lead", due: "" }}
+        render={{ sev: (v) => <strong style={{ color: v === "High" ? T.bad : v === "Medium" ? T.warn : T.body }}>{v}</strong>, opened: (v, r) => (/Closed/.test(r.due) ? "Closed" : `${v} (${age(v)} days)`) }}
+        extra={<button onClick={() => setF({ about: "", who: "", sev: "Medium" })} style={{ ...btn, background: T.shale, color: "#fff", border: `1px solid ${T.shale}` }}>Log a grievance</button>}
+        note="A grievance can be logged by anyone who receives it: at the gate, by phone or at a forum. The person who raised it is kept in the case file, not on this list." />
+      {f && (
+        <form onSubmit={(e) => { e.preventDefault(); if (f.about.trim()) { setRows([{ id: `G-0${32 + rows.length - GRIEVANCES.length}`, about: f.about.trim() + (f.who ? ` (${f.who})` : ""), sev: f.sev, opened: "11 Dec", next: "Acknowledge within 2 working days", own: "Corporate affairs lead", due: "15 Dec" }, ...rows]); setF(null); } }} style={{ display: "flex", gap: 8, flexWrap: "wrap", background: T.cream, borderRadius: 12, padding: 12 }}>
+          <input aria-label="What the grievance is about" placeholder="What it is about" value={f.about} onChange={(e) => setF({ ...f, about: e.target.value })} style={{ ...fld, flex: "2 1 260px" }} />
+          <input aria-label="Community or group" placeholder="Community or group, e.g. Leeukop village" value={f.who} onChange={(e) => setF({ ...f, who: e.target.value })} style={{ ...fld, flex: "1 1 200px" }} />
+          <select aria-label="Severity" value={f.sev} onChange={(e) => setF({ ...f, sev: e.target.value })} style={fld}>{["High", "Medium", "Low"].map((x) => <option key={x}>{x}</option>)}</select>
+          <button type="submit" style={{ ...btn, background: T.shale, color: "#fff", border: `1px solid ${T.shale}` }}>Log it</button><button type="button" onClick={() => setF(null)} style={btn}>Cancel</button>
+        </form>
+      )}
+    </>
   );
 }
 

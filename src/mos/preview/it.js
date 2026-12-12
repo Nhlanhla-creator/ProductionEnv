@@ -9,7 +9,8 @@
  * Sample data; nothing saves yet.
  */
 import React, { useState } from "react";
-import { T, Card, Pill, tint, th, td } from "./ui";
+import { T, Card, Pill, th, td } from "./ui";
+import { EditableCard, useSession, peekSession } from "./setupEdit";
 
 // [id, type, model, with whom, site, status, warranty to, refresh due, custody history [[date, event]]]
 const DEVICES = [
@@ -37,42 +38,33 @@ export function DeviceRegister() {
   const [view, setView] = useState("devices");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(null);
-  const rows = DEVICES.filter((d) => !q || d.join(" ").toLowerCase().includes(q.toLowerCase()));
+  const [devices, setDevices] = useSession("it:devices", () => DEVICES.map(([id, type, model, who, site, st, war, ref, hist]) => ({ id, type, model, who, site, st, war, ref, hist })));
+  const [services, setServices] = useSession("it:services", () => SERVICES.map(([sv, prov, own, sites, crit, ren, fb]) => ({ sv, prov, own, sites, crit, ren, fb })));
+  const rows = devices.filter((d) => !q || [d.id, d.type, d.model, d.who, d.site, d.st].join(" ").toLowerCase().includes(q.toLowerCase()));
+  const setRows = (rs) => { const shown = new Set(rows); setDevices([...devices.filter((d) => !shown.has(d)), ...rs.map((r) => {
+    const old = devices.find((d) => d.id === r.id);
+    const hist = r.hist || [];
+    return old && old.who !== r.who ? { ...r, hist: [...hist, ["11 Dec 2026", `Now with ${r.who || "nobody"}`]] } : old && old.st !== r.st ? { ...r, hist: [...hist, ["11 Dec 2026", `Status: ${r.st}`]] } : { ...r, hist };
+  })]); };
   const chip = (id, l) => <button key={id} aria-pressed={view === id} onClick={() => setView(id)} style={{ border: `1px solid ${view === id ? T.shale : T.line}`, background: view === id ? T.shale : "#fff", color: view === id ? "#fff" : T.ink, borderRadius: 999, padding: "4px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{l}</button>;
-  return (
-    <Card title="Devices and services" aside="Who has each device, and what the business relies on" accent="#455A64">
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
-        {chip("devices", `Devices (${DEVICES.length})`)}{chip("services", `Services (${SERVICES.length})`)}
-        {view === "devices" && <input aria-label="Find a device or person" placeholder="Find a device or person" value={q} onChange={(e) => setQ(e.target.value)} style={{ marginLeft: "auto", border: `1px solid ${T.line}`, borderRadius: 8, padding: "5px 9px", fontSize: 13, minWidth: 220 }} />}
-      </div>
-      {view === "devices" ? (
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 760 }}>
-            <thead><tr>{["Device", "Type", "With whom", "Site", "Status", "Warranty to", "Replace by", ""].map((h, i) => <th key={i} style={th}>{h}</th>)}</tr></thead>
-            <tbody>{rows.map(([id, type, model, who, site, st, war, ref, hist]) => (
-              <React.Fragment key={id}>
-                <tr style={{ background: st === "Not returned" ? tint(T.bad, "08") : "transparent" }}>
-                  <td style={{ ...td, fontWeight: 700, color: T.ink }}>{id}<div style={{ fontSize: 11, fontWeight: 400, color: T.muted }}>{model}</div></td><td style={td}>{type}</td><td style={td}>{who}</td><td style={td}>{site}</td>
-                  <td style={{ ...td, fontWeight: 700, color: ST[st] }}>{st}</td><td style={{ ...td, color: war === "Expired" ? T.bad : T.body }}>{war}</td><td style={{ ...td, color: /Overdue/.test(ref) ? T.bad : T.body, fontWeight: /Overdue/.test(ref) ? 700 : 400 }}>{ref}</td>
-                  <td style={td}><button onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id} style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 7, padding: "3px 8px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>{open === id ? "Hide" : "History"}</button></td>
-                </tr>
-                {open === id && <tr><td colSpan={8} style={{ ...td, background: "#FAFAFA" }}>{hist.map(([d, e]) => <div key={d + e} style={{ fontSize: 12, color: T.body }}><strong style={{ color: T.ink }}>{d}</strong>: {e}</div>)}</td></tr>}
-              </React.Fragment>
-            ))}</tbody>
-          </table>
-        </div>
-      ) : (
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 720 }}>
-            <thead><tr>{["Service", "Provider", "Business owner", "Sites", "How critical", "Renews or support ends", "If it fails"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-            <tbody>{SERVICES.map(([sv, prov, own, sites, crit, ren, fb]) => (
-              <tr key={sv}><td style={{ ...td, fontWeight: 700, color: T.ink }}>{sv}</td><td style={td}>{prov}</td><td style={td}>{own}</td><td style={td}>{sites}</td><td style={{ ...td, fontWeight: 700, color: crit === "High" ? T.bad : T.body }}>{crit}</td><td style={td}>{ren}</td><td style={{ ...td, color: /None/.test(fb) ? T.bad : T.body, fontWeight: /None/.test(fb) ? 700 : 400 }}>{fb}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>
-      )}
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>A device is reissued only after it is returned and prepared. Logins and passwords are never kept here; they stay in the company's password manager.</div>
-    </Card>
+  const chips = <span style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>{chip("devices", `Devices (${devices.length})`)}{chip("services", `Services (${services.length})`)}{view === "devices" && <input aria-label="Find a device or person" placeholder="Find a device or person" value={q} onChange={(e) => setQ(e.target.value)} style={{ border: `1px solid ${T.line}`, borderRadius: 8, padding: "5px 8px", fontSize: 12, fontFamily: "inherit" }} />}</span>;
+  return view === "devices" ? (
+    <EditableCard title="Devices and services" aside="Who has each device, and what the business relies on" accent="#455A64" label="device" extra={chips}
+      cols={[{ key: "id", label: "Device" }, { key: "type", label: "Type", options: ["Laptop", "Tablet", "Desktop", "Phone", "Screen", "Radio", "Printer"] }, { key: "model", label: "Model", width: 170 }, { key: "who", label: "With whom", width: 170 }, { key: "site", label: "Site" }, { key: "st", label: "Status", options: Object.keys(ST) }, { key: "war", label: "Warranty to" }, { key: "ref", label: "Replace by" }]}
+      rows={rows} setRows={setRows} blank={{ id: `LT-0${32 + devices.length - DEVICES.length}`, type: "Laptop", model: "", who: "Stock", site: "Head office", st: "In stock", war: "", ref: "", hist: [["11 Dec 2026", "Added to the register"]] }}
+      render={{ id: (v) => <strong style={{ color: T.ink }}>{v}</strong>, st: (v) => <strong style={{ color: ST[v] || T.body }}>{v}</strong>, war: (v) => <span style={{ color: v === "Expired" ? T.bad : T.body }}>{v}</span>, ref: (v) => <span style={{ color: /Overdue/.test(v) ? T.bad : T.body, fontWeight: /Overdue/.test(v) ? 700 : 400 }}>{v}</span> }}
+      action={{ label: "Custody", render: (d) => (
+        <span style={{ display: "grid", gap: 3 }}>
+          <button onClick={() => setOpen(open === d.id ? null : d.id)} aria-expanded={open === d.id} style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 7, padding: "3px 8px", fontSize: 11, fontWeight: 600, cursor: "pointer", justifySelf: "start" }}>{open === d.id ? "Hide history" : "History"}</button>
+          {open === d.id && (d.hist || []).map(([dt, e]) => <span key={dt + e} style={{ fontSize: 11, color: T.body }}><strong style={{ color: T.ink }}>{dt}</strong>: {e}</span>)}
+        </span>
+      ) }}
+      note="A change of person or status is added to the custody history. A device is reissued only after it is returned and prepared. Logins and passwords are never kept here; they stay in the company's password manager." />
+  ) : (
+    <EditableCard title="Devices and services" aside="Who has each device, and what the business relies on" accent="#455A64" label="service" extra={chips}
+      cols={[{ key: "sv", label: "Service", width: 170 }, { key: "prov", label: "Provider" }, { key: "own", label: "Business owner" }, { key: "sites", label: "Sites" }, { key: "crit", label: "How critical", options: ["High", "Medium", "Low"] }, { key: "ren", label: "Renews or support ends" }, { key: "fb", label: "If it fails", width: 170 }]}
+      rows={services} setRows={setServices} blank={{ sv: "", prov: "", own: "IT coordinator", sites: "All", crit: "Medium", ren: "", fb: "–" }}
+      render={{ sv: (v) => <strong style={{ color: T.ink }}>{v}</strong>, crit: (v) => <strong style={{ color: v === "High" ? T.bad : v === "Medium" ? T.warn : T.body }}>{v}</strong>, fb: (v) => <span style={{ color: /None/.test(v) ? T.bad : T.body, fontWeight: /None/.test(v) ? 700 : 400 }}>{v}</span> }} />
   );
 }
 
@@ -84,21 +76,18 @@ const JML = [
   ["Two night-shift operators", "Joiners", "15 Jan", "Operator app logins", "Waiting for start dates", "Shared tablet already on site", "–"],
 ];
 export function JoinersLeavers() {
-  const tone = (s) => (/Done|Prepared|–|Approved/.test(s) ? T.good : /Not returned|Missing/.test(s) ? T.bad : T.warn);
+  const tone = (x) => (/Done|Prepared|–|Approved/.test(x) ? T.good : /Not returned|Missing/.test(x) ? T.bad : T.warn);
+  const [rows, setRows] = useSession("it:jml", () => JML.map(([who, ch, eff, acc, accS, dev, devS]) => ({ who, ch, eff, acc, accS, dev, devS })));
+  // Joiners and leavers recorded under Setup, People arrive here automatically.
+  const people = peekSession("people:ob") || [];
+  const fromPeople = people.filter((p) => (p.status === "Invite ready" || p.status === "Left") && !rows.some((r) => r.who === p.name))
+    .map((p) => ({ who: p.name, ch: p.status === "Left" ? "Leaver" : "Joiner", eff: "To confirm", acc: p.status === "Left" ? "Remove all access" : `Logins for the ${p.role.toLowerCase()} role`, accS: "Requested", dev: p.status === "Left" ? "Collect devices" : "Issue a device if needed", devS: "To do", auto: true }));
   return (
-    <Card title="Joiners, movers and leavers" aside="Access and devices are separate steps; one closing does not close the other" accent="#455A64">
-      <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 760 }}>
-          <thead><tr>{["Who", "Change", "From", "Access", "", "Device", ""].map((h, i) => <th key={i} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{JML.map(([who, ch, eff, acc, accS, dev, devS]) => (
-            <tr key={who}><td style={{ ...td, fontWeight: 700, color: T.ink }}>{who}</td><td style={td}>{ch}</td><td style={{ ...td, whiteSpace: "nowrap" }}>{eff}</td>
-              <td style={{ ...td, fontSize: 12 }}>{acc}</td><td style={{ ...td, fontWeight: 700, color: tone(accS), whiteSpace: "nowrap" }}>{accS}</td>
-              <td style={{ ...td, fontSize: 12 }}>{dev}</td><td style={{ ...td, fontWeight: 700, color: tone(devS), whiteSpace: "nowrap" }}>{devS}</td></tr>
-          ))}</tbody>
-        </table>
-      </div>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>People confirms dates; the manager approves access; IT or Netsure does the work. The unreturned laptop stays open with HR until it is back or written off.</div>
-    </Card>
+    <EditableCard title="Joiners, movers and leavers" aside="Access and devices are separate steps; one closing does not close the other" accent="#455A64" label="change"
+      cols={[{ key: "who", label: "Who" }, { key: "ch", label: "Change" }, { key: "eff", label: "From" }, { key: "acc", label: "Access", width: 200 }, { key: "accS", label: "Access state", options: ["Requested", "Approved", "Waiting for start dates", "Done"] }, { key: "dev", label: "Device", width: 170 }, { key: "devS", label: "Device state", options: ["To do", "Prepared", "Issued", "Not returned", "Returned", "–"] }]}
+      rows={[...fromPeople, ...rows]} setRows={(rs) => setRows(rs.map(({ auto, ...x }) => x))} blank={{ who: "", ch: "Joiner", eff: "", acc: "", accS: "Requested", dev: "", devS: "To do" }}
+      render={{ who: (v, r) => <span><strong style={{ color: T.ink }}>{v}</strong>{r.auto && <div><Pill color={T.good} bg={T.goodSoft}>From People</Pill></div>}</span>, accS: (v) => <strong style={{ color: tone(v), whiteSpace: "nowrap" }}>{v}</strong>, devS: (v) => <strong style={{ color: tone(v), whiteSpace: "nowrap" }}>{v}</strong> }}
+      note="A person invited or marked as left under Setup, People appears here automatically. People confirms dates; the manager approves access; IT or Netsure does the work." />
   );
 }
 

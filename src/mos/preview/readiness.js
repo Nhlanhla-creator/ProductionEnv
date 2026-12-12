@@ -84,6 +84,38 @@ export const CASES = [
   { id: "fc2", need: "cash", title: "Cover the February cash low point", use: "Wages and the VAT payment in W6 while Inyanga pays on day 45", by: "26 Jan 2027", owner: "Financial manager", instrument: "invoice", backup: "debt", stage: 5, asked: 15, offered: 12, received: 0, tasks: [["Facility offer accepted", "done"], ["Client consent to cession (clause 18.3)", "open"], ["Two disputed invoices closed", "open"]], conditions: "Client consent to cession; no invoice in dispute over 30 days", next: "Get Inyanga's written consent to cession" },
 ];
 
+// Evidence behind the assessments, filled in from the Universal Profile and Documents. [evidence, from, state, used for]
+const FUND_EVIDENCE = [
+  ["Audited financial statements FY2026", "Documents, checked 5 Dec", "Checked", "Term debt, DFI, equity"],
+  ["Management accounts to November", "Universal Profile: books up to date", "Uploaded, not checked", "Term debt, asset finance"],
+  ["Debtors ledger and client contract", "Accounting system, synced daily", "Checked", "Invoice discounting"],
+  ["Asset register and service history", "Setup: assets", "Checked", "Asset finance"],
+  ["B-BBEE certificate, level 3", "Universal Profile: legal and compliance", "Checked", "DFI, grants"],
+  ["Tax compliance status PIN", "Universal Profile: legal and compliance", "Checked", "All funders"],
+  ["Overdraft facility and bank letter", "Universal Profile: financial overview", "Checked", "Term debt, invoice discounting"],
+  ["Governance: board and succession", "Universal Profile: governance (self-assessed)", "Self-declared", "Equity"],
+];
+function FundabilityEvidence() {
+  const [rows, setRows] = useSession("fund:evidence", FUND_EVIDENCE);
+  const [msg, setMsg] = useState("");
+  const tone = { Checked: [T.good, T.goodSoft], "Uploaded, not checked": [T.warn, T.warnSoft], "Self-declared": [T.bad, T.badSoft] };
+  const checked = rows.filter((x) => x[2] === "Checked").length;
+  return (
+    <Card title="Evidence behind these assessments" aside={`${checked} of ${rows.length} checked; confidence rises as more is checked`}>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead><tr>{["Evidence", "Fills in from", "State", "Used for"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <tbody>{rows.map((x) => <tr key={x[0]}><td style={{ ...td, color: T.ink, fontWeight: 600 }}>{x[0]}</td><td style={{ ...td, fontSize: 12 }}>{x[1]}</td><td style={td}><Pill color={tone[x[2]][0]} bg={tone[x[2]][1]}>{x[2]}</Pill></td><td style={{ ...td, fontSize: 12 }}>{x[3]}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
+        <button onClick={() => { setRows(rows.map((x) => (x[1].startsWith("Universal Profile") && x[2] === "Uploaded, not checked" ? [x[0], x[1], "Checked", x[3]] : x))); setMsg("Refreshed from the Universal Profile: November management accounts now checked."); }} style={btnS}>Refresh from the profile</button>
+        {msg && <span role="status" style={{ fontSize: 12, color: T.good, fontWeight: 600 }}>{msg}</span>}
+      </div>
+    </Card>
+  );
+}
+
 // Funding applications and accepted funding matches from My Opportunities: Funding become cases.
 const FROM_OPPORTUNITIES = [
   { id: "mo1", kind: "Application", funder: "Business Partners", what: "Working capital facility", ask: 8, when: "submitted 2 Dec", need: "cash", instrument: "debt", backup: "invoice", stage: 2 },
@@ -208,6 +240,7 @@ export function FundabilityPage({ mod, go }) {
           })}
         </div>
       </Card>
+      {(!mod || mod.id === "finance") && <FundabilityEvidence />}
       {(!mod || mod.id === "finance") && <FundingCases need={need} />}
       {f && (() => {
         const s = scoreOf(f); const [v, fg, bg] = VERDICT(s);
@@ -406,15 +439,22 @@ function GapList({ rows, color }) {
   );
 }
 
+// Where each requirement fills in from: the Universal Profile, Documents or BIG Marketplace ratings.
+const SOURCE_OF = (name) => (/CIPC|CSD|Tax|B-BBEE|COIDA|CIDB|rates and taxes|registration and bank|Registration and bank/i.test(name) ? "Universal Profile: legal and compliance"
+  : /Bank confirmation|Audited|insurance/i.test(name) ? "Universal Profile: financial overview, with the file in Documents"
+  : /ISO|Safety file|Environmental|ESG|POPIA|Anti-bribery|code of conduct|bidding documents/i.test(name) ? "Documents (policies and certificates)"
+  : /BIG Score|On-time|Quality and rework|Pays its own|Responds/i.test(name) ? "BIG Marketplace ratings"
+  : /Profile complete/i.test(name) ? "Universal Profile: products and services"
+  : /reference|Past public/i.test(name) ? "Documents (reference letters)" : "Entered here");
 function RequirementTable({ rows, color, mod }) {
   const groups = [...new Set(rows.map((r) => r[1]))];
   return (
     <div style={{ overflowX: "auto" }}>
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead><tr>{["Requirement", "Counts as", "Owner", "Status", "Evidence", "Expiry or note"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+        <thead><tr>{["Requirement", "Counts as", "Owner", "Status", "Evidence", "Expiry or note", "Fills in from"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
         <tbody>{groups.map((g) => (
           <React.Fragment key={g}>
-            <tr><td colSpan={6} style={{ padding: "10px 10px 4px", fontSize: 12, fontWeight: 800, color }}>{g}</td></tr>
+            <tr><td colSpan={7} style={{ padding: "10px 10px 4px", fontSize: 12, fontWeight: 800, color }}>{g}</td></tr>
             {rows.filter((r) => r[1] === g).map((r) => { const [I, col, label] = MARK[r[2]]; const warn = /Expired|not obtained/.test(r[4]); return (
               <tr key={r[0]} style={{ background: mod && r[r.length - 1] === mod.id ? tint(mod.color, "12") : "transparent" }}>
                 <td style={{ ...td, color: T.ink, fontWeight: 600 }}>{r[0]}</td>
@@ -423,6 +463,7 @@ function RequirementTable({ rows, color, mod }) {
                 <td style={td}><span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: col, fontWeight: 700, fontSize: 12, whiteSpace: "nowrap" }}><I size={16} aria-hidden="true" />{label}</span></td>
                 <td style={td}><span style={{ fontSize: 11, fontWeight: 700, color: "#fff", background: LEVEL_SHADE[r[3]], borderRadius: 6, padding: "2px 7px" }}>{r[3]}</span></td>
                 <td style={{ ...td, color: warn ? T.bad : T.body, fontWeight: warn ? 700 : 400 }}>{r[4]}</td>
+                <td style={{ ...td, fontSize: 11, color: T.muted }}>{SOURCE_OF(r[0])}</td>
               </tr>
             ); })}
           </React.Fragment>

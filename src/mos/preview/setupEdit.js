@@ -22,6 +22,9 @@ export function useSession(key, init) {
   return [STORE[key], (v) => { STORE[key] = typeof v === "function" ? v(STORE[key]) : v; bump((n) => n + 1); }];
 }
 
+/** Read another page's session data without creating it. */
+export const peekSession = (key) => STORE[key];
+
 // ─── CSV in and out ───────────────────────────────────────────────────────────
 const esc = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
 export function downloadCsv(name, cols, example) {
@@ -89,12 +92,12 @@ export function ImportCsv({ cols, onRows, label = "Import from spreadsheet", tem
 }
 
 /** A table whose rows can be edited, added and removed. Columns: { key, label, options?, num?, width? }. */
-export function EditTable({ cols, rows, onChange, label, editing, render = {} }) {
+export function EditTable({ cols, rows, onChange, label, editing, render = {}, action }) {
   const set = (i, k, v) => onChange(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
   return (
     <div style={{ overflowX: "auto" }}>
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead><tr>{cols.map((c) => <th key={c.key} style={th}>{c.label}</th>)}{editing && <th style={th}><span style={{ position: "absolute", left: -9999 }}>Remove</span></th>}</tr></thead>
+        <thead><tr>{cols.map((c) => <th key={c.key} style={th}>{c.label}</th>)}{action && !editing && <th style={th}>{action.label}</th>}{editing && <th style={th}><span style={{ position: "absolute", left: -9999 }}>Remove</span></th>}</tr></thead>
         <tbody>{rows.map((r, i) => (
           <tr key={i}>
             {cols.map((c, j) => (
@@ -104,6 +107,7 @@ export function EditTable({ cols, rows, onChange, label, editing, render = {} })
                   : <input aria-label={`${c.label}, ${label} ${i + 1}`} style={fld} value={r[c.key] ?? ""} onChange={(e) => set(i, c.key, c.num ? e.target.value.replace(/[^\d.]/g, "") : e.target.value)} />}
               </td>
             ))}
+            {action && !editing && <td style={td}>{action.render(r, i)}</td>}
             {editing && <td style={{ ...td, padding: 5, width: 34 }}><button aria-label={`Remove ${label} ${i + 1}`} onClick={() => onChange(rows.filter((_, j) => j !== i))} style={{ ...btn, padding: "5px 7px" }}><X size={13} aria-hidden="true" /></button></td>}
           </tr>
         ))}</tbody>
@@ -114,16 +118,16 @@ export function EditTable({ cols, rows, onChange, label, editing, render = {} })
 }
 
 /** Card wrapper with Edit / Done and Add row. */
-export function EditableCard({ title, aside, cols, rows, setRows, label, blank, render, extra, note, onEdit }) {
+export function EditableCard({ title, aside, cols, rows, setRows, label, blank, render, extra, note, onEdit, action, accent }) {
   const [editing, setEditing] = useState(false);
   return (
-    <Card title={title} aside={aside}>
+    <Card title={title} aside={aside} accent={accent}>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
         <button onClick={() => { setEditing(!editing); if (onEdit) onEdit(!editing); }} style={editing ? dark : btn} aria-pressed={editing}>{editing ? <><Check size={14} aria-hidden="true" /> Done</> : <><PenLine size={14} aria-hidden="true" /> Edit</>}</button>
         {editing && <button onClick={() => setRows([...rows, { ...blank }])} style={btn}><Plus size={14} aria-hidden="true" /> Add {label}</button>}
         {extra}
       </div>
-      <EditTable cols={cols} rows={rows} onChange={setRows} label={label} editing={editing} render={render} />
+      <EditTable cols={cols} rows={rows} onChange={setRows} label={label} editing={editing} render={render} action={action} />
       {note && <Note>{note}</Note>}
     </Card>
   );
