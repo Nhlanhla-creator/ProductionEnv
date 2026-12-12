@@ -5,10 +5,11 @@
 import React, { useState } from "react";
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ReferenceLine, Cell, BarChart } from "recharts";
 import { Wallet, Banknote, TrendingUp, Landmark } from "lucide-react";
-import { T, Card, Pill, StatCard, ViewSwitch, Banner, PALETTE as P, th, td } from "./ui";
+import { T, Card, Pill, StatCard, ViewSwitch, Banner, PALETTE as P } from "./ui";
 import { legend } from "./period";
 import { PIPELINE } from "./pipeline";
 import { KELE_DIVS, INTERCO, intercoTotal } from "./kele";
+import { EditableCard, useSession } from "./setupEdit";
 
 const C = [P.wine, P.copper, P.teal, P.violet, P.sage, P.petrol, P.plum, P.sienna, "#9E9E9E"];
 
@@ -105,11 +106,15 @@ const SCENARIOS = {
 /** Forecast, Finance: the next 13 weeks of cash, its lowest point, the date and how far above the buffer it stays. */
 export function CashForecast() {
   const [sc, setSc] = useState("base");
-  const [label, delta, why] = SCENARIOS[sc];
+  const [adds, setAdds] = useSession("finance:cashAdds", []);
+  const [label, delta0, why] = SCENARIOS[sc];
+  const delta = { ...delta0 };
+  adds.forEach((a) => { const i = WEEKS.indexOf(a.week); const v = Math.abs(Number(a.amount) || 0); if (i >= 0) delta[i] = (delta[i] || 0) + (a.kind === "Receipt" ? v : -v); });
   let b = 44.8;
   const rows = WEEKS.map((w, i) => { const net = IN[i] - OUT[i] + (delta[i] || 0); b = +(b + net).toFixed(1); return { w, in: IN[i] + Math.max(0, delta[i] || 0), out: -(OUT[i] - Math.min(0, delta[i] || 0)), balance: b }; });
   const low = Math.min(...rows.map((r) => r.balance)); const lowW = rows.find((r) => r.balance === low).w; const head = +(low - 30).toFixed(1);
   return (
+    <>
     <Card title="Cash: the next 13 weeks" aside="Weekly receipts and payments; closing balance against the R30m buffer" accent={T.shale}>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
         <span style={{ fontSize: 12, fontWeight: 700, color: T.body }}>Scenario</span>
@@ -132,8 +137,13 @@ export function CashForecast() {
           <ReferenceLine x={lowW} stroke={T.warn} strokeDasharray="3 3" label={{ value: `Low point ${lowW}`, position: "insideTop", fontSize: 11, fill: T.warn }} />
         </ComposedChart>
       </ResponsiveContainer>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>{label}. Includes confirmed receipts, the payment runs, wages, VAT, loan instalments and approved capex. {head < 5 ? "Too close to the buffer: see the funding case on Fundability, or agree what to move." : "Stays above the buffer."}</div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>{label}. Includes confirmed receipts, the payment runs, wages, VAT, loan instalments and approved capex. {adds.length ? ` Includes ${adds.length} item${adds.length === 1 ? "" : "s"} added below.` : ""} {head < 5 ? "Too close to the buffer: see the funding case on Fundability, or agree what to move." : "Stays above the buffer."}</div>
     </Card>
+    <EditableCard title="Receipts and payments added to the forecast" aside="Anything the accounts do not know about yet; the chart above updates" label="item"
+      cols={[{ key: "what", label: "What", width: 220 }, { key: "kind", label: "Receipt or payment", options: ["Payment", "Receipt"] }, { key: "week", label: "Week", options: WEEKS }, { key: "amount", label: "Amount (R m)", num: true }]}
+      rows={adds} setRows={setAdds} blank={{ what: "", kind: "Payment", week: WEEKS[2], amount: "" }} render={{ amount: (v, r) => (v === "" ? "–" : `${r.kind === "Receipt" ? "+" : "−"}R${v}m`) }}
+      note="Receipts and payments from the accounting system load automatically. Use this for what they cannot know yet, such as a deposit you have agreed or a payment a client has promised." />
+    </>
   );
 }
 
@@ -151,33 +161,25 @@ const COMMITMENTS = [
 ];
 const BUDGET_VS = [["Dec", 42.0, 40.2], ["Jan", 39.5, 38.9], ["Feb", 37.0, 34.6], ["Mar", 43.5, 43.9]];
 /** Plan, Finance: what Finance has committed to (money, dates, who decides), then the approved budget against the forecast. */
+const COMMIT_STATUS = ["To approve", "Approved", "On track", "Due", "Case in draft", "Planned", "Not started", "Done"];
 export function FinanceCommitments() {
-  const tone = { Approved: T.good, "On track": T.good, "To approve": T.warn, Due: T.warn, "Case in draft": T.warn, Planned: T.body, "Not started": T.muted };
+  const tone = { Approved: T.good, "On track": T.good, Done: T.good, "To approve": T.warn, Due: T.warn, "Case in draft": T.warn, Planned: T.body, "Not started": T.muted };
+  const [rows, setRows] = useSession("finance:commitments", () => COMMITMENTS.map(([c, k, a, d, o, ap, st]) => ({ c, k, a, d, o, ap, st })));
+  const [budget, setBudget] = useSession("finance:budget", () => BUDGET_VS.map(([m, b, f]) => ({ m, b, f })));
   return (
     <>
-      <Card title="Finance commitments" aside="Money, dates and who decides; approved items become work in Execute" accent={P.wine}>
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 720 }}>
-            <thead><tr>{["Commitment", "Type", "Amount", "By when", "Decision owner", "Approved by", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-            <tbody>{COMMITMENTS.map(([c, k, a, d, o, ap, st]) => (
-              <tr key={c}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{c}</td><td style={td}><Pill>{k}</Pill></td><td style={{ ...td, whiteSpace: "nowrap", fontWeight: 700, color: T.ink }}>{a}</td><td style={{ ...td, whiteSpace: "nowrap" }}>{d}</td><td style={td}>{o}</td><td style={td}>{ap}</td><td style={{ ...td, fontWeight: 700, color: tone[st] || T.body, whiteSpace: "nowrap" }}>{st}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>
-      </Card>
-      <Card title="Revenue: approved budget against the forecast" aside="R million a month; the budget does not move, the forecast does">
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead><tr>{["Month", "Approved budget", "Latest forecast", "Difference"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-            <tbody>{BUDGET_VS.map(([m, b, f]) => { const d = +(f - b).toFixed(1); return <tr key={m}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{m}</td><td style={td}>R{b}m</td><td style={td}>R{f}m</td><td style={{ ...td, fontWeight: 700, color: d < 0 ? T.bad : T.good }}>{d < 0 ? "−" : "+"}R{Math.abs(d)}m</td></tr>; })}</tbody>
-          </table>
-        </div>
-        <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>November actual was R40.8m against a R42.0m budget. February's gap is the rain season.</div>
-      </Card>
+      <EditableCard title="Finance commitments" aside="Money, dates and who decides; approved items become work in Execute" label="commitment"
+        cols={[{ key: "c", label: "Commitment", width: 240 }, { key: "k", label: "Type", options: ["Budget", "Payments", "Collections", "Cash", "Capex", "Funding", "Obligation"] }, { key: "a", label: "Amount" }, { key: "d", label: "By when" }, { key: "o", label: "Decision owner" }, { key: "ap", label: "Approved by" }, { key: "st", label: "Status", options: COMMIT_STATUS }]}
+        rows={rows} setRows={setRows} blank={{ c: "", k: "Capex", a: "", d: "", o: "Financial manager", ap: "", st: "To approve" }}
+        render={{ k: (v) => <Pill>{v}</Pill>, a: (v) => <strong style={{ color: T.ink, whiteSpace: "nowrap" }}>{v}</strong>, st: (v) => <strong style={{ color: tone[v] || T.body, whiteSpace: "nowrap" }}>{v}</strong> }} />
+      <EditableCard title="Revenue: approved budget against the forecast" aside="R million a month; the budget does not move, the forecast does" label="month"
+        cols={[{ key: "m", label: "Month" }, { key: "b", label: "Approved budget (R m)", num: true }, { key: "f", label: "Latest forecast (R m)", num: true }, { key: "d", label: "Difference" }]}
+        rows={budget.map((x) => ({ ...x, d: x.b === "" || x.f === "" ? "" : +(Number(x.f) - Number(x.b)).toFixed(1) }))} setRows={(rs) => setBudget(rs.map(({ d, ...x }) => x))} blank={{ m: "", b: "", f: "" }}
+        render={{ b: (v) => `R${v}m`, f: (v) => `R${v}m`, d: (v) => (v === "" ? "–" : <strong style={{ color: v < 0 ? T.bad : T.good }}>{v < 0 ? "−" : "+"}R{Math.abs(v)}m</strong>) }}
+        note="November actual was R40.8m against a R42.0m budget. February's gap is the rain season. A budget change needs the board's approval; the forecast is Finance's to update." />
     </>
   );
 }
-
 export function CashFirst() {
   const low = Math.min(...CASH.map((c) => c.balance)); const lowW = CASH.find((c) => c.balance === low).w;
   return (
@@ -248,23 +250,23 @@ function BalanceSheet() {
   );
 }
 
+const num = (v) => Number(String(v).replace(/[^\d.-]/g, "")) || 0;
 function Loans() {
-  const total = LOANS.reduce((n, l) => n + l[2], 0), monthly = LOANS.reduce((n, l) => n + l[4], 0);
+  const [loans, setLoans] = useSession("finance:loans", () => LOANS.map(([l, f, b, r, m, e, sec]) => ({ l, f, b, r, m, e, sec })));
+  const [cov, setCov] = useSession("finance:covenants", () => COVENANTS.map(([k, need, now, ok]) => ({ k, need, now, st: ok ? "Met" : "Breach" })));
+  const total = loans.reduce((n, l) => n + num(l.b), 0), monthly = loans.reduce((n, l) => n + num(l.m), 0);
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <Card title="Loan accounts" aside={`${rm(total)} owed · ${rm(monthly)} a month in instalments`}>
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead><tr>{["Lender", "What for", "Balance", "Rate", "Instalment a month", "Ends", "Security"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-            <tbody>{LOANS.map(([l, f, b, r, m, e, sec]) => <tr key={l}><td style={{ ...td, fontWeight: 700, color: T.ink }}>{l}</td><td style={td}>{f}</td><td style={{ ...td, fontWeight: 700 }}>{rm(b)}</td><td style={td}>{r}</td><td style={td}>{m ? rm(m) : "None"}</td><td style={td}>{e}</td><td style={{ ...td, fontSize: 12 }}>{sec}</td></tr>)}</tbody>
-          </table>
-        </div>
-        <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Overdraft facility: R20m limit, nothing drawn.</div>
-      </Card>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
-        <Card title="Bank covenants" aside="Checked monthly">
-          {COVENANTS.map(([k, need, now, ok]) => <div key={k} style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: 10, alignItems: "center", padding: "7px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}><div><strong style={{ color: T.ink }}>{k}</strong><div style={{ fontSize: 12, color: T.muted }}>{need}</div></div><strong>{now}</strong><Pill color={ok ? T.good : T.bad} bg={ok ? T.goodSoft : T.badSoft}>{ok ? "Met" : "Breach"}</Pill></div>)}
-        </Card>
+      <EditableCard title="Loan accounts" aside={`${rm(total)} owed · ${rm(monthly)} a month in instalments`} label="loan"
+        cols={[{ key: "l", label: "Lender" }, { key: "f", label: "What for", width: 190 }, { key: "b", label: "Balance (R m)", num: true }, { key: "r", label: "Rate" }, { key: "m", label: "Instalment a month (R m)", num: true }, { key: "e", label: "Ends" }, { key: "sec", label: "Security", width: 170 }]}
+        rows={loans} setRows={setLoans} blank={{ l: "", f: "", b: "", r: "", m: "", e: "", sec: "" }}
+        render={{ b: (v) => <strong>{rm(num(v))}</strong>, m: (v) => (num(v) ? rm(num(v)) : "None") }}
+        note="Overdraft facility: R20m limit, nothing drawn. Balances update from the lenders' statements when the MOS is live; edit them here until then." />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 16, alignItems: "start" }}>
+        <EditableCard title="Bank covenants" aside="Checked monthly" label="covenant"
+          cols={[{ key: "k", label: "Covenant", width: 190 }, { key: "need", label: "Requirement" }, { key: "now", label: "Now" }, { key: "st", label: "Status", options: ["Met", "At risk", "Breach"] }]}
+          rows={cov} setRows={setCov} blank={{ k: "", need: "", now: "", st: "Met" }}
+          render={{ st: (v) => <Pill color={v === "Met" ? T.good : v === "At risk" ? T.warn : T.bad} bg={v === "Met" ? T.goodSoft : v === "At risk" ? T.warnSoft : T.badSoft}>{v}</Pill> }} />
         <Card title="Debt falling due" aside="Principal by year, R million">
           <ResponsiveContainer width="100%" height={190}>
             <BarChart data={[{ y: "2027", v: 35 }, { y: "2028", v: 52 }, { y: "2029", v: 61 }, { y: "2030", v: 48 }, { y: "Later", v: 30 }]} margin={{ top: 10, right: 10, left: -18 }}>
@@ -279,23 +281,31 @@ function Loans() {
 }
 
 function Equity() {
+  const [divs, setDivs] = useSession("finance:dividends", () => DIVIDENDS.map(([y, v, pct, st]) => ({ y, v: v == null ? "" : v, pct: pct == null ? "" : pct, st })));
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(260px, 0.9fr) minmax(0, 1.2fr)", gap: 16, alignItems: "start" }}>
-      <Card title="Who owns the company" aside="20 million ordinary shares, one class">
+      <Card title="Who owns the company" aside={<Pill color={T.body} bg="#F2F2F2">From your Universal Profile</Pill>}>
         <Donut title="Shareholding" data={HOLDERS.map(([n, p]) => [n, p])} size={150} />
         {HOLDERS.map(([n, p, note]) => <div key={n} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, padding: "6px 0", borderBottom: `1px solid ${T.line}` }}><span><strong style={{ color: T.ink }}>{n}</strong><span style={{ display: "block", fontSize: 12, color: T.muted }}>{note}</span></span><strong>{p}%</strong></div>)}
-        <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>51% black-owned, which counts towards B-BBEE ownership.</div>
+        <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>51% black-owned, which counts towards B-BBEE ownership. Shareholding comes from Ownership and management in the Universal Profile; change it there so funders and buyers see the same figures.</div>
       </Card>
-      <Card title="Dividends" aside="Policy: up to 30% of profit after debt service, only while debt service cover stays above 1.5x">
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead><tr>{["Year", "Declared", "Share of profit", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-            <tbody>{DIVIDENDS.map(([y, v, pct, st]) => <tr key={y}><td style={{ ...td, fontWeight: 700, color: T.ink }}>{y}</td><td style={td}>{v == null ? "–" : rm(v)}</td><td style={td}>{pct == null ? "–" : `${pct}%`}</td><td style={td}>{st}</td></tr>)}</tbody>
-          </table>
-        </div>
-        <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>FY2026 profit was kept in the business for fleet rebuilds. The board looks at an interim dividend in March 2027 once cash cover is back above 6 weeks.</div>
-      </Card>
+      <EditableCard title="Dividends" aside="Policy: up to 30% of profit after debt service, only while debt service cover stays above 1.5x" label="year"
+        cols={[{ key: "y", label: "Year" }, { key: "v", label: "Declared (R m)", num: true }, { key: "pct", label: "Share of profit (%)", num: true }, { key: "st", label: "Status", width: 190 }]}
+        rows={divs} setRows={setDivs} blank={{ y: "", v: "", pct: "", st: "Proposed" }} render={{ v: (v) => (v === "" ? "–" : rm(num(v))), pct: (v) => (v === "" ? "–" : `${v}%`) }}
+        note="FY2026 profit was kept in the business for fleet rebuilds. The board looks at an interim dividend in March 2027 once cash cover is back above 6 weeks." />
     </div>
+  );
+}
+
+// Finance facts held in the Universal Profile (sample).
+const PROFILE_FIN = [["Financial year end", "End of February"], ["Auditor", "Mazars, Witbank office"], ["Accounting software", "Sage Business Cloud"], ["Books up to date", "Yes, to November 2026"], ["Overdraft facility", "R20m, Standard Bank"], ["Client payment terms", "30 days (contract)"], ["Insurance", "Fleet and liability, renewed Sep 2026"]];
+function ProfileFacts() {
+  return (
+    <Card title="From your Universal Profile" aside="Read-only here; change them in the profile so funders see the same">
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 8 }}>
+        {PROFILE_FIN.map(([k, v]) => <div key={k} style={{ border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px" }}><div style={{ fontSize: 11, color: T.muted }}>{k}</div><div style={{ fontSize: 13, fontWeight: 700, color: T.ink }}>{v}</div></div>)}
+      </div>
+    </Card>
   );
 }
 
@@ -305,6 +315,7 @@ export function FinancePosition() {
   return (
     <>
       <Banner title="Financial position" sub="Balance sheet, loans, equity and dividends" icon="building" />
+      <ProfileFacts />
       <ViewSwitch views={[{ id: "balance", label: "Balance sheet" }, { id: "loans", label: "Loan accounts" }, { id: "equity", label: "Equity and dividends" }]} active={view} onPick={setView} />
       {view === "balance" && <BalanceSheet />}
       {view === "loans" && <Loans />}

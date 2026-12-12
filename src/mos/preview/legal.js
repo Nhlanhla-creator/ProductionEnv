@@ -6,52 +6,50 @@
  *    log in, we record what was sent and received.
  *  - Delegations of authority and the policy register.
  *  - Decisions coming up, taken at the existing board or directors' meetings.
- * Sample data; nothing saves yet.
+ * Every register can be edited (session only until the backend). Registrations held in the Universal Profile
+ * (tax, B-BBEE, COIDA, CIPC) create their renewal obligations automatically; the policy list starts from the profile.
  */
 import React, { useState } from "react";
-import { T, Card, Pill, tint, th, td } from "./ui";
+import { T, Pill, tint } from "./ui";
 import { useSetup } from "./setup";
 import { appointmentRows, APPOINTED } from "./sectorSetup";
+import { EditableCard, useSession } from "./setupEdit";
 
 // [obligation, kind, comes from, legal deadline, last day for notice, our decision date, owner, who has it now, status, evidence]
 const OBLIGATIONS = [
   ["Drill and blast contract with Inyanga", "Contract renewal", "Contract, clause 21", "31 Mar 2027 (expiry)", "31 Dec 2026", "20 Dec 2026", "Managing director", "Managing director", "Decision due", "Signed notice"],
   ["Water use licence", "Licence renewal", "National Water Act licence conditions", "15 Mar 2027 (expiry)", "–", "6 Jan 2027 (lodge)", "Company secretary", "Mokoena Attorneys", "With counsel", "Lodged application and receipt"],
-  ["CIPC annual return", "Filing", "Companies Act", "13 Jan 2027", "–", "6 Jan 2027", "Company secretary", "Company secretary", "On track", "CIPC confirmation"],
+  ["CIPC annual return", "Filing", "Universal Profile: legal and compliance (Companies Act)", "13 Jan 2027", "–", "6 Jan 2027", "Company secretary", "Company secretary", "On track", "CIPC confirmation"],
   ["Explosives magazine permit", "Permit", "Explosives Act", "28 Feb 2027 (expiry)", "–", "15 Jan 2027", "Mine overseer", "Mine overseer", "On track", "Renewed permit"],
   ["Cat Financial fleet agreement: annual insurance certificate", "Contract obligation", "Fleet finance agreement, clause 9", "31 Jan 2027", "–", "20 Jan 2027", "Financial manager", "Broker", "Waiting on broker", "Insurance certificate sent"],
+  ["Tax compliance status (SARS PIN)", "Registration renewal", "Universal Profile: legal and compliance", "18 Feb 2027 (PIN expires)", "–", "4 Feb 2027", "Financial manager", "Financial manager", "On track", "New PIN on the profile"],
+  ["B-BBEE certificate (level 2)", "Registration renewal", "Universal Profile: legal and compliance", "30 Apr 2027 (expiry)", "–", "1 Mar 2027 (book verification)", "Financial manager", "Verification agency", "Planned", "New certificate on the profile"],
+  ["COIDA letter of good standing", "Registration renewal", "Universal Profile: legal and compliance", "31 Mar 2027 (expiry)", "–", "1 Mar 2027", "HR manager", "HR manager", "Planned", "Letter on the profile"],
   ["POPIA: annual review of personal information processing", "Compliance", "Protection of Personal Information Act", "No fixed date", "–", "28 Feb 2027", "Information officer", "Information officer", "Planned", "Review record"],
 ];
+const OB_COLS = [{ key: "o", label: "Obligation", width: 220 }, { key: "k", label: "Kind", options: ["Contract renewal", "Licence renewal", "Registration renewal", "Filing", "Permit", "Contract obligation", "Compliance"] }, { key: "src", label: "Comes from", width: 170 }, { key: "legal", label: "Legal deadline" }, { key: "notice", label: "Last day for notice" }, { key: "ours", label: "Our decision date" }, { key: "own", label: "Owner" }, { key: "now", label: "Who has it now" }, { key: "st", label: "Status", options: ["On track", "Planned", "Decision due", "With counsel", "Waiting on broker", "Overdue", "Done"] }, { key: "ev", label: "Closes with", width: 160 }];
 export function ObligationsRegister() {
   const { divisions, siteInfo } = useSetup();
   const { rows } = appointmentRows(divisions, siteInfo);
   const open = rows.filter((r) => !(APPOINTED[r.key] || "").trim());
-  const tone = (s) => (/due|Waiting|With counsel/i.test(s) ? T.warn : /Overdue/.test(s) ? T.bad : T.good);
+  const [obs, setObs] = useSession("legal:obligations", () => OBLIGATIONS.map(([o, k, src, legal, notice, ours, own, now, st, ev]) => ({ o, k, src, legal, notice, ours, own, now, st, ev })));
+  const tone = (s2) => (/Overdue/.test(s2) ? T.bad : /due|Waiting|With counsel/i.test(s2) ? T.warn : T.good);
   return (
-    <Card title="Obligations register" aside="The legal deadline, the last day to give notice and our own decision date are kept apart" accent="#5D4037">
-      <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 960 }}>
-          <thead><tr>{["Obligation", "Comes from", "Legal deadline", "Last day for notice", "Our decision date", "Owner", "Who has it now", "Status"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{OBLIGATIONS.map(([o, k, src, legal, notice, ours, own, now, st, ev]) => (
-            <tr key={o}>
-              <td style={{ ...td, fontWeight: 600, color: T.ink }}>{o}<div style={{ fontSize: 11, color: T.muted, fontWeight: 400 }}>{k} · closes with: {ev}</div></td>
-              <td style={{ ...td, fontSize: 12 }}>{src}</td>
-              <td style={{ ...td, fontWeight: 700, color: T.ink, whiteSpace: "nowrap" }}>{legal}</td>
-              <td style={{ ...td, whiteSpace: "nowrap", fontWeight: notice !== "–" ? 700 : 400, color: notice !== "–" ? T.bad : T.muted }}>{notice}</td>
-              <td style={{ ...td, whiteSpace: "nowrap" }}>{ours}</td>
-              <td style={td}>{own}</td><td style={td}>{now}</td>
-              <td style={{ ...td, fontWeight: 700, color: tone(st), whiteSpace: "nowrap" }}>{st}</td>
-            </tr>
-          ))}
-          <tr><td colSpan={8} style={{ ...td, background: tint("#5D4037", "0D") }}>
-            <strong style={{ color: T.ink }}>Legal appointments (from Setup):</strong> {rows.length - open.length} of {rows.length} filled.
-            {open.length > 0 && <span> Still needed: {open.slice(0, 4).map((r) => `${r.a}: ${r.pl.replace(" (", ", ").replace(/\)$/, "")}`).join("; ")}{open.length > 4 ? `; and ${open.length - 4} more` : ""}. Legal deadline: before work starts at that site.</span>}
-          </td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>Moving our own decision date never moves the legal deadline; both keep their history. Each date also shows on the governance calendar as a critical event.</div>
-    </Card>
+    <EditableCard title="Obligations register" aside="The legal deadline, the last day to give notice and our own decision date are kept apart" label="obligation" cols={OB_COLS} rows={obs} setRows={setObs}
+      blank={{ o: "", k: "Compliance", src: "", legal: "", notice: "–", ours: "", own: "", now: "", st: "Planned", ev: "" }}
+      render={{
+        src: (v) => <span style={{ fontSize: 12 }}>{v}{/^Universal Profile/.test(v) && <div><Pill color={T.good} bg={T.goodSoft}>Added automatically</Pill></div>}</span>,
+        legal: (v) => <strong style={{ color: T.ink, whiteSpace: "nowrap" }}>{v}</strong>,
+        notice: (v) => <span style={{ whiteSpace: "nowrap", fontWeight: v !== "–" ? 700 : 400, color: v !== "–" ? T.bad : T.muted }}>{v}</span>,
+        st: (v) => <strong style={{ color: tone(v), whiteSpace: "nowrap" }}>{v}</strong>,
+      }}
+      note={<>
+        <span style={{ display: "block", background: tint("#5D4037", "0D"), borderRadius: 8, padding: "8px 10px", marginBottom: 6, color: T.body }}>
+          <strong style={{ color: T.ink }}>Legal appointments (from Setup):</strong> {rows.length - open.length} of {rows.length} filled.
+          {open.length > 0 && <span> Still needed: {open.slice(0, 4).map((r) => `${r.a}: ${r.pl.replace(" (", ", ").replace(/\)$/, "")}`).join("; ")}{open.length > 4 ? `; and ${open.length - 4} more` : ""}. Legal deadline: before work starts at that site.</span>}
+        </span>
+        Registrations in the Universal Profile (tax, B-BBEE, COIDA, CIPC) add their renewals here automatically when the expiry date is captured. Moving our own decision date never moves the legal deadline; both keep their history.
+      </>} />
   );
 }
 
@@ -63,24 +61,19 @@ const REQUESTS = [
   ["LR-12", "Employment contract template for fixed-term operators", "HR manager", "Mokoena Attorneys", "done", "20 Nov", "2 Dec: template received", "Closed: template in the document vault", "–"],
 ];
 export function LegalRequests() {
+  const [reqs, setReqs] = useSession("legal:requests", () => REQUESTS.map(([ref, q, from, withWhom, wait, sent, heard, next, due]) => ({ ref, q, from, withWhom, wait, sent, heard, next, due })));
   const [filter, setFilter] = useState("open");
-  const rows = REQUESTS.filter((r) => (filter === "open" ? r[4] !== "done" : filter === "all" ? true : r[4] === filter));
-  const chip = (id, l) => <button key={id} aria-pressed={filter === id} onClick={() => setFilter(id)} style={{ border: `1px solid ${filter === id ? T.shale : T.line}`, background: filter === id ? T.shale : "#fff", color: filter === id ? "#fff" : T.ink, borderRadius: 999, padding: "4px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{l} ({REQUESTS.filter((r) => (id === "open" ? r[4] !== "done" : id === "all" ? true : r[4] === id)).length})</button>;
+  const match = (r, id) => (id === "open" ? r.wait !== "done" : id === "all" ? true : r.wait === id);
+  const chip = (id, l) => <button key={id} aria-pressed={filter === id} onClick={() => setFilter(id)} style={{ border: `1px solid ${filter === id ? T.shale : T.line}`, background: filter === id ? T.shale : "#fff", color: filter === id ? "#fff" : T.ink, borderRadius: 999, padding: "4px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{l} ({reqs.filter((r) => match(r, id)).length})</button>;
+  const shown = reqs.filter((r) => match(r, filter));
   return (
-    <Card title="Legal requests" aside="Who has each one now; counsel works by email, we record what was sent and received" accent="#5D4037">
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>{chip("open", "Open")}{chip("counsel", "Waiting on counsel")}{chip("us", "Waiting on us")}{chip("all", "All")}</div>
-      <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 820 }}>
-          <thead><tr>{["Ref", "Request", "Raised by", "With", "Sent", "Last heard", "Next step", "Due"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{rows.map(([ref, q, from, withWhom, wait, sent, heard, next, due]) => (
-            <tr key={ref}><td style={{ ...td, fontWeight: 700, color: T.ink }}>{ref}</td><td style={{ ...td, color: T.ink }}>{q}</td><td style={td}>{from}</td>
-              <td style={td}>{withWhom}<div><Pill color={wait === "counsel" ? "#5F7D95" : wait === "us" ? T.warn : T.good} bg={wait === "counsel" ? "#E3EBF1" : wait === "us" ? T.warnSoft : T.goodSoft}>{wait === "counsel" ? "Waiting on counsel" : wait === "us" ? "Waiting on us" : "Done"}</Pill></div></td>
-              <td style={td}>{sent}</td><td style={td}>{heard}</td><td style={td}>{next}</td><td style={{ ...td, whiteSpace: "nowrap", fontWeight: 700, color: due === "9 Dec" ? T.bad : T.ink }}>{due}{due === "9 Dec" && <div style={{ fontSize: 11, color: T.bad }}>2 days late</div>}</td></tr>
-          ))}</tbody>
-        </table>
-      </div>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>Advice and drafts stay with the people allowed to see them; this list shows status and dates only.</div>
-    </Card>
+    <EditableCard title="Legal requests" aside="Who has each one now; counsel works by email, we record what was sent and received" label="request"
+      cols={[{ key: "ref", label: "Ref" }, { key: "q", label: "Request", width: 220 }, { key: "from", label: "Raised by" }, { key: "withWhom", label: "With" }, { key: "wait", label: "Waiting on", options: ["counsel", "us", "done"] }, { key: "sent", label: "Sent" }, { key: "heard", label: "Last heard" }, { key: "next", label: "Next step", width: 190 }, { key: "due", label: "Due" }]}
+      rows={shown} setRows={(rs) => setReqs([...reqs.filter((r) => !match(r, filter)), ...rs])}
+      blank={{ ref: `LR-${17 + reqs.length - REQUESTS.length}`, q: "", from: "", withWhom: "Mokoena Attorneys", wait: "counsel", sent: "", heard: "–", next: "", due: "" }}
+      render={{ wait: (v) => <Pill color={v === "counsel" ? "#5F7D95" : v === "us" ? T.warn : T.good} bg={v === "counsel" ? "#E3EBF1" : v === "us" ? T.warnSoft : T.goodSoft}>{v === "counsel" ? "Waiting on counsel" : v === "us" ? "Waiting on us" : "Done"}</Pill> }}
+      extra={<span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{chip("open", "Open")}{chip("counsel", "Waiting on counsel")}{chip("us", "Waiting on us")}{chip("all", "All")}</span>}
+      note="Advice and drafts stay with the people allowed to see them; this list shows status and dates only." />
   );
 }
 
@@ -101,28 +94,19 @@ const POLICIES = [
   ["Signing authority", "Company secretary", "Jun 2026", "Jun 2027", "Managers", "9 of 9"],
 ];
 export function GovernanceRegisters() {
+  const [dels, setDels] = useSession("legal:delegations", () => DELEGATIONS.map(([w, l, who, alt, from, by]) => ({ w, l, who, alt, from, by })));
+  const [pols, setPols] = useSession("legal:policies", () => POLICIES.map(([p, o, last, next, who, ack]) => ({ p, o, last, next, who, ack })));
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.1fr) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
-      <Card title="Delegations of authority" aside="Who may approve what, from when; the version used at signing is kept">
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead><tr>{["What", "Limit", "Who", "Alternate", "From"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-            <tbody>{DELEGATIONS.map(([w, l, who, alt, from, by]) => (
-              <tr key={w + l}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{w}</td><td style={td}>{l}</td><td style={td}>{who}</td><td style={{ ...td, color: /None/.test(alt) ? T.bad : T.body, fontWeight: /None/.test(alt) ? 700 : 400 }}>{alt}</td><td style={{ ...td, fontSize: 12 }}>{from}<div style={{ color: T.muted }}>{by}</div></td></tr>
-            ))}</tbody>
-          </table>
-        </div>
-      </Card>
-      <Card title="Policy register" aside="Owner, review date and who has acknowledged it">
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead><tr>{["Policy", "Owner", "Next review", "Acknowledged"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-            <tbody>{POLICIES.map(([p, o, last, next, who, ack]) => (
-              <tr key={p}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{p}<div style={{ fontSize: 11, color: T.muted, fontWeight: 400 }}>Approved {last} · {who}</div></td><td style={td}>{o}</td><td style={{ ...td, fontWeight: /Overdue/.test(next) ? 700 : 400, color: /Overdue/.test(next) ? T.bad : T.body }}>{next}</td><td style={td}>{ack}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>
-      </Card>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))", gap: 16, alignItems: "start" }}>
+      <EditableCard title="Delegations of authority" aside="Who may approve what, from when; the version used at signing is kept" label="delegation"
+        cols={[{ key: "w", label: "What", width: 180 }, { key: "l", label: "Limit" }, { key: "who", label: "Who" }, { key: "alt", label: "Alternate" }, { key: "from", label: "From" }, { key: "by", label: "Approved by" }]}
+        rows={dels} setRows={setDels} blank={{ w: "", l: "", who: "", alt: "", from: "", by: "Board" }}
+        render={{ alt: (v) => <span style={{ color: /None/.test(v) ? T.bad : T.body, fontWeight: /None/.test(v) ? 700 : 400 }}>{v}</span> }} />
+      <EditableCard title="Policy register" aside="Owner, review date and who has acknowledged it" label="policy"
+        cols={[{ key: "p", label: "Policy", width: 180 }, { key: "o", label: "Owner" }, { key: "last", label: "Last approved" }, { key: "next", label: "Next review" }, { key: "who", label: "Applies to" }, { key: "ack", label: "Acknowledged" }]}
+        rows={pols} setRows={setPols} blank={{ p: "", o: "", last: "", next: "", who: "Everyone", ack: "–" }}
+        render={{ next: (v) => <span style={{ fontWeight: /Overdue/.test(v) ? 700 : 400, color: /Overdue/.test(v) ? T.bad : T.body }}>{v}</span> }}
+        note="The list starts from the policies ticked under Governance in the Universal Profile." />
     </div>
   );
 }
@@ -135,15 +119,11 @@ const DECISIONS = [
   ["Approve asset finance for two haul trucks", "Funding case, needed by 1 Mar", "Quarterly board and strategy, 21 Jan", "Financial manager", "Counsel reviews the agreement"],
 ];
 export function DecisionsComingUp() {
+  const [rows, setRows] = useSession("legal:decisions", () => DECISIONS.map(([d, why, where, own, legal]) => ({ d, why, where, own, legal })));
   return (
-    <Card title="Decisions coming up" aside="Taken at the board or directors' meetings already on the governance calendar" accent="#5D4037">
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead><tr>{["Decision", "Why now", "Where it is decided", "Pack owner", "Legal input"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-        <tbody>{DECISIONS.map(([d, why, where, own, legal]) => (
-          <tr key={d}><td style={{ ...td, fontWeight: 600, color: T.ink }}>{d}</td><td style={td}>{why}</td><td style={td}>{where}</td><td style={td}>{own}</td><td style={{ ...td, fontSize: 12 }}>{legal}</td></tr>
-        ))}</tbody>
-      </table>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>Papers and minutes stay with the company secretary. A small company without a board uses the same list for its directors' or owners' decisions.</div>
-    </Card>
+    <EditableCard title="Decisions coming up" aside="Taken at the board or directors' meetings already on the governance calendar" label="decision"
+      cols={[{ key: "d", label: "Decision", width: 220 }, { key: "why", label: "Why now" }, { key: "where", label: "Where it is decided", width: 190 }, { key: "own", label: "Pack owner" }, { key: "legal", label: "Legal input" }]}
+      rows={rows} setRows={setRows} blank={{ d: "", why: "", where: "Quarterly board and strategy", own: "Company secretary", legal: "" }}
+      note="Papers and minutes stay with the company secretary. A small company without a board uses the same list for its directors' or owners' decisions." />
   );
 }

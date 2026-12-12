@@ -7,6 +7,7 @@
 import React, { useState } from "react";
 import { Target, Send, FileCheck, Award, CircleCheck, TriangleAlert, FileText, Clock, MapPin, ShieldCheck, ThumbsUp, ThumbsDown } from "lucide-react";
 import { T, Card, Pill, StatCard, Banner, ViewSwitch, PALETTE as P, th, td } from "./ui";
+import { useSession } from "./setupEdit";
 
 const fld = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "7px 9px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink, width: "100%", boxSizing: "border-box" };
 const btn = { display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 9, padding: "6px 11px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
@@ -88,8 +89,16 @@ const CONTRACTS = [
 const scoreOf = (c) => Math.round(CRITERIA.reduce((n, [, w], i) => n + (c.scores[i] / 5) * w, 0));
 const verdict = (s) => (s >= 75 ? ["Strong deal", T.good, T.goodSoft] : s >= 55 ? ["Fair", T.warn, T.warnSoft] : ["Onerous", T.bad, T.badSoft]);
 
+// New in My Opportunities (customer and tender matches) and direct enquiries, not yet qualified.
+const INBOX = [
+  { id: "N-1", customer: "Mafube Colliery", need: "Coal haulage, west block", type: "Tender", value: "R41m", closes: "29 Jan", match: 86, source: "My Opportunities: Tenders", location: "Mpumalanga", term: "24 months", approval: "Not registered" },
+  { id: "N-2", customer: "Universal Coal", need: "Rehabilitation dozing, Kangala", type: "Quotation", value: "R9m", closes: "15 Jan", match: 74, source: "My Opportunities: Customers", location: "Mpumalanga", term: "12 months", approval: "Not registered" },
+];
 function Opportunities() {
-  const [opps, setOpps] = useState(() => OPPS.map(toOpp));
+  const [opps, setOpps] = useSession("commercial:opps", () => OPPS.map(toOpp));
+  const [inbox, setInbox] = useSession("commercial:inbox", INBOX);
+  const [enq, setEnq] = useState(null);
+  const [drop, setDrop] = useState(null);
   const [stage, setStage] = useState("all");
   const rows = opps.filter((o) => stage === "all" || o.status === stage);
   const counts = CUSTOMER_STAGES.map((s) => [s, opps.filter((o) => o.status === s).length]);
@@ -106,14 +115,45 @@ function Opportunities() {
           </React.Fragment>
         ))}
       </div>
-      <Card title="Opportunities" aside="From My Matches: Customers, tender portals and existing clients. Click a stage to filter.">
+      <Card title="New opportunities to qualify" aside="From My Opportunities and direct enquiries; qualify to add to the list below, or drop with a reason">
+        {inbox.length ? inbox.map((o) => (
+          <div key={o.id} style={{ display: "grid", gap: 6, padding: "8px 0", borderBottom: `1px solid ${T.line}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 13 }}>
+              <span><strong style={{ color: T.ink }}>{o.customer}</strong>: {o.need} · {o.value} · closes {o.closes} <span style={{ color: T.muted }}>· {o.source}{o.match ? ` · ${o.match}% match` : ""}</span></span>
+              <span style={{ display: "flex", gap: 6 }}>
+                <button onClick={() => { setOpps([{ ...o, id: `O-${111 + opps.length - OPPS.length}`, status: "Shortlisted" }, ...opps]); setInbox(inbox.filter((x) => x.id !== o.id)); }} style={dark}><ThumbsUp size={13} aria-hidden="true" /> Qualify</button>
+                <button onClick={() => setDrop({ id: o.id, why: "" })} style={btn}><ThumbsDown size={13} aria-hidden="true" /> Drop</button>
+              </span>
+            </div>
+            {drop?.id === o.id && (
+              <div style={{ display: "flex", gap: 6 }}>
+                <input aria-label="Why drop it" placeholder="Why, e.g. outside our region" value={drop.why} onChange={(e) => setDrop({ ...drop, why: e.target.value })} style={fld} />
+                <button disabled={!drop.why.trim()} onClick={() => { setOpps([...opps, { ...o, id: `O-${111 + opps.length - OPPS.length}`, status: "Declined", approval: `Dropped: ${drop.why.trim()}` }]); setInbox(inbox.filter((x) => x.id !== o.id)); setDrop(null); }} style={drop.why.trim() ? dark : { ...btn, opacity: 0.5 }}>Drop</button>
+                <button onClick={() => setDrop(null)} style={btn}>Cancel</button>
+              </div>
+            )}
+          </div>
+        )) : <div style={{ fontSize: 13, color: T.muted }}>Nothing new to qualify.</div>}
+        <div style={{ marginTop: 10 }}>
+          {enq ? (
+            <form onSubmit={(e) => { e.preventDefault(); if (enq.customer.trim() && enq.need.trim()) { setInbox([...inbox, { ...enq, id: `N-${inbox.length + 3}`, type: "Quotation", match: null, source: "Direct enquiry", location: "", term: "", approval: "Not registered" }]); setEnq(null); } }} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 6, background: T.cream, borderRadius: 10, padding: 10 }}>
+              <input aria-label="Customer" placeholder="Customer" value={enq.customer} onChange={(e) => setEnq({ ...enq, customer: e.target.value })} style={fld} />
+              <input aria-label="What they need" placeholder="What they need" value={enq.need} onChange={(e) => setEnq({ ...enq, need: e.target.value })} style={fld} />
+              <input aria-label="Estimated value" placeholder="Estimated value" value={enq.value} onChange={(e) => setEnq({ ...enq, value: e.target.value })} style={fld} />
+              <input aria-label="Closing" placeholder="Closing" value={enq.closes} onChange={(e) => setEnq({ ...enq, closes: e.target.value })} style={fld} />
+              <span style={{ display: "flex", gap: 6 }}><button type="submit" style={dark}>Add</button><button type="button" onClick={() => setEnq(null)} style={btn}>Cancel</button></span>
+            </form>
+          ) : <button onClick={() => setEnq({ customer: "", need: "", value: "", closes: "" })} style={btn}>Log a direct enquiry</button>}
+        </div>
+      </Card>
+      <Card title="Opportunities" aside="From My Opportunities: Customers and Tenders, tender portals and existing clients. Click a stage to filter.">
         <div style={{ fontSize: 12, color: T.muted, marginBottom: 8 }}>Four different things, kept apart: match strength (how well the need fits us), sales stage (where we are), bid status (in Tender responses) and buyer approval (whether the buyer has registered us).</div>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 1080 }}>
             <thead><tr>{["Match strength", "Customer", "Product or service required", "Type", "Estimated value", "Term", "Closing", "Source", "Buyer approval", "Sales stage"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
             <tbody>{rows.map((o) => (
               <tr key={o.id}>
-                <td style={td}><span style={{ display: "inline-grid", placeItems: "center", width: 40, height: 40, borderRadius: 20, border: `3px solid ${o.match >= 85 ? T.good : o.match >= 75 ? P.petrol : T.muted}`, fontSize: 12, fontWeight: 800, color: T.ink }}>{o.match}%</span></td>
+                <td style={td}><span style={{ display: "inline-grid", placeItems: "center", width: 40, height: 40, borderRadius: 20, border: `3px solid ${o.match >= 85 ? T.good : o.match >= 75 ? P.petrol : T.muted}`, fontSize: 12, fontWeight: 800, color: T.ink }}>{o.match == null ? "–" : `${o.match}%`}</span></td>
                 <td style={{ ...td, color: T.ink, fontWeight: 700 }}>{o.customer}<div style={{ fontSize: 11, color: T.muted, fontWeight: 400 }}>{o.location}</div></td>
                 <td style={td}>{o.need}</td>
                 <td style={td}><Pill>{o.type}</Pill></td>
