@@ -276,7 +276,7 @@ function TenderResponseFor({ list }) {
           <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Each document lives once in My Documents and attaches to every bid that needs it. Renew it there and every bid picks it up.</div>
         </Card>
       </div>
-      {ASSIST[t.id] ? <BidAssistant key={t.id} tenderId={t.id} /> : <Card title="Bid assistant" aside="Growth Suite on Premium"><div style={{ fontSize: 13, color: T.muted }}>Estimated points and AI drafting start once this tender's pack has been read. Open Nkangala District Municipality's road tender (NDM/2027/04) to see the sample.</div></Card>}
+      {ASSIST[t.id] ? <BidAssistant key={t.id} tenderId={t.id} /> : <Card title="Bid assistant" aside="Growth Suite plan"><div style={{ fontSize: 13, color: T.muted }}>Estimated points and AI drafting start once this tender's pack has been read. Open Nkangala District Municipality's road tender (NDM/2027/04) to see the sample.</div></Card>}
     </div>
   );
 }

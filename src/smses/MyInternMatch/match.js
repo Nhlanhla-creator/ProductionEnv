@@ -175,7 +175,7 @@ export default function InternMatchesPage() {
         expandedWidth={280}
         collapsedWidth={80}
         plans={["Standard", "Premium"]}
-        upgradeMessage={"Upgrade to Standard or Premium to access intern matching features including direct communication and performance analytics."}
+        upgradeMessage={"Upgrade to Matchmaking or Growth Suite to access intern matching features including direct communication and performance analytics."}
         primaryLabel={"View Available Plans"}
         onPrimary={() => navigate("/billing/subscriptions")}
       />

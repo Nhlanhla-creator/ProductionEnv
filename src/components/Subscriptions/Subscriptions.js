@@ -34,7 +34,9 @@ import {
   getAddOns,
   getSmeScoreState,
   requiresVerifiedPlan,
-  getSmeStaleState
+  getSmeStaleState,
+  planDisplay,
+  planLabel,
 } from "../../config/subscriptionsConfig"
 import { onAuthStateChanged } from "firebase/auth"
 // FRONTEND-ONLY: Mock payment processing
@@ -324,7 +326,7 @@ const ReusableSubscription = ({
           }
           
           setTimeout(() => {
-            alert(`⚠️ Your voucher has expired!\n\nYou have been reverted to the ${freePlan.name} plan.\n\nTo regain premium features, please purchase a subscription or contact your catalyst for a new voucher.`)
+            alert(`⚠️ Your voucher has expired!\n\nYou have been reverted to the ${planDisplay(freePlan)} plan.\n\nTo regain premium features, please purchase a subscription or contact your catalyst for a new voucher.`)
           }, 500)
           
           return true
@@ -532,7 +534,7 @@ const ReusableSubscription = ({
 
   const getCurrentPlanDisplayName = () => {
     const planKey = getCurrentPlanKey()
-    return plans[planKey]?.name || plans[freePlanKey].name
+    return planDisplay(plans[planKey]) || planDisplay(plans[freePlanKey])
   }
 
   const getCurrentPlanAmount = () => {
@@ -868,7 +870,7 @@ const ReusableSubscription = ({
                   <th key={planKey} style={baseStyles.featureTh}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
                       <div style={{ width: "12px", height: "12px", background: colors.accentGold, borderRadius: "50%" }}></div>
-                      {plans[planKey].name} {plans[planKey].price[billingCycle] === 0 ? "(Free)" : ""}
+                      {planDisplay(plans[planKey])} {plans[planKey].price[billingCycle] === 0 ? "(Free)" : ""}
                     </div>
                   </th>
                 ))}
@@ -905,7 +907,7 @@ const ReusableSubscription = ({
                 const savings = (monthly * 12) - annual
                 return (
                   <span key={planKey}>
-                    {plan.name}: {annual === 0 ? "N/A" : `R${annual}/year${savings > 0 ? ` (save R${savings})` : ''}`}
+                    {planDisplay(plan)}: {annual === 0 ? "N/A" : `R${annual}/year${savings > 0 ? ` (save R${savings})` : ''}`}
                     {index < planKeys.length - 1 ? " | " : ""}
                   </span>
                 )
@@ -998,7 +1000,7 @@ const ReusableSubscription = ({
           customerName: fullName || userFullName,
         }).catch(err => console.error("Notification dispatch error:", err))
 
-        alert(`${plan.name} plan activated successfully!`)
+        alert(`${planDisplay(plan)} plan activated successfully!`)
         setUpgradeDowngradeAction(null)
         setShowPlanChangeConfirm(false)
         setTimeout(() => loadUserSubscription(user.uid), 1000)
@@ -1094,8 +1096,8 @@ const ReusableSubscription = ({
         }
         
         const successMessage = isTrialEligible
-          ? `🎉 Welcome to your ${plan.name} plan!\n\n✨ You're getting 3 MONTHS FREE!\n• Trial period: ${trialStartDate.toLocaleDateString()} - ${trialEndDate.toLocaleDateString()}\n• Regular billing starts: ${trialEndDate.toLocaleDateString()}\n• Monthly rate after trial: R${planPrice}\n\nEnjoy all premium features at no cost for the first 3 months!`
-          : `🎉 Subscription ${isExistingUser ? (planOrder[planKey] > planOrder[getCurrentPlanKey()] ? "upgraded" : "downgraded") : "activated"} successfully!\n\nYour ${plan.name} plan is now active.`
+          ? `🎉 Welcome to your ${planDisplay(plan)} plan!\n\n✨ You're getting 3 MONTHS FREE!\n• Trial period: ${trialStartDate.toLocaleDateString()} - ${trialEndDate.toLocaleDateString()}\n• Regular billing starts: ${trialEndDate.toLocaleDateString()}\n• Monthly rate after trial: R${planPrice}\n\nEnjoy all premium features at no cost for the first 3 months!`
+          : `🎉 Subscription ${isExistingUser ? (planOrder[planKey] > planOrder[getCurrentPlanKey()] ? "upgraded" : "downgraded") : "activated"} successfully!\n\nYour ${planDisplay(plan)} plan is now active.`
 
         alert(successMessage)
         setUpgradeDowngradeAction(null)
@@ -1141,7 +1143,7 @@ const ReusableSubscription = ({
       alert("No active subscription found.")
       return
     }
-    const confirmMessage = `Are you sure you want to cancel your ${currentSubscription.plan} subscription?\n\nThis will:\n• Stop automatic renewals\n• Downgrade you to ${plans[freePlanKey].name} plan\n• Remove premium features\n\nThis action cannot be undone.`
+    const confirmMessage = `Are you sure you want to cancel your ${planLabel(currentSubscription.plan)} subscription?\n\nThis will:\n• Stop automatic renewals\n• Downgrade you to ${plans[freePlanKey].name} plan\n• Remove premium features\n\nThis action cannot be undone.`
     if (!window.confirm(confirmMessage)) return
 
     try {
@@ -1178,7 +1180,7 @@ const ReusableSubscription = ({
         customerName: fullName || user?.displayName,
       }).catch(err => console.error("Cancellation notification error:", err))
 
-      alert(`Subscription cancelled successfully!\n\nYou've been downgraded to the ${plans[freePlanKey].name} plan.\nYour premium features will remain active until the end of your current billing period.`)
+      alert(`Subscription cancelled successfully!\n\nYou've been downgraded to the ${planDisplay(plans[freePlanKey])} plan.\nYour premium features will remain active until the end of your current billing period.`)
       setTimeout(() => loadUserSubscription(user.uid), 1000)
     } catch (error) {
       console.error("Error cancelling subscription:", error)
@@ -1302,7 +1304,7 @@ const ReusableSubscription = ({
             <div>
               <strong>⚠️ Your voucher has expired!</strong>
               <div style={{ fontWeight: 400, fontSize: "0.85rem", marginTop: "0.25rem" }}>
-                You have been reverted to the {plans[freePlanKey]?.name || "Basic"} plan. 
+                You have been reverted to the {planDisplay(plans[freePlanKey]) || "Start"} plan. 
                 Please contact your catalyst for a new voucher or upgrade to regain premium features.
               </div>
             </div>
@@ -1462,7 +1464,7 @@ const ReusableSubscription = ({
                   </div>
                 )}
 
-                <h3 style={{ ...baseStyles.planName, fontSize: "clamp(1.4rem, 2.5vw, 1.8rem)", color: plan.price[billingCycle] === 0 ? colors.darkBrown : colors.lightText }}>{plan.name}</h3>
+                <h3 style={{ ...baseStyles.planName, fontSize: "clamp(1.4rem, 2.5vw, 1.8rem)", color: plan.price[billingCycle] === 0 ? colors.darkBrown : colors.lightText }}>{planDisplay(plan)}</h3>
 
                 {plan.price[billingCycle] === 0 ? (
                   <div style={{ ...baseStyles.planPrice, color: colors.darkBrown }}>Free</div>
@@ -1622,7 +1624,7 @@ const ReusableSubscription = ({
           <div style={baseStyles.planChangeModal}>
             <div style={baseStyles.modalContent}>
               <h3 style={baseStyles.modalTitle}>Confirm Plan Change</h3>
-              <p style={baseStyles.modalText}>You are about to <strong style={{ color: colors.accentGold }}>{upgradeDowngradeAction}</strong> from <strong style={{ color: colors.darkBrown }}>{currentSubscription?.plan || plans[freePlanKey].name}</strong> to <strong style={{ color: colors.darkBrown }}>{plans[selectedPlan].name}</strong>.</p>
+              <p style={baseStyles.modalText}>You are about to <strong style={{ color: colors.accentGold }}>{upgradeDowngradeAction}</strong> from <strong style={{ color: colors.darkBrown }}>{planLabel(currentSubscription?.plan) || planDisplay(plans[freePlanKey])}</strong> to <strong style={{ color: colors.darkBrown }}>{planDisplay(plans[selectedPlan])}</strong>.</p>
               <div style={{ margin: "2rem 0", padding: "1.5rem", background: `linear-gradient(135deg, ${colors.cream} 0%, ${colors.lightTan} 100%)`, borderRadius: "12px", border: `1px solid ${colors.lightTan}` }}>
                 <div style={{ marginBottom: "0.5rem", color: colors.mediumBrown }}><strong>Current:</strong> R{currentSubscription?.amount || 0}/{currentSubscription?.cycle || "monthly"}</div>
                 <div style={{ color: colors.mediumBrown }}><strong>New:</strong> {plans[selectedPlan].price[billingCycle] === 0 ? "Free" : isNewUser() ? `FREE for 3 months, then R${plans[selectedPlan].price[billingCycle]}/${billingCycle === "monthly" ? "month" : "year"}` : `R${plans[selectedPlan].price[billingCycle]}/${billingCycle === "monthly" ? "month" : "year"}`}</div>
@@ -1645,7 +1647,7 @@ const ReusableSubscription = ({
                   .filter(([planKey]) => planOrder[planKey] < planOrder[getCurrentPlanKey()])
                   .map(([planKey, plan]) => (
                     <div key={planKey} style={{ cursor: "pointer", padding: "1.5rem", borderBottom: `1px solid ${colors.lightTan}`, borderRadius: "12px 12px 0 0", background: `linear-gradient(135deg, ${colors.cream} 0%, ${colors.lightTan} 100%)`, marginBottom: "1rem", transition: "all 0.3s ease" }} onClick={() => handleUpgradeDowngrade(planKey)}>
-                      <div style={{ fontWeight: 700, color: colors.darkBrown, fontSize: "1.125rem" }}>{plan.name} Plan</div>
+                      <div style={{ fontWeight: 700, color: colors.darkBrown, fontSize: "1.125rem" }}>{planDisplay(plan)} Plan</div>
                       <div style={{ color: colors.mediumBrown, marginTop: "0.5rem" }}>{plan.price[billingCycle] === 0 ? "Free" : `R ${plan.price[billingCycle]}/${billingCycle === "monthly" ? "month" : "year"}`}</div>
                       <p style={{ margin: "0.5rem 0 0 0", color: colors.accentGold, fontSize: "0.95rem" }}>Save R{getCurrentPlanAmount() - plan.price[billingCycle]}/month</p>
                     </div>

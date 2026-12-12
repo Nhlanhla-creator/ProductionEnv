@@ -13,6 +13,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "../../firebaseConfig";
 import { BIG_SCORE_DOCUMENT_CATEGORIES } from "../../utils/smeObjectiveView";
+import { planLabel } from "../../config/subscriptionsConfig";
 
 const C = { ink: "#3E2723", body: "#5D4037", muted: "#8D6E63", line: "#D7CCC8", cream: "#F5F2F0", shale: "#4E342E", good: "#2E7D32", goodSoft: "#E8F5E9", warn: "#B26A00", warnSoft: "#FFF4E0", bad: "#B23B2E", badSoft: "#FBE9E7" };
 
@@ -185,7 +186,7 @@ export default function DocumentLayers({ statusOf, onUpload, uploading, primaryO
       {layer === "big" && (
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16 }}>
           <p style={{ margin: 0, fontSize: 14, color: C.body }}>The BIG Score is the first line of vetting. These are the documents it uses, by pillar. Every business needs these, on every plan.</p>
-          {user.plan === "Free" && <div style={{ fontSize: 13, color: C.body, background: C.cream, borderRadius: 10, padding: "8px 12px" }}>On the Free plan you can upload. Document checks, expiry tracking and alerts come with Verified and above.</div>}
+          {user.plan === "Free" && <div style={{ fontSize: 13, color: C.body, background: C.cream, borderRadius: 10, padding: "8px 12px" }}>On the Start plan you can upload. Document checks, expiry tracking and alerts come with Verified and above.</div>}
           <div style={{ fontSize: 13, color: C.body, border: `1px dashed ${C.line}`, borderRadius: 10, padding: "8px 12px" }}><strong style={{ color: C.ink }}>BIG Score changes</strong>: each checked, expired or replaced document will show here with the points it moved. Coming with the next backend update.</div>
           <FilterBar label="BIG Score" chips={COMPONENTS.map((c) => c[0])} statuses={DOC_STATUS_FILTERS} shown={count(bigShown.reduce((a, [, l]) => a + l.length, 0), "document")} {...fb("big")} />
           {!bigShown.length && <Empty />}
@@ -224,7 +225,7 @@ export default function DocumentLayers({ statusOf, onUpload, uploading, primaryO
       {layer === "growth" && (
         !growthChosen || !growthPlan ? (
           <div style={{ fontSize: 14, color: C.body, background: C.cream, borderRadius: 12, padding: 14 }}>
-            {!growthChosen ? "Growth Suite documents (contracts, licences, policies and the files the MOS runs on) appear here once you opt into Growth Suite." : `Growth Suite documents come with the Standard or Premium plan. You are on ${user.plan}.`}
+            {!growthChosen ? "Growth Suite documents (contracts, licences, policies and the files the MOS runs on) appear here once you opt into Growth Suite." : `Growth Suite documents come with the Matchmaking or Growth Suite plan. You are on ${planLabel(user.plan)}.`}
           </div>
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14 }}>
