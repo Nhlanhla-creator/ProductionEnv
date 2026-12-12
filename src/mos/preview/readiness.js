@@ -7,6 +7,7 @@ import React, { useState } from "react";
 import { CircleCheck, CircleDashed, CircleX, ArrowRight, Landmark, Truck, FileText, ShoppingCart, PieChart, Globe, Gift, BadgeCheck } from "lucide-react";
 import { T, Card, Pill, Banner, ModuleTag, PALETTE as P, tint, th, td, ScoreRing } from "./ui";
 import { moduleById } from "./data";
+import { useSession } from "./setupEdit";
 
 const MARK = { met: [CircleCheck, T.good, "Met"], partly: [CircleDashed, T.warn, "Partly"], no: [CircleX, T.bad, "Not met"] };
 const VERDICT = (score) => (score >= 80 ? ["Fundable", T.good, T.goodSoft] : score >= 60 ? ["Nearly", T.warn, T.warnSoft] : ["Not yet", T.bad, T.badSoft]);
@@ -83,40 +84,66 @@ export const CASES = [
   { id: "fc2", need: "cash", title: "Cover the February cash low point", use: "Wages and the VAT payment in W6 while Inyanga pays on day 45", by: "26 Jan 2027", owner: "Financial manager", instrument: "invoice", backup: "debt", stage: 5, asked: 15, offered: 12, received: 0, tasks: [["Facility offer accepted", "done"], ["Client consent to cession (clause 18.3)", "open"], ["Two disputed invoices closed", "open"]], conditions: "Client consent to cession; no invoice in dispute over 30 days", next: "Get Inyanga's written consent to cession" },
 ];
 
+// Funding applications and accepted funding matches from My Opportunities: Funding become cases.
+const FROM_OPPORTUNITIES = [
+  { id: "mo1", kind: "Application", funder: "Business Partners", what: "Working capital facility", ask: 8, when: "submitted 2 Dec", need: "cash", instrument: "debt", backup: "invoice", stage: 2 },
+  { id: "mo2", kind: "Match accepted", funder: "IDC", what: "Asset finance for rebuild equipment", ask: 6.5, when: "accepted 9 Dec", need: "equipment", instrument: "asset", backup: "dfi", stage: 0 },
+];
+const btnS = { display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 8, padding: "5px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
 export function FundingCases({ need }) {
-  const list = need ? CASES.filter((c) => c.need === need) : CASES;
-  if (!list.length) return <Card title="Funding cases"><div style={{ fontSize: 13, color: T.muted }}>No funding case for this need yet. Start one from a cash gap in Forecast or an approved investment in Plan.</div></Card>;
+  const [cases, setCases] = useSession("finance:fundingCases", () => CASES.map((c) => ({ ...c, tasks: c.tasks.map((t) => [...t]) })));
+  const [inbox, setInbox] = useSession("finance:fundingInbox", FROM_OPPORTUNITIES);
+  const [note, setNote] = useState({});
+  const upd = (id, patch) => setCases(cases.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+  const list = need ? cases.filter((c) => c.need === need) : cases;
+  const waiting = inbox.filter((x) => !need || x.need === need);
   return (
     <Card title="Funding cases" aside="One per need: what we are asking for, what was offered and what has arrived are kept apart">
+      {waiting.length > 0 && (
+        <div style={{ display: "grid", gap: 6, background: tint(T.good, "10"), borderRadius: 10, padding: 10, marginBottom: 12 }}>
+          <strong style={{ fontSize: 13, color: T.ink }}>From My Opportunities: Funding</strong>
+          {waiting.map((x) => (
+            <div key={x.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center", fontSize: 13, flexWrap: "wrap" }}>
+              <span><Pill>{x.kind}</Pill> {x.funder}: {x.what}, R{x.ask}m <span style={{ color: T.muted }}>· {x.when}</span></span>
+              <button onClick={() => { setCases([...cases, { id: `fc-${x.id}`, need: x.need, title: `${x.what} (${x.funder})`, use: "To confirm", by: "To confirm", owner: "Financial manager", instrument: x.instrument, backup: x.backup, stage: x.stage, asked: x.ask, offered: null, received: 0, tasks: [["Use of funds confirmed", "open"], ["Funder pack complete", "open"]], next: `Confirm the use of funds and the date it is needed`, from: `My Opportunities: ${x.kind.toLowerCase()} ${x.when}` }]); setInbox(inbox.filter((y) => y.id !== x.id)); }} style={{ ...btnS, background: T.shale, color: "#fff", border: `1px solid ${T.shale}` }}>Create funding case</button>
+            </div>
+          ))}
+        </div>
+      )}
+      {!list.length && <div style={{ fontSize: 13, color: T.muted }}>No funding case for this need yet. Start one from a cash gap in Forecast, an approved investment in Plan, or a funding match in My Opportunities.</div>}
       <div style={{ display: "grid", gap: 12 }}>
         {list.map((c) => { const f = FUNDING.find((x) => x.id === c.instrument), b = FUNDING.find((x) => x.id === c.backup); return (
           <div key={c.id} style={{ border: `1px solid ${T.line}`, borderLeft: `5px solid ${f.color}`, borderRadius: 12, padding: 12, display: "grid", gap: 8 }}>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "baseline" }}>
               <strong style={{ fontSize: 15, color: T.ink }}>{c.title}</strong>
-              <span style={{ fontSize: 12, color: T.muted }}>{NEEDS.find((n) => n[0] === c.need)[1]} · needed by {c.by} · owner {c.owner}</span>
+              <span style={{ fontSize: 12, color: T.muted }}>{NEEDS.find((n) => n[0] === c.need)[1]} · needed by {c.by} · owner {c.owner}{c.from ? ` · from ${c.from}` : ""}</span>
             </div>
             <div style={{ fontSize: 13, color: T.body }}>Use of funds: {c.use}. Pursuing <strong style={{ color: T.ink }}>{f.name.toLowerCase()}</strong>; backup {b.name.toLowerCase()}.</div>
-            <div style={{ display: "flex", gap: 2, flexWrap: "wrap" }} aria-label={`Stage: ${STAGES[c.stage]}`}>
-              {STAGES.map((st, i) => <span key={st} style={{ fontSize: 10.5, fontWeight: 700, padding: "3px 7px", borderRadius: 5, background: i < c.stage ? tint(f.color, "33") : i === c.stage ? f.color : "#EEE", color: i === c.stage ? "#fff" : i < c.stage ? T.ink : T.muted }}>{st}</span>)}
+            <div role="radiogroup" style={{ display: "flex", gap: 2, flexWrap: "wrap" }} aria-label={`Stage of ${c.title}`}>
+              {STAGES.map((st, i) => <button key={st} role="radio" aria-checked={i === c.stage} onClick={() => upd(c.id, { stage: i })} title="Move the case to this stage" style={{ all: "unset", cursor: "pointer", fontSize: 10.5, fontWeight: 700, padding: "3px 7px", borderRadius: 5, background: i < c.stage ? tint(f.color, "33") : i === c.stage ? f.color : "#EEE", color: i === c.stage ? "#fff" : i < c.stage ? T.ink : T.muted }}>{st}</button>)}
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
-              {[["Asked for", c.asked], ["Offered", c.offered], ["Received in the bank", c.received]].map(([l, v]) => (
-                <div key={l} style={{ background: "#FAFAFA", border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px" }}>
-                  <div style={{ fontSize: 11, color: T.muted }}>{l}</div>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: v ? T.ink : T.muted }}>{v === null ? "No offer yet" : `R${v}m`}</div>
-                </div>
+              {[["Asked for", "asked"], ["Offered", "offered"], ["Received in the bank", "received"]].map(([l, k]) => (
+                <label key={k} style={{ background: "#FAFAFA", border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px", display: "grid", gap: 2 }}>
+                  <span style={{ fontSize: 11, color: T.muted }}>{l} (R m)</span>
+                  <input aria-label={`${l}, ${c.title}`} value={c[k] == null ? "" : c[k]} placeholder={k === "offered" ? "No offer yet" : "0"} onChange={(e) => { const v = e.target.value.replace(/[^\d.]/g, ""); upd(c.id, { [k]: v === "" ? (k === "offered" ? null : 0) : v }); }} style={{ all: "unset", fontSize: 18, fontWeight: 800, color: T.ink, width: "100%" }} />
+                </label>
               ))}
             </div>
             {c.conditions && <div style={{ fontSize: 12, color: T.body }}>Conditions before drawing: {c.conditions}.</div>}
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{c.tasks.map(([t, st]) => <Pill key={t} color={st === "done" ? T.good : T.bad} bg={st === "done" ? T.goodSoft : T.badSoft}>{st === "done" ? "Done" : "To do"}: {t}</Pill>)}</div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: T.ink }}>Next: {c.next}</div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{c.tasks.map(([t, st], i) => <button key={t} onClick={() => upd(c.id, { tasks: c.tasks.map((x, j) => (j === i ? [x[0], x[1] === "done" ? "open" : "done"] : x)) })} aria-pressed={st === "done"} style={{ all: "unset", cursor: "pointer" }}><Pill color={st === "done" ? T.good : T.bad} bg={st === "done" ? T.goodSoft : T.badSoft}>{st === "done" ? "Done" : "To do"}: {t}</Pill></button>)}</div>
+            <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+              <span style={{ fontSize: 12, fontWeight: 700, color: T.ink }}>Next: {c.next}</span>
+              <input aria-label={`Note or next step, ${c.title}`} placeholder="Change the next step or add a note" value={note[c.id] || ""} onChange={(e) => setNote({ ...note, [c.id]: e.target.value })} style={{ flex: "1 1 220px", border: `1px solid ${T.line}`, borderRadius: 8, padding: "5px 8px", fontSize: 12, fontFamily: "inherit" }} />
+              <button disabled={!(note[c.id] || "").trim()} onClick={() => { upd(c.id, { next: note[c.id].trim() }); setNote({ ...note, [c.id]: "" }); }} style={btnS}>Save</button>
+            </div>
           </div>
         ); })}
       </div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Click a stage to move the case and a task to tick it off. Amounts are R million.</div>
     </Card>
   );
 }
-
 const scoreOf = (f) => Math.round((f.checks.reduce((n, c) => n + (c[3] === "met" ? 1 : c[3] === "partly" ? 0.5 : 0), 0) / f.checks.length) * 100);
 
 /** On a function's view: every check or item that function owns, across all funding types or buyer types. */
