@@ -38,7 +38,7 @@ export const planRank = (plan) => RANK[plan] ?? 0;
 export const VENTURES = [
   {
     id: "mobility", name: "BIG Mobility", type: "packaged", status: "open", sector: "Transport", province: "Gauteng", place: "Fourways and Dainfern, Johannesburg",
-    oneLiner: "On-demand rides with women drivers, verified passengers and checked vehicles, with a separate parcel service.",
+    oneLiner: "A ride service with women drivers, verified passenger profiles and assistance tailored to each journey; BIG Delivery is a second opportunity.",
     problem: "Parents can follow a ride on a map but cannot see who is collecting their child, the condition of the car, or get help without confronting the driver.",
     role: "Founding operator: build a reliable roster of women drivers and test whether families will pay, and whether drivers can earn enough to stay.",
     stage: "Concept, business plan, financial model and a front-end simulation (no live trips)",
@@ -46,12 +46,12 @@ export const VENTURES = [
     evidenceGaps: ["Demand and fares in Fourways and Dainfern not yet tested", "Driver earnings after empty travel and vehicle costs not yet proven", "Licensing, insurance and safeguarding reviews still to do"],
     criteria: ["Operations", "Safety and ethics", "Local access", "Financial judgement", "Commitment", "Learning"],
     equity: "Example: up to 10% for BIG, earned in stages over the first 12 months. Final terms are agreed at the terms stage.",
-    timeline: "Applications open; decision within 10 working days of closing", closes: "2027-02-28", owner: "BIG Opportunities lead", version: "V5",
+    timeline: "Applications open; decision within 10 working days of closing", closes: "2027-02-28", owner: "BIG Opportunities lead", version: "V9",
     files: [["Operator invitation", "member"], ["Founder pitch deck", "member"], ["MVP walkthrough (guided demo)", "member"], ["Model summary", "member"], ["Scoring rubric", "member"], ["Concept and business plan (redacted)", "shortlist"], ["Detailed assumptions and technical review", "shortlist"], ["MVP source code and developer brief", "selected"]],
   },
   {
     id: "strandiq", name: "StrandIQ", type: "packaged", status: "open", sector: "Consumer and beauty", province: "Gauteng", place: "South Africa first, then five more African markets",
-    oneLiner: "Personal hair-care intelligence for African hair: an assessment, a routine that fits your life, and shopping only for what you need.",
+    oneLiner: "Hair and grooming intelligence for Black women and men: adaptive advice, product commerce and professional services in one living profile.",
     problem: "People with textured hair spend on products that do not suit them, with little independent guidance.",
     role: "Founder and CEO: validate the science rules with specialists, sign retail and brand partners, and grow paying users.",
     stage: "Interactive concept with consumer, specialist, retailer, brand and founder views (synthetic data)",
@@ -62,9 +62,9 @@ export const VENTURES = [
     timeline: "Applications open; decision within 10 working days of closing", closes: "2027-03-31", owner: "BIG Opportunities lead", version: "V0.4",
     files: [["Operator invitation", "member"], ["Founder pitch deck", "member"], ["Interactive concept walkthrough (guided demo)", "member"], ["Financial model summary", "member"], ["Scoring rubric", "member"], ["Business plan (redacted)", "shortlist"], ["Concept source and catalogue", "selected"]],
   },
-  { id: "uptime", name: "Uptime as a service", type: "packaged", status: "soon", sector: "Industrial", province: "Mpumalanga", place: "Mining and industrial SMEs", oneLiner: "Sensors and AI that warn SME contractors before a machine fails.", role: "Reliability or maintenance engineer", stage: "Being packaged" },
-  { id: "plantshare", name: "Plant share", type: "packaged", status: "soon", sector: "Construction and mining", province: "Mpumalanga", place: "One province first", oneLiner: "A rental marketplace for idle yellow plant, with telematics.", role: "Plant-hire operations manager", stage: "Being packaged" },
-  { id: "artisans", name: "Artisan earn-while-you-learn", type: "packaged", status: "soon", sector: "Skills", province: "Gauteng", place: "One trade first", oneLiner: "Apprentices placed with SME employers, funded through SETA learnerships.", role: "Trade-qualified training manager", stage: "Being packaged" },
+  { id: "crownmirror", name: "CrownMirror", type: "packaged", status: "soon", sector: "Consumer and beauty", province: "Gauteng", place: "South Africa first", oneLiner: "AI styling and commerce for the hair industry: virtual hairstyle, colour and wig discovery, linked to retail and professional services.", role: "Full-time founder to validate, fund and commercialise the venture", stage: "Interactive prototype; release review in progress" },
+  { id: "fitnessbuddy", name: "Fitness Buddy", type: "packaged", status: "soon", sector: "Health and fitness", province: "Gauteng", place: "Fourways and Dainfern, Johannesburg", oneLiner: "Find someone who will show up: exercise partners matched on time, activity and pace, meeting at staffed gyms.", role: "Community operator who can recruit venues and keep a weekly programme running", stage: "Pre-launch package; release review in progress" },
+  { id: "interiordecor", name: "Interior Decor", type: "packaged", status: "soon", sector: "Home and retail", province: "Gauteng", place: "Johannesburg", oneLiner: "A room you can afford to finish: one-room makeovers within an all-in budget, with a shopping list and a staged plan.", role: "Commercially minded stylist or retail operator", stage: "Pre-launch package; release review in progress" },
 ];
 
 // ---------- Founder BIG Score ----------
