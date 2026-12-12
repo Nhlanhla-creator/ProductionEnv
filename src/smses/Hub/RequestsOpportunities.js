@@ -21,6 +21,7 @@ import CustomerMatchesPage from "../MyCustomerMatches/customer-matches"
 import OpportunityMatchesPage from "../MyOpportunityMatches/opportunity-matches"
 import SupportProgramMatchesPage from "../MyAccelatorMatches/accelearator-matches"
 import OpportunityHub from "../../opportunities/OpportunityHub"
+import VenturesPage from "../../ventures/VenturesPage"
 
 const BROWN = "#5D4037"
 
@@ -158,6 +159,16 @@ export function OpportunitySupport() {
         { id: "matches", label: "Programme matches", render: () => <SupportProgramMatchesPage /> },
         { id: "calls", label: "Open calls", render: () => <OpportunityHub types={["programme", "training"]} intro="BIG RADAR: accelerator, supplier development and training intakes that are open now." /> },
       ]}
+    />
+  )
+}
+
+export function OpportunityVentures() {
+  return (
+    <TabbedPage
+      title="BIG Ventures"
+      intro="Run a venture BIG has built. Get pre-vetted as a founder, scout the ventures and apply with a Venture Pass."
+      tabs={[{ id: "ventures", label: "BIG Ventures", render: () => <VenturesPage /> }]}
     />
   )
 }

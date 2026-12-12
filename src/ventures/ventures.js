@@ -1,0 +1,136 @@
+/**
+ * BIG Ventures: packaged ventures and other venture routes, a founder BIG Score, applications and a portfolio.
+ *
+ * Agreed 12 Dec 2026:
+ * - Everyone sees the catalogue; how much depends on their SME plan (Start, Verified, Matchmaking, Growth Suite).
+ * - Engaging needs a Venture Pass: a small monthly subscription (placeholder R299 a month or R2,990 a year), kept
+ *   separate from the SME plans. No payment when a deal is signed: BIG earns through equity agreed per venture.
+ *   Billing stays off until counsel has reviewed the model.
+ * - Founders are pre-vetted on their own, before any venture: a mostly automated founder BIG Score with identity,
+ *   credit and criminal-record checks (with consent), and a BIG committee that approves or vetoes.
+ * - Shortlisted founders sign an NDA; selected founders get the full files at handover.
+ *
+ * IP rule: the real venture files (plans, models, decks, MVP code) are never in this repository. The front end
+ * carries public-level summaries only; admins upload the files to secure storage in the backend round.
+ */
+import { useEffect, useState } from "react";
+import { auth } from "../firebaseConfig";
+
+export const PASS_PRICE = { monthly: 299, annual: 2990 };
+
+export const VENTURE_TYPES = {
+  packaged: { label: "Packaged venture", live: true, blurb: "A venture BIG has designed and built to MVP, looking for a founder to run it." },
+  cofounder: { label: "Co-founder wanted", live: false, blurb: "A founder looking for a co-founder with complementary skills." },
+  stake: { label: "Equity stake", live: false, blurb: "Buy into an existing company, including B-BBEE transactions. Needs legal review before launch." },
+  acquisition: { label: "Acquisition", live: false, blurb: "Buy a business outright or take control. Needs legal review before launch." },
+  coinvest: { label: "Co-investment", live: false, blurb: "Invest alongside others in an opportunity. Needs legal review before launch." },
+};
+
+// How much each SME plan sees, lowest first. Stored plan values; shown with planLabel.
+export const LEVELS = [
+  ["Free", "Summary: problem, location, founder role, stage, example equity range and timeline"],
+  ["Verified", "Also the evidence gaps and the selection criteria"],
+  ["Standard", "Also the operator invitation and headline numbers from the model"],
+  ["Premium", "Also the pitch deck, view-only and watermarked, and a short MVP demo"],
+];
+const RANK = { Free: 0, Verified: 1, Standard: 2, Premium: 3 };
+export const planRank = (plan) => RANK[plan] ?? 0;
+
+// Public-level summaries only. Anything deeper comes from the files BIG uploads.
+export const VENTURES = [
+  {
+    id: "mobility", name: "BIG Mobility", type: "packaged", status: "open", sector: "Transport", province: "Gauteng", place: "Fourways and Dainfern, Johannesburg",
+    oneLiner: "On-demand rides with women drivers, verified passengers and checked vehicles, with a separate parcel service.",
+    problem: "Parents can follow a ride on a map but cannot see who is collecting their child, the condition of the car, or get help without confronting the driver.",
+    role: "Founding operator: build a reliable roster of women drivers and test whether families will pay, and whether drivers can earn enough to stay.",
+    stage: "Concept, business plan, financial model and a front-end simulation (no live trips)",
+    commitment: "Full time", funding: "Raise seed funding before any live transport trial",
+    evidenceGaps: ["Demand and fares in Fourways and Dainfern not yet tested", "Driver earnings after empty travel and vehicle costs not yet proven", "Licensing, insurance and safeguarding reviews still to do"],
+    criteria: ["Operations", "Safety and ethics", "Local access", "Financial judgement", "Commitment", "Learning"],
+    equity: "Example: up to 10% for BIG, earned in stages over the first 12 months. Final terms are agreed at the terms stage.",
+    timeline: "Applications open; decision within 10 working days of closing", closes: "2027-02-28", owner: "BIG Opportunities lead", version: "V5",
+    files: [["Operator invitation", "Standard"], ["Founder pitch deck", "Premium"], ["MVP walkthrough", "pass"], ["Model summary", "pass"], ["Screening rubric", "pass"], ["Concept and business plan (redacted)", "shortlist"], ["Financial model", "shortlist"], ["MVP source code and developer brief", "selected"]],
+  },
+  {
+    id: "strandiq", name: "StrandIQ", type: "packaged", status: "open", sector: "Consumer and beauty", province: "Gauteng", place: "South Africa first, then five more African markets",
+    oneLiner: "Personal hair-care intelligence for African hair: an assessment, a routine that fits your life, and shopping only for what you need.",
+    problem: "People with textured hair spend on products that do not suit them, with little independent guidance.",
+    role: "Founder and CEO: validate the science rules with specialists, sign retail and brand partners, and grow paying users.",
+    stage: "Interactive concept with consumer, specialist, retailer, brand and founder views (synthetic data)",
+    commitment: "Full time", funding: "Seed funding for scientific validation and a first market",
+    evidenceGaps: ["Scientific rules not yet validated by specialists", "Retail agreements not secured", "Product availability by market not verified"],
+    criteria: ["Product and consumer insight", "Commercial partnerships", "Financial judgement", "Commitment", "Learning"],
+    equity: "Example: up to 10% for BIG, earned in stages. Final terms are agreed at the terms stage.",
+    timeline: "Applications open; decision within 10 working days of closing", closes: "2027-03-31", owner: "BIG Opportunities lead", version: "V0.4",
+    files: [["Operator invitation", "Standard"], ["Founder pitch deck", "Premium"], ["Interactive concept walkthrough", "pass"], ["Financial model summary", "pass"], ["Business plan (redacted)", "shortlist"], ["Concept source and catalogue", "selected"]],
+  },
+  { id: "uptime", name: "Uptime as a service", type: "packaged", status: "soon", sector: "Industrial", province: "Mpumalanga", place: "Mining and industrial SMEs", oneLiner: "Sensors and AI that warn SME contractors before a machine fails.", role: "Reliability or maintenance engineer", stage: "Being packaged" },
+  { id: "plantshare", name: "Plant share", type: "packaged", status: "soon", sector: "Construction and mining", province: "Mpumalanga", place: "One province first", oneLiner: "A rental marketplace for idle yellow plant, with telematics.", role: "Plant-hire operations manager", stage: "Being packaged" },
+  { id: "artisans", name: "Artisan earn-while-you-learn", type: "packaged", status: "soon", sector: "Skills", province: "Gauteng", place: "One trade first", oneLiner: "Apprentices placed with SME employers, funded through SETA learnerships.", role: "Trade-qualified training manager", stage: "Being packaged" },
+];
+
+// ---------- Founder BIG Score ----------
+// Six pillars, generalised from the BIG Opportunities Playbook. Capital a founder could bring is recorded, never scored.
+export const PILLARS = [
+  ["execution", "Execution track record", 25, "Something you ran: what failed, how you recovered and what changed"],
+  ["integrity", "Integrity and ethics", 20, "Checks passed, and how you handle a shortcut someone asks you to take"],
+  ["judgement", "Commercial and financial judgement", 15, "Rebuild a simple contribution margin and say when you would stop"],
+  ["access", "Market access and network", 15, "People and channels you could reach in your first month"],
+  ["commitment", "Commitment", 15, "Time, role and constraints over the first 12 months"],
+  ["learning", "Learning and coachability", 10, "A decision you changed when the evidence went against you"],
+];
+export const CHECKS = [["id", "Identity"], ["credit", "Credit record"], ["criminal", "Criminal record"], ["references", "Two references"]];
+export const LEVEL_OF = (score, committee) => (committee === "veto" ? "Not approved" : committee !== "approved" ? "Awaiting committee" : score >= 80 ? "Proven" : score >= 65 ? "Ready" : "Emerging");
+
+/** Automatic pre-score: self-rating (0-5) per pillar, capped by the evidence given, and held back by failed checks. */
+export function founderScore(f) {
+  let total = 0;
+  const parts = PILLARS.map(([k, label, max]) => {
+    const rating = Number(f.ratings?.[k] || 0);
+    const evidence = (f.evidence?.[k] || "").trim().length;
+    const capped = evidence >= 80 ? rating : evidence >= 20 ? Math.min(rating, 3) : Math.min(rating, 1);
+    const pts = Math.round((max * capped) / 5);
+    total += pts;
+    return { k, label, max, pts, note: evidence >= 80 ? "Evidence given" : evidence >= 20 ? "Short evidence: capped at 3 of 5" : "No evidence yet: capped at 1 of 5" };
+  });
+  const failed = CHECKS.filter(([k]) => f.checks?.[k] === "failed");
+  if (failed.length) total = Math.min(total, 40);
+  return { total, parts, failed, pending: CHECKS.filter(([k]) => !["passed", "failed"].includes(f.checks?.[k])) };
+}
+
+// Sector fit: where a founder's experience points. Keyword based for now; the backend round uses the full profile.
+const SECTOR_WORDS = { Transport: /transport|logistic|fleet|driver|taxi|courier|delivery/i, "Consumer and beauty": /beauty|retail|consumer|brand|hair|cosmetic|fmcg/i, Industrial: /mining|maintenance|engineer|plant|industrial|manufactur/i, "Construction and mining": /construction|civil|plant hire|earthmov|mining/i, Skills: /training|skills|seta|artisan|apprentice|education/i };
+export const sectorFit = (f) => Object.entries(SECTOR_WORDS).filter(([, re]) => re.test([f.background, ...(Object.values(f.evidence || {}))].join(" "))).map(([s]) => s);
+
+// ---------- Store (browser only until the backend round) ----------
+const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } };
+const listeners = new Set();
+const emit = () => listeners.forEach((fn) => fn());
+const uid = () => auth.currentUser?.uid || "anon";
+
+export const EMPTY_FOUNDER = { background: "", sectors: "", availability: "Full time", capital: "", ratings: {}, evidence: {}, consent: false, checks: {}, submitted: false, committee: "" };
+
+function useStored(key, init) {
+  const [v, setV] = useState(() => read(key(), init));
+  useEffect(() => { const f = () => setV(read(key(), init)); listeners.add(f); return () => listeners.delete(f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const set = (next) => { const val = typeof next === "function" ? next(read(key(), init)) : next; write(key(), val); setV(val); emit(); };
+  return [v, set];
+}
+export const useFounder = () => useStored(() => `bigVentures:founder:${uid()}`, EMPTY_FOUNDER);
+export const usePass = () => useStored(() => `bigVentures:pass:${uid()}`, { active: false, cycle: "monthly", accepted: false });
+export const useMyApplications = () => useStored(() => `bigVentures:apps:${uid()}`, {});
+
+// Admin side: file versions per venture, the founder queue, applications and the portfolio. Shared in this browser.
+const SAMPLE_FILES = Object.fromEntries(VENTURES.filter((v) => v.files).map((v) => [v.id, v.files.map(([name, level], i) => ({ id: `${v.id}-${i}`, name, level, version: v.version, uploadedBy: "BIG Opportunities lead", date: "2026-12-10", history: [] }))]));
+export const useVentureFiles = () => useStored(() => "bigVentures:files", SAMPLE_FILES);
+export const SAMPLE_QUEUE = [
+  { id: "q1", name: "Sample founder A", background: "Ran a 40-vehicle school transport fleet for six years", sectors: "Transport", score: 78, checks: { id: "passed", credit: "passed", criminal: "passed", references: "passed" }, committee: "" },
+  { id: "q2", name: "Sample founder B", background: "Brand manager at a hair-care company; launched two product lines", sectors: "Consumer and beauty", score: 71, checks: { id: "passed", credit: "passed", criminal: "pending", references: "passed" }, committee: "" },
+  { id: "q3", name: "Sample founder C", background: "First-time founder; engineering graduate with a mining bursary", sectors: "Industrial", score: 52, checks: { id: "passed", credit: "failed", criminal: "passed", references: "pending" }, committee: "" },
+];
+export const useFounderQueue = () => useStored(() => "bigVentures:queue", SAMPLE_QUEUE);
+export const STAGES = ["Applied", "Shortlisted", "Interview and case", "Due diligence (30-day reservation)", "Offer and terms", "Launched"];
+export const SAMPLE_APPLICANTS = { mobility: [{ id: "a1", name: "Sample founder A", level: "Ready", score: 78, stage: "Shortlisted", nda: true }], strandiq: [{ id: "a2", name: "Sample founder B", level: "Awaiting committee", score: 71, stage: "Applied", nda: false }] };
+export const useApplicants = () => useStored(() => "bigVentures:applicants", SAMPLE_APPLICANTS);
+export const SAMPLE_PORTFOLIO = [{ id: "p-sample", name: "Example venture (sample)", founder: "Sample founder", launched: "2027-01-15", cash: 420000, runwayMonths: 7, customers: 38, milestones: [["Handover", 5, "earned"], ["Day 90", 2, "due"], ["Month 6", 2, "open"], ["Month 12", 1, "open"]], incidents: 0 }];

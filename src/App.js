@@ -28,7 +28,8 @@ import QRCodes from "./admin/pages/QRCodes"
 import CardLandingPage from "./admin/pages/CardLandingPage"
 // Admin Settings Subcategory Components
 import ArticleManagement from "./admin/pages/ArticleManagement"
-import OpportunityConsole from "./opportunities/AdminConsole";
+import OpportunityConsole from "./opportunities/AdminConsole"
+import VenturesAdmin from "./ventures/VenturesAdmin";
 // Add these after the Solutions imports (around line 40-50)
 import MatchingInfrastructure from "./main_pages/BIGInfrastructure/MatchingInfrastructure";
 import GrowthSuite from "./main_pages/BIGInfrastructure/GrowthSuite";
@@ -334,7 +335,7 @@ import AdvisoryApplication from "./smses/AdvisorApplication/AdvisorApplication"
 import ArticleDetailPage from "./main_pages/ArticleDetailPage";
 // Matches Components
 import MatchesPage from "./Investor/MyMatches/investor-matches"
-import { RequestProductsServices, RequestAdvisors, RequestInterns, OpportunityCustomers, OpportunityTenders, OpportunityFunding, OpportunitySupport, OpportunityEvents, MovedTo } from "./smses/Hub/RequestsOpportunities"
+import { RequestProductsServices, RequestAdvisors, RequestInterns, OpportunityCustomers, OpportunityTenders, OpportunityFunding, OpportunitySupport, OpportunityEvents, OpportunityVentures, MovedTo } from "./smses/Hub/RequestsOpportunities"
 
 // Growth Tools Components
 import GrowthSuiteLanding from "./smses/MyGrowthTools/Growthsuitelanding"
@@ -1162,6 +1163,7 @@ function App() {
         {/* Admin Notion Routes */}
         <Route path="/admin/articles" element={withAdminProtection(ArticleManagement)} />
         <Route path="/admin/opportunities" element={withAdminProtection(OpportunityConsole)} />
+        <Route path="/admin/ventures" element={withAdminProtection(VenturesAdmin)} />
         <Route path="/admin/notion/delivery" element={withAdminProtection(Delivery)} />
         <Route path="/admin/notion/governance" element={withAdminProtection(AdminGovernance)} />
         <Route path="/admin/notion/growth" element={withAdminProtection(Growth)} />
@@ -1406,6 +1408,7 @@ function App() {
         <Route path="/opportunities/funding" element={withObjectiveProtection(OpportunityFunding)} />
         <Route path="/opportunities/support" element={withProtection(OpportunitySupport, {}, renderSMERoute)} />
         <Route path="/opportunities/events" element={withProtection(OpportunityEvents, {}, renderSMERoute)} />
+        <Route path="/opportunities/ventures" element={withProtection(OpportunityVentures, {}, renderSMERoute)} />
         <Route path="/applications/funding" element={<MovedTo to="/opportunities/funding" />} />
         <Route path="/applications/funding/:section" element={withObjectiveProtection(FundingApplicationManager)} />
         <Route path="/applications/product" element={<MovedTo to="/requests/products-services" />} />
