@@ -7,6 +7,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Plus, Upload, Download, PenLine, MapPin, X, Check, FileText, ArrowRight } from "lucide-react";
 import { T, Card, Pill, th, td, tint } from "./ui";
+import { useCanEdit } from "./access";
 
 export const btn = { display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 9, padding: "7px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
 export const dark = { ...btn, background: T.shale, color: "#fff", border: `1px solid ${T.shale}` };
@@ -127,14 +128,16 @@ export function EditTable({ cols, rows, onChange, label, editing, render = {}, a
 /** Card wrapper with Edit / Done and Add row. */
 export function EditableCard({ title, aside, cols, rows, setRows, label, blank, render, extra, note, onEdit, action, accent }) {
   const [editing, setEditing] = useState(false);
+  const canEdit = useCanEdit();
   return (
     <Card title={title} aside={aside} accent={accent}>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
-        <button onClick={() => { setEditing(!editing); if (onEdit) onEdit(!editing); }} style={editing ? dark : btn} aria-pressed={editing}>{editing ? <><Check size={14} aria-hidden="true" /> Done</> : <><PenLine size={14} aria-hidden="true" /> Edit</>}</button>
-        {editing && <button onClick={() => setRows([...rows, { ...blank }])} style={btn}><Plus size={14} aria-hidden="true" /> Add {label}</button>}
-        {extra}
+        {!canEdit && <Pill>View only for your role</Pill>}
+        {canEdit && <button onClick={() => { setEditing(!editing); if (onEdit) onEdit(!editing); }} style={editing ? dark : btn} aria-pressed={editing}>{editing ? <><Check size={14} aria-hidden="true" /> Done</> : <><PenLine size={14} aria-hidden="true" /> Edit</>}</button>}
+        {canEdit && editing && <button onClick={() => setRows([...rows, { ...blank }])} style={btn}><Plus size={14} aria-hidden="true" /> Add {label}</button>}
+        {canEdit && extra}
       </div>
-      <EditTable cols={cols} rows={rows} onChange={setRows} label={label} editing={editing} render={render} action={action} />
+      <EditTable cols={cols} rows={rows} onChange={setRows} label={label} editing={canEdit && editing} render={render} action={action} />
       {note && <Note>{note}</Note>}
     </Card>
   );

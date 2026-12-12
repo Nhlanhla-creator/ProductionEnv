@@ -277,11 +277,14 @@ export function MeetingScreens({ mod, go }) {
   const { sc } = useKpiSource();
   const reg = sc.register || "none";
   const { meetings } = useSetup();
-  const list = (meetings || MEETING_LIST).filter((m) => !mod || m.module === mod.id || (m.alsoFor || []).includes(mod.id) || (mod.id === "production" && m.tier === 0));
+  // A function's own meetings first, then the company-wide meetings it presents in (scorecard, EXCO, board).
+  const all = meetings || MEETING_LIST;
+  const own = all.filter((m) => !mod || m.module === mod.id || (m.alsoFor || []).includes(mod.id) || (mod.id === "production" && m.tier === 0));
+  const list = mod ? [...own, ...all.filter((m) => !m.module && !own.includes(m))] : own;
   const [id, setId] = useState(list[0]?.id);
   const [presenting, setPresenting] = useState(false);
   const meeting = list.find((m) => m.id === id) || list[0];
-  if (!meeting) return <Card title="Meeting screens"><Empty>No meetings for this function yet. Add them under Setup, Meetings.</Empty></Card>;
+  if (!meeting) return <Card title="Meeting screens"><Empty>No meetings for this function yet. Add one under Review and actions, Meeting setup.</Empty></Card>;
   const tpl = templateOf(meeting);
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -297,7 +300,7 @@ export function MeetingScreens({ mod, go }) {
         })}
       </div>
       <div style={{ display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", background: `linear-gradient(110deg, ${tint(T.shale, "12")}, #fff 70%)`, border: `1px solid ${T.line}`, borderRadius: 12, padding: "10px 14px" }}>
-        <span style={{ fontSize: 13, color: T.body }}><strong style={{ color: T.ink }}>On the screen:</strong> {TEMPLATES[tpl].flash}{tpl === "exco" || tpl === "board" ? " Built from the whole-company report." : ""}</span>
+        <span style={{ fontSize: 13, color: T.body }}><strong style={{ color: T.ink }}>On the screen:</strong> {TEMPLATES[tpl].flash}{mod && !meeting.module ? ` A company-wide meeting: ${mod.short || mod.label} presents its section.` : ""}{tpl === "exco" || tpl === "board" ? " Built from the whole-company report." : ""}</span>
         <button onClick={() => setPresenting(true)} style={dark}><Maximize2 size={13} aria-hidden="true" /> Present</button>
       </div>
       <Screen key={`${reg}:${meeting.id}`} meeting={meeting} reg={reg} go={go} />

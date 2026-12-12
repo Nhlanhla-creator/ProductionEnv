@@ -57,6 +57,7 @@ import { PlanCascade, PlannedEfficiency, UnitEconomics, ShiftProductivity } from
 import GovernanceCalendar, { SAMPLE_EXTERNAL } from "./calendar";
 import { SAMPLE_COS, sampleHealth } from "./sample";
 import { useEcosystemEvents } from "../services/ecosystemEvents";
+import { CaptureSignOff } from "./accessPages";
 
 const kpi = (id) => KPIS.find((k) => k.id === id);
 const chartTip = { contentStyle: { borderRadius: 10, border: `1px solid ${T.line}`, fontSize: 12 }, cursor: { fill: "rgba(62,39,35,0.04)" } };
@@ -455,6 +456,7 @@ export function ExecutePage({ mod, go }) {
         const items = (mod ? pick[mod.id] || [] : ["downtime", "delivery", "safety", "supply"]).map((k) => all[k]);
         return items.length ? <BuildsOn go={go} items={items} /> : null;
       })()}
+      <CaptureSignOff mod={mod} />
       {mod?.id === "commercial" && <ComViewChips />}
       {mod?.id === "supply" && <SupplyViewChips />}
       {!(civ && mod?.id === "production") && <WorkQueue key={mod ? mod.id : "all"} mod={mod} />}
@@ -520,7 +522,8 @@ export function ReviewPage({ mod, go, initial = "meetings" }) {
   const [view, setView] = useState(initial);
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <ViewSwitch views={[{ id: "meetings", label: "Meetings and calendar" }, { id: "room", label: "Daily RAP room" }, { id: "actions", label: mod ? `${mod.short || mod.label} actions` : "All actions, every function" }, { id: "replay", label: "Replay a past RAP" }, { id: "setup", label: "Meeting setup" }]} active={view} onPick={setView} />
+      <ViewSwitch views={[{ id: "meetings", label: "Meetings and calendar" }, { id: "screens", label: "Meeting screens" }, { id: "room", label: "Daily RAP room" }, { id: "actions", label: mod ? `${mod.short || mod.label} actions` : "All actions, every function" }, { id: "replay", label: "Replay a past RAP" }, { id: "setup", label: "Meeting setup" }]} active={view} onPick={setView} />
+      {view === "screens" && <MeetingScreens mod={mod} go={go} />}
       {view === "room" && <DailyRapRoom />}
       {view === "replay" && <AsAtReplay />}
       {view === "meetings" && <ReviewMeetings mod={mod} go={go} />}
@@ -588,13 +591,8 @@ function ReviewMeetings({ mod, go }) {
 }
 
 export function ReportPage({ mod, go }) {
-  const [repView, setRepView] = useState("meetings");
-  return (
-    <div style={{ display: "grid", gap: 16 }}>
-      <ViewSwitch views={[{ id: "meetings", label: "Meeting screens" }, { id: "dashboards", label: "Dashboards and exports" }]} active={repView} onPick={setRepView} />
-      {repView === "meetings" ? <MeetingScreens mod={mod} go={go} /> : <ReportDashboardPage mod={mod} go={go} />}
-    </div>
-  );
+  // Meeting screens live in Review and actions, with the meetings they are shown in.
+  return <ReportDashboardPage mod={mod} go={go} />;
 }
 
 function ReportDashboardPage({ mod, go }) {
@@ -709,6 +707,7 @@ export const PAGES = {
   "/mos/review": ReviewPage,
   "/mos/report": ReportPage,
   "/mos/actions": (props) => <ReviewPage {...props} initial="actions" />,
+  "/mos/meeting-screens": (props) => <ReviewPage {...props} initial="screens" />,
   "/mos/meetings": (props) => <ReviewPage {...props} initial="setup" />,
   "/mos/setup/meetings": (props) => <ReviewPage {...props} initial="setup" />,
   "/mos/kpis": KpisPage,
