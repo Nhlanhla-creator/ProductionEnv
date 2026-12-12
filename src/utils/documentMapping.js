@@ -77,6 +77,15 @@ export const DOCUMENT_MAPPING = {
   "SBD Forms": { id: "sbdForms", category: DOCUMENT_CATEGORIES.ADDITIONAL },
   "Municipal Rates Clearance": { id: "municipalRatesClearance", category: DOCUMENT_CATEGORIES.ADDITIONAL },
   "CIDB Grading Certificate": { id: "cidbGradingCertificate", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+
+  // UNIFIED MY DOCUMENTS (Fundability and Growth Suite tabs)
+  "Customer Contracts": { id: "customerContracts", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Purchase Order or Letter of Award": { id: "purchaseOrderOrAward", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Supplier Quotes": { id: "supplierQuotes", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Partnership Agreements": { id: "partnershipAgreements", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Licences and Permits": { id: "licencesAndPermits", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Equipment Handbooks": { id: "equipmentHandbooks", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Operating History Data": { id: "operatingHistoryData", category: DOCUMENT_CATEGORIES.ADDITIONAL },
 };
 
 export const DOCUMENT_PATHS = Object.keys(DOCUMENT_MAPPING).reduce((acc, label) => {
