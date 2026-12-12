@@ -56,7 +56,7 @@ function Summary() {
         <div style={{ fontSize: 13, color: "#D7CCC8" }}>BIG Business Diagnostic</div>
         <h2 style={{ margin: "4px 0 8px", fontSize: 24, lineHeight: 1.2, fontWeight: 700 }}>The baseline every improvement is measured against</h2>
         <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: "#EFEBE9", maxWidth: 560 }}>
-          BIG Score shows whether lenders, clients and funders can trust the business. BIG Performance IQ shows how well it performs, why, and what to fix first.
+          BIG Score shows whether lenders, customers and funders can trust the business. BIG Performance IQ shows how well it performs, why, and what to fix first.
         </p>
         <dl style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "6px 16px", margin: "16px 0 0", fontSize: 13 }}>
           {facts.map(([k, v]) => <React.Fragment key={k}><dt style={{ color: "#BCAAA4" }}>{k}</dt><dd style={{ margin: 0, fontWeight: 600 }}>{v}</dd></React.Fragment>)}

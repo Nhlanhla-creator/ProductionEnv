@@ -136,7 +136,7 @@ export const CHAIN_STAGES = [
   { id: "load", label: "Load", icon: "excavator", module: "production", assets: "4 excavators", people: 16, kpi: "Loads per hour", value: "5.4 (plan 6)", status: "amber" },
   { id: "haul", label: "Haul", icon: "truck", module: "production", assets: "14 haul trucks", people: 52, kpi: "Trucks available", value: "11 of 14", status: "red", bottleneck: "HT-07 down, HT-09 no night operator" },
   { id: "rom", label: "ROM and weighbridge", icon: "building", module: "commercial", assets: "Weighbridge, 2 dozers", people: 7, kpi: "Tonnes measured today", value: "26 100 t", status: "green" },
-  { id: "client", label: "Client plant", icon: "handshake", module: "commercial", assets: "Client's", people: 0, kpi: "Monthly SLA", value: "9 of 10 met", status: "amber" },
+  { id: "customer", label: "Customer plant", icon: "handshake", module: "commercial", assets: "Customer's", people: 0, kpi: "Monthly SLA", value: "9 of 10 met", status: "amber" },
 ];
 export const CHAIN_SUPPORT = [
   { module: "engineering", what: "Keeps the fleet available: services, breakdowns, tyres" },
@@ -146,7 +146,7 @@ export const CHAIN_SUPPORT = [
   { module: "finance", what: "Costs, invoicing from measured tonnes, margin" },
 ];
 
-export function ValueChainMap({ go, stages = CHAIN_STAGES, support = CHAIN_SUPPORT, flow = "Material flow: about 28 000 tonnes a day, from bench to client" }) {
+export function ValueChainMap({ go, stages = CHAIN_STAGES, support = CHAIN_SUPPORT, flow = "Material flow: about 28 000 tonnes a day, from bench to customer" }) {
   return (
     <div>
       <div style={{ display: "flex", alignItems: "stretch", gap: 0, overflowX: "auto", padding: "16px 2px 6px" }}>

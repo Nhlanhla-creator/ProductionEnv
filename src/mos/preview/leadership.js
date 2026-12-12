@@ -110,7 +110,7 @@ export function LeadershipEffectiveness({ state }) {
 // ─── Readiness to grow, and to take support and change ───────────────────────
 // [factor, score 0-100, evidence]
 const GROW = [
-  ["Market demand", 78, "R180m a year in the pipeline; client wants 5% more coal from Q3"],
+  ["Market demand", 78, "R180m a year in the pipeline; customer wants 5% more coal from Q3"],
   ["Capacity", 58, "Fleet at 86% availability; one more pit needs 4 trucks"],
   ["Funding readiness", 64, "Fundability 64: nearly ready for asset finance"],
   ["Systems and MOS maturity", 62, "Managed on the maturity curve; weekly rhythm in place"],

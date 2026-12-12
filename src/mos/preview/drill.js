@@ -27,14 +27,14 @@ const REGISTER = [
 ];
 // KELE Group sample: [division, site, contract, group, type, asset, tonnes kt, downtime h, availability %, spend R thousand]
 const KELE_REGISTER = [
-  ["KELE Mining", "Mine site A", "Client A: load and haul", "Haul trucks", "Cat 777G", "KM-HT-01", 92, 30, 91, 1210],
-  ["KELE Mining", "Mine site A", "Client A: load and haul", "Haul trucks", "Cat 777G", "KM-HT-02", 81, 52, 85, 1290],
-  ["KELE Mining", "Mine site A", "Client A: load and haul", "Excavators", "Komatsu PC2000", "KM-EX-01", null, 28, 92, 990],
-  ["KELE Mining", "Mine site B", "Client B: box-cut and overburden", "Haul trucks", "Komatsu HD785", "KM-HT-07", 74, 61, 82, 1180],
-  ["KELE Mining", "Mine site B", "Client B: box-cut and overburden", "Dozers", "Cat D10T", "KM-DZ-02", null, 22, 90, 540],
+  ["KELE Mining", "Mine site A", "Customer A: load and haul", "Haul trucks", "Cat 777G", "KM-HT-01", 92, 30, 91, 1210],
+  ["KELE Mining", "Mine site A", "Customer A: load and haul", "Haul trucks", "Cat 777G", "KM-HT-02", 81, 52, 85, 1290],
+  ["KELE Mining", "Mine site A", "Customer A: load and haul", "Excavators", "Komatsu PC2000", "KM-EX-01", null, 28, 92, 990],
+  ["KELE Mining", "Mine site B", "Customer B: box-cut and overburden", "Haul trucks", "Komatsu HD785", "KM-HT-07", 74, 61, 82, 1180],
+  ["KELE Mining", "Mine site B", "Customer B: box-cut and overburden", "Dozers", "Cat D10T", "KM-DZ-02", null, 22, 90, 540],
   ["KELE Drilling", "Exploration camp", "Exploration programme: core", "Drill rigs", "Sandvik DE710", "KD-CR-01", null, 34, 87, 380],
   ["KELE Drilling", "Exploration camp", "Exploration programme: RC", "Drill rigs", "Schramm T685", "KD-RC-02", null, 41, 84, 420],
-  ["KELE Drilling", "Mine site A", "Client A: production drilling", "Drill rigs", "Epiroc SmartROC D65", "KD-PD-04", null, 19, 92, 450],
+  ["KELE Drilling", "Mine site A", "Customer A: production drilling", "Drill rigs", "Epiroc SmartROC D65", "KD-PD-04", null, 19, 92, 450],
   ["KELE Engineering and Construction", "Plant upgrade project", "Plant upgrade: structural", "Cranes", "Liebherr LTM 1100", "KE-CR-01", null, 12, 94, 310],
   ["KELE Engineering and Construction", "Plant upgrade project", "Plant upgrade: earthworks", "Excavators", "Volvo EC480", "KE-EX-03", null, 26, 88, 360],
   ["KELE Logistics", "Depot, Witbank", "Bulk coal to Richards Bay", "Side tippers", "Scania G460", "KL-ST-11", 38, 16, 93, 880],

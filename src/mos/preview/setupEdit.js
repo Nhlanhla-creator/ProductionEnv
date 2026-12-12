@@ -4,7 +4,7 @@
  * CSV in the browser and shows the rows before adding them; templates download as CSV.
  * Edits last for the session; saving them is in the backend list.
  */
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Plus, Upload, Download, PenLine, MapPin, X, Check, FileText, ArrowRight } from "lucide-react";
 import { T, Card, Pill, th, td, tint } from "./ui";
 
@@ -16,10 +16,17 @@ const Done = ({ children }) => children ? <span role="status" style={{ fontSize:
 
 // ─── Session store: survives moving between Setup pages ───────────────────────
 const STORE = {};
+const LISTENERS = {};
 export function useSession(key, init) {
   const [, bump] = useState(0);
   if (!(key in STORE)) STORE[key] = typeof init === "function" ? init() : init;
-  return [STORE[key], (v) => { STORE[key] = typeof v === "function" ? v(STORE[key]) : v; bump((n) => n + 1); }];
+  // Every component showing the same record re-renders when any of them changes it.
+  useEffect(() => {
+    const fn = () => bump((n) => n + 1);
+    (LISTENERS[key] = LISTENERS[key] || new Set()).add(fn);
+    return () => LISTENERS[key].delete(fn);
+  }, [key]);
+  return [STORE[key], (v) => { STORE[key] = typeof v === "function" ? v(STORE[key]) : v; (LISTENERS[key] || new Set()).forEach((f) => f()); }];
 }
 
 /** Read another page's session data without creating it. */
@@ -247,7 +254,7 @@ export function ContractsEditor({ coKey, initial, awards, owners, ownerList }) {
         </div>
         {form && (
           <form onSubmit={(e) => { e.preventDefault(); if (form.client.trim()) { setList([...list, { ...form, scope: [], slas: [], draft: true }]); setPick(list.length); setForm(null); setMsg("Contract added. Add its scope lines, rates and SLAs."); } }} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 8, background: T.cream, borderRadius: 10, padding: 10 }}>
-            {[["client", "Client"], ["name", "Contract name"], ["term", "Term, e.g. 1 Mar 2027 to 28 Feb 2030"], ["value", "Value"]].map(([k, l]) => <input key={k} aria-label={l} placeholder={l} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} style={fld} />)}
+            {[["customer", "Customer"], ["name", "Contract name"], ["term", "Term, e.g. 1 Mar 2027 to 28 Feb 2030"], ["value", "Value"]].map(([k, l]) => <input key={k} aria-label={l} placeholder={l} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} style={fld} />)}
             <span style={{ display: "flex", gap: 6 }}><button type="submit" style={dark}>Add</button><button type="button" onClick={() => setForm(null)} style={btn}>Cancel</button></span>
           </form>
         )}
@@ -265,7 +272,7 @@ export function ContractsEditor({ coKey, initial, awards, owners, ownerList }) {
         )}
         {c && (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 8 }}>
-            {[["client", "Client"], ["name", "Contract"], ["term", "Term"], ["value", "Value"]].map(([k, l]) => (
+            {[["customer", "Customer"], ["name", "Contract"], ["term", "Term"], ["value", "Value"]].map(([k, l]) => (
               <label key={k} style={{ display: "grid", gap: 3, fontSize: 12, color: T.muted }}>{l}<input aria-label={`${l} of the contract`} style={fld} value={c[k] || ""} onChange={(e) => upd({ [k]: e.target.value })} /></label>
             ))}
             {c.file && <span style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 12, color: T.body }}><FileText size={14} aria-hidden="true" /> {c.file}</span>}
@@ -286,7 +293,7 @@ export function ContractsEditor({ coKey, initial, awards, owners, ownerList }) {
 
 function OwnerCard({ own, setOwn, ownerList }) {
   const [chg, setChg] = useState(null);
-  const colors = { Contractor: [T.shale, "#EEEEEE"], Client: [T.warn, T.warnSoft], "Force majeure": [T.muted, "#F2F2F2"] };
+  const colors = { Contractor: [T.shale, "#EEEEEE"], Customer: [T.warn, T.warnSoft], "Force majeure": [T.muted, "#F2F2F2"] };
   return (
     <Card title="Who owns each kind of delay" aside="Decides what can be claimed">
       {own.map((d, i) => (
@@ -299,7 +306,7 @@ function OwnerCard({ own, setOwn, ownerList }) {
           </div>
           {chg?.i === i && (
             <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-              <input aria-label="Reason for the change" placeholder="Reason, e.g. client agreed rain is theirs (clause 14.2)" value={chg.why} onChange={(e) => setChg({ ...chg, why: e.target.value })} style={fld} />
+              <input aria-label="Reason for the change" placeholder="Reason, e.g. customer agreed rain is theirs (clause 14.2)" value={chg.why} onChange={(e) => setChg({ ...chg, why: e.target.value })} style={fld} />
               <button disabled={!chg.why.trim()} onClick={() => { setOwn(own.map((x, j) => (j === i ? { ...x, owner: chg.owner, why: chg.why.trim() } : x))); setChg(null); }} style={chg.why.trim() ? dark : { ...btn, opacity: 0.5 }}>Save</button>
               <button onClick={() => setChg(null)} style={btn}>Cancel</button>
             </div>

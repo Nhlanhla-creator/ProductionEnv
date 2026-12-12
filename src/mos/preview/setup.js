@@ -266,8 +266,8 @@ function ContractsPage({ go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Strategy & Execution: Operating Model", "/Strategy"]]} />
-      <ContractsEditor key={co.key} coKey={co.key} initial={initial.length ? initial : [{ client: "First client", name: "Contract", term: "To confirm", value: "To confirm", scope: [], slas: [], draft: true }]} awards={awards}
-        owners={DOWNTIME_CODES.map((d) => ({ code: d.code, owner: d.owner }))} ownerList={["Contractor", "Client", "Force majeure"]} />
+      <ContractsEditor key={co.key} coKey={co.key} initial={initial.length ? initial : [{ client: "First customer", name: "Contract", term: "To confirm", value: "To confirm", scope: [], slas: [], draft: true }]} awards={awards}
+        owners={DOWNTIME_CODES.map((d) => ({ code: d.code, owner: d.owner }))} ownerList={["Contractor", "Customer", "Force majeure"]} />
     </div>
   );
 }

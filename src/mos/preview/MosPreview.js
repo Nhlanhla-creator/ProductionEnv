@@ -10,7 +10,7 @@
  */
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { LayoutGrid, ChevronRight, Sparkles, Search, Settings, Target, TrendingUp, CalendarDays, Play, BarChart3, ListChecks, MapPin, Stethoscope, Banknote, BadgeCheck, ShieldAlert, Compass, Boxes, Flag, FileText } from "lucide-react";
+import { LayoutGrid, ChevronRight, Sparkles, Search, Settings, Target, TrendingUp, CalendarDays, Play, BarChart3, ListChecks, MapPin, Stethoscope, Banknote, BadgeCheck, ShieldAlert, Compass, Boxes, Flag } from "lucide-react";
 import { auth } from "../../firebaseConfig";
 import { getMosSwitch } from "../services/mosStore";
 import { T, Icon } from "./ui";
@@ -37,14 +37,14 @@ const ASK = {
   "/mos/passport": ["Which passport documents expire next?", "What do we need to supply a mining major?", "Which items are only self-declared?"],
   "/mos/risk": ["Which risks are rising, and who owns them?", "Which high risks have no open action?", "What happens to margin if coal demand drops 10%?"],
   "/mos/strategy": ["Which company goals are off track for 2027?", "Does every function's priority serve a company goal?", "Which functions still need their strategy pushed?"],
-  "/mos/operating-model": ["What tonnage do we need to break even?", "Which client or supplier are we most dependent on?", "What would a second client do to our cost per tonne?"],
+  "/mos/operating-model": ["What tonnage do we need to break even?", "Which customer or supplier are we most dependent on?", "What would a second customer do to our cost per tonne?"],
   "/mos/strategy-execution": ["Which milestones are late, and who owns them?", "What must happen in Q1 2027 to stay on track?", "Which priorities have no KPI yet?"],
-  "/mos/forecast": ["Will we deliver the 2027 contract volume?", "Where are we short of capacity next quarter?", "What if the client asks for 10% more tonnes?"],
+  "/mos/forecast": ["Will we deliver the 2027 contract volume?", "Where are we short of capacity next quarter?", "What if the customer asks for 10% more tonnes?"],
   "/mos/plan": ["Is next week's plan possible with the fleet we have?", "Which shifts are short of operators?", "Which services clash with the plan?"],
   "/mos/execute": ["Why are tonnes behind plan this week?", "Which machines cost us the most hours this month?", "How did night shift compare with day shift?"],
   "/mos/kpis": ["Which KPIs have no target yet?", "Are our input and output KPIs balanced?", "Which KPIs come from the strategy?"],
   "/mos/review": ["Which actions have slipped twice?", "What will the board want to know on 21 January?", "Which red KPIs have no action?"],
-  "/mos/report": ["How did margin compare with last year?", "Which KPIs got worse this month?", "Draft the monthly client report for me."],
+  "/mos/report": ["How did margin compare with last year?", "Which KPIs got worse this month?", "Draft the monthly customer report for me."],
   "/mos/improvement": ["Which ideas will pay back fastest?", "How much benefit have we banked this year?", "Which ideas are stuck at a gate?"],
   "/mos/academy": ["Who is overdue on MOS training?", "Which course would close our biggest skills gap?", "Are supervisors ready to chair RAPs?"],
 };
@@ -167,7 +167,7 @@ export default function MosPreview() {
  * One sticky bar holds the company, Where, function, period and the stage tabs; the AI prompts open from a button.
  */
 // An icon on every stage so none of them is missed.
-const STAGE_ICONS = { "/mos": LayoutGrid, "/mos/diagnostic": Stethoscope, "/mos/fundability": Banknote, "/mos/passport": BadgeCheck, "/mos/documents": FileText, "/mos/risk": ShieldAlert, "/mos/strategy": Compass, "/mos/operating-model": Boxes, "/mos/strategy-execution": Flag, "/mos/kpis": Target, "/mos/forecast": TrendingUp, "/mos/plan": CalendarDays, "/mos/execute": Play, "/mos/report": BarChart3, "/mos/review": ListChecks };
+const STAGE_ICONS = { "/mos": LayoutGrid, "/mos/diagnostic": Stethoscope, "/mos/fundability": Banknote, "/mos/passport": BadgeCheck, "/mos/risk": ShieldAlert, "/mos/strategy": Compass, "/mos/operating-model": Boxes, "/mos/strategy-execution": Flag, "/mos/kpis": Target, "/mos/forecast": TrendingUp, "/mos/plan": CalendarDays, "/mos/execute": Play, "/mos/report": BarChart3, "/mos/review": ListChecks };
 const SECTION_COLORS = { setup: "#90A4AE", overview: "#80CBC4", strategy: "#FFAB91", mos: "#81D4FA", improvement: "#A5D6A7" };
 
 /**

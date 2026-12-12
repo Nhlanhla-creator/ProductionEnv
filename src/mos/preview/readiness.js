@@ -8,6 +8,14 @@ import { CircleCheck, CircleDashed, CircleX, ArrowRight, Landmark, Truck, FileTe
 import { T, Card, Pill, Banner, ModuleTag, PALETTE as P, tint, th, td, ScoreRing } from "./ui";
 import { moduleById } from "./data";
 import { useSession } from "./setupEdit";
+import { useNavigate } from "react-router-dom";
+
+// Documents live in My Documents (main menu), not in the MOS. Evidence links there.
+function OpenMyDocuments({ label = "Open My Documents" }) {
+  const navigate = useNavigate();
+  return <button type="button" onClick={() => navigate("/my-documents")} style={{ display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}><FileText size={13} aria-hidden="true" />{label}</button>;
+}
+import { partnerRule, RULE_LABEL, PartnerGuidance, PartnerRoute, usePartnerCover } from "./partner";
 
 const MARK = { met: [CircleCheck, T.good, "Met"], partly: [CircleDashed, T.warn, "Partly"], no: [CircleX, T.bad, "Not met"] };
 const VERDICT = (score) => (score >= 80 ? ["Fundable", T.good, T.goodSoft] : score >= 60 ? ["Nearly", T.warn, T.warnSoft] : ["Not yet", T.bad, T.badSoft]);
@@ -22,20 +30,20 @@ export const FUNDING = [
     ["Debt service cover", "1.3x or better (bank formula)", "1.5x on the bank's formula (1.6x on ours)", "met", "finance"],
     ["Debt to equity", "1.5x or lower", "1.3x", "met", "finance"],
     ["Security available", "Unencumbered assets", "70% of the fleet already pledged", "partly", "finance"],
-    ["Client concentration", "No client above 60% of revenue", "One client (two contracts), 97%", "no", "commercial"]],
-    fix: ["Win a second client or show a long contract with cession of proceeds", "Release security as fleet loans are paid down in 2027"] },
+    ["Customer concentration", "No customer above 60% of revenue", "One customer (two contracts), 97%", "no", "commercial"]],
+    fix: ["Win a second customer or show a long contract with cession of proceeds", "Release security as fleet loans are paid down in 2027"] },
   { id: "asset", name: "Asset finance", icon: Truck, color: P.petrol, who: "Dealer finance, banks, leasing houses", what: "Finance secured on the equipment itself", checks: [
     ["Asset quality and resale value", "Mainstream makes, under 30 000 hours", "Cat and Komatsu, average 18 000 hours", "met", "engineering"],
     ["Deposit", "10 to 20% of the price", "Cash cover 5.5 weeks covers a 15% deposit", "partly", "finance"],
     ["Work for the asset", "Contract covering the term", "Contract to 2028", "met", "commercial"],
     ["Maintenance records", "Complete service history", "PM adherence 92%, full records", "met", "engineering"]],
     fix: ["Keep cash cover above 6 weeks before the next fleet purchase"] },
-  { id: "invoice", name: "Invoice discounting", icon: FileText, color: P.teal, who: "Banks and trade-finance funds", what: "Cash against approved invoices before the client pays", checks: [
-    ["Creditworthy client", "Investment-grade or listed debtor", "Inyanga Coal, listed", "met", "commercial"],
+  { id: "invoice", name: "Invoice discounting", icon: FileText, color: P.teal, who: "Banks and trade-finance funds", what: "Cash against approved invoices before the customer pays", checks: [
+    ["Creditworthy customer", "Investment-grade or listed debtor", "Inyanga Coal, listed", "met", "commercial"],
     ["Undisputed invoices", "No disputes over 30 days", "Two invoices disputed", "partly", "finance"],
     ["Debtors days", "Under 60 days", "45 days", "met", "finance"],
-    ["Contract allows cession", "Cession of receivables permitted", "Clause 18.3 allows it; client consent to confirm", "partly", "legal"]],
-    fix: ["Close the two disputed invoices", "Get the client's written consent to cession"] },
+    ["Contract allows cession", "Cession of receivables permitted", "Clause 18.3 allows it; customer consent to confirm", "partly", "legal"]],
+    fix: ["Close the two disputed invoices", "Get the customer's written consent to cession"] },
   { id: "po", name: "Purchase-order and contract funding", icon: ShoppingCart, color: P.copper, who: "PO and contract-finance funders", what: "Funding to deliver a confirmed order or contract", checks: [
     ["Confirmed order from a credible buyer", "Signed PO or contract", "Signed 5-year contract", "met", "commercial"],
     ["Gross margin on the work", "20% or more", "21.5%", "met", "finance"],
@@ -44,13 +52,13 @@ export const FUNDING = [
     ["Supplier terms in place", "Supply agreements cover the order", "Fuel, tyres and parts contracted", "met", "supply"]],
     fix: ["Fill the night-shift vacancies before taking on more volume"] },
   { id: "equity", name: "Equity", icon: PieChart, color: P.plum, who: "Private equity, angel and impact investors", what: "Investment for a share of the business", checks: [
-    ["Growth story", "Clear plan to grow 3x or more", "R412m to R500m plan, second client", "partly", "commercial"],
+    ["Growth story", "Clear plan to grow 3x or more", "R412m to R500m plan, second customer", "partly", "commercial"],
     ["Management depth and governance", "Board, controls, succession", "Governance score 52; no succession plan", "no", "legal"],
-    ["Scalable model", "Proven beyond one client", "One client so far", "no", "commercial"],
+    ["Scalable model", "Proven beyond one customer", "One customer so far", "no", "commercial"],
     ["Clean shareholding", "Clear cap table, no disputes", "Clean, two shareholders", "met", "legal"],
     ["Exit route", "Sale or buy-back within 5 to 7 years", "Not yet defined", "partly", "finance"],
     ["Reliable management information", "Monthly numbers from systems, not spreadsheets", "Shift data 91% on time; finance on spreadsheets", "partly", "it"]],
-    fix: ["Lift governance to V2 evidence: board charter, risk committee, succession plan", "Win the second client to prove the model scales", "Agree an exit view with shareholders"] },
+    fix: ["Lift governance to V2 evidence: board charter, risk committee, succession plan", "Win the second customer to prove the model scales", "Agree an exit view with shareholders"] },
   { id: "dfi", name: "Development finance", icon: Globe, color: P.sage, who: "DFIs and blended-finance funds", what: "Patient, often cheaper finance for impact", checks: [
     ["Transformation", "B-BBEE Level 2 or better", "Level 3", "partly", "esg"],
     ["Jobs and local impact", "Measured local jobs", "78% local, 186 jobs", "met", "people"],
@@ -70,7 +78,7 @@ export const NEEDS = [
   ["cash", "Bridge a cash shortfall", ["invoice", "po", "debt", "grant", "dfi", "asset", "equity"]],
   ["equipment", "Buy equipment", ["asset", "debt", "dfi", "po", "invoice", "grant", "equity"]],
   ["contract", "Deliver a new contract or order", ["po", "invoice", "asset", "debt", "dfi", "grant", "equity"]],
-  ["growth", "Grow into new clients or regions", ["equity", "dfi", "debt", "asset", "po", "invoice", "grant"]],
+  ["growth", "Grow into new customers or regions", ["equity", "dfi", "debt", "asset", "po", "invoice", "grant"]],
   ["impact", "A jobs, skills or impact project", ["grant", "dfi", "debt", "equity", "asset", "po", "invoice"]],
 ];
 // How sure we are of the evidence behind each assessment, and when it was last checked.
@@ -81,14 +89,14 @@ const CONF_COLOR = { High: T.good, Medium: T.warn, Low: T.bad };
 const STAGES = ["Draft", "Ready", "Submitted", "Diligence", "Offer", "Conditions", "Signed", "Available", "Drawn"];
 export const CASES = [
   { id: "fc1", need: "equipment", title: "Two haul trucks for the Sable expansion", use: "2 × Cat 777G, delivered April 2027", by: "1 Mar 2027", owner: "Financial manager", instrument: "asset", backup: "debt", stage: 0, asked: 19.2, offered: null, received: 0, tasks: [["Supplier quotes", "done"], ["Deposit plan (15%)", "done"], ["Management accounts to November", "open"], ["Board approval", "open"]], next: "Upload November management accounts to the funder pack" },
-  { id: "fc2", need: "cash", title: "Cover the February cash low point", use: "Wages and the VAT payment in W6 while Inyanga pays on day 45", by: "26 Jan 2027", owner: "Financial manager", instrument: "invoice", backup: "debt", stage: 5, asked: 15, offered: 12, received: 0, tasks: [["Facility offer accepted", "done"], ["Client consent to cession (clause 18.3)", "open"], ["Two disputed invoices closed", "open"]], conditions: "Client consent to cession; no invoice in dispute over 30 days", next: "Get Inyanga's written consent to cession" },
+  { id: "fc2", need: "cash", title: "Cover the February cash low point", use: "Wages and the VAT payment in W6 while Inyanga pays on day 45", by: "26 Jan 2027", owner: "Financial manager", instrument: "invoice", backup: "debt", stage: 5, asked: 15, offered: 12, received: 0, tasks: [["Facility offer accepted", "done"], ["Customer consent to cession (clause 18.3)", "open"], ["Two disputed invoices closed", "open"]], conditions: "Customer consent to cession; no invoice in dispute over 30 days", next: "Get Inyanga's written consent to cession" },
 ];
 
 // Evidence behind the assessments, filled in from the Universal Profile and Documents. [evidence, from, state, used for]
 const FUND_EVIDENCE = [
-  ["Audited financial statements FY2026", "Documents, checked 5 Dec", "Checked", "Term debt, DFI, equity"],
+  ["Audited financial statements FY2026", "My Documents, checked 5 Dec", "Checked", "Term debt, DFI, equity"],
   ["Management accounts to November", "Universal Profile: books up to date", "Uploaded, not checked", "Term debt, asset finance"],
-  ["Debtors ledger and client contract", "Accounting system, synced daily", "Checked", "Invoice discounting"],
+  ["Debtors ledger and customer contract", "Accounting system, synced daily", "Checked", "Invoice discounting"],
   ["Asset register and service history", "Setup: assets", "Checked", "Asset finance"],
   ["B-BBEE certificate, level 3", "Universal Profile: legal and compliance", "Checked", "DFI, grants"],
   ["Tax compliance status PIN", "Universal Profile: legal and compliance", "Checked", "All funders"],
@@ -110,6 +118,7 @@ function FundabilityEvidence() {
       </div>
       <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
         <button onClick={() => { setRows(rows.map((x) => (x[1].startsWith("Universal Profile") && x[2] === "Uploaded, not checked" ? [x[0], x[1], "Checked", x[3]] : x))); setMsg("Refreshed from the Universal Profile: November management accounts now checked."); }} style={btnS}>Refresh from the profile</button>
+        <OpenMyDocuments />
         {msg && <span role="status" style={{ fontSize: 12, color: T.good, fontWeight: 600 }}>{msg}</span>}
       </div>
     </Card>
@@ -291,7 +300,7 @@ export const PASSPORT = [
   ["Public liability insurance", "Insurance", "met", "V1", "Expires 31 Jan 2027", "all", "finance"],
   ["POPIA compliance", "Governance", "met", "V1", "Information officer registered", "all", "it"],
   ["Anti-bribery and code of conduct", "Governance", "met", "V0", "Self-declared", "major", "legal"],
-  ["Client references", "Track record", "partly", "V3", "One reference; two needed", "major", "commercial"],
+  ["Customer references", "Track record", "partly", "V3", "One reference; two needed", "major", "commercial"],
 ];
 const TIERS = [
   { id: "all", name: "Registered vendor", detail: "What every corporate checks before a first order" },
@@ -325,14 +334,14 @@ export const GOV_ITEMS = [
 ];
 const AUDIENCES = [
   { id: "corporate", name: "Corporate buyers", asks: "Is this supplier compliant, safe and low risk for us?", color: "#2F7A8C" },
-  { id: "sme", name: "SMEs on BIG Marketplace", asks: "Will this supplier deliver, on time and as promised?", color: "#B0683A" },
   { id: "gov", name: "Government and public entities", asks: "Is the bid pack complete, and which preference points can we evidence?", color: "#5E5A8C" },
+  { id: "sme", name: "SMEs on BIG Marketplace", asks: "Will this supplier deliver, on time and as promised?", color: "#B0683A" },
 ];
 const scoreRows = (rows) => Math.round((rows.reduce((n, r) => n + (r[2] === "met" ? 1 : r[2] === "partly" ? 0.5 : 0), 0) / rows.length) * 100);
 
 // How each requirement counts for the profile: Required (a gap can stop the buyer), Scored (adds or loses points), Optional.
 const KIND = {
-  "ISO 45001 safety management": "Scored", "ISO 9001 quality management": "Scored", "ESG and sustainability policy": "Optional", "Client references": "Scored",
+  "ISO 45001 safety management": "Scored", "ISO 9001 quality management": "Scored", "ESG and sustainability policy": "Optional", "Customer references": "Scored",
   "Environmental management plan or ISO 14001": "Scored", "Pays its own suppliers on time": "Scored", "Responds to RFQs": "Scored", "Quality and rework": "Scored",
   "Past public-sector work and references": "Scored", "Municipal rates and taxes clearance": "Required for municipal tenders", "CIDB grading (construction works only)": "Required for construction tenders",
 };
@@ -343,7 +352,7 @@ const NEXT = {
   "ISO 45001 safety management": ["Jun 2027", "Gap assessment, then a certification audit"],
   "ISO 9001 quality management": ["Mar 2027", "Close the six gaps from the assessment"],
   "Environmental management plan or ISO 14001": ["Sep 2027", "Decide whether to certify to ISO 14001"],
-  "Client references": ["31 Jan", "Ask Sable Coal for a reference from the Pit 5 trial"],
+  "Customer references": ["31 Jan", "Ask Sable Coal for a reference from the Pit 5 trial"],
   "Pays its own suppliers on time": ["31 Jan", "Bring supplier payments back to 30 days"],
   "Responds to RFQs": ["Ongoing", "Reply to every request for quotation within 2 days"],
   "Standard bidding documents ready (SBD 1, SBD 4, SBD 6.1)": ["15 Dec", "Directors sign the SBD 4 declarations of interest"],
@@ -358,7 +367,7 @@ const TENDER = {
   doc: "NDM-2027-04 tender document, 46 pages",
   // [goal, points, our evidence, status: met | pending | no]
   goals: [
-    ["At least 51% black-owned", 10, "B-BBEE certificate: checked in the vault", "met"],
+    ["At least 51% black-owned", 10, "B-BBEE certificate: checked in My Documents", "met"],
     ["At least 30% women-owned", 4, "Share register shows 18% women ownership", "no"],
     ["Exempted micro or qualifying small enterprise", 3, "Turnover above R50m, so not an EME or QSE", "no"],
     ["Business located in the Nkangala district", 3, "Proof of address uploaded, not yet checked", "pending"],
@@ -374,7 +383,8 @@ const TENDER = {
 
 function TenderCheck({ color }) {
   const [confirmed, setConfirmed] = useState(false);
-  const t = TENDER;
+  const pc = usePartnerCover();
+  const t = { ...TENDER, returnables: TENDER.returnables.map((x) => (x[1] !== "met" && partnerRule(x[0])[0] !== "each" && pc.covers(x[0], TENDER.id) ? [x[0], "met", `Met through the partnership with ${pc.partner.name}`, x[3]] : x)) };
   const met = t.goals.filter((g) => g[3] === "met").reduce((n, g) => n + g[1], 0);
   const pending = t.goals.filter((g) => g[3] === "pending").reduce((n, g) => n + g[1], 0);
   const max = t.goals.reduce((n, g) => n + g[1], 0);
@@ -417,12 +427,14 @@ function TenderCheck({ color }) {
   );
 }
 
-function GapList({ rows, color }) {
+function GapList({ rows, color, partnerRoute }) {
   const [tasks, setTasks] = useState({});
+  const [partnerOpen, setPartnerOpen] = useState(false);
   const gaps = rows.filter((r) => r[2] !== "met").sort((a, b) => (kindOf(a) === "Required" ? 0 : 1) - (kindOf(b) === "Required" ? 0 : 1));
   if (!gaps.length) return <Card title="Gaps"><div style={{ fontSize: 13, color: T.good, fontWeight: 700 }}>Nothing outstanding for this profile.</div></Card>;
   return (
-    <Card title="Gaps to close, mandatory first" aside="Each gap has an owner, a date and one next step">
+    <>
+    <Card title="Gaps to close, mandatory first" aside={partnerRoute ? "Close each gap yourselves, or with a partner where that is allowed" : "Each gap has an owner, a date and one next step"}>
       <div style={{ display: "grid", gap: 8 }}>
         {gaps.map((r) => { const kind = kindOf(r); const [due, step] = NEXT[r[0]] || ["Set a date", "Agree the next step"]; const owner = r[r.length - 1]; return (
           <div key={r[0]} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 10, alignItems: "center", border: `1px solid ${T.line}`, borderLeft: `4px solid ${kind === "Required" ? T.bad : color}`, borderRadius: 10, padding: "8px 10px" }}>
@@ -430,22 +442,32 @@ function GapList({ rows, color }) {
               <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}><strong style={{ fontSize: 13, color: T.ink }}>{r[0]}</strong><Pill color={kind === "Required" ? T.bad : T.body} bg={kind === "Required" ? T.badSoft : "#F2F2F2"}>{kind === "Required" ? "Mandatory" : kind}</Pill></div>
               <div style={{ fontSize: 12, color: T.body, marginTop: 2 }}>{r[4]}</div>
               <div style={{ fontSize: 12, color: T.muted, marginTop: 2, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}><ModuleTag module={moduleById(owner)} /> Due {due}. Next: {step}</div>
+              {partnerRoute && (() => { const [k, why] = partnerRule(r[0]); const [lab, fg, bg] = RULE_LABEL[k]; return (
+                <div style={{ fontSize: 12, marginTop: 4, display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+                  <Pill color={fg} bg={bg}>{lab}</Pill><span style={{ color: T.body }}>{why}</span>
+                  {k !== "each" && <button onClick={() => setPartnerOpen(true)} style={{ border: `1px solid ${fg}`, background: "#fff", color: fg, borderRadius: 8, padding: "3px 9px", fontSize: 11, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Or close it with a partner</button>}
+                </div>
+              ); })()}
             </div>
             {tasks[r[0]] ? <Pill color={T.good} bg={T.goodSoft}>Task created</Pill> : <button onClick={() => setTasks({ ...tasks, [r[0]]: true })} style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: "5px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>Create task</button>}
           </div>
         ); })}
       </div>
+      {partnerRoute && <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>Too small to close every gap alone? Some gaps can be closed by partnering with a company that has what is missing. <button onClick={() => setPartnerOpen(!partnerOpen)} style={{ border: "none", background: "none", color: T.brand, fontWeight: 700, cursor: "pointer", padding: 0, fontFamily: "inherit", fontSize: 12 }}>{partnerOpen ? "Hide the partner route" : "See the partner route"}</button></div>}
     </Card>
+    {partnerRoute && partnerOpen && <PartnerGuidance rows={rows} />}
+    {partnerRoute && partnerOpen && <PartnerRoute rows={rows} gaps={gaps.map((g) => g[0])} onClose={() => setPartnerOpen(false)} />}
+    </>
   );
 }
 
 // Where each requirement fills in from: the Universal Profile, Documents or BIG Marketplace ratings.
 const SOURCE_OF = (name) => (/CIPC|CSD|Tax|B-BBEE|COIDA|CIDB|rates and taxes|registration and bank|Registration and bank/i.test(name) ? "Universal Profile: legal and compliance"
-  : /Bank confirmation|Audited|insurance/i.test(name) ? "Universal Profile: financial overview, with the file in Documents"
-  : /ISO|Safety file|Environmental|ESG|POPIA|Anti-bribery|code of conduct|bidding documents/i.test(name) ? "Documents (policies and certificates)"
+  : /Bank confirmation|Audited|insurance/i.test(name) ? "Universal Profile: financial overview, with the file in My Documents"
+  : /ISO|Safety file|Environmental|ESG|POPIA|Anti-bribery|code of conduct|bidding documents/i.test(name) ? "My Documents (policies and certificates)"
   : /BIG Score|On-time|Quality and rework|Pays its own|Responds/i.test(name) ? "BIG Marketplace ratings"
   : /Profile complete/i.test(name) ? "Universal Profile: products and services"
-  : /reference|Past public/i.test(name) ? "Documents (reference letters)" : "Entered here");
+  : /reference|Past public/i.test(name) ? "My Documents (reference letters)" : "Entered here");
 function RequirementTable({ rows, color, mod }) {
   const groups = [...new Set(rows.map((r) => r[1]))];
   return (
@@ -486,7 +508,7 @@ export function PassportPage({ mod }) {
   const mandatory = rows.filter((r) => r[2] !== "met" && kindOf(r) === "Required").length;
   const verdict = mandatory ? "Not ready yet" : score >= 90 ? "Ready" : "Nearly ready";
   const ownerOf = (r) => r[r.length - 1];
-  const owned = mod ? [["Corporate buyers", PASSPORT], ["SMEs on BIG", SME_ITEMS], ["Government", GOV_ITEMS]].flatMap(([where, list]) => list.filter((r) => ownerOf(r) === mod.id).map((r) => ({ where, item: r[0], now: r[4], status: r[2] }))) : [];
+  const owned = mod ? [["Corporate buyers", PASSPORT], ["Government", GOV_ITEMS], ["SMEs on BIG", SME_ITEMS]].flatMap(([where, list]) => list.filter((r) => ownerOf(r) === mod.id).map((r) => ({ where, item: r[0], now: r[4], status: r[2] }))) : [];
   return (
     <div style={{ display: "grid", gap: 16 }}>
       {mod && (owned.length ? <OwnedBy mod={mod} rows={owned} title={`What ${mod.label} owns in the supplier passport`} intro={`These passport items are ${mod.label}'s to keep current, across all three kinds of buyer.`} />
@@ -530,14 +552,15 @@ export function PassportPage({ mod }) {
         <div style={{ textAlign: "center" }}><div style={{ fontSize: 36, fontWeight: 800 }}>{score}</div><div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)" }}>readiness</div></div>
       </section>
       {aud === "gov" && <TenderCheck color={A.color} />}
-      <GapList key={aud + tier} rows={rows} color={A.color} />
+      <GapList key={aud + tier} rows={rows} color={A.color} partnerRoute={aud !== "sme"} />
       <div style={{ display: "grid", gap: 8 }}>
         <button onClick={() => setShowAll(!showAll)} aria-expanded={showAll} style={{ justifySelf: "start", border: `1px solid ${T.line}`, background: "#fff", borderRadius: 999, padding: "6px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", color: T.ink }}>
           {showAll ? "Hide" : "Show"} all {rows.length} requirements and their evidence
         </button>
         {showAll && <Card title={`What ${A.name.toLowerCase()} check`} aside="Evidence from V0 (self-declared) to V4 (performance-backed)"><RequirementTable rows={rows} color={A.color} mod={mod} /></Card>}
       </div>
-      <div style={{ fontSize: 12, color: T.muted }}>{aud === "sme" ? "The supplier rating comes from completed jobs on BIG Marketplace: 11 jobs in the last 12 months." : aud === "gov" ? "The general readiness score and a tender's preference points are separate results." : "Profiles are starting points. A specific buyer's pack or onboarding form can add, drop or tighten requirements."} Evidence lives once in the document vault and is reused across profiles.</div>
+      <div style={{ fontSize: 12, color: T.muted }}>{aud === "sme" ? "The supplier rating comes from completed jobs on BIG Marketplace: 11 jobs in the last 12 months." : aud === "gov" ? "The general readiness score and a tender's preference points are separate results." : "Profiles are starting points. A specific buyer's pack or onboarding form can add, drop or tighten requirements."} Evidence lives once in My Documents and is reused across profiles.</div>
+      <div style={{ marginTop: 6 }}><OpenMyDocuments label="Upload or update in My Documents" /></div>
     </div>
   );
 }

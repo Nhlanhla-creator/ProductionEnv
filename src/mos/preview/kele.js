@@ -44,13 +44,13 @@ const DIV = {
   k1: {
     production: { "Delivery": [["Tonnes moved", "kt", 2240, 2400, "up", series(2240, 30)], ["Tonnes vs plan", "%", 93, 100, "up", series(93, 0.8)]], "Productivity": [["Loads per hour", "", 5.6, 6.0, "up", series(5.6, 0.05)], ["Net utilisation", "%", 72, 75, "up", series(72, 0.5)]] },
     engineering: { "Fleet": [["Physical availability", "%", 85.4, 88, "up", series(85.4, 0.5)], ["MTBF, haul trucks", "h", 151, 170, "up", series(151, 2)]], "Maintenance": [["PM adherence", "%", 89, 95, "up", series(89, 1)]] },
-    commercial: { "Clients": [["Revenue", "R m", 182, 188, "up", series(182, 2)], ["Order book", "months", 31, 36, "up", series(31, -0.3)]], "Delivery": [["SLAs met", "of 12", 10, 12, "up", [8, 9, 9, 10, 10, 10]]] },
+    commercial: { "Customers": [["Revenue", "R m", 182, 188, "up", series(182, 2)], ["Order book", "months", 31, 36, "up", series(31, -0.3)]], "Delivery": [["SLAs met", "of 12", 10, 12, "up", [8, 9, 9, 10, 10, 10]]] },
     safety: { "Leading": [["Critical control checks done", "%", 94, 100, "up", series(94, 0.8)]], "Lagging": [["LTIFR", "", 0.32, 0.2, "down", series(0.32, 0.02, false)]] },
   },
   k2: {
     production: { "Delivery": [["Metres drilled", "m", 41200, 45000, "up", series(41200, 600)], ["Metres vs plan", "%", 92, 100, "up", series(92, 0.8)]], "Productivity": [["Metres per rig shift", "m", 118, 130, "up", series(118, 1.5)], ["Core recovery", "%", 96, 95, "up", series(96, 0.2)]] },
     engineering: { "Rigs": [["Rig availability", "%", 87, 90, "up", series(87, 0.4)], ["Rig downtime waiting for parts", "h", 64, 30, "down", series(64, 5, false)]], "Maintenance": [["Services done on time", "%", 91, 95, "up", series(91, 0.8)]] },
-    commercial: { "Clients": [["Revenue", "R m", 46, 50, "up", series(46, 0.6)], ["Bids won, year to date", "of 9", 4, 5, "up", [1, 2, 2, 3, 3, 4]]], "Delivery": [["Samples to the lab on time", "%", 93, 98, "up", series(93, 0.8)]] },
+    commercial: { "Customers": [["Revenue", "R m", 46, 50, "up", series(46, 0.6)], ["Bids won, year to date", "of 9", 4, 5, "up", [1, 2, 2, 3, 3, 4]]], "Delivery": [["Samples to the lab on time", "%", 93, 98, "up", series(93, 0.8)]] },
     safety: { "Leading": [["Rig pre-start checks done", "%", 97, 100, "up", series(97, 0.4)]], "Lagging": [["LTIFR", "", 0.0, 0.2, "down", [0.4, 0.3, 0.2, 0, 0, 0]]] },
   },
   k3: {
@@ -60,7 +60,7 @@ const DIV = {
   },
   k4: {
     production: { "Delivery": [["Tonnes delivered", "kt", 410, 440, "up", series(410, 6)], ["Loads delivered on time", "%", 91, 97, "up", series(91, 0.8)]], "Fleet use": [["Trips per truck a week", "", 5.2, 5.6, "up", series(5.2, 0.05)], ["Empty kilometres", "%", 38, 30, "down", series(38, 0.8, false)]] },
-    commercial: { "Clients": [["Revenue", "R m", 72, 75, "up", series(72, 0.8)], ["Share from KELE divisions", "%", 16, 20, "up", series(16, -0.3)]], "Delivery": [["Claims for short delivery", "", 2, 0, "down", series(2, 0.3, false)]] },
+    commercial: { "Customers": [["Revenue", "R m", 72, 75, "up", series(72, 0.8)], ["Share from KELE divisions", "%", 16, 20, "up", series(16, -0.3)]], "Delivery": [["Claims for short delivery", "", 2, 0, "down", series(2, 0.3, false)]] },
     safety: { "Leading": [["Drivers with fatigue checks", "%", 95, 100, "up", series(95, 0.6)]], "Lagging": [["Road incidents, a month", "", 1, 0, "down", [3, 2, 2, 1, 1, 1]]] },
   },
 };
@@ -98,7 +98,7 @@ export function keleMix(moduleId, sc) {
 
 // ─── Health ───────────────────────────────────────────────────────────────────
 // [area, module, baseline, now] for the group; a division's scores move by its offset.
-const HEALTH_BASE = [["Finance", "finance", 60, 68], ["Client", "commercial", 66, 72], ["Production", "production", 58, 66], ["Fleet", "engineering", 56, 63], ["Supply", "supply", 55, 61], ["Safety", "safety", 74, 81], ["People", "people", 62, 67], ["ESG", "esg", 57, 63], ["Governance", "legal", 59, 66]];
+const HEALTH_BASE = [["Finance", "finance", 60, 68], ["Customer", "commercial", 66, 72], ["Production", "production", 58, 66], ["Fleet", "engineering", 56, 63], ["Supply", "supply", 55, 61], ["Safety", "safety", 74, 81], ["People", "people", 62, 67], ["ESG", "esg", 57, 63], ["Governance", "legal", 59, 66]];
 const OFFSET = { k1: [0, 0], k2: [3, 4], k3: [-2, -3], k4: [1, 2] };
 export function keleHealth(sc, cats) {
   const [ob, on] = sc.division ? OFFSET[sc.division] : [0, 0];

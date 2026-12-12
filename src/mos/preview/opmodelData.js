@@ -9,21 +9,21 @@
 const OB = {
   name: "Ocean Blue Mine",
   canvas: {
-    customers: ["Inyanga Coal: 5-year contract, year 2", "Target: second coal client", "Target: construction earthworks by 2030"],
+    customers: ["Inyanga Coal: 5-year contract, year 2", "Target: second coal customer", "Target: construction earthworks by 2030"],
     value: ["Planned tonnes every month", "85%+ fleet availability", "Zero harm", "Shift report by 08:00"],
     activities: ["Drill and blast", "Load and haul", "Maintain the fleet", "Measure and invoice"],
     resources: ["35 machines (24 owned)", "154 people in 4 crews", "Workshop and stores on site", "Telematics and weighbridge data"],
     partners: ["Equipment dealer: parts and support", "Fuel and explosives suppliers", "Tyre supplier", "Bank: fleet finance"],
-    rhythm: ["Two 12-hour shifts, 4 crews", "Tiered RAPs: shift to board", "Monthly client meeting"],
+    rhythm: ["Two 12-hour shifts, 4 crews", "Tiered RAPs: shift to board", "Monthly customer meeting"],
   },
-  earn: ["Rate per tonne, bcm and metre", "Monthly invoice on measured tonnes", "Claims for client-caused delays", "Paid in 45 days (contract says 30)"],
+  earn: ["Rate per tonne, bcm and metre", "Monthly invoice on measured tonnes", "Claims for customer-caused delays", "Paid in 45 days (contract says 30)"],
   revenue: [
     { stream: "Load and haul coal", basis: "R18.40 per tonne", share: 52, monthly: 21.4 },
     { stream: "Load and haul overburden", basis: "R24.90 per bcm", share: 35, monthly: 14.4 },
     { stream: "Drill and blast", basis: "R86 per metre drilled", share: 10, monthly: 4.1 },
     { stream: "Standby and claims", basis: "R1 450 per machine hour", share: 3, monthly: 1.3 },
   ],
-  revenueNote: "Revenue is earned on measured tonnes, so every lost hour is lost revenue. Claims recover only client-caused delays.",
+  revenueNote: "Revenue is earned on measured tonnes, so every lost hour is lost revenue. Claims recover only customer-caused delays.",
   cash: [["Work done", "Every shift"], ["Measured", "Weighbridge, daily"], ["Invoiced", "Monthly, by day 3"], ["Paid", "Day 45 average"]],
   cashNote: "Payment is 15 days slower than the contract allows, which ties up about R12m of cash.",
   costs: [
@@ -35,17 +35,17 @@ const OB = {
   breakEven: "82% of planned tonnes",
   costNote: "Fixed costs carry on whether the trucks run or not, so availability and operator coverage are the biggest margin levers.",
   segments: [
-    ["Coal miners needing load and haul", "Inyanga Coal (current, 97% of revenue); Sable Coal (trial)", "Planned tonnes every month at a predictable rate", "Planned tonnes, 85%+ availability, zero harm, shift report by 08:00", "Tender, then renewal on performance", "5-year contract; monthly client meeting; SLA scorecard", "100%"],
-    ["Second coal client", "Two mid-tier miners in Mpumalanga (target)", "A contractor who can start fast and report well", "Mobilise in 6 weeks with MOS reporting from day one", "Invited tenders; referrals from Inyanga", "Target: 3- to 5-year contract", "Target"],
+    ["Coal miners needing load and haul", "Inyanga Coal (current, 97% of revenue); Sable Coal (trial)", "Planned tonnes every month at a predictable rate", "Planned tonnes, 85%+ availability, zero harm, shift report by 08:00", "Tender, then renewal on performance", "5-year contract; monthly customer meeting; SLA scorecard", "100%"],
+    ["Second coal customer", "Two mid-tier miners in Mpumalanga (target)", "A contractor who can start fast and report well", "Mobilise in 6 weeks with MOS reporting from day one", "Invited tenders; referrals from Inyanga", "Target: 3- to 5-year contract", "Target"],
     ["Construction earthworks", "Road and dam contractors (target, 2030)", "Bulk earthmoving on fixed programmes", "Fleet and operators on short notice", "Subcontract tenders", "Project-based", "Target"],
   ],
-  segmentNote: "One client brings all the revenue today: the biggest single risk in the business model. The second-client segment is where the strategy points.",
-  edge: ["Local, flexible and quick to mobilise", "MOS reporting the client can see daily", "Safety record: no LTIs in 18 months"],
+  segmentNote: "One customer brings all the revenue today: the biggest single risk in the business model. The second-customer segment is where the strategy points.",
+  edge: ["Local, flexible and quick to mobilise", "MOS reporting the customer can see daily", "Safety record: no LTIs in 18 months"],
   edgeGap: "Still to prove: cost per tonne below larger rivals.",
   competitors: [
     ["Large listed contract miners", "Scale, balance sheet", "Higher overheads; less flexible on small pits"],
     ["Other local SME contractors", "Price, local presence", "Weaker reporting and safety systems"],
-    ["Owner-operated fleets (client in-house)", "Control", "Capital tied up; fleet management burden"],
+    ["Owner-operated fleets (customer in-house)", "Control", "Capital tied up; fleet management burden"],
   ],
   partners: [
     ["Equipment dealer (Cat, Komatsu)", "Parts, support, warranty", "High", "Single dealer for the Cat fleet"],
@@ -69,11 +69,11 @@ const W1 = {
   name: "Wash bay services",
   canvas: {
     customers: ["Leeuwfontein Colliery: wash bay contract, year 3", "Target: two more collieries in the area", "Target: municipal fleet washing"],
-    value: ["Every machine washed before its service", "No machine waits more than 30 minutes", "Water recycled on site", "Daily wash log to the client by 07:00"],
+    value: ["Every machine washed before its service", "No machine waits more than 30 minutes", "Water recycled on site", "Daily wash log to the customer by 07:00"],
     activities: ["Pre-wash and wash", "Degrease engine bays before services", "Treat and recycle water", "Remove sludge"],
     resources: ["4 wash bays (2 drive-through, 2 heavy-equipment)", "28 people in 3 shifts", "Water treatment plant", "Bay booking and wash log"],
     partners: ["Chemical supplier", "Pump and nozzle supplier", "Sludge removal contractor", "Colliery engineering department"],
-    rhythm: ["Three 8-hour shifts", "Daily handover with client workshop", "Monthly client review"],
+    rhythm: ["Three 8-hour shifts", "Daily handover with customer workshop", "Monthly customer review"],
   },
   earn: ["Rate per wash, by machine size", "Degreasing charged per service", "Monthly invoice from the wash log", "Paid in 38 days"],
   revenue: [
@@ -82,7 +82,7 @@ const W1 = {
     { stream: "Water and sludge handling", basis: "Fixed monthly fee", share: 7, monthly: 0.15 },
   ],
   revenueNote: "Most revenue is per wash, so bay downtime and machines that skip the bay are lost revenue.",
-  cash: [["Wash done", "Every shift"], ["Logged", "Wash log, signed by client"], ["Invoiced", "Monthly, by day 2"], ["Paid", "Day 38 average"]],
+  cash: [["Wash done", "Every shift"], ["Logged", "Wash log, signed by customer"], ["Invoiced", "Monthly, by day 2"], ["Paid", "Day 38 average"]],
   cashNote: "Paid 8 days later than the 30 the contract allows: about R0.6m of cash tied up.",
   costs: [
     { item: "Labour", amount: 0.62, type: "Fixed" }, { item: "Bay and plant finance", amount: 0.28, type: "Fixed" },
@@ -97,15 +97,15 @@ const W1 = {
     ["Municipal and transport fleets", "Local municipality, two hauliers (target)", "Regular washing of trucks and buses", "Booked slots at the main bays", "Direct sales", "Monthly accounts", "Target"],
   ],
   segmentNote: "All revenue comes from one colliery. A second site is the first step in the strategy.",
-  edge: ["Water recycling the client counts towards its own water licence", "Wash log tied to the client's service schedule", "On site, so machines lose no travel time"],
-  edgeGap: "Still to prove: price per wash against a client's own wash bay.",
+  edge: ["Water recycling the customer counts towards its own water licence", "Wash log tied to the customer's service schedule", "On site, so machines lose no travel time"],
+  edgeGap: "Still to prove: price per wash against a customer's own wash bay.",
   competitors: [
-    ["Client's own wash bay", "Control", "Capital, staff and water licence burden"],
+    ["Customer's own wash bay", "Control", "Capital, staff and water licence burden"],
     ["Mobile wash contractors", "Low price", "No water recycling; inconsistent quality"],
     ["Large facilities companies", "Bundle with other services", "Wash bays are a side line for them"],
   ],
   partners: [
-    ["Chemical supplier", "Degreasers and detergents", "High", "One approved product for the client's rubber parts"],
+    ["Chemical supplier", "Degreasers and detergents", "High", "One approved product for the customer's rubber parts"],
     ["Pump and nozzle supplier", "High-pressure pumps and spares", "Medium", "Pump rebuilds take 10 days"],
     ["Sludge removal contractor", "Licensed sludge disposal", "High", "Disposal certificates needed monthly"],
     ["Colliery engineering", "Service schedule and bay bookings", "High", "Schedule changes arrive late"],
@@ -121,7 +121,7 @@ const W1 = {
       ["Hand over to workshop", "handshake", "commercial", "Wash log", 1, "Machines signed off", "52 of 54", "green"],
     ],
     support: [["engineering", "Keeps pumps, nozzles and the treatment plant running"], ["supply", "Chemicals and spares on site"], ["safety", "Wet-area and chemical handling"], ["finance", "Invoices from the signed wash log"]],
-    flow: "About 55 machines a day, from booking to the client's workshop",
+    flow: "About 55 machines a day, from booking to the customer's workshop",
   },
   org: [["md", null, "Managing director", "S. Mabena", "lead"], ["om", "md", "Operations manager", "K. Sithole", "manager", "Production"], ["tm", "md", "Technical lead", "J. Venter", "manager", "Engineering"], ["fa", "md", "Finance and admin", "P. Nel", "manager", "Finance"], ["s1", "om", "Shift A", "8 people", "crew"], ["s2", "om", "Shift B", "8 people", "crew"], ["s3", "om", "Shift C", "7 people", "crew"]],
   people: [["production", 23], ["engineering", 2], ["finance", 1], ["safety", 1], ["people", 1]],
@@ -132,11 +132,11 @@ const S1 = {
   name: "Shutdown services",
   canvas: {
     customers: ["Secunda smelter: furnace relines", "Rustenburg concentrator and Kathu sinter plant", "Target: two more smelters"],
-    value: ["Shutdown finished on the planned day", "Zero harm in confined spaces and at height", "Qualified trades on call", "Daily progress report to the client"],
-    activities: ["Plan the shutdown with the client", "Mobilise trades and equipment", "Execute in shifts around the clock", "Close out and hand back"],
+    value: ["Shutdown finished on the planned day", "Zero harm in confined spaces and at height", "Qualified trades on call", "Daily progress report to the customer"],
+    activities: ["Plan the shutdown with the customer", "Mobilise trades and equipment", "Execute in shifts around the clock", "Close out and hand back"],
     resources: ["140 people, about 90 on contract per shutdown", "Cranes, welding plant and scaffolding", "Trade and safety certificates", "Shutdown planning team"],
-    partners: ["Labour brokers for trades", "Crane hire", "Scaffold supplier", "Client's maintenance planners"],
-    rhythm: ["Shutdown windows of 5 to 21 days", "Twice-daily progress meetings during a shutdown", "Quarterly review with each client"],
+    partners: ["Labour brokers for trades", "Crane hire", "Scaffold supplier", "Customer's maintenance planners"],
+    rhythm: ["Shutdown windows of 5 to 21 days", "Twice-daily progress meetings during a shutdown", "Quarterly review with each customer"],
   },
   earn: ["Labour rates per trade hour", "Equipment hire per day", "Variations for extra scope", "Paid in 61 days"],
   revenue: [
@@ -144,8 +144,8 @@ const S1 = {
     { stream: "Plant and equipment hire", basis: "Per day, with operator", share: 14, monthly: 0.9 },
   ],
   revenueNote: "Revenue arrives in lumps around shutdowns. Unapproved variations are the biggest leak.",
-  cash: [["Work done", "During each shutdown"], ["Signed off", "Client timesheets, daily"], ["Invoiced", "After hand-back"], ["Paid", "Day 61 average"]],
-  cashNote: "Labour is paid weekly but clients pay in 61 days: each shutdown needs about R4m of working capital.",
+  cash: [["Work done", "During each shutdown"], ["Signed off", "Customer timesheets, daily"], ["Invoiced", "After hand-back"], ["Paid", "Day 61 average"]],
+  cashNote: "Labour is paid weekly but customers pay in 61 days: each shutdown needs about R4m of working capital.",
   costs: [
     { item: "Permanent staff", amount: 1.4, type: "Fixed" }, { item: "Equipment finance", amount: 0.34, type: "Fixed" },
     { item: "Overheads and insurance", amount: 0.3, type: "Fixed" }, { item: "Contract trades per shutdown", amount: 1.7, type: "Variable" },
@@ -159,12 +159,12 @@ const S1 = {
     ["Other smelters", "Two ferrochrome smelters (target)", "A contractor with a reline record", "Reference from Secunda", "Invited tenders", "Target: framework agreements", "Target"],
   ],
   segmentNote: "Three sites spread the risk, but the shutdown calendar decides when cash comes in.",
-  edge: ["Reline record at Secunda: last three on time", "Trades certified for confined spaces and at height", "Planning team that works with the client's planners"],
+  edge: ["Reline record at Secunda: last three on time", "Trades certified for confined spaces and at height", "Planning team that works with the customer's planners"],
   edgeGap: "Still to prove: we can run two shutdowns at the same time.",
   competitors: [
     ["Large engineering contractors", "Scale and balance sheet", "Expensive for smaller shutdowns"],
     ["Labour brokers", "Low rates", "No planning or supervision"],
-    ["Client's own maintenance team", "Knows the plant", "Too few people for a big shutdown"],
+    ["Customer's own maintenance team", "Knows the plant", "Too few people for a big shutdown"],
   ],
   partners: [
     ["Labour brokers", "Boilermakers, riggers and welders", "High", "Certificates must be checked per shutdown"],
@@ -176,7 +176,7 @@ const S1 = {
   partly: ["Competitive advantage and competitors", "Capital and funding structure", "Growth options and scalability"],
   chain: {
     stages: [
-      ["Plan with client", "compass", "production", "Planning team", 4, "Scope frozen 2 weeks before", "2 of 3", "amber"],
+      ["Plan with customer", "compass", "production", "Planning team", 4, "Scope frozen 2 weeks before", "2 of 3", "amber"],
       ["Mobilise", "users", "people", "Trades and equipment", 6, "Trades certified on day 1", "94%", "amber"],
       ["Execute", "wrench", "production", "Cranes, welding, scaffold", 92, "Progress vs plan", "Day 6 of 9: 71% (plan 67%)", "green"],
       ["Close out", "list", "production", "Punch list", 4, "Open punch items", "12", "amber"],
@@ -187,18 +187,18 @@ const S1 = {
   },
   org: [["md", null, "Managing director", "T. Dube", "lead"], ["pm", "md", "Projects manager", "A. Kruger", "manager", "Production"], ["sm", "md", "SHEQ manager", "N. Zulu", "manager", "Safety"], ["cm", "md", "Commercial manager", "R. Govender", "manager", "Commercial"], ["fm", "md", "Finance manager", "L. Fourie", "manager", "Finance"], ["p1", "pm", "Shutdown supervisors", "6 people", "crew"], ["p2", "pm", "Planning team", "4 people", "crew"]],
   people: [["production", 118], ["safety", 8], ["commercial", 3], ["finance", 4], ["people", 3], ["supply", 2], ["engineering", 2]],
-  systems: [["Trade hours", "Client timesheets, scanned", "Manual"], ["Progress", "Shutdown schedule (MS Project)", "Import"], ["Accounts", "Pastel", "Import"], ["Payroll", "VIP Payroll", "Import"]],
+  systems: [["Trade hours", "Customer timesheets, scanned", "Manual"], ["Progress", "Shutdown schedule (MS Project)", "Import"], ["Accounts", "Pastel", "Import"], ["Payroll", "VIP Payroll", "Import"]],
 };
 
 const F1 = {
   name: "Fuel supply and management",
   canvas: {
     customers: ["Mogalakwena, Sishen, Kolwezi and Jwaneng mines", "Target: two more open-pit mines", "Target: fuel farms for contractors"],
-    value: ["Never run a client dry", "Every litre accounted for", "Fuel loss below 0.25%", "Daily fuel report by 06:00"],
-    activities: ["Buy diesel and lubricants", "Deliver to client fuel farms", "Dispense to machines", "Reconcile litres received and dispensed"],
+    value: ["Never run a customer dry", "Every litre accounted for", "Fuel loss below 0.25%", "Daily fuel report by 06:00"],
+    activities: ["Buy diesel and lubricants", "Deliver to customer fuel farms", "Dispense to machines", "Reconcile litres received and dispensed"],
     resources: ["Fuel farms, bowsers and dispensers", "96 people across 4 countries", "Supply contracts with refiners", "Fuel management system"],
-    partners: ["Refiners and importers", "Road tanker hauliers", "Bank: trade finance", "Client mine planners"],
-    rhythm: ["Daily stock check at every site", "Weekly reconciliation with each client", "Monthly price review"],
+    partners: ["Refiners and importers", "Road tanker hauliers", "Bank: trade finance", "Customer mine planners"],
+    rhythm: ["Daily stock check at every site", "Weekly reconciliation with each customer", "Monthly price review"],
   },
   earn: ["Margin per litre on top of the fuel price", "Management fee for fuel farms", "Lubricants at list less discount", "Paid in 34 days"],
   revenue: [
@@ -221,8 +221,8 @@ const F1 = {
     ["Mines in neighbouring countries", "Kolwezi, Jwaneng (current)", "Reliable cross-border supply", "Customs and permits handled for them", "Tenders", "2-year supply contracts", "37%"],
     ["Contractors on mine sites", "Load and haul contractors (target)", "Fuel without their own farm", "Dispensing on the same farm", "Direct sales", "Monthly accounts", "2%"],
   ],
-  segmentNote: "The top client is 34% of revenue. Kolwezi carries the most cross-border risk.",
-  edge: ["Fuel loss below the industry average", "Cross-border permits and customs in house", "Daily reconciliation the client can see"],
+  segmentNote: "The top customer is 34% of revenue. Kolwezi carries the most cross-border risk.",
+  edge: ["Fuel loss below the industry average", "Cross-border permits and customs in house", "Daily reconciliation the customer can see"],
   edgeGap: "Still to prove: the margin holds when fuel prices swing.",
   competitors: [
     ["Oil majors' commercial arms", "Supply and price", "Less flexible on site services"],
@@ -291,7 +291,7 @@ const N1 = {
   edgeGap: "Still to prove: price per meal against national caterers.",
   competitors: [
     ["National facilities companies", "Scale and buying power", "Fewer local hires"],
-    ["Specialist caterers or security firms", "Depth in one service", "Client has to manage many contracts"],
+    ["Specialist caterers or security firms", "Depth in one service", "Customer has to manage many contracts"],
     ["Community cooperatives", "Local support", "Limited capacity and systems"],
   ],
   partners: [
@@ -350,7 +350,7 @@ const E1 = {
     ["Mine infrastructure", "Coal mine access road (current)", "Roads and pads that carry heavy trucks", "Mine-standard safety and quality", "Invited tenders", "Project contracts", "34%"],
     ["Industrial yards", "Plant owner (current)", "Yards and drainage that last", "Fast mobilisation", "Direct and referrals", "Project contracts", "20%"],
   ],
-  segmentNote: "Three clients, but all project-based: the pipeline must refill as each project ends.",
+  segmentNote: "Three customers, but all project-based: the pipeline must refill as each project ends.",
   edge: ["CIDB grade for roads up to R13m", "Own fleet, so fast mobilisation", "First-time acceptance by the engineer"],
   edgeGap: "Still to prove: a project above R20m.",
   competitors: [
@@ -386,11 +386,11 @@ const P1 = {
   name: "Crushing and screening",
   canvas: {
     customers: ["Mine processing plant: ore crushing contract", "Aggregates quarry", "Target: a second mine"],
-    value: ["Product to size, every hour", "Plant available 90% or more", "Belt-scale tonnes the client can see", "Zero harm around moving plant"],
+    value: ["Product to size, every hour", "Plant available 90% or more", "Belt-scale tonnes the customer can see", "Zero harm around moving plant"],
     activities: ["Crush", "Screen", "Stockpile and load out", "Maintain the plant"],
     resources: ["Jaw and cone crushers, screens, conveyors", "74 people in 3 shifts", "Workshop and liner stock", "Belt scales and plant control system"],
-    partners: ["Crusher OEM", "Liner and screen-mesh suppliers", "Electricity supplier", "Client's mine planners"],
-    rhythm: ["Three 8-hour shifts", "Daily production meeting with the client", "Weekly maintenance window"],
+    partners: ["Crusher OEM", "Liner and screen-mesh suppliers", "Electricity supplier", "Customer's mine planners"],
+    rhythm: ["Three 8-hour shifts", "Daily production meeting with the customer", "Weekly maintenance window"],
   },
   earn: ["Rate per tonne of product", "Minimum monthly tonnes in the ore contract", "Aggregates sold per tonne by size", "Paid in 41 days"],
   revenue: [
@@ -413,7 +413,7 @@ const P1 = {
     ["Another mine", "Two mines expanding plants (target)", "Contract crushing during expansion", "Mobile plant in 10 weeks", "Invited tenders", "Target: 3-year contract", "Target"],
   ],
   segmentNote: "The mine contract is 62% of revenue, protected by a minimum.",
-  edge: ["Availability above 90% for 9 months", "Belt-scale tonnes shared live with the client", "Liner changes planned with the client's schedule"],
+  edge: ["Availability above 90% for 9 months", "Belt-scale tonnes shared live with the customer", "Liner changes planned with the customer's schedule"],
   edgeGap: "Still to prove: running a second plant at the same standard.",
   competitors: [
     ["Large contract crushing firms", "Mobile fleets and scale", "Higher rates"],
@@ -454,14 +454,14 @@ const H1 = {
     partners: ["Subcontract truck owners", "Fuel supplier", "Tyre supplier", "Mine's weighbridge"],
     rhythm: ["One 12-hour day shift", "Weekly RAP pack", "Monthly invoice from the weighbridge statement"],
   },
-  earn: ["Rate per tonne on the weighbridge", "Monthly invoice from the client's statement", "Standby claims for client delays", "Paid in 44 days"],
+  earn: ["Rate per tonne on the weighbridge", "Monthly invoice from the customer's statement", "Standby claims for customer delays", "Paid in 44 days"],
   revenue: [
     { stream: "Own trucks", basis: "R195 per tonne", share: 54, monthly: 0.52 },
     { stream: "Subcontracted trucks", basis: "R195 per tonne (we pay the owner R170)", share: 46, monthly: 0.45 },
   ],
   revenueNote: "Nearly half the revenue comes through subcontracted trucks at a R25 a tonne margin, and they are not on the tally.",
-  cash: [["Load hauled", "Every trip"], ["Weighed", "Client weighbridge"], ["Invoiced", "Monthly, from the statement"], ["Paid", "Day 44 average"]],
-  cashNote: "Subcontractors are paid in 30 days; the client pays in 44.",
+  cash: [["Load hauled", "Every trip"], ["Weighed", "Customer weighbridge"], ["Invoiced", "Monthly, from the statement"], ["Paid", "Day 44 average"]],
+  cashNote: "Subcontractors are paid in 30 days; the customer pays in 44.",
   costs: [
     { item: "Drivers and admin", amount: 0.09, type: "Fixed" }, { item: "Truck finance", amount: 0.11, type: "Fixed" },
     { item: "Insurance and licences", amount: 0.04, type: "Fixed" }, { item: "Subcontracted trucks", amount: 0.4, type: "Variable" },
@@ -473,8 +473,8 @@ const H1 = {
     ["Mine ore haulage", "One mine (current, 100% of revenue)", "Ore at the siding on time", "Planned loads; weighed tonnes", "Tender", "2-year haulage contract", "100%"],
     ["Second route at the same mine", "Same mine, waste rock route (target)", "Extra trucks at short notice", "Subcontract capacity in a week", "Direct", "Target: add to the contract", "Target"],
   ],
-  segmentNote: "One client and one route: losing the contract would stop all revenue.",
-  edge: ["Subcontract trucks give capacity without capital", "Weighbridge-based reporting", "Small and close to the client"],
+  segmentNote: "One customer and one route: losing the contract would stop all revenue.",
+  edge: ["Subcontract trucks give capacity without capital", "Weighbridge-based reporting", "Small and close to the customer"],
   edgeGap: "Still to prove: own trucks available above 90%.",
   competitors: [
     ["Large hauliers", "Fleet size", "Higher rates"],
@@ -486,13 +486,13 @@ const H1 = {
     ["Tyre supplier", "Tyres and repairs", "Medium", "Spare tyres not stocked"],
     ["Mine weighbridge", "Weighbridge statement", "High", "Tickets corrected after the daily report"],
   ],
-  capabilities: [["Keep own trucks available", 2, 4], ["Record every load and ticket once", 2, 4], ["Manage subcontractors", 2, 3], ["Claim client delays", 1, 3]],
+  capabilities: [["Keep own trucks available", 2, 4], ["Record every load and ticket once", 2, 4], ["Manage subcontractors", 2, 3], ["Claim customer delays", 1, 3]],
   partly: ["Competitive advantage and competitors", "Capital and funding structure", "Growth options and scalability", "Information and systems"],
   chain: {
     stages: [
-      ["Load at the mine", "excavator", "production", "Client loader", 0, "Wait to load", "35 min", "amber"],
+      ["Load at the mine", "excavator", "production", "Customer loader", 0, "Wait to load", "35 min", "amber"],
       ["Haul", "truck", "production", "2 own, 2 subcontracted", 6, "Loads today", "8 of 8", "green"],
-      ["Weigh and tip", "scale", "commercial", "Client weighbridge", 0, "Average payload", "32.3 t (plan 35)", "amber"],
+      ["Weigh and tip", "scale", "commercial", "Customer weighbridge", 0, "Average payload", "32.3 t (plan 35)", "amber"],
       ["Report and invoice", "list", "finance", "Tally and invoice", 2, "Tally vs invoice", "54% of invoiced tonnes on the tally", "red", "Subcontracted tonnes only reach the invoice"],
     ],
     support: [["engineering", "Truck services and repairs"], ["supply", "Diesel and tyres"], ["safety", "Driver hours and road safety"], ["finance", "Invoices and subcontractor payments"]],
@@ -500,7 +500,7 @@ const H1 = {
   },
   org: [["md", null, "Owner and manager", "N. Dlamini", "lead"], ["ad", "md", "Administrator", "P. Zwane", "manager", "Finance"], ["dr", "md", "Drivers", "4 people", "crew"], ["sc", "md", "Subcontract owners", "2 trucks", "crew"]],
   people: [["production", 6], ["finance", 1], ["engineering", 1], ["commercial", 1]],
-  systems: [["Loads and tickets", "Tally workbook (Excel)", "Manual"], ["Weighbridge statement", "Client weighbridge, monthly", "Import"], ["Accounts", "Excel", "Manual"]],
+  systems: [["Loads and tickets", "Tally workbook (Excel)", "Manual"], ["Weighbridge statement", "Customer weighbridge, monthly", "Import"], ["Accounts", "Excel", "Manual"]],
 };
 
 export const OPMODELS = { ob: OB, w1: W1, s1: S1, f1: F1, n1: N1, e1: E1, p1: P1, h1: H1 };

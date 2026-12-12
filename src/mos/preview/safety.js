@@ -50,7 +50,7 @@ export function SafetyForecast() {
 const EVENTS = [
   ["NM-118", "Light vehicle and haul truck at the ramp 3 intersection", "Pit 2", "10 Dec, 14:20", "Near miss", null, "High", [["Reported", "10 Dec", true], ["Classified", "12 Dec", false], ["Investigation", "17 Dec", false], ["Actions agreed", "18 Dec", false], ["Actions checked", "15 Jan", false]], "Check with the SHEQ officer whether this must be reported, and to whom"],
   ["MT-031", "Fitter's hand cut changing a hydraulic hose", "Workshop", "4 Dec, 09:10", "First aid", "Medical treatment", "Low", [["Reported", "4 Dec", true], ["Classified", "5 Dec", true], ["Investigation", "9 Dec", true], ["Actions agreed", "10 Dec", true], ["Actions checked", "8 Jan", false]], "Not reportable outside the company (SHEQ officer, 5 Dec)"],
-  ["PD-014", "Dozer track damaged on a buried boulder", "Pit 5", "28 Nov, 22:40", "Property damage", "Property damage", "Medium", [["Reported", "28 Nov", true], ["Classified", "29 Nov", true], ["Investigation", "3 Dec", true], ["Actions agreed", "4 Dec", true], ["Actions checked", "4 Dec", true]], "Client informed under the Sable contract (2 Dec)"],
+  ["PD-014", "Dozer track damaged on a buried boulder", "Pit 5", "28 Nov, 22:40", "Property damage", "Property damage", "Medium", [["Reported", "28 Nov", true], ["Classified", "29 Nov", true], ["Investigation", "3 Dec", true], ["Actions agreed", "4 Dec", true], ["Actions checked", "4 Dec", true]], "Customer informed under the Sable contract (2 Dec)"],
 ];
 export function IncidentRegister() {
   const [events, setEvents] = useState(EVENTS);
@@ -145,7 +145,7 @@ const SAFETY_PLAN = [
   ["Planned task observations", "20 a week", "All sites", "SHEQ officer and supervisors", "Strategy: leading safety work every shift", "–", "Work queue"],
   ["Highwall inspection", "Wednesday, weekly", "Pit 2", "Mine overseer", "Geotechnical plan", "–", "Work queue"],
   ["Sable crew induction and competency sign-off", "14 to 18 Dec", "Pit 5", "Trainer", "Sable site safety schedule", "Medicals booked", "Work queue and calendar"],
-  ["Client safety audit, Inyanga", "28 Jan 2027", "Pit 2", "SHEQ officer", "Inyanga contract, schedule 4", "Close the berm findings first", "Critical events calendar"],
+  ["Customer safety audit, Inyanga", "28 Jan 2027", "Pit 2", "SHEQ officer", "Inyanga contract, schedule 4", "Close the berm findings first", "Critical events calendar"],
   ["Emergency drill: pit evacuation", "4 Feb 2027", "Pit 2", "SHEQ officer", "Emergency plan", "–", "Critical events calendar"],
 ];
 export function SafetyPlan() {

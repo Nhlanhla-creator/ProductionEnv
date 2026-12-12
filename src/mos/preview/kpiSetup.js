@@ -134,7 +134,7 @@ export function AddKpiForm({ category, onAdd, onCancel, module }) {
           <label style={lbl}>Who is the customer?
             <div style={{ display: "flex", gap: 6 }}>
               <select style={{ ...field, width: 110 }} value={f.customerType} onChange={set("customerType")}><option value="internal">Internal</option><option value="external">External</option></select>
-              <input style={field} value={f.customer} onChange={set("customer")} placeholder={f.customerType === "internal" ? "e.g. Production" : "e.g. the client"} />
+              <input style={field} value={f.customer} onChange={set("customer")} placeholder={f.customerType === "internal" ? "e.g. Production" : "e.g. the customer"} />
             </div>
           </label>
         )}

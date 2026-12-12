@@ -67,7 +67,7 @@ export function revenue2027() {
 const READINESS_DATES = [
   ["18 Dec", "Pit 6 extension bid, Inyanga Coal", "Bank rating letter missing", "Finance", "Required returnable"],
   ["18 Dec", "Pit 6 extension bid, Inyanga Coal", "COIDA letter of good standing expired 30 Nov", "People", "Required returnable"],
-  ["29 Jan", "Gravel access road tender, Nkangala District Municipality", "No CIDB grading", "Legal", "Mandatory: the bid is not eligible without it"],
+  ["29 Jan", "Gravel access road tender, Nkangala District Municipality", "No CIDB grading", "Governance", "Mandatory: the bid is not eligible without it"],
   ["Feb", "Coal haulage request for tender, Leeuwpan Mining", "ISO 45001 not certified", "Safety", "Scored, not mandatory"],
 ];
 const DEMAND = [
@@ -166,7 +166,7 @@ const COMMITMENTS = [
   ["sales", "Register on the Glencore supplier portal", "Jomo K.", "15 Jan", "Pipeline P-07"],
   ["sales", "Find the Exxaro Belfast procurement lead", "Thabo M.", "31 Jan", "Pipeline P-08"],
   ["accounts", "Written renewal terms for drill and blast: escalation and a minimum", "Thabo M.", "22 Dec", "Inyanga contract, notice by 31 Dec"],
-  ["accounts", "Monthly client meeting and scorecard", "Contract manager", "16 Dec", "Inyanga Coal, clause 9.4"],
+  ["accounts", "Monthly customer meeting and scorecard", "Contract manager", "16 Dec", "Inyanga Coal, clause 9.4"],
   ["accounts", "Sable Coal trial review", "Thabo M.", "20 Jan", "Pit 5 trial agreement"],
   ["accounts", "Annual rate review", "Jomo K.", "1 Mar", "Inyanga Coal, clause 11.2"],
 ];
@@ -174,10 +174,10 @@ const COMMITMENTS = [
 const CAL_MONTHS = ["Dec", "Jan", "Feb", "Mar"];
 const CALENDAR = [
   ["Capability statement v3", "Asset", 0, 1, "In review"],
-  ["LinkedIn: second coal client", "Campaign", 1, 3, "Planned"],
+  ["LinkedIn: second coal customer", "Campaign", 1, 3, "Planned"],
   ["Mining Indaba, Cape Town", "Event", 2, 1, "Decision due"],
   ["Construction capability statement", "Asset", 1, 1, "Not started"],
-  ["Pit 5 trial case study", "Asset", 2, 1, "Needs client permission"],
+  ["Pit 5 trial case study", "Asset", 2, 1, "Needs customer permission"],
   ["Website: civil works page", "Asset", 1, 2, "Planned"],
 ];
 const VIEW_LABEL = { marketing: "Marketing", sales: "Sales and bids", accounts: "Accounts and contracts" };
@@ -242,7 +242,7 @@ const LEADS = [
   ["L-31", "2 Dec", "Website enquiry", "Capability statement v2", "Msobo Coal", "Rehabilitation and dozing", "Converted", "", "O-106"],
   ["L-32", "4 Dec", "BIG Marketplace match", "–", "Kriel Aggregates", "Drill and blast services", "Converted", "", "O-104"],
   ["L-33", "7 Dec", "Referral", "–", "Zibulo Colliery", "Haul road repairs, 3 months", "New", "", ""],
-  ["L-34", "8 Dec", "LinkedIn", "Second coal client (test post)", "Highveld Mining Supplies", "Wants to sell us PPE", "Disqualified", "A supplier, not a buyer: passed to Supply", ""],
+  ["L-34", "8 Dec", "LinkedIn", "Second coal customer (test post)", "Highveld Mining Supplies", "Wants to sell us PPE", "Disqualified", "A supplier, not a buyer: passed to Supply", ""],
   ["L-35", "9 Dec", "Unknown", "–", "Seriti Klipspruit", "Haul road maintenance", "Returned", "Need site and volumes before qualifying", ""],
 ];
 const LEAD_TONE = { New: [P.petrol, "#E3F0F4"], Accepted: [T.good, T.goodSoft], Converted: [T.good, T.goodSoft], Returned: [T.warn, T.warnSoft], Disqualified: ["#757575", "#EEEEEE"] };
@@ -298,13 +298,13 @@ function LeadHandoff() {
 const ASSETS = [
   ["Capability statement, mining", "Coal miners", "R. Pillay", "v2, Mar 2026", "Review due", "31 Dec 2026", "Legitimacy: company profile", "Uploaded, not checked"],
   ["Website: home and services", "All buyers", "Agency, approved by R. Pillay", "Live", "Current", "Mar 2027", "Legitimacy: digital presence", "Checked"],
-  ["Client reference letter, Inyanga Coal", "Major buyers", "R. Pillay", "Oct 2026", "Current", "Oct 2027", "Legitimacy: third-party references", "Confirmed with the issuer"],
-  ["Pit 2 case study", "Coal miners", "R. Pillay", "v1, Jan 2025", "Expired", "Client permission lapsed Nov 2026", "Legitimacy: track record", "Needs client permission"],
+  ["Customer reference letter, Inyanga Coal", "Major buyers", "R. Pillay", "Oct 2026", "Current", "Oct 2027", "Legitimacy: third-party references", "Confirmed with the issuer"],
+  ["Pit 2 case study", "Coal miners", "R. Pillay", "v1, Jan 2025", "Expired", "Customer permission lapsed Nov 2026", "Legitimacy: track record", "Needs customer permission"],
   ["Capability statement, civil works", "Civil contractors", "Not assigned", "–", "Missing", "–", "Legitimacy: company profile", "–"],
 ];
 const ASSET_TONE = { Current: [T.good, T.goodSoft], "Review due": [T.warn, T.warnSoft], Expired: [T.bad, T.badSoft], Missing: [T.bad, T.badSoft] };
 const CAMPAIGNS = [
-  ["Second coal client, LinkedIn", "Jan to Mar 2027", "R45k", "0 of 6 posts", "0", "Planned"],
+  ["Second coal customer, LinkedIn", "Jan to Mar 2027", "R45k", "0 of 6 posts", "0", "Planned"],
   ["Capability statement v2 mail-out", "Oct to Nov 2026", "R12k", "3 of 3 sent", "1 (Msobo Coal)", "Done"],
   ["Mining Indaba stand", "Feb 2027", "R120k", "Decision due 18 Dec", "–", "Decision due"],
 ];
@@ -316,7 +316,7 @@ function MarketingAssets({ go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <EditableCard title="Approved materials" aside="Each asset has an owner, a version and a review date. An expired or missing asset becomes a task." label="asset"
-        cols={[{ key: "asset", label: "Asset", width: 190 }, { key: "aud", label: "Audience" }, { key: "owner", label: "Owner" }, { key: "ver", label: "Version" }, { key: "st", label: "Status", options: ["Current", "Review due", "Expired", "Missing"] }, { key: "review", label: "Review" }, { key: "crit", label: "BIG Score link", width: 170 }, { key: "chk", label: "Checked", options: ["Checked", "Uploaded, not checked", "Confirmed with the issuer", "Needs client permission", "–"] }]}
+        cols={[{ key: "asset", label: "Asset", width: 190 }, { key: "aud", label: "Audience" }, { key: "owner", label: "Owner" }, { key: "ver", label: "Version" }, { key: "st", label: "Status", options: ["Current", "Review due", "Expired", "Missing"] }, { key: "review", label: "Review" }, { key: "crit", label: "BIG Score link", width: 170 }, { key: "chk", label: "Checked", options: ["Checked", "Uploaded, not checked", "Confirmed with the issuer", "Needs customer permission", "–"] }]}
         rows={assets} setRows={setAssets} blank={{ asset: "", aud: "", owner: "", ver: "", st: "Missing", review: "", crit: "Legitimacy: company profile", chk: "–" }}
         render={{ st: (v) => <Pill color={(ASSET_TONE[v] || ASSET_TONE.Missing)[0]} bg={(ASSET_TONE[v] || ASSET_TONE.Missing)[1]}>{v}</Pill>, chk: (v) => <span style={{ fontSize: 12, color: v === "Checked" || v.startsWith("Confirmed") ? T.good : T.warn, fontWeight: 600 }}>{v}</span> }}
         action={{ label: "Next step", render: (a) => (a.st === "Current" ? <span style={{ fontSize: 12, color: T.muted }}>Nothing due</span> : tasks[a.asset] ? <Pill color={T.good} bg={T.goodSoft}>Task created</Pill> : (

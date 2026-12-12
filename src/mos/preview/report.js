@@ -31,9 +31,9 @@ export const REPORT_KPIS = {
     "Financial strength": [["Debt to equity", "x", 1.3, 1.2, "down", [1.5, 1.5, 1.4, 1.4, 1.3, 1.3]], ["Interest cover", "x", 3.8, 3.5, "up", [3.1, 3.2, 3.4, 3.5, 3.7, 3.8]], ["Debt service cover", "x", 1.6, 1.4, "up", [1.3, 1.4, 1.4, 1.5, 1.5, 1.6]]],
   },
   commercial: {
-    "Contract delivery": [["SLAs met", "of 10", 9, 10, "up", [7, 8, 8, 9, 9, 9]], ["Client scorecard", "of 5", 4.1, 4.5, "up", [3.6, 3.7, 3.8, 3.9, 4.0, 4.1]], ["Claims raised within 7 days", "%", 100, 100, "up", [40, 55, 70, 85, 100, 100]]],
+    "Contract delivery": [["SLAs met", "of 10", 9, 10, "up", [7, 8, 8, 9, 9, 9]], ["Customer scorecard", "of 5", 4.1, 4.5, "up", [3.6, 3.7, 3.8, 3.9, 4.0, 4.1]], ["Claims raised within 7 days", "%", 100, 100, "up", [40, 55, 70, 85, 100, 100]]],
     "Pipeline": [["Open pipeline, a year", "R m", 180, 250, "up", [90, 110, 130, 150, 165, 180]], ["Weighted pipeline, a year", "R m", 76, 90, "up", [30, 38, 45, 52, 64, 76]], ["Bid win rate", "%", 33, 40, "up", [25, 25, 30, 30, 33, 33]], ["Bids in progress", "", 2, 4, "up", [1, 1, 2, 2, 2, 2]]],
-    "Revenue concentration": [["Top client share of revenue", "%", 97, 70, "down", [100, 100, 100, 100, 97, 97]], ["Order book", "months", 38, 36, "up", [43, 42, 41, 40, 39, 38]], ["Repeat client rate", "%", 100, 80, "up", [100, 100, 100, 100, 100, 100]]],
+    "Revenue concentration": [["Top customer share of revenue", "%", 97, 70, "down", [100, 100, 100, 100, 97, 97]], ["Order book", "months", 38, 36, "up", [43, 42, 41, 40, 39, 38]], ["Repeat customer rate", "%", 100, 80, "up", [100, 100, 100, 100, 100, 100]]],
   },
   production: {
     "Delivery": [["Tonnes vs plan", "%", 93, 100, "up", [91, 95, 97, 83, 96, 93]], ["Production volume, month", "kt", 741, 784, "up", [702, 745, 760, 648, 752, 741]], ["Blasts on schedule", "%", 92, 100, "up", [85, 88, 90, 90, 92, 92]]],
@@ -231,7 +231,7 @@ function FunctionDashboardInner({ moduleId, source, kele, sc }) {
       {!kele && moduleId === "commercial" && <MarketingReport />}
       {!kele && moduleId === "supply" && <SpendAnalytics />}
       {moduleId === "supply" && <Banner title="Supply KPIs" sub="Stock, delivery and buying performance against target" icon="trending" />}
-      {moduleId === "commercial" && <Banner title="Commercial KPIs" sub="Revenue, clients and contracts against target" icon="trending" />}
+      {moduleId === "commercial" && <Banner title="Commercial KPIs" sub="Revenue, customers and contracts against target" icon="trending" />}
       {moduleId === "finance" && <Banner title="Profit and performance" sub="The finance KPIs, their trend and how revenue and cost split" icon="trending" />}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>
         {heads.map((h, i) => (

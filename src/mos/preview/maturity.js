@@ -9,7 +9,7 @@ import { MODULES, HEALTH_CATS, HEALTH } from "./data";
 import { useLeadership, LeadershipEffectiveness, GrowthReadiness } from "./leadership";
 
 export const LEVELS = [
-  { n: 1, name: "Reactive", from: 0, color: "#C2352B", says: "Firefighting. Numbers arrive after the month, if at all. Problems are found by the client." },
+  { n: 1, name: "Reactive", from: 0, color: "#C2352B", says: "Firefighting. Numbers arrive after the month, if at all. Problems are found by the customer." },
   { n: 2, name: "Planned", from: 40, color: "#B86E00", says: "Plans and budgets exist and are reported monthly. Owners are named, but follow-up is patchy." },
   { n: 3, name: "Managed", from: 55, color: "#2F7A8C", says: "A weekly MOS rhythm. KPIs have owners and targets, actions are tracked to closure, causes are found." },
   { n: 4, name: "Optimised", from: 70, color: "#2A8077", says: "Forecasts drive decisions. Root causes are fixed for good, and improvement is part of the job." },
@@ -20,13 +20,13 @@ export const levelOf = (s) => [...LEVELS].reverse().find((l) => s >= l.from) || 
 // What moves each function to its next stage.
 const MOVE_UP = {
   finance: "Run a 13-week cash forecast every week and bring debtors under 35 days.",
-  commercial: "Win a second client so no client brings more than 70% of revenue; keep a scored pipeline.",
+  commercial: "Win a second customer so no customer brings more than 70% of revenue; keep a scored pipeline.",
   production: "Plan by shift against the forecast and close delay causes within the week.",
   engineering: "Move to condition-based maintenance on the haul fleet; PM adherence above 95%.",
   supply: "Put 90% of spend on contracts or catalogues and forecast stock from the production plan.",
   safety: "Act on leading indicators: observations, critical control checks, near-miss trends.",
   people: "Link training and succession to each role's critical skills; turnover under 8%.",
-  esg: "Measure emissions and water monthly with targets, and report to the client's standard.",
+  esg: "Measure emissions and water monthly with targets, and report to the customer's standard.",
   legal: "Keep every obligation in one register with owners and alerts; no overdue items.",
   it: "One source of truth for shift data, with backups tested and access reviewed quarterly.",
 };

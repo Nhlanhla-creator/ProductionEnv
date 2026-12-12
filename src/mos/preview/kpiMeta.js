@@ -18,7 +18,7 @@ const SOURCE_RULES = [
   [/emission|water|csi|local|grievance|hdi|women/i, "ESG monitoring, Finance ledger and People records (ESG Execute)"],
   [/compliance|submission|audit|polic|conflict|oversight|management reports|contracts and permits|legal matters/i, "Obligations register and legal request queue (Legal Execute)"],
   [/uptime|shift data|security|patching|data-protection/i, "IT monitoring, device register and request log (IT Execute)"],
-  [/sla|scorecard|claims|pipeline|bid|client|order book/i, "Client contracts, scorecards and the bid register (Commercial Execute)"],
+  [/sla|scorecard|claims|pipeline|bid|client|customer|order book/i, "Customer contracts, scorecards and the bid register (Commercial Execute)"],
 ];
 // What a rate or share is counted against.
 const BASIS = {
@@ -35,7 +35,7 @@ const BASIS = {
   "Shift data captured by 08:00": "Shift records complete by 08:00 ÷ shift records due (device sync is tracked separately)",
   "Core system uptime": "Minutes up in the service window ÷ minutes in the window; planned downtime excluded",
   "Compliance obligations met": "Obligations completed by their legal deadline, with evidence ÷ obligations due",
-  "Top client share of revenue": "Revenue from the largest client (all its contracts) ÷ total revenue",
+  "Top customer share of revenue": "Revenue from the largest customer (all its contracts) ÷ total revenue",
   "B-BBEE procurement spend, % of total measured procurement spend": "B-BBEE procurement spend from all suppliers, weighted by each supplier's B-BBEE recognition level ÷ total measured procurement spend, as in the B-BBEE Codes (preferential procurement)",
   "Spend with suppliers at least 51% black-owned, % of measured procurement": "Spend with suppliers whose verified certificate or affidavit shows at least 51% black ownership ÷ total measured procurement spend",
   "Spend with suppliers at least 30% black women-owned, % of measured procurement": "Spend with suppliers whose verified certificate or affidavit shows at least 30% black women ownership ÷ total measured procurement spend",

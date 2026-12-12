@@ -210,7 +210,7 @@ export function ProcurementPlan() {
           </div>
         </Card>
         <div style={{ display: "grid", gap: 16 }}>
-          <Card title="Buying rules" aside="Procurement policy, approved Jun 2025. Review overdue since Jun 2026 (Legal's policy register).">
+          <Card title="Buying rules" aside="Procurement policy, approved Jun 2025. Review overdue since Jun 2026 (Governance's policy register).">
             <div style={{ display: "grid", gap: 10, fontSize: 13 }}>
               {Object.entries(ROUTES).map(([k, r]) => (
                 <div key={k} style={{ borderLeft: `4px solid ${r.color}`, paddingLeft: 10 }}>
@@ -230,7 +230,7 @@ export function ProcurementPlan() {
           </Card>
         </div>
       </div>
-      <Card title="Who approves" aside="From Legal's delegations register">
+      <Card title="Who approves" aside="From Governance's delegations register">
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10, fontSize: 13 }}>
           {[["Up to R250k", "Financial manager", "Managing director stands in"], ["Above R250k", "Managing director", "Board stands in"], ["Sole source or emergency", "Managing director", "Reason recorded; reported to the next board"]].map(([v, who, alt]) => (
             <div key={v} style={{ border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px" }}><strong style={{ color: T.ink }}>{v}</strong><div style={{ color: T.body }}>{who}</div><div style={{ fontSize: 12, color: T.muted }}>{alt}</div></div>

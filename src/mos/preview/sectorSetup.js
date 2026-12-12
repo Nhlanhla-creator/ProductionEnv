@@ -50,7 +50,7 @@ const E_SERV = { Diesel: ["Fuel supply and management", "Bulk fuel delivery", "F
 const E_EQUIP = { "Fuel supply and management": ["Fuel bowsers", "Dispensing units", "Fuel management system"], "Bulk fuel delivery": ["Fuel tankers"], "Fuel farm build and operate": ["Fuel tanks", "Dispensing units"], "Fuel quality testing": ["Test kits"], "Fuel loss control": ["Fuel management system", "Tank probes"], "Lubricants management": ["Lube trucks"], "Oil analysis": ["Test kits"], "Solar PV and batteries, operate and maintain": ["Inverters", "Battery banks"], "Generator hire and maintenance": ["Generators"] };
 export const SECTOR_LIBRARY = {
   mining: { name: "Mining and minerals", status: "full", levels: [
-    { id: "conditions", label: "Operating conditions", multi: true, hint: "Where your clients mine. Optional for support services", options: () => Object.keys(M_COMMODITY) },
+    { id: "conditions", label: "Operating conditions", multi: true, hint: "Where your customers mine. Optional for support services", options: () => Object.keys(M_COMMODITY) },
     { id: "commodities", label: "Commodities", multi: true, hint: "Optional for support services", options: (s) => pick(M_COMMODITY, (s.conditions || []).length ? s.conditions : Object.keys(M_COMMODITY)) },
     { id: "stages", label: "Value-chain stages", multi: true, whole: "The entire value chain", options: () => Object.keys(M_SERVICES), hint: "Choosing a service below adds its stage" },
     { id: "services", label: "Services you can offer", multi: true, stageKey: "stages",
@@ -89,19 +89,19 @@ export const ROLES_IN_CHAIN = ["Contractor to the owner", "Owner and operator", 
 
 // Whose site each one is. On a client's mine the client makes the mine's statutory appointments; we appoint ours under them.
 export const SITE_INFO = {
-  "Mine to rail siding route": { owner: "client", client: "Mine", region: "Limpopo", country: "South Africa" },
-  "Mine processing plant, Limpopo": { owner: "client", client: "Mine", region: "Limpopo", country: "South Africa" }, "Aggregates quarry, Gauteng": { owner: "client", client: "Quarry owner", region: "Gauteng", country: "South Africa" },
-  "District road upgrade, Emalahleni": { owner: "client", client: "Municipality", region: "Mpumalanga", country: "South Africa" }, "Mine access road, Middelburg": { owner: "client", client: "Coal mine", region: "Mpumalanga", country: "South Africa" }, "Plant yard, Witbank": { owner: "client", client: "Plant owner", region: "Mpumalanga", country: "South Africa" },
-  "Pit 2, Mpumalanga": { owner: "client", client: "Inyanga Coal", region: "Mpumalanga", country: "South Africa" }, "Pit 5, Limpopo": { owner: "client", client: "Sable Coal", region: "Limpopo", country: "South Africa" },
-  "Mine site A": { owner: "client", client: "Client A", region: "Mpumalanga", country: "South Africa" }, "Mine site B": { owner: "client", client: "Client B", region: "Limpopo", country: "South Africa" }, "Exploration camp": { owner: "client", client: "Client C", region: "North West", country: "South Africa" },
-  "Plant upgrade project": { owner: "client", client: "Client A", region: "Mpumalanga", country: "South Africa" }, "Depot, Witbank": { owner: "ours", client: "", region: "Mpumalanga", country: "South Africa" },
+  "Mine to rail siding route": { owner: "customer", client: "Mine", region: "Limpopo", country: "South Africa" },
+  "Mine processing plant, Limpopo": { owner: "customer", client: "Mine", region: "Limpopo", country: "South Africa" }, "Aggregates quarry, Gauteng": { owner: "customer", client: "Quarry owner", region: "Gauteng", country: "South Africa" },
+  "District road upgrade, Emalahleni": { owner: "customer", client: "Municipality", region: "Mpumalanga", country: "South Africa" }, "Mine access road, Middelburg": { owner: "customer", client: "Coal mine", region: "Mpumalanga", country: "South Africa" }, "Plant yard, Witbank": { owner: "customer", client: "Plant owner", region: "Mpumalanga", country: "South Africa" },
+  "Pit 2, Mpumalanga": { owner: "customer", client: "Inyanga Coal", region: "Mpumalanga", country: "South Africa" }, "Pit 5, Limpopo": { owner: "customer", client: "Sable Coal", region: "Limpopo", country: "South Africa" },
+  "Mine site A": { owner: "customer", client: "Customer A", region: "Mpumalanga", country: "South Africa" }, "Mine site B": { owner: "customer", client: "Customer B", region: "Limpopo", country: "South Africa" }, "Exploration camp": { owner: "customer", client: "Customer C", region: "North West", country: "South Africa" },
+  "Plant upgrade project": { owner: "customer", client: "Customer A", region: "Mpumalanga", country: "South Africa" }, "Depot, Witbank": { owner: "ours", client: "", region: "Mpumalanga", country: "South Africa" },
   // Wash bay operator: one contract on one site.
-  "Leeuwfontein Colliery": { owner: "client", client: "Leeuwfontein Coal", region: "Mpumalanga", country: "South Africa" },
+  "Leeuwfontein Colliery": { owner: "customer", client: "Leeuwfontein Coal", region: "Mpumalanga", country: "South Africa" },
   // Shutdown specialist: many short contracts at clients' plants.
-  "Secunda smelter": { owner: "client", client: "Client E", region: "Mpumalanga", country: "South Africa" }, "Rustenburg concentrator": { owner: "client", client: "Client F", region: "North West", country: "South Africa" }, "Kathu sinter plant": { owner: "client", client: "Client G", region: "Northern Cape", country: "South Africa" },
+  "Secunda smelter": { owner: "customer", client: "Customer E", region: "Mpumalanga", country: "South Africa" }, "Rustenburg concentrator": { owner: "customer", client: "Customer F", region: "North West", country: "South Africa" }, "Kathu sinter plant": { owner: "customer", client: "Customer G", region: "Northern Cape", country: "South Africa" },
   // Fuel services: many clients, provinces and countries.
-  "Mogalakwena": { owner: "client", client: "Client H", region: "Limpopo", country: "South Africa" }, "Sishen": { owner: "client", client: "Client G", region: "Northern Cape", country: "South Africa" },
-  "Kolwezi": { owner: "client", client: "Client J", region: "Lualaba", country: "DR Congo" }, "Jwaneng": { owner: "client", client: "Client K", region: "Southern", country: "Botswana" }, "Fuel depot, Polokwane": { owner: "ours", client: "", region: "Limpopo", country: "South Africa" },
+  "Mogalakwena": { owner: "customer", client: "Customer H", region: "Limpopo", country: "South Africa" }, "Sishen": { owner: "customer", client: "Customer G", region: "Northern Cape", country: "South Africa" },
+  "Kolwezi": { owner: "customer", client: "Customer J", region: "Lualaba", country: "DR Congo" }, "Jwaneng": { owner: "customer", client: "Customer K", region: "Southern", country: "Botswana" }, "Fuel depot, Polokwane": { owner: "ours", client: "", region: "Limpopo", country: "South Africa" },
 };
 
 // Each country's currency (sample rates, rand per unit) and the local laws that stand in for South Africa's.
@@ -136,7 +136,7 @@ export function SitesCard({ divisions, siteInfo, setSiteInfo, reportCur = "ZAR",
   return (
     <Card title="Sites, who works there and whose site it is" aside="A site several divisions share is set up once">
       <datalist id="mos-countries">{Object.keys(COUNTRIES).map((c) => <option key={c} value={c} />)}</datalist>
-      <datalist id="mos-clients">{[...new Set([...Object.values(siteInfo).map((x) => x && x.client), ...divisions.flatMap((d) => (d.contracts || []).map((c) => c.client))].filter(Boolean))].map((c) => <option key={c} value={c} />)}</datalist>
+      <datalist id="mos-customers">{[...new Set([...Object.values(siteInfo).map((x) => x && x.client), ...divisions.flatMap((d) => (d.contracts || []).map((c) => c.client))].filter(Boolean))].map((c) => <option key={c} value={c} />)}</datalist>
       {setReportCur && <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 10, fontSize: 13, color: T.body }}>
         <label htmlFor="mos-report-cur" style={{ fontWeight: 700, color: T.ink }}>Report in</label>
         <select id="mos-report-cur" value={reportCur} onChange={(e) => setReportCur(e.target.value)} style={sel}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
@@ -144,7 +144,7 @@ export function SitesCard({ divisions, siteInfo, setSiteInfo, reportCur = "ZAR",
       </div>}
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr>{["Site", "Divisions working there", "Province or region", "Country", "Currency", "Whose site", "Client"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          <thead><tr>{["Site", "Divisions working there", "Province or region", "Country", "Currency", "Whose site", "Customer"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
           <tbody>{Object.entries(sites).map(([st, ds]) => {
             const info = siteInfo[st] || { owner: "ours", client: "" };
             return (
@@ -154,14 +154,14 @@ export function SitesCard({ divisions, siteInfo, setSiteInfo, reportCur = "ZAR",
                 <td style={td}><input aria-label={`Province or region of ${st}`} value={info.region || ""} onChange={(e) => set(st, { region: e.target.value })} style={{ ...sel, width: 120 }} /></td>
                 <td style={td}><input list="mos-countries" aria-label={`Country of ${st}`} value={info.country || ""} onChange={(e) => set(st, { country: e.target.value, currency: undefined })} style={{ ...sel, width: 110 }} /></td>
                 <td style={td}><select aria-label={`Currency at ${st}`} value={currencyOf(info)} onChange={(e) => set(st, { currency: e.target.value })} style={sel}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></td>
-                <td style={td}><select aria-label={`Whose site is ${st}`} value={info.owner} onChange={(e) => set(st, { owner: e.target.value })} style={sel}><option value="ours">Ours</option><option value="client">A client's site</option></select></td>
-                <td style={td}>{info.owner === "client" ? <input list="mos-clients" aria-label={`Client at ${st}`} value={info.client} onChange={(e) => set(st, { client: e.target.value })} style={{ ...sel, width: 150 }} /> : <span style={{ fontSize: 12, color: T.muted }}>–</span>}</td>
+                <td style={td}><select aria-label={`Whose site is ${st}`} value={info.owner} onChange={(e) => set(st, { owner: e.target.value })} style={sel}><option value="ours">Ours</option><option value="customer">A customer's site</option></select></td>
+                <td style={td}>{info.owner === "customer" ? <input list="mos-customers" aria-label={`Customer at ${st}`} value={info.client} onChange={(e) => set(st, { client: e.target.value })} style={{ ...sel, width: 150 }} /> : <span style={{ fontSize: 12, color: T.muted }}>–</span>}</td>
               </tr>
             );
           })}</tbody>
         </table>
       </div>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>A shared site appears once in the Where selector under "Sites shared between divisions", so you can see everyone working there together. Sites in more than one province or country can also be viewed by province and by country. On a client's site, the client makes the mine's own legal appointments and you appoint yours under them.</div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>A shared site appears once in the Where selector under "Sites shared between divisions", so you can see everyone working there together. Sites in more than one province or country can also be viewed by province and by country. On a customer's site, the customer makes the mine's own legal appointments and you appoint yours under them.</div>
     </Card>
   );
 }
@@ -180,27 +180,27 @@ export const WASHBAY = [
 ];
 export const SHUTDOWNS = [
   { id: "s1", name: "Shutdown services", sector: "mining", role: "Service provider", sites: ["Secunda smelter", "Rustenburg concentrator", "Kathu sinter plant"], contracts: [
-    { id: "c1", name: "Furnace 3 reline", client: "Client E", site: "Secunda smelter", type: "Project or shutdown", when: "3 to 21 Feb 2027", services: ["Shutdowns and planned maintenance"] },
-    { id: "c2", name: "Mill shutdown", client: "Client F", site: "Rustenburg concentrator", type: "Project or shutdown", when: "14 to 20 Mar 2027", services: ["Shutdowns and planned maintenance"] },
-    { id: "c3", name: "Annual sinter plant shutdown", client: "Client G", site: "Kathu sinter plant", type: "Project or shutdown", when: "May 2027", services: ["Shutdowns and planned maintenance", "Plant and equipment hire"] },
-    { id: "c5", name: "Kiln 2 shutdown", client: "Client E", site: "Secunda smelter", type: "Project or shutdown", when: "9 to 22 Nov 2026", services: ["Shutdowns and planned maintenance"] },
-    { id: "c4", name: "Standby call-out", client: "Client F", site: "Rustenburg concentrator", type: "Call-off", when: "All year", services: ["Shutdowns and planned maintenance"] },
+    { id: "c1", name: "Furnace 3 reline", client: "Customer E", site: "Secunda smelter", type: "Project or shutdown", when: "3 to 21 Feb 2027", services: ["Shutdowns and planned maintenance"] },
+    { id: "c2", name: "Mill shutdown", client: "Customer F", site: "Rustenburg concentrator", type: "Project or shutdown", when: "14 to 20 Mar 2027", services: ["Shutdowns and planned maintenance"] },
+    { id: "c3", name: "Annual sinter plant shutdown", client: "Customer G", site: "Kathu sinter plant", type: "Project or shutdown", when: "May 2027", services: ["Shutdowns and planned maintenance", "Plant and equipment hire"] },
+    { id: "c5", name: "Kiln 2 shutdown", client: "Customer E", site: "Secunda smelter", type: "Project or shutdown", when: "9 to 22 Nov 2026", services: ["Shutdowns and planned maintenance"] },
+    { id: "c4", name: "Standby call-out", client: "Customer F", site: "Rustenburg concentrator", type: "Call-off", when: "All year", services: ["Shutdowns and planned maintenance"] },
   ], sel: { conditions: ["Open cast", "Underground"], commodities: ["PGMs", "Iron ore", "Chrome"], stages: ["Processing and beneficiation", "Technical support services"], services: ["Shutdowns and planned maintenance", "Plant and equipment hire"], equipment: ["Cranes", "Scaffolding", "Welding plant", "Specialised tooling", "Hire fleet"] } },
 ];
 export const FUELSERV = [
   { id: "f1", name: "Fuel supply and management", sector: "energy", role: "Supplier", sites: ["Fuel depot, Polokwane", "Mogalakwena", "Sishen", "Kolwezi", "Jwaneng"], contracts: [
-    { id: "c1", name: "Mogalakwena fuel management", client: "Client H", site: "Mogalakwena", type: "Fixed term", when: "2024 to 2029", services: ["Fuel supply and management", "Lubricants management"] },
-    { id: "c2", name: "Sishen diesel supply", client: "Client G", site: "Sishen", type: "Fixed term", when: "2025 to 2028", services: ["Fuel supply and management"] },
-    { id: "c3", name: "Kolwezi fuel farm", client: "Client J", site: "Kolwezi", type: "Fixed term", when: "2026 to 2031", services: ["Fuel supply and management", "Fuel farm build and operate"] },
-    { id: "c4", name: "Jwaneng diesel and lubes", client: "Client K", site: "Jwaneng", type: "Fixed term", when: "2025 to 2027", services: ["Fuel supply and management", "Lubricants management"] },
+    { id: "c1", name: "Mogalakwena fuel management", client: "Customer H", site: "Mogalakwena", type: "Fixed term", when: "2024 to 2029", services: ["Fuel supply and management", "Lubricants management"] },
+    { id: "c2", name: "Sishen diesel supply", client: "Customer G", site: "Sishen", type: "Fixed term", when: "2025 to 2028", services: ["Fuel supply and management"] },
+    { id: "c3", name: "Kolwezi fuel farm", client: "Customer J", site: "Kolwezi", type: "Fixed term", when: "2026 to 2031", services: ["Fuel supply and management", "Fuel farm build and operate"] },
+    { id: "c4", name: "Jwaneng diesel and lubes", client: "Customer K", site: "Jwaneng", type: "Fixed term", when: "2025 to 2027", services: ["Fuel supply and management", "Lubricants management"] },
   ], sel: { products: ["Diesel", "Lubricants"], services: ["Fuel supply and management", "Fuel farm build and operate", "Lubricants management"], equipment: ["Fuel bowsers", "Fuel tanks", "Dispensing units", "Fuel management system", "Lube trucks"] } },
 ];
 
 export const SITESERV = [
   { id: "n1", name: "Site services", sector: "mining", role: "Service provider", sites: ["Leeuwfontein Colliery", "Mogalakwena", "Sishen"], contracts: [
     { id: "c1", name: "Leeuwfontein clinic and security", client: "Leeuwfontein Coal", site: "Leeuwfontein Colliery", type: "Fixed term", when: "2025 to 2028", services: ["Clinic and occupational health", "Security"] },
-    { id: "c2", name: "Mogalakwena canteens and cleaning", client: "Client H", site: "Mogalakwena", type: "Fixed term", when: "2026 to 2029", services: ["Catering and canteens", "Cleaning and hygiene"] },
-    { id: "c3", name: "Sishen HR and B-BBEE advisory", client: "Client G", site: "Sishen", type: "Call-off", when: "As needed", services: ["Business consulting (HR, finance, legal, B-BBEE)"] },
+    { id: "c2", name: "Mogalakwena canteens and cleaning", client: "Customer H", site: "Mogalakwena", type: "Fixed term", when: "2026 to 2029", services: ["Catering and canteens", "Cleaning and hygiene"] },
+    { id: "c3", name: "Sishen HR and B-BBEE advisory", client: "Customer G", site: "Sishen", type: "Call-off", when: "As needed", services: ["Business consulting (HR, finance, legal, B-BBEE)"] },
   ], sel: { conditions: [], commodities: ["Coal", "PGMs", "Iron ore"], stages: ["Non-technical support services"], services: ["Clinic and occupational health", "Security", "Catering and canteens", "Cleaning and hygiene", "Business consulting (HR, finance, legal, B-BBEE)"], equipment: ["Clinic equipment", "Ambulances", "Kitchens", "Patrol vehicles"] } },
 ];
 
@@ -227,19 +227,19 @@ export const HAULAGE = [
 
 export const KELE = [
   { id: "k1", name: "KELE Mining", sector: "mining", role: "Contractor to the owner", sites: ["Mine site A", "Mine site B"], contracts: [
-    { id: "c1", name: "Client A: load and haul", client: "Client A", site: "Mine site A", services: ["Load and haul", "Crushing and screening"] },
-    { id: "c2", name: "Client B: box-cut and overburden", client: "Client B", site: "Mine site B", services: ["Box-cut and ramps", "Haul road construction", "Overburden removal", "Dozing and grading", "Topsoil and shaping"] },
+    { id: "c1", name: "Customer A: load and haul", client: "Customer A", site: "Mine site A", services: ["Load and haul", "Crushing and screening"] },
+    { id: "c2", name: "Customer B: box-cut and overburden", client: "Customer B", site: "Mine site B", services: ["Box-cut and ramps", "Haul road construction", "Overburden removal", "Dozing and grading", "Topsoil and shaping"] },
   ], sel: { conditions: ["Open cast"], commodities: ["Coal", "Chrome"], stages: ["Mine development", "Mining (extraction)", "Processing and beneficiation", "Rehabilitation and closure"], services: ["Box-cut and ramps", "Haul road construction", "Load and haul", "Overburden removal", "Dozing and grading", "Crushing and screening", "Topsoil and shaping"], equipment: ["Haul trucks", "Excavators", "Front-end loaders", "Dozers", "Graders", "Rollers", "Water bowsers", "Mobile crushers", "Screens"] } },
   { id: "k2", name: "KELE Drilling", sector: "mining", role: "Service provider", sites: ["Exploration camp", "Mine site A"], contracts: [
-    { id: "c1", name: "Exploration programme", client: "Client C", site: "Exploration camp", services: ["Core drilling", "Reverse circulation drilling"] },
-    { id: "c2", name: "Client A: production drilling", client: "Client A", site: "Mine site A", services: ["Production drilling"] },
+    { id: "c1", name: "Exploration programme", client: "Customer C", site: "Exploration camp", services: ["Core drilling", "Reverse circulation drilling"] },
+    { id: "c2", name: "Customer A: production drilling", client: "Customer A", site: "Mine site A", services: ["Production drilling"] },
   ], sel: { conditions: ["Open cast", "Underground"], commodities: ["Coal", "Gold", "PGMs"], stages: ["Exploration", "Mining (extraction)"], services: ["Core drilling", "Reverse circulation drilling", "Production drilling"], equipment: ["Core drill rigs", "Support vehicles", "RC drill rigs", "Compressors", "Drill rigs"] } },
   { id: "k3", name: "KELE Engineering and Construction", sector: "construction", role: "Contractor to the owner", sites: ["Plant upgrade project"], contracts: [
-    { id: "c1", name: "Plant upgrade", client: "Client A", site: "Plant upgrade project", type: "Project or shutdown", when: "Jul 2026 to Jun 2027", services: ["Earthworks", "Structural steel", "Mechanical installation", "Concrete works"] },
+    { id: "c1", name: "Plant upgrade", client: "Customer A", site: "Plant upgrade project", type: "Project or shutdown", when: "Jul 2026 to Jun 2027", services: ["Earthworks", "Structural steel", "Mechanical installation", "Concrete works"] },
     { id: "c2", name: "Plant maintenance (for KELE Mining)", client: "KELE Mining", site: "Plant upgrade project", services: ["Plant maintenance"] },
   ], sel: { types: ["Mining infrastructure", "Civil works"], services: ["Earthworks", "Structural steel", "Mechanical installation", "Plant maintenance", "Concrete works"], equipment: ["Excavators", "ADTs", "Dozers", "Graders", "Cranes", "Welding plant", "Telehandlers", "Service trucks", "Concrete mixers", "Concrete pumps"] } },
   { id: "k4", name: "KELE Logistics", sector: "logistics", role: "Service provider", sites: ["Depot, Witbank"], contracts: [
-    { id: "c1", name: "Bulk coal to Richards Bay", client: "Client D", site: "Depot, Witbank", services: ["Bulk haulage", "Cross-border haulage"] },
+    { id: "c1", name: "Bulk coal to Richards Bay", client: "Customer D", site: "Depot, Witbank", services: ["Bulk haulage", "Cross-border haulage"] },
     { id: "c2", name: "Coal haulage for KELE Mining", client: "KELE Mining", site: "Depot, Witbank", services: ["Bulk haulage"] },
     { id: "c3", name: "Abnormal loads", client: "Various", site: "Depot, Witbank", services: ["Abnormal load transport"] },
   ], sel: { modes: ["Road freight"], cargo: ["Bulk minerals", "Abnormal loads"], services: ["Bulk haulage", "Cross-border haulage", "Abnormal load transport"], equipment: ["Side tippers", "Interlinks", "Tautliners", "Lowbeds", "Prime movers"] } },
@@ -326,7 +326,7 @@ function ContractsBlock({ d, onChange, color }) {
           <div key={c.id} style={{ background: "#fff", border: `1px solid ${T.line}`, borderLeft: `4px solid ${color}`, borderRadius: 9, padding: "7px 9px", display: "grid", gap: 6 }}>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
               <input aria-label="Contract" value={c.name} onChange={(e) => set(c.id, { name: e.target.value })} style={{ ...inp, fontWeight: 700, flex: "1 1 180px" }} />
-              <input list="mos-clients" aria-label="Client" placeholder="Client" value={c.client} onChange={(e) => set(c.id, { client: e.target.value })} style={{ ...inp, width: 120 }} />
+              <input list="mos-customers" aria-label="Customer" placeholder="Customer" value={c.client} onChange={(e) => set(c.id, { client: e.target.value })} style={{ ...inp, width: 120 }} />
               <select aria-label="Site" value={c.site} onChange={(e) => set(c.id, { site: e.target.value })} style={inp}>{d.sites.map((st) => <option key={st}>{st}</option>)}</select>
               <select aria-label="Contract type" value={c.type || "Ongoing"} onChange={(e) => set(c.id, { type: e.target.value })} style={inp}>{["Ongoing", "Fixed term", "Project or shutdown", "Call-off"].map((x) => <option key={x}>{x}</option>)}</select>
               <input aria-label="Runs" placeholder="Runs, e.g. 3 to 21 Feb" value={c.when || ""} onChange={(e) => set(c.id, { when: e.target.value })} style={{ ...inp, width: 130 }} />
@@ -434,11 +434,11 @@ export function SectorSetup({ divisions, setDivisions, onExample, siteInfo, setS
             <option value="kele">KELE Group: four divisions</option>
             <option value="wash">Wash bay operator: one contract, one site</option>
             <option value="shut">Shutdown specialist: many short contracts</option>
-            <option value="fuel">Fuel supply and management: clients in three countries</option>
+            <option value="fuel">Fuel supply and management: customers in three countries</option>
             <option value="site">Site services: clinic, security, canteens and consulting</option>
             <option value="civils">Earthworks and civils: construction, three projects</option>
             <option value="plant">Crushing and screening: a mine plant and a quarry</option>
-            <option value="haul">Haulage replay: made-up data in a client's tally layout</option>
+            <option value="haul">Haulage replay: made-up data in a customer's tally layout</option>
           </select>
         </label>
       </div>
@@ -484,7 +484,7 @@ const FILLED = { "Chief executive officer, accountable for health and safety|Com
 
 const MINE_ONLY = new Set(["Mine manager or contractor's responsible manager", "Mine overseer or surface supervisor", "Mine surveyor", "Ventilation officer", "Rock engineering practitioner", "Engineer responsible for machinery"]);
 // On a client's site these are the client's appointments; the contractor appoints its own responsible person instead.
-const CLIENT_MAKES = { "Mine manager or contractor's responsible manager": "Contractor's responsible person (the mine manager is the client's)", "Mine surveyor": null, "Ventilation officer": null, "Rock engineering practitioner": null };
+const CLIENT_MAKES = { "Mine manager or contractor's responsible manager": "Contractor's responsible person (the mine manager is the customer's)", "Mine surveyor": null, "Ventilation officer": null, "Rock engineering practitioner": null };
 /** The legal appointments a company needs, worked out from Setup. Also feeds Legal's obligations register. */
 export function appointmentRows(divisions, siteInfo = {}) {
   const rows = [];
@@ -497,7 +497,7 @@ export function appointmentRows(divisions, siteInfo = {}) {
     const svcSites = svc && (d.contracts || []).length ? [...new Set(d.contracts.filter((c) => c.services.includes(svc)).map((c) => c.site))] : null;
     const places = scope === "company" ? ["Company"] : svcSites || (d.sites.length ? d.sites : ["Site not named yet"]);
     places.forEach((pl) => {
-      const client = scope === "site" && siteInfo[pl]?.owner === "client" ? siteInfo[pl].client || "the client" : null;
+      const client = scope === "site" && siteInfo[pl]?.owner === "customer" ? siteInfo[pl].client || "the customer" : null;
       // Our own depot or yard is not a mine unless this division mines or processes there.
       const mines = (d.sel.stages || []).some((st) => ["Mine development", "Mining (extraction)", "Processing and beneficiation"].includes(st));
       if (scope === "site" && !client && !mines && d.sector === "mining" && MINE_ONLY.has(a0)) return;

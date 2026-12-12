@@ -98,8 +98,8 @@ const TILES = {
         <div key={g} style={{ display: "grid", gridTemplateColumns: "130px 1fr 44px", gap: 8, alignItems: "center", fontSize: 13 }}><span>{g}</span><div style={{ height: 10, background: "#EEE", borderRadius: 9, position: "relative" }}><div style={{ width: `${a}%`, height: "100%", borderRadius: 9, background: a >= t ? T.good : T.bad }} /><span style={{ position: "absolute", left: `${t}%`, top: -3, bottom: -3, width: 2, background: T.ink }} /></div><strong style={{ color: a >= t ? T.good : T.bad }}>{a}%</strong></div>))}</div>
     : <KpiRows list={flat(kp("engineering"))} max={3} /> },
   constraints: { title: "Today's constraints", to: ["/mos/plan", "production"], render: ({ ob }) => ob
-    ? <div style={{ display: "grid", gap: 6 }}><Line tone={T.warn}>Blast at 13:00: Pit 2 North stops 45 min</Line><Line tone={T.warn}>DR-02 250-hour service in tonight's window</Line><Line tone={P.petrol}>Client weighbridge calibration 10:00 to 10:30</Line></div>
-    : <Empty>Planned stops and client constraints show here from Plan.</Empty> },
+    ? <div style={{ display: "grid", gap: 6 }}><Line tone={T.warn}>Blast at 13:00: Pit 2 North stops 45 min</Line><Line tone={T.warn}>DR-02 250-hour service in tonight's window</Line><Line tone={P.petrol}>Customer weighbridge calibration 10:00 to 10:30</Line></div>
+    : <Empty>Planned stops and customer constraints show here from Plan.</Empty> },
   actionsDue: { title: "Actions due or overdue", to: ["/mos/review"], render: ({ actions, mod }) => {
     const list = actions.filter((a) => a.status !== "done" && (!mod || a.module === mod)).sort((a, b) => (b.slips || 0) - (a.slips || 0)).slice(0, 5);
     return list.length ? <div style={{ display: "grid", gap: 6 }}>{list.map((a) => <Line key={a.id} tone={a.status === "at_risk" || a.slips ? T.bad : T.warn}><strong>{a.id}</strong> {a.text} · {a.owner}, {a.due}{a.slips ? ` · slipped ${a.slips}x` : ""}</Line>)}</div> : <Empty>No open actions.</Empty>;
@@ -120,7 +120,7 @@ const TILES = {
     </div>
   ) },
   causes: { title: "Recurring causes this week", to: ["/mos/report", "engineering"], render: ({ ob }) => ob
-    ? <div style={{ display: "grid", gap: 6 }}>{DOWNTIME_PARETO.slice(0, 5).map((d) => <div key={d.code} style={{ display: "grid", gridTemplateColumns: "140px 1fr 40px", gap: 8, alignItems: "center", fontSize: 13 }}><span>{d.code}</span><div style={{ height: 9, background: "#EEE", borderRadius: 9 }}><div style={{ width: `${(d.hours / DOWNTIME_PARETO[0].hours) * 100}%`, height: "100%", background: d.owner === "Client" ? P.petrol : T.shale, borderRadius: 9 }} /></div><strong>{d.hours} h</strong></div>)}</div>
+    ? <div style={{ display: "grid", gap: 6 }}>{DOWNTIME_PARETO.slice(0, 5).map((d) => <div key={d.code} style={{ display: "grid", gridTemplateColumns: "140px 1fr 40px", gap: 8, alignItems: "center", fontSize: 13 }}><span>{d.code}</span><div style={{ height: 9, background: "#EEE", borderRadius: 9 }}><div style={{ width: `${(d.hours / DOWNTIME_PARETO[0].hours) * 100}%`, height: "100%", background: d.owner === "Customer" ? P.petrol : T.shale, borderRadius: 9 }} /></div><strong>{d.hours} h</strong></div>)}</div>
     : <Empty>Recurring causes show once downtime is captured for this company.</Empty> },
   handoffs: { title: "Handoffs between functions", to: ["/mos/review"], render: ({ ob }) => ob
     ? <div style={{ display: "grid", gap: 6 }}>{HANDOFFS.filter((h) => h.status === "late").map((h) => <Line key={h.what} tone={T.bad}>{moduleById(h.from).label} to {moduleById(h.to).label}: {h.what} (late)</Line>)}</div>

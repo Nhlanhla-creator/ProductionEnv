@@ -39,9 +39,9 @@ function Commercial() {
             </div>
           ))}
         </div>
-        <Note>Growth goal: win a second client. Two bids are live; the strategy needs four this year.</Note>
+        <Note>Growth goal: win a second customer. Two bids are live; the strategy needs four this year.</Note>
       </Card>
-      <Card title="Client service levels" aside="Inyanga Coal, this month: 9 of 10 met">
+      <Card title="Customer service levels" aside="Inyanga Coal, this month: 9 of 10 met">
         <Grid min={220} gap={8}>
           {slas.map(([name, ok]) => (
             <div key={name} style={{ display: "flex", alignItems: "center", gap: 8, border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px", fontSize: 13 }}>
@@ -306,7 +306,7 @@ function People() {
               <tr key={r[0]}><td style={{ ...td, fontWeight: 700, color: T.ink }}>{r[0]}</td><td style={td}>{r[1]}</td><td style={td}>{r[2]}</td><td style={td}><Pill color={r[3] === "High" ? T.bad : r[3] === "Medium" ? T.warn : T.good} bg={r[3] === "High" ? T.badSoft : r[3] === "Medium" ? T.warnSoft : T.goodSoft}>{r[3]}</Pill></td></tr>
             ))}</tbody>
           </Table>
-          <Note>Q2 2027 jumps to 190 people if the second-client bid is won: the workforce plan follows the growth goal.</Note>
+          <Note>Q2 2027 jumps to 190 people if the second-customer bid is won: the workforce plan follows the growth goal.</Note>
         </div>
       )}
     </Card>
@@ -350,7 +350,7 @@ const MARKET = {
     buttons: [["Request quotes or send a tender", "/applications/products-services"], ["See matched suppliers", "/supplier-matches"]],
   },
   finance: {
-    title: "Apply for funding and support", lead: "Funding needs come from the plan: fleet replacement, working capital while the client pays late, or growth. Apply here and track it next to the numbers it affects.",
+    title: "Apply for funding and support", lead: "Funding needs come from the plan: fleet replacement, working capital while the customer pays late, or growth. Apply here and track it next to the numbers it affects.",
     items: [["FIN-07", "Working capital facility, R15m", "With 2 funders", "Track"], ["FIN-08", "Asset finance: 2 haul trucks", "Matched with 4 funders", "Choose funders"]],
     buttons: [["Apply for funding", "/applications/funding"], ["See matched funders", "/funding-matches"], ["Support programmes", "/support-program-matches"]],
   },
@@ -432,7 +432,7 @@ function Esg() {
     { p: "Social", score: 71, items: [["Local employment", "68% of staff", true], ["SLP projects on schedule", "3 of 4", false], ["Community grievances open", "3", false], ["Spend with local and B-BBEE suppliers", "72%", true]] },
     { p: "Governance", score: 70, items: [["Board meetings held", "4 of 4", true], ["Policies up to date", "11 of 13", false], ["Ethics hotline cases closed", "2 of 2", true], ["B-BBEE level", "Level 3", false]] },
   ];
-  const reports = [["Quarterly ESG report to client", "15 Jan", "In progress"], ["Social and Labour Plan annual report", "31 Mar", "Not started"], ["B-BBEE verification", "30 Apr", "Booked"], ["Environmental audit", "Feb", "Booked"], ["Annual integrated report", "30 Jun", "Not started"]];
+  const reports = [["Quarterly ESG report to customer", "15 Jan", "In progress"], ["Social and Labour Plan annual report", "31 Mar", "Not started"], ["B-BBEE verification", "30 Apr", "Booked"], ["Environmental audit", "Feb", "Booked"], ["Annual integrated report", "30 Jun", "Not started"]];
   return (
     <>
       <Grid min={260}>
@@ -498,7 +498,7 @@ function Legal() {
     ["Labour Relations Act: recognition agreement", "Current", "ok"],
     ["Explosives licence and magazine permit", "Inspection overdue", "bad"],
   ];
-  const contracts = [["Inyanga Coal: mining services", "31 Jan 2030", "Client"], ["Fleet lease: 4 haul trucks", "30 Jun 2027", "Lease"], ["Tyre supply agreement", "28 Feb 2027", "Supplier"], ["Site office lease", "31 Mar 2027", "Lease"]];
+  const contracts = [["Inyanga Coal: mining services", "31 Jan 2030", "Customer"], ["Fleet lease: 4 haul trucks", "30 Jun 2027", "Lease"], ["Tyre supply agreement", "28 Feb 2027", "Supplier"], ["Site office lease", "31 Mar 2027", "Lease"]];
   const tone = { ok: [T.good, T.goodSoft], due: [T.warn, T.warnSoft], bad: [T.bad, T.badSoft] };
   return (
     <>
@@ -520,7 +520,7 @@ function Legal() {
           </Table>
         </Card>
         <Card title="Legal matters" aside="3 open">
-          {[["Claim against the client: weighbridge outage", "Letter sent", "R0.4m"], ["CCMA dismissal dispute", "Conciliation", "Risk: R180k"], ["Supplier dispute: late tyre deliveries", "Negotiating", "R95k"]].map(([m, st, v]) => (
+          {[["Claim against the customer: weighbridge outage", "Letter sent", "R0.4m"], ["CCMA dismissal dispute", "Conciliation", "Risk: R180k"], ["Supplier dispute: late tyre deliveries", "Negotiating", "R95k"]].map(([m, st, v]) => (
             <div key={m} style={{ padding: "8px 0", borderBottom: `1px solid ${T.line}` }}>
               <div style={{ fontSize: 13, color: T.ink, fontWeight: 600 }}>{m}</div>
               <div style={{ fontSize: 12, color: T.muted }}>{st} · {v}</div>
@@ -563,16 +563,16 @@ function It() {
 const PANELS = { commercial: Commercial, production: Production, engineering: Engineering, supply: Supply, safety: Safety, people: People, esg: Esg, legal: Legal, it: It, finance: Finance };
 
 const MODULE_INSIGHTS = {
-  commercial: { headline: "The client is mostly happy, but growth depends on bids we have not started.", observations: ["9 of 10 SLAs met; volume is the one missed.", "Order book covers 38 months of work.", "Two bids are live against a goal of four."], complications: ["Missing volume puts the renewal at risk even though the rest is good."], recommendations: ["Share the recovery plan with the client before they ask.", "Start two more bids this quarter."] },
+  commercial: { headline: "The customer is mostly happy, but growth depends on bids we have not started.", observations: ["9 of 10 SLAs met; volume is the one missed.", "Order book covers 38 months of work.", "Two bids are live against a goal of four."], complications: ["Missing volume puts the renewal at risk even though the rest is good."], recommendations: ["Share the recovery plan with the customer before they ask.", "Start two more bids this quarter."] },
   production: { headline: "Night shifts and one truck explain most of the tonnes gap.", observations: ["Tonnes 7% behind plan this week.", "Night crews move about 15% less per shift.", "Hot-seat changes take 11 minutes against 8."], complications: ["The forecast stays below plan for two more weeks."], recommendations: ["Fill night operator gaps first.", "Coach hot-seat changes at shift start."] },
   engineering: { headline: "One truck is dragging the fleet down, and parts are the bottleneck.", observations: ["HT-07 availability is 61%, the rest average 89%.", "5 work orders wait for parts.", "DR-02's service is due in 38 hours and not booked."], complications: ["Waiting for parts turns small jobs into long breakdowns."], recommendations: ["Root-cause HT-07's hydraulics this week.", "Book DR-02 into Friday night's line-up.", "Agree critical-spares levels with Supply."] },
   supply: { headline: "Savings are on track, but a stock-out is stopping a truck.", observations: ["R0.7m saved so far against R0.9m.", "No hydraulic pumps in stock; minimum is 2.", "Supplier on-time delivery fell to 87%."], complications: ["The cheapest supplier is the slowest, so savings can cost tonnes."], recommendations: ["Hold two pumps as critical spares.", "Score suppliers on delivery as well as price."] },
   safety: { headline: "Safety is strong: leading work is done and nothing serious has happened.", observations: ["214 days without an LTI.", "18 observations reported this month.", "2 incidents still need evidence to close."], complications: ["Night-shift observations are half of day shift."], recommendations: ["Close the two incidents with evidence this week.", "Set a night-shift observation target."] },
   people: { headline: "Turnover and vacancies are rising just as growth will need more people.", observations: ["Turnover 11% against 8%.", "6 vacancies, 3 of them operators.", "No successor for the engineering manager."], complications: ["Operator gaps hit night shift tonnes directly."], recommendations: ["Fill operator vacancies through a relief pool.", "Name a successor for the engineering manager.", "Prepare for wage talks in March."] },
-  esg: { headline: "Social and governance are on track; emissions and rehabilitation need work.", observations: ["Emissions are 2.3 kg CO2e per tonne against 2.1.", "Local and B-BBEE spend is 72%, above target.", "One SLP project is behind and 3 community grievances are open."], complications: ["The client's ESG report is due 15 January and depends on fuel data from Supply."], recommendations: ["Link idling time to emissions at the daily RAP.", "Close the community grievances before the quarterly review.", "Book rehabilitation work into the dry season plan."] },
+  esg: { headline: "Social and governance are on track; emissions and rehabilitation need work.", observations: ["Emissions are 2.3 kg CO2e per tonne against 2.1.", "Local and B-BBEE spend is 72%, above target.", "One SLP project is behind and 3 community grievances are open."], complications: ["The customer's ESG report is due 15 January and depends on fuel data from Supply."], recommendations: ["Link idling time to emissions at the daily RAP.", "Close the community grievances before the quarterly review.", "Book rehabilitation work into the dry season plan."] },
   legal: { headline: "Most obligations are current, but three renewals land in the next quarter.", observations: ["94% of obligations are current.", "The water use licence and B-BBEE certificate expire by April.", "The explosives magazine inspection is overdue."], complications: ["A lapsed water use licence could stop dust suppression and with it the pit."], recommendations: ["Book the magazine inspection this week.", "Start the water use licence renewal now.", "Put every renewal date into the governance calendar."] },
   it: { headline: "Systems are mostly up, but late shift data and weak security basics are risks.", observations: ["Shift data is in by 08:00 on 91% of days against 98%.", "Wi-Fi at Pit 2 South drops out.", "Only 64% of staff have done security training."], complications: ["Late data means the daily RAP starts without the numbers."], recommendations: ["Add a Wi-Fi repeater at Pit 2 South.", "Switch on multi-factor sign-in for every account this month.", "Run security training at shift start."] },
-  finance: { headline: "Profit is R1.8m below budget, and slow payment is squeezing cash.", observations: ["Revenue R1.8m below budget.", "Debtors at 45 days against 30.", "Cash cover is 5.5 weeks."], complications: ["Lower revenue and slower cash arrive together."], recommendations: ["Agree a payment plan with the client.", "Prepare the fuel rate adjustment claim."] },
+  finance: { headline: "Profit is R1.8m below budget, and slow payment is squeezing cash.", observations: ["Revenue R1.8m below budget.", "Debtors at 45 days against 30.", "Cash cover is 5.5 weeks."], complications: ["Lower revenue and slower cash arrive together."], recommendations: ["Agree a payment plan with the customer.", "Prepare the fuel rate adjustment claim."] },
 };
 
 export default function ModuleOverview({ mod, go }) {

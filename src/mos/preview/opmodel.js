@@ -415,7 +415,7 @@ function Customers({ st, m }) {
             </div>
           )}
           edit={(d, set) => <ListEditor label="Edge" value={d} onChange={set} />} />
-        <EditCard st={st} section="competitors" title="Who else clients could choose" owner="Commercial" accent={P.copper}
+        <EditCard st={st} section="competitors" title="Who else customers could choose" owner="Commercial" accent={P.copper}
           view={(rows) => (
             <div style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -591,7 +591,7 @@ export const ROLE = {
   production: ["The value chain: turning the plan into delivered work, safely, shift after shift.", ["chain", "structure", "canvas"]],
   engineering: ["The key resources: the equipment and workshop that make the value chain possible.", ["assets", "chain", "partners"]],
   supply: ["Key partners and suppliers: what we buy, on site at the right cost.", ["partners", "cost", "chain"]],
-  safety: ["The licence to keep operating: safe work is part of what we promise every client.", ["customers", "partners", "chain"]],
+  safety: ["The licence to keep operating: safe work is part of what we promise every customer.", ["customers", "partners", "chain"]],
   people: ["The organisation and capabilities: the people, roles and skills the model depends on.", ["org", "partners", "canvas"]],
   esg: ["Licence to operate: communities, environment and transformation that keep the model viable.", ["partners", "customers", "check"]],
   legal: ["Contracts, permits and regulation: the rules the model runs within.", ["customers", "partners", "check"]],

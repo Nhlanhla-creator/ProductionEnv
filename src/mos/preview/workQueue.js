@@ -14,7 +14,7 @@ import { useSetup } from "./setup";
 const Q = {
   finance: [
     ["f1", "Claim for November load and haul not yet invoiced", "Get the signed weighbridge summary from Production", "Handoff", "Production: T. Mokoena", "Financial manager", -2, "overdue", "Mark summary received", "Billing calendar", "Signed weighbridge summary"],
-    ["f2", "Inyanga receipt R6.2m expected Monday", "Confirm the payment date with the client's creditors clerk", "Person", "Credit controller", "Financial manager", 1, "due", "Record confirmed date", "13-week cash forecast", "Client remittance or email"],
+    ["f2", "Inyanga receipt R6.2m expected Monday", "Confirm the payment date with the customer's creditors clerk", "Person", "Credit controller", "Financial manager", 1, "due", "Record confirmed date", "13-week cash forecast", "Customer remittance or email"],
     ["f3", "Bank statement for 10 December not matched", "Match 14 unallocated receipts", "System", "Bank import", "Bookkeeper", 0, "missing", "Re-run the bank match", "Bank feed", "Bank statement"],
     ["f4", "Supplier payment run, Thursday 17 December", "Approve 23 invoices (R3.1m) by Wednesday", "Person", "Managing director", "Financial manager", 5, "due", "Approve the run", "Payables", "Matched order, delivery and invoice"],
     ["f5", "Covenant certificate to the bank", "Prepare DSCR workings for Q4", "Person", "Financial manager", "Managing director", 12, "waiting", "Open workings", "Facility agreement, clause 14", "Signed covenant certificate"],
@@ -22,7 +22,7 @@ const Q = {
   ],
   commercial: [
     ["c1", "Pit 6 extension bid due 18 December", "Get the bank guarantee letter", "Handoff", "Bank: relationship manager", "Commercial manager", 7, "waiting", "Chase the bank", "Bid register", "Bank guarantee letter"],
-    ["c2", "Monthly client scorecard from Inyanga", "Record the score and comments", "Person", "Contract manager", "Commercial manager", -1, "missing", "Record scorecard", "Client contract, schedule 3", "Client scorecard"],
+    ["c2", "Monthly customer scorecard from Inyanga", "Record the score and comments", "Person", "Contract manager", "Commercial manager", -1, "missing", "Record scorecard", "Customer contract, schedule 3", "Customer scorecard"],
     ["c3", "Rate review notice for 2027", "Send the fuel escalation claim", "Person", "Commercial manager", "Managing director", 5, "due", "Draft the claim", "Contract, clause 9 (escalation)", "Escalation calculation"],
     ["c4", "Drill and blast renewal notice", "Decide renew or renegotiate", "Person", "Managing director", "Commercial manager", 20, "due", "Record decision", "Contract register", "Board decision"],
   ],
@@ -63,7 +63,7 @@ const Q = {
     ["es1", "Dam water reading for November missing", "Site operator takes and logs the reading", "Person", "Site operator", "Environmental officer", -4, "missing", "Log reading", "Monitoring plan", "Reading and photo"],
     ["es2", "Community grievance G-031: dust at Leeukop village", "Respond to the complainant", "Person", "Corporate affairs lead", "Managing director", 3, "due", "Record response", "Grievance register", "Response letter"],
     ["es3", "Waste manifest for used oil, November", "Get the manifest from the waste contractor", "Handoff", "Waste contractor", "Environmental officer", -2, "overdue", "Mark received", "Waste register", "Safe disposal certificate"],
-    ["es4", "Quarterly ESG report to the client", "Compile the pack", "Person", "Corporate affairs lead", "Managing director", 14, "due", "Open pack", "Client report profile", "Approved pack"],
+    ["es4", "Quarterly ESG report to the customer", "Compile the pack", "Person", "Corporate affairs lead", "Managing director", 14, "due", "Open pack", "Customer report profile", "Approved pack"],
   ],
   legal: [
     ["l1", "Water use licence renewal", "Lodge the renewal application", "Handoff", "Mokoena Attorneys (supplier)", "Company secretary", 62, "waiting", "Chase counsel", "Obligations register", "Lodged application and receipt"],

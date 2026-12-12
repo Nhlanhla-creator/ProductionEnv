@@ -74,7 +74,7 @@ const FUEL_MANAGEMENT = [
   ["f0", null, "Fuel services margin", "R4.9m a month", "finance", "out"],
   ["f1", "f0", "Revenue", "R96m", "finance", "out", ""], ["f2", "f0", "Cost", "R91.1m", "finance", "out", "−"],
   ["f3", "f1", "Litres sold", "4.1 million", "production", "out", ""], ["f4", "f1", "Margin per litre", "R1.20", "commercial", "in", "×"], ["f5", "f1", "Management fee", "R0.8m", "commercial", "in", "+"],
-  ["f6", "f3", "Client demand", "4.2 million L", "commercial", "in", ""], ["f7", "f3", "Run-outs avoided", "99.6%", "supply", "out", "×"],
+  ["f6", "f3", "Customer demand", "4.2 million L", "commercial", "in", ""], ["f7", "f3", "Run-outs avoided", "99.6%", "supply", "out", "×"],
   ["f8", "f2", "Fuel bought", "R82.4m", "supply", "out", ""], ["f9", "f2", "Stock losses", "0.4%", "finance", "out", "+"], ["f10", "f2", "Delivery and site costs", "R7.9m", "supply", "out", "+"],
   ["f11", "f9", "Tank dips reconciled daily", "92%", "production", "in", ""], ["f12", "f9", "Dispensing by tag only", "96%", "it", "in", "+"],
 ];

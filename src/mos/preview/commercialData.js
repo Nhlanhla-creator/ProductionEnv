@@ -6,13 +6,13 @@
  */
 const mkTender = (id, opp, title, customer, value, closes, site, price, lead, local, fit) => ({
   id, opp, title, customer, value, closes, site, submitted: false, price, lead, local,
-  gonogo: [["We can do the work with what we have", fit[0]], ["Margin at the rates we need", fit[1]], ["Client pays on time", fit[2]], ["Fits our strategy", fit[3]], ["Chance of winning", fit[4]]],
+  gonogo: [["We can do the work with what we have", fit[0]], ["Margin at the rates we need", fit[1]], ["Customer pays on time", fit[2]], ["Fits our strategy", fit[3]], ["Chance of winning", fit[4]]],
 });
 
 export const COMMERCIAL_BY = {
   w1: {
     opps: [
-      ["O-201", "Leeuwfontein Colliery", "Second wash bay for the new workshop", "Quotation", "R6m", "20 Jan", "Application Started", 95, "Existing client", "Mpumalanga", "36 months", "Approved vendor"],
+      ["O-201", "Leeuwfontein Colliery", "Second wash bay for the new workshop", "Quotation", "R6m", "20 Jan", "Application Started", 95, "Existing customer", "Mpumalanga", "36 months", "Approved vendor"],
       ["O-202", "Khutala Colliery", "Wash bay services, plant fleet", "Tender", "R18m", "5 Feb", "Shortlisted", 88, "My Opportunities: Tenders", "Mpumalanga", "36 months", "Not registered"],
       ["O-203", "Forzando North", "Degreasing before services", "Quotation", "R3m", "Feb", "Contacted", 79, "My Opportunities: Customers", "Mpumalanga", "24 months", "Registration pending"],
       ["O-204", "eMalahleni municipality", "Refuse truck washing", "Tender", "R4m", "Mar", "New Match", 71, "eTenders portal", "Mpumalanga", "24 months", "CSD registered"],
@@ -28,9 +28,9 @@ export const COMMERCIAL_BY = {
   },
   s1: {
     opps: [
-      ["O-301", "Secunda smelter", "Furnace 4 reline, Q2 window", "Tender", "R14m", "22 Jan", "Applied", 96, "Existing client", "Mpumalanga", "21 days", "Approved vendor"],
+      ["O-301", "Secunda smelter", "Furnace 4 reline, Q2 window", "Tender", "R14m", "22 Jan", "Applied", 96, "Existing customer", "Mpumalanga", "21 days", "Approved vendor"],
       ["O-302", "Ferrochrome smelter, Steelpoort", "Annual shutdown, two furnaces", "Tender", "R22m", "10 Feb", "Shortlisted", 87, "My Opportunities: Tenders", "Limpopo", "30 days", "Not registered"],
-      ["O-303", "Rustenburg concentrator", "Mill relines, rate contract renewal", "Quotation", "R9m", "Mar", "Contacted", 90, "Existing client", "North West", "12 months", "Approved vendor"],
+      ["O-303", "Rustenburg concentrator", "Mill relines, rate contract renewal", "Quotation", "R9m", "Mar", "Contacted", 90, "Existing customer", "North West", "12 months", "Approved vendor"],
       ["O-304", "Sasolburg chemical plant", "Planned maintenance trades on call", "Panel", "R12m", "Q1", "New Match", 74, "Supplier portal", "Free State", "24 months", "Portal registration due"],
     ],
     inbox: [["N-31", "Medupi power station contractor", "Boilermakers for a 3-week outage", "Quotation", "R5m", "18 Jan", 81, "My Opportunities: Customers", "Limpopo", "3 weeks", "Not registered"]],
@@ -45,7 +45,7 @@ export const COMMERCIAL_BY = {
   f1: {
     opps: [
       ["O-401", "Venetia mine", "Diesel supply and fuel farm management", "Tender", "R1.1bn", "28 Feb", "Shortlisted", 89, "My Opportunities: Tenders", "Limpopo", "36 months", "Not registered"],
-      ["O-402", "Sishen mine", "Lubricants added to the fuel contract", "Quotation", "R60m", "Jan", "Application Started", 93, "Existing client", "Northern Cape", "24 months", "Approved vendor"],
+      ["O-402", "Sishen mine", "Lubricants added to the fuel contract", "Quotation", "R60m", "Jan", "Application Started", 93, "Existing customer", "Northern Cape", "24 months", "Approved vendor"],
       ["O-403", "Load and haul contractor, Mogalakwena", "Fuel dispensing on our farm", "Quotation", "R48m", "Feb", "Contacted", 84, "My Opportunities: Customers", "Limpopo", "12 months", "Registration pending"],
       ["O-404", "Kamoa mine", "Cross-border diesel supply", "Tender", "R900m", "Q2", "New Match", 72, "Supplier portal", "DRC", "36 months", "Portal registration due"],
     ],
@@ -61,14 +61,14 @@ export const COMMERCIAL_BY = {
   n1: {
     opps: [
       ["O-501", "Venetia mine", "Canteen and cleaning services", "Tender", "R54m", "31 Jan", "Applied", 86, "My Opportunities: Tenders", "Limpopo", "36 months", "Not registered"],
-      ["O-502", "Mogalakwena mine", "Clinic extension: occupational health", "Quotation", "R8m", "Feb", "Application Started", 94, "Existing client", "Limpopo", "24 months", "Approved vendor"],
+      ["O-502", "Mogalakwena mine", "Clinic extension: occupational health", "Quotation", "R8m", "Feb", "Application Started", 94, "Existing customer", "Limpopo", "24 months", "Approved vendor"],
       ["O-503", "Supplier park, Mokopane", "HR and B-BBEE help for 12 suppliers", "Quotation", "R1.5m", "Jan", "Contacted", 80, "My Opportunities: Customers", "Limpopo", "12 months", "Not needed"],
       ["O-504", "Polokwane smelter", "Security services", "Tender", "R20m", "Mar", "New Match", 70, "eTenders portal", "Limpopo", "36 months", "Not registered"],
     ],
     inbox: [["N-51", "Lephalale school district", "Cleaning for 6 schools", "Tender", "R6m", "25 Jan", 68, "My Opportunities: Tenders", "Limpopo", "24 months", "CSD registered"]],
     tender: mkTender("VEN-T-2027-11", "O-501", "Canteen and cleaning services", "Venetia mine", "R54m over 36 months", "31 Jan 2027", "Venetia, Limpopo", "R1.5m a month", "21 days to mobilise", "88%", [4, 3, 4, 5, 3]),
     pipeline: [
-      ["P-01", "Mogalakwena mine", "Clinic extension", "Clinic", "Negotiation", 80, 0.33, 24, 2, "E. Ngobeni", "Staffing plan to the client", "Feb"],
+      ["P-01", "Mogalakwena mine", "Clinic extension", "Clinic", "Negotiation", 80, 0.33, 24, 2, "E. Ngobeni", "Staffing plan to the customer", "Feb"],
       ["P-02", "Venetia mine", "Canteen and cleaning", "Canteens", "Bid submitted", 40, 1.5, 36, 4, "B. Shabangu", "Adjudication", "31 Jan"],
       ["P-03", "Supplier park, Mokopane", "Supplier support", "Consulting", "Qualified", 60, 0.13, 12, 1, "Z. Mthethwa", "Proposal", "Jan"],
       ["P-04", "Polokwane smelter", "Security", "Security", "Target", 10, 0.55, 36, 6, "B. Shabangu", "Find the procurement lead", "Mar"],
@@ -76,9 +76,9 @@ export const COMMERCIAL_BY = {
   },
   e1: {
     opps: [
-      ["O-601", "District municipality", "Road upgrade, phase 3", "Tender", "R46m", "29 Jan", "Applied", 92, "Existing client", "Mpumalanga", "14 months", "CSD registered"],
+      ["O-601", "District municipality", "Road upgrade, phase 3", "Tender", "R46m", "29 Jan", "Applied", 92, "Existing customer", "Mpumalanga", "14 months", "CSD registered"],
       ["O-602", "Provincial roads department", "Gravel road rehabilitation, 22 km", "Tender", "R31m", "12 Feb", "Shortlisted", 84, "My Opportunities: Tenders", "Mpumalanga", "10 months", "CSD registered"],
-      ["O-603", "Coal mine", "Haul road and pad earthworks", "Quotation", "R12m", "Jan", "Contacted", 88, "Existing client", "Mpumalanga", "6 months", "Approved vendor"],
+      ["O-603", "Coal mine", "Haul road and pad earthworks", "Quotation", "R12m", "Jan", "Contacted", 88, "Existing customer", "Mpumalanga", "6 months", "Approved vendor"],
       ["O-604", "Logistics park developer", "Platform earthworks, 8 ha", "Quotation", "R18m", "Mar", "New Match", 76, "My Opportunities: Customers", "Gauteng", "8 months", "Not registered"],
     ],
     inbox: [["N-61", "Solar farm EPC", "Access roads and drainage", "Quotation", "R9m", "22 Jan", 79, "My Opportunities: Customers", "Mpumalanga", "5 months", "Not registered"]],
@@ -92,7 +92,7 @@ export const COMMERCIAL_BY = {
   },
   p1: {
     opps: [
-      ["O-701", "Limpopo mine", "Second crushing line during the plant expansion", "Quotation", "R42m", "Feb", "Application Started", 93, "Existing client", "Limpopo", "24 months", "Approved vendor"],
+      ["O-701", "Limpopo mine", "Second crushing line during the plant expansion", "Quotation", "R42m", "Feb", "Application Started", 93, "Existing customer", "Limpopo", "24 months", "Approved vendor"],
       ["O-702", "Platinum mine, Northam", "Contract crushing, 18 months", "Tender", "R60m", "26 Feb", "Shortlisted", 85, "My Opportunities: Tenders", "Limpopo", "18 months", "Not registered"],
       ["O-703", "Road contractor", "G5 and G7 base course", "Quotation", "R7m", "Jan", "Contacted", 81, "My Opportunities: Customers", "Limpopo", "12 months", "Not needed"],
       ["O-704", "Ready-mix supplier", "19 mm and 13 mm stone", "Quotation", "R5m", "Mar", "New Match", 74, "My Opportunities: Customers", "Limpopo", "12 months", "Not needed"],
@@ -108,14 +108,14 @@ export const COMMERCIAL_BY = {
   },
   h1: {
     opps: [
-      ["O-801", "Mine (current client)", "Waste rock route, second contract", "Quotation", "R4m", "Feb", "Application Started", 91, "Existing client", "Limpopo", "12 months", "Approved vendor"],
+      ["O-801", "Mine (current customer)", "Waste rock route, second contract", "Quotation", "R4m", "Feb", "Application Started", 91, "Existing customer", "Limpopo", "12 months", "Approved vendor"],
       ["O-802", "Colliery, Lephalale", "Coal haulage to the power station", "Tender", "R11m", "15 Feb", "Shortlisted", 80, "My Opportunities: Tenders", "Limpopo", "24 months", "Not registered"],
       ["O-803", "Quarry", "Aggregate deliveries to site", "Quotation", "R2m", "Jan", "Contacted", 72, "My Opportunities: Customers", "Limpopo", "6 months", "Not needed"],
     ],
     inbox: [["N-81", "Grain cooperative", "Harvest-season bulk haulage", "Quotation", "R1.5m", "Mar", 63, "My Opportunities: Customers", "Limpopo", "3 months", "Not registered"]],
     tender: mkTender("COL-T-2027-01", "O-802", "Coal haulage to the power station", "Colliery, Lephalale", "R11m over 24 months", "15 Feb 2027", "Lephalale, Limpopo", "R182 per tonne", "7 days with two subcontracted trucks", "100%", [3, 3, 4, 4, 3]),
     pipeline: [
-      ["P-01", "Mine (current client)", "Waste rock route", "Bulk haulage", "Negotiation", 70, 0.33, 12, 2, "N. Dlamini", "Confirm the route and rate", "Feb"],
+      ["P-01", "Mine (current customer)", "Waste rock route", "Bulk haulage", "Negotiation", 70, 0.33, 12, 2, "N. Dlamini", "Confirm the route and rate", "Feb"],
       ["P-02", "Colliery, Lephalale", "Coal haulage", "Bulk haulage", "Qualified", 30, 0.46, 24, 4, "N. Dlamini", "Tender submission", "15 Feb"],
       ["P-03", "Quarry", "Aggregate deliveries", "Bulk haulage", "Lead", 20, 0.33, 6, 2, "N. Dlamini", "Quote per load", "Jan"],
     ],

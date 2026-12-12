@@ -25,7 +25,7 @@ export const DOWNTIME_EVENTS = [
     id: "DT-2041", asset: "HT-07", what: "Cat 777G haul truck, Pit 2", kind: "Breakdown", stopped: "Today 04:10", status: "open",
     technical: "Down: hydraulic pump, second failure", operating: "Pit 2 short one truck; HT-12 moved in from standby at 07:00",
     blocker: "Waiting for parts: no pump in stock", owner: "Buyer, with the Cat dealer", wo: "WO-4471", eta: "13 Dec 14:00, estimated",
-    contract: "Ours: no client relief. Cat dealer's 48-hour parts promise is being watched (case CX-09).", tech: 10.2, op: 2.8,
+    contract: "Ours: no customer relief. Cat dealer's 48-hour parts promise is being watched (case CX-09).", tech: 10.2, op: 2.8,
     segments: [["04:10", "06:00", "Diagnosis", "Engineering"], ["06:00", "now", "Waiting for parts (Cat dealer)", "Supply"]],
   },
   {
@@ -37,10 +37,10 @@ export const DOWNTIME_EVENTS = [
   },
   {
     id: "DT-2039", asset: "HT-11", what: "Cat 777G haul truck, Pit 2", kind: "Breakdown", stopped: "10 Dec 06:00", status: "restored",
-    technical: "Released by Engineering 10:00", operating: "Spare truck restored the work at 08:00; HT-11 back at 11:00 once the client reopened ramp 3",
+    technical: "Released by Engineering 10:00", operating: "Spare truck restored the work at 08:00; HT-11 back at 11:00 once the customer reopened ramp 3",
     blocker: "None", owner: "Closed", wo: "WO-4466", eta: "Restored 10 Dec 11:00",
-    contract: "Proposed: 1 hour client delay (ramp access, 10:00 to 11:00), clause 14.3", tech: 4, op: 2,
-    segments: [["06:00", "10:00", "Repair: alternator", "Engineering"], ["10:00", "11:00", "Waiting for client access to ramp 3", "Client"]],
+    contract: "Proposed: 1 hour customer delay (ramp access, 10:00 to 11:00), clause 14.3", tech: 4, op: 2,
+    segments: [["06:00", "10:00", "Repair: alternator", "Engineering"], ["10:00", "11:00", "Waiting for customer access to ramp 3", "Customer"]],
   },
   {
     id: "DT-2037", asset: "HT-03", what: "Cat 777G haul truck, Pit 2", kind: "Planned service", stopped: "10 Dec 06:00", status: "restored",
@@ -53,16 +53,16 @@ export const DOWNTIME_EVENTS = [
     id: "DT-2038", asset: "HT-05", what: "Cat 777G haul truck, Pit 5", kind: "Operating delay", stopped: "10 Dec 02:10", status: "restored",
     technical: "Not a technical stop", operating: "Waited for the dozer to clear a spill on the Pit 5 ramp",
     blocker: "None", owner: "Closed", wo: "Not needed", eta: "Restored 10 Dec 03:40",
-    contract: "Ours: no client relief", tech: 0, op: 1.5,
+    contract: "Ours: no customer relief", tech: 0, op: 1.5,
     capture: "Captured offline on tablet T-19 at 02:12 (no signal in Pit 5); synced at 06:05. Event time and capture time are kept apart.",
     segments: [["02:10", "03:40", "Waiting for the ramp to be cleared", "Production"]],
   },
   {
-    id: "DT-2036", asset: "Weighbridge", what: "Client weighbridge, Pit 2", kind: "Operating delay", stopped: "9 Dec 13:00", status: "restored",
+    id: "DT-2036", asset: "Weighbridge", what: "Customer weighbridge, Pit 2", kind: "Operating delay", stopped: "9 Dec 13:00", status: "restored",
     technical: "Not our asset", operating: "Loads held for 4 hours; 6 trucks queued, then re-routed (9 truck-hours)",
     blocker: "None", owner: "Closed", wo: "Not needed", eta: "Restored 9 Dec 17:00",
-    contract: "Client delay, clause 14.3: notice due 16 Dec (case CX-12)", tech: 0, op: 4,
-    segments: [["13:00", "17:00", "Client weighbridge down", "Client"]],
+    contract: "Customer delay, clause 14.3: notice due 16 Dec (case CX-12)", tech: 0, op: 4,
+    segments: [["13:00", "17:00", "Customer weighbridge down", "Customer"]],
   },
 ];
 
@@ -157,17 +157,17 @@ export function DowntimeRegister({ role }) {
 // ─── Contract cases, owned by Operations (Production) ───────────────────────
 // [id, direction, what, clause, events, countable time, amount, notice, status, next decision, evidence missing]
 export const CONTRACT_CASES = [
-  ["CX-12", "Client relief", "Client weighbridge down, 9 Dec", "Inyanga Coal 14.3, client delay", "DT-2036", "4 h", "R72k standby (estimate)", "Due 16 Dec: not yet approved", "Notice to approve", "Commercial approves the notice by 14 Dec", ""],
-  ["CX-11", "Client relief", "Waiting on the client's blast, 2 Dec", "Inyanga Coal 14.3, client delay", "Shift log, 2 Dec", "6 h", "R46k claimed", "Issued 3 Dec; acknowledged 4 Dec", "Submitted to the client", "Client decision at the 16 Dec meeting", ""],
-  ["CX-10", "Penalty against us", "Tonnes below 95% of plan, December", "Inyanga Coal 12.2, 2% of the month's invoice a day, uncapped", "3 days so far", "3 days", "Up to R2.1m if all three count", "No notice needed", "Assessing", "One day overlaps the client's ramp closure (DT-2039): Legal to confirm whether it is excluded", "Signed shift reports for 7 and 8 Dec"],
+  ["CX-12", "Customer relief", "Customer weighbridge down, 9 Dec", "Inyanga Coal 14.3, customer delay", "DT-2036", "4 h", "R72k standby (estimate)", "Due 16 Dec: not yet approved", "Notice to approve", "Commercial approves the notice by 14 Dec", ""],
+  ["CX-11", "Customer relief", "Waiting on the customer's blast, 2 Dec", "Inyanga Coal 14.3, customer delay", "Shift log, 2 Dec", "6 h", "R46k claimed", "Issued 3 Dec; acknowledged 4 Dec", "Submitted to the customer", "Customer decision at the 16 Dec meeting", ""],
+  ["CX-10", "Penalty against us", "Tonnes below 95% of plan, December", "Inyanga Coal 12.2, 2% of the month's invoice a day, uncapped", "3 days so far", "3 days", "Up to R2.1m if all three count", "No notice needed", "Assessing", "One day overlaps the customer's ramp closure (DT-2039): Legal to confirm whether it is excluded", "Signed shift reports for 7 and 8 Dec"],
   ["CX-09", "Recovery from a supplier", "HT-07 pump: Cat dealer's 48-hour parts promise", "Cat parts and support agreement 6.1", "DT-2041", "Clock from 06:00 today", "Not set up: the agreement's credit rate is not verified", "Write to the dealer if not delivered by 06:00 13 Dec", "Watching", "Supply confirms the delivery date", "Credit rate from the agreement"],
-  ["CX-08", "Client relief", "Rain: ramp closed, 14 Oct", "Inyanga Coal 16.1, force majeure: standby rate", "Shift log, 14 Oct", "72 h", "R0.4m", "Issued 15 Oct", "Awaiting client sign-off", "Follow up at the 16 Dec meeting", ""],
+  ["CX-08", "Customer relief", "Rain: ramp closed, 14 Oct", "Inyanga Coal 16.1, force majeure: standby rate", "Shift log, 14 Oct", "72 h", "R0.4m", "Issued 15 Oct", "Awaiting customer sign-off", "Follow up at the 16 Dec meeting", ""],
 ];
-const DIR_TONE = { "Client relief": [P.teal, "#E3F2F0"], "Penalty against us": [T.bad, T.badSoft], "Recovery from a supplier": [P.violet, "#ECEBF4"] };
+const DIR_TONE = { "Customer relief": [P.teal, "#E3F2F0"], "Penalty against us": [T.bad, T.badSoft], "Recovery from a supplier": [P.violet, "#ECEBF4"] };
 
 export function ContractCases({ readOnly = false, who }) {
   const [cases, setCases] = useState(CONTRACT_CASES);
-  const approve = (id) => setCases(cases.map((c) => (c[0] === id ? [...c.slice(0, 7), "Approved 11 Dec; to issue", "Notice approved", "Issue the notice to the client by 16 Dec", c[10]] : c)));
+  const approve = (id) => setCases(cases.map((c) => (c[0] === id ? [...c.slice(0, 7), "Approved 11 Dec; to issue", "Notice approved", "Issue the notice to the customer by 16 Dec", c[10]] : c)));
   return (
     <Card title={readOnly ? "Contract cases raised by Operations" : "Contract cases"} aside={readOnly ? `Read-only for ${who}. Operations raises and runs them; Commercial and Legal check the clause; Finance posts approved amounts.` : "Raised from downtime and delivery events. One live case per clause and period; every linked event is listed."}>
       <div style={{ overflowX: "auto" }}>
@@ -290,10 +290,10 @@ export function ConstructionWork() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>
         <StatCard color={P.teal} label="Accepted against programme" value={`${pct}%`} unit="of the cubic metres due to date" />
         <StatCard color={P.copper} label="Claimed for November" value={`R${ct.filter((r) => r.per === "November").reduce((n, r) => n + (Number(r.cert) || 0), 0).toFixed(1)}m`} unit={`${ct.filter((r) => r.per === "November").length} certificates; before retention`} />
-        <StatCard color={P.violet} label="Retention held by clients" value={`R${held.toFixed(1)}m`} unit="half released at practical completion" />
+        <StatCard color={P.violet} label="Retention held by customers" value={`R${held.toFixed(1)}m`} unit="half released at practical completion" />
         <StatCard color={P.wine} label="Measured, not yet accepted" value={`${sum(4) - sum(5)}k m³`} unit="waiting for the engineer" good={false} />
       </div>
-      <EditableCard title="Work packages" aside="Measured is our survey; accepted is the client's engineer" label="package"
+      <EditableCard title="Work packages" aside="Measured is our survey; accepted is the customer's engineer" label="package"
         cols={[{ key: "p", label: "Package", width: 190 }, { key: "c", label: "Contract" }, { key: "u", label: "Unit", options: ["k m³", "m", "m²", "t", "each"] }, { key: "plan", label: "Programme to date", num: true }, { key: "meas", label: "Measured", num: true }, { key: "acc", label: "Accepted", num: true }, { key: "next", label: "Next milestone", width: 180 }]}
         rows={pk} setRows={setPk} blank={{ p: "", c: "", u: "k m³", plan: "", meas: "", acc: "", next: "" }}
         render={{ plan: (v, r) => `${Number(v || 0).toLocaleString("en-ZA")} ${r.u}`, meas: (v, r) => `${Number(v || 0).toLocaleString("en-ZA")} ${r.u}`, acc: (v, r) => { const a = Number(v) || 0, pl = Number(r.plan) || 1; return <strong style={{ color: a / pl >= 0.95 ? T.good : a / pl >= 0.85 ? T.warn : T.bad }}>{a.toLocaleString("en-ZA")} {r.u} ({Math.round((a / pl) * 100)}%)</strong>; } }}
