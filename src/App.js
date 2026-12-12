@@ -30,6 +30,8 @@ import CardLandingPage from "./admin/pages/CardLandingPage"
 import ArticleManagement from "./admin/pages/ArticleManagement"
 import OpportunityConsole from "./opportunities/AdminConsole"
 import VenturesAdmin from "./ventures/VenturesAdmin";
+import IdeasAdmin from "./ventures/IdeasAdmin";
+import { IdeasLanding, IdeaWizard, IdeaTeaser, MyIdeas } from "./ventures/IdeasPages";
 // Add these after the Solutions imports (around line 40-50)
 import MatchingInfrastructure from "./main_pages/BIGInfrastructure/MatchingInfrastructure";
 import GrowthSuite from "./main_pages/BIGInfrastructure/GrowthSuite";
@@ -1079,6 +1081,10 @@ function App() {
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/ideas" element={<IdeasLanding />} />
+        <Route path="/ideas/new" element={<IdeaWizard />} />
+        <Route path="/ideas/i/:slug" element={<IdeaTeaser />} />
+        <Route path="/me/ideas" element={<MyIdeas />} />
         <Route path="/auth" element={<AuthForm />} />
         <Route path="/HowItWorks" element={<HowItWorks />} />
         <Route path="/BigScorePage" element={<BigScorePage />} />
@@ -1164,6 +1170,7 @@ function App() {
         <Route path="/admin/articles" element={withAdminProtection(ArticleManagement)} />
         <Route path="/admin/opportunities" element={withAdminProtection(OpportunityConsole)} />
         <Route path="/admin/ventures" element={withAdminProtection(VenturesAdmin)} />
+        <Route path="/admin/ideas" element={withAdminProtection(IdeasAdmin)} />
         <Route path="/admin/notion/delivery" element={withAdminProtection(Delivery)} />
         <Route path="/admin/notion/governance" element={withAdminProtection(AdminGovernance)} />
         <Route path="/admin/notion/growth" element={withAdminProtection(Growth)} />

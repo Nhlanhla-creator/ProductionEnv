@@ -796,6 +796,25 @@ const handleLoginClick = async () => {
               BIG Pulse
             </button>
 
+            {/* BIG Ideas */}
+            <button
+              className="nav-btn"
+              onClick={() => handleNavigation('/ideas')}
+              style={styles.navButton}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#372C27';
+                e.currentTarget.style.transform = 'translateY(-1px)';
+                e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.15)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#5D432C';
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = 'none';
+              }}
+            >
+              BIG Ideas
+            </button>
+
             {/* BIG Academy - Sixth */}
             <button
               className="nav-btn"
@@ -1081,6 +1100,20 @@ const handleLoginClick = async () => {
           }}
         >
           BIG Pulse
+        </button>
+
+        {/* BIG Ideas in mobile */}
+        <button
+          style={styles.mobileNavButton}
+          onClick={() => handleNavigation('/ideas')}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = '#372C27';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = '#5D432C';
+          }}
+        >
+          BIG Ideas
         </button>
 
         {/* BIG Academy - Sixth in mobile */}

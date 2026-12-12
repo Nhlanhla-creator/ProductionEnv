@@ -36,6 +36,7 @@ import {
   BookOpen, // Added for Article Management
   Radar,
   Rocket,
+  Lightbulb,
 } from "lucide-react";
 import styles from "./admin-sidebar.module.css";
 import { auth } from "../../firebaseConfig";
@@ -296,6 +297,12 @@ function AdminSidebar() {
       label: "BIG BIDS and RADAR",
       icon: <Radar size={18} />,
       route: "/admin/opportunities",
+    },
+    {
+      id: "ideas",
+      label: "BIG Ideas",
+      icon: <Lightbulb size={18} />,
+      route: "/admin/ideas",
     },
     {
       id: "ventures",
