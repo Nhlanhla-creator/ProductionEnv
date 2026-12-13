@@ -8,7 +8,7 @@ import GovernanceTab from "./governance-tab"
 import MyToolsPage from "./my-tools" // Import your existing MyToolsPage
 
 const ShopToolsPage = () => {
-  const [activeTab, setActiveTab] = useState("compliance")
+  const [activeTab, setActiveTab] = useState(() => { const t = new URLSearchParams(window.location.search).get("tab"); return ["compliance", "legitimacy", "fundability", "governance"].includes(t) ? t : "compliance" })
   const [activeView, setActiveView] = useState("my-tools") // New state for "My Tools" vs "My Purchases"
   const [paystackLoaded, setPaystackLoaded] = useState(false)
   const [isPaymentLoading, setIsPaymentLoading] = useState(false)

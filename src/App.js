@@ -77,6 +77,7 @@ import SolutionsAssociations from "./main_pages/Solutions/SolutionsAssociations"
 
 // Billing and Payment Components
 import MySubscriptions from "./smses/BillingInformation/subscriptions"
+import PlansPage from "./billing/PlansPage"
 import InvestorsSubscriptions from "./Investor/BillingAndPayments/subscriptions"
 import BillingInfoInvestors from "./Investor/BillingAndPayments/billing-info"
 import BillingHistoryInvestor from "./Investor/BillingAndPayments/billing-history"
@@ -1220,7 +1221,7 @@ function App() {
         <Route path="/calendar" element={withProtection(Calendar, {}, renderSMERoute)} />
         <Route path="/settings" element={withProtection(Settings, {}, renderSMERoute)} />
         <Route path="/documents" element={withProtection(ProfileSummary, {}, renderSMERoute)} />
-        <Route path="/billing/subscriptions" element={withProtection(MySubscriptions, {}, renderSMERoute)} />
+        <Route path="/billing/subscriptions" element={withProtection(PlansPage, {}, renderSMERoute)} />
         <Route path="/billing/info" element={withProtection(BillingInformationSMSE, {}, renderSMERoute)} />
         <Route path="/billing/growth-tools-orders" element={withProtection(BillingHistorySMSE, {}, renderSMERoute)} />
         <Route path="/billing" element={<Navigate to="/billing/subscriptions" replace />} />

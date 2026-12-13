@@ -8,7 +8,7 @@ import FundingFlowPipeline from "./funding-flow-pipeline"
 import TabbedFundingTables from "./tabbed-funding-tables"
 import styles from "./funding.module.css"
 import { X, ArrowRight } from "lucide-react"
-import Upsell from "../../components/Upsell/Upsell" // Import the Upsell component
+import { UnlockSheet } from "../../billing/PlansPage"
 import useSubscriptionPlan from "../../hooks/useSubscriptionPlan" // Import the subscription hook
 import { resolveApplicationScope } from "../../utils/application-scope"
 
@@ -57,7 +57,8 @@ export default function FundingMatchesPage() {
   const [activeTab, setActiveTab] = useState("matches")
   
   // Use subscription hook
-  const { currentPlan, subscriptionLoading } = useSubscriptionPlan(undefined, "smse")
+  const { currentPlan, subscriptionLoading, modules } = useSubscriptionPlan(undefined, "smse")
+  const [unlockOpen, setUnlockOpen] = useState(false)
 
   const navigate = useNavigate()
 
@@ -186,28 +187,17 @@ export default function FundingMatchesPage() {
   }
 
   const isInvestorView = sessionStorage.getItem("investorViewMode") === "true"
-  // Show Upsell for Basic and Standard plan users (bypassed in viewer mode)
-  if (!isInvestorView && (currentPlan === "basic" || currentPlan === "standard")) {
+  // Funding matches come with Growth Suite or the funding module (plans page, agreed 13 Dec 2026).
+  if (!isInvestorView && (currentPlan === "basic" || currentPlan === "standard") && !(modules || []).includes("funding")) {
     return (
-      <Upsell
-        userType={"sme"}
-        title={"Funding Matching"}
-        subtitle={"Discover and connect with investors and funding opportunities that match your business profile and growth stage."}
-        features={[
-          "Access to verified investor database",
-          "Funding pipeline tracking and analytics",
-          "Direct communication with investors",
-          "Advanced filtering by investment criteria",
-          "Deal flow management and tracking",
-          "Term sheet and negotiation tools"
-        ]}
-        variant={"center"}
-        expandedWidth={280}
-        collapsedWidth={80}
-        plans={["Premium"]}
-        upgradeMessage={"Upgrade to Growth Suite to access exclusive funding matching features including direct investor communication and deal flow management."}
-        primaryLabel={"View Premium Plan"}
-      />
+      <div style={{ ...getContainerStyles(), display: "flex", justifyContent: "center" }}>
+        <div style={{ maxWidth: 560, background: "#FFFFFF", border: "1px solid #E4E4E4", borderRadius: 14, padding: 28, display: "grid", gap: 12, fontFamily: "Inter, system-ui, sans-serif", color: "#424242" }}>
+          <h2 style={{ margin: 0, fontSize: 24, color: "#1C1C1C", fontWeight: 600 }}>Find the funders who fit your business</h2>
+          <p style={{ margin: 0 }}>Funding matches show funders matched to your BIG Score, with warm introductions and one deal room for every application.</p>
+          <button type="button" onClick={() => setUnlockOpen(true)} style={{ justifySelf: "start", minHeight: 44, padding: "0 18px", borderRadius: 8, border: "1px solid #372C27", background: "#372C27", color: "#FFFFFF", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>Unlock funding matches</button>
+        </div>
+        {unlockOpen && <UnlockSheet moduleId="funding" title="See the funders who match your business" line="You get funders matched to your BIG Score, warm introductions and a deal room that tracks every application." back={window.location.pathname} onClose={() => setUnlockOpen(false)} />}
+      </div>
     )
   }
 

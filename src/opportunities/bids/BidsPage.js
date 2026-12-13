@@ -8,6 +8,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { BRAND, INK, STATUS, ROLE, TYPE, FONT, RADIUS, ui, KIT_CSS, ACCENTS } from "../../design/kit";
 import { useRecords, useMine, setFeed, profileFacts, ENTITY_TYPES, PROVINCES } from "../engine";
 import { useSme, docStatusFrom } from "../OpportunityHub";
+import { UnlockSheet } from "../../billing/PlansPage";
 import {
   hasBids, FREE_PICKS, isOpen, isMatch, visibleTo, assess, briefing, comingUp, shortTitle, DECISION_QUESTIONS, NO_BID_REASONS, verdict,
   bidTasks, howToSubmit, normaliseBid, STAGE_COLUMNS, packIndexHtml, daysTo, fmtDate, valueText,
@@ -21,7 +22,15 @@ const fg = (t) => (TONES[t] || TONES.muted)[0];
 const Tag = ({ tone = "plain", children }) => { const [c, b] = tone === "plain" ? [INK.body, ROLE.tagBg] : TONES[tone] || TONES.muted; return <span style={{ fontSize: 12, fontWeight: 600, color: c, background: b, borderRadius: RADIUS.pill, padding: "3px 10px", whiteSpace: "nowrap" }}>{children}</span>; };
 const Card = ({ children, style, ...rest }) => <section {...rest} style={{ ...ui.card, padding: 20, display: "grid", gap: 12, alignContent: "start", ...style }}>{children}</section>;
 const H2 = ({ children, aside }) => <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "baseline", flexWrap: "wrap" }}><h2 style={{ ...TYPE.h3, margin: 0, color: INK.ink }}>{children}</h2>{aside && <span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{aside}</span>}</div>;
-const Upsell = ({ children }) => <div style={{ ...ui.card, padding: "16px 20px", borderStyle: "dashed", borderColor: BRAND.heatheredGrey, boxShadow: "none", display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center", flexWrap: "wrap" }}><span style={{ ...TYPE.small, fontSize: 14, color: INK.body, maxWidth: 680 }}>{children}</span><a href="/billing/subscriptions" style={ui.primary}>See plans</a></div>;
+// Opens the shared unlock sheet (billing/PlansPage) so the SME can add BIG BIDS or switch plan and come straight back.
+function UnlockBids({ label = "Unlock BIG BIDS", style = ui.primary }) {
+  const [open, setOpen] = useState(false);
+  return <>
+    <button type="button" style={style} onClick={() => setOpen(true)}>{label}</button>
+    {open && <UnlockSheet moduleId="bids" title="See every tender that matches your business" line="You get every match, the bid or no-bid check, a bid workspace, the tender pack index and bid reminders. Exploring all open tenders stays free." back={window.location.pathname} onClose={() => setOpen(false)} />}
+  </>;
+}
+const Upsell = ({ children }) => <div style={{ ...ui.card, padding: "16px 20px", borderStyle: "dashed", borderColor: BRAND.heatheredGrey, boxShadow: "none", display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center", flexWrap: "wrap" }}><span style={{ ...TYPE.small, fontSize: 14, color: INK.body, maxWidth: 680 }}>{children}</span><UnlockBids /></div>;
 const daysLabel = (o) => { const d = daysTo(o.closing_datetime); return d == null ? "No closing date" : d === 0 ? "Closes today" : d < 0 ? "Closed" : `${d} day${d === 1 ? "" : "s"} left`; };
 const Lines = ({ a }) => (
   <div style={{ display: "grid", gap: 8, borderTop: `1px solid ${INK.line}`, paddingTop: 12 }}>
@@ -121,7 +130,7 @@ function ForYou({ ranked, sme, paid, mine, toggleSave, onOpen, goExplore, feedNo
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))", gap: 16 }}>
               {picks.map((a) => <TenderCard key={a.o.id} a={a} onOpen={() => onOpen(a.o.id)} canSave={paid} saved={mine.followed.includes(a.o.id)} toggleSave={() => toggleSave(a.o.id)} />)}
             </div>
-            {!paid && matches.length > FREE_PICKS && <Upsell><strong style={{ color: INK.ink }}>{matches.length - FREE_PICKS} more tenders match your business.</strong> Subscribe to BIG BIDS to see every match, get alerts before closing dates, and plan and track your bids. Exploring all open tenders stays free.</Upsell>}
+            {!paid && matches.length > FREE_PICKS && <Upsell><strong style={{ color: INK.ink }}>{matches.length - FREE_PICKS} more tenders match your business.</strong> Unlock BIG BIDS to see every match, get alerts before closing dates, and plan and track your bids. Exploring all open tenders stays free.</Upsell>}
           </div>
         </>
       )}
@@ -218,7 +227,7 @@ function TenderPage({ a, paid, mine, bid, toggleSave, onBack, backLabel, onDecid
           <button type="button" onClick={toggleSave} disabled={!paid} aria-pressed={following} style={{ ...ui.button, opacity: paid ? 1 : 0.5 }}>{following ? "Dates in My Calendar" : "Add dates to My Calendar"}</button>
           {(o.source_url || o.submission_url) && <a href={o.source_url || o.submission_url} target="_blank" rel="noopener noreferrer" style={ui.button}>View the original tender</a>}
         </div>
-        {!paid && <span style={{ ...TYPE.small, color: "#8A5300" }}>Bid decisions, calendar dates, alerts and My bids come with a BIG BIDS subscription. <a href="/billing/subscriptions">See plans</a></span>}
+        {!paid && <span style={{ ...TYPE.small, color: "#8A5300" }}>Bid decisions, calendar dates, alerts and My bids come with BIG BIDS. <UnlockBids label="Unlock BIG BIDS" style={{ ...ui.quiet, fontSize: 13 }} /></span>}
       </section>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>
         <div style={{ flex: "999 1 560px", minWidth: 0, display: "grid", gap: 20 }}>
@@ -400,7 +409,7 @@ function MyBids({ assessed, mine, bids, setBidFor, onOpen, onWork, paid }) {
         <div style={{ display: "grid", gap: 6 }}><h1 style={{ ...TYPE.h1, margin: 0, color: INK.ink }}>My bids</h1><p style={{ margin: 0 }}>Every bid, what happens next and who is on it.</p></div>
         <p style={{ margin: 0, ...TYPE.small, color: INK.muted }}>{decided ? `Won ${won} of ${decided} decided bid${decided === 1 ? "" : "s"}` : "Win rate appears once you record outcomes"}</p>
       </div>
-      {!paid ? <Upsell>My bids comes with a BIG BIDS subscription: plan each bid with tasks and owners, build the tender pack and track every outcome.</Upsell> : (
+      {!paid ? <Upsell>My bids comes with BIG BIDS: plan each bid with tasks and owners, build the tender pack and track every outcome.</Upsell> : (
         <>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 14 }}>
             {STAGE_COLUMNS.map(([k, name, hint]) => (
