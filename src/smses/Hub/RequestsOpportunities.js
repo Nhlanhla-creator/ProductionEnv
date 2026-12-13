@@ -25,6 +25,14 @@ import VenturesPage from "../../ventures/VenturesPage"
 
 const BROWN = "#5D4037"
 
+// The page gives one 24px gutter between the sidebar and everything on it. The lists and match tables inside
+// the tab panel were built to stand alone and each pad themselves differently (0, 14 or 22px), so their own side
+// padding is removed here.
+const GUTTER_CSS = `
+.big-tabpanel > * { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; margin-right: 0 !important; max-width: 100%; box-sizing: border-box; }
+.big-tabpanel { min-width: 0; }
+`
+
 function TabbedPage({ title, intro, tabs }) {
   const [params, setParams] = useSearchParams()
   const active = tabs.some((t) => t.id === params.get("tab")) ? params.get("tab") : tabs[0].id
@@ -36,7 +44,8 @@ function TabbedPage({ title, intro, tabs }) {
   }
   const tab = tabs.find((t) => t.id === active)
   return (
-    <div>
+    <div className="big-tabbed-page" style={{ padding: "20px 24px 32px", boxSizing: "border-box", maxWidth: "100%", minWidth: 0 }}>
+      <style>{GUTTER_CSS}</style>
       <div style={{ margin: "0 0 12px" }}>
         <h1 style={{ fontSize: 24, fontWeight: 800, color: "#3E2723", margin: 0 }}>{title}</h1>
         {intro && <p style={{ fontSize: 14, color: "#616161", margin: "4px 0 0" }}>{intro}</p>}
@@ -67,7 +76,7 @@ function TabbedPage({ title, intro, tabs }) {
           ))}
         </div>
       )}
-      <div role="tabpanel">{tab.render(pick)}</div>
+      <div role="tabpanel" className="big-tabpanel">{tab.render(pick)}</div>
     </div>
   )
 }

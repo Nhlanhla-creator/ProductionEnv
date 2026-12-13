@@ -101,7 +101,8 @@ const ShopToolsPage = () => {
   }, [])
 
   const getContentStyles = () => ({
-    padding: "0 1rem 0 0.5rem",
+    padding: "20px 24px 32px",
+    boxSizing: "border-box",
     fontFamily: "'Inter', 'Segoe UI', 'Roboto', sans-serif",
     background: colors.offWhite,
     minHeight: "100vh",
