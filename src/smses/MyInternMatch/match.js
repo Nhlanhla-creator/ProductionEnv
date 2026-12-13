@@ -1,14 +1,11 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
 import { onAuthStateChanged } from "firebase/auth"
 import { auth } from "../../firebaseConfig"
 import { InternDealflowPage } from "./intern-deal-flow-pipeline.js"
 import InternTabbedTables from "./intern-tabbed-tables"
 import styles from "./intern.module.css"
-import Upsell from "../../components/Upsell/Upsell" // Import the Upsell component
-import useSubscriptionPlan from "../../hooks/useSubscriptionPlan" // Import the subscription hook
 import { resolveApplicationScope } from "../../utils/application-scope"
 
 const onboardingSteps = [
@@ -55,9 +52,6 @@ export default function InternMatchesPage() {
   const [activeTab, setActiveTab] = useState("my-matches")
   
   // Use subscription hook
-  const { currentPlan, subscriptionLoading } = useSubscriptionPlan()
-  // console.log("Current subscription plan:", currentPlan)
-  const navigate = useNavigate() 
 
   // Initialize filters and stage filter state
   const [filters, setFilters] = useState({})
@@ -138,7 +132,7 @@ export default function InternMatchesPage() {
   })
 
   // Combined loading check
-  if (!authChecked || subscriptionLoading) {
+  if (!authChecked) {
     return (
       <div style={getContainerStyles()}>
         <div
@@ -151,38 +145,13 @@ export default function InternMatchesPage() {
             color: "#666",
           }}
         >
-          <p>{subscriptionLoading ? "Checking subscription..." : "Loading..."}</p>
+          <p>Loading...</p>
         </div>
       </div>
     )
   }
 
-  // Show Upsell for Basic plan users
-  if (currentPlan === "basic") {
-    return (
-      <Upsell
-        userType={"sme"}
-        title={"Intern Matching"}
-        subtitle={"Discover and connect with talented interns who align with your team's needs and goals."}
-        features={[
-          "Access to verified intern database",
-          "Intern performance analytics",
-          "Direct communication with candidates",
-          "Deal flow pipeline tracking",
-          "Advanced filtering by skills and availability"
-        ]}
-        variant={"center"}
-        expandedWidth={280}
-        collapsedWidth={80}
-        plans={["Standard", "Premium"]}
-        upgradeMessage={"Upgrade to Matchmaking or Growth Suite to access intern matching features including direct communication and performance analytics."}
-        primaryLabel={"View Available Plans"}
-        onPrimary={() => navigate("/billing/subscriptions")}
-      />
-    )
-  }
-
-  // For Standard and Premium plans, show the regular intern matches page
+  // Intern matching is free on every plan, so there is no upgrade screen here.
   return (
     <div style={getContainerStyles()} className={styles.pageContainer}>
       {/* Global styles for consistent headers and animations */}
