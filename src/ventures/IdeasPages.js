@@ -10,9 +10,11 @@ import Header from "../main_pages/Header";
 import Footer from "../main_pages/Footer";
 import { VENTURES } from "./ventures";
 import { GATES } from "./cases";
+import { BRAND, INK, STATUS, ACCENTS } from "../design/kit";
 import { ROUTES, SUPPORT, SUPPORT_MODE, COMP, PROPOSED_STAKE, compLabel, SECTORS, STAGE_OPTIONS, LIMITS, validate, newRef, newClaimCode, slugOf, EMPTY_DRAFT, useDraft, useIdeas, VISIBILITY, STATUS_LABEL, stamp } from "./ideas";
 
-const C = { ink: "#3E2723", body: "#5D4037", muted: "#8D6E63", line: "#D7CCC8", cream: "#F5F2F0", shale: "#4E342E", good: "#2E7D32", goodSoft: "#E8F5E9", warn: "#B26A00", warnSoft: "#FFF4E0", bad: "#B23B2E", badSoft: "#FBE9E7", plum: "#6A4C93", teal: "#00796B" };
+// Colours from the shared design kit (src/design/kit.js).
+const C = { ink: INK.ink, body: INK.body, muted: INK.muted, line: INK.line, cream: INK.warm, shale: BRAND.birch, good: STATUS.good, goodSoft: STATUS.goodSoft, warn: STATUS.warn, warnSoft: STATUS.warnSoft, bad: STATUS.bad, badSoft: STATUS.badSoft, plum: ACCENTS.violet, teal: ACCENTS.teal };
 const btn = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, border: `1px solid ${C.muted}`, background: "#fff", color: C.body, borderRadius: 8, padding: "8px 14px", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", textDecoration: "none" };
 const dark = { ...btn, background: C.shale, color: "#fff", borderColor: C.shale };
 const fld = { border: `1px solid ${C.line}`, borderRadius: 8, padding: "9px 10px", fontSize: 14, fontFamily: "inherit", background: "#fff", color: C.ink, width: "100%", boxSizing: "border-box" };
