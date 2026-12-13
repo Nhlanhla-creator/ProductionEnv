@@ -18,11 +18,14 @@ import {
   AlertCircle,
 } from "lucide-react"
 import emailjs from "@emailjs/browser"
+import { PAYMENTS_LIVE, PaymentsOffDialog } from "../../billing/payments"
 
 const GovernanceTab = () => {
   const [activeSubTab, setActiveSubTab] = useState("legal")
   const [selectedItems, setSelectedItems] = useState({})
   const [isPaymentLoading, setIsPaymentLoading] = useState(false)
+  // Paid checkout is off until real payments are connected (13 Dec 2026).
+  const [paymentsOff, setPaymentsOff] = useState(false)
   const [showCheckout, setShowCheckout] = useState(false)
   const [paymentProcessing, setPaymentProcessing] = useState(false)
 
@@ -838,6 +841,7 @@ const GovernanceTab = () => {
   }
 
   const processPurchase = async () => {
+    if (!PAYMENTS_LIVE) { setPaymentsOff(true); return }
     const auth = getAuth()
     const user = auth.currentUser
 
@@ -1021,6 +1025,7 @@ const GovernanceTab = () => {
 
   return (
     <div style={styles.container}>
+      {paymentsOff && <PaymentsOffDialog what="a BIG Score service" onClose={() => setPaymentsOff(false)} />}
       <div style={styles.header}>
         <h2 style={styles.title}>Boost Governance Score</h2>
         <p style={styles.subtitle}>Prove that your business has structure, leadership, and long-term thinking.</p>

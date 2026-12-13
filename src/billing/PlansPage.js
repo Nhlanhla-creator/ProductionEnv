@@ -11,6 +11,7 @@ import {
   PLANS, MODULES, SERVICES, COMPARE, TRIAL_MONTHS, annualOf, money, longDate, readAccount, hasModule, recommend, ladderNote, quote,
   startPlan, addModule, setDropping, setCancel, loadHistory, checkVoucher, redeemVoucher,
 } from "./billingLogic";
+import { PAYMENTS_LIVE, PaymentsOffNote } from "./payments";
 
 const card = { ...ui.card, padding: 22 };
 const h2 = { ...TYPE.h2, margin: 0, color: INK.ink };
@@ -102,6 +103,7 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
         <h1 style={{ ...TYPE.display, margin: 0, color: INK.ink }}>Pay for what moves your business.</h1>
         <p style={{ margin: 0, fontSize: 17 }}>Four plans and three modules you can add. Every paid plan starts with {TRIAL_MONTHS} months free, prices include VAT, and you see the full charge before you pay.</p>
       </div>
+      {!PAYMENTS_LIVE && <div style={{ maxWidth: 720 }}><PaymentsOffNote what="a paid plan" /></div>}
 
       {sponsored && <div style={{ ...card, background: STATUS.goodSoft, border: "none" }}><strong style={{ color: INK.ink }}>{acc.plan.label}, paid for by {acc.sponsor.name || "your voucher"}{acc.sponsor.until ? ` until ${longDate(acc.sponsor.until)}` : ""}.</strong> Everything in your plan is included, so there is nothing to buy. Before it ends, we will show you your options. Nothing renews without you choosing it.</div>}
       {scheduled && <div style={{ ...card, background: STATUS.warnSoft, border: "none", color: "#5C3A00" }}>You move to {scheduled.label} on {longDate(acc.raw.scheduledAt)}. Until then you keep everything in {acc.plan.label}.</div>}
@@ -283,7 +285,9 @@ function Review({ acc, cart, cycle, setCycle, onBack, onDone }) {
           </div>
         )}
         {err && <div role="alert" style={{ background: STATUS.badSoft, color: STATUS.bad, borderRadius: 8, padding: "10px 12px", fontSize: 14 }}>{err}</div>}
-        <button type="button" style={big} disabled={busy} onClick={pay}>{busy ? "Working..." : v?.ok ? "Use voucher" : q.trial ? "Start free trial" : `Pay ${money(q.today)}`}</button>
+        {PAYMENTS_LIVE || v?.ok
+          ? <button type="button" style={big} disabled={busy} onClick={pay}>{busy ? "Working..." : v?.ok ? "Use voucher" : q.trial ? "Start free trial" : `Pay ${money(q.today)}`}</button>
+          : <PaymentsOffNote what={q.title} />}
         <p style={{ margin: 0, ...TYPE.small, color: INK.muted }}>Cancel any time from BIG account. It stays on until the end of the period you paid for.</p>
       </div>
     </section>

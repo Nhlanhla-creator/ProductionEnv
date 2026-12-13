@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { PAYMENTS_LIVE, PaymentsOffNote } from "../billing/payments"
 
 const PeachPaymentsCheckout = ({ orderData, userId, onSuccess, onError, onCancel }) => {
   const [checkoutId, setCheckoutId] = useState(null)
@@ -184,4 +185,8 @@ const PeachPaymentsCheckout = ({ orderData, userId, onSuccess, onError, onCancel
   )
 }
 
-export default PeachPaymentsCheckout
+// Paid checkout is off until real payments are connected (13 Dec 2026): show the note instead of a payment form.
+function PeachPaymentsCheckoutGate(props) {
+  return PAYMENTS_LIVE ? <PeachPaymentsCheckout {...props} /> : <PaymentsOffNote what="a paid plan" />
+}
+export default PeachPaymentsCheckoutGate

@@ -1,6 +1,7 @@
 // actions.js
 import { doc, collection, getFirestore, addDoc, updateDoc, setDoc } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
+import { PAYMENTS_LIVE, PAYMENTS_OFF_LINE } from "../../billing/payments"
 
 const API_BASE_URL = process.env.REACT_APP_BACKEND_URL || "https://brown-ivory-website-h8srool38-big-league.vercel.app";
 
@@ -81,6 +82,7 @@ export const createPeachPaymentsCheckout = async (
   toolCategory = null,
   toolTier = null
 ) => {
+    if (!PAYMENTS_LIVE) throw new Error(PAYMENTS_OFF_LINE) // paid checkout off until real payments (13 Dec 2026)
   try {
     const auth = getAuth();
     const user = auth.currentUser;

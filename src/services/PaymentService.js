@@ -1,3 +1,4 @@
+import { PAYMENTS_LIVE, PAYMENTS_OFF_LINE } from "../billing/payments"
 // Frontend PaymentService.js
 // Save this as: src/services/PaymentService.js
 
@@ -47,6 +48,7 @@ class PaymentService {
 
   // Create subscription payment (cards only, with tokenization)
   async createSubscriptionPayment(subscriptionData) {
+    if (!PAYMENTS_LIVE) throw new Error(PAYMENTS_OFF_LINE) // paid checkout off until real payments (13 Dec 2026)
     try {
       console.log('🔄 Creating subscription payment with data:', subscriptionData);
 
@@ -134,6 +136,7 @@ class PaymentService {
 
   // Create one-time payment (all payment methods available)
   async createOneTimePayment(paymentData) {
+    if (!PAYMENTS_LIVE) throw new Error(PAYMENTS_OFF_LINE) // paid checkout off until real payments (13 Dec 2026)
     try {
       console.log('💳 Creating one-time payment with data:', paymentData);
 

@@ -5,11 +5,14 @@ import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { getAuth } from "firebase/auth"
 import { Check, ShoppingCart, Globe, Palette, Monitor, TrendingUp, Star, CreditCard, Upload, X, FileText, Image as ImageIcon, File, AlertCircle, Ticket, Users, Award } from "lucide-react"
 import emailjs from '@emailjs/browser'
+import { PAYMENTS_LIVE, PaymentsOffDialog } from "../../billing/payments"
 
 const LegitimacyTab = () => {
   const [activeSubTab, setActiveSubTab] = useState("digital")
   const [selectedItems, setSelectedItems] = useState({})
   const [isPaymentLoading, setIsPaymentLoading] = useState(false)
+  // Paid checkout is off until real payments are connected (13 Dec 2026).
+  const [paymentsOff, setPaymentsOff] = useState(false)
   const [showCheckout, setShowCheckout] = useState(false)
   const [paymentProcessing, setPaymentProcessing] = useState(false)
   const [eBusinessCardUsers, setEBusinessCardUsers] = useState(1)
@@ -807,6 +810,7 @@ const LegitimacyTab = () => {
   }
 
   const processPurchase = async () => {
+    if (!PAYMENTS_LIVE) { setPaymentsOff(true); return }
     const auth = getAuth()
     const user = auth.currentUser
 
@@ -981,6 +985,7 @@ const LegitimacyTab = () => {
 
   return (
     <div style={styles.container}>
+      {paymentsOff && <PaymentsOffDialog what="a BIG Score service" onClose={() => setPaymentsOff(false)} />}
       <div style={styles.header}>
         <h2 style={styles.title}>Boost Your Legitimacy Score</h2>
         <p style={styles.subtitle}>Look the part, get taken seriously.</p>

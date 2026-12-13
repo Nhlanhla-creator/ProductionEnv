@@ -6,6 +6,7 @@ import LegitimacyTab from "./legitimacy-tab"
 import FundabilityTab from "./fundability-tab"
 import GovernanceTab from "./governance-tab"
 import MyToolsPage from "./my-tools" // Import your existing MyToolsPage
+import { PAYMENTS_LIVE, PAYMENTS_OFF_LINE } from "../../billing/payments"
 
 const ShopToolsPage = () => {
   const [activeTab, setActiveTab] = useState(() => { const t = new URLSearchParams(window.location.search).get("tab"); return ["compliance", "legitimacy", "fundability", "governance"].includes(t) ? t : "compliance" })
@@ -457,6 +458,8 @@ const ShopToolsPage = () => {
   const publicKey = "pk_test_e99e9d341c8fa3182737cd26c5838dece90e3ed9"
 
   const initializePayment = async (config) => {
+    // Paid checkout is off until real payments are connected (13 Dec 2026). The tabs show this message inline.
+    if (!PAYMENTS_LIVE) throw new Error(PAYMENTS_OFF_LINE)
     if (!paystackLoaded || !window.PaystackPop) {
       throw new Error("Paystack not loaded")
     }

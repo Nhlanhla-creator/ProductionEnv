@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { v4 as uuidv4 } from "uuid";
+import { PAYMENTS_LIVE, PaymentsOffDialog } from "../../billing/payments";
 import { getAuth } from "firebase/auth";
 import { doc, setDoc, collection, getFirestore, addDoc, updateDoc, getDoc, query, where, getDocs } from "firebase/firestore";
 import BillingInfoInvestors from "./billing-info-advisor";
@@ -274,6 +275,8 @@ const InvestorsSubscriptions = () => {
   const publicKey = "pk_test_e99e9d341c8fa3182737cd26c5838dece90e3ed9";
   // Enhanced state for subscription management
   const [paystackLoaded, setPaystackLoaded] = useState(false);
+  // Paid checkout is off until real payments are connected (13 Dec 2026).
+  const [paymentsOff, setPaymentsOff] = useState(null);
   const [currentSubscription, setCurrentSubscription] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isExistingUser, setIsExistingUser] = useState(false);
@@ -633,6 +636,7 @@ const handleDowngradeToFree = async () => {
   }
 };
   const handleUpgradePayment = async () => {
+    if (!PAYMENTS_LIVE) { setShowPlanChangeConfirm(false); setPaymentsOff(`the ${plans[selectedPlan]?.name || "paid"} plan`); return; }
     if (!validate()) return;
 
     if (!paystackLoaded || !window.PaystackPop) {
@@ -779,6 +783,7 @@ const handleDowngradeToFree = async () => {
 
   const handlePay = async () => {
     const planPrice = plans[selectedPlan].price[billingCycle];
+    if (!PAYMENTS_LIVE && selectedPlan !== "basic") { setPaymentsOff(`the ${plans[selectedPlan].name} plan`); return; }
 
     if (selectedPlan === "basic") {
       try {
@@ -1149,6 +1154,7 @@ const handleDowngradeToFree = async () => {
 
   return (
     <div style={styles.container}>
+      {paymentsOff && <PaymentsOffDialog what={paymentsOff} onClose={() => setPaymentsOff(null)} />}
       {isExistingUser && currentSubscription ? (
         <>
           <FeatureComparisonTable />
