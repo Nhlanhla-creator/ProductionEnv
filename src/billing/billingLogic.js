@@ -1,0 +1,204 @@
+/**
+ * Plans, modules and services for SMEs (agreed 13 Dec 2026, see the "Plans and modules" design review).
+ *
+ * - Four plans. Prices include VAT. Annual = 10 x monthly (two months free).
+ * - Every paid plan starts with a 3-month free trial; modules have no trial.
+ * - Modules (BIG BIDS, funding matches, Marketing Studio) can be added from Verified upward.
+ * - Paying never verifies a business: the badge comes only from checked documents. So we never write is_verified here.
+ * - Match rank is never sold.
+ * - Services are the Improve BIG Score packs, sold to every plan including Start.
+ *
+ * TEMPORARY (backend round): plans and modules are written to users/{uid}.currentSubscription from the browser, as the
+ * old page did, and no money moves. Paid access must be switched on and checked on the server once Peach confirms
+ * payment. See the developer notes, "plan checkout never charges anyone".
+ */
+import { getAuth } from "firebase/auth";
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, query, where, getDocs } from "firebase/firestore";
+
+// Stored plan names stay as they are in Firestore; labels are what customers see.
+export const PLANS = [
+  { key: "free", stored: "Free", label: "Start", m: 0, for: "Try BIG at no cost.", items: ["BIG Score snapshot and improvement guidance", "Browse opportunities, 3 tender picks a month", "Intern matching", "Buy services any time"] },
+  { key: "verified", stored: "Verified", label: "Verified", m: 120, for: "Be a business buyers and funders can trust.", items: ["Live BIG Score", "Full document vault with expiry alerts", "Verification workflow: your badge shows once your documents pass", "Add any module"] },
+  { key: "standard", stored: "Standard", label: "Matchmaking", m: 450, for: "Find work, suppliers and partners.", items: ["All tender matches and the bid workspace", "Customer, supplier, advisor and talent matching", "Saved opportunities and calendar", "Events and support matching"] },
+  { key: "premium", stored: "Premium", label: "Growth Suite", m: 1200, for: "Run and grow the whole business.", items: ["Everything in Matchmaking", "MOS, digital twin and AI Analyst", "Funding Hub, advanced BIG BIDS and Marketing Studio", "Market Pulse and guided venture development"] },
+];
+export const annualOf = (p) => p.m * 10;
+export const TRIAL_MONTHS = 3;
+
+export const MODULES = [
+  { id: "bids", name: "BIG BIDS", m: 250, inclFrom: 2, incl: "Matchmaking and Growth Suite", what: "All your tender matches, the bid or no-bid check, a bid workspace and the tender pack index.", icon: "M4 4h12v12H4zM7 8h6M7 11h6M7 14h3", tint: "#E3F1F4", ink: "#1F5F6E", unlocked: ["All your tender matches are open", "Saved tenders now have a bid workspace", "Bid reminders go to your calendar when you start a bid"] },
+  { id: "funding", name: "Funding matches and deal room", m: 400, inclFrom: 3, incl: "Growth Suite", what: "Funders matched to your BIG Score, warm introductions and one deal room for every application.", icon: "M10 3v14M6 7c0-2 8-2 8 0s-8 2-8 4 8 2 8 0", tint: "#EEF3E6", ink: "#4E6B2E", unlocked: ["Your funder matches are open", "Applications are tracked in your deal room"] },
+  { id: "marketing", name: "Marketing Studio", m: 350, inclFrom: 3, incl: "Growth Suite", what: "Your marketing plan, content drafts, a calendar and video scripts, all based on your evidence.", icon: "M3 9l12-5v12L3 11zM6 11v4", tint: "#F3E9F1", ink: "#7A3E6E", unlocked: ["Marketing Studio is open in Growth tools", "Drafts and your calendar are saved as you go"] },
+];
+
+// The Improve BIG Score packs, with today's prices from the Growth tools tabs (legitimacy, governance, fundability).
+export const SERVICES = [
+  { area: "Legitimacy", name: "First Impressions", price: 5000, what: "Logo, brand board, business card, email signature, brochure and letterhead.", href: "/growth/improve-big-score?tab=legitimacy" },
+  { area: "Legitimacy", name: "Digital Presence", price: 6000, what: "A 5-page starter website, a LinkedIn company page and a leadership social kit.", href: "/growth/improve-big-score?tab=legitimacy" },
+  { area: "Capital appeal", name: "Financial Readiness Pack", price: 1500, what: "The financial records and statements funders ask for first.", href: "/growth/improve-big-score?tab=fundability" },
+  { area: "Governance", name: "Legal Boost", price: 450, what: "The core legal documents every business should have on file.", href: "/growth/improve-big-score?tab=governance" },
+];
+
+// Outcome comparison, below the plan cards.
+export const COMPARE = [
+  ["Credibility", "BIG Score snapshot", "Live BIG Score, vault, verification workflow", "Same as Verified", "Same, with funder-ready report"],
+  ["Customers", "3 tender picks a month", "3 picks, or add BIG BIDS", "All tenders, customer and supplier matching", "Advanced BIG BIDS with bid help"],
+  ["Capital", "Browse funding", "Add funding matches", "Add funding matches", "Funding Hub and deal room"],
+  ["Ventures", "Browse and apply", "Browse and apply", "Browse and apply", "Guided venture development"],
+  ["Marketing", "Not included", "Add Marketing Studio", "Add Marketing Studio", "Marketing Studio"],
+  ["Performance", "Not included", "Not included", "Not included", "MOS, digital twin, AI Analyst, Market Pulse"],
+  ["Talent", "Intern matching, free", "Intern matching, free", "Talent and intern matching", "Talent and intern matching"],
+];
+
+export const money = (n) => "R" + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+export const longDate = (d) => new Date(d).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" });
+export const addMonths = (d, n) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; };
+
+export const planIndex = (stored) => Math.max(0, PLANS.findIndex((p) => p.stored === stored));
+const ACTIVE = ["success", "active", "trial", "trialing"];
+
+/** Read what the SME has: plan, modules, trial and sponsor details. */
+export function readAccount(userDoc = {}) {
+  const s = userDoc.currentSubscription || {};
+  const live = !s.status || ACTIVE.includes(String(s.status).toLowerCase());
+  const idx = live ? planIndex(s.plan) : 0;
+  const voucherLive = s.source === "voucher" && (!s.voucherExpiresAt || new Date(s.voucherExpiresAt) > new Date());
+  return {
+    idx, plan: PLANS[idx], cycle: s.cycle === "annually" ? "annually" : "monthly",
+    modules: Array.isArray(s.modules) ? s.modules : [],
+    droppingModules: Array.isArray(s.droppingModules) ? s.droppingModules : [],
+    trialEnd: s.isTrialPeriod && s.trialEndDate && new Date(s.trialEndDate) > new Date() ? s.trialEndDate : null,
+    renewal: s.renewalDate || s.trialEndDate || null,
+    cancelling: !!s.cancelAtPeriodEnd,
+    sponsor: voucherLive ? { until: s.voucherExpiresAt, name: s.sponsorName || null } : null,
+    raw: s,
+  };
+}
+
+export const hasModule = (acc, id) => {
+  const m = MODULES.find((x) => x.id === id);
+  return !!m && (acc.idx >= m.inclFrom || acc.modules.includes(id));
+};
+
+/** A plan recommendation, only when we can give a reason from what the SME has done. */
+export function recommend(acc, mine = {}) {
+  if (acc.sponsor || acc.idx >= 2) return null;
+  const saved = (mine.saved || []).length;
+  const bids = Object.keys(mine.bids || {}).length;
+  if (!saved && !bids) return null;
+  const did = [saved && `saved ${saved} tender${saved === 1 ? "" : "s"}`, bids && `started ${bids} bid${bids === 1 ? "" : "s"}`].filter(Boolean).join(" and ");
+  return { plan: PLANS[2], reason: `You have ${did}. Matchmaking shows every tender that matches your business and adds customer, supplier and advisor matching.` };
+}
+
+/** If the SME's plan and modules cost as much as the next plan up, say so. */
+export function ladderNote(acc) {
+  const next = PLANS[acc.idx + 1];
+  if (!next || acc.idx === 0) return "";
+  const extra = MODULES.filter((m) => acc.modules.includes(m.id) && acc.idx < m.inclFrom).reduce((a, m) => a + m.m, 0);
+  const total = acc.plan.m + extra;
+  return extra && total >= next.m ? `Your plan and modules come to ${money(total)} a month. ${next.label} costs ${money(next.m)} and includes more.` : "";
+}
+
+/** What review and pay shows for a cart: a plan change or a module. */
+export function quote(acc, cart, cycle, now = new Date()) {
+  const annual = cycle === "annually";
+  if (cart.kind === "plan") {
+    const p = PLANS[cart.idx];
+    const amount = annual ? annualOf(p) : p.m;
+    // A first paid plan starts a free trial; moving up during a trial keeps the same trial end date.
+    const newTrial = p.m > 0 && acc.idx === 0 && !acc.raw.trialStartDate;
+    const trial = newTrial || (p.m > 0 && !!acc.trialEnd);
+    const first = newTrial ? addMonths(now, TRIAL_MONTHS) : trial ? new Date(acc.trialEnd) : now;
+    return { title: `${p.label} plan`, amount, today: trial ? 0 : amount, trial, firstCharge: first, renews: trial ? first : addMonths(now, annual ? 12 : 1),
+      what: newTrial ? `Replaces your ${acc.plan.label} plan from today. Your first ${TRIAL_MONTHS} months are free, and we remind you 7 days before the first charge.`
+        : trial ? `Replaces your ${acc.plan.label} plan from today. Your free trial carries on until ${longDate(first)}.` : `Replaces your ${acc.plan.label} plan from today.` };
+  }
+  const m = MODULES.find((x) => x.id === cart.id);
+  const amount = annual ? m.m * 10 : m.m;
+  return { title: `${m.name} module`, amount, today: amount, trial: false, firstCharge: now, renews: addMonths(now, annual ? 12 : 1), what: `Added to your ${acc.plan.label} plan from today. Modules have no free trial.` };
+}
+
+// ---------- Writes (TEMPORARY, see the note at the top) ----------
+const db = () => getFirestore();
+const me = () => getAuth().currentUser;
+const nowIso = () => new Date().toISOString();
+
+async function record(entry) {
+  const u = me();
+  await addDoc(collection(db(), "subscriptions"), { userId: u.uid, userEmail: u.email || null, userType: "smse", createdAt: nowIso(), status: "Success", frontendOnly: true, ...entry });
+}
+
+export async function startPlan(acc, idx, cycle) {
+  const u = me(); if (!u) throw new Error("Sign in first.");
+  const p = PLANS[idx];
+  const q = quote(acc, { kind: "plan", idx }, cycle);
+  const sub = { plan: p.stored, status: q.trial ? "trial" : "Success", userType: "smse", cycle, amount: q.today, originalAmount: q.amount,
+    isTrialPeriod: q.trial, trialStartDate: q.trial ? (acc.raw.trialStartDate || nowIso()) : (acc.raw.trialStartDate || null), trialEndDate: q.trial ? q.firstCharge.toISOString() : null,
+    scheduledPlan: null, scheduledAt: null,
+    renewalDate: q.renews.toISOString(), autoRenew: true, cancelAtPeriodEnd: false, source: "plans_page", lastUpdated: nowIso(),
+    scoreState: { score_status: idx === 0 ? "snapshot" : "active" } };
+  await setDoc(doc(db(), "users", u.uid), { currentSubscription: sub }, { merge: true });
+  await record({ kind: "plan", plan: p.stored, cycle, amount: q.today, originalAmount: q.amount, isTrialPeriod: q.trial });
+}
+
+export async function addModule(acc, id, cycle) {
+  const u = me(); if (!u) throw new Error("Sign in first.");
+  const q = quote(acc, { kind: "module", id }, cycle);
+  const modules = [...new Set([...acc.modules, id])];
+  const droppingModules = acc.droppingModules.filter((x) => x !== id);
+  await setDoc(doc(db(), "users", u.uid), { currentSubscription: { modules, droppingModules, lastUpdated: nowIso() } }, { merge: true });
+  await record({ kind: "module", type: "addon", module: id, cycle, amount: q.today });
+}
+
+export async function setDropping(acc, id, dropping) {
+  const u = me(); if (!u) throw new Error("Sign in first.");
+  const droppingModules = dropping ? [...new Set([...acc.droppingModules, id])] : acc.droppingModules.filter((x) => x !== id);
+  await setDoc(doc(db(), "users", u.uid), { currentSubscription: { droppingModules, lastUpdated: nowIso() } }, { merge: true });
+}
+
+export async function setCancel(cancel) {
+  const u = me(); if (!u) throw new Error("Sign in first.");
+  await setDoc(doc(db(), "users", u.uid), { currentSubscription: { cancelAtPeriodEnd: !!cancel, autoRenew: !cancel, lastUpdated: nowIso() } }, { merge: true });
+}
+
+/** Account history: plan records and Improve BIG Score service orders, newest first. */
+export async function loadHistory(uid) {
+  const [subs, orders] = await Promise.all([
+    getDocs(query(collection(db(), "subscriptions"), where("userId", "==", uid))).catch(() => null),
+    getDocs(query(collection(db(), "growthToolsPurchases"), where("userId", "==", uid))).catch(() => null),
+  ]);
+  const rows = [];
+  subs?.forEach((d) => { const x = d.data(); rows.push({ id: d.id, at: x.createdAt, what: x.module ? `${MODULES.find((m) => m.id === x.module)?.name || x.module} module` : `${PLANS.find((p) => p.stored === x.plan)?.label || x.plan || "Plan"} plan${x.isTrialPeriod ? ", free trial" : ""}${x.source === "voucher" ? ", voucher" : ""}`, amount: x.amount || 0, status: x.isTrialPeriod ? "Trial started" : "Recorded" }); });
+  orders?.forEach((d) => { const x = d.data(); rows.push({ id: d.id, at: x.createdAt || x.purchaseDate, what: `${x.packageName || "Service order"}, service`, amount: x.totalAmount || 0, status: x.status ? String(x.status).replace(/^\w/, (c) => c.toUpperCase()) : "Ordered" }); });
+  return rows.filter((r) => r.at).sort((a, b) => new Date(b.at) - new Date(a.at));
+}
+
+// ---------- Vouchers (same rules as the old page; the redemption keeps any modules) ----------
+export async function checkVoucher(code) {
+  const u = me(); if (!u) return { ok: false, msg: "Sign in to use a voucher." };
+  const c = code.trim().toUpperCase(); if (!c) return { ok: false, msg: "Enter a voucher code." };
+  const snap = await getDocs(query(collection(db(), "vouchers"), where("voucherCodes", "array-contains", c)));
+  if (snap.empty) return { ok: false, msg: "We don't recognise that code. Check it and try again." };
+  const d = snap.docs[0]; const v = d.data();
+  if (v.expiresAt && new Date(v.expiresAt) < new Date()) return { ok: false, msg: `This voucher expired on ${longDate(v.expiresAt)}. Ask whoever gave it to you for a new one.` };
+  if (v.status !== "active") return { ok: false, msg: "This voucher is no longer active." };
+  if ((v.remainingSeats || 0) <= 0) return { ok: false, msg: "Every place on this voucher has been used." };
+  if ((v.redeemedSeats || []).some((s) => s.userId === u.uid)) return { ok: false, msg: "You have already used this voucher." };
+  if ((v.redeemedSeats || []).some((s) => s.code === c)) return { ok: false, msg: "This code has already been used." };
+  const idx = PLANS.findIndex((p) => p.stored === (v.planName || "Premium"));
+  if (idx < 0) return { ok: false, msg: "This voucher is for a plan we no longer offer. Contact support." };
+  return { ok: true, id: d.id, code: c, idx, expiresAt: v.expiresAt || null, msg: `Valid: ${PLANS[idx].label}${v.expiresAt ? ` until ${longDate(v.expiresAt)}` : ""}, paid for by the voucher.` };
+}
+
+export async function redeemVoucher(v) {
+  const u = me(); if (!u) throw new Error("Sign in first.");
+  const ref = doc(db(), "vouchers", v.id);
+  const snap = await getDoc(ref);
+  const data = snap.data() || {};
+  if ((data.remainingSeats || 0) <= 0) throw new Error("Every place on this voucher has been used.");
+  const p = PLANS[v.idx];
+  await addDoc(collection(db(), "voucherRedemptions"), { voucherId: v.id, voucherCode: v.code, userId: u.uid, userEmail: u.email, planName: p.stored, redeemedAt: nowIso() });
+  await updateDoc(ref, { remainingSeats: data.remainingSeats - 1, redeemedSeats: [...(data.redeemedSeats || []), { userId: u.uid, userEmail: u.email, code: v.code, redeemedAt: nowIso() }], updatedAt: nowIso() });
+  await setDoc(doc(db(), "users", u.uid), { currentSubscription: { plan: p.stored, status: "Success", userType: "smse", amount: 0, cycle: "monthly", source: "voucher", voucherId: v.id, voucherCode: v.code, voucherExpiresAt: v.expiresAt, isTrialPeriod: false, autoRenew: false, cancelAtPeriodEnd: false, lastUpdated: nowIso(), scoreState: { score_status: "active" } } }, { merge: true });
+  await record({ kind: "plan", plan: p.stored, cycle: "monthly", amount: 0, source: "voucher", voucherId: v.id, voucherCode: v.code, voucherExpiresAt: v.expiresAt });
+}

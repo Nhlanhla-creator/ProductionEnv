@@ -165,9 +165,9 @@ export const smsePlans = {
       "Verification Status": "Verified & Active",
       "Document Vault": "Full vault + alerts",
       "Compliance Alerts": true,
-      "Profile Visibility": "Enhanced profile + tagging",
-      "SME Discovery (Visible to others)": "Priority",
-      "SME-to-SME Matching": "Priority access",
+      "Profile Visibility": "Full profile + tagging",
+      "SME Discovery (Visible to others)": true,
+      "SME-to-SME Matching": "Full access",
       "Advisor Matching": "Basic access",
       "Intern Matching": "Included",
       "Marketplace Tools (Growth Suite)": "Selected tools included",
@@ -192,11 +192,11 @@ export const smsePlans = {
       "Verification Status": "Verified & Active",
       "Document Vault": "Full vault + compliance reporting",
       "Compliance Alerts": "Advanced alerts + reporting",
-      "Profile Visibility": "Premium placement (top of directory)",
-      "SME Discovery (Visible to others)": "Premium",
+      "Profile Visibility": "Full profile + tagging",
+      "SME Discovery (Visible to others)": true,
       "SME-to-SME Matching": "Dedicated deal facilitation support",
       "Advisor Matching": "Priority + placement support",
-      "Intern Matching": "Fast-track + curated intern teams",
+      "Intern Matching": "Included",
       "Marketplace Tools (Growth Suite)": "Full toolkit access",
       "Funder Access": "Direct matching + warm intros",
       "Deal Room & Applications": "Multi-funder applications + tracking",
@@ -204,7 +204,7 @@ export const smsePlans = {
       "BIG Score Updates": "Included",
       "Support": "Dedicated support + check-ins",
     },
-    highlights: ["Everything in Standard", "Funder access", "Deal room", "Full Growth Suite", "Priority placement"],
+    highlights: ["Everything in Standard", "Funder access", "Deal room", "Full Growth Suite"],
     requiresVerified: true,
     scoreState: { score_status: "active", is_verified: true },
   },
@@ -524,36 +524,9 @@ export const investorAddOns = [
   },
 ];
 
-export const smseAddOns = [
-  {
-    id: "api-access",
-    name: "API Access to BIG Score engine",
-    price: "From R1,500/month",
-    amount: 1500,
-    description: "Integrate BIG Score directly into your systems with our comprehensive API access.",
-  },
-  {
-    id: "branded-portfolio",
-    name: "Branded SME Portfolio Pages",
-    price: "R2,000 setup + R500/month",
-    amount: 2500,
-    description: "Custom branded pages for your SME portfolio with your company's branding and styling.",
-  },
-  {
-    id: "cobranded-calls",
-    name: "Co-branded Calls for Applications",
-    price: "R5,000 per campaign",
-    amount: 5000,
-    description: "Joint marketing campaigns for funding opportunities with co-branded materials and outreach.",
-  },
-  {
-    id: "funder-benchmarks",
-    name: "Funder-specific BIG Score benchmarks",
-    price: "R3,500 per report",
-    amount: 3500,
-    description: "Customized scoring benchmarks tailored to specific funder requirements and criteria.",
-  },
-];
+// SME add-ons used to be copies of the investor add-ons (API access, co-branded calls...), which SMEs cannot use.
+// SME modules now live in src/billing/billingLogic.js (MODULES). Agreed 13 Dec 2026.
+export const smseAddOns = [];
 
 // ============================================================
 // CMF PLANS (Capital & Market Facilitator)
