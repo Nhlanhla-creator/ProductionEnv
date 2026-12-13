@@ -18,9 +18,9 @@ import SMSEAdvisorMatchesPage from "../MyAdvisorMatches/advisor-matches"
 import InternMatchesPage from "../MyInternMatch/match"
 import FundingMatchesPage from "../MyFunderMatches/funders-matches"
 import CustomerMatchesPage from "../MyCustomerMatches/customer-matches"
-import OpportunityMatchesPage from "../MyOpportunityMatches/opportunity-matches"
 import SupportProgramMatchesPage from "../MyAccelatorMatches/accelearator-matches"
 import OpportunityHub from "../../opportunities/OpportunityHub"
+import BidsPage from "../../opportunities/bids/BidsPage"
 import VenturesPage from "../../ventures/VenturesPage"
 
 const BROWN = "#5D4037"
@@ -133,15 +133,12 @@ export function OpportunityCustomers() {
 }
 
 export function OpportunityTenders() {
+  // BIG BIDS has its own headings and navigation (For you, Explore, My bids), so it sits in the page gutter
+  // without the shared title and tabs. The old eTenders search tab is folded into Explore (agreed 13 Dec 2026).
   return (
-    <TabbedPage
-      title="Tenders"
-      intro="Public and private tenders that fit what you do, with their closing dates."
-      tabs={[
-        { id: "tenders", label: "BIG BIDS: matched tenders", render: () => <OpportunityHub types={["tender"]} liveFeed intro="Government, SOE and corporate tenders, including tenders posted by corporates on BIG. Each one shows how well it fits you and whether you hold its returnables." /> },
-        { id: "search", label: "eTenders search", render: () => <OpportunityMatchesPage /> },
-      ]}
-    />
+    <div className="big-tabbed-page" style={{ padding: "20px 24px 32px", boxSizing: "border-box", maxWidth: "100%", minWidth: 0 }}>
+      <BidsPage />
+    </div>
   )
 }
 
