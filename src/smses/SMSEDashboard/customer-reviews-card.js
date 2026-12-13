@@ -129,10 +129,10 @@ export function CustomerReviewsCard({ styles }) {
       {/* Card Container */}
       <div
         style={{
-          background: "linear-gradient(135deg, #ffffff 0%, #faf8f6 100%)",
+          background: "linear-gradient(135deg, #ffffff 0%, #F6F5F2 100%)",
           borderRadius: "20px",
-          boxShadow: "0 8px 32px rgba(141, 110, 99, 0.15)",
-          border: "1px solid #e8ddd6",
+          boxShadow: "0 8px 32px rgba(107, 107, 107, 0.15)",
+          border: "1px solid #E4E4E4",
           overflow: "hidden",
           position: "relative",
         }}
@@ -140,7 +140,7 @@ export function CustomerReviewsCard({ styles }) {
         {/* Header */}
         <div
           style={{
-            background: "linear-gradient(135deg, #8d6e63 0%, #6d4c41 100%)",
+            background: "linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)",
             padding: "24px 30px 20px 30px",
             color: "white",
             position: "relative",
@@ -191,7 +191,7 @@ export function CustomerReviewsCard({ styles }) {
               justifyContent: "space-around",
               marginBottom: "24px",
               padding: "16px",
-              backgroundColor: "#faf8f6",
+              backgroundColor: "#F6F5F2",
               borderRadius: "12px",
               border: "1px solid #f0ede9",
             }}
@@ -208,7 +208,7 @@ export function CustomerReviewsCard({ styles }) {
                 style={{
                   fontSize: "28px",
                   fontWeight: "800",
-                  color: "#5d4037",
+                  color: "#372C27",
                   lineHeight: 1,
                 }}
               >
@@ -217,7 +217,7 @@ export function CustomerReviewsCard({ styles }) {
               <span
                 style={{
                   fontSize: "12px",
-                  color: "#8d6e63",
+                  color: "#6B6B6B",
                   fontWeight: "600",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
@@ -233,7 +233,7 @@ export function CustomerReviewsCard({ styles }) {
               style={{
                 width: "1px",
                 height: "40px",
-                backgroundColor: "#e8ddd6",
+                backgroundColor: "#E4E4E4",
               }}
             />
 
@@ -256,8 +256,8 @@ export function CustomerReviewsCard({ styles }) {
                   <Star
                     key={i}
                     size={16}
-                    fill={i < roundedAverage ? "#FFD700" : "#e8ddd6"}
-                    color={i < roundedAverage ? "#FFD700" : "#e8ddd6"}
+                    fill={i < roundedAverage ? "#FFD700" : "#E4E4E4"}
+                    color={i < roundedAverage ? "#FFD700" : "#E4E4E4"}
                     style={{ marginLeft: i > 0 ? "2px" : 0 }}
                   />
                 ))}
@@ -307,7 +307,7 @@ export function CustomerReviewsCard({ styles }) {
               width: "100%",
               padding: "12px 16px",
               borderRadius: "10px",
-              background: "linear-gradient(135deg, #5d4037 0%, #4a2c20 100%)",
+              background: "linear-gradient(135deg, #372C27 0%, #4a2c20 100%)",
               color: "white",
               marginTop: "25px",
               border: "none",
@@ -457,8 +457,8 @@ export function CustomerReviewsCard({ styles }) {
                         <Star
                           key={i}
                           size={16}
-                          fill={i < review.rating ? "#FFD700" : "#e8ddd6"}
-                          color={i < review.rating ? "#FFD700" : "#e8ddd6"}
+                          fill={i < review.rating ? "#FFD700" : "#E4E4E4"}
+                          color={i < review.rating ? "#FFD700" : "#E4E4E4"}
                         />
                       ))}
                     </div>
@@ -553,8 +553,8 @@ export function CustomerReviewsCard({ styles }) {
                     <Star
                       key={i}
                       size={18}
-                      fill={i < selectedReview.rating ? "#FFD700" : "#e8ddd6"}
-                      color={i < selectedReview.rating ? "#FFD700" : "#e8ddd6"}
+                      fill={i < selectedReview.rating ? "#FFD700" : "#E4E4E4"}
+                      color={i < selectedReview.rating ? "#FFD700" : "#E4E4E4"}
                       style={{ marginLeft: "3px" }}
                     />
                   ))}

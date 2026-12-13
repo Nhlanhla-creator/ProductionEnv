@@ -1,162 +1,87 @@
+/**
+ * Universal Profile → Instructions. Visual-first (13 Dec 2026): four pictures say what the profile is for, the
+ * funding pipeline is drawn as stages, and the terms and privacy notes sit in expandable panels with their full text.
+ */
+import React from "react"
+import { INK, STATUS, BRAND, TYPE, FONT, RADIUS } from "../../design/kit"
+import { Scene, tint, KIND_COLOUR } from "../../opportunities/visuals"
 
+const COPY = {
+  sme: {
+    title: "Your business profile",
+    line: "Fill it in once. It powers your BIG Score, your matches, tenders, funding and everything BIG writes for you.",
+    cards: [
+      ["document", "Fill it in once", "Save as you go and come back any time. Fields with * are required."],
+      ["handshake", "Get matched", "Customers, tenders, funders and programmes are matched to what you write here."],
+      ["growth", "Grow your BIG Score", "Each complete section and checked document lifts your score."],
+      ["ppe", "Checked and private", "We verify what you tell us, and share it only with your consent."],
+    ],
+    pipeline: [["Primary matches", "Funders who fit you at 80% or higher"], ["Applications", "Ones you have applied to"], ["Under review", "Being assessed by funders"], ["Deals initiated", "Funders who responded"], ["Deals closed", "Funding agreed"], ["Withdrawn or declined", "Closed either way"]],
+    terms: ["Providing accurate and truthful information", "Keeping your profile information up to date", "Allowing us to verify the information provided", "Accepting that incomplete or false information may result in profile rejection", "Understanding that profile approval is subject to verification"],
+    privacy: ["Your data is stored securely and protected with industry-standard measures", "We only share your information with third parties with your explicit consent", "You can request access to, correction of, or deletion of your data at any time", "We retain your information only as long as necessary for the purposes described", "We comply with all applicable data protection regulations"],
+  },
+  ngo: {
+    title: "Your organisation's profile",
+    line: "Fill it in once. It powers your matches with grantmakers, CSI sponsors and partners, and shows your impact.",
+    cards: [
+      ["document", "Fill it in once", "Mission, beneficiaries, governance and programmes. Save as you go."],
+      ["handshake", "Get matched", "Grantmakers, CSI sponsors and foundations are matched to your mandate."],
+      ["growth", "Show your impact", "Programme outcomes and track record make you grant-ready."],
+      ["ppe", "Checked and private", "NPO, PBO and governance documents are verified, and shared only with consent."],
+    ],
+    pipeline: [["Primary matches", "Funders whose mandate fits at 80% or higher"], ["Proposals", "Applications you have submitted"], ["Due diligence", "Being reviewed by a committee"], ["Partnerships initiated", "Funders who reached out"], ["Grants awarded", "Funding agreed"], ["Withdrawn or unsuccessful", "Closed either way"]],
+    terms: ["Providing accurate, truthful information regarding your organisation's governance and activities", "Keeping your profile and compliance records up to date", "Allowing verification of public benefit registrations and submitted certificates", "Accepting that false representations may result in profile disqualification", "Understanding that profile approval and badge issuance are subject to due diligence"],
+    privacy: ["Data is encrypted and stored securely using enterprise-grade cloud protection", "Detailed financial statements and confidential donor lists are only accessible to verified partners with your consent", "You can manage sharing permissions or update data anytime", "We comply with POPIA, GDPR, and relevant data protection legislation"],
+  },
+}
+
+const PIPE_COLOURS = ["#2A8077", "#2F7A8C", "#5E5A8C", "#B0683A", "#2E7D5B", "#6B6B6B"]
+
+function Fold({ title, items }) {
+  return (
+    <details style={{ border: `1px solid ${INK.line}`, borderRadius: RADIUS.card, background: "#FFFFFF", padding: "12px 16px" }}>
+      <summary style={{ cursor: "pointer", fontWeight: 600, color: INK.ink }}>{title}</summary>
+      <ul style={{ margin: "10px 0 0", paddingLeft: 18, display: "grid", gap: 4, ...TYPE.small, fontSize: 14 }}>{items.map((t) => <li key={t}>{t}</li>)}</ul>
+    </details>
+  )
+}
 
 export default function Instructions({ isNGO = false }) {
-  if (isNGO) {
-    return (
-      <div className="max-w-5xl mx-left">
-        <h2 className="text-2xl font-bold text-brown-800 mb-6">NGO / Non-Profit Universal Profile Instructions</h2>
-
-        <div className="bg-brown-50 p-6 rounded-lg mb-8">
-          <h3 className="text-lg font-semibold text-brown-700 mb-4">How to complete your Non-Profit profile</h3>
-          <ul className="list-disc pl-5 space-y-2 text-brown-700">
-            <li>Complete all required fields marked with an asterisk (*)</li>
-            <li>Capture your organisation's mission, target beneficiaries, and operating model accurately</li>
-            <li>Ensure non-profit governance details (Governing Body, Trustees / Directors) and public benefit status (NPO, PBO Section 18A) are up to date</li>
-            <li>Document your community programmes, delivery methods, and historic impact track record</li>
-            <li>Upload foundational constitutional documents (Constitution, Trust Deed, or MOI) and compliance certificates</li>
-            <li>You can save your progress and return at any time before final submission</li>
-          </ul>
-        </div>
-
-        <div className="bg-brown-50 p-6 rounded-lg mb-8">
-          <h3 className="text-lg font-semibold text-brown-700 mb-4">Purpose of data collection</h3>
-          <p className="text-brown-700 mb-4">The information collected in this Universal Profile will be used to:</p>
-          <ul className="list-disc pl-5 space-y-2 text-brown-700">
-            <li>Create your comprehensive non-profit and social impact profile</li>
-            <li>Match your organisation with grantmakers, CSI sponsors, philanthropic foundations, and corporate partners</li>
-            <li>Verify public benefit compliance, governance standing, and tax-exemption status</li>
-            <li>Highlight grant-readiness and showcase programme outcomes to funders</li>
-            <li>Generate tailored capacity-building recommendations and reporting tools</li>
-          </ul>
-        </div>
-
-        <div className="bg-brown-50 p-6 rounded-lg mb-8">
-          <h3 className="text-lg font-semibold text-brown-700 mb-4">Understanding your funding & partnership pipeline</h3>
-          <p className="text-brown-700 mb-4">
-            Your funding pipeline tracks the progress of your engagement with donors, grantmakers, and CSI partners. As you interact with matches and submit applications, your opportunities move through various stages:
-          </p>
-          <ul className="list-disc pl-5 space-y-2 text-brown-700">
-            <li><strong>Primary Matches:</strong> Donors and grantmakers whose mandate aligns with your profile at 80% or higher.</li>
-            <li><strong>Applications & Proposals:</strong> Funding proposals or grant applications you have submitted.</li>
-            <li><strong>Under Due Diligence / Review:</strong> Proposals currently undergoing donor committee or due diligence evaluation.</li>
-            <li><strong>Partnerships Initiated:</strong> Funders who have reached out with interest, requests for site visits, or collaboration terms.</li>
-            <li><strong>Grants / Deals Awarded:</strong> Finalized grant agreements and funded partnerships.</li>
-            <li><strong>Withdrawn / Unsuccessful:</strong> Opportunities either withdrawn by your organisation or declined by the funder.</li>
-          </ul>
-          <p className="text-brown-700 mt-4">
-            You can monitor all your grant pipeline activity in real time on your dashboard.
-          </p>
-        </div>
-
-        <div className="bg-brown-50 p-6 rounded-lg mb-8">
-          <h3 className="text-lg font-semibold text-brown-700 mb-4">Terms & conditions</h3>
-          <p className="text-brown-700 mb-4">
-            By completing this profile, you agree to our platform's terms and conditions, including:
-          </p>
-          <ul className="list-disc pl-5 space-y-2 text-brown-700">
-            <li>Providing accurate, truthful information regarding your organisation's governance and activities</li>
-            <li>Keeping your profile and compliance records up to date</li>
-            <li>Allowing verification of public benefit registrations and submitted certificates</li>
-            <li>Accepting that false representations may result in profile disqualification</li>
-            <li>Understanding that profile approval and badge issuance are subject to due diligence</li>
-          </ul>
-        </div>
-
-        <div className="bg-brown-50 p-6 rounded-lg">
-          <h3 className="text-lg font-semibold text-brown-700 mb-4">Privacy & transparency disclaimer</h3>
-          <p className="text-brown-700 mb-4">We protect your organisation's sensitive information:</p>
-          <ul className="list-disc pl-5 space-y-2 text-brown-700">
-            <li>Data is encrypted and stored securely using enterprise-grade cloud protection</li>
-            <li>Detailed financial statements and confidential donor lists are only accessible to verified partners with your consent</li>
-            <li>You can manage sharing permissions or update data anytime</li>
-            <li>We comply with POPIA, GDPR, and relevant data protection legislation</li>
-          </ul>
-        </div>
-
-        <div className="mt-8 text-center">
-          <p className="text-brown-600 italic">
-            Please proceed to the next section to begin completing your Universal Profile.
-          </p>
-        </div>
-      </div>
-    )
-  }
-
+  const c = isNGO ? COPY.ngo : COPY.sme
   return (
-    <div className="max-w-5xl mx-left">
-      <h2 className="text-2xl font-bold text-brown-800 mb-6">Instructions</h2>
-
-      <div className="bg-brown-50 p-6 rounded-lg mb-8">
-        <h3 className="text-lg font-semibold text-brown-700 mb-4">How to complete the form</h3>
-        <ul className="list-disc pl-5 space-y-2 text-brown-700">
-          <li>Complete all required fields marked with an asterisk (*)</li>
-          <li>Navigate through sections using the tracker at the top</li>
-          <li>You can save your progress and return later</li>
-          <li>Upload all required documents in the specified formats</li>
-          <li>Review your information before final submission</li>
-          <li>Click on each section in the tracker to view specific instructions</li>
-        </ul>
+    <div style={{ display: "grid", gap: 24, fontFamily: FONT.body, color: INK.body }}>
+      <div style={{ display: "grid", gap: 6 }}>
+        <h2 style={{ ...TYPE.h2, margin: 0, color: INK.ink }}>{c.title}</h2>
+        <p style={{ margin: 0, fontSize: 16, maxWidth: 720 }}>{c.line}</p>
       </div>
-
-      <div className="bg-brown-50 p-6 rounded-lg mb-8">
-        <h3 className="text-lg font-semibold text-brown-700 mb-4">Purpose of data collection</h3>
-        <p className="text-brown-700 mb-4">The information collected in this Universal Profile will be used to:</p>
-        <ul className="list-disc pl-5 space-y-2 text-brown-700">
-          <li>Create your comprehensive business profile</li>
-          <li>Match you with relevant opportunities, investors, and partners</li>
-          <li>Verify your business legitimacy and compliance status</li>
-          <li>Provide personalized recommendations and support</li>
-          <li>Generate insights to help improve your business performance</li>
-        </ul>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 14 }}>
+        {c.cards.map(([kind, title, text]) => (
+          <div key={title} style={{ border: `1px solid ${INK.line}`, borderRadius: RADIUS.card, background: "#FFFFFF", overflow: "hidden" }}>
+            <div aria-hidden="true" style={{ height: 110, background: tint(KIND_COLOUR[kind], 0.13), padding: "12px 22% 0", boxSizing: "border-box" }}><Scene kind={kind} /></div>
+            <div style={{ padding: "12px 16px 16px", display: "grid", gap: 4 }}><strong style={{ color: INK.ink, fontSize: 16 }}>{title}</strong><span style={{ ...TYPE.small, fontSize: 14 }}>{text}</span></div>
+          </div>
+        ))}
       </div>
-      <div className="bg-brown-50 p-6 rounded-lg mb-8">
-        <h3 className="text-lg font-semibold text-brown-700 mb-4">Understanding your funding pipeline</h3>
-        <p className="text-brown-700 mb-4">
-          Your funding pipeline helps track the progress of your engagement with potential funders. As you interact with matches and submit applications, your opportunities move through various stages:
-        </p>
-        <ul className="list-disc pl-5 space-y-2 text-brown-700">
-          <li><strong>Primary Matches:</strong> Funders who align with your profile at a score of 80% or higher.</li>
-          <li><strong>Applications:</strong> Opportunities you've actively applied to.</li>
-          <li><strong>Under Review:</strong> Applications currently being evaluated by funders.</li>
-          <li><strong>Deals Initiated:</strong> Funders who have responded with interest or feedback.</li>
-          <li><strong>Deals Closed:</strong> Successful funding agreements that have been finalized.</li>
-          <li><strong>Withdrawn / Declined:</strong> Applications that were either withdrawn by you or declined by funders.</li>
-        </ul>
-        <p className="text-brown-700 mt-4">
-          You can view your pipeline progress in real time on your dashboard. This visual representation helps you stay organized and take timely action to move opportunities forward.
-        </p>
+      <div style={{ border: `1px solid ${INK.line}`, borderRadius: RADIUS.card, background: "#FFFFFF", padding: 20, display: "grid", gap: 14 }}>
+        <strong style={{ color: INK.ink, fontSize: 17 }}>{isNGO ? "How your funding and partnership pipeline moves" : "How your funding pipeline moves"}</strong>
+        <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10 }}>
+          {c.pipeline.map(([name, text], i) => (
+            <li key={name} style={{ borderTop: `4px solid ${PIPE_COLOURS[i]}`, background: tint(PIPE_COLOURS[i], 0.06), borderRadius: "0 0 10px 10px", padding: "10px 12px", display: "grid", gap: 2 }}>
+              <span style={{ fontSize: 12, fontWeight: 700, color: PIPE_COLOURS[i] }}>{i + 1}</span>
+              <strong style={{ color: INK.ink, fontSize: 14 }}>{name}</strong>
+              <span style={{ ...TYPE.meta, fontWeight: 400 }}>{text}</span>
+            </li>
+          ))}
+        </ol>
+        <span style={{ ...TYPE.small, color: INK.muted }}>You can follow every stage in real time on your dashboard.</span>
       </div>
-
-      <div className="bg-brown-50 p-6 rounded-lg mb-8">
-        <h3 className="text-lg font-semibold text-brown-700 mb-4">Terms & conditions</h3>
-        <p className="text-brown-700 mb-4">
-          By completing this profile, you agree to our platform's terms and conditions, including:
-        </p>
-        <ul className="list-disc pl-5 space-y-2 text-brown-700">
-          <li>Providing accurate and truthful information</li>
-          <li>Keeping your profile information up to date</li>
-          <li>Allowing us to verify the information provided</li>
-          <li>Accepting that incomplete or false information may result in profile rejection</li>
-          <li>Understanding that profile approval is subject to verification</li>
-        </ul>
+      <div style={{ display: "grid", gap: 10 }}>
+        <Fold title="Terms and conditions" items={c.terms} />
+        <Fold title="Privacy" items={c.privacy} />
       </div>
-
-      <div className="bg-brown-50 p-6 rounded-lg">
-        <h3 className="text-lg font-semibold text-brown-700 mb-4">Privacy disclaimer</h3>
-        <p className="text-brown-700 mb-4">We take your privacy seriously. Here's how we handle your information:</p>
-        <ul className="list-disc pl-5 space-y-2 text-brown-700">
-          <li>Your data is stored securely and protected with industry-standard measures</li>
-          <li>We only share your information with third parties with your explicit consent</li>
-          <li>You can request access to, correction of, or deletion of your data at any time</li>
-          <li>We retain your information only as long as necessary for the purposes described</li>
-          <li>We comply with all applicable data protection regulations</li>
-        </ul>
-      </div>
-
-      <div className="mt-8 text-center">
-        <p className="text-brown-600 italic">
-          Please proceed to the next section to begin completing your Universal Profile.
-        </p>
+      <div style={{ display: "flex", gap: 10, alignItems: "center", background: STATUS.infoSoft, color: "#1F5F6E", borderRadius: 10, padding: "12px 14px", ...TYPE.small, fontSize: 14 }}>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="none" stroke="#1F5F6E" strokeWidth="1.6" /><path d="M9 8v5M9 5.2v.1" stroke="#1F5F6E" strokeWidth="1.8" strokeLinecap="round" /></svg>
+        <span>Start with the next section. Your documents live in <a href="/my-documents" style={{ color: BRAND.oldCopper, fontWeight: 600 }}>My Documents</a>, so you upload each one only once.</span>
       </div>
     </div>
   )

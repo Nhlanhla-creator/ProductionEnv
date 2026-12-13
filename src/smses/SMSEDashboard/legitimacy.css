@@ -1,13 +1,13 @@
 
 :root {
-  --light-brown: #f5f0e1;
-  --medium-brown: #e6d7c3;
-  --accent-brown: #c8b6a6;
-  --primary-brown: #a67c52;
-  --dark-brown: #7d5a50;
-  --text-brown: #4a352f;
-  --background-brown: #faf7f2;
-  --pale-brown: #f0e6d9;
+  --light-brown: #F2F0E6;
+  --medium-brown: #F2F0E6;
+  --accent-brown: #BCAE9C;
+  --primary-brown: #9E6E3C;
+  --dark-brown: #6B6B6B;
+  --text-brown: #372C27;
+  --background-brown: #F6F5F2;
+  --pale-brown: #F2F0E6;
   --soft-brown: #b89f8d; 
   --light-text: #6b5a50; 
   --success-green: #4caf50; 
@@ -18,7 +18,7 @@
 .readiness-card {
   background-color: white;
   border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(166, 124, 82, 0.12);
+  box-shadow: 0 4px 15px rgba(158, 110, 60, 0.12);
   padding: 0;
   height: 100%;
   width: 100%;
@@ -82,7 +82,7 @@
   font-weight: 800;
   color: var(--text-brown); 
   border: 5px solid var(--accent-brown); 
-  box-shadow: 0 4px 12px rgba(166, 124, 82, 0.15);
+  box-shadow: 0 4px 12px rgba(158, 110, 60, 0.15);
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
@@ -106,7 +106,7 @@
 
 .score-circle:hover {
   transform: scale(1.05);
-  box-shadow: 0 6px 16px rgba(166, 124, 82, 0.25);
+  box-shadow: 0 6px 16px rgba(158, 110, 60, 0.25);
 }
 
 .text-center {
@@ -118,7 +118,7 @@
   margin-left: 30px;
   padding: 12px 43px;
   border-radius: 8px;
-  background-color:#8d6e63;
+  background-color:#6B6B6B;
   color: white;
   border: none;
   font-weight: 600;

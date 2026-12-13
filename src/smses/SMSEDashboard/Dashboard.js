@@ -841,15 +841,15 @@ Keep it concise, professional, and actionable.
       summary
         .replace(
           /### (.*?)$/gm,
-          '<h3 style="color: #5D4037; font-size: 1.3rem; font-weight: 600; margin: 25px 0 15px 0; padding-bottom: 10px; border-bottom: 2px solid #8D6E63;">$1</h3>'
+          '<h3 style="color: #372C27; font-size: 1.3rem; font-weight: 600; margin: 25px 0 15px 0; padding-bottom: 10px; border-bottom: 2px solid #6B6B6B;">$1</h3>'
         )
         .replace(
           /\*\*(.*?)\*\*/g,
-          '<strong style="color: #5D4037; font-weight: 600;">$1</strong>'
+          '<strong style="color: #372C27; font-weight: 600;">$1</strong>'
         )
         .replace(
           /^- (.*?)$/gm,
-          '<div style="margin: 10px 0; padding-left: 20px; position: relative; line-height: 1.6;"><span style="position: absolute; left: 0; color: #5D4037; font-weight: bold;">•</span>$1</div>'
+          '<div style="margin: 10px 0; padding-left: 20px; position: relative; line-height: 1.6;"><span style="position: absolute; left: 0; color: #372C27; font-weight: bold;">•</span>$1</div>'
         )
         .replace(/\n/g, "<br>");
 
@@ -862,13 +862,13 @@ Keep it concise, professional, and actionable.
         <style>
           body { font-family: 'Segoe UI', sans-serif; background: #f8f9fa; padding: 20px; color: #333; }
           .container { max-width: 800px; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); overflow: hidden; }
-          .header { background: linear-gradient(135deg, #5D4037 0%, #3E2723 100%); color: white; padding: 40px 30px; text-align: center; }
+          .header { background: linear-gradient(135deg, #372C27 0%, #1C1C1C 100%); color: white; padding: 40px 30px; text-align: center; }
           .report-title { font-size: 2.2rem; font-weight: 700; margin-bottom: 8px; }
           .report-date { font-size: 1rem; opacity: 0.9; }
           .content { padding: 40px 30px; }
           .scores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 40px; }
           .score-card { text-align: center; padding: 20px; background: #f8f9fa; border-radius: 12px; border: 1px solid #e9ecef; }
-          .score-value { font-size: 2rem; font-weight: 700; color: #5D4037; margin-bottom: 5px; }
+          .score-value { font-size: 2rem; font-weight: 700; color: #372C27; margin-bottom: 5px; }
           .score-label { font-size: 0.9rem; color: #6c757d; font-weight: 500; }
           .improvement-content { background: #f8f9fa; border-radius: 12px; padding: 30px; border: 1px solid #e9ecef; line-height: 1.7; }
           .status-badge { display: inline-block; padding: 8px 16px; background: rgba(255,152,0,0.1); color: #ff9800; border-radius: 20px; border: 1px solid rgba(255,152,0,0.3); font-weight: 600; font-size: 0.9rem; }
@@ -891,7 +891,7 @@ Keep it concise, professional, and actionable.
 <div class="score-card"><div class="score-value">${reportData.fundabilityScore ?? 0}</div><div class="score-label">Capital Appeal</div></div>
             </div>
             <div style="text-align:center;margin-bottom:30px;"><span class="status-badge">Status: ${reportData.fundabilityStatus}</span></div>
-            <h2 style="font-size:1.8rem;color:#3E2723;margin-bottom:20px;font-weight:600;">Key Improvement Areas</h2>
+            <h2 style="font-size:1.8rem;color:#1C1C1C;margin-bottom:20px;font-weight:600;">Key Improvement Areas</h2>
             <div class="improvement-content">
               ${improvementSummary ? formatImprovementSummary(improvementSummary) : "<p>No recommendations available.</p>"}
             </div>
@@ -930,7 +930,7 @@ Keep it concise, professional, and actionable.
 
   if (loading && !reportData) {
     return (
-      <div style={{ padding: 20, color: "#5D4037" }}>
+      <div style={{ padding: 20, color: "#372C27" }}>
         {isGeneratingNew
           ? "Generating new summary evaluation..."
           : "Loading summary report..."}
@@ -951,7 +951,7 @@ Keep it concise, professional, and actionable.
 
   if (!reportData) {
     return (
-      <div style={{ padding: 20, color: "#5D4037" }}>
+      <div style={{ padding: 20, color: "#372C27" }}>
         No report data available. Please complete your business profile to generate a summary.
       </div>
     );
@@ -962,11 +962,11 @@ Keep it concise, professional, and actionable.
       <div
         className="summary-report-card"
         style={{
-          background: "linear-gradient(135deg, #3E2723 0%, #5D4037 50%, #4E342E 100%)",
+          background: "linear-gradient(135deg, #1C1C1C 0%, #372C27 50%, #372C27 100%)",
           borderRadius: "16px",
           padding: "24px",
-          boxShadow: "0 8px 32px rgba(62, 39, 35, 0.3)",
-          border: "1px solid #6D4C41",
+          boxShadow: "0 8px 32px rgba(28, 28, 28, 0.3)",
+          border: "1px solid #4A3B34",
           position: "relative",
           overflow: "hidden",
           transition: "all 0.3s ease",
@@ -977,17 +977,17 @@ Keep it concise, professional, and actionable.
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.transform = "translateY(-4px)";
-          e.currentTarget.style.boxShadow = "0 12px 40px rgba(62, 39, 35, 0.4)";
+          e.currentTarget.style.boxShadow = "0 12px 40px rgba(28, 28, 28, 0.4)";
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.transform = "translateY(0)";
-          e.currentTarget.style.boxShadow = "0 8px 32px rgba(62, 39, 35, 0.3)";
+          e.currentTarget.style.boxShadow = "0 8px 32px rgba(28, 28, 28, 0.3)";
         }}
       >
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "4px", background: "linear-gradient(90deg, #8D6E63, #A1887F, #BCAAA4)" }} />
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "4px", background: "linear-gradient(90deg, #6B6B6B, #9E6E3C, #BCAE9C)" }} />
 
         {error && (
-          <div role="status" style={{ margin: "14px 0", padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.12)", color: "#EFEBE9", fontSize: "0.85rem", display: "flex", alignItems: "center", gap: 12 }}>
+          <div role="status" style={{ margin: "14px 0", padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.12)", color: "#F6F5F2", fontSize: "0.85rem", display: "flex", alignItems: "center", gap: 12 }}>
             <span>Could not generate a new summary. Showing the last saved version. {error}</span>
             <button onClick={retrySummaryGeneration} disabled={isGeneratingNew}>
               {isGeneratingNew ? "Retrying…" : "Retry"}
@@ -998,13 +998,13 @@ Keep it concise, professional, and actionable.
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <div style={{ padding: "12px", backgroundColor: "rgba(255,255,255,0.15)", borderRadius: "12px" }}>
-              <FileText size={24} color="#D7CCC8" />
+              <FileText size={24} color="#E4E4E4" />
             </div>
             <div>
-              <h3 style={{ color: "#EFEBE9", fontSize: "1.3rem", fontWeight: "700", margin: "0 0 4px 0" }}>
+              <h3 style={{ color: "#F6F5F2", fontSize: "1.3rem", fontWeight: "700", margin: "0 0 4px 0" }}>
                 BIG Score Summary Analysis
               </h3>
-              <p style={{ color: "#BCAAA4", fontSize: "0.85rem", margin: 0, opacity: 0.9 }}>
+              <p style={{ color: "#BCAE9C", fontSize: "0.85rem", margin: 0, opacity: 0.9 }}>
                 {reportData.generatedDate}
               </p>
             </div>
@@ -1012,14 +1012,14 @@ Keep it concise, professional, and actionable.
         </div>
 
         <div style={{ marginBottom: "20px" }}>
-          <h4 style={{ fontSize: "0.9rem", fontWeight: "600", color: "#EFEBE9", margin: "0 0 16px 0", textTransform: "uppercase", letterSpacing: "0.5px", display: "flex", alignItems: "center", gap: "8px" }}>
+          <h4 style={{ fontSize: "0.9rem", fontWeight: "600", color: "#F6F5F2", margin: "0 0 16px 0", textTransform: "uppercase", letterSpacing: "0.5px", display: "flex", alignItems: "center", gap: "8px" }}>
             <span style={{ padding: "4px", backgroundColor: "rgba(255,255,255,0.15)", borderRadius: "6px" }}>🎯</span>
             Top 3 Priorities
           </h4>
 
           {prioritiesLoading ? (
-            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "20px", color: "#BCAAA4" }}>
-              <div style={{ width: "16px", height: "16px", border: "2px solid rgba(255,255,255,0.3)", borderTop: "2px solid #EFEBE9", borderRadius: "50%", animation: "spin 1s linear infinite", marginRight: "8px" }} />
+            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "20px", color: "#BCAE9C" }}>
+              <div style={{ width: "16px", height: "16px", border: "2px solid rgba(255,255,255,0.3)", borderTop: "2px solid #F6F5F2", borderRadius: "50%", animation: "spin 1s linear infinite", marginRight: "8px" }} />
               Analyzing priorities...
             </div>
           ) : (
@@ -1030,10 +1030,10 @@ Keep it concise, professional, and actionable.
                   className="priority-card"
                   style={{ position: "relative", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "12px", padding: "14px 12px", minHeight: "90px", display: "flex", flexDirection: "column", justifyContent: "center" }}
                 >
-                  <h4 style={{ color: "#EFEBE9", fontSize: "0.8rem", fontWeight: "700", marginBottom: "4px" }}>
+                  <h4 style={{ color: "#F6F5F2", fontSize: "0.8rem", fontWeight: "700", marginBottom: "4px" }}>
                     {priority.title}
                   </h4>
-                  <p style={{ fontSize: "0.7rem", color: "#D7CCC8", lineHeight: "1.3", margin: 0, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  <p style={{ fontSize: "0.7rem", color: "#E4E4E4", lineHeight: "1.3", margin: 0, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {priority.description}
                   </p>
                   <div className="tooltip-content">
@@ -1047,9 +1047,9 @@ Keep it concise, professional, and actionable.
 
         <button
           onClick={() => setShowReportModal(true)}
-          style={{ width: "100%", background: "linear-gradient(135deg, #8D6E63, #A1887F)", border: "none", color: "white", fontSize: "1rem", fontWeight: "600", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", padding: "12px 24px", borderRadius: "12px", transition: "all 0.3s ease", boxShadow: "0 4px 16px rgba(141,110,99,0.3)", textTransform: "uppercase", letterSpacing: "0.5px" }}
-          onMouseOver={(e) => { e.target.style.transform = "translateY(-2px)"; e.target.style.boxShadow = "0 6px 24px rgba(141,110,99,0.4)"; }}
-          onMouseOut={(e) => { e.target.style.transform = "translateY(0)"; e.target.style.boxShadow = "0 4px 16px rgba(141,110,99,0.3)"; }}
+          style={{ width: "100%", background: "linear-gradient(135deg, #6B6B6B, #9E6E3C)", border: "none", color: "white", fontSize: "1rem", fontWeight: "600", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", padding: "12px 24px", borderRadius: "12px", transition: "all 0.3s ease", boxShadow: "0 4px 16px rgba(107, 107, 107,0.3)", textTransform: "uppercase", letterSpacing: "0.5px" }}
+          onMouseOver={(e) => { e.target.style.transform = "translateY(-2px)"; e.target.style.boxShadow = "0 6px 24px rgba(107, 107, 107,0.4)"; }}
+          onMouseOut={(e) => { e.target.style.transform = "translateY(0)"; e.target.style.boxShadow = "0 4px 16px rgba(107, 107, 107,0.3)"; }}
         >
           <FileText size={18} />
           View Full Summary
@@ -1067,7 +1067,7 @@ Keep it concise, professional, and actionable.
             style={{ backgroundColor: "#ffffff", borderRadius: "20px", maxWidth: "900px", width: "100%", maxHeight: "90vh", display: "flex", flexDirection: "column", boxShadow: "0 25px 60px rgba(0,0,0,0.4)", position: "relative", overflow: "hidden" }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ background: "linear-gradient(135deg, #5D4037 0%, #3E2723 100%)", color: "white", padding: "32px", position: "relative" }}>
+            <div style={{ background: "linear-gradient(135deg, #372C27 0%, #1C1C1C 100%)", color: "white", padding: "32px", position: "relative" }}>
               <button
                 onClick={() => setShowReportModal(false)}
                 style={{ position: "absolute", top: "20px", right: "20px", background: "rgba(255,255,255,0.2)", border: "none", borderRadius: "50%", width: "40px", height: "40px", display: "flex", alignItems: "center", justifyContent: "center", color: "white", cursor: "pointer", fontSize: "20px" }}
@@ -1086,10 +1086,10 @@ Keep it concise, professional, and actionable.
             <div style={{ padding: "40px", overflowY: "auto", flex: 1 }}>
               <div style={{ backgroundColor: "white", borderRadius: "16px", padding: "32px", border: "1px solid #dee2e6", boxShadow: "0 4px 16px rgba(0,0,0,0.05)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "24px" }}>
-                  <div style={{ padding: "12px", backgroundColor: "#5D4037", borderRadius: "12px" }}>
+                  <div style={{ padding: "12px", backgroundColor: "#372C27", borderRadius: "12px" }}>
                     <TrendingUp size={24} color="white" />
                   </div>
-                  <h3 style={{ fontSize: "1.5rem", color: "#3E2723", margin: 0, fontWeight: "600" }}>Key Improvement Areas</h3>
+                  <h3 style={{ fontSize: "1.5rem", color: "#1C1C1C", margin: 0, fontWeight: "600" }}>Key Improvement Areas</h3>
                 </div>
 
                 {improvementSummary ? (
@@ -1097,15 +1097,15 @@ Keep it concise, professional, and actionable.
                     style={{ backgroundColor: "#f8f9fa", borderRadius: "12px", padding: "24px", border: "1px solid #e9ecef", fontSize: "0.95rem", lineHeight: "1.7", color: "#333" }}
                     dangerouslySetInnerHTML={{
                       __html: improvementSummary
-                        .replace(/### (.*?)$/gm, '<h4 style="color:#5D4037;font-size:1.1rem;font-weight:600;margin:20px 0 12px 0;padding-bottom:8px;border-bottom:2px solid #8D6E63;">$1</h4>')
-                        .replace(/\*\*(.*?)\*\*/g, '<strong style="color:#5D4037;font-weight:600;">$1</strong>')
-                        .replace(/^- (.*?)$/gm, '<div style="margin:8px 0;padding-left:16px;position:relative;"><span style="position:absolute;left:0;color:#5D4037;font-weight:bold;">•</span>$1</div>')
+                        .replace(/### (.*?)$/gm, '<h4 style="color:#372C27;font-size:1.1rem;font-weight:600;margin:20px 0 12px 0;padding-bottom:8px;border-bottom:2px solid #6B6B6B;">$1</h4>')
+                        .replace(/\*\*(.*?)\*\*/g, '<strong style="color:#372C27;font-weight:600;">$1</strong>')
+                        .replace(/^- (.*?)$/gm, '<div style="margin:8px 0;padding-left:16px;position:relative;"><span style="position:absolute;left:0;color:#372C27;font-weight:bold;">•</span>$1</div>')
                         .replace(/\n/g, "<br>"),
                     }}
                   />
                 ) : (
                   <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "40px", color: "#6c757d" }}>
-                    <div style={{ width: "20px", height: "20px", border: "2px solid #5D4037", borderTop: "2px solid transparent", borderRadius: "50%", animation: "spin 1s linear infinite", marginRight: "12px" }} />
+                    <div style={{ width: "20px", height: "20px", border: "2px solid #372C27", borderTop: "2px solid transparent", borderRadius: "50%", animation: "spin 1s linear infinite", marginRight: "12px" }} />
                     Generating improvement recommendations...
                   </div>
                 )}
@@ -1114,7 +1114,7 @@ Keep it concise, professional, and actionable.
               <div style={{ textAlign: "center", marginTop: "32px" }}>
                 <button
                   onClick={handleDownloadReport}
-                  style={{ background: "linear-gradient(135deg, #5D4037, #3E2723)", color: "white", border: "none", borderRadius: "12px", padding: "16px 32px", fontSize: "1rem", fontWeight: "600", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "12px", boxShadow: "0 4px 16px rgba(93,64,55,0.3)", textTransform: "uppercase", letterSpacing: "0.5px" }}
+                  style={{ background: "linear-gradient(135deg, #372C27, #1C1C1C)", color: "white", border: "none", borderRadius: "12px", padding: "16px 32px", fontSize: "1rem", fontWeight: "600", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "12px", boxShadow: "0 4px 16px rgba(55, 44, 39,0.3)", textTransform: "uppercase", letterSpacing: "0.5px" }}
                 >
                   <Download size={20} />
                   Download Full Report
@@ -1216,12 +1216,12 @@ const [userRole, setUserRole] = useState(null);
   ]
 
   const styles = {
-    primaryBrown: "#5D4037",
-    lightBrown: "#8D6E63",
-    darkBrown: "#3E2723",
-    accentBrown: "#A67C52",
-    paleBrown: "#D7CCC8",
-    backgroundBrown: "#EFEBE9",
+    primaryBrown: "#372C27",
+    lightBrown: "#6B6B6B",
+    darkBrown: "#1C1C1C",
+    accentBrown: "#9E6E3C",
+    paleBrown: "#E4E4E4",
+    backgroundBrown: "#F6F5F2",
   }
 
   useEffect(() => {
@@ -1327,7 +1327,7 @@ useEffect(() => {
   }
 
   return (
-    <div className="dashboard-container bg-[#EFEBE9]">
+    <div className="dashboard-container bg-[#F6F5F2]">
    
 
       {showDashboardPopup && (
@@ -1397,8 +1397,8 @@ useEffect(() => {
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '16px',
-              backgroundColor: '#3E2723',
-              color: '#EFEBE9',
+              backgroundColor: '#1C1C1C',
+              color: '#F6F5F2',
               borderRadius: '12px',
               padding: '14px 20px',
               marginTop: '24px',
@@ -1406,7 +1406,7 @@ useEffect(() => {
               boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <TrendingUp size={18} color="#D7CCC8" />
+                <TrendingUp size={18} color="#E4E4E4" />
                 <span style={{ fontSize: '0.95rem' }}>
                   Viewing BIG Score for <strong>{viewingSMEName}</strong>
                 </span>
@@ -1416,7 +1416,7 @@ useEffect(() => {
                 style={{
                   display: 'flex', alignItems: 'center', gap: '6px',
                   background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.25)',
-                  color: '#EFEBE9', borderRadius: '8px', padding: '8px 14px',
+                  color: '#F6F5F2', borderRadius: '8px', padding: '8px 14px',
                   fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer',
                 }}
               >
@@ -1427,7 +1427,7 @@ useEffect(() => {
 
    {!isBigScoreOnlyView && isCompanyMember && (
   <div style={{
-    backgroundColor: userRole === 'viewer' ? '#fef3c7' : '#e0f2fe',
+    backgroundColor: userRole === 'viewer' ? '#FFF1DC' : '#e0f2fe',
     border: `2px solid ${userRole === 'viewer' ? '#f59e0b' : '#0369a1'}`,
     borderRadius: '12px',
     padding: '16px 24px',
@@ -1473,7 +1473,7 @@ useEffect(() => {
               borderRadius: '12px',
               overflow: 'hidden',
               boxShadow: '0 4px 16px rgba(0, 0, 0, 0.1)',
-              border: '1px solid #e8ddd6'
+              border: '1px solid #E4E4E4'
             }}>
               <button
                 onClick={() => setActiveTab("bigscore")}
@@ -1487,11 +1487,11 @@ useEffect(() => {
                   fontWeight: '600',
                   fontSize: '1rem',
                   transition: 'all 0.3s ease',
-                  borderRight: '1px solid #e8ddd6'
+                  borderRight: '1px solid #E4E4E4'
                 }}
                 onMouseEnter={(e) => {
                   if (activeTab !== "bigscore") {
-                    e.target.style.background = '#f5f2f0';
+                    e.target.style.background = '#F6F5F2';
                   }
                 }}
                 onMouseLeave={(e) => {
@@ -1517,7 +1517,7 @@ useEffect(() => {
                 }}
                 onMouseEnter={(e) => {
                   if (activeTab !== "tools") {
-                    e.target.style.background = '#f5f2f0';
+                    e.target.style.background = '#F6F5F2';
                   }
                 }}
                 onMouseLeave={(e) => {
@@ -1575,27 +1575,27 @@ useEffect(() => {
                   }}>
 
                     <div style={{
-                      background: 'linear-gradient(135deg, #ffffff 0%, #faf8f6 100%)',
+                      background: 'linear-gradient(135deg, #ffffff 0%, #F6F5F2 100%)',
                       borderRadius: '20px',
                       padding: '24px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       minHeight: '200px',
-                      border: '1px solid #e8ddd6'
+                      border: '1px solid #E4E4E4'
                     }}>
                       <div style={{
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
                         gap: '12px',
-                        color: '#8d6e63'
+                        color: '#6B6B6B'
                       }}>
                         <div style={{
                           width: '24px',
                           height: '24px',
-                          border: '3px solid #d7ccc8',
-                          borderTop: '3px solid #8d6e63',
+                          border: '3px solid #E4E4E4',
+                          borderTop: '3px solid #6B6B6B',
                           borderRadius: '50%',
                           animation: 'spin 1s linear infinite'
                         }}></div>
@@ -1665,27 +1665,27 @@ useEffect(() => {
                 }}>
                   {[...Array(5)].map((_, index) => (
                     <div key={index} style={{
-                      background: 'linear-gradient(135deg, #ffffff 0%, #faf8f6 100%)',
+                      background: 'linear-gradient(135deg, #ffffff 0%, #F6F5F2 100%)',
                       borderRadius: '20px',
                       padding: '24px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       minHeight: '200px',
-                      border: '1px solid #e8ddd6'
+                      border: '1px solid #E4E4E4'
                     }}>
                       <div style={{
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
                         gap: '12px',
-                        color: '#8d6e63'
+                        color: '#6B6B6B'
                       }}>
                         <div style={{
                           width: '24px',
                           height: '24px',
-                          border: '3px solid #d7ccc8',
-                          borderTop: '3px solid #8d6e63',
+                          border: '3px solid #E4E4E4',
+                          borderTop: '3px solid #6B6B6B',
                           borderRadius: '50%',
                           animation: 'spin 1s linear infinite'
                         }}></div>
@@ -1735,8 +1735,8 @@ useEffect(() => {
   bottom: 120%;
   left: 50%;
   transform: translateX(-50%);
-  background-color: #3E2723;
-  color: #EFEBE9;
+  background-color: #1C1C1C;
+  color: #F6F5F2;
   padding: 10px 14px;
   border-radius: 8px;
   font-size: 0.75rem;
@@ -1796,7 +1796,7 @@ useEffect(() => {
 
         .explanation-card:hover {
           transform: translateY(-4px);
-          box-shadow: 0 8px 25px rgba(141, 110, 99, 0.3) !important;
+          box-shadow: 0 8px 25px rgba(107, 107, 107, 0.3) !important;
           z-index: 2;
         }
 

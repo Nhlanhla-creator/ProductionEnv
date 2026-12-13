@@ -335,7 +335,7 @@ export function BigScoreCard({
       action: "Legitimacy Tools",
       tab: "legitimacy",
       priority: "high",
-      color: "#6D4C41",
+      color: "#4A3B34",
     })
 
     recommendations.push({
@@ -357,7 +357,7 @@ export function BigScoreCard({
       action: "Compliance Templates",
       tab: "compliance",
       priority: "high",
-      color: "#8D6E63",
+      color: "#6B6B6B",
     })
 
     recommendations.push({
@@ -368,7 +368,7 @@ export function BigScoreCard({
       action: "Operational Strength Tools",
       tab: "operations",
       priority: "medium",
-      color: "#4E342E",
+      color: "#372C27",
     })
 
     recommendations.push({
@@ -379,7 +379,7 @@ export function BigScoreCard({
       action: "Capital Appeal Tools",
       tab: "fundability",
       priority: "high",
-      color: "#A67C52",
+      color: "#9E6E3C",
     })
 
     recommendations.push({
@@ -447,14 +447,14 @@ export function BigScoreCard({
         score: compliance,
         weight: Math.round(weights.compliance * 100),
         weightedScore: Math.round(complianceWeighted),
-        color: "#8D6E63",
+        color: "#6B6B6B",
       },
       {
         name: "Legitimacy score",
         score: legitimacy,
         weight: Math.round(weights.legitimacy * 100),
         weightedScore: Math.round(legitimacyWeighted),
-        color: "#6D4C41",
+        color: "#4A3B34",
       },
       {
         name: "Leadership score",
@@ -468,14 +468,14 @@ export function BigScoreCard({
         score: operational,
         weight: Math.round(weights.operational * 100),
         weightedScore: Math.round(operationalWeighted),
-        color: "#4E342E",
+        color: "#372C27",
       },
       {
         name: "Capital appeal score",
         score: fundability,
         weight: Math.round(weights.fundability * 100),
         weightedScore: Math.round(fundabilityWeighted),
-        color: "#A67C52",
+        color: "#9E6E3C",
       },
     ]
 
@@ -695,10 +695,10 @@ const goTo = (route) => {
       {/* Enhanced Outside Card Design */}
       <div
         style={{
-          background: "linear-gradient(135deg, #ffffff 0%, #faf8f6 100%)",
+          background: "linear-gradient(135deg, #ffffff 0%, #F6F5F2 100%)",
           borderRadius: "20px",
-          boxShadow: "0 8px 32px rgba(141, 110, 99, 0.15)",
-          border: "1px solid #e8ddd6",
+          boxShadow: "0 8px 32px rgba(107, 107, 107, 0.15)",
+          border: "1px solid #E4E4E4",
           overflow: "hidden",
           position: "relative",
           minWidth: "300px",
@@ -708,7 +708,7 @@ const goTo = (route) => {
         {/* Header with gradient */}
         <div
           style={{
-            background: "linear-gradient(135deg, #8d6e63 0%, #6d4c41 100%)",
+            background: "linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)",
             padding: "24px 30px 20px 30px",
             color: "white",
             position: "relative",
@@ -878,7 +878,7 @@ const goTo = (route) => {
                 background:
                   bigScore === null
                     ? "linear-gradient(135deg, #cccccc 0%, #aaaaaa 100%)"
-                    : "linear-gradient(135deg, #5d4037 0%, #4a2c20 100%)",
+                    : "linear-gradient(135deg, #372C27 0%, #4a2c20 100%)",
                 color: "white",
                 border: "none",
                 fontWeight: "600",
@@ -889,20 +889,20 @@ const goTo = (route) => {
                 justifyContent: "center",
                 gap: "2px",
                 transition: "all 0.3s ease",
-                boxShadow: "0 4px 16px rgba(93, 64, 55, 0.3)",
+                boxShadow: "0 4px 16px rgba(55, 44, 39, 0.3)",
                 whiteSpace: "nowrap",
                 opacity: bigScore === null ? 0.7 : 1,
               }}
               onMouseOver={(e) => {
                 if (bigScore !== null) {
                   e.target.style.transform = "translateY(-2px)"
-                  e.target.style.boxShadow = "0 6px 20px rgba(93, 64, 55, 0.4)"
+                  e.target.style.boxShadow = "0 6px 20px rgba(55, 44, 39, 0.4)"
                 }
               }}
               onMouseOut={(e) => {
                 if (bigScore !== null) {
                   e.target.style.transform = "translateY(0px)"
-                  e.target.style.boxShadow = "0 4px 16px rgba(93, 64, 55, 0.3)"
+                  e.target.style.boxShadow = "0 4px 16px rgba(55, 44, 39, 0.3)"
                 }
               }}
             >
@@ -921,7 +921,7 @@ const goTo = (route) => {
                 background:
                   bigScore === null
                     ? "linear-gradient(135deg, #cccccc 0%, #aaaaaa 100%)"
-                    : "linear-gradient(135deg, #8D6E63 0%, #6D4C41 100%)",
+                    : "linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)",
                 color: "white",
                 border: "none",
                 fontWeight: "600",
@@ -932,20 +932,20 @@ const goTo = (route) => {
                 justifyContent: "center",
                 gap: "6px",
                 transition: "all 0.3s ease",
-                boxShadow: "0 4px 16px rgba(141, 110, 99, 0.3)",
+                boxShadow: "0 4px 16px rgba(107, 107, 107, 0.3)",
                 whiteSpace: "nowrap",
                 opacity: bigScore === null ? 0.7 : 1,
               }}
               onMouseOver={(e) => {
                 if (bigScore !== null) {
                   e.target.style.transform = "translateY(-2px)"
-                  e.target.style.boxShadow = "0 6px 20px rgba(141, 110, 99, 0.4)"
+                  e.target.style.boxShadow = "0 6px 20px rgba(107, 107, 107, 0.4)"
                 }
               }}
               onMouseOut={(e) => {
                 if (bigScore !== null) {
                   e.target.style.transform = "translateY(0px)"
-                  e.target.style.boxShadow = "0 4px 16px rgba(141, 110, 99, 0.3)"
+                  e.target.style.boxShadow = "0 4px 16px rgba(107, 107, 107, 0.3)"
                 }
               }}
             >
@@ -978,7 +978,7 @@ const goTo = (route) => {
     onClick={(e) => { if (e.target === e.currentTarget) setShowModal(false); }}
   >
     <div
-      style={{ position: "relative", backgroundColor: "#fff", borderRadius: "12px", boxShadow: "0 10px 25px rgba(0,0,0,0.15)", width: "100%", maxWidth: "620px", border: "1px solid #e8ddd6", overflow: "hidden" }}
+      style={{ position: "relative", backgroundColor: "#fff", borderRadius: "12px", boxShadow: "0 10px 25px rgba(0,0,0,0.15)", width: "100%", maxWidth: "620px", border: "1px solid #E4E4E4", overflow: "hidden" }}
       onClick={(e) => e.stopPropagation()}
     >
       {explorer ? (
@@ -987,7 +987,7 @@ const goTo = (route) => {
           score={bigScore}
           band={scoreLevel}
           contextLine={
-            <div style={{ fontSize: "11.5px", color: "#8d6e63" }}>
+            <div style={{ fontSize: "11.5px", color: "#6B6B6B" }}>
               Business stage: {profileData?.formData?.entityOverview?.operationStage || "Ideation"}
             </div>
           }
@@ -1001,7 +1001,7 @@ const goTo = (route) => {
           fmtPts={fmtPts}
         />
       ) : (
-        <div style={{ padding: "40px", textAlign: "center", color: "#8d6e63", fontSize: "13px" }}>
+        <div style={{ padding: "40px", textAlign: "center", color: "#6B6B6B", fontSize: "13px" }}>
           <div>Working out your score…</div>
         </div>
       )}
@@ -1075,7 +1075,7 @@ const goTo = (route) => {
                   margin: "0 0 20px 0",
                   fontSize: "24px",
                   fontWeight: "600",
-                  color: "#8D6E63",
+                  color: "#6B6B6B",
                   textAlign: "center",
                 }}
               >
@@ -1148,10 +1148,10 @@ const goTo = (route) => {
                 <>
                   <div
                     style={{
-                      background: "linear-gradient(135deg, #F5F2F0 0%, #EFEBE9 100%)",
+                      background: "linear-gradient(135deg, #F6F5F2 0%, #F6F5F2 100%)",
                       padding: "16px",
                       borderRadius: "8px",
-                      border: "2px solid #8D6E63",
+                      border: "2px solid #6B6B6B",
                       marginBottom: "20px",
                       textAlign: "center",
                     }}
@@ -1159,7 +1159,7 @@ const goTo = (route) => {
                     <p
                       style={{
                         margin: "0 0 8px 0",
-                        color: "#6D4C41",
+                        color: "#4A3B34",
                         fontSize: "16px",
                         fontWeight: "700",
                       }}
@@ -1169,7 +1169,7 @@ const goTo = (route) => {
                     <p
                       style={{
                         margin: "0",
-                        color: "#5D4037",
+                        color: "#372C27",
                         fontSize: "14px",
                         fontWeight: "500",
                       }}
@@ -1188,7 +1188,7 @@ const goTo = (route) => {
                       <div
                         key={index}
                         style={{
-                          background: `linear-gradient(135deg, #8D6E63 0%, #6D4C41 100%)`,
+                          background: `linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)`,
                           color: "white",
                           border: "none",
                           padding: "24px 20px",
@@ -1207,16 +1207,16 @@ const goTo = (route) => {
                           minHeight: "140px",
                           position: "relative",
                           overflow: "hidden",
-                          boxShadow: "0 4px 12px rgba(141, 110, 99, 0.3)",
+                          boxShadow: "0 4px 12px rgba(107, 107, 107, 0.3)",
                         }}
                         onClick={() => handleToolClick(rec)}
                         onMouseOver={(e) => {
                           e.currentTarget.style.transform = "translateY(-3px)"
-                          e.currentTarget.style.boxShadow = "0 8px 20px rgba(141, 110, 99, 0.4)"
+                          e.currentTarget.style.boxShadow = "0 8px 20px rgba(107, 107, 107, 0.4)"
                         }}
                         onMouseOut={(e) => {
                           e.currentTarget.style.transform = "translateY(0px)"
-                          e.currentTarget.style.boxShadow = "0 4px 12px rgba(141, 110, 99, 0.3)"
+                          e.currentTarget.style.boxShadow = "0 4px 12px rgba(107, 107, 107, 0.3)"
                         }}
                       >
                         {rec.priority === "critical" && (
@@ -1261,7 +1261,7 @@ const goTo = (route) => {
                         <div
                           style={{
                             width: "100%",
-                            background: "linear-gradient(135deg, #A67C52 0%, #8D6E63 100%)",
+                            background: "linear-gradient(135deg, #9E6E3C 0%, #6B6B6B 100%)",
                             padding: "12px 16px",
                             borderRadius: "8px",
                             textAlign: "center",
@@ -1284,16 +1284,16 @@ const goTo = (route) => {
                     style={{
                       marginTop: "24px",
                       padding: "20px",
-                      background: "linear-gradient(135deg, #F3E8DC 0%, #E8D8CF 100%)",
+                      background: "linear-gradient(135deg, #F3E8DC 0%, #E4E4E4 100%)",
                       borderRadius: "12px",
-                      border: "2px solid #A67C52",
+                      border: "2px solid #9E6E3C",
                       textAlign: "center",
                     }}
                   >
                     <p
                       style={{
                         margin: "0 0 10px 0",
-                        color: "#5D4037",
+                        color: "#372C27",
                         fontSize: "16px",
                         fontWeight: "700",
                       }}
@@ -1303,7 +1303,7 @@ const goTo = (route) => {
                     <p
                       style={{
                         margin: "0",
-                        color: "#6D4C41",
+                        color: "#4A3B34",
                         fontSize: "14px",
                         lineHeight: "1.5",
                       }}
@@ -1318,15 +1318,15 @@ const goTo = (route) => {
                   style={{
                     textAlign: "center",
                     padding: "40px 20px",
-                    background: "linear-gradient(135deg, #F3E8DC 0%, #E8D8CF 100%)",
+                    background: "linear-gradient(135deg, #F3E8DC 0%, #E4E4E4 100%)",
                     borderRadius: "12px",
-                    border: "2px solid #A67C52",
+                    border: "2px solid #9E6E3C",
                   }}
                 >
-                  <p style={{ fontSize: "18px", fontWeight: "700", color: "#5D4037", margin: "0 0 12px 0" }}>
+                  <p style={{ fontSize: "18px", fontWeight: "700", color: "#372C27", margin: "0 0 12px 0" }}>
                     Outstanding Performance!
                   </p>
-                  <p style={{ fontSize: "15px", color: "#6D4C41", margin: "0" }}>
+                  <p style={{ fontSize: "15px", color: "#4A3B34", margin: "0" }}>
                     Your scores are excellent across all areas. Consider our premium optimization tools for advanced
                     growth strategies.
                   </p>
@@ -1367,7 +1367,7 @@ const goTo = (route) => {
               maxWidth: "500px",
               width: "100%",
               height: "90vh",
-              border: "2px solid #8D6E63",
+              border: "2px solid #6B6B6B",
               overflow: "hidden",
             }}
             onClick={(e) => e.stopPropagation()}
@@ -1375,7 +1375,7 @@ const goTo = (route) => {
             {/* Header */}
             <div
               style={{
-                background: "linear-gradient(135deg, #8D6E63 0%, #6D4C41 100%)",
+                background: "linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)",
                 padding: "24px 30px 20px 30px",
                 color: "white",
                 textAlign: "center",
@@ -1433,14 +1433,14 @@ const goTo = (route) => {
                     backgroundColor: "#F3E8DC",
                     borderRadius: "50%",
                     marginBottom: "16px",
-                    border: "3px solid #8D6E63",
+                    border: "3px solid #6B6B6B",
                   }}
                 >
                   <span
                     style={{
                       fontSize: "32px",
                       fontWeight: "800",
-                      color: "#8D6E63",
+                      color: "#6B6B6B",
                     }}
                   >
                     {bigScore}%
@@ -1449,7 +1449,7 @@ const goTo = (route) => {
                 <p
                   style={{
                     fontSize: "16px",
-                    color: "#5D4037",
+                    color: "#372C27",
                     margin: "0 0 16px 0",
                     lineHeight: "1.5",
                   }}
@@ -1463,14 +1463,14 @@ const goTo = (route) => {
                   backgroundColor: "#F8F5F2",
                   padding: "20px",
                   borderRadius: "12px",
-                  border: "2px solid #E8D8CF",
+                  border: "2px solid #E4E4E4",
                   marginBottom: "24px",
                 }}
               >
                 <p
                   style={{
                     fontSize: "14px",
-                    color: "#6D4C41",
+                    color: "#4A3B34",
                     margin: "0 0 12px 0",
                     fontWeight: "600",
                   }}
@@ -1481,7 +1481,7 @@ const goTo = (route) => {
                   style={{
                     margin: "0",
                     paddingLeft: "20px",
-                    color: "#5D4037",
+                    color: "#372C27",
                     fontSize: "14px",
                     lineHeight: "1.6",
                   }}
@@ -1507,14 +1507,14 @@ const goTo = (route) => {
                   style={{
                     padding: "16px 24px",
                     borderRadius: "10px",
-                    background: "linear-gradient(135deg, #8D6E63 0%, #6D4C41 100%)",
+                    background: "linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)",
                     color: "white",
                     border: "none",
                     fontWeight: "700",
                     fontSize: "15px",
                     cursor: "pointer",
                     transition: "all 0.3s ease",
-                    boxShadow: "0 6px 20px rgba(141, 110, 99, 0.4)",
+                    boxShadow: "0 6px 20px rgba(107, 107, 107, 0.4)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -1522,11 +1522,11 @@ const goTo = (route) => {
                   }}
                   onMouseOver={(e) => {
                     e.target.style.transform = "translateY(-2px)"
-                    e.target.style.boxShadow = "0 8px 25px rgba(141, 110, 99, 0.5)"
+                    e.target.style.boxShadow = "0 8px 25px rgba(107, 107, 107, 0.5)"
                   }}
                   onMouseOut={(e) => {
                     e.target.style.transform = "translateY(0px)"
-                    e.target.style.boxShadow = "0 6px 20px rgba(141, 110, 99, 0.4)"
+                    e.target.style.boxShadow = "0 6px 20px rgba(107, 107, 107, 0.4)"
                   }}
                 >
                   <span>Find Advisors</span>
@@ -1541,14 +1541,14 @@ const goTo = (route) => {
                   style={{
                     padding: "16px 24px",
                     borderRadius: "10px",
-                    background: "linear-gradient(135deg, #A67C52 0%, #8D6E63 100%)",
+                    background: "linear-gradient(135deg, #9E6E3C 0%, #6B6B6B 100%)",
                     color: "white",
                     border: "none",
                     fontWeight: "700",
                     fontSize: "15px",
                     cursor: "pointer",
                     transition: "all 0.3s ease",
-                    boxShadow: "0 6px 20px rgba(166, 124, 82, 0.4)",
+                    boxShadow: "0 6px 20px rgba(158, 110, 60, 0.4)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -1556,11 +1556,11 @@ const goTo = (route) => {
                   }}
                   onMouseOver={(e) => {
                     e.target.style.transform = "translateY(-2px)"
-                    e.target.style.boxShadow = "0 8px 25px rgba(166, 124, 82, 0.5)"
+                    e.target.style.boxShadow = "0 8px 25px rgba(158, 110, 60, 0.5)"
                   }}
                   onMouseOut={(e) => {
                     e.target.style.transform = "translateY(0px)"
-                    e.target.style.boxShadow = "0 6px 20px rgba(166, 124, 82, 0.4)"
+                    e.target.style.boxShadow = "0 6px 20px rgba(158, 110, 60, 0.4)"
                   }}
                 >
                   <span>Catalyst Program</span>
@@ -1576,8 +1576,8 @@ const goTo = (route) => {
                     padding: "12px 24px",
                     borderRadius: "10px",
                     background: "transparent",
-                    color: "#8D6E63",
-                    border: "2px solid #8D6E63",
+                    color: "#6B6B6B",
+                    border: "2px solid #6B6B6B",
                     fontWeight: "600",
                     fontSize: "14px",
                     cursor: "pointer",

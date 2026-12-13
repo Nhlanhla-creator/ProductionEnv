@@ -530,11 +530,11 @@ const calculateGovernanceScore = (profileData) => {
     stage,
     pisTotal: parseFloat(pisCalc.totalPIS.toFixed(2)),
     categories: [
-      { name: "Strategic Planning",         ...strategic,    color: "#8D6E63", weight: w.strategic    },
-      { name: "Risk Management",            ...risk,         color: "#6D4C41", weight: w.risk         },
-      { name: "Transparency and Reporting", ...transparency, color: "#A67C52", weight: w.transparency },
-      { name: "Policies & Documentation",   ...policies,     color: "#5D4037", weight: w.policies     },
-      { name: "Board Structure",            ...board,        color: "#4E342E", weight: w.board        },
+      { name: "Strategic Planning",         ...strategic,    color: "#6B6B6B", weight: w.strategic    },
+      { name: "Risk Management",            ...risk,         color: "#4A3B34", weight: w.risk         },
+      { name: "Transparency and Reporting", ...transparency, color: "#9E6E3C", weight: w.transparency },
+      { name: "Policies & Documentation",   ...policies,     color: "#372C27", weight: w.policies     },
+      { name: "Board Structure",            ...board,        color: "#372C27", weight: w.board        },
     ],
   };
 };

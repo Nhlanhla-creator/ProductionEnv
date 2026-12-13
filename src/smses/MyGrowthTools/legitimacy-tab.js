@@ -34,16 +34,16 @@ const LegitimacyTab = () => {
 
   const colors = {
     darkBrown: "#372C27",
-    mediumBrown: "#5D4037",
-    lightBrown: "#8D6E63",
-    accentGold: "#A67C52",
-    offWhite: "#F5F2F0",
-    cream: "#EFEBE9",
-    lightTan: "#D7CCC8",
-    darkText: "#2C2927",
-    lightText: "#F5F2F0",
-    gradientStart: "#4A352F",
-    gradientEnd: "#7D5A50",
+    mediumBrown: "#372C27",
+    lightBrown: "#6B6B6B",
+    accentGold: "#9E6E3C",
+    offWhite: "#F6F5F2",
+    cream: "#F6F5F2",
+    lightTan: "#E4E4E4",
+    darkText: "#1C1C1C",
+    lightText: "#F6F5F2",
+    gradientStart: "#372C27",
+    gradientEnd: "#6B6B6B",
     successGreen: "#2E7D32",
     errorRed: "#C62828"
   }
@@ -563,7 +563,7 @@ const LegitimacyTab = () => {
       marginTop: "1rem",
     },
     alertBanner: {
-      background: `linear-gradient(135deg, rgba(166, 124, 82, 0.1) 0%, rgba(93, 64, 55, 0.05) 100%)`,
+      background: `linear-gradient(135deg, rgba(158, 110, 60, 0.1) 0%, rgba(55, 44, 39, 0.05) 100%)`,
       border: `2px solid ${colors.accentGold}`,
       padding: "1rem 1.5rem",
       borderRadius: "10px",

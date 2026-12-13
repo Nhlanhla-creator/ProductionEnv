@@ -1472,7 +1472,7 @@ export const buildCapitalAppealAssessment = ({
   const financialStrength = {
     key: "financialStrength",
     label: "Financial Strength",
-    color: "#8D6E63",
+    color: "#6B6B6B",
     blockWeight: shares.financialStrength,
     percent: fs.percent,
     subCategories: fs.subCategories.map((sc) => ({
@@ -1512,7 +1512,7 @@ export const buildCapitalAppealAssessment = ({
     blocks.push({
       key: "fundability",
       label: "Fundability",
-      color: "#6D4C41",
+      color: "#4A3B34",
       blockWeight: split.fundability,
       percent: single.percent,
       components: fundabilityComponents,

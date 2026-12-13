@@ -346,7 +346,7 @@ export const normalizeSolvencyScore = (score) => {
 };
 
 export const getSolvencyTier = (score) => {
-  const s = parseFloat(score);
+  let s = parseFloat(score);
   if (isNaN(s)) s = 0;
   if (s >= 85) return { tier: "Excellent", badge: "ð¢", color: "#4CAF50" };
   if (s >= 70) return { tier: "Good", badge: "ðµ", color: "#2196F3" };

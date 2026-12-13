@@ -1,12 +1,13 @@
 "use client"
 import { useState, useEffect } from "react"
-import { Package, Target, Settings, Lock, Megaphone, TrendingUp, Brain, Users, ChevronDown, ShoppingBag, Wrench } from "lucide-react"
+import { Package, Target, Lock, Megaphone, TrendingUp, Brain, Users, ChevronDown, ShoppingBag, Wrench } from "lucide-react"
 import ComplianceTab from "./compliance-tab"
 import LegitimacyTab from "./legitimacy-tab"
 import FundabilityTab from "./fundability-tab"
 import GovernanceTab from "./governance-tab"
 import MyToolsPage from "./my-tools" // Import your existing MyToolsPage
-import { PAYMENTS_LIVE, PAYMENTS_OFF_LINE } from "../../billing/payments"
+import { PAYMENTS_LIVE, PAYMENTS_OFF_LINE, PaymentsOffNote } from "../../billing/payments"
+import { PageHero, VisStyle } from "../../opportunities/visuals"
 
 const ShopToolsPage = () => {
   const [activeTab, setActiveTab] = useState(() => { const t = new URLSearchParams(window.location.search).get("tab"); return ["compliance", "legitimacy", "fundability", "governance"].includes(t) ? t : "compliance" })
@@ -19,16 +20,16 @@ const ShopToolsPage = () => {
   // Define a new color palette for dark brown shades
   const colors = {
     darkBrown: "#372C27", // Deep coffee/espresso
-    mediumBrown: "#5D4037", // Rich, warm brown
-    lightBrown: "#8D6E63", // Muted, earthy brown
-    accentGold: "#A67C52", // Golden brown for highlights
-    offWhite: "#F5F2F0", // Soft off-white for text/backgrounds
-    cream: "#EFEBE9", // Slightly darker cream
-    lightTan: "#D7CCC8", // Very light tan for borders
-    darkText: "#2C2927", // Very dark text on light backgrounds
-    lightText: "#F5F2F0", // Light text on dark backgrounds
-    gradientStart: "#4A352F",
-    gradientEnd: "#7D5A50",
+    mediumBrown: "#372C27", // Rich, warm brown
+    lightBrown: "#6B6B6B", // Muted, earthy brown
+    accentGold: "#9E6E3C", // Golden brown for highlights
+    offWhite: "#F6F5F2", // Soft off-white for text/backgrounds
+    cream: "#F6F5F2", // Slightly darker cream
+    lightTan: "#E4E4E4", // Very light tan for borders
+    darkText: "#1C1C1C", // Very dark text on light backgrounds
+    lightText: "#F6F5F2", // Light text on dark backgrounds
+    gradientStart: "#372C27",
+    gradientEnd: "#6B6B6B",
   }
 
   // Load Paystack script with better error handling
@@ -119,20 +120,20 @@ const ShopToolsPage = () => {
       justifyContent: "flex-end",
       marginBottom: "1.5rem",
       gap: "0.5rem",
-      background: colors.darkBrown,
+      background: "#FFFFFF",
+      border: "1px solid #E4E4E4",
       borderRadius: "0.75rem",
-      padding: "0.5rem",
+      padding: "0.35rem",
       maxWidth: "fit-content",
       marginLeft: "auto",
-      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.2)",
     },
     viewTab: {
       display: "flex",
       alignItems: "center",
       gap: "0.6rem",
-      padding: "0.75rem 1.5rem",
-      background: colors.mediumBrown,
-      color: colors.offWhite,
+      padding: "0.6rem 1.2rem",
+      background: "#FFFFFF",
+      color: "#424242",
       border: "none",
       cursor: "pointer",
       fontWeight: "600",
@@ -142,14 +143,13 @@ const ShopToolsPage = () => {
       whiteSpace: "nowrap",
     },
     viewTabActive: {
-      background: colors.offWhite,
-      color: colors.darkBrown,
-      boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2)",
+      background: "#372C27",
+      color: "#FFFFFF",
     },
     betaNotice: {
-      background: "linear-gradient(135deg, #FFF3CD 0%, #FFF8E1 100%)",
-      color: "#856404",
-      border: "2px solid #FFC107",
+      background: "linear-gradient(135deg, #FFF1DC 0%, #FFF1DC 100%)",
+      color: "#8A5300",
+      border: "2px solid #B86E00",
       borderRadius: "12px",
       padding: "1rem 1.5rem",
       margin: "20px auto 1.5rem auto",
@@ -289,19 +289,20 @@ const ShopToolsPage = () => {
     },
     navTabsContainer: {
       display: "flex",
+      flexWrap: "wrap",
       gap: "0",
-      background: colors.darkBrown,
+      background: "#FFFFFF",
+      border: "1px solid #E4E4E4",
       borderRadius: "1rem 1rem 0 0",
       overflow: "hidden",
-      boxShadow: "0 4px 16px rgba(0, 0, 0, 0.2)",
     },
     navTab: {
       display: "flex",
       alignItems: "center",
       gap: "0.6rem",
-      padding: "1.8rem 2.5rem",
-      background: colors.mediumBrown,
-      color: colors.offWhite,
+      padding: "1.1rem 1.5rem",
+      background: "#FFFFFF",
+      color: "#424242",
       border: "none",
       cursor: "pointer",
       fontWeight: "600",
@@ -313,10 +314,9 @@ const ShopToolsPage = () => {
       whiteSpace: "nowrap",
     },
     navTabActive: {
-      background: colors.offWhite,
-      color: colors.darkBrown,
+      background: "#372C27",
+      color: "#FFFFFF",
       borderBottomColor: colors.accentGold,
-      boxShadow: "0 -4px 12px rgba(0, 0, 0, 0.1)",
     },
     contentArea: {
       background: colors.offWhite,
@@ -522,14 +522,14 @@ const ShopToolsPage = () => {
           }}
           onMouseEnter={(e) => {
             if (activeView !== "my-tools") {
-              e.currentTarget.style.background = colors.lightBrown
+              e.currentTarget.style.background = "#F2F0E6"
               e.currentTarget.style.color = colors.darkText
             }
           }}
           onMouseLeave={(e) => {
             if (activeView !== "my-tools") {
-              e.currentTarget.style.background = colors.mediumBrown
-              e.currentTarget.style.color = colors.offWhite
+              e.currentTarget.style.background = "#FFFFFF"
+              e.currentTarget.style.color = "#424242"
             }
           }}
         >
@@ -544,14 +544,14 @@ const ShopToolsPage = () => {
           }}
           onMouseEnter={(e) => {
             if (activeView !== "my-purchases") {
-              e.currentTarget.style.background = colors.lightBrown
+              e.currentTarget.style.background = "#F2F0E6"
               e.currentTarget.style.color = colors.darkText
             }
           }}
           onMouseLeave={(e) => {
             if (activeView !== "my-purchases") {
-              e.currentTarget.style.background = colors.mediumBrown
-              e.currentTarget.style.color = colors.offWhite
+              e.currentTarget.style.background = "#FFFFFF"
+              e.currentTarget.style.color = "#424242"
             }
           }}
         >
@@ -568,92 +568,16 @@ const ShopToolsPage = () => {
       ) : (
         /* Show My Tools view (original shop content) */
         <>
-          {/* Beta Testing Notice */}
-          <div style={styles.betaNotice}>
-            <Settings className="w-5 h-5" style={{ color: "#856404" }} />
-            <span>
-              <strong>Beta Testing Phase:</strong> This Growth Tools Shop is currently unavailable in beta testing. Features
-              and pricing may change before final release.
-            </span>
-          </div>
-
-          {/* Hero Section */}
-          <div style={styles.heroSection}>
-            <div style={styles.heroContent}>
-              <div style={styles.heroBadge}>BIG Growth Suite</div>
-              <h1 style={styles.heroTitle}>Your Shortcut to a higher BIG Score</h1>
-              <p style={styles.heroDescription}>
-                Unlock business growth with curated tools, policies, and templates—targeted to the exact areas funders care
-                about most. Build credibility. Boost readiness. Secure funding faster.
-              </p>
-              <div style={styles.heroButtons}>
-                <button
-                  style={styles.heroButton}
-                  onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-3px)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
-                  onClick={() => setActiveView("my-purchases")}
-                >
-                  <Package className="w-5 h-5" />
-                  My Purchases
-                </button>
-                <div style={{ position: "relative" }}>
-                  <button
-                    style={styles.heroButtonSecondary}
-                    onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-3px)")}
-                    onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
-                    onClick={handleBrowseAll}
-                  >
-                    <TrendingUp className="w-5 h-5" />
-                    Improve My BIG Score
-                    <ChevronDown className="w-5 h-5" />
-                  </button>
-                  {showScoreDropdown && (
-                    <div style={styles.dropdown}>
-                      <div
-                        style={{
-                          ...styles.dropdownItem,
-                          ...styles.dropdownItemHover,
-                        }}
-                        onClick={() => handleTabChange("compliance")}
-                      >
-                        <Lock className="w-5 h-5" />
-                        Compliance
-                      </div>
-                      <div
-                        style={{
-                          ...styles.dropdownItem,
-                          ...styles.dropdownItemHover,
-                        }}
-                        onClick={() => handleTabChange("legitimacy")}
-                      >
-                        <Megaphone className="w-5 h-5" />
-                        Legitimacy
-                      </div>
-                      <div
-                        style={{
-                          ...styles.dropdownItem,
-                          ...styles.dropdownItemHover,
-                        }}
-                        onClick={() => handleTabChange("fundability")}
-                      >
-                        <TrendingUp className="w-5 h-5" />
-                        Capital Appeal
-                      </div>
-                      <div
-                        style={{
-                          ...styles.dropdownItem,
-                          ...styles.dropdownItemHover,
-                        }}
-                        onClick={() => handleTabChange("governance")}
-                      >
-                        <Brain className="w-5 h-5" />
-                        Governance
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+          {/* Visual pass (13 Dec 2026): a picture banner, and the payments note while checkout is off. */}
+          <div style={{ display: "grid", gap: "14px", fontFamily: "'Inter', system-ui, sans-serif" }}>
+            <VisStyle />
+            <PageHero kind="growth" title="Lift your BIG Score, step by step." line="Done-for-you services and templates for the four areas funders and buyers check most."
+              stats={[{ n: 4, label: "areas to improve" }, { n: "5 days", label: "typical turnaround" }]}>
+              {[["compliance", "Compliance"], ["legitimacy", "Legitimacy"], ["fundability", "Capital appeal"], ["governance", "Governance"]].map(([k, l]) => (
+                <button key={k} type="button" onClick={() => handleTabChange(k)} style={{ padding: "9px 14px", background: activeTab === k ? "#F2F0E6" : "transparent", color: activeTab === k ? "#372C27" : "#FFFFFF", border: "1px solid rgba(255,255,255,0.45)", borderRadius: "8px", fontSize: "14px", fontWeight: 600, cursor: "pointer" }}>{l}</button>
+              ))}
+            </PageHero>
+            {!PAYMENTS_LIVE && <PaymentsOffNote what="a BIG Score service" />}
           </div>
 
           {/* Navigation Tabs */}
@@ -667,14 +591,14 @@ const ShopToolsPage = () => {
                 }}
                 onMouseEnter={(e) => {
                   if (activeTab !== "compliance") {
-                    e.currentTarget.style.background = colors.lightBrown
+                    e.currentTarget.style.background = "#F2F0E6"
                     e.currentTarget.style.color = colors.darkText
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (activeTab !== "compliance") {
-                    e.currentTarget.style.background = colors.mediumBrown
-                    e.currentTarget.style.color = colors.offWhite
+                    e.currentTarget.style.background = "#FFFFFF"
+                    e.currentTarget.style.color = "#424242"
                   }
                 }}
               >
@@ -689,14 +613,14 @@ const ShopToolsPage = () => {
                 }}
                 onMouseEnter={(e) => {
                   if (activeTab !== "legitimacy") {
-                    e.currentTarget.style.background = colors.lightBrown
+                    e.currentTarget.style.background = "#F2F0E6"
                     e.currentTarget.style.color = colors.darkText
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (activeTab !== "legitimacy") {
-                    e.currentTarget.style.background = colors.mediumBrown
-                    e.currentTarget.style.color = colors.offWhite
+                    e.currentTarget.style.background = "#FFFFFF"
+                    e.currentTarget.style.color = "#424242"
                   }
                 }}
               >
@@ -711,14 +635,14 @@ const ShopToolsPage = () => {
                 }}
                 onMouseEnter={(e) => {
                   if (activeTab !== "fundability") {
-                    e.currentTarget.style.background = colors.lightBrown
+                    e.currentTarget.style.background = "#F2F0E6"
                     e.currentTarget.style.color = colors.darkText
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (activeTab !== "fundability") {
-                    e.currentTarget.style.background = colors.mediumBrown
-                    e.currentTarget.style.color = colors.offWhite
+                    e.currentTarget.style.background = "#FFFFFF"
+                    e.currentTarget.style.color = "#424242"
                   }
                 }}
               >
@@ -733,14 +657,14 @@ const ShopToolsPage = () => {
                 }}
                 onMouseEnter={(e) => {
                   if (activeTab !== "governance") {
-                    e.currentTarget.style.background = colors.lightBrown
+                    e.currentTarget.style.background = "#F2F0E6"
                     e.currentTarget.style.color = colors.darkText
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (activeTab !== "governance") {
-                    e.currentTarget.style.background = colors.mediumBrown
-                    e.currentTarget.style.color = colors.offWhite
+                    e.currentTarget.style.background = "#FFFFFF"
+                    e.currentTarget.style.color = "#424242"
                   }
                 }}
               >
@@ -755,14 +679,14 @@ const ShopToolsPage = () => {
                 }}
                 onMouseEnter={(e) => {
                   if (activeTab !== "all-toolkits") {
-                    e.currentTarget.style.background = colors.lightBrown
+                    e.currentTarget.style.background = "#F2F0E6"
                     e.currentTarget.style.color = colors.darkText
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (activeTab !== "all-toolkits") {
-                    e.currentTarget.style.background = colors.mediumBrown
-                    e.currentTarget.style.color = colors.offWhite
+                    e.currentTarget.style.background = "#FFFFFF"
+                    e.currentTarget.style.color = "#424242"
                   }
                 }}
               >

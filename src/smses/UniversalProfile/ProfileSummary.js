@@ -43,7 +43,7 @@ const ProfileSummary = ({
     if (!url) return "No document uploaded"
     if (typeof url !== "string") return "Invalid document"
     return (
-      <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px 12px", background: "linear-gradient(135deg, #a67c52, #7d5a50)", color: "#faf7f2", borderRadius: "8px", fontSize: "13px", fontWeight: "500", cursor: "pointer", maxWidth: "fit-content" }} onClick={() => window.open(url, "_blank", "noopener,noreferrer")}>
+      <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px 12px", background: "linear-gradient(135deg, #9E6E3C, #6B6B6B)", color: "#F6F5F2", borderRadius: "8px", fontSize: "13px", fontWeight: "500", cursor: "pointer", maxWidth: "fit-content" }} onClick={() => window.open(url, "_blank", "noopener,noreferrer")}>
         <FileText size={14} /><span>{label}</span><ExternalLink size={12} />
       </div>
     )
@@ -61,22 +61,22 @@ const ProfileSummary = ({
   const formatBoolean = (value) => (value ? "✅ Yes" : "❌ No")
   const handleEdit = () => { if (onEdit) onEdit() }
 
-  const sectionCardStyle = { background: "linear-gradient(135deg, rgba(250,247,242,0.9), rgba(245,240,225,0.9))", backdropFilter: "blur(20px)", borderRadius: "16px", overflow: "hidden", border: "1px solid rgba(200,182,166,0.3)", boxShadow: "0 16px 32px rgba(74,53,47,0.08)" }
-  const sectionContentStyle = { padding: "18px", background: "linear-gradient(135deg, rgba(250,247,242,0.8), rgba(240,230,217,0.6))", animation: "slideDown 0.3s ease-out" }
-  const fieldCardStyle = { background: "rgba(250,247,242,0.8)", borderRadius: "10px", padding: "12px", border: "1px solid rgba(200,182,166,0.2)" }
-  const fieldLabelStyle = { display: "block", fontSize: "11px", color: "#7d5a50", marginBottom: "4px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.4px" }
-  const fieldValueStyle = { fontSize: "13px", color: "#4a352f", fontWeight: "500" }
+  const sectionCardStyle = { background: "linear-gradient(135deg, rgba(246, 245, 242,0.9), rgba(245,240,225,0.9))", backdropFilter: "blur(20px)", borderRadius: "16px", overflow: "hidden", border: "1px solid rgba(188, 174, 156,0.3)", boxShadow: "0 16px 32px rgba(55, 44, 39,0.08)" }
+  const sectionContentStyle = { padding: "18px", background: "linear-gradient(135deg, rgba(246, 245, 242,0.8), rgba(240,230,217,0.6))", animation: "slideDown 0.3s ease-out" }
+  const fieldCardStyle = { background: "rgba(246, 245, 242,0.8)", borderRadius: "10px", padding: "12px", border: "1px solid rgba(188, 174, 156,0.2)" }
+  const fieldLabelStyle = { display: "block", fontSize: "11px", color: "#6B6B6B", marginBottom: "4px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.4px" }
+  const fieldValueStyle = { fontSize: "13px", color: "#372C27", fontWeight: "500" }
   const grid3 = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px" }
 
   const renderSectionHeader = (sectionKey, icon, title) => {
     const Icon = icon
     return (
-      <div onClick={() => toggleSection(sectionKey)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 18px", cursor: "pointer", background: expandedSections[sectionKey] ? "linear-gradient(135deg, #a67c52, #7d5a50)" : "linear-gradient(135deg, #e6d7c3, #c8b6a6)" }}>
+      <div onClick={() => toggleSection(sectionKey)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 18px", cursor: "pointer", background: expandedSections[sectionKey] ? "linear-gradient(135deg, #9E6E3C, #6B6B6B)" : "linear-gradient(135deg, #F2F0E6, #BCAE9C)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <Icon size={18} color={expandedSections[sectionKey] ? "#faf7f2" : "#4a352f"} />
-          <h2 style={{ margin: 0, fontSize: "clamp(15px, 2vw, 18px)", fontWeight: "700", color: expandedSections[sectionKey] ? "#faf7f2" : "#4a352f" }}>{title}</h2>
+          <Icon size={18} color={expandedSections[sectionKey] ? "#F6F5F2" : "#372C27"} />
+          <h2 style={{ margin: 0, fontSize: "clamp(15px, 2vw, 18px)", fontWeight: "700", color: expandedSections[sectionKey] ? "#F6F5F2" : "#372C27" }}>{title}</h2>
         </div>
-        {expandedSections[sectionKey] ? <ChevronUp size={18} color="#faf7f2" /> : <ChevronDown size={18} color="#4a352f" />}
+        {expandedSections[sectionKey] ? <ChevronUp size={18} color="#F6F5F2" /> : <ChevronDown size={18} color="#372C27" />}
       </div>
     )
   }
@@ -100,7 +100,7 @@ const ProfileSummary = ({
         {expandedSections.brandAssets && (
           <div style={sectionContentStyle}>
             {!hasAny ? (
-              <div style={{ textAlign: "center", color: "#7d5a50", padding: "16px", fontSize: "13px" }}>No brand asset information provided.</div>
+              <div style={{ textAlign: "center", color: "#6B6B6B", padding: "16px", fontSize: "13px" }}>No brand asset information provided.</div>
             ) : (
               <>
                 <div style={grid3}>
@@ -125,7 +125,7 @@ const ProfileSummary = ({
                   {companyLogo && (
                     <div style={fieldCardStyle}>
                       <span style={fieldLabelStyle}>{isNGO ? "Organisation Logo" : "Company Logo"}</span>
-                      <img src={companyLogo} alt="Logo" style={{ maxWidth: "120px", maxHeight: "120px", objectFit: "contain", borderRadius: "6px", border: "1px solid #e6d7c3", backgroundColor: "white", padding: "4px" }} />
+                      <img src={companyLogo} alt="Logo" style={{ maxWidth: "120px", maxHeight: "120px", objectFit: "contain", borderRadius: "6px", border: "1px solid #F2F0E6", backgroundColor: "white", padding: "4px" }} />
                     </div>
                   )}
                   {companyLetterhead && (
@@ -168,22 +168,22 @@ const ProfileSummary = ({
       <div key={offering.id || idx} style={{ ...fieldCardStyle, marginBottom: "10px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px", marginBottom: "6px" }}>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: "14px", fontWeight: "600", color: "#4a352f", display: "flex", alignItems: "center", gap: "6px" }}>
+            <div style={{ fontSize: "14px", fontWeight: "600", color: "#372C27", display: "flex", alignItems: "center", gap: "6px" }}>
               {offering.isPrimary && <Star size={13} fill="#8B4513" color="#8B4513" />}
               {offering.name || "Untitled offering"}
             </div>
-            {offering.breadcrumb && <div style={{ fontSize: "11px", color: "#7d5a50", marginTop: "2px" }}>{offering.breadcrumb}</div>}
+            {offering.breadcrumb && <div style={{ fontSize: "11px", color: "#6B6B6B", marginTop: "2px" }}>{offering.breadcrumb}</div>}
             {!offering.breadcrumb && (offering.customCategoryRequest || offering.customCategory) && (
               <div style={{ fontSize: "11px", color: "#92400e", marginTop: "2px", fontStyle: "italic" }}>Custom category (pending review): "{offering.customCategoryRequest || offering.customCategory}"</div>
             )}
           </div>
         </div>
-        {offering.description && <p style={{ fontSize: "12px", color: "#4a352f", margin: "4px 0 8px", lineHeight: 1.5 }}>{offering.description}</p>}
+        {offering.description && <p style={{ fontSize: "12px", color: "#372C27", margin: "4px 0 8px", lineHeight: 1.5 }}>{offering.description}</p>}
         <div style={grid3}>
-          {offering.deliveryRole?.length > 0 && <div><div style={{ fontSize: "10px", fontWeight: "600", color: "#7d5a50", textTransform: "uppercase", marginBottom: "1px" }}>{isNGO ? "Delivery Model" : "Delivery Role"}</div><div style={{ color: "#4a352f", fontSize: "12px" }}>{offering.deliveryRole.join(" • ")}</div></div>}
-          {offering.industries?.length > 0 && <div><div style={{ fontSize: "10px", fontWeight: "600", color: "#7d5a50", textTransform: "uppercase", marginBottom: "1px" }}>{isNGO ? "Thematic Sectors" : "Industries Served"}</div><div style={{ color: "#4a352f", fontSize: "12px" }}>{offering.industries.join(" • ")}</div></div>}
-          {offering.geographicCoverage?.length > 0 && <div><div style={{ fontSize: "10px", fontWeight: "600", color: "#7d5a50", textTransform: "uppercase", marginBottom: "1px" }}>Coverage</div><div style={{ color: "#4a352f", fontSize: "12px" }}>{offering.geographicCoverage.join(" • ")}</div></div>}
-          {offering.deliveryStandard && <div><div style={{ fontSize: "10px", fontWeight: "600", color: "#7d5a50", textTransform: "uppercase", marginBottom: "1px" }}>Delivery Standard</div><div style={{ color: "#4a352f", fontSize: "12px" }}>{offering.deliveryStandard}</div></div>}
+          {offering.deliveryRole?.length > 0 && <div><div style={{ fontSize: "10px", fontWeight: "600", color: "#6B6B6B", textTransform: "uppercase", marginBottom: "1px" }}>{isNGO ? "Delivery Model" : "Delivery Role"}</div><div style={{ color: "#372C27", fontSize: "12px" }}>{offering.deliveryRole.join(" • ")}</div></div>}
+          {offering.industries?.length > 0 && <div><div style={{ fontSize: "10px", fontWeight: "600", color: "#6B6B6B", textTransform: "uppercase", marginBottom: "1px" }}>{isNGO ? "Thematic Sectors" : "Industries Served"}</div><div style={{ color: "#372C27", fontSize: "12px" }}>{offering.industries.join(" • ")}</div></div>}
+          {offering.geographicCoverage?.length > 0 && <div><div style={{ fontSize: "10px", fontWeight: "600", color: "#6B6B6B", textTransform: "uppercase", marginBottom: "1px" }}>Coverage</div><div style={{ color: "#372C27", fontSize: "12px" }}>{offering.geographicCoverage.join(" • ")}</div></div>}
+          {offering.deliveryStandard && <div><div style={{ fontSize: "10px", fontWeight: "600", color: "#6B6B6B", textTransform: "uppercase", marginBottom: "1px" }}>Delivery Standard</div><div style={{ color: "#372C27", fontSize: "12px" }}>{offering.deliveryStandard}</div></div>}
         </div>
       </div>
     )
@@ -195,8 +195,8 @@ const ProfileSummary = ({
       const services = offerings.filter((o) => o.offeringType === "Service")
       return (
         <>
-          {products.length > 0 && <div style={{ marginBottom: "16px" }}><h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "10px" }}><Layers size={14} style={{ display: "inline", marginRight: "6px" }} /> {isNGO ? "Core Programmes" : "Products"} ({products.length})</h3>{products.map(renderOfferingCard)}</div>}
-          {services.length > 0 && <div style={{ marginBottom: "16px" }}><h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "10px" }}><Briefcase size={14} style={{ display: "inline", marginRight: "6px" }} /> {isNGO ? "Support Services" : "Services"} ({services.length})</h3>{services.map(renderOfferingCard)}</div>}
+          {products.length > 0 && <div style={{ marginBottom: "16px" }}><h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "10px" }}><Layers size={14} style={{ display: "inline", marginRight: "6px" }} /> {isNGO ? "Core Programmes" : "Products"} ({products.length})</h3>{products.map(renderOfferingCard)}</div>}
+          {services.length > 0 && <div style={{ marginBottom: "16px" }}><h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "10px" }}><Briefcase size={14} style={{ display: "inline", marginRight: "6px" }} /> {isNGO ? "Support Services" : "Services"} ({services.length})</h3>{services.map(renderOfferingCard)}</div>}
         </>
       )
     }
@@ -207,13 +207,13 @@ const ProfileSummary = ({
 
       return (
         <div style={{ marginBottom: "16px" }}>
-          <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "10px" }}>
+          <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "10px" }}>
             <Layers size={14} style={{ display: "inline", marginRight: "6px" }} /> Active Programmes ({programmes.length})
           </h3>
           {programmes.map((prog, idx) => (
             <div key={idx} style={{ ...fieldCardStyle, marginBottom: "10px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px", marginBottom: "6px" }}>
-                <div style={{ fontSize: "14px", fontWeight: "600", color: "#4a352f" }}>
+                <div style={{ fontSize: "14px", fontWeight: "600", color: "#372C27" }}>
                   {prog.name || `Programme ${idx + 1}`}
                 </div>
                 {prog.fundingStatus && (
@@ -222,7 +222,7 @@ const ProfileSummary = ({
                     borderRadius: "10px",
                     fontSize: "11px",
                     fontWeight: "600",
-                    backgroundColor: prog.fundingStatus === "fully_funded" ? "#e8f5e9" : "#fff8e1",
+                    backgroundColor: prog.fundingStatus === "fully_funded" ? "#e8f5e9" : "#FFF1DC",
                     color: prog.fundingStatus === "fully_funded" ? "#2e7d32" : "#b78103",
                   }}>
                     {formatLabel(prog.fundingStatus)}
@@ -230,25 +230,25 @@ const ProfileSummary = ({
                 )}
               </div>
               {prog.objective && (
-                <p style={{ fontSize: "12px", color: "#4a352f", margin: "4px 0 8px", lineHeight: 1.5 }}>{prog.objective}</p>
+                <p style={{ fontSize: "12px", color: "#372C27", margin: "4px 0 8px", lineHeight: 1.5 }}>{prog.objective}</p>
               )}
               <div style={grid3}>
                 {prog.targetBeneficiaries && (
                   <div>
-                    <div style={{ fontSize: "10px", fontWeight: "600", color: "#7d5a50", textTransform: "uppercase", marginBottom: "2px" }}>Target Beneficiaries</div>
-                    <div style={{ color: "#4a352f", fontSize: "12px" }}>{prog.targetBeneficiaries}</div>
+                    <div style={{ fontSize: "10px", fontWeight: "600", color: "#6B6B6B", textTransform: "uppercase", marginBottom: "2px" }}>Target Beneficiaries</div>
+                    <div style={{ color: "#372C27", fontSize: "12px" }}>{prog.targetBeneficiaries}</div>
                   </div>
                 )}
                 {prog.beneficiariesPerCycle && (
                   <div>
-                    <div style={{ fontSize: "10px", fontWeight: "600", color: "#7d5a50", textTransform: "uppercase", marginBottom: "2px" }}>Reach per Cycle</div>
-                    <div style={{ color: "#4a352f", fontSize: "12px" }}>{prog.beneficiariesPerCycle}</div>
+                    <div style={{ fontSize: "10px", fontWeight: "600", color: "#6B6B6B", textTransform: "uppercase", marginBottom: "2px" }}>Reach per Cycle</div>
+                    <div style={{ color: "#372C27", fontSize: "12px" }}>{prog.beneficiariesPerCycle}</div>
                   </div>
                 )}
                 {prog.geographicReach && (
                   <div>
-                    <div style={{ fontSize: "10px", fontWeight: "600", color: "#7d5a50", textTransform: "uppercase", marginBottom: "2px" }}>Geographic Scope</div>
-                    <div style={{ color: "#4a352f", fontSize: "12px" }}>{formatLabel(prog.geographicReach)}</div>
+                    <div style={{ fontSize: "10px", fontWeight: "600", color: "#6B6B6B", textTransform: "uppercase", marginBottom: "2px" }}>Geographic Scope</div>
+                    <div style={{ color: "#372C27", fontSize: "12px" }}>{formatLabel(prog.geographicReach)}</div>
                   </div>
                 )}
               </div>
@@ -268,7 +268,7 @@ const ProfileSummary = ({
       if (!labels.length && !ps.targetMarket) return null
       return (
         <div style={{ marginBottom: "16px" }}>
-          <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "10px" }}>
+          <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "10px" }}>
             <Target size={14} style={{ display: "inline", marginRight: "6px" }} /> {isNGO ? "Target Beneficiaries & Communities" : "Target Market"}
           </h3>
           <div style={fieldCardStyle}>
@@ -285,7 +285,7 @@ const ProfileSummary = ({
       const totalRevenuePercent = clients.reduce((s, c) => s + (parseFloat(c.revenuePercentage) || 0), 0)
       return (
         <div>
-          <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "10px" }}>
+          <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "10px" }}>
             {isNGO ? "Key Institutional Donors & Delivery Partners" : "Key Clients"}
           </h3>
           {totalRevenuePercent > 0 && (
@@ -315,7 +315,7 @@ const ProfileSummary = ({
             ].filter(([, value]) => value)
             return (
               <details key={client.id || idx} style={{ ...fieldCardStyle, marginBottom: 10 }}>
-                <summary style={{ cursor: "pointer", color: "#4a352f", fontWeight: 600, overflowWrap: "anywhere" }}>
+                <summary style={{ cursor: "pointer", color: "#372C27", fontWeight: 600, overflowWrap: "anywhere" }}>
                   {[client.name || (isNGO ? "Unnamed partner" : "Unnamed client"), type,
                     client.revenuePercentage !== "" && client.revenuePercentage != null
                       ? `${client.revenuePercentage}% ${isNGO ? "funding" : "revenue"}` : ""].filter(Boolean).join(" · ")}
@@ -360,7 +360,7 @@ const ProfileSummary = ({
         {expandedSections.contactDetails && (
           <div style={sectionContentStyle}>
             <div style={grid3}>
-              <div style={fieldCardStyle}><span style={fieldLabelStyle}>{isNGO ? "Primary Representative" : "Primary Contact"}</span><div style={{ fontSize: "14px", fontWeight: "600", color: "#4a352f" }}>{contact.contactTitle || ""} {contact.contactName || "Not provided"}</div><div style={{ fontSize: "12px", color: "#7d5a50", marginTop: "2px" }}>{contact.position || "Position not specified"}</div></div>
+              <div style={fieldCardStyle}><span style={fieldLabelStyle}>{isNGO ? "Primary Representative" : "Primary Contact"}</span><div style={{ fontSize: "14px", fontWeight: "600", color: "#372C27" }}>{contact.contactTitle || ""} {contact.contactName || "Not provided"}</div><div style={{ fontSize: "12px", color: "#6B6B6B", marginTop: "2px" }}>{contact.position || "Position not specified"}</div></div>
               <div style={fieldCardStyle}><span style={fieldLabelStyle}><Phone size={11} style={{ display: "inline", marginRight: "3px" }} /> {isNGO ? "Organisation Phone" : "Business Phone"}</span><span style={fieldValueStyle}>{contact.businessPhone || "Not provided"}</span></div>
               <div style={fieldCardStyle}><span style={fieldLabelStyle}><Phone size={11} style={{ display: "inline", marginRight: "3px" }} /> {isNGO ? "Organisation WhatsApp / Mobile" : "Mobile"}</span><span style={fieldValueStyle}>{contact.mobile || "Not provided"}</span></div>
               <div style={fieldCardStyle}><span style={fieldLabelStyle}><Mail size={11} style={{ display: "inline", marginRight: "3px" }} /> {isNGO ? "Official Email" : "Email"}</span><span style={fieldValueStyle}>{contact.email || "Not provided"}</span></div>
@@ -382,7 +382,7 @@ const ProfileSummary = ({
           {renderSectionHeader("legalCompliance", Shield, "Legal & Compliance")}
           {expandedSections.legalCompliance && (
             <div style={sectionContentStyle}>
-              <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "10px" }}>Non-Profit Registrations & Approvals</h3>
+              <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "10px" }}>Non-Profit Registrations & Approvals</h3>
               <div style={grid3}>
                 <div style={fieldCardStyle}><span style={fieldLabelStyle}>DSD NPO Status</span><span style={fieldValueStyle}>{formatLabel(legal.dsdRegistrationStatus) || "Not registered"}</span></div>
                 <div style={fieldCardStyle}><span style={fieldLabelStyle}>DSD NPO Number</span><span style={fieldValueStyle}>{legal.dsdRegistrationNumber || "Not provided"}</span></div>
@@ -416,7 +416,7 @@ const ProfileSummary = ({
               <div style={{ ...fieldCardStyle, gridColumn: '1 / -1' }}>
                 <span style={fieldLabelStyle}><AlertTriangle size={11} /> Pending Legal Judgments</span>
                 <span style={fieldValueStyle}>{legal.pendingLegalJudgments || "Not provided"}</span>
-                {legal.pendingLegalJudgments === "Yes" && legal.pendingLegalJudgmentsDetails && <div style={{ marginTop: "6px", padding: "6px", background: "rgba(166,124,82,0.05)", borderRadius: "4px", fontSize: "12px" }}>{legal.pendingLegalJudgmentsDetails}</div>}
+                {legal.pendingLegalJudgments === "Yes" && legal.pendingLegalJudgmentsDetails && <div style={{ marginTop: "6px", padding: "6px", background: "rgba(158, 110, 60,0.05)", borderRadius: "4px", fontSize: "12px" }}>{legal.pendingLegalJudgmentsDetails}</div>}
               </div>
             </div>
           </div>
@@ -433,25 +433,25 @@ const ProfileSummary = ({
       if (founders.length === 0) return null
       return (
         <div style={{ marginTop: "16px" }}>
-          <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "8px" }}>Founders</h3>
+          <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "8px" }}>Founders</h3>
           <div style={{ ...fieldCardStyle, overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px" }}>
               <thead>
-                <tr style={{ borderBottom: "2px solid #c8b6a6" }}>
+                <tr style={{ borderBottom: "2px solid #BCAE9C" }}>
                   {["Name", "Country", "Contribution", "Active", "Race", "Gender", "Youth", "Disabled"].map((h) => (
-                    <th key={h} style={{ padding: "6px 4px", textAlign: "left", fontSize: "9px", fontWeight: "700", color: "#7d5a50", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
+                    <th key={h} style={{ padding: "6px 4px", textAlign: "left", fontSize: "9px", fontWeight: "700", color: "#6B6B6B", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {founders.map((f, i) => (
-                  <tr key={i} style={{ borderBottom: "1px solid #e6d7c3" }}>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontWeight: "600", fontSize: "11px" }}>{f.name || "—"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{f.country || f.nationality || "—"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{f.roleDescription || f.contribution || "Founder"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{formatBoolean(f.isActive)}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{f.race || "—"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{f.gender || "—"}</td>
+                  <tr key={i} style={{ borderBottom: "1px solid #F2F0E6" }}>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontWeight: "600", fontSize: "11px" }}>{f.name || "—"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{f.country || f.nationality || "—"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{f.roleDescription || f.contribution || "Founder"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{formatBoolean(f.isActive)}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{f.race || "—"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{f.gender || "—"}</td>
                     <td style={{ padding: "5px 4px", fontSize: "11px" }}>{formatBoolean(f.isYouth)}</td>
                     <td style={{ padding: "5px 4px", fontSize: "11px" }}>{formatBoolean(f.isDisabled)}</td>
                   </tr>
@@ -468,26 +468,26 @@ const ProfileSummary = ({
       if (shareholders.length === 0) return null
       return (
         <div style={{ marginTop: "16px" }}>
-          <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "8px" }}>Shareholders</h3>
+          <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "8px" }}>Shareholders</h3>
           <div style={{ ...fieldCardStyle, overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px" }}>
               <thead>
-                <tr style={{ borderBottom: "2px solid #c8b6a6" }}>
+                <tr style={{ borderBottom: "2px solid #BCAE9C" }}>
                   {["Name", "Country", "%", "Issued", "Race", "Gender", "Appointment Date", "LinkedIn", "Youth", "Disabled", "Also Director"].map((h) => (
-                    <th key={h} style={{ padding: "6px 4px", textAlign: "left", fontSize: "9px", fontWeight: "700", color: "#7d5a50", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
+                    <th key={h} style={{ padding: "6px 4px", textAlign: "left", fontSize: "9px", fontWeight: "700", color: "#6B6B6B", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {shareholders.map((sh, i) => (
-                  <tr key={i} style={{ borderBottom: "1px solid #e6d7c3" }}>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontWeight: "500", fontSize: "11px" }}>{sh.name || "—"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{sh.country || "—"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontWeight: "600", fontSize: "11px" }}>{sh.shareholding || "0"}%</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{sh.issuedShares || "0"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{sh.race || "—"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{sh.gender || "—"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{formatDate(sh.doa)}</td>
+                  <tr key={i} style={{ borderBottom: "1px solid #F2F0E6" }}>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontWeight: "500", fontSize: "11px" }}>{sh.name || "—"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{sh.country || "—"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontWeight: "600", fontSize: "11px" }}>{sh.shareholding || "0"}%</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{sh.issuedShares || "0"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{sh.race || "—"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{sh.gender || "—"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{formatDate(sh.doa)}</td>
                     <td style={{ padding: "5px 4px" }}>{sh.linkedin ? renderLinkedInLink(sh.linkedin) : "—"}</td>
                     <td style={{ padding: "5px 4px", fontSize: "11px" }}>{formatBoolean(sh.isYouth)}</td>
                     <td style={{ padding: "5px 4px", fontSize: "11px" }}>{formatBoolean(sh.isDisabled)}</td>
@@ -513,31 +513,31 @@ const ProfileSummary = ({
 
       return (
         <div style={{ marginTop: "16px" }}>
-          <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "8px" }}>{bodyTitle}</h3>
+          <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "8px" }}>{bodyTitle}</h3>
           <div style={{ ...fieldCardStyle, overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px" }}>
               <thead>
-                <tr style={{ borderBottom: "2px solid #c8b6a6" }}>
+                <tr style={{ borderBottom: "2px solid #BCAE9C" }}>
                   {["Name", "Roles", "Nationality", "Appointment Date", ...(isNGO ? ["Term End"] : []), "Committee Membership", "Exec/Non-Exec", "Race", "Gender", "LinkedIn & CV", "Youth", "Disabled"].map((h) => (
-                    <th key={h} style={{ padding: "6px 4px", textAlign: "left", fontSize: "9px", fontWeight: "700", color: "#7d5a50", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
+                    <th key={h} style={{ padding: "6px 4px", textAlign: "left", fontSize: "9px", fontWeight: "700", color: "#6B6B6B", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {directors.map((d, i) => (
-                  <tr key={i} style={{ borderBottom: "1px solid #e6d7c3" }}>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontWeight: "500", fontSize: "11px" }}>
+                  <tr key={i} style={{ borderBottom: "1px solid #F2F0E6" }}>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontWeight: "500", fontSize: "11px" }}>
                       {d.name || "—"}
                       {d.isChairperson && <span style={{ marginLeft: "4px", fontSize: "9px", color: "#b45309", fontWeight: "700" }}>★ Chair</span>}
                     </td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "10px" }}>{(d.roles || []).map((r) => r === "Other" ? (d.customRole || "Other") : r).join(", ") || "Member"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{d.nationality || "—"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "10px" }}>{(d.roles || []).map((r) => r === "Other" ? (d.customRole || "Other") : r).join(", ") || "Member"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{d.nationality || "—"}</td>
                     <td style={{ padding: "5px 4px" }}>{formatDate(d.doa)}</td>
                     {isNGO && <td style={{ padding: "5px 4px" }}>{formatDate(d.termEndDate)}</td>}
                     <td style={{ padding: "5px 4px" }}>{(d.committeeMembership || []).map((item) => item === "Other" ? d.customCommittee || item : item).join(", ") || "—"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{d.execType || "Non-Executive"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{d.race || "—"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{d.gender || "—"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{d.execType || "Non-Executive"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{d.race || "—"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{d.gender || "—"}</td>
                     <td style={{ padding: "5px 4px" }}>
                       <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
                         {d.linkedin && renderLinkedInLink(d.linkedin)}
@@ -561,26 +561,26 @@ const ProfileSummary = ({
       if (executives.length === 0) return null
       return (
         <div style={{ marginTop: "16px" }}>
-          <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "8px" }}>
+          <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "8px" }}>
             {isNGO ? "Executive Leadership & Programme Leads" : "Executive Management"}
           </h3>
           <div style={{ ...fieldCardStyle, overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px" }}>
               <thead>
-                <tr style={{ borderBottom: "2px solid #c8b6a6" }}>
+                <tr style={{ borderBottom: "2px solid #BCAE9C" }}>
                   {["Name", "Position", "Nationality", "Race", "Gender"].map((h) => (
-                    <th key={h} style={{ padding: "6px 4px", textAlign: "left", fontSize: "9px", fontWeight: "700", color: "#7d5a50", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
+                    <th key={h} style={{ padding: "6px 4px", textAlign: "left", fontSize: "9px", fontWeight: "700", color: "#6B6B6B", textTransform: "uppercase", whiteSpace: "nowrap" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {executives.map((ex, i) => (
-                  <tr key={i} style={{ borderBottom: "1px solid #e6d7c3" }}>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontWeight: "500", fontSize: "11px" }}>{ex.name || "—"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{ex.position === "Other" ? (ex.customPosition || "Other") : (ex.position || "—")}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{ex.nationality || "—"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{ex.race || "—"}</td>
-                    <td style={{ padding: "5px 4px", color: "#4a352f", fontSize: "11px" }}>{ex.gender || "—"}</td>
+                  <tr key={i} style={{ borderBottom: "1px solid #F2F0E6" }}>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontWeight: "500", fontSize: "11px" }}>{ex.name || "—"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{ex.position === "Other" ? (ex.customPosition || "Other") : (ex.position || "—")}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{ex.nationality || "—"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{ex.race || "—"}</td>
+                    <td style={{ padding: "5px 4px", color: "#372C27", fontSize: "11px" }}>{ex.gender || "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -620,7 +620,7 @@ const ProfileSummary = ({
           <div style={sectionContentStyle}>
             {isNGO ? (
               <>
-                <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "8px" }}>Delivery Capacity & Safeguarding</h3>
+                <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "8px" }}>Delivery Capacity & Safeguarding</h3>
                 <div style={grid3}>
                   <div style={fieldCardStyle}><span style={fieldLabelStyle}>Delivery Partners & Sub-Contracting</span><span style={fieldValueStyle}>{ops.deliveryPartners === "yes" ? "✅ Engages delivery partners" : "Direct delivery"}</span></div>
                   <div style={fieldCardStyle}><span style={fieldLabelStyle}>Delivery Continuity & Partner Risk</span><span style={fieldValueStyle}>{ops.deliveryContinuityRisk === "yes" ? "✅ Documented contingency in place" : "No formal contingency"}</span></div>
@@ -654,11 +654,11 @@ const ProfileSummary = ({
 
             {ops.suppliers?.length > 0 && (
               <div style={{ marginTop: "16px" }}>
-                <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "8px" }}>Suppliers</h3>
+                <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "8px" }}>Suppliers</h3>
                 <div style={{ ...fieldCardStyle, overflowX: "auto" }}>
                   <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px" }}>
-                    <thead><tr style={{ borderBottom: "2px solid #c8b6a6", backgroundColor: "#5c3a1e" }}><th style={{ padding: "6px 8px", textAlign: "left", color: "#fff", fontWeight: "600", fontSize: "9px" }}>#</th><th style={{ padding: "6px 8px", textAlign: "left", color: "#fff", fontWeight: "600", fontSize: "9px" }}>Company</th><th style={{ padding: "6px 8px", textAlign: "left", color: "#fff", fontWeight: "600", fontSize: "9px" }}>Contact</th></tr></thead>
-                    <tbody>{ops.suppliers.map((s, i) => (<tr key={i} style={{ borderBottom: "1px solid #e6d7c3" }}><td style={{ padding: "5px 8px", color: "#4a352f", fontSize: "11px" }}>{i + 1}</td><td style={{ padding: "5px 8px", color: "#4a352f", fontSize: "11px" }}>{s.name || "—"}</td><td style={{ padding: "5px 8px", color: "#4a352f", fontSize: "11px" }}>{s.contact || "—"}</td></tr>))}</tbody>
+                    <thead><tr style={{ borderBottom: "2px solid #BCAE9C", backgroundColor: "#5c3a1e" }}><th style={{ padding: "6px 8px", textAlign: "left", color: "#fff", fontWeight: "600", fontSize: "9px" }}>#</th><th style={{ padding: "6px 8px", textAlign: "left", color: "#fff", fontWeight: "600", fontSize: "9px" }}>Company</th><th style={{ padding: "6px 8px", textAlign: "left", color: "#fff", fontWeight: "600", fontSize: "9px" }}>Contact</th></tr></thead>
+                    <tbody>{ops.suppliers.map((s, i) => (<tr key={i} style={{ borderBottom: "1px solid #F2F0E6" }}><td style={{ padding: "5px 8px", color: "#372C27", fontSize: "11px" }}>{i + 1}</td><td style={{ padding: "5px 8px", color: "#372C27", fontSize: "11px" }}>{s.name || "—"}</td><td style={{ padding: "5px 8px", color: "#372C27", fontSize: "11px" }}>{s.contact || "—"}</td></tr>))}</tbody>
                   </table>
                 </div>
               </div>
@@ -666,7 +666,7 @@ const ProfileSummary = ({
 
             {ops.premisesStatus && (
               <div style={{ marginTop: "16px" }}>
-                <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "8px" }}>Premises</h3>
+                <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "8px" }}>Premises</h3>
                 <div style={grid3}>
                   <div style={fieldCardStyle}><span style={fieldLabelStyle}>Status</span><span style={fieldValueStyle}>{formatLabel(ops.premisesStatus)}</span></div>
                   {ops.premisesType && <div style={fieldCardStyle}><span style={fieldLabelStyle}>Type</span><span style={fieldValueStyle}>{formatLabel(ops.premisesType)}</span></div>}
@@ -678,7 +678,7 @@ const ProfileSummary = ({
 
             {ops.industryAccreditations?.length > 0 && (
               <div style={{ marginTop: "16px" }}>
-                <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "8px" }}>Industry Accreditations</h3>
+                <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "8px" }}>Industry Accreditations</h3>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
                   {ops.industryAccreditations.map((acc, i) => (
                     <span key={i} style={{ padding: "3px 10px", borderRadius: "12px", fontSize: "11px", fontWeight: "600", backgroundColor: "#f3ebe0", color: "#5c3a1e", border: "1px solid #d6c4a8" }}>{acc}</span>
@@ -689,9 +689,9 @@ const ProfileSummary = ({
 
             {ops.operationalChallenges && (
               <div style={{ marginTop: "16px" }}>
-                <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "8px" }}>{isNGO ? "Delivery & Operational Constraints" : "Operational Challenges"}</h3>
-                <div style={{ background: "rgba(166,124,82,0.1)", borderRadius: "10px", padding: "12px", border: "1px solid rgba(166,124,82,0.2)" }}>
-                  <p style={{ fontSize: "12px", color: "#4a352f", lineHeight: "1.6", margin: 0 }}>{ops.operationalChallenges}</p>
+                <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "8px" }}>{isNGO ? "Delivery & Operational Constraints" : "Operational Challenges"}</h3>
+                <div style={{ background: "rgba(158, 110, 60,0.1)", borderRadius: "10px", padding: "12px", border: "1px solid rgba(158, 110, 60,0.2)" }}>
+                  <p style={{ fontSize: "12px", color: "#372C27", lineHeight: "1.6", margin: 0 }}>{ops.operationalChallenges}</p>
                 </div>
               </div>
             )}
@@ -710,17 +710,17 @@ const ProfileSummary = ({
       <div className="main-container" style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", minHeight: "100vh", width: "100%", padding: "16px", boxSizing: "border-box" }}>
         <div style={{ width: "100%", maxWidth: "none" }}>
           {/* Header Banner */}
-          <div style={{ background: "linear-gradient(135deg, rgba(250,247,242,0.9), rgba(245,240,225,0.9))", borderRadius: "16px", padding: "18px", marginBottom: "16px", boxShadow: "0 20px 40px rgba(74,53,47,0.1)", border: "1px solid rgba(200,182,166,0.3)" }}>
+          <div style={{ background: "linear-gradient(135deg, rgba(246, 245, 242,0.9), rgba(245,240,225,0.9))", borderRadius: "16px", padding: "18px", marginBottom: "16px", boxShadow: "0 20px 40px rgba(55, 44, 39,0.1)", border: "1px solid rgba(188, 174, 156,0.3)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", flexWrap: "wrap" }}>
               <div style={{ flex: 1, minWidth: "220px" }}>
-                <h1 style={{ background: "linear-gradient(135deg, #4a352f, #7d5a50)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontSize: "clamp(22px, 3.5vw, 32px)", fontWeight: "800", margin: "0 0 6px 0" }}>
+                <h1 style={{ background: "linear-gradient(135deg, #372C27, #6B6B6B)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontSize: "clamp(22px, 3.5vw, 32px)", fontWeight: "800", margin: "0 0 6px 0" }}>
                   {isNGO ? "My NGO Profile" : "Universal Profile"}
                 </h1>
-                <p style={{ color: "#7d5a50", fontSize: "clamp(13px, 1.5vw, 16px)", margin: 0, fontWeight: "500" }}>
+                <p style={{ color: "#6B6B6B", fontSize: "clamp(13px, 1.5vw, 16px)", margin: 0, fontWeight: "500" }}>
                   {isNGO ? "Complete Organisation & Impact Overview" : "Complete Business Overview"}
                 </p>
               </div>
-              <button onClick={handleEdit} style={{ display: "flex", alignItems: "center", gap: "6px", padding: "10px 16px", background: "linear-gradient(135deg, #a67c52, #7d5a50)", color: "#faf7f2", border: "none", borderRadius: "10px", fontSize: "13px", fontWeight: "600", cursor: "pointer", boxShadow: "0 4px 16px rgba(166,124,82,0.3)" }}>
+              <button onClick={handleEdit} style={{ display: "flex", alignItems: "center", gap: "6px", padding: "10px 16px", background: "linear-gradient(135deg, #9E6E3C, #6B6B6B)", color: "#F6F5F2", border: "none", borderRadius: "10px", fontSize: "13px", fontWeight: "600", cursor: "pointer", boxShadow: "0 4px 16px rgba(158, 110, 60,0.3)" }}>
                 <Edit size={14} /> Edit Profile
               </button>
             </div>
@@ -755,15 +755,15 @@ const ProfileSummary = ({
                     )}
                   </div>
                   {isNGO && data?.entityOverview?.mission && (
-                    <div style={{ background: "rgba(166,124,82,0.1)", borderRadius: "10px", padding: "12px", border: "1px solid rgba(166,124,82,0.2)", marginTop: "12px" }}>
+                    <div style={{ background: "rgba(158, 110, 60,0.1)", borderRadius: "10px", padding: "12px", border: "1px solid rgba(158, 110, 60,0.2)", marginTop: "12px" }}>
                       <span style={{ ...fieldLabelStyle, fontWeight: "700" }}>Mission Statement</span>
-                      <p style={{ fontSize: "13px", color: "#4a352f", lineHeight: "1.6", margin: 0 }}>{data.entityOverview.mission}</p>
+                      <p style={{ fontSize: "13px", color: "#372C27", lineHeight: "1.6", margin: 0 }}>{data.entityOverview.mission}</p>
                     </div>
                   )}
                   {data?.entityOverview?.businessDescription && (
-                    <div style={{ background: "rgba(166,124,82,0.1)", borderRadius: "10px", padding: "12px", border: "1px solid rgba(166,124,82,0.2)", marginTop: "12px" }}>
+                    <div style={{ background: "rgba(158, 110, 60,0.1)", borderRadius: "10px", padding: "12px", border: "1px solid rgba(158, 110, 60,0.2)", marginTop: "12px" }}>
                       <span style={{ ...fieldLabelStyle, fontWeight: "700" }}>{isNGO ? "Organisation Overview" : "Business Description"}</span>
-                      <p style={{ fontSize: "13px", color: "#4a352f", lineHeight: "1.6", margin: 0 }}>{data.entityOverview.businessDescription}</p>
+                      <p style={{ fontSize: "13px", color: "#372C27", lineHeight: "1.6", margin: 0 }}>{data.entityOverview.businessDescription}</p>
                     </div>
                   )}
                 </div>
@@ -790,7 +790,7 @@ const ProfileSummary = ({
               {renderSectionHeader("financialOverview", DollarSign, "Financial Overview")}
               {expandedSections.financialOverview && (
                 <div style={sectionContentStyle}>
-                  <h3 style={{ fontSize: "15px", fontWeight: "700", color: "#4a352f", marginBottom: "10px" }}>A. Financial Performance</h3>
+                  <h3 style={{ fontSize: "15px", fontWeight: "700", color: "#372C27", marginBottom: "10px" }}>A. Financial Performance</h3>
 
                   <h4 style={{ fontSize: "13px", fontWeight: "600", color: "#5c3a1e", marginBottom: "6px" }}>
                     {isNGO ? "Statement of Comprehensive Income (Surplus / Deficit)" : "Income Statement"}
@@ -807,10 +807,10 @@ const ProfileSummary = ({
                           { label: isNGO ? "Operating Surplus / (Deficit)" : "Operating Profit", current: data?.financialOverview?.incomeOperatingProfitCurrent, previous: data?.financialOverview?.incomeOperatingProfitPrevious },
                           { label: isNGO ? "Total Surplus / (Deficit)" : "Net Profit", current: data?.financialOverview?.incomeNetProfitCurrent, previous: data?.financialOverview?.incomeNetProfitPrevious, hl: true },
                         ].filter((r) => r.current || r.previous || r.label === "Currency").map((row, i) => (
-                          <tr key={i} style={{ borderBottom: "1px solid #e6d7c3", backgroundColor: row.hl ? "#f9f7f3" : "transparent" }}>
-                            <td style={{ padding: "5px 8px", fontWeight: row.hl ? "600" : "400", color: "#4a352f", fontSize: "11px" }}>{row.label}</td>
-                            <td style={{ padding: "5px 8px", textAlign: "right", color: "#4a352f", fontSize: "11px" }}>{row.current || "—"}</td>
-                            <td style={{ padding: "5px 8px", textAlign: "right", color: "#4a352f", fontSize: "11px" }}>{row.previous || "—"}</td>
+                          <tr key={i} style={{ borderBottom: "1px solid #F2F0E6", backgroundColor: row.hl ? "#f9f7f3" : "transparent" }}>
+                            <td style={{ padding: "5px 8px", fontWeight: row.hl ? "600" : "400", color: "#372C27", fontSize: "11px" }}>{row.label}</td>
+                            <td style={{ padding: "5px 8px", textAlign: "right", color: "#372C27", fontSize: "11px" }}>{row.current || "—"}</td>
+                            <td style={{ padding: "5px 8px", textAlign: "right", color: "#372C27", fontSize: "11px" }}>{row.previous || "—"}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -824,7 +824,7 @@ const ProfileSummary = ({
                       <div style={{ ...fieldCardStyle, overflowX: "auto", marginBottom: "12px" }}>
                         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px" }}>
                           <thead>
-                            <tr style={{ borderBottom: "2px solid #c8b6a6", backgroundColor: "#7d5a50" }}>
+                            <tr style={{ borderBottom: "2px solid #BCAE9C", backgroundColor: "#6B6B6B" }}>
                               <th style={{ padding: "6px 8px", textAlign: "left", color: "#ffffff", fontWeight: "600", fontSize: "9px" }}>Source Type</th>
                               <th style={{ padding: "6px 8px", textAlign: "right", color: "#ffffff", fontWeight: "600", fontSize: "9px" }}>Amount (ZAR)</th>
                               <th style={{ padding: "6px 8px", textAlign: "right", color: "#ffffff", fontWeight: "600", fontSize: "9px" }}>Share</th>
@@ -832,10 +832,10 @@ const ProfileSummary = ({
                           </thead>
                           <tbody>
                             {data.financialOverview.incomeSources.map((src, i) => (
-                              <tr key={i} style={{ borderBottom: "1px solid #e6d7c3" }}>
-                                <td style={{ padding: "5px 8px", color: "#4a352f", fontSize: "11px" }}>{src.sourceName || formatLabel(src.sourceType)}</td>
-                                <td style={{ padding: "5px 8px", textAlign: "right", color: "#4a352f", fontSize: "11px" }}>R {Number(src.amount || 0).toLocaleString()}</td>
-                                <td style={{ padding: "5px 8px", textAlign: "right", color: "#4a352f", fontSize: "11px" }}>{src.percentage || 0}%</td>
+                              <tr key={i} style={{ borderBottom: "1px solid #F2F0E6" }}>
+                                <td style={{ padding: "5px 8px", color: "#372C27", fontSize: "11px" }}>{src.sourceName || formatLabel(src.sourceType)}</td>
+                                <td style={{ padding: "5px 8px", textAlign: "right", color: "#372C27", fontSize: "11px" }}>R {Number(src.amount || 0).toLocaleString()}</td>
+                                <td style={{ padding: "5px 8px", textAlign: "right", color: "#372C27", fontSize: "11px" }}>{src.percentage || 0}%</td>
                               </tr>
                             ))}
                           </tbody>
@@ -851,7 +851,7 @@ const ProfileSummary = ({
                       <div style={{ ...fieldCardStyle, overflowX: "auto", marginBottom: "12px" }}>
                         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px" }}>
                           <thead>
-                            <tr style={{ borderBottom: "2px solid #c8b6a6", backgroundColor: "#7d5a50" }}>
+                            <tr style={{ borderBottom: "2px solid #BCAE9C", backgroundColor: "#6B6B6B" }}>
                               <th style={{ padding: "6px 8px", textAlign: "left", color: "#ffffff", fontWeight: "600", fontSize: "9px" }}>Funder Name</th>
                               <th style={{ padding: "6px 8px", textAlign: "left", color: "#ffffff", fontWeight: "600", fontSize: "9px" }}>Purpose</th>
                               <th style={{ padding: "6px 8px", textAlign: "right", color: "#ffffff", fontWeight: "600", fontSize: "9px" }}>Amount</th>
@@ -860,11 +860,11 @@ const ProfileSummary = ({
                           </thead>
                           <tbody>
                             {data.financialOverview.keyFunders.map((funder, i) => (
-                              <tr key={i} style={{ borderBottom: "1px solid #e6d7c3" }}>
-                                <td style={{ padding: "5px 8px", fontWeight: "600", color: "#4a352f", fontSize: "11px" }}>{funder.funderName || "Confidential"}</td>
-                                <td style={{ padding: "5px 8px", color: "#4a352f", fontSize: "11px" }}>{funder.programmePurpose || "General Support"}</td>
-                                <td style={{ padding: "5px 8px", textAlign: "right", color: "#4a352f", fontSize: "11px" }}>R {Number(funder.committedAmount || 0).toLocaleString()}</td>
-                                <td style={{ padding: "5px 8px", textAlign: "center", color: "#4a352f", fontSize: "11px" }}>{formatLabel(funder.status || "Committed")}</td>
+                              <tr key={i} style={{ borderBottom: "1px solid #F2F0E6" }}>
+                                <td style={{ padding: "5px 8px", fontWeight: "600", color: "#372C27", fontSize: "11px" }}>{funder.funderName || "Confidential"}</td>
+                                <td style={{ padding: "5px 8px", color: "#372C27", fontSize: "11px" }}>{funder.programmePurpose || "General Support"}</td>
+                                <td style={{ padding: "5px 8px", textAlign: "right", color: "#372C27", fontSize: "11px" }}>R {Number(funder.committedAmount || 0).toLocaleString()}</td>
+                                <td style={{ padding: "5px 8px", textAlign: "center", color: "#372C27", fontSize: "11px" }}>{formatLabel(funder.status || "Committed")}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -880,7 +880,7 @@ const ProfileSummary = ({
                       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "10px", marginBottom: "14px" }}>
                         <div style={fieldCardStyle}><span style={fieldLabelStyle}>Unrestricted Cash</span><span style={fieldValueStyle}>{data.financialOverview.unrestrictedCash ? `R ${Number(data.financialOverview.unrestrictedCash).toLocaleString()}` : "Not provided"}</span></div>
                         <div style={fieldCardStyle}><span style={fieldLabelStyle}>Monthly Burn</span><span style={fieldValueStyle}>{data.financialOverview.monthlyOperatingBurn ? `R ${Number(data.financialOverview.monthlyOperatingBurn).toLocaleString()}` : "Not provided"}</span></div>
-                        <div style={fieldCardStyle}><span style={fieldLabelStyle}>Calculated Runway</span><span style={{ ...fieldValueStyle, fontWeight: "700", color: "#7d5a50" }}>{data.financialOverview.cashRunwayMonths ? `${data.financialOverview.cashRunwayMonths} Months` : "Not calculated"}</span></div>
+                        <div style={fieldCardStyle}><span style={fieldLabelStyle}>Calculated Runway</span><span style={{ ...fieldValueStyle, fontWeight: "700", color: "#6B6B6B" }}>{data.financialOverview.cashRunwayMonths ? `${data.financialOverview.cashRunwayMonths} Months` : "Not calculated"}</span></div>
                         <div style={fieldCardStyle}><span style={fieldLabelStyle}>Restricted Balances</span><span style={fieldValueStyle}>{data.financialOverview.restrictedBalances ? `R ${Number(data.financialOverview.restrictedBalances).toLocaleString()}` : "R 0"}</span></div>
                       </div>
                     </>
@@ -899,17 +899,17 @@ const ProfileSummary = ({
                           { label: isNGO ? "Accumulated Funds / Net Assets" : "Equity", current: data?.financialOverview?.balanceEquityCurrent, previous: data?.financialOverview?.balanceEquityPrevious },
                           { label: "Total Liabilities", current: data?.financialOverview?.balanceTotalLiabilitiesCurrent, previous: data?.financialOverview?.balanceTotalLiabilitiesPrevious, hl: true },
                         ].filter((r) => r.current || r.previous).map((row, i) => (
-                          <tr key={i} style={{ borderBottom: "1px solid #e6d7c3", backgroundColor: row.hl ? "#f9f7f3" : "transparent" }}>
-                            <td style={{ padding: "5px 8px", fontWeight: row.hl ? "600" : "400", color: "#4a352f", fontSize: "11px" }}>{row.label}</td>
-                            <td style={{ padding: "5px 8px", textAlign: "right", color: "#4a352f", fontSize: "11px" }}>{row.current || "—"}</td>
-                            <td style={{ padding: "5px 8px", textAlign: "right", color: "#4a352f", fontSize: "11px" }}>{row.previous || "—"}</td>
+                          <tr key={i} style={{ borderBottom: "1px solid #F2F0E6", backgroundColor: row.hl ? "#f9f7f3" : "transparent" }}>
+                            <td style={{ padding: "5px 8px", fontWeight: row.hl ? "600" : "400", color: "#372C27", fontSize: "11px" }}>{row.label}</td>
+                            <td style={{ padding: "5px 8px", textAlign: "right", color: "#372C27", fontSize: "11px" }}>{row.current || "—"}</td>
+                            <td style={{ padding: "5px 8px", textAlign: "right", color: "#372C27", fontSize: "11px" }}>{row.previous || "—"}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
 
-                  <h3 style={{ fontSize: "15px", fontWeight: "700", color: "#4a352f", marginBottom: "10px", marginTop: "16px" }}>B. Financial Management &amp; Systems</h3>
+                  <h3 style={{ fontSize: "15px", fontWeight: "700", color: "#372C27", marginBottom: "10px", marginTop: "16px" }}>B. Financial Management &amp; Systems</h3>
                   <div style={grid3}>
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>Books Up to Date</span><span style={fieldValueStyle}>{formatLabel(data?.financialOverview?.booksUpToDate)}</span></div>
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>Management Accounts</span><span style={fieldValueStyle}>{formatLabel(data?.financialOverview?.hasManagementAccounts)}</span></div>
@@ -919,7 +919,7 @@ const ProfileSummary = ({
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>{isNGO ? "Financials Audited / Reviewed" : "Financials Audited"}</span><span style={fieldValueStyle}>{formatLabel(data?.financialOverview?.financialsAudited)}</span></div>
                   </div>
 
-                  <h3 style={{ fontSize: "15px", fontWeight: "700", color: "#4a352f", marginBottom: "10px", marginTop: "16px" }}>C. Support Intent</h3>
+                  <h3 style={{ fontSize: "15px", fontWeight: "700", color: "#372C27", marginBottom: "10px", marginTop: "16px" }}>C. Support Intent</h3>
                   <div style={grid3}>
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>{isNGO ? "Seeking Funding & Donor Support" : "Seeking Funding"}</span><span style={fieldValueStyle}>{formatLabel(data?.financialOverview?.seekingFunding)}</span></div>
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>Support Type Needed</span><span style={fieldValueStyle}>{data?.financialOverview?.supportTypeNeeded?.length > 0 ? data.financialOverview.supportTypeNeeded.map((s) => formatLabel(s)).join(" • ") : "None"}</span></div>
@@ -936,34 +936,34 @@ const ProfileSummary = ({
               {renderSectionHeader("governance", FileCheck, isNGO ? "Governance & ESG" : "ESG Overview")}
               {expandedSections.governance && (
                 <div style={sectionContentStyle}>
-                  <h3 style={{ fontSize: "15px", fontWeight: "700", color: "#4a352f", marginBottom: "10px" }}>Policies &amp; Controls</h3>
+                  <h3 style={{ fontSize: "15px", fontWeight: "700", color: "#372C27", marginBottom: "10px" }}>Policies &amp; Controls</h3>
                   {data?.governance?.governanceChecklist && Object.keys(data.governance.governanceChecklist).length > 0 ? (
                     <>
-                      <div style={{ background: "rgba(166,124,82,0.1)", borderRadius: "10px", padding: "14px", border: "1px solid rgba(166,124,82,0.2)", marginBottom: "14px" }}>
+                      <div style={{ background: "rgba(158, 110, 60,0.1)", borderRadius: "10px", padding: "14px", border: "1px solid rgba(158, 110, 60,0.2)", marginBottom: "14px" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                          <span style={{ fontSize: "13px", fontWeight: "600", color: "#4a352f" }}>Progress</span>
-                          <span style={{ fontSize: "13px", fontWeight: "600", color: "#7d5a50" }}>{Object.values(data.governance.governanceChecklist).filter(Boolean).length} completed</span>
+                          <span style={{ fontSize: "13px", fontWeight: "600", color: "#372C27" }}>Progress</span>
+                          <span style={{ fontSize: "13px", fontWeight: "600", color: "#6B6B6B" }}>{Object.values(data.governance.governanceChecklist).filter(Boolean).length} completed</span>
                         </div>
-                        <div style={{ width: "100%", background: "rgba(200,182,166,0.3)", borderRadius: "6px", height: "10px", overflow: "hidden" }}>
-                          <div style={{ height: "100%", background: "linear-gradient(135deg, #a67c52, #7d5a50)", width: `${(Object.values(data.governance.governanceChecklist).filter(Boolean).length / Object.keys(data.governance.governanceChecklist).length) * 100}%`, borderRadius: "6px" }} />
+                        <div style={{ width: "100%", background: "rgba(188, 174, 156,0.3)", borderRadius: "6px", height: "10px", overflow: "hidden" }}>
+                          <div style={{ height: "100%", background: "linear-gradient(135deg, #9E6E3C, #6B6B6B)", width: `${(Object.values(data.governance.governanceChecklist).filter(Boolean).length / Object.keys(data.governance.governanceChecklist).length) * 100}%`, borderRadius: "6px" }} />
                         </div>
                       </div>
                       <div style={grid3}>
                         {Object.entries(data.governance.governanceChecklist).filter(([, v]) => v === true).map(([key], i) => (
-                          <div key={i} style={{ background: "rgba(166,124,82,0.1)", borderRadius: "8px", padding: "8px 10px", border: "1px solid rgba(166,124,82,0.2)", display: "flex", alignItems: "center", gap: "6px" }}>
-                            <CheckSquare size={13} color="#a67c52" />
-                            <span style={{ fontSize: "12px", color: "#4a352f", fontWeight: "500" }}>{key.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())}</span>
+                          <div key={i} style={{ background: "rgba(158, 110, 60,0.1)", borderRadius: "8px", padding: "8px 10px", border: "1px solid rgba(158, 110, 60,0.2)", display: "flex", alignItems: "center", gap: "6px" }}>
+                            <CheckSquare size={13} color="#9E6E3C" />
+                            <span style={{ fontSize: "12px", color: "#372C27", fontWeight: "500" }}>{key.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())}</span>
                           </div>
                         ))}
                       </div>
                     </>
                   ) : (
-                    <div style={{ background: "rgba(200,182,166,0.1)", borderRadius: "10px", padding: "18px", border: "1px solid rgba(200,182,166,0.2)", textAlign: "center", color: "#7d5a50", fontSize: "12px" }}>
+                    <div style={{ background: "rgba(188, 174, 156,0.1)", borderRadius: "10px", padding: "18px", border: "1px solid rgba(188, 174, 156,0.2)", textAlign: "center", color: "#6B6B6B", fontSize: "12px" }}>
                       No policies &amp; controls completed yet.
                     </div>
                   )}
 
-                  <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "8px", marginTop: "16px" }}>
+                  <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "8px", marginTop: "16px" }}>
                     {isNGO ? "Governing Body & Accountability" : "Conflict of Interest"}
                   </h3>
                   <div style={fieldCardStyle}>
@@ -971,7 +971,7 @@ const ProfileSummary = ({
                     <span style={fieldValueStyle}>{data?.governance?.membersHaveMultipleBusinesses || "Not specified"}</span>
                   </div>
 
-                  <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#4a352f", marginBottom: "8px", marginTop: "16px" }}>Ethics Training</h3>
+                  <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#372C27", marginBottom: "8px", marginTop: "16px" }}>Ethics Training</h3>
                   <div style={grid3}>
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>Ethics Training Frequency</span><span style={fieldValueStyle}>{data?.governance?.ethicsTrainingFrequency || "Not specified"}</span></div>
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>Last Ethics Training Date</span><span style={fieldValueStyle}>{formatDate(data?.governance?.lastEthicsTrainingDate) || "Not specified"}</span></div>
@@ -996,7 +996,7 @@ const ProfileSummary = ({
 
                   {(data?.howDidYouHear?.source || data?.declarationConsent?.howDidYouHear?.source) && (
                     <>
-                      <h3 style={{ fontSize: "15px", fontWeight: "700", color: "#4a352f", marginBottom: "10px", marginTop: "16px" }}>How Did You Hear About Us?</h3>
+                      <h3 style={{ fontSize: "15px", fontWeight: "700", color: "#372C27", marginBottom: "10px", marginTop: "16px" }}>How Did You Hear About Us?</h3>
                       <div style={grid3}>
                         <div style={fieldCardStyle}><span style={fieldLabelStyle}>Source</span><span style={fieldValueStyle}>{formatLabel(data?.howDidYouHear?.source || data?.declarationConsent?.howDidYouHear?.source) || "Not provided"}</span></div>
                         {(data?.howDidYouHear?.otherSource || data?.declarationConsent?.howDidYouHear?.otherSource) && (
@@ -1013,10 +1013,10 @@ const ProfileSummary = ({
             </div>}
           </div>
 
-          {showFundingAction && <div style={{ marginTop: "20px", textAlign: "center", background: "linear-gradient(135deg, rgba(250,247,242,0.9), rgba(245,240,225,0.9))", borderRadius: "16px", padding: "16px", border: "1px solid rgba(200,182,166,0.3)" }}>
+          {showFundingAction && <div style={{ marginTop: "20px", textAlign: "center", background: "linear-gradient(135deg, rgba(246, 245, 242,0.9), rgba(245,240,225,0.9))", borderRadius: "16px", padding: "16px", border: "1px solid rgba(188, 174, 156,0.3)" }}>
             <button
               onClick={() => (window.location.href = isNGO ? "/funding" : "/applications/funding")}
-              style={{ padding: "12px 24px", background: "linear-gradient(135deg, #a67c52, #7d5a50)", color: "#faf7f2", border: "none", borderRadius: "10px", fontSize: "clamp(13px, 1.8vw, 15px)", fontWeight: "600", cursor: "pointer", boxShadow: "0 8px 24px rgba(166,124,82,0.3)", minWidth: "180px" }}
+              style={{ padding: "12px 24px", background: "linear-gradient(135deg, #9E6E3C, #6B6B6B)", color: "#F6F5F2", border: "none", borderRadius: "10px", fontSize: "clamp(13px, 1.8vw, 15px)", fontWeight: "600", cursor: "pointer", boxShadow: "0 8px 24px rgba(158, 110, 60,0.3)", minWidth: "180px" }}
             >
               {isNGO ? "🚀 Explore Funding & Grants" : "🚀 Go to Funding Application"}
             </button>

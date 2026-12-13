@@ -665,7 +665,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
       behaviour: "Leadership Behaviour"
     }
 
-    const colors = ["#8D6E63", "#6D4C41", "#A67C52"]
+    const colors = ["#6B6B6B", "#4A3B34", "#9E6E3C"]
 
     const breakdown = Object.entries(categoryNames).map(([key, label], i) => {
       const raw =
@@ -761,15 +761,15 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
         }
 
         return (
-          <div key={index} style={{ marginBottom: "20px", border: "1px solid #e8d8cf", borderRadius: "8px", overflow: "hidden" }}>
+          <div key={index} style={{ marginBottom: "20px", border: "1px solid #E4E4E4", borderRadius: "8px", overflow: "hidden" }}>
             {/* Header */}
-            <div style={{ backgroundColor: "#8d6e63", color: "white", padding: "12px 16px", fontWeight: "bold" }}>
+            <div style={{ backgroundColor: "#6B6B6B", color: "white", padding: "12px 16px", fontWeight: "bold" }}>
               {header.replace('###', '').trim()}
             </div>
 
             {/* Main Content */}
             <div style={{ padding: "16px", backgroundColor: "white" }}>
-              <div style={{ whiteSpace: "pre-wrap", lineHeight: "1.6", color: "#5d4037", marginBottom: improvementContent ? "15px" : "0" }}>
+              <div style={{ whiteSpace: "pre-wrap", lineHeight: "1.6", color: "#372C27", marginBottom: improvementContent ? "15px" : "0" }}>
                 {mainContent}
               </div>
 
@@ -783,7 +783,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                 }}>
                   <div style={{
                     fontWeight: "bold",
-                    color: "#5d4037",
+                    color: "#372C27",
                     marginBottom: "10px",
                     display: "flex",
                     alignItems: "center",
@@ -795,7 +795,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                   <div style={{
                     whiteSpace: "pre-wrap",
                     lineHeight: "1.6",
-                    color: "#6d4c41",
+                    color: "#4A3B34",
                     fontSize: "14px"
                   }}>
                     {improvementContent.replace('How to Improve:', '').trim()}
@@ -813,12 +813,12 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
           <div style={{
             fontSize: "14px",
             lineHeight: "1.6",
-            color: "#6d4c41",
+            color: "#4A3B34",
             whiteSpace: "pre-wrap",
             backgroundColor: "white",
             padding: "16px",
             borderRadius: "8px",
-            border: "1px solid #e8d8cf"
+            border: "1px solid #E4E4E4"
           }}>
             {trimmed}
           </div>
@@ -832,10 +832,10 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
       {/* Enhanced Outside Card Design */}
       <div
         style={{
-          background: "linear-gradient(135deg, #ffffff 0%, #faf8f6 100%)",
+          background: "linear-gradient(135deg, #ffffff 0%, #F6F5F2 100%)",
           borderRadius: "20px",
-          boxShadow: "0 8px 32px rgba(141, 110, 99, 0.15)",
-          border: "1px solid #e8ddd6",
+          boxShadow: "0 8px 32px rgba(107, 107, 107, 0.15)",
+          border: "1px solid #E4E4E4",
           overflow: "hidden",
           position: "relative",
           width: "100%",
@@ -845,7 +845,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
         {/* Header with gradient */}
         <div
           style={{
-            background: "linear-gradient(135deg, #8d6e63 0%, #6d4c41 100%)",
+            background: "linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)",
             padding: "24px 30px 20px 30px",
             color: "white",
             position: "relative",
@@ -1009,7 +1009,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
               width: "100%",
               padding: "12px 16px",
               borderRadius: "10px",
-              background: "linear-gradient(135deg, #5d4037 0%, #4a2c20 100%)",
+              background: "linear-gradient(135deg, #372C27 0%, #4a2c20 100%)",
               color: "white",
               border: "none",
               marginTop: "17px",
@@ -1021,16 +1021,16 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
               justifyContent: "center",
               gap: "6px",
               transition: "all 0.3s ease",
-              boxShadow: "0 4px 16px rgba(93, 64, 55, 0.3)",
+              boxShadow: "0 4px 16px rgba(55, 44, 39, 0.3)",
               whiteSpace: "nowrap",
             }}
             onMouseOver={(e) => {
               e.target.style.transform = "translateY(-2px)"
-              e.target.style.boxShadow = "0 6px 20px rgba(93, 64, 55, 0.4)"
+              e.target.style.boxShadow = "0 6px 20px rgba(55, 44, 39, 0.4)"
             }}
             onMouseOut={(e) => {
               e.target.style.transform = "translateY(0px)"
-              e.target.style.boxShadow = "0 4px 16px rgba(93, 64, 55, 0.3)"
+              e.target.style.boxShadow = "0 4px 16px rgba(55, 44, 39, 0.3)"
             }}
           >
             <span>Score breakdown</span>
@@ -1124,7 +1124,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                   margin: "0 0 20px 0",
                   fontSize: "24px",
                   fontWeight: "600",
-                  color: "#5d4037",
+                  color: "#372C27",
                   textAlign: "center",
                 }}
               >
@@ -1160,7 +1160,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                     style={{
                       fontSize: "28px",
                       fontWeight: "700",
-                      color: "#5d4037",
+                      color: "#372C27",
                       lineHeight: "1",
                     }}
                   >
@@ -1182,7 +1182,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                 <div
                   style={{
                     fontSize: "14px",
-                    color: "#6d4c41",
+                    color: "#4A3B34",
                     marginBottom: "15px",
                     fontWeight: "500",
                   }}
@@ -1191,7 +1191,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                 </div>
 
                 {isEvaluating && (
-                  <p style={{ color: "#5d4037", fontSize: "14px", textAlign: "center", marginTop: "10px" }}>
+                  <p style={{ color: "#372C27", fontSize: "14px", textAlign: "center", marginTop: "10px" }}>
                     <RefreshCw size={16} className="spin" style={{ marginRight: "6px" }} />
                     Running automatic AI analysis...
                   </p>
@@ -1204,7 +1204,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                       disabled={isEvaluating || !apiKey}
                       style={{
                         padding: "10px 20px",
-                        backgroundColor: isEvaluating ? "#8d6e63" : "#5d4037",
+                        backgroundColor: isEvaluating ? "#6B6B6B" : "#372C27",
                         color: "white",
                         border: "none",
                         borderRadius: "6px",
@@ -1264,14 +1264,14 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
               <div
                 style={{
                   marginTop: "20px",
-                  border: "1px solid #d7ccc8",
+                  border: "1px solid #E4E4E4",
                   borderRadius: "8px",
                   overflow: "hidden",
                 }}
               >
                 <div
                   style={{
-                    backgroundColor: "#8d6e63",
+                    backgroundColor: "#6B6B6B",
                     color: "white",
                     padding: "12px 16px",
                     display: "flex",
@@ -1294,9 +1294,9 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                 {showAboutScore && (
                   <div
                     style={{
-                      backgroundColor: "#f5f2f0",
+                      backgroundColor: "#F6F5F2",
                       padding: "20px",
-                      color: "#5d4037",
+                      color: "#372C27",
                     }}
                   >
                     <p style={{ marginBottom: "16px", lineHeight: "1.6" }}>
@@ -1307,17 +1307,17 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
 
                     <div
                       style={{
-                        backgroundColor: "#efebe9",
+                        backgroundColor: "#F6F5F2",
                         padding: "16px",
                         borderRadius: "8px",
                         marginBottom: "16px",
-                        borderLeft: "4px solid #8d6e63",
+                        borderLeft: "4px solid #6B6B6B",
                       }}
                     >
-                      <p style={{ fontWeight: "bold", marginBottom: "8px", color: "#6d4c41" }}>
+                      <p style={{ fontWeight: "bold", marginBottom: "8px", color: "#4A3B34" }}>
                         Three key assessment areas:
                       </p>
-                      <ul style={{ margin: "0", paddingLeft: "20px", color: "#5d4037" }}>
+                      <ul style={{ margin: "0", paddingLeft: "20px", color: "#372C27" }}>
                         <li style={{ marginBottom: "6px" }}>
                           <strong>Leadership Credentials – 40%:</strong> Directors' experience, professional track record, education, certifications and recognition
                         </li>
@@ -1332,15 +1332,15 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
 
                     <div
                       style={{
-                        backgroundColor: "#efebe9",
+                        backgroundColor: "#F6F5F2",
                         padding: "16px",
                         borderRadius: "8px",
                         marginBottom: "16px",
-                        borderLeft: "4px solid #8d6e63",
+                        borderLeft: "4px solid #6B6B6B",
                       }}
                     >
-                      <p style={{ fontWeight: "bold", marginBottom: "8px", color: "#6d4c41" }}>Score interpretation:</p>
-                      <ul style={{ margin: "0", paddingLeft: "20px", color: "#5d4037" }}>
+                      <p style={{ fontWeight: "bold", marginBottom: "8px", color: "#4A3B34" }}>Score interpretation:</p>
+                      <ul style={{ margin: "0", paddingLeft: "20px", color: "#372C27" }}>
                         <li style={{ marginBottom: "4px" }}>
                           <strong>Scaler (26–30):</strong> High ambition + high execution
                         </li>
@@ -1361,17 +1361,17 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
 
                     <div
                       style={{
-                        backgroundColor: "#efebe9",
+                        backgroundColor: "#F6F5F2",
                         padding: "16px",
                         borderRadius: "8px",
                         marginBottom: "16px",
-                        borderLeft: "4px solid #8d6e63",
+                        borderLeft: "4px solid #6B6B6B",
                       }}
                     >
-                      <p style={{ fontWeight: "bold", marginBottom: "8px", color: "#6d4c41" }}>
+                      <p style={{ fontWeight: "bold", marginBottom: "8px", color: "#4A3B34" }}>
                         Purpose - the leadership score helps:
                       </p>
-                      <ul style={{ margin: "0", paddingLeft: "20px", color: "#5d4037" }}>
+                      <ul style={{ margin: "0", paddingLeft: "20px", color: "#372C27" }}>
                         <li style={{ marginBottom: "4px" }}>
                           Investors assess management team strength and capability
                         </li>
@@ -1381,7 +1381,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                       </ul>
                     </div>
 
-                    <p style={{ marginBottom: "0", lineHeight: "1.6", fontStyle: "italic", color: "#6d4c41" }}>
+                    <p style={{ marginBottom: "0", lineHeight: "1.6", fontStyle: "italic", color: "#4A3B34" }}>
                       Strong leadership scores indicate proven ability to guide organizations through growth phases and
                       attract investment confidence.
                     </p>
@@ -1393,14 +1393,14 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
               <div
                 style={{
                   marginTop: "20px",
-                  border: "1px solid #d7ccc8",
+                  border: "1px solid #E4E4E4",
                   borderRadius: "8px",
                   overflow: "hidden",
                 }}
               >
                 <div
                   style={{
-                    backgroundColor: "#8d6e63",
+                    backgroundColor: "#6B6B6B",
                     color: "white",
                     padding: "12px 16px",
                     display: "flex",
@@ -1424,9 +1424,9 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                 {showScoreBreakdown && (
                   <div
                     style={{
-                      backgroundColor: "#f5f2f0",
+                      backgroundColor: "#F6F5F2",
                       padding: "20px",
-                      color: "#5d4037",
+                      color: "#372C27",
                     }}
                   >
                     {scoreBreakdown.map((item, index) => (
@@ -1434,7 +1434,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                         key={index}
                         style={{
                           padding: "15px",
-                          borderBottom: index < scoreBreakdown.length - 1 ? "1px solid #e8d8cf" : "none",
+                          borderBottom: index < scoreBreakdown.length - 1 ? "1px solid #E4E4E4" : "none",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "space-between",
@@ -1464,7 +1464,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                             <div
                               style={{
                                 fontWeight: "600",
-                                color: "#5d4037",
+                                color: "#372C27",
                                 fontSize: "14px",
                                 marginBottom: "2px",
                               }}
@@ -1474,7 +1474,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                             <div
                               style={{
                                 fontSize: "12px",
-                                color: "#8d6e63",
+                                color: "#6B6B6B",
                                 fontStyle: "italic",
                               }}
                             >
@@ -1512,7 +1512,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                           <span
                             style={{
                               fontWeight: "600",
-                              color: "#5d4037",
+                              color: "#372C27",
                               fontSize: "14px",
                               minWidth: "35px",
                               textAlign: "right",
@@ -1531,14 +1531,14 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
               <div
                 style={{
                   marginTop: "20px",
-                  border: "1px solid #d7ccc8",
+                  border: "1px solid #E4E4E4",
                   borderRadius: "8px",
                   overflow: "hidden",
                 }}
               >
                 <div
                   style={{
-                    backgroundColor: "#8d6e63",
+                    backgroundColor: "#6B6B6B",
                     color: "white",
                     padding: "12px 16px",
                     display: "flex",
@@ -1561,9 +1561,9 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                 {showDetailedAnalysis && (
                   <div
                     style={{
-                      backgroundColor: "#f5f2f0",
+                      backgroundColor: "#F6F5F2",
                       padding: "20px",
-                      color: "#5d4037",
+                      color: "#372C27",
                     }}
                   >
                     {aiEvaluationResult ? (
@@ -1572,7 +1572,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                           backgroundColor: "white",
                           padding: "20px",
                           borderRadius: "8px",
-                          border: "1px solid #e8d8cf",
+                          border: "1px solid #E4E4E4",
                           maxHeight: "400px",
                           overflowY: "auto",
                         }}
@@ -1580,7 +1580,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                         {formatAiResult(aiEvaluationResult)}
                       </div>
                     ) : (
-                      <div style={{ color: "#5d4037", lineHeight: "1.6" }}>
+                      <div style={{ color: "#372C27", lineHeight: "1.6" }}>
                         {leadershipScore >= 91 && (
                           <div>
                             <p style={{ margin: "0 0 10px 0" }}>

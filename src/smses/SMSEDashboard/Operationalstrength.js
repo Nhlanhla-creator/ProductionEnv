@@ -83,10 +83,10 @@ const stageKeyOf = (raw) => {
 };
 
 const CATEGORY_COLORS = {
-  supplierContinuity: "#8D6E63",
-  delivery: "#6D4C41",
-  safety: "#A67C52",
-  premises: "#D7CCC8",
+  supplierContinuity: "#6B6B6B",
+  delivery: "#4A3B34",
+  safety: "#9E6E3C",
+  premises: "#E4E4E4",
 };
 
 // Which form section each category comes from, for the "where" text.
@@ -893,8 +893,8 @@ export function OperationalStrengthScoreCard({
   return (
     <>
       {/* ── Card ── */}
-      <div style={{ background: "linear-gradient(135deg, #ffffff 0%, #faf8f6 100%)", borderRadius: "20px", boxShadow: "0 8px 32px rgba(141,110,99,0.15)", border: "1px solid #e8ddd6", overflow: "hidden", position: "relative", width: "100%", minWidth: "210px" }}>
-        <div style={{ background: "linear-gradient(135deg, #8d6e63 0%, #6d4c41 100%)", padding: "24px 30px 20px 30px", color: "white", position: "relative" }}>
+      <div style={{ background: "linear-gradient(135deg, #ffffff 0%, #F6F5F2 100%)", borderRadius: "20px", boxShadow: "0 8px 32px rgba(107, 107, 107,0.15)", border: "1px solid #E4E4E4", overflow: "hidden", position: "relative", width: "100%", minWidth: "210px" }}>
+        <div style={{ background: "linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)", padding: "24px 30px 20px 30px", color: "white", position: "relative" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
             <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 700, letterSpacing: "0.5px", whiteSpace: "nowrap" }}>Operational Strength</h2>
             <Settings size={24} style={{ opacity: 0.8 }} />
@@ -917,7 +917,7 @@ export function OperationalStrengthScoreCard({
 
           <button
             onClick={() => setShowModal(true)}
-            style={{ width: "100%", padding: "12px 16px", borderRadius: "10px", background: "linear-gradient(135deg,#5d4037 0%,#4a2c20 100%)", color: "white", marginTop: "12px", border: "none", fontWeight: 600, fontSize: "12px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", boxShadow: "0 4px 16px rgba(93,64,55,0.3)" }}
+            style={{ width: "100%", padding: "12px 16px", borderRadius: "10px", background: "linear-gradient(135deg,#372C27 0%,#4a2c20 100%)", color: "white", marginTop: "12px", border: "none", fontWeight: 600, fontSize: "12px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", boxShadow: "0 4px 16px rgba(55, 44, 39,0.3)" }}
           >
             <span>Explore your score</span><ChevronDown size={16} />
           </button>
@@ -933,7 +933,7 @@ export function OperationalStrengthScoreCard({
           onClick={(e) => { if (e.target === e.currentTarget) setShowModal(false); }}
         >
           <div
-            style={{ position: "relative", backgroundColor: "#fff", borderRadius: "12px", boxShadow: "0 10px 25px rgba(0,0,0,0.15)", width: "100%", maxWidth: "620px", border: "1px solid #e8ddd6", overflow: "hidden" }}
+            style={{ position: "relative", backgroundColor: "#fff", borderRadius: "12px", boxShadow: "0 10px 25px rgba(0,0,0,0.15)", width: "100%", maxWidth: "620px", border: "1px solid #E4E4E4", overflow: "hidden" }}
             onClick={(e) => e.stopPropagation()}
           >
             {explorer ? (
@@ -943,7 +943,7 @@ export function OperationalStrengthScoreCard({
                 band={scoreLevel}
                 contextLine={
                   a && (
-                    <div style={{ fontSize: "11.5px", color: "#8d6e63" }}>
+                    <div style={{ fontSize: "11.5px", color: "#6B6B6B" }}>
                       {a.categories.map((c) => `${c.label} ${c.weight}%`).join(" · ")}
                     </div>
                   )
@@ -961,7 +961,7 @@ export function OperationalStrengthScoreCard({
                 fmtPts={fmtPts}
               />
             ) : (
-              <div style={{ padding: "40px", textAlign: "center", color: "#8d6e63", fontSize: "13px" }}>
+              <div style={{ padding: "40px", textAlign: "center", color: "#6B6B6B", fontSize: "13px" }}>
                 <RefreshCw size={18} className="spin" style={{ marginBottom: "10px" }} />
                 <div>Working out your score…</div>
               </div>

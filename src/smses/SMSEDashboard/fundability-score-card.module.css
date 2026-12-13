@@ -1,13 +1,13 @@
 
 :root {
-  --light-brown: #f5f0e1;
-  --medium-brown: #e6d7c3;
-  --accent-brown: #c8b6a6;
-  --primary-brown: #a67c52;
-  --dark-brown: #7d5a50;
-  --text-brown: #4a352f;
-  --background-brown: #faf7f2;
-  --pale-brown: #f0e6d9;
+  --light-brown: #F2F0E6;
+  --medium-brown: #F2F0E6;
+  --accent-brown: #BCAE9C;
+  --primary-brown: #9E6E3C;
+  --dark-brown: #6B6B6B;
+  --text-brown: #372C27;
+  --background-brown: #F6F5F2;
+  --pale-brown: #F2F0E6;
   --soft-brown: #b89f8d; 
   --light-text: #6b5a50;
   
@@ -22,7 +22,7 @@
 .fundabilityCard {
   background-color: white;
   border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(166, 124, 82, 0.12);
+  box-shadow: 0 4px 15px rgba(158, 110, 60, 0.12);
   padding: 0;
   height: 100%;
   width: 100%;
@@ -79,7 +79,7 @@
   border: 5px solid var(--accent-brown);
   background-color: var(--score-bg);
   color: var(--score-text) !important; 
-  box-shadow: 0 6px 16px rgba(166, 124, 82, 0.2);
+  box-shadow: 0 6px 16px rgba(158, 110, 60, 0.2);
   transition: all 0.3s ease;
   position: relative;
   letter-spacing: -0.5px;
@@ -103,7 +103,7 @@
   color: var(--score-text) !important; 
   flex-shrink: 0;
   position: relative;
-  box-shadow: 0 8px 20px rgba(166, 124, 82, 0.25);
+  box-shadow: 0 8px 20px rgba(158, 110, 60, 0.25);
 }
 
 .scoreCircle:before,
@@ -122,13 +122,13 @@
 
 .scoreCircle:hover {
   transform: scale(1.05);
-  box-shadow: 0 8px 22px rgba(166, 124, 82, 0.3);
+  box-shadow: 0 8px 22px rgba(158, 110, 60, 0.3);
 }
 
 .viewMoreBtn {
   margin: 0 20px 20px;
  padding: 12px 45px;
-  background-color:  #8d6e63;
+  background-color:  #6B6B6B;
   color: white;
   border-radius: 8px;
   margin-top: -8px;
@@ -144,7 +144,7 @@
 }
 
 .viewMoreBtn:hover {
-  background-color: #8d6e63;
+  background-color: #6B6B6B;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(125, 90, 80, 0.2);
 }
@@ -162,7 +162,7 @@
   bottom: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(74, 53, 47, 0.5);
+  background-color: rgba(55, 44, 39, 0.5);
   backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
@@ -287,13 +287,13 @@
   padding: 14px;
   border-radius: 10px;
   transition: all 0.2s ease;
-  border: 1px solid rgba(166, 124, 82, 0.1);
+  border: 1px solid rgba(158, 110, 60, 0.1);
 }
 
 .categoryItem:hover {
   background-color: var(--pale-brown);
   transform: translateY(-3px);
-  box-shadow: 0 5px 15px rgba(166, 124, 82, 0.15);
+  box-shadow: 0 5px 15px rgba(158, 110, 60, 0.15);
   border-color: var(--accent-brown);
 }
 
@@ -352,13 +352,13 @@
   border-radius: 12px;
   padding: 18px;
   transition: all 0.2s ease;
-  border: 1px solid rgba(166, 124, 82, 0.1);
+  border: 1px solid rgba(158, 110, 60, 0.1);
 }
 
 .breakdownItem:hover {
   background-color: var(--pale-brown);
   transform: translateX(5px);
-  box-shadow: 0 5px 15px rgba(166, 124, 82, 0.15);
+  box-shadow: 0 5px 15px rgba(158, 110, 60, 0.15);
   border-color: var(--accent-brown);
 }
 
@@ -455,16 +455,16 @@
   padding: 14px;
   border-radius: 10px;
   transition: all 0.2s ease;
-  border: 1px solid rgba(166, 124, 82, 0.1);
+  border: 1px solid rgba(158, 110, 60, 0.1);
 }
 
 .documentItem:hover {
   transform: translateX(5px);
-  box-shadow: 0 4px 12px rgba(166, 124, 82, 0.15);
+  box-shadow: 0 4px 12px rgba(158, 110, 60, 0.15);
 }
 
 .documentPresent {
-  background-color: rgba(166, 124, 82, 0.1);
+  background-color: rgba(158, 110, 60, 0.1);
   border-left: 4px solid var(--primary-brown);
 }
 
@@ -482,7 +482,7 @@
 
 .documentPresent .documentStatusIndicator {
   background-color: var(--primary-brown);
-  box-shadow: 0 0 0 2px rgba(166, 124, 82, 0.2);
+  box-shadow: 0 0 0 2px rgba(158, 110, 60, 0.2);
 }
 
 .documentMissing .documentStatusIndicator {
@@ -544,7 +544,7 @@
   background-color: var(--medium-brown);
   border-radius: 12px;
   padding: 18px;
-  border: 1px solid rgba(166, 124, 82, 0.1);
+  border: 1px solid rgba(158, 110, 60, 0.1);
 }
 
 .timeFilters {
@@ -557,7 +557,7 @@
 .filterBtn {
   background-color: var(--light-brown);
   color: var(--text-brown);
-  border: 1px solid rgba(166, 124, 82, 0.1);
+  border: 1px solid rgba(158, 110, 60, 0.1);
   border-radius: 6px;
   padding: 8px 14px;
   font-size: 14px;
@@ -570,14 +570,14 @@
   background-color: var(--hover-accent);
   transform: translateY(-2px);
   color: var(--dark-brown);
-  box-shadow: 0 3px 8px rgba(166, 124, 82, 0.15);
+  box-shadow: 0 3px 8px rgba(158, 110, 60, 0.15);
 }
 
 .filterBtn.active {
   background-color: var(--primary-brown);
   color: white;
   border-color: var(--primary-brown);
-  box-shadow: 0 3px 8px rgba(166, 124, 82, 0.3);
+  box-shadow: 0 3px 8px rgba(158, 110, 60, 0.3);
 }
 
 
@@ -617,16 +617,16 @@
   padding: 18px;
   border-radius: 12px;
   transition: all 0.2s ease;
-  border: 1px solid rgba(166, 124, 82, 0.1);
+  border: 1px solid rgba(158, 110, 60, 0.1);
 }
 
 .opportunityItem:hover {
   transform: translateX(5px);
-  box-shadow: 0 5px 15px rgba(166, 124, 82, 0.15);
+  box-shadow: 0 5px 15px rgba(158, 110, 60, 0.15);
 }
 
 .available {
-  background-color: rgba(166, 124, 82, 0.1);
+  background-color: rgba(158, 110, 60, 0.1);
   border-left: 5px solid var(--primary-brown);
 }
 
@@ -725,7 +725,7 @@
   font-size: 14px;
   color: var(--text-brown);
   transition: all 0.2s ease;
-  border: 1px solid rgba(166, 124, 82, 0.1);
+  border: 1px solid rgba(158, 110, 60, 0.1);
   line-height: 1.5;
 }
 
@@ -733,7 +733,7 @@
   background-color: var(--medium-brown);
   transform: translateX(5px);
   color: var(--dark-brown);
-  box-shadow: 0 4px 12px rgba(166, 124, 82, 0.15);
+  box-shadow: 0 4px 12px rgba(158, 110, 60, 0.15);
   border-color: var(--accent-brown);
 }
 
@@ -756,7 +756,7 @@
   font-size: 16px;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(166, 124, 82, 0.15);
+  box-shadow: 0 4px 12px rgba(158, 110, 60, 0.15);
 }
 
 .closeModalBtn:hover {

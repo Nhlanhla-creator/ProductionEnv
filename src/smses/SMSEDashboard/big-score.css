@@ -61,7 +61,7 @@
   padding: 1.5rem 1.5rem 0 1.5rem;
   font-size: 1.5rem;
   font-weight: 600;
-  color: #5d4037;
+  color: #372C27;
   text-align: center;
 }
 
@@ -85,7 +85,7 @@
   justify-content: center;
   width: 120px;
   height: 120px;
-  border: 4px solid #8d6e63;
+  border: 4px solid #6B6B6B;
   border-radius: 50%;
   background: white;
   box-shadow: 0 4px 12px rgba(139, 69, 19, 0.2);
@@ -94,7 +94,7 @@
 .total-score-number {
   font-size: 2rem;
   font-weight: 700;
-  color: #5d4037;
+  color: #372C27;
   line-height: 1;
 }
 
@@ -108,12 +108,12 @@
 
 .operation-stage {
   font-size: 1rem;
-  color: #6d4c41;
+  color: #4A3B34;
 }
 
 .operation-stage .stage-value {
   font-weight: 600;
-  color: #5d4037;
+  color: #372C27;
   text-transform: capitalize;
 }
 
@@ -122,12 +122,12 @@
   padding: 1rem;
   background: #f8f5f2;
   border-radius: 8px;
-  border-left: 4px solid #8d6e63;
+  border-left: 4px solid #6B6B6B;
 }
 
 .score-explanation p {
   margin: 0;
-  color: #6d4c41;
+  color: #4A3B34;
   font-size: 0.95rem;
   line-height: 1.5;
 }
@@ -140,7 +140,7 @@
 
 .summary-item {
   padding: 1rem;
-  border-bottom: 1px solid #e8d8cf;
+  border-bottom: 1px solid #E4E4E4;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -172,14 +172,14 @@
 
 .score-name {
   font-weight: 600;
-  color: #5d4037;
+  color: #372C27;
   font-size: 1rem;
   margin-bottom: 2px;
 }
 
 .score-info {
   font-size: 0.85rem;
-  color: #8d6e63;
+  color: #6B6B6B;
   font-style: italic;
 }
 
@@ -207,7 +207,7 @@
 
 .score-value {
   font-weight: 600;
-  color: #5d4037;
+  color: #372C27;
   font-size: 0.9rem;
   min-width: 35px;
   text-align: right;
@@ -223,7 +223,7 @@
 
 .score-meaning h4 {
   margin: 0 0 1rem 0;
-  color: #5d4037;
+  color: #372C27;
   font-size: 1.1rem;
   font-weight: 600;
 }
@@ -237,14 +237,14 @@
   padding: 0.75rem;
   background: white;
   border-radius: 8px;
-  border: 1px solid #e8d8cf;
+  border: 1px solid #E4E4E4;
   font-size: 0.9rem;
-  color: #6d4c41;
+  color: #4A3B34;
   line-height: 1.4;
 }
 
 .meaning-item strong {
-  color: #5d4037;
+  color: #372C27;
   font-weight: 600;
 }
 
@@ -262,11 +262,11 @@
 .compliance-description,
 .legitimacy-description {
   margin: 1.5rem;
-  background: #f5f2f0;
-  border: 2px solid #d7ccc8;
+  background: #F6F5F2;
+  border: 2px solid #E4E4E4;
   border-radius: 12px;
   padding: 20px;
-  color: #5d4037;
+  color: #372C27;
 }
 
 

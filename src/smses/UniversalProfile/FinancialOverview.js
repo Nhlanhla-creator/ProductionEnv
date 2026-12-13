@@ -164,7 +164,7 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
     <>
       <div style={{ marginBottom: "20px" }}>
         <h2 className="text-2xl font-bold text-brown-800" style={{ marginBottom: "4px" }}>Financial Overview</h2>
-        <p style={{ color: "#7d5a50", fontSize: "14px" }}>
+        <p style={{ color: "#6B6B6B", fontSize: "14px" }}>
           {isNGO
             ? "Annual financial statements, income sources breakdown, key funders & commitments, and financial sustainability."
             : "Financial statements, accounting systems, solvency, and funding requirements."}
@@ -275,10 +275,10 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
             borderRadius: "8px",
             padding: "20px",
           }}>
-            <h4 style={{ color: "#4a352f", fontSize: "16px", fontWeight: "700", marginBottom: "8px" }}>
+            <h4 style={{ color: "#372C27", fontSize: "16px", fontWeight: "700", marginBottom: "8px" }}>
               Income Sources Breakdown
             </h4>
-            <p style={{ color: "#7d5a50", fontSize: "13px", marginBottom: "16px" }}>
+            <p style={{ color: "#6B6B6B", fontSize: "13px", marginBottom: "16px" }}>
               Detail the organisation's primary revenue streams across grants, donations, earned income, and investments.
             </p>
             <div style={{ overflowX: "auto" }}>
@@ -351,7 +351,7 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
             padding: "20px",
           }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-              <h4 style={{ color: "#4a352f", fontSize: "16px", fontWeight: "700", margin: 0 }}>
+              <h4 style={{ color: "#372C27", fontSize: "16px", fontWeight: "700", margin: 0 }}>
                 Key Funders & Funding Commitments
               </h4>
               <button
@@ -380,7 +380,7 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
                 <Plus size={14} /> Add Funder Commitment
               </button>
             </div>
-            <p style={{ color: "#7d5a50", fontSize: "13px", marginBottom: "16px" }}>
+            <p style={{ color: "#6B6B6B", fontSize: "13px", marginBottom: "16px" }}>
               Record major grants, philanthropic commitments, and donor contracts. Confidential funder names can be listed anonymously (e.g. "Private Foundation A").
             </p>
 
@@ -493,10 +493,10 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
             borderRadius: "8px",
             padding: "20px",
           }}>
-            <h4 style={{ color: "#4a352f", fontSize: "16px", fontWeight: "700", marginBottom: "8px" }}>
+            <h4 style={{ color: "#372C27", fontSize: "16px", fontWeight: "700", marginBottom: "8px" }}>
               Financial Sustainability & Cash Runway
             </h4>
-            <p style={{ color: "#7d5a50", fontSize: "13px", marginBottom: "16px" }}>
+            <p style={{ color: "#6B6B6B", fontSize: "13px", marginBottom: "16px" }}>
               Assess liquidity buffer, core burn rate, and committed funding horizon to evaluate non-profit solvency.
             </p>
 

@@ -457,7 +457,7 @@ function computeCapabilityStatus(offering) {
 
 const statusStyle = {
   'Not started': { bg: '#f3f4f6', fg: '#6b7280' },
-  'In progress': { bg: '#fef3c7', fg: '#92400e' },
+  'In progress': { bg: '#FFF1DC', fg: '#92400e' },
   'Basic complete': { bg: '#dcfce7', fg: '#166534' },
   'Needs update': { bg: '#fee2e2', fg: '#991b1b' },
   'Verified': { bg: '#dbeafe', fg: '#1e40af' },
@@ -536,7 +536,7 @@ function CompletionChecklist({ offering }) {
           fontSize: '11px',
           fontWeight: '700',
           color: completed === total ? '#166534' : '#92400e',
-          backgroundColor: completed === total ? '#dcfce7' : '#fef3c7',
+          backgroundColor: completed === total ? '#dcfce7' : '#FFF1DC',
           padding: '2px 10px',
           borderRadius: '999px'
         }}>
@@ -863,7 +863,7 @@ function OfferingCard({ offering, index, total, onUpdate, onRemove, onDuplicate,
           </ExtraDetails>
 
           {missing.length > 0 && (
-            <div style={{ fontSize: '10px', color: '#92400e', backgroundColor: '#fef3c7', border: '1px solid #fde68a', borderRadius: '6px', padding: '6px 10px' }}>
+            <div style={{ fontSize: '10px', color: '#92400e', backgroundColor: '#FFF1DC', border: '1px solid #fde68a', borderRadius: '6px', padding: '6px 10px' }}>
               Still needed before this offering can be marked complete: {missing.join(', ')}.
             </div>
           )}
@@ -945,7 +945,7 @@ function NgoCompletionChecklist({ offering }) {
           fontSize: '11px',
           fontWeight: '700',
           color: completed === total ? '#166534' : '#92400e',
-          backgroundColor: completed === total ? '#dcfce7' : '#fef3c7',
+          backgroundColor: completed === total ? '#dcfce7' : '#FFF1DC',
           padding: '2px 10px',
           borderRadius: '999px'
         }}>
@@ -1091,7 +1091,7 @@ function NgoProgrammeCard({
       </div>
 
       {duplicateWarning && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#b45309', backgroundColor: '#fef3c7', padding: '6px 12px', borderRadius: '4px', margin: '8px 16px 0 16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#b45309', backgroundColor: '#FFF1DC', padding: '6px 12px', borderRadius: '4px', margin: '8px 16px 0 16px' }}>
           <AlertTriangle size={14} /> Another programme with this name already exists. Consider distinguishing them.
         </div>
       )}
@@ -1253,7 +1253,7 @@ function NgoProgrammeCard({
           </div>
 
           {missing.length > 0 && (
-            <div style={{ fontSize: '10px', color: '#92400e', backgroundColor: '#fef3c7', border: '1px solid #fde68a', borderRadius: '6px', padding: '6px 10px' }}>
+            <div style={{ fontSize: '10px', color: '#92400e', backgroundColor: '#FFF1DC', border: '1px solid #fde68a', borderRadius: '6px', padding: '6px 10px' }}>
               Still needed before this programme is complete: {missing.join(', ')}.
             </div>
           )}

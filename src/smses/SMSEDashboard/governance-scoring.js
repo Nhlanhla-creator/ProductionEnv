@@ -71,7 +71,7 @@ export const DOMAINS = [
     key: "leadership",
     label: "Leadership",
     question: "Who is running this business, and are they any good at it?",
-    color: "#6D4C41",
+    color: "#4A3B34",
     accent: "#efe5e0",
     pillarKeys: ["leadership"],
   },
@@ -79,7 +79,7 @@ export const DOMAINS = [
     key: "governance",
     label: "Governance",
     question: "What structures hold them to account?",
-    color: "#A67C52",
+    color: "#9E6E3C",
     accent: "#f3e8dc",
     pillarKeys: ["ownership", "maturity"],
   },
@@ -1196,7 +1196,7 @@ export const computeAll = (profileData, cvProfiles) => {
     /board/i.test(c.name) ? { ...c, score: board.score, boardOverride: true } : c
   )
   if (!maturityCategories.some((c) => /board/i.test(c.name))) {
-    maturityCategories = [...maturityCategories, { name: "Board Structure", score: board.score, weight: 25, color: "#6D4C41", boardOverride: true }]
+    maturityCategories = [...maturityCategories, { name: "Board Structure", score: board.score, weight: 25, color: "#4A3B34", boardOverride: true }]
   }
   const weightTotal = maturityCategories.reduce((s, c) => s + c.weight, 0) || 1
   const maturityRaw = maturityCategories.reduce((s, c) => s + c.score * (c.weight / weightTotal), 0)
@@ -1255,7 +1255,7 @@ export const buildPillars = (a) => [
     key: "ownership",
     domain: "governance",
     label: "Ownership & Structure",
-    color: "#8D6E63",
+    color: "#6B6B6B",
     weight: a.weights.ownership,
     percent: a.ownership.score,
     items: a.ownership.items,
@@ -1265,7 +1265,7 @@ export const buildPillars = (a) => [
     key: "leadership",
     domain: "leadership",
     label: "Leadership Quality",
-    color: "#6D4C41",
+    color: "#4A3B34",
     weight: a.weights.leadership,
     percent: a.leadership.totalScore,
     subCategories: a.leadership.categories,
@@ -1276,7 +1276,7 @@ export const buildPillars = (a) => [
     key: "maturity",
     domain: "governance",
     label: "Governance Maturity",
-    color: "#A67C52",
+    color: "#9E6E3C",
     weight: a.weights.maturity,
     percent: a.maturityScore,
     subCategories: a.maturityCategories,
