@@ -23,8 +23,9 @@ import OpportunityHub from "../../opportunities/OpportunityHub"
 import BidsPage from "../../opportunities/bids/BidsPage"
 import EventsPage from "../../opportunities/events/EventsPage"
 import VenturesPage from "../../ventures/VenturesPage"
+import { PageHero, VisStyle } from "../../opportunities/visuals"
 
-const BROWN = "#5D4037"
+const COPPER = "#754A2D" // kit Old Copper: the active tab underline
 
 // The page gives one 24px gutter between the sidebar and everything on it. The lists and match tables inside
 // the tab panel were built to stand alone and each pad themselves differently (0, 14 or 22px), so their own side
@@ -34,7 +35,7 @@ const GUTTER_CSS = `
 .big-tabpanel { min-width: 0; }
 `
 
-function TabbedPage({ title, intro, tabs }) {
+function TabbedPage({ title, intro, tabs, hero }) {
   const [params, setParams] = useSearchParams()
   const active = tabs.some((t) => t.id === params.get("tab")) ? params.get("tab") : tabs[0].id
   const pick = (id) => {
@@ -47,10 +48,14 @@ function TabbedPage({ title, intro, tabs }) {
   return (
     <div className="big-tabbed-page" style={{ padding: "20px 24px 32px", boxSizing: "border-box", maxWidth: "100%", minWidth: 0 }}>
       <style>{GUTTER_CSS}</style>
-      <div style={{ margin: "0 0 12px" }}>
-        <h1 style={{ fontSize: 24, fontWeight: 800, color: "#3E2723", margin: 0 }}>{title}</h1>
-        {intro && <p style={{ fontSize: 14, color: "#616161", margin: "4px 0 0" }}>{intro}</p>}
-      </div>
+      {hero ? (
+        <div style={{ margin: "0 0 16px", fontFamily: "'Inter', system-ui, sans-serif" }}><VisStyle /><PageHero title={title} line={intro} kind={hero} /></div>
+      ) : (
+        <div style={{ margin: "0 0 12px" }}>
+          <h1 style={{ fontSize: 24, fontWeight: 800, color: "#3E2723", margin: 0 }}>{title}</h1>
+          {intro && <p style={{ fontSize: 14, color: "#616161", margin: "4px 0 0" }}>{intro}</p>}
+        </div>
+      )}
       {tabs.length > 1 && (
         <div role="tablist" aria-label={title} style={{ display: "flex", gap: 6, borderBottom: "1px solid #E4E4E4", marginBottom: 16, flexWrap: "wrap" }}>
           {tabs.map((t) => (
@@ -64,11 +69,11 @@ function TabbedPage({ title, intro, tabs }) {
                 border: "none",
                 background: "none",
                 padding: "10px 14px",
-                fontSize: 14,
-                fontWeight: 700,
+                fontSize: 15,
+                fontWeight: 600,
                 cursor: "pointer",
-                color: t.id === active ? BROWN : "#757575",
-                borderBottom: t.id === active ? `3px solid ${BROWN}` : "3px solid transparent",
+                color: t.id === active ? "#1C1C1C" : "#6B6B6B",
+                borderBottom: t.id === active ? `3px solid ${COPPER}` : "3px solid transparent",
                 fontFamily: "inherit",
               }}
             >
@@ -126,8 +131,9 @@ export function RequestInterns() {
 export function OpportunityCustomers() {
   return (
     <TabbedPage
-      title="Customers"
+      title="Find your next customers."
       intro="Businesses on BIG Marketplace whose requests match what you offer."
+      hero="customers"
       tabs={[{ id: "matches", label: "Customer matches", render: () => <CustomerMatchesPage /> }]}
     />
   )
@@ -146,8 +152,9 @@ export function OpportunityTenders() {
 export function OpportunityFunding() {
   return (
     <TabbedPage
-      title="Funding"
-      intro="Your funding applications, and the funders who match them."
+      title="Find the capital to grow."
+      intro="Your funding applications, the funders who match them, and open calls."
+      hero="finance"
       tabs={[
         { id: "applications", label: "My funding applications", render: () => <FundingApplicationManager /> },
         { id: "matches", label: "Funder matches", render: () => <FundingMatchesPage /> },
@@ -160,8 +167,9 @@ export function OpportunityFunding() {
 export function OpportunitySupport() {
   return (
     <TabbedPage
-      title="Support programmes"
-      intro="Accelerators, incubators and enterprise development programmes that match your business."
+      title="Get the support to grow."
+      intro="Accelerators, incubators and supplier development programmes that match your business."
+      hero="growth"
       tabs={[
         { id: "matches", label: "Programme matches", render: () => <SupportProgramMatchesPage /> },
         { id: "calls", label: "Open calls", render: () => <OpportunityHub types={["programme", "training"]} intro="BIG RADAR: accelerator, supplier development and training intakes that are open now." /> },
@@ -171,12 +179,11 @@ export function OpportunitySupport() {
 }
 
 export function OpportunityVentures() {
+  // BIG Ventures has its own hero and tabs, so it sits in the page gutter like BIG BIDS and Events.
   return (
-    <TabbedPage
-      title="BIG Ventures"
-      intro="Lead a business BIG has researched and built. Exploring, checking your fit and your founder profile are free; applying needs any paid BIG plan, with no application fee."
-      tabs={[{ id: "ventures", label: "BIG Ventures", render: () => <VenturesPage /> }]}
-    />
+    <div className="big-tabbed-page" style={{ padding: "20px 24px 32px", boxSizing: "border-box", maxWidth: "100%", minWidth: 0 }}>
+      <VenturesPage />
+    </div>
   )
 }
 

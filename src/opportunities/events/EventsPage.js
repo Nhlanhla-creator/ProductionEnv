@@ -10,8 +10,9 @@ import { useRecords, useMine, profileFacts, PROVINCES, fmtDate } from "../engine
 import { useSme } from "../OpportunityHub";
 import {
   GOALS, EVENT_TYPES, TYPE_COLOUR, BUDGETS, TRAVEL, FORMATS, DEFAULT_PREFS, isUpcoming, isPast, regClosed, costText, whereText,
-  dayParts, shortDate, eventDates, relevance, weeklyNote, next30, myStatus,
+  shortDate, eventDates, relevance, weeklyNote, next30, myStatus,
 } from "./eventsLogic";
+import { VisStyle, PageHero, CardArt, Scene, sceneFor, Ring, DateTile, EmptyArt, tint, KIND_COLOUR } from "../visuals";
 
 const fg = (t) => ({ good: STATUS.good, info: "#1F5F6E", muted: INK.muted, warn: "#8A5300", bad: STATUS.bad }[t] || INK.body);
 const Tag = ({ children, colour }) => <span style={{ ...TYPE.meta, fontWeight: 600, color: colour || INK.body }}>{children}</span>;
@@ -25,30 +26,32 @@ const H2 = ({ children, aside }) => (
   </div>
 );
 
-function DateBlock({ iso }) {
-  const { mon, day } = dayParts(iso);
-  return <div aria-hidden="true" style={{ width: 56, flexShrink: 0, borderRadius: 10, background: BRAND.merino, textAlign: "center", padding: "6px 0" }}><div style={{ fontSize: 12, fontWeight: 600, color: BRAND.oldCopper }}>{mon}</div><div style={{ fontSize: 22, fontWeight: 600, color: INK.ink, lineHeight: 1.1 }}>{day}</div></div>;
-}
+
+const relRing = (r, size = 52) => <Ring value={r.pct} total={100} size={size} centre={`${r.pct}%`} colour={r.tone === "good" ? STATUS.good : r.tone === "info" ? "#2F7A8C" : INK.muted} label={`${r.word}, ${r.pct}% relevance`} />;
+const thumb = (o) => <div aria-hidden="true" style={{ flex: "0 0 104px", height: 66, borderRadius: 10, background: tint(TYPE_COLOUR[o.event_type] || KIND_COLOUR[sceneFor(o)], 0.13), padding: "6px 6px 0", boxSizing: "border-box" }}><Scene kind={sceneFor(o)} accent={TYPE_COLOUR[o.event_type]} /></div>;
 
 function EventCard({ a, rec, onOpen, onSave }) {
   const { o, r } = a;
+  const deadline = r.blockers[0] ? [r.blockers[0], "#8A5300"]
+    : o.speaker_deadline && new Date(o.speaker_deadline) > Date.now() ? [`Speaker applications close ${shortDate(o.speaker_deadline)}`, "#8A5300"]
+    : o.closing_datetime && !regClosed(o) ? [`Registration closes ${shortDate(o.closing_datetime)}`, INK.muted] : null;
   return (
-    <article style={{ ...card, display: "flex", flexDirection: "column", gap: 10 }}>
-      <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
-        <DateBlock iso={o.event_start} />
-        <div style={{ display: "grid", gap: 2, minWidth: 0 }}>
-          <Tag colour={TYPE_COLOUR[o.event_type]}>{o.event_type || "Event"}{o.sample ? ", sample" : ""}</Tag>
+    <article className="big-lift" style={{ ...ui.card, padding: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+      <CardArt kind={sceneFor(o)} accent={TYPE_COLOUR[o.event_type]} chip={`${o.event_type || "Event"}${o.sample ? " · sample" : ""}`} date={o.event_start} height={128} />
+      <div style={{ padding: "14px 18px 18px", display: "flex", flexDirection: "column", gap: 12, flex: 1 }}>
+        <div style={{ display: "grid", gap: 4 }}>
           <h3 style={{ ...TYPE.h3, fontSize: 17, margin: 0, color: INK.ink }}>{o.title}</h3>
-          <span style={{ ...TYPE.small, color: INK.muted }}>{whereText(o)}, {costText(o)}</span>
+          <span style={{ ...TYPE.small, color: INK.muted, display: "flex", gap: 12, flexWrap: "wrap" }}><span>{whereText(o)}</span><strong style={{ color: o.cost_type === "paid" ? INK.ink : STATUS.good }}>{costText(o)}</strong></span>
         </div>
-      </div>
-      <p style={{ margin: 0, fontSize: 14 }}><strong style={{ color: fg(r.tone) }}>{r.word}, {r.pct}% relevance.</strong> {r.why}</p>
-      {r.blockers[0] ? <p style={{ margin: 0, ...TYPE.small, color: "#8A5300" }}>{r.blockers[0]}</p>
-        : o.speaker_deadline && new Date(o.speaker_deadline) > Date.now() ? <p style={{ margin: 0, ...TYPE.small, color: "#8A5300" }}>Speaker applications close {shortDate(o.speaker_deadline)}</p>
-        : o.closing_datetime && !regClosed(o) ? <p style={{ margin: 0, ...TYPE.small, color: "#8A5300" }}>Registration closes {shortDate(o.closing_datetime)}</p> : null}
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: "auto" }}>
-        <button type="button" style={big} onClick={onOpen} aria-label={`See why it is for you: ${o.title}`}>See why it is for you</button>
-        <button type="button" style={plain} aria-pressed={!!rec.interested} onClick={onSave}>{rec.interested ? "Saved" : "Save"}</button>
+        <div style={{ display: "flex", gap: 12, alignItems: "center", background: INK.canvas, borderRadius: 10, padding: "10px 12px" }}>
+          {relRing(r)}
+          <span style={{ display: "grid", gap: 2, minWidth: 0 }}><strong style={{ fontSize: 14, color: fg(r.tone) }}>{r.word}</strong><span style={{ ...TYPE.small, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{r.why}</span></span>
+        </div>
+        {deadline && <span style={{ ...TYPE.small, color: deadline[1], fontWeight: 600 }}>{deadline[0]}</span>}
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: "auto" }}>
+          <button type="button" style={big} onClick={onOpen} aria-label={`See why it is for you: ${o.title}`}>See why it is for you</button>
+          <button type="button" style={plain} aria-pressed={!!rec.interested} onClick={onSave}>{rec.interested ? "Saved" : "Save"}</button>
+        </div>
       </div>
     </article>
   );
@@ -95,7 +98,7 @@ export default function EventsPage() {
 
   return (
     <div className="big-kit" style={{ fontFamily: FONT.body, color: INK.body, ...TYPE.body, display: "grid", gap: 24, maxWidth: 1200 }}>
-      <style>{KIT_CSS}</style>
+      <style>{KIT_CSS}</style><VisStyle />
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", borderBottom: `1px solid ${INK.line}` }}>
         <nav aria-label="Events" style={{ display: "flex", gap: 4 }}>
           {[["foryou", "For you"], ["explore", "Explore"], ["mine", "My events"]].map(([k, label]) => (
@@ -119,34 +122,35 @@ function ForYou({ ranked, upcoming, prefs, company, thin, rec, setRec, open, ope
   const soon = next30(ranked.filter((a) => a.r.pct >= 55).map((a) => a.o));
   return (
     <section style={{ display: "grid", gap: 22 }}>
-      <div style={{ display: "grid", gap: 6, maxWidth: 680 }}>
-        <h1 style={{ ...TYPE.display, margin: 0, color: INK.ink }}>Be in the right rooms.</h1>
-        <p style={{ margin: 0, fontSize: 17 }}>Conferences, open days, workshops and networking picked for {company}, with the reason for each.</p>
-      </div>
+      <PageHero title="Be in the right rooms." kind="stage" line={`Conferences, open days, workshops and networking picked for ${company}, with the reason for each.`}
+        stats={[
+          { n: upcoming.length, label: "upcoming events" },
+          { n: ranked.filter((a) => a.r.pct >= 75 && !a.r.blockers.length).length, label: "strong fits" },
+          { n: upcoming.filter((a) => a.o.cost_type !== "paid").length, label: "free to attend" },
+          { n: upcoming.filter((a) => a.o.speaker_deadline && new Date(a.o.speaker_deadline) > Date.now()).length, label: "calls for speakers" },
+        ]} />
       {!prefs && <div style={{ ...card, display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap", alignItems: "center" }}><div style={{ maxWidth: 640 }}><strong style={{ color: INK.ink }}>Tell us what you want from events.</strong> Your picks use your sector and services for now. Say whether you want customers, funders, partners, learning or a stage, and they get sharper.</div><button type="button" style={big} onClick={openGoals}>Set your event goals</button></div>}
       {thin && <div style={{ ...card, background: STATUS.warnSoft, border: "none", color: "#5C3A00" }}>Add your products and services to your <a href="/profile?section=productsServices">Universal Profile</a> so we can match events to what you do.</div>}
       {note && (
-        <div style={{ background: ROLE.surfaceDark, color: BRAND.merino, borderRadius: 16, padding: "24px 28px", display: "grid", gap: 8 }}>
-          <span style={{ ...TYPE.small, color: BRAND.greyGoose }}>This week, for you</span>
-          <p style={{ margin: 0, fontSize: 17, color: "#FFFFFF", maxWidth: 860 }}>{note}</p>
-          <span style={{ ...TYPE.small, color: BRAND.greyGoose }}>Written from your goals, services and location. AI-written notes come later.</span>
+        <div style={{ background: INK.warm, border: `1px solid ${INK.line}`, borderLeft: `5px solid ${BRAND.earth}`, color: INK.ink, borderRadius: 16, padding: "20px 24px", display: "grid", gap: 8 }}>
+          <span style={{ ...TYPE.small, color: INK.muted }}>This week, for you</span>
+          <p style={{ margin: 0, fontSize: 17, color: INK.ink, maxWidth: 860 }}>{note}</p>
+          <span style={{ ...TYPE.small, color: INK.muted }}>Written from your goals, services and location. AI-written notes come later.</span>
         </div>
       )}
       {soon.length > 0 && (
         <div style={{ display: "grid", gap: 10 }}>
           <H2>Coming up</H2>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            {soon.map((d) => <button key={d.at + d.what} type="button" onClick={() => open(d.id)} style={{ ...ui.button, fontWeight: 400, padding: "10px 14px", textAlign: "left", justifyContent: "flex-start", gap: 10, maxWidth: "100%" }}><strong style={{ color: INK.ink, whiteSpace: "nowrap" }}>{shortDate(d.at)}</strong><span>{d.what}</span></button>)}
+            {soon.map((d) => <button key={d.at + d.what} type="button" className="big-lift" onClick={() => open(d.id)} style={{ ...ui.card, cursor: "pointer", fontFamily: FONT.body, fontSize: 13, padding: "10px 14px", textAlign: "left", display: "flex", alignItems: "center", gap: 12, maxWidth: "100%" }}><DateTile iso={d.at} /><span style={{ color: INK.ink, fontWeight: 600 }}>{d.what}</span></button>)}
           </div>
         </div>
       )}
       <H2 aside="Relevance: how well each event fits your goals, services, location and budget">Top picks for you</H2>
       {picks.length === 0 ? (
-        <div style={{ ...card, display: "grid", gap: 10 }}>
-          <strong style={{ color: INK.ink, fontSize: 16 }}>No strong matches in the next while</strong>
-          <span>There are {upcoming.length} other events coming up. Widen your travel range or look at everything.</span>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><button type="button" style={big} onClick={explore}>Explore all events</button><button type="button" style={plain} onClick={openGoals}>Change goals</button></div>
-        </div>
+        <EmptyArt kind="calendar" title="No strong matches in the next while" line={`There are ${upcoming.length} other events coming up. Widen your travel range or look at everything.`}>
+          <button type="button" style={big} onClick={explore}>Explore all events</button><button type="button" style={plain} onClick={openGoals}>Change goals</button>
+        </EmptyArt>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))", gap: 16 }}>
           {picks.map((a) => <EventCard key={a.o.id} a={a} rec={rec(a.o.id)} onOpen={() => open(a.o.id)} onSave={() => setRec(a.o.id, { interested: !rec(a.o.id).interested })} />)}
@@ -166,7 +170,8 @@ function Explore({ list, open }) {
   const sel = (label, v, set, opts) => <label style={{ ...ui.label, fontWeight: 500 }}>{label}<select style={ui.field} value={v} onChange={(e) => set(e.target.value)}>{opts.map(([val, l]) => <option key={l} value={val}>{l}</option>)}</select></label>;
   return (
     <section style={{ display: "grid", gap: 16 }}>
-      <h1 style={{ ...TYPE.h1, margin: 0, color: INK.ink }}>Every upcoming event</h1>
+      <PageHero title="Every upcoming event" kind="expo" line="Conferences, exhibitions, workshops, webinars and networking, in date order."
+        stats={[{ n: list.length, label: "upcoming" }, { n: list.filter(({ o }) => o.online_in_person === "online").length, label: "online" }, { n: list.filter(({ o }) => o.cost_type !== "paid").length, label: "free" }]} />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10, alignItems: "end" }}>
         <label style={{ ...ui.label, fontWeight: 500, gridColumn: "span 2" }}>Search<input style={ui.field} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Event, organiser or topic" /></label>
         {sel("Type", type, setType, [["", "All types"], ...EVENT_TYPES.map((t) => [t, t])])}
@@ -178,13 +183,14 @@ function Explore({ list, open }) {
       <div style={{ ...ui.card, display: "grid" }}>
         {rows.length === 0 && <p style={{ margin: 0, padding: 18 }}>Nothing matches those filters. Clear one or two to see more.</p>}
         {rows.map(({ o, r }) => (
-          <div key={o.id} style={{ display: "flex", gap: 14, alignItems: "center", padding: "14px 18px", borderBottom: `1px solid ${INK.line}`, flexWrap: "wrap" }}>
-            <div style={{ width: 110, fontSize: 13, color: INK.ink, fontWeight: 600 }}>{shortDate(o.event_start)}</div>
+          <div key={o.id} style={{ display: "flex", gap: 14, alignItems: "center", padding: "12px 18px 12px 12px", borderBottom: `1px solid ${INK.line}`, flexWrap: "wrap" }}>
+            {thumb(o)}
+            <DateTile iso={o.event_start} style={{ boxShadow: "none", border: `1px solid ${INK.line}` }} />
             <div style={{ flex: "999 1 320px", minWidth: 0, display: "grid" }}>
               <button type="button" onClick={() => open(o.id)} style={{ ...ui.quiet, color: INK.ink, fontSize: 15, textAlign: "left", justifyContent: "flex-start" }}>{o.title}</button>
               <span style={{ ...TYPE.small, color: INK.muted }}>{o.event_type}, {whereText(o)}, {costText(o)}{o.sample ? ", sample" : ""}</span>
             </div>
-            <span style={{ ...TYPE.small, fontWeight: 600, color: fg(r.tone), flex: "0 0 170px" }}>{r.word}, {r.pct}%</span>
+            <span style={{ display: "flex", alignItems: "center", gap: 10, flex: "0 0 150px" }}>{relRing(r, 46)}<strong style={{ fontSize: 13, color: fg(r.tone) }}>{r.word}</strong></span>
           </div>
         ))}
       </div>
@@ -200,6 +206,7 @@ function EventPage({ a, rec, setRec, inCal, addCal, back }) {
   return (
     <section style={{ display: "grid", gap: 20 }}>
       <button type="button" style={{ ...ui.quiet, justifySelf: "start" }} onClick={back}>Back</button>
+      <div style={{ borderRadius: 16, overflow: "hidden", border: `1px solid ${INK.line}` }}><CardArt kind={sceneFor(o)} accent={TYPE_COLOUR[o.event_type]} chip={o.event_type || "Event"} date={o.event_start} height={190} /></div>
       <div style={{ display: "grid", gap: 6, maxWidth: 820 }}>
         <Tag colour={TYPE_COLOUR[o.event_type]}>{o.event_type || "Event"}, {o.issuer_name}</Tag>
         <h1 style={{ ...TYPE.h1, fontSize: 34, margin: 0, color: INK.ink }}>{o.title}</h1>
@@ -222,21 +229,21 @@ function EventPage({ a, rec, setRec, inCal, addCal, back }) {
         <div style={{ flex: "999 1 560px", minWidth: 0, display: "grid", gap: 16 }}>
           <div style={{ ...card, display: "grid", gap: 8 }}>
             <h2 style={{ ...TYPE.h3, margin: 0, color: INK.ink }}>Why BIG recommends this</h2>
-            <p style={{ margin: 0 }}><strong style={{ color: fg(r.tone) }}>{r.word}, {r.pct}% relevance.</strong> {r.why}</p>
+            <div style={{ display: "flex", gap: 14, alignItems: "center" }}>{relRing(r, 64)}<p style={{ margin: 0 }}><strong style={{ color: fg(r.tone) }}>{r.word}.</strong> {r.why}</p></div>
             {r.blockers.map((b) => <p key={b} style={{ margin: 0, ...TYPE.small, color: "#8A5300" }}>{b}</p>)}
             <p style={{ margin: 0, ...TYPE.small, color: INK.muted }}>Relevance is how well the event fits your goals, services, location, format and budget. It is not a measure of what you will get out of it.</p>
           </div>
           {o.room?.length > 0 && (
             <div style={{ ...card, display: "grid", gap: 8 }}>
               <h2 style={{ ...TYPE.h3, margin: 0, color: INK.ink }}>Who will be in the room</h2>
-              <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 4 }}>{o.room.map((t) => <li key={t}>{t}</li>)}</ul>
+              <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 8 }}>{o.room.map((t, i) => <li key={t} style={{ display: "flex", gap: 10, alignItems: "center" }}><span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: "50%", flexShrink: 0, background: tint([ "#5E5A8C", "#2A8077", "#B0683A", "#2F7A8C"][i % 4], 0.16), display: "grid", placeItems: "center" }}><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="6" r="3.2" fill={["#5E5A8C", "#2A8077", "#B0683A", "#2F7A8C"][i % 4]} /><path d="M3 16 C3 11 15 11 15 16 Z" fill={["#5E5A8C", "#2A8077", "#B0683A", "#2F7A8C"][i % 4]} /></svg></span>{t}</li>)}</ul>
               {o.application_url && <a href={o.application_url} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 600, fontSize: 14, color: ROLE.link }}>See the programme on the organiser's site</a>}
             </div>
           )}
         </div>
         <aside style={{ flex: "1 1 300px", ...card, display: "grid", gap: 10, fontSize: 14 }}>
           <h2 style={{ ...TYPE.h3, margin: 0, color: INK.ink }}>Dates and details</h2>
-          {eventDates(o).map(([k, v]) => <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 10, borderBottom: `1px solid ${INK.line}`, paddingBottom: 8 }}><span>{k}</span><strong style={{ color: INK.ink, textAlign: "right" }}>{v}</strong></div>)}
+          {eventDates(o).map(([k, v, iso]) => <div key={k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, borderBottom: `1px solid ${INK.line}`, paddingBottom: 8 }}><span style={{ display: "flex", gap: 10, alignItems: "center" }}>{iso && <DateTile iso={iso} style={{ boxShadow: "none", border: `1px solid ${INK.line}`, minWidth: 40 }} />}{k}</span><strong style={{ color: INK.ink, textAlign: "right" }}>{v}</strong></div>)}
           <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}><span>Where</span><strong style={{ color: INK.ink, textAlign: "right" }}>{whereText(o)}</strong></div>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}><span>Cost</span><strong style={{ color: INK.ink }}>{costText(o)}</strong></div>
           <span style={{ ...TYPE.small, color: INK.muted }}>Source: {o.source_channel === "website" || o.source_channel === "partner_portal" ? "the organiser's website" : o.source_channel === "big_prism" ? "posted on BIG" : "found by the BIG team"}{o.sample ? ". Sample event for review, not a real listing." : "."}</span>
@@ -253,16 +260,15 @@ function MyEvents({ assessed, rec, setRec, open, explore }) {
   const count = (f) => withRec.filter(({ o }) => f(rec(o.id))).length;
   return (
     <section style={{ display: "grid", gap: 18 }}>
-      <h1 style={{ ...TYPE.h1, margin: 0, color: INK.ink }}>My events</h1>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 14 }}>
-        {[["Saved or interested", count((x) => x.interested)], ["Registered", count((x) => x.registered)], ["Attended", count((x) => x.attended === true)]].map(([k, n]) => <div key={k} style={{ ...ui.card, padding: 16 }}><p style={{ margin: 0, fontSize: 28, fontWeight: 600, color: INK.ink }}>{n}</p><p style={{ margin: 0, ...TYPE.small }}>{k}</p></div>)}
-      </div>
+      <PageHero title="My events" kind="people" line="Where you're going, and who you met."
+        stats={[{ n: count((x) => x.interested), label: "saved" }, { n: count((x) => x.registered), label: "registered" }, { n: count((x) => x.attended === true), label: "attended" }, { n: withRec.reduce((t, { o }) => t + (rec(o.id).contacts || []).length, 0), label: "contacts made" }]} />
       <H2>Coming up</H2>
       <div style={{ ...ui.card, display: "grid" }}>
-        {coming.length === 0 && <div style={{ padding: 18, display: "grid", gap: 10 }}><span>Nothing coming up yet. Save events from For you or Explore and they show here with their dates.</span><button type="button" style={{ ...big, justifySelf: "start" }} onClick={explore}>Explore events</button></div>}
+        {coming.length === 0 && <div style={{ padding: 18, display: "flex", gap: 18, alignItems: "center", flexWrap: "wrap" }}><div aria-hidden="true" style={{ width: 150, height: 80 }}><Scene kind="calendar" /></div><div style={{ display: "grid", gap: 10 }}><span>Nothing coming up yet. Save events from For you or Explore and they show here with their dates.</span><button type="button" style={{ ...big, justifySelf: "start" }} onClick={explore}>Explore events</button></div></div>}
         {coming.map(({ o }) => { const st = myStatus(rec(o.id), o); return (
           <div key={o.id} style={{ display: "flex", gap: 14, alignItems: "center", padding: "14px 18px", borderBottom: `1px solid ${INK.line}`, flexWrap: "wrap" }}>
-            <div style={{ width: 110, fontSize: 13, color: INK.ink, fontWeight: 600 }}>{shortDate(o.event_start)}</div>
+            {thumb(o)}
+            <DateTile iso={o.event_start} style={{ boxShadow: "none", border: `1px solid ${INK.line}` }} />
             <div style={{ flex: "999 1 300px", minWidth: 0 }}><button type="button" onClick={() => open(o.id)} style={{ ...ui.quiet, color: INK.ink, fontSize: 15, textAlign: "left" }}>{o.title}</button></div>
             <span style={{ ...TYPE.meta, fontWeight: 600, background: st === "Registered" ? STATUS.goodSoft : ROLE.tagBg, color: st === "Registered" ? STATUS.good : INK.body, borderRadius: RADIUS.pill, padding: "3px 10px" }}>{st}</span>
           </div>
