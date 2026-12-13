@@ -24,22 +24,22 @@ const PAID = ["Standard", "Premium"];
 const tone = { good: [C.good, C.goodSoft, "Fits"], partly: [C.warn, C.warnSoft, "Partly"], poor: [C.bad, C.badSoft, "Gap"], unknown: [C.muted, "#F2F2F2", "Check"] };
 const BAND = { Strong: [C.good, C.goodSoft], Good: [C.warn, C.warnSoft], Weak: [C.muted, "#F2F2F2"] };
 
-/** The signed-in SME's profile and plan, read once. */
-function useSme() {
+/** The signed-in SME's profile and plan, read once. Shared with BIG BIDS (bids/BidsPage.js). */
+export function useSme() {
   const [sme, setSme] = useState({ ready: false, profile: {}, plan: "Free", growthSuite: false });
   useEffect(() => onAuthStateChanged(auth, async (u) => {
     if (!u) { setSme({ ready: true, profile: {}, plan: "Free" }); return; }
     try {
       const [p, us] = await Promise.all([getDoc(doc(db, "universalProfiles", u.uid)), getDoc(doc(db, "users", u.uid))]);
       const ud = us.exists() ? us.data() : {};
-      setSme({ ready: true, profile: p.exists() ? p.data() : {}, plan: ud.currentSubscription?.plan || "Free", growthSuite: (ud.onboardingInterests?.primary || []).includes("growthSuite") });
+      setSme({ ready: true, uid: u.uid, profile: p.exists() ? p.data() : {}, plan: ud.currentSubscription?.plan || "Free", modules: ud.currentSubscription?.modules || [], growthSuite: (ud.onboardingInterests?.primary || []).includes("growthSuite") });
     } catch { setSme({ ready: true, profile: {}, plan: "Free" }); }
   }), []);
   return sme;
 }
 
 /** One document's status from My Documents: verified, checking (uploaded, not yet checked), rejected or missing. */
-const docStatusFrom = (profile) => (label) => {
+export const docStatusFrom = (profile) => (label) => {
   const url = getDocumentUrlFromAnyLocation(label, profile);
   if (!url) return "missing";
   const v = profile.verification?.[getDocumentId(label)]?.status;
