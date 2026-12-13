@@ -37,7 +37,7 @@ export const planRank = (plan) => RANK[plan] ?? 0;
 // Public-level summaries only. Anything deeper comes from the files BIG uploads.
 export const VENTURES = [
   {
-    id: "mobility", name: "BIG Mobility", type: "packaged", status: "open", sector: "Transport", province: "Gauteng", place: "Fourways and Dainfern, Johannesburg",
+    id: "mobility", name: "BIG Mobility", card: "Trusted rides centred on women drivers; Johannesburg pilot.", founderType: "Operator", capital: "Seed round before any live trial", needs: ["Operations", "Safety and compliance", "Community and people"], readiness: { feasibility: "done", competitors: "done", economics: "done", plan: "done", mvp: "partial", validation: "not", launch: "not" }, mark: "mobility", accent: "petrol", type: "packaged", status: "open", sector: "Transport", province: "Gauteng", place: "Fourways and Dainfern, Johannesburg",
     oneLiner: "A ride service with women drivers, verified passenger profiles and assistance tailored to each journey; BIG Delivery is a second opportunity.",
     problem: "Parents can follow a ride on a map but cannot see who is collecting their child, the condition of the car, or get help without confronting the driver.",
     role: "Founding operator: build a reliable roster of women drivers and test whether families will pay, and whether drivers can earn enough to stay.",
@@ -50,7 +50,7 @@ export const VENTURES = [
     files: [["Operator invitation", "member"], ["Founder pitch deck", "member"], ["MVP walkthrough (guided demo)", "member"], ["Model summary", "member"], ["Scoring rubric", "member"], ["Concept and business plan (redacted)", "shortlist"], ["Detailed assumptions and technical review", "shortlist"], ["MVP source code and developer brief", "selected"]],
   },
   {
-    id: "strandiq", name: "StrandIQ", type: "packaged", status: "open", sector: "Consumer and beauty", province: "Gauteng", place: "South Africa first, then five more African markets",
+    id: "strandiq", name: "StrandIQ", card: "Personalised hair intelligence, commerce and professional services.", founderType: "Founder and CEO", capital: "Seed round for validation and a first market", needs: ["Product and technology", "Sales and customers", "Retail and suppliers"], readiness: { feasibility: "done", competitors: "not", economics: "done", plan: "done", mvp: "partial", validation: "not", launch: "not" }, mark: "strandiq", accent: "violet", type: "packaged", status: "open", sector: "Consumer and beauty", province: "Gauteng", place: "South Africa first, then five more African markets",
     oneLiner: "Hair and grooming intelligence for Black women and men: adaptive advice, product commerce and professional services in one living profile.",
     problem: "People with textured hair spend on products that do not suit them, with little independent guidance.",
     role: "Founder and CEO: validate the science rules with specialists, sign retail and brand partners, and grow paying users.",
@@ -62,9 +62,9 @@ export const VENTURES = [
     timeline: "Applications open; decision within 10 working days of closing", closes: "2027-03-31", owner: "BIG Opportunities lead", version: "V0.4",
     files: [["Operator invitation", "member"], ["Founder pitch deck", "member"], ["Interactive concept walkthrough (guided demo)", "member"], ["Financial model summary", "member"], ["Scoring rubric", "member"], ["Business plan (redacted)", "shortlist"], ["Concept source and catalogue", "selected"]],
   },
-  { id: "crownmirror", name: "CrownMirror", type: "packaged", status: "soon", sector: "Consumer and beauty", province: "Gauteng", place: "South Africa first", oneLiner: "AI styling and commerce for the hair industry: virtual hairstyle, colour and wig discovery, linked to retail and professional services.", role: "Full-time founder to validate, fund and commercialise the venture", stage: "Interactive prototype; release review in progress" },
+  { id: "crownmirror", name: "CrownMirror", card: "AI hairstyle, colour and wig discovery.", founderType: "Founder", needs: ["Product and technology", "Retail and suppliers", "Sales and customers"], readiness: { feasibility: "done", competitors: "done", economics: "done", plan: "done", mvp: "partial", validation: "not", launch: "not" }, mark: "crownmirror", accent: "plum", commitment: "Full time", type: "packaged", status: "soon", sector: "Consumer and beauty", province: "Gauteng", place: "South Africa first", oneLiner: "AI styling and commerce for the hair industry: virtual hairstyle, colour and wig discovery, linked to retail and professional services.", role: "Full-time founder to validate, fund and commercialise the venture", stage: "Interactive prototype; release review in progress" },
   {
-    id: "fitnessbuddy", name: "Fitness Buddy", type: "packaged", status: "open", sector: "Health and fitness", province: "Gauteng", place: "Fourways and Dainfern, Johannesburg: two staffed gyms first",
+    id: "fitnessbuddy", name: "Fitness Buddy", card: "Exercise partners matched on time, activity and pace.", founderType: "Community operator", capital: "Raise funding before launch", needs: ["Community and people", "Safety and compliance", "Operations"], readiness: { feasibility: "done", competitors: "not", economics: "done", plan: "done", mvp: "partial", validation: "not", launch: "not" }, mark: "fitnessbuddy", accent: "olive", type: "packaged", status: "open", sector: "Health and fitness", province: "Gauteng", place: "Fourways and Dainfern, Johannesburg: two staffed gyms first",
     oneLiner: "Find someone who will show up: exercise partners matched on time, activity and pace, meeting at staffed gyms.",
     problem: "Adults who intend to exercise often skip a session when work runs late or a regular partner is away.",
     role: "Community operator: recruit venues, manage sensitive reports and keep a weekly programme running.",
@@ -78,7 +78,7 @@ export const VENTURES = [
     task: "A one-page response with a four-week roster for 40 people, showing how you would handle a cancellation, an unwanted approach and a quiet time slot.",
   },
   {
-    id: "interiordecor", name: "Interior Decor", type: "packaged", status: "open", sector: "Home and retail", province: "Gauteng", place: "Johannesburg: four-seat dining areas first",
+    id: "interiordecor", name: "Interior Decor", card: "Achievable room makeovers within one all-in budget.", founderType: "Stylist or retail operator", capital: "Raise funding before launch", needs: ["Retail and suppliers", "Sales and customers", "Operations"], readiness: { feasibility: "done", competitors: "not", economics: "done", plan: "done", mvp: "partial", validation: "not", launch: "not" }, mark: "interiordecor", accent: "copper", type: "packaged", status: "open", sector: "Home and retail", province: "Gauteng", place: "Johannesburg: four-seat dining areas first",
     oneLiner: "A room you can afford to finish: one-room makeovers within an all-in budget, with a shopping list and a staged plan.",
     problem: "Households furnishing one room want a finished look without paying for a full decorating engagement.",
     role: "Commercially minded stylist or retail operator: price a room, negotiate catalogue rights and manage fulfilment problems.",
@@ -104,7 +104,19 @@ export const PILLARS = [
   ["learning", "Learning and coachability", 10, "A decision you changed when the evidence went against you"],
 ];
 export const CHECKS = [["id", "Identity"], ["credit", "Credit record"], ["criminal", "Criminal record"], ["references", "Two references"]];
-export const LEVEL_OF = (score, committee) => (committee === "veto" ? "Not approved" : committee !== "approved" ? "Awaiting committee" : score >= 80 ? "Proven" : score >= 65 ? "Ready" : "Emerging");
+// Check outcomes. Agreed 13 Dec 2026: no blanket cap. A pending check makes the score provisional; a technical failure is
+// retried; an adverse finding goes to a person for review; only a disqualifying finding blocks. Credit and criminal checks
+// stay switched off until legal review (lawful basis, purpose, proportionality and consent).
+export const CHECK_STATES = {
+  passed: ["Passed", "good"],
+  pending: ["Pending", "muted"],
+  technical: ["Could not run: retrying", "warn"],
+  adverse: ["Finding to review", "warn"],
+  disqualifying: ["Disqualifying", "bad"],
+};
+export const CHECKS_LIVE = { id: true, references: true, credit: false, criminal: false };
+const checkState = (v) => (v === "failed" ? "adverse" : CHECK_STATES[v] ? v : "pending"); // "failed" is the old word for adverse
+export const LEVEL_OF = (score, committee, status) => (status === "blocked" ? "Not eligible" : committee === "veto" ? "Not approved" : status === "review" ? "Under review" : committee !== "approved" ? "Awaiting committee" : score >= 80 ? "Proven" : score >= 65 ? "Ready" : "Emerging");
 
 // Selection after pre-vetting: two independent reviewers score the published rubric (0 to 5 each), then a panel decides.
 export const RUBRIC = [
@@ -117,7 +129,7 @@ export const RUBRIC = [
 export const rubricScore = (r = {}) => Math.round((RUBRIC.reduce((a, [k]) => a + Number(r[k] || 0), 0) / (RUBRIC.length * 5)) * 100);
 export const reviewsAgree = (a, b) => Math.abs(rubricScore(a) - rubricScore(b)) <= 15;
 
-/** Automatic pre-score: self-rating (0-5) per pillar, capped by the evidence given, and held back by failed checks. */
+/** Automatic pre-score: self-rating (0-5) per pillar, capped by the evidence given. Check outcomes set the status, not the score. */
 export function founderScore(f) {
   let total = 0;
   const parts = PILLARS.map(([k, label, max]) => {
@@ -128,14 +140,83 @@ export function founderScore(f) {
     total += pts;
     return { k, label, max, pts, note: evidence >= 80 ? "Evidence given" : evidence >= 20 ? "Short evidence: capped at 3 of 5" : "No evidence yet: capped at 1 of 5" };
   });
-  const failed = CHECKS.filter(([k]) => f.checks?.[k] === "failed");
-  if (failed.length) total = Math.min(total, 40);
-  return { total, parts, failed, pending: CHECKS.filter(([k]) => !["passed", "failed"].includes(f.checks?.[k])) };
+  const states = Object.fromEntries(CHECKS.map(([k]) => [k, checkState(f.checks?.[k])]));
+  const live = CHECKS.filter(([k]) => CHECKS_LIVE[k]);
+  const has = (st) => live.filter(([k]) => states[k] === st);
+  const status = has("disqualifying").length ? "blocked" : has("adverse").length ? "review" : has("pending").length || has("technical").length ? "provisional" : "complete";
+  return { total, parts, states, status, failed: [...has("adverse"), ...has("disqualifying")], pending: [...has("pending"), ...has("technical")] };
 }
 
 // Sector fit: where a founder's experience points. Keyword based for now; the backend round uses the full profile.
-const SECTOR_WORDS = { Transport: /transport|logistic|fleet|driver|taxi|courier|delivery/i, "Consumer and beauty": /beauty|retail|consumer|brand|hair|cosmetic|fmcg/i, Industrial: /mining|maintenance|engineer|plant|industrial|manufactur/i, "Construction and mining": /construction|civil|plant hire|earthmov|mining/i, Skills: /training|skills|seta|artisan|apprentice|education/i };
+const SECTOR_WORDS = { Transport: /transport|logistic|fleet|driver|taxi|courier|delivery/i, "Consumer and beauty": /beauty|retail|consumer|brand|hair|cosmetic|fmcg/i, Industrial: /mining|maintenance|engineer|plant|industrial|manufactur/i, "Construction and mining": /construction|civil|plant hire|earthmov|mining/i, Skills: /training|skills|seta|artisan|apprentice|education/i, "Health and fitness": /fitness|gym|wellness|sport|coach|health/i, "Home and retail": /interior|decor|furnitur|retail|styling|homeware|design/i };
 export const sectorFit = (f) => Object.entries(SECTOR_WORDS).filter(([, re]) => re.test([f.background, ...(Object.values(f.evidence || {}))].join(" "))).map(([s]) => s);
+
+// ---------- Indicative venture fit ----------
+// Agreed 13 Dec 2026 (BIG Ventures redesign brief, section 04). Advice only: it never stops anyone applying.
+// Calculated from the founder's own answers; marked "self-reported" until the founder BIG Score evidence is reviewed.
+// Weights can be set per venture with `fitWeights`; capital is recorded, never scored.
+export const FIT_DIMENSIONS = [
+  ["sector", "Sector experience", 20],
+  ["operations", "Operational execution", 20],
+  ["commercial", "Commercial and customer acquisition", 20],
+  ["interest", "Interests and motivation", 15],
+  ["network", "Networks and market access", 10],
+  ["availability", "Availability and commitment", 10],
+  ["geography", "Geography", 5],
+];
+export const EXPERIENCE_AREAS = ["Operations", "Sales and customers", "Finance", "Community and people", "Retail and suppliers", "Product and technology", "Safety and compliance"];
+export const VENTURE_SECTORS = [...new Set(VENTURES.map((v) => v.sector))];
+export const PROVINCES = ["Eastern Cape", "Free State", "Gauteng", "KwaZulu-Natal", "Limpopo", "Mpumalanga", "Northern Cape", "North West", "Western Cape"];
+export const EMPTY_FIT = { workedIn: [], interests: [], contacts: [], areas: [], availability: "", province: "", relocate: false, done: false };
+
+const COMMERCIAL_AREAS = ["Sales and customers", "Retail and suppliers"];
+const GAP_HELP = {
+  sector: "Bring in an adviser or co-founder from this sector, or build it through BIG Academy.",
+  operations: "Pair with a co-founder who has run day-to-day operations, or hire an operations lead early.",
+  commercial: "Add a commercial co-founder, or plan your first 50 customers before you apply.",
+  interest: "Read the venture case first: the founder role suits people who want this market.",
+  network: "List who you could reach in the first month; a board adviser can open doors.",
+  availability: "This venture needs a full-time founder; a team application can cover the gap.",
+  geography: "The pilot is local; say whether you would relocate or partner with someone there.",
+};
+
+export function ventureFit(v, fit, founder = {}) {
+  if (!fit?.done) return null;
+  const needs = v.needs || [];
+  const bg = [founder.background, ...Object.values(founder.evidence || {})].join(" ");
+  const sectorWords = SECTOR_WORDS[v.sector];
+  const score = {
+    sector: fit.workedIn.includes(v.sector) ? 1 : sectorWords && sectorWords.test(bg) ? 0.6 : 0,
+    operations: fit.areas.includes(needs[0]) ? 1 : fit.areas.includes("Operations") ? 0.8 : 0.2,
+    commercial: fit.areas.some((a) => COMMERCIAL_AREAS.includes(a)) ? 1 : fit.areas.includes("Finance") ? 0.5 : 0.2,
+    interest: fit.interests.includes(v.sector) ? 1 : fit.interests.length ? 0.3 : 0.5,
+    network: fit.contacts.includes(v.sector) ? 1 : 0.2,
+    availability: v.commitment !== "Full time" ? 1 : fit.availability === "Full time" ? 1 : fit.availability === "Full time within 3 months" ? 0.7 : fit.availability ? 0.3 : 0,
+    geography: !v.province ? 1 : fit.province === v.province ? 1 : fit.relocate ? 0.8 : 0.2,
+  };
+  const weights = v.fitWeights || Object.fromEntries(FIT_DIMENSIONS.map(([k, , w]) => [k, w]));
+  const total = Math.round(FIT_DIMENSIONS.reduce((a, [k]) => a + score[k] * weights[k], 0));
+  const rows = FIT_DIMENSIONS.map(([k, label]) => ({ k, label, weight: weights[k], score: score[k] }));
+  return {
+    total,
+    rows,
+    strengths: rows.filter((r) => r.score >= 0.8).map((r) => r.label),
+    gaps: rows.filter((r) => r.score < 0.5).map((r) => ({ label: r.label, help: GAP_HELP[r.k] })),
+    confidence: founder.submitted ? "Self-reported, with founder BIG Score evidence awaiting review" : "Self-reported: add evidence in your founder profile",
+  };
+}
+export const fitBand = (n) => (n >= 75 ? "Strong fit" : n >= 55 ? "Good fit" : n >= 40 ? "Partial fit" : "Low fit");
+
+// Readiness shown on each venture, from the internal stage gates. Packaged does not mean market validated.
+export const READINESS = [
+  ["feasibility", "Feasibility"],
+  ["competitors", "Competitors"],
+  ["economics", "Economics"],
+  ["plan", "Plan and operating model"],
+  ["mvp", "MVP"],
+  ["validation", "Customer validation"],
+  ["launch", "Commercial launch"],
+];
 
 // ---------- Store (browser only until the backend round) ----------
 const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
@@ -154,6 +235,9 @@ export function useStored(key, init) {
 }
 export const useFounder = () => useStored(() => `bigVentures:founder:${uid()}`, EMPTY_FOUNDER);
 export const useMyApplications = () => useStored(() => `bigVentures:apps:${uid()}`, {});
+export const useFit = () => useStored(() => `bigVentures:fit:${uid()}`, EMPTY_FIT);
+export const useSaved = () => useStored(() => `bigVentures:saved:${uid()}`, []);
+export const useInterest = () => useStored(() => `bigVentures:interest:${uid()}`, []);
 
 // Admin side: file versions per venture, the founder queue, applications and the portfolio. Shared in this browser.
 const SAMPLE_FILES = Object.fromEntries(VENTURES.filter((v) => v.files).map((v) => [v.id, v.files.map(([name, level], i) => ({ id: `${v.id}-${i}`, name, level, version: v.version, uploadedBy: "BIG Opportunities lead", date: "2026-12-10", history: [] }))]));

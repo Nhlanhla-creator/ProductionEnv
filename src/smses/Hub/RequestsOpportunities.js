@@ -176,7 +176,7 @@ export function OpportunityVentures() {
   return (
     <TabbedPage
       title="BIG Ventures"
-      intro="Run a venture BIG has built. Get pre-vetted as a founder, scout the ventures and apply with a Venture Pass."
+      intro="Lead a business BIG has researched and built. Exploring, checking your fit and your founder profile are free; applying needs any paid BIG plan, with no application fee."
       tabs={[{ id: "ventures", label: "BIG Ventures", render: () => <VenturesPage /> }]}
     />
   )
