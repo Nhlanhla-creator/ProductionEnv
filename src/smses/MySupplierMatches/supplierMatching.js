@@ -21,6 +21,7 @@ import { doc, setDoc, serverTimestamp } from "firebase/firestore"
 import { getFunctions, httpsCallable } from "firebase/functions"
 import { db } from "../../firebaseConfig"
 import { expandSearchTerms } from "../../utils/synonyms"
+import { keepAiResults } from "../hooks/aiMatchSessionCache"
 
 export const AI_SUPPLIER_ANALYSIS_LIMIT = 100
 
@@ -287,6 +288,20 @@ export function calculateUrgencyMatch(application, supplier) {
   return offered ? 0.5 : 0
 }
 
+/* ─── Category relevance ────────────────────────────────────────────────── */
+
+/* Category fit is what makes a supplier relevant at all. Every other criterion scores full when the request
+   sets no preference, so on its own the category's 40% weight let a supplier in the wrong category reach
+   about 55%. The whole score is now scaled by category fit: no category or keyword match keeps 30% of the
+   score, and the factor rises to the full score once category fit reaches 50% (for example, one of two
+   requested categories plus some keywords). */
+export const CATEGORY_FLOOR = 0.3
+
+export function categoryRelevanceFactor(categoryScore) {
+  const s = Math.max(0, Math.min(1, Number(categoryScore) || 0))
+  return Math.min(1, CATEGORY_FLOOR + 1.4 * s)
+}
+
 /* ─── Primary (structured) score ────────────────────────────────────────── */
 
 export function calculateEnhancedMatchScore(application, supplier, ratingsData = null) {
@@ -326,7 +341,13 @@ export function calculateEnhancedMatchScore(application, supplier, ratingsData =
     calculateUrgencyMatch(application, supplier),
   )
 
-  return { totalScore: Math.round(totalScore), breakdown }
+  const relevance = categoryRelevanceFactor(category.score)
+  breakdown.categoryRelevance = {
+    score: Math.round(relevance * 100),
+    description: "Whole score scaled by how well the supplier's categories fit the request",
+  }
+
+  return { totalScore: Math.round(totalScore * relevance), breakdown }
 }
 
 /* ─── Preference-only score (secondary, excludes category alignment) ────── */
@@ -570,15 +591,24 @@ export async function runAiAnalysisForApplication(application, suppliers, { onPr
 
   if (onProgress) onProgress({ current: Object.keys(processed).length, total: payloadSuppliers.length })
 
-  await setDoc(doc(db, "aiSecondaryMatches", applicationId), {
-    suppliers: processed,
-    requestPurpose: customerPurpose,
-    analyzedAt: serverTimestamp(),
-    suppliersAnalyzed: Object.keys(processed).length,
-    applicationId,
-  })
+  // Keep the scores for this session first: the save below is refused for SMEs by the current rules.
+  keepAiResults("supplier", applicationId, processed)
+  let saved = true
+  try {
+    await setDoc(doc(db, "aiSecondaryMatches", applicationId), {
+      suppliers: processed,
+      requestPurpose: customerPurpose,
+      analyzedAt: serverTimestamp(),
+      suppliersAnalyzed: Object.keys(processed).length,
+      applicationId,
+    })
+  } catch (err) {
+    saved = false
+    console.warn("[supplierMatching] AI results could not be saved; showing them for this session only.", err?.code || err)
+  }
 
   return {
+    saved,
     processed,
     eligibleCount: eligible.length,
     ineligibleCount: suppliers.length - eligible.length,
