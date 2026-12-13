@@ -7,8 +7,7 @@
  * - The colour-wheel accents from the new Growth Suite add contrast for charts, tags and category marks, so screens
  *   are no longer all beige and brown. Green, amber and red are kept for status only.
  * - Neutrals are the Growth Suite greys, so text and lines read cleanly against white cards.
- * - Fonts: Neue Haas Grotesk Text Pro for headings (licensed; used when installed, Inter otherwise) and Inter for
- *   body text, loaded in public/index.html.
+ * - Font: Inter for headings and body text (decided 13 Dec 2026), loaded in public/index.html.
  * - Old sand, beige, yellow and navy values are banned; `node scripts/check-colours.mjs <files>` reports them.
  */
 
@@ -72,7 +71,7 @@ export const ROLE = {
 };
 
 export const FONT = {
-  heading: "'Neue Haas Grotesk Text Pro', 'Neue Haas Grotesk Text', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  heading: "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
   body: "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
 };
 
