@@ -45,6 +45,7 @@ export const resolveSubscriptionPlan = (userData = {}, expectedUserType = "inves
 export default function useSubscriptionPlan(providedUid, expectedUserType = "investor") {
   const [currentPlan, setCurrentPlan] = useState(null)
   const [subscriptionLoading, setSubscriptionLoading] = useState(true)
+  const [modules, setModules] = useState([])
 
   useEffect(() => {
     let cancelled = false
@@ -64,7 +65,12 @@ export default function useSubscriptionPlan(providedUid, expectedUserType = "inv
           ? resolveSubscriptionPlan(userDocSnap.data(), expectedUserType)
           : "basic"
 
-        if (!cancelled && currentRequestId === requestId) setCurrentPlan(plan)
+        if (!cancelled && currentRequestId === requestId) {
+          setCurrentPlan(plan)
+          // Modules bought on the SME plans page (BIG BIDS, funding, marketing).
+          const mods = userDocSnap.exists() ? userDocSnap.data().currentSubscription?.modules : null
+          setModules(Array.isArray(mods) ? mods : [])
+        }
       } catch (error) {
         console.error("Error fetching subscription:", error)
         if (!cancelled && currentRequestId === requestId) setCurrentPlan("basic")
@@ -92,5 +98,5 @@ export default function useSubscriptionPlan(providedUid, expectedUserType = "inv
     }
   }, [providedUid, expectedUserType])
 
-  return { currentPlan, subscriptionLoading }
+  return { currentPlan, subscriptionLoading, modules }
 }
