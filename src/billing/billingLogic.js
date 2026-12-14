@@ -32,12 +32,13 @@ export const MODULES = [
   { id: "marketing", name: "Marketing Studio", m: 350, inclFrom: 3, incl: "Growth Suite", what: "Your marketing plan, content drafts, a calendar and video scripts, all based on your evidence.", icon: "M3 9l12-5v12L3 11zM6 11v4", tint: "#F3E9F1", ink: "#7A3E6E", unlocked: ["Marketing Studio is open in Growth tools", "Drafts and your calendar are saved as you go"] },
 ];
 
-// The Improve BIG Score packs, with today's prices from the Growth tools tabs (legitimacy, governance, fundability).
+// The Improve BIG Score packs (v1.1 price lists, 14 Dec 2026). Prices EXCLUDE VAT, unlike plan prices.
+// The full catalogue is src/smses/MyGrowthTools/catalogue.js; keep these in step with it.
 export const SERVICES = [
-  { area: "Legitimacy", name: "First Impressions", price: 5000, what: "Logo, brand board, business card, email signature, brochure and letterhead.", href: "/growth/improve-big-score?tab=legitimacy" },
-  { area: "Legitimacy", name: "Digital Presence", price: 6000, what: "A 5-page starter website, a LinkedIn company page and a leadership social kit.", href: "/growth/improve-big-score?tab=legitimacy" },
-  { area: "Capital appeal", name: "Financial Readiness Pack", price: 1500, what: "The financial records and statements funders ask for first.", href: "/growth/improve-big-score?tab=fundability" },
-  { area: "Governance", name: "Legal Boost", price: 450, what: "The core legal documents every business should have on file.", href: "/growth/improve-big-score?tab=governance" },
+  { area: "Compliance", name: "Compliance essentials", price: 1450, exVat: true, what: "CIPC, director's register, ownership, SARS and B-BBEE, all at Basic.", href: "/growth/improve-big-score?tab=compliance" },
+  { area: "Legitimacy", name: "First Impressions complete", price: 10200, exVat: true, what: "Logo, brand board, card, signature, brochure, letterhead, a starter website, LinkedIn page and leadership kit.", href: "/growth/improve-big-score?tab=legitimacy" },
+  { area: "Capital appeal", name: "Business plan and pitch deck templates", price: 0, exVat: true, what: "Free best-practice templates funders recognise.", href: "/growth/improve-big-score?tab=fundability" },
+  { area: "Governance", name: "Complete governance bundle", price: 5250, exVat: true, what: "Contracts, all 13 policies and the full Board Boost, as editable templates.", href: "/growth/improve-big-score?tab=governance" },
 ];
 
 // Outcome comparison, below the plan cards.
@@ -45,12 +46,16 @@ export const COMPARE = [
   ["Credibility", "BIG Score snapshot", "Live BIG Score, vault, verification workflow", "Same as Verified", "Same, with funder-ready report"],
   ["Customers", "3 tender picks a month", "3 picks, or add BIG BIDS", "All tenders, customer and supplier matching", "Advanced BIG BIDS with bid help"],
   ["Capital", "Browse funding", "Add funding matches", "Add funding matches", "Funding Hub and deal room"],
-  ["Ventures", "Browse and apply", "Browse and apply", "Browse and apply", "Guided venture development"],
+  ["Ventures", "See ventures, check your fit, build your founder profile", "Venture materials open; apply", "Venture materials open; apply", "Apply, plus guided venture development"],
+  ["Market news", "Market Pulse weekly digest", "Market Pulse weekly digest", "Market Pulse weekly digest", "Market Pulse with sector extras"],
+  ["Events", "Browse events", "Browse events", "Browse events, events matched to you", "Browse events, events matched to you"],
   ["Marketing", "Not included", "Add Marketing Studio", "Add Marketing Studio", "Marketing Studio"],
-  ["Performance", "Not included", "Not included", "Not included", "MOS, digital twin, AI Analyst, Market Pulse"],
+  ["Performance", "Not included", "Not included", "Not included", "MOS, digital twin and AI Analyst"],
   ["Talent", "Intern matching, free", "Intern matching, free", "Talent and intern matching", "Talent and intern matching"],
 ];
 
+// The VAT inside a VAT-inclusive price, to the cent.
+export const vatIn = (incl) => (Math.round((incl * 15 / 115) * 100) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")
 export const money = (n) => "R" + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 export const longDate = (d) => new Date(d).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" });
 export const addMonths = (d, n) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; };

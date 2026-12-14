@@ -10,13 +10,14 @@ import { BRAND, INK, STATUS, TYPE, FONT, RADIUS, ui, KIT_CSS, ACCENTS } from "..
 import { useSme } from "../opportunities/OpportunityHub";
 import { useLocal } from "./common";
 import { UnlockSheet } from "../billing/PlansPage";
-import { VisStyle, PageHero, Scene, Ring, DateTile, EmptyArt, Steps, tint } from "../opportunities/visuals";
+import { VisStyle, PageHero, Scene, Ring, DateTile, EmptyArt, tint } from "../opportunities/visuals";
 import { MilestoneTile, VideoThumb, Slides, ArticleCover, NewsletterHead, Avatar } from "./studio/StudioArt";
 import {
-  FACTS, EVIDENCE_KINDS, checkClaims, blocking, VERDICT, strategyFor, anglesFor, draftArticle, repurpose, FORMATS, STAGES, stageOf, linkOk,
+  FACTS, EVIDENCE_KINDS, checkClaims, blocking, VERDICT, strategyFor, anglesFor, draftArticle, repurpose, FORMATS, STAGES, stageOf,
   CAMPAIGN_TYPES, SAMPLE_CAMPAIGN, daysFromNow,
 } from "./studio/studioData";
 import VideoStudio from "./studio/VideoStudio";
+import PublishPanel from "./studio/PublishPanel";
 
 const TONE = { good: [STATUS.good, STATUS.goodSoft], warn: ["#8A5300", STATUS.warnSoft], bad: [STATUS.bad, STATUS.badSoft], info: ["#1F5F6E", STATUS.infoSoft], muted: [INK.muted, "#F1F1F1"] };
 const Tag = ({ tone = "muted", children }) => { const [c, b] = TONE[tone] || TONE.muted; return <span style={{ fontSize: 12, fontWeight: 600, color: c, background: b, borderRadius: RADIUS.pill, padding: "3px 10px", whiteSpace: "nowrap" }}>{children}</span>; };
@@ -437,45 +438,11 @@ function Editor({ ctx, d }) {
               <button type="button" style={ui.primary} disabled={!canApprove} onClick={() => setDraft(d.id, { status: "approved", approver: d.by === me ? `${me} (self-checked)` : me, approvedAt: new Date().toISOString() }, d.by === me ? "Self-checked and approved" : `Approved by ${me}`)}>Approve</button>
             </Card>
           )}
-          {d.status === "approved" && <Publish d={d} setDraft={setDraft} />}
+          {d.status === "approved" && <PublishPanel d={d} setDraft={setDraft} company={ctx.company} drafts={ctx.s.drafts} go={ctx.go} />}
           <span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{(d.log || []).join(" · ")}</span>
         </aside>
       </div>
     </section>
-  );
-}
-
-// The SME's own page, from Contact Details in the Universal Profile (14 Dec 2026).
-const pageUrl = (v, base) => {
-  const t = String(v || "").trim();
-  if (!t) return base;
-  if (/^https?:\/\//i.test(t)) return t;
-  if (/^[\w.-]+\.[a-z]{2,}/i.test(t)) return `https://${t}`;
-  return `${base}/${t.replace(/^@/, "")}`;
-};
-
-function Publish({ d, setDraft }) {
-  const sme = useSme();
-  const socials = sme.profile?.contactDetails || {};
-  const [url, setUrl] = useState("");
-  const [when, setWhen] = useState(d.scheduledFor ? d.scheduledFor.slice(0, 10) : "");
-  const ok = linkOk(d.format, url);
-  if (d.publishedUrl) return <Card style={{ borderTop: `4px solid ${STATUS.good}` }}><H2>Published</H2><span style={TYPE.small}>Live link confirmed: <a href={d.publishedUrl} target="_blank" rel="noopener noreferrer">{d.publishedUrl}</a></span></Card>;
-  return (
-    <Card style={{ borderTop: `4px solid ${STATUS.good}` }}>
-      <H2>Publish it yourself</H2>
-      <Steps steps={["copy", "post", "confirm"]} current={url ? "confirm" : "copy"} />
-      <ol style={{ margin: 0, paddingLeft: 18, ...TYPE.small, display: "grid", gap: 2 }}><li>Copy the approved text</li><li>Post it on your page</li><li>Paste the link to the live post here</li></ol>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button type="button" style={ui.button} onClick={() => { try { navigator.clipboard.writeText(`${d.title}\n\n${d.body || (d.slides || []).join("\n")}`); } catch { /* clipboard unavailable */ } setDraft(d.id, {}, "Copied for posting"); }}>Copy text</button>
-        <a href={pageUrl(socials.linkedin, "https://www.linkedin.com")} target="_blank" rel="noopener noreferrer" style={ui.button}>{socials.linkedin ? "Open your LinkedIn page" : "Open LinkedIn"}</a>
-      </div>
-      <label style={ui.label}>Link to the live post<input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.linkedin.com/posts/..." style={ui.field} /></label>
-      {url && !ok && <span role="alert" style={{ ...TYPE.small, color: STATUS.bad }}>That link doesn't look like your live post. Paste the link from your page.</span>}
-      <button type="button" style={ui.primary} disabled={!ok} onClick={() => setDraft(d.id, { publishedUrl: url.trim() }, "Published, link confirmed")}>Confirm it's live</button>
-      <label style={{ ...ui.label, fontWeight: 500 }}>Or plan it for a date<input type="date" value={when} onChange={(e) => { setWhen(e.target.value); setDraft(d.id, { scheduledFor: e.target.value ? new Date(`${e.target.value}T09:00:00`).toISOString() : null }); }} style={ui.field} /></label>
-      <span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>BIG never posts for you. Direct publishing comes later, with your permission.</span>
-    </Card>
   );
 }
 
