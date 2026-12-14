@@ -412,7 +412,10 @@ const getAvailableRoleOptions = () =>
     >
       <div className={styles.headerLeft}>
         <div className={styles.headerLogo}>
-          <img src="/MainLogo.png" alt="Logo" className={styles.logoImage} />
+          {/* The BIG logo goes to the BIG Marketplace website (the SME menu's Home is now My Website). */}
+          <a href="/" aria-label="BIG Marketplace website" style={{ display: "inline-flex" }}>
+            <img src="/MainLogo.png" alt="BIG Marketplace" className={styles.logoImage} />
+          </a>
         </div>
 
         <div className={styles.welcomeContainer}>
