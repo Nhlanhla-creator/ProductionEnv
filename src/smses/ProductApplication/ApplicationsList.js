@@ -17,8 +17,6 @@ import {
 import {
   Eye,
   FileText,
-  Package,
-  Calendar,
   Plus,
   RefreshCw,
   Trash2,
@@ -28,12 +26,12 @@ import {
   Hash,
   Table2,
   X,
-  Info,
   MoreVertical,
   Send,
   ChevronDown,
 } from "lucide-react"
 import { deriveAppId } from "../hooks/useMatches"
+import SmartTable from "../../components/smartTable/SmartTable"
 
 /**
  * ApplicationsList — product / service requests.
@@ -87,7 +85,7 @@ const COLUMN_TOOLTIPS = {
   category: "The primary category this request falls under.",
   budget: "The budget band you set for this request. Suppliers are scored partly on whether they fit inside it.",
   matches:
-    "Pick a score band, then press the eye to open the Supplier Matches table with that band applied. Suppliers are scored when the table opens, so the counts appear there.",
+    "Pick a score band, then press the eye to open the supplier matches with that band applied. Suppliers are scored when the matches open, so the counts appear there.",
   lastUpdated: "When you last saved a change to this request.",
   status: "Draft while sections are still incomplete, Ready once every section is done, Submitted after you send it.",
   actions: "Open the quick actions menu to view matches, view the application, submit it, or delete it.",
@@ -96,47 +94,6 @@ const COLUMN_TOOLTIPS = {
 const Portal = ({ children }) => {
   if (typeof document === "undefined") return null
   return createPortal(children, document.body)
-}
-
-/* ─── Column header info tooltip ─────────────────────────────────────────── */
-const HeaderInfoTooltip = ({ text }) => {
-  const [rect, setRect] = useState(null)
-  if (!text) return null
-  return (
-    <span
-      style={{ display: "inline-flex", alignItems: "center", cursor: "help" }}
-      onMouseEnter={(e) => setRect(e.currentTarget.getBoundingClientRect())}
-      onMouseLeave={() => setRect(null)}
-    >
-      <Info size={12} style={{ color: "#d9c7b8" }} />
-      {rect && (
-        <Portal>
-          <div
-            style={{
-              position: "fixed",
-              zIndex: 1200,
-              top: rect.bottom + 8,
-              left: Math.min(Math.max(rect.left - 100, 12), window.innerWidth - 244),
-              width: 232,
-              background: "#372C27",
-              color: "#F6F5F2",
-              fontSize: 11.5,
-              lineHeight: 1.5,
-              fontWeight: 400,
-              textTransform: "none",
-              letterSpacing: 0,
-              borderRadius: 10,
-              padding: "9px 12px",
-              boxShadow: "0 12px 28px rgba(0,0,0,0.25)",
-              pointerEvents: "none",
-            }}
-          >
-            {text}
-          </div>
-        </Portal>
-      )}
-    </span>
-  )
 }
 
 const ApplicationsList = ({
@@ -219,7 +176,12 @@ const ApplicationsList = ({
     let name = "Product Request"
     if (purpose?.trim()) name = purpose.trim().split(/\s+/).slice(0, 5).join(" ")
     else if (primaryCategory !== "Uncategorized") name = `${primaryCategory} Request`
-    return { id:docId, appId: deriveAppId(docId), name, primaryCategory, purposePreview: purpose, budgetDisplay, lastUpdatedFormatted, lastUpdatedTimestamp, isComplete, status: data.status || (isComplete ? "complete" : "draft") }
+    const qty = ro.quantity ? `${Number(ro.quantity).toLocaleString("en-ZA")}${ro.unit ? ` ${ro.unit}` : ""}` : ""
+    const scope = qty || (ro.deliverables || ro.specifications || "").toString().trim().split(/\s+/).slice(0, 8).join(" ")
+    const start = mp.startDate ? new Date(mp.startDate) : null
+    const neededLabel = mp.flexibleTiming ? "Flexible" : start && !isNaN(start) ? start.toLocaleDateString("en-ZA", { day:"numeric", month:"short", year:"numeric" }) : "Not set"
+    const budgetMax = parseInt(String(mp.maxBudget || mp.minBudget || "").replace(/[^\d]/g, "")) || 0
+    return { id:docId, appId: deriveAppId(docId), name, primaryCategory, offering: primaryCategory, purposePreview: purpose, scope, neededLabel, neededSort: start && !isNaN(start) ? start.getTime() : null, budgetDisplay, budgetMax, lastUpdatedFormatted, lastUpdatedTimestamp, isComplete, status: data.status || (isComplete ? "complete" : "draft") }
   }
 
   /* ─── Actions ───────────────────────────────────────────────────────── */
@@ -311,6 +273,51 @@ const ApplicationsList = ({
     if (app.isComplete)             return { label:"Ready",     color:"#f59e0b", bg:"#FFF1DC", Icon:AlertCircle }
     return                                 { label:"Draft",     color:"#6b7280", bg:"#f3f4f6", Icon:Clock }
   }
+
+  /* Smart Table columns (Platform QA brief v2, 5.3): requirement, quantity and scope, required date, matches,
+     status and next action show by default. Request ID, offering, budget and last updated can be switched on. */
+  const nextAction = (app) => {
+    if (app.status === "submitted") return { label: "Review matches", run: () => openMatchTable(app.id, rowBand[app.id] || "all") }
+    if (app.isComplete) return { label: "Submit request", run: () => handleSubmit(app) }
+    return { label: "Finish request", run: () => openApplication(app) }
+  }
+  const columns = [
+    { key: "request", label: "Requirement", hint: COLUMN_TOOLTIPS.application, width: 280, pinned: true, sortValue: (a) => a.name, exportValue: (a) => a.purposePreview || a.name,
+      render: (app) => (
+        <div style={{ minWidth: 0 }}>
+          <span className="ell" style={{ fontWeight: 600, color: "#1C1C1C", fontSize: 14 }} title={app.name}>{app.name}</span>
+          {app.purposePreview && app.purposePreview !== app.name && <span className="ell" style={{ fontSize: 12.5, color: "#6B6B6B" }} title={app.purposePreview}>{app.purposePreview}</span>}
+        </div>
+      ) },
+    { key: "scope", label: "Quantity or scope", width: 170, sortValue: (a) => a.scope || "" },
+    { key: "needed", label: "Needed by", width: 130, sortValue: (a) => a.neededSort, exportValue: (a) => a.neededLabel, render: (a) => a.neededLabel },
+    { key: "matches", label: "Matches", width: 220, hint: COLUMN_TOOLTIPS.matches, exportValue: () => "",
+      render: (app) => {
+        const bandKey = rowBand[app.id] || "all"
+        return (
+          <div className="al-match">
+            <span className="al-sel-wrap">
+              <select className="al-sel" value={bandKey} onChange={(e) => setRowBand((prev) => ({ ...prev, [app.id]: e.target.value }))} aria-label={`Match score band for ${app.name}`}>
+                {MATCH_BANDS.map((b) => <option key={b.key} value={b.key}>{b.label}</option>)}
+              </select>
+              <ChevronDown size={12} className="al-sel-chev" />
+            </span>
+            <button className="al-eye" onClick={() => openMatchTable(app.id, bandKey)} aria-label={`Open ${bandOf(bandKey).label.toLowerCase()} for ${app.name}`} title="Open the supplier matches for this request">
+              <Eye size={14} />
+            </button>
+          </div>
+        )
+      } },
+    { key: "status", label: "Status", hint: COLUMN_TOOLTIPS.status, width: 130, filter: "options", sortValue: (a) => getStatusBadge(a).label,
+      render: (app) => { const { label, color, bg, Icon } = getStatusBadge(app); return <span style={{ display:"inline-flex", alignItems:"center", gap:4, padding:"3px 9px", background:bg, color, borderRadius:20, fontSize:12, fontWeight:600, whiteSpace:"nowrap" }}><Icon size={11} /> {label}</span> } },
+    { key: "next", label: "Next action", width: 160, sortValue: (a) => nextAction(a).label,
+      render: (app) => { const n = nextAction(app); return <button type="button" onClick={n.run} disabled={submittingId === app.id} style={{ background:"none", border:"none", padding:0, color:"#754A2D", fontWeight:600, fontSize:14, cursor:"pointer", fontFamily:"inherit" }}>{submittingId === app.id ? "Submitting…" : n.label}</button> } },
+    { key: "appId", label: "Request ID", hint: COLUMN_TOOLTIPS.appId, width: 120, defaultVisible: false, sortValue: (a) => a.appId,
+      render: (app) => <span className="al-appid" title={`Full request id: ${app.id}`}><Hash size={10} /> {app.appId}</span> },
+    { key: "offering", label: "Offering", hint: COLUMN_TOOLTIPS.category, width: 170, defaultVisible: false, filter: "options", sortValue: (a) => a.primaryCategory },
+    { key: "budget", label: "Budget", hint: COLUMN_TOOLTIPS.budget, width: 150, defaultVisible: false, sortValue: (a) => a.budgetMax || 0, exportValue: (a) => a.budgetDisplay, render: (a) => a.budgetDisplay },
+    { key: "updated", label: "Last updated", hint: COLUMN_TOOLTIPS.lastUpdated, width: 140, defaultVisible: false, sortValue: (a) => a.lastUpdatedTimestamp, exportValue: (a) => a.lastUpdatedFormatted, render: (a) => a.lastUpdatedFormatted },
+  ]
 
   if (loading) return (
     <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", minHeight:"60vh" }}>
@@ -472,160 +479,29 @@ const ApplicationsList = ({
             </button>
           </div>
         ) : (
-          <div className="al-wrap">
-            <table className="al-tbl">
-              <colgroup>
-                <col className="c0"/><col className="c1"/><col className="c2"/>
-                <col className="c3"/><col className="c4"/><col className="c5"/>
-                <col className="c6"/><col className="c7"/>
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>
-                    <span className="al-th-row">
-                      AppID <HeaderInfoTooltip text={COLUMN_TOOLTIPS.appId} />
-                    </span>
-                  </th>
-                  <th>
-                    <span className="al-th-row">
-                      Request <HeaderInfoTooltip text={COLUMN_TOOLTIPS.application} />
-                    </span>
-                  </th>
-                  <th>
-                    <span className="al-th-row">
-                      Offering <HeaderInfoTooltip text={COLUMN_TOOLTIPS.category} />
-                    </span>
-                  </th>
-                  <th>
-                    <span className="al-th-row">
-                      Budget <HeaderInfoTooltip text={COLUMN_TOOLTIPS.budget} />
-                    </span>
-                  </th>
-                  <th>
-                    <span className="al-th-row">
-                      Matches <HeaderInfoTooltip text={COLUMN_TOOLTIPS.matches} />
-                    </span>
-                  </th>
-                  <th>
-                    <span className="al-th-row">
-                      Last Updated <HeaderInfoTooltip text={COLUMN_TOOLTIPS.lastUpdated} />
-                    </span>
-                  </th>
-                  <th>
-                    <span className="al-th-row">
-                      Status <HeaderInfoTooltip text={COLUMN_TOOLTIPS.status} />
-                    </span>
-                  </th>
-                  <th className="r">
-                    <span className="al-th-row">
-                      Actions <HeaderInfoTooltip text={COLUMN_TOOLTIPS.actions} />
-                    </span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {applications.map((app) => {
-                  const { label, color, bg, Icon } = getStatusBadge(app)
-                  const bandKey = rowBand[app.id] || "all"
-
-                  return (
-                    <tr key={app.id}>
-                      {/* AppID */}
-                      <td>
-                        <span className="al-appid" title={`Full application id: ${app.id}`}>
-                          <Hash size={10} /> {app.appId}
-                        </span>
-                      </td>
-
-                      {/* Application */}
-                      <td>
-                        <div style={{ display:"flex", alignItems:"center", gap:9, minWidth:0 }}>
-                          <div style={{ width:32, height:32, flexShrink:0, background:"rgba(158, 110, 60,0.1)", borderRadius:8, display:"flex", alignItems:"center", justifyContent:"center" }}>
-                            <Package size={15} color="#9E6E3C" />
-                          </div>
-                          <div style={{ minWidth:0, flex:1 }}>
-                            <span className="ell" style={{ fontWeight:600, color:"#372C27", fontSize:13, marginBottom:2 }} title={app.name}>{app.name}</span>
-                            <span className="ell" style={{ fontSize:11, color:"#6b7280" }} title={app.purposePreview}>{app.purposePreview}</span>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Category */}
-                      <td>
-                        <span className="ell" style={{ display:"inline-block", maxWidth:"100%", padding:"3px 9px", background:"rgba(158, 110, 60,0.1)", borderRadius:20, fontSize:11, fontWeight:500, color:"#6B6B6B" }} title={app.primaryCategory}>
-                          {app.primaryCategory}
-                        </span>
-                      </td>
-
-                      {/* Budget */}
-                      <td>
-                        <span className="ell" style={{ fontWeight:600, color:"#372C27", fontSize:12 }} title={app.budgetDisplay}>{app.budgetDisplay}</span>
-                      </td>
-
-                      {/* Matches — pick a score band, then press the eye to open
-                          the Supplier Matches table with that band applied. */}
-                      <td>
-                        <div className="al-match">
-                          <span className="al-sel-wrap">
-                            <select
-                              className="al-sel"
-                              value={bandKey}
-                              onChange={(e) => setRowBand((prev) => ({ ...prev, [app.id]: e.target.value }))}
-                              aria-label={`Match score band for ${app.name}`}
-                              title="Choose which matches to open"
-                            >
-                              {MATCH_BANDS.map((b) => (
-                                <option key={b.key} value={b.key}>
-                                  {b.label}
-                                </option>
-                              ))}
-                            </select>
-                            <ChevronDown size={12} className="al-sel-chev" />
-                          </span>
-                          <button
-                            className="al-eye"
-                            onClick={() => openMatchTable(app.id, bandKey)}
-                            aria-label={`Open ${bandOf(bandKey).label.toLowerCase()} for ${app.name}`}
-                            title={`Open the Supplier Matches table — suppliers ${bandOf(bandKey).short} for this request`}
-                          >
-                            <Eye size={14} />
-                          </button>
-                        </div>
-                      </td>
-
-                      {/* Last Updated */}
-                      <td>
-                        <div style={{ display:"flex", alignItems:"center", gap:5, color:"#6b7280", fontSize:11, whiteSpace:"nowrap" }}>
-                          <Calendar size={12} style={{ flexShrink:0 }} /> {app.lastUpdatedFormatted}
-                        </div>
-                      </td>
-
-                      {/* Status — unchanged */}
-                      <td>
-                        <span style={{ display:"inline-flex", alignItems:"center", gap:4, padding:"3px 9px", background:bg, color, borderRadius:20, fontSize:11, fontWeight:600, whiteSpace:"nowrap" }}>
-                          <Icon size={10} /> {label}
-                        </span>
-                      </td>
-
-                      {/* Actions — one quick actions menu, nothing else. */}
-                      <td style={{ textAlign:"center" }}>
-                        <button
-                          className="al-kebab"
-                          onClick={(e) => openQuickActions(app, e)}
-                          aria-label={`Quick actions for ${app.name}`}
-                          aria-haspopup="menu"
-                          aria-expanded={quickActions?.app?.id === app.id}
-                          title="Quick actions"
-                        >
-                          <MoreVertical size={15} />
-                        </button>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+          <SmartTable
+            id="requests.productsServices"
+            caption="Your product and service requests"
+            columns={columns}
+            rows={applications}
+            defaultSort={[{ key: "updated", dir: "desc" }]}
+            search={{ placeholder: "Search requests", text: (a) => [a.name, a.purposePreview, a.primaryCategory, a.appId, a.scope].join(" ") }}
+            exportName="My product and service requests"
+            rowActionsLabel="More"
+            rowActions={(app) => (
+              <button
+                className="al-kebab"
+                onClick={(e) => openQuickActions(app, e)}
+                aria-label={`Quick actions for ${app.name}`}
+                aria-haspopup="menu"
+                aria-expanded={quickActions?.app?.id === app.id}
+                title="Quick actions"
+                style={{ margin: 0 }}
+              >
+                <MoreVertical size={15} />
+              </button>
+            )}
+          />
         )}
       </div>
 
