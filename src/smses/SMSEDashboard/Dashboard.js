@@ -27,7 +27,6 @@ import {
   where,
   getDocs
 } from "firebase/firestore";
-import { API_KEYS } from "../../API"
 
 // ─── ADDED FOR OPERATIONS SETUP ─────────────────────────────────────────
 import OperationsSetupCard from "../../digitalTwin/components/OperationsSetupCard"
@@ -36,7 +35,7 @@ import { shouldShowTwinCard } from "../../digitalTwin/utils/detectTwinRelevance"
 
 const sendMessageToChatGPT = async (message) => {
   try {
-    const functions = getFunctions();
+    const functions = getFunctions();  
     const call = httpsCallable(functions, "generateSummaryText");
     const resp = await call({ prompt: message });
     const content = resp?.data?.content;
@@ -62,7 +61,7 @@ const DESTINATIONS = [
 ]
 const destinationFor = (text = "") => DESTINATIONS.find((d) => d.test.test(text)) || { to: "/growth/improve-big-score", label: "Improve My BIG Score" }
 
-export const SummaryReportCard = ({ userId: propUserId, styles = {}, apiKey, viewOnly = false }) => {
+export const SummaryReportCard = ({ userId: propUserId, styles = {}, viewOnly = false }) => {
   const [userId, setUserId] = useState(propUserId || null);
   const [reportData, setReportData] = useState(null);
   const [error, setError] = useState(null);
@@ -1172,7 +1171,6 @@ const [userRole, setUserRole] = useState(null);
     ? viewingSMEId
     : effectiveUserId;
 
-  const apiKey = API_KEYS.OPENAI;
 
   /* BIG Score page (14 Dec 2026): the compliance rubric and the v3.0 methodology, read here so the page can show
      completeness, verification and the methodology's status apart from the score itself. */
@@ -1550,7 +1548,7 @@ useEffect(() => {
                 method={method}
                 assessment={assessment}
                 history={scoreHistory}
-                intelligence={<SummaryReportCard userId={targetUserId} apiKey={apiKey} viewOnly={isBigScoreOnlyView || isInvestorView} />}
+                intelligence={<SummaryReportCard userId={targetUserId} viewOnly={isBigScoreOnlyView || isInvestorView} />}
                 onOpenPillar={setOpenPillar}
                 onOpenReviews={() => setOpenPillar("reviews")}
                 onOpenMethod={() => setOpenPillar("big")}
@@ -1577,19 +1575,19 @@ useEffect(() => {
                   />
                 </div>
                 <div data-pillar="compliance">
-                  <ComplianceScoreCard openSignal={signalFor("compliance")} styles={styles} profileData={profileData?.formData} onScoreUpdate={setComplianceScore} apiKey={apiKey} userId={targetUserId} />
+                  <ComplianceScoreCard openSignal={signalFor("compliance")} styles={styles} profileData={profileData?.formData} onScoreUpdate={setComplianceScore} userId={targetUserId} />
                 </div>
                 <div data-pillar="legitimacy">
-                  <LegitimacyScoreCard openSignal={signalFor("legitimacy")} styles={styles} profileData={profileData?.formData} onScoreUpdate={setLegitimacyScore} apiKey={apiKey} userId={targetUserId} />
+                  <LegitimacyScoreCard openSignal={signalFor("legitimacy")} styles={styles} profileData={profileData?.formData} onScoreUpdate={setLegitimacyScore} userId={targetUserId} />
                 </div>
                 <div data-pillar="leadership">
-                  <GovernanceLeadershipScoreCard openSignal={signalFor("leadership")} scope="leadership" styles={styles} profileData={profileData?.formData} onScoreUpdate={setLeadershipScore} apiKey={apiKey} userId={targetUserId} />
+                  <GovernanceLeadershipScoreCard openSignal={signalFor("leadership")} scope="leadership" styles={styles} profileData={profileData?.formData} onScoreUpdate={setLeadershipScore} userId={targetUserId} />
                 </div>
                 <div data-pillar="operational">
-                  <OperationalStrengthScoreCard openSignal={signalFor("operational")} styles={styles} profileData={profileData?.formData} onScoreUpdate={setOperationalScore} apiKey={apiKey} userId={targetUserId} />
+                  <OperationalStrengthScoreCard openSignal={signalFor("operational")} styles={styles} profileData={profileData?.formData} onScoreUpdate={setOperationalScore} userId={targetUserId} />
                 </div>
                 <div data-pillar="fundability">
-                  <FundabilityScoreCard openSignal={signalFor("fundability")} profileData={profileData?.formData} userId={targetUserId} onScoreUpdate={setFundabilityScore} apiKey={apiKey} />
+                  <FundabilityScoreCard openSignal={signalFor("fundability")} profileData={profileData?.formData} userId={targetUserId} onScoreUpdate={setFundabilityScore} />
                 </div>
                 <div data-pillar="reviews">
                   <CustomerReviewsCard openSignal={signalFor("reviews")} styles={styles} />

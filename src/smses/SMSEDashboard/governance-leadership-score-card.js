@@ -480,7 +480,7 @@ function EvidenceGaps({ gaps }) {
 // scope "governance"  → Governance Strength, a sub-component of Capital Appeal.
 //                       Mounted headless by FundabilityScoreCard, which receives
 //                       { score, explorer } through onData and renders the block.
-export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpdate, apiKey, onNavigate, userId: propUserId, scope = "leadership", headless = false, onData, wantPotential = false , openSignal = 0 }) {
+export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpdate, onNavigate, userId: propUserId, scope = "leadership", headless = false, onData, wantPotential = false , openSignal = 0 }) {
   const isGov = scope === "governance"
   // The profile whose scores are shown: passed by the Dashboard (company owner's, or own), else the logged-in user
   const profileUid = propUserId || auth?.currentUser?.uid
@@ -552,7 +552,6 @@ export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpda
   // ── AI (prompt building is unchanged; see prepareLeadershipData and
   //    buildBoardPromptAddendum, which move across with the rest) ──
   const runAiEvaluation = async () => {
-    if (!apiKey?.trim()) { setEvaluationError("API key not configured."); return false }
     if (!profileData) { setEvaluationError("No profile data."); return false }
 
     setIsEvaluating(true)
@@ -615,7 +614,7 @@ export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpda
   const triggerTried = useRef(false)
 
   useEffect(() => {
-    if (!profileUid || !apiKey) return
+    if (!profileUid) return
     const userId = profileUid
     const profileRef = doc(db, "universalProfiles", userId)
     const resultRef = doc(db, isGov ? "aiGovernanceEvaluation" : "aiLeadershipEvaluation", userId)
@@ -645,7 +644,7 @@ export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpda
       }
     })
     return () => unsubscribe()
-  }, [profileUid, apiKey, scope])
+  }, [profileUid, scope])
 
   // ─────────────────────────────────────────────────────────────────────
   // Assemble what the explorer needs

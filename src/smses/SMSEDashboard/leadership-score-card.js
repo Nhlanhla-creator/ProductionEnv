@@ -4,10 +4,10 @@ import { useState, useEffect } from "react"
 import { ChevronDown, RefreshCw, AlertCircle, Users, CheckCircle, TrendingUp } from "lucide-react"
 import { db, auth } from "../../firebaseConfig"
 import { doc, onSnapshot, updateDoc, setDoc, getDoc, collection, getDocs } from "firebase/firestore"
-import { API_KEYS } from "../../API" // Make sure this path is correct
+
 import { getFunctions, httpsCallable } from "firebase/functions";
 
-export function LeadershipScoreCard({ styles, profileData, onScoreUpdate, apiKey, userId: propUserId }) {
+export function LeadershipScoreCard({ styles, profileData, onScoreUpdate, userId: propUserId }) {
   // The profile whose scores are shown: passed by the Dashboard (company owner's, or own), else the logged-in user
   const profileUid = propUserId || auth?.currentUser?.uid
   const [showModal, setShowModal] = useState(false)
@@ -225,7 +225,7 @@ export function LeadershipScoreCard({ styles, profileData, onScoreUpdate, apiKey
   };
 
   useEffect(() => {
-    if (!profileUid || !apiKey) return
+    if (!profileUid) return
 
     const userId = profileUid
     const profileRef = doc(db, "universalProfiles", userId)
@@ -270,7 +270,7 @@ export function LeadershipScoreCard({ styles, profileData, onScoreUpdate, apiKey
       }
     })
     return () => unsubscribe()
-  }, [profileUid, apiKey, isEvaluating])
+  }, [profileUid, isEvaluating])
 
   const fetchExtractedCvData = async (userId) => {
     if (!userId) return []
@@ -318,10 +318,6 @@ export function LeadershipScoreCard({ styles, profileData, onScoreUpdate, apiKey
   }
 
   const runAiEvaluation = async (userId) => {
-    if (!apiKey?.trim()) {
-      setEvaluationError("OpenAI API key not configured.")
-      return
-    }
     if (!profileData) {
       setEvaluationError("No profile data available for evaluation.")
       return
@@ -1201,7 +1197,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                   <div style={{ marginTop: "15px" }}>
                     <button
                       onClick={refreshAiEvaluation}
-                      disabled={isEvaluating || !apiKey}
+                      disabled={isEvaluating}
                       style={{
                         padding: "10px 20px",
                         backgroundColor: isEvaluating ? "#6B6B6B" : "#372C27",
@@ -1209,13 +1205,13 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                         border: "none",
                         borderRadius: "6px",
                         fontWeight: "600",
-                        cursor: isEvaluating || !apiKey ? "not-allowed" : "pointer",
+                        cursor: isEvaluating ? "not-allowed" : "pointer",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
                         gap: "8px",
                         fontSize: "14px",
-                        opacity: isEvaluating || !apiKey ? 0.7 : 1,
+                        opacity: isEvaluating ? 0.7 : 1,
                         transition: "all 0.2s ease",
                       }}
                     >
@@ -1240,22 +1236,6 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                         </>
                       )}
                     </button>
-                    {!apiKey && (
-                      <p
-                        style={{
-                          fontSize: "12px",
-                          color: "#f44336",
-                          marginTop: "8px",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: "4px",
-                        }}
-                      >
-                        <AlertCircle size={14} />
-                        AI analysis requires API key configuration
-                      </p>
-                    )}
                   </div>
                 )}
               </div>

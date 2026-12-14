@@ -258,10 +258,10 @@ function SectorSelect({ value, onChange }) {
 }
 
 function Level({ level, sel: s, onSet, onSetMany, color, n }) {
+  const [custom, setCustom] = useState("");
   if (level.groups) return <GroupedLevel level={level} sel={s} onSetMany={onSetMany} color={color} n={n} />;
   const opts = level.options(s);
   const chosen = (s[level.id] || []).filter((x) => opts.includes(x));
-  const [custom, setCustom] = useState("");
   const toggle = (o) => onSet(chosen.includes(o) ? chosen.filter((x) => x !== o) : [...chosen, o]);
   const extra = (s[level.id] || []).filter((x) => !opts.includes(x) && x.startsWith("+ "));
   return (

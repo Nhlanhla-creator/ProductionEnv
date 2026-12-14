@@ -6,6 +6,8 @@ import {
   FiShield,
   FiDollarSign as FiLiquidity,
   FiDownload,
+  FiPlus,
+  FiArchive,
   FiX
 } from 'react-icons/fi';
 import html2canvas from 'html2canvas';
@@ -16,11 +18,14 @@ import { db, auth } from "../../firebaseConfig"
 import Upsell from "../../components/Upsell/Upsell"
 import useSubscriptionPlan from "../../hooks/useSubscriptionPlan"
 
-// Import all tab components
+// Import context & all tab components
+import { InvestorPortfolioProvider, useInvestorPortfolio } from '../../context/InvestorPortfolioContext';
 import PortfolioOverview from './PortfolioOverview';
 import PerformanceRiskDashboard from './PerformanceRiskDashboard';
 import DataIntegrityTrustLayer from './DataIntegrityTrustLayer';
 import ExitLiquidityMetrics from './ExitLiquidityMetrics';
+import AddKpiModal from './AddKpiModal';
+import ArchivedKpisModal from './ArchivedKpisModal';
 
 // Styles for MyInvestments
 const styles = `
@@ -131,16 +136,65 @@ const styles = `
 .section-controls {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 10px;
   flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.add-kpi-btn-top {
+  background: #7d5a36;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  transition: all 0.15s ease;
+}
+
+.add-kpi-btn-top:hover {
+  background: #5e3f26;
+}
+
+.archive-kpi-btn-top {
+  background: white;
+  color: #5e3f26;
+  border: 1.5px solid #7d5a36;
+  padding: 9px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  transition: all 0.15s ease;
+}
+
+.archive-kpi-btn-top:hover {
+  background: #faf7f2;
+}
+
+.archive-badge-count {
+  background: #7d5a36;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  line-height: 1.4;
 }
 
 /* Download button */
 .download-section-btn {
-  background: #7d5a36;
+  background: #5e3f26;
   color: white;
   border: none;
-  padding: 10px 20px;
+  padding: 10px 18px;
   border-radius: 6px;
   cursor: pointer;
   font-weight: 600;
@@ -152,7 +206,7 @@ const styles = `
 }
 
 .download-section-btn:hover {
-  background: #5e3f26;
+  background: #4a352f;
 }
 
 /* Download Options */
@@ -336,6 +390,128 @@ const styles = `
 const styleSheet = document.createElement('style');
 styleSheet.textContent = styles;
 document.head.appendChild(styleSheet);
+
+const TAB_DEFAULT_SECTION = {
+  'portfolio-overview': 'overview',
+  'performance-risk': 'performance',
+  'data-integrity': 'integrity-insights',
+  'liquidity-exits': 'exit-liquidity'
+};
+
+const MyInvestmentsInner = ({
+  activeTab,
+  setActiveTab,
+  MY_PORTFOLIO_TABS,
+  currentTab,
+  PurposeSection,
+  showDownloadOptions,
+  setShowDownloadOptions,
+  DownloadOptions,
+  Popup,
+  openPopup,
+  renderTabContent,
+  sectionRef,
+  getContainerStyles
+}) => {
+  const { kpiConfig, setActiveSectionId } = useInvestorPortfolio();
+  const [showAddKpiModal, setShowAddKpiModal] = useState(false);
+  const [showArchiveModal, setShowArchiveModal] = useState(false);
+
+  const archivedCount = (kpiConfig?.hiddenIds || []).filter(
+    (id) => !(kpiConfig?.removedIds || []).includes(id)
+  ).length;
+
+  const handleTabSwitch = (tabId) => {
+    setActiveTab(tabId);
+    if (TAB_DEFAULT_SECTION[tabId]) {
+      setActiveSectionId(TAB_DEFAULT_SECTION[tabId]);
+    }
+  };
+
+  return (
+    <div className="investments-container" style={getContainerStyles()}>
+      <div className="investments-content">
+        <h2 className="investments-title">My Portfolio</h2>
+
+        {/* Tabs container - matching portfolio.js design */}
+        <div className="tabs-container">
+          {MY_PORTFOLIO_TABS.map(tab => {
+            const active = activeTab === tab.id;
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => handleTabSwitch(tab.id)}
+                className={`tab-btn ${active ? 'active' : ''}`}
+              >
+                <Icon className="tab-icon" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tab underline */}
+        <div className="tab-underline" />
+
+        {/* Purpose section */}
+        <PurposeSection purpose={currentTab?.purpose} />
+
+        {/* Top Action Controls: + Add KPI -> Archive -> Download */}
+        <div className="section-header">
+          <div style={{ flex: 1 }} />
+          <div className="section-controls">
+            <button
+              type="button"
+              className="add-kpi-btn-top"
+              onClick={() => setShowAddKpiModal(true)}
+            >
+              <FiPlus /> Add KPI
+            </button>
+
+            <button
+              type="button"
+              className="archive-kpi-btn-top"
+              onClick={() => setShowArchiveModal(true)}
+            >
+              <FiArchive />
+              <span>Archive</span>
+              {archivedCount > 0 && (
+                <span className="archive-badge-count">{archivedCount}</span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="download-section-btn"
+              onClick={() => setShowDownloadOptions(!showDownloadOptions)}
+            >
+              <FiDownload /> Download
+            </button>
+          </div>
+        </div>
+
+        <div className="section-content" ref={sectionRef}>
+          {renderTabContent()}
+        </div>
+      </div>
+
+      <AddKpiModal
+        isOpen={showAddKpiModal}
+        onClose={() => setShowAddKpiModal(false)}
+      />
+
+      <ArchivedKpisModal
+        isOpen={showArchiveModal}
+        onClose={() => setShowArchiveModal(false)}
+        openPopup={openPopup}
+      />
+
+      {showDownloadOptions && <DownloadOptions />}
+      <Popup />
+    </div>
+  );
+};
 
 const MyInvestments = () => {
   const [activeTab, setActiveTab] = useState('portfolio-overview');
@@ -560,55 +736,23 @@ const MyInvestments = () => {
   // }
 
   return (
-    <div className="investments-container" style={getContainerStyles()}>
-      <div className="investments-content">
-        <h2 className="investments-title">My Portfolio</h2>
-
-        {/* Tabs container - matching portfolio.js design */}
-        <div className="tabs-container">
-          {MY_PORTFOLIO_TABS.map(tab => {
-            const active = activeTab === tab.id;
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`tab-btn ${active ? 'active' : ''}`}
-              >
-                <Icon className="tab-icon" />
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Tab underline */}
-        <div className="tab-underline" />
-
-        {/* Purpose section */}
-        <PurposeSection purpose={currentTab?.purpose} />
-
-        {/* Section content */}
-        <div className="section-header">
-          <div style={{ flex: 1 }} />
-          <div className="section-controls">
-            <button 
-              className="download-section-btn"
-              onClick={() => setShowDownloadOptions(!showDownloadOptions)}
-            >
-              <FiDownload /> Download
-            </button>
-          </div>
-        </div>
-
-        <div className="section-content" ref={sectionRef}>
-          {renderTabContent()}
-        </div>
-      </div>
-
-      {showDownloadOptions && <DownloadOptions />}
-      <Popup />
-    </div>
+    <InvestorPortfolioProvider>
+      <MyInvestmentsInner
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        MY_PORTFOLIO_TABS={MY_PORTFOLIO_TABS}
+        currentTab={currentTab}
+        PurposeSection={PurposeSection}
+        showDownloadOptions={showDownloadOptions}
+        setShowDownloadOptions={setShowDownloadOptions}
+        DownloadOptions={DownloadOptions}
+        Popup={Popup}
+        openPopup={openPopup}
+        renderTabContent={renderTabContent}
+        sectionRef={sectionRef}
+        getContainerStyles={getContainerStyles}
+      />
+    </InvestorPortfolioProvider>
   );
 };
 

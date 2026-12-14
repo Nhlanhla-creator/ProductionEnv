@@ -1,17 +1,18 @@
 // tabs/DataIntegrityTrustLayer.js
-import React, { useState, useEffect } from 'react';
-import { FiEye, FiArrowUp, FiAlertTriangle } from 'react-icons/fi';
+import React, { useState, useEffect, useMemo } from 'react';
+import { FiArrowUp, FiAlertTriangle } from 'react-icons/fi';
 import { Loader } from 'lucide-react';
-import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
-import { db, auth } from '../../firebaseConfig';
+import { useInvestorPortfolio } from '../../context/InvestorPortfolioContext';
+import { toDateSafe, parseAmountToNumber } from '../../hooks/useInvestorPortfolioData';
+import KpiCardMenu from './KpiCardMenu';
+import CustomKpiCard from './CustomKpiCard';
 
-// Styles for DataIntegrityTrustLayer
 const styles = `
 .data-integrity {
   width: 100%;
 }
 
-.main-tabs-container {
+.data-integrity .main-tabs-container {
   display: flex;
   gap: 12px;
   margin-bottom: 20px;
@@ -19,7 +20,7 @@ const styles = `
   padding-bottom: 12px;
 }
 
-.main-tab-btn {
+.data-integrity .main-tab-btn {
   padding: 6px 16px;
   border-radius: 20px;
   cursor: pointer;
@@ -30,14 +31,14 @@ const styles = `
   color: #4a4a4a;
 }
 
-.main-tab-btn.active {
+.data-integrity .main-tab-btn.active {
   border-color: #8b694e;
   font-weight: 700;
   background: #8b694e;
   color: #fff;
 }
 
-.loading-container {
+.data-integrity .loading-container {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -46,52 +47,9 @@ const styles = `
   gap: 16px;
 }
 
-.loading-text {
+.data-integrity .loading-text {
   color: #7d5a50;
   font-size: 16px;
-}
-
-.time-view-controls {
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: flex-end;
-  padding: 0 10px;
-}
-
-.time-view-selector {
-  display: flex;
-  gap: 8px;
-  background: #f5f5f5;
-  padding: 8px 12px;
-  border-radius: 8px;
-  align-items: center;
-}
-
-.time-view-label {
-  font-size: 12px;
-  color: #666;
-  font-weight: 500;
-  margin-right: 8px;
-}
-
-.time-view-btn {
-  padding: 6px 12px;
-  border: none;
-  background: transparent;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  color: #666;
-}
-
-.time-view-btn.active {
-  background-color: #7d5a36;
-  color: white;
-}
-
-.time-view-btn:hover:not(.active) {
-  background-color: #e0e0e0;
 }
 
 .data-integrity-grid {
@@ -101,7 +59,7 @@ const styles = `
   padding: 0 10px;
 }
 
-.chart-container {
+.data-integrity .chart-container {
   background: white;
   border-radius: 8px;
   padding: 20px;
@@ -113,20 +71,21 @@ const styles = `
   overflow: hidden;
 }
 
-.chart-container.full-width {
+.data-integrity .chart-container.full-width {
   grid-column: 1 / -1;
   height: auto;
-  min-height: 400px;
+  min-height: 360px;
+  margin-bottom: 20px;
 }
 
-.chart-header {
+.data-integrity .chart-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 10px;
 }
 
-.chart-title {
+.data-integrity .chart-title {
   margin: 0 0 10px 0;
   color: #5e3f26;
   font-size: 16px;
@@ -138,7 +97,7 @@ const styles = `
   justify-content: space-between;
 }
 
-.breakdown-icon-btn {
+.data-integrity .breakdown-icon-btn {
   background: none;
   border: none;
   color: #7d5a36;
@@ -152,8 +111,29 @@ const styles = `
   justify-content: center;
 }
 
-.breakdown-icon-btn:hover {
+.data-integrity .breakdown-icon-btn:hover {
   background: #f0f0f0;
+}
+
+.data-integrity .chart-title-fixed {
+  font-size: 14px;
+  font-weight: 600;
+  color: #7d5a36;
+  margin-bottom: 15px;
+  text-align: center;
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-radius: 4px;
+  border-left: 3px solid #7d5a36;
+}
+
+.data-integrity .chart-area {
+  flex-grow: 1;
+  min-height: 220px;
+  position: relative;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Score Cards */
@@ -221,20 +201,20 @@ const styles = `
 }
 
 /* Table Styles */
-.table-container {
+.data-integrity .table-container {
   overflow-x: auto;
   margin-top: 10px;
   max-height: 400px;
   overflow-y: auto;
 }
 
-.data-table {
+.data-integrity .data-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
 }
 
-.data-table th {
+.data-integrity .data-table th {
   background-color: #f5f5f5;
   color: #5e3f26;
   font-weight: 600;
@@ -245,16 +225,16 @@ const styles = `
   top: 0;
 }
 
-.data-table td {
+.data-integrity .data-table td {
   padding: 12px;
   border-bottom: 1px solid #f0f0f0;
 }
 
-.data-table tr:hover {
+.data-integrity .data-table tr:hover {
   background-color: #f9f9f9;
 }
 
-.risk-table tr:hover {
+.data-integrity .risk-table tr:hover {
   background-color: #fff3f3;
 }
 
@@ -274,6 +254,7 @@ const styles = `
 .score-badge.fair { background-color: #FFC107; color: white; }
 .score-badge.poor { background-color: #f44336; color: white; }
 .score-badge.weak { background-color: #B71C1C; color: white; }
+.score-badge.unrated { background-color: #e0e0e0; color: #666; }
 
 /* Summary Stats */
 .portfolio-summary {
@@ -308,9 +289,9 @@ const styles = `
 /* Trend Alert Cards */
 .trend-alerts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 15px;
-  margin-top: 20px;
+  margin-top: 10px;
   margin-bottom: 20px;
 }
 
@@ -319,7 +300,7 @@ const styles = `
   border-radius: 8px;
   padding: 15px;
   border-left: 4px solid #4CAF50;
-  height: 120px;
+  min-height: 110px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -373,175 +354,20 @@ const styles = `
 .trend-alert-description {
   font-size: 11px;
   color: #666;
-  margin-bottom: 8px;
   line-height: 1.3;
 }
 
-/* AI Recommendations specific styles */
-.ai-recommendation-card {
-  background: white;
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 12px;
-  border-left: 4px solid #7d5a36;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-}
-
-.ai-recommendation-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.ai-recommendation-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-
-.ai-recommendation-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: #5e3f26;
-}
-
-.ai-recommendation-priority {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 4px 8px;
-  border-radius: 12px;
-}
-
-.ai-recommendation-priority.high {
-  background-color: #FFEBEE;
-  color: #f44336;
-}
-
-.ai-recommendation-priority.medium {
-  background-color: #FFF8E1;
-  color: #FFC107;
-}
-
-.ai-recommendation-priority.low {
-  background-color: #E8F5E8;
-  color: #4CAF50;
-}
-
-.ai-recommendation-sme {
-  font-size: 13px;
-  color: #7d5a36;
-  margin-bottom: 8px;
-}
-
-.ai-recommendation-description {
-  font-size: 13px;
-  color: #666;
-  line-height: 1.5;
-  margin-bottom: 12px;
-}
-
-.ai-recommendation-impact {
-  font-size: 12px;
-  color: #4CAF50;
-  font-weight: 500;
-}
-
-.ai-recommendations-list {
-  max-height: 600px;
-  overflow-y: auto;
-  padding-right: 10px;
-}
-
-/* Empty State */
-.empty-state {
+.data-integrity .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: #7d5a50;
+  color: #9c7c54;
   text-align: center;
-  padding: 40px;
-}
-
-.empty-state-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
-  opacity: 0.5;
-}
-
-.empty-state-text {
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-/* Popup Styles */
-.popup-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10000;
-  padding: 20px;
-}
-
-.popup-container {
-  background: white;
-  border-radius: 12px;
-  padding: 30px;
-  max-width: 90%;
-  max-height: 90%;
-  overflow-y: auto;
-  position: relative;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-}
-
-.popup-close {
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  background: none;
-  border: none;
-  font-size: 20px;
-  color: #666;
-  cursor: pointer;
-  padding: 5px;
-  border-radius: 4px;
-}
-
-.popup-close:hover {
-  background: #f0f0f0;
-  color: #333;
-}
-
-.popup-content {
-  width: 100%;
-}
-
-.popup-content h3 {
-  margin: 0 0 20px 0;
-  color: #5e3f26;
-  font-size: 24px;
-  text-align: center;
-  border-bottom: 2px solid #ede4d8;
-  padding-bottom: 15px;
-}
-
-.popup-description {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 20px;
-  text-align: center;
-  line-height: 1.5;
+  padding: 32px;
   font-style: italic;
-  background: #f8f9fa;
-  padding: 12px 15px;
-  border-radius: 6px;
-  border-left: 3px solid #7d5a36;
+  font-size: 13px;
 }
 
 .table-container-popup {
@@ -551,7 +377,6 @@ const styles = `
   overflow-y: auto;
 }
 
-/* Responsive Design */
 @media (max-width: 1200px) {
   .score-cards-grid {
     grid-template-columns: repeat(3, 1fr);
@@ -565,16 +390,9 @@ const styles = `
   .score-cards-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .chart-container {
-    height: 380px;
-  }
 }
 
 @media (max-width: 768px) {
-  .chart-container {
-    height: 350px;
-    padding: 15px;
-  }
   .score-cards-grid {
     grid-template-columns: 1fr;
   }
@@ -585,732 +403,809 @@ const styles = `
     grid-template-columns: 1fr;
   }
 }
-
-@media (max-width: 576px) {
-  .chart-container {
-    padding: 15px;
-    height: 320px;
-  }
-  .data-integrity-grid {
-    padding: 0 5px;
-  }
-  .data-table {
-    font-size: 12px;
-  }
-  .data-table th,
-  .data-table td {
-    padding: 8px;
-  }
-  .score-card {
-    padding: 15px;
-  }
-  .score-value {
-    font-size: 28px;
-  }
-  .portfolio-summary {
-    grid-template-columns: 1fr;
-  }
-  .trend-alert-card {
-    height: 100px;
-    padding: 12px;
-  }
-  .trend-alert-value {
-    font-size: 16px;
-  }
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
 `;
 
-// Add styles to document
-const styleSheet = document.createElement('style');
-styleSheet.textContent = styles;
-document.head.appendChild(styleSheet);
+if (typeof document !== 'undefined' && !document.querySelector('#investor-data-integrity-styles')) {
+  const styleSheet = document.createElement('style');
+  styleSheet.id = 'investor-data-integrity-styles';
+  styleSheet.textContent = styles;
+  document.head.appendChild(styleSheet);
+}
 
-// ==================== INSIGHTS COMPONENT (Main Tab) ====================
-const InsightsComponent = ({ openPopup }) => {
-  const [loading, setLoading] = useState(true);
-  const [portfolioScores, setPortfolioScores] = useState({
-    compliance: 0,
-    legitimacy: 0,
-    fundability: 0,
-    governance: 0,
-    leadership: 0
-  });
-  const [smeScores, setSmeScores] = useState([]);
-  const [summaryStats, setSummaryStats] = useState({
-    totalSMEs: 0,
-    avgBigScore: 0,
-    highPerformers: 0,
-    needsAttention: 0
-  });
-  const [trendAlerts, setTrendAlerts] = useState([]);
+const getScoreLevel = (score) => {
+  if (score === null || score === undefined) return { level: 'Not rated', class: 'unrated', color: '#999' };
+  if (score >= 90) return { level: 'Excellent', class: 'excellent', color: '#4CAF50' };
+  if (score >= 80) return { level: 'Good', class: 'good', color: '#8BC34A' };
+  if (score >= 70) return { level: 'Fair', class: 'fair', color: '#FFC107' };
+  if (score >= 50) return { level: 'Poor', class: 'poor', color: '#f44336' };
+  return { level: 'Weak', class: 'weak', color: '#B71C1C' };
+};
 
-  useEffect(() => {
-    fetchPortfolioScores();
-  }, []);
-
-  const fetchPortfolioScores = async () => {
-    try {
-      setLoading(true);
-      const currentUser = auth.currentUser;
-      
-      if (!currentUser) {
-        console.log("No authenticated user");
-        setLoading(false);
-        return;
-      }
-
-      const applicationsQuery = query(
-        collection(db, "investorApplications"),
-        where("funderId", "==", currentUser.uid)
-      );
-
-      const applicationsSnapshot = await getDocs(applicationsQuery);
-      console.log("Found applications for score analysis:", applicationsSnapshot.docs.length);
-
-      const scorePromises = applicationsSnapshot.docs.map(async (appDoc) => {
-        const appData = appDoc.data();
-        
-        try {
-          let profileData = {};
-          let bigScore = 0;
-          let complianceScore = 0;
-          let legitimacyScore = 0;
-          let fundabilityScore = 0;
-          let governanceScore = 0;
-          let leadershipScore = 0;
-
-          if (appData.smeId) {
-            const profileRef = doc(db, "universalProfiles", appData.smeId);
-            const profileSnap = await getDoc(profileRef);
-
-            if (profileSnap.exists()) {
-              profileData = profileSnap.data();
-              bigScore = profileData.bigScore || 0;
-              complianceScore = profileData.complianceScore || 0;
-              legitimacyScore = profileData.legitimacyScore || 0;
-              fundabilityScore = profileData.fundabilityScore || 0;
-              governanceScore = profileData.governanceScore || 0;
-              leadershipScore = profileData.leadershipScore || 0;
-              
-              if (bigScore > 0 && complianceScore === 0) {
-                complianceScore = Math.max(0, Math.min(100, bigScore + (Math.random() * 20 - 10)));
-                legitimacyScore = Math.max(0, Math.min(100, bigScore + (Math.random() * 20 - 10)));
-                fundabilityScore = Math.max(0, Math.min(100, bigScore + (Math.random() * 20 - 10)));
-                governanceScore = Math.max(0, Math.min(100, bigScore + (Math.random() * 20 - 10)));
-                leadershipScore = Math.max(0, Math.min(100, bigScore + (Math.random() * 20 - 10)));
-              }
-            }
-          }
-
-          const smeName = profileData.entityOverview?.tradingName ||
-            profileData.entityOverview?.registeredName ||
-            appData.companyName || appData.smeName || "Unnamed Business";
-
-          return {
-            id: appDoc.id,
-            smeId: appData.smeId,
-            smeName,
-            bigScore,
-            complianceScore,
-            legitimacyScore,
-            fundabilityScore,
-            governanceScore,
-            leadershipScore,
-            pipelineStage: appData.pipelineStage,
-            lastUpdated: profileData.bigScoreUpdatedAt || profileData.updatedAt || appData.updatedAt
-          };
-        } catch (error) {
-          console.error("Error processing SME scores:", error);
-          return null;
-        }
-      });
-
-      const allScores = (await Promise.all(scorePromises)).filter(data => data !== null);
-      console.log("Processed SME scores:", allScores.length);
-
-      const calculatePortfolioAverages = (scores) => {
-        if (scores.length === 0) {
-          return { compliance: 0, legitimacy: 0, fundability: 0, governance: 0, leadership: 0 };
-        }
-
-        const totals = scores.reduce((acc, sme) => ({
-          compliance: acc.compliance + sme.complianceScore,
-          legitimacy: acc.legitimacy + sme.legitimacyScore,
-          fundability: acc.fundability + sme.fundabilityScore,
-          governance: acc.governance + sme.governanceScore,
-          leadership: acc.leadership + sme.leadershipScore,
-          bigScore: acc.bigScore + sme.bigScore
-        }), { compliance: 0, legitimacy: 0, fundability: 0, governance: 0, leadership: 0, bigScore: 0 });
-
-        return {
-          compliance: Math.round(totals.compliance / scores.length),
-          legitimacy: Math.round(totals.legitimacy / scores.length),
-          fundability: Math.round(totals.fundability / scores.length),
-          governance: Math.round(totals.governance / scores.length),
-          leadership: Math.round(totals.leadership / scores.length),
-          avgBigScore: Math.round(totals.bigScore / scores.length)
-        };
-      };
-
-      const averages = calculatePortfolioAverages(allScores);
-      
-      const stats = {
-        totalSMEs: allScores.length,
-        avgBigScore: averages.avgBigScore,
-        highPerformers: allScores.filter(sme => sme.bigScore >= 70).length,
-        needsAttention: allScores.filter(sme => sme.bigScore < 50).length
-      };
-
-      // Calculate trend alerts
-      const totalSMEs = allScores.length;
-      const trendAlertsData = totalSMEs === 0 ? [
-        { title: "Portfolio Status", value: "No Data", description: "Start building your portfolio", isPositive: true }
-      ] : [
-        { title: "Avg BIG Score", value: `${averages.avgBigScore}%`, description: `${((stats.highPerformers / totalSMEs) * 100).toFixed(1)}% of portfolio above 70`, isPositive: averages.avgBigScore >= 60 },
-        { title: "High Performers", value: stats.highPerformers.toString(), description: `SMEs with score ≥ 70`, isPositive: true },
-        { title: "Need Attention", value: stats.needsAttention.toString(), description: `SMEs with score < 50`, isPositive: stats.needsAttention === 0 },
-        { title: "Total Portfolio", value: totalSMEs.toString(), description: `SMEs in your portfolio`, isPositive: true }
-      ];
-
-      setPortfolioScores({
-        compliance: averages.compliance,
-        legitimacy: averages.legitimacy,
-        fundability: averages.fundability,
-        governance: averages.governance,
-        leadership: averages.leadership
-      });
-      setSmeScores(allScores);
-      setSummaryStats(stats);
-      setTrendAlerts(trendAlertsData);
-      setLoading(false);
-    } catch (error) {
-      console.error("Error fetching portfolio scores:", error);
-      setLoading(false);
-    }
-  };
-
-  const getScoreLevel = (score) => {
-    if (score >= 90) return { level: 'Excellent', class: 'excellent', color: '#4CAF50' };
-    if (score >= 80) return { level: 'Good', class: 'good', color: '#8BC34A' };
-    if (score >= 70) return { level: 'Fair', class: 'fair', color: '#FFC107' };
-    if (score >= 50) return { level: 'Poor', class: 'poor', color: '#f44336' };
-    return { level: 'Weak', class: 'weak', color: '#B71C1C' };
-  };
-
-  const getScoreBadge = (score) => {
-    const level = getScoreLevel(score);
-    return <span className={`score-badge ${level.class}`}>{level.level}</span>;
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return "Not available";
-    try {
-      const date = new Date(dateString);
-      return date.toLocaleDateString('en-ZA', { year: 'numeric', month: '2-digit', day: '2-digit' });
-    } catch (error) {
-      return "Invalid date";
-    }
-  };
-
-  const TrendAlertCard = ({ title, value, description, isPositive = true }) => (
-    <div className={`trend-alert-card ${isPositive ? 'positive' : 'negative'}`}>
-      <div className="trend-alert-header">
-        <div className="trend-alert-title">{title}</div>
-        <div className={`trend-alert-icon ${isPositive ? 'positive' : 'negative'}`}>
-          {isPositive ? <FiArrowUp /> : <FiAlertTriangle />}
-        </div>
-      </div>
-      <div className="trend-alert-value">{value}</div>
-      <div className="trend-alert-description">{description}</div>
+const renderScoreCell = (score) => {
+  const level = getScoreLevel(score);
+  if (score === null || score === undefined) {
+    return <span className="score-badge unrated">Not rated</span>;
+  }
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <span>{score}%</span>
+      <span className={`score-badge ${level.class}`}>{level.level}</span>
     </div>
   );
+};
+
+const formatDate = (dateValue) => {
+  const d = toDateSafe(dateValue);
+  if (!d) return 'Not recorded';
+  return d.toLocaleDateString('en-ZA', { year: 'numeric', month: '2-digit', day: '2-digit' });
+};
+
+const formatCurrency = (amount) => {
+  if (!amount || amount <= 0) return 'Not specified';
+  if (amount >= 1_000_000) return `R${(amount / 1_000_000).toFixed(2)}M`;
+  return `R${Math.round(amount).toLocaleString()}`;
+};
+
+const avgNonNull = (values) => {
+  const valid = values.filter((v) => v !== null && v !== undefined && Number.isFinite(v));
+  if (valid.length === 0) return null;
+  return Math.round(valid.reduce((sum, v) => sum + v, 0) / valid.length);
+};
+
+const TrendAlertCard = ({ title, value, description, isPositive = true }) => (
+  <div className={`trend-alert-card ${isPositive ? 'positive' : 'negative'}`}>
+    <div className="trend-alert-header">
+      <div className="trend-alert-title">{title}</div>
+      <div className={`trend-alert-icon ${isPositive ? 'positive' : 'negative'}`}>
+        {isPositive ? <FiArrowUp /> : <FiAlertTriangle />}
+      </div>
+    </div>
+    <div className="trend-alert-value">{value}</div>
+    <div className="trend-alert-description">{description}</div>
+  </div>
+);
+
+// ==================== INSIGHTS COMPONENT (Main Sub-Tab) ====================
+const InsightsComponent = ({ openPopup }) => {
+  const {
+    loading,
+    uniqueClosedSMEs,
+    isKpiVisible,
+    getCustomKpisForSection
+  } = useInvestorPortfolio();
+
+  const { smeRows, portfolioScores, summaryStats, trendAlerts } = useMemo(() => {
+    const rows = uniqueClosedSMEs.map((sme) => {
+      const latestDeal = sme.deals?.[0];
+      const lastUpdated =
+        sme.bigEval?.updatedAt ||
+        sme.profile?.bigScoreUpdatedAt ||
+        sme.profile?.updatedAt ||
+        latestDeal?.updatedDate ||
+        latestDeal?.approvalDate ||
+        latestDeal?.createdDate ||
+        null;
+
+      return {
+        smeId: sme.smeId,
+        smeName: sme.smeName,
+        bigScore: sme.scores.bigScore,
+        complianceScore: sme.scores.compliance,
+        legitimacyScore: sme.scores.legitimacy,
+        fundabilityScore: sme.scores.fundability,
+        governanceScore: sme.scores.governance,
+        leadershipScore: sme.scores.leadership,
+        status: latestDeal?.investmentStatus || 'Active Investment',
+        lastUpdated
+      };
+    });
+
+    const avgBig = avgNonNull(rows.map((r) => r.bigScore));
+    const avgComp = avgNonNull(rows.map((r) => r.complianceScore));
+    const avgLegit = avgNonNull(rows.map((r) => r.legitimacyScore));
+    const avgFund = avgNonNull(rows.map((r) => r.fundabilityScore));
+    const avgGov = avgNonNull(rows.map((r) => r.governanceScore));
+    const avgLead = avgNonNull(rows.map((r) => r.leadershipScore));
+
+    const scoredRows = rows.filter((r) => r.bigScore !== null);
+    const highPerformers = scoredRows.filter((r) => r.bigScore >= 70).length;
+    const needsAttention = scoredRows.filter((r) => r.bigScore < 50).length;
+
+    const alerts =
+      rows.length === 0
+        ? [
+            {
+              title: 'Portfolio Status',
+              value: 'No Closed Deals',
+              description: 'Close your first deal to view portfolio BIG Score integrity',
+              isPositive: true
+            }
+          ]
+        : [
+            {
+              title: 'Avg BIG Score',
+              value: avgBig !== null ? `${avgBig}%` : 'Not rated',
+              description:
+                scoredRows.length > 0
+                  ? `${Math.round((highPerformers / scoredRows.length) * 100)}% of rated SMEs ≥ 70%`
+                  : 'Awaiting BIG Score evaluations',
+              isPositive: avgBig === null || avgBig >= 60
+            },
+            {
+              title: 'High Performers',
+              value: String(highPerformers),
+              description: 'Portfolio SMEs with BIG Score ≥ 70%',
+              isPositive: true
+            },
+            {
+              title: 'Need Attention',
+              value: String(needsAttention),
+              description: 'Portfolio SMEs with BIG Score < 50%',
+              isPositive: needsAttention === 0
+            },
+            {
+              title: 'Total Portfolio',
+              value: String(rows.length),
+              description: 'SMEs in your closed-deal portfolio',
+              isPositive: true
+            }
+          ];
+
+    return {
+      smeRows: rows,
+      portfolioScores: {
+        compliance: avgComp,
+        legitimacy: avgLegit,
+        fundability: avgFund,
+        governance: avgGov,
+        leadership: avgLead
+      },
+      summaryStats: {
+        totalSMEs: rows.length,
+        avgBigScore: avgBig,
+        highPerformers,
+        needsAttention
+      },
+      trendAlerts: alerts
+    };
+  }, [uniqueClosedSMEs]);
 
   if (loading) {
     return (
       <div className="loading-container">
-        <Loader size={48} style={{ color: "#a67c52", animation: "spin 1s linear infinite" }} />
+        <Loader size={48} style={{ color: '#a67c52', animation: 'spin 1s linear infinite' }} />
         <p className="loading-text">Loading portfolio scores...</p>
+      </div>
+    );
+  }
+
+  const scoreCardMeta = [
+    {
+      key: 'compliance',
+      label: 'Compliance Score',
+      color: '#8D6E63',
+      desc: 'Legal and regulatory compliance status',
+      val: portfolioScores.compliance
+    },
+    {
+      key: 'legitimacy',
+      label: 'Legitimacy Score',
+      color: '#6D4C41',
+      desc: 'Business credibility and market presence',
+      val: portfolioScores.legitimacy
+    },
+    {
+      key: 'fundability',
+      label: 'Capital Appeal Score',
+      color: '#A67C52',
+      desc: 'Investment readiness and financial health',
+      val: portfolioScores.fundability
+    },
+    {
+      key: 'governance',
+      label: 'Governance Score',
+      color: '#B8860B',
+      desc: 'Board readiness and governance maturity',
+      val: portfolioScores.governance
+    },
+    {
+      key: 'leadership',
+      label: 'Leadership Score',
+      color: '#A0522D',
+      desc: 'Team capabilities and executive experience',
+      val: portfolioScores.leadership
+    }
+  ];
+
+  const showBigOverview = isKpiVisible('integrity.bigScoresOverview');
+  const customInsightKpis = getCustomKpisForSection('integrity-insights');
+
+  const openBigScoresInfo = () =>
+    openPopup(
+      <div className="popup-content">
+        <h3>Portfolio BIG Scores Breakdown</h3>
+        <div className="popup-description">
+          Real evaluated BIG Score dimensions across your closed-deal SMEs
+        </div>
+        {smeRows.length > 0 ? (
+          <div className="table-container-popup">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>SME</th>
+                  <th>BIG Score</th>
+                  <th>Compliance</th>
+                  <th>Legitimacy</th>
+                  <th>Capital Appeal</th>
+                  <th>Governance</th>
+                  <th>Leadership</th>
+                  <th>Last Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                {smeRows.map((sme) => (
+                  <tr key={sme.smeId}>
+                    <td>{sme.smeName}</td>
+                    <td>
+                      <strong style={{ color: getScoreLevel(sme.bigScore).color }}>
+                        {sme.bigScore !== null ? `${sme.bigScore}%` : 'Not rated'}
+                      </strong>
+                    </td>
+                    <td>{renderScoreCell(sme.complianceScore)}</td>
+                    <td>{renderScoreCell(sme.legitimacyScore)}</td>
+                    <td>{renderScoreCell(sme.fundabilityScore)}</td>
+                    <td>{renderScoreCell(sme.governanceScore)}</td>
+                    <td>{renderScoreCell(sme.leadershipScore)}</td>
+                    <td>{formatDate(sme.lastUpdated)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="empty-state">No closed-deal SMEs in your portfolio yet</div>
+        )}
+      </div>
+    );
+
+  if (!showBigOverview && customInsightKpis.length === 0) {
+    return (
+      <div className="section-all-hidden-notice">
+        No visible KPIs in Data Integrity — Insights. Use <strong>+ Add KPI</strong> to create a metric or open <strong>Archive</strong> to restore hidden KPIs.
       </div>
     );
   }
 
   return (
     <div className="data-integrity-grid">
-      <div className="chart-container full-width">
-        <div className="chart-header">
-          <h3 className="chart-title">Portfolio BIG Scores Overview</h3>
-          <button className="breakdown-icon-btn" onClick={() => openPopup(
-            <div className="popup-content">
-              <h3>Portfolio BIG Scores Breakdown</h3>
-              <div className="popup-description">Detailed view of all individual SME scores across all 5 BIG Score dimensions</div>
-              <div className="portfolio-summary">
-                <div className="summary-stat"><div className="summary-stat-value">{summaryStats.totalSMEs}</div><div className="summary-stat-label">Total SMEs</div></div>
-                <div className="summary-stat"><div className="summary-stat-value" style={{ color: '#4CAF50' }}>{summaryStats.avgBigScore}%</div><div className="summary-stat-label">Avg BIG Score</div></div>
-                <div className="summary-stat"><div className="summary-stat-value" style={{ color: '#8BC34A' }}>{summaryStats.highPerformers}</div><div className="summary-stat-label">High Performers</div></div>
-                <div className="summary-stat"><div className="summary-stat-value" style={{ color: '#f44336' }}>{summaryStats.needsAttention}</div><div className="summary-stat-label">Need Attention</div></div>
+      {showBigOverview && (
+        <div className="chart-container full-width">
+          <div className="chart-header">
+            <h3 className="chart-title">Portfolio BIG Scores Overview</h3>
+            <KpiCardMenu
+              kpiId="integrity.bigScoresOverview"
+              title="Portfolio BIG Scores Overview"
+              onInfo={openBigScoresInfo}
+            />
+          </div>
+
+          {smeRows.length > 0 && (
+            <div className="portfolio-summary">
+              <div className="summary-stat">
+                <div className="summary-stat-value">{summaryStats.totalSMEs}</div>
+                <div className="summary-stat-label">Total SMEs</div>
               </div>
-              {smeScores.length > 0 ? (
-                <div className="table-container-popup">
-                  <table className="data-table">
-                    <thead><tr><th>SME</th><th>BIG Score</th><th>Compliance</th><th>Legitimacy</th><th>Fundability</th><th>Governance</th><th>Leadership</th><th>Last Updated</th></tr></thead>
-                    <tbody>{smeScores.map((sme, idx) => (
-                      <tr key={idx}>
-                        <td>{sme.smeName}</td>
-                        <td><strong style={{ color: getScoreLevel(sme.bigScore).color }}>{sme.bigScore}%</strong></td>
-                        <td><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><span>{sme.complianceScore}%</span>{getScoreBadge(sme.complianceScore)}</div></td>
-                        <td><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><span>{sme.legitimacyScore}%</span>{getScoreBadge(sme.legitimacyScore)}</div></td>
-                        <td><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><span>{sme.fundabilityScore}%</span>{getScoreBadge(sme.fundabilityScore)}</div></td>
-                        <td><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><span>{sme.governanceScore}%</span>{getScoreBadge(sme.governanceScore)}</div></td>
-                        <td><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><span>{sme.leadershipScore}%</span>{getScoreBadge(sme.leadershipScore)}</div></td>
-                        <td>{formatDate(sme.lastUpdated)}</td>
-                      </tr>
-                    ))}</tbody>
-                  </table>
+              <div className="summary-stat">
+                <div className="summary-stat-value" style={{ color: '#4CAF50' }}>
+                  {summaryStats.avgBigScore !== null ? `${summaryStats.avgBigScore}%` : '—'}
                 </div>
-              ) : (
-                <div className="empty-state"><div className="empty-state-icon">📊</div><div className="empty-state-text">No score data available for your portfolio</div></div>
-              )}
-            </div>
-          )}><FiEye /></button>
-        </div>
-
-        {/* Portfolio Summary */}
-        {smeScores.length > 0 && (
-          <div className="portfolio-summary">
-            <div className="summary-stat"><div className="summary-stat-value">{summaryStats.totalSMEs}</div><div className="summary-stat-label">Total SMEs</div></div>
-            <div className="summary-stat"><div className="summary-stat-value" style={{ color: '#4CAF50' }}>{summaryStats.avgBigScore}%</div><div className="summary-stat-label">Avg BIG Score</div></div>
-            <div className="summary-stat"><div className="summary-stat-value" style={{ color: '#8BC34A' }}>{summaryStats.highPerformers}</div><div className="summary-stat-label">High Performers</div></div>
-            <div className="summary-stat"><div className="summary-stat-value" style={{ color: '#f44336' }}>{summaryStats.needsAttention}</div><div className="summary-stat-label">Need Attention</div></div>
-          </div>
-        )}
-
-        {/* Trend Alerts */}
-        <div className="trend-alerts-grid">
-          {trendAlerts.map((alert, idx) => (
-            <TrendAlertCard key={idx} title={alert.title} value={alert.value} description={alert.description} isPositive={alert.isPositive} />
-          ))}
-        </div>
-
-        {/* Score Cards */}
-        <div className="score-cards-grid">
-          <div className="score-card compliance">
-            <div className="score-value" style={{ color: '#8D6E63' }}>{portfolioScores.compliance}%</div>
-            <div className="score-label">Compliance Score</div>
-            <div className="progress-container"><div className="progress-bar"><div className="progress-fill" style={{ width: `${portfolioScores.compliance}%`, backgroundColor: '#8D6E63' }}></div></div></div>
-            <div className="score-description">Legal and regulatory compliance status</div>
-          </div>
-          <div className="score-card legitimacy">
-            <div className="score-value" style={{ color: '#6D4C41' }}>{portfolioScores.legitimacy}%</div>
-            <div className="score-label">Legitimacy Score</div>
-            <div className="progress-container"><div className="progress-bar"><div className="progress-fill" style={{ width: `${portfolioScores.legitimacy}%`, backgroundColor: '#6D4C41' }}></div></div></div>
-            <div className="score-description">Business credibility and market presence</div>
-          </div>
-          <div className="score-card fundability">
-            <div className="score-value" style={{ color: '#A67C52' }}>{portfolioScores.fundability}%</div>
-            <div className="score-label">Capital Appeal Score</div>
-            <div className="progress-container"><div className="progress-bar"><div className="progress-fill" style={{ width: `${portfolioScores.fundability}%`, backgroundColor: '#A67C52' }}></div></div></div>
-            <div className="score-description">Investment readiness and financial health</div>
-          </div>
-          <div className="score-card governance">
-            <div className="score-value" style={{ color: '#B8860B' }}>{portfolioScores.governance}%</div>
-            <div className="score-label">Governance Score</div>
-            <div className="progress-container"><div className="progress-bar"><div className="progress-fill" style={{ width: `${portfolioScores.governance}%`, backgroundColor: '#B8860B' }}></div></div></div>
-            <div className="score-description">Board readiness and governance maturity</div>
-          </div>
-          <div className="score-card leadership">
-            <div className="score-value" style={{ color: '#A0522D' }}>{portfolioScores.leadership}%</div>
-            <div className="score-label">Leadership Score</div>
-            <div className="progress-container"><div className="progress-bar"><div className="progress-fill" style={{ width: `${portfolioScores.leadership}%`, backgroundColor: '#A0522D' }}></div></div></div>
-            <div className="score-description">Team capabilities and executive experience</div>
-          </div>
-        </div>
-
-        {/* Individual SME Scores Table */}
-        <div className="table-container">
-          {smeScores.length > 0 ? (
-            <table className="data-table">
-              <thead><tr><th>SME</th><th>BIG Score</th><th>Compliance</th><th>Legitimacy</th><th>Fundability</th><th>Governance</th><th>Leadership</th><th>Status</th></tr></thead>
-              <tbody>{smeScores.map((sme, idx) => (
-                <tr key={idx}>
-                  <td>{sme.smeName}</td>
-                  <td><strong style={{ color: getScoreLevel(sme.bigScore).color }}>{sme.bigScore}%</strong></td>
-                  <td><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><span>{sme.complianceScore}%</span>{getScoreBadge(sme.complianceScore)}</div></td>
-                  <td><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><span>{sme.legitimacyScore}%</span>{getScoreBadge(sme.legitimacyScore)}</div></td>
-                  <td><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><span>{sme.fundabilityScore}%</span>{getScoreBadge(sme.fundabilityScore)}</div></td>
-                  <td><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><span>{sme.governanceScore}%</span>{getScoreBadge(sme.governanceScore)}</div></td>
-                  <td><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><span>{sme.leadershipScore}%</span>{getScoreBadge(sme.leadershipScore)}</div></td>
-                  <td>{sme.pipelineStage || 'Active'}</td>
-                </tr>
-              ))}</tbody>
-            </table>
-          ) : (
-            <div className="empty-state">
-              <div className="empty-state-icon">📊</div>
-              <div className="empty-state-text">No BIG score data available for your portfolio yet.<br/>Scores will appear here as SMEs complete their assessments.</div>
+                <div className="summary-stat-label">Avg BIG Score</div>
+              </div>
+              <div className="summary-stat">
+                <div className="summary-stat-value" style={{ color: '#8BC34A' }}>
+                  {summaryStats.highPerformers}
+                </div>
+                <div className="summary-stat-label">High Performers</div>
+              </div>
+              <div className="summary-stat">
+                <div className="summary-stat-value" style={{ color: '#f44336' }}>
+                  {summaryStats.needsAttention}
+                </div>
+                <div className="summary-stat-label">Need Attention</div>
+              </div>
             </div>
           )}
+
+          <div className="trend-alerts-grid">
+            {trendAlerts.map((alert, idx) => (
+              <TrendAlertCard
+                key={idx}
+                title={alert.title}
+                value={alert.value}
+                description={alert.description}
+                isPositive={alert.isPositive}
+              />
+            ))}
+          </div>
+
+          <div className="score-cards-grid">
+            {scoreCardMeta.map((card) => (
+              <div key={card.key} className={`score-card ${card.key}`}>
+                <div className="score-value" style={{ color: card.color }}>
+                  {card.val !== null ? `${card.val}%` : '—'}
+                </div>
+                <div className="score-label">{card.label}</div>
+                <div className="progress-container">
+                  <div className="progress-bar">
+                    <div
+                      className="progress-fill"
+                      style={{
+                        width: `${card.val !== null ? card.val : 0}%`,
+                        backgroundColor: card.color
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="score-description">{card.desc}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="table-container">
+            {smeRows.length > 0 ? (
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>SME</th>
+                    <th>BIG Score</th>
+                    <th>Compliance</th>
+                    <th>Legitimacy</th>
+                    <th>Capital Appeal</th>
+                    <th>Governance</th>
+                    <th>Leadership</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {smeRows.map((sme) => (
+                    <tr key={sme.smeId}>
+                      <td>{sme.smeName}</td>
+                      <td>
+                        <strong style={{ color: getScoreLevel(sme.bigScore).color }}>
+                          {sme.bigScore !== null ? `${sme.bigScore}%` : 'Not rated'}
+                        </strong>
+                      </td>
+                      <td>{renderScoreCell(sme.complianceScore)}</td>
+                      <td>{renderScoreCell(sme.legitimacyScore)}</td>
+                      <td>{renderScoreCell(sme.fundabilityScore)}</td>
+                      <td>{renderScoreCell(sme.governanceScore)}</td>
+                      <td>{renderScoreCell(sme.leadershipScore)}</td>
+                      <td>{sme.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <div className="empty-state">
+                No closed deals in your portfolio yet. Evaluated BIG Score dimensions will appear here once deals are closed.
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
+
+      {customInsightKpis.map((kpi) => (
+        <CustomKpiCard key={kpi.id} kpi={kpi} openPopup={openPopup} />
+      ))}
     </div>
   );
 };
 
-// ==================== AI RECOMMENDATIONS COMPONENT (Sub Tab) ====================
+// ==================== AI RECOMMENDATIONS COMPONENT (Sub-Tab) ====================
 const AIRecommendationsComponent = ({ openPopup }) => {
-  const [portfolioTrendView, setPortfolioTrendView] = useState('Quarterly');
-  const [loading, setLoading] = useState(true);
-  const [insightsData, setInsightsData] = useState({
-    topPerformers: [],
-    atRiskSMEs: [],
-    trendAlerts: [],
-    defaultFlags: []
-  });
+  const {
+    loading,
+    allApps,
+    closedDeals,
+    uniqueClosedSMEs,
+    isKpiVisible,
+    getCustomKpisForSection
+  } = useInvestorPortfolio();
 
-  useEffect(() => {
-    fetchInsightsData();
-  }, [portfolioTrendView]);
+  const insightsData = useMemo(() => {
+    const totalSMEs = uniqueClosedSMEs.length;
+    const totalApps = allApps.length;
 
-  const fetchInsightsData = async () => {
-    try {
-      setLoading(true);
-      const currentUser = auth.currentUser;
-      
-      if (!currentUser) {
-        console.log("No authenticated user");
-        setLoading(false);
-        return;
-      }
-
-      const applicationsQuery = query(
-        collection(db, "investorApplications"),
-        where("funderId", "==", currentUser.uid)
-      );
-
-      const applicationsSnapshot = await getDocs(applicationsQuery);
-      console.log("Found applications:", applicationsSnapshot.docs.length);
-
-      const smeDataPromises = applicationsSnapshot.docs.map(async (appDoc) => {
-        const appData = appDoc.data();
-        
-        try {
-          let profileData = {};
-          let bigScore = 0;
-
-          if (appData.smeId) {
-            const profileRef = doc(db, "universalProfiles", appData.smeId);
-            const profileSnap = await getDoc(profileRef);
-
-            if (profileSnap.exists()) {
-              profileData = profileSnap.data();
-              bigScore = profileData.bigScore || 0;
-            }
-          }
-
-          const smeName = profileData.entityOverview?.tradingName ||
-            profileData.entityOverview?.registeredName ||
-            appData.companyName || appData.smeName || "Unnamed Business";
-
-          const dealAmount = appData.fundingDetails?.amountApproved || appData.fundingRequired || 0;
-          const pipelineStage = appData.pipelineStage || "Application";
-          const lastUpdate = appData.updatedAt ? new Date(appData.updatedAt) : new Date(appData.createdAt);
-          const daysSinceUpdate = Math.floor((new Date() - lastUpdate) / (1000 * 60 * 60 * 24));
-
-          let defaultFlags = [];
-          if (appData.smeId) {
-            try {
-              const flagsRef = doc(db, "loan-repayments", appData.smeId);
-              const flagsSnap = await getDoc(flagsRef);
-              if (flagsSnap.exists()) {
-                defaultFlags = flagsSnap.data().flags || [];
-              }
-            } catch (error) {}
-          }
-
-          return {
-            id: appDoc.id,
-            smeId: appData.smeId || appData.userId,
-            smeName,
-            dealAmount,
-            bigScore,
-            pipelineStage,
-            sector: profileData.entityOverview?.economicSectors?.[0] || "Not specified",
-            daysSinceUpdate,
-            defaultFlags,
-            missedReports: daysSinceUpdate > 90 ? Math.floor(daysSinceUpdate / 45) : 0,
-            isStagnant: daysSinceUpdate > 180,
-            isDeclined: pipelineStage?.toLowerCase().includes('decline'),
-            profileData
-          };
-        } catch (error) {
-          console.error("Error processing SME:", error);
-          return null;
-        }
-      });
-
-      const allSMEData = (await Promise.all(smeDataPromises)).filter(sme => sme !== null);
-      console.log("Processed SME data:", allSMEData.length);
-
-      const insights = calculateInsights(allSMEData);
-      setInsightsData(insights);
-      setLoading(false);
-    } catch (error) {
-      console.error("Error fetching insights data:", error);
-      setLoading(false);
-    }
-  };
-
-  const calculateInsights = (smeData) => {
-    const activeDeals = smeData.filter(sme => !sme.isDeclined && sme.pipelineStage !== "withdrawn");
-
-    const topPerformers = [...activeDeals]
+    // 1. Top 5 High Performers (strictly from closed-deal portfolio SMEs)
+    const topPerformers = [...uniqueClosedSMEs]
       .sort((a, b) => {
-        if (b.bigScore !== a.bigScore) return b.bigScore - a.bigScore;
-        const amountA = parseFloat(String(a.dealAmount).replace(/[^0-9.]/g, '')) || 0;
-        const amountB = parseFloat(String(b.dealAmount).replace(/[^0-9.]/g, '')) || 0;
-        return amountB - amountA;
+        const scoreA = a.scores.bigScore ?? -1;
+        const scoreB = b.scores.bigScore ?? -1;
+        if (scoreB !== scoreA) return scoreB - scoreA;
+        return (b.totalApprovedAmount || 0) - (a.totalApprovedAmount || 0);
       })
       .slice(0, 5)
-      .map(sme => {
-        const amount = parseFloat(String(sme.dealAmount).replace(/[^0-9.]/g, '')) || 0;
+      .map((sme) => {
+        const fin = sme.profile?.financialOverview || {};
+        const curr = parseAmountToNumber(fin.incomeTurnoverCurrent);
+        const prev = parseAmountToNumber(fin.incomeTurnoverPrevious);
+        let growthDisplay = 'Not recorded';
+        if (curr > 0 && prev > 0) {
+          const pct = Math.round(((curr - prev) / prev) * 100);
+          growthDisplay = `${pct >= 0 ? '+' : ''}${pct}% YoY`;
+        } else {
+          const rawDealGrowth = sme.deals?.[0]?.raw?.revenueGrowth;
+          if (rawDealGrowth && String(rawDealGrowth).toLowerCase() !== 'pending') {
+            growthDisplay = String(rawDealGrowth);
+          }
+        }
+
+        let reason = 'Active portfolio company';
+        if (sme.scores.bigScore !== null && sme.scores.bigScore >= 80) {
+          reason = 'Strong overall BIG Score (≥ 80%)';
+        } else if (sme.scores.fundability !== null && sme.scores.fundability >= 75) {
+          reason = 'High capital appeal & readiness';
+        } else if (sme.scores.compliance !== null && sme.scores.compliance >= 80) {
+          reason = 'Strong regulatory compliance';
+        }
+
         return {
+          smeId: sme.smeId,
           smeName: sme.smeName,
-          score: sme.bigScore || 0,
-          growth: calculateGrowthPercentage(sme),
-          ask: formatCurrency(amount),
-          reason: getPerformanceReason(sme)
+          score: sme.scores.bigScore !== null ? `${sme.scores.bigScore}%` : 'Not rated',
+          growth: growthDisplay,
+          investment: formatCurrency(sme.totalApprovedAmount),
+          reason
         };
       });
 
-    const atRiskSMEs = smeData
-      .filter(sme => sme.missedReports > 0 || sme.isStagnant || sme.bigScore < 50 ||
-        sme.defaultFlags.length > 0 || (sme.pipelineStage === "Under Review" && sme.daysSinceUpdate > 60) ||
-        (sme.pipelineStage === "Due Diligence" && sme.daysSinceUpdate > 90))
-      .slice(0, 5)
-      .map(sme => ({
-        smeName: sme.smeName,
-        riskFlag: getRiskFlag(sme),
-        action: getRecommendedAction(sme),
-        defaultFlags: sme.defaultFlags
-      }));
+    // 2. At-Risk / Watchlist SMEs (real flags, low scores, legal judgments, or stale records)
+    const atRiskSMEs = [];
+    uniqueClosedSMEs.forEach((sme) => {
+      const latestDeal = sme.deals?.[0];
+      const lastRef =
+        latestDeal?.updatedDate ||
+        latestDeal?.approvalDate ||
+        toDateSafe(sme.profile?.updatedAt) ||
+        latestDeal?.createdDate;
+      const daysSinceUpdate = lastRef
+        ? Math.floor((Date.now() - lastRef.getTime()) / (1000 * 60 * 60 * 24))
+        : null;
 
-    const trendAlerts = calculateTrendAlerts(smeData);
-    const allDefaultFlags = smeData.flatMap(sme => sme.defaultFlags.map(flag => ({ ...flag, smeName: sme.smeName })));
+      const flags = sme.defaultFlags || [];
+      const criticalFlags = flags.filter(
+        (f) => String(f.status || '').toLowerCase() === 'critical'
+      );
+      const hasRepaymentOverdue = ['default', 'defaulted', 'overdue', 'non-performing'].includes(
+        String(latestDeal?.repaymentDoc?.status || '').toLowerCase().trim()
+      );
+      const hasAdverseLegal =
+        String(sme.profile?.legalCompliance?.pendingLegalJudgments || '').toLowerCase() === 'yes' ||
+        String(sme.profile?.governance?.adverseListings || '').toLowerCase() === 'yes';
 
-    return { topPerformers, atRiskSMEs, trendAlerts, defaultFlags: allDefaultFlags };
-  };
+      let riskFlag = null;
+      let action = null;
 
-  const calculateGrowthPercentage = (sme) => {
-    const stageWeights = { 'application': 20, 'under review': 40, 'due diligence': 60, 'funding approved': 80, 'termsheet': 90, 'deal complete': 100 };
-    const currentWeight = stageWeights[sme.pipelineStage?.toLowerCase()] || 0;
-    const timeBonus = Math.min(sme.daysSinceUpdate < 30 ? 10 : 0, 10);
-    const scoreBonus = Math.min(Math.floor(sme.bigScore / 10), 10);
-    return Math.min(currentWeight + timeBonus + scoreBonus - 20, 99);
-  };
+      if (criticalFlags.length > 0) {
+        riskFlag = `${criticalFlags.length} critical repayment default flag(s)`;
+        action = 'Immediate repayment & restructuring review';
+      } else if (flags.length > 0 || hasRepaymentOverdue) {
+        riskFlag = flags.length > 0 ? `${flags.length} repayment default flag(s)` : 'Overdue repayment status';
+        action = 'Review loan repayment schedule with SME';
+      } else if (hasAdverseLegal) {
+        riskFlag = 'Pending legal judgment or adverse listing disclosed';
+        action = 'Conduct legal & governance compliance review';
+      } else if (sme.scores.bigScore !== null && sme.scores.bigScore < 50) {
+        riskFlag = `Low BIG Score (${sme.scores.bigScore}%)`;
+        action = 'Request capability & compliance improvement plan';
+      } else if (sme.scores.compliance !== null && sme.scores.compliance < 50) {
+        riskFlag = `Low Compliance Score (${sme.scores.compliance}%)`;
+        action = 'Follow up on outstanding statutory compliance docs';
+      } else if (daysSinceUpdate !== null && daysSinceUpdate > 180) {
+        riskFlag = `No record update in ${daysSinceUpdate} days`;
+        action = 'Request quarterly portfolio update from SME';
+      }
 
-  const getPerformanceReason = (sme) => {
-    if (sme.bigScore >= 80) return "Excellent fundability score";
-    if (sme.bigScore >= 70) return "Strong growth potential";
-    if (sme.pipelineStage === "Deal Complete") return "Successfully closed deal";
-    if (sme.pipelineStage === "Funding Approved") return "Approved for funding";
-    if (sme.sector?.toLowerCase().includes("tech")) return "High-growth sector";
-    return "Promising opportunity";
-  };
+      if (riskFlag) {
+        atRiskSMEs.push({
+          smeId: sme.smeId,
+          smeName: sme.smeName,
+          riskFlag,
+          action
+        });
+      }
+    });
 
-  const getRiskFlag = (sme) => {
-    if (sme.defaultFlags && sme.defaultFlags.length > 0) {
-      const criticalFlags = sme.defaultFlags.filter(flag => flag.status === "Critical");
-      if (criticalFlags.length > 0) return `${criticalFlags.length} critical default flag(s)`;
-      const warningFlags = sme.defaultFlags.filter(flag => flag.status === "Warning");
-      if (warningFlags.length > 0) return `${warningFlags.length} warning default flag(s)`;
-      return `${sme.defaultFlags.length} default flag(s)`;
-    }
-    if (sme.missedReports >= 2) return `Missed ${sme.missedReports} reports`;
-    if (sme.isStagnant) return "Pipeline stagnation (>6mo)";
-    if (sme.bigScore < 40) return "Low fundability score";
-    if (sme.bigScore < 50) return "Below target score";
-    if (sme.daysSinceUpdate > 90) return "No recent updates";
-    return "Requires attention";
-  };
+    // 3. Trend Alerts
+    const declinedCount = allApps.filter((a) => a.isDeclined).length;
+    const declineRate = totalApps > 0 ? ((declinedCount / totalApps) * 100).toFixed(1) : '0.0';
+    const conversionRate = totalApps > 0 ? ((closedDeals.length / totalApps) * 100).toFixed(1) : '0.0';
 
-  const getRecommendedAction = (sme) => {
-    if (sme.defaultFlags && sme.defaultFlags.length > 0) {
-      const criticalFlags = sme.defaultFlags.filter(flag => flag.status === "Critical");
-      if (criticalFlags.length > 0) return "Immediate intervention required";
-      const warningFlags = sme.defaultFlags.filter(flag => flag.status === "Warning");
-      if (warningFlags.length > 0) return "Review default flags urgently";
-      return "Monitor default flags";
-    }
-    if (sme.missedReports >= 2) return "Follow up immediately";
-    if (sme.isStagnant) return "Review and decide";
-    if (sme.bigScore < 40) return "Request improvements";
-    if (sme.bigScore < 50) return "Monitor progress";
-    if (sme.daysSinceUpdate > 90) return "Request status update";
-    return "Schedule review";
-  };
+    const ratedSMEs = uniqueClosedSMEs.filter((s) => s.scores.bigScore !== null);
+    const avgBig = avgNonNull(ratedSMEs.map((s) => s.scores.bigScore));
+    const smesWithFlags = uniqueClosedSMEs.filter((s) => (s.defaultFlags || []).length > 0).length;
+    const flagsRate = totalSMEs > 0 ? ((smesWithFlags / totalSMEs) * 100).toFixed(1) : '0.0';
 
-  const calculateTrendAlerts = (smeData) => {
-    const totalSMEs = smeData.length;
-    if (totalSMEs === 0) {
-      return [{ title: "Portfolio Status", value: "No Data", description: "Start building your portfolio", isPositive: true }];
-    }
+    const trendAlerts =
+      totalApps === 0 && totalSMEs === 0
+        ? [
+            {
+              title: 'Portfolio Status',
+              value: 'No Data Yet',
+              description: 'Insights appear once applications and deals are recorded',
+              isPositive: true
+            }
+          ]
+        : [
+            {
+              title: 'Portfolio BIG Score',
+              value: avgBig !== null ? `${avgBig}%` : 'Not rated',
+              description:
+                ratedSMEs.length > 0
+                  ? `Across ${ratedSMEs.length} evaluated closed-deal SME(s)`
+                  : 'No evaluated closed-deal SMEs yet',
+              isPositive: avgBig === null || avgBig >= 60
+            },
+            {
+              title: 'Default Flags',
+              value: `${flagsRate}%`,
+              description: `${smesWithFlags} of ${totalSMEs} portfolio SME(s) flagged`,
+              isPositive: smesWithFlags === 0
+            },
+            {
+              title: 'Deal Conversion Rate',
+              value: `${conversionRate}%`,
+              description: `${closedDeals.length} closed out of ${totalApps} application(s)`,
+              isPositive: closedDeals.length > 0
+            },
+            {
+              title: 'Application Decline Rate',
+              value: `${declineRate}%`,
+              description:
+                declinedCount > 0 ? `${declinedCount} application(s) declined` : 'No declined applications',
+              isPositive: parseFloat(declineRate) < 30
+            }
+          ];
 
-    const declined = smeData.filter(sme => sme.isDeclined).length;
-    const declineRate = ((declined / totalSMEs) * 100).toFixed(1);
-    const avgBigScore = (smeData.reduce((sum, sme) => sum + (sme.bigScore || 0), 0) / totalSMEs).toFixed(1);
-    const highScorers = smeData.filter(sme => sme.bigScore >= 70).length;
-    const scoreImprovement = ((highScorers / totalSMEs) * 100).toFixed(1);
-    const smesWithFlags = smeData.filter(sme => sme.defaultFlags && sme.defaultFlags.length > 0).length;
-    const flagsRate = ((smesWithFlags / totalSMEs) * 100).toFixed(1);
-    const completedDeals = smeData.filter(sme => sme.pipelineStage === "Deal Complete").length;
-    const successRate = totalSMEs > 0 ? ((completedDeals / totalSMEs) * 100).toFixed(1) : 0;
-
-    return [
-      { title: "Decline Rate", value: `${declineRate}%`, description: declined > 0 ? `${declined} applications declined` : "No declines", isPositive: parseFloat(declineRate) < 15 },
-      { title: "Avg BIG Score", value: avgBigScore, description: `${scoreImprovement}% of portfolio above 70`, isPositive: parseFloat(avgBigScore) >= 60 },
-      { title: "Default Flags", value: `${flagsRate}%`, description: `${smesWithFlags} SMEs with flags`, isPositive: parseFloat(flagsRate) === 0 },
-      { title: "Success Rate", value: `${successRate}%`, description: `${completedDeals} deals closed`, isPositive: parseFloat(successRate) >= 20 }
-    ];
-  };
-
-  const formatCurrency = (amount) => {
-    if (!amount || amount === 0) return "Not specified";
-    const numAmount = parseFloat(String(amount).replace(/[^0-9.]/g, '')) || 0;
-    return numAmount >= 1000000 ? `R${(numAmount / 1000000).toFixed(1)}m` : `R${numAmount.toLocaleString()}`;
-  };
-
-  const TimeViewSelector = ({ currentView, onViewChange }) => (
-    <div className="time-view-selector">
-      <span className="time-view-label">View:</span>
-      {['Monthly', 'Quarterly', 'Yearly'].map(view => (
-        <button key={view} className={`time-view-btn ${currentView === view ? 'active' : ''}`} onClick={() => onViewChange(view)}>
-          {view}
-        </button>
-      ))}
-    </div>
-  );
-
-  const TrendAlertCard = ({ title, value, description, isPositive = true }) => (
-    <div className={`trend-alert-card ${isPositive ? 'positive' : 'negative'}`}>
-      <div className="trend-alert-header">
-        <div className="trend-alert-title">{title}</div>
-        <div className={`trend-alert-icon ${isPositive ? 'positive' : 'negative'}`}>
-          {isPositive ? <FiArrowUp /> : <FiAlertTriangle />}
-        </div>
-      </div>
-      <div className="trend-alert-value">{value}</div>
-      <div className="trend-alert-description">{description}</div>
-    </div>
-  );
+    return { topPerformers, atRiskSMEs, trendAlerts };
+  }, [allApps, closedDeals, uniqueClosedSMEs]);
 
   if (loading) {
     return (
       <div className="loading-container">
-        <Loader size={48} style={{ color: "#a67c52", animation: "spin 1s linear infinite" }} />
+        <Loader size={48} style={{ color: '#a67c52', animation: 'spin 1s linear infinite' }} />
         <p className="loading-text">Loading portfolio insights...</p>
       </div>
     );
   }
 
-  return (
-    <div>
-      <div className="time-view-controls">
-        <TimeViewSelector currentView={portfolioTrendView} onViewChange={setPortfolioTrendView} />
-      </div>
+  const showTopPerformers = isKpiVisible('integrity.topPerformers');
+  const showAtRisk = isKpiVisible('integrity.atRiskSMEs');
+  const customRecKpis = getCustomKpisForSection('integrity-recommendations');
 
-      {/* Trend Alerts */}
+  const openTopPerformersInfo = () =>
+    openPopup(
+      <div className="popup-content">
+        <h3>Top 5 High-Performers</h3>
+        <div className="popup-description">
+          Highest-scoring SMEs in your closed-deal portfolio
+        </div>
+        {insightsData.topPerformers.length > 0 ? (
+          <div className="table-container-popup">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>SME</th>
+                  <th>BIG Score</th>
+                  <th>Revenue Growth</th>
+                  <th>Approved Investment</th>
+                  <th>Key Strength</th>
+                </tr>
+              </thead>
+              <tbody>
+                {insightsData.topPerformers.map((performer) => (
+                  <tr key={performer.smeId}>
+                    <td>{performer.smeName}</td>
+                    <td>{performer.score}</td>
+                    <td>{performer.growth}</td>
+                    <td>{performer.investment}</td>
+                    <td>{performer.reason}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="empty-state">No closed-deal SMEs in your portfolio yet</div>
+        )}
+      </div>
+    );
+
+  const openAtRiskInfo = () =>
+    openPopup(
+      <div className="popup-content">
+        <h3>At-Risk / Watchlist SMEs</h3>
+        <div className="popup-description">
+          Closed-deal SMEs flagged for repayment defaults, compliance gaps, or stale updates
+        </div>
+        {insightsData.atRiskSMEs.length > 0 ? (
+          <div className="table-container-popup">
+            <table className="data-table risk-table">
+              <thead>
+                <tr>
+                  <th>SME</th>
+                  <th>Risk Flag</th>
+                  <th>Recommended Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {insightsData.atRiskSMEs.map((sme) => (
+                  <tr key={sme.smeId}>
+                    <td>{sme.smeName}</td>
+                    <td style={{ color: '#f44336', fontWeight: 600 }}>{sme.riskFlag}</td>
+                    <td>{sme.action}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="empty-state">
+            {uniqueClosedSMEs.length === 0
+              ? 'No closed deals in your portfolio yet.'
+              : 'No at-risk SMEs detected in your portfolio.'}
+          </div>
+        )}
+      </div>
+    );
+
+  return (
+    <div style={{ padding: '0 10px' }}>
       <div className="trend-alerts-grid">
         {insightsData.trendAlerts.map((alert, idx) => (
-          <TrendAlertCard key={idx} title={alert.title} value={alert.value} description={alert.description} isPositive={alert.isPositive} />
+          <TrendAlertCard
+            key={idx}
+            title={alert.title}
+            value={alert.value}
+            description={alert.description}
+            isPositive={alert.isPositive}
+          />
         ))}
       </div>
 
-      {/* Top 5 High Performers */}
-      <div className="chart-container full-width">
-        <div className="chart-header">
-          <h3 className="chart-title">Top 5 High-Performers in Your Portfolio</h3>
-          <button className="breakdown-icon-btn" onClick={() => openPopup(
-            <div className="popup-content">
-              <h3>Top 5 High-Performers</h3>
-              <div className="popup-description">SMEs in your portfolio showing exceptional performance</div>
-              {insightsData.topPerformers.length > 0 ? (
-                <div className="table-container-popup">
-                  <table className="data-table"><thead><tr><th>SME</th><th>BIG Score</th><th>Progress</th><th>Investment</th><th>Reason</th></tr></thead>
-                  <tbody>{insightsData.topPerformers.map((performer, idx) => (
-                    <tr key={idx}><td>{performer.smeName}</td><td>{performer.score}</td><td>+{performer.growth}%</td><td>{performer.ask}</td><td>{performer.reason}</td></tr>
-                  ))}</tbody></table>
-                </div>
-              ) : (<div className="empty-state"><div className="empty-state-icon">📊</div><div className="empty-state-text">No high-performing SMEs in your portfolio yet</div></div>)}
-            </div>
-          )}><FiEye /></button>
+      {!showTopPerformers && !showAtRisk && customRecKpis.length === 0 ? (
+        <div className="section-all-hidden-notice">
+          No visible KPIs in Data Integrity — AI Recommendations. Use <strong>+ Add KPI</strong> to create a metric or open <strong>Archive</strong> to restore hidden KPIs.
         </div>
-        <div className="table-container">
-          {insightsData.topPerformers.length > 0 ? (
-            <table className="data-table"><thead><tr><th>SME</th><th>BIG Score</th><th>Progress</th><th>Investment</th><th>Reason</th></tr></thead>
-            <tbody>{insightsData.topPerformers.map((performer, idx) => (
-              <tr key={idx}><td>{performer.smeName}</td><td>{performer.score}</td><td style={{ color: '#4CAF50', fontWeight: '600' }}>+{performer.growth}%</td><td>{performer.ask}</td><td>{performer.reason}</td></tr>
-            ))}</tbody></table>
-          ) : (<div className="empty-state"><div className="empty-state-icon">📊</div><div className="empty-state-text">No high-performing SMEs in your portfolio yet</div></div>)}
-        </div>
-      </div>
-
-      {/* At-Risk / Watchlist SMEs */}
-      <div className="chart-container full-width">
-        <div className="chart-header">
-          <h3 className="chart-title">At-Risk / Watchlist SMEs</h3>
-          <button className="breakdown-icon-btn" onClick={() => openPopup(
-            <div className="popup-content">
-              <h3>At-Risk / Watchlist SMEs</h3>
-              <div className="popup-description">SMEs requiring attention due to performance concerns</div>
-              {insightsData.atRiskSMEs.length > 0 ? (
-                <div className="table-container-popup">
-                  <table className="data-table risk-table"><thead><tr><th>SME</th><th>Risk Flag</th><th>Recommended Action</th></tr></thead>
-                  <tbody>{insightsData.atRiskSMEs.map((sme, idx) => (
-                    <tr key={idx}><td>{sme.smeName}</td><td style={{ color: '#f44336' }}>{sme.riskFlag}</td><td>{sme.action}</td></tr>
-                  ))}</tbody></table>
-                </div>
-              ) : (<div className="empty-state"><div className="empty-state-icon">✅</div><div className="empty-state-text">No at-risk SMEs detected</div></div>)}
-            </div>
-          )}><FiEye /></button>
-        </div>
-        <div className="table-container">
-          {insightsData.atRiskSMEs.length > 0 ? (
-            <table className="data-table risk-table"><thead><tr><th>SME</th><th>Risk Flag</th><th>Recommended Action</th></tr></thead>
-            <tbody>{insightsData.atRiskSMEs.map((sme, idx) => (
-              <tr key={idx}><td>{sme.smeName}</td><td style={{ color: '#f44336', fontWeight: '600' }}>{sme.riskFlag}</td><td>{sme.action}</td></tr>
-            ))}</tbody></table>
-          ) : (
-            <div>
-              <table className="data-table risk-table"><thead><tr><th>SME</th><th>Risk Flag</th><th>Recommended Action</th></tr></thead><tbody></tbody></table>
-              <div className="empty-state"><div className="empty-state-icon">✅</div><div className="empty-state-text">No at-risk SMEs detected in your portfolio.<br/>All companies are performing within acceptable parameters.</div></div>
+      ) : (
+        <>
+          {/* Top 5 High Performers */}
+          {showTopPerformers && (
+            <div className="chart-container full-width">
+              <div className="chart-header">
+                <h3 className="chart-title">Top 5 High-Performers in Your Portfolio</h3>
+                <KpiCardMenu
+                  kpiId="integrity.topPerformers"
+                  title="Top 5 High-Performers in Your Portfolio"
+                  onInfo={openTopPerformersInfo}
+                />
+              </div>
+              <div className="table-container">
+                {insightsData.topPerformers.length > 0 ? (
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>SME</th>
+                        <th>BIG Score</th>
+                        <th>Revenue Growth</th>
+                        <th>Approved Investment</th>
+                        <th>Key Strength</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {insightsData.topPerformers.map((performer) => (
+                        <tr key={performer.smeId}>
+                          <td>{performer.smeName}</td>
+                          <td><strong>{performer.score}</strong></td>
+                          <td>{performer.growth}</td>
+                          <td>{performer.investment}</td>
+                          <td>{performer.reason}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div className="empty-state">No closed-deal SMEs in your portfolio yet.</div>
+                )}
+              </div>
             </div>
           )}
-        </div>
-      </div>
+
+          {/* At-Risk / Watchlist SMEs */}
+          {showAtRisk && (
+            <div className="chart-container full-width">
+              <div className="chart-header">
+                <h3 className="chart-title">At-Risk / Watchlist SMEs</h3>
+                <KpiCardMenu
+                  kpiId="integrity.atRiskSMEs"
+                  title="At-Risk / Watchlist SMEs"
+                  onInfo={openAtRiskInfo}
+                />
+              </div>
+              <div className="table-container">
+                {insightsData.atRiskSMEs.length > 0 ? (
+                  <table className="data-table risk-table">
+                    <thead>
+                      <tr>
+                        <th>SME</th>
+                        <th>Risk Flag</th>
+                        <th>Recommended Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {insightsData.atRiskSMEs.map((sme) => (
+                        <tr key={sme.smeId}>
+                          <td>{sme.smeName}</td>
+                          <td style={{ color: '#f44336', fontWeight: 600 }}>{sme.riskFlag}</td>
+                          <td>{sme.action}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div className="empty-state">
+                    {uniqueClosedSMEs.length === 0
+                      ? 'No closed deals in your portfolio yet.'
+                      : 'No at-risk SMEs detected in your closed-deal portfolio.'}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {customRecKpis.length > 0 && (
+            <div className="data-integrity-grid" style={{ padding: 0 }}>
+              {customRecKpis.map((kpi) => (
+                <CustomKpiCard key={kpi.id} kpi={kpi} openPopup={openPopup} />
+              ))}
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 };
 
 // ==================== MAIN DATA INTEGRITY TRUST LAYER COMPONENT ====================
 const DataIntegrityTrustLayer = ({ openPopup }) => {
-  const [activeMainTab, setActiveMainTab] = useState("insights");
+  const { setActiveSectionId } = useInvestorPortfolio();
+  const [activeMainTab, setActiveMainTab] = useState('insights');
+
+  useEffect(() => {
+    setActiveSectionId(
+      activeMainTab === 'recommendations' ? 'integrity-recommendations' : 'integrity-insights'
+    );
+  }, [activeMainTab, setActiveSectionId]);
 
   return (
     <div className="data-integrity">
       <div className="main-tabs-container">
-        <button className={`main-tab-btn ${activeMainTab === "insights" ? "active" : ""}`} onClick={() => setActiveMainTab("insights")}>
+        <button
+          className={`main-tab-btn ${activeMainTab === 'insights' ? 'active' : ''}`}
+          onClick={() => setActiveMainTab('insights')}
+        >
           Insights
         </button>
-        <button className={`main-tab-btn ${activeMainTab === "recommendations" ? "active" : ""}`} onClick={() => setActiveMainTab("recommendations")}>
+        <button
+          className={`main-tab-btn ${activeMainTab === 'recommendations' ? 'active' : ''}`}
+          onClick={() => setActiveMainTab('recommendations')}
+        >
           AI Recommendations
         </button>
       </div>
-      
-      {activeMainTab === "insights" && <InsightsComponent openPopup={openPopup} />}
-      {activeMainTab === "recommendations" && <AIRecommendationsComponent openPopup={openPopup} />}
+
+      {activeMainTab === 'insights' && <InsightsComponent openPopup={openPopup} />}
+      {activeMainTab === 'recommendations' && <AIRecommendationsComponent openPopup={openPopup} />}
     </div>
   );
 };

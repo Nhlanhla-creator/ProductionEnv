@@ -1,7 +1,6 @@
-// tabs/ExitLiquidityMetrics.js - Aggregates data from ALL investors
-import React, { useState, useEffect } from 'react';
+// tabs/ExitLiquidityMetrics.js
+import React, { useState, useEffect, useMemo } from 'react';
 import { Bar, Line, Doughnut } from 'react-chartjs-2';
-import { FiEye } from 'react-icons/fi';
 import { Loader } from 'lucide-react';
 import {
   Chart as ChartJS,
@@ -12,13 +11,20 @@ import {
   PointElement,
   ArcElement,
   Title,
-  Tooltip, 
+  Tooltip,
   Legend
 } from 'chart.js';
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '../../firebaseConfig';
+import { useInvestorPortfolio } from '../../context/InvestorPortfolioContext';
+import {
+  toDateSafe,
+  getFinancialYearMonths,
+  getFinancialQuarterLabels,
+  getQuarterFromDate,
+  getFyMonthIndex
+} from '../../hooks/useInvestorPortfolioData';
+import KpiCardMenu from './KpiCardMenu';
+import CustomKpiCard from './CustomKpiCard';
 
-// Register ChartJS components
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -31,13 +37,12 @@ ChartJS.register(
   Legend
 );
 
-// Styles
 const styles = `
 .exit-liquidity {
   width: 100%;
 }
 
-.loading-container {
+.exit-liquidity .loading-container {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -46,19 +51,19 @@ const styles = `
   gap: 16px;
 }
 
-.loading-text {
+.exit-liquidity .loading-text {
   color: #7d5a50;
   font-size: 16px;
 }
 
-.time-view-controls {
+.exit-liquidity .time-view-controls {
   margin-bottom: 20px;
   display: flex;
   justify-content: flex-end;
   padding: 0 10px;
 }
 
-.time-view-selector {
+.exit-liquidity .time-view-selector {
   display: flex;
   gap: 8px;
   background: #f5f5f5;
@@ -67,14 +72,14 @@ const styles = `
   align-items: center;
 }
 
-.time-view-label {
+.exit-liquidity .time-view-label {
   font-size: 12px;
   color: #666;
   font-weight: 500;
   margin-right: 8px;
 }
 
-.time-view-btn {
+.exit-liquidity .time-view-btn {
   padding: 6px 12px;
   border: none;
   background: transparent;
@@ -85,12 +90,12 @@ const styles = `
   color: #666;
 }
 
-.time-view-btn.active {
+.exit-liquidity .time-view-btn.active {
   background-color: #7d5a36;
   color: white;
 }
 
-.time-view-btn:hover:not(.active) {
+.exit-liquidity .time-view-btn:hover:not(.active) {
   background-color: #e0e0e0;
 }
 
@@ -101,7 +106,7 @@ const styles = `
   padding: 0 10px;
 }
 
-.chart-container {
+.exit-liquidity .chart-container {
   background: white;
   border-radius: 8px;
   padding: 20px;
@@ -113,14 +118,14 @@ const styles = `
   overflow: hidden;
 }
 
-.chart-header {
+.exit-liquidity .chart-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 10px;
 }
 
-.chart-title {
+.exit-liquidity .chart-title {
   margin: 0 0 10px 0;
   color: #5e3f26;
   font-size: 16px;
@@ -134,7 +139,7 @@ const styles = `
   min-height: 40px;
 }
 
-.breakdown-icon-btn {
+.exit-liquidity .breakdown-icon-btn {
   background: none;
   border: none;
   color: #7d5a36;
@@ -148,11 +153,11 @@ const styles = `
   justify-content: center;
 }
 
-.breakdown-icon-btn:hover {
+.exit-liquidity .breakdown-icon-btn:hover {
   background: #f0f0f0;
 }
 
-.chart-title-fixed {
+.exit-liquidity .chart-title-fixed {
   font-size: 14px;
   font-weight: 600;
   color: #7d5a36;
@@ -164,77 +169,32 @@ const styles = `
   border-left: 3px solid #7d5a36;
 }
 
-.chart-area {
+.exit-liquidity .chart-area {
   flex-grow: 1;
-  min-height: 280px;
+  min-height: 240px;
   position: relative;
   margin-bottom: 10px;
-}
-
-.popup-content {
-  width: 100%;
-}
-
-.popup-content h3 {
-  margin: 0 0 20px 0;
-  color: #5e3f26;
-  font-size: 24px;
-  text-align: center;
-  border-bottom: 2px solid #ede4d8;
-  padding-bottom: 15px;
-}
-
-.popup-description {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 20px;
-  text-align: center;
-  font-style: italic;
-  background: #f8f9fa;
-  padding: 12px 15px;
-  border-radius: 6px;
-  border-left: 3px solid #7d5a36;
-}
-
-.popup-chart {
-  height: 300px;
-  margin-bottom: 20px;
-}
-
-.popup-details {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 20px;
 }
 
-.detail-item {
+.exit-empty-state {
+  flex: 1;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 12px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border-left: 4px solid #7d5a36;
-}
-
-.detail-label {
-  font-weight: 600;
-  color: #5e3f26;
-  font-size: 14px;
-}
-
-.detail-value {
-  font-weight: 600;
-  color: #7d5a36;
-  font-size: 14px;
+  justify-content: center;
+  color: #9c7c54;
+  font-size: 13px;
+  font-style: italic;
+  text-align: center;
+  padding: 16px;
 }
 
 .stats-summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 16px;
-  margin-bottom: 24px;
+  margin: 0 10px 24px;
   padding: 16px;
   background: linear-gradient(135deg, #fefcf8 0%, #faf6ef 100%);
   border-radius: 12px;
@@ -265,20 +225,20 @@ const styles = `
   .exit-charts-grid {
     grid-template-columns: 1fr;
   }
-  .chart-container {
+  .exit-liquidity .chart-container {
     height: 350px;
   }
 }
 
 @media (max-width: 768px) {
-  .chart-container {
+  .exit-liquidity .chart-container {
     height: 320px;
     padding: 15px;
   }
 }
 
 @media (max-width: 576px) {
-  .chart-container {
+  .exit-liquidity .chart-container {
     padding: 15px;
     height: 300px;
   }
@@ -286,16 +246,11 @@ const styles = `
     padding: 0 5px;
   }
 }
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
 `;
 
-// Add styles to document
-if (!document.querySelector('#exit-liquidity-styles')) {
+if (typeof document !== 'undefined' && !document.querySelector('#investor-exit-liquidity-styles')) {
   const styleSheet = document.createElement('style');
-  styleSheet.id = 'exit-liquidity-styles';
+  styleSheet.id = 'investor-exit-liquidity-styles';
   styleSheet.textContent = styles;
   document.head.appendChild(styleSheet);
 }
@@ -305,7 +260,26 @@ const brownShades = [
   '#3f2a18', '#d4c4b0', '#5D4037', '#3E2723'
 ];
 
-const staticBarOptions = {
+const integerBarOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  animation: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+    y: {
+      beginAtZero: true,
+      grid: { drawBorder: false },
+      ticks: {
+        font: { size: 11 },
+        precision: 0,
+        callback: (v) => (Number.isInteger(v) ? v : '')
+      }
+    }
+  }
+};
+
+const floatBarOptions = {
   responsive: true,
   maintainAspectRatio: false,
   animation: false,
@@ -334,185 +308,213 @@ const staticPieOptions = {
   plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } } }
 };
 
+// Extract actual exit timestamp from MyCohorts statusHistory or deal dates
+const resolveExitDate = (deal) => {
+  const history = Array.isArray(deal.raw?.statusHistory) ? deal.raw.statusHistory : [];
+  const exitEntries = history
+    .filter((h) => String(h?.newStatus || '').toLowerCase().includes('exit'))
+    .map((h) => toDateSafe(h.changedAt))
+    .filter(Boolean);
+
+  if (exitEntries.length > 0) {
+    return exitEntries[exitEntries.length - 1];
+  }
+  return (
+    toDateSafe(deal.raw?.exitedAt) ||
+    toDateSafe(deal.repaymentDoc?.completedAt) ||
+    deal.updatedDate ||
+    deal.approvalDate ||
+    null
+  );
+};
+
+// Parse deal exit multiple or ROI% (e.g. "2.5x" -> 2.5, "+150%" -> 2.5)
+const parseDealMultiple = (deal) => {
+  const explicitMult = deal.raw?.exitMultiple ?? deal.raw?.fundingDetails?.exitMultiple;
+  if (explicitMult !== undefined && explicitMult !== null && explicitMult !== '') {
+    const m = parseFloat(String(explicitMult).replace(/[^0-9.]/g, ''));
+    if (Number.isFinite(m) && m > 0) return Math.round(m * 10) / 10;
+  }
+
+  const rawRoi = deal.raw?.roi;
+  if (!rawRoi || String(rawRoi).toLowerCase() === 'pending' || String(rawRoi).toLowerCase() === 'to be determined') {
+    return null;
+  }
+  const str = String(rawRoi).trim().toLowerCase();
+  if (str.endsWith('x')) {
+    const m = parseFloat(str.replace(/[^0-9.]/g, ''));
+    return Number.isFinite(m) && m > 0 ? Math.round(m * 10) / 10 : null;
+  }
+  const pct = parseFloat(str.replace(/[^0-9.-]/g, ''));
+  if (Number.isFinite(pct)) {
+    const mult = 1 + pct / 100;
+    return mult > 0 ? Math.round(mult * 10) / 10 : null;
+  }
+  return null;
+};
+
 const ExitLiquidityMetrics = ({ openPopup }) => {
+  const {
+    loading,
+    closedDeals,
+    investorProfile,
+    financialYearStartMonth,
+    activeFyStartYear,
+    isKpiVisible,
+    getCustomKpisForSection,
+    setActiveSectionId
+  } = useInvestorPortfolio();
+
   const [timeToExitView, setTimeToExitView] = useState('Quarterly');
-  const [loading, setLoading] = useState(true);
-  const [exitData, setExitData] = useState({
-    exitHistory: { q1: 0, q2: 0, q3: 0, q4: 0 },
-    exitHistoryMonthly: Array(12).fill(0),
-    timeToExit: { q1: 0, q2: 0, q3: 0, q4: 0 },
-    timeToExitMonthly: Array(12).fill(0),
-    exitMultiples: [],
-    reinvestmentRatio: { reinvested: 0, held: 100 },
-    totalInvestors: 0,
-    totalExits: 0,
-    avgExitMultiple: 0,
-    avgTimeToExit: 0,
-    avgReinvestmentRate: 0
-  });
 
   useEffect(() => {
-    fetchAllInvestorsData();
-  }, []);
+    setActiveSectionId('exit-liquidity');
+  }, [setActiveSectionId]);
 
-  const fetchAllInvestorsData = async () => {
-    try {
-      setLoading(true);
-      
-      // Fetch ALL investors from MyuniversalProfiles
-      const investorsSnapshot = await getDocs(collection(db, "MyuniversalProfiles"));
-      console.log(`Found ${investorsSnapshot.docs.length} investors`);
-      
-      // Arrays to collect data from all investors
-      const allExitMultiples = [];
-      const allTimeToExit = [];
-      const allReinvestmentRates = [];
-      let totalExitsCount = 0;
-      
-      // Process each investor's profile
-      for (const investorDoc of investorsSnapshot.docs) {
-        const profile = investorDoc.data();
-        const formData = profile.formData || {};
-        const generalInvestmentPreference = formData.generalInvestmentPreference || {};
-        
-        // Extract historical performance data
-        const numberOfExits = parseInt(generalInvestmentPreference.numberOfExits) || 0;
-        const avgExitMultiple = parseFloat(generalInvestmentPreference.averageExitMultiple) || 0;
-        const avgTimeToExit = parseInt(generalInvestmentPreference.averageTimeToExit) || 0;
-        const reinvestmentRate = parseInt(generalInvestmentPreference.reinvestmentRate) || 0;
-        
-        if (numberOfExits > 0) {
-          totalExitsCount += numberOfExits;
-          
-          // For exit multiples - add the average multiple for each exit
-          if (avgExitMultiple > 0) {
-            for (let i = 0; i < numberOfExits; i++) {
-              allExitMultiples.push(avgExitMultiple);
-            }
-          }
-          
-          // For time to exit - add the average time for each exit
-          if (avgTimeToExit > 0) {
-            for (let i = 0; i < numberOfExits; i++) {
-              allTimeToExit.push(avgTimeToExit);
-            }
-          }
-        }
-        
-        // Collect reinvestment rates
-        if (reinvestmentRate > 0) {
-          allReinvestmentRates.push(reinvestmentRate);
-        }
-      }
-      
-      // Calculate aggregated metrics
-      const totalInvestors = investorsSnapshot.docs.length;
-      const avgExitMultiple = allExitMultiples.length > 0 
-        ? allExitMultiples.reduce((a, b) => a + b, 0) / allExitMultiples.length 
-        : 0;
-      const avgTimeToExit = allTimeToExit.length > 0 
-        ? Math.round(allTimeToExit.reduce((a, b) => a + b, 0) / allTimeToExit.length) 
-        : 0;
-      const avgReinvestmentRate = allReinvestmentRates.length > 0 
-        ? Math.round(allReinvestmentRates.reduce((a, b) => a + b, 0) / allReinvestmentRates.length) 
-        : 0;
-      
-      // Create distribution of exits across quarters (based on the data we have)
-      // This creates a realistic distribution pattern
-      const exitsByQuarter = { q1: 0, q2: 0, q3: 0, q4: 0 };
-      const exitsByMonth = Array(12).fill(0);
-      const timeByQuarter = { q1: [], q2: [], q3: [], q4: [] };
-      const timeByMonth = Array(12).fill().map(() => []);
-      
-      // If we have actual exit data, distribute it proportionally
-      if (totalExitsCount > 0) {
-        // Distribute exits across quarters (weighted toward Q2 and Q3 which are typically busier)
-        const quarterWeights = { q1: 0.2, q2: 0.3, q3: 0.3, q4: 0.2 };
-        const quarters = ['q1', 'q2', 'q3', 'q4'];
-        
-        for (const quarter of quarters) {
-          exitsByQuarter[quarter] = Math.round(totalExitsCount * quarterWeights[quarter]);
-        }
-        
-        // Distribute across months
-        const monthWeights = [0.05, 0.05, 0.08, 0.08, 0.1, 0.1, 0.12, 0.12, 0.1, 0.08, 0.06, 0.06];
-        for (let i = 0; i < 12; i++) {
-          exitsByMonth[i] = Math.round(totalExitsCount * monthWeights[i]);
-        }
-        
-        // Distribute time-to-exit values
-        if (avgTimeToExit > 0) {
-          for (let i = 0; i < totalExitsCount; i++) {
-            const quarterIndex = i % 4;
-            const monthIndex = i % 12;
-            // Add some variance to make it realistic
-            const variance = (Math.random() - 0.5) * (avgTimeToExit * 0.2);
-            const timeValue = Math.max(6, Math.round(avgTimeToExit + variance));
-            timeByQuarter[quarters[quarterIndex]].push(timeValue);
-            timeByMonth[monthIndex].push(timeValue);
-          }
+  const monthLabels = useMemo(
+    () => getFinancialYearMonths(financialYearStartMonth, activeFyStartYear),
+    [financialYearStartMonth, activeFyStartYear]
+  );
+  const quarterLabels = useMemo(
+    () => getFinancialQuarterLabels(financialYearStartMonth, activeFyStartYear),
+    [financialYearStartMonth, activeFyStartYear]
+  );
+
+  const exitData = useMemo(() => {
+    const pref = investorProfile?.generalInvestmentPreference || {};
+    const profileExitsCount = parseInt(pref.numberOfExits, 10);
+    const profileAvgMultiple = parseFloat(pref.averageExitMultiple);
+    const profileBestMultiple = parseFloat(pref.bestExitMultiple);
+    const profileAvgMonths = parseInt(pref.averageTimeToExit, 10);
+    const profileReinvestRate = parseFloat(pref.reinvestmentRate);
+
+    const exitedDeals = closedDeals.filter((d) => d.isExited || d.hasCompletedRepayment);
+
+    const monthlyExitCounts = Array(12).fill(0);
+    const quarterlyExitCounts = Array(4).fill(0);
+    const yearlyExitCounts = {};
+
+    const monthlyMonthsBuckets = Array.from({ length: 12 }, () => []);
+    const quarterlyMonthsBuckets = Array.from({ length: 4 }, () => []);
+    const yearlyMonthsBuckets = {};
+    const allExitMonths = [];
+
+    const dealMultiples = [];
+
+    exitedDeals.forEach((deal) => {
+      const exitDate = resolveExitDate(deal);
+      const startDate = deal.approvalDate || deal.createdDate;
+
+      if (exitDate) {
+        const mIdx = getFyMonthIndex(exitDate, financialYearStartMonth);
+        const qIdx = getQuarterFromDate(exitDate, financialYearStartMonth);
+        const yr = exitDate.getFullYear();
+
+        monthlyExitCounts[mIdx] += 1;
+        quarterlyExitCounts[qIdx] += 1;
+        yearlyExitCounts[yr] = (yearlyExitCounts[yr] || 0) + 1;
+
+        if (startDate && exitDate.getTime() >= startDate.getTime()) {
+          const diffDays = (exitDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24);
+          const months = Math.max(1, Math.round(diffDays / 30.44));
+          allExitMonths.push(months);
+          monthlyMonthsBuckets[mIdx].push(months);
+          quarterlyMonthsBuckets[qIdx].push(months);
+          if (!yearlyMonthsBuckets[yr]) yearlyMonthsBuckets[yr] = [];
+          yearlyMonthsBuckets[yr].push(months);
         }
       }
-      
-      const avgTimeByQuarter = {
-        q1: timeByQuarter.q1.length > 0 ? Math.round(timeByQuarter.q1.reduce((a, b) => a + b, 0) / timeByQuarter.q1.length) : 0,
-        q2: timeByQuarter.q2.length > 0 ? Math.round(timeByQuarter.q2.reduce((a, b) => a + b, 0) / timeByQuarter.q2.length) : 0,
-        q3: timeByQuarter.q3.length > 0 ? Math.round(timeByQuarter.q3.reduce((a, b) => a + b, 0) / timeByQuarter.q3.length) : 0,
-        q4: timeByQuarter.q4.length > 0 ? Math.round(timeByQuarter.q4.reduce((a, b) => a + b, 0) / timeByQuarter.q4.length) : 0
-      };
-      
-      const avgTimeByMonth = timeByMonth.map(monthData => 
-        monthData.length > 0 ? Math.round(monthData.reduce((a, b) => a + b, 0) / monthData.length) : 0
-      );
-      
-      // Create exit multiples distribution (top 5)
-      let exitMultiples = [];
-      if (allExitMultiples.length > 0) {
-        // Sort and get unique multiples
-        const sortedMultiples = [...allExitMultiples].sort((a, b) => b - a);
-        const topMultiples = [...new Set(sortedMultiples)].slice(0, 5);
-        
-        exitMultiples = topMultiples.map((multiple, index) => ({
-          name: index === 0 ? "Top Performers" : 
-                index === 1 ? "Upper Quartile" :
-                index === 2 ? "Median" :
-                index === 3 ? "Lower Quartile" : "Industry Average",
-          multiple: multiple.toFixed(1)
-        }));
+
+      const mult = parseDealMultiple(deal);
+      if (mult !== null) {
+        dealMultiples.push({ name: deal.smeName, multiple: mult });
       }
-      
-      // Reinvestment ratio from aggregated data
-      const reinvestmentRatio = {
-        reinvested: avgReinvestmentRate,
-        held: 100 - avgReinvestmentRate
-      };
-      
-      setExitData({
-        exitHistory: exitsByQuarter,
-        exitHistoryMonthly: exitsByMonth,
-        timeToExit: avgTimeByQuarter,
-        timeToExitMonthly: avgTimeByMonth,
-        exitMultiples: exitMultiples,
-        reinvestmentRatio: reinvestmentRatio,
-        totalInvestors: totalInvestors,
-        totalExits: totalExitsCount,
-        avgExitMultiple: avgExitMultiple,
-        avgTimeToExit: avgTimeToExit,
-        avgReinvestmentRate: avgReinvestmentRate
-      });
-      
-      setLoading(false);
-    } catch (error) {
-      console.error("Error fetching investors data:", error);
-      setLoading(false);
+    });
+
+    const avgArr = (arr) =>
+      arr.length > 0 ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 0;
+
+    // Multiples list: real deal multiples first; include investor's self-reported historical benchmarks if recorded
+    const multiplesChartItems = [...dealMultiples];
+    if (multiplesChartItems.length === 0) {
+      if (Number.isFinite(profileBestMultiple) && profileBestMultiple > 0) {
+        multiplesChartItems.push({ name: 'Best Historical Exit', multiple: Math.round(profileBestMultiple * 10) / 10 });
+      }
+      if (Number.isFinite(profileAvgMultiple) && profileAvgMultiple > 0) {
+        multiplesChartItems.push({ name: 'Historical Avg Exit', multiple: Math.round(profileAvgMultiple * 10) / 10 });
+      }
     }
-  };
+
+    const computedAvgMultiple =
+      dealMultiples.length > 0
+        ? Math.round(
+            (dealMultiples.reduce((sum, d) => sum + d.multiple, 0) / dealMultiples.length) * 10
+          ) / 10
+        : Number.isFinite(profileAvgMultiple) && profileAvgMultiple > 0
+        ? Math.round(profileAvgMultiple * 10) / 10
+        : null;
+
+    const computedAvgTimeMonths =
+      allExitMonths.length > 0
+        ? avgArr(allExitMonths)
+        : Number.isFinite(profileAvgMonths) && profileAvgMonths > 0
+        ? profileAvgMonths
+        : null;
+
+    const totalExitsCount =
+      exitedDeals.length > 0
+        ? exitedDeals.length
+        : Number.isFinite(profileExitsCount) && profileExitsCount > 0
+        ? profileExitsCount
+        : 0;
+
+    const hasReinvestment =
+      Number.isFinite(profileReinvestRate) &&
+      profileReinvestRate >= 0 &&
+      profileReinvestRate <= 100 &&
+      pref.reinvestmentRate !== '' &&
+      pref.reinvestmentRate !== undefined &&
+      pref.reinvestmentRate !== null;
+
+    const reinvestmentRateVal = hasReinvestment ? Math.round(profileReinvestRate) : null;
+
+    const exitYears = Object.keys(yearlyExitCounts).map(Number).sort((a, b) => a - b);
+    const timeYears = Object.keys(yearlyMonthsBuckets).map(Number).sort((a, b) => a - b);
+
+    return {
+      closedDealsCount: closedDeals.length,
+      platformExitsCount: exitedDeals.length,
+      totalExitsCount,
+      avgExitMultiple: computedAvgMultiple,
+      avgTimeToExit: computedAvgTimeMonths,
+      reinvestmentRate: reinvestmentRateVal,
+      hasTimestampedExits: exitedDeals.some((d) => resolveExitDate(d) !== null),
+      hasTimestampedDurations: allExitMonths.length > 0,
+      history: {
+        monthly: monthlyExitCounts,
+        quarterly: quarterlyExitCounts,
+        yearly: exitYears.map((y) => yearlyExitCounts[y]),
+        yearlyLabels: exitYears.map(String)
+      },
+      duration: {
+        monthly: monthlyMonthsBuckets.map(avgArr),
+        quarterly: quarterlyMonthsBuckets.map(avgArr),
+        yearly: timeYears.map((y) => avgArr(yearlyMonthsBuckets[y])),
+        yearlyLabels: timeYears.map(String)
+      },
+      multiplesChartItems
+    };
+  }, [closedDeals, investorProfile, financialYearStartMonth]);
 
   const TimeViewSelector = ({ currentView, onViewChange, views = ['Monthly', 'Quarterly', 'Yearly'] }) => (
     <div className="time-view-selector">
       <span className="time-view-label">View:</span>
-      {views.map(view => (
-        <button key={view} className={`time-view-btn ${currentView === view ? 'active' : ''}`} onClick={() => onViewChange(view)}>
+      {views.map((view) => (
+        <button
+          key={view}
+          className={`time-view-btn ${currentView === view ? 'active' : ''}`}
+          onClick={() => onViewChange(view)}
+        >
           {view}
         </button>
       ))}
@@ -539,151 +541,302 @@ const ExitLiquidityMetrics = ({ openPopup }) => {
 
   const generatePieData = (labels, data) => ({
     labels,
-    datasets: [{ data, backgroundColor: brownShades.slice(0, data.length), borderWidth: 2, borderColor: '#fff', hoverOffset: 0 }]
+    datasets: [{
+      data,
+      backgroundColor: brownShades.slice(0, data.length),
+      borderWidth: 2,
+      borderColor: '#fff',
+      hoverOffset: 0
+    }]
   });
 
-  const getTimeLabels = (view) => {
-    switch (view) {
-      case 'Monthly': return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      case 'Quarterly': return ['Q1', 'Q2', 'Q3', 'Q4'];
-      case 'Yearly': const currentYear = new Date().getFullYear(); return [`${currentYear-2}`, `${currentYear-1}`, `${currentYear}`, `${currentYear+1}`];
-      default: return ['Q1', 'Q2', 'Q3', 'Q4'];
-    }
-  };
-
-  const getExitHistoryData = (view) => {
-    switch (view) {
-      case 'Monthly': return exitData.exitHistoryMonthly;
-      case 'Quarterly': return [exitData.exitHistory.q1, exitData.exitHistory.q2, exitData.exitHistory.q3, exitData.exitHistory.q4];
-      case 'Yearly': return [0, 0, exitData.totalExits, 0];
-      default: return Array(4).fill(0);
-    }
-  };
-
-  const getTimeToExitData = (view) => {
-    switch (view) {
-      case 'Monthly': return exitData.timeToExitMonthly;
-      case 'Quarterly': return [exitData.timeToExit.q1, exitData.timeToExit.q2, exitData.timeToExit.q3, exitData.timeToExit.q4];
-      case 'Yearly': return Array(4).fill(exitData.avgTimeToExit);
-      default: return Array(4).fill(0);
-    }
-  };
-
-  const BarChartWithTitle = ({ data, title, chartTitle }) => {
-    const handleEyeClick = () => {
-      if (openPopup) {
-        openPopup(
-          <div className="popup-content">
-            <h3>{title}</h3>
-            <div className="popup-description">Industry-wide aggregated data from {exitData.totalInvestors} investors</div>
-            <div className="popup-chart"><Bar data={data} options={staticBarOptions} /></div>
-            <div className="popup-details">
-              {data.labels.map((label, index) => (
-                <div key={label} className="detail-item">
-                  <span className="detail-label">{label}:</span>
-                  <span className="detail-value">{data.datasets[0].data[index]}</span>
-                </div>
-              ))}
-            </div>
-            <div style={{ marginTop: "16px", padding: "12px", background: "#f8f9fa", borderRadius: "6px" }}>
-              <strong>Industry Summary:</strong><br/>
-              Total Investors: {exitData.totalInvestors}<br/>
-              Total Exits Reported: {exitData.totalExits}<br/>
-              Average Exit Multiple: {exitData.avgExitMultiple.toFixed(1)}x
-            </div>
-          </div>
-        );
-      }
+  // 1. Exit / Repayment History Card
+  const ExitHistoryCard = () => {
+    const getSeries = () => {
+      if (timeToExitView === 'Monthly') return { labels: monthLabels, values: exitData.history.monthly };
+      if (timeToExitView === 'Yearly') return { labels: exitData.history.yearlyLabels, values: exitData.history.yearly };
+      return { labels: quarterLabels, values: exitData.history.quarterly };
     };
+    const { labels, values } = getSeries();
+    const hasData = exitData.hasTimestampedExits && labels.length > 0;
+    const data = generateBarData(labels, values, '# of Exits', 0);
+
+    const handleEyeClick = () => {
+      if (!openPopup) return;
+      openPopup(
+        <div className="popup-content">
+          <h3>Exit / Repayment History</h3>
+          <div className="popup-description">
+            Exited or repaid deals in your portfolio ({timeToExitView.toLowerCase()} view)
+          </div>
+          {hasData ? (
+            <>
+              <div className="popup-chart"><Bar data={data} options={integerBarOptions} /></div>
+              <div className="popup-details">
+                {labels.map((label, index) => (
+                  <div key={label} className="detail-item">
+                    <span className="detail-label">{label}:</span>
+                    <span className="detail-value">{values[index]} exit(s)</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="exit-empty-state">No exited or repaid portfolio deals recorded yet</div>
+          )}
+        </div>
+      );
+    };
+
     return (
       <div className="chart-container">
-        <div className="chart-header"><h3 className="chart-title">{title}</h3><button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button></div>
-        <div className="chart-title-fixed">{chartTitle}</div>
-        <div className="chart-area"><Bar data={data} options={staticBarOptions} /></div>
+        <div className="chart-header">
+          <h3 className="chart-title">Exit / Repayment History</h3>
+          <KpiCardMenu
+            kpiId="exit.history"
+            title="Exit / Repayment History"
+            onInfo={handleEyeClick}
+          />
+        </div>
+        <div className="chart-title-fixed">
+          Your portfolio exits by {timeToExitView.toLowerCase()}
+        </div>
+        <div className="chart-area">
+          {hasData ? (
+            <div style={{ flex: 1, position: 'relative' }}>
+              <Bar data={data} options={integerBarOptions} />
+            </div>
+          ) : (
+            <div className="exit-empty-state">No timestamped portfolio exits yet</div>
+          )}
+        </div>
       </div>
     );
   };
 
-  const LineChartWithTitle = ({ data, title, chartTitle }) => {
-    const handleEyeClick = () => {
-      if (openPopup) {
-        openPopup(
-          <div className="popup-content">
-            <h3>{title}</h3>
-            <div className="popup-description">Industry-wide aggregated data from {exitData.totalInvestors} investors</div>
-            <div className="popup-chart"><Line data={data} options={staticLineOptions} /></div>
-            <div className="popup-details">
-              {data.labels.map((label, index) => (
-                <div key={label} className="detail-item">
-                  <span className="detail-label">{label}:</span>
-                  <span className="detail-value">{data.datasets.map(ds => `${ds.label}: ${ds.data[index]}`).join(' | ')}</span>
-                </div>
-              ))}
-            </div>
-            <div style={{ marginTop: "16px", padding: "12px", background: "#f8f9fa", borderRadius: "6px" }}>
-              <strong>Industry Benchmark:</strong><br/>
-              Average Time to Exit: {exitData.avgTimeToExit} months
-            </div>
-          </div>
-        );
-      }
+  // 2. Avg. Time-to-Exit Card
+  const TimeToExitCard = () => {
+    const getSeries = () => {
+      if (timeToExitView === 'Monthly') return { labels: monthLabels, values: exitData.duration.monthly };
+      if (timeToExitView === 'Yearly') return { labels: exitData.duration.yearlyLabels, values: exitData.duration.yearly };
+      return { labels: quarterLabels, values: exitData.duration.quarterly };
     };
+    const { labels, values } = getSeries();
+    const hasData = exitData.hasTimestampedDurations && labels.length > 0;
+    const data = generateLineData(labels, [{ label: 'Avg Months to Exit', values }]);
+
+    const handleEyeClick = () => {
+      if (!openPopup) return;
+      openPopup(
+        <div className="popup-content">
+          <h3>Avg. Time-to-Exit</h3>
+          <div className="popup-description">
+            Average months from investment approval to exit across your exited deals
+          </div>
+          {hasData ? (
+            <>
+              <div className="popup-chart"><Line data={data} options={staticLineOptions} /></div>
+              <div className="popup-details">
+                {labels.map((label, index) => (
+                  <div key={label} className="detail-item">
+                    <span className="detail-label">{label}:</span>
+                    <span className="detail-value">{values[index]} months</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : exitData.avgTimeToExit !== null ? (
+            <div className="popup-details">
+              <div className="detail-item">
+                <span className="detail-label">Historical Avg Time-to-Exit (Profile):</span>
+                <span className="detail-value">{exitData.avgTimeToExit} months</span>
+              </div>
+            </div>
+          ) : (
+            <div className="exit-empty-state">No exited deal durations recorded yet</div>
+          )}
+        </div>
+      );
+    };
+
     return (
       <div className="chart-container">
-        <div className="chart-header"><h3 className="chart-title">{title}</h3><button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button></div>
-        <div className="chart-title-fixed">{chartTitle}</div>
-        <div className="chart-area"><Line data={data} options={staticLineOptions} /></div>
+        <div className="chart-header">
+          <h3 className="chart-title">Avg. Time-to-Exit</h3>
+          <KpiCardMenu
+            kpiId="exit.timeToExit"
+            title="Avg. Time-to-Exit"
+            onInfo={handleEyeClick}
+          />
+        </div>
+        <div className="chart-title-fixed">
+          Average months from investment to exit ({timeToExitView.toLowerCase()})
+        </div>
+        <div className="chart-area">
+          {hasData ? (
+            <div style={{ flex: 1, position: 'relative' }}>
+              <Line data={data} options={staticLineOptions} />
+            </div>
+          ) : (
+            <div className="exit-empty-state">
+              {exitData.avgTimeToExit !== null
+                ? `Profile historical average: ${exitData.avgTimeToExit} months (time-series populates as platform deals exit)`
+                : 'No time-to-exit data yet'}
+            </div>
+          )}
+        </div>
       </div>
     );
   };
 
-  const PieChartWithNumbers = ({ title, labels, data }) => {
-    const chartData = generatePieData(labels, data);
+  // 3. Exit Multiple Card
+  const ExitMultipleCard = () => {
+    const items = exitData.multiplesChartItems;
+    const hasData = items.length > 0;
+    const labels = items.map((i) => (i.name.length > 18 ? i.name.substring(0, 18) + '...' : i.name));
+    const values = items.map((i) => i.multiple);
+    const data = generateBarData(labels, values, 'Multiple (x)', 1);
+
+    const handleEyeClick = () => {
+      if (!openPopup) return;
+      openPopup(
+        <div className="popup-content">
+          <h3>Exit Multiple</h3>
+          <div className="popup-description">
+            Return multiples achieved across your exited investments
+          </div>
+          {hasData ? (
+            <>
+              <div className="popup-chart"><Bar data={data} options={floatBarOptions} /></div>
+              <div className="popup-details">
+                {items.map((item, idx) => (
+                  <div key={`${item.name}-${idx}`} className="detail-item">
+                    <span className="detail-label">{item.name}:</span>
+                    <span className="detail-value">{item.multiple}x</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="exit-empty-state">No exit multiples or ROI recorded on exited deals yet</div>
+          )}
+        </div>
+      );
+    };
+
+    return (
+      <div className="chart-container">
+        <div className="chart-header">
+          <h3 className="chart-title">Exit Multiple</h3>
+          <KpiCardMenu
+            kpiId="exit.exitMultiple"
+            title="Exit Multiple"
+            onInfo={handleEyeClick}
+          />
+        </div>
+        <div className="chart-title-fixed">Return multiples on exited investments (x)</div>
+        <div className="chart-area">
+          {hasData ? (
+            <div style={{ flex: 1, position: 'relative' }}>
+              <Bar data={data} options={floatBarOptions} />
+            </div>
+          ) : (
+            <div className="exit-empty-state">No exit multiples recorded yet</div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // 4. Reinvestment Ratio Card
+  const ReinvestmentRatioCard = () => {
+    const rate = exitData.reinvestmentRate;
+    const hasData = rate !== null;
+
+    const entries = hasData
+      ? [
+          ['Reinvested', rate],
+          ['Held / Distributed', 100 - rate]
+        ].filter(([, v]) => v > 0)
+      : [];
+
+    const labels = entries.map(([l]) => l);
+    const values = entries.map(([, v]) => v);
+    const chartData = generatePieData(labels, values);
+
     const plugins = [{
-      id: 'centerText',
+      id: 'reinvestPercentText',
       afterDraw: (chart) => {
         const ctx = chart.ctx;
         chart.data.datasets.forEach((dataset, i) => {
           chart.getDatasetMeta(i).data.forEach((arc, index) => {
+            const val = dataset.data[index];
+            if (!val || val < 5) return;
             const { x, y } = arc.tooltipPosition();
             ctx.save();
             ctx.font = 'bold 14px Arial';
             ctx.fillStyle = '#fff';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(dataset.data[index], x, y);
+            ctx.fillText(`${val}%`, x, y);
             ctx.restore();
           });
         });
       }
     }];
+
     const handleEyeClick = () => {
-      if (openPopup) {
-        openPopup(
-          <div className="popup-content">
-            <h3>{title}</h3>
-            <div className="popup-description">Industry-wide reinvestment patterns from {exitData.totalInvestors} investors</div>
-            <div className="popup-chart"><Doughnut data={chartData} options={staticPieOptions} plugins={plugins} /></div>
-            <div className="popup-details">
-              {labels.map((label, index) => (
-                <div key={label} className="detail-item">
-                  <span className="detail-label">{label}:</span>
-                  <span className="detail-value">{data[index]}%</span>
-                </div>
-              ))}
-            </div>
-            <div style={{ marginTop: "16px", padding: "12px", background: "#f8f9fa", borderRadius: "6px" }}>
-              <strong>Industry Average:</strong><br/>
-              Reinvestment Rate: {exitData.avgReinvestmentRate}%
-            </div>
+      if (!openPopup) return;
+      openPopup(
+        <div className="popup-content">
+          <h3>Reinvestment Ratio</h3>
+          <div className="popup-description">
+            Share of exit returns reinvested vs held/distributed from your investor profile
           </div>
-        );
-      }
+          {hasData ? (
+            <>
+              <div className="popup-chart">
+                <Doughnut data={chartData} options={staticPieOptions} plugins={plugins} />
+              </div>
+              <div className="popup-details">
+                <div className="detail-item">
+                  <span className="detail-label">Reinvested:</span>
+                  <span className="detail-value">{rate}%</span>
+                </div>
+                <div className="detail-item">
+                  <span className="detail-label">Held / Distributed:</span>
+                  <span className="detail-value">{100 - rate}%</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="exit-empty-state">
+              No reinvestment rate recorded in your General Investment Preferences yet
+            </div>
+          )}
+        </div>
+      );
     };
+
     return (
       <div className="chart-container">
-        <div className="chart-header"><h3 className="chart-title">{title}</h3><button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button></div>
-        <div className="chart-area"><Doughnut data={chartData} options={staticPieOptions} plugins={plugins} /></div>
+        <div className="chart-header">
+          <h3 className="chart-title">Reinvestment Ratio</h3>
+          <KpiCardMenu
+            kpiId="exit.reinvestmentRatio"
+            title="Reinvestment Ratio"
+            onInfo={handleEyeClick}
+          />
+        </div>
+        <div className="chart-area">
+          {hasData ? (
+            <div style={{ flex: 1, position: 'relative' }}>
+              <Doughnut data={chartData} options={staticPieOptions} plugins={plugins} />
+            </div>
+          ) : (
+            <div className="exit-empty-state">No reinvestment rate recorded yet</div>
+          )}
+        </div>
       </div>
     );
   };
@@ -692,74 +845,74 @@ const ExitLiquidityMetrics = ({ openPopup }) => {
     return (
       <div className="exit-liquidity">
         <div className="loading-container">
-          <Loader size={48} style={{ color: "#a67c52", animation: "spin 1s linear infinite" }} />
-          <p className="loading-text">Loading industry exit & liquidity data...</p>
+          <Loader size={48} style={{ color: '#a67c52', animation: 'spin 1s linear infinite' }} />
+          <p className="loading-text">Loading exit & liquidity metrics...</p>
         </div>
       </div>
     );
   }
 
-  const currentLabels = getTimeLabels(timeToExitView);
-
   return (
     <div className="exit-liquidity">
-      {/* Summary Stats */}
       <div className="stats-summary">
         <div className="stat-card">
-          <div className="stat-value">{exitData.totalInvestors}</div>
-          <div className="stat-label">Investors</div>
+          <div className="stat-value">{exitData.closedDealsCount}</div>
+          <div className="stat-label">Closed Portfolio Deals</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{exitData.totalExits}</div>
-          <div className="stat-label">Total Exits Reported</div>
+          <div className="stat-value">{exitData.totalExitsCount}</div>
+          <div className="stat-label">Total Exits Recorded</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{exitData.avgExitMultiple.toFixed(1)}x</div>
+          <div className="stat-value">
+            {exitData.avgExitMultiple !== null ? `${exitData.avgExitMultiple.toFixed(1)}x` : '—'}
+          </div>
           <div className="stat-label">Avg Exit Multiple</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{exitData.avgTimeToExit} mo</div>
+          <div className="stat-value">
+            {exitData.avgTimeToExit !== null ? `${exitData.avgTimeToExit} mo` : '—'}
+          </div>
           <div className="stat-label">Avg Time to Exit</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{exitData.avgReinvestmentRate}%</div>
-          <div className="stat-label">Avg Reinvestment Rate</div>
+          <div className="stat-value">
+            {exitData.reinvestmentRate !== null ? `${exitData.reinvestmentRate}%` : '—'}
+          </div>
+          <div className="stat-label">Reinvestment Rate</div>
         </div>
       </div>
 
       <div className="time-view-controls">
         <TimeViewSelector currentView={timeToExitView} onViewChange={setTimeToExitView} />
       </div>
-      
-      <div className="exit-charts-grid">
-        <BarChartWithTitle
-          data={generateBarData(currentLabels, getExitHistoryData(timeToExitView), '# of Exits', 0)}
-          title="Exit / Repayment History"
-          chartTitle={`Industry-wide exits by ${timeToExitView} (${exitData.totalInvestors} investors)`}
-        />
 
-        <LineChartWithTitle
-          data={generateLineData(currentLabels, [{ label: 'Avg Months', values: getTimeToExitData(timeToExitView) }])}
-          title="Avg. Time-to-Exit"
-          chartTitle={`Industry average months from investment to exit (${timeToExitView})`}
-        />
+      {(() => {
+        const builtInExitCards = [
+          isKpiVisible('exit.history') && <ExitHistoryCard key="exit.history" />,
+          isKpiVisible('exit.timeToExit') && <TimeToExitCard key="exit.timeToExit" />,
+          isKpiVisible('exit.exitMultiple') && <ExitMultipleCard key="exit.exitMultiple" />,
+          isKpiVisible('exit.reinvestmentRatio') && <ReinvestmentRatioCard key="exit.reinvestmentRatio" />
+        ].filter(Boolean);
+        const customExitKpis = getCustomKpisForSection('exit-liquidity');
 
-        <BarChartWithTitle
-          data={generateBarData(
-            exitData.exitMultiples.length > 0 ? exitData.exitMultiples.map(e => e.name) : ['No Data'],
-            exitData.exitMultiples.length > 0 ? exitData.exitMultiples.map(e => parseFloat(e.multiple)) : [0],
-            'Multiple (x)', 1
-          )}
-          title="Exit Multiple"
-          chartTitle={`Industry exit multiples distribution (${exitData.totalExits} total exits)`}
-        />
+        if (builtInExitCards.length === 0 && customExitKpis.length === 0) {
+          return (
+            <div className="section-all-hidden-notice">
+              No visible KPIs in Exit & Liquidity Metrics. Use <strong>+ Add KPI</strong> to create a metric or open <strong>Archive</strong> to restore hidden KPIs.
+            </div>
+          );
+        }
 
-        <PieChartWithNumbers
-          title="Reinvestment Ratio"
-          labels={['Reinvested', 'Held']}
-          data={[exitData.reinvestmentRatio.reinvested, exitData.reinvestmentRatio.held]}
-        />
-      </div>
+        return (
+          <div className="exit-charts-grid">
+            {builtInExitCards}
+            {customExitKpis.map((kpi) => (
+              <CustomKpiCard key={kpi.id} kpi={kpi} openPopup={openPopup} />
+            ))}
+          </div>
+        );
+      })()}
     </div>
   );
 };

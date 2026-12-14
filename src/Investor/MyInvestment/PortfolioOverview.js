@@ -1,10 +1,11 @@
 // tabs/PortfolioOverview.js
 import React, { useState, useEffect } from 'react';
-import { Bar, Pie, Doughnut, Line } from 'react-chartjs-2';
-import { FiEye, FiArrowUp, FiArrowDown, FiEdit } from 'react-icons/fi';
-import { db, auth } from '../../firebaseConfig'; 
-import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
-import { 
+import { Bar, Pie, Line } from 'react-chartjs-2';
+import { FiEdit } from 'react-icons/fi';
+import { Loader } from 'lucide-react';
+import KpiCardMenu from './KpiCardMenu';
+import CustomKpiCard from './CustomKpiCard';
+import {
   Chart as ChartJS,
   CategoryScale,
   LinearScale,
@@ -16,6 +17,7 @@ import {
   Tooltip,
   Legend
 } from 'chart.js';
+import { useInvestorPortfolio } from '../../context/InvestorPortfolioContext';
 
 // Import sub-tab components
 import PortfolioComposition from './PortfolioComposition';
@@ -67,6 +69,33 @@ const styles = `
   color: #fff;
 }
 
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 16px;
+}
+
+.loading-text {
+  color: #7d5a50;
+  font-size: 16px;
+}
+
+.empty-chart-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #9c7c54;
+  font-size: 13px;
+  font-style: italic;
+  text-align: center;
+  padding: 16px;
+}
+
 .time-view-controls {
   margin-bottom: 20px;
   display: flex;
@@ -110,18 +139,22 @@ const styles = `
   background-color: #e0e0e0;
 }
 
-.charts-grid-4x4 {
-  display: flex;
-  flex-direction: column;
+.overview-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 20px;
   padding: 0 10px;
 }
 
-.top-row,
-.bottom-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+.section-all-hidden-notice {
+  background: white;
+  border-radius: 10px;
+  border: 1px dashed #d4bca8;
+  padding: 40px 24px;
+  text-align: center;
+  color: #7d5a50;
+  font-size: 14px;
+  margin: 0 10px;
 }
 
 .chart-container {
@@ -218,13 +251,17 @@ const styles = `
   min-height: 240px;
   position: relative;
   margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
 }
 
 .chart-area-ultra-compact {
   flex-grow: 1;
-  min-height: 280px;
+  min-height: 240px;
   position: relative;
   margin-bottom: 5px;
+  display: flex;
+  flex-direction: column;
 }
 
 .chart-summary-compact {
@@ -250,18 +287,6 @@ const styles = `
   gap: 5px;
   font-size: 12px;
   color: #666;
-}
-
-.trend-icon {
-  font-size: 14px;
-}
-
-.trend-icon.up {
-  color: #4CAF50;
-}
-
-.trend-icon.down {
-  color: #f44336;
 }
 
 /* BIG Score Circular Design */
@@ -373,49 +398,6 @@ const styles = `
 }
 
 /* Popup Styles */
-.popup-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10000;
-  padding: 20px;
-}
-
-.popup-container {
-  background: white;
-  border-radius: 12px;
-  padding: 30px;
-  max-width: 90%;
-  max-height: 90%;
-  overflow-y: auto;
-  position: relative;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-}
-
-.popup-close {
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  background: none;
-  border: none;
-  font-size: 20px;
-  color: #666;
-  cursor: pointer;
-  padding: 5px;
-  border-radius: 4px;
-}
-
-.popup-close:hover {
-  background: #f0f0f0;
-  color: #333;
-}
-
 .popup-content {
   width: 100%;
 }
@@ -479,35 +461,32 @@ const styles = `
   font-size: 14px;
 }
 
-.detail-value.positive {
-  color: #4CAF50;
-}
-
 /* Data Input Form Styles */
 .data-input-form {
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  margin-top: 20px;
+  gap: 12px;
+  margin-top: 10px;
+  overflow-y: auto;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
 }
 
 .form-label {
   font-weight: 600;
   color: #5e3f26;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .form-input {
-  padding: 10px 12px;
+  padding: 6px 10px;
   border: 2px solid #e0e0e0;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .form-input:focus {
@@ -518,21 +497,21 @@ const styles = `
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 15px;
+  gap: 10px;
 }
 
 .form-actions {
   display: flex;
   gap: 10px;
   justify-content: flex-end;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 .btn {
-  padding: 10px 20px;
+  padding: 8px 16px;
   border: none;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -555,10 +534,13 @@ const styles = `
   background-color: #e0e0e0;
 }
 
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 /* Responsive Design */
 @media (max-width: 1200px) {
-  .top-row,
-  .bottom-row {
+  .overview-cards-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -570,8 +552,7 @@ const styles = `
 }
 
 @media (max-width: 768px) {
-  .top-row,
-  .bottom-row {
+  .overview-cards-grid {
     grid-template-columns: 1fr;
   }
   
@@ -597,24 +578,25 @@ const styles = `
 }
 `;
 
-// Add styles to document
-const styleSheet = document.createElement('style');
-styleSheet.textContent = styles;
-document.head.appendChild(styleSheet);
+if (typeof document !== 'undefined' && !document.querySelector('#investor-portfolio-overview-styles')) {
+  const styleSheet = document.createElement('style');
+  styleSheet.id = 'investor-portfolio-overview-styles';
+  styleSheet.textContent = styles;
+  document.head.appendChild(styleSheet);
+}
 
 const brownShades = [
   '#5e3f26', '#7d5a36', '#9c7c54', '#b8a082',
   '#3f2a18', '#d4c4b0', '#5D4037', '#3E2723'
 ];
 
-// Static chart options
 const staticBarOptions = {
   responsive: true,
   maintainAspectRatio: false,
   animation: false,
   plugins: { legend: { display: false } },
   scales: {
-    x: { grid: { display: false } },
+    x: { grid: { display: false }, ticks: { font: { size: 10 } } },
     y: { beginAtZero: true, grid: { drawBorder: false } }
   }
 };
@@ -626,7 +608,7 @@ const staticLineOptions = {
   elements: { line: { tension: 0 }, point: { radius: 3, hoverRadius: 5 } },
   plugins: { legend: { display: false } },
   scales: {
-    x: { grid: { display: false } },
+    x: { grid: { display: false }, ticks: { font: { size: 10 } } },
     y: { beginAtZero: true, grid: { drawBorder: false } }
   }
 };
@@ -638,27 +620,41 @@ const staticPieOptions = {
   plugins: { legend: { position: 'bottom' } }
 };
 
-// Helper functions (simplified versions for demo - in production, these would fetch real data)
-const getFinancialYearMonths = () => ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const getQuarterLabels = () => ['Q1', 'Q2', 'Q3', 'Q4'];
+const EmptyChartState = ({ message = 'No data yet' }) => (
+  <div className="empty-chart-state">{message}</div>
+);
 
-// ==================== MAIN PORTFOLIO OVERVIEW COMPONENT ====================
-const PortfolioOverview = ({ openPopup, downloadSectionAsPDF, currentUser }) => {
-  const [activeMainTab, setActiveMainTab] = useState("overview"); // overview, composition, efficiency
+const PortfolioOverview = ({ openPopup }) => {
+  const {
+    loading,
+    overviewMetrics,
+    isKpiVisible,
+    getCustomKpisForSection,
+    setActiveSectionId
+  } = useInvestorPortfolio();
+  const [activeMainTab, setActiveMainTab] = useState('overview');
   const [timeToFundView, setTimeToFundView] = useState('Quarterly');
-  const [fundingFacilitatedData, setFundingFacilitatedData] = useState([15, 18, 22, 20, 25, 28]);
-  const [showFundingInput, setShowFundingInput] = useState(false);
-  const [portfolioData, setPortfolioData] = useState({
-    activeSMEs: { 'Micro': 6, 'Small': 12, 'Medium': 8, 'Large': 3 },
-    averageBIGScore: { averageScore: 74, individualScores: [], totalSMEs: 29 },
-    fundingReadyPercentage: { fundingReadyPercentage: 65, fundingReadyCount: 19, totalCount: 29, fundingReadySMEs: [] },
-    portfolioValue: { currentValue: 187, quarterlyData: [45, 42, 48, 52], monthlyData: [15, 18, 22, 20, 25, 28], yearlyData: [187], yearlyLabels: ['2024'], financialYearStartMonth: 6, totalDeals: 12, totalInvestment: 187000000 },
-    timeToFund: { averageDays: 35, timeToFundData: [38, 36, 34, 32], monthlyTimeToFundData: [40, 38, 37, 36, 35, 34], yearlyTimeToFundData: [35], yearlyTimeToFundLabels: ['2024'], totalSMEs: 29, allProcessingTimes: [], financialYearStartMonth: 6 },
-    loading: false,
-    usingFallback: true
-  });
 
-  // Data generation functions
+  useEffect(() => {
+    setActiveSectionId(activeMainTab);
+  }, [activeMainTab, setActiveSectionId]);
+
+  // Optional manual override for Funding Facilitated; defaults to live monthly closed-deal amounts
+  const [customFacilitatedData, setCustomFacilitatedData] = useState(null);
+  const [showFundingInput, setShowFundingInput] = useState(false);
+
+  const monthLabels = overviewMetrics?.monthLabels || [
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'
+  ];
+  const quarterLabels = overviewMetrics?.quarterLabels || ['Q1', 'Q2', 'Q3', 'Q4'];
+
+  const liveMonthlyFacilitated = overviewMetrics?.portfolioValue?.monthlyData || Array(12).fill(0);
+  const activeFacilitatedData = customFacilitatedData || liveMonthlyFacilitated;
+
+  useEffect(() => {
+    setCustomFacilitatedData(null);
+  }, [overviewMetrics]);
+
   const generateBarData = (labels, data, label, colorIndex) => ({
     labels,
     datasets: [{
@@ -670,20 +666,19 @@ const PortfolioOverview = ({ openPopup, downloadSectionAsPDF, currentUser }) => 
     }]
   });
 
-  const getTimeData = (view, dataObject) => {
-    return dataObject[view] || dataObject.Quarterly;
-  };
-
-  const getTimeLabels = (view) => {
-    switch (view) {
-      case 'Monthly': return getFinancialYearMonths();
-      case 'Quarterly': return getQuarterLabels();
-      case 'Yearly': return portfolioData.portfolioValue.yearlyLabels;
-      default: return getQuarterLabels();
+  const getSeriesForView = (view, seriesObj, fallbackYearlyLabels = []) => {
+    if (view === 'Monthly') {
+      return { labels: monthLabels, values: seriesObj?.monthlyData || [] };
     }
+    if (view === 'Yearly') {
+      return {
+        labels: seriesObj?.yearlyLabels?.length ? seriesObj.yearlyLabels : fallbackYearlyLabels,
+        values: seriesObj?.yearlyData || []
+      };
+    }
+    return { labels: quarterLabels, values: seriesObj?.quarterlyData || [] };
   };
 
-  // Time View Selector Component
   const TimeViewSelector = ({ currentView, onViewChange, views = ['Monthly', 'Quarterly', 'Yearly'] }) => (
     <div className="time-view-selector">
       <span className="time-view-label">View:</span>
@@ -699,35 +694,43 @@ const PortfolioOverview = ({ openPopup, downloadSectionAsPDF, currentUser }) => 
     </div>
   );
 
-  // Portfolio Value Chart
-  const portfolioValueData = {
-    Monthly: portfolioData.portfolioValue.monthlyData,
-    Quarterly: portfolioData.portfolioValue.quarterlyData,
-    Yearly: portfolioData.portfolioValue.yearlyData
-  };
+  // 1. Portfolio Value Bar Chart
+  const PortfolioValueChart = () => {
+    const pv = overviewMetrics?.portfolioValue;
+    const hasDeals = (pv?.totalDeals || 0) > 0 && (pv?.totalInvestmentZar || 0) > 0;
+    const { labels, values } = getSeriesForView(timeToFundView, pv);
+    const data = generateBarData(labels, values, 'Portfolio Value (R millions)', 0);
 
-  const timeToFundData = {
-    Monthly: portfolioData.timeToFund.monthlyTimeToFundData,
-    Quarterly: portfolioData.timeToFund.timeToFundData,
-    Yearly: portfolioData.timeToFund.yearlyTimeToFundData
-  };
-
-  // BarChart Component
-  const BarChartWithTitle = ({ data, title, chartTitle }) => {
     const handleEyeClick = () => {
       openPopup(
         <div className="popup-content">
-          <h3>{title}</h3>
-          <div className="popup-description">Detailed breakdown of {title.toLowerCase()}</div>
-          <div className="popup-chart"><Bar data={data} options={staticBarOptions} /></div>
-          <div className="popup-details">
-            {data.labels.map((label, index) => (
-              <div key={label} className="detail-item">
-                <span className="detail-label">{label}:</span>
-                <span className="detail-value">R {data.datasets[0].data[index]} million</span>
-              </div>
-            ))}
+          <h3>Your Successful Deals Portfolio Value</h3>
+          <div className="popup-description">
+            Approved investment values from your closed deals ({timeToFundView.toLowerCase()} view)
           </div>
+          {hasDeals && labels.length > 0 ? (
+            <>
+              <div className="popup-chart"><Bar data={data} options={staticBarOptions} /></div>
+              <div className="popup-details">
+                {labels.map((label, index) => (
+                  <div key={label} className="detail-item">
+                    <span className="detail-label">{label}:</span>
+                    <span className="detail-value">R {values[index] ?? 0} million</span>
+                  </div>
+                ))}
+                <div className="detail-item">
+                  <span className="detail-label">Total Closed Deals:</span>
+                  <span className="detail-value">{pv.totalDeals}</span>
+                </div>
+                <div className="detail-item">
+                  <span className="detail-label">Total Portfolio Value:</span>
+                  <span className="detail-value">R {pv.totalInvestmentZar.toLocaleString()}</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <EmptyChartState message="No closed deals with approved investment amounts yet" />
+          )}
         </div>
       );
     };
@@ -735,42 +738,75 @@ const PortfolioOverview = ({ openPopup, downloadSectionAsPDF, currentUser }) => 
     return (
       <div className="chart-container">
         <div className="chart-header">
-          <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <h3 className="chart-title">Your Successful Deals Portfolio Value</h3>
+          <KpiCardMenu
+            kpiId="overview.portfolioValue"
+            title="Your Successful Deals Portfolio Value"
+            onInfo={handleEyeClick}
+          />
         </div>
-        <div className="chart-title-fixed">{chartTitle}</div>
-        <div className="chart-area"><Bar data={data} options={staticBarOptions} /></div>
+        <div className="chart-title-fixed">
+          Investment values from successful deals ({timeToFundView.toLowerCase()} view in R millions)
+        </div>
+        <div className="chart-area">
+          {hasDeals && labels.length > 0 ? (
+            <div style={{ flex: 1, position: 'relative' }}>
+              <Bar data={data} options={staticBarOptions} />
+            </div>
+          ) : (
+            <EmptyChartState message="No closed deal values recorded yet" />
+          )}
+        </div>
       </div>
     );
   };
 
-  // Active SMEs Pie Chart
-  const ActiveSMEsPieChart = ({ title }) => {
-    const { activeSMEs, loading } = portfolioData;
+  // 2. Active SMEs Pie Chart
+  const ActiveSMEsPieChart = ({ title, kpiId }) => {
+    const counts = overviewMetrics?.activeSMEs || { Micro: 0, Small: 0, Medium: 0, Large: 0, Unspecified: 0 };
+    const totalSMEs = overviewMetrics?.totalUniqueSMEs || 0;
+
+    const entries = [
+      ['Micro', counts.Micro],
+      ['Small', counts.Small],
+      ['Medium', counts.Medium],
+      ['Large', counts.Large],
+      ...(counts.Unspecified > 0 ? [['Unspecified', counts.Unspecified]] : [])
+    ].filter(([, count]) => count > 0);
+
     const data = {
-      labels: ['Micro', 'Small', 'Medium', 'Large'],
+      labels: entries.map(([label]) => label),
       datasets: [{
-        data: [activeSMEs.Micro, activeSMEs.Small, activeSMEs.Medium, activeSMEs.Large],
-        backgroundColor: [brownShades[0], brownShades[1], brownShades[2], brownShades[3]],
-        borderWidth: 2, borderColor: '#fff', hoverOffset: 0
+        data: entries.map(([, count]) => count),
+        backgroundColor: entries.map((_, idx) => brownShades[idx % brownShades.length]),
+        borderWidth: 2,
+        borderColor: '#fff',
+        hoverOffset: 0
       }]
     };
-
-    const totalSMEs = activeSMEs.Micro + activeSMEs.Small + activeSMEs.Medium + activeSMEs.Large;
 
     const handleEyeClick = () => {
       openPopup(
         <div className="popup-content">
           <h3>Your Successful Deals Portfolio</h3>
-          <div className="popup-description">Distribution of SMEs from your successful investment deals by business size</div>
-          <div className="popup-chart"><Pie data={data} options={staticPieOptions} /></div>
-          <div className="popup-details">
-            <div className="detail-item"><span className="detail-label">Micro Enterprises:</span><span className="detail-value">{activeSMEs.Micro} SMEs</span></div>
-            <div className="detail-item"><span className="detail-label">Small Enterprises:</span><span className="detail-value">{activeSMEs.Small} SMEs</span></div>
-            <div className="detail-item"><span className="detail-label">Medium Enterprises:</span><span className="detail-value">{activeSMEs.Medium} SMEs</span></div>
-            <div className="detail-item"><span className="detail-label">Large Enterprises:</span><span className="detail-value">{activeSMEs.Large} SMEs</span></div>
-            <div className="detail-item"><span className="detail-label">Total SMEs:</span><span className="detail-value">{totalSMEs}</span></div>
-          </div>
+          <div className="popup-description">Distribution of SMEs from your closed investment deals by business size</div>
+          {totalSMEs > 0 && entries.length > 0 ? (
+            <>
+              <div className="popup-chart"><Pie data={data} options={staticPieOptions} /></div>
+              <div className="popup-details">
+                <div className="detail-item"><span className="detail-label">Micro Enterprises:</span><span className="detail-value">{counts.Micro} SMEs</span></div>
+                <div className="detail-item"><span className="detail-label">Small Enterprises:</span><span className="detail-value">{counts.Small} SMEs</span></div>
+                <div className="detail-item"><span className="detail-label">Medium Enterprises:</span><span className="detail-value">{counts.Medium} SMEs</span></div>
+                <div className="detail-item"><span className="detail-label">Large Enterprises:</span><span className="detail-value">{counts.Large} SMEs</span></div>
+                {counts.Unspecified > 0 && (
+                  <div className="detail-item"><span className="detail-label">Unspecified Size:</span><span className="detail-value">{counts.Unspecified} SMEs</span></div>
+                )}
+                <div className="detail-item"><span className="detail-label">Total SMEs:</span><span className="detail-value">{totalSMEs}</span></div>
+              </div>
+            </>
+          ) : (
+            <EmptyChartState message="No closed deals in your portfolio yet" />
+          )}
         </div>
       );
     };
@@ -779,25 +815,47 @@ const PortfolioOverview = ({ openPopup, downloadSectionAsPDF, currentUser }) => 
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
-        <div className="chart-area"><Pie data={data} options={staticPieOptions} /></div>
+        <div className="chart-area">
+          {totalSMEs > 0 && entries.length > 0 ? (
+            <div style={{ flex: 1, position: 'relative' }}>
+              <Pie data={data} options={staticPieOptions} />
+            </div>
+          ) : (
+            <EmptyChartState message="No closed deals yet" />
+          )}
+        </div>
       </div>
     );
   };
 
-  // BIG Score Circular Component
-  const BIGScoreInfographic = ({ value, target, title }) => {
+  // 3. BIG Score Circular Component
+  const BIGScoreInfographic = ({ target, title, kpiId }) => {
+    const bigInfo = overviewMetrics?.averageBIGScore;
+    const value = bigInfo?.averageScore;
+    const hasScore = value !== null && value !== undefined && (bigInfo?.totalSMEs || 0) > 0;
+
     const handleEyeClick = () => {
       openPopup(
         <div className="popup-content">
           <h3>BIG Score - Successful Deals</h3>
-          <div className="popup-description">Average BIG Score across SMEs from your successful investment deals</div>
-          <div className="popup-details">
-            <div className="detail-item"><span className="detail-label">Current BIG Score:</span><span className="detail-value">{value}%</span></div>
-            <div className="detail-item"><span className="detail-label">Target:</span><span className="detail-value">{target}%</span></div>
-            <div className="detail-item"><span className="detail-label">Total SMEs Analyzed:</span><span className="detail-value">{portfolioData.averageBIGScore.totalSMEs}</span></div>
-          </div>
+          <div className="popup-description">Average BIG Score across SMEs from your closed investment deals</div>
+          {hasScore ? (
+            <div className="popup-details">
+              <div className="detail-item"><span className="detail-label">Current BIG Score:</span><span className="detail-value">{value}%</span></div>
+              <div className="detail-item"><span className="detail-label">Target:</span><span className="detail-value">{target}%</span></div>
+              <div className="detail-item"><span className="detail-label">Total SMEs Evaluated:</span><span className="detail-value">{bigInfo.totalSMEs}</span></div>
+              {bigInfo.individualScores.map((s) => (
+                <div key={s.smeId} className="detail-item">
+                  <span className="detail-label">{s.companyName}:</span>
+                  <span className="detail-value">{s.score}%</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyChartState message="No BIG Score evaluations available for closed deals yet" />
+          )}
         </div>
       );
     };
@@ -806,37 +864,69 @@ const PortfolioOverview = ({ openPopup, downloadSectionAsPDF, currentUser }) => 
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
-        <div className="big-score-circular">
-          <div className="circular-progress">
-            <svg width="140" height="140" viewBox="0 0 140 140">
-              <circle cx="70" cy="70" r="60" stroke="#e0e0e0" strokeWidth="8" fill="none" />
-              <circle cx="70" cy="70" r="60" stroke="#7d5a36" strokeWidth="8" fill="none" strokeLinecap="round" strokeDasharray="377" strokeDashoffset={377 - (377 * value) / 100} transform="rotate(-90 70 70)" />
-            </svg>
-            <div className="circular-content">
-              <div className="big-score-value-circular">{value}%</div>
-              <div className="big-score-label-circular">BIG Score</div>
+        {hasScore ? (
+          <div className="big-score-circular">
+            <div className="circular-progress">
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="60" stroke="#e0e0e0" strokeWidth="8" fill="none" />
+                <circle
+                  cx="70"
+                  cy="70"
+                  r="60"
+                  stroke="#7d5a36"
+                  strokeWidth="8"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeDasharray="377"
+                  strokeDashoffset={377 - (377 * value) / 100}
+                  transform="rotate(-90 70 70)"
+                />
+              </svg>
+              <div className="circular-content">
+                <div className="big-score-value-circular">{value}%</div>
+                <div className="big-score-label-circular">BIG Score</div>
+              </div>
             </div>
+            <div className="circular-target">Target: {target}%</div>
           </div>
-          <div className="circular-target">Target: {target}%</div>
-        </div>
+        ) : (
+          <EmptyChartState message="No BIG Score data yet" />
+        )}
       </div>
     );
   };
 
-  // Funding Ready Circular Component
-  const FundingReadyCircular = ({ value, target, title }) => {
+  // 4. Funding Ready Circular Component
+  const FundingReadyCircular = ({ target, title, kpiId }) => {
+    const fr = overviewMetrics?.fundingReady;
+    const value = fr?.percentage;
+    const hasData = value !== null && value !== undefined && (fr?.totalScored || 0) > 0;
+
     const handleEyeClick = () => {
       openPopup(
         <div className="popup-content">
           <h3>Funding Ready - Successful Deals</h3>
-          <div className="popup-description">Percentage of SMEs in your portfolio with BIG Score ≥ 80%</div>
-          <div className="popup-details">
-            <div className="detail-item"><span className="detail-label">Funding Ready:</span><span className="detail-value">{value}%</span></div>
-            <div className="detail-item"><span className="detail-label">Target:</span><span className="detail-value">{target}%</span></div>
-            <div className="detail-item"><span className="detail-label">Funding Ready SMEs:</span><span className="detail-value">{portfolioData.fundingReadyPercentage.fundingReadyCount} out of {portfolioData.fundingReadyPercentage.totalCount}</span></div>
-          </div>
+          <div className="popup-description">Percentage of evaluated SMEs in your closed deals with BIG Score ≥ 80%</div>
+          {hasData ? (
+            <div className="popup-details">
+              <div className="detail-item"><span className="detail-label">Funding Ready:</span><span className="detail-value">{value}%</span></div>
+              <div className="detail-item"><span className="detail-label">Target:</span><span className="detail-value">{target}%</span></div>
+              <div className="detail-item">
+                <span className="detail-label">Funding Ready SMEs:</span>
+                <span className="detail-value">{fr.readyCount} out of {fr.totalScored}</span>
+              </div>
+              {fr.fundingReadySMEs.map((s) => (
+                <div key={s.smeId} className="detail-item">
+                  <span className="detail-label">{s.companyName}:</span>
+                  <span className="detail-value">{s.score}%</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyChartState message="No evaluated SMEs in closed deals yet" />
+          )}
         </div>
       );
     };
@@ -845,33 +935,177 @@ const PortfolioOverview = ({ openPopup, downloadSectionAsPDF, currentUser }) => 
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
-        <div className="funding-ready-circular">
-          <div className="circular-progress">
-            <svg width="140" height="140" viewBox="0 0 140 140">
-              <circle cx="70" cy="70" r="60" stroke="#e0e0e0" strokeWidth="8" fill="none" />
-              <circle cx="70" cy="70" r="60" stroke="#7d5a36" strokeWidth="8" fill="none" strokeLinecap="round" strokeDasharray="377" strokeDashoffset={377 - (377 * value) / 100} transform="rotate(-90 70 70)" />
-            </svg>
-            <div className="circular-content">
-              <div className="funding-ready-value-circular">{value}%</div>
-              <div className="funding-ready-label-circular">Funding Ready</div>
+        {hasData ? (
+          <div className="funding-ready-circular">
+            <div className="circular-progress">
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="60" stroke="#e0e0e0" strokeWidth="8" fill="none" />
+                <circle
+                  cx="70"
+                  cy="70"
+                  r="60"
+                  stroke="#7d5a36"
+                  strokeWidth="8"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeDasharray="377"
+                  strokeDashoffset={377 - (377 * value) / 100}
+                  transform="rotate(-90 70 70)"
+                />
+              </svg>
+              <div className="circular-content">
+                <div className="funding-ready-value-circular">{value}%</div>
+                <div className="funding-ready-label-circular">Funding Ready</div>
+              </div>
             </div>
+            <div className="circular-target">Target: {target}%</div>
           </div>
-          <div className="circular-target">Target: {target}%</div>
-        </div>
+        ) : (
+          <EmptyChartState message="No funding readiness data yet" />
+        )}
       </div>
     );
   };
 
-  // Time to Fund Chart
-  const TimeToFundChart = ({ value, target, data, title }) => {
-    const labels = getTimeLabels(timeToFundView);
+  // 5. Funding Facilitated Chart
+  const FundingFacilitatedChart = ({ title, kpiId }) => {
+    const [tempData, setTempData] = useState([...activeFacilitatedData]);
+    const totalFacilitated = activeFacilitatedData.reduce((sum, v) => sum + (v || 0), 0);
+    const hasData = totalFacilitated > 0 || customFacilitatedData !== null;
+
+    const handleEditClick = () => {
+      setTempData([...activeFacilitatedData]);
+      setShowFundingInput(true);
+    };
+    const handleSaveData = () => {
+      setCustomFacilitatedData([...tempData]);
+      setShowFundingInput(false);
+    };
+    const handleCancelEdit = () => {
+      setShowFundingInput(false);
+      setTempData([...activeFacilitatedData]);
+    };
+    const handleInputChange = (index, value) => {
+      const next = [...tempData];
+      next[index] = parseFloat(value) || 0;
+      setTempData(next);
+    };
+
+    const chartData = generateBarData(monthLabels, activeFacilitatedData, 'Funding (R millions)', 2);
+
+    const handleEyeClick = () => {
+      openPopup(
+        <div className="popup-content">
+          <h3>{title}</h3>
+          <div className="popup-description">Monthly funding facilitated from your closed deals across the financial year</div>
+          {hasData ? (
+            <>
+              <div className="popup-chart"><Bar data={chartData} options={staticBarOptions} /></div>
+              <div className="popup-details">
+                {monthLabels.map((month, index) => (
+                  <div key={month} className="detail-item">
+                    <span className="detail-label">{month}:</span>
+                    <span className="detail-value">R {activeFacilitatedData[index] ?? 0} million</span>
+                  </div>
+                ))}
+                <div className="detail-item">
+                  <span className="detail-label">Total Facilitated:</span>
+                  <span className="detail-value">R {totalFacilitated.toFixed(2)} million</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <EmptyChartState message="No monthly funding facilitated recorded yet" />
+          )}
+        </div>
+      );
+    };
+
+    return (
+      <div className="chart-container">
+        <div className="chart-header">
+          <h3 className="chart-title">{title}</h3>
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <button className="edit-icon-btn" onClick={handleEditClick} title="Adjust monthly figures"><FiEdit /></button>
+            <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
+          </div>
+        </div>
+        {showFundingInput ? (
+          <div className="data-input-form">
+            <div className="form-row">
+              {monthLabels.map((month, index) => (
+                <div key={month} className="form-group">
+                  <label className="form-label">{month}</label>
+                  <input
+                    type="number"
+                    className="form-input"
+                    value={tempData[index] ?? 0}
+                    onChange={(e) => handleInputChange(index, e.target.value)}
+                    step="0.1"
+                    min="0"
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="form-actions">
+              <button className="btn btn-secondary" onClick={handleCancelEdit}>Cancel</button>
+              <button className="btn btn-primary" onClick={handleSaveData}>Save Data</button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="chart-title-fixed">Monthly funding from successful deals (R millions)</div>
+            <div className="chart-area">
+              {hasData ? (
+                <div style={{ flex: 1, position: 'relative' }}>
+                  <Bar data={chartData} options={staticBarOptions} />
+                </div>
+              ) : (
+                <EmptyChartState message="No facilitated funding recorded yet" />
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    );
+  };
+
+  // 6. Time to Fund Chart
+  const TimeToFundChart = ({ target, title, kpiId }) => {
+    const ttf = overviewMetrics?.timeToFund;
+    const avgDays = ttf?.averageDays;
+    const hasData = avgDays !== null && avgDays !== undefined && (ttf?.totalMeasured || 0) > 0;
+    const { labels, values } = getSeriesForView(timeToFundView, ttf);
+
     const chartData = {
-      labels: labels,
+      labels,
       datasets: [
-        { label: 'Days to Fund', data: data, borderColor: brownShades[0], backgroundColor: brownShades[0] + '20', borderWidth: 3, fill: true, tension: 0.4, pointBackgroundColor: brownShades[0], pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 4 },
-        { label: 'Target (<30 days)', data: Array(data.length).fill(target), borderColor: '#4CAF50', backgroundColor: 'transparent', borderWidth: 2, borderDash: [5, 5], fill: false, pointRadius: 0, tension: 0 }
+        {
+          label: 'Days to Fund',
+          data: values,
+          borderColor: brownShades[0],
+          backgroundColor: brownShades[0] + '20',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: brownShades[0],
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointRadius: 4
+        },
+        {
+          label: `Target (<${target} days)`,
+          data: Array(labels.length).fill(target),
+          borderColor: '#4CAF50',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          borderDash: [5, 5],
+          fill: false,
+          pointRadius: 0,
+          tension: 0
+        }
       ]
     };
 
@@ -887,13 +1121,19 @@ const PortfolioOverview = ({ openPopup, downloadSectionAsPDF, currentUser }) => 
       openPopup(
         <div className="popup-content">
           <h3>Time to Fund - Successful Deals</h3>
-          <div className="popup-description">Average funding time from application to approval</div>
-          <div className="popup-chart"><Line data={chartData} options={options} /></div>
-          <div className="popup-details">
-            <div className="detail-item"><span className="detail-label">Current Average:</span><span className="detail-value">{value} days</span></div>
-            <div className="detail-item"><span className="detail-label">Target:</span><span className="detail-value">{target} days</span></div>
-            <div className="detail-item"><span className="detail-label">SMEs Analyzed:</span><span className="detail-value">{portfolioData.timeToFund.totalSMEs}</span></div>
-          </div>
+          <div className="popup-description">Average days from application submission to deal approval/closing</div>
+          {hasData && labels.length > 0 ? (
+            <>
+              <div className="popup-chart"><Line data={chartData} options={options} /></div>
+              <div className="popup-details">
+                <div className="detail-item"><span className="detail-label">Current Average:</span><span className="detail-value">{avgDays} days</span></div>
+                <div className="detail-item"><span className="detail-label">Target:</span><span className="detail-value">{target} days</span></div>
+                <div className="detail-item"><span className="detail-label">Deals Measured:</span><span className="detail-value">{ttf.totalMeasured}</span></div>
+              </div>
+            </>
+          ) : (
+            <EmptyChartState message="Not enough timestamped closed deals to compute time-to-fund yet" />
+          )}
         </div>
       );
     };
@@ -902,101 +1142,67 @@ const PortfolioOverview = ({ openPopup, downloadSectionAsPDF, currentUser }) => 
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
-        <div className="chart-area-ultra-compact"><Line data={chartData} options={options} /></div>
-        <div className="time-to-fund-legend">
-          <div className="legend-item"><div className="legend-color days-to-fund"></div><span>Days to Fund</span></div>
-          <div className="legend-item"><div className="legend-color target-line"></div><span>Target Line</span></div>
-        </div>
-        <div className="chart-summary-compact">
-          <div className="current-value">Current: {value} days</div>
-          <div className="target-value">Target: {target} days</div>
-        </div>
-      </div>
-    );
-  };
-
-  // Funding Facilitated Chart
-  const FundingFacilitatedChart = ({ title }) => {
-    const [tempData, setTempData] = useState([...fundingFacilitatedData]);
-    const financialYearMonths = getFinancialYearMonths();
-
-    const handleEditClick = () => { setShowFundingInput(true); setTempData([...fundingFacilitatedData]); };
-    const handleSaveData = () => { setFundingFacilitatedData([...tempData]); setShowFundingInput(false); };
-    const handleCancelEdit = () => { setShowFundingInput(false); setTempData([...fundingFacilitatedData]); };
-    const handleInputChange = (index, value) => { const newData = [...tempData]; newData[index] = parseFloat(value) || 0; setTempData(newData); };
-
-    const chartData = generateBarData(financialYearMonths, fundingFacilitatedData, 'Funding (R millions)', 2);
-
-    const handleEyeClick = () => {
-      const totalFacilitated = fundingFacilitatedData.reduce((sum, value) => sum + value, 0);
-      openPopup(
-        <div className="popup-content">
-          <h3>{title}</h3>
-          <div className="popup-description">Monthly funding facilitated from your successful deals</div>
-          <div className="popup-chart"><Bar data={chartData} options={staticBarOptions} /></div>
-          <div className="popup-details">
-            {financialYearMonths.map((month, index) => (
-              <div key={month} className="detail-item"><span className="detail-label">{month}:</span><span className="detail-value">R {fundingFacilitatedData[index]} million</span></div>
-            ))}
-            <div className="detail-item"><span className="detail-label">Total Facilitated:</span><span className="detail-value">R {totalFacilitated.toFixed(1)} million</span></div>
-          </div>
-        </div>
-      );
-    };
-
-    return (
-      <div className="chart-container">
-        <div className="chart-header">
-          <h3 className="chart-title">{title}</h3>
-          <div>
-            <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
-            <button className="edit-icon-btn" onClick={handleEditClick}><FiEdit /></button>
-          </div>
-        </div>
-        {showFundingInput ? (
-          <div className="data-input-form">
-            <div className="form-row">
-              {financialYearMonths.map((month, index) => (
-                <div key={month} className="form-group">
-                  <label className="form-label">{month}</label>
-                  <input type="number" className="form-input" value={tempData[index]} onChange={(e) => handleInputChange(index, e.target.value)} step="0.1" min="0" />
-                </div>
-              ))}
-            </div>
-            <div className="form-actions">
-              <button className="btn btn-secondary" onClick={handleCancelEdit}>Cancel</button>
-              <button className="btn btn-primary" onClick={handleSaveData}>Save Data</button>
-            </div>
-          </div>
-        ) : (
+        {hasData && labels.length > 0 ? (
           <>
-            <div className="chart-title-fixed">Monthly funding from successful deals (R millions)</div>
-            <div className="chart-area"><Bar data={chartData} options={staticBarOptions} /></div>
+            <div className="chart-area-ultra-compact">
+              <div style={{ flex: 1, position: 'relative' }}>
+                <Line data={chartData} options={options} />
+              </div>
+            </div>
+            <div className="time-to-fund-legend">
+              <div className="legend-item"><div className="legend-color days-to-fund"></div><span>Days to Fund</span></div>
+              <div className="legend-item"><div className="legend-color target-line"></div><span>Target Line</span></div>
+            </div>
+            <div className="chart-summary-compact">
+              <div className="current-value">Current: {avgDays} days</div>
+              <div className="target-value">Target: {target} days</div>
+            </div>
           </>
+        ) : (
+          <EmptyChartState message="Not enough timestamped deals yet" />
         )}
       </div>
     );
   };
 
-  // Follow-on Funding Chart
-  const FollowOnFundingChart = ({ value, target, data, title }) => {
+  // 7. Follow-on Funding Chart
+  const FollowOnFundingChart = ({ target, title, kpiId }) => {
+    const fo = overviewMetrics?.followOn;
+    const value = fo?.currentRate;
+    const hasData = value !== null && value !== undefined && (fo?.totalSMEs || 0) > 0;
+    const qValues = fo?.quarterlyData || [0, 0, 0, 0];
+
     const chartData = {
-      labels: data.map((_, index) => `Q${index + 1}`),
-      datasets: [{ label: 'Follow-on Rate', data: data, backgroundColor: brownShades.map(color => color + '80'), borderColor: brownShades[2], borderWidth: 2, hoverBackgroundColor: brownShades.map(color => color + '80') }]
+      labels: quarterLabels,
+      datasets: [{
+        label: 'Follow-on Rate (%)',
+        data: qValues,
+        backgroundColor: brownShades.slice(0, 4).map(color => color + '80'),
+        borderColor: brownShades[2],
+        borderWidth: 2,
+        hoverBackgroundColor: brownShades.slice(0, 4).map(color => color + '80')
+      }]
     };
 
     const handleEyeClick = () => {
       openPopup(
         <div className="popup-content">
           <h3>{title}</h3>
-          <div className="popup-description">Follow-on funding rates from your successful deals portfolio</div>
-          <div className="popup-chart"><Bar data={chartData} options={staticBarOptions} /></div>
-          <div className="popup-details">
-            <div className="detail-item"><span className="detail-label">Current Quarter:</span><span className="detail-value">{value}%</span></div>
-            <div className="detail-item"><span className="detail-label">Quarterly Avg:</span><span className="detail-value">24.5%</span></div>
-          </div>
+          <div className="popup-description">Percentage of closed-deal SMEs receiving follow-on funding rounds</div>
+          {hasData ? (
+            <>
+              <div className="popup-chart"><Bar data={chartData} options={staticBarOptions} /></div>
+              <div className="popup-details">
+                <div className="detail-item"><span className="detail-label">Portfolio Follow-on Rate:</span><span className="detail-value">{value}%</span></div>
+                <div className="detail-item"><span className="detail-label">SMEs with Follow-on Deals:</span><span className="detail-value">{fo.followOnSmeCount} of {fo.totalSMEs}</span></div>
+                <div className="detail-item"><span className="detail-label">Target:</span><span className="detail-value">{target}%</span></div>
+              </div>
+            </>
+          ) : (
+            <EmptyChartState message="No closed deals to measure follow-on funding yet" />
+          )}
         </div>
       );
     };
@@ -1005,24 +1211,61 @@ const PortfolioOverview = ({ openPopup, downloadSectionAsPDF, currentUser }) => 
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
-        <div className="chart-area-ultra-compact"><Bar data={chartData} options={staticBarOptions} /></div>
-        <div className="chart-summary-compact">
-          <div className="current-value">Current: {value}%</div>
-          <div className="target-value">Target: {target}%</div>
-        </div>
+        {hasData ? (
+          <>
+            <div className="chart-area-ultra-compact">
+              <div style={{ flex: 1, position: 'relative' }}>
+                <Bar data={chartData} options={staticBarOptions} />
+              </div>
+            </div>
+            <div className="chart-summary-compact">
+              <div className="current-value">Current: {value}%</div>
+              <div className="target-value">Target: {target}%</div>
+            </div>
+          </>
+        ) : (
+          <EmptyChartState message="No closed deals yet" />
+        )}
       </div>
     );
   };
 
-  // Exit Repayment Chart
-  const ExitRepaymentChart = ({ value, target, data, title }) => {
+  // 8. Exit / Repayment Ratio Chart
+  const ExitRepaymentChart = ({ target, title, kpiId }) => {
+    const er = overviewMetrics?.exitRepayment;
+    const value = er?.currentRate;
+    const hasData = value !== null && value !== undefined && (er?.totalDeals || 0) > 0;
+    const qValues = er?.quarterlyData || [0, 0, 0, 0];
+
     const chartData = {
-      labels: data.map((_, index) => `Q${index + 1}`),
+      labels: quarterLabels,
       datasets: [
-        { label: 'Exit/Repayment Ratio', data: data, borderColor: brownShades[5], backgroundColor: brownShades[5] + '20', borderWidth: 3, fill: true, tension: 0, pointBackgroundColor: brownShades[5], pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 4 },
-        { label: 'Target (>15%)', data: Array(data.length).fill(target), borderColor: '#4CAF50', backgroundColor: 'transparent', borderWidth: 2, borderDash: [5, 5], fill: false, pointRadius: 0, tension: 0 }
+        {
+          label: 'Exit/Repayment Ratio',
+          data: qValues,
+          borderColor: brownShades[5],
+          backgroundColor: brownShades[5] + '20',
+          borderWidth: 3,
+          fill: true,
+          tension: 0,
+          pointBackgroundColor: brownShades[5],
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointRadius: 4
+        },
+        {
+          label: `Target (>${target}%)`,
+          data: Array(quarterLabels.length).fill(target),
+          borderColor: '#4CAF50',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          borderDash: [5, 5],
+          fill: false,
+          pointRadius: 0,
+          tension: 0
+        }
       ]
     };
 
@@ -1038,12 +1281,19 @@ const PortfolioOverview = ({ openPopup, downloadSectionAsPDF, currentUser }) => 
       openPopup(
         <div className="popup-content">
           <h3>{title}</h3>
-          <div className="popup-description">Exit and repayment performance from your portfolio</div>
-          <div className="popup-chart"><Line data={chartData} options={options} /></div>
-          <div className="popup-details">
-            <div className="detail-item"><span className="detail-label">Current Ratio:</span><span className="detail-value">{value}%</span></div>
-            <div className="detail-item"><span className="detail-label">Target:</span><span className="detail-value">{target}%</span></div>
-          </div>
+          <div className="popup-description">Percentage of closed deals that have exited or completed repayment</div>
+          {hasData ? (
+            <>
+              <div className="popup-chart"><Line data={chartData} options={options} /></div>
+              <div className="popup-details">
+                <div className="detail-item"><span className="detail-label">Current Ratio:</span><span className="detail-value">{value}%</span></div>
+                <div className="detail-item"><span className="detail-label">Exited / Repaid Deals:</span><span className="detail-value">{er.exitedDealCount} of {er.totalDeals}</span></div>
+                <div className="detail-item"><span className="detail-label">Target:</span><span className="detail-value">{target}%</span></div>
+              </div>
+            </>
+          ) : (
+            <EmptyChartState message="No closed deals to measure exits or repayments yet" />
+          )}
         </div>
       );
     };
@@ -1052,13 +1302,23 @@ const PortfolioOverview = ({ openPopup, downloadSectionAsPDF, currentUser }) => 
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
-        <div className="chart-area-ultra-compact"><Line data={chartData} options={options} /></div>
-        <div className="chart-summary-compact">
-          <div className="current-value">Current: {value}%</div>
-          <div className="target-value">Target: {target}%</div>
-        </div>
+        {hasData ? (
+          <>
+            <div className="chart-area-ultra-compact">
+              <div style={{ flex: 1, position: 'relative' }}>
+                <Line data={chartData} options={options} />
+              </div>
+            </div>
+            <div className="chart-summary-compact">
+              <div className="current-value">Current: {value}%</div>
+              <div className="target-value">Target: {target}%</div>
+            </div>
+          </>
+        ) : (
+          <EmptyChartState message="No closed deals yet" />
+        )}
       </div>
     );
   };
@@ -1067,62 +1327,92 @@ const PortfolioOverview = ({ openPopup, downloadSectionAsPDF, currentUser }) => 
     <div className="portfolio-overview">
       {/* Main Tabs - Overview (charts), Composition, Efficiency */}
       <div className="main-tabs-container">
-        <button className={`main-tab-btn ${activeMainTab === "overview" ? "active" : ""}`} onClick={() => setActiveMainTab("overview")}>
+        <button
+          className={`main-tab-btn ${activeMainTab === 'overview' ? 'active' : ''}`}
+          onClick={() => setActiveMainTab('overview')}
+        >
           Portfolio Overview
         </button>
-        <button className={`main-tab-btn ${activeMainTab === "composition" ? "active" : ""}`} onClick={() => setActiveMainTab("composition")}>
+        <button
+          className={`main-tab-btn ${activeMainTab === 'composition' ? 'active' : ''}`}
+          onClick={() => setActiveMainTab('composition')}
+        >
           Portfolio Composition
         </button>
-        <button className={`main-tab-btn ${activeMainTab === "efficiency" ? "active" : ""}`} onClick={() => setActiveMainTab("efficiency")}>
+        <button
+          className={`main-tab-btn ${activeMainTab === 'efficiency' ? 'active' : ''}`}
+          onClick={() => setActiveMainTab('efficiency')}
+        >
           Funder Health & Efficiency
         </button>
       </div>
 
-      {/* MAIN PORTFOLIO OVERVIEW CHARTS - visible when overview is selected */}
-      {activeMainTab === "overview" && (
-        <>
-          <div className="time-view-controls">
-            <TimeViewSelector currentView={timeToFundView} onViewChange={setTimeToFundView} />
+      {/* MAIN PORTFOLIO OVERVIEW CHARTS */}
+      {activeMainTab === 'overview' && (
+        loading ? (
+          <div className="loading-container">
+            <Loader size={48} style={{ color: '#a67c52', animation: 'spin 1s linear infinite' }} />
+            <p className="loading-text">Loading portfolio overview...</p>
           </div>
-          
-          <div className="charts-grid-4x4">
-            <div className="top-row">
-              <BarChartWithTitle
-                data={generateBarData(getTimeLabels(timeToFundView), getTimeData(timeToFundView, portfolioValueData), 'Portfolio Value (R millions)', 0)}
-                title="Your Successful Deals Portfolio Value"
-                chartTitle={`Investment values from successful deals (${timeToFundView.toLowerCase()} view in R millions)`}
-              />
-
-              <ActiveSMEsPieChart title="SMEs in Successful Deals" />
-
-              <BIGScoreInfographic value={portfolioData.averageBIGScore.averageScore} target={80} title="Avg. BIG Score - Successful Deals" />
-
-              <FundingReadyCircular value={portfolioData.fundingReadyPercentage.fundingReadyPercentage} target={75} title='% Portfolio "Funding Ready"' />
+        ) : (
+          <>
+            <div className="time-view-controls">
+              <TimeViewSelector currentView={timeToFundView} onViewChange={setTimeToFundView} />
             </div>
 
-            <div className="bottom-row">
-              <FundingFacilitatedChart title="Funding Facilitated - Successful Deals" />
+            {(() => {
+              const customOverviewKpis = getCustomKpisForSection('overview');
+              const builtInCards = [
+                isKpiVisible('overview.portfolioValue') && <PortfolioValueChart key="overview.portfolioValue" />,
+                isKpiVisible('overview.activeSMEs') && (
+                  <ActiveSMEsPieChart key="overview.activeSMEs" kpiId="overview.activeSMEs" title="SMEs in Successful Deals" />
+                ),
+                isKpiVisible('overview.avgBigScore') && (
+                  <BIGScoreInfographic key="overview.avgBigScore" kpiId="overview.avgBigScore" target={80} title="Avg. BIG Score - Successful Deals" />
+                ),
+                isKpiVisible('overview.fundingReady') && (
+                  <FundingReadyCircular key="overview.fundingReady" kpiId="overview.fundingReady" target={75} title='% Portfolio "Funding Ready"' />
+                ),
+                isKpiVisible('overview.fundingFacilitated') && (
+                  <FundingFacilitatedChart key="overview.fundingFacilitated" kpiId="overview.fundingFacilitated" title="Funding Facilitated - Successful Deals" />
+                ),
+                isKpiVisible('overview.timeToFund') && (
+                  <TimeToFundChart key="overview.timeToFund" kpiId="overview.timeToFund" target={30} title="Avg. Time-to-Fund - Successful Deals" />
+                ),
+                isKpiVisible('overview.followOnRate') && (
+                  <FollowOnFundingChart key="overview.followOnRate" kpiId="overview.followOnRate" target={30} title="Follow-on Funding Rate - Successful Deals" />
+                ),
+                isKpiVisible('overview.exitRepayment') && (
+                  <ExitRepaymentChart key="overview.exitRepayment" kpiId="overview.exitRepayment" target={15} title="Exit / Repayment Ratio - Successful Deals" />
+                )
+              ].filter(Boolean);
 
-              <TimeToFundChart
-                value={portfolioData.timeToFund.averageDays}
-                target={30}
-                data={getTimeData(timeToFundView, timeToFundData)}
-                title="Avg. Time-to-Fund - Successful Deals"
-              />
+              if (builtInCards.length === 0 && customOverviewKpis.length === 0) {
+                return (
+                  <div className="section-all-hidden-notice">
+                    No visible KPIs in Portfolio Overview. Use <strong>+ Add KPI</strong> to create a metric or open <strong>Archive</strong> to restore hidden KPIs.
+                  </div>
+                );
+              }
 
-              <FollowOnFundingChart value={27} target={30} data={[22, 24, 25, 27]} title="Follow-on Funding Rate - Successful Deals" />
-
-              <ExitRepaymentChart value={12} target={15} data={[10, 11, 12, 12]} title="Exit / Repayment Ratio - Successful Deals" />
-            </div>
-          </div>
-        </>
+              return (
+                <div className="overview-cards-grid">
+                  {builtInCards}
+                  {customOverviewKpis.map((kpi) => (
+                    <CustomKpiCard key={kpi.id} kpi={kpi} openPopup={openPopup} />
+                  ))}
+                </div>
+              );
+            })()}
+          </>
+        )
       )}
 
       {/* PORTFOLIO COMPOSITION SUB-TAB */}
-      {activeMainTab === "composition" && <PortfolioComposition openPopup={openPopup} />}
+      {activeMainTab === 'composition' && <PortfolioComposition openPopup={openPopup} />}
 
       {/* FUNDER HEALTH & EFFICIENCY SUB-TAB */}
-      {activeMainTab === "efficiency" && <FunderHealthEfficiency openPopup={openPopup} />}
+      {activeMainTab === 'efficiency' && <FunderHealthEfficiency openPopup={openPopup} />}
     </div>
   );
 };

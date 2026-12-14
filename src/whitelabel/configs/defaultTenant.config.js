@@ -88,7 +88,7 @@ const defaultTenantConfig = {
 
   storage: {
     rootCollection: "whitelabel_tenants",
-    collections: ["profile", "esdCohorts", "suppliers", "interactions", "members", "meta", "partner_invites"],
+    collections: ["profile", "esdCohorts", "tenders", "suppliers", "interactions", "members", "meta", "partner_invites"],
   },
 }
 

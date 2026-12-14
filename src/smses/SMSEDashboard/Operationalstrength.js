@@ -612,7 +612,6 @@ export function OperationalStrengthScoreCard({
   styles,
   profileData,
   onScoreUpdate,
-  apiKey,
   onNavigate,
   userId: propUserId,
   openSignal = 0,
@@ -656,10 +655,6 @@ export function OperationalStrengthScoreCard({
   }, [profileData]);
 
   const runAiEvaluation = async () => {
-    if (!apiKey?.trim()) {
-      setEvaluationError("AI analysis is not configured yet.");
-      return null;
-    }
     if (!profileData) {
       setEvaluationError("No profile data available to analyse.");
       return null;
@@ -709,7 +704,7 @@ export function OperationalStrengthScoreCard({
 
   // ── Auto-trigger + load saved narrative ──
   useEffect(() => {
-    if (!profileUid || !apiKey) return;
+    if (!profileUid) return;
     const userId = profileUid;
     const profileRef = doc(db, "universalProfiles", userId);
     const aiEvalRef = doc(db, "aiOperationalEvaluations", userId);
@@ -754,7 +749,7 @@ export function OperationalStrengthScoreCard({
     });
 
     return () => unsubscribe();
-  }, [profileUid, apiKey]);
+  }, [profileUid]);
 
   // ─────────────────────────────────────────────────────────────────────
   // Presentation

@@ -134,7 +134,7 @@ export function parseNarrative(text) {
 
 // ═════════════════════════════════════════════════════════════════════════
 
-export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, apiKey, onNavigate, userId: propUserId , openSignal = 0 }) {
+export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, onNavigate, userId: propUserId , openSignal = 0 }) {
   // The profile whose scores are shown: passed by the Dashboard (company owner's, or own), else the logged-in user
   const profileUid = propUserId || auth?.currentUser?.uid
   const [showModal, setShowModal] = useState(false)
@@ -190,7 +190,7 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, apiKey
   // ── Free-text verification pass ──
   const runVerification = async (force = false) => {
     const userId = profileUid
-    if (!userId || !apiKey?.trim() || !profileData) return
+    if (!userId || !profileData) return
     const a = buildLegitimacyAssessment(profileData, force ? {} : verdicts)
     const todo = a.allItems.filter(
       (i) => i.judge && i.present && i.fingerprint && (force || i.state === "pending")
@@ -225,12 +225,12 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, apiKey
   }
 
   useEffect(() => {
-    if (!verdictsLoaded || !assessment || !apiKey || isVerifying) return
+    if (!verdictsLoaded || !assessment || isVerifying) return
     const fresh = assessment.unverified.filter((i) => i.fingerprint && !requestedRef.current.has(i.fingerprint))
     if (!fresh.length) return
     fresh.forEach((i) => requestedRef.current.add(i.fingerprint))
     runVerification()
-  }, [verdictsLoaded, assessment, apiKey])
+  }, [verdictsLoaded, assessment, isVerifying])
 
   // ── Appeal — only applies to typed entries; documents are re-checked by
   // re-uploading them in My Documents. ──
@@ -253,7 +253,6 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, apiKey
   }
 
   const runAiEvaluation = async () => {
-    if (!apiKey?.trim()) { setEvaluationError("AI analysis is not configured yet."); return false }
     if (!profileData) { setEvaluationError("No profile data available to analyse."); return false }
     setIsEvaluating(true)
     setEvaluationError("")
@@ -298,7 +297,7 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, apiKey
       // One attempt per mount (the failure log writes to this doc and would
       // re-fire this listener). A failed run leaves the trigger set, so the
       // next page open tries again.
-      if (snap.exists() && snap.data().triggerLegitimacyEvaluation === true && !isEvaluating && apiKey && !triggerTried.current) {
+      if (snap.exists() && snap.data().triggerLegitimacyEvaluation === true && !isEvaluating && !triggerTried.current) {
         triggerTried.current = true
         await runVerification()
         const ok = await runAiEvaluation()
@@ -314,7 +313,7 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, apiKey
       } catch (e) { console.error("Error loading saved analysis:", e) }
     })
     return () => unsub()
-  }, [profileUid, apiKey])
+  }, [profileUid])
 
   // ─────────────────────────────────────────────────────────────────────
   // Assemble what the explorer needs
