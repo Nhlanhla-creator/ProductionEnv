@@ -83,7 +83,7 @@ export default function Workspace({
   const logo = typeof formData.brandAssets?.companyLogo === "string" ? formData.brandAssets.companyLogo : ""
 
   const outputs = [
-    { kind: "companyProfile", title: "Company Profile", sub: "For customers and partners · PDF", Icon: Building2 },
+    { kind: "companyProfile", title: isNGO ? "Organisation Profile" : "Company Profile", sub: isNGO ? "For funders and partners · PDF" : "For customers and partners · PDF", Icon: Building2 },
     canSeeFull && { kind: "fullProfile", title: "Full Universal Profile", sub: "Confidential · only you · PDF", Icon: FileText },
     !isNGO && canSeeFull && { kind: "registers", title: "Company Registers", sub: "Shareholders, directors, executives", Icon: Table2, formats: [["registersPdf", "PDF"], ["registersXlsx", "Excel"]] },
   ].filter(Boolean)
@@ -163,7 +163,7 @@ export default function Workspace({
 
         <aside style={{ flex: "1 1 300px", minWidth: 0, display: "flex", flexDirection: "column", gap: 14 }}>
           <section style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: "18px 20px" }}>
-            <h2 style={{ margin: "0 0 4px", fontSize: 17 }}>Your company documents</h2>
+            <h2 style={{ margin: "0 0 4px", fontSize: 17 }}>{isNGO ? "Your organisation's documents" : "Your company documents"}</h2>
             <p style={{ margin: "0 0 12px", fontSize: 13, color: C.mute }}>Typeset from your profile, with your logo.</p>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {outputs.map(({ kind, title, sub, Icon, formats }) => (

@@ -158,7 +158,7 @@ export async function downloadCompanyProfile(fd = {}, { isNGO = false } = {}) {
   const company = companyOf(fd)
   const logo = await loadImage(fd.brandAssets?.companyLogo)
   const doc = makeDoc(jsPDF)
-  cover(doc, { title: "Company Profile", subtitle: clean(eo.businessDescription || fd.brandAssets?.mission), company, logo })
+  cover(doc, { title: isNGO ? "Organisation Profile" : "Company Profile", subtitle: clean(eo.businessDescription || fd.brandAssets?.mission), company, logo })
 
   doc.addPage()
   let y = heading(doc, isNGO ? "About the organisation" : "About us", M + 10)
@@ -202,8 +202,8 @@ export async function downloadCompanyProfile(fd = {}, { isNGO = false } = {}) {
     ["LinkedIn", cd.linkedin],
   ], y)
 
-  footers(doc, company, "Company Profile")
-  doc.save(`${fileSafe(company)} Company Profile.pdf`)
+  footers(doc, company, isNGO ? "Organisation Profile" : "Company Profile")
+  doc.save(`${fileSafe(company)} ${isNGO ? "Organisation" : "Company"} Profile.pdf`)
 }
 
 /* 2. Full Universal Profile: every section, for the owner only. */

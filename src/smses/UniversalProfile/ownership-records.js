@@ -174,7 +174,7 @@ export default function OwnershipRecords({ formData = {}, isNGO = false, governi
   }
 
   return (
-    <section aria-label="Registers" style={{ background: "#FFFFFF", border: `1px solid ${C.line}`, borderRadius: 16, padding: 20, marginBottom: 24, display: "grid", gap: 18 }}>
+    <section aria-label="Registers" style={{ background: "#FFFFFF", border: `1px solid ${C.line}`, borderRadius: 16, padding: 20, marginBottom: 24, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 18 }}>
       {!isNGO && (
         <div>
           <h3 className="up-plain" style={{ margin: "0 0 10px", fontSize: 17, paddingLeft: 0 }}>Who owns the company</h3>
