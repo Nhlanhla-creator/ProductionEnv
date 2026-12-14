@@ -19,6 +19,9 @@
 import { useMemo } from "react"
 import { COMPONENT_WEIGHTS } from "./big-score-methodology"
 
+/** Below this, the page and a once-per-session prompt point the SME to Improve My BIG Score (agreed 14 Dec 2026). */
+export const IMPROVE_PROMPT_BELOW = 75
+
 export const K = {
   ink: "#1C1C1C", body: "#372C27", muted: "#6B6B6B", line: "#E4E4E4", paper: "#F6F5F2", white: "#FFFFFF",
   copper: "#754A2D", earth: "#9E6E3C", soft: "#F3ECE6",
@@ -250,9 +253,9 @@ export default function BigScoreView({
               )}
               <span>Methodology v{method?.methodologyVersion || "3.0"}{method?.stageInfo?.stage ? ` · ${method.stageInfo.stage} stage weights` : ""}</span>
             </div>
-            {!readOnly && loaded && bigScore < 50 && (
+            {!readOnly && loaded && bigScore < IMPROVE_PROMPT_BELOW && (
               <div style={{ fontSize: 14, color: K.body }}>
-                <strong>Your score is low.</strong> Improve My BIG Score shows what to fix first, starting with the quickest wins.
+                <strong>{bigScore < 50 ? "Your score is low." : "Your score has room to grow."}</strong> Improve My BIG Score shows what to fix first, starting with the quickest wins.
               </div>
             )}
             {!readOnly && (
