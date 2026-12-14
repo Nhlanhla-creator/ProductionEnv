@@ -5,7 +5,7 @@ import { auth, db } from '../../firebaseConfig';
 import { 
   doc, getDoc, updateDoc, deleteDoc, 
   collection, addDoc, query, where, 
-  getDocs, arrayUnion, arrayRemove, writeBatch, setDoc
+  getDocs, onSnapshot, arrayUnion, arrayRemove, writeBatch, setDoc
 } from "firebase/firestore"
 import TwoFactorSetup from '../../TwoFactorSetup';
 import SmeAccessEditor from "./SmeAccessEditor"
@@ -101,31 +101,6 @@ const validateEmail = (email) => {
   return re.test(email);
 };
 
-const loadInvitations = async (companyId) => {
-  if (!TEAM_MEMBERS_ENABLED) return;
-  try {
-    const invitationsQuery = query(
-      collection(db, "invitations"),
-      where("companyId", "==", companyId),
-      where("status", "==", "pending")
-    );
-    
-    const invitationsSnapshot = await getDocs(invitationsQuery);
-    const invitationsList = [];
-    
-    invitationsSnapshot.forEach((doc) => {
-      invitationsList.push({
-        id: doc.id,
-        ...doc.data()
-      });
-    });
-    
-    setInvitations(invitationsList);
-  } catch (error) {
-    console.error("Error loading invitations:", error);
-  }
-};
-
 // Update email notification preference in Firestore
 const updateEmailPreference = async (enabled) => {
   setLoading(true);
@@ -195,11 +170,31 @@ const handle2FASetupSuccess = () => {
 
 // Call this in your useEffect when companyId changes
 useEffect(() => {
-  if (TEAM_MEMBERS_ENABLED && companyId) {
-    loadInvitations(companyId);
-    loadCompanyMembers(companyId);
+  if (!TEAM_MEMBERS_ENABLED || !companyId) {
+    setInvitations([]);
+    return undefined;
   }
-}, [companyId]);
+
+  const invitationsQuery = query(
+    collection(db, "invitations"),
+    where("companyId", "==", companyId),
+    where("status", "==", "pending")
+  );
+  const unsubscribe = onSnapshot(
+    invitationsQuery,
+    (snapshot) => {
+      setInvitations(snapshot.docs.map((invitationDoc) => ({
+        id: invitationDoc.id,
+        ...invitationDoc.data(),
+      })));
+    },
+    (error) => {
+      console.error("Error loading invitations:", error);
+    }
+  );
+  loadCompanyMembers(companyId);
+  return unsubscribe;
+}, [companyId, TEAM_MEMBERS_ENABLED]);
 
   const getContainerStyles = () => ({
     minHeight: "100vh",
@@ -462,7 +457,9 @@ const handleCreateCompany = async () => {
   setCompanyLoading(true);
   setCompanyError("");
   try {
-    const companyRef = await addDoc(collection(db, "companies"), {
+    const companyRef = doc(collection(db, "companies"));
+    const batch = writeBatch(db);
+    batch.set(companyRef, {
       name,
       createdBy: user.uid, // field the Universal Profile reads to find the company owner
       ownerId: user.uid,
@@ -470,10 +467,11 @@ const handleCreateCompany = async () => {
       members: [user.uid],
       createdAt: new Date().toISOString(),
     });
-    await updateDoc(doc(db, "users", user.uid), {
+    batch.update(doc(db, "users", user.uid), {
       companyId: companyRef.id,
       userRole: "owner",
     });
+    await batch.commit();
     setCompanyName(name);
     setNewCompanyName("");
     setIsCompanyOwner(true);
@@ -482,7 +480,7 @@ const handleCreateCompany = async () => {
     setTimeout(() => setToast({ show: false, message: "", type: "success" }), 4000);
   } catch (error) {
     console.error("Error creating company:", error);
-    setCompanyError("Failed to create company. Please try again.");
+    setCompanyError(`Failed to create company: ${error.message}`);
   } finally {
     setCompanyLoading(false);
   }
@@ -509,7 +507,6 @@ const handleUpdateInvitationAccess = async (invitationId, accessPermissions) => 
   if (!isCompanyOwner) return;
   try {
     await updateDoc(doc(db, "invitations", invitationId), { accessPermissions });
-    await loadInvitations(companyId);
     showToast("Invitation access updated.");
   } catch (error) {
     console.error("Error updating invitation access:", error);
@@ -528,7 +525,6 @@ const handleCancelInvitation = async (invitationId) => {
   if (!window.confirm("Cancel this invitation?")) return;
   try {
     await updateDoc(doc(db, "invitations", invitationId), { status: "cancelled" });
-    await loadInvitations(companyId);
     showToast("Invitation cancelled.");
   } catch (error) {
     console.error("Error cancelling invitation:", error);
@@ -536,17 +532,15 @@ const handleCancelInvitation = async (invitationId) => {
   }
 };
 
-// Resend: refresh token/expiry and reset emailSent so the Cloud Function sends it again
+// Refresh the invitation expiry and signal the Cloud Function to resend its email.
 const handleResendInvitation = async (invitationId) => {
   try {
     await updateDoc(doc(db, "invitations", invitationId), {
-      token: makeToken(),
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
       emailSent: false,
       emailSentAt: null,
       resentAt: new Date().toISOString(),
     });
-    await loadInvitations(companyId);
     showToast("Invitation resent.");
   } catch (error) {
     console.error("Error resending invitation:", error);
@@ -639,12 +633,11 @@ const handleInviteMember = async () => {
       emailSentAt: null
     };
 
-    // Use the random token as the ID so invitees can load one document without listing invitations.
+    // The creation event sends the initial invitation email.
     await setDoc(doc(db, "invitations", invitationToken), invitationData);
 
     // Success message
-    setInviteSuccess(`Invitation sent to ${email}! The email should arrive shortly.`);
-    await loadInvitations(companyId);
+    setInviteSuccess(`Invitation created for ${email}. Email delivery status will update here.`);
     setInviteEmail("");
     setInviteRole("employee");
     setInviteAccessPermissions(createDefaultSmeAccessPermissions("employee"));
@@ -1737,7 +1730,13 @@ const handleUpdateRole = async (memberId, newRole) => {
                     <div>
                       <p style={{ color: colors.textBrown, fontWeight: "500", margin: 0 }}>{inv.email}</p>
                       <p style={{ color: "#6b7280", fontSize: "0.85rem", margin: "0.25rem 0 0 0" }}>
-                        {inv.role} · {inv.emailSent ? "Email sent" : "Sending…"}
+                        {inv.role} · {inv.emailSent
+                          ? "Email sent"
+                          : inv.emailError
+                            ? `Email failed: ${inv.emailError}`
+                            : inv.resentAt
+                              ? "Resending…"
+                              : "Sending…"}
                         {inv.expiresAt ? ` · expires ${new Date(inv.expiresAt).toLocaleDateString()}` : ""}
                       </p>
                     </div>

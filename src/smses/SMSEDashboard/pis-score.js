@@ -4,11 +4,11 @@ import { useState, useEffect } from "react";
 import { ChevronDown, RefreshCw, AlertCircle, CheckCircle, TrendingUp, Calculator } from 'lucide-react';
 import { db, auth } from "../../firebaseConfig";
 import { doc, onSnapshot, updateDoc, setDoc, getDoc } from "firebase/firestore";
-import { API_KEYS } from '../../API';
+
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { buildGovernancePrompt, calculateGovernanceScore } from './governance-improvements'
 
-export function PISScoreCard({ styles, profileData, onScoreUpdate, apiKey }) {
+export function PISScoreCard({ styles, profileData, onScoreUpdate }) {
   const [showModal, setShowModal] = useState(false);
   const [pisScore, setPisScore] = useState(0);
   const [governanceScore, setGovernanceScore] = useState(0);
@@ -308,11 +308,6 @@ useEffect(() => {
 
 
   const runAiEvaluation = async () => {
-    if (!apiKey?.trim()) {
-      setEvaluationError('OpenAI API key not configured.');
-      return;
-    }
-
     if (!profileData) {
       setEvaluationError('No profile data available for evaluation.');
       return;
@@ -499,7 +494,7 @@ useEffect(() => {
 
 // 4. Firestore trigger listener - unchanged except reset key
 useEffect(() => {
-  if (!auth?.currentUser?.uid || !apiKey) return;
+  if (!auth?.currentUser?.uid) return;
 
   const docRef = doc(db, "universalProfiles", auth.currentUser.uid);
   const aiEvalRef = doc(db, "aiGovernanceEvaluation", auth.currentUser.uid);
@@ -527,7 +522,7 @@ useEffect(() => {
   });
 
   return () => unsubscribe();
-}, [auth?.currentUser?.uid, apiKey, isEvaluating]);
+}, [auth?.currentUser?.uid, isEvaluating]);
 
 // REPLACE the entire loadSavedEvaluation useEffect:
 useEffect(() => {
@@ -584,7 +579,7 @@ useEffect(() => {
 
   // Trigger evaluation when profile data changes or manual trigger
  useEffect(() => {
-  if (!auth?.currentUser?.uid || !apiKey) return;
+  if (!auth?.currentUser?.uid) return;
 
   const docRef = doc(db, "universalProfiles", auth.currentUser.uid);
   const aiEvalRef = doc(db, "aiGovernanceEvaluation", auth.currentUser.uid);
@@ -612,7 +607,7 @@ useEffect(() => {
   });
 
   return () => unsubscribe();
-}, [auth?.currentUser?.uid, apiKey, isEvaluating]);
+}, [auth?.currentUser?.uid, isEvaluating]);
 
   const getProgressBarColor = (score) => {
     if (score > 90) return "#1B5E20";
@@ -1162,7 +1157,7 @@ const formatAiResult = (text) => {
                   <div style={{ marginTop: "15px" }}>
                     <button
                       onClick={refreshAiEvaluation}
-                      disabled={isEvaluating || !apiKey}
+                      disabled={isEvaluating}
                       style={{
                         padding: "10px 20px",
                         backgroundColor: isEvaluating ? "#8d6e63" : "#5d4037",
@@ -1170,13 +1165,13 @@ const formatAiResult = (text) => {
                         border: "none",
                         borderRadius: "6px",
                         fontWeight: "600",
-                        cursor: isEvaluating || !apiKey ? "not-allowed" : "pointer",
+                        cursor: isEvaluating ? "not-allowed" : "pointer",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
                         gap: "8px",
                         fontSize: "14px",
-                        opacity: isEvaluating || !apiKey ? 0.7 : 1,
+                        opacity: isEvaluating ? 0.7 : 1,
                         transition: "all 0.2s ease",
                       }}
                     >
@@ -1201,22 +1196,6 @@ const formatAiResult = (text) => {
                         </>
                       )}
                     </button>
-                    {!apiKey && (
-                      <p
-                        style={{
-                          fontSize: "12px",
-                          color: "#f44336",
-                          marginTop: "8px",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: "4px",
-                        }}
-                      >
-                        <AlertCircle size={14} />
-                        AI analysis requires API key configuration
-                      </p>
-                    )}
                   </div>
                 )}
               </div>

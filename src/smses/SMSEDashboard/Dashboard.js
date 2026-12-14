@@ -25,7 +25,6 @@ import {
   where,
   getDocs
 } from "firebase/firestore";
-import { API_KEYS } from "../../API"
 
 // ─── ADDED FOR OPERATIONS SETUP ─────────────────────────────────────────
 import OperationsSetupCard from "../../digitalTwin/components/OperationsSetupCard"
@@ -34,7 +33,7 @@ import { shouldShowTwinCard } from "../../digitalTwin/utils/detectTwinRelevance"
 
 const sendMessageToChatGPT = async (message) => {
   try {
-    const functions = getFunctions();
+    const functions = getFunctions();  
     const call = httpsCallable(functions, "generateSummaryText");
     const resp = await call({ prompt: message });
     const content = resp?.data?.content;
@@ -46,7 +45,7 @@ const sendMessageToChatGPT = async (message) => {
   }
 };
 
-export const SummaryReportCard = ({ userId: propUserId, styles = {}, apiKey }) => {
+export const SummaryReportCard = ({ userId: propUserId, styles = {} }) => {
   const [userId, setUserId] = useState(propUserId || null);
   const [reportData, setReportData] = useState(null);
   const [error, setError] = useState(null);
@@ -1185,7 +1184,6 @@ const [userRole, setUserRole] = useState(null);
     ? viewingSMEId
     : effectiveUserId;
 
-  const apiKey = API_KEYS.OPENAI;
   const user = auth.currentUser;
   const userName = user ? user.email : "User"
 
@@ -1559,66 +1557,19 @@ useEffect(() => {
 
                 <CustomerReviewsCard styles={styles} />
 
-                {apiKey && (
-                  <SummaryReportCard
-                    styles={styles}
-                     userId={targetUserId}
-                    apiKey={apiKey}
-                  />
-                )}
-                {!apiKey && (
-                  <section className="individual-scores-row" style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(5, 1fr)',
-                    gap: '20px',
-                    marginBottom: '20px'
-                  }}>
-
-                    <div style={{
-                      background: 'linear-gradient(135deg, #ffffff 0%, #faf8f6 100%)',
-                      borderRadius: '20px',
-                      padding: '24px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      minHeight: '200px',
-                      border: '1px solid #e8ddd6'
-                    }}>
-                      <div style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        gap: '12px',
-                        color: '#8d6e63'
-                      }}>
-                        <div style={{
-                          width: '24px',
-                          height: '24px',
-                          border: '3px solid #d7ccc8',
-                          borderTop: '3px solid #8d6e63',
-                          borderRadius: '50%',
-                          animation: 'spin 1s linear infinite'
-                        }}></div>
-                        <span style={{ fontSize: '12px', fontWeight: '500' }}>Loading...</span>
-                      </div>
-                    </div>
-
-                  </section>
-                )}
+                <SummaryReportCard styles={styles} userId={targetUserId} />
               </section>
 
-              {apiKey && (
-                <section className="individual-scores-row" style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(5, 1fr)',
-                  gap: '20px',
-                  marginBottom: '20px'
-                }}>
+              <section className="individual-scores-row" style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(5, 1fr)',
+                gap: '20px',
+                marginBottom: '20px'
+              }}>
                 <ComplianceScoreCard
   styles={styles}
   profileData={profileData?.formData}
   onScoreUpdate={setComplianceScore}
-  apiKey={apiKey}
   userId={targetUserId}
 />
 
@@ -1626,7 +1577,6 @@ useEffect(() => {
   styles={styles}
   profileData={profileData?.formData}
   onScoreUpdate={setLegitimacyScore}
-  apiKey={apiKey}
   userId={targetUserId}
 />
 
@@ -1635,7 +1585,6 @@ useEffect(() => {
   styles={styles}
   profileData={profileData?.formData}
   onScoreUpdate={setLeadershipScore}
-  apiKey={apiKey}
   userId={targetUserId}
 />
 
@@ -1643,7 +1592,6 @@ useEffect(() => {
   styles={styles}
   profileData={profileData?.formData}
   onScoreUpdate={setOperationalScore}
-  apiKey={apiKey}
   userId={targetUserId}
 />
 
@@ -1651,50 +1599,8 @@ useEffect(() => {
   profileData={profileData?.formData}
   userId={targetUserId}
   onScoreUpdate={setFundabilityScore}
-  apiKey={apiKey}
 />
-                </section>
-              )}
-
-              {!apiKey && (
-                <section className="individual-scores-row" style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(5, 1fr)',
-                  gap: '20px',
-                  marginBottom: '20px'
-                }}>
-                  {[...Array(5)].map((_, index) => (
-                    <div key={index} style={{
-                      background: 'linear-gradient(135deg, #ffffff 0%, #faf8f6 100%)',
-                      borderRadius: '20px',
-                      padding: '24px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      minHeight: '200px',
-                      border: '1px solid #e8ddd6'
-                    }}>
-                      <div style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        gap: '12px',
-                        color: '#8d6e63'
-                      }}>
-                        <div style={{
-                          width: '24px',
-                          height: '24px',
-                          border: '3px solid #d7ccc8',
-                          borderTop: '3px solid #8d6e63',
-                          borderRadius: '50%',
-                          animation: 'spin 1s linear infinite'
-                        }}></div>
-                        <span style={{ fontSize: '12px', fontWeight: '500' }}>Loading...</span>
-                      </div>
-                    </div>
-                  ))}
-                </section>
-              )}
+              </section>
             </>
           ) : null}
         </main>

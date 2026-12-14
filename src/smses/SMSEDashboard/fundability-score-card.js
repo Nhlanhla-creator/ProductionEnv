@@ -248,7 +248,7 @@ export function parseAnalysisByElement(text) {
 
 // ═════════════════════════════════════════════════════════════════════════
 
-export function FundabilityScoreCard({ styles = {}, profileData, onScoreUpdate, apiKey, onNavigate, userId: propUserId }) {
+export function FundabilityScoreCard({ styles = {}, profileData, onScoreUpdate, onNavigate, userId: propUserId }) {
   // The profile whose scores are shown: passed by the Dashboard (company owner's, or own), else the logged-in user
   const profileUid = propUserId || auth?.currentUser?.uid
   const [showModal, setShowModal] = useState(false);
@@ -822,7 +822,6 @@ ${esgOutputFormat}
       : null;
 
   const runAiEvaluation = async (targetId = null) => {
-    if (!apiKey?.trim()) { setEvaluationError("AI analysis is not configured yet."); return null; }
     if (!profileDataRef.current && !profileData) { setEvaluationError("No profile data available to analyse."); return null; }
 
     setIsEvaluating(true);
@@ -1014,7 +1013,7 @@ ${esgOutputFormat}
   // The funding application sets fundabilityEvaluationApplicationId when it asks for
   // an evaluation, so the narrative is written for the application that was saved.
   useEffect(() => {
-    if (!profileUid || !apiKey) return;
+    if (!profileUid) return;
     const userId = profileUid;
     const docRef = doc(db, "universalProfiles", userId);
     const aiEvalRef = doc(db, "aiFundabilityEvaluations", userId);
@@ -1064,7 +1063,7 @@ ${esgOutputFormat}
     });
 
     return () => unsubscribe();
-  }, [profileUid, apiKey]);
+  }, [profileUid]);
 
   // ─────────────────────────────────────────────────────────────────────
   // Presentation
@@ -1597,7 +1596,6 @@ ${esgOutputFormat}
         headless
         profileData={profileData}
         userId={profileUid}
-        apiKey={apiKey}
         onNavigate={onNavigate}
         wantPotential={showModal}
         onData={setGov}
