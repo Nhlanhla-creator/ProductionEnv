@@ -8,7 +8,7 @@ import { getFirestore, doc, getDoc, setDoc } from "firebase/firestore";
 import { INK, ROLE, STATUS, BRAND, TYPE, FONT, ui, KIT_CSS, RADIUS } from "../design/kit";
 import { readMine } from "../opportunities/engine";
 import {
-  PLANS, MODULES, SERVICES, COMPARE, TRIAL_MONTHS, annualOf, money, longDate, readAccount, hasModule, recommend, ladderNote, quote,
+  PLANS, MODULES, SERVICES, COMPARE, TRIAL_MONTHS, annualOf, money, vatIn, longDate, readAccount, hasModule, recommend, ladderNote, quote,
   startPlan, addModule, setDropping, setCancel, loadHistory, checkVoucher, redeemVoucher,
 } from "./billingLogic";
 import { PAYMENTS_LIVE, PaymentsOffNote } from "./payments";
@@ -101,7 +101,7 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
     <section style={{ display: "grid", gap: 28 }}>
       <div style={{ display: "grid", gap: 8, maxWidth: 720 }}>
         <h1 style={{ ...TYPE.display, margin: 0, color: INK.ink }}>Pay for what moves your business.</h1>
-        <p style={{ margin: 0, fontSize: 17 }}>Four plans and three modules you can add. Every paid plan starts with {TRIAL_MONTHS} months free, prices include VAT, and you see the full charge before you pay.</p>
+        <p style={{ margin: 0, fontSize: 17 }}>Four plans and three modules you can add. Every paid plan starts with {TRIAL_MONTHS} months free, then the price shown. Prices include VAT, and you see the full charge before you pay.</p>
       </div>
       {!PAYMENTS_LIVE && <div style={{ maxWidth: 720 }}><PaymentsOffNote what="a paid plan" /></div>}
 
@@ -130,7 +130,8 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
         {PLANS.map((p, i) => {
           const cur = i === acc.idx;
           const price = p.m === 0 ? "Free" : money(annual ? annualOf(p) : p.m);
-          const per = p.m === 0 ? "No card needed" : annual ? `a year, ${money(annualOf(p) / 12)} a month${acc.idx === 0 ? `. First ${TRIAL_MONTHS} months free` : ""}` : `a month${acc.idx === 0 ? `. First ${TRIAL_MONTHS} months free` : ""}`;
+          // The regular price is always shown; the trial is described beside it, never instead of it.
+          const per = p.m === 0 ? "No card needed" : `${annual ? `a year (${money(annualOf(p) / 12)} a month)` : "a month"}, VAT included${acc.idx === 0 ? `. Free for your first ${TRIAL_MONTHS} months, then this price` : ""}`;
           const label = cur ? "Your plan" : i > acc.idx ? (acc.idx === 0 && p.m > 0 ? `Try ${p.label} free` : `Choose ${p.label}`) : `Move to ${p.label}`;
           return (
             <article key={p.key} style={{ ...card, border: cur ? `2px solid ${BRAND.oldCopper}` : card.border, display: "flex", flexDirection: "column", gap: 14 }}>
@@ -171,7 +172,8 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
         })}
       </div>
       <div style={{ ...card, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, fontSize: 14 }}>
-        <div><strong style={{ color: INK.ink }}>Free on every plan</strong><br />Intern matching, browsing events, applying to BIG Ventures</div>
+        <div><strong style={{ color: INK.ink }}>Free on every plan</strong><br />Intern matching, browsing events, the Market Pulse weekly digest, exploring BIG Ventures and your founder profile, and Improve Your BIG Score services</div>
+        <div><strong style={{ color: INK.ink }}>BIG Ventures</strong><br />Any paid plan opens venture materials and lets you apply. No application fee. Growth Suite adds guided venture development</div>
         <div><strong style={{ color: INK.ink }}>Extra team seats</strong><br />R150 per person a month</div>
         <div><strong style={{ color: INK.ink }}>Extra guest seats</strong><br />R200 per 5 a month</div>
         <div><strong style={{ color: INK.ink }}>Coming later</strong><br />BIG Academy</div>
@@ -204,9 +206,9 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16, fontSize: 14 }}>
-        {[["Is VAT included?", "Yes. Every price on this page includes 15% VAT."],
+        {[["Is VAT included?", "Plan and module prices include 15% VAT. Improve Your BIG Score services are shown excluding VAT, with the VAT-inclusive price beside them."],
           ["How does the free trial work?", `Your first ${TRIAL_MONTHS} months on any paid plan are free. We remind you 7 days before the first charge, and you can cancel before then and pay nothing.`],
-          ["What happens if I cancel?", "Nothing renews. Everything stays on until the period you paid for ends, and your bids and records stay readable."],
+          ["What happens if I cancel or move down?", "Nothing renews. Everything stays on until the period you paid for ends. Your data is never deleted: anything your new plan doesn't cover becomes read-only, and you can export it."],
           ["Does my programme pay?", "If a programme or voucher pays for you, you will see it at the top of this page and have nothing to buy."]].map(([q, a]) => <div key={q} style={{ display: "grid", gap: 4, alignContent: "start" }}><strong style={{ color: INK.ink }}>{q}</strong><span>{a}</span></div>)}
       </div>
     </section>
@@ -275,7 +277,9 @@ function Review({ acc, cart, cycle, setCycle, onBack, onDone }) {
         <div style={{ borderTop: `1px solid ${INK.line}`, paddingTop: 14, display: "grid", gap: 8, fontSize: 14 }}>
           <Row k="Charged today" v={<strong style={{ color: INK.ink }}>{v?.ok ? "R0, paid by voucher" : money(q.today)}</strong>} />
           {!v?.ok && <Row k={q.trial ? "First charge" : "Then renews"} v={`${longDate(q.trial ? q.firstCharge : q.renews)}, ${money(q.amount)}`} />}
-          <Row k="VAT" v="Included" />
+          {q.trial && !v?.ok && <Row k="Free trial" v={`Until ${longDate(q.firstCharge)}`} />}
+          <Row k="VAT" v={`R${vatIn(q.amount)} of the ${money(q.amount)} is VAT (15%)`} />
+          <Row k="Cancel" v={q.trial ? "Any time before the trial ends, and pay nothing" : "Any time; it stays on until the period ends"} />
         </div>
         {cart.kind === "plan" && (
           <div style={{ display: "grid", gap: 6 }}>

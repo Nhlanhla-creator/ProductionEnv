@@ -46,12 +46,16 @@ export const COMPARE = [
   ["Credibility", "BIG Score snapshot", "Live BIG Score, vault, verification workflow", "Same as Verified", "Same, with funder-ready report"],
   ["Customers", "3 tender picks a month", "3 picks, or add BIG BIDS", "All tenders, customer and supplier matching", "Advanced BIG BIDS with bid help"],
   ["Capital", "Browse funding", "Add funding matches", "Add funding matches", "Funding Hub and deal room"],
-  ["Ventures", "Browse and apply", "Browse and apply", "Browse and apply", "Guided venture development"],
+  ["Ventures", "See ventures, check your fit, build your founder profile", "Venture materials open; apply", "Venture materials open; apply", "Apply, plus guided venture development"],
+  ["Market news", "Market Pulse weekly digest", "Market Pulse weekly digest", "Market Pulse weekly digest", "Market Pulse with sector extras"],
+  ["Events", "Browse events", "Browse events", "Browse events, events matched to you", "Browse events, events matched to you"],
   ["Marketing", "Not included", "Add Marketing Studio", "Add Marketing Studio", "Marketing Studio"],
-  ["Performance", "Not included", "Not included", "Not included", "MOS, digital twin, AI Analyst, Market Pulse"],
+  ["Performance", "Not included", "Not included", "Not included", "MOS, digital twin and AI Analyst"],
   ["Talent", "Intern matching, free", "Intern matching, free", "Talent and intern matching", "Talent and intern matching"],
 ];
 
+// The VAT inside a VAT-inclusive price, to the cent.
+export const vatIn = (incl) => (Math.round((incl * 15 / 115) * 100) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")
 export const money = (n) => "R" + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 export const longDate = (d) => new Date(d).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" });
 export const addMonths = (d, n) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; };
