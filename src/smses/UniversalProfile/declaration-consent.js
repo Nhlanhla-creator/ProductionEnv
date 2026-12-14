@@ -5,6 +5,10 @@ import RegistrationSummary from "./registration-summary"
 import HowDidYouHear from "./how-did-you-hear"
 import "./UniversalProfile.css"
 import { checkIsNGO } from "./ngoTaxonomy"
+import ReviewPanel from "./ReviewPanel"
+
+// BIG's terms. The page must be published before this goes live (open item for legal).
+export const TERMS_URL = "/terms-and-conditions"
 
 export default function DeclarationConsent({
   data = {},
@@ -14,6 +18,9 @@ export default function DeclarationConsent({
   onHowDidYouHearUpdate,
   onComplete,
   isNGO: isNGOProp,
+  sections = [],
+  completedSections = {},
+  onOpen,
 }) {
   const isNGO = isNGOProp ?? checkIsNGO(allFormData || data);
   const [showSummary, setShowSummary] = useState(false)
@@ -35,7 +42,9 @@ export default function DeclarationConsent({
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-brown-800 mb-6">Declaration &amp; Consent</h2>
+      <h2 className="text-2xl font-bold text-brown-800 mb-6">Review and sign-off</h2>
+
+      <ReviewPanel sections={sections} allFormData={allFormData || {}} completedSections={completedSections} isNGO={isNGO} onOpen={onOpen} />
 
       <div className="max-w-5xl mx-left">
         {/* Declaration of Accuracy */}
@@ -145,6 +154,27 @@ export default function DeclarationConsent({
           </div>
         )}
 
+        {/* Terms and conditions: a real acceptance, separate from promotional visibility (14 Dec 2026). */}
+        <div className="bg-brown-50 p-6 rounded-lg mb-8">
+          <h3 className="text-lg font-semibold text-brown-700 mb-4">Terms and Conditions</h3>
+          <p className="text-brown-700 mb-4">
+            Read BIG Marketplace's{" "}
+            <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">Terms and Conditions</a>{" "}
+            before you submit. They cover how the platform works, what BIG does and does not do on your behalf, and your rights over your information.
+          </p>
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              name="termsConditions"
+              checked={data.termsConditions || false}
+              onChange={handleChange}
+              className="h-4 w-4 text-brown-600 focus:ring-brown-500 border-brown-300 rounded"
+              required
+            />
+            <span className="ml-2 text-brown-700">I have read and accept the Terms and Conditions <span className="up-req" aria-hidden="true">*</span></span>
+          </label>
+        </div>
+
         <div className="bg-brown-50 p-6 rounded-lg mb-8">
           <h3 className="text-lg font-semibold text-brown-700 mb-4">
             {isNGO ? "Public Listing & Promotional Visibility (Optional)" : "Opt-in for Promotional Visibility (optional)"}
@@ -160,11 +190,10 @@ export default function DeclarationConsent({
             <label className="flex items-center">
               <input
                 type="checkbox"
-                name="termsConditions"
-                checked={data.termsConditions || false}
+                name="promotionalVisibility"
+                checked={data.promotionalVisibility === true}
                 onChange={handleChange}
                 className="h-4 w-4 text-brown-600 focus:ring-brown-500 border-brown-300 rounded"
-                required
               />
               <span className="ml-2 text-brown-700">
                 {isNGO

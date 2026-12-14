@@ -8,7 +8,9 @@ import "./UniversalProfile.css"
 import "./UniversalProfileForm.css"
 import { VisStyle } from "../../opportunities/visuals"
 import Workspace from "./Workspace"
-import { sectionCompletion, sectionStatus } from "./profileCompletion"
+import { sectionCompletion, sectionStatus, vaultDocuments } from "./profileCompletion"
+import { VaultContext } from "./file-upload"
+import { monthFromText } from "./fyEnd"
 import EntityOverview from "./entity-overview"
 import BrandAssets from "./brand-assets"
 import OwnershipManagement from "./ownership-management"
@@ -329,7 +331,7 @@ export default function UniversalProfile() {
       bbbeeCert: [], otherCerts: [], industryAccreditationDocs: [],
       companyProfile: [], clientReferences: [],
     },
-    declarationConsent: { accuracy: false, dataProcessing: false, termsConditions: false, authorisedSubmitter: false },
+    declarationConsent: { accuracy: false, dataProcessing: false, termsConditions: false, promotionalVisibility: false, authorisedSubmitter: false },
   })
 
   const isNGO = checkIsNGO(formData, authUser)
@@ -710,6 +712,9 @@ export default function UniversalProfile() {
             howDidYouHearData={formData.howDidYouHear || {}}
             onHowDidYouHearUpdate={(data) => updateFormData("howDidYouHear", data)}
             onComplete={handleRegistrationComplete}
+            sections={sections}
+            completedSections={completedSections}
+            onOpen={openSection}
           />
         )
       default:
@@ -743,6 +748,16 @@ export default function UniversalProfile() {
                 merged[key] = data[key]
               }
             })
+            // Financial year end: one field in Entity Overview; convert an older free-text answer.
+            if (!merged.entityOverview?.financialYearEnd && data.financialOverview?.financialYearEnd) {
+              const month = monthFromText(data.financialOverview.financialYearEnd)
+              if (month) merged.entityOverview = { ...merged.entityOverview, financialYearEnd: month }
+            }
+            // Consent: an older tick on the promotional box counted as terms acceptance and as
+            // promotional consent (agreed 14 Dec 2026). Keep both, as two separate fields now.
+            if (data.declarationConsent?.termsConditions === true && data.declarationConsent?.promotionalVisibility === undefined) {
+              merged.declarationConsent = { ...merged.declarationConsent, promotionalVisibility: true }
+            }
             if (data.entityOverview) {
               const brandAssetFields = [
                 "brandsOwned", "brandsRepresented", "holdsFranchises", "holdsAgencies",
@@ -962,6 +977,7 @@ export default function UniversalProfile() {
         </div>
       )}
 
+      <VaultContext.Provider value={vaultDocuments(formData, profileData || {})}>
       <div className="up-shell">
         {activeSection === "instructions" ? (
           renderActiveSection()
@@ -1019,6 +1035,7 @@ export default function UniversalProfile() {
           </div>
         )}
       </div>
+      </VaultContext.Provider>
     </div>
   )
 }

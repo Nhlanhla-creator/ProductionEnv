@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import "./UniversalProfile.css";
 import FormField from "./form-field";
 import FileUpload from "./file-upload";
+import { formatYearEnd } from "./fyEnd";
 import { profitabilityOptions } from "./applicationOptions";
 import FinancialsGPT from "../FundingApplication/FinancialsAI";
 import { auth } from "../../firebaseConfig";
@@ -196,8 +197,8 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
                     <select value={data.incomeCurrency || "ZAR"} onChange={(e) => handleInputChange("incomeCurrency", e.target.value)} style={{ width: "100%", maxWidth: "90px", padding: "4px", border: "1px solid #d6c4a8", borderRadius: "4px", fontSize: '11px' }}>
                       <option value="ZAR">ZAR (R)</option>
                       <option value="USD">USD ($)</option>
-                      <option value="EUR">EUR (�)</option>
-                      <option value="GBP">GBP (�)</option>
+                      <option value="EUR">EUR (€)</option>
+                      <option value="GBP">GBP (£)</option>
                     </select>
                   </td>
                   <td style={{ padding: "6px 10px", borderBottom: "1px solid #d6c4a8", textAlign: "right" }}></td>
@@ -208,16 +209,14 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
                   { label: isNGO ? "Net Programme Contribution" : "Gross Profit", key: "incomeGrossProfit", highlight: true },
                   { label: isNGO ? "Operating Surplus / (Deficit)" : "Operating Profit", key: "incomeOperatingProfit" },
                   { label: isNGO ? "Total Surplus / (Deficit)" : "Net Profit", key: "incomeNetProfit", highlight: true },
-                  { label: "Operating Profit", key: "incomeOperatingProfit" },
-                  { label: "Net Profit", key: "incomeNetProfit", highlight: true },
                 ].map((row) => (
                   <tr key={row.key} style={{ backgroundColor: row.highlight ? "#f9f7f3" : "transparent" }}>
                     <td style={{ padding: "6px 10px", borderBottom: "1px solid #d6c4a8", fontWeight: row.highlight ? "600" : "500" }}>{row.label}</td>
                     <td style={{ padding: "6px 10px", borderBottom: "1px solid #d6c4a8", textAlign: "right" }}>
-                      <input type="text" value={currencyValues[`${row.key}Current`]} onChange={(e) => handleCurrencyChange(`${row.key}Current`, e.target.value)} onBlur={(e) => handleCurrencyBlur(`${row.key}Current`, e.target.value)} onFocus={(e) => handleCurrencyFocus(`${row.key}Current`, e.target.value)} style={{ width: "100%", maxWidth: "120px", padding: "4px", border: "1px solid #d6c4a8", borderRadius: "4px", textAlign: "right", fontSize: '11px' }} placeholder="R 0" />
+                      <input type="text" value={currencyValues[`${row.key}Current`]} onChange={(e) => handleCurrencyChange(`${row.key}Current`, e.target.value)} onBlur={(e) => handleCurrencyBlur(`${row.key}Current`, e.target.value)} onFocus={(e) => handleCurrencyFocus(`${row.key}Current`, e.target.value)} style={{ width: "100%", maxWidth: "120px", padding: "4px", border: "1px solid #d6c4a8", borderRadius: "4px", textAlign: "right", fontSize: '11px' }} placeholder="R" />
                     </td>
                     <td style={{ padding: "6px 10px", borderBottom: "1px solid #d6c4a8", textAlign: "right" }}>
-                      <input type="text" value={currencyValues[`${row.key}Previous`]} onChange={(e) => handleCurrencyChange(`${row.key}Previous`, e.target.value)} onBlur={(e) => handleCurrencyBlur(`${row.key}Previous`, e.target.value)} onFocus={(e) => handleCurrencyFocus(`${row.key}Previous`, e.target.value)} style={{ width: "100%", maxWidth: "120px", padding: "4px", border: "1px solid #d6c4a8", borderRadius: "4px", textAlign: "right", fontSize: '11px' }} placeholder="R 0" />
+                      <input type="text" value={currencyValues[`${row.key}Previous`]} onChange={(e) => handleCurrencyChange(`${row.key}Previous`, e.target.value)} onBlur={(e) => handleCurrencyBlur(`${row.key}Previous`, e.target.value)} onFocus={(e) => handleCurrencyFocus(`${row.key}Previous`, e.target.value)} style={{ width: "100%", maxWidth: "120px", padding: "4px", border: "1px solid #d6c4a8", borderRadius: "4px", textAlign: "right", fontSize: '11px' }} placeholder="R" />
                     </td>
                   </tr>
                 ))}
@@ -250,10 +249,10 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
                   <tr key={row.key} style={{ backgroundColor: row.highlight ? "#f9f7f3" : "transparent" }}>
                     <td style={{ padding: "6px 10px", borderBottom: "1px solid #d6c4a8", fontWeight: row.highlight ? "600" : "500" }}>{row.label}</td>
                     <td style={{ padding: "6px 10px", borderBottom: "1px solid #d6c4a8", textAlign: "right" }}>
-                      <input type="text" value={currencyValues[`${row.key}Current`]} onChange={(e) => handleCurrencyChange(`${row.key}Current`, e.target.value)} onBlur={(e) => handleCurrencyBlur(`${row.key}Current`, e.target.value)} onFocus={(e) => handleCurrencyFocus(`${row.key}Current`, e.target.value)} style={{ width: "100%", maxWidth: "120px", padding: "4px", border: "1px solid #d6c4a8", borderRadius: "4px", textAlign: "right", fontSize: '11px' }} placeholder="R 0" />
+                      <input type="text" value={currencyValues[`${row.key}Current`]} onChange={(e) => handleCurrencyChange(`${row.key}Current`, e.target.value)} onBlur={(e) => handleCurrencyBlur(`${row.key}Current`, e.target.value)} onFocus={(e) => handleCurrencyFocus(`${row.key}Current`, e.target.value)} style={{ width: "100%", maxWidth: "120px", padding: "4px", border: "1px solid #d6c4a8", borderRadius: "4px", textAlign: "right", fontSize: '11px' }} placeholder="R" />
                     </td>
                     <td style={{ padding: "6px 10px", borderBottom: "1px solid #d6c4a8", textAlign: "right" }}>
-                      <input type="text" value={currencyValues[`${row.key}Previous`]} onChange={(e) => handleCurrencyChange(`${row.key}Previous`, e.target.value)} onBlur={(e) => handleCurrencyBlur(`${row.key}Previous`, e.target.value)} onFocus={(e) => handleCurrencyFocus(`${row.key}Previous`, e.target.value)} style={{ width: "100%", maxWidth: "120px", padding: "4px", border: "1px solid #d6c4a8", borderRadius: "4px", textAlign: "right", fontSize: '11px' }} placeholder="R 0" />
+                      <input type="text" value={currencyValues[`${row.key}Previous`]} onChange={(e) => handleCurrencyChange(`${row.key}Previous`, e.target.value)} onBlur={(e) => handleCurrencyBlur(`${row.key}Previous`, e.target.value)} onFocus={(e) => handleCurrencyFocus(`${row.key}Previous`, e.target.value)} style={{ width: "100%", maxWidth: "120px", padding: "4px", border: "1px solid #d6c4a8", borderRadius: "4px", textAlign: "right", fontSize: '11px' }} placeholder="R" />
                     </td>
                   </tr>
                 ))}
@@ -323,7 +322,7 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
                           type="text"
                           value={data[`incomeAmount_${stream.key}`] || ""}
                           onChange={(e) => handleInputChange(`incomeAmount_${stream.key}`, e.target.value)}
-                          placeholder="R 0"
+                          placeholder="R"
                           style={{ padding: "4px 8px", border: "1px solid #d6c4a8", borderRadius: "4px", textAlign: "right", width: "140px", fontSize: "13px" }}
                         />
                       </td>
@@ -332,7 +331,7 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
                           type="text"
                           value={data[`incomePrevAmount_${stream.key}`] || ""}
                           onChange={(e) => handleInputChange(`incomePrevAmount_${stream.key}`, e.target.value)}
-                          placeholder="R 0"
+                          placeholder="R"
                           style={{ padding: "4px 8px", border: "1px solid #d6c4a8", borderRadius: "4px", textAlign: "right", width: "140px", fontSize: "13px" }}
                         />
                       </td>
@@ -544,7 +543,8 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
               };
               const cash = parseAmount(data.unrestrictedCash);
               const burn = parseAmount(data.monthlyOperatingExpenditure);
-              if (burn > 0) {
+              // A blank cash figure is "not provided", never R0 (upgrade, 14 Dec 2026).
+              if (burn > 0 && String(data.unrestrictedCash || "").trim()) {
                 const runway = (cash / burn).toFixed(1);
                 const isHealthy = runway >= 6;
                 const isModerate = runway >= 3 && runway < 6;
@@ -575,7 +575,7 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
                       backgroundColor: isHealthy ? "#4a7c59" : isModerate ? "#c28e2b" : "#b94a48",
                       color: "white"
                     }}>
-                      {isHealthy ? "Strong Runway (=6 mo)" : isModerate ? "Moderate (3�6 mo)" : "Short (<3 mo)"}
+                      {isHealthy ? "Strong Runway (=6 mo)" : isModerate ? "Moderate (3–6 mo)" : "Short (<3 mo)"}
                     </span>
                   </div>
                 );
@@ -687,7 +687,7 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
       )}
 
       {/* ----------------------------------------------------------------------- */}
-      {/* C. Financial Credibility � each question and its follow-ups grouped */}
+      {/* C. Financial Credibility — each question and its follow-ups grouped */}
       {/* ----------------------------------------------------------------------- */}
       <div className="section-divider">
         <h3>C. Financial Credibility</h3>
@@ -737,7 +737,7 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
           }} className="form-select" required>
             <option value="">Select</option>
             <option value="yes_3_plus">Yes (3+ years)</option>
-            <option value="yes_1_2">1�2 years</option>
+            <option value="yes_1_2">1–2 years</option>
             <option value="none">None</option>
           </select>
         </FormField>
@@ -796,7 +796,7 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
       )}
 
       {/* ----------------------------------------------------------------------- */}
-      {/* Liabilities � grouped: (1) sales terms + overdraft + overdraft follow-ups,   */}
+      {/* Liabilities — grouped: (1) sales terms + overdraft + overdraft follow-ups,   */}
       {/*                       (2) surety + debtors + year end, (3) bonds            */}
       {/* ----------------------------------------------------------------------- */}
       <div className="section-divider">
@@ -853,7 +853,10 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
           </select>
         </FormField>
         <FormField label="When is your financial year end?">
-          <input type="text" name="financialYearEnd" value={data.financialYearEnd || ""} onChange={(e) => handleInputChange("financialYearEnd", e.target.value)} className="form-input" placeholder="e.g., 28 February" />
+          {/* One field, kept in Entity Overview (upgrade, 14 Dec 2026). */}
+          <input type="text" name="financialYearEnd" readOnly aria-readonly="true" className="form-input"
+            value={formatYearEnd(allFormData?.entityOverview?.financialYearEnd) || (data.financialYearEnd ? `${data.financialYearEnd} (earlier answer)` : "Not provided")} />
+          <span style={{ display: "block", fontSize: 12.5, color: "#6B6B6B", marginTop: 4 }}>Set in Entity Overview.</span>
         </FormField>
       </div>
 
@@ -896,8 +899,8 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
         <FormField label={isNGO ? "Are you currently seeking donor funding or grants?" : "Are you currently seeking funding?"}>
           <select name="seekingFunding" value={data.seekingFunding || ""} onChange={(e) => handleInputChange("seekingFunding", e.target.value)} className="form-select">
             <option value="">Select</option>
-            <option value="yes_actively_raising">Yes – actively raising</option>
-            <option value="yes_within_6_12_months">Yes – within 6–12 months</option>
+            <option value="yes_actively_raising">Yes â€“ actively raising</option>
+            <option value="yes_within_6_12_months">Yes â€“ within 6â€“12 months</option>
             <option value="no">No</option>
           </select>
         </FormField>

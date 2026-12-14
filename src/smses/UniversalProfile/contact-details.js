@@ -8,8 +8,13 @@ import { doc, getDoc } from "firebase/firestore"
 import { checkIsNGO } from "./ngoTaxonomy"
 import { getProfileOwnerId } from "../../utils/profile-context"
 
+// Phone numbers in any country's format: digits, spaces, brackets, dashes, an optional leading +.
+const phoneOk = (v) => !String(v || "").trim() || /^\+?[\d\s()-]{7,20}$/.test(String(v).trim())
+const PHONE_HINT = "Include the country code for numbers outside South Africa, e.g. +263 77 123 4567."
+
 export default function ContactDetails({ data = {}, updateData, isNGO: isNgoProp, allFormData }) {
   const [formData, setFormData] = useState({})
+  const [touched, setTouched] = useState({})
   const [isLoading, setIsLoading] = useState(true)
   const isNGO = typeof isNgoProp === "boolean" ? isNgoProp : checkIsNGO(allFormData || { contactDetails: data });
 
@@ -165,6 +170,26 @@ export default function ContactDetails({ data = {}, updateData, isNGO: isNgoProp
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           <h3 className="text-lg font-semibold text-brown-700 mb-4">Primary Contact Person</h3>
+          {(() => {
+            // Reuse people already in the profile instead of typing them again.
+            const om = allFormData?.ownershipManagement || {}
+            const people = [...(om.directors || []).map((d) => ({ name: d?.name, role: (Array.isArray(d?.roles) && d.roles[0]) || "Director" })), ...(om.executives || []).map((e) => ({ name: e?.name, role: e?.position === "Other" ? e?.customPosition : e?.position }))]
+              .filter((p) => typeof p.name === "string" && p.name.trim())
+              .filter((p, i, all) => all.findIndex((q) => q.name.trim() === p.name.trim()) === i)
+              .slice(0, 4)
+            if (!people.length) return null
+            return (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", marginBottom: 12, fontSize: 13 }}>
+                <span style={{ color: "#6B6B6B" }}>Use someone from your profile:</span>
+                {people.map((p) => (
+                  <button key={p.name} type="button" onClick={() => { const u = { ...formData, contactName: p.name.trim(), position: formData.position || p.role || "" }; setFormData(u); updateData(u) }}
+                    style={{ border: "1px solid #D3D2CE", background: "#FFFFFF", borderRadius: 999, padding: "4px 12px", minHeight: 32, fontSize: 13, color: "#372C27", cursor: "pointer" }}>
+                    {p.name.trim()}
+                  </button>
+                ))}
+              </div>
+            )
+          })()}
 
           <div className="grid grid-cols-3 gap-4 mb-4">
             <FormField label="Title" required>
@@ -212,35 +237,57 @@ export default function ContactDetails({ data = {}, updateData, isNGO: isNgoProp
 
           <FormField label={isNGO ? "Organisation Phone" : "Business Phone"} required>
             <input
-              type="text"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
               name="businessPhone"
+              onBlur={() => setTouched((t) => ({ ...t, businessPhone: true }))}
+              aria-invalid={touched.businessPhone && !phoneOk(formData.businessPhone) ? "true" : undefined}
               value={formData.businessPhone || ""}
               onChange={handleChange}
               className="w-full px-3 py-2 border border-brown-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brown-500"
               required
             />
+            {touched.businessPhone && !phoneOk(formData.businessPhone) && <div className="up-field-error" role="alert">Enter a phone number with digits only, for example +27 82 123 4567.</div>}
+            <div style={{ fontSize: 12.5, color: "#6B6B6B", marginTop: 4 }}>{PHONE_HINT}</div>
           </FormField>
 
           <FormField label={isNGO ? "Organisation WhatsApp" : "Business WhatsApp"}>
             <input
-              type="text"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
               name="businessWhatsApp"
+              onBlur={() => setTouched((t) => ({ ...t, businessWhatsApp: true }))}
+              aria-invalid={touched.businessWhatsApp && !phoneOk(formData.businessWhatsApp) ? "true" : undefined}
               value={formData.businessWhatsApp || ""}
               onChange={handleChange}
-              placeholder={isNGO ? "WhatsApp organisation number" : "WhatsApp business number"}
+              placeholder="+27 82 123 4567"
               className="w-full px-3 py-2 border border-brown-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brown-500"
             />
+            {touched.businessWhatsApp && !phoneOk(formData.businessWhatsApp) && <div className="up-field-error" role="alert">Enter a phone number with digits only, for example +27 82 123 4567.</div>}
+            {formData.businessPhone && formData.businessWhatsApp !== formData.businessPhone && (
+              <button type="button" onClick={() => { const u = { ...formData, businessWhatsApp: formData.businessPhone }; setFormData(u); updateData(u) }}
+                style={{ marginTop: 6, border: 0, background: "none", color: "#754A2D", fontWeight: 600, fontSize: 13, cursor: "pointer", padding: 0, minHeight: 28 }}>
+                Same as {isNGO ? "organisation" : "business"} phone
+              </button>
+            )}
           </FormField>
 
           <FormField label="Mobile" required>
             <input
-              type="text"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
               name="mobile"
+              onBlur={() => setTouched((t) => ({ ...t, mobile: true }))}
+              aria-invalid={touched.mobile && !phoneOk(formData.mobile) ? "true" : undefined}
               value={formData.mobile || ""}
               onChange={handleChange}
               className="w-full px-3 py-2 border border-brown-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brown-500"
               required
             />
+            {touched.mobile && !phoneOk(formData.mobile) && <div className="up-field-error" role="alert">Enter a phone number with digits only, for example +27 82 123 4567.</div>}
           </FormField>
 
           <FormField label={isNGO ? "Organisation Email" : "Email"} required>
@@ -307,6 +354,7 @@ export default function ContactDetails({ data = {}, updateData, isNGO: isNgoProp
           )}
 
           <h3 className="text-lg font-semibold text-brown-700 mt-6 mb-4">Social Media Links</h3>
+          <p style={{ fontSize: 13, color: "#6B6B6B", margin: "-8px 0 12px" }}>Marketing Studio uses these to open your own pages when you publish.</p>
 
           <FormField label="LinkedIn">
             <input

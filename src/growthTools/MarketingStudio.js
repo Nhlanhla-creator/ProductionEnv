@@ -445,7 +445,18 @@ function Editor({ ctx, d }) {
   );
 }
 
+// The SME's own page, from Contact Details in the Universal Profile (14 Dec 2026).
+const pageUrl = (v, base) => {
+  const t = String(v || "").trim();
+  if (!t) return base;
+  if (/^https?:\/\//i.test(t)) return t;
+  if (/^[\w.-]+\.[a-z]{2,}/i.test(t)) return `https://${t}`;
+  return `${base}/${t.replace(/^@/, "")}`;
+};
+
 function Publish({ d, setDraft }) {
+  const sme = useSme();
+  const socials = sme.profile?.contactDetails || {};
   const [url, setUrl] = useState("");
   const [when, setWhen] = useState(d.scheduledFor ? d.scheduledFor.slice(0, 10) : "");
   const ok = linkOk(d.format, url);
@@ -457,7 +468,7 @@ function Publish({ d, setDraft }) {
       <ol style={{ margin: 0, paddingLeft: 18, ...TYPE.small, display: "grid", gap: 2 }}><li>Copy the approved text</li><li>Post it on your page</li><li>Paste the link to the live post here</li></ol>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button type="button" style={ui.button} onClick={() => { try { navigator.clipboard.writeText(`${d.title}\n\n${d.body || (d.slides || []).join("\n")}`); } catch { /* clipboard unavailable */ } setDraft(d.id, {}, "Copied for posting"); }}>Copy text</button>
-        <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" style={ui.button}>Open LinkedIn</a>
+        <a href={pageUrl(socials.linkedin, "https://www.linkedin.com")} target="_blank" rel="noopener noreferrer" style={ui.button}>{socials.linkedin ? "Open your LinkedIn page" : "Open LinkedIn"}</a>
       </div>
       <label style={ui.label}>Link to the live post<input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.linkedin.com/posts/..." style={ui.field} /></label>
       {url && !ok && <span role="alert" style={{ ...TYPE.small, color: STATUS.bad }}>That link doesn't look like your live post. Paste the link from your page.</span>}

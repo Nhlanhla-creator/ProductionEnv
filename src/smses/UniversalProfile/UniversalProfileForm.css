@@ -159,3 +159,4 @@
 .universal-profile-container .up-workspace p { margin-bottom: 0; font-size: inherit; color: inherit; }
 .universal-profile-container .up-workspace a { text-decoration: underline; }
 .universal-profile-container .up-shell .up-form h2 { border-bottom: 1px solid #E4E4E4; }
+.universal-profile-container .up-plain:before { display: none; }
