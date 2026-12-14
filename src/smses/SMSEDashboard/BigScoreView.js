@@ -250,6 +250,11 @@ export default function BigScoreView({
               )}
               <span>Methodology v{method?.methodologyVersion || "3.0"}{method?.stageInfo?.stage ? ` · ${method.stageInfo.stage} stage weights` : ""}</span>
             </div>
+            {!readOnly && loaded && bigScore < 50 && (
+              <div style={{ fontSize: 14, color: K.body }}>
+                <strong>Your score is low.</strong> Improve My BIG Score shows what to fix first, starting with the quickest wins.
+              </div>
+            )}
             {!readOnly && (
               <div className="bsv-hero-actions" style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 4 }}>
                 <button type="button" onClick={() => navigateTo("/growth/improve-big-score")}

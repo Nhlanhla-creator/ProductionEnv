@@ -320,7 +320,12 @@ export function BigScoreCard({
     }
   }, [])
 
-  // Catalyst popup on low score
+  const dismissLowScore = () => {
+    setShowCatalystPopup(false)
+    sessionStorage.setItem('catalystPopupDismissed', 'true')
+  }
+
+  // Low-score prompt: sends the SME to Improve My BIG Score
   useEffect(() => {
     const hasDismissedCatalystPopup = sessionStorage.getItem('catalystPopupDismissed')
 
@@ -1346,262 +1351,55 @@ const goTo = (route) => {
       )}
 
       {/* Low Score Popup for scores < 50% */}
+      {/* Low score: point the SME to Improve My BIG Score first (agreed 14 Dec 2026). Advisors and support
+          programmes stay as secondary routes. Shown once per session. */}
       {showCatalystPopup && (
         <div
-          style={{
-            position: "fixed",
-            inset: "0",
-            backgroundColor: "rgba(0, 0, 0, 0.6)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: "999999",
-            padding: "20px",
-          }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setShowCatalystPopup(false)
-              sessionStorage.setItem('catalystPopupDismissed', 'true')
-            }
-          }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="big-low-score-title"
+          style={{ position: "fixed", inset: 0, backgroundColor: "rgba(28,28,28,0.45)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 999999, padding: 20, fontFamily: "Inter, system-ui, sans-serif" }}
+          onClick={(e) => { if (e.target === e.currentTarget) dismissLowScore() }}
+          onKeyDown={(e) => { if (e.key === "Escape") dismissLowScore() }}
         >
-          <div
-            style={{
-              position: "relative",
-              backgroundColor: "#ffffff",
-              borderRadius: "16px",
-              boxShadow: "0 20px 40px rgba(0, 0, 0, 0.2)",
-              zIndex: "999999",
-              maxWidth: "500px",
-              width: "100%",
-              height: "90vh",
-              border: "2px solid #6B6B6B",
-              overflow: "hidden",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div
-              style={{
-                background: "linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)",
-                padding: "24px 30px 20px 30px",
-                color: "white",
-                textAlign: "center",
-                position: "relative",
-              }}
+          <div style={{ background: "#FFFFFF", borderRadius: 18, boxShadow: "0 24px 60px rgba(0,0,0,0.22)", maxWidth: 460, width: "100%", maxHeight: "90vh", overflowY: "auto", padding: "26px 26px 22px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 14 }}>
+              <div aria-hidden="true" style={{ width: 72, height: 72, borderRadius: 999, flexShrink: 0, display: "grid", placeItems: "center", background: `conic-gradient(${scoreLevel.color} ${Math.max(2, bigScore)}%, #E4E4E4 0)` }}>
+                <div style={{ width: 58, height: 58, borderRadius: 999, background: "#fff", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 20, color: "#1C1C1C" }}>{bigScore}</div>
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <h3 id="big-low-score-title" style={{ margin: 0, fontSize: 21, fontWeight: 700, color: "#1C1C1C" }}>Let's lift your BIG Score</h3>
+                <p style={{ margin: "4px 0 0", fontSize: 14, color: "#6B6B6B" }}>{bigScore}/100 · {scoreLevel.level}</p>
+              </div>
+            </div>
+            <p style={{ margin: "0 0 16px", fontSize: 15, lineHeight: 1.5, color: "#372C27" }}>
+              Your score is low, so funders and buyers will see gaps. Improve My BIG Score shows exactly what to fix first, and most of the quick wins are documents you already have.
+            </p>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => { dismissLowScore(); navigate("/growth/improve-big-score") }}
+              style={{ width: "100%", minHeight: 48, borderRadius: 12, border: "none", background: "#754A2D", color: "#fff", fontWeight: 700, fontSize: 15, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontFamily: "inherit" }}
             >
-              <div
-                style={{
-                  position: "absolute",
-                  top: "-30px",
-                  right: "-30px",
-                  width: "100px",
-                  height: "100px",
-                  background: "rgba(255, 255, 255, 0.1)",
-                  borderRadius: "50%",
-                }}
-              ></div>
-              <h3
-                style={{
-                  margin: "0 0 8px 0",
-                  fontSize: "24px",
-                  fontWeight: "700",
-                  letterSpacing: "0.5px",
-                }}
-              >
-                Need Help Getting Started?
-              </h3>
-              <p
-                style={{
-                  margin: "0",
-                  fontSize: "14px",
-                  opacity: "0.9",
-                  fontWeight: "400",
-                }}
-              >
-                We're here to support your business journey
-              </p>
-            </div>
-
-            {/* Content */}
-            <div style={{ padding: "30px", height: "calc(100% - 88px)", overflowY: "auto" }}>
-              <div
-                style={{
-                  textAlign: "center",
-                  marginBottom: "24px",
-                }}
-              >
-                <div
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: "80px",
-                    height: "80px",
-                    backgroundColor: "#F3E8DC",
-                    borderRadius: "50%",
-                    marginBottom: "16px",
-                    border: "3px solid #6B6B6B",
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: "32px",
-                      fontWeight: "800",
-                      color: "#6B6B6B",
-                    }}
-                  >
-                    {bigScore}%
-                  </span>
-                </div>
-                <p
-                  style={{
-                    fontSize: "16px",
-                    color: "#372C27",
-                    margin: "0 0 16px 0",
-                    lineHeight: "1.5",
-                  }}
-                >
-                  Your score indicates you may benefit from incubation or acceleration support to strengthen your business foundation.
-                </p>
-              </div>
-
-              <div
-                style={{
-                  backgroundColor: "#F8F5F2",
-                  padding: "20px",
-                  borderRadius: "12px",
-                  border: "2px solid #E4E4E4",
-                  marginBottom: "24px",
-                }}
-              >
-                <p
-                  style={{
-                    fontSize: "14px",
-                    color: "#4A3B34",
-                    margin: "0 0 12px 0",
-                    fontWeight: "600",
-                  }}
-                >
-                  How We Can Help:
-                </p>
-                <ul
-                  style={{
-                    margin: "0",
-                    paddingLeft: "20px",
-                    color: "#372C27",
-                    fontSize: "14px",
-                    lineHeight: "1.6",
-                  }}
-                >
-                  <li><strong>Find Advisors:</strong> Connect with experienced advisors who can guide your business growth</li>
-                  <li><strong>Catalyst Program:</strong> Get incubation or acceleration support to strengthen your foundation</li>
-                </ul>
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  gap: "12px",
-                  flexDirection: "column",
-                }}
-              >
-                <button
-                  onClick={() => {
-                    navigate("/find-advisors")
-                    setShowCatalystPopup(false)
-                    sessionStorage.setItem('catalystPopupDismissed', 'true')
-                  }}
-                  style={{
-                    padding: "16px 24px",
-                    borderRadius: "10px",
-                    background: "linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)",
-                    color: "white",
-                    border: "none",
-                    fontWeight: "700",
-                    fontSize: "15px",
-                    cursor: "pointer",
-                    transition: "all 0.3s ease",
-                    boxShadow: "0 6px 20px rgba(107, 107, 107, 0.4)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "8px",
-                  }}
-                  onMouseOver={(e) => {
-                    e.target.style.transform = "translateY(-2px)"
-                    e.target.style.boxShadow = "0 8px 25px rgba(107, 107, 107, 0.5)"
-                  }}
-                  onMouseOut={(e) => {
-                    e.target.style.transform = "translateY(0px)"
-                    e.target.style.boxShadow = "0 6px 20px rgba(107, 107, 107, 0.4)"
-                  }}
-                >
-                  <span>Find Advisors</span>
+              Improve my BIG Score <TrendingUp size={17} />
+            </button>
+            <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid #E4E4E4", fontSize: 13, color: "#6B6B6B" }}>
+              Want hands-on help as well?
+              <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+                <button type="button" onClick={() => { dismissLowScore(); navigate("/requests/advisors") }}
+                  style={{ minHeight: 40, padding: "0 14px", borderRadius: 10, border: "1px solid #E4E4E4", background: "#fff", color: "#372C27", fontWeight: 600, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" }}>
+                  Find an advisor
                 </button>
-
-                <button
-                  onClick={() => {
-                    navigate("/support-program-matches")
-                    setShowCatalystPopup(false)
-                    sessionStorage.setItem('catalystPopupDismissed', 'true')
-                  }}
-                  style={{
-                    padding: "16px 24px",
-                    borderRadius: "10px",
-                    background: "linear-gradient(135deg, #9E6E3C 0%, #6B6B6B 100%)",
-                    color: "white",
-                    border: "none",
-                    fontWeight: "700",
-                    fontSize: "15px",
-                    cursor: "pointer",
-                    transition: "all 0.3s ease",
-                    boxShadow: "0 6px 20px rgba(158, 110, 60, 0.4)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "8px",
-                  }}
-                  onMouseOver={(e) => {
-                    e.target.style.transform = "translateY(-2px)"
-                    e.target.style.boxShadow = "0 8px 25px rgba(158, 110, 60, 0.5)"
-                  }}
-                  onMouseOut={(e) => {
-                    e.target.style.transform = "translateY(0px)"
-                    e.target.style.boxShadow = "0 6px 20px rgba(158, 110, 60, 0.4)"
-                  }}
-                >
-                  <span>Catalyst Program</span>
-                  <TrendingUp size={18} />
-                </button>
-
-                <button
-                  onClick={() => {
-                    setShowCatalystPopup(false)
-                    sessionStorage.setItem('catalystPopupDismissed', 'true')
-                  }}
-                  style={{
-                    padding: "12px 24px",
-                    borderRadius: "10px",
-                    background: "transparent",
-                    color: "#6B6B6B",
-                    border: "2px solid #6B6B6B",
-                    fontWeight: "600",
-                    fontSize: "14px",
-                    cursor: "pointer",
-                    transition: "all 0.3s ease",
-                  }}
-                  onMouseOver={(e) => {
-                    e.target.style.backgroundColor = "#F8F5F2"
-                  }}
-                  onMouseOut={(e) => {
-                    e.target.style.backgroundColor = "transparent"
-                  }}
-                >
-                  Maybe Later
+                <button type="button" onClick={() => { dismissLowScore(); navigate("/opportunities/support") }}
+                  style={{ minHeight: 40, padding: "0 14px", borderRadius: 10, border: "1px solid #E4E4E4", background: "#fff", color: "#372C27", fontWeight: 600, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" }}>
+                  Support programmes
                 </button>
               </div>
             </div>
+            <button type="button" onClick={dismissLowScore}
+              style={{ marginTop: 14, width: "100%", minHeight: 40, border: "none", background: "none", color: "#6B6B6B", fontWeight: 600, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" }}>
+              Maybe later
+            </button>
           </div>
         </div>
       )}
