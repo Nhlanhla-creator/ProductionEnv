@@ -228,6 +228,11 @@ export const TWIN_ROLES = Object.freeze({
   SPONSOR_VIEWER:      "corporate_sponsor_or_buyer",
   TAXONOMY_STEWARD:    "taxonomy_steward",
   PLATFORM_ADMIN:      "platform_administrator",
+  // MOS ERP roles: who plans the week, confirms line-ups and captures shifts
+  PLANNER:             "planner",
+  SHIFT_SUPERVISOR:    "shift_supervisor",
+  OPERATOR:            "operator",
+  TALLY_CLERK:         "tally_clerk",
 });
 
 // ── Target/variance status ────────────────────────────────────────────────

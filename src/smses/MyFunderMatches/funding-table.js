@@ -1697,39 +1697,30 @@ export function FundingTable({
       }
 
       try {
+        const applicationMessage = {
+          from: user.uid,
+          fromName: smeName,
+          to: fund.funderId,
+          toName: fund.funderName,
+          subject: `New application to ${fund.fundName} from ${smeName}`,
+          content:
+            `Dear ${fund.funderName},\n\n${smeName} has applied to ${fund.fundName}.\n\n` +
+            `Location: ${shared.location}\nSector: ${shared.sector}\nStage: ${shared.stage}\n` +
+            `Funding required: ${shared.fundingNeeded}\nMatch: ${fund.matchPercentage}%\n\n` +
+            `Log in to review the application.\n\nBIG Marketplace Africa`,
+          date: new Date().toISOString(),
+          applicationId,
+        };
         await Promise.all([
           addDoc(collection(db, "messages"), {
-            to: fund.funderId,
-            toName: fund.funderName,
-            from: "system",
-            fromName: "BIG Marketplace",
-            subject: `New application to ${fund.fundName} from ${smeName}`,
-            content:
-              `Dear ${fund.funderName},\n\n${smeName} has applied to ${fund.fundName}.\n\n` +
-              `Location: ${shared.location}\nSector: ${shared.sector}\nStage: ${shared.stage}\n` +
-              `Funding required: ${shared.fundingNeeded}\nMatch: ${fund.matchPercentage}%\n\n` +
-              `Log in to review the application.\n\nBIG Marketplace Africa`,
-            date: new Date().toISOString(),
+            ...applicationMessage,
             read: false,
             type: "inbox",
-            applicationId,
-            linkTo: "/funder/applications",
           }),
           addDoc(collection(db, "messages"), {
-            to: effectiveUserId,
-            toName: smeName,
-            from: "system",
-            fromName: "BIG Marketplace",
-            subject: `Application sent to ${fund.fundName}`,
-            content:
-              `Dear ${smeName},\n\nYour application to ${fund.fundName} (${fund.funderName}) has been sent.\n\n` +
-              `Instrument: ${fund.fundingInstrument}\nMatch: ${fund.matchPercentage}%\n\n` +
-              `You'll be notified when they respond.\n\nBIG Marketplace Africa`,
-            date: new Date().toISOString(),
-            read: false,
-            type: "inbox",
-            applicationId,
-            linkTo: "/my-applications",
+            ...applicationMessage,
+            read: true,
+            type: "sent",
           }),
         ])
       } catch (messageError) {

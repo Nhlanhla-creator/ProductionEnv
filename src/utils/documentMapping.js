@@ -62,7 +62,30 @@ export const DOCUMENT_MAPPING = {
   "Expense Reimbursement Policy": { id: "expense_reimbursement_policy", category: DOCUMENT_CATEGORIES.ADDITIONAL },
   "Overtime & Compensation Policy": { id: "overtime_compensation_policy", category: DOCUMENT_CATEGORIES.ADDITIONAL },
   "Termination Policy": { id: "termination_policy", category: DOCUMENT_CATEGORIES.ADDITIONAL },
-  "Performance Review Policy": { id: "performance_review_policy", category: DOCUMENT_CATEGORIES.ADDITIONAL }
+  "Performance Review Policy": { id: "performance_review_policy", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  // OPPORTUNITY PACK DOCUMENTS (My Documents, layer 2)
+  "Management Accounts": { id: "managementAccounts", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Cash Flow Forecast": { id: "cashFlowForecast", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Debtors Age Analysis": { id: "debtorsAgeAnalysis", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Asset Register": { id: "assetRegister", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Equipment Quotes": { id: "equipmentQuotes", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Safety File": { id: "safetyFile", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Public Liability Insurance": { id: "publicLiabilityInsurance", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "ISO Certificates": { id: "isoCertificates", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Environmental Management Plan": { id: "environmentalManagementPlan", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "CSD Registration Report": { id: "csdRegistrationReport", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "SBD Forms": { id: "sbdForms", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Municipal Rates Clearance": { id: "municipalRatesClearance", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "CIDB Grading Certificate": { id: "cidbGradingCertificate", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+
+  // UNIFIED MY DOCUMENTS (Fundability and Growth Suite tabs)
+  "Customer Contracts": { id: "customerContracts", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Purchase Order or Letter of Award": { id: "purchaseOrderOrAward", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Supplier Quotes": { id: "supplierQuotes", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Partnership Agreements": { id: "partnershipAgreements", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Licences and Permits": { id: "licencesAndPermits", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Equipment Handbooks": { id: "equipmentHandbooks", category: DOCUMENT_CATEGORIES.ADDITIONAL },
+  "Operating History Data": { id: "operatingHistoryData", category: DOCUMENT_CATEGORIES.ADDITIONAL },
 };
 
 export const DOCUMENT_PATHS = Object.keys(DOCUMENT_MAPPING).reduce((acc, label) => {

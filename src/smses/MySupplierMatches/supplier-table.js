@@ -123,6 +123,7 @@ export {
   analyzeSupplierMatchesWithFallback,
   runAiAnalysisForApplication,
 } from "./supplierMatching"
+import { readAiResults } from "../hooks/aiMatchSessionCache"
 
 /* ════════════════════════════════════════════════════════════════════════════
    Collections.
@@ -1079,7 +1080,7 @@ export function SupplierTable({
       })
       setRatings(ratingsData)
 
-      const cachedAi = aiSnap.exists() ? aiSnap.data().suppliers || {} : {}
+      const cachedAi = aiSnap.exists() ? aiSnap.data().suppliers || {} : readAiResults("supplier", applicationData.id) || {}
 
       const mapped = profilesSnap.docs
         .filter((d) => d.id !== effectiveUserId)
@@ -1693,7 +1694,7 @@ export function SupplierTable({
     setAiError("")
     setAiProgress({ current: 0, total: 0 })
     try {
-      const { processed, analyzedCount, ineligibleCount } = await runAiAnalysisForApplication(
+      const { processed, analyzedCount, ineligibleCount, saved } = await runAiAnalysisForApplication(
         application,
         suppliers.map((s) => s.raw || s),
         { onProgress: setAiProgress, currentUserId: effectiveUserId },
@@ -1717,7 +1718,7 @@ export function SupplierTable({
         "success",
         `AI analysis complete — ${analyzedCount} supplier${analyzedCount === 1 ? "" : "s"} scored${
           ineligibleCount ? `, ${ineligibleCount} skipped as ineligible` : ""
-        }.`,
+        }.${saved === false ? " The scores show for this session only; they could not be saved yet." : ""}`,
         4000,
       )
     } catch (err) {

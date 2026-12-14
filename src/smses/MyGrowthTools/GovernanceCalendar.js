@@ -12,6 +12,10 @@ import {
 import { getAuth } from "firebase/auth";
 import { doc, getDoc, setDoc, addDoc, collection } from "firebase/firestore";
 import { db } from "../../firebaseConfig";
+import { withCompany } from "./shared/companyLink";
+import { REPEAT_OPTIONS, CUSTOM_UNITS, meetingDates, recurrenceLabel } from "./shared/recurrence";
+import MosPilotCard from "../../mos/ui/MosPilotCard";
+import { dueDateEditFields, newActionDueFields } from "./shared/actionDueDates";
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -476,12 +480,11 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
     if (editing) {
       await persist(actions.map((a) => {
         if (a.id !== editing.id) return a;
-        const dueChanged = (a.dueDate || "") !== (form.dueDate || "");
         // `description` is left exactly as it was — context attached at
         // source is not the user's to lose by editing the wording here.
         return { ...a, title: form.action.trim(),
           category: form.category, assignedTo: form.assignedTo, dueDate: form.dueDate, status: form.status,
-          revisedDate: dueChanged ? new Date().toISOString().split("T")[0] : a.revisedDate || null,
+          ...dueDateEditFields(a, form.dueDate),
           updatedAt: new Date().toISOString() };
       }));
     } else {
@@ -489,7 +492,8 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
         id: generateId(), title: form.action.trim(), description: "",
         category: form.category, assignedTo: form.assignedTo, dueDate: form.dueDate,
         status: form.status, archived: false, meetingId: meeting.id,
-        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), revisedDate: null,
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+        ...newActionDueFields(form.dueDate),
       }]);
     }
     setShowForm(false); setEditing(null);
@@ -945,6 +949,7 @@ const GovernanceCalendar = ({ activeSection, isInvestorView, targetUid }) => {
     title: "", category: RAPS_CATEGORIES[0].name, departments: [],
     purpose: "", agenda: "", preparations: "", participants: [],
     repeatType: "none", startDate: "", endDate: "", time: "10:00",
+    customInterval: 2, customUnit: "weeks",
   });
   const [errors, setErrors] = useState({});
 
@@ -954,6 +959,7 @@ const GovernanceCalendar = ({ activeSection, isInvestorView, targetUid }) => {
     title: "", category: RAPS_CATEGORIES[0].name, departments: [],
     purpose: "", agenda: "", preparations: "", participants: [],
     repeatType: "none", startDate: "", time: "",
+    customInterval: 2, customUnit: "weeks",
   });
 
   const today = new Date();
@@ -1066,30 +1072,13 @@ const GovernanceCalendar = ({ activeSection, isInvestorView, targetUid }) => {
   const toggleDepartmentFilter = (name) =>
     setDepartmentFilter((p) => (p.includes(name) ? p.filter((d) => d !== name) : [...p, name]));
 
-  const generateInstances = (startDate, endDate, repeatType, time) => {
-    const instances = [];
-    const start = new Date(startDate);
-    const end = endDate ? new Date(endDate) : null;
-    const maxEnd = new Date(start); maxEnd.setFullYear(maxEnd.getFullYear() + 1);
-    const actualEnd = end && end < maxEnd ? end : maxEnd;
-    const push = (d) => instances.push({ instanceId: generateId(), date: d.toISOString(), time, status: "scheduled" });
-
-    if (repeatType === "none") {
-      if (start < today) throw new Error("Cannot schedule meetings on past dates");
-      push(start);
-      return instances;
-    }
-    const max = { weekly: 52, monthly: 12, quarterly: 4 };
-    let current = new Date(start), i = 0;
-    while ((!end || current <= actualEnd) && i < (max[repeatType] || 12)) {
-      if (current >= today) push(new Date(current));
-      if (repeatType === "weekly") current.setDate(current.getDate() + 7);
-      else if (repeatType === "monthly") current.setMonth(current.getMonth() + 1);
-      else current.setMonth(current.getMonth() + 3);
-      i++;
-    }
-    return instances;
-  };
+  // Dates are stored as UTC midnight of the chosen day, as before.
+  const generateInstances = (startDate, endDate, repeatType, time, custom) =>
+    meetingDates({ startDate, endDate, repeatType, custom, today }).map((d) => ({
+      instanceId: generateId(),
+      date: new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString(),
+      time, status: "scheduled",
+    }));
 
   const addParticipant = () => setFormData((p) => ({ ...p, participants: [...p.participants, { name: "", email: "" }] }));
   const removeParticipant = (i) => setFormData((p) => ({ ...p, participants: p.participants.filter((_, x) => x !== i) }));
@@ -1124,7 +1113,8 @@ const GovernanceCalendar = ({ activeSection, isInvestorView, targetUid }) => {
       const catMeta = getCategoryMeta(formData.category);
       let instances;
       try {
-        instances = generateInstances(formData.startDate, formData.endDate, formData.repeatType, formData.time);
+        instances = generateInstances(formData.startDate, formData.endDate, formData.repeatType, formData.time,
+          { interval: formData.customInterval, unit: formData.customUnit });
       } catch (error) {
         setErrors({ startDate: errText(error) });
         setLoading(false);
@@ -1146,6 +1136,7 @@ const GovernanceCalendar = ({ activeSection, isInvestorView, targetUid }) => {
         participants: formData.participants,
         isRecurring: formData.repeatType !== "none",
         recurrencePattern: formData.repeatType !== "none" ? formData.repeatType : null,
+        recurrenceCustom: formData.repeatType === "custom" ? { interval: Number(formData.customInterval) || 1, unit: formData.customUnit } : null,
         instances, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
         // Looking Back / Looking Forward
         highlights: "", lowlights: "", opportunities: "", priorities: "",
@@ -1157,7 +1148,7 @@ const GovernanceCalendar = ({ activeSection, isInvestorView, targetUid }) => {
       const formattedDate = new Date(formData.startDate).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
       const isDoubleBooked = !!conflictingMeetingData?.length;
 
-      setFormData({ title: "", category: RAPS_CATEGORIES[0].name, departments: [], purpose: "", agenda: "", preparations: "", participants: [], repeatType: "none", startDate: "", endDate: "", time: "10:00" });
+      setFormData({ title: "", category: RAPS_CATEGORIES[0].name, departments: [], purpose: "", agenda: "", preparations: "", participants: [], repeatType: "none", startDate: "", endDate: "", time: "10:00", customInterval: 2, customUnit: "weeks" });
       setErrors({}); setShowAddModal(false);
       setConflictingMeetingData(null); setPendingMeetingData(null);
 
@@ -1265,6 +1256,7 @@ BIG Marketplace Team`;
       departments: meeting.departments || [], purpose: meeting.purpose || "",
       agenda: meeting.agenda || "", preparations: meeting.preparations || "",
       participants: meeting.participants || [], repeatType: meeting.recurrencePattern || "none",
+      customInterval: meeting.recurrenceCustom?.interval || 2, customUnit: meeting.recurrenceCustom?.unit || "weeks",
       startDate: d.toISOString().split("T")[0], time: first?.time || "10:00",
     });
     setShowEditModal(true);
@@ -1294,12 +1286,28 @@ BIG Marketplace Team`;
         participants: editFormData.participants,
         isRecurring: editFormData.repeatType !== "none",
         recurrencePattern: editFormData.repeatType !== "none" ? editFormData.repeatType : null,
+        recurrenceCustom: editFormData.repeatType === "custom" ? { interval: Number(editFormData.customInterval) || 1, unit: editFormData.customUnit } : null,
         updatedAt: new Date().toISOString(), instances: [...(editingMeeting.instances || [])],
       };
 
       const oldDate = editingMeeting.instances?.[0]?.date;
       const oldTime = editingMeeting.instances?.[0]?.time;
-      if (updated.instances.length > 0) {
+      const newCustom = updated.recurrenceCustom ? JSON.stringify(updated.recurrenceCustom) : "";
+      const oldCustom = editingMeeting.recurrenceCustom ? JSON.stringify(editingMeeting.recurrenceCustom) : "";
+      const frequencyChanged = (editingMeeting.recurrencePattern || "none") !== (updated.recurrencePattern || "none") || newCustom !== oldCustom;
+      if (frequencyChanged && editFormData.repeatType !== "none") {
+        // Keep past meetings as they were; rebuild upcoming dates from the start date shown in the form.
+        let upcoming;
+        try {
+          upcoming = generateInstances(editFormData.startDate, null, editFormData.repeatType, editFormData.time,
+            { interval: editFormData.customInterval, unit: editFormData.customUnit });
+        } catch (error) {
+          notify("error", errText(error)); setLoading(false);
+          return;
+        }
+        const past = (editingMeeting.instances || []).filter((i) => new Date(i.date) < today);
+        updated.instances = [...past, ...upcoming];
+      } else if (updated.instances.length > 0) {
         updated.instances[0] = { ...updated.instances[0], date: new Date(editFormData.startDate).toISOString(), time: editFormData.time };
       }
       const newDate = updated.instances?.[0]?.date;
@@ -1309,6 +1317,7 @@ BIG Marketplace Team`;
       if (editingMeeting.title !== updated.title) changes.push(`Title changed to "${updated.title}"`);
       if (oldDate !== newDate) changes.push("Date changed");
       if (oldTime !== newTime) changes.push(`Time changed from ${oldTime} to ${newTime}`);
+      if (frequencyChanged) changes.push(`Frequency changed to ${recurrenceLabel(updated)}`);
       if (editingMeeting.category !== updated.category) changes.push(`Category changed to ${updated.category}`);
       if (JSON.stringify(editingMeeting.departments) !== JSON.stringify(updated.departments)) changes.push("Departments updated");
       if (JSON.stringify(editingMeeting.participants) !== JSON.stringify(updated.participants)) changes.push("Participants updated");
@@ -1563,6 +1572,7 @@ BIG Marketplace Team`;
           </button>
         </div>
       )}
+      <MosPilotCard companyId={effectiveUid} currentUid={currentUser?.uid} />
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", flexWrap: "wrap", marginBottom: "20px", paddingBottom: "16px", borderBottom: "2px solid #e8ddd4" }}>
         <div>
           <h1 style={{ color: "#5d4037", fontSize: "28px", fontWeight: 700, margin: 0, marginBottom: "8px", letterSpacing: "-0.5px" }}>Governance Calendar</h1>
@@ -1693,7 +1703,7 @@ BIG Marketplace Team`;
                     {meeting.isRecurring && (
                       <span style={{ display: "flex", alignItems: "center", gap: "4px" }}>
                         <FaSyncAlt size={10} />
-                        {meeting.recurrencePattern === "weekly" ? "Weekly" : meeting.recurrencePattern === "monthly" ? "Monthly" : "Quarterly"}
+                        {recurrenceLabel(meeting)}
                       </span>
                     )}
                   </div>
@@ -1893,11 +1903,7 @@ BIG Marketplace Team`;
                         <div style={{ fontSize: "11px", color: "#8d6e63" }}>Frequency</div>
                         <div style={{ fontSize: "14px", color: "#4a352f", fontWeight: 500, display: "flex", alignItems: "center", gap: "6px" }}>
                           <FaSyncAlt size={11} color="#8d6e63" />
-                          {showDetailsModal.isRecurring
-                            ? showDetailsModal.recurrencePattern === "weekly" ? "Weekly"
-                              : showDetailsModal.recurrencePattern === "monthly" ? "Monthly"
-                              : showDetailsModal.recurrencePattern === "quarterly" ? "Quarterly" : "Custom"
-                            : "One-time"}
+                          {recurrenceLabel(showDetailsModal)}
                         </div>
                       </div>
                       <div>
@@ -1977,7 +1983,7 @@ BIG Marketplace Team`;
                         </button>
                       </>
                     )}
-                    <button onClick={() => { const id = showDetailsModal.id; setShowDetailsModal(null); navigate(`/raps-overview?meeting=${id}`); }}
+                    <button onClick={() => { const id = showDetailsModal.id; setShowDetailsModal(null); navigate(withCompany(`/raps-overview?meeting=${id}`, effectiveUid, currentUser?.uid)); }}
                       style={{ padding: "8px 16px", backgroundColor: "#e6d7c3", color: "#4a352f", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: 500, fontSize: "13px", display: "flex", alignItems: "center", gap: "6px" }}>
                       <FaClipboardList size={12} /> View Full Overview
                     </button>
@@ -2128,13 +2134,21 @@ BIG Marketplace Team`;
               <div style={formGroup}>
                 <label style={label}>Repeat Frequency</label>
                 <select value={formData.repeatType} onChange={(e) => setFormData({ ...formData, repeatType: e.target.value })} style={select(false)}>
-                  <option value="none">One-time meeting</option>
-                  <option value="weekly">Weekly (every 7 days)</option>
-                  <option value="monthly">Monthly (same date each month)</option>
-                  <option value="quarterly">Quarterly (every 3 months)</option>
+                  {REPEAT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
+                {formData.repeatType === "custom" && (
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "8px", fontSize: "13px", color: "#5d4037" }}>
+                    <span>Every</span>
+                    <input type="number" min="1" max="365" value={formData.customInterval}
+                      onChange={(e) => setFormData({ ...formData, customInterval: e.target.value })}
+                      style={{ ...input(false), width: "80px" }} />
+                    <select value={formData.customUnit} onChange={(e) => setFormData({ ...formData, customUnit: e.target.value })} style={{ ...select(false), width: "140px" }}>
+                      {CUSTOM_UNITS.map((u) => <option key={u.value} value={u.value}>{u.label}</option>)}
+                    </select>
+                  </div>
+                )}
                 <div style={{ fontSize: "11px", color: "#8d6e63", marginTop: "4px", fontStyle: "italic" }}>
-                  Recurring meetings are generated for up to one year ahead.
+                  Recurring meetings are generated up to one year ahead (daily and weekday meetings: 3 months unless you set an end date).
                 </div>
               </div>
 
@@ -2250,11 +2264,19 @@ BIG Marketplace Team`;
               <div style={formGroup}>
                 <label style={label}>Repeat Frequency</label>
                 <select value={editFormData.repeatType} onChange={(e) => setEditFormData({ ...editFormData, repeatType: e.target.value })} style={select(false)}>
-                  <option value="none">One-time meeting</option>
-                  <option value="weekly">Weekly (every 7 days)</option>
-                  <option value="monthly">Monthly (same date each month)</option>
-                  <option value="quarterly">Quarterly (every 3 months)</option>
+                  {REPEAT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
+                {editFormData.repeatType === "custom" && (
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "8px", fontSize: "13px", color: "#5d4037" }}>
+                    <span>Every</span>
+                    <input type="number" min="1" max="365" value={editFormData.customInterval}
+                      onChange={(e) => setEditFormData({ ...editFormData, customInterval: e.target.value })}
+                      style={{ ...input(false), width: "80px" }} />
+                    <select value={editFormData.customUnit} onChange={(e) => setEditFormData({ ...editFormData, customUnit: e.target.value })} style={{ ...select(false), width: "140px" }}>
+                      {CUSTOM_UNITS.map((u) => <option key={u.value} value={u.value}>{u.label}</option>)}
+                    </select>
+                  </div>
+                )}
               </div>
             </div>
 

@@ -11,6 +11,11 @@ import { CALENDAR_ROLES } from "../../utils/calendarRoles";
 import { resolveCounterpartProfile } from "../../utils/counterpartProfile";
 
 import "./Calendar.css";
+import UnifiedCalendar from "../../mos/preview/calendar";
+import { MODULES } from "../../mos/preview/data";
+import { useEcosystemEvents } from "../../mos/services/ecosystemEvents";
+import { getMosSwitch } from "../../mos/services/mosStore";
+import { useRecords, useMine, calendarItems } from "../../opportunities/engine";
 
 const Calendar = ({ role = "sme" }) => {
   const roleConfig = CALENDAR_ROLES[role] || CALENDAR_ROLES.sme;
@@ -24,6 +29,18 @@ const Calendar = ({ role = "sme" }) => {
   });
 
   const [matchesList, setMatchesList] = useState([]);
+  // One calendar: ecosystem meetings for everyone, plus internal Growth Suite meetings when the company has it.
+  const meetings = useEcosystemEvents();
+  // Tenders followed, bids in progress and events saved on My Opportunities add their dates here.
+  const opportunities = useRecords();
+  const [mineOpps] = useMine();
+  const ecosystem = [...meetings, ...calendarItems(opportunities, mineOpps)];
+  const [mosOn, setMosOn] = useState(false);
+  useEffect(() => {
+    if (role !== "sme") return undefined;
+    const unsub = onAuthStateChanged(getAuth(), async (u) => { const sw = u ? await getMosSwitch(u.uid) : { enabled: false }; setMosOn(!!sw.enabled); });
+    return () => unsub();
+  }, [role]);
   const [loadingRecipients, setLoadingRecipients] = useState(true);
 
   useEffect(() => {
@@ -118,8 +135,13 @@ const Calendar = ({ role = "sme" }) => {
           <EventData />
         </section>
 
+        <section style={{ margin: "16px 0" }}>
+          <UnifiedCalendar mods={MODULES} external={ecosystem} showInternal={mosOn} title={mosOn ? "My calendar: Growth Suite meetings and ecosystem meetings" : "My calendar"} />
+        </section>
+
         <section className="calendar-meetings-section">
           <Meetings
+            role={role}
             stats={stats}
             setStats={setStats}
             matchesList={matchesList}

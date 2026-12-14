@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "tuts-7ea8c",
+    "dev": "tuts-7ea8c",
+    "prod": "production-environment-cf7da"
+  }
+}

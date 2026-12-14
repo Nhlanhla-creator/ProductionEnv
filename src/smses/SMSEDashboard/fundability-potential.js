@@ -188,8 +188,8 @@ export const CAPITAL_APPEAL_SPLIT = {
 }
 
 // Capital Appeal = Financial Strength + ESG Strength. The four components are
-// weighted equally; a component that is not scored yet is left out and the
-// others share its weight, so an unscored pillar never counts as a zero.
+// weighted equally. Missing Environmental or Social evidence is scored 0,
+// not omitted, so absent data cannot raise or renormalise the Capital Appeal.
 export const CAPITAL_APPEAL_PILLARS = [
   { key: "financialStrength", label: "Financial Strength", weight: 25, scored: true },
   { key: "environmental", label: "Environmental Strength", weight: 25, scored: false },
@@ -199,12 +199,7 @@ export const CAPITAL_APPEAL_PILLARS = [
 
 // Share of Capital Appeal (0-100) held by each scored component.
 export const capitalAppealShares = ({ hasGovernance, hasEnvironmental, hasSocial } = {}) => {
-  const availability = { governance: !!hasGovernance, environmental: !!hasEnvironmental, social: !!hasSocial }
-  const live = CAPITAL_APPEAL_PILLARS.filter((p) =>
-    p.scored || availability[p.key]
-  )
-  const total = live.reduce((n, p) => n + p.weight, 0) || 1
-  return Object.fromEntries(CAPITAL_APPEAL_PILLARS.map((p) => [p.key, live.includes(p) ? (p.weight / total) * 100 : 0]))
+  return Object.fromEntries(CAPITAL_APPEAL_PILLARS.map((p) => [p.key, p.weight]))
 }
 
 const percentCredit = (value, target) => Math.min(Math.max(num(value) || 0, 0) / target, 1)
@@ -1457,10 +1452,13 @@ export const buildCapitalAppealAssessment = ({
   socialBreakdown = [],
   today = new Date(),
 }) => {
+  environmentalPercent = environmentalPercent == null ? 0 : environmentalPercent
+  socialPercent = socialPercent == null ? 0 : socialPercent
+  governancePercent = governancePercent == null ? 0 : governancePercent
   const shares = capitalAppealShares({
-    hasGovernance: governancePercent != null,
-    hasEnvironmental: environmentalPercent != null,
-    hasSocial: socialPercent != null,
+    hasGovernance: true,
+    hasEnvironmental: true,
+    hasSocial: true,
   })
   const fsShare = shares.financialStrength / 100
   const stage = resolveBigStage(profileData)
@@ -1525,9 +1523,9 @@ export const buildCapitalAppealAssessment = ({
   // ── Original ──
   const totalRaw =
     fs.percent * (shares.financialStrength / 100) +
-    (environmentalPercent != null ? environmentalPercent * (shares.environmental / 100) : 0) +
-    (socialPercent != null ? socialPercent * (shares.social / 100) : 0) +
-    (governancePercent != null ? governancePercent * (shares.governance / 100) : 0)
+    (environmentalPercent != null ? environmentalPercent : 0) * (shares.environmental / 100) +
+    (socialPercent != null ? socialPercent : 0) * (shares.social / 100) +
+    (governancePercent != null ? governancePercent : 0) * (shares.governance / 100)
   const fsItems = financialStrength.items
   const fundItems = blocks.flatMap((b) => (b.key === "fundability" ? b.items : []))
   const allItems = [...fsItems, ...fundItems]

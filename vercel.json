@@ -52,6 +52,43 @@
       "continue": true
     },
     {
+      "src": "/.*",
+      "has": [
+        {
+          "type": "host",
+          "value": "bigmarketplace.biz"
+        }
+      ],
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow, noarchive"
+      },
+      "continue": true
+    },
+    {
+      "src": "/.*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.bigmarketplace.biz"
+        }
+      ],
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow, noarchive"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(?!robots\\.txt$|api/).*",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-User|Claude-SearchBot|anthropic-ai|CCBot|PerplexityBot|Perplexity-User|Bytespider|Amazonbot|meta-externalagent|FacebookBot|cohere-ai|Diffbot|YouBot|Omgilibot|ImagesiftBot|PetalBot|DataForSeoBot|scrapy|python-requests|Go-http-client|HeadlessChrome).*"
+        }
+      ],
+      "status": 403
+    },
+    {
       "src": "/about(page)?/?$",
       "status": 404,
       "caseSensitive": false

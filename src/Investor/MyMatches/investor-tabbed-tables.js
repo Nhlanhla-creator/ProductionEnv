@@ -84,7 +84,9 @@ const businessDaysBetween = (start, end) => {
 const NEGATIVE_STATUS_RE = /declin|withdraw|unsuccess|reject|not proceed|pass/i;
 
 // Funded statuses for successful deals
-const FUNDED_STATUSES = ["Funded", "Deal Complete"];
+const FUNDED_STATUSES = ["Funded", "Deal Complete", "Completed", "Closed", "Successful", "Approved", "Accepted", "Executed", "Signed","Deal Closed"];
+const isFundedStatus = (status) =>
+  FUNDED_STATUSES.some((fundedStatus) => status.toLowerCase().includes(fundedStatus.toLowerCase()));
 
 // Renders straight to <body> so `position: fixed` popups can't be trapped
 const PopupPortal = ({ children }) => {
@@ -391,16 +393,22 @@ const SuccessfulInvestorDealsTable = ({ onCountChange }) => {
 
     try {
       setLoading(true);
+      const stages = getActiveStages(loadPipelineSettings());
 
       const snapshot = await getDocs(query(collection(db, "investorApplications"), where("funderId", "==", user.uid)));
 
       const rows = [];
       for (const docSnap of snapshot.docs) {
         const data = docSnap.data();
-        const rawStatus = (data.pipelineStage || data.stage || data.status || "").toString();
+        const statuses = [data.pipelineStage, data.stage, data.status]
+          .filter((status) => status !== null && status !== undefined && status !== "")
+          .map((status) => status.toString().trim())
+          .filter(Boolean);
+        const closedStatus = statuses.find((status) => mapStatusToStageId(status, stages) === "closed");
+        const fundedStatus = statuses.find(isFundedStatus);
+        const rawStatus = closedStatus || fundedStatus || statuses[0] || "";
 
-        // Only show funded/deal complete applications
-        if (!FUNDED_STATUSES.some(s => rawStatus.toLowerCase().includes(s.toLowerCase()))) continue;
+        if (!closedStatus && !fundedStatus) continue;
 
         let smeName = data.companyName || data.smeName || "Unnamed Business";
         let location = "Not specified";

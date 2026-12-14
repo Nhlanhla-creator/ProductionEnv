@@ -275,16 +275,16 @@ const ProductApplication = ({
 
   /**
    * Kick off AI analysis in the background after submission.
-   * Errors are swallowed — this should never block or surface to the user.
-   * After completion, calls onAnalysisComplete callback if provided.
-   * Progress is reported via onAnalysisProgress callback.
+   * It never blocks the user, but it always ends: the progress overlay is closed in `finally`, whether the
+   * analysis worked, found no suppliers, or failed. A failure is logged and the user is told the structured
+   * matches are ready without the AI scores.
    */
   const triggerAiAnalysisInBackground = async (docId, currentFormData) => {
     try {
       const suppliers = await fetchAllSuppliers()
       if (!suppliers.length) return
       const appForAi = { id: docId, ...currentFormData }
-      
+
       await runAiAnalysisForApplication(appForAi, suppliers, {
         onProgress: (progress) => {
           if (onAnalysisProgress) {
@@ -292,13 +292,14 @@ const ProductApplication = ({
           }
         },
       })
-      
-      // Notify parent to refresh AI cache in useMatches hook
+    } catch (err) {
+      console.error("[ProductApplication] AI analysis did not finish:", err)
+      showToast("info", "Your supplier matches are ready. The AI scores could not be added this time.", 6000)
+    } finally {
+      // Notify parent to close the overlay and refresh the AI cache in useMatches
       if (onAnalysisComplete) {
         onAnalysisComplete(docId)
       }
-    } catch (err) {
-      // Silently handle errors — this should never block user
     }
   }
 

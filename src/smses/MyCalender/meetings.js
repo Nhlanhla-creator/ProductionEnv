@@ -889,7 +889,7 @@ const EventCounterpart = styled.div`
 `;
 
 // Main Component
-const Meetings = ({ stats, setStats, matchesList  }) => {
+const Meetings = ({ role = "sme", stats, setStats, matchesList }) => {
   const [activeTab, setActiveTab] =
   useState('incoming');
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -1014,12 +1014,25 @@ useEffect(() => {
       // Fetch both collections in parallel
       const fetchMeetings = async () => {
         try {
-          const [smeSnapshot, supplierSnapshot] = await Promise.all([
-            getDocs(query(collection(db, "smeCalendarEvents"), where("smeId", "==", user.uid))),
+          const smeEventQueries = [
+            query(collection(db, "smeCalendarEvents"), where("smeId", "==", user.uid)),
+          ];
+          if (role === "investor") {
+            smeEventQueries.push(
+              query(collection(db, "smeCalendarEvents"), where("funderId", "==", user.uid))
+            );
+          }
+          const [smeSnapshots, supplierSnapshot] = await Promise.all([
+            Promise.all(smeEventQueries.map((request) => getDocs(request))),
             getDocs(query(collection(db, "supplierCalendarEvents"), where("supplierId", "==", user.uid)))
           ]);
 
-          const allDocs = [...smeSnapshot.docs, ...supplierSnapshot.docs];
+          const allDocs = Array.from(
+            new Map(
+              [...smeSnapshots.flatMap((snapshot) => snapshot.docs), ...supplierSnapshot.docs]
+                .map((docSnap) => [docSnap.ref.path, docSnap])
+            ).values()
+          );
           
           // Collect unique requester IDs first
           const requesterIds = [];
@@ -1086,8 +1099,7 @@ if (
 else if (
   createdBy === user.uid &&
   recipientId &&
-  recipientId !== user.uid &&
-  !isInvitation
+  recipientId !== user.uid
 ) {
   requestDirection = "outgoing";
 }
@@ -1327,6 +1339,13 @@ meetingsData.push({
         debouncedUpdate
       );
 
+      const unsubInvestorEvents = role === "investor"
+        ? onSnapshot(
+            query(collection(db, "smeCalendarEvents"), where("funderId", "==", user.uid)),
+            debouncedUpdate
+          )
+        : () => {};
+
       const unsub2 = onSnapshot(
         query(collection(db, "supplierCalendarEvents"), where("supplierId", "==", user.uid)),
         debouncedUpdate
@@ -1334,6 +1353,7 @@ meetingsData.push({
 
       return () => {
         unsub1();
+        unsubInvestorEvents();
         unsub2();
         clearTimeout(timeoutId);
       };
@@ -1349,7 +1369,7 @@ meetingsData.push({
     // fetchRequesterDetails via closure, so nothing here goes stale — it's
     // just no longer a re-run trigger.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [role]);
 
   // ── Derived "effective status" ──────────────────────────────────────────
   // The stored `status` field only tells you what was last written

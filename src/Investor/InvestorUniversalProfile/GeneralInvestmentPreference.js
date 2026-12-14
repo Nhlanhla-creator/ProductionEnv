@@ -2,6 +2,7 @@
 "use client"
 
 import React, { useState } from "react"
+import { legacyStageOptions } from "./profileFieldConsistency"
 import { ChevronDown, ChevronUp } from "lucide-react"
 
 // ============================================
@@ -50,14 +51,9 @@ const africanCountries = [
   { value: "Zambia", label: "Zambia" }, { value: "Zimbabwe", label: "Zimbabwe" },
 ]
 
-const fundStructureOptions = [
-  { value: "Closed-end Fund", label: "Closed-end Fund" },
-  { value: "Open-end Fund", label: "Open-end Fund" },
-  { value: "Evergreen Fund", label: "Evergreen Fund" },
-  { value: "Hybrid Structure", label: "Hybrid Structure" },
-]
 
 const investmentStageOptions = [
+  ...legacyStageOptions,
   { value: "Pre-seed", label: "Pre-seed" }, { value: "Seed", label: "Seed" },
   { value: "Series A", label: "Series A" }, { value: "Series B", label: "Series B" },
   { value: "Series C+", label: "Series C+" }, { value: "Growth/PE", label: "Growth/PE" },
@@ -159,11 +155,6 @@ const sectorExclusionsOptions = [...sectorFocusOptions]
 // These only make sense as exclusions, never as a sector to focus on.
 const EXCLUSION_ONLY_SECTORS = ["Sin Sectors", "Social & Ethical Controversy Sectors", "ESG Restricted Sectors"]
 const sectorFocusSelectable = sectorFocusOptions.filter((o) => !EXCLUSION_ONLY_SECTORS.includes(o.value))
-
-const NUMERIC_FIELDS = [
-  "minimumBigScore", "minimumComplianceScore", "minimumFinancialStrength", "minimumOperationalStrength",
-  "minimumRevenue", "minimumYearsTrading", "minimumTicketSize", "maximumTicketSize",
-]
 
 const geographicFocusOptions = [
   { value: "Global", label: "Global" }, { value: "Regional (NA)", label: "Regional (NA)" },
@@ -312,11 +303,9 @@ function MultiSelect({ options, selected, onChange, label }) {
 // ============================================
 
 export default function GeneralInvestmentPreference({ data = {}, updateData }) {
-  // Scores, revenue, years and tickets are saved as numbers: stored as text,
-  // "100" compares as smaller than "75" in the matching code.
   const handleChange = (e) => {
     const { name, value } = e.target
-    updateData({ [name]: NUMERIC_FIELDS.includes(name) && value !== "" ? Number(value) : value })
+    updateData({ [name]: value })
   }
 
   const handleMultiSelectChange = (field, value) => {
@@ -364,7 +353,7 @@ export default function GeneralInvestmentPreference({ data = {}, updateData }) {
     <div style={{ padding: "24px", maxWidth: "1200px", margin: "0 auto" }}>
       <h2 style={{ fontSize: "24px", fontWeight: "bold", color: "#5d4037", marginBottom: "8px" }}>General Investment Preferences</h2>
       <p style={{ fontSize: "14px", color: "#8d6e63", marginBottom: "24px" }}>
-        Define your investment preferences including fund structure, sector focus, geographic preferences, and exit strategies.
+        Define your investment preferences including investment stages, sector focus, geographic preferences, and exit strategies.
       </p>
 
       {/* Funder Identity Section */}
@@ -395,14 +384,7 @@ export default function GeneralInvestmentPreference({ data = {}, updateData }) {
         <h3 style={sectionTitleStyle}>Investment Preferences</h3>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px", marginBottom: "24px" }}>
           <div>
-            <label style={labelStyle}>Fund Structure</label>
-            <select name="fundStructure" value={data.fundStructure || ""} onChange={handleChange} style={inputStyle}>
-              <option value="">Select Fund Structure</option>
-              {fundStructureOptions.map((option) => (<option key={option.value} value={option.value}>{option.label}</option>))}
-            </select>
-          </div>
-          <div>
-            <label style={labelStyle}>Legal Entity Fit</label>
+            <label style={labelStyle}>Legal Entity Types You Invest In</label>
             <select name="legalEntityFit" value={data.legalEntityFit || ""} onChange={handleChange} style={inputStyle}>
               <option value="">Select Legal Entity</option>
               {legalEntityOptions.map((option) => (<option key={option.value} value={option.value}>{option.label}</option>))}
@@ -456,62 +438,6 @@ export default function GeneralInvestmentPreference({ data = {}, updateData }) {
               <option value="">Select Risk Appetite</option>
               {riskAppetiteOptions.map((option) => (<option key={option.value} value={option.value}>{option.label}</option>))}
             </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Minimum Requirements Section */}
-      <div style={sectionStyle}>
-        <h3 style={sectionTitleStyle}>Minimum Requirements (Optional)</h3>
-        <p style={{ fontSize: "14px", color: "#8d6e63", marginBottom: "20px" }}>
-          Set the minimum thresholds an SME must meet before being matched to you. Leave any field blank if it doesn't apply.
-        </p>
-
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px", marginBottom: "24px" }}>
-          <div>
-            <label style={labelStyle}>Minimum BIG Score</label>
-            <input type="number" name="minimumBigScore" value={data.minimumBigScore || ""} onChange={handleChange} placeholder="e.g. 65" min="0" max="100" style={inputStyle} />
-            <small style={{ color: "#a0826d", fontSize: "11px", display: "block", marginTop: "4px" }}>Out of 100. Leave blank to use the platform default (75)</small>
-          </div>
-          <div>
-            <label style={labelStyle}>Minimum Compliance Score</label>
-            <input type="number" name="minimumComplianceScore" value={data.minimumComplianceScore || ""} onChange={handleChange} placeholder="e.g. 80" min="0" max="100" style={inputStyle} />
-            <small style={{ color: "#a0826d", fontSize: "11px", display: "block", marginTop: "4px" }}>Out of 100</small>
-          </div>
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px", marginBottom: "24px" }}>
-          <div>
-            <label style={labelStyle}>Minimum Financial Strength</label>
-            <input type="number" name="minimumFinancialStrength" value={data.minimumFinancialStrength || ""} onChange={handleChange} placeholder="e.g. 70" min="0" max="100" style={inputStyle} />
-            <small style={{ color: "#a0826d", fontSize: "11px", display: "block", marginTop: "4px" }}>Out of 100</small>
-          </div>
-          <div>
-            <label style={labelStyle}>Minimum Operational Strength</label>
-            <input type="number" name="minimumOperationalStrength" value={data.minimumOperationalStrength || ""} onChange={handleChange} placeholder="e.g. 65" min="0" max="100" style={inputStyle} />
-            <small style={{ color: "#a0826d", fontSize: "11px", display: "block", marginTop: "4px" }}>Out of 100</small>
-          </div>
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px", marginBottom: "24px" }}>
-          <div>
-            <label style={labelStyle}>Minimum Annual Revenue (R)</label>
-            <input type="number" name="minimumRevenue" value={data.minimumRevenue || ""} onChange={handleChange} placeholder="e.g. 1000000" min="0" style={inputStyle} />
-          </div>
-          <div>
-            <label style={labelStyle}>Minimum Years Trading</label>
-            <input type="number" name="minimumYearsTrading" value={data.minimumYearsTrading || ""} onChange={handleChange} placeholder="e.g. 2" min="0" style={inputStyle} />
-          </div>
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px" }}>
-          <div>
-            <label style={labelStyle}>Minimum Ticket Size (R)</label>
-            <input type="number" name="minimumTicketSize" value={data.minimumTicketSize || ""} onChange={handleChange} placeholder="e.g. 500000" min="0" style={inputStyle} />
-          </div>
-          <div>
-            <label style={labelStyle}>Maximum Ticket Size (R)</label>
-            <input type="number" name="maximumTicketSize" value={data.maximumTicketSize || ""} onChange={handleChange} placeholder="e.g. 10000000" min="0" style={inputStyle} />
           </div>
         </div>
       </div>

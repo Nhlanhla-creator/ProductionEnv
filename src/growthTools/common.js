@@ -1,0 +1,27 @@
+/** Shared bits for Growth tools pages: colours, buttons, the signed-in user's plan, and a browser store. */
+import React, { useEffect, useState } from "react";
+import { doc, getDoc } from "firebase/firestore";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth, db } from "../firebaseConfig";
+
+export const C = { ink: "#3E2723", body: "#5D4037", muted: "#8D6E63", line: "#D7CCC8", cream: "#F5F2F0", shale: "#4E342E", good: "#2E7D32", goodSoft: "#E8F5E9", warn: "#B26A00", warnSoft: "#FFF4E0", bad: "#B23B2E", badSoft: "#FBE9E7", plum: "#6A4C93", teal: "#00796B" };
+export const btn = { display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${C.muted}`, background: "#fff", color: C.body, borderRadius: 8, padding: "6px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", textDecoration: "none" };
+export const dark = { ...btn, background: C.shale, color: "#fff", borderColor: C.shale };
+export const fld = { border: `1px solid ${C.line}`, borderRadius: 8, padding: "7px 9px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: C.ink, width: "100%", boxSizing: "border-box" };
+export const Pill = ({ fg = C.body, bg = C.cream, children }) => <span style={{ fontSize: 12, fontWeight: 700, color: fg, background: bg, borderRadius: 999, padding: "3px 9px", whiteSpace: "nowrap" }}>{children}</span>;
+export const Card = ({ title, aside, children }) => <section style={{ border: `1px solid ${C.line}`, borderRadius: 12, padding: 14, background: "#fff" }}>{title && <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 8 }}><strong style={{ color: C.ink, fontSize: 15 }}>{title}</strong>{aside && <span style={{ fontSize: 12, color: C.muted }}>{aside}</span>}</div>}{children}</section>;
+
+export function usePlan() {
+  const [u, setU] = useState({ plan: "Free", name: "", company: "" });
+  useEffect(() => onAuthStateChanged(auth, async (user) => {
+    if (!user) return;
+    try { const s = await getDoc(doc(db, "users", user.uid)); const d = s.exists() ? s.data() : {}; setU({ plan: d.currentSubscription?.plan || "Free", name: d.fullName || d.name || "", company: d.companyName || "" }); } catch { /* keep defaults */ }
+  }), []);
+  return { ...u, growthSuite: u.plan === "Premium" };
+}
+
+export function useLocal(key, init) {
+  const [v, setV] = useState(() => { try { const x = localStorage.getItem(key); return x ? JSON.parse(x) : init; } catch { return init; } });
+  const set = (n) => { setV(n); try { localStorage.setItem(key, JSON.stringify(n)); } catch { /* storage unavailable */ } };
+  return [v, set];
+}

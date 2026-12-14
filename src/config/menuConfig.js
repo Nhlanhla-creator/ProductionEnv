@@ -40,6 +40,8 @@ import {
   Truck,
   Upload,
   CheckSquare,
+  Megaphone,
+  Newspaper,
 } from "lucide-react";
 
 export const advisorMenuItems = [
@@ -596,90 +598,92 @@ export const smeMenuItems = [
     route: "/dashboard",
   },
   {
+    // My Requests: what the business is looking for. The id stays "applications" so saved permissions still apply.
     id: "applications",
-    label: "My Applications",
+    label: "My Requests",
     icon: <FileText size={18} />,
-    route: "/applications",
+    route: "/requests",
     hasSubmenu: true,
     subItems: [
       {
         id: "products-services",
         label: "Products & Services",
         icon: <Package size={16} />,
-        route: "/applications/products-services",
-      },
-      {
-        id: "funding-programs",
-        label: "Funding & Support",
-        icon: <CircleDollarSign size={16} />,
-        route: "/applications/funding",
+        route: "/requests/products-services",
       },
       {
         id: "advisors",
         label: "Advisors & Board Members",
         icon: <UserCheck size={16} />,
-        route: "/applications/advisors",
+        route: "/requests/advisors",
       },
       {
         id: "interns",
         label: "Interns",
         icon: <GraduationCap size={16} />,
-        route: "/applications/interns",
+        route: "/requests/interns",
       },
     ],
   },
   {
+    // My Opportunities: what the business applies or bids for. The id stays "matches" so saved permissions still apply.
+    // Supplier, funder, advisor and intern matches are now tabs inside their request or opportunity.
     id: "matches",
-    label: "My Matches",
+    label: "My Opportunities",
     icon: <HeartHandshake size={18} />,
-    route: "/matches",
+    route: "/opportunities",
     hasSubmenu: true,
     subItems: [
       {
         id: "customer-matches",
         label: "Customers",
         icon: <Users size={16} />,
-        route: "/customer-matches",
+        route: "/opportunities/customers",
       },
       {
-        id: "supplier-matches",
-        label: "Suppliers",
+        id: "tender-matches",
+        label: "Tenders",
         icon: <Building size={16} />,
-        route: "/supplier-matches",
+        route: "/opportunities/tenders",
       },
       {
-        id: "funder-matches",
-        label: "Funders",
+        id: "funding-programs",
+        label: "Funding",
         icon: <CircleDollarSign size={16} />,
-        route: "/funding-matches",
+        route: "/opportunities/funding",
+      },
+      {
+        id: "event-matches",
+        label: "Events",
+        icon: <Calendar size={16} />,
+        route: "/opportunities/events",
+      },
+      {
+        id: "venture-matches",
+        label: "BIG Ventures",
+        icon: <Rocket size={16} />,
+        route: "/opportunities/ventures",
       },
       {
         id: "support-matches",
-        label: "Catalysts",
+        label: "Support programmes",
         icon: <HelpCircle size={16} />,
-        route: "/support-program-matches",
-      },
-      {
-        id: "advisor-matches",
-        label: "Advisors",
-        icon: <UserCheck size={16} />,
-        route: "/find-advisors",
-      },
-      {
-        id: "intern-matches",
-        label: "Interns",
-        icon: <GraduationCap size={16} />,
-        route: "/intern-matches-page",
+        route: "/opportunities/support",
       },
     ],
   },
   {
     id: "growth-tools",
-    label: "My Growth Suite",
+    label: "Growth tools",
     icon: <Wrench size={18} />,
     route: "/growth",
     hasSubmenu: true,
     subItems: [
+      // Growth tools: learning (BIG Academy) and products that raise the BIG Score.
+      { id: "big-academy", label: "BIG Academy", icon: <GraduationCap size={16} />, route: "/mos/academy" },
+      { id: "improve-big-score", label: "Improve Your BIG Score", icon: <TrendingUp size={16} />, route: "/growth/improve-big-score" },
+      { id: "marketing-studio", label: "Marketing studio", icon: <Megaphone size={16} />, route: "/growth/marketing-studio" },
+      { id: "market-pulse", label: "My market pulse", icon: <Newspaper size={16} />, route: "/growth/market-pulse" },
       // Configure once under Setup; run daily work under Operations.
       {
         id: "operations-setup", label: "Setup", icon: <Settings size={16} />,
@@ -788,12 +792,6 @@ export const smeMenuItems = [
         })),
       },
     ],
-  },
-  {
-    id: "insights",
-    label: "BIG Insights",
-    icon: <Lightbulb size={18} />,
-    route: "/insights",
   },
   {
     id: "messages",

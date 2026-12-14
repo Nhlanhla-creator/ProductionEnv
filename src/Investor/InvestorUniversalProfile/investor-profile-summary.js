@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { ChevronDown, ChevronUp, Edit, Printer, Check, Star, Shield, TrendingUp, User, Mail, Building, Briefcase, FileText, CheckSquare, Target, Award, DollarSign, Users } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { documentsList } from "./DocumentUpload"
+import { requirementFields } from "./profileFieldConsistency"
 import VerificationScoreCard from './VerificationScoreCard'
 
 const InvestorProfileSummary = ({ data, onEdit }) => {
@@ -151,13 +152,6 @@ const InvestorProfileSummary = ({ data, onEdit }) => {
   }
 
   const investmentReqs = data?.investmentRequirements || {}
-  const businessStage = investmentReqs.businessStage || "Not selected"
-  const STAGE_LABELS = {
-    ideation: "Ideation", prototype: "Prototype / MVP", startup: "Startup", "early-growth": "Early Growth",
-    growth: "Growth", "scale-up": "Scale-up", mature: "Mature",
-  }
-  const stageDisplay = STAGE_LABELS[businessStage] || businessStage
-
   // Category averages and weights are saved by InvestmentRequirements, keyed like the BIG Score
   const savedCategories = investmentReqs.categoryScores || {}
   const savedWeights = investmentReqs.weights || null
@@ -572,34 +566,15 @@ const InvestorProfileSummary = ({ data, onEdit }) => {
                   background: 'linear-gradient(135deg, rgba(250, 247, 242, 0.8), rgba(240, 230, 217, 0.6))',
                   animation: 'slideDown 0.3s ease-out'
                 }}>
-                  {/* Business Stage */}
-                  <div style={{
-                    background: 'rgba(166, 124, 82, 0.1)',
-                    borderRadius: '12px',
-                    padding: '16px',
-                    marginBottom: '24px',
-                    border: '1px solid rgba(166, 124, 82, 0.2)'
-                  }}>
-                    <span style={{
-                      display: "block",
-                      fontSize: "13px",
-                      color: "#7d5a50",
-                      marginBottom: "4px",
-                      fontWeight: '600',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.5px'
-                    }}>
-                      Business Stage
-                    </span>
-                    <span style={{
-                      fontSize: "18px",
-                      color: "#4a352f",
-                      fontWeight: "700"
-                    }}>
-                      {stageDisplay}
-                    </span>
-                  </div>
-
+                  <h4 style={{ color: '#4a352f', marginTop: 0 }}>Minimum Matching Requirements</h4>
+                  <dl style={{ marginBottom: 24 }}>
+                    {requirementFields.map(({ key, label }) => {
+                      const value = investmentReqs[key] ?? data?.generalInvestmentPreference?.[key];
+                      return <div key={key} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, marginBottom: 10 }}>
+                        <dt>{label}</dt><dd style={{ margin: 0 }}>{value === '' || value == null ? key === 'minimumBigScore' ? 'Platform default: 75' : 'Not required' : value}</dd>
+                      </div>;
+                    })}
+                  </dl>
                   {/* Overall Score Card */}
                   <div style={{
                     background: `linear-gradient(135deg, ${getScoreColor(overallAvg)}15, ${getScoreColor(overallAvg)}08)`,
@@ -609,7 +584,7 @@ const InvestorProfileSummary = ({ data, onEdit }) => {
                     textAlign: 'center',
                     border: `2px solid ${getScoreColor(overallAvg)}30`
                   }}>
-                    <div style={{ fontSize: '14px', color: '#7d5a50', marginBottom: '8px' }}>Overall Investment Priority Score</div>
+                    <div style={{ fontSize: '14px', color: '#7d5a50', marginBottom: '8px' }}>Custom Weighting Overview (Importance Ratings)</div>
                     <div style={{ fontSize: '48px', fontWeight: '800', color: getScoreColor(overallAvg) }}>{overallAvg}</div>
                     <div style={{ fontSize: '16px', fontWeight: '600', color: getScoreColor(overallAvg) }}>{getScoreLabel(overallAvg)} Priority</div>
                     <div style={{
@@ -764,7 +739,7 @@ const InvestorProfileSummary = ({ data, onEdit }) => {
                     gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
                     gap: "20px"
                   }}>
-                    {Object.entries(data?.generalInvestmentPreference || {}).map(([key, val]) => (
+                    {Object.entries(data?.generalInvestmentPreference || {}).filter(([key]) => !key.startsWith("_") && !["fundStructure", "minimumTicketSize", "maximumTicketSize", ...requirementFields.map(field => field.key)].includes(key)).map(([key, val]) => (
                       <div key={key} style={{
                         background: 'rgba(250, 247, 242, 0.8)',
                         borderRadius: '12px',

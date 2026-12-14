@@ -5,6 +5,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { getAuth } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "../../firebaseConfig";
+import { withCompany } from "./shared/companyLink";
+import { dueDateEditFields, newActionDueFields } from "./shared/actionDueDates";
 import {
   FaUsers, FaCalendarAlt, FaClock, FaMapMarkerAlt, FaClipboardList,
   FaArrowRight, FaArrowLeft, FaExclamationTriangle, FaCheckCircle,
@@ -460,12 +462,11 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
     if (editing) {
       await persist(actions.map((a) => {
         if (a.id !== editing.id) return a;
-        const dueChanged = (a.dueDate || "") !== (form.dueDate || "");
         // `description` is left exactly as it was — context attached at
         // source is not the user's to lose by editing the wording here.
         return { ...a, title: form.action.trim(),
           category: form.category, assignedTo: form.assignedTo, dueDate: form.dueDate, status: form.status,
-          revisedDate: dueChanged ? new Date().toISOString().split("T")[0] : a.revisedDate || null,
+          ...dueDateEditFields(a, form.dueDate),
           updatedAt: new Date().toISOString() };
       }));
     } else {
@@ -473,7 +474,8 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
         id: generateId(), title: form.action.trim(), description: "",
         category: form.category, assignedTo: form.assignedTo, dueDate: form.dueDate,
         status: form.status, archived: false, meetingId: meeting.id,
-        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), revisedDate: null,
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+        ...newActionDueFields(form.dueDate),
       }]);
     }
     setShowForm(false); setEditing(null);
@@ -866,7 +868,7 @@ const EditableField = ({ icon, label, value, placeholder, onSave, disabled }) =>
 /* ════════════════════════════════════════════════════════════════════════════
    Full Overview
    ════════════════════════════════════════════════════════════════════════ */
-const RapsOverview = () => {
+const RapsOverview = ({ isInvestorView, targetUid }) => {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -882,6 +884,15 @@ const RapsOverview = () => {
     [location.search]
   );
 
+  // Same company lookup as RapsActions and GovernanceCalendar, so an investor,
+  // catalyst or advisor viewing a company opens that company's RAP, not their own.
+  const querySmeId = useMemo(
+    () => new URLSearchParams(location.search).get("smeId"),
+    [location.search]
+  );
+  const sessionSmeId = typeof window !== "undefined" ? sessionStorage.getItem("viewingSMEId") : null;
+  const effectiveUid = targetUid || querySmeId || (isInvestorView ? sessionSmeId : null) || currentUser?.uid;
+
   const notify = (type, message, ms = 3000) => {
     setNotification({ type, message: String(message) });
     setTimeout(() => setNotification(null), ms);
@@ -894,12 +905,12 @@ const RapsOverview = () => {
   }, []);
 
   useEffect(() => {
-    if (!currentUser) return;
+    if (!currentUser || !effectiveUid) return;
     if (!meetingId) { setLoading(false); return; }
     (async () => {
       setLoading(true);
       try {
-        const snap = await getDoc(doc(db, "governanceCalendar", currentUser.uid));
+        const snap = await getDoc(doc(db, "governanceCalendar", effectiveUid));
         const list = snap.exists() ? snap.data().meetings || [] : [];
         setMeetings(list);
         setMeeting(list.find((m) => m.id === meetingId) || null);
@@ -908,13 +919,13 @@ const RapsOverview = () => {
         notify("error", `Failed to load meeting: ${errText(error)}`);
       } finally { setLoading(false); }
     })();
-  }, [currentUser, meetingId]);
+  }, [currentUser, effectiveUid, meetingId]);
 
   const persist = async (updatedMeetings) => {
     setMeetings(updatedMeetings);
     setMeeting(updatedMeetings.find((m) => m.id === meetingId) || null);
-    await setDoc(doc(db, "governanceCalendar", currentUser.uid),
-      { meetings: updatedMeetings, updatedAt: new Date().toISOString(), userId: currentUser.uid }, { merge: true });
+    await setDoc(doc(db, "governanceCalendar", effectiveUid),
+      { meetings: updatedMeetings, updatedAt: new Date().toISOString(), userId: effectiveUid, lastModifiedBy: currentUser.uid }, { merge: true });
   };
 
   const saveField = async (field, value) => {
@@ -967,7 +978,7 @@ const RapsOverview = () => {
           <FaCalendarAlt size={40} color="#d7ccc8" />
           <h2 style={{ color: "#5d4037", marginTop: "16px" }}>No Meeting Selected</h2>
           <p style={{ color: "#8d6e63" }}>Please select a meeting from the Governance Calendar.</p>
-          <button onClick={() => navigate("/governance-calendar")} style={quickBtn}><FaArrowLeft size={11} /> Back to Calendar</button>
+          <button onClick={() => navigate(withCompany("/governance-calendar", effectiveUid, currentUser?.uid))} style={quickBtn}><FaArrowLeft size={11} /> Back to Calendar</button>
         </div>
       </div>
     );
@@ -980,7 +991,7 @@ const RapsOverview = () => {
           <FaSearch size={36} color="#d7ccc8" />
           <h2 style={{ color: "#5d4037", marginTop: "16px" }}>Meeting Not Found</h2>
           <p style={{ color: "#8d6e63" }}>The meeting you're looking for doesn't exist.</p>
-          <button onClick={() => navigate("/governance-calendar")} style={quickBtn}><FaArrowLeft size={11} /> Back to Calendar</button>
+          <button onClick={() => navigate(withCompany("/governance-calendar", effectiveUid, currentUser?.uid))} style={quickBtn}><FaArrowLeft size={11} /> Back to Calendar</button>
         </div>
       </div>
     );
@@ -1010,7 +1021,7 @@ const RapsOverview = () => {
       )}
 
       <div style={{ marginBottom: "22px", paddingBottom: "18px", borderBottom: "2px solid #e8ddd4" }}>
-        <button onClick={() => navigate("/governance-calendar")}
+        <button onClick={() => navigate(withCompany("/governance-calendar", effectiveUid, currentUser?.uid))}
           style={{ padding: 0, background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "#7d5a50", fontWeight: 500, display: "inline-flex", alignItems: "center", gap: "7px", marginBottom: "10px" }}>
           <FaArrowLeft size={12} /> Back to Calendar
         </button>
@@ -1119,7 +1130,7 @@ const RapsOverview = () => {
         <div style={card}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "10px" }}>
             <div style={{ ...cardTitle, marginBottom: 0 }}><FaTasks size={12} /> Meeting Actions</div>
-            <button onClick={() => navigate(`/raps-actions?meeting=${meeting.id}`)}
+            <button onClick={() => navigate(withCompany(`/raps-actions?meeting=${meeting.id}`, effectiveUid, currentUser?.uid))}
               style={{ background: "none", border: "none", color: "#7d5a50", cursor: "pointer", fontSize: "13px", fontWeight: 500, display: "flex", alignItems: "center", gap: "5px" }}>
               Open in Integrated Actions <FaArrowRight size={11} />
             </button>
@@ -1127,7 +1138,7 @@ const RapsOverview = () => {
 
           <MeetingActionsTable meeting={meeting} categories={RAPS_CATEGORIES} onSaveActions={saveActions} />
 
-          <button onClick={() => navigate(`/raps-actions?meeting=${meeting.id}`)}
+          <button onClick={() => navigate(withCompany(`/raps-actions?meeting=${meeting.id}`, effectiveUid, currentUser?.uid))}
             style={{ width: "100%", marginTop: "16px", padding: "10px", backgroundColor: "#7d5a50", color: "white",
               border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "14px", fontWeight: 500,
               display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
@@ -1139,9 +1150,9 @@ const RapsOverview = () => {
       <div style={{ ...card, border: "2px solid #e8ddd4" }}>
         <div style={cardTitle}>Quick Actions</div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-          <button onClick={() => navigate("/governance-calendar")} style={quickBtn}><FaCalendarAlt size={12} /> Open Calendar</button>
-          <button onClick={() => navigate(`/raps-actions?meeting=${meeting.id}`)} style={quickBtn}><FaClipboardList size={12} /> Manage Actions</button>
-          <button onClick={() => navigate(`/governance-calendar?meeting=${meeting.id}&edit=true`)} style={quickBtn}><FaEdit size={12} /> Edit Meeting</button>
+          <button onClick={() => navigate(withCompany("/governance-calendar", effectiveUid, currentUser?.uid))} style={quickBtn}><FaCalendarAlt size={12} /> Open Calendar</button>
+          <button onClick={() => navigate(withCompany(`/raps-actions?meeting=${meeting.id}`, effectiveUid, currentUser?.uid))} style={quickBtn}><FaClipboardList size={12} /> Manage Actions</button>
+          <button onClick={() => navigate(withCompany(`/governance-calendar?meeting=${meeting.id}&edit=true`, effectiveUid, currentUser?.uid))} style={quickBtn}><FaEdit size={12} /> Edit Meeting</button>
         </div>
       </div>
     </div>

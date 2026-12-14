@@ -9,6 +9,8 @@ import {
   calculatePreferenceScore,
   getFirstCategory,
 } from "../MySupplierMatches/supplier-table"
+import { categoryRelevanceFactor } from "../MySupplierMatches/supplierMatching"
+import { readAiResults } from "./aiMatchSessionCache"
 
 /**
  * Derive a short AppID from a Firestore doc id.
@@ -151,11 +153,13 @@ const fetchSupplierRatings = async () => {
  * the analysis is in-flight.
  */
 const fetchAiCache = async (applicationId, retries = 3) => {
+  const kept = readAiResults("supplier", applicationId)
   try {
     const ref = doc(db, "aiSecondaryMatches", applicationId)
     const snap = await getDoc(ref)
     
     // If document doesn't exist and we have retries left, wait and try again
+    if (!snap.exists() && kept) return kept
     if (!snap.exists() && retries > 0) {
       await new Promise((resolve) => setTimeout(resolve, 1000))
       return fetchAiCache(applicationId, retries - 1)
@@ -167,7 +171,7 @@ const fetchAiCache = async (applicationId, retries = 3) => {
     return data?.suppliers || {}
   } catch (err) {
     console.warn("[useMatches] Failed to read AI cache for", applicationId, err)
-    return {}
+    return kept || {}
   }
 }
 
@@ -262,12 +266,15 @@ const computeMatchesForApplication = (application, suppliers, ratings, aiCache) 
       const hasPrimary = primaryScore !== null
 
       // OVERALL score
+      // Preferences score full when the request sets none, so they are scaled by category fit;
+      // otherwise a supplier in the wrong category scores high on defaults alone.
+      const relevantPreference = Math.round(preference.totalScore * categoryRelevanceFactor(category.score))
       let overallScore
       if (hasPrimary) {
-        overallScore = Math.round(primaryScore * 0.6 + preference.totalScore * 0.4)
+        overallScore = Math.round(primaryScore * 0.6 + relevantPreference * 0.4)
       } else {
-        // Without AI analysis: use preference score alone (clearly flagged in UI)
-        overallScore = preference.totalScore
+        // Without AI analysis: use the category-scaled preference score (clearly flagged in UI)
+        overallScore = relevantPreference
       }
 
       // Legacy score kept for SupplierTable backward compat

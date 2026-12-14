@@ -601,7 +601,7 @@ export const DEFAULT_MIN_BIG_SCORE = 75
 const asList = asListLocal
 
 export const buildFundRequirements = (prefs = {}) => ({
-  minimumBigScore: normalizeAmount(prefs.minimumBigScore) || DEFAULT_MIN_BIG_SCORE,
+  minimumBigScore: (prefs.minimumBigScore === "" || prefs.minimumBigScore == null ? DEFAULT_MIN_BIG_SCORE : normalizeAmount(prefs.minimumBigScore)),
   minimumCompliance: normalizeAmount(prefs.minimumComplianceScore),
   minimumFinancialStrength: normalizeAmount(prefs.minimumFinancialStrength),
   minimumOperational: normalizeAmount(prefs.minimumOperationalStrength),
@@ -616,7 +616,7 @@ export function evaluateFundRequirements(req = {}, { bigScore, adjusted, evaluat
 
   // The funder's own weighting decides the score it is judged on.
   const effective = Number.isFinite(adjusted?.score) ? adjusted.score : num(bigScore)
-  const minBig = req.minimumBigScore || DEFAULT_MIN_BIG_SCORE
+  const minBig = req.minimumBigScore ?? DEFAULT_MIN_BIG_SCORE
   if (!Number.isFinite(effective) || effective < minBig) {
     unmet.push({
       key: "bigScore",

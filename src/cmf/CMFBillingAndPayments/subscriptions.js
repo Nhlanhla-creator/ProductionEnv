@@ -1719,7 +1719,7 @@ function VouchersTab({ db, currentUser, managedSMEs, cmfTheme }) {
               onChange={(e) => setForm((f) => ({ ...f, package: e.target.value }))}
               style={inputStyle(cmfTheme)}
             >
-              <option value="Premium">Premium (R1,200/mo)</option>
+              <option value="Premium">Growth Suite (R1,200/mo)</option>
             </select>
           </div>
           <div>

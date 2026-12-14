@@ -34,6 +34,9 @@ import {
   FlaskConical,
   BarChart3,
   BookOpen, // Added for Article Management
+  Radar,
+  Rocket,
+  Lightbulb,
 } from "lucide-react";
 import styles from "./admin-sidebar.module.css";
 import { auth } from "../../firebaseConfig";
@@ -288,6 +291,24 @@ function AdminSidebar() {
       label: "QR Codes",
       icon: <QrCode size={18} />,
       route: "/admin/qr-codes",
+    },
+    {
+      id: "opportunities",
+      label: "BIG BIDS and RADAR",
+      icon: <Radar size={18} />,
+      route: "/admin/opportunities",
+    },
+    {
+      id: "ideas",
+      label: "Venture studio",
+      icon: <Lightbulb size={18} />,
+      route: "/admin/ideas",
+    },
+    {
+      id: "ventures",
+      label: "BIG Ventures",
+      icon: <Rocket size={18} />,
+      route: "/admin/ventures",
     },
      {
       id: "articles",

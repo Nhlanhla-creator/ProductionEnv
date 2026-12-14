@@ -27,7 +27,13 @@ import Subscriptions from "./admin/pages/Subscriptions"
 import QRCodes from "./admin/pages/QRCodes"
 import CardLandingPage from "./admin/pages/CardLandingPage"
 // Admin Settings Subcategory Components
-import ArticleManagement from "./admin/pages/ArticleManagement";
+import ArticleManagement from "./admin/pages/ArticleManagement"
+import OpportunityConsole from "./opportunities/AdminConsole"
+import VenturesAdmin from "./ventures/VenturesAdmin";
+import IdeasAdmin from "./ventures/IdeasAdmin";
+import MarketingStudio from "./growthTools/MarketingStudio";
+import MarketPulse from "./growthTools/MarketPulse";
+import { IdeasLanding, IdeaWizard, IdeaTeaser, MyIdeas, OpportunitiesPublic } from "./ventures/IdeasPages";
 // Add these after the Solutions imports (around line 40-50)
 import MatchingInfrastructure from "./main_pages/BIGInfrastructure/MatchingInfrastructure";
 import GrowthSuite from "./main_pages/BIGInfrastructure/GrowthSuite";
@@ -117,7 +123,6 @@ import InternJobOverview from "./smses/InternApplication/JobOverview"
 import InternInternshipRequest from "./smses/InternApplication/InternshipRequest"
 import InternMatchingAgreement from "./smses/InternApplication/MatchingAgreement"
 // Intern Matches Components
-import InternMatchesPage from "./smses/MyInternMatch/match"
 import { InternDealflowPage } from "./smses/MyInternMatch/intern-deal-flow-pipeline"
 import { InternInsightsPage } from "./smses/MyInternMatch/intern-insights"
 import { InternTablePage } from "./smses/MyInternMatch/intern-table"
@@ -333,13 +338,8 @@ import ProductApplicationManager from "./smses/ProductApplication/ProductApplica
 import AdvisoryApplication from "./smses/AdvisorApplication/AdvisorApplication"
 import ArticleDetailPage from "./main_pages/ArticleDetailPage";
 // Matches Components
-import CustomerMatchesPage from "./smses/MyCustomerMatches/customer-matches"
-import FundingMatchesPage from "./smses/MyFunderMatches/funders-matches"
-import SupplierMatchesPage from "./smses/MySupplierMatches/supplier-matches"
-import SupportProgramMatchesPage from "./smses/MyAccelatorMatches/accelearator-matches"
 import MatchesPage from "./Investor/MyMatches/investor-matches"
-import SMSEAdvisorMatchesPage from "./smses/MyAdvisorMatches/advisor-matches"
-import OpportunityMatchesPage from "./smses/MyOpportunityMatches/opportunity-matches"
+import { RequestProductsServices, RequestAdvisors, RequestInterns, OpportunityCustomers, OpportunityTenders, OpportunityFunding, OpportunitySupport, OpportunityEvents, OpportunityVentures, MovedTo } from "./smses/Hub/RequestsOpportunities"
 
 // Growth Tools Components
 import GrowthSuiteLanding from "./smses/MyGrowthTools/Growthsuitelanding"
@@ -355,6 +355,8 @@ import SocialImpact from "./smses/MyGrowthTools/SocialImpact"
 import MarketingSales from "./smses/MyGrowthTools/MarketingSale"
 import RiskManagement from "./smses/MyGrowthTools/RiskManagement"
 import GovernanceCalendar from "smses/MyGrowthTools/GovernanceCalendar"
+import MosPreview from "mos/preview/MosPreview"
+import MosReturnBar from "mos/preview/MosReturnBar"
 import RapsActions from "smses/MyGrowthTools/RapsActions"
 import RapsOverview from "smses/MyGrowthTools/RapsOverview"
 
@@ -757,6 +759,7 @@ function App() {
         <div className={`${styles.mainContent} ${collapsed ? styles.sidebarCollapsed : styles.sidebarExpanded}`}>
           <SMSEHeader companyName={companyName} profileImage={profileImage} setProfileImage={setProfileImage} />
           {renderUniversalViewerBanner("Dashboard")}
+          <MosReturnBar />
           <div>{children}</div>
         </div>
         <RegistrationSummary data={formData} open={showSummary} onClose={() => setShowSummary(false)} />
@@ -1080,6 +1083,11 @@ function App() {
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/big-opportunities" element={<OpportunitiesPublic />} />
+        <Route path="/ideas" element={<IdeasLanding />} />
+        <Route path="/ideas/new" element={<IdeaWizard />} />
+        <Route path="/ideas/i/:slug" element={<IdeaTeaser />} />
+        <Route path="/me/ideas" element={<MyIdeas />} />
         <Route path="/auth" element={<AuthForm />} />
         <Route path="/HowItWorks" element={<HowItWorks />} />
         <Route path="/BigScorePage" element={<BigScorePage />} />
@@ -1163,6 +1171,9 @@ function App() {
  <Route path="/InsightsPage/:id" element={<ArticleDetailPage />} />
         {/* Admin Notion Routes */}
         <Route path="/admin/articles" element={withAdminProtection(ArticleManagement)} />
+        <Route path="/admin/opportunities" element={withAdminProtection(OpportunityConsole)} />
+        <Route path="/admin/ventures" element={withAdminProtection(VenturesAdmin)} />
+        <Route path="/admin/ideas" element={withAdminProtection(IdeasAdmin)} />
         <Route path="/admin/notion/delivery" element={withAdminProtection(Delivery)} />
         <Route path="/admin/notion/governance" element={withAdminProtection(AdminGovernance)} />
         <Route path="/admin/notion/growth" element={withAdminProtection(Growth)} />
@@ -1217,6 +1228,9 @@ function App() {
         {/* Growth Tools Sub-Routes */}
         <Route path="/growth/my-tools" element={withProtection(MyToolsPage, {}, renderSMERoute)} />
         <Route path="/growth/shop" element={withProtection(ShopToolsPage, {}, renderSMERoute)} />
+        <Route path="/growth/improve-big-score" element={withProtection(ShopToolsPage, {}, renderSMERoute)} />
+        <Route path="/growth/marketing-studio" element={withProtection(MarketingStudio, {}, renderSMERoute)} />
+        <Route path="/growth/market-pulse" element={withProtection(MarketPulse, {}, renderSMERoute)} />
 
         {/* Growth Suite Routes */}
         <Route path="/growth-suite-landing" element={withProtection(GrowthSuiteLanding, {}, renderSMERoute)} />
@@ -1228,6 +1242,7 @@ function App() {
         <Route path="/SocialImpact" element={withProtection(SocialImpact, {}, renderSMERoute)} />
         <Route path="/MarketingSales" element={withProtection(MarketingSales, {}, renderSMERoute)} />
         <Route path="/governance-calendar" element={withProtection(GovernanceCalendar, {}, renderSMERoute)} />
+        <Route path="/mos/*" element={withProtection(MosPreview, {}, renderSMERoute)} />
         <Route path="/raps-actions" element={withProtection(RapsActions, {}, renderSMERoute)} />
         <Route path="/raps-overview" element={withProtection(RapsOverview, {}, renderSMERoute)} />
 
@@ -1393,20 +1408,32 @@ function App() {
         <Route path="/program-sponsor-profile/declaration-consent" element={renderProgramSponsorProfileSection(ProgramSponsorDeclarationConsent, "declarationConsent")} />
 
         {/* Application Routes */}
-        <Route path="/applications" element={<Navigate to="/applications/products-services" replace />} />
-        <Route path="/applications/funding" element={withObjectiveProtection(FundingApplicationManager)} />
+        <Route path="/applications" element={<Navigate to="/requests/products-services" replace />} />
+        {/* My Requests and My Opportunities. Old links below redirect here, keeping their query and state. */}
+        <Route path="/requests" element={<Navigate to="/requests/products-services" replace />} />
+        <Route path="/requests/products-services" element={withObjectiveProtection(RequestProductsServices)} />
+        <Route path="/requests/advisors" element={withObjectiveProtection(RequestAdvisors)} />
+        <Route path="/requests/interns" element={withObjectiveProtection(RequestInterns)} />
+        <Route path="/opportunities" element={<Navigate to="/opportunities/customers" replace />} />
+        <Route path="/opportunities/customers" element={withProtection(OpportunityCustomers, {}, renderSMERoute)} />
+        <Route path="/opportunities/tenders" element={withProtection(OpportunityTenders, {}, renderSMERoute)} />
+        <Route path="/opportunities/funding" element={withObjectiveProtection(OpportunityFunding)} />
+        <Route path="/opportunities/support" element={withProtection(OpportunitySupport, {}, renderSMERoute)} />
+        <Route path="/opportunities/events" element={withProtection(OpportunityEvents, {}, renderSMERoute)} />
+        <Route path="/opportunities/ventures" element={withProtection(OpportunityVentures, {}, renderSMERoute)} />
+        <Route path="/applications/funding" element={<MovedTo to="/opportunities/funding" />} />
         <Route path="/applications/funding/:section" element={withObjectiveProtection(FundingApplicationManager)} />
-        <Route path="/applications/product" element={withObjectiveProtection(ProductApplicationManager)} />
-        <Route path="/applications/products-services" element={withObjectiveProtection(ProductApplicationManager)} />
+        <Route path="/applications/product" element={<MovedTo to="/requests/products-services" />} />
+        <Route path="/applications/products-services" element={<MovedTo to="/requests/products-services" />} />
         <Route path="/applications/product/:section" element={withObjectiveProtection(ProductApplicationManager)} />
         <Route path="/applications/product-application" element={<Navigate to="/applications/product" replace />} />
-        <Route path="/applications/advisory" element={withObjectiveProtection(AdvisorApplicationManager)} />
-        <Route path="/applications/advisors" element={withObjectiveProtection(AdvisorApplicationManager)} />
+        <Route path="/applications/advisory" element={<MovedTo to="/requests/advisors" />} />
+        <Route path="/applications/advisors" element={<MovedTo to="/requests/advisors" />} />
         <Route path="/applications/advisory/:section" element={withObjectiveProtection(AdvisorApplicationManager)} />
 
         {/* Intern Application Routes */}
-        <Route path="/applications/intern" element={withObjectiveProtection(InternApplicationManager)} />
-        <Route path="/applications/interns" element={withObjectiveProtection(InternApplicationManager)} />
+        <Route path="/applications/intern" element={<MovedTo to="/requests/interns" />} />
+        <Route path="/applications/interns" element={<MovedTo to="/requests/interns" />} />
         <Route path="/applications/intern/:section" element={withObjectiveProtection(InternApplicationManager)} />
         <Route path="/applications/intern/instructions" element={withObjectiveProtection(Instructions)} />
         <Route path="/applications/intern/job-overview" element={withObjectiveProtection(InternJobOverview)} />
@@ -1445,17 +1472,17 @@ function App() {
         <Route path="accept-invitation" element={<AcceptInvitation />} />
 
         {/* Matches Routes */}
-        <Route path="/matches" element={<Navigate to="/customer-matches" replace />} />
-        <Route path="/opportunity-matches" element={withProtection(OpportunityMatchesPage, {}, renderSMERoute)} />
-        <Route path="/customer-matches" element={withProtection(CustomerMatchesPage, {}, renderSMERoute)} />
-        <Route path="/funding-matches" element={withProtection(FundingMatchesPage, {}, renderSMERoute)} />
-        <Route path="/supplier-matches" element={withProtection(SupplierMatchesPage, {}, renderSMERoute)} />
-        <Route path="/support-program-matches" element={withProtection(SupportProgramMatchesPage, {}, renderSMERoute)} />
-        <Route path="/find-advisors" element={withProtection(SMSEAdvisorMatchesPage, {}, renderSMERoute)} />
+        <Route path="/matches" element={<Navigate to="/opportunities/customers" replace />} />
+        <Route path="/opportunity-matches" element={<MovedTo to="/opportunities/tenders" />} />
+        <Route path="/customer-matches" element={<MovedTo to="/opportunities/customers" />} />
+        <Route path="/funding-matches" element={<MovedTo to="/opportunities/funding" tab="matches" />} />
+        <Route path="/supplier-matches" element={<MovedTo to="/requests/products-services" tab="suppliers" />} />
+        <Route path="/support-program-matches" element={<MovedTo to="/opportunities/support" />} />
+        <Route path="/find-advisors" element={<MovedTo to="/requests/advisors" tab="matches" />} />
         <Route path="/investor-matches" element={withProtection(MatchesPage, {}, renderInvestorRoute)} />
 
         {/* Intern Matches Routes */}
-        <Route path="/intern-matches-page" element={withProtection(InternMatchesPage, {}, renderSMERoute)} />
+        <Route path="/intern-matches-page" element={<MovedTo to="/requests/interns" tab="matches" />} />
         <Route path="/intern-dealflow-page" element={withProtection(InternDealflowPage, {}, renderSMERoute)} />
         <Route path="/intern-insights-page" element={withProtection(InternInsightsPage, {}, renderSMERoute)} />
         <Route path="/intern-table-page" element={withProtection(InternTablePage, {}, renderSMERoute)} />

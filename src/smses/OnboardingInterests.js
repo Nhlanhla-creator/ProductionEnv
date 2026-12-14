@@ -15,7 +15,7 @@ const PRIMARY_INTERESTS = [
   { id: "procurementMatchmaking", title: "Procurement Matchmaking", description: "Connect with corporates looking for suppliers and vendors.", icon: <Building2 size={20} /> },
   { id: "growthSuite", title: "Growth Suite", description: "Track and improve your performance across strategy, finance, operations and ESG.", icon: <Rocket size={20} /> },
   { id: "advisorMarketplace", title: "Advisor Marketplace", description: "Connect with expert advisors who can help you grow your business.", icon: <Users size={20} /> },
-  { id: "internshipMarketplace", title: "Internship Marketplace", description: "Recruit interns and graduates to build your talent pipeline.", icon: <GraduationCap size={20} /> },
+  { id: "internshipMarketplace", title: "Internship Marketplace", description: "Recruit interns and graduates to build your talent pipeline.", icon: <GraduationCap size={20} /> },  { id: "bigVentures", title: "BIG Ventures", description: "Run a venture BIG has built, or take a stake in one. Get pre-vetted as a founder first.", icon: <Rocket size={20} /> },
 ];
 
 const MATCH_TYPES = [
@@ -36,6 +36,7 @@ const SUGGESTED_MATCHES = {
   internshipMarketplace: ["interns"],
   businessScorecard: [],
   complianceVault: [],
+  bigVentures: [],
 };
 
 // Shown only if the user isn't sure and skips step 1
