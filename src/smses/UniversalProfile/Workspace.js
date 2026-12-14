@@ -43,7 +43,7 @@ function Tile({ n, label, tone }) {
 
 export default function Workspace({
   sections = [], formData = {}, profileData = {}, isNGO = false, completedSections = {},
-  onOpen, onOutput, canSeeFull = true, companyName = "",
+  onOpen, onOutput, canSeeFull = true, companyName = "", busy = null,
 }) {
   const workSections = sections.filter((s) => s.id !== "instructions")
   const ids = workSections.map((s) => s.id)
@@ -85,7 +85,7 @@ export default function Workspace({
   const outputs = [
     { kind: "companyProfile", title: "Company Profile", sub: "For customers and partners · PDF", Icon: Building2 },
     canSeeFull && { kind: "fullProfile", title: "Full Universal Profile", sub: "Confidential · only you · PDF", Icon: FileText },
-    !isNGO && { kind: "registers", title: "Company Registers", sub: "Shareholders, directors, executives · PDF, Excel", Icon: Table2 },
+    !isNGO && canSeeFull && { kind: "registers", title: "Company Registers", sub: "Shareholders, directors, executives", Icon: Table2, formats: [["registersPdf", "PDF"], ["registersXlsx", "Excel"]] },
   ].filter(Boolean)
 
   return (
@@ -166,17 +166,20 @@ export default function Workspace({
             <h2 style={{ margin: "0 0 4px", fontSize: 17 }}>Your company documents</h2>
             <p style={{ margin: "0 0 12px", fontSize: 13, color: C.mute }}>Typeset from your profile, with your logo.</p>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {outputs.map(({ kind, title, sub, Icon }) => (
+              {outputs.map(({ kind, title, sub, Icon, formats }) => (
                 <div key={kind} style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", padding: 12, border: `1px solid ${C.line}`, borderRadius: 12 }}>
                   <Icon size={22} color={C.brown} aria-hidden="true" />
                   <span style={{ flex: "1 1 150px", minWidth: 0 }}>
                     <span style={{ display: "block", fontWeight: 600, fontSize: 14 }}>{title}</span>
                     <span style={{ fontSize: 12, color: C.mute }}>{sub}</span>
                   </span>
-                  <button type="button" onClick={() => onOutput?.(kind)} disabled={!onOutput}
-                    style={{ minHeight: 40, padding: "0 12px", borderRadius: 8, border: `1px solid ${C.brown}`, background: "#fff", color: C.brown, fontWeight: 600, fontFamily: "inherit", cursor: onOutput ? "pointer" : "default" }}>
-                    Download
-                  </button>
+                  {(formats || [[kind, "Download"]]).map(([k, text]) => (
+                    <button key={k} type="button" onClick={() => onOutput?.(k)} disabled={!onOutput || busy === k}
+                      aria-label={formats ? `Download ${title} as ${text}` : `Download ${title}`}
+                      style={{ minHeight: 40, padding: "0 12px", borderRadius: 8, border: `1px solid ${C.brown}`, background: "#fff", color: C.brown, fontWeight: 600, fontFamily: "inherit", cursor: onOutput ? "pointer" : "default", opacity: busy === k ? 0.6 : 1 }}>
+                      {busy === k ? "Preparing…" : text}
+                    </button>
+                  ))}
                 </div>
               ))}
             </div>

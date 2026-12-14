@@ -635,7 +635,25 @@ export default function UniversalProfile() {
     setActiveSection(id)
     window.scrollTo(0, 0)
   }
-  const outputHandler = null
+  const [outputBusy, setOutputBusy] = useState(null)
+  const outputHandler = async (kind) => {
+    if (outputBusy) return
+    setOutputBusy(kind)
+    try {
+      const out = await import("./profileOutputs")
+      const data = formData
+      if (kind === "companyProfile") await out.downloadCompanyProfile(data, { isNGO })
+      else if (kind === "fullProfile") await out.downloadFullProfile(data, { sections: getProfileSections(isNGO) })
+      else if (kind === "registersPdf") await out.downloadRegistersPdf(data)
+      else if (kind === "registersXlsx") await out.downloadRegistersXlsx(data)
+      say("Your document is downloading.")
+    } catch (err) {
+      console.error("Could not make the document:", err)
+      say("We couldn't make that document. Nothing was lost. Try again.", "bad")
+    } finally {
+      setOutputBusy(null)
+    }
+  }
   const navStatus = (id) => {
     if (id === "instructions") return ""
     if (id === "documents") return completedSections.documents ? "Complete" : "Not started"
@@ -663,6 +681,7 @@ export default function UniversalProfile() {
             canSeeFull={!isCompanyMember}
             onOpen={openSection}
             onOutput={outputHandler}
+            busy={outputBusy}
           />
         )
       case "entityOverview":
