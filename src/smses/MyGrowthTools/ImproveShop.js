@@ -19,6 +19,7 @@ import { PAYMENTS_LIVE } from "../../billing/payments"
 import { readAccount } from "../../billing/billingLogic"
 import { ITEMS, BUNDLES, CARD_PLANS, cardPrice, priceCart, nearBundles, tierOf, listPrice, withVat, rands, DISCLAIMERS, itemBySku } from "./catalogue"
 import { CAPITAL_TEMPLATES, CAPITAL_LINKS } from "./capitalTemplates"
+import GapJourney from "./GapJourney"
 
 const C = { ink: "#1C1C1C", mute: "#6B6B6B", line: "#E4E4E4", soft: "#F6F5F2", card: "#FFFFFF", brown: "#754A2D", earth: "#9E6E3C", tint: "#F3ECE6", done: "#2E7D5B", info: "#2F7A8C", review: "#B86E00" }
 const FONT = "Inter, system-ui, sans-serif"
@@ -274,7 +275,7 @@ function RequestDialog({ cart, onClose, onSent }) {
         userId: user.uid, userEmail: user.email || null,
         packageName: cart.lines.map((l) => `${l.name}${l.tier ? ` (${l.tier})` : ""}`).join(", "),
         type: "improve_big_score", status: "Requested", paymentStatus: "not_charged", deliveryStatus: "awaiting_scope",
-        lines: cart.lines.map((l) => ({ kind: l.kind, sku: l.sku || null, bundleId: l.kind === "bundle" ? l.id : null, skus: l.skus || null, name: l.name, tier: l.tier || null, priceExclVat: l.price, from: !!(l.from || l.scoped), quote: !!l.quote, unit: l.unit || "once" })),
+        lines: cart.lines.map((l) => ({ kind: l.kind, sku: l.sku || null, bundleId: l.kind === "bundle" ? l.id : null, skus: l.skus || null, name: l.name, tier: l.tier || null, priceExclVat: l.price, from: !!(l.from || l.scoped), quote: !!l.quote, unit: l.unit || "once", gaps: [...new Set([l.sku, ...(l.skus || [])].flatMap((k) => (itemBySku[k] && itemBySku[k].gaps) || []))] })),
         subtotalExclVat: cart.subtotal, vat: cart.vat, totalInclVat: cart.total, savings: cart.savings, hasFrom: cart.hasFrom,
         thirdPartyFees: cart.fees, notes: notes.trim() || null, disclaimersAccepted: true, templateLicenceAccepted: cart.hasTemplates ? true : null,
         catalogueVersion: "v1.1", createdAt: serverTimestamp(),
@@ -436,6 +437,8 @@ export default function ImproveShop() {
           ))}
         </div>
       </PageHero>
+
+      <GapJourney picks={picks} onAdd={(sku, tierName, area) => { setPick(sku, tierName); setTab(area); if (area === "legitimacy") setSub((x) => ({ ...x, legitimacy: "first" })) }} />
 
       <div className={tab === "fundability" ? undefined : "is-layout"}>
         <div style={{ display: "grid", gap: 18, minWidth: 0 }}>
