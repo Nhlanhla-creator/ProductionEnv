@@ -32,12 +32,13 @@ export const MODULES = [
   { id: "marketing", name: "Marketing Studio", m: 350, inclFrom: 3, incl: "Growth Suite", what: "Your marketing plan, content drafts, a calendar and video scripts, all based on your evidence.", icon: "M3 9l12-5v12L3 11zM6 11v4", tint: "#F3E9F1", ink: "#7A3E6E", unlocked: ["Marketing Studio is open in Growth tools", "Drafts and your calendar are saved as you go"] },
 ];
 
-// The Improve BIG Score packs, with today's prices from the Growth tools tabs (legitimacy, governance, fundability).
+// The Improve BIG Score packs (v1.1 price lists, 14 Dec 2026). Prices EXCLUDE VAT, unlike plan prices.
+// The full catalogue is src/smses/MyGrowthTools/catalogue.js; keep these in step with it.
 export const SERVICES = [
-  { area: "Legitimacy", name: "First Impressions", price: 5000, what: "Logo, brand board, business card, email signature, brochure and letterhead.", href: "/growth/improve-big-score?tab=legitimacy" },
-  { area: "Legitimacy", name: "Digital Presence", price: 6000, what: "A 5-page starter website, a LinkedIn company page and a leadership social kit.", href: "/growth/improve-big-score?tab=legitimacy" },
-  { area: "Capital appeal", name: "Financial Readiness Pack", price: 1500, what: "The financial records and statements funders ask for first.", href: "/growth/improve-big-score?tab=fundability" },
-  { area: "Governance", name: "Legal Boost", price: 450, what: "The core legal documents every business should have on file.", href: "/growth/improve-big-score?tab=governance" },
+  { area: "Compliance", name: "Compliance essentials", price: 1450, exVat: true, what: "CIPC, director's register, ownership, SARS and B-BBEE, all at Basic.", href: "/growth/improve-big-score?tab=compliance" },
+  { area: "Legitimacy", name: "First Impressions complete", price: 10200, exVat: true, what: "Logo, brand board, card, signature, brochure, letterhead, a starter website, LinkedIn page and leadership kit.", href: "/growth/improve-big-score?tab=legitimacy" },
+  { area: "Capital appeal", name: "Business plan and pitch deck templates", price: 0, exVat: true, what: "Free best-practice templates funders recognise.", href: "/growth/improve-big-score?tab=fundability" },
+  { area: "Governance", name: "Complete governance bundle", price: 5250, exVat: true, what: "Contracts, all 13 policies and the full Board Boost, as editable templates.", href: "/growth/improve-big-score?tab=governance" },
 ];
 
 // Outcome comparison, below the plan cards.

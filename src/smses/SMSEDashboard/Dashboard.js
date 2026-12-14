@@ -1472,71 +1472,8 @@ useEffect(() => {
   </div>
 )}
           {!isBigScoreOnlyView && (
-          <section className="tab-navigation" style={{ marginTop: '40px', marginBottom: '30px' }}>
-            <div style={{
-              display: 'flex',
-              gap: '0',
-              background: '#ffffff',
-              borderRadius: '12px',
-              overflow: 'hidden',
-              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.1)',
-              border: '1px solid #E4E4E4'
-            }}>
-              <button
-                onClick={() => setActiveTab("bigscore")}
-                style={{
-                  flex: 1,
-                  padding: '18px 24px',
-                  background: activeTab === "bigscore" ? styles.primaryBrown : '#ffffff',
-                  color: activeTab === "bigscore" ? '#ffffff' : styles.primaryBrown,
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontWeight: '600',
-                  fontSize: '1rem',
-                  transition: 'all 0.3s ease',
-                  borderRight: '1px solid #E4E4E4'
-                }}
-                onMouseEnter={(e) => {
-                  if (activeTab !== "bigscore") {
-                    e.target.style.background = '#F6F5F2';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (activeTab !== "bigscore") {
-                    e.target.style.background = '#ffffff';
-                  }
-                }}
-              >
-                BIG Score
-              </button>
-              <button
-                onClick={() => navigate("/growth/improve-big-score")}
-                style={{
-                  flex: 1,
-                  padding: '18px 24px',
-                  background: activeTab === "tools" ? styles.primaryBrown : '#ffffff',
-                  color: activeTab === "tools" ? '#ffffff' : styles.primaryBrown,
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontWeight: '600',
-                  fontSize: '1rem',
-                  transition: 'all 0.3s ease'
-                }}
-                onMouseEnter={(e) => {
-                  if (activeTab !== "tools") {
-                    e.target.style.background = '#F6F5F2';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (activeTab !== "tools") {
-                    e.target.style.background = '#ffffff';
-                  }
-                }}
-              >
-            Improve My BIG Score
-              </button>
-            </div>
-          </section>
+          // The "Improve My BIG Score" tab is removed (14 Dec 2026); the page links there from the low-score prompt.
+          <h2 style={{ margin: '32px 0 20px', fontSize: 26, fontWeight: 700, color: '#1C1C1C', fontFamily: 'Inter, system-ui, sans-serif' }}>BIG Score</h2>
           )}
 
           {activeTab === "bigscore" ? (

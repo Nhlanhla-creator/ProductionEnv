@@ -179,7 +179,7 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
 
       <div style={{ display: "grid", gap: 6 }}>
         <h2 style={h2}>Improve your BIG Score with expert help</h2>
-        <p style={{ margin: 0, maxWidth: 720 }}>Fixed-price services you can buy on any plan, Start included. Buying a service does not raise your score by itself. What it produces does, once we have checked it.</p>
+        <p style={{ margin: 0, maxWidth: 720 }}>Services and templates you can get on any plan, Start included. Buying a service does not raise your score by itself. What it produces does, once we have checked it.</p>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 16 }}>
         {SERVICES.map((v) => (
@@ -187,7 +187,7 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
             <span style={{ ...TYPE.small, color: INK.muted }}>{v.area}</span>
             <h3 style={{ ...TYPE.h3, fontSize: 17, margin: 0, color: INK.ink }}>{v.name}</h3>
             <p style={{ margin: 0, fontSize: 14, flexGrow: 1 }}>{v.what}</p>
-            <strong style={{ color: INK.ink, fontSize: 18 }}>{money(v.price)}</strong>
+            <strong style={{ color: INK.ink, fontSize: 18 }}>{v.price ? <>{money(v.price)} <span style={{ fontSize: 12, fontWeight: 500, color: INK.muted }}>excl. VAT ({money(v.price * 1.15)} incl.)</span></> : "Free"}</strong>
             <a href={v.href} style={{ ...ui.button, minHeight: 44 }}>See what is included</a>
           </article>
         ))}
