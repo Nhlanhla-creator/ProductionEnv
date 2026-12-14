@@ -5,7 +5,6 @@ import { ChevronDown, RefreshCw, AlertCircle, DollarSign, CheckCircle, TrendingU
 import { db, auth } from "../../firebaseConfig"
 import { doc, onSnapshot, updateDoc, setDoc, getDoc } from "firebase/firestore"
 import { collection, query, where, getDocs } from "firebase/firestore"
-import { API_KEYS } from "../../API"
 
 
 import { useFirebaseFunctions } from './hooks';
