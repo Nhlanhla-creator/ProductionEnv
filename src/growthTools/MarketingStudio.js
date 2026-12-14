@@ -1,7 +1,8 @@
 /**
  * Growth tools → Marketing Studio 2.0. Built from the approved prototype (gate 02, 13 Dec 2026).
  *
- * Your marketing department in six tabs: Overview, Strategy and brand, Create, Campaigns, Planner and Insights,
+ * Your marketing department in seven tabs: Overview, Strategy and brand, Create, Campaigns, Planner, Insights and
+ * Publishing channels (Website Integration v2, 14 Dec 2026),
  * plus the Video studio. Rules (evidence, confidentiality, approval, assisted publishing) are in studio/studioData.js.
  * Front-end round: content is written from templates and the profile, and state lives in this browser.
  */
@@ -18,6 +19,7 @@ import {
 } from "./studio/studioData";
 import VideoStudio from "./studio/VideoStudio";
 import PublishPanel from "./studio/PublishPanel";
+import PublishingChannels from "./studio/PublishingChannels";
 
 const TONE = { good: [STATUS.good, STATUS.goodSoft], warn: ["#8A5300", STATUS.warnSoft], bad: [STATUS.bad, STATUS.badSoft], info: ["#1F5F6E", STATUS.infoSoft], muted: [INK.muted, "#F1F1F1"] };
 const Tag = ({ tone = "muted", children }) => { const [c, b] = TONE[tone] || TONE.muted; return <span style={{ fontSize: 12, fontWeight: 600, color: c, background: b, borderRadius: RADIUS.pill, padding: "3px 10px", whiteSpace: "nowrap" }}>{children}</span>; };
@@ -26,7 +28,7 @@ const H2 = ({ children, aside }) => <div style={{ display: "flex", justifyConten
 const PRIO = { High: [STATUS.good, "100%"], Medium: ["#2F7A8C", "60%"], Low: [INK.muted, "25%"] };
 const PILLAR_COLOURS = [ACCENTS.teal, ACCENTS.violet, ACCENTS.copper, ACCENTS.petrol];
 const AUD_COLOURS = [ACCENTS.violet, ACCENTS.teal, ACCENTS.copper, ACCENTS.petrol];
-const TABS = [["overview", "Overview"], ["strategy", "Strategy and brand"], ["create", "Create"], ["campaigns", "Campaigns"], ["planner", "Planner"], ["insights", "Insights"]];
+const TABS = [["overview", "Overview"], ["strategy", "Strategy and brand"], ["create", "Create"], ["campaigns", "Campaigns"], ["planner", "Planner"], ["insights", "Insights"], ["channels", "Publishing channels"]];
 const SUB = { session: "create", editor: "create", repurpose: "create", video: "create" };
 const short = (d) => new Date(d).toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
 
@@ -53,7 +55,7 @@ export default function MarketingStudio() {
   const save = (patch) => setSt({ ...s, ...patch });
   const setDraft = (id, patch, note) => save({ drafts: s.drafts.map((d) => (d.id === id ? { ...d, ...patch, edited: new Date().toISOString(), log: note ? [...(d.log || []), note] : d.log } : d)) });
   const addDrafts = (list) => { save({ drafts: [...list, ...s.drafts] }); return list[0]?.id; };
-  const [screen, setScreen] = useState({ name: "overview" });
+  const [screen, setScreen] = useState(() => { const t = new URLSearchParams(window.location.search).get("tab"); return { name: TABS.some(([k]) => k === t) ? t : "overview" }; });
   const [unlock, setUnlock] = useState(false);
   const go = (name, extra = {}) => { setScreen({ name, ...extra }); window.scrollTo?.(0, 0); };
   const strategy = useMemo(() => strategyFor(company, services.length ? services : ["Load and haul", "Earthmoving", "Plant hire"]), [company, services.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -81,6 +83,7 @@ export default function MarketingStudio() {
       {screen.name === "campaigns" && <Campaigns ctx={ctx} />}
       {screen.name === "planner" && <Planner ctx={ctx} />}
       {screen.name === "insights" && <Insights ctx={ctx} />}
+      {screen.name === "channels" && <PublishingChannels />}
       {unlock && <UnlockSheet moduleId="marketing" title="Your marketing department, built on BIG" line="Strategy, brand, content in every format, campaigns, a planner and results. Your first draft is free so you can see the quality first." back={window.location.pathname} onClose={() => setUnlock(false)} />}
     </div>
   );

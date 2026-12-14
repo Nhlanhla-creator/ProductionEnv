@@ -1,5 +1,5 @@
 // File: src/smses/Sidebar/Sidebar.jsx
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { Gauge } from "lucide-react"
 import { auth } from "../../firebaseConfig"
 import { getMosSwitch } from "../../mos/services/mosStore"
@@ -9,15 +9,17 @@ import { smeMenuItems } from "../../config/menuConfig"
 import { filterSmeMenuItems } from "../../utils/sme-access"
 import { useSmeAccess } from "../SMEAccess"
 import { useSmeObjectiveView } from "../../hooks/useSmeObjectiveView"
+import { useCompanyWebsite, openWebsite } from "../../website/companyWebsite"
 import {
   filterMenuForObjective,
   getObjectiveViewConfig,
 } from "../../utils/smeObjectiveView"
 
 // ─── What an outside viewer can reach ───────────────────────────────────────
-const VIEWER_MENU_IDS = ["dashboard", "growth-tools", "profile", "documents"]
+const VIEWER_MENU_IDS = ["home", "dashboard", "growth-tools", "profile", "documents"]
 
 const CMF_VIEWER_MENU_IDS = [
+  "home",
   "profile",
   "documents",
   "dashboard",
@@ -179,9 +181,17 @@ function SMESidebar() {
     mosOn,
   ])
 
+  // My Website: opens the company's site (or the managed SME's) in a new tab; with no valid address it opens the setup page.
+  const site = useCompanyWebsite()
+  const menuItems = useMemo(() => filteredMenuItems.map((item) => {
+    if (item.id !== "home") return item
+    if (site.loading || site.status !== "ok") return item
+    return { ...item, external: true, onSelect: () => openWebsite(site.url) }
+  }), [filteredMenuItems, site.loading, site.status, site.url])
+
   return (
     <Sidebar
-      menuItems={filteredMenuItems}
+      menuItems={menuItems}
       userName={isInvestorView ? viewingSMEName : userName}
       portalTitle="SMSE Dashboard"
       storageKey="smeSidebarCollapsed"

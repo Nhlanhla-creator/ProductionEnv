@@ -1,3 +1,4 @@
+import { announceProfileSaved } from "../../website/companyWebsite"
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { Check, ChevronRight, ChevronLeft, Save, X, ArrowRight, Users } from "lucide-react"
@@ -546,6 +547,7 @@ export default function UniversalProfile() {
       if (section === "legalCompliance") { triggerPayload.triggerLegitimacyEvaluation = true; triggerPayload.triggerGovernanceEvaluation = true }
     }
     await setDoc(docRef, { ...triggerPayload, ...dataToSave }, { merge: true })
+    announceProfileSaved() // My Website picks up a changed address straight away
     setProfileData((previous) => ({ ...previous, ...uploaded }))
     setEditHistory([...existingHistory, editLogEntry])
     setLoading(false)

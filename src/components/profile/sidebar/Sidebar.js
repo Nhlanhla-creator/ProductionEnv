@@ -9,6 +9,7 @@ import {
   X,
   LifeBuoy,
   LogOut,
+  ExternalLink,
 } from "lucide-react"
 import styles from "./Sidebar.module.css"
 import NeedHelp from "../../../NeedHelp2"
@@ -116,6 +117,12 @@ function Sidebar({
   }, [location.pathname, location.search, memoizedMenuItems, enableNested])
 
   const handleItemClick = useCallback((item) => {
+    // An item can act instead of navigating, e.g. My Website opens the company site in a new tab.
+    if (typeof item.onSelect === "function") {
+      item.onSelect()
+      if (window.innerWidth <= 768) setIsCollapsed(true)
+      return
+    }
     if (item.hasSubmenu) {
       // Toggle submenu expansion (for ALL items with submenu)
       setExpandedMenus((prev) => ({
@@ -230,6 +237,9 @@ function Sidebar({
           {!isCollapsed && (
             <>
               <span className={styles.menuLabel}>{item.label}</span>
+              {item.external && (
+                <ExternalLink size={14} aria-label="opens in a new tab" style={{ marginLeft: 6, opacity: 0.75, flexShrink: 0 }} />
+              )}
               {item.hasSubmenu && (
                 <div className={styles.submenuToggle}>
                   <ChevronDown

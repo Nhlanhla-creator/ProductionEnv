@@ -27,10 +27,10 @@ const sectionIds = new Set(allSidebarSections)
 
 const roleSidebarSections = {
   owner: allSidebarSections,
-  companyadmin: ["profile", "documents", "dashboard", "applications", "matches", "growth-tools", "insights", "messages", "calendar", "billing", "settings"],
-  manager: ["profile", "documents", "dashboard", "applications", "matches", "growth-tools", "insights", "messages", "calendar", "settings"],
-  employee: ["profile", "documents", "dashboard", "applications", "matches", "messages", "calendar", "settings"],
-  viewer: ["profile", "documents", "dashboard", "settings"],
+  companyadmin: ["home", "profile", "documents", "dashboard", "applications", "matches", "growth-tools", "insights", "messages", "calendar", "billing", "settings"],
+  manager: ["home", "profile", "documents", "dashboard", "applications", "matches", "growth-tools", "insights", "messages", "calendar", "settings"],
+  employee: ["home", "profile", "documents", "dashboard", "applications", "matches", "messages", "calendar", "settings"],
+  viewer: ["home", "profile", "documents", "dashboard", "settings"],
 }
 
 const descendantsById = new Map()
