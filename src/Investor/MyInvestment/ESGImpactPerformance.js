@@ -1,5 +1,5 @@
 // tabs/ESGImpactPerformance.js
-import React, { useState, useEffect } from 'react';
+import React, { useMemo } from 'react';
 import { Bar, Doughnut } from 'react-chartjs-2';
 import { FiEye } from 'react-icons/fi';
 import { Loader } from 'lucide-react';
@@ -11,12 +11,10 @@ import {
   ArcElement,
   Title,
   Tooltip,
-  Legend 
+  Legend
 } from 'chart.js';
-import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
-import { db, auth } from '../../firebaseConfig';
+import { useInvestorPortfolio } from '../../context/InvestorPortfolioContext';
 
-// Register ChartJS components
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -27,13 +25,12 @@ ChartJS.register(
   Legend
 );
 
-// Styles for ESGImpactPerformance
 const styles = `
 .esg-impact {
   width: 100%;
 }
 
-.loading-container {
+.esg-impact .loading-container {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -42,7 +39,7 @@ const styles = `
   gap: 16px;
 }
 
-.loading-text {
+.esg-impact .loading-text {
   color: #7d5a50;
   font-size: 16px;
 }
@@ -54,7 +51,7 @@ const styles = `
   padding: 0 10px;
 }
 
-.chart-container {
+.esg-impact .chart-container {
   background: white;
   border-radius: 8px;
   padding: 20px;
@@ -64,31 +61,21 @@ const styles = `
   height: 420px;
   position: relative;
   overflow: hidden;
-  transition: none !important;
-  animation: none !important;
-  transform: none !important;
 }
 
-.chart-container:hover {
-  transform: none !important;
-  animation: none !important;
-  transition: none !important;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-}
-
-.chart-container.full-width {
+.esg-impact .chart-container.full-width {
   grid-column: 1 / -1;
   height: 450px;
 }
 
-.chart-header {
+.esg-impact .chart-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 10px;
 }
 
-.chart-title {
+.esg-impact .chart-title {
   margin: 0 0 10px 0;
   color: #5e3f26;
   font-size: 16px;
@@ -102,7 +89,7 @@ const styles = `
   min-height: 40px;
 }
 
-.breakdown-icon-btn {
+.esg-impact .breakdown-icon-btn {
   background: none;
   border: none;
   color: #7d5a36;
@@ -114,18 +101,13 @@ const styles = `
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: none !important;
-  animation: none !important;
-  transform: none !important;
 }
 
-.breakdown-icon-btn:hover {
+.esg-impact .breakdown-icon-btn:hover {
   background: #f0f0f0;
-  transform: none !important;
-  animation: none !important;
 }
 
-.chart-title-fixed {
+.esg-impact .chart-title-fixed {
   font-size: 14px;
   font-weight: 600;
   color: #7d5a36;
@@ -137,27 +119,40 @@ const styles = `
   border-left: 3px solid #7d5a36;
 }
 
-.chart-area {
+.esg-impact .chart-area {
   flex-grow: 1;
   min-height: 240px;
   position: relative;
   margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Table Styles */
-.table-container {
+.esg-empty-chart {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9c7c54;
+  font-size: 13px;
+  font-style: italic;
+  text-align: center;
+  padding: 16px;
+}
+
+.esg-impact .table-container {
   overflow-x: auto;
   margin-top: 10px;
   height: 300px;
 }
 
-.data-table {
+.esg-impact .data-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
 }
 
-.data-table th {
+.esg-impact .data-table th {
   background-color: #f5f5f5;
   color: #5e3f26;
   font-weight: 600;
@@ -166,166 +161,36 @@ const styles = `
   border-bottom: 2px solid #ede4d8;
 }
 
-.data-table td {
+.esg-impact .data-table td {
   padding: 12px;
   border-bottom: 1px solid #f0f0f0;
 }
 
-.data-table tr:hover {
+.esg-impact .data-table tr:hover {
   background-color: #f9f9f9;
-  transform: none !important;
-  animation: none !important;
-  transition: none !important;
 }
 
-.empty-state {
+.esg-impact .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: #7d5a50;
+  color: #9c7c54;
   text-align: center;
   padding: 20px;
-}
-
-.empty-state-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
-  opacity: 0.5;
-}
-
-.empty-state-text {
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-/* Popup Styles */
-.popup-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10000;
-  padding: 20px;
-}
-
-.popup-container {
-  background: white;
-  border-radius: 12px;
-  padding: 30px;
-  max-width: 90%;
-  max-height: 90%;
-  overflow-y: auto;
-  position: relative;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-}
-
-.popup-close {
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  background: none;
-  border: none;
-  font-size: 20px;
-  color: #666;
-  cursor: pointer;
-  padding: 5px;
-  border-radius: 4px;
-  transition: none !important;
-  animation: none !important;
-  transform: none !important;
-}
-
-.popup-close:hover {
-  background: #f0f0f0;
-  color: #333;
-  transform: none !important;
-  animation: none !important;
-}
-
-.popup-content {
-  width: 100%;
-}
-
-.popup-content h3 {
-  margin: 0 0 20px 0;
-  color: #5e3f26;
-  font-size: 24px;
-  text-align: center;
-  border-bottom: 2px solid #ede4d8;
-  padding-bottom: 15px;
-}
-
-.popup-description {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 20px;
-  text-align: center;
-  line-height: 1.5;
   font-style: italic;
-  background: #f8f9fa;
-  padding: 12px 15px;
-  border-radius: 6px;
-  border-left: 3px solid #7d5a36;
+  font-size: 13px;
 }
 
-.popup-chart {
-  height: 300px;
-  margin-bottom: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.popup-details {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.detail-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border-left: 4px solid #7d5a36;
-}
-
-.detail-label {
-  font-weight: 600;
-  color: #5e3f26;
-  font-size: 14px;
-}
-
-.detail-value {
-  font-weight: 600;
-  color: #7d5a36;
-  font-size: 14px;
-}
-
-.table-container-popup {
-  overflow-x: auto;
-  margin-top: 15px;
-}
-
-/* Three Column Layout */
 .three-column-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
   margin-bottom: 20px;
+  padding: 0 10px;
 }
 
-/* Responsive Design */
 @media (max-width: 1200px) {
   .three-column-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -333,74 +198,36 @@ const styles = `
 }
 
 @media (max-width: 992px) {
-  .esg-charts-grid {
-    grid-template-columns: 1fr;
-  }
-  
+  .esg-charts-grid,
   .three-column-grid {
     grid-template-columns: 1fr;
   }
-  
-  .chart-container {
+  .esg-impact .chart-container {
     height: 380px;
   }
 }
-
-@media (max-width: 768px) {
-  .chart-container {
-    height: 350px;
-    padding: 15px;
-  }
-}
-
-@media (max-width: 576px) {
-  .chart-container {
-    padding: 15px;
-    height: 320px;
-  }
-  
-  .esg-charts-grid {
-    padding: 0 5px;
-  }
-  
-  .data-table {
-    font-size: 12px;
-  }
-  
-  .data-table th,
-  .data-table td {
-    padding: 8px;
-  }
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
 `;
 
-// Add styles to document
-const styleSheet = document.createElement('style');
-styleSheet.textContent = styles;
-document.head.appendChild(styleSheet);
+if (typeof document !== 'undefined' && !document.querySelector('#investor-esg-impact-styles')) {
+  const styleSheet = document.createElement('style');
+  styleSheet.id = 'investor-esg-impact-styles';
+  styleSheet.textContent = styles;
+  document.head.appendChild(styleSheet);
+}
 
 const brownShades = [
   '#5e3f26', '#7d5a36', '#9c7c54', '#b8a082',
   '#3f2a18', '#d4c4b0', '#5D4037', '#3E2723'
 ];
 
-// Static options
 const staticBarOptions = {
   responsive: true,
   maintainAspectRatio: false,
   animation: false,
   plugins: { legend: { display: false } },
   scales: {
-    x: { grid: { display: false } },
-    y: { 
-      beginAtZero: true, 
-      grid: { drawBorder: false },
-      max: 100
-    }
+    x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+    y: { beginAtZero: true, grid: { drawBorder: false }, max: 100 }
   }
 };
 
@@ -411,325 +238,202 @@ const staticPieOptions = {
   plugins: { legend: { position: 'bottom' } }
 };
 
+const isAffirmative = (val) => {
+  if (!val) return false;
+  const s = String(val).toLowerCase().trim();
+  return s === 'yes' || s === 'true' || s === 'in place' || s === 'compliant' || (s.length > 3 && s !== 'none' && s !== 'no' && s !== 'n/a');
+};
+
+const computeEnvironmentalScore = (profile = {}) => {
+  const impact = profile.impactMeasurement || {};
+  const gov = profile.governance || {};
+
+  const checks = [];
+  if (impact.carbonFootprint) checks.push(80);
+  const renew = parseFloat(impact.renewableEnergyUsage);
+  if (Number.isFinite(renew) && renew > 0) checks.push(Math.min(100, renew));
+  if (impact.wasteReduction) checks.push(80);
+  if (isAffirmative(gov.permitsInPlace)) checks.push(85);
+  if (isAffirmative(gov.controls)) checks.push(80);
+  if (gov.incidents && String(gov.incidents).toLowerCase().trim() === 'none') checks.push(90);
+
+  if (checks.length === 0) return null;
+  return Math.round(checks.reduce((a, b) => a + b, 0) / checks.length);
+};
+
+const computeSocialScore = (profile = {}) => {
+  const impact = profile.impactMeasurement || {};
+  const entity = profile.entityOverview || {};
+  const ownership = profile.ownershipManagement || {};
+  const social = profile.socialImpact || {};
+  const gov = profile.governance || {};
+  const gp = profile.growthPotential || {};
+
+  const checks = [];
+
+  const jobs =
+    (parseInt(impact.jobsCreated, 10) || 0) +
+    (parseInt(gp.employmentIncreaseDirect, 10) || 0) +
+    (parseInt(entity.employeeCount, 10) || 0) +
+    (parseInt(ownership.permanentEmployees, 10) || 0);
+  if (jobs > 0) checks.push(Math.min(100, 40 + jobs * 2));
+
+  const shareholders = Array.isArray(ownership.shareholders) ? ownership.shareholders : [];
+  const femaleShareholders = shareholders.filter(
+    (sh) => String(sh.gender || '').toLowerCase() === 'female'
+  );
+  const femalePct =
+    parseFloat(ownership.femaleOwnership || social.womenOwnership || 0) ||
+    (shareholders.length > 0 ? Math.round((femaleShareholders.length / shareholders.length) * 100) : 0);
+  if (femalePct > 0) checks.push(Math.min(100, femalePct));
+
+  const hasYouth =
+    (parseInt(impact.youthEmployed, 10) || 0) > 0 ||
+    shareholders.some((sh) => sh.isYouth === true);
+  if (hasYouth) checks.push(80);
+
+  if ((parseInt(impact.trainingHoursProvided, 10) || 0) > 0 || isAffirmative(gov.skillsDevelopment)) {
+    checks.push(85);
+  }
+  if (isAffirmative(gov.healthSafety) || isAffirmative(gov.employmentPractices)) {
+    checks.push(85);
+  }
+
+  if (checks.length === 0) return null;
+  return Math.round(checks.reduce((a, b) => a + b, 0) / checks.length);
+};
+
+const computeGovernanceScore = (sme) => {
+  const legal = sme.profile?.legalCompliance || {};
+  const fin = sme.profile?.financialOverview || {};
+  const scores = sme.scores || {};
+
+  const parts = [];
+  if (scores.compliance !== null && scores.compliance !== undefined) parts.push(scores.compliance);
+  if (scores.governance !== null && scores.governance !== undefined) parts.push(scores.governance);
+  if (scores.leadership !== null && scores.leadership !== undefined) parts.push(scores.leadership);
+  if (legal.bbbeeLevel && String(legal.bbbeeLevel).toLowerCase() !== 'none') parts.push(80);
+  if (isAffirmative(fin.financialsAudited)) parts.push(90);
+
+  if (parts.length === 0) return null;
+  return Math.round(parts.reduce((a, b) => a + b, 0) / parts.length);
+};
+
 const ESGImpactPerformance = ({ openPopup }) => {
-  const [loading, setLoading] = useState(true);
-  const [esgData, setEsgData] = useState({
-    pillarScores: { environmental: 0, social: 0, governance: 0 },
-    sdgAlignment: {},
-    governanceCompliance: { compliant: 0, partial: 0, atRisk: 0 },
-    topContributors: []
-  });
+  const { loading, uniqueClosedSMEs } = useInvestorPortfolio();
 
-  useEffect(() => {
-    fetchESGData();
-  }, []);
-
-  const fetchESGData = async () => {
-    try {
-      setLoading(true);
-      const currentUser = auth.currentUser;
-      
-      if (!currentUser) {
-        console.log("No authenticated user");
-        setLoading(false);
-        return;
-      }
-
-      // Fetch investor's portfolio SMEs
-      const applicationsQuery = query(
-        collection(db, "investorApplications"),
-        where("funderId", "==", currentUser.uid)
-      );
-
-      const applicationsSnapshot = await getDocs(applicationsQuery);
-      console.log("Found applications for ESG analysis:", applicationsSnapshot.docs.length);
-
-      // Process each SME's ESG/Impact data
-      const esgPromises = applicationsSnapshot.docs.map(async (appDoc) => {
-        const appData = appDoc.data();
-        
-        try {
-          let profileData = {};
-
-          // Fetch SME profile
-          if (appData.smeId) {
-            const profileRef = doc(db, "universalProfiles", appData.smeId);
-            const profileSnap = await getDoc(profileRef);
-
-            if (profileSnap.exists()) {
-              profileData = profileSnap.data();
-            }
-          }
-
-          const smeName =
-            profileData.entityOverview?.tradingName ||
-            profileData.entityOverview?.registeredName ||
-            appData.companyName ||
-            appData.smeName ||
-            "Unnamed Business";
-
-          // Extract ESG/Impact metrics from profile
-          const impactMeasurement = profileData.impactMeasurement || {};
-          const legalCompliance = profileData.legalCompliance || {};
-          const entityOverview = profileData.entityOverview || {};
-          const ownershipManagement = profileData.ownershipManagement || {};
-          const complianceScore = profileData.complianceScore || 0;
-          const governanceScore = profileData.governanceScore || 0;
-
-          return {
-            id: appDoc.id,
-            smeId: appData.smeId,
-            smeName,
-            // Environmental metrics
-            environmental: {
-              carbonFootprint: impactMeasurement.carbonFootprint || 0,
-              renewableEnergy: impactMeasurement.renewableEnergyUsage || 0,
-              wasteReduction: impactMeasurement.wasteReduction || 0,
-              score: calculateEnvironmentalScore(impactMeasurement)
-            },
-            // Social metrics
-            social: {
-              jobsCreated: impactMeasurement.jobsCreated || entityOverview.employeeCount || 0,
-              womenEmployment: ownershipManagement.femaleOwnership || 0,
-              youthEmployment: impactMeasurement.youthEmployed || 0,
-              trainingHours: impactMeasurement.trainingHoursProvided || 0,
-              communityImpact: impactMeasurement.communityBenefit || '',
-              score: calculateSocialScore(impactMeasurement, entityOverview, ownershipManagement)
-            },
-            // Governance metrics
-            governance: {
-              complianceScore: complianceScore,
-              governanceScore: governanceScore,
-              bbbeeLevel: legalCompliance.bbbeeLevel || 'Not rated',
-              boardDiversity: ownershipManagement.femaleOwnership > 25 ? 'High' : 'Medium',
-              auditStatus: legalCompliance.lastAuditDate ? 'Current' : 'Pending',
-              score: calculateGovernanceScore(complianceScore, governanceScore, legalCompliance)
-            },
-            // SDG alignment
-            sdgs: impactMeasurement.sdgsTargeted || [],
-            // Overall ESG score
-            overallESGScore: calculateOverallESGScore(impactMeasurement, complianceScore, governanceScore, entityOverview, ownershipManagement)
-          };
-        } catch (error) {
-          console.error("Error processing SME ESG data:", error);
-          return null;
-        }
-      });
-
-      const allESGData = (await Promise.all(esgPromises)).filter(data => data !== null);
-      console.log("Processed ESG data:", allESGData.length);
-
-      // Calculate portfolio-wide metrics
-      const metrics = calculatePortfolioMetrics(allESGData);
-      setEsgData(metrics);
-
-      setLoading(false);
-    } catch (error) {
-      console.error("Error fetching ESG data:", error);
-      setLoading(false);
-    }
-  };
-
-  const calculateEnvironmentalScore = (impactMeasurement) => {
-    let score = 0;
-    let factors = 0;
-
-    // Carbon footprint tracking
-    if (impactMeasurement.carbonFootprint) {
-      score += 30;
-      factors++;
-    }
-
-    // Renewable energy usage
-    const renewableUsage = parseFloat(impactMeasurement.renewableEnergyUsage || 0);
-    if (renewableUsage > 0) {
-      score += Math.min(renewableUsage, 100) * 0.4; // Up to 40 points
-      factors++;
-    }
-
-    // Waste reduction efforts
-    if (impactMeasurement.wasteReduction) {
-      score += 30;
-      factors++;
-    }
-
-    return factors > 0 ? Math.round(score / factors) : 0;
-  };
-
-  const calculateSocialScore = (impactMeasurement, entityOverview, ownershipManagement) => {
-    let score = 0;
-    let factors = 0;
-
-    // Job creation
-    const jobsCreated = parseInt(impactMeasurement.jobsCreated || entityOverview.employeeCount || 0);
-    if (jobsCreated > 0) {
-      score += Math.min((jobsCreated / 10) * 20, 30); // Up to 30 points based on jobs
-      factors++;
-    }
-
-    // Women employment/ownership
-    const womenOwnership = parseFloat(ownershipManagement.femaleOwnership || 0);
-    if (womenOwnership > 0) {
-      score += Math.min(womenOwnership, 100) * 0.25; // Up to 25 points
-      factors++;
-    }
-
-    // Youth employment
-    if (impactMeasurement.youthEmployed && impactMeasurement.youthEmployed > 0) {
-      score += 20;
-      factors++;
-    }
-
-    // Training and development
-    if (impactMeasurement.trainingHoursProvided && impactMeasurement.trainingHoursProvided > 0) {
-      score += 25;
-      factors++;
-    }
-
-    return factors > 0 ? Math.round(score / factors) : 0;
-  };
-
-  const calculateGovernanceScore = (complianceScore, governanceScore, legalCompliance) => {
-    let score = 0;
-    let factors = 0;
-
-    // Compliance score
-    if (complianceScore > 0) {
-      score += complianceScore * 0.4; // Up to 40 points
-      factors++;
-    }
-
-    // Governance score
-    if (governanceScore > 0) {
-      score += governanceScore * 0.4; // Up to 40 points
-      factors++;
-    }
-
-    // B-BBEE certification
-    if (legalCompliance.bbbeeLevel) {
-      score += 20;
-      factors++;
-    }
-
-    return factors > 0 ? Math.round(score / factors) : 0;
-  };
-
-  const calculateOverallESGScore = (impactMeasurement, complianceScore, governanceScore, entityOverview, ownershipManagement) => {
-    const envScore = calculateEnvironmentalScore(impactMeasurement);
-    const socScore = calculateSocialScore(impactMeasurement, entityOverview, ownershipManagement);
-    const govScore = calculateGovernanceScore(complianceScore, governanceScore, {});
-
-    return Math.round((envScore + socScore + govScore) / 3);
-  };
-
-  const calculatePortfolioMetrics = (allESGData) => {
-    if (allESGData.length === 0) {
+  const esgData = useMemo(() => {
+    if (uniqueClosedSMEs.length === 0) {
       return {
-        pillarScores: { environmental: 0, social: 0, governance: 0 },
+        hasPortfolio: false,
+        hasPillarData: false,
+        pillarScores: { environmental: null, social: null, governance: null },
         sdgAlignment: {},
-        governanceCompliance: { compliant: 0, partial: 0, atRisk: 0 },
+        governanceCompliance: { labels: [], percentages: [], counts: [], total: 0 },
         topContributors: []
       };
     }
 
-    // Calculate average pillar scores
-    const avgEnvironmental = Math.round(
-      allESGData.reduce((sum, sme) => sum + sme.environmental.score, 0) / allESGData.length
-    );
-    const avgSocial = Math.round(
-      allESGData.reduce((sum, sme) => sum + sme.social.score, 0) / allESGData.length
-    );
-    const avgGovernance = Math.round(
-      allESGData.reduce((sum, sme) => sum + sme.governance.score, 0) / allESGData.length
-    );
-
-    // Calculate SDG alignment
+    const envScores = [];
+    const socScores = [];
+    const govScores = [];
     const sdgCounts = {};
-    allESGData.forEach(sme => {
-      if (Array.isArray(sme.sdgs)) {
-        sme.sdgs.forEach(sdg => {
+    const govBuckets = { Compliant: 0, Partial: 0, 'At Risk': 0 };
+    let govRatedCount = 0;
+    const contributors = [];
+
+    uniqueClosedSMEs.forEach((sme) => {
+      const env = computeEnvironmentalScore(sme.profile);
+      const soc = computeSocialScore(sme.profile);
+      const gov = computeGovernanceScore(sme);
+
+      if (env !== null) envScores.push(env);
+      if (soc !== null) socScores.push(soc);
+      if (gov !== null) {
+        govScores.push(gov);
+        govRatedCount += 1;
+        if (gov >= 80) govBuckets.Compliant += 1;
+        else if (gov >= 50) govBuckets.Partial += 1;
+        else govBuckets['At Risk'] += 1;
+      }
+
+      const sdgs =
+        sme.profile?.impactMeasurement?.sdgsTargeted ||
+        sme.profile?.brandAssets?.focusAreas ||
+        [];
+      if (Array.isArray(sdgs)) {
+        sdgs.filter(Boolean).forEach((sdg) => {
           sdgCounts[sdg] = (sdgCounts[sdg] || 0) + 1;
+        });
+      }
+
+      const availablePillars = [
+        env !== null ? { name: 'Environmental', val: env } : null,
+        soc !== null ? { name: 'Social', val: soc } : null,
+        gov !== null ? { name: 'Governance', val: gov } : null
+      ].filter(Boolean);
+
+      if (availablePillars.length > 0) {
+        const overall = Math.round(
+          availablePillars.reduce((sum, p) => sum + p.val, 0) / availablePillars.length
+        );
+        const topPillar = [...availablePillars].sort((a, b) => b.val - a.val)[0];
+        contributors.push({
+          smeName: sme.smeName,
+          pillar: topPillar.name,
+          stat: `${topPillar.val}% ${topPillar.name.toLowerCase()} score`,
+          overallScore: overall
         });
       }
     });
 
-    // Convert to percentages
+    const avg = (arr) =>
+      arr.length > 0 ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
+
     const sdgAlignment = {};
-    Object.keys(sdgCounts).forEach(sdg => {
-      sdgAlignment[sdg] = Math.round((sdgCounts[sdg] / allESGData.length) * 100);
-    });
-
-    // Calculate governance compliance breakdown
-    let compliant = 0;
-    let partial = 0;
-    let atRisk = 0;
-
-    allESGData.forEach(sme => {
-      const govScore = sme.governance.score;
-      if (govScore >= 80) compliant++;
-      else if (govScore >= 50) partial++;
-      else atRisk++;
-    });
-
-    const total = allESGData.length;
-    const governanceCompliance = {
-      compliant: Math.round((compliant / total) * 100),
-      partial: Math.round((partial / total) * 100),
-      atRisk: Math.round((atRisk / total) * 100)
-    };
-
-    // Identify top ESG contributors
-    const topContributors = [...allESGData]
-      .sort((a, b) => b.overallESGScore - a.overallESGScore)
-      .slice(0, 5)
-      .map(sme => {
-        // Determine primary strength
-        let pillar = 'Governance';
-        let stat = `${sme.governance.score} governance score`;
-
-        if (sme.environmental.score > sme.social.score && sme.environmental.score > sme.governance.score) {
-          pillar = 'Environmental';
-          if (sme.environmental.renewableEnergy > 0) {
-            stat = `${sme.environmental.renewableEnergy}% renewable energy`;
-          } else if (sme.environmental.carbonFootprint) {
-            stat = `Carbon footprint tracking`;
-          } else {
-            stat = `${sme.environmental.score} environmental score`;
-          }
-        } else if (sme.social.score > sme.governance.score) {
-          pillar = 'Social';
-          if (sme.social.jobsCreated > 0) {
-            stat = `${sme.social.jobsCreated} jobs created`;
-          } else if (sme.social.trainingHours > 0) {
-            stat = `${sme.social.trainingHours}+ training hours`;
-          } else if (sme.social.womenEmployment > 0) {
-            stat = `${sme.social.womenEmployment}% women ownership`;
-          } else {
-            stat = `${sme.social.score} social score`;
-          }
-        }
-
-        return {
-          smeName: sme.smeName,
-          pillar,
-          stat,
-          overallScore: sme.overallESGScore
-        };
+    Object.entries(sdgCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .forEach(([sdg, cnt]) => {
+        sdgAlignment[sdg] = Math.round((cnt / uniqueClosedSMEs.length) * 100);
       });
 
+    const nonZeroGov = Object.entries(govBuckets).filter(([, c]) => c > 0);
+    const govDistribution = {
+      labels: nonZeroGov.map(([l]) => l),
+      counts: nonZeroGov.map(([, c]) => c),
+      percentages:
+        govRatedCount > 0
+          ? nonZeroGov.map(([, c]) => Math.round((c / govRatedCount) * 100))
+          : [],
+      total: govRatedCount
+    };
+
+    const topContributors = contributors
+      .sort((a, b) => b.overallScore - a.overallScore)
+      .slice(0, 5);
+
+    const pillarScores = {
+      environmental: avg(envScores),
+      social: avg(socScores),
+      governance: avg(govScores)
+    };
+
+    const hasPillarData =
+      pillarScores.environmental !== null ||
+      pillarScores.social !== null ||
+      pillarScores.governance !== null;
+
     return {
-      pillarScores: {
-        environmental: avgEnvironmental,
-        social: avgSocial,
-        governance: avgGovernance
-      },
+      hasPortfolio: true,
+      hasPillarData,
+      pillarScores,
       sdgAlignment,
-      governanceCompliance,
+      governanceCompliance: govDistribution,
       topContributors
     };
-  };
+  }, [uniqueClosedSMEs]);
 
-  // Data generation functions
   const generateBarData = (labels, data, label, colorIndex) => ({
     labels,
     datasets: [{
@@ -750,70 +454,29 @@ const ESGImpactPerformance = ({ openPopup }) => {
     }]
   });
 
-  // Empty chart data functions
-  const generateEmptyBarData = (labels, label, colorIndex) => ({
-    labels,
-    datasets: [{
-      label,
-      data: labels.map(() => 0),
-      backgroundColor: brownShades[colorIndex % brownShades.length],
-      borderColor: brownShades[colorIndex % brownShades.length],
-      borderWidth: 1
-    }]
-  });
+  const BarChartCard = ({ title, chartTitle, labels, values, unit = '', colorIndex = 1, hasData, emptyMessage }) => {
+    const data = generateBarData(labels, values, chartTitle, colorIndex);
 
-  const generateEmptyPieData = (labels) => ({
-    labels,
-    datasets: [{
-      data: labels.map(() => 33), // Equal distribution for empty state
-      backgroundColor: labels.map((_, i) => brownShades[i % brownShades.length] + '40'),
-      borderWidth: 2,
-      borderColor: '#fff',
-      hoverOffset: 0
-    }]
-  });
-
-  // Chart Components
-  const BarChartWithTitle = ({ data, title, chartTitle, chartId, isEmpty = false }) => {
     const handleEyeClick = () => {
-      if (isEmpty) {
-        openPopup(
-          <div className="popup-content">
-            <h3>{title}</h3>
-            <div className="popup-description">
-              No data available for {title.toLowerCase()}. Data will appear when SMEs complete their ESG assessments.
-            </div>
-            <div className="popup-chart">
-              <div className="empty-state">
-                <div className="empty-state-icon">📊</div>
-                <div className="empty-state-text">
-                  No data available yet.<br/>
-                  Chart structure shown for preview.
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-        return;
-      }
-
       openPopup(
         <div className="popup-content">
           <h3>{title}</h3>
-          <div className="popup-description">
-            Detailed breakdown of {title.toLowerCase()}
-          </div>
-          <div className="popup-chart">
-            <Bar data={data} options={staticBarOptions} />
-          </div>
-          <div className="popup-details">
-            {data.labels.map((label, index) => (
-              <div key={label} className="detail-item">
-                <span className="detail-label">{label}:</span>
-                <span className="detail-value">{data.datasets[0].data[index]}</span>
+          <div className="popup-description">{chartTitle}</div>
+          {hasData ? (
+            <>
+              <div className="popup-chart"><Bar data={data} options={staticBarOptions} /></div>
+              <div className="popup-details">
+                {labels.map((label, index) => (
+                  <div key={label} className="detail-item">
+                    <span className="detail-label">{label}:</span>
+                    <span className="detail-value">{values[index]}{unit}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </>
+          ) : (
+            <div className="esg-empty-chart">{emptyMessage}</div>
+          )}
         </div>
       );
     };
@@ -828,40 +491,38 @@ const ESGImpactPerformance = ({ openPopup }) => {
         </div>
         <div className="chart-title-fixed">{chartTitle}</div>
         <div className="chart-area">
-          {isEmpty ? (
-            <div style={{ opacity: 0.5 }}>
+          {hasData ? (
+            <div style={{ flex: 1, position: 'relative' }}>
               <Bar data={data} options={staticBarOptions} />
             </div>
           ) : (
-            <Bar data={data} options={staticBarOptions} />
+            <div className="esg-empty-chart">{emptyMessage}</div>
           )}
         </div>
       </div>
     );
   };
 
-  // Pie Chart with Numbers ALWAYS visible
-  const PieChartWithNumbers = ({ title, labels, data, chartId, isEmpty = false }) => {
-    const chartData = isEmpty ? generateEmptyPieData(labels) : generatePieData(labels, data);
+  const GovernanceComplianceCard = () => {
+    const { labels, percentages, counts, total } = esgData.governanceCompliance;
+    const hasData = total > 0 && labels.length > 0;
+    const chartData = generatePieData(labels, percentages);
 
     const plugins = [{
-      id: 'centerText',
+      id: 'govPercentText',
       afterDraw: (chart) => {
-        if (isEmpty) return;
-        
         const ctx = chart.ctx;
-        const { chartArea: { left, right, top, bottom, width, height } } = chart;
-        
         chart.data.datasets.forEach((dataset, i) => {
           chart.getDatasetMeta(i).data.forEach((arc, index) => {
+            const val = dataset.data[index];
+            if (!val || val < 5) return;
             const { x, y } = arc.tooltipPosition();
-            
             ctx.save();
-            ctx.font = 'bold 14px Arial';
+            ctx.font = 'bold 13px Arial';
             ctx.fillStyle = '#fff';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(dataset.data[index], x, y);
+            ctx.fillText(`${val}%`, x, y);
             ctx.restore();
           });
         });
@@ -869,44 +530,29 @@ const ESGImpactPerformance = ({ openPopup }) => {
     }];
 
     const handleEyeClick = () => {
-      if (isEmpty) {
-        openPopup(
-          <div className="popup-content">
-            <h3>{title}</h3>
-            <div className="popup-description">
-              No data available for {title.toLowerCase()}. Data will appear when SMEs complete their ESG assessments.
-            </div>
-            <div className="popup-chart">
-              <div className="empty-state">
-                <div className="empty-state-icon">🥧</div>
-                <div className="empty-state-text">
-                  No data available yet.<br/>
-                  Chart structure shown for preview.
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-        return;
-      }
-
       openPopup(
         <div className="popup-content">
-          <h3>{title}</h3>
+          <h3>Governance Compliance Health</h3>
           <div className="popup-description">
-            Detailed percentage breakdown of {title.toLowerCase()}
+            Governance & compliance score distribution across closed-deal SMEs
           </div>
-          <div className="popup-chart">
-            <Doughnut data={chartData} options={staticPieOptions} plugins={plugins} />
-          </div>
-          <div className="popup-details">
-            {labels.map((label, index) => (
-              <div key={label} className="detail-item">
-                <span className="detail-label">{label}:</span>
-                <span className="detail-value">{data[index]}%</span>
+          {hasData ? (
+            <>
+              <div className="popup-chart">
+                <Doughnut data={chartData} options={staticPieOptions} plugins={plugins} />
               </div>
-            ))}
-          </div>
+              <div className="popup-details">
+                {labels.map((label, idx) => (
+                  <div key={label} className="detail-item">
+                    <span className="detail-label">{label}:</span>
+                    <span className="detail-value">{counts[idx]} SME(s) ({percentages[idx]}%)</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="esg-empty-chart">No governance evaluations recorded for closed deals yet</div>
+          )}
         </div>
       );
     };
@@ -914,18 +560,18 @@ const ESGImpactPerformance = ({ openPopup }) => {
     return (
       <div className="chart-container">
         <div className="chart-header">
-          <h3 className="chart-title">{title}</h3>
+          <h3 className="chart-title">Governance Compliance Health</h3>
           <button className="breakdown-icon-btn" onClick={handleEyeClick} title="View breakdown">
             <FiEye />
           </button>
         </div>
         <div className="chart-area">
-          {isEmpty ? (
-            <div style={{ opacity: 0.5 }}>
-              <Doughnut data={chartData} options={staticPieOptions} />
+          {hasData ? (
+            <div style={{ flex: 1, position: 'relative' }}>
+              <Doughnut data={chartData} options={staticPieOptions} plugins={plugins} />
             </div>
           ) : (
-            <Doughnut data={chartData} options={staticPieOptions} plugins={plugins} />
+            <div className="esg-empty-chart">No governance compliance data yet</div>
           )}
         </div>
       </div>
@@ -936,110 +582,60 @@ const ESGImpactPerformance = ({ openPopup }) => {
     return (
       <div className="esg-impact">
         <div className="loading-container">
-          <Loader size={48} style={{ color: "#a67c52", animation: "spin 1s linear infinite" }} />
+          <Loader size={48} style={{ color: '#a67c52', animation: 'spin 1s linear infinite' }} />
           <p className="loading-text">Loading ESG & impact data...</p>
         </div>
       </div>
     );
   }
 
-  // Check if we have meaningful data
-  const hasPillarData = esgData.pillarScores.environmental + esgData.pillarScores.social + esgData.pillarScores.governance > 0;
-  const hasSDGData = Object.keys(esgData.sdgAlignment).length > 0;
-  const hasGovernanceData = esgData.governanceCompliance.compliant + esgData.governanceCompliance.partial + esgData.governanceCompliance.atRisk > 0;
+  const pillarEntries = [
+    ['Environmental', esgData.pillarScores.environmental],
+    ['Social', esgData.pillarScores.social],
+    ['Governance', esgData.pillarScores.governance]
+  ].filter(([, val]) => val !== null);
 
-  // Prepare SDG data for chart - always show structure even if no data
-  const sdgLabels = hasSDGData 
-    ? Object.keys(esgData.sdgAlignment).slice(0, 4)
-    : ['SDG 1', 'SDG 8', 'SDG 9', 'SDG 13']; // Default SDG labels for empty state
-  const sdgValues = hasSDGData 
-    ? sdgLabels.map(sdg => esgData.sdgAlignment[sdg])
-    : [0, 0, 0, 0];
+  const sdgLabels = Object.keys(esgData.sdgAlignment);
+  const sdgValues = sdgLabels.map((k) => esgData.sdgAlignment[k]);
 
   return (
     <div className="esg-impact">
-      {/* Three Column Grid for First 3 Charts */}
       <div className="three-column-grid">
-        {/* ESG Pillar Scores */}
-        {hasPillarData ? (
-          <BarChartWithTitle
-            data={generateBarData(
-              ['Environmental', 'Social', 'Governance'],
-              [
-                esgData.pillarScores.environmental,
-                esgData.pillarScores.social,
-                esgData.pillarScores.governance
-              ],
-              'Score (0-100)',
-              1
-            )}
-            title="ESG Pillar Scores (E, S, G)"
-            chartTitle="Portfolio average ESG pillar scores (0-100)"
-            chartId="esg-pillar"
-          />
-        ) : (
-          <BarChartWithTitle
-            data={generateEmptyBarData(
-              ['Environmental', 'Social', 'Governance'],
-              'Score (0-100)',
-              1
-            )}
-            title="ESG Pillar Scores (E, S, G)"
-            chartTitle="Portfolio average ESG pillar scores (0-100)"
-            chartId="esg-pillar"
-            isEmpty={true}
-          />
-        )}
-
-        {/* SDG Alignment - ALWAYS shows structure */}
-        <BarChartWithTitle
-          data={generateBarData(
-            sdgLabels,
-            sdgValues,
-            '% of portfolio',
-            2
-          )}
-          title="SDG Alignment"
-          chartTitle="Portfolio alignment with SDGs (%)"
-          chartId="sdg-alignment"
-          isEmpty={!hasSDGData}
+        <BarChartCard
+          title="ESG Pillar Scores (E, S, G)"
+          chartTitle="Portfolio average ESG pillar scores (0-100)"
+          labels={pillarEntries.map(([l]) => l)}
+          values={pillarEntries.map(([, v]) => v)}
+          colorIndex={1}
+          hasData={esgData.hasPillarData && pillarEntries.length > 0}
+          emptyMessage="No ESG pillar data recorded in closed-deal SME profiles yet"
         />
 
-        {/* Governance Compliance Health */}
-        {hasGovernanceData ? (
-          <PieChartWithNumbers
-            title="Governance Compliance Health"
-            labels={['Compliant', 'Partial', 'At Risk']}
-            data={[
-              esgData.governanceCompliance.compliant,
-              esgData.governanceCompliance.partial,
-              esgData.governanceCompliance.atRisk
-            ]}
-            chartId="governance-compliance"
-          />
-        ) : (
-          <PieChartWithNumbers
-            title="Governance Compliance Health"
-            labels={['Compliant', 'Partial', 'At Risk']}
-            data={[33, 33, 34]}
-            chartId="governance-compliance"
-            isEmpty={true}
-          />
-        )}
+        <BarChartCard
+          title="SDG / Impact Alignment"
+          chartTitle="Portfolio alignment with focus areas / SDGs (%)"
+          labels={sdgLabels}
+          values={sdgValues}
+          unit="%"
+          colorIndex={2}
+          hasData={sdgLabels.length > 0}
+          emptyMessage="No SDG or impact focus areas recorded in closed-deal SME profiles yet"
+        />
+
+        <GovernanceComplianceCard />
       </div>
 
-      {/* Full Width Table for Top Contributors */}
       <div className="esg-charts-grid">
         <div className="chart-container full-width">
           <div className="chart-header">
             <h3 className="chart-title">Top 5 ESG Contributors</h3>
-            <button 
+            <button
               className="breakdown-icon-btn"
               onClick={() => openPopup(
                 <div className="popup-content">
                   <h3>Top 5 ESG Contributors</h3>
                   <div className="popup-description">
-                    Leading SMEs in your portfolio for environmental, social, and governance performance
+                    Leading closed-deal SMEs across environmental, social, and governance performance
                   </div>
                   {esgData.topContributors.length > 0 ? (
                     <div className="table-container-popup">
@@ -1058,19 +654,15 @@ const ESGImpactPerformance = ({ openPopup }) => {
                               <td>{contributor.smeName}</td>
                               <td>{contributor.pillar}</td>
                               <td>{contributor.stat}</td>
-                              <td>{contributor.overallScore}</td>
+                              <td>{contributor.overallScore}%</td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     </div>
                   ) : (
-                    <div className="empty-state">
-                      <div className="empty-state-icon">🌱</div>
-                      <div className="empty-state-text">
-                        No ESG contributors data available yet.<br/>
-                        ESG metrics will appear here as SMEs complete their impact assessments.
-                      </div>
+                    <div className="esg-empty-chart">
+                      No ESG contributor data available for closed deals yet
                     </div>
                   )}
                 </div>
@@ -1097,18 +689,14 @@ const ESGImpactPerformance = ({ openPopup }) => {
                       <td>{contributor.smeName}</td>
                       <td>{contributor.pillar}</td>
                       <td>{contributor.stat}</td>
-                      <td>{contributor.overallScore}</td>
+                      <td>{contributor.overallScore}%</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             ) : (
               <div className="empty-state">
-                <div className="empty-state-icon">🌱</div>
-                <div className="empty-state-text">
-                  No ESG contribution data available yet.<br/>
-                  ESG metrics will appear here as SMEs complete their impact assessments.
-                </div>
+                No ESG contribution data available for closed deals yet.
               </div>
             )}
           </div>

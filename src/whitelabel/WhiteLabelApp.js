@@ -47,17 +47,17 @@ import {
 import defaultTenantConfig from "./configs/defaultTenant.config"
 import { WhiteLabelProvider, useWhiteLabel } from "./WhiteLabelContext"
 import WhiteLabelWizard from "./flow/WhiteLabelWizard"
-import PrismTenderModule from "./flow/PrismTenderModule"
 import SmeWhiteLabelAuth from "./flow/SmeWhiteLabelAuth"
-import CorporateFundingModule from "./flow/CorporateFundingModule"
-import CorporatePartnershipsModule from "./flow/CorporatePartnershipsModule"
 import CorporateSettingsModule from "./flow/CorporateSettingsModule"
 import SupervisorControlBar from "./SupervisorControlBar"
 
 import { useBuyerProfile } from "../procurement/hooks/useBuyerProfile"
 import BuyerUniversalProfile from "../procurement/UniversalProfile/BuyerUniversalProfile"
 import MatchedSuppliersPage from "../procurement/MatchedSuppliers/MatchedSuppliersPage"
+import ProcurementRequestsPage from "../procurement/ProcurementWorkflow/ProcurementRequestsPage"
 import ESDCohortWorkspace from "../procurement/ESDCohorts/ESDCohortWorkspace"
+import InvestorUniversalProfile from "../Investor/InvestorUniversalProfile/InvestorUniversalProfile"
+import CMFOnboardProfile from "../cmf/CMFOnboardProfile/CMFOnboardProfile"
 import SmeUniversalProfile from "../smses/UniversalProfile/UniversalProfile"
 import { Dashboard as SmeDashboard } from "../smses/SMSEDashboard/Dashboard"
 import SmeDocuments from "../smses/MyDocuments/myDocuments"
@@ -659,9 +659,7 @@ function WhiteLabelJourneyRouter() {
             {activeSmeTab === "growth-ops" && <OperationalStrength />}
             {activeSmeTab === "growth-strategy" && <Strategy />}
             {activeSmeTab === "growth-shop" && <ShopToolsPage />}
-            {activeSmeTab === "tenders" && choseTender && (
-              <PrismTenderModule profile={profile} registrationMeta={smeSession} />
-            )}
+            {activeSmeTab === "tenders" && choseTender && <ProcurementRequestsPage />}
             {activeSmeTab === "messages" && <SmeMessages />}
             {activeSmeTab === "calendar" && <SmeCalendar />}
             {activeSmeTab === "settings" && <SmeSettings />}
@@ -891,16 +889,6 @@ function WhiteLabelJourneyRouter() {
 
   return (
     <div style={{ display: "flex", height: "100vh", overflow: "hidden", background: "var(--wl-bg)" }}>
-      <style>{`
-        .wl-root button[style*="#4A352F"] {
-          background-color: var(--wl-primary) !important;
-        }
-        .wl-root div[style*="background: rgb(74, 53, 47)"],
-        .wl-root div[style*="background: #4A352F"] {
-          background: var(--wl-primary) !important;
-        }
-      `}</style>
-
       {/* Host-Branded Sidebar (Collapsible) */}
       <aside
         style={{
@@ -1180,12 +1168,10 @@ function WhiteLabelJourneyRouter() {
         <main style={{ flex: 1, overflowY: "auto" }}>
           {effectiveCorpTab === "profile" && <BuyerUniversalProfile />}
           {effectiveCorpTab === "matches" && <MatchedSuppliersPage />}
-          {effectiveCorpTab === "tenders" && (
-            <PrismTenderModule profile={profile} registrationMeta={registrationMeta} />
-          )}
+          {effectiveCorpTab === "tenders" && <ProcurementRequestsPage />}
           {effectiveCorpTab === "cohorts" && <ESDCohortWorkspace />}
-          {effectiveCorpTab === "funding" && <CorporateFundingModule />}
-          {effectiveCorpTab === "partner_onboarding" && <CorporatePartnershipsModule />}
+          {effectiveCorpTab === "funding" && <InvestorUniversalProfile />}
+          {effectiveCorpTab === "partner_onboarding" && <CMFOnboardProfile />}
           {effectiveCorpTab === "settings" && <CorporateSettingsModule />}
         </main>
       </div>

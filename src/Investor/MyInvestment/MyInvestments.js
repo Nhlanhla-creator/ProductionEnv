@@ -16,7 +16,8 @@ import { db, auth } from "../../firebaseConfig"
 import Upsell from "../../components/Upsell/Upsell"
 import useSubscriptionPlan from "../../hooks/useSubscriptionPlan"
 
-// Import all tab components
+// Import context & all tab components
+import { InvestorPortfolioProvider } from '../../context/InvestorPortfolioContext';
 import PortfolioOverview from './PortfolioOverview';
 import PerformanceRiskDashboard from './PerformanceRiskDashboard';
 import DataIntegrityTrustLayer from './DataIntegrityTrustLayer';
@@ -560,55 +561,57 @@ const MyInvestments = () => {
   // }
 
   return (
-    <div className="investments-container" style={getContainerStyles()}>
-      <div className="investments-content">
-        <h2 className="investments-title">My Portfolio</h2>
+    <InvestorPortfolioProvider>
+      <div className="investments-container" style={getContainerStyles()}>
+        <div className="investments-content">
+          <h2 className="investments-title">My Portfolio</h2>
 
-        {/* Tabs container - matching portfolio.js design */}
-        <div className="tabs-container">
-          {MY_PORTFOLIO_TABS.map(tab => {
-            const active = activeTab === tab.id;
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`tab-btn ${active ? 'active' : ''}`}
+          {/* Tabs container - matching portfolio.js design */}
+          <div className="tabs-container">
+            {MY_PORTFOLIO_TABS.map(tab => {
+              const active = activeTab === tab.id;
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`tab-btn ${active ? 'active' : ''}`}
+                >
+                  <Icon className="tab-icon" />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Tab underline */}
+          <div className="tab-underline" />
+
+          {/* Purpose section */}
+          <PurposeSection purpose={currentTab?.purpose} />
+
+          {/* Section content */}
+          <div className="section-header">
+            <div style={{ flex: 1 }} />
+            <div className="section-controls">
+              <button 
+                className="download-section-btn"
+                onClick={() => setShowDownloadOptions(!showDownloadOptions)}
               >
-                <Icon className="tab-icon" />
-                {tab.label}
+                <FiDownload /> Download
               </button>
-            );
-          })}
-        </div>
+            </div>
+          </div>
 
-        {/* Tab underline */}
-        <div className="tab-underline" />
-
-        {/* Purpose section */}
-        <PurposeSection purpose={currentTab?.purpose} />
-
-        {/* Section content */}
-        <div className="section-header">
-          <div style={{ flex: 1 }} />
-          <div className="section-controls">
-            <button 
-              className="download-section-btn"
-              onClick={() => setShowDownloadOptions(!showDownloadOptions)}
-            >
-              <FiDownload /> Download
-            </button>
+          <div className="section-content" ref={sectionRef}>
+            {renderTabContent()}
           </div>
         </div>
 
-        <div className="section-content" ref={sectionRef}>
-          {renderTabContent()}
-        </div>
+        {showDownloadOptions && <DownloadOptions />}
+        <Popup />
       </div>
-
-      {showDownloadOptions && <DownloadOptions />}
-      <Popup />
-    </div>
+    </InvestorPortfolioProvider>
   );
 };
 
