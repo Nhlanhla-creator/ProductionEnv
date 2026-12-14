@@ -1,7 +1,6 @@
 // tabs/PerformanceRiskDashboard.js
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Bar, Line, Radar } from 'react-chartjs-2';
-import { FiEye } from 'react-icons/fi';
 import { Loader } from 'lucide-react';
 import {
   Chart as ChartJS,
@@ -26,6 +25,8 @@ import {
 
 // Import sub-tab components
 import ESGImpactPerformance from './ESGImpactPerformance';
+import KpiCardMenu from './KpiCardMenu';
+import CustomKpiCard from './CustomKpiCard';
 
 ChartJS.register(
   CategoryScale,
@@ -301,14 +302,22 @@ const PerformanceRiskDashboard = ({ openPopup }) => {
     loading,
     closedDeals,
     uniqueClosedSMEs,
-    financialYearStartMonth
+    financialYearStartMonth,
+    activeFyStartYear,
+    isKpiVisible,
+    getCustomKpisForSection,
+    setActiveSectionId
   } = useInvestorPortfolio();
 
   const [activeMainTab, setActiveMainTab] = useState('performance');
 
+  useEffect(() => {
+    setActiveSectionId(activeMainTab === 'esg' ? 'esg' : 'performance');
+  }, [activeMainTab, setActiveSectionId]);
+
   const quarterLabels = useMemo(
-    () => getFinancialQuarterLabels(financialYearStartMonth),
-    [financialYearStartMonth]
+    () => getFinancialQuarterLabels(financialYearStartMonth, activeFyStartYear),
+    [financialYearStartMonth, activeFyStartYear]
   );
 
   const metrics = useMemo(() => {
@@ -639,7 +648,11 @@ const PerformanceRiskDashboard = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">Default / Non-performing Ratio</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu
+            kpiId="performance.defaultRatio"
+            title="Default / Non-performing Ratio"
+            onInfo={handleEyeClick}
+          />
         </div>
         <div className="chart-title-fixed">Default rates per quarter (%)</div>
         <div className="chart-area">
@@ -695,7 +708,11 @@ const PerformanceRiskDashboard = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">SME Growth Index</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu
+            kpiId="performance.smeGrowth"
+            title="SME Growth Index"
+            onInfo={handleEyeClick}
+          />
         </div>
         <div className="chart-title-fixed">Revenue growth vs benchmark (%)</div>
         <div className="chart-area">
@@ -757,7 +774,11 @@ const PerformanceRiskDashboard = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">Job Creation / Retention</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu
+            kpiId="performance.jobCreation"
+            title="Job Creation / Retention"
+            onInfo={handleEyeClick}
+          />
         </div>
         <div className="chart-title-fixed">Jobs created and retained by sector</div>
         <div className="chart-area">
@@ -817,7 +838,11 @@ const PerformanceRiskDashboard = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">SME Graduation Rate (to 80+ BIG Score)</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu
+            kpiId="performance.graduationRate"
+            title="SME Graduation Rate (to 80+ BIG Score)"
+            onInfo={handleEyeClick}
+          />
         </div>
         <div className="chart-title-fixed">Graduation rate vs target (%)</div>
         <div className="chart-area">
@@ -870,7 +895,11 @@ const PerformanceRiskDashboard = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">Diversity & Inclusion Score</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu
+            kpiId="performance.diversityRadar"
+            title="Diversity & Inclusion Score"
+            onInfo={handleEyeClick}
+          />
         </div>
         <div className="chart-area">
           {hasData ? (
@@ -911,13 +940,33 @@ const PerformanceRiskDashboard = ({ openPopup }) => {
             <p className="loading-text">Loading performance & risk metrics...</p>
           </div>
         ) : (
-          <div className="performance-charts-grid">
-            <DefaultRatioCard />
-            <SMEGrowthCard />
-            <JobCreationCard />
-            <GraduationRateCard />
-            <DiversityRadarCard />
-          </div>
+          (() => {
+            const builtInPerformanceCards = [
+              isKpiVisible('performance.defaultRatio') && <DefaultRatioCard key="performance.defaultRatio" />,
+              isKpiVisible('performance.smeGrowth') && <SMEGrowthCard key="performance.smeGrowth" />,
+              isKpiVisible('performance.jobCreation') && <JobCreationCard key="performance.jobCreation" />,
+              isKpiVisible('performance.graduationRate') && <GraduationRateCard key="performance.graduationRate" />,
+              isKpiVisible('performance.diversityRadar') && <DiversityRadarCard key="performance.diversityRadar" />
+            ].filter(Boolean);
+            const customPerformanceKpis = getCustomKpisForSection('performance');
+
+            if (builtInPerformanceCards.length === 0 && customPerformanceKpis.length === 0) {
+              return (
+                <div className="section-all-hidden-notice">
+                  No visible KPIs in Performance Metrics. Use <strong>+ Add KPI</strong> to create a metric or open <strong>Archive</strong> to restore hidden KPIs.
+                </div>
+              );
+            }
+
+            return (
+              <div className="performance-charts-grid">
+                {builtInPerformanceCards}
+                {customPerformanceKpis.map((kpi) => (
+                  <CustomKpiCard key={kpi.id} kpi={kpi} openPopup={openPopup} />
+                ))}
+              </div>
+            );
+          })()
         )
       )}
 

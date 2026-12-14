@@ -7,6 +7,7 @@ import {
   getDocs,
   doc,
   getDoc,
+  setDoc,
 } from "firebase/firestore";
 import { auth, db } from "../firebaseConfig";
 import { readScoreValue } from "../Investor/MyMatches/funderMatching";
@@ -131,19 +132,38 @@ export const parseFinancialYearStartMonth = (investorFormData = {}) => {
   return idx !== -1 ? idx : 6;
 };
 
-export const getFinancialYearMonths = (fyStartMonth = 6) => {
+export const getFyStartYearForDate = (date = new Date(), fyStartMonth = 6) => {
+  const d = date instanceof Date && !isNaN(date.getTime()) ? date : new Date();
+  return d.getMonth() >= fyStartMonth ? d.getFullYear() : d.getFullYear() - 1;
+};
+
+export const getFinancialYearMonths = (
+  fyStartMonth = 6,
+  fyStartYear = getFyStartYearForDate(new Date(), fyStartMonth)
+) => {
   const labels = [];
   for (let i = 0; i < 12; i++) {
-    labels.push(MONTH_NAMES_SHORT[(fyStartMonth + i) % 12]);
+    const monthIdx = (fyStartMonth + i) % 12;
+    const yr = fyStartYear + Math.floor((fyStartMonth + i) / 12);
+    labels.push(`${MONTH_NAMES_SHORT[monthIdx]} ${yr}`);
   }
   return labels;
 };
 
-export const getFinancialQuarterLabels = (fyStartMonth = 6) => {
+export const getFinancialQuarterLabels = (
+  fyStartMonth = 6,
+  fyStartYear = getFyStartYearForDate(new Date(), fyStartMonth)
+) => {
   const q = (offset) => {
-    const start = MONTH_NAMES_SHORT[(fyStartMonth + offset) % 12];
-    const end = MONTH_NAMES_SHORT[(fyStartMonth + offset + 2) % 12];
-    return `${start}-${end}`;
+    const startIdx = (fyStartMonth + offset) % 12;
+    const endIdx = (fyStartMonth + offset + 2) % 12;
+    const startYr = fyStartYear + Math.floor((fyStartMonth + offset) / 12);
+    const endYr = fyStartYear + Math.floor((fyStartMonth + offset + 2) / 12);
+    const startName = MONTH_NAMES_SHORT[startIdx];
+    const endName = MONTH_NAMES_SHORT[endIdx];
+    return startYr === endYr
+      ? `${startName}-${endName} ${endYr}`
+      : `${startName} ${startYr}-${endName} ${endYr}`;
   };
   return [
     `Q1 (${q(0)})`,
@@ -250,9 +270,27 @@ const extractSmeScores = (bigEvalData = {}, profileData = {}, appData = {}) => {
 };
 
 // ── Portfolio Overview Metrics Computation ────────────────────────────────────
-function computeOverviewMetrics(closedDeals, uniqueClosedSMEs, fyStartMonth) {
-  const monthLabels = getFinancialYearMonths(fyStartMonth);
-  const quarterLabels = getFinancialQuarterLabels(fyStartMonth);
+function resolveReferenceFyStartYear(closedDeals, allApps, fyStartMonth) {
+  const closedDates = (closedDeals || [])
+    .map((d) => d.approvalDate || d.updatedDate || d.createdDate)
+    .filter(Boolean)
+    .sort((a, b) => b.getTime() - a.getTime());
+  if (closedDates.length > 0) {
+    return getFyStartYearForDate(closedDates[0], fyStartMonth);
+  }
+  const appDates = (allApps || [])
+    .map((a) => a.approvalDate || a.updatedDate || a.createdDate)
+    .filter(Boolean)
+    .sort((a, b) => b.getTime() - a.getTime());
+  if (appDates.length > 0) {
+    return getFyStartYearForDate(appDates[0], fyStartMonth);
+  }
+  return getFyStartYearForDate(new Date(), fyStartMonth);
+}
+
+function computeOverviewMetrics(closedDeals, uniqueClosedSMEs, fyStartMonth, fyStartYear) {
+  const monthLabels = getFinancialYearMonths(fyStartMonth, fyStartYear);
+  const quarterLabels = getFinancialQuarterLabels(fyStartMonth, fyStartYear);
 
   // 1. SMEs in Successful Deals (by entity size, deduplicated per SME)
   const activeSMEs = { Micro: 0, Small: 0, Medium: 0, Large: 0, Unspecified: 0 };
@@ -327,20 +365,26 @@ function computeOverviewMetrics(closedDeals, uniqueClosedSMEs, fyStartMonth) {
       const qIdx = getQuarterFromDate(dealDate, fyStartMonth);
       const mIdx = getFyMonthIndex(dealDate, fyStartMonth);
       const yr = dealDate.getFullYear();
+      const inActiveFy =
+        !Number.isFinite(fyStartYear) ||
+        getFyStartYearForDate(dealDate, fyStartMonth) === fyStartYear;
 
-      quarterlyAmounts[qIdx] += amt;
-      monthlyAmounts[mIdx] += amt;
       amountsByYear[yr] = (amountsByYear[yr] || 0) + amt;
 
-      quarterlyClosedCounts[qIdx] += 1;
-      const smeKey = deal.smeId || deal.id;
-      const isFollowOn =
-        (dealCountPerSme[smeKey] || 0) > 1 ||
-        Boolean(deal.raw?.isFollowOn) ||
-        norm(deal.raw?.fundingRound).includes("follow");
-      if (isFollowOn) quarterlyFollowOnCounts[qIdx] += 1;
-      if (deal.isExited || deal.hasCompletedRepayment) {
-        quarterlyExitedCounts[qIdx] += 1;
+      if (inActiveFy) {
+        quarterlyAmounts[qIdx] += amt;
+        monthlyAmounts[mIdx] += amt;
+
+        quarterlyClosedCounts[qIdx] += 1;
+        const smeKey = deal.smeId || deal.id;
+        const isFollowOn =
+          (dealCountPerSme[smeKey] || 0) > 1 ||
+          Boolean(deal.raw?.isFollowOn) ||
+          norm(deal.raw?.fundingRound).includes("follow");
+        if (isFollowOn) quarterlyFollowOnCounts[qIdx] += 1;
+        if (deal.isExited || deal.hasCompletedRepayment) {
+          quarterlyExitedCounts[qIdx] += 1;
+        }
       }
     }
 
@@ -351,8 +395,13 @@ function computeOverviewMetrics(closedDeals, uniqueClosedSMEs, fyStartMonth) {
         const qIdx = getQuarterFromDate(refDate, fyStartMonth);
         const mIdx = getFyMonthIndex(refDate, fyStartMonth);
         const yr = refDate.getFullYear();
-        quarterlyDaysBuckets[qIdx].push(deal.daysToFund);
-        monthlyDaysBuckets[mIdx].push(deal.daysToFund);
+        const inActiveFy =
+          !Number.isFinite(fyStartYear) ||
+          getFyStartYearForDate(refDate, fyStartMonth) === fyStartYear;
+        if (inActiveFy) {
+          quarterlyDaysBuckets[qIdx].push(deal.daysToFund);
+          monthlyDaysBuckets[mIdx].push(deal.daysToFund);
+        }
         if (!yearlyDaysBuckets[yr]) yearlyDaysBuckets[yr] = [];
         yearlyDaysBuckets[yr].push(deal.daysToFund);
       }
@@ -471,6 +520,23 @@ function computeOverviewMetrics(closedDeals, uniqueClosedSMEs, fyStartMonth) {
 }
 
 // ── Main Hook ─────────────────────────────────────────────────────────────────
+const EMPTY_KPI_CONFIG = {
+  hiddenIds: [],
+  removedIds: [],
+  customKpis: [],
+};
+
+const sanitizeKpiConfig = (raw) => {
+  if (!raw || typeof raw !== "object") return { ...EMPTY_KPI_CONFIG };
+  return {
+    hiddenIds: Array.isArray(raw.hiddenIds) ? [...new Set(raw.hiddenIds)] : [],
+    removedIds: Array.isArray(raw.removedIds) ? [...new Set(raw.removedIds)] : [],
+    customKpis: Array.isArray(raw.customKpis) ? raw.customKpis.filter(Boolean) : [],
+  };
+};
+
+const getLocalKpiConfigKey = (uid) => `investorPortfolioKpiConfig_v1_${uid}`;
+
 export function useInvestorPortfolioData() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -479,7 +545,147 @@ export function useInvestorPortfolioData() {
   const [uniqueClosedSMEs, setUniqueClosedSMEs] = useState([]);
   const [investorProfile, setInvestorProfile] = useState({});
   const [financialYearStartMonth, setFinancialYearStartMonth] = useState(6);
+  const [activeFyStartYear, setActiveFyStartYear] = useState(() =>
+    getFyStartYearForDate(new Date(), 6)
+  );
   const [overviewMetrics, setOverviewMetrics] = useState(null);
+
+  const [effectiveInvestorUid, setEffectiveInvestorUid] = useState(null);
+  const [isViewerImpersonating, setIsViewerImpersonating] = useState(false);
+  const [kpiConfig, setKpiConfig] = useState({ ...EMPTY_KPI_CONFIG });
+  const [activeSectionId, setActiveSectionId] = useState("overview");
+
+  const persistKpiConfig = useCallback(
+    async (updater) => {
+      setKpiConfig((prev) => {
+        const nextRaw = typeof updater === "function" ? updater(prev) : updater;
+        const next = sanitizeKpiConfig(nextRaw);
+
+        if (effectiveInvestorUid && typeof window !== "undefined") {
+          try {
+            window.localStorage.setItem(
+              getLocalKpiConfigKey(effectiveInvestorUid),
+              JSON.stringify(next)
+            );
+          } catch {}
+        }
+
+        if (effectiveInvestorUid && !isViewerImpersonating) {
+          setDoc(
+            doc(db, "MyuniversalProfiles", effectiveInvestorUid),
+            {
+              portfolioKpiConfig: {
+                ...next,
+                updatedAt: new Date().toISOString(),
+              },
+            },
+            { merge: true }
+          ).catch((err) => {
+            console.error("Failed to save portfolioKpiConfig to Firestore:", err);
+          });
+        }
+
+        return next;
+      });
+    },
+    [effectiveInvestorUid, isViewerImpersonating]
+  );
+
+  const hideKpi = useCallback(
+    (kpiId) => {
+      if (!kpiId) return;
+      persistKpiConfig((prev) => ({
+        ...prev,
+        hiddenIds: prev.hiddenIds.includes(kpiId)
+          ? prev.hiddenIds
+          : [...prev.hiddenIds, kpiId],
+      }));
+    },
+    [persistKpiConfig]
+  );
+
+  const restoreKpi = useCallback(
+    (kpiId) => {
+      if (!kpiId) return;
+      persistKpiConfig((prev) => ({
+        ...prev,
+        hiddenIds: prev.hiddenIds.filter((id) => id !== kpiId),
+      }));
+    },
+    [persistKpiConfig]
+  );
+
+  const removeKpi = useCallback(
+    (kpiId) => {
+      if (!kpiId) return;
+      persistKpiConfig((prev) => {
+        const isCustom = prev.customKpis.some((k) => k.id === kpiId);
+        if (isCustom) {
+          return {
+            ...prev,
+            hiddenIds: prev.hiddenIds.filter((id) => id !== kpiId),
+            customKpis: prev.customKpis.filter((k) => k.id !== kpiId),
+          };
+        }
+        return {
+          ...prev,
+          hiddenIds: prev.hiddenIds.filter((id) => id !== kpiId),
+          removedIds: prev.removedIds.includes(kpiId)
+            ? prev.removedIds
+            : [...prev.removedIds, kpiId],
+        };
+      });
+    },
+    [persistKpiConfig]
+  );
+
+  const addCustomKpi = useCallback(
+    (kpiPayload) => {
+      const id = `custom_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const newKpi = {
+        id,
+        createdAt: new Date().toISOString(),
+        ...kpiPayload,
+      };
+      persistKpiConfig((prev) => ({
+        ...prev,
+        customKpis: [...prev.customKpis, newKpi],
+      }));
+      return newKpi;
+    },
+    [persistKpiConfig]
+  );
+
+  const updateCustomKpi = useCallback(
+    (kpiId, patch) => {
+      if (!kpiId) return;
+      persistKpiConfig((prev) => ({
+        ...prev,
+        customKpis: prev.customKpis.map((k) =>
+          k.id === kpiId ? { ...k, ...patch, updatedAt: new Date().toISOString() } : k
+        ),
+      }));
+    },
+    [persistKpiConfig]
+  );
+
+  const isKpiVisible = useCallback(
+    (kpiId) =>
+      !kpiConfig.hiddenIds.includes(kpiId) &&
+      !kpiConfig.removedIds.includes(kpiId),
+    [kpiConfig.hiddenIds, kpiConfig.removedIds]
+  );
+
+  const getCustomKpisForSection = useCallback(
+    (sectionId) =>
+      kpiConfig.customKpis.filter(
+        (k) =>
+          k.sectionId === sectionId &&
+          !kpiConfig.hiddenIds.includes(k.id) &&
+          !kpiConfig.removedIds.includes(k.id)
+      ),
+    [kpiConfig.customKpis, kpiConfig.hiddenIds, kpiConfig.removedIds]
+  );
 
   const fetchPortfolio = useCallback(async (uid) => {
     if (!uid) {
@@ -501,6 +707,9 @@ export function useInvestorPortfolioData() {
         ? sessionStorage.getItem("viewingSMEId")
         : uid;
 
+      setEffectiveInvestorUid(effectiveUid);
+      setIsViewerImpersonating(isViewerMode);
+
       // 1. Fetch investor profile & investor's applications in parallel
       const [myProfSnap, uniProfSnap, appsSnap] = await Promise.all([
         getDoc(doc(db, "MyuniversalProfiles", effectiveUid)).catch(() => null),
@@ -519,6 +728,25 @@ export function useInvestorPortfolioData() {
         {};
       const invFormData = rawInvestorDoc.formData || rawInvestorDoc || {};
       const fyStart = parseFinancialYearStartMonth(invFormData);
+
+      // Load saved KPI layout config from Firestore (falling back to localStorage cache)
+      let loadedKpiConfig = rawInvestorDoc.portfolioKpiConfig || null;
+      if (!loadedKpiConfig && typeof window !== "undefined") {
+        try {
+          const cached = window.localStorage.getItem(getLocalKpiConfigKey(effectiveUid));
+          if (cached) loadedKpiConfig = JSON.parse(cached);
+        } catch {}
+      }
+      const cleanKpiConfig = sanitizeKpiConfig(loadedKpiConfig);
+      setKpiConfig(cleanKpiConfig);
+      if (typeof window !== "undefined") {
+        try {
+          window.localStorage.setItem(
+            getLocalKpiConfigKey(effectiveUid),
+            JSON.stringify(cleanKpiConfig)
+          );
+        } catch {}
+      }
 
       setInvestorProfile(invFormData);
       setFinancialYearStartMonth(fyStart);
@@ -707,8 +935,10 @@ export function useInvestorPortfolioData() {
       });
 
       const uniqueSMEs = Array.from(bySmeMap.values());
-      const computedOverview = computeOverviewMetrics(closed, uniqueSMEs, fyStart);
+      const refFyYear = resolveReferenceFyStartYear(closed, enrichedApps, fyStart);
+      const computedOverview = computeOverviewMetrics(closed, uniqueSMEs, fyStart, refFyYear);
 
+      setActiveFyStartYear(refFyYear);
       setAllApps(enrichedApps);
       setClosedDeals(closed);
       setUniqueClosedSMEs(uniqueSMEs);
@@ -744,7 +974,18 @@ export function useInvestorPortfolioData() {
     uniqueClosedSMEs,
     investorProfile,
     financialYearStartMonth,
+    activeFyStartYear,
     overviewMetrics,
+    kpiConfig,
+    activeSectionId,
+    setActiveSectionId,
+    isKpiVisible,
+    hideKpi,
+    restoreKpi,
+    removeKpi,
+    addCustomKpi,
+    updateCustomKpi,
+    getCustomKpisForSection,
     refetch: () => {
       if (auth.currentUser) fetchPortfolio(auth.currentUser.uid);
     },

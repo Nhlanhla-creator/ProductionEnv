@@ -1,8 +1,10 @@
 // tabs/PortfolioOverview.js
 import React, { useState, useEffect } from 'react';
 import { Bar, Pie, Line } from 'react-chartjs-2';
-import { FiEye, FiEdit } from 'react-icons/fi';
+import { FiEdit } from 'react-icons/fi';
 import { Loader } from 'lucide-react';
+import KpiCardMenu from './KpiCardMenu';
+import CustomKpiCard from './CustomKpiCard';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -137,18 +139,22 @@ const styles = `
   background-color: #e0e0e0;
 }
 
-.charts-grid-4x4 {
-  display: flex;
-  flex-direction: column;
+.overview-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 20px;
   padding: 0 10px;
 }
 
-.top-row,
-.bottom-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+.section-all-hidden-notice {
+  background: white;
+  border-radius: 10px;
+  border: 1px dashed #d4bca8;
+  padding: 40px 24px;
+  text-align: center;
+  color: #7d5a50;
+  font-size: 14px;
+  margin: 0 10px;
 }
 
 .chart-container {
@@ -534,8 +540,7 @@ const styles = `
 
 /* Responsive Design */
 @media (max-width: 1200px) {
-  .top-row,
-  .bottom-row {
+  .overview-cards-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -547,8 +552,7 @@ const styles = `
 }
 
 @media (max-width: 768px) {
-  .top-row,
-  .bottom-row {
+  .overview-cards-grid {
     grid-template-columns: 1fr;
   }
   
@@ -621,9 +625,19 @@ const EmptyChartState = ({ message = 'No data yet' }) => (
 );
 
 const PortfolioOverview = ({ openPopup }) => {
-  const { loading, overviewMetrics } = useInvestorPortfolio();
+  const {
+    loading,
+    overviewMetrics,
+    isKpiVisible,
+    getCustomKpisForSection,
+    setActiveSectionId
+  } = useInvestorPortfolio();
   const [activeMainTab, setActiveMainTab] = useState('overview');
   const [timeToFundView, setTimeToFundView] = useState('Quarterly');
+
+  useEffect(() => {
+    setActiveSectionId(activeMainTab);
+  }, [activeMainTab, setActiveSectionId]);
 
   // Optional manual override for Funding Facilitated; defaults to live monthly closed-deal amounts
   const [customFacilitatedData, setCustomFacilitatedData] = useState(null);
@@ -725,7 +739,11 @@ const PortfolioOverview = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">Your Successful Deals Portfolio Value</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu
+            kpiId="overview.portfolioValue"
+            title="Your Successful Deals Portfolio Value"
+            onInfo={handleEyeClick}
+          />
         </div>
         <div className="chart-title-fixed">
           Investment values from successful deals ({timeToFundView.toLowerCase()} view in R millions)
@@ -744,7 +762,7 @@ const PortfolioOverview = ({ openPopup }) => {
   };
 
   // 2. Active SMEs Pie Chart
-  const ActiveSMEsPieChart = ({ title }) => {
+  const ActiveSMEsPieChart = ({ title, kpiId }) => {
     const counts = overviewMetrics?.activeSMEs || { Micro: 0, Small: 0, Medium: 0, Large: 0, Unspecified: 0 };
     const totalSMEs = overviewMetrics?.totalUniqueSMEs || 0;
 
@@ -797,7 +815,7 @@ const PortfolioOverview = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
         <div className="chart-area">
           {totalSMEs > 0 && entries.length > 0 ? (
@@ -813,7 +831,7 @@ const PortfolioOverview = ({ openPopup }) => {
   };
 
   // 3. BIG Score Circular Component
-  const BIGScoreInfographic = ({ target, title }) => {
+  const BIGScoreInfographic = ({ target, title, kpiId }) => {
     const bigInfo = overviewMetrics?.averageBIGScore;
     const value = bigInfo?.averageScore;
     const hasScore = value !== null && value !== undefined && (bigInfo?.totalSMEs || 0) > 0;
@@ -846,7 +864,7 @@ const PortfolioOverview = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
         {hasScore ? (
           <div className="big-score-circular">
@@ -881,7 +899,7 @@ const PortfolioOverview = ({ openPopup }) => {
   };
 
   // 4. Funding Ready Circular Component
-  const FundingReadyCircular = ({ target, title }) => {
+  const FundingReadyCircular = ({ target, title, kpiId }) => {
     const fr = overviewMetrics?.fundingReady;
     const value = fr?.percentage;
     const hasData = value !== null && value !== undefined && (fr?.totalScored || 0) > 0;
@@ -917,7 +935,7 @@ const PortfolioOverview = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
         {hasData ? (
           <div className="funding-ready-circular">
@@ -952,7 +970,7 @@ const PortfolioOverview = ({ openPopup }) => {
   };
 
   // 5. Funding Facilitated Chart
-  const FundingFacilitatedChart = ({ title }) => {
+  const FundingFacilitatedChart = ({ title, kpiId }) => {
     const [tempData, setTempData] = useState([...activeFacilitatedData]);
     const totalFacilitated = activeFacilitatedData.reduce((sum, v) => sum + (v || 0), 0);
     const hasData = totalFacilitated > 0 || customFacilitatedData !== null;
@@ -1010,8 +1028,8 @@ const PortfolioOverview = ({ openPopup }) => {
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
             <button className="edit-icon-btn" onClick={handleEditClick} title="Adjust monthly figures"><FiEdit /></button>
+            <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
           </div>
         </div>
         {showFundingInput ? (
@@ -1055,7 +1073,7 @@ const PortfolioOverview = ({ openPopup }) => {
   };
 
   // 6. Time to Fund Chart
-  const TimeToFundChart = ({ target, title }) => {
+  const TimeToFundChart = ({ target, title, kpiId }) => {
     const ttf = overviewMetrics?.timeToFund;
     const avgDays = ttf?.averageDays;
     const hasData = avgDays !== null && avgDays !== undefined && (ttf?.totalMeasured || 0) > 0;
@@ -1124,7 +1142,7 @@ const PortfolioOverview = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
         {hasData && labels.length > 0 ? (
           <>
@@ -1150,7 +1168,7 @@ const PortfolioOverview = ({ openPopup }) => {
   };
 
   // 7. Follow-on Funding Chart
-  const FollowOnFundingChart = ({ target, title }) => {
+  const FollowOnFundingChart = ({ target, title, kpiId }) => {
     const fo = overviewMetrics?.followOn;
     const value = fo?.currentRate;
     const hasData = value !== null && value !== undefined && (fo?.totalSMEs || 0) > 0;
@@ -1193,7 +1211,7 @@ const PortfolioOverview = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
         {hasData ? (
           <>
@@ -1215,7 +1233,7 @@ const PortfolioOverview = ({ openPopup }) => {
   };
 
   // 8. Exit / Repayment Ratio Chart
-  const ExitRepaymentChart = ({ target, title }) => {
+  const ExitRepaymentChart = ({ target, title, kpiId }) => {
     const er = overviewMetrics?.exitRepayment;
     const value = er?.currentRate;
     const hasData = value !== null && value !== undefined && (er?.totalDeals || 0) > 0;
@@ -1284,7 +1302,7 @@ const PortfolioOverview = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
         {hasData ? (
           <>
@@ -1342,21 +1360,50 @@ const PortfolioOverview = ({ openPopup }) => {
               <TimeViewSelector currentView={timeToFundView} onViewChange={setTimeToFundView} />
             </div>
 
-            <div className="charts-grid-4x4">
-              <div className="top-row">
-                <PortfolioValueChart />
-                <ActiveSMEsPieChart title="SMEs in Successful Deals" />
-                <BIGScoreInfographic target={80} title="Avg. BIG Score - Successful Deals" />
-                <FundingReadyCircular target={75} title='% Portfolio "Funding Ready"' />
-              </div>
+            {(() => {
+              const customOverviewKpis = getCustomKpisForSection('overview');
+              const builtInCards = [
+                isKpiVisible('overview.portfolioValue') && <PortfolioValueChart key="overview.portfolioValue" />,
+                isKpiVisible('overview.activeSMEs') && (
+                  <ActiveSMEsPieChart key="overview.activeSMEs" kpiId="overview.activeSMEs" title="SMEs in Successful Deals" />
+                ),
+                isKpiVisible('overview.avgBigScore') && (
+                  <BIGScoreInfographic key="overview.avgBigScore" kpiId="overview.avgBigScore" target={80} title="Avg. BIG Score - Successful Deals" />
+                ),
+                isKpiVisible('overview.fundingReady') && (
+                  <FundingReadyCircular key="overview.fundingReady" kpiId="overview.fundingReady" target={75} title='% Portfolio "Funding Ready"' />
+                ),
+                isKpiVisible('overview.fundingFacilitated') && (
+                  <FundingFacilitatedChart key="overview.fundingFacilitated" kpiId="overview.fundingFacilitated" title="Funding Facilitated - Successful Deals" />
+                ),
+                isKpiVisible('overview.timeToFund') && (
+                  <TimeToFundChart key="overview.timeToFund" kpiId="overview.timeToFund" target={30} title="Avg. Time-to-Fund - Successful Deals" />
+                ),
+                isKpiVisible('overview.followOnRate') && (
+                  <FollowOnFundingChart key="overview.followOnRate" kpiId="overview.followOnRate" target={30} title="Follow-on Funding Rate - Successful Deals" />
+                ),
+                isKpiVisible('overview.exitRepayment') && (
+                  <ExitRepaymentChart key="overview.exitRepayment" kpiId="overview.exitRepayment" target={15} title="Exit / Repayment Ratio - Successful Deals" />
+                )
+              ].filter(Boolean);
 
-              <div className="bottom-row">
-                <FundingFacilitatedChart title="Funding Facilitated - Successful Deals" />
-                <TimeToFundChart target={30} title="Avg. Time-to-Fund - Successful Deals" />
-                <FollowOnFundingChart target={30} title="Follow-on Funding Rate - Successful Deals" />
-                <ExitRepaymentChart target={15} title="Exit / Repayment Ratio - Successful Deals" />
-              </div>
-            </div>
+              if (builtInCards.length === 0 && customOverviewKpis.length === 0) {
+                return (
+                  <div className="section-all-hidden-notice">
+                    No visible KPIs in Portfolio Overview. Use <strong>+ Add KPI</strong> to create a metric or open <strong>Archive</strong> to restore hidden KPIs.
+                  </div>
+                );
+              }
+
+              return (
+                <div className="overview-cards-grid">
+                  {builtInCards}
+                  {customOverviewKpis.map((kpi) => (
+                    <CustomKpiCard key={kpi.id} kpi={kpi} openPopup={openPopup} />
+                  ))}
+                </div>
+              );
+            })()}
           </>
         )
       )}

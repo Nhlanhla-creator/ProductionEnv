@@ -30,6 +30,87 @@ const getBigScoreLabel = (score) => {
   return BIG_SCORE_LABELS.critical;
 };
 
+const parseScoreNumber = (val) => {
+  if (val == null) return null
+  if (typeof val === "number") return Number.isFinite(val) ? Math.round(val) : null
+  if (typeof val === "string") {
+    const cleaned = val.replace(/[^0-9.-]/g, "")
+    if (!cleaned) return null
+    const n = parseFloat(cleaned)
+    return Number.isFinite(n) ? Math.round(n) : null
+  }
+  if (typeof val === "object") {
+    return parseScoreNumber(val.score ?? val.value ?? val.percentage ?? val.total)
+  }
+  return null
+}
+
+const pickScoreValue = (...candidates) => {
+  for (const c of candidates) {
+    const parsed = parseScoreNumber(c)
+    if (parsed !== null && parsed > 0) return Math.max(0, Math.min(100, parsed))
+  }
+  for (const c of candidates) {
+    const parsed = parseScoreNumber(c)
+    if (parsed !== null) return Math.max(0, Math.min(100, parsed))
+  }
+  return 0
+}
+
+const resolveBigScoreBreakdown = (evalData = {}, profileData = {}, fallback = {}) => {
+  const s = evalData?.scores || {}
+  return {
+    compliance: pickScoreValue(
+      s.compliance,
+      evalData?.complianceScore,
+      profileData?.compliance,
+      profileData?.complianceScore,
+      fallback?.compliance
+    ),
+    legitimacy: pickScoreValue(
+      s.legitimacy,
+      evalData?.legitimacyScore,
+      profileData?.legitimacy,
+      profileData?.legitimacyScore,
+      fallback?.legitimacy
+    ),
+    fundability: pickScoreValue(
+      s.fundability,
+      evalData?.fundabilityScore,
+      profileData?.fundability,
+      profileData?.fundabilityScore,
+      fallback?.fundability
+    ),
+    leadership: pickScoreValue(
+      s.leadership,
+      s.governanceLeadership,
+      evalData?.leadershipScore,
+      evalData?.governanceScore,
+      profileData?.leadership,
+      profileData?.leadershipScore,
+      profileData?.governanceScore,
+      fallback?.leadership
+    ),
+    pis: pickScoreValue(
+      s.pis,
+      s.operational,
+      evalData?.publicInterestScore,
+      evalData?.operationalScore,
+      profileData?.pis,
+      profileData?.operationalScore,
+      fallback?.pis
+    ),
+    totalScore: pickScoreValue(
+      s.bigScore,
+      evalData?.totalScore,
+      evalData?.bigScore,
+      profileData?.bigScore,
+      fallback?.bigScore,
+      fallback?.totalScore
+    ),
+  }
+}
+
 const formatLabel = (value) => {
   if (!value) return ""
   return value
@@ -588,36 +669,11 @@ function MyCohorts() {
       const fetchBigData = async () => {
         try {
           const docSnap = await getDoc(doc(db, "bigEvaluations", cohort.smeId || cohort.id))
-          if (docSnap.exists()) {
-            const data = docSnap.data()
-            setBigScoreData({
-              compliance: data.complianceScore || 0,
-              legitimacy: data.legitimacyScore || 0,
-              fundability: data.fundabilityScore || 0,
-              leadership: data.leadershipScore || 0,
-              pis: data.publicInterestScore || 0,
-              totalScore: data.totalScore || 0,
-            })
-          } else {
-            setBigScoreData({
-              compliance: cohort.compliance || cohort.raw?.compliance || 0,
-              legitimacy: cohort.legitimacy || cohort.raw?.legitimacy || 0,
-              fundability: cohort.fundability || cohort.raw?.fundability || 0,
-              leadership: cohort.leadership || cohort.raw?.leadership || 0,
-              pis: cohort.pis || cohort.raw?.pis || 0,
-              totalScore: cohort.bigScore || cohort.raw?.bigScore || 0,
-            })
-          }
+          const evalData = docSnap.exists() ? docSnap.data() : {}
+          setBigScoreData(resolveBigScoreBreakdown(evalData, cohort.raw, cohort))
         } catch (err) {
           console.error("BIG score fetch error:", err)
-          setBigScoreData({
-            compliance: cohort.compliance || cohort.raw?.compliance || 0,
-            legitimacy: cohort.legitimacy || cohort.raw?.legitimacy || 0,
-            fundability: cohort.fundability || cohort.raw?.fundability || 0,
-            leadership: cohort.leadership || cohort.raw?.leadership || 0,
-            pis: cohort.pis || cohort.raw?.pis || 0,
-            totalScore: cohort.bigScore || cohort.raw?.bigScore || 0,
-          })
+          setBigScoreData(resolveBigScoreBreakdown({}, cohort.raw, cohort))
         } finally {
           setBigScoreLoading(false)
         }
@@ -734,22 +790,34 @@ function MyCohorts() {
           if (!isClosedStage(data.pipelineStage || data.stage || data.status)) return null
           try {
             let profileData = {}
-            if (data.smeId) {
-              const profileSnap = await getDoc(doc(db, "universalProfiles", data.smeId))
+            let evalData = {}
+            const targetSmeId = data.smeId || data.userId
+            if (targetSmeId) {
+              const [profileSnap, evalSnap] = await Promise.all([
+                getDoc(doc(db, "universalProfiles", targetSmeId)),
+                getDoc(doc(db, "bigEvaluations", targetSmeId)).catch(() => null),
+              ])
               if (profileSnap.exists()) profileData = profileSnap.data()
-              else if (data.userId) {
+              else if (data.userId && data.userId !== targetSmeId) {
                 const userProfileSnap = await getDoc(doc(db, "universalProfiles", data.userId))
                 if (userProfileSnap.exists()) profileData = userProfileSnap.data()
               }
+              if (evalSnap && evalSnap.exists()) {
+                evalData = evalSnap.data()
+              } else if (data.userId && data.userId !== targetSmeId) {
+                const userEvalSnap = await getDoc(doc(db, "bigEvaluations", data.userId)).catch(() => null)
+                if (userEvalSnap && userEvalSnap.exists()) evalData = userEvalSnap.data()
+              }
             }
 
+            const resolvedBigScores = resolveBigScoreBreakdown(evalData, profileData, data)
             const entity = profileData.entityOverview || {}
             const smeName = entity.tradingName || entity.registeredName || data.companyName || data.smeName || "Unnamed Business"
 
             return {
               id: docSnap.id,
               docId: docSnap.id,
-              smeId: data.smeId || data.userId,
+              smeId: targetSmeId,
               smeName,
               dealAmount: data.fundingDetails?.amountApproved || data.fundingRequired || "Not specified",
               dealType: formatLabel(data.fundingDetails?.investmentType || data.investmentType) || "Equity",
@@ -776,12 +844,12 @@ function MyCohorts() {
               statusHistory: data.statusHistory || [],
               applicationDate: data.createdAt ? formatDate(data.createdAt) : "Not recorded",
               applicationDateRaw: data.createdAt || null,
-              bigScore: profileData.bigScore || 0,
-              compliance: profileData.compliance || 0,
-              legitimacy: profileData.legitimacy || 0,
-              fundability: profileData.fundability || 0,
-              leadership: profileData.leadership || 0,
-              pis: profileData.pis || 0,
+              bigScore: resolvedBigScores.totalScore,
+              compliance: resolvedBigScores.compliance,
+              legitimacy: resolvedBigScores.legitimacy,
+              fundability: resolvedBigScores.fundability,
+              leadership: resolvedBigScores.leadership,
+              pis: resolvedBigScores.pis,
               raw: profileData
             }
           } catch (error) {

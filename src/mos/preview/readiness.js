@@ -9,13 +9,13 @@ import { T, Card, Pill, Banner, ModuleTag, PALETTE as P, tint, th, td, ScoreRing
 import { moduleById } from "./data";
 import { useSession } from "./setupEdit";
 import { useNavigate } from "react-router-dom";
+import { partnerRule, RULE_LABEL, PartnerGuidance, PartnerRoute, usePartnerCover } from "./partner";
 
 // Documents live in My Documents (main menu), not in the MOS. Evidence links there.
 function OpenMyDocuments({ label = "Open My Documents" }) {
   const navigate = useNavigate();
   return <button type="button" onClick={() => navigate("/my-documents")} style={{ display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}><FileText size={13} aria-hidden="true" />{label}</button>;
 }
-import { partnerRule, RULE_LABEL, PartnerGuidance, PartnerRoute, usePartnerCover } from "./partner";
 
 const MARK = { met: [CircleCheck, T.good, "Met"], partly: [CircleDashed, T.warn, "Partly"], no: [CircleX, T.bad, "Not met"] };
 const VERDICT = (score) => (score >= 80 ? ["Fundable", T.good, T.goodSoft] : score >= 60 ? ["Nearly", T.warn, T.warnSoft] : ["Not yet", T.bad, T.badSoft]);

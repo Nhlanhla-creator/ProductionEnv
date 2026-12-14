@@ -1,9 +1,11 @@
 // tabs/DataIntegrityTrustLayer.js
-import React, { useState, useMemo } from 'react';
-import { FiEye, FiArrowUp, FiAlertTriangle } from 'react-icons/fi';
+import React, { useState, useEffect, useMemo } from 'react';
+import { FiArrowUp, FiAlertTriangle } from 'react-icons/fi';
 import { Loader } from 'lucide-react';
 import { useInvestorPortfolio } from '../../context/InvestorPortfolioContext';
 import { toDateSafe, parseAmountToNumber } from '../../hooks/useInvestorPortfolioData';
+import KpiCardMenu from './KpiCardMenu';
+import CustomKpiCard from './CustomKpiCard';
 
 const styles = `
 .data-integrity {
@@ -111,6 +113,27 @@ const styles = `
 
 .data-integrity .breakdown-icon-btn:hover {
   background: #f0f0f0;
+}
+
+.data-integrity .chart-title-fixed {
+  font-size: 14px;
+  font-weight: 600;
+  color: #7d5a36;
+  margin-bottom: 15px;
+  text-align: center;
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-radius: 4px;
+  border-left: 3px solid #7d5a36;
+}
+
+.data-integrity .chart-area {
+  flex-grow: 1;
+  min-height: 220px;
+  position: relative;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Score Cards */
@@ -444,7 +467,12 @@ const TrendAlertCard = ({ title, value, description, isPositive = true }) => (
 
 // ==================== INSIGHTS COMPONENT (Main Sub-Tab) ====================
 const InsightsComponent = ({ openPopup }) => {
-  const { loading, uniqueClosedSMEs } = useInvestorPortfolio();
+  const {
+    loading,
+    uniqueClosedSMEs,
+    isKpiVisible,
+    getCustomKpisForSection
+  } = useInvestorPortfolio();
 
   const { smeRows, portfolioScores, summaryStats, trendAlerts } = useMemo(() => {
     const rows = uniqueClosedSMEs.map((sme) => {
@@ -589,130 +617,18 @@ const InsightsComponent = ({ openPopup }) => {
     }
   ];
 
-  return (
-    <div className="data-integrity-grid">
-      <div className="chart-container full-width">
-        <div className="chart-header">
-          <h3 className="chart-title">Portfolio BIG Scores Overview</h3>
-          <button
-            className="breakdown-icon-btn"
-            onClick={() =>
-              openPopup(
-                <div className="popup-content">
-                  <h3>Portfolio BIG Scores Breakdown</h3>
-                  <div className="popup-description">
-                    Real evaluated BIG Score dimensions across your closed-deal SMEs
-                  </div>
-                  {smeRows.length > 0 ? (
-                    <div className="table-container-popup">
-                      <table className="data-table">
-                        <thead>
-                          <tr>
-                            <th>SME</th>
-                            <th>BIG Score</th>
-                            <th>Compliance</th>
-                            <th>Legitimacy</th>
-                            <th>Capital Appeal</th>
-                            <th>Governance</th>
-                            <th>Leadership</th>
-                            <th>Last Updated</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {smeRows.map((sme) => (
-                            <tr key={sme.smeId}>
-                              <td>{sme.smeName}</td>
-                              <td>
-                                <strong style={{ color: getScoreLevel(sme.bigScore).color }}>
-                                  {sme.bigScore !== null ? `${sme.bigScore}%` : 'Not rated'}
-                                </strong>
-                              </td>
-                              <td>{renderScoreCell(sme.complianceScore)}</td>
-                              <td>{renderScoreCell(sme.legitimacyScore)}</td>
-                              <td>{renderScoreCell(sme.fundabilityScore)}</td>
-                              <td>{renderScoreCell(sme.governanceScore)}</td>
-                              <td>{renderScoreCell(sme.leadershipScore)}</td>
-                              <td>{formatDate(sme.lastUpdated)}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    <div className="empty-state">No closed-deal SMEs in your portfolio yet</div>
-                  )}
-                </div>
-              )
-            }
-          >
-            <FiEye />
-          </button>
+  const showBigOverview = isKpiVisible('integrity.bigScoresOverview');
+  const customInsightKpis = getCustomKpisForSection('integrity-insights');
+
+  const openBigScoresInfo = () =>
+    openPopup(
+      <div className="popup-content">
+        <h3>Portfolio BIG Scores Breakdown</h3>
+        <div className="popup-description">
+          Real evaluated BIG Score dimensions across your closed-deal SMEs
         </div>
-
-        {smeRows.length > 0 && (
-          <div className="portfolio-summary">
-            <div className="summary-stat">
-              <div className="summary-stat-value">{summaryStats.totalSMEs}</div>
-              <div className="summary-stat-label">Total SMEs</div>
-            </div>
-            <div className="summary-stat">
-              <div className="summary-stat-value" style={{ color: '#4CAF50' }}>
-                {summaryStats.avgBigScore !== null ? `${summaryStats.avgBigScore}%` : '—'}
-              </div>
-              <div className="summary-stat-label">Avg BIG Score</div>
-            </div>
-            <div className="summary-stat">
-              <div className="summary-stat-value" style={{ color: '#8BC34A' }}>
-                {summaryStats.highPerformers}
-              </div>
-              <div className="summary-stat-label">High Performers</div>
-            </div>
-            <div className="summary-stat">
-              <div className="summary-stat-value" style={{ color: '#f44336' }}>
-                {summaryStats.needsAttention}
-              </div>
-              <div className="summary-stat-label">Need Attention</div>
-            </div>
-          </div>
-        )}
-
-        <div className="trend-alerts-grid">
-          {trendAlerts.map((alert, idx) => (
-            <TrendAlertCard
-              key={idx}
-              title={alert.title}
-              value={alert.value}
-              description={alert.description}
-              isPositive={alert.isPositive}
-            />
-          ))}
-        </div>
-
-        <div className="score-cards-grid">
-          {scoreCardMeta.map((card) => (
-            <div key={card.key} className={`score-card ${card.key}`}>
-              <div className="score-value" style={{ color: card.color }}>
-                {card.val !== null ? `${card.val}%` : '—'}
-              </div>
-              <div className="score-label">{card.label}</div>
-              <div className="progress-container">
-                <div className="progress-bar">
-                  <div
-                    className="progress-fill"
-                    style={{
-                      width: `${card.val !== null ? card.val : 0}%`,
-                      backgroundColor: card.color
-                    }}
-                  />
-                </div>
-              </div>
-              <div className="score-description">{card.desc}</div>
-            </div>
-          ))}
-        </div>
-
-        <div className="table-container">
-          {smeRows.length > 0 ? (
+        {smeRows.length > 0 ? (
+          <div className="table-container-popup">
             <table className="data-table">
               <thead>
                 <tr>
@@ -723,7 +639,7 @@ const InsightsComponent = ({ openPopup }) => {
                   <th>Capital Appeal</th>
                   <th>Governance</th>
                   <th>Leadership</th>
-                  <th>Status</th>
+                  <th>Last Updated</th>
                 </tr>
               </thead>
               <tbody>
@@ -740,25 +656,161 @@ const InsightsComponent = ({ openPopup }) => {
                     <td>{renderScoreCell(sme.fundabilityScore)}</td>
                     <td>{renderScoreCell(sme.governanceScore)}</td>
                     <td>{renderScoreCell(sme.leadershipScore)}</td>
-                    <td>{sme.status}</td>
+                    <td>{formatDate(sme.lastUpdated)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          ) : (
-            <div className="empty-state">
-              No closed deals in your portfolio yet. Evaluated BIG Score dimensions will appear here once deals are closed.
+          </div>
+        ) : (
+          <div className="empty-state">No closed-deal SMEs in your portfolio yet</div>
+        )}
+      </div>
+    );
+
+  if (!showBigOverview && customInsightKpis.length === 0) {
+    return (
+      <div className="section-all-hidden-notice">
+        No visible KPIs in Data Integrity — Insights. Use <strong>+ Add KPI</strong> to create a metric or open <strong>Archive</strong> to restore hidden KPIs.
+      </div>
+    );
+  }
+
+  return (
+    <div className="data-integrity-grid">
+      {showBigOverview && (
+        <div className="chart-container full-width">
+          <div className="chart-header">
+            <h3 className="chart-title">Portfolio BIG Scores Overview</h3>
+            <KpiCardMenu
+              kpiId="integrity.bigScoresOverview"
+              title="Portfolio BIG Scores Overview"
+              onInfo={openBigScoresInfo}
+            />
+          </div>
+
+          {smeRows.length > 0 && (
+            <div className="portfolio-summary">
+              <div className="summary-stat">
+                <div className="summary-stat-value">{summaryStats.totalSMEs}</div>
+                <div className="summary-stat-label">Total SMEs</div>
+              </div>
+              <div className="summary-stat">
+                <div className="summary-stat-value" style={{ color: '#4CAF50' }}>
+                  {summaryStats.avgBigScore !== null ? `${summaryStats.avgBigScore}%` : '—'}
+                </div>
+                <div className="summary-stat-label">Avg BIG Score</div>
+              </div>
+              <div className="summary-stat">
+                <div className="summary-stat-value" style={{ color: '#8BC34A' }}>
+                  {summaryStats.highPerformers}
+                </div>
+                <div className="summary-stat-label">High Performers</div>
+              </div>
+              <div className="summary-stat">
+                <div className="summary-stat-value" style={{ color: '#f44336' }}>
+                  {summaryStats.needsAttention}
+                </div>
+                <div className="summary-stat-label">Need Attention</div>
+              </div>
             </div>
           )}
+
+          <div className="trend-alerts-grid">
+            {trendAlerts.map((alert, idx) => (
+              <TrendAlertCard
+                key={idx}
+                title={alert.title}
+                value={alert.value}
+                description={alert.description}
+                isPositive={alert.isPositive}
+              />
+            ))}
+          </div>
+
+          <div className="score-cards-grid">
+            {scoreCardMeta.map((card) => (
+              <div key={card.key} className={`score-card ${card.key}`}>
+                <div className="score-value" style={{ color: card.color }}>
+                  {card.val !== null ? `${card.val}%` : '—'}
+                </div>
+                <div className="score-label">{card.label}</div>
+                <div className="progress-container">
+                  <div className="progress-bar">
+                    <div
+                      className="progress-fill"
+                      style={{
+                        width: `${card.val !== null ? card.val : 0}%`,
+                        backgroundColor: card.color
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="score-description">{card.desc}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="table-container">
+            {smeRows.length > 0 ? (
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>SME</th>
+                    <th>BIG Score</th>
+                    <th>Compliance</th>
+                    <th>Legitimacy</th>
+                    <th>Capital Appeal</th>
+                    <th>Governance</th>
+                    <th>Leadership</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {smeRows.map((sme) => (
+                    <tr key={sme.smeId}>
+                      <td>{sme.smeName}</td>
+                      <td>
+                        <strong style={{ color: getScoreLevel(sme.bigScore).color }}>
+                          {sme.bigScore !== null ? `${sme.bigScore}%` : 'Not rated'}
+                        </strong>
+                      </td>
+                      <td>{renderScoreCell(sme.complianceScore)}</td>
+                      <td>{renderScoreCell(sme.legitimacyScore)}</td>
+                      <td>{renderScoreCell(sme.fundabilityScore)}</td>
+                      <td>{renderScoreCell(sme.governanceScore)}</td>
+                      <td>{renderScoreCell(sme.leadershipScore)}</td>
+                      <td>{sme.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <div className="empty-state">
+                No closed deals in your portfolio yet. Evaluated BIG Score dimensions will appear here once deals are closed.
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
+
+      {customInsightKpis.map((kpi) => (
+        <CustomKpiCard key={kpi.id} kpi={kpi} openPopup={openPopup} />
+      ))}
     </div>
   );
 };
 
 // ==================== AI RECOMMENDATIONS COMPONENT (Sub-Tab) ====================
 const AIRecommendationsComponent = ({ openPopup }) => {
-  const { loading, allApps, closedDeals, uniqueClosedSMEs } = useInvestorPortfolio();
+  const {
+    loading,
+    allApps,
+    closedDeals,
+    uniqueClosedSMEs,
+    isKpiVisible,
+    getCustomKpisForSection
+  } = useInvestorPortfolio();
 
   const insightsData = useMemo(() => {
     const totalSMEs = uniqueClosedSMEs.length;
@@ -927,70 +979,19 @@ const AIRecommendationsComponent = ({ openPopup }) => {
     );
   }
 
-  return (
-    <div style={{ padding: '0 10px' }}>
-      <div className="trend-alerts-grid">
-        {insightsData.trendAlerts.map((alert, idx) => (
-          <TrendAlertCard
-            key={idx}
-            title={alert.title}
-            value={alert.value}
-            description={alert.description}
-            isPositive={alert.isPositive}
-          />
-        ))}
-      </div>
+  const showTopPerformers = isKpiVisible('integrity.topPerformers');
+  const showAtRisk = isKpiVisible('integrity.atRiskSMEs');
+  const customRecKpis = getCustomKpisForSection('integrity-recommendations');
 
-      {/* Top 5 High Performers */}
-      <div className="chart-container full-width">
-        <div className="chart-header">
-          <h3 className="chart-title">Top 5 High-Performers in Your Portfolio</h3>
-          <button
-            className="breakdown-icon-btn"
-            onClick={() =>
-              openPopup(
-                <div className="popup-content">
-                  <h3>Top 5 High-Performers</h3>
-                  <div className="popup-description">
-                    Highest-scoring SMEs in your closed-deal portfolio
-                  </div>
-                  {insightsData.topPerformers.length > 0 ? (
-                    <div className="table-container-popup">
-                      <table className="data-table">
-                        <thead>
-                          <tr>
-                            <th>SME</th>
-                            <th>BIG Score</th>
-                            <th>Revenue Growth</th>
-                            <th>Approved Investment</th>
-                            <th>Key Strength</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {insightsData.topPerformers.map((performer) => (
-                            <tr key={performer.smeId}>
-                              <td>{performer.smeName}</td>
-                              <td>{performer.score}</td>
-                              <td>{performer.growth}</td>
-                              <td>{performer.investment}</td>
-                              <td>{performer.reason}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    <div className="empty-state">No closed-deal SMEs in your portfolio yet</div>
-                  )}
-                </div>
-              )
-            }
-          >
-            <FiEye />
-          </button>
+  const openTopPerformersInfo = () =>
+    openPopup(
+      <div className="popup-content">
+        <h3>Top 5 High-Performers</h3>
+        <div className="popup-description">
+          Highest-scoring SMEs in your closed-deal portfolio
         </div>
-        <div className="table-container">
-          {insightsData.topPerformers.length > 0 ? (
+        {insightsData.topPerformers.length > 0 ? (
+          <div className="table-container-popup">
             <table className="data-table">
               <thead>
                 <tr>
@@ -1005,7 +1006,7 @@ const AIRecommendationsComponent = ({ openPopup }) => {
                 {insightsData.topPerformers.map((performer) => (
                   <tr key={performer.smeId}>
                     <td>{performer.smeName}</td>
-                    <td><strong>{performer.score}</strong></td>
+                    <td>{performer.score}</td>
                     <td>{performer.growth}</td>
                     <td>{performer.investment}</td>
                     <td>{performer.reason}</td>
@@ -1013,62 +1014,22 @@ const AIRecommendationsComponent = ({ openPopup }) => {
                 ))}
               </tbody>
             </table>
-          ) : (
-            <div className="empty-state">No closed-deal SMEs in your portfolio yet.</div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="empty-state">No closed-deal SMEs in your portfolio yet</div>
+        )}
       </div>
+    );
 
-      {/* At-Risk / Watchlist SMEs */}
-      <div className="chart-container full-width">
-        <div className="chart-header">
-          <h3 className="chart-title">At-Risk / Watchlist SMEs</h3>
-          <button
-            className="breakdown-icon-btn"
-            onClick={() =>
-              openPopup(
-                <div className="popup-content">
-                  <h3>At-Risk / Watchlist SMEs</h3>
-                  <div className="popup-description">
-                    Closed-deal SMEs flagged for repayment defaults, compliance gaps, or stale updates
-                  </div>
-                  {insightsData.atRiskSMEs.length > 0 ? (
-                    <div className="table-container-popup">
-                      <table className="data-table risk-table">
-                        <thead>
-                          <tr>
-                            <th>SME</th>
-                            <th>Risk Flag</th>
-                            <th>Recommended Action</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {insightsData.atRiskSMEs.map((sme) => (
-                            <tr key={sme.smeId}>
-                              <td>{sme.smeName}</td>
-                              <td style={{ color: '#f44336', fontWeight: 600 }}>{sme.riskFlag}</td>
-                              <td>{sme.action}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    <div className="empty-state">
-                      {uniqueClosedSMEs.length === 0
-                        ? 'No closed deals in your portfolio yet.'
-                        : 'No at-risk SMEs detected in your portfolio.'}
-                    </div>
-                  )}
-                </div>
-              )
-            }
-          >
-            <FiEye />
-          </button>
+  const openAtRiskInfo = () =>
+    openPopup(
+      <div className="popup-content">
+        <h3>At-Risk / Watchlist SMEs</h3>
+        <div className="popup-description">
+          Closed-deal SMEs flagged for repayment defaults, compliance gaps, or stale updates
         </div>
-        <div className="table-container">
-          {insightsData.atRiskSMEs.length > 0 ? (
+        {insightsData.atRiskSMEs.length > 0 ? (
+          <div className="table-container-popup">
             <table className="data-table risk-table">
               <thead>
                 <tr>
@@ -1087,22 +1048,144 @@ const AIRecommendationsComponent = ({ openPopup }) => {
                 ))}
               </tbody>
             </table>
-          ) : (
-            <div className="empty-state">
-              {uniqueClosedSMEs.length === 0
-                ? 'No closed deals in your portfolio yet.'
-                : 'No at-risk SMEs detected in your closed-deal portfolio.'}
+          </div>
+        ) : (
+          <div className="empty-state">
+            {uniqueClosedSMEs.length === 0
+              ? 'No closed deals in your portfolio yet.'
+              : 'No at-risk SMEs detected in your portfolio.'}
+          </div>
+        )}
+      </div>
+    );
+
+  return (
+    <div style={{ padding: '0 10px' }}>
+      <div className="trend-alerts-grid">
+        {insightsData.trendAlerts.map((alert, idx) => (
+          <TrendAlertCard
+            key={idx}
+            title={alert.title}
+            value={alert.value}
+            description={alert.description}
+            isPositive={alert.isPositive}
+          />
+        ))}
+      </div>
+
+      {!showTopPerformers && !showAtRisk && customRecKpis.length === 0 ? (
+        <div className="section-all-hidden-notice">
+          No visible KPIs in Data Integrity — AI Recommendations. Use <strong>+ Add KPI</strong> to create a metric or open <strong>Archive</strong> to restore hidden KPIs.
+        </div>
+      ) : (
+        <>
+          {/* Top 5 High Performers */}
+          {showTopPerformers && (
+            <div className="chart-container full-width">
+              <div className="chart-header">
+                <h3 className="chart-title">Top 5 High-Performers in Your Portfolio</h3>
+                <KpiCardMenu
+                  kpiId="integrity.topPerformers"
+                  title="Top 5 High-Performers in Your Portfolio"
+                  onInfo={openTopPerformersInfo}
+                />
+              </div>
+              <div className="table-container">
+                {insightsData.topPerformers.length > 0 ? (
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>SME</th>
+                        <th>BIG Score</th>
+                        <th>Revenue Growth</th>
+                        <th>Approved Investment</th>
+                        <th>Key Strength</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {insightsData.topPerformers.map((performer) => (
+                        <tr key={performer.smeId}>
+                          <td>{performer.smeName}</td>
+                          <td><strong>{performer.score}</strong></td>
+                          <td>{performer.growth}</td>
+                          <td>{performer.investment}</td>
+                          <td>{performer.reason}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div className="empty-state">No closed-deal SMEs in your portfolio yet.</div>
+                )}
+              </div>
             </div>
           )}
-        </div>
-      </div>
+
+          {/* At-Risk / Watchlist SMEs */}
+          {showAtRisk && (
+            <div className="chart-container full-width">
+              <div className="chart-header">
+                <h3 className="chart-title">At-Risk / Watchlist SMEs</h3>
+                <KpiCardMenu
+                  kpiId="integrity.atRiskSMEs"
+                  title="At-Risk / Watchlist SMEs"
+                  onInfo={openAtRiskInfo}
+                />
+              </div>
+              <div className="table-container">
+                {insightsData.atRiskSMEs.length > 0 ? (
+                  <table className="data-table risk-table">
+                    <thead>
+                      <tr>
+                        <th>SME</th>
+                        <th>Risk Flag</th>
+                        <th>Recommended Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {insightsData.atRiskSMEs.map((sme) => (
+                        <tr key={sme.smeId}>
+                          <td>{sme.smeName}</td>
+                          <td style={{ color: '#f44336', fontWeight: 600 }}>{sme.riskFlag}</td>
+                          <td>{sme.action}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div className="empty-state">
+                    {uniqueClosedSMEs.length === 0
+                      ? 'No closed deals in your portfolio yet.'
+                      : 'No at-risk SMEs detected in your closed-deal portfolio.'}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {customRecKpis.length > 0 && (
+            <div className="data-integrity-grid" style={{ padding: 0 }}>
+              {customRecKpis.map((kpi) => (
+                <CustomKpiCard key={kpi.id} kpi={kpi} openPopup={openPopup} />
+              ))}
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 };
 
 // ==================== MAIN DATA INTEGRITY TRUST LAYER COMPONENT ====================
 const DataIntegrityTrustLayer = ({ openPopup }) => {
+  const { setActiveSectionId } = useInvestorPortfolio();
   const [activeMainTab, setActiveMainTab] = useState('insights');
+
+  useEffect(() => {
+    setActiveSectionId(
+      activeMainTab === 'recommendations' ? 'integrity-recommendations' : 'integrity-insights'
+    );
+  }, [activeMainTab, setActiveSectionId]);
 
   return (
     <div className="data-integrity">

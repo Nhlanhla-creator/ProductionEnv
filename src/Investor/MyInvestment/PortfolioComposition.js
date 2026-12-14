@@ -1,8 +1,9 @@
 // tabs/PortfolioComposition.js
 import React, { useMemo } from 'react';
 import { Doughnut } from 'react-chartjs-2';
-import { FiEye } from 'react-icons/fi';
 import { Loader } from 'lucide-react';
+import KpiCardMenu from './KpiCardMenu';
+import CustomKpiCard from './CustomKpiCard';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -266,7 +267,13 @@ const buildDistribution = (countsObj) => {
 };
 
 const PortfolioComposition = ({ openPopup }) => {
-  const { loading, closedDeals, uniqueClosedSMEs } = useInvestorPortfolio();
+  const {
+    loading,
+    closedDeals,
+    uniqueClosedSMEs,
+    isKpiVisible,
+    getCustomKpisForSection
+  } = useInvestorPortfolio();
 
   const distributions = useMemo(() => {
     const lifecycleCounts = {
@@ -419,7 +426,7 @@ const PortfolioComposition = ({ openPopup }) => {
     };
   }, [closedDeals, uniqueClosedSMEs]);
 
-  const PieChartWithNumbers = ({ title, distribution, unitLabel = 'SMEs', startIndex = 0 }) => {
+  const PieChartWithNumbers = ({ kpiId, title, distribution, unitLabel = 'SMEs', startIndex = 0 }) => {
     const { labels, percentages, counts, total } = distribution;
     const hasData = total > 0 && labels.length > 0;
 
@@ -494,9 +501,7 @@ const PortfolioComposition = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick} title="View breakdown">
-            <FiEye />
-          </button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
         <div className="chart-area">
           {hasData ? (
@@ -520,44 +525,74 @@ const PortfolioComposition = ({ openPopup }) => {
     );
   }
 
+  const customCompositionKpis = getCustomKpisForSection('composition');
+  const builtInCards = [
+    isKpiVisible('composition.lifecycle') && (
+      <PieChartWithNumbers
+        key="composition.lifecycle"
+        kpiId="composition.lifecycle"
+        title="By Lifecycle Stage - Successful Deals"
+        distribution={distributions.lifecycle}
+        unitLabel="SMEs"
+        startIndex={0}
+      />
+    ),
+    isKpiVisible('composition.industry') && (
+      <PieChartWithNumbers
+        key="composition.industry"
+        kpiId="composition.industry"
+        title="By Industry / Sector - Successful Deals"
+        distribution={distributions.industry}
+        unitLabel="sector tags"
+        startIndex={3}
+      />
+    ),
+    isKpiVisible('composition.geography') && (
+      <PieChartWithNumbers
+        key="composition.geography"
+        kpiId="composition.geography"
+        title="By Geography - Successful Deals"
+        distribution={distributions.geography}
+        unitLabel="SMEs"
+        startIndex={6}
+      />
+    ),
+    isKpiVisible('composition.fundingInstrument') && (
+      <PieChartWithNumbers
+        key="composition.fundingInstrument"
+        kpiId="composition.fundingInstrument"
+        title="By Funding Instrument - Successful Deals"
+        distribution={distributions.funding}
+        unitLabel="deals"
+        startIndex={9}
+      />
+    ),
+    isKpiVisible('composition.demographic') && (
+      <PieChartWithNumbers
+        key="composition.demographic"
+        kpiId="composition.demographic"
+        title="By Demographic / Ownership - Successful Deals"
+        distribution={distributions.demographic}
+        unitLabel="SMEs"
+        startIndex={2}
+      />
+    )
+  ].filter(Boolean);
+
   return (
     <div className="portfolio-composition">
-      <div className="composition-charts-grid">
-        <PieChartWithNumbers
-          title="By Lifecycle Stage - Successful Deals"
-          distribution={distributions.lifecycle}
-          unitLabel="SMEs"
-          startIndex={0}
-        />
-
-        <PieChartWithNumbers
-          title="By Industry / Sector - Successful Deals"
-          distribution={distributions.industry}
-          unitLabel="sector tags"
-          startIndex={3}
-        />
-
-        <PieChartWithNumbers
-          title="By Geography - Successful Deals"
-          distribution={distributions.geography}
-          unitLabel="SMEs"
-          startIndex={6}
-        />
-
-        <PieChartWithNumbers
-          title="By Funding Instrument - Successful Deals"
-          distribution={distributions.funding}
-          unitLabel="deals"
-          startIndex={9}
-        />
-
-        <PieChartWithNumbers
-          title="By Demographic / Ownership - Successful Deals"
-          distribution={distributions.demographic}
-          unitLabel="SMEs"
-          startIndex={2}
-        />
-      </div>
+      {builtInCards.length === 0 && customCompositionKpis.length === 0 ? (
+        <div className="section-all-hidden-notice">
+          No visible KPIs in Portfolio Composition. Use <strong>+ Add KPI</strong> to create a metric or open <strong>Archive</strong> to restore hidden KPIs.
+        </div>
+      ) : (
+        <div className="composition-charts-grid">
+          {builtInCards}
+          {customCompositionKpis.map((kpi) => (
+            <CustomKpiCard key={kpi.id} kpi={kpi} openPopup={openPopup} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

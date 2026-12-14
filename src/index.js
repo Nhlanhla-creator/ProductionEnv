@@ -6,6 +6,7 @@ import IdleTimeoutModal from './smses/components/IdleTimeoutModal';
 import reportWebVitals from './reportWebVitals';
 import { PortfolioProvider } from 'context/PortfolioContext';
 import { AuthProvider } from "./context/useAuth";
+import "./utils/boostCohortBigScores";
 
 // Lazy-load WhiteLabelApp so main BIG Marketplace downloads 0 bytes of white-label code
 const WhiteLabelApp = lazy(() => import('./whitelabel/WhiteLabelApp'));

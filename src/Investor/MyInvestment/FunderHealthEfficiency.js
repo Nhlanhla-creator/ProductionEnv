@@ -1,8 +1,10 @@
 // tabs/FunderHealthEfficiency.js
 import React, { useState, useMemo } from 'react';
 import { Bar, Line } from 'react-chartjs-2';
-import { FiEye, FiArrowUp, FiArrowDown } from 'react-icons/fi';
+import { FiArrowUp, FiArrowDown } from 'react-icons/fi';
 import { Loader } from 'lucide-react';
+import KpiCardMenu from './KpiCardMenu';
+import CustomKpiCard from './CustomKpiCard';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -360,18 +362,21 @@ const FunderHealthEfficiency = ({ openPopup }) => {
     closedDeals,
     uniqueClosedSMEs,
     investorProfile,
-    financialYearStartMonth
+    financialYearStartMonth,
+    activeFyStartYear,
+    isKpiVisible,
+    getCustomKpisForSection
   } = useInvestorPortfolio();
 
   const [vettingTimeView, setVettingTimeView] = useState('Quarterly');
 
   const monthLabels = useMemo(
-    () => getFinancialYearMonths(financialYearStartMonth),
-    [financialYearStartMonth]
+    () => getFinancialYearMonths(financialYearStartMonth, activeFyStartYear),
+    [financialYearStartMonth, activeFyStartYear]
   );
   const quarterLabels = useMemo(
-    () => getFinancialQuarterLabels(financialYearStartMonth),
-    [financialYearStartMonth]
+    () => getFinancialQuarterLabels(financialYearStartMonth, activeFyStartYear),
+    [financialYearStartMonth, activeFyStartYear]
   );
 
   const metrics = useMemo(() => {
@@ -524,7 +529,7 @@ const FunderHealthEfficiency = ({ openPopup }) => {
   });
 
   // 1. Applications Funnel Bar Chart
-  const ApplicationsBarChart = ({ title, chartTitle }) => {
+  const ApplicationsBarChart = ({ kpiId, title, chartTitle }) => {
     const labels = ['Application', 'Evaluation', 'Deal Closed', 'Withdrawn/Declined'];
     const values = [
       metrics.funnel.application,
@@ -577,9 +582,7 @@ const FunderHealthEfficiency = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick} title="View breakdown">
-            <FiEye />
-          </button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
         <div className="chart-title-fixed">{chartTitle}</div>
         <div className="chart-area">
@@ -596,7 +599,7 @@ const FunderHealthEfficiency = ({ openPopup }) => {
   };
 
   // 2. Avg. Vetting Time Circular Component
-  const VettingTimeCircular = ({ target, title }) => {
+  const VettingTimeCircular = ({ kpiId, target, title }) => {
     const value = metrics.vetting.days;
     const hasValue = value !== null && value !== undefined && value > 0;
 
@@ -650,9 +653,7 @@ const FunderHealthEfficiency = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick} title="View breakdown">
-            <FiEye />
-          </button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
 
         {hasValue ? (
@@ -695,7 +696,7 @@ const FunderHealthEfficiency = ({ openPopup }) => {
   };
 
   // 3. Avg. Approved Funding Circular Component
-  const AverageFundingCircular = ({ title }) => {
+  const AverageFundingCircular = ({ kpiId, title }) => {
     const value = metrics.funding.averageFunding;
     const hasValue = value !== null && value !== undefined && value > 0;
 
@@ -760,9 +761,7 @@ const FunderHealthEfficiency = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick} title="View breakdown">
-            <FiEye />
-          </button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
 
         {hasValue ? (
@@ -800,7 +799,7 @@ const FunderHealthEfficiency = ({ openPopup }) => {
   };
 
   // 4. Co-Funders Bar Chart
-  const CoFundersBarChart = ({ title, chartTitle }) => {
+  const CoFundersBarChart = ({ kpiId, title, chartTitle }) => {
     const coFunders = metrics.coFunders;
     const hasCoFunders = coFunders.length > 0;
     const labels = coFunders.map((sme) =>
@@ -851,9 +850,7 @@ const FunderHealthEfficiency = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick} title="View breakdown">
-            <FiEye />
-          </button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
         <div className="chart-title-fixed">{chartTitle}</div>
         <div className="chart-area">
@@ -878,6 +875,41 @@ const FunderHealthEfficiency = ({ openPopup }) => {
     );
   }
 
+  const customEfficiencyKpis = getCustomKpisForSection('efficiency');
+  const builtInCards = [
+    isKpiVisible('efficiency.applicationsFunnel') && (
+      <ApplicationsBarChart
+        key="efficiency.applicationsFunnel"
+        kpiId="efficiency.applicationsFunnel"
+        title="Applications Reviewed vs Funded"
+        chartTitle="Application funnel volumes"
+      />
+    ),
+    isKpiVisible('efficiency.vettingTime') && (
+      <VettingTimeCircular
+        key="efficiency.vettingTime"
+        kpiId="efficiency.vettingTime"
+        target={10}
+        title="Avg. Vetting Time"
+      />
+    ),
+    isKpiVisible('efficiency.avgApprovedFunding') && (
+      <AverageFundingCircular
+        key="efficiency.avgApprovedFunding"
+        kpiId="efficiency.avgApprovedFunding"
+        title="Avg. Approved Funding"
+      />
+    ),
+    isKpiVisible('efficiency.coFunders') && (
+      <CoFundersBarChart
+        key="efficiency.coFunders"
+        kpiId="efficiency.coFunders"
+        title="Co-Funders"
+        chartTitle="Number of co-funders per SME"
+      />
+    )
+  ].filter(Boolean);
+
   return (
     <div className="funder-efficiency">
       <div className="time-view-controls">
@@ -887,26 +919,18 @@ const FunderHealthEfficiency = ({ openPopup }) => {
         />
       </div>
 
-      <div className="funder-charts-grid-4x4">
-        <ApplicationsBarChart
-          title="Applications Reviewed vs Funded"
-          chartTitle="Application funnel volumes"
-        />
-
-        <VettingTimeCircular
-          target={10}
-          title="Avg. Vetting Time"
-        />
-
-        <AverageFundingCircular
-          title="Avg. Approved Funding"
-        />
-
-        <CoFundersBarChart
-          title="Co-Funders"
-          chartTitle="Number of co-funders per SME"
-        />
-      </div>
+      {builtInCards.length === 0 && customEfficiencyKpis.length === 0 ? (
+        <div className="section-all-hidden-notice">
+          No visible KPIs in Funder Health & Efficiency. Use <strong>+ Add KPI</strong> to create a metric or open <strong>Archive</strong> to restore hidden KPIs.
+        </div>
+      ) : (
+        <div className="funder-charts-grid-4x4">
+          {builtInCards}
+          {customEfficiencyKpis.map((kpi) => (
+            <CustomKpiCard key={kpi.id} kpi={kpi} openPopup={openPopup} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

@@ -70,6 +70,7 @@ import {
   getSupplierAiEligibility,
   runAiAnalysisForApplication,
 } from "./supplierMatching"
+import { readAiResults } from "../hooks/aiMatchSessionCache"
 
 /* ════════════════════════════════════════════════════════════════════════════
    This file no longer imports ./matchTableKit.
@@ -123,7 +124,6 @@ export {
   analyzeSupplierMatchesWithFallback,
   runAiAnalysisForApplication,
 } from "./supplierMatching"
-import { readAiResults } from "../hooks/aiMatchSessionCache"
 
 /* ════════════════════════════════════════════════════════════════════════════
    Collections.

@@ -1,7 +1,6 @@
 // tabs/ESGImpactPerformance.js
 import React, { useMemo } from 'react';
 import { Bar, Doughnut } from 'react-chartjs-2';
-import { FiEye } from 'react-icons/fi';
 import { Loader } from 'lucide-react';
 import {
   Chart as ChartJS,
@@ -14,6 +13,8 @@ import {
   Legend
 } from 'chart.js';
 import { useInvestorPortfolio } from '../../context/InvestorPortfolioContext';
+import KpiCardMenu from './KpiCardMenu';
+import CustomKpiCard from './CustomKpiCard';
 
 ChartJS.register(
   CategoryScale,
@@ -320,7 +321,12 @@ const computeGovernanceScore = (sme) => {
 };
 
 const ESGImpactPerformance = ({ openPopup }) => {
-  const { loading, uniqueClosedSMEs } = useInvestorPortfolio();
+  const {
+    loading,
+    uniqueClosedSMEs,
+    isKpiVisible,
+    getCustomKpisForSection
+  } = useInvestorPortfolio();
 
   const esgData = useMemo(() => {
     if (uniqueClosedSMEs.length === 0) {
@@ -454,7 +460,7 @@ const ESGImpactPerformance = ({ openPopup }) => {
     }]
   });
 
-  const BarChartCard = ({ title, chartTitle, labels, values, unit = '', colorIndex = 1, hasData, emptyMessage }) => {
+  const BarChartCard = ({ kpiId, title, chartTitle, labels, values, unit = '', colorIndex = 1, hasData, emptyMessage }) => {
     const data = generateBarData(labels, values, chartTitle, colorIndex);
 
     const handleEyeClick = () => {
@@ -485,9 +491,7 @@ const ESGImpactPerformance = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">{title}</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick} title="View breakdown">
-            <FiEye />
-          </button>
+          <KpiCardMenu kpiId={kpiId} title={title} onInfo={handleEyeClick} />
         </div>
         <div className="chart-title-fixed">{chartTitle}</div>
         <div className="chart-area">
@@ -561,9 +565,11 @@ const ESGImpactPerformance = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">Governance Compliance Health</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick} title="View breakdown">
-            <FiEye />
-          </button>
+          <KpiCardMenu
+            kpiId="esg.governanceHealth"
+            title="Governance Compliance Health"
+            onInfo={handleEyeClick}
+          />
         </div>
         <div className="chart-area">
           {hasData ? (
@@ -598,110 +604,144 @@ const ESGImpactPerformance = ({ openPopup }) => {
   const sdgLabels = Object.keys(esgData.sdgAlignment);
   const sdgValues = sdgLabels.map((k) => esgData.sdgAlignment[k]);
 
-  return (
-    <div className="esg-impact">
-      <div className="three-column-grid">
-        <BarChartCard
-          title="ESG Pillar Scores (E, S, G)"
-          chartTitle="Portfolio average ESG pillar scores (0-100)"
-          labels={pillarEntries.map(([l]) => l)}
-          values={pillarEntries.map(([, v]) => v)}
-          colorIndex={1}
-          hasData={esgData.hasPillarData && pillarEntries.length > 0}
-          emptyMessage="No ESG pillar data recorded in closed-deal SME profiles yet"
-        />
+  const topRowCards = [
+    isKpiVisible('esg.pillarScores') && (
+      <BarChartCard
+        key="esg.pillarScores"
+        kpiId="esg.pillarScores"
+        title="ESG Pillar Scores (E, S, G)"
+        chartTitle="Portfolio average ESG pillar scores (0-100)"
+        labels={pillarEntries.map(([l]) => l)}
+        values={pillarEntries.map(([, v]) => v)}
+        colorIndex={1}
+        hasData={esgData.hasPillarData && pillarEntries.length > 0}
+        emptyMessage="No ESG pillar data recorded in closed-deal SME profiles yet"
+      />
+    ),
+    isKpiVisible('esg.sdgAlignment') && (
+      <BarChartCard
+        key="esg.sdgAlignment"
+        kpiId="esg.sdgAlignment"
+        title="SDG / Impact Alignment"
+        chartTitle="Portfolio alignment with focus areas / SDGs (%)"
+        labels={sdgLabels}
+        values={sdgValues}
+        unit="%"
+        colorIndex={2}
+        hasData={sdgLabels.length > 0}
+        emptyMessage="No SDG or impact focus areas recorded in closed-deal SME profiles yet"
+      />
+    ),
+    isKpiVisible('esg.governanceHealth') && <GovernanceComplianceCard key="esg.governanceHealth" />
+  ].filter(Boolean);
 
-        <BarChartCard
-          title="SDG / Impact Alignment"
-          chartTitle="Portfolio alignment with focus areas / SDGs (%)"
-          labels={sdgLabels}
-          values={sdgValues}
-          unit="%"
-          colorIndex={2}
-          hasData={sdgLabels.length > 0}
-          emptyMessage="No SDG or impact focus areas recorded in closed-deal SME profiles yet"
-        />
+  const showTopContributors = isKpiVisible('esg.topContributors');
+  const customEsgKpis = getCustomKpisForSection('esg');
 
-        <GovernanceComplianceCard />
-      </div>
-
-      <div className="esg-charts-grid">
-        <div className="chart-container full-width">
-          <div className="chart-header">
-            <h3 className="chart-title">Top 5 ESG Contributors</h3>
-            <button
-              className="breakdown-icon-btn"
-              onClick={() => openPopup(
-                <div className="popup-content">
-                  <h3>Top 5 ESG Contributors</h3>
-                  <div className="popup-description">
-                    Leading closed-deal SMEs across environmental, social, and governance performance
-                  </div>
-                  {esgData.topContributors.length > 0 ? (
-                    <div className="table-container-popup">
-                      <table className="data-table">
-                        <thead>
-                          <tr>
-                            <th>SME</th>
-                            <th>Primary Pillar</th>
-                            <th>Key Metric</th>
-                            <th>ESG Score</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {esgData.topContributors.map((contributor, idx) => (
-                            <tr key={idx}>
-                              <td>{contributor.smeName}</td>
-                              <td>{contributor.pillar}</td>
-                              <td>{contributor.stat}</td>
-                              <td>{contributor.overallScore}%</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    <div className="esg-empty-chart">
-                      No ESG contributor data available for closed deals yet
-                    </div>
-                  )}
-                </div>
-              )}
-              title="View details"
-            >
-              <FiEye />
-            </button>
-          </div>
-          <div className="table-container">
-            {esgData.topContributors.length > 0 ? (
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>SME</th>
-                    <th>Primary Pillar</th>
-                    <th>Key Metric</th>
-                    <th>ESG Score</th>
+  const openTopContributorsInfo = () =>
+    openPopup(
+      <div className="popup-content">
+        <h3>Top 5 ESG Contributors</h3>
+        <div className="popup-description">
+          Leading closed-deal SMEs across environmental, social, and governance performance
+        </div>
+        {esgData.topContributors.length > 0 ? (
+          <div className="table-container-popup">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>SME</th>
+                  <th>Primary Pillar</th>
+                  <th>Key Metric</th>
+                  <th>ESG Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                {esgData.topContributors.map((contributor, idx) => (
+                  <tr key={idx}>
+                    <td>{contributor.smeName}</td>
+                    <td>{contributor.pillar}</td>
+                    <td>{contributor.stat}</td>
+                    <td>{contributor.overallScore}%</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {esgData.topContributors.map((contributor, idx) => (
-                    <tr key={idx}>
-                      <td>{contributor.smeName}</td>
-                      <td>{contributor.pillar}</td>
-                      <td>{contributor.stat}</td>
-                      <td>{contributor.overallScore}%</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <div className="empty-state">
-                No ESG contribution data available for closed deals yet.
-              </div>
-            )}
+                ))}
+              </tbody>
+            </table>
           </div>
+        ) : (
+          <div className="esg-empty-chart">
+            No ESG contributor data available for closed deals yet
+          </div>
+        )}
+      </div>
+    );
+
+  if (topRowCards.length === 0 && !showTopContributors && customEsgKpis.length === 0) {
+    return (
+      <div className="esg-impact">
+        <div className="section-all-hidden-notice">
+          No visible KPIs in ESG Impact Performance. Use <strong>+ Add KPI</strong> to create a metric or open <strong>Archive</strong> to restore hidden KPIs.
         </div>
       </div>
+    );
+  }
+
+  return (
+    <div className="esg-impact">
+      {topRowCards.length > 0 && (
+        <div className="three-column-grid">
+          {topRowCards}
+        </div>
+      )}
+
+      {(showTopContributors || customEsgKpis.length > 0) && (
+        <div className="esg-charts-grid">
+          {showTopContributors && (
+            <div className="chart-container full-width">
+              <div className="chart-header">
+                <h3 className="chart-title">Top 5 ESG Contributors</h3>
+                <KpiCardMenu
+                  kpiId="esg.topContributors"
+                  title="Top 5 ESG Contributors"
+                  onInfo={openTopContributorsInfo}
+                />
+              </div>
+              <div className="table-container">
+                {esgData.topContributors.length > 0 ? (
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>SME</th>
+                        <th>Primary Pillar</th>
+                        <th>Key Metric</th>
+                        <th>ESG Score</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {esgData.topContributors.map((contributor, idx) => (
+                        <tr key={idx}>
+                          <td>{contributor.smeName}</td>
+                          <td>{contributor.pillar}</td>
+                          <td>{contributor.stat}</td>
+                          <td>{contributor.overallScore}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div className="empty-state">
+                    No ESG contribution data available for closed deals yet.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {customEsgKpis.map((kpi) => (
+            <CustomKpiCard key={kpi.id} kpi={kpi} openPopup={openPopup} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

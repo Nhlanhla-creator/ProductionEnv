@@ -1,7 +1,6 @@
 // tabs/ExitLiquidityMetrics.js
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Bar, Line, Doughnut } from 'react-chartjs-2';
-import { FiEye } from 'react-icons/fi';
 import { Loader } from 'lucide-react';
 import {
   Chart as ChartJS,
@@ -23,6 +22,8 @@ import {
   getQuarterFromDate,
   getFyMonthIndex
 } from '../../hooks/useInvestorPortfolioData';
+import KpiCardMenu from './KpiCardMenu';
+import CustomKpiCard from './CustomKpiCard';
 
 ChartJS.register(
   CategoryScale,
@@ -357,18 +358,26 @@ const ExitLiquidityMetrics = ({ openPopup }) => {
     loading,
     closedDeals,
     investorProfile,
-    financialYearStartMonth
+    financialYearStartMonth,
+    activeFyStartYear,
+    isKpiVisible,
+    getCustomKpisForSection,
+    setActiveSectionId
   } = useInvestorPortfolio();
 
   const [timeToExitView, setTimeToExitView] = useState('Quarterly');
 
+  useEffect(() => {
+    setActiveSectionId('exit-liquidity');
+  }, [setActiveSectionId]);
+
   const monthLabels = useMemo(
-    () => getFinancialYearMonths(financialYearStartMonth),
-    [financialYearStartMonth]
+    () => getFinancialYearMonths(financialYearStartMonth, activeFyStartYear),
+    [financialYearStartMonth, activeFyStartYear]
   );
   const quarterLabels = useMemo(
-    () => getFinancialQuarterLabels(financialYearStartMonth),
-    [financialYearStartMonth]
+    () => getFinancialQuarterLabels(financialYearStartMonth, activeFyStartYear),
+    [financialYearStartMonth, activeFyStartYear]
   );
 
   const exitData = useMemo(() => {
@@ -583,7 +592,11 @@ const ExitLiquidityMetrics = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">Exit / Repayment History</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu
+            kpiId="exit.history"
+            title="Exit / Repayment History"
+            onInfo={handleEyeClick}
+          />
         </div>
         <div className="chart-title-fixed">
           Your portfolio exits by {timeToExitView.toLowerCase()}
@@ -650,7 +663,11 @@ const ExitLiquidityMetrics = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">Avg. Time-to-Exit</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu
+            kpiId="exit.timeToExit"
+            title="Avg. Time-to-Exit"
+            onInfo={handleEyeClick}
+          />
         </div>
         <div className="chart-title-fixed">
           Average months from investment to exit ({timeToExitView.toLowerCase()})
@@ -711,7 +728,11 @@ const ExitLiquidityMetrics = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">Exit Multiple</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu
+            kpiId="exit.exitMultiple"
+            title="Exit Multiple"
+            onInfo={handleEyeClick}
+          />
         </div>
         <div className="chart-title-fixed">Return multiples on exited investments (x)</div>
         <div className="chart-area">
@@ -801,7 +822,11 @@ const ExitLiquidityMetrics = ({ openPopup }) => {
       <div className="chart-container">
         <div className="chart-header">
           <h3 className="chart-title">Reinvestment Ratio</h3>
-          <button className="breakdown-icon-btn" onClick={handleEyeClick}><FiEye /></button>
+          <KpiCardMenu
+            kpiId="exit.reinvestmentRatio"
+            title="Reinvestment Ratio"
+            onInfo={handleEyeClick}
+          />
         </div>
         <div className="chart-area">
           {hasData ? (
@@ -862,12 +887,32 @@ const ExitLiquidityMetrics = ({ openPopup }) => {
         <TimeViewSelector currentView={timeToExitView} onViewChange={setTimeToExitView} />
       </div>
 
-      <div className="exit-charts-grid">
-        <ExitHistoryCard />
-        <TimeToExitCard />
-        <ExitMultipleCard />
-        <ReinvestmentRatioCard />
-      </div>
+      {(() => {
+        const builtInExitCards = [
+          isKpiVisible('exit.history') && <ExitHistoryCard key="exit.history" />,
+          isKpiVisible('exit.timeToExit') && <TimeToExitCard key="exit.timeToExit" />,
+          isKpiVisible('exit.exitMultiple') && <ExitMultipleCard key="exit.exitMultiple" />,
+          isKpiVisible('exit.reinvestmentRatio') && <ReinvestmentRatioCard key="exit.reinvestmentRatio" />
+        ].filter(Boolean);
+        const customExitKpis = getCustomKpisForSection('exit-liquidity');
+
+        if (builtInExitCards.length === 0 && customExitKpis.length === 0) {
+          return (
+            <div className="section-all-hidden-notice">
+              No visible KPIs in Exit & Liquidity Metrics. Use <strong>+ Add KPI</strong> to create a metric or open <strong>Archive</strong> to restore hidden KPIs.
+            </div>
+          );
+        }
+
+        return (
+          <div className="exit-charts-grid">
+            {builtInExitCards}
+            {customExitKpis.map((kpi) => (
+              <CustomKpiCard key={kpi.id} kpi={kpi} openPopup={openPopup} />
+            ))}
+          </div>
+        );
+      })()}
     </div>
   );
 };

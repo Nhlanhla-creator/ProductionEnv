@@ -30,6 +30,7 @@ import {
   LockOpen,
   RefreshCw,
   Briefcase,
+  TrendingUp,
 } from "lucide-react"
 import styles from "./all-profiles.module.css"
 import { collection, getDocs, doc, getDoc, deleteDoc, updateDoc } from "firebase/firestore"
@@ -37,6 +38,7 @@ import { db, auth } from "../../firebaseConfig"
 import * as XLSX from 'xlsx';
 import databaseService from "../../services/databaseService"
 import onboardingVettingService from "../../services/onboardingVettingService"
+import { boostCohortBigScores } from "../../utils/boostCohortBigScores"
 
 function AllSMEs() {
   const navigate = useNavigate()
@@ -628,6 +630,26 @@ function AllSMEs() {
     }
   };
 
+  const isLocalhost =
+    typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
+  const handleBoostCohortBigScores = async () => {
+    try {
+      setLoading(true);
+      setLoadingMessage("Boosting BIG Scores & breakdowns for ivory and yale...");
+      const result = await boostCohortBigScores();
+      await fetchSMEs();
+      alert(result.message);
+    } catch (error) {
+      console.error("Error boosting cohort BIG scores:", error);
+      alert(`Error boosting BIG scores: ${error.message}`);
+    } finally {
+      setLoadingMessage("");
+      setLoading(false);
+    }
+  };
+
   // Export to Excel
   const exportToExcel = () => {
     try {
@@ -781,6 +803,12 @@ function AllSMEs() {
           <p className={styles.subtitle}>Manage and monitor all SME accounts</p>
         </div>
         <div className={styles.headerActions}>
+          {isLocalhost && (
+            <button className={styles.actionButton} onClick={handleBoostCohortBigScores}>
+              <TrendingUp size={16} />
+              Boost Cohort BIG Scores
+            </button>
+          )}
           <button className={styles.actionButton} onClick={fetchSMEs}>
             <RefreshCw size={16} />
             Refresh
