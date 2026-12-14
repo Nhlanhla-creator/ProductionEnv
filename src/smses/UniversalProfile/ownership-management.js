@@ -17,6 +17,7 @@ import {
 } from '../../utils/documentSyncService';
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { checkIsNGO, NGO_GOVERNING_BODY_ROLES, NGO_EXECUTIVE_ROLES } from "./ngoTaxonomy";
+import OwnershipRecords from "./ownership-records";
 
 const raceOptions = [
   { value: "black", label: "Black African" },
@@ -430,6 +431,9 @@ const sharedDirectorFields = {
   gender: "gender",
   isYouth: "isYouth",
   isDisabled: "isDisabled",
+  // Register details are the same person's, so they follow a linked director too (14 Dec 2026).
+  idNumber: "idNumber",
+  address: "address",
 };
 
 function reindexLink(link, removedIndex) {
@@ -767,6 +771,16 @@ export default function OwnershipManagement({ data = { shareholders: [], directo
   return (
     <div>
       <h2 className="text-2xl font-bold text-brown-800 mb-6">{isNGO ? "Leadership & Governance" : "Ownership & Management"}</h2>
+
+      <OwnershipRecords
+        formData={formData}
+        isNGO={isNGO}
+        governingBodyTitle={governingBodyTitle}
+        update={{ shareholders: updateShareholder, directors: updateDirector, executives: updateExecutive }}
+        add={{ shareholders: addShareholder, directors: addDirector, executives: addExecutive }}
+      />
+      <h3 className="text-lg font-semibold text-brown-700" style={{ marginTop: 8 }}>All details</h3>
+      <p style={{ fontSize: 13.5, color: "#6B6B6B", margin: "-6px 0 16px" }}>Roles, demographics, LinkedIn and CVs for everyone above.</p>
 
       {!isNGO ? (
         <div className="mb-8">

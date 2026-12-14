@@ -1008,7 +1008,7 @@ export default function UniversalProfile() {
                   View only: your role ({userRole}) can't edit this section.
                 </div>
               )}
-              <div className="up-form" onChangeCapture={() => setSaveState("unsaved")} onInputCapture={() => setSaveState("unsaved")}>
+              <div className="up-form" onChange={() => { if (saveState !== "unsaved") setSaveState("unsaved") }}>
                 {sectionEditable ? renderActiveSection() : (
                   <fieldset disabled style={{ border: 0, padding: 0, margin: 0, minWidth: 0, pointerEvents: "none", opacity: 0.85 }}>
                     {renderActiveSection()}
