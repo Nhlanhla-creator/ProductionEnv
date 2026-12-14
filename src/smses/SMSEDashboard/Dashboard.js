@@ -1,9 +1,8 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import { DashboardHeader } from "./dashboard-header"
-import { ApplicationTracker } from "./application-tracker"
 import { LegitimacyScoreCard } from "./legitimacy-score-card"
 import { FundabilityScoreCard } from "./fundability-score-card"
 import { ComplianceScoreCard } from "./compliance-score"
@@ -11,6 +10,9 @@ import { BigScoreCard } from "./big-score"
 import { GovernanceLeadershipScoreCard } from "./governance-leadership-score-card"
 import { OperationalStrengthScoreCard } from "./Operationalstrength"
 import { CustomerReviewsCard } from "./customer-reviews-card"
+import BigScoreView from "./BigScoreView"
+import { buildComplianceAssessment } from "./compliance-score"
+import { calculateOriginalBIG, universalGate } from "./big-score-methodology"
 import { doc, getDoc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
 import { resolveProfileContext } from "../../utils/profile-context";
@@ -46,7 +48,21 @@ const sendMessageToChatGPT = async (message) => {
   }
 };
 
-export const SummaryReportCard = ({ userId: propUserId, styles = {}, apiKey }) => {
+
+/* Where a priority gets done (brief section 11): the improvement plan points, the modules do the work. */
+const DESTINATIONS = [
+  { test: /b-?bbee|cipc|registration|tax|sars|vat|coida|certificate|document|upload|share register|bank (letter|confirmation)|proof of address|\bids?\b/i, to: "/my-documents", label: "My Documents" },
+  { test: /website|digital|online|social|marketing|brand/i, to: "/growth/marketing-studio", label: "Marketing Studio" },
+  { test: /financial|management accounts|statements|budget|cash ?flow|credit/i, to: "/mos?module=finance", label: "Growth Suite: Finance" },
+  { test: /safety|risk|operational|operations|controls|process|delivery|supplier continuity/i, to: "/mos?module=safety", label: "Growth Suite: Operations and safety" },
+  { test: /governance|board|polic|compliance framework|oversight/i, to: "/mos?module=legal", label: "Growth Suite: Governance" },
+  { test: /leadership|advisor|mentor|director experience|capability/i, to: "/requests/advisors", label: "Advisors and board members" },
+  { test: /review|reference|testimonial|reputation/i, to: "/dashboard#reviews", label: "Customer reputation" },
+  { test: /profile|section/i, to: "/profile", label: "My Profile" },
+]
+const destinationFor = (text = "") => DESTINATIONS.find((d) => d.test.test(text)) || { to: "/growth/improve-big-score", label: "Improve My BIG Score" }
+
+export const SummaryReportCard = ({ userId: propUserId, styles = {}, apiKey, viewOnly = false }) => {
   const [userId, setUserId] = useState(propUserId || null);
   const [reportData, setReportData] = useState(null);
   const [error, setError] = useState(null);
@@ -928,133 +944,98 @@ Keep it concise, professional, and actionable.
     }
   };
 
+  /* BIG Intelligence (brief of 14 Dec 2026): a light, readable panel. Priorities are shown in full, each with
+     a "Go" link to where the work is done. The AI text itself is unchanged; summaries are written by the
+     summary function and saved, so the panel shows the last saved one when a new one can't be made. */
+  const panel = { background: "#FFFFFF", border: "1px solid #E4E4E4", borderRadius: 16, padding: 22, color: "#1C1C1C", fontFamily: "Inter, system-ui, sans-serif", minWidth: 0 };
+  const header = (
+    <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
+      <span aria-hidden="true" style={{ width: 38, height: 38, borderRadius: 10, display: "grid", placeItems: "center", background: "#E3F1F4", color: "#2F7A8C", flexShrink: 0 }}>
+        <TrendingUp size={19} />
+      </span>
+      <div style={{ minWidth: 0 }}>
+        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#1C1C1C" }}>BIG Intelligence</h2>
+        <p style={{ margin: 0, fontSize: 12.5, color: "#6B6B6B" }}>Your personalised credibility analysis{reportData?.generatedDate ? ` · ${reportData.generatedDate}` : ""}</p>
+      </div>
+    </div>
+  );
+
   if (loading && !reportData) {
     return (
-      <div style={{ padding: 20, color: "#372C27" }}>
-        {isGeneratingNew
-          ? "Generating new summary evaluation..."
-          : "Loading summary report..."}
-      </div>
-    );
-  }
-
-  if (error && !reportData) {
-    return (
-      <div style={{ padding: 20, color: "red" }}>
-        Error: {error}
-        <button onClick={retrySummaryGeneration} disabled={isGeneratingNew} style={{ marginLeft: 12 }}>
-          {isGeneratingNew ? "Retrying…" : "Retry summary"}
-        </button>
-      </div>
+      <section style={panel}>
+        {header}
+        <div style={{ display: "grid", gap: 10 }}>
+          {[0, 1, 2].map((k) => <div key={k} style={{ height: 54, borderRadius: 12, background: "#F6F5F2" }} />)}
+          <span style={{ fontSize: 13, color: "#6B6B6B" }}>{isGeneratingNew ? "BIG is reading your latest evidence…" : "Loading your analysis…"}</span>
+        </div>
+      </section>
     );
   }
 
   if (!reportData) {
     return (
-      <div style={{ padding: 20, color: "#372C27" }}>
-        No report data available. Please complete your business profile to generate a summary.
-      </div>
+      <section style={panel}>
+        {header}
+        <p style={{ margin: "0 0 12px", fontSize: 14, color: "#372C27" }}>
+          {error ? "Your analysis couldn't be prepared just now." : "Your analysis appears once your profile and documents are in."}
+        </p>
+        {error && (
+          <button onClick={retrySummaryGeneration} disabled={isGeneratingNew}
+            style={{ minHeight: 40, padding: "0 14px", borderRadius: 10, border: "1px solid #E4E4E4", background: "#fff", color: "#372C27", fontWeight: 600, cursor: "pointer" }}>
+            {isGeneratingNew ? "Trying again…" : "Try again"}
+          </button>
+        )}
+      </section>
     );
   }
 
   return (
     <>
-      <div
-        className="summary-report-card"
-        style={{
-          background: "linear-gradient(135deg, #1C1C1C 0%, #372C27 50%, #372C27 100%)",
-          borderRadius: "16px",
-          padding: "24px",
-          boxShadow: "0 8px 32px rgba(28, 28, 28, 0.3)",
-          border: "1px solid #4A3B34",
-          position: "relative",
-          overflow: "hidden",
-          transition: "all 0.3s ease",
-          cursor: "pointer",
-          minHeight: "280px",
-          color: "white",
-          ...styles,
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.transform = "translateY(-4px)";
-          e.currentTarget.style.boxShadow = "0 12px 40px rgba(28, 28, 28, 0.4)";
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.transform = "translateY(0)";
-          e.currentTarget.style.boxShadow = "0 8px 32px rgba(28, 28, 28, 0.3)";
-        }}
-      >
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "4px", background: "linear-gradient(90deg, #6B6B6B, #9E6E3C, #BCAE9C)" }} />
+      <section className="summary-report-card" style={{ ...panel, ...styles }}>
+        {header}
 
         {error && (
-          <div role="status" style={{ margin: "14px 0", padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.12)", color: "#F6F5F2", fontSize: "0.85rem", display: "flex", alignItems: "center", gap: 12 }}>
-            <span>Could not generate a new summary. Showing the last saved version. {error}</span>
-            <button onClick={retrySummaryGeneration} disabled={isGeneratingNew}>
-              {isGeneratingNew ? "Retrying…" : "Retry"}
+          <div role="status" style={{ margin: "0 0 12px", padding: "8px 12px", borderRadius: 10, background: "#FFF1DC", color: "#372C27", fontSize: 13, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <span style={{ flex: 1, minWidth: 180 }}>Showing your last saved analysis. A new one couldn't be made just now.</span>
+            <button onClick={retrySummaryGeneration} disabled={isGeneratingNew} style={{ minHeight: 32, padding: "0 10px", borderRadius: 8, border: "1px solid #E4E4E4", background: "#fff", cursor: "pointer", fontWeight: 600 }}>
+              {isGeneratingNew ? "Trying…" : "Try again"}
             </button>
           </div>
         )}
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <div style={{ padding: "12px", backgroundColor: "rgba(255,255,255,0.15)", borderRadius: "12px" }}>
-              <FileText size={24} color="#E4E4E4" />
-            </div>
-            <div>
-              <h3 style={{ color: "#F6F5F2", fontSize: "1.3rem", fontWeight: "700", margin: "0 0 4px 0" }}>
-                BIG Score Summary Analysis
-              </h3>
-              <p style={{ color: "#BCAE9C", fontSize: "0.85rem", margin: 0, opacity: 0.9 }}>
-                {reportData.generatedDate}
-              </p>
-            </div>
-          </div>
-        </div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#372C27", marginBottom: 8 }}>Your top three priorities</div>
+        {prioritiesLoading ? (
+          <div style={{ fontSize: 13, color: "#6B6B6B", padding: "12px 0" }}>Working out your priorities…</div>
+        ) : (
+          <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
+            {topPriorities.slice(0, 3).map((priority, index) => {
+              const dest = destinationFor(`${priority.title} ${priority.description}`);
+              return (
+                <li key={index} style={{ display: "grid", gridTemplateColumns: "30px minmax(0,1fr) auto", gap: 10, alignItems: "start", padding: "12px", borderRadius: 12, border: "1px solid #E4E4E4" }}>
+                  <span aria-hidden="true" style={{ width: 26, height: 26, borderRadius: 999, display: "grid", placeItems: "center", background: "#1C1C1C", color: "#fff", fontSize: 13, fontWeight: 700 }}>{index + 1}</span>
+                  <span style={{ minWidth: 0 }}>
+                    <span style={{ display: "block", fontWeight: 700, fontSize: 14, color: "#1C1C1C" }}>{priority.title}</span>
+                    <span style={{ display: "block", fontSize: 13, color: "#372C27", lineHeight: 1.45, marginTop: 2 }}>{priority.description}</span>
+                    {dest && <span style={{ display: "block", fontSize: 12, color: "#6B6B6B", marginTop: 4 }}>Done in {dest.label}</span>}
+                  </span>
+                  {dest && !viewOnly && (
+                    <button onClick={() => { window.location.href = dest.to; }}
+                      style={{ minHeight: 34, padding: "0 12px", borderRadius: 8, border: "1px solid #754A2D", background: "#fff", color: "#754A2D", fontWeight: 600, fontSize: 13, cursor: "pointer", whiteSpace: "nowrap" }}>
+                      Go
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        )}
 
-        <div style={{ marginBottom: "20px" }}>
-          <h4 style={{ fontSize: "0.9rem", fontWeight: "600", color: "#F6F5F2", margin: "0 0 16px 0", textTransform: "uppercase", letterSpacing: "0.5px", display: "flex", alignItems: "center", gap: "8px" }}>
-            <span style={{ padding: "4px", backgroundColor: "rgba(255,255,255,0.15)", borderRadius: "6px" }}>🎯</span>
-            Top 3 Priorities
-          </h4>
-
-          {prioritiesLoading ? (
-            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "20px", color: "#BCAE9C" }}>
-              <div style={{ width: "16px", height: "16px", border: "2px solid rgba(255,255,255,0.3)", borderTop: "2px solid #F6F5F2", borderRadius: "50%", animation: "spin 1s linear infinite", marginRight: "8px" }} />
-              Analyzing priorities...
-            </div>
-          ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px" }}>
-              {topPriorities.map((priority, index) => (
-                <div
-                  key={index}
-                  className="priority-card"
-                  style={{ position: "relative", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "12px", padding: "14px 12px", minHeight: "90px", display: "flex", flexDirection: "column", justifyContent: "center" }}
-                >
-                  <h4 style={{ color: "#F6F5F2", fontSize: "0.8rem", fontWeight: "700", marginBottom: "4px" }}>
-                    {priority.title}
-                  </h4>
-                  <p style={{ fontSize: "0.7rem", color: "#E4E4E4", lineHeight: "1.3", margin: 0, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {priority.description}
-                  </p>
-                  <div className="tooltip-content">
-                    <strong>{priority.title}</strong><br />{priority.description}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <button
-          onClick={() => setShowReportModal(true)}
-          style={{ width: "100%", background: "linear-gradient(135deg, #6B6B6B, #9E6E3C)", border: "none", color: "white", fontSize: "1rem", fontWeight: "600", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", padding: "12px 24px", borderRadius: "12px", transition: "all 0.3s ease", boxShadow: "0 4px 16px rgba(107, 107, 107,0.3)", textTransform: "uppercase", letterSpacing: "0.5px" }}
-          onMouseOver={(e) => { e.target.style.transform = "translateY(-2px)"; e.target.style.boxShadow = "0 6px 24px rgba(107, 107, 107,0.4)"; }}
-          onMouseOut={(e) => { e.target.style.transform = "translateY(0)"; e.target.style.boxShadow = "0 4px 16px rgba(107, 107, 107,0.3)"; }}
-        >
-          <FileText size={18} />
-          View Full Summary
+        <button onClick={() => setShowReportModal(true)}
+          style={{ marginTop: 14, width: "100%", minHeight: 44, borderRadius: 10, border: "1px solid #E4E4E4", background: "#F6F5F2", color: "#1C1C1C", fontWeight: 700, fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+          <FileText size={16} /> Read the full analysis
         </button>
-      </div>
+        <p style={{ margin: "10px 0 0", fontSize: 11.5, color: "#6B6B6B" }}>Written by BIG's AI from your saved assessments. Check it against your documents before relying on it.</p>
+      </section>
 
       {showReportModal && reportData && (
         <div
@@ -1145,6 +1126,12 @@ export function Dashboard() {
   const [leadershipScore, setLeadershipScore] = useState(null)
   const [operationalScore, setOperationalScore] = useState(null)
   const [fundabilityScore, setFundabilityScore] = useState(null)
+  const [bigScoreValue, setBigScoreValue] = useState(null)
+  const [savedBig, setSavedBig] = useState(null)
+  const [scoreHistory, setScoreHistory] = useState([])
+  const [pillarSignal, setPillarSignal] = useState({ key: null, n: 0 })
+  const setOpenPillar = (key) => setPillarSignal((p) => ({ key, n: p.n + 1 }))
+  const signalFor = (key) => (pillarSignal.key === key ? pillarSignal.n : 0)
 
 const [companyOwnerId, setCompanyOwnerId] = useState(null);
 const [isCompanyMember, setIsCompanyMember] = useState(false);
@@ -1186,6 +1173,28 @@ const [userRole, setUserRole] = useState(null);
     : effectiveUserId;
 
   const apiKey = API_KEYS.OPENAI;
+
+  /* BIG Score page (14 Dec 2026): the compliance rubric and the v3.0 methodology, read here so the page can show
+     completeness, verification and the methodology's status apart from the score itself. */
+  const assessment = useMemo(() => {
+    if (!profileData?.formData) return null
+    try { return buildComplianceAssessment(profileData.formData) } catch (e) { console.error("Compliance assessment failed:", e); return null }
+  }, [profileData])
+  const gate = useMemo(() => (assessment ? universalGate(assessment.documents || []) : null), [assessment])
+  const method = useMemo(() => {
+    const scores = { compliance: complianceScore, legitimacy: legitimacyScore, governanceLeadership: leadershipScore, operational: operationalScore, capitalAppeal: fundabilityScore }
+    if (!profileData?.formData || Object.values(scores).some((v) => !Number.isFinite(v))) return null
+    return calculateOriginalBIG({ profileData: profileData.formData, scores, complianceItems: assessment?.documents || [] })
+  }, [profileData, assessment, complianceScore, legitimacyScore, leadershipScore, operationalScore, fundabilityScore])
+
+  useEffect(() => {
+    if (!targetUserId) return undefined
+    return onSnapshot(doc(db, "bigEvaluations", targetUserId), (snap) => {
+      const data = snap.exists() ? snap.data() : {}
+      setScoreHistory(Array.isArray(data.scoreHistory) ? data.scoreHistory : [])
+      if (Number.isFinite(data?.scores?.bigScore)) setSavedBig(data.scores.bigScore)
+    }, (err) => console.warn("BIG Score history could not be read:", err?.code || err))
+  }, [targetUserId])
   const user = auth.currentUser;
   const userName = user ? user.email : "User"
 
@@ -1534,167 +1543,58 @@ useEffect(() => {
 
           {activeTab === "bigscore" ? (
             <>
-              <section className="tracker-section" style={{ marginBottom: '20px' }}>
-               <ApplicationTracker styles={styles} userId={targetUserId} />
+              <BigScoreView
+                companyName={profileData?.formData?.entityOverview?.tradingName || profileData?.formData?.entityOverview?.registeredName || ""}
+                bigScore={Number.isFinite(bigScoreValue) ? bigScoreValue : savedBig}
+                scores={{ compliance: complianceScore, legitimacy: legitimacyScore, leadership: leadershipScore, operational: operationalScore, fundability: fundabilityScore }}
+                method={method}
+                assessment={assessment}
+                history={scoreHistory}
+                intelligence={<SummaryReportCard userId={targetUserId} apiKey={apiKey} viewOnly={isBigScoreOnlyView || isInvestorView} />}
+                onOpenPillar={setOpenPillar}
+                onOpenReviews={() => setOpenPillar("reviews")}
+                onOpenMethod={() => setOpenPillar("big")}
+                navigateTo={(to) => navigate(to)}
+                readOnly={isBigScoreOnlyView || isInvestorView}
+              />
 
-              </section>
-
-              <section className="big-score-reviews-row" style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr 1.5fr',
-                gap: '20px',
-                marginBottom: '20px'
-              }}>
-                <BigScoreCard
-                  styles={styles}
-                  profileData={profileData}
-                  complianceScore={complianceScore}
-                  legitimacyScore={legitimacyScore}
-                  leadershipScore={leadershipScore}
-                  operationalScore={operationalScore}
-                  fundabilityScore={fundabilityScore}
-                  onScoreUpdate={score => console.log("Updated BIG Score:", score)}
-                  setActiveTab={setActiveTab}
-                />
-
-                <CustomerReviewsCard styles={styles} />
-
-                {apiKey && (
-                  <SummaryReportCard
+              {/* The pillar cards stay mounted, because they work out the scores. Their own faces are hidden; choosing
+                  a pillar opens that card's full breakdown (overview, criteria, evidence and what to do). */}
+              <div aria-hidden="true" style={{ height: 0, overflow: "hidden" }}>
+                <div data-pillar="big">
+                  <BigScoreCard openSignal={signalFor("big")}
                     styles={styles}
-                     userId={targetUserId}
-                    apiKey={apiKey}
+                    profileData={profileData}
+                    complianceScore={complianceScore}
+                    legitimacyScore={legitimacyScore}
+                    leadershipScore={leadershipScore}
+                    operationalScore={operationalScore}
+                    fundabilityScore={fundabilityScore}
+                    onScoreUpdate={setBigScoreValue}
+                    setActiveTab={setActiveTab}
+                    gateCap={gate?.cap}
+                    methodStatus={method?.status}
                   />
-                )}
-                {!apiKey && (
-                  <section className="individual-scores-row" style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(5, 1fr)',
-                    gap: '20px',
-                    marginBottom: '20px'
-                  }}>
-
-                    <div style={{
-                      background: 'linear-gradient(135deg, #ffffff 0%, #F6F5F2 100%)',
-                      borderRadius: '20px',
-                      padding: '24px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      minHeight: '200px',
-                      border: '1px solid #E4E4E4'
-                    }}>
-                      <div style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        gap: '12px',
-                        color: '#6B6B6B'
-                      }}>
-                        <div style={{
-                          width: '24px',
-                          height: '24px',
-                          border: '3px solid #E4E4E4',
-                          borderTop: '3px solid #6B6B6B',
-                          borderRadius: '50%',
-                          animation: 'spin 1s linear infinite'
-                        }}></div>
-                        <span style={{ fontSize: '12px', fontWeight: '500' }}>Loading...</span>
-                      </div>
-                    </div>
-
-                  </section>
-                )}
-              </section>
-
-              {apiKey && (
-                <section className="individual-scores-row" style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(5, 1fr)',
-                  gap: '20px',
-                  marginBottom: '20px'
-                }}>
-                <ComplianceScoreCard
-  styles={styles}
-  profileData={profileData?.formData}
-  onScoreUpdate={setComplianceScore}
-  apiKey={apiKey}
-  userId={targetUserId}
-/>
-
-<LegitimacyScoreCard
-  styles={styles}
-  profileData={profileData?.formData}
-  onScoreUpdate={setLegitimacyScore}
-  apiKey={apiKey}
-  userId={targetUserId}
-/>
-
-<GovernanceLeadershipScoreCard
-  scope="leadership"
-  styles={styles}
-  profileData={profileData?.formData}
-  onScoreUpdate={setLeadershipScore}
-  apiKey={apiKey}
-  userId={targetUserId}
-/>
-
-<OperationalStrengthScoreCard
-  styles={styles}
-  profileData={profileData?.formData}
-  onScoreUpdate={setOperationalScore}
-  apiKey={apiKey}
-  userId={targetUserId}
-/>
-
-<FundabilityScoreCard
-  profileData={profileData?.formData}
-  userId={targetUserId}
-  onScoreUpdate={setFundabilityScore}
-  apiKey={apiKey}
-/>
-                </section>
-              )}
-
-              {!apiKey && (
-                <section className="individual-scores-row" style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(5, 1fr)',
-                  gap: '20px',
-                  marginBottom: '20px'
-                }}>
-                  {[...Array(5)].map((_, index) => (
-                    <div key={index} style={{
-                      background: 'linear-gradient(135deg, #ffffff 0%, #F6F5F2 100%)',
-                      borderRadius: '20px',
-                      padding: '24px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      minHeight: '200px',
-                      border: '1px solid #E4E4E4'
-                    }}>
-                      <div style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        gap: '12px',
-                        color: '#6B6B6B'
-                      }}>
-                        <div style={{
-                          width: '24px',
-                          height: '24px',
-                          border: '3px solid #E4E4E4',
-                          borderTop: '3px solid #6B6B6B',
-                          borderRadius: '50%',
-                          animation: 'spin 1s linear infinite'
-                        }}></div>
-                        <span style={{ fontSize: '12px', fontWeight: '500' }}>Loading...</span>
-                      </div>
-                    </div>
-                  ))}
-                </section>
-              )}
+                </div>
+                <div data-pillar="compliance">
+                  <ComplianceScoreCard openSignal={signalFor("compliance")} styles={styles} profileData={profileData?.formData} onScoreUpdate={setComplianceScore} apiKey={apiKey} userId={targetUserId} />
+                </div>
+                <div data-pillar="legitimacy">
+                  <LegitimacyScoreCard openSignal={signalFor("legitimacy")} styles={styles} profileData={profileData?.formData} onScoreUpdate={setLegitimacyScore} apiKey={apiKey} userId={targetUserId} />
+                </div>
+                <div data-pillar="leadership">
+                  <GovernanceLeadershipScoreCard openSignal={signalFor("leadership")} scope="leadership" styles={styles} profileData={profileData?.formData} onScoreUpdate={setLeadershipScore} apiKey={apiKey} userId={targetUserId} />
+                </div>
+                <div data-pillar="operational">
+                  <OperationalStrengthScoreCard openSignal={signalFor("operational")} styles={styles} profileData={profileData?.formData} onScoreUpdate={setOperationalScore} apiKey={apiKey} userId={targetUserId} />
+                </div>
+                <div data-pillar="fundability">
+                  <FundabilityScoreCard openSignal={signalFor("fundability")} profileData={profileData?.formData} userId={targetUserId} onScoreUpdate={setFundabilityScore} apiKey={apiKey} />
+                </div>
+                <div data-pillar="reviews">
+                  <CustomerReviewsCard openSignal={signalFor("reviews")} styles={styles} />
+                </div>
+              </div>
             </>
           ) : null}
         </main>

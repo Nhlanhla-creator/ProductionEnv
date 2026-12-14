@@ -24,6 +24,7 @@ import BidsPage from "../../opportunities/bids/BidsPage"
 import EventsPage from "../../opportunities/events/EventsPage"
 import VenturesPage from "../../ventures/VenturesPage"
 import { PageHero, VisStyle } from "../../opportunities/visuals"
+import MyActivity from "./MyActivity"
 
 const COPPER = "#754A2D" // kit Old Copper: the active tab underline
 
@@ -35,7 +36,7 @@ const GUTTER_CSS = `
 .big-tabpanel { min-width: 0; }
 `
 
-function TabbedPage({ title, intro, tabs, hero }) {
+function TabbedPage({ title, intro, tabs, hero, activity }) {
   const [params, setParams] = useSearchParams()
   const active = tabs.some((t) => t.id === params.get("tab")) ? params.get("tab") : tabs[0].id
   const pick = (id) => {
@@ -56,6 +57,7 @@ function TabbedPage({ title, intro, tabs, hero }) {
           {intro && <p style={{ fontSize: 14, color: "#616161", margin: "4px 0 0" }}>{intro}</p>}
         </div>
       )}
+      {activity && <MyActivity current={activity} />}
       {tabs.length > 1 && (
         <div role="tablist" aria-label={title} style={{ display: "flex", gap: 6, borderBottom: "1px solid #E4E4E4", marginBottom: 16, flexWrap: "wrap" }}>
           {tabs.map((t) => (
@@ -92,6 +94,7 @@ export function RequestProductsServices() {
   return (
     <TabbedPage
       title="Products and services"
+      activity="products"
       intro="What you want to buy. Each request is matched with suppliers on BIG Marketplace; Growth Suite companies see the same requests in Supply."
       tabs={[
         { id: "requests", label: "My requests", render: (pick) => <ProductApplicationManager embedded onNavigateToMatches={() => pick("suppliers")} /> },
@@ -105,6 +108,7 @@ export function RequestAdvisors() {
   return (
     <TabbedPage
       title="Advisors and board members"
+      activity="advisors"
       intro="The advisors, mentors and board members you are looking for, and who matches."
       tabs={[
         { id: "requests", label: "My requests", render: () => <AdvisorApplicationManager /> },
@@ -118,6 +122,7 @@ export function RequestInterns() {
   return (
     <TabbedPage
       title="Interns"
+      activity="interns"
       intro="The internships you are offering, and the interns who match."
       tabs={[
         { id: "requests", label: "My requests", render: () => <InternApplicationManager /> },

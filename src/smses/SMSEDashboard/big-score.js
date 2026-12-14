@@ -7,7 +7,7 @@ import NeedHelp from "../../NeedHelp"
 import { useNavigate } from "react-router-dom"
 import { useState, useEffect, useRef, useMemo } from "react"
 import ScoreExplorer from "./ScoreExplorer"
-import { COMPONENT_WEIGHTS, resolveStage } from "./big-score-methodology"
+import { COMPONENT_WEIGHTS, resolveStage, METHODOLOGY_VERSION } from "./big-score-methodology"
 
 
 // Same values calculateBigScore always used — hoisted so the About/weighting
@@ -68,8 +68,13 @@ export function BigScoreCard({
   operationalScore,
   onScoreUpdate,
   setActiveTab,
+  gateCap = null, // methodology v3.0 universal gate (registration, tax, director IDs): caps the BIG Score
+  methodStatus = null,
+  openSignal = 0,
 }) {
   const [showModal, setShowModal] = useState(false)
+  // The BIG Score page opens this card's breakdown directly when its pillar is chosen.
+  useEffect(() => { if (openSignal) setShowModal(true) }, [openSignal])
   const [bigScore, setBigScore] = useState(null)
   const [scoreBreakdown, setScoreBreakdown] = useState([])
   const [showAboutScore, setShowAboutScore] = useState(false)
@@ -169,7 +174,7 @@ export function BigScoreCard({
       handleSaveWithDelay(newBigScore)
     }
 
- }, [complianceScore, legitimacyScore, fundabilityScore, leadershipScore, operationalScore, profileData?.id, profileData?.formData, onScoreUpdate])
+ }, [complianceScore, legitimacyScore, fundabilityScore, leadershipScore, operationalScore, profileData?.id, profileData?.formData, onScoreUpdate, gateCap])
 
   // FIX 5: Improved save delay logic
   const handleSaveWithDelay = (newScore) => {
@@ -250,15 +255,19 @@ export function BigScoreCard({
         scoreHistory = existingData.scoreHistory || []
       }
 
-      // Add new score to history (keep last 5 entries)
+      // Add new score to history. Since 14 Dec 2026 each entry also keeps the pillar scores, the methodology
+      // version and the status, so a change of method can be told apart from a real improvement. The full
+      // history moves to the server in the backend round.
       scoreHistory.push({
         score: bigScoreValue,
-        timestamp: now
+        timestamp: now,
+        pillars: { compliance: complianceScore, legitimacy: legitimacyScore, leadership: leadershipScore, operational: operationalScore, capitalAppeal: fundabilityScore },
+        methodologyVersion: METHODOLOGY_VERSION,
+        status: methodStatus || "assessed",
       })
 
-      // Keep only last 5 entries
-      if (scoreHistory.length > 5) {
-        scoreHistory = scoreHistory.slice(-5)
+      if (scoreHistory.length > 24) {
+        scoreHistory = scoreHistory.slice(-24)
       }
 
       // Save to bigEvaluations collection with score history
@@ -437,9 +446,8 @@ export function BigScoreCard({
 
 
 
-    const totalScore = Math.round(
-      complianceWeighted + legitimacyWeighted + leadershipWeighted + operationalWeighted + fundabilityWeighted,
-    )
+    const preCap = complianceWeighted + legitimacyWeighted + leadershipWeighted + operationalWeighted + fundabilityWeighted
+    const totalScore = Math.round(Number.isFinite(gateCap) ? Math.min(preCap, gateCap) : preCap)
 
     const breakdown = [
       {

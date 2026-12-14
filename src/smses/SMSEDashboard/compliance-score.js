@@ -593,7 +593,7 @@ const buildRubric = () => [
 //   earned     = weight × credit
 //   pointValue = (weight − earned) ÷ total applicable weight × 100
 // ─────────────────────────────────────────────────────────────────────────
-const buildComplianceAssessment = (data) => {
+export const buildComplianceAssessment = (data) => {
   const weightKey = mapStageToWeightKey(data?.entityOverview?.operationStage);
 
   const graded = buildRubric().map((item) => {
@@ -686,8 +686,11 @@ export function ComplianceScoreCard({
   profileData,
   onScoreUpdate,
   onNavigate,
+  openSignal = 0,
 }) {
   const [showModal, setShowModal] = useState(false);
+  // The BIG Score page opens this card's breakdown directly when its pillar is chosen.
+  useEffect(() => { if (openSignal) setShowModal(true) }, [openSignal])
   const [assessment, setAssessment] = useState(null);
   const [complianceScore, setComplianceScore] = useState(0);
   const [showAboutScore, setShowAboutScore] = useState(false);

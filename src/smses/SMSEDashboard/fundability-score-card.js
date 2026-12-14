@@ -248,10 +248,12 @@ export function parseAnalysisByElement(text) {
 
 // ═════════════════════════════════════════════════════════════════════════
 
-export function FundabilityScoreCard({ styles = {}, profileData, onScoreUpdate, apiKey, onNavigate, userId: propUserId }) {
+export function FundabilityScoreCard({ styles = {}, profileData, onScoreUpdate, apiKey, onNavigate, userId: propUserId , openSignal = 0 }) {
   // The profile whose scores are shown: passed by the Dashboard (company owner's, or own), else the logged-in user
   const profileUid = propUserId || auth?.currentUser?.uid
   const [showModal, setShowModal] = useState(false);
+  // The BIG Score page opens this card's breakdown directly when its pillar is chosen.
+  useEffect(() => { if (openSignal) setShowModal(true) }, [openSignal])
   // Narratives are per application. `localNarratives` holds ones written this session,
   // `userNarrative` is the latest saved one on aiFundabilityEvaluations/{uid}.
   const [localNarratives, setLocalNarratives] = useState({});

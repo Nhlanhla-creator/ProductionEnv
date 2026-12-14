@@ -13,8 +13,10 @@ import {
 } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 
-export function CustomerReviewsCard({ styles }) {
+export function CustomerReviewsCard({ styles , openSignal = 0 }) {
   const [showReviewsModal, setShowReviewsModal] = useState(false);
+  // The BIG Score page opens this card's breakdown directly when its pillar is chosen.
+  useEffect(() => { if (openSignal) setShowReviewsModal(true) }, [openSignal])
   const [selectedReview, setSelectedReview] = useState(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [reviews, setReviews] = useState([]);

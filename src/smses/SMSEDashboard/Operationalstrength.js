@@ -615,12 +615,15 @@ export function OperationalStrengthScoreCard({
   apiKey,
   onNavigate,
   userId: propUserId,
+  openSignal = 0,
 }) {
   // The profile whose scores are shown: passed by the Dashboard (company owner's, or own), else the logged-in user
   const profileUid = propUserId || auth?.currentUser?.uid;
   const { callFunction } = useFirebaseFunctions();
 
   const [showModal, setShowModal] = useState(false);
+  // The BIG Score page opens this card's breakdown directly when its pillar is chosen.
+  useEffect(() => { if (openSignal) setShowModal(true) }, [openSignal])
   const [assessment, setAssessment] = useState(null);
   const [operationalScore, setOperationalScore] = useState(0);
   const [aiEvaluationResult, setAiEvaluationResult] = useState("");

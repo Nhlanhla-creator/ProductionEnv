@@ -22,12 +22,8 @@
   margin: 0;
   padding: 0;
   position: relative;
-  background-image: url('../../assets/BiGBackround.png');
-  background-size: cover;
-  background-attachment: fixed; /* Optional: for parallax effect */
-  background-repeat: no-repeat;
-  background-position: center;
-  background-color: var(--background-brown); /* Fallback if image fails */
+  /* Clean neutral canvas, no watermark (BIG Score brief, 14 Dec 2026). */
+  background-color: #F6F5F2;
 }
 
 .content {

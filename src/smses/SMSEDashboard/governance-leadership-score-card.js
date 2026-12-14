@@ -480,11 +480,13 @@ function EvidenceGaps({ gaps }) {
 // scope "governance"  → Governance Strength, a sub-component of Capital Appeal.
 //                       Mounted headless by FundabilityScoreCard, which receives
 //                       { score, explorer } through onData and renders the block.
-export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpdate, apiKey, onNavigate, userId: propUserId, scope = "leadership", headless = false, onData, wantPotential = false }) {
+export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpdate, apiKey, onNavigate, userId: propUserId, scope = "leadership", headless = false, onData, wantPotential = false , openSignal = 0 }) {
   const isGov = scope === "governance"
   // The profile whose scores are shown: passed by the Dashboard (company owner's, or own), else the logged-in user
   const profileUid = propUserId || auth?.currentUser?.uid
   const [showModal, setShowModal] = useState(false)
+  // The BIG Score page opens this card's breakdown directly when its pillar is chosen.
+  useEffect(() => { if (openSignal) setShowModal(true) }, [openSignal])
   const [assessment, setAssessment] = useState(null)
   const [potential, setPotential] = useState(null)
   const [overallScore, setOverallScore] = useState(0)
