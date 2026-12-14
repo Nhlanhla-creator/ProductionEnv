@@ -209,7 +209,7 @@ const firstFiniteScore = (...candidates) => {
   return null;
 };
 
-const extractSmeScores = (bigEvalData = {}, profileData = {}, appData = {}) => {
+export const extractSmeScores = (bigEvalData = {}, profileData = {}, appData = {}) => {
   const nested = bigEvalData?.scores || {};
   const bigScore = firstFiniteScore(
     nested.bigScore,
