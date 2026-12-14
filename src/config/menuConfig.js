@@ -42,6 +42,7 @@ import {
   CheckSquare,
   Megaphone,
   Newspaper,
+  Landmark,
 } from "lucide-react";
 
 export const advisorMenuItems = [
@@ -630,45 +631,47 @@ export const smeMenuItems = [
     // Supplier, funder, advisor and intern matches are now tabs inside their request or opportunity.
     id: "matches",
     label: "My Opportunities",
-    icon: <HeartHandshake size={18} />,
+    icon: <Briefcase size={18} />,
     route: "/opportunities",
     hasSubmenu: true,
     subItems: [
+      // Order follows the SME's growth journey (Platform QA brief v2, 4.1). Ids and routes are unchanged so saved
+      // permissions and old links still work.
       {
         id: "customer-matches",
-        label: "Customers",
-        icon: <Users size={16} />,
+        label: "BIG Marketplace Requests",
+        icon: <Handshake size={16} />,
         route: "/opportunities/customers",
       },
       {
         id: "tender-matches",
         label: "Tenders",
-        icon: <Building size={16} />,
+        icon: <FileText size={16} />,
         route: "/opportunities/tenders",
       },
       {
         id: "funding-programs",
         label: "Funding",
-        icon: <CircleDollarSign size={16} />,
+        icon: <Landmark size={16} />,
         route: "/opportunities/funding",
+      },
+      {
+        id: "support-matches",
+        label: "Support Programmes",
+        icon: <Users size={16} />,
+        route: "/opportunities/support",
+      },
+      {
+        id: "venture-matches",
+        label: "BIG Ventures",
+        icon: <Lightbulb size={16} />,
+        route: "/opportunities/ventures",
       },
       {
         id: "event-matches",
         label: "Events",
         icon: <Calendar size={16} />,
         route: "/opportunities/events",
-      },
-      {
-        id: "venture-matches",
-        label: "BIG Ventures",
-        icon: <Rocket size={16} />,
-        route: "/opportunities/ventures",
-      },
-      {
-        id: "support-matches",
-        label: "Support programmes",
-        icon: <HelpCircle size={16} />,
-        route: "/opportunities/support",
       },
     ],
   },
@@ -679,11 +682,11 @@ export const smeMenuItems = [
     route: "/growth",
     hasSubmenu: true,
     subItems: [
-      // Growth tools: learning (BIG Academy) and products that raise the BIG Score.
-      { id: "big-academy", label: "BIG Academy", icon: <GraduationCap size={16} />, route: "/mos/academy" },
+      // Growth tools in the order credibility, capability, market, demand (Platform QA brief v2, 4.3).
       { id: "improve-big-score", label: "Improve Your BIG Score", icon: <TrendingUp size={16} />, route: "/growth/improve-big-score" },
-      { id: "marketing-studio", label: "Marketing studio", icon: <Megaphone size={16} />, route: "/growth/marketing-studio" },
-      { id: "market-pulse", label: "My market pulse", icon: <Newspaper size={16} />, route: "/growth/market-pulse" },
+      { id: "big-academy", label: "BIG Academy", icon: <GraduationCap size={16} />, route: "/mos/academy" },
+      { id: "market-pulse", label: "My Market Pulse", icon: <Newspaper size={16} />, route: "/growth/market-pulse" },
+      { id: "marketing-studio", label: "Marketing Studio", icon: <Megaphone size={16} />, route: "/growth/marketing-studio" },
       // Configure once under Setup; run daily work under Operations.
       {
         id: "operations-setup", label: "Setup", icon: <Settings size={16} />,

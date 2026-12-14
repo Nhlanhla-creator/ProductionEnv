@@ -14,8 +14,8 @@ import { db } from "../../firebaseConfig"
 
 const onboardingSteps = [
   {
-    title: "Welcome to Customer Matching",
-    content: "This page helps you discover and connect with potential customers who align with your product or service offerings.",
+    title: "Welcome to BIG Marketplace Requests",
+    content: "Discover businesses looking for the products and services your company offers. Each one has posted a request on BIG Marketplace that matches what you sell.",
     icon: "🎯",
   },
   {
