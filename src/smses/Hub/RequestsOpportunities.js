@@ -21,6 +21,7 @@ import CustomerMatchesPage from "../MyCustomerMatches/customer-matches"
 import SupportProgramMatchesPage from "../MyAccelatorMatches/accelearator-matches"
 import OpportunityHub from "../../opportunities/OpportunityHub"
 import BidsPage from "../../opportunities/bids/BidsPage"
+import EventsPage from "../../opportunities/events/EventsPage"
 import VenturesPage from "../../ventures/VenturesPage"
 
 const BROWN = "#5D4037"
@@ -180,12 +181,11 @@ export function OpportunityVentures() {
 }
 
 export function OpportunityEvents() {
+  // BIG Events has its own headings and navigation (For you, Explore, My events), like BIG BIDS (approved 13 Dec 2026).
   return (
-    <TabbedPage
-      title="Events"
-      intro="BIG RADAR: supplier open days, procurement briefings, webinars and networking events. Save one to put it in My Calendar."
-      tabs={[{ id: "events", label: "Events for you", render: () => <OpportunityHub types={["event"]} /> }]}
-    />
+    <div className="big-tabbed-page" style={{ padding: "20px 24px 32px", boxSizing: "border-box", maxWidth: "100%", minWidth: 0 }}>
+      <EventsPage />
+    </div>
   )
 }
 

@@ -60,7 +60,7 @@ function Editor({ o, role, onClose, dupes }) {
           <Field label="Industries (comma separated)"><input value={(d.industries || []).join(", ")} onChange={setList("industries")} style={fld} /></Field>
           <Field label="Province"><select value={d.province || ""} onChange={set("province")} style={fld}><option value="">National or online</option>{PROVINCES.map((p) => <option key={p}>{p}</option>)}</select></Field>
           <Field label={tender ? "Municipality" : "City"}><input value={(tender ? d.municipality : d.city) || ""} onChange={set(tender ? "municipality" : "city")} style={fld} /></Field>
-          <Field label={tender ? "Closing date and time" : "Application deadline"}><input type="datetime-local" value={toLocal(d.closing_datetime)} onChange={setDate("closing_datetime")} style={fld} /></Field>
+          <Field label={tender ? "Closing date and time" : d.type === "event" ? "Registration closes" : "Application deadline"}><input type="datetime-local" value={toLocal(d.closing_datetime)} onChange={setDate("closing_datetime")} style={fld} /></Field>
 
           {tender ? <>
             <Field label="Tender number"><input value={d.tender_number || ""} onChange={set("tender_number")} style={fld} /></Field>
@@ -87,6 +87,14 @@ function Editor({ o, role, onClose, dupes }) {
             <Field label="Cost"><select value={d.cost_type || ""} onChange={set("cost_type")} style={fld}><option value="">Not stated</option><option value="free">Free</option><option value="paid">Paid</option></select></Field>
             <Field label="Cost (R)"><input type="number" value={d.cost_amount ?? ""} onChange={setNum("cost_amount")} style={fld} /></Field>
             <Field label="Target groups (comma separated)"><input value={(d.target_segments || []).join(", ")} onChange={setList("target_segments")} style={fld} placeholder="Women-owned, Youth, Host community" /></Field>
+            {d.type === "event" && <>
+              <Field label="Event type"><select value={d.event_type || ""} onChange={set("event_type")} style={fld}><option value="">Choose</option>{["Conference", "Exhibition", "Networking", "Workshop", "Pitch event", "Webinar", "Supplier open day"].map((t) => <option key={t} value={t}>{t}</option>)}</select></Field>
+              <Field label="Speaker applications close"><input type="datetime-local" value={toLocal(d.speaker_deadline)} onChange={setDate("speaker_deadline")} style={fld} /></Field>
+              <Field label="Exhibitor bookings close"><input type="datetime-local" value={toLocal(d.exhibitor_deadline)} onChange={setDate("exhibitor_deadline")} style={fld} /></Field>
+              <Field label="Helps SMEs (comma separated: customers, funders, partners, learn, speak)"><input value={(d.goals || []).join(", ")} onChange={setList("goals")} style={fld} placeholder="customers, partners" /></Field>
+              <Field label="Who will be in the room (comma separated)" wide><input value={(d.room || []).join(", ")} onChange={setList("room")} style={fld} placeholder="Mine procurement heads, Supplier development officers" /></Field>
+              <Field label="Cancelled"><select value={d.cancelled ? "yes" : "no"} onChange={(e) => setD({ ...d, cancelled: e.target.value === "yes" })} style={fld}><option value="no">No</option><option value="yes">Yes, cancelled</option></select></Field>
+            </>}
             <Field label="Eligibility" wide><input value={d.eligibility_summary || ""} onChange={set("eligibility_summary")} style={fld} /></Field>
           </>}
           <Field label="Short description" wide><textarea rows={2} value={d.description_short || ""} onChange={set("description_short")} style={fld} /></Field>
