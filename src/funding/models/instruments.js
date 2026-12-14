@@ -378,14 +378,17 @@ export const INSTRUMENTS = Object.freeze({
 
 // ── Convenience helpers ───────────────────────────────────────────────────
 
-export const getInstrument = (id) => INSTRUMENTS[id] || null;
+// INSTRUMENTS is keyed by constant name (PO_FINANCE); requests and matches store the id ("po_finance").
+// Look up by id, so labels and requirements are found (fixed 14 Dec 2026; the lookup used to miss every id).
+const BY_ID = Object.freeze(Object.fromEntries(Object.values(INSTRUMENTS).map((i) => [i.id, i])));
+export const getInstrument = (id) => BY_ID[id] || INSTRUMENTS[id] || null;
 
 export const listInstrumentsByFamily = (family) =>
   Object.values(INSTRUMENTS).filter((i) => i.family === family);
 
 export const listAllInstruments = () => Object.values(INSTRUMENTS);
 
-export const getInstrumentLabel = (id) => INSTRUMENTS[id]?.label || id;
+export const getInstrumentLabel = (id) => getInstrument(id)?.label || id;
 
 /**
  * Instrument applicability — used by the score service. If a route is

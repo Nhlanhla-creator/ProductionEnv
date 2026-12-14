@@ -159,6 +159,7 @@ const OBJECTIVE_CONFIGS = {
     title: "capital and funding",
     menuIds: ["home", "profile", "documents", "dashboard", "insights"],
     menuSubItemIds: [
+      "funding-requests",
       "funding-programs",
       "event-matches",
       "growth-tools",
@@ -597,7 +598,7 @@ export const isApplicationAllowedForObjective = (objectiveId, pathname) => {
 
   const path = pathname.toLowerCase()
   let scope = null
-  if (path.startsWith("/applications/funding") || path.startsWith("/funding-new") || path.startsWith("/opportunities/funding")) {
+  if (path.startsWith("/applications/funding") || path.startsWith("/funding-new") || path.startsWith("/opportunities/funding") || path.startsWith("/requests/funding")) {
     scope = "funding"
   } else if (
     path.startsWith("/applications/product") ||

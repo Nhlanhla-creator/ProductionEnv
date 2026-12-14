@@ -26,6 +26,7 @@ import EventsPage from "../../opportunities/events/EventsPage"
 import VenturesPage from "../../ventures/VenturesPage"
 import { PageHero, VisStyle } from "../../opportunities/visuals"
 import MyActivity from "./MyActivity"
+import { FundingRequestsList, AllFunderMatches } from "../../funding/sme/FundingPages"
 
 const COPPER = "#754A2D" // kit Old Copper: the active tab underline
 
@@ -91,6 +92,20 @@ function TabbedPage({ title, intro, tabs, hero, activity }) {
 }
 
 // ─── My Requests ──────────────────────────────────────────────────────────────
+export function RequestFunding() {
+  return (
+    <TabbedPage
+      title="Funding"
+      intro="What your business needs to raise. Each request is matched to funders in My Opportunities."
+      tabs={[
+        { id: "requests", label: "My funding requests", render: () => <FundingRequestsList /> },
+        // The old profile-based form, kept until its applications are moved into funding requests.
+        { id: "earlier", label: "Earlier applications", render: () => <FundingApplicationManager /> },
+      ]}
+    />
+  )
+}
+
 export function RequestProductsServices() {
   return (
     <TabbedPage
@@ -159,11 +174,13 @@ export function OpportunityFunding() {
   return (
     <TabbedPage
       title="Find the capital to grow."
-      intro="Your funding applications, the funders who match them, and open calls."
+      intro="Funders matched to your funding requests, with your BIG Score as each funder weighs it, and open calls."
       hero="finance"
       tabs={[
-        { id: "applications", label: "My funding applications", render: () => <FundingApplicationManager /> },
-        { id: "matches", label: "Funder matches", render: () => <FundingMatchesPage /> },
+        // Funding redesign (14 Dec 2026): requests moved to My Requests > Funding. Until the new matching is
+        // connected, the current funder matching stays as its own tab so nothing live is lost.
+        { id: "matches", label: "Funder matches", render: () => <AllFunderMatches /> },
+        { id: "current", label: "Current matching", render: () => <FundingMatchesPage /> },
         { id: "calls", label: "Open calls", render: () => <OpportunityHub types={["funding"]} intro="BIG RADAR: funding calls, grants and competitions from funders, DFIs and corporates, matched to your business." /> },
       ]}
     />

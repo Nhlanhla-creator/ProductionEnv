@@ -7,12 +7,12 @@ import useRouteChangeGuard from "../../hooks/useRouteChangeGuard"
 import RouteChangeDialog from "../RouteChangeDialog"
 
 const T = {
-  ink: "#2d201c", body: "#3b2b26", muted: "#6b5b55",
-  line: "#ded8d4", lineSoft: "#e9e3df", lineStrong: "#b0a29b",
-  bg: "#ffffff", panel: "#faf8f7", raised: "#f2eeec",
-  accent: "#5D4037", accentSoft: "#8D6E63", accentTint: "#EFEBE9",
-  green: "#166534", greenBg: "#f0fdf4",
-  amber: "#92400e", amberBg: "#fffbeb",
+  ink: "#1C1C1C", body: "#424242", muted: "#6B6B6B",
+  line: "#E4E4E4", lineSoft: "#ECEAE5", lineStrong: "#BCAE9C",
+  bg: "#ffffff", panel: "#F6F5F2", raised: "#F2F0E6",
+  accent: "#372C27", accentSoft: "#754A2D", accentTint: "#F2F0E6",
+  green: "#2E7D5B", greenBg: "#E6F3EC",
+  amber: "#8A5300", amberBg: "#FFF1DC",
 }
 
 const inputS = {
@@ -57,7 +57,7 @@ export default function StepRoute({ request, updateField }) {
   return (
     <div>
       <div style={{ marginBottom: "20px" }}>
-        <label style={labelS}>Do you know which instrument you want? *</label>
+        <label style={labelS}>Do you know which type of funding you want? *</label>
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
           {[
             { id: ROUTE_UNCERTAINTY.SURE,  label: "Yes, I know" },
@@ -89,7 +89,7 @@ export default function StepRoute({ request, updateField }) {
           })}
         </div>
         <p style={{ margin: "8px 0 0", fontSize: "12px", color: T.muted }}>
-          If you're not sure, pick "Help me choose" — we'll show the trade-offs and default to matching against all suitable instruments.
+          Not sure? Pick "Help me choose". We'll match you with every type of funding that suits your need and show how they compare.
         </p>
       </div>
 
@@ -142,7 +142,7 @@ export default function StepRoute({ request, updateField }) {
         <div style={{ padding: "14px 16px", background: T.amberBg, border: `1px solid ${T.amber}33`, borderRadius: "10px", marginBottom: "16px", display: "flex", gap: "10px", alignItems: "flex-start" }}>
           <HelpCircle size={15} color={T.amber} style={{ marginTop: 2, flexShrink: 0 }} />
           <div style={{ fontSize: "13px", color: T.amber, lineHeight: 1.55 }}>
-            We'll match this request against every suitable opportunity. The score service will assess Fundability against each instrument it finds, and the matching table will show you the trade-offs.
+            We'll match this request with every suitable type of funding. Your matches show how each funder weighs your business, so you can compare them.
           </div>
         </div>
       )}

@@ -74,11 +74,16 @@ export default function useFundingRequest({ requestId, isNew = false } = {}) {
     }
   }, [request?.requestId])
 
+  // Changes made within the debounce window are merged, so a quick second edit can't drop the first one.
+  const pendingRef = useRef({})
   const scheduleSave = useCallback((patch) => {
     setDirty(true)
+    pendingRef.current = { ...pendingRef.current, ...patch }
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
     saveTimerRef.current = setTimeout(() => {
-      persist(patch)
+      const all = pendingRef.current
+      pendingRef.current = {}
+      persist(all)
     }, 900)
   }, [persist])
 
@@ -131,11 +136,15 @@ export default function useFundingRequest({ requestId, isNew = false } = {}) {
   }, [request])
 
   // Explicit save
-  const saveNow = useCallback(async () => {
+  /** Saves everything now. `extra` (for example { status: "ready" }) is saved with it and applied to the request. */
+  const saveNow = useCallback(async (extra = {}) => {
     if (!request?.requestId) return
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
+    pendingRef.current = {}
+    if (extra && typeof extra === "object" && !extra.nativeEvent && Object.keys(extra).length) setRequest((prev) => (prev ? { ...prev, ...extra } : prev))
     const patch = {
       ...request,
+      ...(extra && !extra.nativeEvent ? extra : {}),
       updatedAt: new Date().toISOString(),
     }
     delete patch.createdAt // never overwrite

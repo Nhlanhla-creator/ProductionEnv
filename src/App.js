@@ -33,6 +33,7 @@ import VenturesAdmin from "./ventures/VenturesAdmin";
 import IdeasAdmin from "./ventures/IdeasAdmin";
 import MarketingStudio from "./growthTools/MarketingStudio";
 import MyWebsite from "./website/MyWebsite";
+import { FundingRequestRoute as SmeFundingRequestRoute, FundingRequestMatches as SmeFundingRequestMatches, FundingApplyRoute as SmeFundingApplyRoute } from "./funding/sme/FundingPages";
 import MarketPulse from "./growthTools/MarketPulse";
 import { IdeasLanding, IdeaWizard, IdeaTeaser, MyIdeas, OpportunitiesPublic } from "./ventures/IdeasPages";
 // Add these after the Solutions imports (around line 40-50)
@@ -341,7 +342,7 @@ import AdvisoryApplication from "./smses/AdvisorApplication/AdvisorApplication"
 import ArticleDetailPage from "./main_pages/ArticleDetailPage";
 // Matches Components
 import MatchesPage from "./Investor/MyMatches/investor-matches"
-import { RequestProductsServices, RequestAdvisors, RequestInterns, OpportunityCustomers, OpportunityTenders, OpportunityFunding, OpportunitySupport, OpportunityEvents, OpportunityVentures, MovedTo } from "./smses/Hub/RequestsOpportunities"
+import { RequestFunding, RequestProductsServices, RequestAdvisors, RequestInterns, OpportunityCustomers, OpportunityTenders, OpportunityFunding, OpportunitySupport, OpportunityEvents, OpportunityVentures, MovedTo } from "./smses/Hub/RequestsOpportunities"
 
 // Growth Tools Components
 import GrowthSuiteLanding from "./smses/MyGrowthTools/Growthsuitelanding"
@@ -369,7 +370,6 @@ import DigitalTwinDashboard from "./digitalTwin/components/DigitalTwinDashboard"
 
 // ─── Funding Application Module (Phases 1–6) ────────────────────────────────
 import FundingRequestWizard from "./funding/components/FundingRequestWizard"
-import FundingRequestList from "./funding/components/FundingRequestList"
 import InvestorSetup from "./funding/components/investor/InvestorSetup"
 import MatchingPage from "./funding/components/matching/MatchingPage"
 import OpportunityDialog from "./funding/components/opportunity/OpportunityDialog"
@@ -493,23 +493,6 @@ function DigitalTwinConvertRoute() { return <DigitalTwinHome initialActive="conv
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─── Funding request route wrappers ─────────────────────────────────────────
-function FundingRequestListRoute() {
-  return (
-    <FundingRequestList
-      onCreateNew={() => (window.location.href = "/funding-new/request")}
-      onOpenRequest={(id) => (window.location.href = `/funding-new/request/${id}`)}
-    />
-  )
-}
-function FundingRequestNewRoute() {
-  return (
-    <FundingRequestWizard
-      isNew
-      onBack={() => (window.location.href = "/funding-new")}
-      onContinueToMatches={(id) => (window.location.href = `/funding-new/request/${id}/matches`)}
-    />
-  )
-}
 function FundingRequestOpenRoute() {
   const { requestId } = useParams()
   return (
@@ -1266,8 +1249,8 @@ function App() {
         {/* ────────────────────────────────────────────────────────────────────── */}
 
         {/* ─── Funding Application Module (Phases 1–6) ─── */}
-        <Route path="/funding-new" element={withObjectiveProtection(FundingRequestListRoute)} />
-        <Route path="/funding-new/request" element={withObjectiveProtection(FundingRequestNewRoute)} />
+        <Route path="/funding-new" element={<Navigate to="/requests/funding" replace />} />
+        <Route path="/funding-new/request" element={<Navigate to="/requests/funding/new" replace />} />
         <Route path="/funding-new/request/:requestId" element={withObjectiveProtection(FundingRequestOpenRoute)} />
         <Route path="/funding-new/request/:requestId/matches" element={withObjectiveProtection(FundingMatchesRoute)} />
         <Route path="/funding-new/request/:requestId/apply/:opportunityId" element={withObjectiveProtection(FundingApplyRoute)} />
@@ -1414,6 +1397,11 @@ function App() {
         <Route path="/applications" element={<Navigate to="/requests/products-services" replace />} />
         {/* My Requests and My Opportunities. Old links below redirect here, keeping their query and state. */}
         <Route path="/requests" element={<Navigate to="/requests/products-services" replace />} />
+        <Route path="/requests/funding" element={withObjectiveProtection(RequestFunding)} />
+        <Route path="/requests/funding/new" element={withObjectiveProtection(SmeFundingRequestRoute)} />
+        <Route path="/requests/funding/:requestId" element={withObjectiveProtection(SmeFundingRequestRoute)} />
+        <Route path="/requests/funding/:requestId/matches" element={withObjectiveProtection(SmeFundingRequestMatches)} />
+        <Route path="/requests/funding/:requestId/apply/:opportunityId" element={withObjectiveProtection(SmeFundingApplyRoute)} />
         <Route path="/requests/products-services" element={withObjectiveProtection(RequestProductsServices)} />
         <Route path="/requests/advisors" element={withObjectiveProtection(RequestAdvisors)} />
         <Route path="/requests/interns" element={withObjectiveProtection(RequestInterns)} />
@@ -1424,7 +1412,7 @@ function App() {
         <Route path="/opportunities/support" element={withProtection(OpportunitySupport, {}, renderSMERoute)} />
         <Route path="/opportunities/events" element={withProtection(OpportunityEvents, {}, renderSMERoute)} />
         <Route path="/opportunities/ventures" element={withProtection(OpportunityVentures, {}, renderSMERoute)} />
-        <Route path="/applications/funding" element={<MovedTo to="/opportunities/funding" />} />
+        <Route path="/applications/funding" element={<MovedTo to="/requests/funding" tab="earlier" />} />
         <Route path="/applications/funding/:section" element={withObjectiveProtection(FundingApplicationManager)} />
         <Route path="/applications/product" element={<MovedTo to="/requests/products-services" />} />
         <Route path="/applications/products-services" element={<MovedTo to="/requests/products-services" />} />

@@ -3,11 +3,11 @@
 import { Plus, Trash2 } from "lucide-react"
 
 const T = {
-  ink: "#2d201c", body: "#3b2b26", muted: "#6b5b55",
-  line: "#ded8d4", lineSoft: "#e9e3df", lineStrong: "#b0a29b",
-  bg: "#ffffff", panel: "#faf8f7", raised: "#f2eeec",
-  accent: "#5D4037", accentSoft: "#8D6E63", accentTint: "#EFEBE9",
-  red: "#991b1b",
+  ink: "#1C1C1C", body: "#424242", muted: "#6B6B6B",
+  line: "#E4E4E4", lineSoft: "#ECEAE5", lineStrong: "#BCAE9C",
+  bg: "#ffffff", panel: "#F6F5F2", raised: "#F2F0E6",
+  accent: "#372C27", accentSoft: "#754A2D", accentTint: "#F2F0E6",
+  red: "#C2352B",
 }
 
 const inputS = {
@@ -121,7 +121,7 @@ export default function StepNeed({ request, updateField }) {
             <div style={{ display: "flex", justifyContent: "flex-end", fontSize: "13px", color: T.body, marginTop: "6px", gap: "16px" }}>
               <span>Total: <strong>{total.toLocaleString("en-ZA")}</strong></span>
               {request.requestedAmount ? (
-                <span style={{ color: reconciles ? "#166534" : T.red, fontWeight: 600 }}>
+                <span style={{ color: reconciles ? "#2E7D5B" : T.red, fontWeight: 600 }}>
                   {reconciles ? "✓ Reconciles to requested amount" : `⚠ Difference: ${(Number(request.requestedAmount) - total).toLocaleString("en-ZA")}`}
                 </span>
               ) : null}

@@ -1,10 +1,10 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ArrowLeft, Save, ChevronLeft, ChevronRight, Check, Loader2, AlertTriangle } from "lucide-react"
+import { Save, ChevronLeft, ChevronRight, Check, Loader2, AlertTriangle } from "lucide-react"
 
 import useFundingRequest from "../hooks/useFundingRequest"
-import { STEPS } from "../models/fundingRequest"
+import { PAGES } from "../models/fundingRequest"
 
 import StepNeed from "./steps/StepNeed"
 import StepRoute from "./steps/StepRoute"
@@ -13,14 +13,15 @@ import StepTerms from "./steps/StepTerms"
 import StepOutcomes from "./steps/StepOutcomes"
 import StepReview from "./steps/StepReview"
 
+// Design kit colours (Brown Ivory, 13 Dec 2026).
 const T = {
-  ink: "#2d201c", body: "#3b2b26", muted: "#6b5b55",
-  line: "#ded8d4", lineSoft: "#e9e3df", lineStrong: "#b0a29b",
-  bg: "#ffffff", panel: "#faf8f7", raised: "#f2eeec",
-  accent: "#5D4037", accentSoft: "#8D6E63", accentTint: "#EFEBE9",
-  green: "#166534", greenBg: "#f0fdf4",
-  amber: "#92400e", amberBg: "#fffbeb",
-  red: "#991b1b", redBg: "#fef2f2",
+  ink: "#1C1C1C", body: "#424242", muted: "#6B6B6B",
+  line: "#E4E4E4", lineSoft: "#ECEAE5", lineStrong: "#BCAE9C",
+  bg: "#FFFFFF", panel: "#F6F5F2", raised: "#F2F0E6",
+  accent: "#372C27", accentSoft: "#754A2D", accentTint: "#F2F0E6",
+  green: "#2E7D5B", greenBg: "#E6F3EC",
+  amber: "#8A5300", amberBg: "#FFF1DC",
+  red: "#C2352B", redBg: "#FBE9E7",
 }
 
 export default function FundingRequestWizard({
@@ -39,7 +40,6 @@ export default function FundingRequestWizard({
     dirty,
     completion,
     updateField,
-    updateNested,
     setStep,
     markStepComplete,
     validateStep,
@@ -59,31 +59,42 @@ export default function FundingRequestWizard({
     )
   }
 
-  const currentIndex = request.currentStep ?? 0
-  const current = STEPS[currentIndex]
-  const isLast = currentIndex === STEPS.length - 1
+  // Four pages, each holding one or two of the six parts. Older drafts saved a part index (0 to 5); clamp it.
+  const currentIndex = Math.min(request.currentStep ?? 0, PAGES.length - 1)
+  const current = PAGES[currentIndex]
+  const isLast = currentIndex === PAGES.length - 1
+  const pageDone = (p) => p.parts.every((k) => request.completedSteps?.[k])
 
   const goNext = () => {
-    const v = validateStep(current.key)
-    if (!v.ok) {
-      setValidation({ title: `Cannot continue from "${current.label}"`, messages: v.errors.map((e) => e.message) })
+    const errors = current.parts.flatMap((k) => validateStep(k).errors || [])
+    if (errors.length) {
+      setValidation({ title: `A few things to fix on "${current.label}"`, messages: errors.map((e) => e.message) })
       return
     }
-    markStepComplete(current.key)
+    setValidation(null)
+    current.parts.forEach((k) => markStepComplete(k))
     if (isLast) {
-      saveNow().then(() => onContinueToMatches?.(request.requestId))
+      saveNow(request.status === "draft" || !request.status ? { status: "ready" } : {}).then(() => onContinueToMatches?.(request.requestId))
     } else {
       setStep(currentIndex + 1)
     }
   }
 
   const goBack = () => {
+    setValidation(null)
     if (currentIndex === 0) return onBack?.()
     setStep(currentIndex - 1)
   }
 
-  const renderStep = () => {
-    switch (current.key) {
+  const PART_TITLE = { outcomes: "What it will unlock", terms: "Terms and security" }
+  const renderStep = () => current.parts.map((k, i) => (
+    <div key={k} style={i ? { marginTop: 24, paddingTop: 20, borderTop: `1px solid ${T.line}` } : undefined}>
+      {i > 0 && <h3 style={{ margin: "0 0 12px", fontSize: 16, fontWeight: 600, color: T.ink }}>{PART_TITLE[k]}</h3>}
+      {renderPart(k)}
+    </div>
+  ))
+  const renderPart = (key) => {
+    switch (key) {
       case "need":      return <StepNeed      request={request} updateField={updateField} />
       case "route":     return <StepRoute     request={request} updateField={updateField} />
       case "readiness": return <StepReadiness request={request} profile={profile} vault={vault} updateField={updateField} />
@@ -113,18 +124,18 @@ export default function FundingRequestWizard({
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: "12px", marginBottom: "18px", flexWrap: "wrap" }}>
           <div>
-            <h1 style={{ margin: "0 0 4px", fontSize: "26px", fontWeight: 700, color: T.accent, letterSpacing: "-0.4px" }}>
+            <h1 style={{ margin: "0 0 4px", fontSize: "28px", fontWeight: 600, color: T.ink, letterSpacing: "-0.4px" }}>
               Funding request
             </h1>
             <p style={{ margin: 0, fontSize: "13.5px", color: T.muted }}>
-              Step {currentIndex + 1} of {STEPS.length} · {completion.percent}% complete · {current.label}
+              Step {currentIndex + 1} of {PAGES.length}: {current.label}. {completion.percent}% complete
             </p>
           </div>
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
             <span style={{ fontSize: "11.5px", color: dirty || saving ? T.amber : T.green, fontWeight: 600 }}>
               {saving ? "Saving…" : dirty ? "Unsaved changes" : "Saved"}
             </span>
-            <button onClick={saveNow} disabled={saving || !dirty} style={{
+            <button onClick={() => saveNow()} disabled={saving || !dirty} style={{
               padding: "7px 12px", borderRadius: "8px",
               border: `1px solid ${T.lineStrong}`, background: T.bg, color: T.body,
               fontSize: "12.5px", fontWeight: 500, cursor: saving || !dirty ? "not-allowed" : "pointer",
@@ -138,11 +149,11 @@ export default function FundingRequestWizard({
 
         {/* Step rail */}
         <div style={{ display: "flex", gap: "6px", marginBottom: "20px", overflowX: "auto", paddingBottom: "4px" }}>
-          {STEPS.map((s, i) => {
-            const done = request.completedSteps?.[s.key] || i < currentIndex
+          {PAGES.map((s, i) => {
+            const done = pageDone(s)
             const active = i === currentIndex
             return (
-              <button key={s.key} type="button" onClick={() => setStep(i)} disabled={saving} style={{
+              <button key={s.key} type="button" onClick={() => { setValidation(null); setStep(i) }} disabled={saving} style={{
                 flex: "1 0 auto", minWidth: "120px", padding: "10px 12px",
                 borderRadius: "10px", cursor: saving ? "default" : "pointer",
                 border: `1.5px solid ${active ? T.accent : done ? T.green + "55" : T.lineSoft}`,
@@ -189,7 +200,7 @@ export default function FundingRequestWizard({
 
         {/* Step body */}
         <div style={{ padding: "20px", background: T.bg, borderRadius: "14px", border: `1px solid ${T.line}`, marginBottom: "16px" }}>
-          <h2 style={{ margin: "0 0 6px", fontSize: "18px", fontWeight: 700, color: T.accent }}>{current.label}</h2>
+          <h2 style={{ margin: "0 0 6px", fontSize: "20px", fontWeight: 600, color: T.ink }}>{current.label}</h2>
           <p style={{ margin: "0 0 18px", fontSize: "13.5px", color: T.muted }}>{current.description}</p>
           {renderStep()}
         </div>
@@ -211,7 +222,7 @@ export default function FundingRequestWizard({
             fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: "6px",
             opacity: saving ? 0.6 : 1,
           }}>
-            {isLast ? "See matching opportunities" : "Continue"} <ChevronRight size={14} />
+            {isLast ? "See matching funders" : "Continue"} <ChevronRight size={14} />
           </button>
         </div>
 

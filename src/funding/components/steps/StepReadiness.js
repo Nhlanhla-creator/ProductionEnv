@@ -3,11 +3,11 @@
 import PrefillRow from "../PrefillRow"
 
 const T = {
-  ink: "#2d201c", body: "#3b2b26", muted: "#6b5b55",
-  line: "#ded8d4", lineSoft: "#e9e3df", lineStrong: "#b0a29b",
-  bg: "#ffffff", panel: "#faf8f7", raised: "#f2eeec",
-  accent: "#5D4037", accentSoft: "#8D6E63", accentTint: "#EFEBE9",
-  amber: "#92400e", amberBg: "#fffbeb",
+  ink: "#1C1C1C", body: "#424242", muted: "#6B6B6B",
+  line: "#E4E4E4", lineSoft: "#ECEAE5", lineStrong: "#BCAE9C",
+  bg: "#ffffff", panel: "#F6F5F2", raised: "#F2F0E6",
+  accent: "#372C27", accentSoft: "#754A2D", accentTint: "#F2F0E6",
+  amber: "#8A5300", amberBg: "#FFF1DC",
 }
 
 const inputS = {
@@ -92,8 +92,8 @@ export default function StepReadiness({ request, profile, vault, updateField }) 
                 </div>
                 <span style={{
                   padding: "2px 10px", borderRadius: "999px", fontSize: "11px", fontWeight: 700,
-                  background: v.status === "verified" ? "#f0fdf4" : "#fffbeb",
-                  color: v.status === "verified" ? "#166534" : "#92400e",
+                  background: v.status === "verified" ? "#E6F3EC" : "#FFF1DC",
+                  color: v.status === "verified" ? "#2E7D5B" : "#8A5300",
                 }}>
                   {v.status || "uploaded"}
                 </span>

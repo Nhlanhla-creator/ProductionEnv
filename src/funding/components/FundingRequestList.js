@@ -5,11 +5,11 @@ import { Plus, FileText, Clock, ChevronRight, Loader2 } from "lucide-react"
 import { listMyRequests } from "../services/fundingRequestService"
 
 const T = {
-  ink: "#2d201c", body: "#3b2b26", muted: "#6b5b55",
-  line: "#ded8d4", lineSoft: "#e9e3df", lineStrong: "#b0a29b",
-  bg: "#ffffff", panel: "#faf8f7", raised: "#f2eeec",
-  accent: "#5D4037", accentSoft: "#8D6E63", accentTint: "#EFEBE9",
-  green: "#166534", greenBg: "#f0fdf4",
+  ink: "#1C1C1C", body: "#424242", muted: "#6B6B6B",
+  line: "#E4E4E4", lineSoft: "#ECEAE5", lineStrong: "#BCAE9C",
+  bg: "#ffffff", panel: "#F6F5F2", raised: "#F2F0E6",
+  accent: "#372C27", accentSoft: "#754A2D", accentTint: "#F2F0E6",
+  green: "#2E7D5B", greenBg: "#E6F3EC",
 }
 
 const STATUS_LABEL = {
@@ -21,7 +21,7 @@ const STATUS_LABEL = {
 }
 
 const STATUS_STYLE = {
-  draft:     { bg: "#fef3c7", fg: "#92400e" },
+  draft:     { bg: "#fef3c7", fg: "#8A5300" },
   ready:     { bg: "#dbeafe", fg: "#1e40af" },
   matched:   { bg: "#ede9fe", fg: "#6d28d9" },
   submitted: { bg: T.greenBg, fg: T.green },
