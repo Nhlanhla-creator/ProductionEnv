@@ -8,7 +8,8 @@
  */
 import React from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { INK, STATUS, TYPE, RADIUS, ui } from "../../design/kit"
+import { BRAND, INK, STATUS, TYPE, RADIUS, ACCENTS, ui } from "../../design/kit"
+import { FileText, Handshake, Gauge, Send } from "lucide-react"
 import SmartTable from "../../components/smartTable/SmartTable"
 import { getInstrumentLabel } from "../models/instruments"
 import { useFundingData } from "./fundingData"
@@ -44,14 +45,37 @@ export function FundingRequestsList() {
   ]
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-        <p style={{ margin: 0, color: INK.body, maxWidth: 620 }}>Tell us what you need once. We match it to funders, and you see how each funder is likely to weigh your business.</p>
-        <button type="button" onClick={() => navigate("/requests/funding/new")} style={ui.primary}>New funding request</button>
-      </div>
+      <HowItWorks onStart={() => navigate("/requests/funding/new")} />
       <SmartTable id="requests.funding" caption="Your funding requests" columns={columns} rows={data.requests || []} rowKey="requestId" loading={data.loading}
         defaultSort={[{ key: "updated", dir: "desc" }]} exportName="My funding requests" search={{ placeholder: "Search requests" }}
         empty={<div style={{ display: "grid", gap: 10, justifyItems: "center" }}><strong style={{ color: INK.ink }}>No funding requests yet</strong><span style={{ color: INK.muted }}>Start one and we'll match it to funders.</span><button type="button" onClick={() => navigate("/requests/funding/new")} style={ui.primary}>New funding request</button></div>} />
     </div>
+  )
+}
+
+/** Four steps as a picture strip: ask once, get matched, see how each funder weighs you, apply. */
+const STEPS_ART = [
+  { Icon: FileText, title: "Ask once", line: "What you need, in four short steps", c: ACCENTS.teal },
+  { Icon: Handshake, title: "Get matched", line: "Funders whose mandate fits", c: ACCENTS.violet },
+  { Icon: Gauge, title: "See your score", line: "As each funder weighs you", c: ACCENTS.copper },
+  { Icon: Send, title: "Apply", line: "Your evidence goes with it", c: STATUS.good },
+]
+function HowItWorks({ onStart }) {
+  return (
+    <section aria-label="How funding requests work" style={{ background: BRAND.birch, borderRadius: RADIUS.card, padding: 18, display: "grid", gap: 14, color: "#FFFFFF" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+        <strong style={{ fontSize: 18, fontWeight: 600 }}>Raise funding without repeating yourself</strong>
+        <button type="button" onClick={onStart} style={{ ...ui.primary, background: "#F2C9A6", borderColor: "#F2C9A6", color: BRAND.birch }}>New funding request</button>
+      </div>
+      <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))", gap: 10 }}>
+        {STEPS_ART.map(({ Icon, title, line, c }, i) => (
+          <li key={title} style={{ display: "flex", gap: 10, alignItems: "center", background: "rgba(255,255,255,0.07)", borderRadius: 10, padding: 10 }}>
+            <span aria-hidden="true" style={{ width: 38, height: 38, borderRadius: 10, background: c, display: "grid", placeItems: "center", flexShrink: 0 }}><Icon size={19} color="#FFFFFF" /></span>
+            <span style={{ display: "grid" }}><strong style={{ fontSize: 14 }}>{i + 1}. {title}</strong><span style={{ fontSize: 12.5, opacity: 0.8 }}>{line}</span></span>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 

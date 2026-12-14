@@ -37,6 +37,24 @@ export function checkFunderWeights(weights = {}) {
 }
 
 /**
+ * Funder weights come from one record: the funder's own profile in the funder dashboard
+ * (MyuniversalProfiles/{funderId}, formData.investmentRequirements.weights), decided 14 Dec 2026.
+ * That record uses the BIG Score's evaluation keys (fundability for Capital appeal). Any pillar may be 0%,
+ * and the five must add up to 100%. Returns null when the funder hasn't set valid weights, in which case
+ * the funder sees the business with BIG's own weights.
+ */
+export function funderWeightsFromProfile(investmentRequirements) {
+  const w = investmentRequirements?.weights
+  if (!w || typeof w !== "object") return null
+  const out = {
+    compliance: Number(w.compliance), legitimacy: Number(w.legitimacy),
+    governanceLeadership: Number(w.governanceLeadership ?? w.leadership),
+    operational: Number(w.operational), capitalAppeal: Number(w.capitalAppeal ?? w.fundability),
+  }
+  return checkFunderWeights(out).length ? null : out
+}
+
+/**
  * @param scores        pillar scores 0 to 100 from the BIG Score (methodology keys)
  * @param stage         the company's assessed stage ("startup", "growth", ...)
  * @param funderWeights the funder's weights in percent, same keys, totalling 100

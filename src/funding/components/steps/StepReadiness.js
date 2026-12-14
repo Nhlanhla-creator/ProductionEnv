@@ -46,7 +46,7 @@ export default function StepReadiness({ request, profile, vault, updateField }) 
         <div style={{ fontSize: "11.5px", fontWeight: 700, color: T.muted, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: "8px" }}>
           Available from your profile
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginBottom: "10px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "8px", marginBottom: "10px" }}>
           <PrefillRow
             label="Revenue (current year)"
             fieldPath="financialOverview.incomeTurnoverCurrent"

@@ -94,7 +94,7 @@ export default function StepRoute({ request, updateField }) {
       </div>
 
       {uncertainty === ROUTE_UNCERTAINTY.SURE && (
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "16px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "14px", marginBottom: "16px" }}>
           <div>
             <label style={labelS}>Category *</label>
             <select

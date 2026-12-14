@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Save, ChevronLeft, ChevronRight, Check, Loader2, AlertTriangle } from "lucide-react"
+import { Save, ChevronLeft, ChevronRight, Check, Loader2, AlertTriangle, Target, Landmark, FolderCheck, ClipboardCheck } from "lucide-react"
 
 import useFundingRequest from "../hooks/useFundingRequest"
 import { PAGES } from "../models/fundingRequest"
@@ -63,6 +63,7 @@ export default function FundingRequestWizard({
   const currentIndex = Math.min(request.currentStep ?? 0, PAGES.length - 1)
   const current = PAGES[currentIndex]
   const isLast = currentIndex === PAGES.length - 1
+  const PAGE_ICON = { need: Target, route: Landmark, evidence: FolderCheck, review: ClipboardCheck }
   const pageDone = (p) => p.parts.every((k) => request.completedSteps?.[k])
 
   const goNext = () => {
@@ -162,15 +163,14 @@ export default function FundingRequestWizard({
                 fontFamily: "inherit", textAlign: "left",
                 display: "flex", flexDirection: "column", gap: "2px",
               }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                  <span style={{
-                    width: 18, height: 18, borderRadius: "50%",
+                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                  <span aria-hidden="true" style={{
+                    width: 30, height: 30, borderRadius: 9, flexShrink: 0,
                     display: "inline-flex", alignItems: "center", justifyContent: "center",
-                    background: active ? "#fff" : done ? T.green : T.raised,
+                    background: active ? "#F2C9A6" : done ? T.green : T.raised,
                     color: active ? T.accent : done ? "#fff" : T.muted,
-                    fontSize: 10, fontWeight: 700,
-                  }}>{done ? <Check size={10} /> : i + 1}</span>
-                  <span style={{ fontSize: "12.5px", fontWeight: 600 }}>{s.label}</span>
+                  }}>{done ? <Check size={15} /> : (() => { const I = PAGE_ICON[s.key]; return <I size={15} /> })()}</span>
+                  <span style={{ display: "grid" }}><span style={{ fontSize: 11, opacity: 0.7 }}>Step {i + 1}</span><span style={{ fontSize: "13px", fontWeight: 600 }}>{s.label}</span></span>
                 </div>
               </button>
             )

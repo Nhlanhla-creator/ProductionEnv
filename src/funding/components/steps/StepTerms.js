@@ -43,7 +43,7 @@ export default function StepTerms({ request, updateField }) {
         </div>
       )}
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "14px", marginBottom: "14px" }}>
         <div>
           <label style={labelS}>Tenor (months)</label>
           <input type="number" value={answers.tenorMonths ?? ""} onChange={(e) => setAnswer("tenorMonths", e.target.value)} style={inputS} placeholder="e.g. 12" />
@@ -54,7 +54,7 @@ export default function StepTerms({ request, updateField }) {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "14px", marginBottom: "14px" }}>
         <div>
           <label style={labelS}>Rate / structure expectations</label>
           <input value={answers.rateStructure || ""} onChange={(e) => setAnswer("rateStructure", e.target.value)} style={inputS} placeholder="e.g. Prime + 2%, fixed monthly" />
