@@ -2,7 +2,8 @@
 
 /* My activity (BIG Score brief, section 10). The old Application Tracker on the BIG Score page showed
    "Not Applied" in red, as if not asking for an intern were a credibility problem. It now lives with the
-   requests as a neutral summary, with statuses that fit each kind of request. */
+   requests as a neutral summary, with statuses that fit each kind of request.
+   Funding is not in this strip: it lives under My Opportunities (Platform QA brief v2, 3.4, 14 Dec 2026). */
 
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
@@ -39,10 +40,9 @@ export default function MyActivity({ current }) {
         const drafts = list.length - matching
         if (list.length) products = { word: [matching && `${matching} matching`, drafts && `${drafts} draft${drafts > 1 ? "s" : ""}`].filter(Boolean).join(", "), tone: matching ? K.info : K.copper }
       } catch { /* keep the default */ }
-      const [funding, advisors, interns] = await Promise.all([read("universalProfiles"), read("advisoryApplications"), read("internApplications")])
+      const [advisors, interns] = await Promise.all([read("advisoryApplications"), read("internApplications")])
       if (!live) return
       setRows([
-        { id: "funding", label: "Funding and support", to: "/opportunities/funding", ...statusOf(funding?.applicationSubmitted || funding?.completedSections?.declarationCommitment ? funding : null, ["declarationCommitment"]) },
         { id: "products", label: "Products and services", to: "/requests/products-services", ...products },
         { id: "advisors", label: "Advisors and board members", to: "/requests/advisors", ...statusOf(advisors, ["advisoryNeedsAssessment", "documentUploads"]) },
         { id: "interns", label: "Interns", to: "/requests/interns", ...statusOf(interns, ["jobOverview", "internshipRequest", "matchingAgreement"]) },

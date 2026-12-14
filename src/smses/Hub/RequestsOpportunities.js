@@ -2,7 +2,8 @@
  * My Requests and My Opportunities.
  *
  * My Requests: what the business is looking for (products and services, advisors and board members, interns).
- * My Opportunities: what the business applies or bids for (customers, tenders, funding, support programmes).
+ * My Opportunities: what the ecosystem offers the business, matched to it (BIG Marketplace Requests, tenders,
+ * funding, support programmes, BIG Ventures and events).
  *
  * Each request or opportunity type is one page. Its match list is a tab on that page rather than a separate
  * menu item. The tab is kept in the URL as ?tab=, alongside any other query (for example ?applicationId=), so
@@ -136,10 +137,10 @@ export function RequestInterns() {
 export function OpportunityCustomers() {
   return (
     <TabbedPage
-      title="Find your next customers."
-      intro="Businesses on BIG Marketplace whose requests match what you offer."
+      title="BIG Marketplace Requests"
+      intro="Discover businesses looking for the products and services your company offers."
       hero="customers"
-      tabs={[{ id: "matches", label: "Customer matches", render: () => <CustomerMatchesPage /> }]}
+      tabs={[{ id: "matches", label: "Matched requests", render: () => <CustomerMatchesPage /> }]}
     />
   )
 }

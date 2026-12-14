@@ -2117,7 +2117,7 @@ const CustomerTabbedTables = ({ successfulDeals = [], stageFilter }) => {
   }, [])
 
   const TABS = [
-    { id: "customer-matches", label: "Customer Matches", icon: Users, count: matchesCount },
+    { id: "customer-matches", label: "Matched requests", icon: Users, count: matchesCount },
     { id: "successful-deals", label: "Successful Deals", icon: Trophy, count: dealsCount },
   ]
 
