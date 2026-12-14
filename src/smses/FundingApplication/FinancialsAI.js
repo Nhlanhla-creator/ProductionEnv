@@ -1,12 +1,11 @@
+import { cachedCallable } from "../../ai/aiCache";
 // FinancialsGPT.jsx — comprehensive financial health analysis via Gemini
 "use client"
 import React, { useState, useEffect, useRef } from 'react';
 import mammoth from 'mammoth';
 import { db, auth } from '../../firebaseConfig';
 import { doc, getDoc, setDoc } from "firebase/firestore";
-import { getFunctions, httpsCallable } from 'firebase/functions';
 
-const functions = getFunctions();
 
 // ─────────────────────────────────────────────────────────────────────────
 // Shared extraction pipeline (mirrors AiBusinessPlan.jsx / BPAI)
@@ -21,7 +20,7 @@ const extractWithGoogleAI = async (file, documentType = "Financial Document") =>
       reader.onerror = () => reject(new Error("Failed to read file"));
     });
 
-    const extractText = httpsCallable(functions, 'extractDocumentText');
+    const extractText = ((payload) => cachedCallable("extractDocumentText", payload));
     const result = await extractText({
       base64Data,
       mimeType: file.type,
@@ -222,7 +221,7 @@ const extractTextFromFile = async (file) => {
 
 const analyzeFinancialHealthWithGemini = async (extractedTexts, fileInfo, profileData, profileFields, stageLabel) => {
   try {
-    const analyzeFinancials = httpsCallable(functions, 'analyzeFinancialHealth');
+    const analyzeFinancials = ((payload) => cachedCallable("analyzeFinancialHealth", payload));
     const result = await analyzeFinancials({
       extractedTexts,
       fileInfo,

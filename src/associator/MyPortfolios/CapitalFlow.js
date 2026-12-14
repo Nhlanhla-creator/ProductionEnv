@@ -1,3 +1,4 @@
+import { cachedCallable } from "../../ai/aiCache";
 // src/associator/MyPortfolios/CapitalFlow.js
 import React, { useState, useEffect } from "react";
 import { Bar, Doughnut } from "react-chartjs-2";
@@ -5,7 +6,6 @@ import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, ArcElement, T
 import { db, auth } from "../../firebaseConfig";
 import { collection, query, where, getDocs, getDoc, doc, setDoc, addDoc, serverTimestamp, orderBy, limit } from "firebase/firestore";
 import { useAssociationAnalytics } from "../../context/AssociationAnalyticsContext";
-import { getFunctions, httpsCallable } from "firebase/functions";
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend, ChartDataLabels);
@@ -772,8 +772,7 @@ const CapitalDeployment = ({ analyticsData, entitiesData }) => {
     setAiError(null);
     setSaveSuccess(false);
     try {
-      const functions = getFunctions();
-      const generateCapitalDeploymentAnalysis = httpsCallable(functions, "generateCapitalDeploymentAnalysis");
+      const generateCapitalDeploymentAnalysis = ((payload) => cachedCallable("generateCapitalDeploymentAnalysis", payload));
 
       const result = await generateCapitalDeploymentAnalysis({
         deploymentData: {
@@ -1120,8 +1119,7 @@ const MarketStructure = ({ analyticsData, entitiesData }) => {
     setAiError(null);
     setSaveSuccess(false);
     try {
-      const functions = getFunctions();
-      const generateMarketStructureAnalysis = httpsCallable(functions, "generateMarketStructureAnalysis");
+      const generateMarketStructureAnalysis = ((payload) => cachedCallable("generateMarketStructureAnalysis", payload));
 
       const result = await generateMarketStructureAnalysis({
         marketData: {
@@ -1359,8 +1357,7 @@ const DealStructure = ({ analyticsData, entitiesData }) => {
     setAiError(null);
     setSaveSuccess(false);
     try {
-      const functions = getFunctions();
-      const generateDealStructureAnalysis = httpsCallable(functions, "generateDealStructureAnalysis");
+      const generateDealStructureAnalysis = ((payload) => cachedCallable("generateDealStructureAnalysis", payload));
 
       const result = await generateDealStructureAnalysis({
         dealData: {

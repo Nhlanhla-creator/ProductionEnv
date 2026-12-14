@@ -9,7 +9,6 @@ import { InternSummaryReportCard } from "./BigInternReportSummary"
 import { GraduationCap, Users, RefreshCw } from "lucide-react"
 import { db, auth } from "../../firebaseConfig"
 import { doc, onSnapshot } from "firebase/firestore"
-import { API_KEYS } from "../../API"
 
 export default function InternDashboard() {
   const [academicScore, setAcademicScore] = useState(0)
@@ -20,7 +19,8 @@ export default function InternDashboard() {
   const [loading, setLoading] = useState(true)
   const [profileData, setProfileData] = useState(null)
   const [triggerRefresh, setTriggerRefresh] = useState(false)
-  const apiKey = API_KEYS.OPENAI
+  // AI runs in Cloud Functions; no key is ever needed in the browser. This only switches the AI cards on.
+  const apiKey = "server"
 
   // Calculate BIG Intern Score whenever component scores change
   useEffect(() => {

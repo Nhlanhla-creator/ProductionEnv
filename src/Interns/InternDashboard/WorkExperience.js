@@ -1,3 +1,4 @@
+import { cachedCallable } from "../../ai/aiCache";
 "use client"
 
 import { useState, useEffect } from "react"
@@ -5,7 +6,6 @@ import { ChevronDown, CheckCircle, TrendingUp, AlertCircle, Briefcase, RefreshCw
 import { db, auth } from "../../firebaseConfig"
 import { doc, onSnapshot, updateDoc, setDoc, getDoc } from "firebase/firestore"
 import { API_KEYS } from "../../API"
-import { getFunctions, httpsCallable } from "firebase/functions";
 
 export function WorkExperience({ profileData, onScoreUpdate ,apiKey}) {
   const [showModal, setShowModal] = useState(false)
@@ -252,8 +252,7 @@ ${evaluationData}`
   }
 
  const sendMessageToChatGPT = async (message /* no apiKey on client */) => {
-  const functions = getFunctions(); // pass region if you deployed elsewhere
-  const run = httpsCallable(functions, "evaluateWorkExperience");
+  const run = ((payload) => cachedCallable("evaluateWorkExperience", payload));
   const resp = await run({ prompt: message });
   const content = resp?.data?.content;
   if (!content) throw new Error("Empty response from evaluateWorkExperience.");

@@ -1,3 +1,4 @@
+import { cachedCallable } from "../../ai/aiCache";
 "use client"
 
 import { useState, useEffect, useRef } from "react"
@@ -5,12 +6,10 @@ import { doc, getDoc, setDoc, serverTimestamp, collection, query, where, getDocs
 import { auth, db } from "../../firebaseConfig"
 import { onAuthStateChanged, getAuth } from "firebase/auth"
 import { X, ChevronRight, Info, FileText, TrendingUp, Download, Star, AlertCircle, CheckCircle } from "lucide-react"
-import { getFunctions, httpsCallable } from "firebase/functions";
 
 const sendMessageToChatGPT = async (message /*, apiKey not needed */) => {
   try {
-    const functions = getFunctions(); // pass region if needed: getFunctions(undefined, "us-central1")
-    const run = httpsCallable(functions, "generateInternInsights");
+    const run = ((payload) => cachedCallable("generateInternInsights", payload));
     const resp = await run({ prompt: message });
     const content = resp?.data?.content;
     if (!content) throw new Error("Empty response from intern insights function.");

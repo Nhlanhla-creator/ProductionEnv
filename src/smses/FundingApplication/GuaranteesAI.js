@@ -1,3 +1,4 @@
+import { cachedCallable } from "../../ai/aiCache";
 "use client"
 // GuaranteesAI.js
 //
@@ -38,10 +39,8 @@ import { createPortal } from "react-dom";
 import mammoth from "mammoth";
 import { db, auth } from "../../firebaseConfig";
 import { collection, query, where, getDocs, addDoc, setDoc } from "firebase/firestore";
-import { getFunctions, httpsCallable } from "firebase/functions";
 import { fetchUserProfile } from "./PitchdeckAi";
 
-const functions = getFunctions();
 
 // ---------------------------------------------------------------------------
 // Document extraction pipeline — unchanged from AiBusinessPlan.js, plus the
@@ -114,7 +113,7 @@ const extractWithGoogleAI = async (file, documentType = "Guarantee / Security Do
       reader.onerror = () => reject(new Error("Failed to read file"))
     })
 
-    const extractText = httpsCallable(functions, 'extractDocumentText');
+    const extractText = ((payload) => cachedCallable("extractDocumentText", payload));
 
     const result = await extractText({
       base64Data,
@@ -906,7 +905,7 @@ const GuaranteesAI = forwardRef(function GuaranteesAI(
           : `Updating your score for ${newOrChanged} new/changed item(s)...`
       );
 
-      const analyzeFn = httpsCallable(functions, "analyzeSecurityInstruments");
+      const analyzeFn = ((payload) => cachedCallable("analyzeSecurityInstruments", payload));
       const { data } = await analyzeFn({
         items: payload,
         profileData,

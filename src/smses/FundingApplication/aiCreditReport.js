@@ -1,20 +1,19 @@
+import { cachedCallable } from "../../ai/aiCache";
 "use client"
 import React, { useState, useEffect,useRef} from "react"
 import mammoth from "mammoth"
 import { collection, query, where, getDocs, addDoc, setDoc } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
 import { GoogleGenAI } from "@google/genai"
-import { getFunctions, httpsCallable } from 'firebase/functions';
 
 // ✅ Initialize Firebase Functions
-const functions = getFunctions();
 
 
 const analyzeWithGeminiAI = async (extractedTexts, fileInfo) => {
   try {
     console.log("🔄 Calling Firebase Function for credit analysis...");
     
-    const analyzeCreditReport = httpsCallable(functions, 'analyzeCreditReport');
+    const analyzeCreditReport = ((payload) => cachedCallable("analyzeCreditReport", payload));
     
     const result = await analyzeCreditReport({
       extractedTexts,
@@ -80,7 +79,7 @@ const extractWithGoogleAI = async (file, documentType = "Credit Report") => {
     })
 
     // Call Firebase Function for extraction
-    const extractText = httpsCallable(functions, 'extractDocumentText');
+    const extractText = ((payload) => cachedCallable("extractDocumentText", payload));
     
     const result = await extractText({
   base64Data,

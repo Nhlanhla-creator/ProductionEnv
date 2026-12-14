@@ -1,3 +1,4 @@
+import { cachedCallable } from "../../ai/aiCache";
 // LiquidityExits.js - Updated with full AI analysis functionality
 
 import React, { useState, useEffect } from "react";
@@ -6,7 +7,6 @@ import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, ArcElement, T
 import { db, auth } from "../../firebaseConfig";
 import { collection, query, where, getDocs, getDoc, doc, setDoc, addDoc, serverTimestamp, orderBy, limit } from "firebase/firestore";
 import { useAssociationAnalytics } from "../../context/AssociationAnalyticsContext";
-import { getFunctions, httpsCallable } from "firebase/functions";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend);
 
@@ -759,9 +759,8 @@ const handleAIAnalysis = async () => {
   setAiError(null);
   setSaveSuccess(false);
   try {
-    const functions = getFunctions();
     // Use the corrected function name
-    const generateLiquidityExitsAnalysis = httpsCallable(functions, "generateLiquidityExitsAnalysis");
+    const generateLiquidityExitsAnalysis = ((payload) => cachedCallable("generateLiquidityExitsAnalysis", payload));
     
     // Prepare the data with proper defaults
     const liquidityDataPayload = {

@@ -1,3 +1,4 @@
+import { cachedCallable } from "../../ai/aiCache";
 "use client"
 
 import { useState, useEffect, useRef, useMemo } from "react"
@@ -18,7 +19,6 @@ import { auth, db } from "../../firebaseConfig"
 import { resolveProfileContext } from "../../utils/profile-context";
 import { X, ChevronRight, Info, Smile, Star, ShieldCheck, ChevronDown, ChevronUp, FileText, TrendingUp, AlertCircle, CheckCircle, Download, Calendar, Bus, ArrowLeft } from 'lucide-react'
 import "./Dashboard.css"
-import { getFunctions, httpsCallable } from "firebase/functions";
 
 import { onAuthStateChanged, getAuth } from "firebase/auth"
 import {
@@ -35,9 +35,8 @@ import { shouldShowTwinCard } from "../../digitalTwin/utils/detectTwinRelevance"
 
 const sendMessageToChatGPT = async (message) => {
   try {
-    const functions = getFunctions();  
-    const call = httpsCallable(functions, "generateSummaryText");
-    const resp = await call({ prompt: message });
+    // Same prompt (same scores and evidence) → reuse the earlier summary.
+    const resp = await cachedCallable("generateSummaryText", { prompt: message });
     const content = resp?.data?.content;
     if (!content) throw new Error("Empty response from summary function.");
     return content;

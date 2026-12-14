@@ -1,3 +1,4 @@
+import { cachedCallable } from "../../ai/aiCache";
 /**
  * extractionPipeline.js
  * 
@@ -28,9 +29,7 @@
  */
 
 import mammoth from "mammoth";
-import { getFunctions, httpsCallable } from "firebase/functions";
 
-const functions = getFunctions();
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SUPPORT MATRIX  (single source of truth)
@@ -388,7 +387,7 @@ const extractWithGoogleAI = async (file, documentType = "Security Document") => 
     reader.onerror = () => reject(new Error("Failed to read file for upload"));
   });
 
-  const extractText = httpsCallable(functions, "extractDocumentText");
+  const extractText = ((payload) => cachedCallable("extractDocumentText", payload));
   const result = await extractText({ base64Data, mimeType, fileName: file.name, documentType });
 
   if (!result.data.success) {
