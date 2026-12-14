@@ -1,3 +1,4 @@
+import { TERMS_PUBLISHED } from "./legal"
 /* ════════════════════════════════════════════════════════════════════════════
    Profile completion (Universal Profile upgrade, 14 Dec 2026)
 
@@ -94,7 +95,7 @@ const CHECKS = {
   declarationConsent: [
     ["Declaration of accuracy", (d) => d.accuracy === true],
     ["Data processing consent", (d) => d.dataProcessing === true],
-    ["Terms and conditions", (d) => d.termsConditions === true],
+    ["Terms and conditions", (d) => (TERMS_PUBLISHED ? d.termsConditions === true : null)],
   ],
 }
 

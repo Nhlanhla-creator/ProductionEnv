@@ -11,6 +11,7 @@ import Workspace from "./Workspace"
 import { sectionCompletion, sectionStatus, vaultDocuments } from "./profileCompletion"
 import { VaultContext } from "./file-upload"
 import { monthFromText } from "./fyEnd"
+import { termsOk } from "./legal"
 import EntityOverview from "./entity-overview"
 import BrandAssets from "./brand-assets"
 import OwnershipManagement from "./ownership-management"
@@ -100,7 +101,7 @@ const sectionValidations = {
   governance: () => true,
   productsServices: () => true,
   documents: () => true,
-  declarationConsent: (data) => Boolean(data?.accuracy && data?.dataProcessing && data?.termsConditions),
+  declarationConsent: (data) => Boolean(data?.accuracy && data?.dataProcessing && termsOk(data)),
 }
 
 const validateAllSections = (
@@ -801,7 +802,7 @@ export default function UniversalProfile() {
             }
             return merged
           })
-          const isComplete = data?.declarationConsent?.accuracy && data?.declarationConsent?.dataProcessing && data?.declarationConsent?.termsConditions
+          const isComplete = data?.declarationConsent?.accuracy && data?.declarationConsent?.dataProcessing && termsOk(data?.declarationConsent)
           if (isComplete && !isEditing) { setProfileSubmitted(true); setShowSummary(true) }
         } else {
           if (isCompanyMember) setError("Company profile not found. Please contact the company owner.")
@@ -1046,7 +1047,7 @@ export default function UniversalProfile() {
                     : <button type="button" onClick={navigateToNextSection} className="btn btn-primary">Next <ChevronRight size={16} /></button>
                 ) : sectionEditable ? (
                   <button type="button" onClick={handleSubmitProfile}
-                    disabled={!formData.declarationConsent?.accuracy || !formData.declarationConsent?.dataProcessing || !formData.declarationConsent?.termsConditions || (isNGO && !formData.declarationConsent?.authorisedSubmitter)}
+                    disabled={!formData.declarationConsent?.accuracy || !formData.declarationConsent?.dataProcessing || !termsOk(formData.declarationConsent) || (isNGO && !formData.declarationConsent?.authorisedSubmitter)}
                     className="btn btn-primary">Submit profile</button>
                 ) : null}
               </div>

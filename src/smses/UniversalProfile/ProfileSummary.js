@@ -6,6 +6,7 @@ import {
   AlertTriangle, Phone, MapPin, Layers, Briefcase, Star, Image as ImageIcon,
 } from "lucide-react"
 import { formatYearEnd } from "./fyEnd"
+import { TERMS_PUBLISHED } from "./legal"
 
 // Money for display: blanks read "Not provided", never R0; "R 1,200" and 1200 both read R 1,200.
 const money = (v) => {
@@ -999,7 +1000,7 @@ const ProfileSummary = ({
                       <div style={fieldCardStyle}><span style={fieldLabelStyle}>Authority to Submit Profile</span><span style={fieldValueStyle}>{data?.declarationConsent?.authorisedSubmitter ? "✅ Confirmed" : "❌ Not confirmed"}</span></div>
                     )}
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>{isNGO ? "Organisation Data Processing" : "Consent for Data Processing"}</span><span style={fieldValueStyle}>{data?.declarationConsent?.dataProcessing ? "✅ Confirmed" : "❌ Not confirmed"}</span></div>
-                    <div style={fieldCardStyle}><span style={fieldLabelStyle}>Terms and Conditions</span><span style={fieldValueStyle}>{data?.declarationConsent?.termsConditions ? "Accepted" : "Not accepted"}</span></div>
+                    {TERMS_PUBLISHED && <div style={fieldCardStyle}><span style={fieldLabelStyle}>Terms and Conditions</span><span style={fieldValueStyle}>{data?.declarationConsent?.termsConditions ? "Accepted" : "Not accepted"}</span></div>}
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>{isNGO ? "Marketplace Directory Listing" : "Opt-in for Promotional Visibility"}</span><span style={fieldValueStyle}>{(data?.declarationConsent?.promotionalVisibility ?? data?.declarationConsent?.termsConditions) ? "Yes" : "No"}</span></div>
                   </div>
 

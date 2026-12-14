@@ -7,8 +7,8 @@ import "./UniversalProfile.css"
 import { checkIsNGO } from "./ngoTaxonomy"
 import ReviewPanel from "./ReviewPanel"
 
-// BIG's terms. The page must be published before this goes live (open item for legal).
-export const TERMS_URL = "/terms-and-conditions"
+import { TERMS_URL, TERMS_PUBLISHED } from "./legal"
+export { TERMS_URL }
 
 export default function DeclarationConsent({
   data = {},
@@ -154,8 +154,9 @@ export default function DeclarationConsent({
           </div>
         )}
 
-        {/* Terms and conditions: a real acceptance, separate from promotional visibility (14 Dec 2026). */}
-        <div className="bg-brown-50 p-6 rounded-lg mb-8">
+        {/* Terms and conditions: a real acceptance, separate from promotional visibility (14 Dec 2026).
+            Hidden until the terms page is published (legal.js). */}
+        {TERMS_PUBLISHED && <div className="bg-brown-50 p-6 rounded-lg mb-8">
           <h3 className="text-lg font-semibold text-brown-700 mb-4">Terms and Conditions</h3>
           <p className="text-brown-700 mb-4">
             Read BIG Marketplace's{" "}
@@ -173,7 +174,7 @@ export default function DeclarationConsent({
             />
             <span className="ml-2 text-brown-700">I have read and accept the Terms and Conditions <span className="up-req" aria-hidden="true">*</span></span>
           </label>
-        </div>
+        </div>}
 
         <div className="bg-brown-50 p-6 rounded-lg mb-8">
           <h3 className="text-lg font-semibold text-brown-700 mb-4">
