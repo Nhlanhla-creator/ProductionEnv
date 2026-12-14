@@ -578,7 +578,8 @@ export const associatorMenuItems = [
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const smeMenuItems = [
-  { id: "home", label: "Home", icon: <Home size={18} />, route: "/" },
+  // My Website: opens the company website from the Universal Profile (Website Integration v2). The id stays "home" so saved permissions still apply.
+  { id: "home", label: "My Website", icon: <Globe size={18} />, route: "/my-website" },
   {
     id: "profile",
     label: "My Profile",

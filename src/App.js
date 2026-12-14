@@ -32,6 +32,7 @@ import OpportunityConsole from "./opportunities/AdminConsole"
 import VenturesAdmin from "./ventures/VenturesAdmin";
 import IdeasAdmin from "./ventures/IdeasAdmin";
 import MarketingStudio from "./growthTools/MarketingStudio";
+import MyWebsite from "./website/MyWebsite";
 import MarketPulse from "./growthTools/MarketPulse";
 import { IdeasLanding, IdeaWizard, IdeaTeaser, MyIdeas, OpportunitiesPublic } from "./ventures/IdeasPages";
 // Add these after the Solutions imports (around line 40-50)
@@ -1231,6 +1232,7 @@ function App() {
         <Route path="/growth/shop" element={withProtection(ShopToolsPage, {}, renderSMERoute)} />
         <Route path="/growth/improve-big-score" element={withProtection(ShopToolsPage, {}, renderSMERoute)} />
         <Route path="/growth/marketing-studio" element={withProtection(MarketingStudio, {}, renderSMERoute)} />
+        <Route path="/my-website" element={withProtection(MyWebsite, {}, renderSMERoute)} />
         <Route path="/growth/market-pulse" element={withProtection(MarketPulse, {}, renderSMERoute)} />
 
         {/* Growth Suite Routes */}
