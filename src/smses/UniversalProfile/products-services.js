@@ -110,6 +110,8 @@ const detailsStyle = { border: '1px solid #e4d5c2', borderRadius: 6, backgroundC
 const summaryStyle = { cursor: 'pointer', color: '#5c3a1e', fontWeight: 600, fontSize: 13 }
 const fieldGrid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '12px 16px' }
 const tableInputStyle = { ...inputStyle, padding: '8px 10px', fontSize: 12 }
+// Offerings show as a grid of cards; an open card takes the full row (14 Dec 2026).
+const offeringGrid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 400px), 1fr))', gap: '0 14px', alignItems: 'start' }
 
 function ChoiceWithOther({ label, options, value = '', onChange, style = inputStyle }) {
   const [editingOther, setEditingOther] = useState(false)
@@ -570,6 +572,7 @@ function CompletionChecklist({ offering }) {
 // to end by the selected taxonomy leaf (Section 6, "trigger engine").
 // ---------------------------------------------------------------------------
 function OfferingCard({ offering, index, total, onUpdate, onRemove, onDuplicate, onMoveUp, onMoveDown, onSetPrimary, onToggleCollapse, duplicateWarning }) {
+  const [tab, setTab] = useState('overview')
   const leaf = offering.taxonomyLeafId ? getLeafById(offering.taxonomyLeafId) : null
   const depth = leaf ? leaf.depthLevel : 0
   const patternKey = leaf ? leaf.deliveryPattern : 'generic_onsite_virtual_hybrid'
@@ -594,13 +597,13 @@ function OfferingCard({ offering, index, total, onUpdate, onRemove, onDuplicate,
   if (offering.industries.length === 0) missing.push('at least one industry')
 
   return (
-    <div style={{ border: '1px solid #d6c4a8', borderRadius: '8px', marginBottom: '14px', backgroundColor: 'white', overflow: 'hidden' }}>
+    <div style={{ border: '1px solid #E4E4E4', borderRadius: '12px', marginBottom: '14px', backgroundColor: 'white', overflow: 'hidden', gridColumn: offering.collapsed ? 'auto' : '1 / -1', minWidth: 0 }}>
       {/* Card header */}
       <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px',
-        padding: '12px 16px', backgroundColor: '#fdf6ed', cursor: 'pointer'
+        display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px 12px',
+        padding: '12px 16px', backgroundColor: '#FBFAF8', cursor: 'pointer'
       }} onClick={() => onToggleCollapse()}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: '1 1 220px' }}>
           <span style={{
             padding: '3px 10px', borderRadius: '4px', fontSize: '10px', fontWeight: '700', whiteSpace: 'nowrap',
             backgroundColor: offering.offeringType === 'Product' ? '#e0e7ff' : '#fce7f3',
@@ -649,6 +652,16 @@ function OfferingCard({ offering, index, total, onUpdate, onRemove, onDuplicate,
       {!offering.collapsed && (
         <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
 
+          {/* Tabbed editor (Universal Profile upgrade, 14 Dec 2026). Every field is kept; only grouped. */}
+          <div role="tablist" aria-label="Offering details" style={{ display: 'flex', gap: 4, borderBottom: '1px solid #E4E4E4', overflowX: 'auto' }}>
+            {[['overview', 'Overview'], ['delivery', 'Delivery'], ['industries', 'Industries'], ['commercial', 'Commercial']].map(([id, label]) => (
+              <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+                style={{ border: 0, background: 'none', padding: '10px 14px', minHeight: 44, cursor: 'pointer', fontFamily: 'Inter, sans-serif', fontSize: 14, fontWeight: tab === id ? 700 : 500, color: tab === id ? '#754A2D' : '#6B6B6B', borderBottom: `2px solid ${tab === id ? '#754A2D' : 'transparent'}`, marginBottom: -1, whiteSpace: 'nowrap' }}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {tab === 'overview' && (<>
           {/* Completion Checklist */}
           <ExtraDetails title="Completion checklist">
             <CompletionChecklist offering={offering} />
@@ -727,94 +740,91 @@ function OfferingCard({ offering, index, total, onUpdate, onRemove, onDuplicate,
             <p style={{ fontSize: '10px', color: '#a08a6d', margin: '4px 0 0 0', textAlign: 'right' }}>{offering.description.length}/1000 (min 20)</p>
           </FormField>
 
-          <FormField label="Industries served" required>
-            <MultiSelect allowOther options={industryOptions} selected={offering.industries}
-              onChange={(value) => onUpdate({ industries: value })} label="Industries" placeholder="Select industries" />
-          </FormField>
-
+          </>)}
+          {tab === 'delivery' && (<>
           <FormField label={roleFieldLabel} required>
             <MultiSelect allowOther options={roleOptions} selected={offering.deliveryRole}
               onChange={(value) => onUpdate({ deliveryRole: value })} label={roleFieldLabel} placeholder="Select delivery roles" />
           </FormField>
 
-          <ExtraDetails title="Delivery standards, lead times and coverage">
-            <div style={{ display: 'grid', gap: 12 }}>
-              <FormField label="Contract / commercial delivery pattern">
-                <MultiSelect allowOther options={commercialDeliveryPatternOptions} selected={offering.commercialPattern}
-                  onChange={(value) => onUpdate({ commercialPattern: value })} label="Commercial delivery patterns" placeholder="Select patterns" />
-              </FormField>
-
               {/* Delivery Standards — Section 10 */}
-              <div style={{ padding: '12px 14px', backgroundColor: '#fdfaf5', borderRadius: '6px', border: '1px solid #eee0cc' }}>
-                <h5 style={{ fontSize: '11px', fontWeight: '700', color: '#5c3a1e', margin: '0 0 10px 0', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-                  Delivery standards
-                </h5>
+          <div style={{ padding: '12px 14px', backgroundColor: '#fdfaf5', borderRadius: '6px', border: '1px solid #eee0cc' }}>
+            <h5 style={{ fontSize: '11px', fontWeight: '700', color: '#5c3a1e', margin: '0 0 10px 0', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+              Delivery standards
+            </h5>
+            <div style={fieldGrid}>
+              <FormField label={pattern.fieldLabel} required>
+                <ChoiceWithOther label={pattern.fieldLabel} options={pattern.options} value={offering.deliveryStandard}
+                  onChange={(value) => onUpdate({ deliveryStandard: value })} />
+              </FormField>
+              <FormField label="Geographic delivery coverage">
+                <MultiSelect
+                  allowOther
+                  label="Coverage areas"
+                  options={geographicCoverageOptions}
+                  selected={offering.geographicCoverage}
+                  onChange={(v) => onUpdate({ geographicCoverage: v })}
+                  placeholder="Select geographic coverage..."
+                />
+              </FormField>
+            </div>
+
+            <div style={{ marginTop: '12px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '12px', color: '#3d2b1f', marginBottom: '8px' }}>
+                <input type="checkbox" checked={offering.dependsOnScope} onChange={(e) => onUpdate({ dependsOnScope: e.target.checked })}
+                  style={{ width: '16px', height: '16px', accentColor: '#8B4513', cursor: 'pointer' }} />
+                A typical lead-time range can't reasonably be supplied ("Depends on scope")
+              </label>
+
+              {offering.dependsOnScope ? (
+                <textarea
+                  value={offering.scopeExplanation}
+                  onChange={(e) => onUpdate({ scopeExplanation: e.target.value })}
+                  rows={2}
+                  placeholder="Explain what drives lead time for this offering"
+                  style={{ ...inputStyle, resize: 'vertical', fontFamily: 'inherit', fontSize: '12px' }}
+                  {...focusHandlers}
+                />
+              ) : (
                 <div style={fieldGrid}>
-                  <FormField label={pattern.fieldLabel} required>
-                    <ChoiceWithOther label={pattern.fieldLabel} options={pattern.options} value={offering.deliveryStandard}
-                      onChange={(value) => onUpdate({ deliveryStandard: value })} />
-                  </FormField>
-                  <FormField label="Geographic delivery coverage">
-                    <MultiSelect
-                      allowOther
-                      label="Coverage areas"
-                      options={geographicCoverageOptions}
-                      selected={offering.geographicCoverage}
-                      onChange={(v) => onUpdate({ geographicCoverage: v })}
-                      placeholder="Select geographic coverage..."
-                    />
-                  </FormField>
-                </div>
-
-                <div style={{ marginTop: '12px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '12px', color: '#3d2b1f', marginBottom: '8px' }}>
-                    <input type="checkbox" checked={offering.dependsOnScope} onChange={(e) => onUpdate({ dependsOnScope: e.target.checked })}
-                      style={{ width: '16px', height: '16px', accentColor: '#8B4513', cursor: 'pointer' }} />
-                    A typical lead-time range can't reasonably be supplied ("Depends on scope")
-                  </label>
-
-                  {offering.dependsOnScope ? (
-                    <textarea
-                      value={offering.scopeExplanation}
-                      onChange={(e) => onUpdate({ scopeExplanation: e.target.value })}
-                      rows={2}
-                      placeholder="Explain what drives lead time for this offering"
-                      style={{ ...inputStyle, resize: 'vertical', fontFamily: 'inherit', fontSize: '12px' }}
-                      {...focusHandlers}
-                    />
-                  ) : (
-                    <div style={fieldGrid}>
-                      <div>
-                        <label style={{ display: 'block', fontSize: '10px', fontWeight: '600', color: '#5c3a1e', marginBottom: '3px' }}>Minimum time</label>
-                        <div style={{ display: 'flex' }}>
-                          <input type="number" min="0" value={offering.minLeadTime} onChange={(e) => onUpdate({ minLeadTime: e.target.value })}
-                            placeholder="e.g., 2" style={{ ...inputStyle, borderRadius: '4px 0 0 4px', flex: 1, fontSize: '12px' }} {...focusHandlers} />
-                          <select value={offering.minLeadTimeUnit} onChange={(e) => onUpdate({ minLeadTimeUnit: e.target.value })}
-                            style={{ padding: '6px 8px', border: '1px solid #d6c4a8', borderLeft: 'none', borderRadius: '0 4px 4px 0', backgroundColor: 'white', fontSize: '11px', cursor: 'pointer', color: '#3d2b1f' }}>
-                            {leadTimeUnitOptions.map((u) => <option key={u} value={u}>{u}</option>)}
-                          </select>
-                        </div>
-                      </div>
-                      <div>
-                        <label style={{ display: 'block', fontSize: '10px', fontWeight: '600', color: '#5c3a1e', marginBottom: '3px' }}>Maximum time</label>
-                        <div style={{ display: 'flex' }}>
-                          <input type="number" min="0" value={offering.maxLeadTime} onChange={(e) => onUpdate({ maxLeadTime: e.target.value })}
-                            placeholder="e.g., 5" style={{ ...inputStyle, borderRadius: '4px 0 0 4px', flex: 1, fontSize: '12px' }} {...focusHandlers} />
-                          <select value={offering.maxLeadTimeUnit} onChange={(e) => onUpdate({ maxLeadTimeUnit: e.target.value })}
-                            style={{ padding: '6px 8px', border: '1px solid #d6c4a8', borderLeft: 'none', borderRadius: '0 4px 4px 0', backgroundColor: 'white', fontSize: '11px', cursor: 'pointer', color: '#3d2b1f' }}>
-                            {leadTimeUnitOptions.map((u) => <option key={u} value={u}>{u}</option>)}
-                          </select>
-                        </div>
-                      </div>
-                      {leadTimeInvalid && (
-                        <div style={{ gridColumn: '1 / -1', fontSize: '10px', color: '#dc2626', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <AlertTriangle size={12} /> Minimum time may not exceed maximum time.
-                        </div>
-                      )}
+                  <div>
+                    <label style={{ display: 'block', fontSize: '10px', fontWeight: '600', color: '#5c3a1e', marginBottom: '3px' }}>Minimum time</label>
+                    <div style={{ display: 'flex' }}>
+                      <input type="number" min="0" value={offering.minLeadTime} onChange={(e) => onUpdate({ minLeadTime: e.target.value })}
+                        placeholder="e.g., 2" style={{ ...inputStyle, borderRadius: '4px 0 0 4px', flex: 1, fontSize: '12px' }} {...focusHandlers} />
+                      <select value={offering.minLeadTimeUnit} onChange={(e) => onUpdate({ minLeadTimeUnit: e.target.value })}
+                        style={{ padding: '6px 8px', border: '1px solid #d6c4a8', borderLeft: 'none', borderRadius: '0 4px 4px 0', backgroundColor: 'white', fontSize: '13px', cursor: 'pointer', color: '#3d2b1f', flex: '0 0 140px', width: 140 }}>
+                        {leadTimeUnitOptions.map((u) => <option key={u} value={u}>{u}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '10px', fontWeight: '600', color: '#5c3a1e', marginBottom: '3px' }}>Maximum time</label>
+                    <div style={{ display: 'flex' }}>
+                      <input type="number" min="0" value={offering.maxLeadTime} onChange={(e) => onUpdate({ maxLeadTime: e.target.value })}
+                        placeholder="e.g., 5" style={{ ...inputStyle, borderRadius: '4px 0 0 4px', flex: 1, fontSize: '12px' }} {...focusHandlers} />
+                      <select value={offering.maxLeadTimeUnit} onChange={(e) => onUpdate({ maxLeadTimeUnit: e.target.value })}
+                        style={{ padding: '6px 8px', border: '1px solid #d6c4a8', borderLeft: 'none', borderRadius: '0 4px 4px 0', backgroundColor: 'white', fontSize: '13px', cursor: 'pointer', color: '#3d2b1f', flex: '0 0 140px', width: 140 }}>
+                        {leadTimeUnitOptions.map((u) => <option key={u} value={u}>{u}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                  {leadTimeInvalid && (
+                    <div style={{ gridColumn: '1 / -1', fontSize: '10px', color: '#dc2626', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <AlertTriangle size={12} /> Minimum time may not exceed maximum time.
                     </div>
                   )}
                 </div>
-              </div>
+              )}
+            </div>
+          </div>
+
+          </>)}
+          {tab === 'industries' && (<>
+          <FormField label="Industries served" required>
+            <MultiSelect allowOther options={industryOptions} selected={offering.industries}
+              onChange={(value) => onUpdate({ industries: value })} label="Industries" placeholder="Select industries" />
+          </FormField>
 
               {/* Industry application — Section 6.1/11.3 */}
               {relevantGroups.length > 0 && (
@@ -859,8 +869,14 @@ function OfferingCard({ offering, index, total, onUpdate, onRemove, onDuplicate,
                   <div style={{ fontSize: '10px', color: '#1e40af' }}>{capabilityProfile.focus}</div>
                 </div>
               )}
-            </div>
-          </ExtraDetails>
+          </>)}
+          {tab === 'commercial' && (<>
+              <FormField label="Contract / commercial delivery pattern">
+                <MultiSelect allowOther options={commercialDeliveryPatternOptions} selected={offering.commercialPattern}
+                  onChange={(value) => onUpdate({ commercialPattern: value })} label="Commercial delivery patterns" placeholder="Select patterns" />
+              </FormField>
+
+          </>)}
 
           {missing.length > 0 && (
             <div style={{ fontSize: '10px', color: '#92400e', backgroundColor: '#FFF1DC', border: '1px solid #fde68a', borderRadius: '6px', padding: '6px 10px' }}>
@@ -1612,7 +1628,7 @@ export default function ProductsServices({ data = {}, updateData, isNGO: isNgoPr
                 No products added yet. Click &quot;Add Product&quot; and search for what your business provides.
               </div>
             ) : (
-              productOfferings.map((offering) => (
+              <div style={offeringGrid}>{productOfferings.map((offering) => (
                 <OfferingCard
                   key={offering.id}
                   offering={{ ...offering, collapsed: !openOfferings.includes(offering.id) }}
@@ -1627,7 +1643,7 @@ export default function ProductsServices({ data = {}, updateData, isNGO: isNgoPr
                   onSetPrimary={() => setPrimaryOffering(offering.id)}
                   onToggleCollapse={() => toggleCollapse(offering.id)}
                 />
-              ))
+              ))}</div>
             )}
           </div>
         )}
@@ -1647,7 +1663,7 @@ export default function ProductsServices({ data = {}, updateData, isNGO: isNgoPr
                   : 'No services added yet. Click "Add Service" and search for what your business provides.'}
               </div>
             ) : (
-              serviceOfferings.map((offering) => (
+              <div style={isNGO ? undefined : offeringGrid}>{serviceOfferings.map((offering) => (
                 isNGO ? (
                   <NgoProgrammeCard
                     key={offering.id}
@@ -1679,7 +1695,7 @@ export default function ProductsServices({ data = {}, updateData, isNGO: isNgoPr
                     onToggleCollapse={() => toggleCollapse(offering.id)}
                   />
                 )
-              ))
+              ))}</div>
             )}
           </div>
         )}

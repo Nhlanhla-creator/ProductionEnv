@@ -1,0 +1,275 @@
+{
+ "newSme": {
+  "compliance": {
+   "score": 0,
+   "gateCap": 40,
+   "totalRaw": 0
+  },
+  "complianceItems": [
+   [
+    "companyReg",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "taxClearance",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "bbbee",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "bankLetter",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "shareRegister",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "directorIds",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "proofOfAddress",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "profileCompletion",
+    false,
+    "missing",
+    0
+   ]
+  ],
+  "legitimacy": {
+   "clientTarget": 2,
+   "clientCount": 0,
+   "totalRaw": 3.75,
+   "totalScore": 4,
+   "availablePoints": 96.3,
+   "deductedPoints": 0
+  },
+  "governance": {
+   "overall": 5,
+   "overallRaw": 4.862500000000001,
+   "maturityScore": 0,
+   "maturityPenalty": 6
+  },
+  "method": {
+   "status": "assessed",
+   "display": 17,
+   "final": 17,
+   "preCap": 17,
+   "stage": {
+    "stage": "startup",
+    "baseMaturityStage": "startup",
+    "turnaroundFlag": false,
+    "status": "assessed"
+   }
+  }
+ },
+ "oceanBlueLike": {
+  "compliance": {
+   "score": 9,
+   "gateCap": 40,
+   "totalRaw": 9.000000000000002
+  },
+  "complianceItems": [
+   [
+    "companyReg",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "taxClearance",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "vat",
+    true,
+    "captured",
+    1
+   ],
+   [
+    "bbbee",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "coida",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "bankLetter",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "shareRegister",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "directorIds",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "proofOfAddress",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "accreditation",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "profileCompletion",
+    false,
+    "missing",
+    0
+   ]
+  ],
+  "legitimacy": {
+   "clientTarget": 5,
+   "clientCount": 1,
+   "totalRaw": 53.440000000000005,
+   "totalScore": 53,
+   "availablePoints": 46.6,
+   "deductedPoints": 0
+  },
+  "governance": {
+   "overall": 29,
+   "overallRaw": 29.446,
+   "maturityScore": 7,
+   "maturityPenalty": 0
+  },
+  "method": {
+   "status": "assessed",
+   "display": 39.7,
+   "final": 39.68,
+   "preCap": 39.68,
+   "stage": {
+    "stage": "scaling",
+    "baseMaturityStage": "scaling",
+    "turnaroundFlag": false,
+    "status": "assessed"
+   }
+  }
+ },
+ "ngo": {
+  "compliance": {
+   "score": 0,
+   "gateCap": 40,
+   "totalRaw": 0
+  },
+  "complianceItems": [
+   [
+    "companyReg",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "taxClearance",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "bbbee",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "coida",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "bankLetter",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "shareRegister",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "directorIds",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "proofOfAddress",
+    false,
+    "missing",
+    0
+   ],
+   [
+    "profileCompletion",
+    false,
+    "missing",
+    0
+   ]
+  ],
+  "legitimacy": {
+   "clientTarget": 3,
+   "clientCount": 0,
+   "totalRaw": 6.25,
+   "totalScore": 6,
+   "availablePoints": 93.8,
+   "deductedPoints": 0
+  },
+  "governance": {
+   "overall": 4,
+   "overallRaw": 4.380000000000001,
+   "maturityScore": 0,
+   "maturityPenalty": 6
+  },
+  "method": {
+   "status": "assessed",
+   "display": 22,
+   "final": 22,
+   "preCap": 22,
+   "stage": {
+    "stage": "growth",
+    "baseMaturityStage": "growth",
+    "turnaroundFlag": false,
+    "status": "assessed"
+   }
+  }
+ }
+}

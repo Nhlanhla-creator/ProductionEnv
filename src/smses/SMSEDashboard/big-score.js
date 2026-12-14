@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom"
 import { useState, useEffect, useRef, useMemo } from "react"
 import ScoreExplorer from "./ScoreExplorer"
 import { COMPONENT_WEIGHTS, resolveStage, METHODOLOGY_VERSION } from "./big-score-methodology"
+import { IMPROVE_PROMPT_BELOW } from "./BigScoreView"
 
 
 // Same values calculateBigScore always used — hoisted so the About/weighting
@@ -329,7 +330,7 @@ export function BigScoreCard({
   useEffect(() => {
     const hasDismissedCatalystPopup = sessionStorage.getItem('catalystPopupDismissed')
 
-    if (bigScore !== null && bigScore < 50 && !hasDismissedCatalystPopup) {
+    if (bigScore !== null && bigScore < IMPROVE_PROMPT_BELOW && !hasDismissedCatalystPopup) {
       const timer = setTimeout(() => {
         setShowCatalystPopup(true)
       }, 1000)
@@ -1373,7 +1374,10 @@ const goTo = (route) => {
               </div>
             </div>
             <p style={{ margin: "0 0 16px", fontSize: 15, lineHeight: 1.5, color: "#372C27" }}>
-              Your score is low, so funders and buyers will see gaps. Improve My BIG Score shows exactly what to fix first, and most of the quick wins are documents you already have.
+              {bigScore < 50
+                ? "Your score is low, so funders and buyers will see gaps. "
+                : "Your score has room to grow, and every point helps with funders and buyers. "}
+              Improve My BIG Score shows exactly what to fix first, and most of the quick wins are documents you already have.
             </p>
             <button
               type="button"

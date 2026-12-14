@@ -1,12 +1,17 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
-import { CheckCircle, ChevronRight, ChevronLeft, Save, X, ArrowRight, Users } from "lucide-react"
+import { Check, ChevronRight, ChevronLeft, Save, X, ArrowRight, Users } from "lucide-react"
 import { doc, setDoc, getDoc } from "firebase/firestore"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { auth, db, storage } from "../../firebaseConfig"
 import "./UniversalProfile.css"
-import { PageHero, VisStyle } from "../../opportunities/visuals"
-import Instructions from "./instructions"
+import "./UniversalProfileForm.css"
+import { VisStyle } from "../../opportunities/visuals"
+import Workspace from "./Workspace"
+import { sectionCompletion, sectionStatus, vaultDocuments } from "./profileCompletion"
+import { VaultContext } from "./file-upload"
+import { monthFromText } from "./fyEnd"
+import { termsOk } from "./legal"
 import EntityOverview from "./entity-overview"
 import BrandAssets from "./brand-assets"
 import OwnershipManagement from "./ownership-management"
@@ -33,7 +38,7 @@ import {
 } from "../../utils/smeObjectiveView";
 
 export const getProfileSections = (isNGO = false) => [
-  { id: "instructions", label: "Instructions" },
+  { id: "instructions", label: "Overview" },
   { id: "entityOverview", label: "Entity\nOverview" },
   { id: "brandAssets", label: isNGO ? "Organisation\nAssets" : "Brand\nAssets" },
   { id: "productsServices", label: isNGO ? "Programmes &\nServices" : "Products &\nServices" },
@@ -43,8 +48,8 @@ export const getProfileSections = (isNGO = false) => [
   { id: "financialOverview", label: "Financial\nOverview" },
   { id: "governance", label: isNGO ? "ESG\nReadiness" : "ESG\nOverview" },
   { id: "contactDetails", label: "Contact\nDetails" },
-  { id: "documents", label: "Document\nUpload" },
-  { id: "declarationConsent", label: "Declaration &\nConsent" },
+  { id: "documents", label: "Supporting\nDocuments" },
+  { id: "declarationConsent", label: "Review &\nSign-off" },
 ]
 
 const sectionValidations = {
@@ -96,7 +101,7 @@ const sectionValidations = {
   governance: () => true,
   productsServices: () => true,
   documents: () => true,
-  declarationConsent: (data) => Boolean(data?.accuracy && data?.dataProcessing && data?.termsConditions),
+  declarationConsent: (data) => Boolean(data?.accuracy && data?.dataProcessing && termsOk(data)),
 }
 
 const validateAllSections = (
@@ -150,12 +155,14 @@ const readDeepLinkSection = () => {
   return getProfileSections(false).some((s) => s.id === requested) ? requested : null
 }
 
+const STATUS_TONE = { Complete: "#2E7D5B", "Needs review": "#B86E00", "In progress": "#9E6E3C", "Not started": "#6B6B6B" }
+
 const onboardingSteps = [
   { title: "Welcome to Universal Profile", content: "This profile will help us understand your business better and provide you with tailored services." },
-  { title: "Step 1: Read Instructions", content: "Start by reading the instructions carefully to understand what information you'll need to provide." },
+  { title: "Step 1: Start from the overview", content: "The overview shows how complete your profile is, what is still to do and the company documents it produces." },
   { title: "Step 2: Fill in Your Details", content: "Complete each section with accurate information about your business entity, ownership, and operations." },
-  { title: "Step 3: Upload Documents", content: "Upload all required documents in the Document Upload section. We accept PDF, Word, Excel, and image files." },
-  { title: "Step 4: Review & Submit", content: "Review your information in the summary page and submit when you're ready. You can always edit later." },
+  { title: "Step 3: Upload Documents", content: "Upload your documents once. They are kept in My Documents and reused across BIG. We accept PDF, Word, Excel, and image files." },
+  { title: "Step 4: Review & Submit", content: "Review and sign-off lists anything still missing. Submit when you are ready. You can always edit later." },
 ]
 
 export default function UniversalProfile() {
@@ -191,6 +198,8 @@ export default function UniversalProfile() {
   const [showSummary, setShowSummary] = useState(false)
   const [isEditing, setIsEditing] = useState(!!deepLinkSection)
   const [authUser, setAuthUser] = useState(null)
+  // "saved" | "unsaved" | "saving" — shown in the bottom bar of every section.
+  const [saveState, setSaveState] = useState("saved")
 
   const isDevMode = typeof window !== "undefined" && (
     window.location.hostname === "localhost" ||
@@ -323,8 +332,7 @@ export default function UniversalProfile() {
       bbbeeCert: [], otherCerts: [], industryAccreditationDocs: [],
       companyProfile: [], clientReferences: [],
     },
-    brandAssets: {},
-    declarationConsent: { accuracy: false, dataProcessing: false, termsConditions: false, authorisedSubmitter: false },
+    declarationConsent: { accuracy: false, dataProcessing: false, termsConditions: false, promotionalVisibility: false, authorisedSubmitter: false },
   })
 
   const isNGO = checkIsNGO(formData, authUser)
@@ -435,7 +443,7 @@ export default function UniversalProfile() {
     localStorage.setItem(getUserSpecificKey("profileSubmitted"), profileSubmitted.toString())
   }, [formData, completedSections, profileSubmitted, isCompanyMember])
 
-  const updateFormData = (section, data) => setFormData((prev) => ({ ...prev, [section]: { ...prev[section], ...data } }))
+  const updateFormData = (section, data) => { setFormData((prev) => ({ ...prev, [section]: { ...prev[section], ...data } })) }
 
   const markSectionAsCompleted = (section) => {
     const updated = { ...completedSections, [section]: true }
@@ -479,6 +487,18 @@ export default function UniversalProfile() {
   }
 
   const saveDataToFirebase = async (section = null, isFinalSubmit = false, completedSectionsToSave = completedSections) => {
+    try {
+      setSaveState("saving")
+      await saveDataToFirebaseInner(section, isFinalSubmit, completedSectionsToSave)
+      setSaveState("saved")
+    } catch (e) {
+      setSaveState("unsaved")
+      setLoading(false)
+      throw e
+    }
+  }
+
+  const saveDataToFirebaseInner = async (section = null, isFinalSubmit = false, completedSectionsToSave = completedSections) => {
     setLoading(true)
     const userId = effectiveUserId || auth.currentUser?.uid
     const currentUser = auth.currentUser
@@ -611,6 +631,36 @@ export default function UniversalProfile() {
   const handleCloseCongratulationsPopup = () => { setShowCongratulationsPopup(false); setShowSummary(true); window.scrollTo(0, 0) }
   const handleNavigateToFunding = () => navigate("/applications/funding")
 
+  const openSection = (id) => {
+    if (id === "documents") { window.location.href = "/my-documents"; return }
+    setActiveSection(id)
+    window.scrollTo(0, 0)
+  }
+  const [outputBusy, setOutputBusy] = useState(null)
+  const outputHandler = async (kind) => {
+    if (outputBusy) return
+    setOutputBusy(kind)
+    try {
+      const out = await import("./profileOutputs")
+      const data = formData
+      if (kind === "companyProfile") await out.downloadCompanyProfile(data, { isNGO })
+      else if (kind === "fullProfile") await out.downloadFullProfile(data, { sections: getProfileSections(isNGO) })
+      else if (kind === "registersPdf") await out.downloadRegistersPdf(data)
+      else if (kind === "registersXlsx") await out.downloadRegistersXlsx(data)
+      say("Your document is downloading.")
+    } catch (err) {
+      console.error("Could not make the document:", err)
+      say("We couldn't make that document. Nothing was lost. Try again.", "bad")
+    } finally {
+      setOutputBusy(null)
+    }
+  }
+  const navStatus = (id) => {
+    if (id === "instructions") return ""
+    if (id === "documents") return completedSections.documents ? "Complete" : "Not started"
+    return sectionStatus(sectionCompletion(id, formData, isNGO), completedSections[id])
+  }
+
   const renderActiveSection = () => {
     const sectionData = formData[activeSection] || {}
     const commonProps = {
@@ -621,7 +671,20 @@ export default function UniversalProfile() {
     }
     switch (activeSection) {
       case "instructions":
-        return <Instructions isNGO={isNGO} />
+        return (
+          <Workspace
+            sections={sections}
+            formData={formData}
+            profileData={profileData || {}}
+            isNGO={isNGO}
+            completedSections={completedSections}
+            companyName={companyName}
+            canSeeFull={!isCompanyMember}
+            onOpen={openSection}
+            onOutput={outputHandler}
+            busy={outputBusy}
+          />
+        )
       case "entityOverview":
         return <EntityOverview {...commonProps} />
       case "brandAssets":
@@ -669,10 +732,13 @@ export default function UniversalProfile() {
             howDidYouHearData={formData.howDidYouHear || {}}
             onHowDidYouHearUpdate={(data) => updateFormData("howDidYouHear", data)}
             onComplete={handleRegistrationComplete}
+            sections={sections}
+            completedSections={completedSections}
+            onOpen={openSection}
           />
         )
       default:
-        return <Instructions isNGO={isNGO} />
+        return null
     }
   }
 
@@ -702,6 +768,16 @@ export default function UniversalProfile() {
                 merged[key] = data[key]
               }
             })
+            // Financial year end: one field in Entity Overview; convert an older free-text answer.
+            if (!merged.entityOverview?.financialYearEnd && data.financialOverview?.financialYearEnd) {
+              const month = monthFromText(data.financialOverview.financialYearEnd)
+              if (month) merged.entityOverview = { ...merged.entityOverview, financialYearEnd: month }
+            }
+            // Consent: an older tick on the promotional box counted as terms acceptance and as
+            // promotional consent (agreed 14 Dec 2026). Keep both, as two separate fields now.
+            if (data.declarationConsent?.termsConditions === true && data.declarationConsent?.promotionalVisibility === undefined) {
+              merged.declarationConsent = { ...merged.declarationConsent, promotionalVisibility: true }
+            }
             if (data.entityOverview) {
               const brandAssetFields = [
                 "brandsOwned", "brandsRepresented", "holdsFranchises", "holdsAgencies",
@@ -726,7 +802,7 @@ export default function UniversalProfile() {
             }
             return merged
           })
-          const isComplete = data?.declarationConsent?.accuracy && data?.declarationConsent?.dataProcessing && data?.declarationConsent?.termsConditions
+          const isComplete = data?.declarationConsent?.accuracy && data?.declarationConsent?.dataProcessing && termsOk(data?.declarationConsent)
           if (isComplete && !isEditing) { setProfileSubmitted(true); setShowSummary(true) }
         } else {
           if (isCompanyMember) setError("Company profile not found. Please contact the company owner.")
@@ -849,8 +925,6 @@ export default function UniversalProfile() {
   }
 
   const sectionEditable = canEditSection(activeSection)
-
-  const doneCount = sections.filter((x) => completedSections[x.id]).length
   return (
     <div className="universal-profile-container">
       <VisStyle />
@@ -904,114 +978,84 @@ export default function UniversalProfile() {
         </div>
       )}
 
-      <div style={{ display: "grid", gap: 12, marginBottom: "1.25rem" }}>
-        <PageHero
-          title={isCompanyMember ? `${companyName || "Company"}: business profile` : isNGO ? "Your organisation's profile" : "Your business profile"}
-          line={isNGO ? "One profile for grantmakers, CSI sponsors and partners. Complete it once." : "One profile behind your BIG Score, matches, tenders and funding. Complete it once."}
-          kind="document"
-          stats={[{ n: `${doneCount}/${sections.length}`, label: "sections complete" }, { n: `${Math.round((doneCount / Math.max(1, sections.length)) * 100)}%`, label: "done" }]}
-        />
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-          <ProfileScopeSwitcher />
-          {objectiveViewActive && (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => setShowEverything(true)}
-            >
-              Show everything
-            </button>
-          )}
-          {isDevMode && (
-            <button
-              type="button"
-              id="dev-ngo-toggle-btn"
-              onClick={toggleNgoMode}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "6px 14px",
-                background: isNGO ? "linear-gradient(135deg, #6B6B6B, #372C27)" : "#ffffff",
-                color: isNGO ? "#F6F5F2" : "#6B6B6B",
-                border: "1px solid #6B6B6B",
-                borderRadius: "8px",
-                fontSize: "12px",
-                fontWeight: "600",
-                cursor: "pointer",
-                boxShadow: "0 2px 6px rgba(55, 44, 39, 0.15)",
-                transition: "all 0.2s ease",
-              }}
-            >
-              {isNGO ? "🤝 Mode: NGO (Click for SME)" : "🏢 Mode: Commercial SME (Click for NGO)"}
-            </button>
-          )}
-        </div>
-        {(profileData?.is_verified || profileData?.scoreState?.is_verified || profileData?.status === "approved") && (
-          <div style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            backgroundColor: "#E6F3EC",
-            border: "1.5px solid #BFE0CD",
-            padding: "0.4rem 0.9rem",
-            borderRadius: "9999px",
-            color: "#1F5A40",
-            fontWeight: "600",
-            fontSize: "0.9rem",
-            boxShadow: "0 1px 3px rgba(0,0,0,0.08)"
-          }}>
-            <span>🏅</span>
-            <span>BIG Score Verified</span>
-          </div>
+      <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", marginBottom: 12 }}>
+        <ProfileScopeSwitcher />
+        {objectiveViewActive && (
+          <button type="button" className="btn btn-secondary" onClick={() => setShowEverything(true)}>Show everything</button>
+        )}
+        {isDevMode && (
+          <button type="button" id="dev-ngo-toggle-btn" onClick={toggleNgoMode} className="btn btn-secondary">
+            {isNGO ? "Mode: NGO (switch to SME)" : "Mode: SME (switch to NGO)"}
+          </button>
         )}
       </div>
 
-      <div className="profile-tracker">
-        {isCompanyMember && (
-          <div style={{ backgroundColor: userRole === "viewer" ? "#FFF1DC" : "#e0f2fe", border: `1px solid ${userRole === "viewer" ? "#f59e0b" : "#0369a1"}`, borderRadius: "8px", padding: "1rem", marginBottom: "1rem" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.5rem" }}>
-              <Users size={20} color={userRole === "viewer" ? "#f59e0b" : "#0369a1"} />
-              <p style={{ margin: 0, color: userRole === "viewer" ? "#f59e0b" : "#0369a1", fontWeight: "600" }}>Company Member - Role: {userRole?.toUpperCase()}</p>
+      {isCompanyMember && (
+        <div role="note" style={{ background: "#FFFFFF", border: "1px solid #E4E4E4", borderLeft: `4px solid ${userRole === "viewer" ? "#B86E00" : "#2F7A8C"}`, borderRadius: 12, padding: "10px 14px", marginBottom: 12, display: "flex", gap: 8, alignItems: "center", fontSize: 14, fontWeight: 600 }}>
+          <Users size={18} color={userRole === "viewer" ? "#B86E00" : "#2F7A8C"} aria-hidden="true" />
+          Company member: {userRole === "viewer" ? "you can view this profile" : `role ${userRole}`}
+        </div>
+      )}
+
+      <VaultContext.Provider value={vaultDocuments(formData, profileData || {})}>
+      <div className="up-shell">
+        {activeSection === "instructions" ? (
+          renderActiveSection()
+        ) : (
+          <div className="up-layout">
+            <nav className="up-nav" aria-label="Profile sections">
+              {sections.map((section, i) => {
+                const st = navStatus(section.id)
+                const cls = st === "Complete" ? "is-done" : st === "Needs review" ? "is-review" : st === "In progress" ? "is-progress" : ""
+                return (
+                  <button key={section.id} type="button" className="up-nav-btn" onClick={() => openSection(section.id)}
+                    aria-current={activeSection === section.id ? "step" : undefined} title={st}>
+                    <span className={`up-nav-dot ${cls}`} aria-hidden="true">{st === "Complete" ? <Check size={13} /> : section.id === "instructions" ? "•" : i}</span>
+                    <span>{(section.label || "").replace(/\n/g, " ")}</span>
+                    <span className="sr-only" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>, {st}</span>
+                  </button>
+                )
+              })}
+            </nav>
+
+            <div className="up-card">
+              <div className="up-card-head">
+                <div className="up-crumb"><button type="button" onClick={() => openSection("instructions")}>Profile overview</button> / {(sections.find((x) => x.id === activeSection)?.label || "").replace(/\n/g, " ")}</div>
+                {navStatus(activeSection) && <span style={{ fontSize: 13, fontWeight: 600, color: STATUS_TONE[navStatus(activeSection)] || "#6B6B6B" }}>{navStatus(activeSection)}</span>}
+              </div>
+              {!sectionEditable && (
+                <div role="note" style={{ background: "#FFF6E8", border: "1px solid #F0D2A4", color: "#7A4A00", borderRadius: 10, padding: "0.75rem 1rem", marginBottom: "1rem", fontSize: "0.875rem" }}>
+                  View only: your role ({userRole}) can't edit this section.
+                </div>
+              )}
+              <div className="up-form" onChange={() => { if (saveState !== "unsaved") setSaveState("unsaved") }}>
+                {sectionEditable ? renderActiveSection() : (
+                  <fieldset disabled style={{ border: 0, padding: 0, margin: 0, minWidth: 0, pointerEvents: "none", opacity: 0.85 }}>
+                    {renderActiveSection()}
+                  </fieldset>
+                )}
+              </div>
+              <div className="up-bar">
+                <span className="up-saved" role="status" aria-live="polite" style={{ color: saveState === "saved" ? "#2E7D5B" : saveState === "saving" ? "#6B6B6B" : "#B86E00" }}>
+                  {saveState === "saved" ? <><Check size={15} aria-hidden="true" /> Saved</> : saveState === "saving" ? "Saving…" : "Unsaved changes"}
+                </span>
+                <button type="button" onClick={navigateToPreviousSection} className="btn btn-secondary"><ChevronLeft size={16} /> Back</button>
+                {sectionEditable && activeSection !== "declarationConsent" && (<button type="button" onClick={handleSaveSection} className="btn btn-secondary"><Save size={16} /> Save</button>)}
+                {activeSection !== "declarationConsent" ? (
+                  sectionEditable
+                    ? <button type="button" onClick={handleSaveAndContinue} className="btn btn-primary">Save and continue <ChevronRight size={16} /></button>
+                    : <button type="button" onClick={navigateToNextSection} className="btn btn-primary">Next <ChevronRight size={16} /></button>
+                ) : sectionEditable ? (
+                  <button type="button" onClick={handleSubmitProfile}
+                    disabled={!formData.declarationConsent?.accuracy || !formData.declarationConsent?.dataProcessing || !termsOk(formData.declarationConsent) || (isNGO && !formData.declarationConsent?.authorisedSubmitter)}
+                    className="btn btn-primary">Submit profile</button>
+                ) : null}
+              </div>
             </div>
           </div>
         )}
-        <div className="profile-tracker-inner">
-          {sections.map((section) => (
-            <button key={section.id} onClick={() => { if (section.id === "documents") window.location.href = "/my-documents"; else setActiveSection(section.id) }}
-              className={`profile-tracker-button ${activeSection === section.id ? "active" : completedSections[section.id] ? "completed" : "pending"}`}>
-              {(section.label || "").split("\n").map((line, i) => <span key={i} className="tracker-label-line">{line}</span>)}
-              {completedSections[section.id] && <CheckCircle className="check-icon" />}
-            </button>
-          ))}
-        </div>
       </div>
-
-      <div className="content-card">
-        {!sectionEditable && activeSection !== "instructions" && (
-          <div style={{ backgroundColor: "#FFF1DC", border: "1px solid #f59e0b", color: "#92400e", borderRadius: "8px", padding: "0.75rem 1rem", marginBottom: "1rem", fontSize: "0.875rem" }}>
-            View only – your role ({userRole}) can't edit this section.
-          </div>
-        )}
-        {sectionEditable ? renderActiveSection() : (
-          <fieldset disabled style={{ border: 0, padding: 0, margin: 0, minWidth: 0, pointerEvents: "none", opacity: 0.85 }}>
-            {renderActiveSection()}
-          </fieldset>
-        )}
-        <div className="action-buttons">
-          {activeSection !== "instructions" && (<button type="button" onClick={navigateToPreviousSection} className="btn btn-secondary"><ChevronLeft size={16} /> Previous</button>)}
-          {sectionEditable && (<button type="button" onClick={handleSaveSection} className="btn btn-secondary"><Save size={16} /> Save</button>)}
-          {activeSection !== "declarationConsent" ? (
-            sectionEditable
-              ? <button type="button" onClick={handleSaveAndContinue} className="btn btn-primary">Save & Continue <ChevronRight size={16} /></button>
-              : <button type="button" onClick={navigateToNextSection} className="btn btn-primary">Next <ChevronRight size={16} /></button>
-          ) : sectionEditable ? (
-            <button type="button" onClick={handleSubmitProfile}
-              disabled={!formData.declarationConsent?.accuracy || !formData.declarationConsent?.dataProcessing || !formData.declarationConsent?.termsConditions || (isNGO && !formData.declarationConsent?.authorisedSubmitter)}
-              className="btn btn-primary">Submit Profile</button>
-          ) : null}
-        </div>
-      </div>
+      </VaultContext.Provider>
     </div>
   )
 }
