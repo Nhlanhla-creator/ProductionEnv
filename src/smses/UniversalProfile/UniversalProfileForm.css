@@ -1,0 +1,162 @@
+/* Universal Profile form system (upgrade, 14 Dec 2026).
+   One look for every section: white cards, Inter, kit colours, 44px inputs,
+   a readable width, visible focus, errors under the field. Scoped to .up-shell
+   so nothing outside the profile changes. */
+
+.up-shell {
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  color: #1C1C1C;
+}
+
+.up-shell .up-layout {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* Vertical section navigator */
+.up-shell .up-nav {
+  position: sticky;
+  top: 16px;
+  background: #FFFFFF;
+  border: 1px solid #E4E4E4;
+  border-radius: 16px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.up-shell .up-nav-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #1C1C1C;
+  font: 500 14px Inter, system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.up-shell .up-nav-btn:hover { background: #F6F5F2; }
+.up-shell .up-nav-btn[aria-current="step"] { background: #F3ECE6; color: #754A2D; font-weight: 700; }
+.up-shell .up-nav-btn:focus-visible { outline: 2px solid #9E6E3C; outline-offset: 1px; }
+.up-shell .up-nav-dot {
+  width: 22px; height: 22px; border-radius: 999px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  border: 1.5px solid #D3D2CE; color: #6B6B6B; background: #FFFFFF;
+}
+.up-shell .up-nav-dot.is-done { background: #2E7D5B; border-color: #2E7D5B; color: #FFFFFF; }
+.up-shell .up-nav-dot.is-review { border-color: #B86E00; color: #B86E00; }
+.up-shell .up-nav-dot.is-progress { border-color: #9E6E3C; color: #9E6E3C; }
+
+/* Section card */
+.up-shell .up-card {
+  background: #FFFFFF;
+  border: 1px solid #E4E4E4;
+  border-radius: 16px;
+  padding: 24px 28px 0;
+  min-width: 0;
+}
+.up-shell .up-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: baseline; margin-bottom: 8px; }
+.up-shell .up-card-head .up-crumb { font-size: 13px; color: #6B6B6B; }
+.up-shell .up-crumb button { border: 0; background: none; padding: 0; color: #754A2D; font: 600 13px Inter, sans-serif; cursor: pointer; min-height: 24px; }
+
+/* Form fields inside the section */
+.up-shell .up-form { max-width: 920px; }
+.up-shell .up-form h2 { font-size: 22px; font-weight: 700; color: #1C1C1C; }
+.up-shell .up-form h3 { font-size: 17px; font-weight: 700; color: #372C27; }
+.up-shell .up-form label { font-size: 14px; font-weight: 600; color: #372C27; }
+.up-shell .up-form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+.up-shell .up-form select,
+.up-shell .up-form textarea {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 15px;
+  color: #1C1C1C;
+  background: #FFFFFF;
+  border: 1px solid #D3D2CE;
+  border-radius: 10px;
+}
+.up-shell .up-form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+.up-shell .up-form select {
+  min-height: 44px;
+}
+.up-shell .up-form table input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.up-shell .up-form table select {
+  min-height: 36px;
+  font-size: 13px;
+}
+.up-shell .up-form input:focus-visible,
+.up-shell .up-form select:focus-visible,
+.up-shell .up-form textarea:focus-visible {
+  outline: 2px solid #9E6E3C;
+  outline-offset: 1px;
+  border-color: #9E6E3C;
+}
+.up-shell .up-form input:disabled,
+.up-shell .up-form select:disabled,
+.up-shell .up-form textarea:disabled { background: #F6F5F2; color: #6B6B6B; }
+.up-shell .up-form input[type="checkbox"],
+.up-shell .up-form input[type="radio"] { accent-color: #754A2D; width: 18px; height: 18px; }
+.up-shell .up-form [required] + .up-req,
+.up-shell .up-form .up-req { color: #8E241C; }
+.up-shell .up-form .up-field-error { color: #8E241C; font-size: 13px; margin-top: 4px; }
+.up-shell .up-form .bg-brown-50 { background: #FFFFFF !important; border: 1px solid #E4E4E4; border-radius: 14px; }
+
+/* Bottom bar: Back, Saved status, Save and continue */
+.up-shell .up-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 24px -28px 0;
+  padding: 12px 28px;
+  background: rgba(255, 255, 255, 0.97);
+  border-top: 1px solid #E4E4E4;
+  border-radius: 0 0 16px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.up-shell .up-bar .up-saved { margin-right: auto; font-size: 13px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+.up-shell .up-bar .btn { min-height: 44px; }
+
+/* Phone: one column, navigator becomes a scrolling row */
+@media (max-width: 900px) {
+  .up-shell .up-layout { grid-template-columns: minmax(0, 1fr); }
+  .up-shell .up-nav {
+    position: static;
+    min-width: 0;
+    max-width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px;
+  }
+  .up-shell .up-nav-btn { width: auto; white-space: nowrap; flex-shrink: 0; }
+  .up-shell .up-card { padding: 18px 16px 0; }
+  .up-shell .up-bar { margin: 20px -16px 0; padding: 10px 16px; }
+  .up-shell .up-form .grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .up-shell .up-form [style*="grid-template-columns: 1fr 1fr"],
+  .up-shell .up-form [style*="grid-template-columns: 1.5fr"],
+  .up-shell .up-form [style*="grid-template-columns: 1fr 2fr"],
+  .up-shell .up-form [style*="grid-template-columns: repeat(4"] { grid-template-columns: minmax(0, 1fr) !important; }
+  .up-shell .up-bar .up-saved { flex-basis: auto; }
+  .up-shell .up-bar .btn-primary { flex-basis: 100%; }
+  .up-shell .up-bar .btn { flex: 1 1 auto; justify-content: center; padding-left: 10px; padding-right: 10px; }
+}
+
+/* The old container styles decorate every h1/h2/h3/p; the workspace has its own type. */
+.universal-profile-container .up-workspace h1 { text-align: left; margin-bottom: 0; }
+.universal-profile-container .up-workspace h1:after { display: none; }
+.universal-profile-container .up-workspace h2 { border-bottom: 0; padding-bottom: 0; color: #1C1C1C; }
+.universal-profile-container .up-workspace p { margin-bottom: 0; font-size: inherit; color: inherit; }
+.universal-profile-container .up-workspace a { text-decoration: underline; }
+.universal-profile-container .up-shell .up-form h2 { border-bottom: 1px solid #E4E4E4; }
+.universal-profile-container .up-plain:before { display: none; }

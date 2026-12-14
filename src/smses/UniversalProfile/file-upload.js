@@ -1,7 +1,24 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Upload, X, FileText, Loader2 } from "lucide-react"
+/* File upload for the Universal Profile (restyled 14 Dec 2026).
+   Same API as before (label, accept, multiple, required, onChange, value, isUploading).
+   New: "Choose from My Documents" lists files already saved, so nothing is uploaded twice.
+   A chosen file is stored as its link, the same way an uploaded file is once saved. */
+import { createContext, useContext, useEffect, useId, useState } from "react"
+import { Upload, X, FileText, Loader2, FolderOpen } from "lucide-react"
+
+// Documents already in My Documents: [{ key, label, url }]. Provided by the profile page.
+export const VaultContext = createContext([])
+
+const nameOf = (file, vault) => {
+  if (!file) return "File"
+  if (typeof file === "string") {
+    const hit = vault.find((d) => d.url === file)
+    if (hit) return hit.label
+    try { return decodeURIComponent(file.split("?")[0].split("/").pop()).split("/").pop() || "Saved file" } catch { return "Saved file" }
+  }
+  return file.name || file.label || "File"
+}
 
 export default function FileUpload({
   label,
@@ -12,298 +29,114 @@ export default function FileUpload({
   value = [],
   isUploading = false,
 }) {
+  const vault = useContext(VaultContext) || []
   const [files, setFiles] = useState([])
   const [isDragging, setIsDragging] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const inputId = `file-upload-${useId().replace(/:/g, "")}`
 
   useEffect(() => {
-    const safeValue = Array.isArray(value) ? value : (value ? [value] : [])
-    setFiles(safeValue)
+    setFiles(Array.isArray(value) ? value : value ? [value] : [])
   }, [value])
 
-  const handleFileChange = async (e) => {
-    if (isUploading) return
-    
-    const selectedFiles = Array.from(e.target.files || [])
-    if (selectedFiles.length === 0) return
+  const commit = async (next, previous) => {
+    setFiles(next)
+    if (!onChange) return
+    try { await onChange(next) } catch (error) { console.error("Error updating files:", error); setFiles(previous) }
+  }
 
-    const newFiles = multiple ? [...(Array.isArray(files) ? files : []), ...selectedFiles] : selectedFiles
-    setFiles(newFiles)
-    
-    if (onChange) {
-      try {
-        await onChange(newFiles)
-      } catch (error) {
-        console.error("Error uploading files:", error)
-        setFiles(Array.isArray(files) ? files : [])
-      }
-    }
+  const addFiles = (incoming) => {
+    if (isUploading || !incoming.length) return
+    const prev = Array.isArray(files) ? files : []
+    commit(multiple ? [...prev, ...incoming] : incoming.slice(0, 1), prev)
+  }
 
+  const handleFileChange = (e) => {
+    addFiles(Array.from(e.target.files || []))
     e.target.value = ""
   }
 
-  const handleDragOver = (e) => {
-    e.preventDefault()
-    if (!isUploading) {
-      setIsDragging(true)
-    }
-  }
-
-  const handleDragLeave = () => {
-    setIsDragging(false)
-  }
-
-  const handleDrop = async (e) => {
+  const handleDrop = (e) => {
     e.preventDefault()
     setIsDragging(false)
-    
-    if (isUploading) return
-
-    const droppedFiles = Array.from(e.dataTransfer.files)
-    if (droppedFiles.length === 0) return
-
-    const safeFiles = Array.isArray(files) ? files : []
-    const newFiles = multiple ? [...safeFiles, ...droppedFiles] : droppedFiles
-    setFiles(newFiles)
-    
-    if (onChange) {
-      try {
-        await onChange(newFiles)
-      } catch (error) {
-        console.error("Error uploading files:", error)
-        setFiles(safeFiles)
-      }
-    }
+    addFiles(Array.from(e.dataTransfer.files || []))
   }
 
-  const removeFile = async (index) => {
+  const removeFile = (index) => {
     if (isUploading) return
-    
-    const safeFiles = Array.isArray(files) ? files : []
-    const newFiles = [...safeFiles]
-    newFiles.splice(index, 1)
-    setFiles(newFiles)
-    
-    if (onChange) {
-      try {
-        await onChange(newFiles)
-      } catch (error) {
-        console.error("Error updating files:", error)
-        setFiles(safeFiles)
-      }
-    }
+    const prev = Array.isArray(files) ? files : []
+    const next = [...prev]
+    next.splice(index, 1)
+    commit(next, prev)
+  }
+
+  const pick = (url) => {
+    setPicking(false)
+    const prev = Array.isArray(files) ? files : []
+    if (prev.includes(url)) return
+    commit(multiple ? [...prev, url] : [url], prev)
   }
 
   const safeFiles = Array.isArray(files) ? files : []
 
-  const styles = {
-    container: {
-      marginBottom: '0.5rem',
-      maxWidth: '240px',
-      width: '100%'
-    },
-    label: {
-      display: 'block',
-      fontSize: '0.6875rem',
-      fontWeight: '500',
-      color: '#8B4513',
-      marginBottom: '0.25rem'
-    },
-    required: {
-      color: '#EF4444'
-    },
-    dropZone: {
-      border: `1.5px dashed ${isDragging ? '#8B4513' : '#D2B48C'}`,
-      borderRadius: '6px',
-      padding: '0.375rem',
-      textAlign: 'center',
-      cursor: isUploading ? 'not-allowed' : 'pointer',
-      transition: 'all 0.3s ease',
-      backgroundColor: isDragging ? '#F5F5DC' : isUploading ? '#F8F8F8' : 'transparent',
-      minHeight: '38px',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      width: '100%',
-      opacity: isUploading ? 0.6 : 1
-    },
-    hiddenInput: {
-      display: 'none'
-    },
-    uploadIcon: {
-      width: '0.875rem',
-      height: '0.875rem',
-      color: '#A0522D',
-      marginBottom: '0.125rem'
-    },
-    loadingIcon: {
-      width: '0.875rem',
-      height: '0.875rem',
-      color: '#8B4513',
-      marginBottom: '0.125rem',
-      animation: 'spin 1s linear infinite'
-    },
-    dragText: {
-      marginTop: '0',
-      fontSize: '0.625rem',
-      color: '#8B4513',
-      lineHeight: '1.1'
-    },
-    formatText: {
-      fontSize: '0.5rem',
-      color: '#A0522D',
-      marginTop: '0.125rem'
-    },
-    filesContainer: {
-      marginTop: '0.375rem'
-    },
-    filesLabel: {
-      fontSize: '0.625rem',
-      fontWeight: '500',
-      color: '#8B4513',
-      marginBottom: '0.25rem'
-    },
-    filesList: {
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '0.1875rem'
-    },
-    fileItem: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      backgroundColor: '#F5F5DC',
-      padding: '0.25rem 0.375rem',
-      borderRadius: '4px',
-      fontSize: '0.625rem',
-      opacity: isUploading ? 0.6 : 1
-    },
-    fileInfo: {
-      display: 'flex',
-      alignItems: 'center',
-      minWidth: 0
-    },
-    fileIcon: {
-      width: '0.75rem',
-      height: '0.75rem',
-      color: '#A0522D',
-      marginRight: '0.25rem',
-      flexShrink: 0
-    },
-    fileName: {
-      color: '#8B4513',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      maxWidth: '8rem'
-    },
-    removeButton: {
-      color: '#A0522D',
-      cursor: isUploading ? 'not-allowed' : 'pointer',
-      padding: '0.0625rem',
-      borderRadius: '2px',
-      transition: 'color 0.2s ease',
-      flexShrink: 0,
-      opacity: isUploading ? 0.5 : 1,
-      background: 'none',
-      border: 'none'
-    },
-    removeIcon: {
-      width: '0.75rem',
-      height: '0.75rem'
-    }
-  }
-
-  const clickHandler = () => {
-    if (!isUploading) {
-      document.getElementById(`file-upload-${label || 'default'}`).click()
-    }
-  }
-
   return (
-    <div style={styles.container}>
-      {label && label.length > 20 && (
-        <label style={styles.label}>
-          {label} {required && <span style={styles.required}>*</span>}
+    <div style={{ marginBottom: 8, width: "100%", maxWidth: 420, fontFamily: "Inter, system-ui, sans-serif" }}>
+      {label && (
+        <label htmlFor={inputId} style={{ display: "block", fontSize: 14, fontWeight: 600, color: "#372C27", marginBottom: 6 }}>
+          {label} {required && <span style={{ color: "#8E241C" }} aria-hidden="true">*</span>}
         </label>
       )}
 
-      <div
-        style={styles.dropZone}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-        onClick={clickHandler}
-        onMouseEnter={(e) => {
-          if (!isDragging && !isUploading) {
-            e.target.style.borderColor = '#8B4513'
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!isDragging && !isUploading) {
-            e.target.style.borderColor = '#D2B48C'
-          }
-        }}
-      >
-        <input
-          id={`file-upload-${label || 'default'}`}
-          type="file"
-          style={styles.hiddenInput}
-          accept={accept}
-          multiple={multiple}
-          onChange={handleFileChange}
-          disabled={isUploading}
-        />
-        
-        {isUploading ? (
-          <>
-            <Loader2 style={styles.loadingIcon} className="animate-spin" />
-            <p style={styles.dragText}>Uploading...</p>
-          </>
-        ) : (
-          <>
-            <Upload style={styles.uploadIcon} />
-            <p style={styles.dragText}>Drop or click</p>
-            <p style={styles.formatText}>{accept.replace(/\./g, "").replace(/,/g, ", ")}</p>
-          </>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <label
+          htmlFor={inputId}
+          onDragOver={(e) => { e.preventDefault(); if (!isUploading) setIsDragging(true) }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
+          style={{
+            flex: "1 1 180px", minHeight: 44, display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+            border: `1.5px dashed ${isDragging ? "#754A2D" : "#D3D2CE"}`, borderRadius: 10, padding: "8px 12px",
+            background: isDragging ? "#F3ECE6" : "#FFFFFF", color: "#754A2D", fontSize: 14, fontWeight: 600,
+            cursor: isUploading ? "not-allowed" : "pointer", opacity: isUploading ? 0.6 : 1,
+          }}
+        >
+          {isUploading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Upload size={16} aria-hidden="true" />}
+          {isUploading ? "Uploading…" : "Upload or drop a file"}
+        </label>
+        <input id={inputId} type="file" style={{ display: "none" }} accept={accept} multiple={multiple} onChange={handleFileChange} disabled={isUploading} />
+        {vault.length > 0 && (
+          <button type="button" onClick={() => setPicking((p) => !p)} aria-expanded={picking}
+            style={{ minHeight: 44, display: "inline-flex", alignItems: "center", gap: 6, padding: "0 12px", borderRadius: 10, border: "1px solid #754A2D", background: "#FFFFFF", color: "#754A2D", fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
+            <FolderOpen size={16} aria-hidden="true" /> Choose from My Documents
+          </button>
         )}
       </div>
+      <div style={{ fontSize: 12.5, color: "#6B6B6B", marginTop: 4 }}>{accept.replace(/\./g, "").replace(/,/g, ", ").toUpperCase()}</div>
+
+      {picking && (
+        <div role="listbox" aria-label="My Documents" style={{ marginTop: 8, border: "1px solid #E4E4E4", borderRadius: 10, background: "#FFFFFF", maxHeight: 220, overflowY: "auto" }}>
+          {vault.map((d) => (
+            <button key={d.url} type="button" role="option" aria-selected={safeFiles.includes(d.url)} onClick={() => pick(d.url)}
+              style={{ display: "flex", width: "100%", gap: 8, alignItems: "center", padding: "10px 12px", border: 0, borderTop: "1px solid #F0EEEA", background: "transparent", textAlign: "left", fontSize: 14, color: "#1C1C1C", cursor: "pointer", minHeight: 44, fontFamily: "inherit" }}>
+              <FileText size={16} color="#754A2D" aria-hidden="true" /> {d.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {safeFiles.length > 0 && (
-        <div style={styles.filesContainer}>
-          <p style={styles.filesLabel}>Files ({safeFiles.length}):</p>
-          <div style={styles.filesList}>
-            {safeFiles.map((file, index) => (
-              <div key={index} style={styles.fileItem}>
-                <div style={styles.fileInfo}>
-                  <FileText style={styles.fileIcon} />
-                  <span style={styles.fileName}>{file.name || `File ${index + 1}`}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    removeFile(index)
-                  }}
-                  style={styles.removeButton}
-                  disabled={isUploading}
-                  onMouseEnter={(e) => {
-                    if (!isUploading) {
-                      e.target.style.color = '#8B4513'
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isUploading) {
-                      e.target.style.color = '#A0522D'
-                    }
-                  }}
-                >
-                  <X style={styles.removeIcon} />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
+        <ul style={{ listStyle: "none", margin: "8px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 6 }}>
+          {safeFiles.map((file, index) => (
+            <li key={index} style={{ display: "flex", alignItems: "center", gap: 8, background: "#F6F5F2", border: "1px solid #E4E4E4", padding: "6px 8px 6px 10px", borderRadius: 8, fontSize: 13.5 }}>
+              <FileText size={15} color="#754A2D" aria-hidden="true" style={{ flexShrink: 0 }} />
+              <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{nameOf(file, vault)}</span>
+              <button type="button" onClick={() => removeFile(index)} disabled={isUploading} aria-label={`Remove ${nameOf(file, vault)}`}
+                style={{ border: 0, background: "none", color: "#6B6B6B", cursor: "pointer", minWidth: 32, minHeight: 32, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                <X size={15} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   )

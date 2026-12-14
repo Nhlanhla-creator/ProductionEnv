@@ -5,6 +5,15 @@ import {
   Shield, Package, CheckSquare, Linkedin, DollarSign, FileCheck, Target,
   AlertTriangle, Phone, MapPin, Layers, Briefcase, Star, Image as ImageIcon,
 } from "lucide-react"
+import { formatYearEnd } from "./fyEnd"
+import { TERMS_PUBLISHED } from "./legal"
+
+// Money for display: blanks read "Not provided", never R0; "R 1,200" and 1200 both read R 1,200.
+const money = (v) => {
+  const digits = String(v ?? "").replace(/[^\d.]/g, "")
+  if (!digits || !Number.isFinite(Number(digits))) return "Not provided"
+  return `R ${Number(digits).toLocaleString("en-ZA")}`
+}
 import { checkIsNGO, NGO_FOCUS_AREAS, NGO_TARGET_BENEFICIARIES } from "./ngoTaxonomy"
 
 const ProfileSummary = ({
@@ -739,7 +748,7 @@ const ProfileSummary = ({
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>Entity Type</span><span style={fieldValueStyle}>{data?.entityOverview?.entityType || (isNGO ? "Non-Profit Organisation" : "SME")}</span></div>
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>Legal Structure</span><span style={fieldValueStyle}>{data?.entityOverview?.legalStructure || "Not provided"}</span></div>
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>Entity Size</span><span style={fieldValueStyle}>{data?.entityOverview?.entitySize || "Not provided"}</span></div>
-                    <div style={fieldCardStyle}><span style={fieldLabelStyle}>Financial Year End</span><span style={fieldValueStyle}>{data?.entityOverview?.financialYearEnd || "Not provided"}</span></div>
+                    <div style={fieldCardStyle}><span style={fieldLabelStyle}>Financial Year End</span><span style={fieldValueStyle}>{formatYearEnd(data?.entityOverview?.financialYearEnd) || "Not provided"}</span></div>
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>Years in Operation</span><span style={fieldValueStyle}>{data?.entityOverview?.yearsInOperation || "Not provided"}</span></div>
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>Operation Stage</span><span style={fieldValueStyle}>{data?.entityOverview?.operationStage || "Not provided"}</span></div>
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>{isNGO ? "Focus Sectors" : "Economic Sectors"}</span><span style={fieldValueStyle}>{data?.entityOverview?.economicSectors?.length > 0 ? data.entityOverview.economicSectors.map((s) => formatLabel(s)).join(" • ") : "Not provided"}</span></div>
@@ -834,7 +843,7 @@ const ProfileSummary = ({
                             {data.financialOverview.incomeSources.map((src, i) => (
                               <tr key={i} style={{ borderBottom: "1px solid #F2F0E6" }}>
                                 <td style={{ padding: "5px 8px", color: "#372C27", fontSize: "11px" }}>{src.sourceName || formatLabel(src.sourceType)}</td>
-                                <td style={{ padding: "5px 8px", textAlign: "right", color: "#372C27", fontSize: "11px" }}>R {Number(src.amount || 0).toLocaleString()}</td>
+                                <td style={{ padding: "5px 8px", textAlign: "right", color: "#372C27", fontSize: "11px" }}>{money(src.amount)}</td>
                                 <td style={{ padding: "5px 8px", textAlign: "right", color: "#372C27", fontSize: "11px" }}>{src.percentage || 0}%</td>
                               </tr>
                             ))}
@@ -863,7 +872,7 @@ const ProfileSummary = ({
                               <tr key={i} style={{ borderBottom: "1px solid #F2F0E6" }}>
                                 <td style={{ padding: "5px 8px", fontWeight: "600", color: "#372C27", fontSize: "11px" }}>{funder.funderName || "Confidential"}</td>
                                 <td style={{ padding: "5px 8px", color: "#372C27", fontSize: "11px" }}>{funder.programmePurpose || "General Support"}</td>
-                                <td style={{ padding: "5px 8px", textAlign: "right", color: "#372C27", fontSize: "11px" }}>R {Number(funder.committedAmount || 0).toLocaleString()}</td>
+                                <td style={{ padding: "5px 8px", textAlign: "right", color: "#372C27", fontSize: "11px" }}>{money(funder.committedAmount)}</td>
                                 <td style={{ padding: "5px 8px", textAlign: "center", color: "#372C27", fontSize: "11px" }}>{formatLabel(funder.status || "Committed")}</td>
                               </tr>
                             ))}
@@ -878,10 +887,10 @@ const ProfileSummary = ({
                     <>
                       <h4 style={{ fontSize: "13px", fontWeight: "600", color: "#5c3a1e", marginBottom: "6px", marginTop: "14px" }}>Financial Sustainability & Cash Runway</h4>
                       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "10px", marginBottom: "14px" }}>
-                        <div style={fieldCardStyle}><span style={fieldLabelStyle}>Unrestricted Cash</span><span style={fieldValueStyle}>{data.financialOverview.unrestrictedCash ? `R ${Number(data.financialOverview.unrestrictedCash).toLocaleString()}` : "Not provided"}</span></div>
-                        <div style={fieldCardStyle}><span style={fieldLabelStyle}>Monthly Burn</span><span style={fieldValueStyle}>{data.financialOverview.monthlyOperatingBurn ? `R ${Number(data.financialOverview.monthlyOperatingBurn).toLocaleString()}` : "Not provided"}</span></div>
+                        <div style={fieldCardStyle}><span style={fieldLabelStyle}>Unrestricted Cash</span><span style={fieldValueStyle}>{money(data.financialOverview.unrestrictedCash)}</span></div>
+                        <div style={fieldCardStyle}><span style={fieldLabelStyle}>Monthly Burn</span><span style={fieldValueStyle}>{money(data.financialOverview.monthlyOperatingBurn)}</span></div>
                         <div style={fieldCardStyle}><span style={fieldLabelStyle}>Calculated Runway</span><span style={{ ...fieldValueStyle, fontWeight: "700", color: "#6B6B6B" }}>{data.financialOverview.cashRunwayMonths ? `${data.financialOverview.cashRunwayMonths} Months` : "Not calculated"}</span></div>
-                        <div style={fieldCardStyle}><span style={fieldLabelStyle}>Restricted Balances</span><span style={fieldValueStyle}>{data.financialOverview.restrictedBalances ? `R ${Number(data.financialOverview.restrictedBalances).toLocaleString()}` : "R 0"}</span></div>
+                        <div style={fieldCardStyle}><span style={fieldLabelStyle}>Restricted Balances</span><span style={fieldValueStyle}>{money(data.financialOverview.restrictedBalances)}</span></div>
                       </div>
                     </>
                   )}
@@ -991,7 +1000,8 @@ const ProfileSummary = ({
                       <div style={fieldCardStyle}><span style={fieldLabelStyle}>Authority to Submit Profile</span><span style={fieldValueStyle}>{data?.declarationConsent?.authorisedSubmitter ? "✅ Confirmed" : "❌ Not confirmed"}</span></div>
                     )}
                     <div style={fieldCardStyle}><span style={fieldLabelStyle}>{isNGO ? "Organisation Data Processing" : "Consent for Data Processing"}</span><span style={fieldValueStyle}>{data?.declarationConsent?.dataProcessing ? "✅ Confirmed" : "❌ Not confirmed"}</span></div>
-                    <div style={fieldCardStyle}><span style={fieldLabelStyle}>{isNGO ? "Marketplace Directory Listing" : "Opt-in for Promotional Visibility"}</span><span style={fieldValueStyle}>{data?.declarationConsent?.termsConditions ? "✅ Yes" : "❌ No"}</span></div>
+                    {TERMS_PUBLISHED && <div style={fieldCardStyle}><span style={fieldLabelStyle}>Terms and Conditions</span><span style={fieldValueStyle}>{data?.declarationConsent?.termsConditions ? "Accepted" : "Not accepted"}</span></div>}
+                    <div style={fieldCardStyle}><span style={fieldLabelStyle}>{isNGO ? "Marketplace Directory Listing" : "Opt-in for Promotional Visibility"}</span><span style={fieldValueStyle}>{(data?.declarationConsent?.promotionalVisibility ?? data?.declarationConsent?.termsConditions) ? "Yes" : "No"}</span></div>
                   </div>
 
                   {(data?.howDidYouHear?.source || data?.declarationConsent?.howDidYouHear?.source) && (

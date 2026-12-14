@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { Upload, X, Check } from "lucide-react"
+import { Upload, X, Check, FileText } from "lucide-react"
+import FileUpload from "./file-upload"
 import { db, auth, storage } from '../../firebaseConfig';
 import { getProfileOwnerId } from "../../utils/profile-context"
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
@@ -491,6 +492,29 @@ export default function BrandAssets({ data = {}, updateData, isNGO = false }) {
 
             {/* Company Logo, Org Structure, Letterhead */}
             <SectionHeading title={isNGO ? "Organisation Documents & Logos" : "Brand Documents & Logos"} />
+            {/* Brand library: everything at a glance (Universal Profile upgrade, 14 Dec 2026). */}
+            <div aria-label="Brand library" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12, marginBottom: 20 }}>
+                {[
+                    { label: isNGO ? 'Logo' : 'Logo', url: formData.companyLogo, image: true },
+                    { label: 'Letterhead', url: formData.companyLetterhead },
+                    { label: isNGO ? 'Organogram' : 'Org structure', url: formData.orgStructure },
+                    { label: 'Brand guidelines', url: Array.isArray(formData.brandGuidelines) ? formData.brandGuidelines.find((x) => typeof x === 'string') : '' , pending: Array.isArray(formData.brandGuidelines) && formData.brandGuidelines.some((x) => typeof x !== 'string') },
+                ].map((t) => (
+                    <div key={t.label} style={{ border: '1px solid #E4E4E4', borderRadius: 12, background: '#FFFFFF', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                        <div style={{ height: 96, background: '#F6F5F2', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            {t.url && t.image
+                                ? <img src={t.url} alt={`${t.label} preview`} style={{ maxWidth: '80%', maxHeight: 76, objectFit: 'contain' }} />
+                                : <FileText size={28} color={t.url || t.pending ? '#754A2D' : '#BCAE9C'} aria-hidden="true" />}
+                        </div>
+                        <div style={{ padding: '8px 10px', fontSize: 13 }}>
+                            <div style={{ fontWeight: 600, color: '#1C1C1C' }}>{t.label}</div>
+                            {t.url
+                                ? <a href={t.url} target="_blank" rel="noopener noreferrer" style={{ color: '#754A2D', fontWeight: 600 }}>Open</a>
+                                : <span style={{ color: '#6B6B6B' }}>{t.pending ? 'Saves when you save' : 'Not added'}</span>}
+                        </div>
+                    </div>
+                ))}
+            </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
                 {/* Company Logo */}
                 <FormField label={isNGO ? "Organisation Logo" : "Company Logo"}>
@@ -721,6 +745,16 @@ export default function BrandAssets({ data = {}, updateData, isNGO = false }) {
                         </div>
                     </div>
                 </FormField>
+            </div>
+
+            <div style={{ marginTop: 20 }}>
+                <FileUpload
+                    label="Brand guidelines (optional)"
+                    accept=".pdf,.png,.jpg,.jpeg"
+                    value={formData.brandGuidelines || []}
+                    onChange={(files) => updateFormData({ ...formData, brandGuidelines: files })}
+                />
+                <p style={{ fontSize: 13, color: '#6B6B6B', margin: '4px 0 0' }}>Your colours, fonts and logo rules, kept with your other brand files.</p>
             </div>
         </div>
     )
