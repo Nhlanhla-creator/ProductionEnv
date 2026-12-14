@@ -50,6 +50,7 @@ const TABLE_CSS = `
 .bst-iconbtn:disabled { opacity: 0.35; cursor: default; }
 `
 
+const cardStyle = { border: `1px solid ${INK.line}`, borderRadius: RADIUS.card, padding: 14, display: "grid", gap: 10, background: INK.card }
 const DIR_LABEL = { asc: "ascending", desc: "descending" }
 const text = (v) => (v === null || v === undefined ? "" : String(v))
 const cmp = (a, b) => {
@@ -229,6 +230,12 @@ export default function SmartTable({
         <Popover label={`${viewName}${changed ? " (changed)" : ""}`} width={290} buttonStyle={{ ...ui.button, fontWeight: 500 }}>
           {(close) => <ViewsPanel prefs={prefs} changed={changed} close={close} />}
         </Popover>
+        {!wide && (
+          <select aria-label="Sort by" value={layout.sort[0] ? `${layout.sort[0].key}:${layout.sort[0].dir}` : ""} onChange={(e) => { const [key, dir] = e.target.value.split(":"); setLayout((l) => ({ ...l, sort: key ? [{ key, dir }] : [] })) }} style={{ ...ui.field, width: "100%", minWidth: 0, flex: "1 1 100%" }}>
+            <option value="">Sort: as listed</option>
+            {visible.map((c) => [<option key={`${c.key}a`} value={`${c.key}:asc`}>Sort: {c.label}, low to high</option>, <option key={`${c.key}d`} value={`${c.key}:desc`}>Sort: {c.label}, high to low</option>])}
+          </select>
+        )}
         <Popover label="Columns" width={320}>
           {() => (
             <ColumnsPanel order={layout.order} byKey={byKey} hidden={layout.hidden} pinned={layout.pinned}
@@ -256,7 +263,10 @@ export default function SmartTable({
         </div>
       )}
 
-      <div className="bst-scroll" ref={scrollRef}>
+      {/* Phones get one card per row with the same columns and actions; wider screens get the table. */}
+      <div ref={scrollRef} style={{ minWidth: 0 }}>
+        {wide ? (
+        <div className="bst-scroll">
         <table aria-label={title || caption} aria-rowcount={sorted.length}>
           {caption && <caption style={{ position: "absolute", left: -9999 }}>{caption}</caption>}
           <colgroup>
@@ -334,6 +344,40 @@ export default function SmartTable({
             })}
           </tbody>
         </table>
+      </div>
+        ) : (
+          <ul aria-label={title || caption} style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10 }}>
+            {loading && <li role="status" style={{ color: INK.muted, padding: 12 }}>Loading…</li>}
+            {!loading && shown.length === 0 && (
+              <li style={{ ...cardStyle, textAlign: "center" }}>
+                {rows.length && activeFilters
+                  ? <span>Nothing matches these filters. <button type="button" onClick={() => { setQuery(""); setFilters({}) }} style={ui.quiet}>Clear filters</button></span>
+                  : empty || <span style={{ color: INK.muted }}>Nothing here yet.</span>}
+              </li>
+            )}
+            {!loading && shown.map((r) => {
+              const k = keyOf(r)
+              const [head, ...rest] = ordered
+              return (
+                <li key={k} style={{ ...cardStyle, background: selected.has(k) ? "#F7F1EA" : INK.card }}>
+                  <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                    {hasBulk && <input type="checkbox" checked={selected.has(k)} onChange={() => toggleRow(k)} aria-label="Select" style={{ marginTop: 4 }} />}
+                    <div style={{ flex: 1, minWidth: 0 }}>{head && (head.render ? head.render(r) : <strong style={{ color: INK.ink }}>{text(r[head.key])}</strong>)}</div>
+                  </div>
+                  <dl style={{ margin: 0, display: "grid", gridTemplateColumns: "minmax(0, 0.9fr) minmax(0, 1.1fr)", gap: "6px 12px", fontSize: 14 }}>
+                    {rest.map((c) => (
+                      <React.Fragment key={c.key}>
+                        <dt style={{ color: INK.muted, fontSize: 13 }}>{c.label}</dt>
+                        <dd style={{ margin: 0, minWidth: 0, overflowWrap: "anywhere" }}>{c.render ? c.render(r) : text(r[c.key]) || <span style={{ color: INK.muted }}>Not given</span>}</dd>
+                      </React.Fragment>
+                    ))}
+                  </dl>
+                  {rowActions && <div style={{ display: "flex", justifyContent: "flex-end" }}>{rowActions(r)}</div>}
+                </li>
+              )
+            })}
+          </ul>
+        )}
       </div>
 
       {sorted.length > 10 && (
