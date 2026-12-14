@@ -18,14 +18,15 @@ export const DEFAULT_WEIGHTS = Object.freeze({
   financial: 0.25,
 });
 
-// Central bounds — the admin approves these. Adjust the numbers here only
-// after the scoring owner signs off (Brief §11).
+// Bounds (product owner, 14 Dec 2026): a funder may give any pillar 0% to 100%, as long as the five add up to
+// 100%. The live source of funder weights is the funder's profile (investmentRequirements.weights); see
+// src/funding/models/adjustedScore.js. This editor follows the same rule until it is folded into that record.
 export const WEIGHT_BOUNDS = Object.freeze({
-  compliance:  { min: 0.10, max: 0.35 },
-  legitimacy:  { min: 0.10, max: 0.30 },
-  leadership:  { min: 0.05, max: 0.25 },
-  operational: { min: 0.05, max: 0.30 },
-  financial:   { min: 0.15, max: 0.40 },
+  compliance:  { min: 0, max: 1 },
+  legitimacy:  { min: 0, max: 1 },
+  leadership:  { min: 0, max: 1 },
+  operational: { min: 0, max: 1 },
+  financial:   { min: 0, max: 1 },
 });
 
 export const COMPONENT_LABELS = Object.freeze({

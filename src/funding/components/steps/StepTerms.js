@@ -4,11 +4,11 @@ import { Plus, Trash2 } from "lucide-react"
 import { getInstrument } from "../../models/instruments"
 
 const T = {
-  ink: "#2d201c", body: "#3b2b26", muted: "#6b5b55",
-  line: "#ded8d4", lineSoft: "#e9e3df", lineStrong: "#b0a29b",
-  bg: "#ffffff", panel: "#faf8f7", raised: "#f2eeec",
-  accent: "#5D4037", accentSoft: "#8D6E63", accentTint: "#EFEBE9",
-  red: "#991b1b",
+  ink: "#1C1C1C", body: "#424242", muted: "#6B6B6B",
+  line: "#E4E4E4", lineSoft: "#ECEAE5", lineStrong: "#BCAE9C",
+  bg: "#ffffff", panel: "#F6F5F2", raised: "#F2F0E6",
+  accent: "#372C27", accentSoft: "#754A2D", accentTint: "#F2F0E6",
+  red: "#C2352B",
 }
 
 const inputS = {
@@ -43,7 +43,7 @@ export default function StepTerms({ request, updateField }) {
         </div>
       )}
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "14px", marginBottom: "14px" }}>
         <div>
           <label style={labelS}>Tenor (months)</label>
           <input type="number" value={answers.tenorMonths ?? ""} onChange={(e) => setAnswer("tenorMonths", e.target.value)} style={inputS} placeholder="e.g. 12" />
@@ -54,7 +54,7 @@ export default function StepTerms({ request, updateField }) {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "14px", marginBottom: "14px" }}>
         <div>
           <label style={labelS}>Rate / structure expectations</label>
           <input value={answers.rateStructure || ""} onChange={(e) => setAnswer("rateStructure", e.target.value)} style={inputS} placeholder="e.g. Prime + 2%, fixed monthly" />

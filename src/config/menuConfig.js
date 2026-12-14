@@ -16,9 +16,7 @@ import {
   Package,
   PieChart,
   Users,
-  Building,
   CircleDollarSign,
-  HelpCircle,
   UserCheck,
   GraduationCap,
   Wrench,
@@ -36,7 +34,6 @@ import {
   // ─── Digital Twin / Operations icons ─────────────────────────────────────
   Boxes,
   Rocket,
-  BarChart3,
   Truck,
   Upload,
   CheckSquare,
@@ -607,6 +604,13 @@ export const smeMenuItems = [
     route: "/requests",
     hasSubmenu: true,
     subItems: [
+      // Funding first: "I need funding" is something the business asks for (Platform QA brief v2, 4.2).
+      {
+        id: "funding-requests",
+        label: "Funding",
+        icon: <Landmark size={16} />,
+        route: "/requests/funding",
+      },
       {
         id: "products-services",
         label: "Products & Services",

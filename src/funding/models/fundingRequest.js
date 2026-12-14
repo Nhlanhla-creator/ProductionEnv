@@ -83,6 +83,17 @@ export const createEmptyFundingRequest = ({ userId, userEmail }) => {
   };
 };
 
+/**
+ * The wizard shows the six parts on four pages (agreed 14 Dec 2026): outcomes sit with the need,
+ * terms and security with the funding route. Part keys, validation and stored fields are unchanged.
+ */
+export const PAGES = [
+  { key: "need", label: "What you need", description: "What the money is for, how much, by when, and what it will unlock.", parts: ["need", "outcomes"] },
+  { key: "route", label: "How you'd like it funded", description: "The type of funding, and the terms and security you can offer.", parts: ["route", "terms"] },
+  { key: "evidence", label: "Evidence", description: "What supports your case. Most of it comes from your profile and My Documents.", parts: ["readiness"] },
+  { key: "review", label: "Review", description: "Check everything, then see the funders that match.", parts: ["review"] },
+];
+
 export const validateRequestStep = (request, stepKey) => {
   const errors = [];
   const warnings = [];
@@ -156,4 +167,5 @@ export default {
   createEmptyFundingRequest,
   validateRequestStep,
   STEPS,
+  PAGES,
 };

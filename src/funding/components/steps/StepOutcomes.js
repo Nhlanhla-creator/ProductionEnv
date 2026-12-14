@@ -3,11 +3,11 @@
 import { Plus, Trash2 } from "lucide-react"
 
 const T = {
-  ink: "#2d201c", body: "#3b2b26", muted: "#6b5b55",
-  line: "#ded8d4", lineSoft: "#e9e3df", lineStrong: "#b0a29b",
-  bg: "#ffffff", panel: "#faf8f7", raised: "#f2eeec",
-  accent: "#5D4037", accentSoft: "#8D6E63", accentTint: "#EFEBE9",
-  red: "#991b1b",
+  ink: "#1C1C1C", body: "#424242", muted: "#6B6B6B",
+  line: "#E4E4E4", lineSoft: "#ECEAE5", lineStrong: "#BCAE9C",
+  bg: "#ffffff", panel: "#F6F5F2", raised: "#F2F0E6",
+  accent: "#372C27", accentSoft: "#754A2D", accentTint: "#F2F0E6",
+  red: "#C2352B",
 }
 const inputS = {
   width: "100%", padding: "10px 12px",
@@ -39,7 +39,7 @@ export default function StepOutcomes({ request, updateField }) {
   return (
     <div>
       <p style={{ margin: "0 0 14px", fontSize: "13.5px", color: T.body, lineHeight: 1.55 }}>
-        What will this funding unlock? Funders use these to judge alignment with their mandate. Baseline values should be real, historical numbers. Target values are projections.
+        Today's number, and where this funding takes it. For example: 14 trucks now, 18 after.
       </p>
 
       <div style={{ marginBottom: "14px", display: "flex", justifyContent: "flex-end" }}>
@@ -56,7 +56,7 @@ export default function StepOutcomes({ request, updateField }) {
 
       {outcomes.length === 0 ? (
         <div style={{ padding: "24px", textAlign: "center", color: T.muted, fontSize: "13px", background: T.panel, borderRadius: "10px", border: `1px dashed ${T.lineStrong}` }}>
-          No outcomes added yet. Add at least one to continue — even a single baseline-to-target pair is useful.
+          Add at least one outcome.
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -101,7 +101,7 @@ export default function StepOutcomes({ request, updateField }) {
       )}
 
       <div style={{ marginTop: "14px", padding: "10px 12px", background: T.panel, borderRadius: "8px", fontSize: "12px", color: T.body, lineHeight: 1.5 }}>
-        Baseline values are treated as factual. Target values are labelled as projections in the funder's view.
+        Funders see today's numbers as fact and targets as projections.
       </div>
     </div>
   )

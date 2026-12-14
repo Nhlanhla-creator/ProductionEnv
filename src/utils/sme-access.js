@@ -58,6 +58,8 @@ export const expandSmeSidebarSections = (saved = []) => {
   const sections = saved.map((id) => LEGACY_SECTION_IDS[id] || id)
   const selected = new Set(sections.filter((id) => sectionIds.has(id)))
   sections.forEach((id) => (descendantsById.get(id) || []).forEach((childId) => selected.add(childId)))
+  // Funding requests moved from My Opportunities > Funding to My Requests (14 Dec 2026): whoever had the old page keeps it.
+  if (selected.has("funding-programs") && sectionIds.has("funding-requests")) selected.add("funding-requests")
   return allSidebarSections.filter((id) => selected.has(id))
 }
 
@@ -126,10 +128,10 @@ const routeAliases = [
   ["/support-program-matches", "support-matches"],
   ["/find-advisors", "advisors"],
   ["/applications/products-services", "products-services"],
-  ["/applications/funding", "funding-programs"],
+  ["/applications/funding", "funding-requests"],
   ["/applications/advisors", "advisors"],
   ["/applications/interns", "interns"],
-  ["/funding-new", "funding-programs"],
+  ["/funding-new", "funding-requests"],
   ["/digital-twin", "operations"],
   ["/growth-suite-landing", "growth-tools"],
   ["/growth/my-tools", "growth-tools"],
