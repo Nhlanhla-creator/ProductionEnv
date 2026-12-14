@@ -9,6 +9,7 @@ import { BRAND, INK, STATUS, ROLE, TYPE, FONT, RADIUS, ui, KIT_CSS, ACCENTS } fr
 import { useRecords, useMine, setFeed, profileFacts, ENTITY_TYPES, PROVINCES } from "../engine";
 import { useSme, docStatusFrom } from "../OpportunityHub";
 import { UnlockSheet } from "../../billing/PlansPage";
+import { VisStyle, PageHero, CardArt, Scene, sceneFor, Signal, Ring, DaysBar, DateTile, EmptyArt, Steps, KIND_COLOUR, tint } from "../visuals";
 import {
   hasBids, FREE_PICKS, isOpen, isMatch, visibleTo, assess, briefing, comingUp, shortTitle, DECISION_QUESTIONS, NO_BID_REASONS, verdict,
   bidTasks, howToSubmit, normaliseBid, STAGE_COLUMNS, packIndexHtml, daysTo, fmtDate, valueText,
@@ -31,36 +32,35 @@ function UnlockBids({ label = "Unlock BIG BIDS", style = ui.primary }) {
   </>;
 }
 const Upsell = ({ children }) => <div style={{ ...ui.card, padding: "16px 20px", borderStyle: "dashed", borderColor: BRAND.heatheredGrey, boxShadow: "none", display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center", flexWrap: "wrap" }}><span style={{ ...TYPE.small, fontSize: 14, color: INK.body, maxWidth: 680 }}>{children}</span><UnlockBids /></div>;
-const daysLabel = (o) => { const d = daysTo(o.closing_datetime); return d == null ? "No closing date" : d === 0 ? "Closes today" : d < 0 ? "Closed" : `${d} day${d === 1 ? "" : "s"} left`; };
-const Lines = ({ a }) => (
-  <div style={{ display: "grid", gap: 8, borderTop: `1px solid ${INK.line}`, paddingTop: 12 }}>
-    {[["Relevance", a.relWord, a.relTone, a.relWhy], ["Readiness", a.readWord, a.readTone, a.readWhy]].map(([k, w, t, why]) => (
-      <div key={k} style={{ display: "grid", gridTemplateColumns: "84px minmax(0, 1fr)", gap: 10, ...TYPE.small }}><span style={{ color: INK.muted }}>{k}</span><span><strong style={{ color: fg(t) }}>{w}.</strong> {why}</span></div>
-    ))}
-  </div>
-);
+
+const readyOf = (a) => ({ ready: a.gates.filter((g) => g.st === "pass").length, total: a.gates.filter((g) => g.st !== "info").length || a.gates.length });
+const relColour = (a) => (a.relWord === "Strong" ? STATUS.good : a.relWord === "Good" ? ACCENTS.petrol : INK.muted);
 
 // ---------- For you ----------
 function TenderCard({ a, onOpen, saved, toggleSave, canSave }) {
   const o = a.o;
-  const d = daysTo(o.closing_datetime);
+  const { ready, total } = readyOf(a);
   return (
-    <article style={{ ...ui.card, padding: 18, display: "flex", flexDirection: "column", gap: 12 }}>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        <Tag>{TYPE_LABEL[o.tender_type] || "Tender"}{o.entity_type === "big_prism" ? " on BIG Prism" : ""}</Tag>
-        {o.invited && <Tag tone="info">You are invited</Tag>}
-        <Tag tone={d != null && d <= 7 ? "warn" : "plain"}>{daysLabel(o)}</Tag>
-        {o.sample && <Tag tone="muted">Sample</Tag>}
-      </div>
-      <div style={{ display: "grid", gap: 4 }}>
-        <span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{o.issuer_name}</span>
-        <h3 style={{ ...TYPE.h3, margin: 0, color: INK.ink }}>{o.title}</h3>
-        <span style={TYPE.small}>{valueText(o) === "Not stated" ? "Value not stated" : valueText(o)}. Closes {fmtDate(o.closing_datetime, false)}.</span>
-      </div>
-      <Lines a={a} />
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: "auto" }}>
-        <button type="button" onClick={onOpen} style={ui.primary} aria-label={`See what it takes: ${o.title}`}>See what it takes</button>
-        {canSave && <button type="button" aria-pressed={saved} onClick={toggleSave} style={ui.button}>{saved ? "Saved" : "Save"}</button>}
+    <article className="big-lift" style={{ ...ui.card, padding: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+      <CardArt kind={sceneFor(o)} chip={o.invited ? "You are invited" : TYPE_LABEL[o.tender_type] || "Tender"} date={o.closing_datetime} height={124} />
+      <div style={{ padding: "14px 18px 18px", display: "flex", flexDirection: "column", gap: 12, flex: 1 }}>
+        <div style={{ display: "grid", gap: 3 }}>
+          <span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{o.issuer_name}{o.sample ? " · Sample" : ""}</span>
+          <h3 style={{ ...TYPE.h3, fontSize: 17, margin: 0, color: INK.ink }}>{o.title}</h3>
+          <strong style={{ fontSize: 15, color: INK.ink }}>{valueText(o) === "Not stated" ? "Value not stated" : valueText(o)}</strong>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 12, alignItems: "center", background: INK.canvas, borderRadius: 10, padding: "10px 12px" }}>
+          <div style={{ display: "grid", gap: 8, minWidth: 0 }}>
+            <span style={{ display: "flex", gap: 8, alignItems: "center" }}><span style={{ fontSize: 12, color: INK.muted, width: 62 }}>Relevance</span><Signal word={a.relWord} colour={relColour(a)} label="Relevance" /></span>
+            <DaysBar days={daysTo(o.closing_datetime)} />
+          </div>
+          <span style={{ display: "grid", justifyItems: "center", gap: 2 }}><Ring value={ready} total={total} size={54} colour={ready === total ? STATUS.good : STATUS.warn} label={`${ready} of ${total} documents ready`} /><span style={{ fontSize: 11, color: INK.muted }}>docs ready</span></span>
+        </div>
+        <span style={{ ...TYPE.small, color: INK.body, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{a.relWhy}</span>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: "auto" }}>
+          <button type="button" onClick={onOpen} style={ui.primary} aria-label={`See what it takes: ${o.title}`}>See what it takes</button>
+          {canSave && <button type="button" aria-pressed={saved} onClick={toggleSave} style={ui.button}>{saved ? "Saved" : "Save"}</button>}
+        </div>
       </div>
     </article>
   );
@@ -75,51 +75,50 @@ function ForYou({ ranked, sme, paid, mine, toggleSave, onOpen, goExplore, feedNo
   const first = matches[0];
   return (
     <div style={{ display: "grid", gap: 20 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
-        <div style={{ display: "grid", gap: 6, maxWidth: 640 }}>
-          <h1 style={{ ...TYPE.display, fontSize: 36, margin: 0, color: INK.ink }}>Win the right work.</h1>
-          <p style={{ ...TYPE.body, fontSize: 16, margin: 0 }}>Tenders matched to what {sme.profile?.entityOverview?.tradingName || sme.profile?.entityOverview?.registeredName || "your business"} does, with what it takes to bid on each.</p>
-        </div>
-        {!thin && <p style={{ ...TYPE.small, margin: 0, color: INK.muted }}>{matches.length} match{matches.length === 1 ? "" : "es"} open now, {matches.filter((a) => (daysTo(a.o.closing_datetime) ?? 99) <= 7).length} closing in the next 7 days</p>}
-      </div>
+      <PageHero title="Win the right work." kind={first ? sceneFor(first.o) : "document"}
+        line={`Tenders matched to what ${sme.profile?.entityOverview?.tradingName || sme.profile?.entityOverview?.registeredName || "your business"} does, with what it takes to bid on each.`}
+        stats={thin ? [] : [
+          { n: matches.length, label: matches.length === 1 ? "match open now" : "matches open now" },
+          { n: matches.filter((a) => (daysTo(a.o.closing_datetime) ?? 99) <= 7).length, label: "closing in 7 days", colour: "#F4B9B2" },
+          { n: matches.filter((a) => a.o.invited).length, label: "invitations" },
+          { n: matches.filter((a) => a.relWord === "Strong").length, label: "strong fits" },
+        ]} />
 
       {thin ? (
-        <Card>
-          <h2 style={{ ...TYPE.h2, margin: 0, color: INK.ink }}>Tell us what you do, and we will find the tenders</h2>
-          <p style={{ margin: 0 }}>Matching reads the products, services, sectors, province and turnover in your profile. Add them once and every tender shows how well it fits.</p>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}><a href="/profile" style={ui.primary}>Complete my profile</a><button type="button" onClick={goExplore} style={ui.button}>Explore all open tenders</button></div>
-        </Card>
+        <EmptyArt kind="document" title="Tell us what you do, and we will find the tenders" line="Add your services, sectors and province once. Every tender then shows how well it fits.">
+          <a href="/profile" style={ui.primary}>Complete my profile</a><button type="button" onClick={goExplore} style={ui.button}>Explore all open tenders</button>
+        </EmptyArt>
       ) : !matches.length ? (
-        <Card>
-          <h2 style={{ ...TYPE.h2, margin: 0, color: INK.ink }}>No open tenders fit your business right now</h2>
-          <p style={{ margin: 0 }}>BIG checks new tenders every day and will show them here. Meanwhile, you can browse everything that is open, or widen the provinces and services in your profile.</p>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}><button type="button" onClick={goExplore} style={ui.primary}>Explore all open tenders</button><a href="/profile" style={ui.button}>Update my profile</a></div>
-        </Card>
+        <EmptyArt kind="calendar" title="No open tenders fit your business right now" line="BIG checks new tenders every day. Browse everything open, or widen your provinces and services.">
+          <button type="button" onClick={goExplore} style={ui.primary}>Explore all open tenders</button><a href="/profile" style={ui.button}>Update my profile</a>
+        </EmptyArt>
       ) : (
         <>
           {text && (
-            <section style={{ background: BRAND.birch, borderRadius: 16, padding: "24px 28px", color: "#FFFFFF", display: "grid", gap: 12 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, ...TYPE.meta, color: BRAND.greyGoose }}>
+            <section style={{ background: INK.warm, border: `1px solid ${INK.line}`, borderLeft: `5px solid ${BRAND.earth}`, borderRadius: 16, padding: "22px 26px", color: INK.ink, display: "grid", gap: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, ...TYPE.meta, color: INK.muted }}>
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 L9.6 6.4 L14.5 8 L9.6 9.6 L8 14.5 L6.4 9.6 L1.5 8 L6.4 6.4 Z" fill={BRAND.earth} /></svg>
                 Your briefing for this week
               </div>
               <p style={{ margin: 0, fontSize: 17, lineHeight: 1.55, maxWidth: 860 }}>{text}</p>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-                <button type="button" onClick={() => onOpen(first.o.id)} style={{ ...ui.button, background: BRAND.merino, borderColor: BRAND.merino, color: BRAND.birch }}>Open {shortTitle(first.o)}</button>
-                <a href="/my-documents" style={{ ...ui.button, background: "transparent", borderColor: "rgba(255,255,255,0.4)", color: "#FFFFFF" }}>Fix gaps in My Documents</a>
-                <span style={{ ...TYPE.meta, fontWeight: 400, color: BRAND.heatheredGrey }}>Written from your matches and My Documents.</span>
+                <button type="button" onClick={() => onOpen(first.o.id)} style={ui.primary}>Open {shortTitle(first.o)}</button>
+                <a href="/my-documents" style={ui.button}>Fix gaps in My Documents</a>
+                <span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>Written from your matches and My Documents.</span>
               </div>
             </section>
           )}
           {dates.length > 0 && (
             <div style={{ display: "grid", gap: 10 }}>
               <h2 style={{ ...TYPE.h3, margin: 0, color: INK.ink }}>Coming up</h2>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 12 }}>
                 {dates.map((x) => (
-                  <button key={x.id} type="button" onClick={() => onOpen(x.o.id)} style={{ ...ui.card, textAlign: "left", cursor: "pointer", fontFamily: FONT.body, borderTop: `3px solid ${x.tone === "bad" ? STATUS.bad : x.tone === "warn" ? STATUS.warn : BRAND.heatheredGrey}`, padding: "12px 14px", display: "grid", gap: 2 }}>
-                    <strong style={{ fontSize: 13, color: INK.ink }}>{new Date(x.at).toLocaleDateString("en-ZA", { weekday: "short", day: "numeric", month: "short" })}</strong>
-                    <span style={{ fontSize: 13, color: INK.body }}>{x.what}</span>
-                    <span style={{ fontSize: 12, color: INK.muted }}>{shortTitle(x.o)}</span>
+                  <button key={x.id} type="button" className="big-lift" onClick={() => onOpen(x.o.id)} style={{ ...ui.card, textAlign: "left", cursor: "pointer", fontFamily: FONT.body, borderTop: `3px solid ${x.tone === "bad" ? STATUS.bad : x.tone === "warn" ? STATUS.warn : BRAND.heatheredGrey}`, padding: "12px 14px", display: "flex", gap: 12, alignItems: "center" }}>
+                    <DateTile iso={x.at} />
+                    <span style={{ display: "grid", gap: 2, minWidth: 0 }}>
+                      <strong style={{ fontSize: 13, color: INK.ink }}>{x.what}</strong>
+                      <span style={{ fontSize: 12, color: INK.muted }}>{shortTitle(x.o)}</span>
+                    </span>
                   </button>
                 ))}
               </div>
@@ -156,10 +155,12 @@ function Explore({ assessed, onOpen, feedNote }) {
   const sel = (k, label, opts) => <label style={{ ...ui.label, fontWeight: 500, fontSize: 12, color: INK.muted }}>{label}<select value={f[k]} onChange={set(k)} style={{ ...ui.field, minWidth: 150 }}>{opts}</select></label>;
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <div style={{ display: "grid", gap: 6 }}>
-        <h1 style={{ ...TYPE.h1, margin: 0, color: INK.ink }}>Every open tender</h1>
-        <p style={{ margin: 0 }}>Government, state-owned and corporate tenders from eTenders, partner portals and corporates on BIG Prism, checked and in one list. Closed tenders leave the list on their own.</p>
-      </div>
+      <PageHero title="Every open tender" kind="document" line="Government, state-owned and corporate tenders, checked and in one list. Closed tenders leave on their own."
+        stats={[
+          { n: assessed.filter(({ o }) => isOpen(o)).length, label: "open now" },
+          { n: assessed.filter(({ o }) => isOpen(o) && (daysTo(o.closing_datetime) ?? 99) <= 7).length, label: "closing in 7 days", colour: "#F4B9B2" },
+          { n: cats.length, label: "categories" },
+        ]} />
       <div role="search" style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "end" }}>
         <label style={{ ...ui.label, fontWeight: 500, fontSize: 12, color: INK.muted, flex: "1 1 260px" }}>Search<input type="search" value={f.q} onChange={set("q")} placeholder="Title, buyer or tender number" style={ui.field} /></label>
         {sel("province", "Province", <><option value="all">All provinces</option><option value="national">National</option>{PROVINCES.map((p) => <option key={p}>{p}</option>)}</>)}
@@ -170,17 +171,19 @@ function Explore({ assessed, onOpen, feedNote }) {
       {list.length ? (
         <div style={{ display: "grid", gap: 10 }}>
           {list.map((a) => (
-            <article key={a.o.id} style={{ ...ui.card, padding: "14px 18px", display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 16, alignItems: "center" }}>
-              <div style={{ display: "grid", gap: 4, minWidth: 0 }}>
+            <article key={a.o.id} className="big-lift" style={{ ...ui.card, padding: "12px 16px 12px 12px", display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center" }}>
+              <div aria-hidden="true" style={{ flex: "0 0 112px", height: 72, borderRadius: 10, background: tint(KIND_COLOUR[sceneFor(a.o)] || ACCENTS.copper, 0.13), padding: "8px 6px 0", boxSizing: "border-box" }}><Scene kind={sceneFor(a.o)} /></div>
+              <div style={{ display: "grid", gap: 4, minWidth: 0, flex: "999 1 300px" }}>
                 <span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{a.o.issuer_name}, {ENTITY_TYPES[a.o.entity_type] || "Buyer"}{a.o.tender_number ? `, ${a.o.tender_number}` : ""}</span>
                 <strong style={{ fontSize: 16, fontWeight: 600, color: INK.ink }}>{a.o.title}</strong>
-                <span style={TYPE.small}>{valueText(a.o) === "Not stated" ? "Value not stated" : valueText(a.o)}. {isOpen(a.o) ? `Closes ${fmtDate(a.o.closing_datetime, false)}` : "Closed"}. Relevance: <strong style={{ color: fg(a.relTone) }}>{a.relWord}</strong>{a.o.sample ? ". Sample" : ""}</span>
+                <span style={TYPE.small}><strong style={{ color: INK.ink }}>{valueText(a.o) === "Not stated" ? "Value not stated" : valueText(a.o)}</strong>{a.o.province ? ` · ${a.o.province}` : " · National"}{a.o.sample ? " · Sample" : ""}</span>
               </div>
+              <div style={{ flex: "1 1 150px", display: "grid", gap: 8, minWidth: 140 }}><Signal word={a.relWord} colour={relColour(a)} label="Relevance" /><DaysBar days={daysTo(a.o.closing_datetime)} /></div>
               <button type="button" onClick={() => onOpen(a.o.id)} style={ui.button} aria-label={`Open ${a.o.title}`}>Open</button>
             </article>
           ))}
         </div>
-      ) : <Card><p style={{ margin: 0 }}>No tenders match these filters. Clear a filter or search for something broader.</p></Card>}
+      ) : <EmptyArt kind="document" title="No tenders match these filters" line="Clear a filter or search for something broader." />}
       <label style={{ display: "flex", gap: 8, alignItems: "center", ...TYPE.small, color: INK.muted }}><input type="checkbox" checked={f.closed} onChange={set("closed")} />Show closed tenders{hiddenClosed ? ` (${hiddenClosed} hidden)` : ""}</label>
       {feedNote && <p role="status" style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted, margin: 0 }}>{feedNote}</p>}
     </div>
@@ -188,6 +191,26 @@ function Explore({ assessed, onOpen, feedNote }) {
 }
 
 // ---------- Tender page ----------
+// How the points split, as one bar: price, functionality and specific goals. Read from the scoring rows.
+function ScoreBar({ rows }) {
+  const groups = [["Price", ACCENTS.copper, (c) => /^price/i.test(c)], ["Functionality", ACCENTS.petrol, (c) => /^functionality/i.test(c)], ["Specific goals", ACCENTS.violet, (c) => /^specific goal/i.test(c)]]
+    .map(([name, colour, test]) => [name, colour, rows.filter(([c]) => test(c)).reduce((t, [, p]) => t + (Number(p) || 0), 0)]);
+  const price = groups[0][2]; const goals = groups[2][2];
+  const parts = [["Price", ACCENTS.copper, price], ["Specific goals", ACCENTS.violet, goals]].filter((g) => g[2] > 0);
+  const total = parts.reduce((t, g) => t + g[2], 0);
+  if (!total) return null;
+  const fn = groups[1][2];
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      <div aria-hidden="true" style={{ display: "flex", height: 14, borderRadius: 7, overflow: "hidden" }}>{parts.map(([n, c, v]) => <span key={n} style={{ width: `${(v / total) * 100}%`, background: c }} />)}</div>
+      <div style={{ display: "flex", gap: 16, flexWrap: "wrap", ...TYPE.small }}>
+        {parts.map(([n, c, v]) => <span key={n} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: c }} /><strong style={{ color: INK.ink }}>{v}</strong> {n.toLowerCase()}</span>)}
+        {fn > 0 && <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: ACCENTS.petrol }} />Functionality is a threshold you must pass first</span>}
+      </div>
+    </div>
+  );
+}
+
 const MARK = { pass: ["✓", "Ready", "good"], risk: ["!", "To do", "warn"], fail: ["✕", "Missing", "bad"], info: ["i", "Optional", "info"] };
 function Gates({ a }) {
   return (
@@ -212,7 +235,9 @@ function TenderPage({ a, paid, mine, bid, toggleSave, onBack, backLabel, onDecid
       <button type="button" onClick={onBack} style={{ ...ui.quiet, justifySelf: "start" }}>Back to {backLabel}</button>
       {(o.amendments || []).map((x, i) => <div key={i} role="status" style={{ background: STATUS.infoSoft, color: "#1F5F6E", borderRadius: 12, padding: "12px 16px", ...TYPE.small }}><strong>Amended {fmtDate(x.date, false)}.</strong> {x.text}</div>)}
       {o.status === "cancelled" && <div role="status" style={{ background: STATUS.badSoft, color: "#9C2A22", borderRadius: 12, padding: "12px 16px", ...TYPE.small }}><strong>Cancelled by the buyer.</strong> Anything you prepared stays in My bids.</div>}
-      <section style={{ ...ui.card, padding: "24px 28px", display: "grid", gap: 14 }}>
+      <section style={{ ...ui.card, padding: 0, overflow: "hidden", display: "grid" }}>
+      <CardArt kind={sceneFor(o)} height={170} chip={o.invited ? "You are invited" : TYPE_LABEL[o.tender_type] || "Tender"} date={o.closing_datetime} />
+      <div style={{ padding: "22px 28px 24px", display: "grid", gap: 14 }}>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><Tag>{TYPE_LABEL[o.tender_type] || "Tender"}</Tag>{o.tender_number && <Tag>{o.tender_number}</Tag>}{o.invited && <Tag tone="info">You are invited</Tag>}{o.sample && <Tag tone="muted">Sample</Tag>}{bid && <Tag tone="good">In My bids</Tag>}</div>
         <div style={{ display: "grid", gap: 4 }}>
           <span style={{ ...TYPE.small, color: INK.muted }}>{o.issuer_name}</span>
@@ -220,7 +245,7 @@ function TenderPage({ a, paid, mine, bid, toggleSave, onBack, backLabel, onDecid
           <span>{valueText(o) === "Not stated" ? "Value not stated" : valueText(o)}. {[o.municipality || o.city, o.province].filter(Boolean).join(", ") || "National"}.</span>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 12 }}>
-          {keyDates.map(([k, v]) => <div key={k} style={{ background: INK.canvas, borderRadius: 10, padding: "10px 14px", display: "grid", gap: 2 }}><span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{k}</span><strong style={{ fontSize: 14, color: INK.ink }}>{v}</strong></div>)}
+          {keyDates.map(([k, v], i) => <div key={k} style={{ background: INK.canvas, borderRadius: 10, padding: "10px 14px", display: "flex", gap: 12, alignItems: "center" }}><DateTile iso={[o.briefing_datetime, o.questions_deadline, o.closing_datetime].filter(Boolean)[i]} /><span style={{ display: "grid", gap: 2 }}><span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{k}</span><strong style={{ fontSize: 14, color: INK.ink }}>{v}</strong></span></div>)}
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           {bid ? <button type="button" onClick={onWork} style={ui.primary}>Open the bid workspace</button> : <button type="button" onClick={onDecide} disabled={!paid} style={{ ...ui.primary, opacity: paid ? 1 : 0.5 }}>Decide whether to bid</button>}
@@ -228,6 +253,7 @@ function TenderPage({ a, paid, mine, bid, toggleSave, onBack, backLabel, onDecid
           {(o.source_url || o.submission_url) && <a href={o.source_url || o.submission_url} target="_blank" rel="noopener noreferrer" style={ui.button}>View the original tender</a>}
         </div>
         {!paid && <span style={{ ...TYPE.small, color: "#8A5300" }}>Bid decisions, calendar dates, alerts and My bids come with BIG BIDS. <UnlockBids label="Unlock BIG BIDS" style={{ ...ui.quiet, fontSize: 13 }} /></span>}
+      </div>
       </section>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>
         <div style={{ flex: "999 1 560px", minWidth: 0, display: "grid", gap: 20 }}>
@@ -240,6 +266,7 @@ function TenderPage({ a, paid, mine, bid, toggleSave, onBack, backLabel, onDecid
             <H2 aside={o.scoring?.scheme}>How it is scored</H2>
             {o.scoring ? (
               <>
+                <ScoreBar rows={o.scoring.rows} />
                 <div style={{ overflowX: "auto" }}>
                   <table style={{ width: "100%", borderCollapse: "collapse", ...TYPE.small }}>
                     <thead><tr><th scope="col" style={{ textAlign: "left", padding: "8px 10px", color: INK.muted, fontWeight: 500, borderBottom: `1px solid ${INK.line}` }}>Criterion</th><th scope="col" style={{ textAlign: "left", padding: "8px 10px", color: INK.muted, fontWeight: 500, borderBottom: `1px solid ${INK.line}` }}>Points</th><th scope="col" style={{ textAlign: "left", padding: "8px 10px", color: INK.muted, fontWeight: 500, borderBottom: `1px solid ${INK.line}` }}>Note</th></tr></thead>
@@ -252,9 +279,9 @@ function TenderPage({ a, paid, mine, bid, toggleSave, onBack, backLabel, onDecid
           </Card>
         </div>
         <aside style={{ flex: "1 1 340px", minWidth: 0, display: "grid", gap: 20 }} aria-label="Fit and readiness">
-          <Card><H2>Why it fits</H2><span><strong style={{ color: fg(a.relTone) }}>{a.relWord} relevance.</strong> {a.relWhy}</span></Card>
+          <Card><H2>Why it fits</H2><Signal word={a.relWord} colour={relColour(a)} label="Relevance" /><span>{a.relWhy}</span></Card>
           <Card>
-            <H2 aside={a.readWord}>Can we bid?</H2>
+            <div style={{ display: "flex", gap: 14, alignItems: "center" }}><Ring value={readyOf(a).ready} total={readyOf(a).total} size={64} colour={readyOf(a).ready === readyOf(a).total ? STATUS.good : STATUS.warn} label={a.readWord} /><div style={{ display: "grid", gap: 2 }}><h2 style={{ ...TYPE.h3, margin: 0, color: INK.ink }}>Can we bid?</h2><span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{a.readWord}</span></div></div>
             <Gates a={a} />
             {a.partner && <div style={{ background: INK.warm, borderRadius: 10, padding: "12px 14px", ...TYPE.small, display: "grid", gap: 8 }}><span><strong style={{ color: INK.ink }}>Partner route.</strong> A joint venture or subcontract with a firm that holds the grading or certificate can close this gap.</span><a href="/requests/products-services" style={{ ...ui.button, justifySelf: "start" }}>Find a partner</a></div>}
             <a href="/my-documents" style={{ ...ui.button, justifySelf: "start" }}>Fix gaps in My Documents</a>
@@ -405,10 +432,11 @@ function MyBids({ assessed, mine, bids, setBidFor, onOpen, onWork, paid }) {
   const EDGE = { deciding: BRAND.heatheredGrey, preparing: BRAND.birch, submitted: ACCENTS.petrol, outcome: STATUS.good };
   return (
     <div style={{ display: "grid", gap: 20 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
-        <div style={{ display: "grid", gap: 6 }}><h1 style={{ ...TYPE.h1, margin: 0, color: INK.ink }}>My bids</h1><p style={{ margin: 0 }}>Every bid, what happens next and who is on it.</p></div>
-        <p style={{ margin: 0, ...TYPE.small, color: INK.muted }}>{decided ? `Won ${won} of ${decided} decided bid${decided === 1 ? "" : "s"}` : "Win rate appears once you record outcomes"}</p>
-      </div>
+      <PageHero title="My bids" kind="handshake" line="Every bid, what happens next and who is on it."
+        stats={paid ? [
+          { n: cards.deciding.length, label: "deciding" }, { n: cards.preparing.length, label: "preparing" }, { n: cards.submitted.length, label: "submitted" },
+          { n: decided ? `${won}/${decided}` : "–", label: decided ? "won" : "win rate after outcomes" },
+        ] : []} />
       {!paid ? <Upsell>My bids comes with BIG BIDS: plan each bid with tasks and owners, build the tender pack and track every outcome.</Upsell> : (
         <>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 14 }}>
@@ -417,7 +445,11 @@ function MyBids({ assessed, mine, bids, setBidFor, onOpen, onWork, paid }) {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "2px 4px" }}><strong style={{ fontSize: 14, color: INK.ink }}>{name}</strong><span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{cards[k].length || hint}</span></div>
                 {cards[k].map((c) => (
                   <article key={c.id} style={{ ...ui.card, boxShadow: "none", borderLeft: `3px solid ${c.b?.stage === "lost" ? STATUS.bad : EDGE[k]}`, borderRadius: 10, padding: "12px 14px", display: "grid", gap: 6 }}>
-                    <strong style={{ fontSize: 14, lineHeight: 1.35, color: INK.ink, fontWeight: 600 }}>{c.a.o.title}</strong>
+                    <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                      <span aria-hidden="true" style={{ flex: "0 0 52px", height: 34, borderRadius: 6, background: tint(KIND_COLOUR[sceneFor(c.a.o)] || ACCENTS.copper, 0.14), padding: "3px 2px 0", boxSizing: "border-box" }}><Scene kind={sceneFor(c.a.o)} /></span>
+                      <strong style={{ fontSize: 14, lineHeight: 1.35, color: INK.ink, fontWeight: 600 }}>{c.a.o.title}</strong>
+                    </div>
+                    <Steps steps={["deciding", "preparing", "submitted", "outcome"]} current={k} />
                     <span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{c.a.o.issuer_name}</span>
                     {c.a.o.status === "cancelled" && <Tag tone="bad">Cancelled by the buyer</Tag>}
                     <span style={{ ...TYPE.small, color: c.b?.stage === "won" ? STATUS.good : c.b?.stage === "lost" ? STATUS.bad : INK.body }}>{c.next}</span>
@@ -445,7 +477,7 @@ function MyBids({ assessed, mine, bids, setBidFor, onOpen, onWork, paid }) {
               <ul style={{ margin: "8px 0 0", paddingLeft: 18, ...TYPE.small }}>{nobid.map((c) => <li key={c.id}>{c.a.o.title}: {c.b.reason || "no reason given"}</li>)}</ul>
             </details>
           )}
-          {!Object.keys(bids).length && !cards.deciding.length && <Card><p style={{ margin: 0 }}>No bids yet. Save a tender to start deciding, or open one and choose "Decide whether to bid".</p></Card>}
+          {!Object.keys(bids).length && !cards.deciding.length && <EmptyArt kind="handshake" title="No bids yet" line={'Save a tender to start deciding, or open one and choose "Decide whether to bid".'} />}
         </>
       )}
     </div>
@@ -485,7 +517,7 @@ export default function BidsPage() {
   const myCount = Object.values(bids).filter((b) => b.stage !== "nobid").length;
   return (
     <div className="big-kit" style={{ display: "grid", gap: 20, minWidth: 0, fontFamily: FONT.body, color: INK.body, ...TYPE.body }}>
-      <style>{KIT_CSS}</style>
+      <style>{KIT_CSS}</style><VisStyle />
       <nav aria-label="BIG BIDS" style={{ display: "flex", gap: 4, flexWrap: "wrap", borderBottom: `1px solid ${INK.line}` }}>
         {[["foryou", "For you"], ["explore", "Explore"], ["bids", `My bids${myCount ? ` (${myCount})` : ""}`]].map(([k, l]) => (
           <button key={k} type="button" aria-current={tab === k ? "page" : undefined} onClick={() => setScreen({ name: k, id: null, from: k })} style={{ border: "none", background: "none", padding: "12px 14px", fontFamily: FONT.body, fontSize: 15, fontWeight: 600, cursor: "pointer", color: tab === k ? INK.ink : INK.muted, borderBottom: `3px solid ${tab === k ? BRAND.oldCopper : "transparent"}`, marginBottom: -1 }}>{l}</button>

@@ -18,11 +18,14 @@ import {
   AlertCircle,
 } from "lucide-react"
 import emailjs from "@emailjs/browser"
+import { PAYMENTS_LIVE, PaymentsOffDialog } from "../../billing/payments"
 
 const GovernanceTab = () => {
   const [activeSubTab, setActiveSubTab] = useState("legal")
   const [selectedItems, setSelectedItems] = useState({})
   const [isPaymentLoading, setIsPaymentLoading] = useState(false)
+  // Paid checkout is off until real payments are connected (13 Dec 2026).
+  const [paymentsOff, setPaymentsOff] = useState(false)
   const [showCheckout, setShowCheckout] = useState(false)
   const [paymentProcessing, setPaymentProcessing] = useState(false)
 
@@ -39,16 +42,16 @@ const GovernanceTab = () => {
 
   const colors = {
     darkBrown: "#372C27",
-    mediumBrown: "#5D4037",
-    lightBrown: "#8D6E63",
-    accentGold: "#A67C52",
-    offWhite: "#F5F2F0",
-    cream: "#EFEBE9",
-    lightTan: "#D7CCC8",
-    darkText: "#2C2927",
-    lightText: "#F5F2F0",
-    gradientStart: "#4A352F",
-    gradientEnd: "#7D5A50",
+    mediumBrown: "#372C27",
+    lightBrown: "#6B6B6B",
+    accentGold: "#9E6E3C",
+    offWhite: "#F6F5F2",
+    cream: "#F6F5F2",
+    lightTan: "#E4E4E4",
+    darkText: "#1C1C1C",
+    lightText: "#F6F5F2",
+    gradientStart: "#372C27",
+    gradientEnd: "#6B6B6B",
   }
 
   const governanceCategories = {
@@ -507,7 +510,7 @@ const GovernanceTab = () => {
       marginTop: "1rem",
     },
     alertBanner: {
-      background: `linear-gradient(135deg, rgba(166, 124, 82, 0.1) 0%, rgba(93, 64, 55, 0.05) 100%)`,
+      background: `linear-gradient(135deg, rgba(158, 110, 60, 0.1) 0%, rgba(55, 44, 39, 0.05) 100%)`,
       border: `2px solid ${colors.accentGold}`,
       padding: "1rem 1.5rem",
       borderRadius: "10px",
@@ -838,6 +841,7 @@ const GovernanceTab = () => {
   }
 
   const processPurchase = async () => {
+    if (!PAYMENTS_LIVE) { setPaymentsOff(true); return }
     const auth = getAuth()
     const user = auth.currentUser
 
@@ -1021,6 +1025,7 @@ const GovernanceTab = () => {
 
   return (
     <div style={styles.container}>
+      {paymentsOff && <PaymentsOffDialog what="a BIG Score service" onClose={() => setPaymentsOff(false)} />}
       <div style={styles.header}>
         <h2 style={styles.title}>Boost Governance Score</h2>
         <p style={styles.subtitle}>Prove that your business has structure, leadership, and long-term thinking.</p>

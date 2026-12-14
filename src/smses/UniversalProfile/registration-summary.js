@@ -367,19 +367,19 @@ export default function RegistrationSummary({ data, open, onClose, onComplete })
       style={{
         marginBottom: "10px",
         padding: "10px 12px",
-        background: "rgba(166,124,82,0.05)",
+        background: "rgba(158, 110, 60,0.05)",
         borderRadius: "8px",
-        border: "1px solid rgba(200,182,166,0.2)",
+        border: "1px solid rgba(188, 174, 156,0.2)",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
         {offering.isPrimary && <Star />}
-        <span style={{ fontWeight: "600", color: "#4a352f", fontSize: "14px" }}>
+        <span style={{ fontWeight: "600", color: "#372C27", fontSize: "14px" }}>
           {offering.name || "Untitled"}
         </span>
       </div>
       {offering.breadcrumb && (
-        <div style={{ fontSize: "12px", color: "#7d5a50", marginBottom: "4px" }}>
+        <div style={{ fontSize: "12px", color: "#6B6B6B", marginBottom: "4px" }}>
           {offering.breadcrumb}
         </div>
       )}
@@ -389,12 +389,12 @@ export default function RegistrationSummary({ data, open, onClose, onComplete })
         </div>
       )}
       {offering.description && (
-        <div style={{ fontSize: "13px", color: "#4a352f", lineHeight: 1.5, marginBottom: "4px" }}>
+        <div style={{ fontSize: "13px", color: "#372C27", lineHeight: 1.5, marginBottom: "4px" }}>
           {offering.description}
         </div>
       )}
       {offering.industries?.length > 0 && (
-        <div style={{ fontSize: "11px", color: "#7d5a50" }}>
+        <div style={{ fontSize: "11px", color: "#6B6B6B" }}>
           <strong>Industries:</strong> {offering.industries.join(" • ")}
         </div>
       )}
@@ -419,8 +419,8 @@ export default function RegistrationSummary({ data, open, onClose, onComplete })
         <div className="mt-4 space-y-6">
           {/* Entity Overview */}
           {data.entityOverview && (
-            <div className="bg-brown-50 p-4 rounded-lg" style={{ backgroundColor: "#efebe9" }}>
-              <h3 className="text-lg font-semibold text-brown-700 mb-2" style={{ color: "#5d4037" }}>
+            <div className="bg-brown-50 p-4 rounded-lg" style={{ backgroundColor: "#F6F5F2" }}>
+              <h3 className="text-lg font-semibold text-brown-700 mb-2" style={{ color: "#372C27" }}>
                 Entity Overview
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -444,8 +444,8 @@ export default function RegistrationSummary({ data, open, onClose, onComplete })
 
           {/* Ownership & Management */}
           {data.ownershipManagement && (
-            <div className="bg-brown-50 p-4 rounded-lg" style={{ backgroundColor: "#efebe9" }}>
-              <h3 className="text-lg font-semibold text-brown-700 mb-2" style={{ color: "#5d4037" }}>
+            <div className="bg-brown-50 p-4 rounded-lg" style={{ backgroundColor: "#F6F5F2" }}>
+              <h3 className="text-lg font-semibold text-brown-700 mb-2" style={{ color: "#372C27" }}>
                 Ownership & Management
               </h3>
 
@@ -517,8 +517,8 @@ export default function RegistrationSummary({ data, open, onClose, onComplete })
 
           {/* Contact Details */}
           {data.contactDetails && (
-            <div className="bg-brown-50 p-4 rounded-lg" style={{ backgroundColor: "#efebe9" }}>
-              <h3 className="text-lg font-semibold text-brown-700 mb-2" style={{ color: "#5d4037" }}>Contact Details</h3>
+            <div className="bg-brown-50 p-4 rounded-lg" style={{ backgroundColor: "#F6F5F2" }}>
+              <h3 className="text-lg font-semibold text-brown-700 mb-2" style={{ color: "#372C27" }}>Contact Details</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <p><span className="font-medium">Primary Contact:</span> {formatValue(data.contactDetails.contactTitle)} {formatValue(data.contactDetails.contactName)}</p>
@@ -544,8 +544,8 @@ export default function RegistrationSummary({ data, open, onClose, onComplete })
 
           {/* Legal & Compliance */}
           {data.legalCompliance && (
-            <div className="bg-brown-50 p-4 rounded-lg" style={{ backgroundColor: "#efebe9" }}>
-              <h3 className="text-lg font-semibold text-brown-700 mb-2" style={{ color: "#5d4037" }}>Legal & Compliance</h3>
+            <div className="bg-brown-50 p-4 rounded-lg" style={{ backgroundColor: "#F6F5F2" }}>
+              <h3 className="text-lg font-semibold text-brown-700 mb-2" style={{ color: "#372C27" }}>Legal & Compliance</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <p><span className="font-medium">Tax Number:</span> {formatValue(data.legalCompliance.taxNumber)}</p>
@@ -572,8 +572,8 @@ export default function RegistrationSummary({ data, open, onClose, onComplete })
             const hasAny = products.length || services.length || legacyProductCats.length || legacyServiceCats.length
             if (!hasAny) return null
             return (
-              <div className="bg-brown-50 p-4 rounded-lg" style={{ backgroundColor: "#efebe9" }}>
-                <h3 className="text-lg font-semibold text-brown-700 mb-2" style={{ color: "#5d4037" }}>Products & Services</h3>
+              <div className="bg-brown-50 p-4 rounded-lg" style={{ backgroundColor: "#F6F5F2" }}>
+                <h3 className="text-lg font-semibold text-brown-700 mb-2" style={{ color: "#372C27" }}>Products & Services</h3>
 
                 <p><span className="font-medium">Entity Type:</span> {formatValue(data.productsServices.entityType)}</p>
                 <p><span className="font-medium">Offering Type:</span> {formatValue(data.productsServices.offeringType)}</p>
@@ -653,8 +653,8 @@ export default function RegistrationSummary({ data, open, onClose, onComplete })
 
           {/* How Did You Hear About Us */}
           {data.howDidYouHear && (
-            <div className="bg-brown-50 p-4 rounded-lg" style={{ backgroundColor: "#efebe9" }}>
-              <h3 className="text-lg font-semibold text-brown-700 mb-2" style={{ color: "#5d4037" }}>How Did You Hear About Us</h3>
+            <div className="bg-brown-50 p-4 rounded-lg" style={{ backgroundColor: "#F6F5F2" }}>
+              <h3 className="text-lg font-semibold text-brown-700 mb-2" style={{ color: "#372C27" }}>How Did You Hear About Us</h3>
               <p><span className="font-medium">Source:</span> {formatValue(data.howDidYouHear.source)}</p>
 
               {data.howDidYouHear.source === "referral" && data.howDidYouHear.referralName && (
@@ -680,8 +680,8 @@ export default function RegistrationSummary({ data, open, onClose, onComplete })
 
           {/* Declaration & Consent */}
           {data.declarationConsent && (
-            <div className="bg-brown-50 p-4 rounded-lg" style={{ backgroundColor: "#efebe9" }}>
-              <h3 className="text-lg font-semibold text-brown-700 mb-2" style={{ color: "#5d4037" }}>Declaration & Consent</h3>
+            <div className="bg-brown-50 p-4 rounded-lg" style={{ backgroundColor: "#F6F5F2" }}>
+              <h3 className="text-lg font-semibold text-brown-700 mb-2" style={{ color: "#372C27" }}>Declaration & Consent</h3>
               <p><span className="font-medium">Accuracy Declaration:</span> {data.declarationConsent.accuracy ? "Confirmed" : "Not Confirmed"}</p>
               <p><span className="font-medium">Data Processing Consent:</span> {data.declarationConsent.dataProcessing ? "Given" : "Not Given"}</p>
               <p><span className="font-medium">Terms & Conditions Agreement:</span> {data.declarationConsent.termsConditions ? "Agreed" : "Not Agreed"}</p>
@@ -694,7 +694,7 @@ export default function RegistrationSummary({ data, open, onClose, onComplete })
               onClick={generatePDF}
               disabled={isGenerating}
               className="bg-brown-600"
-              style={{ backgroundColor: "#795548", color: "white" }}
+              style={{ backgroundColor: "#754A2D", color: "white" }}
             >
               <Download /> {isGenerating ? "Generating PDF..." : "Download PDF"}
             </Button>

@@ -93,7 +93,7 @@ const ELEMENT_PURPOSE = {
 const GAP_SEVERITY = {
   high: { bg: "#fdecea", border: "#e6b8ac", text: "#B71C1C", label: "Blocking" },
   medium: { bg: "#fff6e8", border: "#e8d0a8", text: "#8a5a00", label: "Weakens the score" },
-  low: { bg: "#f5f2f0", border: "#e6d3c4", text: "#6d4c41", label: "Sharpens the score" },
+  low: { bg: "#F6F5F2", border: "#e6d3c4", text: "#4A3B34", label: "Sharpens the score" },
 }
 
 const QUAL_TIER_STYLE = {
@@ -197,7 +197,7 @@ const findAnalysis = (map, label, aliases = []) => {
 // ═════════════════════════════════════════════════════════════════════════
 
 const T = {
-  ink: "#4e342e", body: "#6d4c41", mute: "#8d6e63", faint: "#a1887f",
+  ink: "#372C27", body: "#4A3B34", mute: "#6B6B6B", faint: "#9E6E3C",
   line: "#e6d3c4", hair: "#f0e8e0", sand: "#f3e8dc",
 }
 
@@ -209,7 +209,7 @@ function Step({ num, title, subtitle, tone, defaultOpen, children }) {
         onClick={() => setOpen(!open)}
         style={{ display: "flex", alignItems: "center", gap: "9px", padding: "10px 12px", cursor: "pointer", background: open ? T.sand : "white" }}
       >
-        <span style={{ background: "#8d6e63", color: "white", borderRadius: "4px", padding: "1px 6px", fontSize: "11px", fontWeight: 800 }}>{num}</span>
+        <span style={{ background: "#6B6B6B", color: "white", borderRadius: "4px", padding: "1px 6px", fontSize: "11px", fontWeight: 800 }}>{num}</span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", fontWeight: 700, color: T.ink, fontSize: "12.5px" }}>{title}</span>
           {subtitle && (
@@ -297,8 +297,8 @@ function BoardPanel({ b, pis }) {
           ].map((band, i) => (
             <span key={i} style={{
               padding: "3px 9px", borderRadius: "20px", fontSize: "11px", fontWeight: band.active ? 700 : 500,
-              background: band.active ? "#8d6e63" : "#f5f2f0", color: band.active ? "white" : T.faint,
-              border: `1px solid ${band.active ? "#6d4c41" : T.line}`,
+              background: band.active ? "#6B6B6B" : "#F6F5F2", color: band.active ? "white" : T.faint,
+              border: `1px solid ${band.active ? "#4A3B34" : T.line}`,
             }}>{band.label}</span>
           ))}
         </div>
@@ -342,7 +342,7 @@ function BoardPanel({ b, pis }) {
         defaultOpen={b.gap === 0}
       >
         {!b.boardExists ? (
-          <div style={{ padding: "11px 13px", background: "#f5f2f0", borderRadius: "8px", border: `1px dashed ${T.line}`, color: T.mute, fontStyle: "italic" }}>
+          <div style={{ padding: "11px 13px", background: "#F6F5F2", borderRadius: "8px", border: `1px dashed ${T.line}`, color: T.mute, fontStyle: "italic" }}>
             No directors are captured, so there is nobody to assess. Adding them under Ownership &amp; Management populates this — the directors are the board.
           </div>
         ) : (
@@ -480,11 +480,13 @@ function EvidenceGaps({ gaps }) {
 // scope "governance"  → Governance Strength, a sub-component of Capital Appeal.
 //                       Mounted headless by FundabilityScoreCard, which receives
 //                       { score, explorer } through onData and renders the block.
-export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpdate, onNavigate, userId: propUserId, scope = "leadership", headless = false, onData, wantPotential = false }) {
+export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpdate, onNavigate, userId: propUserId, scope = "leadership", headless = false, onData, wantPotential = false , openSignal = 0 }) {
   const isGov = scope === "governance"
   // The profile whose scores are shown: passed by the Dashboard (company owner's, or own), else the logged-in user
   const profileUid = propUserId || auth?.currentUser?.uid
   const [showModal, setShowModal] = useState(false)
+  // The BIG Score page opens this card's breakdown directly when its pillar is chosen.
+  useEffect(() => { if (openSignal) setShowModal(true) }, [openSignal])
   const [assessment, setAssessment] = useState(null)
   const [potential, setPotential] = useState(null)
   const [overallScore, setOverallScore] = useState(0)
@@ -939,8 +941,8 @@ export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpda
   return (
     <>
       {/* ── Card ── */}
-      <div style={{ background: "linear-gradient(135deg, #ffffff 0%, #faf8f6 100%)", borderRadius: "20px", boxShadow: "0 8px 32px rgba(141,110,99,0.15)", border: "1px solid #e8ddd6", overflow: "hidden", position: "relative", width: "100%", minWidth: "210px" }}>
-        <div style={{ background: "linear-gradient(135deg, #8d6e63 0%, #6d4c41 100%)", padding: "24px 30px 20px 30px", color: "white", position: "relative" }}>
+      <div style={{ background: "linear-gradient(135deg, #ffffff 0%, #F6F5F2 100%)", borderRadius: "20px", boxShadow: "0 8px 32px rgba(107, 107, 107,0.15)", border: "1px solid #E4E4E4", overflow: "hidden", position: "relative", width: "100%", minWidth: "210px" }}>
+        <div style={{ background: "linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)", padding: "24px 30px 20px 30px", color: "white", position: "relative" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
             <h2 style={{ margin: 0, fontSize: "15px", fontWeight: 700, letterSpacing: "0.5px", whiteSpace: "nowrap" }}>{isGov ? "Governance Strength" : "Leadership"}</h2>
             <Users size={24} style={{ opacity: 0.8 }} />
@@ -969,9 +971,9 @@ export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpda
 
           <button
             onClick={() => setShowModal(true)}
-            style={{ width: "100%", padding: "12px 16px", borderRadius: "10px", background: "linear-gradient(135deg,#5d4037 0%,#4a2c20 100%)", color: "white", marginTop: "15px", border: "none", fontWeight: 600, fontSize: "12px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", transition: "all 0.3s ease", boxShadow: "0 4px 16px rgba(93,64,55,0.3)", whiteSpace: "nowrap" }}
-            onMouseOver={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 6px 20px rgba(93,64,55,0.4)" }}
-            onMouseOut={(e) => { e.currentTarget.style.transform = "translateY(0px)"; e.currentTarget.style.boxShadow = "0 4px 16px rgba(93,64,55,0.3)" }}
+            style={{ width: "100%", padding: "12px 16px", borderRadius: "10px", background: "linear-gradient(135deg,#372C27 0%,#4a2c20 100%)", color: "white", marginTop: "15px", border: "none", fontWeight: 600, fontSize: "12px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", transition: "all 0.3s ease", boxShadow: "0 4px 16px rgba(55, 44, 39,0.3)", whiteSpace: "nowrap" }}
+            onMouseOver={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 6px 20px rgba(55, 44, 39,0.4)" }}
+            onMouseOut={(e) => { e.currentTarget.style.transform = "translateY(0px)"; e.currentTarget.style.boxShadow = "0 4px 16px rgba(55, 44, 39,0.3)" }}
           >
             <span>Explore your score</span>
             <ChevronDown size={16} />
@@ -988,7 +990,7 @@ export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpda
           onClick={(e) => { if (e.target === e.currentTarget) setShowModal(false) }}
         >
           <div
-            style={{ position: "relative", backgroundColor: "#ffffff", borderRadius: "12px", boxShadow: "0 10px 25px rgba(0,0,0,0.15)", width: "100%", maxWidth: "620px", border: "1px solid #e8ddd6", overflow: "hidden" }}
+            style={{ position: "relative", backgroundColor: "#ffffff", borderRadius: "12px", boxShadow: "0 10px 25px rgba(0,0,0,0.15)", width: "100%", maxWidth: "620px", border: "1px solid #E4E4E4", overflow: "hidden" }}
             onClick={(e) => e.stopPropagation()}
           >
             {explorer ? (
@@ -1000,10 +1002,10 @@ export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpda
                   <>
                     {isGov && b ? (
                       <>
-                        Governance stage: <strong style={{ color: "#5d4037" }}>{b.requirement.stage} — {b.requirement.label}</strong>
+                        Governance stage: <strong style={{ color: "#372C27" }}>{b.requirement.stage} — {b.requirement.label}</strong>
                       </>
                     ) : null}
-                    <div style={{ fontSize: "11.5px", color: "#8d6e63", marginTop: "4px" }}>{scoreLevel.description}</div>
+                    <div style={{ fontSize: "11.5px", color: "#6B6B6B", marginTop: "4px" }}>{scoreLevel.description}</div>
                   </>
                 }
                 about={explorer.about}
@@ -1019,7 +1021,7 @@ export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpda
                 fmtPts={fmtPts}
               />
             ) : (
-              <div style={{ padding: "40px", textAlign: "center", color: "#8d6e63", fontSize: "13px" }}>
+              <div style={{ padding: "40px", textAlign: "center", color: "#6B6B6B", fontSize: "13px" }}>
                 <RefreshCw size={18} className="spin" style={{ marginBottom: "10px" }} />
                 <div>Working out your score…</div>
               </div>

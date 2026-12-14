@@ -2,14 +2,14 @@
 
 
 :root {
-  --light-brown: #f5f0e1;
-  --medium-brown: #e6d7c3;
-  --accent-brown: #c8b6a6;
-  --primary-brown: #a67c52;
-  --dark-brown: #7d5a50;
-  --text-brown: #4a352f;
-  --background-brown: #faf7f2;
-  --pale-brown: #f0e6d9;
+  --light-brown: #F2F0E6;
+  --medium-brown: #F2F0E6;
+  --accent-brown: #BCAE9C;
+  --primary-brown: #9E6E3C;
+  --dark-brown: #6B6B6B;
+  --text-brown: #372C27;
+  --background-brown: #F6F5F2;
+  --pale-brown: #F2F0E6;
 }
 
 
@@ -103,7 +103,7 @@
   padding: 0.75rem;
   border: none;
   border-radius: 0.5rem;
-  background-color:  #8d6e63;
+  background-color:  #6B6B6B;
   color: white;
   font-weight: 500;
   font-size: 0.9rem;
@@ -117,7 +117,7 @@
 }
 
 .view-summary-btn:hover {
-  background-color:  #8d6e63;
+  background-color:  #6B6B6B;
 }
 
 .centered-btn {
@@ -135,7 +135,7 @@
   bottom: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(74, 53, 47, 0.5);
+  background-color: rgba(55, 44, 39, 0.5);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;

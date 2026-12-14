@@ -176,7 +176,7 @@ export default function DeclarationConsent({
         </div>
 
         {/* How Did You Hear About Us — MOVED TO THE END */}
-        <div className="bg-brown-50 p-6 rounded-lg mb-8" style={{ backgroundColor: "#efebe9", border: "1px solid #d7ccc8" }}>
+        <div className="bg-brown-50 p-6 rounded-lg mb-8" style={{ backgroundColor: "#F6F5F2", border: "1px solid #E4E4E4" }}>
           <HowDidYouHear data={effectiveHowData} updateData={effectiveHowUpdate} />
         </div>
       </div>

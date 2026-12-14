@@ -69,6 +69,8 @@ import {
   countCategories,
   getSupplierAiEligibility,
   runAiAnalysisForApplication,
+  hasSupplierCategoryData,
+  MATCH_THRESHOLD,
 } from "./supplierMatching"
 import { readAiResults } from "../hooks/aiMatchSessionCache"
 
@@ -254,8 +256,8 @@ const LEGACY_STATUS_ALIASES = {
 export const normalizeSupplierStatus = (s) => LEGACY_STATUS_ALIASES[s] || s || "New Match"
 
 const STATUS_TYPES = {
-  "New Match": { color: "#F5F0E1", textColor: "#7D5A50" },
-  Viewed: { color: "#EFEBE9", textColor: "#5D4037" },
+  "New Match": { color: "#F2F0E6", textColor: "#6B6B6B" },
+  Viewed: { color: "#F6F5F2", textColor: "#372C27" },
   Shortlisted: { color: "#FFF3E0", textColor: "#F57C00" },
   Contacted: { color: "#E8EAF6", textColor: "#3949AB" },
   "Quote Requested": { color: "#EDE7F6", textColor: "#5E35B1" },
@@ -357,7 +359,7 @@ const HeaderInfoTooltip = ({ text }) => {
       {rect && (
         <PopupPortal>
           <div
-            className="fixed z-[1200] bg-[#4a352f] text-[#faf7f2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal"
+            className="fixed z-[1200] bg-[#372C27] text-[#F6F5F2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal"
             style={{
               top: rect.bottom + 8,
               left: Math.min(Math.max(rect.left - 90, 12), window.innerWidth - 232),
@@ -376,7 +378,7 @@ const TruncatedText = ({ text, maxLength = 30 }) => {
   const [isExpanded, setIsExpanded] = useState(false)
 
   if (!text || text === "-" || text === "Not specified" || text === "Various") {
-    return <span style={{ color: "#a89482", fontSize: "0.75rem" }}>{text || "-"}</span>
+    return <span style={{ color: "#BCAE9C", fontSize: "0.75rem" }}>{text || "-"}</span>
   }
 
   const value = text.toString()
@@ -391,7 +393,7 @@ const TruncatedText = ({ text, maxLength = 30 }) => {
           style={{
             background: "none",
             border: "none",
-            color: "#a67c52",
+            color: "#9E6E3C",
             cursor: "pointer",
             fontSize: "0.7rem",
             marginLeft: "4px",
@@ -490,7 +492,7 @@ const DEFAULT_DENSITY = "comfortable"
 const APPID_KEY = "__appId__"
 const SUPPLIER_KEY = "__supplier__"
 const ACTION_KEY = "__action__"
-const FIXED_WIDTHS = { [APPID_KEY]: 132, [SUPPLIER_KEY]: 214, [ACTION_KEY]: 214 }
+const FIXED_WIDTHS = { [APPID_KEY]: 132, [SUPPLIER_KEY]: 280, [ACTION_KEY]: 214 }
 const MIN_COLUMN_WIDTH = 84
 
 /* Every filter is a list of selected values, so the header popovers can offer
@@ -721,12 +723,16 @@ const mapSupplier = (data, id) => {
     entity.yearsOperating ||
     (Number.isFinite(yearEstablished) ? `${new Date().getFullYear() - yearEstablished}` : "-")
 
+  const brand = data.brandAssets || {}
+  const firstOffering = asList(ps.offerings).find((o) => o?.isPrimary) || asList(ps.offerings)[0]
+
   return {
     id,
     name: entity.tradingName || entity.registeredName || "Unnamed Supplier",
+    logo: brand.companyLogo || entity.companyLogo || data.companyLogo || null,
     verified: legal.verified === true || data.verified === true || entity.verified === true,
     sector: formatLabel(asList(entity.economicSectors)[0] || "-"),
-    productService: formatLabel(getFirstCategory(ps)),
+    productService: firstOffering?.name || formatLabel(getFirstCategory(ps)),
     categoryCount: countCategories(ps),
     location: locationLine,
     locationOnly: entity.location || "-",
@@ -754,6 +760,35 @@ const mapSupplier = (data, id) => {
     matchPercentage: 0,
     matchBreakdown: null,
   }
+}
+
+/* One line under each supplier: what they offer that fits, then what they could not show. */
+const whyLine = (breakdown, row) => {
+  const matched = breakdown?.offerings?.matched || []
+  const parts = []
+  if (matched.length) parts.push(`Offers ${matched.slice(0, 2).join(" and ")}`)
+  else if (row.productService && row.productService !== "-") parts.push(`Offers ${row.productService}`)
+  if (row.locationOnly && row.locationOnly !== "-") parts.push(row.locationOnly)
+  if (row.bbbeeLevel && row.bbbeeLevel !== "-") parts.push(`B-BBEE ${String(row.bbbeeLevel).replace(/level\s*/i, "L")}`)
+  return parts.join(" · ")
+}
+
+const initialsOf = (name = "") => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?"
+
+/* Logo, or the supplier's initials on a colour picked from their name. */
+const SupplierMark = ({ name, logo, size = 30 }) => {
+  const [broken, setBroken] = useState(false)
+  const tints = ["#2F7A8C", "#4E7A3A", "#754A2D", "#6A4C93", "#9E6E3C", "#3D5A80"]
+  const tint = tints[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % tints.length]
+  const box = { width: size, height: size, borderRadius: 8, flexShrink: 0, overflow: "hidden", display: "inline-flex", alignItems: "center", justifyContent: "center" }
+  if (logo && !broken) {
+    return (
+      <span style={{ ...box, background: "#fff", border: "1px solid #E4E4E4" }}>
+        <img src={logo} alt="" onError={() => setBroken(true)} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+      </span>
+    )
+  }
+  return <span aria-hidden="true" style={{ ...box, background: tint, color: "#fff", fontSize: size * 0.38, fontWeight: 700 }}>{initialsOf(name)}</span>
 }
 
 const hasTooManyMissingFields = (s) => {
@@ -840,6 +875,8 @@ export function SupplierTable({
   const [noteText, setNoteText] = useState("")
   const [savedMatches, setSavedMatches] = useState(() => loadSavedMatches())
   const [showSavedOnly, setShowSavedOnly] = useState(false)
+  const [showWeaker, setShowWeaker] = useState(false)
+  const [leftOut, setLeftOut] = useState({ count: 0, reasons: {} })
   const [hoveredRow, setHoveredRow] = useState(null)
 
   useEffect(() => {
@@ -1082,8 +1119,19 @@ export function SupplierTable({
 
       const cachedAi = aiSnap.exists() ? aiSnap.data().suppliers || {} : readAiResults("supplier", applicationData.id) || {}
 
-      const mapped = profilesSnap.docs
-        .filter((d) => d.id !== effectiveUserId)
+      /* Who is listed (Products and services review, 14 Dec 2026): never the buyer's own profile, never a
+         profile with no name or nothing on offer, never a supplier who misses a must-have, and each
+         business once (the best-scoring copy wins when a profile was saved twice). */
+      const ownCompany = applicationData.companyId || null
+      const usable = profilesSnap.docs.filter((d) => {
+        if (d.id === effectiveUserId) return false
+        const data = d.data()
+        if (ownCompany && data.companyId === ownCompany) return false
+        const entity = data.entityOverview || {}
+        if (!(entity.tradingName || entity.registeredName)) return false
+        return hasSupplierCategoryData(data.productsServices || {})
+      })
+      const scored = usable
         .map((docSnap) => {
           const data = { id: docSnap.id, ...docSnap.data() }
           const row = mapSupplier(data, docSnap.id)
@@ -1091,9 +1139,14 @@ export function SupplierTable({
           const ai = cachedAi[docSnap.id]
           const ratingInfo = ratingsData[docSnap.id] || { average: 0, count: 0 }
 
+          const breakdown = result.breakdown || {}
           const enriched = {
             ...row,
             raw: data,
+            excluded: !!result.excluded,
+            missedMustHave: breakdown.missedMustHave || [],
+            why: whyLine(breakdown, row),
+            unmet: breakdown.unmet || [],
             rating: ratingInfo.average,
             ratingCount: ratingInfo.count,
             primaryMatchPercentage: result.totalScore,
@@ -1106,8 +1159,20 @@ export function SupplierTable({
           return { ...enriched, matchPercentage: getEffectiveMatchScore(enriched) }
         })
         .filter((s) => s.primaryMatchPercentage > 0)
+      const left = scored.filter((s) => s.excluded && s.primaryMatchPercentage >= MATCH_THRESHOLD)
+      const reasons = {}
+      left.forEach((s) => s.missedMustHave.forEach((r) => { reasons[r] = (reasons[r] || 0) + 1 }))
+      setLeftOut({ count: left.length, reasons })
+      for (let i = scored.length - 1; i >= 0; i--) if (scored[i].excluded) scored.splice(i, 1)
 
-      mapped.sort((a, b) => b.matchPercentage - a.matchPercentage)
+      scored.sort((a, b) => b.matchPercentage - a.matchPercentage)
+      const seen = new Set()
+      const mapped = scored.filter((s) => {
+        const key = s.name.toLowerCase().replace(/\b(pty|ltd|cc|inc|\(pty\))\b/g, "").replace(/[^a-z0-9]+/g, "")
+        if (seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
       setSuppliers(mapped)
     } catch (err) {
       console.error("Error loading supplier matches:", err)
@@ -1116,6 +1181,25 @@ export function SupplierTable({
       setLoading(false)
     }
   }, [effectiveUserId, activeApplicationFilter])
+
+  /* "Make these preferred instead": every must-have on this request becomes a preference, then rescore. */
+  const relaxMustHaves = useCallback(async () => {
+    if (!application?.id) return
+    const importance = { ...(application.matchingPreferences?.importance || {}) }
+    ;["location", "bbeeLevel", "ownershipPrefs", "sectorExperience", "deliveryModes", "budget"].forEach((k) => {
+      if (importance[k] === "mandatory") importance[k] = "preferred"
+    })
+    try {
+      await setDoc(
+        doc(db, "productApplications", application.id),
+        { matchingPreferences: { importance, mustHave: [] }, lastUpdated: serverTimestamp() },
+        { merge: true },
+      )
+      await loadEverything()
+    } catch (err) {
+      console.error("Could not update the request:", err)
+    }
+  }, [application, loadEverything])
 
   useEffect(() => {
     if (!authResolved) return
@@ -1385,7 +1469,7 @@ export function SupplierTable({
       type="button"
       onClick={(e) => openHeaderFilter(type, e)}
       className={`flex-shrink-0 w-5 h-5 flex items-center justify-center rounded transition-colors ${
-        active ? "text-[#e6d7c3]" : "text-[#c8b6a6] hover:text-white"
+        active ? "text-[#F2F0E6]" : "text-[#BCAE9C] hover:text-white"
       }`}
       title="Filter this column"
     >
@@ -1400,7 +1484,7 @@ export function SupplierTable({
         type="button"
         onClick={(e) => toggleSort(columnKey, e)}
         className={`flex-shrink-0 w-5 h-5 flex items-center justify-center rounded transition-colors ${
-          isActive ? "text-[#e6d7c3]" : "text-[#c8b6a6] hover:text-white"
+          isActive ? "text-[#F2F0E6]" : "text-[#BCAE9C] hover:text-white"
         }`}
         title={isActive ? (sortConfig.dir === "asc" ? "Sort descending" : "Clear sort") : "Sort ascending"}
       >
@@ -1799,6 +1883,10 @@ export function SupplierTable({
       if (!matchesAny(f.applicationRequest, applicationMeta.request)) return false
 
       if (s.matchPercentage < f.matchRange[0] || s.matchPercentage > f.matchRange[1]) return false
+      // Weaker matches stay out of the way unless asked for, a low score band was picked, or the buyer
+      // already saved or acted on the supplier.
+      const lowBand = f.matchRange[0] < MATCH_THRESHOLD && f.matchRange[1] <= MATCH_THRESHOLD + 10
+      if (!showWeaker && !lowBand && s.matchPercentage < MATCH_THRESHOLD && !savedMatches[s.id] && !record?.status) return false
       if (s.primaryMatchPercentage < f.primaryRange[0] || s.primaryMatchPercentage > f.primaryRange[1]) return false
 
       const ai = s.aiMatchPercentage
@@ -1829,7 +1917,7 @@ export function SupplierTable({
 
       return true
     })
-  }, [suppliers, records, localFilters, filters, statusOf, showSavedOnly, savedMatches, applicationMeta])
+  }, [suppliers, records, localFilters, filters, statusOf, showSavedOnly, savedMatches, applicationMeta, showWeaker])
 
   /* Every supplier the pipeline should count, each with its resolved status.
      New Match has no stored record, so the pipeline cannot work this out on
@@ -1842,6 +1930,11 @@ export function SupplierTable({
     window.addEventListener(SUPPLIER_ROWS_REQUEST_EVENT, emit)
     return () => window.removeEventListener(SUPPLIER_ROWS_REQUEST_EVENT, emit)
   }, [preStageSuppliers, statusOf])
+
+  const weakerCount = useMemo(
+    () => (showWeaker ? 0 : suppliers.filter((s) => s.matchPercentage < MATCH_THRESHOLD && !records[s.id]?.hidden).length),
+    [suppliers, showWeaker, records],
+  )
 
   const filteredSuppliers = useMemo(() => {
     const rows = activeStageFilter
@@ -2004,11 +2097,11 @@ export function SupplierTable({
 
   const tableCellStyle = {
     padding: cellPadding,
-    borderBottom: "1px solid #e6d7c3",
-    borderRight: "1px solid #e6d7c3",
+    borderBottom: "1px solid #F2F0E6",
+    borderRight: "1px solid #F2F0E6",
     fontSize: "0.8rem",
     verticalAlign: "top",
-    color: "#4a352f",
+    color: "#372C27",
     lineHeight: "1.3",
     overflow: "hidden",
   }
@@ -2031,7 +2124,7 @@ export function SupplierTable({
           [offset.side]: `${offset.value}px`,
           zIndex: 9,
           backgroundColor: rowBg,
-          boxShadow: offset.side === "left" ? "2px 0 0 #e6d7c3" : "-2px 0 0 #e6d7c3",
+          boxShadow: offset.side === "left" ? "2px 0 0 #F2F0E6" : "-2px 0 0 #F2F0E6",
         }
       : {}
     const style = { ...tableCellStyle, ...stickyStyle }
@@ -2057,12 +2150,12 @@ export function SupplierTable({
                   onClick={(e) => openPopupFromEvent("match", s, e)}
                   title="Why this match?"
                   aria-label={`Why this match for ${s.name}?`}
-                  className="text-[#a67c52] hover:text-[#4a352f]"
+                  className="text-[#9E6E3C] hover:text-[#372C27]"
                 >
                   <HelpCircle size={13} />
                 </button>
               </div>
-              <div className="w-full h-1.5 bg-[#e6d7c3] rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-[#F2F0E6] rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all"
                   style={{
@@ -2072,7 +2165,7 @@ export function SupplierTable({
                 />
               </div>
               {s.aiMatchPercentage !== null && (
-                <span className="text-[9px] text-[#a89482] uppercase tracking-wide">AI blended</span>
+                <span className="text-[9px] text-[#BCAE9C] uppercase tracking-wide">AI blended</span>
               )}
             </div>
           </td>
@@ -2091,7 +2184,7 @@ export function SupplierTable({
         return (
           <td key={key} style={{ ...style, textAlign: "center" }}>
             {s.aiMatchPercentage === null ? (
-              <span className="text-[#a89482] text-xs">Not run</span>
+              <span className="text-[#BCAE9C] text-xs">Not run</span>
             ) : (
               <span className="text-xs font-semibold" style={{ color: scoreColor(s.aiMatchPercentage) }}>
                 {s.aiMatchPercentage}%
@@ -2105,7 +2198,7 @@ export function SupplierTable({
           <td key={key} style={style}>
             <TruncatedText text={s.productService} maxLength={26} />
             {s.categoryCount > 1 && (
-              <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#f5f0e1] text-[#7d5a50] text-[10px] font-medium">
+              <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#F2F0E6] text-[#6B6B6B] text-[10px] font-medium">
                 +{s.categoryCount - 1} more
               </span>
             )}
@@ -2131,11 +2224,11 @@ export function SupplierTable({
         return (
           <td key={key} style={style}>
             {s.bbbeeLevel && s.bbbeeLevel !== "-" ? (
-              <span className="inline-block px-2 py-0.5 rounded-full bg-[#f5f0e1] text-[#4a352f] text-[10px] font-medium">
+              <span className="inline-block px-2 py-0.5 rounded-full bg-[#F2F0E6] text-[#372C27] text-[10px] font-medium">
                 {s.bbbeeLevel}
               </span>
             ) : (
-              <span className="text-[#a89482] text-xs">-</span>
+              <span className="text-[#BCAE9C] text-xs">-</span>
             )}
           </td>
         )
@@ -2144,13 +2237,13 @@ export function SupplierTable({
         return (
           <td key={key} style={style}>
             {s.ownershipTags.length === 0 ? (
-              <span className="text-[#a89482] text-xs">Not specified</span>
+              <span className="text-[#BCAE9C] text-xs">Not specified</span>
             ) : (
               <div className="flex flex-wrap gap-1">
                 {s.ownershipTags.map((tag) => (
                   <span
                     key={tag}
-                    className="px-2 py-0.5 rounded-full bg-[#f5f0e1] text-[#4a352f] text-[10px] font-medium whitespace-nowrap"
+                    className="px-2 py-0.5 rounded-full bg-[#F2F0E6] text-[#372C27] text-[10px] font-medium whitespace-nowrap"
                   >
                     {tag}
                   </span>
@@ -2182,14 +2275,14 @@ export function SupplierTable({
       case "documents":
         return (
           <td key={key} style={{ ...style, textAlign: "center" }}>
-            {s.documentCount || <span className="text-[#a89482]">-</span>}
+            {s.documentCount || <span className="text-[#BCAE9C]">-</span>}
           </td>
         )
 
       case "dateMatched":
         return (
           <td key={key} style={style}>
-            {formatDateValue(record?.dateMatched) || <span className="text-[#a89482] text-xs">-</span>}
+            {formatDateValue(record?.dateMatched) || <span className="text-[#BCAE9C] text-xs">-</span>}
           </td>
         )
 
@@ -2198,7 +2291,7 @@ export function SupplierTable({
         return (
           <td key={key} style={style}>
             {notes.length === 0 ? (
-              <span className="text-[#a89482] text-xs">-</span>
+              <span className="text-[#BCAE9C] text-xs">-</span>
             ) : (
               <TruncatedText text={notes[notes.length - 1]} maxLength={30} />
             )}
@@ -2217,15 +2310,15 @@ export function SupplierTable({
 
   /* ─── Render ────────────────────────────────────────────────────────── */
   if (loading) {
-    return <div className="p-10 text-center text-[#7d5a50] text-sm">Loading supplier matches...</div>
+    return <div className="p-10 text-center text-[#6B6B6B] text-sm">Loading supplier matches...</div>
   }
 
   if (error) {
     return (
       <div className="p-10 text-center">
-        <p className="text-sm font-semibold text-[#4a352f] m-0 mb-3">{error}</p>
+        <p className="text-sm font-semibold text-[#372C27] m-0 mb-3">{error}</p>
         {onNewRequest && (
-          <button onClick={onNewRequest} className="px-4 py-2 rounded-xl bg-[#7d5a50] text-white text-sm font-semibold">
+          <button onClick={onNewRequest} className="px-4 py-2 rounded-xl bg-[#6B6B6B] text-white text-sm font-semibold">
             Create a request
           </button>
         )}
@@ -2260,7 +2353,7 @@ export function SupplierTable({
         <div
           className="rounded-xl mb-6 p-4 shadow-md"
           style={{
-            backgroundColor: userRole === "viewer" ? "#fef3c7" : "#e0f2fe",
+            backgroundColor: userRole === "viewer" ? "#FFF1DC" : "#e0f2fe",
             border: `2px solid ${userRole === "viewer" ? "#f59e0b" : "#0369a1"}`,
           }}
         >
@@ -2283,7 +2376,7 @@ export function SupplierTable({
               : notification.type === "warning"
                 ? "bg-amber-50 text-amber-800 border-amber-200"
                 : notification.type === "info"
-                  ? "bg-[#faf7f2] text-[#4a352f] border-[#e6d7c3]"
+                  ? "bg-[#F6F5F2] text-[#372C27] border-[#F2F0E6]"
                   : "bg-red-50 text-red-800 border-red-200"
           }`}
         >
@@ -2297,12 +2390,12 @@ export function SupplierTable({
       )}
 
       {/* AI analysis strip */}
-      <div className="bg-[#faf7f2] border border-[#e6d7c3] rounded-2xl p-4 mb-4 flex items-center justify-between gap-4 flex-wrap">
+      <div className="bg-[#F6F5F2] border border-[#F2F0E6] rounded-2xl p-4 mb-4 flex items-center justify-between gap-4 flex-wrap">
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-[#4a352f] m-0 flex items-center gap-2">
-            <Brain size={15} className="text-[#7d5a50]" /> AI supplier analysis
+          <h3 className="text-sm font-bold text-[#372C27] m-0 flex items-center gap-2">
+            <Brain size={15} className="text-[#6B6B6B]" /> AI supplier analysis
           </h3>
-          <p className="text-xs text-[#7d5a50] m-0 mt-1">
+          <p className="text-xs text-[#6B6B6B] m-0 mt-1">
             Reads each supplier's written descriptions against your request. {aiEligibleCount} of {suppliers.length}{" "}
             supplier{suppliers.length === 1 ? "" : "s"} have enough profile text to analyse.
           </p>
@@ -2312,7 +2405,7 @@ export function SupplierTable({
             </p>
           )}
           {aiRunning && aiProgress.total > 0 && (
-            <p className="text-xs text-[#7d5a50] m-0 mt-1">
+            <p className="text-xs text-[#6B6B6B] m-0 mt-1">
               Analysing {aiProgress.current} of {aiProgress.total}...
             </p>
           )}
@@ -2321,7 +2414,7 @@ export function SupplierTable({
           {ineligibleSuppliers.length > 0 && (
             <button
               onClick={() => setShowIneligible((v) => !v)}
-              className="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-[#c8b6a6] text-[#4a352f] hover:bg-[#f5f0e1]"
+              className="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-[#BCAE9C] text-[#372C27] hover:bg-[#F2F0E6]"
             >
               {showIneligible ? "Hide" : "Show"} skipped ({ineligibleSuppliers.length})
             </button>
@@ -2329,7 +2422,7 @@ export function SupplierTable({
           <button
             onClick={runAiAnalysis}
             disabled={aiRunning || aiEligibleCount === 0}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#7d5a50] text-white disabled:opacity-40"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#6B6B6B] text-white disabled:opacity-40"
           >
             {aiRunning ? "Analysing..." : "Run AI analysis"}
           </button>
@@ -2337,15 +2430,15 @@ export function SupplierTable({
       </div>
 
       {showIneligible && ineligibleSuppliers.length > 0 && (
-        <div className="bg-white border border-[#e6d7c3] rounded-2xl p-4 mb-4">
-          <p className="text-xs font-semibold text-[#4a352f] m-0 mb-2">
+        <div className="bg-white border border-[#F2F0E6] rounded-2xl p-4 mb-4">
+          <p className="text-xs font-semibold text-[#372C27] m-0 mb-2">
             Skipped by AI analysis — not enough profile text
           </p>
           <div className="flex flex-wrap gap-2">
             {ineligibleSuppliers.map((s) => (
               <span
                 key={s.id}
-                className="px-2.5 py-1 rounded-full text-xs bg-[#f5f0e1] text-[#4a352f]"
+                className="px-2.5 py-1 rounded-full text-xs bg-[#F2F0E6] text-[#372C27]"
                 title={s.aiEligibility?.reason || "No reason recorded"}
               >
                 {s.name}
@@ -2356,27 +2449,27 @@ export function SupplierTable({
       )}
 
       {/* Toolbar */}
-      <div className="bg-[#faf7f2] rounded-t-2xl p-4 border border-[#e6d7c3] border-b-0 shadow-sm">
+      <div className="bg-[#F6F5F2] rounded-t-2xl p-4 border border-[#F2F0E6] border-b-0 shadow-sm">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg font-bold text-[#4a352f] m-0">Supplier Matches</h2>
-            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#4a352f] border border-[#c8b6a6]">
-              <LayoutGrid size={12} className="text-[#7d5a50] flex-shrink-0" />
+            <h2 className="text-lg font-bold text-[#372C27] m-0">Supplier Matches</h2>
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#372C27] border border-[#BCAE9C]">
+              <LayoutGrid size={12} className="text-[#6B6B6B] flex-shrink-0" />
               Viewing: {activeView.name}
-              {activeView.description && <span className="font-normal text-[#a89482]"> — {activeView.description}</span>}
+              {activeView.description && <span className="font-normal text-[#BCAE9C]"> — {activeView.description}</span>}
             </span>
 
             {/* Which request the scores belong to. Everything in the table is
                 scored against this one, so it is worth stating plainly. */}
             {applicationMeta.fullId && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#5d4037]/10 text-[#4a352f] border border-[#5d4037]/40">
-                <Hash size={12} className="text-[#7d5a50]" />
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#372C27]/10 text-[#372C27] border border-[#372C27]/40">
+                <Hash size={12} className="text-[#6B6B6B]" />
                 {applicationMeta.refId} · {applicationMeta.request}
                 {activeApplicationFilter && (
                   <button
                     onClick={clearApplicationFilter}
                     title="Go back to your default request"
-                    className="ml-1 px-2 py-0.5 rounded-lg bg-white border border-[#c8b6a6] text-[#7d5a50] hover:bg-[#f5f0e1] font-semibold"
+                    className="ml-1 px-2 py-0.5 rounded-lg bg-white border border-[#BCAE9C] text-[#6B6B6B] hover:bg-[#F2F0E6] font-semibold"
                   >
                     Clear
                   </button>
@@ -2387,13 +2480,13 @@ export function SupplierTable({
             {/* The score band the Applications page sent, or one set here in the
                 Match % filter. Named the same way it was picked over there. */}
             {matchRangeLabel && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#e8f5e8]/70 text-[#4a352f] border border-[#48BB78]/40">
-                <Target size={12} className="text-[#7d5a50]" />
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#e8f5e8]/70 text-[#372C27] border border-[#48BB78]/40">
+                <Target size={12} className="text-[#6B6B6B]" />
                 Match: {matchRangeLabel}
-                <span className="font-normal text-[#a89482]">({filteredSuppliers.length})</span>
+                <span className="font-normal text-[#BCAE9C]">({filteredSuppliers.length})</span>
                 <button
                   onClick={clearMatchRange}
-                  className="ml-1 px-2 py-0.5 rounded-lg bg-white border border-[#c8b6a6] text-[#7d5a50] hover:bg-[#f5f0e1] font-semibold"
+                  className="ml-1 px-2 py-0.5 rounded-lg bg-white border border-[#BCAE9C] text-[#6B6B6B] hover:bg-[#F2F0E6] font-semibold"
                 >
                   Show all scores
                 </button>
@@ -2401,11 +2494,34 @@ export function SupplierTable({
             )}
 
             {activeStageFilter && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#a67c52]/10 text-[#4a352f] border border-[#a67c52]/40">
-                <Target size={12} className="text-[#7d5a50]" />
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#9E6E3C]/10 text-[#372C27] border border-[#9E6E3C]/40">
+                <Target size={12} className="text-[#6B6B6B]" />
                 Pipeline stage: {activeStageFilter}
-                <span className="font-normal text-[#a89482]">({filteredSuppliers.length})</span>
+                <span className="font-normal text-[#BCAE9C]">({filteredSuppliers.length})</span>
               </span>
+            )}
+            {leftOut.count > 0 && (
+              <span className="flex flex-wrap items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FFF6E8] text-[#372C27] border border-[#B86E00]/40">
+                <AlertCircle size={12} style={{ color: "#B86E00" }} />
+                {leftOut.count} left out by your must-haves (
+                {Object.entries(leftOut.reasons).map(([r, n]) => `${r}: ${n}`).join(", ")})
+                <button
+                  onClick={relaxMustHaves}
+                  className="ml-1 px-2 py-0.5 rounded-lg bg-white border border-[#E4E4E4] text-[#372C27] hover:bg-[#F6F5F2] font-semibold"
+                >
+                  Make these preferred instead
+                </button>
+              </span>
+            )}
+            {(weakerCount > 0 || showWeaker) && (
+              <button
+                onClick={() => setShowWeaker((v) => !v)}
+                title={showWeaker ? `Hide matches under ${MATCH_THRESHOLD}%` : `Show suppliers scoring under ${MATCH_THRESHOLD}%`}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border bg-white text-[#372C27] border-[#E4E4E4] hover:bg-[#F6F5F2]"
+              >
+                <Target size={12} />
+                {showWeaker ? `Hide weaker matches` : `Show ${weakerCount} weaker match${weakerCount === 1 ? "" : "es"}`}
+              </button>
             )}
             {(showSavedOnly || savedCount > 0) && (
               <button
@@ -2413,8 +2529,8 @@ export function SupplierTable({
                 title={showSavedOnly ? "Show all suppliers" : "Show only saved suppliers"}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
                   showSavedOnly
-                    ? "bg-[#a67c52] text-white border-[#a67c52]"
-                    : "bg-white text-[#4a352f] border-[#c8b6a6] hover:bg-[#f5f0e1]"
+                    ? "bg-[#9E6E3C] text-white border-[#9E6E3C]"
+                    : "bg-white text-[#372C27] border-[#BCAE9C] hover:bg-[#F2F0E6]"
                 }`}
               >
                 <Bookmark size={12} fill={showSavedOnly ? "#ffffff" : "none"} />
@@ -2428,14 +2544,14 @@ export function SupplierTable({
                 </span>
                 <button
                   onClick={clearAllFilters}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#a67c52] hover:text-[#4a352f] hover:bg-white border border-[#e6d7c3] transition-colors"
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#9E6E3C] hover:text-[#372C27] hover:bg-white border border-[#F2F0E6] transition-colors"
                 >
                   Clear all filters
                 </button>
               </>
             )}
             {collapsedByViewport > 0 && (
-              <span className="px-3 py-1.5 rounded-xl text-xs font-medium text-[#a89482] border border-[#e6d7c3]">
+              <span className="px-3 py-1.5 rounded-xl text-xs font-medium text-[#BCAE9C] border border-[#F2F0E6]">
                 {collapsedByViewport} column{collapsedByViewport > 1 ? "s" : ""} hidden on this screen size
               </span>
             )}
@@ -2454,7 +2570,7 @@ export function SupplierTable({
                   setEditingViewMeta(null)
                 }
               }}
-              className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#c8b6a6] rounded-xl text-sm text-[#4a352f] hover:bg-[#f5f0e1] transition-all shadow-sm"
+              className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#BCAE9C] rounded-xl text-sm text-[#372C27] hover:bg-[#F2F0E6] transition-all shadow-sm"
             >
               <SlidersHorizontal size={16} /> Customize Table{" "}
               <ChevronDown size={14} className={`transition-transform ${showCustomizeMenu ? "rotate-180" : ""}`} />
@@ -2489,29 +2605,29 @@ export function SupplierTable({
                       }}
                     />
                     <div
-                      className="fixed bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] p-5 z-50 overflow-y-auto"
+                      className="fixed bg-white rounded-2xl shadow-2xl border border-[#F2F0E6] p-5 z-50 overflow-y-auto"
                       style={{ left, width: panelWidth, top, bottom, maxHeight }}
                     >
-                      <h4 className="text-sm font-semibold text-[#4a352f] mb-1">Views</h4>
-                      <p className="text-xs text-[#a89482] mb-3">Edits below auto-save into whichever view is selected.</p>
+                      <h4 className="text-sm font-semibold text-[#372C27] mb-1">Views</h4>
+                      <p className="text-xs text-[#BCAE9C] mb-3">Edits below auto-save into whichever view is selected.</p>
                       <div className="space-y-1 mb-3">
                         {allViews.map((view) => {
                           const isActive = view.id === viewsState.activeViewId
                           const isEditing = editingViewMeta?.id === view.id
                           if (isEditing) {
                             return (
-                              <div key={view.id} className="p-2.5 rounded-lg border border-[#c8b6a6] bg-[#faf7f2] space-y-2">
+                              <div key={view.id} className="p-2.5 rounded-lg border border-[#BCAE9C] bg-[#F6F5F2] space-y-2">
                                 {!view.builtin ? (
                                   <input
                                     autoFocus
                                     value={editingViewMeta.name}
                                     onChange={(e) => setEditingViewMeta((prev) => ({ ...prev, name: e.target.value }))}
                                     placeholder="View name"
-                                    className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-sm"
+                                    className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-sm"
                                   />
                                 ) : (
-                                  <p className="text-sm font-semibold text-[#4a352f]">
-                                    Default <span className="font-normal text-[#a89482] text-xs">(name can't be changed)</span>
+                                  <p className="text-sm font-semibold text-[#372C27]">
+                                    Default <span className="font-normal text-[#BCAE9C] text-xs">(name can't be changed)</span>
                                   </p>
                                 )}
                                 <textarea
@@ -2519,18 +2635,18 @@ export function SupplierTable({
                                   onChange={(e) => setEditingViewMeta((prev) => ({ ...prev, description: e.target.value }))}
                                   placeholder="Description (optional) — what is this view for?"
                                   rows={2}
-                                  className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs resize-none"
+                                  className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs resize-none"
                                 />
                                 <div className="flex justify-end gap-2">
                                   <button
                                     onClick={() => setEditingViewMeta(null)}
-                                    className="px-2.5 py-1 text-xs text-[#7d5a50] hover:text-[#4a352f]"
+                                    className="px-2.5 py-1 text-xs text-[#6B6B6B] hover:text-[#372C27]"
                                   >
                                     Cancel
                                   </button>
                                   <button
                                     onClick={saveViewMeta}
-                                    className="px-2.5 py-1 bg-[#7d5a50] text-white rounded-lg text-xs font-semibold"
+                                    className="px-2.5 py-1 bg-[#6B6B6B] text-white rounded-lg text-xs font-semibold"
                                   >
                                     Save
                                   </button>
@@ -2542,28 +2658,28 @@ export function SupplierTable({
                             <div
                               key={view.id}
                               className={`flex items-start justify-between gap-2 px-2.5 py-2 rounded-lg ${
-                                isActive ? "bg-[#f5f0e1]" : "hover:bg-[#faf7f2]"
+                                isActive ? "bg-[#F2F0E6]" : "hover:bg-[#F6F5F2]"
                               }`}
                             >
                               <button onClick={() => switchToView(view.id)} className="flex-1 text-left min-w-0">
                                 <div className="flex items-center gap-1.5">
-                                  {isActive && <CheckCircle size={12} className="text-[#7d5a50] flex-shrink-0" />}
-                                  <span className={`text-sm ${isActive ? "font-semibold text-[#4a352f]" : "text-[#4a352f]"}`}>
+                                  {isActive && <CheckCircle size={12} className="text-[#6B6B6B] flex-shrink-0" />}
+                                  <span className={`text-sm ${isActive ? "font-semibold text-[#372C27]" : "text-[#372C27]"}`}>
                                     {view.name}
                                   </span>
                                   {view.builtin && (
-                                    <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">
+                                    <span className="text-[10px] uppercase tracking-wide text-[#BCAE9C] font-semibold">
                                       Built-in
                                     </span>
                                   )}
                                 </div>
-                                {view.description && <p className="text-xs text-[#a89482] mt-0.5 truncate">{view.description}</p>}
+                                {view.description && <p className="text-xs text-[#BCAE9C] mt-0.5 truncate">{view.description}</p>}
                               </button>
                               <div className="flex items-center gap-0.5 flex-shrink-0">
                                 <button
                                   onClick={() => startEditingViewMeta(view)}
                                   title="Rename / edit description"
-                                  className="text-[#a89482] hover:text-[#7d5a50] p-1"
+                                  className="text-[#BCAE9C] hover:text-[#6B6B6B] p-1"
                                 >
                                   <Settings size={13} />
                                 </button>
@@ -2571,7 +2687,7 @@ export function SupplierTable({
                                   <button
                                     onClick={() => removeView(view.id)}
                                     title="Delete view"
-                                    className="text-[#a89482] hover:text-red-500 p-1"
+                                    className="text-[#BCAE9C] hover:text-red-500 p-1"
                                   >
                                     <Trash2 size={13} />
                                   </button>
@@ -2589,14 +2705,14 @@ export function SupplierTable({
                             value={newViewName}
                             onChange={(e) => setNewViewName(e.target.value)}
                             placeholder="New view name..."
-                            className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-sm"
+                            className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-sm"
                           />
                           <textarea
                             value={newViewDescription}
                             onChange={(e) => setNewViewDescription(e.target.value)}
                             placeholder="Description (optional) — what is this view for?"
                             rows={2}
-                            className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs resize-none"
+                            className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs resize-none"
                           />
                           <div className="flex justify-end gap-2">
                             <button
@@ -2605,14 +2721,14 @@ export function SupplierTable({
                                 setNewViewName("")
                                 setNewViewDescription("")
                               }}
-                              className="px-2.5 py-1 text-xs text-[#7d5a50] hover:text-[#4a352f]"
+                              className="px-2.5 py-1 text-xs text-[#6B6B6B] hover:text-[#372C27]"
                             >
                               Cancel
                             </button>
                             <button
                               onClick={createNewView}
                               disabled={!newViewName.trim()}
-                              className="px-3 py-1.5 bg-[#7d5a50] text-white rounded-lg text-xs font-semibold disabled:opacity-40"
+                              className="px-3 py-1.5 bg-[#6B6B6B] text-white rounded-lg text-xs font-semibold disabled:opacity-40"
                             >
                               Create view
                             </button>
@@ -2621,60 +2737,60 @@ export function SupplierTable({
                       ) : (
                         <button
                           onClick={() => setShowNewViewForm(true)}
-                          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 border border-dashed border-[#c8b6a6] rounded-lg text-xs font-semibold text-[#7d5a50] hover:bg-[#faf7f2]"
+                          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 border border-dashed border-[#BCAE9C] rounded-lg text-xs font-semibold text-[#6B6B6B] hover:bg-[#F6F5F2]"
                         >
                           <Plus size={13} /> New view from current layout
                         </button>
                       )}
 
-                      <div className="border-t border-[#e6d7c3] my-4" />
-                      <h4 className="text-sm font-semibold text-[#4a352f] mb-3">Columns</h4>
+                      <div className="border-t border-[#F2F0E6] my-4" />
+                      <h4 className="text-sm font-semibold text-[#372C27] mb-3">Columns</h4>
 
                       <div className="relative mb-3">
-                        <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#a89482] pointer-events-none" />
+                        <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#BCAE9C] pointer-events-none" />
                         <input
                           value={columnSearch}
                           onChange={(e) => setColumnSearch(e.target.value)}
                           placeholder="Search columns..."
-                          className="w-full pl-7 pr-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
+                          className="w-full pl-7 pr-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
                         />
                       </div>
 
-                      <p className="text-xs text-[#a89482] mb-3 flex items-center gap-1.5">
+                      <p className="text-xs text-[#BCAE9C] mb-3 flex items-center gap-1.5">
                         <GripVertical size={12} className="flex-shrink-0" /> Drag a header to reorder, drag its right edge to
                         resize. Every column resizes, including the pinned ones.
                       </p>
 
                       <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-                        <span className="text-sm text-[#4a352f] flex-1">Application ID</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Pinned</span>
+                        <input type="checkbox" checked disabled className="rounded border-[#BCAE9C]" />
+                        <span className="text-sm text-[#372C27] flex-1">Application ID</span>
+                        <span className="text-[10px] uppercase tracking-wide text-[#BCAE9C] font-semibold">Pinned</span>
                       </div>
                       <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-                        <span className="text-sm text-[#4a352f] flex-1">Supplier</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Pinned</span>
+                        <input type="checkbox" checked disabled className="rounded border-[#BCAE9C]" />
+                        <span className="text-sm text-[#372C27] flex-1">Supplier</span>
+                        <span className="text-[10px] uppercase tracking-wide text-[#BCAE9C] font-semibold">Pinned</span>
                       </div>
                       <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-                        <span className="text-sm text-[#4a352f] flex-1">Action</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Always last</span>
+                        <input type="checkbox" checked disabled className="rounded border-[#BCAE9C]" />
+                        <span className="text-sm text-[#372C27] flex-1">Action</span>
+                        <span className="text-[10px] uppercase tracking-wide text-[#BCAE9C] font-semibold">Always last</span>
                       </div>
-                      <div className="border-t border-[#e6d7c3] my-2" />
+                      <div className="border-t border-[#F2F0E6] my-2" />
 
                       {searchedColumns.length === 0 && (
-                        <p className="text-xs text-[#a89482] px-2 py-1.5">No columns match that search.</p>
+                        <p className="text-xs text-[#BCAE9C] px-2 py-1.5">No columns match that search.</p>
                       )}
                       {searchedColumns.map((key) => (
-                        <div key={key} className="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-[#faf7f2]">
+                        <div key={key} className="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-[#F6F5F2]">
                           <label className="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
                             <input
                               type="checkbox"
                               checked={columnVisibility[key] || false}
                               onChange={() => toggleColumn(key)}
-                              className="rounded border-[#c8b6a6] text-[#7d5a50]"
+                              className="rounded border-[#BCAE9C] text-[#6B6B6B]"
                             />
-                            <span className="text-sm text-[#4a352f] truncate">{COLUMN_DEFS[key].label}</span>
+                            <span className="text-sm text-[#372C27] truncate">{COLUMN_DEFS[key].label}</span>
                           </label>
                           <button
                             onClick={() => cyclePin(key)}
@@ -2685,18 +2801,18 @@ export function SupplierTable({
                                   ? "Pinned right — click to unpin"
                                   : "Pin left"
                             }
-                            className={`p-1 rounded flex-shrink-0 ${pinned[key] ? "text-[#7d5a50]" : "text-[#c8b6a6] hover:text-[#7d5a50]"}`}
+                            className={`p-1 rounded flex-shrink-0 ${pinned[key] ? "text-[#6B6B6B]" : "text-[#BCAE9C] hover:text-[#6B6B6B]"}`}
                           >
                             {pinned[key] ? <Pin size={13} /> : <PinOff size={13} />}
                           </button>
-                          <span className="text-[10px] text-[#a89482] w-7 text-right flex-shrink-0">
+                          <span className="text-[10px] text-[#BCAE9C] w-7 text-right flex-shrink-0">
                             {pinned[key] === "left" ? "L" : pinned[key] === "right" ? "R" : ""}
                           </span>
                         </div>
                       ))}
 
-                      <div className="border-t border-[#e6d7c3] my-4" />
-                      <h4 className="text-sm font-semibold text-[#4a352f] mb-3">Density</h4>
+                      <div className="border-t border-[#F2F0E6] my-4" />
+                      <h4 className="text-sm font-semibold text-[#372C27] mb-3">Density</h4>
                       <div className="flex gap-1.5">
                         {[
                           { key: "comfortable", label: "Comfortable" },
@@ -2706,7 +2822,7 @@ export function SupplierTable({
                             key={d.key}
                             onClick={() => setDensity(d.key)}
                             className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                              density === d.key ? "bg-[#7d5a50] text-white" : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
+                              density === d.key ? "bg-[#6B6B6B] text-white" : "bg-[#F2F0E6] text-[#372C27] hover:bg-[#F2F0E6]"
                             }`}
                           >
                             {d.label}
@@ -2714,10 +2830,10 @@ export function SupplierTable({
                         ))}
                       </div>
 
-                      <div className="border-t border-[#e6d7c3] my-4" />
+                      <div className="border-t border-[#F2F0E6] my-4" />
                       <button
                         onClick={resetActiveViewToDefault}
-                        className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#a67c52] hover:text-[#4a352f] hover:bg-[#faf7f2] border border-[#e6d7c3]"
+                        className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#9E6E3C] hover:text-[#372C27] hover:bg-[#F6F5F2] border border-[#F2F0E6]"
                       >
                         <RotateCcw size={12} /> Reset "{activeView.name}" to factory defaults
                       </button>
@@ -2730,7 +2846,7 @@ export function SupplierTable({
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-b-2xl border border-[#e6d7c3] shadow-lg overflow-hidden">
+      <div className="bg-white rounded-b-2xl border border-[#F2F0E6] shadow-lg overflow-hidden">
         <div className="overflow-auto" style={{ maxHeight: "70vh" }}>
           <style>{`
             /* No 'position: relative' here — that is what the shared kit had,
@@ -2738,7 +2854,7 @@ export function SupplierTable({
                so the header scrolled away while the pinned body cells stayed.
                Sticky is itself a positioned ancestor, so the absolutely
                placed grip and resize handle still anchor correctly. */
-            .st-th { color: #faf7f2 !important; vertical-align: top !important; }
+            .st-th { color: #F6F5F2 !important; vertical-align: top !important; }
             .st-th-draggable { cursor: grab; }
             .st-th-draggable:active { cursor: grabbing; }
             .st-th-row { display: flex; align-items: flex-start; gap: 2px; min-width: 0; }
@@ -2770,7 +2886,7 @@ export function SupplierTable({
               borderSpacing: 0,
               background: "white",
               fontSize: "0.8rem",
-              backgroundColor: "#faf7f2",
+              backgroundColor: "#F6F5F2",
               tableLayout: "fixed",
               width: totalWidth,
               minWidth: "100%",
@@ -2782,11 +2898,11 @@ export function SupplierTable({
                 <th
                   className="st-th font-semibold uppercase tracking-wider text-xs sticky top-0 left-0 z-30 text-left"
                   style={{
-                    backgroundColor: "#4a352f",
+                    backgroundColor: "#372C27",
                     width: appIdWidth,
                     padding: headerPadding,
-                    borderBottom: "1px solid #e6d7c3",
-                    borderRight: "1px solid #e6d7c3",
+                    borderBottom: "1px solid #F2F0E6",
+                    borderRight: "1px solid #F2F0E6",
                   }}
                 >
                   <div className="st-th-row">
@@ -2806,12 +2922,12 @@ export function SupplierTable({
                 <th
                   className="st-th font-semibold uppercase tracking-wider text-xs sticky top-0 z-30 text-left"
                   style={{
-                    backgroundColor: "#4a352f",
+                    backgroundColor: "#372C27",
                     left: appIdWidth,
                     width: supplierWidth,
                     padding: headerPadding,
-                    borderBottom: "1px solid #e6d7c3",
-                    boxShadow: "2px 0 0 #e6d7c3",
+                    borderBottom: "1px solid #F2F0E6",
+                    boxShadow: "2px 0 0 #F2F0E6",
                   }}
                 >
                   <div className="st-th-row">
@@ -2849,14 +2965,14 @@ export function SupplierTable({
                       style={{
                         width: widthOf(key),
                         padding: headerPadding,
-                        backgroundColor: isDragOver ? "#5a423b" : "#4a352f",
+                        backgroundColor: isDragOver ? "#5a423b" : "#372C27",
                         zIndex: offset ? 25 : 20,
-                        borderBottom: "1px solid #e6d7c3",
-                        borderRight: "1px solid #e6d7c3",
+                        borderBottom: "1px solid #F2F0E6",
+                        borderRight: "1px solid #F2F0E6",
                         ...(offset
                           ? {
                               [offset.side]: `${offset.value}px`,
-                              boxShadow: offset.side === "left" ? "2px 0 0 #e6d7c3" : "-2px 0 0 #e6d7c3",
+                              boxShadow: offset.side === "left" ? "2px 0 0 #F2F0E6" : "-2px 0 0 #F2F0E6",
                             }
                           : {}),
                       }}
@@ -2885,10 +3001,10 @@ export function SupplierTable({
                 <th
                   className="st-th text-center font-semibold uppercase tracking-wider text-xs sticky top-0 z-20"
                   style={{
-                    backgroundColor: "#4a352f",
+                    backgroundColor: "#372C27",
                     width: actionWidth,
                     padding: headerPadding,
-                    borderBottom: "1px solid #e6d7c3",
+                    borderBottom: "1px solid #F2F0E6",
                   }}
                 >
                   <div className="st-th-row justify-center">
@@ -2908,12 +3024,14 @@ export function SupplierTable({
                     style={{ ...tableCellStyle, textAlign: "center", padding: "3rem 1rem", borderRight: "none" }}
                   >
                     <div className="flex flex-col items-center gap-3">
-                      <div className="w-16 h-16 rounded-full bg-[#f5f0e1] flex items-center justify-center">
-                        <Package size={26} className="text-[#7d5a50] opacity-50" />
+                      <div className="w-16 h-16 rounded-full bg-[#F2F0E6] flex items-center justify-center">
+                        <Package size={26} className="text-[#6B6B6B] opacity-50" />
                       </div>
-                      <p className="text-sm font-semibold text-[#4a352f] m-0">
+                      <p className="text-sm font-semibold text-[#372C27] m-0">
                         {suppliers.length === 0
                           ? "No supplier matches yet"
+                          : weakerCount > 0 && activeFilterCount === 0 && !showSavedOnly && !activeStageFilter && !matchRangeLabel
+                            ? `No strong matches yet, ${weakerCount} weaker`
                           : matchRangeLabel
                             ? `No suppliers ${matchRangeLabel.toLowerCase()} for this request`
                             : showSavedOnly
@@ -2922,9 +3040,11 @@ export function SupplierTable({
                                 ? `No suppliers at ${activeStageFilter}`
                                 : "No suppliers match these filters"}
                       </p>
-                      <p className="text-xs text-[#a89482] m-0">
+                      <p className="text-xs text-[#BCAE9C] m-0">
                         {suppliers.length === 0
-                          ? "Add the categories, budget and location to your request and matches will follow."
+                          ? "No supplier on BIG offers this yet. We will tell you when one joins, or broaden what you asked for."
+                          : weakerCount > 0 && activeFilterCount === 0 && !showSavedOnly && !activeStageFilter && !matchRangeLabel
+                            ? `No supplier scored ${MATCH_THRESHOLD}% or more. The weaker ones may still be worth a look.`
                           : matchRangeLabel
                             ? "Widen the score band, or clear it to see every supplier scored against this request."
                             : showSavedOnly
@@ -2933,10 +3053,18 @@ export function SupplierTable({
                                 ? "Press that stage card again to clear the filter."
                                 : "Clear a filter to widen the results."}
                       </p>
+                      {weakerCount > 0 && !showWeaker && (
+                        <button
+                          onClick={() => setShowWeaker(true)}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#372C27] text-white"
+                        >
+                          Show weaker matches
+                        </button>
+                      )}
                       {matchRangeLabel && (
                         <button
                           onClick={clearMatchRange}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#6B6B6B] text-white"
                         >
                           Show all scores
                         </button>
@@ -2944,7 +3072,7 @@ export function SupplierTable({
                       {showSavedOnly && (
                         <button
                           onClick={() => setShowSavedOnly(false)}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#6B6B6B] text-white"
                         >
                           Show all suppliers
                         </button>
@@ -2952,7 +3080,7 @@ export function SupplierTable({
                       {activeFilterCount > 0 && suppliers.length > 0 && (
                         <button
                           onClick={clearAllFilters}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#6B6B6B] text-white"
                         >
                           Clear all filters
                         </button>
@@ -2985,14 +3113,14 @@ export function SupplierTable({
                       >
                         {applicationMeta.refId !== "-" ? (
                           <span
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold tracking-wide text-[#FAF7F2]"
-                            style={{ background: "linear-gradient(135deg,#5d4037,#4a332a)", fontFamily: "monospace" }}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold tracking-wide text-[#F6F5F2]"
+                            style={{ background: "linear-gradient(135deg,#372C27,#4a332a)", fontFamily: "monospace" }}
                             title={`Full application id: ${applicationMeta.fullId}`}
                           >
                             <Hash size={10} /> {applicationMeta.refId}
                           </span>
                         ) : (
-                          <span style={{ color: "#a89482", fontSize: "0.75rem" }}>-</span>
+                          <span style={{ color: "#BCAE9C", fontSize: "0.75rem" }}>-</span>
                         )}
                       </td>
 
@@ -3005,11 +3133,14 @@ export function SupplierTable({
                           width: supplierWidth,
                           backgroundColor: rowBg,
                           borderRight: "none",
-                          boxShadow: "2px 0 0 #e6d7c3",
+                          boxShadow: "2px 0 0 #F2F0E6",
                         }}
                       >
+                        <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                          <SupplierMark name={s.name} logo={s.logo} />
+                          <div style={{ minWidth: 0, flex: 1 }}>
                         <div className="flex items-center gap-1.5">
-                          <span className="font-medium text-[#4a352f] break-words text-sm">{s.name}</span>
+                          <span className="font-medium text-[#1C1C1C] break-words text-sm">{s.name}</span>
                           {s.verified && (
                             <BadgeCheck size={13} className="text-[#388E3C] flex-shrink-0" title="Verified supplier" />
                           )}
@@ -3022,12 +3153,20 @@ export function SupplierTable({
                           )}
                           <button
                             onClick={() => openDetails(s)}
-                            className="text-[#a89482] hover:text-[#7d5a50] flex-shrink-0"
+                            className="text-[#BCAE9C] hover:text-[#6B6B6B] flex-shrink-0"
                             aria-label={`View ${s.name}`}
                             title="View supplier profile"
                           >
                             <Eye size={13} />
                           </button>
+                        </div>
+                        {s.why && <div className="text-[11px] text-[#6B6B6B] leading-snug mt-0.5">{s.why}</div>}
+                        {s.unmet?.length > 0 && (
+                          <div className="text-[11px] leading-snug mt-0.5" style={{ color: "#B86E00" }} title="You prefer these, and this supplier has not shown them yet">
+                            Not shown yet: {s.unmet.map((u) => `${u} (preferred)`).join(", ")}
+                          </div>
+                        )}
+                          </div>
                         </div>
                       </td>
 
@@ -3049,12 +3188,12 @@ export function SupplierTable({
                             disabled={busy}
                             title={actions.primary}
                             className={`inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex-shrink-0 disabled:opacity-60 ${
-                              isTerminal ? "bg-[#e6d7c3]/60 text-[#a89482]" : "text-white hover:shadow-md hover:brightness-105"
+                              isTerminal ? "bg-[#F2F0E6]/60 text-[#BCAE9C]" : "text-white hover:shadow-md hover:brightness-105"
                             }`}
                             style={{
                               width: `${Math.max(104, actionWidth - 82)}px`,
                               height: "34px",
-                              backgroundColor: isTerminal ? undefined : "#7d5a50",
+                              backgroundColor: isTerminal ? undefined : "#6B6B6B",
                             }}
                           >
                             {!isTerminal && !busy && <ArrowRight size={13} className="flex-shrink-0" />}
@@ -3066,16 +3205,16 @@ export function SupplierTable({
                             title={isSaved ? "Remove from saved" : "Save match"}
                             aria-label={isSaved ? "Remove from saved" : "Save match"}
                             aria-pressed={isSaved}
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg transition-all hover:bg-[#f5f0e1] flex-shrink-0"
-                            style={{ color: isSaved ? "#a67c52" : "#c8b6a6" }}
+                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg transition-all hover:bg-[#F2F0E6] flex-shrink-0"
+                            style={{ color: isSaved ? "#9E6E3C" : "#BCAE9C" }}
                           >
-                            <Bookmark size={14} fill={isSaved ? "#a67c52" : "none"} />
+                            <Bookmark size={14} fill={isSaved ? "#9E6E3C" : "none"} />
                           </button>
 
                           <button
                             onClick={(e) => openPopupFromEvent("quickActions", s, e)}
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-all hover:bg-[#f5f0e1] flex-shrink-0"
-                            style={{ borderColor: "#7d5a5050", color: "#7d5a50" }}
+                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-all hover:bg-[#F2F0E6] flex-shrink-0"
+                            style={{ borderColor: "#7d5a5050", color: "#6B6B6B" }}
                             title="More actions"
                             aria-label="More actions"
                           >
@@ -3096,7 +3235,7 @@ export function SupplierTable({
       {dragHintRect && !draggedColumn && (
         <PopupPortal>
           <div
-            className="fixed z-[1200] bg-[#4a352f] text-[#faf7f2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal flex items-center gap-1.5"
+            className="fixed z-[1200] bg-[#372C27] text-[#F6F5F2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal flex items-center gap-1.5"
             style={{
               top: dragHintRect.bottom + 8,
               left: Math.min(Math.max(dragHintRect.left, 12), window.innerWidth - 210),
@@ -3113,7 +3252,7 @@ export function SupplierTable({
         <PopupPortal>
           <div className="fixed inset-0 z-[1090]" onClick={closeHeaderFilter} />
           <div
-            className="fixed z-[1091] bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] p-4"
+            className="fixed z-[1091] bg-white rounded-2xl shadow-2xl border border-[#F2F0E6] p-4"
             style={{
               top: headerFilterOpen.rect.bottom + 8,
               left: Math.min(Math.max(headerFilterOpen.rect.left - 20, 12), window.innerWidth - 312),
@@ -3140,7 +3279,7 @@ export function SupplierTable({
                 return (
                   <>
                     <div className="flex items-center justify-between mb-3">
-                      <label className="text-xs font-semibold text-[#4a352f]">
+                      <label className="text-xs font-semibold text-[#372C27]">
                         {label}: {range[0]} - {range[1]}
                       </label>
                       {(range[0] > 0 || range[1] < 100) && (
@@ -3149,7 +3288,7 @@ export function SupplierTable({
                             setLocalFilters((p) => ({ ...p, [field]: [0, 100] }))
                             if (field === "matchRange") stripMatchRangeParams()
                           }}
-                          className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
+                          className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
                         >
                           Clear
                         </button>
@@ -3177,7 +3316,7 @@ export function SupplierTable({
                                 stripMatchRangeParams()
                               }}
                               className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                                isActive ? "bg-[#7d5a50] text-white" : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
+                                isActive ? "bg-[#6B6B6B] text-white" : "bg-[#F2F0E6] text-[#372C27] hover:bg-[#F2F0E6]"
                               }`}
                             >
                               {preset.label}
@@ -3199,9 +3338,9 @@ export function SupplierTable({
                             [field]: [Math.min(Number.parseInt(e.target.value) || 0, p[field][1]), p[field][1]],
                           }))
                         }
-                        className="w-16 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-sm text-center"
+                        className="w-16 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-sm text-center"
                       />
-                      <span className="text-[#7d5a50]">to</span>
+                      <span className="text-[#6B6B6B]">to</span>
                       <input
                         type="number"
                         min="0"
@@ -3213,7 +3352,7 @@ export function SupplierTable({
                             [field]: [p[field][0], Math.max(Number.parseInt(e.target.value) || 0, p[field][0])],
                           }))
                         }
-                        className="w-16 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-sm text-center"
+                        className="w-16 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-sm text-center"
                       />
                     </div>
                     <input
@@ -3224,10 +3363,10 @@ export function SupplierTable({
                       onChange={(e) =>
                         setLocalFilters((p) => ({ ...p, [field]: [Number.parseInt(e.target.value), p[field][1]] }))
                       }
-                      className="w-full accent-[#7d5a50]"
+                      className="w-full accent-[#6B6B6B]"
                     />
                     {headerFilterOpen.type === "aiMatch" && (
-                      <p className="text-[11px] text-[#a89482] mt-2 mb-0">
+                      <p className="text-[11px] text-[#BCAE9C] mt-2 mb-0">
                         Suppliers the AI hasn't scored yet are excluded while this filter is set.
                       </p>
                     )}
@@ -3238,11 +3377,11 @@ export function SupplierTable({
             {headerFilterOpen.type === "dateMatched" && (
               <>
                 <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs font-semibold text-[#4a352f]">Date matched</label>
+                  <label className="text-xs font-semibold text-[#372C27]">Date matched</label>
                   {(localFilters.matchedFrom || localFilters.matchedTo) && (
                     <button
                       onClick={() => setLocalFilters((p) => ({ ...p, matchedFrom: "", matchedTo: "" }))}
-                      className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
+                      className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
                     >
                       Clear
                     </button>
@@ -3253,17 +3392,17 @@ export function SupplierTable({
                     type="date"
                     value={localFilters.matchedFrom}
                     onChange={(e) => setLocalFilters((p) => ({ ...p, matchedFrom: e.target.value }))}
-                    className="flex-1 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
+                    className="flex-1 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
                   />
-                  <span className="text-[#7d5a50] text-xs">to</span>
+                  <span className="text-[#6B6B6B] text-xs">to</span>
                   <input
                     type="date"
                     value={localFilters.matchedTo}
                     onChange={(e) => setLocalFilters((p) => ({ ...p, matchedTo: e.target.value }))}
-                    className="flex-1 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
+                    className="flex-1 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
                   />
                 </div>
-                <p className="text-[11px] text-[#a89482] mt-2 mb-0">
+                <p className="text-[11px] text-[#BCAE9C] mt-2 mb-0">
                   A supplier has no date until you view or contact them, so untouched matches are excluded here.
                 </p>
               </>
@@ -3274,11 +3413,11 @@ export function SupplierTable({
             {headerFilterOpen.type === "notes" && (
               <>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-semibold text-[#4a352f]">Notes</label>
+                  <label className="text-xs font-semibold text-[#372C27]">Notes</label>
                   {localFilters.notes && (
                     <button
                       onClick={() => setLocalFilters((p) => ({ ...p, notes: "" }))}
-                      className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
+                      className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
                     >
                       Clear
                     </button>
@@ -3290,7 +3429,7 @@ export function SupplierTable({
                   value={localFilters.notes}
                   onChange={(e) => setLocalFilters((p) => ({ ...p, notes: e.target.value }))}
                   placeholder="Search your notes..."
-                  className="w-full px-3 py-2 border border-[#c8b6a6] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#7d5a50]/20"
+                  className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#6B6B6B]/20"
                 />
               </>
             )}
@@ -3304,11 +3443,11 @@ export function SupplierTable({
               return (
                 <div key={type}>
                   <div className="flex items-center justify-between mb-2">
-                    <label className="text-xs font-semibold text-[#4a352f]">{label}</label>
+                    <label className="text-xs font-semibold text-[#372C27]">{label}</label>
                     {localFilters[type].length > 0 && (
                       <button
                         onClick={() => setLocalFilters((p) => ({ ...p, [type]: [] }))}
-                        className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
+                        className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
                       >
                         Clear
                       </button>
@@ -3319,21 +3458,21 @@ export function SupplierTable({
                     <div className="relative mb-2">
                       <Search
                         size={12}
-                        className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#a89482] pointer-events-none"
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#BCAE9C] pointer-events-none"
                       />
                       <input
                         autoFocus
                         value={chipSearch}
                         onChange={(e) => setChipSearch(e.target.value)}
                         placeholder={`Search ${label.toLowerCase()}...`}
-                        className="w-full pl-7 pr-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
+                        className="w-full pl-7 pr-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
                       />
                     </div>
                   )}
 
                   <div className="flex flex-wrap gap-1.5 max-h-[220px] overflow-y-auto">
                     {shown.length === 0 && (
-                      <span className="text-xs text-[#a89482]">
+                      <span className="text-xs text-[#BCAE9C]">
                         {options.length === 0 ? "No data available" : "Nothing matches that search."}
                       </span>
                     )}
@@ -3343,8 +3482,8 @@ export function SupplierTable({
                         onClick={() => toggleChip(type, value)}
                         className={`px-2.5 py-1 rounded-full text-xs font-medium ${
                           localFilters[type].includes(value)
-                            ? "bg-[#7d5a50] text-white"
-                            : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
+                            ? "bg-[#6B6B6B] text-white"
+                            : "bg-[#F2F0E6] text-[#372C27] hover:bg-[#F2F0E6]"
                         }`}
                       >
                         {value}
@@ -3363,24 +3502,24 @@ export function SupplierTable({
         <PopupPortal>
           <div className="fixed inset-0 z-[1000]" onClick={closePopup} />
           <div
-            className="fixed z-[1001] bg-white rounded-xl shadow-2xl border border-[#e6d7c3] py-1 overflow-hidden"
+            className="fixed z-[1001] bg-white rounded-xl shadow-2xl border border-[#F2F0E6] py-1 overflow-hidden"
             style={{ top: activePopup.position.y, left: activePopup.position.x, width: "224px" }}
           >
-            <div className="flex items-center justify-between px-4 py-2 border-b border-[#e6d7c3]">
-              <span className="text-xs font-semibold text-[#4a352f]">Quick Actions</span>
-              <button onClick={closePopup} className="text-[#7d5a50] hover:text-[#4a352f]">
+            <div className="flex items-center justify-between px-4 py-2 border-b border-[#F2F0E6]">
+              <span className="text-xs font-semibold text-[#372C27]">Quick Actions</span>
+              <button onClick={closePopup} className="text-[#6B6B6B] hover:text-[#372C27]">
                 <X size={14} />
               </button>
             </div>
             <button
               onClick={() => openDetails(activePopup.row)}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Eye size={12} /> View Supplier
             </button>
             <button
               onClick={() => openPopup("match", activePopup.row, activePopup.rect)}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Target size={12} /> Why This Match?
             </button>
@@ -3390,9 +3529,9 @@ export function SupplierTable({
                 closePopup()
                 toggleSaved(target)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
-              <Bookmark size={12} fill={savedMatches[activePopup.row.id] ? "#a67c52" : "none"} />
+              <Bookmark size={12} fill={savedMatches[activePopup.row.id] ? "#9E6E3C" : "none"} />
               {savedMatches[activePopup.row.id] ? "Remove from Saved" : "Save Match"}
             </button>
             <button
@@ -3401,18 +3540,18 @@ export function SupplierTable({
                 closePopup()
                 handleSetStatus(target, "Shortlisted")
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Layers size={12} /> Add to Shortlist
             </button>
-            <div className="border-t border-[#e6d7c3] my-1" />
+            <div className="border-t border-[#F2F0E6] my-1" />
             <button
               onClick={() => {
                 const target = activePopup.row
                 closePopup()
                 handleRequestQuote(target)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Send size={12} /> Request Quote
             </button>
@@ -3423,7 +3562,7 @@ export function SupplierTable({
                 setNoteTarget(target)
                 setNoteText("")
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <StickyNote size={12} /> Add Note
             </button>
@@ -3439,18 +3578,18 @@ export function SupplierTable({
                     .catch(() => toast("error", "Could not copy the link.", 3000))
                 }
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Share2 size={12} /> Copy Share Link
             </button>
-            <div className="border-t border-[#e6d7c3] my-1" />
+            <div className="border-t border-[#F2F0E6] my-1" />
             <button
               onClick={() => {
                 const target = activePopup.row
                 closePopup()
                 handleSetStatus(target, "Declined")
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#D32F2F] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#D32F2F] hover:bg-[#F6F5F2] text-left"
             >
               <Flag size={12} /> Decline Supplier
             </button>
@@ -3466,7 +3605,7 @@ export function SupplierTable({
                   toast("error", "Could not hide that supplier.", 4000)
                 }
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#D32F2F] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#D32F2F] hover:bg-[#F6F5F2] text-left"
             >
               <EyeOff size={12} /> Hide Match
             </button>
@@ -3479,7 +3618,7 @@ export function SupplierTable({
         <PopupPortal>
           <div className="fixed inset-0 z-[1000]" onClick={closePopup} />
           <div
-            className="fixed z-[1001] bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] overflow-hidden"
+            className="fixed z-[1001] bg-white rounded-2xl shadow-2xl border border-[#F2F0E6] overflow-hidden"
             style={{
               top: activePopup.position.y,
               left: activePopup.position.x,
@@ -3488,10 +3627,10 @@ export function SupplierTable({
               overflowY: "auto",
             }}
           >
-            <div className="bg-gradient-to-br from-[#4a352f] to-[#7d5a50] p-4 text-white sticky top-0 z-10">
+            <div className="bg-gradient-to-br from-[#372C27] to-[#6B6B6B] p-4 text-white sticky top-0 z-10">
               <div className="flex items-center justify-between">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-[#f5f0e1] uppercase tracking-wider">Why this match?</p>
+                  <p className="text-xs font-semibold text-[#F2F0E6] uppercase tracking-wider">Why this match?</p>
                   <h3 className="text-sm font-bold mt-0.5 truncate max-w-[260px]">{activePopup.row.name}</h3>
                 </div>
                 <div className="flex items-center gap-2">
@@ -3505,26 +3644,26 @@ export function SupplierTable({
 
             <div className="p-4 space-y-2">
               {activePopup.row.aiMatchPercentage !== null ? (
-                <div className="p-3 rounded-lg border border-[#e6d7c3] bg-[#f5f0e1] text-[11px] text-[#4a352f]">
+                <div className="p-3 rounded-lg border border-[#F2F0E6] bg-[#F2F0E6] text-[11px] text-[#372C27]">
                   Blended score: {activePopup.row.aiMatchPercentage}% from the AI reading their descriptions and{" "}
                   {activePopup.row.primaryMatchPercentage}% from the structured profile fields, weighted 60/40.
                 </div>
               ) : (
-                <div className="p-3 rounded-lg border border-[#e6d7c3] bg-[#faf7f2] text-[11px] text-[#7d5a50]">
+                <div className="p-3 rounded-lg border border-[#F2F0E6] bg-[#F6F5F2] text-[11px] text-[#6B6B6B]">
                   Structured fields only — run AI analysis to add a reading of their written descriptions.
                 </div>
               )}
 
               {activePopup.row.aiReasoning && (
-                <div className="p-3 rounded-lg border border-[#e6d7c3] bg-white text-[11px] text-[#4a352f]">
+                <div className="p-3 rounded-lg border border-[#F2F0E6] bg-white text-[11px] text-[#372C27]">
                   <p className="font-semibold m-0 mb-1 flex items-center gap-1.5">
                     <Brain size={12} /> AI reasoning
                   </p>
-                  <p className="m-0 text-[#7d5a50] leading-relaxed">{activePopup.row.aiReasoning}</p>
+                  <p className="m-0 text-[#6B6B6B] leading-relaxed">{activePopup.row.aiReasoning}</p>
                   {activePopup.row.aiCapabilities?.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-2">
                       {activePopup.row.aiCapabilities.map((c) => (
-                        <span key={c} className="px-2 py-0.5 rounded-full bg-[#f5f0e1] text-[10px]">
+                        <span key={c} className="px-2 py-0.5 rounded-full bg-[#F2F0E6] text-[10px]">
                           {c}
                         </span>
                       ))}
@@ -3538,18 +3677,18 @@ export function SupplierTable({
                   const value = Math.round(typeof c === "object" ? c.score : c)
                   const color = value >= 75 ? "#22c55e" : value >= 50 ? "#f59e0b" : "#ef4444"
                   return (
-                    <div key={key} className="p-3 rounded-lg border border-[#e6d7c3] bg-[#faf7f2] text-xs">
+                    <div key={key} className="p-3 rounded-lg border border-[#F2F0E6] bg-[#F6F5F2] text-xs">
                       <div className="flex items-center justify-between mb-1.5 gap-2">
-                        <span className="font-semibold text-[#4a352f]">{CATEGORY_LABEL[key] || formatLabel(key)}</span>
+                        <span className="font-semibold text-[#372C27]">{CATEGORY_LABEL[key] || formatLabel(key)}</span>
                         <span className="font-bold flex-shrink-0" style={{ color }}>
                           {value}%
                         </span>
                       </div>
-                      <div className="w-full h-1.5 bg-[#e6d7c3] rounded-full overflow-hidden">
+                      <div className="w-full h-1.5 bg-[#F2F0E6] rounded-full overflow-hidden">
                         <div className="h-full rounded-full" style={{ width: `${value}%`, backgroundColor: color }} />
                       </div>
                       {typeof c === "object" && c.detail && (
-                        <p className="text-[11px] text-[#7d5a50] m-0 mt-1.5">{c.detail}</p>
+                        <p className="text-[11px] text-[#6B6B6B] m-0 mt-1.5">{c.detail}</p>
                       )}
                     </div>
                   )
@@ -3565,23 +3704,23 @@ export function SupplierTable({
         createPortal(
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000] p-4" onClick={() => setNoteTarget(null)}>
             <div className="bg-white rounded-2xl max-w-[420px] w-full p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-              <h3 className="text-base font-semibold text-[#4a352f] m-0 mb-3">Add a note on {noteTarget.name}</h3>
+              <h3 className="text-base font-semibold text-[#372C27] m-0 mb-3">Add a note on {noteTarget.name}</h3>
               <textarea
                 autoFocus
                 rows={4}
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="What should your team know about this supplier?"
-                className="w-full px-3 py-2 border border-[#c8b6a6] rounded-lg text-sm resize-none"
+                className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-sm resize-none"
               />
               <div className="flex justify-end gap-2 mt-4">
-                <button onClick={() => setNoteTarget(null)} className="px-3 py-1.5 text-xs font-semibold text-[#7d5a50]">
+                <button onClick={() => setNoteTarget(null)} className="px-3 py-1.5 text-xs font-semibold text-[#6B6B6B]">
                   Cancel
                 </button>
                 <button
                   onClick={saveNote}
                   disabled={!noteText.trim()}
-                  className="px-3 py-1.5 rounded-lg bg-[#7d5a50] text-white text-xs font-semibold disabled:opacity-40"
+                  className="px-3 py-1.5 rounded-lg bg-[#6B6B6B] text-white text-xs font-semibold disabled:opacity-40"
                 >
                   Save note
                 </button>

@@ -7,7 +7,7 @@ import NeedHelp from "../../NeedHelp"
 import { useNavigate } from "react-router-dom"
 import { useState, useEffect, useRef, useMemo } from "react"
 import ScoreExplorer from "./ScoreExplorer"
-import { COMPONENT_WEIGHTS, resolveStage } from "./big-score-methodology"
+import { COMPONENT_WEIGHTS, resolveStage, METHODOLOGY_VERSION } from "./big-score-methodology"
 
 
 // Same values calculateBigScore always used — hoisted so the About/weighting
@@ -68,8 +68,13 @@ export function BigScoreCard({
   operationalScore,
   onScoreUpdate,
   setActiveTab,
+  gateCap = null, // methodology v3.0 universal gate (registration, tax, director IDs): caps the BIG Score
+  methodStatus = null,
+  openSignal = 0,
 }) {
   const [showModal, setShowModal] = useState(false)
+  // The BIG Score page opens this card's breakdown directly when its pillar is chosen.
+  useEffect(() => { if (openSignal) setShowModal(true) }, [openSignal])
   const [bigScore, setBigScore] = useState(null)
   const [scoreBreakdown, setScoreBreakdown] = useState([])
   const [showAboutScore, setShowAboutScore] = useState(false)
@@ -169,7 +174,7 @@ export function BigScoreCard({
       handleSaveWithDelay(newBigScore)
     }
 
- }, [complianceScore, legitimacyScore, fundabilityScore, leadershipScore, operationalScore, profileData?.id, profileData?.formData, onScoreUpdate])
+ }, [complianceScore, legitimacyScore, fundabilityScore, leadershipScore, operationalScore, profileData?.id, profileData?.formData, onScoreUpdate, gateCap])
 
   // FIX 5: Improved save delay logic
   const handleSaveWithDelay = (newScore) => {
@@ -250,15 +255,19 @@ export function BigScoreCard({
         scoreHistory = existingData.scoreHistory || []
       }
 
-      // Add new score to history (keep last 5 entries)
+      // Add new score to history. Since 14 Dec 2026 each entry also keeps the pillar scores, the methodology
+      // version and the status, so a change of method can be told apart from a real improvement. The full
+      // history moves to the server in the backend round.
       scoreHistory.push({
         score: bigScoreValue,
-        timestamp: now
+        timestamp: now,
+        pillars: { compliance: complianceScore, legitimacy: legitimacyScore, leadership: leadershipScore, operational: operationalScore, capitalAppeal: fundabilityScore },
+        methodologyVersion: METHODOLOGY_VERSION,
+        status: methodStatus || "assessed",
       })
 
-      // Keep only last 5 entries
-      if (scoreHistory.length > 5) {
-        scoreHistory = scoreHistory.slice(-5)
+      if (scoreHistory.length > 24) {
+        scoreHistory = scoreHistory.slice(-24)
       }
 
       // Save to bigEvaluations collection with score history
@@ -311,7 +320,12 @@ export function BigScoreCard({
     }
   }, [])
 
-  // Catalyst popup on low score
+  const dismissLowScore = () => {
+    setShowCatalystPopup(false)
+    sessionStorage.setItem('catalystPopupDismissed', 'true')
+  }
+
+  // Low-score prompt: sends the SME to Improve My BIG Score
   useEffect(() => {
     const hasDismissedCatalystPopup = sessionStorage.getItem('catalystPopupDismissed')
 
@@ -335,7 +349,7 @@ export function BigScoreCard({
       action: "Legitimacy Tools",
       tab: "legitimacy",
       priority: "high",
-      color: "#6D4C41",
+      color: "#4A3B34",
     })
 
     recommendations.push({
@@ -357,7 +371,7 @@ export function BigScoreCard({
       action: "Compliance Templates",
       tab: "compliance",
       priority: "high",
-      color: "#8D6E63",
+      color: "#6B6B6B",
     })
 
     recommendations.push({
@@ -368,7 +382,7 @@ export function BigScoreCard({
       action: "Operational Strength Tools",
       tab: "operations",
       priority: "medium",
-      color: "#4E342E",
+      color: "#372C27",
     })
 
     recommendations.push({
@@ -379,7 +393,7 @@ export function BigScoreCard({
       action: "Capital Appeal Tools",
       tab: "fundability",
       priority: "high",
-      color: "#A67C52",
+      color: "#9E6E3C",
     })
 
     recommendations.push({
@@ -437,9 +451,8 @@ export function BigScoreCard({
 
 
 
-    const totalScore = Math.round(
-      complianceWeighted + legitimacyWeighted + leadershipWeighted + operationalWeighted + fundabilityWeighted,
-    )
+    const preCap = complianceWeighted + legitimacyWeighted + leadershipWeighted + operationalWeighted + fundabilityWeighted
+    const totalScore = Math.round(Number.isFinite(gateCap) ? Math.min(preCap, gateCap) : preCap)
 
     const breakdown = [
       {
@@ -447,14 +460,14 @@ export function BigScoreCard({
         score: compliance,
         weight: Math.round(weights.compliance * 100),
         weightedScore: Math.round(complianceWeighted),
-        color: "#8D6E63",
+        color: "#6B6B6B",
       },
       {
         name: "Legitimacy score",
         score: legitimacy,
         weight: Math.round(weights.legitimacy * 100),
         weightedScore: Math.round(legitimacyWeighted),
-        color: "#6D4C41",
+        color: "#4A3B34",
       },
       {
         name: "Leadership score",
@@ -468,14 +481,14 @@ export function BigScoreCard({
         score: operational,
         weight: Math.round(weights.operational * 100),
         weightedScore: Math.round(operationalWeighted),
-        color: "#4E342E",
+        color: "#372C27",
       },
       {
         name: "Capital appeal score",
         score: fundability,
         weight: Math.round(weights.fundability * 100),
         weightedScore: Math.round(fundabilityWeighted),
-        color: "#A67C52",
+        color: "#9E6E3C",
       },
     ]
 
@@ -695,10 +708,10 @@ const goTo = (route) => {
       {/* Enhanced Outside Card Design */}
       <div
         style={{
-          background: "linear-gradient(135deg, #ffffff 0%, #faf8f6 100%)",
+          background: "linear-gradient(135deg, #ffffff 0%, #F6F5F2 100%)",
           borderRadius: "20px",
-          boxShadow: "0 8px 32px rgba(141, 110, 99, 0.15)",
-          border: "1px solid #e8ddd6",
+          boxShadow: "0 8px 32px rgba(107, 107, 107, 0.15)",
+          border: "1px solid #E4E4E4",
           overflow: "hidden",
           position: "relative",
           minWidth: "300px",
@@ -708,7 +721,7 @@ const goTo = (route) => {
         {/* Header with gradient */}
         <div
           style={{
-            background: "linear-gradient(135deg, #8d6e63 0%, #6d4c41 100%)",
+            background: "linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)",
             padding: "24px 30px 20px 30px",
             color: "white",
             position: "relative",
@@ -878,7 +891,7 @@ const goTo = (route) => {
                 background:
                   bigScore === null
                     ? "linear-gradient(135deg, #cccccc 0%, #aaaaaa 100%)"
-                    : "linear-gradient(135deg, #5d4037 0%, #4a2c20 100%)",
+                    : "linear-gradient(135deg, #372C27 0%, #4a2c20 100%)",
                 color: "white",
                 border: "none",
                 fontWeight: "600",
@@ -889,20 +902,20 @@ const goTo = (route) => {
                 justifyContent: "center",
                 gap: "2px",
                 transition: "all 0.3s ease",
-                boxShadow: "0 4px 16px rgba(93, 64, 55, 0.3)",
+                boxShadow: "0 4px 16px rgba(55, 44, 39, 0.3)",
                 whiteSpace: "nowrap",
                 opacity: bigScore === null ? 0.7 : 1,
               }}
               onMouseOver={(e) => {
                 if (bigScore !== null) {
                   e.target.style.transform = "translateY(-2px)"
-                  e.target.style.boxShadow = "0 6px 20px rgba(93, 64, 55, 0.4)"
+                  e.target.style.boxShadow = "0 6px 20px rgba(55, 44, 39, 0.4)"
                 }
               }}
               onMouseOut={(e) => {
                 if (bigScore !== null) {
                   e.target.style.transform = "translateY(0px)"
-                  e.target.style.boxShadow = "0 4px 16px rgba(93, 64, 55, 0.3)"
+                  e.target.style.boxShadow = "0 4px 16px rgba(55, 44, 39, 0.3)"
                 }
               }}
             >
@@ -921,7 +934,7 @@ const goTo = (route) => {
                 background:
                   bigScore === null
                     ? "linear-gradient(135deg, #cccccc 0%, #aaaaaa 100%)"
-                    : "linear-gradient(135deg, #8D6E63 0%, #6D4C41 100%)",
+                    : "linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)",
                 color: "white",
                 border: "none",
                 fontWeight: "600",
@@ -932,20 +945,20 @@ const goTo = (route) => {
                 justifyContent: "center",
                 gap: "6px",
                 transition: "all 0.3s ease",
-                boxShadow: "0 4px 16px rgba(141, 110, 99, 0.3)",
+                boxShadow: "0 4px 16px rgba(107, 107, 107, 0.3)",
                 whiteSpace: "nowrap",
                 opacity: bigScore === null ? 0.7 : 1,
               }}
               onMouseOver={(e) => {
                 if (bigScore !== null) {
                   e.target.style.transform = "translateY(-2px)"
-                  e.target.style.boxShadow = "0 6px 20px rgba(141, 110, 99, 0.4)"
+                  e.target.style.boxShadow = "0 6px 20px rgba(107, 107, 107, 0.4)"
                 }
               }}
               onMouseOut={(e) => {
                 if (bigScore !== null) {
                   e.target.style.transform = "translateY(0px)"
-                  e.target.style.boxShadow = "0 4px 16px rgba(141, 110, 99, 0.3)"
+                  e.target.style.boxShadow = "0 4px 16px rgba(107, 107, 107, 0.3)"
                 }
               }}
             >
@@ -978,7 +991,7 @@ const goTo = (route) => {
     onClick={(e) => { if (e.target === e.currentTarget) setShowModal(false); }}
   >
     <div
-      style={{ position: "relative", backgroundColor: "#fff", borderRadius: "12px", boxShadow: "0 10px 25px rgba(0,0,0,0.15)", width: "100%", maxWidth: "620px", border: "1px solid #e8ddd6", overflow: "hidden" }}
+      style={{ position: "relative", backgroundColor: "#fff", borderRadius: "12px", boxShadow: "0 10px 25px rgba(0,0,0,0.15)", width: "100%", maxWidth: "620px", border: "1px solid #E4E4E4", overflow: "hidden" }}
       onClick={(e) => e.stopPropagation()}
     >
       {explorer ? (
@@ -987,7 +1000,7 @@ const goTo = (route) => {
           score={bigScore}
           band={scoreLevel}
           contextLine={
-            <div style={{ fontSize: "11.5px", color: "#8d6e63" }}>
+            <div style={{ fontSize: "11.5px", color: "#6B6B6B" }}>
               Business stage: {profileData?.formData?.entityOverview?.operationStage || "Ideation"}
             </div>
           }
@@ -1001,7 +1014,7 @@ const goTo = (route) => {
           fmtPts={fmtPts}
         />
       ) : (
-        <div style={{ padding: "40px", textAlign: "center", color: "#8d6e63", fontSize: "13px" }}>
+        <div style={{ padding: "40px", textAlign: "center", color: "#6B6B6B", fontSize: "13px" }}>
           <div>Working out your score…</div>
         </div>
       )}
@@ -1075,7 +1088,7 @@ const goTo = (route) => {
                   margin: "0 0 20px 0",
                   fontSize: "24px",
                   fontWeight: "600",
-                  color: "#8D6E63",
+                  color: "#6B6B6B",
                   textAlign: "center",
                 }}
               >
@@ -1148,10 +1161,10 @@ const goTo = (route) => {
                 <>
                   <div
                     style={{
-                      background: "linear-gradient(135deg, #F5F2F0 0%, #EFEBE9 100%)",
+                      background: "linear-gradient(135deg, #F6F5F2 0%, #F6F5F2 100%)",
                       padding: "16px",
                       borderRadius: "8px",
-                      border: "2px solid #8D6E63",
+                      border: "2px solid #6B6B6B",
                       marginBottom: "20px",
                       textAlign: "center",
                     }}
@@ -1159,7 +1172,7 @@ const goTo = (route) => {
                     <p
                       style={{
                         margin: "0 0 8px 0",
-                        color: "#6D4C41",
+                        color: "#4A3B34",
                         fontSize: "16px",
                         fontWeight: "700",
                       }}
@@ -1169,7 +1182,7 @@ const goTo = (route) => {
                     <p
                       style={{
                         margin: "0",
-                        color: "#5D4037",
+                        color: "#372C27",
                         fontSize: "14px",
                         fontWeight: "500",
                       }}
@@ -1188,7 +1201,7 @@ const goTo = (route) => {
                       <div
                         key={index}
                         style={{
-                          background: `linear-gradient(135deg, #8D6E63 0%, #6D4C41 100%)`,
+                          background: `linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)`,
                           color: "white",
                           border: "none",
                           padding: "24px 20px",
@@ -1207,16 +1220,16 @@ const goTo = (route) => {
                           minHeight: "140px",
                           position: "relative",
                           overflow: "hidden",
-                          boxShadow: "0 4px 12px rgba(141, 110, 99, 0.3)",
+                          boxShadow: "0 4px 12px rgba(107, 107, 107, 0.3)",
                         }}
                         onClick={() => handleToolClick(rec)}
                         onMouseOver={(e) => {
                           e.currentTarget.style.transform = "translateY(-3px)"
-                          e.currentTarget.style.boxShadow = "0 8px 20px rgba(141, 110, 99, 0.4)"
+                          e.currentTarget.style.boxShadow = "0 8px 20px rgba(107, 107, 107, 0.4)"
                         }}
                         onMouseOut={(e) => {
                           e.currentTarget.style.transform = "translateY(0px)"
-                          e.currentTarget.style.boxShadow = "0 4px 12px rgba(141, 110, 99, 0.3)"
+                          e.currentTarget.style.boxShadow = "0 4px 12px rgba(107, 107, 107, 0.3)"
                         }}
                       >
                         {rec.priority === "critical" && (
@@ -1261,7 +1274,7 @@ const goTo = (route) => {
                         <div
                           style={{
                             width: "100%",
-                            background: "linear-gradient(135deg, #A67C52 0%, #8D6E63 100%)",
+                            background: "linear-gradient(135deg, #9E6E3C 0%, #6B6B6B 100%)",
                             padding: "12px 16px",
                             borderRadius: "8px",
                             textAlign: "center",
@@ -1284,16 +1297,16 @@ const goTo = (route) => {
                     style={{
                       marginTop: "24px",
                       padding: "20px",
-                      background: "linear-gradient(135deg, #F3E8DC 0%, #E8D8CF 100%)",
+                      background: "linear-gradient(135deg, #F3E8DC 0%, #E4E4E4 100%)",
                       borderRadius: "12px",
-                      border: "2px solid #A67C52",
+                      border: "2px solid #9E6E3C",
                       textAlign: "center",
                     }}
                   >
                     <p
                       style={{
                         margin: "0 0 10px 0",
-                        color: "#5D4037",
+                        color: "#372C27",
                         fontSize: "16px",
                         fontWeight: "700",
                       }}
@@ -1303,7 +1316,7 @@ const goTo = (route) => {
                     <p
                       style={{
                         margin: "0",
-                        color: "#6D4C41",
+                        color: "#4A3B34",
                         fontSize: "14px",
                         lineHeight: "1.5",
                       }}
@@ -1318,15 +1331,15 @@ const goTo = (route) => {
                   style={{
                     textAlign: "center",
                     padding: "40px 20px",
-                    background: "linear-gradient(135deg, #F3E8DC 0%, #E8D8CF 100%)",
+                    background: "linear-gradient(135deg, #F3E8DC 0%, #E4E4E4 100%)",
                     borderRadius: "12px",
-                    border: "2px solid #A67C52",
+                    border: "2px solid #9E6E3C",
                   }}
                 >
-                  <p style={{ fontSize: "18px", fontWeight: "700", color: "#5D4037", margin: "0 0 12px 0" }}>
+                  <p style={{ fontSize: "18px", fontWeight: "700", color: "#372C27", margin: "0 0 12px 0" }}>
                     Outstanding Performance!
                   </p>
-                  <p style={{ fontSize: "15px", color: "#6D4C41", margin: "0" }}>
+                  <p style={{ fontSize: "15px", color: "#4A3B34", margin: "0" }}>
                     Your scores are excellent across all areas. Consider our premium optimization tools for advanced
                     growth strategies.
                   </p>
@@ -1338,262 +1351,55 @@ const goTo = (route) => {
       )}
 
       {/* Low Score Popup for scores < 50% */}
+      {/* Low score: point the SME to Improve My BIG Score first (agreed 14 Dec 2026). Advisors and support
+          programmes stay as secondary routes. Shown once per session. */}
       {showCatalystPopup && (
         <div
-          style={{
-            position: "fixed",
-            inset: "0",
-            backgroundColor: "rgba(0, 0, 0, 0.6)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: "999999",
-            padding: "20px",
-          }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setShowCatalystPopup(false)
-              sessionStorage.setItem('catalystPopupDismissed', 'true')
-            }
-          }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="big-low-score-title"
+          style={{ position: "fixed", inset: 0, backgroundColor: "rgba(28,28,28,0.45)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 999999, padding: 20, fontFamily: "Inter, system-ui, sans-serif" }}
+          onClick={(e) => { if (e.target === e.currentTarget) dismissLowScore() }}
+          onKeyDown={(e) => { if (e.key === "Escape") dismissLowScore() }}
         >
-          <div
-            style={{
-              position: "relative",
-              backgroundColor: "#ffffff",
-              borderRadius: "16px",
-              boxShadow: "0 20px 40px rgba(0, 0, 0, 0.2)",
-              zIndex: "999999",
-              maxWidth: "500px",
-              width: "100%",
-              height: "90vh",
-              border: "2px solid #8D6E63",
-              overflow: "hidden",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div
-              style={{
-                background: "linear-gradient(135deg, #8D6E63 0%, #6D4C41 100%)",
-                padding: "24px 30px 20px 30px",
-                color: "white",
-                textAlign: "center",
-                position: "relative",
-              }}
+          <div style={{ background: "#FFFFFF", borderRadius: 18, boxShadow: "0 24px 60px rgba(0,0,0,0.22)", maxWidth: 460, width: "100%", maxHeight: "90vh", overflowY: "auto", padding: "26px 26px 22px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 14 }}>
+              <div aria-hidden="true" style={{ width: 72, height: 72, borderRadius: 999, flexShrink: 0, display: "grid", placeItems: "center", background: `conic-gradient(${scoreLevel.color} ${Math.max(2, bigScore)}%, #E4E4E4 0)` }}>
+                <div style={{ width: 58, height: 58, borderRadius: 999, background: "#fff", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 20, color: "#1C1C1C" }}>{bigScore}</div>
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <h3 id="big-low-score-title" style={{ margin: 0, fontSize: 21, fontWeight: 700, color: "#1C1C1C" }}>Let's lift your BIG Score</h3>
+                <p style={{ margin: "4px 0 0", fontSize: 14, color: "#6B6B6B" }}>{bigScore}/100 · {scoreLevel.level}</p>
+              </div>
+            </div>
+            <p style={{ margin: "0 0 16px", fontSize: 15, lineHeight: 1.5, color: "#372C27" }}>
+              Your score is low, so funders and buyers will see gaps. Improve My BIG Score shows exactly what to fix first, and most of the quick wins are documents you already have.
+            </p>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => { dismissLowScore(); navigate("/growth/improve-big-score") }}
+              style={{ width: "100%", minHeight: 48, borderRadius: 12, border: "none", background: "#754A2D", color: "#fff", fontWeight: 700, fontSize: 15, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontFamily: "inherit" }}
             >
-              <div
-                style={{
-                  position: "absolute",
-                  top: "-30px",
-                  right: "-30px",
-                  width: "100px",
-                  height: "100px",
-                  background: "rgba(255, 255, 255, 0.1)",
-                  borderRadius: "50%",
-                }}
-              ></div>
-              <h3
-                style={{
-                  margin: "0 0 8px 0",
-                  fontSize: "24px",
-                  fontWeight: "700",
-                  letterSpacing: "0.5px",
-                }}
-              >
-                Need Help Getting Started?
-              </h3>
-              <p
-                style={{
-                  margin: "0",
-                  fontSize: "14px",
-                  opacity: "0.9",
-                  fontWeight: "400",
-                }}
-              >
-                We're here to support your business journey
-              </p>
-            </div>
-
-            {/* Content */}
-            <div style={{ padding: "30px", height: "calc(100% - 88px)", overflowY: "auto" }}>
-              <div
-                style={{
-                  textAlign: "center",
-                  marginBottom: "24px",
-                }}
-              >
-                <div
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: "80px",
-                    height: "80px",
-                    backgroundColor: "#F3E8DC",
-                    borderRadius: "50%",
-                    marginBottom: "16px",
-                    border: "3px solid #8D6E63",
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: "32px",
-                      fontWeight: "800",
-                      color: "#8D6E63",
-                    }}
-                  >
-                    {bigScore}%
-                  </span>
-                </div>
-                <p
-                  style={{
-                    fontSize: "16px",
-                    color: "#5D4037",
-                    margin: "0 0 16px 0",
-                    lineHeight: "1.5",
-                  }}
-                >
-                  Your score indicates you may benefit from incubation or acceleration support to strengthen your business foundation.
-                </p>
-              </div>
-
-              <div
-                style={{
-                  backgroundColor: "#F8F5F2",
-                  padding: "20px",
-                  borderRadius: "12px",
-                  border: "2px solid #E8D8CF",
-                  marginBottom: "24px",
-                }}
-              >
-                <p
-                  style={{
-                    fontSize: "14px",
-                    color: "#6D4C41",
-                    margin: "0 0 12px 0",
-                    fontWeight: "600",
-                  }}
-                >
-                  How We Can Help:
-                </p>
-                <ul
-                  style={{
-                    margin: "0",
-                    paddingLeft: "20px",
-                    color: "#5D4037",
-                    fontSize: "14px",
-                    lineHeight: "1.6",
-                  }}
-                >
-                  <li><strong>Find Advisors:</strong> Connect with experienced advisors who can guide your business growth</li>
-                  <li><strong>Catalyst Program:</strong> Get incubation or acceleration support to strengthen your foundation</li>
-                </ul>
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  gap: "12px",
-                  flexDirection: "column",
-                }}
-              >
-                <button
-                  onClick={() => {
-                    navigate("/find-advisors")
-                    setShowCatalystPopup(false)
-                    sessionStorage.setItem('catalystPopupDismissed', 'true')
-                  }}
-                  style={{
-                    padding: "16px 24px",
-                    borderRadius: "10px",
-                    background: "linear-gradient(135deg, #8D6E63 0%, #6D4C41 100%)",
-                    color: "white",
-                    border: "none",
-                    fontWeight: "700",
-                    fontSize: "15px",
-                    cursor: "pointer",
-                    transition: "all 0.3s ease",
-                    boxShadow: "0 6px 20px rgba(141, 110, 99, 0.4)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "8px",
-                  }}
-                  onMouseOver={(e) => {
-                    e.target.style.transform = "translateY(-2px)"
-                    e.target.style.boxShadow = "0 8px 25px rgba(141, 110, 99, 0.5)"
-                  }}
-                  onMouseOut={(e) => {
-                    e.target.style.transform = "translateY(0px)"
-                    e.target.style.boxShadow = "0 6px 20px rgba(141, 110, 99, 0.4)"
-                  }}
-                >
-                  <span>Find Advisors</span>
+              Improve my BIG Score <TrendingUp size={17} />
+            </button>
+            <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid #E4E4E4", fontSize: 13, color: "#6B6B6B" }}>
+              Want hands-on help as well?
+              <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+                <button type="button" onClick={() => { dismissLowScore(); navigate("/requests/advisors") }}
+                  style={{ minHeight: 40, padding: "0 14px", borderRadius: 10, border: "1px solid #E4E4E4", background: "#fff", color: "#372C27", fontWeight: 600, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" }}>
+                  Find an advisor
                 </button>
-
-                <button
-                  onClick={() => {
-                    navigate("/support-program-matches")
-                    setShowCatalystPopup(false)
-                    sessionStorage.setItem('catalystPopupDismissed', 'true')
-                  }}
-                  style={{
-                    padding: "16px 24px",
-                    borderRadius: "10px",
-                    background: "linear-gradient(135deg, #A67C52 0%, #8D6E63 100%)",
-                    color: "white",
-                    border: "none",
-                    fontWeight: "700",
-                    fontSize: "15px",
-                    cursor: "pointer",
-                    transition: "all 0.3s ease",
-                    boxShadow: "0 6px 20px rgba(166, 124, 82, 0.4)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "8px",
-                  }}
-                  onMouseOver={(e) => {
-                    e.target.style.transform = "translateY(-2px)"
-                    e.target.style.boxShadow = "0 8px 25px rgba(166, 124, 82, 0.5)"
-                  }}
-                  onMouseOut={(e) => {
-                    e.target.style.transform = "translateY(0px)"
-                    e.target.style.boxShadow = "0 6px 20px rgba(166, 124, 82, 0.4)"
-                  }}
-                >
-                  <span>Catalyst Program</span>
-                  <TrendingUp size={18} />
-                </button>
-
-                <button
-                  onClick={() => {
-                    setShowCatalystPopup(false)
-                    sessionStorage.setItem('catalystPopupDismissed', 'true')
-                  }}
-                  style={{
-                    padding: "12px 24px",
-                    borderRadius: "10px",
-                    background: "transparent",
-                    color: "#8D6E63",
-                    border: "2px solid #8D6E63",
-                    fontWeight: "600",
-                    fontSize: "14px",
-                    cursor: "pointer",
-                    transition: "all 0.3s ease",
-                  }}
-                  onMouseOver={(e) => {
-                    e.target.style.backgroundColor = "#F8F5F2"
-                  }}
-                  onMouseOut={(e) => {
-                    e.target.style.backgroundColor = "transparent"
-                  }}
-                >
-                  Maybe Later
+                <button type="button" onClick={() => { dismissLowScore(); navigate("/opportunities/support") }}
+                  style={{ minHeight: 40, padding: "0 14px", borderRadius: 10, border: "1px solid #E4E4E4", background: "#fff", color: "#372C27", fontWeight: 600, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" }}>
+                  Support programmes
                 </button>
               </div>
             </div>
+            <button type="button" onClick={dismissLowScore}
+              style={{ marginTop: 14, width: "100%", minHeight: 40, border: "none", background: "none", color: "#6B6B6B", fontWeight: 600, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" }}>
+              Maybe later
+            </button>
           </div>
         </div>
       )}

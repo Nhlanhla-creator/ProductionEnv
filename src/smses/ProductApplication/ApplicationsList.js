@@ -118,8 +118,8 @@ const HeaderInfoTooltip = ({ text }) => {
               top: rect.bottom + 8,
               left: Math.min(Math.max(rect.left - 100, 12), window.innerWidth - 244),
               width: 232,
-              background: "#4a352f",
-              color: "#faf7f2",
+              background: "#372C27",
+              color: "#F6F5F2",
               fontSize: 11.5,
               lineHeight: 1.5,
               fontWeight: 400,
@@ -308,14 +308,14 @@ const ApplicationsList = ({
 
   const getStatusBadge = (app) => {
     if (app.status === "submitted") return { label:"Submitted", color:"#10b981", bg:"#d1fae5", Icon:CheckCircle }
-    if (app.isComplete)             return { label:"Ready",     color:"#f59e0b", bg:"#fef3c7", Icon:AlertCircle }
+    if (app.isComplete)             return { label:"Ready",     color:"#f59e0b", bg:"#FFF1DC", Icon:AlertCircle }
     return                                 { label:"Draft",     color:"#6b7280", bg:"#f3f4f6", Icon:Clock }
   }
 
   if (loading) return (
     <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", minHeight:"60vh" }}>
-      <div style={{ width:44, height:44, border:"3px solid rgba(166,124,82,0.15)", borderTopColor:"#a67c52", borderRadius:"50%", animation:"al-spin 0.8s linear infinite" }} />
-      <p style={{ marginTop:14, color:"#7d5a50", fontSize:15 }}>Loading your applications…</p>
+      <div style={{ width:44, height:44, border:"3px solid rgba(158, 110, 60,0.15)", borderTopColor:"#9E6E3C", borderRadius:"50%", animation:"al-spin 0.8s linear infinite" }} />
+      <p style={{ marginTop:14, color:"#6B6B6B", fontSize:15 }}>Loading your applications…</p>
       <style>{`@keyframes al-spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   )
@@ -323,7 +323,7 @@ const ApplicationsList = ({
   if (error && applications.length === 0) return (
     <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", minHeight:"60vh", padding:40 }}>
       <div style={{ fontSize:44, marginBottom:16 }}>⚠️</div>
-      <h3 style={{ color:"#4a352f", marginBottom:8 }}>Error Loading Applications</h3>
+      <h3 style={{ color:"#372C27", marginBottom:8 }}>Your requests didn't load</h3>
       <p style={{ color:"#dc2626", marginBottom:20 }}>{error}</p>
       <button onClick={async () => {
         if (!auth.currentUser) return
@@ -334,7 +334,7 @@ const ApplicationsList = ({
           setError(err.message)
         }
       }}
-        style={{ display:"inline-flex", alignItems:"center", gap:8, padding:"10px 22px", background:"linear-gradient(135deg,#a67c52,#7d5a50)", color:"#fff", border:"none", borderRadius:10, fontSize:14, fontWeight:600, cursor:"pointer" }}>
+        style={{ display:"inline-flex", alignItems:"center", gap:8, padding:"10px 22px", background:"linear-gradient(135deg,#9E6E3C,#6B6B6B)", color:"#fff", border:"none", borderRadius:10, fontSize:14, fontWeight:600, cursor:"pointer" }}>
         <RefreshCw size={15} /> Retry
       </button>
     </div>
@@ -348,16 +348,16 @@ const ApplicationsList = ({
 
         .al-wrap {
           width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;
-          border-radius:14px; border:1px solid rgba(200,182,166,0.3);
-          box-shadow:0 10px 26px rgba(74,53,47,0.08);
-          background:linear-gradient(135deg,rgba(250,247,242,0.97),rgba(245,240,225,0.97));
+          border-radius:14px; border:1px solid rgba(188, 174, 156,0.3);
+          box-shadow:0 10px 26px rgba(55, 44, 39,0.08);
+          background:linear-gradient(135deg,rgba(246, 245, 242,0.97),rgba(245,240,225,0.97));
           animation:al-fadein 0.35s ease-out;
         }
 
         /* min-width prevents columns from crushing when sidebar is open */
         .al-tbl { width:100%; min-width:1020px; border-collapse:collapse; table-layout:fixed; }
 
-        .al-appid { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; background:linear-gradient(135deg,#5d4037,#4a332a); color:#FAF7F2; border-radius:999px; font-size:10.5px; font-weight:700; letter-spacing:0.5px; white-space:nowrap; font-family:'SF Mono','Monaco','Consolas',monospace; }
+        .al-appid { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; background:linear-gradient(135deg,#372C27,#4a332a); color:#F6F5F2; border-radius:999px; font-size:10.5px; font-weight:700; letter-spacing:0.5px; white-space:nowrap; font-family:'SF Mono','Monaco','Consolas',monospace; }
 
         /* 8 columns: AppID + Application + Category + Budget + Matches + Updated + Status + Actions */
         .al-tbl col.c0 { width:9%;  }   /* AppID        */
@@ -373,8 +373,8 @@ const ApplicationsList = ({
            the dark bar, so the two tables read as one product. */
         .al-tbl thead th {
           padding:13px 15px; text-align:left;
-          font-size:11px; font-weight:700; color:#faf7f2;
-          background:#4a352f;
+          font-size:11px; font-weight:700; color:#F6F5F2;
+          background:#372C27;
           text-transform:uppercase; letter-spacing:0.55px; white-space:nowrap;
           border-bottom:1px solid rgba(230,215,195,0.35);
         }
@@ -382,9 +382,9 @@ const ApplicationsList = ({
         .al-tbl th.r { text-align:center; }
         .al-tbl th.r .al-th-row { justify-content:center; }
         .al-tbl td { padding:12px 15px; vertical-align:middle; overflow:hidden; }
-        .al-tbl tbody tr { border-bottom:1px solid rgba(200,182,166,0.15); transition:background 0.15s; }
+        .al-tbl tbody tr { border-bottom:1px solid rgba(188, 174, 156,0.15); transition:background 0.15s; }
         .al-tbl tbody tr:last-child { border-bottom:none; }
-        .al-tbl tbody tr:hover { background:rgba(166,124,82,0.04); }
+        .al-tbl tbody tr:hover { background:rgba(158, 110, 60,0.04); }
 
         .ell { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
 
@@ -394,31 +394,31 @@ const ApplicationsList = ({
         .al-sel {
           width:100%; appearance:none; -webkit-appearance:none;
           padding:5px 24px 5px 10px; border-radius:999px;
-          border:1px solid rgba(200,182,166,0.55);
-          background:rgba(255,255,255,0.85); color:#4a352f;
+          border:1px solid rgba(188, 174, 156,0.55);
+          background:rgba(255,255,255,0.85); color:#372C27;
           font-size:11.5px; font-weight:600; font-family:inherit;
           cursor:pointer; line-height:1.4;
           text-overflow:ellipsis;
         }
-        .al-sel:focus-visible { outline:2px solid #a67c52; outline-offset:1px; }
-        .al-sel-chev { position:absolute; right:8px; top:50%; transform:translateY(-50%); pointer-events:none; color:#7d5a50; }
+        .al-sel:focus-visible { outline:2px solid #9E6E3C; outline-offset:1px; }
+        .al-sel-chev { position:absolute; right:8px; top:50%; transform:translateY(-50%); pointer-events:none; color:#6B6B6B; }
         .al-eye {
           display:inline-flex; align-items:center; justify-content:center;
           width:28px; height:28px; flex-shrink:0;
           border-radius:8px; cursor:pointer;
           border:1px solid transparent;
-          background:linear-gradient(135deg,#a67c52,#7d5a50); color:#faf7f2;
-          box-shadow:0 2px 6px rgba(166,124,82,0.3);
+          background:linear-gradient(135deg,#9E6E3C,#6B6B6B); color:#F6F5F2;
+          box-shadow:0 2px 6px rgba(158, 110, 60,0.3);
           transition:transform 0.15s, box-shadow 0.15s;
         }
-        .al-eye:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(166,124,82,0.45); }
+        .al-eye:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(158, 110, 60,0.45); }
 
         .al-kebab {
           display:inline-flex; align-items:center; justify-content:center;
           width:32px; height:32px; margin:0 auto;
           border-radius:9px; cursor:pointer;
-          border:1px solid rgba(200,182,166,0.5);
-          background:rgba(250,247,242,0.9); color:#4a352f;
+          border:1px solid rgba(188, 174, 156,0.5);
+          background:rgba(246, 245, 242,0.9); color:#372C27;
           transition:transform 0.15s, box-shadow 0.15s, background 0.15s;
         }
         .al-kebab:hover { transform:translateY(-1px); box-shadow:0 3px 8px rgba(0,0,0,0.12); background:#fff; }
@@ -426,10 +426,10 @@ const ApplicationsList = ({
         .al-menu-item {
           width:100%; display:flex; align-items:center; gap:9px;
           padding:10px 14px; background:none; border:none;
-          font-size:12.5px; font-family:inherit; color:#4a352f;
+          font-size:12.5px; font-family:inherit; color:#372C27;
           text-align:left; cursor:pointer;
         }
-        .al-menu-item:hover:not(:disabled) { background:#faf7f2; }
+        .al-menu-item:hover:not(:disabled) { background:#F6F5F2; }
         .al-menu-item:disabled { color:#b9aa9c; cursor:not-allowed; }
         .al-menu-item.danger { color:#dc2626; }
       `}</style>
@@ -437,25 +437,25 @@ const ApplicationsList = ({
       <div style={{ width:"100%", boxSizing:"border-box", padding: embedded ? "14px" : "22px", fontFamily:"'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" }}>
 
         {/* HEADER */}
-        <div style={{ background:"linear-gradient(135deg,rgba(250,247,242,0.97),rgba(245,240,225,0.97))", borderRadius:14, padding:"16px 20px", marginBottom:18, border:"1px solid rgba(200,182,166,0.3)", boxShadow:"0 8px 22px rgba(74,53,47,0.08)", display:"flex", justifyContent:"space-between", alignItems:"center", gap:14, flexWrap:"wrap" }}>
+        <div style={{ background:"linear-gradient(135deg,rgba(246, 245, 242,0.97),rgba(245,240,225,0.97))", borderRadius:14, padding:"16px 20px", marginBottom:18, border:"1px solid rgba(188, 174, 156,0.3)", boxShadow:"0 8px 22px rgba(55, 44, 39,0.08)", display:"flex", justifyContent:"space-between", alignItems:"center", gap:14, flexWrap:"wrap" }}>
           <div>
-            <h1 style={{ background:"linear-gradient(135deg,#4a352f,#7d5a50)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", fontSize:"clamp(20px,3vw,30px)", fontWeight:800, margin:"0 0 5px", letterSpacing:"-0.02em" }}>My Applications</h1>
-            <p style={{ color:"#7d5a50", fontSize:13, margin:0, fontWeight:500 }}>
-              Product &amp; Service Requests &bull; {applications.length} {applications.length === 1 ? "Application" : "Applications"}
+            <h1 style={{ background:"linear-gradient(135deg,#372C27,#6B6B6B)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", fontSize:"clamp(20px,3vw,30px)", fontWeight:800, margin:"0 0 5px", letterSpacing:"-0.02em" }}>My requests</h1>
+            <p style={{ color:"#6B6B6B", fontSize:13, margin:0, fontWeight:500 }}>
+              Products and services &bull; {applications.length} {applications.length === 1 ? "request" : "requests"}
             </p>
           </div>
-          <button onClick={onCreateNew} style={{ display:"flex", alignItems:"center", gap:7, padding:"10px 20px", background:"linear-gradient(135deg,#a67c52,#7d5a50)", color:"#faf7f2", border:"none", borderRadius:10, fontSize:13, fontWeight:600, cursor:"pointer", boxShadow:"0 4px 14px rgba(166,124,82,0.3)", transition:"all 0.22s" }}
-            onMouseEnter={(e) => { e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.boxShadow="0 7px 20px rgba(166,124,82,0.4)" }}
-            onMouseLeave={(e) => { e.currentTarget.style.transform=""; e.currentTarget.style.boxShadow="0 4px 14px rgba(166,124,82,0.3)" }}
+          <button onClick={onCreateNew} style={{ display:"flex", alignItems:"center", gap:7, padding:"10px 20px", background:"linear-gradient(135deg,#9E6E3C,#6B6B6B)", color:"#F6F5F2", border:"none", borderRadius:10, fontSize:13, fontWeight:600, cursor:"pointer", boxShadow:"0 4px 14px rgba(158, 110, 60,0.3)", transition:"all 0.22s" }}
+            onMouseEnter={(e) => { e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.boxShadow="0 7px 20px rgba(158, 110, 60,0.4)" }}
+            onMouseLeave={(e) => { e.currentTarget.style.transform=""; e.currentTarget.style.boxShadow="0 4px 14px rgba(158, 110, 60,0.3)" }}
           >
-            <Plus size={16} /> Create New Application
+            <Plus size={16} /> New request
           </button>
         </div>
 
         {navNotice && (
-          <div style={{ marginBottom:14, padding:"12px 16px", borderRadius:12, background:"#faf7f2", border:"1px solid #e6d7c3", color:"#4a352f", fontSize:13, display:"flex", justifyContent:"space-between", gap:12 }}>
+          <div style={{ marginBottom:14, padding:"12px 16px", borderRadius:12, background:"#F6F5F2", border:"1px solid #F2F0E6", color:"#372C27", fontSize:13, display:"flex", justifyContent:"space-between", gap:12 }}>
             <span>{navNotice}</span>
-            <button onClick={() => setNavNotice(null)} style={{ background:"none", border:"none", cursor:"pointer", color:"#7d5a50" }}>
+            <button onClick={() => setNavNotice(null)} style={{ background:"none", border:"none", cursor:"pointer", color:"#6B6B6B" }}>
               <X size={14} />
             </button>
           </div>
@@ -463,12 +463,12 @@ const ApplicationsList = ({
 
         {/* EMPTY */}
         {applications.length === 0 ? (
-          <div style={{ background:"linear-gradient(135deg,rgba(250,247,242,0.97),rgba(245,240,225,0.97))", borderRadius:14, padding:"64px 32px", textAlign:"center", border:"1px solid rgba(200,182,166,0.3)", boxShadow:"0 10px 24px rgba(74,53,47,0.07)" }}>
-            <FileText size={42} style={{ color:"#c8b6a6", margin:"0 auto 12px" }} />
-            <h3 style={{ color:"#4a352f", marginBottom:6, fontSize:18, fontWeight:700 }}>No Applications Yet</h3>
-            <p style={{ color:"#6b7280", marginBottom:20 }}>Create your first product/service request to get started.</p>
-            <button onClick={onCreateNew} style={{ display:"inline-flex", alignItems:"center", gap:7, padding:"10px 24px", background:"linear-gradient(135deg,#a67c52,#7d5a50)", color:"#faf7f2", border:"none", borderRadius:10, fontSize:13, fontWeight:600, cursor:"pointer", boxShadow:"0 4px 14px rgba(166,124,82,0.3)" }}>
-              <Plus size={16} /> Create Application
+          <div style={{ background:"linear-gradient(135deg,rgba(246, 245, 242,0.97),rgba(245,240,225,0.97))", borderRadius:14, padding:"64px 32px", textAlign:"center", border:"1px solid rgba(188, 174, 156,0.3)", boxShadow:"0 10px 24px rgba(55, 44, 39,0.07)" }}>
+            <FileText size={42} style={{ color:"#BCAE9C", margin:"0 auto 12px" }} />
+            <h3 style={{ color:"#372C27", marginBottom:6, fontSize:18, fontWeight:700 }}>No requests yet</h3>
+            <p style={{ color:"#6b7280", marginBottom:20 }}>Tell us what you need and we'll find suppliers who do it.</p>
+            <button onClick={onCreateNew} style={{ display:"inline-flex", alignItems:"center", gap:7, padding:"10px 24px", background:"linear-gradient(135deg,#9E6E3C,#6B6B6B)", color:"#F6F5F2", border:"none", borderRadius:10, fontSize:13, fontWeight:600, cursor:"pointer", boxShadow:"0 4px 14px rgba(158, 110, 60,0.3)" }}>
+              <Plus size={16} /> New request
             </button>
           </div>
         ) : (
@@ -488,12 +488,12 @@ const ApplicationsList = ({
                   </th>
                   <th>
                     <span className="al-th-row">
-                      Application <HeaderInfoTooltip text={COLUMN_TOOLTIPS.application} />
+                      Request <HeaderInfoTooltip text={COLUMN_TOOLTIPS.application} />
                     </span>
                   </th>
                   <th>
                     <span className="al-th-row">
-                      Category <HeaderInfoTooltip text={COLUMN_TOOLTIPS.category} />
+                      Offering <HeaderInfoTooltip text={COLUMN_TOOLTIPS.category} />
                     </span>
                   </th>
                   <th>
@@ -540,11 +540,11 @@ const ApplicationsList = ({
                       {/* Application */}
                       <td>
                         <div style={{ display:"flex", alignItems:"center", gap:9, minWidth:0 }}>
-                          <div style={{ width:32, height:32, flexShrink:0, background:"rgba(166,124,82,0.1)", borderRadius:8, display:"flex", alignItems:"center", justifyContent:"center" }}>
-                            <Package size={15} color="#a67c52" />
+                          <div style={{ width:32, height:32, flexShrink:0, background:"rgba(158, 110, 60,0.1)", borderRadius:8, display:"flex", alignItems:"center", justifyContent:"center" }}>
+                            <Package size={15} color="#9E6E3C" />
                           </div>
                           <div style={{ minWidth:0, flex:1 }}>
-                            <span className="ell" style={{ fontWeight:600, color:"#4a352f", fontSize:13, marginBottom:2 }} title={app.name}>{app.name}</span>
+                            <span className="ell" style={{ fontWeight:600, color:"#372C27", fontSize:13, marginBottom:2 }} title={app.name}>{app.name}</span>
                             <span className="ell" style={{ fontSize:11, color:"#6b7280" }} title={app.purposePreview}>{app.purposePreview}</span>
                           </div>
                         </div>
@@ -552,14 +552,14 @@ const ApplicationsList = ({
 
                       {/* Category */}
                       <td>
-                        <span className="ell" style={{ display:"inline-block", maxWidth:"100%", padding:"3px 9px", background:"rgba(166,124,82,0.1)", borderRadius:20, fontSize:11, fontWeight:500, color:"#7d5a50" }} title={app.primaryCategory}>
+                        <span className="ell" style={{ display:"inline-block", maxWidth:"100%", padding:"3px 9px", background:"rgba(158, 110, 60,0.1)", borderRadius:20, fontSize:11, fontWeight:500, color:"#6B6B6B" }} title={app.primaryCategory}>
                           {app.primaryCategory}
                         </span>
                       </td>
 
                       {/* Budget */}
                       <td>
-                        <span className="ell" style={{ fontWeight:600, color:"#4a352f", fontSize:12 }} title={app.budgetDisplay}>{app.budgetDisplay}</span>
+                        <span className="ell" style={{ fontWeight:600, color:"#372C27", fontSize:12 }} title={app.budgetDisplay}>{app.budgetDisplay}</span>
                       </td>
 
                       {/* Matches — pick a score band, then press the eye to open
@@ -658,8 +658,8 @@ const ApplicationsList = ({
                   zIndex: 1101,
                   background: "#fff",
                   borderRadius: 14,
-                  border: "1px solid #e6d7c3",
-                  boxShadow: "0 20px 44px rgba(74,53,47,0.22)",
+                  border: "1px solid #F2F0E6",
+                  boxShadow: "0 20px 44px rgba(55, 44, 39,0.22)",
                   overflow: "hidden",
                   paddingBottom: 4,
                   fontFamily: "'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif",
@@ -671,13 +671,13 @@ const ApplicationsList = ({
                     alignItems: "center",
                     justifyContent: "space-between",
                     padding: "10px 14px",
-                    borderBottom: "1px solid #e6d7c3",
+                    borderBottom: "1px solid #F2F0E6",
                   }}
                 >
-                  <span style={{ fontSize: 11.5, fontWeight: 700, color: "#4a352f" }}>Quick actions</span>
+                  <span style={{ fontSize: 11.5, fontWeight: 700, color: "#372C27" }}>Quick actions</span>
                   <button
                     onClick={closeQuickActions}
-                    style={{ background: "none", border: "none", cursor: "pointer", color: "#7d5a50", display: "flex" }}
+                    style={{ background: "none", border: "none", cursor: "pointer", color: "#6B6B6B", display: "flex" }}
                     aria-label="Close quick actions"
                   >
                     <X size={14} />
@@ -726,7 +726,7 @@ const ApplicationsList = ({
                   {alreadySubmitted ? "Already submitted" : submittingId === app.id ? "Submitting…" : "Submit application"}
                 </button>
 
-                <div style={{ borderTop: "1px solid #e6d7c3", margin: "4px 0" }} />
+                <div style={{ borderTop: "1px solid #F2F0E6", margin: "4px 0" }} />
 
                 <button
                   className="al-menu-item danger"
@@ -747,15 +747,15 @@ const ApplicationsList = ({
       {showDeleteConfirm && (
         <div style={{ position:"fixed", inset:0, backgroundColor:"rgba(0,0,0,0.45)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:9999, padding:20, backdropFilter:"blur(4px)" }}
           onClick={() => setShowDeleteConfirm(null)}>
-          <div style={{ background:"linear-gradient(135deg,rgba(250,247,242,0.99),rgba(245,240,225,0.99))", borderRadius:16, padding:28, maxWidth:360, width:"100%", boxShadow:"0 28px 56px rgba(0,0,0,0.18)", border:"1px solid rgba(200,182,166,0.3)" }}
+          <div style={{ background:"linear-gradient(135deg,rgba(246, 245, 242,0.99),rgba(245,240,225,0.99))", borderRadius:16, padding:28, maxWidth:360, width:"100%", boxShadow:"0 28px 56px rgba(0,0,0,0.18)", border:"1px solid rgba(188, 174, 156,0.3)" }}
             onClick={(e) => e.stopPropagation()}>
             <div style={{ width:52, height:52, margin:"0 auto 16px", background:"#fee2e2", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center" }}>
               <Trash2 size={26} color="#dc2626" />
             </div>
-            <h3 style={{ textAlign:"center", fontSize:18, fontWeight:700, color:"#4a352f", marginBottom:8 }}>Delete Application?</h3>
+            <h3 style={{ textAlign:"center", fontSize:18, fontWeight:700, color:"#372C27", marginBottom:8 }}>Delete this request?</h3>
             <p style={{ textAlign:"center", color:"#6b7280", marginBottom:20, lineHeight:1.6 }}>This action cannot be undone.</p>
             <div style={{ display:"flex", gap:10 }}>
-              <button onClick={() => setShowDeleteConfirm(null)} style={{ flex:1, padding:10, background:"#f3f4f6", color:"#4a352f", border:"none", borderRadius:9, fontSize:14, fontWeight:600, cursor:"pointer" }}>Cancel</button>
+              <button onClick={() => setShowDeleteConfirm(null)} style={{ flex:1, padding:10, background:"#f3f4f6", color:"#372C27", border:"none", borderRadius:9, fontSize:14, fontWeight:600, cursor:"pointer" }}>Cancel</button>
               <button onClick={() => handleDelete(showDeleteConfirm)} disabled={deleting} style={{ flex:1, padding:10, background:"#dc2626", color:"#fff", border:"none", borderRadius:9, fontSize:14, fontWeight:600, cursor:"pointer", opacity: deleting ? 0.7 : 1 }}>
                 {deleting ? "Deleting…" : "Delete"}
               </button>

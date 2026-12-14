@@ -45,7 +45,7 @@ const T = {
   ink: "#2d201c", body: "#3b2b26", muted: "#6b5b55", faint: "#8a7a74",
   line: "#ded8d4", lineSoft: "#e9e3df", lineStrong: "#b0a29b",
   bg: "#ffffff", panel: "#faf8f7", raised: "#f2eeec",
-  accent: "#4a352f", accentSoft: "#6b4f47", accentTint: "#f4efec",
+  accent: "#372C27", accentSoft: "#6b4f47", accentTint: "#f4efec",
   header: "#241813",
   green: "#166534", greenBg: "#f0fdf4",
   amber: "#92400e", amberBg: "#fffbeb",
@@ -984,13 +984,13 @@ const CHART_VERSION = 5;
 const DEFAULT_CHART = {
   v: CHART_VERSION,
   actualType: "bar", budgetType: "line", varianceType: "scatter",
-  actualColor: "#1e40af", budgetColor: "#4a352f", axisMode: "both",
+  actualColor: "#1e40af", budgetColor: "#372C27", axisMode: "both",
 };
 const CHART_TYPES = [
   { value: "bar", label: "Column Chart" }, { value: "line", label: "Line Chart" },
   { value: "area", label: "Area Chart" }, { value: "scatter", label: "Scatter Chart" },
 ];
-const SWATCHES = ["#1e40af", "#4a352f", "#166534", "#991b1b", "#92400e", "#6d28d9", "#0e7490", "#be185d"];
+const SWATCHES = ["#1e40af", "#372C27", "#166534", "#991b1b", "#92400e", "#6d28d9", "#0e7490", "#be185d"];
 
 const baseChartType = (types) => {
   if (types.includes("line") || types.includes("area")) return "line";
@@ -1919,8 +1919,8 @@ const CapTableOverview = ({ investors, irrInvestments, readOnly, onSaveCapTable 
                   data={{
                     labels: investors.map((inv) => inv.name),
                     datasets: [{ data: investors.map((inv) => parseNum(inv.shares)||0),
-                      backgroundColor: ["#a67c52", "#8b7355", "#b89f8d", "#e6d7c3", "#f5f0e1"],
-                      borderColor: "#4a352f", borderWidth: 1 }],
+                      backgroundColor: ["#9E6E3C", "#8b7355", "#b89f8d", "#F2F0E6", "#F2F0E6"],
+                      borderColor: "#372C27", borderWidth: 1 }],
                   }}
                   options={{
                     responsive: true, maintainAspectRatio: false,
@@ -2074,7 +2074,7 @@ const SimpleTrendChartModal = ({
   const [showCustomise, setShowCustomise] = useState(false);
   const DEFAULTS = {
     actualType: "line", budgetType: "bar", varianceType: "scatter",
-    actualColor: "#1e40af", budgetColor: "#4a352f", axisMode: "both",
+    actualColor: "#1e40af", budgetColor: "#372C27", axisMode: "both",
   };
   const [prefs, setPrefs] = useState(() => ({ ...DEFAULTS, ...(savedPrefs || {}) }));
   const setPref = (patch) => {
@@ -3589,7 +3589,7 @@ const FinancialReportGenerator = ({ tabs, fy, docs, meta, period, onClose, userI
 
     const kpiSplitTable = (kpi) => {
       if (!kpi.splitRows || !kpi.splitRows.length) return "";
-      let html = `<h4 style="color:#4a352f; font-size:11pt; margin:14px 0 4px;">${kpi.name} — ${kpi.splitTitle}</h4>
+      let html = `<h4 style="color:#372C27; font-size:11pt; margin:14px 0 4px;">${kpi.name} — ${kpi.splitTitle}</h4>
         <table style="width:100%; border-collapse:collapse; font-size:9pt; margin:4px 0 12px;">
           <thead><tr style="background:#e9e3df; color:#2d201c;">
             <th style="padding:4px 8px; border:1px solid #ddd; text-align:left;">Period</th>
@@ -3626,10 +3626,10 @@ const FinancialReportGenerator = ({ tabs, fy, docs, meta, period, onClose, userI
 
     let sectionsHtml = "";
     data.sections.forEach(section => {
-      sectionsHtml += `<h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">${section.name}</h2>`;
+      sectionsHtml += `<h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">${section.name}</h2>`;
       section.categories.forEach(cat => {
         if (cat.kpis.length) {
-          sectionsHtml += `<h3 style="color:#4a352f; font-size:12pt; margin:12px 0 6px;">${cat.name}</h3>${kpiSummaryTable(cat.kpis)}`;
+          sectionsHtml += `<h3 style="color:#372C27; font-size:12pt; margin:12px 0 6px;">${cat.name}</h3>${kpiSummaryTable(cat.kpis)}`;
           if (data.includeSplit) {
             cat.kpis.forEach((k) => { sectionsHtml += kpiSplitTable(k); });
           }
@@ -3639,7 +3639,7 @@ const FinancialReportGenerator = ({ tabs, fy, docs, meta, period, onClose, userI
 
     let equityHtml = "";
     if (data.equity && (data.equity.dividends.length || data.equity.investors.length)) {
-      equityHtml = `<h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Equity Structure</h2>`;
+      equityHtml = `<h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Equity Structure</h2>`;
       if (data.equity.dividends.length) {
         let rows = "";
         data.equity.dividends.forEach((d, i) => {
@@ -3652,7 +3652,7 @@ const FinancialReportGenerator = ({ tabs, fy, docs, meta, period, onClose, userI
             <td style="padding:4px 8px; border:1px solid #ddd; text-align:center;">${d.paymentDate || "—"}</td>
           </tr>`;
         });
-        equityHtml += `<h3 style="color:#4a352f; font-size:12pt; margin:12px 0 6px;">Dividend History</h3>
+        equityHtml += `<h3 style="color:#372C27; font-size:12pt; margin:12px 0 6px;">Dividend History</h3>
           <table style="width:100%; border-collapse:collapse; font-size:9pt; margin:8px 0;">
             <thead><tr style="background:#241813; color:#fff;">
               <th style="padding:4px 8px; border:1px solid #ddd;">Year</th>
@@ -3674,7 +3674,7 @@ const FinancialReportGenerator = ({ tabs, fy, docs, meta, period, onClose, userI
             <td style="padding:4px 8px; border:1px solid #ddd; text-align:center;">R${(parseNum(inv.investment) || 0).toFixed(1)}</td>
           </tr>`;
         });
-        equityHtml += `<h3 style="color:#4a352f; font-size:12pt; margin:12px 0 6px;">Cap Table</h3>
+        equityHtml += `<h3 style="color:#372C27; font-size:12pt; margin:12px 0 6px;">Cap Table</h3>
           <table style="width:100%; border-collapse:collapse; font-size:9pt; margin:8px 0;">
             <thead><tr style="background:#241813; color:#fff;">
               <th style="padding:4px 8px; border:1px solid #ddd;">Investor</th>
@@ -3700,7 +3700,7 @@ const FinancialReportGenerator = ({ tabs, fy, docs, meta, period, onClose, userI
           <td style="padding:4px 8px; border:1px solid #ddd; text-align:center; color:${p - s >= 0 ? '#166534' : '#991b1b'};">R${(p - s).toFixed(0)}</td>
         </tr>`;
       });
-      loansHtml = `<h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Loan Repayments</h2>
+      loansHtml = `<h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Loan Repayments</h2>
         <table style="width:100%; border-collapse:collapse; font-size:9pt; margin:8px 0;">
           <thead><tr style="background:#241813; color:#fff;">
             <th style="padding:4px 8px; border:1px solid #ddd;">Loan</th>
@@ -3719,7 +3719,7 @@ const FinancialReportGenerator = ({ tabs, fy, docs, meta, period, onClose, userI
     let bsHtml = "";
     if (data.balanceSheet && data.balanceSheet.hasData) {
       const b = data.balanceSheet;
-      bsHtml = `<h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Balance Sheet</h2>
+      bsHtml = `<h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Balance Sheet</h2>
         <p style="font-size:10pt; color:#6b5b55;">As at ${b.month}</p>
         <table style="width:60%; border-collapse:collapse; font-size:10pt; margin:8px 0;">
           <tr style="background:#241813; color:#fff;"><th style="padding:6px 12px; border:1px solid #ddd; text-align:left;">Item</th><th style="padding:6px 12px; border:1px solid #ddd; text-align:right;">Amount (R)</th></tr>
@@ -3732,7 +3732,7 @@ const FinancialReportGenerator = ({ tabs, fy, docs, meta, period, onClose, userI
 
     let analysisHtml = "";
     if (includeAnalysis) {
-      analysisHtml = `<h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Analysis & Observations</h2><div style="font-size:10pt; line-height:1.6;">`;
+      analysisHtml = `<h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Analysis & Observations</h2><div style="font-size:10pt; line-height:1.6;">`;
       data.sections.forEach(s => s.categories.forEach(c => c.kpis.forEach(k => {
         if (k.statusKey === "red" || k.statusKey === "amber") {
           analysisHtml += `<div style="background:${statusBg(k.statusKey)}; padding:8px 12px; margin:6px 0; border-radius:4px; border-left:3px solid ${statusColor(k.statusKey)};">
@@ -3765,7 +3765,7 @@ const FinancialReportGenerator = ({ tabs, fy, docs, meta, period, onClose, userI
           <td style="padding:6px 10px; border:1px solid #ddd; text-align:center; color:${colors[a.status] || "#6b5b55"}; font-weight:600;">${a.status}</td>
         </tr>`;
       });
-      actionsHtml = `<h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Actions</h2>
+      actionsHtml = `<h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Actions</h2>
         <table style="width:100%; border-collapse:collapse; font-size:9pt;">
           <thead><tr style="background:#241813; color:#fff;">
             <th style="padding:6px 10px; border:1px solid #ddd;">Action</th><th style="padding:6px 10px; border:1px solid #ddd;">Description</th>

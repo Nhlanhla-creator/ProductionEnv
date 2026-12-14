@@ -39,7 +39,7 @@ const DEPARTMENT_OPTIONS = [
   { name: "Human Resources", color: "#FF5722", bg: "#FBE9E7" },
   { name: "Sales", color: "#4CAF50", bg: "#E8F5E9" },
   { name: "Information Technology", color: "#2196F3", bg: "#E3F2FD" },
-  { name: "Legal", color: "#795548", bg: "#EFEBE9" },
+  { name: "Legal", color: "#754A2D", bg: "#F6F5F2" },
   { name: "Research & Development", color: "#607D8B", bg: "#ECEFF1" },
   { name: "Customer Support", color: "#009688", bg: "#E0F2F1" },
   { name: "Product", color: "#3F51B5", bg: "#E8EAF6" },
@@ -81,11 +81,11 @@ const getMeetingDate = (meeting) => {
 };
 
 const dueDateColor = (dueDate) => {
-  if (!dueDate) return "#8d6e63";
+  if (!dueDate) return "#6B6B6B";
   const diff = Math.ceil((new Date(dueDate) - new Date()) / 86400000);
   if (diff < 0) return "#f44336";
   if (diff <= 3) return "#ff9800";
-  if (diff <= 7) return "#ffc107";
+  if (diff <= 7) return "#B86E00";
   return "#4caf50";
 };
 
@@ -116,14 +116,14 @@ const statusBadge = (status) => {
    ════════════════════════════════════════════════════════════════════════ */
 const KMS_BANDS = [
   {
-    id: "back", spine: "Looking Back", border: "#5d4037", spineBg: "#5d4037", capBg: "#8d6e63",
+    id: "back", spine: "Looking Back", border: "#372C27", spineBg: "#372C27", capBg: "#6B6B6B",
     rows: [
       { field: "highlights", caption: "Highlights", sub: "\u201cWinners\u201d", placeholder: "What went well this period? One win per line." },
       { field: "lowlights", caption: "Lowlights", sub: "\u201cLosers\u201d", placeholder: "What did not go well? One setback per line." },
     ],
   },
   {
-    id: "forward", spine: "Looking Forward", border: "#b0a29b", spineBg: "#9e9e9e", capBg: "#5d4037",
+    id: "forward", spine: "Looking Forward", border: "#b0a29b", spineBg: "#9e9e9e", capBg: "#372C27",
     rows: [
       { field: "opportunities", caption: "Opportunities", sub: "", placeholder: "What could we take advantage of? One opportunity per line." },
       { field: "priorities", caption: "Priorities for next Period", sub: "", placeholder: "What must happen before the next meeting? One priority per line." },
@@ -193,30 +193,30 @@ const KmsOverview = ({ meeting, onSave, disabled }) => {
                           style={{
                             width: "100%", backgroundColor: "#ffffff", border: "1px solid #e8ddd4",
                             borderRadius: "6px", padding: "10px 12px", fontSize: "13.5px",
-                            color: "#4a352f", lineHeight: 1.6, fontFamily: "inherit",
+                            color: "#372C27", lineHeight: 1.6, fontFamily: "inherit",
                             resize: "vertical", boxSizing: "border-box", outline: "none",
                           }} />
                         <div style={{ display: "flex", gap: "8px", marginTop: "8px", alignItems: "center" }}>
                           <button onClick={async () => { await onSave(row.field, temp); setEditing(null); }}
-                            style={{ padding: "6px 14px", backgroundColor: "#7d5a50", color: "white", border: "none",
+                            style={{ padding: "6px 14px", backgroundColor: "#6B6B6B", color: "white", border: "none",
                               borderRadius: "5px", cursor: "pointer", fontSize: "12.5px", fontWeight: 600,
                               display: "flex", alignItems: "center", gap: "6px" }}>
                             <FaSave size={11} /> Save
                           </button>
                           <button onClick={() => setEditing(null)}
-                            style={{ padding: "6px 14px", backgroundColor: "#efeae7", color: "#4a352f", border: "none",
+                            style={{ padding: "6px 14px", backgroundColor: "#efeae7", color: "#372C27", border: "none",
                               borderRadius: "5px", cursor: "pointer", fontSize: "12.5px",
                               display: "flex", alignItems: "center", gap: "6px" }}>
                             <FaTimes size={11} /> Cancel
                           </button>
-                          <span style={{ fontSize: "11.5px", color: "#8d6e63" }}>One point per line</span>
+                          <span style={{ fontSize: "11.5px", color: "#6B6B6B" }}>One point per line</span>
                         </div>
                       </div>
                     ) : (
                       <div style={{ display: "flex", justifyContent: "space-between", gap: "10px", alignItems: "flex-start" }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           {lines.length ? (
-                            <ul style={{ margin: 0, paddingLeft: "16px", color: "#4a352f", fontSize: "13.5px", lineHeight: 1.7 }}>
+                            <ul style={{ margin: 0, paddingLeft: "16px", color: "#372C27", fontSize: "13.5px", lineHeight: 1.7 }}>
                               {lines.map((l, i) => <li key={i}>{l}</li>)}
                             </ul>
                           ) : (
@@ -225,7 +225,7 @@ const KmsOverview = ({ meeting, onSave, disabled }) => {
                         </div>
                         {!disabled && (
                           <button onClick={() => { setTemp(value); setEditing(row.field); }} title={`Edit ${row.caption}`}
-                            style={{ background: "none", border: "none", cursor: "pointer", color: "#8d6e63", padding: "2px 4px", flexShrink: 0 }}>
+                            style={{ background: "none", border: "none", cursor: "pointer", color: "#6B6B6B", padding: "2px 4px", flexShrink: 0 }}>
                             <FaEdit size={13} />
                           </button>
                         )}
@@ -259,16 +259,16 @@ const CalendarPicker = ({ onSelect, onClose, noDateLabel }) => {
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
         <button onClick={() => setCurrent(new Date(current.getFullYear(), current.getMonth() - 1, 1))}
-          style={{ background: "none", border: "none", cursor: "pointer", color: "#5d4037" }}><FaChevronLeft size={11} /></button>
-        <span style={{ fontWeight: 600, color: "#5d4037", fontSize: "13px" }}>
+          style={{ background: "none", border: "none", cursor: "pointer", color: "#372C27" }}><FaChevronLeft size={11} /></button>
+        <span style={{ fontWeight: 600, color: "#372C27", fontSize: "13px" }}>
           {months[current.getMonth()]} {current.getFullYear()}
         </span>
         <button onClick={() => setCurrent(new Date(current.getFullYear(), current.getMonth() + 1, 1))}
-          style={{ background: "none", border: "none", cursor: "pointer", color: "#5d4037" }}><FaChevronRight size={11} /></button>
+          style={{ background: "none", border: "none", cursor: "pointer", color: "#372C27" }}><FaChevronRight size={11} /></button>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "2px", marginBottom: "4px" }}>
         {["Su","Mo","Tu","We","Th","Fr","Sa"].map((d) => (
-          <div key={d} style={{ textAlign: "center", fontSize: "10px", fontWeight: 600, color: "#8d6e63" }}>{d}</div>
+          <div key={d} style={{ textAlign: "center", fontSize: "10px", fontWeight: 600, color: "#6B6B6B" }}>{d}</div>
         ))}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "2px" }}>
@@ -280,18 +280,18 @@ const CalendarPicker = ({ onSelect, onClose, noDateLabel }) => {
           return (
             <div key={day} onClick={() => { onSelect(formatDMY(date.toISOString())); onClose(); }}
               style={{ textAlign: "center", padding: "5px 2px", cursor: "pointer", borderRadius: "4px",
-                backgroundColor: isToday ? "#f0e6d9" : "transparent", color: "#4a352f",
+                backgroundColor: isToday ? "#F2F0E6" : "transparent", color: "#372C27",
                 fontWeight: isToday ? 600 : 400, fontSize: "12px" }}>{day}</div>
           );
         })}
       </div>
       <div style={{ marginTop: "10px", paddingTop: "10px", borderTop: "1px solid #e8ddd4", display: "flex", gap: "8px" }}>
         <button onClick={() => { onSelect(noDateLabel); onClose(); }}
-          style={{ flex: 1, padding: "4px 8px", backgroundColor: "#f5f5f5", border: "1px solid #e8ddd4", borderRadius: "4px", cursor: "pointer", fontSize: "11px", color: "#4a352f" }}>
+          style={{ flex: 1, padding: "4px 8px", backgroundColor: "#f5f5f5", border: "1px solid #e8ddd4", borderRadius: "4px", cursor: "pointer", fontSize: "11px", color: "#372C27" }}>
           {noDateLabel}
         </button>
         <button onClick={() => { onSelect("all"); onClose(); }}
-          style={{ flex: 1, padding: "4px 8px", backgroundColor: "#f5f5f5", border: "1px solid #e8ddd4", borderRadius: "4px", cursor: "pointer", fontSize: "11px", color: "#4a352f" }}>
+          style={{ flex: 1, padding: "4px 8px", backgroundColor: "#f5f5f5", border: "1px solid #e8ddd4", borderRadius: "4px", cursor: "pointer", fontSize: "11px", color: "#372C27" }}>
           Clear
         </button>
       </div>
@@ -505,14 +505,14 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
     await persist(actions.filter((x) => x.id !== a.id));
   };
 
-  const th = { padding: "10px 12px", textAlign: "left", backgroundColor: "#f0e6d9", color: "#4a352f",
+  const th = { padding: "10px 12px", textAlign: "left", backgroundColor: "#F2F0E6", color: "#372C27",
     fontWeight: 600, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.5px",
-    borderBottom: "2px solid #d7ccc8", borderRight: "1px solid #e0d5c8", position: "relative", overflow: "visible" };
-  const td = { padding: "10px 12px", borderBottom: "1px solid #f0e6d9", borderRight: "1px solid #f7f3f0",
-    fontSize: "13px", color: "#4a352f", verticalAlign: "middle", overflow: "hidden" };
+    borderBottom: "2px solid #E4E4E4", borderRight: "1px solid #e0d5c8", position: "relative", overflow: "visible" };
+  const td = { padding: "10px 12px", borderBottom: "1px solid #F2F0E6", borderRight: "1px solid #f7f3f0",
+    fontSize: "13px", color: "#372C27", verticalAlign: "middle", overflow: "hidden" };
   const iconBtn = (c) => ({ background: "none", border: "none", cursor: "pointer", padding: "4px 5px", borderRadius: "4px", color: c, display: "inline-flex", alignItems: "center" });
   const inp = (bad) => ({ width: "100%", padding: "10px 12px", border: bad ? "2px solid #f44336" : "2px solid #e8ddd4", borderRadius: "6px", fontSize: "14px", fontFamily: "inherit", boxSizing: "border-box", backgroundColor: "white" });
-  const lbl = { display: "block", fontSize: "13px", fontWeight: 600, color: "#4a352f", marginBottom: "6px" };
+  const lbl = { display: "block", fontSize: "13px", fontWeight: 600, color: "#372C27", marginBottom: "6px" };
   const totalWidth = ACTION_COLUMNS.reduce((s, c) => s + widths[c.key], 0) + ACTIONS_COL_W;
 
   const CHIPS = [
@@ -546,29 +546,29 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", flexWrap: "wrap", marginBottom: "12px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-          <span style={{ fontSize: "11px", color: "#8d6e63", backgroundColor: "#f7f3f0", border: "1px solid #e8ddd4", padding: "4px 10px", borderRadius: "12px", display: "flex", alignItems: "center", gap: "6px" }}>
+          <span style={{ fontSize: "11px", color: "#6B6B6B", backgroundColor: "#f7f3f0", border: "1px solid #e8ddd4", padding: "4px 10px", borderRadius: "12px", display: "flex", alignItems: "center", gap: "6px" }}>
             <FaClipboardList size={10} /> Showing {rows.length} {scope === "active" ? "active" : scope === "done" ? "completed" : scope === "overdue" ? "overdue" : "archived"}
           </span>
           {scope !== "active" && (
-            <button onClick={() => selectScope("active")} style={{ fontSize: "11px", color: "#7d5a50", background: "none", border: "1px solid #e8ddd4", borderRadius: "12px", padding: "4px 10px", cursor: "pointer" }}>
+            <button onClick={() => selectScope("active")} style={{ fontSize: "11px", color: "#6B6B6B", background: "none", border: "1px solid #e8ddd4", borderRadius: "12px", padding: "4px 10px", cursor: "pointer" }}>
               Back to all active
             </button>
           )}
           {activeFilters > 0 && (
             <button onClick={() => { setFilters({ ...EMPTY_ACTION_FILTERS }); setSearch(""); setSortConfig({ key: null, direction: "asc" }); }}
-              style={{ fontSize: "11px", color: "#7d5a50", background: "none", border: "1px solid #e8ddd4", borderRadius: "12px", padding: "4px 10px", cursor: "pointer" }}>
+              style={{ fontSize: "11px", color: "#6B6B6B", background: "none", border: "1px solid #e8ddd4", borderRadius: "12px", padding: "4px 10px", cursor: "pointer" }}>
               Clear {activeFilters} filter{activeFilters > 1 ? "s" : ""}
             </button>
           )}
         </div>
         <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "6px", backgroundColor: "white", border: "2px solid #e8ddd4", borderRadius: "6px", padding: "2px 10px" }}>
-            <FaSearch size={12} color="#8d6e63" />
+            <FaSearch size={12} color="#6B6B6B" />
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search actions..."
               style={{ border: "none", outline: "none", padding: "6px 2px", fontSize: "13px", fontFamily: "inherit", width: "140px", backgroundColor: "transparent" }} />
           </div>
           {!readOnly && !showArchived && (
-            <button onClick={openAdd} style={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px 16px", backgroundColor: "#7d5a50", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: 600, fontSize: "13px" }}>
+            <button onClick={openAdd} style={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px 16px", backgroundColor: "#6B6B6B", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: 600, fontSize: "13px" }}>
               <FaPlus size={12} /> New Action
             </button>
           )}
@@ -588,7 +588,7 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
                     <div style={{ display: "flex", alignItems: "center", gap: "4px", minWidth: 0 }}>
                       <span onClick={() => setOpenFilter(isOpen ? null : col.key)} title={`Filter ${col.label}`}
                         style={{ display: "flex", alignItems: "center", gap: "4px", cursor: "pointer",
-                          color: isFiltered ? "#0D47A1" : "#4a352f", backgroundColor: isFiltered ? "#E3F2FD" : "transparent",
+                          color: isFiltered ? "#2F7A8C" : "#372C27", backgroundColor: isFiltered ? "#E3F2FD" : "transparent",
                           padding: "2px 6px", borderRadius: "4px", flex: 1, minWidth: 0 }}>
                         {col.filter === "date" && <FaCalendarAlt size={9} />}
                         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{col.label}</span>
@@ -596,7 +596,7 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
                       </span>
                       {col.sortable && (
                         <button onClick={(e) => { e.stopPropagation(); setSortConfig((p) => ({ key: col.key, direction: p.key === col.key && p.direction === "asc" ? "desc" : "asc" })); }}
-                          style={iconBtn(sorted ? "#0D47A1" : "#a1887f")} title="Sort">
+                          style={iconBtn(sorted ? "#2F7A8C" : "#9E6E3C")} title="Sort">
                           {sorted ? (sortConfig.direction === "asc" ? <FaSortUp size={11} /> : <FaSortDown size={11} />) : <FaSort size={11} />}
                         </button>
                       )}
@@ -616,7 +616,7 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
                             style={{ padding: "7px 14px", cursor: "pointer", fontSize: "12px",
                               fontWeight: filters[col.key] === opt ? 600 : 400,
                               backgroundColor: filters[col.key] === opt ? "#E3F2FD" : "white",
-                              color: filters[col.key] === opt ? "#0D47A1" : "#4a352f" }}>
+                              color: filters[col.key] === opt ? "#2F7A8C" : "#372C27" }}>
                             {opt === "all" ? `All ${col.label}` : opt}
                           </div>
                         ))}
@@ -633,10 +633,10 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={ACTION_COLUMNS.length + 1} style={{ ...td, textAlign: "center", padding: "36px 16px", color: "#8d6e63", borderRight: "none" }}>
+                <td colSpan={ACTION_COLUMNS.length + 1} style={{ ...td, textAlign: "center", padding: "36px 16px", color: "#6B6B6B", borderRight: "none" }}>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
-                    {showArchived ? <FaBoxOpen size={26} color="#d7ccc8" /> : <FaClipboardList size={26} color="#d7ccc8" />}
-                    <span style={{ fontWeight: 600, color: "#5d4037" }}>
+                    {showArchived ? <FaBoxOpen size={26} color="#E4E4E4" /> : <FaClipboardList size={26} color="#E4E4E4" />}
+                    <span style={{ fontWeight: 600, color: "#372C27" }}>
                       {showArchived ? "No archived actions" : scope === "done" ? "Nothing completed and unarchived"
                         : scope === "overdue" ? "Nothing overdue" : "No actions yet"}
                     </span>
@@ -673,7 +673,7 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
                       )}
                     </div>
                     {/* Context attached where the action was raised. */}
-                    {a.description && <div style={{ fontSize: "11px", color: "#8d6e63", marginTop: "2px" }}>{a.description}</div>}
+                    {a.description && <div style={{ fontSize: "11px", color: "#6B6B6B", marginTop: "2px" }}>{a.description}</div>}
                     {a.sourceModule && (
                       <div style={{ fontSize: "10px", color: "#bdbdbd", marginTop: "2px" }}>
                         From {a.sourceModule}{a.sourceKpi ? ` · ${a.sourceKpi}` : ""}
@@ -700,9 +700,9 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
                           {/* A completed action offers Archive in place of the
                               tick-box — the tick has nothing left to do. */}
                           {a.status === "Done" ? (
-                            <button onClick={() => patch(a.id, { archived: true, archivedAt: new Date().toISOString() })} style={iconBtn("#7d5a50")} title="Archive" disabled={busy}><FaArchive size={14} /></button>
+                            <button onClick={() => patch(a.id, { archived: true, archivedAt: new Date().toISOString() })} style={iconBtn("#6B6B6B")} title="Archive" disabled={busy}><FaArchive size={14} /></button>
                           ) : (
-                            <button onClick={() => patch(a.id, { status: "Done" })} style={iconBtn("#8d6e63")} title="Mark as done" disabled={busy}><FaRegSquare size={15} /></button>
+                            <button onClick={() => patch(a.id, { status: "Done" })} style={iconBtn("#6B6B6B")} title="Mark as done" disabled={busy}><FaRegSquare size={15} /></button>
                           )}
                           {!readOnly && (
                             <>
@@ -725,13 +725,13 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
         <div onClick={() => setShowForm(false)} style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.5)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 1300, padding: "20px" }}>
           <div onClick={(e) => e.stopPropagation()} style={{ backgroundColor: "white", borderRadius: "12px", width: "100%", maxWidth: "560px", maxHeight: "88vh", overflowY: "auto", padding: "24px", boxShadow: "0 4px 20px rgba(0,0,0,0.2)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
-              <h3 style={{ margin: 0, fontSize: "18px", color: "#5d4037", display: "flex", alignItems: "center", gap: "8px" }}>
+              <h3 style={{ margin: 0, fontSize: "18px", color: "#372C27", display: "flex", alignItems: "center", gap: "8px" }}>
                 {editing ? <FaEdit size={15} /> : <FaPlus size={15} />} {editing ? "Edit Action" : "Add Meeting Action"}
               </h3>
-              <button onClick={() => setShowForm(false)} style={{ background: "none", border: "none", cursor: "pointer", color: "#8d6e63" }}><FaTimes size={16} /></button>
+              <button onClick={() => setShowForm(false)} style={{ background: "none", border: "none", cursor: "pointer", color: "#6B6B6B" }}><FaTimes size={16} /></button>
             </div>
 
-            <div style={{ backgroundColor: "#f7f3f0", border: "1px solid #e8ddd4", borderRadius: "6px", padding: "10px 12px", marginBottom: "16px", fontSize: "12px", color: "#8d6e63", display: "flex", flexWrap: "wrap", gap: "14px" }}>
+            <div style={{ backgroundColor: "#f7f3f0", border: "1px solid #e8ddd4", borderRadius: "6px", padding: "10px 12px", marginBottom: "16px", fontSize: "12px", color: "#6B6B6B", display: "flex", flexWrap: "wrap", gap: "14px" }}>
               <span style={{ display: "flex", alignItems: "center", gap: "5px" }}><FaClipboardList size={10} /> {meeting?.title}</span>
               <span style={{ display: "flex", alignItems: "center", gap: "5px" }}><FaCalendarAlt size={10} /> {meetingDate ? formatDMY(meetingDate) : "No date"}</span>
               <span style={{ display: "flex", alignItems: "center", gap: "5px" }}><FaUsers size={10} /> {participants.length} participant{participants.length === 1 ? "" : "s"}</span>
@@ -744,7 +744,7 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
               <textarea rows="3" placeholder="What needs to be done, by the time it is due?" value={form.action}
                 onChange={(e) => setForm({ ...form, action: e.target.value })}
                 style={{ ...inp(!form.action.trim()), resize: "vertical" }} />
-              <p style={{ fontSize: "11px", color: "#8d6e63", margin: "6px 0 0", display: "flex", alignItems: "flex-start", gap: "6px" }}>
+              <p style={{ fontSize: "11px", color: "#6B6B6B", margin: "6px 0 0", display: "flex", alignItems: "flex-start", gap: "6px" }}>
                 <FaInfoCircle size={10} style={{ marginTop: "2px", flexShrink: 0 }} />
                 This is the wording that appears in the Action column.
               </p>
@@ -753,15 +753,15 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
             {/* Context carried from wherever the action was raised — shown,
                 not editable, so editing the wording can't discard it. */}
             {editing?.description && (
-              <div style={{ backgroundColor: "#f7f3f0", border: "1px solid #e8ddd4", borderRadius: "6px", padding: "10px 12px", marginBottom: "14px", fontSize: "12px", color: "#8d6e63", lineHeight: 1.6 }}>
-                <strong style={{ color: "#4a352f" }}>Attached context: </strong>{editing.description}
+              <div style={{ backgroundColor: "#f7f3f0", border: "1px solid #e8ddd4", borderRadius: "6px", padding: "10px 12px", marginBottom: "14px", fontSize: "12px", color: "#6B6B6B", lineHeight: 1.6 }}>
+                <strong style={{ color: "#372C27" }}>Attached context: </strong>{editing.description}
               </div>
             )}
 
             <div style={{ marginBottom: "14px" }}>
               <label style={lbl}>
                 Category
-                {form.category === meetingCategory && <span style={{ fontWeight: 400, color: "#8d6e63", marginLeft: "8px", fontSize: "11px" }}>from meeting</span>}
+                {form.category === meetingCategory && <span style={{ fontWeight: 400, color: "#6B6B6B", marginLeft: "8px", fontSize: "11px" }}>from meeting</span>}
               </label>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", padding: "8px", border: "2px solid #e8ddd4", borderRadius: "6px", backgroundColor: "white" }}>
                 {allCategories.map((cat) => {
@@ -771,7 +771,7 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
                       style={{ display: "flex", alignItems: "center", gap: "7px", padding: "6px 12px", borderRadius: "20px",
                         cursor: "pointer", fontSize: "12.5px", backgroundColor: on ? cat.bg : "#f7f3f0",
                         border: on ? `2px solid ${cat.color}` : "2px solid transparent",
-                        fontWeight: on ? 600 : 400, color: on ? cat.color : "#4a352f" }}>
+                        fontWeight: on ? 600 : 400, color: on ? cat.color : "#372C27" }}>
                       <span style={{ width: 12, height: 12, borderRadius: "3px", backgroundColor: cat.color }} />
                       {cat.name}
                     </div>
@@ -783,11 +783,11 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
                       onKeyDown={(e) => e.key === "Enter" && addCustomCat()} placeholder="New category"
                       style={{ padding: "6px 10px", border: "2px solid #e8ddd4", borderRadius: "16px", fontSize: "12.5px", fontFamily: "inherit" }} />
                     <button onClick={addCustomCat} style={{ background: "none", border: "none", color: "#4CAF50", cursor: "pointer" }}><FaCheckCircle size={15} /></button>
-                    <button onClick={() => setShowCustomCat(false)} style={{ background: "none", border: "none", color: "#8d6e63", cursor: "pointer" }}><FaTimes size={14} /></button>
+                    <button onClick={() => setShowCustomCat(false)} style={{ background: "none", border: "none", color: "#6B6B6B", cursor: "pointer" }}><FaTimes size={14} /></button>
                   </div>
                 ) : (
                   <button onClick={() => setShowCustomCat(true)}
-                    style={{ display: "flex", alignItems: "center", gap: "6px", padding: "6px 12px", borderRadius: "20px", border: "2px dashed #d7ccc8", background: "none", color: "#7d5a50", cursor: "pointer", fontSize: "12.5px" }}>
+                    style={{ display: "flex", alignItems: "center", gap: "6px", padding: "6px 12px", borderRadius: "20px", border: "2px dashed #E4E4E4", background: "none", color: "#6B6B6B", cursor: "pointer", fontSize: "12.5px" }}>
                     <FaPlus size={10} /> Add your own
                   </button>
                 )}
@@ -803,13 +803,13 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
                     return <option key={i} value={name}>{name}</option>;
                   })}
                 </select>
-                {participants.length === 0 && <div style={{ fontSize: "11px", color: "#8d6e63", marginTop: "4px" }}>No participants on this meeting yet.</div>}
+                {participants.length === 0 && <div style={{ fontSize: "11px", color: "#6B6B6B", marginTop: "4px" }}>No participants on this meeting yet.</div>}
               </div>
               <div>
                 <label style={lbl}>
                   By When
                   {form.dueDate && form.dueDate === toInputDate(meetingDate) && (
-                    <span style={{ fontWeight: 400, color: "#8d6e63", marginLeft: "8px", fontSize: "11px" }}>meeting date</span>
+                    <span style={{ fontWeight: 400, color: "#6B6B6B", marginLeft: "8px", fontSize: "11px" }}>meeting date</span>
                   )}
                 </label>
                 <input type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} style={inp(false)} />
@@ -822,13 +822,13 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
               </select>
             </div>
             <div style={{ display: "flex", gap: "12px" }}>
-              <button onClick={() => setShowForm(false)} style={{ flex: 1, padding: "10px", backgroundColor: "#e6d7c3", color: "#4a352f", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: 500 }}>Cancel</button>
+              <button onClick={() => setShowForm(false)} style={{ flex: 1, padding: "10px", backgroundColor: "#F2F0E6", color: "#372C27", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: 500 }}>Cancel</button>
               <button onClick={submit} disabled={busy || !form.action.trim()}
-                style={{ flex: 1, padding: "10px", backgroundColor: "#7d5a50", color: "white", border: "none", borderRadius: "6px", cursor: busy ? "not-allowed" : "pointer", fontWeight: 500, opacity: busy || !form.action.trim() ? 0.6 : 1 }}>
+                style={{ flex: 1, padding: "10px", backgroundColor: "#6B6B6B", color: "white", border: "none", borderRadius: "6px", cursor: busy ? "not-allowed" : "pointer", fontWeight: 500, opacity: busy || !form.action.trim() ? 0.6 : 1 }}>
                 {busy ? "Saving..." : editing ? "Update Action" : "Add Action"}
               </button>
             </div>
-            <p style={{ fontSize: "11px", color: "#8d6e63", marginTop: "14px", marginBottom: 0, display: "flex", alignItems: "center", gap: "6px" }}>
+            <p style={{ fontSize: "11px", color: "#6B6B6B", marginTop: "14px", marginBottom: 0, display: "flex", alignItems: "center", gap: "6px" }}>
               <FaInfoCircle size={10} /> This action also appears in Integrated Actions.
             </p>
           </div>
@@ -846,11 +846,11 @@ const EditableField = ({ icon, label, value, placeholder, onSave, disabled }) =>
 
   return (
     <div style={{ marginBottom: "20px" }}>
-      <div style={{ fontSize: "11px", fontWeight: 600, color: "#8d6e63", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "6px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <div style={{ fontSize: "11px", fontWeight: 600, color: "#6B6B6B", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "6px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>{icon} {label}</span>
         {!editing && !disabled && (
           <button onClick={() => { setTemp(value || ""); setEditing(true); }}
-            style={{ background: "none", border: "none", color: "#7d5a50", cursor: "pointer", fontSize: "12px", display: "flex", alignItems: "center", gap: "4px", textTransform: "none", letterSpacing: "normal" }}>
+            style={{ background: "none", border: "none", color: "#6B6B6B", cursor: "pointer", fontSize: "12px", display: "flex", alignItems: "center", gap: "4px", textTransform: "none", letterSpacing: "normal" }}>
             <FaEdit size={11} /> Edit
           </button>
         )}
@@ -859,15 +859,15 @@ const EditableField = ({ icon, label, value, placeholder, onSave, disabled }) =>
         <div>
           <textarea value={temp} onChange={(e) => setTemp(e.target.value)} rows="3" placeholder={placeholder}
             style={{ backgroundColor: "#ffffff", padding: "12px 16px", borderRadius: "6px", border: "1px solid #e8ddd4",
-              minHeight: "70px", fontSize: "14px", color: "#4a352f", lineHeight: 1.6, width: "100%",
+              minHeight: "70px", fontSize: "14px", color: "#372C27", lineHeight: 1.6, width: "100%",
               fontFamily: "inherit", resize: "vertical", boxSizing: "border-box", outline: "none" }} />
           <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
             <button onClick={async () => { await onSave(temp); setEditing(false); }}
-              style={{ padding: "6px 16px", backgroundColor: "#7d5a50", color: "white", border: "none", borderRadius: "4px", cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", fontSize: "13px" }}>
+              style={{ padding: "6px 16px", backgroundColor: "#6B6B6B", color: "white", border: "none", borderRadius: "4px", cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", fontSize: "13px" }}>
               <FaSave size={12} /> Save
             </button>
             <button onClick={() => setEditing(false)}
-              style={{ padding: "6px 16px", backgroundColor: "#e6d7c3", color: "#4a352f", border: "none", borderRadius: "4px", cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", fontSize: "13px" }}>
+              style={{ padding: "6px 16px", backgroundColor: "#F2F0E6", color: "#372C27", border: "none", borderRadius: "4px", cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", fontSize: "13px" }}>
               <FaTimes size={12} /> Cancel
             </button>
           </div>
@@ -875,7 +875,7 @@ const EditableField = ({ icon, label, value, placeholder, onSave, disabled }) =>
       ) : (
         <div style={{ backgroundColor: "#ffffff", padding: "12px 16px", borderRadius: "6px", minHeight: "44px",
           border: "1px solid #e8ddd4", fontSize: "14px", whiteSpace: "pre-wrap", lineHeight: 1.6,
-          color: value ? "#4a352f" : "#bdbdbd", fontStyle: value ? "normal" : "italic" }}>
+          color: value ? "#372C27" : "#bdbdbd", fontStyle: value ? "normal" : "italic" }}>
           {value || placeholder}
         </div>
       )}
@@ -1482,32 +1482,32 @@ BIG Marketplace Team`;
   const selectedMeetings = getMeetingsForDate(selectedDate);
 
   const container = { backgroundColor: "#fdfcfb", borderRadius: "8px", boxShadow: "0 2px 4px rgba(0,0,0,0.05)", padding: "20px", maxWidth: "1400px", margin: "0 auto" };
-  const addButton = { padding: "10px 20px", backgroundColor: "#7d5a50", color: "white", border: "none", borderRadius: "6px", cursor: isInvestorView ? "not-allowed" : "pointer", fontWeight: 600, fontSize: "14px", display: "flex", alignItems: "center", gap: "8px", opacity: isInvestorView ? 0.6 : 1 };
-  const navButton = { padding: "8px 12px", backgroundColor: "#7d5a50", color: "white", border: "none", borderRadius: "4px", cursor: "pointer", display: "flex", alignItems: "center", gap: "8px", fontSize: "14px" };
-  const todayButton = { padding: "8px 16px", backgroundColor: "#e6d7c3", color: "#4a352f", border: "none", borderRadius: "4px", cursor: "pointer", fontWeight: 500, fontSize: "13px" };
+  const addButton = { padding: "10px 20px", backgroundColor: "#6B6B6B", color: "white", border: "none", borderRadius: "6px", cursor: isInvestorView ? "not-allowed" : "pointer", fontWeight: 600, fontSize: "14px", display: "flex", alignItems: "center", gap: "8px", opacity: isInvestorView ? 0.6 : 1 };
+  const navButton = { padding: "8px 12px", backgroundColor: "#6B6B6B", color: "white", border: "none", borderRadius: "4px", cursor: "pointer", display: "flex", alignItems: "center", gap: "8px", fontSize: "14px" };
+  const todayButton = { padding: "8px 16px", backgroundColor: "#F2F0E6", color: "#372C27", border: "none", borderRadius: "4px", cursor: "pointer", fontWeight: 500, fontSize: "13px" };
   const overlay = { position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.5)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 1000 };
   const modal = { backgroundColor: "white", borderRadius: "12px", width: "90%", maxWidth: "700px", maxHeight: "90vh", overflow: "auto", boxShadow: "0 4px 20px rgba(0,0,0,0.15)" };
   const detailsModal = { ...modal, maxWidth: "1050px" };
   const modalHeader = { padding: "20px 24px", borderBottom: "2px solid #e8ddd4", display: "flex", justifyContent: "space-between", alignItems: "center" };
-  const modalTitle = { fontSize: "20px", fontWeight: 600, color: "#5d4037", margin: 0 };
-  const closeBtn = { background: "none", border: "none", cursor: "pointer", color: "#8d6e63" };
+  const modalTitle = { fontSize: "20px", fontWeight: 600, color: "#372C27", margin: 0 };
+  const closeBtn = { background: "none", border: "none", cursor: "pointer", color: "#6B6B6B" };
   const modalBody = { padding: "24px" };
   const formGroup = { marginBottom: "20px" };
-  const label = { display: "block", marginBottom: "8px", fontWeight: 600, color: "#4a352f", fontSize: "14px" };
+  const label = { display: "block", marginBottom: "8px", fontWeight: 600, color: "#372C27", fontSize: "14px" };
   const input = (bad) => ({ width: "100%", padding: "10px 12px", border: bad ? "2px solid #f44336" : "2px solid #e8ddd4", borderRadius: "6px", fontSize: "14px", fontFamily: "inherit", boxSizing: "border-box", backgroundColor: "white" });
   const textarea = (bad) => ({ ...input(bad), resize: "vertical" });
   const select = (bad) => ({ ...input(bad), cursor: "pointer" });
   const errStyle = { color: "#f44336", fontSize: "12px", marginTop: "4px" };
   const modalFooter = { padding: "16px 24px", borderTop: "2px solid #e8ddd4", display: "flex", justifyContent: "flex-end", gap: "12px", flexWrap: "wrap" };
-  const cancelBtn = { padding: "10px 20px", backgroundColor: "#e6d7c3", color: "#4a352f", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: 500, fontSize: "14px" };
-  const submitBtn = { padding: "10px 20px", backgroundColor: "#7d5a50", color: "white", border: "none", borderRadius: "6px", cursor: loading ? "not-allowed" : "pointer", fontWeight: 600, fontSize: "14px", opacity: loading ? 0.7 : 1 };
-  const tabStyle = (a) => ({ padding: "12px 20px", cursor: "pointer", fontSize: "14px", fontWeight: a ? 600 : 500, color: a ? "#7d5a50" : "#8d6e63", borderBottom: a ? "3px solid #7d5a50" : "3px solid transparent", background: "none", border: "none", display: "flex", alignItems: "center", gap: "8px" });
-  const detailsLabel = { fontSize: "11px", fontWeight: 600, color: "#8d6e63", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "8px", display: "flex", alignItems: "center", gap: "6px" };
+  const cancelBtn = { padding: "10px 20px", backgroundColor: "#F2F0E6", color: "#372C27", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: 500, fontSize: "14px" };
+  const submitBtn = { padding: "10px 20px", backgroundColor: "#6B6B6B", color: "white", border: "none", borderRadius: "6px", cursor: loading ? "not-allowed" : "pointer", fontWeight: 600, fontSize: "14px", opacity: loading ? 0.7 : 1 };
+  const tabStyle = (a) => ({ padding: "12px 20px", cursor: "pointer", fontSize: "14px", fontWeight: a ? 600 : 500, color: a ? "#6B6B6B" : "#6B6B6B", borderBottom: a ? "3px solid #6B6B6B" : "3px solid transparent", background: "none", border: "none", display: "flex", alignItems: "center", gap: "8px" });
+  const detailsLabel = { fontSize: "11px", fontWeight: 600, color: "#6B6B6B", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "8px", display: "flex", alignItems: "center", gap: "6px" };
 
   if (!currentUser) {
     return (
       <div style={container}>
-        <div style={{ textAlign: "center", padding: "40px", color: "#5d4037" }}>
+        <div style={{ textAlign: "center", padding: "40px", color: "#372C27" }}>
           <h2>Please Log In</h2>
           <p>You need to be logged in to access the Governance Calendar.</p>
         </div>
@@ -1524,7 +1524,7 @@ BIG Marketplace Team`;
           padding: "12px 20px", borderRadius: "8px", marginBottom: "16px",
           backgroundColor: notification.type === "success" ? "#E8F5E9" : notification.type === "warning" ? "#FFF3E0" : notification.type === "error" ? "#FFEBEE" : "#E3F2FD",
           borderLeft: `4px solid ${notification.type === "success" ? "#4CAF50" : notification.type === "warning" ? "#FF9800" : notification.type === "error" ? "#F44336" : "#2196F3"}`,
-          color: "#4a352f", fontSize: "14px", display: "flex", alignItems: "center", justifyContent: "space-between",
+          color: "#372C27", fontSize: "14px", display: "flex", alignItems: "center", justifyContent: "space-between",
         }}>
           <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             {notification.type === "success" && <FaCheckCircle color="#4CAF50" />}
@@ -1533,14 +1533,14 @@ BIG Marketplace Team`;
             {notification.type === "info" && <FaInfoCircle color="#2196F3" />}
             {notification.message}
           </span>
-          <button onClick={() => setNotification(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "#8d6e63" }}><FaTimes size={14} /></button>
+          <button onClick={() => setNotification(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "#6B6B6B" }}><FaTimes size={14} /></button>
         </div>
       )}
 
       {smeInfo && (
         <div style={{
           backgroundColor: "#F5EBE1",
-          border: "1px solid #D7CCC8",
+          border: "1px solid #E4E4E4",
           borderRadius: "8px",
           padding: "10px 16px",
           marginBottom: "16px",
@@ -1548,8 +1548,8 @@ BIG Marketplace Team`;
           justifyContent: "space-between",
           alignItems: "center"
         }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#4A352F", fontSize: "0.88rem", fontWeight: 600 }}>
-            <FaUsers size={16} color="#7D5A50" />
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#372C27", fontSize: "0.88rem", fontWeight: 600 }}>
+            <FaUsers size={16} color="#6B6B6B" />
             <span>Viewing Shared Calendar for: <strong>{smeInfo.name}</strong></span>
           </div>
           <button
@@ -1559,7 +1559,7 @@ BIG Marketplace Team`;
             }}
             style={{
               padding: "4px 10px",
-              background: "#7D5A50",
+              background: "#6B6B6B",
               color: "#FFFFFF",
               border: "none",
               borderRadius: "4px",
@@ -1575,8 +1575,8 @@ BIG Marketplace Team`;
       <MosPilotCard companyId={effectiveUid} currentUid={currentUser?.uid} />
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", flexWrap: "wrap", marginBottom: "20px", paddingBottom: "16px", borderBottom: "2px solid #e8ddd4" }}>
         <div>
-          <h1 style={{ color: "#5d4037", fontSize: "28px", fontWeight: 700, margin: 0, marginBottom: "8px", letterSpacing: "-0.5px" }}>Governance Calendar</h1>
-          <p style={{ color: "#8d6e63", fontSize: "15px", margin: 0, lineHeight: 1.5 }}>
+          <h1 style={{ color: "#372C27", fontSize: "28px", fontWeight: 700, margin: 0, marginBottom: "8px", letterSpacing: "-0.5px" }}>Governance Calendar</h1>
+          <p style={{ color: "#6B6B6B", fontSize: "15px", margin: 0, lineHeight: 1.5 }}>
             Track and manage board meetings, committee sessions, and key governance events in one place.
           </p>
         </div>
@@ -1589,7 +1589,7 @@ BIG Marketplace Team`;
         <div style={{ minWidth: 0 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", paddingBottom: "12px", borderBottom: "2px solid #e8ddd4", flexWrap: "wrap", gap: "10px" }}>
             <button onClick={goToPreviousMonth} style={navButton}><FaChevronLeft size={12} /> Prev</button>
-            <span style={{ fontSize: "20px", fontWeight: 600, color: "#5d4037" }}>{getMonthYear()}</span>
+            <span style={{ fontSize: "20px", fontWeight: 600, color: "#372C27" }}>{getMonthYear()}</span>
             <div style={{ display: "flex", gap: "10px" }}>
               <button onClick={goToToday} style={todayButton}>Today</button>
               <button onClick={goToNextMonth} style={navButton}>Next <FaChevronRight size={12} /></button>
@@ -1598,16 +1598,16 @@ BIG Marketplace Team`;
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", marginBottom: "8px" }}>
             {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((d) => (
-              <div key={d} style={{ padding: "10px", textAlign: "center", fontWeight: 600, color: "#5d4037", fontSize: "13px" }}>{d}</div>
+              <div key={d} style={{ padding: "10px", textAlign: "center", fontWeight: 600, color: "#372C27", fontSize: "13px" }}>{d}</div>
             ))}
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "5px" }}>
             {calendarDays.map((day, index) => {
-              let bg = "#ffffff", color = "#4a352f", weight = "normal";
+              let bg = "#ffffff", color = "#372C27", weight = "normal";
               if (!day.isCurrentMonth) { bg = "#f5f5f5"; color = "#bdbdbd"; }
-              if (isSelectedDate(day.date) && !day.isToday) { bg = "#e6d7c3"; color = "#4a352f"; weight = "bold"; }
-              if (day.isToday) { bg = "#7d5a50"; color = "white"; weight = "bold"; }
+              if (isSelectedDate(day.date) && !day.isToday) { bg = "#F2F0E6"; color = "#372C27"; weight = "bold"; }
+              if (day.isToday) { bg = "#6B6B6B"; color = "white"; weight = "bold"; }
               return (
                 <div key={index} onClick={() => handleDateClick(day.date)}
                   style={{ backgroundColor: bg, color, fontWeight: weight, padding: "10px 6px", textAlign: "center",
@@ -1625,7 +1625,7 @@ BIG Marketplace Team`;
                         ))
                       )}
                       {day.meetings.length > 3 && (
-                        <span style={{ fontSize: "10px", color: day.isToday ? "#f0e6d9" : "#8d6e63" }}>+{day.meetings.length - 3}</span>
+                        <span style={{ fontSize: "10px", color: day.isToday ? "#F2F0E6" : "#6B6B6B" }}>+{day.meetings.length - 3}</span>
                       )}
                     </div>
                   )}
@@ -1636,12 +1636,12 @@ BIG Marketplace Team`;
 
           <div style={{ backgroundColor: "#f7f3f0", padding: "12px 16px", borderRadius: "6px", marginTop: "18px", border: "1px solid #e8ddd4" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", flexWrap: "wrap", gap: "8px" }}>
-              <span style={{ fontSize: "12px", fontWeight: 600, color: "#5d4037", display: "flex", alignItems: "center", gap: "6px" }}>
+              <span style={{ fontSize: "12px", fontWeight: 600, color: "#372C27", display: "flex", alignItems: "center", gap: "6px" }}>
                 <FaLayerGroup size={11} /> Department Color Guide — click to filter Upcoming Meetings
               </span>
               {departmentFilter.length > 0 && (
                 <button onClick={() => setDepartmentFilter([])}
-                  style={{ fontSize: "11px", color: "#7d5a50", background: "none", border: "1px solid #e8ddd4", borderRadius: "10px", padding: "3px 10px", cursor: "pointer" }}>
+                  style={{ fontSize: "11px", color: "#6B6B6B", background: "none", border: "1px solid #e8ddd4", borderRadius: "10px", padding: "3px 10px", cursor: "pointer" }}>
                   Clear filter ({departmentFilter.length})
                 </button>
               )}
@@ -1652,7 +1652,7 @@ BIG Marketplace Team`;
                 return (
                   <button key={dept.name} onClick={() => toggleDepartmentFilter(dept.name)}
                     style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px",
-                      color: on ? dept.color : "#4a352f", backgroundColor: on ? dept.bg : "#ffffff",
+                      color: on ? dept.color : "#372C27", backgroundColor: on ? dept.bg : "#ffffff",
                       border: `1px solid ${on ? dept.color : "#e8ddd4"}`, borderRadius: "16px",
                       padding: "4px 10px", cursor: "pointer", fontWeight: on ? 600 : 400, fontFamily: "inherit" }}>
                     <span style={{ width: 11, height: 11, borderRadius: "3px", backgroundColor: dept.color }} />
@@ -1665,16 +1665,16 @@ BIG Marketplace Team`;
           </div>
 
           <div style={{ marginTop: "18px", padding: "15px", backgroundColor: "#f7f3f0", borderRadius: "6px", border: "1px solid #e8ddd4" }}>
-            <div style={{ fontSize: "15px", fontWeight: 600, color: "#5d4037", marginBottom: "12px", display: "flex", alignItems: "center", gap: "8px" }}>
+            <div style={{ fontSize: "15px", fontWeight: 600, color: "#372C27", marginBottom: "12px", display: "flex", alignItems: "center", gap: "8px" }}>
               <FaCalendarAlt size={13} />
               {selectedDate.toLocaleDateString("default", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
             </div>
             {selectedMeetings.length === 0 ? (
-              <div style={{ color: "#8d6e63", fontSize: "14px", fontStyle: "italic" }}>
+              <div style={{ color: "#6B6B6B", fontSize: "14px", fontStyle: "italic" }}>
                 No governance meetings scheduled for this date.
                 {!isInvestorView && selectedDate >= today && (
                   <button onClick={() => handleOpenAddModal(selectedDate)}
-                    style={{ background: "none", border: "none", color: "#7d5a50", cursor: "pointer", textDecoration: "underline", marginLeft: "8px", fontSize: "13px" }}>
+                    style={{ background: "none", border: "none", color: "#6B6B6B", cursor: "pointer", textDecoration: "underline", marginLeft: "8px", fontSize: "13px" }}>
                     Schedule one?
                   </button>
                 )}
@@ -1696,7 +1696,7 @@ BIG Marketplace Team`;
                       </button>
                     )}
                   </div>
-                  <div style={{ fontSize: "11px", color: "#8d6e63", marginTop: "6px", display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                  <div style={{ fontSize: "11px", color: "#6B6B6B", marginTop: "6px", display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
                     <span style={{ display: "flex", alignItems: "center", gap: "4px" }}><FaFolderOpen size={10} /> {meeting.category || meeting.department}</span>
                     <span style={{ display: "flex", alignItems: "center", gap: "4px" }}><FaClock size={10} /> {instance?.time || "Time TBD"}</span>
                     {count > 0 && <span style={{ display: "flex", alignItems: "center", gap: "4px" }}><FaUsers size={10} /> {count}</span>}
@@ -1708,7 +1708,7 @@ BIG Marketplace Team`;
                     )}
                   </div>
                   {meeting.purpose && (
-                    <div style={{ fontSize: "12px", marginTop: "6px", color: "#4a352f" }}>
+                    <div style={{ fontSize: "12px", marginTop: "6px", color: "#372C27" }}>
                       {meeting.purpose.length > 110 ? `${meeting.purpose.slice(0, 110)}...` : meeting.purpose}
                     </div>
                   )}
@@ -1729,22 +1729,22 @@ BIG Marketplace Team`;
 
         <div style={{ backgroundColor: "#ffffff", border: "1px solid #e8ddd4", borderRadius: "8px", padding: "16px", position: "sticky", top: "16px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", paddingBottom: "10px", borderBottom: "2px solid #e8ddd4" }}>
-            <h3 style={{ margin: 0, fontSize: "16px", color: "#5d4037", display: "flex", alignItems: "center", gap: "8px" }}>
+            <h3 style={{ margin: 0, fontSize: "16px", color: "#372C27", display: "flex", alignItems: "center", gap: "8px" }}>
               <FaBell size={13} /> Upcoming Meetings
             </h3>
-            <span style={{ fontSize: "11px", color: "#8d6e63", backgroundColor: "#f7f3f0", border: "1px solid #e8ddd4", borderRadius: "10px", padding: "2px 8px" }}>
+            <span style={{ fontSize: "11px", color: "#6B6B6B", backgroundColor: "#f7f3f0", border: "1px solid #e8ddd4", borderRadius: "10px", padding: "2px 8px" }}>
               {upcomingMeetings.length}
             </span>
           </div>
 
           <div style={{ marginBottom: "12px", paddingBottom: "12px", borderBottom: "1px solid #e8ddd4" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-              <span style={{ fontSize: "11px", fontWeight: 600, color: "#8d6e63", textTransform: "uppercase", letterSpacing: "0.4px", display: "flex", alignItems: "center", gap: "5px" }}>
+              <span style={{ fontSize: "11px", fontWeight: 600, color: "#6B6B6B", textTransform: "uppercase", letterSpacing: "0.4px", display: "flex", alignItems: "center", gap: "5px" }}>
                 <FaLayerGroup size={10} /> Filter by department
               </span>
               {departmentFilter.length > 0 && (
                 <button onClick={() => setDepartmentFilter([])}
-                  style={{ fontSize: "11px", color: "#7d5a50", background: "none", border: "none", cursor: "pointer", textDecoration: "underline" }}>
+                  style={{ fontSize: "11px", color: "#6B6B6B", background: "none", border: "none", cursor: "pointer", textDecoration: "underline" }}>
                   Clear
                 </button>
               )}
@@ -1757,12 +1757,12 @@ BIG Marketplace Team`;
                 return (
                   <button key={dept.name} onClick={() => toggleDepartmentFilter(dept.name)} title={`${dept.name} — ${count} upcoming`}
                     style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "10.5px",
-                      color: on ? dept.color : "#4a352f", backgroundColor: on ? dept.bg : "#ffffff",
+                      color: on ? dept.color : "#372C27", backgroundColor: on ? dept.bg : "#ffffff",
                       border: `1px solid ${on ? dept.color : "#e8ddd4"}`, borderRadius: "14px",
                       padding: "3px 9px", cursor: "pointer", fontWeight: on ? 600 : 400, fontFamily: "inherit" }}>
                     <span style={{ width: 9, height: 9, borderRadius: "2px", backgroundColor: dept.color, flexShrink: 0 }} />
                     {dept.name}
-                    <span style={{ color: "#a1887f", fontWeight: 400 }}>{count}</span>
+                    <span style={{ color: "#9E6E3C", fontWeight: 400 }}>{count}</span>
                     {on && <FaCheckCircle size={8} />}
                   </button>
                 );
@@ -1771,12 +1771,12 @@ BIG Marketplace Team`;
 
             {departmentFilter.length > 1 && (
               <div style={{ display: "flex", gap: "6px", marginTop: "8px", alignItems: "center" }}>
-                <span style={{ fontSize: "10.5px", color: "#8d6e63" }}>Match:</span>
+                <span style={{ fontSize: "10.5px", color: "#6B6B6B" }}>Match:</span>
                 {[{ k: "any", l: "Any selected" }, { k: "all", l: "All selected" }].map((m) => (
                   <button key={m.k} onClick={() => setDeptFilterMode(m.k)}
                     style={{ fontSize: "10.5px", padding: "3px 10px", borderRadius: "10px", cursor: "pointer",
-                      backgroundColor: deptFilterMode === m.k ? "#7d5a50" : "#f7f3f0",
-                      color: deptFilterMode === m.k ? "white" : "#4a352f",
+                      backgroundColor: deptFilterMode === m.k ? "#6B6B6B" : "#f7f3f0",
+                      color: deptFilterMode === m.k ? "white" : "#372C27",
                       border: "1px solid #e8ddd4", fontWeight: deptFilterMode === m.k ? 600 : 400, fontFamily: "inherit" }}>
                     {m.l}
                   </button>
@@ -1787,8 +1787,8 @@ BIG Marketplace Team`;
 
           <div style={{ maxHeight: "560px", overflowY: "auto", paddingRight: "4px" }}>
             {upcomingMeetings.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "30px 10px", color: "#8d6e63" }}>
-                <FaCalendarAlt size={24} color="#d7ccc8" />
+              <div style={{ textAlign: "center", padding: "30px 10px", color: "#6B6B6B" }}>
+                <FaCalendarAlt size={24} color="#E4E4E4" />
                 <p style={{ fontSize: "13px", marginTop: "10px", marginBottom: 0 }}>
                   {departmentFilter.length > 0 ? "No upcoming meetings for the selected departments." : "No upcoming meetings scheduled."}
                 </p>
@@ -1802,29 +1802,29 @@ BIG Marketplace Team`;
                     cursor: "pointer", border: "1px solid #e8ddd4", backgroundColor: "#fdfcfb",
                     borderLeft: `4px solid ${meeting.categoryColor || "#757575"}` }}>
                   <div style={{ textAlign: "center", minWidth: "44px" }}>
-                    <div style={{ fontSize: "10px", color: "#8d6e63", textTransform: "uppercase" }}>{date.toLocaleString("default", { month: "short" })}</div>
-                    <div style={{ fontSize: "20px", fontWeight: 700, color: "#5d4037", lineHeight: 1 }}>{date.getDate()}</div>
-                    <div style={{ fontSize: "9px", color: "#a1887f" }}>{date.toLocaleString("default", { weekday: "short" })}</div>
+                    <div style={{ fontSize: "10px", color: "#6B6B6B", textTransform: "uppercase" }}>{date.toLocaleString("default", { month: "short" })}</div>
+                    <div style={{ fontSize: "20px", fontWeight: 700, color: "#372C27", lineHeight: 1 }}>{date.getDate()}</div>
+                    <div style={{ fontSize: "9px", color: "#9E6E3C" }}>{date.toLocaleString("default", { weekday: "short" })}</div>
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: "13px", fontWeight: 600, color: "#4a352f", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <div style={{ fontSize: "13px", fontWeight: 600, color: "#372C27", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {meeting.title}
                     </div>
-                    <div style={{ fontSize: "11px", color: "#8d6e63", marginTop: "3px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                    <div style={{ fontSize: "11px", color: "#6B6B6B", marginTop: "3px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                       <span style={{ display: "flex", alignItems: "center", gap: "3px" }}><FaClock size={9} /> {instance.time || "TBD"}</span>
-                      <span style={{ color: daysAway === 0 ? "#f44336" : "#a1887f", fontWeight: daysAway === 0 ? 600 : 400 }}>
+                      <span style={{ color: daysAway === 0 ? "#f44336" : "#9E6E3C", fontWeight: daysAway === 0 ? 600 : 400 }}>
                         {daysAway === 0 ? "Today" : daysAway === 1 ? "Tomorrow" : `in ${daysAway} days`}
                       </span>
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "4px", marginTop: "5px" }}>
-                      <span style={{ fontSize: "9px", padding: "2px 7px", borderRadius: "9px", backgroundColor: meeting.categoryBg || "#f7f3f0", color: meeting.categoryColor || "#5d4037", border: `1px solid ${meeting.categoryColor || "#e8ddd4"}40` }}>
+                      <span style={{ fontSize: "9px", padding: "2px 7px", borderRadius: "9px", backgroundColor: meeting.categoryBg || "#f7f3f0", color: meeting.categoryColor || "#372C27", border: `1px solid ${meeting.categoryColor || "#e8ddd4"}40` }}>
                         {meeting.category || meeting.department}
                       </span>
                       {(meeting.departments || []).slice(0, 2).map((d, i) => (
                         <span key={i} style={{ fontSize: "9px", padding: "2px 7px", borderRadius: "9px", backgroundColor: getDepartmentBg(d), color: getDepartmentColor(d), border: `1px solid ${getDepartmentColor(d)}40` }}>{d}</span>
                       ))}
                       {(meeting.departments || []).length > 2 && (
-                        <span style={{ fontSize: "9px", color: "#a1887f" }}>+{meeting.departments.length - 2}</span>
+                        <span style={{ fontSize: "9px", color: "#9E6E3C" }}>+{meeting.departments.length - 2}</span>
                       )}
                     </div>
                   </div>
@@ -1836,7 +1836,7 @@ BIG Marketplace Team`;
       </div>
 
       <div style={{ backgroundColor: "#f7f3f0", padding: "20px", borderRadius: "6px", marginTop: "20px" }}>
-        <h3 style={{ color: "#5d4037", marginTop: 0, marginBottom: "15px", fontSize: "16px", display: "flex", alignItems: "center", gap: "8px" }}>
+        <h3 style={{ color: "#372C27", marginTop: 0, marginBottom: "15px", fontSize: "16px", display: "flex", alignItems: "center", gap: "8px" }}>
           <FaChartLine size={13} /> Governance Calendar KPIs
         </h3>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "15px" }}>
@@ -1847,8 +1847,8 @@ BIG Marketplace Team`;
             { value: meetings.reduce((s, m) => s + (m.actions || []).filter((a) => !a.archived).length, 0), label: "Open Actions" },
           ].map((k) => (
             <div key={k.label} style={{ backgroundColor: "#fdfcfb", padding: "15px", borderRadius: "4px", border: "2px solid #e8ddd4", textAlign: "center" }}>
-              <div style={{ fontSize: "24px", fontWeight: "bold", color: "#5d4037" }}>{k.value}</div>
-              <div style={{ fontSize: "12px", color: "#8d6e63" }}>{k.label}</div>
+              <div style={{ fontSize: "24px", fontWeight: "bold", color: "#372C27" }}>{k.value}</div>
+              <div style={{ fontSize: "12px", color: "#6B6B6B" }}>{k.label}</div>
             </div>
           ))}
         </div>
@@ -1860,7 +1860,7 @@ BIG Marketplace Team`;
             <div style={modalHeader}>
               <div>
                 <h3 style={modalTitle}>{showDetailsModal.title}</h3>
-                <div style={{ fontSize: "13px", color: "#8d6e63", marginTop: "6px", display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+                <div style={{ fontSize: "13px", color: "#6B6B6B", marginTop: "6px", display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
                   <span style={{ display: "flex", alignItems: "center", gap: "5px" }}><FaFolderOpen size={11} /> {showDetailsModal.category || showDetailsModal.department}</span>
                   <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
                     <FaCalendarAlt size={11} />
@@ -1888,28 +1888,28 @@ BIG Marketplace Team`;
                     <div style={detailsLabel}><FaInfoCircle size={11} /> Meeting Information</div>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "14px" }}>
                       <div>
-                        <div style={{ fontSize: "11px", color: "#8d6e63" }}>Category</div>
-                        <div style={{ fontSize: "14px", color: "#4a352f", fontWeight: 500 }}>{showDetailsModal.category || showDetailsModal.department}</div>
+                        <div style={{ fontSize: "11px", color: "#6B6B6B" }}>Category</div>
+                        <div style={{ fontSize: "14px", color: "#372C27", fontWeight: 500 }}>{showDetailsModal.category || showDetailsModal.department}</div>
                       </div>
                       <div>
-                        <div style={{ fontSize: "11px", color: "#8d6e63" }}>Departments</div>
+                        <div style={{ fontSize: "11px", color: "#6B6B6B" }}>Departments</div>
                         <div style={{ display: "flex", flexWrap: "wrap", gap: "4px", marginTop: "4px" }}>
                           {showDetailsModal.departments?.length ? showDetailsModal.departments.map((d, i) => (
                             <span key={i} style={{ fontSize: "11px", padding: "2px 10px", borderRadius: "12px", backgroundColor: getDepartmentBg(d), color: getDepartmentColor(d), fontWeight: 500, border: `1px solid ${getDepartmentColor(d)}40` }}>{d}</span>
-                          )) : <span style={{ color: "#8d6e63", fontSize: "13px" }}>None specified</span>}
+                          )) : <span style={{ color: "#6B6B6B", fontSize: "13px" }}>None specified</span>}
                         </div>
                       </div>
                       <div>
-                        <div style={{ fontSize: "11px", color: "#8d6e63" }}>Frequency</div>
-                        <div style={{ fontSize: "14px", color: "#4a352f", fontWeight: 500, display: "flex", alignItems: "center", gap: "6px" }}>
-                          <FaSyncAlt size={11} color="#8d6e63" />
+                        <div style={{ fontSize: "11px", color: "#6B6B6B" }}>Frequency</div>
+                        <div style={{ fontSize: "14px", color: "#372C27", fontWeight: 500, display: "flex", alignItems: "center", gap: "6px" }}>
+                          <FaSyncAlt size={11} color="#6B6B6B" />
                           {recurrenceLabel(showDetailsModal)}
                         </div>
                       </div>
                       <div>
-                        <div style={{ fontSize: "11px", color: "#8d6e63" }}>Location</div>
-                        <div style={{ fontSize: "14px", color: "#4a352f", fontWeight: 500, display: "flex", alignItems: "center", gap: "6px" }}>
-                          <FaMapMarkerAlt size={11} color="#8d6e63" /> {showDetailsModal.location || "Virtual"}
+                        <div style={{ fontSize: "11px", color: "#6B6B6B" }}>Location</div>
+                        <div style={{ fontSize: "14px", color: "#372C27", fontWeight: 500, display: "flex", alignItems: "center", gap: "6px" }}>
+                          <FaMapMarkerAlt size={11} color="#6B6B6B" /> {showDetailsModal.location || "Virtual"}
                         </div>
                       </div>
                     </div>
@@ -1920,16 +1920,16 @@ BIG Marketplace Team`;
                     {showDetailsModal.participants?.length ? (
                       <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                         {showDetailsModal.participants.map((p, i) => (
-                          <span key={i} style={{ backgroundColor: "#ffffff", padding: "4px 12px", borderRadius: "20px", fontSize: "12px", color: "#5d4037", border: "1px solid #e8ddd4" }}>
+                          <span key={i} style={{ backgroundColor: "#ffffff", padding: "4px 12px", borderRadius: "20px", fontSize: "12px", color: "#372C27", border: "1px solid #e8ddd4" }}>
                             {p.name || p.email || "Participant"}{p.email && p.name ? ` (${p.email})` : ""}
                           </span>
                         ))}
                       </div>
-                    ) : <div style={{ fontSize: "14px", color: "#8d6e63" }}>No participants specified</div>}
+                    ) : <div style={{ fontSize: "14px", color: "#6B6B6B" }}>No participants specified</div>}
                   </div>
 
                   <div style={{ borderTop: "2px solid #e8ddd4", paddingTop: "18px" }}>
-                    <h4 style={{ margin: "0 0 16px 0", fontSize: "16px", color: "#5d4037", display: "flex", alignItems: "center", gap: "8px" }}>
+                    <h4 style={{ margin: "0 0 16px 0", fontSize: "16px", color: "#372C27", display: "flex", alignItems: "center", gap: "8px" }}>
                       <FaFileAlt size={13} /> Meeting Details
                     </h4>
                     <EditableField icon={<FaBullseye size={11} />} label="Purpose" value={showDetailsModal.purpose}
@@ -1956,7 +1956,7 @@ BIG Marketplace Team`;
                   <MeetingActionsTable meeting={showDetailsModal} categories={allCategories} readOnly={isInvestorView}
                     onSaveActions={(next) => saveMeetingActions(showDetailsModal.id, next)} />
                   <button onClick={() => { const id = showDetailsModal.id; setShowDetailsModal(null); navigate(`/raps-actions?meeting=${id}`); }}
-                    style={{ width: "100%", marginTop: "16px", padding: "10px", backgroundColor: "#7d5a50", color: "white",
+                    style={{ width: "100%", marginTop: "16px", padding: "10px", backgroundColor: "#6B6B6B", color: "white",
                       border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "14px", fontWeight: 500,
                       display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
                     <FaExternalLinkAlt size={12} /> Open in Integrated Actions (RAPS)
@@ -1984,7 +1984,7 @@ BIG Marketplace Team`;
                       </>
                     )}
                     <button onClick={() => { const id = showDetailsModal.id; setShowDetailsModal(null); navigate(withCompany(`/raps-overview?meeting=${id}`, effectiveUid, currentUser?.uid)); }}
-                      style={{ padding: "8px 16px", backgroundColor: "#e6d7c3", color: "#4a352f", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: 500, fontSize: "13px", display: "flex", alignItems: "center", gap: "6px" }}>
+                      style={{ padding: "8px 16px", backgroundColor: "#F2F0E6", color: "#372C27", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: 500, fontSize: "13px", display: "flex", alignItems: "center", gap: "6px" }}>
                       <FaClipboardList size={12} /> View Full Overview
                     </button>
                     <button onClick={() => setShowDetailsModal(null)} style={cancelBtn}>Close</button>
@@ -2021,7 +2021,7 @@ BIG Marketplace Team`;
                       <div key={cat.name} onClick={() => setFormData({ ...formData, category: cat.name })}
                         style={{ display: "flex", alignItems: "center", gap: "8px", padding: "7px 13px", cursor: "pointer", borderRadius: "20px",
                           backgroundColor: on ? cat.bg : "#f7f3f0", border: on ? `2px solid ${cat.color}` : "2px solid transparent",
-                          fontWeight: on ? 600 : 400, color: on ? cat.color : "#4a352f", fontSize: "13px" }}>
+                          fontWeight: on ? 600 : 400, color: on ? cat.color : "#372C27", fontSize: "13px" }}>
                         <span style={{ width: 14, height: 14, borderRadius: "4px", backgroundColor: cat.color }} />
                         {cat.name}
                       </div>
@@ -2035,11 +2035,11 @@ BIG Marketplace Team`;
                       <input type="color" value={newCategoryColor} onChange={(e) => setNewCategoryColor(e.target.value)}
                         style={{ width: "32px", height: "28px", border: "1px solid #e8ddd4", borderRadius: "4px", cursor: "pointer", padding: 0 }} />
                       <button onClick={handleAddCustomCategory} style={{ background: "none", border: "none", color: "#4CAF50", cursor: "pointer" }}><FaCheckCircle size={15} /></button>
-                      <button onClick={() => setShowAddCategory(false)} style={{ background: "none", border: "none", color: "#8d6e63", cursor: "pointer" }}><FaTimes size={14} /></button>
+                      <button onClick={() => setShowAddCategory(false)} style={{ background: "none", border: "none", color: "#6B6B6B", cursor: "pointer" }}><FaTimes size={14} /></button>
                     </div>
                   ) : (
                     <button onClick={() => setShowAddCategory(true)}
-                      style={{ display: "flex", alignItems: "center", gap: "6px", padding: "7px 13px", borderRadius: "20px", border: "2px dashed #d7ccc8", background: "none", color: "#7d5a50", cursor: "pointer", fontSize: "13px" }}>
+                      style={{ display: "flex", alignItems: "center", gap: "6px", padding: "7px 13px", borderRadius: "20px", border: "2px dashed #E4E4E4", background: "none", color: "#6B6B6B", cursor: "pointer", fontSize: "13px" }}>
                       <FaPlus size={10} /> Add your own
                     </button>
                   )}
@@ -2056,7 +2056,7 @@ BIG Marketplace Team`;
                       <div key={dept.name} onClick={() => toggleDepartment(dept.name)}
                         style={{ display: "flex", alignItems: "center", gap: "6px", padding: "6px 12px", borderRadius: "20px", cursor: "pointer", fontSize: "13px",
                           backgroundColor: on ? dept.bg : "#f7f3f0", border: on ? `2px solid ${dept.color}` : "2px solid transparent",
-                          fontWeight: on ? 600 : 400, color: on ? dept.color : "#4a352f" }}>
+                          fontWeight: on ? 600 : 400, color: on ? dept.color : "#372C27" }}>
                         <span style={{ width: 13, height: 13, borderRadius: "3px", backgroundColor: dept.color }} />
                         {dept.name}{on && <FaCheckCircle size={10} />}
                       </div>
@@ -2070,11 +2070,11 @@ BIG Marketplace Team`;
                       <input type="color" value={newDepartmentColor} onChange={(e) => setNewDepartmentColor(e.target.value)}
                         style={{ width: "32px", height: "28px", border: "1px solid #e8ddd4", borderRadius: "4px", cursor: "pointer", padding: 0 }} />
                       <button onClick={handleAddCustomDepartment} style={{ background: "none", border: "none", color: "#4CAF50", cursor: "pointer" }}><FaCheckCircle size={15} /></button>
-                      <button onClick={() => setShowAddDepartment(false)} style={{ background: "none", border: "none", color: "#8d6e63", cursor: "pointer" }}><FaTimes size={14} /></button>
+                      <button onClick={() => setShowAddDepartment(false)} style={{ background: "none", border: "none", color: "#6B6B6B", cursor: "pointer" }}><FaTimes size={14} /></button>
                     </div>
                   ) : (
                     <button onClick={() => setShowAddDepartment(true)}
-                      style={{ display: "flex", alignItems: "center", gap: "6px", padding: "6px 12px", borderRadius: "20px", border: "2px dashed #d7ccc8", background: "none", color: "#7d5a50", cursor: "pointer", fontSize: "13px" }}>
+                      style={{ display: "flex", alignItems: "center", gap: "6px", padding: "6px 12px", borderRadius: "20px", border: "2px dashed #E4E4E4", background: "none", color: "#6B6B6B", cursor: "pointer", fontSize: "13px" }}>
                       <FaPlus size={10} /> Add department
                     </button>
                   )}
@@ -2113,7 +2113,7 @@ BIG Marketplace Team`;
                   </div>
                 ))}
                 <button type="button" onClick={addParticipant}
-                  style={{ padding: "8px 16px", backgroundColor: "#e6d7c3", color: "#4a352f", border: "none", borderRadius: "4px", cursor: "pointer", fontSize: "13px", marginTop: "4px", display: "flex", alignItems: "center", gap: "6px" }}>
+                  style={{ padding: "8px 16px", backgroundColor: "#F2F0E6", color: "#372C27", border: "none", borderRadius: "4px", cursor: "pointer", fontSize: "13px", marginTop: "4px", display: "flex", alignItems: "center", gap: "6px" }}>
                   <FaPlus size={11} /> Add Participant
                 </button>
               </div>
@@ -2137,7 +2137,7 @@ BIG Marketplace Team`;
                   {REPEAT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
                 {formData.repeatType === "custom" && (
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "8px", fontSize: "13px", color: "#5d4037" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "8px", fontSize: "13px", color: "#372C27" }}>
                     <span>Every</span>
                     <input type="number" min="1" max="365" value={formData.customInterval}
                       onChange={(e) => setFormData({ ...formData, customInterval: e.target.value })}
@@ -2147,7 +2147,7 @@ BIG Marketplace Team`;
                     </select>
                   </div>
                 )}
-                <div style={{ fontSize: "11px", color: "#8d6e63", marginTop: "4px", fontStyle: "italic" }}>
+                <div style={{ fontSize: "11px", color: "#6B6B6B", marginTop: "4px", fontStyle: "italic" }}>
                   Recurring meetings are generated up to one year ahead (daily and weekday meetings: 3 months unless you set an end date).
                 </div>
               </div>
@@ -2192,7 +2192,7 @@ BIG Marketplace Team`;
                       <div key={cat.name} onClick={() => setEditFormData({ ...editFormData, category: cat.name })}
                         style={{ display: "flex", alignItems: "center", gap: "8px", padding: "7px 13px", cursor: "pointer", borderRadius: "20px", fontSize: "13px",
                           backgroundColor: on ? cat.bg : "#f7f3f0", border: on ? `2px solid ${cat.color}` : "2px solid transparent",
-                          fontWeight: on ? 600 : 400, color: on ? cat.color : "#4a352f" }}>
+                          fontWeight: on ? 600 : 400, color: on ? cat.color : "#372C27" }}>
                         <span style={{ width: 14, height: 14, borderRadius: "4px", backgroundColor: cat.color }} />
                         {cat.name}
                       </div>
@@ -2210,7 +2210,7 @@ BIG Marketplace Team`;
                       <div key={dept.name} onClick={() => toggleEditDepartment(dept.name)}
                         style={{ display: "flex", alignItems: "center", gap: "6px", padding: "6px 12px", borderRadius: "20px", cursor: "pointer", fontSize: "13px",
                           backgroundColor: on ? dept.bg : "#f7f3f0", border: on ? `2px solid ${dept.color}` : "2px solid transparent",
-                          fontWeight: on ? 600 : 400, color: on ? dept.color : "#4a352f" }}>
+                          fontWeight: on ? 600 : 400, color: on ? dept.color : "#372C27" }}>
                         <span style={{ width: 13, height: 13, borderRadius: "3px", backgroundColor: dept.color }} />
                         {dept.name}{on && <FaCheckCircle size={10} />}
                       </div>
@@ -2245,7 +2245,7 @@ BIG Marketplace Team`;
                   </div>
                 ))}
                 <button type="button" onClick={addEditParticipant}
-                  style={{ padding: "8px 16px", backgroundColor: "#e6d7c3", color: "#4a352f", border: "none", borderRadius: "4px", cursor: "pointer", fontSize: "13px", marginTop: "4px", display: "flex", alignItems: "center", gap: "6px" }}>
+                  style={{ padding: "8px 16px", backgroundColor: "#F2F0E6", color: "#372C27", border: "none", borderRadius: "4px", cursor: "pointer", fontSize: "13px", marginTop: "4px", display: "flex", alignItems: "center", gap: "6px" }}>
                   <FaPlus size={11} /> Add Participant
                 </button>
               </div>
@@ -2267,7 +2267,7 @@ BIG Marketplace Team`;
                   {REPEAT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
                 {editFormData.repeatType === "custom" && (
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "8px", fontSize: "13px", color: "#5d4037" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "8px", fontSize: "13px", color: "#372C27" }}>
                     <span>Every</span>
                     <input type="number" min="1" max="365" value={editFormData.customInterval}
                       onChange={(e) => setEditFormData({ ...editFormData, customInterval: e.target.value })}
@@ -2292,8 +2292,8 @@ BIG Marketplace Team`;
         <div style={{ ...overlay, zIndex: 1100 }} onClick={() => setShowDeleteConfirm(null)}>
           <div onClick={(e) => e.stopPropagation()} style={{ backgroundColor: "white", borderRadius: "12px", width: "90%", maxWidth: "420px", padding: "24px", textAlign: "center" }}>
             <FaExclamationTriangle size={26} color="#f44336" />
-            <div style={{ fontSize: "18px", fontWeight: 600, color: "#5d4037", margin: "12px 0" }}>Delete Meeting</div>
-            <div style={{ fontSize: "14px", color: "#4a352f", marginBottom: "20px" }}>
+            <div style={{ fontSize: "18px", fontWeight: 600, color: "#372C27", margin: "12px 0" }}>Delete Meeting</div>
+            <div style={{ fontSize: "14px", color: "#372C27", marginBottom: "20px" }}>
               Are you sure you want to delete this meeting? This action cannot be undone.
             </div>
             <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
@@ -2322,14 +2322,14 @@ BIG Marketplace Team`;
                   You already have {conflictingMeetingData?.length || 0} meeting{conflictingMeetingData?.length > 1 ? "s" : ""} scheduled at this time.
                 </p>
               </div>
-              <p style={{ fontWeight: 600, color: "#5d4037", marginBottom: "8px" }}>Existing:</p>
+              <p style={{ fontWeight: 600, color: "#372C27", marginBottom: "8px" }}>Existing:</p>
               {conflictingMeetingData?.map((m, i) => (
                 <div key={i} style={{ padding: "12px", backgroundColor: "#f5f5f5", borderRadius: "6px", borderLeft: `4px solid ${m.categoryColor || "#757575"}`, marginBottom: "8px" }}>
                   <div><strong>{m.title}</strong></div>
                   <div style={{ fontSize: "13px", color: "#6d5a4f" }}>{m.category || m.department} • {m.instances?.[0]?.time || "TBD"}</div>
                 </div>
               ))}
-              <p style={{ fontWeight: 600, color: "#5d4037", margin: "16px 0 8px" }}>New:</p>
+              <p style={{ fontWeight: 600, color: "#372C27", margin: "16px 0 8px" }}>New:</p>
               <div style={{ padding: "12px", backgroundColor: "#f5f5f5", borderRadius: "6px", borderLeft: `4px solid ${pendingMeetingData?.categoryColor || "#757575"}` }}>
                 <div><strong>{pendingMeetingData?.title}</strong></div>
                 <div style={{ fontSize: "13px", color: "#6d5a4f" }}>{pendingMeetingData?.category} • {pendingMeetingData?.time}</div>
@@ -2340,7 +2340,7 @@ BIG Marketplace Team`;
                   Yes, Double-Book
                 </button>
                 <button onClick={() => { setShowDoubleBookingWarning(false); setConflictingMeetingData(null); setPendingMeetingData(null); setLoading(false); }}
-                  style={{ flex: 1, padding: "12px", backgroundColor: "#e6d7c3", color: "#4a352f", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: 500 }}>
+                  style={{ flex: 1, padding: "12px", backgroundColor: "#F2F0E6", color: "#372C27", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: 500 }}>
                   No, Cancel
                 </button>
               </div>
@@ -2352,8 +2352,8 @@ BIG Marketplace Team`;
       {loading && (
         <div style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9999, backdropFilter: "blur(4px)" }}>
           <div style={{ backgroundColor: "white", padding: "32px 40px", borderRadius: "12px", boxShadow: "0 4px 20px rgba(0,0,0,0.15)", textAlign: "center" }}>
-            <div style={{ width: "48px", height: "48px", border: "4px solid #f0e6d9", borderTop: "4px solid #7d5a50", borderRadius: "50%", animation: "spin 1s linear infinite", margin: "0 auto 16px" }} />
-            <p style={{ color: "#4a352f", fontSize: "16px", fontWeight: 500, margin: 0 }}>{loadingMessage}</p>
+            <div style={{ width: "48px", height: "48px", border: "4px solid #F2F0E6", borderTop: "4px solid #6B6B6B", borderRadius: "50%", animation: "spin 1s linear infinite", margin: "0 auto 16px" }} />
+            <p style={{ color: "#372C27", fontSize: "16px", fontWeight: 500, margin: 0 }}>{loadingMessage}</p>
           </div>
         </div>
       )}

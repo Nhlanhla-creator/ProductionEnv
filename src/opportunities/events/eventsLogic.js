@@ -50,11 +50,11 @@ export const dateRange = (o) => {
 /** Every date an event has, kept apart (event, registration, speaker, exhibitor, early bird). */
 export function eventDates(o) {
   return [
-    ["Event", dateRange(o)],
-    o.closing_datetime && [regClosed(o) ? "Registration closed" : "Registration closes", fmtDate(o.closing_datetime, false)],
-    o.speaker_deadline && ["Speaker applications close", fmtDate(o.speaker_deadline, false)],
-    o.exhibitor_deadline && ["Exhibitor bookings close", fmtDate(o.exhibitor_deadline, false)],
-    o.early_bird_ends && ["Early-bird price ends", fmtDate(o.early_bird_ends, false)],
+    ["Event", dateRange(o), o.event_start],
+    o.closing_datetime && [regClosed(o) ? "Registration closed" : "Registration closes", fmtDate(o.closing_datetime, false), o.closing_datetime],
+    o.speaker_deadline && ["Speaker applications close", fmtDate(o.speaker_deadline, false), o.speaker_deadline],
+    o.exhibitor_deadline && ["Exhibitor bookings close", fmtDate(o.exhibitor_deadline, false), o.exhibitor_deadline],
+    o.early_bird_ends && ["Early-bird price ends", fmtDate(o.early_bird_ends, false), o.early_bird_ends],
   ].filter(Boolean);
 }
 

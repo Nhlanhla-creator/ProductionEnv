@@ -1,9 +1,8 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import { DashboardHeader } from "./dashboard-header"
-import { ApplicationTracker } from "./application-tracker"
 import { LegitimacyScoreCard } from "./legitimacy-score-card"
 import { FundabilityScoreCard } from "./fundability-score-card"
 import { ComplianceScoreCard } from "./compliance-score"
@@ -11,6 +10,9 @@ import { BigScoreCard } from "./big-score"
 import { GovernanceLeadershipScoreCard } from "./governance-leadership-score-card"
 import { OperationalStrengthScoreCard } from "./Operationalstrength"
 import { CustomerReviewsCard } from "./customer-reviews-card"
+import BigScoreView from "./BigScoreView"
+import { buildComplianceAssessment } from "./compliance-score"
+import { calculateOriginalBIG, universalGate } from "./big-score-methodology"
 import { doc, getDoc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
 import { resolveProfileContext } from "../../utils/profile-context";
@@ -45,7 +47,21 @@ const sendMessageToChatGPT = async (message) => {
   }
 };
 
-export const SummaryReportCard = ({ userId: propUserId, styles = {} }) => {
+
+/* Where a priority gets done (brief section 11): the improvement plan points, the modules do the work. */
+const DESTINATIONS = [
+  { test: /b-?bbee|cipc|registration|tax|sars|vat|coida|certificate|document|upload|share register|bank (letter|confirmation)|proof of address|\bids?\b/i, to: "/my-documents", label: "My Documents" },
+  { test: /website|digital|online|social|marketing|brand/i, to: "/growth/marketing-studio", label: "Marketing Studio" },
+  { test: /financial|management accounts|statements|budget|cash ?flow|credit/i, to: "/mos?module=finance", label: "Growth Suite: Finance" },
+  { test: /safety|risk|operational|operations|controls|process|delivery|supplier continuity/i, to: "/mos?module=safety", label: "Growth Suite: Operations and safety" },
+  { test: /governance|board|polic|compliance framework|oversight/i, to: "/mos?module=legal", label: "Growth Suite: Governance" },
+  { test: /leadership|advisor|mentor|director experience|capability/i, to: "/requests/advisors", label: "Advisors and board members" },
+  { test: /review|reference|testimonial|reputation/i, to: "/dashboard#reviews", label: "Customer reputation" },
+  { test: /profile|section/i, to: "/profile", label: "My Profile" },
+]
+const destinationFor = (text = "") => DESTINATIONS.find((d) => d.test.test(text)) || { to: "/growth/improve-big-score", label: "Improve My BIG Score" }
+
+export const SummaryReportCard = ({ userId: propUserId, styles = {}, viewOnly = false }) => {
   const [userId, setUserId] = useState(propUserId || null);
   const [reportData, setReportData] = useState(null);
   const [error, setError] = useState(null);
@@ -840,15 +856,15 @@ Keep it concise, professional, and actionable.
       summary
         .replace(
           /### (.*?)$/gm,
-          '<h3 style="color: #5D4037; font-size: 1.3rem; font-weight: 600; margin: 25px 0 15px 0; padding-bottom: 10px; border-bottom: 2px solid #8D6E63;">$1</h3>'
+          '<h3 style="color: #372C27; font-size: 1.3rem; font-weight: 600; margin: 25px 0 15px 0; padding-bottom: 10px; border-bottom: 2px solid #6B6B6B;">$1</h3>'
         )
         .replace(
           /\*\*(.*?)\*\*/g,
-          '<strong style="color: #5D4037; font-weight: 600;">$1</strong>'
+          '<strong style="color: #372C27; font-weight: 600;">$1</strong>'
         )
         .replace(
           /^- (.*?)$/gm,
-          '<div style="margin: 10px 0; padding-left: 20px; position: relative; line-height: 1.6;"><span style="position: absolute; left: 0; color: #5D4037; font-weight: bold;">•</span>$1</div>'
+          '<div style="margin: 10px 0; padding-left: 20px; position: relative; line-height: 1.6;"><span style="position: absolute; left: 0; color: #372C27; font-weight: bold;">•</span>$1</div>'
         )
         .replace(/\n/g, "<br>");
 
@@ -861,13 +877,13 @@ Keep it concise, professional, and actionable.
         <style>
           body { font-family: 'Segoe UI', sans-serif; background: #f8f9fa; padding: 20px; color: #333; }
           .container { max-width: 800px; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); overflow: hidden; }
-          .header { background: linear-gradient(135deg, #5D4037 0%, #3E2723 100%); color: white; padding: 40px 30px; text-align: center; }
+          .header { background: linear-gradient(135deg, #372C27 0%, #1C1C1C 100%); color: white; padding: 40px 30px; text-align: center; }
           .report-title { font-size: 2.2rem; font-weight: 700; margin-bottom: 8px; }
           .report-date { font-size: 1rem; opacity: 0.9; }
           .content { padding: 40px 30px; }
           .scores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 40px; }
           .score-card { text-align: center; padding: 20px; background: #f8f9fa; border-radius: 12px; border: 1px solid #e9ecef; }
-          .score-value { font-size: 2rem; font-weight: 700; color: #5D4037; margin-bottom: 5px; }
+          .score-value { font-size: 2rem; font-weight: 700; color: #372C27; margin-bottom: 5px; }
           .score-label { font-size: 0.9rem; color: #6c757d; font-weight: 500; }
           .improvement-content { background: #f8f9fa; border-radius: 12px; padding: 30px; border: 1px solid #e9ecef; line-height: 1.7; }
           .status-badge { display: inline-block; padding: 8px 16px; background: rgba(255,152,0,0.1); color: #ff9800; border-radius: 20px; border: 1px solid rgba(255,152,0,0.3); font-weight: 600; font-size: 0.9rem; }
@@ -890,7 +906,7 @@ Keep it concise, professional, and actionable.
 <div class="score-card"><div class="score-value">${reportData.fundabilityScore ?? 0}</div><div class="score-label">Capital Appeal</div></div>
             </div>
             <div style="text-align:center;margin-bottom:30px;"><span class="status-badge">Status: ${reportData.fundabilityStatus}</span></div>
-            <h2 style="font-size:1.8rem;color:#3E2723;margin-bottom:20px;font-weight:600;">Key Improvement Areas</h2>
+            <h2 style="font-size:1.8rem;color:#1C1C1C;margin-bottom:20px;font-weight:600;">Key Improvement Areas</h2>
             <div class="improvement-content">
               ${improvementSummary ? formatImprovementSummary(improvementSummary) : "<p>No recommendations available.</p>"}
             </div>
@@ -927,133 +943,98 @@ Keep it concise, professional, and actionable.
     }
   };
 
+  /* BIG Intelligence (brief of 14 Dec 2026): a light, readable panel. Priorities are shown in full, each with
+     a "Go" link to where the work is done. The AI text itself is unchanged; summaries are written by the
+     summary function and saved, so the panel shows the last saved one when a new one can't be made. */
+  const panel = { background: "#FFFFFF", border: "1px solid #E4E4E4", borderRadius: 16, padding: 22, color: "#1C1C1C", fontFamily: "Inter, system-ui, sans-serif", minWidth: 0 };
+  const header = (
+    <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
+      <span aria-hidden="true" style={{ width: 38, height: 38, borderRadius: 10, display: "grid", placeItems: "center", background: "#E3F1F4", color: "#2F7A8C", flexShrink: 0 }}>
+        <TrendingUp size={19} />
+      </span>
+      <div style={{ minWidth: 0 }}>
+        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#1C1C1C" }}>BIG Intelligence</h2>
+        <p style={{ margin: 0, fontSize: 12.5, color: "#6B6B6B" }}>Your personalised credibility analysis{reportData?.generatedDate ? ` · ${reportData.generatedDate}` : ""}</p>
+      </div>
+    </div>
+  );
+
   if (loading && !reportData) {
     return (
-      <div style={{ padding: 20, color: "#5D4037" }}>
-        {isGeneratingNew
-          ? "Generating new summary evaluation..."
-          : "Loading summary report..."}
-      </div>
-    );
-  }
-
-  if (error && !reportData) {
-    return (
-      <div style={{ padding: 20, color: "red" }}>
-        Error: {error}
-        <button onClick={retrySummaryGeneration} disabled={isGeneratingNew} style={{ marginLeft: 12 }}>
-          {isGeneratingNew ? "Retrying…" : "Retry summary"}
-        </button>
-      </div>
+      <section style={panel}>
+        {header}
+        <div style={{ display: "grid", gap: 10 }}>
+          {[0, 1, 2].map((k) => <div key={k} style={{ height: 54, borderRadius: 12, background: "#F6F5F2" }} />)}
+          <span style={{ fontSize: 13, color: "#6B6B6B" }}>{isGeneratingNew ? "BIG is reading your latest evidence…" : "Loading your analysis…"}</span>
+        </div>
+      </section>
     );
   }
 
   if (!reportData) {
     return (
-      <div style={{ padding: 20, color: "#5D4037" }}>
-        No report data available. Please complete your business profile to generate a summary.
-      </div>
+      <section style={panel}>
+        {header}
+        <p style={{ margin: "0 0 12px", fontSize: 14, color: "#372C27" }}>
+          {error ? "Your analysis couldn't be prepared just now." : "Your analysis appears once your profile and documents are in."}
+        </p>
+        {error && (
+          <button onClick={retrySummaryGeneration} disabled={isGeneratingNew}
+            style={{ minHeight: 40, padding: "0 14px", borderRadius: 10, border: "1px solid #E4E4E4", background: "#fff", color: "#372C27", fontWeight: 600, cursor: "pointer" }}>
+            {isGeneratingNew ? "Trying again…" : "Try again"}
+          </button>
+        )}
+      </section>
     );
   }
 
   return (
     <>
-      <div
-        className="summary-report-card"
-        style={{
-          background: "linear-gradient(135deg, #3E2723 0%, #5D4037 50%, #4E342E 100%)",
-          borderRadius: "16px",
-          padding: "24px",
-          boxShadow: "0 8px 32px rgba(62, 39, 35, 0.3)",
-          border: "1px solid #6D4C41",
-          position: "relative",
-          overflow: "hidden",
-          transition: "all 0.3s ease",
-          cursor: "pointer",
-          minHeight: "280px",
-          color: "white",
-          ...styles,
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.transform = "translateY(-4px)";
-          e.currentTarget.style.boxShadow = "0 12px 40px rgba(62, 39, 35, 0.4)";
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.transform = "translateY(0)";
-          e.currentTarget.style.boxShadow = "0 8px 32px rgba(62, 39, 35, 0.3)";
-        }}
-      >
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "4px", background: "linear-gradient(90deg, #8D6E63, #A1887F, #BCAAA4)" }} />
+      <section className="summary-report-card" style={{ ...panel, ...styles }}>
+        {header}
 
         {error && (
-          <div role="status" style={{ margin: "14px 0", padding: "10px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.12)", color: "#EFEBE9", fontSize: "0.85rem", display: "flex", alignItems: "center", gap: 12 }}>
-            <span>Could not generate a new summary. Showing the last saved version. {error}</span>
-            <button onClick={retrySummaryGeneration} disabled={isGeneratingNew}>
-              {isGeneratingNew ? "Retrying…" : "Retry"}
+          <div role="status" style={{ margin: "0 0 12px", padding: "8px 12px", borderRadius: 10, background: "#FFF1DC", color: "#372C27", fontSize: 13, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <span style={{ flex: 1, minWidth: 180 }}>Showing your last saved analysis. A new one couldn't be made just now.</span>
+            <button onClick={retrySummaryGeneration} disabled={isGeneratingNew} style={{ minHeight: 32, padding: "0 10px", borderRadius: 8, border: "1px solid #E4E4E4", background: "#fff", cursor: "pointer", fontWeight: 600 }}>
+              {isGeneratingNew ? "Trying…" : "Try again"}
             </button>
           </div>
         )}
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <div style={{ padding: "12px", backgroundColor: "rgba(255,255,255,0.15)", borderRadius: "12px" }}>
-              <FileText size={24} color="#D7CCC8" />
-            </div>
-            <div>
-              <h3 style={{ color: "#EFEBE9", fontSize: "1.3rem", fontWeight: "700", margin: "0 0 4px 0" }}>
-                BIG Score Summary Analysis
-              </h3>
-              <p style={{ color: "#BCAAA4", fontSize: "0.85rem", margin: 0, opacity: 0.9 }}>
-                {reportData.generatedDate}
-              </p>
-            </div>
-          </div>
-        </div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#372C27", marginBottom: 8 }}>Your top three priorities</div>
+        {prioritiesLoading ? (
+          <div style={{ fontSize: 13, color: "#6B6B6B", padding: "12px 0" }}>Working out your priorities…</div>
+        ) : (
+          <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
+            {topPriorities.slice(0, 3).map((priority, index) => {
+              const dest = destinationFor(`${priority.title} ${priority.description}`);
+              return (
+                <li key={index} style={{ display: "grid", gridTemplateColumns: "30px minmax(0,1fr) auto", gap: 10, alignItems: "start", padding: "12px", borderRadius: 12, border: "1px solid #E4E4E4" }}>
+                  <span aria-hidden="true" style={{ width: 26, height: 26, borderRadius: 999, display: "grid", placeItems: "center", background: "#1C1C1C", color: "#fff", fontSize: 13, fontWeight: 700 }}>{index + 1}</span>
+                  <span style={{ minWidth: 0 }}>
+                    <span style={{ display: "block", fontWeight: 700, fontSize: 14, color: "#1C1C1C" }}>{priority.title}</span>
+                    <span style={{ display: "block", fontSize: 13, color: "#372C27", lineHeight: 1.45, marginTop: 2 }}>{priority.description}</span>
+                    {dest && <span style={{ display: "block", fontSize: 12, color: "#6B6B6B", marginTop: 4 }}>Done in {dest.label}</span>}
+                  </span>
+                  {dest && !viewOnly && (
+                    <button onClick={() => { window.location.href = dest.to; }}
+                      style={{ minHeight: 34, padding: "0 12px", borderRadius: 8, border: "1px solid #754A2D", background: "#fff", color: "#754A2D", fontWeight: 600, fontSize: 13, cursor: "pointer", whiteSpace: "nowrap" }}>
+                      Go
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        )}
 
-        <div style={{ marginBottom: "20px" }}>
-          <h4 style={{ fontSize: "0.9rem", fontWeight: "600", color: "#EFEBE9", margin: "0 0 16px 0", textTransform: "uppercase", letterSpacing: "0.5px", display: "flex", alignItems: "center", gap: "8px" }}>
-            <span style={{ padding: "4px", backgroundColor: "rgba(255,255,255,0.15)", borderRadius: "6px" }}>🎯</span>
-            Top 3 Priorities
-          </h4>
-
-          {prioritiesLoading ? (
-            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "20px", color: "#BCAAA4" }}>
-              <div style={{ width: "16px", height: "16px", border: "2px solid rgba(255,255,255,0.3)", borderTop: "2px solid #EFEBE9", borderRadius: "50%", animation: "spin 1s linear infinite", marginRight: "8px" }} />
-              Analyzing priorities...
-            </div>
-          ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px" }}>
-              {topPriorities.map((priority, index) => (
-                <div
-                  key={index}
-                  className="priority-card"
-                  style={{ position: "relative", backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "12px", padding: "14px 12px", minHeight: "90px", display: "flex", flexDirection: "column", justifyContent: "center" }}
-                >
-                  <h4 style={{ color: "#EFEBE9", fontSize: "0.8rem", fontWeight: "700", marginBottom: "4px" }}>
-                    {priority.title}
-                  </h4>
-                  <p style={{ fontSize: "0.7rem", color: "#D7CCC8", lineHeight: "1.3", margin: 0, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {priority.description}
-                  </p>
-                  <div className="tooltip-content">
-                    <strong>{priority.title}</strong><br />{priority.description}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <button
-          onClick={() => setShowReportModal(true)}
-          style={{ width: "100%", background: "linear-gradient(135deg, #8D6E63, #A1887F)", border: "none", color: "white", fontSize: "1rem", fontWeight: "600", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", padding: "12px 24px", borderRadius: "12px", transition: "all 0.3s ease", boxShadow: "0 4px 16px rgba(141,110,99,0.3)", textTransform: "uppercase", letterSpacing: "0.5px" }}
-          onMouseOver={(e) => { e.target.style.transform = "translateY(-2px)"; e.target.style.boxShadow = "0 6px 24px rgba(141,110,99,0.4)"; }}
-          onMouseOut={(e) => { e.target.style.transform = "translateY(0)"; e.target.style.boxShadow = "0 4px 16px rgba(141,110,99,0.3)"; }}
-        >
-          <FileText size={18} />
-          View Full Summary
+        <button onClick={() => setShowReportModal(true)}
+          style={{ marginTop: 14, width: "100%", minHeight: 44, borderRadius: 10, border: "1px solid #E4E4E4", background: "#F6F5F2", color: "#1C1C1C", fontWeight: 700, fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+          <FileText size={16} /> Read the full analysis
         </button>
-      </div>
+        <p style={{ margin: "10px 0 0", fontSize: 11.5, color: "#6B6B6B" }}>Written by BIG's AI from your saved assessments. Check it against your documents before relying on it.</p>
+      </section>
 
       {showReportModal && reportData && (
         <div
@@ -1066,7 +1047,7 @@ Keep it concise, professional, and actionable.
             style={{ backgroundColor: "#ffffff", borderRadius: "20px", maxWidth: "900px", width: "100%", maxHeight: "90vh", display: "flex", flexDirection: "column", boxShadow: "0 25px 60px rgba(0,0,0,0.4)", position: "relative", overflow: "hidden" }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ background: "linear-gradient(135deg, #5D4037 0%, #3E2723 100%)", color: "white", padding: "32px", position: "relative" }}>
+            <div style={{ background: "linear-gradient(135deg, #372C27 0%, #1C1C1C 100%)", color: "white", padding: "32px", position: "relative" }}>
               <button
                 onClick={() => setShowReportModal(false)}
                 style={{ position: "absolute", top: "20px", right: "20px", background: "rgba(255,255,255,0.2)", border: "none", borderRadius: "50%", width: "40px", height: "40px", display: "flex", alignItems: "center", justifyContent: "center", color: "white", cursor: "pointer", fontSize: "20px" }}
@@ -1085,10 +1066,10 @@ Keep it concise, professional, and actionable.
             <div style={{ padding: "40px", overflowY: "auto", flex: 1 }}>
               <div style={{ backgroundColor: "white", borderRadius: "16px", padding: "32px", border: "1px solid #dee2e6", boxShadow: "0 4px 16px rgba(0,0,0,0.05)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "24px" }}>
-                  <div style={{ padding: "12px", backgroundColor: "#5D4037", borderRadius: "12px" }}>
+                  <div style={{ padding: "12px", backgroundColor: "#372C27", borderRadius: "12px" }}>
                     <TrendingUp size={24} color="white" />
                   </div>
-                  <h3 style={{ fontSize: "1.5rem", color: "#3E2723", margin: 0, fontWeight: "600" }}>Key Improvement Areas</h3>
+                  <h3 style={{ fontSize: "1.5rem", color: "#1C1C1C", margin: 0, fontWeight: "600" }}>Key Improvement Areas</h3>
                 </div>
 
                 {improvementSummary ? (
@@ -1096,15 +1077,15 @@ Keep it concise, professional, and actionable.
                     style={{ backgroundColor: "#f8f9fa", borderRadius: "12px", padding: "24px", border: "1px solid #e9ecef", fontSize: "0.95rem", lineHeight: "1.7", color: "#333" }}
                     dangerouslySetInnerHTML={{
                       __html: improvementSummary
-                        .replace(/### (.*?)$/gm, '<h4 style="color:#5D4037;font-size:1.1rem;font-weight:600;margin:20px 0 12px 0;padding-bottom:8px;border-bottom:2px solid #8D6E63;">$1</h4>')
-                        .replace(/\*\*(.*?)\*\*/g, '<strong style="color:#5D4037;font-weight:600;">$1</strong>')
-                        .replace(/^- (.*?)$/gm, '<div style="margin:8px 0;padding-left:16px;position:relative;"><span style="position:absolute;left:0;color:#5D4037;font-weight:bold;">•</span>$1</div>')
+                        .replace(/### (.*?)$/gm, '<h4 style="color:#372C27;font-size:1.1rem;font-weight:600;margin:20px 0 12px 0;padding-bottom:8px;border-bottom:2px solid #6B6B6B;">$1</h4>')
+                        .replace(/\*\*(.*?)\*\*/g, '<strong style="color:#372C27;font-weight:600;">$1</strong>')
+                        .replace(/^- (.*?)$/gm, '<div style="margin:8px 0;padding-left:16px;position:relative;"><span style="position:absolute;left:0;color:#372C27;font-weight:bold;">•</span>$1</div>')
                         .replace(/\n/g, "<br>"),
                     }}
                   />
                 ) : (
                   <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "40px", color: "#6c757d" }}>
-                    <div style={{ width: "20px", height: "20px", border: "2px solid #5D4037", borderTop: "2px solid transparent", borderRadius: "50%", animation: "spin 1s linear infinite", marginRight: "12px" }} />
+                    <div style={{ width: "20px", height: "20px", border: "2px solid #372C27", borderTop: "2px solid transparent", borderRadius: "50%", animation: "spin 1s linear infinite", marginRight: "12px" }} />
                     Generating improvement recommendations...
                   </div>
                 )}
@@ -1113,7 +1094,7 @@ Keep it concise, professional, and actionable.
               <div style={{ textAlign: "center", marginTop: "32px" }}>
                 <button
                   onClick={handleDownloadReport}
-                  style={{ background: "linear-gradient(135deg, #5D4037, #3E2723)", color: "white", border: "none", borderRadius: "12px", padding: "16px 32px", fontSize: "1rem", fontWeight: "600", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "12px", boxShadow: "0 4px 16px rgba(93,64,55,0.3)", textTransform: "uppercase", letterSpacing: "0.5px" }}
+                  style={{ background: "linear-gradient(135deg, #372C27, #1C1C1C)", color: "white", border: "none", borderRadius: "12px", padding: "16px 32px", fontSize: "1rem", fontWeight: "600", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "12px", boxShadow: "0 4px 16px rgba(55, 44, 39,0.3)", textTransform: "uppercase", letterSpacing: "0.5px" }}
                 >
                   <Download size={20} />
                   Download Full Report
@@ -1144,6 +1125,12 @@ export function Dashboard() {
   const [leadershipScore, setLeadershipScore] = useState(null)
   const [operationalScore, setOperationalScore] = useState(null)
   const [fundabilityScore, setFundabilityScore] = useState(null)
+  const [bigScoreValue, setBigScoreValue] = useState(null)
+  const [savedBig, setSavedBig] = useState(null)
+  const [scoreHistory, setScoreHistory] = useState([])
+  const [pillarSignal, setPillarSignal] = useState({ key: null, n: 0 })
+  const setOpenPillar = (key) => setPillarSignal((p) => ({ key, n: p.n + 1 }))
+  const signalFor = (key) => (pillarSignal.key === key ? pillarSignal.n : 0)
 
 const [companyOwnerId, setCompanyOwnerId] = useState(null);
 const [isCompanyMember, setIsCompanyMember] = useState(false);
@@ -1184,6 +1171,28 @@ const [userRole, setUserRole] = useState(null);
     ? viewingSMEId
     : effectiveUserId;
 
+
+  /* BIG Score page (14 Dec 2026): the compliance rubric and the v3.0 methodology, read here so the page can show
+     completeness, verification and the methodology's status apart from the score itself. */
+  const assessment = useMemo(() => {
+    if (!profileData?.formData) return null
+    try { return buildComplianceAssessment(profileData.formData) } catch (e) { console.error("Compliance assessment failed:", e); return null }
+  }, [profileData])
+  const gate = useMemo(() => (assessment ? universalGate(assessment.documents || []) : null), [assessment])
+  const method = useMemo(() => {
+    const scores = { compliance: complianceScore, legitimacy: legitimacyScore, governanceLeadership: leadershipScore, operational: operationalScore, capitalAppeal: fundabilityScore }
+    if (!profileData?.formData || Object.values(scores).some((v) => !Number.isFinite(v))) return null
+    return calculateOriginalBIG({ profileData: profileData.formData, scores, complianceItems: assessment?.documents || [] })
+  }, [profileData, assessment, complianceScore, legitimacyScore, leadershipScore, operationalScore, fundabilityScore])
+
+  useEffect(() => {
+    if (!targetUserId) return undefined
+    return onSnapshot(doc(db, "bigEvaluations", targetUserId), (snap) => {
+      const data = snap.exists() ? snap.data() : {}
+      setScoreHistory(Array.isArray(data.scoreHistory) ? data.scoreHistory : [])
+      if (Number.isFinite(data?.scores?.bigScore)) setSavedBig(data.scores.bigScore)
+    }, (err) => console.warn("BIG Score history could not be read:", err?.code || err))
+  }, [targetUserId])
   const user = auth.currentUser;
   const userName = user ? user.email : "User"
 
@@ -1214,12 +1223,12 @@ const [userRole, setUserRole] = useState(null);
   ]
 
   const styles = {
-    primaryBrown: "#5D4037",
-    lightBrown: "#8D6E63",
-    darkBrown: "#3E2723",
-    accentBrown: "#A67C52",
-    paleBrown: "#D7CCC8",
-    backgroundBrown: "#EFEBE9",
+    primaryBrown: "#372C27",
+    lightBrown: "#6B6B6B",
+    darkBrown: "#1C1C1C",
+    accentBrown: "#9E6E3C",
+    paleBrown: "#E4E4E4",
+    backgroundBrown: "#F6F5F2",
   }
 
   useEffect(() => {
@@ -1325,7 +1334,7 @@ useEffect(() => {
   }
 
   return (
-    <div className="dashboard-container bg-[#EFEBE9]">
+    <div className="dashboard-container bg-[#F6F5F2]">
    
 
       {showDashboardPopup && (
@@ -1395,8 +1404,8 @@ useEffect(() => {
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '16px',
-              backgroundColor: '#3E2723',
-              color: '#EFEBE9',
+              backgroundColor: '#1C1C1C',
+              color: '#F6F5F2',
               borderRadius: '12px',
               padding: '14px 20px',
               marginTop: '24px',
@@ -1404,7 +1413,7 @@ useEffect(() => {
               boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <TrendingUp size={18} color="#D7CCC8" />
+                <TrendingUp size={18} color="#E4E4E4" />
                 <span style={{ fontSize: '0.95rem' }}>
                   Viewing BIG Score for <strong>{viewingSMEName}</strong>
                 </span>
@@ -1414,7 +1423,7 @@ useEffect(() => {
                 style={{
                   display: 'flex', alignItems: 'center', gap: '6px',
                   background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.25)',
-                  color: '#EFEBE9', borderRadius: '8px', padding: '8px 14px',
+                  color: '#F6F5F2', borderRadius: '8px', padding: '8px 14px',
                   fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer',
                 }}
               >
@@ -1425,7 +1434,7 @@ useEffect(() => {
 
    {!isBigScoreOnlyView && isCompanyMember && (
   <div style={{
-    backgroundColor: userRole === 'viewer' ? '#fef3c7' : '#e0f2fe',
+    backgroundColor: userRole === 'viewer' ? '#FFF1DC' : '#e0f2fe',
     border: `2px solid ${userRole === 'viewer' ? '#f59e0b' : '#0369a1'}`,
     borderRadius: '12px',
     padding: '16px 24px',
@@ -1471,7 +1480,7 @@ useEffect(() => {
               borderRadius: '12px',
               overflow: 'hidden',
               boxShadow: '0 4px 16px rgba(0, 0, 0, 0.1)',
-              border: '1px solid #e8ddd6'
+              border: '1px solid #E4E4E4'
             }}>
               <button
                 onClick={() => setActiveTab("bigscore")}
@@ -1485,11 +1494,11 @@ useEffect(() => {
                   fontWeight: '600',
                   fontSize: '1rem',
                   transition: 'all 0.3s ease',
-                  borderRight: '1px solid #e8ddd6'
+                  borderRight: '1px solid #E4E4E4'
                 }}
                 onMouseEnter={(e) => {
                   if (activeTab !== "bigscore") {
-                    e.target.style.background = '#f5f2f0';
+                    e.target.style.background = '#F6F5F2';
                   }
                 }}
                 onMouseLeave={(e) => {
@@ -1515,7 +1524,7 @@ useEffect(() => {
                 }}
                 onMouseEnter={(e) => {
                   if (activeTab !== "tools") {
-                    e.target.style.background = '#f5f2f0';
+                    e.target.style.background = '#F6F5F2';
                   }
                 }}
                 onMouseLeave={(e) => {
@@ -1532,75 +1541,58 @@ useEffect(() => {
 
           {activeTab === "bigscore" ? (
             <>
-              <section className="tracker-section" style={{ marginBottom: '20px' }}>
-               <ApplicationTracker styles={styles} userId={targetUserId} />
+              <BigScoreView
+                companyName={profileData?.formData?.entityOverview?.tradingName || profileData?.formData?.entityOverview?.registeredName || ""}
+                bigScore={Number.isFinite(bigScoreValue) ? bigScoreValue : savedBig}
+                scores={{ compliance: complianceScore, legitimacy: legitimacyScore, leadership: leadershipScore, operational: operationalScore, fundability: fundabilityScore }}
+                method={method}
+                assessment={assessment}
+                history={scoreHistory}
+                intelligence={<SummaryReportCard userId={targetUserId} viewOnly={isBigScoreOnlyView || isInvestorView} />}
+                onOpenPillar={setOpenPillar}
+                onOpenReviews={() => setOpenPillar("reviews")}
+                onOpenMethod={() => setOpenPillar("big")}
+                navigateTo={(to) => navigate(to)}
+                readOnly={isBigScoreOnlyView || isInvestorView}
+              />
 
-              </section>
-
-              <section className="big-score-reviews-row" style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr 1.5fr',
-                gap: '20px',
-                marginBottom: '20px'
-              }}>
-                <BigScoreCard
-                  styles={styles}
-                  profileData={profileData}
-                  complianceScore={complianceScore}
-                  legitimacyScore={legitimacyScore}
-                  leadershipScore={leadershipScore}
-                  operationalScore={operationalScore}
-                  fundabilityScore={fundabilityScore}
-                  onScoreUpdate={score => console.log("Updated BIG Score:", score)}
-                  setActiveTab={setActiveTab}
-                />
-
-                <CustomerReviewsCard styles={styles} />
-
-                <SummaryReportCard styles={styles} userId={targetUserId} />
-              </section>
-
-              <section className="individual-scores-row" style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(5, 1fr)',
-                gap: '20px',
-                marginBottom: '20px'
-              }}>
-                <ComplianceScoreCard
-  styles={styles}
-  profileData={profileData?.formData}
-  onScoreUpdate={setComplianceScore}
-  userId={targetUserId}
-/>
-
-<LegitimacyScoreCard
-  styles={styles}
-  profileData={profileData?.formData}
-  onScoreUpdate={setLegitimacyScore}
-  userId={targetUserId}
-/>
-
-<GovernanceLeadershipScoreCard
-  scope="leadership"
-  styles={styles}
-  profileData={profileData?.formData}
-  onScoreUpdate={setLeadershipScore}
-  userId={targetUserId}
-/>
-
-<OperationalStrengthScoreCard
-  styles={styles}
-  profileData={profileData?.formData}
-  onScoreUpdate={setOperationalScore}
-  userId={targetUserId}
-/>
-
-<FundabilityScoreCard
-  profileData={profileData?.formData}
-  userId={targetUserId}
-  onScoreUpdate={setFundabilityScore}
-/>
-              </section>
+              {/* The pillar cards stay mounted, because they work out the scores. Their own faces are hidden; choosing
+                  a pillar opens that card's full breakdown (overview, criteria, evidence and what to do). */}
+              <div aria-hidden="true" style={{ height: 0, overflow: "hidden" }}>
+                <div data-pillar="big">
+                  <BigScoreCard openSignal={signalFor("big")}
+                    styles={styles}
+                    profileData={profileData}
+                    complianceScore={complianceScore}
+                    legitimacyScore={legitimacyScore}
+                    leadershipScore={leadershipScore}
+                    operationalScore={operationalScore}
+                    fundabilityScore={fundabilityScore}
+                    onScoreUpdate={setBigScoreValue}
+                    setActiveTab={setActiveTab}
+                    gateCap={gate?.cap}
+                    methodStatus={method?.status}
+                  />
+                </div>
+                <div data-pillar="compliance">
+                  <ComplianceScoreCard openSignal={signalFor("compliance")} styles={styles} profileData={profileData?.formData} onScoreUpdate={setComplianceScore} userId={targetUserId} />
+                </div>
+                <div data-pillar="legitimacy">
+                  <LegitimacyScoreCard openSignal={signalFor("legitimacy")} styles={styles} profileData={profileData?.formData} onScoreUpdate={setLegitimacyScore} userId={targetUserId} />
+                </div>
+                <div data-pillar="leadership">
+                  <GovernanceLeadershipScoreCard openSignal={signalFor("leadership")} scope="leadership" styles={styles} profileData={profileData?.formData} onScoreUpdate={setLeadershipScore} userId={targetUserId} />
+                </div>
+                <div data-pillar="operational">
+                  <OperationalStrengthScoreCard openSignal={signalFor("operational")} styles={styles} profileData={profileData?.formData} onScoreUpdate={setOperationalScore} userId={targetUserId} />
+                </div>
+                <div data-pillar="fundability">
+                  <FundabilityScoreCard openSignal={signalFor("fundability")} profileData={profileData?.formData} userId={targetUserId} onScoreUpdate={setFundabilityScore} />
+                </div>
+                <div data-pillar="reviews">
+                  <CustomerReviewsCard openSignal={signalFor("reviews")} styles={styles} />
+                </div>
+              </div>
             </>
           ) : null}
         </main>
@@ -1641,8 +1633,8 @@ useEffect(() => {
   bottom: 120%;
   left: 50%;
   transform: translateX(-50%);
-  background-color: #3E2723;
-  color: #EFEBE9;
+  background-color: #1C1C1C;
+  color: #F6F5F2;
   padding: 10px 14px;
   border-radius: 8px;
   font-size: 0.75rem;
@@ -1702,7 +1694,7 @@ useEffect(() => {
 
         .explanation-card:hover {
           transform: translateY(-4px);
-          box-shadow: 0 8px 25px rgba(141, 110, 99, 0.3) !important;
+          box-shadow: 0 8px 25px rgba(107, 107, 107, 0.3) !important;
           z-index: 2;
         }
 

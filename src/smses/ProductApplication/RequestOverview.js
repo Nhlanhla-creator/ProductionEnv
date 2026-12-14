@@ -281,7 +281,7 @@ const MultiSelectField = ({
         display: "block",
         fontSize: "14px",
         fontWeight: "600",
-        color: "#4a352f",
+        color: "#372C27",
         marginBottom: "8px",
       }}>
         {label} {required && <span style={{ color: "#ef4444" }}>*</span>}
@@ -301,7 +301,7 @@ const MultiSelectField = ({
           alignItems: "center",
           minHeight: "48px",
           transition: "border-color 0.2s ease",
-          borderColor: isOpen ? "#a67c52" : "#e5e7eb"
+          borderColor: isOpen ? "#9E6E3C" : "#e5e7eb"
         }}
       >
         <div style={{ flex: 1 }}>
@@ -317,7 +317,7 @@ const MultiSelectField = ({
                   key={index}
                   style={{
                     backgroundColor: "#f3f4f6",
-                    color: "#5d4037",
+                    color: "#372C27",
                     padding: "2px 6px",
                     borderRadius: "8px",
                     fontSize: "12px",
@@ -375,7 +375,7 @@ const MultiSelectField = ({
           maxHeight: "200px",
           overflowY: "auto",
           backgroundColor: "#ffffff",
-          border: "2px solid #a67c52",
+          border: "2px solid #9E6E3C",
           borderRadius: "8px",
           marginTop: "2px",
           boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)"
@@ -407,7 +407,7 @@ const MultiSelectField = ({
                 style={{
                   width: "16px",
                   height: "16px",
-                  accentColor: "#a67c52"
+                  accentColor: "#9E6E3C"
                 }}
               />
               {option}

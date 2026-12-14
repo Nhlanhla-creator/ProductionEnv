@@ -678,13 +678,13 @@ const formatAiResult = (text) => {
       return (
         <div key={index} style={{
           marginBottom: "20px",
-          border: "1px solid #e8d8cf",
+          border: "1px solid #E4E4E4",
           borderRadius: "8px",
           overflow: "hidden"
         }}>
           {/* Category header */}
           <div style={{
-            backgroundColor: "#8d6e63",
+            backgroundColor: "#6B6B6B",
             color: "white",
             padding: "12px 16px",
             fontWeight: "bold"
@@ -699,7 +699,7 @@ const formatAiResult = (text) => {
               gap: "10px",
               padding: "10px 16px",
               backgroundColor: "#f9f5f0",
-              borderBottom: "1px solid #e8d8cf",
+              borderBottom: "1px solid #E4E4E4",
               flexWrap: "wrap",
               alignItems: "flex-start"
             }}>
@@ -713,7 +713,7 @@ const formatAiResult = (text) => {
                   padding: "5px 12px",
                   borderRadius: "16px",
                   fontSize: "12px",
-                  color: "#5d4037",
+                  color: "#372C27",
                   maxWidth: "100%"
                 }}>
                   {/* FileText icon equivalent */}
@@ -746,7 +746,7 @@ const formatAiResult = (text) => {
                 <div style={{
                   width: "100%",
                   fontSize: "12px",
-                  color: "#8d6e63",
+                  color: "#6B6B6B",
                   fontStyle: "italic",
                   paddingLeft: "4px",
                   marginTop: "2px",
@@ -763,7 +763,7 @@ const formatAiResult = (text) => {
             <div style={{
               whiteSpace: "pre-wrap",
               lineHeight: "1.6",
-              color: "#5d4037",
+              color: "#372C27",
               marginBottom: improvementContent ? "15px" : "0"
             }}>
               {mainCleaned}
@@ -778,7 +778,7 @@ const formatAiResult = (text) => {
               }}>
                 <div style={{
                   fontWeight: "bold",
-                  color: "#5d4037",
+                  color: "#372C27",
                   marginBottom: "10px",
                   display: "flex",
                   alignItems: "center",
@@ -790,7 +790,7 @@ const formatAiResult = (text) => {
                 <div style={{
                   whiteSpace: "pre-wrap",
                   lineHeight: "1.6",
-                  color: "#6d4c41",
+                  color: "#4A3B34",
                   fontSize: "14px"
                 }}>
                   {improvementContent.replace("How to Improve:", "").trim()}
@@ -808,12 +808,12 @@ const formatAiResult = (text) => {
         <div style={{
           fontSize: "14px",
           lineHeight: "1.6",
-          color: "#6d4c41",
+          color: "#4A3B34",
           whiteSpace: "pre-wrap",
           backgroundColor: "white",
           padding: "16px",
           borderRadius: "8px",
-          border: "1px solid #e8d8cf"
+          border: "1px solid #E4E4E4"
         }}>
           {trimmed}
         </div>
@@ -829,10 +829,10 @@ const formatAiResult = (text) => {
     <>
       {/* Enhanced Outside Card Design */}
       <div style={{
-        background: "linear-gradient(135deg, #ffffff 0%, #faf8f6 100%)",
+        background: "linear-gradient(135deg, #ffffff 0%, #F6F5F2 100%)",
         borderRadius: "20px",
-        boxShadow: "0 8px 32px rgba(141, 110, 99, 0.15)",
-        border: "1px solid #e8ddd6",
+        boxShadow: "0 8px 32px rgba(107, 107, 107, 0.15)",
+        border: "1px solid #E4E4E4",
         overflow: "hidden",
         position: "relative",
         width: "100%",
@@ -840,7 +840,7 @@ const formatAiResult = (text) => {
       }}>
         {/* Header with gradient */}
         <div style={{
-          background: "linear-gradient(135deg, #8d6e63 0%, #6d4c41 100%)",
+          background: "linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)",
           padding: "24px 30px 20px 30px",
           color: "white",
           position: "relative"
@@ -972,7 +972,7 @@ const formatAiResult = (text) => {
               width: "100%",
               padding: "12px 16px",
               borderRadius: "10px",
-              background: "linear-gradient(135deg, #5d4037 0%, #4a2c20 100%)",
+              background: "linear-gradient(135deg, #372C27 0%, #4a2c20 100%)",
               color: "white",
               border: "none",
               fontWeight: "600",
@@ -983,17 +983,17 @@ const formatAiResult = (text) => {
               justifyContent: "center",
               gap: "6px",
               transition: "all 0.3s ease",
-              boxShadow: "0 4px 16px rgba(93, 64, 55, 0.3)",
+              boxShadow: "0 4px 16px rgba(55, 44, 39, 0.3)",
               whiteSpace: "nowrap",
               marginTop: "18px"
             }}
             onMouseOver={(e) => {
               e.target.style.transform = "translateY(-2px)";
-              e.target.style.boxShadow = "0 6px 20px rgba(93, 64, 55, 0.4)";
+              e.target.style.boxShadow = "0 6px 20px rgba(55, 44, 39, 0.4)";
             }}
             onMouseOut={(e) => {
               e.target.style.transform = "translateY(0px)";
-              e.target.style.boxShadow = "0 4px 16px rgba(93, 64, 55, 0.3)";
+              e.target.style.boxShadow = "0 4px 16px rgba(55, 44, 39, 0.3)";
             }}
           >
             <span>Score breakdown</span>
@@ -1087,7 +1087,7 @@ const formatAiResult = (text) => {
                 margin: "0 0 20px 0",
                 fontSize: "24px",
                 fontWeight: "600",
-                color: "#5d4037",
+                color: "#372C27",
                 textAlign: "center"
               }}>Governance score breakdown</h3>
 
@@ -1116,7 +1116,7 @@ const formatAiResult = (text) => {
                   <span style={{
                     fontSize: "28px",
                     fontWeight: "700",
-                    color: "#5d4037",
+                    color: "#372C27",
                     lineHeight: "1"
                   }}>{governanceScore}%</span>
                   <span style={{
@@ -1133,13 +1133,13 @@ const formatAiResult = (text) => {
 
                 <div style={{
                   fontSize: "16px",
-                  color: "#6d4c41",
+                  color: "#4A3B34",
                   marginBottom: "15px"
                 }}>
                   <span>Governance status: </span>
                   <span style={{
                     fontWeight: "600",
-                    color: "#5d4037",
+                    color: "#372C27",
                     textTransform: "capitalize"
                   }}>
                     {governanceStage}
@@ -1147,7 +1147,7 @@ const formatAiResult = (text) => {
                 </div>
 
                 {isEvaluating && (
-                  <p style={{ color: "#5d4037", fontSize: "14px", textAlign: "center", marginTop: "10px" }}>
+                  <p style={{ color: "#372C27", fontSize: "14px", textAlign: "center", marginTop: "10px" }}>
                     <RefreshCw size={16} className="spin" style={{ marginRight: "6px" }} />
                     Running automatic AI analysis...
                   </p>
@@ -1160,7 +1160,7 @@ const formatAiResult = (text) => {
                       disabled={isEvaluating}
                       style={{
                         padding: "10px 20px",
-                        backgroundColor: isEvaluating ? "#8d6e63" : "#5d4037",
+                        backgroundColor: isEvaluating ? "#6B6B6B" : "#372C27",
                         color: "white",
                         border: "none",
                         borderRadius: "6px",
@@ -1203,13 +1203,13 @@ const formatAiResult = (text) => {
               {/* About the Governance Score section */}
               <div style={{
                 marginTop: "20px",
-                border: "1px solid #d7ccc8",
+                border: "1px solid #E4E4E4",
                 borderRadius: "8px",
                 overflow: "hidden"
               }}>
                 <div
                   style={{
-                    backgroundColor: "#8d6e63",
+                    backgroundColor: "#6B6B6B",
                     color: "white",
                     padding: "12px 16px",
                     display: "flex",
@@ -1231,9 +1231,9 @@ const formatAiResult = (text) => {
                 </div>
                 {showAboutScore && (
                   <div style={{
-                    backgroundColor: "#f5f2f0",
+                    backgroundColor: "#F6F5F2",
                     padding: "20px",
-                    color: "#5d4037"
+                    color: "#372C27"
                   }}>
                     {/* Introduction */}
                     <p style={{ marginBottom: "20px", lineHeight: "1.6", fontSize: "15px" }}>
@@ -1243,24 +1243,24 @@ const formatAiResult = (text) => {
 
                     {/* Evaluation Categories */}
                     <div style={{
-                      backgroundColor: "#efebe9",
+                      backgroundColor: "#F6F5F2",
                       padding: "16px",
                       borderRadius: "8px",
                       marginBottom: "16px",
-                      borderLeft: "4px solid #8d6e63"
+                      borderLeft: "4px solid #6B6B6B"
                     }}>
-                      <p style={{ fontWeight: "bold", marginBottom: "12px", color: "#6d4c41", fontSize: "15px" }}>
+                      <p style={{ fontWeight: "bold", marginBottom: "12px", color: "#4A3B34", fontSize: "15px" }}>
                         Evaluation Categories:
                       </p>
-                      <ul style={{ margin: "0", paddingLeft: "20px", color: "#5d4037", lineHeight: "1.8" }}>
+                      <ul style={{ margin: "0", paddingLeft: "20px", color: "#372C27", lineHeight: "1.8" }}>
                         <li style={{ marginBottom: "12px" }}>
                           <strong>Board Structure and Functionality:</strong> Evaluates the composition, roles, and effectiveness of your board or advisory structure. Assesses whether you have the right governance oversight for your business size and complexity.
-                          <ul style={{ marginTop: "8px", paddingLeft: "20px", fontSize: "14px", color: "#6d4c41" }}>
+                          <ul style={{ marginTop: "8px", paddingLeft: "20px", fontSize: "14px", color: "#4A3B34" }}>
                             <li style={{ marginBottom: "4px" }}>PIS &lt; 100: Advisors Stage - light governance structures suitable for smaller operations</li>
                             <li style={{ marginBottom: "4px" }}>PIS 100-349: Emerging Board Stage - informal board recommended for growing businesses</li>
                             <li>PIS ≥ 350: Full Board Stage - formal board strongly recommended for complex operations</li>
                           </ul>
-                          <div style={{ marginTop: "8px", fontSize: "14px", color: "#6d4c41" }}>
+                          <div style={{ marginTop: "8px", fontSize: "14px", color: "#4A3B34" }}>
                             <strong>PIS Calculation:</strong>
                             <ul style={{ marginTop: "4px", paddingLeft: "20px" }}>
                               <li style={{ marginBottom: "4px" }}>PIS = Employees + (Turnover/R1m) + (Liabilities/R1m) + Shareholders</li>
@@ -1285,16 +1285,16 @@ const formatAiResult = (text) => {
 
                     {/* Score Interpretation */}
                     <div style={{
-                      backgroundColor: "#efebe9",
+                      backgroundColor: "#F6F5F2",
                       padding: "16px",
                       borderRadius: "8px",
                       marginBottom: "16px",
-                      borderLeft: "4px solid #8d6e63"
+                      borderLeft: "4px solid #6B6B6B"
                     }}>
-                      <p style={{ fontWeight: "bold", marginBottom: "12px", color: "#6d4c41", fontSize: "15px" }}>
+                      <p style={{ fontWeight: "bold", marginBottom: "12px", color: "#4A3B34", fontSize: "15px" }}>
                         Score Interpretation:
                       </p>
-                      <ul style={{ margin: "0", paddingLeft: "20px", color: "#5d4037", lineHeight: "1.8" }}>
+                      <ul style={{ margin: "0", paddingLeft: "20px", color: "#372C27", lineHeight: "1.8" }}>
                         <li style={{ marginBottom: "8px" }}>
                           <strong>91-100% (Governance Excellence):</strong> Your business demonstrates exceptional governance maturity with comprehensive structures, robust oversight, and industry-leading practices that inspire stakeholder confidence.
                         </li>
@@ -1322,13 +1322,13 @@ const formatAiResult = (text) => {
               {/* Score Breakdown Section */}
               <div style={{
                 marginTop: "20px",
-                border: "1px solid #d7ccc8",
+                border: "1px solid #E4E4E4",
                 borderRadius: "8px",
                 overflow: "hidden"
               }}>
                 <div
                   style={{
-                    backgroundColor: "#8d6e63",
+                    backgroundColor: "#6B6B6B",
                     color: "white",
                     padding: "12px 16px",
                     display: "flex",
@@ -1351,15 +1351,15 @@ const formatAiResult = (text) => {
 
                 {showScoreBreakdown && (
                   <div style={{
-                    backgroundColor: "#f5f2f0",
+                    backgroundColor: "#F6F5F2",
                     padding: "20px",
-                    color: "#5d4037"
+                    color: "#372C27"
                   }}>
                     {scoreBreakdown.length > 0 ? (
                       scoreBreakdown.map((item, index) => (
                         <div key={index} style={{
                           padding: "15px",
-                          borderBottom: index < scoreBreakdown.length - 1 ? "1px solid #e8d8cf" : "none",
+                          borderBottom: index < scoreBreakdown.length - 1 ? "1px solid #E4E4E4" : "none",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "space-between",
@@ -1373,7 +1373,7 @@ const formatAiResult = (text) => {
                             flex: "1"
                           }}>
                             <div style={{
-                              backgroundColor: item.color || "#8D6E63",
+                              backgroundColor: item.color || "#6B6B6B",
                               width: "12px",
                               height: "12px",
                               borderRadius: "50%",
@@ -1383,14 +1383,14 @@ const formatAiResult = (text) => {
                             <div>
                               <div style={{
                                 fontWeight: "600",
-                                color: "#5d4037",
+                                color: "#372C27",
                                 fontSize: "14px",
                                 marginBottom: "2px"
                               }}>{item.name}</div>
                               {item.name === "Policies & Documentation" && item.completed !== undefined ? (
                                 <div style={{
                                   fontSize: "12px",
-                                  color: "#8d6e63",
+                                  color: "#6B6B6B",
                                   fontStyle: "italic"
                                 }}>
                                   {item.completed}/{item.total} policies • {item.score}/{item.max} points
@@ -1398,7 +1398,7 @@ const formatAiResult = (text) => {
                               ) : (
                                 <div style={{
                                   fontSize: "12px",
-                                  color: "#8d6e63",
+                                  color: "#6B6B6B",
                                   fontStyle: "italic"
                                 }}>
                                   {item.score}/{item.max} points
@@ -1429,7 +1429,7 @@ const formatAiResult = (text) => {
                             </div>
                             <span style={{
                               fontWeight: "600",
-                              color: "#5d4037",
+                              color: "#372C27",
                               fontSize: "14px",
                               minWidth: "35px",
                               textAlign: "right"
@@ -1441,7 +1441,7 @@ const formatAiResult = (text) => {
                       <div style={{
                         textAlign: "center",
                         padding: "20px",
-                        color: "#8d6e63",
+                        color: "#6B6B6B",
                         fontStyle: "italic"
                       }}>
                         <RefreshCw size={20} style={{ marginBottom: "10px" }} />
@@ -1451,7 +1451,7 @@ const formatAiResult = (text) => {
                           style={{
                             marginTop: "10px",
                             padding: "8px 16px",
-                            backgroundColor: "#8d6e63",
+                            backgroundColor: "#6B6B6B",
                             color: "white",
                             border: "none",
                             borderRadius: "4px",
@@ -1470,13 +1470,13 @@ const formatAiResult = (text) => {
               {/* Detailed Analysis Section */}
               <div style={{
                 marginTop: "20px",
-                border: "1px solid #d7ccc8",
+                border: "1px solid #E4E4E4",
                 borderRadius: "8px",
                 overflow: "hidden"
               }}>
                 <div
                   style={{
-                    backgroundColor: "#8d6e63",
+                    backgroundColor: "#6B6B6B",
                     color: "white",
                     padding: "12px 16px",
                     display: "flex",
@@ -1499,9 +1499,9 @@ const formatAiResult = (text) => {
 
                 {showDetailedAnalysis && (
                   <div style={{
-                    backgroundColor: "#f5f2f0",
+                    backgroundColor: "#F6F5F2",
                     padding: "20px",
-                    color: "#5d4037"
+                    color: "#372C27"
                   }}>
                                
                     {aiEvaluationResult ? (
@@ -1509,30 +1509,30 @@ const formatAiResult = (text) => {
                         backgroundColor: "white",
                         padding: "20px",
                         borderRadius: "8px",
-                        border: "1px solid #e8d8cf",
+                        border: "1px solid #E4E4E4",
                         maxHeight: "400px",
                         overflowY: "auto"
                       }}>
                            {/* Add this block in your modal, above the detailed analysis */}
 <div style={{
-  backgroundColor: "#efebe9",
+  backgroundColor: "#F6F5F2",
   padding: "16px",
   borderRadius: "8px",
   marginBottom: "20px",
-  borderLeft: "4px solid #8d6e63"
+  borderLeft: "4px solid #6B6B6B"
 }}>
-  <p style={{ fontWeight: "bold", marginBottom: "10px", color: "#5d4037" }}>
+  <p style={{ fontWeight: "bold", marginBottom: "10px", color: "#372C27" }}>
     Public Interest Score (PIS)
   </p>
-  <div style={{ fontSize: "14px", color: "#6d4c41", lineHeight: "1.8" }}>
+  <div style={{ fontSize: "14px", color: "#4A3B34", lineHeight: "1.8" }}>
     <div>Employees: <strong>{pisCalculation.employees}</strong></div>
     <div>Annual Turnover: <strong>R {pisCalculation.turnover.toLocaleString()}</strong> → {pisCalculation.turnoverComponent}</div>
     <div>Liabilities: <strong>R {pisCalculation.liabilities.toLocaleString()}</strong> → {pisCalculation.liabilitiesComponent}</div>
     <div>Shareholders: <strong>{pisCalculation.shareholders}</strong></div>
-    <div style={{ marginTop: "8px", fontWeight: "bold", color: "#5d4037" }}>
+    <div style={{ marginTop: "8px", fontWeight: "bold", color: "#372C27" }}>
       PIS = {pisCalculation.employees} + {pisCalculation.turnoverComponent} + {pisCalculation.liabilitiesComponent} + {pisCalculation.shareholders} = <span style={{ fontSize: "16px" }}>{pisCalculation.totalPIS}</span>
     </div>
-    <div style={{ marginTop: "6px", color: "#8d6e63" }}>
+    <div style={{ marginTop: "6px", color: "#6B6B6B" }}>
       Stage: <strong>{governanceStage}</strong> — {governanceRecommendation}
     </div>
   </div>
@@ -1541,7 +1541,7 @@ const formatAiResult = (text) => {
                       </div>
                     ) : (
 
-                      <div style={{ color: "#5d4037", lineHeight: "1.6" }}>
+                      <div style={{ color: "#372C27", lineHeight: "1.6" }}>
                         {governanceScore > 90 && (
                           <p style={{ margin: "0" }}>
                             <strong>Exceptional governance capability.</strong> Your business demonstrates outstanding governance maturity with comprehensive structures in place. You have all the necessary governance elements for investment readiness and complex operations.

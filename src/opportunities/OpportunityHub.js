@@ -13,8 +13,11 @@ import {
   TYPES, ENTITY_TYPES, SOURCE_CHANNELS, PROVINCES, TENDER_TYPES, useRecords, useMine, setFeed, profileFacts, matchScore,
   daysTo, fmtDate, valueText,
 } from "./engine";
+import { INK, BRAND, STATUS } from "../design/kit";
+import { VisStyle, CardArt, sceneFor, Ring, DaysBar, EmptyArt } from "./visuals";
 
-const C = { ink: "#3E2723", body: "#5D4037", muted: "#8D6E63", line: "#D7CCC8", cream: "#F5F2F0", shale: "#4E342E", good: "#2E7D32", goodSoft: "#E8F5E9", warn: "#B26A00", warnSoft: "#FFF4E0", bad: "#B23B2E", badSoft: "#FBE9E7", teal: "#2F7A8C" };
+// Design kit colours (visual pass, 13 Dec 2026). The names stay so the detail panel and calendar below keep working.
+const C = { ink: INK.ink, body: INK.body, muted: INK.muted, line: INK.line, cream: INK.canvas, shale: BRAND.birch, good: STATUS.good, goodSoft: STATUS.goodSoft, warn: "#8A5300", warnSoft: STATUS.warnSoft, bad: STATUS.bad, badSoft: STATUS.badSoft, teal: "#2F7A8C" };
 const btn = { display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${C.muted}`, background: "#fff", color: C.body, borderRadius: 8, padding: "6px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", textDecoration: "none" };
 const dark = { ...btn, background: C.shale, color: "#fff", borderColor: C.shale };
 const fld = { border: `1px solid ${C.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: C.ink };
@@ -22,7 +25,7 @@ const Pill = ({ fg = C.body, bg = C.cream, children }) => <span style={{ fontSiz
 const API = process.env.REACT_APP_API_URL || "http://localhost:8000/api";
 const PAID = ["Standard", "Premium"];
 const tone = { good: [C.good, C.goodSoft, "Fits"], partly: [C.warn, C.warnSoft, "Partly"], poor: [C.bad, C.badSoft, "Gap"], unknown: [C.muted, "#F2F2F2", "Check"] };
-const BAND = { Strong: [C.good, C.goodSoft], Good: [C.warn, C.warnSoft], Weak: [C.muted, "#F2F2F2"] };
+const BAND = { Strong: [C.good, C.goodSoft], Good: [C.teal, STATUS.infoSoft], Weak: [C.muted, "#F2F2F2"] };
 
 /** The signed-in SME's profile and plan, read once. Shared with BIG BIDS (bids/BidsPage.js). */
 export function useSme() {
@@ -252,11 +255,12 @@ export default function OpportunityHub({ types, intro, liveFeed = false }) {
   const entities = [...new Set(visible.map((o) => o.entity_type))];
 
   return (
-    <div style={{ display: "grid", gap: 14, minWidth: 0 }}>
+    <div style={{ display: "grid", gap: 14, minWidth: 0, fontFamily: "'Inter', system-ui, sans-serif" }}>
+      <VisStyle />
       {intro && <p style={{ margin: 0, fontSize: 14, color: C.body }}>{intro}</p>}
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         {[["Matches for you", byView.matches.length], ["Closing in 7 days", filtered.filter(({ o }) => (daysTo(o.closing_datetime) ?? 99) <= 7).length], [isTenders ? "Briefings in 7 days" : "Events in 14 days", isTenders ? filtered.filter(({ o }) => { const b = daysTo(o.briefing_datetime); return b != null && b >= 0 && b <= 7; }).length : filtered.filter(({ o }) => { const e = daysTo(o.event_start); return e != null && e <= 14; }).length], [isTenders ? "My bids" : "Saved", isTenders ? byView.bids.length : byView.following.length]].map(([l, n]) => (
-          <div key={l} style={{ flex: "1 1 140px", boxSizing: "border-box", border: `1px solid ${C.line}`, borderRadius: 12, padding: "10px 14px", background: "#fff" }}><div style={{ fontSize: 24, fontWeight: 800, color: C.ink }}>{n}</div><div style={{ fontSize: 12, color: C.muted }}>{l}</div></div>
+          <div key={l} style={{ flex: "1 1 140px", boxSizing: "border-box", border: `1px solid ${C.line}`, borderTop: `4px solid ${l.startsWith("Closing") ? STATUS.bad : l.startsWith("Matches") ? STATUS.good : BRAND.earth}`, borderRadius: 12, padding: "12px 16px", background: "#fff" }}><div style={{ fontSize: 28, fontWeight: 700, color: C.ink }}>{n}</div><div style={{ fontSize: 13, color: C.muted }}>{l}</div></div>
         ))}
       </div>
       {feedNote && <div role="status" style={{ fontSize: 12, color: C.muted }}>{feedNote}</div>}
@@ -282,21 +286,25 @@ export default function OpportunityHub({ types, intro, liveFeed = false }) {
       {view === "alerts" ? <div style={{ border: `1px solid ${C.line}`, borderRadius: 12, padding: 14 }}><AlertsPanel mine={mine} update={update} plan={sme.plan} types={types} /></div>
         : view === "calendar" ? <MonthCalendar list={filtered.map((x) => x.o)} onOpen={(o) => setOpen(o.id)} />
         : list.length === 0 ? (
-          <div style={{ fontSize: 14, color: C.body, background: C.cream, borderRadius: 12, padding: 16 }}>
-            {view === "matches" ? "No good matches with these filters. Try All open, or add your products, services and province to the Universal Profile." : view === "following" ? `Nothing ${isTenders ? "followed" : "saved"} yet. Open one and choose ${isTenders ? "Follow" : "Save"} to put its dates in My Calendar.` : view === "bids" ? "No bids yet. Open a tender and choose Prepare a bid." : "Nothing matches these filters."}
-          </div>
+          <EmptyArt kind={types.includes("funding") ? "finance" : types.includes("tender") ? "document" : "growth"} title={view === "matches" ? "No good matches yet" : "Nothing here yet"} line={view === "matches" ? "No good matches with these filters. Try All open, or add your products, services and province to the Universal Profile." : view === "following" ? `Nothing ${isTenders ? "followed" : "saved"} yet. Open one and choose ${isTenders ? "Follow" : "Save"} to put its dates in My Calendar.` : view === "bids" ? "No bids yet. Open a tender and choose Prepare a bid." : "Nothing matches these filters."} />
         ) : (
-          <div style={{ display: "grid", gap: 8 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 300px), 1fr))", gap: 16 }}>
             {list.map(({ o, m }) => (
-              <article key={o.id} style={{ border: `1px solid ${C.line}`, borderLeft: `5px solid ${TYPES[o.type].color}`, borderRadius: 12, padding: "12px 14px", display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 12, alignItems: "center", background: "#fff" }}>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 4 }}><Pill fg={BAND[m.band][0]} bg={BAND[m.band][1]}>{m.score} · {m.band} match</Pill><Countdown o={o} />{o.entity_type === "big_prism" && <Pill fg="#fff" bg={C.shale}>Only on BIG</Pill>}{mine.bids[o.id] && <Pill fg={C.good} bg={C.goodSoft}>Bid: {mine.bids[o.id].stage}</Pill>}{o.sample && <Pill>Sample</Pill>}</div>
-                  <button onClick={() => setOpen(o.id)} style={{ all: "unset", cursor: "pointer", fontSize: 15, fontWeight: 700, color: C.ink }}>{o.title}</button>
-                  <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>{[o.issuer_name, o.category_name, o.province || (o.online_in_person === "online" ? "Online" : "National"), o.type === "tender" ? valueText(o) : null].filter(Boolean).join(" · ")}</div>
-                  {o.type === "tender" && m.can && <div style={{ fontSize: 12, color: m.can.missing.length ? C.warn : C.good, marginTop: 3 }}>{m.can.missing.length ? `${m.can.missing.length} returnable${m.can.missing.length === 1 ? "" : "s"} missing${m.can.partnerCanCover ? "; a partner can cover some" : ""}` : "All returnables in My Documents"}</div>}
-                </div>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>
-                  <button onClick={() => setOpen(o.id)} style={dark} aria-label={`View ${o.title}`}>View</button>
+              <article key={o.id} className="big-lift" style={{ border: `1px solid ${C.line}`, borderRadius: 12, overflow: "hidden", background: "#fff", display: "flex", flexDirection: "column" }}>
+                <CardArt kind={sceneFor(o)} chip={o.entity_type === "big_prism" ? "Only on BIG" : TYPES[o.type].label} date={o.closing_datetime || o.event_start} height={116} />
+                <div style={{ padding: "14px 16px 16px", display: "flex", flexDirection: "column", gap: 10, flex: 1 }}>
+                  <div style={{ display: "grid", gap: 3 }}>
+                    <span style={{ fontSize: 12, color: C.muted }}>{[o.issuer_name, o.sample ? "Sample" : null].filter(Boolean).join(" · ")}</span>
+                    <button onClick={() => setOpen(o.id)} style={{ all: "unset", cursor: "pointer", fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: C.ink }}>{o.title}</button>
+                    <span style={{ fontSize: 13, color: C.body }}>{[o.category_name, o.province || (o.online_in_person === "online" ? "Online" : "National"), o.type === "tender" ? valueText(o) : null].filter(Boolean).join(" · ")}</span>
+                  </div>
+                  <div style={{ display: "flex", gap: 12, alignItems: "center", background: C.cream, borderRadius: 10, padding: "10px 12px" }}>
+                    <Ring value={m.score} total={100} size={50} centre={`${m.score}%`} colour={BAND[m.band][0]} label={`${m.band} match, ${m.score}%`} />
+                    <span style={{ display: "grid", gap: 6, flex: 1, minWidth: 0 }}><strong style={{ fontSize: 13, color: BAND[m.band][0] }}>{m.band} match</strong><DaysBar days={daysTo(o.closing_datetime)} /></span>
+                  </div>
+                  {o.type === "tender" && m.can && <div style={{ fontSize: 12, color: m.can.missing.length ? C.warn : C.good }}>{m.can.missing.length ? `${m.can.missing.length} returnable${m.can.missing.length === 1 ? "" : "s"} missing${m.can.partnerCanCover ? "; a partner can cover some" : ""}` : "All returnables in My Documents"}</div>}
+                  {mine.bids[o.id] && <Pill fg={C.good} bg={C.goodSoft}>Bid: {mine.bids[o.id].stage}</Pill>}
+                  <button onClick={() => setOpen(o.id)} style={{ ...dark, marginTop: "auto", justifySelf: "start", alignSelf: "flex-start", padding: "9px 16px", fontSize: 14 }} aria-label={`See details: ${o.title}`}>See details</button>
                 </div>
               </article>
             ))}

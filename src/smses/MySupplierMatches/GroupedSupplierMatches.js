@@ -103,8 +103,8 @@ const GroupedSupplierMatches = ({ onSuppliersUpdate, onSupplierContacted, contac
             display: "inline-block",
             width: 32,
             height: 32,
-            border: "3px solid rgba(166,124,82,0.2)",
-            borderTopColor: "#a67c52",
+            border: "3px solid rgba(158, 110, 60,0.2)",
+            borderTopColor: "#9E6E3C",
             borderRadius: "50%",
             animation: "gsm-spin 0.8s linear infinite",
             marginBottom: 12,
@@ -146,8 +146,8 @@ const GroupedSupplierMatches = ({ onSuppliersUpdate, onSupplierContacted, contac
   if (!sortedApps.length) {
     return (
       <div style={{ padding: "3rem", textAlign: "center" }}>
-        <FileText size={42} style={{ color: "#c8b6a6", marginBottom: 12 }} />
-        <h3 style={{ color: "#4a352f", marginBottom: 6, fontSize: 18, fontWeight: 700 }}>
+        <FileText size={42} style={{ color: "#BCAE9C", marginBottom: 12 }} />
+        <h3 style={{ color: "#372C27", marginBottom: 6, fontSize: 18, fontWeight: 700 }}>
           No Applications Yet
         </h3>
         <p style={{ color: "#6b7280", marginBottom: 20 }}>
@@ -157,8 +157,8 @@ const GroupedSupplierMatches = ({ onSuppliersUpdate, onSupplierContacted, contac
           onClick={() => navigate("/applications/products-services")}
           style={{
             padding: "0.6rem 1.2rem",
-            background: "linear-gradient(135deg,#a67c52,#7d5a50)",
-            color: "#faf7f2",
+            background: "linear-gradient(135deg,#9E6E3C,#6B6B6B)",
+            color: "#F6F5F2",
             border: "none",
             borderRadius: 8,
             fontWeight: 600,
@@ -202,13 +202,13 @@ const GroupedSupplierMatches = ({ onSuppliersUpdate, onSupplierContacted, contac
                   alignItems: "center",
                   gap: 6,
                   padding: "6px 12px",
-                  background: "linear-gradient(135deg,#5d4037,#4a332a)",
-                  color: "#FAF7F2",
+                  background: "linear-gradient(135deg,#372C27,#4a332a)",
+                  color: "#F6F5F2",
                   borderRadius: 999,
                   fontSize: 12,
                   fontWeight: 700,
                   letterSpacing: 0.5,
-                  boxShadow: "0 2px 6px rgba(93,64,55,0.25)",
+                  boxShadow: "0 2px 6px rgba(55, 44, 39,0.25)",
                   whiteSpace: "nowrap",
                 }}
                 title={`Full application ID: ${app.id}`}
@@ -221,7 +221,7 @@ const GroupedSupplierMatches = ({ onSuppliersUpdate, onSupplierContacted, contac
                   flex: 1,
                   height: 1,
                   background:
-                    "linear-gradient(90deg, rgba(200,182,166,0.6), rgba(200,182,166,0))",
+                    "linear-gradient(90deg, rgba(188, 174, 156,0.6), rgba(188, 174, 156,0))",
                 }}
               />
               <div
@@ -230,7 +230,7 @@ const GroupedSupplierMatches = ({ onSuppliersUpdate, onSupplierContacted, contac
                   alignItems: "center",
                   gap: 14,
                   fontSize: 12,
-                  color: "#7D5A50",
+                  color: "#6B6B6B",
                   flexWrap: "wrap",
                 }}
               >
@@ -245,8 +245,8 @@ const GroupedSupplierMatches = ({ onSuppliersUpdate, onSupplierContacted, contac
                   <span
                     style={{
                       padding: "2px 8px",
-                      background: "rgba(166,124,82,0.12)",
-                      color: "#7D5A50",
+                      background: "rgba(158, 110, 60,0.12)",
+                      color: "#6B6B6B",
                       borderRadius: 10,
                       fontSize: 11,
                       fontWeight: 500,
@@ -285,15 +285,15 @@ const GroupedSupplierMatches = ({ onSuppliersUpdate, onSupplierContacted, contac
                         gap: 5,
                         padding: "4px 10px",
                         background: st.running
-                          ? "rgba(166,124,82,0.12)"
+                          ? "rgba(158, 110, 60,0.12)"
                           : hasAi
                             ? "rgba(56,142,60,0.1)"
-                            : "linear-gradient(135deg,#a67c52,#7d5a50)",
+                            : "linear-gradient(135deg,#9E6E3C,#6B6B6B)",
                         color: st.running
-                          ? "#8D6E63"
+                          ? "#6B6B6B"
                           : hasAi
                             ? "#388E3C"
-                            : "#FAF7F2",
+                            : "#F6F5F2",
                         border: hasAi
                           ? "1px solid rgba(56,142,60,0.3)"
                           : "none",
@@ -336,7 +336,7 @@ const GroupedSupplierMatches = ({ onSuppliersUpdate, onSupplierContacted, contac
                     gap: 5,
                     padding: "4px 10px",
                     background: showIneligibleSuppliers ? "#5D2A0A" : "#E8D5C4",
-                    color: showIneligibleSuppliers ? "#FAF7F2" : "#5D2A0A",
+                    color: showIneligibleSuppliers ? "#F6F5F2" : "#5D2A0A",
                     border: showIneligibleSuppliers ? "1px solid #5D2A0A" : "1px solid #D9C4B8",
                     borderRadius: 6,
                     fontSize: 11,
@@ -356,7 +356,7 @@ const GroupedSupplierMatches = ({ onSuppliersUpdate, onSupplierContacted, contac
               style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
               title="Purpose"
             >
-              <span style={{ color: "#4A352F" }}>
+              <span style={{ color: "#372C27" }}>
                 {purpose}
               </span>
             </div>

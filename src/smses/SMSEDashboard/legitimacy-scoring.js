@@ -33,10 +33,10 @@ export const CATEGORY_HEADINGS = {
   thirdParty: "Third-Party Validation",
 }
 export const CATEGORY_COLORS = {
-  foundational: "#8D6E63",
-  digital: "#6D4C41",
-  track: "#A67C52",
-  thirdParty: "#D7CCC8",
+  foundational: "#6B6B6B",
+  digital: "#4A3B34",
+  track: "#9E6E3C",
+  thirdParty: "#E4E4E4",
 }
 
 export const weightingsByStage = {
@@ -261,7 +261,7 @@ export const VERDICT_CREDIT = {
 export const STATE_STYLE = {
   valid:        { dot: "#4CAF50", label: "Counted in full" },
   verified:     { dot: "#4CAF50", label: "Verified at upload" },
-  weak:         { dot: "#FFC107", label: "Counted at 60%" },
+  weak:         { dot: "#B86E00", label: "Counted at 60%" },
   questionable: { dot: "#FF9800", label: "Counted at 30%" },
   invalid:      { dot: "#B71C1C", label: "Not counted" },
   expired:      { dot: "#B71C1C", label: "Not counted — expired" },

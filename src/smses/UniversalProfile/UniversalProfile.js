@@ -5,6 +5,7 @@ import { doc, setDoc, getDoc } from "firebase/firestore"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { auth, db, storage } from "../../firebaseConfig"
 import "./UniversalProfile.css"
+import { PageHero, VisStyle } from "../../opportunities/visuals"
 import Instructions from "./instructions"
 import EntityOverview from "./entity-overview"
 import BrandAssets from "./brand-assets"
@@ -159,6 +160,9 @@ const onboardingSteps = [
 
 export default function UniversalProfile() {
   const [loading, setLoading] = useState(true)
+  // Messages show as a toast, not a browser pop-up (visual pass, 13 Dec 2026).
+  const [note, setNote] = useState(null)
+  const say = (text, tone = "good") => { setNote({ text, tone }); setTimeout(() => setNote((n) => (n && n.text === text ? null : n)), 5000) }
   const [error, setError] = useState(null)
   const navigate = useNavigate()
 
@@ -484,7 +488,7 @@ export default function UniversalProfile() {
       throw new Error("Company members cannot submit the full company profile.")
     }
     if (section && !canEditSection(section)) {
-      alert(`You don't have permission to edit the ${sections.find((s) => s.id === section)?.label.replace(/\n/g, " ")} section.`)
+      say(`You don't have permission to edit the ${sections.find((s) => s.id === section)?.label.replace(/\n/g, " ")} section.`, "bad")
       setLoading(false); return
     }
     const docRef = doc(db, "universalProfiles", userId)
@@ -540,7 +544,7 @@ export default function UniversalProfile() {
         resumeUrl: window.location.href,
       }).catch((err) => console.error("Draft saved notification error:", err))
     } catch (nudgeErr) { console.warn("Could not dispatch draft saved nudge:", nudgeErr) }
-    alert("Section saved!")
+    say("Section saved")
   }
 
   const handleSaveAndContinue = async () => {
@@ -570,7 +574,7 @@ export default function UniversalProfile() {
 
   const handleSubmitProfile = async () => {
     if (isCompanyMember) {
-      alert("Only the company owner can submit the full company profile.")
+      say("Only the company owner can submit the full company profile.", "bad")
       return
     }
     const completedWithDeclaration = { ...completedSections, declarationConsent: true }
@@ -582,7 +586,7 @@ export default function UniversalProfile() {
     )
     if (!allValid) {
       const issues = Object.entries(sectionStatus).filter(([_, s]) => !s.valid || !s.completed).map(([_, s]) => `❌ ${s.name.replace(/\n/g, " ")} is incomplete or invalid.`)
-      alert("Profile submission blocked:\n\n" + issues.join("\n"))
+      say(`Not ready to submit yet: ${issues.join("; ")}`, "bad")
       return
     }
     try {
@@ -598,10 +602,10 @@ export default function UniversalProfile() {
       else setShowSummary(true)
       setIsEditing(false)
       window.scrollTo(0, 0)
-    } catch (err) { console.error("Failed to submit profile:", err); alert("Failed to submit profile. Please try again."); setProfileSubmitted(false) }
+    } catch (err) { console.error("Failed to submit profile:", err); say("We couldn't submit your profile. Nothing was lost. Try again.", "bad"); setProfileSubmitted(false) }
   }
 
-  const handleRegistrationComplete = async () => { alert("Your profile has been successfully submitted!"); navigate("/dashboard") }
+  const handleRegistrationComplete = async () => { say("Your profile has been submitted"); setTimeout(() => navigate("/dashboard"), 1200) }
   const handleNextOnboardingStep = () => { if (currentOnboardingStep < onboardingSteps.length - 1) setCurrentOnboardingStep(currentOnboardingStep + 1); else setShowWelcomePopup(false) }
   const handleCloseWelcomePopup = () => setShowWelcomePopup(false)
   const handleCloseCongratulationsPopup = () => { setShowCongratulationsPopup(false); setShowSummary(true); window.scrollTo(0, 0) }
@@ -846,8 +850,11 @@ export default function UniversalProfile() {
 
   const sectionEditable = canEditSection(activeSection)
 
+  const doneCount = sections.filter((x) => completedSections[x.id]).length
   return (
     <div className="universal-profile-container">
+      <VisStyle />
+      {note && <div role="status" style={{ position: "fixed", left: "50%", bottom: 24, transform: "translateX(-50%)", zIndex: 3000, maxWidth: "min(560px, calc(100% - 32px))", background: note.tone === "bad" ? "#FBE9E7" : "#1C1C1C", color: note.tone === "bad" ? "#8E241C" : "#FFFFFF", border: note.tone === "bad" ? "1px solid #F2C2BC" : "none", borderRadius: 12, padding: "12px 16px", fontSize: 14, fontWeight: 600, boxShadow: "0 10px 30px rgba(0,0,0,0.18)", display: "flex", gap: 12, alignItems: "center" }}>{note.text}<button type="button" onClick={() => setNote(null)} aria-label="Dismiss" style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 18, lineHeight: 1 }}>×</button></div>}
       {validationModal.open && (
         <div className="popup-overlay">
           <div className="validation-popup">
@@ -897,14 +904,13 @@ export default function UniversalProfile() {
         </div>
       )}
 
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem", marginBottom: "1.25rem" }}>
-        <h1 style={{ margin: 0 }}>
-          {isCompanyMember
-            ? `${companyName || "Company"} – Universal Profile`
-            : isNGO
-            ? "My NGO Profile"
-            : "My Universal Profile"}
-        </h1>
+      <div style={{ display: "grid", gap: 12, marginBottom: "1.25rem" }}>
+        <PageHero
+          title={isCompanyMember ? `${companyName || "Company"}: business profile` : isNGO ? "Your organisation's profile" : "Your business profile"}
+          line={isNGO ? "One profile for grantmakers, CSI sponsors and partners. Complete it once." : "One profile behind your BIG Score, matches, tenders and funding. Complete it once."}
+          kind="document"
+          stats={[{ n: `${doneCount}/${sections.length}`, label: "sections complete" }, { n: `${Math.round((doneCount / Math.max(1, sections.length)) * 100)}%`, label: "done" }]}
+        />
         <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
           <ProfileScopeSwitcher />
           {objectiveViewActive && (
@@ -926,14 +932,14 @@ export default function UniversalProfile() {
                 alignItems: "center",
                 gap: "6px",
                 padding: "6px 14px",
-                background: isNGO ? "linear-gradient(135deg, #7d5a50, #4a352f)" : "#ffffff",
-                color: isNGO ? "#faf7f2" : "#7d5a50",
-                border: "1px solid #7d5a50",
+                background: isNGO ? "linear-gradient(135deg, #6B6B6B, #372C27)" : "#ffffff",
+                color: isNGO ? "#F6F5F2" : "#6B6B6B",
+                border: "1px solid #6B6B6B",
                 borderRadius: "8px",
                 fontSize: "12px",
                 fontWeight: "600",
                 cursor: "pointer",
-                boxShadow: "0 2px 6px rgba(74, 53, 47, 0.15)",
+                boxShadow: "0 2px 6px rgba(55, 44, 39, 0.15)",
                 transition: "all 0.2s ease",
               }}
             >
@@ -946,11 +952,11 @@ export default function UniversalProfile() {
             display: "inline-flex",
             alignItems: "center",
             gap: "0.5rem",
-            backgroundColor: "#fef9c3",
-            border: "1.5px solid #eab308",
+            backgroundColor: "#E6F3EC",
+            border: "1.5px solid #BFE0CD",
             padding: "0.4rem 0.9rem",
             borderRadius: "9999px",
-            color: "#854d0e",
+            color: "#1F5A40",
             fontWeight: "600",
             fontSize: "0.9rem",
             boxShadow: "0 1px 3px rgba(0,0,0,0.08)"
@@ -963,7 +969,7 @@ export default function UniversalProfile() {
 
       <div className="profile-tracker">
         {isCompanyMember && (
-          <div style={{ backgroundColor: userRole === "viewer" ? "#fef3c7" : "#e0f2fe", border: `1px solid ${userRole === "viewer" ? "#f59e0b" : "#0369a1"}`, borderRadius: "8px", padding: "1rem", marginBottom: "1rem" }}>
+          <div style={{ backgroundColor: userRole === "viewer" ? "#FFF1DC" : "#e0f2fe", border: `1px solid ${userRole === "viewer" ? "#f59e0b" : "#0369a1"}`, borderRadius: "8px", padding: "1rem", marginBottom: "1rem" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.5rem" }}>
               <Users size={20} color={userRole === "viewer" ? "#f59e0b" : "#0369a1"} />
               <p style={{ margin: 0, color: userRole === "viewer" ? "#f59e0b" : "#0369a1", fontWeight: "600" }}>Company Member - Role: {userRole?.toUpperCase()}</p>
@@ -983,7 +989,7 @@ export default function UniversalProfile() {
 
       <div className="content-card">
         {!sectionEditable && activeSection !== "instructions" && (
-          <div style={{ backgroundColor: "#fef3c7", border: "1px solid #f59e0b", color: "#92400e", borderRadius: "8px", padding: "0.75rem 1rem", marginBottom: "1rem", fontSize: "0.875rem" }}>
+          <div style={{ backgroundColor: "#FFF1DC", border: "1px solid #f59e0b", color: "#92400e", borderRadius: "8px", padding: "0.75rem 1rem", marginBottom: "1rem", fontSize: "0.875rem" }}>
             View only – your role ({userRole}) can't edit this section.
           </div>
         )}

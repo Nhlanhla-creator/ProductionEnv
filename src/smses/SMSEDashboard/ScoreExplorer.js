@@ -50,17 +50,17 @@ import {
 // ─────────────────────────────────────────────────────────────────────────
 
 export const T = {
-  ink: "#4e342e",
-  body: "#6d4c41",
-  mute: "#8d6e63",
-  faint: "#a1887f",
-  line: "#e8ddd6",
-  line2: "#d7ccc8",
+  ink: "#372C27",
+  body: "#4A3B34",
+  mute: "#6B6B6B",
+  faint: "#9E6E3C",
+  line: "#E4E4E4",
+  line2: "#E4E4E4",
   hair: "#f0e8e0",
-  surface: "#faf8f6",
+  surface: "#F6F5F2",
   sand: "#f3e8dc",
-  brand: "#8d6e63",
-  brandDeep: "#5d4037",
+  brand: "#6B6B6B",
+  brandDeep: "#372C27",
   good: "#1B5E20",
   goodMid: "#2E7D32",
   goodBg: "#e8f5e9",
@@ -70,7 +70,7 @@ export const T = {
   badBg: "#fdecea",
   badLine: "#e6b8ac",
   warn: "#8a5a00",
-  warnBg: "#fff8e1",
+  warnBg: "#FFF1DC",
   warnLine: "#e8d0a8",
 };
 
@@ -151,7 +151,7 @@ function Pill({ tone = "good", children, icon: Icon }) {
       ? { fg: T.bad, bg: T.badBg, br: T.badLine }
       : tone === "warn"
       ? { fg: T.warn, bg: T.warnBg, br: T.warnLine }
-      : { fg: T.mute, bg: "#f5f2f0", br: T.line2 };
+      : { fg: T.mute, bg: "#F6F5F2", br: T.line2 };
   return (
     <span
       style={{
@@ -221,7 +221,7 @@ function GoButton({ label, onClick, disabled, small }) {
       disabled={disabled}
       style={{
         padding: small ? "6px 12px" : "9px 16px",
-        background: "linear-gradient(135deg,#5d4037 0%,#4a2c20 100%)",
+        background: "linear-gradient(135deg,#372C27 0%,#4a2c20 100%)",
         color: "white",
         border: "none",
         borderRadius: "8px",
@@ -464,7 +464,7 @@ function ItemRow({ item, fmtPts, onNavigate }) {
 const SEVERITY = {
   critical: { fg: "#B71C1C", bg: "#fdecea", br: "#e6b8ac", label: "Critical" },
   high: { fg: "#EF6C00", bg: "#fff3e0", br: "#f0d0a8", label: "High" },
-  moderate: { fg: "#8a5a00", bg: "#fff8e1", br: "#e8d0a8", label: "Moderate" },
+  moderate: { fg: "#8a5a00", bg: "#FFF1DC", br: "#e8d0a8", label: "Moderate" },
 };
 
 function FindingsPanel({ findings, mode }) {
@@ -782,7 +782,7 @@ function ElementRow({ element, fmtPts, onOpen, openPop, setOpenPop }) {
                       padding: "7px",
                       borderRadius: "7px",
                       border: "none",
-                      background: "linear-gradient(135deg,#5d4037 0%,#4a2c20 100%)",
+                      background: "linear-gradient(135deg,#372C27 0%,#4a2c20 100%)",
                       color: "white",
                       fontWeight: 700,
                       fontSize: "11.5px",
@@ -1005,16 +1005,16 @@ export default function ScoreExplorer({
         <>
           <Prose style={{ marginBottom: "14px" }}>{about.definition}</Prose>
           {about.definitionNotes?.map((n, i) => (
-            <div key={i} style={{ background: "#efebe9", padding: "13px 14px", borderRadius: "8px", borderLeft: `4px solid ${T.brand}`, marginBottom: "10px" }}>
+            <div key={i} style={{ background: "#F6F5F2", padding: "13px 14px", borderRadius: "8px", borderLeft: `4px solid ${T.brand}`, marginBottom: "10px" }}>
               <div style={{ fontWeight: 700, color: T.body, marginBottom: "5px", fontSize: "12.5px" }}>{n.title}</div>
               <Prose style={{ fontSize: "12.5px" }}>{n.body}</Prose>
             </div>
           ))}
-          <div style={{ background: "#efebe9", padding: "13px 14px", borderRadius: "8px", borderLeft: `4px solid ${T.brand}`, marginBottom: "10px" }}>
+          <div style={{ background: "#F6F5F2", padding: "13px 14px", borderRadius: "8px", borderLeft: `4px solid ${T.brand}`, marginBottom: "10px" }}>
             <div style={{ fontWeight: 700, color: T.body, marginBottom: "5px", fontSize: "12.5px" }}>What procurement & supply chain read into this</div>
             <Prose style={{ fontSize: "12.5px" }}>{about.procurementSupplyChainRead || about.procurementRead || buyerReadCopy(title)}</Prose>
           </div>
-          <div style={{ background: "#efebe9", padding: "13px 14px", borderRadius: "8px", borderLeft: `4px solid ${T.brand}`, marginBottom: "10px" }}>
+          <div style={{ background: "#F6F5F2", padding: "13px 14px", borderRadius: "8px", borderLeft: `4px solid ${T.brand}`, marginBottom: "10px" }}>
             <div style={{ fontWeight: 700, color: T.body, marginBottom: "5px", fontSize: "12.5px" }}>What funders & investors read into this</div>
             <Prose style={{ fontSize: "12.5px" }}>{about.funderInvestorRead || about.investorRead || about.funderRead || capitalReadCopy(title)}</Prose>
           </div>
@@ -1061,7 +1061,7 @@ export default function ScoreExplorer({
     return (
       <>
         {about.weighting.formula && (
-          <div style={{ background: "#efebe9", padding: "14px", borderRadius: "8px", borderLeft: `4px solid ${T.brand}`, marginBottom: "14px" }}>
+          <div style={{ background: "#F6F5F2", padding: "14px", borderRadius: "8px", borderLeft: `4px solid ${T.brand}`, marginBottom: "14px" }}>
             <div style={{ fontWeight: 700, color: T.body, marginBottom: "7px", fontSize: "12.5px" }}>How a point value is worked out</div>
             <div style={{ fontFamily: "monospace", fontSize: "11.5px", background: "white", padding: "8px 10px", borderRadius: "6px", border: "1px solid #e0d5c8" }}>
               {about.weighting.formula}
@@ -1181,7 +1181,7 @@ export default function ScoreExplorer({
                 padding: "8px 6px",
                 borderRadius: "8px",
                 border: `1px solid ${active === t.key ? T.brandDeep : T.line}`,
-                background: active === t.key ? "linear-gradient(135deg,#5d4037 0%,#4a2c20 100%)" : "white",
+                background: active === t.key ? "linear-gradient(135deg,#372C27 0%,#4a2c20 100%)" : "white",
                 color: active === t.key ? "white" : T.brandDeep,
                 fontWeight: 700,
                 fontSize: "11.5px",
@@ -1511,7 +1511,7 @@ export default function ScoreExplorer({
         )}
 
         {potential.lockedItems?.length > 0 && (
-          <div style={{ marginTop: "13px", padding: "12px", background: "#f5f2f0", border: `1px solid ${T.line2}`, borderRadius: "9px", fontSize: "11.5px", color: T.body, lineHeight: 1.65 }}>
+          <div style={{ marginTop: "13px", padding: "12px", background: "#F6F5F2", border: `1px solid ${T.line2}`, borderRadius: "9px", fontSize: "11.5px", color: T.body, lineHeight: 1.65 }}>
             <div style={{ fontWeight: 800, marginBottom: "4px", display: "flex", alignItems: "center", gap: "6px", textTransform: "uppercase", letterSpacing: "0.5px", fontSize: "10.5px" }}>
               <Lock size={12} /> {potential.lockedTitle || "Not listed above"}
               {potential.locked > 0 ? ` — ${fmtPts(potential.locked)}` : ""}
@@ -1743,7 +1743,7 @@ export default function ScoreExplorer({
       )}
 
       {/* Body — one screen, one job */}
-      <div ref={bodyRef} style={{ padding: "16px", overflowY: "auto", background: "#f5f2f0", flex: 1 }}>
+      <div ref={bodyRef} style={{ padding: "16px", overflowY: "auto", background: "#F6F5F2", flex: 1 }}>
         {renderFrame()}
       </div>
 

@@ -3,7 +3,7 @@ import { getAuth } from "firebase/auth";
 import { getDoc, doc, updateDoc, serverTimestamp, onSnapshot,  deleteDoc, collection, getDocs } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { db, auth } from "../../firebaseConfig";
-import { ChevronDown, ChevronUp, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import { onAuthStateChanged } from "firebase/auth";
 import { GoogleGenAI } from "@google/genai";
 import {
@@ -28,6 +28,7 @@ import {
   getObjectiveDocumentCategories,
   getObjectiveViewConfig,
 } from "../../utils/smeObjectiveView";
+import { PageHero, VisStyle } from "../../opportunities/visuals"
 
 const BRAND_ASSET_DOCUMENTS = {
   "Company Logo": { id: "company_logo", field: "companyLogo" },
@@ -239,7 +240,6 @@ const MyDocuments = () => {
   const [, setEditingDoc] = useState({ docLabel: null, docIndex: null });
   const [, setEditNameValue] = useState("");
   // State for guidelines expand/collapse
-  const [showFullGuidelines, setShowFullGuidelines] = useState(false);
 const [highlightedDoc, setHighlightedDoc] = useState(null);
   const { notifyDocumentExpiryWarning } = useVerificationNudges(auth.currentUser);
   const {
@@ -1045,7 +1045,7 @@ console.info("Download URL retrieved successfully");
     boxSizing: "border-box",
     position: "relative",
     transition: "padding 0.3s ease",
-    backgroundColor: "#faf8f6"
+    backgroundColor: "#F6F5F2"
   });
  if (!getAuth().currentUser && !loading) {
    return (
@@ -1053,10 +1053,10 @@ console.info("Download URL retrieved successfully");
        <div style={{
          textAlign: "center",
          padding: "20px",
-         backgroundColor: "#f5f2f0",
+         backgroundColor: "#F6F5F2",
          borderRadius: "16px",
-         border: "2px dashed #d7ccc8",
-         color: "#6d4c41",
+         border: "2px dashed #E4E4E4",
+         color: "#4A3B34",
          fontSize: "1.125rem",
          fontWeight: "500"
        }}>
@@ -1123,9 +1123,9 @@ console.info("Download URL retrieved successfully");
            gap: "8px",
            marginBottom: "20px",
            padding: "16px",
-           backgroundColor: "#f5f2f0",
+           backgroundColor: "#F6F5F2",
            borderRadius: "8px",
-           border: "1px solid #d7ccc8"
+           border: "1px solid #E4E4E4"
          }}>
            <button
              onClick={() => window.location.href = "/profile"} 
@@ -1135,8 +1135,8 @@ console.info("Download URL retrieved successfully");
                gap: "6px",
                padding: "8px 16px",
                backgroundColor: "transparent",
-               color: "#8d6e63",
-               border: "1px solid #8d6e63",
+               color: "#6B6B6B",
+               border: "1px solid #6B6B6B",
                borderRadius: "6px",
                fontSize: "14px",
                fontWeight: "500",
@@ -1144,24 +1144,24 @@ console.info("Download URL retrieved successfully");
                transition: "all 0.2s ease"
              }}
              onMouseEnter={(e) => {
-               e.target.style.backgroundColor = "#8d6e63";
+               e.target.style.backgroundColor = "#6B6B6B";
                e.target.style.color = "white";
              }}
              onMouseLeave={(e) => {
                e.target.style.backgroundColor = "transparent";
-               e.target.style.color = "#8d6e63";
+               e.target.style.color = "#6B6B6B";
              }}
            >
              ← Universal Profile
            </button>
-           <span style={{ color: "#8d6e63" }}>→</span>
-           <span style={{ color: "#5d4037", fontWeight: "600" }}>My Documents</span>
+           <span style={{ color: "#6B6B6B" }}>→</span>
+           <span style={{ color: "#372C27", fontWeight: "600" }}>My Documents</span>
          </div>
        )}
 
        {isInvestorView && (
          <div style={{
-           backgroundColor: '#8d6e63',
+           backgroundColor: '#6B6B6B',
            color: 'white',
            padding: '12px 20px',
            borderRadius: '8px',
@@ -1203,176 +1203,27 @@ console.info("Download URL retrieved successfully");
          maxWidth: "1400px",
          margin: "0 auto",
        }}>
-         <div className="my-documents-header" style={{
-           marginBottom: "32px",
-           padding: "32px",
-           background: "linear-gradient(135deg, #f5f2f0 0%, #faf8f6 100%)",
-           borderRadius: "16px",
-           boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-           border: "2px solid #d7ccc8"
-         }}>
-           <h1 style={{
-             fontSize: "2.5rem",
-             fontWeight: "700",
-             color: "#5d4037",
-             margin: "0 0 8px 0",
-             letterSpacing: "-0.025em"
-           }}>
-             {isInvestorView
-               ? `${viewingSMEName}'s ${hasRequiredDocSet ? "Required Documents" : "Documents"}`
-               : "My Documents"}
-           </h1>
-           {objectiveViewActive && (
-             <button
-                type="button"
-                onClick={() => setShowEverything(true)}
-                style={{
-                  marginTop: "12px",
-                  padding: "8px 14px",
-                  backgroundColor: "transparent",
-                  color: "#8d6e63",
-                  border: "1px solid #8d6e63",
-                  borderRadius: "6px",
-                  fontSize: "13px",
-                  fontWeight: "600",
-                  cursor: "pointer",
-                }}
-             >
-                Show everything
-             </button>
-           )}
-           <p style={{
-             fontSize: "1.125rem",
-             color: "#6d4c41",
-             margin: "0",
-             fontWeight: "400"
-           }}>
-             {isInvestorView
-               ? (hasRequiredDocSet
-                 ? "Reviewing the documents required by your programme"
-                 : "Reviewing everything this business has on file")
+         {/* Visual pass (13 Dec 2026): a picture banner and the file rules as icons, instead of a text box. */}
+         <div className="my-documents-header" style={{ marginBottom: "28px", display: "grid", gap: "14px", fontFamily: "'Inter', system-ui, sans-serif" }}>
+           <VisStyle />
+           <PageHero
+             kind="document"
+             title={isInvestorView ? `${viewingSMEName}'s ${hasRequiredDocSet ? "required documents" : "documents"}` : "Your documents, in one place"}
+             line={isInvestorView
+               ? (hasRequiredDocSet ? "The documents required by your programme." : "Everything this business has on file.")
                : objectiveViewActive
-                 ? `Showing documents related to your ${getObjectiveViewConfig(primaryObjective)?.title} objective. This view does not mean every item is required.`
-                 : "Track all your submitted documents in one place"}
-           </p>
-
-           {/* Document Submission Guidelines */}
-           <div style={{
-             backgroundColor: "#f5f2f0",
-             border: "2px solid #d7ccc8",
-             borderRadius: "12px",
-             padding: "24px",
-             marginBottom: "30px"
-           }}>
-             <h3 style={{
-               fontSize: "18px",
-               fontWeight: "600",
-               color: "#5d4037",
-               marginBottom: "16px",
-               display: "flex",
-               alignItems: "center",
-               justifyContent: "space-between",
-               gap: "8px",
-               flexWrap: "wrap"
-             }}>
-               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                 📋 Document Submission Guidelines
-               </div>
-               <button
-                 onClick={() => setShowFullGuidelines(!showFullGuidelines)}
-                 style={{
-                   display: "inline-flex",
-                   alignItems: "center",
-                   gap: "6px",
-                   padding: "6px 12px",
-                   backgroundColor: "transparent",
-                   color: "#8d6e63",
-                   border: "1px solid #8d6e63",
-                   borderRadius: "6px",
-                   fontSize: "12px",
-                   fontWeight: "500",
-                   cursor: "pointer",
-                   transition: "all 0.2s ease"
-                 }}
-                 onMouseEnter={(e) => {
-                   e.target.style.backgroundColor = "#8d6e63";
-                   e.target.style.color = "white";
-                 }}
-                 onMouseLeave={(e) => {
-                   e.target.style.backgroundColor = "transparent";
-                   e.target.style.color = "#8d6e63";
-                 }}
-               >
-                 {showFullGuidelines ? "See Less" : "See More"}
-                 {showFullGuidelines ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-               </button>
-             </h3>
-             
-             <p style={{
-               color: "#6d4c41",
-               lineHeight: "1.6",
-               marginBottom: showFullGuidelines ? "20px" : "0"
-             }}>
-               To ensure smooth processing and consistent formatting across our systems, we only accept specific file types and sizes.
-               {!showFullGuidelines && " Click 'See More' for detailed guidelines."}
-             </p>
-
-             {showFullGuidelines && (
-               <div style={{
-                 display: "grid",
-                 gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-                 gap: "20px",
-                 marginTop: "20px",
-                 animation: "fadeIn 0.3s ease"
-               }}>
-                 <div style={{
-                   backgroundColor: "#efebe9",
-                   padding: "16px",
-                   borderRadius: "8px",
-                   borderLeft: "4px solid #4caf50"
-                 }}>
-                   <h4 style={{ fontSize: "14px", fontWeight: "600", color: "#2e7d32", marginBottom: "12px" }}>✅ Accepted File Formats</h4>
-                   <ul style={{ margin: "0", paddingLeft: "20px", color: "#5d4037", fontSize: "14px", lineHeight: "1.5" }}>
-                     <li style={{ marginBottom: "4px" }}><strong>PDF</strong> (.pdf) – Preferred format for all official documents</li>
-                     <li style={{ marginBottom: "4px" }}><strong>Excel Spreadsheets</strong> (.xls, .xlsx) – For financials or data tables</li>
-                     <li style={{ marginBottom: "4px" }}><strong>Image Files</strong> (.jpg, .jpeg, .png) – For scanned IDs or proof of address</li>
-                   </ul>
-                 </div>
-
-                 <div style={{
-                   backgroundColor: "#efebe9",
-                   padding: "16px",
-                   borderRadius: "8px",
-                   borderLeft: "4px solid #ff9800"
-                 }}>
-                   <h4 style={{ fontSize: "14px", fontWeight: "600", color: "#f57c00", marginBottom: "12px" }}>⚠️ File Size Limit</h4>
-                   <ul style={{ margin: "0", paddingLeft: "20px", color: "#5d4037", fontSize: "14px", lineHeight: "1.5" }}>
-                     <li>Maximum upload size: <strong>10 MB per file</strong></li>
-                   </ul>
-                 </div>
-
-                 <div style={{
-                   backgroundColor: "#efebe9",
-                   padding: "16px",
-                   borderRadius: "8px",
-                   borderLeft: "4px solid #f44336"
-                 }}>
-                   <h4 style={{ fontSize: "14px", fontWeight: "600", color: "#c62828", marginBottom: "12px" }}>🚫 Unsupported Formats</h4>
-                   <ul style={{ margin: "0", paddingLeft: "20px", color: "#5d4037", fontSize: "14px", lineHeight: "1.5" }}>
-                     <li style={{ marginBottom: "4px" }}>No ZIP/RAR folders, executable files (.exe), or Google Docs/Drive links</li>
-                     <li style={{ marginBottom: "4px" }}>Please download and upload original files directly (no screenshots or photos of screens)</li>
-                   </ul>
-                 </div>
-               </div>
-             )}
+                 ? `Documents for your ${getObjectiveViewConfig(primaryObjective)?.title} objective. Not every item is required.`
+                 : "Upload each document once. It counts towards your BIG Score, funding, tenders and supplier checks."}
+           >
+             {objectiveViewActive && <button type="button" onClick={() => setShowEverything(true)} style={{ padding: "9px 14px", background: "#F2F0E6", color: "#372C27", border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: 600, cursor: "pointer" }}>Show everything</button>}
+           </PageHero>
+           <div role="list" aria-label="File rules" style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+             {[["PDF, Excel or image", "#2E7D5B", "M5 3h7l4 4v10H5zM12 3v4h4"], ["Up to 10 MB a file", "#2F7A8C", "M4 14h12M10 4v8M6 8l4 4 4-4"], ["Original files only", "#754A2D", "M10 3a7 7 0 1 0 .01 0M7 10l2 2 4-4"], ["No ZIP, .exe or Drive links", "#C2352B", "M5 5l10 10M15 5L5 15"]].map(([t, c, d]) => (
+               <span role="listitem" key={t} style={{ display: "inline-flex", alignItems: "center", gap: "8px", background: "#FFFFFF", border: "1px solid #E4E4E4", borderRadius: "999px", padding: "6px 14px 6px 6px", fontSize: "13px", fontWeight: 600, color: "#1C1C1C" }}>
+                 <span aria-hidden="true" style={{ width: 26, height: 26, borderRadius: "50%", background: c, display: "grid", placeItems: "center" }}><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg></span>{t}
+               </span>
+             ))}
            </div>
-
-           <style>{`
-             @keyframes fadeIn {
-               from { opacity: 0; transform: translateY(-10px); }
-               to { opacity: 1; transform: translateY(0); }
-             }
-           `}</style>
          </div>
 
          {/* Document Expiry Warnings Banner (SP8.41) */}
@@ -1401,7 +1252,7 @@ console.info("Download URL retrieved successfully");
                    alignItems: "center",
                    justifyContent: "space-between",
                    padding: "10px 14px",
-                   backgroundColor: item.expiryType === "expired" ? "#fee2e2" : "#fef3c7",
+                   backgroundColor: item.expiryType === "expired" ? "#fee2e2" : "#FFF1DC",
                    border: `1px solid ${item.expiryType === "expired" ? "#f87171" : "#fcd34d"}`,
                    borderRadius: "8px",
                    fontSize: "0.875rem"
@@ -1462,13 +1313,13 @@ console.info("Download URL retrieved successfully");
              width: '50px',
              height: '50px',
              border: '4px solid #e0e0e0',
-             borderTop: '4px solid #a67c52',
+             borderTop: '4px solid #9E6E3C',
              borderRadius: '50%',
              animation: 'spin 1s linear infinite',
              margin: '0 auto 20px auto'
            }}></div>
-           <p style={{ margin: 0, color: '#5d4037', fontSize: '16px', fontWeight: '600', fontFamily: 'Arial, sans-serif' }}>Uploading Document...</p>
-           <p style={{ margin: '10px 0 0 0', color: '#8d6e63', fontSize: '12px', fontStyle: 'italic' }}>Please wait while we process your file</p>
+           <p style={{ margin: 0, color: '#372C27', fontSize: '16px', fontWeight: '600', fontFamily: 'Arial, sans-serif' }}>Uploading Document...</p>
+           <p style={{ margin: '10px 0 0 0', color: '#6B6B6B', fontSize: '12px', fontStyle: 'italic' }}>Please wait while we process your file</p>
          </div>
        </div>
      )}

@@ -1,12 +1,12 @@
 :root {
-  --light-brown: #f5f0e1;
-  --medium-brown: #e6d7c3;
-  --accent-brown: #c8b6a6;
-  --primary-brown: #a67c52;
-  --dark-brown: #7d5a50;
-  --text-brown: #4a352f;
-  --background-brown: #faf7f2;
-  --pale-brown: #f0e6d9;
+  --light-brown: #F2F0E6;
+  --medium-brown: #F2F0E6;
+  --accent-brown: #BCAE9C;
+  --primary-brown: #9E6E3C;
+  --dark-brown: #6B6B6B;
+  --text-brown: #372C27;
+  --background-brown: #F6F5F2;
+  --pale-brown: #F2F0E6;
 }
 
 .tracker-card {

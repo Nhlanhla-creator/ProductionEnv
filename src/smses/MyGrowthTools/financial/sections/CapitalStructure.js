@@ -209,14 +209,14 @@ const DividendHistory = ({ currentUser, isInvestorView }) => {
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-        <h3 style={{ color: "#5d4037", margin: 0, fontSize: "1.1rem", fontWeight: 600 }}>Dividend History</h3>
+        <h3 style={{ color: "#372C27", margin: 0, fontSize: "1.1rem", fontWeight: 600 }}>Dividend History</h3>
         <div style={{ display: "flex", gap: "10px" }}>
           {!isInvestorView && (
             <button
               onClick={() => setShowEditForm(!showEditForm)}
               style={{
                 padding: "6px 12px",
-                backgroundColor: "#5d4037",
+                backgroundColor: "#372C27",
                 color: "#fdfcfb",
                 border: "none",
                 borderRadius: "4px",
@@ -265,7 +265,7 @@ const DividendHistory = ({ currentUser, isInvestorView }) => {
                     border: "none",
                     textAlign: "left",
                     cursor: "pointer",
-                    color: "#5d4037",
+                    color: "#372C27",
                     fontSize: "0.8rem",
                   }}
                 >
@@ -281,7 +281,7 @@ const DividendHistory = ({ currentUser, isInvestorView }) => {
                     border: "none",
                     textAlign: "left",
                     cursor: "pointer",
-                    color: "#5d4037",
+                    color: "#372C27",
                     fontSize: "0.8rem",
                   }}
                 >
@@ -365,7 +365,7 @@ const DividendHistory = ({ currentUser, isInvestorView }) => {
                   border: "1px solid #d4c4b0",
                   borderRadius: "4px",
                   fontSize: "0.8rem",
-                  backgroundColor: "#f0e6d9",
+                  backgroundColor: "#F2F0E6",
                 }}
                 placeholder="Total Issued (auto)"
                 readOnly
@@ -457,7 +457,7 @@ const DividendHistory = ({ currentUser, isInvestorView }) => {
       ) : (
         <div
           style={{
-            backgroundColor: "#f0e6d9",
+            backgroundColor: "#F2F0E6",
             padding: "15px",
             borderRadius: "6px",
             overflowX: "auto",
@@ -467,7 +467,7 @@ const DividendHistory = ({ currentUser, isInvestorView }) => {
             style={{
               width: "100%",
               borderCollapse: "collapse",
-              color: "#5d4037",
+              color: "#372C27",
               fontSize: "0.85rem",
             }}
           >
@@ -492,7 +492,7 @@ const DividendHistory = ({ currentUser, isInvestorView }) => {
                   <tr
                     key={index}
                     style={{
-                      borderBottom: "1px solid #e6d7c3",
+                      borderBottom: "1px solid #F2F0E6",
                     }}
                   >
                     <td style={{ padding: "10px" }}>{div.year}</td>
@@ -740,14 +740,14 @@ const CapTableOverview = ({ currentUser, isInvestorView }) => {
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-          <h3 style={{ color: "#5d4037", margin: 0, fontSize: "1.1rem", fontWeight: 600 }}>Cap Table Overview</h3>
+          <h3 style={{ color: "#372C27", margin: 0, fontSize: "1.1rem", fontWeight: 600 }}>Cap Table Overview</h3>
           <div style={{ display: "flex", gap: "10px" }}>
             {!isInvestorView && (
               <button
                 onClick={() => setShowEditForm(!showEditForm)}
                 style={{
                   padding: "6px 12px",
-                  backgroundColor: "#5d4037",
+                  backgroundColor: "#372C27",
                   color: "#fdfcfb",
                   border: "none",
                   borderRadius: "4px",
@@ -796,7 +796,7 @@ const CapTableOverview = ({ currentUser, isInvestorView }) => {
                       border: "none",
                       textAlign: "left",
                       cursor: "pointer",
-                      color: "#5d4037",
+                      color: "#372C27",
                       fontSize: "0.8rem",
                     }}
                   >
@@ -812,7 +812,7 @@ const CapTableOverview = ({ currentUser, isInvestorView }) => {
                       border: "none",
                       textAlign: "left",
                       cursor: "pointer",
-                      color: "#5d4037",
+                      color: "#372C27",
                       fontSize: "0.8rem",
                     }}
                   >
@@ -955,7 +955,7 @@ const CapTableOverview = ({ currentUser, isInvestorView }) => {
             }}
           >
             <div>
-              <h4 style={{ color: "#7d5a50", marginBottom: "15px", fontSize: "1rem" }}>Ownership Structure</h4>
+              <h4 style={{ color: "#6B6B6B", marginBottom: "15px", fontSize: "1rem" }}>Ownership Structure</h4>
               <div style={{ height: "300px" }}>
                 <Pie
                   data={{
@@ -963,8 +963,8 @@ const CapTableOverview = ({ currentUser, isInvestorView }) => {
                     datasets: [
                       {
                         data: investors.map((inv) => inv.shares),
-                        backgroundColor: ["#a67c52", "#8b7355", "#b89f8d", "#e6d7c3", "#f5f0e1"],
-                        borderColor: "#4a352f",
+                        backgroundColor: ["#9E6E3C", "#8b7355", "#b89f8d", "#F2F0E6", "#F2F0E6"],
+                        borderColor: "#372C27",
                         borderWidth: 1,
                       },
                     ],
@@ -993,10 +993,10 @@ const CapTableOverview = ({ currentUser, isInvestorView }) => {
               </div>
             </div>
             <div>
-              <h4 style={{ color: "#7d5a50", marginBottom: "15px", fontSize: "1rem" }}>Investor Details</h4>
+              <h4 style={{ color: "#6B6B6B", marginBottom: "15px", fontSize: "1rem" }}>Investor Details</h4>
               <div
                 style={{
-                  backgroundColor: "#f5f0e1",
+                  backgroundColor: "#F2F0E6",
                   padding: "15px",
                   borderRadius: "6px",
                 }}
@@ -1005,12 +1005,12 @@ const CapTableOverview = ({ currentUser, isInvestorView }) => {
                   style={{
                     width: "100%",
                     borderCollapse: "collapse",
-                    color: "#5d4037",
+                    color: "#372C27",
                     fontSize: "0.85rem",
                   }}
                 >
                   <thead>
-                    <tr style={{ borderBottom: "2px solid #e6d7c3" }}>
+                    <tr style={{ borderBottom: "2px solid #F2F0E6" }}>
                       <th style={{ padding: "10px", textAlign: "left" }}>Investor</th>
                       <th style={{ padding: "10px", textAlign: "right" }}>Shares (%)</th>
                       <th style={{ padding: "10px", textAlign: "right" }}>Investment (RM)</th>
@@ -1018,7 +1018,7 @@ const CapTableOverview = ({ currentUser, isInvestorView }) => {
                   </thead>
                   <tbody>
                     {investors.map((investor, index) => (
-                      <tr key={index} style={{ borderBottom: "1px solid #e6d7c3" }}>
+                      <tr key={index} style={{ borderBottom: "1px solid #F2F0E6" }}>
                         <td style={{ padding: "10px" }}>{investor.name}</td>
                         <td style={{ padding: "10px", textAlign: "right" }}>
                           {totalShares > 0 ? ((investor.shares / totalShares) * 100).toFixed(1) : 0}%
@@ -1026,7 +1026,7 @@ const CapTableOverview = ({ currentUser, isInvestorView }) => {
                         <td style={{ padding: "10px", textAlign: "right" }}>R{(investor.investment || 0).toFixed(1)}</td>
                       </tr>
                     ))}
-                    <tr style={{ borderTop: "2px solid #e6d7c3", fontWeight: "bold" }}>
+                    <tr style={{ borderTop: "2px solid #F2F0E6", fontWeight: "bold" }}>
                       <td style={{ padding: "10px" }}>Total</td>
                       <td style={{ padding: "10px", textAlign: "right" }}>100%</td>
                       <td style={{ padding: "10px", textAlign: "right" }}>R{totalInvestment.toFixed(1)}</td>
@@ -1048,14 +1048,14 @@ const CapTableOverview = ({ currentUser, isInvestorView }) => {
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-          <h3 style={{ color: "#5d4037", margin: 0, fontSize: "1.1rem", fontWeight: 600 }}>IRR on Equity Investments</h3>
+          <h3 style={{ color: "#372C27", margin: 0, fontSize: "1.1rem", fontWeight: 600 }}>IRR on Equity Investments</h3>
           <div style={{ display: "flex", gap: "10px" }}>
             {!isInvestorView && (
               <button
                 onClick={() => setShowIrrEditForm(!showIrrEditForm)}
                 style={{
                   padding: "6px 12px",
-                  backgroundColor: "#5d4037",
+                  backgroundColor: "#372C27",
                   color: "#fdfcfb",
                   border: "none",
                   borderRadius: "4px",
@@ -1104,7 +1104,7 @@ const CapTableOverview = ({ currentUser, isInvestorView }) => {
                       border: "none",
                       textAlign: "left",
                       cursor: "pointer",
-                      color: "#5d4037",
+                      color: "#372C27",
                       fontSize: "0.8rem",
                     }}
                   >
@@ -1120,7 +1120,7 @@ const CapTableOverview = ({ currentUser, isInvestorView }) => {
                       border: "none",
                       textAlign: "left",
                       cursor: "pointer",
-                      color: "#5d4037",
+                      color: "#372C27",
                       fontSize: "0.8rem",
                     }}
                   >
@@ -1336,7 +1336,7 @@ const CapTableOverview = ({ currentUser, isInvestorView }) => {
                     style={{
                       fontSize: "20px",
                       fontWeight: "bold",
-                      color: "#5d4037",
+                      color: "#372C27",
                     }}
                   >
                     {investment.irr}%
@@ -1347,7 +1347,7 @@ const CapTableOverview = ({ currentUser, isInvestorView }) => {
                   onClick={() => toggleIrrInvestment(index)}
                   style={{
                     padding: "6px 12px",
-                    backgroundColor: "#5d4037",
+                    backgroundColor: "#372C27",
                     color: "#fdfcfb",
                     border: "none",
                     borderRadius: "4px",
@@ -2103,7 +2103,7 @@ const CapitalStructure = ({ activeSection, user, isInvestorView }) => {
                 totalTrendFn={() => openTrend("Total Non-Current Liabilities", "totalNonCurrentLiabilities")}
               />
 
-              <div className="mb-5 p-4 bg-[#8d6e63] rounded-md flex justify-between items-center">
+              <div className="mb-5 p-4 bg-[#6B6B6B] rounded-md flex justify-between items-center">
                 <span className="text-[#fdfcfb] text-base font-bold">TOTAL LIABILITIES</span>
                 <span className="text-[#fdfcfb] text-lg font-bold">{fv(totalLiabilities)}</span>
               </div>

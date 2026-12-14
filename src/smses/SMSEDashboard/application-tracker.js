@@ -229,10 +229,10 @@ export function ApplicationTracker({ styles, userId }) {
   }, [userId]);
 
   return (
-    <div className="tracker-card mb-6 rounded-lg border border-[#8D6E63] bg-white p-4 shadow-sm">
+    <div className="tracker-card mb-6 rounded-lg border border-[#6B6B6B] bg-white p-4 shadow-sm">
       <div className="tracker-header mb-4">
-        <h3 className="card-title text-lg font-medium text-[#5D4037]">Application Tracker</h3>
-        <p className="text-sm text-[#6D4C41] mt-1">Track your application status across different opportunities</p>
+        <h3 className="card-title text-lg font-medium text-[#372C27]">Application Tracker</h3>
+        <p className="text-sm text-[#4A3B34] mt-1">Track your application status across different opportunities</p>
       </div>
 
       <div className="tracker-content">
@@ -240,7 +240,7 @@ export function ApplicationTracker({ styles, userId }) {
           {trackerSteps.map((step, index) => (
             <div
               key={index}
-              className={`tracker-step flex items-center cursor-pointer transition-all duration-200 hover:bg-[#F5F2F0] p-2 rounded-lg ${step.applied ? "applied" : "not-applied"
+              className={`tracker-step flex items-center cursor-pointer transition-all duration-200 hover:bg-[#F6F5F2] p-2 rounded-lg ${step.applied ? "applied" : "not-applied"
                 }`}
               onClick={() => toggleStepDetails(index)}
               style={{
@@ -283,7 +283,7 @@ export function ApplicationTracker({ styles, userId }) {
 
               {/* Step Info */}
               <div className="step-info flex-1">
-                <span className="step-label text-sm font-medium text-[#5D4037] block">
+                <span className="step-label text-sm font-medium text-[#372C27] block">
                   {step.label.split("\n").map((line, i) => (
                     <span key={i} className="step-label-line">
                       {line}
@@ -306,14 +306,14 @@ export function ApplicationTracker({ styles, userId }) {
               {index < trackerSteps.length - 1 && (
                 <ChevronRight
                   size={16}
-                  className="step-arrow mx-2 text-[#8D6E63]"
+                  className="step-arrow mx-2 text-[#6B6B6B]"
                 />
               )}
 
               {/* Tooltip */}
-              <div className="tooltip absolute z-10 invisible opacity-0 transition-all duration-200 bg-[#5D4037] text-white text-xs rounded-lg p-2 -mt-12 left-1/2 transform -translate-x-1/2 whitespace-nowrap">
+              <div className="tooltip absolute z-10 invisible opacity-0 transition-all duration-200 bg-[#372C27] text-white text-xs rounded-lg p-2 -mt-12 left-1/2 transform -translate-x-1/2 whitespace-nowrap">
                 {expectedActions[step.label]}
-                <div className="tooltip-arrow absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-[#5D4037]"></div>
+                <div className="tooltip-arrow absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-[#372C27]"></div>
               </div>
             </div>
           ))}

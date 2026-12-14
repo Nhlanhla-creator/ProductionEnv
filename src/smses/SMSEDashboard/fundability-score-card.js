@@ -57,7 +57,7 @@ import { GovernanceLeadershipScoreCard } from "./governance-leadership-score-car
 //   4. Operational Strength  5. Capital Appeal (this file)
 // ─────────────────────────────────────────────────────────────────────────
 
-const INSTRUMENT_BADGE = { bg: "#fdf8f6", border: "#8d6e63", text: "#5d4037" };
+const INSTRUMENT_BADGE = { bg: "#fdf8f6", border: "#6B6B6B", text: "#372C27" };
 
 const FUNDING_SECTION_LABELS = {
   applicationOverview: "Application Overview",
@@ -248,10 +248,12 @@ export function parseAnalysisByElement(text) {
 
 // ═════════════════════════════════════════════════════════════════════════
 
-export function FundabilityScoreCard({ styles = {}, profileData, onScoreUpdate, onNavigate, userId: propUserId }) {
+export function FundabilityScoreCard({ styles = {}, profileData, onScoreUpdate, onNavigate, userId: propUserId , openSignal = 0 }) {
   // The profile whose scores are shown: passed by the Dashboard (company owner's, or own), else the logged-in user
   const profileUid = propUserId || auth?.currentUser?.uid
   const [showModal, setShowModal] = useState(false);
+  // The BIG Score page opens this card's breakdown directly when its pillar is chosen.
+  useEffect(() => { if (openSignal) setShowModal(true) }, [openSignal])
   // Narratives are per application. `localNarratives` holds ones written this session,
   // `userNarrative` is the latest saved one on aiFundabilityEvaluations/{uid}.
   const [localNarratives, setLocalNarratives] = useState({});
@@ -1522,8 +1524,8 @@ ${esgOutputFormat}
 
   const applicationPanel =
     results.filter((r) => r.app).length > 1 ? (
-      <div style={{ marginTop: "10px", border: "1px solid #e8ddd6", borderRadius: "10px", background: "#faf8f6", overflow: "hidden", textAlign: "left" }}>
-        <div style={{ padding: "8px 12px", fontSize: "10.5px", fontWeight: 800, letterSpacing: "0.6px", textTransform: "uppercase", color: "#8d6e63", borderBottom: "1px solid #e8ddd6" }}>
+      <div style={{ marginTop: "10px", border: "1px solid #E4E4E4", borderRadius: "10px", background: "#F6F5F2", overflow: "hidden", textAlign: "left" }}>
+        <div style={{ padding: "8px 12px", fontSize: "10.5px", fontWeight: 800, letterSpacing: "0.6px", textTransform: "uppercase", color: "#6B6B6B", borderBottom: "1px solid #E4E4E4" }}>
           Your funding applications ({results.filter((r) => r.app).length}) — each assessed separately
         </div>
         {results.filter((r) => r.app).map((r) => {
@@ -1543,10 +1545,10 @@ ${esgOutputFormat}
               }}
             >
               <span style={{ minWidth: 0 }}>
-                <span style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#5d4037" }}>
+                <span style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#372C27" }}>
                   #{r.shortId}{ra.application.instrumentLabel ? ` · ${ra.application.instrumentLabel}` : ""}
                 </span>
-                <span style={{ display: "block", fontSize: "11px", color: "#8d6e63", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                <span style={{ display: "block", fontSize: "11px", color: "#6B6B6B", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                   {ra.fundingActive
                     ? `Fundability ${Math.round(fund?.percent || 0)}% · with this request ${ra.application.score}%`
                     : ra.fundabilityStatus === "unmapped"
@@ -1554,7 +1556,7 @@ ${esgOutputFormat}
                     : "Not assessed — no instrument selected"}
                 </span>
               </span>
-              <span style={{ fontSize: "11px", fontWeight: 700, color: on ? "#5d4037" : "#a1887f", whiteSpace: "nowrap" }}>
+              <span style={{ fontSize: "11px", fontWeight: 700, color: on ? "#372C27" : "#9E6E3C", whiteSpace: "nowrap" }}>
                 {on ? "Showing" : "View"}
               </span>
             </button>
@@ -1601,8 +1603,8 @@ ${esgOutputFormat}
         onData={setGov}
       />
       {/* ── Card ── */}
-      <div style={{ background: "linear-gradient(135deg, #ffffff 0%, #faf8f6 100%)", borderRadius: "20px", boxShadow: "0 8px 32px rgba(141,110,99,0.15)", border: "1px solid #e8ddd6", overflow: "hidden", position: "relative", width: "100%", minWidth: "210px" }}>
-        <div style={{ background: "linear-gradient(135deg, #8d6e63 0%, #6d4c41 100%)", padding: "24px 30px 20px 30px", color: "white", position: "relative" }}>
+      <div style={{ background: "linear-gradient(135deg, #ffffff 0%, #F6F5F2 100%)", borderRadius: "20px", boxShadow: "0 8px 32px rgba(107, 107, 107,0.15)", border: "1px solid #E4E4E4", overflow: "hidden", position: "relative", width: "100%", minWidth: "210px" }}>
+        <div style={{ background: "linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%)", padding: "24px 30px 20px 30px", color: "white", position: "relative" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
             <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 700, letterSpacing: "0.5px", whiteSpace: "nowrap" }}>Capital Appeal</h2>
             <DollarSign size={24} style={{ opacity: 0.8 }} />
@@ -1624,16 +1626,16 @@ ${esgOutputFormat}
           </div>
 
           {fundabilityStatus && (
-            <div style={{ marginTop: "8px", display: "inline-flex", alignItems: "center", gap: "6px", padding: "5px 12px", background: "#fff8e1", border: "1px solid #e8d0a8", borderRadius: "20px", color: "#8a5a00", fontWeight: 700, fontSize: "10.5px", lineHeight: 1.4 }}>
+            <div style={{ marginTop: "8px", display: "inline-flex", alignItems: "center", gap: "6px", padding: "5px 12px", background: "#FFF1DC", border: "1px solid #e8d0a8", borderRadius: "20px", color: "#8a5a00", fontWeight: 700, fontSize: "10.5px", lineHeight: 1.4 }}>
               <AlertCircle size={12} /> {a?.fundabilityStatus === "blended" ? "Several instruments — scored separately" : "Application view not scored"}
             </div>
           )}
 
           <button
             onClick={() => setShowModal(true)}
-            style={{ width: "100%", padding: "12px 16px", borderRadius: "10px", background: "linear-gradient(135deg,#5d4037 0%,#4a2c20 100%)", color: "white", marginTop: "15px", border: "none", fontWeight: 600, fontSize: "12px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", transition: "all 0.3s ease", boxShadow: "0 4px 16px rgba(93,64,55,0.3)", whiteSpace: "nowrap" }}
-            onMouseOver={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 6px 20px rgba(93,64,55,0.4)"; }}
-            onMouseOut={(e) => { e.currentTarget.style.transform = "translateY(0px)"; e.currentTarget.style.boxShadow = "0 4px 16px rgba(93,64,55,0.3)"; }}
+            style={{ width: "100%", padding: "12px 16px", borderRadius: "10px", background: "linear-gradient(135deg,#372C27 0%,#4a2c20 100%)", color: "white", marginTop: "15px", border: "none", fontWeight: 600, fontSize: "12px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", transition: "all 0.3s ease", boxShadow: "0 4px 16px rgba(55, 44, 39,0.3)", whiteSpace: "nowrap" }}
+            onMouseOver={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 6px 20px rgba(55, 44, 39,0.4)"; }}
+            onMouseOut={(e) => { e.currentTarget.style.transform = "translateY(0px)"; e.currentTarget.style.boxShadow = "0 4px 16px rgba(55, 44, 39,0.3)"; }}
           >
             <span>Explore your score</span>
             <ChevronDown size={16} />
@@ -1650,7 +1652,7 @@ ${esgOutputFormat}
           onClick={(e) => { if (e.target === e.currentTarget) setShowModal(false); }}
         >
           <div
-            style={{ position: "relative", backgroundColor: "#ffffff", borderRadius: "12px", boxShadow: "0 10px 25px rgba(0,0,0,0.15)", width: "100%", maxWidth: "620px", border: "1px solid #e8ddd6", overflow: "hidden" }}
+            style={{ position: "relative", backgroundColor: "#ffffff", borderRadius: "12px", boxShadow: "0 10px 25px rgba(0,0,0,0.15)", width: "100%", maxWidth: "620px", border: "1px solid #E4E4E4", overflow: "hidden" }}
             onClick={(e) => e.stopPropagation()}
           >
             {explorer ? (
@@ -1661,11 +1663,11 @@ ${esgOutputFormat}
                 contextLine={
                   <>
                     Business stage:{" "}
-                    <strong style={{ color: "#5d4037" }}>{a.stage.label}</strong>
-                    <div style={{ fontSize: "11.5px", color: "#8d6e63", marginTop: "4px" }}>
+                    <strong style={{ color: "#372C27" }}>{a.stage.label}</strong>
+                    <div style={{ fontSize: "11.5px", color: "#6B6B6B", marginTop: "4px" }}>
                       {a.stage.basis}
                     </div>
-                    <div style={{ fontSize: "11.5px", color: "#8d6e63", marginTop: "4px" }}>
+                    <div style={{ fontSize: "11.5px", color: "#6B6B6B", marginTop: "4px" }}>
                       {a.fundingActive
                         ? `Capital Appeal · with your request: Financial Strength ${a.split.financialStrength}% + Fundability ${a.split.fundability}%`
                         : "Financial, environmental, social and governance strength"}
@@ -1688,7 +1690,7 @@ ${esgOutputFormat}
                 fmtPts={fmtPts}
               />
             ) : (
-              <div style={{ padding: "40px", textAlign: "center", color: "#8d6e63", fontSize: "13px" }}>
+              <div style={{ padding: "40px", textAlign: "center", color: "#6B6B6B", fontSize: "13px" }}>
                 <RefreshCw size={18} className="spin" style={{ marginBottom: "10px" }} />
                 <div>Working out your score…</div>
               </div>

@@ -12,7 +12,7 @@ import { auth, db } from "../../firebaseConfig";
 import { BIG_SCORE_DOCUMENT_CATEGORIES as BS } from "../../utils/smeObjectiveView";
 import { planLabel } from "../../config/subscriptionsConfig";
 
-const C = { ink: "#3E2723", body: "#5D4037", muted: "#8D6E63", line: "#D7CCC8", cream: "#F5F2F0", shale: "#4E342E", good: "#2E7D32", goodSoft: "#E8F5E9", warn: "#B26A00", warnSoft: "#FFF4E0", bad: "#B23B2E", badSoft: "#FBE9E7" };
+const C = { ink: "#1C1C1C", body: "#372C27", muted: "#6B6B6B", line: "#E4E4E4", cream: "#F6F5F2", shale: "#372C27", good: "#2E7D32", goodSoft: "#E8F5E9", warn: "#B26A00", warnSoft: "#FFF4E0", bad: "#B23B2E", badSoft: "#FBE9E7" };
 const uniq = (a) => [...new Set(a)];
 const BRAND = ["Company Logo", "Company Letterhead", "Org Structure"];
 const POLICIES = (BS.Governance || []).filter((l) => /Policy|Code of Conduct|Intellectual Property/.test(l));
@@ -46,7 +46,7 @@ const GROWTH = [
   ["Equipment and data", [["Asset Register", "Fleet and equipment in Setup"], ["Equipment Handbooks", "OEM performance figures"], ["Operating History Data", "Weighbridge, fuel and production history"]]],
 ];
 export const TABS = [
-  { id: "big", title: "BIG Score", color: "#5D4037", intro: "The documents the BIG Score uses, by its five components. Every business needs these.", cats: BIG_SCORE },
+  { id: "big", title: "BIG Score", color: "#372C27", intro: "The documents the BIG Score uses, by its five components. Every business needs these.", cats: BIG_SCORE },
   { id: "fund", title: "Fundability", color: "#2A8077", intro: "What funders ask for, by funding type.", cats: FUNDABILITY },
   { id: "passport", title: "Supplier passport", color: "#B0683A", intro: "What buyers ask for before you can supply them.", cats: PASSPORT },
   { id: "growth", title: "Growth Suite", color: "#5E5A8C", intro: "The documents Growth Suite runs on. Policies here are the same uploads as in the BIG Score.", cats: GROWTH },
@@ -128,7 +128,7 @@ export default function UnifiedDocuments({ h, readOnly = false, uploading = fals
     getDoc(doc(db, "users", uid)).then((snap) => { if (!live) return; const d = snap.exists() ? snap.data() : {}; setMe({ interests: d.onboardingInterests?.primary || [], plan: d.currentSubscription?.plan || "Free", loaded: true }); }).catch(() => live && setMe((m) => ({ ...m, loaded: true })));
     return () => { live = false; };
   }, [readOnly]);
-  const tabs = requiredSet && requiredSet.length ? [{ id: "required", title: "Required by the programme", color: "#4E342E", intro: `The documents ${viewerName ? `${viewerName}'s ` : "this "}programme requires.`, cats: [["Required", requiredSet.map((l) => [l, "Required by the programme"])]] }, ...TABS] : TABS;
+  const tabs = requiredSet && requiredSet.length ? [{ id: "required", title: "Required by the programme", color: "#372C27", intro: `The documents ${viewerName ? `${viewerName}'s ` : "this "}programme requires.`, cats: [["Required", requiredSet.map((l) => [l, "Required by the programme"])]] }, ...TABS] : TABS;
   const startTab = requiredSet && requiredSet.length ? "required" : me.interests.includes("procurementMatchmaking") ? "passport" : me.interests.includes("fundingMatchmaking") ? "fund" : "big";
   const startCat = startTab === "passport" ? "Government tenders" : "All";
   const [tab, setTab] = useState(null);
@@ -147,7 +147,7 @@ export default function UnifiedDocuments({ h, readOnly = false, uploading = fals
     <section style={{ display: "grid", gap: 14, minWidth: 0 }}>
       <div role="tablist" aria-label="Document categories" style={{ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(170px, 1fr))`, gap: 10 }}>
         {tabs.map((t) => { const all = uniq(t.cats.flatMap(([, d]) => d.map(([l]) => l))); const n = all.filter((l) => ready(h.statusOf(l))).length; const on = t.id === active.id; return (
-          <button key={t.id} role="tab" aria-selected={on} onClick={() => pick(t.id)} style={{ textAlign: "left", border: `1px solid ${on ? t.color : C.line}`, borderTop: `5px solid ${t.color}`, background: on ? "#fff" : C.cream, borderRadius: 12, padding: "10px 12px", cursor: "pointer", fontFamily: "inherit", boxShadow: on ? "0 2px 8px rgba(62,39,35,0.12)" : "none" }}>
+          <button key={t.id} role="tab" aria-selected={on} onClick={() => pick(t.id)} style={{ textAlign: "left", border: `1px solid ${on ? t.color : C.line}`, borderTop: `5px solid ${t.color}`, background: on ? "#fff" : C.cream, borderRadius: 12, padding: "10px 12px", cursor: "pointer", fontFamily: "inherit", boxShadow: on ? "0 2px 8px rgba(28, 28, 28,0.12)" : "none" }}>
             <div style={{ fontSize: 15, fontWeight: 800, color: C.ink }}>{t.title}</div>
             <div style={{ fontSize: 12, color: C.muted, margin: "2px 0 6px" }}>{n} of {all.length} ready</div>
             <div style={{ height: 6, background: "#EEE", borderRadius: 4, overflow: "hidden" }}><div style={{ width: `${all.length ? (n / all.length) * 100 : 0}%`, height: "100%", background: t.color }} /></div>

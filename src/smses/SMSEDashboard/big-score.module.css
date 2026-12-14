@@ -1,9 +1,9 @@
 /* Main Container */
 .container {
-  background: linear-gradient(135deg, #ffffff 0%, #faf8f6 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #F6F5F2 100%);
   border-radius: 20px;
-  box-shadow: 0 8px 32px rgba(141, 110, 99, 0.15);
-  border: 1px solid #e8ddd6;
+  box-shadow: 0 8px 32px rgba(107, 107, 107, 0.15);
+  border: 1px solid #E4E4E4;
   overflow: hidden;
   position: relative;
   min-width: 300px;
@@ -21,7 +21,7 @@
 
 /* Header */
 .header {
-  background: linear-gradient(135deg, #8d6e63 0%, #6d4c41 100%);
+  background: linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%);
   padding: 24px 30px 20px 30px;
   color: white;
   position: relative;
@@ -109,7 +109,7 @@
   flex: 1;
   padding: 13px 6px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #5d4037 0%, #4a2c20 100%);
+  background: linear-gradient(135deg, #372C27 0%, #4a2c20 100%);
   color: white;
   border: none;
   font-weight: 600;
@@ -120,13 +120,13 @@
   justify-content: center;
   gap: 2px;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 16px rgba(93, 64, 55, 0.3);
+  box-shadow: 0 4px 16px rgba(55, 44, 39, 0.3);
   white-space: nowrap;
 }
 
 .primaryButton:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(93, 64, 55, 0.4);
+  box-shadow: 0 6px 20px rgba(55, 44, 39, 0.4);
 }
 
 .primaryButton:disabled {
@@ -139,7 +139,7 @@
   flex: 1;
   padding: 12px 14px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #8D6E63 0%, #6D4C41 100%);
+  background: linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%);
   color: white;
   border: none;
   font-weight: 600;
@@ -150,13 +150,13 @@
   justify-content: center;
   gap: 6px;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 16px rgba(141, 110, 99, 0.3);
+  box-shadow: 0 4px 16px rgba(107, 107, 107, 0.3);
   white-space: nowrap;
 }
 
 .secondaryButton:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(141, 110, 99, 0.4);
+  box-shadow: 0 6px 20px rgba(107, 107, 107, 0.4);
 }
 
 .secondaryButton:disabled {
@@ -216,20 +216,20 @@
   margin: 0 0 20px 0;
   font-size: 24px;
   font-weight: 600;
-  color: #5d4037;
+  color: #372C27;
   text-align: center;
 }
 
 /* Collapsible Sections */
 .collapsibleSection {
   margin-top: 20px;
-  border: 1px solid #d7ccc8;
+  border: 1px solid #E4E4E4;
   border-radius: 8px;
   overflow: hidden;
 }
 
 .collapsibleHeader {
-  background-color: #8d6e63;
+  background-color: #6B6B6B;
   color: white;
   padding: 12px 16px;
   display: flex;
@@ -240,15 +240,15 @@
 }
 
 .collapsibleContent {
-  background-color: #f5f2f0;
+  background-color: #F6F5F2;
   padding: 20px;
-  color: #5d4037;
+  color: #372C27;
 }
 
 /* Score Breakdown Items */
 .scoreBreakdownItem {
   padding: 15px;
-  border-bottom: 1px solid #e8d8cf;
+  border-bottom: 1px solid #E4E4E4;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -272,14 +272,14 @@
 
 .scoreBreakdownName {
   font-weight: 600;
-  color: #5d4037;
+  color: #372C27;
   font-size: 14px;
   margin-bottom: 2px;
 }
 
 .scoreBreakdownFormula {
   font-size: 12px;
-  color: #8d6e63;
+  color: #6B6B6B;
   font-style: italic;
 }
 
@@ -300,7 +300,7 @@
 
 .scoreBreakdownValue {
   font-weight: 600;
-  color: #5d4037;
+  color: #372C27;
   font-size: 14px;
   min-width: 35px;
   text-align: right;
@@ -312,7 +312,7 @@
 }
 
 .boostModalTitle {
-  color: #8D6E63;
+  color: #6B6B6B;
 }
 
 .catalystMessage {
@@ -367,7 +367,7 @@
 }
 
 .toolCard {
-  background: linear-gradient(135deg, #8D6E63 0%, #6D4C41 100%);
+  background: linear-gradient(135deg, #6B6B6B 0%, #4A3B34 100%);
   color: white;
   border: none;
   padding: 24px 20px;
@@ -386,12 +386,12 @@
   min-height: 140px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(141, 110, 99, 0.3);
+  box-shadow: 0 4px 12px rgba(107, 107, 107, 0.3);
 }
 
 .toolCard:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(141, 110, 99, 0.4);
+  box-shadow: 0 8px 20px rgba(107, 107, 107, 0.4);
 }
 
 .toolTitle {
@@ -411,7 +411,7 @@
 
 .toolAction {
   width: 100%;
-  background: linear-gradient(135deg, #A67C52 0%, #8D6E63 100%);
+  background: linear-gradient(135deg, #9E6E3C 0%, #6B6B6B 100%);
   padding: 12px 16px;
   border-radius: 8px;
   text-align: center;

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback } from "react"
 import emailjs from '@emailjs/browser'
+import { PAYMENTS_LIVE, PaymentsOffNote } from "../billing/payments"
 
 const EmbeddedCheckout = ({
   checkoutId,
@@ -667,4 +668,8 @@ const EmbeddedCheckout = ({
   )
 }
 
-export default EmbeddedCheckout
+// Paid checkout is off until real payments are connected (13 Dec 2026): show the note instead of a payment form.
+function EmbeddedCheckoutGate(props) {
+  return PAYMENTS_LIVE ? <EmbeddedCheckout {...props} /> : <PaymentsOffNote what="a paid plan" />
+}
+export default EmbeddedCheckoutGate

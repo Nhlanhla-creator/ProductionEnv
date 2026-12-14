@@ -11,7 +11,8 @@ import {
 } from "./engine";
 import { PACKS } from "../smses/MyDocuments/unifiedDocuments";
 
-const C = { ink: "#3E2723", body: "#5D4037", muted: "#8D6E63", line: "#D7CCC8", cream: "#F5F2F0", shale: "#4E342E", good: "#2E7D32", goodSoft: "#E8F5E9", warn: "#B26A00", warnSoft: "#FFF4E0", bad: "#B23B2E", badSoft: "#FBE9E7" };
+// Design kit colours (visual pass, 13 Dec 2026); names kept so the console code is unchanged.
+const C = { ink: "#1C1C1C", body: "#424242", muted: "#6B6B6B", line: "#E4E4E4", cream: "#F6F5F2", shale: "#372C27", good: "#2E7D5B", goodSoft: "#E6F3EC", warn: "#8A5300", warnSoft: "#FFF1DC", bad: "#C2352B", badSoft: "#FBE9E7" };
 const btn = { display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${C.muted}`, background: "#fff", color: C.body, borderRadius: 8, padding: "6px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
 const dark = { ...btn, background: C.shale, color: "#fff", borderColor: C.shale };
 const fld = { border: `1px solid ${C.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: C.ink, width: "100%", boxSizing: "border-box" };

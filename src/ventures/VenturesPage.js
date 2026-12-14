@@ -24,6 +24,7 @@ import {
 import { ROUTES } from "./ideas";
 import { MyIdeas } from "./IdeasPages";
 import { VentureCover, accentOf } from "./covers";
+import { VisStyle, Scene, Ring } from "../opportunities/visuals";
 
 // ---------- small parts ----------
 const TONE = { good: [STATUS.good, STATUS.goodSoft], warn: [STATUS.warn, STATUS.warnSoft], bad: [STATUS.bad, STATUS.badSoft], muted: [INK.muted, "#F1F1F1"], dark: ["#FFFFFF", BRAND.birch], info: [STATUS.info, STATUS.infoSoft] };
@@ -133,6 +134,8 @@ function Hero({ onFit, howOpen, setHowOpen }) {
       <svg aria-hidden="true" viewBox="0 0 400 200" style={{ position: "absolute", right: -40, top: -20, width: 420, opacity: 0.18 }}>
         {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M0 ${160 - i * 22} C 120 ${150 - i * 22}, 220 ${60 - i * 10}, 400 ${40 - i * 6}`} fill="none" stroke={i === 2 ? BRAND.earth : BRAND.merino} strokeWidth={i === 2 ? 3 : 1.5} />)}
       </svg>
+      <VisStyle />
+      <div className="big-hero-art-wide" aria-hidden="true" style={{ position: "absolute", right: 28, top: 26, width: 280, height: 140 }}><Scene kind="venture" tone="dark" /></div>
       <div style={{ display: "grid", gap: 12, maxWidth: 640, position: "relative" }}>
         <h1 style={{ ...TYPE.display, margin: 0, color: "#FFFFFF" }}>Your next business starts here.</h1>
         <p style={{ ...TYPE.body, fontSize: 17, margin: 0, color: BRAND.merino }}>Discover researched, designed and packaged business opportunities. Bring your ambition, expertise and leadership. Build with BIG.</p>
@@ -140,7 +143,11 @@ function Hero({ onFit, howOpen, setHowOpen }) {
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", position: "relative" }}>
         <button type="button" onClick={onFit} style={{ ...ui.primary, background: BRAND.merino, color: BRAND.birch, borderColor: BRAND.merino }}>Find my ideal venture</button>
         <button type="button" aria-expanded={howOpen} onClick={() => setHowOpen(!howOpen)} style={{ ...ui.button, background: "transparent", color: "#FFFFFF", borderColor: "rgba(255,255,255,0.45)" }}>How it works</button>
-        <span style={{ ...TYPE.small, color: BRAND.greyGoose }}>{open} ventures open to founders, {soon} coming soon</span>
+      </div>
+      <div className="big-rise-2" style={{ display: "flex", gap: 10, flexWrap: "wrap", position: "relative" }}>
+        {[[open, "open to founders"], [soon, "coming soon"], [JOURNEY.length, "steps, idea to growth"]].map(([n, l]) => (
+          <div key={l} style={{ background: "rgba(242,240,230,0.08)", border: "1px solid rgba(242,240,230,0.14)", borderRadius: 12, padding: "10px 14px", minWidth: 96 }}><div style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.1 }}>{n}</div><div style={{ fontSize: 12, color: BRAND.greyGoose }}>{l}</div></div>
+        ))}
       </div>
       {howOpen && (
         <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10, position: "relative" }}>
@@ -160,8 +167,9 @@ function Hero({ onFit, howOpen, setHowOpen }) {
 function VentureCard({ v, r, saved, toggleSave, compared, toggleCompare, interest, toggleInterest, app, onOpen }) {
   const soon = v.status !== "open";
   return (
-    <article style={{ ...ui.card, display: "grid", gridTemplateRows: "auto 1fr", overflow: "hidden" }}>
+    <article className="big-lift" style={{ ...ui.card, display: "grid", gridTemplateRows: "auto 1fr", overflow: "hidden", position: "relative" }}>
       <VentureCover v={v} height={140} />
+      {r && <span style={{ position: "absolute", right: 12, top: 96, background: "#FFFFFF", borderRadius: "50%", padding: 3, boxShadow: "0 6px 20px rgba(28,28,28,0.12)" }}><Ring value={r.total} total={100} size={60} centre={`${r.total}%`} colour={r.total >= 75 ? STATUS.good : r.total >= 55 ? STATUS.info : INK.muted} label={`Your fit: ${r.total}%`} /></span>}
       <div style={{ padding: 18, display: "grid", gap: 12, alignContent: "start" }}>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           {soon ? <Tag tone="muted">Coming soon</Tag> : <Tag tone="good">Open for founders</Tag>}

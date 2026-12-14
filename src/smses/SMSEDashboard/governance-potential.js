@@ -369,9 +369,9 @@ export const computeLeadershipQuality = (profileData, cvProfiles, roleCoverage) 
   ]
 
   const categories = [
-    rollUp(credentialItems, LEADERSHIP_WEIGHTS.credentials, "Leadership Credentials", "#8D6E63"),
-    rollUp(structureItems, LEADERSHIP_WEIGHTS.structure, "Leadership Structure", "#6D4C41"),
-    rollUp(behaviourItems, LEADERSHIP_WEIGHTS.behaviour, "Leadership Behaviour", "#A67C52"),
+    rollUp(credentialItems, LEADERSHIP_WEIGHTS.credentials, "Leadership Credentials", "#6B6B6B"),
+    rollUp(structureItems, LEADERSHIP_WEIGHTS.structure, "Leadership Structure", "#4A3B34"),
+    rollUp(behaviourItems, LEADERSHIP_WEIGHTS.behaviour, "Leadership Behaviour", "#9E6E3C"),
   ]
 
   const totalScore = Math.round(categories.reduce((s, c) => s + c.score * (c.weight / 100), 0))

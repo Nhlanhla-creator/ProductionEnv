@@ -39,7 +39,7 @@ const onboardingSteps = [
 // Consistent header styles with underline
 const headerStyle = {
   fontSize: 'clamp(1.2rem, 3vw, 1.5rem)',
-  color: '#3e2723',
+  color: '#1C1C1C',
   fontWeight: '600',
   margin: '0 0 20px 0',
   fontFamily: 'inherit',
@@ -416,7 +416,7 @@ BIG Marketplace Africa Team`;
         :global(.${styles.sectionCard} h5),
         :global(.${styles.sectionCard} h6) {
           font-size: clamp(1.2rem, 3vw, 1.5rem) !important;
-          color: #3e2723 !important;
+          color: #1C1C1C !important;
           font-weight: 600 !important;
           margin: 0 0 16px 0 !important;
         }
@@ -489,7 +489,7 @@ BIG Marketplace Africa Team`;
         .popup-inner {
           padding: clamp(20px, 5vw, 40px) clamp(15px, 4vw, 30px);
           text-align: center;
-          background: linear-gradient(135deg, #efebe9 0%, #d7ccc8 100%);
+          background: linear-gradient(135deg, #F6F5F2 0%, #E4E4E4 100%);
         }
         
         .popup-icon {
@@ -514,7 +514,7 @@ BIG Marketplace Africa Team`;
         }
         
         .progress-dot.active {
-          background-color: #8d6e63;
+          background-color: #6B6B6B;
           transform: scale(1.3);
         }
         
@@ -542,24 +542,24 @@ BIG Marketplace Africa Team`;
         }
         
         .btn-secondary {
-          border: 2px solid #8d6e63;
+          border: 2px solid #6B6B6B;
           background: transparent;
-          color: #8d6e63;
+          color: #6B6B6B;
         }
         
         .btn-secondary:hover {
-          background: #8d6e63;
+          background: #6B6B6B;
           color: white;
         }
         
         .btn-primary {
           border: none;
-          background: #8d6e63;
+          background: #6B6B6B;
           color: white;
         }
         
         .btn-primary:hover {
-          background: #6d4c41;
+          background: #4A3B34;
           transform: translateY(-1px);
         }
 
@@ -593,7 +593,7 @@ BIG Marketplace Africa Team`;
               </h2>
               <p style={{
                 marginBottom: '15px',
-                color: '#3e2723',
+                color: '#1C1C1C',
                 lineHeight: '1.6',
                 margin: '0 0 15px 0',
                 fontSize: 'clamp(0.9rem, 2vw, 1rem)'

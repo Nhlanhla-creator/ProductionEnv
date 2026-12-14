@@ -14,6 +14,7 @@
  */
 import { getAuth } from "firebase/auth";
 import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, query, where, getDocs } from "firebase/firestore";
+import { PAYMENTS_LIVE, PAYMENTS_OFF_LINE } from "./payments";
 
 // Stored plan names stay as they are in Firestore; labels are what customers see.
 export const PLANS = [
@@ -131,6 +132,7 @@ async function record(entry) {
 export async function startPlan(acc, idx, cycle) {
   const u = me(); if (!u) throw new Error("Sign in first.");
   const p = PLANS[idx];
+  if (!PAYMENTS_LIVE && p.m > 0) throw new Error(PAYMENTS_OFF_LINE);
   const q = quote(acc, { kind: "plan", idx }, cycle);
   const sub = { plan: p.stored, status: q.trial ? "trial" : "Success", userType: "smse", cycle, amount: q.today, originalAmount: q.amount,
     isTrialPeriod: q.trial, trialStartDate: q.trial ? (acc.raw.trialStartDate || nowIso()) : (acc.raw.trialStartDate || null), trialEndDate: q.trial ? q.firstCharge.toISOString() : null,
@@ -143,6 +145,7 @@ export async function startPlan(acc, idx, cycle) {
 
 export async function addModule(acc, id, cycle) {
   const u = me(); if (!u) throw new Error("Sign in first.");
+  if (!PAYMENTS_LIVE) throw new Error(PAYMENTS_OFF_LINE);
   const q = quote(acc, { kind: "module", id }, cycle);
   const modules = [...new Set([...acc.modules, id])];
   const droppingModules = acc.droppingModules.filter((x) => x !== id);

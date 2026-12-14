@@ -234,7 +234,7 @@ const OperationsOverview = ({ data, updateData, economicSectors, isNGO: isNGOPro
       <>
         <div style={{ marginBottom: "20px" }}>
           <h2 className="text-2xl font-bold text-brown-800" style={{ marginBottom: "4px" }}>Operations Overview</h2>
-          <p style={{ color: "#7d5a50", fontSize: "14px" }}>
+          <p style={{ color: "#6B6B6B", fontSize: "14px" }}>
             Delivery models, partner operations, field facilities, sector accreditations, and people capacity.
           </p>
         </div>
@@ -771,7 +771,7 @@ const OperationsOverview = ({ data, updateData, economicSectors, isNGO: isNGOPro
     <>
       <div style={{ marginBottom: "20px" }}>
         <h2 className="text-2xl font-bold text-brown-800" style={{ marginBottom: "4px" }}>Operations Overview</h2>
-        <p style={{ color: "#7d5a50", fontSize: "14px" }}>
+        <p style={{ color: "#6B6B6B", fontSize: "14px" }}>
           Supply chain operations, facility footprint, industry accreditations, and operational capacity.
         </p>
       </div>

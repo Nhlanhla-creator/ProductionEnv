@@ -1282,22 +1282,22 @@ const handleDeleteFile = async (documentId, fileIndex) => {
   if (isLoading) {
     return (
       <div style={{ 
-        backgroundColor: "#faf8f6",
+        backgroundColor: "#F6F5F2",
         borderRadius: "12px",
         minHeight: "500px"
       }}>
         <h2 style={{ 
           fontSize: "24px", 
           fontWeight: "bold", 
-          color: "#5d4037", 
+          color: "#372C27", 
           marginBottom: "30px",
           textAlign: "left"
         }}>{isNGO ? "Organisation Document Vault" : "Document Upload Center"}</h2>
         
         {/* Loading skeleton that matches the actual layout */}
         <div style={{
-          backgroundColor: "#f5f2f0",
-          border: "2px solid #d7ccc8",
+          backgroundColor: "#F6F5F2",
+          border: "2px solid #E4E4E4",
           borderRadius: "12px",
           padding: "24px",
           marginBottom: "30px"
@@ -1339,7 +1339,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
           }}>
             {[1, 2, 3].map((item) => (
               <div key={item} style={{
-                backgroundColor: "#efebe9",
+                backgroundColor: "#F6F5F2",
                 padding: "16px",
                 borderRadius: "8px",
                 height: "120px"
@@ -1383,7 +1383,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
           }}>
             {/* Table header skeleton */}
             <div style={{
-              backgroundColor: "#8d6e63",
+              backgroundColor: "#6B6B6B",
               height: "40px",
               display: "flex"
             }}>
@@ -1400,8 +1400,8 @@ const handleDeleteFile = async (documentId, fileIndex) => {
             {[1, 2, 3, 4, 5].map((row) => (
               <div key={row} style={{
                 display: "flex",
-                backgroundColor: row % 2 === 0 ? "#faf8f6" : "#f5f2f0",
-                borderBottom: "1px solid #e8d8cf",
+                backgroundColor: row % 2 === 0 ? "#F6F5F2" : "#F6F5F2",
+                borderBottom: "1px solid #E4E4E4",
                 height: "50px"
               }}>
                 {[1, 2, 3, 4].map((cell) => (
@@ -1428,9 +1428,9 @@ const handleDeleteFile = async (documentId, fileIndex) => {
         {/* Summary footer skeleton */}
         <div style={{
           padding: "20px",
-          backgroundColor: "#efebe9",
+          backgroundColor: "#F6F5F2",
           borderRadius: "8px",
-          borderLeft: "4px solid #8d6e63"
+          borderLeft: "4px solid #6B6B6B"
         }}>
           <div style={{
             height: "16px",
@@ -1461,7 +1461,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
   return (
     
     <div style={{ 
-      backgroundColor: "#faf8f6",
+      backgroundColor: "#F6F5F2",
       borderRadius: "12px"
     }}>
       <style>
@@ -1476,15 +1476,15 @@ const handleDeleteFile = async (documentId, fileIndex) => {
       <h2 style={{ 
         fontSize: "24px", 
         fontWeight: "bold", 
-        color: "#5d4037", 
+        color: "#372C27", 
         marginBottom: "30px",
         textAlign: "left"
       }}>{isNGO ? "Organisation Document Vault" : "Document Upload Center"}</h2>
 
       {/* Guidelines Section */}
       <div style={{
-        backgroundColor: "#f5f2f0",
-        border: "2px solid #d7ccc8",
+        backgroundColor: "#F6F5F2",
+        border: "2px solid #E4E4E4",
         borderRadius: "12px",
         padding: "24px",
         marginBottom: "30px"
@@ -1492,7 +1492,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
         <h3 style={{
           fontSize: "18px",
           fontWeight: "600",
-          color: "#5d4037",
+          color: "#372C27",
           marginBottom: "16px",
           display: "flex",
           alignItems: "center",
@@ -1501,7 +1501,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
           📋 Document Submission Guidelines
         </h3>
         <p style={{
-          color: "#6d4c41",
+          color: "#4A3B34",
           lineHeight: "1.6",
           marginBottom: "20px"
         }}>
@@ -1514,7 +1514,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
           gap: "20px"
         }}>
           <div style={{
-            backgroundColor: "#efebe9",
+            backgroundColor: "#F6F5F2",
             padding: "16px",
             borderRadius: "8px",
             borderLeft: "4px solid #4caf50"
@@ -1528,7 +1528,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
             <ul style={{
               margin: "0",
               paddingLeft: "20px",
-              color: "#5d4037",
+              color: "#372C27",
               fontSize: "14px",
               lineHeight: "1.5"
             }}>
@@ -1540,7 +1540,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
           </div>
           
           <div style={{
-            backgroundColor: "#efebe9",
+            backgroundColor: "#F6F5F2",
             padding: "16px",
             borderRadius: "8px",
             borderLeft: "4px solid #ff9800"
@@ -1554,7 +1554,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
             <ul style={{
               margin: "0",
               paddingLeft: "20px",
-              color: "#5d4037",
+              color: "#372C27",
               fontSize: "14px",
               lineHeight: "1.5"
             }}>
@@ -1563,7 +1563,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
           </div>
           
           <div style={{
-            backgroundColor: "#efebe9",
+            backgroundColor: "#F6F5F2",
             padding: "16px",
             borderRadius: "8px",
             borderLeft: "4px solid #f44336"
@@ -1577,7 +1577,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
             <ul style={{
               margin: "0",
               paddingLeft: "20px",
-              color: "#5d4037",
+              color: "#372C27",
               fontSize: "14px",
               lineHeight: "1.5"
             }}>
@@ -1602,7 +1602,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
         }}>
           <thead>
             <tr style={{
-              backgroundColor: "#8d6e63",
+              backgroundColor: "#6B6B6B",
               color: "white",
               height: "40px"
             }}>
@@ -1611,7 +1611,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
                 textAlign: "center",
                 fontWeight: "600",
                 fontSize: "11px",
-                borderBottom: "2px solid #6d4c41",
+                borderBottom: "2px solid #4A3B34",
                 width: "15%"
               }}>STATUS</th>
               <th style={{
@@ -1619,7 +1619,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
                 textAlign: "left",
                 fontWeight: "600",
                 fontSize: "11px",
-                borderBottom: "2px solid #6d4c41",
+                borderBottom: "2px solid #4A3B34",
                 width: "25%"
               }}>DOCUMENT NAME</th>
               <th style={{
@@ -1627,7 +1627,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
                 textAlign: "left",
                 fontWeight: "600",
                 fontSize: "11px",
-                borderBottom: "2px solid #6d4c41",
+                borderBottom: "2px solid #4A3B34",
                 width: "40%"
               }}>DOCUMENT VERIFICATION</th>
               <th style={{
@@ -1635,7 +1635,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
                 textAlign: "center",
                 fontWeight: "600",
                 fontSize: "11px",
-                borderBottom: "2px solid #6d4c41",
+                borderBottom: "2px solid #4A3B34",
                 width: "20%"
               }}>UPLOAD & MANAGE</th>
             </tr>
@@ -1643,13 +1643,13 @@ const handleDeleteFile = async (documentId, fileIndex) => {
           <tbody>
             {documentsList.map((document, index) => (
               <tr key={document.id} style={{
-                backgroundColor: index % 2 === 0 ? "#faf8f6" : "#f5f2f0",
-                borderBottom: "1px solid #e8d8cf",
+                backgroundColor: index % 2 === 0 ? "#F6F5F2" : "#F6F5F2",
+                borderBottom: "1px solid #E4E4E4",
                 transition: "background-color 0.2s",
                 height: "50px"
               }}
-              onMouseEnter={(e) => e.target.closest('tr').style.backgroundColor = "#efebe9"}
-              onMouseLeave={(e) => e.target.closest('tr').style.backgroundColor = index % 2 === 0 ? "#faf8f6" : "#f5f2f0"}
+              onMouseEnter={(e) => e.target.closest('tr').style.backgroundColor = "#F6F5F2"}
+              onMouseLeave={(e) => e.target.closest('tr').style.backgroundColor = index % 2 === 0 ? "#F6F5F2" : "#F6F5F2"}
               >
                 <td style={{
                   padding: "6px 8px",
@@ -1664,7 +1664,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
                 }}>
                   <div style={{
                     fontWeight: "500",
-                    color: "#5d4037",
+                    color: "#372C27",
                     fontSize: "12px",
                     lineHeight: "1.2"
                   }}>
@@ -1673,7 +1673,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
                 </td>
    <td style={{ padding: "16px 20px" }}>
       <div style={{ 
-        color: "#6d4c41", 
+        color: "#4A3B34", 
         fontSize: "12px", 
         lineHeight: "1.4" 
       }}>
@@ -1699,7 +1699,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
                       alignItems: "center",
                       gap: "4px",
                       padding: "4px 8px",
-                      backgroundColor: "#8d6e63",
+                      backgroundColor: "#6B6B6B",
                       color: "white",
                       borderRadius: "6px",
                       fontSize: "10px",
@@ -1732,10 +1732,10 @@ const handleDeleteFile = async (documentId, fileIndex) => {
                             alignItems: "center",
                             gap: "4px",
                             padding: "2px 4px",
-                            backgroundColor: "#efebe9",
+                            backgroundColor: "#F6F5F2",
                             borderRadius: "4px",
                             fontSize: "9px",
-                            color: "#5d4037"
+                            color: "#372C27"
                           }}>
                             <FileText style={{ width: "10px", height: "10px" }} />
                             <span style={{ 
@@ -1777,18 +1777,18 @@ const handleDeleteFile = async (documentId, fileIndex) => {
       <div style={{
         marginTop: "30px",
         padding: "20px",
-        backgroundColor: "#efebe9",
+        backgroundColor: "#F6F5F2",
         borderRadius: "8px",
-        borderLeft: "4px solid #8d6e63"
+        borderLeft: "4px solid #6B6B6B"
       }}>
         <h4 style={{
           fontSize: "16px",
           fontWeight: "600",
-          color: "#5d4037",
+          color: "#372C27",
           marginBottom: "8px"
         }}>Upload Summary</h4>
         <p style={{
-          color: "#6d4c41",
+          color: "#4A3B34",
           fontSize: "14px",
           lineHeight: "1.5",
           margin: "0"
@@ -1825,7 +1825,7 @@ const handleDeleteFile = async (documentId, fileIndex) => {
       width: "40px",
       height: "40px",
       border: "3px solid #f3f3f3",
-      borderTop: "3px solid #8d6e63",
+      borderTop: "3px solid #6B6B6B",
       borderRadius: "50%",
       animation: "spin 1s linear infinite",
       margin: "0 auto"

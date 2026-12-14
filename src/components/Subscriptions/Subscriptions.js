@@ -39,6 +39,7 @@ import {
   planLabel,
 } from "../../config/subscriptionsConfig"
 import { onAuthStateChanged } from "firebase/auth"
+import { PAYMENTS_LIVE, PaymentsOffDialog } from "../../billing/payments"
 // FRONTEND-ONLY: Mock payment processing
 const processMockPayment = async (paymentDetails) => {
   console.log("🔄 Processing mock payment:", paymentDetails)
@@ -173,6 +174,8 @@ const ReusableSubscription = ({
   const [selectedAddOn, setSelectedAddOn] = useState(null)
   const [hoveredPlan, setHoveredPlan] = useState(null)
   const [paymentProcessing, setPaymentProcessing] = useState(false)
+  // Paid checkout is off until real payments are connected (13 Dec 2026). Holds what the person tried to buy.
+  const [paymentsOff, setPaymentsOff] = useState(null)
   const [showCheckout, setShowCheckout] = useState(false)
 
   // Voucher state
@@ -1013,6 +1016,8 @@ const ReusableSubscription = ({
       return
     }
 
+    if (!PAYMENTS_LIVE) { setShowPlanChangeConfirm(false); setPaymentsOff(`the ${plan.name} plan`); return }
+
     setPaymentProcessing(true)
     try {
       const mockPaymentResult = await processMockPayment({
@@ -1191,6 +1196,7 @@ const ReusableSubscription = ({
   const handleAddOnClick = (addOn) => { setSelectedAddOn(addOn); setShowAddOnModal(true) }
   const handleAddOnPayment = async () => {
     if (!user || !selectedAddOn) { alert("Please log in to purchase add-ons"); return }
+    if (!PAYMENTS_LIVE) { setShowAddOnModal(false); setPaymentsOff(selectedAddOn.name); return }
     setPaymentProcessing(true)
     try {
       const mockPaymentResult = await processMockPayment({ amount: selectedAddOn.amount, currency: "ZAR", userId: user.uid, itemName: selectedAddOn.name, itemId: selectedAddOn.id })
@@ -1285,6 +1291,7 @@ const ReusableSubscription = ({
 
   return (
     <div style={baseStyles.container}>
+      {paymentsOff && <PaymentsOffDialog what={paymentsOff} onClose={() => setPaymentsOff(null)} />}
       <div style={baseStyles.mainCard}>
         <div style={baseStyles.decorativeElement}></div>
 

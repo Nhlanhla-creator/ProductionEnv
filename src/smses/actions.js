@@ -1,4 +1,5 @@
 import { v4 as uuidv4 } from "uuid"
+import { PAYMENTS_LIVE, PAYMENTS_OFF_LINE } from "../billing/payments"
 
 /**
  * Creates a Peach Payments checkout session
@@ -18,6 +19,7 @@ export async function createPeachPaymentsCheckout(
   toolCategory,
   toolTier,
 ) {
+    if (!PAYMENTS_LIVE) throw new Error(PAYMENTS_OFF_LINE) // paid checkout off until real payments (13 Dec 2026)
   console.log("=== createPeachPaymentsCheckout called ===")
   console.log("Parameters:", { amount, currency, userId, planName, billingCycle, actionType })
 

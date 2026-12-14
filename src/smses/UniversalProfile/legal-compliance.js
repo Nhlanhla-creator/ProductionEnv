@@ -276,7 +276,7 @@ export default function LegalCompliance({ data = {}, updateData, isNGO: isNGOPro
       <div>
         <div style={{ marginBottom: "20px" }}>
           <h2 className="text-2xl font-bold text-brown-800" style={{ marginBottom: "4px" }}>Legal & Compliance</h2>
-          <p style={{ color: "#7d5a50", fontSize: "14px" }}>
+          <p style={{ color: "#6B6B6B", fontSize: "14px" }}>
             Public benefit and non-profit registrations, SARS tax exemptions, employment compliance, and governance standing.
           </p>
         </div>
@@ -289,7 +289,7 @@ export default function LegalCompliance({ data = {}, updateData, isNGO: isNGOPro
           padding: "20px",
           marginBottom: "24px"
         }}>
-          <h3 style={{ fontSize: "16px", fontWeight: "700", color: "#4a352f", marginBottom: "16px", display: "flex", alignItems: "center", gap: "8px" }}>
+          <h3 style={{ fontSize: "16px", fontWeight: "700", color: "#372C27", marginBottom: "16px", display: "flex", alignItems: "center", gap: "8px" }}>
             Public Benefit & Non-Profit Registrations
           </h3>
 
@@ -426,7 +426,7 @@ export default function LegalCompliance({ data = {}, updateData, isNGO: isNGOPro
           padding: "20px",
           marginBottom: "24px"
         }}>
-          <h3 style={{ fontSize: "16px", fontWeight: "700", color: "#4a352f", marginBottom: "16px" }}>
+          <h3 style={{ fontSize: "16px", fontWeight: "700", color: "#372C27", marginBottom: "16px" }}>
             Tax & Statutory Reporting
           </h3>
 
@@ -522,7 +522,7 @@ export default function LegalCompliance({ data = {}, updateData, isNGO: isNGOPro
           padding: "20px",
           marginBottom: "24px"
         }}>
-          <h3 style={{ fontSize: "16px", fontWeight: "700", color: "#4a352f", marginBottom: "16px" }}>
+          <h3 style={{ fontSize: "16px", fontWeight: "700", color: "#372C27", marginBottom: "16px" }}>
             Employment & Labour Compliance
           </h3>
 
@@ -599,7 +599,7 @@ export default function LegalCompliance({ data = {}, updateData, isNGO: isNGOPro
           padding: "20px",
           marginBottom: "24px"
         }}>
-          <h3 style={{ fontSize: "16px", fontWeight: "700", color: "#4a352f", marginBottom: "16px" }}>
+          <h3 style={{ fontSize: "16px", fontWeight: "700", color: "#372C27", marginBottom: "16px" }}>
             B-BBEE / Socio-Economic Development (SED) Standing
           </h3>
 
@@ -629,7 +629,7 @@ export default function LegalCompliance({ data = {}, updateData, isNGO: isNGOPro
               />
             </FormField>
           </div>
-          <div style={{ marginTop: "10px", color: "#7d5a50", fontSize: "12px", lineHeight: "1.5" }}>
+          <div style={{ marginTop: "10px", color: "#6B6B6B", fontSize: "12px", lineHeight: "1.5" }}>
             * Note: Non-profit organisations with ≥75% black beneficiaries qualify for full (100%) Socio-Economic Development (SED) scorecard recognition for corporate donors under the B-BBEE Codes of Good Practice.
           </div>
         </div>
@@ -642,7 +642,7 @@ export default function LegalCompliance({ data = {}, updateData, isNGO: isNGOPro
           padding: "20px",
           marginBottom: "24px"
         }}>
-          <h3 style={{ fontSize: "16px", fontWeight: "700", color: "#4a352f", marginBottom: "16px" }}>
+          <h3 style={{ fontSize: "16px", fontWeight: "700", color: "#372C27", marginBottom: "16px" }}>
             Legal Standing & Disclosures
           </h3>
 

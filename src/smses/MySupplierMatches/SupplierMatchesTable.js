@@ -46,7 +46,7 @@ const BreakdownCard = ({ label, weight, score, appValue, supplierValue, devMode 
       <div style={{ background: "#E8D5C4", borderRadius: 4, height: 8, overflow: "hidden", marginBottom: "0.5rem" }}>
         <div style={{ height: "100%", background: color, width: `${score}%`, transition: "width 0.3s ease" }} />
       </div>
-      <div style={{ fontSize: "0.75rem", color: "#8D6E63" }}>
+      <div style={{ fontSize: "0.75rem", color: "#6B6B6B" }}>
         <div>Your Requirement: {appValue}</div>
         <div>Supplier: {supplierValue}</div>
       </div>
@@ -157,16 +157,16 @@ const SupplierMatchesTable = ({
           fontFamily: "'Outfit', 'Inter', sans-serif",
         }}
       >
-        <span style={{ fontSize: "12px", fontWeight: "600", color: "#8D6E63", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+        <span style={{ fontSize: "12px", fontWeight: "600", color: "#6B6B6B", textTransform: "uppercase", letterSpacing: "0.5px" }}>
           Filter Matches:
         </span>
         <div
           style={{
             display: "inline-flex",
-            background: "#efebe9",
+            background: "#F6F5F2",
             padding: "3px",
             borderRadius: "20px",
-            border: "1px solid #d7ccc8",
+            border: "1px solid #E4E4E4",
           }}
         >
           <button
@@ -178,8 +178,8 @@ const SupplierMatchesTable = ({
               fontSize: "11px",
               fontWeight: "700",
               cursor: "pointer",
-              background: !filterHighMatches ? "#5d4037" : "transparent",
-              color: !filterHighMatches ? "#fff" : "#8d6e63",
+              background: !filterHighMatches ? "#372C27" : "transparent",
+              color: !filterHighMatches ? "#fff" : "#6B6B6B",
               transition: "all 0.2s ease",
             }}
           >
@@ -194,8 +194,8 @@ const SupplierMatchesTable = ({
               fontSize: "11px",
               fontWeight: "700",
               cursor: "pointer",
-              background: filterHighMatches ? "#5d4037" : "transparent",
-              color: filterHighMatches ? "#fff" : "#8d6e63",
+              background: filterHighMatches ? "#372C27" : "transparent",
+              color: filterHighMatches ? "#fff" : "#6B6B6B",
               transition: "all 0.2s ease",
             }}
           >
@@ -216,7 +216,7 @@ const SupplierMatchesTable = ({
           borderRadius: "12px",
           border: "1px solid #E8D5C4",
           background: "#fff",
-          boxShadow: "0 2px 8px rgba(93, 64, 55, 0.08)",
+          boxShadow: "0 2px 8px rgba(55, 44, 39, 0.08)",
         }}
       >
         <table
@@ -237,7 +237,7 @@ const SupplierMatchesTable = ({
             <col style={{ width: "14%" }} />
           </colgroup>
           <thead>
-            <tr style={{ backgroundColor: "#5d4037" }}>
+            <tr style={{ backgroundColor: "#372C27" }}>
               {[
                 { label: "Supplier", Icon: Users },
                 { label: "Category", Icon: null },
@@ -251,7 +251,7 @@ const SupplierMatchesTable = ({
                   style={{
                     padding: pad,
                     color: "white",
-                    backgroundColor: "#5d4037",
+                    backgroundColor: "#372C27",
                     textAlign: align || "left",
                     fontWeight: 600,
                     fontSize: dense ? "11px" : "12px",
@@ -271,7 +271,7 @@ const SupplierMatchesTable = ({
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={6} style={{ padding: "28px", textAlign: "center", color: "#8D6E63" }}>
+                <td colSpan={6} style={{ padding: "28px", textAlign: "center", color: "#6B6B6B" }}>
                   Loading matches…
                 </td>
               </tr>
@@ -284,7 +284,7 @@ const SupplierMatchesTable = ({
                   style={{
                     padding: "28px",
                     textAlign: "center",
-                    color: "#8D6E63",
+                    color: "#6B6B6B",
                     fontStyle: "italic",
                     fontSize: fontSz,
                   }}
@@ -307,7 +307,7 @@ const SupplierMatchesTable = ({
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#FAF7F3")}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                   >
-                    <td style={{ padding: pad, fontSize: fontSz, color: "#4A352F", fontWeight: 600 }}>
+                    <td style={{ padding: pad, fontSize: fontSz, color: "#372C27", fontWeight: 600 }}>
                       <div
                         style={{
                           overflow: "hidden",
@@ -325,7 +325,7 @@ const SupplierMatchesTable = ({
                           </span>
                         )}
                         {s.secondaryScore != null && (
-                          <span style={{ fontSize: "10px", color: "#8D6E63", fontWeight: 500 }}>
+                          <span style={{ fontSize: "10px", color: "#6B6B6B", fontWeight: 500 }}>
                             Prefs {Math.round(s.secondaryScore)}%
                           </span>
                         )}
@@ -337,17 +337,17 @@ const SupplierMatchesTable = ({
                       </div>
                     </td>
 
-                    <td style={{ padding: pad, fontSize: fontSz, color: "#5D4037" }}>
+                    <td style={{ padding: pad, fontSize: fontSz, color: "#372C27" }}>
                       <span
                         style={{
                           display: "inline-block",
                           maxWidth: "100%",
                           padding: "3px 9px",
-                          background: "rgba(166,124,82,0.12)",
+                          background: "rgba(158, 110, 60,0.12)",
                           borderRadius: 12,
                           fontSize: "11px",
                           fontWeight: 500,
-                          color: "#7D5A50",
+                          color: "#6B6B6B",
                           whiteSpace: "nowrap",
                           overflow: "hidden",
                           textOverflow: "ellipsis",
@@ -377,13 +377,13 @@ const SupplierMatchesTable = ({
                           {pct}%
                           <Info size={11} style={{ opacity: 0.5 }} />
                         </span>
-                        <span style={{ fontSize: "10px", color: "#8D6E63" }}>
+                        <span style={{ fontSize: "10px", color: "#6B6B6B" }}>
                           {scoreLabel(pct)}
                         </span>
                       </div>
                     </td>
 
-                    <td style={{ padding: pad, fontSize: fontSz, color: "#5D4037" }}>
+                    <td style={{ padding: pad, fontSize: fontSz, color: "#372C27" }}>
                       {supplierBBBEE(s)}
                     </td>
 
@@ -391,7 +391,7 @@ const SupplierMatchesTable = ({
                       style={{
                         padding: pad,
                         fontSize: fontSz,
-                        color: "#5D4037",
+                        color: "#372C27",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
                         whiteSpace: "nowrap",
@@ -410,9 +410,9 @@ const SupplierMatchesTable = ({
                             alignItems: "center",
                             gap: 4,
                             padding: dense ? "6px 9px" : "7px 11px",
-                            background: "rgba(250,247,242,0.95)",
-                            color: "#4A352F",
-                            border: "1px solid rgba(200,182,166,0.5)",
+                            background: "rgba(246, 245, 242,0.95)",
+                            color: "#372C27",
+                            border: "1px solid rgba(188, 174, 156,0.5)",
                             borderRadius: 6,
                             fontSize: "12px",
                             fontWeight: 500,
@@ -468,15 +468,15 @@ const SupplierMatchesTable = ({
                                   alignItems: "center",
                                   gap: 4,
                                   padding: dense ? "6px 9px" : "7px 11px",
-                                  background: "linear-gradient(135deg,#a67c52,#7d5a50)",
-                                  color: "#FAF7F2",
+                                  background: "linear-gradient(135deg,#9E6E3C,#6B6B6B)",
+                                  color: "#F6F5F2",
                                   border: "none",
                                   borderRadius: 6,
                                   fontSize: "12px",
                                   fontWeight: 600,
                                   cursor: "not-allowed",
                                   whiteSpace: "nowrap",
-                                  boxShadow: "0 2px 6px rgba(166,124,82,0.3)",
+                                  boxShadow: "0 2px 6px rgba(158, 110, 60,0.3)",
                                 }}
                               >
                                 <Loader2 size={12} style={{ animation: "spin 1s linear infinite" }} />
@@ -493,15 +493,15 @@ const SupplierMatchesTable = ({
                                 alignItems: "center",
                                 gap: 4,
                                 padding: dense ? "6px 9px" : "7px 11px",
-                                background: "linear-gradient(135deg,#a67c52,#7d5a50)",
-                                color: "#FAF7F2",
+                                background: "linear-gradient(135deg,#9E6E3C,#6B6B6B)",
+                                color: "#F6F5F2",
                                 border: "none",
                                 borderRadius: 6,
                                 fontSize: "12px",
                                 fontWeight: 600,
                                 cursor: "pointer",
                                 whiteSpace: "nowrap",
-                                boxShadow: "0 2px 6px rgba(166,124,82,0.3)",
+                                boxShadow: "0 2px 6px rgba(158, 110, 60,0.3)",
                                 transition: "transform 0.15s, box-shadow 0.15s",
                               }}
                               onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-1px)")}
@@ -551,12 +551,12 @@ const SupplierMatchesTable = ({
               <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700, color: "#5D2A0A", display: "flex", alignItems: "center", gap: 8 }}>
                 Match Breakdown — {supplierName(breakdownSupplier)}
                 {devMode && (
-                  <span style={{ fontSize: "0.65rem", fontWeight: 600, color: "#a67c52", background: "rgba(166,124,82,0.12)", border: "1px solid rgba(166,124,82,0.3)", borderRadius: 4, padding: "2px 6px", letterSpacing: "0.5px" }}>DEV</span>
+                  <span style={{ fontSize: "0.65rem", fontWeight: 600, color: "#9E6E3C", background: "rgba(158, 110, 60,0.12)", border: "1px solid rgba(158, 110, 60,0.3)", borderRadius: 4, padding: "2px 6px", letterSpacing: "0.5px" }}>DEV</span>
                 )}
               </h3>
               <button
                 onClick={() => setBreakdownSupplier(null)}
-                style={{ background: "none", border: "none", fontSize: "1.25rem", cursor: "pointer", color: "#8D6E63" }}
+                style={{ background: "none", border: "none", fontSize: "1.25rem", cursor: "pointer", color: "#6B6B6B" }}
               >
                 ✖
               </button>
@@ -571,7 +571,7 @@ const SupplierMatchesTable = ({
                 }}>
                   {breakdownSupplier.matchPercentage || 0}%
                 </div>
-                <p style={{ fontSize: "1rem", color: "#8D6E63", margin: 0 }}>Overall Match Score</p>
+                <p style={{ fontSize: "1rem", color: "#6B6B6B", margin: 0 }}>Overall Match Score</p>
                 <p style={{ fontSize: "0.8rem", color: "#bbb", margin: "4px 0 0" }}>
                   {devMode
                     ? (breakdownSupplier.hasPrimaryAnalysis ? "60% AI Primary + 40% Preferences" : "Preferences only — run AI for full analysis")
@@ -585,7 +585,7 @@ const SupplierMatchesTable = ({
                   <Brain size={18} style={{ color: "#5D2A0A" }} />
                   <h4 style={{ margin: 0, fontSize: "1rem", fontWeight: 700, color: "#5D2A0A" }}>
                     {devMode ? "Primary Matching — AI Product/Service Analysis" : "Primary Matching"}
-                    {devMode && <span style={{ fontWeight: 400, fontSize: "0.85rem", color: "#8D6E63" }}> (60% weight)</span>}
+                    {devMode && <span style={{ fontWeight: 400, fontSize: "0.85rem", color: "#6B6B6B" }}> (60% weight)</span>}
                   </h4>
                 </div>
 
@@ -601,12 +601,12 @@ const SupplierMatchesTable = ({
                       <div style={{ height: "100%", background: scoreColor(breakdownSupplier.primaryScore || 0), width: `${breakdownSupplier.primaryScore || 0}%`, transition: "width 0.3s" }} />
                     </div>
                     {breakdownSupplier.primaryBreakdown.reasoning && (
-                      <div style={{ fontSize: "0.8rem", color: "#5D4037", marginBottom: "0.5rem" }}>
+                      <div style={{ fontSize: "0.8rem", color: "#372C27", marginBottom: "0.5rem" }}>
                         <strong>Reasoning:</strong> {breakdownSupplier.primaryBreakdown.reasoning}
                       </div>
                     )}
                     {breakdownSupplier.primaryBreakdown.capabilities?.length > 0 && (
-                      <div style={{ fontSize: "0.8rem", color: "#5D4037" }}>
+                      <div style={{ fontSize: "0.8rem", color: "#372C27" }}>
                         <strong>Matched Capabilities:</strong>
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
                           {breakdownSupplier.primaryBreakdown.capabilities.map((cap, i) => (
@@ -630,7 +630,7 @@ const SupplierMatchesTable = ({
                             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                               {breakdownSupplier.primaryBreakdown.breakdown.productCategories.map((cat, i) => (
                                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, background: "#FEFCFA", border: "1px solid #E8D5C4", borderRadius: 6, padding: "0.5rem 0.75rem" }}>
-                                  <span style={{ fontSize: "0.8rem", fontWeight: 500, color: "#5D4037", flex: 1 }}>{cat.category}</span>
+                                  <span style={{ fontSize: "0.8rem", fontWeight: 500, color: "#372C27", flex: 1 }}>{cat.category}</span>
                                   <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 140 }}>
                                     <div style={{ background: "#E8D5C4", borderRadius: 3, height: 6, flex: 1, overflow: "hidden" }}>
                                       <div style={{ height: "100%", background: scoreColor(cat.score), width: `${cat.score}%`, transition: "width 0.3s" }} />
@@ -652,7 +652,7 @@ const SupplierMatchesTable = ({
                             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                               {breakdownSupplier.primaryBreakdown.breakdown.serviceCategories.map((cat, i) => (
                                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, background: "#FEFCFA", border: "1px solid #E8D5C4", borderRadius: 6, padding: "0.5rem 0.75rem" }}>
-                                  <span style={{ fontSize: "0.8rem", fontWeight: 500, color: "#5D4037", flex: 1 }}>{cat.category}</span>
+                                  <span style={{ fontSize: "0.8rem", fontWeight: 500, color: "#372C27", flex: 1 }}>{cat.category}</span>
                                   <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 140 }}>
                                     <div style={{ background: "#E8D5C4", borderRadius: 3, height: 6, flex: 1, overflow: "hidden" }}>
                                       <div style={{ height: "100%", background: scoreColor(cat.score), width: `${cat.score}%`, transition: "width 0.3s" }} />
@@ -679,7 +679,7 @@ const SupplierMatchesTable = ({
                                 </span>
                               </div>
                               {breakdownSupplier.primaryBreakdown.breakdown.targetMarketFit.reasoning && (
-                                <div style={{ fontSize: "0.7rem", color: "#8D6E63", marginTop: 4 }}>{breakdownSupplier.primaryBreakdown.breakdown.targetMarketFit.reasoning}</div>
+                                <div style={{ fontSize: "0.7rem", color: "#6B6B6B", marginTop: 4 }}>{breakdownSupplier.primaryBreakdown.breakdown.targetMarketFit.reasoning}</div>
                               )}
                             </div>
                           )}
@@ -695,7 +695,7 @@ const SupplierMatchesTable = ({
                                 </span>
                               </div>
                               {breakdownSupplier.primaryBreakdown.breakdown.semanticAlignment.reasoning && (
-                                <div style={{ fontSize: "0.7rem", color: "#8D6E63", marginTop: 4 }}>{breakdownSupplier.primaryBreakdown.breakdown.semanticAlignment.reasoning}</div>
+                                <div style={{ fontSize: "0.7rem", color: "#6B6B6B", marginTop: 4 }}>{breakdownSupplier.primaryBreakdown.breakdown.semanticAlignment.reasoning}</div>
                               )}
                             </div>
                           )}
@@ -704,7 +704,7 @@ const SupplierMatchesTable = ({
                     )}
                   </div>
                 ) : (
-                  <div style={{ background: "#f9f5f0", border: "1px dashed #E8D5C4", borderRadius: 8, padding: "1.25rem", textAlign: "center", color: "#8D6E63" }}>
+                  <div style={{ background: "#f9f5f0", border: "1px dashed #E8D5C4", borderRadius: 8, padding: "1.25rem", textAlign: "center", color: "#6B6B6B" }}>
                     <Brain size={24} style={{ opacity: 0.3, marginBottom: 6 }} className="mx-auto" />
                     <p style={{ margin: 0, fontSize: "0.85rem" }}>{devMode ? "AI analysis has not been run for this application yet." : "Primary analysis pending."}</p>
                     <p style={{ margin: "4px 0 0", fontSize: "0.75rem", color: "#bbb" }}>{devMode ? "Run AI Analysis on the Supplier Matches page to generate primary scores." : "Run Analysis on the Supplier Matches page."}</p>
@@ -718,7 +718,7 @@ const SupplierMatchesTable = ({
                   <Settings2 size={18} style={{ color: "#5D2A0A" }} />
                   <h4 style={{ margin: 0, fontSize: "1rem", fontWeight: 700, color: "#5D2A0A" }}>
                     {devMode ? "Secondary Matching — Applicant Preferences" : "Secondary Matching"}
-                    {devMode && <span style={{ fontWeight: 400, fontSize: "0.85rem", color: "#8D6E63" }}> (40% weight)</span>}
+                    {devMode && <span style={{ fontWeight: 400, fontSize: "0.85rem", color: "#6B6B6B" }}> (40% weight)</span>}
                   </h4>
                   <span style={{ marginLeft: "auto", fontSize: "1.25rem", fontWeight: "bold", color: scoreColor(breakdownSupplier.secondaryScore || 0) }}>
                     {Math.round(breakdownSupplier.secondaryScore || 0)}%

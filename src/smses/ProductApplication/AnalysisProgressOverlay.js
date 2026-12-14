@@ -88,7 +88,7 @@ const AnalysisProgressOverlay = ({ progress, isComplete = false }) => {
               style={{
                 width: 64,
                 height: 64,
-                background: "linear-gradient(135deg, #a67c52, #7d5a50)",
+                background: "linear-gradient(135deg, #9E6E3C, #6B6B6B)",
                 borderRadius: "50%",
                 display: "flex",
                 alignItems: "center",
@@ -143,7 +143,7 @@ const AnalysisProgressOverlay = ({ progress, isComplete = false }) => {
               <span
                 style={{
                   fontWeight: 600,
-                  color: "#a67c52",
+                  color: "#9E6E3C",
                 }}
               >
                 {current} of {total}
@@ -165,7 +165,7 @@ const AnalysisProgressOverlay = ({ progress, isComplete = false }) => {
                 style={{
                   height: "100%",
                   width: `${percentage}%`,
-                  background: "linear-gradient(90deg, #a67c52, #7d5a50)",
+                  background: "linear-gradient(90deg, #9E6E3C, #6B6B6B)",
                   borderRadius: 4,
                   transition: "width 0.3s ease",
                 }}
