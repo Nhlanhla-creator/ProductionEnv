@@ -14,6 +14,7 @@ import {
   serverTimestamp,
 } from "firebase/firestore"
 import { db, auth } from "../../firebaseConfig"
+import SmartTable from "../../components/smartTable/SmartTable"
 import {
   getScopedApplicationDocuments,
   resolveApplicationScope,
@@ -21,8 +22,6 @@ import {
 import {
   Eye,
   FileText,
-  Brain,
-  Calendar,
   Plus,
   RefreshCw,
   Trash2,
@@ -32,8 +31,8 @@ import {
   Hash,
   Table2,
   X,
-  Info,
   MoreVertical,
+  GraduationCap,
   Send,
   ChevronDown,
 } from "lucide-react"
@@ -94,46 +93,6 @@ const Portal = ({ children }) => {
   return createPortal(children, document.body)
 }
 
-/* ─── Column header info tooltip ─────────────────────────────────────────── */
-const HeaderInfoTooltip = ({ text }) => {
-  const [rect, setRect] = useState(null)
-  if (!text) return null
-  return (
-    <span
-      style={{ display: "inline-flex", alignItems: "center", cursor: "help" }}
-      onMouseEnter={(e) => setRect(e.currentTarget.getBoundingClientRect())}
-      onMouseLeave={() => setRect(null)}
-    >
-      <Info size={12} style={{ color: "#d9c7b8" }} />
-      {rect && (
-        <Portal>
-          <div
-            style={{
-              position: "fixed",
-              zIndex: 1200,
-              top: rect.bottom + 8,
-              left: Math.min(Math.max(rect.left - 100, 12), window.innerWidth - 244),
-              width: 232,
-              background: "#4a352f",
-              color: "#faf7f2",
-              fontSize: 11.5,
-              lineHeight: 1.5,
-              fontWeight: 400,
-              textTransform: "none",
-              letterSpacing: 0,
-              borderRadius: 10,
-              padding: "9px 12px",
-              boxShadow: "0 12px 28px rgba(0,0,0,0.25)",
-              pointerEvents: "none",
-            }}
-          >
-            {text}
-          </div>
-        </Portal>
-      )}
-    </span>
-  )
-}
 
 const InternApplicationsList = ({
   onViewSummary,
@@ -268,6 +227,12 @@ const InternApplicationsList = ({
       appId: docId?.slice(-8) || docId,
       name: name,
       purpose: data.briefDescription || (jobOverview.briefDescription || ""),
+      skills: [].concat(data.preferredSkills || data.internshipRequest?.preferredSkills || data.jobOverview?.preferredSkills || []).filter(Boolean).join(", "),
+      ...(() => {
+        const raw = data.startDate || data.internshipRequest?.startDate || ""
+        const d = raw ? new Date(raw) : null
+        return d && !isNaN(d) ? { startSort: d.getTime(), startLabel: d.toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }) } : { startSort: null, startLabel: "" }
+      })(),
       lastUpdatedFormatted,
       lastUpdatedTimestamp,
       isComplete,
@@ -371,15 +336,63 @@ const InternApplicationsList = ({
   }
 
   const getStatusBadge = (app) => {
-    if (app.status === "submitted") return { label:"Submitted", color:"#10b981", bg:"#d1fae5", Icon:CheckCircle }
-    if (app.isComplete)             return { label:"Ready",     color:"#f59e0b", bg:"#fef3c7", Icon:AlertCircle }
-    return                                 { label:"Draft",     color:"#6b7280", bg:"#f3f4f6", Icon:Clock }
+    if (app.status === "submitted") return { label:"Submitted", color:"#2E7D5B", bg:"#E6F3EC", Icon:CheckCircle }
+    if (app.isComplete)             return { label:"Ready",     color:"#B86E00", bg:"#FFF1DC", Icon:AlertCircle }
+    return                                 { label:"Draft",     color:"#6B6B6B", bg:"#F1F1F1", Icon:Clock }
   }
+
+  /* Smart Table columns (Platform QA brief v2, 5.3): role, required skills, start date, matches, status and next
+     action show by default. Request ID and last updated can be switched on. */
+  const nextAction = (app) => {
+    if (app.status === "submitted") return totalMatches(app.id) ? { label: "Review matches", run: () => openMatchTable(app.id, rowBand[app.id] || "all") } : { label: "Matching", run: null }
+    if (app.isComplete) return { label: "Submit request", run: () => handleSubmit(app) }
+    return { label: "Finish request", run: () => openApplication(app) }
+  }
+  const columns = [
+    { key: "request", label: "Role", width: 270, pinned: true, hint: COLUMN_TOOLTIPS.application, sortValue: (a) => a.name, exportValue: (a) => a.name,
+      render: (app) => (
+        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+          <span aria-hidden="true" style={{ width: 32, height: 32, flexShrink: 0, background: "#E3F1F4", borderRadius: 9, display: "grid", placeItems: "center" }}><GraduationCap size={16} color="#2F7A8C" /></span>
+          <div style={{ minWidth: 0 }}>
+            <span className="ell" style={{ fontWeight: 600, color: "#1C1C1C", fontSize: 14 }} title={app.name}>{app.name}</span>
+            {app.purpose && <span className="ell" style={{ fontSize: 12.5, color: "#6B6B6B" }} title={app.purpose}>{app.purpose}</span>}
+          </div>
+        </div>
+      ) },
+    { key: "skills", label: "Required skills", width: 220, wrap: true, sortValue: (a) => a.skills },
+    { key: "start", label: "Start date", width: 130, sortValue: (a) => a.startSort, exportValue: (a) => a.startLabel, render: (a) => a.startLabel || <span style={{ color: "#6B6B6B" }}>Not set</span> },
+    { key: "matches", label: "Matches", width: 220, hint: COLUMN_TOOLTIPS.matches, sortValue: (a) => totalMatches(a.id), exportValue: (a) => totalMatches(a.id),
+      render: (app) => {
+        if (!totalMatches(app.id)) return <span style={{ fontSize: 13, color: "#6B6B6B" }}>None yet</span>
+        const bandKey = rowBand[app.id] || "all"
+        const bandTotal = countInBand(app.id, bandKey)
+        return (
+          <div className="al-match">
+            <span className="al-sel-wrap">
+              <select className="al-sel" value={bandKey} onChange={(e) => setRowBand((prev) => ({ ...prev, [app.id]: e.target.value }))} aria-label={`Match score band for ${app.name}`}>
+                {MATCH_BANDS.map((b) => <option key={b.key} value={b.key}>{b.label} ({countInBand(app.id, b.key)})</option>)}
+              </select>
+              <ChevronDown size={12} className="al-sel-chev" />
+            </span>
+            <button className="al-eye" onClick={() => openMatchTable(app.id, bandKey)} disabled={bandTotal === 0} aria-label={`Open ${bandOf(bandKey).label.toLowerCase()} for ${app.name}`} title="Open these intern matches">
+              <Eye size={14} />
+            </button>
+          </div>
+        )
+      } },
+    { key: "status", label: "Status", width: 130, filter: "options", hint: COLUMN_TOOLTIPS.status, sortValue: (a) => getStatusBadge(a).label,
+      render: (app) => { const { label, color, bg, Icon } = getStatusBadge(app); return <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 9px", background: bg, color, borderRadius: 20, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}><Icon size={11} /> {label}</span> } },
+    { key: "next", label: "Next action", width: 160, sortValue: (a) => nextAction(a).label,
+      render: (app) => { const n = nextAction(app); return n.run ? <button type="button" onClick={n.run} disabled={submittingId === app.id} style={{ background: "none", border: "none", padding: 0, color: "#754A2D", fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>{submittingId === app.id ? "Submitting…" : n.label}</button> : <span style={{ color: "#6B6B6B", fontSize: 14 }}>{n.label}</span> } },
+    { key: "appId", label: "Request ID", width: 120, defaultVisible: false, hint: COLUMN_TOOLTIPS.appId, sortValue: (a) => a.appId,
+      render: (app) => <span className="al-appid uppercase" title={`Full request id: ${app.id}`}><Hash size={10} /> {app.appId}</span> },
+    { key: "updated", label: "Last updated", width: 140, defaultVisible: false, hint: COLUMN_TOOLTIPS.lastUpdated, sortValue: (a) => a.lastUpdatedTimestamp, exportValue: (a) => a.lastUpdatedFormatted, render: (a) => a.lastUpdatedFormatted },
+  ]
 
   if (loading) return (
     <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", minHeight:"60vh" }}>
-      <div style={{ width:44, height:44, border:"3px solid rgba(166,124,82,0.15)", borderTopColor:"#a67c52", borderRadius:"50%", animation:"al-spin 0.8s linear infinite" }} />
-      <p style={{ marginTop:14, color:"#7d5a50", fontSize:15 }}>Loading your applications…</p>
+      <div style={{ width:44, height:44, border:"3px solid rgba(158, 110, 60,0.15)", borderTopColor:"#9E6E3C", borderRadius:"50%", animation:"al-spin 0.8s linear infinite" }} />
+      <p style={{ marginTop:14, color:"#754A2D", fontSize:15 }}>Loading your applications…</p>
       <style>{`@keyframes al-spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   )
@@ -387,7 +400,7 @@ const InternApplicationsList = ({
   if (error && applications.length === 0) return (
     <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", minHeight:"60vh", padding:40 }}>
       <div style={{ fontSize:44, marginBottom:16 }}>⚠️</div>
-      <h3 style={{ color:"#4a352f", marginBottom:8 }}>Error Loading Applications</h3>
+      <h3 style={{ color:"#372C27", marginBottom:8 }}>Your requests didn't load</h3>
       <p style={{ color:"#dc2626", marginBottom:20 }}>{error}</p>
       <button onClick={async () => {
         if (!auth.currentUser) return
@@ -398,7 +411,7 @@ const InternApplicationsList = ({
           setError(err.message)
         }
       }}
-        style={{ display:"inline-flex", alignItems:"center", gap:8, padding:"10px 22px", background:"linear-gradient(135deg,#a67c52,#7d5a50)", color:"#fff", border:"none", borderRadius:10, fontSize:14, fontWeight:600, cursor:"pointer" }}>
+        style={{ display:"inline-flex", alignItems:"center", gap:8, padding:"10px 22px", background:"linear-gradient(135deg,#9E6E3C,#754A2D)", color:"#fff", border:"none", borderRadius:10, fontSize:14, fontWeight:600, cursor:"pointer" }}>
         <RefreshCw size={15} /> Retry
       </button>
     </div>
@@ -420,7 +433,7 @@ const InternApplicationsList = ({
 
         .al-tbl { width:100%; min-width:920px; border-collapse:collapse; table-layout:fixed; }
 
-        .al-appid { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; background:linear-gradient(135deg,#5d4037,#4a332a); color:#FAF7F2; border-radius:999px; font-size:10.5px; font-weight:700; letter-spacing:0.5px; white-space:nowrap; font-family:'SF Mono','Monaco','Consolas',monospace; }
+        .al-appid { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; background:linear-gradient(135deg,#372C27,#4a332a); color:#F6F5F2; border-radius:999px; font-size:10.5px; font-weight:700; letter-spacing:0.5px; white-space:nowrap; font-family:'SF Mono','Monaco','Consolas',monospace; }
 
         .al-tbl col.c0 { width:10%; }
         .al-tbl col.c1 { width:28%; }
@@ -433,8 +446,8 @@ const InternApplicationsList = ({
            dark bar, so the two tables read as one product. */
         .al-tbl thead th {
           padding:13px 15px; text-align:left;
-          font-size:11px; font-weight:700; color:#faf7f2;
-          background:#4a352f;
+          font-size:11px; font-weight:700; color:#F6F5F2;
+          background:#372C27;
           text-transform:uppercase; letter-spacing:0.55px; white-space:nowrap;
           border-bottom:1px solid rgba(230,215,195,0.35);
         }
@@ -444,7 +457,7 @@ const InternApplicationsList = ({
         .al-tbl td { padding:12px 15px; vertical-align:middle; overflow:hidden; }
         .al-tbl tbody tr { border-bottom:1px solid rgba(200,182,166,0.15); transition:background 0.15s; }
         .al-tbl tbody tr:last-child { border-bottom:none; }
-        .al-tbl tbody tr:hover { background:rgba(166,124,82,0.04); }
+        .al-tbl tbody tr:hover { background:rgba(158, 110, 60,0.04); }
 
         .ell { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
 
@@ -455,23 +468,23 @@ const InternApplicationsList = ({
           width:100%; appearance:none; -webkit-appearance:none;
           padding:5px 24px 5px 10px; border-radius:999px;
           border:1px solid rgba(200,182,166,0.55);
-          background:rgba(255,255,255,0.85); color:#4a352f;
+          background:rgba(255,255,255,0.85); color:#372C27;
           font-size:11.5px; font-weight:600; font-family:inherit;
           cursor:pointer; line-height:1.4;
           text-overflow:ellipsis;
         }
-        .al-sel:focus-visible { outline:2px solid #a67c52; outline-offset:1px; }
-        .al-sel-chev { position:absolute; right:8px; top:50%; transform:translateY(-50%); pointer-events:none; color:#7d5a50; }
+        .al-sel:focus-visible { outline:2px solid #9E6E3C; outline-offset:1px; }
+        .al-sel-chev { position:absolute; right:8px; top:50%; transform:translateY(-50%); pointer-events:none; color:#754A2D; }
         .al-eye {
           display:inline-flex; align-items:center; justify-content:center;
           width:28px; height:28px; flex-shrink:0;
           border-radius:8px; cursor:pointer;
           border:1px solid transparent;
-          background:linear-gradient(135deg,#a67c52,#7d5a50); color:#faf7f2;
-          box-shadow:0 2px 6px rgba(166,124,82,0.3);
+          background:linear-gradient(135deg,#9E6E3C,#754A2D); color:#F6F5F2;
+          box-shadow:0 2px 6px rgba(158, 110, 60,0.3);
           transition:transform 0.15s, box-shadow 0.15s;
         }
-        .al-eye:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(166,124,82,0.45); }
+        .al-eye:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(158, 110, 60,0.45); }
         .al-eye:disabled { opacity:0.4; cursor:not-allowed; transform:none; box-shadow:none; }
 
         .al-kebab {
@@ -479,7 +492,7 @@ const InternApplicationsList = ({
           width:32px; height:32px; margin:0 auto;
           border-radius:9px; cursor:pointer;
           border:1px solid rgba(200,182,166,0.5);
-          background:rgba(250,247,242,0.9); color:#4a352f;
+          background:rgba(250,247,242,0.9); color:#372C27;
           transition:transform 0.15s, box-shadow 0.15s, background 0.15s;
         }
         .al-kebab:hover { transform:translateY(-1px); box-shadow:0 3px 8px rgba(0,0,0,0.12); background:#fff; }
@@ -487,10 +500,10 @@ const InternApplicationsList = ({
         .al-menu-item {
           width:100%; display:flex; align-items:center; gap:9px;
           padding:10px 14px; background:none; border:none;
-          font-size:12.5px; font-family:inherit; color:#4a352f;
+          font-size:12.5px; font-family:inherit; color:#372C27;
           text-align:left; cursor:pointer;
         }
-        .al-menu-item:hover:not(:disabled) { background:#faf7f2; }
+        .al-menu-item:hover:not(:disabled) { background:#F6F5F2; }
         .al-menu-item:disabled { color:#b9aa9c; cursor:not-allowed; }
         .al-menu-item.danger { color:#dc2626; }
       `}</style>
@@ -500,23 +513,23 @@ const InternApplicationsList = ({
         {/* HEADER */}
         <div style={{ background:"linear-gradient(135deg,rgba(250,247,242,0.97),rgba(245,240,225,0.97))", borderRadius:14, padding:"16px 20px", marginBottom:18, border:"1px solid rgba(200,182,166,0.3)", boxShadow:"0 8px 22px rgba(74,53,47,0.08)", display:"flex", justifyContent:"space-between", alignItems:"center", gap:14, flexWrap:"wrap" }}>
           <div>
-            <h1 style={{ background:"linear-gradient(135deg,#4a352f,#7d5a50)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", fontSize:"clamp(20px,3vw,30px)", fontWeight:800, margin:"0 0 5px", letterSpacing:"-0.02em" }}>My Applications</h1>
-            <p style={{ color:"#7d5a50", fontSize:13, margin:0, fontWeight:500 }}>
-              Internship Applications &bull; {applications.length} {applications.length === 1 ? "Application" : "Applications"}
+            <h1 style={{ background:"linear-gradient(135deg,#372C27,#754A2D)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", fontSize:"clamp(20px,3vw,30px)", fontWeight:800, margin:"0 0 5px", letterSpacing:"-0.02em" }}>My requests</h1>
+            <p style={{ color:"#754A2D", fontSize:13, margin:0, fontWeight:500 }}>
+              Internships: {applications.length} {applications.length === 1 ? "request" : "requests"}
             </p>
           </div>
-          <button onClick={onCreateNew} style={{ display:"flex", alignItems:"center", gap:7, padding:"10px 20px", background:"linear-gradient(135deg,#a67c52,#7d5a50)", color:"#faf7f2", border:"none", borderRadius:10, fontSize:13, fontWeight:600, cursor:"pointer", boxShadow:"0 4px 14px rgba(166,124,82,0.3)", transition:"all 0.22s" }}
-            onMouseEnter={(e) => { e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.boxShadow="0 7px 20px rgba(166,124,82,0.4)" }}
-            onMouseLeave={(e) => { e.currentTarget.style.transform=""; e.currentTarget.style.boxShadow="0 4px 14px rgba(166,124,82,0.3)" }}
+          <button onClick={onCreateNew} style={{ display:"flex", alignItems:"center", gap:7, padding:"10px 20px", background:"linear-gradient(135deg,#9E6E3C,#754A2D)", color:"#F6F5F2", border:"none", borderRadius:10, fontSize:13, fontWeight:600, cursor:"pointer", boxShadow:"0 4px 14px rgba(158, 110, 60,0.3)", transition:"all 0.22s" }}
+            onMouseEnter={(e) => { e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.boxShadow="0 7px 20px rgba(158, 110, 60,0.4)" }}
+            onMouseLeave={(e) => { e.currentTarget.style.transform=""; e.currentTarget.style.boxShadow="0 4px 14px rgba(158, 110, 60,0.3)" }}
           >
-            <Plus size={16} /> Create New Internship
+            <Plus size={16} /> New internship request
           </button>
         </div>
 
         {navNotice && (
-          <div style={{ marginBottom:14, padding:"12px 16px", borderRadius:12, background:"#faf7f2", border:"1px solid #e6d7c3", color:"#4a352f", fontSize:13, display:"flex", justifyContent:"space-between", gap:12 }}>
+          <div style={{ marginBottom:14, padding:"12px 16px", borderRadius:12, background:"#F6F5F2", border:"1px solid #E4E4E4", color:"#372C27", fontSize:13, display:"flex", justifyContent:"space-between", gap:12 }}>
             <span>{navNotice}</span>
-            <button onClick={() => setNavNotice(null)} style={{ background:"none", border:"none", cursor:"pointer", color:"#7d5a50" }}>
+            <button onClick={() => setNavNotice(null)} style={{ background:"none", border:"none", cursor:"pointer", color:"#754A2D" }}>
               <X size={14} />
             </button>
           </div>
@@ -525,158 +538,30 @@ const InternApplicationsList = ({
         {/* EMPTY */}
         {applications.length === 0 ? (
           <div style={{ background:"linear-gradient(135deg,rgba(250,247,242,0.97),rgba(245,240,225,0.97))", borderRadius:14, padding:"64px 32px", textAlign:"center", border:"1px solid rgba(200,182,166,0.3)", boxShadow:"0 10px 24px rgba(74,53,47,0.07)" }}>
-            <FileText size={42} style={{ color:"#c8b6a6", margin:"0 auto 12px" }} />
-            <h3 style={{ color:"#4a352f", marginBottom:6, fontSize:18, fontWeight:700 }}>No Applications Yet</h3>
-            <p style={{ color:"#6b7280", marginBottom:20 }}>Create your first internship application to get started.</p>
-            <button onClick={onCreateNew} style={{ display:"inline-flex", alignItems:"center", gap:7, padding:"10px 24px", background:"linear-gradient(135deg,#a67c52,#7d5a50)", color:"#faf7f2", border:"none", borderRadius:10, fontSize:13, fontWeight:600, cursor:"pointer", boxShadow:"0 4px 14px rgba(166,124,82,0.3)" }}>
+            <FileText size={42} style={{ color:"#BCAE9C", margin:"0 auto 12px" }} />
+            <h3 style={{ color:"#372C27", marginBottom:6, fontSize:18, fontWeight:700 }}>No requests yet</h3>
+            <p style={{ color:"#6B6B6B", marginBottom:20 }}>Create your first internship application to get started.</p>
+            <button onClick={onCreateNew} style={{ display:"inline-flex", alignItems:"center", gap:7, padding:"10px 24px", background:"linear-gradient(135deg,#9E6E3C,#754A2D)", color:"#F6F5F2", border:"none", borderRadius:10, fontSize:13, fontWeight:600, cursor:"pointer", boxShadow:"0 4px 14px rgba(158, 110, 60,0.3)" }}>
               <Plus size={16} /> Create Application
             </button>
           </div>
         ) : (
-          <div className="al-wrap">
-            <table className="al-tbl">
-              <colgroup>
-                <col className="c0"/><col className="c1"/><col className="c2"/>
-                <col className="c3"/><col className="c4"/><col className="c5"/>
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>
-                    <span className="al-th-row">
-                      AppID <HeaderInfoTooltip text={COLUMN_TOOLTIPS.appId} />
-                    </span>
-                  </th>
-                  <th>
-                    <span className="al-th-row">
-                      Application <HeaderInfoTooltip text={COLUMN_TOOLTIPS.application} />
-                    </span>
-                  </th>
-                  <th>
-                    <span className="al-th-row">
-                      Matches <HeaderInfoTooltip text={COLUMN_TOOLTIPS.matches} />
-                    </span>
-                  </th>
-                  <th>
-                    <span className="al-th-row">
-                      Last Updated <HeaderInfoTooltip text={COLUMN_TOOLTIPS.lastUpdated} />
-                    </span>
-                  </th>
-                  <th>
-                    <span className="al-th-row">
-                      Status <HeaderInfoTooltip text={COLUMN_TOOLTIPS.status} />
-                    </span>
-                  </th>
-                  <th className="r">
-                    <span className="al-th-row">
-                      Actions <HeaderInfoTooltip text={COLUMN_TOOLTIPS.actions} />
-                    </span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {applications.map((app) => {
-                  const { label, color, bg, Icon } = getStatusBadge(app)
-                  const bandKey = rowBand[app.id] || "all"
-                  const bandTotal = countInBand(app.id, bandKey)
-                  const hasAnyMatch = totalMatches(app.id) > 0
-
-                  return (
-                    <tr key={app.id}>
-                      {/* AppID */}
-                      <td>
-                        <span className="al-appid uppercase" title={`Full application id: ${app.id}`}>
-                          <Hash size={10} /> {app.appId}
-                        </span>
-                      </td>
-
-                      {/* Application */}
-                      <td>
-                        <div style={{ display:"flex", alignItems:"center", gap:9, minWidth:0 }}>
-                          <div style={{ width:32, height:32, flexShrink:0, background:"rgba(166,124,82,0.1)", borderRadius:8, display:"flex", alignItems:"center", justifyContent:"center" }}>
-                            <Brain size={15} color="#a67c52" />
-                          </div>
-                          <div style={{ minWidth:0, flex:1 }}>
-                            <span className="ell" style={{ fontWeight:600, color:"#4a352f", fontSize:13, marginBottom:2 }} title={app.name}>{app.name}</span>
-                            <span className="ell" style={{ fontSize:11, color:"#6b7280" }} title={app.purpose}>{app.purpose}</span>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Matches — pick a score band, then press the eye to open
-                          exactly those rows in the Intern Matches table. */}
-                      <td>
-                        {hasAnyMatch ? (
-                          <div className="al-match">
-                            <span className="al-sel-wrap">
-                              <select
-                                className="al-sel"
-                                value={bandKey}
-                                onChange={(e) => setRowBand((prev) => ({ ...prev, [app.id]: e.target.value }))}
-                                aria-label={`Match score band for ${app.name}`}
-                                title="Choose which matches to count and open"
-                              >
-                                {MATCH_BANDS.map((b) => (
-                                  <option key={b.key} value={b.key}>
-                                    {countInBand(app.id, b.key)} · {b.label}
-                                  </option>
-                                ))}
-                              </select>
-                              <ChevronDown size={12} className="al-sel-chev" />
-                            </span>
-                            <button
-                              className="al-eye"
-                              onClick={() => openMatchTable(app.id, bandKey)}
-                              disabled={bandTotal === 0}
-                              aria-label={`Open ${bandOf(bandKey).label.toLowerCase()} for ${app.name}`}
-                              title={
-                                bandTotal === 0
-                                  ? `No candidates in ${bandOf(bandKey).label.toLowerCase()} yet`
-                                  : `Open the Intern Matches table — ${bandTotal} ${
-                                      bandTotal === 1 ? "candidate" : "candidates"
-                                    } ${bandOf(bandKey).short}`
-                              }
-                            >
-                              <Eye size={14} />
-                            </button>
-                          </div>
-                        ) : (
-                          <span style={{ fontSize:11, color:"#9ca3af" }}>— no matches yet</span>
-                        )}
-                      </td>
-
-                      {/* Last Updated */}
-                      <td>
-                        <div style={{ display:"flex", alignItems:"center", gap:5, color:"#6b7280", fontSize:11, whiteSpace:"nowrap" }}>
-                          <Calendar size={12} style={{ flexShrink:0 }} /> {app.lastUpdatedFormatted}
-                        </div>
-                      </td>
-
-                      {/* Status — unchanged */}
-                      <td>
-                        <span style={{ display:"inline-flex", alignItems:"center", gap:4, padding:"3px 9px", background:bg, color, borderRadius:20, fontSize:11, fontWeight:600, whiteSpace:"nowrap" }}>
-                          <Icon size={10} /> {label}
-                        </span>
-                      </td>
-
-                      {/* Actions — one quick actions menu, nothing else. */}
-                      <td style={{ textAlign:"center" }}>
-                        <button
-                          className="al-kebab"
-                          onClick={(e) => openQuickActions(app, e)}
-                          aria-label={`Quick actions for ${app.name}`}
-                          aria-haspopup="menu"
-                          aria-expanded={quickActions?.app?.id === app.id}
-                          title="Quick actions"
-                        >
-                          <MoreVertical size={15} />
-                        </button>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+          <SmartTable
+            id="requests.interns"
+            caption="Your internship requests"
+            columns={columns}
+            rows={applications}
+            defaultSort={[{ key: "updated", dir: "desc" }]}
+            search={{ placeholder: "Search internships", text: (a) => [a.name, a.purpose, a.skills, a.appId].join(" ") }}
+            exportName="My internship requests"
+            rowActionsLabel="More"
+            rowActions={(app) => (
+              <button className="al-kebab" onClick={(e) => openQuickActions(app, e)} aria-label={`Quick actions for ${app.name}`} aria-haspopup="menu"
+                aria-expanded={quickActions?.app?.id === app.id} title="Quick actions" style={{ margin: 0 }}>
+                <MoreVertical size={15} />
+              </button>
+            )}
+          />
         )}
       </div>
 
@@ -709,7 +594,7 @@ const InternApplicationsList = ({
                   zIndex: 1101,
                   background: "#fff",
                   borderRadius: 14,
-                  border: "1px solid #e6d7c3",
+                  border: "1px solid #E4E4E4",
                   boxShadow: "0 20px 44px rgba(74,53,47,0.22)",
                   overflow: "hidden",
                   paddingBottom: 4,
@@ -722,13 +607,13 @@ const InternApplicationsList = ({
                     alignItems: "center",
                     justifyContent: "space-between",
                     padding: "10px 14px",
-                    borderBottom: "1px solid #e6d7c3",
+                    borderBottom: "1px solid #E4E4E4",
                   }}
                 >
-                  <span style={{ fontSize: 11.5, fontWeight: 700, color: "#4a352f" }}>Quick actions</span>
+                  <span style={{ fontSize: 11.5, fontWeight: 700, color: "#372C27" }}>Quick actions</span>
                   <button
                     onClick={closeQuickActions}
-                    style={{ background: "none", border: "none", cursor: "pointer", color: "#7d5a50", display: "flex" }}
+                    style={{ background: "none", border: "none", cursor: "pointer", color: "#754A2D", display: "flex" }}
                     aria-label="Close quick actions"
                   >
                     <X size={14} />
@@ -777,7 +662,7 @@ const InternApplicationsList = ({
                   {alreadySubmitted ? "Already submitted" : submittingId === app.id ? "Submitting…" : "Submit application"}
                 </button>
 
-                <div style={{ borderTop: "1px solid #e6d7c3", margin: "4px 0" }} />
+                <div style={{ borderTop: "1px solid #E4E4E4", margin: "4px 0" }} />
 
                 <button
                   className="al-menu-item danger"
@@ -803,10 +688,10 @@ const InternApplicationsList = ({
             <div style={{ width:52, height:52, margin:"0 auto 16px", background:"#fee2e2", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center" }}>
               <Trash2 size={26} color="#dc2626" />
             </div>
-            <h3 style={{ textAlign:"center", fontSize:18, fontWeight:700, color:"#4a352f", marginBottom:8 }}>Delete Application?</h3>
-            <p style={{ textAlign:"center", color:"#6b7280", marginBottom:20, lineHeight:1.6 }}>This action cannot be undone.</p>
+            <h3 style={{ textAlign:"center", fontSize:18, fontWeight:700, color:"#372C27", marginBottom:8 }}>Delete Application?</h3>
+            <p style={{ textAlign:"center", color:"#6B6B6B", marginBottom:20, lineHeight:1.6 }}>This action cannot be undone.</p>
             <div style={{ display:"flex", gap:10 }}>
-              <button onClick={() => setShowDeleteConfirm(null)} style={{ flex:1, padding:10, background:"#f3f4f6", color:"#4a352f", border:"none", borderRadius:9, fontSize:14, fontWeight:600, cursor:"pointer" }}>Cancel</button>
+              <button onClick={() => setShowDeleteConfirm(null)} style={{ flex:1, padding:10, background:"#F1F1F1", color:"#372C27", border:"none", borderRadius:9, fontSize:14, fontWeight:600, cursor:"pointer" }}>Cancel</button>
               <button onClick={() => handleDelete(showDeleteConfirm)} disabled={deleting} style={{ flex:1, padding:10, background:"#dc2626", color:"#fff", border:"none", borderRadius:9, fontSize:14, fontWeight:600, cursor:"pointer", opacity: deleting ? 0.7 : 1 }}>
                 {deleting ? "Deleting…" : "Delete"}
               </button>
