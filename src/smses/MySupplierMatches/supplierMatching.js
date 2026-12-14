@@ -22,21 +22,36 @@ import { getFunctions, httpsCallable } from "firebase/functions"
 import { db } from "../../firebaseConfig"
 import { expandSearchTerms } from "../../utils/synonyms"
 import { keepAiResults } from "../hooks/aiMatchSessionCache"
+import { getLeafById, canonicalLeafId, legacyOfferings, suggestOfferings } from "../UniversalProfile/taxonomyData"
 
 export const AI_SUPPLIER_ANALYSIS_LIMIT = 100
 
 /* ─── Weights ───────────────────────────────────────────────────────────── */
 
+/* Weights agreed in the Products and services review (14 Dec 2026): what they offer 50%, where and how
+   they deliver 15%, the buyer's preferences 15%, budget 10%, trust 10%. */
 export const ENHANCED_MATCHING_CRITERIA = {
-  CATEGORY_MATCH: { weight: 0.4, description: "Product/Service Category Alignment" },
-  BBBEE_LEVEL: { weight: 0.1, description: "B-BBEE Level Compliance" },
-  LOCATION: { weight: 0.1, description: "Geographic Location Match" },
-  DELIVERY_MODE: { weight: 0.1, description: "Delivery Mode Compatibility" },
-  BUDGET_RANGE: { weight: 0.1, description: "Budget Fit" },
-  OWNERSHIP_PREFS: { weight: 0.05, description: "Ownership Preferences Match" },
-  URGENCY_LEAD_TIME: { weight: 0.05, description: "Urgency & Lead Time Match" },
-  EXPERIENCE: { weight: 0.05, description: "Sector Experience Match" },
-  RATING: { weight: 0.05, description: "Supplier Rating" },
+  CATEGORY_MATCH: { weight: 0.5, description: "Offers what you need" },
+  LOCATION: { weight: 0.08, description: "Works where you need it" },
+  DELIVERY_MODE: { weight: 0.07, description: "Delivers the way you want" },
+  BBBEE_LEVEL: { weight: 0.07, description: "B-BBEE level" },
+  OWNERSHIP_PREFS: { weight: 0.05, description: "Ownership" },
+  EXPERIENCE: { weight: 0.03, description: "Sector experience" },
+  BUDGET_RANGE: { weight: 0.1, description: "Fits your budget" },
+  RATING: { weight: 0.05, description: "Trust: reviews, BIG Score and verified documents" },
+  URGENCY_LEAD_TIME: { weight: 0.05, description: "Can meet your timing" },
+}
+
+/** Matches below this are hidden until the buyer chooses "Show weaker matches". */
+export const MATCH_THRESHOLD = 40
+
+/** Requirements a buyer can mark as a must-have. Anything not marked is a preference. */
+export const MUST_HAVE_KEYS = {
+  location: { label: "Location", criterion: "locationMatch" },
+  deliveryModes: { label: "Delivery mode", criterion: "deliveryMatch" },
+  bbeeLevel: { label: "B-BBEE level", criterion: "bbbeeMatch" },
+  ownershipPrefs: { label: "Ownership", criterion: "ownershipMatch" },
+  budget: { label: "Budget", criterion: "budgetMatch" },
 }
 
 export const PREFERENCE_WEIGHTS = {
@@ -103,7 +118,28 @@ export function extractSupplierDescriptiveText(supplier) {
 
   text += ` ${supplier?.productsServices?.targetMarket || ""} `
 
+  // Profiles built since the master list (Dec 2026) describe themselves as offerings.
+  toArr(supplier?.productsServices?.offerings).forEach((o) => {
+    const leaf = o?.taxonomyLeafId ? getLeafById(o.taxonomyLeafId) : null
+    text += ` ${o?.name || ""} ${o?.description || ""} ${o?.breadcrumb || ""} ${leaf?.category || ""} ${o?.customCategoryRequest || ""} `
+  })
+
   return text.toLowerCase().trim()
+}
+
+/** The master-list offerings a supplier has chosen, as today's ids. */
+export function supplierOfferingIds(supplier) {
+  return [...new Set(toArr(supplier?.productsServices?.offerings).map((o) => canonicalLeafId(o?.taxonomyLeafId)).filter(Boolean))]
+}
+
+/** The offerings a request asks for: chosen from the master list, or worked out from an old request's categories. */
+export function requestOfferingIds(application) {
+  const chosen = toArr(application?.requestOverview?.offerings).map((id) => canonicalLeafId(typeof id === "string" ? id : id?.id)).filter(Boolean)
+  if (chosen.length) return [...new Set(chosen)]
+  // Older requests: read the description first (it says what they actually need), then the old categories.
+  const described = suggestOfferings(`${application?.requestOverview?.purpose || ""} ${application?.requestOverview?.keywords || ""}`, { limit: 2 }).map((l) => l.id)
+  if (described.length) return described
+  return legacyOfferings(toArr(application?.requestOverview?.categories || application?.productsServices?.categories))
 }
 
 /* ─── Ownership ─────────────────────────────────────────────────────────── */
@@ -139,7 +175,7 @@ export function calculateOwnershipPercentages(ownershipManagement = {}) {
 
 /* ─── Individual criteria (all return 0–1) ──────────────────────────────── */
 
-export function calculateCategoryMatch(application, supplier) {
+function calculateTextCategoryMatch(application, supplier) {
   const appCategories = (
     application?.productsServices?.categories ||
     application?.requestOverview?.categories ||
@@ -194,21 +230,66 @@ export function calculateCategoryMatch(application, supplier) {
   }
 }
 
+/* What the supplier offers against what the buyer asked for. A request names offerings from the master list
+   (old requests are mapped from their categories). Per offering: the same offering scores 1; the offering's
+   name or aliases in the supplier's own words 0.7; the same area 0.3. The best offering counts most, so a
+   buyer asking for two things still sees a strong match from a supplier who does one of them well. */
+export function calculateCategoryMatch(application, supplier) {
+  const wanted = requestOfferingIds(application).map(getLeafById).filter(Boolean)
+  if (!wanted.length) return calculateTextCategoryMatch(application, supplier)
+
+  const theirs = supplierOfferingIds(supplier)
+  const theirLeaves = theirs.map(getLeafById).filter(Boolean)
+  const text = ` ${extractSupplierDescriptiveText(supplier)} `
+  const said = (term) => term.length > 2 && new RegExp(`(^|[^a-z0-9])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(e?s)?([^a-z0-9]|$)`).test(text)
+
+  const matches = []
+  const unmatched = []
+  const per = wanted.map((leaf) => {
+    let fit = 0
+    if (theirs.includes(leaf.id)) fit = 1
+    else if ((leaf.ownTerms || [leaf.category.toLowerCase()]).some(said)) fit = 0.7
+    else if (theirLeaves.some((l) => l.domain === leaf.domain)) fit = 0.3
+    if (fit >= 0.7) matches.push(leaf.category)
+    else unmatched.push(leaf.category)
+    return fit
+  })
+  const best = Math.max(...per)
+  const mean = per.reduce((a, b) => a + b, 0) / per.length
+  let score = best * 0.7 + mean * 0.3
+
+  // Description words add a little, never more than the offering itself.
+  const words = `${application?.requestOverview?.keywords || ""} ${application?.requestOverview?.purpose || ""}`
+    .toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3)
+  const keywordMatches = [...new Set(words.filter((w) => text.includes(w)))]
+  if (words.length && score > 0) score = Math.min(1, score + 0.1 * (keywordMatches.length / new Set(words).size))
+
+  return { score, matches, unmatched, keywordMatches, offeringFit: per }
+}
+
 export function calculateLocationMatch(application, supplier) {
   const appLocation =
     application?.matchingPreferences?.location || application?.requestOverview?.location || ""
   if (!appLocation) return 1
-  const supplierLocation = supplier?.entityOverview?.location || ""
-  if (!supplierLocation) return 0
-  return appLocation.toLowerCase().trim() === supplierLocation.toLowerCase().trim() ? 1 : 0
+  const ps = supplier?.productsServices || {}
+  const places = [supplier?.entityOverview?.location, supplier?.entityOverview?.country, supplier?.entityOverview?.province, ...toArr(ps.serviceAreas), ...toArr(ps.deliveryAreas), ...toArr(supplier?.entityOverview?.serviceArea)]
+    .filter((x) => typeof x === "string" && x.trim()).map((x) => x.toLowerCase())
+  if (!places.length) return 0.5
+  const want = appLocation.toLowerCase().trim()
+  if (places.some((p) => p.includes(want) || want.includes(p))) return 1
+  if (places.some((p) => /national|countrywide|all provinces|africa-wide|sadc/.test(p))) return 1
+  if (want === "south africa" && places.some((p) => SA_PLACES.some((x) => p.includes(x)))) return 1
+  return 0
 }
+
+const SA_PLACES = ["gauteng", "limpopo", "mpumalanga", "kwazulu", "kzn", "western cape", "eastern cape", "northern cape", "north west", "free state", "johannesburg", "pretoria", "durban", "cape town", "polokwane", "rustenburg", "kimberley", "mbombela", "nelspruit", "bloemfontein", "gqeberha", "sandton", "centurion", "midrand", "witbank", "emalahleni", "middelburg", "secunda", "south africa"]
 
 export function calculateDeliveryMatch(application, supplier) {
   const appModes =
     application?.matchingPreferences?.deliveryModes || application?.requestOverview?.deliveryModes || []
   if (!appModes.length) return 1
   const supplierModes = supplier?.productsServices?.deliveryModes || []
-  if (!supplierModes.length) return 0
+  if (!supplierModes.length) return 0.5
   if (appModes.includes("Hybrid") || supplierModes.includes("Hybrid")) return 1
   return appModes.some((m) => supplierModes.includes(m)) ? 1 : 0
 }
@@ -227,10 +308,12 @@ export function calculateBudgetMatch(application, supplier) {
 
   const appMin = parseBudgetValue(minRaw)
   const appMax = parseBudgetValue(maxRaw) || Number.POSITIVE_INFINITY
+  // Suppliers rarely publish prices, so this asks whether the job suits the supplier's size: a supplier
+  // whose yearly turnover is at least the low end of the budget can take it on. Unknown scores half.
+  void appMax
   const revenue = parseBudgetValue(supplier?.financialOverview?.annualRevenue)
-  if (revenue === 0) return 0
-
-  return revenue >= appMin && revenue <= appMax ? 1 : 0
+  if (revenue === 0) return 0.5
+  return revenue >= appMin ? 1 : 0.5
 }
 
 export function calculateBBBEEEMatch(application, supplier) {
@@ -268,7 +351,12 @@ export function calculateOwnershipMatch(application, supplier) {
 
 export function calculateRatingMatch(supplier, ratingsData) {
   const info = ratingsData?.[supplier?.id] || { average: 0, count: 0 }
-  return (info.average || 0) / 5
+  if (info.count > 0) return (info.average || 0) / 5
+  // No reviews yet: trust comes from the BIG Score and verified documents.
+  const big = Number(supplier?.bigScore ?? supplier?.scores?.bigScore)
+  const verified = supplier?.legalCompliance?.verified === true || supplier?.verified === true
+  const fromScore = Number.isFinite(big) && big > 0 ? Math.min(1, big / 100) : 0.4
+  return Math.min(1, fromScore + (verified ? 0.2 : 0))
 }
 
 /* Sector experience and lead time have no structured field on either side yet.
@@ -304,8 +392,27 @@ export function categoryRelevanceFactor(categoryScore) {
 
 /* ─── Primary (structured) score ────────────────────────────────────────── */
 
-export function calculateEnhancedMatchScore(application, supplier, ratingsData = null) {
-  if (!application || !supplier) return { totalScore: 0, breakdown: {} }
+/* How much each preference counts: "mandatory", "preferred" (the default) or "none". A preference set to
+   "none" plays no part, so it is cleared before scoring. Older requests used a mustHave list. */
+export const IMPORTANCE_KEYS = ["location", "bbeeLevel", "ownershipPrefs", "sectorExperience"]
+export function importanceOf(application, key) {
+  const set = application?.matchingPreferences?.importance?.[key]
+  if (set) return set
+  return toArr(application?.matchingPreferences?.mustHave).includes(key) ? "mandatory" : "preferred"
+}
+function withImportance(application) {
+  const mp = { ...(application?.matchingPreferences || {}) }
+  if (importanceOf(application, "location") === "none") mp.location = ""
+  if (importanceOf(application, "bbeeLevel") === "none") mp.bbeeLevel = ""
+  if (importanceOf(application, "ownershipPrefs") === "none") mp.ownershipPrefs = []
+  if (importanceOf(application, "sectorExperience") === "none") mp.sectorExperience = ""
+  const mustHave = IMPORTANCE_KEYS.filter((k) => importanceOf(application, k) === "mandatory")
+  return { ...application, matchingPreferences: { ...mp, mustHave } }
+}
+
+export function calculateEnhancedMatchScore(rawApplication, supplier, ratingsData = null) {
+  if (!rawApplication || !supplier) return { totalScore: 0, breakdown: {} }
+  const application = withImportance(rawApplication)
 
   let totalScore = 0
   const breakdown = {}
@@ -347,7 +454,30 @@ export function calculateEnhancedMatchScore(application, supplier, ratingsData =
     description: "Whole score scaled by how well the supplier's categories fit the request",
   }
 
-  return { totalScore: Math.round(totalScore * relevance), breakdown }
+  // Must-haves and preferences (preferred is the default). A must-have the supplier clearly misses takes
+  // them out of the list; an unknown (half score) keeps them in and shows as unmet.
+  const mustHave = toArr(application?.matchingPreferences?.mustHave)
+  const asked = {
+    location: !!(application?.matchingPreferences?.location || application?.requestOverview?.location),
+    deliveryModes: toArr(application?.matchingPreferences?.deliveryModes).length > 0,
+    bbeeLevel: !!application?.matchingPreferences?.bbeeLevel && !["Any", "None"].includes(application.matchingPreferences.bbeeLevel),
+    ownershipPrefs: toArr(application?.matchingPreferences?.ownershipPrefs).filter((x) => x && x !== "None").length > 0,
+    budget: !!(application?.matchingPreferences?.minBudget || application?.matchingPreferences?.maxBudget),
+  }
+  const unmet = []
+  const missedMustHave = []
+  Object.entries(MUST_HAVE_KEYS).forEach(([key, { label, criterion }]) => {
+    if (!asked[key]) return
+    const raw = (breakdown[criterion]?.score ?? 100) / 100
+    if (raw >= 1) return
+    unmet.push(label)
+    if (mustHave.includes(key) && raw === 0) missedMustHave.push(label)
+  })
+  breakdown.unmet = unmet
+  breakdown.missedMustHave = missedMustHave
+  breakdown.offerings = { matched: category.matches, unmatched: category.unmatched }
+
+  return { totalScore: Math.round(totalScore * relevance), breakdown, excluded: missedMustHave.length > 0 }
 }
 
 /* ─── Preference-only score (secondary, excludes category alignment) ────── */
@@ -472,6 +602,7 @@ export function getEffectiveMatchScore(supplier) {
 /* ─── AI eligibility ────────────────────────────────────────────────────── */
 
 export function hasSupplierCategoryData(productsServices = {}) {
+  if (toArr(productsServices.offerings).some((o) => o?.taxonomyLeafId || o?.name)) return true
   return [
     productsServices.productCategories,
     productsServices.serviceCategories,

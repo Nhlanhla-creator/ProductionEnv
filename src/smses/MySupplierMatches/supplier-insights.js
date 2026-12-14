@@ -380,15 +380,15 @@ export function SupplierInsights() {
     charts.current = []
 
     const brownPalette = {
-      primary: "#6d4c41",
-      secondary: "#8d6e63",
-      tertiary: "#a1887f",
-      light: "#bcaaa4",
-      lighter: "#d7ccc8",
-      lightest: "#efebe9",
-      accent1: "#5d4037",
-      accent2: "#4e342e",
-      accent3: "#3e2723",
+      primary: "#4A3B34",
+      secondary: "#6B6B6B",
+      tertiary: "#9E6E3C",
+      light: "#BCAE9C",
+      lighter: "#E4E4E4",
+      lightest: "#F6F5F2",
+      accent1: "#372C27",
+      accent2: "#372C27",
+      accent3: "#1C1C1C",
     }
 
     const createChart = (ref, config) => {

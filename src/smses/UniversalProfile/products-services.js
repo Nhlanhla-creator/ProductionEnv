@@ -20,7 +20,7 @@ import {
   referencePermissionOptions,
   growthPotentialOptions,
 } from './applicationOptions'
-import { taxonomyLeaves, searchTaxonomy, getLeafById, capabilityProfiles } from './taxonomyData'
+import { activeLeaves, searchTaxonomy, getLeafById, capabilityProfiles } from './taxonomyData'
 import {
   checkIsNGO,
   NGO_FOCUS_AREAS,
@@ -287,7 +287,7 @@ function TaxonomySearch({ offeringType, value, customCategory, onSelect, onReque
   const results = useMemo(() => {
     if (query.trim().length >= 2) return searchTaxonomy(query, { offeringType, industryHints })
     const type = offeringType === 'products' ? 'Product' : 'Service'
-    return taxonomyLeaves
+    return activeLeaves
       .filter((leaf) => leaf.offeringTypes.includes(type))
       .sort((first, second) => first.breadcrumb.localeCompare(second.breadcrumb))
   }, [query, offeringType, industryHints])

@@ -332,49 +332,273 @@ function buildTaxonomy() {
   return leaves
 }
 
-export const taxonomyLeaves = buildTaxonomy()
+const builtLeaves = buildTaxonomy()
+
+// ─── Master taxonomy extension (Products and services request revamp, 14 Dec 2026) ─────────
+// This file is the ONE master list for supplier profiles, buyer requests and matching.
+// Leaf ids above are positional and are stored on supplier profiles (offering.taxonomyLeafId), so
+// they must never change: nothing above this line is reordered or removed. Duplicates are merged by
+// pointing them at a canonical leaf (`mergedInto`), and new offerings get fixed ids built from their
+// names (`x__<domain>__<category>`), so adding more later never shifts anything.
+
+// Semantic duplicates: [domain, category kept, [categories merged into it]]. The kept leaf takes a
+// sentence-case name; the merged names become its aliases.
+const MERGES = [
+  ["Technical & Maintenance Services", "HVAC & Refrigeration", ["HVAC and refrigeration"], "HVAC and refrigeration"],
+  ["Technical & Maintenance Services", "Conveyor Services", ["Conveyors"], "Conveyor services"],
+  ["Technical & Maintenance Services", "Shutdown & Turnaround Services", ["Shutdowns"], "Shutdowns and turnarounds"],
+  ["Technical & Maintenance Services", "Mechanical Maintenance", ["Mechanical"], "Mechanical maintenance"],
+  ["Technical & Maintenance Services", "Electrical Maintenance", ["Electrical"], "Electrical maintenance"],
+  ["Technical & Maintenance Services", "Instrumentation & Control", ["Instrumentation and control"], "Instrumentation and control"],
+  ["Technical & Maintenance Services", "Pumps, Valves & Piping", ["Pumps and piping"], "Pumps, valves and piping"],
+  ["Equipment Hire & Access", "Lifting & Rigging Equipment", ["Lifting and rigging"], "Lifting and rigging"],
+  ["Products, Parts & Consumables", "PPE & Safety Supplies", ["PPE"], "PPE and safety supplies"],
+  ["Products, Parts & Consumables", "Mechanical MRO Parts", ["MRO parts", "Mechanical"], "MRO parts"],
+  ["Products, Parts & Consumables", "Electrical Components", ["Electrical"], "Electrical components"],
+  ["Products, Parts & Consumables", "Hydraulic & Pneumatic Components", ["Hydraulic"], "Hydraulic and pneumatic components"],
+  ["Products, Parts & Consumables", "Industrial Chemicals & Lubricants", ["Lubricants", "Chemicals"], "Industrial chemicals and lubricants"],
+  ["Professional & Specialist Services", "Engineering Services", ["Engineering"], "Engineering services"],
+  ["Facilities & Site Services", "Cleaning Services", ["Cleaning"], "Cleaning"],
+  ["Facilities & Site Services", "Waste Management", ["Waste"], "Waste management"],
+  ["Construction & Project Delivery", "Earthworks", ["Roads and earthworks"], "Earthworks"],
+  ["Construction & Project Delivery", "Civil Works", [], "Civil works"],
+  ["Equipment Hire & Access", "Access Equipment", [], "Access equipment"],
+  ["Equipment Hire & Access", "Temporary Power & Utilities", ["Power"], "Temporary power and utilities"],
+  ["Medical, Health & Safety Services", "Occupational Medical Services", ["Occupational health"], "Occupational medical services"],
+  ["Medical, Health & Safety Services", "Safety Services", ["Safety consulting"], "Safety services"],
+  ["Contract Production & Operations", "Load & Haul Services", [], "Load and haul"],
+]
+
+// Same word, different meaning: renamed, not merged.
+const RENAMES = [
+  ["Medical, Health & Safety Services", "Rehabilitation", "Medical rehabilitation"],
+  ["Energy, Water & Environmental Solutions", "Rehabilitation", "Land rehabilitation"],
+]
+
+// Gaps found in the audit. [domain, category, aliases, offering types].
+const ADDITIONS = [
+  ["Technology & Digital Services", "Website development", ["website", "web design", "web development", "web dev", "wordpress", "landing page", "site redesign"], ["Service"]],
+  ["Technology & Digital Services", "E-commerce development", ["online shop", "ecommerce", "shopify", "woocommerce"], ["Service"]],
+  ["Technology & Digital Services", "Mobile app development", ["app", "android", "ios", "mobile application"], ["Service"]],
+  ["Technology & Digital Services", "UX and UI design", ["ux", "ui", "user experience", "interface design"], ["Service"]],
+  ["Technology & Digital Services", "Hosting and domains", ["hosting", "domain", "email hosting", "web hosting"], ["Service"]],
+  ["Technology & Digital Services", "Digital marketing services", ["seo", "social media", "google ads", "online marketing", "digital marketing"], ["Service"]],
+  ["Professional & Specialist Services", "Bookkeeping", ["books", "bookkeeper", "accounts", "reconciliations"], ["Service"]],
+  ["Professional & Specialist Services", "Payroll", ["salaries", "payslips", "uif", "paye"], ["Service"]],
+  ["Professional & Specialist Services", "Tax", ["sars", "tax returns", "vat", "tax practitioner"], ["Service"]],
+  ["Professional & Specialist Services", "Insurance broking", ["insurance", "broker", "short-term insurance", "cover"], ["Service"]],
+  ["Professional & Specialist Services", "Branding and graphic design", ["logo", "branding", "graphic design", "corporate identity"], ["Service"]],
+  ["Professional & Specialist Services", "Photography and video", ["photographer", "video production", "drone footage", "videography"], ["Service"]],
+  ["Professional & Specialist Services", "Printing", ["print", "brochures", "signage", "banners", "business cards"], ["Service", "Product"]],
+  ["Professional & Specialist Services", "Translation", ["translator", "interpreting"], ["Service"]],
+  ["Professional & Specialist Services", "Events management", ["events", "conference organiser", "functions"], ["Service"]],
+  ["Technical & Maintenance Services", "Mobile plant maintenance", ["excavator", "excavator servicing", "excavator maintenance", "excavator repair", "yellow plant", "plant maintenance", "haul truck maintenance", "loader repair", "earthmoving equipment repair", "komatsu", "cat"], ["Service"]],
+  ["Technical & Maintenance Services", "Vehicle and fleet maintenance", ["fleet maintenance", "vehicle servicing", "light vehicles", "bakkie service", "fleet"], ["Service"]],
+  ["Technical & Maintenance Services", "Tyre fitment and management", ["tyre fitment", "tyre inspections", "tyre management", "tyre repair", "otr tyres"], ["Service"]],
+  ["Technical & Maintenance Services", "Auto-electrical", ["auto electrician", "vehicle electrical"], ["Service"]],
+  ["Products, Parts & Consumables", "Tyres", ["tyre", "tires", "otr tyres", "earthmover tyres", "27.00r49", "truck tyres"], ["Product"]],
+  ["Products, Parts & Consumables", "Fuel and lubricants supply", ["diesel", "fuel", "petrol", "bulk fuel"], ["Product"]],
+  ["Products, Parts & Consumables", "Workwear and uniforms", ["workwear", "overalls", "uniforms", "reflective vests", "hi-vis", "boots", "work clothing"], ["Product"]],
+  ["Products, Parts & Consumables", "Filters and wear parts", ["filters", "ground engaging tools", "get", "cutting edges", "bucket teeth"], ["Product"]],
+  ["Logistics, Warehousing & Distribution", "Fuel delivery", ["diesel delivery", "fuel bowser"], ["Service"]],
+  ["Logistics, Warehousing & Distribution", "Staff transport", ["bus hire", "shuttle", "employee transport"], ["Service"]],
+  ["Facilities & Site Services", "Water delivery", ["water tanker", "potable water"], ["Service"]],
+  ["Facilities & Site Services", "Portable toilets", ["chemical toilets", "ablutions", "portable ablution"], ["Service"]],
+]
+
+const metaOf = (domain) => domainMeta.find((m) => m.domain === domain)
+const areaTerms = (domain) => new Set([domain, ...(metaOf(domain)?.aliases || [])].map((x) => x.toLowerCase()))
+// A leaf's own words (name, options, aliases), without the aliases shared by its whole area.
+for (const l of builtLeaves) l.ownTerms = l.searchTerms.filter((t) => !areaTerms(l.domain).has(t) || t === l.category.toLowerCase())
+const findLeaf = (domain, category) => builtLeaves.find((l) => l.domain === domain && l.category.toLowerCase() === category.toLowerCase() && !l.mergedInto)
+
+for (const [domain, keep, merged, label] of MERGES) {
+  const target = findLeaf(domain, keep)
+  if (!target) continue
+  target.legacyName = target.category
+  target.category = label
+  target.breadcrumb = `${domain} > ${label}`
+  const extra = [keep, label]
+  for (const name of merged) {
+    const dup = builtLeaves.find((l) => l !== target && l.domain === domain && l.category.toLowerCase() === name.toLowerCase() && !l.mergedInto)
+    if (!dup) continue
+    dup.mergedInto = target.id
+    extra.push(dup.category, ...dup.ownTerms)
+  }
+  const add = extra.map((x) => x.toLowerCase())
+  target.searchTerms = [...new Set([...target.searchTerms, ...add])]
+  target.ownTerms = [...new Set([...target.ownTerms, ...add])]
+}
+
+for (const [domain, from, to] of RENAMES) {
+  const leaf = findLeaf(domain, from)
+  if (!leaf) continue
+  leaf.legacyName = leaf.category
+  leaf.category = to
+  leaf.breadcrumb = `${domain} > ${to}`
+  leaf.searchTerms = [...new Set([...leaf.searchTerms, to.toLowerCase()])]
+  leaf.ownTerms = [...new Set([...leaf.ownTerms, to.toLowerCase()])]
+}
+
+// Sentence case for every name (the audit rule), keeping acronyms. Names only: ids never change.
+const ACRONYMS = new Set(["hvac", "ppe", "it", "mro", "ux", "ui", "ohs", "plc", "scada", "lv", "hv", "esd", "csr", "sheq", "she", "b-bbee", "bbbee", "ict", "erp", "crm", "seo", "cctv", "ndt", "gis", "iot", "ai", "hr", "llc", "ngo", "rpl", "seta", "smme", "cnc", "lpg", "led", "ups", "fmcg", "otr"])
+const sentenceCase = (name) => name.replace(/\s*&\s*/g, " and ").split(" ").map((w, i) => {
+  const bare = w.toLowerCase().replace(/[^a-z-]/g, "")
+  if (ACRONYMS.has(bare)) return w.toUpperCase()
+  if (/^[A-Z]{2,}$/.test(w)) return w
+  return i === 0 ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase()
+}).join(" ")
+for (const l of builtLeaves) {
+  const nice = sentenceCase(l.category)
+  if (nice === l.category) continue
+  l.legacyName = l.legacyName || l.category
+  l.searchTerms = [...new Set([...l.searchTerms, nice.toLowerCase()])]
+  l.ownTerms = [...new Set([...l.ownTerms, nice.toLowerCase()])]
+  l.category = nice
+  l.breadcrumb = `${l.domain} > ${nice}`
+}
+
+const addedLeaves = ADDITIONS.map(([domain, category, aliases, offeringTypes]) => {
+  const meta = metaOf(domain)
+  return {
+    id: `x__${slug(domain)}__${slug(category)}`,
+    domain,
+    category,
+    breadcrumb: `${domain} > ${category}`,
+    leafOptions: [],
+    searchTerms: [domain, category, ...aliases].map((x) => x.toLowerCase()),
+    ownTerms: [category, ...aliases].map((x) => x.toLowerCase()),
+    offeringTypes: offeringTypes || meta.offeringTypes,
+    depthLevel: meta.depthLevel,
+    capabilityProfile: meta.capabilityProfile,
+    deliveryPattern: meta.deliveryPattern,
+    definition: `${category} within ${domain}.`,
+    added: "2026-12-14",
+  }
+})
+
+/** Every leaf ever issued, merged ones included, so a stored id always resolves. */
+export const taxonomyLeaves = [...builtLeaves, ...addedLeaves]
+/** The leaves people choose from: merged duplicates left out. */
+export const activeLeaves = taxonomyLeaves.filter((l) => !l.mergedInto)
+/** The id a stored id stands for today (a merged duplicate resolves to the leaf it was merged into). */
+export const canonicalLeafId = (id) => {
+  const leaf = taxonomyLeaves.find((l) => l.id === id)
+  return leaf?.mergedInto || id || null
+}
 
 export const domainList = domainMeta.map((d) => d.domain)
 
-// Section 4.3 search behaviour: begin after 2 characters, match category names, leaf labels,
-// aliases and examples, rank exact-phrase / synonym ahead of fuzzy, never restrict by profile
-// industries, return at most 8 results.
-export function searchTaxonomy(query, { offeringType, industryHints = [] } = {}) {
-  const q = (query || "").trim().toLowerCase()
-  if (q.length < 2) return []
+// Search (Section 4.3, improved 14 Dec 2026): case-insensitive, part words, aliases, several words.
+// A leaf's own name and aliases count far more than its area's shared aliases, so "load and haul"
+// finds Load and haul first rather than every mining leaf.
+const norm = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9.%+ -]+/g, " ").replace(/\s+/g, " ").trim()
+const STOP = new Set(["and", "the", "for", "with", "our", "of", "a", "an", "to", "in", "at", "on", "we", "need", "looking", "service", "services", "supply", "company", "monthly", "request", "test"])
 
-  let pool = taxonomyLeaves
+export function searchOfferings(query, { offeringType, industryHints = [], limit = 8, minScore = 1 } = {}) {
+  const q = norm(query)
+  if (q.length < 2) return []
+  const words = q.split(" ").filter((w) => w.length > 1 && !STOP.has(w))
+  let pool = activeLeaves
   if (offeringType && offeringType !== "both") {
-    const wanted = offeringType === "products" ? "Product" : "Service"
+    const wanted = /product/.test(offeringType) ? "Product" : "Service"
     pool = pool.filter((l) => l.offeringTypes.includes(wanted))
   }
-
   const scored = []
   for (const leaf of pool) {
+    const domainTerms = areaTerms(leaf.domain)
+    const own = leaf.ownTerms
+    const cat = leaf.category.toLowerCase()
     let score = 0
-    const catLower = leaf.category.toLowerCase()
-    const domLower = leaf.domain.toLowerCase()
-
-    if (catLower === q) score += 100
-    else if (catLower.startsWith(q)) score += 60
-    else if (catLower.includes(q)) score += 40
-
-    if (leaf.searchTerms.some((t) => t === q)) score += 80
-    else if (leaf.searchTerms.some((t) => t.startsWith(q))) score += 30
-    else if (leaf.searchTerms.some((t) => t.includes(q))) score += 15
-
-    if (domLower.includes(q)) score += 10
-
-    // Industry relevance ranks results but never restricts them (Section 4.3 / 11.3).
-    if (industryHints.length && industryHints.some((i) => leaf.searchTerms.includes(i.toLowerCase()))) {
-      score += 8
+    if (cat === q) score += 100
+    else if (cat.startsWith(q)) score += 60
+    else if (cat.includes(q)) score += 40
+    if (own.some((t) => t === q)) score += 80
+    else if (own.some((t) => t.startsWith(q) || (q.length > 4 && q.includes(t) && t.length > 3))) score += 30
+    else if (own.some((t) => t.includes(q))) score += 15
+    for (const w of words) {
+      if (cat.split(/[^a-z0-9]+/).includes(w)) score += 12
+      else if (own.some((t) => t.split(/[^a-z0-9.]+/).includes(w))) score += 8
+      else if (w.length > 3 && own.some((t) => t.includes(w))) score += 4
     }
-
-    if (score > 0) scored.push({ leaf, score })
+    if ([...domainTerms].some((t) => t === q)) score += 5
+    if (leaf.domain.toLowerCase().includes(q)) score += 10
+    if (industryHints.length && industryHints.some((i) => leaf.searchTerms.includes(String(i).toLowerCase()))) score += 8
+    if (score >= minScore) scored.push({ leaf, score })
   }
+  scored.sort((a, b) => b.score - a.score || a.leaf.category.localeCompare(b.leaf.category))
+  return scored.slice(0, limit).map((x) => x.leaf)
+}
 
-  scored.sort((a, b) => b.score - a.score)
-  return scored.slice(0, 8).map((s) => s.leaf)
+/** Kept for the profile's offering picker: same behaviour as before, at most 8 results. */
+export function searchTaxonomy(query, { offeringType, industryHints = [] } = {}) {
+  return searchOfferings(query, { offeringType, industryHints, limit: 8 })
+}
+
+/**
+ * Offerings suggested from a plain description ("Suggest details"). Keyword matching stands in for
+ * the AI request assistant until the server endpoint is live; the person always confirms.
+ */
+export function suggestOfferings(text, { offeringType, limit = 3 } = {}) {
+  const t = norm(text)
+  if (t.length < 4) return []
+  const tally = new Map()
+  for (const leaf of activeLeaves) {
+    if (offeringType && offeringType !== "both" && !leaf.offeringTypes.includes(/product/.test(offeringType) ? "Product" : "Service")) continue
+    let score = 0
+    const cat = leaf.category.toLowerCase()
+    if (t.includes(cat)) score += 30
+    for (const term of leaf.ownTerms) {
+      if (term.length < 3) continue
+      const isOption = (leaf.leafOptions || []).some((o) => o.toLowerCase() === term)
+      if (new RegExp(`(^|[^a-z0-9])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(e?s)?([^a-z0-9]|$)`).test(t)) score += isOption ? 3 : term.includes(" ") ? 14 : 9
+    }
+    if (score >= 9) tally.set(leaf.id, { leaf, score })
+  }
+  return [...tally.values()].sort((a, b) => b.score - a.score).slice(0, limit).map((x) => x.leaf)
+}
+
+// The 33 categories requests used before 14 Dec 2026, mapped to offerings so old requests keep
+// matching. Categories with no sensible offering map to nothing and keep their words.
+const LEGACY_NAMES = {
+  "Agriculture": ["Agricultural operations"], "Automotive": ["Vehicle and fleet maintenance", "Tyres"],
+  "Attorneys & Legal Services": ["Legal"], "Business and Professional Services": ["Business Advisory"],
+  "Cellphone services": ["Telecommunications"], "Clothing and Textiles": ["Workwear and uniforms", "Textiles"],
+  "Computers & Internet": ["Website development", "IT support"], "Construction": ["Building works", "Civil works"],
+  "Education": ["Technical training"], "Events": ["Events management"], "Financial services": ["Accounting"],
+  "Food and hospitality": ["Catering"], "Health and Wellness": ["Wellness"], "Home & Garden": ["Landscaping"],
+  "Insurance": ["Insurance broking"], "Logistics": ["Road freight"], "Marketing": ["Marketing", "Digital marketing services"],
+  "Online shopping": ["E-commerce development"], "Photography": ["Photography and video"], "Property": ["General building maintenance"],
+  "Reseller": ["General retail"], "Technology": ["Software", "IT support"], "Travel & Transport": ["Staff transport"],
+  "Waste and Recycling": ["Waste management"], "Wholesale": ["General retail"],
+}
+const leafByName = (name) => activeLeaves.find((l) => l.category.toLowerCase() === name.toLowerCase())
+export const LEGACY_CATEGORY_MAP = Object.fromEntries(Object.entries(LEGACY_NAMES).map(([k, v]) => [k.toLowerCase(), v.map(leafByName).filter(Boolean).map((l) => l.id)]))
+/** Offerings for an old request's categories. */
+export const legacyOfferings = (categories = []) => [...new Set(categories.flatMap((c) => LEGACY_CATEGORY_MAP[String(c).toLowerCase()] || []))]
+
+/** Problems that must be fixed before a taxonomy change ships (see scripts/audit-taxonomy.mjs). */
+export function auditTaxonomy() {
+  const problems = []
+  const ids = new Set()
+  for (const l of taxonomyLeaves) {
+    if (ids.has(l.id)) problems.push(`Duplicate id ${l.id}`)
+    ids.add(l.id)
+    if (!metaOf(l.domain)) problems.push(`${l.category}: unknown area ${l.domain}`)
+    if (l.mergedInto && !taxonomyLeaves.some((x) => x.id === l.mergedInto && !x.mergedInto)) problems.push(`${l.category}: merged into a missing leaf`)
+  }
+  const key = (n) => n.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").replace(/\b(services?|the)\b/g, "").replace(/\s+/g, " ").trim()
+  const seen = new Map()
+  for (const l of activeLeaves) {
+    const k = `${l.domain}|${key(l.category)}`
+    if (seen.has(k)) problems.push(`Near-duplicate in ${l.domain}: "${seen.get(k)}" and "${l.category}"`)
+    else seen.set(k, l.category)
+  }
+  for (const l of activeLeaves.filter((x) => x.added)) {
+    if (l.searchTerms.length < 4) problems.push(`${l.category}: needs at least two aliases`)
+  }
+  for (const [k, v] of Object.entries(LEGACY_NAMES)) for (const name of v) if (!leafByName(name)) problems.push(`Old category ${k} maps to missing offering ${name}`)
+  return problems
 }
 
 export function getLeafById(id) {

@@ -254,7 +254,7 @@ const styles = `
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #8D6E63;
+  color: #6B6B6B;
   font-weight: bold;
   margin: 0 auto 0.5rem;
   transition: all 0.3s ease;
@@ -268,7 +268,7 @@ const styles = `
 
 .step-label {
   font-size: 0.875rem;
-  color: #8D6E63;
+  color: #6B6B6B;
   font-weight: 500;
 }
 
