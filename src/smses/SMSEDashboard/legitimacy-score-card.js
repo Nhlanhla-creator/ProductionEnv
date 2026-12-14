@@ -1,10 +1,10 @@
+import { cachedCallable } from "../../ai/aiCache";
 "use client"
 
 import { useState, useEffect, useRef, useMemo } from "react"
 import { ChevronDown, RefreshCw, AlertCircle } from "lucide-react"
 import { db, auth } from "../../firebaseConfig"
 import { doc, onSnapshot, updateDoc, setDoc, getDoc, deleteField } from "firebase/firestore"
-import { getFunctions, httpsCallable } from "firebase/functions"
 import { logAnalysisFailure } from "./analysis-failure-log"
 import ScoreExplorer from "./ScoreExplorer"
 import {
@@ -179,9 +179,8 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, onNavi
   }, [profileData, verdicts])
 
   const callAi = async (prompt) => {
-    const functions = getFunctions()
-    const fn = httpsCallable(functions, "generateLegitimacyAnalysis")
-    const resp = await fn({ prompt })
+    // Same prompt (same evidence) → reuse the earlier answer.
+    const resp = await cachedCallable("generateLegitimacyAnalysis", { prompt })
     const content = resp?.data?.content
     if (!content) throw new Error("Invalid response format from server")
     return content

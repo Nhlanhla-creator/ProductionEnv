@@ -1,3 +1,4 @@
+import { cachedCallable } from "../../ai/aiCache";
 "use client"
 import FormField from "./FormField"
 import FileUpload from "./FileUpload"
@@ -11,10 +12,8 @@ import { doc, setDoc, getDoc } from "firebase/firestore"
 import { collection, query, where, getDocs, addDoc } from "firebase/firestore"
 import { API_KEYS } from '../../API';
 import { GoogleGenAI } from "@google/genai"
-import { getFunctions, httpsCallable } from 'firebase/functions';
 
 // ✅ Initialize Firebase Functions
-const functions = getFunctions();
 // ✅ Initialize Google AI only
 
 // ✅ Replace GoogleGenAI with Firebase Functions
@@ -53,7 +52,7 @@ const extractWithGoogleAI = async (file, documentType = "Pitch Deck") => {
     })
 
     // Call Firebase Function for extraction
-    const extractText = httpsCallable(functions, 'extractDocumentText');
+    const extractText = ((payload) => cachedCallable("extractDocumentText", payload));
     
     const result = await extractText({
       base64Data,
@@ -354,7 +353,7 @@ const analyzeWithGeminiAI = async (extractedTexts, fileInfo, profileData, stageL
   try {
     console.log("🔄 Calling Firebase Function for pitch deck analysis...");
     
-    const analyzePitchDeck = httpsCallable(functions, 'analyzePitchDeck');
+    const analyzePitchDeck = ((payload) => cachedCallable("analyzePitchDeck", payload));
     
     const result = await analyzePitchDeck({
       extractedTexts,

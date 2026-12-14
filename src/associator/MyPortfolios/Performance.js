@@ -1,3 +1,4 @@
+import { cachedCallable } from "../../ai/aiCache";
 // Performance.js - Complete updated component
 
 import React, { useState, useEffect } from "react";
@@ -6,7 +7,6 @@ import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip, Lege
 import { db, auth } from "../../firebaseConfig";
 import { collection, query, where, getDocs, getDoc, doc, setDoc, addDoc, serverTimestamp, orderBy, limit } from "firebase/firestore";
 import { useAssociationAnalytics } from "../../context/AssociationAnalyticsContext";
-import { getFunctions, httpsCallable } from "firebase/functions";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
@@ -1041,8 +1041,7 @@ const Performance = () => {
     setAiError(null);
     setSaveSuccess(false);
     try {
-      const functions = getFunctions();
-  const generateAssociationPerformanceInsights = httpsCallable(functions, "generateAssociationPerformanceInsights");
+  const generateAssociationPerformanceInsights = ((payload) => cachedCallable("generateAssociationPerformanceInsights", payload));
       // Prepare performance data for AI
       const performanceDataPayload = {
         totalRevenue: data?.aggregatedMetrics?.totalRevenue || 0,

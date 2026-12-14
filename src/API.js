@@ -1,5 +1,5 @@
 const API_KEYS = {
-  OPENAI: process.env.REACT_APP_OPENAI,
+  // No AI keys here: anything in REACT_APP_ is public. AI runs in Cloud Functions (14 Dec 2026).
   SERVICE_ID: process.env.REACT_APP_SERVICE_ID,
   TEMPLATE_ID: process.env.REACT_APP_TEMPLATE_ID,
   AUTORESPONSE_TEMPLATE: process.env.REACT_APP_AUTORESPONSE_TEMPLATE,

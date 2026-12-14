@@ -1,3 +1,4 @@
+import { cachedCallable } from "../../ai/aiCache";
 "use client"
 
 import { useState, useEffect } from "react"
@@ -5,7 +6,6 @@ import { ChevronDown, RefreshCw, AlertCircle, Users, CheckCircle, TrendingUp } f
 import { db, auth } from "../../firebaseConfig"
 import { doc, onSnapshot, updateDoc, setDoc, getDoc, collection, getDocs } from "firebase/firestore"
 
-import { getFunctions, httpsCallable } from "firebase/functions";
 
 export function LeadershipScoreCard({ styles, profileData, onScoreUpdate, userId: propUserId }) {
   // The profile whose scores are shown: passed by the Dashboard (company owner's, or own), else the logged-in user
@@ -209,9 +209,8 @@ export function LeadershipScoreCard({ styles, profileData, onScoreUpdate, userId
 
   const sendMessageToChatGPT = async (message) => {
     try {
-      const functions = getFunctions();
-      const generateLeadershipAnalysis = httpsCallable(functions, "generateLeadershipAnalysis");
-      const resp = await generateLeadershipAnalysis({
+      // Same prompt (same people, CVs and answers) → reuse the earlier answer.
+      const resp = await cachedCallable("generateLeadershipAnalysis", {
         prompt: message,
       });
 
@@ -360,9 +359,8 @@ export function LeadershipScoreCard({ styles, profileData, onScoreUpdate, userId
         // Fallback: no structured record found yet, extract raw text instead
         try {
           console.log(`No structured CV found, falling back to text extraction for ${person.role} ${person.index}`)
-          const functionsInstance = getFunctions()
-          const extractDocumentText = httpsCallable(functionsInstance, 'extractDocumentText')
-          const result = await extractDocumentText({
+          // The same CV file always gives the same text: extract it once.
+          const result = await cachedCallable('extractDocumentText', {
             fileUrl: person.cv.url,
             fileName: person.cv.name || 'cv.pdf',
             documentType: 'CV'

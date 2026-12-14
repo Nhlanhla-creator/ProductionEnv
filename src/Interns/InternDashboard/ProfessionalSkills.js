@@ -1,3 +1,4 @@
+import { cachedCallable } from "../../ai/aiCache";
 "use client"
 
 import { useState, useEffect } from "react"
@@ -5,7 +6,6 @@ import { ChevronDown, CheckCircle, TrendingUp, AlertCircle, Brain, RefreshCw } f
 import { db, auth } from "../../firebaseConfig"
 import { doc, onSnapshot, updateDoc, setDoc, getDoc } from "firebase/firestore"
 import { API_KEYS } from "../../API"
-import { getFunctions, httpsCallable } from "firebase/functions";
 
 export function ProfessionalSkills({ profileData, onScoreUpdate,apiKey }) {
   const [showModal, setShowModal] = useState(false)
@@ -192,8 +192,7 @@ export function ProfessionalSkills({ profileData, onScoreUpdate,apiKey }) {
   }, [auth?.currentUser?.uid, isEvaluating])
 
 const sendMessageToChatGPT = async (message /* apiKey not needed */) => {
-  const functions = getFunctions(); // add region here if you deployed elsewhere
-  const run = httpsCallable(functions, "evaluateProfessionalSkills");
+  const run = ((payload) => cachedCallable("evaluateProfessionalSkills", payload));
   const resp = await run({ prompt: message });
   const content = resp?.data?.content;
   if (!content) throw new Error("Empty response from evaluateProfessionalSkills.");

@@ -1,3 +1,4 @@
+import { cachedCallable } from "../../ai/aiCache";
 "use client"
 
 import { useState, useEffect, useMemo, useRef } from "react"
@@ -41,7 +42,6 @@ import {
   ChevronDown,
   Sparkles,
 } from "lucide-react"
-import { getFunctions, httpsCallable } from "firebase/functions"
 
 /* ⚠️ CONFIRM THIS PATH — set it to whatever route renders <FundingTable />. */
 const MATCHES_ROUTE = "/funding-matches"
@@ -420,8 +420,7 @@ const FundingApplicationsList = ({
       const turnoverTrend =
         cur && prev ? `Turnover ${cur >= prev ? "up" : "down"} ${Math.abs(Math.round(((cur - prev) / prev) * 100))}% year on year` : null
 
-      const functions = getFunctions()
-      const call = httpsCallable(functions, "analyzeCapitalNavigation")
+      const call = ((payload) => cachedCallable("analyzeCapitalNavigation", payload))
       const resp = await call({
         entityName: profile.entityOverview?.entityName || "",
         businessStage: profile.entityOverview?.operationStage || "",

@@ -1,10 +1,10 @@
+import { cachedCallable } from "../../ai/aiCache";
 "use client"
 import { useState, useEffect } from "react"
 import { ChevronDown, CheckCircle, TrendingUp, AlertCircle, GraduationCap, RefreshCw } from "lucide-react"
 import { db, auth } from "../../firebaseConfig"
 import { doc, onSnapshot, updateDoc, setDoc, getDoc } from "firebase/firestore"
 import { API_KEYS } from "../../API"
-import { getFunctions, httpsCallable } from "firebase/functions";
 
 export function AcademicFoundation({ styles, profileData, onScoreUpdate,apiKey }) {
   const [showModal, setShowModal] = useState(false)
@@ -182,8 +182,7 @@ useEffect(() => {
 
  const sendMessageToChatGPT = async (message /*, apiKey not needed */) => {
   try {
-    const functions = getFunctions(); // pass region if you deploy outside default: getFunctions(undefined, "us-central1")
-    const callEval = httpsCallable(functions, "generateAcademicEvaluation");
+    const callEval = ((payload) => cachedCallable("generateAcademicEvaluation", payload));
     const resp = await callEval({ prompt: message });
     const content = resp?.data?.content;
     if (!content) throw new Error("Empty response from academic evaluation function.");

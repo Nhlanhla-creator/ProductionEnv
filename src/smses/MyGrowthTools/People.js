@@ -1,3 +1,4 @@
+import { cachedCallable } from "../../ai/aiCache";
 "use client";
 
 import ChartPeriodFilters from './shared/ChartPeriodFilters';
@@ -8,7 +9,7 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from "react"
 import { createPortal } from "react-dom";
 import { Chart, Pie } from "react-chartjs-2";
 import { doc, getDoc, setDoc } from "firebase/firestore";
-import { getFunctions, httpsCallable } from "firebase/functions";
+import { getFunctions } from "firebase/functions";
 import { db, auth } from "../../firebaseConfig";
 import { onAuthStateChanged } from "firebase/auth";
 import ChartDataLabels from "chartjs-plugin-datalabels";
@@ -764,8 +765,8 @@ const AnalysisBody = ({ kpi, period, fy, scope = "period", compact = false }) =>
     const v = periodValues(kpi, period, fy);
     (async () => {
       try {
-        const callable = httpsCallable(functions, "generateKpiAnalysis");
-        const res = await callable({
+        // Reused when this KPI, period and figures were analysed before (src/ai/aiCache.js).
+        const res = await cachedCallable("generateKpiAnalysis", {
           module: "People Performance",
           kpiName: kpi.name, meaning: kpi.meaning, measured: kpi.measured,
           units: kpi.units, direction: kpi.direction, benchmark: kpi.benchmark, scope,

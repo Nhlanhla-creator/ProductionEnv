@@ -1,3 +1,4 @@
+import { cachedCallable } from "../../ai/aiCache";
 "use client"
 
 import { useState, useEffect } from "react";
@@ -5,7 +6,6 @@ import { ChevronDown, RefreshCw, AlertCircle, CheckCircle, TrendingUp, Calculato
 import { db, auth } from "../../firebaseConfig";
 import { doc, onSnapshot, updateDoc, setDoc, getDoc } from "firebase/firestore";
 
-import { getFunctions, httpsCallable } from "firebase/functions";
 import { buildGovernancePrompt, calculateGovernanceScore } from './governance-improvements'
 
 export function PISScoreCard({ styles, profileData, onScoreUpdate }) {
@@ -200,9 +200,8 @@ useEffect(() => {
 
   const sendMessageToChatGPT = async (message) => {
     try {
-      const functions = getFunctions();
-      const fn = httpsCallable(functions, "generateGovernanceAnalysis");
-      const resp = await fn({ prompt: message });
+      // Same prompt (same profile) → reuse the earlier answer; also joins duplicate calls from two effects.
+      const resp = await cachedCallable("generateGovernanceAnalysis", { prompt: message });
       const content = resp?.data?.content;
       if (!content) throw new Error("Empty response from analysis function.");
       return content;

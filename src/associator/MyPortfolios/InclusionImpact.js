@@ -1,10 +1,10 @@
+import { cachedCallable } from "../../ai/aiCache";
 import React, { useState, useEffect } from "react";
 import { Bar, Doughnut, Line } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend, LineElement, PointElement } from "chart.js";
 import { db, auth } from "../../firebaseConfig";
 import { collection, query, where, getDocs, getDoc, doc, setDoc, addDoc, serverTimestamp, orderBy, limit } from "firebase/firestore";
 import { useAssociationAnalytics } from "../../context/AssociationAnalyticsContext";
-import { getFunctions, httpsCallable } from "firebase/functions";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend, LineElement, PointElement);
 
@@ -1162,8 +1162,7 @@ const InclusionImpact = () => {
     setAiError(null);
     setSaveSuccess(false);
     try {
-      const functions = getFunctions();
-      const generateInclusionImpactAnalysis = httpsCallable(functions, "generateInclusionImpactAnalysis");
+      const generateInclusionImpactAnalysis = ((payload) => cachedCallable("generateInclusionImpactAnalysis", payload));
       
       const result = await generateInclusionImpactAnalysis({
         inclusionData: {
