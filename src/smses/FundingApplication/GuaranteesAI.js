@@ -1,5 +1,4 @@
 import { cachedCallable } from "../../ai/aiCache";
-"use client"
 // GuaranteesAI.js
 //
 // Analyzes the full set of Security Instruments captured on the Guarantees page

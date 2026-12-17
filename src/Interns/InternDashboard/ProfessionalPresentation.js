@@ -1,6 +1,4 @@
 import { cachedCallable } from "../../ai/aiCache";
-"use client"
-
 import { useState, useEffect } from "react"
 import { ChevronDown, RefreshCw, AlertCircle, FileText, CheckCircle, TrendingUp } from "lucide-react"
 import { db, auth } from "../../firebaseConfig"

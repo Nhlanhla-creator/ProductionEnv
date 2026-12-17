@@ -3,16 +3,16 @@
   top: 0;
   right: 0;
   height: 72px;
+  box-sizing: border-box;
   background-color: #fff;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 24px;
+  gap: 16px;
+  padding: 10px 24px;
   z-index: 100;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s ease;
-  
-  /* Dynamic width based on sidebar state */
+  transition: width 0.3s ease, margin-left 0.3s ease;
   margin-left: 280px;
   width: calc(100% - 280px);
 }
@@ -25,21 +25,31 @@
 .headerLeft {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 20px;
   flex: 1;
-  min-width: 0; /* Allow flex items to shrink */
+  min-width: 0;
 }
 
 .headerLogo {
-  height: 40px;
+  height: 44px;
+  max-width: 180px;
   display: flex;
   align-items: center;
   flex-shrink: 0;
 }
 
+.headerLogo a {
+  display: inline-flex !important;
+  align-items: center;
+  max-width: 100%;
+  line-height: 0;
+}
+
 .logoImage {
-  height: 100%;
+  display: block;
+  height: 44px;
   width: auto;
+  max-width: 100%;
   object-fit: contain;
 }
 
@@ -88,17 +98,21 @@
 .headerRight {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   flex-shrink: 0;
+  min-width: 0;
 }
 
 .headerIcons {
   display: flex;
+  align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
 .iconWrapper {
   position: relative;
+  flex-shrink: 0;
 }
 
 .iconButton {
@@ -849,4 +863,103 @@
 .iconButton.active .messageBadge {
   background-color: white;
   color: #9E6E3C;
+}
+
+@media (max-width: 1200px) {
+  .headerLeft {
+    gap: 14px;
+  }
+
+  .headerButtons {
+    display: none;
+  }
+
+  .welcomeMessage {
+    max-width: 260px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .header {
+    margin-left: 260px;
+    width: calc(100% - 260px);
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .header[data-sidebar-collapsed="true"] {
+    margin-left: 80px;
+    width: calc(100% - 80px);
+  }
+
+  .welcomeContainer {
+    display: none;
+  }
+
+  .headerLogo {
+    max-width: 160px;
+  }
+
+  .logoImage {
+    height: 40px;
+  }
+}
+
+@media (max-width: 768px) {
+  .header,
+  .header[data-sidebar-collapsed="true"] {
+    margin-left: 0;
+    width: 100%;
+    padding: 10px 14px;
+  }
+
+  .headerLogo {
+    height: 40px;
+    max-width: 150px;
+  }
+
+  .logoImage {
+    height: 38px;
+  }
+
+  .headerRight {
+    gap: 8px;
+  }
+
+  .headerIcons {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header,
+  .header[data-sidebar-collapsed="true"] {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .headerLogo {
+    max-width: 128px;
+  }
+
+  .logoImage {
+    height: 34px;
+  }
+
+  .iconButton {
+    width: 38px;
+    height: 38px;
+    padding: 8px;
+  }
+
+  .profileImageContainer {
+    width: 38px;
+    height: 38px;
+  }
+
+  .dropdownMenu,
+  .messagesDropdown {
+    width: min(320px, calc(100vw - 20px));
+    max-width: calc(100vw - 20px);
+  }
 }

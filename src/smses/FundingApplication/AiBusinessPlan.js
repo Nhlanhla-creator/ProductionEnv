@@ -1,5 +1,4 @@
 import { cachedCallable } from "../../ai/aiCache";
-"use client"
 import FormField from "./FormField"
 import FileUpload from "./FileUpload"
 import { barrierOptions } from "./applicationOptions"

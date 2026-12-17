@@ -1,5 +1,4 @@
 import { cachedCallable } from "../../ai/aiCache";
-"use client"
 import React, { useState, useEffect,useRef} from "react"
 import mammoth from "mammoth"
 import { collection, query, where, getDocs, addDoc, setDoc } from "firebase/firestore"

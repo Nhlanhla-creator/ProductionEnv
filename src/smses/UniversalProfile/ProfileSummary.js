@@ -1,4 +1,3 @@
-"use client"
 import { useState } from "react"
 import {
   ChevronDown, ChevronUp, Edit, FileText, ExternalLink, Building, Users, Mail,
@@ -7,6 +6,7 @@ import {
 } from "lucide-react"
 import { formatYearEnd } from "./fyEnd"
 import { TERMS_PUBLISHED } from "./legal"
+import { checkIsNGO, NGO_FOCUS_AREAS, NGO_TARGET_BENEFICIARIES } from "./ngoTaxonomy"
 
 // Money for display: blanks read "Not provided", never R0; "R 1,200" and 1200 both read R 1,200.
 const money = (v) => {
@@ -14,8 +14,6 @@ const money = (v) => {
   if (!digits || !Number.isFinite(Number(digits))) return "Not provided"
   return `R ${Number(digits).toLocaleString("en-ZA")}`
 }
-import { checkIsNGO, NGO_FOCUS_AREAS, NGO_TARGET_BENEFICIARIES } from "./ngoTaxonomy"
-
 const ProfileSummary = ({
   data,
   onEdit,

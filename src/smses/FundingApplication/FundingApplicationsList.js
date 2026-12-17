@@ -1,5 +1,4 @@
 import { cachedCallable } from "../../ai/aiCache";
-"use client"
 
 import { useState, useEffect, useMemo, useRef } from "react"
 import { createPortal } from "react-dom"

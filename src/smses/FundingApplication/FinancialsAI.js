@@ -1,6 +1,5 @@
 import { cachedCallable } from "../../ai/aiCache";
 // FinancialsGPT.jsx — comprehensive financial health analysis via Gemini
-"use client"
 import React, { useState, useEffect, useRef } from 'react';
 import mammoth from 'mammoth';
 import { db, auth } from '../../firebaseConfig';

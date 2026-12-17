@@ -1,5 +1,4 @@
 import { cachedCallable } from "../../ai/aiCache";
-"use client";
 
 import useCommercialForecast from './shared/useCommercialForecast';
 import {commercialForecastDocs} from './shared/commercialForecast';

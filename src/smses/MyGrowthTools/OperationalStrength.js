@@ -1,5 +1,4 @@
 import { cachedCallable } from "../../ai/aiCache";
-"use client";
 
 import {getProfileOwnerId} from '../../utils/profile-context';
 import ChartPeriodFilters from './shared/ChartPeriodFilters';

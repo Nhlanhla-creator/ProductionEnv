@@ -1,6 +1,4 @@
 import { cachedCallable } from "../../ai/aiCache";
-"use client"
-
 import { useState, useEffect, useRef } from "react"
 import { doc, getDoc, setDoc, serverTimestamp, collection, query, where, getDocs } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"

@@ -1,5 +1,4 @@
 import { cachedCallable } from "../../ai/aiCache";
-"use client"
 
 import { useState, useEffect, useRef, useMemo } from "react"
 import { ChevronDown, RefreshCw, AlertCircle } from "lucide-react"
