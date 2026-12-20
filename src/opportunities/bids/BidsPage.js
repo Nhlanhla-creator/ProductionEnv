@@ -9,6 +9,8 @@ import { BRAND, INK, STATUS, ROLE, TYPE, FONT, RADIUS, ui, KIT_CSS, ACCENTS } fr
 import { useRecords, useMine, setFeed, profileFacts, ENTITY_TYPES, PROVINCES } from "../engine";
 import { useSme, docStatusFrom } from "../OpportunityHub";
 import { UnlockSheet } from "../../billing/PlansPage";
+import SmartTable from "../../components/smartTable/SmartTable";
+import LayoutToggle, { useLayout } from "../../components/smartTable/LayoutToggle";
 import { VisStyle, PageHero, CardArt, Scene, sceneFor, Signal, Ring, DaysBar, DateTile, EmptyArt, Steps, KIND_COLOUR, tint } from "../visuals";
 import {
   hasBids, FREE_PICKS, isOpen, isMatch, visibleTo, assess, briefing, comingUp, shortTitle, DECISION_QUESTIONS, NO_BID_REASONS, verdict,
@@ -35,6 +37,24 @@ const Upsell = ({ children }) => <div style={{ ...ui.card, padding: "16px 20px",
 
 const readyOf = (a) => ({ ready: a.gates.filter((g) => g.st === "pass").length, total: a.gates.filter((g) => g.st !== "info").length || a.gates.length });
 const relColour = (a) => (a.relWord === "Strong" ? STATUS.good : a.relWord === "Good" ? ACCENTS.petrol : INK.muted);
+const REL_RANK = { Strong: 3, Good: 2 };
+const closesCell = (o) => <span style={{ display: "grid", gap: 6, minWidth: 140 }}><span style={{ fontSize: 13, color: INK.ink }}>{fmtDate(o.closing_datetime, false)}</span><DaysBar days={daysTo(o.closing_datetime)} /></span>;
+/* Table view of tenders: the same facts as the cards, one row each, so many tenders can be compared at a glance. */
+const TENDER_COLUMNS = [
+  { key: "tender", label: "Tender", width: 320, pinned: true, wrap: true, sortValue: (a) => a.o.title, exportValue: (a) => a.o.title,
+    render: (a) => <span style={{ display: "grid", gap: 2 }}><strong style={{ color: INK.ink, fontWeight: 600 }}>{a.o.title}</strong><span style={{ fontSize: 12, color: INK.muted }}>{a.o.issuer_name}{a.o.tender_number ? `, ${a.o.tender_number}` : ""}{a.o.sample ? ", sample" : ""}</span></span> },
+  { key: "value", label: "Value", width: 150, sortValue: (a) => a.o.estimated_value_max || a.o.estimated_value_min || null, exportValue: (a) => valueText(a.o),
+    render: (a) => valueText(a.o) === "Not stated" ? <span style={{ color: INK.muted }}>Not stated</span> : <strong style={{ color: INK.ink }}>{valueText(a.o)}</strong> },
+  { key: "closes", label: "Closes", width: 190, sortValue: (a) => new Date(a.o.closing_datetime || 0).getTime() || null, exportValue: (a) => fmtDate(a.o.closing_datetime, false), render: (a) => closesCell(a.o) },
+  { key: "relevance", label: "Relevance", width: 140, filter: "options", sortValue: (a) => REL_RANK[a.relWord] || 1, exportValue: (a) => a.relWord, hint: "How well the tender fits what you sell and where you work. Not a chance of winning.",
+    render: (a) => <Signal word={a.relWord} colour={relColour(a)} label="Relevance" /> },
+  { key: "docs", label: "Documents ready", width: 160, sortValue: (a) => { const { ready, total } = readyOf(a); return total ? ready / total : 0; }, exportValue: (a) => { const { ready, total } = readyOf(a); return `${ready} of ${total}`; },
+    render: (a) => { const { ready, total } = readyOf(a); return <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><Ring value={ready} total={total} size={34} colour={ready === total ? STATUS.good : STATUS.warn} label={`${ready} of ${total} documents ready`} /><span style={{ fontSize: 13, color: INK.muted }}>{ready === total ? "All ready" : `${total - ready} to get`}</span></span>; } },
+  { key: "category", label: "Category", width: 180, filter: "options", wrap: true, sortValue: (a) => a.o.category_name || "", render: (a) => a.o.category_name || <span style={{ color: INK.muted }}>-</span> },
+  { key: "province", label: "Province", width: 140, filter: "options", sortValue: (a) => a.o.province || "National", render: (a) => a.o.province || "National" },
+  { key: "buyerType", label: "Buyer type", width: 150, defaultVisible: false, filter: "options", sortValue: (a) => ENTITY_TYPES[a.o.entity_type] || "Buyer", render: (a) => ENTITY_TYPES[a.o.entity_type] || "Buyer" },
+  { key: "tenderType", label: "Tender type", width: 150, defaultVisible: false, filter: "options", sortValue: (a) => TYPE_LABEL[a.o.tender_type] || "Tender", render: (a) => TYPE_LABEL[a.o.tender_type] || "Tender" },
+];
 
 // ---------- For you ----------
 function TenderCard({ a, onOpen, saved, toggleSave, canSave }) {
@@ -140,6 +160,7 @@ function ForYou({ ranked, sme, paid, mine, toggleSave, onOpen, goExplore, feedNo
 
 // ---------- Explore ----------
 function Explore({ assessed, onOpen, feedNote }) {
+  const [layout, setLayout] = useLayout("tenders");
   const [f, setF] = useState({ q: "", province: "all", category: "all", closing: "all", value: "all", closed: false });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
   const cats = [...new Set(assessed.map((a) => a.o.category_name).filter(Boolean))].sort();
@@ -168,7 +189,12 @@ function Explore({ assessed, onOpen, feedNote }) {
         {sel("closing", "Closing", <><option value="all">Any time</option><option value="7">Next 7 days</option><option value="14">Next 14 days</option><option value="30">Next 30 days</option></>)}
         {sel("value", "Value", <><option value="all">Any value</option><option value="s">Up to R10m</option><option value="m">R10m to R50m</option><option value="l">Over R50m</option></>)}
       </div>
-      {list.length ? (
+      {layout !== "table" && <div style={{ display: "flex", justifyContent: "flex-end" }}><LayoutToggle value={layout} onChange={setLayout} label="Show tenders as" /></div>}
+      {list.length && layout === "table" ? (
+        <SmartTable id="opportunities.tenders" columns={TENDER_COLUMNS} rows={list.map((a) => ({ ...a, id: a.o.id }))} search={false} toolbarExtra={<LayoutToggle value={layout} onChange={setLayout} label="Show tenders as" />} exportName="Open tenders"
+          defaultSort={[{ key: "closes", dir: "asc" }]} rowActionsLabel="" rowActionsWidth={110}
+          rowActions={(a) => <button type="button" onClick={() => onOpen(a.o.id)} style={ui.primary} aria-label={`Open ${a.o.title}`}>Open</button>} />
+      ) : list.length ? (
         <div style={{ display: "grid", gap: 10 }}>
           {list.map((a) => (
             <article key={a.o.id} className="big-lift" style={{ ...ui.card, padding: "12px 16px 12px 12px", display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center" }}>

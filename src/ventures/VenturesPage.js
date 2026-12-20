@@ -25,6 +25,8 @@ import { ROUTES } from "./ideas";
 import { MyIdeas } from "./IdeasPages";
 import { VentureCover, accentOf } from "./covers";
 import { VisStyle, Scene, Ring } from "../opportunities/visuals";
+import SmartTable from "../components/smartTable/SmartTable";
+import LayoutToggle, { useLayout } from "../components/smartTable/LayoutToggle";
 
 // ---------- small parts ----------
 const TONE = { good: [STATUS.good, STATUS.goodSoft], warn: [STATUS.warn, STATUS.warnSoft], bad: [STATUS.bad, STATUS.badSoft], muted: [INK.muted, "#F1F1F1"], dark: ["#FFFFFF", BRAND.birch], info: [STATUS.info, STATUS.infoSoft] };
@@ -237,6 +239,26 @@ function Discover({ fit, setFit, founder, apps, saved, setSaved, interest, setIn
   if (f.view === "recommended") list = [...list].sort((a, b) => (b.r?.total ?? -1) - (a.r?.total ?? -1) || (a.v.status === "open" ? -1 : 1));
   else list = [...list].sort((a, b) => (a.v.status === "open" ? 0 : 1) - (b.v.status === "open" ? 0 : 1));
   const toggle = (arr, set, id, max) => set(arr.includes(id) ? arr.filter((x) => x !== id) : max && arr.length >= max ? [...arr.slice(1), id] : [...arr, id]);
+  const [layout, setLayout] = useLayout("ventures", "cards");
+  /* Table view: one row per venture, with the same facts as the card. */
+  const ventureColumns = [
+    { key: "venture", label: "Venture", width: 300, pinned: true, wrap: true, sortValue: ({ v }) => v.name, exportValue: ({ v }) => v.name,
+      render: ({ v }) => (
+        <span style={{ display: "inline-flex", gap: 12, alignItems: "center" }}>
+          <span aria-hidden="true" style={{ width: 6, alignSelf: "stretch", borderRadius: 3, background: accentOf(v) }} />
+          <span style={{ display: "grid", gap: 2 }}><strong style={{ color: INK.ink, fontWeight: 600 }}>{v.name}</strong><span style={{ fontSize: 12, color: INK.muted }}>{v.card || v.oneLiner}</span></span>
+        </span>
+      ) },
+    { key: "fit", label: "Your fit", width: 150, sortValue: ({ r }) => r?.total ?? null, exportValue: ({ r }) => (r ? `${r.total}%` : ""), hint: "From your fit answers. Answer the fit questions to see it.",
+      render: ({ r }) => (r ? <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><Ring value={r.total} total={100} size={30} centre=" " colour={r.total >= 75 ? STATUS.good : r.total >= 55 ? STATUS.info : INK.muted} label={`Your fit: ${r.total}%`} /><span style={{ display: "grid" }}><strong style={{ fontSize: 14, color: INK.ink }}>{r.total}%</strong><span style={{ fontSize: 12, color: INK.muted }}>{fitBand(r.total)}</span></span></span> : <span style={{ color: INK.muted }}>Answer the fit questions</span>) },
+    { key: "stage", label: "Stage", width: 170, filter: "options", sortValue: ({ v }) => (v.status === "open" ? "Open for founders" : "Coming soon"),
+      render: ({ v }) => <span style={{ display: "inline-flex", gap: 6, flexWrap: "wrap" }}>{v.status === "open" ? <Tag tone="good">Open for founders</Tag> : <Tag tone="muted">Coming soon</Tag>}{apps[v.id] && <Tag tone="dark">{apps[v.id].stage}</Tag>}</span> },
+    { key: "sector", label: "Sector", width: 160, filter: "options", sortValue: ({ v }) => v.sector || "", render: ({ v }) => v.sector },
+    { key: "where", label: "Where", width: 140, filter: "options", sortValue: ({ v }) => v.province || "", render: ({ v }) => v.province },
+    { key: "capital", label: "Capital", width: 150, wrap: true, sortValue: ({ v }) => v.capital || "", render: ({ v }) => v.capital },
+    { key: "founder", label: "Founder", width: 170, defaultVisible: false, filter: "options", wrap: true, sortValue: ({ v }) => v.founderType || "", render: ({ v }) => v.founderType },
+    { key: "commitment", label: "Commitment", width: 160, defaultVisible: false, wrap: true, sortValue: ({ v }) => v.commitment || "", render: ({ v }) => v.commitment },
+  ];
   const openQuiz = () => { setQuiz(true); setTimeout(() => document.getElementById("fit-quiz")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); };
   const sel = (k, label, opts) => <label style={{ ...ui.label, fontWeight: 500, color: INK.muted, fontSize: 12 }}>{label}<select value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} style={{ ...ui.field, minWidth: 150 }}>{opts}</select></label>;
   return (
@@ -262,7 +284,25 @@ function Discover({ fit, setFit, founder, apps, saved, setSaved, interest, setIn
       </div>
       <Compare ids={compare} fit={fit} founder={founder} onClear={() => setCompare([])} onOpen={onOpen} />
       {compare.length === 1 && <div style={{ ...TYPE.meta, color: INK.muted }}>Tick one or two more ventures to compare them side by side.</div>}
-      {list.length ? (
+      {list.length > 0 && layout !== "table" && <div style={{ display: "flex", justifyContent: "flex-end" }}><LayoutToggle value={layout} onChange={setLayout} label="Show ventures as" /></div>}
+      {list.length && layout === "table" ? (
+        <SmartTable id="opportunities.ventures" columns={ventureColumns} rows={list.map((x) => ({ ...x, id: x.v.id }))} search={false} toolbarExtra={<LayoutToggle value={layout} onChange={setLayout} label="Show ventures as" />} exportName="BIG Ventures"
+          rowActionsLabel="" rowActionsWidth={300}
+          rowActions={({ v }) => {
+            const soon = v.status !== "open";
+            const isSaved = saved.includes(v.id);
+            const hasInterest = interest.includes(v.id);
+            return (
+              <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                {soon
+                  ? <button type="button" aria-pressed={hasInterest} onClick={() => toggle(interest, setInterest, v.id)} style={hasInterest ? ui.button : ui.primary}>{hasInterest ? "Interest registered" : "Register interest"}</button>
+                  : <button type="button" onClick={() => onOpen(v.id)} style={ui.primary} aria-label={`Explore ${v.name}`}>Explore</button>}
+                <button type="button" aria-pressed={isSaved} onClick={() => toggle(saved, setSaved, v.id)} style={{ ...ui.button, padding: "9px 12px" }} aria-label={isSaved ? `Remove ${v.name} from saved` : `Save ${v.name}`}>{isSaved ? "Saved" : "Save"}</button>
+                {!soon && <label style={{ ...TYPE.meta, color: INK.body, display: "inline-flex", gap: 6, alignItems: "center", cursor: "pointer" }}><input type="checkbox" checked={compare.includes(v.id)} onChange={() => toggle(compare, setCompare, v.id, 3)} />Compare</label>}
+              </span>
+            );
+          }} />
+      ) : list.length ? (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))", gap: 22 }}>
           {list.map(({ v, r }) => (
             <VentureCard key={v.id} v={v} r={r} app={apps[v.id]} onOpen={() => onOpen(v.id)}

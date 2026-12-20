@@ -15,6 +15,8 @@ import {
 } from "./engine";
 import { INK, BRAND, STATUS } from "../design/kit";
 import { VisStyle, CardArt, sceneFor, Ring, DaysBar, EmptyArt } from "./visuals";
+import SmartTable from "../components/smartTable/SmartTable";
+import LayoutToggle, { useLayout } from "../components/smartTable/LayoutToggle";
 
 // Design kit colours (visual pass, 13 Dec 2026). The names stay so the detail panel and calendar below keep working.
 const C = { ink: INK.ink, body: INK.body, muted: INK.muted, line: INK.line, cream: INK.canvas, shale: BRAND.birch, good: STATUS.good, goodSoft: STATUS.goodSoft, warn: "#8A5300", warnSoft: STATUS.warnSoft, bad: STATUS.bad, badSoft: STATUS.badSoft, teal: "#2F7A8C" };
@@ -209,11 +211,26 @@ function MonthCalendar({ list, onOpen }) {
   );
 }
 
+/* Table view of open calls and tenders: match, closing date and where, one row each. */
+const HUB_COLUMNS = [
+  { key: "opportunity", label: "Opportunity", width: 320, pinned: true, wrap: true, sortValue: ({ o }) => o.title, exportValue: ({ o }) => o.title,
+    render: ({ o }) => <span style={{ display: "grid", gap: 2 }}><strong style={{ color: C.ink, fontWeight: 600 }}>{o.title}</strong><span style={{ fontSize: 12, color: C.muted }}>{[o.issuer_name, o.sample ? "sample" : null].filter(Boolean).join(", ")}</span></span> },
+  { key: "match", label: "Match", width: 150, sortValue: ({ m }) => m.score, exportValue: ({ m }) => `${m.score}% ${m.band}`,
+    render: ({ m }) => <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><Ring value={m.score} total={100} size={30} centre=" " colour={BAND[m.band][0]} label={`${m.band} match, ${m.score}%`} /><span style={{ display: "grid" }}><strong style={{ fontSize: 14, color: C.ink }}>{m.score}%</strong><span style={{ fontSize: 12, fontWeight: 600, color: BAND[m.band][0] }}>{m.band}</span></span></span> },
+  { key: "closes", label: "Closes", width: 190, sortValue: ({ o }) => new Date(o.closing_datetime || o.event_start || 0).getTime() || null, exportValue: ({ o }) => fmtDate(o.closing_datetime || o.event_start),
+    render: ({ o }) => <span style={{ display: "grid", gap: 6, minWidth: 140 }}><span style={{ fontSize: 13, color: C.ink }}>{fmtDate(o.closing_datetime || o.event_start)}</span><DaysBar days={daysTo(o.closing_datetime)} /></span> },
+  { key: "type", label: "Type", width: 130, filter: "options", sortValue: ({ o }) => TYPES[o.type].label, render: ({ o }) => TYPES[o.type].label },
+  { key: "category", label: "Category", width: 180, filter: "options", wrap: true, sortValue: ({ o }) => o.category_name || "", render: ({ o }) => o.category_name || <span style={{ color: C.muted }}>-</span> },
+  { key: "where", label: "Where", width: 150, filter: "options", sortValue: ({ o }) => o.province || (o.online_in_person === "online" ? "Online" : "National"), render: ({ o }) => o.province || (o.online_in_person === "online" ? "Online" : "National") },
+  { key: "value", label: "Value", width: 150, defaultVisible: false, sortValue: ({ o }) => valueText(o), render: ({ o }) => valueText(o) },
+];
+
 export default function OpportunityHub({ types, intro, liveFeed = false }) {
   const sme = useSme();
   const all = useRecords();
   const [mine, update] = useMine();
   const [view, setView] = useState("matches");
+  const [layout, setLayout] = useLayout(`hub.${types.join("-")}`);
   const [open, setOpen] = useState(null);
   const [feedNote, setFeedNote] = useState(liveFeed ? "Loading the eTenders feed…" : "");
   const [f, setF] = useState({ q: "", type: "all", entity: "all", province: "all", category: "all", tenderType: "all", closing: "all", minScore: 0, briefing: false });
@@ -265,8 +282,11 @@ export default function OpportunityHub({ types, intro, liveFeed = false }) {
       </div>
       {feedNote && <div role="status" style={{ fontSize: 12, color: C.muted }}>{feedNote}</div>}
 
-      <div role="tablist" aria-label="Views" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        {views.map(([k, l]) => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} style={view === k ? dark : btn}>{l}{byView[k] ? ` (${byView[k].length})` : ""}</button>)}
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
+        <div role="tablist" aria-label="Views" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {views.map(([k, l]) => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} style={view === k ? dark : btn}>{l}{byView[k] ? ` (${byView[k].length})` : ""}</button>)}
+        </div>
+        {!["calendar", "alerts"].includes(view) && <LayoutToggle value={layout} onChange={setLayout} label="Show as" />}
       </div>
 
       {view !== "alerts" && (
@@ -287,6 +307,10 @@ export default function OpportunityHub({ types, intro, liveFeed = false }) {
         : view === "calendar" ? <MonthCalendar list={filtered.map((x) => x.o)} onOpen={(o) => setOpen(o.id)} />
         : list.length === 0 ? (
           <EmptyArt kind={types.includes("funding") ? "finance" : types.includes("tender") ? "document" : "growth"} title={view === "matches" ? "No good matches yet" : "Nothing here yet"} line={view === "matches" ? "No good matches with these filters. Try All open, or add your products, services and province to the Universal Profile." : view === "following" ? `Nothing ${isTenders ? "followed" : "saved"} yet. Open one and choose ${isTenders ? "Follow" : "Save"} to put its dates in My Calendar.` : view === "bids" ? "No bids yet. Open a tender and choose Prepare a bid." : "Nothing matches these filters."} />
+        ) : layout === "table" ? (
+          <SmartTable id={`opportunities.${types.join("-")}`} columns={HUB_COLUMNS} rows={list.map((x) => ({ ...x, id: x.o.id }))} search={false} exportName={isTenders ? "Tenders" : "Open calls"}
+            rowActionsLabel="" rowActionsWidth={140}
+            rowActions={({ o }) => <button type="button" onClick={() => setOpen(o.id)} style={{ ...dark, padding: "9px 14px" }} aria-label={`See details: ${o.title}`}>See details</button>} />
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 300px), 1fr))", gap: 16 }}>
             {list.map(({ o, m }) => (
