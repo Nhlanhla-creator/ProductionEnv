@@ -60,7 +60,7 @@ const RedFlags = ({ activeSection }) => {
       borderRadius: '8px',
       boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
     }}>
-      <h2 style={{ color: '#5d4037', marginTop: 0 }}>Red Flags Dashboard</h2>
+      <h2 style={{ color: '#372C27', marginTop: 0 }}>Red Flags Dashboard</h2>
       
       <div style={{ 
         display: 'grid',
@@ -84,7 +84,7 @@ const RedFlags = ({ activeSection }) => {
               <span style={{ 
                 fontSize: '24px',
                 fontWeight: 'bold',
-                color: '#5d4037'
+                color: '#372C27'
               }}>
                 {category.count}
               </span>
@@ -110,7 +110,7 @@ const RedFlags = ({ activeSection }) => {
               label: 'Red Flag Count',
               data: categories.map(c => c.count),
               backgroundColor: categories.map(c => getSeverityColor(c.severity)),
-              borderColor: '#5d4037',
+              borderColor: '#372C27',
               borderWidth: 1
             }]
           }}
@@ -166,13 +166,13 @@ const LegalCompliance = ({ activeSection }) => {
       borderRadius: '8px',
       boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
     }}>
-      <h2 style={{ color: '#5d4037', marginTop: 0 }}>Legal & Compliance Status</h2>
+      <h2 style={{ color: '#372C27', marginTop: 0 }}>Legal & Compliance Status</h2>
       
       <div style={{ overflowX: 'auto', marginBottom: '30px' }}>
         <table style={{ 
           width: '100%', 
           borderCollapse: 'collapse',
-          color: '#5d4037'
+          color: '#372C27'
         }}>
           <thead>
             <tr style={{ 
@@ -234,20 +234,20 @@ const LegalCompliance = ({ activeSection }) => {
           marginTop: '15px'
         }}>
           <div>
-            <p style={{ color: '#5d4037', margin: '5px 0' }}>Total Areas</p>
-            <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#5d4037', margin: '5px 0' }}>5</p>
+            <p style={{ color: '#372C27', margin: '5px 0' }}>Total Areas</p>
+            <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#372C27', margin: '5px 0' }}>5</p>
           </div>
           <div>
-            <p style={{ color: '#5d4037', margin: '5px 0' }}>Fully Compliant</p>
+            <p style={{ color: '#372C27', margin: '5px 0' }}>Fully Compliant</p>
             <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#4CAF50', margin: '5px 0' }}>2</p>
           </div>
           <div>
-            <p style={{ color: '#5d4037', margin: '5px 0' }}>Non-Compliant</p>
+            <p style={{ color: '#372C27', margin: '5px 0' }}>Non-Compliant</p>
             <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#F44336', margin: '5px 0' }}>2</p>
           </div>
           <div>
-            <p style={{ color: '#5d4037', margin: '5px 0' }}>Next Audit Due</p>
-            <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#5d4037', margin: '5px 0' }}>Oct 2023</p>
+            <p style={{ color: '#372C27', margin: '5px 0' }}>Next Audit Due</p>
+            <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#372C27', margin: '5px 0' }}>Oct 2023</p>
           </div>
         </div>
       </div>
@@ -284,7 +284,7 @@ const InsuranceCoverage = ({ activeSection }) => {
       borderRadius: '8px',
       boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
     }}>
-      <h2 style={{ color: '#5d4037', marginTop: 0 }}>Insurance Coverage Status</h2>
+      <h2 style={{ color: '#372C27', marginTop: 0 }}>Insurance Coverage Status</h2>
       
       <div style={{ 
         display: 'grid',
@@ -301,12 +301,12 @@ const InsuranceCoverage = ({ activeSection }) => {
           <p style={{ 
             fontSize: '32px',
             fontWeight: 'bold',
-            color: '#5d4037',
+            color: '#372C27',
             margin: '10px 0'
           }}>
             ZAR {policies.reduce((sum, policy) => sum + policy.coverage, 0).toLocaleString()}
           </p>
-          <p style={{ color: '#5d4037' }}>Across {policies.length} policies</p>
+          <p style={{ color: '#372C27' }}>Across {policies.length} policies</p>
         </div>
         <div style={{ 
           backgroundColor: '#f7f3f0',
@@ -317,12 +317,12 @@ const InsuranceCoverage = ({ activeSection }) => {
           <p style={{ 
             fontSize: '32px',
             fontWeight: 'bold',
-            color: '#5d4037',
+            color: '#372C27',
             margin: '10px 0'
           }}>
             ZAR {policies.reduce((sum, policy) => sum + policy.premium, 0).toLocaleString()}
           </p>
-          <p style={{ color: '#5d4037' }}>{policies.filter(p => p.status === 'Expired').length} policies need renewal</p>
+          <p style={{ color: '#372C27' }}>{policies.filter(p => p.status === 'Expired').length} policies need renewal</p>
         </div>
       </div>
 
@@ -330,7 +330,7 @@ const InsuranceCoverage = ({ activeSection }) => {
         <table style={{ 
           width: '100%', 
           borderCollapse: 'collapse',
-          color: '#5d4037'
+          color: '#372C27'
         }}>
           <thead>
             <tr style={{ 
@@ -392,7 +392,7 @@ const SectorRiskTracking = ({ activeSection }) => {
         '#b8a38d',
         '#a58f7a'
       ][index],
-      borderColor: '#5d4037',
+      borderColor: '#372C27',
       borderWidth: 1
     }))
   };
@@ -405,7 +405,7 @@ const SectorRiskTracking = ({ activeSection }) => {
       borderRadius: '8px',
       boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
     }}>
-      <h2 style={{ color: '#5d4037', marginTop: 0 }}>Sector-Specific Risk Tracking</h2>
+      <h2 style={{ color: '#372C27', marginTop: 0 }}>Sector-Specific Risk Tracking</h2>
       
       <div style={{ height: '500px' }}>
         <Radar 
@@ -441,7 +441,7 @@ const SectorRiskTracking = ({ activeSection }) => {
         <ul style={{ 
           listStyle: 'none',
           padding: 0,
-          color: '#5d4037'
+          color: '#372C27'
         }}>
           <li style={{ marginBottom: '10px' }}><strong>Regulatory:</strong> Changes in laws and regulations affecting the sector</li>
           <li style={{ marginBottom: '10px' }}><strong>Economic:</strong> Market conditions, inflation, and economic downturns</li>
@@ -473,7 +473,7 @@ const KeyPersonDependency = ({ activeSection }) => {
       borderRadius: '8px',
       boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
     }}>
-      <h2 style={{ color: '#5d4037', marginTop: 0 }}>Key Person Dependency Risk</h2>
+      <h2 style={{ color: '#372C27', marginTop: 0 }}>Key Person Dependency Risk</h2>
       
       <div style={{ 
         display: 'grid',
@@ -554,7 +554,7 @@ const KeyPersonDependency = ({ activeSection }) => {
         <ul style={{ 
           listStyle: 'none',
           padding: 0,
-          color: '#5d4037'
+          color: '#372C27'
         }}>
           <li style={{ marginBottom: '10px' }}>• Develop succession plans for all key positions</li>
           <li style={{ marginBottom: '10px' }}>• Cross-train employees to reduce single-point dependencies</li>
@@ -586,7 +586,7 @@ const DisasterRecovery = ({ activeSection }) => {
       borderRadius: '8px',
       boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
     }}>
-      <h2 style={{ color: '#5d4037', marginTop: 0 }}>Disaster Recovery Readiness</h2>
+      <h2 style={{ color: '#372C27', marginTop: 0 }}>Disaster Recovery Readiness</h2>
       
       <div style={{ height: '400px', marginBottom: '30px' }}>
         <Bar 
@@ -598,7 +598,7 @@ const DisasterRecovery = ({ activeSection }) => {
               backgroundColor: recoveryAreas.map(area => 
                 area.readiness >= 85 ? '#4CAF50' : 
                 area.readiness >= 70 ? '#FFC107' : '#F44336'),
-              borderColor: '#5d4037',
+              borderColor: '#372C27',
               borderWidth: 1
             }]
           }}
@@ -636,16 +636,16 @@ const DisasterRecovery = ({ activeSection }) => {
           marginTop: '15px'
         }}>
           <div>
-            <p style={{ color: '#5d4037', margin: '5px 0' }}>Critical Systems</p>
-            <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#5d4037', margin: '5px 0' }}>4 hours</p>
+            <p style={{ color: '#372C27', margin: '5px 0' }}>Critical Systems</p>
+            <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#372C27', margin: '5px 0' }}>4 hours</p>
           </div>
           <div>
-            <p style={{ color: '#5d4037', margin: '5px 0' }}>Business Operations</p>
-            <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#5d4037', margin: '5px 0' }}>24 hours</p>
+            <p style={{ color: '#372C27', margin: '5px 0' }}>Business Operations</p>
+            <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#372C27', margin: '5px 0' }}>24 hours</p>
           </div>
           <div>
-            <p style={{ color: '#5d4037', margin: '5px 0' }}>Full Recovery</p>
-            <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#5d4037', margin: '5px 0' }}>72 hours</p>
+            <p style={{ color: '#372C27', margin: '5px 0' }}>Full Recovery</p>
+            <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#372C27', margin: '5px 0' }}>72 hours</p>
           </div>
         </div>
       </div>
@@ -660,7 +660,7 @@ const DisasterRecovery = ({ activeSection }) => {
         <table style={{ 
           width: '100%', 
           borderCollapse: 'collapse',
-          color: '#5d4037',
+          color: '#372C27',
           marginTop: '15px'
         }}>
           <thead>
@@ -749,8 +749,8 @@ const RiskManagement = () => {
                 onClick={() => setActiveSection(button.id)}
                 style={{
                   padding: '10px 15px',
-                  backgroundColor: activeSection === button.id ? '#5d4037' : '#e8ddd4',
-                  color: activeSection === button.id ? '#fdfcfb' : '#5d4037',
+                  backgroundColor: activeSection === button.id ? '#372C27' : '#e8ddd4',
+                  color: activeSection === button.id ? '#fdfcfb' : '#372C27',
                   border: 'none',
                   borderRadius: '6px',
                   cursor: 'pointer',

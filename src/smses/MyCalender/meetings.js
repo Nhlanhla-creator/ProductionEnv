@@ -12,13 +12,13 @@ import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 // Color palette
 const colors = {
-  darkBrown: '#5D4037',
-  mediumBrown: '#8D6E63',
-  lightBrown: '#D7CCC8',
-  cream: '#EFEBE9',
+  darkBrown: '#372C27',
+  mediumBrown: '#754A2D',
+  lightBrown: '#E4E4E4',
+  cream: '#F1F1F1',
   accentBrown: '#A1887F',
-  textDark: '#3E2723',
-  textLight: '#EFEBE9'
+  textDark: '#1C1C1C',
+  textLight: '#F1F1F1'
 };
 
 // Single source of truth for status → color, shared by the table badge and
@@ -2639,12 +2639,12 @@ if (newEvent.to) {
         width: "48px",
         height: "48px",
         border: "4px solid #f3e5f5",
-        borderTop: "4px solid #7d5a50",
+        borderTop: "4px solid #754A2D",
         borderRadius: "50%",
         animation: "spin 1s linear infinite",
         margin: "0 auto 16px",
       }} />
-      <p style={{ color: "#4a352f", fontSize: "16px", fontWeight: "500", margin: 0 }}>
+      <p style={{ color: "#372C27", fontSize: "16px", fontWeight: "500", margin: 0 }}>
         Creating event...
       </p>
     </div>

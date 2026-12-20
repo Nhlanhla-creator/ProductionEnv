@@ -2,17 +2,17 @@
 
 /* Funding Insights Component Styles */
 :root {
-  --brown-50: #efebe9;
-  --brown-100: #d7ccc8;
+  --brown-50: #F1F1F1;
+  --brown-100: #E4E4E4;
   --brown-200: #bcaaa4;
   --brown-300: #a1887f;
-  --brown-400: #8d6e63;
+  --brown-400: #754A2D;
   --brown-500: #795548;
   --brown-600: #6d4c41;
-  --brown-700: #5d4037;
+  --brown-700: #372C27;
   --brown-800: #4e342e;
-  --brown-900: #3e2723;
-  --brown-accent: #d7ccc8;
+  --brown-900: #1C1C1C;
+  --brown-accent: #E4E4E4;
   --white: #ffffff;
 }
 
@@ -398,7 +398,7 @@
 }
 
 .bigInsightsHeader p {
-  color: #8d6e63;
+  color: #754A2D;
   font-size: clamp(12px, 2vw, 14px); /* Responsive font size */
   font-weight: 400;
 }
@@ -427,9 +427,9 @@
   gap: 6px;
   padding: 10px 20px;
   background: transparent;
-  border: 1px solid #d7ccc8;
+  border: 1px solid #E4E4E4;
   border-radius: 8px;
-  color: #8d6e63;
+  color: #754A2D;
   font-size: clamp(12px, 2vw, 14px); /* Responsive font size */
   font-weight: 500;
   cursor: pointer;
@@ -440,7 +440,7 @@
 }
 
 .bigInsightMainTab:hover {
-  background: #efebe9;
+  background: #F1F1F1;
   border-color: #bcaaa4;
   color: #6d4c41;
 }
@@ -453,8 +453,8 @@
 }
 
 .bigInsightMainTabActive:hover {
-  background: #5d4037;
-  border-color: #5d4037;
+  background: #372C27;
+  border-color: #372C27;
   color: white;
 }
 
@@ -580,7 +580,7 @@
 }
 
 .bigInsightsMainTabs::-webkit-scrollbar-track {
-  background: #efebe9;
+  background: #F1F1F1;
   border-radius: 2px;
 }
 
@@ -596,5 +596,5 @@
 /* Firefox scrollbar styling */
 .bigInsightsMainTabs {
   scrollbar-width: thin;
-  scrollbar-color: #bcaaa4 #efebe9;
+  scrollbar-color: #bcaaa4 #F1F1F1;
 }

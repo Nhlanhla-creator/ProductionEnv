@@ -65,7 +65,7 @@ export const renderSocialImpact = (data, updateFormData) => {
               className="form-input"
               placeholder="R 0"
               required
-              style={{ color: data.csiCsrSpend ? 'black' : '#9CA3AF' }}
+              style={{ color: data.csiCsrSpend ? 'black' : '#6B6B6B' }}
             />
           </FormField>
         </div>
@@ -153,7 +153,7 @@ export const renderSocialImpact = (data, updateFormData) => {
                 className="form-input"
                 placeholder="R 0"
                 required
-                style={{ color: data.localProcurementSpend ? 'black' : '#9CA3AF' }}
+                style={{ color: data.localProcurementSpend ? 'black' : '#6B6B6B' }}
               />
             </FormField>
           </div>
@@ -202,7 +202,7 @@ export const renderSocialImpact = (data, updateFormData) => {
                 className="form-input"
                 placeholder="R 0"
                 required
-                style={{ color: data.communityInvestmentAmount ? 'black' : '#9CA3AF' }}
+                style={{ color: data.communityInvestmentAmount ? 'black' : '#6B6B6B' }}
               />
             </FormField>
           </div>

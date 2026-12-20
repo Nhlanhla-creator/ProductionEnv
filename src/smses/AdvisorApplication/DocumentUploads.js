@@ -28,7 +28,7 @@ export const DocumentUploads = (data, updateFormData, existingUniversalDocs, doc
           display: "inline-flex",
           alignItems: "center",
           gap: "6px",
-          color: "#a67c52",
+          color: "#9E6E3C",
           textDecoration: "underline",
           fontSize: "12px",
         }}
@@ -71,7 +71,7 @@ export const DocumentUploads = (data, updateFormData, existingUniversalDocs, doc
                   gap: "12px", 
                   padding: "12px",
                   marginBottom: "12px",
-                  background: documentSelections?.businessPlan === "existing" ? "#e8f5e9" : "#f5f0e1",
+                  background: documentSelections?.businessPlan === "existing" ? "#e8f5e9" : "#F2F0E6",
                   border: documentSelections?.businessPlan === "existing" ? "2px solid #4caf50" : "1px solid #e0d5c5",
                   borderRadius: "8px",
                   cursor: "pointer",
@@ -81,7 +81,7 @@ export const DocumentUploads = (data, updateFormData, existingUniversalDocs, doc
                 {documentSelections?.businessPlan === "existing" ? (
                   <CheckCircle size={20} color="#4caf50" />
                 ) : (
-                  <Circle size={20} color="#a67c52" />
+                  <Circle size={20} color="#9E6E3C" />
                 )}
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: "600", marginBottom: "4px" }}>Use existing Business Plan</div>
@@ -101,7 +101,7 @@ export const DocumentUploads = (data, updateFormData, existingUniversalDocs, doc
                 gap: "12px", 
                 padding: "12px",
                 marginBottom: "12px",
-                background: documentSelections?.businessPlan === "new" ? "#e8f5e9" : "#f5f0e1",
+                background: documentSelections?.businessPlan === "new" ? "#e8f5e9" : "#F2F0E6",
                 border: documentSelections?.businessPlan === "new" ? "2px solid #4caf50" : "1px solid #e0d5c5",
                 borderRadius: "8px",
                 cursor: "pointer",
@@ -111,7 +111,7 @@ export const DocumentUploads = (data, updateFormData, existingUniversalDocs, doc
               {documentSelections?.businessPlan === "new" ? (
                 <CheckCircle size={20} color="#4caf50" />
               ) : (
-                <Circle size={20} color="#a67c52" />
+                <Circle size={20} color="#9E6E3C" />
               )}
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: "600", marginBottom: "4px" }}>Upload new Business Plan</div>
@@ -157,7 +157,7 @@ export const DocumentUploads = (data, updateFormData, existingUniversalDocs, doc
                   gap: "12px", 
                   padding: "12px",
                   marginBottom: "12px",
-                  background: documentSelections?.latestFinancials === "existing" ? "#e8f5e9" : "#f5f0e1",
+                  background: documentSelections?.latestFinancials === "existing" ? "#e8f5e9" : "#F2F0E6",
                   border: documentSelections?.latestFinancials === "existing" ? "2px solid #4caf50" : "1px solid #e0d5c5",
                   borderRadius: "8px",
                   cursor: "pointer",
@@ -167,7 +167,7 @@ export const DocumentUploads = (data, updateFormData, existingUniversalDocs, doc
                 {documentSelections?.latestFinancials === "existing" ? (
                   <CheckCircle size={20} color="#4caf50" />
                 ) : (
-                  <Circle size={20} color="#a67c52" />
+                  <Circle size={20} color="#9E6E3C" />
                 )}
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: "600", marginBottom: "4px" }}>Use existing Financial Statements</div>
@@ -193,7 +193,7 @@ export const DocumentUploads = (data, updateFormData, existingUniversalDocs, doc
                 gap: "12px", 
                 padding: "12px",
                 marginBottom: "12px",
-                background: documentSelections?.latestFinancials === "new" ? "#e8f5e9" : "#f5f0e1",
+                background: documentSelections?.latestFinancials === "new" ? "#e8f5e9" : "#F2F0E6",
                 border: documentSelections?.latestFinancials === "new" ? "2px solid #4caf50" : "1px solid #e0d5c5",
                 borderRadius: "8px",
                 cursor: "pointer",
@@ -203,7 +203,7 @@ export const DocumentUploads = (data, updateFormData, existingUniversalDocs, doc
               {documentSelections?.latestFinancials === "new" ? (
                 <CheckCircle size={20} color="#4caf50" />
               ) : (
-                <Circle size={20} color="#a67c52" />
+                <Circle size={20} color="#9E6E3C" />
               )}
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: "600", marginBottom: "4px" }}>Upload new Financial Statements</div>
@@ -222,7 +222,7 @@ export const DocumentUploads = (data, updateFormData, existingUniversalDocs, doc
                 gap: "12px", 
                 padding: "12px",
                 marginBottom: "12px",
-                background: documentSelections?.latestFinancials === "none" ? "#e8f5e9" : "#f5f0e1",
+                background: documentSelections?.latestFinancials === "none" ? "#e8f5e9" : "#F2F0E6",
                 border: documentSelections?.latestFinancials === "none" ? "2px solid #4caf50" : "1px solid #e0d5c5",
                 borderRadius: "8px",
                 cursor: "pointer",
@@ -232,7 +232,7 @@ export const DocumentUploads = (data, updateFormData, existingUniversalDocs, doc
               {documentSelections?.latestFinancials === "none" ? (
                 <CheckCircle size={20} color="#4caf50" />
               ) : (
-                <Circle size={20} color="#a67c52" />
+                <Circle size={20} color="#9E6E3C" />
               )}
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: "600", marginBottom: "4px" }}>Skip this document</div>

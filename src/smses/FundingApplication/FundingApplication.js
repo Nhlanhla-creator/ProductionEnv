@@ -1139,7 +1139,7 @@ const FundingApplication = ({
             marginBottom: 14,
             background: "none",
             border: "none",
-            color: "#a67c52",
+            color: "#9E6E3C",
             cursor: isBusy
               ? "default"
               : "pointer",
@@ -1148,11 +1148,11 @@ const FundingApplication = ({
           }}
           onMouseEnter={(event) => {
             event.currentTarget.style.color =
-              "#7d5a50"
+              "#754A2D"
           }}
           onMouseLeave={(event) => {
             event.currentTarget.style.color =
-              "#a67c52"
+              "#9E6E3C"
           }}
         >
           <ChevronLeft size={19} />
@@ -1403,7 +1403,7 @@ const FundingApplication = ({
         <p
           style={{
             margin: "0 0 8px",
-            color: "#6b7280",
+            color: "#6B6B6B",
             fontSize: "13px",
             lineHeight: "1.5",
           }}

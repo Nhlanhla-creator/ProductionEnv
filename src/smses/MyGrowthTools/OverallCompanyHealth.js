@@ -1200,10 +1200,10 @@ const loadHealthInputs = async (uid, period, { includeUserDocument = true } = {}
 
 // ==================== HELPERS ====================
 
-const statusColors = { healthy: "#16a34a", watch: "#f59e0b", risk: "#dc2626" };
+const statusColors = { healthy: "#16a34a", watch: "#B86E00", risk: "#dc2626" };
 const riskBadgeStyles = {
-  low:    { bg: "#d1fae5", color: "#065f46", border: "1px solid #6ee7b7" },
-  medium: { bg: "#fef3c7", color: "#92400e", border: "1px solid #fcd34d" },
+  low:    { bg: "#E6F3EC", color: "#065f46", border: "1px solid #6ee7b7" },
+  medium: { bg: "#FFF1DC", color: "#92400e", border: "1px solid #fcd34d" },
   high:   { bg: "#fee2e2", color: "#991b1b", border: "1px solid #fca5a5" },
 };
 
@@ -1217,7 +1217,7 @@ const statusDotStyle = (status) => ({
   boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
 });
 
-const insightColors = { positive: "#16a34a", warning: "#f59e0b", critical: "#dc2626" };
+const insightColors = { positive: "#16a34a", warning: "#B86E00", critical: "#dc2626" };
 
 // ==================== PER-SECTION BREAKDOWN ====================
 
@@ -1249,7 +1249,7 @@ const SectionBreakdown = ({ metrics, live, aiSections }) => (
             display: "flex", justifyContent: "space-between",
             alignItems: "center", marginBottom: "8px", gap: "8px",
           }}>
-            <span style={{ fontWeight: "700", fontSize: "13.5px", color: "#5d4037" }}>{m}</span>
+            <span style={{ fontWeight: "700", fontSize: "13.5px", color: "#372C27" }}>{m}</span>
             {st ? (
               <span style={{
                 fontSize: "11px", fontWeight: "700", padding: "2px 8px", borderRadius: "10px",
@@ -1264,18 +1264,18 @@ const SectionBreakdown = ({ metrics, live, aiSections }) => (
 
           {ai ? (
             <>
-              <p style={{ fontSize: "12.5px", color: "#4a352f", lineHeight: "1.6", margin: "0 0 8px" }}>{ai.summary}</p>
+              <p style={{ fontSize: "12.5px", color: "#372C27", lineHeight: "1.6", margin: "0 0 8px" }}>{ai.summary}</p>
               {ai.insights?.map((it, i) => (
                 <div key={i} style={{ display: "flex", gap: "6px", marginBottom: "5px" }}>
-                  <span style={{ color: insightColors[it.type] || "#7d5a50", fontSize: "13px" }}>
+                  <span style={{ color: insightColors[it.type] || "#754A2D", fontSize: "13px" }}>
                     {it.type === "positive" ? "✓" : it.type === "critical" ? "!" : "·"}
                   </span>
-                  <span style={{ fontSize: "12px", color: "#5d4037", lineHeight: "1.5" }}>{it.message}</span>
+                  <span style={{ fontSize: "12px", color: "#372C27", lineHeight: "1.5" }}>{it.message}</span>
                 </div>
               ))}
               {ai.recommendation && (
                 <div style={{
-                  marginTop: "8px", padding: "6px 10px", backgroundColor: "#fef3c7",
+                  marginTop: "8px", padding: "6px 10px", backgroundColor: "#FFF1DC",
                   borderRadius: "4px", fontSize: "12px", color: "#92400e",
                 }}>
                   <strong>Action: </strong>{ai.recommendation}
@@ -1289,8 +1289,8 @@ const SectionBreakdown = ({ metrics, live, aiSections }) => (
           )}
           {evidence && (
             <details style={{ marginTop: "10px", borderTop: "1px solid #eee5dc", paddingTop: "8px" }}>
-              <summary style={{ color: "#7d5a50", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}>Evidence details</summary>
-              <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", color: "#5d4037", fontSize: "11px", lineHeight: 1.5 }}>{JSON.stringify(evidence, null, 2)}</pre>
+              <summary style={{ color: "#754A2D", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}>Evidence details</summary>
+              <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", color: "#372C27", fontSize: "11px", lineHeight: 1.5 }}>{JSON.stringify(evidence, null, 2)}</pre>
             </details>
           )}
         </div>
@@ -1627,57 +1627,57 @@ function OverallCompanyHealth() {
 
         {/* ---- Page Header ---- */}
         <div style={{ margin: "0 20px 20px", padding: "20px 24px", background: "#fdfcfb", border: "1px solid #e8ddd4", borderRadius: "10px" }}>
-          <h1 style={{ fontSize: "32px", fontWeight: "700", color: "#5d4037", marginBottom: "10px", marginTop: 0 }}>
+          <h1 style={{ fontSize: "32px", fontWeight: "700", color: "#372C27", marginBottom: "10px", marginTop: 0 }}>
             Overall Company Health
           </h1>
-          <p style={{ fontSize: "16px", color: "#7d5a50", fontWeight: "500", margin: 0 }}>
+          <p style={{ fontSize: "16px", color: "#754A2D", fontWeight: "500", margin: 0 }}>
             {companyContext.companyName || viewingSMEName || "Company"} · Comprehensive health assessment
           </p>
-          <div style={{ marginTop: "14px", padding: "12px 14px", borderLeft: "4px solid #7d5a50", background: "#f7f3f0", borderRadius: "4px" }}>
-            <strong style={{ color: "#5d4037", fontSize: "12px", textTransform: "uppercase" }}>Mission / strategic goal</strong>
-            <p style={{ margin: "5px 0 0", color: "#4a352f", fontSize: "14px", lineHeight: 1.6, whiteSpace: "pre-line" }}>
+          <div style={{ marginTop: "14px", padding: "12px 14px", borderLeft: "4px solid #754A2D", background: "#f7f3f0", borderRadius: "4px" }}>
+            <strong style={{ color: "#372C27", fontSize: "12px", textTransform: "uppercase" }}>Mission / strategic goal</strong>
+            <p style={{ margin: "5px 0 0", color: "#372C27", fontSize: "14px", lineHeight: 1.6, whiteSpace: "pre-line" }}>
               {companyContext.companyGoal || "No mission or strategic priorities are recorded yet."}
             </p>
           </div>
           <div style={{ marginTop: "14px", display: "flex", gap: "14px", flexWrap: "wrap" }}>
-            <label style={{ display: "grid", gap: "5px", color: "#5d4037", fontSize: "12px", fontWeight: 700 }}>
+            <label style={{ display: "grid", gap: "5px", color: "#372C27", fontSize: "12px", fontWeight: 700 }}>
               Baseline period
               <select
                 aria-label="Baseline period"
                 value={baselineMonths}
                 disabled={Boolean(healthBaseline?.lockedAt)}
                 onChange={(event) => setBaselineMonths(Number(event.target.value))}
-                style={{ padding: "8px 10px", border: "1px solid #d8c8b9", borderRadius: "5px", color: "#4a352f", background: "#fff" }}
+                style={{ padding: "8px 10px", border: "1px solid #d8c8b9", borderRadius: "5px", color: "#372C27", background: "#fff" }}
               >
                 {HEALTH_PERIOD_OPTIONS.map((months) => <option key={months} value={months}>{months} months</option>)}
               </select>
-              <span style={{ fontWeight: 400, color: "#7d5a50" }}>{baselinePeriodLabel}</span>
+              <span style={{ fontWeight: 400, color: "#754A2D" }}>{baselinePeriodLabel}</span>
             </label>
-            <label style={{ display: "grid", gap: "5px", color: "#5d4037", fontSize: "12px", fontWeight: 700 }}>
+            <label style={{ display: "grid", gap: "5px", color: "#372C27", fontSize: "12px", fontWeight: 700 }}>
               Current period
               <select
                 aria-label="Current period"
                 value={currentMonths}
                 onChange={(event) => setCurrentMonths(Number(event.target.value))}
-                style={{ padding: "8px 10px", border: "1px solid #d8c8b9", borderRadius: "5px", color: "#4a352f", background: "#fff" }}
+                style={{ padding: "8px 10px", border: "1px solid #d8c8b9", borderRadius: "5px", color: "#372C27", background: "#fff" }}
               >
                 {HEALTH_PERIOD_OPTIONS.map((months) => <option key={months} value={months}>{months} months</option>)}
               </select>
-              <span style={{ fontWeight: 400, color: "#7d5a50" }}>
+              <span style={{ fontWeight: 400, color: "#754A2D" }}>
                 {healthBaseline?.lockedAt ? formatPeriod(analysisPeriod) : "Begins after baseline is locked"}
               </span>
             </label>
           </div>
-          <p style={{ margin: "8px 0 0", color: "#7d5a50", fontSize: "11px" }}>
+          <p style={{ margin: "8px 0 0", color: "#754A2D", fontSize: "11px" }}>
             Only complete months are included. Dated strategy and profile records must fall within the selected period.
           </p>
           {!isInvestorView && (
             <div style={{ marginTop: "14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
               <div>
-                <strong style={{ color: "#5d4037", fontSize: "13px" }}>
+                <strong style={{ color: "#372C27", fontSize: "13px" }}>
                   {healthBaseline?.lockedAt ? "Baseline locked" : "Baseline not locked"}
                 </strong>
-                <div style={{ color: "#7d5a50", fontSize: "12px", marginTop: "3px" }}>
+                <div style={{ color: "#754A2D", fontSize: "12px", marginTop: "3px" }}>
                   {healthBaseline?.lockedAt
                     ? `Current period starts after the baseline window (${baselinePeriodLabel}).`
                     : `Financial history: ${baselineFinancialCoverage}/${baselineMonths} months. Choose 6 or 3 months if you have less history.`}
@@ -1689,7 +1689,7 @@ function OverallCompanyHealth() {
                 disabled={lockingBaseline || Boolean(healthBaseline?.lockedAt) || !canLockBaseline}
                 style={{
                   padding: "9px 16px", borderRadius: "6px", border: 0,
-                  background: healthBaseline?.lockedAt ? "#d1fae5" : "#5d4037",
+                  background: healthBaseline?.lockedAt ? "#E6F3EC" : "#372C27",
                   color: healthBaseline?.lockedAt ? "#166534" : "#fff",
                   fontWeight: "700", fontSize: "13px",
                   cursor: healthBaseline?.lockedAt ? "default" : "pointer",
@@ -1708,7 +1708,7 @@ function OverallCompanyHealth() {
 
         {/* ---- AI Executive Summary Banner ---- */}
         <div style={{
-          backgroundColor: "#5d4037", margin: "0 20px 20px",
+          backgroundColor: "#372C27", margin: "0 20px 20px",
           padding: "16px 24px", borderRadius: "8px", color: "#fdfcfb",
           display: "flex", alignItems: "flex-start",
           justifyContent: "space-between", flexWrap: "wrap", gap: "15px",
@@ -1743,7 +1743,7 @@ function OverallCompanyHealth() {
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "8px", flexShrink: 0 }}>
             {overallScore !== undefined && (
               <div style={{
-                backgroundColor: overallScore >= 75 ? "#d1fae5" : overallScore >= 50 ? "#fef3c7" : "#fee2e2",
+                backgroundColor: overallScore >= 75 ? "#E6F3EC" : overallScore >= 50 ? "#FFF1DC" : "#fee2e2",
                 color: overallScore >= 75 ? "#065f46" : overallScore >= 50 ? "#92400e" : "#991b1b",
                 padding: "6px 14px", borderRadius: "20px",
                 fontSize: "13px", fontWeight: "700",
@@ -1794,7 +1794,7 @@ function OverallCompanyHealth() {
           <div style={{
             minWidth: "930px", display: "grid",
             gridTemplateColumns: "minmax(190px,1.2fr) minmax(140px,.8fr) minmax(140px,.8fr) minmax(100px,.65fr) minmax(360px,2fr)",
-            backgroundColor: "#5d4037", color: "#fdfcfb",
+            backgroundColor: "#372C27", color: "#fdfcfb",
             fontWeight: "600", fontSize: "13px", textTransform: "uppercase", letterSpacing: "0.5px",
           }}>
             {["Category", "Baseline Status", "Current Health Status", "Risk Level", "Actions"].map((label) => (
@@ -1821,7 +1821,7 @@ function OverallCompanyHealth() {
                 <div style={{ display: "grid", gridTemplateColumns: "minmax(190px,1.2fr) minmax(140px,.8fr) minmax(140px,.8fr) minmax(100px,.65fr) minmax(360px,2fr)" }}>
                   <div style={{
                     padding: "18px", borderRight: "1px solid #e8ddd4",
-                    fontWeight: "700", color: "#5d4037", fontSize: "14px",
+                    fontWeight: "700", color: "#372C27", fontSize: "14px",
                     display: "flex", flexDirection: "column", justifyContent: "center", gap: "6px",
                   }}>
                     {row.category}
@@ -1837,7 +1837,7 @@ function OverallCompanyHealth() {
                     <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                       <div style={statusDotStyle(baselineStatus)} />
                       <div>
-                        <strong style={{ color: "#4a352f", fontSize: "13px", textTransform: "capitalize" }}>
+                        <strong style={{ color: "#372C27", fontSize: "13px", textTransform: "capitalize" }}>
                           {baselineStatus || (healthBaseline?.lockedAt ? "Not assessed" : "—")}
                         </strong>
                         <div style={{ fontSize: "11px", color: "#8a7a74" }}>
@@ -1854,7 +1854,7 @@ function OverallCompanyHealth() {
                     <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                       <div style={statusDotStyle(healthBaseline?.lockedAt ? displayStatus : null)} />
                       <div>
-                        <strong style={{ color: "#4a352f", fontSize: "13px", textTransform: "capitalize" }}>
+                        <strong style={{ color: "#372C27", fontSize: "13px", textTransform: "capitalize" }}>
                           {healthBaseline?.lockedAt ? (displayStatus || "Pending") : "Locked until baseline"}
                         </strong>
                         <div style={{ fontSize: "11px", color: "#8a7a74" }}>
@@ -1895,8 +1895,8 @@ function OverallCompanyHealth() {
                         style={{
                           position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center",
                           width: "36px", height: "36px", border: "1px solid #d8c8b9", borderRadius: "6px",
-                          padding: "7px", background: mode === "analysis" ? "#7d5a50" : "#fff",
-                          color: mode === "analysis" ? "#fff" : "#5d4037",
+                          padding: "7px", background: mode === "analysis" ? "#754A2D" : "#fff",
+                          color: mode === "analysis" ? "#fff" : "#372C27",
                           cursor: "pointer",
                         }}
                       >
@@ -1940,7 +1940,7 @@ function OverallCompanyHealth() {
                 aria-labelledby="health-detail-title"
                 style={{ width: "min(900px, 100%)", maxHeight: "90vh", overflowY: "auto", background: "#fdfcfb", borderRadius: "12px", boxShadow: "0 18px 60px rgba(0,0,0,.25)" }}
               >
-                <header style={{ position: "sticky", top: 0, zIndex: 1, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", padding: "18px 22px", background: "#5d4037", color: "#fff", borderRadius: "12px 12px 0 0" }}>
+                <header style={{ position: "sticky", top: 0, zIndex: 1, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", padding: "18px 22px", background: "#372C27", color: "#fff", borderRadius: "12px 12px 0 0" }}>
                   <div>
                     <h2 id="health-detail-title" style={{ margin: 0, fontSize: "19px" }}>{row.category} · {titleByMode[detailModal.mode]}</h2>
                     <p style={{ margin: "5px 0 0", color: "#e8ddd4", fontSize: "12px" }}>{companyContext.companyName || viewingSMEName || "Company"}</p>
@@ -1954,23 +1954,23 @@ function OverallCompanyHealth() {
                       <SectionBreakdown metrics={row.metrics} live={live} aiSections={ai?.sections || {}} />
                       {row.key === "strategy" && (
                         <div style={{ marginTop: "18px", paddingTop: "16px", borderTop: "1px solid #e8ddd4" }}>
-                          <h3 style={{ margin: "0 0 10px", color: "#5d4037", fontSize: "15px" }}>Detailed strategy & execution plan</h3>
+                          <h3 style={{ margin: "0 0 10px", color: "#372C27", fontSize: "15px" }}>Detailed strategy & execution plan</h3>
                           {Array.isArray(aiResults?.strategyExecutionPlan) && aiResults.strategyExecutionPlan.length > 0 ? (
                             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "12px" }}>
                               {aiResults.strategyExecutionPlan.map((item, index) => (
                                 <article key={`${item.objective}-${index}`} style={{ padding: "15px", background: "#f7f3f0", border: "1px solid #e8ddd4", borderRadius: "8px" }}>
-                                  <strong style={{ color: "#4a352f" }}>{item.objective}</strong>
-                                  <ol style={{ paddingLeft: "20px", margin: "12px 0", color: "#4a352f", fontSize: "12px", lineHeight: 1.6 }}>
+                                  <strong style={{ color: "#372C27" }}>{item.objective}</strong>
+                                  <ol style={{ paddingLeft: "20px", margin: "12px 0", color: "#372C27", fontSize: "12px", lineHeight: 1.6 }}>
                                     {(item.actions || []).map((action, actionIndex) => <li key={actionIndex}>{action}</li>)}
                                   </ol>
-                                  <p style={{ margin: "5px 0", color: "#5d4037", fontSize: "12px" }}><strong>Owner:</strong> {item.owner}</p>
-                                  <p style={{ margin: "5px 0", color: "#5d4037", fontSize: "12px" }}><strong>Due:</strong> {item.dueDate}</p>
-                                  <p style={{ margin: "5px 0 0", color: "#5d4037", fontSize: "12px" }}><strong>Success measure:</strong> {item.successMeasure}</p>
+                                  <p style={{ margin: "5px 0", color: "#372C27", fontSize: "12px" }}><strong>Owner:</strong> {item.owner}</p>
+                                  <p style={{ margin: "5px 0", color: "#372C27", fontSize: "12px" }}><strong>Due:</strong> {item.dueDate}</p>
+                                  <p style={{ margin: "5px 0 0", color: "#372C27", fontSize: "12px" }}><strong>Success measure:</strong> {item.successMeasure}</p>
                                 </article>
                               ))}
                             </div>
                           ) : (
-                            <p style={{ color: "#7d5a50", fontSize: "13px" }}>No strategy and execution plan is available yet.</p>
+                            <p style={{ color: "#754A2D", fontSize: "13px" }}>No strategy and execution plan is available yet.</p>
                           )}
                         </div>
                       )}
@@ -1980,60 +1980,60 @@ function OverallCompanyHealth() {
                   {detailModal.mode === "strategyPlan" && (
                     Array.isArray(aiResults?.strategyExecutionPlan) && aiResults.strategyExecutionPlan.length > 0 ? (
                       <div>
-                        <p style={{ marginTop: 0, color: "#7d5a50", fontSize: "13px", lineHeight: 1.5 }}>
+                        <p style={{ marginTop: 0, color: "#754A2D", fontSize: "13px", lineHeight: 1.5 }}>
                           Evidence-based actions aligned to {companyContext.companyName || "the company"}’s stated mission and recorded milestones.
                         </p>
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "12px" }}>
                           {aiResults.strategyExecutionPlan.map((item, index) => (
                             <article key={`${item.objective}-${index}`} style={{ padding: "15px", background: "#f7f3f0", border: "1px solid #e8ddd4", borderRadius: "8px" }}>
                               <div style={{ display: "flex", justifyContent: "space-between", gap: "8px", alignItems: "center" }}>
-                                <strong style={{ color: "#4a352f" }}>{item.objective}</strong>
-                                <span style={{ padding: "3px 8px", borderRadius: "10px", background: item.priority === "high" ? "#fee2e2" : item.priority === "medium" ? "#fef3c7" : "#d1fae5", color: "#5d4037", fontSize: "10px", fontWeight: 700, textTransform: "uppercase" }}>{item.priority}</span>
+                                <strong style={{ color: "#372C27" }}>{item.objective}</strong>
+                                <span style={{ padding: "3px 8px", borderRadius: "10px", background: item.priority === "high" ? "#fee2e2" : item.priority === "medium" ? "#FFF1DC" : "#E6F3EC", color: "#372C27", fontSize: "10px", fontWeight: 700, textTransform: "uppercase" }}>{item.priority}</span>
                               </div>
-                              <ol style={{ paddingLeft: "20px", margin: "12px 0", color: "#4a352f", fontSize: "12px", lineHeight: 1.6 }}>
+                              <ol style={{ paddingLeft: "20px", margin: "12px 0", color: "#372C27", fontSize: "12px", lineHeight: 1.6 }}>
                                 {item.actions.map((action, actionIndex) => <li key={actionIndex}>{action}</li>)}
                               </ol>
-                              <p style={{ margin: "5px 0", color: "#5d4037", fontSize: "12px" }}><strong>Owner:</strong> {item.owner}</p>
-                              <p style={{ margin: "5px 0", color: "#5d4037", fontSize: "12px" }}><strong>Due:</strong> {item.dueDate}</p>
-                              <p style={{ margin: "5px 0 0", color: "#5d4037", fontSize: "12px" }}><strong>Success measure:</strong> {item.successMeasure}</p>
+                              <p style={{ margin: "5px 0", color: "#372C27", fontSize: "12px" }}><strong>Owner:</strong> {item.owner}</p>
+                              <p style={{ margin: "5px 0", color: "#372C27", fontSize: "12px" }}><strong>Due:</strong> {item.dueDate}</p>
+                              <p style={{ margin: "5px 0 0", color: "#372C27", fontSize: "12px" }}><strong>Success measure:</strong> {item.successMeasure}</p>
                             </article>
                           ))}
                         </div>
                       </div>
                     ) : (
-                      <p style={{ color: "#7d5a50" }}>No strategy and execution plan is available yet. Generate or regenerate the health report to create one.</p>
+                      <p style={{ color: "#754A2D" }}>No strategy and execution plan is available yet. Generate or regenerate the health report to create one.</p>
                     )
                   )}
 
                   {detailModal.mode === "analysis" && (
                     <div>
                       {categoryLoading[row.key] || globalLoading ? (
-                        <p style={{ color: "#7d5a50" }}>AI analysis is being generated…</p>
+                        <p style={{ color: "#754A2D" }}>AI analysis is being generated…</p>
                       ) : ai ? (
                         <>
-                          <p style={{ color: "#4a352f", fontSize: "14px", lineHeight: 1.7 }}>{ai.summary}</p>
+                          <p style={{ color: "#372C27", fontSize: "14px", lineHeight: 1.7 }}>{ai.summary}</p>
                           <h3 style={{ color: "#2e7d32", fontSize: "14px" }}>What is working</h3>
                           {ai.keyInsights?.filter((insight) => insight.type === "positive").map((insight, index) => <p key={index} style={{ color: "#276749", fontSize: "13px" }}>✓ {insight.message}</p>)}
                           <h3 style={{ color: "#9a3412", fontSize: "14px" }}>Risks, gaps and improvement areas</h3>
                           {ai.keyInsights?.filter((insight) => insight.type !== "positive").map((insight, index) => <p key={index} style={{ color: insight.type === "critical" ? "#b91c1c" : "#92400e", fontSize: "13px" }}>{insight.type === "critical" ? "!" : "•"} {insight.message}</p>)}
-                          {!ai.keyInsights?.length && <p style={{ color: "#7d5a50", fontSize: "13px" }}>No separate strengths or risks were returned for this category.</p>}
-                          <div style={{ padding: "12px", marginTop: "14px", background: "#fef3c7", borderRadius: "6px", color: "#78350f", fontSize: "13px" }}><strong>Recommended next step: </strong>{ai.topRecommendation}</div>
+                          {!ai.keyInsights?.length && <p style={{ color: "#754A2D", fontSize: "13px" }}>No separate strengths or risks were returned for this category.</p>}
+                          <div style={{ padding: "12px", marginTop: "14px", background: "#FFF1DC", borderRadius: "6px", color: "#78350f", fontSize: "13px" }}><strong>Recommended next step: </strong>{ai.topRecommendation}</div>
                         </>
                       ) : (
-                        <p style={{ color: "#7d5a50" }}>No AI narrative is available yet. Generate or regenerate the health report to add an evidence-based explanation.</p>
+                        <p style={{ color: "#754A2D" }}>No AI narrative is available yet. Generate or regenerate the health report to add an evidence-based explanation.</p>
                       )}
                     </div>
                   )}
 
                   {detailModal.mode === "more" && (
                     <div>
-                      <p style={{ marginTop: 0, color: "#4a352f", lineHeight: 1.6 }}>
+                      <p style={{ marginTop: 0, color: "#372C27", lineHeight: 1.6 }}>
                         {live?.facts?.scoringMethod || "Scores are computed from the connected business records shown below. Missing data is not treated as a positive result."}
                       </p>
-                      <h3 style={{ color: "#5d4037", fontSize: "14px" }}>Evidence and source data</h3>
+                      <h3 style={{ color: "#372C27", fontSize: "14px" }}>Evidence and source data</h3>
                       {live?.facts ? (
-                        <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "14px", background: "#f7f3f0", borderRadius: "6px", color: "#4a352f", fontSize: "12px", lineHeight: 1.6 }}>{JSON.stringify(live.facts, null, 2)}</pre>
-                      ) : <p style={{ color: "#7d5a50" }}>No live source records are connected for this category.</p>}
+                        <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "14px", background: "#f7f3f0", borderRadius: "6px", color: "#372C27", fontSize: "12px", lineHeight: 1.6 }}>{JSON.stringify(live.facts, null, 2)}</pre>
+                      ) : <p style={{ color: "#754A2D" }}>No live source records are connected for this category.</p>}
                       {live?.gaps?.length > 0 && (
                         <>
                           <h3 style={{ color: "#9a3412", fontSize: "14px" }}>Data gaps / negatives to address</h3>
@@ -2045,17 +2045,17 @@ function OverallCompanyHealth() {
 
                   {detailModal.mode === "notes" && (
                     <div>
-                      <p style={{ marginTop: 0, color: "#7d5a50", fontSize: "13px" }}>Record follow-up context, decisions, or comments for this health area.</p>
+                      <p style={{ marginTop: 0, color: "#754A2D", fontSize: "13px" }}>Record follow-up context, decisions, or comments for this health area.</p>
                       <textarea
                         value={noteDraft}
                         onChange={(event) => setNoteDraft(event.target.value)}
                         readOnly={isInvestorView}
                         rows={8}
                         placeholder={isInvestorView ? "Notes are read-only in this view." : "Add a note or comment…"}
-                        style={{ width: "100%", boxSizing: "border-box", padding: "12px", border: "1px solid #d8c8b9", borderRadius: "6px", resize: "vertical", color: "#4a352f", background: isInvestorView ? "#f3efeb" : "#fff" }}
+                        style={{ width: "100%", boxSizing: "border-box", padding: "12px", border: "1px solid #d8c8b9", borderRadius: "6px", resize: "vertical", color: "#372C27", background: isInvestorView ? "#f3efeb" : "#fff" }}
                       />
                       {!isInvestorView && (
-                        <button type="button" onClick={saveHealthNote} disabled={savingNote} style={{ marginTop: "10px", padding: "9px 14px", background: "#7d5a50", color: "#fff", border: 0, borderRadius: "6px", fontWeight: 700, cursor: savingNote ? "wait" : "pointer" }}>
+                        <button type="button" onClick={saveHealthNote} disabled={savingNote} style={{ marginTop: "10px", padding: "9px 14px", background: "#754A2D", color: "#fff", border: 0, borderRadius: "6px", fontWeight: 700, cursor: savingNote ? "wait" : "pointer" }}>
                           {savingNote ? "Saving…" : "Save note"}
                         </button>
                       )}
@@ -2077,7 +2077,7 @@ function OverallCompanyHealth() {
             onClick={() => generateAnalysis(true)}
             disabled={globalLoading}
             style={{
-              padding: "12px 24px", backgroundColor: globalLoading ? "#a58a82" : "#7d5a50",
+              padding: "12px 24px", backgroundColor: globalLoading ? "#a58a82" : "#754A2D",
               color: "#fdfcfb", fontWeight: "600", fontSize: "14px",
               borderRadius: "6px", border: "none",
               cursor: globalLoading ? "wait" : "pointer",
@@ -2093,7 +2093,7 @@ function OverallCompanyHealth() {
 
           <button
             style={{
-              padding: "12px 24px", backgroundColor: "#e8ddd4", color: "#5d4037",
+              padding: "12px 24px", backgroundColor: "#e8ddd4", color: "#372C27",
               fontWeight: "600", fontSize: "14px", borderRadius: "6px",
               border: "1px solid #d4c4b0", cursor: "pointer",
               display: "flex", alignItems: "center", gap: "8px",
@@ -2113,19 +2113,19 @@ function OverallCompanyHealth() {
           marginTop: "30px", padding: "20px", backgroundColor: "#fdfcfb",
           borderRadius: "8px", border: "1px solid #e8ddd4", margin: "30px 20px 0",
         }}>
-          <h3 style={{ fontSize: "16px", fontWeight: "600", color: "#5d4037", marginTop: 0, marginBottom: "15px" }}>
+          <h3 style={{ fontSize: "16px", fontWeight: "600", color: "#372C27", marginTop: 0, marginBottom: "15px" }}>
             Status Legend
           </h3>
           <div style={{ display: "flex", gap: "20px", flexWrap: "wrap" }}>
             {[
               { color: "#16a34a", label: "Healthy — score 75+, good performance, minimal risk" },
-              { color: "#f59e0b", label: "Watch — score 50–74, requires monitoring, some risk" },
+              { color: "#B86E00", label: "Watch — score 50–74, requires monitoring, some risk" },
               { color: "#dc2626", label: "Risk — score below 50, immediate attention required" },
               { color: "#94a3b8", label: "Pending — not connected to live data yet" },
             ].map(({ color, label }) => (
               <div key={color} style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <div style={{ width: "16px", height: "16px", borderRadius: "50%", backgroundColor: color }} />
-                <span style={{ fontSize: "13px", color: "#4a352f" }}>{label}</span>
+                <span style={{ fontSize: "13px", color: "#372C27" }}>{label}</span>
               </div>
             ))}
           </div>

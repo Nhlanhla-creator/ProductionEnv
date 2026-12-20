@@ -80,7 +80,7 @@ const ApplicationSummary = ({ data: propData, onEdit, applicationId, onBack }) =
     <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", minHeight:"400px", background:"linear-gradient(135deg,#F6F5F2,#F2F0E6,#F2F0E6)", padding:40, textAlign:"center" }}>
       <FileText size={48} style={{ color:"#BCAE9C", marginBottom:16 }} />
       <h3 style={{ color:"#372C27", marginBottom:8 }}>No Application Data</h3>
-      <p style={{ color:"#6b7280", marginBottom:20 }}>Unable to load application details.</p>
+      <p style={{ color:"#6B6B6B", marginBottom:20 }}>Unable to load application details.</p>
       {onBack && <button onClick={onBack} style={{ padding:"10px 20px", background:"#9E6E3C", color:"white", border:"none", borderRadius:8, cursor:"pointer" }}>Go Back</button>}
     </div>
   )

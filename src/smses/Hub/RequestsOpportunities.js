@@ -55,7 +55,7 @@ function TabbedPage({ title, intro, tabs, hero, activity }) {
         <div style={{ margin: "0 0 16px", fontFamily: "'Inter', system-ui, sans-serif" }}><VisStyle /><PageHero title={title} line={intro} kind={hero} /></div>
       ) : (
         <div style={{ margin: "0 0 12px" }}>
-          <h1 style={{ fontSize: 24, fontWeight: 800, color: "#3E2723", margin: 0 }}>{title}</h1>
+          <h1 style={{ fontSize: 24, fontWeight: 800, color: "#1C1C1C", margin: 0 }}>{title}</h1>
           {intro && <p style={{ fontSize: 14, color: "#616161", margin: "4px 0 0" }}>{intro}</p>}
         </div>
       )}

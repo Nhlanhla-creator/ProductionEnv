@@ -12,19 +12,19 @@ export default function AnalysisProgressOverlay({ progress, isComplete }) {
       icon: <Brain size={32} />,
       title: "Getting Things Ready",
       subtitle: `Analyzing your application against ${fundersCount || ""} potential funders`,
-      color: "#a67c52",
+      color: "#9E6E3C",
     },
     searching: {
       icon: <Search size={32} />,
       title: "Searching For Matches",
       subtitle: "Scanning funder profiles to find best matches",
-      color: "#7d5a50",
+      color: "#754A2D",
     },
     wrappingUp: {
       icon: <Clock size={32} />,
       title: "Almost There",
       subtitle: "Finalizing match results",
-      color: "#4a352f",
+      color: "#372C27",
     },
   }
 
@@ -45,7 +45,7 @@ export default function AnalysisProgressOverlay({ progress, isComplete }) {
     >
       <div
         style={{
-          background: "linear-gradient(135deg, #faf7f2 0%, #f5f0e1 100%)",
+          background: "linear-gradient(135deg, #F6F5F2 0%, #F2F0E6 100%)",
           borderRadius: "20px",
           padding: "40px",
           maxWidth: "420px",
@@ -74,7 +74,7 @@ export default function AnalysisProgressOverlay({ progress, isComplete }) {
 
         <div
           style={{
-            color: "#4a352f",
+            color: "#372C27",
             fontSize: "22px",
             fontWeight: "700",
             margin: "0 0 8px 0",
@@ -85,7 +85,7 @@ export default function AnalysisProgressOverlay({ progress, isComplete }) {
 
         <p
           style={{
-            color: "#7d5a50",
+            color: "#754A2D",
             fontSize: "14px",
             margin: "0 0 24px 0",
             lineHeight: "1.5",

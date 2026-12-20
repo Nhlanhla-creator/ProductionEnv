@@ -37,7 +37,7 @@ const T = {
   ink: "#2d201c", body: "#3b2b26", muted: "#6b5b55", faint: "#8a7a74",
   line: "#ded8d4", lineSoft: "#e9e3df", lineStrong: "#b0a29b",
   bg: "#ffffff", panel: "#faf8f7", raised: "#f2eeec",
-  accent: "#4a352f", accentSoft: "#6b4f47", accentTint: "#f4efec",
+  accent: "#372C27", accentSoft: "#6b4f47", accentTint: "#f4efec",
   header: "#33231e",
   green: "#166534", greenBg: "#f0fdf4",
   amber: "#92400e", amberBg: "#fffbeb",
@@ -196,7 +196,7 @@ const CHART_VERSION = 4;
 const DEFAULT_CHART = {
   v: CHART_VERSION,
   actualType: "bar", budgetType: "line", varianceType: "scatter",
-  actualColor: "#1e40af", budgetColor: "#4a352f", axisMode: "both",
+  actualColor: "#1e40af", budgetColor: "#372C27", axisMode: "both",
 };
 
 const mkKpi = (o) => ({
@@ -1000,7 +1000,7 @@ const ESGReportGenerator = ({ structure, fy, period, onClose, userId, userName }
     /* Split table — native-frequency with running totals */
     const splitTable = (kpi) => {
       if (!kpi.splitRows || !kpi.splitRows.length) return "";
-      let html = `<h4 style="color:#4a352f; font-size:10pt; margin:10px 0 4px;">${kpi.name} — ${kpi.splitTitle}</h4>`;
+      let html = `<h4 style="color:#372C27; font-size:10pt; margin:10px 0 4px;">${kpi.name} — ${kpi.splitTitle}</h4>`;
       html += `<table style="width:100%; border-collapse:collapse; font-size:9pt; margin:4px 0 10px;">
         <thead><tr style="background:#e9e3df; color:#2d201c;">
           <th style="padding:4px 8px; border:1px solid #ddd; text-align:left;">Period</th>
@@ -1045,12 +1045,12 @@ const ESGReportGenerator = ({ structure, fy, period, onClose, userId, userName }
 
     let categoriesHtml = "";
     data.categories.forEach(cat => {
-      categoriesHtml += `<h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">${cat.name}</h2>`;
+      categoriesHtml += `<h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">${cat.name}</h2>`;
       
       cat.subCategories.forEach(sub => {
         if (sub.kpis.length) {
           categoriesHtml += `
-            <h3 style="color:#4a352f; font-size:12pt; margin:12px 0 6px;">${sub.name}</h3>
+            <h3 style="color:#372C27; font-size:12pt; margin:12px 0 6px;">${sub.name}</h3>
             ${kpiRows(sub.kpis)}
             ${includeBreakdown ? breakdownRows(sub.kpis) : ""}
           `;
@@ -1061,7 +1061,7 @@ const ESGReportGenerator = ({ structure, fy, period, onClose, userId, userName }
     let analysisHtml = "";
     if (includeAnalysis) {
       analysisHtml = `
-        <h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Analysis & Observations</h2>
+        <h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Analysis & Observations</h2>
         <div style="font-size:10pt; line-height:1.6;">`;
       
       data.categories.forEach(cat => {
@@ -1114,7 +1114,7 @@ const ESGReportGenerator = ({ structure, fy, period, onClose, userId, userName }
           </tr>`;
       });
       actionsHtml = `
-        <h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Actions</h2>
+        <h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Actions</h2>
         <p style="font-size:10pt; color:#6b5b55;">${data.actions.length} actions related to ESG Impact</p>
         <table style="width:100%; border-collapse:collapse; font-size:9pt; margin:8px 0;">
           <thead><tr style="background:#33231e; color:#fff;">
@@ -1455,7 +1455,7 @@ const CHART_TYPES = [
   { value: "bar", label: "Column Chart" }, { value: "line", label: "Line Chart" },
   { value: "area", label: "Area Chart" }, { value: "scatter", label: "Scatter Chart" },
 ];
-const SWATCHES = ["#1e40af", "#4a352f", "#166534", "#991b1b", "#92400e", "#6d28d9", "#0e7490", "#be185d"];
+const SWATCHES = ["#1e40af", "#372C27", "#166534", "#991b1b", "#92400e", "#6d28d9", "#0e7490", "#be185d"];
 
 /* Pick the correct x-axis / chart base type for the given series types */
 const baseChartType = (types) => {
@@ -2597,7 +2597,7 @@ const AddDataWizard = ({ structure, fy, activeCategoryId, prefs, onSavePrefs, on
           <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
             <span style={{
               fontSize: "11px", color: T.muted, background: T.amberBg,
-              border: "1px solid #fde68a", padding: "3px 8px", borderRadius: "6px", fontWeight: 600,
+              border: "1px solid #F5D7A8", padding: "3px 8px", borderRadius: "6px", fontWeight: 600,
             }}>
               Test / Demo Env
             </span>
@@ -3396,7 +3396,7 @@ const T = {
   ink: "#2d201c", body: "#3b2b26", muted: "#6b5b55", faint: "#8a7a74",
   line: "#ded8d4", lineSoft: "#e9e3df", lineStrong: "#b0a29b",
   bg: "#ffffff", panel: "#faf8f7", raised: "#f2eeec",
-  accent: "#4a352f", accentSoft: "#6b4f47", accentTint: "#f4efec",
+  accent: "#372C27", accentSoft: "#6b4f47", accentTint: "#f4efec",
   header: "#33231e",
   green: "#166534", greenBg: "#f0fdf4",
   amber: "#92400e", amberBg: "#fffbeb",
@@ -4017,8 +4017,8 @@ const SocialTab = ({
           <h3 style={{ color: T.accent, marginTop: 0, marginBottom: "25px", fontSize: "18px", fontWeight: "600", borderBottom: `2px solid ${T.line}`, paddingBottom: "10px" }}>Workforce Demographics</h3>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "20px" }}>
             <ESGChartCard title="Locality" chartType="doughnut" data={{ labels: ["Local", "Non-Local"], datasets: [{ data: [workforceData.locality, workforceData.locality === null ? null : 100 - workforceData.locality], backgroundColor: [T.accent, T.line], borderColor: "#ffffff", borderWidth: 3 }] }} options={getPieChartOptions("Locality")} kpiKey="locality" unit="%" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="workforce-demographics" kpiValue={workforceData.locality} contextData={{ benchmark: 50, timeRange: "Current Period" }} />
-            <ESGChartCard title="Gender" chartType="doughnut" data={{ labels: ["Female", "Male"], datasets: [{ data: [workforceData.gender, workforceData.gender === null ? null : 100 - workforceData.gender], backgroundColor: ["#8d6e63", T.accent], borderColor: "#ffffff", borderWidth: 3 }] }} options={getPieChartOptions("Gender")} kpiKey="gender" unit="%" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="workforce-demographics" kpiValue={workforceData.gender} contextData={{ benchmark: 35, timeRange: "Current Period" }} />
-            <ESGChartCard title="EAP (Disabled)" chartType="doughnut" data={{ labels: ["EAP", "Non-EAP"], datasets: [{ data: [workforceData.eap, workforceData.eap === null ? null : 100 - workforceData.eap], backgroundColor: ["#3e2723", "#8d6e63"], borderColor: "#ffffff", borderWidth: 3 }] }} options={getPieChartOptions("EAP")} kpiKey="eap" unit="%" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="workforce-demographics" kpiValue={workforceData.eap} contextData={{ benchmark: 5, timeRange: "Current Period" }} />
+            <ESGChartCard title="Gender" chartType="doughnut" data={{ labels: ["Female", "Male"], datasets: [{ data: [workforceData.gender, workforceData.gender === null ? null : 100 - workforceData.gender], backgroundColor: ["#754A2D", T.accent], borderColor: "#ffffff", borderWidth: 3 }] }} options={getPieChartOptions("Gender")} kpiKey="gender" unit="%" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="workforce-demographics" kpiValue={workforceData.gender} contextData={{ benchmark: 35, timeRange: "Current Period" }} />
+            <ESGChartCard title="EAP (Disabled)" chartType="doughnut" data={{ labels: ["EAP", "Non-EAP"], datasets: [{ data: [workforceData.eap, workforceData.eap === null ? null : 100 - workforceData.eap], backgroundColor: ["#1C1C1C", "#754A2D"], borderColor: "#ffffff", borderWidth: 3 }] }} options={getPieChartOptions("EAP")} kpiKey="eap" unit="%" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="workforce-demographics" kpiValue={workforceData.eap} contextData={{ benchmark: 5, timeRange: "Current Period" }} />
             <ESGChartCard title="Female Leadership" chartType="doughnut" data={{ labels: ["Female Leaders", "Other"], datasets: [{ data: [workforceData.femaleLeadership, workforceData.femaleLeadership === null ? null : 100 - workforceData.femaleLeadership], backgroundColor: ["#795548", T.line], borderColor: "#ffffff", borderWidth: 3 }] }} options={getPieChartOptions("Female Leadership")} kpiKey="femaleLeadership" unit="%" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="workforce-demographics" kpiValue={workforceData.femaleLeadership} contextData={{ benchmark: 25, timeRange: "Current Period" }} />
             <ESGChartCard title="Youth Leadership" chartType="doughnut" data={{ labels: ["Youth Leaders", "Other"], datasets: [{ data: [workforceData.youthLeadership, workforceData.youthLeadership === null ? null : 100 - workforceData.youthLeadership], backgroundColor: ["#6d4c41", T.line], borderColor: "#ffffff", borderWidth: 3 }] }} options={getPieChartOptions("Youth Leadership")} kpiKey="youthLeadership" unit="%" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="workforce-demographics" kpiValue={workforceData.youthLeadership} contextData={{ benchmark: 20, timeRange: "Current Period" }} />
           </div>
@@ -4049,8 +4049,8 @@ const SocialTab = ({
           <h3 style={{ color: T.accent, marginTop: 0, marginBottom: "25px", fontSize: "18px", fontWeight: "600", borderBottom: `2px solid ${T.line}`, paddingBottom: "10px" }}>Ownership & Inclusion</h3>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "20px" }}>
             <ESGChartCard title="HDI Ownership" chartType="doughnut" data={{ labels: ["HDI-Owned", "Non-HDI"], datasets: [{ data: [ownershipData.hdiOwnership, ownershipData.hdiOwnership === null ? null : 100 - ownershipData.hdiOwnership], backgroundColor: [T.accent, T.line], borderColor: "#ffffff", borderWidth: 3 }] }} options={getPieChartOptions("HDI Ownership")} kpiKey="hdiOwnership" unit="%" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="ownership-inclusion" kpiValue={ownershipData.hdiOwnership} contextData={{ benchmark: 51, timeRange: "Current Period" }} />
-            <ESGChartCard title="Shareholder Gender" chartType="pie" data={{ labels: ["Male", "Female"], datasets: [{ data: [ownershipData.shareholderGenderMale, ownershipData.shareholderGenderFemale], backgroundColor: ["#3e2723", "#8d6e63"], borderColor: "#ffffff", borderWidth: 3 }] }} options={getPieChartOptions("Shareholder Gender")} kpiKey="shareholderGender" unit="%" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="ownership-inclusion" kpiValue={ownershipData.shareholderGenderFemale} contextData={{ benchmark: 50, timeRange: "Current Period" }} />
-            <ESGChartCard title="Shareholder Race" chartType="pie" data={{ labels: ["Black", "Not specified"], datasets: [{ data: [ownershipData.shareholderRaceBlack, ...(ownershipData.shareholderRaceBlack === null ? [null] : [Math.max(0, 100 - ownershipData.shareholderRaceBlack)])], backgroundColor: ["#3e2723", T.accent, "#8d6e63", "#a1887f"], borderColor: "#ffffff", borderWidth: 3 }] }} options={getPieChartOptions("Shareholder Race")} kpiKey="shareholderRace" unit="%" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="ownership-inclusion" kpiValue={ownershipData.shareholderRaceBlack} contextData={{ benchmark: 51, timeRange: "Current Period" }} />
+            <ESGChartCard title="Shareholder Gender" chartType="pie" data={{ labels: ["Male", "Female"], datasets: [{ data: [ownershipData.shareholderGenderMale, ownershipData.shareholderGenderFemale], backgroundColor: ["#1C1C1C", "#754A2D"], borderColor: "#ffffff", borderWidth: 3 }] }} options={getPieChartOptions("Shareholder Gender")} kpiKey="shareholderGender" unit="%" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="ownership-inclusion" kpiValue={ownershipData.shareholderGenderFemale} contextData={{ benchmark: 50, timeRange: "Current Period" }} />
+            <ESGChartCard title="Shareholder Race" chartType="pie" data={{ labels: ["Black", "Not specified"], datasets: [{ data: [ownershipData.shareholderRaceBlack, ...(ownershipData.shareholderRaceBlack === null ? [null] : [Math.max(0, 100 - ownershipData.shareholderRaceBlack)])], backgroundColor: ["#1C1C1C", T.accent, "#754A2D", "#a1887f"], borderColor: "#ffffff", borderWidth: 3 }] }} options={getPieChartOptions("Shareholder Race")} kpiKey="shareholderRace" unit="%" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="ownership-inclusion" kpiValue={ownershipData.shareholderRaceBlack} contextData={{ benchmark: 51, timeRange: "Current Period" }} />
             <div style={{ display: "flex", flexDirection: "column", gap: "20px", gridColumn: "span 2" }}>
               <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "20px", alignItems: "center" }}>
                 <div>
@@ -4116,14 +4116,14 @@ const SocialTab = ({
             {activeSpendTab === "csi" && (
               <>
                 <ESGChartCard title={csiData.hasMonthlyCsiData ? "CSI/CSR Spend & % of Revenue (Monthly)" : "CSI/CSR Spend & % of Revenue (Annual)"} chartType="bar" data={{ labels: csiData.hasMonthlyCsiData ? months : ["Annual Total"], datasets: [{ label: "CSI Spend (R millions)", type: 'bar', data: csiData.hasMonthlyCsiData ? csiData.monthlyCsiData.map(v => v / 1000000) : [csiData.csiSpend / 1000000], backgroundColor: T.accent, borderColor: T.accent, borderWidth: 2, yAxisID: 'y-axis-amount' }, { label: "CSI % of Revenue", type: 'line', data: csiData.hasMonthlyCsiData ? months.map(() => csiData.csiPercentage) : [csiData.csiPercentage], backgroundColor: T.muted, borderColor: T.muted, borderWidth: 3, pointBackgroundColor: T.muted, pointBorderColor: "#fff", pointBorderWidth: 2, pointRadius: 5, pointHoverRadius: 7, fill: false, tension: 0.1, yAxisID: 'y-axis-percentage' }] }} options={{ responsive: true, maintainAspectRatio: false, scales: { 'y-axis-amount': { type: 'linear', position: 'left', beginAtZero: true, title: { display: true, text: "Amount (R millions)" }, grid: { drawOnChartArea: false } }, 'y-axis-percentage': { type: 'linear', position: 'right', beginAtZero: true, max: 100, title: { display: true, text: "Percentage (%)" }, grid: { drawOnChartArea: false } } }, plugins: { tooltip: { enabled: true, callbacks: { label: (context) => { if (context.dataset.label === "CSI Spend (R millions)") return `CSI Spend: R ${(context.raw * 1000000).toLocaleString()}`; else return `CSI % of Revenue: ${context.raw.toFixed(2)}%`; } } }, datalabels: { display: false } } }} kpiKey="csiSpend" unit="R" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="community-esd" kpiValue={csiData.csiSpend} contextData={{ benchmark: 1, timeRange: "Current Period" }} />
-                <ESGChartCard title="CSI Spend by Project" chartType="pie" data={{ labels: csiData.csiProjects.map(p => p.name), datasets: [{ data: csiData.csiProjects.map(p => p.value), backgroundColor: ["#3e2723", "#8d6e63", "#a1887f"], borderColor: "#ffffff", borderWidth: 3 }] }} options={getProjectPieOptions()} kpiKey="csiProjectBreakdown" unit="R" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="community-esd" kpiValue={csiData.csiSpend} contextData={{ timeRange: "Current Period" }} />
+                <ESGChartCard title="CSI Spend by Project" chartType="pie" data={{ labels: csiData.csiProjects.map(p => p.name), datasets: [{ data: csiData.csiProjects.map(p => p.value), backgroundColor: ["#1C1C1C", "#754A2D", "#a1887f"], borderColor: "#ffffff", borderWidth: 3 }] }} options={getProjectPieOptions()} kpiKey="csiProjectBreakdown" unit="R" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="community-esd" kpiValue={csiData.csiSpend} contextData={{ timeRange: "Current Period" }} />
               </>
             )}
 
             {activeSpendTab === "hdi" && (
               <>
-                <ESGChartCard title={csiData.hasMonthlyHdiData ? "HDI Spend & % of Revenue (Monthly)" : "HDI Spend & % of Revenue (Annual)"} chartType="bar" data={{ labels: csiData.hasMonthlyHdiData ? months : ["Annual Total"], datasets: [{ label: "HDI Spend (R millions)", type: 'bar', data: csiData.hasMonthlyHdiData ? csiData.monthlyHdiData.map(v => v / 1000000) : [csiData.hdiVendorSpend / 1000000], backgroundColor: "#8d6e63", borderColor: "#8d6e63", borderWidth: 2, yAxisID: 'y-axis-amount' }, { label: "HDI % of Revenue", type: 'line', data: csiData.hasMonthlyHdiData ? months.map(() => csiData.hdiPercentage) : [csiData.hdiPercentage], backgroundColor: T.muted, borderColor: T.muted, borderWidth: 3, pointBackgroundColor: T.muted, pointBorderColor: "#fff", pointBorderWidth: 2, pointRadius: 5, pointHoverRadius: 7, fill: false, tension: 0.1, yAxisID: 'y-axis-percentage' }] }} options={{ responsive: true, maintainAspectRatio: false, scales: { 'y-axis-amount': { type: 'linear', position: 'left', beginAtZero: true, title: { display: true, text: "Amount (R millions)" }, grid: { drawOnChartArea: false } }, 'y-axis-percentage': { type: 'linear', position: 'right', beginAtZero: true, max: 100, title: { display: true, text: "Percentage (%)" }, grid: { drawOnChartArea: false } } }, plugins: { tooltip: { enabled: true, callbacks: { label: (context) => { if (context.dataset.label === "HDI Spend (R millions)") return `HDI Spend: R ${(context.raw * 1000000).toLocaleString()}`; else return `HDI % of Revenue: ${context.raw.toFixed(2)}%`; } } }, datalabels: { display: false } } }} kpiKey="hdiVendorSpend" unit="R" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="community-esd" kpiValue={csiData.hdiVendorSpend} contextData={{ benchmark: 30, timeRange: "Current Period" }} />
-                <ESGChartCard title="HDI Spend by Project" chartType="pie" data={{ labels: csiData.hdiProjects.map(p => p.name), datasets: [{ data: csiData.hdiProjects.map(p => p.value), backgroundColor: ["#4e342e", "#6d4c41", "#8d6e63"], borderColor: "#ffffff", borderWidth: 3 }] }} options={getProjectPieOptions()} kpiKey="hdiProjectBreakdown" unit="R" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="community-esd" kpiValue={csiData.hdiVendorSpend} contextData={{ timeRange: "Current Period" }} />
+                <ESGChartCard title={csiData.hasMonthlyHdiData ? "HDI Spend & % of Revenue (Monthly)" : "HDI Spend & % of Revenue (Annual)"} chartType="bar" data={{ labels: csiData.hasMonthlyHdiData ? months : ["Annual Total"], datasets: [{ label: "HDI Spend (R millions)", type: 'bar', data: csiData.hasMonthlyHdiData ? csiData.monthlyHdiData.map(v => v / 1000000) : [csiData.hdiVendorSpend / 1000000], backgroundColor: "#754A2D", borderColor: "#754A2D", borderWidth: 2, yAxisID: 'y-axis-amount' }, { label: "HDI % of Revenue", type: 'line', data: csiData.hasMonthlyHdiData ? months.map(() => csiData.hdiPercentage) : [csiData.hdiPercentage], backgroundColor: T.muted, borderColor: T.muted, borderWidth: 3, pointBackgroundColor: T.muted, pointBorderColor: "#fff", pointBorderWidth: 2, pointRadius: 5, pointHoverRadius: 7, fill: false, tension: 0.1, yAxisID: 'y-axis-percentage' }] }} options={{ responsive: true, maintainAspectRatio: false, scales: { 'y-axis-amount': { type: 'linear', position: 'left', beginAtZero: true, title: { display: true, text: "Amount (R millions)" }, grid: { drawOnChartArea: false } }, 'y-axis-percentage': { type: 'linear', position: 'right', beginAtZero: true, max: 100, title: { display: true, text: "Percentage (%)" }, grid: { drawOnChartArea: false } } }, plugins: { tooltip: { enabled: true, callbacks: { label: (context) => { if (context.dataset.label === "HDI Spend (R millions)") return `HDI Spend: R ${(context.raw * 1000000).toLocaleString()}`; else return `HDI % of Revenue: ${context.raw.toFixed(2)}%`; } } }, datalabels: { display: false } } }} kpiKey="hdiVendorSpend" unit="R" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="community-esd" kpiValue={csiData.hdiVendorSpend} contextData={{ benchmark: 30, timeRange: "Current Period" }} />
+                <ESGChartCard title="HDI Spend by Project" chartType="pie" data={{ labels: csiData.hdiProjects.map(p => p.name), datasets: [{ data: csiData.hdiProjects.map(p => p.value), backgroundColor: ["#4e342e", "#6d4c41", "#754A2D"], borderColor: "#ffffff", borderWidth: 3 }] }} options={getProjectPieOptions()} kpiKey="hdiProjectBreakdown" unit="R" isInvestorView={isInvestorView} currentUser={currentUser} section="social" subSection="community-esd" kpiValue={csiData.hdiVendorSpend} contextData={{ timeRange: "Current Period" }} />
               </>
             )}
           </div>

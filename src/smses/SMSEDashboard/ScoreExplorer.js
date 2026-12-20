@@ -463,7 +463,7 @@ function ItemRow({ item, fmtPts, onNavigate }) {
 
 const SEVERITY = {
   critical: { fg: "#B71C1C", bg: "#fdecea", br: "#e6b8ac", label: "Critical" },
-  high: { fg: "#EF6C00", bg: "#fff3e0", br: "#f0d0a8", label: "High" },
+  high: { fg: "#EF6C00", bg: "#FFF1DC", br: "#f0d0a8", label: "High" },
   moderate: { fg: "#8a5a00", bg: "#FFF1DC", br: "#e8d0a8", label: "Moderate" },
 };
 
@@ -707,7 +707,7 @@ function ElementRow({ element, fmtPts, onOpen, openPop, setOpenPop }) {
               </span>
             )}
             {!element.excluded && element.reductionNote && (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "10px", color: "#f57c00", background: "#fff3e0", borderRadius: "12px", padding: "2px 8px" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "10px", color: "#f57c00", background: "#FFF1DC", borderRadius: "12px", padding: "2px 8px" }}>
                 <Info size={10} /> reduced weight
               </span>
             )}
@@ -904,7 +904,7 @@ export default function ScoreExplorer({
           }}
         >
           <span style={{ fontSize: "28px", fontWeight: 800, color: T.brandDeep, lineHeight: 1 }}>{score}%</span>
-          <span style={{ color: band.color, fontSize: "11px", fontWeight: 700, marginTop: "4px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+          <span style={{ color: band.color, fontSize: "11px", fontWeight: 700, marginTop: "4px", textAlign: "center", maxWidth: "86%", lineHeight: 1.2, overflowWrap: "anywhere" }}>
             {band.level}
           </span>
         </div>

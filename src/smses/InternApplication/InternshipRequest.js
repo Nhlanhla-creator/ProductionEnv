@@ -220,7 +220,7 @@ const InternshipRequest = ({ data, updateData }) => {
                         style={{
                           width: "18px",
                           height: "18px",
-                          accentColor: "#a67c52"
+                          accentColor: "#9E6E3C"
                         }}
                       />
                       {option}

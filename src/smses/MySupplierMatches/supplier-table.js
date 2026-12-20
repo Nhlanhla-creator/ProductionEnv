@@ -242,7 +242,7 @@ export const normalizeSupplierStatus = (s) => LEGACY_STATUS_ALIASES[s] || s || "
 const STATUS_TYPES = {
   "New Match": { color: "#F2F0E6", textColor: "#6B6B6B" },
   Viewed: { color: "#F6F5F2", textColor: "#372C27" },
-  Shortlisted: { color: "#FFF3E0", textColor: "#F57C00" },
+  Shortlisted: { color: "#FFF1DC", textColor: "#F57C00" },
   Contacted: { color: "#E8EAF6", textColor: "#3949AB" },
   "Quote Requested": { color: "#EDE7F6", textColor: "#5E35B1" },
   "Quote Received": { color: "#F3E5F5", textColor: "#7B1FA2" },
@@ -1475,7 +1475,7 @@ export function SupplierTable({
           s.complianceStatus === "Fully compliant"
             ? { bg: "#E8F5E8", fg: "#388E3C" }
             : s.complianceStatus === "Partially compliant"
-              ? { bg: "#FFF3E0", fg: "#F57C00" }
+              ? { bg: "#FFF1DC", fg: "#F57C00" }
               : { bg: "#FFEBEE", fg: "#D32F2F" }
         return (
           <td key={key} style={style}>
@@ -1617,10 +1617,10 @@ export function SupplierTable({
           className="rounded-xl mb-6 p-4 shadow-md"
           style={{
             backgroundColor: userRole === "viewer" ? "#FFF1DC" : "#e0f2fe",
-            border: `2px solid ${userRole === "viewer" ? "#f59e0b" : "#0369a1"}`,
+            border: `2px solid ${userRole === "viewer" ? "#B86E00" : "#0369a1"}`,
           }}
         >
-          <h3 className="m-0 font-bold text-base" style={{ color: userRole === "viewer" ? "#f59e0b" : "#0369a1" }}>
+          <h3 className="m-0 font-bold text-base" style={{ color: userRole === "viewer" ? "#B86E00" : "#0369a1" }}>
             Company supplier matches — role: {userRole?.toUpperCase()}
           </h3>
           <p className="m-0 mt-1 text-sm text-[#4a5568]">
@@ -1966,7 +1966,7 @@ export function SupplierTable({
               {activePopup.row.matchBreakdown &&
                 Object.entries(activePopup.row.matchBreakdown).map(([key, c]) => {
                   const value = Math.round(typeof c === "object" ? c.score : c)
-                  const color = value >= 75 ? "#22c55e" : value >= 50 ? "#f59e0b" : "#ef4444"
+                  const color = value >= 75 ? "#22c55e" : value >= 50 ? "#B86E00" : "#ef4444"
                   return (
                     <div key={key} className="p-3 rounded-lg border border-[#F2F0E6] bg-[#F6F5F2] text-xs">
                       <div className="flex items-center justify-between mb-1.5 gap-2">

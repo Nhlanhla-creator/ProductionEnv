@@ -92,8 +92,8 @@ const MatchingAgreement = ({ data, updateData }) => {
           style={{
             height: "24px",
             width: "24px",
-            backgroundColor: checked ? "#8d6e63" : "white",
-            border: `2px solid ${checked ? "#8d6e63" : "#d7ccc8"}`,
+            backgroundColor: checked ? "#754A2D" : "white",
+            border: `2px solid ${checked ? "#754A2D" : "#E4E4E4"}`,
             borderRadius: "6px",
             position: "relative",
             transition: "all 0.3s ease",
@@ -123,7 +123,7 @@ const MatchingAgreement = ({ data, updateData }) => {
           style={{
             fontSize: "16px",
             fontWeight: "600",
-            color: "#5d4037",
+            color: "#372C27",
             lineHeight: "1.5",
             cursor: "pointer",
             display: "block",
@@ -162,7 +162,7 @@ const MatchingAgreement = ({ data, updateData }) => {
         style={{
           fontSize: "32px",
           fontWeight: "700",
-          color: "#5d4037",
+          color: "#372C27",
           marginBottom: "8px",
           letterSpacing: "-0.02em",
           display: "flex",
@@ -170,14 +170,14 @@ const MatchingAgreement = ({ data, updateData }) => {
           gap: "16px",
         }}
       >
-        <Handshake size={40} color="#8d6e63" />
+        <Handshake size={40} color="#754A2D" />
         Matching Agreement
       </h1>
       <div
         style={{
           width: "80px",
           height: "3px",
-          backgroundColor: "#8d6e63",
+          backgroundColor: "#754A2D",
           marginBottom: "16px",
           borderRadius: "2px",
         }}
@@ -196,11 +196,11 @@ const MatchingAgreement = ({ data, updateData }) => {
       {/* Written Evaluation Commitment */}
       <div
         style={{
-          backgroundColor: "#f5f2f0",
+          backgroundColor: "#F6F5F2",
           borderRadius: "12px",
           padding: "32px",
           marginBottom: "32px",
-          borderLeft: "4px solid #8d6e63",
+          borderLeft: "4px solid #754A2D",
           boxShadow: "0 2px 8px rgba(0, 0, 0, 0.05)",
         }}
       >
@@ -208,14 +208,14 @@ const MatchingAgreement = ({ data, updateData }) => {
           style={{
             fontSize: "24px",
             fontWeight: "600",
-            color: "#5d4037",
+            color: "#372C27",
             marginBottom: "16px",
             display: "flex",
             alignItems: "center",
             gap: "12px",
           }}
         >
-          <FileText size={24} color="#8d6e63" />
+          <FileText size={24} color="#754A2D" />
           Written Evaluation Commitment
         </h2>
 
@@ -270,7 +270,7 @@ const MatchingAgreement = ({ data, updateData }) => {
                   style={{
                     width: "6px",
                     height: "6px",
-                    backgroundColor: "#8d6e63",
+                    backgroundColor: "#754A2D",
                     borderRadius: "50%",
                     marginTop: "6px",
                     flexShrink: 0,
@@ -283,7 +283,7 @@ const MatchingAgreement = ({ data, updateData }) => {
           <p
             style={{
               fontSize: "14px",
-              color: "#8d6e63",
+              color: "#754A2D",
               margin: 0,
               fontStyle: "italic",
             }}
@@ -305,11 +305,11 @@ const MatchingAgreement = ({ data, updateData }) => {
       {/* Mentorship Support */}
       <div
         style={{
-          backgroundColor: "#f5f2f0",
+          backgroundColor: "#F6F5F2",
           borderRadius: "12px",
           padding: "32px",
           marginBottom: "32px",
-          borderLeft: "4px solid #8d6e63",
+          borderLeft: "4px solid #754A2D",
           boxShadow: "0 2px 8px rgba(0, 0, 0, 0.05)",
         }}
       >
@@ -317,14 +317,14 @@ const MatchingAgreement = ({ data, updateData }) => {
           style={{
             fontSize: "24px",
             fontWeight: "600",
-            color: "#5d4037",
+            color: "#372C27",
             marginBottom: "16px",
             display: "flex",
             alignItems: "center",
             gap: "12px",
           }}
         >
-          <Users size={24} color="#8d6e63" />
+          <Users size={24} color="#754A2D" />
           Mentorship Support
         </h2>
 
@@ -379,7 +379,7 @@ const MatchingAgreement = ({ data, updateData }) => {
                   style={{
                     width: "6px",
                     height: "6px",
-                    backgroundColor: "#8d6e63",
+                    backgroundColor: "#754A2D",
                     borderRadius: "50%",
                     marginTop: "6px",
                     flexShrink: 0,
@@ -404,11 +404,11 @@ const MatchingAgreement = ({ data, updateData }) => {
       {/* Professional Code of Conduct */}
       <div
         style={{
-          backgroundColor: "#f5f2f0",
+          backgroundColor: "#F6F5F2",
           borderRadius: "12px",
           padding: "32px",
           marginBottom: "32px",
-          borderLeft: "4px solid #8d6e63",
+          borderLeft: "4px solid #754A2D",
           boxShadow: "0 2px 8px rgba(0, 0, 0, 0.05)",
         }}
       >
@@ -416,14 +416,14 @@ const MatchingAgreement = ({ data, updateData }) => {
           style={{
             fontSize: "24px",
             fontWeight: "600",
-            color: "#5d4037",
+            color: "#372C27",
             marginBottom: "16px",
             display: "flex",
             alignItems: "center",
             gap: "12px",
           }}
         >
-          <Shield size={24} color="#8d6e63" />
+          <Shield size={24} color="#754A2D" />
           Professional Code of Conduct
         </h2>
 
@@ -479,7 +479,7 @@ const MatchingAgreement = ({ data, updateData }) => {
                   style={{
                     width: "6px",
                     height: "6px",
-                    backgroundColor: "#8d6e63",
+                    backgroundColor: "#754A2D",
                     borderRadius: "50%",
                     marginTop: "6px",
                     flexShrink: 0,
@@ -504,11 +504,11 @@ const MatchingAgreement = ({ data, updateData }) => {
       {/* Declaration & Consent */}
       <div
         style={{
-          backgroundColor: "#f5f2f0",
+          backgroundColor: "#F6F5F2",
           borderRadius: "12px",
           padding: "32px",
           marginBottom: "32px",
-          borderLeft: "4px solid #8d6e63",
+          borderLeft: "4px solid #754A2D",
           boxShadow: "0 2px 8px rgba(0, 0, 0, 0.05)",
         }}
       >
@@ -516,14 +516,14 @@ const MatchingAgreement = ({ data, updateData }) => {
           style={{
             fontSize: "24px",
             fontWeight: "600",
-            color: "#5d4037",
+            color: "#372C27",
             marginBottom: "16px",
             display: "flex",
             alignItems: "center",
             gap: "12px",
           }}
         >
-          <Award size={24} color="#8d6e63" />
+          <Award size={24} color="#754A2D" />
           Declaration & Consent
         </h2>
 
@@ -578,7 +578,7 @@ const MatchingAgreement = ({ data, updateData }) => {
                   style={{
                     width: "6px",
                     height: "6px",
-                    backgroundColor: "#8d6e63",
+                    backgroundColor: "#754A2D",
                     borderRadius: "50%",
                     marginTop: "6px",
                     flexShrink: 0,
@@ -603,10 +603,10 @@ const MatchingAgreement = ({ data, updateData }) => {
       {/* Summary */}
       <div
         style={{
-          backgroundColor: allRequiredAgreementsGiven() ? "#f5f2f0" : "#ffebee",
+          backgroundColor: allRequiredAgreementsGiven() ? "#F6F5F2" : "#ffebee",
           borderRadius: "12px",
           padding: "32px",
-          borderLeft: `4px solid ${allRequiredAgreementsGiven() ? "#8d6e63" : "#f44336"}`,
+          borderLeft: `4px solid ${allRequiredAgreementsGiven() ? "#754A2D" : "#f44336"}`,
           boxShadow: "0 2px 8px rgba(0, 0, 0, 0.05)",
         }}
       >
@@ -614,7 +614,7 @@ const MatchingAgreement = ({ data, updateData }) => {
           style={{
             fontSize: "24px",
             fontWeight: "600",
-            color: allRequiredAgreementsGiven() ? "#5d4037" : "#c62828",
+            color: allRequiredAgreementsGiven() ? "#372C27" : "#c62828",
             marginBottom: "16px",
             display: "flex",
             alignItems: "center",
@@ -622,7 +622,7 @@ const MatchingAgreement = ({ data, updateData }) => {
           }}
         >
           {allRequiredAgreementsGiven() ? (
-            <CheckCircle size={24} color="#8d6e63" />
+            <CheckCircle size={24} color="#754A2D" />
           ) : (
             <Handshake size={24} color="#f44336" />
           )}

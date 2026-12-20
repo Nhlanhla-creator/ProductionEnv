@@ -34,8 +34,8 @@ const NewFlowBanner = () => (
         margin: "16px 22px 0",
         padding: "14px 18px",
         borderRadius: 12,
-        background: "linear-gradient(135deg, rgba(166,124,82,0.12), rgba(125,90,80,0.08))",
-        border: "1px solid rgba(166,124,82,0.3)",
+        background: "linear-gradient(135deg, rgba(158, 110, 60,0.12), rgba(125,90,80,0.08))",
+        border: "1px solid rgba(158, 110, 60,0.3)",
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
@@ -44,12 +44,12 @@ const NewFlowBanner = () => (
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-        <Sparkles size={18} color="#a67c52" style={{ flexShrink: 0 }} />
+        <Sparkles size={18} color="#9E6E3C" style={{ flexShrink: 0 }} />
         <div>
-          <div style={{ fontSize: 13.5, fontWeight: 700, color: "#4a352f" }}>
+          <div style={{ fontSize: 13.5, fontWeight: 700, color: "#372C27" }}>
             Try the new funding flow
           </div>
-          <div style={{ fontSize: 12, color: "#7d5a50", marginTop: 2 }}>
+          <div style={{ fontSize: 12, color: "#754A2D", marginTop: 2 }}>
             Match one request against live investor opportunities. Reuses your profile and Vault.
           </div>
         </div>
@@ -63,7 +63,7 @@ const NewFlowBanner = () => (
           gap: 6,
           padding: "10px 20px",
           borderRadius: 9,
-          background: "linear-gradient(135deg, #8d6e63, #4a352f)",
+          background: "linear-gradient(135deg, #754A2D, #372C27)",
           color: "#ffffff",
           fontSize: 13,
           fontWeight: 700,

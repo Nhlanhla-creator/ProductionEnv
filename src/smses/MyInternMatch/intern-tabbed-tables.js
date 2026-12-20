@@ -60,10 +60,10 @@ import { InternTablePage } from "./intern-table"
    surface. Do not introduce new colours here; if the palette changes, change
    it in both files.
 
-   header      #4a352f      toolbar bg   #faf7f2      chip bg     #f5f0e1
-   header text #faf7f2      border       #e6d7c3      chip active #7d5a50
-   body text   #4a352f      border 2     #c8b6a6      accent      #a67c52
-   muted       #a89482      primary btn  #7d5a50
+   header      #372C27      toolbar bg   #F6F5F2      chip bg     #F2F0E6
+   header text #F6F5F2      border       #E4E4E4      chip active #754A2D
+   body text   #372C27      border 2     #BCAE9C      accent      #9E6E3C
+   muted       #6B6B6B      primary btn  #754A2D
    ──────────────────────────────────────────────────────────────────────── */
 
 const PopupPortal = ({ children }) => {
@@ -82,11 +82,11 @@ const HeaderInfoTooltip = ({ text }) => {
       onMouseEnter={(e) => setRect(e.currentTarget.getBoundingClientRect())}
       onMouseLeave={() => setRect(null)}
     >
-      <Info size={12} style={{ color: "#d9c7b8" }} className="opacity-80 hover:opacity-100" />
+      <Info size={12} style={{ color: "#BCAE9C" }} className="opacity-80 hover:opacity-100" />
       {rect && (
         <PopupPortal>
           <div
-            className="fixed z-[1400] bg-[#4a352f] text-[#faf7f2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal"
+            className="fixed z-[1400] bg-[#372C27] text-[#F6F5F2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal"
             style={{
               top: rect.bottom + 8,
               left: Math.min(Math.max(rect.left - 90, 12), window.innerWidth - 232),
@@ -105,7 +105,7 @@ const TruncatedText = ({ text, maxLength = 30 }) => {
   const [isExpanded, setIsExpanded] = useState(false)
 
   if (!text || text === "-" || text === "Not specified" || text === "Various") {
-    return <span style={{ color: "#a89482", fontSize: "0.75rem" }}>{text || "-"}</span>
+    return <span style={{ color: "#6B6B6B", fontSize: "0.75rem" }}>{text || "-"}</span>
   }
 
   const value = text.toString()
@@ -120,7 +120,7 @@ const TruncatedText = ({ text, maxLength = 30 }) => {
           style={{
             background: "none",
             border: "none",
-            color: "#a67c52",
+            color: "#9E6E3C",
             cursor: "pointer",
             fontSize: "0.7rem",
             marginLeft: "4px",
@@ -173,7 +173,7 @@ const DEAL_STATUS_TYPES = {
   Accepted: { color: "#E8F5E8", textColor: "#388E3C" },
   Confirmed: { color: "#E8F5E8", textColor: "#388E3C" },
   "Confirmed/Term Sheet Sign": { color: "#E8F5E8", textColor: "#388E3C" },
-  Active: { color: "#FFF3E0", textColor: "#F57C00" },
+  Active: { color: "#FFF1DC", textColor: "#F57C00" },
   Completed: { color: "#F3E5F5", textColor: "#7B1FA2" },
 }
 
@@ -182,7 +182,7 @@ const getDealStatusStyle = (status) => DEAL_STATUS_TYPES[status] || { color: "#F
 const getRatingColor = (rating) => {
   const score = parseRating(rating)
   if (score >= 4.5) return "#22c55e"
-  if (score >= 3.5) return "#f59e0b"
+  if (score >= 3.5) return "#B86E00"
   return "#ef4444"
 }
 
@@ -921,7 +921,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
       type="button"
       title="Filter this column"
       className={`flex-shrink-0 w-5 h-5 flex items-center justify-center rounded transition-colors ${
-        active ? "text-[#e6d7c3]" : "text-[#c8b6a6] hover:text-white"
+        active ? "text-[#E4E4E4]" : "text-[#BCAE9C] hover:text-white"
       }`}
       onClick={(e) => openHeaderFilter(type, e)}
     >
@@ -936,7 +936,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
         type="button"
         title={isActive ? (sortConfig.dir === "asc" ? "Sort descending" : "Clear sort") : "Sort ascending"}
         className={`flex-shrink-0 w-5 h-5 flex items-center justify-center rounded transition-colors ${
-          isActive ? "text-[#e6d7c3]" : "text-[#c8b6a6] hover:text-white"
+          isActive ? "text-[#E4E4E4]" : "text-[#BCAE9C] hover:text-white"
         }`}
         onClick={(e) => toggleSort(columnKey, e)}
       >
@@ -1126,11 +1126,11 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
 
   const tableCellStyle = {
     padding: cellPadding,
-    borderBottom: "1px solid #e6d7c3",
-    borderRight: "1px solid #e6d7c3",
+    borderBottom: "1px solid #E4E4E4",
+    borderRight: "1px solid #E4E4E4",
     fontSize: "0.8rem",
     verticalAlign: "top",
-    color: "#4a352f",
+    color: "#372C27",
     lineHeight: "1.3",
     overflow: "hidden",
   }
@@ -1150,14 +1150,14 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
   )
 
   const documentLinkStyle = {
-    color: "#a67c52",
+    color: "#9E6E3C",
     textDecoration: "underline",
     fontSize: "0.85rem",
   }
 
   const renderDocumentLink = (docUrl, docName) => {
     if (!docUrl) {
-      return <span style={{ color: "#a89482", fontSize: "0.85rem" }}>Not provided</span>
+      return <span style={{ color: "#6B6B6B", fontSize: "0.85rem" }}>Not provided</span>
     }
     return (
       <a href={docUrl} target="_blank" rel="noopener noreferrer" style={documentLinkStyle}>
@@ -1175,7 +1175,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
           [offset.side]: `${offset.value}px`,
           zIndex: 9,
           backgroundColor: rowBg,
-          boxShadow: offset.side === "left" ? "2px 0 0 #e6d7c3" : "-2px 0 0 #e6d7c3",
+          boxShadow: offset.side === "left" ? "2px 0 0 #E4E4E4" : "-2px 0 0 #E4E4E4",
         }
       : {}
     const style = { ...tableCellStyle, ...stickyStyle }
@@ -1267,7 +1267,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
   }
 
   if (loading) {
-    return <div className="p-10 text-center text-[#7d5a50] text-sm">Loading successful deals...</div>
+    return <div className="p-10 text-center text-[#754A2D] text-sm">Loading successful deals...</div>
   }
 
   const textFilters = [
@@ -1296,18 +1296,18 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
   return (
     <div style={{ width: "100%" }}>
       {/* Toolbar — same layout and tokens as the applications table */}
-      <div className="bg-[#faf7f2] rounded-t-2xl p-4 border border-[#e6d7c3] border-b-0 shadow-sm">
+      <div className="bg-[#F6F5F2] rounded-t-2xl p-4 border border-[#E4E4E4] border-b-0 shadow-sm">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg font-bold text-[#4a352f] m-0">Successful Deals</h2>
-            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#4a352f] border border-[#c8b6a6]">
-              <LayoutGrid size={12} className="text-[#7d5a50] flex-shrink-0" />
+            <h2 className="text-lg font-bold text-[#372C27] m-0">Successful Deals</h2>
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#372C27] border border-[#BCAE9C]">
+              <LayoutGrid size={12} className="text-[#754A2D] flex-shrink-0" />
               Viewing: {activeView.name}
-              {activeView.description && <span className="font-normal text-[#a89482]"> — {activeView.description}</span>}
+              {activeView.description && <span className="font-normal text-[#6B6B6B]"> — {activeView.description}</span>}
             </span>
 
             {activeFilterCount > 0 && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#fff3e0] text-[#e65100] border border-[#e65100]/30">
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FFF1DC] text-[#B86E00] border border-[#B86E00]/30">
                 <SlidersHorizontal size={12} /> {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""} active
               </span>
             )}
@@ -1315,14 +1315,14 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
             {activeFilterCount > 0 && (
               <button
                 onClick={clearAllFilters}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#a67c52] hover:text-[#4a352f] hover:bg-white border border-[#e6d7c3] transition-colors"
+                className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#9E6E3C] hover:text-[#372C27] hover:bg-white border border-[#E4E4E4] transition-colors"
               >
                 Clear all filters
               </button>
             )}
 
             {collapsedByViewport > 0 && (
-              <span className="px-3 py-1.5 rounded-xl text-xs font-medium text-[#a89482] border border-[#e6d7c3]">
+              <span className="px-3 py-1.5 rounded-xl text-xs font-medium text-[#6B6B6B] border border-[#E4E4E4]">
                 {collapsedByViewport} column{collapsedByViewport > 1 ? "s" : ""} hidden on this screen size
               </span>
             )}
@@ -1330,7 +1330,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
 
           <div className="relative">
             <button
-              className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#c8b6a6] rounded-xl text-sm text-[#4a352f] hover:bg-[#f5f0e1] transition-all shadow-sm"
+              className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#BCAE9C] rounded-xl text-sm text-[#372C27] hover:bg-[#F2F0E6] transition-all shadow-sm"
               onClick={(e) => {
                 if (showCustomizeMenu) {
                   setShowCustomizeMenu(false)
@@ -1390,10 +1390,10 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
       )}
 
       {/* Table */}
-      <div className="bg-white rounded-b-2xl border border-[#e6d7c3] shadow-lg overflow-hidden">
+      <div className="bg-white rounded-b-2xl border border-[#E4E4E4] shadow-lg overflow-hidden">
         <div className="overflow-auto" style={{ maxHeight: "70vh" }}>
           <style>{`
-            .it-th { position: sticky !important; color: #faf7f2 !important; vertical-align: top !important; }
+            .it-th { position: sticky !important; color: #F6F5F2 !important; vertical-align: top !important; }
             .it-th-draggable { cursor: grab; }
             .it-th-draggable:active { cursor: grabbing; }
             .it-th-row { display: flex; align-items: flex-start; gap: 2px; min-width: 0; }
@@ -1417,7 +1417,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
               borderSpacing: 0,
               background: "white",
               fontSize: "0.8rem",
-              backgroundColor: "#faf7f2",
+              backgroundColor: "#F6F5F2",
               tableLayout: "fixed",
               width: totalWidth,
               minWidth: "100%",
@@ -1429,11 +1429,11 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                 <th
                   className="it-th font-semibold uppercase tracking-wider text-xs top-0 left-0 z-30 text-left"
                   style={{
-                    backgroundColor: "#4a352f",
+                    backgroundColor: "#372C27",
                     width: nameWidth,
                     padding: headerPadding,
-                    borderBottom: "1px solid #e6d7c3",
-                    boxShadow: "2px 0 0 #e6d7c3",
+                    borderBottom: "1px solid #E4E4E4",
+                    boxShadow: "2px 0 0 #E4E4E4",
                   }}
                 >
                   <div className="it-th-row">
@@ -1458,7 +1458,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                   const offsetStyle = offset
                     ? {
                         [offset.side]: `${offset.value}px`,
-                        boxShadow: offset.side === "left" ? "2px 0 0 #e6d7c3" : "-2px 0 0 #e6d7c3",
+                        boxShadow: offset.side === "left" ? "2px 0 0 #E4E4E4" : "-2px 0 0 #E4E4E4",
                       }
                     : {}
 
@@ -1478,10 +1478,10 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                       style={{
                         width: widthOf(key),
                         padding: headerPadding,
-                        backgroundColor: isDragOver ? "#5a423b" : "#4a352f",
+                        backgroundColor: isDragOver ? "#5a423b" : "#372C27",
                         zIndex: offset ? 25 : 20,
-                        borderBottom: "1px solid #e6d7c3",
-                        borderRight: "1px solid #e6d7c3",
+                        borderBottom: "1px solid #E4E4E4",
+                        borderRight: "1px solid #E4E4E4",
                         ...offsetStyle,
                       }}
                     >
@@ -1509,10 +1509,10 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                 <th
                   className="it-th text-center font-semibold uppercase tracking-wider text-xs top-0 z-20"
                   style={{
-                    backgroundColor: "#4a352f",
+                    backgroundColor: "#372C27",
                     width: actionWidth,
                     padding: headerPadding,
-                    borderBottom: "1px solid #e6d7c3",
+                    borderBottom: "1px solid #E4E4E4",
                   }}
                 >
                   <div className="it-th-row justify-center">
@@ -1532,13 +1532,13 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                     style={{ ...tableCellStyle, textAlign: "center", padding: "3rem 1rem", borderRight: "none" }}
                   >
                     <div className="flex flex-col items-center gap-3">
-                      <div className="w-16 h-16 rounded-full bg-[#f5f0e1] flex items-center justify-center">
-                        <Trophy size={26} className="text-[#7d5a50] opacity-50" />
+                      <div className="w-16 h-16 rounded-full bg-[#F2F0E6] flex items-center justify-center">
+                        <Trophy size={26} className="text-[#754A2D] opacity-50" />
                       </div>
-                      <p className="text-sm font-semibold text-[#4a352f] m-0">
+                      <p className="text-sm font-semibold text-[#372C27] m-0">
                         {deals.length === 0 ? "No completed internships yet" : "No deals match these filters"}
                       </p>
-                      <p className="text-xs text-[#a89482] m-0">
+                      <p className="text-xs text-[#6B6B6B] m-0">
                         {deals.length === 0
                           ? "Hire an intern from Applications Received and the placement will appear here."
                           : "Clear a filter to widen the results."}
@@ -1546,7 +1546,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                       {activeFilterCount > 0 && deals.length > 0 && (
                         <button
                           onClick={clearAllFilters}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#754A2D] text-white"
                         >
                           Clear all filters
                         </button>
@@ -1577,21 +1577,21 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                         width: nameWidth,
                         backgroundColor: rowBg,
                         borderRight: "none",
-                        boxShadow: "2px 0 0 #e6d7c3",
+                        boxShadow: "2px 0 0 #E4E4E4",
                       }}
                     >
                       <div className="flex items-center gap-1.5">
-                        <span className="font-medium text-[#4a352f] break-words text-sm">{deal.internName}</span>
+                        <span className="font-medium text-[#372C27] break-words text-sm">{deal.internName}</span>
                         <button
                           onClick={() => setSelectedDeal(deal)}
-                          className="text-[#a89482] hover:text-[#7d5a50] flex-shrink-0"
+                          className="text-[#6B6B6B] hover:text-[#754A2D] flex-shrink-0"
                           aria-label={`View details for ${deal.internName}`}
                           title="View details"
                         >
                           <Eye size={13} />
                         </button>
                       </div>
-                      <div className="text-[10px] text-[#a89482] mt-0.5">
+                      <div className="text-[10px] text-[#6B6B6B] mt-0.5">
                         {deal.location} · {deal.internType}
                       </div>
                     </td>
@@ -1612,7 +1612,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                         onClick={() => setSelectedDeal(deal)}
                         title="View Placement"
                         className="inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-white hover:shadow-md hover:brightness-105"
-                        style={{ width: `${buttonWidth}px`, height: "34px", backgroundColor: "#7d5a50" }}
+                        style={{ width: `${buttonWidth}px`, height: "34px", backgroundColor: "#754A2D" }}
                       >
                         <ArrowRight size={13} className="flex-shrink-0" />
                         <span className="truncate">View Placement</span>
@@ -1630,7 +1630,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
       {dragHintRect && !draggedColumn && (
         <PopupPortal>
           <div
-            className="fixed z-[1200] bg-[#4a352f] text-[#faf7f2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal flex items-center gap-1.5"
+            className="fixed z-[1200] bg-[#372C27] text-[#F6F5F2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal flex items-center gap-1.5"
             style={{
               top: dragHintRect.bottom + 8,
               left: Math.min(Math.max(dragHintRect.left, 12), window.innerWidth - 210),
@@ -1647,7 +1647,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
         <PopupPortal>
           <div className="fixed inset-0 z-[1090]" onClick={closeHeaderFilter} />
           <div
-            className="fixed z-[1091] bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] p-4"
+            className="fixed z-[1091] bg-white rounded-2xl shadow-2xl border border-[#E4E4E4] p-4"
             style={{
               top: headerFilterOpen.rect.bottom + 8,
               left: Math.min(Math.max(headerFilterOpen.rect.left - 20, 12), window.innerWidth - 312),
@@ -1659,11 +1659,11 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
             {headerFilterOpen.type === "startDate" && (
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs font-semibold text-[#4a352f]">Start date</label>
+                  <label className="text-xs font-semibold text-[#372C27]">Start date</label>
                   {(localFilters.startFrom || localFilters.startTo) && (
                     <button
                       onClick={() => setLocalFilters((p) => ({ ...p, startFrom: "", startTo: "" }))}
-                      className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
+                      className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
                     >
                       Clear
                     </button>
@@ -1674,14 +1674,14 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                     type="date"
                     value={localFilters.startFrom}
                     onChange={(e) => setLocalFilters((p) => ({ ...p, startFrom: e.target.value }))}
-                    className="flex-1 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
+                    className="flex-1 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
                   />
-                  <span className="text-[#7d5a50] text-xs">to</span>
+                  <span className="text-[#754A2D] text-xs">to</span>
                   <input
                     type="date"
                     value={localFilters.startTo}
                     onChange={(e) => setLocalFilters((p) => ({ ...p, startTo: e.target.value }))}
-                    className="flex-1 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
+                    className="flex-1 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
                   />
                 </div>
               </div>
@@ -1690,13 +1690,13 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
             {headerFilterOpen.type === "rating" && (
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs font-semibold text-[#4a352f]">
+                  <label className="text-xs font-semibold text-[#372C27]">
                     Rating: {localFilters.ratingRange[0]} - {localFilters.ratingRange[1]}
                   </label>
                   {(localFilters.ratingRange[0] > 0 || localFilters.ratingRange[1] < 5) && (
                     <button
                       onClick={() => setLocalFilters((p) => ({ ...p, ratingRange: [0, 5] }))}
-                      className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
+                      className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
                     >
                       Clear
                     </button>
@@ -1713,9 +1713,9 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                       const low = Number.parseFloat(e.target.value) || 0
                       setLocalFilters((p) => ({ ...p, ratingRange: [Math.min(low, p.ratingRange[1]), p.ratingRange[1]] }))
                     }}
-                    className="w-16 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-sm text-center"
+                    className="w-16 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-sm text-center"
                   />
-                  <span className="text-[#7d5a50]">to</span>
+                  <span className="text-[#754A2D]">to</span>
                   <input
                     type="number"
                     min="0"
@@ -1726,7 +1726,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                       const high = Number.parseFloat(e.target.value) || 0
                       setLocalFilters((p) => ({ ...p, ratingRange: [p.ratingRange[0], Math.max(high, p.ratingRange[0])] }))
                     }}
-                    className="w-16 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-sm text-center"
+                    className="w-16 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-sm text-center"
                   />
                 </div>
                 <input
@@ -1739,7 +1739,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                     const low = Number.parseFloat(e.target.value)
                     setLocalFilters((p) => ({ ...p, ratingRange: [low, p.ratingRange[1]] }))
                   }}
-                  className="w-full accent-[#7d5a50]"
+                  className="w-full accent-[#754A2D]"
                 />
               </div>
             )}
@@ -1749,11 +1749,11 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
               return (
                 <div key={item.type}>
                   <div className="flex items-center justify-between mb-2">
-                    <label className="text-xs font-semibold text-[#4a352f]">{item.label}</label>
+                    <label className="text-xs font-semibold text-[#372C27]">{item.label}</label>
                     {localFilters[item.field] && (
                       <button
                         onClick={() => setLocalFilters((p) => ({ ...p, [item.field]: "" }))}
-                        className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
+                        className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
                       >
                         Clear
                       </button>
@@ -1765,7 +1765,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                     value={localFilters[item.field]}
                     onChange={(e) => setLocalFilters((p) => ({ ...p, [item.field]: e.target.value }))}
                     placeholder={item.placeholder}
-                    className="w-full px-3 py-2 border border-[#c8b6a6] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#7d5a50]/20"
+                    className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#754A2D]/20"
                   />
                 </div>
               )
@@ -1776,26 +1776,26 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
               return (
                 <div key={item.type}>
                   <div className="flex items-center justify-between mb-3">
-                    <label className="text-xs font-semibold text-[#4a352f]">{item.label}</label>
+                    <label className="text-xs font-semibold text-[#372C27]">{item.label}</label>
                     {localFilters[item.field].length > 0 && (
                       <button
                         onClick={() => setLocalFilters((p) => ({ ...p, [item.field]: [] }))}
-                        className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
+                        className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
                       >
                         Clear
                       </button>
                     )}
                   </div>
                   <div className="flex flex-wrap gap-1.5 max-h-[220px] overflow-y-auto">
-                    {item.options.length === 0 && <span className="text-xs text-[#a89482]">No data available</span>}
+                    {item.options.length === 0 && <span className="text-xs text-[#6B6B6B]">No data available</span>}
                     {item.options.map((value) => (
                       <button
                         key={value}
                         onClick={() => toggleChip(item.field, value)}
                         className={`px-2.5 py-1 rounded-full text-xs font-medium ${
                           localFilters[item.field].includes(value)
-                            ? "bg-[#7d5a50] text-white"
-                            : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
+                            ? "bg-[#754A2D] text-white"
+                            : "bg-[#F2F0E6] text-[#372C27] hover:bg-[#E4E4E4]"
                         }`}
                       >
                         {value}
@@ -1814,12 +1814,12 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
         <PopupPortal>
           <div style={modalOverlayStyle} onClick={() => setSelectedDeal(null)}>
             <div style={modalContentStyle} onClick={(e) => e.stopPropagation()}>
-              <div className="bg-gradient-to-br from-[#4a352f] to-[#7d5a50] p-4 text-white sticky top-0 z-10 rounded-t-[20px]">
+              <div className="bg-gradient-to-br from-[#372C27] to-[#754A2D] p-4 text-white sticky top-0 z-10 rounded-t-[20px]">
                 <div className="flex items-center justify-between">
                   <div className="min-w-0 flex items-center gap-2">
-                    <Trophy size={20} className="text-[#f5f0e1] flex-shrink-0" />
+                    <Trophy size={20} className="text-[#F2F0E6] flex-shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#f5f0e1] uppercase tracking-wider">Placement details</p>
+                      <p className="text-xs font-semibold text-[#F2F0E6] uppercase tracking-wider">Placement details</p>
                       <h3 className="text-sm font-bold mt-0.5 truncate">{selectedDeal.internName}</h3>
                     </div>
                   </div>
@@ -1842,7 +1842,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                   }}
                 >
                   <div>
-                    <h4 className="text-base font-semibold text-[#4a352f] mb-4 flex items-center gap-2">
+                    <h4 className="text-base font-semibold text-[#372C27] mb-4 flex items-center gap-2">
                       <Users size={18} /> Basic information
                     </h4>
                     <div className="flex flex-col gap-2.5 text-sm">
@@ -1866,7 +1866,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                   </div>
 
                   <div>
-                    <h4 className="text-base font-semibold text-[#4a352f] mb-4 flex items-center gap-2">
+                    <h4 className="text-base font-semibold text-[#372C27] mb-4 flex items-center gap-2">
                       <GraduationCap size={18} /> Education
                     </h4>
                     <div className="flex flex-col gap-2.5 text-sm">
@@ -1895,7 +1895,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                   }}
                 >
                   <div>
-                    <h4 className="text-base font-semibold text-[#4a352f] mb-4 flex items-center gap-2">
+                    <h4 className="text-base font-semibold text-[#372C27] mb-4 flex items-center gap-2">
                       <Briefcase size={18} /> Internship
                     </h4>
                     <div className="flex flex-col gap-2.5 text-sm">
@@ -1919,7 +1919,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                   </div>
 
                   <div>
-                    <h4 className="text-base font-semibold text-[#4a352f] mb-4">Skills &amp; languages</h4>
+                    <h4 className="text-base font-semibold text-[#372C27] mb-4">Skills &amp; languages</h4>
                     <div className="flex flex-col gap-3 text-sm">
                       <div>
                         <strong>Technical skills:</strong>
@@ -1928,13 +1928,13 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                             selectedDeal.internDetails.technicalSkills.map((skill, index) => (
                               <span
                                 key={index}
-                                className="inline-block bg-[#f5f0e1] text-[#4a352f] px-2.5 py-0.5 rounded-full text-xs mr-1 mb-1"
+                                className="inline-block bg-[#F2F0E6] text-[#372C27] px-2.5 py-0.5 rounded-full text-xs mr-1 mb-1"
                               >
                                 {skill}
                               </span>
                             ))
                           ) : (
-                            <span className="text-[#a89482]">Not specified</span>
+                            <span className="text-[#6B6B6B]">Not specified</span>
                           )}
                         </div>
                       </div>
@@ -1945,13 +1945,13 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                             selectedDeal.internDetails.languagesSpoken.map((lang, index) => (
                               <span
                                 key={index}
-                                className="inline-block bg-[#f5f0e1] text-[#4a352f] px-2.5 py-0.5 rounded-full text-xs mr-1 mb-1"
+                                className="inline-block bg-[#F2F0E6] text-[#372C27] px-2.5 py-0.5 rounded-full text-xs mr-1 mb-1"
                               >
                                 {lang}
                               </span>
                             ))
                           ) : (
-                            <span className="text-[#a89482]">Not specified</span>
+                            <span className="text-[#6B6B6B]">Not specified</span>
                           )}
                         </div>
                       </div>
@@ -1960,7 +1960,7 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                 </div>
 
                 <div>
-                  <h4 className="text-base font-semibold text-[#4a352f] mb-4">Documents</h4>
+                  <h4 className="text-base font-semibold text-[#372C27] mb-4">Documents</h4>
                   <div
                     style={{
                       display: "grid",
@@ -1998,8 +1998,8 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                   </div>
                 </div>
 
-                <div className="mt-7 p-[18px] bg-[#faf7f2] rounded-xl border border-[#e6d7c3]">
-                  <h4 className="text-[15px] font-semibold text-[#4a352f] mb-3">Performance summary</h4>
+                <div className="mt-7 p-[18px] bg-[#F6F5F2] rounded-xl border border-[#E4E4E4]">
+                  <h4 className="text-[15px] font-semibold text-[#372C27] mb-3">Performance summary</h4>
                   <div className="flex justify-between flex-wrap gap-3 text-sm">
                     <span>
                       <strong>Rating:</strong> {selectedDeal.performanceRating}
@@ -2014,10 +2014,10 @@ const SuccessfulInternDealsTable = ({ onCountChange, onNotify }) => {
                 </div>
               </div>
 
-              <div className="flex justify-end p-6 border-t border-[#e6d7c3]">
+              <div className="flex justify-end p-6 border-t border-[#E4E4E4]">
                 <button
                   onClick={() => setSelectedDeal(null)}
-                  className="px-5 py-2.5 rounded-lg bg-[#7d5a50] text-white text-sm font-semibold"
+                  className="px-5 py-2.5 rounded-lg bg-[#754A2D] text-white text-sm font-semibold"
                 >
                   Close
                 </button>
@@ -2086,11 +2086,11 @@ const CustomizePanel = ({
     <PopupPortal>
       <div className="fixed inset-0 z-40" onClick={onClose} />
       <div
-        className="fixed bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] p-5 z-50 overflow-y-auto"
+        className="fixed bg-white rounded-2xl shadow-2xl border border-[#E4E4E4] p-5 z-50 overflow-y-auto"
         style={{ left, width: panelWidth, top, bottom, maxHeight }}
       >
-        <h4 className="text-sm font-semibold text-[#4a352f] mb-1">Views</h4>
-        <p className="text-xs text-[#a89482] mb-3">Edits below auto-save into whichever view is selected.</p>
+        <h4 className="text-sm font-semibold text-[#372C27] mb-1">Views</h4>
+        <p className="text-xs text-[#6B6B6B] mb-3">Edits below auto-save into whichever view is selected.</p>
 
         <div className="space-y-1 mb-3">
           {allViews.map((view) => {
@@ -2099,18 +2099,18 @@ const CustomizePanel = ({
 
             if (isEditing) {
               return (
-                <div key={view.id} className="p-2.5 rounded-lg border border-[#c8b6a6] bg-[#faf7f2] space-y-2">
+                <div key={view.id} className="p-2.5 rounded-lg border border-[#BCAE9C] bg-[#F6F5F2] space-y-2">
                   {!view.builtin ? (
                     <input
                       autoFocus
                       value={editingViewMeta.name}
                       onChange={(e) => setEditingViewMeta((prev) => ({ ...prev, name: e.target.value }))}
                       placeholder="View name"
-                      className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-sm"
+                      className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-sm"
                     />
                   ) : (
-                    <p className="text-sm font-semibold text-[#4a352f]">
-                      Default <span className="font-normal text-[#a89482] text-xs">(name can&apos;t be changed)</span>
+                    <p className="text-sm font-semibold text-[#372C27]">
+                      Default <span className="font-normal text-[#6B6B6B] text-xs">(name can&apos;t be changed)</span>
                     </p>
                   )}
                   <textarea
@@ -2118,18 +2118,18 @@ const CustomizePanel = ({
                     onChange={(e) => setEditingViewMeta((prev) => ({ ...prev, description: e.target.value }))}
                     placeholder="Description (optional) — what is this view for?"
                     rows={2}
-                    className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs resize-none"
+                    className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs resize-none"
                   />
                   <div className="flex justify-end gap-2">
                     <button
                       onClick={() => setEditingViewMeta(null)}
-                      className="px-2.5 py-1 text-xs text-[#7d5a50] hover:text-[#4a352f]"
+                      className="px-2.5 py-1 text-xs text-[#754A2D] hover:text-[#372C27]"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={saveViewMeta}
-                      className="px-2.5 py-1 bg-[#7d5a50] text-white rounded-lg text-xs font-semibold"
+                      className="px-2.5 py-1 bg-[#754A2D] text-white rounded-lg text-xs font-semibold"
                     >
                       Save
                     </button>
@@ -2142,24 +2142,24 @@ const CustomizePanel = ({
               <div
                 key={view.id}
                 className={`flex items-start justify-between gap-2 px-2.5 py-2 rounded-lg ${
-                  isActive ? "bg-[#f5f0e1]" : "hover:bg-[#faf7f2]"
+                  isActive ? "bg-[#F2F0E6]" : "hover:bg-[#F6F5F2]"
                 }`}
               >
                 <button onClick={() => switchToView(view.id)} className="flex-1 text-left min-w-0">
                   <div className="flex items-center gap-1.5">
-                    {isActive && <CheckCircle size={12} className="text-[#7d5a50] flex-shrink-0" />}
-                    <span className={`text-sm text-[#4a352f] ${isActive ? "font-semibold" : ""}`}>{view.name}</span>
+                    {isActive && <CheckCircle size={12} className="text-[#754A2D] flex-shrink-0" />}
+                    <span className={`text-sm text-[#372C27] ${isActive ? "font-semibold" : ""}`}>{view.name}</span>
                     {view.builtin && (
-                      <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Built-in</span>
+                      <span className="text-[10px] uppercase tracking-wide text-[#6B6B6B] font-semibold">Built-in</span>
                     )}
                   </div>
-                  {view.description && <p className="text-xs text-[#a89482] mt-0.5 truncate">{view.description}</p>}
+                  {view.description && <p className="text-xs text-[#6B6B6B] mt-0.5 truncate">{view.description}</p>}
                 </button>
                 <div className="flex items-center gap-0.5 flex-shrink-0">
                   <button
                     onClick={() => startEditingViewMeta(view)}
                     title="Rename / edit description"
-                    className="text-[#a89482] hover:text-[#7d5a50] p-1"
+                    className="text-[#6B6B6B] hover:text-[#754A2D] p-1"
                   >
                     <Settings size={13} />
                   </button>
@@ -2167,7 +2167,7 @@ const CustomizePanel = ({
                     <button
                       onClick={() => removeView(view.id)}
                       title="Delete view"
-                      className="text-[#a89482] hover:text-red-500 p-1"
+                      className="text-[#6B6B6B] hover:text-red-500 p-1"
                     >
                       <Trash2 size={13} />
                     </button>
@@ -2185,14 +2185,14 @@ const CustomizePanel = ({
               value={newViewName}
               onChange={(e) => setNewViewName(e.target.value)}
               placeholder="New view name..."
-              className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-sm"
+              className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-sm"
             />
             <textarea
               value={newViewDescription}
               onChange={(e) => setNewViewDescription(e.target.value)}
               placeholder="Description (optional) — what is this view for?"
               rows={2}
-              className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs resize-none"
+              className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs resize-none"
             />
             <div className="flex justify-end gap-2">
               <button
@@ -2201,14 +2201,14 @@ const CustomizePanel = ({
                   setNewViewName("")
                   setNewViewDescription("")
                 }}
-                className="px-2.5 py-1 text-xs text-[#7d5a50] hover:text-[#4a352f]"
+                className="px-2.5 py-1 text-xs text-[#754A2D] hover:text-[#372C27]"
               >
                 Cancel
               </button>
               <button
                 onClick={createNewView}
                 disabled={!newViewName.trim()}
-                className="px-3 py-1.5 bg-[#7d5a50] text-white rounded-lg text-xs font-semibold disabled:opacity-40"
+                className="px-3 py-1.5 bg-[#754A2D] text-white rounded-lg text-xs font-semibold disabled:opacity-40"
               >
                 Create view
               </button>
@@ -2217,56 +2217,56 @@ const CustomizePanel = ({
         ) : (
           <button
             onClick={() => setShowNewViewForm(true)}
-            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 border border-dashed border-[#c8b6a6] rounded-lg text-xs font-semibold text-[#7d5a50] hover:bg-[#faf7f2]"
+            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 border border-dashed border-[#BCAE9C] rounded-lg text-xs font-semibold text-[#754A2D] hover:bg-[#F6F5F2]"
           >
             <Plus size={13} /> New view from current layout
           </button>
         )}
 
-        <div className="border-t border-[#e6d7c3] my-4" />
-        <h4 className="text-sm font-semibold text-[#4a352f] mb-3">Columns</h4>
+        <div className="border-t border-[#E4E4E4] my-4" />
+        <h4 className="text-sm font-semibold text-[#372C27] mb-3">Columns</h4>
 
         <div className="relative mb-3">
-          <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#a89482] pointer-events-none" />
+          <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B6B6B] pointer-events-none" />
           <input
             value={columnSearch}
             onChange={(e) => setColumnSearch(e.target.value)}
             placeholder="Search columns..."
-            className="w-full pl-7 pr-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
+            className="w-full pl-7 pr-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
           />
         </div>
 
-        <p className="text-xs text-[#a89482] mb-3 flex items-center gap-1.5">
+        <p className="text-xs text-[#6B6B6B] mb-3 flex items-center gap-1.5">
           <GripVertical size={12} className="flex-shrink-0" /> Drag a header to reorder, drag its right edge to resize.
           Every column resizes, including the pinned ones.
         </p>
 
         <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-          <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-          <span className="text-sm text-[#4a352f] flex-1">Intern Name</span>
-          <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Pinned</span>
+          <input type="checkbox" checked disabled className="rounded border-[#BCAE9C]" />
+          <span className="text-sm text-[#372C27] flex-1">Intern Name</span>
+          <span className="text-[10px] uppercase tracking-wide text-[#6B6B6B] font-semibold">Pinned</span>
         </div>
         <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-          <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-          <span className="text-sm text-[#4a352f] flex-1">Action</span>
-          <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Always last</span>
+          <input type="checkbox" checked disabled className="rounded border-[#BCAE9C]" />
+          <span className="text-sm text-[#372C27] flex-1">Action</span>
+          <span className="text-[10px] uppercase tracking-wide text-[#6B6B6B] font-semibold">Always last</span>
         </div>
-        <div className="border-t border-[#e6d7c3] my-2" />
+        <div className="border-t border-[#E4E4E4] my-2" />
 
         {searchedColumns.length === 0 && (
-          <p className="text-xs text-[#a89482] px-2 py-1.5">No columns match that search.</p>
+          <p className="text-xs text-[#6B6B6B] px-2 py-1.5">No columns match that search.</p>
         )}
 
         {searchedColumns.map((key) => (
-          <div key={key} className="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-[#faf7f2]">
+          <div key={key} className="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-[#F6F5F2]">
             <label className="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
               <input
                 type="checkbox"
                 checked={columnVisibility[key] || false}
                 onChange={() => toggleColumn(key)}
-                className="rounded border-[#c8b6a6] text-[#7d5a50]"
+                className="rounded border-[#BCAE9C] text-[#754A2D]"
               />
-              <span className="text-sm text-[#4a352f] truncate">{COLUMN_DEFS[key].label}</span>
+              <span className="text-sm text-[#372C27] truncate">{COLUMN_DEFS[key].label}</span>
             </label>
             <button
               onClick={() => cyclePin(key)}
@@ -2278,26 +2278,26 @@ const CustomizePanel = ({
                     : "Pin left"
               }
               className={`p-1 rounded flex-shrink-0 ${
-                pinned[key] ? "text-[#7d5a50]" : "text-[#c8b6a6] hover:text-[#7d5a50]"
+                pinned[key] ? "text-[#754A2D]" : "text-[#BCAE9C] hover:text-[#754A2D]"
               }`}
             >
               {pinned[key] ? <Pin size={13} /> : <PinOff size={13} />}
             </button>
-            <span className="text-[10px] text-[#a89482] w-7 text-right flex-shrink-0">
+            <span className="text-[10px] text-[#6B6B6B] w-7 text-right flex-shrink-0">
               {pinned[key] === "left" ? "L" : pinned[key] === "right" ? "R" : ""}
             </span>
           </div>
         ))}
 
-        <div className="border-t border-[#e6d7c3] my-4" />
-        <h4 className="text-sm font-semibold text-[#4a352f] mb-3">Density</h4>
+        <div className="border-t border-[#E4E4E4] my-4" />
+        <h4 className="text-sm font-semibold text-[#372C27] mb-3">Density</h4>
         <div className="flex gap-1.5">
           {densityOptions.map((item) => (
             <button
               key={item.key}
               onClick={() => setDensity(item.key)}
               className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                density === item.key ? "bg-[#7d5a50] text-white" : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
+                density === item.key ? "bg-[#754A2D] text-white" : "bg-[#F2F0E6] text-[#372C27] hover:bg-[#E4E4E4]"
               }`}
             >
               {item.label}
@@ -2305,10 +2305,10 @@ const CustomizePanel = ({
           ))}
         </div>
 
-        <div className="border-t border-[#e6d7c3] my-4" />
+        <div className="border-t border-[#E4E4E4] my-4" />
         <button
           onClick={resetActiveViewToDefault}
-          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#a67c52] hover:text-[#4a352f] hover:bg-[#faf7f2] border border-[#e6d7c3]"
+          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#9E6E3C] hover:text-[#372C27] hover:bg-[#F6F5F2] border border-[#E4E4E4]"
         >
           <RotateCcw size={12} /> Reset &quot;{activeView.name}&quot; to factory defaults
         </button>
@@ -2356,7 +2356,7 @@ const InternTabbedTables = ({
   const bannerClass = (type) => {
     if (type === "success") return "bg-green-50 text-green-800 border-green-200"
     if (type === "warning") return "bg-amber-50 text-amber-800 border-amber-200"
-    if (type === "info") return "bg-[#faf7f2] text-[#4a352f] border-[#e6d7c3]"
+    if (type === "info") return "bg-[#F6F5F2] text-[#372C27] border-[#E4E4E4]"
     return "bg-red-50 text-red-800 border-red-200"
   }
 
@@ -2378,7 +2378,7 @@ const InternTabbedTables = ({
       )}
 
       {/* Tab navigation — cream/brown tokens matching the tables below */}
-      <div className="flex gap-1 p-1 bg-[#f5f0e1] rounded-t-2xl border border-[#e6d7c3] border-b-0">
+      <div className="flex gap-1 p-1 bg-[#F2F0E6] rounded-t-2xl border border-[#E4E4E4] border-b-0">
         {TABS.map((tab) => {
           const isActive = currentActiveTab === tab.id
           const Icon = tab.icon
@@ -2388,15 +2388,15 @@ const InternTabbedTables = ({
               onClick={() => handleTabChange(tab.id)}
               className={`flex-1 flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold transition-all min-h-[52px] ${
                 isActive
-                  ? "bg-[#4a352f] text-[#faf7f2] shadow-md"
-                  : "bg-transparent text-[#7d5a50] hover:bg-white hover:text-[#4a352f]"
+                  ? "bg-[#372C27] text-[#F6F5F2] shadow-md"
+                  : "bg-transparent text-[#754A2D] hover:bg-white hover:text-[#372C27]"
               }`}
             >
               <Icon size={17} className="flex-shrink-0" />
               <span className="whitespace-nowrap">{tab.label}</span>
               <span
                 className={`flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-bold flex-shrink-0 ${
-                  isActive ? "bg-white/15 text-[#faf7f2]" : "bg-white text-[#7d5a50] border border-[#e6d7c3]"
+                  isActive ? "bg-white/15 text-[#F6F5F2]" : "bg-white text-[#754A2D] border border-[#E4E4E4]"
                 }`}
               >
                 {tab.count}
@@ -2407,7 +2407,7 @@ const InternTabbedTables = ({
       </div>
 
       {/* Tab content — both stay mounted so the tab badges stay accurate */}
-      <div className="bg-white rounded-b-2xl p-6 border border-[#e6d7c3] border-t-0 shadow-lg" style={{ minHeight: "600px" }}>
+      <div className="bg-white rounded-b-2xl p-6 border border-[#E4E4E4] border-t-0 shadow-lg" style={{ minHeight: "600px" }}>
         <div style={{ display: currentActiveTab === "my-matches" ? "block" : "none" }}>
           <InternTablePage
             filters={filters}

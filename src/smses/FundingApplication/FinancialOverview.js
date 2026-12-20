@@ -88,7 +88,7 @@ export const renderFinancialOverview = (data, updateFormData) => {
                 className="form-input"
                 placeholder="R 0"
                 required={data.generatesRevenue === "yes"}
-                style={{ color: data.annualRevenue ? 'black' : '#9CA3AF' }}
+                style={{ color: data.annualRevenue ? 'black' : '#6B6B6B' }}
               />
             </FormField>
           )}
@@ -101,7 +101,7 @@ export const renderFinancialOverview = (data, updateFormData) => {
               onChange={handleChange}
               className="form-input"
               placeholder="R 0"
-              style={{ color: data.currentValuation ? 'black' : '#9CA3AF' }}
+              style={{ color: data.currentValuation ? 'black' : '#6B6B6B' }}
             />
           </FormField>
 
@@ -173,7 +173,7 @@ export const renderFinancialOverview = (data, updateFormData) => {
               onChange={handleChange}
               className="form-input"
               placeholder="R 0"
-              style={{ color: data.existingDebt ? 'black' : '#9CA3AF' }}
+              style={{ color: data.existingDebt ? 'black' : '#6B6B6B' }}
             />
           </FormField>
 

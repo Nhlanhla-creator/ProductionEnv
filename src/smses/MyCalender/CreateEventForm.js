@@ -60,7 +60,7 @@ const FormHeader = styled.div`
 const FormTitle = styled.h2`
   margin: 0;
 
-  color: #3e2723;
+  color: #1C1C1C;
 
   font-size: clamp(1.35rem, 3vw, 1.7rem);
 
@@ -70,7 +70,7 @@ const FormTitle = styled.h2`
 const FormSubtitle = styled.p`
   margin: 5px 0 0;
 
-  color: #8d6e63;
+  color: #754A2D;
 
   font-size: 0.9rem;
 
@@ -92,7 +92,7 @@ const FormBody = styled.form`
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #d7ccc8;
+    background: #E4E4E4;
     border-radius: 10px;
   }
 
@@ -132,7 +132,7 @@ const SenderIcon = styled.div`
 
   border-radius: 50%;
 
-  background: #5d4037;
+  background: #372C27;
 
   color: #ffffff;
 `;
@@ -156,7 +156,7 @@ const SenderLabel = styled.div`
 const SenderName = styled.div`
   margin-top: 2px;
 
-  color: #3e2723;
+  color: #1C1C1C;
 
   font-weight: 700;
 
@@ -204,7 +204,7 @@ const Label = styled.label`
   font-weight: 650;
 
   svg {
-    color: #8d6e63;
+    color: #754A2D;
   }
 `;
 
@@ -227,7 +227,7 @@ const Input = styled.input`
 
   background: #ffffff;
 
-  color: #3e2723;
+  color: #1C1C1C;
 
   font-size: 0.9rem;
 
@@ -236,7 +236,7 @@ const Input = styled.input`
     box-shadow 0.2s ease;
 
   &:focus {
-    border-color: #8d6e63;
+    border-color: #754A2D;
 
     box-shadow:
       0 0 0 3px rgba(141, 110, 99, 0.12);
@@ -262,12 +262,12 @@ const Select = styled.select`
 
   background: #ffffff;
 
-  color: #3e2723;
+  color: #1C1C1C;
 
   font-size: 0.9rem;
 
   &:focus {
-    border-color: #8d6e63;
+    border-color: #754A2D;
 
     box-shadow:
       0 0 0 3px rgba(141, 110, 99, 0.12);
@@ -295,7 +295,7 @@ const TextArea = styled.textarea`
 
   background: #ffffff;
 
-  color: #3e2723;
+  color: #1C1C1C;
 
   font-family: inherit;
 
@@ -304,7 +304,7 @@ const TextArea = styled.textarea`
   line-height: 1.5;
 
   &:focus {
-    border-color: #8d6e63;
+    border-color: #754A2D;
 
     box-shadow:
       0 0 0 3px rgba(141, 110, 99, 0.12);
@@ -379,7 +379,7 @@ const Button = styled.button`
 `;
 
 const CancelButton = styled(Button)`
-  color: #5d4037;
+  color: #372C27;
 
   background: #ffffff;
 
@@ -393,7 +393,7 @@ const CancelButton = styled(Button)`
 const SubmitButton = styled(Button)`
   color: #ffffff;
 
-  background: #5d4037;
+  background: #372C27;
 
   &:hover:not(:disabled) {
     background: #795548;
@@ -950,7 +950,7 @@ const availableDates =
                 style={{
                   fontSize: "11px",
                   fontWeight: 700,
-                  color: "#8d6e63",
+                  color: "#754A2D",
                   marginBottom: "5px",
                 }}
               >
@@ -976,7 +976,7 @@ const availableDates =
                 style={{
                   fontSize: "11px",
                   fontWeight: 700,
-                  color: "#8d6e63",
+                  color: "#754A2D",
                   marginBottom: "5px",
                 }}
               >
@@ -1034,11 +1034,11 @@ const availableDates =
             alignSelf:
               "flex-start",
             border:
-              "1px dashed #8d6e63",
+              "1px dashed #754A2D",
             background:
               "#faf7f5",
             color:
-              "#5d4037",
+              "#372C27",
             padding:
               "9px 14px",
             borderRadius:
@@ -1057,7 +1057,7 @@ const availableDates =
         <div
           style={{
             fontSize: "12px",
-            color: "#8d6e63",
+            color: "#754A2D",
           }}
         >
           The invitee will choose

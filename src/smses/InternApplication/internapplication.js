@@ -896,16 +896,16 @@ export default function InternApplication({
             marginBottom: 14,
             background: "none",
             border: "none",
-            color: "#a67c52",
+            color: "#9E6E3C",
             cursor: "pointer",
             fontSize: 14,
             fontWeight: 500,
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.color = "#7d5a50"
+            e.currentTarget.style.color = "#754A2D"
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.color = "#a67c52"
+            e.currentTarget.style.color = "#9E6E3C"
           }}
         >
           <ChevronLeft size={19} />

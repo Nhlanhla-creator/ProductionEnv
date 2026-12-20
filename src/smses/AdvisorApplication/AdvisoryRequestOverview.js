@@ -528,7 +528,7 @@ const AdvisoryRequestOverview = (data = {}, updateFormData) => {
                   disabled={data.compensationType === "pro-bono"}
                   className="form-input"
                   style={{
-                    backgroundColor: data.compensationType === "pro-bono" ? "#f3f4f6" : "white",
+                    backgroundColor: data.compensationType === "pro-bono" ? "#F1F1F1" : "white",
                     cursor: data.compensationType === "pro-bono" ? "not-allowed" : "text"
                   }}
                 />
@@ -754,7 +754,7 @@ const AdvisoryRequestOverview = (data = {}, updateFormData) => {
                 onChange={handleMatchingChange}
                 placeholder="R 0"
                 className="form-input"
-                style={{ color: data.minBudget ? 'black' : '#9CA3AF' }}
+                style={{ color: data.minBudget ? 'black' : '#6B6B6B' }}
               />
               <span className="mx-2">to</span>
               <input
@@ -764,7 +764,7 @@ const AdvisoryRequestOverview = (data = {}, updateFormData) => {
                 onChange={handleMatchingChange}
                 placeholder="R 0"
                 className="form-input"
-                style={{ color: data.maxBudget ? 'black' : '#9CA3AF' }}
+                style={{ color: data.maxBudget ? 'black' : '#6B6B6B' }}
               />
             </div>
           </FormField>

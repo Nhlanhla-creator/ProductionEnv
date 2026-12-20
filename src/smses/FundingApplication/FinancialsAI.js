@@ -462,7 +462,7 @@ export default function FinancialsGPT({
               {processingStatus || "Working..."}
             </p>
             {totalFiles > 0 && (
-              <p style={{ margin: 0, fontSize: "12px", color: "#9ca3af" }}>
+              <p style={{ margin: 0, fontSize: "12px", color: "#6B6B6B" }}>
                 File {Math.min(currentFileIndex, totalFiles)} of {totalFiles}
               </p>
             )}

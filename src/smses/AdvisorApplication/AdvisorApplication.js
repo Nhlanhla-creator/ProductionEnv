@@ -247,13 +247,13 @@ export default function AdvisorApplication({
             marginBottom: 14, 
             background: "none", 
             border: "none", 
-            color: "#a67c52", 
+            color: "#9E6E3C", 
             cursor: "pointer", 
             fontSize: 14, 
             fontWeight: 500 
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.color = "#7d5a50" }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = "#a67c52" }}
+          onMouseEnter={(e) => { e.currentTarget.style.color = "#754A2D" }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = "#9E6E3C" }}
         >
           <ChevronLeft size={19} /> Back to Applications
         </button>
@@ -321,7 +321,7 @@ export default function AdvisorApplication({
               fontSize: "clamp(0.8rem, 2vw, 1rem)",
               minWidth: "140px",
               justifyContent: "center",
-              backgroundColor: "#f3f4f6",
+              backgroundColor: "#F1F1F1",
               color: "#4b5563",
               border: "1px solid #e5e7eb",
               borderRadius: "8px",

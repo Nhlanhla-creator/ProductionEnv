@@ -36,7 +36,7 @@ const T = {
   ink: "#2d201c", body: "#3b2b26", muted: "#6b5b55", faint: "#8a7a74",
   line: "#ded8d4", lineSoft: "#e9e3df", lineStrong: "#b0a29b",
   bg: "#ffffff", panel: "#faf8f7", raised: "#f2eeec",
-  accent: "#4a352f", accentSoft: "#6b4f47", accentTint: "#f4efec",
+  accent: "#372C27", accentSoft: "#6b4f47", accentTint: "#f4efec",
   header: "#33231e",
   green: "#166534", greenBg: "#f0fdf4",
   amber: "#92400e", amberBg: "#fffbeb",
@@ -836,13 +836,13 @@ const CHART_VERSION = 4;
 const DEFAULT_CHART = {
   v: CHART_VERSION,
   actualType: "bar", budgetType: "line", varianceType: "scatter",
-  actualColor: "#1e40af", budgetColor: "#4a352f", showValues: false, showAxis: true,
+  actualColor: "#1e40af", budgetColor: "#372C27", showValues: false, showAxis: true,
 };
 const CHART_TYPES = [
   { value: "bar", label: "Bars" }, { value: "line", label: "Line" },
   { value: "area", label: "Area" }, { value: "scatter", label: "Circles" },
 ];
-const SWATCHES = ["#1e40af", "#4a352f", "#166534", "#991b1b", "#92400e", "#6d28d9", "#0e7490", "#be185d"];
+const SWATCHES = ["#1e40af", "#372C27", "#166534", "#991b1b", "#92400e", "#6d28d9", "#0e7490", "#be185d"];
 
 const baseChartType = (types) => {
   if (types.includes("line") || types.includes("area")) return "line";
@@ -1366,7 +1366,7 @@ const FilterDropdown = ({ options, value, onChange, onClose }) => {
   );
 };
 
-const BROWN = ["#3E2723", "#5D4037", "#795548", "#8D6E63", "#A1887F", "#BCAAA4"];
+const BROWN = ["#1C1C1C", "#372C27", "#795548", "#754A2D", "#A1887F", "#BCAAA4"];
 
 /* ────────────────────────────────────────────────────────────────────────────
    TrackingPanel
@@ -2869,7 +2869,7 @@ const AddDataWizard = ({ tabs, fy, docs, prefs, onSavePrefs, onBack: backWizard,
           <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap", marginBottom: "12px" }}>
             <span style={{
               fontSize: "11px", color: T.muted, background: T.amberBg,
-              border: "1px solid #fde68a", padding: "3px 8px", borderRadius: "6px", fontWeight: 600,
+              border: "1px solid #F5D7A8", padding: "3px 8px", borderRadius: "6px", fontWeight: 600,
             }}>
               Test / Demo Env
             </span>
@@ -3695,7 +3695,7 @@ const ReportGenerator = ({ tabs, fy, docs, meta, period, onClose, userId, userNa
 
     const splitTable = (kpi) => {
       if (!kpi.splitRows || !kpi.splitRows.length) return "";
-      let html = `<h4 style="color:#4a352f; font-size:10pt; margin:14px 0 4px;">${kpi.name} — ${kpi.splitTitle}</h4>`;
+      let html = `<h4 style="color:#372C27; font-size:10pt; margin:14px 0 4px;">${kpi.name} — ${kpi.splitTitle}</h4>`;
       html += `<table style="width:100%; border-collapse:collapse; font-size:9pt; margin:0 0 10px;">
         <thead>
           <tr style="background:#e9e3df; color:#2d201c;">
@@ -3911,16 +3911,16 @@ const ReportGenerator = ({ tabs, fy, docs, meta, period, onClose, userId, userNa
 
     let sectionsHtml = "";
     data.sections.forEach(section => {
-      sectionsHtml += `<h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">${section.name}</h2>`;
+      sectionsHtml += `<h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">${section.name}</h2>`;
 
       section.categories.forEach(cat => {
         if (cat.isPanel && cat.panelData) {
           sectionsHtml += `
-            <h3 style="color:#4a352f; font-size:12pt; margin:12px 0 6px;">${cat.name}</h3>
+            <h3 style="color:#372C27; font-size:12pt; margin:12px 0 6px;">${cat.name}</h3>
             ${panelHtml(cat.panelData)}`;
         } else if (cat.kpis.length) {
           sectionsHtml += `
-            <h3 style="color:#4a352f; font-size:12pt; margin:12px 0 6px;">${cat.name}</h3>
+            <h3 style="color:#372C27; font-size:12pt; margin:12px 0 6px;">${cat.name}</h3>
             ${kpiRows(cat.kpis)}
             ${includeBreakdown ? breakdownTables(cat.kpis) : ""}`;
         }
@@ -3930,7 +3930,7 @@ const ReportGenerator = ({ tabs, fy, docs, meta, period, onClose, userId, userNa
     let analysisHtml = "";
     if (includeAnalysis) {
       analysisHtml = `
-        <h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Analysis & Observations</h2>
+        <h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Analysis & Observations</h2>
         <div style="font-size:10pt; line-height:1.6;">`;
 
       data.sections.forEach(section => {
@@ -3980,7 +3980,7 @@ const ReportGenerator = ({ tabs, fy, docs, meta, period, onClose, userId, userNa
           </tr>`;
       });
       actionsHtml = `
-        <h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Actions</h2>
+        <h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Actions</h2>
         <p style="font-size:10pt; color:#6b5b55;">${data.actions.length} actions related to People Performance</p>
         <table style="width:100%; border-collapse:collapse; font-size:9pt; margin:8px 0;">
           <thead><tr style="background:#33231e; color:#fff;">

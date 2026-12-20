@@ -41,7 +41,7 @@ const onboardingSteps = [
 
 const headerStyle = {
   fontSize: 'clamp(1.2rem, 3vw, 1.5rem)',
-  color: '#3e2723',
+  color: '#1C1C1C',
   fontWeight: '600',
   margin: '0 0 5px 0',
   fontFamily: 'inherit',
@@ -308,7 +308,7 @@ export default function SupportProgramsPage() {
         .popup-inner {
           padding: clamp(20px, 5vw, 40px) clamp(15px, 4vw, 30px);
           text-align: center;
-          background: linear-gradient(135deg, #efebe9 0%, #d7ccc8 100%);
+          background: linear-gradient(135deg, #F1F1F1 0%, #E4E4E4 100%);
         }
         
         .popup-icon {
@@ -333,7 +333,7 @@ export default function SupportProgramsPage() {
         }
         
         .progress-dot.active {
-          background-color: #8d6e63;
+          background-color: #754A2D;
           transform: scale(1.3);
         }
         
@@ -361,19 +361,19 @@ export default function SupportProgramsPage() {
         }
         
         .btn-secondary {
-          border: 2px solid #8d6e63;
+          border: 2px solid #754A2D;
           background: transparent;
-          color: #8d6e63;
+          color: #754A2D;
         }
         
         .btn-secondary:hover {
-          background: #8d6e63;
+          background: #754A2D;
           color: white;
         }
         
         .btn-primary {
           border: none;
-          background: #8d6e63;
+          background: #754A2D;
           color: white;
         }
         
@@ -406,7 +406,7 @@ export default function SupportProgramsPage() {
               <h2 style={headerStyle}>
                 {onboardingSteps[currentOnboardingStep].title}
               </h2>
-              <p style={{ marginBottom: '15px', color: '#3e2723', lineHeight: '1.6', fontSize: 'clamp(0.9rem, 2vw, 1rem)' }}>
+              <p style={{ marginBottom: '15px', color: '#1C1C1C', lineHeight: '1.6', fontSize: 'clamp(0.9rem, 2vw, 1rem)' }}>
                 {onboardingSteps[currentOnboardingStep].content}
               </p>
               <div className="progress-dots">

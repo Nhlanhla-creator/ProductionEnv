@@ -14,7 +14,7 @@ export const EyeIcon = ({ onClick }) => (
       height="20"
       viewBox="0 0 24 24"
       fill="none"
-      stroke="#5d4037"
+      stroke="#372C27"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -36,7 +36,7 @@ export const TrendButton = ({ onClick }) => (
       height="16"
       viewBox="0 0 24 24"
       fill="none"
-      stroke="#5d4037"
+      stroke="#372C27"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -369,7 +369,7 @@ export const TrendModal = ({
         : "rgba(220,38,38,0.72)",
   );
   const barBorder = actual.map((v) =>
-    v === null ? "transparent" : v >= 0 ? "#5d4037" : "#dc2626",
+    v === null ? "transparent" : v >= 0 ? "#372C27" : "#dc2626",
   );
 
   const chartData = {
@@ -391,11 +391,11 @@ export const TrendModal = ({
             type: "line",
             label: item.name,
             data: actual,
-            borderColor: "#5d4037",
+            borderColor: "#372C27",
             backgroundColor: "rgba(93,64,55,0.08)",
             borderWidth: 2.5,
             pointRadius: 4,
-            pointBackgroundColor: "#5d4037",
+            pointBackgroundColor: "#372C27",
             pointBorderColor: "#fff",
             pointBorderWidth: 1.5,
             fill: false,
@@ -447,11 +447,11 @@ export const TrendModal = ({
           display: true,
           text: item.yAxisLabel
             ?? (item.isPercentage ? "Percentage (%)" : "Value"),
-          color: "#5d4037",
+          color: "#372C27",
         },
         grid: { color: "rgba(93,64,55,0.08)" },
         ticks: {
-          color: "#5d4037",
+          color: "#372C27",
           callback: item.yTickFmt
             ?? (item.isPercentage
               ? (v) => `${parseFloat(v).toFixed(1)}%`
@@ -459,8 +459,8 @@ export const TrendModal = ({
         },
       },
       x: {
-        title: { display: true, text: "Last 12 Months", color: "#5d4037" },
-        ticks: { maxRotation: 45, minRotation: 30, color: "#5d4037" },
+        title: { display: true, text: "Last 12 Months", color: "#372C27" },
+        ticks: { maxRotation: 45, minRotation: 30, color: "#372C27" },
         grid: { display: false },
       },
     },

@@ -20,8 +20,8 @@ const FormFieldCustom = ({ label, type, value, onChange, placeholder, rows = 3, 
   }
 
   const focusStyles = {
-    borderColor: "#a67c52",
-    boxShadow: "0 0 0 3px rgba(166, 124, 82, 0.1)"
+    borderColor: "#9E6E3C",
+    boxShadow: "0 0 0 3px rgba(158, 110, 60, 0.1)"
   }
 
   const blurStyles = {
@@ -33,7 +33,7 @@ const FormFieldCustom = ({ label, type, value, onChange, placeholder, rows = 3, 
     display: "block",
     fontSize: "14px",
     fontWeight: "600",
-    color: "#4a352f",
+    color: "#372C27",
     marginBottom: "8px",
   }
 

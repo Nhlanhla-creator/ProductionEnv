@@ -189,7 +189,7 @@ const CatalystDetailsModal = ({ catalyst, isOpen, onClose }) => {
                                             }}
                                             style={{
                                                 padding: '6px 12px',
-                                                backgroundColor: catalyst?.ndaUrl ? '#5d4037' : '#cccccc',
+                                                backgroundColor: catalyst?.ndaUrl ? '#372C27' : '#cccccc',
                                                 color: 'white',
                                                 border: 'none',
                                                 borderRadius: '4px',

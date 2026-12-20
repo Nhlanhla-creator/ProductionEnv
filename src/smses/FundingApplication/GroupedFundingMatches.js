@@ -212,8 +212,8 @@ const GroupedFundingMatches = () => {
             display: "inline-block",
             width: 32,
             height: 32,
-            border: "3px solid rgba(166,124,82,0.2)",
-            borderTopColor: "#a67c52",
+            border: "3px solid rgba(158, 110, 60,0.2)",
+            borderTopColor: "#9E6E3C",
             borderRadius: "50%",
             animation: "gfm-spin 0.8s linear infinite",
             marginBottom: 12,
@@ -257,11 +257,11 @@ const GroupedFundingMatches = () => {
   if (!sortedApps.length) {
     return (
       <div style={{ padding: "3rem", textAlign: "center" }}>
-        <FileText size={42} style={{ color: "#c8b6a6", marginBottom: 12 }} />
-        <h3 style={{ color: "#4a352f", marginBottom: 6, fontSize: 18, fontWeight: 700 }}>
+        <FileText size={42} style={{ color: "#BCAE9C", marginBottom: 12 }} />
+        <h3 style={{ color: "#372C27", marginBottom: 6, fontSize: 18, fontWeight: 700 }}>
           No Applications Yet
         </h3>
-        <p style={{ color: "#6b7280", marginBottom: 20 }}>
+        <p style={{ color: "#6B6B6B", marginBottom: 20 }}>
           Submit a funding application to start receiving funder matches.
         </p>
       </div>
@@ -297,8 +297,8 @@ const GroupedFundingMatches = () => {
                   alignItems: "center",
                   gap: 6,
                   padding: "6px 12px",
-                  background: "linear-gradient(135deg,#5d4037,#4a332a)",
-                  color: "#FAF7F2",
+                  background: "linear-gradient(135deg,#372C27,#4a332a)",
+                  color: "#F6F5F2",
                   borderRadius: 999,
                   fontSize: 12,
                   fontWeight: 700,
@@ -328,7 +328,7 @@ const GroupedFundingMatches = () => {
                   alignItems: "center",
                   gap: 14,
                   fontSize: 12,
-                  color: "#7D5A50",
+                  color: "#754A2D",
                   flexWrap: "wrap",
                 }}
               >
@@ -337,8 +337,8 @@ const GroupedFundingMatches = () => {
                   <span
                     style={{
                       padding: "2px 8px",
-                      background: "rgba(166,124,82,0.12)",
-                      color: "#7D5A50",
+                      background: "rgba(158, 110, 60,0.12)",
+                      color: "#754A2D",
                       borderRadius: 10,
                       fontSize: 11,
                       fontWeight: 500,
@@ -368,7 +368,7 @@ const GroupedFundingMatches = () => {
                     style={{
                       padding: "2px 8px",
                       background: "rgba(16,185,129,0.12)",
-                      color: "#10b981",
+                      color: "#2E7D5B",
                       borderRadius: 10,
                       fontSize: 11,
                       fontWeight: 600,

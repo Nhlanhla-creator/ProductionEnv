@@ -204,10 +204,10 @@ export const PROGRAMME_TEMPLATES = {
 // intentionally get a visually distinct, muted palette (feedback #14) so
 // terminal/outcome states don't read as "the next step after Admitted".
 export const STAGE_COLORS = {
-  pipeline: { color: "#7d5a50", bgColor: "#f5f0e1", borderColor: "#c8b6a6" },
+  pipeline: { color: "#754A2D", bgColor: "#F2F0E6", borderColor: "#BCAE9C" },
   admitted: { color: "#2e7d32", bgColor: "#e8f5e9", borderColor: "#a5d6a7" },
   declined: { color: "#b45309", bgColor: "#fff7ed", borderColor: "#fdba74" },
-  withdrawn: { color: "#6b7280", bgColor: "#f3f4f6", borderColor: "#d1d5db" },
+  withdrawn: { color: "#6B6B6B", bgColor: "#F1F1F1", borderColor: "#d1d5db" },
 };
 
 export const getStageColors = (group) => STAGE_COLORS[group] || STAGE_COLORS.pipeline;

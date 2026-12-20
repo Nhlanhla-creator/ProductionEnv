@@ -4,6 +4,7 @@ import { doc, getDoc, setDoc, serverTimestamp, collection, query, where, getDocs
 import { auth, db } from "../../firebaseConfig"
 import { onAuthStateChanged, getAuth } from "firebase/auth"
 import { X, ChevronRight, Info, FileText, TrendingUp, Download, Star, AlertCircle, CheckCircle } from "lucide-react"
+import { escapeHtml } from "../../utils/escapeHtml"
 
 const sendMessageToChatGPT = async (message /*, apiKey not needed */) => {
   try {
@@ -1314,7 +1315,7 @@ Keep it concise, professional, and actionable for career development.
                         fontFamily: 'system-ui, -apple-system, sans-serif'
                       }}
                       dangerouslySetInnerHTML={{
-                        __html: improvementSummary
+                        __html: escapeHtml(improvementSummary)
                           .replace(/### (.*?)$/gm, '<h4 style="color: #5D4037; font-size: 1.1rem; font-weight: 600; margin: 20px 0 12px 0; padding-bottom: 8px; border-bottom: 2px solid #8D6E63;">$1</h4>')
                           .replace(/\*\*(.*?)\*\*/g, '<strong style="color: #5D4037; font-weight: 600;">$1</strong>')
                           .replace(/^- (.*?)$/gm, '<div style="margin: 8px 0; padding-left: 16px; position: relative;"><span style="position: absolute; left: 0; color: #5D4037; font-weight: bold;">•</span>$1</div>')

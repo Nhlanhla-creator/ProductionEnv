@@ -267,7 +267,7 @@ const FunderDetailsModal = ({ funder, isOpen, onClose }) => {
                               style={{
                                 margin: 0,
                                 lineHeight: 1.5,
-                                color: "#5D4037",
+                                color: "#372C27",
                               }}
                             >
                               {profile.bio}
@@ -285,7 +285,7 @@ const FunderDetailsModal = ({ funder, isOpen, onClose }) => {
                               style={{
                                 margin: 0,
                                 lineHeight: 1.5,
-                                color: "#5D4037",
+                                color: "#372C27",
                               }}
                             >
                               {profile.keyAchievements}
@@ -520,11 +520,11 @@ const infoItemStyle = {
 const noteStyle = { 
     marginTop: "16px", 
     padding: "12px", 
-    background: "rgba(166,124,82,0.05)", 
+    background: "rgba(158, 110, 60,0.05)", 
     borderRadius: "6px", 
     border: "1px solid #E8D5C4", 
     fontSize: "0.8rem", 
-    color: "#8D6E63", 
+    color: "#754A2D", 
     fontStyle: "italic" 
 }
 

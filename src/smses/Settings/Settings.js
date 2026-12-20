@@ -20,13 +20,13 @@ import { useLocation } from "react-router-dom"
 export default function Settings() {
   const { pathname } = useLocation()
   const colors = {
-    lightBrown: "#f5f0e1",
-    mediumBrown: "#e6d7c3",
-    accentBrown: "#c8b6a6",
-    primaryBrown: "#a67c52",
-    darkBrown: "#7d5a50",
-    textBrown: "#4a352f",
-    backgroundBrown: "#faf7f2",
+    lightBrown: "#F2F0E6",
+    mediumBrown: "#E4E4E4",
+    accentBrown: "#BCAE9C",
+    primaryBrown: "#9E6E3C",
+    darkBrown: "#754A2D",
+    textBrown: "#372C27",
+    backgroundBrown: "#F6F5F2",
     paleBrown: "#f0e6d9",
   }
 
@@ -1032,7 +1032,7 @@ const handleUpdateRole = async (memberId, newRole) => {
                 padding: "1.25rem 1.5rem",
                 border: "none",
                 backgroundColor: "transparent",
-                color: activeTab === tab.key ? colors.textBrown : "#6b7280",
+                color: activeTab === tab.key ? colors.textBrown : "#6B6B6B",
                 fontWeight: activeTab === tab.key ? "600" : "500",
                 fontSize: "0.95rem",
                 cursor: tab.disabled ? "not-allowed" : "pointer",
@@ -1063,7 +1063,7 @@ const handleUpdateRole = async (memberId, newRole) => {
                 </h2>
                 <p
                   style={{
-                    color: "#6b7280",
+                    color: "#6B6B6B",
                     fontSize: "0.95rem",
                     marginBottom: "2rem",
                   }}
@@ -1225,7 +1225,7 @@ const handleUpdateRole = async (memberId, newRole) => {
                     style={{
                       padding: "0.75rem 1.5rem",
                       backgroundColor: "transparent",
-                      color: "#6b7280",
+                      color: "#6B6B6B",
                       border: `1px solid ${colors.mediumBrown}`,
                       borderRadius: "8px",
                       fontSize: "0.95rem",
@@ -1262,7 +1262,7 @@ const handleUpdateRole = async (memberId, newRole) => {
                 </h2>
                 <p
                   style={{
-                    color: "#6b7280",
+                    color: "#6B6B6B",
                     fontSize: "0.95rem",
                     marginBottom: "2rem",
                   }}
@@ -1282,7 +1282,7 @@ const handleUpdateRole = async (memberId, newRole) => {
                 </h3>
                 <p
                   style={{
-                    color: "#6b7280",
+                    color: "#6B6B6B",
                     fontSize: "0.95rem",
                     marginBottom: "1.5rem",
                   }}
@@ -1323,7 +1323,7 @@ const handleUpdateRole = async (memberId, newRole) => {
                 </h2>
                 <p
                   style={{
-                    color: "#6b7280",
+                    color: "#6B6B6B",
                     fontSize: "1rem",
                     margin: 0,
                   }}
@@ -1454,7 +1454,7 @@ const handleUpdateRole = async (memberId, newRole) => {
         Team Management
       </h2>
       <p style={{
-        color: "#6b7280",
+        color: "#6B6B6B",
         fontSize: "0.95rem",
         marginBottom: "2rem",
       }}>
@@ -1472,7 +1472,7 @@ const handleUpdateRole = async (memberId, newRole) => {
         <h3 style={{ color: colors.textBrown, fontSize: "1.1rem", fontWeight: "600", margin: "0 0 0.5rem 0" }}>
           Create your company
         </h3>
-        <p style={{ color: "#6b7280", fontSize: "0.95rem", margin: "0 0 1rem 0" }}>
+        <p style={{ color: "#6B6B6B", fontSize: "0.95rem", margin: "0 0 1rem 0" }}>
           Set up a company to add team members and send invitations. You'll be the owner.
         </p>
         <input
@@ -1574,7 +1574,7 @@ const handleUpdateRole = async (memberId, newRole) => {
           </h3>
 
           {companyMembers.length === 0 ? (
-            <p style={{ color: "#6b7280", textAlign: "center", padding: "2rem" }}>
+            <p style={{ color: "#6B6B6B", textAlign: "center", padding: "2rem" }}>
               No team members yet. Invite someone to join!
             </p>
           ) : (
@@ -1624,7 +1624,7 @@ const handleUpdateRole = async (memberId, newRole) => {
                           {member.username || member.email}
                         </p>
                         <p style={{
-                          color: "#6b7280",
+                          color: "#6B6B6B",
                           fontSize: "0.875rem",
                           margin: "0.25rem 0 0 0",
                         }}>
@@ -1710,7 +1710,7 @@ const handleUpdateRole = async (memberId, newRole) => {
               Pending Invitations ({invitations.length})
             </h3>
             {invitations.length === 0 ? (
-              <p style={{ color: "#6b7280", textAlign: "center", padding: "1rem" }}>
+              <p style={{ color: "#6B6B6B", textAlign: "center", padding: "1rem" }}>
                 No pending invitations.
               </p>
             ) : (
@@ -1729,7 +1729,7 @@ const handleUpdateRole = async (memberId, newRole) => {
                   }}>
                     <div>
                       <p style={{ color: colors.textBrown, fontWeight: "500", margin: 0 }}>{inv.email}</p>
-                      <p style={{ color: "#6b7280", fontSize: "0.85rem", margin: "0.25rem 0 0 0" }}>
+                      <p style={{ color: "#6B6B6B", fontSize: "0.85rem", margin: "0.25rem 0 0 0" }}>
                         {inv.role} · {inv.emailSent
                           ? "Email sent"
                           : inv.emailError
@@ -1805,7 +1805,7 @@ const handleUpdateRole = async (memberId, newRole) => {
                   {perm.role}
                 </p>
                 <p style={{
-                  color: "#6b7280",
+                  color: "#6B6B6B",
                   fontSize: "0.875rem",
                   margin: 0,
                 }}>
@@ -1838,7 +1838,7 @@ const handleUpdateRole = async (memberId, newRole) => {
       </h2>
       <p
         style={{
-          color: "#6b7280",
+          color: "#6B6B6B",
           fontSize: "1rem",
           margin: 0,
         }}
@@ -1871,7 +1871,7 @@ const handleUpdateRole = async (memberId, newRole) => {
             Two-Factor Authentication
           </h3>
           <p style={{
-            color: "#6b7280",
+            color: "#6B6B6B",
             fontSize: "0.95rem",
             margin: 0,
             lineHeight: 1.5,
@@ -1886,7 +1886,7 @@ const handleUpdateRole = async (memberId, newRole) => {
         }}>
           <span style={{
             padding: "0.5rem 1rem",
-            backgroundColor: twoFactorEnabled ? "#d1fae5" : "#fee2e2",
+            backgroundColor: twoFactorEnabled ? "#E6F3EC" : "#fee2e2",
             color: twoFactorEnabled ? "#065f46" : "#991b1b",
             borderRadius: "8px",
             fontSize: "0.875rem",
@@ -1903,7 +1903,7 @@ const handleUpdateRole = async (memberId, newRole) => {
           alignItems: "center",
           gap: "1rem",
           padding: "1rem",
-          backgroundColor: "#d1fae5",
+          backgroundColor: "#E6F3EC",
           borderRadius: "8px",
           border: "1px solid #a7f3d0",
         }}>
@@ -1941,9 +1941,9 @@ const handleUpdateRole = async (memberId, newRole) => {
           alignItems: "center",
           gap: "1rem",
           padding: "1rem",
-          backgroundColor: "#fef3c7",
+          backgroundColor: "#FFF1DC",
           borderRadius: "8px",
-          border: "1px solid #fde68a",
+          border: "1px solid #F5D7A8",
         }}>
           <div style={{ flex: 1 }}>
             <p style={{
@@ -2104,7 +2104,7 @@ const handleUpdateRole = async (memberId, newRole) => {
           style={{
             padding: "0.75rem 1.5rem",
             backgroundColor: "white",
-            color: "#6b7280",
+            color: "#6B6B6B",
             border: `1px solid ${colors.mediumBrown}`,
             borderRadius: "8px",
             fontSize: "0.95rem",
@@ -2154,7 +2154,7 @@ const handleUpdateRole = async (memberId, newRole) => {
                 </h2>
                 <p
                   style={{
-                    color: "#6b7280",
+                    color: "#6B6B6B",
                     fontSize: "1rem",
                     margin: 0,
                   }}
@@ -2194,7 +2194,7 @@ const handleUpdateRole = async (memberId, newRole) => {
           style={{
             backgroundColor: "#fafafa",
             padding: "1.5rem 3rem",
-            borderBottom: "1px solid #f3f4f6",
+            borderBottom: "1px solid #F1F1F1",
           }}
         >
           <h3
@@ -2210,7 +2210,7 @@ const handleUpdateRole = async (memberId, newRole) => {
           </h3>
           <p
             style={{
-              color: "#6b7280",
+              color: "#6B6B6B",
               fontSize: "0.95rem",
               margin: "0.5rem 0 0 0",
             }}
@@ -2245,7 +2245,7 @@ const handleUpdateRole = async (memberId, newRole) => {
               </h4>
               <p
                 style={{
-                  color: "#6b7280",
+                  color: "#6B6B6B",
                   fontSize: "0.9rem",
                   margin: 0,
                 }}
@@ -2295,7 +2295,7 @@ const handleUpdateRole = async (memberId, newRole) => {
               </h4>
               <p
                 style={{
-                  color: "#6b7280",
+                  color: "#6B6B6B",
                   fontSize: "0.9rem",
                   margin: 0,
                 }}
@@ -2486,7 +2486,7 @@ const handleUpdateRole = async (memberId, newRole) => {
             background: "none",
             border: "none",
             fontSize: "1.5rem",
-            color: "#6b7280",
+            color: "#6B6B6B",
             cursor: "pointer",
             padding: "0.5rem",
           }}
@@ -2642,7 +2642,7 @@ const handleUpdateRole = async (memberId, newRole) => {
     bottom: "20px",
     right: "20px",
     padding: "12px 20px",
-    backgroundColor: toast.type === "success" ? "#10b981" : "#ef4444",
+    backgroundColor: toast.type === "success" ? "#2E7D5B" : "#ef4444",
     color: "white",
     borderRadius: "8px",
     fontSize: "14px",

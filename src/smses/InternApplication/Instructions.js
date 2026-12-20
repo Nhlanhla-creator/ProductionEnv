@@ -21,7 +21,7 @@ const Instructions = ({ data, updateData }) => {
         style={{
           fontSize: "32px",
           fontWeight: "700",
-          color: "#5d4037",
+          color: "#372C27",
           marginBottom: "8px",
           letterSpacing: "-0.02em",
         }}
@@ -32,7 +32,7 @@ const Instructions = ({ data, updateData }) => {
         style={{
           width: "80px",
           height: "3px",
-          backgroundColor: "#8d6e63",
+          backgroundColor: "#754A2D",
           marginBottom: "40px",
           borderRadius: "2px",
         }}
@@ -41,18 +41,18 @@ const Instructions = ({ data, updateData }) => {
       {/* Overview Section */}
       <div
         style={{
-          backgroundColor: "#f5f2f0",
+          backgroundColor: "#F6F5F2",
           borderRadius: "12px",
           padding: "24px",
           marginBottom: "24px",
-          borderLeft: "4px solid #8d6e63",
+          borderLeft: "4px solid #754A2D",
         }}
       >
         <h2
           style={{
             fontSize: "20px",
             fontWeight: "600",
-            color: "#5d4037",
+            color: "#372C27",
             marginBottom: "12px",
           }}
         >
@@ -77,19 +77,19 @@ const Instructions = ({ data, updateData }) => {
           }}
         >
           <li style={{ padding: "6px 0", fontSize: "15px", color: "#6d4c41", display: "flex", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{ color: "#8d6e63" }}>•</span>
+            <span style={{ color: "#754A2D" }}>•</span>
             <span><strong>Instructions:</strong> Review the application guidelines and requirements</span>
           </li>
           <li style={{ padding: "6px 0", fontSize: "15px", color: "#6d4c41", display: "flex", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{ color: "#8d6e63" }}>•</span>
+            <span style={{ color: "#754A2D" }}>•</span>
             <span><strong>Job Overview:</strong> Provide details about the internship position</span>
           </li>
           <li style={{ padding: "6px 0", fontSize: "15px", color: "#6d4c41", display: "flex", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{ color: "#8d6e63" }}>•</span>
+            <span style={{ color: "#754A2D" }}>•</span>
             <span><strong>Internship Request:</strong> Specify the number of interns needed and requirements</span>
           </li>
           <li style={{ padding: "6px 0", fontSize: "15px", color: "#6d4c41", display: "flex", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{ color: "#8d6e63" }}>•</span>
+            <span style={{ color: "#754A2D" }}>•</span>
             <span><strong>Matching Agreement:</strong> Review and accept the terms and conditions</span>
           </li>
         </ul>
@@ -98,18 +98,18 @@ const Instructions = ({ data, updateData }) => {
       {/* How to Complete Section */}
       <div
         style={{
-          backgroundColor: "#f5f2f0",
+          backgroundColor: "#F6F5F2",
           borderRadius: "12px",
           padding: "24px",
           marginBottom: "24px",
-          borderLeft: "4px solid #8d6e63",
+          borderLeft: "4px solid #754A2D",
         }}
       >
         <h2
           style={{
             fontSize: "20px",
             fontWeight: "600",
-            color: "#5d4037",
+            color: "#372C27",
             marginBottom: "12px",
           }}
         >
@@ -123,23 +123,23 @@ const Instructions = ({ data, updateData }) => {
           }}
         >
           <li style={{ padding: "6px 0", fontSize: "15px", color: "#6d4c41", display: "flex", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{ color: "#8d6e63" }}>1.</span>
+            <span style={{ color: "#754A2D" }}>1.</span>
             <span>Navigate through each section using the tracker buttons at the top of the page</span>
           </li>
           <li style={{ padding: "6px 0", fontSize: "15px", color: "#6d4c41", display: "flex", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{ color: "#8d6e63" }}>2.</span>
+            <span style={{ color: "#754A2D" }}>2.</span>
             <span>Fill in all required fields marked with a red asterisk (*)</span>
           </li>
           <li style={{ padding: "6px 0", fontSize: "15px", color: "#6d4c41", display: "flex", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{ color: "#8d6e63" }}>3.</span>
+            <span style={{ color: "#754A2D" }}>3.</span>
             <span>Use the "Save & Continue" button to save your progress and move to the next section</span>
           </li>
           <li style={{ padding: "6px 0", fontSize: "15px", color: "#6d4c41", display: "flex", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{ color: "#8d6e63" }}>4.</span>
+            <span style={{ color: "#754A2D" }}>4.</span>
             <span>You can return to previous sections at any time to make changes</span>
           </li>
           <li style={{ padding: "6px 0", fontSize: "15px", color: "#6d4c41", display: "flex", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{ color: "#8d6e63" }}>5.</span>
+            <span style={{ color: "#754A2D" }}>5.</span>
             <span>Once all sections are complete, submit your application for review</span>
           </li>
         </ul>
@@ -150,7 +150,7 @@ const Instructions = ({ data, updateData }) => {
             backgroundColor: "#e8e0d8",
             borderRadius: "6px",
             fontSize: "14px",
-            color: "#5d4037",
+            color: "#372C27",
           }}
         >
           💡 <strong>Note:</strong> Your progress is automatically saved when you click "Save & Continue". You can leave and
@@ -172,7 +172,7 @@ const Instructions = ({ data, updateData }) => {
           style={{
             fontSize: "20px",
             fontWeight: "600",
-            color: "#5d4037",
+            color: "#372C27",
             marginBottom: "12px",
           }}
         >
@@ -207,18 +207,18 @@ const Instructions = ({ data, updateData }) => {
       {/* Purpose Section */}
       <div
         style={{
-          backgroundColor: "#f5f2f0",
+          backgroundColor: "#F6F5F2",
           borderRadius: "12px",
           padding: "24px",
           marginBottom: "24px",
-          borderLeft: "4px solid #8d6e63",
+          borderLeft: "4px solid #754A2D",
         }}
       >
         <h2
           style={{
             fontSize: "20px",
             fontWeight: "600",
-            color: "#5d4037",
+            color: "#372C27",
             marginBottom: "12px",
           }}
         >
@@ -242,23 +242,23 @@ const Instructions = ({ data, updateData }) => {
           }}
         >
           <li style={{ padding: "6px 0", fontSize: "15px", color: "#6d4c41", display: "flex", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{ color: "#8d6e63" }}>•</span>
+            <span style={{ color: "#754A2D" }}>•</span>
             <span>Create your comprehensive internship profile</span>
           </li>
           <li style={{ padding: "6px 0", fontSize: "15px", color: "#6d4c41", display: "flex", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{ color: "#8d6e63" }}>•</span>
+            <span style={{ color: "#754A2D" }}>•</span>
             <span>Match you with suitable candidates from our talent pool</span>
           </li>
           <li style={{ padding: "6px 0", fontSize: "15px", color: "#6d4c41", display: "flex", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{ color: "#8d6e63" }}>•</span>
+            <span style={{ color: "#754A2D" }}>•</span>
             <span>Evaluate the suitability of your internship opportunity</span>
           </li>
           <li style={{ padding: "6px 0", fontSize: "15px", color: "#6d4c41", display: "flex", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{ color: "#8d6e63" }}>•</span>
+            <span style={{ color: "#754A2D" }}>•</span>
             <span>Support decision-making by the review committee</span>
           </li>
           <li style={{ padding: "6px 0", fontSize: "15px", color: "#6d4c41", display: "flex", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{ color: "#8d6e63" }}>•</span>
+            <span style={{ color: "#754A2D" }}>•</span>
             <span>Track and manage internship placements</span>
           </li>
         </ul>
@@ -278,7 +278,7 @@ const Instructions = ({ data, updateData }) => {
           style={{
             fontSize: "20px",
             fontWeight: "600",
-            color: "#5d4037",
+            color: "#372C27",
             marginBottom: "12px",
           }}
         >

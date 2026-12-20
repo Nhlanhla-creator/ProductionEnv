@@ -16,7 +16,7 @@ import {
 /* ─── Categories — same vocabulary as the Governance Calendar ───────────── */
 const RAPS_CATEGORIES = [
   { name: "Strategy & Execution", color: "#2196F3", bg: "#E3F2FD" },
-  { name: "Financial Performance", color: "#FF9800", bg: "#FFF3E0" },
+  { name: "Financial Performance", color: "#FF9800", bg: "#FFF1DC" },
   { name: "Operational Performance", color: "#9C27B0", bg: "#F3E5F5" },
   { name: "People", color: "#FF5722", bg: "#FBE9E7" },
   { name: "ESG Impact", color: "#8BC34A", bg: "#F1F8E9" },
@@ -626,7 +626,7 @@ const RapsActions = ({ isInvestorView, targetUid }) => {
   const statusBadge = (status) => {
     const map = {
       "Not Done": { bg: "#FFEBEE", color: "#C62828" },
-      "In Progress": { bg: "#FFF3E0", color: "#E65100" },
+      "In Progress": { bg: "#FFF1DC", color: "#B86E00" },
       Done: { bg: "#E8F5E9", color: "#2E7D32" },
     };
     const s = map[status] || map["Not Done"];
@@ -641,7 +641,7 @@ const RapsActions = ({ isInvestorView, targetUid }) => {
 
   /* Each chip is a button into its own slice of the data. */
   const STAT_CHIPS = [
-    { key: "active", value: stats.active, label: "Active", hint: "All actions not yet archived", icon: <FaTasks size={12} />, bg: "#FFF3E0", color: "#E65100" },
+    { key: "active", value: stats.active, label: "Active", hint: "All actions not yet archived", icon: <FaTasks size={12} />, bg: "#FFF1DC", color: "#B86E00" },
     { key: "done", value: stats.done, label: "Done, not archived", hint: "Completed but still on the active list", icon: <FaCheckCircle size={12} />, bg: "#E8F5E9", color: "#2E7D32" },
     { key: "overdue", value: stats.overdue, label: "Overdue", hint: "Past their due date and not done", icon: <FaExclamationTriangle size={12} />, bg: "#FFEBEE", color: "#C62828" },
     { key: "archived", value: stats.archived, label: "Archived", hint: "Filed away — still here if you need them", icon: <FaArchive size={12} />, bg: "#ECEFF1", color: "#455A64" },
@@ -662,7 +662,7 @@ const RapsActions = ({ isInvestorView, targetUid }) => {
         <div style={{
           padding: "12px 16px", borderRadius: "8px", marginBottom: "16px",
           display: "flex", justifyContent: "space-between", alignItems: "center",
-          backgroundColor: notification.type === "success" ? "#E8F5E9" : notification.type === "warning" ? "#FFF3E0" : notification.type === "error" ? "#FFEBEE" : "#E3F2FD",
+          backgroundColor: notification.type === "success" ? "#E8F5E9" : notification.type === "warning" ? "#FFF1DC" : notification.type === "error" ? "#FFEBEE" : "#E3F2FD",
           borderLeft: `4px solid ${notification.type === "success" ? "#4CAF50" : notification.type === "warning" ? "#FF9800" : notification.type === "error" ? "#F44336" : "#2196F3"}`,
         }}>
           <span style={{ display: "flex", alignItems: "center", gap: "8px", color: "#372C27", fontSize: "14px" }}>

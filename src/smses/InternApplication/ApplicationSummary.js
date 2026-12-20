@@ -58,7 +58,7 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
           fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
           minHeight: "100vh",
           width: "100%",
-          background: "linear-gradient(135deg, #faf7f2 0%, #f5f0e1 50%, #f0e6d9 100%)",
+          background: "linear-gradient(135deg, #F6F5F2 0%, #F2F0E6 50%, #f0e6d9 100%)",
         
           boxSizing: "border-box",
           transition: "all 0.3s ease",
@@ -74,9 +74,9 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
           {/* Back */}
           {(
             <button onClick={handleBack}
-              style={{ display:"flex", alignItems:"center", gap:7, padding:"10px 0", marginBottom:14, background:"none", border:"none", color:"#a67c52", cursor:"pointer", fontSize:14, fontWeight:500 }}
-              onMouseEnter={(e) => { e.currentTarget.style.color="#7d5a50" }}
-              onMouseLeave={(e) => { e.currentTarget.style.color="#a67c52" }}
+              style={{ display:"flex", alignItems:"center", gap:7, padding:"10px 0", marginBottom:14, background:"none", border:"none", color:"#9E6E3C", cursor:"pointer", fontSize:14, fontWeight:500 }}
+              onMouseEnter={(e) => { e.currentTarget.style.color="#754A2D" }}
+              onMouseLeave={(e) => { e.currentTarget.style.color="#9E6E3C" }}
             >
               <ChevronLeft size={19} /> Back to Applications
             </button>
@@ -103,7 +103,7 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                 right: "-20%",
                 width: "400px",
                 height: "400px",
-                background: "radial-gradient(circle, rgba(166, 124, 82, 0.1) 0%, transparent 70%)",
+                background: "radial-gradient(circle, rgba(158, 110, 60, 0.1) 0%, transparent 70%)",
                 borderRadius: "50%",
               }}
             />
@@ -122,7 +122,7 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
               <div style={{ flex: "1", minWidth: "250px" }}>
                 <h1
                   style={{
-                    background: "linear-gradient(135deg, #4a352f, #7d5a50)",
+                    background: "linear-gradient(135deg, #372C27, #754A2D)",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     fontSize: "clamp(24px, 4vw, 36px)",
@@ -135,7 +135,7 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                 </h1>
                 <p
                   style={{
-                    color: "#7d5a50",
+                    color: "#754A2D",
                     fontSize: "clamp(14px, 2vw, 18px)",
                     margin: 0,
                     fontWeight: "500",
@@ -152,26 +152,26 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                   alignItems: "center",
                   gap: "8px",
                   padding: "12px 20px",
-                  background: "linear-gradient(135deg, #a67c52, #7d5a50)",
-                  color: "#faf7f2",
+                  background: "linear-gradient(135deg, #9E6E3C, #754A2D)",
+                  color: "#F6F5F2",
                   border: "none",
                   borderRadius: "12px",
                   fontSize: "14px",
                   fontWeight: "600",
                   cursor: "pointer",
                   transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-                  boxShadow: "0 4px 16px rgba(166, 124, 82, 0.3)",
+                  boxShadow: "0 4px 16px rgba(158, 110, 60, 0.3)",
                   minWidth: "140px",
                   justifyContent: "center",
                   flexShrink: 0,
                 }}
                 onMouseEnter={(e) => {
                   e.target.style.transform = "translateY(-2px)"
-                  e.target.style.boxShadow = "0 8px 24px rgba(166, 124, 82, 0.4)"
+                  e.target.style.boxShadow = "0 8px 24px rgba(158, 110, 60, 0.4)"
                 }}
                 onMouseLeave={(e) => {
                   e.target.style.transform = "translateY(0)"
-                  e.target.style.boxShadow = "0 4px 16px rgba(166, 124, 82, 0.3)"
+                  e.target.style.boxShadow = "0 4px 16px rgba(158, 110, 60, 0.3)"
                 }}
               >
                 <Edit size={16} /> Edit Application
@@ -206,29 +206,29 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                   alignItems: "center",
                   padding: "16px 20px",
                   background: expandedSections.internshipRequest
-                    ? "linear-gradient(135deg, #a67c52, #7d5a50)"
-                    : "linear-gradient(135deg, #e6d7c3, #c8b6a6)",
+                    ? "linear-gradient(135deg, #9E6E3C, #754A2D)"
+                    : "linear-gradient(135deg, #E4E4E4, #BCAE9C)",
                   cursor: "pointer",
                   transition: "all 0.3s ease",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                  <User size={20} color={expandedSections.internshipRequest ? "#faf7f2" : "#4a352f"} />
+                  <User size={20} color={expandedSections.internshipRequest ? "#F6F5F2" : "#372C27"} />
                   <h2
                     style={{
                       margin: 0,
                       fontSize: "clamp(16px, 2.5vw, 20px)",
                       fontWeight: "700",
-                      color: expandedSections.internshipRequest ? "#faf7f2" : "#4a352f",
+                      color: expandedSections.internshipRequest ? "#F6F5F2" : "#372C27",
                     }}
                   >
                     Internship Request Details
                   </h2>
                 </div>
                 {expandedSections.internshipRequest ? (
-                  <ChevronUp size={20} color="#faf7f2" />
+                  <ChevronUp size={20} color="#F6F5F2" />
                 ) : (
-                  <ChevronDown size={20} color="#4a352f" />
+                  <ChevronDown size={20} color="#372C27" />
                 )}
               </div>
               {expandedSections.internshipRequest && (
@@ -287,7 +287,7 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                           style={{
                             display: "block",
                             fontSize: "12px",
-                            color: "#7d5a50",
+                            color: "#754A2D",
                             marginBottom: "6px",
                             fontWeight: "600",
                             textTransform: "uppercase",
@@ -299,7 +299,7 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                         <span
                           style={{
                             fontSize: "14px",
-                            color: "#4a352f",
+                            color: "#372C27",
                             fontWeight: "500",
                             lineHeight: "1.4",
                           }}
@@ -313,17 +313,17 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                     <div
                       style={{
                         marginTop: "16px",
-                        background: "rgba(166, 124, 82, 0.1)",
+                        background: "rgba(158, 110, 60, 0.1)",
                         borderRadius: "12px",
                         padding: "16px",
-                        border: "1px solid rgba(166, 124, 82, 0.2)",
+                        border: "1px solid rgba(158, 110, 60, 0.2)",
                       }}
                     >
                       <span
                         style={{
                           display: "block",
                           fontSize: "12px",
-                          color: "#7d5a50",
+                          color: "#754A2D",
                           marginBottom: "8px",
                           fontWeight: "700",
                           textTransform: "uppercase",
@@ -335,7 +335,7 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                       <div
                         style={{
                           fontSize: "14px",
-                          color: "#4a352f",
+                          color: "#372C27",
                           fontWeight: "500",
                           lineHeight: "1.6",
                           whiteSpace: "pre-wrap",
@@ -369,29 +369,29 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                   alignItems: "center",
                   padding: "16px 20px",
                   background: expandedSections.jobOverview
-                    ? "linear-gradient(135deg, #7d5a50, #4a352f)"
-                    : "linear-gradient(135deg, #e6d7c3, #c8b6a6)",
+                    ? "linear-gradient(135deg, #754A2D, #372C27)"
+                    : "linear-gradient(135deg, #E4E4E4, #BCAE9C)",
                   cursor: "pointer",
                   transition: "all 0.3s ease",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                  <Briefcase size={20} color={expandedSections.jobOverview ? "#faf7f2" : "#4a352f"} />
+                  <Briefcase size={20} color={expandedSections.jobOverview ? "#F6F5F2" : "#372C27"} />
                   <h2
                     style={{
                       margin: 0,
                       fontSize: "clamp(16px, 2.5vw, 20px)",
                       fontWeight: "700",
-                      color: expandedSections.jobOverview ? "#faf7f2" : "#4a352f",
+                      color: expandedSections.jobOverview ? "#F6F5F2" : "#372C27",
                     }}
                   >
                     Internship Overview
                   </h2>
                 </div>
                 {expandedSections.jobOverview ? (
-                  <ChevronUp size={20} color="#faf7f2" />
+                  <ChevronUp size={20} color="#F6F5F2" />
                 ) : (
-                  <ChevronDown size={20} color="#4a352f" />
+                  <ChevronDown size={20} color="#372C27" />
                 )}
               </div>
               {expandedSections.jobOverview && (
@@ -437,7 +437,7 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                           style={{
                             display: "block",
                             fontSize: "12px",
-                            color: "#7d5a50",
+                            color: "#754A2D",
                             marginBottom: "6px",
                             fontWeight: "600",
                             textTransform: "uppercase",
@@ -449,7 +449,7 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                         <span
                           style={{
                             fontSize: "14px",
-                            color: "#4a352f",
+                            color: "#372C27",
                             fontWeight: "500",
                             lineHeight: "1.4",
                           }}
@@ -472,17 +472,17 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                           key={i}
                           style={{
                             marginBottom: "16px",
-                            background: "rgba(166, 124, 82, 0.1)",
+                            background: "rgba(158, 110, 60, 0.1)",
                             borderRadius: "12px",
                             padding: "16px",
-                            border: "1px solid rgba(166, 124, 82, 0.2)",
+                            border: "1px solid rgba(158, 110, 60, 0.2)",
                           }}
                         >
                           <span
                             style={{
                               display: "block",
                               fontSize: "12px",
-                              color: "#7d5a50",
+                              color: "#754A2D",
                               marginBottom: "8px",
                               fontWeight: "700",
                               textTransform: "uppercase",
@@ -494,7 +494,7 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                           <div
                             style={{
                               fontSize: "14px",
-                              color: "#4a352f",
+                              color: "#372C27",
                               fontWeight: "500",
                               lineHeight: "1.6",
                               whiteSpace: "pre-wrap",
@@ -529,29 +529,29 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                   alignItems: "center",
                   padding: "16px 20px",
                   background: expandedSections.matchingAgreement
-                    ? "linear-gradient(135deg, #c8b6a6, #a67c52)"
-                    : "linear-gradient(135deg, #e6d7c3, #c8b6a6)",
+                    ? "linear-gradient(135deg, #BCAE9C, #9E6E3C)"
+                    : "linear-gradient(135deg, #E4E4E4, #BCAE9C)",
                   cursor: "pointer",
                   transition: "all 0.3s ease",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                  <Handshake size={20} color={expandedSections.matchingAgreement ? "#faf7f2" : "#4a352f"} />
+                  <Handshake size={20} color={expandedSections.matchingAgreement ? "#F6F5F2" : "#372C27"} />
                   <h2
                     style={{
                       margin: 0,
                       fontSize: "clamp(16px, 2.5vw, 20px)",
                       fontWeight: "700",
-                      color: expandedSections.matchingAgreement ? "#faf7f2" : "#4a352f",
+                      color: expandedSections.matchingAgreement ? "#F6F5F2" : "#372C27",
                     }}
                   >
                     Matching Agreement
                   </h2>
                 </div>
                 {expandedSections.matchingAgreement ? (
-                  <ChevronUp size={20} color="#faf7f2" />
+                  <ChevronUp size={20} color="#F6F5F2" />
                 ) : (
-                  <ChevronDown size={20} color="#4a352f" />
+                  <ChevronDown size={20} color="#372C27" />
                 )}
               </div>
               {expandedSections.matchingAgreement && (
@@ -615,7 +615,7 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                               width: "18px",
                               height: "18px",
                               borderRadius: "4px",
-                              background: item.value ? "linear-gradient(135deg, #a67c52, #7d5a50)" : "#e5e5e5",
+                              background: item.value ? "linear-gradient(135deg, #9E6E3C, #754A2D)" : "#e5e5e5",
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
@@ -629,7 +629,7 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                           <span
                             style={{
                               fontSize: "12px",
-                              color: "#7d5a50",
+                              color: "#754A2D",
                               fontWeight: "600",
                               textTransform: "uppercase",
                               letterSpacing: "0.5px",
@@ -641,7 +641,7 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
                         <span
                           style={{
                             fontSize: "13px",
-                            color: "#4a352f",
+                            color: "#372C27",
                             fontWeight: "400",
                             lineHeight: "1.4",
                             display: "block",
@@ -684,26 +684,26 @@ const ApplicationSummary = ({ formData, applicationId, onEdit, onBack }) => {
               onClick={() => window.location.href = "/intern-matches-page"}
               style={{
                 padding: "14px 28px",
-                background: "linear-gradient(135deg, #a67c52, #7d5a50)",
-                color: "#faf7f2",
+                background: "linear-gradient(135deg, #9E6E3C, #754A2D)",
+                color: "#F6F5F2",
                 border: "none",
                 borderRadius: "12px",
                 fontSize: "clamp(14px, 2vw, 16px)",
                 fontWeight: "600",
                 cursor: "pointer",
                 transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-                boxShadow: "0 8px 24px rgba(166, 124, 82, 0.3)",
+                boxShadow: "0 8px 24px rgba(158, 110, 60, 0.3)",
                 minWidth: "180px",
                 width: "100%",
                 maxWidth: "250px",
               }}
               onMouseEnter={(e) => {
                 e.target.style.transform = "translateY(-4px)";
-                e.target.style.boxShadow = "0 16px 40px rgba(166, 124, 82, 0.4)";
+                e.target.style.boxShadow = "0 16px 40px rgba(158, 110, 60, 0.4)";
               }}
               onMouseLeave={(e) => {
                 e.target.style.transform = "translateY(0)";
-                e.target.style.boxShadow = "0 8px 24px rgba(166, 124, 82, 0.3)";
+                e.target.style.boxShadow = "0 8px 24px rgba(158, 110, 60, 0.3)";
               }}
             >
               🚀 Go to Dashboard

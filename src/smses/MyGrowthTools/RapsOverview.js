@@ -21,7 +21,7 @@ import {
    Actions. "Overall Company Health" is gone; "General" is the catch-all. ── */
 const RAPS_CATEGORIES = [
   { name: "Strategy & Execution", color: "#2196F3", bg: "#E3F2FD" },
-  { name: "Financial Performance", color: "#FF9800", bg: "#FFF3E0" },
+  { name: "Financial Performance", color: "#FF9800", bg: "#FFF1DC" },
   { name: "Operational Performance", color: "#9C27B0", bg: "#F3E5F5" },
   { name: "People", color: "#FF5722", bg: "#FBE9E7" },
   { name: "ESG Impact", color: "#8BC34A", bg: "#F1F8E9" },
@@ -79,7 +79,7 @@ const isOverdue = (a) =>
 const statusBadge = (status) => {
   const map = {
     "Not Done": { bg: "#FFEBEE", color: "#C62828" },
-    "In Progress": { bg: "#FFF3E0", color: "#E65100" },
+    "In Progress": { bg: "#FFF1DC", color: "#B86E00" },
     Done: { bg: "#E8F5E9", color: "#2E7D32" },
   };
   const s = map[status] || map["Not Done"];
@@ -498,7 +498,7 @@ const MeetingActionsTable = ({ meeting, categories, onSaveActions, readOnly }) =
   const totalWidth = ACTION_COLUMNS.reduce((s, c) => s + widths[c.key], 0) + ACTIONS_COL_W;
 
   const CHIPS = [
-    { key: "active", value: stats.active, label: "Active", hint: "All actions not yet archived", icon: <FaTasks size={12} />, bg: "#FFF3E0", color: "#E65100" },
+    { key: "active", value: stats.active, label: "Active", hint: "All actions not yet archived", icon: <FaTasks size={12} />, bg: "#FFF1DC", color: "#B86E00" },
     { key: "done", value: stats.done, label: "Done, not archived", hint: "Completed but still on the active list", icon: <FaCheckCircle size={12} />, bg: "#E8F5E9", color: "#2E7D32" },
     { key: "overdue", value: stats.overdue, label: "Overdue", hint: "Past due and not done", icon: <FaExclamationTriangle size={12} />, bg: "#FFEBEE", color: "#C62828" },
     { key: "archived", value: stats.archived, label: "Archived", hint: "Filed away — still here if you need them", icon: <FaArchive size={12} />, bg: "#ECEFF1", color: "#455A64" },

@@ -447,7 +447,7 @@ export const renderGuarantees = (data = {}, updateFormData, guaranteesAiRef = nu
       {/* Information Box */}
       <div style={{
         backgroundColor: "#faf8f6",
-        border: "2px solid #8d6e63",
+        border: "2px solid #754A2D",
         borderRadius: "8px",
         padding: "16px",
         margin: "20px 0",
@@ -456,7 +456,7 @@ export const renderGuarantees = (data = {}, updateFormData, guaranteesAiRef = nu
         gap: "12px"
       }}>
         <div style={{
-          backgroundColor: "#8d6e63",
+          backgroundColor: "#754A2D",
           color: "white",
           borderRadius: "50%",
           width: "24px",
@@ -472,7 +472,7 @@ export const renderGuarantees = (data = {}, updateFormData, guaranteesAiRef = nu
         </div>
         <div>
           <h4 style={{
-            color: "#5d4037",
+            color: "#372C27",
             margin: "0 0 8px 0",
             fontSize: "16px",
             fontWeight: "600"
@@ -503,11 +503,11 @@ export const renderGuarantees = (data = {}, updateFormData, guaranteesAiRef = nu
 
         .empty-state {
           background: #faf8f6;
-          border: 1px dashed #d7ccc8;
+          border: 1px dashed #E4E4E4;
           border-radius: 8px;
           padding: 2rem 1.5rem;
           text-align: center;
-          color: #8d6e63;
+          color: #754A2D;
           font-size: 0.95rem;
         }
 
@@ -532,13 +532,13 @@ export const renderGuarantees = (data = {}, updateFormData, guaranteesAiRef = nu
 
         .instrument-header-title {
           font-weight: 600;
-          color: #5d4037;
+          color: #372C27;
           font-size: 1rem;
         }
 
         .remove-instrument-btn {
           background: transparent;
-          border: 1px solid #d7ccc8;
+          border: 1px solid #E4E4E4;
           color: #a1887f;
           border-radius: 6px;
           padding: 0.35rem 0.75rem;
@@ -557,7 +557,7 @@ export const renderGuarantees = (data = {}, updateFormData, guaranteesAiRef = nu
           display: inline-flex;
           align-items: center;
           gap: 0.4rem;
-          background: #8d6e63;
+          background: #754A2D;
           color: white;
           border: none;
           border-radius: 6px;
@@ -584,10 +584,10 @@ export const renderGuarantees = (data = {}, updateFormData, guaranteesAiRef = nu
         .form-textarea {
           width: 100%;
           padding: 0.55rem 0.75rem;
-          border: 1px solid #d7ccc8;
+          border: 1px solid #E4E4E4;
           border-radius: 6px;
           font-size: 0.9rem;
-          color: #3e2723;
+          color: #1C1C1C;
           background-color: white;
           font-family: inherit;
           box-sizing: border-box;
@@ -597,7 +597,7 @@ export const renderGuarantees = (data = {}, updateFormData, guaranteesAiRef = nu
         .form-input:focus,
         .form-textarea:focus {
           outline: none;
-          border-color: #8d6e63;
+          border-color: #754A2D;
           box-shadow: 0 0 0 2px rgba(141, 110, 99, 0.15);
         }
 
@@ -613,7 +613,7 @@ export const renderGuarantees = (data = {}, updateFormData, guaranteesAiRef = nu
           padding: 1rem;
           background-color: #f3e8dc;
           border-radius: 6px;
-          border-left: 4px solid #8d6e63;
+          border-left: 4px solid #754A2D;
         }
 
         .radio-group {
@@ -628,18 +628,18 @@ export const renderGuarantees = (data = {}, updateFormData, guaranteesAiRef = nu
           gap: 0.5rem;
           cursor: pointer;
           font-weight: 500;
-          color: #5d4037;
+          color: #372C27;
         }
 
         .form-radio {
           width: 1rem;
           height: 1rem;
-          accent-color: #8d6e63;
+          accent-color: #754A2D;
         }
 
         .form-radio:checked {
-          background-color: #8d6e63;
-          border-color: #8d6e63;
+          background-color: #754A2D;
+          border-color: #754A2D;
         }
 
         @media (max-width: 768px) {

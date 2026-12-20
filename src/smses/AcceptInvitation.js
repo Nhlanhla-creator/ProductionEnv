@@ -240,10 +240,10 @@ export default function AcceptInvitation() {
         height: '100vh',
         flexDirection: 'column',
         gap: '1rem',
-        backgroundColor: '#faf7f2'
+        backgroundColor: '#F6F5F2'
       }}>
-        <Loader2 size={40} className="animate-spin" color="#a67c52" />
-        <p style={{ color: '#6b7280' }}>Loading invitation...</p>
+        <Loader2 size={40} className="animate-spin" color="#9E6E3C" />
+        <p style={{ color: '#6B6B6B' }}>Loading invitation...</p>
       </div>
     );
   }
@@ -252,7 +252,7 @@ export default function AcceptInvitation() {
     return (
       <div style={{ 
         minHeight: '100vh',
-        backgroundColor: '#faf7f2',
+        backgroundColor: '#F6F5F2',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -280,12 +280,12 @@ export default function AcceptInvitation() {
             <AlertTriangle size={28} color="#dc2626" />
           </div>
           <h2 style={{ color: '#dc2626', marginBottom: '0.5rem' }}>Invitation Error</h2>
-          <p style={{ color: '#6b7280', marginBottom: '2rem' }}>{error}</p>
+          <p style={{ color: '#6B6B6B', marginBottom: '2rem' }}>{error}</p>
           <Link 
             to="/"
             style={{
               padding: '0.75rem 1.5rem',
-              backgroundColor: '#a67c52',
+              backgroundColor: '#9E6E3C',
               color: 'white',
               border: 'none',
               borderRadius: '8px',
@@ -306,7 +306,7 @@ export default function AcceptInvitation() {
   return (
     <div style={{ 
       minHeight: '100vh',
-      backgroundColor: '#faf7f2',
+      backgroundColor: '#F6F5F2',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -322,7 +322,7 @@ export default function AcceptInvitation() {
       }}>
         {/* Header */}
         <div style={{
-          backgroundColor: '#a67c52',
+          backgroundColor: '#9E6E3C',
           color: 'white',
           padding: '2rem',
           textAlign: 'center'
@@ -383,10 +383,10 @@ export default function AcceptInvitation() {
                   paddingBottom: '1rem',
                   borderBottom: '1px solid #e9ecef'
                 }}>
-                  <Mail size={18} color="#6b7280" />
+                  <Mail size={18} color="#6B6B6B" />
                   <div style={{ flex: 1 }}>
-                    <p style={{ margin: 0, fontSize: '0.875rem', color: '#6b7280' }}>Email</p>
-                    <p style={{ margin: 0, fontWeight: '500', color: '#4a352f' }}>{invitation?.email}</p>
+                    <p style={{ margin: 0, fontSize: '0.875rem', color: '#6B6B6B' }}>Email</p>
+                    <p style={{ margin: 0, fontWeight: '500', color: '#372C27' }}>{invitation?.email}</p>
                   </div>
                 </div>
                 
@@ -398,10 +398,10 @@ export default function AcceptInvitation() {
                   paddingBottom: '1rem',
                   borderBottom: '1px solid #e9ecef'
                 }}>
-                  <Briefcase size={18} color="#6b7280" />
+                  <Briefcase size={18} color="#6B6B6B" />
                   <div style={{ flex: 1 }}>
-                    <p style={{ margin: 0, fontSize: '0.875rem', color: '#6b7280' }}>Role</p>
-                    <p style={{ margin: 0, fontWeight: '500', color: '#4a352f' }}>{invitation?.role}</p>
+                    <p style={{ margin: 0, fontSize: '0.875rem', color: '#6B6B6B' }}>Role</p>
+                    <p style={{ margin: 0, fontWeight: '500', color: '#372C27' }}>{invitation?.role}</p>
                   </div>
                 </div>
                 
@@ -411,11 +411,11 @@ export default function AcceptInvitation() {
                   gap: '0.75rem', 
                   marginBottom: '1rem' 
                 }}>
-                  <Shield size={18} color="#6b7280" />
+                  <Shield size={18} color="#6B6B6B" />
                   <div style={{ flex: 1 }}>
-                    <p style={{ margin: 0, fontSize: '0.875rem', color: '#6b7280' }}>Invited by</p>
-                    <p style={{ margin: 0, fontWeight: '500', color: '#4a352f' }}>{invitation?.invitedByName}</p>
-                    <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.875rem', color: '#6b7280' }}>
+                    <p style={{ margin: 0, fontSize: '0.875rem', color: '#6B6B6B' }}>Invited by</p>
+                    <p style={{ margin: 0, fontWeight: '500', color: '#372C27' }}>{invitation?.invitedByName}</p>
+                    <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.875rem', color: '#6B6B6B' }}>
                       {invitation?.invitedByEmail}
                     </p>
                   </div>
@@ -428,10 +428,10 @@ export default function AcceptInvitation() {
                   paddingTop: '1rem',
                   borderTop: '1px solid #e9ecef'
                 }}>
-                  <Calendar size={18} color="#6b7280" />
+                  <Calendar size={18} color="#6B6B6B" />
                   <div style={{ flex: 1 }}>
-                    <p style={{ margin: 0, fontSize: '0.875rem', color: '#6b7280' }}>Expires</p>
-                    <p style={{ margin: 0, fontWeight: '500', color: '#4a352f' }}>
+                    <p style={{ margin: 0, fontSize: '0.875rem', color: '#6B6B6B' }}>Expires</p>
+                    <p style={{ margin: 0, fontWeight: '500', color: '#372C27' }}>
                       {new Date(invitation?.expiresAt).toLocaleDateString()}
                     </p>
                   </div>
@@ -442,7 +442,7 @@ export default function AcceptInvitation() {
               {actionStep === 'view' ? (
                 <div style={{ textAlign: 'center' }}>
                   <h3 style={{ 
-                    color: '#4a352f', 
+                    color: '#372C27', 
                     marginBottom: '1.5rem',
                     fontSize: '1.25rem'
                   }}>
@@ -461,8 +461,8 @@ export default function AcceptInvitation() {
                         width: '100%',
                         padding: '1rem',
                         backgroundColor: '#f8f9fa',
-                        color: '#4a352f',
-                        border: '2px solid #a67c52',
+                        color: '#372C27',
+                        border: '2px solid #9E6E3C',
                         borderRadius: '8px',
                         fontSize: '1rem',
                         fontWeight: '600',
@@ -474,12 +474,12 @@ export default function AcceptInvitation() {
                         transition: 'all 0.2s'
                       }}
                       onMouseEnter={(e) => {
-                        e.target.style.backgroundColor = '#a67c52';
+                        e.target.style.backgroundColor = '#9E6E3C';
                         e.target.style.color = 'white';
                       }}
                       onMouseLeave={(e) => {
                         e.target.style.backgroundColor = '#f8f9fa';
-                        e.target.style.color = '#4a352f';
+                        e.target.style.color = '#372C27';
                       }}
                     >
                       <LogIn size={18} />
@@ -491,9 +491,9 @@ export default function AcceptInvitation() {
                       style={{
                         width: '100%',
                         padding: '1rem',
-                        backgroundColor: '#a67c52',
+                        backgroundColor: '#9E6E3C',
                         color: 'white',
-                        border: '2px solid #a67c52',
+                        border: '2px solid #9E6E3C',
                         borderRadius: '8px',
                         fontSize: '1rem',
                         fontWeight: '600',
@@ -505,7 +505,7 @@ export default function AcceptInvitation() {
                         transition: 'all 0.2s'
                       }}
                       onMouseEnter={(e) => e.target.style.backgroundColor = '#8b6b45'}
-                      onMouseLeave={(e) => e.target.style.backgroundColor = '#a67c52'}
+                      onMouseLeave={(e) => e.target.style.backgroundColor = '#9E6E3C'}
                     >
                       <User size={18} />
                       Create a new account
@@ -520,7 +520,7 @@ export default function AcceptInvitation() {
                   }}>
                     <p style={{ 
                       margin: '0 0 0.5rem 0', 
-                      color: '#6b7280',
+                      color: '#6B6B6B',
                       fontSize: '0.875rem',
                       fontWeight: '500'
                     }}>
@@ -540,7 +540,7 @@ export default function AcceptInvitation() {
                     </div>
                     <p style={{ 
                       margin: '0', 
-                      color: '#9ca3af',
+                      color: '#6B6B6B',
                       fontSize: '0.75rem'
                     }}>
                       You can also enter this code during registration
@@ -560,7 +560,7 @@ export default function AcceptInvitation() {
                       style={{
                         background: 'none',
                         border: 'none',
-                        color: '#6b7280',
+                        color: '#6B6B6B',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
@@ -570,7 +570,7 @@ export default function AcceptInvitation() {
                       ← Back
                     </button>
                     <h3 style={{ 
-                      color: '#4a352f', 
+                      color: '#372C27', 
                       margin: 0,
                       fontSize: '1.25rem'
                     }}>
@@ -582,7 +582,7 @@ export default function AcceptInvitation() {
                     <label style={{ 
                       display: 'block', 
                       marginBottom: '0.5rem', 
-                      color: '#4a352f',
+                      color: '#372C27',
                       fontWeight: '500'
                     }}>
                       <Mail size={16} style={{ marginRight: '0.5rem', verticalAlign: 'middle' }} />
@@ -599,7 +599,7 @@ export default function AcceptInvitation() {
                         borderRadius: '8px',
                         fontSize: '1rem',
                         backgroundColor: '#fafafa',
-                        color: '#4a352f',
+                        color: '#372C27',
                         outline: 'none',
                         boxSizing: 'border-box'
                       }}
@@ -611,7 +611,7 @@ export default function AcceptInvitation() {
                     <label style={{ 
                       display: 'block', 
                       marginBottom: '0.5rem', 
-                      color: '#4a352f',
+                      color: '#372C27',
                       fontWeight: '500'
                     }}>
                       <Lock size={16} style={{ marginRight: '0.5rem', verticalAlign: 'middle' }} />
@@ -629,7 +629,7 @@ export default function AcceptInvitation() {
                           borderRadius: '8px',
                           fontSize: '1rem',
                           backgroundColor: '#fafafa',
-                          color: '#4a352f',
+                          color: '#372C27',
                           outline: 'none',
                           boxSizing: 'border-box',
                           paddingRight: '3rem'
@@ -646,7 +646,7 @@ export default function AcceptInvitation() {
                           transform: 'translateY(-50%)',
                           background: 'none',
                           border: 'none',
-                          color: '#6b7280',
+                          color: '#6B6B6B',
                           cursor: 'pointer'
                         }}
                       >
@@ -661,7 +661,7 @@ export default function AcceptInvitation() {
                     style={{
                       width: '100%',
                       padding: '1rem',
-                      backgroundColor: '#a67c52',
+                      backgroundColor: '#9E6E3C',
                       color: 'white',
                       border: 'none',
                       borderRadius: '8px',
@@ -703,7 +703,7 @@ export default function AcceptInvitation() {
                       style={{
                         background: 'none',
                         border: 'none',
-                        color: '#6b7280',
+                        color: '#6B6B6B',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
@@ -713,7 +713,7 @@ export default function AcceptInvitation() {
                       ← Back
                     </button>
                     <h3 style={{ 
-                      color: '#4a352f', 
+                      color: '#372C27', 
                       margin: 0,
                       fontSize: '1.25rem'
                     }}>
@@ -738,7 +738,7 @@ export default function AcceptInvitation() {
                     </p>
                     <p style={{ 
                       margin: 0, 
-                      color: '#4a352f',
+                      color: '#372C27',
                       fontWeight: '500'
                     }}>
                       {invitation?.email}
@@ -749,7 +749,7 @@ export default function AcceptInvitation() {
                     <label style={{ 
                       display: 'block', 
                       marginBottom: '0.5rem', 
-                      color: '#4a352f',
+                      color: '#372C27',
                       fontWeight: '500'
                     }}>
                       <User size={16} style={{ marginRight: '0.5rem', verticalAlign: 'middle' }} />
@@ -766,7 +766,7 @@ export default function AcceptInvitation() {
                         borderRadius: '8px',
                         fontSize: '1rem',
                         backgroundColor: '#fafafa',
-                        color: '#4a352f',
+                        color: '#372C27',
                         outline: 'none',
                         boxSizing: 'border-box'
                       }}
@@ -778,7 +778,7 @@ export default function AcceptInvitation() {
                     <label style={{ 
                       display: 'block', 
                       marginBottom: '0.5rem', 
-                      color: '#4a352f',
+                      color: '#372C27',
                       fontWeight: '500'
                     }}>
                       <Lock size={16} style={{ marginRight: '0.5rem', verticalAlign: 'middle' }} />
@@ -796,7 +796,7 @@ export default function AcceptInvitation() {
                           borderRadius: '8px',
                           fontSize: '1rem',
                           backgroundColor: '#fafafa',
-                          color: '#4a352f',
+                          color: '#372C27',
                           outline: 'none',
                           boxSizing: 'border-box',
                           paddingRight: '3rem'
@@ -813,7 +813,7 @@ export default function AcceptInvitation() {
                           transform: 'translateY(-50%)',
                           background: 'none',
                           border: 'none',
-                          color: '#6b7280',
+                          color: '#6B6B6B',
                           cursor: 'pointer'
                         }}
                       >
@@ -826,7 +826,7 @@ export default function AcceptInvitation() {
                     <label style={{ 
                       display: 'block', 
                       marginBottom: '0.5rem', 
-                      color: '#4a352f',
+                      color: '#372C27',
                       fontWeight: '500'
                     }}>
                       <Lock size={16} style={{ marginRight: '0.5rem', verticalAlign: 'middle' }} />
@@ -844,7 +844,7 @@ export default function AcceptInvitation() {
                           borderRadius: '8px',
                           fontSize: '1rem',
                           backgroundColor: '#fafafa',
-                          color: '#4a352f',
+                          color: '#372C27',
                           outline: 'none',
                           boxSizing: 'border-box',
                           paddingRight: '3rem'
@@ -861,7 +861,7 @@ export default function AcceptInvitation() {
                           transform: 'translateY(-50%)',
                           background: 'none',
                           border: 'none',
-                          color: '#6b7280',
+                          color: '#6B6B6B',
                           cursor: 'pointer'
                         }}
                       >
@@ -876,7 +876,7 @@ export default function AcceptInvitation() {
                     style={{
                       width: '100%',
                       padding: '1rem',
-                      backgroundColor: '#a67c52',
+                      backgroundColor: '#9E6E3C',
                       color: 'white',
                       border: 'none',
                       borderRadius: '8px',
@@ -936,7 +936,7 @@ export default function AcceptInvitation() {
         }}>
           <p style={{ 
             margin: 0, 
-            color: '#6b7280',
+            color: '#6B6B6B',
             fontSize: '0.875rem'
           }}>
             By accepting this invitation, you agree to join {invitation?.companyName}

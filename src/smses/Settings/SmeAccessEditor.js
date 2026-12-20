@@ -70,16 +70,16 @@ export default function SmeAccessEditor({
 
   return (
     <div style={{ display: "grid", gap: "1.25rem", marginTop: "1rem" }}>
-      <fieldset style={{ border: "1px solid #e6d7c3", borderRadius: 8, padding: "1rem" }}>
-        <legend style={{ padding: "0 0.4rem", fontWeight: 600, color: "#4a352f" }}>
+      <fieldset style={{ border: "1px solid #E4E4E4", borderRadius: 8, padding: "1rem" }}>
+        <legend style={{ padding: "0 0.4rem", fontWeight: 600, color: "#372C27" }}>
           SME sections
         </legend>
-        <p style={{ margin: "0 0 0.75rem", color: "#6b7280", fontSize: "0.875rem" }}>
+        <p style={{ margin: "0 0 0.75rem", color: "#6B6B6B", fontSize: "0.875rem" }}>
           Select the sidebar areas this member can open. Selecting a section also selects its subsections.
         </p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "0.4rem 1rem" }}>
           {SME_ACCESS_OPTIONS.map((option) => (
-            <label key={option.id} style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginLeft: `${option.depth * 0.75}rem`, color: "#4a352f", fontSize: "0.9rem" }}>
+            <label key={option.id} style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginLeft: `${option.depth * 0.75}rem`, color: "#372C27", fontSize: "0.9rem" }}>
               <input
                 type="checkbox"
                 checked={(permissions.sidebarSections || []).includes(option.id)}
@@ -91,16 +91,16 @@ export default function SmeAccessEditor({
         </div>
       </fieldset>
 
-      <fieldset style={{ border: "1px solid #e6d7c3", borderRadius: 8, padding: "1rem" }}>
-        <legend style={{ padding: "0 0.4rem", fontWeight: 600, color: "#4a352f" }}>
+      <fieldset style={{ border: "1px solid #E4E4E4", borderRadius: 8, padding: "1rem" }}>
+        <legend style={{ padding: "0 0.4rem", fontWeight: 600, color: "#372C27" }}>
           Company profile sections
         </legend>
-        <p style={{ margin: "0 0 0.75rem", color: "#6b7280", fontSize: "0.875rem" }}>
+        <p style={{ margin: "0 0 0.75rem", color: "#6B6B6B", fontSize: "0.875rem" }}>
           Select which parts of the company profile are visible. Editing remains limited by the member's role.
         </p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "0.4rem 1rem" }}>
           {SME_PROFILE_SECTIONS.map((section) => (
-            <label key={section.id} style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#4a352f", fontSize: "0.9rem" }}>
+            <label key={section.id} style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#372C27", fontSize: "0.9rem" }}>
               <input
                 type="checkbox"
                 checked={(permissions.profileSections || []).includes(section.id)}
@@ -117,7 +117,7 @@ export default function SmeAccessEditor({
           type="button"
           onClick={() => onSave(permissions)}
           disabled={saving}
-          style={{ justifySelf: "start", padding: "0.65rem 1rem", border: 0, borderRadius: 6, backgroundColor: "#a67c52", color: "white", fontWeight: 600, cursor: saving ? "wait" : "pointer", opacity: saving ? 0.7 : 1 }}
+          style={{ justifySelf: "start", padding: "0.65rem 1rem", border: 0, borderRadius: 6, backgroundColor: "#9E6E3C", color: "white", fontWeight: 600, cursor: saving ? "wait" : "pointer", opacity: saving ? 0.7 : 1 }}
         >
           {saving ? "Saving..." : saveLabel}
         </button>

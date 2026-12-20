@@ -187,7 +187,7 @@ const JobOverview = ({ data, updateData }) => {
           display: "block",
           fontSize: "14px",
           fontWeight: "600",
-          color: "#4a352f",
+          color: "#372C27",
           marginBottom: "8px",
         }}>
           {label} {required && <span style={{ color: "#ef4444" }}>*</span>}
@@ -207,7 +207,7 @@ const JobOverview = ({ data, updateData }) => {
             alignItems: "center",
             minHeight: "48px",
             transition: "border-color 0.2s ease",
-            borderColor: isOpen ? "#a67c52" : "#e5e7eb"
+            borderColor: isOpen ? "#9E6E3C" : "#e5e7eb"
           }}
         >
           <div style={{ flex: 1 }}>
@@ -222,8 +222,8 @@ const JobOverview = ({ data, updateData }) => {
                   <span
                     key={index}
                     style={{
-                      backgroundColor: "#f3f4f6",
-                      color: "#5d4037",
+                      backgroundColor: "#F1F1F1",
+                      color: "#372C27",
                       padding: "2px 6px",
                       borderRadius: "8px",
                       fontSize: "12px",
@@ -235,7 +235,7 @@ const JobOverview = ({ data, updateData }) => {
                 ))}
                 {selectedValues.length > 3 && (
                   <span style={{
-                    color: "#6b7280",
+                    color: "#6B6B6B",
                     fontSize: "12px",
                     fontWeight: "500"
                   }}>
@@ -244,7 +244,7 @@ const JobOverview = ({ data, updateData }) => {
                 )}
               </div>
             ) : (
-              <span style={{ color: "#9ca3af", fontSize: "14px" }}>
+              <span style={{ color: "#6B6B6B", fontSize: "14px" }}>
                 Select {label.toLowerCase()}...
               </span>
             )}
@@ -259,7 +259,7 @@ const JobOverview = ({ data, updateData }) => {
             style={{
               transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
               transition: "transform 0.2s ease",
-              color: "#6b7280"
+              color: "#6B6B6B"
             }}
           >
             <path 
@@ -281,7 +281,7 @@ const JobOverview = ({ data, updateData }) => {
             maxHeight: "200px",
             overflowY: "auto",
             backgroundColor: "#ffffff",
-            border: "2px solid #a67c52",
+            border: "2px solid #9E6E3C",
             borderRadius: "8px",
             marginTop: "2px",
             boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)"
@@ -296,7 +296,7 @@ const JobOverview = ({ data, updateData }) => {
                   cursor: "pointer",
                   fontSize: "14px",
                   padding: "8px 12px",
-                  borderBottom: "1px solid #f3f4f6",
+                  borderBottom: "1px solid #F1F1F1",
                   transition: "background-color 0.1s ease"
                 }}
                 onMouseEnter={(e) => e.target.style.backgroundColor = "#f9fafb"}
@@ -313,7 +313,7 @@ const JobOverview = ({ data, updateData }) => {
                   style={{
                     width: "16px",
                     height: "16px",
-                    accentColor: "#a67c52"
+                    accentColor: "#9E6E3C"
                   }}
                 />
                 {option}
@@ -326,7 +326,7 @@ const JobOverview = ({ data, updateData }) => {
         {selectedValues && selectedValues.length > 0 && (
           <div style={{ 
             fontSize: "12px", 
-            color: "#6b7280", 
+            color: "#6B6B6B", 
             marginTop: "4px" 
           }}>
             {selectedValues.length} selected
@@ -492,7 +492,7 @@ const JobOverview = ({ data, updateData }) => {
                       display: "flex",
                       alignItems: "center",
                       gap: "5px",
-                      background: "#a67c52",
+                      background: "#9E6E3C",
                       color: "white",
                       border: "none",
                       borderRadius: "4px",
