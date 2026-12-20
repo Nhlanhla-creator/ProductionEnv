@@ -428,7 +428,7 @@ function TenderCheck({ color }) {
 }
 
 function GapList({ rows, color, partnerRoute }) {
-  const [tasks, setTasks] = useState({});
+  const [tasks, setTasks] = useSession("passport:gapTasks", {});
   const [partnerOpen, setPartnerOpen] = useState(false);
   const gaps = rows.filter((r) => r[2] !== "met").sort((a, b) => (kindOf(a) === "Required" ? 0 : 1) - (kindOf(b) === "Required" ? 0 : 1));
   if (!gaps.length) return <Card title="Gaps"><div style={{ fontSize: 13, color: T.good, fontWeight: 700 }}>Nothing outstanding for this profile.</div></Card>;

@@ -67,7 +67,7 @@ export const DOWNTIME_EVENTS = [
 ];
 
 export function DowntimeRegister({ role }) {
-  const [events, setEvents] = useState(DOWNTIME_EVENTS);
+  const [events, setEvents] = useSession("ops:downtime", DOWNTIME_EVENTS);
   const [pick, setPick] = useState(events[0].id);
   const [show, setShow] = useState("open");
   const [form, setForm] = useState(null);
@@ -166,7 +166,7 @@ export const CONTRACT_CASES = [
 const DIR_TONE = { "Customer relief": [P.teal, "#E3F2F0"], "Penalty against us": [T.bad, T.badSoft], "Recovery from a supplier": [P.violet, "#ECEBF4"] };
 
 export function ContractCases({ readOnly = false, who }) {
-  const [cases, setCases] = useState(CONTRACT_CASES);
+  const [cases, setCases] = useSession("ops:cases", CONTRACT_CASES);
   const approve = (id) => setCases(cases.map((c) => (c[0] === id ? [...c.slice(0, 7), "Approved 11 Dec; to issue", "Notice approved", "Issue the notice to the customer by 16 Dec", c[10]] : c)));
   return (
     <Card title={readOnly ? "Contract cases raised by Operations" : "Contract cases"} aside={readOnly ? `Read-only for ${who}. Operations raises and runs them; Commercial and Legal check the clause; Finance posts approved amounts.` : "Raised from downtime and delivery events. One live case per clause and period; every linked event is listed."}>

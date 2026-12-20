@@ -3,7 +3,7 @@
  *  - Plan: commitments with site, owner, due date, budget, where the obligation comes from and the evidence to close.
  *  - Execute: community grievances with their age and next step (case detail stays restricted).
  *  - Report: demographics as totals only (never person-level, never inferred), from People's records.
- * Sample data; nothing saves yet. External forms are labelled templates until their exact format is confirmed.
+ * Sample starting data; changes are saved with the company. External forms are labelled templates until their exact format is confirmed.
  */
 import React, { useState } from "react";
 import { T, Card, th, td } from "./ui";

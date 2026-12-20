@@ -38,7 +38,7 @@ const KELE_APPLIES = { production: { k3: false }, engineering: { k4: false } };
 
 function IntercoCard() {
   const { divisions } = useSetup();
-  const [rows, setRows] = useState(INTERCO);
+  const [rows, setRows] = useSession("setup:interco", INTERCO);
   const [d, setD] = useState({ from: "", to: "", what: "", v: "" });
   if (divisions.length < 2) return null;
   const name = (id) => (KELE_DIVS[id] ? KELE_DIVS[id].name : divisions.find((x) => x.id === id)?.name || id);
@@ -119,15 +119,15 @@ export function useCompany() {
 }
 
 export function SetupProvider({ children }) {
-  const [divisions, setDivisions] = useState(OCEAN_BLUE);
-  const [fnModes, setFnModes] = useState(FN_DEFAULT);
-  const [fnApplies, setFnApplies] = useState({});
-  const [siteInfo, setSiteInfo] = useState(SITE_INFO);
-  const [reportCur, setReportCur] = useState("ZAR");
-  const [sourcing, setSourcing] = useState(SOURCING_DEFAULT);
-  const [structure, setStructure] = useState("multi");
-  const [meetings, setMeetings] = useState(MEETINGS_DEFAULT);
-  const [levels, setLevels] = useState(() => Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])));
+  const [divisions, setDivisions] = useSession("setup:divisions", OCEAN_BLUE);
+  const [fnModes, setFnModes] = useSession("setup:fnModes", FN_DEFAULT);
+  const [fnApplies, setFnApplies] = useSession("setup:fnApplies", {});
+  const [siteInfo, setSiteInfo] = useSession("setup:siteInfo", SITE_INFO);
+  const [reportCur, setReportCur] = useSession("setup:reportCur", "ZAR");
+  const [sourcing, setSourcing] = useSession("setup:sourcing", SOURCING_DEFAULT);
+  const [structure, setStructure] = useSession("setup:structure", "multi");
+  const [meetings, setMeetings] = useSession("setup:meetings", MEETINGS_DEFAULT);
+  const [levels, setLevels] = useSession("setup:levels", () => Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])));
   const sector = divisions[0]?.sector || "mining";
   const setSector = (v) => setDivisions(divisions.map((d, i) => (i ? d : { ...d, sector: v, sel: {} })));
   return <SetupContext.Provider value={{ sector, setSector, structure, setStructure, levels, setLevels, divisions, setDivisions, fnModes, setFnModes, fnApplies, setFnApplies, siteInfo, setSiteInfo, reportCur, setReportCur, sourcing, setSourcing, meetings, setMeetings }}>{children}</SetupContext.Provider>;
@@ -251,7 +251,7 @@ function CompanyPage({ go }) {
         <SiteTree key={`t${co.key}`} coKey={co.key} title={co.key === "ob" ? "Inside the sites" : "Sites and areas"} initial={co.key === "ob" ? SITES : co.sites.map((x) => ({ name: x, type: "Site" }))} />
       </div>
       <Card title="Structure diagram" aside="Drag to rearrange; everything else hangs off this structure">
-        <DiagramTree initial={STRUCTURE_NODES} editable />
+        <DiagramTree saveAs="setup:structureTree" initial={STRUCTURE_NODES} editable />
       </Card>
     </div>
   );
@@ -400,7 +400,7 @@ function PeoplePage({ go }) {
       </Card>
       <PeopleList />
       <Card title="Org chart" aside="Drag people or teams to change who they report to">
-        <DiagramTree initial={ORG_NODES} editable />
+        <DiagramTree saveAs="setup:orgTree" initial={ORG_NODES} editable />
       </Card>
     </div>
   );
@@ -527,7 +527,7 @@ function HistoryUpload({ name, got, onFile }) {
 
 function DataSourcesPage({ go }) {
   const st = { connected: [T.good, T.goodSoft, "Connected"], import: [T.shale, "#EEEEEE", "Import"], manual: [T.warn, T.warnSoft, "Manual capture"] };
-  const [systems, setSystems] = useState(SYSTEMS);
+  const [systems, setSystems] = useSession("setup:systems", SYSTEMS);
   const [draft, setDraft] = useState({ name: "", product: "", feeds: "" });
   const setRow = (i, k, v) => setSystems(systems.map((r, j) => (j === i ? Object.assign([...r], { [k]: v }) : r)));
   const fld = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink };

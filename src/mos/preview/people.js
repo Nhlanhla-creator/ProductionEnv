@@ -3,7 +3,7 @@
  *  - Forecast: what drives demand for people, the supply we expect, and the gap by month, with its cost.
  *  - Plan: a coverage schedule (required, assigned, leave, relief, gap by crew and role) and the HR delivery dates.
  *  - Execute: today's coverage, keeping "unknown" (not clocked, not on leave) apart from "uncovered".
- * Sample data; nothing saves yet.
+ * Sample starting data; changes are saved with the company.
  */
 import React, { useState } from "react";
 import { T, Card, tint, th, td } from "./ui";
@@ -94,7 +94,7 @@ export function CoverageSchedule() {
 // Today: [crew, seats needing a qualified person, here and qualified, unknown (not clocked, not on the leave list), on approved leave]
 const TODAY = [["A crew, day: trucks", 14, 14, 0, 1], ["A crew, day: loading", 4, 4, 0, 0], ["B crew, night: trucks", 14, 11, 2, 1], ["Workshop", 8, 7, 0, 1], ["Drill and blast", 6, 6, 0, 0]];
 export function CoverageToday() {
-  const [rows, setRows] = useState(TODAY);
+  const [rows, setRows] = useSession("people:coverageToday", TODAY);
   return (
     <Card title="Coverage today" aside="Unknown is someone we have not heard from; uncovered is a seat with nobody qualified in it" accent="#7E4F7A">
       <div style={{ overflowX: "auto" }}>

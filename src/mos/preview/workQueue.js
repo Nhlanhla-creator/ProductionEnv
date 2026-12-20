@@ -2,13 +2,14 @@
  * "My work and exceptions": the first thing on Execute for every function. One queue of what needs doing, who has it
  * now and by when. Each step says whether a Person does it, the System does it, or it is a Handoff to someone else.
  * Statuses: due, overdue, missing (expected record not in), failed (record in, check failed), waiting on someone else,
- * passed or done, and not applicable (with a reason). Sample items; nothing saves yet.
+ * passed or done, and not applicable (with a reason). Sample starting items; changes are saved with the company.
  */
 import React, { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { T, Card, Pill, ModuleTag, tint, th, td, PREVIEW_TODAY } from "./ui";
 import { moduleById } from "./data";
 import { useSetup } from "./setup";
+import { useSessionPart, peekSession } from "./session";
 
 // [id, title, next step, step type, who has it now, accountable owner, days from today (negative = late), status, primary action, source, evidence]
 const Q = {
@@ -96,7 +97,9 @@ function itemsFor(mod) {
 /** The queue for one function, or the exceptions across every function on the whole-company view. */
 export function WorkQueue({ mod }) {
   const { sourcing } = useSetup();
-  const [items, setItems] = useState(() => itemsFor(mod).filter((x) => mod || NEEDS.slice(0, 3).includes(x.status)));
+  // The whole-company view keeps the exceptions it opened with, so one you have just dealt with moves to Done instead of vanishing.
+  const [exceptions] = useState(() => new Set((peekSession("queue:items") || itemsFor(null)).filter((x) => NEEDS.slice(0, 3).includes(x.status)).map((x) => x.key)));
+  const [items, setItems] = useSessionPart("queue:items", () => itemsFor(null), (x) => (mod ? x.module === mod.id : exceptions.has(x.key)));
   const [view, setView] = useState("needs");
   const [open, setOpen] = useState(null);
   const [reason, setReason] = useState("");

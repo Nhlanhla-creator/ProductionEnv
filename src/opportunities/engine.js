@@ -10,6 +10,7 @@
  */
 import { useEffect, useState } from "react";
 import { auth } from "../firebaseConfig";
+import { linkSetting, PERSON, saveSetting } from "../services/settingsSync";
 
 export const TYPES = {
   tender: { label: "Tender", brand: "BIG BIDS", color: "#5D4037" },
@@ -118,11 +119,15 @@ export function useRecords() {
 }
 
 const userKey = () => `bigOpps:user:v1:${auth.currentUser?.uid || "anon"}`;
+const MINE = "opportunities:mine";
 const EMPTY_USER = { followed: [], saved: [], bids: {}, events: {}, eventGoals: null, alerts: { on: false, types: ["tender"], provinces: [], minScore: 60, digest: "weekly" } };
 export function useMine() {
   const [state, setState] = useState(() => ({ ...EMPTY_USER, ...read(userKey(), {}) }));
   useEffect(() => { const f = () => setState({ ...EMPTY_USER, ...read(userKey(), {}) }); listeners.add(f); return () => listeners.delete(f); }, []);
-  const update = (fn) => { const next = fn({ ...EMPTY_USER, ...read(userKey(), {}) }); write(userKey(), next); setState(next); emit(); };
+  // Saved tenders, events, bids and alerts follow the person to their other devices.
+  const uid = auth.currentUser?.uid || null;
+  useEffect(() => linkSetting(PERSON, uid, MINE, userKey(), emit), [uid]);
+  const update = (fn) => { const next = fn({ ...EMPTY_USER, ...read(userKey(), {}) }); saveSetting(PERSON, uid, MINE, userKey(), next); setState(next); emit(); };
   return [state, update];
 }
 export const readMine = () => ({ ...EMPTY_USER, ...read(userKey(), {}) });

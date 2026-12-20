@@ -6,7 +6,7 @@
  *    log in, we record what was sent and received.
  *  - Delegations of authority and the policy register.
  *  - Decisions coming up, taken at the existing board or directors' meetings.
- * Every register can be edited (session only until the backend). Registrations held in the Universal Profile
+ * Every register can be edited (saved with the company). Registrations held in the Universal Profile
  * (tax, B-BBEE, COIDA, CIPC) create their renewal obligations automatically; the policy list starts from the profile.
  */
 import React, { useState } from "react";

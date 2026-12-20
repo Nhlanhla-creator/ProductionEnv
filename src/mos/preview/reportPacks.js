@@ -9,6 +9,7 @@ import { Lock, Download, CheckCircle2 } from "lucide-react";
 import { analyseRows } from "./chartKit";
 import { T, Card, Pill, tint, th, td } from "./ui";
 import { REPORT_KPIS } from "./report";
+import { useSession } from "./session";
 
 // item: [id, label, kind, flag, note, sample value]; flag: "req" (required by the agreement), "opt", "na" (no data), "restricted" (totals only)
 const PROFILES = {
@@ -80,8 +81,8 @@ export function ReportPacks({ mod }) {
   const p = profiles.find((x) => x.id === pid) || profiles[0];
   const [scope, setScope] = useState(p.scopes[0]);
   const [period, setPeriod] = useState(p.periods[0]);
-  const [ticked, setTicked] = useState(() => Object.fromEntries(profiles.map((x) => [x.id, x.items.filter((i) => i[3] === "req" || i[3] === "restricted").map((i) => i[0])])));
-  const [log, setLog] = useState([]);
+  const [ticked, setTicked] = useSession(`report:packItems:${mod.id}`, () => Object.fromEntries(profiles.map((x) => [x.id, x.items.filter((i) => i[3] === "req" || i[3] === "restricted").map((i) => i[0])])));
+  const [log, setLog] = useSession(`report:packLog:${mod.id}`, []);
   const [withAnalysis, setWithAnalysis] = useState(false);
   const on = ticked[p.id] || [];
   const toggle = (id) => setTicked({ ...ticked, [p.id]: on.includes(id) ? on.filter((x) => x !== id) : [...on, id] });

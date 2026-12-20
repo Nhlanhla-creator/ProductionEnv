@@ -4,8 +4,9 @@
  * points as the BIG Score) and adds ten effectiveness questions, rated by the leader and by the team.
  * Sample answers for Ocean Blue.
  */
-import React, { useState } from "react";
+import React from "react";
 import { T, Card, Pill, Banner, tint, PALETTE as P, th, td } from "./ui";
+import { useSession } from "./session";
 
 // ─── BIG Score leadership behaviour, Q1 to Q6 (points as in the BIG Score) ───
 export const BEHAVIOUR_QS = [
@@ -36,8 +37,8 @@ const EFFECT = [
 
 /** Shared state so the questionnaire, the readiness view and the curve all use the same answers. */
 export function useLeadership() {
-  const [ans, setAns] = useState(BEHAVIOUR_SEED);
-  const [eff, setEff] = useState(EFFECT);
+  const [ans, setAns] = useSession("leadership:answers", BEHAVIOUR_SEED);
+  const [eff, setEff] = useSession("leadership:effect", EFFECT);
   const beh = BEHAVIOUR_QS.reduce((n, [k, , opts]) => n + ((opts.find((o) => o[0] === ans[k]) || [0, 0, 0])[2]), 0);
   const team = eff.reduce((n, e) => n + e[3], 0) / (eff.length * 5), self = eff.reduce((n, e) => n + e[2], 0) / (eff.length * 5);
   const score = Math.round(0.2 * (beh / 30) * 100 + 0.2 * self * 100 + 0.6 * team * 100);

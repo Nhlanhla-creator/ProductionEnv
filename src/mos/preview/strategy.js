@@ -11,23 +11,24 @@ import {
   MODULES, moduleById, VISION, MISSION, VALUES, GOAL_CATEGORIES, GOALS, FUNCTION_STRATEGY, PUSHED_DEFAULT,
   HORIZONS, STRATEGY_START, ROADMAP,
 } from "./data";
+import { useSession } from "./session";
 
 // ─── Shared store ─────────────────────────────────────────────────────────────
 const StrategyContext = createContext(null);
 
 export function StrategyProvider({ children }) {
-  const [vision, setVision] = useState(VISION);
-  const [mission, setMission] = useState(MISSION);
-  const [values, setValues] = useState(VALUES);
-  const [categories, setCategories] = useState(GOAL_CATEGORIES);
+  const [vision, setVision] = useSession("strategy:vision", VISION);
+  const [mission, setMission] = useSession("strategy:mission", MISSION);
+  const [values, setValues] = useSession("strategy:values", VALUES);
+  const [categories, setCategories] = useSession("strategy:categories", GOAL_CATEGORIES);
   const [goals] = useState(GOALS);
-  const [functions, setFunctions] = useState(FUNCTION_STRATEGY);
-  const [pushed, setPushed] = useState(() => Object.fromEntries(PUSHED_DEFAULT.map((m) => [m, "3 Dec 2026"])));
+  const [functions, setFunctions] = useSession("strategy:functions", FUNCTION_STRATEGY);
+  const [pushed, setPushed] = useSession("strategy:pushed", () => Object.fromEntries(PUSHED_DEFAULT.map((m) => [m, "3 Dec 2026"])));
   const value = useMemo(() => ({
     vision, setVision, mission, setMission, values, setValues, categories, setCategories, goals, functions, pushed,
     updateFunction: (id, patch) => setFunctions((list) => list.map((f) => (f.module === id ? { ...f, ...patch } : f))),
     push: (ids) => setPushed((p) => ({ ...p, ...Object.fromEntries(ids.map((id) => [id, "Today"])) })),
-  }), [vision, mission, values, categories, goals, functions, pushed]);
+  }), [vision, mission, values, categories, goals, functions, pushed]); // eslint-disable-line react-hooks/exhaustive-deps
   return <StrategyContext.Provider value={value}>{children}</StrategyContext.Provider>;
 }
 const FALLBACK = {

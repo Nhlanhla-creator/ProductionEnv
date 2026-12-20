@@ -3,7 +3,7 @@
  * Parts that live only here (overview, customers, competitors, partners, capabilities, the best-practice check)
  * are edited here by their owner, with a change history, a last-reviewed date and optional CEO approval.
  * Figures owned elsewhere (rates, costs, fleet, people, structure, systems) are read-only and link to their source.
- * Edits last for the session only; saving them is in the backend list.
+ * Edits are saved with the company (session.js).
  */
 import React, { useMemo, useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, PieChart, Pie } from "recharts";
@@ -15,6 +15,7 @@ import { DiagramTree, ValueChainMap, STRUCTURE_NODES, ORG_NODES } from "./views"
 import { useKpiSource } from "./report";
 import { SAMPLE_REGISTERS } from "./sample";
 import { OPMODELS } from "./opmodelData";
+import { useSession, peekSession } from "./session";
 
 // Best-practice elements of a business model, drawn from the Business Model Canvas, the four-box model
 // (customer value, profit formula, key resources, key processes), the Operating Model Canvas, Porter's
@@ -75,8 +76,7 @@ const input = { border: `1px solid ${T.line}`, borderRadius: 7, padding: "6px 8p
 const money = (v) => (v >= 100 ? `R${Math.round(v)}m` : v >= 1 ? `R${v.toFixed(1)}m` : `R${Math.round(v * 1000)}k`);
 const nowLabel = () => new Date().toLocaleString("en-ZA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-// ─── Session store: edits per company survive switching views and pages ───────
-const STORE = {};
+// ─── Starting values; edits are saved with the company (session.js) ───────────
 const blank = { blank: true, name: "", canvas: Object.fromEntries(BOXES.filter((b) => !b.auto).map((b) => [b.key, []])), earn: [], revenue: [], costs: [], cash: [], segments: [], edge: [], edgeGap: "", competitors: [], partners: [], capabilities: [], partly: [], chain: { stages: [], support: [], flow: "" }, org: [], people: [], systems: [] };
 const seed = (m) => ({
   data: {
@@ -89,21 +89,21 @@ const seed = (m) => ({
 
 function useOpStore(reg, model) {
   const key = reg || "none";
-  if (!STORE[key] && model) STORE[key] = seed(model);
-  const [, bump] = useState(0);
-  const s = STORE[key];
-  const set = (fn) => { fn(s); bump((n) => n + 1); };
-  const log = (section, what) => s.history.unshift({ when: nowLabel(), who: "You (managing director)", section, what });
+  const [saved, setSaved] = useSession(`opmodel:${key}`, () => (model ? seed(model) : null));
+  const s = saved || (model ? seed(model) : undefined);
+  // The edits below change a copy, so screens re-render and the saved record is only ever replaced whole.
+  const set = (fn) => setSaved(() => { const copy = JSON.parse(JSON.stringify(s)); fn(copy); return copy; });
+  const log = (s, section, what) => s.history.unshift({ when: nowLabel(), who: "You (managing director)", section, what });
   return {
     s,
-    save: (section, label, value, what) => set(() => {
-      if (s.approval) { s.pending[section] = { value, what, when: nowLabel() }; log(label, `Proposed: ${what}. Waiting for the CEO.`); }
-      else { s.data[section] = value; log(label, what); }
+    save: (section, label, value, what) => set((s) => {
+      if (s.approval) { s.pending[section] = { value, what, when: nowLabel() }; log(s, label, `Proposed: ${what}. Waiting for the CEO.`); }
+      else { s.data[section] = value; log(s, label, what); }
     }),
-    approve: (section, label) => set(() => { s.data[section] = s.pending[section].value; log(label, `Approved by the CEO: ${s.pending[section].what}`); delete s.pending[section]; }),
-    reject: (section, label) => set(() => { log(label, `Rejected by the CEO: ${s.pending[section].what}`); delete s.pending[section]; }),
-    reviewed: (section, label) => set(() => { s.reviewed[section] = nowLabel(); log(label, "Marked as reviewed, no change"); }),
-    setApproval: (on) => set(() => { s.approval = on; log("Settings", on ? "Changes now need the CEO's approval" : "Changes apply straight away"); }),
+    approve: (section, label) => set((s) => { s.data[section] = s.pending[section].value; log(s, label, `Approved by the CEO: ${s.pending[section].what}`); delete s.pending[section]; }),
+    reject: (section, label) => set((s) => { log(s, label, `Rejected by the CEO: ${s.pending[section].what}`); delete s.pending[section]; }),
+    reviewed: (section, label) => set((s) => { s.reviewed[section] = nowLabel(); log(s, label, "Marked as reviewed, no change"); }),
+    setApproval: (on) => set((s) => { s.approval = on; log(s, "Settings", on ? "Changes now need the CEO's approval" : "Changes apply straight away"); }),
   };
 }
 
@@ -618,7 +618,7 @@ export default function OperatingModelPage({ go, mod }) {
   const reg = sc.register && OPMODELS[sc.register] ? sc.register : null;
   const otherKey = sc.register || "none";
   const [started, setStarted] = useState(false);
-  const base = reg ? OPMODELS[reg] : (started || STORE[otherKey]) ? { ...blank, name: (sc.label || "This company").replace(/: all (divisions|sites)$/, "") } : null;
+  const base = reg ? OPMODELS[reg] : (started || peekSession(`opmodel:${otherKey}`)) ? { ...blank, name: (sc.label || "This company").replace(/: all (divisions|sites)$/, "") } : null;
   const st = useOpStore(reg || otherKey, base);
   const [view, setView] = useState(mod ? ROLE[mod.id][1][0] : "canvas");
   const structure = useMemo(() => {

@@ -6,7 +6,7 @@
  *     process efficiency, improvement and savings, cost, behaviour, safety).
  *  3. Value driver tree: how input KPIs drive the results.
  *  4. Balance check: inputs against outputs per module, with a push towards inputs.
- * Everything stays on screen only; nothing saves.
+ * Changes are saved with the company.
  */
 import React, { useState } from "react";
 import { Plus, Sparkles, Zap, PenLine } from "lucide-react";
@@ -14,6 +14,7 @@ import { T, Card, Grid, Pill, ModuleTag, Icon, Progress, BuildsOn, th, td, ViewS
 import { MODULES, moduleById, KPI_SOURCES, SUGGESTED_KPIS, KPI_CATEGORIES, OWN_KPIS } from "./data";
 import { ValueDriverTree } from "./vdt";
 import { useSetup } from "./setup";
+import { useSessionPart } from "./session";
 
 // Each block gets its own colour so the page reads as sections, not a wall of text.
 const CAT_COLOR = { customer: P.petrol, process: P.teal, improvement: P.sage, cost: P.copper, people: P.violet, safety: P.wine, supplier: P.olive };
@@ -311,8 +312,8 @@ const KPI_VIEWS = [
 
 export default function KpiSetupPage({ go, mod }) {
   const [view, setView] = useState("suggested");
-  const [suggested, setSuggested] = useState(() => (mod ? SUGGESTED_KPIS.filter((k) => k.module === mod.id) : SUGGESTED_KPIS));
-  const [own, setOwn] = useState(() => (mod ? OWN_KPIS.filter((k) => k.module === mod.id) : OWN_KPIS));
+  const [suggested, setSuggested] = useSessionPart("kpis:suggested", SUGGESTED_KPIS, (k) => !mod || k.module === mod.id);
+  const [own, setOwn] = useSessionPart("kpis:own", OWN_KPIS, (k) => !mod || k.module === mod.id);
   const onCount = suggested.filter((k) => k.on).length;
   return (
     <div style={{ display: "grid", gap: 16 }}>

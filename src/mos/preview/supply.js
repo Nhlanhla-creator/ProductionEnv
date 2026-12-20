@@ -64,7 +64,7 @@ const SHORTAGES = [
 export function SupplyForecast() {
   const [view] = useFnView("supply");
   const [cat, setCat] = useState("diesel");
-  const [raised, setRaised] = useState({});
+  const [raised, setRaised] = useSession("supply:raised", {});
   const rows = STOCK.map(([item, unit, oh, use, lead, min, max, src]) => {
     const days = use ? oh / use : 999;
     const status = days < lead ? "red" : oh <= min ? "amber" : "green";
@@ -175,8 +175,8 @@ const PLAN = [
 
 export function ProcurementPlan() {
   const [view] = useFnView("supply");
-  const [limits, setLimits] = useState({ quotes: 50, tender: 1000 });
-  const [plan, setPlan] = useState(PLAN);
+  const [limits, setLimits] = useSession("supply:limits", { quotes: 50, tender: 1000 });
+  const [plan, setPlan] = useSession("supply:plan", PLAN);
   const total = plan.reduce((n, r) => n + r[1], 0);
   const by = Object.keys(ROUTES).map((r) => [r, plan.filter((x) => x[2] === r).reduce((n, x) => n + x[1], 0)]);
   const route = (v) => (v >= limits.tender ? "Tender" : v >= limits.quotes ? "Quotes" : "Catalogue");
@@ -360,7 +360,7 @@ function VisibilityAndApproval({ ev, onChange }) {
 
 export function SourcingWorkspace() {
   const [view] = useFnView("supply");
-  const [events, setEvents] = useState(() => EVENTS.map((e) => ({ ...e, ...(EXTRA[e.id] || {}) })));
+  const [events, setEvents] = useSession("supply:sourcing", () => EVENTS.map((e) => ({ ...e, ...(EXTRA[e.id] || {}) })));
   const [pick, setPick] = useState(EVENTS[0].id);
   const [kindFilter, setKindFilter] = useState("all");
   const [draft, setDraft] = useState(null);

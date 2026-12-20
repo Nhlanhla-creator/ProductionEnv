@@ -1,13 +1,14 @@
 /**
  * Pictorial views for the MOS ERP preview:
  *  - DiagramTree: a top-down diagram (site structure, org chart). With `editable`, nodes can be
- *    dragged onto another node to move them. Changes stay on screen only; nothing saves.
+ *    dragged onto another node to move them. Changes are saved with the company.
  *  - ValueChainMap: the whole mining operation from plan to client, with support functions.
  */
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, RotateCcw, Move } from "lucide-react";
 import { T, Icon, Pill, StatusDot, ModuleTag } from "./ui";
 import { moduleById } from "./data";
+import { useSession } from "./session";
 
 const TREE_CSS = `
 .mos-tree, .mos-tree ul { list-style: none; margin: 0; padding: 0; }
@@ -52,8 +53,10 @@ function isDescendant(nodes, id, maybeChild) {
   return false;
 }
 
-export function DiagramTree({ initial, editable = false, note }) {
-  const [nodes, setNodes] = useState(initial);
+export function DiagramTree({ initial, saveAs, editable = false, note }) {
+  // Only trees with a saveAs name can be edited, and their changes are saved with the company.
+  const [saved, setNodes] = useSession(saveAs || "tree:readOnly", null);
+  const nodes = (saveAs && saved) || initial;
   const [dragId, setDragId] = useState(null);
   const [overId, setOverId] = useState(null);
   const [msg, setMsg] = useState(null);
@@ -73,7 +76,7 @@ export function DiagramTree({ initial, editable = false, note }) {
     const moved = nodes.find((n) => n.id === id), target = nodes.find((n) => n.id === targetId);
     if (!moved || !target || moved.parent === targetId) return;
     setNodes(nodes.map((n) => (n.id === id ? { ...n, parent: targetId } : n)));
-    setMsg(`Moved ${moved.label} under ${target.label}. Preview only: not saved.`);
+    setMsg(`Moved ${moved.label} under ${target.label}.`);
     setDragId(null);
   };
 

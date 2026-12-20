@@ -5,6 +5,7 @@
 import React, { useState } from "react";
 import { Lightbulb, Eye, TriangleAlert, ArrowRightCircle, ChevronDown, Plus, X } from "lucide-react";
 import { T } from "./ui";
+import { useSession } from "./session";
 
 export const INSIGHTS = {
   "/mos": {
@@ -125,8 +126,7 @@ const ROWS = [
 
 const ROW_COLORS = { observations: "#2F7A8C", complications: "#B0683A", recommendations: "#2A8077" };
 
-// What the team adds, kept per page for the session (saved with the company once the backend is connected).
-const TEAM = new Map();
+// What the team adds, kept per page and saved with the company.
 const AUTHOR = "Jomo Khomo";
 
 function AddPoint({ label, color, onAdd }) {
@@ -144,8 +144,7 @@ const tag = (team) => ({ fontSize: 10, fontWeight: 800, borderRadius: 5, padding
 export function InsightPanel({ path, insight, defaultOpen = true }) {
   const data = insight || INSIGHTS[path];
   const [open, setOpen] = useState(defaultOpen);
-  const [team, setTeamState] = useState(() => TEAM.get(path) || {});
-  const setTeam = (next) => { TEAM.set(path, next); setTeamState(next); };
+  const [team, setTeam] = useSession(`insights:${path}`, {});
   if (!data) return null;
   return (
     <section aria-label="Analysis and insights" style={{ borderRadius: 16, overflow: "hidden", boxShadow: "0 2px 8px rgba(28,28,28,0.10)", border: `1px solid ${T.shale}` }}>

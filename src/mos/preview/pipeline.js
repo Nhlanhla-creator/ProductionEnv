@@ -10,6 +10,7 @@ import { T, Card, Pill, StatCard, Banner, ViewSwitch, PALETTE as P, th, td } fro
 import { legend } from "./period";
 import { useKpiSource } from "./report";
 import { COMMERCIAL_BY } from "./commercialData";
+import { useSession } from "./session";
 
 // Stage, default probability and colour. Probability can be overridden per deal.
 export const STAGES = [
@@ -47,10 +48,10 @@ const axis = { tick: { fontSize: 11, fill: T.muted }, axisLine: false, tickLine:
 export function PipelineSection({ readOnly = false }) {
   const reg = useKpiSource().sc.register || "none";
   const rows = reg === "ob" ? PIPELINE : COMMERCIAL_BY[reg] ? COMMERCIAL_BY[reg].pipeline : [];
-  return <PipelineFor key={reg} rows={rows} readOnly={readOnly} />;
+  return <PipelineFor key={reg} reg={reg} rows={rows} readOnly={readOnly} />;
 }
-function PipelineFor({ rows: initialRows, readOnly }) {
-  const [deals, setDeals] = useState(() => initialRows.map(toObj));
+function PipelineFor({ reg, rows: initialRows, readOnly }) {
+  const [deals, setDeals] = useSession(`commercial:pipeline:${reg}`, () => initialRows.map(toObj));
   const [filter, setFilter] = useState("open");
   const [view, setView] = useState(readOnly ? "revenue" : "table");
   const set = (id, patch) => setDeals(deals.map((d) => (d.id === id ? { ...d, ...patch } : d)));

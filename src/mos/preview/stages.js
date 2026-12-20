@@ -16,6 +16,7 @@ import { FnShow } from "./fnView";
 import { EXECUTE, captureScore } from "./execute";
 import { ProjectsBoard } from "./projects";
 import { ServiceContracts } from "./serviceContracts";
+import { useSession } from "./session";
 
 // For each stage and function: a headline number, its status and the two things that matter most.
 export const FUNCTION_STAGES = {
@@ -200,8 +201,8 @@ const sel = { border: `1px solid ${T.line}`, borderRadius: 9, padding: "7px 10px
 /** Horizon picker: 1, 2 or 5 years, or a long-term horizon the company defines (life of mine, life of contract…). */
 export function ForecastHorizon({ monthly }) {
   const [h, setH] = useState("1");
-  const [longName, setLongName] = useState("Life of mine");
-  const [longEnd, setLongEnd] = useState(2042);
+  const [longName, setLongName] = useSession("forecast:longName", "Life of mine");
+  const [longEnd, setLongEnd] = useSession("forecast:longEnd", 2042);
   const [editing, setEditing] = useState(false);
   const years = h === "long" ? longEnd - 2026 : Number(h);
   const rows = years <= 1 ? monthly.map((r) => ({ x: r.m, contract: r.contract, forecast: r.forecast }))

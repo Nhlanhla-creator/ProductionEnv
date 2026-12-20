@@ -27,6 +27,9 @@ export const MOS_SECTIONS = Object.freeze({
   AUDIT_LOG: "auditLog",
 });
 
+/** Saved screen records: mos/{companyId}/state/{record}. Its own rule block, because only the company's own editors read it. */
+export const MOS_STATE = "state";
+
 /** Sections that can't be deleted: actions are cancelled, not removed; logs are permanent. */
 export const MOS_NO_DELETE = Object.freeze([
   MOS_SECTIONS.ACTIONS, MOS_SECTIONS.MIGRATIONS, MOS_SECTIONS.AUDIT_LOG,

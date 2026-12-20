@@ -1,10 +1,12 @@
 /**
  * Publishing channel connections: one record per company, shared by Marketing Studio > Channels
  * and (in the Settings round) Settings > Connected apps, so both always show the same connection.
- * Front-end round: kept in this browser. The backend round moves it to Firestore with encrypted tokens
- * (see "Marketing publishing backend" in the open items doc). A URL alone never authorises publishing.
+ * Saved for the company (users/{ownerUid}/companyState, see services/settingsSync.js), with a copy in this browser.
+ * Choices only: never put a password or token in this record. Those wait for the server (see "Marketing publishing
+ * backend" in the open items doc). A URL alone never authorises publishing.
  */
 import { useEffect, useState } from "react"
+import { COMPANY, linkSetting, saveSetting } from "../services/settingsSync"
 
 /** Website platforms and how BIG would publish to each (brief section 8). `phase` says when direct publishing arrives. */
 export const PLATFORMS = [
@@ -54,12 +56,13 @@ export function useChannels(profileId) {
     const sync = () => setRec(readChannels(profileId))
     window.addEventListener(CHANGED, sync)
     window.addEventListener("storage", sync)
-    return () => { window.removeEventListener(CHANGED, sync); window.removeEventListener("storage", sync) }
+    const unlink = linkSetting(COMPANY, profileId, "channels", KEY(profileId), sync)
+    return () => { unlink(); window.removeEventListener(CHANGED, sync); window.removeEventListener("storage", sync) }
   }, [profileId])
   const update = (fn, note) => {
     const next = fn(readChannels(profileId))
     if (note) next.website = { ...next.website, log: [{ at: new Date().toISOString(), note }, ...(next.website.log || [])].slice(0, 20) }
-    try { localStorage.setItem(KEY(profileId), JSON.stringify(next)) } catch { /* storage unavailable */ }
+    saveSetting(COMPANY, profileId, "channels", KEY(profileId), next)
     setRec(next)
     try { window.dispatchEvent(new CustomEvent(CHANGED)) } catch { /* no window */ }
   }

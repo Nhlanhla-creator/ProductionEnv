@@ -3,21 +3,18 @@
  * Kept per user and per table (Platform QA brief v2, 5.1; checks TBL-01 to TBL-04). Hiding a column only hides it
  * in this user's view: the rows passed to the table are never changed.
  *
- * Front-end round: stored in this browser under the user's id, so another person signing in on the same computer
- * gets their own view. The backend round moves it to Firestore (users/{uid}/tablePrefs/{tableId}) so it follows
- * the user across devices; the shape below is what gets stored.
+ * Saved with the user (users/{uid}/appState, see services/settingsSync.js), so views follow them across devices.
+ * This browser keeps a copy under the user's id, so another person signing in on the same computer gets their own view.
  */
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { auth } from "../../firebaseConfig"
+import { linkSetting, PERSON, saveSetting } from "../../services/settingsSync"
 
 const VERSION = 1
 const keyFor = (tableId, uid) => `bigSmartTable:v${VERSION}:${tableId}:${uid || "guest"}`
 
 const read = (key) => {
   try { return JSON.parse(window.localStorage.getItem(key) || "null") } catch { return null }
-}
-const write = (key, value) => {
-  try { window.localStorage.setItem(key, JSON.stringify(value)) } catch { /* private browsing or full storage: this session still works */ }
 }
 
 /** The approved default view for a table, from its column definitions. */
@@ -59,6 +56,7 @@ export function useTablePrefs(tableId, columns, { defaultSort = [], pageSize = 1
     return auth.onAuthStateChanged((u) => setUid(u?.uid || null))
   }, [])
   const key = keyFor(tableId, uid)
+  const write = (value) => saveSetting(PERSON, uid, `table:${tableId}`, key, value)
 
   const load = useCallback(() => {
     const saved = read(key)
@@ -69,12 +67,13 @@ export function useTablePrefs(tableId, columns, { defaultSort = [], pageSize = 1
 
   const [state, setState] = useState(load)
   useEffect(() => { setState(load()) }, [load])
+  useEffect(() => linkSetting(PERSON, uid, `table:${tableId}`, key, () => setState(load())), [uid, tableId, key, load])
 
-  const commit = (next) => { setState(next); write(key, { layout: next.layout, views: next.views, activeView: next.activeView }) }
+  const commit = (next) => { setState(next); write({ layout: next.layout, views: next.views, activeView: next.activeView }) }
   const setLayout = (fn) => setState((s) => {
     const layout = typeof fn === "function" ? fn(s.layout) : fn
     const next = { ...s, layout }
-    write(key, { layout, views: s.views, activeView: s.activeView })
+    write({ layout, views: s.views, activeView: s.activeView })
     return next
   })
 

@@ -1,23 +1,24 @@
 /**
  * One action register for the whole MOS. Any page can raise an action with the
  * "Add action" button; all of them land in the Actions section, which everyone can see.
- * Preview only: actions live in memory for this visit.
+ * Saved with the company (session.js).
  */
 import React, { createContext, useContext, useMemo, useState } from "react";
 import { Plus, X, ListChecks } from "lucide-react";
 import { T, Card, Grid, Pill, ModuleTag, ActionStatus, actionState, th, td } from "./ui";
 import { ACTIONS, MODULES, moduleById } from "./data";
+import { useSession } from "./session";
 
 const ActionsContext = createContext(null);
 
 const SEED = ACTIONS.map((a) => ({ ...a, source: a.tier != null ? `T${a.tier} RAP` : "RAP" }));
 
 export function ActionsProvider({ children }) {
-  const [actions, setActions] = useState(SEED);
+  const [actions, setActions] = useSession("actions:register", SEED);
   const value = useMemo(() => ({
     actions,
     add: (a) => setActions((list) => [{ ...a, id: `A-${120 + list.length}`, status: "open", evidence: false, slips: 0 }, ...list]),
-  }), [actions]);
+  }), [actions]); // eslint-disable-line react-hooks/exhaustive-deps
   return <ActionsContext.Provider value={value}>{children}</ActionsContext.Provider>;
 }
 export const useActions = () => useContext(ActionsContext);

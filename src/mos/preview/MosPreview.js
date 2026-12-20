@@ -1,7 +1,7 @@
 /**
  * Growth Suite preview (the MOS-first ERP): the front end with sample data, so the pieces can be seen and reviewed
  * before they are wired to real data. Only companies an admin has switched on in
- * mos/{companyId} can open it. Nothing here saves.
+ * mos/{companyId} can open it. Changes are saved for the company (session.js); the starting values stay samples.
  *
  * Navigation has two parts:
  *  - Bucket and page (what): Strategy, Health and risk, MOS (forecast to report),
@@ -22,7 +22,7 @@ import { ScopeContext } from "./drill";
 import { PAGES } from "./pages";
 import { SetupArea, SETUP_PATHS, SetupProvider, useSetup, useCompany, defaultPeople } from "./setup";
 import { AccessProvider, useAccess, useAccessSettings, usePreviewAs, grantFor, permissionsOf, Blocked } from "./access";
-import { useSession } from "./setupEdit";
+import { useSession, openCompany, closeCompany, guardGrowthSuite, saveNow, useSaveStatus } from "./session";
 import { rememberMosPage } from "./MosReturnBar";
 import { ActionsProvider, AddActionButton } from "./actions";
 import { InsightPanel } from "./insights";
@@ -106,6 +106,21 @@ function AskBar({ path, mod, light = false }) {
 
 
 
+/** Says whether changes are safe: saving, saved and when, or not saved and what to do. */
+const SAVE_WORDS = { saving: "Saving…", saved: "Saved", error: "Not saved", unavailable: "Changes won't be saved" };
+function SaveChip() {
+  const { state, at } = useSaveStatus();
+  const word = SAVE_WORDS[state];
+  const bad = state === "error" || state === "unavailable";
+  const chip = { fontSize: 11, borderRadius: 999, padding: "2px 9px", fontFamily: "inherit", fontWeight: bad ? 700 : 400, color: bad ? T.ink : "rgba(255,255,255,0.85)", background: bad ? "#FFCCBC" : "transparent", border: "none" };
+  return (
+    <span role="status" aria-live="polite" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+      {word && <span style={chip} title={state === "unavailable" ? "We couldn't reach your saved work, so changes last for this visit only. Reload the page to try again." : undefined}>{word}{state === "saved" ? ` ${at.toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" })}` : ""}</span>}
+      {state === "error" && <button type="button" onClick={() => saveNow()} style={{ ...chip, cursor: "pointer", background: "#fff" }}>Try again</button>}
+    </span>
+  );
+}
+
 export default function MosPreview() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -116,9 +131,13 @@ export default function MosPreview() {
     let alive = true;
     const unsub = auth.onAuthStateChanged(async (u) => {
       const sw = u ? await getMosSwitch(u.uid) : { enabled: false };
-      if (alive) setAccess({ loading: false, on: sw.enabled, pilot: sw.pilot });
+      // Saved records are put in place before any page opens, so nobody edits sample values over their own.
+      if (!alive) return;
+      if (sw.enabled) await openCompany(u.uid); else closeCompany();
+      if (alive && (auth.currentUser?.uid || null) === (u?.uid || null)) setAccess({ loading: false, on: sw.enabled, pilot: sw.pilot });
     });
-    return () => { alive = false; unsub(); };
+    const unguard = guardGrowthSuite();
+    return () => { alive = false; unsub(); unguard(); saveNow(); };
   }, []);
 
   const rawPath = location.pathname.replace(/\/+$/, "") || "/mos";
@@ -193,7 +212,8 @@ function CompactBar({ mod, path, go, pickModule, scopes, sc, setScope, pilot, bu
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <strong style={{ fontSize: 16 }}>Growth Suite</strong>
           <span style={{ fontSize: 12, color: "#D7CCC8" }}>{pilot || (sc.register === "ob" || !scopes?.[0] ? COMPANY.name : scopes[0].label.replace(/: all (divisions|sites)$/, ""))} · {COMPANY.week.split(",")[0]}</span>
-          <span title="This is a preview with sample data. Nothing saves yet." style={{ fontSize: 11, color: "#D7CCC8", border: "1px solid rgba(255,255,255,0.25)", borderRadius: 999, padding: "1px 8px" }}>Sample data</span>
+          <span title="The starting figures are samples. Changes you make are saved for your company." style={{ fontSize: 11, color: "#D7CCC8", border: "1px solid rgba(255,255,255,0.25)", borderRadius: 999, padding: "1px 8px" }}>Sample data</span>
+          <SaveChip />
           <span style={{ flex: 1 }} />
           {structure !== "single" && <label style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", gap: 6, alignItems: "center" }}><MapPin size={15} color="#FFCCBC" aria-hidden="true" />Where
             <select id="mos-where" aria-label="Where" value={sc.id} onChange={(e) => setScope(e.target.value)} style={{ ...sel, background: sc.id === "all" ? sel.background : sc.color, borderColor: sc.id === "all" ? "rgba(255,255,255,0.35)" : "#fff", fontWeight: 700 }}>

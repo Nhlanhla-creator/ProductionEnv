@@ -311,7 +311,7 @@ const CAMPAIGNS = [
 ];
 
 function MarketingAssets({ go }) {
-  const [tasks, setTasks] = useState({});
+  const [tasks, setTasks] = useSession("commercial:assetTasks", {});
   const [assets, setAssets] = useSession("commercial:assets", () => ASSETS.map(([asset, aud, owner, ver, st, review, crit, chk]) => ({ asset, aud, owner, ver, st, review, crit, chk })));
   const [camps, setCamps] = useSession("commercial:campaigns", () => CAMPAIGNS.map(([c, when, budget, done, leads, st]) => ({ c, when, budget, done, leads, st })));
   return (
