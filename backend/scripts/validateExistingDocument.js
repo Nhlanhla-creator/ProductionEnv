@@ -11,7 +11,7 @@ import { Buffer } from 'buffer';
 config();
 
 const ai = new GoogleGenAI({ 
-  apiKey: process.env.REACT_APP_GEMINI_API_KEY || "AIzaSyDwdY9ZbfwjRftP4WAlKfLIQ9jR-vWYYxk"
+  apiKey: process.env.GEMINI_API_KEY
 });
 
 // Document mapping (copy from your documentMapping.js)

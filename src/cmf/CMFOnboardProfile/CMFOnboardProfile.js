@@ -6,13 +6,13 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import {
   ChevronLeft, ChevronRight, Save, Trash2, CheckCircle, Info,
   AlertCircle, ShieldCheck, Building2, User, Globe, FileText,
-  MapPin, Check, Plus, Loader2, Settings, QrCode
+  MapPin, Check, Plus, Loader2, Settings
 } from "lucide-react"
 
 // Firebase
 import { firebaseConfig, functions as firebaseFunctions } from "../../firebaseConfig"
 import { getFirestore, doc, setDoc, getDoc, getDocs, collection, query, where, deleteDoc } from "firebase/firestore"
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword as createUserAuth, signInWithEmailAndPassword } from "firebase/auth"
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword as createUserAuth, sendPasswordResetEmail } from "firebase/auth"
 import { initializeApp, deleteApp, getApp } from "firebase/app"
 import { getStorage, ref, uploadBytes, getDownloadURL, getBlob } from "firebase/storage"
 import { httpsCallable } from "firebase/functions"
@@ -1031,6 +1031,21 @@ const validateCohortDocument = async (profileType, documentLabel, file, register
   return result
 }
 
+/** A new account needs a password to exist. This one is random, never shown and never stored. */
+const unguessablePassword = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("") + "Aa1!"
+
+/** Firebase sends its own one-time, expiring link, so this needs no email settings of ours. */
+const emailPasswordLink = async (email) => {
+  try {
+    await sendPasswordResetEmail(getAuth(), email)
+    return true
+  } catch (err) {
+    console.error("Password email not sent:", err?.code || err?.message)
+    return false
+  }
+}
+
 export default function CMFOnboardProfile() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -1173,6 +1188,7 @@ export default function CMFOnboardProfile() {
 
   // QR Code Popup State
   const [onboardResult, setOnboardResult] = useState(null)
+  const [resendingLink, setResendingLink] = useState(false)
   const [emailConflictWarning, setEmailConflictWarning] = useState("")
   const [existingAccountConflict, setExistingAccountConflict] = useState(null)
   const [duplicateEntity, setDuplicateEntity] = useState(null)
@@ -2076,7 +2092,6 @@ export default function CMFOnboardProfile() {
       let newEntityId = null
       let isExistingAuthUser = false
       let actionType = "new" // "new" | "merge" | "multi-role"
-      const tempPassword = "TempPassword123!"
 
       if (accountConflict) {
         if (accountConflict.hasSameRole) {
@@ -2110,25 +2125,13 @@ export default function CMFOnboardProfile() {
           }
           const secondaryAuth = getAuth(secondaryApp)
           try {
-            const userCredential = await createUserAuth(secondaryAuth, partnerEmail, tempPassword)
+            const userCredential = await createUserAuth(secondaryAuth, partnerEmail, unguessablePassword())
             newEntityId = userCredential.user.uid
           } catch (authErr) {
             if (authErr?.code === "auth/email-already-in-use" || authErr?.message?.includes("email-already-in-use")) {
               console.log("Email already in Firebase Auth, resolving existing account for:", partnerEmail)
 
-              // 1. Attempt sign-in with default temp password to get Auth UID
-              try {
-                const cred = await signInWithEmailAndPassword(secondaryAuth, partnerEmail, tempPassword)
-                if (cred?.user?.uid) {
-                  newEntityId = cred.user.uid
-                  isExistingAuthUser = true
-                  actionType = "merge"
-                }
-              } catch (signErr) {
-                console.warn("Could not sign in with temp password:", signErr?.message)
-              }
-
-              // 2. Query Firestore users collection
+              // 1. Query Firestore users collection
               if (!newEntityId) {
                 let qSnap = await getDocs(query(collection(db, "users"), where("email", "==", partnerEmail)))
                 if (qSnap.empty) {
@@ -2142,7 +2145,7 @@ export default function CMFOnboardProfile() {
                 }
               }
 
-              // 3. Query profile collections (universalProfiles, cmfProfiles, etc.)
+              // 2. Query profile collections (universalProfiles, cmfProfiles, etc.)
               if (!newEntityId) {
                 for (const col of ["universalProfiles", "cmfProfiles", "MyuniversalProfiles", "catalystProfiles"]) {
                   try {
@@ -2163,7 +2166,7 @@ export default function CMFOnboardProfile() {
                 }
               }
 
-              // 4. Fallback ID so submission is never blocked
+              // 3. Fallback ID so submission is never blocked
               if (!newEntityId) {
                 newEntityId = draftIdParam || `user_${Date.now()}`
                 isExistingAuthUser = true
@@ -2358,47 +2361,15 @@ export default function CMFOnboardProfile() {
         await deleteDoc(doc(db, "cmfOnboardingDrafts", draftIdParam))
       }
 
-      // 8. Generate Setup Credentials Link & QR code
-      const loginLink = `${window.location.origin}/LoginRegister?email=${encodeURIComponent(partnerEmail)}&temp=${tempPassword}&onboarded=true`
-      const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(loginLink)}`
-
-      // 9. Send welcome email via Express backend router
-      try {
-        await fetch("/api/email/send-email", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-vercel-protection-bypass": "1"
-          },
-          body: JSON.stringify({
-            to: partnerEmail,
-            subject: "Complete Your BIG Circle Account Setup",
-            html: `
-              <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e6d7c3; border-radius: 16px; background-color: #faf7f2;">
-                <h2 style="color: #4a352f; margin-bottom: 16px;">Welcome to BIG Circle!</h2>
-                <p style="color: #7d5a50; font-size: 0.95rem; line-height: 1.5;">You have been onboarded as an ecosystem partner by our Capital and Market Facilitator (CMF).</p>
-                <p style="color: #7d5a50; font-size: 0.95rem; line-height: 1.5;">Please click the button below to secure your account and set your login password:</p>
-                <div style="margin: 28px 0; text-align: center;">
-                  <a href="${loginLink}" style="background-color: #7d5a50; color: #ffffff; padding: 14px 28px; border-radius: 12px; text-decoration: none; font-weight: bold; display: inline-block; box-shadow: 0 4px 6px rgba(125, 90, 80, 0.15);">Set Up Your Password</a>
-                </div>
-                <p style="color: #a89482; font-size: 0.8rem; margin-top: 24px;">If the button does not work, copy and paste this link into your address bar:</p>
-                <p style="font-size: 0.75rem; word-break: break-all; color: #7d5a50; background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #e6d7c3;">${loginLink}</p>
-              </div>
-            `
-          })
-        })
-      } catch (emailErr) {
-        console.error("Welcome email failed:", emailErr)
-      }
+      // 8. Ask Firebase to email the partner a one-time link to choose their own password.
+      // Nobody else ever sees a password, and nothing secret goes into a link or a QR code.
+      const passwordEmailSent = isExistingAuthUser ? null : await emailPasswordLink(partnerEmail)
 
       // Show result popup
       setOnboardResult({
         email: partnerEmail,
-        tempPassword: isExistingAuthUser
-          ? "(Partner will use their existing BIG Circle password to log in)"
-          : tempPassword,
-        loginLink: isExistingAuthUser ? `${window.location.origin}/LoginRegister` : loginLink,
-        qrCodeUrl: isExistingAuthUser ? "" : qrCodeUrl,
+        loginLink: `${window.location.origin}/LoginRegister?mode=login`,
+        passwordEmailSent,
         isExistingUser: isExistingAuthUser,
         actionType
       })
@@ -2799,40 +2770,39 @@ export default function CMFOnboardProfile() {
                 ) : onboardResult.actionType === "multi-role" ? (
                   <span>A new {profileType} profile was added to the partner's existing multi-role BIG Circle account and linked to your CMF cohort (<strong className="text-[#4a352f]">{onboardResult.email}</strong>).</span>
                 ) : (
-                  <span>We have generated a login link and sent it to <strong className="text-[#4a352f]">{onboardResult.email}</strong>.</span>
+                  <span>The account for <strong className="text-[#4a352f]">{onboardResult.email}</strong> is ready.</span>
                 )}
               </p>
             </div>
 
-            <div className="bg-[#faf7f2] p-4 rounded-2xl border border-[#e6d7c3] text-left space-y-2 text-xs">
-              <div>
-                <span className="text-gray-500 font-medium">
-                  {onboardResult.isExistingUser ? "Account Status:" : "Temporary Password:"}
-                </span>
-                <code className="block bg-white border border-[#e6d7c3] p-2 rounded-lg mt-1 font-mono text-[#7d5a50] font-bold text-center text-sm">
-                  {onboardResult.tempPassword}
-                </code>
-              </div>
-              <div className="pt-2">
-                <span className="text-gray-500 font-medium">Access Link:</span>
-                <span className="block bg-white border border-[#e6d7c3] p-2 rounded-lg mt-1 text-[#7d5a50] font-mono break-all text-[10px]">
-                  {onboardResult.loginLink}
-                </span>
-              </div>
+            <div role="status" className="bg-[#F6F5F2] p-4 rounded-2xl border border-[#E4E4E4] text-left space-y-3 text-sm text-[#424242]">
+              {onboardResult.isExistingUser ? (
+                <p>They sign in with the password they already use.</p>
+              ) : onboardResult.passwordEmailSent ? (
+                <p>We have emailed them a link to choose their own password. It may take a few minutes. Ask them to check their spam folder too.</p>
+              ) : (
+                <p className="text-[#C2352B] font-semibold">The password email was not sent. Try again, or ask them to choose "Forgot password" on the sign-in page.</p>
+              )}
+              {!onboardResult.isExistingUser && (
+                <button
+                  type="button"
+                  disabled={resendingLink}
+                  onClick={async () => {
+                    setResendingLink(true)
+                    const sent = await emailPasswordLink(onboardResult.email)
+                    setOnboardResult((r) => (r ? { ...r, passwordEmailSent: sent } : r))
+                    setResendingLink(false)
+                  }}
+                  className="min-h-[44px] px-4 rounded-lg border border-[#E4E4E4] bg-white text-[#1C1C1C] font-semibold disabled:opacity-60"
+                >
+                  {resendingLink ? "Sending…" : "Send the email again"}
+                </button>
+              )}
+              <p>
+                Sign-in page:{" "}
+                <span className="break-all font-medium text-[#1C1C1C]">{onboardResult.loginLink}</span>
+              </p>
             </div>
-
-            {onboardResult.qrCodeUrl ? (
-              <div className="flex flex-col items-center justify-center p-4 bg-[#fbfbf9] rounded-2xl border border-[#e6d7c3]/60">
-                <span className="text-xs font-bold text-[#7d5a50] mb-2 flex items-center gap-1.5">
-                  <QrCode size={14} /> Scan QR Code to Log In
-                </span>
-                <img
-                  src={onboardResult.qrCodeUrl}
-                  alt="QR Setup Code"
-                  className="w-40 h-40 border-2 border-white rounded-xl shadow-md"
-                />
-              </div>
-            ) : null}
 
             <button
               onClick={() => {
