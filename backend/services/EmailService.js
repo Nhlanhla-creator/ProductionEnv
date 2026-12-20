@@ -23,7 +23,8 @@ class EmailService {
     this.transporter = null;
     this.emailCount = 0;
     this.lastEmailTime = null;
-    this.initializeTransporter();
+    // Connects on first send. An unhandled failure here used to stop the whole API.
+    this.ready = null;
   }
 
   async initializeTransporter() {
@@ -36,7 +37,7 @@ class EmailService {
       console.log("🔧 Initializing email transporter...");
 
       // Create transporter with enhanced configuration
-      this.transporter = nodemailer.createTransport({
+      const transporter = nodemailer.createTransport({
         service: "gmail",
         auth: {
           user: process.env.GMAIL_USER,
@@ -48,7 +49,8 @@ class EmailService {
       });
 
       // Verify connection
-      await this.transporter.verify();
+      await transporter.verify();
+      this.transporter = transporter;
       console.log("✅ Email transporter ready");
     } catch (error) {
       console.error("❌ Failed to initialize email transporter:", error.message);
@@ -67,6 +69,11 @@ class EmailService {
       // Validate inputs
       if (!to || !subject || !htmlContent) {
         throw new Error("Missing required email parameters");
+      }
+
+      if (!this.transporter) {
+        if (!this.ready) this.ready = this.initializeTransporter();
+        try { await this.ready; } finally { this.ready = null; }
       }
 
       // Prepare email

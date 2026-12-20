@@ -1,9 +1,16 @@
 const admin = require("firebase-admin")
 
 class FirestoreService {
-  constructor() {
+  // Connects on first use. Loading this file must never fail: one missing setting used to take every /api route down.
+  get db() {
+    if (this._db) return this._db
+    const missing = ["FIREBASE_PROJECT_ID", "FIREBASE_PRIVATE_KEY", "FIREBASE_CLIENT_EMAIL"].filter((k) => !process.env[k])
+    if (!admin.apps.some((a) => a.name === "[DEFAULT]") && missing.length) {
+      throw new Error(`Firestore is not configured on the server: ${missing.join(", ")}`)
+    }
+
     // Initialize Firebase Admin if not already initialized
-    if (!admin.apps.length) {
+    if (!admin.apps.some((a) => a.name === "[DEFAULT]")) {
       const serviceAccount = {
         type: "service_account",
         project_id: process.env.FIREBASE_PROJECT_ID,
@@ -27,9 +34,11 @@ class FirestoreService {
       console.log("🔥 Firebase Admin initialized successfully")
     }
 
-    this.db = admin.firestore()
+    const db = admin.firestore()
     // FIXED: Configure Firestore to ignore undefined properties
-    this.db.settings({ ignoreUndefinedProperties: true })
+    db.settings({ ignoreUndefinedProperties: true })
+    this._db = db
+    return db
   }
 
   // ENHANCED: Helper function to clean data and remove undefined values

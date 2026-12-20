@@ -32,7 +32,10 @@ class PaymentService {
       environment: "SANDBOX - EmailJS FRONTEND + DATABASE PERSISTENCE",
     })
 
-    // Validate required configuration
+  }
+
+  // Checked when a payment is made, not when the file loads, so the rest of the API starts without Peach settings.
+  assertConfigured() {
     const missingVars = []
     if (!this.entityId) missingVars.push("PEACH_ENTITY_ID")
     if (!this.clientId) missingVars.push("PEACH_CLIENT_ID")
@@ -49,6 +52,7 @@ class PaymentService {
   }
 
   async getAccessToken() {
+    this.assertConfigured()
     try {
       console.log("🔐 Getting access token from SANDBOX:", this.authEndpoint)
 
