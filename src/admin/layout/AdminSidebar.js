@@ -37,6 +37,7 @@ import {
   Radar,
   Rocket,
   Lightbulb,
+  Lock,
 } from "lucide-react";
 import styles from "./admin-sidebar.module.css";
 import { auth } from "../../firebaseConfig";
@@ -375,6 +376,12 @@ function AdminSidebar() {
           label: "Backup & Export",
           icon: <Download size={16} />,
           route: "/admin/settings/backup-export",
+        },
+        {
+          id: "profile-privacy",
+          label: "Profile privacy",
+          icon: <Lock size={16} />,
+          route: "/admin/settings/profile-privacy",
         },
       ],
     },

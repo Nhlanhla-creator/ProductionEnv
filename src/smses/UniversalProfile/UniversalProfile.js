@@ -1,8 +1,9 @@
 import { announceProfileSaved } from "../../website/companyWebsite"
-import { useState, useEffect } from "react"
+import { adoptIds, joinOwnership, loadRegisters, saveProfile, withoutPrivate } from "./privateRegisters"
+import { useState, useEffect, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 import { Check, ChevronRight, ChevronLeft, Save, X, ArrowRight, Users } from "lucide-react"
-import { doc, setDoc, getDoc } from "firebase/firestore"
+import { doc, getDoc } from "firebase/firestore"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { auth, db, storage } from "../../firebaseConfig"
 import "./UniversalProfile.css"
@@ -429,6 +430,8 @@ export default function UniversalProfile() {
     window.history.replaceState({}, "", window.location.pathname)
   }, [deepLinkSection])
 
+  const registersAllowed = useRef(null) // the company whose private record has been read; until then it can't be saved over
+
   const getUserSpecificKey = (baseKey) => {
     const userId = effectiveUserId || auth.currentUser?.uid
     return userId ? `${baseKey}_${userId}` : baseKey
@@ -439,7 +442,7 @@ export default function UniversalProfile() {
     if (isCmfView) return
     if (isCompanyMember) return
     const userId = auth.currentUser?.uid; if (!userId) return
-    localStorage.setItem(getUserSpecificKey("universalProfileData"), JSON.stringify(formData))
+    localStorage.setItem(getUserSpecificKey("universalProfileData"), JSON.stringify(withoutPrivate(formData)))
     localStorage.setItem(getUserSpecificKey("universalProfileCompletedSections"), JSON.stringify(completedSections))
     localStorage.setItem(getUserSpecificKey("profileSubmitted"), profileSubmitted.toString())
   }, [formData, completedSections, profileSubmitted, isCompanyMember])
@@ -495,6 +498,7 @@ export default function UniversalProfile() {
     } catch (e) {
       setSaveState("unsaved")
       setLoading(false)
+      say(!e?.code || e.code === "registers-not-allowed" ? e.message : "Your changes weren't saved. Check your connection and try again.", "bad")
       throw e
     }
   }
@@ -546,9 +550,11 @@ export default function UniversalProfile() {
       if (section === "documents") { triggerPayload.triggerLegitimacyEvaluation = true; triggerPayload.triggerFundabilityEvaluation = true }
       if (section === "legalCompliance") { triggerPayload.triggerLegitimacyEvaluation = true; triggerPayload.triggerGovernanceEvaluation = true }
     }
-    await setDoc(docRef, { ...triggerPayload, ...dataToSave }, { merge: true })
+    // ID numbers and addresses go to the private record, in the same write.
+    const savedOwnership = await saveProfile(docRef, userId, { ...triggerPayload, ...dataToSave }, { allowed: registersAllowed.current === userId })
+    if (savedOwnership) setFormData((prev) => ({ ...prev, ownershipManagement: adoptIds(prev.ownershipManagement, savedOwnership) }))
     announceProfileSaved() // My Website picks up a changed address straight away
-    setProfileData((previous) => ({ ...previous, ...uploaded }))
+    setProfileData((previous) => ({ ...previous, ...withoutPrivate(uploaded) }))
     setEditHistory([...existingHistory, editLogEntry])
     setLoading(false)
   }
@@ -753,9 +759,11 @@ export default function UniversalProfile() {
           return
         }
         const docRef = doc(db, "universalProfiles", effectiveUserId)
-        const docSnap = await getDoc(docRef)
+        const [docSnap, registers] = await Promise.all([getDoc(docRef), loadRegisters(effectiveUserId)])
+        registersAllowed.current = registers.allowed ? effectiveUserId : null
         if (docSnap.exists()) {
           const data = docSnap.data()
+          if (data.ownershipManagement) data.ownershipManagement = joinOwnership(data.ownershipManagement, registers)
           setProfileData(data)
           if (data.completedSections) {
             setCompletedSections((prev) => ({ ...prev, instructions: true, ...data.completedSections }))

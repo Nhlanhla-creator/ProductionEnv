@@ -51,6 +51,7 @@ import PaymentGateway from "./admin/pages/PaymentGatewaySettings"
 import EmailTemplates from "./admin/pages/EmailTemplates"
 import SystemConfig from "./admin/pages/SystemConfigurations"
 import BackupExport from "./admin/pages/BackupExportData"
+import ProfilePrivacyMove from "./admin/pages/ProfilePrivacyMove"
 import Delivery from "./admin/pages/Delivery"
 import AdminGovernance from "./admin/pages/AdminGovernance"
 import Growth from "./admin/pages/Growth"
@@ -1194,6 +1195,7 @@ function App() {
         <Route path="/admin/settings/email-templates" element={withAdminProtection(EmailTemplates)} />
         <Route path="/admin/settings/system-config" element={withAdminProtection(SystemConfig)} />
         <Route path="/admin/settings/backup-export" element={withAdminProtection(BackupExport)} />
+        <Route path="/admin/settings/profile-privacy" element={withAdminProtection(ProfilePrivacyMove)} />
 
         {/* Protected SME Dashboard Routes */}
         <Route path="/dashboard" element={withProtection(Dashboard, {}, renderSMERoute)} />

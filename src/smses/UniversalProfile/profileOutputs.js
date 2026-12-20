@@ -207,7 +207,7 @@ export async function downloadCompanyProfile(fd = {}, { isNGO = false } = {}) {
 }
 
 /* 2. Full Universal Profile: every section, for the owner only. */
-const SKIP = /(^id$|UpdatedAt$|_updated$|_count$|^collapsed$|^linkedShareholderId$|^directorId$|^cv$|^idDocument$|Count$|^trigger)/
+const SKIP = /(^id$|^personId$|^hasIdNumber$|^hasAddress$|UpdatedAt$|_updated$|_count$|^collapsed$|^linkedShareholderId$|^directorId$|^cv$|^idDocument$|Count$|^trigger)/
 const human = (k) => k.replace(/_multiple$/, "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase()).replace(/\bId\b/g, "ID").replace(/\bVat\b/g, "VAT").replace(/\bUif\b/g, "UIF").replace(/\bBbbee\b/g, "B-BBEE").replace(/\bCoida\b/g, "COIDA").replace(/\bPaye\b/g, "PAYE")
 const scalar = (v) => {
   if (v === true) return "Yes"

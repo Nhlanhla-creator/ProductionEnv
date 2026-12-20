@@ -2009,6 +2009,24 @@ match /bigEvaluations/{uid} {
    allow read: if mosEditor(companyId);
    allow create, update: if mosEditor(companyId) && mosStamped(companyId) && savedRecord(['companyId', 'updatedBy']);
   }
+  // ID numbers and home addresses of shareholders and directors (profile privacy plan, stage 1, 20 Dec 2026).
+  // Not readable through matching, CMF or funder access. A CMF may add them once, for a company it onboards.
+  match /universalProfiles/{uid}/private/{id} {
+   allow read: if id == 'registers' && registerEditor(uid);
+   allow create: if id == 'registers' && signedIn() && (registerEditor(uid) || onboardedByMe(uid)) && registerRecord();
+   allow update: if id == 'registers' && signedIn() && registerEditor(uid) && registerRecord();
+   allow delete: if admin() || self(uid);
+  }
+  function registerEditor(uid) {
+   return admin() || self(uid) || (signedIn() && member(uid, true)
+    && memberSidebarGranted(['profile']) && 'ownershipManagement' in memberProfileSections());
+  }
+  function registerRecord() {
+   let d = request.resource.data;
+   return d.keys().hasOnly(['people', 'updatedAt', 'updatedBy'])
+    && d.get('people', null) is map && d.get('people', {}).size() <= 500
+    && d.get('updatedBy', '') == request.auth.uid && d.get('updatedAt', null) == request.time;
+  }
   // A person's own settings: table views, cards or table, saved tenders and events.
   match /users/{uid}/appState/{id} {
    allow read: if self(uid);

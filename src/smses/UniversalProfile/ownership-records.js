@@ -9,6 +9,7 @@
    Register fields added: shareholders idNumber, address, securityClass,
    dateAcquired, consideration, transfers; directors idNumber, address,
    resignationDate; executives startDate, reportsTo. Nothing renamed or removed. */
+import { onRecord } from "./privateRegisters"
 import { useEffect, useRef, useState } from "react"
 import { Plus, X, ChevronRight, UserRound } from "lucide-react"
 
@@ -96,7 +97,7 @@ function Editor({ kind, record, index, onChange, onClose, people, readOnlyName }
           </Field>
           {kind !== "executives" && (
             <>
-              <Field label="ID or passport number" hint="Needed for the company register. Shown on your registers and to people with access to your profile.">
+              <Field label="ID or passport number" hint="Needed for the company register. Kept private: only you, your team's editors and BIG admins can see it.">
                 <input style={input} value={v("idNumber")} onChange={set("idNumber")} autoComplete="off" />
               </Field>
               <Field label="Residential or business address">
@@ -165,7 +166,7 @@ export default function OwnershipRecords({ formData = {}, isNGO = false, governi
 
   const missing = (r) => {
     if (tab === "executives") return [!r.startDate && "start date"].filter(Boolean)
-    return [!r.idNumber && "ID number", !r.address && "address", tab === "shareholders" && !r.dateAcquired && "date acquired"].filter(Boolean)
+    return [!onRecord(r, "idNumber") && "ID number", !onRecord(r, "address") && "address", tab === "shareholders" && !r.dateAcquired && "date acquired"].filter(Boolean)
   }
   const summary = (r) => {
     if (tab === "shareholders") return [r.shareholding && `${pct(r.shareholding)}%`, r.securityClass, r.isAlsoDirector && "also a director"].filter(Boolean).join(" · ")
