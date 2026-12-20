@@ -10,6 +10,7 @@ import { ChevronLeft, ChevronRight, X, Download, CalendarPlus } from "lucide-rea
 import { T, Card, Pill, ModuleTag } from "./ui";
 import { moduleById, SEVEN_PS } from "./data";
 import { downloadIcs, googleLink, outlookLink } from "../services/ics";
+import { useSession } from "./session";
 
 // Ecosystem meetings, coloured by who they are with (cool colours, so they stand apart from the brown internal tiers).
 export const EXTERNAL_COLORS = { Investor: "#2A8077", Customer: "#2F7A8C", Supplier: "#5E7D45", Catalyst: "#5E5A8C", Advisor: "#7E4F7A", SME: "#546E7A" };
@@ -194,7 +195,7 @@ export default function GovernanceCalendar({ mod, external = [], showInternal = 
   const [open, setOpen] = useState(null);
   const [showDaily, setShowDaily] = useState(false);
   const [layers, setLayers] = useState({ internal: showInternal, critical: showInternal, other: true, external: true });
-  const [added, setAdded] = useState([]);
+  const [added, setAdded] = useSession(`calendar:added:${title}`, []);
   const [adding, setAdding] = useState(false);
   const crit = !layers.critical || !showInternal ? [] : [...critical, ...added.filter((x) => x.kind === "critical")].filter((x) => !mod || x.module === mod.id);
   const oth = !layers.other ? [] : [...other, ...added.filter((x) => x.kind === "other")];

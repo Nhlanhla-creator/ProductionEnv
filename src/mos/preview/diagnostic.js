@@ -10,6 +10,7 @@ import { T, Card, Pill, Icon, ViewSwitch, KpiCard, tint, rands, PALETTE as P } f
 import { MODULES, moduleById, HEALTH_CATS, HEALTH_PEERS, KPIS, DIAGNOSTIC } from "./data";
 import BaselinePage from "./baseline";
 import { MaturityCurve } from "./maturity";
+import { useSession } from "./session";
 
 // Sample write-ups per function. [gaps, what went wrong, what we can do, evidence, confidence, status]
 export const FINDINGS = {
@@ -168,7 +169,7 @@ const aiFor = (id) => {
 const STATE = { pending: ["Waiting for review", T.warn, T.warnSoft], agreed: ["Agreed", T.good, T.goodSoft], changed: ["Changed by consultant", P.violet, tint(P.violet, "18")], rejected: ["Rejected", T.muted, "#EEEEEE"], own: ["Consultant finding", P.plum, tint(P.plum, "18")] };
 
 function ReviewList({ seed, title }) {
-  const [items, setItems] = useState(() => seed.map(([text, ev, conf], i) => ({ id: i, text, ev, conf, by: "AI", state: i < 2 ? "agreed" : "pending" })));
+  const [items, setItems] = useSession(`diagnostic:review:${title}`, () => seed.map(([text, ev, conf], i) => ({ id: i, text, ev, conf, by: "AI", state: i < 2 ? "agreed" : "pending" })));
   const [edit, setEdit] = useState(null);
   const [draft, setDraft] = useState("");
   const [own, setOwn] = useState({ text: "", ev: "" });
@@ -263,7 +264,7 @@ function FunctionReport({ mod, go }) {
 export default function DiagnosticPage({ mod, go }) {
   const [view, setView] = useState("report");
   const [pick, setPick] = useState(mod ? mod.id : "finance");
-  const [notes, setNotes] = useState(FINDINGS);
+  const [notes, setNotes] = useSession("diagnostic:findings", FINDINGS);
   const current = mod ? mod.id : pick;
   return (
     <div style={{ display: "grid", gap: 16 }}>

@@ -6,13 +6,15 @@
  */
 import { collection, doc, getDoc, getDocs, writeBatch } from "firebase/firestore";
 import { db, auth } from "../../firebaseConfig";
-import { MOS_ROOT, MOS_SECTIONS, mosSwitch } from "../models/store";
+import { MOS_ROOT, MOS_SECTIONS, MOS_STATE, mosSwitch } from "../models/store";
 import { migrateGovernanceCalendar, MIGRATION_ID } from "../models/governanceMigration";
 
 export const mosDb = () => db;
 
 export const companyRef = (companyId) => doc(mosDb(), MOS_ROOT, companyId);
 export const sectionRef = (companyId, section) => collection(mosDb(), MOS_ROOT, companyId, section);
+/** Saved Growth Suite records (preview/session.js). */
+export const stateRef = (companyId) => collection(mosDb(), MOS_ROOT, companyId, MOS_STATE);
 export const recordRef = (companyId, section, id) => doc(mosDb(), MOS_ROOT, companyId, section, id);
 
 /** True only when an admin has switched the company on (Ocean Blue Mine is the pilot). */

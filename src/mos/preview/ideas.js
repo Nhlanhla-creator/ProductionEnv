@@ -10,6 +10,7 @@ import { Pencil, Plus, X, Check, Lightbulb } from "lucide-react";
 import { T, Card, Grid, Pill, ModuleTag, ViewSwitch, th, td, rands } from "./ui";
 import { CranfieldGrid, PipelineSummary, Classifier, SessionSteps, QUADRANTS, TYPE_COLORS } from "./cranfield";
 import { MODULES, moduleById } from "./data";
+import { useSession } from "./session";
 
 const TRACKS = ["Opex", "Capex", "Growth", "Management processes"];
 // Default gates follow BIG's business-improvement method; every company can rename or add gates.
@@ -217,8 +218,8 @@ function NewIdeaForm({ gates, onAdd, onClose }) {
 }
 
 export default function ImprovementPage({ mod, go }) {
-  const [gates, setGates] = useState(START_GATES);
-  const [ideas, setIdeas] = useState(SEED_IDEAS);
+  const [gates, setGates] = useSession("ideas:gates", START_GATES);
+  const [ideas, setIdeas] = useSession("ideas:list", SEED_IDEAS);
   const [view, setView] = useState("pipeline");
   const [open, setOpen] = useState(null);
   const [adding, setAdding] = useState(false);

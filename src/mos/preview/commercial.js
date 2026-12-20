@@ -201,10 +201,10 @@ function OpportunitiesFor({ set }) {
 function TenderResponse() {
   const set = useCommercialSet();
   if (!set.tenders.length) return <Card title="Tender responses"><div style={{ fontSize: 13, color: T.muted }}>No tenders being responded to yet. Qualify a tender under Opportunities to start a response.</div></Card>;
-  return <TenderResponseFor key={set.reg} list={set.tenders} />;
+  return <TenderResponseFor key={set.reg} reg={set.reg} list={set.tenders} />;
 }
-function TenderResponseFor({ list }) {
-  const [tenders, setTenders] = useState(list);
+function TenderResponseFor({ reg, list }) {
+  const [tenders, setTenders] = useSession(`commercial:tenders:${reg}`, list);
   const [pick, setPick] = useState((list.find((x) => ASSIST[x.id]) || list[1] || list[0]).id);
   const t = tenders.find((x) => x.id === pick) || tenders[0];
   const set = (patch) => setTenders(tenders.map((x) => (x.id === t.id ? { ...x, ...patch } : x)));

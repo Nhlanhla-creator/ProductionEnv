@@ -7,6 +7,7 @@
 import React, { useState } from "react";
 import { Plus, X, Building2, ChevronDown, ChevronRight, Sparkles, UserCheck } from "lucide-react";
 import { T, Card, Pill, Banner, tint, PALETTE as P, th, td } from "./ui";
+import { useSession } from "./session";
 
 const pick = (map, keys) => [...new Set(keys.flatMap((k) => map[k] || []))];
 
@@ -516,7 +517,7 @@ export function appointmentRows(divisions, siteInfo = {}) {
 export const APPOINTED = FILLED;
 
 export function LegalAppointments({ divisions, siteInfo = {} }) {
-  const [names, setNames] = useState(FILLED);
+  const [names, setNames] = useSession("legal:appointments", FILLED);
   const { rows, abroad, home } = appointmentRows(divisions, siteInfo);
   const missing = rows.filter((r) => !(names[r.key] || "").trim()).length;
   return (

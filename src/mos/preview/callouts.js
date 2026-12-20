@@ -2,11 +2,12 @@
  * Call-outs on trend charts: explain a dip or an extreme point (force majeure, shutdown, strike, weather) so readers
  * and the analytics take it into account. A call-out can mark its period as abnormal, which leaves it out of the
  * trend analysis (target hits, best month, average) while still showing it on the chart.
- * Kept in memory for the preview; wiring will save them with the KPI history.
+ * Saved with the company (session.js).
  */
 import React, { useState } from "react";
 import { MessageSquarePlus, X, Flag } from "lucide-react";
 import { T, Pill, PALETTE as P } from "./ui";
+import { useSession } from "./session";
 
 export const CALLOUT_TYPES = [
   ["Force majeure", P.wine], ["Shutdown", P.violet], ["Planned maintenance", P.teal], ["Strike or stoppage", P.copper], ["Weather", P.petrol], ["One-off gain", P.sage], ["Other", P.slate],
@@ -14,21 +15,18 @@ export const CALLOUT_TYPES = [
 export const typeColor = (t) => (CALLOUT_TYPES.find((x) => x[0] === t) || CALLOUT_TYPES[6])[1];
 
 // key "module|KPI" -> [{ id, period, type, text, exclude, by }]
-const STORE = {
+const SEED = {
   "production|Production volume, month": [{ id: 1, period: "Oct", type: "Weather", text: "Heavy rain closed the Pit 2 ramp for 3 days (force majeure declared to the customer). No loading on 14 to 16 October.", exclude: true, by: "Pit superintendent" }],
   "production|Tonnes vs plan": [{ id: 2, period: "Oct", type: "Weather", text: "Pit 2 ramp closed for 3 days after heavy rain.", exclude: true, by: "Pit superintendent" }],
   "finance|Revenue": [{ id: 3, period: "Nov", type: "Strike or stoppage", text: "Customer's plant stopped for 2 days; we could not haul to the stockpile, so fewer tonnes were billed.", exclude: false, by: "Finance manager" }],
   "engineering|Breakdown downtime": [{ id: 4, period: "Aug", type: "Planned maintenance", text: "HT-03 and HT-05 engine rebuilds booked as breakdown hours; reclassified from September.", exclude: false, by: "Engineering manager" }],
 };
-let nextId = 10;
 
 export function useCallouts(key) {
-  const [, bump] = useState(0);
-  const list = STORE[key] || [];
-  const save = (l) => { STORE[key] = l; bump((n) => n + 1); };
+  const [list, save] = useSession(`callouts:${key}`, () => SEED[key] || []);
   return {
     list,
-    add: (c) => save([...list, { ...c, id: nextId++ }]),
+    add: (c) => save([...list, { ...c, id: Date.now() }]),
     remove: (id) => save(list.filter((c) => c.id !== id)),
     toggle: (id) => save(list.map((c) => (c.id === id ? { ...c, exclude: !c.exclude } : c))),
   };

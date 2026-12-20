@@ -15,6 +15,7 @@ import { Upload, CircleCheck, CircleHelp, Ban, Monitor, Clock, Eye, Gavel, Histo
 import { T, Card, Pill, StatCard, Banner, PALETTE as P, th, td, tint } from "./ui";
 import { useKpiSource } from "./report";
 import { HAULAGE_MAPPING } from "./haulage";
+import { useSession } from "./session";
 
 const btn = { display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
 const dark = { ...btn, background: T.shale, color: "#fff", border: `1px solid ${T.shale}` };
@@ -43,7 +44,7 @@ export function ImportReview() {
 }
 
 function ImportReviewFor({ haul }) {
-  const [rows, setRows] = useState((haul ? HAULAGE_MAPPING : MAPPING).map((r) => ({ src: r[0], col: r[1], sample: r[2], to: r[3], unit: r[4], status: r[5], q: r[6], opts: r[7], answer: "" })));
+  const [rows, setRows] = useSession(`import:mapping:${haul ? "h1" : "ob"}`, () => (haul ? HAULAGE_MAPPING : MAPPING).map((r) => ({ src: r[0], col: r[1], sample: r[2], to: r[3], unit: r[4], status: r[5], q: r[6], opts: r[7], answer: "" })));
   const scopes = haul ? ["Haulage (made-up data): Mine to rail siding route, Ore haulage contract"] : ["Ocean Blue: Pit 2, Inyanga load and haul", "Ocean Blue: Pit 5, Sable trial", "Ocean Blue: all sites"];
   const [scope, setScope] = useState(scopes[0]);
   const [published, setPublished] = useState(false);
@@ -189,7 +190,7 @@ export function DailyRapRoom() {
   const [shift, setShift] = useState("day");
   const [wall, setWall] = useState(false);
   const [open, setOpen] = useState(null);
-  const [decisions, setDecisions] = useState({});
+  const [decisions, setDecisions] = useSession("rapRoom:decisions", {});
   const [draft, setDraft] = useState({ text: "", owner: "", due: "" });
   const s = SHIFTS[shift];
   const stale = s.age > 30;

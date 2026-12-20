@@ -10,6 +10,7 @@ import { ChevronRight, Plus, EyeOff, Eye, Trash2, Sparkles, Pencil, Home } from 
 import { T, Card, Pill, Banner, tint, PALETTE as P } from "./ui";
 import { moduleById } from "./data";
 import { useSetup } from "./setup";
+import { useSession, peekSession } from "./session";
 
 // Node: [id, parent, label, value, module, kind (out|in), op (how it joins its siblings: + − × ÷)]
 const LOAD_AND_HAUL = [
@@ -125,8 +126,8 @@ const firstService = (pack, div) => {
 function VdtFor({ div, divisions, setDivId }) {
   const sector = div.sector;
   const pack = VDT_TEMPLATES[sector] || VDT_TEMPLATES.mining;
-  const [service, setService] = useState(() => firstService(pack, div));
-  const [nodes, setNodes] = useState(() => toNodes(pack.services[firstService(pack, div)][1]));
+  const [service, setService] = useSession(`vdt:${div.id}:${sector}:service`, () => firstService(pack, div));
+  const [nodes, setNodes] = useSession(`vdt:${div.id}:${sector}:${service}`, () => toNodes(pack.services[service][1]));
   const root = nodes.find((n) => !n.parent);
   const [focus, setFocus] = useState(root.id);
   const [sel, setSel] = useState(null);
@@ -137,7 +138,7 @@ function VdtFor({ div, divisions, setDivId }) {
   const trail = []; for (let n = byId[focus]; n; n = byId[n.parent]) trail.unshift(n);
   const f = byId[focus] || root;
   const set = (id, patch) => setNodes(nodes.map((n) => (n.id === id ? { ...n, ...patch } : n)));
-  const pickService = (s) => { const ns = toNodes(pack.services[s][1]); setService(s); setNodes(ns); setFocus(ns.find((n) => !n.parent).id); setSel(null); };
+  const pickService = (s) => { const ns = peekSession(`vdt:${div.id}:${sector}:${s}`) || toNodes(pack.services[s][1]); setService(s); setFocus(ns.find((n) => !n.parent).id); setSel(null); };
   const addChild = (pid) => { const id = `x${Date.now()}`; setNodes([...nodes, { id, parent: pid, label: "New driver", value: "", module: byId[pid].module, kind: "in", op: allKids(pid).length ? "+" : "", hidden: false }]); setSel(id); };
   const remove = (id) => { const gone = new Set([id]); let grew = true; while (grew) { grew = false; nodes.forEach((n) => { if (n.parent && gone.has(n.parent) && !gone.has(n.id)) { gone.add(n.id); grew = true; } }); } setNodes(nodes.filter((n) => !gone.has(n.id))); setSel(null); };
   const formula = (id) => { const k = kids(id); return k.length ? `${byId[id].label} = ${k.map((c, i) => `${i ? `${c.op || "+"} ` : ""}${c.label}`).join(" ")}` : ""; };

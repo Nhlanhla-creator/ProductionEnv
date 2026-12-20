@@ -6,7 +6,7 @@
  *    an unreturned laptop.
  *  - Shift data and team-room screens: shift records complete by the cut-off are counted apart from device sync;
  *    each room screen shows when it last updated and has a dated fallback.
- * Sample data; nothing saves yet.
+ * Sample starting data; changes are saved with the company.
  */
 import React, { useState } from "react";
 import { T, Card, Pill, th, td } from "./ui";

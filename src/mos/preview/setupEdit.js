@@ -2,12 +2,13 @@
  * Editable Setup: company details (prefilled from the Universal Profile), the site tree, contracts, assets and
  * OEM models, shifts and crews, people, meetings, history uploads and benchmarks. Spreadsheet import reads a
  * CSV in the browser and shows the rows before adding them; templates download as CSV.
- * Edits last for the session; saving them is in the backend list.
+ * Edits are saved with the company (session.js).
  */
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { Plus, Upload, Download, PenLine, MapPin, X, Check, FileText, ArrowRight } from "lucide-react";
 import { T, Card, Pill, th, td, tint } from "./ui";
 import { useCanEdit } from "./access";
+import { useSession, peekSession } from "./session";
 
 export const btn = { display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 9, padding: "7px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
 export const dark = { ...btn, background: T.shale, color: "#fff", border: `1px solid ${T.shale}` };
@@ -15,23 +16,8 @@ export const fld = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "6
 const Note = ({ children }) => <div style={{ fontSize: 12, color: T.muted, marginTop: 10, lineHeight: 1.5 }}>{children}</div>;
 const Done = ({ children }) => children ? <span role="status" style={{ fontSize: 12, color: T.good, fontWeight: 600 }}>{children}</span> : null;
 
-// ─── Session store: survives moving between Setup pages ───────────────────────
-const STORE = {};
-const LISTENERS = {};
-export function useSession(key, init) {
-  const [, bump] = useState(0);
-  if (!(key in STORE)) STORE[key] = typeof init === "function" ? init() : init;
-  // Every component showing the same record re-renders when any of them changes it.
-  useEffect(() => {
-    const fn = () => bump((n) => n + 1);
-    (LISTENERS[key] = LISTENERS[key] || new Set()).add(fn);
-    return () => LISTENERS[key].delete(fn);
-  }, [key]);
-  return [STORE[key], (v) => { STORE[key] = typeof v === "function" ? v(STORE[key]) : v; (LISTENERS[key] || new Set()).forEach((f) => f()); }];
-}
-
-/** Read another page's session data without creating it. */
-export const peekSession = (key) => STORE[key];
+// The shared store lives in session.js; kept here so existing imports work.
+export { useSession, peekSession };
 
 // ─── CSV in and out ───────────────────────────────────────────────────────────
 const esc = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));

@@ -225,7 +225,7 @@ export function FunctionDashboard({ moduleId }) {
 
 function FunctionDashboardInner({ moduleId, source, kele, sc }) {
   const mod = moduleById(moduleId);
-  const [cats, setCats] = useState(source);
+  const [cats, setCats] = useSession(`report:kpis:${moduleId}:${sc.id}`, source);
   const [pick, setPick] = useState(() => Object.values(source)[0][0][0]);
   const [adding, setAdding] = useState(null);
 
@@ -414,7 +414,7 @@ export function FunctionKpiTargets({ mod }) {
   const cats = REPORT_KPIS[mod.id];
   const priorities = (FUNCTION_STRATEGY.find((f) => f.module === mod.id) || { priorities: [] }).priorities;
   const priorityOf = (name) => (priorities.find((p) => p.kpi.toLowerCase() === name.toLowerCase()) || {}).title;
-  const [targets, setTargets] = useState({});
+  const [targets, setTargets] = useSession(`kpis:targets:${mod.id}`, {});
   const [open, setOpen] = useState(null);
   const all = Object.values(cats).flat();
   const counts = { current: 0, stale: 0, missing: 0, na: 0 };

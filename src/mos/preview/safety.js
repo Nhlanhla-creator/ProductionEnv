@@ -4,7 +4,7 @@
  *  - Execute: events start provisional and are confirmed by the SHEQ officer, with dated investigation steps;
  *    readiness (induction, competency, fitness, licences) by role, with medical detail kept out of view.
  *  - Report: every rate shows what it is divided by; no hours means no rate, never zero.
- * Sample data; nothing saves yet.
+ * Sample starting data; changes are saved with the company.
  */
 import React, { useState } from "react";
 import { T, Card, Pill, tint, th, td } from "./ui";
@@ -53,7 +53,7 @@ const EVENTS = [
   ["PD-014", "Dozer track damaged on a buried boulder", "Pit 5", "28 Nov, 22:40", "Property damage", "Property damage", "Medium", [["Reported", "28 Nov", true], ["Classified", "29 Nov", true], ["Investigation", "3 Dec", true], ["Actions agreed", "4 Dec", true], ["Actions checked", "4 Dec", true]], "Customer informed under the Sable contract (2 Dec)"],
 ];
 export function IncidentRegister() {
-  const [events, setEvents] = useState(EVENTS);
+  const [events, setEvents] = useSession("safety:events", EVENTS);
   const [form, setForm] = useState({ what: "", where: "Pit 2", done: "" });
   const add = () => {
     if (!form.what.trim()) return;

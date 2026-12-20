@@ -8,6 +8,7 @@ import { T, Card, Pill, ViewSwitch, StatusDot, ModuleTag, Progress, StatCard, PA
 import { HEALTH, HEALTH_CATS, HEALTH_PEERS, DIAGNOSTIC, RISKS, KPIS, moduleById, MODULES } from "./data";
 import { useActions } from "./actions";
 import { useStrategy } from "./strategy";
+import { useSession } from "./session";
 
 const scoreColor = (v) => (v == null ? "#BDBDBD" : v >= 75 ? T.good : v >= 50 ? T.warn : T.bad);
 const Note = ({ children }) => <div style={{ fontSize: 12, color: T.muted, marginTop: 10, lineHeight: 1.5 }}>{children}</div>;
@@ -102,7 +103,7 @@ export function HealthScorecard({ mod, open: openProp, compact = false, onPick, 
   const rows = mod ? src.filter((c) => c.module === mod.id) : src;
   const [open, setOpen] = useState(openProp || null);
   const [tab, setTab] = useState("sections");
-  const [notes, setNotes] = useState({});
+  const [notes, setNotes] = useSession("health:notes", {});
   return (
     <div style={{ overflowX: "auto" }}>
       <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 760 }}>
