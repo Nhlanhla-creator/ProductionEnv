@@ -87,6 +87,7 @@ function TenderCard({ a, onOpen, saved, toggleSave, canSave }) {
 }
 
 function ForYou({ ranked, sme, paid, mine, toggleSave, onOpen, goExplore, feedNote }) {
+  const [layout, setLayout] = useLayout("tenders.forYou", "cards");
   const thin = ranked[0]?.profileThin;
   const matches = ranked.filter(isMatch);
   const picks = paid ? matches.slice(0, 6) : matches.slice(0, FREE_PICKS);
@@ -146,9 +147,24 @@ function ForYou({ ranked, sme, paid, mine, toggleSave, onOpen, goExplore, feedNo
           )}
           <div style={{ display: "grid", gap: 12 }}>
             <H2 aside="Relevance and readiness are shown apart. Neither is a chance of winning.">Top picks for you</H2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))", gap: 16 }}>
-              {picks.map((a) => <TenderCard key={a.o.id} a={a} onOpen={() => onOpen(a.o.id)} canSave={paid} saved={mine.followed.includes(a.o.id)} toggleSave={() => toggleSave(a.o.id)} />)}
-            </div>
+            {layout === "table" ? (
+              <SmartTable id="opportunities.tenders.forYou" columns={TENDER_COLUMNS} rows={picks.map((a) => ({ ...a, id: a.o.id }))} search={false} exportName="Top tender picks"
+                defaultSort={[{ key: "relevance", dir: "desc" }]} rowActionsLabel="" rowActionsWidth={paid ? 250 : 170}
+                toolbarExtra={<LayoutToggle value={layout} onChange={setLayout} label="Show picks as" />}
+                rowActions={(a) => (
+                  <span style={{ display: "inline-flex", gap: 6 }}>
+                    <button type="button" onClick={() => onOpen(a.o.id)} style={ui.primary} aria-label={`See what it takes: ${a.o.title}`}>See what it takes</button>
+                    {paid && <button type="button" aria-pressed={mine.followed.includes(a.o.id)} onClick={() => toggleSave(a.o.id)} style={ui.button}>{mine.followed.includes(a.o.id) ? "Saved" : "Save"}</button>}
+                  </span>
+                )} />
+            ) : (
+              <>
+                <div style={{ display: "flex", justifyContent: "flex-end" }}><LayoutToggle value={layout} onChange={setLayout} label="Show picks as" /></div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))", gap: 16 }}>
+                  {picks.map((a) => <TenderCard key={a.o.id} a={a} onOpen={() => onOpen(a.o.id)} canSave={paid} saved={mine.followed.includes(a.o.id)} toggleSave={() => toggleSave(a.o.id)} />)}
+                </div>
+              </>
+            )}
             {!paid && matches.length > FREE_PICKS && <Upsell><strong style={{ color: INK.ink }}>{matches.length - FREE_PICKS} more tenders match your business.</strong> Unlock BIG BIDS to see every match, get alerts before closing dates, and plan and track your bids. Exploring all open tenders stays free.</Upsell>}
           </div>
         </>
