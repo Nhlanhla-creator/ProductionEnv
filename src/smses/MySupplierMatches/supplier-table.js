@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo, useCallback, useRef } from "react"
+import { useState, useEffect, useMemo, useCallback } from "react"
 import { createPortal } from "react-dom"
 import {
   Eye,
@@ -16,26 +16,9 @@ import {
   StickyNote,
   Flag,
   Send,
-  ChevronDown,
-  SlidersHorizontal,
-  GripVertical,
-  RotateCcw,
-  Settings,
-  Trash2,
-  Plus,
-  LayoutGrid,
-  CheckCircle,
-  Search,
-  ArrowUp,
-  ArrowDown,
-  ArrowUpDown,
   ArrowRight,
-  Pin,
-  PinOff,
   Bookmark,
   MoreVertical,
-  Package,
-  Info,
   Hash,
 } from "lucide-react"
 import {
@@ -73,6 +56,7 @@ import {
   MATCH_THRESHOLD,
 } from "./supplierMatching"
 import { readAiResults } from "../hooks/aiMatchSessionCache"
+import SmartTable from "../../components/smartTable/SmartTable"
 
 /* ════════════════════════════════════════════════════════════════════════════
    This file no longer imports ./matchTableKit.
@@ -293,23 +277,6 @@ const getRowActions = (status) => {
   }
 }
 
-/* ─── Reference data ────────────────────────────────────────────────────── */
-const BBBEE_LEVELS = [
-  "Level 1",
-  "Level 2",
-  "Level 3",
-  "Level 4",
-  "Level 5",
-  "Level 6",
-  "Level 7",
-  "Level 8",
-  "Non-Compliant",
-]
-
-const DELIVERY_MODES = ["On-site", "Remote", "Hybrid", "Delivery", "Collection"]
-
-const OWNERSHIP_TAGS = ["Black-owned", "Women-owned", "Youth-owned", "Disability-owned"]
-
 /* ─── Shared helpers (previously imported from the kit) ──────────────────── */
 
 /* Lives here, not in supplierMatching.js — that module never exported it. The
@@ -341,37 +308,6 @@ export const formatLabel = (value) => {
 const PopupPortal = ({ children }) => {
   if (typeof document === "undefined") return null
   return createPortal(children, document.body)
-}
-
-/* ─── Column header info tooltip ──────────────────────────────────────────
-   Portaled to <body> because the header cell is sticky and would otherwise
-   clip the bubble. */
-const HeaderInfoTooltip = ({ text }) => {
-  const [rect, setRect] = useState(null)
-  if (!text) return null
-  return (
-    <span
-      onMouseEnter={(e) => setRect(e.currentTarget.getBoundingClientRect())}
-      onMouseLeave={() => setRect(null)}
-      className="inline-flex"
-    >
-      <Info size={12} style={{ color: "#d9c7b8" }} className="opacity-80 hover:opacity-100" />
-      {rect && (
-        <PopupPortal>
-          <div
-            className="fixed z-[1200] bg-[#372C27] text-[#F6F5F2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal"
-            style={{
-              top: rect.bottom + 8,
-              left: Math.min(Math.max(rect.left - 90, 12), window.innerWidth - 232),
-              width: "220px",
-            }}
-          >
-            {text}
-          </div>
-        </PopupPortal>
-      )}
-    </span>
-  )
 }
 
 const TruncatedText = ({ text, maxLength = 30 }) => {
@@ -478,59 +414,7 @@ const COLUMN_DEFS = {
   notes: { label: "Notes", width: 198, filterType: "notes", visible: false, priority: 4, sortable: false, tooltip: "Your own private notes on this supplier. The supplier cannot see them." },
 }
 
-const DEFAULT_COLUMN_ORDER = Object.keys(COLUMN_DEFS)
-const DEFAULT_COLUMN_VISIBILITY = Object.fromEntries(
-  DEFAULT_COLUMN_ORDER.map((k) => [k, COLUMN_DEFS[k].visible !== false]),
-)
-const DEFAULT_COLUMN_WIDTHS = Object.fromEntries(DEFAULT_COLUMN_ORDER.map((k) => [k, COLUMN_DEFS[k].width]))
-const DEFAULT_PINNED = Object.fromEntries(DEFAULT_COLUMN_ORDER.map((k) => [k, null]))
-const DEFAULT_DENSITY = "comfortable"
-
-/* Application ID, Supplier and Action can't be hidden or reordered, so they
-   aren't in COLUMN_DEFS — but they resize like everything else, and their
-   widths live under these reserved keys inside the same columnWidths map. */
-const APPID_KEY = "__appId__"
-const SUPPLIER_KEY = "__supplier__"
-const ACTION_KEY = "__action__"
-const FIXED_WIDTHS = { [APPID_KEY]: 132, [SUPPLIER_KEY]: 280, [ACTION_KEY]: 214 }
-const MIN_COLUMN_WIDTH = 84
-
-/* Every filter is a list of selected values, so the header popovers can offer
-   what is actually in the table rather than a blank search box. Notes stays a
-   text search — chips of whole notes would be unusable. */
-const EMPTY_FILTERS = {
-  name: [],
-  applicationId: [],
-  applicationRequest: [],
-  matchRange: [0, 100],
-  productService: [],
-  location: [],
-  capacity: [],
-  status: [],
-  businessSize: [],
-  yearsOperating: [],
-  bbbeeLevel: [],
-  ownershipProfile: [],
-  certifications: [],
-  pricingRange: [],
-  minimumOrder: [],
-  deliveryCapability: [],
-  complianceStatus: [],
-  sector: [],
-  primaryRange: [0, 100],
-  aiRange: [0, 100],
-  matchedFrom: "",
-  matchedTo: "",
-  notes: "",
-}
-
-/* ─── Saved views + filter persistence ──────────────────────────────────── */
-const BUILTIN_VIEW_ID = "__default__"
-// v3: the fixed columns now store their widths in this map too, so a v2 view
-// would leave them undefined.
-const VIEWS_STORAGE_KEY = "supplier-matches-views-v3"
-// v2: every text filter became a multi-select array.
-const FILTERS_STORAGE_KEY = "supplier-matches-filters-v2"
+/* ─── Saved matches (bookmarks) ─────────────────────────────────────────── */
 const SAVED_STORAGE_KEY = "supplier-matches-saved-v1"
 
 /* Saved matches were previously component state only, so the bookmark
@@ -552,119 +436,6 @@ const persistSavedMatches = (saved) => {
     window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(saved))
   } catch {
     // Non-fatal.
-  }
-}
-
-const sanitizeColumnOrder = (order) => {
-  if (!Array.isArray(order)) return [...DEFAULT_COLUMN_ORDER]
-  const known = new Set(DEFAULT_COLUMN_ORDER)
-  const deduped = order.filter((key) => known.has(key))
-  const missing = DEFAULT_COLUMN_ORDER.filter((key) => !deduped.includes(key))
-  return [...deduped, ...missing]
-}
-
-const createDefaultViewLayout = () => ({
-  columnVisibility: { ...DEFAULT_COLUMN_VISIBILITY },
-  columnOrder: [...DEFAULT_COLUMN_ORDER],
-  columnWidths: { ...DEFAULT_COLUMN_WIDTHS, ...FIXED_WIDTHS },
-  pinned: { ...DEFAULT_PINNED },
-  density: DEFAULT_DENSITY,
-})
-
-const createBuiltinDefaultView = () => ({
-  id: BUILTIN_VIEW_ID,
-  name: "Default",
-  description: "",
-  builtin: true,
-  ...createDefaultViewLayout(),
-})
-
-const sanitizeView = (view, fallbackId) => ({
-  id: view?.id || fallbackId,
-  name: (view?.name || "Untitled view").toString(),
-  description: (view?.description || "").toString(),
-  builtin: !!view?.builtin,
-  columnVisibility: { ...DEFAULT_COLUMN_VISIBILITY, ...(view?.columnVisibility || {}) },
-  columnOrder: sanitizeColumnOrder(view?.columnOrder),
-  columnWidths: { ...DEFAULT_COLUMN_WIDTHS, ...FIXED_WIDTHS, ...(view?.columnWidths || {}) },
-  pinned: { ...DEFAULT_PINNED, ...(view?.pinned || {}) },
-  density: view?.density || DEFAULT_DENSITY,
-})
-
-const loadViewsState = () => {
-  const freshDefault = () => ({
-    activeViewId: BUILTIN_VIEW_ID,
-    views: { [BUILTIN_VIEW_ID]: createBuiltinDefaultView() },
-  })
-  if (typeof window === "undefined") return freshDefault()
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(VIEWS_STORAGE_KEY) || "null")
-    const rawViews = saved?.views && typeof saved.views === "object" ? saved.views : {}
-    const views = {}
-    Object.entries(rawViews).forEach(([id, v]) => {
-      views[id] = sanitizeView(v, id)
-    })
-    views[BUILTIN_VIEW_ID] = views[BUILTIN_VIEW_ID]
-      ? { ...views[BUILTIN_VIEW_ID], id: BUILTIN_VIEW_ID, name: "Default", builtin: true }
-      : createBuiltinDefaultView()
-    const activeViewId = saved?.activeViewId && views[saved.activeViewId] ? saved.activeViewId : BUILTIN_VIEW_ID
-    return { activeViewId, views }
-  } catch {
-    return freshDefault()
-  }
-}
-
-const persistViewsState = (state) => {
-  if (typeof window === "undefined") return
-  try {
-    window.localStorage.setItem(VIEWS_STORAGE_KEY, JSON.stringify(state))
-  } catch {
-    // Storage can fail (private browsing, quota) — the table still works this session.
-  }
-}
-
-const loadFilterState = () => {
-  if (typeof window === "undefined") return { filters: { ...EMPTY_FILTERS }, sort: null }
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(FILTERS_STORAGE_KEY) || "null")
-    const merged = { ...EMPTY_FILTERS, ...(saved?.filters || {}) }
-    // A value stored by an older build as a string would blow up .includes.
-    Object.keys(EMPTY_FILTERS).forEach((key) => {
-      if (Array.isArray(EMPTY_FILTERS[key]) && !Array.isArray(merged[key])) {
-        merged[key] = merged[key] ? [merged[key].toString()] : []
-      }
-    })
-    /* The three score ranges hold numbers, not selected values, so the
-       coercion above can leave any of them as a one-element array of a
-       string. Put them back to numeric pairs — every filter comparison
-       depends on it. */
-    const fixRange = (range) =>
-      Array.isArray(range) && range.length === 2 && range.every((n) => Number.isFinite(Number(n)))
-        ? [Number(range[0]), Number(range[1])]
-        : [0, 100]
-    merged.matchRange = fixRange(merged.matchRange)
-    merged.primaryRange = fixRange(merged.primaryRange)
-    merged.aiRange = fixRange(merged.aiRange)
-    return { filters: merged, sort: saved?.sort?.key ? saved.sort : null }
-  } catch {
-    return { filters: { ...EMPTY_FILTERS }, sort: null }
-  }
-}
-
-const persistFilterState = (filters, sort) => {
-  if (typeof window === "undefined") return
-  try {
-    window.localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify({ filters, sort }))
-  } catch {
-    // Non-fatal.
-  }
-}
-
-const generateViewId = () => {
-  try {
-    return `view_${crypto.randomUUID()}`
-  } catch {
-    return `view_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
   }
 }
 
@@ -853,13 +624,11 @@ export function SupplierTable({
   const activeApplicationFilter = applicationFilter ?? eventApplicationFilter
 
   /* Clearing the request drops the score band too — it arrived with the
-     request, so leaving it behind would make the button look broken.
-     setLocalFilters is declared further down; that's fine, this only runs on
-     click, long after render has finished. */
+     request, so leaving it behind would make the button look broken. */
   const clearApplicationFilter = () => {
     setEventApplicationFilter(null)
     window.dispatchEvent(new CustomEvent(SUPPLIER_APPLICATION_FILTER_EVENT, { detail: null }))
-    setLocalFilters((prev) => ({ ...prev, matchRange: [0, 100] }))
+    setMatchRange([0, 100])
     // Drop the params too, or a refresh would put the scope straight back.
     if (typeof window !== "undefined" && window.history?.replaceState) {
       const url = new URL(window.location.href)
@@ -877,7 +646,6 @@ export function SupplierTable({
   const [showSavedOnly, setShowSavedOnly] = useState(false)
   const [showWeaker, setShowWeaker] = useState(false)
   const [leftOut, setLeftOut] = useState({ count: 0, reasons: {} })
-  const [hoveredRow, setHoveredRow] = useState(null)
 
   useEffect(() => {
     persistSavedMatches(savedMatches)
@@ -898,69 +666,24 @@ export function SupplierTable({
      link wins over the stored match range, so the eye on the Applications page
      lands on exactly the rows it named. Seeded in the initializer rather than
      an effect so the table never paints the old range first. */
-  const initialFilterState = useMemo(() => {
-    const state = loadFilterState()
-    const seededRange = readMatchRangeFromUrl()
-    return seededRange ? { ...state, filters: { ...state.filters, matchRange: seededRange } } : state
-  }, [])
-  const [localFilters, setLocalFilters] = useState(initialFilterState.filters)
-  const [sortConfig, setSortConfig] = useState(initialFilterState.sort)
-  const [headerFilterOpen, setHeaderFilterOpen] = useState(null)
-  const [chipSearch, setChipSearch] = useState("")
-
-  /* The table may already be mounted when the Applications page fires — a
-     tabbed shell switching panes never remounts it, so the URL seed above
-     never runs. */
+  /* The score band My Requests sends (URL on first open, an event when the table is already mounted).
+     Sorting, column filters, views and layout now live in the BIG Smart Table (Platform QA brief v2, 5). */
+  const [matchRange, setMatchRange] = useState(() => readMatchRangeFromUrl() || [0, 100])
   useEffect(() => {
     const onRange = (e) => {
       const range = e.detail
       if (!Array.isArray(range) || range.length !== 2) return
       const min = Math.max(0, Math.min(100, Number(range[0]) || 0))
       const max = Math.max(0, Math.min(100, Number(range[1]) ?? 100))
-      setLocalFilters((prev) => ({ ...prev, matchRange: min <= max ? [min, max] : [max, min] }))
+      setMatchRange(min <= max ? [min, max] : [max, min])
     }
     window.addEventListener(SUPPLIER_MATCH_RANGE_EVENT, onRange)
     return () => window.removeEventListener(SUPPLIER_MATCH_RANGE_EVENT, onRange)
   }, [])
-
   const clearMatchRange = () => {
-    setLocalFilters((prev) => ({ ...prev, matchRange: [0, 100] }))
+    setMatchRange([0, 100])
     stripMatchRangeParams()
   }
-
-  // Views
-  const [viewsState, setViewsState] = useState(() => loadViewsState())
-  const initialActiveView = viewsState.views[viewsState.activeViewId] || viewsState.views[BUILTIN_VIEW_ID]
-  const [columnVisibility, setColumnVisibility] = useState(() => initialActiveView.columnVisibility)
-  const [columnOrder, setColumnOrder] = useState(() => initialActiveView.columnOrder)
-  const [columnWidths, setColumnWidths] = useState(() => initialActiveView.columnWidths)
-  const [pinned, setPinned] = useState(() => initialActiveView.pinned)
-  const [density, setDensity] = useState(() => initialActiveView.density)
-
-  const [showCustomizeMenu, setShowCustomizeMenu] = useState(false)
-  const [customizeMenuRect, setCustomizeMenuRect] = useState(null)
-  const [showNewViewForm, setShowNewViewForm] = useState(false)
-  const [newViewName, setNewViewName] = useState("")
-  const [newViewDescription, setNewViewDescription] = useState("")
-  const [editingViewMeta, setEditingViewMeta] = useState(null)
-  const [columnSearch, setColumnSearch] = useState("")
-
-  // Drag-to-reorder / resize
-  const [draggedColumn, setDraggedColumn] = useState(null)
-  const [dragOverColumn, setDragOverColumn] = useState(null)
-  const [dragHintRect, setDragHintRect] = useState(null)
-  const resizingRef = useRef(null)
-  const [resizingColumn, setResizingColumn] = useState(null)
-
-  // Viewport, for responsive column collapse
-  const [viewportWidth, setViewportWidth] = useState(typeof window === "undefined" ? 1440 : window.innerWidth)
-  useEffect(() => {
-    const onResize = () => setViewportWidth(window.innerWidth)
-    window.addEventListener("resize", onResize)
-    return () => window.removeEventListener("resize", onResize)
-  }, [])
-
-  const activeView = viewsState.views[viewsState.activeViewId] || viewsState.views[BUILTIN_VIEW_ID]
 
   const toast = useCallback((type, message, ms = 3000) => {
     setNotification({ type, message })
@@ -1223,275 +946,6 @@ export function SupplierTable({
   }, [application])
 
   const statusOf = useCallback((supplier) => normalizeSupplierStatus(records[supplier.id]?.status), [records])
-
-  /* ─── View + filter persistence ─────────────────────────────────────── */
-  useEffect(() => {
-    setViewsState((prev) => {
-      const current = prev.views[prev.activeViewId]
-      if (!current) return prev
-      const updated = { ...current, columnVisibility, columnOrder, columnWidths, pinned, density }
-      const next = { ...prev, views: { ...prev.views, [prev.activeViewId]: updated } }
-      persistViewsState(next)
-      return next
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [columnVisibility, columnOrder, columnWidths, pinned, density])
-
-  useEffect(() => {
-    persistFilterState(localFilters, sortConfig)
-  }, [localFilters, sortConfig])
-
-  const switchToView = (viewId) => {
-    const target = viewsState.views[viewId]
-    if (!target) return
-    setViewsState((prev) => {
-      const next = { ...prev, activeViewId: viewId }
-      persistViewsState(next)
-      return next
-    })
-    setColumnVisibility(target.columnVisibility)
-    setColumnOrder(target.columnOrder)
-    setColumnWidths(target.columnWidths)
-    setPinned(target.pinned)
-    setDensity(target.density)
-  }
-
-  const createNewView = () => {
-    const trimmedName = newViewName.trim()
-    if (!trimmedName) return
-    const id = generateViewId()
-    const newView = {
-      id,
-      name: trimmedName,
-      description: newViewDescription.trim(),
-      builtin: false,
-      columnVisibility: { ...columnVisibility },
-      columnOrder: [...columnOrder],
-      columnWidths: { ...columnWidths },
-      pinned: { ...pinned },
-      density,
-    }
-    setViewsState((prev) => {
-      const next = { activeViewId: id, views: { ...prev.views, [id]: newView } }
-      persistViewsState(next)
-      return next
-    })
-    setNewViewName("")
-    setNewViewDescription("")
-    setShowNewViewForm(false)
-    toast("success", `View "${trimmedName}" created`)
-  }
-
-  const startEditingViewMeta = (view) =>
-    setEditingViewMeta({ id: view.id, name: view.name, description: view.description, builtin: !!view.builtin })
-
-  const saveViewMeta = () => {
-    if (!editingViewMeta) return
-    const trimmedName = editingViewMeta.name.trim()
-    if (!trimmedName && !editingViewMeta.builtin) return
-    setViewsState((prev) => {
-      const existing = prev.views[editingViewMeta.id]
-      if (!existing) return prev
-      const updated = {
-        ...existing,
-        name: existing.builtin ? existing.name : trimmedName,
-        description: editingViewMeta.description.trim(),
-      }
-      const next = { ...prev, views: { ...prev.views, [editingViewMeta.id]: updated } }
-      persistViewsState(next)
-      return next
-    })
-    setEditingViewMeta(null)
-  }
-
-  const removeView = (viewId) => {
-    if (viewId === BUILTIN_VIEW_ID) return
-    const wasActive = viewsState.activeViewId === viewId
-    setViewsState((prev) => {
-      const { [viewId]: _removed, ...restViews } = prev.views
-      const nextActiveId = prev.activeViewId === viewId ? BUILTIN_VIEW_ID : prev.activeViewId
-      const next = { activeViewId: nextActiveId, views: restViews }
-      persistViewsState(next)
-      return next
-    })
-    if (wasActive) {
-      const def = viewsState.views[BUILTIN_VIEW_ID]
-      setColumnVisibility(def.columnVisibility)
-      setColumnOrder(def.columnOrder)
-      setColumnWidths(def.columnWidths)
-      setPinned(def.pinned)
-      setDensity(def.density)
-    }
-    toast("success", "View deleted")
-  }
-
-  const resetActiveViewToDefault = () => {
-    const layout = createDefaultViewLayout()
-    setColumnVisibility(layout.columnVisibility)
-    setColumnOrder(layout.columnOrder)
-    setColumnWidths(layout.columnWidths)
-    setPinned(layout.pinned)
-    setDensity(layout.density)
-    toast("success", `"${activeView.name}" reset to factory defaults`)
-  }
-
-  const toggleColumn = (key) => setColumnVisibility((prev) => ({ ...prev, [key]: !prev[key] }))
-
-  const cyclePin = (key) =>
-    setPinned((prev) => ({
-      ...prev,
-      [key]: prev[key] === "left" ? "right" : prev[key] === "right" ? null : "left",
-    }))
-
-  /* ─── Drag to reorder ───────────────────────────────────────────────── */
-  const handleColumnDragStart = (e, key) => {
-    setDraggedColumn(key)
-    setDragHintRect(null)
-    try {
-      e.dataTransfer.effectAllowed = "move"
-      e.dataTransfer.setData("text/plain", key)
-    } catch {}
-  }
-  const handleColumnDragOver = (e, key) => {
-    e.preventDefault()
-    e.dataTransfer.dropEffect = "move"
-    if (key !== dragOverColumn) setDragOverColumn(key)
-  }
-  const handleColumnDrop = (e, key) => {
-    e.preventDefault()
-    if (!draggedColumn || draggedColumn === key) {
-      setDraggedColumn(null)
-      setDragOverColumn(null)
-      return
-    }
-    setColumnOrder((prev) => {
-      const next = [...prev]
-      const fromIdx = next.indexOf(draggedColumn)
-      const toIdx = next.indexOf(key)
-      if (fromIdx === -1 || toIdx === -1) return prev
-      next.splice(fromIdx, 1)
-      next.splice(toIdx, 0, draggedColumn)
-      return next
-    })
-    setDraggedColumn(null)
-    setDragOverColumn(null)
-  }
-  const handleColumnDragEnd = () => {
-    setDraggedColumn(null)
-    setDragOverColumn(null)
-  }
-
-  /* ─── Widths + resize ───────────────────────────────────────────────────
-     widthOf is declared here, above startResize, because startResize calls it —
-     a const referenced before its initializer throws at render. It covers the
-     reorderable columns *and* the three fixed ones, so every column in the
-     table can be dragged wider. */
-  const widthOf = useCallback(
-    (key) => columnWidths[key] ?? COLUMN_DEFS[key]?.width ?? FIXED_WIDTHS[key] ?? 140,
-    [columnWidths],
-  )
-
-  const startResize = (e, key) => {
-    e.preventDefault()
-    e.stopPropagation()
-    const startX = e.clientX
-    const startWidth = widthOf(key)
-    resizingRef.current = key
-    setResizingColumn(key)
-
-    const onMove = (ev) => {
-      const next = Math.max(MIN_COLUMN_WIDTH, startWidth + (ev.clientX - startX))
-      setColumnWidths((prev) => ({ ...prev, [key]: next }))
-    }
-    const onUp = () => {
-      resizingRef.current = null
-      setResizingColumn(null)
-      document.body.style.cursor = ""
-      document.body.style.userSelect = ""
-      window.removeEventListener("mousemove", onMove)
-      window.removeEventListener("mouseup", onUp)
-    }
-
-    document.body.style.cursor = "col-resize"
-    document.body.style.userSelect = "none"
-    window.addEventListener("mousemove", onMove)
-    window.addEventListener("mouseup", onUp)
-  }
-
-  // Double-click a divider to put that column back to its default width.
-  const resetColumnWidth = (key) =>
-    setColumnWidths((prev) => ({
-      ...prev,
-      [key]: COLUMN_DEFS[key]?.width ?? FIXED_WIDTHS[key] ?? 140,
-    }))
-
-  const ColumnResizer = ({ colKey }) => (
-    <div
-      className="st-resize"
-      onMouseDown={(e) => startResize(e, colKey)}
-      onDoubleClick={(e) => {
-        e.stopPropagation()
-        resetColumnWidth(colKey)
-      }}
-      onClick={(e) => e.stopPropagation()}
-      onDragStart={(e) => {
-        e.preventDefault()
-        e.stopPropagation()
-      }}
-      title="Drag to resize · double-click to reset"
-      style={{ background: resizingColumn === colKey ? "rgba(255,255,255,0.35)" : undefined }}
-    />
-  )
-
-  /* ─── Header filter + sort ──────────────────────────────────────────── */
-  const openHeaderFilter = (type, event) => {
-    event.stopPropagation()
-    const rect = event.currentTarget.getBoundingClientRect()
-    setChipSearch("")
-    setHeaderFilterOpen((prev) => (prev?.type === type ? null : { type, rect }))
-  }
-  const closeHeaderFilter = () => {
-    setHeaderFilterOpen(null)
-    setChipSearch("")
-  }
-
-  const toggleSort = (key, event) => {
-    event.stopPropagation()
-    setSortConfig((prev) => {
-      if (!prev || prev.key !== key) return { key, dir: "asc" }
-      if (prev.dir === "asc") return { key, dir: "desc" }
-      return null
-    })
-  }
-
-  const FilterTrigger = ({ type, active }) => (
-    <button
-      type="button"
-      onClick={(e) => openHeaderFilter(type, e)}
-      className={`flex-shrink-0 w-5 h-5 flex items-center justify-center rounded transition-colors ${
-        active ? "text-[#F2F0E6]" : "text-[#BCAE9C] hover:text-white"
-      }`}
-      title="Filter this column"
-    >
-      <SlidersHorizontal size={11} />
-    </button>
-  )
-
-  const SortTrigger = ({ columnKey }) => {
-    const isActive = sortConfig?.key === columnKey
-    return (
-      <button
-        type="button"
-        onClick={(e) => toggleSort(columnKey, e)}
-        className={`flex-shrink-0 w-5 h-5 flex items-center justify-center rounded transition-colors ${
-          isActive ? "text-[#F2F0E6]" : "text-[#BCAE9C] hover:text-white"
-        }`}
-        title={isActive ? (sortConfig.dir === "asc" ? "Sort descending" : "Clear sort") : "Sort ascending"}
-      >
-        {isActive ? sortConfig.dir === "asc" ? <ArrowUp size={11} /> : <ArrowDown size={11} /> : <ArrowUpDown size={11} />}
-      </button>
-    )
-  }
 
   /* ─── Popups ────────────────────────────────────────────────────────── */
   const openPopup = (type, row, rect) => {
@@ -1833,91 +1287,25 @@ export function SupplierTable({
     }
   }
 
-  /* ─── Derived options ───────────────────────────────────────────────────
-     Every filter offers the values actually present in the table, so you pick
-     from what exists rather than guessing at a search box. */
-  const uniqueOf = useCallback(
-    (accessor) =>
-      [...new Set(suppliers.map(accessor).filter((v) => v && v !== "-" && v !== "Not specified"))].sort(),
-    [suppliers],
-  )
-  const nameOptions = useMemo(() => uniqueOf((s) => s.name), [uniqueOf])
-  const productServiceOptions = useMemo(() => uniqueOf((s) => s.productService), [uniqueOf])
-  const locationOptions = useMemo(() => uniqueOf((s) => s.locationOnly), [uniqueOf])
-  const capacityOptions = useMemo(() => uniqueOf((s) => s.capacity), [uniqueOf])
-  const businessSizeOptions = useMemo(() => uniqueOf((s) => s.businessSize), [uniqueOf])
-  const yearsOperatingOptions = useMemo(() => uniqueOf((s) => s.yearsOperating), [uniqueOf])
-  const certificationOptions = useMemo(() => uniqueOf((s) => s.certifications), [uniqueOf])
-  const pricingRangeOptions = useMemo(() => uniqueOf((s) => s.pricingRange), [uniqueOf])
-  const minimumOrderOptions = useMemo(() => uniqueOf((s) => s.minimumOrder), [uniqueOf])
-  const sectorOptions = useMemo(() => uniqueOf((s) => s.sector), [uniqueOf])
-  const complianceOptions = useMemo(() => uniqueOf((s) => s.complianceStatus), [uniqueOf])
-  const bbbeeOptions = useMemo(() => {
-    const found = uniqueOf((s) => s.bbbeeLevel)
-    return found.length ? found : BBBEE_LEVELS
-  }, [uniqueOf])
-
   /* ─── Filtering + sorting ───────────────────────────────────────────────
      Split in two on purpose. `preStageSuppliers` applies every filter except
      the pipeline stage; that list is what gets broadcast, so a card reading 8
      and the table showing 8 are the same 8 rows. ──────────────────────── */
   const preStageSuppliers = useMemo(() => {
-    const f = localFilters
-    const matchesAny = (selected, value) =>
-      !selected?.length || selected.some((v) => (value || "").toString().toLowerCase().includes(v.toLowerCase()))
-    const includesText = (needle, value) =>
-      !needle?.trim() || (value || "").toString().toLowerCase().includes(needle.toLowerCase().trim())
-
     return suppliers.filter((s) => {
       const record = records[s.id]
       if (record?.hidden) return false
       if (hasTooManyMissingFields(s)) return false
       if (showSavedOnly && !savedMatches[s.id]) return false
-
-      const status = statusOf(s)
-
       if (filters?.search && !s.name.toLowerCase().includes(filters.search.toLowerCase())) return false
-
-      if (!matchesAny(f.name, s.name)) return false
-      if (!matchesAny(f.applicationId, applicationMeta.refId)) return false
-      if (!matchesAny(f.applicationRequest, applicationMeta.request)) return false
-
-      if (s.matchPercentage < f.matchRange[0] || s.matchPercentage > f.matchRange[1]) return false
+      if (s.matchPercentage < matchRange[0] || s.matchPercentage > matchRange[1]) return false
       // Weaker matches stay out of the way unless asked for, a low score band was picked, or the buyer
       // already saved or acted on the supplier.
-      const lowBand = f.matchRange[0] < MATCH_THRESHOLD && f.matchRange[1] <= MATCH_THRESHOLD + 10
+      const lowBand = matchRange[0] < MATCH_THRESHOLD && matchRange[1] <= MATCH_THRESHOLD + 10
       if (!showWeaker && !lowBand && s.matchPercentage < MATCH_THRESHOLD && !savedMatches[s.id] && !record?.status) return false
-      if (s.primaryMatchPercentage < f.primaryRange[0] || s.primaryMatchPercentage > f.primaryRange[1]) return false
-
-      const ai = s.aiMatchPercentage
-      if ((f.aiRange[0] > 0 || f.aiRange[1] < 100) && (ai === null || ai < f.aiRange[0] || ai > f.aiRange[1]))
-        return false
-
-      if (!matchesAny(f.productService, s.productService)) return false
-      if (!matchesAny(f.location, s.location)) return false
-      if (!matchesAny(f.capacity, s.capacity)) return false
-      if (f.status.length > 0 && !f.status.includes(status)) return false
-      if (!matchesAny(f.businessSize, s.businessSize)) return false
-      if (!matchesAny(f.yearsOperating, s.yearsOperating)) return false
-      if (f.bbbeeLevel.length > 0 && !f.bbbeeLevel.includes(s.bbbeeLevel)) return false
-      if (f.ownershipProfile.length > 0 && !f.ownershipProfile.some((tag) => s.ownershipProfile.includes(tag.split("-")[0])))
-        return false
-      if (!matchesAny(f.certifications, s.certifications)) return false
-      if (!matchesAny(f.pricingRange, s.pricingRange)) return false
-      if (!matchesAny(f.minimumOrder, s.minimumOrder)) return false
-      if (f.deliveryCapability.length > 0 && !f.deliveryCapability.some((m) => s.deliveryCapability.includes(m)))
-        return false
-      if (f.complianceStatus.length > 0 && !f.complianceStatus.includes(s.complianceStatus)) return false
-      if (!matchesAny(f.sector, s.sector)) return false
-      if (!includesText(f.notes, (record?.notes || []).join(" "))) return false
-
-      const matchedIso = toISODateOnly(record?.dateMatched)
-      if (f.matchedFrom && (!matchedIso || matchedIso < f.matchedFrom)) return false
-      if (f.matchedTo && (!matchedIso || matchedIso > f.matchedTo)) return false
-
       return true
     })
-  }, [suppliers, records, localFilters, filters, statusOf, showSavedOnly, savedMatches, applicationMeta, showWeaker])
+  }, [suppliers, records, matchRange, filters, showSavedOnly, savedMatches, showWeaker])
 
   /* Every supplier the pipeline should count, each with its resolved status.
      New Match has no stored record, so the pipeline cannot work this out on
@@ -1936,179 +1324,18 @@ export function SupplierTable({
     [suppliers, showWeaker, records],
   )
 
-  const filteredSuppliers = useMemo(() => {
-    const rows = activeStageFilter
-      ? preStageSuppliers.filter((s) => statusOf(s) === activeStageFilter)
-      : [...preStageSuppliers]
-
-    if (sortConfig?.key) {
-      const accessors = {
-        name: (s) => s.name,
-        applicationId: () => applicationMeta.refId,
-        applicationRequest: () => applicationMeta.request,
-        match: (s) => s.matchPercentage || 0,
-        primaryMatch: (s) => s.primaryMatchPercentage || 0,
-        aiMatch: (s) => (s.aiMatchPercentage === null ? -1 : s.aiMatchPercentage),
-        productService: (s) => s.productService,
-        location: (s) => s.location,
-        capacity: (s) => s.capacity,
-        status: (s) => statusOf(s),
-        businessSize: (s) => s.businessSize,
-        yearsOperating: (s) => Number.parseInt(s.yearsOperating, 10) || 0,
-        bbbeeLevel: (s) => s.bbbeeLevel,
-        pricingRange: (s) => s.pricingRange,
-        minimumOrder: (s) => s.minimumOrder,
-        complianceStatus: (s) => s.complianceStatus,
-        sector: (s) => s.sector,
-        documents: (s) => s.documentCount || 0,
-        dateMatched: (s) => toDateSafe(records[s.id]?.dateMatched)?.getTime() ?? 0,
-      }
-      const accessor = accessors[sortConfig.key]
-      if (accessor) {
-        rows.sort((a, b) => {
-          const av = accessor(a)
-          const bv = accessor(b)
-          if (typeof av === "number" && typeof bv === "number") {
-            return sortConfig.dir === "asc" ? av - bv : bv - av
-          }
-          const cmp = (av || "").toString().localeCompare((bv || "").toString())
-          return sortConfig.dir === "asc" ? cmp : -cmp
-        })
-      }
-    }
-
-    return rows
-  }, [preStageSuppliers, activeStageFilter, sortConfig, statusOf, records, applicationMeta])
+  const filteredSuppliers = useMemo(
+    () => (activeStageFilter ? preStageSuppliers.filter((s) => statusOf(s) === activeStageFilter) : preStageSuppliers),
+    [preStageSuppliers, activeStageFilter, statusOf],
+  )
 
   useEffect(() => {
     if (onCountChange) onCountChange(filteredSuppliers.length)
     if (onSuppliersUpdate) onSuppliersUpdate(filteredSuppliers)
   }, [filteredSuppliers, onCountChange, onSuppliersUpdate])
 
-  /* ─── Filter chrome ─────────────────────────────────────────────────── */
-  const f = localFilters
-  const activeFilterCount =
-    f.name.length +
-    f.applicationId.length +
-    f.applicationRequest.length +
-    (f.matchRange[0] > 0 || f.matchRange[1] < 100 ? 1 : 0) +
-    (f.primaryRange[0] > 0 || f.primaryRange[1] < 100 ? 1 : 0) +
-    (f.aiRange[0] > 0 || f.aiRange[1] < 100 ? 1 : 0) +
-    f.productService.length +
-    f.location.length +
-    f.capacity.length +
-    f.status.length +
-    f.businessSize.length +
-    f.yearsOperating.length +
-    f.bbbeeLevel.length +
-    f.ownershipProfile.length +
-    f.certifications.length +
-    f.pricingRange.length +
-    f.minimumOrder.length +
-    f.deliveryCapability.length +
-    f.complianceStatus.length +
-    f.sector.length +
-    (f.matchedFrom || f.matchedTo ? 1 : 0) +
-    (f.notes.trim() ? 1 : 0)
-
-  const matchRangeLabel = describeMatchRange(localFilters.matchRange)
-
-  const clearAllFilters = () => {
-    setLocalFilters({ ...EMPTY_FILTERS })
-    setSortConfig(null)
-    stripMatchRangeParams()
-  }
-
-  const getFilterActive = (type) => {
-    switch (type) {
-      case "match":
-        return f.matchRange[0] > 0 || f.matchRange[1] < 100
-      case "primaryMatch":
-        return f.primaryRange[0] > 0 || f.primaryRange[1] < 100
-      case "aiMatch":
-        return f.aiRange[0] > 0 || f.aiRange[1] < 100
-      case "dateMatched":
-        return !!f.matchedFrom || !!f.matchedTo
-      default: {
-        const v = f[type]
-        if (Array.isArray(v)) return v.length > 0
-        return typeof v === "string" ? !!v.trim() : false
-      }
-    }
-  }
-
-  const toggleChip = (field, value) =>
-    setLocalFilters((p) => ({
-      ...p,
-      [field]: p[field].includes(value) ? p[field].filter((x) => x !== value) : [...p[field], value],
-    }))
-
-  /* ─── Layout: responsive collapse, pinning, offsets ─────────────────── */
-  const maxPriority = viewportWidth < 640 ? 1 : viewportWidth < 1024 ? 3 : 99
-
-  const visibleColumnKeys = useMemo(
-    () => columnOrder.filter((key) => columnVisibility[key] && COLUMN_DEFS[key].priority <= maxPriority),
-    [columnOrder, columnVisibility, maxPriority],
-  )
-
-  const collapsedByViewport = useMemo(
-    () => columnOrder.filter((key) => columnVisibility[key] && COLUMN_DEFS[key].priority > maxPriority).length,
-    [columnOrder, columnVisibility, maxPriority],
-  )
-
-  const orderedColumns = useMemo(() => {
-    const left = visibleColumnKeys.filter((k) => pinned[k] === "left")
-    const right = visibleColumnKeys.filter((k) => pinned[k] === "right")
-    const middle = visibleColumnKeys.filter((k) => !pinned[k])
-    return [...left, ...middle, ...right]
-  }, [visibleColumnKeys, pinned])
-
-  const appIdWidth = widthOf(APPID_KEY)
-  const supplierWidth = widthOf(SUPPLIER_KEY)
-  const actionWidth = widthOf(ACTION_KEY)
-  // Application ID and Supplier are both frozen to the left, in that order, so
-  // every other sticky offset starts after the pair.
-  const pinnedLeadWidth = appIdWidth + supplierWidth
-
-  const stickyOffsets = useMemo(() => {
-    const offsets = {}
-    let leftAcc = pinnedLeadWidth
-    orderedColumns.forEach((key) => {
-      if (pinned[key] === "left") {
-        offsets[key] = { side: "left", value: leftAcc }
-        leftAcc += widthOf(key)
-      }
-    })
-    // Action is not pinned, so right-pinned columns stick to the table edge.
-    let rightAcc = 0
-    ;[...orderedColumns].reverse().forEach((key) => {
-      if (pinned[key] === "right") {
-        offsets[key] = { side: "right", value: rightAcc }
-        rightAcc += widthOf(key)
-      }
-    })
-    return offsets
-  }, [orderedColumns, pinned, widthOf, pinnedLeadWidth])
-
-  const totalWidth = pinnedLeadWidth + actionWidth + orderedColumns.reduce((sum, key) => sum + widthOf(key), 0)
-
-  const cellPadding = density === "compact" ? "0.4rem 0.4rem" : "0.6rem 0.5rem"
-  const headerPadding = density === "compact" ? "0.5rem 0.6rem" : "0.7rem 0.6rem"
-
-  const tableCellStyle = {
-    padding: cellPadding,
-    borderBottom: "1px solid #F2F0E6",
-    borderRight: "1px solid #F2F0E6",
-    fontSize: "0.8rem",
-    verticalAlign: "top",
-    color: "#372C27",
-    lineHeight: "1.3",
-    overflow: "hidden",
-  }
-
-  const searchedColumns = DEFAULT_COLUMN_ORDER.filter((key) =>
-    COLUMN_DEFS[key].label.toLowerCase().includes(columnSearch.toLowerCase()),
-  )
+  const matchRangeLabel = describeMatchRange(matchRange)
+  const tableCellStyle = { fontSize: 14, color: "#372C27", lineHeight: 1.35 }
 
   const aiEligibleCount = useMemo(() => suppliers.filter((s) => s.aiEligibility?.eligible).length, [suppliers])
   const ineligibleSuppliers = useMemo(() => suppliers.filter((s) => !s.aiEligibility?.eligible), [suppliers])
@@ -2116,18 +1343,8 @@ export function SupplierTable({
   /* ─── Cells ─────────────────────────────────────────────────────────── */
   const scoreColor = (n) => (n > 75 ? "#48BB78" : n > 50 ? "#D69E2E" : "#E53E3E")
 
-  const renderCell = (key, s, rowBg) => {
-    const offset = stickyOffsets[key]
-    const stickyStyle = offset
-      ? {
-          position: "sticky",
-          [offset.side]: `${offset.value}px`,
-          zIndex: 9,
-          backgroundColor: rowBg,
-          boxShadow: offset.side === "left" ? "2px 0 0 #F2F0E6" : "-2px 0 0 #F2F0E6",
-        }
-      : {}
-    const style = { ...tableCellStyle, ...stickyStyle }
+  const renderCell = (key, s) => {
+    const style = tableCellStyle
     const record = records[s.id]
 
     switch (key) {
@@ -2326,25 +1543,71 @@ export function SupplierTable({
     )
   }
 
-  /* Every chip-list filter is driven by this one array. */
-  const FILTER_OPTION_SETS = [
-    { type: "name", label: "Supplier name", options: nameOptions },
-    { type: "applicationId", label: "Application ID", options: applicationMeta.refId !== "-" ? [applicationMeta.refId] : [] },
-    { type: "applicationRequest", label: "Application Request", options: applicationMeta.request !== "-" ? [applicationMeta.request] : [] },
-    { type: "productService", label: "Product / Service", options: productServiceOptions },
-    { type: "location", label: "Location", options: locationOptions },
-    { type: "capacity", label: "Capacity / Lead Time", options: capacityOptions },
-    { type: "status", label: "Status", options: SUPPLIER_STATUSES },
-    { type: "businessSize", label: "Business Size", options: businessSizeOptions },
-    { type: "yearsOperating", label: "Years Operating", options: yearsOperatingOptions },
-    { type: "bbbeeLevel", label: "B-BBEE Level", options: bbbeeOptions },
-    { type: "ownershipProfile", label: "Ownership Profile", options: OWNERSHIP_TAGS },
-    { type: "certifications", label: "Certifications", options: certificationOptions },
-    { type: "pricingRange", label: "Pricing Range", options: pricingRangeOptions },
-    { type: "minimumOrder", label: "Minimum Order", options: minimumOrderOptions },
-    { type: "deliveryCapability", label: "Delivery Capability", options: DELIVERY_MODES },
-    { type: "complianceStatus", label: "Compliance Status", options: complianceOptions },
-    { type: "sector", label: "Sector", options: sectorOptions },
+
+  /* Smart Table columns: supplier (pinned), match %, product or service, location, capacity and status by
+     default; every other detail is under Columns. Cell content comes from renderCell. */
+  const cellOf = (key) => (row) => renderCell(key, row)?.props?.children ?? null
+  const SORT = {
+    match: (s) => s.matchPercentage || 0,
+    primaryMatch: (s) => s.primaryMatchPercentage || 0,
+    aiMatch: (s) => (s.aiMatchPercentage === null ? null : s.aiMatchPercentage),
+    status: (s) => statusOf(s),
+    yearsOperating: (s) => Number.parseInt(s.yearsOperating, 10) || null,
+    documents: (s) => s.documentCount || 0,
+    dateMatched: (s) => toDateSafe(records[s.id]?.dateMatched)?.getTime() ?? null,
+    applicationRequest: () => applicationMeta.request,
+    notes: (s) => (records[s.id]?.notes || []).join(" "),
+  }
+  // Match and status drawn in the design kit; the rest come from renderCell.
+  const RENDER = {
+    match: (row) => {
+      const m = Math.max(0, Math.min(100, row.matchPercentage || 0))
+      const c = m >= 75 ? "#2E7D5B" : m >= 50 ? "#2F7A8C" : "#6B6B6B"
+      return (
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+          <strong style={{ color: c, fontSize: 15, minWidth: 38 }}>{m}%</strong>
+          <span aria-hidden="true" style={{ width: 54, height: 6, borderRadius: 3, background: "#EEECE7", overflow: "hidden" }}><span style={{ display: "block", width: `${m}%`, height: "100%", background: c }} /></span>
+          <button type="button" onClick={(e) => openPopupFromEvent("match", row, e)} aria-label="Why this match?" title="Why this match?"
+            style={{ border: "none", background: "none", padding: 2, cursor: "pointer", color: "#754A2D", display: "inline-grid" }}><HelpCircle size={14} /></button>
+        </span>
+      )
+    },
+    status: (row) => { const st = statusOf(row); const c = getStatusStyle(st); return <span style={{ display: "inline-block", padding: "3px 10px", borderRadius: 999, fontSize: 12, fontWeight: 600, background: c.color, color: c.textColor, whiteSpace: "nowrap" }}>{st}</span> },
+  }
+  const smartColumns = [
+    { key: "supplier", label: "Supplier", width: 280, pinned: true, wrap: true, sortValue: (s) => s.name, exportValue: (s) => s.name,
+      render: (s) => {
+        const incomplete = !s.verified && (s.productService === "-" || s.location === "-")
+        return (
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+            <SupplierMark name={s.name} logo={s.logo} />
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <strong style={{ color: "#1C1C1C", fontWeight: 600 }}>{s.name}</strong>
+                {s.verified && <BadgeCheck size={14} color="#2E7D5B" aria-label="Verified supplier" />}
+                {incomplete && <AlertCircle size={14} color="#B86E00" aria-label="Profile missing key details" />}
+                <button type="button" onClick={() => openDetails(s)} aria-label={`View ${s.name}`} title="View supplier profile"
+                  style={{ border: "none", background: "none", padding: 2, cursor: "pointer", color: "#754A2D", display: "inline-grid" }}><Eye size={14} /></button>
+              </div>
+              {s.why && <div style={{ fontSize: 12.5, color: "#6B6B6B" }}>{s.why}</div>}
+              {s.unmet?.length > 0 && <div style={{ fontSize: 12.5, color: "#8A5300" }}>Not shown yet: {s.unmet.join(", ")}</div>}
+            </div>
+          </div>
+        )
+      } },
+    ...Object.keys(COLUMN_DEFS).map((key) => ({
+      key,
+      label: COLUMN_DEFS[key].label,
+      width: COLUMN_DEFS[key].width,
+      align: COLUMN_DEFS[key].align === "center" ? undefined : COLUMN_DEFS[key].align,
+      defaultVisible: COLUMN_DEFS[key].visible !== false && key !== "applicationRequest",
+      hint: COLUMN_DEFS[key].tooltip,
+      wrap: !["match", "primaryMatch", "aiMatch", "status"].includes(key),
+      filter: ["location", "status", "bbbeeLevel", "businessSize", "complianceStatus", "sector"].includes(key) ? "options" : undefined,
+      sortValue: SORT[key] || ((s) => s[key]),
+      exportValue: SORT[key] || ((s) => (Array.isArray(s[key]) ? s[key].join(", ") : s[key])),
+      render: RENDER[key] || cellOf(key),
+    })),
   ]
 
   return (
@@ -2448,1054 +1711,82 @@ export function SupplierTable({
         </div>
       )}
 
-      {/* Toolbar */}
-      <div className="bg-[#F6F5F2] rounded-t-2xl p-4 border border-[#F2F0E6] border-b-0 shadow-sm">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg font-bold text-[#372C27] m-0">Supplier Matches</h2>
-            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#372C27] border border-[#BCAE9C]">
-              <LayoutGrid size={12} className="text-[#6B6B6B] flex-shrink-0" />
-              Viewing: {activeView.name}
-              {activeView.description && <span className="font-normal text-[#BCAE9C]"> — {activeView.description}</span>}
-            </span>
-
-            {/* Which request the scores belong to. Everything in the table is
-                scored against this one, so it is worth stating plainly. */}
+      <SmartTable
+        id="requests.supplierMatches"
+        title="Supplier matches"
+        columns={smartColumns}
+        rows={filteredSuppliers}
+        loading={loading}
+        defaultSort={[{ key: "match", dir: "desc" }]}
+        search={{ placeholder: "Search suppliers", text: (s) => [s.name, s.productService, s.location, s.sector].join(" ") }}
+        exportName="Supplier matches"
+        rowActionsLabel=""
+        rowActionsWidth={290}
+        rowActions={(s) => {
+          const actions = getRowActions(statusOf(s))
+          const isSaved = !!savedMatches[s.id]
+          const isTerminal = !!actions.terminal
+          const busy = busyId === s.id
+          return (
+            <div style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+              <button type="button" onClick={() => (actions.kind === "quote" ? handleRequestQuote(s) : openDetails(s))} disabled={busy || isTerminal} title={actions.primary}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", borderRadius: 8, border: "none", fontSize: 13, fontWeight: 600, cursor: busy || isTerminal ? "default" : "pointer", fontFamily: "inherit",
+                  background: isTerminal ? "#F1F1F1" : "#372C27", color: isTerminal ? "#6B6B6B" : "#FFFFFF" }}>
+                {!isTerminal && !busy && <ArrowRight size={13} />}{busy ? "Working…" : actions.primary}
+              </button>
+              <button type="button" onClick={() => toggleSaved(s)} aria-pressed={isSaved} aria-label={isSaved ? "Remove from saved" : "Save"} title={isSaved ? "Remove from saved" : "Save"}
+                style={{ width: 32, height: 32, borderRadius: 8, border: "1px solid #E4E4E4", background: "#FFFFFF", display: "grid", placeItems: "center", cursor: "pointer", color: isSaved ? "#9E6E3C" : "#6B6B6B" }}>
+                <Bookmark size={14} fill={isSaved ? "#9E6E3C" : "none"} />
+              </button>
+              <button type="button" onClick={(e) => openPopupFromEvent("quickActions", s, e)} aria-label="More actions" title="More actions"
+                style={{ width: 32, height: 32, borderRadius: 8, border: "1px solid #E4E4E4", background: "#FFFFFF", display: "grid", placeItems: "center", cursor: "pointer", color: "#372C27" }}>
+                <MoreVertical size={14} />
+              </button>
+            </div>
+          )
+        }}
+        toolbarExtra={
+          <>
             {applicationMeta.fullId && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#372C27]/10 text-[#372C27] border border-[#372C27]/40">
-                <Hash size={12} className="text-[#6B6B6B]" />
-                {applicationMeta.refId} · {applicationMeta.request}
-                {activeApplicationFilter && (
-                  <button
-                    onClick={clearApplicationFilter}
-                    title="Go back to your default request"
-                    className="ml-1 px-2 py-0.5 rounded-lg bg-white border border-[#BCAE9C] text-[#6B6B6B] hover:bg-[#F2F0E6] font-semibold"
-                  >
-                    Clear
-                  </button>
-                )}
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, fontSize: 13, fontWeight: 600, background: "#F6EDE5", color: "#754A2D" }} title="Every score in this table is against this request">
+                <Hash size={13} /> {applicationMeta.refId}: {applicationMeta.request}
+                {activeApplicationFilter && <button type="button" onClick={clearApplicationFilter} style={{ marginLeft: 4, padding: "2px 8px", borderRadius: 6, border: "1px solid #E4E4E4", background: "#FFFFFF", color: "#372C27", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Clear</button>}
               </span>
             )}
-
-            {/* The score band the Applications page sent, or one set here in the
-                Match % filter. Named the same way it was picked over there. */}
             {matchRangeLabel && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#e8f5e8]/70 text-[#372C27] border border-[#48BB78]/40">
-                <Target size={12} className="text-[#6B6B6B]" />
-                Match: {matchRangeLabel}
-                <span className="font-normal text-[#BCAE9C]">({filteredSuppliers.length})</span>
-                <button
-                  onClick={clearMatchRange}
-                  className="ml-1 px-2 py-0.5 rounded-lg bg-white border border-[#BCAE9C] text-[#6B6B6B] hover:bg-[#F2F0E6] font-semibold"
-                >
-                  Show all scores
-                </button>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, fontSize: 13, fontWeight: 600, background: "#F6EDE5", color: "#754A2D" }}>
+                <Target size={13} /> Match {matchRangeLabel} ({filteredSuppliers.length})
+                <button type="button" onClick={clearMatchRange} style={{ marginLeft: 4, padding: "2px 8px", borderRadius: 6, border: "1px solid #E4E4E4", background: "#FFFFFF", color: "#372C27", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Show all scores</button>
               </span>
             )}
-
-            {activeStageFilter && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#9E6E3C]/10 text-[#372C27] border border-[#9E6E3C]/40">
-                <Target size={12} className="text-[#6B6B6B]" />
-                Pipeline stage: {activeStageFilter}
-                <span className="font-normal text-[#BCAE9C]">({filteredSuppliers.length})</span>
-              </span>
-            )}
+            {activeStageFilter && <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, fontSize: 13, fontWeight: 600, background: "#F6EDE5", color: "#754A2D" }}><Target size={13} /> Stage: {activeStageFilter}</span>}
             {leftOut.count > 0 && (
-              <span className="flex flex-wrap items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FFF6E8] text-[#372C27] border border-[#B86E00]/40">
-                <AlertCircle size={12} style={{ color: "#B86E00" }} />
-                {leftOut.count} left out by your must-haves (
-                {Object.entries(leftOut.reasons).map(([r, n]) => `${r}: ${n}`).join(", ")})
-                <button
-                  onClick={relaxMustHaves}
-                  className="ml-1 px-2 py-0.5 rounded-lg bg-white border border-[#E4E4E4] text-[#372C27] hover:bg-[#F6F5F2] font-semibold"
-                >
-                  Make these preferred instead
-                </button>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, fontSize: 13, fontWeight: 600, background: "#FFF1DC", color: "#8A5300" }}>
+                <AlertCircle size={13} /> {leftOut.count} left out by your must-haves
+                <button type="button" onClick={relaxMustHaves} style={{ marginLeft: 4, padding: "2px 8px", borderRadius: 6, border: "1px solid #E4E4E4", background: "#FFFFFF", color: "#372C27", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Make them preferred</button>
               </span>
             )}
             {(weakerCount > 0 || showWeaker) && (
-              <button
-                onClick={() => setShowWeaker((v) => !v)}
-                title={showWeaker ? `Hide matches under ${MATCH_THRESHOLD}%` : `Show suppliers scoring under ${MATCH_THRESHOLD}%`}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border bg-white text-[#372C27] border-[#E4E4E4] hover:bg-[#F6F5F2]"
-              >
-                <Target size={12} />
-                {showWeaker ? `Hide weaker matches` : `Show ${weakerCount} weaker match${weakerCount === 1 ? "" : "es"}`}
+              <button type="button" onClick={() => setShowWeaker((v) => !v)} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", border: "1px solid #E4E4E4", background: "#FFFFFF", color: "#1C1C1C" }}>
+                {showWeaker ? "Hide weaker matches" : `Show ${weakerCount} weaker match${weakerCount === 1 ? "" : "es"}`}
               </button>
             )}
             {(showSavedOnly || savedCount > 0) && (
-              <button
-                onClick={() => setShowSavedOnly((v) => !v)}
-                title={showSavedOnly ? "Show all suppliers" : "Show only saved suppliers"}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
-                  showSavedOnly
-                    ? "bg-[#9E6E3C] text-white border-[#9E6E3C]"
-                    : "bg-white text-[#372C27] border-[#BCAE9C] hover:bg-[#F2F0E6]"
-                }`}
-              >
-                <Bookmark size={12} fill={showSavedOnly ? "#ffffff" : "none"} />
-                {showSavedOnly ? "Showing saved only" : "Saved"} ({savedCount})
+              <button type="button" onClick={() => setShowSavedOnly((v) => !v)} aria-pressed={showSavedOnly}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+                  border: `1px solid ${showSavedOnly ? "#9E6E3C" : "#E4E4E4"}`, background: showSavedOnly ? "#9E6E3C" : "#FFFFFF", color: showSavedOnly ? "#FFFFFF" : "#1C1C1C" }}>
+                <Bookmark size={13} fill={showSavedOnly ? "#FFFFFF" : "none"} /> Saved ({savedCount})
               </button>
             )}
-            {activeFilterCount > 0 && (
-              <>
-                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#fff3e0] text-[#e65100] border border-[#e65100]/30">
-                  <SlidersHorizontal size={12} /> {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""} active
-                </span>
-                <button
-                  onClick={clearAllFilters}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#9E6E3C] hover:text-[#372C27] hover:bg-white border border-[#F2F0E6] transition-colors"
-                >
-                  Clear all filters
-                </button>
-              </>
-            )}
-            {collapsedByViewport > 0 && (
-              <span className="px-3 py-1.5 rounded-xl text-xs font-medium text-[#BCAE9C] border border-[#F2F0E6]">
-                {collapsedByViewport} column{collapsedByViewport > 1 ? "s" : ""} hidden on this screen size
-              </span>
-            )}
+          </>
+        }
+        empty={
+          <div style={{ display: "grid", gap: 6, justifyItems: "center" }}>
+            <strong style={{ color: "#1C1C1C" }}>{suppliers.length === 0 ? "No supplier matches yet" : showSavedOnly ? "Nothing saved yet" : "No suppliers in this view"}</strong>
+            <span style={{ color: "#6B6B6B" }}>{suppliers.length === 0 ? "Submit a request and we'll match it with suppliers on BIG Marketplace." : "Clear the score band or show weaker matches to see more."}</span>
           </div>
-
-          <div className="relative">
-            <button
-              onClick={(e) => {
-                if (showCustomizeMenu) {
-                  setShowCustomizeMenu(false)
-                  setCustomizeMenuRect(null)
-                } else {
-                  setCustomizeMenuRect(e.currentTarget.getBoundingClientRect())
-                  setShowCustomizeMenu(true)
-                  setShowNewViewForm(false)
-                  setEditingViewMeta(null)
-                }
-              }}
-              className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#BCAE9C] rounded-xl text-sm text-[#372C27] hover:bg-[#F2F0E6] transition-all shadow-sm"
-            >
-              <SlidersHorizontal size={16} /> Customize Table{" "}
-              <ChevronDown size={14} className={`transition-transform ${showCustomizeMenu ? "rotate-180" : ""}`} />
-            </button>
-
-            {showCustomizeMenu &&
-              customizeMenuRect &&
-              (() => {
-                const panelWidth = 340
-                const margin = 12
-                let left = customizeMenuRect.right - panelWidth
-                left = Math.min(Math.max(left, margin), window.innerWidth - panelWidth - margin)
-                const spaceBelow = window.innerHeight - customizeMenuRect.bottom - margin - 8
-                const spaceAbove = customizeMenuRect.top - margin - 8
-                const openUpward = spaceBelow < 320 && spaceAbove > spaceBelow
-                const maxHeight = Math.max(200, Math.min(640, openUpward ? spaceAbove : spaceBelow))
-                const top = openUpward ? undefined : customizeMenuRect.bottom + 8
-                const bottom = openUpward ? window.innerHeight - customizeMenuRect.top + 8 : undefined
-                const allViews = Object.values(viewsState.views).sort((a, b) =>
-                  a.builtin ? -1 : b.builtin ? 1 : a.name.localeCompare(b.name),
-                )
-
-                return (
-                  <PopupPortal>
-                    <div
-                      className="fixed inset-0 z-40"
-                      onClick={() => {
-                        setShowCustomizeMenu(false)
-                        setCustomizeMenuRect(null)
-                        setShowNewViewForm(false)
-                        setEditingViewMeta(null)
-                      }}
-                    />
-                    <div
-                      className="fixed bg-white rounded-2xl shadow-2xl border border-[#F2F0E6] p-5 z-50 overflow-y-auto"
-                      style={{ left, width: panelWidth, top, bottom, maxHeight }}
-                    >
-                      <h4 className="text-sm font-semibold text-[#372C27] mb-1">Views</h4>
-                      <p className="text-xs text-[#BCAE9C] mb-3">Edits below auto-save into whichever view is selected.</p>
-                      <div className="space-y-1 mb-3">
-                        {allViews.map((view) => {
-                          const isActive = view.id === viewsState.activeViewId
-                          const isEditing = editingViewMeta?.id === view.id
-                          if (isEditing) {
-                            return (
-                              <div key={view.id} className="p-2.5 rounded-lg border border-[#BCAE9C] bg-[#F6F5F2] space-y-2">
-                                {!view.builtin ? (
-                                  <input
-                                    autoFocus
-                                    value={editingViewMeta.name}
-                                    onChange={(e) => setEditingViewMeta((prev) => ({ ...prev, name: e.target.value }))}
-                                    placeholder="View name"
-                                    className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-sm"
-                                  />
-                                ) : (
-                                  <p className="text-sm font-semibold text-[#372C27]">
-                                    Default <span className="font-normal text-[#BCAE9C] text-xs">(name can't be changed)</span>
-                                  </p>
-                                )}
-                                <textarea
-                                  value={editingViewMeta.description}
-                                  onChange={(e) => setEditingViewMeta((prev) => ({ ...prev, description: e.target.value }))}
-                                  placeholder="Description (optional) — what is this view for?"
-                                  rows={2}
-                                  className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs resize-none"
-                                />
-                                <div className="flex justify-end gap-2">
-                                  <button
-                                    onClick={() => setEditingViewMeta(null)}
-                                    className="px-2.5 py-1 text-xs text-[#6B6B6B] hover:text-[#372C27]"
-                                  >
-                                    Cancel
-                                  </button>
-                                  <button
-                                    onClick={saveViewMeta}
-                                    className="px-2.5 py-1 bg-[#6B6B6B] text-white rounded-lg text-xs font-semibold"
-                                  >
-                                    Save
-                                  </button>
-                                </div>
-                              </div>
-                            )
-                          }
-                          return (
-                            <div
-                              key={view.id}
-                              className={`flex items-start justify-between gap-2 px-2.5 py-2 rounded-lg ${
-                                isActive ? "bg-[#F2F0E6]" : "hover:bg-[#F6F5F2]"
-                              }`}
-                            >
-                              <button onClick={() => switchToView(view.id)} className="flex-1 text-left min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  {isActive && <CheckCircle size={12} className="text-[#6B6B6B] flex-shrink-0" />}
-                                  <span className={`text-sm ${isActive ? "font-semibold text-[#372C27]" : "text-[#372C27]"}`}>
-                                    {view.name}
-                                  </span>
-                                  {view.builtin && (
-                                    <span className="text-[10px] uppercase tracking-wide text-[#BCAE9C] font-semibold">
-                                      Built-in
-                                    </span>
-                                  )}
-                                </div>
-                                {view.description && <p className="text-xs text-[#BCAE9C] mt-0.5 truncate">{view.description}</p>}
-                              </button>
-                              <div className="flex items-center gap-0.5 flex-shrink-0">
-                                <button
-                                  onClick={() => startEditingViewMeta(view)}
-                                  title="Rename / edit description"
-                                  className="text-[#BCAE9C] hover:text-[#6B6B6B] p-1"
-                                >
-                                  <Settings size={13} />
-                                </button>
-                                {!view.builtin && (
-                                  <button
-                                    onClick={() => removeView(view.id)}
-                                    title="Delete view"
-                                    className="text-[#BCAE9C] hover:text-red-500 p-1"
-                                  >
-                                    <Trash2 size={13} />
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          )
-                        })}
-                      </div>
-
-                      {showNewViewForm ? (
-                        <div className="space-y-2 mb-1">
-                          <input
-                            autoFocus
-                            value={newViewName}
-                            onChange={(e) => setNewViewName(e.target.value)}
-                            placeholder="New view name..."
-                            className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-sm"
-                          />
-                          <textarea
-                            value={newViewDescription}
-                            onChange={(e) => setNewViewDescription(e.target.value)}
-                            placeholder="Description (optional) — what is this view for?"
-                            rows={2}
-                            className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs resize-none"
-                          />
-                          <div className="flex justify-end gap-2">
-                            <button
-                              onClick={() => {
-                                setShowNewViewForm(false)
-                                setNewViewName("")
-                                setNewViewDescription("")
-                              }}
-                              className="px-2.5 py-1 text-xs text-[#6B6B6B] hover:text-[#372C27]"
-                            >
-                              Cancel
-                            </button>
-                            <button
-                              onClick={createNewView}
-                              disabled={!newViewName.trim()}
-                              className="px-3 py-1.5 bg-[#6B6B6B] text-white rounded-lg text-xs font-semibold disabled:opacity-40"
-                            >
-                              Create view
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => setShowNewViewForm(true)}
-                          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 border border-dashed border-[#BCAE9C] rounded-lg text-xs font-semibold text-[#6B6B6B] hover:bg-[#F6F5F2]"
-                        >
-                          <Plus size={13} /> New view from current layout
-                        </button>
-                      )}
-
-                      <div className="border-t border-[#F2F0E6] my-4" />
-                      <h4 className="text-sm font-semibold text-[#372C27] mb-3">Columns</h4>
-
-                      <div className="relative mb-3">
-                        <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#BCAE9C] pointer-events-none" />
-                        <input
-                          value={columnSearch}
-                          onChange={(e) => setColumnSearch(e.target.value)}
-                          placeholder="Search columns..."
-                          className="w-full pl-7 pr-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
-                        />
-                      </div>
-
-                      <p className="text-xs text-[#BCAE9C] mb-3 flex items-center gap-1.5">
-                        <GripVertical size={12} className="flex-shrink-0" /> Drag a header to reorder, drag its right edge to
-                        resize. Every column resizes, including the pinned ones.
-                      </p>
-
-                      <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#BCAE9C]" />
-                        <span className="text-sm text-[#372C27] flex-1">Application ID</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#BCAE9C] font-semibold">Pinned</span>
-                      </div>
-                      <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#BCAE9C]" />
-                        <span className="text-sm text-[#372C27] flex-1">Supplier</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#BCAE9C] font-semibold">Pinned</span>
-                      </div>
-                      <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#BCAE9C]" />
-                        <span className="text-sm text-[#372C27] flex-1">Action</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#BCAE9C] font-semibold">Always last</span>
-                      </div>
-                      <div className="border-t border-[#F2F0E6] my-2" />
-
-                      {searchedColumns.length === 0 && (
-                        <p className="text-xs text-[#BCAE9C] px-2 py-1.5">No columns match that search.</p>
-                      )}
-                      {searchedColumns.map((key) => (
-                        <div key={key} className="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-[#F6F5F2]">
-                          <label className="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
-                            <input
-                              type="checkbox"
-                              checked={columnVisibility[key] || false}
-                              onChange={() => toggleColumn(key)}
-                              className="rounded border-[#BCAE9C] text-[#6B6B6B]"
-                            />
-                            <span className="text-sm text-[#372C27] truncate">{COLUMN_DEFS[key].label}</span>
-                          </label>
-                          <button
-                            onClick={() => cyclePin(key)}
-                            title={
-                              pinned[key] === "left"
-                                ? "Pinned left — click to pin right"
-                                : pinned[key] === "right"
-                                  ? "Pinned right — click to unpin"
-                                  : "Pin left"
-                            }
-                            className={`p-1 rounded flex-shrink-0 ${pinned[key] ? "text-[#6B6B6B]" : "text-[#BCAE9C] hover:text-[#6B6B6B]"}`}
-                          >
-                            {pinned[key] ? <Pin size={13} /> : <PinOff size={13} />}
-                          </button>
-                          <span className="text-[10px] text-[#BCAE9C] w-7 text-right flex-shrink-0">
-                            {pinned[key] === "left" ? "L" : pinned[key] === "right" ? "R" : ""}
-                          </span>
-                        </div>
-                      ))}
-
-                      <div className="border-t border-[#F2F0E6] my-4" />
-                      <h4 className="text-sm font-semibold text-[#372C27] mb-3">Density</h4>
-                      <div className="flex gap-1.5">
-                        {[
-                          { key: "comfortable", label: "Comfortable" },
-                          { key: "compact", label: "Compact" },
-                        ].map((d) => (
-                          <button
-                            key={d.key}
-                            onClick={() => setDensity(d.key)}
-                            className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                              density === d.key ? "bg-[#6B6B6B] text-white" : "bg-[#F2F0E6] text-[#372C27] hover:bg-[#F2F0E6]"
-                            }`}
-                          >
-                            {d.label}
-                          </button>
-                        ))}
-                      </div>
-
-                      <div className="border-t border-[#F2F0E6] my-4" />
-                      <button
-                        onClick={resetActiveViewToDefault}
-                        className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#9E6E3C] hover:text-[#372C27] hover:bg-[#F6F5F2] border border-[#F2F0E6]"
-                      >
-                        <RotateCcw size={12} /> Reset "{activeView.name}" to factory defaults
-                      </button>
-                    </div>
-                  </PopupPortal>
-                )
-              })()}
-          </div>
-        </div>
-      </div>
-
-      {/* Table */}
-      <div className="bg-white rounded-b-2xl border border-[#F2F0E6] shadow-lg overflow-hidden">
-        <div className="overflow-auto" style={{ maxHeight: "70vh" }}>
-          <style>{`
-            /* No 'position: relative' here — that is what the shared kit had,
-               and it silently overrode the sticky positioning on every <th>,
-               so the header scrolled away while the pinned body cells stayed.
-               Sticky is itself a positioned ancestor, so the absolutely
-               placed grip and resize handle still anchor correctly. */
-            .st-th { color: #F6F5F2 !important; vertical-align: top !important; }
-            .st-th-draggable { cursor: grab; }
-            .st-th-draggable:active { cursor: grabbing; }
-            .st-th-row { display: flex; align-items: flex-start; gap: 2px; min-width: 0; }
-            /* overflow-wrap: normal stops the browser splitting inside a word,
-               which is what turned "Match %" into "MAT CH.." in narrow
-               columns. */
-            .st-th-label {
-              flex: 1 1 auto; min-width: 0;
-              display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-              overflow: hidden; white-space: normal;
-              overflow-wrap: normal; word-break: normal; hyphens: none;
-              line-height: 1.2; letter-spacing: 0.02em;
-            }
-            .st-th-tools { display: flex; align-items: center; flex-shrink: 0; }
-            /* The drag grip leaves the flex flow and only appears on hover,
-               buying every header ~14px more room for its label. */
-            .st-th-grip { position: absolute; left: 3px; top: 10px; opacity: 0; transition: opacity .15s; }
-            .st-th:hover .st-th-grip { opacity: .45; }
-            .st-resize { position: absolute; top: 0; right: 0; width: 6px; height: 100%; cursor: col-resize; z-index: 5; }
-            .st-resize:hover { background: rgba(255,255,255,0.25); }
-          `}</style>
-
-          <table
-            style={{
-              /* separate (not collapse) — collapsed borders are dropped by
-                 sticky cells, which made the pinned column lose its edge and
-                 mispaint over its neighbour while scrolling. */
-              borderCollapse: "separate",
-              borderSpacing: 0,
-              background: "white",
-              fontSize: "0.8rem",
-              backgroundColor: "#F6F5F2",
-              tableLayout: "fixed",
-              width: totalWidth,
-              minWidth: "100%",
-            }}
-          >
-            <thead>
-              <tr>
-                {/* Application ID — first pinned column */}
-                <th
-                  className="st-th font-semibold uppercase tracking-wider text-xs sticky top-0 left-0 z-30 text-left"
-                  style={{
-                    backgroundColor: "#372C27",
-                    width: appIdWidth,
-                    padding: headerPadding,
-                    borderBottom: "1px solid #F2F0E6",
-                    borderRight: "1px solid #F2F0E6",
-                  }}
-                >
-                  <div className="st-th-row">
-                    <span className="st-th-label" title="Application ID">
-                      Application ID
-                    </span>
-                    <span className="st-th-tools">
-                      <SortTrigger columnKey="applicationId" />
-                      <FilterTrigger type="applicationId" active={localFilters.applicationId.length > 0} />
-                      <HeaderInfoTooltip text="The product or service request these scores belong to. Every supplier in the table is scored against this one request." />
-                    </span>
-                  </div>
-                  <ColumnResizer colKey={APPID_KEY} />
-                </th>
-
-                {/* Supplier — second pinned column */}
-                <th
-                  className="st-th font-semibold uppercase tracking-wider text-xs sticky top-0 z-30 text-left"
-                  style={{
-                    backgroundColor: "#372C27",
-                    left: appIdWidth,
-                    width: supplierWidth,
-                    padding: headerPadding,
-                    borderBottom: "1px solid #F2F0E6",
-                    boxShadow: "2px 0 0 #F2F0E6",
-                  }}
-                >
-                  <div className="st-th-row">
-                    <span className="st-th-label" title="Supplier">
-                      Supplier
-                    </span>
-                    <span className="st-th-tools">
-                      <SortTrigger columnKey="name" />
-                      <FilterTrigger type="name" active={localFilters.name.length > 0} />
-                      <HeaderInfoTooltip text="The supplier's trading name. A tick means their profile is verified; a warning triangle means key fields are still missing. Click the eye for the full profile." />
-                    </span>
-                  </div>
-                  <ColumnResizer colKey={SUPPLIER_KEY} />
-                </th>
-
-                {orderedColumns.map((key) => {
-                  const col = COLUMN_DEFS[key]
-                  const isDragging = draggedColumn === key
-                  const isDragOver = dragOverColumn === key && draggedColumn !== key
-                  const offset = stickyOffsets[key]
-
-                  return (
-                    <th
-                      key={key}
-                      draggable={!resizingColumn}
-                      onDragStart={(e) => handleColumnDragStart(e, key)}
-                      onDragOver={(e) => handleColumnDragOver(e, key)}
-                      onDrop={(e) => handleColumnDrop(e, key)}
-                      onDragEnd={handleColumnDragEnd}
-                      onMouseEnter={(e) => setDragHintRect(e.currentTarget.getBoundingClientRect())}
-                      onMouseLeave={() => setDragHintRect(null)}
-                      className={`st-th st-th-draggable font-semibold uppercase tracking-wider text-xs sticky top-0 select-none transition-opacity ${
-                        col.align === "center" ? "text-center" : "text-left"
-                      } ${isDragging ? "opacity-40" : ""}`}
-                      style={{
-                        width: widthOf(key),
-                        padding: headerPadding,
-                        backgroundColor: isDragOver ? "#5a423b" : "#372C27",
-                        zIndex: offset ? 25 : 20,
-                        borderBottom: "1px solid #F2F0E6",
-                        borderRight: "1px solid #F2F0E6",
-                        ...(offset
-                          ? {
-                              [offset.side]: `${offset.value}px`,
-                              boxShadow: offset.side === "left" ? "2px 0 0 #F2F0E6" : "-2px 0 0 #F2F0E6",
-                            }
-                          : {}),
-                      }}
-                    >
-                      <GripVertical size={11} className="st-th-grip" />
-                      <div className={`st-th-row ${col.align === "center" ? "justify-center" : ""}`}>
-                        <span className="st-th-label" title={col.label}>
-                          {col.label}
-                        </span>
-                        <span className="st-th-tools">
-                          {pinned[key] && <Pin size={10} className="opacity-60 mt-0.5" />}
-                          {col.sortable && <SortTrigger columnKey={key} />}
-                          {col.filterType && (
-                            <FilterTrigger type={col.filterType} active={getFilterActive(col.filterType)} />
-                          )}
-                          <HeaderInfoTooltip text={col.tooltip} />
-                        </span>
-                      </div>
-                      <ColumnResizer colKey={key} />
-                    </th>
-                  )
-                })}
-
-                {/* Action scrolls horizontally with the table — only top-0, so
-                    it still holds position on vertical scroll. */}
-                <th
-                  className="st-th text-center font-semibold uppercase tracking-wider text-xs sticky top-0 z-20"
-                  style={{
-                    backgroundColor: "#372C27",
-                    width: actionWidth,
-                    padding: headerPadding,
-                    borderBottom: "1px solid #F2F0E6",
-                  }}
-                >
-                  <div className="st-th-row justify-center">
-                    <span className="st-th-label">Action</span>
-                    <HeaderInfoTooltip text="Request a quote or open what you've already sent, bookmark the supplier to come back to, or open quick actions for notes and sharing." />
-                  </div>
-                  <ColumnResizer colKey={ACTION_KEY} />
-                </th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredSuppliers.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={orderedColumns.length + 3}
-                    style={{ ...tableCellStyle, textAlign: "center", padding: "3rem 1rem", borderRight: "none" }}
-                  >
-                    <div className="flex flex-col items-center gap-3">
-                      <div className="w-16 h-16 rounded-full bg-[#F2F0E6] flex items-center justify-center">
-                        <Package size={26} className="text-[#6B6B6B] opacity-50" />
-                      </div>
-                      <p className="text-sm font-semibold text-[#372C27] m-0">
-                        {suppliers.length === 0
-                          ? "No supplier matches yet"
-                          : weakerCount > 0 && activeFilterCount === 0 && !showSavedOnly && !activeStageFilter && !matchRangeLabel
-                            ? `No strong matches yet, ${weakerCount} weaker`
-                          : matchRangeLabel
-                            ? `No suppliers ${matchRangeLabel.toLowerCase()} for this request`
-                            : showSavedOnly
-                              ? "No saved suppliers"
-                              : activeStageFilter
-                                ? `No suppliers at ${activeStageFilter}`
-                                : "No suppliers match these filters"}
-                      </p>
-                      <p className="text-xs text-[#BCAE9C] m-0">
-                        {suppliers.length === 0
-                          ? "No supplier on BIG offers this yet. We will tell you when one joins, or broaden what you asked for."
-                          : weakerCount > 0 && activeFilterCount === 0 && !showSavedOnly && !activeStageFilter && !matchRangeLabel
-                            ? `No supplier scored ${MATCH_THRESHOLD}% or more. The weaker ones may still be worth a look.`
-                          : matchRangeLabel
-                            ? "Widen the score band, or clear it to see every supplier scored against this request."
-                            : showSavedOnly
-                              ? "Bookmark a row to keep it here."
-                              : activeStageFilter
-                                ? "Press that stage card again to clear the filter."
-                                : "Clear a filter to widen the results."}
-                      </p>
-                      {weakerCount > 0 && !showWeaker && (
-                        <button
-                          onClick={() => setShowWeaker(true)}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#372C27] text-white"
-                        >
-                          Show weaker matches
-                        </button>
-                      )}
-                      {matchRangeLabel && (
-                        <button
-                          onClick={clearMatchRange}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#6B6B6B] text-white"
-                        >
-                          Show all scores
-                        </button>
-                      )}
-                      {showSavedOnly && (
-                        <button
-                          onClick={() => setShowSavedOnly(false)}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#6B6B6B] text-white"
-                        >
-                          Show all suppliers
-                        </button>
-                      )}
-                      {activeFilterCount > 0 && suppliers.length > 0 && (
-                        <button
-                          onClick={clearAllFilters}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#6B6B6B] text-white"
-                        >
-                          Clear all filters
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                filteredSuppliers.map((s) => {
-                  const status = statusOf(s)
-                  const actions = getRowActions(status)
-                  const isSaved = !!savedMatches[s.id]
-                  const isTerminal = !!actions.terminal
-                  const rowBg = hoveredRow === s.id ? "#fdf8f4" : "#ffffff"
-                  const busy = busyId === s.id
-                  const incomplete = !s.verified && (s.productService === "-" || s.location === "-")
-
-                  return (
-                    <tr
-                      key={s.id}
-                      onMouseEnter={() => setHoveredRow(s.id)}
-                      onMouseLeave={() => setHoveredRow(null)}
-                      style={{ backgroundColor: rowBg, transition: "background-color .15s" }}
-                    >
-                      {/* Application ID — pinned left. Constant down the table,
-                          because every score belongs to the same request. */}
-                      <td
-                        className="sticky left-0 z-10"
-                        style={{ ...tableCellStyle, width: appIdWidth, backgroundColor: rowBg }}
-                      >
-                        {applicationMeta.refId !== "-" ? (
-                          <span
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold tracking-wide text-[#F6F5F2]"
-                            style={{ background: "linear-gradient(135deg,#372C27,#4a332a)", fontFamily: "monospace" }}
-                            title={`Full application id: ${applicationMeta.fullId}`}
-                          >
-                            <Hash size={10} /> {applicationMeta.refId}
-                          </span>
-                        ) : (
-                          <span style={{ color: "#BCAE9C", fontSize: "0.75rem" }}>-</span>
-                        )}
-                      </td>
-
-                      {/* Supplier — pinned left */}
-                      <td
-                        className="sticky z-10"
-                        style={{
-                          ...tableCellStyle,
-                          left: appIdWidth,
-                          width: supplierWidth,
-                          backgroundColor: rowBg,
-                          borderRight: "none",
-                          boxShadow: "2px 0 0 #F2F0E6",
-                        }}
-                      >
-                        <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-                          <SupplierMark name={s.name} logo={s.logo} />
-                          <div style={{ minWidth: 0, flex: 1 }}>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-medium text-[#1C1C1C] break-words text-sm">{s.name}</span>
-                          {s.verified && (
-                            <BadgeCheck size={13} className="text-[#388E3C] flex-shrink-0" title="Verified supplier" />
-                          )}
-                          {incomplete && (
-                            <AlertCircle
-                              size={13}
-                              className="text-[#F57C00] flex-shrink-0"
-                              title="This profile is missing key details"
-                            />
-                          )}
-                          <button
-                            onClick={() => openDetails(s)}
-                            className="text-[#BCAE9C] hover:text-[#6B6B6B] flex-shrink-0"
-                            aria-label={`View ${s.name}`}
-                            title="View supplier profile"
-                          >
-                            <Eye size={13} />
-                          </button>
-                        </div>
-                        {s.why && <div className="text-[11px] text-[#6B6B6B] leading-snug mt-0.5">{s.why}</div>}
-                        {s.unmet?.length > 0 && (
-                          <div className="text-[11px] leading-snug mt-0.5" style={{ color: "#B86E00" }} title="You prefer these, and this supplier has not shown them yet">
-                            Not shown yet: {s.unmet.map((u) => `${u} (preferred)`).join(", ")}
-                          </div>
-                        )}
-                          </div>
-                        </div>
-                      </td>
-
-                      {orderedColumns.map((key) => renderCell(key, s, rowBg))}
-
-                      {/* Action — scrolls with the table */}
-                      <td
-                        style={{
-                          ...tableCellStyle,
-                          width: actionWidth,
-                          borderRight: "none",
-                          backgroundColor: rowBg,
-                          textAlign: "center",
-                        }}
-                      >
-                        <div className="flex items-center justify-center gap-1.5">
-                          <button
-                            onClick={() => (actions.kind === "quote" ? handleRequestQuote(s) : openDetails(s))}
-                            disabled={busy}
-                            title={actions.primary}
-                            className={`inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex-shrink-0 disabled:opacity-60 ${
-                              isTerminal ? "bg-[#F2F0E6]/60 text-[#BCAE9C]" : "text-white hover:shadow-md hover:brightness-105"
-                            }`}
-                            style={{
-                              width: `${Math.max(104, actionWidth - 82)}px`,
-                              height: "34px",
-                              backgroundColor: isTerminal ? undefined : "#6B6B6B",
-                            }}
-                          >
-                            {!isTerminal && !busy && <ArrowRight size={13} className="flex-shrink-0" />}
-                            <span className="truncate">{busy ? "Working..." : actions.primary}</span>
-                          </button>
-
-                          <button
-                            onClick={() => toggleSaved(s)}
-                            title={isSaved ? "Remove from saved" : "Save match"}
-                            aria-label={isSaved ? "Remove from saved" : "Save match"}
-                            aria-pressed={isSaved}
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg transition-all hover:bg-[#F2F0E6] flex-shrink-0"
-                            style={{ color: isSaved ? "#9E6E3C" : "#BCAE9C" }}
-                          >
-                            <Bookmark size={14} fill={isSaved ? "#9E6E3C" : "none"} />
-                          </button>
-
-                          <button
-                            onClick={(e) => openPopupFromEvent("quickActions", s, e)}
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-all hover:bg-[#F2F0E6] flex-shrink-0"
-                            style={{ borderColor: "#7d5a5050", color: "#6B6B6B" }}
-                            title="More actions"
-                            aria-label="More actions"
-                          >
-                            <MoreVertical size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Drag-to-reorder hint */}
-      {dragHintRect && !draggedColumn && (
-        <PopupPortal>
-          <div
-            className="fixed z-[1200] bg-[#372C27] text-[#F6F5F2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal flex items-center gap-1.5"
-            style={{
-              top: dragHintRect.bottom + 8,
-              left: Math.min(Math.max(dragHintRect.left, 12), window.innerWidth - 210),
-              width: "200px",
-            }}
-          >
-            <GripVertical size={12} className="flex-shrink-0" /> Drag to reorder · edge to resize
-          </div>
-        </PopupPortal>
-      )}
-
-      {/* Column header filter popover */}
-      {headerFilterOpen && (
-        <PopupPortal>
-          <div className="fixed inset-0 z-[1090]" onClick={closeHeaderFilter} />
-          <div
-            className="fixed z-[1091] bg-white rounded-2xl shadow-2xl border border-[#F2F0E6] p-4"
-            style={{
-              top: headerFilterOpen.rect.bottom + 8,
-              left: Math.min(Math.max(headerFilterOpen.rect.left - 20, 12), window.innerWidth - 312),
-              width: "300px",
-              maxHeight: "70vh",
-              overflowY: "auto",
-            }}
-          >
-            {["match", "primaryMatch", "aiMatch"].includes(headerFilterOpen.type) &&
-              (() => {
-                const field =
-                  headerFilterOpen.type === "match"
-                    ? "matchRange"
-                    : headerFilterOpen.type === "primaryMatch"
-                      ? "primaryRange"
-                      : "aiRange"
-                const label =
-                  headerFilterOpen.type === "match"
-                    ? "Match %"
-                    : headerFilterOpen.type === "primaryMatch"
-                      ? "Structured Match %"
-                      : "AI Match %"
-                const range = localFilters[field]
-                return (
-                  <>
-                    <div className="flex items-center justify-between mb-3">
-                      <label className="text-xs font-semibold text-[#372C27]">
-                        {label}: {range[0]} - {range[1]}
-                      </label>
-                      {(range[0] > 0 || range[1] < 100) && (
-                        <button
-                          onClick={() => {
-                            setLocalFilters((p) => ({ ...p, [field]: [0, 100] }))
-                            if (field === "matchRange") stripMatchRangeParams()
-                          }}
-                          className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
-                        >
-                          Clear
-                        </button>
-                      )}
-                    </div>
-
-                    {/* The same bands the Applications page offers, so a range
-                        set here and one arrived at from there are the same
-                        thing. Match % only — the structured and AI bands mean
-                        something different. */}
-                    {field === "matchRange" && (
-                      <div className="flex flex-wrap gap-1.5 mb-3">
-                        {[
-                          { label: "All", value: [0, 100] },
-                          { label: "Above 75%", value: [75, 100] },
-                          { label: "Above 50%", value: [50, 100] },
-                          { label: "Below 50%", value: [0, 49] },
-                        ].map((preset) => {
-                          const isActive = range[0] === preset.value[0] && range[1] === preset.value[1]
-                          return (
-                            <button
-                              key={preset.label}
-                              onClick={() => {
-                                setLocalFilters((p) => ({ ...p, matchRange: preset.value }))
-                                stripMatchRangeParams()
-                              }}
-                              className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                                isActive ? "bg-[#6B6B6B] text-white" : "bg-[#F2F0E6] text-[#372C27] hover:bg-[#F2F0E6]"
-                              }`}
-                            >
-                              {preset.label}
-                            </button>
-                          )
-                        })}
-                      </div>
-                    )}
-
-                    <div className="flex items-center gap-3 mb-3">
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={range[0]}
-                        onChange={(e) =>
-                          setLocalFilters((p) => ({
-                            ...p,
-                            [field]: [Math.min(Number.parseInt(e.target.value) || 0, p[field][1]), p[field][1]],
-                          }))
-                        }
-                        className="w-16 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-sm text-center"
-                      />
-                      <span className="text-[#6B6B6B]">to</span>
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={range[1]}
-                        onChange={(e) =>
-                          setLocalFilters((p) => ({
-                            ...p,
-                            [field]: [p[field][0], Math.max(Number.parseInt(e.target.value) || 0, p[field][0])],
-                          }))
-                        }
-                        className="w-16 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-sm text-center"
-                      />
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={range[0]}
-                      onChange={(e) =>
-                        setLocalFilters((p) => ({ ...p, [field]: [Number.parseInt(e.target.value), p[field][1]] }))
-                      }
-                      className="w-full accent-[#6B6B6B]"
-                    />
-                    {headerFilterOpen.type === "aiMatch" && (
-                      <p className="text-[11px] text-[#BCAE9C] mt-2 mb-0">
-                        Suppliers the AI hasn't scored yet are excluded while this filter is set.
-                      </p>
-                    )}
-                  </>
-                )
-              })()}
-
-            {headerFilterOpen.type === "dateMatched" && (
-              <>
-                <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs font-semibold text-[#372C27]">Date matched</label>
-                  {(localFilters.matchedFrom || localFilters.matchedTo) && (
-                    <button
-                      onClick={() => setLocalFilters((p) => ({ ...p, matchedFrom: "", matchedTo: "" }))}
-                      className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="date"
-                    value={localFilters.matchedFrom}
-                    onChange={(e) => setLocalFilters((p) => ({ ...p, matchedFrom: e.target.value }))}
-                    className="flex-1 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
-                  />
-                  <span className="text-[#6B6B6B] text-xs">to</span>
-                  <input
-                    type="date"
-                    value={localFilters.matchedTo}
-                    onChange={(e) => setLocalFilters((p) => ({ ...p, matchedTo: e.target.value }))}
-                    className="flex-1 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
-                  />
-                </div>
-                <p className="text-[11px] text-[#BCAE9C] mt-2 mb-0">
-                  A supplier has no date until you view or contact them, so untouched matches are excluded here.
-                </p>
-              </>
-            )}
-
-            {/* Notes stays a text search — chips of whole notes would be
-                unusable, since every note is a different sentence. */}
-            {headerFilterOpen.type === "notes" && (
-              <>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-semibold text-[#372C27]">Notes</label>
-                  {localFilters.notes && (
-                    <button
-                      onClick={() => setLocalFilters((p) => ({ ...p, notes: "" }))}
-                      className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
-                <input
-                  autoFocus
-                  type="text"
-                  value={localFilters.notes}
-                  onChange={(e) => setLocalFilters((p) => ({ ...p, notes: e.target.value }))}
-                  placeholder="Search your notes..."
-                  className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#6B6B6B]/20"
-                />
-              </>
-            )}
-
-            {/* Every other filter is a chip list of the values actually in the
-                table, with a search box appearing only once the list is long
-                enough to need one. */}
-            {FILTER_OPTION_SETS.map(({ type, label, options }) => {
-              if (headerFilterOpen.type !== type) return null
-              const shown = options.filter((o) => o.toString().toLowerCase().includes(chipSearch.toLowerCase()))
-              return (
-                <div key={type}>
-                  <div className="flex items-center justify-between mb-2">
-                    <label className="text-xs font-semibold text-[#372C27]">{label}</label>
-                    {localFilters[type].length > 0 && (
-                      <button
-                        onClick={() => setLocalFilters((p) => ({ ...p, [type]: [] }))}
-                        className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
-                      >
-                        Clear
-                      </button>
-                    )}
-                  </div>
-
-                  {options.length > 8 && (
-                    <div className="relative mb-2">
-                      <Search
-                        size={12}
-                        className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#BCAE9C] pointer-events-none"
-                      />
-                      <input
-                        autoFocus
-                        value={chipSearch}
-                        onChange={(e) => setChipSearch(e.target.value)}
-                        placeholder={`Search ${label.toLowerCase()}...`}
-                        className="w-full pl-7 pr-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
-                      />
-                    </div>
-                  )}
-
-                  <div className="flex flex-wrap gap-1.5 max-h-[220px] overflow-y-auto">
-                    {shown.length === 0 && (
-                      <span className="text-xs text-[#BCAE9C]">
-                        {options.length === 0 ? "No data available" : "Nothing matches that search."}
-                      </span>
-                    )}
-                    {shown.map((value) => (
-                      <button
-                        key={value}
-                        onClick={() => toggleChip(type, value)}
-                        className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                          localFilters[type].includes(value)
-                            ? "bg-[#6B6B6B] text-white"
-                            : "bg-[#F2F0E6] text-[#372C27] hover:bg-[#F2F0E6]"
-                        }`}
-                      >
-                        {value}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </PopupPortal>
-      )}
+        }
+      />
 
       {/* ─── Quick Actions popup ───────────────────────────────────────── */}
       {activePopup?.type === "quickActions" && (
