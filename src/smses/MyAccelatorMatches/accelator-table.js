@@ -1,28 +1,14 @@
 "use client"
 
-import { useState, useEffect, useRef, useMemo, useCallback } from "react"
+import { useState, useEffect, useMemo, useCallback } from "react"
 import { createPortal } from "react-dom"
 import {
-  ChevronDown,
   X,
   Eye,
   EyeOff,
-  SlidersHorizontal,
-  GripVertical,
-  RotateCcw,
-  Settings,
-  Trash2,
-  Plus,
-  LayoutGrid,
   CheckCircle,
   MoreVertical,
-  Search,
-  ArrowUp,
-  ArrowDown,
-  ArrowUpDown,
   ArrowRight,
-  Pin,
-  PinOff,
   Bookmark,
   HelpCircle,
   Gauge,
@@ -30,8 +16,6 @@ import {
   Layers,
   StickyNote,
   Flag,
-  Rocket,
-  Info,
 } from "lucide-react"
 import { collection, getDocs, doc, setDoc, getDoc, serverTimestamp, query, where, limit } from "firebase/firestore"
 import { onAuthStateChanged } from "firebase/auth"
@@ -39,6 +23,7 @@ import { auth, db } from "../../firebaseConfig"
 import emailjs from "@emailjs/browser"
 import { API_KEYS } from "../../API"
 import CatalystDetailsModal from "./accelatorDetailsModal"
+import SmartTable from "../../components/smartTable/SmartTable"
 import {
   DEFAULT_STAGES,
   mapStatusToStageId,
@@ -215,19 +200,7 @@ const formatResponsivenessRange = (medianDays) => {
   return "Over 4 weeks"
 }
 
-const responsivenessBucket = (resp) => {
-  if (!resp || resp.belowThreshold || resp.medianBusinessDays == null) return "unknown"
-  if (resp.medianBusinessDays <= 3) return "fast"
-  if (resp.medianBusinessDays <= 10) return "moderate"
-  return "slow"
-}
 
-const RESPONSIVENESS_BUCKETS = [
-  { id: "fast", label: "Fast (≤3 days)" },
-  { id: "moderate", label: "Moderate (4–10 days)" },
-  { id: "slow", label: "Slow (over 10 days)" },
-  { id: "unknown", label: "Not enough data" },
-]
 
 /* ════════════════════════════════════════════════════════════════════════════
    Support Offered — short tags, per spec section D.
@@ -253,35 +226,8 @@ const toSupportTags = (...sources) => {
 /* ════════════════════════════════════════════════════════════════════════════
    Reference data
    ════════════════════════════════════════════════════════════════════════ */
-const geographicFocusOptions = [
-  { value: "global", label: "Global" },
-  { value: "regional_na", label: "Regional (NA)" },
-  { value: "regional_emea", label: "Regional (EMEA)" },
-  { value: "regional_apac", label: "Regional (APAC)" },
-  { value: "country_specific", label: "Country-specific" },
-  { value: "province_specific", label: "Province Specific" },
-]
 
-const fundingStageOptions = [
-  { value: "Startup", label: "Startup" },
-  { value: "Growth", label: "Growth" },
-  { value: "Scaling", label: "Scaling" },
-  { value: "Turnaround", label: "Turnaround" },
-  { value: "Mature", label: "Mature" },
-  { value: "any_stage", label: "Any Stage" },
-]
 
-const PROGRAMME_TYPE_OPTIONS = [
-  "Accelerator",
-  "Incubator",
-  "ESD Programme",
-  "Enterprise Development",
-  "Supplier Development",
-  "Grant Programme",
-  "Mentorship Programme",
-  "Training Programme",
-  "Other",
-]
 
 const formatLabel = (value) => {
   if (!value) return ""
@@ -308,55 +254,18 @@ const formatDateValue = (value) => {
   return d.toLocaleDateString("en-ZA", { year: "numeric", month: "short", day: "numeric" })
 }
 
-const toISODateOnly = (value) => {
-  if (!value) return ""
-  const d = value?.toDate ? value.toDate() : new Date(value)
-  if (Number.isNaN(d.getTime())) return ""
-  return d.toISOString().slice(0, 10)
-}
 
 const PopupPortal = ({ children }) => {
   if (typeof document === "undefined") return null
   return createPortal(children, document.body)
 }
 
-/* ─── Column header info tooltip ──────────────────────────────────────────
-   Same component the other match tables use, so every table explains its
-   columns identically. Portaled to <body> because the header cell is sticky
-   and would otherwise clip the bubble. */
-const HeaderInfoTooltip = ({ text }) => {
-  const [rect, setRect] = useState(null)
-  if (!text) return null
-  return (
-    <span
-      onMouseEnter={(e) => setRect(e.currentTarget.getBoundingClientRect())}
-      onMouseLeave={() => setRect(null)}
-      className="inline-flex"
-    >
-      <Info size={12} style={{ color: "#d9c7b8" }} className="opacity-80 hover:opacity-100" />
-      {rect && (
-        <PopupPortal>
-          <div
-            className="fixed z-[1200] bg-[#4a352f] text-[#faf7f2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal"
-            style={{
-              top: rect.bottom + 8,
-              left: Math.min(Math.max(rect.left - 90, 12), window.innerWidth - 232),
-              width: "220px",
-            }}
-          >
-            {text}
-          </div>
-        </PopupPortal>
-      )}
-    </span>
-  )
-}
 
 const TruncatedText = ({ text, maxLength = 50 }) => {
   const [isExpanded, setIsExpanded] = useState(false)
 
   if (!text || text === "-" || text === "Not specified" || text === "Various") {
-    return <span className="text-[#a89482]">{text || "-"}</span>
+    return <span className="text-[#6B6B6B]">{text || "-"}</span>
   }
 
   const value = text.toString()
@@ -372,7 +281,7 @@ const TruncatedText = ({ text, maxLength = 50 }) => {
             e.stopPropagation()
             setIsExpanded(!isExpanded)
           }}
-          className="ml-1 text-[10px] text-[#a67c52] underline hover:text-[#4a352f]"
+          className="ml-1 text-[10px] text-[#9E6E3C] underline hover:text-[#372C27]"
         >
           {isExpanded ? "Less" : "More"}
         </button>
@@ -423,153 +332,6 @@ const COLUMN_DEFS = {
   nextStage: { label: "Next Stage", width: 140, filterType: "nextStage", visible: false, priority: 4, sortable: false, tooltip: "The stage this application moves to next. Derived live from the current status, so it updates as the catalyst advances you." },
 }
 
-const DEFAULT_COLUMN_ORDER = Object.keys(COLUMN_DEFS)
-const DEFAULT_COLUMN_VISIBILITY = Object.fromEntries(
-  DEFAULT_COLUMN_ORDER.map((k) => [k, COLUMN_DEFS[k].visible !== false]),
-)
-const DEFAULT_COLUMN_WIDTHS = Object.fromEntries(DEFAULT_COLUMN_ORDER.map((k) => [k, COLUMN_DEFS[k].width]))
-const DEFAULT_PINNED = Object.fromEntries(DEFAULT_COLUMN_ORDER.map((k) => [k, null]))
-const DEFAULT_DENSITY = "comfortable"
-
-/* Programme and Action can't be hidden or reordered, so they aren't in
-   COLUMN_DEFS — but they resize like everything else, and their widths live
-   under these reserved keys inside the same columnWidths map. */
-const CATALYST_KEY = "__catalyst__"
-const ACTION_KEY = "__action__"
-const FIXED_WIDTHS = { [CATALYST_KEY]: 224, [ACTION_KEY]: 208 }
-const MIN_COLUMN_WIDTH = 84
-
-/* ─── Saved views + filter persistence ──────────────────────────────────── */
-const BUILTIN_VIEW_ID = "__default__"
-// v4: the two fixed columns now store their widths in this map too, so a v3
-// view would leave them undefined.
-const VIEWS_STORAGE_KEY = "catalyst-matches-views-v4"
-const FILTERS_STORAGE_KEY = "catalyst-matches-filters-v1"
-
-const EMPTY_FILTERS = {
-  name: "",
-  matchRange: [0, 100],
-  programmeType: [],
-  supportOffered: [],
-  durationText: "",
-  deadlineFrom: "",
-  deadlineTo: "",
-  responsiveness: [],
-  status: [],
-  programmeSponsor: "",
-  sectorFocus: [],
-  location: "",
-  geographicFocus: [],
-  deliveryFormat: [],
-  cohortSize: "",
-  programmeCost: "",
-  eligibility: "",
-  fundingAvailable: "",
-  fundingStage: [],
-  fundingType: [],
-  servicesOffered: "",
-  reportingRequirements: "",
-  nextStage: [],
-}
-
-const sanitizeColumnOrder = (order) => {
-  if (!Array.isArray(order)) return [...DEFAULT_COLUMN_ORDER]
-  const known = new Set(DEFAULT_COLUMN_ORDER)
-  const deduped = order.filter((key) => known.has(key))
-  const missing = DEFAULT_COLUMN_ORDER.filter((key) => !deduped.includes(key))
-  return [...deduped, ...missing]
-}
-
-const createDefaultViewLayout = () => ({
-  columnVisibility: { ...DEFAULT_COLUMN_VISIBILITY },
-  columnOrder: [...DEFAULT_COLUMN_ORDER],
-  columnWidths: { ...DEFAULT_COLUMN_WIDTHS, ...FIXED_WIDTHS },
-  pinned: { ...DEFAULT_PINNED },
-  density: DEFAULT_DENSITY,
-})
-
-const createBuiltinDefaultView = () => ({
-  id: BUILTIN_VIEW_ID,
-  name: "Default",
-  description: "",
-  builtin: true,
-  ...createDefaultViewLayout(),
-})
-
-const sanitizeView = (view, fallbackId) => ({
-  id: view?.id || fallbackId,
-  name: (view?.name || "Untitled view").toString(),
-  description: (view?.description || "").toString(),
-  builtin: !!view?.builtin,
-  columnVisibility: { ...DEFAULT_COLUMN_VISIBILITY, ...(view?.columnVisibility || {}) },
-  columnOrder: sanitizeColumnOrder(view?.columnOrder),
-  columnWidths: { ...DEFAULT_COLUMN_WIDTHS, ...FIXED_WIDTHS, ...(view?.columnWidths || {}) },
-  pinned: { ...DEFAULT_PINNED, ...(view?.pinned || {}) },
-  density: view?.density || DEFAULT_DENSITY,
-})
-
-const loadViewsState = () => {
-  const freshDefault = () => ({
-    activeViewId: BUILTIN_VIEW_ID,
-    views: { [BUILTIN_VIEW_ID]: createBuiltinDefaultView() },
-  })
-  if (typeof window === "undefined") return freshDefault()
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(VIEWS_STORAGE_KEY) || "null")
-    const rawViews = saved?.views && typeof saved.views === "object" ? saved.views : {}
-    const views = {}
-    Object.entries(rawViews).forEach(([id, v]) => {
-      views[id] = sanitizeView(v, id)
-    })
-    views[BUILTIN_VIEW_ID] = views[BUILTIN_VIEW_ID]
-      ? { ...views[BUILTIN_VIEW_ID], id: BUILTIN_VIEW_ID, name: "Default", builtin: true }
-      : createBuiltinDefaultView()
-    const activeViewId = saved?.activeViewId && views[saved.activeViewId] ? saved.activeViewId : BUILTIN_VIEW_ID
-    return { activeViewId, views }
-  } catch {
-    return freshDefault()
-  }
-}
-
-const persistViewsState = (state) => {
-  if (typeof window === "undefined") return
-  try {
-    window.localStorage.setItem(VIEWS_STORAGE_KEY, JSON.stringify(state))
-  } catch {
-    // Storage can fail (private browsing, quota) — the table still works this session.
-  }
-}
-
-const loadFilterState = () => {
-  if (typeof window === "undefined") return { filters: { ...EMPTY_FILTERS }, sort: null }
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(FILTERS_STORAGE_KEY) || "null")
-    return {
-      filters: { ...EMPTY_FILTERS, ...(saved?.filters || {}) },
-      sort: saved?.sort?.key ? saved.sort : null,
-    }
-  } catch {
-    return { filters: { ...EMPTY_FILTERS }, sort: null }
-  }
-}
-
-const persistFilterState = (filters, sort) => {
-  if (typeof window === "undefined") return
-  try {
-    window.localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify({ filters, sort }))
-  } catch {
-    // Non-fatal.
-  }
-}
-
-const generateViewId = () => {
-  try {
-    return `view_${crypto.randomUUID()}`
-  } catch {
-    return `view_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
-  }
-}
-
 /* Row-emptiness rule, now checked against the Section D default columns
    rather than the old column set. */
 const hasTooManyMissingFields = (accelerator) => {
@@ -612,48 +374,17 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
 
   const [savedMatches, setSavedMatches] = useState({})
   const [hiddenMatches, setHiddenMatches] = useState({})
-  const [hoveredRowKey, setHoveredRowKey] = useState(null)
+  const [showSavedOnly, setShowSavedOnly] = useState(false)
 
   /* Popups — anchored popovers portaled to <body>, same pattern as the other
      match tables. { type, row, position:{x,y}, rect } */
   const [activePopup, setActivePopup] = useState(null)
 
-  const initialFilterState = useMemo(() => loadFilterState(), [])
-  const [localFilters, setLocalFilters] = useState(initialFilterState.filters)
-  const [sortConfig, setSortConfig] = useState(initialFilterState.sort)
-
-  const [viewsState, setViewsState] = useState(() => loadViewsState())
-  const initialActiveView = viewsState.views[viewsState.activeViewId] || viewsState.views[BUILTIN_VIEW_ID]
-  const [columnVisibility, setColumnVisibility] = useState(() => initialActiveView.columnVisibility)
-  const [columnOrder, setColumnOrder] = useState(() => initialActiveView.columnOrder)
-  const [columnWidths, setColumnWidths] = useState(() => initialActiveView.columnWidths)
-  const [pinned, setPinned] = useState(() => initialActiveView.pinned)
-  const [density, setDensity] = useState(() => initialActiveView.density)
-
-  const [showCustomizeMenu, setShowCustomizeMenu] = useState(false)
-  const [customizeMenuRect, setCustomizeMenuRect] = useState(null)
-  const [showNewViewForm, setShowNewViewForm] = useState(false)
-  const [newViewName, setNewViewName] = useState("")
-  const [newViewDescription, setNewViewDescription] = useState("")
-  const [editingViewMeta, setEditingViewMeta] = useState(null)
-  const [columnSearch, setColumnSearch] = useState("")
-
-  const [draggedColumn, setDraggedColumn] = useState(null)
-  const [dragOverColumn, setDragOverColumn] = useState(null)
-  const [dragHintRect, setDragHintRect] = useState(null)
-  const resizingRef = useRef(null)
-  const [resizingColumn, setResizingColumn] = useState(null)
-
-  const [headerFilterOpen, setHeaderFilterOpen] = useState(null)
-
+  /* Sorting, column filters, views and layout live in the BIG Smart Table (Platform QA brief v2, 5). */
   const [isCompanyMember, setIsCompanyMember] = useState(false)
   const [effectiveUserId, setEffectiveUserId] = useState(null)
   const [authResolved, setAuthResolved] = useState(false)
   const [userRole, setUserRole] = useState(null)
-
-  const [viewportWidth, setViewportWidth] = useState(typeof window === "undefined" ? 1440 : window.innerWidth)
-
-  const activeView = viewsState.views[viewsState.activeViewId] || viewsState.views[BUILTIN_VIEW_ID]
 
   const notify = useCallback((type, message, ms = 3000) => {
     setNotification({ type, message })
@@ -663,12 +394,6 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
   useEffect(() => {
     setMounted(true)
     return () => setMounted(false)
-  }, [])
-
-  useEffect(() => {
-    const onResize = () => setViewportWidth(window.innerWidth)
-    window.addEventListener("resize", onResize)
-    return () => window.removeEventListener("resize", onResize)
   }, [])
 
   /* ─── Auth + company membership. Wrapped in onAuthStateChanged so a cold
@@ -1110,270 +835,6 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
     fetchAccelerators()
   }, [authResolved, effectiveUserId, filters, fetchAccelerators])
 
-  /* ─── View + filter persistence ───────────────────────────────────────── */
-  useEffect(() => {
-    setViewsState((prev) => {
-      const current = prev.views[prev.activeViewId]
-      if (!current) return prev
-      const updated = { ...current, columnVisibility, columnOrder, columnWidths, pinned, density }
-      const next = { ...prev, views: { ...prev.views, [prev.activeViewId]: updated } }
-      persistViewsState(next)
-      return next
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [columnVisibility, columnOrder, columnWidths, pinned, density])
-
-  useEffect(() => {
-    persistFilterState(localFilters, sortConfig)
-  }, [localFilters, sortConfig])
-
-  const switchToView = (viewId) => {
-    const target = viewsState.views[viewId]
-    if (!target) return
-    setViewsState((prev) => {
-      const next = { ...prev, activeViewId: viewId }
-      persistViewsState(next)
-      return next
-    })
-    setColumnVisibility(target.columnVisibility)
-    setColumnOrder(target.columnOrder)
-    setColumnWidths(target.columnWidths)
-    setPinned(target.pinned)
-    setDensity(target.density)
-  }
-
-  const createNewView = () => {
-    const trimmedName = newViewName.trim()
-    if (!trimmedName) return
-    const id = generateViewId()
-    const newView = {
-      id,
-      name: trimmedName,
-      description: newViewDescription.trim(),
-      builtin: false,
-      columnVisibility: { ...columnVisibility },
-      columnOrder: [...columnOrder],
-      columnWidths: { ...columnWidths },
-      pinned: { ...pinned },
-      density,
-    }
-    setViewsState((prev) => {
-      const next = { activeViewId: id, views: { ...prev.views, [id]: newView } }
-      persistViewsState(next)
-      return next
-    })
-    setNewViewName("")
-    setNewViewDescription("")
-    setShowNewViewForm(false)
-    notify("success", `View "${trimmedName}" created`)
-  }
-
-  const startEditingViewMeta = (view) =>
-    setEditingViewMeta({ id: view.id, name: view.name, description: view.description, builtin: !!view.builtin })
-
-  const saveViewMeta = () => {
-    if (!editingViewMeta) return
-    const trimmedName = editingViewMeta.name.trim()
-    if (!trimmedName && !editingViewMeta.builtin) return
-    setViewsState((prev) => {
-      const existing = prev.views[editingViewMeta.id]
-      if (!existing) return prev
-      const updated = {
-        ...existing,
-        name: existing.builtin ? existing.name : trimmedName,
-        description: editingViewMeta.description.trim(),
-      }
-      const next = { ...prev, views: { ...prev.views, [editingViewMeta.id]: updated } }
-      persistViewsState(next)
-      return next
-    })
-    setEditingViewMeta(null)
-  }
-
-  const removeView = (viewId) => {
-    if (viewId === BUILTIN_VIEW_ID) return
-    const wasActive = viewsState.activeViewId === viewId
-    setViewsState((prev) => {
-      const { [viewId]: _removed, ...restViews } = prev.views
-      const nextActiveId = prev.activeViewId === viewId ? BUILTIN_VIEW_ID : prev.activeViewId
-      const next = { activeViewId: nextActiveId, views: restViews }
-      persistViewsState(next)
-      return next
-    })
-    if (wasActive) {
-      const def = viewsState.views[BUILTIN_VIEW_ID]
-      setColumnVisibility(def.columnVisibility)
-      setColumnOrder(def.columnOrder)
-      setColumnWidths(def.columnWidths)
-      setPinned(def.pinned)
-      setDensity(def.density)
-    }
-    notify("success", "View deleted")
-  }
-
-  const resetActiveViewToDefault = () => {
-    const layout = createDefaultViewLayout()
-    setColumnVisibility(layout.columnVisibility)
-    setColumnOrder(layout.columnOrder)
-    setColumnWidths(layout.columnWidths)
-    setPinned(layout.pinned)
-    setDensity(layout.density)
-    notify("success", `"${activeView.name}" reset to factory defaults`)
-  }
-
-  const toggleColumn = (key) => setColumnVisibility((prev) => ({ ...prev, [key]: !prev[key] }))
-  const cyclePin = (key) =>
-    setPinned((prev) => ({
-      ...prev,
-      [key]: prev[key] === "left" ? "right" : prev[key] === "right" ? null : "left",
-    }))
-
-  /* ─── Drag / resize ───────────────────────────────────────────────────── */
-  const handleColumnDragStart = (e, key) => {
-    setDraggedColumn(key)
-    setDragHintRect(null)
-    try {
-      e.dataTransfer.effectAllowed = "move"
-      e.dataTransfer.setData("text/plain", key)
-    } catch {}
-  }
-  const handleColumnDragOver = (e, key) => {
-    e.preventDefault()
-    e.dataTransfer.dropEffect = "move"
-    if (key !== dragOverColumn) setDragOverColumn(key)
-  }
-  const handleColumnDrop = (e, key) => {
-    e.preventDefault()
-    if (!draggedColumn || draggedColumn === key) {
-      setDraggedColumn(null)
-      setDragOverColumn(null)
-      return
-    }
-    setColumnOrder((prev) => {
-      const next = [...prev]
-      const fromIdx = next.indexOf(draggedColumn)
-      const toIdx = next.indexOf(key)
-      if (fromIdx === -1 || toIdx === -1) return prev
-      next.splice(fromIdx, 1)
-      next.splice(toIdx, 0, draggedColumn)
-      return next
-    })
-    setDraggedColumn(null)
-    setDragOverColumn(null)
-  }
-  const handleColumnDragEnd = () => {
-    setDraggedColumn(null)
-    setDragOverColumn(null)
-  }
-
-  /* ─── Widths + resize ───────────────────────────────────────────────────
-     widthOf is declared here, above startResize, because startResize calls it —
-     a const referenced before its initializer throws at render. It covers the
-     reorderable columns *and* the two fixed ones, so every column in the table
-     can be dragged wider. */
-  const widthOf = useCallback(
-    (key) => columnWidths[key] ?? COLUMN_DEFS[key]?.width ?? FIXED_WIDTHS[key] ?? 140,
-    [columnWidths],
-  )
-
-  const startResize = (e, key) => {
-    e.preventDefault()
-    e.stopPropagation()
-    const startX = e.clientX
-    const startWidth = widthOf(key)
-    resizingRef.current = key
-    setResizingColumn(key)
-
-    const onMove = (ev) => {
-      const next = Math.max(MIN_COLUMN_WIDTH, startWidth + (ev.clientX - startX))
-      setColumnWidths((prev) => ({ ...prev, [key]: next }))
-    }
-    const onUp = () => {
-      resizingRef.current = null
-      setResizingColumn(null)
-      document.body.style.cursor = ""
-      document.body.style.userSelect = ""
-      window.removeEventListener("mousemove", onMove)
-      window.removeEventListener("mouseup", onUp)
-    }
-
-    document.body.style.cursor = "col-resize"
-    document.body.style.userSelect = "none"
-    window.addEventListener("mousemove", onMove)
-    window.addEventListener("mouseup", onUp)
-  }
-
-  // Double-click a divider to put that column back to its default width.
-  const resetColumnWidth = (key) =>
-    setColumnWidths((prev) => ({
-      ...prev,
-      [key]: COLUMN_DEFS[key]?.width ?? FIXED_WIDTHS[key] ?? 140,
-    }))
-
-  const ColumnResizer = ({ colKey }) => (
-    <div
-      className="kt-resize"
-      onMouseDown={(e) => startResize(e, colKey)}
-      onDoubleClick={(e) => {
-        e.stopPropagation()
-        resetColumnWidth(colKey)
-      }}
-      onClick={(e) => e.stopPropagation()}
-      onDragStart={(e) => {
-        e.preventDefault()
-        e.stopPropagation()
-      }}
-      title="Drag to resize · double-click to reset"
-      style={{ background: resizingColumn === colKey ? "rgba(255,255,255,0.35)" : undefined }}
-    />
-  )
-
-  /* ─── Header filter + sort ────────────────────────────────────────────── */
-  const openHeaderFilter = (type, event) => {
-    event.stopPropagation()
-    const rect = event.currentTarget.getBoundingClientRect()
-    setHeaderFilterOpen((prev) => (prev?.type === type ? null : { type, rect }))
-  }
-  const closeHeaderFilter = () => setHeaderFilterOpen(null)
-
-  const toggleSort = (key, event) => {
-    event.stopPropagation()
-    setSortConfig((prev) => {
-      if (!prev || prev.key !== key) return { key, dir: "asc" }
-      if (prev.dir === "asc") return { key, dir: "desc" }
-      return null
-    })
-  }
-
-  const FilterTrigger = ({ type, active }) => (
-    <button
-      type="button"
-      onClick={(e) => openHeaderFilter(type, e)}
-      className={`flex-shrink-0 w-5 h-5 flex items-center justify-center rounded transition-colors ${
-        active ? "text-[#e6d7c3]" : "text-[#c8b6a6] hover:text-white"
-      }`}
-      title="Filter this column"
-    >
-      <SlidersHorizontal size={11} />
-    </button>
-  )
-
-  const SortTrigger = ({ columnKey }) => {
-    const isActive = sortConfig?.key === columnKey
-    return (
-      <button
-        type="button"
-        onClick={(e) => toggleSort(columnKey, e)}
-        className={`flex-shrink-0 w-5 h-5 flex items-center justify-center rounded transition-colors ${
-          isActive ? "text-[#e6d7c3]" : "text-[#c8b6a6] hover:text-white"
-        }`}
-        title={isActive ? (sortConfig.dir === "asc" ? "Sort descending" : "Clear sort") : "Sort ascending"}
-      >
-        {isActive ? sortConfig.dir === "asc" ? <ArrowUp size={11} /> : <ArrowDown size={11} /> : <ArrowUpDown size={11} />}
-      </button>
-    )
-  }
-
   /* ─── Popups ──────────────────────────────────────────────────────────── */
   const openPopup = (type, row, rect) => {
     let popupWidth
@@ -1654,310 +1115,59 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
     }
   }
 
-  /* ─── Derived filter options ──────────────────────────────────────────── */
-  const uniqueOf = useCallback(
-    (accessor) => [...new Set(accelerators.map(accessor).filter((v) => v && v !== "-"))].sort(),
-    [accelerators],
-  )
-
-  const uniqueProgrammeTypes = useMemo(() => {
-    const fromData = uniqueOf((a) => formatLabel(a.programmeType))
-    return [...new Set([...PROGRAMME_TYPE_OPTIONS, ...fromData])]
-  }, [uniqueOf])
-  const uniqueSectors = useMemo(() => uniqueOf((a) => formatLabel(a.sectorFocus)), [uniqueOf])
-  const uniqueFundingStages = useMemo(() => {
-    const fromData = uniqueOf((a) => formatLabel(a.fundingStage))
-    return [...new Set([...fundingStageOptions.map((o) => o.label), ...fromData])]
-  }, [uniqueOf])
-  const uniqueFundingTypes = useMemo(() => uniqueOf((a) => formatLabel(a.fundingType)), [uniqueOf])
-  const uniqueDeliveryFormats = useMemo(() => uniqueOf((a) => formatLabel(a.deliveryFormat)), [uniqueOf])
-
-  const statusOptions = useMemo(() => {
-    const canonical = DEFAULT_STAGES.map((s) => s.name)
-    const dynamic = accelerators.map((a) => a.status).filter(Boolean)
-    return [...new Set([...canonical, ...dynamic])]
-  }, [accelerators])
-
   /* ─── Filtering + sorting ─────────────────────────────────────────────── */
-  const filteredAccelerators = useMemo(() => {
-    const matchesAny = (selected, value) =>
-      selected.length === 0 || selected.some((v) => (value || "").toLowerCase().includes(v.toLowerCase()))
-    const includesText = (needle, value) =>
-      !needle.trim() || (value || "").toString().toLowerCase().includes(needle.toLowerCase().trim())
-
-    const rows = accelerators.filter((a) => {
-      if (hiddenMatches[a.id]) return false
-      if (hasTooManyMissingFields(a)) return false
-
-      if (stageFilter) {
-        if (stageFilter === "matched") {
-          if (a.applied) return false
-        } else {
-          if (!a.applied) return false
-          const resolved = mapStatusToStageId(normalizeStatus(a.status), DEFAULT_STAGES)
-          if (resolved !== stageFilter) return false
+  const filteredAccelerators = useMemo(
+    () =>
+      accelerators.filter((a) => {
+        if (hiddenMatches[a.id]) return false
+        if (hasTooManyMissingFields(a)) return false
+        if (showSavedOnly && !savedMatches[a.id]) return false
+        if (stageFilter) {
+          if (stageFilter === "matched") {
+            if (a.applied) return false
+          } else {
+            if (!a.applied) return false
+            const resolved = mapStatusToStageId(normalizeStatus(a.status), DEFAULT_STAGES)
+            if (resolved !== stageFilter) return false
+          }
         }
-      }
-
-      if (filters?.search && !a.displayName.toLowerCase().includes(filters.search.toLowerCase())) return false
-
-      if (!includesText(localFilters.name, a.displayName)) return false
-      if (a.matchPercentage < localFilters.matchRange[0] || a.matchPercentage > localFilters.matchRange[1]) return false
-
-      if (!matchesAny(localFilters.programmeType, formatLabel(a.programmeType))) return false
-
-      if (localFilters.supportOffered.length > 0) {
-        if (!localFilters.supportOffered.some((tag) => a.supportTags.includes(tag))) return false
-      }
-
-      if (!includesText(localFilters.durationText, a.durationText)) return false
-
-      const deadlineISO = toISODateOnly(a.deadline)
-      if (localFilters.deadlineFrom && (!deadlineISO || deadlineISO < localFilters.deadlineFrom)) return false
-      if (localFilters.deadlineTo && (!deadlineISO || deadlineISO > localFilters.deadlineTo)) return false
-
-      if (localFilters.responsiveness.length > 0) {
-        if (!localFilters.responsiveness.includes(responsivenessBucket(a.responsiveness))) return false
-      }
-
-      if (localFilters.status.length > 0) {
-        const value = a.applied ? a.status : "Matched"
-        if (!localFilters.status.some((v) => (value || "").toLowerCase().includes(v.toLowerCase()))) return false
-      }
-
-      if (!includesText(localFilters.programmeSponsor, a.programmeSponsor)) return false
-      if (!matchesAny(localFilters.sectorFocus, formatLabel(a.sectorFocus))) return false
-      if (!includesText(localFilters.location, a.location)) return false
-      if (!matchesAny(localFilters.geographicFocus, formatLabel(a.geographicFocus))) return false
-      if (!matchesAny(localFilters.deliveryFormat, formatLabel(a.deliveryFormat))) return false
-      if (!includesText(localFilters.cohortSize, a.cohortSize)) return false
-      if (!includesText(localFilters.programmeCost, a.programmeCost)) return false
-      if (!includesText(localFilters.eligibility, a.eligibility)) return false
-      if (!includesText(localFilters.fundingAvailable, a.fundingAvailable)) return false
-      if (!matchesAny(localFilters.fundingStage, formatLabel(a.fundingStage))) return false
-      if (!matchesAny(localFilters.fundingType, formatLabel(a.fundingType))) return false
-      if (!includesText(localFilters.servicesOffered, formatLabel(a.servicesOffered))) return false
-      if (!includesText(localFilters.reportingRequirements, a.reportingRequirements)) return false
-
-      if (localFilters.nextStage.length > 0) {
-        const next = a.applied ? getNextStageName(a.status) : "Applied"
-        if (!localFilters.nextStage.some((v) => (next || "").toLowerCase().includes(v.toLowerCase()))) return false
-      }
-
-      return true
-    })
-
-    if (sortConfig?.key) {
-      const accessors = {
-        name: (r) => r.programmeName || r.name,
-        match: (r) => r.matchPercentage || 0,
-        programmeType: (r) => r.programmeType,
-        duration: (r) => r.durationText,
-        deadline: (r) => new Date(r.deadline).getTime() || 0,
-        responsiveness: (r) => r.responsiveness?.medianBusinessDays ?? 9999,
-        status: (r) => (r.applied ? r.status : "Matched"),
-        programmeSponsor: (r) => r.programmeSponsor,
-        sectorFocus: (r) => r.sectorFocus,
-        location: (r) => r.location,
-        geographicFocus: (r) => r.geographicFocus,
-        deliveryFormat: (r) => r.deliveryFormat,
-        cohortSize: (r) => r.cohortSize,
-        programmeCost: (r) => r.programmeCost,
-        fundingAvailable: (r) => r.fundingAvailable,
-        fundingStage: (r) => r.fundingStage,
-        fundingType: (r) => r.fundingType,
-        dateMatched: (r) => new Date(r.dateMatched?.toDate?.() || r.dateMatched || 0).getTime() || 0,
-      }
-      const accessor = accessors[sortConfig.key]
-      if (accessor) {
-        rows.sort((a, b) => {
-          const av = accessor(a)
-          const bv = accessor(b)
-          if (typeof av === "number" && typeof bv === "number") return sortConfig.dir === "asc" ? av - bv : bv - av
-          const cmp = (av || "").toString().localeCompare((bv || "").toString())
-          return sortConfig.dir === "asc" ? cmp : -cmp
-        })
-      }
-    }
-
-    return rows
-  }, [accelerators, localFilters, sortConfig, stageFilter, filters, hiddenMatches])
+        if (filters?.search && !a.displayName.toLowerCase().includes(filters.search.toLowerCase())) return false
+        return true
+      }),
+    [accelerators, stageFilter, filters, hiddenMatches, showSavedOnly, savedMatches],
+  )
+  const savedCount = Object.values(savedMatches).filter(Boolean).length
 
   useEffect(() => {
     if (onMatchesCountChange) onMatchesCountChange(filteredAccelerators.length)
   }, [filteredAccelerators, onMatchesCountChange])
 
-  /* ─── Filter chrome ───────────────────────────────────────────────────── */
-  const activeFilterCount =
-    (localFilters.name.trim() ? 1 : 0) +
-    (localFilters.matchRange[0] > 0 || localFilters.matchRange[1] < 100 ? 1 : 0) +
-    localFilters.programmeType.length +
-    localFilters.supportOffered.length +
-    (localFilters.durationText.trim() ? 1 : 0) +
-    (localFilters.deadlineFrom || localFilters.deadlineTo ? 1 : 0) +
-    localFilters.responsiveness.length +
-    localFilters.status.length +
-    (localFilters.programmeSponsor.trim() ? 1 : 0) +
-    localFilters.sectorFocus.length +
-    (localFilters.location.trim() ? 1 : 0) +
-    localFilters.geographicFocus.length +
-    localFilters.deliveryFormat.length +
-    (localFilters.cohortSize.trim() ? 1 : 0) +
-    (localFilters.programmeCost.trim() ? 1 : 0) +
-    (localFilters.eligibility.trim() ? 1 : 0) +
-    (localFilters.fundingAvailable.trim() ? 1 : 0) +
-    localFilters.fundingStage.length +
-    localFilters.fundingType.length +
-    (localFilters.servicesOffered.trim() ? 1 : 0) +
-    (localFilters.reportingRequirements.trim() ? 1 : 0) +
-    localFilters.nextStage.length
-
-  const clearAllFilters = () => {
-    setLocalFilters({ ...EMPTY_FILTERS })
-    setSortConfig(null)
-  }
-
-  const getFilterActive = (filterType) => {
-    switch (filterType) {
-      case "match":
-        return localFilters.matchRange[0] > 0 || localFilters.matchRange[1] < 100
-      case "programmeType":
-        return localFilters.programmeType.length > 0
-      case "supportOffered":
-        return localFilters.supportOffered.length > 0
-      case "duration":
-        return !!localFilters.durationText.trim()
-      case "deadline":
-        return !!localFilters.deadlineFrom || !!localFilters.deadlineTo
-      case "responsiveness":
-        return localFilters.responsiveness.length > 0
-      case "status":
-        return localFilters.status.length > 0
-      case "nextStage":
-        return localFilters.nextStage.length > 0
-      case "sectorFocus":
-        return localFilters.sectorFocus.length > 0
-      case "geographicFocus":
-        return localFilters.geographicFocus.length > 0
-      case "deliveryFormat":
-        return localFilters.deliveryFormat.length > 0
-      case "fundingStage":
-        return localFilters.fundingStage.length > 0
-      case "fundingType":
-        return localFilters.fundingType.length > 0
-      case "programmeSponsor":
-        return !!localFilters.programmeSponsor.trim()
-      case "location":
-        return !!localFilters.location.trim()
-      case "cohortSize":
-        return !!localFilters.cohortSize.trim()
-      case "programmeCost":
-        return !!localFilters.programmeCost.trim()
-      case "eligibility":
-        return !!localFilters.eligibility.trim()
-      case "fundingAvailable":
-        return !!localFilters.fundingAvailable.trim()
-      case "servicesOffered":
-        return !!localFilters.servicesOffered.trim()
-      case "reportingRequirements":
-        return !!localFilters.reportingRequirements.trim()
-      default:
-        return false
-    }
-  }
-
-  const toggleChip = (field, value) =>
-    setLocalFilters((p) => ({
-      ...p,
-      [field]: p[field].includes(value) ? p[field].filter((x) => x !== value) : [...p[field], value],
-    }))
-
-  /* ─── Layout ──────────────────────────────────────────────────────────── */
-  const maxPriority = viewportWidth < 640 ? 1 : viewportWidth < 1024 ? 3 : 99
-
-  const visibleColumnKeys = useMemo(
-    () => columnOrder.filter((key) => columnVisibility[key] && COLUMN_DEFS[key].priority <= maxPriority),
-    [columnOrder, columnVisibility, maxPriority],
-  )
-
-  const collapsedByViewport = useMemo(
-    () => columnOrder.filter((key) => columnVisibility[key] && COLUMN_DEFS[key].priority > maxPriority).length,
-    [columnOrder, columnVisibility, maxPriority],
-  )
-
-  const orderedColumns = useMemo(() => {
-    const left = visibleColumnKeys.filter((k) => pinned[k] === "left")
-    const right = visibleColumnKeys.filter((k) => pinned[k] === "right")
-    const middle = visibleColumnKeys.filter((k) => !pinned[k])
-    return [...left, ...middle, ...right]
-  }, [visibleColumnKeys, pinned])
-
-  const catalystWidth = widthOf(CATALYST_KEY)
-  const actionWidth = widthOf(ACTION_KEY)
-
-  const stickyOffsets = useMemo(() => {
-    const offsets = {}
-    // Left-pinned columns stack to the right of the frozen first column.
-    let leftAcc = catalystWidth
-    orderedColumns.forEach((key) => {
-      if (pinned[key] === "left") {
-        offsets[key] = { side: "left", value: leftAcc }
-        leftAcc += widthOf(key)
-      }
-    })
-    // Action is not pinned, so right-pinned columns stick to the table edge.
-    let rightAcc = 0
-    ;[...orderedColumns].reverse().forEach((key) => {
-      if (pinned[key] === "right") {
-        offsets[key] = { side: "right", value: rightAcc }
-        rightAcc += widthOf(key)
-      }
-    })
-    return offsets
-  }, [orderedColumns, pinned, widthOf, catalystWidth])
-
-  const totalWidth = catalystWidth + actionWidth + orderedColumns.reduce((sum, key) => sum + widthOf(key), 0)
-
-  const cellPad = density === "compact" ? "py-2 px-2" : density === "ultra-compact" ? "py-1.5 px-1.5" : "py-3 px-3"
-  const cellFont = density === "comfortable" ? "text-sm" : "text-xs"
-  const headerPadding = density === "comfortable" ? "0.7rem 0.6rem" : "0.5rem 0.6rem"
-
-  const searchedColumns = DEFAULT_COLUMN_ORDER.filter((key) =>
-    COLUMN_DEFS[key].label.toLowerCase().includes(columnSearch.toLowerCase()),
-  )
+  const cellPad = ""
+  const cellFont = ""
 
   /* ─── Cell renderer ───────────────────────────────────────────────────── */
-  const renderCell = (key, a, rowBg) => {
-    const offset = stickyOffsets[key]
-    const stickyStyle = offset
-      ? {
-          position: "sticky",
-          [offset.side]: `${offset.value}px`,
-          zIndex: 9,
-          backgroundColor: rowBg,
-          boxShadow: offset.side === "left" ? "2px 0 0 #e6d7c3" : "-2px 0 0 #e6d7c3",
-        }
-      : {}
-    const cls = `${cellPad} ${cellFont} text-[#4a352f] border-r border-b border-[#e6d7c3] align-top`
+  const renderCell = (key, a) => {
+    const stickyStyle = {}
+    const cls = `${cellPad} ${cellFont} text-[#372C27] border-r border-b border-[#E4E4E4] align-top`
 
     switch (key) {
       case "match":
         return (
-          <td key={key} className={`${cellPad} text-center border-r border-b border-[#e6d7c3] align-top`} style={stickyStyle}>
+          <td key={key} className={`${cellPad} text-center border-r border-b border-[#E4E4E4] align-top`} style={stickyStyle}>
             <div className="flex flex-col items-center gap-1 w-full">
               <div className="flex items-center gap-1">
-                <span className={`${cellFont} font-semibold text-[#4a352f]`}>{a.matchPercentage}%</span>
+                <span className={`${cellFont} font-semibold text-[#372C27]`}>{a.matchPercentage}%</span>
                 {/* Spec: "Why this match?" sits beside Match %, not in Action */}
                 <button
                   onClick={(e) => openPopupFromEvent("match", a, e)}
                   title="Why this match?"
                   aria-label="Why this match?"
-                  className="text-[#a67c52] hover:text-[#4a352f]"
+                  className="text-[#9E6E3C] hover:text-[#372C27]"
                 >
                   <HelpCircle size={13} />
                 </button>
               </div>
-              <div className="w-full h-1.5 bg-[#e6d7c3] rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-[#E4E4E4] rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#48BB78] to-[#68d391]"
                   style={{ width: `${a.matchPercentage}%` }}
@@ -1982,14 +1192,14 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
                 {a.supportTags.map((tag) => (
                   <span
                     key={tag}
-                    className="px-2 py-0.5 rounded-full bg-[#f5f0e1] text-[#4a352f] text-[10px] font-medium whitespace-nowrap"
+                    className="px-2 py-0.5 rounded-full bg-[#F2F0E6] text-[#372C27] text-[10px] font-medium whitespace-nowrap"
                   >
                     {tag}
                   </span>
                 ))}
               </div>
             ) : (
-              <span className="text-[#a89482]">-</span>
+              <span className="text-[#6B6B6B]">-</span>
             )}
           </td>
         )
@@ -1998,9 +1208,9 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
         return (
           <td key={key} className={cls} style={stickyStyle}>
             <div className="leading-snug">
-              <div>{a.durationText && a.durationText !== "-" ? a.durationText : <span className="text-[#a89482]">-</span>}</div>
+              <div>{a.durationText && a.durationText !== "-" ? a.durationText : <span className="text-[#6B6B6B]">-</span>}</div>
               {formatDateValue(a.startDate) && (
-                <div className="text-[10px] text-[#a89482] mt-0.5">Starts {formatDateValue(a.startDate)}</div>
+                <div className="text-[10px] text-[#6B6B6B] mt-0.5">Starts {formatDateValue(a.startDate)}</div>
               )}
             </div>
           </td>
@@ -2009,7 +1219,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
       case "deadline":
         return (
           <td key={key} className={cls} style={stickyStyle}>
-            {formatDateValue(a.deadline) || <span className="text-[#a89482]">Rolling / unspecified</span>}
+            {formatDateValue(a.deadline) || <span className="text-[#6B6B6B]">Rolling / unspecified</span>}
           </td>
         )
 
@@ -2021,13 +1231,13 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
             {range ? (
               <div className="leading-snug">
                 <div className="flex items-center gap-1">
-                  <Gauge size={11} className="text-[#a67c52] flex-shrink-0" />
+                  <Gauge size={11} className="text-[#9E6E3C] flex-shrink-0" />
                   <span className="font-medium">{range}</span>
                 </div>
-                <div className="text-[10px] text-[#a89482] mt-0.5">{r.answeredPct}% of enquiries answered</div>
+                <div className="text-[10px] text-[#6B6B6B] mt-0.5">{r.answeredPct}% of enquiries answered</div>
               </div>
             ) : (
-              <span className="text-[10px] text-[#a89482] italic">Not enough data</span>
+              <span className="text-[10px] text-[#6B6B6B] italic">Not enough data</span>
             )}
           </td>
         )
@@ -2036,7 +1246,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
       case "status": {
         const meta = getStatusMeta(a.applied ? a.status : "Matched")
         return (
-          <td key={key} className={`${cellPad} border-r border-b border-[#e6d7c3] align-top`} style={stickyStyle}>
+          <td key={key} className={`${cellPad} border-r border-b border-[#E4E4E4] align-top`} style={stickyStyle}>
             <span
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap"
               style={{ backgroundColor: meta.colors.bgColor, color: meta.colors.color }}
@@ -2061,7 +1271,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
       case "dateMatched":
         return (
           <td key={key} className={cls} style={stickyStyle}>
-            {formatDateValue(a.dateMatched?.toDate?.() || a.dateMatched) || <span className="text-[#a89482]">-</span>}
+            {formatDateValue(a.dateMatched?.toDate?.() || a.dateMatched) || <span className="text-[#6B6B6B]">-</span>}
           </td>
         )
 
@@ -2097,9 +1307,62 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
     }
   }
 
+  /* Smart Table columns: catalyst (pinned), then the table's own default columns; the rest under Columns. */
+  const cellOf = (key) => (row) => renderCell(key, row)?.props?.children ?? null
+  const statusText = (r) => (r.applied ? r.status : "Matched")
+  const SORT = {
+    match: (r) => r.matchPercentage || 0,
+    duration: (r) => r.durationText,
+    deadline: (r) => new Date(r.deadline).getTime() || null,
+    responsiveness: (r) => r.responsiveness?.medianBusinessDays ?? null,
+    status: statusText,
+    supportOffered: (r) => (Array.isArray(r.supportTags) ? r.supportTags.join(", ") : ""),
+    dateMatched: (r) => new Date(r.dateMatched?.toDate?.() || r.dateMatched || 0).getTime() || null,
+    nextStage: (r) => (r.applied ? getNextStageName(r.status) : "Applied"),
+  }
+  const RENDER = {
+    match: (row) => {
+      const m = Math.max(0, Math.min(100, row.matchPercentage || 0))
+      const c = m >= 75 ? "#2E7D5B" : m >= 50 ? "#2F7A8C" : "#6B6B6B"
+      return (
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+          <strong style={{ color: c, fontSize: 15, minWidth: 38 }}>{m}%</strong>
+          <span aria-hidden="true" style={{ width: 54, height: 6, borderRadius: 3, background: "#EEECE7", overflow: "hidden" }}><span style={{ display: "block", width: `${m}%`, height: "100%", background: c }} /></span>
+          <button type="button" onClick={(e) => openPopupFromEvent("match", row, e)} aria-label="Why this match?" title="Why this match?"
+            style={{ border: "none", background: "none", padding: 2, cursor: "pointer", color: "#754A2D", display: "inline-grid" }}><HelpCircle size={14} /></button>
+        </span>
+      )
+    },
+  }
+  const smartColumns = [
+    { key: "catalyst", label: "Catalyst", width: 250, pinned: true, wrap: true, sortValue: (a) => a.name, exportValue: (a) => [a.name, a.programmeName].filter(Boolean).join(" - "),
+      render: (a) => (
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+          <span style={{ display: "grid", gap: 2, minWidth: 0 }}>
+            <strong style={{ color: "#1C1C1C", fontWeight: 600 }}>{a.name}</strong>
+            {a.programmeName && <span style={{ color: "#6B6B6B", fontSize: 12 }}>{a.programmeName}</span>}
+          </span>
+          <button type="button" onClick={() => handleViewClick(a)} aria-label={`View details for ${a.displayName}`} title="View programme details"
+            style={{ border: "none", background: "none", padding: 2, cursor: "pointer", color: "#754A2D", display: "inline-grid" }}><Eye size={14} /></button>
+        </span>
+      ) },
+    ...Object.keys(COLUMN_DEFS).map((key) => ({
+      key,
+      label: COLUMN_DEFS[key].label,
+      width: COLUMN_DEFS[key].width,
+      defaultVisible: COLUMN_DEFS[key].visible !== false,
+      hint: COLUMN_DEFS[key].tooltip,
+      wrap: !["match", "status"].includes(key),
+      filter: ["programmeType", "status", "sectorFocus", "geographicFocus", "deliveryFormat", "fundingStage", "fundingType"].includes(key) ? "options" : undefined,
+      sortValue: SORT[key] || ((r) => (Array.isArray(r[key]) ? r[key].join(", ") : r[key])),
+      exportValue: SORT[key] || ((r) => (Array.isArray(r[key]) ? r[key].join(", ") : r[key])),
+      render: RENDER[key] || cellOf(key),
+    })),
+  ]
+
   if (loading) {
     return (
-      <div className="flex justify-center items-center p-8 text-[#a67c52]">
+      <div className="flex justify-center items-center p-8 text-[#9E6E3C]">
         <p>Loading catalysts...</p>
       </div>
     )
@@ -2115,13 +1378,13 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
           <div
             className="rounded-xl mb-6 p-4 shadow-md"
             style={{
-              backgroundColor: userRole === "viewer" ? "#fef3c7" : "#e0f2fe",
-              border: `2px solid ${userRole === "viewer" ? "#f59e0b" : "#0369a1"}`,
+              backgroundColor: userRole === "viewer" ? "#FFF1DC" : "#e0f2fe",
+              border: `2px solid ${userRole === "viewer" ? "#B86E00" : "#0369a1"}`,
             }}
           >
             <div className="flex items-center gap-3 mb-2">
               <span className="text-2xl">🤝</span>
-              <h3 className="m-0 font-bold text-lg" style={{ color: userRole === "viewer" ? "#f59e0b" : "#0369a1" }}>
+              <h3 className="m-0 font-bold text-lg" style={{ color: userRole === "viewer" ? "#B86E00" : "#0369a1" }}>
                 Company Catalyst Applications — Role: {userRole?.toUpperCase()}
               </h3>
             </div>
@@ -2144,7 +1407,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
                 : notification.type === "warning"
                   ? "bg-amber-50 text-amber-800 border-amber-200"
                   : notification.type === "info"
-                    ? "bg-[#faf7f2] text-[#4a352f] border-[#e6d7c3]"
+                    ? "bg-[#F6F5F2] text-[#372C27] border-[#E4E4E4]"
                     : "bg-red-50 text-red-800 border-red-200"
             }`}
           >
@@ -2157,611 +1420,86 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
           </div>
         )}
 
-        {/* Toolbar */}
-        <div className="bg-[#faf7f2] rounded-t-2xl p-4 border border-[#e6d7c3] border-b-0 shadow-sm">
-          <div className="flex items-center justify-between gap-4 flex-wrap">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-lg font-bold text-[#4a352f] m-0">Catalyst Matches</h2>
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#4a352f] border border-[#c8b6a6]">
-                <LayoutGrid size={12} className="text-[#7d5a50] flex-shrink-0" />
-                Viewing: {activeView.name}
-                {activeView.description && <span className="font-normal text-[#a89482]"> — {activeView.description}</span>}
-              </span>
-              {activeFilterCount > 0 && (
-                <>
-                  <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#fff3e0] text-[#e65100] border border-[#e65100]/30">
-                    <SlidersHorizontal size={12} /> {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""} active
-                  </span>
-                  <button
-                    onClick={clearAllFilters}
-                    className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#a67c52] hover:text-[#4a352f] hover:bg-white border border-[#e6d7c3] transition-colors"
-                  >
-                    Clear all filters
-                  </button>
-                </>
-              )}
-              {collapsedByViewport > 0 && (
-                <span className="px-3 py-1.5 rounded-xl text-xs font-medium text-[#a89482] border border-[#e6d7c3]">
-                  {collapsedByViewport} column{collapsedByViewport > 1 ? "s" : ""} hidden on this screen size
-                </span>
-              )}
-            </div>
-
-            <div className="relative">
-              <button
-                onClick={(e) => {
-                  if (showCustomizeMenu) {
-                    setShowCustomizeMenu(false)
-                    setCustomizeMenuRect(null)
-                  } else {
-                    setCustomizeMenuRect(e.currentTarget.getBoundingClientRect())
-                    setShowCustomizeMenu(true)
-                    setShowNewViewForm(false)
-                    setEditingViewMeta(null)
-                  }
-                }}
-                className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#c8b6a6] rounded-xl text-sm text-[#4a352f] hover:bg-[#f5f0e1] transition-all shadow-sm"
-              >
-                <SlidersHorizontal size={16} /> Customize Table{" "}
-                <ChevronDown size={14} className={`transition-transform ${showCustomizeMenu ? "rotate-180" : ""}`} />
+        <SmartTable
+          id="requests.supportMatches"
+          title="Support programme matches"
+          columns={smartColumns}
+          rows={filteredAccelerators}
+          defaultSort={[{ key: "match", dir: "desc" }]}
+          search={{ placeholder: "Search programmes", text: (a) => [a.name, a.programmeName, a.programmeSponsor, formatLabel(a.sectorFocus)].join(" ") }}
+          exportName="Support programme matches"
+          rowActionsLabel=""
+          rowActionsWidth={280}
+          rowActions={(a) => {
+            const meta = getStatusMeta(a.applied ? a.status : "Matched")
+            const actions = getRowActions(a.applied, meta.stage?.name)
+            const isSaved = !!savedMatches[a.id]
+            const isApplying = applyingRow === a.id
+            return (
+              <div style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                <button type="button" onClick={() => (actions.kind === "apply" ? handleApplyClick(a) : handleViewClick(a))} disabled={isApplying} title={actions.primary}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+                    border: actions.terminal ? "1px solid #E4E4E4" : "none", background: actions.terminal ? "#F6F5F2" : "#372C27", color: actions.terminal ? "#6B6B6B" : "#FFFFFF" }}>
+                  {!actions.terminal && !isApplying && <ArrowRight size={13} />}{isApplying ? "Sending…" : actions.primary}
+                </button>
+                <button type="button" onClick={() => setSavedMatches((p) => ({ ...p, [a.id]: !p[a.id] }))} aria-pressed={isSaved} aria-label={isSaved ? "Remove from saved" : "Save"} title={isSaved ? "Remove from saved" : "Save"}
+                  style={{ width: 32, height: 32, borderRadius: 8, border: "1px solid #E4E4E4", background: "#FFFFFF", display: "grid", placeItems: "center", cursor: "pointer", color: isSaved ? "#9E6E3C" : "#6B6B6B" }}>
+                  <Bookmark size={14} fill={isSaved ? "#9E6E3C" : "none"} />
+                </button>
+                <button type="button" onClick={(e) => openPopupFromEvent("quickActions", a, e)} aria-label="More actions" title="More actions"
+                  style={{ width: 32, height: 32, borderRadius: 8, border: "1px solid #E4E4E4", background: "#FFFFFF", display: "grid", placeItems: "center", cursor: "pointer", color: "#372C27" }}>
+                  <MoreVertical size={14} />
+                </button>
+              </div>
+            )
+          }}
+          toolbarExtra={
+            (showSavedOnly || savedCount > 0) && (
+              <button type="button" onClick={() => setShowSavedOnly((v) => !v)} aria-pressed={showSavedOnly}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+                  border: `1px solid ${showSavedOnly ? "#9E6E3C" : "#E4E4E4"}`, background: showSavedOnly ? "#9E6E3C" : "#FFFFFF", color: showSavedOnly ? "#FFFFFF" : "#1C1C1C" }}>
+                <Bookmark size={13} fill={showSavedOnly ? "#FFFFFF" : "none"} /> Saved ({savedCount})
               </button>
-
-              {showCustomizeMenu &&
-                customizeMenuRect &&
-                (() => {
-                  const panelWidth = 340
-                  const margin = 12
-                  let left = customizeMenuRect.right - panelWidth
-                  left = Math.min(Math.max(left, margin), window.innerWidth - panelWidth - margin)
-                  const spaceBelow = window.innerHeight - customizeMenuRect.bottom - margin - 8
-                  const spaceAbove = customizeMenuRect.top - margin - 8
-                  const openUpward = spaceBelow < 320 && spaceAbove > spaceBelow
-                  const maxHeight = Math.max(200, Math.min(640, openUpward ? spaceAbove : spaceBelow))
-                  const top = openUpward ? undefined : customizeMenuRect.bottom + 8
-                  const bottom = openUpward ? window.innerHeight - customizeMenuRect.top + 8 : undefined
-                  const allViews = Object.values(viewsState.views).sort((a, b) =>
-                    a.builtin ? -1 : b.builtin ? 1 : a.name.localeCompare(b.name),
-                  )
-
-                  return (
-                    <PopupPortal>
-                      <div
-                        className="fixed inset-0 z-40"
-                        onClick={() => {
-                          setShowCustomizeMenu(false)
-                          setCustomizeMenuRect(null)
-                          setShowNewViewForm(false)
-                          setEditingViewMeta(null)
-                        }}
-                      />
-                      <div
-                        className="fixed bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] p-5 z-50 overflow-y-auto"
-                        style={{ left, width: panelWidth, top, bottom, maxHeight }}
-                      >
-                        <h4 className="text-sm font-semibold text-[#4a352f] mb-1">Views</h4>
-                        <p className="text-xs text-[#a89482] mb-3">Edits below auto-save into whichever view is selected.</p>
-                        <div className="space-y-1 mb-3">
-                          {allViews.map((view) => {
-                            const isActive = view.id === viewsState.activeViewId
-                            const isEditing = editingViewMeta?.id === view.id
-                            if (isEditing) {
-                              return (
-                                <div key={view.id} className="p-2.5 rounded-lg border border-[#c8b6a6] bg-[#faf7f2] space-y-2">
-                                  {!view.builtin ? (
-                                    <input
-                                      autoFocus
-                                      value={editingViewMeta.name}
-                                      onChange={(e) => setEditingViewMeta((prev) => ({ ...prev, name: e.target.value }))}
-                                      placeholder="View name"
-                                      className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-sm"
-                                    />
-                                  ) : (
-                                    <p className="text-sm font-semibold text-[#4a352f]">
-                                      Default <span className="font-normal text-[#a89482] text-xs">(name can't be changed)</span>
-                                    </p>
-                                  )}
-                                  <textarea
-                                    value={editingViewMeta.description}
-                                    onChange={(e) => setEditingViewMeta((prev) => ({ ...prev, description: e.target.value }))}
-                                    placeholder="Description (optional) — what is this view for?"
-                                    rows={2}
-                                    className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs resize-none"
-                                  />
-                                  <div className="flex justify-end gap-2">
-                                    <button onClick={() => setEditingViewMeta(null)} className="px-2.5 py-1 text-xs text-[#7d5a50] hover:text-[#4a352f]">
-                                      Cancel
-                                    </button>
-                                    <button onClick={saveViewMeta} className="px-2.5 py-1 bg-[#7d5a50] text-white rounded-lg text-xs font-semibold">
-                                      Save
-                                    </button>
-                                  </div>
-                                </div>
-                              )
-                            }
-                            return (
-                              <div
-                                key={view.id}
-                                className={`flex items-start justify-between gap-2 px-2.5 py-2 rounded-lg ${isActive ? "bg-[#f5f0e1]" : "hover:bg-[#faf7f2]"}`}
-                              >
-                                <button onClick={() => switchToView(view.id)} className="flex-1 text-left min-w-0">
-                                  <div className="flex items-center gap-1.5">
-                                    {isActive && <CheckCircle size={12} className="text-[#7d5a50] flex-shrink-0" />}
-                                    <span className={`text-sm ${isActive ? "font-semibold text-[#4a352f]" : "text-[#4a352f]"}`}>{view.name}</span>
-                                    {view.builtin && (
-                                      <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Built-in</span>
-                                    )}
-                                  </div>
-                                  {view.description && <p className="text-xs text-[#a89482] mt-0.5 truncate">{view.description}</p>}
-                                </button>
-                                <div className="flex items-center gap-0.5 flex-shrink-0">
-                                  <button onClick={() => startEditingViewMeta(view)} title="Rename / edit description" className="text-[#a89482] hover:text-[#7d5a50] p-1">
-                                    <Settings size={13} />
-                                  </button>
-                                  {!view.builtin && (
-                                    <button onClick={() => removeView(view.id)} title="Delete view" className="text-[#a89482] hover:text-red-500 p-1">
-                                      <Trash2 size={13} />
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            )
-                          })}
-                        </div>
-
-                        {showNewViewForm ? (
-                          <div className="space-y-2 mb-1">
-                            <input
-                              autoFocus
-                              value={newViewName}
-                              onChange={(e) => setNewViewName(e.target.value)}
-                              placeholder="New view name..."
-                              className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-sm"
-                            />
-                            <textarea
-                              value={newViewDescription}
-                              onChange={(e) => setNewViewDescription(e.target.value)}
-                              placeholder="Description (optional) — what is this view for?"
-                              rows={2}
-                              className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs resize-none"
-                            />
-                            <div className="flex justify-end gap-2">
-                              <button
-                                onClick={() => {
-                                  setShowNewViewForm(false)
-                                  setNewViewName("")
-                                  setNewViewDescription("")
-                                }}
-                                className="px-2.5 py-1 text-xs text-[#7d5a50] hover:text-[#4a352f]"
-                              >
-                                Cancel
-                              </button>
-                              <button
-                                onClick={createNewView}
-                                disabled={!newViewName.trim()}
-                                className="px-3 py-1.5 bg-[#7d5a50] text-white rounded-lg text-xs font-semibold disabled:opacity-40"
-                              >
-                                Create view
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => setShowNewViewForm(true)}
-                            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 border border-dashed border-[#c8b6a6] rounded-lg text-xs font-semibold text-[#7d5a50] hover:bg-[#faf7f2]"
-                          >
-                            <Plus size={13} /> New view from current layout
-                          </button>
-                        )}
-
-                        <div className="border-t border-[#e6d7c3] my-4" />
-                        <h4 className="text-sm font-semibold text-[#4a352f] mb-3">Columns</h4>
-
-                        <div className="relative mb-3">
-                          <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#a89482] pointer-events-none" />
-                          <input
-                            value={columnSearch}
-                            onChange={(e) => setColumnSearch(e.target.value)}
-                            placeholder="Search columns..."
-                            className="w-full pl-7 pr-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
-                          />
-                        </div>
-
-                        <p className="text-xs text-[#a89482] mb-3 flex items-center gap-1.5">
-                          <GripVertical size={12} className="flex-shrink-0" /> Drag a header to reorder, drag its right edge to
-                          resize. Every column resizes, including the pinned ones.
-                        </p>
-
-                        <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                          <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-                          <span className="text-sm text-[#4a352f] flex-1">Catalyst Name</span>
-                          <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Pinned</span>
-                        </div>
-                        <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                          <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-                          <span className="text-sm text-[#4a352f] flex-1">Action</span>
-                          <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Always last</span>
-                        </div>
-                        <div className="border-t border-[#e6d7c3] my-2" />
-
-                        {searchedColumns.length === 0 && <p className="text-xs text-[#a89482] px-2 py-1.5">No columns match that search.</p>}
-                        {searchedColumns.map((key) => (
-                          <div key={key} className="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-[#faf7f2]">
-                            <label className="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
-                              <input
-                                type="checkbox"
-                                checked={columnVisibility[key] || false}
-                                onChange={() => toggleColumn(key)}
-                                className="rounded border-[#c8b6a6] text-[#7d5a50]"
-                              />
-                              <span className="text-sm text-[#4a352f] truncate">{COLUMN_DEFS[key].label}</span>
-                            </label>
-                            <button
-                              onClick={() => cyclePin(key)}
-                              title={
-                                pinned[key] === "left"
-                                  ? "Pinned left — click to pin right"
-                                  : pinned[key] === "right"
-                                    ? "Pinned right — click to unpin"
-                                    : "Pin left"
-                              }
-                              className={`p-1 rounded flex-shrink-0 ${pinned[key] ? "text-[#7d5a50]" : "text-[#c8b6a6] hover:text-[#7d5a50]"}`}
-                            >
-                              {pinned[key] ? <Pin size={13} /> : <PinOff size={13} />}
-                            </button>
-                            <span className="text-[10px] text-[#a89482] w-7 text-right flex-shrink-0">
-                              {pinned[key] === "left" ? "L" : pinned[key] === "right" ? "R" : ""}
-                            </span>
-                          </div>
-                        ))}
-
-                        <div className="border-t border-[#e6d7c3] my-4" />
-                        <h4 className="text-sm font-semibold text-[#4a352f] mb-3">Density</h4>
-                        <div className="flex gap-1.5">
-                          {[
-                            { key: "comfortable", label: "Comfortable" },
-                            { key: "compact", label: "Compact" },
-                            { key: "ultra-compact", label: "Ultra" },
-                          ].map((d) => (
-                            <button
-                              key={d.key}
-                              onClick={() => setDensity(d.key)}
-                              className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                                density === d.key ? "bg-[#7d5a50] text-white" : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
-                              }`}
-                            >
-                              {d.label}
-                            </button>
-                          ))}
-                        </div>
-
-                        <div className="border-t border-[#e6d7c3] my-4" />
-                        <button
-                          onClick={resetActiveViewToDefault}
-                          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#a67c52] hover:text-[#4a352f] hover:bg-[#faf7f2] border border-[#e6d7c3]"
-                        >
-                          <RotateCcw size={12} /> Reset "{activeView.name}" to factory defaults
-                        </button>
-                      </div>
-                    </PopupPortal>
-                  )
-                })()}
+            )
+          }
+          empty={
+            <div style={{ display: "grid", gap: 6, justifyItems: "center" }}>
+              <strong style={{ color: "#1C1C1C" }}>{accelerators.length === 0 ? "No programme matches yet" : showSavedOnly ? "Nothing saved yet" : "No programmes in this view"}</strong>
+              <span style={{ color: "#6B6B6B" }}>{accelerators.length === 0 ? "Complete your profile and we'll match you to support programmes." : "Clear the stage filter to see more."}</span>
             </div>
-          </div>
-        </div>
-
-        {/* Table */}
-        <div className="bg-white rounded-b-2xl border border-[#e6d7c3] shadow-lg overflow-hidden">
-          <div className="overflow-auto" style={{ maxHeight: "70vh" }}>
-            <style>{`
-              /* No 'position: relative' here — it silently overrode the sticky
-                 positioning on every <th>, so the header scrolled away while
-                 the pinned body cells stayed. Sticky is itself a positioned
-                 ancestor, so the grip and resize handle still anchor.
-                 Prefix is kt- (not at-) to avoid colliding with AdvisorTable's
-                 styles when both are mounted on the same page. */
-              .kt-th { color: #faf7f2 !important; vertical-align: top !important; }
-              .kt-th-draggable { cursor: grab; }
-              .kt-th-draggable:active { cursor: grabbing; }
-              .kt-th-row { display: flex; align-items: flex-start; gap: 2px; min-width: 0; }
-              /* overflow-wrap: normal stops the browser splitting inside a word,
-                 which is what turned "Match %" into "MAT CH.." and "Status" into
-                 "STA TUS" in narrow columns. */
-              .kt-th-label {
-                flex: 1 1 auto; min-width: 0;
-                display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-                overflow: hidden; white-space: normal;
-                overflow-wrap: normal; word-break: normal; hyphens: none;
-                line-height: 1.2; letter-spacing: 0.02em;
-              }
-              .kt-th-tools { display: flex; align-items: center; flex-shrink: 0; }
-              /* The drag grip leaves the flex flow and only appears on hover,
-                 buying every header ~14px more room for its label. */
-              .kt-th-grip { position: absolute; left: 3px; top: 10px; opacity: 0; transition: opacity .15s; }
-              .kt-th:hover .kt-th-grip { opacity: .45; }
-              .kt-resize { position: absolute; top: 0; right: 0; width: 6px; height: 100%; cursor: col-resize; z-index: 5; }
-              .kt-resize:hover { background: rgba(255,255,255,0.25); }
-            `}</style>
-
-            <table
-              className="text-sm"
-              style={{
-                /* separate (not collapse) — collapsed borders are dropped by
-                   sticky cells, which made the pinned column lose its edge and
-                   mispaint over its neighbour while scrolling. */
-                borderCollapse: "separate",
-                borderSpacing: 0,
-                tableLayout: "fixed",
-                width: totalWidth,
-                minWidth: "100%",
-              }}
-            >
-              <thead>
-                <tr>
-                  {/* Programme — pinned first column, resizable like the rest */}
-                  <th
-                    className="kt-th text-left font-semibold uppercase tracking-wider text-xs sticky top-0 left-0 z-30"
-                    style={{
-                      backgroundColor: "#4a352f",
-                      width: catalystWidth,
-                      padding: headerPadding,
-                      borderBottom: "1px solid #e6d7c3",
-                      boxShadow: "2px 0 0 #e6d7c3",
-                    }}
-                  >
-                    <div className="kt-th-row">
-                      <span className="kt-th-label" title="Catalyst Name">
-                        Catalyst Name
-                      </span>
-                      <span className="kt-th-tools">
-                        <SortTrigger columnKey="name" />
-                        <FilterTrigger type="name" active={!!localFilters.name.trim()} />
-                        <HeaderInfoTooltip text="The organisation running the programme, with the specific programme underneath. A catalyst running several programmes appears once per programme." />
-                      </span>
-                    </div>
-                    <ColumnResizer colKey={CATALYST_KEY} />
-                  </th>
-
-                  {orderedColumns.map((key) => {
-                    const col = COLUMN_DEFS[key]
-                    const isDragging = draggedColumn === key
-                    const isDragOver = dragOverColumn === key && draggedColumn !== key
-                    const offset = stickyOffsets[key]
-                    return (
-                      <th
-                        key={key}
-                        draggable={!resizingColumn}
-                        onDragStart={(e) => handleColumnDragStart(e, key)}
-                        onDragOver={(e) => handleColumnDragOver(e, key)}
-                        onDrop={(e) => handleColumnDrop(e, key)}
-                        onDragEnd={handleColumnDragEnd}
-                        onMouseEnter={(e) => setDragHintRect(e.currentTarget.getBoundingClientRect())}
-                        onMouseLeave={() => setDragHintRect(null)}
-                        className={`kt-th kt-th-draggable font-semibold uppercase tracking-wider text-xs sticky top-0 select-none transition-opacity ${
-                          col.align === "center" ? "text-center" : "text-left"
-                        } ${isDragging ? "opacity-40" : ""}`}
-                        style={{
-                          width: widthOf(key),
-                          padding: headerPadding,
-                          backgroundColor: isDragOver ? "#5a423b" : "#4a352f",
-                          zIndex: offset ? 25 : 20,
-                          borderBottom: "1px solid #e6d7c3",
-                          borderRight: "1px solid #e6d7c3",
-                          ...(offset
-                            ? {
-                                [offset.side]: `${offset.value}px`,
-                                boxShadow: offset.side === "left" ? "2px 0 0 #e6d7c3" : "-2px 0 0 #e6d7c3",
-                              }
-                            : {}),
-                        }}
-                      >
-                        <GripVertical size={11} className="kt-th-grip" />
-                        <div className={`kt-th-row ${col.align === "center" ? "justify-center" : ""}`}>
-                          <span className="kt-th-label" title={col.label}>
-                            {col.label}
-                          </span>
-                          <span className="kt-th-tools">
-                            {pinned[key] && <Pin size={10} className="opacity-60 mt-0.5" />}
-                            {col.sortable && <SortTrigger columnKey={key} />}
-                            {col.filterType && <FilterTrigger type={col.filterType} active={getFilterActive(col.filterType)} />}
-                            <HeaderInfoTooltip text={col.tooltip} />
-                          </span>
-                        </div>
-                        <ColumnResizer colKey={key} />
-                      </th>
-                    )
-                  })}
-
-                  {/* Action scrolls horizontally with the table — only top-0, so
-                      it still holds position on vertical scroll. */}
-                  <th
-                    className="kt-th text-center font-semibold uppercase tracking-wider text-xs sticky top-0 z-20"
-                    style={{
-                      backgroundColor: "#4a352f",
-                      width: actionWidth,
-                      padding: headerPadding,
-                      borderBottom: "1px solid #e6d7c3",
-                    }}
-                  >
-                    <div className="kt-th-row justify-center">
-                      <span className="kt-th-label">Action</span>
-                      <HeaderInfoTooltip text="Apply to the programme or open what you've already sent, bookmark it to come back to, or open quick actions for more options." />
-                    </div>
-                    <ColumnResizer colKey={ACTION_KEY} />
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {filteredAccelerators.length === 0 ? (
-                  <tr>
-                    <td colSpan={orderedColumns.length + 2} className="text-center py-12 border-b border-[#e6d7c3]">
-                      <div className="flex flex-col items-center gap-3">
-                        <div className="w-16 h-16 rounded-full bg-[#f5f0e1] flex items-center justify-center">
-                          <Rocket size={26} className="text-[#7d5a50] opacity-50" />
-                        </div>
-                        <p className="text-sm font-semibold text-[#4a352f] m-0">
-                          {accelerators.length === 0 ? "No catalyst matches yet" : "No programmes match these filters"}
-                        </p>
-                        <p className="text-xs text-[#a89482] m-0">
-                          {accelerators.length === 0
-                            ? "Programmes will appear here once catalysts publish them."
-                            : "Clear a filter to widen the results."}
-                        </p>
-                        {activeFilterCount > 0 && accelerators.length > 0 && (
-                          <button onClick={clearAllFilters} className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white">
-                            Clear all filters
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ) : (
-                  filteredAccelerators.map((a) => {
-                    const meta = getStatusMeta(a.applied ? a.status : "Matched")
-                    const actions = getRowActions(a.applied, meta.stage?.name)
-                    const isSaved = !!savedMatches[a.id]
-                    const isApplying = applyingRow === a.id
-                    const rowBg = hoveredRowKey === a.id ? "#fdf8f4" : "#ffffff"
-
-                    const runAction = (kind) => {
-                      if (kind === "apply") return handleApplyClick(a)
-                      return handleViewClick(a)
-                    }
-
-                    return (
-                      <tr
-                        key={a.id}
-                        onMouseEnter={() => setHoveredRowKey(a.id)}
-                        onMouseLeave={() => setHoveredRowKey(null)}
-                        style={{ backgroundColor: rowBg, transition: "background-color .15s" }}
-                      >
-                        {/* Catalyst — pinned left. The organisation leads, with
-                            the programme underneath, so the column reads as its
-                            header says while still naming which programme the
-                            row is. */}
-                        <td
-                          className={`${cellPad} sticky left-0 z-10 align-top border-b border-[#e6d7c3]`}
-                          style={{ width: catalystWidth, backgroundColor: rowBg, boxShadow: "2px 0 0 #e6d7c3" }}
-                        >
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <div className="min-w-0">
-                              <span className="font-medium text-[#4a352f] break-words text-sm">{a.name}</span>
-                              {a.programmeName && (
-                                <div className="text-[10px] text-[#a89482] mt-0.5 break-words">{a.programmeName}</div>
-                              )}
-                            </div>
-                            <button
-                              onClick={() => handleViewClick(a)}
-                              className="text-[#a89482] hover:text-[#7d5a50] transition-colors flex-shrink-0"
-                              aria-label={`View details for ${a.displayName}`}
-                              title="View programme details"
-                            >
-                              <Eye size={13} />
-                            </button>
-                          </div>
-                        </td>
-
-                        {orderedColumns.map((key) => renderCell(key, a, rowBg))}
-
-                        {/* Action — scrolls with the table */}
-                        <td
-                          className={`${cellPad} align-top border-b border-[#e6d7c3] text-center`}
-                          style={{ width: actionWidth, backgroundColor: rowBg }}
-                        >
-                          <div className="flex items-center justify-center gap-1.5">
-                            <button
-                              onClick={() => runAction(actions.kind)}
-                              disabled={isApplying}
-                              title={actions.primary}
-                              className={`inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex-shrink-0 disabled:opacity-60 ${
-                                actions.terminal ? "bg-[#e6d7c3]/60 text-[#a89482]" : "text-white hover:shadow-md hover:brightness-105"
-                              }`}
-                              style={{
-                                width: `${Math.max(100, actionWidth - 82)}px`,
-                                height: "34px",
-                                backgroundColor: actions.terminal ? undefined : "#7d5a50",
-                              }}
-                            >
-                              {!actions.terminal && !isApplying && <ArrowRight size={13} className="flex-shrink-0" />}
-                              <span className="truncate">{isApplying ? "Sending..." : actions.primary}</span>
-                            </button>
-
-                            <button
-                              onClick={() => setSavedMatches((p) => ({ ...p, [a.id]: !p[a.id] }))}
-                              title={isSaved ? "Remove from saved" : "Save match"}
-                              aria-label={isSaved ? "Remove from saved" : "Save match"}
-                              className="inline-flex items-center justify-center w-8 h-8 rounded-lg transition-all hover:bg-[#f5f0e1] flex-shrink-0"
-                              style={{ color: isSaved ? "#a67c52" : "#c8b6a6" }}
-                            >
-                              <Bookmark size={14} fill={isSaved ? "#a67c52" : "none"} />
-                            </button>
-
-                            <button
-                              onClick={(e) => openPopupFromEvent("quickActions", a, e)}
-                              className="inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-all hover:bg-[#f5f0e1] flex-shrink-0"
-                              style={{ borderColor: "#7d5a5050", color: "#7d5a50" }}
-                              title="More actions"
-                              aria-label="More actions"
-                            >
-                              <MoreVertical size={14} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+          }
+        />
       </div>
-
-      {/* Drag hint */}
-      {dragHintRect && !draggedColumn && (
-        <PopupPortal>
-          <div
-            className="fixed z-[1200] bg-[#4a352f] text-[#faf7f2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal flex items-center gap-1.5"
-            style={{
-              top: dragHintRect.bottom + 8,
-              left: Math.min(Math.max(dragHintRect.left, 12), window.innerWidth - 210),
-              width: "200px",
-            }}
-          >
-            <GripVertical size={12} className="flex-shrink-0" /> Drag to reorder · edge to resize
-          </div>
-        </PopupPortal>
-      )}
 
       {/* ─── Quick Actions popup ───────────────────────────────────────── */}
       {activePopup?.type === "quickActions" && (
         <PopupPortal>
           <div className="fixed inset-0 z-[1000]" onClick={closePopup} />
           <div
-            className="fixed z-[1001] bg-white rounded-xl shadow-2xl border border-[#e6d7c3] py-1 overflow-hidden"
+            className="fixed z-[1001] bg-white rounded-xl shadow-2xl border border-[#E4E4E4] py-1 overflow-hidden"
             style={{ top: activePopup.position.y, left: activePopup.position.x, width: "216px" }}
           >
-            <div className="flex items-center justify-between px-4 py-2 border-b border-[#e6d7c3]">
-              <span className="text-xs font-semibold text-[#4a352f]">Quick Actions</span>
-              <button onClick={closePopup} className="text-[#7d5a50] hover:text-[#4a352f]">
+            <div className="flex items-center justify-between px-4 py-2 border-b border-[#E4E4E4]">
+              <span className="text-xs font-semibold text-[#372C27]">Quick Actions</span>
+              <button onClick={closePopup} className="text-[#754A2D] hover:text-[#372C27]">
                 <X size={14} />
               </button>
             </div>
             <button
               onClick={() => handleViewClick(activePopup.row)}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Eye size={12} /> View Programme
             </button>
             <button
               onClick={() => openPopup("match", activePopup.row, activePopup.rect)}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Target size={12} /> Why This Match?
             </button>
             <button
               onClick={() => openPopup("match", activePopup.row, activePopup.rect)}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <CheckCircle size={12} /> Check Eligibility
             </button>
@@ -2770,7 +1508,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
                 closePopup()
                 notify("info", '"Compare" is not wired up yet.', 2500)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Layers size={12} /> Compare
             </button>
@@ -2779,7 +1517,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
                 closePopup()
                 notify("info", '"Add Note" is not wired up yet.', 2500)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <StickyNote size={12} /> Add Note
             </button>
@@ -2790,7 +1528,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
                 setHiddenMatches((p) => ({ ...p, [target.id]: true }))
                 notify("info", `${target.displayName} hidden from your matches.`)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <EyeOff size={12} /> Hide Match
             </button>
@@ -2799,7 +1537,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
                 closePopup()
                 notify("info", '"Report" is not wired up yet.', 2500)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#D32F2F] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#D32F2F] hover:bg-[#F6F5F2] text-left"
             >
               <Flag size={12} /> Report
             </button>
@@ -2812,7 +1550,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
         <PopupPortal>
           <div className="fixed inset-0 z-[1000]" onClick={closePopup} />
           <div
-            className="fixed z-[1001] bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] overflow-hidden"
+            className="fixed z-[1001] bg-white rounded-2xl shadow-2xl border border-[#E4E4E4] overflow-hidden"
             style={{
               top: activePopup.position.y,
               left: activePopup.position.x,
@@ -2821,15 +1559,15 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
               overflowY: "auto",
             }}
           >
-            <div className="bg-gradient-to-br from-[#4a352f] to-[#7d5a50] p-4 text-white sticky top-0 z-10">
+            <div className="bg-gradient-to-br from-[#372C27] to-[#754A2D] p-4 text-white sticky top-0 z-10">
               <div className="flex items-center justify-between">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-[#f5f0e1] uppercase tracking-wider">Why this match?</p>
+                  <p className="text-xs font-semibold text-[#F2F0E6] uppercase tracking-wider">Why this match?</p>
                   <h3 className="text-sm font-bold mt-0.5 truncate max-w-[220px]">
                     {activePopup.row.programmeName || activePopup.row.name}
                   </h3>
                   {activePopup.row.programmeName && (
-                    <p className="text-[11px] text-[#e6d7c3] m-0 truncate max-w-[220px]">{activePopup.row.name}</p>
+                    <p className="text-[11px] text-[#E4E4E4] m-0 truncate max-w-[220px]">{activePopup.row.name}</p>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
@@ -2857,17 +1595,17 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
                     revenueThreshold: "Revenue Threshold",
                   }
                   return (
-                    <div key={key} className="p-3 rounded-lg border border-[#e6d7c3] bg-[#faf7f2] text-xs">
+                    <div key={key} className="p-3 rounded-lg border border-[#E4E4E4] bg-[#F6F5F2] text-xs">
                       <div className="flex items-center justify-between mb-1.5 gap-2">
-                        <span className="font-semibold text-[#4a352f]">{titles[key] || formatLabel(key)}</span>
+                        <span className="font-semibold text-[#372C27]">{titles[key] || formatLabel(key)}</span>
                         <span className="font-bold flex-shrink-0" style={{ color }}>
                           {breakdown.matched ? "Match" : "No match"}
                         </span>
                       </div>
-                      <div className="w-full h-1.5 bg-[#e6d7c3] rounded-full overflow-hidden mb-2">
+                      <div className="w-full h-1.5 bg-[#E4E4E4] rounded-full overflow-hidden mb-2">
                         <div className="h-full rounded-full" style={{ width: breakdown.matched ? "100%" : "0%", backgroundColor: color }} />
                       </div>
-                      <div className="text-[11px] text-[#7d5a50] leading-relaxed">
+                      <div className="text-[11px] text-[#754A2D] leading-relaxed">
                         <div>
                           <span className="font-semibold">Your need:</span> {breakdown.details?.smeValue || "N/A"}
                         </div>
@@ -2879,232 +1617,9 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
                   )
                 })
               ) : (
-                <p className="text-xs text-[#a89482] text-center py-4">No breakdown available for this programme yet.</p>
+                <p className="text-xs text-[#6B6B6B] text-center py-4">No breakdown available for this programme yet.</p>
               )}
             </div>
-          </div>
-        </PopupPortal>
-      )}
-
-      {/* Column header filter popover */}
-      {headerFilterOpen && (
-        <PopupPortal>
-          <div className="fixed inset-0 z-[1090]" onClick={closeHeaderFilter} />
-          <div
-            className="fixed z-[1091] bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] p-4"
-            style={{
-              top: headerFilterOpen.rect.bottom + 8,
-              left: Math.min(Math.max(headerFilterOpen.rect.left - 20, 12), window.innerWidth - 312),
-              width: "300px",
-              maxHeight: "70vh",
-              overflowY: "auto",
-            }}
-          >
-            {headerFilterOpen.type === "name" && (
-              <>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-semibold text-[#4a352f]">Programme / catalyst</label>
-                  {localFilters.name && (
-                    <button onClick={() => setLocalFilters((p) => ({ ...p, name: "" }))} className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium">
-                      Clear
-                    </button>
-                  )}
-                </div>
-                <input
-                  autoFocus
-                  type="text"
-                  value={localFilters.name}
-                  onChange={(e) => setLocalFilters((p) => ({ ...p, name: e.target.value }))}
-                  placeholder="Search name..."
-                  className="w-full px-3 py-2 border border-[#c8b6a6] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#7d5a50]/20"
-                />
-              </>
-            )}
-
-            {headerFilterOpen.type === "match" && (
-              <>
-                <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs font-semibold text-[#4a352f]">
-                    Match %: {localFilters.matchRange[0]} - {localFilters.matchRange[1]}
-                  </label>
-                  {(localFilters.matchRange[0] > 0 || localFilters.matchRange[1] < 100) && (
-                    <button onClick={() => setLocalFilters((p) => ({ ...p, matchRange: [0, 100] }))} className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium">
-                      Clear
-                    </button>
-                  )}
-                </div>
-                <div className="flex items-center gap-3 mb-3">
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={localFilters.matchRange[0]}
-                    onChange={(e) =>
-                      setLocalFilters((p) => ({
-                        ...p,
-                        matchRange: [Math.min(Number.parseInt(e.target.value) || 0, p.matchRange[1]), p.matchRange[1]],
-                      }))
-                    }
-                    className="w-16 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-sm text-center"
-                  />
-                  <span className="text-[#7d5a50]">to</span>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={localFilters.matchRange[1]}
-                    onChange={(e) =>
-                      setLocalFilters((p) => ({
-                        ...p,
-                        matchRange: [p.matchRange[0], Math.max(Number.parseInt(e.target.value) || 0, p.matchRange[0])],
-                      }))
-                    }
-                    className="w-16 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-sm text-center"
-                  />
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  value={localFilters.matchRange[0]}
-                  onChange={(e) => setLocalFilters((p) => ({ ...p, matchRange: [Number.parseInt(e.target.value), p.matchRange[1]] }))}
-                  className="w-full accent-[#7d5a50]"
-                />
-              </>
-            )}
-
-            {headerFilterOpen.type === "deadline" && (
-              <>
-                <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs font-semibold text-[#4a352f]">Application deadline</label>
-                  {(localFilters.deadlineFrom || localFilters.deadlineTo) && (
-                    <button onClick={() => setLocalFilters((p) => ({ ...p, deadlineFrom: "", deadlineTo: "" }))} className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium">
-                      Clear
-                    </button>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="date"
-                    value={localFilters.deadlineFrom}
-                    onChange={(e) => setLocalFilters((p) => ({ ...p, deadlineFrom: e.target.value }))}
-                    className="flex-1 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
-                  />
-                  <span className="text-[#7d5a50] text-xs">to</span>
-                  <input
-                    type="date"
-                    value={localFilters.deadlineTo}
-                    onChange={(e) => setLocalFilters((p) => ({ ...p, deadlineTo: e.target.value }))}
-                    className="flex-1 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
-                  />
-                </div>
-                <p className="text-[10px] text-[#a89482] mt-2">Rolling / unspecified deadlines are excluded when a range is set.</p>
-              </>
-            )}
-
-            {headerFilterOpen.type === "responsiveness" && (
-              <>
-                <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs font-semibold text-[#4a352f]">Responsiveness</label>
-                  {localFilters.responsiveness.length > 0 && (
-                    <button onClick={() => setLocalFilters((p) => ({ ...p, responsiveness: [] }))} className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium">
-                      Clear
-                    </button>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {RESPONSIVENESS_BUCKETS.map((b) => (
-                    <button
-                      key={b.id}
-                      onClick={() => toggleChip("responsiveness", b.id)}
-                      className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                        localFilters.responsiveness.includes(b.id) ? "bg-[#7d5a50] text-white" : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
-                      }`}
-                    >
-                      {b.label}
-                    </button>
-                  ))}
-                </div>
-                <p className="text-[10px] text-[#a89482] mt-2.5 leading-relaxed">
-                  Median business days from your action to the catalyst's first meaningful response. Shown only once at
-                  least {MIN_RESPONSIVENESS_SAMPLE} eligible enquiries exist.
-                </p>
-              </>
-            )}
-
-            {[
-              { type: "programmeType", field: "programmeType", label: "Programme Type", options: uniqueProgrammeTypes },
-              { type: "supportOffered", field: "supportOffered", label: "Support Offered", options: SUPPORT_TAGS.map((t) => t.label) },
-              { type: "status", field: "status", label: "Status", options: statusOptions },
-              { type: "nextStage", field: "nextStage", label: "Next Stage", options: statusOptions },
-              { type: "sectorFocus", field: "sectorFocus", label: "Sector Focus", options: uniqueSectors },
-              { type: "geographicFocus", field: "geographicFocus", label: "Geographic Focus", options: geographicFocusOptions.map((o) => o.label) },
-              { type: "deliveryFormat", field: "deliveryFormat", label: "Delivery Format", options: uniqueDeliveryFormats },
-              { type: "fundingStage", field: "fundingStage", label: "Funding Stage", options: uniqueFundingStages },
-              { type: "fundingType", field: "fundingType", label: "Funding Type", options: uniqueFundingTypes },
-            ].map(
-              ({ type, field, label, options }) =>
-                headerFilterOpen.type === type && (
-                  <div key={type}>
-                    <div className="flex items-center justify-between mb-3">
-                      <label className="text-xs font-semibold text-[#4a352f]">{label}</label>
-                      {localFilters[field].length > 0 && (
-                        <button onClick={() => setLocalFilters((p) => ({ ...p, [field]: [] }))} className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium">
-                          Clear
-                        </button>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5 max-h-[220px] overflow-y-auto">
-                      {options.length === 0 && <span className="text-xs text-[#a89482]">No data available</span>}
-                      {options.map((value) => (
-                        <button
-                          key={value}
-                          onClick={() => toggleChip(field, value)}
-                          className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                            localFilters[field].includes(value) ? "bg-[#7d5a50] text-white" : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
-                          }`}
-                        >
-                          {value}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ),
-            )}
-
-            {[
-              { type: "duration", field: "durationText", label: "Duration / Start Date", placeholder: "e.g. 6 months" },
-              { type: "programmeSponsor", field: "programmeSponsor", label: "Programme Sponsor", placeholder: "Search sponsor..." },
-              { type: "location", field: "location", label: "Location", placeholder: "Search location..." },
-              { type: "cohortSize", field: "cohortSize", label: "Cohort Size", placeholder: "Search cohort size..." },
-              { type: "programmeCost", field: "programmeCost", label: "Programme Cost", placeholder: "Search cost..." },
-              { type: "eligibility", field: "eligibility", label: "Eligibility Requirements", placeholder: "Search eligibility..." },
-              { type: "fundingAvailable", field: "fundingAvailable", label: "Funding Available", placeholder: "Search amount..." },
-              { type: "servicesOffered", field: "servicesOffered", label: "Services Offered", placeholder: "Search services..." },
-              { type: "reportingRequirements", field: "reportingRequirements", label: "Reporting Requirements", placeholder: "Search requirements..." },
-            ].map(
-              ({ type, field, label, placeholder }) =>
-                headerFilterOpen.type === type && (
-                  <div key={type}>
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="text-xs font-semibold text-[#4a352f]">{label}</label>
-                      {localFilters[field] && (
-                        <button onClick={() => setLocalFilters((p) => ({ ...p, [field]: "" }))} className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium">
-                          Clear
-                        </button>
-                      )}
-                    </div>
-                    <input
-                      autoFocus
-                      type="text"
-                      value={localFilters[field]}
-                      onChange={(e) => setLocalFilters((p) => ({ ...p, [field]: e.target.value }))}
-                      placeholder={placeholder}
-                      className="w-full px-3 py-2 border border-[#c8b6a6] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#7d5a50]/20"
-                    />
-                  </div>
-                ),
-            )}
           </div>
         </PopupPortal>
       )}
