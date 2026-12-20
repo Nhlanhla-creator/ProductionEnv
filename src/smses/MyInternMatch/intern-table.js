@@ -1,26 +1,12 @@
 "use client"
 
-import { useState, useEffect, useMemo, useCallback, useRef } from "react"
+import { useState, useEffect, useMemo, useCallback } from "react"
 import {
   X,
   Eye,
   ChevronRight,
-  ChevronDown,
-  SlidersHorizontal,
-  GripVertical,
-  RotateCcw,
-  Settings,
-  Trash2,
-  Plus,
   LayoutGrid,
-  CheckCircle,
-  Search,
-  ArrowUp,
-  ArrowDown,
-  ArrowUpDown,
   ArrowRight,
-  Pin,
-  PinOff,
   Bookmark,
   MoreVertical,
   HelpCircle,
@@ -29,7 +15,6 @@ import {
   Target,
   MessageSquare,
   XCircle,
-  Info,
   Hash,
 } from "lucide-react"
 import {
@@ -45,6 +30,7 @@ import {
   setDoc,
 } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
+import SmartTable from "../../components/smartTable/SmartTable"
 import {
   getScopedApplicationDocuments,
   resolveApplicationScope,
@@ -53,7 +39,6 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { storage } from "../../firebaseConfig"
 import "react-day-picker/dist/style.css"
 import { createPortal } from "react-dom"
-import "react-circular-progressbar/dist/styles.css"
 import emailjs from "@emailjs/browser"
 import { API_KEYS } from "../../API"
 import InternDetailsModal from "./InternDetailsModal"
@@ -72,176 +57,6 @@ export const INTERN_APPLICATION_FILTER_EVENT = "intern-application-filter"
 /* Applications page → table. Detail is a [min, max] score band, from the band
    picker on the row the user opened. */
 export const INTERN_MATCH_RANGE_EVENT = "intern-match-range-filter"
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   Reference data
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-const southAfricanProvinces = [
-  "Eastern Cape",
-  "Free State",
-  "Gauteng",
-  "KwaZulu-Natal",
-  "Limpopo",
-  "Mpumalanga",
-  "North West",
-  "Northern Cape",
-  "Western Cape",
-].sort((a, b) => a.localeCompare(b))
-
-const southAfricanInstitutions = [
-  // Traditional Universities
-  "University of Cape Town (UCT)",
-  "University of the Witwatersrand (Wits)",
-  "Stellenbosch University",
-  "University of Pretoria (UP)",
-  "University of KwaZulu-Natal (UKZN)",
-  "Rhodes University",
-  "University of the Free State (UFS)",
-  "University of Johannesburg (UJ)",
-  "University of the Western Cape (UWC)",
-  "University of Limpopo",
-  "North-West University (NWU)",
-  "University of Venda",
-  "University of Fort Hare",
-  "University of Zululand",
-  "University of South Africa (UNISA)",
-  "Nelson Mandela University",
-  "University of Mpumalanga",
-  "Sefako Makgatho Health Sciences University",
-  "Sol Plaatje University",
-
-  // Universities of Technology
-  "Cape Peninsula University of Technology (CPUT)",
-  "Central University of Technology (CUT)",
-  "Durban University of Technology (DUT)",
-  "Mangosuthu University of Technology (MUT)",
-  "Tshwane University of Technology (TUT)",
-  "Vaal University of Technology (VUT)",
-  "Walter Sisulu University",
-
-  // TVET Colleges - Eastern Cape
-  "Buffalo City TVET College",
-  "Eastcape Midlands TVET College",
-  "Ikhala TVET College",
-  "Ingwe TVET College",
-  "King Hintsa TVET College",
-  "King Sabata Dalindyebo TVET College",
-  "Lovedale TVET College",
-  "Port Elizabeth TVET College",
-
-  // TVET Colleges - Free State
-  "Flavius Mareka TVET College",
-  "Goldfields TVET College",
-  "Maluti TVET College",
-  "Motheo TVET College",
-
-  // TVET Colleges - Gauteng
-  "Central Johannesburg TVET College",
-  "Ekurhuleni East TVET College",
-  "Ekurhuleni West TVET College",
-  "Sedibeng TVET College",
-  "South West Gauteng TVET College",
-  "Tshwane North TVET College",
-  "Tshwane South TVET College",
-  "Western TVET College",
-
-  // TVET Colleges - KwaZulu-Natal
-  "Coastal KZN TVET College",
-  "Elangeni TVET College",
-  "Esayidi TVET College",
-  "Majuba TVET College",
-  "Mnambithi TVET College",
-  "Mthashana TVET College",
-  "Thekwini TVET College",
-  "Umfolozi TVET College",
-  "Umgungundlovu TVET College",
-
-  // TVET Colleges - Limpopo
-  "Capricorn TVET College",
-  "Lephalale TVET College",
-  "Letaba TVET College",
-  "Mopani South East TVET College",
-  "Sekhukhune TVET College",
-  "Vhembe TVET College",
-  "Waterberg TVET College",
-
-  // TVET Colleges - Mpumalanga
-  "Ehlanzeni TVET College",
-  "Gert Sibande TVET College",
-  "Nkangala TVET College",
-
-  // TVET Colleges - North West
-  "ORBIT TVET College",
-  "Taletso TVET College",
-  "Vuselela TVET College",
-
-  // TVET Colleges - Northern Cape
-  "Northern Cape Rural TVET College",
-  "Northern Cape Urban TVET College",
-
-  // TVET Colleges - Western Cape
-  "Boland TVET College",
-  "College of Cape Town",
-  "False Bay TVET College",
-  "Northlink TVET College",
-  "South Cape TVET College",
-  "West Coast TVET College",
-
-  // Private Colleges and Institutions
-  "Damelin",
-  "Boston City Campus",
-  "Varsity College",
-  "Rosebank College",
-  "CTI Education Group",
-  "Pearson Institute of Higher Education (formerly Midrand Graduate Institute)",
-  "Monash South Africa",
-  "AFDA (The South African School of Motion Picture Medium and Live Performance)",
-  "IMM Graduate School",
-  "Milpark Education",
-  "Regent Business School",
-  "MANCOSA",
-  "Richfield Graduate Institute of Technology",
-  "IIE (The Independent Institute of Education)",
-  "CTU Training Solutions",
-  "Oxbridge Academy",
-  "Boston Media House",
-
-  "Other",
-].sort((a, b) => a.localeCompare(b))
-
-const degreeOptions = [
-  {
-    group: "Undergraduate Degrees",
-    options: [
-      "Bachelor of Commerce (BCom)",
-      "Bachelor of Business Administration (BBA)",
-      "Bachelor of Arts (BA)",
-      "Bachelor of Science (BSc)",
-      "Bachelor of Engineering (BEng)",
-      "Bachelor of Technology (BTech)",
-      "Bachelor of Education (BEd)",
-      "Bachelor of Law (LLB)",
-      "Bachelor of Medicine (MBChB)",
-      "Bachelor of Accounting Science (BAcc)",
-      "Bachelor of Social Work (BSW)",
-      "Bachelor of Fine Arts (BFA)",
-    ],
-  },
-  {
-    group: "Diplomas",
-    options: ["National Diploma", "Higher Certificate", "Advanced Diploma", "Postgraduate Diploma"],
-  },
-  {
-    group: "TVET Qualifications",
-    options: ["N6 Certificate", "N5 Certificate", "N4 Certificate", "NCV Level 4", "NCV Level 3", "NCV Level 2"],
-  },
-  { group: "Postgraduate", options: ["Honours Degree", "Master's Degree", "Doctoral Degree (PhD)"] },
-  { group: "Other", options: ["Other"] },
-]
-
-const institutionFilterOptions = southAfricanInstitutions
-const degreeFilterOptions = degreeOptions.flatMap((g) => g.options)
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Shared helpers
@@ -273,7 +88,7 @@ const TruncatedText = ({ text, maxLength = 30 }) => {
   const [isExpanded, setIsExpanded] = useState(false)
 
   if (!text || text === "-" || text === "Not specified" || text === "Various") {
-    return <span style={{ color: "#a89482", fontSize: "0.75rem" }}>{text || "-"}</span>
+    return <span style={{ color: "#6B6B6B", fontSize: "0.75rem" }}>{text || "-"}</span>
   }
 
   const shouldTruncate = text.length > maxLength
@@ -287,7 +102,7 @@ const TruncatedText = ({ text, maxLength = 30 }) => {
           style={{
             background: "none",
             border: "none",
-            color: "#a67c52",
+            color: "#9E6E3C",
             cursor: "pointer",
             fontSize: "0.7rem",
             marginLeft: "4px",
@@ -308,17 +123,17 @@ const TruncatedText = ({ text, maxLength = 30 }) => {
 
 const getScoreColor = (score) => {
   if (score >= 80) return "#22c55e"
-  if (score >= 60) return "#f59e0b"
+  if (score >= 60) return "#B86E00"
   return "#ef4444"
 }
 
 /* Every status the table can produce now has a colour. Completed previously
    carried Declined's pink background with Accepted's green text. */
 const STATUS_TYPES = {
-  Matched: { color: "#F5F0E1", textColor: "#7D5A50" },
+  Matched: { color: "#F2F0E6", textColor: "#754A2D" },
   Requested: { color: "#E8EAF6", textColor: "#3949AB" },
   Applied: { color: "#E3F2FD", textColor: "#1565C0" },
-  Shortlisted: { color: "#FFF3E0", textColor: "#F57C00" },
+  Shortlisted: { color: "#FFF1DC", textColor: "#F57C00" },
   "Contacted/Interview": { color: "#F3E5F5", textColor: "#7B1FA2" },
   Confirmed: { color: "#E8F5E8", textColor: "#388E3C" },
   "Confirmed/Term Sheet Sign": { color: "#E8F5E8", textColor: "#388E3C" },
@@ -418,36 +233,6 @@ const PopupPortal = ({ children }) => {
   return createPortal(children, document.body)
 }
 
-/* ─── Column header info tooltip ──────────────────────────────────────────
-   Portaled to <body> because the header cell is sticky and would otherwise
-   clip the bubble. */
-const HeaderInfoTooltip = ({ text }) => {
-  const [rect, setRect] = useState(null)
-  if (!text) return null
-  return (
-    <span
-      onMouseEnter={(e) => setRect(e.currentTarget.getBoundingClientRect())}
-      onMouseLeave={() => setRect(null)}
-      className="inline-flex"
-    >
-      <Info size={12} style={{ color: "#d9c7b8" }} className="opacity-80 hover:opacity-100" />
-      {rect && (
-        <PopupPortal>
-          <div
-            className="fixed z-[1200] bg-[#4a352f] text-[#faf7f2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal"
-            style={{
-              top: rect.bottom + 8,
-              left: Math.min(Math.max(rect.left - 90, 12), window.innerWidth - 232),
-              width: "220px",
-            }}
-          >
-            {text}
-          </div>
-        </PopupPortal>
-      )}
-    </span>
-  )
-}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Match scoring (unchanged)
@@ -671,20 +456,6 @@ const dedupeAvailabilities = (list) => {
   return out
 }
 
-/* Location / institution / degree strings can differ only by case or stray
-   whitespace — that's what produced duplicate chips in the filter popovers.
-   Keep the first spelling seen, compare on a normalised key. */
-const dedupeLabels = (values) => {
-  const seen = new Map()
-  for (const raw of values) {
-    if (raw === null || raw === undefined) continue
-    const value = String(raw).trim()
-    if (!value || value === "-" || value.toLowerCase() === "not specified") continue
-    const key = value.toLowerCase()
-    if (!seen.has(key)) seen.set(key, value)
-  }
-  return [...seen.values()].sort((a, b) => a.localeCompare(b))
-}
 
 /* Converts availability rows into the exact shape the calendar expects — the
    same shape SupportSMETable writes into smeCalendarEvents. */
@@ -980,10 +751,10 @@ const NextStageIndicator = ({ currentStage }) => {
     <div
       style={{
         padding: "4px 8px",
-        backgroundColor: "#f5f0e1",
+        backgroundColor: "#F2F0E6",
         borderRadius: "4px",
         fontSize: "12px",
-        color: "#a89482",
+        color: "#6B6B6B",
         display: "inline-block",
       }}
     >
@@ -996,8 +767,8 @@ const NextStageIndicator = ({ currentStage }) => {
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-      <ChevronRight size={14} color="#7d5a50" />
-      <span style={{ fontSize: "12px", fontWeight: "500", color: "#4a352f" }}>{nextStageName}</span>
+      <ChevronRight size={14} color="#754A2D" />
+      <span style={{ fontSize: "12px", fontWeight: "500", color: "#372C27" }}>{nextStageName}</span>
     </div>
   )
 }
@@ -1050,30 +821,7 @@ const COLUMN_DEFS = {
   nextStage: { label: "Next Stage", width: 132, filterType: "nextStage", visible: false, priority: 4, sortable: false, tooltip: "The stage this application moves to next if you advance it." },
 }
 
-const DEFAULT_COLUMN_ORDER = Object.keys(COLUMN_DEFS)
-const DEFAULT_COLUMN_VISIBILITY = Object.fromEntries(
-  DEFAULT_COLUMN_ORDER.map((k) => [k, COLUMN_DEFS[k].visible !== false]),
-)
-const DEFAULT_COLUMN_WIDTHS = Object.fromEntries(DEFAULT_COLUMN_ORDER.map((k) => [k, COLUMN_DEFS[k].width]))
-const DEFAULT_PINNED = Object.fromEntries(DEFAULT_COLUMN_ORDER.map((k) => [k, null]))
-const DEFAULT_DENSITY = "comfortable"
-
-/* Candidate and Action can't be hidden or reordered, so they aren't in
-   COLUMN_DEFS — but they resize like everything else, and their widths live
-   under these reserved keys inside the same columnWidths map. */
-const APPID_KEY = "__appId__"
-const CANDIDATE_KEY = "__candidate__"
-const ACTION_KEY = "__action__"
-const FIXED_WIDTHS = { [APPID_KEY]: 132, [CANDIDATE_KEY]: 206, [ACTION_KEY]: 196 }
-const MIN_COLUMN_WIDTH = 84
-
-/* ─── Saved views + filter persistence ──────────────────────────────────── */
-
-const BUILTIN_VIEW_ID = "__default__"
-// v4: the fixed columns now store their widths in this map too, so a v3 view
-// would leave them undefined.
-const VIEWS_STORAGE_KEY = "intern-table-views-v5"
-const FILTERS_STORAGE_KEY = "intern-table-filters-v2"
+/* ─── Saved matches (bookmarks) ─────────────────────────────────────────── */
 const SAVED_STORAGE_KEY = "intern-table-saved-v1"
 
 const loadSavedMatches = () => {
@@ -1092,138 +840,6 @@ const persistSavedMatches = (saved) => {
     window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(saved))
   } catch {
     // Non-fatal.
-  }
-}
-
-const EMPTY_FILTERS = {
-  name: [],
-  applicationId: [],
-  applicationRequest: [],
-  matchRange: [0, 100],
-  bigScoreRange: [0, 100],
-  qualification: [],
-  keySkills: [],
-  availableFrom: "",
-  availableTo: "",
-  status: [],
-  institution: [],
-  degree: [],
-  field: [],
-  location: [],
-  locationFlexibility: [],
-  languages: [],
-  fundingProgramType: [],
-  nextStage: [],
-}
-
-const sanitizeColumnOrder = (order) => {
-  if (!Array.isArray(order)) return [...DEFAULT_COLUMN_ORDER]
-  const known = new Set(DEFAULT_COLUMN_ORDER)
-  const deduped = order.filter((key) => known.has(key))
-  const missing = DEFAULT_COLUMN_ORDER.filter((key) => !deduped.includes(key))
-  return [...deduped, ...missing]
-}
-
-const createDefaultViewLayout = () => ({
-  columnVisibility: { ...DEFAULT_COLUMN_VISIBILITY },
-  columnOrder: [...DEFAULT_COLUMN_ORDER],
-  columnWidths: { ...DEFAULT_COLUMN_WIDTHS, ...FIXED_WIDTHS },
-  pinned: { ...DEFAULT_PINNED },
-  density: DEFAULT_DENSITY,
-})
-
-const createBuiltinDefaultView = () => ({
-  id: BUILTIN_VIEW_ID,
-  name: "Default",
-  description: "",
-  builtin: true,
-  ...createDefaultViewLayout(),
-})
-
-const sanitizeView = (view, fallbackId) => ({
-  id: view?.id || fallbackId,
-  name: (view?.name || "Untitled view").toString(),
-  description: (view?.description || "").toString(),
-  builtin: !!view?.builtin,
-  columnVisibility: { ...DEFAULT_COLUMN_VISIBILITY, ...(view?.columnVisibility || {}) },
-  columnOrder: sanitizeColumnOrder(view?.columnOrder),
-  columnWidths: { ...DEFAULT_COLUMN_WIDTHS, ...FIXED_WIDTHS, ...(view?.columnWidths || {}) },
-  pinned: { ...DEFAULT_PINNED, ...(view?.pinned || {}) },
-  density: view?.density || DEFAULT_DENSITY,
-})
-
-const loadViewsState = () => {
-  const freshDefault = () => ({
-    activeViewId: BUILTIN_VIEW_ID,
-    views: { [BUILTIN_VIEW_ID]: createBuiltinDefaultView() },
-  })
-  if (typeof window === "undefined") return freshDefault()
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(VIEWS_STORAGE_KEY) || "null")
-    const rawViews = saved?.views && typeof saved.views === "object" ? saved.views : {}
-    const views = {}
-    Object.entries(rawViews).forEach(([id, v]) => {
-      views[id] = sanitizeView(v, id)
-    })
-    views[BUILTIN_VIEW_ID] = views[BUILTIN_VIEW_ID]
-      ? { ...views[BUILTIN_VIEW_ID], id: BUILTIN_VIEW_ID, name: "Default", builtin: true }
-      : createBuiltinDefaultView()
-    const activeViewId = saved?.activeViewId && views[saved.activeViewId] ? saved.activeViewId : BUILTIN_VIEW_ID
-    return { activeViewId, views }
-  } catch {
-    return freshDefault()
-  }
-}
-
-const persistViewsState = (state) => {
-  if (typeof window === "undefined") return
-  try {
-    window.localStorage.setItem(VIEWS_STORAGE_KEY, JSON.stringify(state))
-  } catch {
-    // Storage can fail (private browsing, quota) — the table still works this session.
-  }
-}
-
-const loadFilterState = () => {
-  if (typeof window === "undefined") return { filters: { ...EMPTY_FILTERS }, sort: null }
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(FILTERS_STORAGE_KEY) || "null")
-    const merged = { ...EMPTY_FILTERS, ...(saved?.filters || {}) }
-    // A value stored by an older build as a string would blow up .includes.
-    Object.keys(EMPTY_FILTERS).forEach((key) => {
-      if (Array.isArray(EMPTY_FILTERS[key]) && !Array.isArray(merged[key])) {
-        merged[key] = merged[key] ? [merged[key].toString()] : []
-      }
-    })
-    /* matchRange and bigScoreRange hold numbers, not selected values, so the
-       coercion above can leave either as a one-element array of a string. Put
-       them back to numeric pairs — every filter comparison depends on it. */
-    const fixRange = (range) =>
-      Array.isArray(range) && range.length === 2 && range.every((n) => Number.isFinite(Number(n)))
-        ? [Number(range[0]), Number(range[1])]
-        : [0, 100]
-    merged.matchRange = fixRange(merged.matchRange)
-    merged.bigScoreRange = fixRange(merged.bigScoreRange)
-    return { filters: merged, sort: saved?.sort?.key ? saved.sort : null }
-  } catch {
-    return { filters: { ...EMPTY_FILTERS }, sort: null }
-  }
-}
-
-const persistFilterState = (filters, sort) => {
-  if (typeof window === "undefined") return
-  try {
-    window.localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify({ filters, sort }))
-  } catch {
-    // Non-fatal.
-  }
-}
-
-const generateViewId = () => {
-  try {
-    return `view_${crypto.randomUUID()}`
-  } catch {
-    return `view_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
   }
 }
 
@@ -1310,7 +926,6 @@ export function InternTablePage({ filters, stageFilter, applicationFilter, profi
 
   const [savedMatches, setSavedMatches] = useState(() => loadSavedMatches())
   const [showSavedOnly, setShowSavedOnly] = useState(false)
-  const [hoveredRowKey, setHoveredRowKey] = useState(null)
 
   useEffect(() => {
     persistSavedMatches(savedMatches)
@@ -1342,13 +957,11 @@ export function InternTablePage({ filters, stageFilter, applicationFilter, profi
   const activeApplicationFilter = applicationFilter ?? eventApplicationFilter
 
   /* "View All Matches" drops the score band too — it arrived with the
-     application, so leaving it behind would make the button look broken.
-     setLocalFilters is declared just below; that's fine, this only runs on
-     click, long after render has finished. */
+     application, so leaving it behind would make the button look broken. */
   const clearApplicationFilter = () => {
     setEventApplicationFilter(null)
     window.dispatchEvent(new CustomEvent(INTERN_APPLICATION_FILTER_EVENT, { detail: null }))
-    setLocalFilters((prev) => ({ ...prev, matchRange: [0, 100] }))
+    setMatchRange([0, 100])
     // Drop the params too, or a refresh would put the filter straight back.
     if (typeof window !== "undefined" && window.history?.replaceState) {
       const url = new URL(window.location.href)
@@ -1359,74 +972,25 @@ export function InternTablePage({ filters, stageFilter, applicationFilter, profi
     }
   }
 
-  /* Filters + sort, restored from the last visit — but a band carried in the
-     link wins over the stored match range, so the eye on the Applications page
-     lands on exactly the rows it counted. Seeded in the initializer rather than
-     an effect so the table never paints the old range first. */
-  const initialFilterState = useMemo(() => {
-    const state = loadFilterState()
-    const seededRange = readMatchRangeFromUrl()
-    return seededRange ? { ...state, filters: { ...state.filters, matchRange: seededRange } } : state
-  }, [])
-  const [localFilters, setLocalFilters] = useState(initialFilterState.filters)
-  const [sortConfig, setSortConfig] = useState(initialFilterState.sort)
-
-  /* The table may already be mounted when the Applications page fires — a
-     tabbed shell switching panes never remounts it, so the URL seed above
-     never runs. */
+  /* The score band My Requests sends (URL on first open, an event when the table is already mounted).
+     Sorting, column filters, views and layout now live in the BIG Smart Table (Platform QA brief v2, 5). */
+  const [matchRange, setMatchRange] = useState(() => readMatchRangeFromUrl() || [0, 100])
   useEffect(() => {
     const onRange = (e) => {
       const range = e.detail
       if (!Array.isArray(range) || range.length !== 2) return
       const min = Math.max(0, Math.min(100, Number(range[0]) || 0))
       const max = Math.max(0, Math.min(100, Number(range[1]) ?? 100))
-      setLocalFilters((prev) => ({ ...prev, matchRange: min <= max ? [min, max] : [max, min] }))
+      setMatchRange(min <= max ? [min, max] : [max, min])
     }
     window.addEventListener(INTERN_MATCH_RANGE_EVENT, onRange)
     return () => window.removeEventListener(INTERN_MATCH_RANGE_EVENT, onRange)
   }, [])
 
   const clearMatchRange = () => {
-    setLocalFilters((prev) => ({ ...prev, matchRange: [0, 100] }))
+    setMatchRange([0, 100])
     stripMatchRangeParams()
   }
-
-  // Views
-  const [viewsState, setViewsState] = useState(() => loadViewsState())
-  const initialActiveView = viewsState.views[viewsState.activeViewId] || viewsState.views[BUILTIN_VIEW_ID]
-  const [columnVisibility, setColumnVisibility] = useState(() => initialActiveView.columnVisibility)
-  const [columnOrder, setColumnOrder] = useState(() => initialActiveView.columnOrder)
-  const [columnWidths, setColumnWidths] = useState(() => initialActiveView.columnWidths)
-  const [pinned, setPinned] = useState(() => initialActiveView.pinned)
-  const [density, setDensity] = useState(() => initialActiveView.density)
-
-  const [showCustomizeMenu, setShowCustomizeMenu] = useState(false)
-  const [customizeMenuRect, setCustomizeMenuRect] = useState(null)
-  const [showNewViewForm, setShowNewViewForm] = useState(false)
-  const [newViewName, setNewViewName] = useState("")
-  const [newViewDescription, setNewViewDescription] = useState("")
-  const [editingViewMeta, setEditingViewMeta] = useState(null)
-  const [columnSearch, setColumnSearch] = useState("")
-
-  // Drag-to-reorder / resize
-  const [draggedColumn, setDraggedColumn] = useState(null)
-  const [dragOverColumn, setDragOverColumn] = useState(null)
-  const [dragHintRect, setDragHintRect] = useState(null)
-  const resizingRef = useRef(null)
-  const [resizingColumn, setResizingColumn] = useState(null)
-
-  const [headerFilterOpen, setHeaderFilterOpen] = useState(null)
-  const [chipSearch, setChipSearch] = useState("")
-
-  // Viewport, for responsive column collapse
-  const [viewportWidth, setViewportWidth] = useState(typeof window === "undefined" ? 1440 : window.innerWidth)
-  useEffect(() => {
-    const onResize = () => setViewportWidth(window.innerWidth)
-    window.addEventListener("resize", onResize)
-    return () => window.removeEventListener("resize", onResize)
-  }, [])
-
-  const activeView = viewsState.views[viewsState.activeViewId] || viewsState.views[BUILTIN_VIEW_ID]
 
   const toast = useCallback((type, message, ms = 3000) => {
     setNotification({ type, message })
@@ -1955,283 +1519,6 @@ const sendMessageToIntern = useCallback(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [effectiveUserId, applicationsByIntern])
 
-  /* ─── View + filter persistence ───────────────────────────────────────── */
-  useEffect(() => {
-    setViewsState((prev) => {
-      const current = prev.views[prev.activeViewId]
-      if (!current) return prev
-      const updated = { ...current, columnVisibility, columnOrder, columnWidths, pinned, density }
-      const next = { ...prev, views: { ...prev.views, [prev.activeViewId]: updated } }
-      persistViewsState(next)
-      return next
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [columnVisibility, columnOrder, columnWidths, pinned, density])
-
-  useEffect(() => {
-    persistFilterState(localFilters, sortConfig)
-  }, [localFilters, sortConfig])
-
-  const switchToView = (viewId) => {
-    const target = viewsState.views[viewId]
-    if (!target) return
-    setViewsState((prev) => {
-      const next = { ...prev, activeViewId: viewId }
-      persistViewsState(next)
-      return next
-    })
-    setColumnVisibility(target.columnVisibility)
-    setColumnOrder(target.columnOrder)
-    setColumnWidths(target.columnWidths)
-    setPinned(target.pinned)
-    setDensity(target.density)
-  }
-
-  const createNewView = () => {
-    const trimmedName = newViewName.trim()
-    if (!trimmedName) return
-    const id = generateViewId()
-    const newView = {
-      id,
-      name: trimmedName,
-      description: newViewDescription.trim(),
-      builtin: false,
-      columnVisibility: { ...columnVisibility },
-      columnOrder: [...columnOrder],
-      columnWidths: { ...columnWidths },
-      pinned: { ...pinned },
-      density,
-    }
-    setViewsState((prev) => {
-      const next = { activeViewId: id, views: { ...prev.views, [id]: newView } }
-      persistViewsState(next)
-      return next
-    })
-    setNewViewName("")
-    setNewViewDescription("")
-    setShowNewViewForm(false)
-    toast("success", `View "${trimmedName}" created`)
-  }
-
-  const startEditingViewMeta = (view) =>
-    setEditingViewMeta({ id: view.id, name: view.name, description: view.description, builtin: !!view.builtin })
-
-  const saveViewMeta = () => {
-    if (!editingViewMeta) return
-    const trimmedName = editingViewMeta.name.trim()
-    if (!trimmedName && !editingViewMeta.builtin) return
-    setViewsState((prev) => {
-      const existing = prev.views[editingViewMeta.id]
-      if (!existing) return prev
-      const updated = {
-        ...existing,
-        name: existing.builtin ? existing.name : trimmedName,
-        description: editingViewMeta.description.trim(),
-      }
-      const next = { ...prev, views: { ...prev.views, [editingViewMeta.id]: updated } }
-      persistViewsState(next)
-      return next
-    })
-    setEditingViewMeta(null)
-  }
-
-  const removeView = (viewId) => {
-    if (viewId === BUILTIN_VIEW_ID) return
-    const wasActive = viewsState.activeViewId === viewId
-    setViewsState((prev) => {
-      const { [viewId]: _removed, ...restViews } = prev.views
-      const nextActiveId = prev.activeViewId === viewId ? BUILTIN_VIEW_ID : prev.activeViewId
-      const next = { activeViewId: nextActiveId, views: restViews }
-      persistViewsState(next)
-      return next
-    })
-    if (wasActive) {
-      const def = viewsState.views[BUILTIN_VIEW_ID]
-      setColumnVisibility(def.columnVisibility)
-      setColumnOrder(def.columnOrder)
-      setColumnWidths(def.columnWidths)
-      setPinned(def.pinned)
-      setDensity(def.density)
-    }
-    toast("success", "View deleted")
-  }
-
-  const resetActiveViewToDefault = () => {
-    const layout = createDefaultViewLayout()
-    setColumnVisibility(layout.columnVisibility)
-    setColumnOrder(layout.columnOrder)
-    setColumnWidths(layout.columnWidths)
-    setPinned(layout.pinned)
-    setDensity(layout.density)
-    toast("success", `"${activeView.name}" reset to factory defaults`)
-  }
-
-  const toggleColumn = (key) => setColumnVisibility((prev) => ({ ...prev, [key]: !prev[key] }))
-
-  const cyclePin = (key) =>
-    setPinned((prev) => ({
-      ...prev,
-      [key]: prev[key] === "left" ? "right" : prev[key] === "right" ? null : "left",
-    }))
-
-  /* ─── Drag to reorder ─────────────────────────────────────────────────── */
-  const handleColumnDragStart = (e, key) => {
-    setDraggedColumn(key)
-    setDragHintRect(null)
-    try {
-      e.dataTransfer.effectAllowed = "move"
-      e.dataTransfer.setData("text/plain", key)
-    } catch {}
-  }
-  const handleColumnDragOver = (e, key) => {
-    e.preventDefault()
-    e.dataTransfer.dropEffect = "move"
-    if (key !== dragOverColumn) setDragOverColumn(key)
-  }
-  const handleColumnDrop = (e, key) => {
-    e.preventDefault()
-    if (!draggedColumn || draggedColumn === key) {
-      setDraggedColumn(null)
-      setDragOverColumn(null)
-      return
-    }
-    setColumnOrder((prev) => {
-      const next = [...prev]
-      const fromIdx = next.indexOf(draggedColumn)
-      const toIdx = next.indexOf(key)
-      if (fromIdx === -1 || toIdx === -1) return prev
-      next.splice(fromIdx, 1)
-      next.splice(toIdx, 0, draggedColumn)
-      return next
-    })
-    setDraggedColumn(null)
-    setDragOverColumn(null)
-  }
-  const handleColumnDragEnd = () => {
-    setDraggedColumn(null)
-    setDragOverColumn(null)
-  }
-
-  /* ─── Widths + resize ───────────────────────────────────────────────────
-     widthOf is declared here, above startResize, because startResize calls it —
-     a const referenced before its initializer throws at render. It covers the
-     reorderable columns *and* the two fixed ones, so every column in the table
-     can be dragged wider. */
-  const widthOf = useCallback(
-    (key) => columnWidths[key] ?? COLUMN_DEFS[key]?.width ?? FIXED_WIDTHS[key] ?? 140,
-    [columnWidths],
-  )
-
-  const startResize = (e, key) => {
-    e.preventDefault()
-    e.stopPropagation()
-    const startX = e.clientX
-    const startWidth = widthOf(key)
-    resizingRef.current = key
-    setResizingColumn(key)
-
-    const onMove = (ev) => {
-      const next = Math.max(MIN_COLUMN_WIDTH, startWidth + (ev.clientX - startX))
-      setColumnWidths((prev) => ({ ...prev, [key]: next }))
-    }
-    const onUp = () => {
-      resizingRef.current = null
-      setResizingColumn(null)
-      document.body.style.cursor = ""
-      document.body.style.userSelect = ""
-      window.removeEventListener("mousemove", onMove)
-      window.removeEventListener("mouseup", onUp)
-    }
-
-    document.body.style.cursor = "col-resize"
-    document.body.style.userSelect = "none"
-    window.addEventListener("mousemove", onMove)
-    window.addEventListener("mouseup", onUp)
-  }
-
-  // Double-click a divider to put that column back to its default width.
-  const resetColumnWidth = (key) =>
-    setColumnWidths((prev) => ({
-      ...prev,
-      [key]: COLUMN_DEFS[key]?.width ?? FIXED_WIDTHS[key] ?? 140,
-    }))
-
-  const ColumnResizer = ({ colKey }) => (
-    <div
-      className="it-resize"
-      onMouseDown={(e) => startResize(e, colKey)}
-      onDoubleClick={(e) => {
-        e.stopPropagation()
-        resetColumnWidth(colKey)
-      }}
-      onClick={(e) => e.stopPropagation()}
-      onDragStart={(e) => {
-        e.preventDefault()
-        e.stopPropagation()
-      }}
-      title="Drag to resize · double-click to reset"
-      style={{ background: resizingColumn === colKey ? "rgba(255,255,255,0.35)" : undefined }}
-    />
-  )
-
-  /* ─── Header filter + sort ────────────────────────────────────────────── */
-  const openHeaderFilter = (type, event) => {
-    event.stopPropagation()
-    const rect = event.currentTarget.getBoundingClientRect()
-    setChipSearch("")
-    setHeaderFilterOpen((prev) => (prev?.type === type ? null : { type, rect }))
-  }
-  const closeHeaderFilter = () => {
-    setHeaderFilterOpen(null)
-    setChipSearch("")
-  }
-
-  const toggleSort = (key, event) => {
-    event.stopPropagation()
-    setSortConfig((prev) => {
-      if (!prev || prev.key !== key) return { key, dir: "asc" }
-      if (prev.dir === "asc") return { key, dir: "desc" }
-      return null
-    })
-  }
-
-  const FilterTrigger = ({ type, active }) => (
-    <button
-      type="button"
-      onClick={(e) => openHeaderFilter(type, e)}
-      className={`flex-shrink-0 w-5 h-5 flex items-center justify-center rounded transition-colors ${
-        active ? "text-[#e6d7c3]" : "text-[#c8b6a6] hover:text-white"
-      }`}
-      title="Filter this column"
-    >
-      <SlidersHorizontal size={11} />
-    </button>
-  )
-
-  const SortTrigger = ({ columnKey }) => {
-    const isActive = sortConfig?.key === columnKey
-    return (
-      <button
-        type="button"
-        onClick={(e) => toggleSort(columnKey, e)}
-        className={`flex-shrink-0 w-5 h-5 flex items-center justify-center rounded transition-colors ${
-          isActive ? "text-[#e6d7c3]" : "text-[#c8b6a6] hover:text-white"
-        }`}
-        title={isActive ? (sortConfig.dir === "asc" ? "Sort descending" : "Clear sort") : "Sort ascending"}
-      >
-        {isActive ? (
-          sortConfig.dir === "asc" ? (
-            <ArrowUp size={11} />
-          ) : (
-            <ArrowDown size={11} />
-          )
-        ) : (
-          <ArrowUpDown size={11} />
-        )}
-      </button>
-    )
-  }
-
   /* ─── Popup plumbing ──────────────────────────────────────────────────── */
   const handleViewDetails = (intern) => {
     setSelectedInternDetails(intern)
@@ -2347,14 +1634,6 @@ const sendMessageToIntern = useCallback(
 
 const handleTimeChange = (type, value) => setTimeSlot((prev) => ({ ...prev, [type]: value }))
 
-/* Push into tempDates only if that calendar day isn't already staged. */
-const addTempDate = (value) => {
-  if (!value) return
-  const picked = new Date(value)
-  if (Number.isNaN(picked.getTime())) return
-  const key = dayKeyOf(picked)
-  setTempDates((prev) => (prev.some((d) => dayKeyOf(d) === key) ? prev : [...prev, picked]))
-}
 
 /* Merge staged dates into availabilities, deduped on calendar day against
    both the existing list and each other. */
@@ -3127,52 +2406,6 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
     }
   }
 
-  /* ─── Derived filter options ──────────────────────────────────────────── */
-const uniqueFields = useMemo(
-  () => dedupeLabels(interns.map((i) => formatLabel(i.field))),
-  [interns],
-)
-const uniqueLocationFlex = useMemo(
-  () => dedupeLabels(interns.map((i) => i.locationFlexibility)),
-  [interns],
-)
-const uniqueFundingPrograms = useMemo(
-  () => dedupeLabels(interns.map((i) => i.fundingProgramType)),
-  [interns],
-)
-const uniqueSkills = useMemo(
-  () => dedupeLabels(interns.flatMap((i) => (Array.isArray(i.technicalSkills) ? i.technicalSkills : []))),
-  [interns],
-)
-const uniqueLanguages = useMemo(
-  () => dedupeLabels(interns.flatMap((i) => (Array.isArray(i.languagesSpoken) ? i.languagesSpoken : []))),
-  [interns],
-)
-const statusFilterOptions = APPLICATION_STAGES.map((s) => s.name)
-const uniqueApplicationIds = useMemo(
-  () => dedupeLabels(interns.map((i) => i.applicationRefId)),
-  [interns],
-)
-const uniqueNames = useMemo(
-  () => dedupeLabels(interns.map((i) => (i.internName === "Unnamed Intern" ? "" : i.internName))),
-  [interns],
-)
-const uniqueQualifications = useMemo(
-  () => dedupeLabels(interns.map((i) => i.degree)),
-  [interns],
-)
-const uniqueInstitutions = useMemo(
-  () => dedupeLabels(interns.map((i) => i.institution)),
-  [interns],
-)
-const uniqueLocations = useMemo(
-  () => dedupeLabels(interns.map((i) => i.location)),
-  [interns],
-)
-const uniqueApplicationRequests = useMemo(
-  () => dedupeLabels(interns.map((i) => i.applicationRequest)),
-  [interns],
-)
   const statusOf = useCallback(
     (intern) => updatedStages[intern.id] || intern.pipelineStage || intern.status,
     [updatedStages],
@@ -3181,77 +2414,19 @@ const uniqueApplicationRequests = useMemo(
   /* ─── Filtering + sorting ───────────────────────────────────────────── */
   const preStageInterns = useMemo(() => {
     const user = auth.currentUser
-    const matchesAny = (selected, value) =>
-      selected.length === 0 || selected.some((v) => (value || "").toLowerCase().includes(v.toLowerCase()))
-
     return interns.filter((intern) => {
-      // Arriving from an application's "View Match Table" narrows to that one
-      // internship; "View All Matches" clears it.
+      // Arriving from a request's matches narrows to that request; "View all matches" clears it.
       if (activeApplicationFilter && intern.applicationFullId !== activeApplicationFilter) return false
       if ((user && intern.internId === user.uid) || (effectiveUserId && intern.internId === effectiveUserId))
         return false
       if (hasTooManyMissingFields(intern)) return false
       if (showSavedOnly && !savedMatches[intern.id]) return false
-
       if (filters?.search && !intern.internName.toLowerCase().includes(filters.search.toLowerCase())) return false
-
-      if (!matchesAny(localFilters.name, intern.internName)) return false
-
-      if (
-        (intern.matchPercentage || 0) < localFilters.matchRange[0] ||
-        (intern.matchPercentage || 0) > localFilters.matchRange[1]
-      )
-        return false
-      if ((intern.bigScore || 0) < localFilters.bigScoreRange[0] || (intern.bigScore || 0) > localFilters.bigScoreRange[1])
-        return false
-
-      if (!matchesAny(localFilters.qualification, `${intern.degree || ""} ${formatLabel(intern.field) || ""}`))
-        return false
-
-      if (localFilters.keySkills.length > 0) {
-        const skills = Array.isArray(intern.technicalSkills) ? intern.technicalSkills : []
-        if (!localFilters.keySkills.some((s) => skills.some((v) => v.toLowerCase() === s.toLowerCase()))) return false
-      }
-
-      const availabilityISO = toISODateOnly(intern.availabilityStart || intern.startDate)
-      if (localFilters.availableFrom && (!availabilityISO || availabilityISO < localFilters.availableFrom)) return false
-      if (localFilters.availableTo && (!availabilityISO || availabilityISO > localFilters.availableTo)) return false
-
-      if (!matchesAny(localFilters.applicationId, intern.applicationRefId)) return false
-      if (!matchesAny(localFilters.applicationRequest, intern.applicationRequest)) return false
-      if (!matchesAny(localFilters.institution, intern.institution)) return false
-      if (!matchesAny(localFilters.degree, intern.degree)) return false
-      if (!matchesAny(localFilters.field, formatLabel(intern.field))) return false
-      if (!matchesAny(localFilters.location, intern.location)) return false
-      if (!matchesAny(localFilters.locationFlexibility, intern.locationFlexibility)) return false
-      if (!matchesAny(localFilters.fundingProgramType, intern.fundingProgramType)) return false
-
-      if (localFilters.languages.length > 0) {
-        const langs = Array.isArray(intern.languagesSpoken) ? intern.languagesSpoken : []
-        if (!localFilters.languages.some((l) => langs.some((v) => v.toLowerCase() === l.toLowerCase()))) return false
-      }
-
-      const currentStatusForFilter = statusOf(intern)
-      if (!matchesAny(localFilters.status, currentStatusForFilter)) return false
-
-      if (localFilters.nextStage.length > 0) {
-        const nextStageName = computeNextStageName(currentStatusForFilter)
-        if (!localFilters.nextStage.some((v) => (nextStageName || "").toLowerCase().includes(v.toLowerCase())))
-          return false
-      }
-
+      const m = intern.matchPercentage || 0
+      if (m < matchRange[0] || m > matchRange[1]) return false
       return true
     })
-  }, [
-    interns,
-    localFilters,
-    effectiveUserId,
-    filters,
-    showSavedOnly,
-    savedMatches,
-    statusOf,
-    activeApplicationFilter,
-  ])
+  }, [interns, matchRange, effectiveUserId, filters, showSavedOnly, savedMatches, activeApplicationFilter])
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -3262,192 +2437,25 @@ const uniqueApplicationRequests = useMemo(
     return () => window.removeEventListener(INTERN_ROWS_REQUEST_EVENT, emit)
   }, [preStageInterns, statusOf])
 
-  const filteredInterns = useMemo(() => {
-    const rows = activeStageFilter
-      ? preStageInterns.filter((i) => (statusOf(i) || "").toLowerCase() === activeStageFilter.toLowerCase())
-      : [...preStageInterns]
-
-    if (sortConfig?.key) {
-      const accessors = {
-        internName: (r) => r.internName,
-        applicationId: (r) => r.applicationRefId,
-        applicationRequest: (r) => r.applicationRequest,
-        matchPercentage: (r) => r.matchPercentage || 0,
-        bigScore: (r) => r.bigScore || 0,
-        qualification: (r) => `${r.degree || ""} ${r.field || ""}`,
-        availability: (r) => new Date(r.availabilityStart || r.startDate).getTime() || 0,
-        status: (r) => statusOf(r),
-        institution: (r) => r.institution,
-        degree: (r) => r.degree,
-        field: (r) => r.field,
-        location: (r) => r.location,
-        locationFlexibility: (r) => r.locationFlexibility,
-        fundingProgramType: (r) => r.fundingProgramType,
-      }
-      const accessor = accessors[sortConfig.key]
-      if (accessor) {
-        rows.sort((a, b) => {
-          const av = accessor(a)
-          const bv = accessor(b)
-          if (typeof av === "number" && typeof bv === "number") {
-            return sortConfig.dir === "asc" ? av - bv : bv - av
-          }
-          const cmp = (av || "").toString().localeCompare((bv || "").toString())
-          return sortConfig.dir === "asc" ? cmp : -cmp
-        })
-      }
-    }
-
-    return rows
-  }, [preStageInterns, activeStageFilter, sortConfig, statusOf])
+  const filteredInterns = useMemo(
+    () =>
+      activeStageFilter
+        ? preStageInterns.filter((i) => (statusOf(i) || "").toLowerCase() === activeStageFilter.toLowerCase())
+        : preStageInterns,
+    [preStageInterns, activeStageFilter, statusOf],
+  )
 
   useEffect(() => {
     if (onMatchesCountChange) onMatchesCountChange(filteredInterns.length)
   }, [filteredInterns, onMatchesCountChange])
 
-  /* ─── Filter chrome ───────────────────────────────────────────────────── */
-  const activeFilterCount =
-    localFilters.name.length +
-    localFilters.applicationId.length +
-    localFilters.applicationRequest.length +
-    (localFilters.matchRange[0] > 0 || localFilters.matchRange[1] < 100 ? 1 : 0) +
-    (localFilters.bigScoreRange[0] > 0 || localFilters.bigScoreRange[1] < 100 ? 1 : 0) +
-    localFilters.qualification.length +
-    localFilters.keySkills.length +
-    (localFilters.availableFrom || localFilters.availableTo ? 1 : 0) +
-    localFilters.status.length +
-    localFilters.institution.length +
-    localFilters.degree.length +
-    localFilters.field.length +
-    localFilters.location.length +
-    localFilters.locationFlexibility.length +
-    localFilters.languages.length +
-    localFilters.fundingProgramType.length +
-    localFilters.nextStage.length
-
-  const matchRangeLabel = describeMatchRange(localFilters.matchRange)
-
-  const clearAllFilters = () => {
-    setLocalFilters({ ...EMPTY_FILTERS })
-    setSortConfig(null)
-    stripMatchRangeParams()
-  }
-
-  const getFilterActive = (filterType) => {
-    switch (filterType) {
-      case "applicationId":
-        return localFilters.applicationId.length > 0
-      case "applicationRequest":
-        return localFilters.applicationRequest.length > 0
-      case "match":
-        return localFilters.matchRange[0] > 0 || localFilters.matchRange[1] < 100
-      case "bigScore":
-        return localFilters.bigScoreRange[0] > 0 || localFilters.bigScoreRange[1] < 100
-      case "name":
-        return localFilters.name.length > 0
-      case "qualification":
-        return localFilters.qualification.length > 0
-      case "keySkills":
-        return localFilters.keySkills.length > 0
-      case "availability":
-        return !!localFilters.availableFrom || !!localFilters.availableTo
-      case "status":
-        return localFilters.status.length > 0
-      case "institution":
-        return localFilters.institution.length > 0
-      case "degree":
-        return localFilters.degree.length > 0
-      case "field":
-        return localFilters.field.length > 0
-      case "location":
-        return localFilters.location.length > 0
-      case "locationFlexibility":
-        return localFilters.locationFlexibility.length > 0
-      case "languages":
-        return localFilters.languages.length > 0
-      case "fundingProgramType":
-        return localFilters.fundingProgramType.length > 0
-      case "nextStage":
-        return localFilters.nextStage.length > 0
-      default:
-        return false
-    }
-  }
-
-  const toggleChip = (field, value) =>
-    setLocalFilters((p) => ({
-      ...p,
-      [field]: p[field].includes(value) ? p[field].filter((x) => x !== value) : [...p[field], value],
-    }))
-
-  /* ─── Layout: responsive collapse, pinning, offsets ───────────────────── */
-  const maxPriority = viewportWidth < 640 ? 1 : viewportWidth < 1024 ? 3 : 99
-
-  const visibleColumnKeys = useMemo(
-    () => columnOrder.filter((key) => columnVisibility[key] && COLUMN_DEFS[key].priority <= maxPriority),
-    [columnOrder, columnVisibility, maxPriority],
-  )
-
-  const collapsedByViewport = useMemo(
-    () => columnOrder.filter((key) => columnVisibility[key] && COLUMN_DEFS[key].priority > maxPriority).length,
-    [columnOrder, columnVisibility, maxPriority],
-  )
-
-  const orderedColumns = useMemo(() => {
-    const left = visibleColumnKeys.filter((k) => pinned[k] === "left")
-    const right = visibleColumnKeys.filter((k) => pinned[k] === "right")
-    const middle = visibleColumnKeys.filter((k) => !pinned[k])
-    return [...left, ...middle, ...right]
-  }, [visibleColumnKeys, pinned])
-
-  const appIdWidth = widthOf(APPID_KEY)
-  const candidateWidth = widthOf(CANDIDATE_KEY)
-  const actionWidth = widthOf(ACTION_KEY)
-  // Application ID and Candidate are both frozen to the left, in that order,
-  // so every other sticky offset starts after the pair.
-  const pinnedLeadWidth = appIdWidth + candidateWidth
-
-  const stickyOffsets = useMemo(() => {
-    const offsets = {}
-    let leftAcc = pinnedLeadWidth
-    orderedColumns.forEach((key) => {
-      if (pinned[key] === "left") {
-        offsets[key] = { side: "left", value: leftAcc }
-        leftAcc += widthOf(key)
-      }
-    })
-    // Action is no longer pinned, so right-pinned columns stick to the table
-    // edge itself rather than sitting beside a frozen Action column.
-    let rightAcc = 0
-    ;[...orderedColumns].reverse().forEach((key) => {
-      if (pinned[key] === "right") {
-        offsets[key] = { side: "right", value: rightAcc }
-        rightAcc += widthOf(key)
-      }
-    })
-    return offsets
-  }, [orderedColumns, pinned, widthOf, pinnedLeadWidth])
-
-  const totalWidth = pinnedLeadWidth + actionWidth + orderedColumns.reduce((sum, key) => sum + widthOf(key), 0)
-
-  const cellPadding = density === "compact" ? "0.4rem 0.3rem" : "0.6rem 0.4rem"
-  const headerPadding = density === "compact" ? "0.5rem 0.6rem" : "0.7rem 0.6rem"
-
-  const tableCellStyle = {
-    padding: cellPadding,
-    borderBottom: "1px solid #e6d7c3",
-    borderRight: "1px solid #e6d7c3",
-    fontSize: "0.8rem",
-    verticalAlign: "top",
-    color: "#4a352f",
-    lineHeight: "1.3",
-    overflow: "hidden",
-  }
+  const matchRangeLabel = describeMatchRange(matchRange)
+  const tableCellStyle = { fontSize: 14, color: "#372C27", lineHeight: 1.35 }
 
   const matchContainerStyle = { display: "flex", flexDirection: "column", alignItems: "flex-start", width: "100%" }
-  const progressBarStyle = { width: "60%", height: "6px", background: "#e6d7c3", borderRadius: "3px", overflow: "hidden" }
+  const progressBarStyle = { width: "60%", height: "6px", background: "#E4E4E4", borderRadius: "3px", overflow: "hidden" }
   const progressFillStyle = { height: "100%", borderRadius: "3px", transition: "width 0.3s ease" }
-  const matchScoreStyle = { fontWeight: "600", color: "#4a352f", fontSize: "0.75rem" }
+  const matchScoreStyle = { fontWeight: "600", color: "#372C27", fontSize: "0.75rem" }
   const statusBadgeStyle = {
     padding: "4px 10px",
     borderRadius: "9999px",
@@ -3459,27 +2467,15 @@ const uniqueApplicationRequests = useMemo(
 
   const currentStageFields = getStageFields(selectedStage)
 
-  const searchedColumns = DEFAULT_COLUMN_ORDER.filter((key) =>
-    COLUMN_DEFS[key].label.toLowerCase().includes(columnSearch.toLowerCase()),
-  )
-
   if (loading) {
-    return <div style={{ padding: "40px", textAlign: "center", color: "#7d5a50" }}>Loading applications...</div>
+    return <div style={{ padding: "40px", textAlign: "center", color: "#754A2D" }}>Loading applications...</div>
   }
 
   /* ─── Cell renderer ───────────────────────────────────────────────────── */
-  const renderCell = (key, intern, currentStatus, statusStyle, rowBg) => {
-    const offset = stickyOffsets[key]
-    const stickyStyle = offset
-      ? {
-          position: "sticky",
-          [offset.side]: `${offset.value}px`,
-          zIndex: 9,
-          backgroundColor: rowBg,
-          boxShadow: offset.side === "left" ? "2px 0 0 #e6d7c3" : "-2px 0 0 #e6d7c3",
-        }
-      : {}
-    const base = { ...tableCellStyle, ...stickyStyle }
+  const renderCell = (key, intern) => {
+    const currentStatus = statusOf(intern)
+    const statusStyle = getStatusStyle(currentStatus)
+    const base = tableCellStyle
 
     switch (key) {
       case "applicationRequest":
@@ -3519,7 +2515,7 @@ const uniqueApplicationRequests = useMemo(
                   onClick={(e) => openPopupFromEvent("match", intern, e)}
                   title="Why this match?"
                   aria-label="Why this match?"
-                  style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", color: "#a67c52" }}
+                  style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", color: "#9E6E3C" }}
                 >
                   <HelpCircle size={14} />
                 </button>
@@ -3549,7 +2545,7 @@ const uniqueApplicationRequests = useMemo(
                   onClick={(e) => openPopupFromEvent("bigScore", intern, e)}
                   title="View BIG score breakdown"
                   aria-label="View BIG score breakdown"
-                  style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", color: "#a67c52" }}
+                  style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", color: "#9E6E3C" }}
                 >
                   <Eye size={14} />
                 </button>
@@ -3566,14 +2562,14 @@ const uniqueApplicationRequests = useMemo(
             {qualification || field ? (
               <div style={{ lineHeight: "1.3" }}>
                 {qualification && (
-                  <div style={{ fontSize: "0.75rem", color: "#4a352f" }}>
+                  <div style={{ fontSize: "0.75rem", color: "#372C27" }}>
                     <TruncatedText text={qualification} maxLength={24} />
                   </div>
                 )}
-                {field && <div style={{ fontSize: "0.7rem", color: "#a89482", marginTop: "1px" }}>{field}</div>}
+                {field && <div style={{ fontSize: "0.7rem", color: "#6B6B6B", marginTop: "1px" }}>{field}</div>}
               </div>
             ) : (
-              <span style={{ color: "#a89482", fontSize: "0.75rem" }}>-</span>
+              <span style={{ color: "#6B6B6B", fontSize: "0.75rem" }}>-</span>
             )}
           </td>
         )
@@ -3584,7 +2580,7 @@ const uniqueApplicationRequests = useMemo(
         if (skills.length === 0) {
           return (
             <td key={key} style={base}>
-              <span style={{ color: "#a89482", fontSize: "0.75rem" }}>-</span>
+              <span style={{ color: "#6B6B6B", fontSize: "0.75rem" }}>-</span>
             </td>
           )
         }
@@ -3597,8 +2593,8 @@ const uniqueApplicationRequests = useMemo(
                 <span
                   key={skill}
                   style={{
-                    backgroundColor: "#f5f0e1",
-                    color: "#4a352f",
+                    backgroundColor: "#F2F0E6",
+                    color: "#372C27",
                     padding: "1px 7px",
                     borderRadius: "9999px",
                     fontSize: "0.68rem",
@@ -3611,7 +2607,7 @@ const uniqueApplicationRequests = useMemo(
               ))}
               {overflow > 0 && (
                 <span
-                  style={{ color: "#a67c52", fontSize: "0.68rem", fontWeight: 600, alignSelf: "center" }}
+                  style={{ color: "#9E6E3C", fontSize: "0.68rem", fontWeight: 600, alignSelf: "center" }}
                   title={skills.join(", ")}
                 >
                   +{overflow}
@@ -3630,11 +2626,11 @@ const uniqueApplicationRequests = useMemo(
               <div style={{ lineHeight: "1.3" }}>
                 <div style={{ fontSize: "0.75rem" }}>{display}</div>
                 {intern.availableHours && (
-                  <div style={{ fontSize: "0.7rem", color: "#a89482", marginTop: "1px" }}>{intern.availableHours}</div>
+                  <div style={{ fontSize: "0.7rem", color: "#6B6B6B", marginTop: "1px" }}>{intern.availableHours}</div>
                 )}
               </div>
             ) : (
-              <span style={{ color: "#a89482", fontSize: "0.75rem" }}>-</span>
+              <span style={{ color: "#6B6B6B", fontSize: "0.75rem" }}>-</span>
             )}
           </td>
         )
@@ -3681,14 +2677,64 @@ const uniqueApplicationRequests = useMemo(
   /* ═══════════════════════════════════════════════════════════════════════
      Render
      ═══════════════════════════════════════════════════════════════════════ */
+  /* Smart Table columns: candidate (pinned), then the table's own default columns; the rest under Columns. */
+  const cellOf = (key) => (row) => renderCell(key, row)?.props?.children ?? null
+  const SORT = {
+    matchPercentage: (r) => r.matchPercentage || 0,
+    bigScore: (r) => r.bigScore || 0,
+    qualification: (r) => `${r.degree || ""} ${formatLabel(r.field) || ""}`,
+    keySkills: (r) => (Array.isArray(r.technicalSkills) ? r.technicalSkills.join(", ") : ""),
+    availability: (r) => toISODateOnly(r.availabilityStart || r.startDate) || null,
+    status: (r) => statusOf(r),
+    languages: (r) => (Array.isArray(r.languagesSpoken) ? r.languagesSpoken.join(", ") : ""),
+    nextStage: (r) => computeNextStageName(statusOf(r)) || "",
+  }
+  const RENDER = {
+    matchPercentage: (row) => {
+      const m = Math.max(0, Math.min(100, row.matchPercentage || 0))
+      const c = m >= 75 ? "#2E7D5B" : m >= 50 ? "#2F7A8C" : "#6B6B6B"
+      return (
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+          <strong style={{ color: c, fontSize: 15, minWidth: 38 }}>{m}%</strong>
+          <span aria-hidden="true" style={{ width: 54, height: 6, borderRadius: 3, background: "#EEECE7", overflow: "hidden" }}><span style={{ display: "block", width: `${m}%`, height: "100%", background: c }} /></span>
+          <button type="button" onClick={(e) => openPopupFromEvent("match", row, e)} aria-label="Why this match?" title="Why this match?"
+            style={{ border: "none", background: "none", padding: 2, cursor: "pointer", color: "#754A2D", display: "inline-grid" }}><HelpCircle size={14} /></button>
+        </span>
+      )
+    },
+    status: (row) => { const st = statusOf(row); const c = getStatusStyle(st); return <span style={{ display: "inline-block", padding: "3px 10px", borderRadius: 999, fontSize: 12, fontWeight: 600, background: c.color, color: c.textColor, whiteSpace: "nowrap", textTransform: "capitalize" }}>{st}</span> },
+  }
+  const smartColumns = [
+    { key: "candidate", label: "Candidate", width: 230, pinned: true, wrap: true, sortValue: (i) => i.internName, exportValue: (i) => i.internName,
+      render: (i) => (
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+          <strong style={{ color: "#1C1C1C", fontWeight: 600 }}>{i.internName}</strong>
+          <button type="button" onClick={() => handleViewDetails(i)} aria-label={`View details for ${i.internName}`} title="View candidate"
+            style={{ border: "none", background: "none", padding: 2, cursor: "pointer", color: "#754A2D", display: "inline-grid" }}><Eye size={14} /></button>
+        </span>
+      ) },
+    ...Object.keys(COLUMN_DEFS).map((key) => ({
+      key,
+      label: COLUMN_DEFS[key].label,
+      width: COLUMN_DEFS[key].width,
+      defaultVisible: COLUMN_DEFS[key].visible !== false,
+      hint: COLUMN_DEFS[key].tooltip,
+      wrap: !["matchPercentage", "status", "bigScore"].includes(key),
+      filter: ["status", "institution", "degree", "location", "locationFlexibility", "fundingProgramType"].includes(key) ? "options" : undefined,
+      sortValue: SORT[key] || ((r) => r[key]),
+      exportValue: SORT[key] || ((r) => (Array.isArray(r[key]) ? r[key].join(", ") : r[key])),
+      render: RENDER[key] || cellOf(key),
+    })),
+  ]
+
   return (
     <div style={{ width: "100%", maxWidth: "100vw", overflowX: "hidden" }}>
       {/* Company member banner */}
       {isCompanyMember && (
         <div
           style={{
-            backgroundColor: userRole === "viewer" ? "#fef3c7" : "#e0f2fe",
-            border: `2px solid ${userRole === "viewer" ? "#f59e0b" : "#0369a1"}`,
+            backgroundColor: userRole === "viewer" ? "#FFF1DC" : "#e0f2fe",
+            border: `2px solid ${userRole === "viewer" ? "#B86E00" : "#0369a1"}`,
             borderRadius: "12px",
             padding: "16px 24px",
             marginBottom: "24px",
@@ -3700,7 +2746,7 @@ const uniqueApplicationRequests = useMemo(
             <h3
               style={{
                 margin: 0,
-                color: userRole === "viewer" ? "#f59e0b" : "#0369a1",
+                color: userRole === "viewer" ? "#B86E00" : "#0369a1",
                 fontWeight: "700",
                 fontSize: "1.1rem",
               }}
@@ -3727,7 +2773,7 @@ const uniqueApplicationRequests = useMemo(
               : notification.type === "warning"
                 ? "bg-amber-50 text-amber-800 border-amber-200"
                 : notification.type === "info"
-                  ? "bg-[#faf7f2] text-[#4a352f] border-[#e6d7c3]"
+                  ? "bg-[#F6F5F2] text-[#372C27] border-[#E4E4E4]"
                   : "bg-red-50 text-red-800 border-red-200"
           }`}
         >
@@ -3740,980 +2786,83 @@ const uniqueApplicationRequests = useMemo(
         </div>
       )}
 
-      {/* Toolbar */}
-      <div className="bg-[#faf7f2] rounded-t-2xl p-4 border border-[#e6d7c3] border-b-0 shadow-sm">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg font-bold text-[#4a352f] m-0">Intern Matches</h2>
-            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#4a352f] border border-[#c8b6a6]">
-              <LayoutGrid size={12} className="text-[#7d5a50] flex-shrink-0" />
-              Viewing: {activeView.name}
-              {activeView.description && (
-                <span className="font-normal text-[#a89482]"> — {activeView.description}</span>
-              )}
-            </span>
+      <SmartTable
+        id="requests.internMatches"
+        title="Intern matches"
+        columns={smartColumns}
+        rows={filteredInterns}
+        defaultSort={[{ key: "matchPercentage", dir: "desc" }]}
+        search={{ placeholder: "Search candidates", text: (i) => [i.internName, i.institution, i.degree, formatLabel(i.field), i.location].join(" ") }}
+        exportName="Intern matches"
+        rowActionsLabel=""
+        rowActionsWidth={270}
+        rowActions={(intern) => {
+          const currentStatus = statusOf(intern)
+          const actions = getRowActions(currentStatus)
+          const isSaved = !!savedMatches[intern.id]
+          const isTerminalNegative = /declined|completed/i.test(currentStatus || "")
+          const runAction = (kind, event) => {
+            if (kind === "view") return handleViewDetails(intern)
+            if (kind === "request") return handleRequestIntern(intern)
+            if (kind === "shortlist") return handleQuickStage(intern, "Shortlisted")
+            return handleStageAction(intern, event)
+          }
+          return (
+            <div style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+              <button type="button" onClick={(e) => runAction(actions.primary.kind, e)} title={actions.primary.label}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+                  border: isTerminalNegative ? "1px solid #E4E4E4" : "none", background: isTerminalNegative ? "#F6F5F2" : "#372C27", color: isTerminalNegative ? "#6B6B6B" : "#FFFFFF" }}>
+                {!isTerminalNegative && <ArrowRight size={13} />}{actions.primary.label}
+              </button>
+              <button type="button" onClick={() => toggleSaved(intern)} aria-pressed={isSaved} aria-label={isSaved ? "Remove from saved" : "Save"} title={isSaved ? "Remove from saved" : "Save"}
+                style={{ width: 32, height: 32, borderRadius: 8, border: "1px solid #E4E4E4", background: "#FFFFFF", display: "grid", placeItems: "center", cursor: "pointer", color: isSaved ? "#9E6E3C" : "#6B6B6B" }}>
+                <Bookmark size={14} fill={isSaved ? "#9E6E3C" : "none"} />
+              </button>
+              <button type="button" onClick={(e) => openPopupFromEvent("quickActions", intern, e)} aria-label="More actions" title="More actions"
+                style={{ width: 32, height: 32, borderRadius: 8, border: "1px solid #E4E4E4", background: "#FFFFFF", display: "grid", placeItems: "center", cursor: "pointer", color: "#372C27" }}>
+                <MoreVertical size={14} />
+              </button>
+            </div>
+          )
+        }}
+        toolbarExtra={
+          <>
             {activeApplicationFilter && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#5d4037]/10 text-[#4a352f] border border-[#5d4037]/40">
-                <Hash size={12} className="text-[#7d5a50]" />
-                Application: {activeApplicationFilter.slice(-8).toUpperCase()}
-                <span className="font-normal text-[#a89482]">({filteredInterns.length})</span>
-                <button
-                  onClick={clearApplicationFilter}
-                  className="ml-1 px-2 py-0.5 rounded-lg bg-white border border-[#c8b6a6] text-[#7d5a50] hover:bg-[#f5f0e1] font-semibold"
-                >
-                  View All Matches
-                </button>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, fontSize: 13, fontWeight: 600, background: "#F6EDE5", color: "#754A2D" }}>
+                <Hash size={13} /> Request {activeApplicationFilter.slice(-8).toUpperCase()} ({filteredInterns.length})
+                <button type="button" onClick={clearApplicationFilter} style={{ marginLeft: 4, padding: "2px 8px", borderRadius: 6, border: "1px solid #E4E4E4", background: "#FFFFFF", color: "#372C27", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>View all matches</button>
               </span>
             )}
-
-            {/* The score band the Applications page sent, or one set here in the
-                Match % filter. Named the same way it was picked over there. */}
             {matchRangeLabel && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#e8f5e8]/70 text-[#4a352f] border border-[#48BB78]/40">
-                <Target size={12} className="text-[#7d5a50]" />
-                Match: {matchRangeLabel}
-                <span className="font-normal text-[#a89482]">({filteredInterns.length})</span>
-                <button
-                  onClick={clearMatchRange}
-                  className="ml-1 px-2 py-0.5 rounded-lg bg-white border border-[#c8b6a6] text-[#7d5a50] hover:bg-[#f5f0e1] font-semibold"
-                >
-                  Show all scores
-                </button>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, fontSize: 13, fontWeight: 600, background: "#F6EDE5", color: "#754A2D" }}>
+                <Target size={13} /> Match {matchRangeLabel} ({filteredInterns.length})
+                <button type="button" onClick={clearMatchRange} style={{ marginLeft: 4, padding: "2px 8px", borderRadius: 6, border: "1px solid #E4E4E4", background: "#FFFFFF", color: "#372C27", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Show all scores</button>
               </span>
             )}
-
-            {activeStageFilter && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#a67c52]/10 text-[#4a352f] border border-[#a67c52]/40">
-                <Target size={12} className="text-[#7d5a50]" />
-                Pipeline stage: {activeStageFilter}
-                <span className="font-normal text-[#a89482]">({filteredInterns.length})</span>
-              </span>
-            )}
+            {activeStageFilter && <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, fontSize: 13, fontWeight: 600, background: "#F6EDE5", color: "#754A2D" }}><Target size={13} /> Stage: {activeStageFilter}</span>}
             {(showSavedOnly || savedCount > 0) && (
-              <button
-                onClick={() => setShowSavedOnly((v) => !v)}
-                title={showSavedOnly ? "Show all candidates" : "Show only saved candidates"}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
-                  showSavedOnly
-                    ? "bg-[#a67c52] text-white border-[#a67c52]"
-                    : "bg-white text-[#4a352f] border-[#c8b6a6] hover:bg-[#f5f0e1]"
-                }`}
-              >
-                <Bookmark size={12} fill={showSavedOnly ? "#ffffff" : "none"} />
-                {showSavedOnly ? "Showing saved only" : "Saved"} ({savedCount})
+              <button type="button" onClick={() => setShowSavedOnly((v) => !v)} aria-pressed={showSavedOnly}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+                  border: `1px solid ${showSavedOnly ? "#9E6E3C" : "#E4E4E4"}`, background: showSavedOnly ? "#9E6E3C" : "#FFFFFF", color: showSavedOnly ? "#FFFFFF" : "#1C1C1C" }}>
+                <Bookmark size={13} fill={showSavedOnly ? "#FFFFFF" : "none"} /> Saved ({savedCount})
               </button>
             )}
-            {activeFilterCount > 0 && (
-              <>
-                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#fff3e0] text-[#e65100] border border-[#e65100]/30">
-                  <SlidersHorizontal size={12} /> {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""} active
-                </span>
-                <button
-                  onClick={clearAllFilters}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#a67c52] hover:text-[#4a352f] hover:bg-white border border-[#e6d7c3] transition-colors"
-                >
-                  Clear all filters
-                </button>
-              </>
-            )}
-            {collapsedByViewport > 0 && (
-              <span className="px-3 py-1.5 rounded-xl text-xs font-medium text-[#a89482] border border-[#e6d7c3]">
-                {collapsedByViewport} column{collapsedByViewport > 1 ? "s" : ""} hidden on this screen size
-              </span>
-            )}
+          </>
+        }
+        empty={
+          <div style={{ display: "grid", gap: 6, justifyItems: "center" }}>
+            <strong style={{ color: "#1C1C1C" }}>{interns.length === 0 ? "No intern matches yet" : showSavedOnly ? "Nothing saved yet" : "No candidates in this view"}</strong>
+            <span style={{ color: "#6B6B6B" }}>{interns.length === 0 ? "Post an internship request and we'll match it." : "Clear the score band or the request filter to see more."}</span>
           </div>
-
-          <div className="relative">
-            <button
-              onClick={(e) => {
-                if (showCustomizeMenu) {
-                  setShowCustomizeMenu(false)
-                  setCustomizeMenuRect(null)
-                } else {
-                  setCustomizeMenuRect(e.currentTarget.getBoundingClientRect())
-                  setShowCustomizeMenu(true)
-                  setShowNewViewForm(false)
-                  setEditingViewMeta(null)
-                }
-              }}
-              className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#c8b6a6] rounded-xl text-sm text-[#4a352f] hover:bg-[#f5f0e1] transition-all shadow-sm"
-            >
-              <SlidersHorizontal size={16} /> Customize Table{" "}
-              <ChevronDown size={14} className={`transition-transform ${showCustomizeMenu ? "rotate-180" : ""}`} />
-            </button>
-
-            {showCustomizeMenu &&
-              customizeMenuRect &&
-              (() => {
-                const panelWidth = 340
-                const margin = 12
-                let left = customizeMenuRect.right - panelWidth
-                left = Math.min(Math.max(left, margin), window.innerWidth - panelWidth - margin)
-                const spaceBelow = window.innerHeight - customizeMenuRect.bottom - margin - 8
-                const spaceAbove = customizeMenuRect.top - margin - 8
-                const openUpward = spaceBelow < 320 && spaceAbove > spaceBelow
-                const maxHeight = Math.max(200, Math.min(640, openUpward ? spaceAbove : spaceBelow))
-                const top = openUpward ? undefined : customizeMenuRect.bottom + 8
-                const bottom = openUpward ? window.innerHeight - customizeMenuRect.top + 8 : undefined
-                const allViews = Object.values(viewsState.views).sort((a, b) =>
-                  a.builtin ? -1 : b.builtin ? 1 : a.name.localeCompare(b.name),
-                )
-
-                return (
-                  <PopupPortal>
-                    <div
-                      className="fixed inset-0 z-40"
-                      onClick={() => {
-                        setShowCustomizeMenu(false)
-                        setCustomizeMenuRect(null)
-                        setShowNewViewForm(false)
-                        setEditingViewMeta(null)
-                      }}
-                    />
-                    <div
-                      className="fixed bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] p-5 z-50 overflow-y-auto"
-                      style={{ left, width: panelWidth, top, bottom, maxHeight }}
-                    >
-                      <h4 className="text-sm font-semibold text-[#4a352f] mb-1">Views</h4>
-                      <p className="text-xs text-[#a89482] mb-3">
-                        Edits below auto-save into whichever view is selected.
-                      </p>
-                      <div className="space-y-1 mb-3">
-                        {allViews.map((view) => {
-                          const isActive = view.id === viewsState.activeViewId
-                          const isEditing = editingViewMeta?.id === view.id
-                          if (isEditing) {
-                            return (
-                              <div key={view.id} className="p-2.5 rounded-lg border border-[#c8b6a6] bg-[#faf7f2] space-y-2">
-                                {!view.builtin ? (
-                                  <input
-                                    autoFocus
-                                    value={editingViewMeta.name}
-                                    onChange={(e) => setEditingViewMeta((prev) => ({ ...prev, name: e.target.value }))}
-                                    placeholder="View name"
-                                    className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-sm"
-                                  />
-                                ) : (
-                                  <p className="text-sm font-semibold text-[#4a352f]">
-                                    Default{" "}
-                                    <span className="font-normal text-[#a89482] text-xs">(name can't be changed)</span>
-                                  </p>
-                                )}
-                                <textarea
-                                  value={editingViewMeta.description}
-                                  onChange={(e) =>
-                                    setEditingViewMeta((prev) => ({ ...prev, description: e.target.value }))
-                                  }
-                                  placeholder="Description (optional) — what is this view for?"
-                                  rows={2}
-                                  className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs resize-none"
-                                />
-                                <div className="flex justify-end gap-2">
-                                  <button
-                                    onClick={() => setEditingViewMeta(null)}
-                                    className="px-2.5 py-1 text-xs text-[#7d5a50] hover:text-[#4a352f]"
-                                  >
-                                    Cancel
-                                  </button>
-                                  <button
-                                    onClick={saveViewMeta}
-                                    className="px-2.5 py-1 bg-[#7d5a50] text-white rounded-lg text-xs font-semibold"
-                                  >
-                                    Save
-                                  </button>
-                                </div>
-                              </div>
-                            )
-                          }
-                          return (
-                            <div
-                              key={view.id}
-                              className={`flex items-start justify-between gap-2 px-2.5 py-2 rounded-lg ${
-                                isActive ? "bg-[#f5f0e1]" : "hover:bg-[#faf7f2]"
-                              }`}
-                            >
-                              <button onClick={() => switchToView(view.id)} className="flex-1 text-left min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  {isActive && <CheckCircle size={12} className="text-[#7d5a50] flex-shrink-0" />}
-                                  <span className={`text-sm ${isActive ? "font-semibold text-[#4a352f]" : "text-[#4a352f]"}`}>
-                                    {view.name}
-                                  </span>
-                                  {view.builtin && (
-                                    <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">
-                                      Built-in
-                                    </span>
-                                  )}
-                                </div>
-                                {view.description && (
-                                  <p className="text-xs text-[#a89482] mt-0.5 truncate">{view.description}</p>
-                                )}
-                              </button>
-                              <div className="flex items-center gap-0.5 flex-shrink-0">
-                                <button
-                                  onClick={() => startEditingViewMeta(view)}
-                                  title="Rename / edit description"
-                                  className="text-[#a89482] hover:text-[#7d5a50] p-1"
-                                >
-                                  <Settings size={13} />
-                                </button>
-                                {!view.builtin && (
-                                  <button
-                                    onClick={() => removeView(view.id)}
-                                    title="Delete view"
-                                    className="text-[#a89482] hover:text-red-500 p-1"
-                                  >
-                                    <Trash2 size={13} />
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          )
-                        })}
-                      </div>
-
-                      {showNewViewForm ? (
-                        <div className="space-y-2 mb-1">
-                          <input
-                            autoFocus
-                            value={newViewName}
-                            onChange={(e) => setNewViewName(e.target.value)}
-                            placeholder="New view name..."
-                            className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-sm"
-                          />
-                          <textarea
-                            value={newViewDescription}
-                            onChange={(e) => setNewViewDescription(e.target.value)}
-                            placeholder="Description (optional) — what is this view for?"
-                            rows={2}
-                            className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs resize-none"
-                          />
-                          <div className="flex justify-end gap-2">
-                            <button
-                              onClick={() => {
-                                setShowNewViewForm(false)
-                                setNewViewName("")
-                                setNewViewDescription("")
-                              }}
-                              className="px-2.5 py-1 text-xs text-[#7d5a50] hover:text-[#4a352f]"
-                            >
-                              Cancel
-                            </button>
-                            <button
-                              onClick={createNewView}
-                              disabled={!newViewName.trim()}
-                              className="px-3 py-1.5 bg-[#7d5a50] text-white rounded-lg text-xs font-semibold disabled:opacity-40"
-                            >
-                              Create view
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => setShowNewViewForm(true)}
-                          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 border border-dashed border-[#c8b6a6] rounded-lg text-xs font-semibold text-[#7d5a50] hover:bg-[#faf7f2]"
-                        >
-                          <Plus size={13} /> New view from current layout
-                        </button>
-                      )}
-
-                      <div className="border-t border-[#e6d7c3] my-4" />
-                      <h4 className="text-sm font-semibold text-[#4a352f] mb-3">Columns</h4>
-
-                      <div className="relative mb-3">
-                        <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#a89482] pointer-events-none" />
-                        <input
-                          value={columnSearch}
-                          onChange={(e) => setColumnSearch(e.target.value)}
-                          placeholder="Search columns..."
-                          className="w-full pl-7 pr-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
-                        />
-                      </div>
-
-                      <p className="text-xs text-[#a89482] mb-3 flex items-center gap-1.5">
-                        <GripVertical size={12} className="flex-shrink-0" /> Drag a header to reorder, drag its right
-                        edge to resize. Every column resizes, including the pinned ones.
-                      </p>
-
-                      <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-                        <span className="text-sm text-[#4a352f] flex-1">Application ID</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Pinned</span>
-                      </div>
-                      <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-                        <span className="text-sm text-[#4a352f] flex-1">Intern Name</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Pinned</span>
-                      </div>
-                      <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-                        <span className="text-sm text-[#4a352f] flex-1">Action</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Always last</span>
-                      </div>
-                      <div className="border-t border-[#e6d7c3] my-2" />
-
-                      {searchedColumns.length === 0 && (
-                        <p className="text-xs text-[#a89482] px-2 py-1.5">No columns match that search.</p>
-                      )}
-                      {searchedColumns.map((key) => (
-                        <div key={key} className="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-[#faf7f2]">
-                          <label className="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
-                            <input
-                              type="checkbox"
-                              checked={columnVisibility[key] || false}
-                              onChange={() => toggleColumn(key)}
-                              className="rounded border-[#c8b6a6] text-[#7d5a50]"
-                            />
-                            <span className="text-sm text-[#4a352f] truncate">{COLUMN_DEFS[key].label}</span>
-                          </label>
-                          <button
-                            onClick={() => cyclePin(key)}
-                            title={
-                              pinned[key] === "left"
-                                ? "Pinned left — click to pin right"
-                                : pinned[key] === "right"
-                                  ? "Pinned right — click to unpin"
-                                  : "Pin left"
-                            }
-                            className={`p-1 rounded flex-shrink-0 ${pinned[key] ? "text-[#7d5a50]" : "text-[#c8b6a6] hover:text-[#7d5a50]"}`}
-                          >
-                            {pinned[key] ? <Pin size={13} /> : <PinOff size={13} />}
-                          </button>
-                          <span className="text-[10px] text-[#a89482] w-7 text-right flex-shrink-0">
-                            {pinned[key] === "left" ? "L" : pinned[key] === "right" ? "R" : ""}
-                          </span>
-                        </div>
-                      ))}
-
-                      <div className="border-t border-[#e6d7c3] my-4" />
-                      <h4 className="text-sm font-semibold text-[#4a352f] mb-3">Density</h4>
-                      <div className="flex gap-1.5">
-                        {[
-                          { key: "comfortable", label: "Comfortable" },
-                          { key: "compact", label: "Compact" },
-                        ].map((d) => (
-                          <button
-                            key={d.key}
-                            onClick={() => setDensity(d.key)}
-                            className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                              density === d.key ? "bg-[#7d5a50] text-white" : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
-                            }`}
-                          >
-                            {d.label}
-                          </button>
-                        ))}
-                      </div>
-
-                      <div className="border-t border-[#e6d7c3] my-4" />
-                      <button
-                        onClick={resetActiveViewToDefault}
-                        className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#a67c52] hover:text-[#4a352f] hover:bg-[#faf7f2] border border-[#e6d7c3]"
-                      >
-                        <RotateCcw size={12} /> Reset "{activeView.name}" to factory defaults
-                      </button>
-                    </div>
-                  </PopupPortal>
-                )
-              })()}
-          </div>
-        </div>
-      </div>
-
-      {/* Table */}
-      <div className="bg-white rounded-b-2xl border border-[#e6d7c3] shadow-lg overflow-hidden">
-        <div className="overflow-auto" style={{ maxHeight: "70vh" }}>
-          <style>{`
-            /* NOTE: no 'position: relative' here. It used to override the
-               sticky positioning Tailwind applies to every <th>, which is why
-               the whole header row scrolled away while the pinned body cells
-               stayed put. Sticky is itself a positioned ancestor, so the
-               absolutely-positioned grip/resize handles still anchor fine. */
-            .it-th { color: #faf7f2 !important; vertical-align: top !important; }
-            .it-th-draggable { cursor: grab; }
-            .it-th-draggable:active { cursor: grabbing; }
-            .it-th-row { display: flex; align-items: flex-start; gap: 2px; min-width: 0; }
-            /* overflow-wrap: normal stops the browser splitting inside a word,
-               which is what turned "Match %" into "MAT CH.." and "Status" into
-               "STA TUS" in narrow columns. */
-            .it-th-label {
-              flex: 1 1 auto; min-width: 0;
-              display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-              overflow: hidden; white-space: normal;
-              overflow-wrap: normal; word-break: normal; hyphens: none;
-              line-height: 1.2; letter-spacing: 0.02em;
-            }
-            .it-th-tools { display: flex; align-items: center; flex-shrink: 0; }
-            /* The drag grip moves out of the flex flow and only appears on
-               hover, buying every header ~14px more room for its label. */
-            .it-th-grip { position: absolute; left: 3px; top: 10px; opacity: 0; transition: opacity .15s; }
-            .it-th:hover .it-th-grip { opacity: .45; }
-            .it-resize { position: absolute; top: 0; right: 0; width: 6px; height: 100%; cursor: col-resize; z-index: 5; }
-            .it-resize:hover { background: rgba(255,255,255,0.25); }
-          `}</style>
-
-          <table
-            style={{
-              /* separate (not collapse) — collapsed borders are dropped by
-                 sticky cells, which made the pinned columns lose their edges
-                 and mispaint while scrolling. */
-              borderCollapse: "separate",
-              borderSpacing: 0,
-              background: "white",
-              fontSize: "0.8rem",
-              backgroundColor: "#faf7f2",
-              tableLayout: "fixed",
-              width: totalWidth,
-              minWidth: "100%",
-            }}
-          >
-            <thead>
-              <tr>
-                {/* Application ID — first pinned column */}
-                <th
-                  className="it-th font-semibold uppercase tracking-wider text-xs sticky top-0 left-0 z-30 text-left"
-                  style={{
-                    backgroundColor: "#4a352f",
-                    width: appIdWidth,
-                    padding: headerPadding,
-                    borderBottom: "1px solid #e6d7c3",
-                    borderRight: "1px solid #e6d7c3",
-                  }}
-                >
-                  <div className="it-th-row">
-                    <span className="it-th-label" title="Application ID">Application ID</span>
-                    <span className="it-th-tools">
-                      <SortTrigger columnKey="applicationId" />
-                      <FilterTrigger type="applicationId" active={localFilters.applicationId.length > 0} />
-                      <HeaderInfoTooltip text="The internship advert this candidate was matched to. Candidates matched before an application existed show a dash." />
-                    </span>
-                  </div>
-                  <ColumnResizer colKey={APPID_KEY} />
-                </th>
-
-                <th
-                  className="it-th font-semibold uppercase tracking-wider text-xs sticky top-0 z-30 text-left"
-                  style={{
-                    backgroundColor: "#4a352f",
-                    left: appIdWidth,
-                    width: candidateWidth,
-                    padding: headerPadding,
-                    borderBottom: "1px solid #e6d7c3",
-                    boxShadow: "2px 0 0 #e6d7c3",
-                  }}
-                >
-                  <div className="it-th-row">
-                    <span className="it-th-label" title="Candidate">Candidate</span>
-                    <span className="it-th-tools">
-                      <SortTrigger columnKey="internName" />
-                      <FilterTrigger type="name" active={localFilters.name.length > 0} />
-                      <HeaderInfoTooltip text="The candidate who applied or matched. Click the eye to open their full profile." />
-                    </span>
-                  </div>
-                  <ColumnResizer colKey={CANDIDATE_KEY} />
-                </th>
-
-                {orderedColumns.map((key) => {
-                  const col = COLUMN_DEFS[key]
-                  const isDragging = draggedColumn === key
-                  const isDragOver = dragOverColumn === key && draggedColumn !== key
-                  const offset = stickyOffsets[key]
-
-                  return (
-                    <th
-                      key={key}
-                      draggable={!resizingColumn}
-                      onDragStart={(e) => handleColumnDragStart(e, key)}
-                      onDragOver={(e) => handleColumnDragOver(e, key)}
-                      onDrop={(e) => handleColumnDrop(e, key)}
-                      onDragEnd={handleColumnDragEnd}
-                      onMouseEnter={(e) => setDragHintRect(e.currentTarget.getBoundingClientRect())}
-                      onMouseLeave={() => setDragHintRect(null)}
-                      className={`it-th it-th-draggable font-semibold uppercase tracking-wider text-xs sticky top-0 select-none transition-opacity ${
-                        col.align === "center" ? "text-center" : "text-left"
-                      } ${isDragging ? "opacity-40" : ""}`}
-                      style={{
-                        width: widthOf(key),
-                        padding: headerPadding,
-                        backgroundColor: isDragOver ? "#5a423b" : "#4a352f",
-                        zIndex: offset ? 25 : 20,
-                        borderBottom: "1px solid #e6d7c3",
-                        borderRight: "1px solid #e6d7c3",
-                        ...(offset
-                          ? {
-                              [offset.side]: `${offset.value}px`,
-                              boxShadow: offset.side === "left" ? "2px 0 0 #e6d7c3" : "-2px 0 0 #e6d7c3",
-                            }
-                          : {}),
-                      }}
-                    >
-                      <GripVertical size={11} className="it-th-grip" />
-                      <div className={`it-th-row ${col.align === "center" ? "justify-center" : ""}`}>
-                        <span className="it-th-label" title={col.label}>
-                          {col.label}
-                        </span>
-                        <span className="it-th-tools">
-                          {pinned[key] && <Pin size={10} className="opacity-60 mt-0.5" />}
-                          {col.sortable && <SortTrigger columnKey={key} />}
-                          <FilterTrigger type={col.filterType} active={getFilterActive(col.filterType)} />
-                          <HeaderInfoTooltip text={col.tooltip} />
-                        </span>
-                      </div>
-                      <ColumnResizer colKey={key} />
-                    </th>
-                  )
-                })}
-
-                {/* Action scrolls horizontally with the rest of the table —
-                    only `top-0` here, so it still stays put on vertical
-                    scroll like every other header cell. */}
-                <th
-                  className="it-th text-center font-semibold uppercase tracking-wider text-xs sticky top-0 z-20"
-                  style={{
-                    backgroundColor: "#4a352f",
-                    width: actionWidth,
-                    padding: headerPadding,
-                    borderBottom: "1px solid #e6d7c3",
-                  }}
-                >
-                  <div className="it-th-row justify-center">
-                    <span className="it-th-label">Action</span>
-                    <HeaderInfoTooltip text="Move the candidate to their next stage, or open quick actions for more options." />
-                  </div>
-                  <ColumnResizer colKey={ACTION_KEY} />
-                </th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredInterns.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={orderedColumns.length + 3}
-                    style={{ ...tableCellStyle, textAlign: "center", color: "#a89482", padding: "2.5rem 1rem", borderRight: "none" }}
-                  >
-                    {interns.length === 0
-                      ? "No intern matches yet."
-                      : activeApplicationFilter
-                        ? matchRangeLabel
-                          ? `No candidates ${matchRangeLabel.toLowerCase()} on this internship.`
-                          : "No candidates matched to this internship yet."
-                        : showSavedOnly
-                          ? "No saved candidates. Bookmark a row to keep it here."
-                          : activeStageFilter
-                            ? `No candidates at ${activeStageFilter}. Press that stage card again to clear the filter.`
-                            : "No candidates match these filters."}
-                    {matchRangeLabel && (
-                      <div style={{ marginTop: "0.75rem" }}>
-                        <button
-                          onClick={clearMatchRange}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
-                        >
-                          Show all scores
-                        </button>
-                      </div>
-                    )}
-                    {activeApplicationFilter && (
-                      <div style={{ marginTop: "0.75rem" }}>
-                        <button
-                          onClick={clearApplicationFilter}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
-                        >
-                          View All Matches
-                        </button>
-                      </div>
-                    )}
-                    {showSavedOnly && (
-                      <div style={{ marginTop: "0.75rem" }}>
-                        <button
-                          onClick={() => setShowSavedOnly(false)}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
-                        >
-                          Show all candidates
-                        </button>
-                      </div>
-                    )}
-                    {activeFilterCount > 0 && (
-                      <div style={{ marginTop: "0.75rem" }}>
-                        <button
-                          onClick={clearAllFilters}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
-                        >
-                          Clear all filters
-                        </button>
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ) : (
-                filteredInterns.map((intern) => {
-                  const currentStatus = statusOf(intern)
-                  const statusStyle = getStatusStyle(currentStatus)
-                  const actions = getRowActions(currentStatus)
-                  const isSaved = !!savedMatches[intern.id]
-                  const isTerminalNegative = /declined|completed/i.test(currentStatus || "")
-                  const rowBg = hoveredRowKey === intern.id ? "#fdf8f4" : "#ffffff"
-
-                  const runAction = (kind, event) => {
-                    if (kind === "view") return handleViewDetails(intern)
-                    if (kind === "request") return handleRequestIntern(intern)
-                    if (kind === "shortlist") return handleQuickStage(intern, "Shortlisted")
-                    return handleStageAction(intern, event)
-                  }
-
-                  return (
-                    <tr
-                      key={intern.id}
-                      onMouseEnter={() => setHoveredRowKey(intern.id)}
-                      onMouseLeave={() => setHoveredRowKey(null)}
-                      style={{ backgroundColor: rowBg, transition: "background-color .15s" }}
-                    >
-                      {/* Application ID — pinned left */}
-                      <td
-                        className="sticky left-0 z-10"
-                        style={{ ...tableCellStyle, width: appIdWidth, backgroundColor: rowBg }}
-                      >
-                        {intern.applicationRefId && intern.applicationRefId !== "-" ? (
-                          <span
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold tracking-wide text-[#FAF7F2]"
-                            style={{ background: "linear-gradient(135deg,#5d4037,#4a332a)", fontFamily: "monospace" }}
-                            title={`Full application id: ${intern.applicationFullId}`}
-                          >
-                            <Hash size={10} /> {intern.applicationRefId}
-                          </span>
-                        ) : (
-                          <span style={{ color: "#a89482", fontSize: "0.75rem" }}>-</span>
-                        )}
-                      </td>
-
-                      {/* Candidate — pinned left. Name only; location and work
-                          preference have their own columns. */}
-                      <td
-                        className="sticky z-10"
-                        style={{
-                          ...tableCellStyle,
-                          left: appIdWidth,
-                          width: candidateWidth,
-                          backgroundColor: rowBg,
-                          borderRight: "none",
-                          boxShadow: "2px 0 0 #e6d7c3",
-                        }}
-                      >
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-medium text-[#4a352f] break-words text-sm">{intern.internName}</span>
-                          <button
-                            onClick={() => handleViewDetails(intern)}
-                            className="text-[#a89482] hover:text-[#7d5a50] flex-shrink-0"
-                            aria-label={`View details for ${intern.internName}`}
-                            title="View candidate"
-                          >
-                            <Eye size={13} />
-                          </button>
-                        </div>
-                      </td>
-
-                      {orderedColumns.map((key) => renderCell(key, intern, currentStatus, statusStyle, rowBg))}
-
-                      {/* Action — scrolls with the table */}
-                      <td
-                        style={{
-                          ...tableCellStyle,
-                          width: actionWidth,
-                          borderRight: "none",
-                          backgroundColor: rowBg,
-                          textAlign: "center",
-                        }}
-                      >
-                        <div className="flex items-center justify-center gap-1.5">
-                          <button
-                            onClick={(e) => runAction(actions.primary.kind, e)}
-                            title={actions.primary.label}
-                            className={`inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex-shrink-0 ${
-                              isTerminalNegative
-                                ? "bg-[#e6d7c3]/60 text-[#a89482]"
-                                : "text-white hover:shadow-md hover:brightness-105"
-                            }`}
-                            style={{
-                              width: `${Math.max(96, actionWidth - 78)}px`,
-                              height: "34px",
-                              backgroundColor: isTerminalNegative ? undefined : "#7d5a50",
-                            }}
-                          >
-                            {!isTerminalNegative && <ArrowRight size={13} className="flex-shrink-0" />}
-                            <span className="truncate">{actions.primary.label}</span>
-                          </button>
-
-                          <button
-                            onClick={() => toggleSaved(intern)}
-                            title={isSaved ? "Remove from saved" : "Save match"}
-                            aria-label={isSaved ? "Remove from saved" : "Save match"}
-                            aria-pressed={isSaved}
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg transition-all hover:bg-[#f5f0e1] flex-shrink-0"
-                            style={{ color: isSaved ? "#a67c52" : "#c8b6a6" }}
-                          >
-                            <Bookmark size={14} fill={isSaved ? "#a67c52" : "none"} />
-                          </button>
-
-                          <button
-                            onClick={(e) => openPopupFromEvent("quickActions", intern, e)}
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-all hover:bg-[#f5f0e1] flex-shrink-0"
-                            style={{ borderColor: "#7d5a5050", color: "#7d5a50" }}
-                            title="More actions"
-                            aria-label="More actions"
-                          >
-                            <MoreVertical size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Drag-to-reorder hint */}
-      {dragHintRect && !draggedColumn && (
-        <PopupPortal>
-          <div
-            className="fixed z-[1200] bg-[#4a352f] text-[#faf7f2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal flex items-center gap-1.5"
-            style={{
-              top: dragHintRect.bottom + 8,
-              left: Math.min(Math.max(dragHintRect.left, 12), window.innerWidth - 210),
-              width: "200px",
-            }}
-          >
-            <GripVertical size={12} className="flex-shrink-0" /> Drag to reorder · edge to resize
-          </div>
-        </PopupPortal>
-      )}
-
-      {/* Column header filter popover */}
-      {headerFilterOpen && (
-        <PopupPortal>
-          <div className="fixed inset-0 z-[1090]" onClick={closeHeaderFilter} />
-          <div
-            className="fixed z-[1091] bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] p-4"
-            style={{
-              top: headerFilterOpen.rect.bottom + 8,
-              left: Math.min(Math.max(headerFilterOpen.rect.left - 20, 12), window.innerWidth - 312),
-              width: "300px",
-              maxHeight: "70vh",
-              overflowY: "auto",
-            }}
-          >
-            {headerFilterOpen.type === "availability" && (
-              <>
-                <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs font-semibold text-[#4a352f]">Available between</label>
-                  {(localFilters.availableFrom || localFilters.availableTo) && (
-                    <button
-                      onClick={() => setLocalFilters((p) => ({ ...p, availableFrom: "", availableTo: "" }))}
-                      className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                 <input
-  type="date"
-  onChange={(e) => addTempDate(e.target.value)}
-  className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
-/>
-                  <span className="text-[#7d5a50] text-xs">to</span>
-                  <input
-  type="date"
-  onChange={(e) => addTempDate(e.target.value)}
-  className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
-/>
-                </div>
-              </>
-            )}
-
-            {["match", "bigScore"].includes(headerFilterOpen.type) &&
-              (() => {
-                const field = headerFilterOpen.type === "match" ? "matchRange" : "bigScoreRange"
-                const label = headerFilterOpen.type === "match" ? "Match %" : "Readiness / BIG Score"
-                const range = localFilters[field]
-                return (
-                  <>
-                    <div className="flex items-center justify-between mb-3">
-                      <label className="text-xs font-semibold text-[#4a352f]">
-                        {label}: {range[0]} - {range[1]}
-                      </label>
-                      {(range[0] > 0 || range[1] < 100) && (
-                        <button
-                          onClick={() => {
-                            setLocalFilters((p) => ({ ...p, [field]: [0, 100] }))
-                            if (field === "matchRange") stripMatchRangeParams()
-                          }}
-                          className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
-                        >
-                          Clear
-                        </button>
-                      )}
-                    </div>
-
-                    {/* The same bands the Applications page offers, so a range
-                        set here and one arrived at from there are the same
-                        thing. Match % only — a readiness band means something
-                        different. */}
-                    {field === "matchRange" && (
-                      <div className="flex flex-wrap gap-1.5 mb-3">
-                        {[
-                          { label: "All", value: [0, 100] },
-                          { label: "Above 75%", value: [75, 100] },
-                          { label: "Above 50%", value: [50, 100] },
-                          { label: "Below 50%", value: [0, 49] },
-                        ].map((preset) => {
-                          const isActive = range[0] === preset.value[0] && range[1] === preset.value[1]
-                          return (
-                            <button
-                              key={preset.label}
-                              onClick={() => {
-                                setLocalFilters((p) => ({ ...p, matchRange: preset.value }))
-                                stripMatchRangeParams()
-                              }}
-                              className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                                isActive ? "bg-[#7d5a50] text-white" : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
-                              }`}
-                            >
-                              {preset.label}
-                            </button>
-                          )
-                        })}
-                      </div>
-                    )}
-
-                    <div className="flex items-center gap-3 mb-3">
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={range[0]}
-                        onChange={(e) =>
-                          setLocalFilters((p) => ({
-                            ...p,
-                            [field]: [Math.min(Number.parseInt(e.target.value) || 0, p[field][1]), p[field][1]],
-                          }))
-                        }
-                        className="w-16 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-sm text-center"
-                      />
-                      <span className="text-[#7d5a50]">to</span>
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={range[1]}
-                        onChange={(e) =>
-                          setLocalFilters((p) => ({
-                            ...p,
-                            [field]: [p[field][0], Math.max(Number.parseInt(e.target.value) || 0, p[field][0])],
-                          }))
-                        }
-                        className="w-16 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-sm text-center"
-                      />
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={range[0]}
-                      onChange={(e) =>
-                        setLocalFilters((p) => ({ ...p, [field]: [Number.parseInt(e.target.value), p[field][1]] }))
-                      }
-                      className="w-full accent-[#7d5a50]"
-                    />
-                  </>
-                )
-              })}
-
-            {/* Every filter offers the values actually present in the table,
-                so you pick from what exists instead of guessing at a search
-                box. The search input only appears once a list is long enough
-                to need one. */}
-            {[
-              { type: "name", field: "name", label: "Candidate name", options: uniqueNames },
-              { type: "applicationId", field: "applicationId", label: "Application ID", options: uniqueApplicationIds },
-              { type: "applicationRequest", field: "applicationRequest", label: "Application Request", options: uniqueApplicationRequests },
-              { type: "qualification", field: "qualification", label: "Qualification / Field", options: uniqueQualifications },
-              { type: "keySkills", field: "keySkills", label: "Key Skills", options: uniqueSkills },
-              { type: "status", field: "status", label: "Status", options: statusFilterOptions },
-              { type: "nextStage", field: "nextStage", label: "Next Stage", options: statusFilterOptions },
-              { type: "institution", field: "institution", label: "Institution", options: uniqueInstitutions.length ? uniqueInstitutions : institutionFilterOptions },
-              { type: "degree", field: "degree", label: "Degree", options: uniqueQualifications.length ? uniqueQualifications : degreeFilterOptions },
-              { type: "field", field: "field", label: "Field", options: uniqueFields },
-              { type: "location", field: "location", label: "Location", options: uniqueLocations.length ? uniqueLocations : southAfricanProvinces },
-              { type: "locationFlexibility", field: "locationFlexibility", label: "Work Preference", options: uniqueLocationFlex },
-              { type: "languages", field: "languages", label: "Languages", options: uniqueLanguages },
-              { type: "fundingProgramType", field: "fundingProgramType", label: "Funding Program", options: uniqueFundingPrograms },
-            ].map(({ type, field, label, options }) => {
-              if (headerFilterOpen.type !== type) return null
-              const shown = options.filter((o) => o.toString().toLowerCase().includes(chipSearch.toLowerCase()))
-              return (
-                <div key={type}>
-                  <div className="flex items-center justify-between mb-2">
-                    <label className="text-xs font-semibold text-[#4a352f]">{label}</label>
-                    {localFilters[field].length > 0 && (
-                      <button
-                        onClick={() => setLocalFilters((p) => ({ ...p, [field]: [] }))}
-                        className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
-                      >
-                        Clear
-                      </button>
-                    )}
-                  </div>
-
-                  {options.length > 8 && (
-                    <div className="relative mb-2">
-                      <Search
-                        size={12}
-                        className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#a89482] pointer-events-none"
-                      />
-                      <input
-                        autoFocus
-                        value={chipSearch}
-                        onChange={(e) => setChipSearch(e.target.value)}
-                        placeholder={`Search ${label.toLowerCase()}...`}
-                        className="w-full pl-7 pr-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
-                      />
-                    </div>
-                  )}
-
-                  <div className="flex flex-wrap gap-1.5 max-h-[220px] overflow-y-auto">
-                    {shown.length === 0 && (
-                      <span className="text-xs text-[#a89482]">
-                        {options.length === 0 ? "No data available" : "Nothing matches that search."}
-                      </span>
-                    )}
-                    {shown.map((value) => (
-                      <button
-                        key={value}
-                        onClick={() => toggleChip(field, value)}
-                        className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                          localFilters[field].includes(value)
-                            ? "bg-[#7d5a50] text-white"
-                            : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
-                        }`}
-                      >
-                        {value}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </PopupPortal>
-      )}
+        }
+      />
 
       {/* ─── Readiness / BIG Score popup ─────────────────────────────────── */}
       {activePopup?.type === "bigScore" && selectedInternForPopup && (
         <PopupPortal>
           <div className="fixed inset-0 z-[1000]" onClick={closePopup} />
           <div
-            className="fixed z-[1001] bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] overflow-hidden"
+            className="fixed z-[1001] bg-white rounded-2xl shadow-2xl border border-[#E4E4E4] overflow-hidden"
             style={{
               top: activePopup.position.y,
               left: activePopup.position.x,
@@ -4722,10 +2871,10 @@ const uniqueApplicationRequests = useMemo(
               overflowY: "auto",
             }}
           >
-            <div className="bg-gradient-to-br from-[#4a352f] to-[#7d5a50] p-4 text-white sticky top-0 z-10">
+            <div className="bg-gradient-to-br from-[#372C27] to-[#754A2D] p-4 text-white sticky top-0 z-10">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-semibold text-[#f5f0e1] uppercase tracking-wider">Readiness / BIG Score</p>
+                  <p className="text-xs font-semibold text-[#F2F0E6] uppercase tracking-wider">Readiness / BIG Score</p>
                   <h3 className="text-sm font-bold mt-0.5 truncate max-w-[200px]">{selectedInternForPopup.internName}</h3>
                 </div>
                 <div className="flex items-center gap-2">
@@ -4747,17 +2896,17 @@ const uniqueApplicationRequests = useMemo(
               ].map(({ key, label, desc }) => {
                 const score = selectedInternForPopup.evaluationScores?.[key] || 0
                 return (
-                  <div key={key} className="bg-[#faf7f2] rounded-xl p-3">
+                  <div key={key} className="bg-[#F6F5F2] rounded-xl p-3">
                     <div className="flex items-center justify-between mb-1">
                       <div>
-                        <span className="text-xs font-semibold text-[#4a352f]">{label}</span>
-                        <p className="text-[10px] text-[#7d5a50]">{desc}</p>
+                        <span className="text-xs font-semibold text-[#372C27]">{label}</span>
+                        <p className="text-[10px] text-[#754A2D]">{desc}</p>
                       </div>
                       <span className="text-sm font-bold" style={{ color: getScoreColor(score) }}>
                         {score}%
                       </span>
                     </div>
-                    <div className="w-full h-2 bg-[#e6d7c3] rounded-full">
+                    <div className="w-full h-2 bg-[#E4E4E4] rounded-full">
                       <div className="h-full rounded-full" style={{ width: `${score}%`, backgroundColor: getScoreColor(score) }} />
                     </div>
                   </div>
@@ -4773,7 +2922,7 @@ const uniqueApplicationRequests = useMemo(
         <PopupPortal>
           <div className="fixed inset-0 z-[1000]" onClick={closePopup} />
           <div
-            className="fixed z-[1001] bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] overflow-hidden"
+            className="fixed z-[1001] bg-white rounded-2xl shadow-2xl border border-[#E4E4E4] overflow-hidden"
             style={{
               top: activePopup.position.y,
               left: activePopup.position.x,
@@ -4782,10 +2931,10 @@ const uniqueApplicationRequests = useMemo(
               overflowY: "auto",
             }}
           >
-            <div className="bg-gradient-to-br from-[#4a352f] to-[#7d5a50] p-4 text-white sticky top-0 z-10">
+            <div className="bg-gradient-to-br from-[#372C27] to-[#754A2D] p-4 text-white sticky top-0 z-10">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-semibold text-[#f5f0e1] uppercase tracking-wider">Why this match?</p>
+                  <p className="text-xs font-semibold text-[#F2F0E6] uppercase tracking-wider">Why this match?</p>
                   <h3 className="text-sm font-bold mt-0.5 truncate max-w-[200px]">{selectedInternForPopup.internName}</h3>
                 </div>
                 <div className="flex items-center gap-2">
@@ -4804,25 +2953,25 @@ const uniqueApplicationRequests = useMemo(
                   const good = pct >= 70
                   const label = key.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())
                   return (
-                    <div key={key} className="p-3 rounded-lg border border-[#e6d7c3] bg-[#faf7f2] text-xs">
+                    <div key={key} className="p-3 rounded-lg border border-[#E4E4E4] bg-[#F6F5F2] text-xs">
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="font-semibold text-[#4a352f]">{label}</span>
-                        <span className="font-bold" style={{ color: good ? "#22c55e" : pct > 0 ? "#f59e0b" : "#ef4444" }}>
+                        <span className="font-semibold text-[#372C27]">{label}</span>
+                        <span className="font-bold" style={{ color: good ? "#22c55e" : pct > 0 ? "#B86E00" : "#ef4444" }}>
                           {pct}%
                         </span>
                       </div>
-                      <div className="w-full h-1.5 bg-[#e6d7c3] rounded-full overflow-hidden">
+                      <div className="w-full h-1.5 bg-[#E4E4E4] rounded-full overflow-hidden">
                         <div
                           className="h-full rounded-full"
-                          style={{ width: `${pct}%`, backgroundColor: good ? "#22c55e" : pct > 0 ? "#f59e0b" : "#ef4444" }}
+                          style={{ width: `${pct}%`, backgroundColor: good ? "#22c55e" : pct > 0 ? "#B86E00" : "#ef4444" }}
                         />
                       </div>
-                      {data.description && <p className="text-[11px] text-[#7d5a50] mt-1.5">{data.description}</p>}
+                      {data.description && <p className="text-[11px] text-[#754A2D] mt-1.5">{data.description}</p>}
                     </div>
                   )
                 })
               ) : (
-                <p className="text-xs text-[#a89482] text-center py-4">No breakdown available for this candidate yet.</p>
+                <p className="text-xs text-[#6B6B6B] text-center py-4">No breakdown available for this candidate yet.</p>
               )}
             </div>
           </div>
@@ -4834,24 +2983,24 @@ const uniqueApplicationRequests = useMemo(
         <PopupPortal>
           <div className="fixed inset-0 z-[1000]" onClick={closePopup} />
           <div
-            className="fixed z-[1001] bg-white rounded-xl shadow-2xl border border-[#e6d7c3] py-1 overflow-hidden"
+            className="fixed z-[1001] bg-white rounded-xl shadow-2xl border border-[#E4E4E4] py-1 overflow-hidden"
             style={{ top: activePopup.position.y, left: activePopup.position.x, width: "224px" }}
           >
-            <div className="flex items-center justify-between px-4 py-2 border-b border-[#e6d7c3]">
-              <span className="text-xs font-semibold text-[#4a352f]">Quick Actions</span>
-              <button onClick={closePopup} className="text-[#7d5a50] hover:text-[#4a352f]">
+            <div className="flex items-center justify-between px-4 py-2 border-b border-[#E4E4E4]">
+              <span className="text-xs font-semibold text-[#372C27]">Quick Actions</span>
+              <button onClick={closePopup} className="text-[#754A2D] hover:text-[#372C27]">
                 <X size={14} />
               </button>
             </div>
             <button
               onClick={() => handleViewDetails(selectedInternForPopup)}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Eye size={12} /> View Candidate
             </button>
             <button
               onClick={() => openPopup("match", selectedInternForPopup, activePopup.rect)}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Target size={12} /> Why This Match?
             </button>
@@ -4861,9 +3010,9 @@ const uniqueApplicationRequests = useMemo(
                 closePopup()
                 toggleSaved(target)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
-              <Bookmark size={12} fill={savedMatches[selectedInternForPopup.id] ? "#a67c52" : "none"} />
+              <Bookmark size={12} fill={savedMatches[selectedInternForPopup.id] ? "#9E6E3C" : "none"} />
               {savedMatches[selectedInternForPopup.id] ? "Remove from Saved" : "Save Match"}
             </button>
             <button
@@ -4878,14 +3027,14 @@ const uniqueApplicationRequests = useMemo(
                   3000,
                 )
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <LayoutGrid size={12} /> View Saved Candidates ({savedCount})
             </button>
-            <div className="border-t border-[#e6d7c3] my-1" />
+            <div className="border-t border-[#E4E4E4] my-1" />
             <button
               onClick={() => openPopup("stage", selectedInternForPopup, activePopup.rect)}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <ArrowRight size={12} /> Update Stage
             </button>
@@ -4895,7 +3044,7 @@ const uniqueApplicationRequests = useMemo(
                 closePopup()
                 handleRequestIntern(target)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <MessageSquare size={12} /> Invite to Apply
             </button>
@@ -4905,7 +3054,7 @@ const uniqueApplicationRequests = useMemo(
                 closePopup()
                 handleQuickStage(target, "Declined")
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#D32F2F] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#D32F2F] hover:bg-[#F6F5F2] text-left"
             >
               <XCircle size={12} /> Decline
             </button>
@@ -4918,7 +3067,7 @@ const uniqueApplicationRequests = useMemo(
         <PopupPortal>
           <div className="fixed inset-0 z-[1000]" onClick={closePopup} />
           <div
-            className="fixed z-[1001] bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] overflow-hidden"
+            className="fixed z-[1001] bg-white rounded-2xl shadow-2xl border border-[#E4E4E4] overflow-hidden"
             style={{
               top: activePopup.position.y,
               left: activePopup.position.x,
@@ -4927,10 +3076,10 @@ const uniqueApplicationRequests = useMemo(
               overflowY: "auto",
             }}
           >
-            <div className="bg-gradient-to-br from-[#4a352f] to-[#7d5a50] p-4 text-white sticky top-0 z-10">
+            <div className="bg-gradient-to-br from-[#372C27] to-[#754A2D] p-4 text-white sticky top-0 z-10">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-semibold text-[#f5f0e1] uppercase tracking-wider">Update Stage</p>
+                  <p className="text-xs font-semibold text-[#F2F0E6] uppercase tracking-wider">Update Stage</p>
                   <h3 className="text-sm font-bold mt-0.5 truncate max-w-[300px]">{selectedInternForStage.internName}</h3>
                 </div>
                 <button
@@ -4947,7 +3096,7 @@ const uniqueApplicationRequests = useMemo(
 
             <div className="p-4 space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-[#4a352f] mb-1">Select Next Stage *</label>
+                <label className="block text-xs font-semibold text-[#372C27] mb-1">Select Next Stage *</label>
                 <select
                   value={selectedStage}
                   onChange={(e) => {
@@ -4955,7 +3104,7 @@ const uniqueApplicationRequests = useMemo(
                     setFormErrors((prev) => ({ ...prev, selectedStage: "" }))
                   }}
                   className={`w-full px-3 py-2 border-2 rounded-lg text-xs ${
-                    formErrors.selectedStage ? "border-red-500" : "border-[#c8b6a6]"
+                    formErrors.selectedStage ? "border-red-500" : "border-[#BCAE9C]"
                   }`}
                 >
                   <option value="">Choose a stage...</option>
@@ -4971,7 +3120,7 @@ const uniqueApplicationRequests = useMemo(
               {selectedStage && (
                 <>
                   <div>
-                    <label className="block text-xs font-semibold text-[#4a352f] mb-1">Message to Candidate *</label>
+                    <label className="block text-xs font-semibold text-[#372C27] mb-1">Message to Candidate *</label>
                     <textarea
                       value={stageNotes}
                       onChange={(e) => {
@@ -4983,28 +3132,28 @@ const uniqueApplicationRequests = useMemo(
                       placeholder="Enter your message..."
                       rows={3}
                       className={`w-full px-3 py-2 border-2 rounded-lg text-xs resize-y ${
-                        formErrors.stageNotes ? "border-red-500" : "border-[#c8b6a6]"
+                        formErrors.stageNotes ? "border-red-500" : "border-[#BCAE9C]"
                       }`}
                     />
                     {formErrors.stageNotes && <p className="text-red-500 text-xs mt-1">{formErrors.stageNotes}</p>}
                   </div>
 
                   {currentStageFields.showMeeting && (
-                    <div className="bg-[#faf7f2] rounded-xl p-4 space-y-3">
-                      <h4 className="text-xs font-semibold text-[#4a352f] flex items-center gap-2">
+                    <div className="bg-[#F6F5F2] rounded-xl p-4 space-y-3">
+                      <h4 className="text-xs font-semibold text-[#372C27] flex items-center gap-2">
                         <Video size={14} /> Schedule Meeting
                       </h4>
                       <div>
-                        <label className="block text-xs text-[#4a352f] mb-1">Meeting Time</label>
+                        <label className="block text-xs text-[#372C27] mb-1">Meeting Time</label>
                         <input
                           type="datetime-local"
                           value={meetingTime}
                           onChange={(e) => setMeetingTime(e.target.value)}
-                          className="w-full px-3 py-2 border border-[#c8b6a6] rounded-lg text-xs"
+                          className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs text-[#4a352f] mb-1">Location *</label>
+                        <label className="block text-xs text-[#372C27] mb-1">Location *</label>
                         <input
                           type="text"
                           value={meetingLocation}
@@ -5014,7 +3163,7 @@ const uniqueApplicationRequests = useMemo(
                           }}
                           placeholder="Office, Virtual, etc."
                           className={`w-full px-3 py-2 border-2 rounded-lg text-xs ${
-                            formErrors.meetingLocation ? "border-red-500" : "border-[#c8b6a6]"
+                            formErrors.meetingLocation ? "border-red-500" : "border-[#BCAE9C]"
                           }`}
                         />
                         {formErrors.meetingLocation && (
@@ -5022,7 +3171,7 @@ const uniqueApplicationRequests = useMemo(
                         )}
                       </div>
                       <div>
-                        <label className="block text-xs text-[#4a352f] mb-1">Purpose *</label>
+                        <label className="block text-xs text-[#372C27] mb-1">Purpose *</label>
                         <input
                           type="text"
                           value={meetingPurpose}
@@ -5032,7 +3181,7 @@ const uniqueApplicationRequests = useMemo(
                           }}
                           placeholder="Initial discussion, strategy review, etc."
                           className={`w-full px-3 py-2 border-2 rounded-lg text-xs ${
-                            formErrors.meetingPurpose ? "border-red-500" : "border-[#c8b6a6]"
+                            formErrors.meetingPurpose ? "border-red-500" : "border-[#BCAE9C]"
                           }`}
                         />
                         {formErrors.meetingPurpose && (
@@ -5043,52 +3192,52 @@ const uniqueApplicationRequests = useMemo(
                   )}
 
                   {currentStageFields.showInterview && (
-                    <div className="bg-[#faf7f2] rounded-xl p-4 space-y-3">
-                      <h4 className="text-xs font-semibold text-[#4a352f] flex items-center gap-2">
+                    <div className="bg-[#F6F5F2] rounded-xl p-4 space-y-3">
+                      <h4 className="text-xs font-semibold text-[#372C27] flex items-center gap-2">
                         <Calendar size={14} /> Interview Details
                       </h4>
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-xs text-[#4a352f] mb-1">Date</label>
+                          <label className="block text-xs text-[#372C27] mb-1">Date</label>
                           <input
                             type="date"
                             value={interviewDate}
                             onChange={(e) => setInterviewDate(e.target.value)}
-                            className="w-full px-3 py-2 border border-[#c8b6a6] rounded-lg text-xs"
+                            className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-xs"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-[#4a352f] mb-1">Time</label>
+                          <label className="block text-xs text-[#372C27] mb-1">Time</label>
                           <input
                             type="time"
                             value={interviewTime}
                             onChange={(e) => setInterviewTime(e.target.value)}
-                            className="w-full px-3 py-2 border border-[#c8b6a6] rounded-lg text-xs"
+                            className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-xs"
                           />
                         </div>
                       </div>
                       <div>
-                        <label className="block text-xs text-[#4a352f] mb-1">Interview Location</label>
+                        <label className="block text-xs text-[#372C27] mb-1">Interview Location</label>
                         <input
                           type="text"
                           value={interviewLocation}
                           onChange={(e) => setInterviewLocation(e.target.value)}
                           placeholder="Meeting link or address"
-                          className="w-full px-3 py-2 border border-[#c8b6a6] rounded-lg text-xs"
+                          className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-xs"
                         />
                       </div>
                     </div>
                   )}
 
                   {currentStageFields.showAvailability && (
-                    <div className="bg-[#faf7f2] rounded-xl p-4">
+                    <div className="bg-[#F6F5F2] rounded-xl p-4">
                       <div className="flex items-center justify-between mb-3">
-                        <h4 className="text-xs font-semibold text-[#4a352f] flex items-center gap-2">
+                        <h4 className="text-xs font-semibold text-[#372C27] flex items-center gap-2">
                           <Calendar size={14} /> Your Availability
                         </h4>
                         <button
                           onClick={() => setShowCalendarPopup(true)}
-                          className="flex items-center gap-1 px-3 py-1.5 bg-[#7d5a50] text-white rounded-lg text-xs hover:bg-[#4a352f] transition-all"
+                          className="flex items-center gap-1 px-3 py-1.5 bg-[#754A2D] text-white rounded-lg text-xs hover:bg-[#372C27] transition-all"
                         >
                           <Calendar size={12} /> Add Dates
                         </button>
@@ -5096,14 +3245,14 @@ const uniqueApplicationRequests = useMemo(
                       {availabilities.length > 0 ? (
                         <div className="space-y-2 max-h-[150px] overflow-y-auto">
                           {availabilities.map((a, i) => (
-                            <div key={i} className="flex items-center justify-between bg-white p-2 rounded-lg border border-[#e6d7c3]">
+                            <div key={i} className="flex items-center justify-between bg-white p-2 rounded-lg border border-[#E4E4E4]">
                               <div>
-                                <div className="text-xs font-medium text-[#4a352f]">
+                                <div className="text-xs font-medium text-[#372C27]">
                                   {a.date?.toLocaleDateString?.("en-US", { weekday: "short", month: "short", day: "numeric" }) ||
                                     "N/A"}
                                 </div>
                                 {a.timeSlots?.[0] && (
-                                  <div className="text-xs text-[#7d5a50]">
+                                  <div className="text-xs text-[#754A2D]">
                                     {a.timeSlots[0].start} - {a.timeSlots[0].end}
                                   </div>
                                 )}
@@ -5115,7 +3264,7 @@ const uniqueApplicationRequests = useMemo(
                           ))}
                         </div>
                       ) : (
-                        <p className="text-xs text-[#7d5a50] italic">No availability added yet</p>
+                        <p className="text-xs text-[#754A2D] italic">No availability added yet</p>
                       )}
                       {formErrors.availabilities && (
                         <p className="text-red-500 text-xs mt-2">{formErrors.availabilities}</p>
@@ -5125,7 +3274,7 @@ const uniqueApplicationRequests = useMemo(
 
                   {currentStageFields.showTermSheet && (
                     <div>
-                      <label className="block text-xs font-semibold text-[#4a352f] mb-1">Term Sheet (PDF/DOC) *</label>
+                      <label className="block text-xs font-semibold text-[#372C27] mb-1">Term Sheet (PDF/DOC) *</label>
                       <input
                         type="file"
                         accept=".pdf,.doc,.docx"
@@ -5134,10 +3283,10 @@ const uniqueApplicationRequests = useMemo(
                           if (e.target.files[0]) setFormErrors((prev) => ({ ...prev, termSheetFile: "" }))
                         }}
                         className={`w-full px-3 py-2 border rounded-lg text-xs ${
-                          formErrors.termSheetFile ? "border-red-500" : "border-[#c8b6a6]"
+                          formErrors.termSheetFile ? "border-red-500" : "border-[#BCAE9C]"
                         }`}
                       />
-                      {termSheetFile && <p className="text-xs text-[#7d5a50] mt-1">Selected: {termSheetFile.name}</p>}
+                      {termSheetFile && <p className="text-xs text-[#754A2D] mt-1">Selected: {termSheetFile.name}</p>}
                       {formErrors.termSheetFile && <p className="text-red-500 text-xs mt-1">{formErrors.termSheetFile}</p>}
                     </div>
                   )}
@@ -5158,7 +3307,7 @@ const uniqueApplicationRequests = useMemo(
                 <button
                   onClick={handleStageUpdate}
                   disabled={isSubmitting || !selectedStage}
-                  className="px-4 py-2 bg-[#7d5a50] text-white rounded-lg text-xs font-medium hover:bg-[#4a352f] transition-all disabled:opacity-50"
+                  className="px-4 py-2 bg-[#754A2D] text-white rounded-lg text-xs font-medium hover:bg-[#372C27] transition-all disabled:opacity-50"
                 >
                   {isSubmitting ? "Updating..." : "Update Stage"}
                 </button>
@@ -5171,7 +3320,7 @@ const uniqueApplicationRequests = useMemo(
             <>
               <div className="fixed inset-0 z-[1100]" onClick={() => setShowCalendarPopup(false)} />
               <div
-                className="fixed z-[1101] bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] p-6"
+                className="fixed z-[1101] bg-white rounded-2xl shadow-2xl border border-[#E4E4E4] p-6"
                 style={{
                   top: "50%",
                   left: "50%",
@@ -5182,33 +3331,33 @@ const uniqueApplicationRequests = useMemo(
                 }}
               >
                 <div className="flex items-center justify-between mb-4">
-                  <h4 className="text-sm font-bold text-[#4a352f]">Select Available Dates</h4>
-                  <button onClick={() => setShowCalendarPopup(false)} className="text-[#7d5a50] hover:text-[#4a352f]">
+                  <h4 className="text-sm font-bold text-[#372C27]">Select Available Dates</h4>
+                  <button onClick={() => setShowCalendarPopup(false)} className="text-[#754A2D] hover:text-[#372C27]">
                     <X size={18} />
                   </button>
                 </div>
 
                 <div className="mb-4">
-                  <label className="block text-xs font-semibold text-[#4a352f] mb-2">Time Slot</label>
+                  <label className="block text-xs font-semibold text-[#372C27] mb-2">Time Slot</label>
                   <div className="flex gap-2 items-center">
                     <input
                       type="time"
                       value={timeSlot.start}
                       onChange={(e) => handleTimeChange("start", e.target.value)}
-                      className="flex-1 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
+                      className="flex-1 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
                     />
-                    <span className="text-[#7d5a50]">to</span>
+                    <span className="text-[#754A2D]">to</span>
                     <input
                       type="time"
                       value={timeSlot.end}
                       onChange={(e) => handleTimeChange("end", e.target.value)}
-                      className="flex-1 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
+                      className="flex-1 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
                     />
                   </div>
                 </div>
 
                 <div className="mb-4">
-                  <label className="block text-xs font-semibold text-[#4a352f] mb-2">Add a date</label>
+                  <label className="block text-xs font-semibold text-[#372C27] mb-2">Add a date</label>
                   <input
                     type="date"
                     onChange={(e) => {
@@ -5216,18 +3365,18 @@ const uniqueApplicationRequests = useMemo(
                       const picked = new Date(e.target.value)
                       setTempDates((prev) => (prev.some((d) => d.getTime() === picked.getTime()) ? prev : [...prev, picked]))
                     }}
-                    className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
+                    className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
                   />
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {tempDates.map((d) => (
                       <span
                         key={d.toISOString()}
-                        className="inline-flex items-center gap-1.5 bg-[#f5f0e1] text-[#4a352f] px-2.5 py-1 rounded-full text-xs"
+                        className="inline-flex items-center gap-1.5 bg-[#F2F0E6] text-[#372C27] px-2.5 py-1 rounded-full text-xs"
                       >
                         {d.toLocaleDateString("en-ZA", { month: "short", day: "numeric" })}
                         <button
                           onClick={() => setTempDates((prev) => prev.filter((x) => x.getTime() !== d.getTime()))}
-                          className="text-[#a67c52] hover:text-[#4a352f]"
+                          className="text-[#9E6E3C] hover:text-[#372C27]"
                           aria-label="Remove date"
                         >
                           <X size={11} />
@@ -5238,12 +3387,12 @@ const uniqueApplicationRequests = useMemo(
                 </div>
 
                 <div className="mb-4">
-                  <label className="block text-xs font-semibold text-[#4a352f] mb-2">Timezone</label>
+                  <label className="block text-xs font-semibold text-[#372C27] mb-2">Timezone</label>
                   <input
                     type="text"
                     value={timeZone}
                     onChange={(e) => setTimeZone(e.target.value)}
-                    className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
+                    className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
                   />
                 </div>
 
@@ -5257,7 +3406,7 @@ const uniqueApplicationRequests = useMemo(
                   <button
                     onClick={saveSelectedDates}
                     disabled={tempDates.length === 0}
-                    className="px-4 py-2 bg-[#7d5a50] text-white rounded-lg text-xs disabled:opacity-50"
+                    className="px-4 py-2 bg-[#754A2D] text-white rounded-lg text-xs disabled:opacity-50"
                   >
                     Save Dates
                   </button>
