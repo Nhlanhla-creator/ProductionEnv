@@ -18,24 +18,45 @@ import { createEmptyFundingRequest, REQUEST_STATUS } from "../models/fundingRequ
 
 const COLLECTION = "fundingRequests"
 
-export const createRequest = async () => {
+/**
+ * A new request that exists only on this page until its first save (open item from #67: opening "New" used to
+ * write an empty draft every time). The id is reserved now so the wizard can work with it; nothing is written.
+ */
+export const draftRequest = () => {
   const user = auth.currentUser
   if (!user) throw new Error("Not signed in")
-
   const ref = doc(collection(db, COLLECTION))
-  const payload = {
+  const now = new Date().toISOString()
+  return {
     ...createEmptyFundingRequest({ userId: user.uid, userEmail: user.email }),
     requestId: ref.id,
     status: REQUEST_STATUS.DRAFT,
+    createdAt: now,
+    updatedAt: now,
+    unsaved: true,
+  }
+}
+
+/** First save of a draft from draftRequest(): writes the whole request under its reserved id. */
+export const insertRequest = async (request) => {
+  const user = auth.currentUser
+  if (!user) throw new Error("Not signed in")
+  const { unsaved, createdAt, updatedAt, ...rest } = request
+  await setDoc(doc(db, COLLECTION, request.requestId), {
+    ...rest,
+    userId: user.uid,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
-  }
-  await setDoc(ref, payload)
-  return {
-    ...payload,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  }
+    updatedBy: user.uid,
+    version: 1,
+  })
+}
+
+export const createRequest = async () => {
+  const payload = draftRequest()
+  await insertRequest(payload)
+  const { unsaved, ...saved } = payload
+  return saved
 }
 
 export const loadRequest = async (requestId) => {

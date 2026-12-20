@@ -58,7 +58,7 @@ export function DealFlowPipeline({ applications = [] }) {
       name: "Applications Submitted", 
       count: stageCounts.applicationsSubmitted, 
       description: "Customer posted a request",
-      iconColor: "#8d6e63"
+      iconColor: "#754A2D"
     },
     { 
       id: "matched", 
@@ -79,7 +79,7 @@ export function DealFlowPipeline({ applications = [] }) {
       name: "Shortlisted by Customer", 
       count: stageCounts.shortlisted, 
       description: "Customer reviewed and shortlisted",
-      iconColor: "#5d4037"
+      iconColor: "#372C27"
     },
     { 
       id: "proposal/qoute", 
@@ -93,7 +93,7 @@ export function DealFlowPipeline({ applications = [] }) {
       name: "Deal in progress", 
       count: stageCounts.deals, 
       description: "Selected supplier engaged",
-      iconColor: "#3e2723"
+      iconColor: "#1C1C1C"
     },
     { 
       id: "closed", 

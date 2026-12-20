@@ -16,6 +16,22 @@ import NeedHelp from "../../../NeedHelp2"
 import { useHeaderProfile } from "../../../hooks/useHeaderProfile"
 import { auth } from "../../../firebaseConfig"
 
+/* Keyboard access (QA, open item from #64): menu rows are divs, so give each one a button role, a tab stop and
+   Enter/Space. Only the focused row reacts, so a key on a submenu row doesn't also toggle its parent. */
+const keyActivate = (fn, extra = {}) => ({
+  role: "button",
+  tabIndex: 0,
+  ...extra,
+  onKeyDown: (e) => {
+    if (e.target !== e.currentTarget) return
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault()
+      fn(e)
+    }
+  },
+})
+
+
 function Sidebar({ 
   menuItems, 
   userName: propUserName = null, 
@@ -203,6 +219,7 @@ function Sidebar({
         className={`${styles.subSubmenuItem} ${
           sidebarItemMatches(subItem,location) ? styles.active : ""
         }`}
+        {...keyActivate((e) => e.currentTarget.click())}
         onClick={(e) => {
           e.stopPropagation()
           if (subItem.route && subItem.route !== "#") {
@@ -232,7 +249,7 @@ function Sidebar({
         style={{ "--index": index }}
         onClick={() => handleItemClick(item)}
       >
-        <div className={styles.menuItemWrapper}>
+        <div className={styles.menuItemWrapper} {...keyActivate(() => handleItemClick(item), { "aria-label": item.label, ...(item.hasSubmenu ? { "aria-expanded": !!expandedMenus[item.id] } : {}) })}>
           <div className={styles.menuIconContainer} style={{color: isMenuItemActive(item) && 'white'}}>{item.icon}</div>
           {!isCollapsed && (
             <>
@@ -273,6 +290,7 @@ function Sidebar({
                     className={`${styles.submenuItem} ${
                       sidebarItemMatches(subItem,location) ? styles.active : ""
                     } ${hasSubSubmenu ? styles.hasChildren : ""}`}
+                    {...keyActivate((e) => e.currentTarget.click(), hasSubSubmenu ? { "aria-expanded": isSubExpanded } : {})}
                     onClick={(e) => {
                       e.stopPropagation()
                       if (hasSubSubmenu) {
@@ -363,7 +381,7 @@ function Sidebar({
         </div>
 
         {/* Help Section */}
-        <div className={styles.helpSection} onClick={() => setShowHelpModal(true)}>
+        <div className={styles.helpSection} {...keyActivate(() => setShowHelpModal(true))} onClick={() => setShowHelpModal(true)}>
           <div className={styles.helpIcon}>
             <LifeBuoy size={18} />
           </div>
@@ -372,7 +390,7 @@ function Sidebar({
         </div>
 
         {/* Logout */}
-        <div className={styles.logoutSection} onClick={handleLogout}>
+        <div className={styles.logoutSection} {...keyActivate(handleLogout)} onClick={handleLogout}>
           <div className={styles.logoutIcon}>
             <LogOut size={18} />
           </div>
