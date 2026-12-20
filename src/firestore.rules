@@ -1980,6 +1980,21 @@ match /bigEvaluations/{uid} {
   allow write: if admin();
 }
 
+  // AI results cache (#63, open item R1): each user reads and writes only their own.
+  match /users/{uid}/aiInsights/{key} {
+   allow read, write: if self(uid);
+  }
+
+  // Offerings people searched for and couldn't find (#58, open item B9). Anyone signed in may suggest one,
+  // as themselves; only BIG staff read them.
+  match /taxonomySuggestions/{id} {
+   allow create: if signedIn()
+    && request.resource.data.get('userId', '') == request.auth.uid
+    && request.resource.data.get('text', '') is string
+    && request.resource.data.get('text', '').size() <= 200;
+   allow read, update, delete: if admin();
+  }
+
   match /{document=**} { allow read, write: if admin(); }
  }
 }

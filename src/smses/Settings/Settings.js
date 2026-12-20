@@ -250,6 +250,7 @@ useEffect(() => {
         if (cancelled || version !== loadVersion) return
         console.error("Error loading settings:", error)
         setMessage("Could not load your contact details. Reload before saving.")
+        setAccountLoaded(true)
       }
     })
     return () => { cancelled = true; unsubscribe() }
@@ -454,9 +455,27 @@ const handleCreateCompany = async () => {
     setCompanyError("You need to be logged in.");
     return;
   }
+  if (companyLoading) return; // a second click or Enter while saving must not create a second company
   setCompanyLoading(true);
   setCompanyError("");
   try {
+    /* Duplicate companies (open item D2): the form showed before the user's record had loaded, and nothing
+       checked for a company this user already owns (for example one made by the migration). Link that one
+       instead of creating another. */
+    // If the rules don't allow this lookup, carry on and create as before.
+    const owned = await Promise.all(["createdBy", "ownerId"].map((field) =>
+      getDocs(query(collection(db, "companies"), where(field, "==", user.uid))).catch(() => ({ docs: [] }))));
+    const existing = owned.flatMap((snap) => snap.docs)[0];
+    if (existing) {
+      await updateDoc(doc(db, "users", user.uid), { companyId: existing.id, userRole: "owner" });
+      setCompanyName(existing.data().name || name);
+      setNewCompanyName("");
+      setIsCompanyOwner(true);
+      setCompanyId(existing.id);
+      setToast({ show: true, message: `Linked to your existing company, ${existing.data().name || name}.`, type: "success" });
+      setTimeout(() => setToast({ show: false, message: "", type: "success" }), 4000);
+      return;
+    }
     const companyRef = doc(collection(db, "companies"));
     const batch = writeBatch(db);
     batch.set(companyRef, {
@@ -1462,7 +1481,9 @@ const handleUpdateRole = async (memberId, newRole) => {
       </p>
     </div>
 
-    {!companyId ? (
+    {!accountLoaded ? (
+      <div style={{ padding: "2rem", color: "#6B6B6B" }}>Loading your company…</div>
+    ) : !companyId ? (
       <div style={{
         padding: "2rem",
         backgroundColor: colors.lightBrown,

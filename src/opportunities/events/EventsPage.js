@@ -135,6 +135,7 @@ export default function EventsPage() {
 }
 
 function ForYou({ ranked, upcoming, prefs, company, thin, rec, setRec, open, openGoals, explore }) {
+  const [layout, setLayout] = useLayout("events.forYou", "cards");
   const picks = ranked.filter((a) => !a.r.blockers.length && a.r.pct >= 55).slice(0, 3);
   const note = weeklyNote(picks.length ? picks : ranked.slice(0, 1), prefs);
   const soon = next30(ranked.filter((a) => a.r.pct >= 55).map((a) => a.o));
@@ -170,9 +171,24 @@ function ForYou({ ranked, upcoming, prefs, company, thin, rec, setRec, open, ope
           <button type="button" style={big} onClick={explore}>Explore all events</button><button type="button" style={plain} onClick={openGoals}>Change goals</button>
         </EmptyArt>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))", gap: 16 }}>
-          {picks.map((a) => <EventCard key={a.o.id} a={a} rec={rec(a.o.id)} onOpen={() => open(a.o.id)} onSave={() => setRec(a.o.id, { interested: !rec(a.o.id).interested })} />)}
-        </div>
+        layout === "table" ? (
+          <SmartTable id="opportunities.events.forYou" columns={EVENT_COLUMNS} rows={picks.map((a) => ({ ...a, id: a.o.id }))} search={false} exportName="Top event picks"
+            defaultSort={[{ key: "relevance", dir: "desc" }]} rowActionsLabel="" rowActionsWidth={190}
+            toolbarExtra={<LayoutToggle value={layout} onChange={setLayout} label="Show picks as" />}
+            rowActions={({ o }) => (
+              <span style={{ display: "inline-flex", gap: 6 }}>
+                <button type="button" onClick={() => open(o.id)} style={ui.primary} aria-label={`Open ${o.title}`}>Open</button>
+                <button type="button" aria-pressed={!!rec(o.id).interested} onClick={() => setRec(o.id, { interested: !rec(o.id).interested })} style={ui.button}>{rec(o.id).interested ? "Saved" : "Save"}</button>
+              </span>
+            )} />
+        ) : (
+          <>
+            <div style={{ display: "flex", justifyContent: "flex-end" }}><LayoutToggle value={layout} onChange={setLayout} label="Show picks as" /></div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))", gap: 16 }}>
+              {picks.map((a) => <EventCard key={a.o.id} a={a} rec={rec(a.o.id)} onOpen={() => open(a.o.id)} onSave={() => setRec(a.o.id, { interested: !rec(a.o.id).interested })} />)}
+            </div>
+          </>
+        )
       )}
       <button type="button" style={{ ...ui.quiet, justifySelf: "start" }} onClick={explore}>Explore all {upcoming.length} upcoming events</button>
     </section>

@@ -122,6 +122,12 @@ service firebase.storage {
       allow write: if isSignedIn() && isUnder10MB();
     }
 
+    // Products and services request attachments (#58, open item B9): owner only.
+    match /productApplications/{userId}/{requestId}/{fileName} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId) && isUnder10MB();
+    }
+
     // ────────────────────────────────────────────────────────────────
     // FALLBACK — deny everything else
     // ────────────────────────────────────────────────────────────────
