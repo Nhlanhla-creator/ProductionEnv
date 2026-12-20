@@ -387,7 +387,7 @@ const ContactInterns = () => {
                 <FormGroup>
                   <Input 
                     type="text" 
-                    name="name"
+                    name="name" aria-label="Full name"
                     placeholder="Your Name" 
                     value={formData.name}
                     onChange={handleChange}
@@ -398,7 +398,7 @@ const ContactInterns = () => {
                 <FormGroup>
                   <Input 
                     type="email" 
-                    name="email"
+                    name="email" aria-label="Email address"
                     placeholder="Your Email" 
                     value={formData.email}
                     onChange={handleChange}
@@ -409,7 +409,7 @@ const ContactInterns = () => {
                 <FormGroup>
                   <Input 
                     type="text" 
-                    name="subject"
+                    name="subject" aria-label="Subject"
                     placeholder="Subject" 
                     value={formData.subject}
                     onChange={handleChange}
@@ -418,7 +418,7 @@ const ContactInterns = () => {
                 
                 <FormGroup>
                   <TextArea 
-                    name="message"
+                    name="message" aria-label="Message"
                     placeholder="Your Message..." 
                     rows="6" 
                     value={formData.message}

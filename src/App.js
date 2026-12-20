@@ -39,7 +39,8 @@ import { IdeasLanding, IdeaWizard, IdeaTeaser, MyIdeas, OpportunitiesPublic } fr
 // Add these after the Solutions imports (around line 40-50)
 import MatchingInfrastructure from "./main_pages/BIGInfrastructure/MatchingInfrastructure";
 import GrowthSuite from "./main_pages/BIGInfrastructure/GrowthSuite";
-import MarketIntelligence from "./main_pages/BIGInfrastructure/MarketIntelligence";
+import NotFound from "./main_pages/NotFound"
+import "./main_pages/publicPhone.css"
 import SupplyEngine from "./main_pages/BIGInfrastructure/SupplyEngine"
 import SolutionsCapitalMarket from "./main_pages/Solutions/SolutionsCapitalMarket";
 import HowItWorksCapitalMarket from "./main_pages/HowItWorksCapitalMarket";
@@ -1138,7 +1139,7 @@ function App() {
 {/* Add these after the existing Solutions routes */}
 <Route path="/matching-infrastructure" element={<MatchingInfrastructure />} />
 <Route path="/growth-suite" element={<GrowthSuite />} />
-<Route path="/market-intelligence" element={<MarketIntelligence />} />
+<Route path="/market-intelligence" element={<Navigate to="/infrastructure" replace />} />
 <Route path="/supply-engine" element={<SupplyEngine />} />
 <Route path="/solutions/capital-market" element={<SolutionsCapitalMarket />} />
 <Route path="/HowItWorksCapitalMarket" element={<HowItWorksCapitalMarket />} />
@@ -1561,7 +1562,7 @@ function App() {
         <Route path="/cmf-home" element={<Navigate to="/cmf-profile" replace />} />
         <Route path="/cmf" element={<Navigate to="/cmf-profile" replace />} />
      
-
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>
   )

@@ -427,7 +427,8 @@ export const getFunderScoreWeightings = (form = {}) =>
    treated as zero. */
 export function calculateAdjustedBigScore(bigEvaluation, funderWeightings) {
   const scores = bigEvaluation?.scores || {}
-  const base = readScoreValue(scores.bigScore)
+  const inScale = (v) => Math.min(100, Math.max(0, readScoreValue(v))) // NaN stays NaN
+  const base = inScale(scores.bigScore)
   const baseScore = Number.isFinite(base) ? Math.round(base) : null
   const plain = { score: baseScore, base: baseScore, adjusted: false, delta: 0, categories: [], missing: [], provisional: false }
 
@@ -438,7 +439,7 @@ export function calculateAdjustedBigScore(bigEvaluation, funderWeightings) {
   )
   if (wanted.length === 0) return plain
 
-  const scored = wanted.map((c) => ({ ...c, value: readScoreValue(scores[c.key]) }))
+  const scored = wanted.map((c) => ({ ...c, value: inScale(scores[c.key]) }))
   const usable = scored.filter((c) => Number.isFinite(c.value))
   const missing = scored.filter((c) => !Number.isFinite(c.value)).map((c) => c.key)
 
@@ -448,12 +449,18 @@ export function calculateAdjustedBigScore(bigEvaluation, funderWeightings) {
   const weighted = usable.reduce((sum, c) => sum + c.value * (c.weight / totalWeight), 0)
   const score = Math.round(weighted)
 
+  // Whole-number shares that always add up to 100: what rounding down leaves over goes to the largest remainders.
+  const exact = usable.map((c) => (c.weight / totalWeight) * 100)
+  const shares = exact.map(Math.floor)
+  const left = 100 - shares.reduce((a, b) => a + b, 0)
+  exact.map((v, i) => [v - shares[i], i]).sort((a, b) => b[0] - a[0]).slice(0, left).forEach(([, i]) => { shares[i] += 1 })
+
   return {
     score,
     base: baseScore,
     adjusted: true,
     delta: baseScore === null ? 0 : score - baseScore,
-    categories: usable.map((c) => ({ ...c, share: Math.round((c.weight / totalWeight) * 100) })),
+    categories: usable.map((c, i) => ({ ...c, share: shares[i] })),
     missing,
     provisional: missing.length > 0,
   }

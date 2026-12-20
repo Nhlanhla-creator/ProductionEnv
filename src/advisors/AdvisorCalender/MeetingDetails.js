@@ -4,9 +4,16 @@ import { doc, getDoc, updateDoc, collection, query, where, getDocs } from 'fireb
 import { getAuth } from "firebase/auth";
 import './MeetingDetails.css';
 
+// 'availableDates.0.status' would replace the whole list of dates with one entry, so the list is written back whole.
+const firstDateWith = async (meetingRef, status) => {
+  const dates = (await getDoc(meetingRef)).data()?.availableDates;
+  return Array.isArray(dates) && dates.length ? { availableDates: dates.map((d, i) => (i === 0 ? { ...d, status } : d)) } : {};
+};
+
 const MeetingDetails = ({ meeting, onAction, onClose }) => {
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [allSlots, setAllSlots] = useState([]);
+  const showResponseMessage = (text) => { setResponseMessage(text); setShowResponse(true); };
   const [responseMessage, setResponseMessage] = useState('');
   const [showResponse, setShowResponse] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -223,7 +230,7 @@ const MeetingDetails = ({ meeting, onAction, onClose }) => {
       await updateDoc(meetingRef, {
         status: 'scheduled',
         updatedAt: new Date().toISOString(),
-        'availableDates.0.status': 'scheduled'
+        ...(await firstDateWith(meetingRef, 'scheduled'))
       });
 
       showResponseMessage('Meeting slot confirmed successfully!');
@@ -259,7 +266,7 @@ const MeetingDetails = ({ meeting, onAction, onClose }) => {
       await updateDoc(meetingRef, {
         status: 'cancelled',
         updatedAt: new Date().toISOString(),
-        'availableDates.0.status': 'cancelled'
+        ...(await firstDateWith(meetingRef, 'cancelled'))
       });
 
       showResponseMessage('Meeting declined successfully!');
