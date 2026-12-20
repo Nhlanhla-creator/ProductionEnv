@@ -12,6 +12,9 @@ let tenderCache = {
 };
 
 const CACHE_DURATION = 30 * 60 * 1000; // 30 minutes cache
+const RETRY_AFTER = 5 * 60 * 1000; // after a failed or forced read, wait 5 minutes before trying eTenders again
+let lastAttempt = 0;
+let inFlight = null;
 const ETENDERS_URL = 'https://www.etenders.gov.za/Home/opportunities?id=1';
 
 // ==================== HELPER FUNCTIONS ====================
@@ -33,7 +36,7 @@ async function scrapeEtendersTenders() {
         'Connection': 'keep-alive',
         'Upgrade-Insecure-Requests': '1'
       },
-      timeout: 60000
+      timeout: 8000 // shorter than the serverless time limit
     });
     
     const $ = cheerio.load(data);
@@ -123,8 +126,9 @@ async function scrapeEtendersTenders() {
   } catch (error) {
     console.error('❌ Error scraping eTenders:', error.message);
     
-    // Return sample data if scraping fails
-    return getSampleTenders();
+    // Made-up samples are for local development only. Live, a failed read is reported as unavailable.
+    if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) return getSampleTenders();
+    throw error;
   }
 }
 
@@ -408,6 +412,14 @@ function calculateTenderStats(tenders) {
  * Refresh tender cache
  */
 async function refreshTenderCache() {
+  if (inFlight) return inFlight;
+  if (Date.now() - lastAttempt < RETRY_AFTER && lastAttempt) return tenderCache;
+  lastAttempt = Date.now();
+  inFlight = readTenders();
+  try { return await inFlight; } finally { inFlight = null; }
+}
+
+async function readTenders() {
   try {
     console.log('🔄 Refreshing tender cache...');
     const tenders = await scrapeEtendersTenders();
@@ -422,12 +434,23 @@ async function refreshTenderCache() {
     console.log(`✅ Cache refreshed with ${tenders.length} tenders`);
     return tenderCache;
   } catch (error) {
-    console.error('❌ Failed to refresh cache:', error);
+    console.error('❌ Failed to refresh cache:', error.message);
     return tenderCache;
   }
 }
 
 // ==================== ROUTE HANDLERS ====================
+
+/** Every read needs tenders. Refresh when there are none or they are old; say so plainly when eTenders can't be read. */
+router.use(async (req, res, next) => {
+  if (req.method !== 'GET') return next();
+  const age = tenderCache.lastScraped ? Date.now() - new Date(tenderCache.lastScraped).getTime() : Infinity;
+  if (!tenderCache.data || age > CACHE_DURATION) await refreshTenderCache();
+  if (!tenderCache.data) {
+    return res.status(503).json({ success: false, code: 'tenders_unavailable', error: 'The eTenders site could not be read. Please try again later.', tenders: [] });
+  }
+  next();
+});
 
 /**
  * GET /api/tenders/scrape - Scrape fresh tenders
