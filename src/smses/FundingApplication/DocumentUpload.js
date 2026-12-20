@@ -269,7 +269,7 @@ function DocumentUpload({ data = {}, updateData }) {
           borderRadius: "16px",
           fontSize: "11px",
           fontWeight: "600",
-          backgroundColor: verified ? "#e8f5e8" : "#fff3e0",
+          backgroundColor: verified ? "#e8f5e8" : "#FFF1DC",
           color: verified ? "#2e7d32" : "#ef6c00"
         }}>
           {verified
@@ -389,13 +389,13 @@ function DocumentUpload({ data = {}, updateData }) {
           justifyContent: "flex-start",
           gap: "12px",
           padding: "16px",
-          backgroundColor: "#f5f2f0",
+          backgroundColor: "#F6F5F2",
           borderRadius: "8px"
         }}>
           <Loader2 style={{ 
             width: "24px", 
             height: "24px", 
-            color: "#8d6e63" 
+            color: "#754A2D" 
           }} className="animate-spin" />
           <p style={{ color: "#6d4c41" }}>Loading your documents...</p>
         </div>
@@ -430,8 +430,8 @@ function DocumentUpload({ data = {}, updateData }) {
 
       {/* Guidelines Section */}
       <div style={{
-        backgroundColor: "#f5f2f0",
-        border: "2px solid #d7ccc8",
+        backgroundColor: "#F6F5F2",
+        border: "2px solid #E4E4E4",
         borderRadius: "12px",
         padding: "24px",
         marginBottom: "30px"
@@ -439,7 +439,7 @@ function DocumentUpload({ data = {}, updateData }) {
         <h3 style={{
           fontSize: "18px",
           fontWeight: "600",
-          color: "#5d4037",
+          color: "#372C27",
           marginBottom: "16px",
           display: "flex",
           alignItems: "center",
@@ -461,7 +461,7 @@ function DocumentUpload({ data = {}, updateData }) {
           gap: "20px"
         }}>
           <div style={{
-            backgroundColor: "#efebe9",
+            backgroundColor: "#F1F1F1",
             padding: "16px",
             borderRadius: "8px",
             borderLeft: "4px solid #4caf50"
@@ -475,7 +475,7 @@ function DocumentUpload({ data = {}, updateData }) {
             <ul style={{
               margin: "0",
               paddingLeft: "20px",
-              color: "#5d4037",
+              color: "#372C27",
               fontSize: "14px",
               lineHeight: "1.5"
             }}>
@@ -487,7 +487,7 @@ function DocumentUpload({ data = {}, updateData }) {
           </div>
           
           <div style={{
-            backgroundColor: "#efebe9",
+            backgroundColor: "#F1F1F1",
             padding: "16px",
             borderRadius: "8px",
             borderLeft: "4px solid #ff9800"
@@ -501,7 +501,7 @@ function DocumentUpload({ data = {}, updateData }) {
             <ul style={{
               margin: "0",
               paddingLeft: "20px",
-              color: "#5d4037",
+              color: "#372C27",
               fontSize: "14px",
               lineHeight: "1.5"
             }}>
@@ -512,7 +512,7 @@ function DocumentUpload({ data = {}, updateData }) {
           </div>
           
           <div style={{
-            backgroundColor: "#efebe9",
+            backgroundColor: "#F1F1F1",
             padding: "16px",
             borderRadius: "8px",
             borderLeft: "4px solid #f44336"
@@ -526,7 +526,7 @@ function DocumentUpload({ data = {}, updateData }) {
             <ul style={{
               margin: "0",
               paddingLeft: "20px",
-              color: "#5d4037",
+              color: "#372C27",
               fontSize: "14px",
               lineHeight: "1.5"
             }}>
@@ -551,7 +551,7 @@ function DocumentUpload({ data = {}, updateData }) {
         }}>
           <thead>
             <tr style={{
-              backgroundColor: "#8d6e63",
+              backgroundColor: "#754A2D",
               color: "white",
               height: "40px"
             }}>
@@ -592,13 +592,13 @@ function DocumentUpload({ data = {}, updateData }) {
           <tbody>
             {documentsList.map((document, index) => (
               <tr key={document.id} style={{
-                backgroundColor: index % 2 === 0 ? "#faf8f6" : "#f5f2f0",
+                backgroundColor: index % 2 === 0 ? "#faf8f6" : "#F6F5F2",
                 borderBottom: "1px solid #e8d8cf",
                 transition: "background-color 0.2s",
                 height: "50px"
               }}
-              onMouseEnter={(e) => e.target.closest('tr').style.backgroundColor = "#efebe9"}
-              onMouseLeave={(e) => e.target.closest('tr').style.backgroundColor = index % 2 === 0 ? "#faf8f6" : "#f5f2f0"}
+              onMouseEnter={(e) => e.target.closest('tr').style.backgroundColor = "#F1F1F1"}
+              onMouseLeave={(e) => e.target.closest('tr').style.backgroundColor = index % 2 === 0 ? "#faf8f6" : "#F6F5F2"}
               >
                 <td style={{
                   padding: "6px 8px",
@@ -613,7 +613,7 @@ function DocumentUpload({ data = {}, updateData }) {
                 }}>
                   <div style={{
                     fontWeight: "500",
-                    color: "#5d4037",
+                    color: "#372C27",
                     fontSize: "12px",
                     lineHeight: "1.2"
                   }}>
@@ -649,7 +649,7 @@ function DocumentUpload({ data = {}, updateData }) {
                       alignItems: "center",
                       gap: "4px",
                       padding: "4px 8px",
-                      backgroundColor: "#8d6e63",
+                      backgroundColor: "#754A2D",
                       color: "white",
                       borderRadius: "6px",
                       fontSize: "10px",
@@ -682,10 +682,10 @@ function DocumentUpload({ data = {}, updateData }) {
                             alignItems: "center",
                             gap: "4px",
                             padding: "2px 4px",
-                            backgroundColor: "#efebe9",
+                            backgroundColor: "#F1F1F1",
                             borderRadius: "4px",
                             fontSize: "9px",
-                            color: "#5d4037"
+                            color: "#372C27"
                           }}>
                             <FileText style={{ width: "10px", height: "10px" }} />
                             <span style={{ 
@@ -727,14 +727,14 @@ function DocumentUpload({ data = {}, updateData }) {
       <div style={{
         marginTop: "30px",
         padding: "20px",
-        backgroundColor: "#efebe9",
+        backgroundColor: "#F1F1F1",
         borderRadius: "8px",
-        borderLeft: "4px solid #8d6e63"
+        borderLeft: "4px solid #754A2D"
       }}>
         <h4 style={{
           fontSize: "16px",
           fontWeight: "600",
-          color: "#5d4037",
+          color: "#372C27",
           marginBottom: "8px"
         }}>Upload Summary</h4>
         <p style={{

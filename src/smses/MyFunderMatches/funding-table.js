@@ -223,9 +223,9 @@ const LEGACY_STATUS_ALIASES = {
 export const normalizeFunderStatus = (s) => LEGACY_STATUS_ALIASES[s] || s || "New Match"
 
 const STATUS_TYPES = {
-  "New Match": { color: "#F5F0E1", textColor: "#7D5A50" },
-  Viewed: { color: "#EFEBE9", textColor: "#5D4037" },
-  Shortlisted: { color: "#FFF3E0", textColor: "#F57C00" },
+  "New Match": { color: "#F2F0E6", textColor: "#754A2D" },
+  Viewed: { color: "#F1F1F1", textColor: "#372C27" },
+  Shortlisted: { color: "#FFF1DC", textColor: "#F57C00" },
   "Application Started": { color: "#E8EAF6", textColor: "#3949AB" },
   Applied: { color: "#EDE7F6", textColor: "#5E35B1" },
   "Under Review": { color: "#E3F2FD", textColor: "#1565C0" },
@@ -341,11 +341,11 @@ const HeaderInfoTooltip = ({ text }) => {
       onMouseLeave={() => setRect(null)}
       className="inline-flex"
     >
-      <Info size={12} style={{ color: "#d9c7b8" }} className="opacity-80 hover:opacity-100" />
+      <Info size={12} style={{ color: "#BCAE9C" }} className="opacity-80 hover:opacity-100" />
       {rect && (
         <PopupPortal>
           <div
-            className="fixed z-[1200] bg-[#4a352f] text-[#faf7f2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal"
+            className="fixed z-[1200] bg-[#372C27] text-[#F6F5F2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal"
             style={{
               top: rect.bottom + 8,
               left: Math.min(Math.max(rect.left - 90, 12), window.innerWidth - 232),
@@ -364,7 +364,7 @@ const TruncatedText = ({ text, maxLength = 30 }) => {
   const [isExpanded, setIsExpanded] = useState(false)
 
   if (!text || text === "-" || text === "Not specified" || text === "Various") {
-    return <span style={{ color: "#a89482", fontSize: "0.75rem" }}>{text || "-"}</span>
+    return <span style={{ color: "#6B6B6B", fontSize: "0.75rem" }}>{text || "-"}</span>
   }
 
   const value = text.toString()
@@ -379,7 +379,7 @@ const TruncatedText = ({ text, maxLength = 30 }) => {
           style={{
             background: "none",
             border: "none",
-            color: "#a67c52",
+            color: "#9E6E3C",
             cursor: "pointer",
             fontSize: "0.7rem",
             marginLeft: "4px",
@@ -1435,7 +1435,7 @@ export function FundingTable({
       type="button"
       onClick={(e) => openHeaderFilter(type, e)}
       className={`flex-shrink-0 w-5 h-5 flex items-center justify-center rounded transition-colors ${
-        active ? "text-[#e6d7c3]" : "text-[#c8b6a6] hover:text-white"
+        active ? "text-[#E4E4E4]" : "text-[#BCAE9C] hover:text-white"
       }`}
       title="Filter this column"
     >
@@ -1450,7 +1450,7 @@ export function FundingTable({
         type="button"
         onClick={(e) => toggleSort(columnKey, e)}
         className={`flex-shrink-0 w-5 h-5 flex items-center justify-center rounded transition-colors ${
-          isActive ? "text-[#e6d7c3]" : "text-[#c8b6a6] hover:text-white"
+          isActive ? "text-[#E4E4E4]" : "text-[#BCAE9C] hover:text-white"
         }`}
         title={isActive ? (sortConfig.dir === "asc" ? "Sort descending" : "Clear sort") : "Sort ascending"}
       >
@@ -2175,11 +2175,11 @@ export function FundingTable({
 
   const tableCellStyle = {
     padding: cellPadding,
-    borderBottom: "1px solid #e6d7c3",
-    borderRight: "1px solid #e6d7c3",
+    borderBottom: "1px solid #E4E4E4",
+    borderRight: "1px solid #E4E4E4",
     fontSize: "0.8rem",
     verticalAlign: "top",
-    color: "#4a352f",
+    color: "#372C27",
     lineHeight: "1.3",
     overflow: "hidden",
   }
@@ -2200,7 +2200,7 @@ export function FundingTable({
           [offset.side]: `${offset.value}px`,
           zIndex: 9,
           backgroundColor: rowBg,
-          boxShadow: offset.side === "left" ? "2px 0 0 #e6d7c3" : "-2px 0 0 #e6d7c3",
+          boxShadow: offset.side === "left" ? "2px 0 0 #E4E4E4" : "-2px 0 0 #E4E4E4",
         }
       : {}
     const style = { ...tableCellStyle, ...stickyStyle }
@@ -2228,12 +2228,12 @@ export function FundingTable({
                   onClick={(e) => openPopupFromEvent("match", r, e)}
                   title="Why this match?"
                   aria-label={`Why this match for ${r.fundName}?`}
-                  className="text-[#a67c52] hover:text-[#4a352f]"
+                  className="text-[#9E6E3C] hover:text-[#372C27]"
                 >
                   <HelpCircle size={13} />
                 </button>
               </div>
-              <div className="w-full h-1.5 bg-[#e6d7c3] rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-[#E4E4E4] rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all"
                   style={{
@@ -2251,7 +2251,7 @@ export function FundingTable({
         if (!adjusted || adjusted.score === null) {
           return (
             <td key={key} style={{ ...style, textAlign: "center" }}>
-              <span className="text-[#a89482] text-xs">No BIG Score</span>
+              <span className="text-[#6B6B6B] text-xs">No BIG Score</span>
             </td>
           )
         }
@@ -2260,21 +2260,21 @@ export function FundingTable({
             <span
               className="inline-block px-2.5 py-1 rounded-full text-xs font-bold"
               style={{
-                backgroundColor: adjusted.score >= r.requirements.minimumBigScore ? "#E8F5E8" : "#FFF3E0",
+                backgroundColor: adjusted.score >= r.requirements.minimumBigScore ? "#E8F5E8" : "#FFF1DC",
                 color: adjusted.score >= r.requirements.minimumBigScore ? "#388E3C" : "#F57C00",
               }}
             >
               {adjusted.score}
             </span>
             {adjusted.adjusted && adjusted.delta !== 0 && (
-              <div className="text-[10px] text-[#a89482] mt-0.5">
+              <div className="text-[10px] text-[#6B6B6B] mt-0.5">
                 {adjusted.delta > 0 ? "+" : ""}
                 {adjusted.delta} vs base {adjusted.base}
               </div>
             )}
             {adjusted.provisional && (
               <div
-                className="text-[10px] text-[#a89482] mt-0.5"
+                className="text-[10px] text-[#6B6B6B] mt-0.5"
                 title={`No score yet for: ${adjusted.missing.map((k) => CATEGORY_LABELS[k] || k).join(", ")}`}
               >
                 provisional
@@ -2287,7 +2287,7 @@ export function FundingTable({
       case "fundingInstrument":
         return (
           <td key={key} style={style}>
-            <span className="inline-block px-2 py-0.5 rounded-full bg-[#f5f0e1] text-[#4a352f] text-[10px] font-medium">
+            <span className="inline-block px-2 py-0.5 rounded-full bg-[#F2F0E6] text-[#372C27] text-[10px] font-medium">
               {r.fundingInstrument}
             </span>
           </td>
@@ -2303,7 +2303,7 @@ export function FundingTable({
       case "deadline":
         return (
           <td key={key} style={style}>
-            {formatDateValue(r.deadline) || <span className="text-[#a89482] text-xs">{r.deadline || "Rolling"}</span>}
+            {formatDateValue(r.deadline) || <span className="text-[#6B6B6B] text-xs">{r.deadline || "Rolling"}</span>}
           </td>
         )
 
@@ -2332,14 +2332,14 @@ export function FundingTable({
       case "funderStage":
         return (
           <td key={key} style={style}>
-            {application?.pipelineStage || <span className="text-[#a89482] text-xs">-</span>}
+            {application?.pipelineStage || <span className="text-[#6B6B6B] text-xs">-</span>}
           </td>
         )
 
       case "documents":
         return (
           <td key={key} style={{ ...style, textAlign: "center" }}>
-            {r.documentCount || <span className="text-[#a89482]">-</span>}
+            {r.documentCount || <span className="text-[#6B6B6B]">-</span>}
           </td>
         )
 
@@ -2347,7 +2347,7 @@ export function FundingTable({
         return (
           <td key={key} style={style}>
             {formatDateValue(application?.applicationDate || record?.createdAt) || (
-              <span className="text-[#a89482] text-xs">-</span>
+              <span className="text-[#6B6B6B] text-xs">-</span>
             )}
           </td>
         )
@@ -2357,7 +2357,7 @@ export function FundingTable({
         return (
           <td key={key} style={style}>
             {notes.length === 0 ? (
-              <span className="text-[#a89482] text-xs">-</span>
+              <span className="text-[#6B6B6B] text-xs">-</span>
             ) : (
               <TruncatedText text={notes[notes.length - 1]} maxLength={30} />
             )}
@@ -2376,13 +2376,13 @@ export function FundingTable({
 
   /* ─── Render ────────────────────────────────────────────────────────── */
   if (loading) {
-    return <div className="p-10 text-center text-[#7d5a50] text-sm">Loading funding matches...</div>
+    return <div className="p-10 text-center text-[#754A2D] text-sm">Loading funding matches...</div>
   }
 
   if (error) {
     return (
       <div className="p-10 text-center">
-        <p className="text-sm font-semibold text-[#4a352f] m-0">{error}</p>
+        <p className="text-sm font-semibold text-[#372C27] m-0">{error}</p>
       </div>
     )
   }
@@ -2422,11 +2422,11 @@ export function FundingTable({
         <div
           className="rounded-xl mb-6 p-4 shadow-md"
           style={{
-            backgroundColor: userRole === "viewer" ? "#fef3c7" : "#e0f2fe",
-            border: `2px solid ${userRole === "viewer" ? "#f59e0b" : "#0369a1"}`,
+            backgroundColor: userRole === "viewer" ? "#FFF1DC" : "#e0f2fe",
+            border: `2px solid ${userRole === "viewer" ? "#B86E00" : "#0369a1"}`,
           }}
         >
-          <h3 className="m-0 font-bold text-base" style={{ color: userRole === "viewer" ? "#f59e0b" : "#0369a1" }}>
+          <h3 className="m-0 font-bold text-base" style={{ color: userRole === "viewer" ? "#B86E00" : "#0369a1" }}>
             Company funding applications — role: {userRole?.toUpperCase()}
           </h3>
           <p className="m-0 mt-1 text-sm text-[#4a5568]">
@@ -2445,7 +2445,7 @@ export function FundingTable({
       <div
         className="rounded-xl mb-5 px-4 py-3 flex items-center justify-between gap-4 flex-wrap"
         style={{
-          backgroundColor: eligible ? "#E8F5E8" : "#FFF3E0",
+          backgroundColor: eligible ? "#E8F5E8" : "#FFF1DC",
           border: `1px solid ${eligible ? "#388E3C" : "#F57C00"}33`,
         }}
       >
@@ -2464,7 +2464,7 @@ export function FundingTable({
               setGateUnmet([])
               setShowBigScoreGate(true)
             }}
-            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#7d5a50] text-white"
+            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#754A2D] text-white"
           >
             How to raise it
           </button>
@@ -2480,7 +2480,7 @@ export function FundingTable({
               : notification.type === "warning"
                 ? "bg-amber-50 text-amber-800 border-amber-200"
                 : notification.type === "info"
-                  ? "bg-[#faf7f2] text-[#4a352f] border-[#e6d7c3]"
+                  ? "bg-[#F6F5F2] text-[#372C27] border-[#E4E4E4]"
                   : "bg-red-50 text-red-800 border-red-200"
           }`}
         >
@@ -2494,24 +2494,24 @@ export function FundingTable({
       )}
 
       {/* Toolbar */}
-      <div className="bg-[#faf7f2] rounded-t-2xl p-4 border border-[#e6d7c3] border-b-0 shadow-sm">
+      <div className="bg-[#F6F5F2] rounded-t-2xl p-4 border border-[#E4E4E4] border-b-0 shadow-sm">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg font-bold text-[#4a352f] m-0">Funding Matches</h2>
-            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#4a352f] border border-[#c8b6a6]">
-              <LayoutGrid size={12} className="text-[#7d5a50] flex-shrink-0" />
+            <h2 className="text-lg font-bold text-[#372C27] m-0">Funding Matches</h2>
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#372C27] border border-[#BCAE9C]">
+              <LayoutGrid size={12} className="text-[#754A2D] flex-shrink-0" />
               Viewing: {activeView.name}
-              {activeView.description && <span className="font-normal text-[#a89482]"> — {activeView.description}</span>}
+              {activeView.description && <span className="font-normal text-[#6B6B6B]"> — {activeView.description}</span>}
             </span>
             {/* Which application the table is scoped to, with the way back out. */}
             {activeApplicationFilter && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#5d4037]/10 text-[#4a352f] border border-[#5d4037]/40">
-                <Hash size={12} className="text-[#7d5a50]" />
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#372C27]/10 text-[#372C27] border border-[#372C27]/40">
+                <Hash size={12} className="text-[#754A2D]" />
                 Application: {activeApplicationFilter.slice(-8).toUpperCase()}
-                <span className="font-normal text-[#a89482]">({filteredFunds.length})</span>
+                <span className="font-normal text-[#6B6B6B]">({filteredFunds.length})</span>
                 <button
                   onClick={clearApplicationFilter}
-                  className="ml-1 px-2 py-0.5 rounded-lg bg-white border border-[#c8b6a6] text-[#7d5a50] hover:bg-[#f5f0e1] font-semibold"
+                  className="ml-1 px-2 py-0.5 rounded-lg bg-white border border-[#BCAE9C] text-[#754A2D] hover:bg-[#F2F0E6] font-semibold"
                 >
                   View All Matches
                 </button>
@@ -2521,13 +2521,13 @@ export function FundingTable({
             {/* The score band the Applications page sent, or one set here in the
                 Match % filter. Named the same way it was picked over there. */}
             {matchRangeLabel && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#e8f5e8]/70 text-[#4a352f] border border-[#48BB78]/40">
-                <Target size={12} className="text-[#7d5a50]" />
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#e8f5e8]/70 text-[#372C27] border border-[#48BB78]/40">
+                <Target size={12} className="text-[#754A2D]" />
                 Match: {matchRangeLabel}
-                <span className="font-normal text-[#a89482]">({filteredFunds.length})</span>
+                <span className="font-normal text-[#6B6B6B]">({filteredFunds.length})</span>
                 <button
                   onClick={clearMatchRange}
-                  className="ml-1 px-2 py-0.5 rounded-lg bg-white border border-[#c8b6a6] text-[#7d5a50] hover:bg-[#f5f0e1] font-semibold"
+                  className="ml-1 px-2 py-0.5 rounded-lg bg-white border border-[#BCAE9C] text-[#754A2D] hover:bg-[#F2F0E6] font-semibold"
                 >
                   Show all scores
                 </button>
@@ -2537,10 +2537,10 @@ export function FundingTable({
             {/* Which pipeline stage the table is narrowed to. Press the same
                 card again in the pipeline to clear it. */}
             {activeStageFilter && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#a67c52]/10 text-[#4a352f] border border-[#a67c52]/40">
-                <Target size={12} className="text-[#7d5a50]" />
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#9E6E3C]/10 text-[#372C27] border border-[#9E6E3C]/40">
+                <Target size={12} className="text-[#754A2D]" />
                 Pipeline stage: {activeStageFilter}
-                <span className="font-normal text-[#a89482]">({filteredFunds.length})</span>
+                <span className="font-normal text-[#6B6B6B]">({filteredFunds.length})</span>
               </span>
             )}
             {/* Saved matches. The bookmark on each row writes here; this is
@@ -2551,8 +2551,8 @@ export function FundingTable({
                 title={showSavedOnly ? "Show all funds" : "Show only saved funds"}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
                   showSavedOnly
-                    ? "bg-[#a67c52] text-white border-[#a67c52]"
-                    : "bg-white text-[#4a352f] border-[#c8b6a6] hover:bg-[#f5f0e1]"
+                    ? "bg-[#9E6E3C] text-white border-[#9E6E3C]"
+                    : "bg-white text-[#372C27] border-[#BCAE9C] hover:bg-[#F2F0E6]"
                 }`}
               >
                 <Bookmark size={12} fill={showSavedOnly ? "#ffffff" : "none"} />
@@ -2561,26 +2561,26 @@ export function FundingTable({
             )}
             {activeFilterCount > 0 && (
               <>
-                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#fff3e0] text-[#e65100] border border-[#e65100]/30">
+                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FFF1DC] text-[#B86E00] border border-[#B86E00]/30">
                   <SlidersHorizontal size={12} /> {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""} active
                 </span>
                 <button
                   onClick={clearAllFilters}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#a67c52] hover:text-[#4a352f] hover:bg-white border border-[#e6d7c3] transition-colors"
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#9E6E3C] hover:text-[#372C27] hover:bg-white border border-[#E4E4E4] transition-colors"
                 >
                   Clear all filters
                 </button>
               </>
             )}
             {collapsedByViewport > 0 && (
-              <span className="px-3 py-1.5 rounded-xl text-xs font-medium text-[#a89482] border border-[#e6d7c3]">
+              <span className="px-3 py-1.5 rounded-xl text-xs font-medium text-[#6B6B6B] border border-[#E4E4E4]">
                 {collapsedByViewport} column{collapsedByViewport > 1 ? "s" : ""} hidden on this screen size
               </span>
             )}
             {removedFunderIds.size > 0 && (
               <button
                 onClick={() => setShowRemoved((p) => !p)}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#4a352f] bg-white border border-[#c8b6a6] hover:bg-[#f5f0e1]"
+                className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#372C27] bg-white border border-[#BCAE9C] hover:bg-[#F2F0E6]"
               >
                 {showRemoved ? "Hide" : "Show"} hidden funders ({removedFunderIds.size})
               </button>
@@ -2600,7 +2600,7 @@ export function FundingTable({
                   setEditingViewMeta(null)
                 }
               }}
-              className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#c8b6a6] rounded-xl text-sm text-[#4a352f] hover:bg-[#f5f0e1] transition-all shadow-sm"
+              className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#BCAE9C] rounded-xl text-sm text-[#372C27] hover:bg-[#F2F0E6] transition-all shadow-sm"
             >
               <SlidersHorizontal size={16} /> Customize Table{" "}
               <ChevronDown size={14} className={`transition-transform ${showCustomizeMenu ? "rotate-180" : ""}`} />
@@ -2635,29 +2635,29 @@ export function FundingTable({
                       }}
                     />
                     <div
-                      className="fixed bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] p-5 z-50 overflow-y-auto"
+                      className="fixed bg-white rounded-2xl shadow-2xl border border-[#E4E4E4] p-5 z-50 overflow-y-auto"
                       style={{ left, width: panelWidth, top, bottom, maxHeight }}
                     >
-                      <h4 className="text-sm font-semibold text-[#4a352f] mb-1">Views</h4>
-                      <p className="text-xs text-[#a89482] mb-3">Edits below auto-save into whichever view is selected.</p>
+                      <h4 className="text-sm font-semibold text-[#372C27] mb-1">Views</h4>
+                      <p className="text-xs text-[#6B6B6B] mb-3">Edits below auto-save into whichever view is selected.</p>
                       <div className="space-y-1 mb-3">
                         {allViews.map((view) => {
                           const isActive = view.id === viewsState.activeViewId
                           const isEditing = editingViewMeta?.id === view.id
                           if (isEditing) {
                             return (
-                              <div key={view.id} className="p-2.5 rounded-lg border border-[#c8b6a6] bg-[#faf7f2] space-y-2">
+                              <div key={view.id} className="p-2.5 rounded-lg border border-[#BCAE9C] bg-[#F6F5F2] space-y-2">
                                 {!view.builtin ? (
                                   <input
                                     autoFocus
                                     value={editingViewMeta.name}
                                     onChange={(e) => setEditingViewMeta((prev) => ({ ...prev, name: e.target.value }))}
                                     placeholder="View name"
-                                    className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-sm"
+                                    className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-sm"
                                   />
                                 ) : (
-                                  <p className="text-sm font-semibold text-[#4a352f]">
-                                    Default <span className="font-normal text-[#a89482] text-xs">(name can't be changed)</span>
+                                  <p className="text-sm font-semibold text-[#372C27]">
+                                    Default <span className="font-normal text-[#6B6B6B] text-xs">(name can't be changed)</span>
                                   </p>
                                 )}
                                 <textarea
@@ -2665,18 +2665,18 @@ export function FundingTable({
                                   onChange={(e) => setEditingViewMeta((prev) => ({ ...prev, description: e.target.value }))}
                                   placeholder="Description (optional) — what is this view for?"
                                   rows={2}
-                                  className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs resize-none"
+                                  className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs resize-none"
                                 />
                                 <div className="flex justify-end gap-2">
                                   <button
                                     onClick={() => setEditingViewMeta(null)}
-                                    className="px-2.5 py-1 text-xs text-[#7d5a50] hover:text-[#4a352f]"
+                                    className="px-2.5 py-1 text-xs text-[#754A2D] hover:text-[#372C27]"
                                   >
                                     Cancel
                                   </button>
                                   <button
                                     onClick={saveViewMeta}
-                                    className="px-2.5 py-1 bg-[#7d5a50] text-white rounded-lg text-xs font-semibold"
+                                    className="px-2.5 py-1 bg-[#754A2D] text-white rounded-lg text-xs font-semibold"
                                   >
                                     Save
                                   </button>
@@ -2688,28 +2688,28 @@ export function FundingTable({
                             <div
                               key={view.id}
                               className={`flex items-start justify-between gap-2 px-2.5 py-2 rounded-lg ${
-                                isActive ? "bg-[#f5f0e1]" : "hover:bg-[#faf7f2]"
+                                isActive ? "bg-[#F2F0E6]" : "hover:bg-[#F6F5F2]"
                               }`}
                             >
                               <button onClick={() => switchToView(view.id)} className="flex-1 text-left min-w-0">
                                 <div className="flex items-center gap-1.5">
-                                  {isActive && <CheckCircle size={12} className="text-[#7d5a50] flex-shrink-0" />}
-                                  <span className={`text-sm ${isActive ? "font-semibold text-[#4a352f]" : "text-[#4a352f]"}`}>
+                                  {isActive && <CheckCircle size={12} className="text-[#754A2D] flex-shrink-0" />}
+                                  <span className={`text-sm ${isActive ? "font-semibold text-[#372C27]" : "text-[#372C27]"}`}>
                                     {view.name}
                                   </span>
                                   {view.builtin && (
-                                    <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">
+                                    <span className="text-[10px] uppercase tracking-wide text-[#6B6B6B] font-semibold">
                                       Built-in
                                     </span>
                                   )}
                                 </div>
-                                {view.description && <p className="text-xs text-[#a89482] mt-0.5 truncate">{view.description}</p>}
+                                {view.description && <p className="text-xs text-[#6B6B6B] mt-0.5 truncate">{view.description}</p>}
                               </button>
                               <div className="flex items-center gap-0.5 flex-shrink-0">
                                 <button
                                   onClick={() => startEditingViewMeta(view)}
                                   title="Rename / edit description"
-                                  className="text-[#a89482] hover:text-[#7d5a50] p-1"
+                                  className="text-[#6B6B6B] hover:text-[#754A2D] p-1"
                                 >
                                   <Settings size={13} />
                                 </button>
@@ -2717,7 +2717,7 @@ export function FundingTable({
                                   <button
                                     onClick={() => removeView(view.id)}
                                     title="Delete view"
-                                    className="text-[#a89482] hover:text-red-500 p-1"
+                                    className="text-[#6B6B6B] hover:text-red-500 p-1"
                                   >
                                     <Trash2 size={13} />
                                   </button>
@@ -2735,14 +2735,14 @@ export function FundingTable({
                             value={newViewName}
                             onChange={(e) => setNewViewName(e.target.value)}
                             placeholder="New view name..."
-                            className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-sm"
+                            className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-sm"
                           />
                           <textarea
                             value={newViewDescription}
                             onChange={(e) => setNewViewDescription(e.target.value)}
                             placeholder="Description (optional) — what is this view for?"
                             rows={2}
-                            className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs resize-none"
+                            className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs resize-none"
                           />
                           <div className="flex justify-end gap-2">
                             <button
@@ -2751,14 +2751,14 @@ export function FundingTable({
                                 setNewViewName("")
                                 setNewViewDescription("")
                               }}
-                              className="px-2.5 py-1 text-xs text-[#7d5a50] hover:text-[#4a352f]"
+                              className="px-2.5 py-1 text-xs text-[#754A2D] hover:text-[#372C27]"
                             >
                               Cancel
                             </button>
                             <button
                               onClick={createNewView}
                               disabled={!newViewName.trim()}
-                              className="px-3 py-1.5 bg-[#7d5a50] text-white rounded-lg text-xs font-semibold disabled:opacity-40"
+                              className="px-3 py-1.5 bg-[#754A2D] text-white rounded-lg text-xs font-semibold disabled:opacity-40"
                             >
                               Create view
                             </button>
@@ -2767,60 +2767,60 @@ export function FundingTable({
                       ) : (
                         <button
                           onClick={() => setShowNewViewForm(true)}
-                          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 border border-dashed border-[#c8b6a6] rounded-lg text-xs font-semibold text-[#7d5a50] hover:bg-[#faf7f2]"
+                          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 border border-dashed border-[#BCAE9C] rounded-lg text-xs font-semibold text-[#754A2D] hover:bg-[#F6F5F2]"
                         >
                           <Plus size={13} /> New view from current layout
                         </button>
                       )}
 
-                      <div className="border-t border-[#e6d7c3] my-4" />
-                      <h4 className="text-sm font-semibold text-[#4a352f] mb-3">Columns</h4>
+                      <div className="border-t border-[#E4E4E4] my-4" />
+                      <h4 className="text-sm font-semibold text-[#372C27] mb-3">Columns</h4>
 
                       <div className="relative mb-3">
-                        <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#a89482] pointer-events-none" />
+                        <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B6B6B] pointer-events-none" />
                         <input
                           value={columnSearch}
                           onChange={(e) => setColumnSearch(e.target.value)}
                           placeholder="Search columns..."
-                          className="w-full pl-7 pr-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
+                          className="w-full pl-7 pr-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
                         />
                       </div>
 
-                      <p className="text-xs text-[#a89482] mb-3 flex items-center gap-1.5">
+                      <p className="text-xs text-[#6B6B6B] mb-3 flex items-center gap-1.5">
                         <GripVertical size={12} className="flex-shrink-0" /> Drag a header to reorder, drag its right edge to
                         resize. Every column resizes, including the pinned ones.
                       </p>
 
                       <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-                        <span className="text-sm text-[#4a352f] flex-1">Application ID</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Pinned</span>
+                        <input type="checkbox" checked disabled className="rounded border-[#BCAE9C]" />
+                        <span className="text-sm text-[#372C27] flex-1">Application ID</span>
+                        <span className="text-[10px] uppercase tracking-wide text-[#6B6B6B] font-semibold">Pinned</span>
                       </div>
                       <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-                        <span className="text-sm text-[#4a352f] flex-1">Funder Name</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Pinned</span>
+                        <input type="checkbox" checked disabled className="rounded border-[#BCAE9C]" />
+                        <span className="text-sm text-[#372C27] flex-1">Funder Name</span>
+                        <span className="text-[10px] uppercase tracking-wide text-[#6B6B6B] font-semibold">Pinned</span>
                       </div>
                       <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-                        <span className="text-sm text-[#4a352f] flex-1">Action</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Always last</span>
+                        <input type="checkbox" checked disabled className="rounded border-[#BCAE9C]" />
+                        <span className="text-sm text-[#372C27] flex-1">Action</span>
+                        <span className="text-[10px] uppercase tracking-wide text-[#6B6B6B] font-semibold">Always last</span>
                       </div>
-                      <div className="border-t border-[#e6d7c3] my-2" />
+                      <div className="border-t border-[#E4E4E4] my-2" />
 
                       {searchedColumns.length === 0 && (
-                        <p className="text-xs text-[#a89482] px-2 py-1.5">No columns match that search.</p>
+                        <p className="text-xs text-[#6B6B6B] px-2 py-1.5">No columns match that search.</p>
                       )}
                       {searchedColumns.map((key) => (
-                        <div key={key} className="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-[#faf7f2]">
+                        <div key={key} className="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-[#F6F5F2]">
                           <label className="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
                             <input
                               type="checkbox"
                               checked={columnVisibility[key] || false}
                               onChange={() => toggleColumn(key)}
-                              className="rounded border-[#c8b6a6] text-[#7d5a50]"
+                              className="rounded border-[#BCAE9C] text-[#754A2D]"
                             />
-                            <span className="text-sm text-[#4a352f] truncate">{COLUMN_DEFS[key].label}</span>
+                            <span className="text-sm text-[#372C27] truncate">{COLUMN_DEFS[key].label}</span>
                           </label>
                           <button
                             onClick={() => cyclePin(key)}
@@ -2831,18 +2831,18 @@ export function FundingTable({
                                   ? "Pinned right — click to unpin"
                                   : "Pin left"
                             }
-                            className={`p-1 rounded flex-shrink-0 ${pinned[key] ? "text-[#7d5a50]" : "text-[#c8b6a6] hover:text-[#7d5a50]"}`}
+                            className={`p-1 rounded flex-shrink-0 ${pinned[key] ? "text-[#754A2D]" : "text-[#BCAE9C] hover:text-[#754A2D]"}`}
                           >
                             {pinned[key] ? <Pin size={13} /> : <PinOff size={13} />}
                           </button>
-                          <span className="text-[10px] text-[#a89482] w-7 text-right flex-shrink-0">
+                          <span className="text-[10px] text-[#6B6B6B] w-7 text-right flex-shrink-0">
                             {pinned[key] === "left" ? "L" : pinned[key] === "right" ? "R" : ""}
                           </span>
                         </div>
                       ))}
 
-                      <div className="border-t border-[#e6d7c3] my-4" />
-                      <h4 className="text-sm font-semibold text-[#4a352f] mb-3">Density</h4>
+                      <div className="border-t border-[#E4E4E4] my-4" />
+                      <h4 className="text-sm font-semibold text-[#372C27] mb-3">Density</h4>
                       <div className="flex gap-1.5">
                         {[
                           { key: "comfortable", label: "Comfortable" },
@@ -2852,7 +2852,7 @@ export function FundingTable({
                             key={d.key}
                             onClick={() => setDensity(d.key)}
                             className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                              density === d.key ? "bg-[#7d5a50] text-white" : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
+                              density === d.key ? "bg-[#754A2D] text-white" : "bg-[#F2F0E6] text-[#372C27] hover:bg-[#E4E4E4]"
                             }`}
                           >
                             {d.label}
@@ -2860,10 +2860,10 @@ export function FundingTable({
                         ))}
                       </div>
 
-                      <div className="border-t border-[#e6d7c3] my-4" />
+                      <div className="border-t border-[#E4E4E4] my-4" />
                       <button
                         onClick={resetActiveViewToDefault}
-                        className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#a67c52] hover:text-[#4a352f] hover:bg-[#faf7f2] border border-[#e6d7c3]"
+                        className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#9E6E3C] hover:text-[#372C27] hover:bg-[#F6F5F2] border border-[#E4E4E4]"
                       >
                         <RotateCcw size={12} /> Reset "{activeView.name}" to factory defaults
                       </button>
@@ -2876,14 +2876,14 @@ export function FundingTable({
       </div>
 
       {showRemoved && removedFunderIds.size > 0 && (
-        <div className="border-x border-[#e6d7c3] bg-[#faf7f2] px-4 py-3">
-          <p className="text-xs font-semibold text-[#4a352f] m-0 mb-2">Hidden funders</p>
+        <div className="border-x border-[#E4E4E4] bg-[#F6F5F2] px-4 py-3">
+          <p className="text-xs font-semibold text-[#372C27] m-0 mb-2">Hidden funders</p>
           <div className="flex flex-wrap gap-2">
             {[...removedFunderIds].map((id) => (
               <button
                 key={id}
                 onClick={() => restoreFunder(id)}
-                className="px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-[#c8b6a6] text-[#4a352f] hover:bg-[#f5f0e1]"
+                className="px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-[#BCAE9C] text-[#372C27] hover:bg-[#F2F0E6]"
               >
                 Restore {id.slice(0, 8)}…
               </button>
@@ -2893,7 +2893,7 @@ export function FundingTable({
       )}
 
       {/* Table */}
-      <div className="bg-white rounded-b-2xl border border-[#e6d7c3] shadow-lg overflow-hidden">
+      <div className="bg-white rounded-b-2xl border border-[#E4E4E4] shadow-lg overflow-hidden">
         <div className="overflow-auto" style={{ maxHeight: "70vh" }}>
           <style>{`
             /* No 'position: relative' here — that is what the shared kit had,
@@ -2901,7 +2901,7 @@ export function FundingTable({
                so the header scrolled away while the pinned body cells stayed.
                Sticky is itself a positioned ancestor, so the absolutely
                placed grip and resize handle still anchor correctly. */
-            .ft-th { color: #faf7f2 !important; vertical-align: top !important; }
+            .ft-th { color: #F6F5F2 !important; vertical-align: top !important; }
             .ft-th-draggable { cursor: grab; }
             .ft-th-draggable:active { cursor: grabbing; }
             .ft-th-row { display: flex; align-items: flex-start; gap: 2px; min-width: 0; }
@@ -2933,7 +2933,7 @@ export function FundingTable({
               borderSpacing: 0,
               background: "white",
               fontSize: "0.8rem",
-              backgroundColor: "#faf7f2",
+              backgroundColor: "#F6F5F2",
               tableLayout: "fixed",
               width: totalWidth,
               minWidth: "100%",
@@ -2945,11 +2945,11 @@ export function FundingTable({
                 <th
                   className="ft-th font-semibold uppercase tracking-wider text-xs sticky top-0 left-0 z-30 text-left"
                   style={{
-                    backgroundColor: "#4a352f",
+                    backgroundColor: "#372C27",
                     width: appIdWidth,
                     padding: headerPadding,
-                    borderBottom: "1px solid #e6d7c3",
-                    borderRight: "1px solid #e6d7c3",
+                    borderBottom: "1px solid #E4E4E4",
+                    borderRight: "1px solid #E4E4E4",
                   }}
                 >
                   <div className="ft-th-row">
@@ -2968,12 +2968,12 @@ export function FundingTable({
                 <th
                   className="ft-th font-semibold uppercase tracking-wider text-xs sticky top-0 z-30 text-left"
                   style={{
-                    backgroundColor: "#4a352f",
+                    backgroundColor: "#372C27",
                     left: appIdWidth,
                     width: funderWidth,
                     padding: headerPadding,
-                    borderBottom: "1px solid #e6d7c3",
-                    boxShadow: "2px 0 0 #e6d7c3",
+                    borderBottom: "1px solid #E4E4E4",
+                    boxShadow: "2px 0 0 #E4E4E4",
                   }}
                 >
                   <div className="ft-th-row">
@@ -3011,14 +3011,14 @@ export function FundingTable({
                       style={{
                         width: widthOf(key),
                         padding: headerPadding,
-                        backgroundColor: isDragOver ? "#5a423b" : "#4a352f",
+                        backgroundColor: isDragOver ? "#5a423b" : "#372C27",
                         zIndex: offset ? 25 : 20,
-                        borderBottom: "1px solid #e6d7c3",
-                        borderRight: "1px solid #e6d7c3",
+                        borderBottom: "1px solid #E4E4E4",
+                        borderRight: "1px solid #E4E4E4",
                         ...(offset
                           ? {
                               [offset.side]: `${offset.value}px`,
-                              boxShadow: offset.side === "left" ? "2px 0 0 #e6d7c3" : "-2px 0 0 #e6d7c3",
+                              boxShadow: offset.side === "left" ? "2px 0 0 #E4E4E4" : "-2px 0 0 #E4E4E4",
                             }
                           : {}),
                       }}
@@ -3047,10 +3047,10 @@ export function FundingTable({
                 <th
                   className="ft-th text-center font-semibold uppercase tracking-wider text-xs sticky top-0 z-20"
                   style={{
-                    backgroundColor: "#4a352f",
+                    backgroundColor: "#372C27",
                     width: actionWidth,
                     padding: headerPadding,
-                    borderBottom: "1px solid #e6d7c3",
+                    borderBottom: "1px solid #E4E4E4",
                   }}
                 >
                   <div className="ft-th-row justify-center">
@@ -3070,10 +3070,10 @@ export function FundingTable({
                     style={{ ...tableCellStyle, textAlign: "center", padding: "3rem 1rem", borderRight: "none" }}
                   >
                     <div className="flex flex-col items-center gap-3">
-                      <div className="w-16 h-16 rounded-full bg-[#f5f0e1] flex items-center justify-center">
-                        <Wallet size={26} className="text-[#7d5a50] opacity-50" />
+                      <div className="w-16 h-16 rounded-full bg-[#F2F0E6] flex items-center justify-center">
+                        <Wallet size={26} className="text-[#754A2D] opacity-50" />
                       </div>
-                      <p className="text-sm font-semibold text-[#4a352f] m-0">
+                      <p className="text-sm font-semibold text-[#372C27] m-0">
                         {funds.length === 0
                           ? "No funding matches yet"
                           : activeApplicationFilter
@@ -3086,7 +3086,7 @@ export function FundingTable({
                                 ? `No funds at ${activeStageFilter}`
                                 : "No funds match these filters"}
                       </p>
-                      <p className="text-xs text-[#a89482] m-0">
+                      <p className="text-xs text-[#6B6B6B] m-0">
                         {funds.length === 0
                           ? "Add your sector, stage and amount required to your profile and matches will follow."
                           : activeApplicationFilter
@@ -3100,7 +3100,7 @@ export function FundingTable({
                       {matchRangeLabel && (
                         <button
                           onClick={clearMatchRange}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#754A2D] text-white"
                         >
                           Show all scores
                         </button>
@@ -3108,7 +3108,7 @@ export function FundingTable({
                       {activeApplicationFilter && (
                         <button
                           onClick={clearApplicationFilter}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#754A2D] text-white"
                         >
                           View All Matches
                         </button>
@@ -3116,7 +3116,7 @@ export function FundingTable({
                       {showSavedOnly && (
                         <button
                           onClick={() => setShowSavedOnly(false)}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#754A2D] text-white"
                         >
                           Show all funds
                         </button>
@@ -3124,7 +3124,7 @@ export function FundingTable({
                       {activeFilterCount > 0 && funds.length > 0 && (
                         <button
                           onClick={clearAllFilters}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#754A2D] text-white"
                         >
                           Clear all filters
                         </button>
@@ -3155,14 +3155,14 @@ export function FundingTable({
                       >
                         {r.applicationRefId && r.applicationRefId !== "-" ? (
                           <span
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold tracking-wide text-[#FAF7F2]"
-                            style={{ background: "linear-gradient(135deg,#5d4037,#4a332a)", fontFamily: "monospace" }}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold tracking-wide text-[#F6F5F2]"
+                            style={{ background: "linear-gradient(135deg,#372C27,#4a332a)", fontFamily: "monospace" }}
                             title={`Full application id: ${r.applicationFullId}`}
                           >
                             <Hash size={10} /> {r.applicationRefId}
                           </span>
                         ) : (
-                          <span style={{ color: "#a89482", fontSize: "0.75rem" }}>-</span>
+                          <span style={{ color: "#6B6B6B", fontSize: "0.75rem" }}>-</span>
                         )}
                       </td>
 
@@ -3177,14 +3177,14 @@ export function FundingTable({
                           width: funderWidth,
                           backgroundColor: rowBg,
                           borderRight: "none",
-                          boxShadow: "2px 0 0 #e6d7c3",
+                          boxShadow: "2px 0 0 #E4E4E4",
                         }}
                       >
                         <div className="flex items-center gap-1.5">
-                          <span className="font-medium text-[#4a352f] break-words text-sm">{r.fundName}</span>
+                          <span className="font-medium text-[#372C27] break-words text-sm">{r.fundName}</span>
                           <button
                             onClick={() => openDetails(r)}
-                            className="text-[#a89482] hover:text-[#7d5a50] flex-shrink-0"
+                            className="text-[#6B6B6B] hover:text-[#754A2D] flex-shrink-0"
                             aria-label={`View ${r.fundName}`}
                             title="View funding opportunity"
                           >
@@ -3211,12 +3211,12 @@ export function FundingTable({
                             disabled={busy}
                             title={actions.primary}
                             className={`inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex-shrink-0 disabled:opacity-60 ${
-                              isTerminal ? "bg-[#e6d7c3]/60 text-[#a89482]" : "text-white hover:shadow-md hover:brightness-105"
+                              isTerminal ? "bg-[#E4E4E4]/60 text-[#6B6B6B]" : "text-white hover:shadow-md hover:brightness-105"
                             }`}
                             style={{
                               width: `${Math.max(110, actionWidth - 82)}px`,
                               height: "34px",
-                              backgroundColor: isTerminal ? undefined : "#7d5a50",
+                              backgroundColor: isTerminal ? undefined : "#754A2D",
                             }}
                           >
                             {!isTerminal && !busy && <ArrowRight size={13} className="flex-shrink-0" />}
@@ -3228,16 +3228,16 @@ export function FundingTable({
                             title={isSaved ? "Remove from saved" : "Save match"}
                             aria-label={isSaved ? "Remove from saved" : "Save match"}
                             aria-pressed={isSaved}
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg transition-all hover:bg-[#f5f0e1] flex-shrink-0"
-                            style={{ color: isSaved ? "#a67c52" : "#c8b6a6" }}
+                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg transition-all hover:bg-[#F2F0E6] flex-shrink-0"
+                            style={{ color: isSaved ? "#9E6E3C" : "#BCAE9C" }}
                           >
-                            <Bookmark size={14} fill={isSaved ? "#a67c52" : "none"} />
+                            <Bookmark size={14} fill={isSaved ? "#9E6E3C" : "none"} />
                           </button>
 
                           <button
                             onClick={(e) => openPopupFromEvent("quickActions", r, e)}
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-all hover:bg-[#f5f0e1] flex-shrink-0"
-                            style={{ borderColor: "#7d5a5050", color: "#7d5a50" }}
+                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-all hover:bg-[#F2F0E6] flex-shrink-0"
+                            style={{ borderColor: "#7d5a5050", color: "#754A2D" }}
                             title="More actions"
                             aria-label="More actions"
                           >
@@ -3258,7 +3258,7 @@ export function FundingTable({
       {dragHintRect && !draggedColumn && (
         <PopupPortal>
           <div
-            className="fixed z-[1200] bg-[#4a352f] text-[#faf7f2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal flex items-center gap-1.5"
+            className="fixed z-[1200] bg-[#372C27] text-[#F6F5F2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal flex items-center gap-1.5"
             style={{
               top: dragHintRect.bottom + 8,
               left: Math.min(Math.max(dragHintRect.left, 12), window.innerWidth - 210),
@@ -3275,7 +3275,7 @@ export function FundingTable({
         <PopupPortal>
           <div className="fixed inset-0 z-[1090]" onClick={closeHeaderFilter} />
           <div
-            className="fixed z-[1091] bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] p-4"
+            className="fixed z-[1091] bg-white rounded-2xl shadow-2xl border border-[#E4E4E4] p-4"
             style={{
               top: headerFilterOpen.rect.bottom + 8,
               left: Math.min(Math.max(headerFilterOpen.rect.left - 20, 12), window.innerWidth - 312),
@@ -3292,7 +3292,7 @@ export function FundingTable({
                 return (
                   <>
                     <div className="flex items-center justify-between mb-3">
-                      <label className="text-xs font-semibold text-[#4a352f]">
+                      <label className="text-xs font-semibold text-[#372C27]">
                         {label}: {range[0]} - {range[1]}
                       </label>
                       {(range[0] > 0 || range[1] < 100) && (
@@ -3301,7 +3301,7 @@ export function FundingTable({
                             setLocalFilters((p) => ({ ...p, [field]: [0, 100] }))
                             if (field === "matchRange") stripMatchRangeParams()
                           }}
-                          className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
+                          className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
                         >
                           Clear
                         </button>
@@ -3329,7 +3329,7 @@ export function FundingTable({
                                 stripMatchRangeParams()
                               }}
                               className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                                isActive ? "bg-[#7d5a50] text-white" : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
+                                isActive ? "bg-[#754A2D] text-white" : "bg-[#F2F0E6] text-[#372C27] hover:bg-[#E4E4E4]"
                               }`}
                             >
                               {preset.label}
@@ -3351,9 +3351,9 @@ export function FundingTable({
                             [field]: [Math.min(Number.parseInt(e.target.value) || 0, p[field][1]), p[field][1]],
                           }))
                         }
-                        className="w-16 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-sm text-center"
+                        className="w-16 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-sm text-center"
                       />
-                      <span className="text-[#7d5a50]">to</span>
+                      <span className="text-[#754A2D]">to</span>
                       <input
                         type="number"
                         min="0"
@@ -3365,7 +3365,7 @@ export function FundingTable({
                             [field]: [p[field][0], Math.max(Number.parseInt(e.target.value) || 0, p[field][0])],
                           }))
                         }
-                        className="w-16 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-sm text-center"
+                        className="w-16 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-sm text-center"
                       />
                     </div>
                     <input
@@ -3376,7 +3376,7 @@ export function FundingTable({
                       onChange={(e) =>
                         setLocalFilters((p) => ({ ...p, [field]: [Number.parseInt(e.target.value), p[field][1]] }))
                       }
-                      className="w-full accent-[#7d5a50]"
+                      className="w-full accent-[#754A2D]"
                     />
                   </>
                 )
@@ -3390,13 +3390,13 @@ export function FundingTable({
                 return (
                   <>
                     <div className="flex items-center justify-between mb-3">
-                      <label className="text-xs font-semibold text-[#4a352f]">
+                      <label className="text-xs font-semibold text-[#372C27]">
                         {isDeadline ? "Application deadline" : "Date matched"}
                       </label>
                       {(localFilters[fromKey] || localFilters[toKey]) && (
                         <button
                           onClick={() => setLocalFilters((p) => ({ ...p, [fromKey]: "", [toKey]: "" }))}
-                          className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
+                          className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
                         >
                           Clear
                         </button>
@@ -3407,18 +3407,18 @@ export function FundingTable({
                         type="date"
                         value={localFilters[fromKey]}
                         onChange={(e) => setLocalFilters((p) => ({ ...p, [fromKey]: e.target.value }))}
-                        className="flex-1 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
+                        className="flex-1 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
                       />
-                      <span className="text-[#7d5a50] text-xs">to</span>
+                      <span className="text-[#754A2D] text-xs">to</span>
                       <input
                         type="date"
                         value={localFilters[toKey]}
                         onChange={(e) => setLocalFilters((p) => ({ ...p, [toKey]: e.target.value }))}
-                        className="flex-1 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
+                        className="flex-1 px-2 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
                       />
                     </div>
                     {isDeadline && (
-                      <p className="text-[11px] text-[#a89482] mt-2 mb-0">
+                      <p className="text-[11px] text-[#6B6B6B] mt-2 mb-0">
                         Funds with a rolling window have no date and are excluded when this is set.
                       </p>
                     )}
@@ -3431,11 +3431,11 @@ export function FundingTable({
             {headerFilterOpen.type === "notes" && (
               <>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-semibold text-[#4a352f]">Notes</label>
+                  <label className="text-xs font-semibold text-[#372C27]">Notes</label>
                   {localFilters.notes && (
                     <button
                       onClick={() => setLocalFilters((p) => ({ ...p, notes: "" }))}
-                      className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
+                      className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
                     >
                       Clear
                     </button>
@@ -3447,7 +3447,7 @@ export function FundingTable({
                   value={localFilters.notes}
                   onChange={(e) => setLocalFilters((p) => ({ ...p, notes: e.target.value }))}
                   placeholder="Search your notes..."
-                  className="w-full px-3 py-2 border border-[#c8b6a6] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#7d5a50]/20"
+                  className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#754A2D]/20"
                 />
               </>
             )}
@@ -3461,11 +3461,11 @@ export function FundingTable({
               return (
                 <div key={type}>
                   <div className="flex items-center justify-between mb-2">
-                    <label className="text-xs font-semibold text-[#4a352f]">{label}</label>
+                    <label className="text-xs font-semibold text-[#372C27]">{label}</label>
                     {localFilters[type].length > 0 && (
                       <button
                         onClick={() => setLocalFilters((p) => ({ ...p, [type]: [] }))}
-                        className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
+                        className="text-xs text-[#9E6E3C] hover:text-[#372C27] font-medium"
                       >
                         Clear
                       </button>
@@ -3476,21 +3476,21 @@ export function FundingTable({
                     <div className="relative mb-2">
                       <Search
                         size={12}
-                        className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#a89482] pointer-events-none"
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B6B6B] pointer-events-none"
                       />
                       <input
                         autoFocus
                         value={chipSearch}
                         onChange={(e) => setChipSearch(e.target.value)}
                         placeholder={`Search ${label.toLowerCase()}...`}
-                        className="w-full pl-7 pr-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
+                        className="w-full pl-7 pr-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
                       />
                     </div>
                   )}
 
                   <div className="flex flex-wrap gap-1.5 max-h-[220px] overflow-y-auto">
                     {shown.length === 0 && (
-                      <span className="text-xs text-[#a89482]">
+                      <span className="text-xs text-[#6B6B6B]">
                         {options.length === 0 ? "No data available" : "Nothing matches that search."}
                       </span>
                     )}
@@ -3500,8 +3500,8 @@ export function FundingTable({
                         onClick={() => toggleChip(type, value)}
                         className={`px-2.5 py-1 rounded-full text-xs font-medium ${
                           localFilters[type].includes(value)
-                            ? "bg-[#7d5a50] text-white"
-                            : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
+                            ? "bg-[#754A2D] text-white"
+                            : "bg-[#F2F0E6] text-[#372C27] hover:bg-[#E4E4E4]"
                         }`}
                       >
                         {value}
@@ -3520,24 +3520,24 @@ export function FundingTable({
         <PopupPortal>
           <div className="fixed inset-0 z-[1000]" onClick={closePopup} />
           <div
-            className="fixed z-[1001] bg-white rounded-xl shadow-2xl border border-[#e6d7c3] py-1 overflow-hidden"
+            className="fixed z-[1001] bg-white rounded-xl shadow-2xl border border-[#E4E4E4] py-1 overflow-hidden"
             style={{ top: activePopup.position.y, left: activePopup.position.x, width: "224px" }}
           >
-            <div className="flex items-center justify-between px-4 py-2 border-b border-[#e6d7c3]">
-              <span className="text-xs font-semibold text-[#4a352f]">Quick Actions</span>
-              <button onClick={closePopup} className="text-[#7d5a50] hover:text-[#4a352f]">
+            <div className="flex items-center justify-between px-4 py-2 border-b border-[#E4E4E4]">
+              <span className="text-xs font-semibold text-[#372C27]">Quick Actions</span>
+              <button onClick={closePopup} className="text-[#754A2D] hover:text-[#372C27]">
                 <X size={14} />
               </button>
             </div>
             <button
               onClick={() => openDetails(activePopup.fund)}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Eye size={12} /> View Funding
             </button>
             <button
               onClick={() => openPopup("match", activePopup.fund, activePopup.rect)}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Target size={12} /> Why This Match?
             </button>
@@ -3547,9 +3547,9 @@ export function FundingTable({
                 closePopup()
                 toggleSaved(target)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
-              <Bookmark size={12} fill={savedMatches[activePopup.fund.id] ? "#a67c52" : "none"} />
+              <Bookmark size={12} fill={savedMatches[activePopup.fund.id] ? "#9E6E3C" : "none"} />
               {savedMatches[activePopup.fund.id] ? "Remove from Saved" : "Save Match"}
             </button>
             <button
@@ -3564,14 +3564,14 @@ export function FundingTable({
                   3000,
                 )
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <LayoutGrid size={12} /> View Saved Funds ({savedCount})
             </button>
-            <div className="border-t border-[#e6d7c3] my-1" />
+            <div className="border-t border-[#E4E4E4] my-1" />
             <button
               onClick={() => openPopup("match", activePopup.fund, activePopup.rect)}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <CheckCircle size={12} /> Check Eligibility
             </button>
@@ -3582,7 +3582,7 @@ export function FundingTable({
                 setNoteTarget(target)
                 setNoteText("")
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <StickyNote size={12} /> Add Note
             </button>
@@ -3592,7 +3592,7 @@ export function FundingTable({
                 closePopup()
                 setConfirmHide(target)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#D32F2F] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#D32F2F] hover:bg-[#F6F5F2] text-left"
             >
               <EyeOff size={12} /> Hide Match
             </button>
@@ -3605,7 +3605,7 @@ export function FundingTable({
         <PopupPortal>
           <div className="fixed inset-0 z-[1000]" onClick={closePopup} />
           <div
-            className="fixed z-[1001] bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] overflow-hidden"
+            className="fixed z-[1001] bg-white rounded-2xl shadow-2xl border border-[#E4E4E4] overflow-hidden"
             style={{
               top: activePopup.position.y,
               left: activePopup.position.x,
@@ -3614,12 +3614,12 @@ export function FundingTable({
               overflowY: "auto",
             }}
           >
-            <div className="bg-gradient-to-br from-[#4a352f] to-[#7d5a50] p-4 text-white sticky top-0 z-10">
+            <div className="bg-gradient-to-br from-[#372C27] to-[#754A2D] p-4 text-white sticky top-0 z-10">
               <div className="flex items-center justify-between">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-[#f5f0e1] uppercase tracking-wider">Why this match?</p>
+                  <p className="text-xs font-semibold text-[#F2F0E6] uppercase tracking-wider">Why this match?</p>
                   <h3 className="text-sm font-bold mt-0.5 truncate max-w-[220px]">{activePopup.fund.fundName}</h3>
-                  <p className="text-[11px] text-[#e6d7c3] m-0 truncate max-w-[220px]">{activePopup.fund.funderName}</p>
+                  <p className="text-[11px] text-[#E4E4E4] m-0 truncate max-w-[220px]">{activePopup.fund.funderName}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="text-xl font-bold">{activePopup.fund.matchPercentage}%</div>
@@ -3632,7 +3632,7 @@ export function FundingTable({
 
             <div className="p-4 space-y-2">
               {activePopup.fund.adjustedBigScore?.adjusted && (
-                <div className="p-3 rounded-lg border border-[#e6d7c3] bg-[#f5f0e1] text-[11px] text-[#4a352f]">
+                <div className="p-3 rounded-lg border border-[#E4E4E4] bg-[#F2F0E6] text-[11px] text-[#372C27]">
                   This funder applies its own BIG Score weighting: {activePopup.fund.adjustedBigScore.score} against a
                   platform base of {activePopup.fund.adjustedBigScore.base}.
                 </div>
@@ -3641,22 +3641,22 @@ export function FundingTable({
               {activePopup.fund.matchBreakdown &&
                 Object.entries(activePopup.fund.matchBreakdown).map(([key, c]) => {
                   const value = Math.round(c.score)
-                  const color = value >= 75 ? "#22c55e" : value >= 50 ? "#f59e0b" : "#ef4444"
+                  const color = value >= 75 ? "#22c55e" : value >= 50 ? "#B86E00" : "#ef4444"
                   return (
-                    <div key={key} className="p-3 rounded-lg border border-[#e6d7c3] bg-[#faf7f2] text-xs">
+                    <div key={key} className="p-3 rounded-lg border border-[#E4E4E4] bg-[#F6F5F2] text-xs">
                       <div className="flex items-center justify-between mb-1.5 gap-2">
-                        <span className="font-semibold text-[#4a352f]">{CATEGORY_LABEL[key] || formatLabel(key)}</span>
+                        <span className="font-semibold text-[#372C27]">{CATEGORY_LABEL[key] || formatLabel(key)}</span>
                         <span className="font-bold flex-shrink-0" style={{ color }}>
                           {value}%
                         </span>
                       </div>
-                      <div className="w-full h-1.5 bg-[#e6d7c3] rounded-full overflow-hidden mb-2">
+                      <div className="w-full h-1.5 bg-[#E4E4E4] rounded-full overflow-hidden mb-2">
                         <div className="h-full rounded-full" style={{ width: `${value}%`, backgroundColor: color }} />
                       </div>
-                      <p className="text-[10px] text-[#a89482] m-0 mb-1">Weight {Math.round(c.weight * 100)}%</p>
+                      <p className="text-[10px] text-[#6B6B6B] m-0 mb-1">Weight {Math.round(c.weight * 100)}%</p>
 
                       {key === "sector" && (
-                        <div className="text-[11px] text-[#7d5a50]">
+                        <div className="text-[11px] text-[#754A2D]">
                           {c.hasExclusion ? (
                             <span className="text-[#D32F2F] font-semibold">
                               Your sector is on this fund's exclusion list.
@@ -3664,7 +3664,7 @@ export function FundingTable({
                           ) : (
                             <>
                               <div>Matched: {c.matched.length ? formatSectorLabel(c.matched.join(", ")) : "none"}</div>
-                              <div className="text-[#a89482]">
+                              <div className="text-[#6B6B6B]">
                                 Fund mandate: {formatSectorLabel(c.investorSectors.join(", ")) || "Generalist"}
                               </div>
                             </>
@@ -3672,21 +3672,21 @@ export function FundingTable({
                         </div>
                       )}
                       {key === "stage" && (
-                        <div className="text-[11px] text-[#7d5a50]">
+                        <div className="text-[11px] text-[#754A2D]">
                           <div>Your stage: {formatInvestmentStage(c.smeStage)}</div>
-                          <div className="text-[#a89482]">Fund stages: {formatInvestmentStage(c.investorStages)}</div>
+                          <div className="text-[#6B6B6B]">Fund stages: {formatInvestmentStage(c.investorStages)}</div>
                         </div>
                       )}
                       {key === "ticket" && (
-                        <div className="text-[11px] text-[#7d5a50]">
+                        <div className="text-[11px] text-[#754A2D]">
                           <div>You asked for R{(c.smeAmount || 0).toLocaleString("en-ZA")}</div>
-                          <div className="text-[#a89482]">Fund writes {formatTicketSize(c.minTicket, c.maxTicket)}</div>
+                          <div className="text-[#6B6B6B]">Fund writes {formatTicketSize(c.minTicket, c.maxTicket)}</div>
                         </div>
                       )}
                       {key === "type" && (
-                        <div className="text-[11px] text-[#7d5a50]">
+                        <div className="text-[11px] text-[#754A2D]">
                           <div>You want: {formatLabel(c.smeInstruments.join(", ")) || "not specified"}</div>
-                          <div className="text-[#a89482]">
+                          <div className="text-[#6B6B6B]">
                             Fund offers: {formatLabel(c.investorInstruments.join(", ")) || "not specified"}
                           </div>
                         </div>
@@ -3695,12 +3695,12 @@ export function FundingTable({
                   )
                 })}
 
-              <div className="p-3 rounded-lg border border-[#e6d7c3] bg-[#faf7f2]">
-                <h4 className="text-xs font-semibold text-[#4a352f] m-0 mb-2 flex items-center gap-1.5">
+              <div className="p-3 rounded-lg border border-[#E4E4E4] bg-[#F6F5F2]">
+                <h4 className="text-xs font-semibold text-[#372C27] m-0 mb-2 flex items-center gap-1.5">
                   <Timer size={13} /> How quickly this funder replies
                 </h4>
                 <ResponsivenessBadge metric={responsiveness[activePopup.fund.funderId]} size="md" />
-                <p className="text-[10px] text-[#a89482] m-0 mt-2">
+                <p className="text-[10px] text-[#6B6B6B] m-0 mt-2">
                   Median business days from an enquiry to the funder's first reply, across every SME who approached
                   them. It measures the first reply, not the final decision.
                 </p>
@@ -3716,12 +3716,12 @@ export function FundingTable({
         createPortal(
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000] p-4">
             <div className="bg-white rounded-2xl max-w-[620px] w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-              <div className="bg-gradient-to-br from-[#4a352f] to-[#7d5a50] p-4 text-white">
+              <div className="bg-gradient-to-br from-[#372C27] to-[#754A2D] p-4 text-white">
                 <div className="flex items-center justify-between">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#f5f0e1] uppercase tracking-wider">Apply</p>
+                    <p className="text-xs font-semibold text-[#F2F0E6] uppercase tracking-wider">Apply</p>
                     <h3 className="text-sm font-bold mt-0.5 truncate">{applyingFund.fundName}</h3>
-                    <p className="text-[11px] text-[#e6d7c3] m-0 truncate">{applyingFund.funderName}</p>
+                    <p className="text-[11px] text-[#E4E4E4] m-0 truncate">{applyingFund.funderName}</p>
                   </div>
                   <button onClick={() => setApplyingFund(null)} className="text-white/70 hover:text-white p-1 flex-shrink-0">
                     <X size={18} />
@@ -3730,15 +3730,15 @@ export function FundingTable({
               </div>
 
               <div className="p-6">
-                <h4 className="text-sm font-semibold text-[#4a352f] m-0">Required documents</h4>
-                <p className="text-xs text-[#a89482] mt-1 mb-2">
+                <h4 className="text-sm font-semibold text-[#372C27] m-0">Required documents</h4>
+                <p className="text-xs text-[#6B6B6B] mt-1 mb-2">
                   Documents already in My Documents are pulled in and ticked. Ticked documents become visible to{" "}
                   {applyingFund.funderName}.
                 </p>
                 {(() => {
                   const missing = applyingFund.requiredDocuments.filter((id) => !docUrlFor(id))
                   return missing.length > 0 ? (
-                    <p className="text-xs text-[#8a5a1e] bg-[#FFF3E0] border border-[#F57C00]/30 rounded-lg px-3 py-2 mb-4 m-0">
+                    <p className="text-xs text-[#8a5a1e] bg-[#FFF1DC] border border-[#F57C00]/30 rounded-lg px-3 py-2 mb-4 m-0">
                       More information needed: {missing.map(formatDocumentLabel).join(", ")}{" "}
                       {missing.length === 1 ? "isn't" : "aren't"} in My Documents yet. Add{" "}
                       {missing.length === 1 ? "it" : "them"} there; anything left out is flagged to the funder as
@@ -3750,7 +3750,7 @@ export function FundingTable({
                 })()}
 
                 {applyingFund.requiredDocuments.length === 0 ? (
-                  <p className="text-xs text-[#7d5a50]">This fund hasn't listed any required documents.</p>
+                  <p className="text-xs text-[#754A2D]">This fund hasn't listed any required documents.</p>
                 ) : (
                   <div className="flex flex-col gap-2">
                     {applyingFund.requiredDocuments.map((label) => {
@@ -3760,7 +3760,7 @@ export function FundingTable({
                       return (
                         <div
                           key={label}
-                          className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg border border-[#e6d7c3] bg-[#faf7f2]"
+                          className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg border border-[#E4E4E4] bg-[#F6F5F2]"
                         >
                           <label className="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
                             <input
@@ -3772,9 +3772,9 @@ export function FundingTable({
                                   prev.includes(label) ? prev.filter((d) => d !== label) : [...prev, label],
                                 )
                               }
-                              className="rounded border-[#c8b6a6]"
+                              className="rounded border-[#BCAE9C]"
                             />
-                            <span className="text-sm text-[#4a352f] truncate">{formatDocumentLabel(label)}</span>
+                            <span className="text-sm text-[#372C27] truncate">{formatDocumentLabel(label)}</span>
                           </label>
 
                           {submitted ? (
@@ -3782,14 +3782,14 @@ export function FundingTable({
                               href={url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex items-center gap-1 text-xs font-semibold text-[#a67c52] flex-shrink-0"
+                              className="flex items-center gap-1 text-xs font-semibold text-[#9E6E3C] flex-shrink-0"
                             >
                               <Eye size={13} /> View
                             </a>
                           ) : (
                             <a
                               href="/my-documents"
-                              className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-[#c8b6a6] text-[#4a352f] no-underline flex-shrink-0"
+                              className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-[#BCAE9C] text-[#372C27] no-underline flex-shrink-0"
                             >
                               Add in My Documents
                             </a>
@@ -3801,14 +3801,14 @@ export function FundingTable({
                 )}
               </div>
 
-              <div className="flex justify-end gap-2 p-6 border-t border-[#e6d7c3]">
-                <button onClick={() => setApplyingFund(null)} className="px-3 py-2 text-sm font-semibold text-[#7d5a50]">
+              <div className="flex justify-end gap-2 p-6 border-t border-[#E4E4E4]">
+                <button onClick={() => setApplyingFund(null)} className="px-3 py-2 text-sm font-semibold text-[#754A2D]">
                   Cancel
                 </button>
                 <button
                   onClick={() => submitApplication(applyingFund)}
                   disabled={busyId === applyingFund.id || (applyingFund.requiredDocuments.length > 0 && selectedDocs.length === 0)}
-                  className="px-4 py-2 rounded-lg bg-[#7d5a50] text-white text-sm font-semibold disabled:opacity-40"
+                  className="px-4 py-2 rounded-lg bg-[#754A2D] text-white text-sm font-semibold disabled:opacity-40"
                 >
                   {busyId === applyingFund.id ? "Sending..." : "Submit application"}
                 </button>
@@ -3827,14 +3827,14 @@ export function FundingTable({
             onClick={() => setShowBigScoreGate(false)}
           >
             <div className="bg-white rounded-2xl max-w-[480px] w-full p-8 shadow-2xl text-center" onClick={(e) => e.stopPropagation()}>
-              <div className="w-14 h-14 rounded-full mx-auto mb-4 flex items-center justify-center bg-[#FFF3E0]">
+              <div className="w-14 h-14 rounded-full mx-auto mb-4 flex items-center justify-center bg-[#FFF1DC]">
                 <AlertTriangle size={26} className="text-[#F57C00]" />
               </div>
-              <h3 className="text-lg font-bold text-[#4a352f] m-0">
+              <h3 className="text-lg font-bold text-[#372C27] m-0">
                 {gateFund ? `${gateFund.fundName} needs a little more` : `Applications open at ${gateMin}%`}
               </h3>
               {gateUnmet.length > 0 ? (
-                <ul className="text-left text-sm text-[#7d5a50] mt-3 mb-5 pl-5 list-disc space-y-1">
+                <ul className="text-left text-sm text-[#754A2D] mt-3 mb-5 pl-5 list-disc space-y-1">
                   {gateUnmet.map((u) => (
                     <li key={u.key}>
                       <strong>{u.label}</strong>: needs {u.required}, you have {u.actual}
@@ -3842,33 +3842,33 @@ export function FundingTable({
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-[#7d5a50] mt-2 mb-5">
+                <p className="text-sm text-[#754A2D] mt-2 mb-5">
                   Your BIG Score is {bigScore}%. Funders use it as a first filter, so strengthening it first gives your
                   application a far better hearing. An advisor or a support programme is the fastest route.
                 </p>
               )}
 
-              <div className="h-2.5 rounded-full bg-[#e6d7c3] relative mb-6">
-                <div className="h-full rounded-full bg-[#a67c52]" style={{ width: `${Math.min(100, gateScore || 0)}%` }} />
-                <div className="absolute -top-1 w-0.5 bg-[#4a352f]" style={{ left: `${gateMin}%`, height: "18px" }} />
+              <div className="h-2.5 rounded-full bg-[#E4E4E4] relative mb-6">
+                <div className="h-full rounded-full bg-[#9E6E3C]" style={{ width: `${Math.min(100, gateScore || 0)}%` }} />
+                <div className="absolute -top-1 w-0.5 bg-[#372C27]" style={{ left: `${gateMin}%`, height: "18px" }} />
               </div>
 
               <div className="flex gap-2">
                 <button
                   onClick={() => setShowBigScoreGate(false)}
-                  className="flex-1 px-3 py-2.5 rounded-xl text-sm font-semibold bg-[#f5f0e1] text-[#4a352f]"
+                  className="flex-1 px-3 py-2.5 rounded-xl text-sm font-semibold bg-[#F2F0E6] text-[#372C27]"
                 >
                   Close
                 </button>
                 <a
                   href="/find-advisors"
-                  className="flex-1 px-3 py-2.5 rounded-xl text-sm font-semibold bg-[#a67c52] text-white no-underline"
+                  className="flex-1 px-3 py-2.5 rounded-xl text-sm font-semibold bg-[#9E6E3C] text-white no-underline"
                 >
                   Find an advisor
                 </a>
                 <a
                   href="/support-program-matches"
-                  className="flex-1 px-3 py-2.5 rounded-xl text-sm font-semibold bg-[#4a352f] text-white no-underline"
+                  className="flex-1 px-3 py-2.5 rounded-xl text-sm font-semibold bg-[#372C27] text-white no-underline"
                 >
                   Find a programme
                 </a>
@@ -3884,23 +3884,23 @@ export function FundingTable({
         createPortal(
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000] p-4" onClick={() => setNoteTarget(null)}>
             <div className="bg-white rounded-2xl max-w-[420px] w-full p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-              <h3 className="text-base font-semibold text-[#4a352f] m-0 mb-3">Add a note on {noteTarget.fundName}</h3>
+              <h3 className="text-base font-semibold text-[#372C27] m-0 mb-3">Add a note on {noteTarget.fundName}</h3>
               <textarea
                 autoFocus
                 rows={4}
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="What should your team know about this fund?"
-                className="w-full px-3 py-2 border border-[#c8b6a6] rounded-lg text-sm resize-none"
+                className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-sm resize-none"
               />
               <div className="flex justify-end gap-2 mt-4">
-                <button onClick={() => setNoteTarget(null)} className="px-3 py-1.5 text-xs font-semibold text-[#7d5a50]">
+                <button onClick={() => setNoteTarget(null)} className="px-3 py-1.5 text-xs font-semibold text-[#754A2D]">
                   Cancel
                 </button>
                 <button
                   onClick={saveNote}
                   disabled={!noteText.trim()}
-                  className="px-3 py-1.5 rounded-lg bg-[#7d5a50] text-white text-xs font-semibold disabled:opacity-40"
+                  className="px-3 py-1.5 rounded-lg bg-[#754A2D] text-white text-xs font-semibold disabled:opacity-40"
                 >
                   Save note
                 </button>
@@ -3916,13 +3916,13 @@ export function FundingTable({
         createPortal(
           <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[1100] p-4" onClick={() => setConfirmHide(null)}>
             <div className="bg-white rounded-2xl max-w-[420px] w-full p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-              <h3 className="text-base font-semibold text-[#4a352f] m-0 mb-2">Hide {confirmHide.funderName}?</h3>
-              <p className="text-sm text-[#7d5a50] m-0 mb-5">
+              <h3 className="text-base font-semibold text-[#372C27] m-0 mb-2">Hide {confirmHide.funderName}?</h3>
+              <p className="text-sm text-[#754A2D] m-0 mb-5">
                 Every fund from this funder disappears from your matches. You can restore them from the toolbar at any
                 time.
               </p>
               <div className="flex justify-end gap-2">
-                <button onClick={() => setConfirmHide(null)} className="px-3 py-1.5 text-xs font-semibold text-[#7d5a50]">
+                <button onClick={() => setConfirmHide(null)} className="px-3 py-1.5 text-xs font-semibold text-[#754A2D]">
                   Cancel
                 </button>
                 <button

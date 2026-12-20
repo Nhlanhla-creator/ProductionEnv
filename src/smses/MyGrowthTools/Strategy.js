@@ -114,7 +114,7 @@ const T = {
   bg: "#ffffff",
   panel: "#faf8f7",
   raised: "#f2eeec",
-  accent: "#4a352f",
+  accent: "#372C27",
   accentSoft: "#6b4f47",
   accentTint: "#f4efec",
   header: "#241813",
@@ -439,7 +439,7 @@ const RISK_COLORS = {
   "reputational-risk": "#9C27B0",
   "compliance-risk": "#F44336",
   "technology-risk": "#FF69B4",
-  "business-risk": "#7d5a50",
+  "business-risk": "#754A2D",
 };
 
 // Helper function to get months array based on year
@@ -1090,7 +1090,7 @@ const StrategyReportGenerator = ({
 
     let sectionsHtml = "";
     data.sections.forEach(section => {
-      sectionsHtml += `<h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">${section.name}</h2>`;
+      sectionsHtml += `<h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">${section.name}</h2>`;
       
       if (section.name === "Strategic Clarity") {
         const c = section.content;
@@ -3309,7 +3309,7 @@ const StrategicGoals = ({
           label: "% Completion",
           data: completionData,
           backgroundColor: color,
-          borderColor: "#7d5a50",
+          borderColor: "#754A2D",
           borderWidth: 1,
           goalDescriptions: allGoalDescriptions,
         },
@@ -5178,7 +5178,7 @@ const RiskManagement = ({ activeSection, currentUser, isInvestorView }) => {
   const [savedAnalysis, setSavedAnalysis] = useState("");
 
   const riskCategories = [
-    { id: "business-risk", name: "Business Risk (All)", color: "#7d5a50" },
+    { id: "business-risk", name: "Business Risk (All)", color: "#754A2D" },
     {
       id: "financial-risk",
       name: "Financial Risk",
@@ -5471,7 +5471,7 @@ const RiskManagement = ({ activeSection, currentUser, isInvestorView }) => {
               category: catKey,
               description: item.description || "",
             })),
-            backgroundColor: RISK_COLORS[catKey] || "#7d5a50",
+            backgroundColor: RISK_COLORS[catKey] || "#754A2D",
             borderColor: T.accent,
             borderWidth: 2,
             pointRadius: 8,
@@ -5501,7 +5501,7 @@ const RiskManagement = ({ activeSection, currentUser, isInvestorView }) => {
               status: item.mitigationStatus,
               description: item.description || "",
             })),
-            backgroundColor: RISK_COLORS[category] || "#7d5a50",
+            backgroundColor: RISK_COLORS[category] || "#754A2D",
             borderColor: T.accent,
             borderWidth: 2,
             pointRadius: 8,

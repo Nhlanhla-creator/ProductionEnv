@@ -965,7 +965,7 @@ const performEvaluation = async (filesToEvaluate) => {
                 width: '40px',
                 height: '40px',
                 border: '3px solid #f3f3f3',
-                borderTop: '3px solid #8d6e63',
+                borderTop: '3px solid #754A2D',
                 borderRadius: '50%',
                 animation: 'spin 1s linear infinite',
                 margin: '0 auto 16px auto'
@@ -1010,7 +1010,7 @@ const performEvaluation = async (filesToEvaluate) => {
               <div 
                 style={{
                   height: '100%',
-                  backgroundColor: '#8d6e63',
+                  backgroundColor: '#754A2D',
                   width: `${processingProgress}%`,
                   transition: 'width 0.5s ease-out'
                 }}
@@ -1022,7 +1022,7 @@ const performEvaluation = async (filesToEvaluate) => {
               style={{
                 fontSize: '14px',
                 fontWeight: '600',
-                color: '#8d6e63',
+                color: '#754A2D',
                 margin: '0 0 16px 0'
               }}
             >

@@ -654,7 +654,7 @@ const formatAiResult = (text) => {
 
       const confidenceLevel    = confidenceMatch?.[1] || null;
       const confidenceColor    = confidenceLevel === "High"   ? { bg: "#e8f5e9", text: "#1B5E20" }
-                               : confidenceLevel === "Medium" ? { bg: "#fff3e0", text: "#E65100" }
+                               : confidenceLevel === "Medium" ? { bg: "#FFF1DC", text: "#B86E00" }
                                : confidenceLevel === "Low"    ? { bg: "#ffebee", text: "#B71C1C" }
                                : null;
 

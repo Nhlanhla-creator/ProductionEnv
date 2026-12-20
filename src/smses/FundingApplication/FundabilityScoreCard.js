@@ -434,7 +434,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                 onClick={() => setShowModal(false)}>
 
                 <div style={{
-                    background: 'linear-gradient(135deg, #faf7f2 0%, #f5f0e1 100%)',
+                    background: 'linear-gradient(135deg, #F6F5F2 0%, #F2F0E6 100%)',
                     borderRadius: "20px",
                     padding: "32px",
                     width: "90%",
@@ -457,24 +457,24 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                             right: "20px",
                             width: '40px',
                             height: '40px',
-                            background: 'linear-gradient(135deg, #e6d7c3, #c8b6a6)',
+                            background: 'linear-gradient(135deg, #E4E4E4, #BCAE9C)',
                             border: "none",
                             borderRadius: "50%",
                             fontSize: "20px",
                             cursor: "pointer",
-                            color: "#4a352f",
+                            color: "#372C27",
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             transition: 'all 0.3s ease'
                         }}
                         onMouseEnter={(e) => {
-                            e.target.style.background = 'linear-gradient(135deg, #c8b6a6, #a67c52)'
-                            e.target.style.color = '#faf7f2'
+                            e.target.style.background = 'linear-gradient(135deg, #BCAE9C, #9E6E3C)'
+                            e.target.style.color = '#F6F5F2'
                         }}
                         onMouseLeave={(e) => {
-                            e.target.style.background = 'linear-gradient(135deg, #e6d7c3, #c8b6a6)'
-                            e.target.style.color = '#4a352f'
+                            e.target.style.background = 'linear-gradient(135deg, #E4E4E4, #BCAE9C)'
+                            e.target.style.color = '#372C27'
                         }}
                     >
                         <X size={20} />
@@ -486,9 +486,9 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                         gap: '12px',
                         marginBottom: '24px'
                     }}>
-                        <TrendingUp size={28} color="#4a352f" />
+                        <TrendingUp size={28} color="#372C27" />
                         <h3 style={{
-                            color: "#4a352f",
+                            color: "#372C27",
                             fontSize: '24px',
                             fontWeight: '700',
                             margin: 0
@@ -535,14 +535,14 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                                     margin: 0,
                                     fontSize: '20px',
                                     fontWeight: '600',
-                                    color: '#4a352f'
+                                    color: '#372C27'
                                 }}>
                                     {tierInfo.tier}
                                 </h4>
                             </div>
                             <p style={{
                                 margin: 0,
-                                color: '#7d5a50',
+                                color: '#754A2D',
                                 fontSize: '14px'
                             }}>
                                 {tierInfo.description}
@@ -566,7 +566,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                             textAlign: 'center'
                         }}>
                             <FileText size={24} color={getAnalysisStatus(businessPlanAnalysis).color} />
-                            <div style={{ fontWeight: '600', color: '#4a352f', margin: '8px 0 4px 0' }}>
+                            <div style={{ fontWeight: '600', color: '#372C27', margin: '8px 0 4px 0' }}>
                                 Business Plan
                             </div>
                             <div style={{
@@ -577,7 +577,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                                 {getAnalysisStatus(businessPlanAnalysis).text}
                             </div>
                             {businessPlanAnalysis?.score && (
-                                <div style={{ fontSize: '11px', color: '#7d5a50', marginTop: '4px' }}>
+                                <div style={{ fontSize: '11px', color: '#754A2D', marginTop: '4px' }}>
                                     Score: {Math.round((businessPlanAnalysis.score / 100) * 5) / 10}/5
                                 </div>
                             )}
@@ -592,7 +592,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                             textAlign: 'center'
                         }}>
                             <Presentation size={24} color={getAnalysisStatus(pitchDeckAnalysis).color} />
-                            <div style={{ fontWeight: '600', color: '#4a352f', margin: '8px 0 4px 0' }}>
+                            <div style={{ fontWeight: '600', color: '#372C27', margin: '8px 0 4px 0' }}>
                                 Pitch Deck
                             </div>
                             <div style={{
@@ -603,7 +603,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                                 {getAnalysisStatus(pitchDeckAnalysis).text}
                             </div>
                             {pitchDeckAnalysis?.score && (
-                                <div style={{ fontSize: '11px', color: '#7d5a50', marginTop: '4px' }}>
+                                <div style={{ fontSize: '11px', color: '#754A2D', marginTop: '4px' }}>
                                     Score: {Math.round((pitchDeckAnalysis.score / 100) * 5) / 10}/5
                                 </div>
                             )}
@@ -618,7 +618,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                             textAlign: 'center'
                         }}>
                             <Shield size={24} color="#4CAF50" />
-                            <div style={{ fontWeight: '600', color: '#4a352f', margin: '8px 0 4px 0' }}>
+                            <div style={{ fontWeight: '600', color: '#372C27', margin: '8px 0 4px 0' }}>
                                 Guarantees
                             </div>
                             <div style={{
@@ -629,7 +629,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                                 {scoreBreakdown.guarantees?.uploaded || 0}/{scoreBreakdown.guarantees?.total || 0} Uploaded
                             </div>
                             {scoreBreakdown.guarantees?.rawScore > 0 && (
-                                <div style={{ fontSize: '11px', color: '#7d5a50', marginTop: '4px' }}>
+                                <div style={{ fontSize: '11px', color: '#754A2D', marginTop: '4px' }}>
                                     Score: {scoreBreakdown.guarantees.rawScore}/5
                                 </div>
                             )}
@@ -644,7 +644,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                             textAlign: 'center'
                         }}>
                             <DollarSign size={24} color={getAnalysisStatus(creditReportAnalysis).color} />
-                            <div style={{ fontWeight: '600', color: '#4a352f', margin: '8px 0 4px 0' }}>
+                            <div style={{ fontWeight: '600', color: '#372C27', margin: '8px 0 4px 0' }}>
                                 Credit Report
                             </div>
                             <div style={{
@@ -655,7 +655,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                                 {getAnalysisStatus(creditReportAnalysis).text}
                             </div>
                             {creditReportAnalysis?.score && (
-                                <div style={{ fontSize: '11px', color: '#7d5a50', marginTop: '4px' }}>
+                                <div style={{ fontSize: '11px', color: '#754A2D', marginTop: '4px' }}>
                                     Score: {Math.round((creditReportAnalysis.score / 850) * 5) / 10}/5
                                 </div>
                             )}
@@ -684,7 +684,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                             }}>
                                 💰
                             </div>
-                            <div style={{ fontWeight: '600', color: '#4a352f', margin: '8px 0 4px 0' }}>
+                            <div style={{ fontWeight: '600', color: '#372C27', margin: '8px 0 4px 0' }}>
                                 Financial Proficiency
                             </div>
                             <div style={{
@@ -699,7 +699,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                                     : 'No Data'}
                             </div>
                             {scoreBreakdown.financialProficiency?.rawScore > 0 && (
-                                <div style={{ fontSize: '11px', color: '#7d5a50', marginTop: '4px' }}>
+                                <div style={{ fontSize: '11px', color: '#754A2D', marginTop: '4px' }}>
                                     Score: {scoreBreakdown.financialProficiency.rawScore}/5
                                 </div>
                             )}
@@ -721,7 +721,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                             textAlign: 'center'
                         }}>
                             <CheckCircle size={24} color="#2196F3" style={{ margin: '0 auto' }} />
-                            <div style={{ fontWeight: '600', color: '#4a352f', margin: '8px 0 4px 0' }}>
+                            <div style={{ fontWeight: '600', color: '#372C27', margin: '8px 0 4px 0' }}>
                                 Application Completeness
                             </div>
                             <div style={{
@@ -732,7 +732,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                                 {scoreBreakdown.applicationCompleteness?.completed || 0}/{scoreBreakdown.applicationCompleteness?.total || 9} Sections
                             </div>
                             {scoreBreakdown.applicationCompleteness?.rawScore > 0 && (
-                                <div style={{ fontSize: '11px', color: '#7d5a50', marginTop: '4px' }}>
+                                <div style={{ fontSize: '11px', color: '#754A2D', marginTop: '4px' }}>
                                     Score: {scoreBreakdown.applicationCompleteness.rawScore}/5
                                 </div>
                             )}
@@ -742,7 +742,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                     {/* Score Breakdown */}
                     <div style={{ marginBottom: '24px' }}>
                         <h4 style={{
-                            color: "#4a352f",
+                            color: "#372C27",
                             fontSize: '18px',
                             fontWeight: '600',
                             margin: '0 0 16px 0'
@@ -788,7 +788,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                                     </div>
                                     <div style={{ flex: 1 }}>
                                         <span style={{
-                                            color: '#4a352f',
+                                            color: '#372C27',
                                             fontWeight: '600',
                                             fontSize: '14px'
                                         }}>
@@ -796,7 +796,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                                         </span>
                                         <div style={{
                                             fontSize: '12px',
-                                            color: '#7d5a50',
+                                            color: '#754A2D',
                                             marginTop: '4px'
                                         }}>
                                             Weight: {Math.round(data.weight * 100)}%
@@ -833,7 +833,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                                         </div>
                                         <span style={{
                                             fontWeight: '600',
-                                            color: '#4a352f',
+                                            color: '#372C27',
                                             fontSize: '14px',
                                             minWidth: '35px',
                                             textAlign: 'right'
@@ -867,12 +867,12 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                     {/* Tier Information */}
                     <div style={{
                         padding: "16px",
-                        background: 'linear-gradient(135deg, rgba(166, 124, 82, 0.1), rgba(125, 90, 80, 0.05))',
+                        background: 'linear-gradient(135deg, rgba(158, 110, 60, 0.1), rgba(125, 90, 80, 0.05))',
                         borderRadius: "12px",
-                        border: '1px solid rgba(166, 124, 82, 0.2)'
+                        border: '1px solid rgba(158, 110, 60, 0.2)'
                     }}>
                         <h4 style={{
-                            color: "#4a352f",
+                            color: "#372C27",
                             fontSize: '18px',
                             fontWeight: '600',
                             margin: '0 0 12px 0'
@@ -920,7 +920,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                                     padding: '12px',
                                     background: tier.current ? 'rgba(255,255,255,0.3)' : 'transparent',
                                     borderRadius: '8px',
-                                    border: tier.current ? '1px solid rgba(166, 124, 82, 0.3)' : 'none'
+                                    border: tier.current ? '1px solid rgba(158, 110, 60, 0.3)' : 'none'
                                 }}>
                                     <span style={{
                                         fontSize: '20px',
@@ -931,14 +931,14 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                                     <div>
                                         <div style={{
                                             fontWeight: '600',
-                                            color: '#4a352f',
+                                            color: '#372C27',
                                             marginBottom: '4px'
                                         }}>
                                             {tier.name}
                                         </div>
                                         <div style={{
                                             fontSize: '13px',
-                                            color: '#7d5a50'
+                                            color: '#754A2D'
                                         }}>
                                             {tier.desc}
                                         </div>
@@ -981,7 +981,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
     return (
         <>
             <div style={{
-                background: 'linear-gradient(135deg, #faf7f2 0%, #f5f0e1 100%)',
+                background: 'linear-gradient(135deg, #F6F5F2 0%, #F2F0E6 100%)',
                 borderRadius: '20px',
                 padding: '24px',
                 boxShadow: '0 20px 40px rgba(74, 53, 47, 0.1), 0 8px 16px rgba(74, 53, 47, 0.06)',
@@ -1046,12 +1046,12 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                             gap: '8px',
                             marginBottom: '8px'
                         }}>
-                            <TrendingUp size={20} color="#4a352f" />
+                            <TrendingUp size={20} color="#372C27" />
                             <h3 style={{
                                 margin: 0,
                                 fontSize: "20px",
                                 fontWeight: "600",
-                                color: "#4a352f"
+                                color: "#372C27"
                             }}>
                                 Fundability Score
                             </h3>
@@ -1059,7 +1059,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                         <p style={{
                             margin: "0",
                             fontSize: "14px",
-                            color: "#7d5a50",
+                            color: "#754A2D",
                             fontWeight: '500',
                             display: 'flex',
                             alignItems: 'center',
@@ -1070,7 +1070,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                         <p style={{
                             margin: "4px 0 0 0",
                             fontSize: "12px",
-                            color: "#7d5a50"
+                            color: "#754A2D"
                         }}>
                             {tierInfo.description}
                         </p>
@@ -1081,7 +1081,7 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                             gap: '6px',
                             marginTop: '8px',
                             fontSize: '11px',
-                            color: '#7d5a50'
+                            color: '#754A2D'
                         }}>
                             <div style={{
                                 width: '6px',
@@ -1108,8 +1108,8 @@ const FundabilityScoreCard = ({ applicationData, completedSections: completedSec
                         justifyContent: 'center',
                         gap: "8px",
                         padding: "12px 20px",
-                        background: 'linear-gradient(135deg, #4a352f, #7d5a50)',
-                        color: "#faf7f2",
+                        background: 'linear-gradient(135deg, #372C27, #754A2D)',
+                        color: "#F6F5F2",
                         border: "none",
                         borderRadius: "12px",
                         fontSize: "14px",

@@ -65,7 +65,7 @@ const MyToolsPage = () => {
       overflow: "visible",
     },
     betaNotice: {
-      background: "linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%)",
+      background: "linear-gradient(135deg, #E6F3EC 0%, #A7F3D0 100%)",
       color: "#065F46",
       border: "2px solid #34D399",
       borderRadius: "16px",
@@ -449,7 +449,7 @@ const MyToolsPage = () => {
       border: "1px solid #86efac",
     },
     statusProcessing: {
-      background: "linear-gradient(135deg, #FFF1DC 0%, #FDE68A 100%)",
+      background: "linear-gradient(135deg, #FFF1DC 0%, #F5D7A8 100%)",
       color: "#92400E",
       border: "1px solid #FCD34D",
     },

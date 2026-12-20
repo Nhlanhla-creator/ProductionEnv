@@ -113,7 +113,7 @@ const InternAnalysisProgressOverlay = ({ progress, isComplete = false }) => {
               style={{
                 width: 64,
                 height: 64,
-                background: "linear-gradient(135deg, #a67c52, #7d5a50)",
+                background: "linear-gradient(135deg, #9E6E3C, #754A2D)",
                 borderRadius: "50%",
                 display: "flex",
                 alignItems: "center",

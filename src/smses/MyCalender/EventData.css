@@ -69,7 +69,7 @@
 }
 
 .pipeline-value {
-  color: #3e2723;
+  color: #1C1C1C;
 
   font-size: clamp(1.7rem, 2.5vw, 2.25rem);
 
@@ -86,7 +86,7 @@
 
   border-radius: 50%;
 
-  background: #8d6e63;
+  background: #754A2D;
 }
 
 .pipeline-title {

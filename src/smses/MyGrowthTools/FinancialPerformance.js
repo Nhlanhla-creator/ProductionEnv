@@ -1291,7 +1291,7 @@ const AddActionModal = ({ kpi, period, fy, categoryName, tabName, userId, onClos
         const holder = {
           id: uid(), title: "Financial Performance Actions",
           category: "Financial Performance", department: "Financial Performance",
-          categoryColor: meta.color, categoryBg: "#FFF3E0", departmentColor: meta.color, departmentBg: "#FFF3E0",
+          categoryColor: meta.color, categoryBg: "#FFF1DC", departmentColor: meta.color, departmentBg: "#FFF1DC",
           departments: [], purpose: "Actions raised from Financial Performance.",
           agenda: "", preparations: "", participants: [], isRecurring: false, recurrencePattern: null,
           instances: [{ instanceId: uid(), date: new Date().toISOString(), time: "09:00", status: "scheduled" }],
@@ -5031,7 +5031,7 @@ const AddDataWizard = ({
           <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
             <span style={{
               fontSize: "11px", color: T.muted, background: T.amberBg,
-              border: "1px solid #fde68a", padding: "3px 8px", borderRadius: "6px", fontWeight: 600,
+              border: "1px solid #F5D7A8", padding: "3px 8px", borderRadius: "6px", fontWeight: 600,
             }}>
               Test / Demo Env
             </span>

@@ -19,7 +19,7 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
   }
 
   const renderDocumentLink = (url, label) => {
-    if (!url) return <span style={{ color: "#7d5a50", fontStyle: "italic" }}>No document uploaded</span>
+    if (!url) return <span style={{ color: "#754A2D", fontStyle: "italic" }}>No document uploaded</span>
 
     return (
       <div
@@ -28,8 +28,8 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
           alignItems: "center",
           gap: "8px",
           padding: "8px 12px",
-          background: "linear-gradient(135deg, #a67c52, #7d5a50)",
-          color: "#faf7f2",
+          background: "linear-gradient(135deg, #9E6E3C, #754A2D)",
+          color: "#F6F5F2",
           borderRadius: "8px",
           textDecoration: "none",
           fontSize: "14px",
@@ -40,7 +40,7 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.transform = "translateY(-1px)"
-          e.currentTarget.style.boxShadow = "0 4px 12px rgba(166, 124, 82, 0.3)"
+          e.currentTarget.style.boxShadow = "0 4px 12px rgba(158, 110, 60, 0.3)"
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.transform = "translateY(0)"
@@ -125,7 +125,7 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
           fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
           minHeight: "100vh",
           width: "100%",
-          background: "linear-gradient(135deg, #faf7f2 0%, #f5f0e1 50%, #f0e6d9 100%)",
+          background: "linear-gradient(135deg, #F6F5F2 0%, #F2F0E6 50%, #f0e6d9 100%)",
           boxSizing: "border-box",
           transition: "all 0.3s ease",
         }}
@@ -139,9 +139,9 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
           {/* Back */}
             {(
               <button onClick={handleBack}
-                style={{ display:"flex", alignItems:"center", gap:7, padding:"10px 0", marginBottom:14, background:"none", border:"none", color:"#a67c52", cursor:"pointer", fontSize:14, fontWeight:500 }}
-                onMouseEnter={(e) => { e.currentTarget.style.color="#7d5a50" }}
-                onMouseLeave={(e) => { e.currentTarget.style.color="#a67c52" }}
+                style={{ display:"flex", alignItems:"center", gap:7, padding:"10px 0", marginBottom:14, background:"none", border:"none", color:"#9E6E3C", cursor:"pointer", fontSize:14, fontWeight:500 }}
+                onMouseEnter={(e) => { e.currentTarget.style.color="#754A2D" }}
+                onMouseLeave={(e) => { e.currentTarget.style.color="#9E6E3C" }}
               >
                 <ChevronLeft size={19} /> Back to Applications
               </button>
@@ -167,7 +167,7 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                 right: "-20%",
                 width: "400px",
                 height: "400px",
-                background: "radial-gradient(circle, rgba(166, 124, 82, 0.1) 0%, transparent 70%)",
+                background: "radial-gradient(circle, rgba(158, 110, 60, 0.1) 0%, transparent 70%)",
                 borderRadius: "50%",
               }}
             />
@@ -185,7 +185,7 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
               <div style={{ flex: "1", minWidth: "250px" }}>
                 <h1
                   style={{
-                    background: "linear-gradient(135deg, #4a352f, #7d5a50)",
+                    background: "linear-gradient(135deg, #372C27, #754A2D)",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     fontSize: "clamp(24px, 4vw, 36px)",
@@ -198,7 +198,7 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                 </h1>
                 <p
                   style={{
-                    color: "#7d5a50",
+                    color: "#754A2D",
                     fontSize: "clamp(14px, 2vw, 18px)",
                     margin: 0,
                     fontWeight: "500",
@@ -216,26 +216,26 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                     alignItems: "center",
                     gap: "8px",
                     padding: "12px 20px",
-                    background: "linear-gradient(135deg, #a67c52, #7d5a50)",
-                    color: "#faf7f2",
+                    background: "linear-gradient(135deg, #9E6E3C, #754A2D)",
+                    color: "#F6F5F2",
                     border: "none",
                     borderRadius: "12px",
                     fontSize: "14px",
                     fontWeight: "600",
                     cursor: "pointer",
                     transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-                    boxShadow: "0 4px 16px rgba(166, 124, 82, 0.3)",
+                    boxShadow: "0 4px 16px rgba(158, 110, 60, 0.3)",
                     minWidth: "140px",
                     justifyContent: "center",
                     flexShrink: 0,
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = "translateY(-2px)"
-                    e.currentTarget.style.boxShadow = "0 8px 24px rgba(166, 124, 82, 0.4)"
+                    e.currentTarget.style.boxShadow = "0 8px 24px rgba(158, 110, 60, 0.4)"
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = "translateY(0)"
-                    e.currentTarget.style.boxShadow = "0 4px 16px rgba(166, 124, 82, 0.3)"
+                    e.currentTarget.style.boxShadow = "0 4px 16px rgba(158, 110, 60, 0.3)"
                   }}
                 >
                   <Edit size={16} /> Edit Application
@@ -270,29 +270,29 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                   alignItems: "center",
                   padding: "16px 20px",
                   background: expandedSections.advisoryNeedsAssessment
-                    ? "linear-gradient(135deg, #7d5a50, #4a352f)"
-                    : "linear-gradient(135deg, #e6d7c3, #c8b6a6)",
+                    ? "linear-gradient(135deg, #754A2D, #372C27)"
+                    : "linear-gradient(135deg, #E4E4E4, #BCAE9C)",
                   cursor: "pointer",
                   transition: "all 0.3s ease",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                  <Target size={20} color={expandedSections.advisoryNeedsAssessment ? "#faf7f2" : "#4a352f"} />
+                  <Target size={20} color={expandedSections.advisoryNeedsAssessment ? "#F6F5F2" : "#372C27"} />
                   <h2
                     style={{
                       margin: 0,
                       fontSize: "clamp(16px, 2.5vw, 20px)",
                       fontWeight: "700",
-                      color: expandedSections.advisoryNeedsAssessment ? "#faf7f2" : "#4a352f",
+                      color: expandedSections.advisoryNeedsAssessment ? "#F6F5F2" : "#372C27",
                     }}
                   >
                     Advisory Needs Assessment
                   </h2>
                 </div>
                 {expandedSections.advisoryNeedsAssessment ? (
-                  <ChevronUp size={20} color="#faf7f2" />
+                  <ChevronUp size={20} color="#F6F5F2" />
                 ) : (
-                  <ChevronDown size={20} color="#4a352f" />
+                  <ChevronDown size={20} color="#372C27" />
                 )}
               </div>
 
@@ -306,10 +306,10 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                 >
                   <div
                     style={{
-                      background: "rgba(166, 124, 82, 0.1)",
+                      background: "rgba(158, 110, 60, 0.1)",
                       borderRadius: "12px",
                       padding: "16px",
-                      border: "1px solid rgba(166, 124, 82, 0.2)",
+                      border: "1px solid rgba(158, 110, 60, 0.2)",
                       marginBottom: "16px",
                     }}
                   >
@@ -317,7 +317,7 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                       style={{
                         display: "block",
                         fontSize: "12px",
-                        color: "#7d5a50",
+                        color: "#754A2D",
                         marginBottom: "12px",
                         fontWeight: "700",
                         textTransform: "uppercase",
@@ -362,7 +362,7 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                           style={{
                             display: "block",
                             fontSize: "12px",
-                            color: "#7d5a50",
+                            color: "#754A2D",
                             marginBottom: "6px",
                             fontWeight: "600",
                             textTransform: "uppercase",
@@ -374,7 +374,7 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                         <span
                           style={{
                             fontSize: "14px",
-                            color: "#4a352f",
+                            color: "#372C27",
                             fontWeight: "500",
                             lineHeight: "1.4",
                           }}
@@ -387,17 +387,17 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
 
                   <div
                     style={{
-                      background: "rgba(166, 124, 82, 0.1)",
+                      background: "rgba(158, 110, 60, 0.1)",
                       borderRadius: "12px",
                       padding: "16px",
-                      border: "1px solid rgba(166, 124, 82, 0.2)",
+                      border: "1px solid rgba(158, 110, 60, 0.2)",
                     }}
                   >
                     <span
                       style={{
                         display: "block",
                         fontSize: "12px",
-                        color: "#7d5a50",
+                        color: "#754A2D",
                         marginBottom: "12px",
                         fontWeight: "700",
                         textTransform: "uppercase",
@@ -408,38 +408,38 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                     </span>
                     <div style={{ display: "grid", gap: "12px" }}>
                       <div>
-                        <strong style={{ color: "#4a352f" }}>B-BBEE Level:</strong>{" "}
-                        <span style={{ color: "#7d5a50" }}>{formData?.bbeeLevel || "Not specified"}</span>
+                        <strong style={{ color: "#372C27" }}>B-BBEE Level:</strong>{" "}
+                        <span style={{ color: "#754A2D" }}>{formData?.bbeeLevel || "Not specified"}</span>
                       </div>
                       <div>
-                        <strong style={{ color: "#4a352f" }}>Ownership Preferences:</strong>{" "}
-                        <span style={{ color: "#7d5a50" }}>{formatArray(formData?.ownershipPrefs)}</span>
+                        <strong style={{ color: "#372C27" }}>Ownership Preferences:</strong>{" "}
+                        <span style={{ color: "#754A2D" }}>{formatArray(formData?.ownershipPrefs)}</span>
                       </div>
                       <div>
-                        <strong style={{ color: "#4a352f" }}>Sector Experience:</strong>{" "}
-                        <span style={{ color: "#7d5a50" }}>{formData?.sectorExperienceRequired || "Not specified"}</span>
+                        <strong style={{ color: "#372C27" }}>Sector Experience:</strong>{" "}
+                        <span style={{ color: "#754A2D" }}>{formData?.sectorExperienceRequired || "Not specified"}</span>
                       </div>
                       <div>
-                        <strong style={{ color: "#4a352f" }}>Engagement Type:</strong>{" "}
-                        <span style={{ color: "#7d5a50" }}>{formData?.engagementType || "Not specified"}</span>
+                        <strong style={{ color: "#372C27" }}>Engagement Type:</strong>{" "}
+                        <span style={{ color: "#754A2D" }}>{formData?.engagementType || "Not specified"}</span>
                       </div>
                       <div>
-                        <strong style={{ color: "#4a352f" }}>Delivery Mode:</strong>{" "}
-                        <span style={{ color: "#7d5a50" }}>{formatArray(formData?.deliveryModes)}</span>
+                        <strong style={{ color: "#372C27" }}>Delivery Mode:</strong>{" "}
+                        <span style={{ color: "#754A2D" }}>{formatArray(formData?.deliveryModes)}</span>
                       </div>
                       <div>
-                        <strong style={{ color: "#4a352f" }}>Location:</strong>{" "}
-                        <span style={{ color: "#7d5a50" }}>{formData?.location || "Not specified"}</span>
+                        <strong style={{ color: "#372C27" }}>Location:</strong>{" "}
+                        <span style={{ color: "#754A2D" }}>{formData?.location || "Not specified"}</span>
                       </div>
                       <div>
-                        <strong style={{ color: "#4a352f" }}>Budget Range:</strong>{" "}
-                        <span style={{ color: "#7d5a50" }}>
+                        <strong style={{ color: "#372C27" }}>Budget Range:</strong>{" "}
+                        <span style={{ color: "#754A2D" }}>
                           {formData?.minBudget || "R 0"} - {formData?.maxBudget || "R 0"}
                         </span>
                       </div>
                       <div>
-                        <strong style={{ color: "#4a352f" }}>ESD/CSR Program:</strong>{" "}
-                        <span style={{ color: "#7d5a50" }}>
+                        <strong style={{ color: "#372C27" }}>ESD/CSR Program:</strong>{" "}
+                        <span style={{ color: "#754A2D" }}>
                           {formData?.esdProgram === true ? "Yes" : formData?.esdProgram === false ? "No" : "Not specified"}
                         </span>
                       </div>
@@ -469,29 +469,29 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                   alignItems: "center",
                   padding: "16px 20px",
                   background: expandedSections.documentUploads
-                    ? "linear-gradient(135deg, #a67c52, #7d5a50)"
-                    : "linear-gradient(135deg, #e6d7c3, #c8b6a6)",
+                    ? "linear-gradient(135deg, #9E6E3C, #754A2D)"
+                    : "linear-gradient(135deg, #E4E4E4, #BCAE9C)",
                   cursor: "pointer",
                   transition: "all 0.3s ease",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                  <Upload size={20} color={expandedSections.documentUploads ? "#faf7f2" : "#4a352f"} />
+                  <Upload size={20} color={expandedSections.documentUploads ? "#F6F5F2" : "#372C27"} />
                   <h2
                     style={{
                       margin: 0,
                       fontSize: "clamp(16px, 2.5vw, 20px)",
                       fontWeight: "700",
-                      color: expandedSections.documentUploads ? "#faf7f2" : "#4a352f",
+                      color: expandedSections.documentUploads ? "#F6F5F2" : "#372C27",
                     }}
                   >
                     Document Uploads
                   </h2>
                 </div>
                 {expandedSections.documentUploads ? (
-                  <ChevronUp size={20} color="#faf7f2" />
+                  <ChevronUp size={20} color="#F6F5F2" />
                 ) : (
-                  <ChevronDown size={20} color="#4a352f" />
+                  <ChevronDown size={20} color="#372C27" />
                 )}
               </div>
 
@@ -524,7 +524,7 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                         style={{
                           display: "block",
                           fontSize: "12px",
-                          color: "#7d5a50",
+                          color: "#754A2D",
                           marginBottom: "8px",
                           fontWeight: "600",
                           textTransform: "uppercase",
@@ -542,7 +542,7 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                           {renderDocumentLink(getBusinessPlanUrl(), "View Business Plan")}
                         </div>
                       ) : (
-                        <span style={{ color: "#7d5a50", fontStyle: "italic" }}>Not included in this application</span>
+                        <span style={{ color: "#754A2D", fontStyle: "italic" }}>Not included in this application</span>
                       )}
                     </div>
 
@@ -559,7 +559,7 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                         style={{
                           display: "block",
                           fontSize: "12px",
-                          color: "#7d5a50",
+                          color: "#754A2D",
                           marginBottom: "8px",
                           fontWeight: "600",
                           textTransform: "uppercase",
@@ -583,7 +583,7 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                           </div>
                         </div>
                       ) : (
-                        <span style={{ color: "#7d5a50", fontStyle: "italic" }}>Not included in this application</span>
+                        <span style={{ color: "#754A2D", fontStyle: "italic" }}>Not included in this application</span>
                       )}
                     </div>
                   </div>
@@ -591,17 +591,17 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                   {/* Current Board List */}
                   <div
                     style={{
-                      background: "rgba(166, 124, 82, 0.1)",
+                      background: "rgba(158, 110, 60, 0.1)",
                       borderRadius: "12px",
                       padding: "16px",
-                      border: "1px solid rgba(166, 124, 82, 0.2)",
+                      border: "1px solid rgba(158, 110, 60, 0.2)",
                     }}
                   >
                     <span
                       style={{
                         display: "block",
                         fontSize: "12px",
-                        color: "#7d5a50",
+                        color: "#754A2D",
                         marginBottom: "8px",
                         fontWeight: "700",
                         textTransform: "uppercase",
@@ -613,7 +613,7 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
                     <div
                       style={{
                         fontSize: "14px",
-                        color: "#4a352f",
+                        color: "#372C27",
                         fontWeight: "500",
                         lineHeight: "1.6",
                         whiteSpace: "pre-wrap",
@@ -644,26 +644,26 @@ const ApplicationSummary = ({ formData, onEdit, onBack, documentSelections, exis
               onClick={() => window.location.href = "/find-advisors"}
               style={{
                 padding: "14px 28px",
-                background: "linear-gradient(135deg, #a67c52, #7d5a50)",
-                color: "#faf7f2",
+                background: "linear-gradient(135deg, #9E6E3C, #754A2D)",
+                color: "#F6F5F2",
                 border: "none",
                 borderRadius: "12px",
                 fontSize: "clamp(14px, 2vw, 16px)",
                 fontWeight: "600",
                 cursor: "pointer",
                 transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-                boxShadow: "0 8px 24px rgba(166, 124, 82, 0.3)",
+                boxShadow: "0 8px 24px rgba(158, 110, 60, 0.3)",
                 minWidth: "180px",
                 width: "100%",
                 maxWidth: "250px",
               }}
               onMouseEnter={(e) => {
                 e.target.style.transform = "translateY(-4px)";
-                e.target.style.boxShadow = "0 16px 40px rgba(166, 124, 82, 0.4)";
+                e.target.style.boxShadow = "0 16px 40px rgba(158, 110, 60, 0.4)";
               }}
               onMouseLeave={(e) => {
                 e.target.style.transform = "translateY(0)";
-                e.target.style.boxShadow = "0 8px 24px rgba(166, 124, 82, 0.3)";
+                e.target.style.boxShadow = "0 8px 24px rgba(158, 110, 60, 0.3)";
               }}
             >
               🚀 Go to Dashboard

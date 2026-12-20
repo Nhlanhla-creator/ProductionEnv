@@ -560,8 +560,8 @@ const mapToBIGStage = (stage) => {
 
 const LABEL_COLORS = {
   "Low Risk - Highly Fundable": { bg: "#e8f5e9", text: "#2e7d32" },
-  "Moderate Risk - Fundable with Mitigation": { bg: "#fff8e1", text: "#f9a825" },
-  "High Risk - Needs Significant Improvement": { bg: "#fff3e0", text: "#ef6c00" },
+  "Moderate Risk - Fundable with Mitigation": { bg: "#FFF1DC", text: "#f9a825" },
+  "High Risk - Needs Significant Improvement": { bg: "#FFF1DC", text: "#ef6c00" },
   "Critical Risk - Not Fundable": { bg: "#ffebee", text: "#c62828" },
   "Analysis Failed": { bg: "#f5f5f5", text: "#616161" },
 };
@@ -1109,7 +1109,7 @@ const GuaranteesAI = forwardRef(function GuaranteesAI(
           width: 34px;
           height: 34px;
           border: 3px solid #efe6e1;
-          border-top-color: #8d6e63;
+          border-top-color: #754A2D;
           border-radius: 50%;
           animation: guarantees-spin 0.9s linear infinite;
           margin-bottom: 1rem;
@@ -1127,7 +1127,7 @@ const GuaranteesAI = forwardRef(function GuaranteesAI(
           margin: 0 0 0.4rem;
           font-size: 1.05rem;
           font-weight: 600;
-          color: #3e2723;
+          color: #1C1C1C;
         }
 
         .guarantees-overlay-subtitle {
@@ -1169,12 +1169,12 @@ const GuaranteesAI = forwardRef(function GuaranteesAI(
         }
 
         .guarantees-overlay-step.is-active {
-          color: #3e2723;
+          color: #1C1C1C;
           font-weight: 600;
         }
 
         .guarantees-overlay-step.is-active .guarantees-overlay-step-marker {
-          background: #8d6e63;
+          background: #754A2D;
           color: #fff;
         }
 
@@ -1200,14 +1200,14 @@ const GuaranteesAI = forwardRef(function GuaranteesAI(
 
         .guarantees-overlay-progress-fill {
           height: 100%;
-          background: #8d6e63;
+          background: #754A2D;
           transition: width 0.3s ease;
         }
 
         .guarantees-overlay-progress-label {
           margin-top: 0.35rem;
           font-size: 0.78rem;
-          color: #8d6e63;
+          color: #754A2D;
         }
 
         .guarantees-overlay-status {
@@ -1219,7 +1219,7 @@ const GuaranteesAI = forwardRef(function GuaranteesAI(
         .guarantees-ai-hint {
           padding: 0.6rem 0.9rem;
           background: #faf8f6;
-          border: 1px dashed #d7ccc8;
+          border: 1px dashed #E4E4E4;
           border-radius: 6px;
           color: #6d4c41;
           font-size: 0.85rem;
@@ -1245,7 +1245,7 @@ const GuaranteesAI = forwardRef(function GuaranteesAI(
         .guarantees-ai-warning {
           margin-top: 0.6rem;
           padding: 0.6rem 0.9rem;
-          background: #fff8e1;
+          background: #FFF1DC;
           border: 1px solid #ffe082;
           border-radius: 6px;
           color: #8d6e00;
@@ -1270,7 +1270,7 @@ const GuaranteesAI = forwardRef(function GuaranteesAI(
         .guarantees-ai-score {
           font-size: 1.6rem;
           font-weight: 700;
-          color: #3e2723;
+          color: #1C1C1C;
         }
 
         .guarantees-ai-label {
@@ -1281,7 +1281,7 @@ const GuaranteesAI = forwardRef(function GuaranteesAI(
         .guarantees-ai-timestamp {
           margin-top: 0.35rem;
           font-size: 0.78rem;
-          color: #8d6e63;
+          color: #754A2D;
         }
 
         .guarantees-ai-saved {
@@ -1311,12 +1311,12 @@ const GuaranteesAI = forwardRef(function GuaranteesAI(
         }
 
         .guarantees-ai-instrument-name {
-          color: #5d4037;
+          color: #372C27;
           font-weight: 500;
         }
 
         .guarantees-ai-instrument-score {
-          color: #8d6e63;
+          color: #754A2D;
         }
 
         .guarantees-ai-full {

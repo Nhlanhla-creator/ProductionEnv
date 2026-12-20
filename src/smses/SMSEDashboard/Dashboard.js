@@ -17,6 +17,7 @@ import { calculateOriginalBIG, universalGate } from "./big-score-methodology"
 import { doc, getDoc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
 import { resolveProfileContext } from "../../utils/profile-context";
+import { escapeHtml } from "../../utils/escapeHtml";
 import { X, ChevronRight, Star, FileText, TrendingUp, Download, Bus, ArrowLeft, LayoutDashboard, ListChecks, Gauge } from 'lucide-react'
 import "./Dashboard.css"
 
@@ -1075,7 +1076,8 @@ Keep it concise, professional, and actionable.
                   <div
                     style={{ backgroundColor: "#f8f9fa", borderRadius: "12px", padding: "24px", border: "1px solid #e9ecef", fontSize: "0.95rem", lineHeight: "1.7", color: "#333" }}
                     dangerouslySetInnerHTML={{
-                      __html: improvementSummary
+                      // AI text is escaped first, so only the formatting below can become HTML (open item from #59).
+                      __html: escapeHtml(improvementSummary)
                         .replace(/### (.*?)$/gm, '<h4 style="color:#372C27;font-size:1.1rem;font-weight:600;margin:20px 0 12px 0;padding-bottom:8px;border-bottom:2px solid #6B6B6B;">$1</h4>')
                         .replace(/\*\*(.*?)\*\*/g, '<strong style="color:#372C27;font-weight:600;">$1</strong>')
                         .replace(/^- (.*?)$/gm, '<div style="margin:8px 0;padding-left:16px;position:relative;"><span style="position:absolute;left:0;color:#372C27;font-weight:bold;">•</span>$1</div>')
@@ -1336,7 +1338,9 @@ useEffect(() => {
         const last = currentDashboardStep === dashboardSteps.length - 1
         return createPortal(
           <div role="dialog" aria-modal="true" aria-labelledby="dash-tour-title"
-            style={{ position: "fixed", inset: 0, zIndex: 10000, background: "rgba(28,28,28,0.45)", display: "grid", placeItems: "center", padding: 16, fontFamily: "'Inter', system-ui, sans-serif" }}>
+            tabIndex={-1} ref={(el) => { if (el && !el.contains(document.activeElement)) el.focus() }}
+            onKeyDown={(e) => { if (e.key === "Escape") handleCloseDashboardPopup() }}
+            style={{ position: "fixed", inset: 0, zIndex: 10000, outline: "none", background: "rgba(28,28,28,0.45)", display: "grid", placeItems: "center", padding: 16, fontFamily: "'Inter', system-ui, sans-serif" }}>
             <div style={{ position: "relative", width: "min(440px, 100%)", background: "#FFFFFF", borderRadius: 16, overflow: "hidden", boxShadow: "0 24px 60px rgba(28,28,28,0.25)" }}>
               <div aria-hidden="true" style={{ height: 132, background: `linear-gradient(135deg, ${step.colour}22, ${step.colour}0A)`, display: "grid", placeItems: "center" }}>
                 <span style={{ width: 72, height: 72, borderRadius: 20, background: step.colour, display: "grid", placeItems: "center", boxShadow: `0 10px 24px ${step.colour}55` }}>
@@ -1439,7 +1443,7 @@ useEffect(() => {
    {!isBigScoreOnlyView && isCompanyMember && (
   <div style={{
     backgroundColor: userRole === 'viewer' ? '#FFF1DC' : '#e0f2fe',
-    border: `2px solid ${userRole === 'viewer' ? '#f59e0b' : '#0369a1'}`,
+    border: `2px solid ${userRole === 'viewer' ? '#B86E00' : '#0369a1'}`,
     borderRadius: '12px',
     padding: '16px 24px',
     marginBottom: '24px',
@@ -1451,10 +1455,10 @@ useEffect(() => {
       gap: '12px', 
       marginBottom: '8px' 
     }}>
-      <Bus size={24} color={userRole === 'viewer' ? '#f59e0b' : '#0369a1'} />
+      <Bus size={24} color={userRole === 'viewer' ? '#B86E00' : '#0369a1'} />
       <h3 style={{ 
         margin: 0, 
-        color: userRole === 'viewer' ? '#f59e0b' : '#0369a1', 
+        color: userRole === 'viewer' ? '#B86E00' : '#0369a1', 
         fontWeight: '700',
         fontSize: '1.1rem'
       }}>

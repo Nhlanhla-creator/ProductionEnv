@@ -1,16 +1,16 @@
 :root {
 
-  --brown-50: #efebe9;
-  --brown-100: #d7ccc8;
+  --brown-50: #F1F1F1;
+  --brown-100: #E4E4E4;
   --brown-200: #bcaaa4;
   --brown-300: #a1887f;
-  --brown-400: #8d6e63;
+  --brown-400: #754A2D;
   --brown-500: #795548;
   --brown-600: #6d4c41;
-  --brown-700: #5d4037;
+  --brown-700: #372C27;
   --brown-800: #4e342e;
-  --brown-900: #3e2723;
-  --brown-accent: #d7ccc8;
+  --brown-900: #1C1C1C;
+  --brown-accent: #E4E4E4;
 
 
   --white: #ffffff;
@@ -373,21 +373,21 @@
 }
 
 .btn-primary {
-  background-color: #5d4037;
+  background-color: #372C27;
   color: white;
   border: none;
 }
 
 .btn-primary:hover {
-  background-color: #3e2723;
+  background-color: #1C1C1C;
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .btn-secondary {
   background-color: transparent;
-  color: #5d4037;
-  border: 1px solid #5d4037;
+  color: #372C27;
+  border: 1px solid #372C27;
 }
 
 .btn-secondary:hover {
@@ -408,13 +408,13 @@
 }
 
 .statusReview {
-  background-color: #fff8e1;
+  background-color: #FFF1DC;
   color: #f57f17;
 }
 
 .statusInfo {
   background-color: #e3f2fd;
-  color: #0d47a1;
+  color: #1F5F6E;
 }
 
 .decisionBadge {
@@ -1270,7 +1270,7 @@
 }
 
 .fundingTable tbody tr:nth-child(even) {
-  background-color: #faf7f2;
+  background-color: #F6F5F2;
 }
 
 .fundingTable tbody tr:hover {
@@ -1406,7 +1406,7 @@
 }
 
 .tableContainer:-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #a67c52 0%, #8b4513 100%);
+  background: linear-gradient(135deg, #9E6E3C 0%, #8b4513 100%);
   border-radius: 6px;
   border: 2px solid #f5ebe0;
 }
@@ -1439,7 +1439,7 @@
 .seeMoreButton {
   background: none;
   border: none;
-  color: #a67c52;
+  color: #9E6E3C;
   cursor: pointer;
   font-size: 0.75rem;
   display: flex;
@@ -1457,7 +1457,7 @@
 
 .seeMoreButton:hover {
   color: #8b6442;
-  background-color: rgba(166, 124, 82, 0.1);
+  background-color: rgba(158, 110, 60, 0.1);
   border-radius: 4px;
 }
 
@@ -1465,7 +1465,7 @@
 .funderNameButton {
   background: none;
   border: none;
-  color: #a67c52;
+  color: #9E6E3C;
   text-decoration: underline;
   cursor: pointer;
   font-weight: 500;
@@ -1485,7 +1485,7 @@
 }
 
 .funderNameButton:focus {
-  outline: 2px solid #a67c52;
+  outline: 2px solid #9E6E3C;
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -1512,7 +1512,7 @@
   border-radius: 20px;
   font-size: 0.75rem;
   font-weight: 600;
-  background: linear-gradient(135deg, #1d1101 0%, #a67c52 100%);
+  background: linear-gradient(135deg, #1d1101 0%, #9E6E3C 100%);
   color: white;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
@@ -1546,7 +1546,7 @@
   border-radius: 15px;
   font-size: 0.65rem;
   font-weight: 600;
-  background: linear-gradient(135deg, #1d1101 0%, #a67c52 100%);
+  background: linear-gradient(135deg, #1d1101 0%, #9E6E3C 100%);
   color: white;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
@@ -1564,7 +1564,7 @@
 }
 
 .applyButton {
-  background: linear-gradient(135deg, #a67c52 0%, #6b3808 100%);
+  background: linear-gradient(135deg, #9E6E3C 0%, #6b3808 100%);
   color: white;
   border: 1px solid #5d2a0a;
 }
@@ -1591,7 +1591,7 @@
 }
 
 .modal {
-  background: linear-gradient(135deg, #fefcfa 0%, #faf7f2 100%);
+  background: linear-gradient(135deg, #fefcfa 0%, #F6F5F2 100%);
   border-radius: 16px;
   box-shadow: 0 20px 40px rgba(139, 69, 19, 0.15);
   width: 90%;
@@ -1646,7 +1646,7 @@
   gap: 1rem;
   padding: 1.5rem;
   border-top: 2px solid rgba(139, 69, 19, 0.1);
-  background-color: #faf7f2;
+  background-color: #F6F5F2;
   border-radius: 0 0 16px 16px;
 }
 
@@ -1761,7 +1761,7 @@
 .noResults {
   padding: 3rem 2rem;
   text-align: center;
-  background: linear-gradient(135deg, #faf7f2 0%, #f5ebe0 100%);
+  background: linear-gradient(135deg, #F6F5F2 0%, #f5ebe0 100%);
   border-radius: 16px;
   color: #5d2a0a;
   border: 2px dashed rgba(139, 69, 19, 0.3);
@@ -1957,7 +1957,7 @@
 }
 
 .funding-popup .popup-content {
-  background: linear-gradient(135deg, #efebe9 0%, #d7ccc8 100%);
+  background: linear-gradient(135deg, #F1F1F1 0%, #E4E4E4 100%);
 }
 
 .popup-icon {
@@ -2234,7 +2234,7 @@
 .checkbox {
   width: 18px;
   height: 18px;
-  accent-color: #a67c52;
+  accent-color: #9E6E3C;
 }
 
 .documentName {
@@ -2251,7 +2251,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #a67c52;
+  color: #9E6E3C;
   text-decoration: none;
 }
 

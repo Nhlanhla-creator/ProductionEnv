@@ -324,7 +324,7 @@ const InternDetailsModal = ({ intern, isOpen, onClose }) => {
                               <Award size={18} />
                               Certifications
                             </h3>
-                            <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#5D4037", lineHeight: 1.8 }}>
+                            <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#372C27", lineHeight: 1.8 }}>
                               {formatListItems(profile.certifications)}
                             </ul>
                           </div>
@@ -375,7 +375,7 @@ const InternDetailsModal = ({ intern, isOpen, onClose }) => {
                               <Briefcase size={18} />
                               Work Experience
                             </h3>
-                            <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#5D4037", lineHeight: 1.8 }}>
+                            <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#372C27", lineHeight: 1.8 }}>
                               {formatListItems(profile.workExperiences)}
                             </ul>
                           </div>
@@ -387,7 +387,7 @@ const InternDetailsModal = ({ intern, isOpen, onClose }) => {
                               <Users size={18} />
                               Volunteer Work
                             </h3>
-                            <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#5D4037", lineHeight: 1.8 }}>
+                            <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#372C27", lineHeight: 1.8 }}>
                               {formatListItems(profile.volunteerWork)}
                             </ul>
                           </div>
@@ -399,7 +399,7 @@ const InternDetailsModal = ({ intern, isOpen, onClose }) => {
                               <BookOpen size={18} />
                               Academic Projects
                             </h3>
-                            <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#5D4037", lineHeight: 1.8 }}>
+                            <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#372C27", lineHeight: 1.8 }}>
                               {formatListItems(profile.academicProjects)}
                             </ul>
                           </div>
@@ -546,11 +546,11 @@ const infoItemStyle = {
 const noteStyle = { 
     marginTop: "16px", 
     padding: "12px", 
-    background: "rgba(166,124,82,0.05)", 
+    background: "rgba(158, 110, 60,0.05)", 
     borderRadius: "6px", 
     border: "1px solid #E8D5C4", 
     fontSize: "0.8rem", 
-    color: "#8D6E63", 
+    color: "#754A2D", 
     fontStyle: "italic" 
 }
 

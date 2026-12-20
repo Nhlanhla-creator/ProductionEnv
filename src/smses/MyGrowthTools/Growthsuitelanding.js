@@ -172,7 +172,7 @@ function GrowthSuiteLanding() {
               style={{
                 fontSize: "32px",
                 fontWeight: "700",
-                color: "#5d4037",
+                color: "#372C27",
                 margin: 0,
               }}
             >
@@ -183,7 +183,7 @@ function GrowthSuiteLanding() {
               onClick={() => setShowFullDescription(!showFullDescription)}
               style={{
                 padding: "8px 16px",
-                backgroundColor: "#5d4037",
+                backgroundColor: "#372C27",
                 color: "#fdfcfb",
                 border: "none",
                 borderRadius: "6px",
@@ -210,7 +210,7 @@ function GrowthSuiteLanding() {
             >
               <h3
                 style={{
-                  color: "#5d4037",
+                  color: "#372C27",
                   marginTop: 0,
                   marginBottom: "15px",
                   fontSize: "18px",
@@ -220,7 +220,7 @@ function GrowthSuiteLanding() {
               </h3>
               <p
                 style={{
-                  color: "#4a352f",
+                  color: "#372C27",
                   fontSize: "14px",
                   lineHeight: "1.6",
                   marginBottom: "15px",
@@ -242,7 +242,7 @@ function GrowthSuiteLanding() {
                 <div>
                   <h4
                     style={{
-                      color: "#5d4037",
+                      color: "#372C27",
                       marginBottom: "10px",
                       fontSize: "15px",
                     }}
@@ -251,7 +251,7 @@ function GrowthSuiteLanding() {
                   </h4>
                   <ul
                     style={{
-                      color: "#4a352f",
+                      color: "#372C27",
                       fontSize: "13px",
                       lineHeight: "1.6",
                       margin: 0,
@@ -270,7 +270,7 @@ function GrowthSuiteLanding() {
                 <div>
                   <h4
                     style={{
-                      color: "#5d4037",
+                      color: "#372C27",
                       marginBottom: "10px",
                       fontSize: "15px",
                     }}
@@ -279,7 +279,7 @@ function GrowthSuiteLanding() {
                   </h4>
                   <ul
                     style={{
-                      color: "#4a352f",
+                      color: "#372C27",
                       fontSize: "13px",
                       lineHeight: "1.6",
                       margin: 0,
@@ -312,7 +312,7 @@ function GrowthSuiteLanding() {
               <p
                 style={{
                   fontSize: "16px",
-                  color: "#7d5a50",
+                  color: "#754A2D",
                   fontStyle: "italic",
                   fontWeight: "500",
                   margin: 0,
@@ -338,7 +338,7 @@ function GrowthSuiteLanding() {
                   backgroundColor: "#f7f3f0",
                   borderRadius: "8px",
                   padding: "20px",
-                  border: "2px solid #7d5a50",
+                  border: "2px solid #754A2D",
                   height: "100%",
                 }}
               >
@@ -351,13 +351,13 @@ function GrowthSuiteLanding() {
                 >
                   <Target
                     size={24}
-                    style={{ color: "#7d5a50", marginRight: "12px" }}
+                    style={{ color: "#754A2D", marginRight: "12px" }}
                   />
                   <h2
                     style={{
                       fontSize: "20px",
                       fontWeight: "700",
-                      color: "#5d4037",
+                      color: "#372C27",
                       margin: 0,
                     }}
                   >
@@ -369,12 +369,12 @@ function GrowthSuiteLanding() {
                   style={{
                     fontSize: "14px",
                     lineHeight: "1.6",
-                    color: "#4a352f",
+                    color: "#372C27",
                     marginBottom: "20px",
                   }}
                 >
                   A{" "}
-                  <strong style={{ color: "#7d5a50" }}>
+                  <strong style={{ color: "#754A2D" }}>
                     decision support and risk management system
                   </strong>{" "}
                   developed from real management consulting engagements,
@@ -385,7 +385,7 @@ function GrowthSuiteLanding() {
                 <div
                   style={{
                     backgroundColor: "#fdfcfb",
-                    borderLeft: "4px solid #7d5a50",
+                    borderLeft: "4px solid #754A2D",
                     padding: "15px",
                     borderRadius: "0 6px 6px 0",
                     marginBottom: "20px",
@@ -396,7 +396,7 @@ function GrowthSuiteLanding() {
                     style={{
                       fontSize: "16px",
                       fontWeight: "700",
-                      color: "#5d4037",
+                      color: "#372C27",
                       margin: 0,
                       lineHeight: "1.4",
                     }}
@@ -418,7 +418,7 @@ function GrowthSuiteLanding() {
                     style={{
                       fontSize: "14px",
                       fontWeight: "700",
-                      color: "#5d4037",
+                      color: "#372C27",
                       marginBottom: "15px",
                     }}
                   >
@@ -449,7 +449,7 @@ function GrowthSuiteLanding() {
                         <CheckCircle
                           size={18}
                           style={{
-                            color: "#7d5a50",
+                            color: "#754A2D",
                             flexShrink: 0,
                             marginTop: "2px",
                           }}
@@ -457,7 +457,7 @@ function GrowthSuiteLanding() {
                         <span
                           style={{
                             fontSize: "13px",
-                            color: "#4a352f",
+                            color: "#372C27",
                             lineHeight: "1.5",
                           }}
                         >
@@ -475,7 +475,7 @@ function GrowthSuiteLanding() {
                   backgroundColor: "#f7f3f0",
                   borderRadius: "8px",
                   padding: "20px",
-                  border: "2px solid #7d5a50",
+                  border: "2px solid #754A2D",
                   height: "100%",
                 }}
               >
@@ -488,13 +488,13 @@ function GrowthSuiteLanding() {
                 >
                   <XCircle
                     size={24}
-                    style={{ color: "#7d5a50", marginRight: "12px" }}
+                    style={{ color: "#754A2D", marginRight: "12px" }}
                   />
                   <h2
                     style={{
                       fontSize: "20px",
                       fontWeight: "700",
-                      color: "#5d4037",
+                      color: "#372C27",
                       margin: 0,
                     }}
                   >
@@ -535,7 +535,7 @@ function GrowthSuiteLanding() {
                         style={{
                           fontSize: "16px",
                           fontWeight: "700",
-                          color: "#7d5a50",
+                          color: "#754A2D",
                         }}
                       >
                         ✕
@@ -544,7 +544,7 @@ function GrowthSuiteLanding() {
                         style={{
                           fontSize: "13px",
                           fontWeight: "600",
-                          color: "#5d4037",
+                          color: "#372C27",
                         }}
                       >
                         {item}
@@ -559,7 +559,7 @@ function GrowthSuiteLanding() {
                     backgroundColor: "#fdfcfb",
                     borderRadius: "6px",
                     padding: "20px",
-                    border: "2px solid #7d5a50",
+                    border: "2px solid #754A2D",
                   }}
                 >
                   <div
@@ -570,12 +570,12 @@ function GrowthSuiteLanding() {
                       marginBottom: "10px",
                     }}
                   >
-                    <Shield size={20} style={{ color: "#7d5a50" }} />
+                    <Shield size={20} style={{ color: "#754A2D" }} />
                     <span
                       style={{
                         fontSize: "14px",
                         fontWeight: "700",
-                        color: "#5d4037",
+                        color: "#372C27",
                       }}
                     >
                       Positioning
@@ -585,13 +585,13 @@ function GrowthSuiteLanding() {
                     style={{
                       fontSize: "13px",
                       lineHeight: "1.6",
-                      color: "#4a352f",
+                      color: "#372C27",
                       margin: 0,
                     }}
                   >
-                    It sits <strong style={{ color: "#7d5a50" }}>above</strong>{" "}
+                    It sits <strong style={{ color: "#754A2D" }}>above</strong>{" "}
                     operational systems and focuses on{" "}
-                    <strong style={{ color: "#7d5a50" }}>
+                    <strong style={{ color: "#754A2D" }}>
                       interpretation, prioritisation, and judgement
                     </strong>
                     .
@@ -606,7 +606,7 @@ function GrowthSuiteLanding() {
                 backgroundColor: "#fdfcfb",
                 borderRadius: "8px",
                 padding: "20px",
-                border: "2px solid #7d5a50",
+                border: "2px solid #754A2D",
                 marginBottom: "20px",
               }}
             >
@@ -621,13 +621,13 @@ function GrowthSuiteLanding() {
               >
                 <Zap
                   size={24}
-                  style={{ color: "#7d5a50", marginRight: "10px" }}
+                  style={{ color: "#754A2D", marginRight: "10px" }}
                 />
                 <h2
                   style={{
                     fontSize: "20px",
                     fontWeight: "700",
-                    color: "#5d4037",
+                    color: "#372C27",
                     margin: 0,
                   }}
                 >
@@ -637,11 +637,11 @@ function GrowthSuiteLanding() {
                   style={{
                     fontSize: "12px",
                     fontWeight: "600",
-                    color: "#7d5a50",
+                    color: "#754A2D",
                     backgroundColor: "#f7f3f0",
                     padding: "4px 10px",
                     borderRadius: "4px",
-                    border: "1px solid #7d5a50",
+                    border: "1px solid #754A2D",
                   }}
                 >
                   non-negotiable
@@ -666,7 +666,7 @@ function GrowthSuiteLanding() {
                     key={index}
                     style={{
                       backgroundColor: "#f7f3f0",
-                      borderLeft: "4px solid #7d5a50",
+                      borderLeft: "4px solid #754A2D",
                       padding: "15px",
                       borderRadius: "0 6px 6px 0",
                       border: "1px solid #e8ddd4",
@@ -676,7 +676,7 @@ function GrowthSuiteLanding() {
                       style={{
                         fontSize: "13px",
                         fontWeight: "600",
-                        color: "#4a352f",
+                        color: "#372C27",
                         lineHeight: "1.5",
                       }}
                     >
@@ -694,7 +694,7 @@ function GrowthSuiteLanding() {
                   backgroundColor: "#f7f3f0",
                   borderRadius: "8px",
                   padding: "20px",
-                  border: "2px solid #7d5a50",
+                  border: "2px solid #754A2D",
                   marginBottom: "20px",
                 }}
               >
@@ -702,7 +702,7 @@ function GrowthSuiteLanding() {
                   style={{
                     fontSize: "18px",
                     fontWeight: "700",
-                    color: "#5d4037",
+                    color: "#372C27",
                     margin: "0 0 15px 0",
                   }}
                 >
@@ -754,7 +754,7 @@ function GrowthSuiteLanding() {
                         backgroundColor: "#fdfcfb",
                         padding: "15px",
                         borderRadius: "6px",
-                        border: `2px solid ${module.status === "active" ? "#7d5a50" : "#e8ddd4"}`,
+                        border: `2px solid ${module.status === "active" ? "#754A2D" : "#e8ddd4"}`,
                         opacity: module.status === "active" ? 1 : 0.7,
                       }}
                     >
@@ -770,7 +770,7 @@ function GrowthSuiteLanding() {
                           style={{
                             fontSize: "15px",
                             fontWeight: "700",
-                            color: "#5d4037",
+                            color: "#372C27",
                           }}
                         >
                           {module.name}
@@ -784,7 +784,7 @@ function GrowthSuiteLanding() {
                               padding: "2px 6px",
                               backgroundColor: "#f7f3f0",
                               borderRadius: "4px",
-                              color: "#8d6e63",
+                              color: "#754A2D",
                             }}
                           >
                             Coming Soon
@@ -794,7 +794,7 @@ function GrowthSuiteLanding() {
                       <p
                         style={{
                           fontSize: "12px",
-                          color: "#8d6e63",
+                          color: "#754A2D",
                           margin: 0,
                           lineHeight: "1.4",
                         }}
@@ -814,7 +814,7 @@ function GrowthSuiteLanding() {
               backgroundColor: "#f7f3f0",
               borderRadius: "8px",
               padding: "20px",
-              border: "2px solid #7d5a50",
+              border: "2px solid #754A2D",
               margin: "0 20px 20px",
             }}
           >
@@ -837,14 +837,14 @@ function GrowthSuiteLanding() {
                   border: "1px solid #e8ddd4",
                 }}
               >
-                <Info size={24} style={{ color: "#7d5a50" }} />
+                <Info size={24} style={{ color: "#754A2D" }} />
               </div>
               <div>
                 <h3
                   style={{
                     fontSize: "20px",
                     fontWeight: "700",
-                    color: "#5d4037",
+                    color: "#372C27",
                     margin: 0,
                     marginBottom: "5px",
                   }}
@@ -854,7 +854,7 @@ function GrowthSuiteLanding() {
                 <p
                   style={{
                     fontSize: "13px",
-                    color: "#7d5a50",
+                    color: "#754A2D",
                     margin: 0,
                     fontWeight: "500",
                   }}
@@ -879,13 +879,13 @@ function GrowthSuiteLanding() {
                   gap: "15px",
                   fontSize: "13px",
                   lineHeight: "1.6",
-                  color: "#4a352f",
+                  color: "#372C27",
                 }}
               >
                 <p style={{ margin: 0 }}>
                   Financial metrics, ratios, and scores displayed on BIG
                   Marketplace are calculated based on financial information{" "}
-                  <strong style={{ color: "#7d5a50" }}>
+                  <strong style={{ color: "#754A2D" }}>
                     provided by the business, including profit and loss
                     statements, balance sheets, and cash flow statements, as
                     submitted by the user
@@ -894,7 +894,7 @@ function GrowthSuiteLanding() {
                 </p>
                 <p style={{ margin: 0 }}>
                   These financial statements are{" "}
-                  <strong style={{ color: "#7d5a50" }}>
+                  <strong style={{ color: "#754A2D" }}>
                     accepted and processed as presented
                   </strong>{" "}
                   and are not independently verified unless explicitly stated
@@ -910,7 +910,7 @@ function GrowthSuiteLanding() {
                 <div
                   style={{
                     backgroundColor: "#f7f3f0",
-                    borderLeft: "4px solid #7d5a50",
+                    borderLeft: "4px solid #754A2D",
                     padding: "15px",
                     borderRadius: "0 6px 6px 0",
                     marginTop: "10px",
@@ -921,7 +921,7 @@ function GrowthSuiteLanding() {
                     style={{
                       margin: 0,
                       fontWeight: "600",
-                      color: "#4a352f",
+                      color: "#372C27",
                       fontSize: "13px",
                     }}
                   >

@@ -158,7 +158,7 @@
 
 
 .terms-modal {
-  background: #FAF7F2;
+  background: #F6F5F2;
   border-radius: 16px;
   box-shadow: 
     0 25px 80px rgba(139, 69, 19, 0.4),
@@ -190,7 +190,7 @@
 
 .terms-header {
   background: linear-gradient(135deg, #6b3c1a 0%, #290f02 100%);
-  color: #FAF7F2;
+  color: #F6F5F2;
   padding: 20px 24px;
   display: flex;
   justify-content: space-between;
@@ -230,7 +230,7 @@
 .close-btn {
   background: rgba(245, 230, 211, 0.2);
   border: 2px solid rgba(245, 230, 211, 0.3);
-  color: #FAF7F2;
+  color: #F6F5F2;
   border-radius: 50%;
   width: 36px;
   height: 36px;
@@ -260,7 +260,7 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  background: #FAF7F2;
+  background: #F6F5F2;
   position: relative;
   width: 100%;
   height: auto;
@@ -530,7 +530,7 @@
 }
 
 .close-btn:focus {
-  outline: 2px solid #FAF7F2;
+  outline: 2px solid #F6F5F2;
   outline-offset: 2px;
 }
 

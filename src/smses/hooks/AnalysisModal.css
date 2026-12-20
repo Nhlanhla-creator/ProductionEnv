@@ -74,7 +74,7 @@
   gap: 0.3rem;
   font-size: 0.72rem;
   padding: 0.3rem 0.6rem;
-  background-color: #5d4037;
+  background-color: #372C27;
   color: #fdfcfb;
   border-radius: 20px;
   font-weight: 700;
@@ -100,7 +100,7 @@
 .modal-close-btn {
   background-color: #fdfcfb;
   border: 1px solid #d4c4b0;
-  color: #5d4037;
+  color: #372C27;
   width: 30px;
   height: 30px;
   border-radius: 8px;
@@ -116,8 +116,8 @@
 
 .analysis-modal-close:hover,
 .modal-close-btn:hover {
-  background-color: #5d4037;
-  border-color: #5d4037;
+  background-color: #372C27;
+  border-color: #372C27;
   color: #fdfcfb;
 }
 
@@ -147,7 +147,7 @@
 
 .cache-refresh-btn {
   padding: 0.25rem 0.75rem;
-  background-color: #5d4037;
+  background-color: #372C27;
   color: #fdfcfb;
   border: none;
   border-radius: 6px;
@@ -204,16 +204,16 @@
 
 .status-healthy { background-color: #c8e6c9; color: #2e7d32; }
 .status-good { background-color: #b3d9ff; color: #1565c0; }
-.status-warning { background-color: #fff3c4; color: #e65100; }
+.status-warning { background-color: #fff3c4; color: #B86E00; }
 .status-critical { background-color: #ffcdd2; color: #c62828; }
 .status-excellent { background-color: #a5d6a7; color: #1b5e20; }
-.status-fair { background-color: #fff3c4; color: #e65100; }
+.status-fair { background-color: #fff3c4; color: #B86E00; }
 .status-poor { background-color: #ffcdd2; color: #c62828; }
 .status-strong { background-color: #c8e6c9; color: #2e7d32; }
-.status-moderate { background-color: #fff3c4; color: #e65100; }
+.status-moderate { background-color: #fff3c4; color: #B86E00; }
 .status-weak { background-color: #ffcdd2; color: #c62828; }
 .status-high { background-color: #ffcdd2; color: #c62828; }
-.status-medium { background-color: #fff3c4; color: #e65100; }
+.status-medium { background-color: #fff3c4; color: #B86E00; }
 .status-low { background-color: #c8e6c9; color: #2e7d32; }
 .status-completed { background-color: #c8e6c9; color: #2e7d32; }
 .status-in-progress { background-color: #b3d9ff; color: #1565c0; }
@@ -274,7 +274,7 @@
   width: 40px;
   height: 40px;
   border: 4px solid #e8ddd4;
-  border-top-color: #5d4037;
+  border-top-color: #372C27;
   border-radius: 50%;
   animation: spin 0.8s ease-in-out infinite;
 }
@@ -311,13 +311,13 @@
 .error-icon { font-size: 1.75rem; }
 
 .error-content h4 {
-  color: #5d4037;
+  color: #372C27;
   margin: 0 0 0.5rem 0;
   font-size: 1rem;
 }
 
 .error-content p {
-  color: #5d4037;
+  color: #372C27;
   margin: 0 0 1rem 0;
   font-size: 0.9rem;
   overflow-wrap: break-word;
@@ -329,7 +329,7 @@
 .error-retry-button,
 .modal-retry-btn {
   padding: 0.55rem 1.1rem;
-  background-color: #5d4037;
+  background-color: #372C27;
   color: #fdfcfb;
   border: none;
   border-radius: 8px;
@@ -387,7 +387,7 @@
   align-items: center;
   justify-content: center;
   background-color: #e8ddd4;
-  color: #5d4037;
+  color: #372C27;
   min-width: 22px;
   height: 22px;
   padding: 0 0.4rem;
@@ -542,7 +542,7 @@
 
 .rec-description {
   font-size: 0.87rem;
-  color: #5d4037;
+  color: #372C27;
   margin: 0 0 0.5rem 0;
   line-height: 1.6;
   overflow-wrap: break-word;
@@ -558,7 +558,7 @@
 
 .rec-actions li {
   font-size: 0.82rem;
-  color: #5d4037;
+  color: #372C27;
   line-height: 1.5;
   overflow-wrap: break-word;
   word-wrap: break-word;
@@ -643,7 +643,7 @@
 .regenerate-button {
   padding: 0.55rem 1.2rem;
   background-color: #e8ddd4;
-  color: #5d4037;
+  color: #372C27;
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -665,7 +665,7 @@
 .save-analysis-button,
 .modal-done-btn {
   padding: 0.55rem 1.2rem;
-  background-color: #5d4037;
+  background-color: #372C27;
   color: #fdfcfb;
   border: none;
   border-radius: 8px;
@@ -699,7 +699,7 @@
 }
 
 .raw-analysis-toggle summary:hover {
-  color: #5d4037;
+  color: #372C27;
 }
 
 .raw-response {

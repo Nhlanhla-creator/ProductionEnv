@@ -458,7 +458,7 @@ function computeCapabilityStatus(offering) {
 }
 
 const statusStyle = {
-  'Not started': { bg: '#f3f4f6', fg: '#6b7280' },
+  'Not started': { bg: '#F1F1F1', fg: '#6B6B6B' },
   'In progress': { bg: '#FFF1DC', fg: '#92400e' },
   'Basic complete': { bg: '#dcfce7', fg: '#166534' },
   'Needs update': { bg: '#fee2e2', fg: '#991b1b' },
@@ -552,12 +552,12 @@ function CompletionChecklist({ offering }) {
             alignItems: 'center',
             gap: '5px',
             fontSize: '11px',
-            color: item.done ? '#166534' : '#6b7280'
+            color: item.done ? '#166534' : '#6B6B6B'
           }}>
             {item.done ? (
               <CheckCircle size={12} color="#166534" />
             ) : (
-              <Circle size={12} color="#6b7280" />
+              <Circle size={12} color="#6B6B6B" />
             )}
             <span>{item.label}</span>
           </div>
@@ -879,7 +879,7 @@ function OfferingCard({ offering, index, total, onUpdate, onRemove, onDuplicate,
           </>)}
 
           {missing.length > 0 && (
-            <div style={{ fontSize: '10px', color: '#92400e', backgroundColor: '#FFF1DC', border: '1px solid #fde68a', borderRadius: '6px', padding: '6px 10px' }}>
+            <div style={{ fontSize: '10px', color: '#92400e', backgroundColor: '#FFF1DC', border: '1px solid #F5D7A8', borderRadius: '6px', padding: '6px 10px' }}>
               Still needed before this offering can be marked complete: {missing.join(', ')}.
             </div>
           )}
@@ -975,12 +975,12 @@ function NgoCompletionChecklist({ offering }) {
             alignItems: 'center',
             gap: '5px',
             fontSize: '11px',
-            color: item.done ? '#166534' : '#6b7280'
+            color: item.done ? '#166534' : '#6B6B6B'
           }}>
             {item.done ? (
               <CheckCircle size={12} color="#166534" />
             ) : (
-              <Circle size={12} color="#6b7280" />
+              <Circle size={12} color="#6B6B6B" />
             )}
             <span>{item.label}</span>
           </div>
@@ -1269,7 +1269,7 @@ function NgoProgrammeCard({
           </div>
 
           {missing.length > 0 && (
-            <div style={{ fontSize: '10px', color: '#92400e', backgroundColor: '#FFF1DC', border: '1px solid #fde68a', borderRadius: '6px', padding: '6px 10px' }}>
+            <div style={{ fontSize: '10px', color: '#92400e', backgroundColor: '#FFF1DC', border: '1px solid #F5D7A8', borderRadius: '6px', padding: '6px 10px' }}>
               Still needed before this programme is complete: {missing.join(', ')}.
             </div>
           )}

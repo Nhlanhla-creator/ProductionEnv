@@ -135,7 +135,7 @@ const getMissingInfo = (appData, ctx) => {
   return { blocking, optional }
 }
 
-const suitabilityColor = (score) => (score >= 70 ? "#10b981" : score >= 50 ? "#f59e0b" : "#ef4444")
+const suitabilityColor = (score) => (score >= 70 ? "#2E7D5B" : score >= 50 ? "#B86E00" : "#ef4444")
 
 /* ─── Column header info tooltip ─────────────────────────────────────────── */
 const HeaderInfoTooltip = ({ text }) => {
@@ -147,7 +147,7 @@ const HeaderInfoTooltip = ({ text }) => {
       onMouseEnter={(e) => setRect(e.currentTarget.getBoundingClientRect())}
       onMouseLeave={() => setRect(null)}
     >
-      <Info size={12} style={{ color: "#d9c7b8" }} />
+      <Info size={12} style={{ color: "#BCAE9C" }} />
       {rect && (
         <Portal>
           <div
@@ -157,8 +157,8 @@ const HeaderInfoTooltip = ({ text }) => {
               top: rect.bottom + 8,
               left: Math.min(Math.max(rect.left - 100, 12), window.innerWidth - 244),
               width: 232,
-              background: "#4a352f",
-              color: "#faf7f2",
+              background: "#372C27",
+              color: "#F6F5F2",
               fontSize: 11.5,
               lineHeight: 1.5,
               fontWeight: 400,
@@ -562,9 +562,9 @@ const FundingApplicationsList = ({
   const closeQuickActions = () => setQuickActions(null)
 
   const getStatusBadge = (app) => {
-    if (app.status === "submitted") return { label: "Submitted", color: "#10b981", bg: "#d1fae5", Icon: CheckCircle }
-    if (app.isComplete) return { label: "Ready", color: "#f59e0b", bg: "#fef3c7", Icon: AlertCircle }
-    return { label: "Draft", color: "#6b7280", bg: "#f3f4f6", Icon: Clock }
+    if (app.status === "submitted") return { label: "Submitted", color: "#2E7D5B", bg: "#E6F3EC", Icon: CheckCircle }
+    if (app.isComplete) return { label: "Ready", color: "#B86E00", bg: "#FFF1DC", Icon: AlertCircle }
+    return { label: "Draft", color: "#6B6B6B", bg: "#F1F1F1", Icon: Clock }
   }
 
   const renderNavLine = (app) => {
@@ -572,7 +572,7 @@ const FundingApplicationsList = ({
     const hasResult = result && result.success !== false && result.suitabilityScore != null
 
     if (capitalNavLoadingByApp[app.id]) {
-      return <span className="ell" style={{ fontSize: 10.5, color: "#a67c52" }}>Analysing fit…</span>
+      return <span className="ell" style={{ fontSize: 10.5, color: "#9E6E3C" }}>Analysing fit…</span>
     }
     if (hasResult) {
       return (
@@ -617,7 +617,7 @@ const FundingApplicationsList = ({
     const missing = getMissingInfo(app.raw, navCtx)
     const stale = hasResult && isNavStale(app)
 
-    const sectionTitle = { color: "#5D4037", fontSize: 14, fontWeight: 700, margin: "18px 0 8px" }
+    const sectionTitle = { color: "#372C27", fontSize: 14, fontWeight: 700, margin: "18px 0 8px" }
     const listStyle = { margin: 0, paddingLeft: 20, fontSize: 13, lineHeight: 1.65, color: "#333" }
 
     const MissingBox = ({ title, items, tone }) =>
@@ -628,7 +628,7 @@ const FundingApplicationsList = ({
             padding: "12px 14px",
             borderRadius: 10,
             background: tone === "block" ? "#fef2f2" : "#fffbeb",
-            border: `1px solid ${tone === "block" ? "#fecaca" : "#fde68a"}`,
+            border: `1px solid ${tone === "block" ? "#fecaca" : "#F5D7A8"}`,
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 700, color: tone === "block" ? "#b91c1c" : "#92400e", marginBottom: 6 }}>
@@ -652,7 +652,7 @@ const FundingApplicationsList = ({
             style={{ background: "#fff", borderRadius: 16, width: "100%", maxWidth: 680, maxHeight: "88vh", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 28px 56px rgba(0,0,0,0.25)", fontFamily: "'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ background: "linear-gradient(135deg,#5D4037,#3E2723)", color: "#fff", padding: "18px 22px", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+            <div style={{ background: "linear-gradient(135deg,#372C27,#1C1C1C)", color: "#fff", padding: "18px 22px", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 17, fontWeight: 700 }}>
                   <Sparkles size={18} /> AI Capital Navigation
@@ -674,7 +674,7 @@ const FundingApplicationsList = ({
             <div style={{ padding: "18px 22px 22px", overflowY: "auto", flex: 1 }}>
               {isLoading ? (
                 <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: 44, color: "#6c757d", fontSize: 14 }}>
-                  <div style={{ width: 20, height: 20, border: "2px solid #5D4037", borderTopColor: "transparent", borderRadius: "50%", animation: "fl-spin 0.8s linear infinite", marginRight: 12 }} />
+                  <div style={{ width: 20, height: 20, border: "2px solid #372C27", borderTopColor: "transparent", borderRadius: "50%", animation: "fl-spin 0.8s linear infinite", marginRight: 12 }} />
                   Analysing this application…
                 </div>
               ) : (
@@ -694,7 +694,7 @@ const FundingApplicationsList = ({
                   {hasResult && (
                     <>
                       {stale && (
-                        <div style={{ marginTop: 4, marginBottom: 6, padding: "9px 12px", borderRadius: 10, background: "#fffbeb", border: "1px solid #fde68a", color: "#92400e", fontSize: 12.5 }}>
+                        <div style={{ marginTop: 4, marginBottom: 6, padding: "9px 12px", borderRadius: 10, background: "#fffbeb", border: "1px solid #F5D7A8", color: "#92400e", fontSize: 12.5 }}>
                           Your scores, guarantees or this application have changed since this analysis ran. Re-run it to refresh.
                         </div>
                       )}
@@ -707,8 +707,8 @@ const FundingApplicationsList = ({
                           { label: "Readiness", value: result.readinessStatus || "—" },
                         ].map((s) => (
                           <div key={s.label} style={{ background: "#f8f9fa", border: "1px solid #e9ecef", borderRadius: 10, padding: "10px 12px" }}>
-                            <div style={{ fontSize: 10.5, fontWeight: 700, color: "#7d5a50", textTransform: "uppercase", letterSpacing: 0.5 }}>{s.label}</div>
-                            <div style={{ fontSize: 17, fontWeight: 700, color: s.color || "#4a352f", marginTop: 3 }}>{s.value}</div>
+                            <div style={{ fontSize: 10.5, fontWeight: 700, color: "#754A2D", textTransform: "uppercase", letterSpacing: 0.5 }}>{s.label}</div>
+                            <div style={{ fontSize: 17, fontWeight: 700, color: s.color || "#372C27", marginTop: 3 }}>{s.value}</div>
                           </div>
                         ))}
                       </div>
@@ -718,8 +718,8 @@ const FundingApplicationsList = ({
                       )}
 
                       {(result.mostSuitableCategory || result.mostSuitableInstrument || result.mostSuitableFunderType) && (
-                        <div style={{ marginTop: 16, padding: "12px 14px", borderRadius: 10, background: "rgba(166,124,82,0.1)", border: "1px solid rgba(166,124,82,0.2)", fontSize: 13, lineHeight: 1.7, color: "#4a352f" }}>
-                          <div style={{ fontSize: 11, fontWeight: 700, color: "#7d5a50", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 4 }}>Best-fit route right now</div>
+                        <div style={{ marginTop: 16, padding: "12px 14px", borderRadius: 10, background: "rgba(158, 110, 60,0.1)", border: "1px solid rgba(158, 110, 60,0.2)", fontSize: 13, lineHeight: 1.7, color: "#372C27" }}>
+                          <div style={{ fontSize: 11, fontWeight: 700, color: "#754A2D", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 4 }}>Best-fit route right now</div>
                           {result.mostSuitableCategory && <div><strong>Category:</strong> {result.mostSuitableCategory}</div>}
                           {result.mostSuitableInstrument && <div><strong>Instrument:</strong> {result.mostSuitableInstrument}</div>}
                           {result.mostSuitableFunderType && <div><strong>Funder type:</strong> {result.mostSuitableFunderType}</div>}
@@ -775,7 +775,7 @@ const FundingApplicationsList = ({
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, padding: "12px 22px", borderTop: "1px solid #eee", background: "#fff" }}>
               <button
                 onClick={() => setAnalysisModalId(null)}
-                style={{ padding: "9px 18px", background: "#f3f4f6", color: "#4a352f", border: "none", borderRadius: 9, fontSize: 13, fontWeight: 600, cursor: "pointer" }}
+                style={{ padding: "9px 18px", background: "#F1F1F1", color: "#372C27", border: "none", borderRadius: 9, fontSize: 13, fontWeight: 600, cursor: "pointer" }}
               >
                 Close
               </button>
@@ -783,7 +783,7 @@ const FundingApplicationsList = ({
                 onClick={() => generateCapitalNavForApp(app, { force: true })}
                 disabled={isLoading || missing.blocking.length > 0}
                 title={missing.blocking.length > 0 ? "Provide the missing information first" : "Run the analysis again with the latest data"}
-                style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "9px 18px", background: "linear-gradient(135deg,#a67c52,#7d5a50)", color: "#ffffff", border: "none", borderRadius: 9, fontSize: 13, fontWeight: 600, cursor: isLoading || missing.blocking.length > 0 ? "not-allowed" : "pointer", opacity: isLoading || missing.blocking.length > 0 ? 0.5 : 1 }}
+                style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "9px 18px", background: "linear-gradient(135deg,#9E6E3C,#754A2D)", color: "#ffffff", border: "none", borderRadius: 9, fontSize: 13, fontWeight: 600, cursor: isLoading || missing.blocking.length > 0 ? "not-allowed" : "pointer", opacity: isLoading || missing.blocking.length > 0 ? 0.5 : 1 }}
               >
                 <RefreshCw size={14} /> {hasResult ? "Re-run analysis" : "Run analysis"}
               </button>
@@ -796,8 +796,8 @@ const FundingApplicationsList = ({
 
   if (loading) return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "60vh" }}>
-      <div style={{ width: 44, height: 44, border: "3px solid rgba(166,124,82,0.15)", borderTopColor: "#a67c52", borderRadius: "50%", animation: "fl-spin 0.8s linear infinite" }} />
-      <p style={{ marginTop: 14, color: "#7d5a50", fontSize: 15 }}>Loading your applications…</p>
+      <div style={{ width: 44, height: 44, border: "3px solid rgba(158, 110, 60,0.15)", borderTopColor: "#9E6E3C", borderRadius: "50%", animation: "fl-spin 0.8s linear infinite" }} />
+      <p style={{ marginTop: 14, color: "#754A2D", fontSize: 15 }}>Loading your applications…</p>
       <style>{`@keyframes fl-spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   )
@@ -805,7 +805,7 @@ const FundingApplicationsList = ({
   if (error && applications.length === 0) return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "60vh", padding: 40 }}>
       <div style={{ fontSize: 44, marginBottom: 16 }}>⚠️</div>
-      <h3 style={{ color: "#4a352f", marginBottom: 8 }}>Error Loading Applications</h3>
+      <h3 style={{ color: "#372C27", marginBottom: 8 }}>Error Loading Applications</h3>
       <p style={{ color: "#dc2626", marginBottom: 20 }}>{error}</p>
       <button onClick={async () => {
         if (!auth.currentUser) return
@@ -817,7 +817,7 @@ const FundingApplicationsList = ({
         }
       }}
         className="funding-cta-btn"
-        style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 22px", background: "linear-gradient(135deg,#a67c52,#7d5a50)", color: "#ffffff", border: "none", borderRadius: 10, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
+        style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 22px", background: "linear-gradient(135deg,#9E6E3C,#754A2D)", color: "#ffffff", border: "none", borderRadius: 10, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
         <RefreshCw size={15} /> Retry
       </button>
     </div>
@@ -860,8 +860,8 @@ const FundingApplicationsList = ({
 
         .fl-tbl thead th {
           padding:13px 15px; text-align:left;
-          font-size:11px; font-weight:700; color:#faf7f2;
-          background:#4a352f;
+          font-size:11px; font-weight:700; color:#F6F5F2;
+          background:#372C27;
           text-transform:uppercase; letter-spacing:0.55px; white-space:nowrap;
           border-bottom:1px solid rgba(230,215,195,0.35);
         }
@@ -871,18 +871,18 @@ const FundingApplicationsList = ({
         .fl-tbl td { padding:12px 15px; vertical-align:middle; overflow:hidden; }
         .fl-tbl tbody tr { border-bottom:1px solid rgba(200,182,166,0.15); transition:background 0.15s; }
         .fl-tbl tbody tr:last-child { border-bottom:none; }
-        .fl-tbl tbody tr:hover { background:rgba(166,124,82,0.04); }
+        .fl-tbl tbody tr:hover { background:rgba(158, 110, 60,0.04); }
         .ell { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
-        .fl-appid { display:inline-flex;align-items:center;gap:5px;padding:3px 9px;background:linear-gradient(135deg,#5d4037,#4a332a);color:#FAF7F2;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:0.5px;white-space:nowrap;font-family:'SF Mono','Monaco','Consolas',monospace; }
+        .fl-appid { display:inline-flex;align-items:center;gap:5px;padding:3px 9px;background:linear-gradient(135deg,#372C27,#4a332a);color:#F6F5F2;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:0.5px;white-space:nowrap;font-family:'SF Mono','Monaco','Consolas',monospace; }
 
         .fl-nav-link {
           display:inline-flex; align-items:center; gap:4px; max-width:100%;
           margin-top:3px; padding:0; background:none; border:none;
-          font-size:10.5px; font-weight:600; font-family:inherit; color:#7d5a50;
+          font-size:10.5px; font-weight:600; font-family:inherit; color:#754A2D;
           cursor:pointer; text-align:left;
           white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
         }
-        .fl-nav-link:hover { color:#4a352f; text-decoration:underline; }
+        .fl-nav-link:hover { color:#372C27; text-decoration:underline; }
         .fl-nav-link.warn { color:#b45309; }
 
         .fl-match { display:flex; align-items:center; gap:7px; min-width:0; }
@@ -891,23 +891,23 @@ const FundingApplicationsList = ({
           width:100%; appearance:none; -webkit-appearance:none;
           padding:5px 24px 5px 10px; border-radius:999px;
           border:1px solid rgba(200,182,166,0.55);
-          background:rgba(255,255,255,0.85); color:#4a352f;
+          background:rgba(255,255,255,0.85); color:#372C27;
           font-size:11.5px; font-weight:600; font-family:inherit;
           cursor:pointer; line-height:1.4;
           text-overflow:ellipsis;
         }
-        .fl-sel:focus-visible { outline:2px solid #a67c52; outline-offset:1px; }
-        .fl-sel-chev { position:absolute; right:8px; top:50%; transform:translateY(-50%); pointer-events:none; color:#7d5a50; }
+        .fl-sel:focus-visible { outline:2px solid #9E6E3C; outline-offset:1px; }
+        .fl-sel-chev { position:absolute; right:8px; top:50%; transform:translateY(-50%); pointer-events:none; color:#754A2D; }
         .fl-eye {
           display:inline-flex; align-items:center; justify-content:center;
           width:28px; height:28px; flex-shrink:0;
           border-radius:8px; cursor:pointer;
           border:1px solid transparent;
-          background:linear-gradient(135deg,#a67c52,#7d5a50); color:#faf7f2;
-          box-shadow:0 2px 6px rgba(166,124,82,0.3);
+          background:linear-gradient(135deg,#9E6E3C,#754A2D); color:#F6F5F2;
+          box-shadow:0 2px 6px rgba(158, 110, 60,0.3);
           transition:transform 0.15s, box-shadow 0.15s;
         }
-        .fl-eye:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(166,124,82,0.45); }
+        .fl-eye:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(158, 110, 60,0.45); }
         .fl-eye:disabled { opacity:0.4; cursor:not-allowed; transform:none; box-shadow:none; }
 
         .fl-kebab {
@@ -915,7 +915,7 @@ const FundingApplicationsList = ({
           width:32px; height:32px; margin:0 auto;
           border-radius:9px; cursor:pointer;
           border:1px solid rgba(200,182,166,0.5);
-          background:rgba(250,247,242,0.9); color:#4a352f;
+          background:rgba(250,247,242,0.9); color:#372C27;
           transition:transform 0.15s, box-shadow 0.15s, background 0.15s;
         }
         .fl-kebab:hover { transform:translateY(-1px); box-shadow:0 3px 8px rgba(0,0,0,0.12); background:#fff; }
@@ -923,10 +923,10 @@ const FundingApplicationsList = ({
         .fl-menu-item {
           width:100%; display:flex; align-items:center; gap:9px;
           padding:10px 14px; background:none; border:none;
-          font-size:12.5px; font-family:inherit; color:#4a352f;
+          font-size:12.5px; font-family:inherit; color:#372C27;
           text-align:left; cursor:pointer;
         }
-        .fl-menu-item:hover:not(:disabled) { background:#faf7f2; }
+        .fl-menu-item:hover:not(:disabled) { background:#F6F5F2; }
         .fl-menu-item:disabled { color:#b9aa9c; cursor:not-allowed; }
         .fl-menu-item.danger { color:#dc2626; }
       `}</style>
@@ -936,8 +936,8 @@ const FundingApplicationsList = ({
         {/* HEADER */}
         <div style={{ background: "linear-gradient(135deg,rgba(250,247,242,0.97),rgba(245,240,225,0.97))", borderRadius: 14, padding: "16px 20px", marginBottom: 18, border: "1px solid rgba(200,182,166,0.3)", boxShadow: "0 8px 22px rgba(74,53,47,0.08)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
           <div>
-            <h1 style={{ background: "linear-gradient(135deg,#4a352f,#7d5a50)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontSize: "clamp(20px,3vw,30px)", fontWeight: 800, margin: "0 0 5px", letterSpacing: "-0.02em" }}>My Funding Applications</h1>
-            <p style={{ color: "#7d5a50", fontSize: 13, margin: 0, fontWeight: 500 }}>
+            <h1 style={{ background: "linear-gradient(135deg,#372C27,#754A2D)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontSize: "clamp(20px,3vw,30px)", fontWeight: 800, margin: "0 0 5px", letterSpacing: "-0.02em" }}>My Funding Applications</h1>
+            <p style={{ color: "#754A2D", fontSize: 13, margin: 0, fontWeight: 500 }}>
               {applications.length} {applications.length === 1 ? "Application" : "Applications"}
             </p>
           </div>
@@ -950,14 +950,14 @@ const FundingApplicationsList = ({
                 alignItems: "center",
                 gap: 7,
                 padding: "10px 20px",
-                background: "linear-gradient(135deg,#a67c52,#7d5a50)",
+                background: "linear-gradient(135deg,#9E6E3C,#754A2D)",
                 color: "#ffffff",
                 border: "none",
                 borderRadius: 10,
                 fontSize: 13,
                 fontWeight: 700,
                 textDecoration: "none",
-                boxShadow: "0 4px 14px rgba(166,124,82,0.3)",
+                boxShadow: "0 4px 14px rgba(158, 110, 60,0.3)",
                 transition: "all 0.22s",
               }}
             >
@@ -966,9 +966,9 @@ const FundingApplicationsList = ({
             <button
               onClick={onCreateNew}
               className="funding-cta-btn"
-              style={{ display: "flex", alignItems: "center", gap: 7, padding: "10px 20px", background: "linear-gradient(135deg,#a67c52,#7d5a50)", color: "#ffffff", border: "none", borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 14px rgba(166,124,82,0.3)", transition: "all 0.22s" }}
-              onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 7px 20px rgba(166,124,82,0.4)" }}
-              onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 4px 14px rgba(166,124,82,0.3)" }}
+              style={{ display: "flex", alignItems: "center", gap: 7, padding: "10px 20px", background: "linear-gradient(135deg,#9E6E3C,#754A2D)", color: "#ffffff", border: "none", borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 14px rgba(158, 110, 60,0.3)", transition: "all 0.22s" }}
+              onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 7px 20px rgba(158, 110, 60,0.4)" }}
+              onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 4px 14px rgba(158, 110, 60,0.3)" }}
             >
               <Plus size={16} /> Create New Application
             </button>
@@ -976,9 +976,9 @@ const FundingApplicationsList = ({
         </div>
 
         {navNotice && (
-          <div style={{ marginBottom: 14, padding: "12px 16px", borderRadius: 12, background: "#faf7f2", border: "1px solid #e6d7c3", color: "#4a352f", fontSize: 13, display: "flex", justifyContent: "space-between", gap: 12 }}>
+          <div style={{ marginBottom: 14, padding: "12px 16px", borderRadius: 12, background: "#F6F5F2", border: "1px solid #E4E4E4", color: "#372C27", fontSize: 13, display: "flex", justifyContent: "space-between", gap: 12 }}>
             <span>{navNotice}</span>
-            <button onClick={() => setNavNotice(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "#7d5a50" }}>
+            <button onClick={() => setNavNotice(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "#754A2D" }}>
               <X size={14} />
             </button>
           </div>
@@ -987,13 +987,13 @@ const FundingApplicationsList = ({
         {/* EMPTY */}
         {applications.length === 0 ? (
           <div style={{ background: "linear-gradient(135deg,rgba(250,247,242,0.97),rgba(245,240,225,0.97))", borderRadius: 14, padding: "64px 32px", textAlign: "center", border: "1px solid rgba(200,182,166,0.3)", boxShadow: "0 10px 24px rgba(74,53,47,0.07)" }}>
-            <DollarSign size={42} style={{ color: "#c8b6a6", margin: "0 auto 12px" }} />
-            <h3 style={{ color: "#4a352f", marginBottom: 6, fontSize: 18, fontWeight: 700 }}>No Funding Applications Yet</h3>
-            <p style={{ color: "#6b7280", marginBottom: 20 }}>Create your first funding application to get started.</p>
+            <DollarSign size={42} style={{ color: "#BCAE9C", margin: "0 auto 12px" }} />
+            <h3 style={{ color: "#372C27", marginBottom: 6, fontSize: 18, fontWeight: 700 }}>No Funding Applications Yet</h3>
+            <p style={{ color: "#6B6B6B", marginBottom: 20 }}>Create your first funding application to get started.</p>
             <button
               onClick={onCreateNew}
               className="funding-cta-btn"
-              style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 24px", background: "linear-gradient(135deg,#a67c52,#7d5a50)", color: "#ffffff", border: "none", borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 14px rgba(166,124,82,0.3)" }}
+              style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 24px", background: "linear-gradient(135deg,#9E6E3C,#754A2D)", color: "#ffffff", border: "none", borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 14px rgba(158, 110, 60,0.3)" }}
             >
               <Plus size={16} /> Create Application
             </button>
@@ -1062,19 +1062,19 @@ const FundingApplicationsList = ({
 
                       <td>
                         <div style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 0 }}>
-                          <div style={{ width: 32, height: 32, flexShrink: 0, background: "rgba(166,124,82,0.1)", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                            <DollarSign size={15} color="#a67c52" />
+                          <div style={{ width: 32, height: 32, flexShrink: 0, background: "rgba(158, 110, 60,0.1)", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                            <DollarSign size={15} color="#9E6E3C" />
                           </div>
                           <div style={{ minWidth: 0, flex: 1 }}>
-                            <span className="ell" style={{ fontWeight: 600, color: "#4a352f", fontSize: 13, marginBottom: 2 }} title={app.name}>{app.name}</span>
-                            <span className="ell" style={{ fontSize: 11, color: "#6b7280" }} title={app.purpose}>{app.purpose}</span>
+                            <span className="ell" style={{ fontWeight: 600, color: "#372C27", fontSize: 13, marginBottom: 2 }} title={app.name}>{app.name}</span>
+                            <span className="ell" style={{ fontSize: 11, color: "#6B6B6B" }} title={app.purpose}>{app.purpose}</span>
                             {renderNavLine(app)}
                           </div>
                         </div>
                       </td>
 
                       <td>
-                        <span className="ell" style={{ fontSize: 12, color: "#4a352f", fontWeight: 500 }} title={app.fundingType}>
+                        <span className="ell" style={{ fontSize: 12, color: "#372C27", fontWeight: 500 }} title={app.fundingType}>
                           {app.fundingType || "—"}
                         </span>
                       </td>
@@ -1115,12 +1115,12 @@ const FundingApplicationsList = ({
                             </button>
                           </div>
                         ) : (
-                          <span style={{ fontSize: 11, color: "#9ca3af" }}>— no matches yet</span>
+                          <span style={{ fontSize: 11, color: "#6B6B6B" }}>— no matches yet</span>
                         )}
                       </td>
 
                       <td>
-                        <div style={{ display: "flex", alignItems: "center", gap: 5, color: "#6b7280", fontSize: 11, whiteSpace: "nowrap" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 5, color: "#6B6B6B", fontSize: 11, whiteSpace: "nowrap" }}>
                           <Calendar size={12} style={{ flexShrink: 0 }} /> {app.lastUpdatedFormatted}
                         </div>
                       </td>
@@ -1181,7 +1181,7 @@ const FundingApplicationsList = ({
                   zIndex: 1101,
                   background: "#fff",
                   borderRadius: 14,
-                  border: "1px solid #e6d7c3",
+                  border: "1px solid #E4E4E4",
                   boxShadow: "0 20px 44px rgba(74,53,47,0.22)",
                   overflow: "hidden",
                   paddingBottom: 4,
@@ -1194,13 +1194,13 @@ const FundingApplicationsList = ({
                     alignItems: "center",
                     justifyContent: "space-between",
                     padding: "10px 14px",
-                    borderBottom: "1px solid #e6d7c3",
+                    borderBottom: "1px solid #E4E4E4",
                   }}
                 >
-                  <span style={{ fontSize: 11.5, fontWeight: 700, color: "#4a352f" }}>Quick actions</span>
+                  <span style={{ fontSize: 11.5, fontWeight: 700, color: "#372C27" }}>Quick actions</span>
                   <button
                     onClick={closeQuickActions}
-                    style={{ background: "none", border: "none", cursor: "pointer", color: "#7d5a50", display: "flex" }}
+                    style={{ background: "none", border: "none", cursor: "pointer", color: "#754A2D", display: "flex" }}
                     aria-label="Close quick actions"
                   >
                     <X size={14} />
@@ -1260,7 +1260,7 @@ const FundingApplicationsList = ({
                   {alreadySubmitted ? "Already submitted" : submittingId === app.id ? "Submitting…" : "Submit application"}
                 </button>
 
-                <div style={{ borderTop: "1px solid #e6d7c3", margin: "4px 0" }} />
+                <div style={{ borderTop: "1px solid #E4E4E4", margin: "4px 0" }} />
 
                 <button
                   className="fl-menu-item danger"
@@ -1289,10 +1289,10 @@ const FundingApplicationsList = ({
             <div style={{ width: 52, height: 52, margin: "0 auto 16px", background: "#fee2e2", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Trash2 size={26} color="#dc2626" />
             </div>
-            <h3 style={{ textAlign: "center", fontSize: 18, fontWeight: 700, color: "#4a352f", marginBottom: 8 }}>Delete Application?</h3>
-            <p style={{ textAlign: "center", color: "#6b7280", marginBottom: 20, lineHeight: 1.6 }}>This action cannot be undone.</p>
+            <h3 style={{ textAlign: "center", fontSize: 18, fontWeight: 700, color: "#372C27", marginBottom: 8 }}>Delete Application?</h3>
+            <p style={{ textAlign: "center", color: "#6B6B6B", marginBottom: 20, lineHeight: 1.6 }}>This action cannot be undone.</p>
             <div style={{ display: "flex", gap: 10 }}>
-              <button onClick={() => setShowDeleteConfirm(null)} style={{ flex: 1, padding: 10, background: "#f3f4f6", color: "#4a352f", border: "none", borderRadius: 9, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>Cancel</button>
+              <button onClick={() => setShowDeleteConfirm(null)} style={{ flex: 1, padding: 10, background: "#F1F1F1", color: "#372C27", border: "none", borderRadius: 9, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>Cancel</button>
               <button onClick={() => handleDelete(showDeleteConfirm)} disabled={deleting} style={{ flex: 1, padding: 10, background: "#dc2626", color: "#fff", border: "none", borderRadius: 9, fontSize: 14, fontWeight: 600, cursor: "pointer", opacity: deleting ? 0.7 : 1 }}>
                 {deleting ? "Deleting…" : "Delete"}
               </button>

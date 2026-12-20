@@ -35,7 +35,7 @@ const onboardingSteps = [
 // Consistent header styles with underline
 const headerStyle = {
   fontSize: "clamp(1.2rem, 3vw, 1.5rem)",
-  color: "#3e2723", // Dark brown
+  color: "#1C1C1C", // Dark brown
   fontWeight: "600",
   margin: "0 0 20px 0",
   fontFamily: "inherit",
@@ -163,7 +163,7 @@ export default function InternMatchesPage() {
         :global(.${styles.sectionCard} h5),
         :global(.${styles.sectionCard} h6) {
           font-size: clamp(1.2rem, 3vw, 1.5rem) !important;
-          color: #3e2723 !important;
+          color: #1C1C1C !important;
           font-weight: 600 !important;
           margin: 0 0 16px 0 !important;
         }
@@ -236,7 +236,7 @@ export default function InternMatchesPage() {
         .popup-inner {
           padding: clamp(20px, 5vw, 40px) clamp(15px, 4vw, 30px);
           text-align: center;
-          background: linear-gradient(135deg, #efebe9 0%, #d7ccc8 100%);
+          background: linear-gradient(135deg, #F1F1F1 0%, #E4E4E4 100%);
         }
         
         .popup-icon {
@@ -261,7 +261,7 @@ export default function InternMatchesPage() {
         }
         
         .progress-dot.active {
-          background-color: #8d6e63;
+          background-color: #754A2D;
           transform: scale(1.3);
         }
         
@@ -289,19 +289,19 @@ export default function InternMatchesPage() {
         }
         
         .btn-secondary {
-          border: 2px solid #8d6e63;
+          border: 2px solid #754A2D;
           background: transparent;
-          color: #8d6e63;
+          color: #754A2D;
         }
         
         .btn-secondary:hover {
-          background: #8d6e63;
+          background: #754A2D;
           color: white;
         }
         
         .btn-primary {
           border: none;
-          background: #8d6e63;
+          background: #754A2D;
           color: white;
         }
         
@@ -340,7 +340,7 @@ export default function InternMatchesPage() {
               </h2>
               <p style={{
                 marginBottom: '15px',
-                color: '#3e2723',
+                color: '#1C1C1C',
                 lineHeight: '1.6',
                 margin: '0 0 15px 0',
                 fontSize: 'clamp(0.9rem, 2vw, 1rem)'

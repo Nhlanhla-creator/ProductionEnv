@@ -3,13 +3,13 @@
 
 :root {
   --primary-bg: #fdfcfb;
-  --primary-text: #5d4037;
+  --primary-text: #372C27;
   --secondary-text: #72542b;
-  --accent-brown: #a67c52;
+  --accent-brown: #9E6E3C;
   --light-brown: #d4c4b0;
   --border-light: #e8ddd4;
-  --success: #10b981;
-  --warning: #f59e0b;
+  --success: #2E7D5B;
+  --warning: #B86E00;
   --error: #ef4444;
   --info: #3b82f6;
   
@@ -108,7 +108,7 @@
 /* ─────────────────────────────────────────────────────── */
 
 .assessment-section {
-  background: linear-gradient(135deg, rgba(166, 124, 82, 0.05) 0%, rgba(212, 196, 176, 0.05) 100%);
+  background: linear-gradient(135deg, rgba(158, 110, 60, 0.05) 0%, rgba(212, 196, 176, 0.05) 100%);
   border-radius: 10px;
   padding: 22px;
   margin-bottom: 28px;
@@ -230,7 +230,7 @@
 
 .finding-card:hover {
   border-color: var(--accent-brown);
-  box-shadow: 0 4px 12px rgba(166, 124, 82, 0.12);
+  box-shadow: 0 4px 12px rgba(158, 110, 60, 0.12);
 }
 
 .finding-header {
@@ -275,7 +275,7 @@
 }
 
 .finding-detail {
-  background: linear-gradient(135deg, rgba(166, 124, 82, 0.04) 0%, rgba(212, 196, 176, 0.04) 100%);
+  background: linear-gradient(135deg, rgba(158, 110, 60, 0.04) 0%, rgba(212, 196, 176, 0.04) 100%);
   padding: 16px 16px 16px 60px;
   border-top: 2px solid var(--border-light);
   animation: expandDown 0.3s ease-out;
@@ -325,7 +325,7 @@
 
 .recommendation-card:hover {
   border-color: var(--accent-brown);
-  box-shadow: 0 4px 12px rgba(166, 124, 82, 0.12);
+  box-shadow: 0 4px 12px rgba(158, 110, 60, 0.12);
 }
 
 .rec-header {
@@ -345,7 +345,7 @@
   justify-content: center;
   min-width: 90px;
   height: 32px;
-  background: linear-gradient(135deg, rgba(166, 124, 82, 0.15) 0%, rgba(212, 196, 176, 0.15) 100%);
+  background: linear-gradient(135deg, rgba(158, 110, 60, 0.15) 0%, rgba(212, 196, 176, 0.15) 100%);
   border-radius: 6px;
   font-weight: 700;
   font-size: 0.8rem;
@@ -369,7 +369,7 @@
 }
 
 .rec-detail {
-  background: linear-gradient(135deg, rgba(166, 124, 82, 0.04) 0%, rgba(212, 196, 176, 0.04) 100%);
+  background: linear-gradient(135deg, rgba(158, 110, 60, 0.04) 0%, rgba(212, 196, 176, 0.04) 100%);
   padding: 16px 16px 16px 24px;
   border-top: 2px solid var(--border-light);
   animation: expandDown 0.3s ease-out;

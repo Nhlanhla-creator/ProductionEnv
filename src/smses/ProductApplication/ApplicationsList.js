@@ -6,6 +6,8 @@ import { useNavigate } from "react-router-dom"
 import {
   deleteDoc,
   updateDoc,
+  getDoc,
+  setDoc,
   doc,
   serverTimestamp,
 } from "firebase/firestore"
@@ -20,7 +22,6 @@ import {
   Plus,
   RefreshCw,
   Trash2,
-  CheckCircle,
   Clock,
   AlertCircle,
   Hash,
@@ -29,6 +30,10 @@ import {
   MoreVertical,
   Send,
   ChevronDown,
+  Copy,
+  Lock,
+  RotateCcw,
+  Radar,
 } from "lucide-react"
 import { deriveAppId } from "../hooks/useMatches"
 import SmartTable from "../../components/smartTable/SmartTable"
@@ -87,7 +92,7 @@ const COLUMN_TOOLTIPS = {
   matches:
     "Pick a score band, then press the eye to open the supplier matches with that band applied. Suppliers are scored when the matches open, so the counts appear there.",
   lastUpdated: "When you last saved a change to this request.",
-  status: "Draft while sections are still incomplete, Ready once every section is done, Submitted after you send it.",
+  status: "Draft while sections are still incomplete, Ready once every section is done, Matching once you submit it, Closed when you close it.",
   actions: "Open the quick actions menu to view matches, view the application, submit it, or delete it.",
 }
 
@@ -191,7 +196,7 @@ const ApplicationsList = ({
       await deleteDoc(doc(db, "productApplications", appId))
       setApplications((p) => p.filter((a) => a.id !== appId))
       setShowDeleteConfirm(null)
-      setNavNotice("Application deleted.")
+      setNavNotice("Request deleted.")
     } catch {
       alert("Failed to delete. Please try again.")
     } finally {
@@ -224,6 +229,55 @@ const ApplicationsList = ({
       setNavNotice("Could not submit the request. Please try again.")
     } finally {
       setSubmittingId(null)
+    }
+  }
+
+  /* Duplicate, Close and Reopen (open item from #58). A copy starts as a draft under a new id, with the same
+     scope and preferences, so a repeat need doesn't mean filling the form in again. Closing keeps the record and
+     its matches; Reopen puts it back into matching. */
+  const [busyId, setBusyId] = useState(null)
+  const handleDuplicate = async (app) => {
+    const user = auth.currentUser
+    if (!user) return
+    try {
+      setBusyId(app.id)
+      const snap = await getDoc(doc(db, "productApplications", app.id))
+      if (!snap.exists()) throw new Error("not found")
+      const { status, submittedAt, closedAt, lastUpdated, createdAt, ...rest } = snap.data()
+      const newId = `${user.uid}_${Date.now()}`
+      await setDoc(doc(db, "productApplications", newId), {
+        ...rest,
+        userId: user.uid,
+        status: "draft",
+        duplicatedFrom: app.id,
+        createdAt: serverTimestamp(),
+        lastUpdated: serverTimestamp(),
+      })
+      const copy = formatAppData(newId, { ...rest, status: "draft", lastUpdated: new Date() })
+      setApplications((prev) => [copy, ...prev])
+      setNavNotice(`Copied "${app.name}" as a new draft. Open it to change anything before you submit.`)
+    } catch (err) {
+      console.error("Failed to duplicate request:", err)
+      setNavNotice("Could not copy the request. Please try again.")
+    } finally {
+      setBusyId(null)
+    }
+  }
+  const setClosed = async (app, closed) => {
+    try {
+      setBusyId(app.id)
+      await updateDoc(doc(db, "productApplications", app.id), {
+        status: closed ? "closed" : "submitted",
+        ...(closed ? { closedAt: serverTimestamp() } : { reopenedAt: serverTimestamp() }),
+        lastUpdated: serverTimestamp(),
+      })
+      setApplications((prev) => prev.map((a) => (a.id === app.id ? { ...a, status: closed ? "closed" : "submitted" } : a)))
+      setNavNotice(closed ? `${app.name} is closed. Its matches stay on record, and you can reopen it at any time.` : `${app.name} is open for matching again.`)
+    } catch (err) {
+      console.error("Failed to change request status:", err)
+      setNavNotice("Could not update the request. Please try again.")
+    } finally {
+      setBusyId(null)
     }
   }
 
@@ -268,15 +322,20 @@ const ApplicationsList = ({
     else if (typeof onEditApplication === "function") onEditApplication(app.id, app)
   }
 
-  const getStatusBadge = (app) => {
-    if (app.status === "submitted") return { label:"Submitted", color:"#10b981", bg:"#d1fae5", Icon:CheckCircle }
-    if (app.isComplete)             return { label:"Ready",     color:"#f59e0b", bg:"#FFF1DC", Icon:AlertCircle }
-    return                                 { label:"Draft",     color:"#6b7280", bg:"#f3f4f6", Icon:Clock }
+  // Kit status colours. Matching is the old "Submitted": the request is out and suppliers are being matched.
+  const STATUS_STYLE = {
+    draft: { label: "Draft", color: "#6B6B6B", bg: "#F1F1F1", Icon: Clock },
+    ready: { label: "Ready", color: "#8A5300", bg: "#FFF1DC", Icon: AlertCircle },
+    matching: { label: "Matching", color: "#1F5F6E", bg: "#E3F1F3", Icon: Radar },
+    closed: { label: "Closed", color: "#372C27", bg: "#EEECE7", Icon: Lock },
   }
+  const statusKey = (app) => (app.status === "closed" ? "closed" : app.status === "submitted" ? "matching" : app.isComplete ? "ready" : "draft")
+  const getStatusBadge = (app) => STATUS_STYLE[statusKey(app)]
 
   /* Smart Table columns (Platform QA brief v2, 5.3): requirement, quantity and scope, required date, matches,
      status and next action show by default. Request ID, offering, budget and last updated can be switched on. */
   const nextAction = (app) => {
+    if (app.status === "closed") return { label: "Reopen", run: () => setClosed(app, false) }
     if (app.status === "submitted") return { label: "Review matches", run: () => openMatchTable(app.id, rowBand[app.id] || "all") }
     if (app.isComplete) return { label: "Submit request", run: () => handleSubmit(app) }
     return { label: "Finish request", run: () => openApplication(app) }
@@ -310,7 +369,7 @@ const ApplicationsList = ({
       } },
     { key: "status", label: "Status", hint: COLUMN_TOOLTIPS.status, width: 130, filter: "options", sortValue: (a) => getStatusBadge(a).label,
       render: (app) => { const { label, color, bg, Icon } = getStatusBadge(app); return <span style={{ display:"inline-flex", alignItems:"center", gap:4, padding:"3px 9px", background:bg, color, borderRadius:20, fontSize:12, fontWeight:600, whiteSpace:"nowrap" }}><Icon size={11} /> {label}</span> } },
-    { key: "next", label: "Next action", width: 160, sortValue: (a) => nextAction(a).label,
+    { key: "next", label: "Next action", width: 180, sortValue: (a) => nextAction(a).label,
       render: (app) => { const n = nextAction(app); return <button type="button" onClick={n.run} disabled={submittingId === app.id} style={{ background:"none", border:"none", padding:0, color:"#754A2D", fontWeight:600, fontSize:14, cursor:"pointer", fontFamily:"inherit" }}>{submittingId === app.id ? "Submitting…" : n.label}</button> } },
     { key: "appId", label: "Request ID", hint: COLUMN_TOOLTIPS.appId, width: 120, defaultVisible: false, sortValue: (a) => a.appId,
       render: (app) => <span className="al-appid" title={`Full request id: ${app.id}`}><Hash size={10} /> {app.appId}</span> },
@@ -341,7 +400,7 @@ const ApplicationsList = ({
           setError(err.message)
         }
       }}
-        style={{ display:"inline-flex", alignItems:"center", gap:8, padding:"10px 22px", background:"linear-gradient(135deg,#9E6E3C,#6B6B6B)", color:"#fff", border:"none", borderRadius:10, fontSize:14, fontWeight:600, cursor:"pointer" }}>
+        style={{ display:"inline-flex", alignItems:"center", gap:8, padding:"10px 22px", background:"#372C27", color:"#FFFFFF", border:"none", borderRadius:10, fontSize:14, fontWeight:600, cursor:"pointer" }}>
         <RefreshCw size={15} /> Retry
       </button>
     </div>
@@ -352,46 +411,6 @@ const ApplicationsList = ({
       <style>{`
         @keyframes al-fadein { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
         @keyframes al-spin   { to{transform:rotate(360deg)} }
-
-        .al-wrap {
-          width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;
-          border-radius:14px; border:1px solid rgba(188, 174, 156,0.3);
-          box-shadow:0 10px 26px rgba(55, 44, 39,0.08);
-          background:linear-gradient(135deg,rgba(246, 245, 242,0.97),rgba(245,240,225,0.97));
-          animation:al-fadein 0.35s ease-out;
-        }
-
-        /* min-width prevents columns from crushing when sidebar is open */
-        .al-tbl { width:100%; min-width:1020px; border-collapse:collapse; table-layout:fixed; }
-
-        .al-appid { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; background:linear-gradient(135deg,#372C27,#4a332a); color:#F6F5F2; border-radius:999px; font-size:10.5px; font-weight:700; letter-spacing:0.5px; white-space:nowrap; font-family:'SF Mono','Monaco','Consolas',monospace; }
-
-        /* 8 columns: AppID + Application + Category + Budget + Matches + Updated + Status + Actions */
-        .al-tbl col.c0 { width:9%;  }   /* AppID        */
-        .al-tbl col.c1 { width:22%; }   /* Application  */
-        .al-tbl col.c2 { width:11%; }   /* Category     */
-        .al-tbl col.c3 { width:11%; }   /* Budget       */
-        .al-tbl col.c4 { width:19%; }   /* Matches      */
-        .al-tbl col.c5 { width:11%; }   /* Last updated */
-        .al-tbl col.c6 { width:9%;  }   /* Status       */
-        .al-tbl col.c7 { width:8%;  }   /* Actions      */
-
-        /* Same header treatment as the Supplier Matches table: white label on
-           the dark bar, so the two tables read as one product. */
-        .al-tbl thead th {
-          padding:13px 15px; text-align:left;
-          font-size:11px; font-weight:700; color:#F6F5F2;
-          background:#372C27;
-          text-transform:uppercase; letter-spacing:0.55px; white-space:nowrap;
-          border-bottom:1px solid rgba(230,215,195,0.35);
-        }
-        .al-th-row { display:inline-flex; align-items:center; gap:6px; }
-        .al-tbl th.r { text-align:center; }
-        .al-tbl th.r .al-th-row { justify-content:center; }
-        .al-tbl td { padding:12px 15px; vertical-align:middle; overflow:hidden; }
-        .al-tbl tbody tr { border-bottom:1px solid rgba(188, 174, 156,0.15); transition:background 0.15s; }
-        .al-tbl tbody tr:last-child { border-bottom:none; }
-        .al-tbl tbody tr:hover { background:rgba(158, 110, 60,0.04); }
 
         .ell { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
 
@@ -414,7 +433,7 @@ const ApplicationsList = ({
           width:28px; height:28px; flex-shrink:0;
           border-radius:8px; cursor:pointer;
           border:1px solid transparent;
-          background:linear-gradient(135deg,#9E6E3C,#6B6B6B); color:#F6F5F2;
+          background:#372C27; color:#FFFFFF;
           box-shadow:0 2px 6px rgba(158, 110, 60,0.3);
           transition:transform 0.15s, box-shadow 0.15s;
         }
@@ -443,20 +462,30 @@ const ApplicationsList = ({
 
       <div style={{ width:"100%", boxSizing:"border-box", padding: embedded ? "14px" : "22px", fontFamily:"'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" }}>
 
-        {/* HEADER */}
-        <div style={{ background:"linear-gradient(135deg,rgba(246, 245, 242,0.97),rgba(245,240,225,0.97))", borderRadius:14, padding:"16px 20px", marginBottom:18, border:"1px solid rgba(188, 174, 156,0.3)", boxShadow:"0 8px 22px rgba(55, 44, 39,0.08)", display:"flex", justifyContent:"space-between", alignItems:"center", gap:14, flexWrap:"wrap" }}>
-          <div>
-            <h1 style={{ background:"linear-gradient(135deg,#372C27,#6B6B6B)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", fontSize:"clamp(20px,3vw,30px)", fontWeight:800, margin:"0 0 5px", letterSpacing:"-0.02em" }}>My requests</h1>
-            <p style={{ color:"#6B6B6B", fontSize:13, margin:0, fontWeight:500 }}>
-              Products and services &bull; {applications.length} {applications.length === 1 ? "request" : "requests"}
-            </p>
+        {/* HEADER: title, New request, and a status strip that shows where every request stands at a glance. */}
+        <div style={{ display:"grid", gap:14, marginBottom:18 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:14, flexWrap:"wrap" }}>
+            <div>
+              <h1 style={{ color:"#1C1C1C", fontSize:"clamp(22px,3vw,28px)", fontWeight:700, margin:"0 0 4px", letterSpacing:"-0.01em" }}>My requests</h1>
+              <p style={{ color:"#6B6B6B", fontSize:14, margin:0 }}>Products and services: {applications.length} {applications.length === 1 ? "request" : "requests"}</p>
+            </div>
+            <button type="button" onClick={onCreateNew} style={{ display:"inline-flex", alignItems:"center", gap:7, padding:"10px 18px", background:"#372C27", color:"#FFFFFF", border:"none", borderRadius:8, fontSize:14, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
+              <Plus size={16} /> New request
+            </button>
           </div>
-          <button onClick={onCreateNew} style={{ display:"flex", alignItems:"center", gap:7, padding:"10px 20px", background:"linear-gradient(135deg,#9E6E3C,#6B6B6B)", color:"#F6F5F2", border:"none", borderRadius:10, fontSize:13, fontWeight:600, cursor:"pointer", boxShadow:"0 4px 14px rgba(158, 110, 60,0.3)", transition:"all 0.22s" }}
-            onMouseEnter={(e) => { e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.boxShadow="0 7px 20px rgba(158, 110, 60,0.4)" }}
-            onMouseLeave={(e) => { e.currentTarget.style.transform=""; e.currentTarget.style.boxShadow="0 4px 14px rgba(158, 110, 60,0.3)" }}
-          >
-            <Plus size={16} /> New request
-          </button>
+          {applications.length > 0 && (
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(140px, 1fr))", gap:10 }}>
+              {["draft", "ready", "matching", "closed"].map((k) => {
+                const st = STATUS_STYLE[k]; const n = applications.filter((a) => statusKey(a) === k).length; const Icon = st.Icon
+                return (
+                  <div key={k} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 14px", borderRadius:12, border:"1px solid #E4E4E4", background:"#FFFFFF", borderLeft:`4px solid ${st.color}` }}>
+                    <span aria-hidden="true" style={{ width:34, height:34, borderRadius:10, background:st.bg, color:st.color, display:"grid", placeItems:"center" }}><Icon size={17} /></span>
+                    <span style={{ display:"grid" }}><strong style={{ fontSize:22, lineHeight:1.1, color:"#1C1C1C" }}>{n}</strong><span style={{ fontSize:13, color:"#6B6B6B" }}>{st.label}</span></span>
+                  </div>
+                )
+              })}
+            </div>
+          )}
         </div>
 
         {navNotice && (
@@ -470,11 +499,11 @@ const ApplicationsList = ({
 
         {/* EMPTY */}
         {applications.length === 0 ? (
-          <div style={{ background:"linear-gradient(135deg,rgba(246, 245, 242,0.97),rgba(245,240,225,0.97))", borderRadius:14, padding:"64px 32px", textAlign:"center", border:"1px solid rgba(188, 174, 156,0.3)", boxShadow:"0 10px 24px rgba(55, 44, 39,0.07)" }}>
+          <div style={{ background:"#FFFFFF", borderRadius:14, padding:"64px 32px", textAlign:"center", border:"1px solid rgba(188, 174, 156,0.3)", boxShadow:"0 10px 24px rgba(55, 44, 39,0.07)" }}>
             <FileText size={42} style={{ color:"#BCAE9C", margin:"0 auto 12px" }} />
             <h3 style={{ color:"#372C27", marginBottom:6, fontSize:18, fontWeight:700 }}>No requests yet</h3>
-            <p style={{ color:"#6b7280", marginBottom:20 }}>Tell us what you need and we'll find suppliers who do it.</p>
-            <button onClick={onCreateNew} style={{ display:"inline-flex", alignItems:"center", gap:7, padding:"10px 24px", background:"linear-gradient(135deg,#9E6E3C,#6B6B6B)", color:"#F6F5F2", border:"none", borderRadius:10, fontSize:13, fontWeight:600, cursor:"pointer", boxShadow:"0 4px 14px rgba(158, 110, 60,0.3)" }}>
+            <p style={{ color:"#6B6B6B", marginBottom:20 }}>Tell us what you need and we'll find suppliers who do it.</p>
+            <button onClick={onCreateNew} style={{ display:"inline-flex", alignItems:"center", gap:7, padding:"10px 24px", background:"#372C27", color:"#FFFFFF", border:"none", borderRadius:10, fontSize:13, fontWeight:600, cursor:"pointer", boxShadow:"0 4px 14px rgba(158, 110, 60,0.3)" }}>
               <Plus size={16} /> New request
             </button>
           </div>
@@ -488,6 +517,7 @@ const ApplicationsList = ({
             search={{ placeholder: "Search requests", text: (a) => [a.name, a.purposePreview, a.primaryCategory, a.appId, a.scope].join(" ") }}
             exportName="My product and service requests"
             rowActionsLabel="More"
+            rowActionsWidth={84}
             rowActions={(app) => (
               <button
                 className="al-kebab"
@@ -511,7 +541,7 @@ const ApplicationsList = ({
           const app = quickActions.app
           const rect = quickActions.rect
           const menuWidth = 232
-          const menuHeight = 208
+          const menuHeight = 296
           let left = rect.right - menuWidth
           left = Math.min(Math.max(left, 12), window.innerWidth - menuWidth - 12)
           const openUpward = rect.bottom + menuHeight > window.innerHeight - 12
@@ -579,7 +609,7 @@ const ApplicationsList = ({
                     openApplication(app)
                   }}
                 >
-                  <Eye size={14} /> View application
+                  <Eye size={14} /> View request
                 </button>
 
                 <button
@@ -599,8 +629,20 @@ const ApplicationsList = ({
                   }}
                 >
                   <Send size={14} />{" "}
-                  {alreadySubmitted ? "Already submitted" : submittingId === app.id ? "Submitting…" : "Submit application"}
+                  {alreadySubmitted ? "Already submitted" : submittingId === app.id ? "Submitting…" : "Submit request"}
                 </button>
+
+                <button className="al-menu-item" role="menuitem" disabled={busyId === app.id}
+                  onClick={() => { closeQuickActions(); handleDuplicate(app) }}>
+                  <Copy size={14} /> Duplicate as a new draft
+                </button>
+
+                {(alreadySubmitted || app.status === "closed") && (
+                  <button className="al-menu-item" role="menuitem" disabled={busyId === app.id}
+                    onClick={() => { closeQuickActions(); setClosed(app, app.status !== "closed") }}>
+                    {app.status === "closed" ? <><RotateCcw size={14} /> Reopen request</> : <><Lock size={14} /> Close request</>}
+                  </button>
+                )}
 
                 <div style={{ borderTop: "1px solid #F2F0E6", margin: "4px 0" }} />
 
@@ -612,7 +654,7 @@ const ApplicationsList = ({
                     setShowDeleteConfirm(app.id)
                   }}
                 >
-                  <Trash2 size={14} /> Delete application
+                  <Trash2 size={14} /> Delete request
                 </button>
               </div>
             </Portal>
@@ -623,15 +665,15 @@ const ApplicationsList = ({
       {showDeleteConfirm && (
         <div style={{ position:"fixed", inset:0, backgroundColor:"rgba(0,0,0,0.45)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:9999, padding:20, backdropFilter:"blur(4px)" }}
           onClick={() => setShowDeleteConfirm(null)}>
-          <div style={{ background:"linear-gradient(135deg,rgba(246, 245, 242,0.99),rgba(245,240,225,0.99))", borderRadius:16, padding:28, maxWidth:360, width:"100%", boxShadow:"0 28px 56px rgba(0,0,0,0.18)", border:"1px solid rgba(188, 174, 156,0.3)" }}
+          <div style={{ background:"#FFFFFF", borderRadius:16, padding:28, maxWidth:360, width:"100%", boxShadow:"0 28px 56px rgba(0,0,0,0.18)", border:"1px solid rgba(188, 174, 156,0.3)" }}
             onClick={(e) => e.stopPropagation()}>
             <div style={{ width:52, height:52, margin:"0 auto 16px", background:"#fee2e2", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center" }}>
               <Trash2 size={26} color="#dc2626" />
             </div>
             <h3 style={{ textAlign:"center", fontSize:18, fontWeight:700, color:"#372C27", marginBottom:8 }}>Delete this request?</h3>
-            <p style={{ textAlign:"center", color:"#6b7280", marginBottom:20, lineHeight:1.6 }}>This action cannot be undone.</p>
+            <p style={{ textAlign:"center", color:"#6B6B6B", marginBottom:20, lineHeight:1.6 }}>This action cannot be undone.</p>
             <div style={{ display:"flex", gap:10 }}>
-              <button onClick={() => setShowDeleteConfirm(null)} style={{ flex:1, padding:10, background:"#f3f4f6", color:"#372C27", border:"none", borderRadius:9, fontSize:14, fontWeight:600, cursor:"pointer" }}>Cancel</button>
+              <button onClick={() => setShowDeleteConfirm(null)} style={{ flex:1, padding:10, background:"#F1F1F1", color:"#372C27", border:"none", borderRadius:9, fontSize:14, fontWeight:600, cursor:"pointer" }}>Cancel</button>
               <button onClick={() => handleDelete(showDeleteConfirm)} disabled={deleting} style={{ flex:1, padding:10, background:"#dc2626", color:"#fff", border:"none", borderRadius:9, fontSize:14, fontWeight:600, cursor:"pointer", opacity: deleting ? 0.7 : 1 }}>
                 {deleting ? "Deleting…" : "Delete"}
               </button>

@@ -103,7 +103,7 @@
 .form-group select:focus {
     outline: none;
     border-color: var(--primary-brown);
-    box-shadow: 0 0 0 2px rgba(166, 124, 82, 0.2);
+    box-shadow: 0 0 0 2px rgba(158, 110, 60, 0.2);
 }
 
 .form-hint {

@@ -344,14 +344,14 @@ export function SupplierInsights() {
 
     const brownPalette = {
       primary: "#6d4c41",
-      secondary: "#8d6e63",
+      secondary: "#754A2D",
       tertiary: "#a1887f",
       light: "#bcaaa4",
-      lighter: "#d7ccc8",
-      lightest: "#efebe9",
-      accent1: "#5d4037",
+      lighter: "#E4E4E4",
+      lightest: "#F1F1F1",
+      accent1: "#372C27",
       accent2: "#4e342e",
-      accent3: "#3e2723",
+      accent3: "#1C1C1C",
     }
 
     const createChart = (ref, config) => {
@@ -1097,7 +1097,7 @@ export function SupplierInsights() {
                 border: 'none',
                 fontSize: '28px',
                 cursor: 'pointer',
-                color: '#8D6E63',
+                color: '#754A2D',
                 zIndex: 10,
               }}
             >

@@ -35,7 +35,7 @@ const T = {
   ink: "#2d201c", body: "#3b2b26", muted: "#6b5b55", faint: "#8a7a74",
   line: "#ded8d4", lineSoft: "#e9e3df", lineStrong: "#b0a29b",
   bg: "#ffffff", panel: "#faf8f7", raised: "#f2eeec",
-  accent: "#4a352f", accentSoft: "#6b4f47", accentTint: "#f4efec",
+  accent: "#372C27", accentSoft: "#6b4f47", accentTint: "#f4efec",
   header: "#33231e",
   green: "#166534", greenBg: "#f0fdf4",
   amber: "#92400e", amberBg: "#fffbeb",
@@ -194,7 +194,7 @@ const CHART_VERSION = 4;
 const DEFAULT_CHART = {
   v: CHART_VERSION,
   actualType: "bar", budgetType: "line", varianceType: "scatter",
-  actualColor: "#1e40af", budgetColor: "#4a352f", axisMode: "both",
+  actualColor: "#1e40af", budgetColor: "#372C27", axisMode: "both",
 };
 
 const mkKpi = (o) => ({
@@ -934,7 +934,7 @@ const OperationalReportGenerator = ({ structure, fy, period, onClose, userId, us
     /* Split table — native-frequency with running totals */
     const splitTable = (kpi) => {
       if (!kpi.splitRows || !kpi.splitRows.length) return "";
-      let html = `<h4 style="color:#4a352f; font-size:10pt; margin:10px 0 4px;">${kpi.name} — ${kpi.splitTitle}</h4>`;
+      let html = `<h4 style="color:#372C27; font-size:10pt; margin:10px 0 4px;">${kpi.name} — ${kpi.splitTitle}</h4>`;
       html += `<table style="width:100%; border-collapse:collapse; font-size:9pt; margin:4px 0 10px;">
         <thead><tr style="background:#e9e3df; color:#2d201c;">
           <th style="padding:4px 8px; border:1px solid #ddd; text-align:left;">Period</th>
@@ -979,12 +979,12 @@ const OperationalReportGenerator = ({ structure, fy, period, onClose, userId, us
 
     let categoriesHtml = "";
     data.categories.forEach(cat => {
-      categoriesHtml += `<h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">${cat.name}</h2>`;
+      categoriesHtml += `<h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">${cat.name}</h2>`;
       
       cat.subCategories.forEach(sub => {
         if (sub.kpis.length) {
           categoriesHtml += `
-            <h3 style="color:#4a352f; font-size:12pt; margin:12px 0 6px;">${sub.name}</h3>
+            <h3 style="color:#372C27; font-size:12pt; margin:12px 0 6px;">${sub.name}</h3>
             ${kpiRows(sub.kpis)}
             ${includeBreakdown ? breakdownRows(sub.kpis) : ""}
           `;
@@ -995,7 +995,7 @@ const OperationalReportGenerator = ({ structure, fy, period, onClose, userId, us
     let analysisHtml = "";
     if (includeAnalysis) {
       analysisHtml = `
-        <h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Analysis & Observations</h2>
+        <h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Analysis & Observations</h2>
         <div style="font-size:10pt; line-height:1.6;">`;
       
       data.categories.forEach(cat => {
@@ -1048,7 +1048,7 @@ const OperationalReportGenerator = ({ structure, fy, period, onClose, userId, us
           </tr>`;
       });
       actionsHtml = `
-        <h2 style="color:#4a352f; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Actions</h2>
+        <h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Actions</h2>
         <p style="font-size:10pt; color:#6b5b55;">${data.actions.length} actions related to Operational Performance</p>
         <table style="width:100%; border-collapse:collapse; font-size:9pt; margin:8px 0;">
           <thead><tr style="background:#33231e; color:#fff;">
@@ -1389,7 +1389,7 @@ const CHART_TYPES = [
   { value: "bar", label: "Column Chart" }, { value: "line", label: "Line Chart" },
   { value: "area", label: "Area Chart" }, { value: "scatter", label: "Scatter Chart" },
 ];
-const SWATCHES = ["#1e40af", "#4a352f", "#166534", "#991b1b", "#92400e", "#6d28d9", "#0e7490", "#be185d"];
+const SWATCHES = ["#1e40af", "#372C27", "#166534", "#991b1b", "#92400e", "#6d28d9", "#0e7490", "#be185d"];
 
 /* Pick the correct x-axis / chart base type for the given series types */
 const baseChartType = (types) => {
@@ -2535,7 +2535,7 @@ const AddDataWizard = ({ structure, fy, activeCategoryId, prefs, onSavePrefs, on
           <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
             <span style={{
               fontSize: "11px", color: T.muted, background: T.amberBg,
-              border: "1px solid #fde68a", padding: "3px 8px", borderRadius: "6px", fontWeight: 600,
+              border: "1px solid #F5D7A8", padding: "3px 8px", borderRadius: "6px", fontWeight: 600,
             }}>
               Test / Demo Env
             </span>

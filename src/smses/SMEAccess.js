@@ -101,11 +101,11 @@ export function SMEAccessGate({ children }) {
   const fallbackRoute = fallbackId ? getSmeRouteForSection(fallbackId) : null
 
   return (
-    <div role="alert" style={{ maxWidth: 640, margin: "3rem auto", padding: "2rem", textAlign: "center", background: "#faf7f2", border: "1px solid #e6d7c3", borderRadius: 12, color: "#4a352f" }}>
+    <div role="alert" style={{ maxWidth: 640, margin: "3rem auto", padding: "2rem", textAlign: "center", background: "#F6F5F2", border: "1px solid #E4E4E4", borderRadius: 12, color: "#372C27" }}>
       <h2>Section access is restricted</h2>
       <p>Your company owner has not granted access to this section.</p>
       {fallbackRoute && (
-        <button type="button" onClick={() => navigate(fallbackRoute)} style={{ padding: "0.7rem 1.1rem", border: 0, borderRadius: 6, background: "#a67c52", color: "white", cursor: "pointer" }}>
+        <button type="button" onClick={() => navigate(fallbackRoute)} style={{ padding: "0.7rem 1.1rem", border: 0, borderRadius: 6, background: "#9E6E3C", color: "white", cursor: "pointer" }}>
           Go to an available section
         </button>
       )}

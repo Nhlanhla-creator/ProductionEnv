@@ -175,7 +175,7 @@ useEffect(() => {
           width: "100%",
           padding: 10,
           borderRadius: 6,
-          backgroundColor: "#4a352f",
+          backgroundColor: "#372C27",
           color: "white",
           fontWeight: 600,
         }}

@@ -34,11 +34,11 @@ const MeetingHeader = styled.div`
   align-items: center;
   margin-bottom: 25px;
   padding-bottom: 20px;
-  border-bottom: 2px solid #8D6E63;
+  border-bottom: 2px solid #754A2D;
 `;
 
 const MeetingTitle = styled.h2`
-  color: #3E2723;
+  color: #1C1C1C;
   font-size: 1.8rem;
   margin: 0;
 `;
@@ -48,7 +48,7 @@ const CloseButton = styled.button`
   border: none;
   font-size: 1.5rem;
   cursor: pointer;
-  color: #8D6E63;
+  color: #754A2D;
   padding: 5px;
 `;
 
@@ -65,12 +65,12 @@ const InfoRow = styled.div`
 const InfoLabel = styled.div`
   width: 150px;
   font-weight: 600;
-  color: #3E2723;
+  color: #1C1C1C;
 `;
 
 const InfoValue = styled.div`
   flex: 1;
-  color: #3E2723;
+  color: #1C1C1C;
 `;
 
 const SlotsContainer = styled.div`
@@ -83,18 +83,18 @@ const SlotsContainer = styled.div`
 const TimeSlot = styled.div`
   padding: 15px;
   border-radius: 10px;
-  border: 1px solid #D7CCC8;
+  border: 1px solid #E4E4E4;
   cursor: ${props => props.status === 'available' ? 'pointer' : 'default'};
   background-color: ${props =>
     props.status === 'scheduled' ? 'rgba(76, 175, 80, 0.1)' :
       props.status === 'pending' ? 'rgba(255, 152, 0, 0.1)' :
         props.status === 'cancelled' ? 'rgba(244, 67, 54, 0.1)' :
           'white'};
-  ${props => props.selected && 'border: 2px solid #5D4037'};
+  ${props => props.selected && 'border: 2px solid #372C27'};
 
   &:hover {
     background-color: ${props =>
-    props.status === 'available' ? '#EFEBE9' :
+    props.status === 'available' ? '#F1F1F1' :
       props.status === 'scheduled' ? 'rgba(76, 175, 80, 0.1)' :
         props.status === 'pending' ? 'rgba(255, 152, 0, 0.1)' :
           props.status === 'cancelled' ? 'rgba(244, 67, 54, 0.1)' :
@@ -105,11 +105,11 @@ const TimeSlot = styled.div`
 const SlotDate = styled.div`
   font-weight: 600;
   margin-bottom: 5px;
-  color: #3E2723;
+  color: #1C1C1C;
 `;
 
 const SlotTime = styled.div`
-  color: #8D6E63;
+  color: #754A2D;
   font-size: 0.9rem;
 `;
 
@@ -120,21 +120,21 @@ const SlotStatus = styled.div`
     props.status === 'scheduled' ? '#4CAF50' :
       props.status === 'pending' ? '#FF9800' :
         props.status === 'cancelled' ? '#F44336' :
-          '#8D6E63'};
+          '#754A2D'};
   font-weight: 600;
 `;
 
 const DeclineForm = styled.div`
   margin-top: 25px;
   padding: 20px;
-  background: #EFEBE9;
+  background: #F1F1F1;
   border-radius: 10px;
 `;
 
 const FormTitle = styled.h3`
   margin-top: 0;
   margin-bottom: 15px;
-  color: #3E2723;
+  color: #1C1C1C;
 `;
 
 const TextArea = styled.textarea`
@@ -142,7 +142,7 @@ const TextArea = styled.textarea`
   min-height: 100px;
   padding: 10px;
   border-radius: 8px;
-  border: 1px solid #D7CCC8;
+  border: 1px solid #E4E4E4;
   margin-bottom: 15px;
   resize: vertical;
 `;
@@ -173,50 +173,50 @@ const Button = styled.button`
 `;
 
 const AcceptButton = styled(Button)`
-  background: #5D4037;
+  background: #372C27;
   color: white;
 
   &:hover:not(:disabled) {
-    background: #8D6E63;
+    background: #754A2D;
   }
 
   &.disabled {
-    background: #D7CCC8;
+    background: #E4E4E4;
   }
 `;
 
 const DeclineButton = styled(Button)`
   background: white;
-  color: #5D4037;
-  border: 1px solid #5D4037;
+  color: #372C27;
+  border: 1px solid #372C27;
 
   &:hover:not(:disabled) {
-    background: #EFEBE9;
+    background: #F1F1F1;
   }
 `;
 
 const SubmitButton = styled(Button)`
-  background: #5D4037;
+  background: #372C27;
   color: white;
 
   &:hover:not(:disabled) {
-    background: #8D6E63;
+    background: #754A2D;
   }
 `;
 
 const CancelButton = styled(Button)`
   background: white;
-  color: #5D4037;
-  border: 1px solid #5D4037;
+  color: #372C27;
+  border: 1px solid #372C27;
 
   &:hover:not(:disabled) {
-    background: #EFEBE9;
+    background: #F1F1F1;
   }
 `;
 
 const ResponseMessage = styled.div`
   padding: 20px;
-  background: #EFEBE9;
+  background: #F1F1F1;
   border-radius: 10px;
   margin-top: 25px;
   text-align: center;
@@ -232,7 +232,7 @@ const MeetingLinkAnchor = styled.a`
   display: inline-block;
   padding: 8px 14px;
   border-radius: 8px;
-  background: #5D4037;
+  background: #372C27;
   color: #ffffff;
   font-weight: 600;
   font-size: 0.9rem;
@@ -240,7 +240,7 @@ const MeetingLinkAnchor = styled.a`
   word-break: break-all;
 
   &:hover {
-    background: #8D6E63;
+    background: #754A2D;
   }
 `;
 

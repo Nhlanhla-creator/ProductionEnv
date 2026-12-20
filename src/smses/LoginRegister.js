@@ -2305,7 +2305,7 @@ const handleAdvisorCriteriaCancel = () => {
             flex: 1;
           }
           .role-dropdown-placeholder {
-            color: #9ca3af;
+            color: #6B6B6B;
           }
           .role-dropdown-chip {
             display: inline-flex;
@@ -2321,7 +2321,7 @@ const handleAdvisorCriteriaCancel = () => {
           .role-dropdown-chevron {
             flex-shrink: 0;
             transition: transform 0.15s ease;
-            color: #6b7280;
+            color: #6B6B6B;
           }
           .role-dropdown-chevron.open {
             transform: rotate(180deg);
@@ -2352,7 +2352,7 @@ const handleAdvisorCriteriaCancel = () => {
             font-size: 14px;
           }
           .role-dropdown-option-row:hover {
-            background: #f3f4f6;
+            background: #F1F1F1;
           }
           .role-dropdown-option.selected .role-dropdown-option-row {
             background: #eef2ff;
@@ -2377,7 +2377,7 @@ const handleAdvisorCriteriaCancel = () => {
           }
           .role-dropdown-option-subtext {
             font-size: 11px;
-            color: #9ca3af;
+            color: #6B6B6B;
             line-height: 1.3;
           }
           .role-info-toggle {
@@ -2385,7 +2385,7 @@ const handleAdvisorCriteriaCancel = () => {
             background: none;
             border: none;
             cursor: pointer;
-            color: #9ca3af;
+            color: #6B6B6B;
             padding: 2px;
             transition: transform 0.15s ease;
           }
@@ -2399,7 +2399,7 @@ const handleAdvisorCriteriaCancel = () => {
           .role-detail-label {
             font-size: 11px;
             font-weight: 600;
-            color: #6b7280;
+            color: #6B6B6B;
             margin: 6px 0 2px;
             text-transform: uppercase;
             letter-spacing: 0.02em;
@@ -2455,7 +2455,7 @@ const handleAdvisorCriteriaCancel = () => {
 
         <style>{`
           .primary-role-selection { margin-top: 10px; }
-          .primary-role-selection label { font-size: 12px; font-weight: 600; color: #6b7280; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.02em; }
+          .primary-role-selection label { font-size: 12px; font-weight: 600; color: #6B6B6B; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.02em; }
           .primary-role-options { display: flex; flex-wrap: wrap; gap: 8px; }
           .primary-role-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid #d1d5db; background: #fff; font-size: 13px; cursor: pointer; transition: all 0.15s ease; }
           .primary-role-chip:hover { border-color: #a5b4fc; background: #f8fafc; }
@@ -2503,7 +2503,7 @@ const handleAdvisorCriteriaCancel = () => {
         <style>{`
           .objective-summary { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: #f8fafc; flex-wrap: wrap; }
           .objective-summary-text { font-size: 13px; color: #374151; }
-          .objective-summary-placeholder { color: #9ca3af; }
+          .objective-summary-placeholder { color: #6B6B6B; }
           .objective-summary-edit { flex-shrink: 0; font-size: 12px; padding: 6px 12px; border-radius: 8px; border: 1px solid #6366f1; background: #fff; color: #4f46e5; cursor: pointer; font-weight: 600; }
         `}</style>
       </div>

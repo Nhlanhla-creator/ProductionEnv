@@ -104,7 +104,7 @@ const FunderDetailsModal = ({ funder, isOpen, onClose }) => {
                         <div style={tabContentStyle}>
                             {funds.length === 0 ? (
                                 <div style={cardStyle}>
-                                    <p style={{ color:"#8D6E63", fontSize:"0.85rem" }}>No fund details available.</p>
+                                    <p style={{ color:"#754A2D", fontSize:"0.85rem" }}>No fund details available.</p>
                                 </div>
                             ) : funds.map((fund, i) => (
                                 <div key={i} style={{ ...cardStyle, marginBottom:"16px" }}>
@@ -198,7 +198,7 @@ const FunderDetailsModal = ({ funder, isOpen, onClose }) => {
 
 const InfoItem = ({ label, value }) => (
     <div style={{ display:"flex", justifyContent:"space-between", gap:"16px", padding:"6px 0", borderBottom:"1px solid #f0e6dd" }}>
-        <strong style={{ fontSize:"0.8rem", color:"#8D6E63", minWidth:"160px", flexShrink:0 }}>{label}</strong>
+        <strong style={{ fontSize:"0.8rem", color:"#754A2D", minWidth:"160px", flexShrink:0 }}>{label}</strong>
         <span style={{ fontSize:"0.8rem", color:"#5D2A0A", textAlign:"right" }}>{value || "Not specified"}</span>
     </div>
 )

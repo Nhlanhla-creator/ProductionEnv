@@ -144,16 +144,16 @@ export default function RoleSelection() {
           .onboarding-subtitle { color: #8a7b6f; margin: 0 0 24px; font-size: 0.9rem; }
           .onboarding-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
           .onboarding-card { position: relative; text-align: left; border: 1.5px solid #e5ddd4; border-radius: 14px; padding: 16px; background: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
-          .onboarding-card:hover { border-color: #c8b6a6; }
-          .onboarding-card.selected { border-color: #4a352f; background: #fdf8f4; }
+          .onboarding-card:hover { border-color: #BCAE9C; }
+          .onboarding-card.selected { border-color: #372C27; background: #fdf8f4; }
           .onboarding-card-compact { display: flex; align-items: center; text-align: left; gap: 8px; padding: 14px 16px; }
-          .onboarding-check { position: absolute; top: 10px; right: 10px; color: #4a352f; }
-          .onboarding-card-icon { color: #4a352f; margin-bottom: 8px; }
+          .onboarding-check { position: absolute; top: 10px; right: 10px; color: #372C27; }
+          .onboarding-card-icon { color: #372C27; margin-bottom: 8px; }
           .onboarding-card-title { font-weight: 600; font-size: 0.92rem; color: #2b2320; margin-bottom: 4px; }
           .onboarding-card-desc { font-size: 0.8rem; color: #8a7b6f; }
           .onboarding-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; }
           .onboarding-link { background: none; border: none; color: #8a7b6f; cursor: pointer; font-size: 0.85rem; text-decoration: underline; }
-          .onboarding-primary-btn { background: #4a352f; color: #fff; border: none; border-radius: 10px; padding: 10px 22px; font-size: 0.9rem; cursor: pointer; }
+          .onboarding-primary-btn { background: #372C27; color: #fff; border: none; border-radius: 10px; padding: 10px 22px; font-size: 0.9rem; cursor: pointer; }
           .onboarding-primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
         `}</style>
       </div>

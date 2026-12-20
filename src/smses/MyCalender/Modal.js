@@ -76,7 +76,7 @@ const CloseButton = styled.button`
 
   border-radius: 50%;
 
-  color: #5d4037;
+  color: #372C27;
 
   background: rgba(
     255,

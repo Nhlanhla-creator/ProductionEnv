@@ -860,7 +860,7 @@ const UseOfFunds = ({ data, updateData }) => {
               className="form-input"
               placeholder="R 0"
               required
-              style={{ color: data.amountRequested ? "black" : "#9CA3AF" }}
+              style={{ color: data.amountRequested ? "black" : "#6B6B6B" }}
             />
           </FormField>
 
@@ -873,7 +873,7 @@ const UseOfFunds = ({ data, updateData }) => {
               className="form-input"
               placeholder="R 0"
               required
-              style={{ color: data.personalEquity ? "black" : "#9CA3AF" }}
+              style={{ color: data.personalEquity ? "black" : "#6B6B6B" }}
             />
           </FormField>
 
@@ -1198,7 +1198,7 @@ const UseOfFunds = ({ data, updateData }) => {
                         border: "1px solid #D1D5DB",
                         borderRadius: "4px",
                         fontSize: "14px",
-                        color: item.amount ? "black" : "#9CA3AF",
+                        color: item.amount ? "black" : "#6B6B6B",
                       }}
                       placeholder="R 0"
                     />

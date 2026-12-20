@@ -960,7 +960,7 @@ const OperationsOverview = ({ data, updateData, economicSectors, isNGO: isNGOPro
             </FormField>
 
             {/* Recommendation panel next door */}
-            <div style={{ padding: '12px', backgroundColor: '#fef9e7', border: '1px solid #fde68a', borderRadius: '6px' }}>
+            <div style={{ padding: '12px', backgroundColor: '#fef9e7', border: '1px solid #F5D7A8', borderRadius: '6px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
                 <Award size={14} color="#92400e" />
                 <h5 style={{ fontSize: '11px', fontWeight: '700', color: '#92400e', margin: 0, textTransform: 'uppercase', letterSpacing: '0.04em' }}>

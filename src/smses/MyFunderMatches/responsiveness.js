@@ -143,7 +143,7 @@ export function responsivenessSortValue(metric) {
    ──────────────────────────────────────────────────────────────────────── */
 export const ResponsivenessBadge = ({ metric, showRate = true, size = "sm" }) => {
   if (!metric || !metric.meetsThreshold) {
-    return <span className="text-[#a89482] text-xs">Not enough data</span>
+    return <span className="text-[#6B6B6B] text-xs">Not enough data</span>
   }
 
   const { median } = metric
@@ -151,7 +151,7 @@ export const ResponsivenessBadge = ({ metric, showRate = true, size = "sm" }) =>
     median <= 3
       ? { bg: "#E8F5E8", fg: "#388E3C" }
       : median <= 10
-        ? { bg: "#FFF3E0", fg: "#F57C00" }
+        ? { bg: "#FFF1DC", fg: "#F57C00" }
         : { bg: "#FFEBEE", fg: "#D32F2F" }
 
   const rate = formatAnsweredRate(metric)
@@ -167,7 +167,7 @@ export const ResponsivenessBadge = ({ metric, showRate = true, size = "sm" }) =>
         <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: tone.fg }} />
         {formatResponsiveness(metric)}
       </span>
-      {showRate && rate && <span className="text-[10px] text-[#a89482]">{rate}</span>}
+      {showRate && rate && <span className="text-[10px] text-[#6B6B6B]">{rate}</span>}
     </span>
   )
 }

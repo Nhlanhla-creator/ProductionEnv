@@ -30,13 +30,13 @@
   --up-brown-50: #f8f5f2;
   --up-brown-100: #f3e5dc;
   --up-brown-200: #e8d8cf;
-  --up-brown-300: #d7ccc8;
+  --up-brown-300: #E4E4E4;
   --up-brown-400: #bcaaa4;
   --up-brown-500: #a1887f;
-  --up-brown-600: #8d6e63;
+  --up-brown-600: #754A2D;
   --up-brown-700: #795548;
   --up-brown-800: #6d4c41;
-  --up-brown-900: #5d4037;
+  --up-brown-900: #372C27;
   --up-brown-950: #4e342e;
 
   
@@ -179,7 +179,7 @@
 
 /* Active state - brown/dark theme */
 .section-button.active {
-  background: linear-gradient(135deg, #7d5a50 0%, #5a4139 100%);
+  background: linear-gradient(135deg, #754A2D 0%, #5a4139 100%);
   color: white;
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(125, 90, 80, 0.4);
@@ -189,11 +189,11 @@
 .section-button.completed {
   background: linear-gradient(135deg, #f3e5dc 0%, #e8d8cf 100%);
   color: #5a4139;
-  border: 1px solid #d7ccc8;
+  border: 1px solid #E4E4E4;
 }
 
 .section-button.completed:hover {
-  background: linear-gradient(135deg, #e8d8cf 0%, #d7ccc8 100%);
+  background: linear-gradient(135deg, #e8d8cf 0%, #E4E4E4 100%);
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
@@ -202,11 +202,11 @@
 .section-button.pending {
   background: linear-gradient(135deg, #bcaaa4 0%, #a1887f 100%);
   color: white;
-  border: 1px solid #8d6e63;
+  border: 1px solid #754A2D;
 }
 
 .section-button.pending:hover {
-  background: linear-gradient(135deg, #a1887f 0%, #8d6e63 100%);
+  background: linear-gradient(135deg, #a1887f 0%, #754A2D 100%);
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
@@ -216,7 +216,7 @@
   position: absolute;
   top: 8px;
   right: 8px;
-  background: #10b981;
+  background: #2E7D5B;
   border-radius: 50%;
   padding: 2px;
   color: white;
@@ -815,7 +815,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 0.5rem 0.625rem;
-  border: 1px solid #d7ccc8;
+  border: 1px solid #E4E4E4;
   border-radius: 0.4rem;
   background-color: #ffffff;
   cursor: pointer;
@@ -824,7 +824,7 @@
 }
 
 .multi-select-header:hover {
-  border-color: #8d6e63;
+  border-color: #754A2D;
 }
 
 .placeholder {
@@ -841,7 +841,7 @@
 
 .selected-item {
   background-color: #f3e5dc;
-  color: #5d4037;
+  color: #372C27;
   padding: 0.15rem 0.4rem;
   border-radius: 0.25rem;
   font-size: 0.75rem;
@@ -856,7 +856,7 @@
   left: 0;
   right: 0;
   background-color: #ffffff;
-  border: 1px solid #d7ccc8;
+  border: 1px solid #E4E4E4;
   border-radius: 0.4rem;
   margin-top: 0.25rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
@@ -897,7 +897,7 @@
 }
 
 .multi-select-button {
-  background-color: #8d6e63;
+  background-color: #754A2D;
   color: #ffffff;
   border: none;
   border-radius: 0.4rem;
@@ -1011,7 +1011,7 @@
 }
 
 .progress-dot.active {
-  background-color: #8d6e63;
+  background-color: #754A2D;
   transform: scale(1.3);
 }
 
@@ -1023,7 +1023,7 @@
 
 
 .congratulations-popup .popup-content {
-  background: linear-gradient(135deg, #efebe9 0%, #d7ccc8 100%);
+  background: linear-gradient(135deg, #F1F1F1 0%, #E4E4E4 100%);
 }
 
 .confetti-animation {
@@ -1051,14 +1051,14 @@
 }
 
 .congratulations-popup h2 {
-  color: #5d4037;
+  color: #372C27;
   font-size: 28px;
   margin-bottom: 15px;
 }
 
 .congratulations-popup p {
   margin-bottom: 15px;
-  color: #3e2723;
+  color: #1C1C1C;
 }
 
 .popup-buttons-group {
@@ -1099,21 +1099,21 @@
 }
 
 .btn-primary {
-  background-color: #5d4037;
+  background-color: #372C27;
   color: white;
   border: none;
 }
 
 .btn-primary:hover {
-  background-color: #3e2723;
+  background-color: #1C1C1C;
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .btn-secondary {
   background-color: transparent;
-  color: #5d4037;
-  border: 1px solid #5d4037;
+  color: #372C27;
+  border: 1px solid #372C27;
 }
 
 .btn-secondary:hover {
@@ -1154,7 +1154,7 @@
 .FormField .tooltip-trigger {
   display: inline-flex;
   margin-left: 4px;
-  color: #6b7280;
+  color: #6B6B6B;
   cursor: help;
 }
 

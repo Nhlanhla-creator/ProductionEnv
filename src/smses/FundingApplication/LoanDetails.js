@@ -308,7 +308,7 @@ function SummaryTable({ fields = [], documents = [], data, context = data }) {
 export function LoanDetailsSummary({ data, amountRequested }) {
   const signatory = data.principals?.find((person) => person.id === data.signatoryId)
   return (
-    <details style={{ ...fieldsetStyle, background: "#faf7f2" }}>
+    <details style={{ ...fieldsetStyle, background: "#F6F5F2" }}>
       <summary style={{ cursor: "pointer", fontWeight: 700 }}>Loan Application</summary>
       <h3>Loan and project details</h3>
       <SummaryTable fields={loanFields} data={data} />

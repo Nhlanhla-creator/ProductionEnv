@@ -8,7 +8,7 @@ const C = {
   border: '#ded8d4',
   paper: '#fff',
   soft: '#faf8f7',
-  accent: '#4a352f'
+  accent: '#372C27'
 };
 const button = {
   border: `1px solid ${C.border}`,

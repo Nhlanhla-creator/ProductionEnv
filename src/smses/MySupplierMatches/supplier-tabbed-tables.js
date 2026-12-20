@@ -123,7 +123,7 @@ const HeaderInfoTooltip = ({ text }) => {
       onMouseLeave={() => setRect(null)}
       className="inline-flex"
     >
-      <Info size={12} style={{ color: "#d9c7b8" }} className="opacity-80 hover:opacity-100" />
+      <Info size={12} style={{ color: "#BCAE9C" }} className="opacity-80 hover:opacity-100" />
       {rect && (
         <PopupPortal>
           <div
@@ -1260,7 +1260,7 @@ const SuccessfulSupplierDealsTable = ({ deals = [], loading, onCountChange, onNo
             </span>
             {activeFilterCount > 0 && (
               <>
-                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#fff3e0] text-[#e65100] border border-[#e65100]/30">
+                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FFF1DC] text-[#B86E00] border border-[#B86E00]/30">
                   <SlidersHorizontal size={12} /> {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""} active
                 </span>
                 <button
