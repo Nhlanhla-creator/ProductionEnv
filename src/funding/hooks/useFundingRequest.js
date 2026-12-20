@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { auth } from "../../firebaseConfig"
 import { onAuthStateChanged } from "firebase/auth"
-import { createRequest, loadRequest, saveRequest } from "../services/fundingRequestService"
+import { draftRequest, insertRequest, loadRequest, saveRequest } from "../services/fundingRequestService"
 import { loadProfileAndVault } from "../services/prefillService"
 import { STEPS, validateRequestStep } from "../models/fundingRequest"
 
@@ -43,7 +43,7 @@ export default function useFundingRequest({ requestId, isNew = false } = {}) {
       setLoading(true)
       try {
         const [loadedRequest, profileAndVault] = await Promise.all([
-          isNew || !requestId ? createRequest() : loadRequest(requestId),
+          isNew || !requestId ? draftRequest() : loadRequest(requestId),
           loadProfileAndVault(user.uid),
         ])
         if (cancelled) return
@@ -59,12 +59,21 @@ export default function useFundingRequest({ requestId, isNew = false } = {}) {
     return () => { cancelled = true }
   }, [user, requestId, isNew])
 
-  // Debounced autosave
+  // Debounced autosave. A new request is only written on its first save, as a whole; later saves are patches.
+  const requestRef = useRef(null)
+  useEffect(() => { requestRef.current = request }, [request])
   const persist = useCallback(async (patch) => {
     if (!request?.requestId) return
     setSaving(true)
     try {
-      await saveRequest(request.requestId, patch)
+      const current = requestRef.current
+      if (current?.unsaved) {
+        await insertRequest({ ...current, ...patch })
+        requestRef.current = { ...current, unsaved: false }
+        setRequest((prev) => (prev ? { ...prev, unsaved: false } : prev))
+      } else {
+        await saveRequest(request.requestId, patch)
+      }
       setDirty(false)
     } catch (err) {
       console.error("[useFundingRequest] Save failed:", err)
@@ -148,6 +157,7 @@ export default function useFundingRequest({ requestId, isNew = false } = {}) {
       updatedAt: new Date().toISOString(),
     }
     delete patch.createdAt // never overwrite
+    delete patch.unsaved
     await persist(patch)
   }, [request, persist])
 

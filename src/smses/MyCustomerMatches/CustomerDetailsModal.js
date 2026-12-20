@@ -725,7 +725,7 @@ const productsListStyle = {
 
 const productItemStyle = {
     padding: "8px",
-    background: "rgba(166, 124, 82, 0.05)",
+    background: "rgba(158, 110, 60, 0.05)",
     borderRadius: "4px",
 }
 
@@ -763,7 +763,7 @@ const ownershipItemStyle = {
     justifyContent: "space-between",
     alignItems: "center",
     padding: "12px",
-    background: "rgba(166, 124, 82, 0.05)",
+    background: "rgba(158, 110, 60, 0.05)",
     borderRadius: "6px",
     border: "1px solid #E8D5C4",
 }
@@ -786,7 +786,7 @@ const tableStyle = {
 const descriptionStyle = {
     marginTop: "16px",
     padding: "12px",
-    background: "rgba(166, 124, 82, 0.05)",
+    background: "rgba(158, 110, 60, 0.05)",
     borderRadius: "6px",
     border: "1px solid #E8D5C4",
 }

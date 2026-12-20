@@ -756,3 +756,13 @@ body.sidebar-collapsed .main-content {
   color: var(--sidebar-text);
   opacity: 0.8;
 }
+/* Keyboard focus (QA): a visible ring on every menu row reached with Tab. */
+.menuItemWrapper:focus-visible,
+.submenuItem:focus-visible,
+.subSubmenuItem:focus-visible,
+.helpSection:focus-visible,
+.logoutSection:focus-visible {
+  outline: 2px solid #9E6E3C;
+  outline-offset: 2px;
+  border-radius: 8px;
+}

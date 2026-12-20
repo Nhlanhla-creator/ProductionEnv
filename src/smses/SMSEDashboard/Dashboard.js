@@ -1,6 +1,7 @@
 import { cachedCallable } from "../../ai/aiCache";
 
-import { useState, useEffect, useRef, useMemo } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { createPortal } from "react-dom"
 import { useNavigate } from "react-router-dom"
 import { DashboardHeader } from "./dashboard-header"
 import { LegitimacyScoreCard } from "./legitimacy-score-card"
@@ -16,7 +17,7 @@ import { calculateOriginalBIG, universalGate } from "./big-score-methodology"
 import { doc, getDoc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
 import { resolveProfileContext } from "../../utils/profile-context";
-import { X, ChevronRight, Info, Smile, Star, ShieldCheck, ChevronDown, ChevronUp, FileText, TrendingUp, AlertCircle, CheckCircle, Download, Calendar, Bus, ArrowLeft } from 'lucide-react'
+import { X, ChevronRight, Star, FileText, TrendingUp, Download, Bus, ArrowLeft, LayoutDashboard, ListChecks, Gauge } from 'lucide-react'
 import "./Dashboard.css"
 
 import { onAuthStateChanged, getAuth } from "firebase/auth"
@@ -1129,6 +1130,18 @@ export function Dashboard() {
   const [pillarSignal, setPillarSignal] = useState({ key: null, n: 0 })
   const setOpenPillar = (key) => setPillarSignal((p) => ({ key, n: p.n + 1 }))
   const signalFor = (key) => (pillarSignal.key === key ? pillarSignal.n : 0)
+  // "/dashboard#reviews" (a "Go" link from the AI summary priorities) opens that pillar's explorer, on arrival or
+  // when the hash changes on this page. Open item from #59.
+  useEffect(() => {
+    const PILLAR_HASHES = ["reviews", "compliance", "legitimacy", "leadership", "operational", "fundability"]
+    const openFromHash = () => {
+      const key = (window.location.hash || "").replace(/^#/, "")
+      if (PILLAR_HASHES.includes(key)) setPillarSignal((p) => ({ key, n: p.n + 1 }))
+    }
+    openFromHash()
+    window.addEventListener("hashchange", openFromHash)
+    return () => window.removeEventListener("hashchange", openFromHash)
+  }, [])
 
 const [companyOwnerId, setCompanyOwnerId] = useState(null);
 const [isCompanyMember, setIsCompanyMember] = useState(false);
@@ -1194,30 +1207,12 @@ const [userRole, setUserRole] = useState(null);
   const user = auth.currentUser;
   const userName = user ? user.email : "User"
 
+  // Welcome tour (visual pass 2): an icon tile per step in a kit accent, short lines.
   const dashboardSteps = [
-    {
-      title: "Welcome to Your Dashboard",
-      content:
-        "This is your central hub for tracking applications, viewing matches, and monitoring your business metrics.",
-      icon: "🏠",
-    },
-    {
-      title: "Application Tracker",
-      content:
-        "Track the status of all your applications in one place. See which stage each application is in and what's next.",
-      icon: "📊",
-    },
-    {
-      title: "Business Metrics",
-      content:
-        "Monitor your BIG Score components: Compliance, Legitimacy, Leadership, Operational Strength, Capital Appeal (Financial, Environmental, Social and Governance Strength) and your overall BIG Score to understand how your business is perceived.",
-      icon: "📈",
-    },
-    {
-      title: "Customer Reviews",
-      content: "See what customers are saying about your business and track your reputation in the marketplace.",
-      icon: "📅",
-    },
+    { title: "Welcome to your dashboard", content: "Your BIG Score, your requests and what to do next, in one place.", icon: LayoutDashboard, colour: "#9E6E3C" },
+    { title: "Track your requests", content: "See where each request and application stands, and what comes next.", icon: ListChecks, colour: "#2F7A8C" },
+    { title: "Your BIG Score", content: "Five pillars: Compliance, Legitimacy, Leadership, Operational strength and Capital appeal. Open any one to see how to raise it.", icon: Gauge, colour: "#2E7D5B" },
+    { title: "Customer reviews", content: "What customers say about you, and how it builds your reputation on BIG Marketplace.", icon: Star, colour: "#5E5A8C" },
   ]
 
   const styles = {
@@ -1335,35 +1330,46 @@ useEffect(() => {
     <div className="dashboard-container bg-[#F6F5F2]">
    
 
-      {showDashboardPopup && (
-        <div className="popup-overlay">
-          <div className="welcome-popup dashboard-popup">
-            <button className="close-popup" onClick={handleCloseDashboardPopup}>
-              <X size={24} />
-            </button>
-            <div className="popup-content">
-              <div className="popup-icon">{dashboardSteps[currentDashboardStep].icon}</div>
-              <h2>{dashboardSteps[currentDashboardStep].title}</h2>
-              <p>{dashboardSteps[currentDashboardStep].content}</p>
-              <div className="popup-progress">
-                {dashboardSteps.map((_, index) => (
-                  <div key={index} className={`progress-dot ${index === currentDashboardStep ? "active" : ""}`} />
-                ))}
+      {showDashboardPopup && (() => {
+        const step = dashboardSteps[currentDashboardStep]
+        const StepIcon = step.icon
+        const last = currentDashboardStep === dashboardSteps.length - 1
+        return createPortal(
+          <div role="dialog" aria-modal="true" aria-labelledby="dash-tour-title"
+            style={{ position: "fixed", inset: 0, zIndex: 10000, background: "rgba(28,28,28,0.45)", display: "grid", placeItems: "center", padding: 16, fontFamily: "'Inter', system-ui, sans-serif" }}>
+            <div style={{ position: "relative", width: "min(440px, 100%)", background: "#FFFFFF", borderRadius: 16, overflow: "hidden", boxShadow: "0 24px 60px rgba(28,28,28,0.25)" }}>
+              <div aria-hidden="true" style={{ height: 132, background: `linear-gradient(135deg, ${step.colour}22, ${step.colour}0A)`, display: "grid", placeItems: "center" }}>
+                <span style={{ width: 72, height: 72, borderRadius: 20, background: step.colour, display: "grid", placeItems: "center", boxShadow: `0 10px 24px ${step.colour}55` }}>
+                  <StepIcon size={34} color="#FFFFFF" />
+                </span>
               </div>
-              <div className="popup-buttons">
-                <button className="btn btn-secondary" onClick={handleCloseDashboardPopup}>Close</button>
-                {currentDashboardStep < dashboardSteps.length - 1 ? (
-                  <button className="btn btn-primary" onClick={handleNextDashboardStep}>
-                    Next <ChevronRight size={16} />
+              <button type="button" onClick={handleCloseDashboardPopup} aria-label="Close the tour"
+                style={{ position: "absolute", top: 12, right: 12, width: 34, height: 34, borderRadius: 10, border: "1px solid #E4E4E4", background: "#FFFFFF", display: "grid", placeItems: "center", cursor: "pointer", color: "#372C27" }}>
+                <X size={16} />
+              </button>
+              <div style={{ padding: "20px 24px 24px", display: "grid", gap: 10, textAlign: "center" }}>
+                <span style={{ fontSize: 12, fontWeight: 600, color: "#6B6B6B" }}>Step {currentDashboardStep + 1} of {dashboardSteps.length}</span>
+                <h2 id="dash-tour-title" style={{ margin: 0, fontSize: 22, fontWeight: 700, color: "#1C1C1C" }}>{step.title}</h2>
+                <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: "#3D3D3D" }}>{step.content}</p>
+                <div aria-hidden="true" style={{ display: "flex", gap: 6, justifyContent: "center", margin: "6px 0 4px" }}>
+                  {dashboardSteps.map((d, i) => <span key={d.title} style={{ width: i === currentDashboardStep ? 22 : 8, height: 8, borderRadius: 4, background: i <= currentDashboardStep ? step.colour : "#E4E4E4", transition: "width .2s" }} />)}
+                </div>
+                <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+                  <button type="button" onClick={handleCloseDashboardPopup}
+                    style={{ padding: "10px 18px", borderRadius: 8, border: "1px solid #E4E4E4", background: "#FFFFFF", color: "#1C1C1C", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+                    {last ? "Close" : "Skip"}
                   </button>
-                ) : (
-                  <button className="btn btn-primary" onClick={handleCloseDashboardPopup}>Get Started</button>
-                )}
+                  <button type="button" onClick={last ? handleCloseDashboardPopup : handleNextDashboardStep}
+                    style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 18px", borderRadius: 8, border: "none", background: "#372C27", color: "#FFFFFF", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+                    {last ? "Get started" : <>Next <ChevronRight size={16} /></>}
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )
+      })()}
 
       <div className="content">
         <main className="dashboard-main">
@@ -1495,7 +1501,7 @@ useEffect(() => {
                   a pillar opens that card's full breakdown (overview, criteria, evidence and what to do). */}
               <div aria-hidden="true" style={{ height: 0, overflow: "hidden" }}>
                 <div data-pillar="big">
-                  <BigScoreCard openSignal={signalFor("big")}
+                  <BigScoreCard openSignal={signalFor("big")} holdPrompts={showDashboardPopup}
                     styles={styles}
                     profileData={profileData}
                     complianceScore={complianceScore}

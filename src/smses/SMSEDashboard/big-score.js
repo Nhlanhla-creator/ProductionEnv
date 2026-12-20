@@ -72,6 +72,7 @@ export function BigScoreCard({
   gateCap = null, // methodology v3.0 universal gate (registration, tax, director IDs): caps the BIG Score
   methodStatus = null,
   openSignal = 0,
+  holdPrompts = false, // true while the dashboard welcome tour is open, so the two never stack
 }) {
   const [showModal, setShowModal] = useState(false)
   // The BIG Score page opens this card's breakdown directly when its pillar is chosen.
@@ -330,13 +331,13 @@ export function BigScoreCard({
   useEffect(() => {
     const hasDismissedCatalystPopup = sessionStorage.getItem('catalystPopupDismissed')
 
-    if (bigScore !== null && bigScore < IMPROVE_PROMPT_BELOW && !hasDismissedCatalystPopup) {
+    if (!holdPrompts && bigScore !== null && bigScore < IMPROVE_PROMPT_BELOW && !hasDismissedCatalystPopup) {
       const timer = setTimeout(() => {
         setShowCatalystPopup(true)
       }, 1000)
       return () => clearTimeout(timer)
     }
-  }, [bigScore])
+  }, [bigScore, holdPrompts])
 
   // Generate smart recommendations based on scores
   const getRecommendations = () => {

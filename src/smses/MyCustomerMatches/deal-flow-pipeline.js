@@ -90,16 +90,16 @@ const PipelineSkeleton = () => (
     {[...Array(8)].map((_, i) => (
       <div key={i} className="flex items-center flex-shrink-0">
         <div
-          className="bg-gradient-to-br from-[#f5f0e1]/60 to-[#e6d7c3]/30 rounded-xl flex-shrink-0 animate-pulse"
+          className="bg-gradient-to-br from-[#F2F0E6]/60 to-[#E4E4E4]/30 rounded-xl flex-shrink-0 animate-pulse"
           style={{ width: `${CARD_WIDTH}px`, height: "98px" }}
         >
           <div className="p-2.5 flex flex-col h-full justify-between">
-            <div className="h-2.5 w-20 rounded-full bg-[#c8b6a6]/40" />
-            <div className="h-5 w-10 rounded bg-[#c8b6a6]/30 mx-auto" />
-            <div className="h-1.5 w-full rounded-full bg-[#c8b6a6]/30" />
+            <div className="h-2.5 w-20 rounded-full bg-[#BCAE9C]/40" />
+            <div className="h-5 w-10 rounded bg-[#BCAE9C]/30 mx-auto" />
+            <div className="h-1.5 w-full rounded-full bg-[#BCAE9C]/30" />
           </div>
         </div>
-        {i < 7 && <div className="w-8 h-[2px] mx-1 rounded-full bg-[#e6d7c3] animate-pulse" />}
+        {i < 7 && <div className="w-8 h-[2px] mx-1 rounded-full bg-[#E4E4E4] animate-pulse" />}
       </div>
     ))}
   </div>
@@ -107,11 +107,11 @@ const PipelineSkeleton = () => (
 
 const EmptyState = () => (
   <div className="flex flex-col items-center justify-center py-16 px-4">
-    <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#f5f0e1] to-[#e6d7c3] flex items-center justify-center mb-5 shadow-inner">
-      <Briefcase size={36} className="text-[#a89482]" />
+    <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#F2F0E6] to-[#E4E4E4] flex items-center justify-center mb-5 shadow-inner">
+      <Briefcase size={36} className="text-[#6B6B6B]" />
     </div>
-    <h3 className="text-xl font-bold text-[#4a352f] mb-2">No Opportunities in Pipeline</h3>
-    <p className="text-sm text-[#7d5a50] text-center max-w-sm leading-relaxed">
+    <h3 className="text-xl font-bold text-[#372C27] mb-2">No Opportunities in Pipeline</h3>
+    <p className="text-sm text-[#754A2D] text-center max-w-sm leading-relaxed">
       Matched procurement opportunities appear here once customers publish them.
     </p>
   </div>
@@ -231,7 +231,7 @@ export function CustomerFlowPipeline({ applications, loading = false, onStageCli
     const percentage = getStagePercentage(count)
     const theme = stage.terminal
       ? { from: "#4b4844", to: "#242220" } // dark grey — Declined / Closed
-      : { from: "#4a352f", to: "#241a14" } // dark brown — every other stage
+      : { from: "#372C27", to: "#241a14" } // dark brown — every other stage
     const Icon = stage.icon
 
     return (
@@ -300,12 +300,12 @@ export function CustomerFlowPipeline({ applications, loading = false, onStageCli
                 ),
               }}
             >
-              <div className="bg-[#4a352f] text-[#faf7f2] text-xs rounded-2xl px-4 py-3.5 shadow-2xl">
+              <div className="bg-[#372C27] text-[#F6F5F2] text-xs rounded-2xl px-4 py-3.5 shadow-2xl">
                 <p className="font-semibold mb-1.5 text-sm">{stage.name}</p>
-                <p className="text-[#e6d7c3] leading-relaxed">{stage.tooltip}</p>
+                <p className="text-[#E4E4E4] leading-relaxed">{stage.tooltip}</p>
                 <div className="mt-2.5 pt-2.5 border-t border-white/10 flex items-center justify-between">
-                  <span className="text-[#c8b6a6]">{percentage}% of pipeline</span>
-                  <span className="text-[#a67c52] font-semibold">
+                  <span className="text-[#BCAE9C]">{percentage}% of pipeline</span>
+                  <span className="text-[#9E6E3C] font-semibold">
                     {count} opportunit{count === 1 ? "y" : "ies"}
                   </span>
                 </div>
@@ -319,27 +319,27 @@ export function CustomerFlowPipeline({ applications, loading = false, onStageCli
 
   return (
     <div
-      className={`w-full font-sans bg-gradient-to-br from-[#faf7f2] to-[#f5f0e1] rounded-3xl p-7 shadow-xl border border-[#e6d7c3] ${className}`}
+      className={`w-full font-sans bg-gradient-to-br from-[#F6F5F2] to-[#F2F0E6] rounded-3xl p-7 shadow-xl border border-[#E4E4E4] ${className}`}
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-7 flex-wrap gap-5">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#7d5a50] to-[#4a352f] flex items-center justify-center shadow-md">
-            <Briefcase size={20} className="text-[#faf7f2]" />
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#754A2D] to-[#372C27] flex items-center justify-center shadow-md">
+            <Briefcase size={20} className="text-[#F6F5F2]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-xl font-bold text-[#4a352f] tracking-tight">Dealflow Pipeline</h2>
-              <Sparkles size={14} className="text-[#a67c52]" />
+              <h2 className="text-xl font-bold text-[#372C27] tracking-tight">Dealflow Pipeline</h2>
+              <Sparkles size={14} className="text-[#9E6E3C]" />
             </div>
-            <p className="text-xs text-[#7d5a50] mt-0.5">
+            <p className="text-xs text-[#754A2D] mt-0.5">
               {total} opportunit{total === 1 ? "y" : "ies"}, stage by stage
             </p>
           </div>
         </div>
 
         <span
-          className="flex items-center gap-1.5 text-[11px] text-[#a89482]"
+          className="flex items-center gap-1.5 text-[11px] text-[#6B6B6B]"
           title="On a card: share of all your opportunities. On an arrow: share of that step which reaches the next, counting live stages only."
         >
           <HelpCircle size={12} /> Cards show share of all opportunities; arrows show step-to-step conversion
@@ -354,7 +354,7 @@ export function CustomerFlowPipeline({ applications, loading = false, onStageCli
         <>
           {/* Stage cards — `items-stretch` here and `h-full` on each card body
               keep a two-line name from making one card shorter than the rest. */}
-          <div className="flex items-stretch overflow-x-auto pb-3 scrollbar-thin scrollbar-thumb-[#c8b6a6] scrollbar-track-transparent gap-1">
+          <div className="flex items-stretch overflow-x-auto pb-3 scrollbar-thin scrollbar-thumb-[#BCAE9C] scrollbar-track-transparent gap-1">
             {LIVE_STAGES.map((stage, idx) => (
               <div key={stage.id} className="flex items-stretch">
                 {renderStageCard(stage)}
@@ -372,13 +372,13 @@ export function CustomerFlowPipeline({ applications, loading = false, onStageCli
                         style={{ minWidth: "34px" }}
                       >
                         <span
-                          className="text-[10px] font-bold text-[#7d5a50] mb-0.5 whitespace-nowrap"
+                          className="text-[10px] font-bold text-[#754A2D] mb-0.5 whitespace-nowrap"
                           title="Share of this stage that reaches the next"
                         >
                           {rate}%
                         </span>
                         <div className="flex items-center">
-                          <div className="w-5 h-[2px] bg-gradient-to-r from-[#7d5a50] to-[#a67c52]" />
+                          <div className="w-5 h-[2px] bg-gradient-to-r from-[#754A2D] to-[#9E6E3C]" />
                           <ArrowRight size={14} className="text-[#5a4038] -ml-1" strokeWidth={2.5} />
                         </div>
                       </div>
@@ -391,7 +391,7 @@ export function CustomerFlowPipeline({ applications, loading = false, onStageCli
             {TERMINAL_STAGES.length > 0 && (
               <div className="flex items-stretch flex-shrink-0">
                 <div className="flex flex-col items-center px-2 flex-shrink-0 self-stretch justify-center">
-                  <div className="w-px h-10 bg-[#e6d7c3]" />
+                  <div className="w-px h-10 bg-[#E4E4E4]" />
                 </div>
                 <div
                   className="flex items-stretch gap-1.5 flex-shrink-0 p-1.5 rounded-2xl"
@@ -409,19 +409,19 @@ export function CustomerFlowPipeline({ applications, loading = false, onStageCli
 
           <div className="flex items-center mt-4 flex-wrap gap-3">
             {selectedStage ? (
-              <div className="inline-flex items-center gap-2 pl-3 pr-1.5 py-1.5 rounded-full bg-[#a67c52]/10 border border-[#a67c52]/40">
-                <span className="text-xs font-semibold text-[#7d5a50]">Filtering</span>
-                <span className="text-xs font-bold text-[#4a352f]">{selectedStage}</span>
+              <div className="inline-flex items-center gap-2 pl-3 pr-1.5 py-1.5 rounded-full bg-[#9E6E3C]/10 border border-[#9E6E3C]/40">
+                <span className="text-xs font-semibold text-[#754A2D]">Filtering</span>
+                <span className="text-xs font-bold text-[#372C27]">{selectedStage}</span>
                 <button
                   onClick={() => handleStageClick(selectedStage)}
-                  className="p-1 rounded-full hover:bg-white/70 text-[#7d5a50] hover:text-[#4a352f] transition-colors"
+                  className="p-1 rounded-full hover:bg-white/70 text-[#754A2D] hover:text-[#372C27] transition-colors"
                   title="Clear filter"
                 >
                   <X size={12} />
                 </button>
               </div>
             ) : (
-              <p className="text-xs text-[#a89482] font-medium">Click a stage to filter the table below</p>
+              <p className="text-xs text-[#6B6B6B] font-medium">Click a stage to filter the table below</p>
             )}
           </div>
         </>
