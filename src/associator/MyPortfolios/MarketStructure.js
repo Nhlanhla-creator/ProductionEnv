@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Bar, Doughnut } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend } from "chart.js";
+import { auth } from "../../firebaseConfig";
 import { usePortfolio } from "../../context/PortfolioContext";
 import MarketStructureAnalysisModal from "./MarketStructureAnalysisModal";
 
@@ -278,7 +279,7 @@ const [showAnalysisModal, setShowAnalysisModal] = useState(false);
     isOpen={showAnalysisModal}
     onClose={() => setShowAnalysisModal(false)}
     marketData={prepareMarketDataForAnalysis()}
-    currentUser={currentUser} // You'll need to pass currentUser from parent or auth
+    currentUser={auth.currentUser}
   />
 )}
     </div>

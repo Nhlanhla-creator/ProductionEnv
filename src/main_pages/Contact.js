@@ -8,10 +8,7 @@ import {
   FaEnvelope,
   FaMapMarkerAlt,
   FaClock,
-  FaWhatsapp,
   FaLinkedin,
-  FaTwitter,
-  FaInstagram,
   FaBuilding,
   FaQuestionCircle,
   FaShieldAlt,
@@ -794,6 +791,7 @@ const handleSubmit = async (e) => {
                   <input 
                     type="text" 
                     name="name"
+                    aria-label="Full name"
                     placeholder="Enter your full name" 
                     style={isMobile ? {...styles.input, padding: '0.7rem 1rem', fontSize: '0.9rem'} : styles.input} 
                     value={formData.name}
@@ -808,6 +806,7 @@ const handleSubmit = async (e) => {
                   <input 
                     type="email" 
                     name="email"
+                    aria-label="Email address"
                     placeholder="you@example.com" 
                     style={isMobile ? {...styles.input, padding: '0.7rem 1rem', fontSize: '0.9rem'} : styles.input} 
                     value={formData.email}
@@ -823,6 +822,7 @@ const handleSubmit = async (e) => {
                 <input 
                   type="text" 
                   name="subject"
+                  aria-label="Subject"
                   placeholder="What is this regarding?" 
                   style={isMobile ? {...styles.input, padding: '0.7rem 1rem', fontSize: '0.9rem'} : styles.input}
                   value={formData.subject}
@@ -835,6 +835,7 @@ const handleSubmit = async (e) => {
                 <label style={isMobile ? {...styles.label, fontSize: '0.8rem'} : styles.label}>Message *</label>
                 <textarea 
                   name="message"
+                  aria-label="Message"
                   placeholder="Tell us how we can help you..." 
                   rows={isMobile ? 4 : 5} 
                   style={isMobile ? {...styles.textarea, padding: '0.7rem 1rem', fontSize: '0.9rem', minHeight: '120px'} : styles.textarea} 
@@ -900,17 +901,8 @@ const handleSubmit = async (e) => {
           <div style={styles.socialLinks}>
             <h4 style={isMobile ? {...styles.socialTitle, fontSize: '0.75rem'} : styles.socialTitle}>Follow Us</h4>
             <div style={responsiveStyles.socialIcons}>
-              <a href="#" style={isMobile ? {...styles.socialIcon, width: '36px', height: '36px'} : styles.socialIcon} className="social-icon">
-                <FaWhatsapp size={isMobile ? 18 : 22} />
-              </a>
-              <a href="#" style={isMobile ? {...styles.socialIcon, width: '36px', height: '36px'} : styles.socialIcon} className="social-icon">
+              <a href="https://www.linkedin.com/company/big-marketplace/" target="_blank" rel="noopener noreferrer" aria-label="BIG Marketplace on LinkedIn" style={isMobile ? {...styles.socialIcon, width: '36px', height: '36px'} : styles.socialIcon} className="social-icon">
                 <FaLinkedin size={isMobile ? 18 : 22} />
-              </a>
-              <a href="#" style={isMobile ? {...styles.socialIcon, width: '36px', height: '36px'} : styles.socialIcon} className="social-icon">
-                <FaTwitter size={isMobile ? 18 : 22} />
-              </a>
-              <a href="#" style={isMobile ? {...styles.socialIcon, width: '36px', height: '36px'} : styles.socialIcon} className="social-icon">
-                <FaInstagram size={isMobile ? 18 : 22} />
               </a>
             </div>
           </div>

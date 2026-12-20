@@ -1,0 +1,4 @@
+/* Public pages set their columns inline, so on a phone they stacked side by side and the page scrolled sideways (QA, 20 Dec 2026). */
+@media (max-width: 640px) {
+  .public-page [style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+}
