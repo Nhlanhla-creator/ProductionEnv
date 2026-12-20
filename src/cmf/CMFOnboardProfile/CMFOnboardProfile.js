@@ -11,7 +11,7 @@ import {
 
 // Firebase
 import { firebaseConfig, functions as firebaseFunctions } from "../../firebaseConfig"
-import { getFirestore, doc, setDoc, getDoc, getDocs, collection, query, where, deleteDoc } from "firebase/firestore"
+import { getFirestore, doc, setDoc, getDoc, getDocs, collection, query, where, deleteDoc, serverTimestamp } from "firebase/firestore"
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword as createUserAuth, sendPasswordResetEmail } from "firebase/auth"
 import { initializeApp, deleteApp, getApp } from "firebase/app"
 import { getStorage, ref, uploadBytes, getDownloadURL, getBlob } from "firebase/storage"
@@ -21,6 +21,7 @@ import { httpsCallable } from "firebase/functions"
 import Instructions from "../../smses/UniversalProfile/instructions"
 import EntityOverview from "../../smses/UniversalProfile/entity-overview"
 import OwnershipManagement from "../../smses/UniversalProfile/ownership-management"
+import { registersRef, splitOwnership } from "../../smses/UniversalProfile/privateRegisters"
 import ContactDetails from "../../smses/UniversalProfile/contact-details"
 import LegalCompliance from "../../smses/UniversalProfile/legal-compliance"
 import ProductsServices from "../../smses/UniversalProfile/products-services"
@@ -2295,6 +2296,9 @@ export default function CMFOnboardProfile() {
         }, { merge: true })
       }
 
+      // ID numbers and home addresses never go into the profile. They are saved privately once the account is linked (step 7).
+      const registerPeople = profileType === "Business" ? splitOwnership(activeConfig.payload.ownershipManagement) : null
+      if (registerPeople) activeConfig.payload.ownershipManagement = registerPeople.profile
       await setDoc(doc(db, activeConfig.collectionName, newEntityId), activeConfig.payload, { merge: true })
 
       // 5. Create or update user profile matching role parameters
@@ -2356,7 +2360,19 @@ export default function CMFOnboardProfile() {
         })
       }
 
-      // 7. Delete draft if exists
+      let registersSaved = true
+      // 7. The private register details. The rules let the onboarding CMF add them once, not read them back.
+      if (registerPeople && Object.keys(registerPeople.people).length) {
+        try {
+          await setDoc(registersRef(newEntityId), { people: registerPeople.people, updatedAt: serverTimestamp(), updatedBy: currentUser.uid })
+        } catch (err) {
+          // Most likely the company already keeps its own. Theirs stands.
+          console.error("Private register details not saved:", err?.code || err?.message)
+          registersSaved = false
+        }
+      }
+
+      // 8. Delete draft if exists
       if (draftIdParam) {
         await deleteDoc(doc(db, "cmfOnboardingDrafts", draftIdParam))
       }
@@ -2370,6 +2386,7 @@ export default function CMFOnboardProfile() {
         email: partnerEmail,
         loginLink: `${window.location.origin}/LoginRegister?mode=login`,
         passwordEmailSent,
+        registersSaved,
         isExistingUser: isExistingAuthUser,
         actionType
       })
@@ -2797,6 +2814,9 @@ export default function CMFOnboardProfile() {
                 >
                   {resendingLink ? "Sending…" : "Send the email again"}
                 </button>
+              )}
+              {onboardResult.registersSaved === false && (
+                <p className="text-[#C2352B] font-semibold">The ID numbers and addresses of shareholders and directors were not saved. The company can add them in its own profile.</p>
               )}
               <p>
                 Sign-in page:{" "}

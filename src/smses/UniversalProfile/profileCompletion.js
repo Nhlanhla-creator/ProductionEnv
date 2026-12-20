@@ -1,4 +1,5 @@
 import { TERMS_PUBLISHED } from "./legal"
+import { onRecord } from "./privateRegisters"
 /* ════════════════════════════════════════════════════════════════════════════
    Profile completion (Universal Profile upgrade, 14 Dec 2026)
 
@@ -47,7 +48,7 @@ const CHECKS = {
     ["Executive team", (d) => named(d.executives).length > 0],
     ["Directors' ID numbers (for the register)", (d) => {
       const list = named(d.directors)
-      return list.length ? list.every((x) => filled(x.idNumber)) : null
+      return list.length ? list.every((x) => onRecord(x, "idNumber")) : null
     }],
     ["Business leadership questions", (d, a, ngo) => (ngo ? null : filled(d.businessLeadership))],
   ],
