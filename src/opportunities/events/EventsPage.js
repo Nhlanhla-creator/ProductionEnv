@@ -12,6 +12,8 @@ import {
   GOALS, EVENT_TYPES, TYPE_COLOUR, BUDGETS, TRAVEL, FORMATS, DEFAULT_PREFS, isUpcoming, isPast, regClosed, costText, whereText,
   shortDate, eventDates, relevance, weeklyNote, next30, myStatus,
 } from "./eventsLogic";
+import SmartTable from "../../components/smartTable/SmartTable";
+import LayoutToggle, { useLayout } from "../../components/smartTable/LayoutToggle";
 import { VisStyle, PageHero, CardArt, Scene, sceneFor, Ring, DateTile, EmptyArt, tint, KIND_COLOUR } from "../visuals";
 
 const fg = (t) => ({ good: STATUS.good, info: "#1F5F6E", muted: INK.muted, warn: "#8A5300", bad: STATUS.bad }[t] || INK.body);
@@ -29,6 +31,22 @@ const H2 = ({ children, aside }) => (
 
 const relRing = (r, size = 52) => <Ring value={r.pct} total={100} size={size} centre={`${r.pct}%`} colour={r.tone === "good" ? STATUS.good : r.tone === "info" ? "#2F7A8C" : INK.muted} label={`${r.word}, ${r.pct}% relevance`} />;
 const thumb = (o) => <div aria-hidden="true" style={{ flex: "0 0 104px", height: 66, borderRadius: 10, background: tint(TYPE_COLOUR[o.event_type] || KIND_COLOUR[sceneFor(o)], 0.13), padding: "6px 6px 0", boxSizing: "border-box" }}><Scene kind={sceneFor(o)} accent={TYPE_COLOUR[o.event_type]} /></div>;
+
+/* Table view of events: date, place, cost and relevance in one row each. */
+const EVENT_COLUMNS = [
+  { key: "event", label: "Event", width: 320, pinned: true, wrap: true, sortValue: ({ o }) => o.title, exportValue: ({ o }) => o.title,
+    render: ({ o }) => <span style={{ display: "grid", gap: 2 }}><strong style={{ color: INK.ink, fontWeight: 600 }}>{o.title}</strong><span style={{ fontSize: 12, color: INK.muted }}>{o.issuer_name}{o.sample ? ", sample" : ""}</span></span> },
+  { key: "date", label: "Date", width: 150, sortValue: ({ o }) => new Date(o.event_start || 0).getTime() || null, exportValue: ({ o }) => shortDate(o.event_start),
+    render: ({ o }) => <strong style={{ color: INK.ink, fontWeight: 600 }}>{shortDate(o.event_start)}</strong> },
+  { key: "type", label: "Type", width: 150, filter: "options", sortValue: ({ o }) => o.event_type || "Event",
+    render: ({ o }) => <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: TYPE_COLOUR[o.event_type] || INK.muted }} />{o.event_type || "Event"}</span> },
+  { key: "where", label: "Where", width: 200, wrap: true, sortValue: ({ o }) => whereText(o), render: ({ o }) => whereText(o) },
+  { key: "cost", label: "Cost", width: 120, filter: "options", sortValue: ({ o }) => costText(o),
+    render: ({ o }) => <strong style={{ color: o.cost_type === "paid" ? INK.ink : STATUS.good }}>{costText(o)}</strong> },
+  { key: "relevance", label: "Relevance", width: 170, sortValue: ({ r }) => r.pct, exportValue: ({ r }) => `${r.pct}% ${r.word}`, hint: "How well the event fits your goals, services, location and budget.",
+    render: ({ r }) => <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><Ring value={r.pct} total={100} size={30} centre=" " colour={r.tone === "good" ? STATUS.good : r.tone === "info" ? "#2F7A8C" : INK.muted} label={`${r.word}, ${r.pct}% relevance`} /><span style={{ display: "grid" }}><strong style={{ fontSize: 14, color: INK.ink }}>{r.pct}%</strong><span style={{ fontSize: 12, color: fg(r.tone), fontWeight: 600 }}>{r.word}</span></span></span> },
+  { key: "province", label: "Province", width: 140, defaultVisible: false, filter: "options", sortValue: ({ o }) => o.province || "Online", render: ({ o }) => o.province || "Online" },
+];
 
 function EventCard({ a, rec, onOpen, onSave }) {
   const { o, r } = a;
@@ -162,6 +180,7 @@ function ForYou({ ranked, upcoming, prefs, company, thin, rec, setRec, open, ope
 }
 
 function Explore({ list, open }) {
+  const [layout, setLayout] = useLayout("events");
   const [q, setQ] = useState(""); const [type, setType] = useState(""); const [goal, setGoal] = useState(""); const [fmt, setFmt] = useState(""); const [prov, setProv] = useState(""); const [cost, setCost] = useState("");
   const rows = list.filter(({ o }) =>
     (!q || `${o.title} ${o.issuer_name} ${(o.industries || []).join(" ")}`.toLowerCase().includes(q.toLowerCase())) &&
@@ -180,6 +199,12 @@ function Explore({ list, open }) {
         {sel("Province", prov, setProv, [["", "All"], ...PROVINCES.map((p) => [p, p])])}
         {sel("Cost", cost, setCost, [["", "Any"], ["free", "Free"], ["paid", "Paid"]])}
       </div>
+      {layout !== "table" && <div style={{ display: "flex", justifyContent: "flex-end" }}><LayoutToggle value={layout} onChange={setLayout} label="Show events as" /></div>}
+      {layout === "table" && rows.length > 0 ? (
+        <SmartTable id="opportunities.events" columns={EVENT_COLUMNS} rows={rows.map((a) => ({ ...a, id: a.o.id }))} search={false} toolbarExtra={<LayoutToggle value={layout} onChange={setLayout} label="Show events as" />} exportName="Upcoming events"
+          defaultSort={[{ key: "date", dir: "asc" }]} rowActionsLabel="" rowActionsWidth={110}
+          rowActions={({ o }) => <button type="button" onClick={() => open(o.id)} style={ui.primary} aria-label={`Open ${o.title}`}>Open</button>} />
+      ) : (
       <div style={{ ...ui.card, display: "grid" }}>
         {rows.length === 0 && <p style={{ margin: 0, padding: 18 }}>Nothing matches those filters. Clear one or two to see more.</p>}
         {rows.map(({ o, r }) => (
@@ -194,6 +219,7 @@ function Explore({ list, open }) {
           </div>
         ))}
       </div>
+      )}
     </section>
   );
 }
