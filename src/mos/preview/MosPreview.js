@@ -112,7 +112,7 @@ function SaveChip() {
   const { state, at } = useSaveStatus();
   const word = SAVE_WORDS[state];
   const bad = state === "error" || state === "unavailable";
-  const chip = { fontSize: 11, borderRadius: 999, padding: "2px 9px", fontFamily: "inherit", fontWeight: bad ? 700 : 400, color: bad ? T.ink : "#D7CCC8", background: bad ? "#FFCCBC" : "transparent", border: "none" };
+  const chip = { fontSize: 11, borderRadius: 999, padding: "2px 9px", fontFamily: "inherit", fontWeight: bad ? 700 : 400, color: bad ? T.ink : "rgba(255,255,255,0.85)", background: bad ? "#FFCCBC" : "transparent", border: "none" };
   return (
     <span role="status" aria-live="polite" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
       {word && <span style={chip} title={state === "unavailable" ? "We couldn't reach your saved work, so changes last for this visit only. Reload the page to try again." : undefined}>{word}{state === "saved" ? ` ${at.toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" })}` : ""}</span>}
