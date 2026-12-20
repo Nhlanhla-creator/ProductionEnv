@@ -34,6 +34,9 @@ const TABLE_CSS = `
 .bst tbody tr.bst-sel td { background: #F7F1EA; }
 .bst .bst-pin { position: sticky; z-index: 1; }
 .bst th.bst-pin { z-index: 3; }
+/* Row actions stay in view at the right edge while the columns scroll. */
+.bst .bst-act { position: sticky; right: 0; z-index: 1; box-shadow: -1px 0 0 ${INK.line}, -6px 0 8px -6px rgba(28,28,28,0.18); }
+.bst th.bst-act { z-index: 3; }
 .bst .bst-pin-edge { box-shadow: 1px 0 0 ${INK.line}, 6px 0 8px -6px rgba(28,28,28,0.18); }
 .bst-hbtn { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 6px; width: 100%; padding: 10px 14px; cursor: pointer; }
 .bst-hbtn:focus-visible { outline: 2px solid ${INK.ink}; outline-offset: -2px; }
@@ -91,7 +94,7 @@ function toCsv(rows, cols) {
 
 export default function SmartTable({
   id, title, caption, columns, rows, rowKey = "id", defaultSort = [], pageSize = 10,
-  search, rowActions, rowActionsLabel = "Actions", bulkActions = [], onRowClick, empty, exportName, toolbarExtra, loading,
+  search, rowActions, rowActionsLabel = "Actions", rowActionsWidth = 120, bulkActions = [], onRowClick, empty, exportName, toolbarExtra, loading,
 }) {
   const prefs = useTablePrefs(id, columns, { defaultSort, pageSize })
   const { layout, setLayout } = prefs
@@ -272,7 +275,7 @@ export default function SmartTable({
           <colgroup>
             {hasBulk && <col style={{ width: SEL_W }} />}
             {ordered.map((c) => <col key={c.key} style={{ width: width(c) }} />)}
-            {rowActions && <col style={{ width: 120 }} />}
+            {rowActions && <col style={{ width: rowActionsWidth }} />}
           </colgroup>
           <thead>
             <tr>
@@ -311,7 +314,7 @@ export default function SmartTable({
                   </th>
                 )
               })}
-              {rowActions && <th scope="col" style={{ padding: "10px 14px", textAlign: "right" }}>{rowActionsLabel}</th>}
+              {rowActions && <th scope="col" className="bst-act" style={{ padding: "10px 14px", textAlign: "right" }}>{rowActionsLabel}</th>}
             </tr>
           </thead>
           <tbody>
@@ -338,7 +341,7 @@ export default function SmartTable({
                       </td>
                     )
                   })}
-                  {rowActions && <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{rowActions(r)}</td>}
+                  {rowActions && <td className="bst-act" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{rowActions(r)}</td>}
                 </tr>
               )
             })}

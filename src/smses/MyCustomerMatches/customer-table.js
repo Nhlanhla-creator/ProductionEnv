@@ -1,13 +1,12 @@
 "use client"
 
-import { useState, useEffect, useMemo, useCallback, useRef } from "react"
+import { useState, useEffect, useMemo, useCallback } from "react"
 import { createPortal } from "react-dom"
 import {
   X,
   Eye,
   EyeOff,
   HelpCircle,
-  Info,
   FileText,
   Send,
   Calendar,
@@ -19,25 +18,10 @@ import {
   StickyNote,
   Share2,
   Layers,
-  ChevronDown,
-  SlidersHorizontal,
-  GripVertical,
-  RotateCcw,
-  Settings,
-  Trash2,
-  Plus,
   LayoutGrid,
-  CheckCircle,
-  Search,
-  ArrowUp,
-  ArrowDown,
-  ArrowUpDown,
   ArrowRight,
-  Pin,
-  PinOff,
   Bookmark,
   MoreVertical,
-  Briefcase,
 } from "lucide-react"
 import {
   collection,
@@ -58,6 +42,7 @@ import { DayPicker } from "react-day-picker"
 // the package and fails to resolve at build time.
 import "react-day-picker/dist/style.css"
 import CustomerDetailsModal from "./CustomerDetailsModal"
+import SmartTable from "../../components/smartTable/SmartTable"
 
 /* ════════════════════════════════════════════════════════════════════════════
    This file no longer imports ./matchTableKit.
@@ -126,9 +111,9 @@ const LEGACY_STATUS_ALIASES = {
 export const normalizeCustomerStatus = (s) => LEGACY_STATUS_ALIASES[s] || s || "New Match"
 
 const STATUS_TYPES = {
-  "New Match": { color: "#F5F0E1", textColor: "#7D5A50" },
-  Viewed: { color: "#EFEBE9", textColor: "#5D4037" },
-  Shortlisted: { color: "#FFF3E0", textColor: "#F57C00" },
+  "New Match": { color: "#F2F0E6", textColor: "#754A2D" },
+  Viewed: { color: "#F1F1F1", textColor: "#372C27" },
+  Shortlisted: { color: "#FFF1DC", textColor: "#F57C00" },
   Contacted: { color: "#E8EAF6", textColor: "#3949AB" },
   "Application Started": { color: "#E1F5FE", textColor: "#0277BD" },
   Applied: { color: "#E3F2FD", textColor: "#1565C0" },
@@ -165,7 +150,6 @@ const getRowActions = (status) => {
   }
 }
 
-const OPPORTUNITY_TYPES = ["RFQ", "RFP", "Tender", "Purchase Order", "Framework Agreement", "Direct Award", "Other"]
 
 /* ─── Shared helpers (previously imported from the kit) ──────────────────── */
 const PopupPortal = ({ children }) => {
@@ -173,42 +157,11 @@ const PopupPortal = ({ children }) => {
   return createPortal(children, document.body)
 }
 
-/* ─── Column header info tooltip ──────────────────────────────────────────
-   Portaled to <body> because the header cell is sticky and would otherwise
-   clip the bubble. */
-const HeaderInfoTooltip = ({ text }) => {
-  const [rect, setRect] = useState(null)
-  if (!text) return null
-  return (
-    <span
-      onMouseEnter={(e) => setRect(e.currentTarget.getBoundingClientRect())}
-      onMouseLeave={() => setRect(null)}
-      className="inline-flex"
-    >
-      <Info size={12} style={{ color: "#d9c7b8" }} className="opacity-80 hover:opacity-100" />
-      {rect && (
-        <PopupPortal>
-          <div
-            className="fixed z-[1200] bg-[#4a352f] text-[#faf7f2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal"
-            style={{
-              top: rect.bottom + 8,
-              left: Math.min(Math.max(rect.left - 90, 12), window.innerWidth - 232),
-              width: "220px",
-            }}
-          >
-            {text}
-          </div>
-        </PopupPortal>
-      )}
-    </span>
-  )
-}
-
 const TruncatedText = ({ text, maxLength = 30 }) => {
   const [isExpanded, setIsExpanded] = useState(false)
 
   if (!text || text === "-" || text === "Not specified" || text === "Various") {
-    return <span style={{ color: "#a89482", fontSize: "0.75rem" }}>{text || "-"}</span>
+    return <span style={{ color: "#6B6B6B", fontSize: "0.75rem" }}>{text || "-"}</span>
   }
 
   const value = text.toString()
@@ -223,7 +176,7 @@ const TruncatedText = ({ text, maxLength = 30 }) => {
           style={{
             background: "none",
             border: "none",
-            color: "#a67c52",
+            color: "#9E6E3C",
             cursor: "pointer",
             fontSize: "0.7rem",
             marginLeft: "4px",
@@ -358,54 +311,9 @@ const COLUMN_DEFS = {
   },
 }
 
-const DEFAULT_COLUMN_ORDER = Object.keys(COLUMN_DEFS)
-const DEFAULT_COLUMN_VISIBILITY = Object.fromEntries(
-  DEFAULT_COLUMN_ORDER.map((k) => [k, COLUMN_DEFS[k].visible !== false]),
-)
-const DEFAULT_COLUMN_WIDTHS = Object.fromEntries(DEFAULT_COLUMN_ORDER.map((k) => [k, COLUMN_DEFS[k].width]))
-const DEFAULT_PINNED = Object.fromEntries(DEFAULT_COLUMN_ORDER.map((k) => [k, null]))
-const DEFAULT_DENSITY = "comfortable"
-
-/* Customer and Action can't be hidden or reordered, so they aren't in
-   COLUMN_DEFS — but they resize like everything else, and their widths live
-   under these reserved keys inside the same columnWidths map. */
-const CUSTOMER_KEY = "__customer__"
-const ACTION_KEY = "__action__"
-const FIXED_WIDTHS = { [CUSTOMER_KEY]: 230, [ACTION_KEY]: 208 }
-const MIN_COLUMN_WIDTH = 84
-
 const CUSTOMER_TOOLTIP = "The buying organisation behind this opportunity. Click the eye to open its full profile."
-const ACTION_TOOLTIP = "The one thing to do next on this opportunity — shortlist it, send a proposal, or open what you've already sent. Bookmark it to come back to, or open quick actions for more."
 
-const EMPTY_FILTERS = {
-  name: "",
-  matchRange: [0, 100],
-  productService: "",
-  opportunityType: [],
-  estimatedValue: "",
-  closingFrom: "",
-  closingTo: "",
-  status: [],
-  customerSector: [],
-  deliveryLocation: "",
-  contractDuration: "",
-  paymentTerms: "",
-  minimumRequirements: "",
-  bbbeeRequirement: [],
-  complianceRequirements: "",
-  contactPerson: "",
-  deliveryTurnaround: "",
-  customerType: [],
-  documents: [],
-  nextStage: [],
-}
-
-/* ─── Saved views + filter persistence ──────────────────────────────────── */
-const BUILTIN_VIEW_ID = "__default__"
-// v3: the two fixed columns now store their widths in this map too, so a v2
-// view would leave them undefined.
-const VIEWS_STORAGE_KEY = "customer-matches-views-v3"
-const FILTERS_STORAGE_KEY = "customer-matches-filters-v1"
+/* ─── Saved matches (bookmarks) ─────────────────────────────────────────── */
 const SAVED_STORAGE_KEY = "customer-matches-saved-v1"
 
 /* Saved matches were previously component state only, so the bookmark
@@ -428,107 +336,6 @@ const persistSavedMatches = (saved) => {
     // Non-fatal.
   }
 }
-
-const sanitizeColumnOrder = (order) => {
-  if (!Array.isArray(order)) return [...DEFAULT_COLUMN_ORDER]
-  const known = new Set(DEFAULT_COLUMN_ORDER)
-  const deduped = order.filter((key) => known.has(key))
-  const missing = DEFAULT_COLUMN_ORDER.filter((key) => !deduped.includes(key))
-  return [...deduped, ...missing]
-}
-
-const createDefaultViewLayout = () => ({
-  columnVisibility: { ...DEFAULT_COLUMN_VISIBILITY },
-  columnOrder: [...DEFAULT_COLUMN_ORDER],
-  columnWidths: { ...DEFAULT_COLUMN_WIDTHS, ...FIXED_WIDTHS },
-  pinned: { ...DEFAULT_PINNED },
-  density: DEFAULT_DENSITY,
-})
-
-const createBuiltinDefaultView = () => ({
-  id: BUILTIN_VIEW_ID,
-  name: "Default",
-  description: "",
-  builtin: true,
-  ...createDefaultViewLayout(),
-})
-
-const sanitizeView = (view, fallbackId) => ({
-  id: view?.id || fallbackId,
-  name: (view?.name || "Untitled view").toString(),
-  description: (view?.description || "").toString(),
-  builtin: !!view?.builtin,
-  columnVisibility: { ...DEFAULT_COLUMN_VISIBILITY, ...(view?.columnVisibility || {}) },
-  columnOrder: sanitizeColumnOrder(view?.columnOrder),
-  columnWidths: { ...DEFAULT_COLUMN_WIDTHS, ...FIXED_WIDTHS, ...(view?.columnWidths || {}) },
-  pinned: { ...DEFAULT_PINNED, ...(view?.pinned || {}) },
-  density: view?.density || DEFAULT_DENSITY,
-})
-
-const loadViewsState = () => {
-  const freshDefault = () => ({
-    activeViewId: BUILTIN_VIEW_ID,
-    views: { [BUILTIN_VIEW_ID]: createBuiltinDefaultView() },
-  })
-  if (typeof window === "undefined") return freshDefault()
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(VIEWS_STORAGE_KEY) || "null")
-    const rawViews = saved?.views && typeof saved.views === "object" ? saved.views : {}
-    const views = {}
-    Object.entries(rawViews).forEach(([id, v]) => {
-      views[id] = sanitizeView(v, id)
-    })
-    views[BUILTIN_VIEW_ID] = views[BUILTIN_VIEW_ID]
-      ? { ...views[BUILTIN_VIEW_ID], id: BUILTIN_VIEW_ID, name: "Default", builtin: true }
-      : createBuiltinDefaultView()
-    const activeViewId = saved?.activeViewId && views[saved.activeViewId] ? saved.activeViewId : BUILTIN_VIEW_ID
-    return { activeViewId, views }
-  } catch {
-    return freshDefault()
-  }
-}
-
-const persistViewsState = (state) => {
-  if (typeof window === "undefined") return
-  try {
-    window.localStorage.setItem(VIEWS_STORAGE_KEY, JSON.stringify(state))
-  } catch {
-    // Storage can fail (private browsing, quota) — the table still works this session.
-  }
-}
-
-const loadFilterState = () => {
-  if (typeof window === "undefined") return { filters: { ...EMPTY_FILTERS }, sort: null }
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(FILTERS_STORAGE_KEY) || "null")
-    return {
-      filters: { ...EMPTY_FILTERS, ...(saved?.filters || {}) },
-      sort: saved?.sort?.key ? saved.sort : null,
-    }
-  } catch {
-    return { filters: { ...EMPTY_FILTERS }, sort: null }
-  }
-}
-
-const persistFilterState = (filters, sort) => {
-  if (typeof window === "undefined") return
-  try {
-    window.localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify({ filters, sort }))
-  } catch {
-    // Non-fatal.
-  }
-}
-
-const generateViewId = () => {
-  try {
-    return `view_${crypto.randomUUID()}`
-  } catch {
-    return `view_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
-  }
-}
-
-const DOCUMENT_BUCKETS = ["Has documents", "No documents"]
-const BBBEE_LEVELS = ["Level 1", "Level 2", "Level 3", "Level 4", "Level 5", "Level 6", "Level 7", "Level 8", "Non-compliant"]
 
 const NEXT_STAGE_BY_STATUS = {
   "New Match": "Viewed",
@@ -836,7 +643,6 @@ export function CustomerTable({ stageFilter, onCountChange }) {
   const [savedMatches, setSavedMatches] = useState(() => loadSavedMatches())
   const [showSavedOnly, setShowSavedOnly] = useState(false)
   const [hiddenMatches, setHiddenMatches] = useState({})
-  const [hoveredRow, setHoveredRow] = useState(null)
 
   useEffect(() => {
     persistSavedMatches(savedMatches)
@@ -848,45 +654,6 @@ export function CustomerTable({ stageFilter, onCountChange }) {
   const [activePopup, setActivePopup] = useState(null)
 
   // Filters + sort, restored from the last visit
-  const initialFilterState = useMemo(() => loadFilterState(), [])
-  const [localFilters, setLocalFilters] = useState(initialFilterState.filters)
-  const [sortConfig, setSortConfig] = useState(initialFilterState.sort)
-  const [headerFilterOpen, setHeaderFilterOpen] = useState(null)
-
-  // Views
-  const [viewsState, setViewsState] = useState(() => loadViewsState())
-  const initialActiveView = viewsState.views[viewsState.activeViewId] || viewsState.views[BUILTIN_VIEW_ID]
-  const [columnVisibility, setColumnVisibility] = useState(() => initialActiveView.columnVisibility)
-  const [columnOrder, setColumnOrder] = useState(() => initialActiveView.columnOrder)
-  const [columnWidths, setColumnWidths] = useState(() => initialActiveView.columnWidths)
-  const [pinned, setPinned] = useState(() => initialActiveView.pinned)
-  const [density, setDensity] = useState(() => initialActiveView.density)
-
-  const [showCustomizeMenu, setShowCustomizeMenu] = useState(false)
-  const [customizeMenuRect, setCustomizeMenuRect] = useState(null)
-  const [showNewViewForm, setShowNewViewForm] = useState(false)
-  const [newViewName, setNewViewName] = useState("")
-  const [newViewDescription, setNewViewDescription] = useState("")
-  const [editingViewMeta, setEditingViewMeta] = useState(null)
-  const [columnSearch, setColumnSearch] = useState("")
-
-  // Drag-to-reorder / resize
-  const [draggedColumn, setDraggedColumn] = useState(null)
-  const [dragOverColumn, setDragOverColumn] = useState(null)
-  const [dragHintRect, setDragHintRect] = useState(null)
-  const resizingRef = useRef(null)
-  const [resizingColumn, setResizingColumn] = useState(null)
-
-  // Viewport, for responsive column collapse
-  const [viewportWidth, setViewportWidth] = useState(typeof window === "undefined" ? 1440 : window.innerWidth)
-  useEffect(() => {
-    const onResize = () => setViewportWidth(window.innerWidth)
-    window.addEventListener("resize", onResize)
-    return () => window.removeEventListener("resize", onResize)
-  }, [])
-
-  const activeView = viewsState.views[viewsState.activeViewId] || viewsState.views[BUILTIN_VIEW_ID]
-
   useEffect(() => {
     setMounted(true)
     return () => setMounted(false)
@@ -1033,23 +800,6 @@ export function CustomerTable({ stageFilter, onCountChange }) {
     [universalProfiles],
   )
 
-  /* ─── View + filter persistence ─────────────────────────────────────── */
-  useEffect(() => {
-    setViewsState((prev) => {
-      const current = prev.views[prev.activeViewId]
-      if (!current) return prev
-      const updated = { ...current, columnVisibility, columnOrder, columnWidths, pinned, density }
-      const next = { ...prev, views: { ...prev.views, [prev.activeViewId]: updated } }
-      persistViewsState(next)
-      return next
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [columnVisibility, columnOrder, columnWidths, pinned, density])
-
-  useEffect(() => {
-    persistFilterState(localFilters, sortConfig)
-  }, [localFilters, sortConfig])
-
   const notify = useCallback((type, message, ms = 3000) => {
     setNotification({ type, message })
     setTimeout(() => setNotification(null), ms)
@@ -1065,254 +815,6 @@ export function CustomerTable({ stageFilter, onCountChange }) {
     },
     [savedMatches, notify],
   )
-
-  const switchToView = (viewId) => {
-    const target = viewsState.views[viewId]
-    if (!target) return
-    setViewsState((prev) => {
-      const next = { ...prev, activeViewId: viewId }
-      persistViewsState(next)
-      return next
-    })
-    setColumnVisibility(target.columnVisibility)
-    setColumnOrder(target.columnOrder)
-    setColumnWidths(target.columnWidths)
-    setPinned(target.pinned)
-    setDensity(target.density)
-  }
-
-  const createNewView = () => {
-    const trimmedName = newViewName.trim()
-    if (!trimmedName) return
-    const id = generateViewId()
-    const newView = {
-      id,
-      name: trimmedName,
-      description: newViewDescription.trim(),
-      builtin: false,
-      columnVisibility: { ...columnVisibility },
-      columnOrder: [...columnOrder],
-      columnWidths: { ...columnWidths },
-      pinned: { ...pinned },
-      density,
-    }
-    setViewsState((prev) => {
-      const next = { activeViewId: id, views: { ...prev.views, [id]: newView } }
-      persistViewsState(next)
-      return next
-    })
-    setNewViewName("")
-    setNewViewDescription("")
-    setShowNewViewForm(false)
-    notify("success", `View "${trimmedName}" created`)
-  }
-
-  const startEditingViewMeta = (view) =>
-    setEditingViewMeta({ id: view.id, name: view.name, description: view.description, builtin: !!view.builtin })
-
-  const saveViewMeta = () => {
-    if (!editingViewMeta) return
-    const trimmedName = editingViewMeta.name.trim()
-    if (!trimmedName && !editingViewMeta.builtin) return
-    setViewsState((prev) => {
-      const existing = prev.views[editingViewMeta.id]
-      if (!existing) return prev
-      const updated = {
-        ...existing,
-        name: existing.builtin ? existing.name : trimmedName,
-        description: editingViewMeta.description.trim(),
-      }
-      const next = { ...prev, views: { ...prev.views, [editingViewMeta.id]: updated } }
-      persistViewsState(next)
-      return next
-    })
-    setEditingViewMeta(null)
-  }
-
-  const removeView = (viewId) => {
-    if (viewId === BUILTIN_VIEW_ID) return
-    const wasActive = viewsState.activeViewId === viewId
-    setViewsState((prev) => {
-      const { [viewId]: _removed, ...restViews } = prev.views
-      const nextActiveId = prev.activeViewId === viewId ? BUILTIN_VIEW_ID : prev.activeViewId
-      const next = { activeViewId: nextActiveId, views: restViews }
-      persistViewsState(next)
-      return next
-    })
-    if (wasActive) {
-      const def = viewsState.views[BUILTIN_VIEW_ID]
-      setColumnVisibility(def.columnVisibility)
-      setColumnOrder(def.columnOrder)
-      setColumnWidths(def.columnWidths)
-      setPinned(def.pinned)
-      setDensity(def.density)
-    }
-    notify("success", "View deleted")
-  }
-
-  const resetActiveViewToDefault = () => {
-    const layout = createDefaultViewLayout()
-    setColumnVisibility(layout.columnVisibility)
-    setColumnOrder(layout.columnOrder)
-    setColumnWidths(layout.columnWidths)
-    setPinned(layout.pinned)
-    setDensity(layout.density)
-    notify("success", `"${activeView.name}" reset to factory defaults`)
-  }
-
-  const toggleColumn = (key) => setColumnVisibility((prev) => ({ ...prev, [key]: !prev[key] }))
-
-  const cyclePin = (key) =>
-    setPinned((prev) => ({
-      ...prev,
-      [key]: prev[key] === "left" ? "right" : prev[key] === "right" ? null : "left",
-    }))
-
-  /* ─── Drag to reorder ───────────────────────────────────────────────── */
-  const handleColumnDragStart = (e, key) => {
-    setDraggedColumn(key)
-    setDragHintRect(null)
-    try {
-      e.dataTransfer.effectAllowed = "move"
-      e.dataTransfer.setData("text/plain", key)
-    } catch {}
-  }
-  const handleColumnDragOver = (e, key) => {
-    e.preventDefault()
-    e.dataTransfer.dropEffect = "move"
-    if (key !== dragOverColumn) setDragOverColumn(key)
-  }
-  const handleColumnDrop = (e, key) => {
-    e.preventDefault()
-    if (!draggedColumn || draggedColumn === key) {
-      setDraggedColumn(null)
-      setDragOverColumn(null)
-      return
-    }
-    setColumnOrder((prev) => {
-      const next = [...prev]
-      const fromIdx = next.indexOf(draggedColumn)
-      const toIdx = next.indexOf(key)
-      if (fromIdx === -1 || toIdx === -1) return prev
-      next.splice(fromIdx, 1)
-      next.splice(toIdx, 0, draggedColumn)
-      return next
-    })
-    setDraggedColumn(null)
-    setDragOverColumn(null)
-  }
-  const handleColumnDragEnd = () => {
-    setDraggedColumn(null)
-    setDragOverColumn(null)
-  }
-
-  /* ─── Widths + resize ───────────────────────────────────────────────────
-     widthOf is declared here, above startResize, because startResize calls it —
-     a const referenced before its initializer throws at render. It covers the
-     reorderable columns *and* the two fixed ones, so every column in the table
-     can be dragged wider. */
-  const widthOf = useCallback(
-    (key) => columnWidths[key] ?? COLUMN_DEFS[key]?.width ?? FIXED_WIDTHS[key] ?? 140,
-    [columnWidths],
-  )
-
-  const startResize = (e, key) => {
-    e.preventDefault()
-    e.stopPropagation()
-    const startX = e.clientX
-    const startWidth = widthOf(key)
-    resizingRef.current = key
-    setResizingColumn(key)
-
-    const onMove = (ev) => {
-      const next = Math.max(MIN_COLUMN_WIDTH, startWidth + (ev.clientX - startX))
-      setColumnWidths((prev) => ({ ...prev, [key]: next }))
-    }
-    const onUp = () => {
-      resizingRef.current = null
-      setResizingColumn(null)
-      document.body.style.cursor = ""
-      document.body.style.userSelect = ""
-      window.removeEventListener("mousemove", onMove)
-      window.removeEventListener("mouseup", onUp)
-    }
-
-    document.body.style.cursor = "col-resize"
-    document.body.style.userSelect = "none"
-    window.addEventListener("mousemove", onMove)
-    window.addEventListener("mouseup", onUp)
-  }
-
-  // Double-click a divider to put that column back to its default width.
-  const resetColumnWidth = (key) =>
-    setColumnWidths((prev) => ({
-      ...prev,
-      [key]: COLUMN_DEFS[key]?.width ?? FIXED_WIDTHS[key] ?? 140,
-    }))
-
-  const ColumnResizer = ({ colKey }) => (
-    <div
-      className="ct-resize"
-      onMouseDown={(e) => startResize(e, colKey)}
-      onDoubleClick={(e) => {
-        e.stopPropagation()
-        resetColumnWidth(colKey)
-      }}
-      onClick={(e) => e.stopPropagation()}
-      onDragStart={(e) => {
-        e.preventDefault()
-        e.stopPropagation()
-      }}
-      title="Drag to resize · double-click to reset"
-      style={{ background: resizingColumn === colKey ? "rgba(255,255,255,0.35)" : undefined }}
-    />
-  )
-
-  /* ─── Header filter + sort ──────────────────────────────────────────── */
-  const openHeaderFilter = (type, event) => {
-    event.stopPropagation()
-    const rect = event.currentTarget.getBoundingClientRect()
-    setHeaderFilterOpen((prev) => (prev?.type === type ? null : { type, rect }))
-  }
-  const closeHeaderFilter = () => setHeaderFilterOpen(null)
-
-  const toggleSort = (key, event) => {
-    event.stopPropagation()
-    setSortConfig((prev) => {
-      if (!prev || prev.key !== key) return { key, dir: "asc" }
-      if (prev.dir === "asc") return { key, dir: "desc" }
-      return null
-    })
-  }
-
-  const FilterTrigger = ({ type, active }) => (
-    <button
-      type="button"
-      onClick={(e) => openHeaderFilter(type, e)}
-      className={`flex-shrink-0 w-5 h-5 flex items-center justify-center rounded transition-colors ${
-        active ? "text-[#e6d7c3]" : "text-[#c8b6a6] hover:text-white"
-      }`}
-      title="Filter this column"
-    >
-      <SlidersHorizontal size={11} />
-    </button>
-  )
-
-  const SortTrigger = ({ columnKey }) => {
-    const isActive = sortConfig?.key === columnKey
-    return (
-      <button
-        type="button"
-        onClick={(e) => toggleSort(columnKey, e)}
-        className={`flex-shrink-0 w-5 h-5 flex items-center justify-center rounded transition-colors ${
-          isActive ? "text-[#e6d7c3]" : "text-[#c8b6a6] hover:text-white"
-        }`}
-        title={isActive ? (sortConfig.dir === "asc" ? "Sort descending" : "Clear sort") : "Sort ascending"}
-      >
-        {isActive ? sortConfig.dir === "asc" ? <ArrowUp size={11} /> : <ArrowDown size={11} /> : <ArrowUpDown size={11} />}
-      </button>
-    )
-  }
 
   /* ─── Popups ────────────────────────────────────────────────────────── */
   const openPopup = (type, row, rect) => {
@@ -1545,242 +1047,23 @@ export function CustomerTable({ stageFilter, onCountChange }) {
     setShowCalendarModal(false)
   }
 
-  /* ─── Derived options ───────────────────────────────────────────────── */
-  const uniqueOf = useCallback(
-    (accessor) => [...new Set(applications.map(accessor).filter((v) => v && v !== "Not specified"))].sort(),
-    [applications],
+  /* ─── Rows ───────────────────────────────────────────────────────────────
+     Sorting, column filters, views and column layout now live in the BIG Smart Table (14 Dec 2026). Here the
+     rows are only narrowed by what this page controls: hidden rows, "Saved only" and the pipeline stage. */
+  const filteredApplications = useMemo(
+    () => applications.filter((a) => !hiddenMatches[a.id] && (!showSavedOnly || savedMatches[a.id]) && (!activeStageFilter || a.status === activeStageFilter)),
+    [applications, hiddenMatches, showSavedOnly, savedMatches, activeStageFilter],
   )
-  const opportunityTypeOptions = useMemo(() => {
-    const fromData = uniqueOf((a) => a.opportunityType)
-    return [...new Set([...OPPORTUNITY_TYPES, ...fromData])]
-  }, [uniqueOf])
-  const customerTypeOptions = useMemo(() => uniqueOf((a) => a.customerType), [uniqueOf])
-  const sectorOptions = useMemo(
-    () => [...new Set(applications.flatMap((a) => customerSectorsFor(a)).filter(Boolean))].sort(),
-    [applications, customerSectorsFor],
-  )
-
-  /* ─── Filtering + sorting ───────────────────────────────────────────── */
-  const filteredApplications = useMemo(() => {
-    const f = localFilters
-    const matchesAny = (selected, value) =>
-      selected.length === 0 || selected.some((v) => (value || "").toLowerCase().includes(v.toLowerCase()))
-    const includesText = (needle, value) =>
-      !needle.trim() || (value || "").toString().toLowerCase().includes(needle.toLowerCase().trim())
-
-    const rows = applications.filter((a) => {
-      if (hiddenMatches[a.id]) return false
-      if (showSavedOnly && !savedMatches[a.id]) return false
-      if (activeStageFilter && a.status !== activeStageFilter) return false
-
-      if (!includesText(f.name, `${a.customerName} ${a.opportunityTitle || ""}`)) return false
-      if (a.matchPercentage < f.matchRange[0] || a.matchPercentage > f.matchRange[1]) return false
-      if (!includesText(f.productService, a.productService)) return false
-      if (!matchesAny(f.opportunityType, a.opportunityType)) return false
-      if (!includesText(f.estimatedValue, a.estimatedValue)) return false
-      if (f.status.length > 0 && !f.status.includes(a.status)) return false
-
-      const closing = toISODateOnly(a.closingDate)
-      if (f.closingFrom && (!closing || closing < f.closingFrom)) return false
-      if (f.closingTo && (!closing || closing > f.closingTo)) return false
-
-      if (f.customerSector.length > 0) {
-        const sectors = customerSectorsFor(a)
-        if (!f.customerSector.some((s) => sectors.includes(s))) return false
-      }
-      if (!includesText(f.deliveryLocation, a.deliveryLocation)) return false
-      if (!includesText(f.contractDuration, a.contractDuration)) return false
-      if (!includesText(f.paymentTerms, a.paymentTerms)) return false
-      if (!includesText(f.minimumRequirements, a.minimumRequirements)) return false
-      if (!matchesAny(f.bbbeeRequirement, a.bbbeeRequirement)) return false
-      if (!includesText(f.complianceRequirements, a.complianceRequirements)) return false
-      if (!includesText(f.contactPerson, a.contactPerson)) return false
-      if (!includesText(f.deliveryTurnaround, a.deliveryTurnaround)) return false
-      if (!matchesAny(f.customerType, a.customerType)) return false
-      if (f.documents.length > 0) {
-        const bucket = a.documentCount > 0 ? "Has documents" : "No documents"
-        if (!f.documents.includes(bucket)) return false
-      }
-      if (f.nextStage.length > 0 && !f.nextStage.includes(NEXT_STAGE_BY_STATUS[a.status])) return false
-
-      return true
-    })
-
-    if (sortConfig?.key) {
-      const accessors = {
-        name: (r) => r.customerName,
-        match: (r) => r.matchPercentage || 0,
-        productService: (r) => r.productService,
-        opportunityType: (r) => r.opportunityType,
-        estimatedValue: (r) => r.estimatedValueMax || r.estimatedValueMin || 0,
-        closingDate: (r) => toDateSafe(r.closingDate)?.getTime() ?? 0,
-        status: (r) => r.status,
-        customerSector: (r) => customerSectorsFor(r).join(", "),
-        deliveryLocation: (r) => r.deliveryLocation,
-        contractDuration: (r) => r.contractDuration,
-        paymentTerms: (r) => r.paymentTerms,
-        bbbeeRequirement: (r) => r.bbbeeRequirement,
-        contactPerson: (r) => r.contactPerson,
-        deliveryTurnaround: (r) => r.deliveryTurnaround,
-        customerType: (r) => r.customerType,
-        documents: (r) => r.documentCount,
-        dateMatched: (r) => toDateSafe(r.createdAt)?.getTime() ?? 0,
-        lastActivity: (r) => toDateSafe(r.lastActivity)?.getTime() ?? 0,
-      }
-      const accessor = accessors[sortConfig.key]
-      if (accessor) {
-        rows.sort((a, b) => {
-          const av = accessor(a)
-          const bv = accessor(b)
-          if (typeof av === "number" && typeof bv === "number") {
-            return sortConfig.dir === "asc" ? av - bv : bv - av
-          }
-          const cmp = (av || "").toString().localeCompare((bv || "").toString())
-          return sortConfig.dir === "asc" ? cmp : -cmp
-        })
-      }
-    }
-
-    return rows
-  }, [
-    applications,
-    localFilters,
-    sortConfig,
-    hiddenMatches,
-    activeStageFilter,
-    showSavedOnly,
-    savedMatches,
-    customerSectorsFor,
-  ])
 
   useEffect(() => {
     if (onCountChange) onCountChange(filteredApplications.length)
   }, [filteredApplications, onCountChange])
 
-  const f = localFilters
-  const activeFilterCount =
-    (f.name.trim() ? 1 : 0) +
-    (f.matchRange[0] > 0 || f.matchRange[1] < 100 ? 1 : 0) +
-    (f.productService.trim() ? 1 : 0) +
-    f.opportunityType.length +
-    (f.estimatedValue.trim() ? 1 : 0) +
-    (f.closingFrom || f.closingTo ? 1 : 0) +
-    f.status.length +
-    f.customerSector.length +
-    (f.deliveryLocation.trim() ? 1 : 0) +
-    (f.contractDuration.trim() ? 1 : 0) +
-    (f.paymentTerms.trim() ? 1 : 0) +
-    (f.minimumRequirements.trim() ? 1 : 0) +
-    f.bbbeeRequirement.length +
-    (f.complianceRequirements.trim() ? 1 : 0) +
-    (f.contactPerson.trim() ? 1 : 0) +
-    (f.deliveryTurnaround.trim() ? 1 : 0) +
-    f.customerType.length +
-    f.documents.length +
-    f.nextStage.length
-
-  const clearAllFilters = () => {
-    setLocalFilters({ ...EMPTY_FILTERS })
-    setSortConfig(null)
-  }
-
-  const getFilterActive = (type) => {
-    switch (type) {
-      case "match":
-        return f.matchRange[0] > 0 || f.matchRange[1] < 100
-      case "closingDate":
-        return !!f.closingFrom || !!f.closingTo
-      default: {
-        const v = f[type]
-        if (Array.isArray(v)) return v.length > 0
-        return typeof v === "string" ? !!v.trim() : false
-      }
-    }
-  }
-
-  const toggleChip = (field, value) =>
-    setLocalFilters((p) => ({
-      ...p,
-      [field]: p[field].includes(value) ? p[field].filter((x) => x !== value) : [...p[field], value],
-    }))
-
-  /* ─── Layout: responsive collapse, pinning, offsets ─────────────────── */
-  const maxPriority = viewportWidth < 640 ? 1 : viewportWidth < 1024 ? 3 : 99
-
-  const visibleColumnKeys = useMemo(
-    () => columnOrder.filter((key) => columnVisibility[key] && COLUMN_DEFS[key].priority <= maxPriority),
-    [columnOrder, columnVisibility, maxPriority],
-  )
-
-  const collapsedByViewport = useMemo(
-    () => columnOrder.filter((key) => columnVisibility[key] && COLUMN_DEFS[key].priority > maxPriority).length,
-    [columnOrder, columnVisibility, maxPriority],
-  )
-
-  const orderedColumns = useMemo(() => {
-    const left = visibleColumnKeys.filter((k) => pinned[k] === "left")
-    const right = visibleColumnKeys.filter((k) => pinned[k] === "right")
-    const middle = visibleColumnKeys.filter((k) => !pinned[k])
-    return [...left, ...middle, ...right]
-  }, [visibleColumnKeys, pinned])
-
-  const customerWidth = widthOf(CUSTOMER_KEY)
-  const actionWidth = widthOf(ACTION_KEY)
-
-  const stickyOffsets = useMemo(() => {
-    const offsets = {}
-    // Left-pinned columns stack to the right of the frozen Customer column.
-    let leftAcc = customerWidth
-    orderedColumns.forEach((key) => {
-      if (pinned[key] === "left") {
-        offsets[key] = { side: "left", value: leftAcc }
-        leftAcc += widthOf(key)
-      }
-    })
-    // Action is not pinned, so right-pinned columns stick to the table edge.
-    let rightAcc = 0
-    ;[...orderedColumns].reverse().forEach((key) => {
-      if (pinned[key] === "right") {
-        offsets[key] = { side: "right", value: rightAcc }
-        rightAcc += widthOf(key)
-      }
-    })
-    return offsets
-  }, [orderedColumns, pinned, widthOf, customerWidth])
-
-  const totalWidth = customerWidth + actionWidth + orderedColumns.reduce((sum, key) => sum + widthOf(key), 0)
-
-  const cellPadding = density === "compact" ? "0.4rem 0.4rem" : "0.6rem 0.5rem"
-  const headerPadding = density === "compact" ? "0.5rem 0.6rem" : "0.7rem 0.6rem"
-
-  const tableCellStyle = {
-    padding: cellPadding,
-    borderBottom: "1px solid #e6d7c3",
-    borderRight: "1px solid #e6d7c3",
-    fontSize: "0.8rem",
-    verticalAlign: "top",
-    color: "#4a352f",
-    lineHeight: "1.3",
-    overflow: "hidden",
-  }
-
-  const searchedColumns = DEFAULT_COLUMN_ORDER.filter((key) =>
-    COLUMN_DEFS[key].label.toLowerCase().includes(columnSearch.toLowerCase()),
-  )
+  const tableCellStyle = { fontSize: 14, color: "#372C27", lineHeight: 1.35 }
 
   /* ─── Cells ─────────────────────────────────────────────────────────── */
-  const renderCell = (key, a, rowBg) => {
-    const offset = stickyOffsets[key]
-    const stickyStyle = offset
-      ? {
-          position: "sticky",
-          [offset.side]: `${offset.value}px`,
-          zIndex: 9,
-          backgroundColor: rowBg,
-          boxShadow: offset.side === "left" ? "2px 0 0 #e6d7c3" : "-2px 0 0 #e6d7c3",
-        }
-      : {}
-    const style = { ...tableCellStyle, ...stickyStyle }
+  const renderCell = (key, a) => {
+    const style = tableCellStyle
 
     switch (key) {
       case "match":
@@ -1799,12 +1082,12 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                   onClick={(e) => openPopupFromEvent("match", a, e)}
                   title="Why this match?"
                   aria-label="Why this match?"
-                  className="text-[#a67c52] hover:text-[#4a352f]"
+                  className="text-[#9E6E3C] hover:text-[#372C27]"
                 >
                   <HelpCircle size={13} />
                 </button>
               </div>
-              <div className="w-full h-1.5 bg-[#e6d7c3] rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-[#E4E4E4] rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all"
                   style={{
@@ -1828,11 +1111,11 @@ export function CustomerTable({ stageFilter, onCountChange }) {
         return (
           <td key={key} style={style}>
             {a.opportunityType && a.opportunityType !== "Not specified" ? (
-              <span className="inline-block px-2 py-0.5 rounded-full bg-[#f5f0e1] text-[#4a352f] text-[10px] font-medium">
+              <span className="inline-block px-2 py-0.5 rounded-full bg-[#F2F0E6] text-[#372C27] text-[10px] font-medium">
                 {a.opportunityType}
               </span>
             ) : (
-              <span className="text-[#a89482] text-xs">-</span>
+              <span className="text-[#6B6B6B] text-xs">-</span>
             )}
           </td>
         )
@@ -1856,14 +1139,14 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                 {daysLeft !== null && (
                   <div
                     className="text-[10px] mt-0.5"
-                    style={{ color: daysLeft < 0 ? "#D32F2F" : daysLeft <= 7 ? "#F57C00" : "#a89482" }}
+                    style={{ color: daysLeft < 0 ? "#D32F2F" : daysLeft <= 7 ? "#F57C00" : "#6B6B6B" }}
                   >
                     {daysLeft < 0 ? "Closed" : daysLeft === 0 ? "Closes today" : `${daysLeft} days left`}
                   </div>
                 )}
               </div>
             ) : (
-              <span className="text-[#a89482] text-xs">Not specified</span>
+              <span className="text-[#6B6B6B] text-xs">Not specified</span>
             )}
           </td>
         )
@@ -1891,18 +1174,18 @@ export function CustomerTable({ stageFilter, onCountChange }) {
             {sectors.length > 0 ? (
               <div className="flex flex-wrap gap-1">
                 {sectors.slice(0, 2).map((s) => (
-                  <span key={s} className="px-2 py-0.5 rounded-full bg-[#f5f0e1] text-[#4a352f] text-[10px]">
+                  <span key={s} className="px-2 py-0.5 rounded-full bg-[#F2F0E6] text-[#372C27] text-[10px]">
                     {s}
                   </span>
                 ))}
                 {sectors.length > 2 && (
-                  <span className="text-[10px] text-[#a67c52] font-semibold self-center" title={sectors.join(", ")}>
+                  <span className="text-[10px] text-[#9E6E3C] font-semibold self-center" title={sectors.join(", ")}>
                     +{sectors.length - 2}
                   </span>
                 )}
               </div>
             ) : (
-              <span className="text-[#a89482] text-xs">-</span>
+              <span className="text-[#6B6B6B] text-xs">-</span>
             )}
           </td>
         )
@@ -1917,24 +1200,24 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                   setSelectedApplication(a)
                   setShowDocumentModal(true)
                 }}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f5f0e1] text-[#4a352f] text-[10px] font-semibold hover:bg-[#e6d7c3]"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F2F0E6] text-[#372C27] text-[10px] font-semibold hover:bg-[#E4E4E4]"
               >
                 <FileText size={10} /> {a.documentCount}
               </button>
             ) : (
-              <span className="text-[#a89482] text-[10px]">None</span>
+              <span className="text-[#6B6B6B] text-[10px]">None</span>
             )}
           </td>
         )
 
       case "dateMatched":
-        return <td key={key} style={style}>{formatDateValue(a.createdAt) || <span className="text-[#a89482]">-</span>}</td>
+        return <td key={key} style={style}>{formatDateValue(a.createdAt) || <span className="text-[#6B6B6B]">-</span>}</td>
 
       case "lastActivity":
         // Was `new Date(x).toLocaleDateString() || "N/A"` — an invalid date
         // stringifies to "Invalid Date", which is truthy, so the fallback
         // never fired and the cell showed "Invalid Date".
-        return <td key={key} style={style}>{formatDateValue(a.lastActivity) || <span className="text-[#a89482]">-</span>}</td>
+        return <td key={key} style={style}>{formatDateValue(a.lastActivity) || <span className="text-[#6B6B6B]">-</span>}</td>
 
       case "nextStage":
         return (
@@ -1953,7 +1236,7 @@ export function CustomerTable({ stageFilter, onCountChange }) {
   }
 
   if (!mounted || loading) {
-    return <div className="p-10 text-center text-[#7d5a50] text-sm">Loading opportunities...</div>
+    return <div className="p-10 text-center text-[#754A2D] text-sm">Loading opportunities...</div>
   }
 
   if (error) {
@@ -1963,6 +1246,61 @@ export function CustomerTable({ stageFilter, onCountChange }) {
   /* ═══════════════════════════════════════════════════════════════════════
      Render
      ═══════════════════════════════════════════════════════════════════════ */
+  /* Smart Table columns. Defaults follow the Platform QA brief v2, 5.2: product or service requested, requesting
+     business where disclosed, match relevance, location, response deadline and status. The other details stay
+     available under Columns. Cell content comes from renderCell. */
+  const cellOf = (key) => (a) => renderCell(key, a)?.props?.children ?? null
+  const smartColumns = [
+    { key: "productService", label: "Product or service requested", width: 260, pinned: true, wrap: true, hint: COLUMN_DEFS.productService.tooltip, sortValue: (a) => a.productService,
+      render: (a) => (
+        <div style={{ display: "grid", gap: 2 }}>
+          <strong style={{ color: "#1C1C1C", fontWeight: 600 }}>{a.productService || a.opportunityTitle || "Request"}</strong>
+          {a.opportunityTitle && a.opportunityTitle !== a.productService && <span style={{ fontSize: 12.5, color: "#6B6B6B" }}>{a.opportunityTitle}</span>}
+        </div>
+      ) },
+    { key: "customer", label: "Requesting business", width: 210, hint: CUSTOMER_TOOLTIP, sortValue: (a) => a.customerName,
+      render: (a) => (
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+          <span>{a.customerName || "Not disclosed"}</span>
+          {a.customerName && (
+            <button type="button" onClick={() => handleViewDetails(a)} aria-label={`View ${a.customerName}`} title="View this business"
+              style={{ border: "none", background: "none", padding: 2, cursor: "pointer", color: "#754A2D", display: "inline-grid" }}><Eye size={14} /></button>
+          )}
+        </span>
+      ) },
+    { key: "match", label: "Match relevance", width: 170, hint: COLUMN_DEFS.match.tooltip, sortValue: (a) => a.matchPercentage || 0, exportValue: (a) => a.matchPercentage,
+      render: (a) => {
+        const m = Math.max(0, Math.min(100, a.matchPercentage || 0))
+        const c = m >= 75 ? "#2E7D5B" : m >= 50 ? "#2F7A8C" : "#6B6B6B"
+        return (
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <strong style={{ color: c, fontSize: 15, minWidth: 38 }}>{m}%</strong>
+            <span aria-hidden="true" style={{ width: 54, height: 6, borderRadius: 3, background: "#EEECE7", overflow: "hidden" }}><span style={{ display: "block", width: `${m}%`, height: "100%", background: c }} /></span>
+            <button type="button" onClick={(e) => openPopupFromEvent("match", a, e)} aria-label="Why this match?" title="Why this match?"
+              style={{ border: "none", background: "none", padding: 2, cursor: "pointer", color: "#754A2D", display: "inline-grid" }}><HelpCircle size={14} /></button>
+          </span>
+        )
+      } },
+    { key: "deliveryLocation", label: "Location", width: 160, filter: "options", hint: COLUMN_DEFS.deliveryLocation.tooltip, sortValue: (a) => a.deliveryLocation },
+    { key: "closingDate", label: "Respond by", width: 150, hint: COLUMN_DEFS.closingDate.tooltip, sortValue: (a) => toDateSafe(a.closingDate)?.getTime() ?? null, exportValue: (a) => formatDateValue(a.closingDate), render: cellOf("closingDate") },
+    { key: "status", label: "Status", width: 150, filter: "options", hint: COLUMN_DEFS.status.tooltip, sortValue: (a) => a.status,
+      render: (a) => { const st = getStatusStyle(a.status); return <span style={{ display: "inline-block", padding: "3px 10px", borderRadius: 999, fontSize: 12, fontWeight: 600, background: st.color, color: st.textColor, whiteSpace: "nowrap" }}>{a.status}</span> } },
+    ...["opportunityType", "estimatedValue", "customerSector", "contractDuration", "paymentTerms", "minimumRequirements", "bbbeeRequirement", "complianceRequirements", "contactPerson", "deliveryTurnaround", "customerType", "documents", "dateMatched", "lastActivity", "nextStage"]
+      .map((key) => ({
+        key, label: COLUMN_DEFS[key].label.replace(/ \/ Range$/, ""), width: COLUMN_DEFS[key].width, defaultVisible: false, hint: COLUMN_DEFS[key].tooltip, wrap: true,
+        filter: ["opportunityType", "customerType", "bbbeeRequirement"].includes(key) ? "options" : undefined,
+        sortValue: {
+          estimatedValue: (a) => a.estimatedValueMax || a.estimatedValueMin || 0,
+          customerSector: (a) => customerSectorsFor(a).join(", "),
+          documents: (a) => a.documentCount || 0,
+          dateMatched: (a) => toDateSafe(a.createdAt)?.getTime() ?? null,
+          lastActivity: (a) => toDateSafe(a.lastActivity)?.getTime() ?? null,
+          nextStage: (a) => NEXT_STAGE_BY_STATUS[a.status] || "",
+        }[key] || ((a) => a[key]),
+        render: cellOf(key),
+      })),
+  ]
+
   return (
     <div style={{ width: "100%", maxWidth: "100vw", overflowX: "hidden" }}>
       {/* Inline banner, same as the other match tables */}
@@ -1974,7 +1312,7 @@ export function CustomerTable({ stageFilter, onCountChange }) {
               : notification.type === "warning"
                 ? "bg-amber-50 text-amber-800 border-amber-200"
                 : notification.type === "info"
-                  ? "bg-[#faf7f2] text-[#4a352f] border-[#e6d7c3]"
+                  ? "bg-[#F6F5F2] text-[#372C27] border-[#E4E4E4]"
                   : "bg-red-50 text-red-800 border-red-200"
           }`}
         >
@@ -1987,867 +1325,87 @@ export function CustomerTable({ stageFilter, onCountChange }) {
         </div>
       )}
 
-      {/* Toolbar */}
-      <div className="bg-[#faf7f2] rounded-t-2xl p-4 border border-[#e6d7c3] border-b-0 shadow-sm">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg font-bold text-[#4a352f] m-0">Matched requests</h2>
-            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#4a352f] border border-[#c8b6a6]">
-              <LayoutGrid size={12} className="text-[#7d5a50] flex-shrink-0" />
-              Viewing: {activeView.name}
-              {activeView.description && <span className="font-normal text-[#a89482]"> — {activeView.description}</span>}
-            </span>
+      <SmartTable
+        id="opportunities.marketplaceRequests"
+        caption="BIG Marketplace Requests matched to your business"
+        columns={smartColumns}
+        rows={filteredApplications}
+        loading={loading}
+        defaultSort={[{ key: "match", dir: "desc" }]}
+        search={{ placeholder: "Search requests", text: (a) => [a.customerName, a.opportunityTitle, a.productService, a.deliveryLocation].join(" ") }}
+        exportName="BIG Marketplace Requests"
+        rowActionsLabel=""
+        rowActionsWidth={290}
+        rowActions={(a) => {
+          const actions = getRowActions(a.status)
+          const isSaved = !!savedMatches[a.id]
+          const isTerminal = a.status === "Declined" || a.status === "Closed"
+          const run = () => (actions.kind === "shortlist" ? handleOpenShortlist(a) : actions.kind === "proposal" ? handleOpenProposal(a) : handleViewDetails(a))
+          return (
+            <div style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+              <button type="button" onClick={run} disabled={isTerminal} title={actions.primary}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", borderRadius: 8, border: "none", fontSize: 13, fontWeight: 600, cursor: isTerminal ? "default" : "pointer", fontFamily: "inherit",
+                  background: isTerminal ? "#F1F1F1" : "#372C27", color: isTerminal ? "#6B6B6B" : "#FFFFFF" }}>
+                {!isTerminal && <ArrowRight size={13} />}{actions.primary}
+              </button>
+              <button type="button" onClick={() => toggleSaved(a)} aria-pressed={isSaved} aria-label={isSaved ? "Remove from saved" : "Save"} title={isSaved ? "Remove from saved" : "Save"}
+                style={{ width: 32, height: 32, borderRadius: 8, border: "1px solid #E4E4E4", background: "#FFFFFF", display: "grid", placeItems: "center", cursor: "pointer", color: isSaved ? "#9E6E3C" : "#6B6B6B" }}>
+                <Bookmark size={14} fill={isSaved ? "#9E6E3C" : "none"} />
+              </button>
+              <button type="button" onClick={(e) => openPopupFromEvent("quickActions", a, e)} aria-label="More actions" title="More actions"
+                style={{ width: 32, height: 32, borderRadius: 8, border: "1px solid #E4E4E4", background: "#FFFFFF", display: "grid", placeItems: "center", cursor: "pointer", color: "#372C27" }}>
+                <MoreVertical size={14} />
+              </button>
+            </div>
+          )
+        }}
+        toolbarExtra={
+          <>
             {activeStageFilter && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#a67c52]/10 text-[#4a352f] border border-[#a67c52]/40">
-                <Target size={12} className="text-[#7d5a50]" />
-                Pipeline stage: {activeStageFilter}
-                <span className="font-normal text-[#a89482]">({filteredApplications.length})</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, fontSize: 13, fontWeight: 600, background: "#F6EDE5", color: "#754A2D" }}>
+                <Target size={13} /> Stage: {activeStageFilter}
               </span>
             )}
             {(showSavedOnly || savedCount > 0) && (
-              <button
-                onClick={() => setShowSavedOnly((v) => !v)}
-                title={showSavedOnly ? "Show all opportunities" : "Show only saved opportunities"}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
-                  showSavedOnly
-                    ? "bg-[#a67c52] text-white border-[#a67c52]"
-                    : "bg-white text-[#4a352f] border-[#c8b6a6] hover:bg-[#f5f0e1]"
-                }`}
-              >
-                <Bookmark size={12} fill={showSavedOnly ? "#ffffff" : "none"} />
-                {showSavedOnly ? "Showing saved only" : "Saved"} ({savedCount})
+              <button type="button" onClick={() => setShowSavedOnly((v) => !v)} aria-pressed={showSavedOnly}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+                  border: `1px solid ${showSavedOnly ? "#9E6E3C" : "#E4E4E4"}`, background: showSavedOnly ? "#9E6E3C" : "#FFFFFF", color: showSavedOnly ? "#FFFFFF" : "#1C1C1C" }}>
+                <Bookmark size={13} fill={showSavedOnly ? "#FFFFFF" : "none"} /> Saved ({savedCount})
               </button>
             )}
-            {activeFilterCount > 0 && (
-              <>
-                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#fff3e0] text-[#e65100] border border-[#e65100]/30">
-                  <SlidersHorizontal size={12} /> {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""} active
-                </span>
-                <button
-                  onClick={clearAllFilters}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#a67c52] hover:text-[#4a352f] hover:bg-white border border-[#e6d7c3] transition-colors"
-                >
-                  Clear all filters
-                </button>
-              </>
-            )}
-            {collapsedByViewport > 0 && (
-              <span className="px-3 py-1.5 rounded-xl text-xs font-medium text-[#a89482] border border-[#e6d7c3]">
-                {collapsedByViewport} column{collapsedByViewport > 1 ? "s" : ""} hidden on this screen size
-              </span>
-            )}
+          </>
+        }
+        empty={
+          <div style={{ display: "grid", gap: 6, justifyItems: "center" }}>
+            <strong style={{ color: "#1C1C1C" }}>{applications.length === 0 ? "No matched requests yet" : showSavedOnly ? "Nothing saved yet" : activeStageFilter ? `Nothing at ${activeStageFilter}` : "Nothing here"}</strong>
+            <span style={{ color: "#6B6B6B" }}>{applications.length === 0 ? "When a business on BIG Marketplace asks for what you offer, it appears here." : showSavedOnly ? "Bookmark a request to keep it here." : "Press that stage again to clear it."}</span>
           </div>
-
-          <div className="relative">
-            <button
-              onClick={(e) => {
-                if (showCustomizeMenu) {
-                  setShowCustomizeMenu(false)
-                  setCustomizeMenuRect(null)
-                } else {
-                  setCustomizeMenuRect(e.currentTarget.getBoundingClientRect())
-                  setShowCustomizeMenu(true)
-                  setShowNewViewForm(false)
-                  setEditingViewMeta(null)
-                }
-              }}
-              className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#c8b6a6] rounded-xl text-sm text-[#4a352f] hover:bg-[#f5f0e1] transition-all shadow-sm"
-            >
-              <SlidersHorizontal size={16} /> Customize Table{" "}
-              <ChevronDown size={14} className={`transition-transform ${showCustomizeMenu ? "rotate-180" : ""}`} />
-            </button>
-
-            {showCustomizeMenu &&
-              customizeMenuRect &&
-              (() => {
-                const panelWidth = 340
-                const margin = 12
-                let left = customizeMenuRect.right - panelWidth
-                left = Math.min(Math.max(left, margin), window.innerWidth - panelWidth - margin)
-                const spaceBelow = window.innerHeight - customizeMenuRect.bottom - margin - 8
-                const spaceAbove = customizeMenuRect.top - margin - 8
-                const openUpward = spaceBelow < 320 && spaceAbove > spaceBelow
-                const maxHeight = Math.max(200, Math.min(640, openUpward ? spaceAbove : spaceBelow))
-                const top = openUpward ? undefined : customizeMenuRect.bottom + 8
-                const bottom = openUpward ? window.innerHeight - customizeMenuRect.top + 8 : undefined
-                const allViews = Object.values(viewsState.views).sort((a, b) =>
-                  a.builtin ? -1 : b.builtin ? 1 : a.name.localeCompare(b.name),
-                )
-
-                return (
-                  <PopupPortal>
-                    <div
-                      className="fixed inset-0 z-40"
-                      onClick={() => {
-                        setShowCustomizeMenu(false)
-                        setCustomizeMenuRect(null)
-                        setShowNewViewForm(false)
-                        setEditingViewMeta(null)
-                      }}
-                    />
-                    <div
-                      className="fixed bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] p-5 z-50 overflow-y-auto"
-                      style={{ left, width: panelWidth, top, bottom, maxHeight }}
-                    >
-                      <h4 className="text-sm font-semibold text-[#4a352f] mb-1">Views</h4>
-                      <p className="text-xs text-[#a89482] mb-3">Edits below auto-save into whichever view is selected.</p>
-                      <div className="space-y-1 mb-3">
-                        {allViews.map((view) => {
-                          const isActive = view.id === viewsState.activeViewId
-                          const isEditing = editingViewMeta?.id === view.id
-                          if (isEditing) {
-                            return (
-                              <div key={view.id} className="p-2.5 rounded-lg border border-[#c8b6a6] bg-[#faf7f2] space-y-2">
-                                {!view.builtin ? (
-                                  <input
-                                    autoFocus
-                                    value={editingViewMeta.name}
-                                    onChange={(e) => setEditingViewMeta((prev) => ({ ...prev, name: e.target.value }))}
-                                    placeholder="View name"
-                                    className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-sm"
-                                  />
-                                ) : (
-                                  <p className="text-sm font-semibold text-[#4a352f]">
-                                    Default <span className="font-normal text-[#a89482] text-xs">(name can't be changed)</span>
-                                  </p>
-                                )}
-                                <textarea
-                                  value={editingViewMeta.description}
-                                  onChange={(e) => setEditingViewMeta((prev) => ({ ...prev, description: e.target.value }))}
-                                  placeholder="Description (optional) — what is this view for?"
-                                  rows={2}
-                                  className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs resize-none"
-                                />
-                                <div className="flex justify-end gap-2">
-                                  <button
-                                    onClick={() => setEditingViewMeta(null)}
-                                    className="px-2.5 py-1 text-xs text-[#7d5a50] hover:text-[#4a352f]"
-                                  >
-                                    Cancel
-                                  </button>
-                                  <button
-                                    onClick={saveViewMeta}
-                                    className="px-2.5 py-1 bg-[#7d5a50] text-white rounded-lg text-xs font-semibold"
-                                  >
-                                    Save
-                                  </button>
-                                </div>
-                              </div>
-                            )
-                          }
-                          return (
-                            <div
-                              key={view.id}
-                              className={`flex items-start justify-between gap-2 px-2.5 py-2 rounded-lg ${
-                                isActive ? "bg-[#f5f0e1]" : "hover:bg-[#faf7f2]"
-                              }`}
-                            >
-                              <button onClick={() => switchToView(view.id)} className="flex-1 text-left min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  {isActive && <CheckCircle size={12} className="text-[#7d5a50] flex-shrink-0" />}
-                                  <span className={`text-sm ${isActive ? "font-semibold text-[#4a352f]" : "text-[#4a352f]"}`}>
-                                    {view.name}
-                                  </span>
-                                  {view.builtin && (
-                                    <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">
-                                      Built-in
-                                    </span>
-                                  )}
-                                </div>
-                                {view.description && <p className="text-xs text-[#a89482] mt-0.5 truncate">{view.description}</p>}
-                              </button>
-                              <div className="flex items-center gap-0.5 flex-shrink-0">
-                                <button
-                                  onClick={() => startEditingViewMeta(view)}
-                                  title="Rename / edit description"
-                                  className="text-[#a89482] hover:text-[#7d5a50] p-1"
-                                >
-                                  <Settings size={13} />
-                                </button>
-                                {!view.builtin && (
-                                  <button
-                                    onClick={() => removeView(view.id)}
-                                    title="Delete view"
-                                    className="text-[#a89482] hover:text-red-500 p-1"
-                                  >
-                                    <Trash2 size={13} />
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          )
-                        })}
-                      </div>
-
-                      {showNewViewForm ? (
-                        <div className="space-y-2 mb-1">
-                          <input
-                            autoFocus
-                            value={newViewName}
-                            onChange={(e) => setNewViewName(e.target.value)}
-                            placeholder="New view name..."
-                            className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-sm"
-                          />
-                          <textarea
-                            value={newViewDescription}
-                            onChange={(e) => setNewViewDescription(e.target.value)}
-                            placeholder="Description (optional) — what is this view for?"
-                            rows={2}
-                            className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs resize-none"
-                          />
-                          <div className="flex justify-end gap-2">
-                            <button
-                              onClick={() => {
-                                setShowNewViewForm(false)
-                                setNewViewName("")
-                                setNewViewDescription("")
-                              }}
-                              className="px-2.5 py-1 text-xs text-[#7d5a50] hover:text-[#4a352f]"
-                            >
-                              Cancel
-                            </button>
-                            <button
-                              onClick={createNewView}
-                              disabled={!newViewName.trim()}
-                              className="px-3 py-1.5 bg-[#7d5a50] text-white rounded-lg text-xs font-semibold disabled:opacity-40"
-                            >
-                              Create view
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => setShowNewViewForm(true)}
-                          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 border border-dashed border-[#c8b6a6] rounded-lg text-xs font-semibold text-[#7d5a50] hover:bg-[#faf7f2]"
-                        >
-                          <Plus size={13} /> New view from current layout
-                        </button>
-                      )}
-
-                      <div className="border-t border-[#e6d7c3] my-4" />
-                      <h4 className="text-sm font-semibold text-[#4a352f] mb-3">Columns</h4>
-
-                      <div className="relative mb-3">
-                        <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#a89482] pointer-events-none" />
-                        <input
-                          value={columnSearch}
-                          onChange={(e) => setColumnSearch(e.target.value)}
-                          placeholder="Search columns..."
-                          className="w-full pl-7 pr-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
-                        />
-                      </div>
-
-                      <p className="text-xs text-[#a89482] mb-3 flex items-center gap-1.5">
-                        <GripVertical size={12} className="flex-shrink-0" /> Drag a header to reorder, drag its right edge to
-                        resize. Every column resizes, including the pinned ones.
-                      </p>
-
-                      <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-                        <span className="text-sm text-[#4a352f] flex-1">Customer Name</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Pinned</span>
-                      </div>
-                      <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-                        <span className="text-sm text-[#4a352f] flex-1">Action</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Always last</span>
-                      </div>
-                      <div className="border-t border-[#e6d7c3] my-2" />
-
-                      {searchedColumns.length === 0 && (
-                        <p className="text-xs text-[#a89482] px-2 py-1.5">No columns match that search.</p>
-                      )}
-                      {searchedColumns.map((key) => (
-                        <div key={key} className="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-[#faf7f2]">
-                          <label className="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
-                            <input
-                              type="checkbox"
-                              checked={columnVisibility[key] || false}
-                              onChange={() => toggleColumn(key)}
-                              className="rounded border-[#c8b6a6] text-[#7d5a50]"
-                            />
-                            <span className="text-sm text-[#4a352f] truncate">{COLUMN_DEFS[key].label}</span>
-                          </label>
-                          <button
-                            onClick={() => cyclePin(key)}
-                            title={
-                              pinned[key] === "left"
-                                ? "Pinned left — click to pin right"
-                                : pinned[key] === "right"
-                                  ? "Pinned right — click to unpin"
-                                  : "Pin left"
-                            }
-                            className={`p-1 rounded flex-shrink-0 ${pinned[key] ? "text-[#7d5a50]" : "text-[#c8b6a6] hover:text-[#7d5a50]"}`}
-                          >
-                            {pinned[key] ? <Pin size={13} /> : <PinOff size={13} />}
-                          </button>
-                          <span className="text-[10px] text-[#a89482] w-7 text-right flex-shrink-0">
-                            {pinned[key] === "left" ? "L" : pinned[key] === "right" ? "R" : ""}
-                          </span>
-                        </div>
-                      ))}
-
-                      <div className="border-t border-[#e6d7c3] my-4" />
-                      <h4 className="text-sm font-semibold text-[#4a352f] mb-3">Density</h4>
-                      <div className="flex gap-1.5">
-                        {[
-                          { key: "comfortable", label: "Comfortable" },
-                          { key: "compact", label: "Compact" },
-                        ].map((d) => (
-                          <button
-                            key={d.key}
-                            onClick={() => setDensity(d.key)}
-                            className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                              density === d.key ? "bg-[#7d5a50] text-white" : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
-                            }`}
-                          >
-                            {d.label}
-                          </button>
-                        ))}
-                      </div>
-
-                      <div className="border-t border-[#e6d7c3] my-4" />
-                      <button
-                        onClick={resetActiveViewToDefault}
-                        className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#a67c52] hover:text-[#4a352f] hover:bg-[#faf7f2] border border-[#e6d7c3]"
-                      >
-                        <RotateCcw size={12} /> Reset "{activeView.name}" to factory defaults
-                      </button>
-                    </div>
-                  </PopupPortal>
-                )
-              })()}
-          </div>
-        </div>
-      </div>
-
-      {/* Table */}
-      <div className="bg-white rounded-b-2xl border border-[#e6d7c3] shadow-lg overflow-hidden">
-        <div className="overflow-auto" style={{ maxHeight: "70vh" }}>
-          <style>{`
-            /* No 'position: relative' here — that is what the shared kit had,
-               and it silently overrode the sticky positioning on every <th>,
-               so the header scrolled away while the pinned body cells stayed.
-               Sticky is itself a positioned ancestor, so the absolutely
-               placed grip and resize handle still anchor correctly. */
-            .ct-th { color: #faf7f2 !important; vertical-align: top !important; }
-            .ct-th-draggable { cursor: grab; }
-            .ct-th-draggable:active { cursor: grabbing; }
-            .ct-th-row { display: flex; align-items: flex-start; gap: 2px; min-width: 0; }
-            /* overflow-wrap: normal stops the browser splitting inside a word,
-               which is what turned "Match %" into "MAT CH.." and "Status" into
-               "STA TUS" in narrow columns. */
-            .ct-th-label {
-              flex: 1 1 auto; min-width: 0;
-              display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-              overflow: hidden; white-space: normal;
-              overflow-wrap: normal; word-break: normal; hyphens: none;
-              line-height: 1.2; letter-spacing: 0.02em;
-            }
-            .ct-th-tools { display: flex; align-items: center; flex-shrink: 0; }
-            /* The drag grip leaves the flex flow and only appears on hover,
-               buying every header ~14px more room for its label. */
-            .ct-th-grip { position: absolute; left: 3px; top: 10px; opacity: 0; transition: opacity .15s; }
-            .ct-th:hover .ct-th-grip { opacity: .45; }
-            .ct-resize { position: absolute; top: 0; right: 0; width: 6px; height: 100%; cursor: col-resize; z-index: 5; }
-            .ct-resize:hover { background: rgba(255,255,255,0.25); }
-          `}</style>
-
-          <table
-            style={{
-              /* separate (not collapse) — collapsed borders are dropped by
-                 sticky cells, which made the pinned column lose its edge and
-                 mispaint over its neighbour while scrolling. */
-              borderCollapse: "separate",
-              borderSpacing: 0,
-              background: "white",
-              fontSize: "0.8rem",
-              backgroundColor: "#faf7f2",
-              tableLayout: "fixed",
-              width: totalWidth,
-              minWidth: "100%",
-            }}
-          >
-            <thead>
-              <tr>
-                {/* Customer — pinned first column, resizable like the rest */}
-                <th
-                  className="ct-th font-semibold uppercase tracking-wider text-xs sticky top-0 left-0 z-30 text-left"
-                  style={{
-                    backgroundColor: "#4a352f",
-                    width: customerWidth,
-                    padding: headerPadding,
-                    borderBottom: "1px solid #e6d7c3",
-                    boxShadow: "2px 0 0 #e6d7c3",
-                  }}
-                >
-                  <div className="ct-th-row">
-                    <span className="ct-th-label" title="Customer Name">
-                      Customer Name
-                    </span>
-                    <span className="ct-th-tools">
-                      <SortTrigger columnKey="name" />
-                      <FilterTrigger type="name" active={!!localFilters.name.trim()} />
-                      <HeaderInfoTooltip text={CUSTOMER_TOOLTIP} />
-                    </span>
-                  </div>
-                  <ColumnResizer colKey={CUSTOMER_KEY} />
-                </th>
-
-                {orderedColumns.map((key) => {
-                  const col = COLUMN_DEFS[key]
-                  const isDragging = draggedColumn === key
-                  const isDragOver = dragOverColumn === key && draggedColumn !== key
-                  const offset = stickyOffsets[key]
-
-                  return (
-                    <th
-                      key={key}
-                      draggable={!resizingColumn}
-                      onDragStart={(e) => handleColumnDragStart(e, key)}
-                      onDragOver={(e) => handleColumnDragOver(e, key)}
-                      onDrop={(e) => handleColumnDrop(e, key)}
-                      onDragEnd={handleColumnDragEnd}
-                      onMouseEnter={(e) => setDragHintRect(e.currentTarget.getBoundingClientRect())}
-                      onMouseLeave={() => setDragHintRect(null)}
-                      className={`ct-th ct-th-draggable font-semibold uppercase tracking-wider text-xs sticky top-0 select-none transition-opacity ${
-                        col.align === "center" ? "text-center" : "text-left"
-                      } ${isDragging ? "opacity-40" : ""}`}
-                      style={{
-                        width: widthOf(key),
-                        padding: headerPadding,
-                        backgroundColor: isDragOver ? "#5a423b" : "#4a352f",
-                        zIndex: offset ? 25 : 20,
-                        borderBottom: "1px solid #e6d7c3",
-                        borderRight: "1px solid #e6d7c3",
-                        ...(offset
-                          ? {
-                              [offset.side]: `${offset.value}px`,
-                              boxShadow: offset.side === "left" ? "2px 0 0 #e6d7c3" : "-2px 0 0 #e6d7c3",
-                            }
-                          : {}),
-                      }}
-                    >
-                      <GripVertical size={11} className="ct-th-grip" />
-                      <div className={`ct-th-row ${col.align === "center" ? "justify-center" : ""}`}>
-                        <span className="ct-th-label" title={col.label}>
-                          {col.label}
-                        </span>
-                        <span className="ct-th-tools">
-                          {pinned[key] && <Pin size={10} className="opacity-60 mt-0.5" />}
-                          {col.sortable && <SortTrigger columnKey={key} />}
-                          {col.filterType && (
-                            <FilterTrigger type={col.filterType} active={getFilterActive(col.filterType)} />
-                          )}
-                          <HeaderInfoTooltip text={col.tooltip} />
-                        </span>
-                      </div>
-                      <ColumnResizer colKey={key} />
-                    </th>
-                  )
-                })}
-
-                {/* Action scrolls horizontally with the table — only top-0, so
-                    it still holds position on vertical scroll. */}
-                <th
-                  className="ct-th text-center font-semibold uppercase tracking-wider text-xs sticky top-0 z-20"
-                  style={{
-                    backgroundColor: "#4a352f",
-                    width: actionWidth,
-                    padding: headerPadding,
-                    borderBottom: "1px solid #e6d7c3",
-                  }}
-                >
-                  <div className="ct-th-row justify-center">
-                    <span className="ct-th-label">Action</span>
-                    <HeaderInfoTooltip text={ACTION_TOOLTIP} />
-                  </div>
-                  <ColumnResizer colKey={ACTION_KEY} />
-                </th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredApplications.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={orderedColumns.length + 2}
-                    style={{ ...tableCellStyle, textAlign: "center", padding: "3rem 1rem", borderRight: "none" }}
-                  >
-                    <div className="flex flex-col items-center gap-3">
-                      <div className="w-16 h-16 rounded-full bg-[#f5f0e1] flex items-center justify-center">
-                        <Briefcase size={26} className="text-[#7d5a50] opacity-50" />
-                      </div>
-                      <p className="text-sm font-semibold text-[#4a352f] m-0">
-                        {applications.length === 0
-                          ? "No opportunities yet"
-                          : showSavedOnly
-                            ? "No saved opportunities"
-                            : activeStageFilter
-                              ? `No opportunities at ${activeStageFilter}`
-                              : "No opportunities match these filters"}
-                      </p>
-                      <p className="text-xs text-[#a89482] m-0">
-                        {applications.length === 0
-                          ? "Matched procurement opportunities will appear here once customers publish them."
-                          : showSavedOnly
-                            ? "Bookmark a row to keep it here."
-                            : activeStageFilter
-                              ? "Press that stage card again to clear the filter."
-                              : "Clear a filter to widen the results."}
-                      </p>
-                      {showSavedOnly && (
-                        <button
-                          onClick={() => setShowSavedOnly(false)}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
-                        >
-                          Show all opportunities
-                        </button>
-                      )}
-                      {activeFilterCount > 0 && applications.length > 0 && (
-                        <button
-                          onClick={clearAllFilters}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
-                        >
-                          Clear all filters
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                filteredApplications.map((a) => {
-                  const actions = getRowActions(a.status)
-                  const isSaved = !!savedMatches[a.id]
-                  const isTerminal = a.status === "Declined" || a.status === "Closed"
-                  const rowBg = hoveredRow === a.id ? "#fdf8f4" : "#ffffff"
-
-                  const runAction = (kind) => {
-                    if (kind === "shortlist") return handleOpenShortlist(a)
-                    if (kind === "proposal") return handleOpenProposal(a)
-                    return handleViewDetails(a)
-                  }
-
-                  return (
-                    <tr
-                      key={a.id}
-                      onMouseEnter={() => setHoveredRow(a.id)}
-                      onMouseLeave={() => setHoveredRow(null)}
-                      style={{ backgroundColor: rowBg, transition: "background-color .15s" }}
-                    >
-                      {/* Customer — pinned left. Name only; the opportunity
-                          detail lives in its own columns. */}
-                      <td
-                        className="sticky left-0 z-10"
-                        style={{
-                          ...tableCellStyle,
-                          width: customerWidth,
-                          backgroundColor: rowBg,
-                          borderRight: "none",
-                          boxShadow: "2px 0 0 #e6d7c3",
-                        }}
-                      >
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-medium text-[#4a352f] break-words text-sm">{a.customerName}</span>
-                          <button
-                            onClick={() => handleViewDetails(a)}
-                            className="text-[#a89482] hover:text-[#7d5a50] flex-shrink-0"
-                            aria-label={`View ${a.customerName}`}
-                            title="View customer profile"
-                          >
-                            <Eye size={13} />
-                          </button>
-                        </div>
-                      </td>
-
-                      {orderedColumns.map((key) => renderCell(key, a, rowBg))}
-
-                      {/* Action — scrolls with the table */}
-                      <td
-                        style={{
-                          ...tableCellStyle,
-                          width: actionWidth,
-                          borderRight: "none",
-                          backgroundColor: rowBg,
-                          textAlign: "center",
-                        }}
-                      >
-                        <div className="flex items-center justify-center gap-1.5">
-                          <button
-                            onClick={() => runAction(actions.kind)}
-                            title={actions.primary}
-                            className={`inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex-shrink-0 ${
-                              isTerminal ? "bg-[#e6d7c3]/60 text-[#a89482]" : "text-white hover:shadow-md hover:brightness-105"
-                            }`}
-                            style={{
-                              width: `${Math.max(100, actionWidth - 82)}px`,
-                              height: "34px",
-                              backgroundColor: isTerminal ? undefined : "#7d5a50",
-                            }}
-                          >
-                            {!isTerminal && <ArrowRight size={13} className="flex-shrink-0" />}
-                            <span className="truncate">{actions.primary}</span>
-                          </button>
-
-                          <button
-                            onClick={() => toggleSaved(a)}
-                            title={isSaved ? "Remove from saved" : "Save match"}
-                            aria-label={isSaved ? "Remove from saved" : "Save match"}
-                            aria-pressed={isSaved}
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg transition-all hover:bg-[#f5f0e1] flex-shrink-0"
-                            style={{ color: isSaved ? "#a67c52" : "#c8b6a6" }}
-                          >
-                            <Bookmark size={14} fill={isSaved ? "#a67c52" : "none"} />
-                          </button>
-
-                          <button
-                            onClick={(e) => openPopupFromEvent("quickActions", a, e)}
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-all hover:bg-[#f5f0e1] flex-shrink-0"
-                            style={{ borderColor: "#7d5a5050", color: "#7d5a50" }}
-                            title="More actions"
-                            aria-label="More actions"
-                          >
-                            <MoreVertical size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Drag-to-reorder hint */}
-      {dragHintRect && !draggedColumn && (
-        <PopupPortal>
-          <div
-            className="fixed z-[1200] bg-[#4a352f] text-[#faf7f2] text-xs rounded-lg px-3 py-2 shadow-2xl pointer-events-none normal-case font-normal flex items-center gap-1.5"
-            style={{
-              top: dragHintRect.bottom + 8,
-              left: Math.min(Math.max(dragHintRect.left, 12), window.innerWidth - 210),
-              width: "200px",
-            }}
-          >
-            <GripVertical size={12} className="flex-shrink-0" /> Drag to reorder · edge to resize
-          </div>
-        </PopupPortal>
-      )}
-
-      {/* Column header filter popover */}
-      {headerFilterOpen && (
-        <PopupPortal>
-          <div className="fixed inset-0 z-[1090]" onClick={closeHeaderFilter} />
-          <div
-            className="fixed z-[1091] bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] p-4"
-            style={{
-              top: headerFilterOpen.rect.bottom + 8,
-              left: Math.min(Math.max(headerFilterOpen.rect.left - 20, 12), window.innerWidth - 312),
-              width: "300px",
-              maxHeight: "70vh",
-              overflowY: "auto",
-            }}
-          >
-            {headerFilterOpen.type === "match" && (
-              <>
-                <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs font-semibold text-[#4a352f]">
-                    Match %: {localFilters.matchRange[0]} - {localFilters.matchRange[1]}
-                  </label>
-                  {(localFilters.matchRange[0] > 0 || localFilters.matchRange[1] < 100) && (
-                    <button
-                      onClick={() => setLocalFilters((p) => ({ ...p, matchRange: [0, 100] }))}
-                      className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
-                <div className="flex items-center gap-3 mb-3">
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={localFilters.matchRange[0]}
-                    onChange={(e) =>
-                      setLocalFilters((p) => ({
-                        ...p,
-                        matchRange: [Math.min(Number.parseInt(e.target.value) || 0, p.matchRange[1]), p.matchRange[1]],
-                      }))
-                    }
-                    className="w-16 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-sm text-center"
-                  />
-                  <span className="text-[#7d5a50]">to</span>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={localFilters.matchRange[1]}
-                    onChange={(e) =>
-                      setLocalFilters((p) => ({
-                        ...p,
-                        matchRange: [p.matchRange[0], Math.max(Number.parseInt(e.target.value) || 0, p.matchRange[0])],
-                      }))
-                    }
-                    className="w-16 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-sm text-center"
-                  />
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  value={localFilters.matchRange[0]}
-                  onChange={(e) =>
-                    setLocalFilters((p) => ({ ...p, matchRange: [Number.parseInt(e.target.value), p.matchRange[1]] }))
-                  }
-                  className="w-full accent-[#7d5a50]"
-                />
-              </>
-            )}
-
-            {headerFilterOpen.type === "closingDate" && (
-              <>
-                <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs font-semibold text-[#4a352f]">Closing date</label>
-                  {(localFilters.closingFrom || localFilters.closingTo) && (
-                    <button
-                      onClick={() => setLocalFilters((p) => ({ ...p, closingFrom: "", closingTo: "" }))}
-                      className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="date"
-                    value={localFilters.closingFrom}
-                    onChange={(e) => setLocalFilters((p) => ({ ...p, closingFrom: e.target.value }))}
-                    className="flex-1 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
-                  />
-                  <span className="text-[#7d5a50] text-xs">to</span>
-                  <input
-                    type="date"
-                    value={localFilters.closingTo}
-                    onChange={(e) => setLocalFilters((p) => ({ ...p, closingTo: e.target.value }))}
-                    className="flex-1 px-2 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
-                  />
-                </div>
-                <p className="text-[11px] text-[#a89482] mt-2 mb-0">
-                  Opportunities with no closing date are excluded when a range is set.
-                </p>
-              </>
-            )}
-
-            {[
-              { type: "name", label: "Customer name / opportunity", placeholder: "Search..." },
-              { type: "productService", label: "Product or Service Required", placeholder: "e.g. cleaning, IT support" },
-              { type: "estimatedValue", label: "Estimated Value", placeholder: "Search value..." },
-              { type: "deliveryLocation", label: "Delivery Location", placeholder: "Search location..." },
-              { type: "contractDuration", label: "Contract Duration", placeholder: "e.g. 12 months" },
-              { type: "paymentTerms", label: "Payment Terms", placeholder: "e.g. 30 days" },
-              { type: "minimumRequirements", label: "Minimum Requirements", placeholder: "Search requirements..." },
-              { type: "complianceRequirements", label: "Compliance Requirements", placeholder: "Search compliance..." },
-              { type: "contactPerson", label: "Contact Person", placeholder: "Search contact..." },
-              { type: "deliveryTurnaround", label: "Delivery Turnaround", placeholder: "Search turnaround..." },
-            ].map(
-              ({ type, label, placeholder }) =>
-                headerFilterOpen.type === type && (
-                  <div key={type}>
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="text-xs font-semibold text-[#4a352f]">{label}</label>
-                      {localFilters[type] && (
-                        <button
-                          onClick={() => setLocalFilters((p) => ({ ...p, [type]: "" }))}
-                          className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
-                        >
-                          Clear
-                        </button>
-                      )}
-                    </div>
-                    <input
-                      autoFocus
-                      type="text"
-                      value={localFilters[type]}
-                      onChange={(e) => setLocalFilters((p) => ({ ...p, [type]: e.target.value }))}
-                      placeholder={placeholder}
-                      className="w-full px-3 py-2 border border-[#c8b6a6] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#7d5a50]/20"
-                    />
-                  </div>
-                ),
-            )}
-
-            {[
-              { type: "opportunityType", label: "Opportunity Type", options: opportunityTypeOptions },
-              { type: "status", label: "Status", options: CUSTOMER_STATUSES },
-              { type: "customerSector", label: "Customer Sector", options: sectorOptions },
-              { type: "bbbeeRequirement", label: "B-BBEE Requirement", options: BBBEE_LEVELS },
-              { type: "customerType", label: "Customer Type", options: customerTypeOptions },
-              { type: "documents", label: "Documents", options: DOCUMENT_BUCKETS },
-              { type: "nextStage", label: "Next Stage", options: CUSTOMER_STATUSES },
-            ].map(
-              ({ type, label, options }) =>
-                headerFilterOpen.type === type && (
-                  <div key={type}>
-                    <div className="flex items-center justify-between mb-3">
-                      <label className="text-xs font-semibold text-[#4a352f]">{label}</label>
-                      {localFilters[type].length > 0 && (
-                        <button
-                          onClick={() => setLocalFilters((p) => ({ ...p, [type]: [] }))}
-                          className="text-xs text-[#a67c52] hover:text-[#4a352f] font-medium"
-                        >
-                          Clear
-                        </button>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5 max-h-[220px] overflow-y-auto">
-                      {options.length === 0 && <span className="text-xs text-[#a89482]">No data available</span>}
-                      {options.map((value) => (
-                        <button
-                          key={value}
-                          onClick={() => toggleChip(type, value)}
-                          className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                            localFilters[type].includes(value)
-                              ? "bg-[#7d5a50] text-white"
-                              : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
-                          }`}
-                        >
-                          {value}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ),
-            )}
-          </div>
-        </PopupPortal>
-      )}
+        }
+      />
 
       {/* ─── Quick Actions popup ───────────────────────────────────────── */}
       {activePopup?.type === "quickActions" && (
         <PopupPortal>
           <div className="fixed inset-0 z-[1000]" onClick={closePopup} />
           <div
-            className="fixed z-[1001] bg-white rounded-xl shadow-2xl border border-[#e6d7c3] py-1 overflow-hidden"
+            className="fixed z-[1001] bg-white rounded-xl shadow-2xl border border-[#E4E4E4] py-1 overflow-hidden"
             style={{ top: activePopup.position.y, left: activePopup.position.x, width: "224px" }}
           >
-            <div className="flex items-center justify-between px-4 py-2 border-b border-[#e6d7c3]">
-              <span className="text-xs font-semibold text-[#4a352f]">Quick Actions</span>
-              <button onClick={closePopup} className="text-[#7d5a50] hover:text-[#4a352f]">
+            <div className="flex items-center justify-between px-4 py-2 border-b border-[#E4E4E4]">
+              <span className="text-xs font-semibold text-[#372C27]">Quick Actions</span>
+              <button onClick={closePopup} className="text-[#754A2D] hover:text-[#372C27]">
                 <X size={14} />
               </button>
             </div>
             <button
               onClick={() => handleViewDetails(activePopup.row)}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Eye size={12} /> Customer Profile
             </button>
             <button
               onClick={() => openPopup("match", activePopup.row, activePopup.rect)}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Target size={12} /> Why This Match?
             </button>
@@ -2857,9 +1415,9 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                 closePopup()
                 toggleSaved(target)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
-              <Bookmark size={12} fill={savedMatches[activePopup.row.id] ? "#a67c52" : "none"} />
+              <Bookmark size={12} fill={savedMatches[activePopup.row.id] ? "#9E6E3C" : "none"} />
               {savedMatches[activePopup.row.id] ? "Remove from Saved" : "Save Match"}
             </button>
             <button
@@ -2874,11 +1432,11 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                   3000,
                 )
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <LayoutGrid size={12} /> View Saved Customers ({savedCount})
             </button>
-            <div className="border-t border-[#e6d7c3] my-1" />
+            <div className="border-t border-[#E4E4E4] my-1" />
             <button
               onClick={() => {
                 const target = activePopup.row
@@ -2890,7 +1448,7 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                   notify("info", "No documents on this opportunity.", 2500)
                 }
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <FileText size={12} /> RFQ / RFP / Tender
             </button>
@@ -2899,7 +1457,7 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                 closePopup()
                 notify("info", '"Compare" is not wired up yet.', 2500)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Layers size={12} /> Compare
             </button>
@@ -2908,7 +1466,7 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                 closePopup()
                 notify("info", '"Share" is not wired up yet.', 2500)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Share2 size={12} /> Share
             </button>
@@ -2917,7 +1475,7 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                 closePopup()
                 notify("info", '"Add Note" is not wired up yet.', 2500)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <StickyNote size={12} /> Add Note
             </button>
@@ -2928,7 +1486,7 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                 setHiddenMatches((p) => ({ ...p, [target.id]: true }))
                 notify("info", `${target.customerName} hidden from your matches.`)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <EyeOff size={12} /> Hide Match
             </button>
@@ -2937,7 +1495,7 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                 closePopup()
                 notify("info", '"Report" is not wired up yet.', 2500)
               }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#D32F2F] hover:bg-[#faf7f2] text-left"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#D32F2F] hover:bg-[#F6F5F2] text-left"
             >
               <Flag size={12} /> Report
             </button>
@@ -2950,7 +1508,7 @@ export function CustomerTable({ stageFilter, onCountChange }) {
         <PopupPortal>
           <div className="fixed inset-0 z-[1000]" onClick={closePopup} />
           <div
-            className="fixed z-[1001] bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] overflow-hidden"
+            className="fixed z-[1001] bg-white rounded-2xl shadow-2xl border border-[#E4E4E4] overflow-hidden"
             style={{
               top: activePopup.position.y,
               left: activePopup.position.x,
@@ -2959,13 +1517,13 @@ export function CustomerTable({ stageFilter, onCountChange }) {
               overflowY: "auto",
             }}
           >
-            <div className="bg-gradient-to-br from-[#4a352f] to-[#7d5a50] p-4 text-white sticky top-0 z-10">
+            <div className="bg-gradient-to-br from-[#372C27] to-[#754A2D] p-4 text-white sticky top-0 z-10">
               <div className="flex items-center justify-between">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-[#f5f0e1] uppercase tracking-wider">Why this match?</p>
+                  <p className="text-xs font-semibold text-[#F2F0E6] uppercase tracking-wider">Why this match?</p>
                   <h3 className="text-sm font-bold mt-0.5 truncate max-w-[220px]">{activePopup.row.customerName}</h3>
                   {activePopup.row.opportunityTitle && (
-                    <p className="text-[11px] text-[#e6d7c3] m-0 truncate max-w-[220px]">
+                    <p className="text-[11px] text-[#E4E4E4] m-0 truncate max-w-[220px]">
                       {activePopup.row.opportunityTitle}
                     </p>
                   )}
@@ -2983,29 +1541,29 @@ export function CustomerTable({ stageFilter, onCountChange }) {
               {activePopup.row.matchDetails ? (
                 <>
                   {Object.entries(activePopup.row.matchDetails).map(([key, d]) => {
-                    const color = d.score >= 80 ? "#22c55e" : d.score >= 50 ? "#f59e0b" : "#ef4444"
+                    const color = d.score >= 80 ? "#22c55e" : d.score >= 50 ? "#B86E00" : "#ef4444"
                     return (
-                      <div key={key} className="p-3 rounded-lg border border-[#e6d7c3] bg-[#faf7f2] text-xs">
+                      <div key={key} className="p-3 rounded-lg border border-[#E4E4E4] bg-[#F6F5F2] text-xs">
                         <div className="flex items-center justify-between mb-1.5 gap-2">
-                          <span className="font-semibold text-[#4a352f]">{d.description}</span>
+                          <span className="font-semibold text-[#372C27]">{d.description}</span>
                           <span className="font-bold flex-shrink-0" style={{ color }}>
                             {Math.round(d.score)}%
                           </span>
                         </div>
-                        <div className="w-full h-1.5 bg-[#e6d7c3] rounded-full overflow-hidden mb-1.5">
+                        <div className="w-full h-1.5 bg-[#E4E4E4] rounded-full overflow-hidden mb-1.5">
                           <div className="h-full rounded-full" style={{ width: `${d.score}%`, backgroundColor: color }} />
                         </div>
-                        <div className="flex justify-between text-[10px] text-[#a89482]">
+                        <div className="flex justify-between text-[10px] text-[#6B6B6B]">
                           <span>Weight {d.weight}%</span>
                           <span>Contributes {Math.round((d.score / 100) * d.weight)}%</span>
                         </div>
                         {d.estimated && (
-                          <p className="text-[10px] text-[#a67c52] mt-1.5 m-0">
+                          <p className="text-[10px] text-[#9E6E3C] mt-1.5 m-0">
                             Estimated — the underlying data isn't captured yet.
                           </p>
                         )}
                         {d.score < 70 && IMPROVEMENT_SUGGESTIONS[key] && (
-                          <p className="text-[11px] text-[#7d5a50] mt-1.5 m-0 leading-relaxed">
+                          <p className="text-[11px] text-[#754A2D] mt-1.5 m-0 leading-relaxed">
                             {IMPROVEMENT_SUGGESTIONS[key]}
                           </p>
                         )}
@@ -3015,8 +1573,8 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                 </>
               ) : (
                 <div className="text-center py-6">
-                  <p className="text-xs text-[#a89482] m-0">No breakdown was stored for this opportunity.</p>
-                  <p className="text-[11px] text-[#a89482] mt-1 m-0">
+                  <p className="text-xs text-[#6B6B6B] m-0">No breakdown was stored for this opportunity.</p>
+                  <p className="text-[11px] text-[#6B6B6B] mt-1 m-0">
                     Older records created before scoring detail was captured won't have one.
                   </p>
                 </div>
@@ -3032,10 +1590,10 @@ export function CustomerTable({ stageFilter, onCountChange }) {
         createPortal(
           <div className="fixed inset-0 flex items-center justify-center z-[1000] p-4" style={{ backgroundColor: "rgba(62,39,35,0.85)", backdropFilter: "blur(4px)" }}>
             <div className="bg-white rounded-2xl max-w-[600px] w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-              <div className="bg-gradient-to-br from-[#4a352f] to-[#7d5a50] p-4 text-white">
+              <div className="bg-gradient-to-br from-[#372C27] to-[#754A2D] p-4 text-white">
                 <div className="flex items-center justify-between">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#f5f0e1] uppercase tracking-wider">Shortlist</p>
+                    <p className="text-xs font-semibold text-[#F2F0E6] uppercase tracking-wider">Shortlist</p>
                     <h3 className="text-sm font-bold mt-0.5 truncate">{selectedApplication.customerName}</h3>
                   </div>
                   <button onClick={() => setShowShortlistModal(false)} className="text-white/70 hover:text-white p-1 flex-shrink-0">
@@ -3045,7 +1603,7 @@ export function CustomerTable({ stageFilter, onCountChange }) {
               </div>
               <div className="p-6 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#4a352f] mb-1.5">Meeting purpose</label>
+                  <label className="block text-xs font-semibold text-[#372C27] mb-1.5">Meeting purpose</label>
                   <input
                     type="text"
                     value={meetingPurpose}
@@ -3055,13 +1613,13 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                     }}
                     placeholder="e.g. Initial discussion, scope review"
                     className="w-full px-3 py-2 rounded-lg text-sm border"
-                    style={{ borderColor: formErrors.meetingPurpose ? "#D32F2F" : "#c8b6a6" }}
+                    style={{ borderColor: formErrors.meetingPurpose ? "#D32F2F" : "#BCAE9C" }}
                   />
                   {formErrors.meetingPurpose && <p className="text-[11px] text-[#D32F2F] mt-1 m-0">{formErrors.meetingPurpose}</p>}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#4a352f] mb-1.5">Meeting location</label>
+                  <label className="block text-xs font-semibold text-[#372C27] mb-1.5">Meeting location</label>
                   <input
                     type="text"
                     value={meetingLocation}
@@ -3071,29 +1629,29 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                     }}
                     placeholder="e.g. Virtual meeting, office address"
                     className="w-full px-3 py-2 rounded-lg text-sm border"
-                    style={{ borderColor: formErrors.meetingLocation ? "#D32F2F" : "#c8b6a6" }}
+                    style={{ borderColor: formErrors.meetingLocation ? "#D32F2F" : "#BCAE9C" }}
                   />
                   {formErrors.meetingLocation && <p className="text-[11px] text-[#D32F2F] mt-1 m-0">{formErrors.meetingLocation}</p>}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#4a352f] mb-1.5">Available dates</label>
+                  <label className="block text-xs font-semibold text-[#372C27] mb-1.5">Available dates</label>
                   <button
                     onClick={() => setShowCalendarModal(true)}
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#7d5a50] text-white text-xs font-semibold mb-3"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#754A2D] text-white text-xs font-semibold mb-3"
                   >
                     <Calendar size={14} /> Select dates
                   </button>
 
                   {availabilities.length > 0 && (
-                    <div className="border border-[#e6d7c3] rounded-lg p-2 max-h-[180px] overflow-y-auto">
+                    <div className="border border-[#E4E4E4] rounded-lg p-2 max-h-[180px] overflow-y-auto">
                       {availabilities
                         .sort((a, b) => a.date - b.date)
                         .map((av, i) => (
-                          <div key={i} className="flex justify-between items-center py-1.5 border-b border-[#f5f0e1] last:border-0">
-                            <span className="text-xs text-[#4a352f]">
+                          <div key={i} className="flex justify-between items-center py-1.5 border-b border-[#F2F0E6] last:border-0">
+                            <span className="text-xs text-[#372C27]">
                               {av.date.toLocaleDateString("en-ZA", { weekday: "short", month: "short", day: "numeric" })}
-                              <span className="text-[#a89482] ml-2">
+                              <span className="text-[#6B6B6B] ml-2">
                                 {av.timeSlots[0].start} – {av.timeSlots[0].end}
                               </span>
                             </span>
@@ -3111,14 +1669,14 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                   {formErrors.availabilities && <p className="text-[11px] text-[#D32F2F] mt-1 m-0">{formErrors.availabilities}</p>}
                 </div>
               </div>
-              <div className="flex justify-end gap-2 p-6 border-t border-[#e6d7c3]">
-                <button onClick={() => setShowShortlistModal(false)} className="px-4 py-2 rounded-lg text-sm text-[#7d5a50] border border-[#c8b6a6]">
+              <div className="flex justify-end gap-2 p-6 border-t border-[#E4E4E4]">
+                <button onClick={() => setShowShortlistModal(false)} className="px-4 py-2 rounded-lg text-sm text-[#754A2D] border border-[#BCAE9C]">
                   Cancel
                 </button>
                 <button
                   onClick={handleConfirmShortlist}
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded-lg bg-[#7d5a50] text-white text-sm font-semibold flex items-center gap-2 disabled:opacity-60"
+                  className="px-4 py-2 rounded-lg bg-[#754A2D] text-white text-sm font-semibold flex items-center gap-2 disabled:opacity-60"
                 >
                   <Check size={15} /> {isSubmitting ? "Saving..." : "Confirm shortlist"}
                 </button>
@@ -3133,31 +1691,31 @@ export function CustomerTable({ stageFilter, onCountChange }) {
         createPortal(
           <div className="fixed inset-0 flex items-center justify-center z-[1010] p-4" style={{ backgroundColor: "rgba(62,39,35,0.85)", backdropFilter: "blur(4px)" }}>
             <div className="bg-white rounded-2xl max-w-[600px] w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6">
-              <h3 className="text-lg font-semibold text-[#4a352f] text-center mb-5 m-0">Select available dates</h3>
+              <h3 className="text-lg font-semibold text-[#372C27] text-center mb-5 m-0">Select available dates</h3>
 
-              <div className="bg-[#faf7f2] border border-[#e6d7c3] rounded-lg p-4 mb-5">
-                <label className="block text-xs font-semibold text-[#4a352f] mb-1.5">Available time</label>
+              <div className="bg-[#F6F5F2] border border-[#E4E4E4] rounded-lg p-4 mb-5">
+                <label className="block text-xs font-semibold text-[#372C27] mb-1.5">Available time</label>
                 <div className="flex items-center gap-3 mb-3">
                   <input
                     type="time"
                     value={timeSlot.start}
                     onChange={(e) => setTimeSlot((p) => ({ ...p, start: e.target.value }))}
-                    className="flex-1 px-3 py-2 border border-[#c8b6a6] rounded-lg text-sm"
+                    className="flex-1 px-3 py-2 border border-[#BCAE9C] rounded-lg text-sm"
                   />
-                  <span className="text-[#7d5a50] text-xs">to</span>
+                  <span className="text-[#754A2D] text-xs">to</span>
                   <input
                     type="time"
                     value={timeSlot.end}
                     onChange={(e) => setTimeSlot((p) => ({ ...p, end: e.target.value }))}
-                    className="flex-1 px-3 py-2 border border-[#c8b6a6] rounded-lg text-sm"
+                    className="flex-1 px-3 py-2 border border-[#BCAE9C] rounded-lg text-sm"
                   />
                 </div>
-                <label className="block text-xs font-semibold text-[#4a352f] mb-1.5">Time zone</label>
+                <label className="block text-xs font-semibold text-[#372C27] mb-1.5">Time zone</label>
                 <input
                   type="text"
                   value={timeZone}
                   onChange={(e) => setTimeZone(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#c8b6a6] rounded-lg text-sm"
+                  className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-sm"
                 />
               </div>
 
@@ -3166,13 +1724,13 @@ export function CustomerTable({ stageFilter, onCountChange }) {
               </div>
 
               <div className="flex gap-3">
-                <button onClick={() => setShowCalendarModal(false)} className="flex-1 px-4 py-2.5 rounded-lg text-sm text-[#7d5a50] border border-[#c8b6a6]">
+                <button onClick={() => setShowCalendarModal(false)} className="flex-1 px-4 py-2.5 rounded-lg text-sm text-[#754A2D] border border-[#BCAE9C]">
                   Cancel
                 </button>
                 <button
                   onClick={saveSelectedDates}
                   disabled={tempDates.length === 0}
-                  className="flex-1 px-4 py-2.5 rounded-lg bg-[#7d5a50] text-white text-sm font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2.5 rounded-lg bg-[#754A2D] text-white text-sm font-semibold disabled:opacity-50"
                 >
                   Save dates ({tempDates.length})
                 </button>
@@ -3188,10 +1746,10 @@ export function CustomerTable({ stageFilter, onCountChange }) {
         createPortal(
           <div className="fixed inset-0 flex items-center justify-center z-[1000] p-4" style={{ backgroundColor: "rgba(62,39,35,0.85)", backdropFilter: "blur(4px)" }}>
             <div className="bg-white rounded-2xl max-w-[560px] w-full shadow-2xl">
-              <div className="bg-gradient-to-br from-[#4a352f] to-[#7d5a50] p-4 text-white">
+              <div className="bg-gradient-to-br from-[#372C27] to-[#754A2D] p-4 text-white">
                 <div className="flex items-center justify-between">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#f5f0e1] uppercase tracking-wider">Send proposal</p>
+                    <p className="text-xs font-semibold text-[#F2F0E6] uppercase tracking-wider">Send proposal</p>
                     <h3 className="text-sm font-bold mt-0.5 truncate">{selectedApplication.customerName}</h3>
                   </div>
                   <button onClick={() => setShowProposalModal(false)} className="text-white/70 hover:text-white p-1 flex-shrink-0">
@@ -3201,42 +1759,42 @@ export function CustomerTable({ stageFilter, onCountChange }) {
               </div>
               <div className="p-6 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#4a352f] mb-1.5">Message (optional)</label>
+                  <label className="block text-xs font-semibold text-[#372C27] mb-1.5">Message (optional)</label>
                   <textarea
                     value={proposalMessage}
                     onChange={(e) => setProposalMessage(e.target.value)}
                     placeholder="Add a note to accompany your proposal..."
                     rows={4}
-                    className="w-full px-3 py-2 border border-[#c8b6a6] rounded-lg text-sm resize-vertical"
+                    className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-sm resize-vertical"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#4a352f] mb-1.5">Attach proposal / quote</label>
+                  <label className="block text-xs font-semibold text-[#372C27] mb-1.5">Attach proposal / quote</label>
                   <input
                     type="file"
                     onChange={(e) => setProposalFile(e.target.files[0])}
                     accept=".pdf,.doc,.docx,.xls,.xlsx"
-                    className="w-full px-3 py-2 border border-[#c8b6a6] rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-sm"
                   />
                   {proposalFile && (
-                    <div className="mt-2 px-3 py-2 bg-[#faf7f2] rounded-lg flex items-center gap-2 text-xs text-[#4a352f]">
+                    <div className="mt-2 px-3 py-2 bg-[#F6F5F2] rounded-lg flex items-center gap-2 text-xs text-[#372C27]">
                       <FileText size={14} /> {proposalFile.name}
                     </div>
                   )}
-                  <p className="text-[11px] text-[#e65100] mt-2 m-0">
+                  <p className="text-[11px] text-[#B86E00] mt-2 m-0">
                     File upload to Storage isn't wired yet — the recipient will see the filename but not be able to
                     download it until that's connected.
                   </p>
                 </div>
               </div>
-              <div className="flex justify-end gap-2 p-6 border-t border-[#e6d7c3]">
-                <button onClick={() => setShowProposalModal(false)} className="px-4 py-2 rounded-lg text-sm text-[#7d5a50] border border-[#c8b6a6]">
+              <div className="flex justify-end gap-2 p-6 border-t border-[#E4E4E4]">
+                <button onClick={() => setShowProposalModal(false)} className="px-4 py-2 rounded-lg text-sm text-[#754A2D] border border-[#BCAE9C]">
                   Cancel
                 </button>
                 <button
                   onClick={handleSendProposal}
                   disabled={!proposalFile || isSubmitting}
-                  className="px-4 py-2 rounded-lg bg-[#7d5a50] text-white text-sm font-semibold flex items-center gap-2 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-[#754A2D] text-white text-sm font-semibold flex items-center gap-2 disabled:opacity-50"
                 >
                   <Send size={15} /> {isSubmitting ? "Sending..." : "Send proposal"}
                 </button>
@@ -3252,10 +1810,10 @@ export function CustomerTable({ stageFilter, onCountChange }) {
         createPortal(
           <div className="fixed inset-0 flex items-center justify-center z-[1000] p-4" style={{ backgroundColor: "rgba(62,39,35,0.85)", backdropFilter: "blur(4px)" }}>
             <div className="bg-white rounded-2xl max-w-[560px] w-full max-h-[80vh] overflow-y-auto shadow-2xl">
-              <div className="bg-gradient-to-br from-[#4a352f] to-[#7d5a50] p-4 text-white">
+              <div className="bg-gradient-to-br from-[#372C27] to-[#754A2D] p-4 text-white">
                 <div className="flex items-center justify-between">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#f5f0e1] uppercase tracking-wider">Documents</p>
+                    <p className="text-xs font-semibold text-[#F2F0E6] uppercase tracking-wider">Documents</p>
                     <h3 className="text-sm font-bold mt-0.5 truncate">{selectedApplication.customerName}</h3>
                   </div>
                   <button onClick={() => setShowDocumentModal(false)} className="text-white/70 hover:text-white p-1 flex-shrink-0">
@@ -3267,13 +1825,13 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                 {selectedApplication.applicationData?.documents?.length > 0 ? (
                   <div className="flex flex-col gap-3">
                     {selectedApplication.applicationData.documents.map((d, i) => (
-                      <div key={i} className="flex items-center gap-3 p-3 border border-[#e6d7c3] rounded-lg bg-[#faf7f2]">
-                        <div className="w-9 h-9 rounded-lg bg-[#f5f0e1] flex items-center justify-center text-[#7d5a50] flex-shrink-0">
+                      <div key={i} className="flex items-center gap-3 p-3 border border-[#E4E4E4] rounded-lg bg-[#F6F5F2]">
+                        <div className="w-9 h-9 rounded-lg bg-[#F2F0E6] flex items-center justify-center text-[#754A2D] flex-shrink-0">
                           <FileIcon size={18} />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h4 className="text-sm font-medium text-[#4a352f] m-0 truncate">{d.name}</h4>
-                          <p className="text-[11px] text-[#a89482] m-0">
+                          <h4 className="text-sm font-medium text-[#372C27] m-0 truncate">{d.name}</h4>
+                          <p className="text-[11px] text-[#6B6B6B] m-0">
                             {d.type} · {d.size || "size unknown"}
                           </p>
                         </div>
@@ -3282,20 +1840,20 @@ export function CustomerTable({ stageFilter, onCountChange }) {
                             href={d.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-2 rounded-lg bg-[#7d5a50] text-white flex-shrink-0"
+                            className="p-2 rounded-lg bg-[#754A2D] text-white flex-shrink-0"
                             aria-label={`Download ${d.name}`}
                           >
                             <Download size={15} />
                           </a>
                         ) : (
-                          <span className="text-[10px] text-[#a89482] flex-shrink-0">No file</span>
+                          <span className="text-[10px] text-[#6B6B6B] flex-shrink-0">No file</span>
                         )}
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-10 text-[#a89482]">
-                    <FileIcon size={40} className="mx-auto mb-3 text-[#e6d7c3]" />
+                  <div className="text-center py-10 text-[#6B6B6B]">
+                    <FileIcon size={40} className="mx-auto mb-3 text-[#E4E4E4]" />
                     <p className="m-0 text-sm">No documents on this opportunity.</p>
                   </div>
                 )}
