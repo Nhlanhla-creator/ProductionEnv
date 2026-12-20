@@ -37,6 +37,8 @@ const RULES = [
   { id: "jwt", level: "medium", re: /\beyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}/ },
   { id: "password-or-secret-assignment", level: "medium",
     re: /\b(pass(word)?|passwd|secret|client_?secret|api_?secret|auth_?token|access_?token|private_?key|smtp_?pass)\b\s*[:=]\s*["'`][^"'`\s$]{8,}["'`]/i },
+  // A real value written in as the fallback for a server setting: process.env.X || "value". REACT_APP_ settings are public anyway.
+  { id: "hardcoded-env-fallback", level: "high", re: /process\.env\.(?!REACT_APP_)\w+\s*\|\|\s*["'`][A-Za-z0-9+/=_-]{24,}["'`]/ },
   { id: "google-api-key", level: "info", re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
 ];
 
@@ -70,6 +72,8 @@ function scanFile(path, st) {
     lines.forEach((line, i) => {
       for (const rule of RULES.filter((r) => r.re)) {
         const m = line.match(rule.re);
+        // The public Firebase web key belongs in browser code only. In server code a Google key is a secret.
+        if (m && rule.id === "google-api-key" && /^(backend|api|functions)\//.test(rel)) { findings.push({ rel, line: i + 1, id: "google-key-in-server-code", level: "high", sample: mask(m[0]) }); continue; }
         if (m && rule.id === "password-or-secret-assignment" && PLACEHOLDER.test(valueOf(m[0]))) continue;
         if (m) findings.push({ rel, line: i + 1, id: rule.id, level: rule.level, sample: mask(m[0]) });
       }
