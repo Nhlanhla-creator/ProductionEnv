@@ -130,12 +130,14 @@ export function useSharedCalendar() {
 
   const external = useMemo(() => [...meetings, ...calendarItems(opportunities, mineOpps)], [meetings, opportunities, mineOpps]);
 
+  // A name to show beside private events, not an email address.
+  const myName = (team.find((t) => me && t.uid === me.uid) || {}).name || "";
   const addEvent = async (e) => {
     if (!me || !owner.ownerId) throw new Error("Sign in to add an event.");
     const priv = e.visibility === "private";
     const people = priv ? team.filter((t) => (e.participants || []).includes(t.uid) && t.uid !== me.uid) : [];
     await addDoc(collection(db, "calendarEvents"), {
-      ownerId: owner.ownerId, createdBy: me.uid, createdByName: me.displayName || me.email || "",
+      ownerId: owner.ownerId, createdBy: me.uid, createdByName: myName || me.displayName || "",
       title: String(e.title).trim().slice(0, 200), kind: e.kind, date: ymd(e.date), time: e.time || "", duration: Number(e.duration) || 60,
       module: e.kind === "critical" ? e.module || null : null, remind: Number(e.remind) || 0, note: String(e.note || "").slice(0, 2000), where: String(e.where || "").slice(0, 300),
       visibility: priv ? "private" : "public", participants: people.map((p) => p.uid), participantNames: people.map((p) => p.name),

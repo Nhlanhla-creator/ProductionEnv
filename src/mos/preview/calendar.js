@@ -139,7 +139,7 @@ function EventDetail({ e, onClose, me, onRemove }) {
         </div>
         {e.note && <div style={{ fontSize: 13, color: T.body, marginTop: 12 }}>{e.note}</div>}
         {e.where && <div style={{ fontSize: 13, color: T.body, marginTop: 8 }}>Where: {e.where}</div>}
-        {e.saved && e.visibility === "private" && <div style={{ fontSize: 13, color: T.body, marginTop: 8 }}>Who can see it: {[e.createdByName || "Added by", ...e.participantNames, ...e.participantEmails].filter(Boolean).join(", ")}</div>}
+        {e.saved && e.visibility === "private" && <div style={{ fontSize: 13, color: T.body, marginTop: 8 }}>Who can see it: {[e.createdBy === me ? "You" : e.createdByName || "The person who added it", ...e.participantNames, ...e.participantEmails].filter(Boolean).join(", ")}</div>}
         <AddTo ev={{ id: e.id, title: e.title, start: at(e.date, e.time || "08:00"), minutes: e.duration || 60, where: e.where, notes: e.note, alarmDays: e.remind }} />
         {e.saved && me && e.createdBy === me && <button onClick={() => { onRemove(e.id); onClose(); }} style={{ ...linkBtn, color: T.bad }}><Trash2 size={13} aria-hidden="true" /> Delete this event</button>}
       </aside>
@@ -191,7 +191,7 @@ function AddEvent({ onAdd, mods, team = [], me }) {
     const emails = d.emails.split(/[\s,;]+/).map((x) => x.trim()).filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
     setBusy(true); setErr("");
     try {
-      await onAdd({ kind: d.kind, title: d.title.trim(), date: new Date(y, mo - 1, da), time: d.time, module: d.module, remind: Number(d.remind) || 0, visibility: d.visibility, participants: d.participants, participantEmails: d.visibility === "private" ? emails : [], where: d.where });
+      await onAdd({ kind: d.kind, title: d.title.trim(), date: new Date(y, mo - 1, da), time: d.time, module: d.module, remind: d.kind === "meeting" ? 0 : Number(d.remind) || 0, visibility: d.visibility, participants: d.participants, participantEmails: d.visibility === "private" ? emails : [], where: d.where });
       setD({ ...d, title: "", date: "", time: "", participants: [], emails: "", where: "" });
     } catch (x) { setErr("Could not save the event. Please try again."); }
     setBusy(false);
@@ -309,7 +309,7 @@ export default function GovernanceCalendar({ mod, external = [], showInternal = 
         <button onClick={() => setMi(Math.max(0, mi - 1))} disabled={mi === 0} aria-label="Previous month" style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: 6, cursor: mi === 0 ? "not-allowed" : "pointer", display: "inline-flex" }}><ChevronLeft size={16} aria-hidden="true" /></button>
         <strong style={{ color: T.ink, minWidth: 130, textAlign: "center" }}>{first.toLocaleDateString("en-ZA", { month: "long", year: "numeric" })}</strong>
         <button onClick={() => setMi(Math.min(MONTHS.length - 1, mi + 1))} disabled={mi === MONTHS.length - 1} aria-label="Next month" style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: 6, cursor: mi === MONTHS.length - 1 ? "not-allowed" : "pointer", display: "inline-flex" }}><ChevronRight size={16} aria-hidden="true" /></button>
-        <button aria-pressed={layers.internal} onClick={() => setLayers({ ...layers, internal: !layers.internal })} style={chip(layers.internal, "#3E2723")}><span style={{ width: 10, height: 10, borderRadius: 3, background: "#3E2723" }} />Company meetings{showInternal && demo ? " and RAPs" : ""} ({governance.length})</button>
+        <button aria-pressed={layers.internal} onClick={() => setLayers({ ...layers, internal: !layers.internal })} style={chip(layers.internal, "#3E2723")}><span style={{ width: 10, height: 10, borderRadius: 3, background: "#3E2723" }} />Company meetings{showInternal && demo ? " and RAPs" : ""} ({new Set(governance.map((g) => g.meetingId)).size})</button>
         {<button aria-pressed={layers.critical} onClick={() => setLayers({ ...layers, critical: !layers.critical })} style={chip(layers.critical, T.bad)}><span style={{ width: 9, height: 9, transform: "rotate(45deg)", background: T.bad }} />Critical events</button>}
         <button aria-pressed={layers.other} onClick={() => setLayers({ ...layers, other: !layers.other })} style={chip(layers.other, OTHER_COLOR)}><span style={{ width: 10, height: 10, borderRadius: 3, border: `1.5px dashed ${OTHER_COLOR}` }} />Conferences and other events</button>
         <button aria-pressed={layers.external} onClick={() => setLayers({ ...layers, external: !layers.external })} style={chip(layers.external, EXTERNAL_COLORS.Investor)}><span style={{ width: 10, height: 10, borderRadius: 3, background: EXTERNAL_COLORS.Investor }} />Ecosystem meetings and opportunity dates ({extAll.length})</button>
