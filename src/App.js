@@ -397,7 +397,7 @@ import ProgramSponsorSubscription from "./program_sponsor/BillingPayments/progra
 
 // Insights Components
 import BigInsights from "./smses/BigInsights/BigInsights"
-import { AdvisorInsights } from "./advisors/AdvisorInsights/AdvisorInsights"
+import AdvisorHome from "./advisors/AdvisorHome/AdvisorHome"
 import InternInsights from "./Interns/InternInsights/MyInsights"
 import { AcceleratorInsights as CatalystInsights } from "./catalyst/CatalystInsights/catalystInsights"
 import { InvestorInsights } from "./Investor/InvestorInsights/investorInsights"
@@ -1368,6 +1368,7 @@ function App() {
         <Route path="support/billing/history" element={withProtection(BillingHistoryCatalyst, {}, renderSupportProgramRoute)} />
 
         {/* Protected Advisor Routes */}
+        <Route path="/advisor-home" element={withProtection(AdvisorHome, {}, renderAdvisorRoute)} />
         <Route path="/advisor-dashboard" element={withProtection(AdvisorDashboardPage, {}, renderAdvisorRoute)} />
         <Route path="/advisor-profile" element={withProtection(AdvisorProfile, {}, renderAdvisorRoute)} />
         <Route path="/advisor-documents" element={withProtection(AdvisorDocuments, {}, renderAdvisorRoute)} />
@@ -1495,7 +1496,8 @@ function App() {
         {/* Insights Routes */}
         <Route path="/insights" element={withProtection(BigInsights, {}, renderSMERoute)} />
         <Route path="/investor-insights" element={withProtection(InvestorInsights, { isInvestorProfile: true }, renderInvestorRoute)} />
-        <Route path="/advisor-insights" element={withProtection(AdvisorInsights, {}, renderAdvisorRoute)} />
+        {/* BIG Insights moved onto the advisor Home as real-number tiles (advisor round, 22 Dec 2026). */}
+        <Route path="/advisor-insights" element={<Navigate to="/advisor-home" replace />} />
         <Route path="/intern-insights" element={withProtection(InternInsights, {}, renderInternRoute)} />
         <Route path="/program-sponsor-insights" element={withProtection(ProgramSponsorInsights, {}, renderProgramSponsorRoute)} />
         <Route path="/support-insights" element={withProtection(CatalystInsights, { isCatalystProfile: true }, renderSupportProgramRoute)} />
