@@ -40,7 +40,7 @@ import BusinessDetailsModal from "./BusinessDetailsModal"
 import ShareChoices from "../sharing/ShareChoices"
 import SmartTable from "../../components/smartTable/SmartTable"
 import { ACCENTS, INK, ROLE, STATUS } from "../../design/kit"
-import { fundedBy, stageLabel, stageOf } from "../internModel"
+import { APPLY_RULES, canApply, fundedBy, stageLabel, stageOf } from "../internModel"
 import { buildShared } from "../sharing/sharing"
 
 /* ════════════════════════════════════════════════════════════════════════════
@@ -681,6 +681,24 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
   // Stage filter coming from the pipeline (prop or window event)
   const [eventStageFilter, setEventStageFilter] = useState(null)
   const stageFilter = stageFilterProp ?? eventStageFilter
+  // The intern's own BIG Intern Score and track, for "Can I apply?" (canApply in internModel).
+  const [standing, setStanding] = useState({ score: 0, track: "" })
+  const [whyFor, setWhyFor] = useState(null)
+  useEffect(() => {
+    const uid = auth.currentUser?.uid
+    if (!uid) return
+    Promise.all([
+      getDoc(doc(db, "internEvaluations", uid)).catch(() => null),
+      getDoc(doc(db, "internProfiles", uid)).catch(() => null),
+    ]).then(([e, p]) => {
+      const pd = p?.exists() ? p.data() : {}
+      setStanding({
+        score: Number(e?.exists() && e.data()?.scores?.bigInternScore) || Number(pd.bigInternScore) || 0,
+        track: pd.formData?.placementPreferences?.track || "",
+      })
+    })
+  }, [])
+  const eligibility = (i) => canApply({ match: i.matchPercentage, score: standing.score, track: standing.track, stipend: i.stipend })
 
   // Filters + sort, restored from the last visit
   const initialFilterState = useMemo(() => loadFilterState(), [])
@@ -1047,7 +1065,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       // Fetch universalProfiles, internApplicationsV2, legacy internApplications, and internMatchResults in parallel
       const [profilesSnap, v2AppsSnap, legacyAppsSnap, matchResultsSnap] = await Promise.all([
         getDocs(collection(db, "universalProfiles")),
-        getDocs(collection(db, "internApplicationsV2")).catch(() => ({ docs: [] })),
+        getDocs(query(collection(db, "internApplicationsV2"), where("status", "in", ["submitted", "Submitted"]))).catch(() => ({ docs: [] })),
         getDocs(collection(db, "internApplications")).catch(() => ({ docs: [] })),
         getDocs(query(collection(db, "internMatchResults"), where("internId", "==", userId))).catch(() => ({ docs: [] })),
       ])
@@ -2798,6 +2816,15 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
           </span>
         )
       } },
+    { key: "canApply", label: "Can I apply?", width: 170, filter: "options", options: () => ["Yes", "Not yet"],
+      hint: `You can apply from a ${APPLY_RULES.minMatch}% match and a ${APPLY_RULES.minScore}% BIG Intern Score, when the stipend fits your track.`,
+      sortValue: (i) => (eligibility(i).ok ? "Yes" : "Not yet"),
+      render: (i) => {
+        const e = eligibility(i)
+        return e.ok
+          ? <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: STATUS.good, fontWeight: 600, fontSize: 13 }}><Check size={14} /> Yes</span>
+          : <button type="button" onClick={() => setWhyFor(i)} style={{ all: "unset", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6, color: STATUS.warn, fontWeight: 600, fontSize: 13 }}><Info size={14} /> Not yet: why?</button>
+      } },
     { key: "status", label: "Stage", width: 150, filter: "options", options: () => ["Matched", "Applied", "Shortlisted", "Interview", "Offer", "Placed", "Completed", "Not this time"],
       sortValue: (i) => stageLabel(stageOf(statusOf(i))), exportValue: (i) => stageLabel(stageOf(statusOf(i))),
       render: (i) => { const id = stageOf(statusOf(i)); const st = stagePill(id); return <span style={{ display: "inline-block", padding: "3px 10px", borderRadius: 999, fontSize: 12, fontWeight: 600, background: st.background, color: st.color }}>{stageLabel(id)}</span> } },
@@ -2872,9 +2899,11 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
           const st = stageOf(statusOf(intern))
           const primary =
             statusOf(intern) === "Requested" ? { label: "Accept invitation", run: () => acceptRequest(intern) }
-            : st === "matched" ? { label: intern.action && intern.action !== "Send Application" ? intern.action : "Apply", run: () => handleConnectClick(intern) }
+            : st === "matched" ? (eligibility(intern).ok
+              ? { label: "Apply", run: () => handleConnectClick(intern) }
+              : { label: "Why not yet?", run: () => setWhyFor(intern), muted: true })
             : { label: "View", run: () => handleViewDetails(intern) }
-          const strong = statusOf(intern) === "Requested" || st === "matched"
+          const strong = !primary.muted && (statusOf(intern) === "Requested" || st === "matched")
           return (
             <div style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
               <button type="button" onClick={primary.run}
@@ -2890,6 +2919,22 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
           )
         }}
       />
+
+      {whyFor && (
+        <div role="dialog" aria-modal="true" aria-labelledby="why-title" onClick={() => setWhyFor(null)}
+          style={{ position: "fixed", inset: 0, background: "rgba(28,28,28,0.4)", zIndex: 1300, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: INK.card, borderRadius: 12, padding: 22, width: "min(460px, 100%)", display: "grid", gap: 12, fontFamily: "Inter, sans-serif" }}>
+            <h2 id="why-title" style={{ margin: 0, fontSize: 18, color: INK.ink }}>Not yet: {whyFor.smseName}</h2>
+            <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 10, color: INK.body, fontSize: 14 }}>
+              {eligibility(whyFor).reasons.map((r) => (
+                <li key={r.id}>{r.text} <a href={r.fix.to} style={{ color: ROLE.link, fontWeight: 600 }}>{r.fix.label}</a></li>
+              ))}
+            </ul>
+            <p style={{ margin: 0, fontSize: 13, color: INK.muted }}>You can still read the brief and message the host.</p>
+            <button type="button" onClick={() => setWhyFor(null)} autoFocus style={{ justifySelf: "end", height: 40, padding: "0 16px", borderRadius: 8, border: `1px solid ${INK.line}`, background: INK.card, cursor: "pointer", fontWeight: 600 }}>Close</button>
+          </div>
+        </div>
+      )}
 
       {/* Drag-to-reorder hint */}
       {dragHintRect && !draggedColumn && (

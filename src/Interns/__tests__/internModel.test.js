@@ -35,3 +35,13 @@ test("a document has one status everywhere", () => {
   expect(statusOf({ need: "once placed" }, []).label).toBe("Once placed")
   expect(statusOf({ need: "optional" }, [{ url: "x" }]).id).toBe("onfile")
 })
+
+test("an intern can apply when match, score and stipend arrangement all fit", () => {
+  const { canApply } = require("../internModel")
+  expect(canApply({ match: 72, score: 79, track: "independent", stipend: "R5000" }).ok).toBe(true)
+  expect(canApply({ match: 40, score: 79, track: "academic", stipend: "R5000" }).reasons.map((r) => r.id)).toEqual(["match"])
+  expect(canApply({ match: 80, score: 30, track: "academic", stipend: "Pro-Bono" }).reasons.map((r) => r.id)).toEqual(["score"])
+  expect(canApply({ match: 80, score: 80, track: "independent", stipend: "Pro-Bono" }).reasons.map((r) => r.id)).toEqual(["stipend"])
+  expect(canApply({ match: 80, score: 80, track: "academic", stipend: "Pro-Bono" }).ok).toBe(true)
+  expect(canApply({ match: 80, score: 80, track: "", stipend: "not specified" }).ok).toBe(true)
+})

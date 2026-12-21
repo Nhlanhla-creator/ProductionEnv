@@ -109,3 +109,22 @@ export function statusOf(d, files) {
   return { id: "later", label: d.need === "once placed" ? "Once placed" : "When you apply", bg: ROLE.tagBg, fg: INK.muted }
 }
 
+
+/**
+ * Can this intern apply? (Product owner, 21 Dec 2026.) Interns see every internship SMEs/NGOs publish, with
+ * their match. They can apply when the match and their BIG Intern Score are high enough and the stipend fits
+ * their track: an independent placement comes with a stipend; an academic (WIL) placement may be unpaid.
+ * Change the thresholds here; the table and its explanations follow.
+ */
+export const APPLY_RULES = { minMatch: 50, minScore: 50 }
+export const offersStipend = (stipend) => !/pro-?bono|^no$|none|unpaid/i.test(String(stipend || "").trim())
+export function canApply({ match = 0, score = 0, track = "", stipend = "" }, rules = APPLY_RULES) {
+  const reasons = []
+  if ((Number(match) || 0) < rules.minMatch)
+    reasons.push({ id: "match", text: `Your match is ${Math.round(Number(match) || 0)}%. You can apply from ${rules.minMatch}%.`, fix: { label: "Add skills and update your profile", to: "/intern-profile?step=skills" } })
+  if ((Number(score) || 0) < rules.minScore)
+    reasons.push({ id: "score", text: `Your BIG Intern Score is ${Math.round(Number(score) || 0)}%. You can apply from ${rules.minScore}%.`, fix: { label: "See how to raise your score", to: "/intern-dashboard" } })
+  if (track === "independent" && !offersStipend(stipend))
+    reasons.push({ id: "stipend", text: "This internship has no stipend. Independent placements come with one; unpaid placements are for academic (WIL) placements.", fix: { label: "Check your track", to: "/intern-profile?step=studies" } })
+  return { ok: reasons.length === 0, reasons }
+}
