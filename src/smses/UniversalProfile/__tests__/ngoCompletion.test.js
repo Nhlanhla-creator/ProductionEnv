@@ -30,3 +30,22 @@ test("NGO: trustees' ID numbers never block completion", () => {
 test("SME: directors' ID numbers are still checked", () => {
   expect(labels(sectionCompletion("ownershipManagement", data, false)).join(" ")).toMatch(/ID numbers/)
 })
+
+// Governing body (NGO mode, 22 Dec 2026): not every NGO has a board.
+import { governingBodyFor } from "../ngoTaxonomy"
+
+test("governing body follows the NGO's choice, then its legal structure", () => {
+  expect(governingBodyFor("trustees").member).toBe("Trustee")
+  expect(governingBodyFor("committee", "Trust").title).toBe("Management Committee")
+  expect(governingBodyFor("", "Trust")).toMatchObject({ value: "trustees", suggested: true })
+  expect(governingBodyFor("", "NPC").value).toBe("board")
+  expect(governingBodyFor("", "Other")).toMatchObject({ value: "", title: "Governing body" })
+})
+
+test("NGO with no governing body yet is not marked down for it", () => {
+  const none = { ownershipManagement: { governingBodyType: "none", executives: [{ name: "Lead" }] } }
+  expect(labels(sectionCompletion("ownershipManagement", none, true)).join(" ")).not.toMatch(/Governing body/)
+  const trust = { ownershipManagement: { governingBodyType: "trustees", executives: [{ name: "Lead" }] } }
+  expect(labels(sectionCompletion("ownershipManagement", trust, true))).toContain("Governing body members (trustees, board or committee)")
+  expect(labels(sectionCompletion("ownershipManagement", trust, true))).not.toContain("Shareholders")
+})

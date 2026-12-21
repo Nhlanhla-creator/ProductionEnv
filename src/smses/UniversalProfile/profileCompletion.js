@@ -44,7 +44,9 @@ const CHECKS = {
   ],
   ownershipManagement: [
     ["Shareholders", (d, a, ngo) => (ngo ? null : named(d.shareholders).length > 0)],
-    ["Directors or board members", (d) => named(d.directors).length > 0 || named(d.governingBody).length > 0],
+    ["Directors or board members", (d, a, ngo) => (ngo ? null : named(d.directors).length > 0 || named(d.governingBody).length > 0)],
+    // NGOs: trustees, a board or a committee; not counted when they have none yet (NGO mode, 22 Dec 2026).
+    ["Governing body members (trustees, board or committee)", (d, a, ngo) => (!ngo || d.governingBodyType === "none" ? null : named(d.directors).length > 0 || named(d.governingBody).length > 0)],
     ["Executive team", (d) => named(d.executives).length > 0],
     // NGOs: trustees' IDs never block completion (NGO mode, 22 Dec 2026).
     ["Directors' ID numbers (for the register)", (d, a, ngo) => {
