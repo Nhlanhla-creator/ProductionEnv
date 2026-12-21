@@ -680,7 +680,7 @@ export default function EntityOverview({ data = {}, updateData, isNGO: isNgoProp
       {/* ============================================================ */}
       <SectionHeading title={isNGO ? "Organisation Information" : "Company Information"} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: isNGO ? 'repeat(auto-fit, minmax(220px, 1fr))' : '1fr 1fr 1fr', gap: '20px' }}>
         <FormField label={isNGO ? "Registered Organisation Name" : "Registered Name"} required>
           <input type="text" name="registeredName" value={formData.registeredName || ""} onChange={handleChange} style={inputStyle} required />
         </FormField>
@@ -756,7 +756,7 @@ export default function EntityOverview({ data = {}, updateData, isNGO: isNgoProp
       {/* ============================================================ */}
       <SectionHeading title={isNGO ? "Organisation Classification" : "Business Classification"} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: isNGO ? 'repeat(auto-fit, minmax(220px, 1fr))' : '1fr 1fr 1fr', gap: '20px' }}>
         <FormField label={isNGO ? "Development / Operation Stage" : "Business Stage"} required>
           <select name="operationStage" value={formData.operationStage || ""} onChange={handleChange} style={inputStyle} required>
             <option value="">Select Operation Stage</option>

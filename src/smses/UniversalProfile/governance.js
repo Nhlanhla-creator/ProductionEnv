@@ -432,7 +432,7 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
   const renderGovernanceTab = () => (
     <div>
       {/* 4-Column Layout for Core Fields */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "20px", marginBottom: "30px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: isNGO ? "repeat(auto-fit, minmax(230px, 1fr))" : "repeat(4, 1fr)", gap: "20px", marginBottom: "30px" }}>
         
         {/* Column 1: Policies and SOPs */}
         <div className="bg-white border border-brown-200 rounded-lg p-4">

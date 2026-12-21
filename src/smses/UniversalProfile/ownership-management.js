@@ -784,6 +784,7 @@ export default function OwnershipManagement({ data = { shareholders: [], directo
         formData={formData}
         isNGO={isNGO}
         governingBodyTitle={governingBodyTitle}
+        governingMemberLabel={governingMemberLabel}
         update={{ shareholders: updateShareholder, directors: updateDirector, executives: updateExecutive }}
         add={{ shareholders: addShareholder, directors: addDirector, executives: addExecutive }}
       />
@@ -1004,7 +1005,7 @@ export default function OwnershipManagement({ data = { shareholders: [], directo
             </p>
           </div>
           <button type="button" onClick={addDirector} className="flex items-center px-3 py-1 bg-brown-100 text-brown-700 rounded-md hover:bg-brown-200">
-            <Plus className="w-4 h-4 mr-1" /> Add {governingMemberLabel}
+            <Plus className="w-4 h-4 mr-1" /> Add {isNGO ? `a ${governingMemberLabel.toLowerCase()}` : governingMemberLabel}
           </button>
         </div>
         <div className="overflow-x-auto">

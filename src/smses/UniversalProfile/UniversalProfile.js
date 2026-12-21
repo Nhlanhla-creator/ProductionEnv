@@ -42,7 +42,7 @@ export const getProfileSections = (isNGO = false) => [
   { id: "entityOverview", label: "Entity\nOverview" },
   { id: "brandAssets", label: isNGO ? "Organisation\nAssets" : "Brand\nAssets" },
   { id: "productsServices", label: isNGO ? "Programmes &\nServices" : "Products &\nServices" },
-  { id: "ownershipManagement", label: isNGO ? "Leadership &\nManagement" : "Ownership &\nManagement" },
+  { id: "ownershipManagement", label: isNGO ? "Leadership &\nGovernance" : "Ownership &\nManagement" },
   { id: "legalCompliance", label: "Legal &\nCompliance" },
   { id: "operationsOverview", label: "Operations\nOverview" },
   { id: "financialOverview", label: "Financial\nOverview" },
