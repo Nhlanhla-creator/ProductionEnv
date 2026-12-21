@@ -92,6 +92,22 @@ export function useCompanyWebsite() {
   return state
 }
 
+/**
+ * Is the website actually live? Asks BIG's server, which looks the address up and requests the page.
+ * Returns { live: true } or { live: false, reason }; { live: null } when the check itself couldn't run.
+ */
+export async function checkWebsiteLive(url) {
+  try {
+    const u = auth.currentUser
+    const token = u ? await u.getIdToken() : ""
+    const r = await fetch(`/api/website/check?url=${encodeURIComponent(url)}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+    if (!r.ok) return { live: null }
+    return await r.json()
+  } catch {
+    return { live: null }
+  }
+}
+
 /** Opens the website in a new tab without giving the site access to BIG's window. */
 export function openWebsite(url) {
   const w = window.open(url, "_blank", "noopener,noreferrer")

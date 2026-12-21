@@ -1,16 +1,16 @@
 /**
  * My Website (/my-website). Website Integration brief v2, phase 1 (14 Dec 2026).
  *
- * The menu item opens the company website in a new tab when the profile has a valid address.
- * This page is where it lands otherwise: set up a website, fix an invalid address, or (with a website)
+ * The menu item always opens this page, in the same tab (21 Dec 2026). With an address, BIG's server checks the site
+ * is live: if it is, "Open website" opens it in a new tab; if not, the page says the website isn't active. Otherwise: set up a website, fix an invalid address, or (with a website)
  * see the integration level and what BIG could publish, with the privacy rules. Nothing is published here.
  * The address lives only in the Universal Profile (contactDetails.website).
  */
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { Globe, ExternalLink, Check, Lock, AlertTriangle } from "lucide-react"
+import { Globe, ExternalLink, Check, Lock, AlertTriangle, ArrowLeft, RefreshCw } from "lucide-react"
 import { BRAND, INK, STATUS, TYPE, FONT, RADIUS, ui, KIT_CSS } from "../design/kit"
-import { useCompanyWebsite, checkWebsite, saveWebsite, openWebsite } from "./companyWebsite"
+import { useCompanyWebsite, checkWebsite, saveWebsite, openWebsite, checkWebsiteLive } from "./companyWebsite"
 import { LEVELS, levelFor } from "./channels"
 
 const named = (a) => (Array.isArray(a) ? a.filter((x) => String(x?.name || "").trim()) : [])
@@ -143,6 +143,45 @@ function Fix({ site }) {
   )
 }
 
+/** The address is fine but nothing answers there: the website isn't active. */
+function NotActive({ site, onRetry, checking }) {
+  const navigate = useNavigate()
+  const owner = site.mode === "owner"
+  return (
+    <Panel style={{ justifyItems: "center", textAlign: "center", padding: "40px 24px" }}>
+      <GlobeTile size={88} />
+      <h1 style={{ ...TYPE.h2, color: INK.ink, margin: 0 }}>{owner ? "Your website is not active" : `${site.company || "This company"}'s website is not active`}</h1>
+      <p style={{ margin: 0, maxWidth: 560 }}>
+        We couldn't reach <strong style={{ color: INK.ink, overflowWrap: "anywhere" }}>{site.host}</strong>. It may not be set up yet, or its domain or hosting may have lapsed.
+        {owner ? " Buyers and funders look you up online first, and a working website is one of the First Impressions checks in your BIG Score." : ""}
+      </p>
+      {owner && (
+        <div style={{ display: "grid", gap: 10, width: "100%", maxWidth: 520 }}>
+          <button type="button" onClick={() => navigate("/growth/improve-big-score?tab=legitimacy")} style={{ ...ui.primary, padding: "13px 16px", fontSize: 15 }}>Sign up for a website</button>
+          <button type="button" onClick={() => navigate("/profile?section=contactDetails")} style={{ ...ui.button, padding: "13px 16px", fontSize: 15 }}>Change the address</button>
+        </div>
+      )}
+      <button type="button" onClick={onRetry} disabled={checking} style={{ ...ui.quiet, color: INK.muted, fontWeight: 500 }}><RefreshCw size={14} aria-hidden="true" /> {checking ? "Checking..." : "Check again"}</button>
+      {owner && (
+        <p style={{ ...TYPE.small, color: INK.muted, margin: 0, maxWidth: 560 }}>
+          "Sign up for a website" shows BIG's website packages. Prefer your own supplier? <a href="/requests/products-services" style={{ color: BRAND.oldCopper, fontWeight: 600 }}>Ask suppliers on BIG Marketplace</a>.
+        </p>
+      )}
+    </Panel>
+  )
+}
+
+/** Checks the site is live before offering to open it. */
+function Live({ site }) {
+  const [state, setState] = useState({ checking: true, live: null })
+  const run = () => { setState((x) => ({ ...x, checking: true })); checkWebsiteLive(site.url).then((r) => setState({ checking: false, live: r.live })) }
+  useEffect(run, [site.url]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (state.checking && state.live === null) return <div role="status" style={{ color: INK.muted }}>Checking {site.host}…</div>
+  // If the check itself couldn't run, show the website as before rather than call it inactive.
+  if (state.live === false) return <NotActive site={site} onRetry={run} checking={state.checking} />
+  return <Linked site={site} />
+}
+
 function Linked({ site }) {
   const level = levelFor(true)
   return (
@@ -229,12 +268,15 @@ export function PublishPreview({ profile = {} }) {
 
 export default function MyWebsite() {
   const site = useCompanyWebsite()
+  const navigate = useNavigate()
+  const back = () => (window.history.length > 1 ? navigate(-1) : navigate("/dashboard"))
   return (
     <div className="big-kit" style={{ padding: "24px 24px 48px", boxSizing: "border-box", maxWidth: 980, display: "grid", gap: 20, fontFamily: FONT.body, color: INK.body, ...TYPE.body }}>
       <style>{KIT_CSS}</style>
+      <button type="button" onClick={back} style={{ ...ui.quiet, justifySelf: "start", color: INK.body }}><ArrowLeft size={16} aria-hidden="true" /> Back</button>
       {site.loading
         ? <div role="status" style={{ color: INK.muted }}>Loading your website…</div>
-        : site.status === "ok" ? <Linked site={site} /> : site.status === "invalid" ? <Fix site={site} /> : <Setup site={site} />}
+        : site.status === "ok" ? <Live site={site} /> : site.status === "invalid" ? <Fix site={site} /> : <Setup site={site} />}
     </div>
   )
 }
