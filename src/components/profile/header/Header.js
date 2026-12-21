@@ -11,6 +11,7 @@ import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage
 import Feedback from "../../../Feedback"
 import BookSession from "../../../main_pages/BookSession"
 import { getRoleRoute, hasRole, isSameRole } from "../../../config/headerConfig"
+import { isNgoProfileData, organisationName } from "../../../smses/UniversalProfile/ngoTaxonomy"
 
 // What people see for a role. The stored role names (such as "SMSEs") stay the same, because access depends on them.
 const ROLE_LABELS = { SMSE: "SME/NGO", SMSEs: "SME/NGO", SME: "SME/NGO", SMEs: "SME/NGO", "SMSE Dashboard": "My dashboard" }
@@ -391,9 +392,12 @@ const getAvailableRoleOptions = () =>
   roleOptions.filter((role) => !hasRole(availableRoles, role))
 
 
-  const effectiveUserName = propUserName || userName
   const effectiveProfileLogo = propProfileLogo || profileLogo
   const effectiveProfileData = propProfileData || profileData
+  // NGOs are welcomed by their organisation's name, not the contact person or email (NGO mode, 22 Dec 2026).
+  // Everyone else keeps the existing name.
+  const ngoName = userCollection === "universalProfiles" && isNgoProfileData(effectiveProfileData) ? organisationName(effectiveProfileData) : ""
+  const effectiveUserName = ngoName || propUserName || userName
   const getProfileImage = () => {
     return effectiveProfileLogo || (logoField.split('.').reduce((obj, key) => obj?.[key], effectiveProfileData))
   }
