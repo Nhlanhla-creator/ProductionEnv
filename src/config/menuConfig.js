@@ -47,7 +47,7 @@ export const advisorMenuItems = [
     id: "home",
     label: "Home",
     icon: <Home size={18} />,
-    route: "/",
+    route: "/advisor-home",
   },
   {
     id: "profile",
@@ -63,21 +63,15 @@ export const advisorMenuItems = [
   },
   {
     id: "matches",
-    label: "My Matches",
+    label: "My Requests",
     icon: <HeartHandshake size={18} />,
     route: "/advisor-dashboard",
   },
   {
     id: "cohorts",
-    label: "My Cohorts",
+    label: "My Clients",
     icon: <Users size={18} />,
     route: "/advisor-cohorts",
-  },
-  {
-    id: "insights",
-    label: "BIG Insights",
-    icon: <Lightbulb size={18} />,
-    route: "/advisor-insights",
   },
   {
     id: "messages",
