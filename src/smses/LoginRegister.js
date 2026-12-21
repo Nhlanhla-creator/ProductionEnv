@@ -46,11 +46,13 @@ import TermsConditionsCheckbox from "./Ts&cs";
 import FormInput from "./FormInput";
 import RoleCard from "./RoleCard";
 import AdvisorCriteriaModal from "./AdvisorCriteriaModal";
+import { canSkipEmailVerification } from "./verifySkip";
 
 // Set to false if you have not deployed the optional recoverIncompleteSignup
 // Cloud Function. When false (or when the function is missing) the app simply
 // falls back to the "reset your password" recovery path.
 const SERVER_RECOVERY_ENABLED = true;
+
 
 // Role cards configuration — outcome-first roles from the "BIG Marketplace
 // Role-Based User Journey Developer Brief". `id` values match Firestore's
@@ -1385,7 +1387,9 @@ const isProfileComplete = (snap) => {
       await auth.currentUser.reload();
       const user = auth.currentUser;
 
-      if (!user) {
+      const skipAllowed =
+        typeof window !== "undefined" && canSkipEmailVerification(window.location.hostname);
+      if (!user || (!user.emailVerified && !skipAllowed)) {
         setErrors({
           verificationCode:
             "Not verified yet. Open the link in your inbox (check your spam folder), then tap this button again.",
