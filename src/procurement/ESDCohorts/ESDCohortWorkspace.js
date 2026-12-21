@@ -454,7 +454,7 @@ export default function ESDCohortWorkspace() {
                   <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>Track Type</th>
                   <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>Sponsor & Envelope</th>
                   <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>Category & Sites</th>
-                  <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>Enrolled SMMEs</th>
+                  <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>Enrolled SMEs/NGOs</th>
                   <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)", textAlign: "center" }}>Status</th>
                 </tr>
               </thead>
@@ -498,7 +498,7 @@ export default function ESDCohortWorkspace() {
                       <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>{c.sites?.join(", ") || "National"}</div>
                     </td>
                     <td style={{ padding: "14px 16px", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                      {c.members?.length || 0} SMMEs
+                      {c.members?.length || 0} SMEs/NGOs
                     </td>
                     <td style={{ padding: "14px 16px", textAlign: "center" }}>
                       <span style={{ padding: "3px 8px", borderRadius: "10px", fontSize: "0.725rem", fontWeight: 600, background: "#E8F5E9", color: "#2E7D32" }}>
@@ -524,7 +524,7 @@ export default function ESDCohortWorkspace() {
                 Matching Candidates (Auto-Matched & Applied)
               </h3>
               <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-                Consolidated pool of algorithmic matches from your directory and incoming applicant SMMEs for ESD cohort onboarding.
+                Consolidated pool of algorithmic matches from your directory and incoming applicant SMEs/NGOs for ESD cohort onboarding.
               </p>
             </div>
 
@@ -774,7 +774,7 @@ export default function ESDCohortWorkspace() {
                             {c.status}
                           </span>
                           <span style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-                            {c.members?.length || 0} SMMEs Enrolled
+                            {c.members?.length || 0} SMEs/NGOs Enrolled
                           </span>
                         </div>
 
@@ -862,7 +862,7 @@ export default function ESDCohortWorkspace() {
               <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>ED, SD, & ESD combined tracks</div>
             </div>
             <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "16px 20px" }}>
-              <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>Enrolled SMMEs</div>
+              <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>Enrolled SMEs/NGOs</div>
               <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)", marginTop: "4px" }}>{totalEnrolled}</div>
               <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>Active developmental incubation</div>
             </div>
@@ -886,7 +886,7 @@ export default function ESDCohortWorkspace() {
               <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "0.825rem", color: "var(--wl-primary, #5D4037)", lineHeight: "1.8" }}>
                 <li>Close statutory compliance & certification gaps for local host community suppliers.</li>
                 <li>Provide targeted grant & loan capital matching to finance equipment acquisition.</li>
-                <li>Fast-track high-potential SMMEs from Tier 2/3 subcontracts to direct vendor contracts.</li>
+                <li>Fast-track high-potential SMEs/NGOs from Tier 2/3 subcontracts to direct vendor contracts.</li>
                 <li>Benchmark quarterly BIG score trajectory against sector enterprise baselines.</li>
               </ul>
             </div>

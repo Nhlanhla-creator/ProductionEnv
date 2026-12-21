@@ -114,7 +114,7 @@ export default function ApplicationDetails({ data = {}, updateData }) {
         <div className={styles.section}>
           <h3 className={styles.subSectionTitle}>1. Overview and Objectives</h3>
           <p className={styles.helperText}>
-            (A short paragraph on what you are looking for (e.g., "We fund growth-stage South African SMEs in agritech with proven revenues above R2M. Our focus is high-impact, scalable businesses.")
+            (A short paragraph on what you are looking for (e.g., "We fund growth-stage South African SMEs in agritech with proven revenues above R2M. Our focus is high-impact, scalable SMEs/NGOs.")
           </p>
           <FormField label="">
             <textarea
@@ -200,7 +200,7 @@ export default function ApplicationDetails({ data = {}, updateData }) {
 
         {/* 4. Mandatory Documents for SMSE Application - CLEAN TABLE FORMAT */}
         <div className={styles.section}>
-          <h3 className={styles.subSectionTitle}>4. Mandatory Documents for SMSE Application</h3>
+          <h3 className={styles.subSectionTitle}>4. Mandatory Documents for SME/NGO Application</h3>
           
           <table style={tableStyle}>
             <thead>

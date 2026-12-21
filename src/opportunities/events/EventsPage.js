@@ -112,7 +112,7 @@ export default function EventsPage() {
   const go = (name, id = null) => { setScreen((s) => ({ name, id, from: ["foryou", "explore", "mine"].includes(s.name) ? s.name : s.from })); window.scrollTo?.(0, 0); };
   const tab = screen.name === "event" ? screen.from : screen.name;
   const cur = screen.id && assessed.find((a) => a.o.id === screen.id);
-  const company = sme.profile?.entityOverview?.tradingName || sme.profile?.entityOverview?.registeredName || "your business";
+  const company = sme.profile?.entityOverview?.tradingName || sme.profile?.entityOverview?.registeredName || "your organisation";
 
   return (
     <div className="big-kit" style={{ fontFamily: FONT.body, color: INK.body, ...TYPE.body, display: "grid", gap: 24, maxWidth: 1200 }}>

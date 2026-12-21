@@ -47,7 +47,7 @@ export default function FunderMatches({ matches, closedCount = 0, sample, sample
       hint: "From the matching engine: how well this funder's mandate fits your request.",
       render: (m) => <span title={(m.fitReasons || []).join(". ")}><FitSignal fit={m.fit} /></span> },
     { key: "adjusted", label: "Your BIG Score for this funder", width: 200, sortValue: (m) => m.result?.adjusted, exportValue: (m) => m.result?.adjusted,
-      hint: "Your pillar scores, weighted the way this funder judges a business. Click to see how.",
+      hint: "Your pillar scores, weighted the way this funder judges an organisation. Click to see how.",
       render: (m) => {
         const r = m.result
         if (r?.status !== "assessed") return <span style={{ color: INK.muted }}>Not assessed</span>

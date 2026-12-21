@@ -19,7 +19,7 @@ export const applicationType = [
   { 
     value: "Enterprise Supplier Development", 
     label: "Enterprise Supplier Development (ESD)",
-    tooltip: "South African program developing black/women/youth-owned businesses through procurement and support"
+    tooltip: "South African program developing black/women/youth-owned SMEs/NGOs through procurement and support"
   },
   { 
     value: "Technical Assistance", 
@@ -82,7 +82,7 @@ export const businessFundingStage = [
   { 
     value: "MBO", 
     label: "MBO",
-    tooltip: "Management Buyout: Existing team buys the business"
+    tooltip: "Management Buyout: Existing team buys the organisation"
   },
   { 
     value: "MBI", 
@@ -239,7 +239,7 @@ export const fundingCategoryOptions = [
   { 
     value: "Acquisition", 
     label: "Acquisition", 
-    tooltip: "Purchase businesses, franchises, major assets"
+    tooltip: "Purchase SMEs/NGOs, franchises, major assets"
   },
   { 
     value: "Business Development", 

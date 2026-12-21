@@ -302,7 +302,7 @@ const FindMatches = () => {
                         <h3>No matching investors found</h3>
                         <p>
                             {investors.length === 0
-                                ? "We couldn't find any investors that match your business profile."
+                                ? "We couldn't find any investors that match your organisation's profile."
                                 : "Try adjusting your search filters to see more matches."}
                         </p>
                     </div>

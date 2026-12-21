@@ -96,7 +96,7 @@ export function RequestFunding() {
   return (
     <TabbedPage
       title="Funding"
-      intro="What your business needs to raise. Each request is matched to funders in My Opportunities."
+      intro="What your organisation's needs to raise. Each request is matched to funders in My Opportunities."
       tabs={[
         { id: "requests", label: "My funding requests", render: () => <FundingRequestsList /> },
         // The old profile-based form, kept until its applications are moved into funding requests.
@@ -153,7 +153,7 @@ export function OpportunityCustomers() {
   return (
     <TabbedPage
       title="BIG Marketplace Requests"
-      intro="Discover businesses looking for the products and services your company offers."
+      intro="Discover SMEs/NGOs looking for the products and services your company offers."
       hero="customers"
       tabs={[{ id: "matches", label: "Matched requests", render: () => <CustomerMatchesPage /> }]}
     />
@@ -181,7 +181,7 @@ export function OpportunityFunding() {
         // connected, the current funder matching stays as its own tab so nothing live is lost.
         { id: "matches", label: "Funder matches", render: () => <AllFunderMatches /> },
         { id: "current", label: "Current matching", render: () => <FundingMatchesPage /> },
-        { id: "calls", label: "Open calls", render: () => <OpportunityHub types={["funding"]} intro="BIG RADAR: funding calls, grants and competitions from funders, DFIs and corporates, matched to your business." /> },
+        { id: "calls", label: "Open calls", render: () => <OpportunityHub types={["funding"]} intro="BIG RADAR: funding calls, grants and competitions from funders, DFIs and corporates, matched to your organisation." /> },
       ]}
     />
   )
@@ -191,7 +191,7 @@ export function OpportunitySupport() {
   return (
     <TabbedPage
       title="Get the support to grow."
-      intro="Accelerators, incubators and supplier development programmes that match your business."
+      intro="Accelerators, incubators and supplier development programmes that match your organisation."
       hero="growth"
       tabs={[
         { id: "matches", label: "Programme matches", render: () => <SupportProgramMatchesPage /> },

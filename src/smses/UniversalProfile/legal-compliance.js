@@ -706,7 +706,7 @@ export default function LegalCompliance({ data = {}, updateData, isNGO: isNGOPro
               className="w-full px-3 py-2 border border-brown-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brown-500"
             />
             <Tooltip
-              content="Your Tax Clearance PIN is issued by SARS and can be verified on eFiling. It confirms your business's tax compliance status."
+              content="Your Tax Clearance PIN is issued by SARS and can be verified on eFiling. It confirms your organisation's tax compliance status."
               position="top"
             >
               <HelpCircle className="w-4 h-4 text-brown-400 cursor-help hover:text-brown-600 transition-colors flex-shrink-0" />

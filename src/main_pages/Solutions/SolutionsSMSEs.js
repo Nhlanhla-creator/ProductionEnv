@@ -47,7 +47,7 @@ const SolutionsSMSEs = () => {
       icon: <FaAward size={24} />,
       image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=400&h=300&q=80',
       title: 'BIG Score',
-      description: 'Get your business scored and benchmarked against industry standards.',
+      description: 'Get your organisation scored and benchmarked against industry standards.',
       color: colors.primary,
     },
     {
@@ -61,7 +61,7 @@ const SolutionsSMSEs = () => {
       icon: <FaSearchDollar size={24} />,
       image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=400&h=300&q=80',
       title: 'Funding Matchmaking',
-      description: 'Get matched with funders and investors looking for businesses like yours.',
+      description: 'Get matched with funders and investors looking for SMEs/NGOs like yours.',
       color: colors.amber,
     },
     {
@@ -82,7 +82,7 @@ const SolutionsSMSEs = () => {
       icon: <FaUserTie size={24} />,
       image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=400&h=300&q=80',
       title: 'Advisor Marketplace',
-      description: 'Connect with expert advisors who can help you grow your business.',
+      description: 'Connect with expert advisors who can help you grow your organisation.',
       color: colors.orange,
     },
     {
@@ -184,7 +184,7 @@ const SolutionsSMSEs = () => {
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
                 }}>
-                  Solutions for African Businesses
+                  Solutions for African SMEs/NGOs
                 </span>
               </div>
               
@@ -208,7 +208,7 @@ const SolutionsSMSEs = () => {
                 margin: '0 0 24px',
                 maxWidth: '500px',
               }}>
-                Businesses use BIG Marketplace to build verified profiles, get scored, and unlock funding, procurement, and growth opportunities.
+                SMEs/NGOs use BIG Marketplace to build verified profiles, get scored, and unlock funding, procurement, and growth opportunities.
               </p>
 
               <button
@@ -529,7 +529,7 @@ const SolutionsSMSEs = () => {
               marginLeft: 'auto',
               marginRight: 'auto',
             }}>
-              Join thousands of African businesses already growing with BIG Marketplace.
+              Join thousands of African SMEs/NGOs already growing with BIG Marketplace.
             </p>
             <button
               onClick={() => navigate('/LoginRegister')}

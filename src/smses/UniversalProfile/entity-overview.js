@@ -1048,7 +1048,7 @@ export default function EntityOverview({ data = {}, updateData, isNGO: isNgoProp
             maxLength={1500}
             placeholder={isNGO
               ? "Provide a summary of your organisation's background, core community programmes, and long-term vision..."
-              : "Brief overview of your business..."}
+              : "Brief overview of your organisation..."}
           />
           <div style={{
             fontSize: '12px',

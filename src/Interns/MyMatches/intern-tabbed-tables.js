@@ -455,11 +455,11 @@ const SmsRatingModal = ({ internship, isOpen, onClose }) => {
    ════════════════════════════════════════════════════════════════════════ */
 const COLUMN_DEFS = {
   fundType: { label: "Monthly Stipend", width: 178, filterType: "fundType", visible: true, priority: 2, sortable: true, tooltip: "What the placement pays per month, as recorded on the application." },
-  location: { label: "Location", width: 152, filterType: "location", visible: true, priority: 3, sortable: true, tooltip: "Where the business is based." },
+  location: { label: "Location", width: 152, filterType: "location", visible: true, priority: 3, sortable: true, tooltip: "Where the organisation is based." },
   completionDate: { label: "Completion Date", width: 172, filterType: "completionDate", visible: true, priority: 3, sortable: true, tooltip: "When the placement finished. Blank while it's still running." },
-  sector: { label: "Sector", width: 158, filterType: "sector", visible: true, priority: 3, sortable: true, tooltip: "The industry the business trades in." },
+  sector: { label: "Sector", width: 158, filterType: "sector", visible: true, priority: 3, sortable: true, tooltip: "The industry the organisation trades in." },
   duration: { label: "Duration", width: 146, filterType: "duration", visible: true, priority: 4, sortable: true, tooltip: "How long the placement runs for." },
-  rating: { label: "Rating", align: "center", width: 158, filterType: "rating", visible: true, priority: 1, sortable: true, tooltip: "The average rating interns have given this business, across every review on file — not just yours." },
+  rating: { label: "Rating", align: "center", width: 158, filterType: "rating", visible: true, priority: 1, sortable: true, tooltip: "The average rating interns have given this organisation, across every review on file — not just yours." },
   status: { label: "Status", width: 158, filterType: "status", visible: true, priority: 1, sortable: true, tooltip: "Where the placement stands: accepted, confirmed, active, signed or completed." },
   absorptionStatus: { label: "Post-Internship", width: 180, filterType: "absorptionStatus", visible: true, priority: 2, sortable: true, tooltip: "What happened after the placement ended — hired, extended, under review, or not continuing. You set this from the detail pop-up." },
 
@@ -485,8 +485,8 @@ const ACTION_KEY = "__action__"
 const FIXED_WIDTHS = { [COMPANY_KEY]: 230, [ACTION_KEY]: 190 }
 const MIN_COLUMN_WIDTH = 84
 
-const NAME_TOOLTIP = "The business you were placed with. Click the eye to open the full record and set the post-internship outcome."
-const ACTION_TOOLTIP = "Open the full record for this placement, or rate the business so other interns can see what it was like."
+const NAME_TOOLTIP = "The organisation you were placed with. Click the eye to open the full record and set the post-internship outcome."
+const ACTION_TOOLTIP = "Open the full record for this placement, or rate the organisation so other interns can see what it was like."
 
 const EMPTY_FILTERS = {
   name: "",

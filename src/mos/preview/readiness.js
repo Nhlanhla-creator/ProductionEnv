@@ -51,7 +51,7 @@ export const FUNDING = [
     ["Track record on similar work", "At least one completed job", "Two years on this contract", "met", "commercial"],
     ["Supplier terms in place", "Supply agreements cover the order", "Fuel, tyres and parts contracted", "met", "supply"]],
     fix: ["Fill the night-shift vacancies before taking on more volume"] },
-  { id: "equity", name: "Equity", icon: PieChart, color: P.plum, who: "Private equity, angel and impact investors", what: "Investment for a share of the business", checks: [
+  { id: "equity", name: "Equity", icon: PieChart, color: P.plum, who: "Private equity, angel and impact investors", what: "Investment for a share of the organisation", checks: [
     ["Growth story", "Clear plan to grow 3x or more", "R412m to R500m plan, second customer", "partly", "commercial"],
     ["Management depth and governance", "Board, controls, succession", "Governance score 52; no succession plan", "no", "legal"],
     ["Scalable model", "Proven beyond one customer", "One customer so far", "no", "commercial"],
@@ -215,7 +215,7 @@ export function FundabilityPage({ mod, go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       {mod && <OwnedBy mod={mod} rows={owned} title={`What ${mod.label} owns in fundability`} intro={mod.id === "finance" ? "Finance leads fundability. These are the checks Finance owns directly; the rest sit with the functions shown in each assessment." : `Finance leads fundability, but funders also check things ${mod.label} delivers. These are the checks ${mod.label} owns across every funding type.`} />}
-      <Card title="Is the business fundable?" aside={need ? "Best fit for this need first. Select one to see its assessment." : "From the easiest funding to get to the hardest. Select one to see its assessment."}>
+      <Card title="Is the organisation fundable?" aside={need ? "Best fit for this need first. Select one to see its assessment." : "From the easiest funding to get to the hardest. Select one to see its assessment."}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
           <label style={{ fontSize: 13, fontWeight: 700, color: T.ink, display: "inline-flex", gap: 8, alignItems: "center" }}>What do you need funding for?
             <select aria-label="Funding need" value={need} onChange={(e) => setNeed(e.target.value)} style={{ border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit" }}>{NEEDS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select>

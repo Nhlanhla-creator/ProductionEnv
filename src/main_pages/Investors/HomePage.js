@@ -121,7 +121,7 @@ const DisclaimerModal = ({ onClose, navigate }) => {
           color: colors.dark,
           marginBottom: '25px'
         }}>
-          Your participation in this early testing phase is incredibly valuable. It helps us shape a better platform for Africa's boldest businesses.
+          Your participation in this early testing phase is incredibly valuable. It helps us shape a better platform for Africa's boldest SMEs/NGOs.
         </p>
         
         <p style={{
@@ -232,13 +232,13 @@ const HomePageInvestor = () => {
   // Benefit card data for consistent structure
   const benefitCards = [
     {
-      title: "SMSEs",
+      title: "SMEs/NGOs",
       icon: <FaUsers size={24} />,
       color: colors.primary,
       tagline: "Be Seen. Be Matched. Grow.",
       description: "Get matched with the right funders, service providers, and strategic support — all through one universal profile and your BIG Score.",
       howItWorksLink: "/HowItWorksSMSE",
-      tooltip: "SMSEs = Small, Medium and Social Enterprises."
+      tooltip: "SMEs/NGOs = SMEs and NGOs."
     },
     {
       title: "Investors",
@@ -247,14 +247,14 @@ const HomePageInvestor = () => {
       tagline: "Discover. Verify. Invest.",
       description: "Access verified, investment-ready SMEs with transparent scoring, compliance checks, and predictive insights",
       howItWorksLink: "/HowItWorksInvestors",
-      tooltip: "Investors include venture capitalists, angel investors, impact investors, and other funding institutions looking for investment-ready businesses."
+      tooltip: "Investors include venture capitalists, angel investors, impact investors, and other funding institutions looking for investment-ready SMEs/NGOs."
     },
     {
       title: "Corporates",
       icon: <MdCorporateFare size={24} />,
       color: colors.dark,
       tagline: "Source. Partner. Amplify impact.",
-      description: "Accelerate CSI & ESD impact by sourcing verified SMSEs that align with your goals.",
+      description: "Accelerate CSI & ESD impact by sourcing verified SMEs/NGOs that align with your goals.",
       howItWorksLink: "/HowItWorksCorporates",
       tooltip: "Corporates include large companies looking for suppliers, partners, or investment opportunities through their CSI, ESD or procurement programs."
     },
@@ -265,7 +265,7 @@ const HomePageInvestor = () => {
       tagline: "Accelerate.Mentor. Fund. Track.",
       description: "Whether you're an incubator, accelerator, or donor — support high-potential SMEs and monitor cohort outcomes via the BIG Score.",
       howItWorksLink: "/HowItWorksAccelerators",
-      tooltip: "Support partners include incubators, accelerators, development agencies and other organizations that support SMSE growth."
+      tooltip: "Support partners include incubators, accelerators, development agencies and other organizations that support SME/NGO growth."
     }
   ];
 
@@ -413,7 +413,7 @@ const HomePageInvestor = () => {
                   margin: '0 0 20px 0',
                   opacity: 0.9
                 }}>
-                  Africa's AI-powered platform connecting high-growth businesses to funders, services, and strategic support—through one universal profile and the trusted BIG Score.
+                  Africa's AI-powered platform connecting high-growth SMEs/NGOs to funders, services, and strategic support—through one universal profile and the trusted BIG Score.
                 </p>
 
                 <div style={{ 
@@ -539,7 +539,7 @@ const HomePageInvestor = () => {
         height: '100%',
       }}>
         <div className="tooltip">
-          SMSEs = Small, Medium and Social Enterprises.
+          SMEs/NGOs = SMEs and NGOs.
         </div>
         <div style={{
           backgroundColor: `${colors.primary}10`,
@@ -561,7 +561,7 @@ const HomePageInvestor = () => {
           color: colors.dark,
           textTransform: 'uppercase',
         }}>
-          SMSEs
+          SMEs/NGOs
         </h3>
         <p style={{
           fontSize: isMobile ? '0.9rem' : '1rem',
@@ -637,7 +637,7 @@ const HomePageInvestor = () => {
         height: '100%',
       }}>
         <div className="tooltip">
-          Investors include venture capitalists, angel investors, impact investors, and other funding institutions looking for investment-ready businesses.
+          Investors include venture capitalists, angel investors, impact investors, and other funding institutions looking for investment-ready SMEs/NGOs.
         </div>
         <div style={{
           backgroundColor: `${colors.secondary}10`,
@@ -774,7 +774,7 @@ const HomePageInvestor = () => {
           marginBottom: '15px',
           flexGrow: 1,
         }}>
-          Accelerate CSI & ESD impact by sourcing verified SMSEs that align with your goals.
+          Accelerate CSI & ESD impact by sourcing verified SMEs/NGOs that align with your goals.
         </p>
         <div style={{ marginTop: 'auto' }}>
           <Link
@@ -833,7 +833,7 @@ const HomePageInvestor = () => {
         height: '100%',
       }}>
         <div className="tooltip">
-          Support partners include incubators, accelerators, development agencies and other organizations that support SMSE growth.
+          Support partners include incubators, accelerators, development agencies and other organizations that support SME/NGO growth.
         </div>
         <div style={{
           backgroundColor: `${colors.accent}10`,
@@ -931,7 +931,7 @@ const HomePageInvestor = () => {
         height: '100%',
       }}>
         <div className="tooltip">
-          Join as a strategic advisor or board candidate. Get matched to businesses that need your skills — and get recognized.
+          Join as a strategic advisor or board candidate. Get matched to SMEs/NGOs that need your skills — and get recognized.
         </div>
         <div style={{
           backgroundColor: `${colors.accent}10`,
@@ -970,7 +970,7 @@ const HomePageInvestor = () => {
           marginBottom: '15px',
           flexGrow: 1,
         }}>
-          Connect with businesses that need your expertise and grow your advisory practice.
+          Connect with SMEs/NGOs that need your expertise and grow your advisory practice.
         </p>
         <div style={{ marginTop: 'auto' }}>
           <Link
@@ -1141,7 +1141,7 @@ const HomePageInvestor = () => {
                         paddingLeft: '20px',
                         marginBottom: '12px'
                       }}>
-                        <li style={{ marginBottom: '6px' }}>SMSEs prove their credibility.</li>
+                        <li style={{ marginBottom: '6px' }}>SMEs/NGOs prove their credibility.</li>
                         <li style={{ marginBottom: '6px' }}>
                           Funders find verified opportunities.
                         </li>
@@ -1174,7 +1174,7 @@ const HomePageInvestor = () => {
                     fontStyle: 'italic',
                     textTransform: 'uppercase'
                   }}>
-                    The BIG Marketplace ecosystem connects verified businesses to funders, support partners, corporates, and strategic advisors — all in one place.
+                    The BIG Marketplace ecosystem connects verified SMEs/NGOs to funders, support partners, corporates, and strategic advisors — all in one place.
                   </p>
                 </div>
               </div>
@@ -1279,7 +1279,7 @@ const HomePageInvestor = () => {
                     color: colors.dark,
                     marginBottom: '15px'
                   }}>
-                    The BIG Score combines data across four core areas to evaluate how investment-ready your business is:
+                    The BIG Score combines data across four core areas to evaluate how investment-ready your organisation is:
                   </p>
                   <ul style={{ 
                     listStyleType: 'none',
@@ -1341,7 +1341,7 @@ const HomePageInvestor = () => {
                     color: colors.dark,
                     marginBottom: '15px'
                   }}>
-                    Your BIG Score opens doors to opportunities matched to your business's current stage and potential.
+                    Your BIG Score opens doors to opportunities matched to your organisation's current stage and potential.
                   </p>
                   <div style={{
                     display: 'grid',
@@ -1661,7 +1661,7 @@ const HomePageInvestor = () => {
                     lineHeight: '1.6',
                     color: colors.dark
                   }}>
-                    <strong>To give Africa's boldest businesses the credibility, connections, and capital they need — and a seat at every table that matters.</strong>
+                    <strong>To give Africa's boldest SMEs/NGOs the credibility, connections, and capital they need — and a seat at every table that matters.</strong>
                   </p>
                 </div>
                 

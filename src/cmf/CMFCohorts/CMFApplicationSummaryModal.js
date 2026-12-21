@@ -446,7 +446,7 @@ export default function CMFApplicationSummaryModal({
 
   const handleSubmitApplication = async () => {
     if (!isActiveSupport) {
-      alert("Only businesses in Active Support can apply for services or support through CMF.")
+      alert("Only SMEs/NGOs in Active Support can apply for services or support through CMF.")
       return
     }
     if (!selectedPartnerId) {
@@ -665,7 +665,7 @@ export default function CMFApplicationSummaryModal({
           {!isActiveSupport && (
             <div className="bg-[#fff3e0] border border-[#ffe0b2] rounded-xl p-3.5 text-xs text-[#e65100] flex items-center gap-2 font-semibold shadow-sm">
               <AlertCircle size={16} className="flex-shrink-0" />
-              Only businesses in "Active Support" can apply for services or support through CMF. Applications for {cohort?.smeName} are currently disabled.
+              Only SMEs/NGOs in "Active Support" can apply for services or support through CMF. Applications for {cohort?.smeName} are currently disabled.
             </div>
           )}
 
@@ -1221,7 +1221,7 @@ export default function CMFApplicationSummaryModal({
             type="button"
             disabled={!selectedPartnerId || submitting || !isActiveSupport}
             onClick={handleSubmitApplication}
-            title={!isActiveSupport ? "Only businesses in Active Support can apply for services or support through CMF" : ""}
+            title={!isActiveSupport ? "Only SMEs/NGOs in Active Support can apply for services or support through CMF" : ""}
             className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#7d5a50] to-[#4a352f] hover:shadow-lg transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {submitting ? (

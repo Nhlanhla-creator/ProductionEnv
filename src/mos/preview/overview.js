@@ -237,7 +237,7 @@ export default function AtAGlance({ go, byFunction, howItRuns, healthNow, initia
         <StatCard icon={TriangleAlert} color={P.sienna} label="High risks" value={highRisks} unit="rated 12+" delta={`${RISKS.filter((r) => r.trend === "up").length} rising`} good={false} onClick={() => go("/mos/risk")} />
         <StatCard icon={ListChecks} color={P.plum} label="Overdue actions" value={overdue} unit="company-wide" delta={overdue ? "Raise at the next RAP" : "None overdue"} good={!overdue} onClick={() => go("/mos/review")} />
       </div>
-      <ViewSwitch views={[{ id: "health", label: "Health against the baseline" }, { id: "strategy", label: "Against the strategy" }, { id: "functions", label: "By function" }, { id: "runs", label: "How the business runs" }]} active={view} onPick={setView} />
+      <ViewSwitch views={[{ id: "health", label: "Health against the baseline" }, { id: "strategy", label: "Against the strategy" }, { id: "functions", label: "By function" }, { id: "runs", label: "How the organisation runs" }]} active={view} onPick={setView} />
       {view === "health" && healthNow}
       {view === "strategy" && <AgainstStrategy go={go} />}
       {view === "functions" && byFunction}

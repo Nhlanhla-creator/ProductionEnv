@@ -351,7 +351,7 @@ export default function CatalystApplicationBrief({ data = {}, updateData }) {
               onChange={handleChange}
               rows={3}
               className={styles.formTextarea}
-              placeholder='e.g., "We prioritize businesses that address social challenges, create jobs in underserved communities, or promote environmental sustainability. B-BBEE Level 2 or higher preferred."'
+              placeholder='e.g., "We prioritize SMEs/NGOs that address social challenges, create jobs in underserved communities, or promote environmental sustainability. B-BBEE Level 2 or higher preferred."'
             />
           </FormField>
         </div>

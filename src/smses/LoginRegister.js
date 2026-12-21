@@ -60,7 +60,7 @@ const ROLE_CARDS = [
     id: "Business",
     title: "Business",
     icon: <Briefcase size={20} />,
-    hoverInfo: "Commercial businesses seeking growth, markets, suppliers, funding, partnerships, etc.",
+    hoverInfo: "SMEs and NGOs seeking growth, markets, suppliers, funding and partnerships.",
   },
   {
     id: "NonProfit",
@@ -90,7 +90,7 @@ const ROLE_CARDS = [
     id: "CapitalMarketFacilitators",
     title: "Capital and Market Facilitators",
     icon: <Landmark size={20} />,
-    hoverInfo: "Organisations that help connect businesses to capital and market opportunities.",
+    hoverInfo: "Organisations that help connect SMEs/NGOs to capital and market opportunities.",
   },
   {
     id: "BusinessAssociation",
@@ -102,7 +102,7 @@ const ROLE_CARDS = [
     id: "Advisors",
     title: "Advisor",
     icon: <Users size={20} />,
-    hoverInfo: "Offer your expertise to growing businesses.",
+    hoverInfo: "Offer your expertise to growing SMEs/NGOs.",
   },
   {
     id: "Interns",
@@ -133,7 +133,7 @@ const ROLE_OBJECTIVES = {
     { id: "compliance-maintain", title: "Keep our compliance documents organised, current and shareable", service: "Compliance Vault" },
     { id: "funding", title: "Find funding or investment", service: "Funding Matchmaking + BIG Score" },
     { id: "corporate-customers", title: "Win corporate customers and become supplier-ready", service: "Procurement Matchmaking + Supplier Readiness + Compliance Support" },
-    { id: "sell-b2b", title: "Sell products or services to other businesses on BIG", service: "Procurement Matchmaking" },
+    { id: "sell-b2b", title: "Sell products or services to other SMEs/NGOs on BIG", service: "Procurement Matchmaking" },
     { id: "find-suppliers", title: "Find suppliers, partners or subcontractors", service: "Procurement Matchmaking" },
     { id: "improve-execution", title: "Improve our strategy, finance, operations, ESG and execution", service: "Growth Suite + Advisor Marketplace" },
     { id: "find-advisor", title: "Find an advisor, mentor or board member", service: "Advisor Marketplace" },
@@ -159,8 +159,8 @@ const ROLE_OBJECTIVES = {
     { id: "run-esd", title: "Run or monitor an ESD/Transformation programme", service: "ESD Platform + Programme Intelligence + Growth Suite" },
   ],
   Investor: [
-    { id: "find-investable", title: "Find investment-ready or finance-ready businesses", service: "Funding Matchmaking + BIG Score" },
-    { id: "invite-apply", title: "Invite businesses to apply for a funding opportunity", service: "Funding Pipeline" },
+    { id: "find-investable", title: "Find investment-ready or finance-ready SMEs/NGOs", service: "Funding Matchmaking + BIG Score" },
+    { id: "invite-apply", title: "Invite SMEs/NGOs to apply for a funding opportunity", service: "Funding Pipeline" },
     { id: "screen-dd", title: "Screen opportunities and conduct due diligence", service: "BIG Score + Due Diligence" },
     { id: "manage-pipeline", title: "Manage a deal pipeline", service: "Funding Pipeline" },
     { id: "monitor-portfolio", title: "Monitor and support an existing portfolio", service: "Portfolio Intelligence + Growth Suite" },
@@ -195,7 +195,7 @@ const ROLE_OBJECTIVES = {
   Advisors: [
     { id: "offer-advisory", title: "Offer advisory, mentoring or coaching services", service: "Advisor Marketplace" },
     { id: "board-roles", title: "Find board or governance roles", service: "Advisor Marketplace" },
-    { id: "receive-leads", title: "Receive qualified leads from businesses", service: "Advisor Marketplace + Referral Engine" },
+    { id: "receive-leads", title: "Receive qualified leads from SMEs/NGOs", service: "Advisor Marketplace + Referral Engine" },
     { id: "join-cohort", title: "Join a programme or cohort as an expert", service: "Advisor Marketplace + Programme Matching" },
     { id: "build-profile", title: "Build a visible, verified expertise profile", service: "Advisor Verification" },
   ],
@@ -247,7 +247,7 @@ const ROLE_DEFINITIONS = {
   },
   Corporate: {
     roleType: "Organisation",
-    chooseIf: "Choose this if your organisation wants to source, develop, sponsor or monitor businesses, suppliers, programmes or talent.",
+    chooseIf: "Choose this if your organisation wants to source, develop, sponsor or monitor SMEs/NGOs, suppliers, programmes or talent.",
     typicallyUsedBy: "Large companies, state-owned entities, government departments and other institutional buyers or sponsors.",
     whatYouCanDo: [
       "Discover and assess suppliers",
@@ -280,7 +280,7 @@ const ROLE_DEFINITIONS = {
   },
   CapitalMarketFacilitators: {
     roleType: "Organisation",
-    chooseIf: "Choose this if your organisation actively helps businesses secure capital, customers or commercial opportunities.",
+    chooseIf: "Choose this if your organisation actively helps SMEs/NGOs secure capital, customers or commercial opportunities.",
     typicallyUsedBy: "Capital-raising advisers, market-access firms, transaction advisers, deal originators and specialist SME facilitators.",
     whatYouCanDo: [
       "Onboard SME clients",
@@ -302,12 +302,12 @@ const ROLE_DEFINITIONS = {
   },
   Advisors: {
     roleType: "Individual",
-    chooseIf: "Choose this if you personally want to advise, mentor, coach, serve on a board or deliver specialist expertise to businesses.",
+    chooseIf: "Choose this if you personally want to advise, mentor, coach, serve on a board or deliver specialist expertise to SMEs/NGOs.",
     typicallyUsedBy: "Experienced executives, independent professionals, board candidates, mentors, coaches and technical specialists.",
     whatYouCanDo: [
       "Create a trusted expertise profile",
       "Receive relevant advisory or board opportunities",
-      "Connect with qualified businesses",
+      "Connect with qualified SMEs/NGOs",
       "Manage engagements and referrals",
     ],
   },
@@ -319,7 +319,7 @@ const ROLE_DEFINITIONS = {
       "Build a skills profile",
       "Complete readiness activities",
       "Discover and apply for placements",
-      "Match with businesses and track your development journey",
+      "Match with SMEs/NGOs and track your development journey",
     ],
   },
   InternSponsor: {
@@ -416,7 +416,7 @@ PART B: PLATFORM TERMS & CONDITIONS
 
 1. Introduction & Acceptance
 1.1. By registering on BIG Marketplace, you agree to these Terms & Conditions and the accompanying Mutual NDA.
-1.2. These terms govern the use of the BIG Marketplace platform, a trust-based ecosystem designed to match high-impact businesses with funders, service providers, and growth enablers.
+1.2. These terms govern the use of the BIG Marketplace platform, a trust-based ecosystem designed to match high-impact SMEs/NGOs with funders, service providers, and growth enablers.
 1.3. All users agree to act in good faith and uphold the integrity, confidentiality, and accountability standards of the platform.
 
 2. Universal User Responsibilities
@@ -451,7 +451,7 @@ PART B: PLATFORM TERMS & CONDITIONS
 5.3. Commit to:
 - Delivering services aligned with scope and professional ethics
 - Participating in quality reviews and satisfaction ratings
-- Not circumventing the platform once matched with a business
+- Not circumventing the platform once matched with an organisation
 
 6. Corporates / Accelerators / Incubators
 6.1. May access the SME database via:
@@ -1495,11 +1495,11 @@ const getRoleDashboardName = (role) => {
     "Business Association": "Association and Member Organisations Dashboard",
     "BusinessAssociation": "Association and Member Organisations Dashboard",
     // Backward compatibility
-    "Small and Medium Social Enterprises": "SMSEs Dashboard",
-    SMSEs: "SMSEs Dashboard",
-    SMSE: "SMSEs Dashboard",
-    SME: "SMSEs Dashboard",
-    "SME/BUSINESS": "SMSEs Dashboard",
+    "Small and Medium Social Enterprises": "SMEs/NGOs Dashboard",
+    SMSEs: "SMEs/NGOs Dashboard",
+    SMSE: "SMEs/NGOs Dashboard",
+    SME: "SMEs/NGOs Dashboard",
+    "SME/BUSINESS": "SMEs/NGOs Dashboard",
     Investor: "Investor Dashboard",
     Advisors: "Advisor Dashboard",
     Accelerators: "Catalyst Dashboard",
@@ -1521,8 +1521,8 @@ const getRoleDescription = (role) => {
     "Investor/Funder": "Discover investment opportunities and manage portfolio",
     "Corporate": "Source suppliers, innovation, and ESD opportunities",
     "Catalyst": "Support business growth and drive innovation",
-    "CapitalMarketFacilitators": "Connect businesses to capital and market opportunities",
-    "Advisor": "Connect with businesses and offer expertise",
+    "CapitalMarketFacilitators": "Connect SMEs/NGOs to capital and market opportunities",
+    "Advisor": "Connect with SMEs/NGOs and offer expertise",
     "Intern": "Access internship opportunities and career development",
     "Intern Sponsor": "Sponsor internship programs and build talent pipelines",
     "InternSponsor": "Sponsor internship programs and build talent pipelines",
@@ -1535,7 +1535,7 @@ const getRoleDescription = (role) => {
     SMSE: "Access funding, growth tools, and partnerships",
     SME: "Access funding, growth tools, and partnerships",
     Investor: "Discover investment opportunities and manage portfolio",
-    Advisors: "Connect with businesses and offer expertise",
+    Advisors: "Connect with SMEs/NGOs and offer expertise",
     Accelerators: "Support startups and drive innovation",
     Interns: "Access internship opportunities and career development",
     ProgramSponsor: "Manage intern programs and track placements",
@@ -2009,7 +2009,7 @@ const handleAdvisorCriteriaCancel = () => {
                 Design or deliver structured business-support programmes
               </button>
               <button className="quiz-option" onClick={() => handleQuizOrgNeed("help_others_capital")}>
-                Actively help other businesses secure capital or markets
+                Actively help other SMEs/NGOs secure capital or markets
               </button>
               <button className="quiz-option" onClick={() => handleQuizOrgNeed("represent_members")}>
                 Represent or serve a defined membership base

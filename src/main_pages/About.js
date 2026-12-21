@@ -15,7 +15,7 @@ const AboutPage = () => {
         <section className="about-hero">
           <div className="hero-overlay">
             <h1>Who We Are</h1>
-            <p className="hero-subtitle">Empowering businesses through innovative financial solutions and strategic partnerships</p>
+            <p className="hero-subtitle">Empowering SMEs/NGOs through innovative financial solutions and strategic partnerships</p>
           </div>
           <div className="curve-divider"></div>
         </section>
@@ -41,7 +41,7 @@ const AboutPage = () => {
               <div className="mission-card">
                 <FaChartLine className="mission-icon" />
                 <h3>Growth</h3>
-                <p>Providing tools and resources to help businesses scale sustainably.</p>
+                <p>Providing tools and resources to help SMEs/NGOs scale sustainably.</p>
               </div>
               <div className="mission-card">
                 <FaLightbulb className="mission-icon" />
@@ -72,7 +72,7 @@ const AboutPage = () => {
               <div className="value-item">
                 <FaGlobeAmericas className="value-icon" />
                 <h3>Sustainability</h3>
-                <p>We're committed to solutions that benefit businesses and communities long-term.</p>
+                <p>We're committed to solutions that benefit SMEs/NGOs and communities long-term.</p>
               </div>
             </div>
           </div>
@@ -95,7 +95,7 @@ const AboutPage = () => {
                 <div className="member-image placeholder-2"></div>
                 <h3>Maria Garcia</h3>
                 <p className="position">Chief Operations Officer</p>
-                <p className="bio">Operations expert focused on scaling businesses efficiently.</p>
+                <p className="bio">Operations expert focused on scaling SMEs/NGOs efficiently.</p>
               </div>
               <div className="team-member">
                 <div className="member-image placeholder-3"></div>

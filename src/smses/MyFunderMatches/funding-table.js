@@ -427,8 +427,8 @@ export const toISODateOnly = (value) => {
    ════════════════════════════════════════════════════════════════════════ */
 const COLUMN_DEFS = {
   applicationRequest: { label: "Application Request", width: 186, filterType: "applicationRequest", visible: true, priority: 2, sortable: true, tooltip: "The funding application this fund was matched to. Funds surfaced before you created an application show a dash." },
-  match: { label: "Match %", align: "center", width: 136, filterType: "match", visible: true, priority: 1, sortable: true, tooltip: "How well this fund's mandate fits your business — sector, stage, ticket size and instrument. Click the ? for the breakdown." },
-  adjustedBigScore: { label: "Adjusted BIG Score", align: "center", width: 162, filterType: "adjustedBigScore", visible: true, priority: 2, sortable: true, tooltip: "Your BIG Score re-weighted the way this particular funder scores businesses, so it can differ from your platform score." },
+  match: { label: "Match %", align: "center", width: 136, filterType: "match", visible: true, priority: 1, sortable: true, tooltip: "How well this fund's mandate fits your organisation — sector, stage, ticket size and instrument. Click the ? for the breakdown." },
+  adjustedBigScore: { label: "Adjusted BIG Score", align: "center", width: 162, filterType: "adjustedBigScore", visible: true, priority: 2, sortable: true, tooltip: "Your BIG Score re-weighted the way this particular funder scores SMEs/NGOs, so it can differ from your platform score." },
   fundingInstrument: { label: "Funding Instrument", width: 176, filterType: "fundingInstrument", visible: true, priority: 2, sortable: true, tooltip: "What form the money takes — debt, equity, grant, blended and so on." },
   fundingRange: { label: "Funding Range", width: 184, filterType: "fundingRange", visible: true, priority: 3, sortable: true, tooltip: "The smallest and largest cheque this fund writes. Ask outside that band and you'll usually be declined on size alone." },
   businessStage: { label: "Business Stage", width: 158, filterType: "businessStage", visible: true, priority: 3, sortable: true, tooltip: "The stages of business this fund backs, from idea through to established." },
@@ -438,7 +438,7 @@ const COLUMN_DEFS = {
 
   interestRate: { label: "Interest Rate", width: 140, filterType: "interestRate", visible: false, priority: 4, sortable: true, tooltip: "What the fund charges on debt, where it has published a rate." },
   investmentTerm: { label: "Investment Term", width: 152, filterType: "investmentTerm", visible: false, priority: 4, sortable: true, tooltip: "How long the funding runs before repayment or exit." },
-  equityExpectation: { label: "Equity Expectation", width: 162, filterType: "equityExpectation", visible: false, priority: 4, sortable: true, tooltip: "The share of your business the fund typically takes." },
+  equityExpectation: { label: "Equity Expectation", width: 162, filterType: "equityExpectation", visible: false, priority: 4, sortable: true, tooltip: "The share of your organisation the fund typically takes." },
   securityRequirements: { label: "Security Requirements", width: 180, filterType: "securityRequirements", visible: false, priority: 4, sortable: false, tooltip: "Collateral or guarantees the fund asks for before releasing money." },
   geographicMandate: { label: "Geographic Mandate", width: 176, filterType: "geographicMandate", visible: false, priority: 4, sortable: true, tooltip: "Where the fund is allowed to deploy capital. Outside it, they cannot invest even if everything else fits." },
   sectorMandate: { label: "Sector Mandate", width: 176, filterType: "sectorMandate", visible: false, priority: 4, sortable: true, tooltip: "The industries this fund backs. Generalist means no sector restriction." },
@@ -1105,7 +1105,7 @@ export function FundingTable({
       ])
 
       if (!profileSnap.exists()) {
-        setError("Complete your business profile first and your funding matches will appear here.")
+        setError("Complete your organisation's profile first and your funding matches will appear here.")
         setFunds([])
         return
       }

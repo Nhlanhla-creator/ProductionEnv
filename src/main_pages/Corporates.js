@@ -18,7 +18,7 @@ const HowItWorksCorporates = () => {
             style={activeTab === 'smse' ? styles.activeTab : styles.tab}
             onClick={() => setActiveTab('smse')}
           >
-            For SMSEs
+            For SMEs/NGOs
           </button>
           <button 
             style={activeTab === 'investors' ? styles.activeTab : styles.tab}

@@ -364,7 +364,7 @@ const ContactCatalysts = () => {
             </Title>
 
             <IntroMessage>
-              At BIG Marketplace, your success is our priority. As your trusted partner, we are dedicated to helping your business grow, adapt, and thrive in an ever-changing landscape. Let's achieve greatness together. Get in touch with us today to start your journey toward sustainable success.
+              At BIG Marketplace, your success is our priority. As your trusted partner, we are dedicated to helping your organisation grow, adapt, and thrive in an ever-changing landscape. Let's achieve greatness together. Get in touch with us today to start your journey toward sustainable success.
             </IntroMessage>
             
             {error && (

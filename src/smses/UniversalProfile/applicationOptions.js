@@ -212,7 +212,7 @@ export const industriesServedOptions = [
 // Section 11.2 — Customer type
 export const customerTypeOptions = [
   "Consumers / individuals",
-  "Micro and small businesses",
+  "Micro and small SMEs/NGOs",
   "Medium and large corporates",
   "Mines, plants and industrial operators",
   "OEMs and equipment suppliers",

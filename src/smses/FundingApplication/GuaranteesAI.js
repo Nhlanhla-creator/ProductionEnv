@@ -579,7 +579,7 @@ const getLabelColor = (label) => LABEL_COLORS[label] || LABEL_COLORS["Analysis F
 
 const ANALYSIS_STEPS = [
   { key: "extracting", label: "Reading your documents" },
-  { key: "profile", label: "Loading your business profile" },
+  { key: "profile", label: "Loading your organisation's profile" },
   { key: "analyzing", label: "Scoring your guarantees & collateral" },
   { key: "saving", label: "Saving your results" },
 ];

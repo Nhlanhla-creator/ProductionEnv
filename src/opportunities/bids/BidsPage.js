@@ -30,7 +30,7 @@ function UnlockBids({ label = "Unlock BIG BIDS", style = ui.primary }) {
   const [open, setOpen] = useState(false);
   return <>
     <button type="button" style={style} onClick={() => setOpen(true)}>{label}</button>
-    {open && <UnlockSheet moduleId="bids" title="See every tender that matches your business" line="You get every match, the bid or no-bid check, a bid workspace, the tender pack index and bid reminders. Exploring all open tenders stays free." back={window.location.pathname} onClose={() => setOpen(false)} />}
+    {open && <UnlockSheet moduleId="bids" title="See every tender that matches your organisation" line="You get every match, the bid or no-bid check, a bid workspace, the tender pack index and bid reminders. Exploring all open tenders stays free." back={window.location.pathname} onClose={() => setOpen(false)} />}
   </>;
 }
 const Upsell = ({ children }) => <div style={{ ...ui.card, padding: "16px 20px", borderStyle: "dashed", borderColor: BRAND.heatheredGrey, boxShadow: "none", display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center", flexWrap: "wrap" }}><span style={{ ...TYPE.small, fontSize: 14, color: INK.body, maxWidth: 680 }}>{children}</span><UnlockBids /></div>;
@@ -97,7 +97,7 @@ function ForYou({ ranked, sme, paid, mine, toggleSave, onOpen, goExplore, feedNo
   return (
     <div style={{ display: "grid", gap: 20 }}>
       <PageHero title="Win the right work." kind={first ? sceneFor(first.o) : "document"}
-        line={`Tenders matched to what ${sme.profile?.entityOverview?.tradingName || sme.profile?.entityOverview?.registeredName || "your business"} does, with what it takes to bid on each.`}
+        line={`Tenders matched to what ${sme.profile?.entityOverview?.tradingName || sme.profile?.entityOverview?.registeredName || "your organisation"} does, with what it takes to bid on each.`}
         stats={thin ? [] : [
           { n: matches.length, label: matches.length === 1 ? "match open now" : "matches open now" },
           { n: matches.filter((a) => (daysTo(a.o.closing_datetime) ?? 99) <= 7).length, label: "closing in 7 days", colour: "#F4B9B2" },
@@ -110,7 +110,7 @@ function ForYou({ ranked, sme, paid, mine, toggleSave, onOpen, goExplore, feedNo
           <a href="/profile" style={ui.primary}>Complete my profile</a><button type="button" onClick={goExplore} style={ui.button}>Explore all open tenders</button>
         </EmptyArt>
       ) : !matches.length ? (
-        <EmptyArt kind="calendar" title="No open tenders fit your business right now" line="BIG checks new tenders every day. Browse everything open, or widen your provinces and services.">
+        <EmptyArt kind="calendar" title="No open tenders fit your organisation right now" line="BIG checks new tenders every day. Browse everything open, or widen your provinces and services.">
           <button type="button" onClick={goExplore} style={ui.primary}>Explore all open tenders</button><a href="/profile" style={ui.button}>Update my profile</a>
         </EmptyArt>
       ) : (
@@ -165,7 +165,7 @@ function ForYou({ ranked, sme, paid, mine, toggleSave, onOpen, goExplore, feedNo
                 </div>
               </>
             )}
-            {!paid && matches.length > FREE_PICKS && <Upsell><strong style={{ color: INK.ink }}>{matches.length - FREE_PICKS} more tenders match your business.</strong> Unlock BIG BIDS to see every match, get alerts before closing dates, and plan and track your bids. Exploring all open tenders stays free.</Upsell>}
+            {!paid && matches.length > FREE_PICKS && <Upsell><strong style={{ color: INK.ink }}>{matches.length - FREE_PICKS} more tenders match your organisation.</strong> Unlock BIG BIDS to see every match, get alerts before closing dates, and plan and track your bids. Exploring all open tenders stays free.</Upsell>}
           </div>
         </>
       )}

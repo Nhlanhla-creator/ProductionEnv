@@ -1695,7 +1695,7 @@ const ProgramSponsorSubscriptions = ({ sidebarOpen = true, sidebarWidth = 280, o
             ) : (
               <>
                 <h1 style={styles.pageTitle}>Choose Your Plan</h1>
-                <p style={styles.subtitle}>Select the perfect plan for your business needs - first 3 months free!</p>
+                <p style={styles.subtitle}>Select the perfect plan for your organisation's needs - first 3 months free!</p>
               </>
             )}
 

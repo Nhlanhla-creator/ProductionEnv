@@ -398,7 +398,7 @@ const ReusableBillingHistory = ({
     doc.setFont("Helvetica", "normal");
     doc.setFontSize(9);
     doc.text("Payment Terms: Net 30 days", 14, 175);
-    doc.text("Thank you for your business!", 14, 185);
+    doc.text("Thank you for your organisation!", 14, 185);
 
     return doc;
   }
@@ -478,7 +478,7 @@ const ReusableBillingHistory = ({
     doc.setFont("Helvetica", "normal");
     doc.setFontSize(9);
     doc.text("Payment Terms: Immediate", 14, 175);
-    doc.text("Thank you for your business!", 14, 185);
+    doc.text("Thank you for your organisation!", 14, 185);
 
     return doc;
   }

@@ -967,7 +967,7 @@ const Meetings = ({ stats, setStats, matchesList }) => {
         return;
       }
       if (!newEvent.to) {
-        setNotification({ type: "error", message: "Please select a business (SME) for this meeting" });
+        setNotification({ type: "error", message: "Please select an organisation (SME) for this meeting" });
         setSubmitting(false);
         return;
       }

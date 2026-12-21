@@ -438,7 +438,7 @@ export default function ProductRequestForm({ applicationId = null, onNavigateBac
       <section className="big-req-hero" style={{ position: "relative", overflow: "hidden", background: K.ink, color: "#fff", borderRadius: 18, padding: "24px 26px", display: "flex", gap: 20, alignItems: "center", flexWrap: "wrap" }}>
         <div style={{ flex: "999 1 360px", minWidth: 0, display: "grid", gap: 12 }}>
           <h1 style={{ margin: 0, fontSize: 30, lineHeight: 1.15, fontWeight: 700 }}>{appId && status === "submitted" ? "Edit request" : "Tell us what you need"}</h1>
-          <p style={{ margin: 0, color: "#CFCBC4", fontSize: 15, maxWidth: 520 }}>and we'll find the right partners for your business.</p>
+          <p style={{ margin: 0, color: "#CFCBC4", fontSize: 15, maxWidth: 520 }}>and we'll find the right partners for your organisation.</p>
           <ol aria-label="How it works" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", gap: 6, flexWrap: "wrap" }}>
             {JOURNEY.map((s, i) => (
               <li key={s} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 10px 5px 6px", borderRadius: 999, background: i < 2 ? "rgba(255,255,255,.14)" : "rgba(255,255,255,.06)", fontSize: 12.5, fontWeight: 600, color: i < 2 ? "#fff" : "#A8A39B" }}>

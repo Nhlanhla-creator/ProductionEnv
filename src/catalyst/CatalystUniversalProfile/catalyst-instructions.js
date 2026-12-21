@@ -23,9 +23,9 @@ export default function CatalystInstructions() {
         <ul className={styles.bulletList}>
           <li>Create your comprehensive business profile</li>
           <li>Match you with relevant opportunities, investors, and partners</li>
-          <li>Verify your business legitimacy and compliance status</li>
+          <li>Verify your organisation's legitimacy and compliance status</li>
           <li>Provide personalized recommendations and support</li>
-          <li>Generate insights to help improve your business performance</li>
+          <li>Generate insights to help improve your organisation's performance</li>
         </ul>
       </div>
       <div className={styles.card}>

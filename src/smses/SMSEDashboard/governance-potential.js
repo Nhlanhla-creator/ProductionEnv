@@ -283,7 +283,7 @@ export const computeLeadershipQuality = (profileData, cvProfiles, roleCoverage) 
       key: "managementDepth", label: "Management team recorded beyond the board", points: 20,
       credit: executives.length >= 1 ? 1 : 0,
       section: "Ownership & Management", field: "executives",
-      importance: "Shows the business does not stop when the founder is unavailable.",
+      importance: "Shows the organisation does not stop when the founder is unavailable.",
       evidence: executives.length ? `${executives.length} executive${executives.length === 1 ? "" : "s"} named` : "",
     }),
     mkItem({

@@ -37,6 +37,7 @@ export const roleRoutes = {
   "Advisor Portal": "/advisor-profile",
   "Catalyst Dashboard": "/support-profile",
   "SMSE Dashboard": "/profile",
+  "My dashboard": "/profile",
   "Associator Portal": "/associator-profile",
   "Procurement Portal": "/procurement/profile",
   Procurement: "/procurement/profile",

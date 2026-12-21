@@ -323,7 +323,7 @@ const FAQsAdvisor = () => {
     general: [
       {
         question: "What is this platform for?",
-        answer: "This platform helps SMEs find funding, connect with service providers, or offer their services to other businesses in need.",
+        answer: "This platform helps SMEs find funding, connect with service providers, or offer their services to other SMEs/NGOs in need.",
         icon: <FaQuestionCircle />
       },
       {
@@ -338,7 +338,7 @@ const FAQsAdvisor = () => {
       },
       {
         question: "Can I update my profile later?",
-        answer: "Yes. You can edit your business profile, update your documents, or change your funding and service preferences anytime.",
+        answer: "Yes. You can edit your organisation's profile, update your documents, or change your funding and service preferences anytime.",
         icon: <FaCogs />
       },
       {
@@ -449,7 +449,7 @@ const FAQsAdvisor = () => {
               <FaQuestionCircle /> Help Center
             </Title>
             <Subtitle>
-              <FaInfoCircle /> Find answers to common questions about our platform, funding opportunities, services, and how the BIG Score works to empower your business growth.
+              <FaInfoCircle /> Find answers to common questions about our platform, funding opportunities, services, and how the BIG Score works to empower your organisation's growth.
             </Subtitle>
             
             <TabsContainer>

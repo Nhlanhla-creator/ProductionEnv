@@ -63,13 +63,13 @@ export function SMEApplicationsTable({ selectedCategory: initialCategory = "SME 
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-    <h3>Approved SMSE Applications</h3>
+    <h3>Approved SME/NGO Applications</h3>
         <div className={styles.categoryTabs}>
           <button
             className={`${styles.categoryTab} ${selectedCategory === "SMSE Applications" ? styles.active : ""}`}
-            onClick={() => setSelectedCategory("SMSE Applications")}
+            onClick={() => setSelectedCategory("SME/NGO Applications")}
           >
-            SMSE Applications
+            SME/NGO Applications
           </button>
         </div>
       </div>
@@ -78,7 +78,7 @@ export function SMEApplicationsTable({ selectedCategory: initialCategory = "SME 
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>SMSE Name</th>
+              <th>SME/NGO Name</th>
               <th>Investment Type</th>
               <th>% Match</th>
               <th>Location</th>

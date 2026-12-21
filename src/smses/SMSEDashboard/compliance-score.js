@@ -821,11 +821,11 @@ const explorer = useMemo(() => {
     attention,
     about: {
       definition:
-        "The compliance score measures whether your business meets the core legal and regulatory requirements needed to operate formally and access funding. Weightings shift with your business stage — a mature business is expected to hold more than an early-stage one.",
+        "The compliance score measures whether your organisation meets the core legal and regulatory requirements needed to operate formally and access funding. Weightings shift with your organisation's stage — a mature business is expected to hold more than an early-stage one.",
       procurementSupplyChainRead:
         "Procurement and supply-chain teams use compliance evidence to verify business registration, tax standing, beneficial ownership and the documents required for supplier onboarding. Strong compliance reduces eligibility delays and contract-award risk.",
       funderInvestorRead:
-        "Funders and investors use compliance evidence to confirm the business is legally established, able to meet reporting duties and sufficiently controlled to support a responsible investment or lending decision.",
+        "Funders and investors use compliance evidence to confirm the organisation is legally established, able to meet reporting duties and sufficiently controlled to support a responsible investment or lending decision.",
       definitionNotes: [
         {
           title: "Uploaded documents",

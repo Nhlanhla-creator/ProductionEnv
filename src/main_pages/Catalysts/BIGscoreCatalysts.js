@@ -33,10 +33,10 @@ const BIGscoreCatalysts = () => {
       components: [
         {
           title: "Compliance Score",
-          description: <p><span style={{ fontWeight: 'bold' , color:'#754A2D'}}>What it tells us</span>:Whether a business meets core legal, regulatory, and tax requirements. </p>,
+          description: <p><span style={{ fontWeight: 'bold' , color:'#754A2D'}}>What it tells us</span>:Whether an organisation meets core legal, regulatory, and tax requirements. </p>,
           image: "https://img.icons8.com/ios-filled/100/754A2D/documents.png",
           detailedDescription: "🧱 This is the foundation of your BIG Score — no compliance, no credibility.",
-          calculationMethod: "Our AI analyzes official documents, government records, and compliance certifications to verify your business's legal standing. We cross-reference multiple data sources to ensure accuracy and up-to-date information.",
+          calculationMethod: "Our AI analyzes official documents, government records, and compliance certifications to verify your organisation's legal standing. We cross-reference multiple data sources to ensure accuracy and up-to-date information.",
           weightings: {
             seed: { value: "25%", description: "Focus on basic legal compliance" },
             growth: { value: "20%", description: "Expanded regulatory requirements" },
@@ -69,7 +69,7 @@ const BIGscoreCatalysts = () => {
             {
               title: "Profile Completion",
               description: "Completeness of business profile information",
-              detailedDescription: "Assessment of how fully the business has completed all mandatory fields in the universal profile.",
+              detailedDescription: "Assessment of how fully the organisation has completed all mandatory fields in the universal profile.",
               calculationMethod: "Automated checks of profile completion percentage",
               weightings: {
                 seed: { value: "4.8%", description: "Basic profile required" },
@@ -81,7 +81,7 @@ const BIGscoreCatalysts = () => {
         },
         {
           title: "Legitimacy Score",
-          description: <p><span style={{ fontWeight: 'bold' , color:'#754A2D'}}>What it tells us</span>:How professionally and credibly your business presents itself — from governance signals to digital presence and leadership transparency. </p>,
+          description: <p><span style={{ fontWeight: 'bold' , color:'#754A2D'}}>What it tells us</span>:How professionally and credibly your organisation presents itself — from governance signals to digital presence and leadership transparency. </p>,
           image: "https://img.icons8.com/ios-filled/100/754A2D/verified-account.png",
           detailedDescription: "🎯 Funders look beyond paperwork. This score shows you mean business.",
           calculationMethod: "We evaluate digital footprint, customer reviews, media presence, and partnership history. Our natural language processing analyzes sentiment and consistency across multiple platforms.",
@@ -105,7 +105,7 @@ const BIGscoreCatalysts = () => {
             {
               title: "Digital Presence & Discoverability",
               description: "Website, social media, searchability",
-              detailedDescription: "Assessment of digital presence and how easily the business can be found online through searches.",
+              detailedDescription: "Assessment of digital presence and how easily the organisation can be found online through searches.",
               calculationMethod: "Automated web scraping and search engine analysis",
               weightings: {
                 seed: { value: "20%", description: "Basic digital presence" },
@@ -161,7 +161,7 @@ const BIGscoreCatalysts = () => {
         },
         {
           title: "Fundability Score",
-          description: <p><span style={{ fontWeight: 'bold' , color:'#754A2D'}}>What it tells us</span>: Whether your business has the traction, financials, and narrative to attract and secure capital.</p>,
+          description: <p><span style={{ fontWeight: 'bold' , color:'#754A2D'}}>What it tells us</span>: Whether your organisation has the traction, financials, and narrative to attract and secure capital.</p>,
           image: "https://img.icons8.com/ios-filled/100/754A2D/money-bag.png",
           detailedDescription: "📊 This isn't about size — it's about investment readiness.",
           calculationMethod: "Financial statements are analyzed using machine learning models that compare your metrics with industry benchmarks. We assess growth trends, revenue models, and market potential.",
@@ -274,7 +274,7 @@ const BIGscoreCatalysts = () => {
         },
         {
           title: "PIS Score (Pre-Institutional Structure)",
-          description: <p><span style={{ fontWeight: 'bold' , color:'#754A2D'}}>What it tells us</span>: How well-governed and structured your business is for long-term scale — even if you're early-stage.</p>,
+          description: <p><span style={{ fontWeight: 'bold' , color:'#754A2D'}}>What it tells us</span>: How well-governed and structured your organisation is for long-term scale — even if you're early-stage.</p>,
           image: "https://img.icons8.com/ios-filled/100/754A2D/conference-call.png",
           detailedDescription: "🏗 This score tracks your journey from informal to investable.",
           calculationMethod: "We assess team qualifications, governance structures, and sustainability practices. Our algorithms quantify both direct and indirect governance metrics.",
@@ -287,7 +287,7 @@ const BIGscoreCatalysts = () => {
             {
               title: "Advisory Structures",
               description: "Presence of external advisors providing strategic input",
-              detailedDescription: "Evaluation of whether the business has external advisors providing strategic input.",
+              detailedDescription: "Evaluation of whether the organisation has external advisors providing strategic input.",
               calculationMethod: "Review of advisor bios, org chart, and strategic meeting notes",
               weightings: {
                 seed: { value: "30%", description: "Basic advisory" },
@@ -298,7 +298,7 @@ const BIGscoreCatalysts = () => {
             {
               title: "Board Composition",
               description: "Existence and structure of board of directors",
-              detailedDescription: "Assessment of whether the business has a board of directors and its structure.",
+              detailedDescription: "Assessment of whether the organisation has a board of directors and its structure.",
               calculationMethod: "Review of org chart, board charter, and minutes",
               weightings: {
                 seed: { value: "20%", description: "Basic board" },
@@ -309,7 +309,7 @@ const BIGscoreCatalysts = () => {
             {
               title: "Board Committees",
               description: "Oversight through committees (Audit, Risk, Remuneration)",
-              detailedDescription: "Evaluation of whether the business has board committees for key oversight functions.",
+              detailedDescription: "Evaluation of whether the organisation has board committees for key oversight functions.",
               calculationMethod: "Review of committee charters and meeting records",
               weightings: {
                 seed: { value: "10%", description: "Basic committees" },
@@ -683,7 +683,7 @@ const BIGscoreCatalysts = () => {
                     {
                       icon: '🧱',
                       title: "Business Credibility Score",
-                      description: "A standardized score that validates your business's readiness and trustworthiness — across compliance, governance, and legitimacy."
+                      description: "A standardized score that validates your organisation's readiness and trustworthiness — across compliance, governance, and legitimacy."
                     },
                     {
                       icon: '📈',
@@ -693,7 +693,7 @@ const BIGscoreCatalysts = () => {
                     {
                       icon: '🛡',
                       title: "Risk Assessment for Funders",
-                      description: "Enables investors and partners to filter out unqualified businesses — and make data-backed decisions with confidence."
+                      description: "Enables investors and partners to filter out unqualified SMEs/NGOs — and make data-backed decisions with confidence."
                     }
                   ].map((item, index) => (
                     <div key={index} style={{

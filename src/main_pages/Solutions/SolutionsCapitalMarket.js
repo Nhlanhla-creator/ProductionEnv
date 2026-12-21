@@ -227,7 +227,7 @@ const SolutionsCapitalMarket = () => {
                 margin: '0 0 24px',
                 maxWidth: '500px',
               }}>
-                Whether you're connecting businesses to funding, procurement opportunities, government programmes or strategic partnerships, BIG Marketplace gives you the tools to manage your pipeline, facilitate introductions, and grow your impact — all from one platform.
+                Whether you're connecting SMEs/NGOs to funding, procurement opportunities, government programmes or strategic partnerships, BIG Marketplace gives you the tools to manage your pipeline, facilitate introductions, and grow your impact — all from one platform.
               </p>
 
               <p style={{
@@ -351,7 +351,7 @@ const SolutionsCapitalMarket = () => {
             marginBottom: '16px',
             lineHeight: 1.6,
           }}>
-            This solution is designed for organisations that help businesses access opportunities rather than owning those opportunities themselves.
+            This solution is designed for organisations that help SMEs/NGOs access opportunities rather than owning those opportunities themselves.
           </p>
 
           <div style={{
@@ -453,7 +453,7 @@ const SolutionsCapitalMarket = () => {
                   margin: '0 0 12px',
                   lineHeight: 1.6,
                 }}>
-                  Onboard and manage the businesses you support in one central workspace.
+                  Onboard and manage the SMEs/NGOs you support in one central workspace.
                 </p>
                 <div style={{
                   display: 'grid',
@@ -551,7 +551,7 @@ const SolutionsCapitalMarket = () => {
                   margin: '8px 0 0',
                   lineHeight: 1.6,
                 }}>
-                  Track available opportunities and match them with the right businesses.
+                  Track available opportunities and match them with the right SMEs/NGOs.
                 </p>
               </div>
             </div>

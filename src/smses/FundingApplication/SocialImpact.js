@@ -269,7 +269,7 @@ export const renderSocialImpact = (data, updateFormData) => {
       <div className="form-field" style={{ marginBottom: '1rem' }}>
         <FormField 
           label="Alignment with SDGs or ESD priorities"
-          tooltip="SDGs: UN global goals (poverty, education, gender equality, climate). ESD: SA programs for black/women/youth-owned businesses"
+          tooltip="SDGs: UN global goals (poverty, education, gender equality, climate). ESD: SA programs for black/women/youth-owned SMEs/NGOs"
         >
           <textarea
             name="sdgAlignment"

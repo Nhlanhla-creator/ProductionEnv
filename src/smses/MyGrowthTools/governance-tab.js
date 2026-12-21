@@ -57,7 +57,7 @@ const GovernanceTab = () => {
   const governanceCategories = {
     legal: {
       name: "Legal Boost",
-      description: "Essential legal agreements that protect your business and clarify relationships.",
+      description: "Essential legal agreements that protect your organisation and clarify relationships.",
       icon: <FileText size={24} />,
       items: [
         {
@@ -1028,7 +1028,7 @@ const GovernanceTab = () => {
       {paymentsOff && <PaymentsOffDialog what="a BIG Score service" onClose={() => setPaymentsOff(false)} />}
       <div style={styles.header}>
         <h2 style={styles.title}>Boost Governance Score</h2>
-        <p style={styles.subtitle}>Prove that your business has structure, leadership, and long-term thinking.</p>
+        <p style={styles.subtitle}>Prove that your organisation has structure, leadership, and long-term thinking.</p>
         <p style={styles.description}>
           Your Governance score shows whether you're just hustling — or building an enterprise with proper structure and
           leadership.

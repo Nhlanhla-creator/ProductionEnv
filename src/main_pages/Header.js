@@ -210,7 +210,7 @@ const handleLoginClick = async () => {
 
   // How It Works dropdown items
   const howItWorksItems = [
-    { label: 'For Businesses', path: '/HowItWorksSMSE' },
+    { label: 'For SMEs/NGOs', path: '/HowItWorksSMSE' },
     { label: 'For Corporates', path: '/HowItWorksCorporates' },
     { label: 'For Investors', path: '/HowItWorksInvestors' },
     { label: 'For Catalysts', path: '/HowItWorksCatalysts' },
@@ -223,7 +223,7 @@ const handleLoginClick = async () => {
   // Solutions dropdown items
   const solutionsItems = [
     { label: 'Overview', path: '/solutions' },
-    { label: 'For Businesses', path: '/solutions/smes' },
+    { label: 'For SMEs/NGOs', path: '/solutions/smes' },
     { label: 'For Corporates', path: '/solutions/corporates' },
     { label: 'For Investors', path: '/solutions/investors' },
     { label: 'For Catalysts', path: '/solutions/catalysts' },

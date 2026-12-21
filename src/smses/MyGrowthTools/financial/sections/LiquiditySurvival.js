@@ -257,7 +257,7 @@ const LiquiditySurvival = ({ activeSection, user, isInvestorView }) => {
   return (
     <div className="pt-5">
       <KeyQuestionBox
-        question="Will the business survive a shock? Do we have enough liquidity to weather a downturn?"
+        question="Will the organisation survive a shock? Do we have enough liquidity to weather a downturn?"
         signals="Cash runway, burn rate, current ratio"
         decisions="Cut burn rate, raise capital, slow growth, optimize working capital"
       />

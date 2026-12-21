@@ -8,7 +8,7 @@ import { Scene, tint, KIND_COLOUR } from "../../opportunities/visuals"
 
 const COPY = {
   sme: {
-    title: "Your business profile",
+    title: "Your organisation's profile",
     line: "Fill it in once. It powers your BIG Score, your matches, tenders, funding and everything BIG writes for you.",
     cards: [
       ["document", "Fill it in once", "Save as you go and come back any time. Fields with * are required."],

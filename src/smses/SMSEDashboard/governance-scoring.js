@@ -798,7 +798,7 @@ export const deriveBoardRequirement = (pis) => {
       stage: "Emerging Board Stage",
       label: "Informal board recommended",
       required: true,
-      rationale: `A Public Interest Score of ${pis} falls between ${PIS_EMERGING_THRESHOLD} and ${PIS_FULL_BOARD_THRESHOLD}. The business has outgrown founder-only decision-making: an informal board — even two or three people meeting on a fixed cadence with minutes — is expected at this stage, with at least one voice from outside management.`,
+      rationale: `A Public Interest Score of ${pis} falls between ${PIS_EMERGING_THRESHOLD} and ${PIS_FULL_BOARD_THRESHOLD}. The organisation has outgrown founder-only decision-making: an informal board — even two or three people meeting on a fixed cadence with minutes — is expected at this stage, with at least one voice from outside management.`,
     }
   }
   return {

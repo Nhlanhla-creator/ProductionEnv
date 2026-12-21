@@ -155,9 +155,9 @@ const fmtTs = (v) => {
 // What each element is for, in one line. Used by About → 1.2 Assessment
 // areas, which is a map of the assessment rather than a second copy of it.
 const ELEMENT_PURPOSE = {
-  revenueProfitability: "Whether the business earns money and keeps some of it — the first thing every funder looks at.",
+  revenueProfitability: "Whether the organisation earns money and keeps some of it — the first thing every funder looks at.",
   records: "Whether the numbers are auditable. Unverified figures are treated as claims, not facts.",
-  balanceSheet: "What the business owns against what it owes, and whether it can meet the next twelve months.",
+  balanceSheet: "What the organisation owns against what it owes, and whether it can meet the next twelve months.",
   debt: "Existing obligations and how well they are being serviced. New debt sits behind old debt.",
   credit: "The external credit record — the one number a lender can check without asking you.",
   businessPlan: "Whether there is a costed, coherent investment case for the money.",
@@ -165,14 +165,14 @@ const ELEMENT_PURPOSE = {
   impactMandate: "Outcomes evidence — ownership, jobs and environmental impact — assessed generically. Fit to one funder's mandate is matched separately.",
   creditworthiness: "Repayment capacity as evidenced by the credit report on file.",
   guarantees: "Security that can be enforced if the plan does not work: instruments that are current, whether signed, and what they are worth.",
-  financialResilience: "Whether the business survives a bad year, read from the statements and the solvency position.",
+  financialResilience: "Whether the organisation survives a bad year, read from the statements and the solvency position.",
   growthPotential: "Whether the capital compounds or is simply consumed.",
 };
 
 const INTERPRETATION = [
   { range: "91–100%", label: "Highly fundable", color: "#1B5E20", meaning: "Fundable as presented. Diligence confirms rather than discovers." },
   { range: "81–90%", label: "Strong investment case", color: "#4CAF50", meaning: "A funder engages. Expect questions on one or two areas, not a rebuild." },
-  { range: "61–80%", label: "Moderate potential", color: "#FF9800", meaning: "Credible but incomplete. Most declines at this level are about evidence, not the business." },
+  { range: "61–80%", label: "Moderate potential", color: "#FF9800", meaning: "Credible but incomplete. Most declines at this level are about evidence, not the organisation." },
   { range: "41–60%", label: "Basic potential", color: "#F44336", meaning: "The shape of a case exists. Non-bank and development routes are more realistic than commercial credit." },
   { range: "0–40%", label: "Needs development", color: "#B71C1C", meaning: "Not yet a fundable file. Build the record before approaching capital." },
 ];
@@ -739,13 +739,13 @@ An item marked PROVISIONAL RULE is scored on a threshold the methodology has not
 
 An item marked NOT RECOVERABLE must never appear under "Points available". Explain it under "Points withheld" as a fixed deduction that follows the underlying financial reality rather than the form.
 
-A section marked OUT OF SCOPE costs the business nothing for this instrument and must never be described as a gap or a weakness.
+A section marked OUT OF SCOPE costs the organisation nothing for this instrument and must never be described as a gap or a weakness.
 
 WRITE ONE SECTION PER HEADING BELOW, WITH THE HEADING TEXT COPIED EXACTLY. Do not merge sections, do not skip sections, do not reorder them and do not add sections. Each heading is read on its own screen, so each section must stand alone and must be SHORT — a reader sees one at a time, not the set.
 
 CAPITAL APPEAL (original score using available Financial Strength, Governance, Environmental and Social components): ${a.totalScore}%
 Recoverable in total on the original score: ${a.availablePoints}%${a.lockedPoints > 0 ? `\nFixed deductions that cannot be recovered by editing the profile: ${a.lockedPoints}%` : ""}
-Business stage: ${a.stage.label} (${a.stage.basis}).${appRef ? `\nThis analysis is for funding application ${appRef}. The business may hold other applications; do not refer to them.` : ""}
+Business stage: ${a.stage.label} (${a.stage.basis}).${appRef ? `\nThis analysis is for funding application ${appRef}. The organisation may hold other applications; do not refer to them.` : ""}
 ${
   a.fundingActive
     ? `Funding request instrument: ${instrumentLabel}. Application-context Capital Appeal (Financial Strength ${a.split.financialStrength}% + Fundability ${a.split.fundability}%): ${a.application.score}%, which is ${a.application.delta >= 0 ? "+" : ""}${a.application.delta.toFixed(1)} points against the original. Fundability scored ${Math.round(a.blocks.find((b) => b.key === "fundability")?.percent || 0)}%. Recoverable figures under Fundability sections are points of the application-context score, NOT of the original score; never add them to it.`
@@ -762,10 +762,10 @@ ${esgSectionData}
 
 ${a.statements?.present ? `
 ═══ FINANCIAL STATEMENTS ON FILE ═══
-The business uploaded financial statements and they were read and scored${a.statements.overallScore !== null ? ` (${a.statements.overallScore}/5 overall)` : ""}${a.statements.evaluatedAt ? ` on ${a.statements.evaluatedAt}` : ""}.
+The organisation uploaded financial statements and they were read and scored${a.statements.overallScore !== null ? ` (${a.statements.overallScore}/5 overall)` : ""}${a.statements.evaluatedAt ? ` on ${a.statements.evaluatedAt}` : ""}.
 Findings from that analysis:
 ${a.statements.summary || "No written summary was stored."}
-${a.statements.hasDiscrepancy ? "\nIMPORTANT: that analysis found figures in the statements that do not match the self-reported Financial Overview. Raise this under Records. Say plainly which way it cuts: the profile is what gets scored, so where the statements are stronger the business is under-scoring itself, and where they are weaker a funder will find the difference in due diligence. Do not adjust any score for it — flag it." : ""}` : `
+${a.statements.hasDiscrepancy ? "\nIMPORTANT: that analysis found figures in the statements that do not match the self-reported Financial Overview. Raise this under Records. Say plainly which way it cuts: the profile is what gets scored, so where the statements are stronger the organisation is under-scoring itself, and where they are weaker a funder will find the difference in due diligence. Do not adjust any score for it — flag it." : ""}` : `
 ═══ FINANCIAL STATEMENTS ═══
 No financial statements have been read. Several items above are unbacked as a result; say so under Records.`}
 
@@ -787,7 +787,7 @@ ${esgOutputFormat}
 **Strongest section:** [name it and say in one line why it stands out to a funder]
 **Weakest section:** [name it, excluding anything marked OUT OF SCOPE, and say what it costs]
 **Highest-value next step:** [the single top recoverable item, its section and exact value]
-**Final analysis:** [short paragraph: where this business stands, and what the original score becomes once the top three recoverable Financial Strength items are resolved. If an application-context score exists, give it one sentence and keep it separate.]`;
+**Final analysis:** [short paragraph: where this organisation stands, and what the original score becomes once the top three recoverable Financial Strength items are resolved. If an application-context score exists, give it one sentence and keep it separate.]`;
   };
 
   // `fresh` wins when the loader beat state to it; otherwise state.
@@ -1459,13 +1459,13 @@ ${esgOutputFormat}
       attention,
       about: {
         definition:
-          "Capital Appeal measures how financially sound and responsibly managed the business is, independent of any funding application: Financial Strength, Environmental Strength, Social Strength and Governance Strength. Environmental and Social Strength are scored from answered Profile Governance and funding application Social Impact fields; each breakdown shows the source answer and how it affected the score. Unanswered fields receive no credit, and No is scored according to what the question means. Where a funding request is complete, Fundability is scored for that request's instrument and shown beside it as an application view. It never changes the Capital Appeal score itself.",
+          "Capital Appeal measures how financially sound and responsibly managed the organisation is, independent of any funding application: Financial Strength, Environmental Strength, Social Strength and Governance Strength. Environmental and Social Strength are scored from answered Profile Governance and funding application Social Impact fields; each breakdown shows the source answer and how it affected the score. Unanswered fields receive no credit, and No is scored according to what the question means. Where a funding request is complete, Fundability is scored for that request's instrument and shown beside it as an application view. It never changes the Capital Appeal score itself.",
         procurementRead:
           "Procurement and supply-chain teams use Capital Appeal to assess whether the supplier is financially stable, properly governed and likely to remain dependable across the full contract lifecycle.",
         procurementSupplyChainRead:
           "Procurement and supply-chain teams use Capital Appeal to assess financial resilience, governance and responsible practice — all important indicators of a supplier's ability to honour delivery commitments and absorb operational pressure.",
         funderInvestorRead:
-          "Funders and investors use Capital Appeal to assess financial strength, ESG responsibility, governance quality and the business's ability to protect and return capital.",
+          "Funders and investors use Capital Appeal to assess financial strength, ESG responsibility, governance quality and the organisation's ability to protect and return capital.",
         definitionNotes: [
           {
             title: "The score is calculated in code",

@@ -68,9 +68,9 @@ const EmptyState = () => (
     <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#f5f0e1] to-[#e6d7c3] flex items-center justify-center mb-5 shadow-inner">
       <Users size={36} className="text-[#a89482]" />
     </div>
-    <h3 className="text-xl font-bold text-[#4a352f] mb-2">No Businesses in Pipeline</h3>
+    <h3 className="text-xl font-bold text-[#4a352f] mb-2">No SMEs/NGOs in Pipeline</h3>
     <p className="text-sm text-[#7d5a50] text-center max-w-sm leading-relaxed">
-      Set your programme criteria to start matching businesses and build your pipeline.
+      Set your programme criteria to start matching SMEs/NGOs and build your pipeline.
     </p>
   </div>
 );
@@ -508,7 +508,7 @@ export function CMFDealFlowPipeline({
                 <p className="text-[#e6d7c3] leading-relaxed">{stage.tooltip}</p>
                 <div className="mt-2.5 pt-2.5 border-t border-white/10 flex items-center justify-between">
                   <span className="text-[#c8b6a6]">{percentage}% of pipeline</span>
-                  <span className="text-[#a67c52] font-semibold">{count} businesses</span>
+                  <span className="text-[#a67c52] font-semibold">{count} SMEs/NGOs</span>
                 </div>
               </div>
             </div>
@@ -536,7 +536,7 @@ export function CMFDealFlowPipeline({
               <h2 className="text-xl font-bold text-[#4a352f] tracking-tight">Dealflow Pipeline</h2>
               <Sparkles size={14} className="text-[#a67c52]" />
             </div>
-            <p className="text-xs text-[#7d5a50] mt-0.5">Track your business journey, stage by stage</p>
+            <p className="text-xs text-[#7d5a50] mt-0.5">Track your organisation's journey, stage by stage</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -544,10 +544,10 @@ export function CMFDealFlowPipeline({
             onClick={() => handleStageClick("matched")}
             className="flex items-center gap-2 bg-white/70 backdrop-blur-sm px-5 py-2.5 rounded-2xl border transition-all hover:bg-[#f5f0e1]"
             style={{ borderColor: selectedStage === "matched" ? "#d9b98a" : "#e6d7c3" }}
-            title="Show newly matched businesses"
+            title="Show newly matched SMEs/NGOs"
           >
             <span className="text-3xl font-extrabold text-[#4a352f] leading-none">{counts["matched"] || 0}</span>
-            <span className="text-[10px] text-[#7d5a50] font-semibold uppercase tracking-wide">New Businesses</span>
+            <span className="text-[10px] text-[#7d5a50] font-semibold uppercase tracking-wide">New SMEs/NGOs</span>
           </button>
           {showFilter && (
             <button

@@ -143,7 +143,7 @@ export function FilterMatches() {
     <div className={styles.filterContainer}>
       <div className={styles.filterHeader}>
         <h1 className={styles.filterHeaderTitle}>Filter Customer Matches</h1>
-        <p className={styles.filterHeaderSubtitle}>Find the perfect customer opportunities for your business</p>
+        <p className={styles.filterHeaderSubtitle}>Find the perfect customer opportunities for your organisation</p>
       </div>
 
       <div className={styles.filterGrid}>

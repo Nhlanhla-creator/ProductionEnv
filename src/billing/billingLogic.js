@@ -19,7 +19,7 @@ import { PAYMENTS_LIVE, PAYMENTS_OFF_LINE } from "./payments";
 // Stored plan names stay as they are in Firestore; labels are what customers see.
 export const PLANS = [
   { key: "free", stored: "Free", label: "Start", m: 0, for: "Try BIG at no cost.", items: ["BIG Score snapshot and improvement guidance", "Browse opportunities, 3 tender picks a month", "Intern matching", "Buy services any time"] },
-  { key: "verified", stored: "Verified", label: "Verified", m: 120, for: "Be a business buyers and funders can trust.", items: ["Live BIG Score", "Full document vault with expiry alerts", "Verification workflow: your badge shows once your documents pass", "Add any module"] },
+  { key: "verified", stored: "Verified", label: "Verified", m: 120, for: "Be an organisation buyers and funders can trust.", items: ["Live BIG Score", "Full document vault with expiry alerts", "Verification workflow: your badge shows once your documents pass", "Add any module"] },
   { key: "standard", stored: "Standard", label: "Matchmaking", m: 450, for: "Find work, suppliers and partners.", items: ["All tender matches and the bid workspace", "Customer, supplier, advisor and talent matching", "Saved opportunities and calendar", "Events and support matching"] },
   { key: "premium", stored: "Premium", label: "Growth Suite", m: 1200, for: "Run and grow the whole business.", items: ["Everything in Matchmaking", "MOS, digital twin and AI Analyst", "Funding Hub, advanced BIG BIDS and Marketing Studio", "Market Pulse and guided venture development"] },
 ];
@@ -114,7 +114,7 @@ export function recommend(acc, mine = {}) {
   const bids = Object.keys(mine.bids || {}).length;
   if (!saved && !bids) return null;
   const did = [saved && `saved ${saved} tender${saved === 1 ? "" : "s"}`, bids && `started ${bids} bid${bids === 1 ? "" : "s"}`].filter(Boolean).join(" and ");
-  return { plan: PLANS[2], reason: `You have ${did}. Matchmaking shows every tender that matches your business and adds customer, supplier and advisor matching.` };
+  return { plan: PLANS[2], reason: `You have ${did}. Matchmaking shows every tender that matches your organisation and adds customer, supplier and advisor matching.` };
 }
 
 /** If the SME's plan and modules cost as much as the next plan up, say so. */

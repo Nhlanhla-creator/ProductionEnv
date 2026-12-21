@@ -211,7 +211,7 @@ const CostAgility = ({ activeSection, user, isInvestorView }) => {
   return (
     <div className="pt-5">
       <KeyQuestionBox
-        question="Can costs flex under pressure? If revenue drops, can the business adapt quickly?"
+        question="Can costs flex under pressure? If revenue drops, can the organisation adapt quickly?"
         signals="Discretionary spending capacity, fixed cost lock-in duration"
         decisions="Restructure costs, delay scaling, renegotiate contracts, adjust capital strategy"
       />

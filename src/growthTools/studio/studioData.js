@@ -130,7 +130,7 @@ export function draftArticle({ title, idea = "", company, author, proof = [] }) 
     "When procurement teams evaluate mining contractors, safety is usually treated as a threshold. Meet the minimum, submit the evidence, move on to price.",
     "But a safety record says more than that. It shows how a contractor plans work, maintains its machines, trains its people and handles pressure when the production schedule is tight.",
     usesSafety ? `At ${company} we have gone 412 days without a lost-time injury. That number is not luck. It comes from pre-shift checks that are never skipped and maintenance that is planned, not reactive.` : `At ${company}, safety comes from pre-shift checks that are never skipped and maintenance that is planned, not reactive.`,
-    "So the next time you compare contractors, look beyond the certificate. Ask what the safety record tells you about the business behind it.",
+    "So the next time you compare contractors, look beyond the certificate. Ask what the safety record tells you about the organisation behind it.",
   ] : [
     `${title}. It is a question buyers ask more often than they say out loud.`,
     `At ${company}, we answer it with how we work every day, not with promises.`,

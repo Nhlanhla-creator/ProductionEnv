@@ -45,7 +45,7 @@ export const getStageColors = (group) =>
 export const DEFAULT_STAGES = [
   {
     id: "matched", name: "Matches", group: "entry", icon: "Target", terminal: false,
-    tooltip: "Businesses that meet your investment criteria but have not applied yet.",
+    tooltip: "SMEs/NGOs that meet your investment criteria but have not applied yet.",
     aliases: ["matched", "match", "matches", "initial"],
   },
   {
@@ -70,7 +70,7 @@ export const DEFAULT_STAGES = [
   },
   {
     id: "terms", name: "Terms Issued", group: "decision", icon: "FileCheck", terminal: false,
-    tooltip: "Term sheet issued and awaiting the business's response.",
+    tooltip: "Term sheet issued and awaiting the organisation's response.",
     aliases: ["termsheet", "term sheet", "terms issued", "terms issue", "offer issued"],
   },
   {
@@ -85,7 +85,7 @@ export const DEFAULT_STAGES = [
   },
   {
     id: "withdrawn", name: "Withdrawn", group: "negative", icon: "LogOut", terminal: true,
-    tooltip: "The business withdrew its application.",
+    tooltip: "The organisation withdrew its application.",
     aliases: ["withdrawn", "withdrew", "cancelled"],
   },
 ];

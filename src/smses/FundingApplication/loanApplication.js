@@ -32,7 +32,7 @@ export const yesNo = { yes: "Yes", no: "No" }
 export const loanFields = [
   { id: "loanTermMonths", label: "Loan term (months)", type: "months" },
   { id: "repaymentSource", label: "How will the loan be repaid?", type: "textarea" },
-  { id: "monthlyInterestAffordable", label: "Can the business afford monthly interest payments?", options: yesNo },
+  { id: "monthlyInterestAffordable", label: "Can the organisation afford monthly interest payments?", options: yesNo },
   { id: "interestAffordabilityDetails", label: "How will you cover the monthly interest shortfall?", type: "textarea", when: { monthlyInterestAffordable: "no" } },
   { id: "projectDurationMonths", label: "Project duration (months)", type: "months" },
   { id: "projectValue", label: "Total project value (ZAR)", type: "positiveMoney" },

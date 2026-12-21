@@ -83,7 +83,7 @@ const FundabilityTab = () => {
         },
         {
           name: "Baseline Establishment Course",
-          description: "Online course on establishing financial baselines for your business.",
+          description: "Online course on establishing financial baselines for your organisation.",
           price: 300,
           deliveryTime: "24-48 hours",
         },
@@ -990,7 +990,7 @@ const FundabilityTab = () => {
       {paymentsOff && <PaymentsOffDialog what="a BIG Score service" onClose={() => setPaymentsOff(false)} />}
       <div style={styles.header}>
         <h2 style={styles.title}>Boost Capital Appeal Score</h2>
-        <p style={styles.subtitle}>Show your business model is working — and worth funding.</p>
+        <p style={styles.subtitle}>Show your organisation's model is working — and worth funding.</p>
         <p style={styles.description}>
           Funders want traction, proof of systems, and a clear case for ROI. These tools help you present that story.
         </p>

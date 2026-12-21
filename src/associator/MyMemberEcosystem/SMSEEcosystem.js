@@ -548,7 +548,7 @@ function SMSEEcosystem() {
     <div style={styles.container}>
       <div style={styles.header}>
         <div style={styles.headerContent}>
-          <h1 style={styles.title}>SMSEs in Ecosystem</h1>
+          <h1 style={styles.title}>SMEs/NGOs in Ecosystem</h1>
           <p style={styles.subtitle}>Browse and view Small and Medium Enterprises that are members of <strong>{associationName || "your association"}</strong></p>
         </div>
         {smseData.length > 0 && (

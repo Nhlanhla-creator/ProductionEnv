@@ -48,7 +48,7 @@ export const NGO_TARGET_BENEFICIARIES = [
   { value: "rural_communities", label: "Rural Communities" },
   { value: "informal_settlements", label: "Informal Settlement Residents" },
   { value: "unemployed", label: "Unemployed Jobseekers" },
-  { value: "emerging_entrepreneurs", label: "Emerging Entrepreneurs & SMMEs" },
+  { value: "emerging_entrepreneurs", label: "Emerging Entrepreneurs & SMEs/NGOs" },
   { value: "schools_learners", label: "Schools & Learners" },
   { value: "patients_health", label: "Patients & Care Seekers" },
   { value: "general_public", label: "General Public" },

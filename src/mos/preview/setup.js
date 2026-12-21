@@ -203,7 +203,7 @@ function CompanyPage({ go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Operating structure", "/digital-twin/setup/guide"], ["My Profile", "/profile"]]} />
-      <Card title="How is the business structured?" aside={`Using the ${pack.name.toLowerCase()} pack's level names`}>
+      <Card title="How is the organisation structured?" aside={`Using the ${pack.name.toLowerCase()} pack's level names`}>
         <div role="radiogroup" aria-label="Structure type" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
           {STRUCTURES.map((x) => {
             const on = x.id === structure;

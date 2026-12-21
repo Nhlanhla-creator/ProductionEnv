@@ -619,7 +619,7 @@ export default function CatalystProgrammeBriefTab({
       <div style={{ marginTop: "1.25rem" }}>
         <FormField
           label="Intended Business Economic Outcomes (Multi-Select)"
-          tooltip="Measurable economic growth indicators targeted for graduating businesses."
+          tooltip="Measurable economic growth indicators targeted for graduating SMEs/NGOs."
         >
           <MultiSelectDropdown
             options={INTENDED_BUSINESS_OUTCOMES.map((o) => ({ value: o.id, label: o.label }))}

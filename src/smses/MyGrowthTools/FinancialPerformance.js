@@ -294,7 +294,7 @@ const TAB_DEFS = [
           actual: (c) => c.cogs, budget: (c) => c.cogsB }),
         K({ id: "opex", name: "Operating Expenses", units: "R", direction: "lower", aggregate: "sum", frequency: "Monthly",
           field: { src: "pnl", a: "opex", b: "opexBudget" }, source: "Entered manually",
-          meaning: "Running the business — salaries, rent, marketing, admin.", measured: "=SUM(Opex)",
+          meaning: "Running the organisation — salaries, rent, marketing, admin.", measured: "=SUM(Opex)",
           actual: (c) => c.opex, budget: (c) => c.opexB }),
       ]},
       { name: "Other Profit and Loss Inputs", kpis: [
@@ -357,7 +357,7 @@ const TAB_DEFS = [
           actual: (c) => (Number.isFinite(c.cashBalance) ? c.cashBalance : c.cash) }),
         K({ id: "burnRate", name: "Burn Rate", units: "R", direction: "lower", aggregate: "avg", frequency: "Monthly",
           field: { src: "liq", a: "burnRate" }, source: "Entered manually",
-          meaning: "How much cash the business consumes in a month once everything is paid.",
+          meaning: "How much cash the organisation consumes in a month once everything is paid.",
           measured: "=(OpeningCash - ClosingCash) / MonthsElapsed", actual: (c) => c.burnRate }),
         K({ id: "cashCover", name: "Cash Cover", units: "months", direction: "higher", aggregate: "avg", frequency: "Monthly",
           field: { src: "liq", a: "cashCover" }, source: "Entered manually or calculated",
@@ -403,11 +403,11 @@ const TAB_DEFS = [
       { name: "Solvency", kpis: [
         K({ id: "nav", name: "Net Asset Value", units: "R", direction: "higher", aggregate: "avg",
           source: "Calculated from Balance Sheet",
-          meaning: "What the business would be worth if you settled every liability today — total assets less total liabilities.",
+          meaning: "What the organisation would be worth if you settled every liability today — total assets less total liabilities.",
           measured: "=SUM(TotalAssets) - SUM(TotalLiabilities)",
           actual: (c) => (Number.isFinite(c.assets) && Number.isFinite(c.liabilities) ? c.assets - c.liabilities : null) }),
         K({ id: "equityRatio", name: "Equity Ratio", units: "%", direction: "higher", aggregate: "avg",
-          source: "Calculated from Balance Sheet", meaning: "How much of the business is funded by owners rather than lenders.",
+          source: "Calculated from Balance Sheet", meaning: "How much of the organisation is funded by owners rather than lenders.",
           measured: "=TotalEquity / TotalAssets * 100",
           actual: (c) => { const r = div(c.equity, c.assets); return r === null ? null : r * 100; } }),
         K({ id: "interestCoverage", name: "Interest Coverage", units: "×", direction: "higher", aggregate: "avg",
@@ -5330,7 +5330,7 @@ const FinancialPerformance = ({businessId:selectedBusinessId} = {}) => {
         setIsInvestorView(!!investorId);setViewingSMEId(investorId);
         setUser(previous=>previous?.uid===next?.uid && previous?.authUid===next?.authUid?previous:next);
         if(!next){setLoading(false);setLoadedBusinessId(null);setLoadError("");}
-      }catch(error){if(!cancelled){setUser(null);setLoadError(`Could not select the business: ${errText(error)}`);setLoading(false);}}
+      }catch(error){if(!cancelled){setUser(null);setLoadError(`Could not select the organisation: ${errText(error)}`);setLoading(false);}}
       finally{busy=false;}
     };
     // The supplied selector prop is immediate; shared profile-context is also checked on focus/storage and while visible.
@@ -5413,8 +5413,8 @@ const FinancialPerformance = ({businessId:selectedBusinessId} = {}) => {
         setUserProfile(data);setFyStartMonth(start);setDocs(loaded);
         setMeta({kpis:{},custom:[],hiddenTabs:[],hiddenKpis:[],loans:[],...metaSnap});
         setDividends(equity.dividends);setInvestors(equity.investors);setIrrInvestments(equity.irrInvestments);setLoadedBusinessId(businessId);
-        if(equity.unavailable)notify("error","Some equity data is unavailable for this business.");
-      }catch(error){if(!cancelled && activeBusinessRef.current===businessId){setLoadError(`Could not load this business's financial data: ${errText(error)}`);}}
+        if(equity.unavailable)notify("error","Some equity data is unavailable for this organisation.");
+      }catch(error){if(!cancelled && activeBusinessRef.current===businessId){setLoadError(`Could not load this organisation's financial data: ${errText(error)}`);}}
       finally{if(!cancelled && activeBusinessRef.current===businessId)setLoading(false);}
     })();
     return()=>{cancelled=true;};

@@ -1932,7 +1932,7 @@ const CapitalStructure = ({ activeSection, user, isInvestorView }) => {
       {activeSubTab === "balance-sheet" && (
         <div>
           <KeyQuestionBox
-            question="Is the business financially solvent and appropriately structured for its current stage?"
+            question="Is the organisation financially solvent and appropriately structured for its current stage?"
             signals="Leverage, balance sheet strength, working capital position"
             decisions="Raise equity vs debt, restructure balance sheet, optimize working capital"
           />
@@ -2155,7 +2155,7 @@ const CapitalStructure = ({ activeSection, user, isInvestorView }) => {
       {activeSubTab === "solvency" && (
         <div>
           <KeyQuestionBox
-            question="Can the business meet its long-term financial obligations? Is the business financially stable?"
+            question="Can the organisation meet its long-term financial obligations? Is the organisation financially stable?"
             signals="Net asset value, equity ratio"
             decisions="Manage debt levels, improve asset base, consider equity financing"
           />
@@ -2170,7 +2170,7 @@ const CapitalStructure = ({ activeSection, user, isInvestorView }) => {
       {activeSubTab === "leverage" && (
         <div>
           <KeyQuestionBox
-            question="How effectively is the business using debt to finance its operations?"
+            question="How effectively is the organisation using debt to finance its operations?"
             signals="Debt-to-asset ratio, debt-to-equity ratio"
             decisions="Optimize capital structure, manage risk, refinance high-cost debt"
           />

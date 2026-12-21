@@ -41,14 +41,14 @@ const supportFocusSubtypes = {
     { value: "community_development", label: "Community Development", tooltip: "Projects benefiting local communities and stakeholders" },
     { value: "environmental_programs", label: "Environmental Programs", tooltip: "Initiatives focused on sustainability and environmental protection" },
     { value: "youth_development", label: "Youth Development", tooltip: "Programs supporting young entrepreneurs and employees" },
-    { value: "women_empowerment", label: "Women Empowerment", tooltip: "Initiatives supporting women-led businesses and gender equality" },
+    { value: "women_empowerment", label: "Women Empowerment", tooltip: "Initiatives supporting women-led SMEs/NGOs and gender equality" },
   ],
 }
 
 // Matches SME FundingApplication exactly
 const fundingInstrumentOptions = [
   { value: "Any", label: "Any" },
-  { value: "Equity", label: "Equity (Buying shares in the business)", tooltip: "Investor purchases ownership stake in your company in exchange for capital" },
+  { value: "Equity", label: "Equity (Buying shares in the organisation)", tooltip: "Investor purchases ownership stake in your company in exchange for capital" },
   { value: "Debt", label: "Debt (Loan-based funding)", tooltip: "Borrowed money that must be repaid with interest over time" },
   { value: "Grants", label: "Grants (Non-repayable funding)", tooltip: "Funds provided by government or organizations that do not need to be repaid" },
   { value: "Convertible Notes", label: "Convertible Notes (Loan that can turn into shares)", tooltip: "Short-term debt that converts to equity during future financing round" },
@@ -79,7 +79,7 @@ const businessStageOptions = [
   { value: "Series B", label: "Series B", tooltip: "Expand market reach, scale operations, meet demand" },
   { value: "Series C+", label: "Series C+", tooltip: "Dominate markets, acquire competitors, prepare for IPO" },
   { value: "Growth/PE", label: "Growth/PE", tooltip: "Private equity for mature companies: Expansion, restructuring" },
-  { value: "MBO", label: "MBO", tooltip: "Management Buyout: Existing team buys the business" },
+  { value: "MBO", label: "MBO", tooltip: "Management Buyout: Existing team buys the organisation" },
   { value: "MBI", label: "MBI", tooltip: "Management Buy-in: External team takes over business" },
   { value: "LBO", label: "LBO", tooltip: "Leveraged Buyout: Purchase financed mostly through debt" },
 ]

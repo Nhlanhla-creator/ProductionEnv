@@ -5,12 +5,12 @@ export const CATALYST_ACTIVITIES = [
   {
     id: "incubation",
     label: "Incubation",
-    description: "Establishes and stabilises viable early-stage businesses.",
+    description: "Establishes and stabilises viable early-stage SMEs/NGOs.",
   },
   {
     id: "acceleration",
     label: "Acceleration",
-    description: "Helps businesses with a working foundation progress faster towards growth, operations, markets, or investment readiness.",
+    description: "Helps SMEs/NGOs with a working foundation progress faster towards growth, operations, markets, or investment readiness.",
   },
   {
     id: "esd",
@@ -22,7 +22,7 @@ export const CATALYST_ACTIVITIES = [
 export const PLATFORM_OBJECTIVES = [
   {
     id: "find_businesses",
-    label: "Find suitable businesses",
+    label: "Find suitable SMEs/NGOs",
     description: "Discover and recruit SMEs matching your programme mandates and eligibility criteria.",
   },
   {
@@ -47,7 +47,7 @@ export const PLATFORM_OBJECTIVES = [
   },
   {
     id: "connect_opportunities",
-    label: "Connect businesses to next opportunities",
+    label: "Connect SMEs/NGOs to next opportunities",
     description: "Elevate graduates to buyers, investors, funders, and commercial pipelines.",
   },
 ]
@@ -221,19 +221,19 @@ export const PROGRAMME_TYPES = [
     id: "incubator",
     label: "Incubator",
     badgeColor: "#8d6e63",
-    description: "Establishes and stabilises viable early-stage businesses.",
+    description: "Establishes and stabilises viable early-stage SMEs/NGOs.",
   },
   {
     id: "accelerator",
     label: "Accelerator",
     badgeColor: "#6d4c41",
-    description: "Helps businesses with a working foundation progress faster towards growth, markets, or investment readiness.",
+    description: "Helps SMEs/NGOs with a working foundation progress faster towards growth, markets, or investment readiness.",
   },
   {
     id: "ed",
     label: "Enterprise Development (ED)",
     badgeColor: "#5d4037",
-    description: "Strengthens enterprises and commercial readiness, including businesses not yet ready for a particular supply chain.",
+    description: "Strengthens enterprises and commercial readiness, including SMEs/NGOs not yet ready for a particular supply chain.",
   },
   {
     id: "sd",
@@ -737,7 +737,7 @@ export const BBBEE_AFFIDAVIT_TYPES = [
 export const ORGANISATION_LISTING_VISIBILITY = [
   {
     value: "members",
-    label: "Members Only (Visible to logged-in businesses & verified partners)",
+    label: "Members Only (Visible to logged-in SMEs/NGOs & verified partners)",
     description: "Your hub and open programmes are discoverable by registered SMEs and platform members.",
   },
   {

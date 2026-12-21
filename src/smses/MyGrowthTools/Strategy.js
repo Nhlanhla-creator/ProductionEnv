@@ -368,11 +368,11 @@ const SECTION_DATA = {
   "strategic-clarity": {
     name: "Strategic Clarity",
     keyQuestion:
-      "Is there a clear, articulated strategy that guides decision-making across the business?",
+      "Is there a clear, articulated strategy that guides decision-making across the organisation?",
     keySignals:
       "Strategic priorities are explicit, Operating intent is consistent",
     keyDecisions:
-      "Is the business intentionally steered or founder-driven? Is strategic clarification required before scaling or funding? Can external stakeholders understand the business direction?",
+      "Is the organisation intentionally steered or founder-driven? Is strategic clarification required before scaling or funding? Can external stakeholders understand the organisation direction?",
     kpis: [
       "Vision",
       "Mission",
@@ -694,7 +694,7 @@ const AIAnalysisButton = ({
   };
 
   const createStrategicClarityPrompt = (data) => {
-    return `Analyze the strategic clarity of a business based on the following data and provide actionable insights:
+    return `Analyze the strategic clarity of an organisation based on the following data and provide actionable insights:
 
 STRATEGIC CLARITY ASSESSMENT DATA:
 1. Vision Statement: ${data.vision}
@@ -2369,7 +2369,7 @@ const BusinessModelCanvas = ({
   };
 
   const createBusinessModelPrompt = (data) => {
-    return `Analyze the Business Model Canvas and Operating Model of a business based on the following data:
+    return `Analyze the Business Model Canvas and Operating Model of an organisation based on the following data:
 
 BUSINESS MODEL CANVAS DATA:
 1. Key Partners: ${data.keyPartners}
@@ -3520,7 +3520,7 @@ const StrategicGoals = ({
   };
 
   const createStrategicOperationalisationPrompt = (data) => {
-    return `Analyze the Strategy Operationalisation of a business based on the following milestone tracking data:
+    return `Analyze the Strategy Operationalisation of an organisation based on the following milestone tracking data:
 
 STRATEGY OPERATIONALISATION DATA:
 Total Milestones: ${data.totalMilestones}
@@ -5657,7 +5657,7 @@ const RiskManagement = ({ activeSection, currentUser, isInvestorView }) => {
   };
 
   const createRiskPrompt = (data) => {
-    return `Analyze the Strategic Risk Control and Risk Register of a business based on the following risk assessment data:
+    return `Analyze the Strategic Risk Control and Risk Register of an organisation based on the following risk assessment data:
 
 RISK REGISTER DATA:
 Total Risks Identified: ${data.totalRisks}
@@ -7446,7 +7446,7 @@ const Strategy = () => {
                 strategy is translated into structure, priorities, and action,
                 and surfaces strategic execution risks rather than operational
                 performance. This dashboard tests whether your operating model
-                fits your business's current reality.
+                fits your organisation's current reality.
               </p>
 
               <div
@@ -7484,7 +7484,7 @@ const Strategy = () => {
                       }}
                     >
                       <li>
-                        Assesses whether the business is deliberately steered,
+                        Assesses whether the organisation is deliberately steered,
                         not reactive
                       </li>
                       <li>
@@ -7496,7 +7496,7 @@ const Strategy = () => {
                         performance
                       </li>
                       <li>
-                        Tests whether the operating model fits the business's
+                        Tests whether the operating model fits the organisation's
                         current reality
                       </li>
                     </ul>

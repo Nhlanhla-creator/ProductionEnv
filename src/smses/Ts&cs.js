@@ -79,7 +79,7 @@ const TermsModal = ({ isOpen, onClose }) => {
 
               <h3>1. Introduction & Acceptance</h3>
               <p>1.1. By registering on BIG Marketplace, you agree to these Terms & Conditions and the accompanying Mutual NDA.</p>
-              <p>1.2. These terms govern the use of the BIG Marketplace platform, a trust-based ecosystem designed to match high-impact businesses with funders, service providers, and growth enablers.</p>
+              <p>1.2. These terms govern the use of the BIG Marketplace platform, a trust-based ecosystem designed to match high-impact SMEs/NGOs with funders, service providers, and growth enablers.</p>
               <p>1.3. All users agree to act in good faith and uphold the integrity, confidentiality, and accountability standards of the platform.</p>
 
               <h3>2. Universal User Responsibilities</h3>
@@ -121,7 +121,7 @@ const TermsModal = ({ isOpen, onClose }) => {
               <ul>
                 <li>Delivering services aligned with scope and professional ethics</li>
                 <li>Participating in quality reviews and satisfaction ratings</li>
-                <li>Not circumventing the platform once matched with a business</li>
+                <li>Not circumventing the platform once matched with an organisation</li>
               </ul>
 
               <h3>6. Corporates / Accelerators / Incubators</h3>

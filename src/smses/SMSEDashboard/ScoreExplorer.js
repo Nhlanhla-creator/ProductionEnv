@@ -80,7 +80,7 @@ export const barColor = (s) =>
 const buyerReadCopy = (title, areaLabel) => {
   const specific = {
     "Compliance": "Compliance evidence helps procurement and supply-chain teams confirm that the supplier meets legal, regulatory and onboarding requirements before work is awarded.",
-    "Legitimacy": "Legitimacy evidence helps procurement and supply-chain teams judge whether the business presents a credible, reachable and established trading identity.",
+    "Legitimacy": "Legitimacy evidence helps procurement and supply-chain teams judge whether the organisation presents a credible, reachable and established trading identity.",
     "Leadership": "Leadership evidence helps procurement and supply-chain teams assess whether the people responsible for delivery are experienced, accountable and able to manage key-person risk.",
     "Governance Strength": "Governance evidence helps procurement and supply-chain teams assess ownership clarity, escalation controls and whether the supplier can manage a contract responsibly.",
     "Operational Strength": "Operational evidence helps procurement and supply-chain teams judge delivery capacity, continuity, safety, premises and the risk of disruption during a contract.",
@@ -92,15 +92,15 @@ const buyerReadCopy = (title, areaLabel) => {
 
 const capitalReadCopy = (title) => {
   const specific = {
-    "Compliance": "Funders and investors use compliance evidence to confirm that the business is legally established, properly controlled and able to meet contractual or reporting obligations.",
-    "Legitimacy": "Funders and investors use legitimacy evidence to judge market credibility, third-party validation and whether the business has a trustworthy public and operating profile.",
+    "Compliance": "Funders and investors use compliance evidence to confirm that the organisation is legally established, properly controlled and able to meet contractual or reporting obligations.",
+    "Legitimacy": "Funders and investors use legitimacy evidence to judge market credibility, third-party validation and whether the organisation has a trustworthy public and operating profile.",
     "Leadership": "Funders and investors use leadership evidence to judge management capability, role coverage, experience and the strength of the team responsible for executing the growth plan.",
     "Governance Strength": "Funders and investors use governance evidence to assess board oversight, accountability, ownership structure and the controls protecting invested capital.",
     "Operational Strength": "Funders and investors use operational evidence to judge execution risk, continuity, capacity to scale and whether management can deliver the funded plan reliably.",
-    "Capital Appeal": "Funders and investors use Capital Appeal to assess financial strength, ESG responsibility, governance quality and the business's ability to protect and return capital.",
+    "Capital Appeal": "Funders and investors use Capital Appeal to assess financial strength, ESG responsibility, governance quality and the organisation's ability to protect and return capital.",
     "BIG Score": "Funders and investors use the BIG Score as an overall view of fundability and risk across legal standing, credibility, leadership, operations and financial responsibility.",
   };
-  return specific[title] || `Funders and investors use ${title} evidence to assess capital readiness, management credibility and the risk of supporting this business.`;
+  return specific[title] || `Funders and investors use ${title} evidence to assess capital readiness, management credibility and the risk of supporting this organisation.`;
 };
 
 const STATE_STYLE = {

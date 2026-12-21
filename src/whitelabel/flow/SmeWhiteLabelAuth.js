@@ -51,7 +51,7 @@ const ROLE_DEFINITIONS = {
   Business: {
     roleType: "Organisation",
     chooseIf:
-      "Choose this if your business wants to respond to tenders, become a preferred supplier, join ESD programmes, or access capital funding.",
+      "Choose this if your organisation wants to respond to tenders, become a preferred supplier, join ESD programmes, or access capital funding.",
     typicallyUsedBy:
       "SMEs, start-ups, scale-ups, contractors, suppliers and commercial enterprises.",
     whatYouCanDo: [
@@ -93,7 +93,7 @@ const OBJECTIVE_META = {
     chooseIf:
       "Choose this if you want to be vetted and listed on the preferred supplier database.",
     typicallyUsedBy:
-      "Established and emerging businesses seeking recurring procurement opportunities.",
+      "Established and emerging SMEs/NGOs seeking recurring procurement opportunities.",
     whatYouCanDo: [
       "Complete your verified supplier profile",
       "Pass statutory and compliance checks",
@@ -115,7 +115,7 @@ const OBJECTIVE_META = {
   capital_funding: {
     icon: <Banknote size={18} />,
     chooseIf:
-      "Choose this if your business needs working capital, asset finance or growth funding.",
+      "Choose this if your organisation's needs working capital, asset finance or growth funding.",
     typicallyUsedBy:
       "Growth-ready SMEs seeking debt, equipment finance, PO facilities or blended grants.",
     whatYouCanDo: [
@@ -170,7 +170,7 @@ const PROGRAMME_META = {
   ED: {
     title: "Enterprise Development",
     chooseIf:
-      "Early-stage or emerging businesses building operational capacity outside the direct supply chain.",
+      "Early-stage or emerging SMEs/NGOs building operational capacity outside the direct supply chain.",
     whatYouCanDo: [
       "Access foundational business mentorship and compliance support",
       "Build financial and operational readiness",
@@ -1248,7 +1248,7 @@ export default function SmeWhiteLabelAuth({
             <h1>Welcome to {shortName}</h1>
             <p>
               {brand.tagline ||
-                "Connecting businesses to tenders, preferred supplier opportunities, ESD programmes, and capital funding."}
+                "Connecting SMEs/NGOs to tenders, preferred supplier opportunities, ESD programmes, and capital funding."}
             </p>
             <div className="welcome-features">
               <div className="welcome-feature">

@@ -142,7 +142,7 @@ export default function StepRoute({ request, updateField }) {
         <div style={{ padding: "14px 16px", background: T.amberBg, border: `1px solid ${T.amber}33`, borderRadius: "10px", marginBottom: "16px", display: "flex", gap: "10px", alignItems: "flex-start" }}>
           <HelpCircle size={15} color={T.amber} style={{ marginTop: 2, flexShrink: 0 }} />
           <div style={{ fontSize: "13px", color: T.amber, lineHeight: 1.55 }}>
-            We'll match this request with every suitable type of funding. Your matches show how each funder weighs your business, so you can compare them.
+            We'll match this request with every suitable type of funding. Your matches show how each funder weighs your organisation, so you can compare them.
           </div>
         </div>
       )}

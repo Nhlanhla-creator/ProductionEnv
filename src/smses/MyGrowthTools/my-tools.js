@@ -1276,7 +1276,7 @@ const MyToolsPage = () => {
             </h3>
             <p style={styles.emptyDescription}>
               {purchasedTools.length === 0 && voucherPurchases.length === 0
-                ? "Start building your business with our comprehensive growth tools and team vouchers."
+                ? "Start building your organisation with our comprehensive growth tools and team vouchers."
                 : "Try adjusting your search or filter criteria to find what you're looking for."}
             </p>
             <button

@@ -485,7 +485,7 @@ export default function CatalystProgrammeSetup({
             }}
           >
             {[
-              { e: "Entry", desc: "Select suitable businesses; baseline all 5Cs." },
+              { e: "Entry", desc: "Select suitable SMEs/NGOs; baseline all 5Cs." },
               { e: "Enablement", desc: "Diagnose the constraining C and match support." },
               { e: "Engagement", desc: "Agree actions and monitor milestone delivery." },
               { e: "Evidence", desc: "Measure which C changed against baseline score." },

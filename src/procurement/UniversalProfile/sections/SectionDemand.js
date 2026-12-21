@@ -324,7 +324,7 @@ export default function SectionDemand({ data = {}, onChange }) {
               onChange={(e) => handleChange("paymentTerms", e.target.value)}
               style={inputStyle}
             >
-              <option value="15 Days (SMME Fast-track)">15 Days (SMME Fast-track)</option>
+              <option value="15 Days (SMME Fast-track)">15 Days (SME/NGO Fast-track)</option>
               <option value="30 Days from Invoice">30 Days from Invoice</option>
               <option value="60 Days from Statement">60 Days from Statement</option>
             </select>

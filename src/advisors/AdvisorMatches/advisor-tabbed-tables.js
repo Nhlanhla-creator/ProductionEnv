@@ -80,20 +80,20 @@ const DEFAULT_COLUMN_ORDER = [
 ];
 
 const COLUMN_DEFS = {
-  dealType: { label: "Support Required", minWidth: "134px", filter: "select", type: "badge", tooltip: "The kind of advisory help this business asked for when it applied." },
-  appliedDate: { label: "Date Applied", minWidth: "112px", filter: "date", type: "date", tooltip: "When the business first applied to work with you." },
+  dealType: { label: "Support Required", minWidth: "134px", filter: "select", type: "badge", tooltip: "The kind of advisory help this organisation asked for when it applied." },
+  appliedDate: { label: "Date Applied", minWidth: "112px", filter: "date", type: "date", tooltip: "When the organisation first applied to work with you." },
   declinedDate: { label: "Date Declined", minWidth: "116px", filter: "date", type: "date", tooltip: "When the application was last updated — for these rows, when it was declined or withdrawn." },
   currentStatus: { label: "Outcome", minWidth: "124px", filter: "select", type: "status", tooltip: "The final stage this application ended on: declined, withdrawn, or not proceeding." },
   reason: { label: "Reason Given", minWidth: "180px", filter: "text", tooltip: "The reason recorded at decline. Falls back to the last message sent when no reason was captured." },
-  sector: { label: "Sector", minWidth: "110px", filter: "select", tooltip: "The industry the business trades in." },
-  location: { label: "Location", minWidth: "104px", filter: "text", tooltip: "Where the business operates from." },
-  compensationModel: { label: "Compensation Model", minWidth: "140px", filter: "select", tooltip: "How this business expected to compensate an advisor." },
-  revenueBand: { label: "Revenue Band", minWidth: "112px", filter: "select", tooltip: "The business's annual revenue range." },
-  smeStage: { label: "Business Stage", minWidth: "116px", filter: "select", tooltip: "How far along the business was when it applied — pre-seed, seed, Series A and so on." },
+  sector: { label: "Sector", minWidth: "110px", filter: "select", tooltip: "The industry the organisation trades in." },
+  location: { label: "Location", minWidth: "104px", filter: "text", tooltip: "Where the organisation operates from." },
+  compensationModel: { label: "Compensation Model", minWidth: "140px", filter: "select", tooltip: "How this organisation expected to compensate an advisor." },
+  revenueBand: { label: "Revenue Band", minWidth: "112px", filter: "select", tooltip: "The organisation's annual revenue range." },
+  smeStage: { label: "Business Stage", minWidth: "116px", filter: "select", tooltip: "How far along the organisation was when it applied — pre-seed, seed, Series A and so on." },
 };
 
-const NAME_TOOLTIP = "The business whose application ended here. Click the eye to open its full profile.";
-const ACTIONS_TOOLTIP = "Open the full profile for this business, including its match score and BIG Score.";
+const NAME_TOOLTIP = "The organisation whose application ended here. Click the eye to open its full profile.";
+const ACTIONS_TOOLTIP = "Open the full profile for this organisation, including its match score and BIG Score.";
 
 const DEFAULT_COLUMN_VISIBILITY = {
   dealType: true, appliedDate: true, declinedDate: true, currentStatus: true,

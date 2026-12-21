@@ -174,7 +174,7 @@ const SupplyEngine = () => {
               maxWidth: '550px',
             }}>
               Supply Engine is a procurement-led supply development platform built on the Shared Supply Model™. 
-              It starts with future procurement demand and helps corporates collaboratively invest in businesses 
+              It starts with future procurement demand and helps corporates collaboratively invest in SMEs/NGOs 
               with the capabilities needed to create competitive, resilient procurement pipelines.
             </p>
 
@@ -250,7 +250,7 @@ const SupplyEngine = () => {
             margin: '12px auto 0',
             lineHeight: 1.7,
           }}>
-            Collaborative investment in businesses with the capabilities needed to create competitive, 
+            Collaborative investment in SMEs/NGOs with the capabilities needed to create competitive, 
             resilient procurement pipelines while reducing customer concentration and improving commercial scale.
           </p>
         </section>
@@ -300,7 +300,7 @@ const SupplyEngine = () => {
               {
                 icon: <FaHandshake size={24} />,
                 title: 'Collaborative Investment',
-                description: 'Corporates invest together in building businesses with the capabilities needed for resilient supply chains.',
+                description: 'Corporates invest together in building SMEs/NGOs with the capabilities needed for resilient supply chains.',
                 color: colors.amber,
                 image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&h=250&fit=crop'
               },
@@ -314,7 +314,7 @@ const SupplyEngine = () => {
               {
                 icon: <FaUsers size={24} />,
                 title: 'Capability Development',
-                description: 'Build the capabilities needed for businesses to become competitive, sustainable suppliers.',
+                description: 'Build the capabilities needed for SMEs/NGOs to become competitive, sustainable suppliers.',
                 color: colors.brownLight,
                 image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=400&h=250&fit=crop'
               }

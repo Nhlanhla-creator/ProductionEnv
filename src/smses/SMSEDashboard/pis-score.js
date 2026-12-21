@@ -1236,7 +1236,7 @@ const formatAiResult = (text) => {
                   }}>
                     {/* Introduction */}
                     <p style={{ marginBottom: "20px", lineHeight: "1.6", fontSize: "15px" }}>
-                      The Governance score evaluates whether a business is ready to establish or improve its governance structures.
+                      The Governance score evaluates whether an organisation is ready to establish or improve its governance structures.
                       It combines the Public Interest Score (PIS) with an assessment of governance maturity.
                     </p>
 
@@ -1253,10 +1253,10 @@ const formatAiResult = (text) => {
                       </p>
                       <ul style={{ margin: "0", paddingLeft: "20px", color: "#372C27", lineHeight: "1.8" }}>
                         <li style={{ marginBottom: "12px" }}>
-                          <strong>Board Structure and Functionality:</strong> Evaluates the composition, roles, and effectiveness of your board or advisory structure. Assesses whether you have the right governance oversight for your business size and complexity.
+                          <strong>Board Structure and Functionality:</strong> Evaluates the composition, roles, and effectiveness of your board or advisory structure. Assesses whether you have the right governance oversight for your organisation's size and complexity.
                           <ul style={{ marginTop: "8px", paddingLeft: "20px", fontSize: "14px", color: "#4A3B34" }}>
                             <li style={{ marginBottom: "4px" }}>PIS &lt; 100: Advisors Stage - light governance structures suitable for smaller operations</li>
-                            <li style={{ marginBottom: "4px" }}>PIS 100-349: Emerging Board Stage - informal board recommended for growing businesses</li>
+                            <li style={{ marginBottom: "4px" }}>PIS 100-349: Emerging Board Stage - informal board recommended for growing SMEs/NGOs</li>
                             <li>PIS ≥ 350: Full Board Stage - formal board strongly recommended for complex operations</li>
                           </ul>
                           <div style={{ marginTop: "8px", fontSize: "14px", color: "#4A3B34" }}>
@@ -1295,7 +1295,7 @@ const formatAiResult = (text) => {
                       </p>
                       <ul style={{ margin: "0", paddingLeft: "20px", color: "#372C27", lineHeight: "1.8" }}>
                         <li style={{ marginBottom: "8px" }}>
-                          <strong>91-100% (Governance Excellence):</strong> Your business demonstrates exceptional governance maturity with comprehensive structures, robust oversight, and industry-leading practices that inspire stakeholder confidence.
+                          <strong>91-100% (Governance Excellence):</strong> Your organisation demonstrates exceptional governance maturity with comprehensive structures, robust oversight, and industry-leading practices that inspire stakeholder confidence.
                         </li>
                         <li style={{ marginBottom: "8px" }}>
                           <strong>81-90% (Strong Governance):</strong> Well-established governance framework with effective oversight mechanisms, clear accountability structures, and strong compliance practices that meet investor expectations.
@@ -1543,17 +1543,17 @@ const formatAiResult = (text) => {
                       <div style={{ color: "#372C27", lineHeight: "1.6" }}>
                         {governanceScore > 90 && (
                           <p style={{ margin: "0" }}>
-                            <strong>Exceptional governance capability.</strong> Your business demonstrates outstanding governance maturity with comprehensive structures in place. You have all the necessary governance elements for investment readiness and complex operations.
+                            <strong>Exceptional governance capability.</strong> Your organisation demonstrates outstanding governance maturity with comprehensive structures in place. You have all the necessary governance elements for investment readiness and complex operations.
                           </p>
                         )}
                         {governanceScore >= 81 && governanceScore <= 90 && (
                           <p style={{ margin: "0" }}>
-                            <strong>Strong governance foundation.</strong> Your business shows excellent governance capabilities with most key elements in place. Your governance profile would inspire confidence from investors and stakeholders.
+                            <strong>Strong governance foundation.</strong> Your organisation shows excellent governance capabilities with most key elements in place. Your governance profile would inspire confidence from investors and stakeholders.
                           </p>
                         )}
                         {governanceScore >= 61 && governanceScore <= 80 && (
                           <p style={{ margin: "0" }}>
-                            <strong>Developing governance with growth potential.</strong> You have established a good governance foundation but need to strengthen certain areas. Continued development in governance structures could significantly enhance your business profile.
+                            <strong>Developing governance with growth potential.</strong> You have established a good governance foundation but need to strengthen certain areas. Continued development in governance structures could significantly enhance your organisation's profile.
                           </p>
                         )}
                         {governanceScore >= 41 && governanceScore <= 60 && (

@@ -45,7 +45,7 @@ export const getStageColors = (group) =>
 export const DEFAULT_STAGES = [
   {
     id: "newMatch", name: "New Match", group: "entry", icon: "Target", terminal: false,
-    tooltip: "Businesses matched to your advisory profile, not yet contacted.",
+    tooltip: "SMEs/NGOs matched to your advisory profile, not yet contacted.",
     aliases: ["new match", "new", "matched", "matching", "match"],
   },
   {
@@ -55,7 +55,7 @@ export const DEFAULT_STAGES = [
   },
   {
     id: "evaluation", name: "Evaluation", group: "review", icon: "Search", terminal: false,
-    tooltip: "Assessing the business's needs against your advisory expertise.",
+    tooltip: "Assessing the organisation's needs against your advisory expertise.",
     aliases: ["evaluation", "review", "under review", "screening"],
   },
   {
@@ -85,7 +85,7 @@ export const DEFAULT_STAGES = [
   },
   {
     id: "withdrawn", name: "Withdrawn", group: "negative", icon: "LogOut", terminal: true,
-    tooltip: "The business withdrew from the engagement.",
+    tooltip: "The organisation withdrew from the engagement.",
     aliases: ["withdrawn", "withdrew", "cancelled"],
   },
 ];
@@ -120,7 +120,7 @@ export const PROGRAMME_TEMPLATES = {
       pick("newMatch"), pick("contacted"), pick("evaluation"),
       {
         id: "proposal", name: "Proposal", group: "review", icon: "Layers", terminal: false,
-        tooltip: "Proposal and pricing prepared for the business.",
+        tooltip: "Proposal and pricing prepared for the organisation.",
         aliases: ["proposal", "quote", "pricing"],
       },
       pick("decision"),

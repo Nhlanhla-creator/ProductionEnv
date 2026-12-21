@@ -63,7 +63,7 @@ const SolutionsGraduates = () => {
       icon: <FaBriefcase size={24} />,
       image: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=400&h=250&q=80',
       title: 'Internship Marketplace',
-      description: 'Find and apply to internship opportunities with vetted businesses.',
+      description: 'Find and apply to internship opportunities with vetted SMEs/NGOs.',
       color: colors.accent,
     },
     {
@@ -86,7 +86,7 @@ const SolutionsGraduates = () => {
     'Create verified profiles',
     'Showcase skills and experience',
     'Access internship opportunities',
-    'Match with businesses and growth organisations',
+    'Match with SMEs/NGOs and growth organisations',
     'Build work experience portfolios',
   ];
 
@@ -111,7 +111,7 @@ const SolutionsGraduates = () => {
       icon: <FaUserCheck size={24} />,
       image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=400&h=250&q=80',
       title: 'Verified SME Hosts',
-      description: 'SMEs are profiled and assessed so interns are placed into businesses that can offer meaningful experience and proper supervision.',
+      description: 'SMEs are profiled and assessed so interns are placed into SMEs/NGOs that can offer meaningful experience and proper supervision.',
       color: colors.secondary,
     },
     {
@@ -351,7 +351,7 @@ const SolutionsGraduates = () => {
                 maxWidth: '550px',
               }}>
                 BIG helps interns create verified profiles, showcase skills, and access 
-                opportunities with growth businesses across Africa. Sponsors build sustainable talent pipelines.
+                opportunities with growth SMEs/NGOs across Africa. Sponsors build sustainable talent pipelines.
               </p>
 
               <div style={{

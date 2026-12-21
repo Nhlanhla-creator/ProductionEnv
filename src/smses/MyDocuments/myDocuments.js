@@ -1189,7 +1189,7 @@ console.info("Download URL retrieved successfully");
              kind="document"
              title={isInvestorView ? `${viewingSMEName}'s ${hasRequiredDocSet ? "required documents" : "documents"}` : "Your documents, in one place"}
              line={isInvestorView
-               ? (hasRequiredDocSet ? "The documents required by your programme." : "Everything this business has on file.")
+               ? (hasRequiredDocSet ? "The documents required by your programme." : "Everything this organisation has on file.")
                : objectiveViewActive
                  ? `Documents for your ${getObjectiveViewConfig(primaryObjective)?.title} objective. Not every item is required.`
                  : "Upload each document once. It counts towards your BIG Score, funding, tenders and supplier checks."}

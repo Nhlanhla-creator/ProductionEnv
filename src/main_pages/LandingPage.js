@@ -59,7 +59,7 @@ const RegModal = ({ onClose, isMobile }) => (
       <button onClick={onClose} style={{position:"absolute",top:16,right:18,background:"none",border:"none",fontSize:"1.4rem",cursor:"pointer",color:C.muted,lineHeight:1,width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",borderRadius:8}}>x</button>
       <div style={{width:56,height:56,borderRadius:16,background:C.orangeBg,border:`2px solid ${C.orange}40`,display:"flex",alignItems:"center",justifyContent:"center",marginBottom:16}}><FaRocket size={22} color={C.orange}/></div>
       <h2 style={{fontSize:"1.35rem",fontWeight:800,color:C.dark,margin:"0 0 8px"}}>Launching October 1, 2025</h2>
-      <p style={{fontSize:"0.88rem",color:C.muted,lineHeight:1.6,marginBottom:20}}>Join thousands of African businesses growing smarter on BIG Marketplace.</p>
+      <p style={{fontSize:"0.88rem",color:C.muted,lineHeight:1.6,marginBottom:20}}>Join thousands of African SMEs/NGOs growing smarter on BIG Marketplace.</p>
       <CountdownTimer isMobile={isMobile}/>
       <div style={{display:"flex",gap:10,marginTop:24,flexDirection:isMobile?"column":"row"}}>
         <button onClick={onClose} style={{flex:1,background:"transparent",color:C.muted,border:`1.5px solid ${C.border}`,padding:"11px 20px",borderRadius:50,cursor:"pointer",fontSize:"0.87rem",fontWeight:600}}>Close</button>
@@ -535,12 +535,12 @@ const LandingPage = () => {
   // Benefits data with random online images
   const benefits=[
     {
-      title:"Businesses & NPOs",
+      title:"SMEs/NGOs & NPOs",
       image:"https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=400&h=300&q=80",
       fallbackEmoji:"🏢",
       color:C.primary,
       tagline:"Be Seen. Be Matched. Grow.",
-      desc:"Commercial businesses seeking growth, markets, suppliers, funding, partnerships, etc. and NGOs/NPOs that are not primarily operating as catalysts.",
+      desc:"SMEs and NGOs seeking growth, markets, suppliers, funding and partnerships. NGOs that mainly support other organisations sign up as catalysts.",
       link:"/HowItWorksSMSE",
       tip:"SMEs, startups, growing enterprises, and non-profits."
     },
@@ -550,7 +550,7 @@ const LandingPage = () => {
       fallbackEmoji:"💰",
       color:C.secondary,
       tagline:"Discover. Verify. Invest.",
-      desc:"Access verified, investment-ready businesses with transparent scoring and predictive insights.",
+      desc:"Access verified, investment-ready SMEs/NGOs with transparent scoring and predictive insights.",
       link:"/HowItWorksInvestors",
       tip:"VCs, angel investors, and impact investors."
     },
@@ -580,9 +580,9 @@ const LandingPage = () => {
       fallbackEmoji:"🧠",
       color:"#5A5A5A",
       tagline:"Guide. Mentor. Get Recognised.",
-      desc:"Connect with businesses that need your expertise and grow your advisory practice.",
+      desc:"Connect with SMEs/NGOs that need your expertise and grow your advisory practice.",
       link:"/HowItWorksAdvisors",
-      tip:"Strategic advisors matched to businesses."
+      tip:"Strategic advisors matched to SMEs/NGOs."
     },
     {
       title:"Interns & Sponsors",
@@ -596,13 +596,13 @@ const LandingPage = () => {
     },
   ]
   const steps=[
-    {n:"01",icon:<FaUser size={18}/>, title:"Create Your Profile", desc:"Sign up, upload your business details, and get verified across all key areas."},
-    {n:"02",icon:<FaChartBar size={18}/>, title:"Receive Your BIG Score", desc:"Our AI evaluates your business across five weighted dimensions."},
+    {n:"01",icon:<FaUser size={18}/>, title:"Create Your Profile", desc:"Sign up, upload your organisation's details, and get verified across all key areas."},
+    {n:"02",icon:<FaChartBar size={18}/>, title:"Receive Your BIG Score", desc:"Our AI evaluates your organisation across five weighted dimensions."},
     {n:"03",icon:<FaHandshake size={18}/>, title:"Unlock Opportunities", desc:"Connect with funders, partners, and support programmes matched to your stage."},
     {n:"04",icon:<FaChartLine size={18}/>, title:"Grow Your Business", desc:"Track progress, improve your score, and scale with expert support."},
   ]
   const testimonials = [
-    {name:"Sipho M.", role:"Manufacturing Business", stars:5, quote:"BIG Marketplace gave us credibility and connected us with the right investors. It is a complete game changer for African businesses."},
+    {name:"Sipho M.", role:"Manufacturing Business", stars:5, quote:"BIG Marketplace gave us credibility and connected us with the right investors. It is a complete game changer for African SMEs/NGOs."},
     {name:"Lebo K.", role:"Agri Business Founder", stars:5, quote:"The BIG Score helped us understand our strengths and gave us the confidence to grow and apply for funding."},
     {name:"Advisor Review", role:"Strategic Advisor", stars:3, quote:"BIG Marketplace has been instrumental in connecting us with the right advisory support and funding opportunities. The platform has opened doors we didn't know existed."},
   ]
@@ -669,14 +669,14 @@ const LandingPage = () => {
                 <br/>for Growth.
               </h1>
               <p style={{fontSize:mobile?"1rem":"1.15rem",margin:"0 0 32px",color:"rgba(255,255,255,0.72)",lineHeight:1.7,maxWidth:500}}>
-                BIG Marketplace connects African businesses to funders, partners, and opportunities through one AI-powered credibility score.
+                BIG Marketplace connects African SMEs/NGOs to funders, partners, and opportunities through one AI-powered credibility score.
               </p>
               <div style={{display:"flex",gap:14,flexWrap:"wrap",marginBottom:40}}>
                 <Link to="/solutions" className="lp-a">See Solutions</Link>
                 <Link to="/HowItWorks" className="lp-w">See How It Works</Link>
               </div>
               <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
-                {[[<MdVerified size={15}/>,"AI-Powered Scoring"],[<FaShieldAlt size={13}/>,"Verified Businesses"],[<FaLock size={12}/>,"POPIA Compliant"],[<FaShieldAlt size={13}/>,"Advanced Security"]].map(([ic,tx])=>(
+                {[[<MdVerified size={15}/>,"AI-Powered Scoring"],[<FaShieldAlt size={13}/>,"Verified SMEs/NGOs"],[<FaLock size={12}/>,"POPIA Compliant"],[<FaShieldAlt size={13}/>,"Advanced Security"]].map(([ic,tx])=>(
                   <div key={tx} style={{display:"flex",alignItems:"center",gap:7,background:"rgba(255,255,255,0.08)",border:"1px solid rgba(255,255,255,0.14)",borderRadius:10,padding:"7px 14px"}}>
                     <span style={{color:C.amber,display:"flex"}}>{ic}</span>
                     <span style={{fontSize:"0.76rem",color:"rgba(255,255,255,0.8)",fontWeight:600}}>{tx}</span>
@@ -851,7 +851,7 @@ const LandingPage = () => {
         <div style={{position:"absolute",top:"-30%",left:"50%",transform:"translateX(-50%)",width:"600px",height:"600px",borderRadius:"50%",background:"rgba(212,137,74,0.06)",pointerEvents:"none"}}/>
         <div style={{maxWidth:600,margin:"0 auto",position:"relative",zIndex:1}}>
           <h2 style={{fontSize:mobile?"1.7rem":"2.4rem",fontWeight:900,color:"#fff",margin:"0 0 14px",letterSpacing:"-0.02em",lineHeight:1.15}}>Ready to build your<br/>business credibility?</h2>
-          <p style={{fontSize:"0.95rem",color:"rgba(255,255,255,0.6)",lineHeight:1.7,marginBottom:32}}>Join a trusted ecosystem designed to help African businesses grow, connect, and succeed.</p>
+          <p style={{fontSize:"0.95rem",color:"rgba(255,255,255,0.6)",lineHeight:1.7,marginBottom:32}}>Join a trusted ecosystem designed to help African SMEs/NGOs grow, connect, and succeed.</p>
           <div style={{display:"flex",gap:14,justifyContent:"center",flexWrap:"wrap"}}>
             <Link to="/solutions" className="lp-a">See Solutions</Link>
             <Link to="/HowItWorks" className="lp-w">See the Platform</Link>

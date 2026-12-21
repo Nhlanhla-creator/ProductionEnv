@@ -269,7 +269,7 @@ export default function CatalystMatchingPreferencesTab({
 
         <FormField
           label="Turnaround or Distressed Support"
-          tooltip="Whether this programme can accept distressed or turnaround businesses."
+          tooltip="Whether this programme can accept distressed or turnaround SMEs/NGOs."
         >
           <select
             name="turnaroundSupport"

@@ -222,7 +222,7 @@ const buildOperationalAssessment = (data) => {
       label: "Tracks operational performance metrics",
       points: 35,
       field: "trackPerformanceMetrics",
-      importance: "A business that measures delivery can prove delivery.",
+      importance: "An organisation that measures delivery can prove delivery.",
       guidance:
         "On-time delivery rate, defect rate or job completion time counts — a spreadsheet is enough.",
       credit: isYes(ops.trackPerformanceMetrics) ? 1 : 0,
@@ -333,7 +333,7 @@ const buildOperationalAssessment = (data) => {
     }),
     mk({
       key: "premisesFit",
-      label: "Premises suited to the business",
+      label: "Premises suited to the organisation",
       points: 30,
       field: "premisesType",
       importance: needsPhysical
@@ -548,7 +548,7 @@ OUTPUT FORMAT — follow exactly, including bold labels:
 **Total score:** ${a.totalScore}%
 **Recoverable:** ${a.availablePoints}%
 **Highest-value next step:** [the single top recoverable item, its section and exact value]
-**Final analysis:** [short paragraph: where this business stands operationally, any colour from the context-only data, and what the score becomes once the top three recoverable items are resolved]`;
+**Final analysis:** [short paragraph: where this organisation stands operationally, any colour from the context-only data, and what the score becomes once the top three recoverable items are resolved]`;
 };
 
 
@@ -824,7 +824,7 @@ export function OperationalStrengthScoreCard({
       attention,
       about: {
         definition:
-          "Operational strength measures whether this business can reliably execute and deliver — supplier and continuity risk, delivery reliability, safety and compliance, and premises. Every input comes from the Operations Overview form, plus your declared sector, used only to check whether the premises type fits the business.",
+          "Operational strength measures whether this organisation can reliably execute and deliver — supplier and continuity risk, delivery reliability, safety and compliance, and premises. Every input comes from the Operations Overview form, plus your declared sector, used only to check whether the premises type fits the organisation.",
         procurementSupplyChainRead:
           "Procurement and supply-chain teams use operational evidence to judge delivery capacity, supplier continuity, premises, safety and the likelihood of disruption across a live contract or supply chain.",
         funderInvestorRead:

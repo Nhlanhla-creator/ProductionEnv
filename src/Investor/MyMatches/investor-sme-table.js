@@ -210,11 +210,11 @@ const COLUMN_DEFS = {
   },
   fundingStage: {
     label: "Funding Stage", align: "left", width: 150, filterType: "fundingStage",
-    tooltip: "The round this business is raising — pre-seed, seed, Series A onwards, or growth.",
+    tooltip: "The round this organisation is raising — pre-seed, seed, Series A onwards, or growth.",
   },
   fundingRequired: {
     label: "Funding", align: "left", width: 150, filterType: "fundingRequired",
-    tooltip: "The amount the business has asked for. Filtering uses the underlying number, not the formatted label.",
+    tooltip: "The amount the organisation has asked for. Filtering uses the underlying number, not the formatted label.",
   },
   status: {
     label: "Status", align: "left", width: 152, filterType: "status",
@@ -222,7 +222,7 @@ const COLUMN_DEFS = {
   },
   applied: {
     label: "Applied", align: "left", width: 148, filterType: "applied",
-    tooltip: "The date the business submitted its application to your fund.",
+    tooltip: "The date the organisation submitted its application to your fund.",
   },
   daysInStage: {
     label: "Days in Stage", align: "left", width: 152, filterType: "daysInStage",
@@ -234,27 +234,27 @@ const COLUMN_DEFS = {
   },
   location: {
     label: "Location", align: "left", width: 140, filterType: "location",
-    tooltip: "Where the business is based.",
+    tooltip: "Where the organisation is based.",
   },
   sector: {
     label: "Sector", align: "left", width: 150, filterType: "sector",
-    tooltip: "The industries the business operates in, as captured on its profile.",
+    tooltip: "The industries the organisation operates in, as captured on its profile.",
   },
   instrument: {
     label: "Instrument", align: "left", width: 152, filterType: "instrument",
-    tooltip: "The funding instruments the business is open to — equity, debt, grant, convertible and so on.",
+    tooltip: "The funding instruments the organisation is open to — equity, debt, grant, convertible and so on.",
   },
   guarantees: {
     label: "Guarantees", align: "left", width: 158, filterType: "guarantees",
-    tooltip: "Security the business can put behind a deal — contracts, purchase orders, sureties, collateral. Click the count to see each one and whether documents are attached.",
+    tooltip: "Security the organisation can put behind a deal — contracts, purchase orders, sureties, collateral. Click the count to see each one and whether documents are attached.",
   },
   support: {
     label: "Support", align: "left", width: 150, filterType: "support",
-    tooltip: "The kind of non-financial help the business is asking for alongside capital.",
+    tooltip: "The kind of non-financial help the organisation is asking for alongside capital.",
   },
   revenue: {
     label: "Revenue", align: "left", width: 146, filterType: "revenue",
-    tooltip: "Annual revenue from the business's financial overview.",
+    tooltip: "Annual revenue from the organisation's financial overview.",
   },
   teamSize: {
     label: "Team Size", align: "left", width: 140, filterType: "teamSize",
@@ -278,7 +278,7 @@ const ACTION_KEY = "__action__";
 const FIXED_WIDTHS = { [NAME_KEY]: 210, [ACTION_KEY]: 250 };
 const MIN_COLUMN_WIDTH = 84;
 
-const NAME_TOOLTIP = "The business's trading or registered name. Click the eye to open its full profile.";
+const NAME_TOOLTIP = "The organisation's trading or registered name. Click the eye to open its full profile.";
 const ACTION_TOOLTIP = "Move the application to its next stage, save it for later with the bookmark, or open quick actions to view the profile, the BIG Score page, guarantees, or decline it.";
 
 // Sorting reads the mapped row field, which doesn't always match the column
@@ -423,12 +423,12 @@ const generateViewId = () => {
 
 // ─── Default stage messages ───────────────────────────────────────────────────
 const DEFAULT_STAGE_MESSAGES = {
-  evaluation: "Dear Valued Partner,\n\nWe are pleased to inform you that your funding application has progressed to our evaluation stage. Our investment team will conduct a thorough review of your business proposal, financial projections, and growth potential.\n\nWe appreciate your patience during this assessment period and will keep you informed of our progress.\n\nBest regards,\nInvestment Review Team",
-  diligence: "Dear Valued Partner,\n\nYour application has progressed to the Due Diligence stage. Our team will now review your business operations, financials, and compliance documentation.\n\nWe may reach out for additional information during this process and appreciate your cooperation.\n\nBest regards,\nDue Diligence Team",
-  decision: "Dear Esteemed Entrepreneur,\n\nCongratulations! We are delighted to inform you that your funding application has been approved. After careful consideration of your business proposal, we are excited to support your growth journey.\n\nPlease find the funding details below for your review and confirmation.\n\nBest regards,\nFunding Approval Team",
+  evaluation: "Dear Valued Partner,\n\nWe are pleased to inform you that your funding application has progressed to our evaluation stage. Our investment team will conduct a thorough review of your organisation proposal, financial projections, and growth potential.\n\nWe appreciate your patience during this assessment period and will keep you informed of our progress.\n\nBest regards,\nInvestment Review Team",
+  diligence: "Dear Valued Partner,\n\nYour application has progressed to the Due Diligence stage. Our team will now review your organisation's operations, financials, and compliance documentation.\n\nWe may reach out for additional information during this process and appreciate your cooperation.\n\nBest regards,\nDue Diligence Team",
+  decision: "Dear Esteemed Entrepreneur,\n\nCongratulations! We are delighted to inform you that your funding application has been approved. After careful consideration of your organisation proposal, we are excited to support your growth journey.\n\nPlease find the funding details below for your review and confirmation.\n\nBest regards,\nFunding Approval Team",
   terms: "Dear Esteemed Entrepreneur,\n\nFollowing our evaluation, we are pleased to present our formal term sheet for your consideration. This document outlines the proposed investment terms, conditions, and partnership structure.\n\nPlease review it carefully and let us know if you have any questions.\n\nKindest regards,\nInvestment Committee",
   closed: "Dear Business Partner,\n\nIt is with great pleasure that we confirm the successful completion of your funding arrangement. We are excited to embark on this partnership and support your growth objectives.\n\nOur team will be in contact shortly to finalise all administrative requirements.\n\nWarm regards,\nPartnership Team",
-  declined: "Dear Applicant,\n\nThank you for presenting your business opportunity to our investment committee. After careful consideration, we regret to inform you that we are unable to proceed with funding at this time.\n\nThis decision does not reflect the quality of your business concept, and we encourage you to continue pursuing your goals.\n\nRespectfully,\nInvestment Committee",
+  declined: "Dear Applicant,\n\nThank you for presenting your organisation opportunity to our investment committee. After careful consideration, we regret to inform you that we are unable to proceed with funding at this time.\n\nThis decision does not reflect the quality of your organisation concept, and we encourage you to continue pursuing your goals.\n\nRespectfully,\nInvestment Committee",
 };
 
 // ─── Guarantees Modal ─────────────────────────────────────────────────────────
@@ -1517,7 +1517,7 @@ export function InvestorSMETable({ filters, stageFilter, onDealComplete, onSMEsL
     const target = activeStages.find((s) => s.id === targetId);
     const current = activeStages.find((s) => s.id === currentId);
     if (!target || !current) return null;
-    if (target.id === current.id) return "This business is already at that stage";
+    if (target.id === current.id) return "This organisation is already at that stage";
     if (target.terminal) {
       if (target.group === "success") {
         const history = [...(sme.pipelineHistory || []), sme.currentStatus].map((h) => mapStatusToStageId(h, activeStages));
@@ -1791,7 +1791,7 @@ export function InvestorSMETable({ filters, stageFilter, onDealComplete, onSMEsL
       ];
 
       if (filteredAndSortedSMEs.length === 0) {
-        setNotification({ type: "error", message: "No businesses to export" });
+        setNotification({ type: "error", message: "No SMEs/NGOs to export" });
         return;
       }
 
@@ -1906,7 +1906,7 @@ export function InvestorSMETable({ filters, stageFilter, onDealComplete, onSMEsL
             {(showSavedOnly || savedCount > 0) && (
               <button
                 onClick={() => { setShowSavedOnly((v) => !v); setCurrentPage(1); }}
-                title={showSavedOnly ? "Show all businesses" : "Show only saved businesses"}
+                title={showSavedOnly ? "Show all SMEs/NGOs" : "Show only saved SMEs/NGOs"}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
                   showSavedOnly
                     ? "bg-[#a67c52] text-white border-[#a67c52]"
@@ -2096,7 +2096,7 @@ export function InvestorSMETable({ filters, stageFilter, onDealComplete, onSMEsL
               })()}
             </div>
 
-            <button onClick={handleExport} className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#7d5a50] to-[#4a352f] text-white rounded-xl text-sm font-medium hover:shadow-lg transition-all shadow-sm" title="Export the currently filtered/sorted businesses to Excel (.xlsx)">
+            <button onClick={handleExport} className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#7d5a50] to-[#4a352f] text-white rounded-xl text-sm font-medium hover:shadow-lg transition-all shadow-sm" title="Export the currently filtered/sorted SMEs/NGOs to Excel (.xlsx)">
               <Download size={16} /> Export to Excel
             </button>
           </div>
@@ -2238,21 +2238,21 @@ export function InvestorSMETable({ filters, stageFilter, onDealComplete, onSMEsL
                         <div className="flex flex-col items-center gap-4">
                           <div className="w-20 h-20 rounded-full bg-[#f5f0e1] flex items-center justify-center"><Users size={32} className="text-[#7d5a50] opacity-50" /></div>
                           <p className="text-lg font-semibold text-[#4a352f]">
-                            {showSavedOnly ? "No Saved Businesses" : "No Businesses Found"}
+                            {showSavedOnly ? "No Saved SMEs/NGOs" : "No SMEs/NGOs Found"}
                           </p>
                           <p className="text-sm text-[#7d5a50] max-w-xs">
                             {showSavedOnly
                               ? "Bookmark a row to keep it here."
                               : activeFilterCount > 0
                                 ? "Clear a filter to widen the list."
-                                : "Applications will appear here as businesses apply to your fund."}
+                                : "Applications will appear here as SMEs/NGOs apply to your fund."}
                           </p>
                           {showSavedOnly && (
                             <button
                               onClick={() => setShowSavedOnly(false)}
                               className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
                             >
-                              Show all businesses
+                              Show all SMEs/NGOs
                             </button>
                           )}
                         </div>
@@ -2465,7 +2465,7 @@ export function InvestorSMETable({ filters, stageFilter, onDealComplete, onSMEsL
             <div className="flex items-center justify-between px-6 py-4 border-t border-[#e6d7c3] bg-[#faf7f2] rounded-b-2xl flex-wrap gap-3">
               <div className="flex items-center gap-4">
                 <span className="text-sm text-[#4a352f]">
-                  Showing {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedSMEs.length)}-{Math.min(currentPage * pageSize, filteredAndSortedSMEs.length)} of {filteredAndSortedSMEs.length} Businesses
+                  Showing {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedSMEs.length)}-{Math.min(currentPage * pageSize, filteredAndSortedSMEs.length)} of {filteredAndSortedSMEs.length} SMEs/NGOs
                 </span>
                 <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(1); }} className="px-3 py-1.5 bg-white border border-[#c8b6a6] rounded-lg text-sm text-[#4a352f]">
                   <option value={25}>25</option><option value={50}>50</option><option value={100}>100</option>
@@ -3142,7 +3142,7 @@ export function InvestorSMETable({ filters, stageFilter, onDealComplete, onSMEsL
                     type: "success",
                     message: savedCount > 0
                       ? `Showing your ${savedCount} saved business${savedCount === 1 ? "" : "es"}.`
-                      : "You haven't saved any businesses yet — use the bookmark on a row.",
+                      : "You haven't saved any SMEs/NGOs yet — use the bookmark on a row.",
                   });
                 }}
                 className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"
@@ -3179,7 +3179,7 @@ export function InvestorSMETable({ filters, stageFilter, onDealComplete, onSMEsL
             onClose={() => setShowStageUpsell(false)}
             title="Stage Update"
             subtitle="Stage updates and status actions are available on Engage & Partner plans."
-            features={["Update pipeline stage", "Record decisions & notes", "Notify businesses", "Track history & timestamps"]}
+            features={["Update pipeline stage", "Record decisions & notes", "Notify SMEs/NGOs", "Track history & timestamps"]}
             plans={["Engage", "Partner"]}
             upgradeMessage="Upgrade to access stage updates for your matches and manage deal flow effectively."
             primaryLabel="View Plans"

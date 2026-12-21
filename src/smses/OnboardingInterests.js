@@ -9,12 +9,12 @@ import {
 } from "lucide-react";
 
 const PRIMARY_INTERESTS = [
-  { id: "businessScorecard", title: "Business Scorecard", description: "Get your business scored and benchmarked against industry standards.", icon: <Award size={20} /> },
+  { id: "businessScorecard", title: "Business Scorecard", description: "Get your organisation scored and benchmarked against industry standards.", icon: <Award size={20} /> },
   { id: "complianceVault", title: "Compliance Vault", description: "Store and manage all your compliance documents in one secure place.", icon: <Lock size={20} /> },
-  { id: "fundingMatchmaking", title: "Funding Matchmaking", description: "Get matched with funders and investors looking for businesses like yours.", icon: <TrendingUp size={20} /> },
+  { id: "fundingMatchmaking", title: "Funding Matchmaking", description: "Get matched with funders and investors looking for SMEs/NGOs like yours.", icon: <TrendingUp size={20} /> },
   { id: "procurementMatchmaking", title: "Procurement Matchmaking", description: "Connect with corporates looking for suppliers and vendors.", icon: <Building2 size={20} /> },
   { id: "growthSuite", title: "Growth Suite", description: "Track and improve your performance across strategy, finance, operations and ESG.", icon: <Rocket size={20} /> },
-  { id: "advisorMarketplace", title: "Advisor Marketplace", description: "Connect with expert advisors who can help you grow your business.", icon: <Users size={20} /> },
+  { id: "advisorMarketplace", title: "Advisor Marketplace", description: "Connect with expert advisors who can help you grow your organisation.", icon: <Users size={20} /> },
   { id: "internshipMarketplace", title: "Internship Marketplace", description: "Recruit interns and graduates to build your talent pipeline.", icon: <GraduationCap size={20} /> },  { id: "bigVentures", title: "BIG Ventures", description: "Run a venture BIG has built, or take a stake in one. Get pre-vetted as a founder first.", icon: <Rocket size={20} /> },
 ];
 
@@ -152,7 +152,7 @@ export default function OnboardingInterests() {
 
         {step === "fallback" && (
           <>
-            <h2>What's the biggest priority for your business right now?</h2>
+            <h2>What's the biggest priority for your organisation right now?</h2>
             <div className="onboarding-fallback-list">
               {FALLBACK_OPTIONS.map((opt) => (
                 <button

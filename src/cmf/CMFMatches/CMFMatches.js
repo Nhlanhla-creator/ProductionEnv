@@ -191,7 +191,7 @@ const INITIAL_MOCK_FUNDERS = [
     matchPercentage: 92,
     contactPerson: "Sarah Jenkins",
     email: "s.jenkins@vantage.co.za",
-    description: "Vantage Capital provides non-dilutive growth capital to mid-market businesses across Africa, specializing in tech and telecom infrastructure.",
+    description: "Vantage Capital provides non-dilutive growth capital to mid-market SMEs/NGOs across Africa, specializing in tech and telecom infrastructure.",
     status: "Matched"
   },
   {
@@ -285,7 +285,7 @@ const INITIAL_MOCK_CATALYSTS = [
     matchPercentage: 79,
     contactPerson: "Gugu Mtshali",
     email: "gugu.mtshali@sab.co.za",
-    description: "SAB Foundation Boost supports black-owned businesses with intensive mentorship, market access, and soft loans to enter larger supply chains.",
+    description: "SAB Foundation Boost supports black-owned SMEs/NGOs with intensive mentorship, market access, and soft loans to enter larger supply chains.",
     status: "Matched"
   }
 ]

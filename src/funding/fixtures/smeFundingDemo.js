@@ -20,7 +20,7 @@ export const demoMatches = [
     fit: "high", fitScore: 88, fitReasons: ["Your request is purchase order finance", "R1.5m is inside their range", "They fund mining suppliers"],
     eligibility: "eligible", keyCriteria: "Signed PO from a creditworthy buyer", mandatoryTasks: 3,
     weights: { compliance: 45, legitimacy: 5, governanceLeadership: 5, operational: 15, capitalAppeal: 30 },
-    rationale: "We lend against a confirmed order. We look first at whether the business is compliant and can carry the finance; leadership and track record matter less because the buyer's payment is the main security.",
+    rationale: "We lend against a confirmed order. We look first at whether the organisation is compliant and can carry the finance; leadership and track record matter less because the buyer's payment is the main security.",
   },
   {
     opportunityId: "OPP-IEF-02", requestId: "FR-DEMO-001", funder: "Ilanga Enterprise Fund", opportunity: "Enterprise development grant, 2027 intake",
@@ -28,7 +28,7 @@ export const demoMatches = [
     fit: "medium", fitScore: 71, fitReasons: ["Mining sector is in scope", "Grant covers equipment"],
     eligibility: "provisional", keyCriteria: "At least 51% black-owned; under R50m turnover", mandatoryTasks: 2,
     weights: { compliance: 30, legitimacy: 30, governanceLeadership: 15, operational: 15, capitalAppeal: 10 },
-    rationale: "Grant money must reach legitimate, compliant businesses. Repayment capacity matters less.",
+    rationale: "Grant money must reach legitimate, compliant SMEs/NGOs. Repayment capacity matters less.",
   },
   {
     opportunityId: "OPP-KAF-03", requestId: "FR-DEMO-001", funder: "Karoo Asset Finance", opportunity: "Yellow fleet asset finance",

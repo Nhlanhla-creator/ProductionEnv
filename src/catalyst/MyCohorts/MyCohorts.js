@@ -148,7 +148,7 @@ const EXIT_REASONS = [
 // whose status maps to the "onboarding" group above: admitted/on-contract
 // businesses that accepted an offer but haven't started active support yet.
 const COHORT_STAGE_CARDS = [
-  { key: "onboarding", label: "Onboarding", icon: Layers, note: true, noteText: "Businesses that accepted an offer and are on contract, but haven't started active support yet." },
+  { key: "onboarding", label: "Onboarding", icon: Layers, note: true, noteText: "SMEs/NGOs that accepted an offer and are on contract, but haven't started active support yet." },
   { key: "active", label: "Active", icon: TrendingUp },
   { key: "attention", label: "Attention Required", icon: AlertCircle },
   { key: "exited", label: "Graduated / Exited", icon: GraduationCap, note: true, noteText: "Graduated vs. Exited aren't yet distinguished on the record — both show the same count until a backend outcome field exists." },
@@ -163,7 +163,7 @@ const CohortStagePipeline = ({ counts, activeFilter, setActiveFilter }) => {
       <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-semibold text-[#4a352f]">Post-Admission Journey</h3>
-          <span title="Businesses arrive here once admitted from Deal Flow. Declined/Withdrawn applications never reach this stage.">
+          <span title="SMEs/NGOs arrive here once admitted from Deal Flow. Declined/Withdrawn applications never reach this stage.">
             <Info size={12} className="text-[#a89482]" />
           </span>
         </div>
@@ -311,7 +311,7 @@ const VoucherInfoTooltip = ({ anchorRect }) => {
         style={{ top: y, left: x, width }}
       >
         <p className="m-0 mb-2 text-[#3e2723] text-sm font-semibold">
-          Support your business's success with vouchers
+          Support your organisation's success with vouchers
         </p>
         <p className="m-0 text-[#5d4037] text-xs leading-relaxed">
           Generate codes for:
@@ -422,11 +422,11 @@ const LoadingSkeleton = () => (
 const COLUMN_DEFS = {
   supportValue: {
     label: "Support Value", width: 150, filterType: "supportValue",
-    tooltip: "The funding or support allocation recorded against this business. Reads \"No allocation\" when nothing has been captured on the record yet.",
+    tooltip: "The funding or support allocation recorded against this organisation. Reads \"No allocation\" when nothing has been captured on the record yet.",
   },
   startDate: {
     label: "Start Date", width: 142, filterType: "startDate",
-    tooltip: "When this business started in the programme. Taken from the record's last status update, so it moves if the record is re-stamped.",
+    tooltip: "When this organisation started in the programme. Taken from the record's last status update, so it moves if the record is re-stamped.",
   },
   daysInProgramme: {
     label: "Days in Programme", width: 158, filterType: "daysInProgramme",
@@ -434,15 +434,15 @@ const COLUMN_DEFS = {
   },
   appliedDate: {
     label: "Applied Date", width: 142, filterType: "appliedDate",
-    tooltip: "When the business first submitted its application, before it was admitted into the programme.",
+    tooltip: "When the organisation first submitted its application, before it was admitted into the programme.",
   },
   teamSize: {
     label: "Employees", width: 128, filterType: "teamSize",
-    tooltip: "Headcount as captured on the business's own profile. Not verified by BIG.",
+    tooltip: "Headcount as captured on the organisation's own profile. Not verified by BIG.",
   },
   sector: {
     label: "Sector", width: 140, filterType: "sector",
-    tooltip: "The primary industry the business operates in, from its profile.",
+    tooltip: "The primary industry the organisation operates in, from its profile.",
   },
   location: {
     label: "Location", width: 132, filterType: "location",
@@ -450,23 +450,23 @@ const COLUMN_DEFS = {
   },
   equityOffered: {
     label: "Equity Offered", width: 150, filterType: "equity",
-    tooltip: "The equity the business offered in exchange for support, where any was offered.",
+    tooltip: "The equity the organisation offered in exchange for support, where any was offered.",
   },
   guarantees: {
     label: "Guarantees", width: 142, filterType: "guarantees",
-    tooltip: "Security the business can put behind a deal — contracts, purchase orders, sureties, collateral and so on.",
+    tooltip: "Security the organisation can put behind a deal — contracts, purchase orders, sureties, collateral and so on.",
   },
   servicesRequired: {
     label: "Services", width: 132, filterType: "services",
-    tooltip: "The specific services the business asked for, in its own words.",
+    tooltip: "The specific services the organisation asked for, in its own words.",
   },
   status: {
     label: "Status", width: 168, filterType: "status",
-    tooltip: "Where this business sits in the post-admission journey. An \"Attention\" tag next to it means core data is missing on the record, not that the business itself is at risk.",
+    tooltip: "Where this organisation sits in the post-admission journey. An \"Attention\" tag next to it means core data is missing on the record, not that the organisation itself is at risk.",
   },
   progress: {
     label: "Progress", width: 148, filterType: "progress",
-    tooltip: "Overall Business Health, read from the report the business generated in its own Growth Suite. Worst category wins. \"Pending\" means they haven't run one yet.",
+    tooltip: "Overall Business Health, read from the report the organisation generated in its own Growth Suite. Worst category wins. \"Pending\" means they haven't run one yet.",
   },
 }
 const DEFAULT_COLUMN_ORDER = Object.keys(COLUMN_DEFS)
@@ -494,7 +494,7 @@ const DEFAULT_COLUMN_WIDTHS = {
 
 const SELECT_TOOLTIP = "Select rows to export them or change their status in bulk. The header checkbox selects everything currently visible after filtering."
 const NAME_TOOLTIP = "The registered business name, with its programme number appended when the same business appears in more than one of your programmes. Click the chevron to expand notes, or the eye to open the full summary."
-const ACTION_TOOLTIP = "The single most useful next step for this record — it changes with the business's stage. The ⋮ menu holds everything else: Growth Suite, documents, vouchers, notes, status changes and archiving."
+const ACTION_TOOLTIP = "The single most useful next step for this record — it changes with the organisation's stage. The ⋮ menu holds everything else: Growth Suite, documents, vouchers, notes, status changes and archiving."
 
 // ─── Sorting ────────────────────────────────────────────────────────────────
 // Accessors read the mapped cohort field, which doesn't always match the
@@ -1295,7 +1295,7 @@ function MyCohorts() {
     if (statusModal.targetGroup === "exited") {
       setBulkConfirm({
         message: statusModal.cohorts.length > 1
-          ? `Mark ${statusModal.cohorts.length} businesses as Graduated / Exited? This cannot be easily undone.`
+          ? `Mark ${statusModal.cohorts.length} SMEs/NGOs as Graduated / Exited? This cannot be easily undone.`
           : `Mark ${statusModal.cohorts[0].smeName} as Graduated / Exited? This cannot be easily undone.`,
         onConfirm: run,
       })
@@ -1888,7 +1888,7 @@ function MyCohorts() {
         {filteredCohorts.length > 0 ? (
           <div className="bg-white rounded-2xl shadow-md overflow-hidden w-full border border-[#e6d7c3]" style={selectedRows.size > 0 ? { borderTopLeftRadius: 0, borderTopRightRadius: 0 } : undefined}>
             <div className="p-4 border-b-2 border-[#e6d7c3] bg-[#f5f0e1] flex justify-between items-center">
-              <h2 className="text-lg font-semibold text-[#4a352f] m-0">Cohort Businesses</h2>
+              <h2 className="text-lg font-semibold text-[#4a352f] m-0">Cohort SMEs/NGOs</h2>
               <span className="text-xs text-[#7d5a50] bg-[#a67c52]/15 px-3 py-1.5 rounded-md font-semibold">
                 {filteredCohorts.length} {filteredCohorts.length === 1 ? 'business' : 'businesses'}
               </span>
@@ -2161,7 +2161,7 @@ function MyCohorts() {
             </h3>
             <p className="text-[#7d5a50] text-base max-w-[500px] mx-auto">
               {visibleCohorts.length === 0
-                ? <>No SMEs have entered this cohort yet. Businesses will appear here once support is approved and they reach an active stage.</>
+                ? <>No SMEs have entered this cohort yet. SMEs/NGOs will appear here once support is approved and they reach an active stage.</>
                 : activeFilter === "inProgramme"
                   ? <>There are currently no active SMEs in this programme.</>
                   : <>No SMEs match the selected filters. <button onClick={() => { setActiveFilter("inProgramme"); setLocalFilters({ name: "", sector: [], location: [], equity: [], hasAllocation: "any", startDateFrom: "", startDateTo: "", daysRange: [0, 3650], appliedDateFrom: "", appliedDateTo: "", teamSize: [], guarantees: "", services: "", status: [], progress: [] }) }} className="underline hover:text-[#4a352f]">Clear filters</button></>}
@@ -2545,7 +2545,7 @@ function MyCohorts() {
                 </div>
               ) : (
                 <p className="text-xs text-[#a89482] italic mb-2">
-                  This business hasn't generated a Company Health report yet in their Growth Suite.
+                  This organisation hasn't generated a Company Health report yet in their Growth Suite.
                 </p>
               )}
 
@@ -2596,7 +2596,7 @@ function MyCohorts() {
           <div style={{ ...modalContentStyle, maxWidth: '460px', padding: '28px' }} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold text-[#3e2723] m-0">
-                Change Status {statusModal.cohorts.length > 1 ? `(${statusModal.cohorts.length} businesses)` : `— ${statusModal.cohorts[0].smeName}`}
+                Change Status {statusModal.cohorts.length > 1 ? `(${statusModal.cohorts.length} SMEs/NGOs)` : `— ${statusModal.cohorts[0].smeName}`}
               </h3>
               <button onClick={() => setStatusModal(null)}><X size={18} /></button>
             </div>
@@ -2831,7 +2831,7 @@ function MyCohorts() {
             {!generatedVoucher ? (
               <>
                 <p style={{ color: "#5d4037", marginBottom: "24px" }}>
-                  Select the type of voucher you want to generate for this business:
+                  Select the type of voucher you want to generate for this organisation:
                 </p>
 
                 <div style={{ display: "grid", gap: "12px", marginBottom: "24px" }}>
@@ -2897,7 +2897,7 @@ function MyCohorts() {
                     <p style={{ fontSize: "12px", color: isTestMode ? "#ff9800" : "#a67c52", margin: 0 }}>
                       {isTestMode
                         ? "TEST MODE: this voucher will expire in 5 minutes. Use this to test the expiration logic."
-                        : "After this date, the voucher will expire and the business will no longer be able to redeem it."}
+                        : "After this date, the voucher will expire and the organisation will no longer be able to redeem it."}
                     </p>
                   </div>
                 </div>
@@ -2949,14 +2949,14 @@ function MyCohorts() {
 
                 <div style={{ backgroundColor: "#f0f7ff", border: "1px solid #a67c52", borderRadius: "8px", padding: "16px", marginBottom: "24px" }}>
                   <p style={{ margin: 0, color: "#3e2723", fontSize: "0.9rem" }}>
-                    <strong>Instructions:</strong> Share this code with the business. They can redeem it in:
+                    <strong>Instructions:</strong> Share this code with the organisation. They can redeem it in:
                   </p>
                   <ul style={{ margin: "8px 0 0 0", paddingLeft: "20px", color: "#5d4037" }}>
                     <li><strong>Subscription Page</strong> — for premium access</li>
                     <li><strong>Growth Tools → My Purchases</strong> — to view all received vouchers</li>
                   </ul>
                   <p style={{ margin: "12px 0 0 0", color: generatedVoucher.isTestMode ? "#ff9800" : "#a67c52", fontSize: "0.85rem", fontWeight: generatedVoucher.isTestMode ? "bold" : "normal" }}>
-                    The business must redeem this voucher before {new Date(generatedVoucher.expiresAt).toLocaleString()} or it will expire.
+                    The organisation must redeem this voucher before {new Date(generatedVoucher.expiresAt).toLocaleString()} or it will expire.
                     {generatedVoucher.isTestMode && " This is a TEST voucher — it expires in 5 minutes."}
                   </p>
                 </div>

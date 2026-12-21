@@ -35,7 +35,7 @@ export function BigInsights() {
       {/* Main Header */}
       <div className="bigInsightsHeader">
         <h1>My BIG Insights</h1>
-        <p>Comprehensive analytics and insights across all your business connections</p>
+        <p>Comprehensive analytics and insights across all your organisation connections</p>
       </div>
 
       {/* Main Tabs Navigation - All in one row */}

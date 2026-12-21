@@ -399,7 +399,7 @@ const COLUMN_DEFS = {
   status: { label: "Status", width: 148, filterType: "status", visible: true, priority: 1, sortable: true, tooltip: "Where this supplier sits in your pipeline, from New Match through to Accepted, Declined or Closed." },
 
   businessSize: { label: "Business Size", width: 148, filterType: "businessSize", visible: false, priority: 4, sortable: true, tooltip: "Micro, small, medium or large, as the supplier declared it." },
-  yearsOperating: { label: "Years Operating", width: 146, filterType: "yearsOperating", visible: false, priority: 4, sortable: true, tooltip: "How long the business has been trading." },
+  yearsOperating: { label: "Years Operating", width: 146, filterType: "yearsOperating", visible: false, priority: 4, sortable: true, tooltip: "How long the organisation has been trading." },
   bbbeeLevel: { label: "B-BBEE Level", width: 142, filterType: "bbbeeLevel", visible: false, priority: 4, sortable: true, tooltip: "The supplier's B-BBEE contributor level, which drives your own procurement recognition." },
   ownershipProfile: { label: "Ownership Profile", width: 182, filterType: "ownershipProfile", visible: false, priority: 4, sortable: false, tooltip: "Black, women, youth and disability ownership, shown only where it passes the recognition threshold." },
   certifications: { label: "Certifications", width: 170, filterType: "certifications", visible: false, priority: 4, sortable: false, tooltip: "Industry accreditations and standards the supplier holds." },

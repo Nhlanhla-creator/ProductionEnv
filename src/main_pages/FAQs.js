@@ -326,7 +326,7 @@ const FAQPage = () => {
     general: [
       {
         question: "What is BIG Marketplace Africa?",
-        answer: "BIG Marketplace Africa is a comprehensive platform that connects SMEs with investors, advisors, catalysts, interns, and other businesses. We use our proprietary BIG Score to create intelligent matches between stakeholders, simplifying connections and driving business growth across Africa.",
+        answer: "BIG Marketplace Africa is a comprehensive platform that connects SMEs with investors, advisors, catalysts, interns, and other SMEs/NGOs. We use our proprietary BIG Score to create intelligent matches between stakeholders, simplifying connections and driving business growth across Africa.",
         icon: <FaQuestionCircle />
       },
       {
@@ -336,12 +336,12 @@ const FAQPage = () => {
       },
       {
         question: "Can SMEs become advisors on the platform?",
-        answer: "No, SMEs cannot register as advisors. SMEs are the primary beneficiaries who receive advice, funding, and support. However, SMEs can:\n• Register as suppliers to other businesses\n• Offer services to other SMEs\n• Purchase from other SMEs as customers\nThey receive guidance from dedicated professional advisors on the platform.",
+        answer: "No, SMEs cannot register as advisors. SMEs are the primary beneficiaries who receive advice, funding, and support. However, SMEs can:\n• Register as suppliers to other SMEs/NGOs\n• Offer services to other SMEs\n• Purchase from other SMEs as customers\nThey receive guidance from dedicated professional advisors on the platform.",
         icon: <FaUserTie />
       },
       {
         question: "Is registration free?",
-        answer: "Yes, we offer a free Start plan for every business. Verified, Matchmaking and Growth Suite add checked documents, matching with customers, tenders and funders, and the full Growth Suite toolkit, plus add-ons for specific needs.",
+        answer: "Yes, we offer a free Start plan for every organisation. Verified, Matchmaking and Growth Suite add checked documents, matching with customers, tenders and funders, and the full Growth Suite toolkit, plus add-ons for specific needs.",
         icon: <FaMoneyBillWave />
       },
       {
@@ -443,7 +443,7 @@ const FAQPage = () => {
         questions: [
           {
             question: "How do SMEs offer or request services?",
-            answer: "SMEs can both list and request products or services through their profiles. Our matching system connects businesses based on compatibility and specific needs.",
+            answer: "SMEs can both list and request products or services through their profiles. Our matching system connects SMEs/NGOs based on compatibility and specific needs.",
             icon: <FaTools />
           },
           {
@@ -477,7 +477,7 @@ const FAQPage = () => {
       },
       {
         question: "What are BIG Growth Tools?",
-        answer: "BIG Growth Tools are curated resources designed to boost your BIG Score:\n• Compliance toolkits (legal templates, policy essentials)\n• Legitimacy boosters (digital foundation, brand identity)\n• Capital appeal enhancers (financial readiness, investment packs)\n• Governance strengtheners (advisory readiness, board toolkits)\nAll tools are specifically designed to make your business more attractive to funders and investors.",
+        answer: "BIG Growth Tools are curated resources designed to boost your BIG Score:\n• Compliance toolkits (legal templates, policy essentials)\n• Legitimacy boosters (digital foundation, brand identity)\n• Capital appeal enhancers (financial readiness, investment packs)\n• Governance strengtheners (advisory readiness, board toolkits)\nAll tools are specifically designed to make your organisation more attractive to funders and investors.",
         icon: <FaRocketchat />
       }
     ],
@@ -596,7 +596,7 @@ const FAQPage = () => {
     bigScore: [
       {
         question: "What is the BIG Score?",
-        answer: "The BIG Score is our proprietary scoring system that evaluates businesses and individuals based on multiple factors including legitimacy, growth potential, compliance, and readiness for opportunities.",
+        answer: "The BIG Score is our proprietary scoring system that evaluates SMEs/NGOs and individuals based on multiple factors including legitimacy, growth potential, compliance, and readiness for opportunities.",
         icon: <FaStar />
       },
       {

@@ -830,7 +830,7 @@ export function AdvisorInsights() {
           <div className="insightIcon"><Users size={18} /></div>
           <div className="insightContent">
             <h3>{memoizedInsights.activeAdvisorsCount}</h3>
-            <p>Active SMSEs</p>
+            <p>Active SMEs/NGOs</p>
           </div>
         </div>
         <div className="insightCard">

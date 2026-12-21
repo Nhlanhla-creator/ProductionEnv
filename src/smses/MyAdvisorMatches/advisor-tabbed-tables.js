@@ -250,7 +250,7 @@ const COLUMN_DEFS = {
   },
   smeStage: {
     label: "Business Stage", width: 170, filterType: "smeStage", visible: false, priority: 4, sortable: true,
-    tooltip: "The stage your business was at when this engagement started.",
+    tooltip: "The stage your organisation was at when this engagement started.",
   },
   contactedAt: {
     label: "Date Contacted", width: 168, filterType: null, visible: false, priority: 4, sortable: true,

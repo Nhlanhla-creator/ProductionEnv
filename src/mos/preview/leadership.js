@@ -11,9 +11,9 @@ import { useSession } from "./session";
 // ─── BIG Score leadership behaviour, Q1 to Q6 (points as in the BIG Score) ───
 export const BEHAVIOUR_QS = [
   ["ownerLed", "Who runs the business day to day?", [["founder_led", "The founder", 3], ["founder_plus_management", "The founder with a management team", 5], ["professionally_managed", "Professional managers", 4]]],
-  ["primaryMotivation", "What mainly drives the business?", [["secure_income", "A secure income", 1], ["stable_long_term", "A stable long-term business", 3], ["scale_nationally", "Scaling nationally", 5], ["build_to_sell", "Building it to sell", 4], ["procurement_contracts", "Winning procurement contracts", 2]]],
+  ["primaryMotivation", "What mainly drives the organisation?", [["secure_income", "A secure income", 1], ["stable_long_term", "A stable long-term business", 3], ["scale_nationally", "Scaling nationally", 5], ["build_to_sell", "Building it to sell", 4], ["procurement_contracts", "Winning procurement contracts", 2]]],
   ["growthAmbition", "How much do you want to grow in 3 years?", [["maintain_current", "Keep it as it is", 1], ["moderate_growth", "Moderate growth", 3], ["significant_expansion", "Significant expansion", 5], ["build_to_sell_investors", "Grow to attract investors or a buyer", 4]]],
-  ["founderFullTime", "Is the founder in the business full time?", [["yes_full_time", "Yes, full time", 5], ["yes_multiple_businesses", "Yes, but across several businesses", 3], ["no_not_daily", "No, not daily", 1]]],
+  ["founderFullTime", "Is the founder in the organisation full time?", [["yes_full_time", "Yes, full time", 5], ["yes_multiple_businesses", "Yes, but across several SMEs/NGOs", 3], ["no_not_daily", "No, not daily", 1]]],
   ["opennessToAdvice", "How open is leadership to outside advice?", [["very_open", "Very open, and acts on it", 5], ["open_evaluate", "Open, weighs it up", 4], ["sometimes_open", "Sometimes", 3], ["prefer_own", "Prefers own judgement", 2]]],
   ["decisionGovernance", "How are big decisions made?", [["founder_all", "The founder decides everything", 2], ["founder_with_team", "The founder, with the team's input", 4], ["management_founder_oversight", "Management decides, founder oversees", 5], ["board_led", "A board decides", 5]]],
 ];
@@ -32,7 +32,7 @@ const EFFECT = [
   ["Leads change", "Past changes stuck: the new system, the new shift pattern, the new process", 3, 2.5],
   ["Builds the team", "Develops and recognises people; successors named for key roles", 3, 2.6],
   ["Communicates", "The front line knows what is happening and why", 3, 2.4],
-  ["Works on the business", "The founder spends at least a day a week on strategy, not firefighting", 2, 2.2],
+  ["Works on the organisation", "The founder spends at least a day a week on strategy, not firefighting", 2, 2.2],
 ];
 
 /** Shared state so the questionnaire, the readiness view and the curve all use the same answers. */
@@ -100,7 +100,7 @@ export function LeadershipEffectiveness({ state }) {
             </table>
           </div>
           <div style={{ marginTop: 10, fontSize: 13, color: T.ink, background: T.cream, borderRadius: 10, padding: "8px 10px", lineHeight: 1.5 }}>
-            <strong>What this tells us.</strong> {blind.length ? `The team rates ${blind.map((b) => b[0].toLowerCase()).join(", ")} at least a point lower than the leader does. ` : ""}Delegation and working on the business score lowest: the founder is still the bottleneck, which will slow any growth programme until it changes.
+            <strong>What this tells us.</strong> {blind.length ? `The team rates ${blind.map((b) => b[0].toLowerCase()).join(", ")} at least a point lower than the leader does. ` : ""}Delegation and working on the organisation score lowest: the founder is still the bottleneck, which will slow any growth programme until it changes.
           </div>
         </Card>
       </div>
@@ -122,7 +122,7 @@ const ADAPT = [
   ["Leadership effectiveness", null, "From the leadership questionnaire"],
   ["Track record of change", 55, "New shift pattern stuck; the maintenance system was half adopted"],
   ["Team engagement", 61, "Pulse survey: 61% would recommend Ocean Blue as an employer"],
-  ["Time to give to change", 40, "Founder spends about half a day a week on the business"],
+  ["Time to give to change", 40, "Founder spends about half a day a week on the organisation"],
   ["Data discipline", 66, "Shift data captured daily; 2 of 10 functions still on paper"],
 ];
 const avg = (l) => Math.round(l.reduce((n, x) => n + x[1], 0) / l.length);
@@ -144,7 +144,7 @@ export function GrowthReadiness({ leadership = 60, openness = 60 }) {
   ));
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <Banner title="Ready to grow, ready to change" sub="Is there room to grow, and will the business take support and adapt?" icon="compass" />
+      <Banner title="Ready to grow, ready to change" sub="Is there room to grow, and will the organisation take support and adapt?" icon="compass" />
       <div style={{ display: "grid", gridTemplateColumns: "minmax(280px, 0.9fr) minmax(0, 1fr) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
         <Card title="Where Ocean Blue sits" aside={`Grow ${g}, change ${a}`}>
           <svg viewBox={`0 0 ${S} ${S}`} width="100%" role="img" aria-label={`Readiness to grow ${g}, adaptability ${a}: ${quad[0]}`}>

@@ -883,7 +883,7 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
             value={data.financialChallengesElaboration || ""}
             onChange={(e) => handleInputChange("financialChallengesElaboration", e.target.value)}
             className="form-textarea"
-            placeholder={isNGO ? "Provide more details about the financial and sustainability challenges your organisation is currently facing..." : "Provide more details about the financial challenges your business is currently facing..."}
+            placeholder={isNGO ? "Provide more details about the financial and sustainability challenges your organisation is currently facing..." : "Provide more details about the financial challenges your organisation is currently facing..."}
             rows={3}
           />
         </FormField>
@@ -904,7 +904,7 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
             <option value="no">No</option>
           </select>
         </FormField>
-        <FormField label={isNGO ? "What type of additional support does your organisation currently need? (Select all that apply)" : "What type of additional support does your business currently need? (Select all that apply)"}>
+        <FormField label={isNGO ? "What type of additional support does your organisation currently need? (Select all that apply)" : "What type of additional support does your organisation currently need? (Select all that apply)"}>
           <MultiSelectDropdown options={isNGO ? ngoSupportTypeOptions : supportTypeOptions} selected={data.supportTypeNeeded || []} onChange={(val) => handleInputChange("supportTypeNeeded", val)} placeholder="Select support types..." />
         </FormField>
       </div>

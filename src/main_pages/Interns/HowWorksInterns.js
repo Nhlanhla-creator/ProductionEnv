@@ -164,7 +164,7 @@ const HowWorksInterns = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.4 }}
                 >
-                  For Every Stakeholder in the SMSE Ecosystem
+                  For Every Stakeholder in the SME/NGO Ecosystem
                 </motion.p>
               </div>
             </motion.section>
@@ -184,7 +184,7 @@ const HowWorksInterns = () => {
                 animate="visible"
               >
                 {[
-                  { id: 'smes', label: 'For SMSEs', icon: <FaUserEdit style={styles.tabIcon} /> },
+                  { id: 'smes', label: 'For SMEs/NGOs', icon: <FaUserEdit style={styles.tabIcon} /> },
                   { id: 'funders', label: 'For Funders', icon: <FaMoneyBillWave style={styles.tabIcon} /> },
                   { id: 'corporates', label: 'For Corporates', icon: <FaBullseye style={styles.tabIcon} /> },
                   { id: 'catalysts', label: 'For Catalysts', icon: <FaUsers style={styles.tabIcon} /> },
@@ -248,7 +248,7 @@ const SMESContent = ({ isImageLoaded, setIsImageLoaded, onButtonClick }) => {
       >
         <img 
           src="https://www.consultancy.co.za/illustrations/news/spotlight/2019-01-21-112613226-Anticipated-trends-for-2019-among-South-African-small-and-medium-enterprises.jpg" 
-          alt="SMSEs working together"
+          alt="SMEs/NGOs working together"
           style={styles.explainerImage}
           onLoad={() => setIsImageLoaded(true)}
         />
@@ -329,7 +329,7 @@ const SMESContent = ({ isImageLoaded, setIsImageLoaded, onButtonClick }) => {
               <span style={styles.listText}>You receive a dynamic score (0-100) + feedback on how to improve</span>
             </li>
           </ul>
-          <p style={styles.stepSubtext}>🎯 Actionable insights to strengthen your business</p>
+          <p style={styles.stepSubtext}>🎯 Actionable insights to strengthen your organisation</p>
         </motion.div>
 
         {/* Step 3 */}
@@ -389,7 +389,7 @@ const SMESContent = ({ isImageLoaded, setIsImageLoaded, onButtonClick }) => {
               <span style={styles.listText}>Boost your visibility with top funders and corporate partners</span>
             </li>
           </ul>
-          <p style={styles.stepSubtext}>📈 Built for businesses that are serious about scale.</p>
+          <p style={styles.stepSubtext}>📈 Built for SMEs/NGOs that are serious about scale.</p>
         </motion.div>
       </motion.div>
 
@@ -944,7 +944,7 @@ const AdvisorsContent = ({ isImageLoaded, setIsImageLoaded, onButtonClick }) => 
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2 }}
       >
-        Advise Bold Businesses. Lend Your Edge. Grow Your Influence.
+        Advise Bold SMEs/NGOs. Lend Your Edge. Grow Your Influence.
       </motion.h2>
       <motion.p style={styles.contentSubtitle}>
         Join a curated network of mentors, board advisors, and specialists shaping Africa's next generation of enterprises.
@@ -1043,7 +1043,7 @@ const AdvisorsContent = ({ isImageLoaded, setIsImageLoaded, onButtonClick }) => 
           <ul style={styles.stepDetails}>
             <li style={styles.listItem}>
               <span style={styles.customBullet}>✓</span>
-              <span style={styles.listText}>Receive advisor requests from vetted businesses</span>
+              <span style={styles.listText}>Receive advisor requests from vetted SMEs/NGOs</span>
             </li>
             <li style={styles.listItem}>
               <span style={styles.customBullet}>✓</span>
@@ -1219,7 +1219,7 @@ const InternsContent = ({ isImageLoaded, setIsImageLoaded, onButtonClick }) => {
             </li>
             <li style={styles.listItem}>
               <span style={styles.customBullet}>✓</span>
-              <span style={styles.listText}>Businesses review your profile and BIG Score before confirming</span>
+              <span style={styles.listText}>SMEs/NGOs review your profile and BIG Score before confirming</span>
             </li>
             <li style={styles.listItem}>
               <span style={styles.customBullet}>✓</span>
@@ -1268,7 +1268,7 @@ const InternsContent = ({ isImageLoaded, setIsImageLoaded, onButtonClick }) => {
         <h3 style={styles.benefitsTitle}>🚀 Join the BIG Internship Network</h3>
         <ul style={styles.benefitsList}>
           <li style={styles.benefitItem}>✅ Fully funded placements</li>
-          <li style={styles.benefitItem}>✅ Matched with real businesses</li>
+          <li style={styles.benefitItem}>✅ Matched with real SMEs/NGOs</li>
           <li style={styles.benefitItem}>✅ Soft skills training included</li>
           <li style={styles.benefitItem}>✅ Dashboard tracking and growth support</li>
         </ul>

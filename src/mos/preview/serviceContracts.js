@@ -76,7 +76,7 @@ export function ServiceContracts({ only }) {
   const [fee, renews, penalty] = CONTRACT[cid] || ["Not loaded", "Not loaded", "Not set"];
   const score = (id) => slaScore(SLAS[id] || [["", 95, 91, true], ["", 90, 88, true]]);
   return (
-    <Card title={only ? `${moduleById(only).label} is run by ${cs.supplier}` : "Contracts and SLAs: outsourced functions"} aside={only ? "Managed by contract and SLA" : `${list.length} supplier${list.length > 1 ? "s" : ""} running part of the business`}>
+    <Card title={only ? `${moduleById(only).label} is run by ${cs.supplier}` : "Contracts and SLAs: outsourced functions"} aside={only ? "Managed by contract and SLA" : `${list.length} supplier${list.length > 1 ? "s" : ""} running part of the organisation`}>
       {!only && <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
         {list.map(([id, s]) => { const m = moduleById(id), sc = score(id), on = id === cid; return (
           <button key={id} aria-pressed={on} onClick={() => setPick(id)} style={{ border: `1px solid ${on ? m.color : T.line}`, background: on ? tint(m.color, "14") : "#fff", borderRadius: 10, padding: "8px 12px", textAlign: "left", cursor: "pointer", minWidth: 180 }}>

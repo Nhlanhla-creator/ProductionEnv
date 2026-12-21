@@ -73,7 +73,7 @@ export default function DeclarationConsent({ data = {}, updateData }) {
           <div className="bg-brown-50 p-6 rounded-lg mb-8" style={{ border: '1px solid #e8d8cf' }}>
             <h3 className="text-lg font-semibold text-brown-700 mb-4">CMF Permission Agreement Form</h3>
             <p className="text-brown-700 mb-4">
-              Please upload the signed permission agreement form confirming that the business/partner has granted permission to be onboarded by the Capital and Market Facilitator (CMF).
+              Please upload the signed permission agreement form confirming that the organisation/partner has granted permission to be onboarded by the Capital and Market Facilitator (CMF).
             </p>
             <div className="mt-4">
               <input

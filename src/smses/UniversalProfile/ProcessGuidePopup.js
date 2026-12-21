@@ -17,12 +17,12 @@ function ProcessGuidePopup({ onClose }) {
     },
     {
       title: "Step 1: Basic Information",
-      content: "Tell us about your business - name, type, and location. This helps us understand who you are and match you with relevant opportunities.",
+      content: "Tell us about your organisation - name, type, and location. This helps us understand who you are and match you with relevant opportunities.",
       emoji: "📝"
     },
     {
       title: "Step 2: Ownership Details",
-      content: "Share your business structure and management team. We value diversity and inclusion in our network!",
+      content: "Share your organisation's structure and management team. We value diversity and inclusion in our network!",
       emoji: "👥"
     },
     {

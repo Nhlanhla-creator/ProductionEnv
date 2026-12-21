@@ -30,7 +30,7 @@ export default function ProcurementSettingsPage() {
     // ERP & External Portal Hand-off
     portalName: "SAP S/4HANA Vendor Master",
     portalUrl: "https://vendor.angloamerican.com/registration",
-    portalInstructions: "Please register your business on the Anglo American Sourcing Portal using your CIPC registration number and valid Tax PIN. Provide your SAP Vendor Number in the stage-gate handoff.",
+    portalInstructions: "Please register your organisation on the Anglo American Sourcing Portal using your CIPC registration number and valid Tax PIN. Provide your SAP Vendor Number in the stage-gate handoff.",
     erpType: "SAP S/4HANA",
     autoRequestPortalAfterFit: 85,
     enforceZeroScraping: true,
@@ -411,7 +411,7 @@ export default function ProcurementSettingsPage() {
                 <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "var(--wl-bg, #FAF7F2)", borderRadius: "8px", border: "1px solid var(--wl-border, #E6D7C3)" }}>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "var(--wl-primary, #4A352F)" }}>High-Fit Supplier Match Alerts</div>
-                    <div style={{ fontSize: "0.82rem", color: "var(--wl-text-muted, #7D5A50)" }}>Notify when a newly registered SMME matches your demand context with fit &ge; 80%</div>
+                    <div style={{ fontSize: "0.82rem", color: "var(--wl-text-muted, #7D5A50)" }}>Notify when a newly registered SME/NGO matches your demand context with fit ≥ 80%</div>
                   </div>
                   <input
                     type="checkbox"
@@ -450,7 +450,7 @@ export default function ProcurementSettingsPage() {
                 <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "var(--wl-bg, #FAF7F2)", borderRadius: "8px", border: "1px solid var(--wl-border, #E6D7C3)" }}>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "var(--wl-primary, #4A352F)" }}>ESD Cohort Progress Summaries</div>
-                    <div style={{ fontSize: "0.82rem", color: "var(--wl-text-muted, #7D5A50)" }}>Receive weekly digest of SMME intervention milestones and commercial pipeline readiness</div>
+                    <div style={{ fontSize: "0.82rem", color: "var(--wl-text-muted, #7D5A50)" }}>Receive weekly digest of SME/NGO intervention milestones and commercial pipeline readiness</div>
                   </div>
                   <input
                     type="checkbox"

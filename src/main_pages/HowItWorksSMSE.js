@@ -43,12 +43,12 @@ const HowItWorksSMSE = () => {
     {
       number: '02',
       title: 'Step 2',
-      description: 'Our AI evaluates your business across compliance, growth potential, and pitch quality.',
+      description: 'Our AI evaluates your organisation across compliance, growth potential, and pitch quality.',
       image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=250&fit=crop',
       icon: <FaChartLine size={22} />,
       color: colors.secondary,
       details: ['Compliance & docs check', 'Growth potential', 'Pitch quality', 'Score 0-100 + feedback'],
-      subtext: '🎯 Actionable insights to strengthen your business'
+      subtext: '🎯 Actionable insights to strengthen your organisation'
     },
     {
       number: '03',
@@ -68,7 +68,7 @@ const HowItWorksSMSE = () => {
       icon: <FaChartBar size={22} />,
       color: colors.green,
       details: ['Improve your BIG Score', 'Exclusive tools', 'Boost visibility', 'Monitor progress'],
-      subtext: '📈 Built for businesses serious about scale.'
+      subtext: '📈 Built for SMEs/NGOs serious about scale.'
     }
   ];
 
@@ -164,7 +164,7 @@ const HowItWorksSMSE = () => {
                 letterSpacing: '0.08em',
                 textTransform: 'uppercase',
               }}>
-                For African Businesses
+                For African SMEs/NGOs
               </span>
             </div>
             
@@ -177,7 +177,7 @@ const HowItWorksSMSE = () => {
               letterSpacing: '-0.02em',
             }}>
               How <span style={{ color: colors.amber }}>BIG</span> Works <br />
-              for Businesses
+              for SMEs/NGOs
             </h1>
             
             <p style={{
@@ -187,7 +187,7 @@ const HowItWorksSMSE = () => {
               margin: '0 0 28px',
               maxWidth: '500px',
             }}>
-              Get Scored. Get Matched. Grow. Join thousands of African businesses unlocking funding and opportunities through our AI-powered platform.
+              Get Scored. Get Matched. Grow. Join thousands of African SMEs/NGOs unlocking funding and opportunities through our AI-powered platform.
             </p>
 
             <div style={{
@@ -245,7 +245,7 @@ const HowItWorksSMSE = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <FaCheckCircle size={14} color={colors.amber} />
                 <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem' }}>
-                  Trusted by 500+ Businesses
+                  Trusted by 500+ SMEs/NGOs
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -328,7 +328,7 @@ const HowItWorksSMSE = () => {
               color: colors.muted,
               marginTop: '8px',
             }}>
-              From Score to Success — A transparent path to unlocking your business potential
+              From Score to Success — A transparent path to unlocking your organisation potential
             </p>
           </div>
           
@@ -515,7 +515,7 @@ const HowItWorksSMSE = () => {
             marginLeft: 'auto',
             marginRight: 'auto',
           }}>
-            Join thousands of African businesses already using BIG to unlock funding and opportunities.
+            Join thousands of African SMEs/NGOs already using BIG to unlock funding and opportunities.
           </p>
           <button
             onClick={handleGetScoreClick}
@@ -578,7 +578,7 @@ const HowItWorksSMSE = () => {
               color: colors.muted,
               marginTop: '6px',
             }}>
-              Watch these short videos to understand how we help businesses grow
+              Watch these short videos to understand how we help SMEs/NGOs grow
             </p>
           </div>
 
@@ -590,7 +590,7 @@ const HowItWorksSMSE = () => {
             {[
               {
                 title: 'Apply For Funding',
-                description: 'Discover how to connect with the right funders for your business stage.',
+                description: 'Discover how to connect with the right funders for your organisation\'s stage.',
                 video: '/SMSE_Funders.mp4',
                 poster: 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=225&fit=crop',
               },
@@ -602,7 +602,7 @@ const HowItWorksSMSE = () => {
               },
               {
                 title: 'Apply for Advisors',
-                description: 'Connect with expert advisors who can accelerate your business growth.',
+                description: 'Connect with expert advisors who can accelerate your organisation\'s growth.',
                 video: '/SMSE_Advisors.mp4',
                 poster: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=400&h=225&fit=crop',
               },
@@ -719,7 +719,7 @@ const HowItWorksSMSE = () => {
               maxWidth: '600px',
               margin: '0 auto',
             }}>
-              We protect your business information with enterprise-grade security while helping you grow.
+              We protect your organisation's information with enterprise-grade security while helping you grow.
             </p>
           </div>
 

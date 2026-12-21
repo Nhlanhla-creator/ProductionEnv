@@ -90,7 +90,7 @@ function Setup({ site }) {
   return (
     <Panel style={{ justifyItems: "center", textAlign: "center", padding: "40px 24px" }}>
       <GlobeTile size={88} />
-      <h1 style={{ ...TYPE.h1, color: INK.ink, margin: 0 }}>Your business deserves a digital home.</h1>
+      <h1 style={{ ...TYPE.h1, color: INK.ink, margin: 0 }}>Your organisation deserves a digital home.</h1>
       <p style={{ margin: 0, maxWidth: 560 }}>
         {owner
           ? "Connect the website you already have, or get one built. Buyers and funders look you up online first, and a website is one of the First Impressions checks in your BIG Score."

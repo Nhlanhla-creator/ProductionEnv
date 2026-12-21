@@ -18,7 +18,7 @@ import styles from "./InvestorDashboard.module.css"
 const dashboardSteps = [
   {
     title: "Welcome to Your Dashboard",
-    content: "This is your central hub for tracking applications, viewing matches, and monitoring your business metrics.",
+    content: "This is your central hub for tracking applications, viewing matches, and monitoring your organisation metrics.",
     icon: "🏠",
   },
   {

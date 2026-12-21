@@ -550,7 +550,7 @@ if (bigEvalSnap.exists()) {
       {
         title: "Complete Business Profile",
         description:
-          "Fill out all sections of your business profile to get comprehensive evaluation insights.",
+          "Fill out all sections of your organisation's profile to get comprehensive evaluation insights.",
       },
       {
         title: "Upload Business Documents",
@@ -1161,7 +1161,7 @@ const [userRole, setUserRole] = useState(null);
     if (investorViewMode && smeId && bigScoreOnly) {
       setIsBigScoreOnlyView(true)
       setViewingSMEId(smeId)
-      setViewingSMEName(sessionStorage.getItem("viewingSMEName") || "this business")
+      setViewingSMEName(sessionStorage.getItem("viewingSMEName") || "this organisation")
       setActiveTab("bigscore")
     }
   }, [])

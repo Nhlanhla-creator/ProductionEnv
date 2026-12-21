@@ -110,15 +110,15 @@ Employee Composition: ${employeeSummary}
 Conflict of Interest Signal (from Interests Declaration):
 Active outside business interests held by shareholders/directors/executives: ${conflictSummary}
 Previous (closed) interests declared: ${previousInterests.length}
-${activeConflicts.length > 0 ? "NOTE: Named individuals with active interests in other operating businesses represent a potential conflict of interest for this business. Factor this into Leadership Behaviour — note whether it appears to be transparently disclosed here (it is, since it's declared) versus whether the scale or nature of the interest raises concern (e.g. an active director also running a business in a similar sector)." : ""}
+${activeConflicts.length > 0 ? "NOTE: Named individuals with active interests in other operating SMEs/NGOs represent a potential conflict of interest for this organisation. Factor this into Leadership Behaviour — note whether it appears to be transparently disclosed here (it is, since it's declared) versus whether the scale or nature of the interest raises concern (e.g. an active director also running a business in a similar sector)." : ""}
 
-Critical Role Coverage (are the operational functions a business of this type needs actually staffed?):
+Critical Role Coverage (are the operational functions an organisation of this type needs actually staffed?):
 ${coverageLines}
 ${roleCoverage.missingCriticalRoles.length > 0 ? `NOTE: ${roleCoverage.missingCriticalRoles.map((b) => b.label).join(", ")} ${roleCoverage.missingCriticalRoles.length > 1 ? "are" : "is"} not covered by any named director or executive. Treat any uncovered role as a Leadership Structure gap — flag it explicitly rather than assuming it's handled informally.` : "All critical roles (CEO/MD, Finance, Technology, Sales & Marketing, Operations) have a named person against them."}
 
 Role Concentration / "Spread Thin" Risk (one person covering multiple critical functions, or holding an unusually high number of board roles):
 ${overloadSummary}
-${roleCoverage.overloadedPeople.length > 0 ? "NOTE: A single person covering multiple critical roles (e.g. also acting as CFO and Tech Lead) is a succession and conflict-of-interest risk — that person's attention is divided across functions that would normally be separated, and the business has a single point of failure if they leave or are unavailable. Factor this into Leadership Behaviour as a risk factor, not as evidence of a lean, capable team." : ""}
+${roleCoverage.overloadedPeople.length > 0 ? "NOTE: A single person covering multiple critical roles (e.g. also acting as CFO and Tech Lead) is a succession and conflict-of-interest risk — that person's attention is divided across functions that would normally be separated, and the organisation has a single point of failure if they leave or are unavailable. Factor this into Leadership Behaviour as a risk factor, not as evidence of a lean, capable team." : ""}
 
 FORMATTING RULES (apply to every section):
 Use bold markdown (**like this**) for every label inside a section — **Assessment:**, **Evidence:**, **How to improve:**, **Rationale:** — so they render as highlighted sub-headings.
@@ -206,7 +206,7 @@ ${r.advisors.length ? `Named advisors:\n${r.advisors.map(personLine).join("\n")}
     : "- None. Every seat is named, classified and CV-backed."
 
   const boardExistsRule = board.boardExists
-    ? `THE BOARD EXISTS. ${board.provision.detail} The directors on record ARE the board — a company's directors constitute its board by definition. Do NOT write that the business "has no board", "has not yet established a board", "lacks a formal board", or that it "should form a board". Do not describe the board as informal, de facto, or notional. Where the board is weak, say precisely what it is missing — a competency, an independent voice, a meeting rhythm — never that it is missing.`
+    ? `THE BOARD EXISTS. ${board.provision.detail} The directors on record ARE the board — a company's directors constitute its board by definition. Do NOT write that the organisation "has no board", "has not yet established a board", "lacks a formal board", or that it "should form a board". Do not describe the board as informal, de facto, or notional. Where the board is weak, say precisely what it is missing — a competency, an independent voice, a meeting rhythm — never that it is missing.`
     : `There are no directors on record at all, so there is genuinely nothing to assess. Say so plainly, and note that if directors do exist the Ownership & Management section needs completing.`
 
   return `
@@ -217,13 +217,13 @@ ${boardExistsRule}
 
 Write the "Board Structure" section using exactly these three numbered sub-headings, in this order, each in bold:
 
-**5.1 Does this business need a board?**
+**5.1 Does this organisation need a board?**
 **5.2 Does it have one, and who sits on it?**
 **5.3 Is it structured and skilled correctly?**
 
 Under each, use bold labels: **Assessment:**, **Rationale:**, **How to improve:**.
 
-You must not contradict the deterministic facts below. Restate them in plain language and explain the consequence for the business.
+You must not contradict the deterministic facts below. Restate them in plain language and explain the consequence for the organisation.
 
 5.1 REQUIREMENT
 Public Interest Score: ${board.pis}
@@ -263,7 +263,7 @@ ${board.gap > 0
   ? "Because the business needs a governance structure it does not have, state plainly in 5.2 that this is a material governance failing and name the funding consequence."
   : "Do not inflate the score for the mere existence of a board — the board existing is the baseline, not an achievement. The skills matrix and composition checks in 5.3 are what carry the marks."}
 
-WHAT 5.3 MUST DO: assess the skills sitting around this board table, one competency at a time. For each gap, name the competency, say what decision the board is currently unequipped to interrogate because of it (e.g. no financial skill means nobody can challenge management's own numbers), and describe the specific person who would close it — their qualification, sector background and whether they should be executive or non-executive (e.g. "a non-executive with a CA(SA) and SME lending experience"). Where a competency sits in management but not on the board, say that the skill exists in the business but is not available for oversight, because management cannot hold itself to account. Recommendations must be about strengthening, skilling or diversifying the existing board — never about forming one.
+WHAT 5.3 MUST DO: assess the skills sitting around this board table, one competency at a time. For each gap, name the competency, say what decision the board is currently unequipped to interrogate because of it (e.g. no financial skill means nobody can challenge management's own numbers), and describe the specific person who would close it — their qualification, sector background and whether they should be executive or non-executive (e.g. "a non-executive with a CA(SA) and SME lending experience"). Where a competency sits in management but not on the board, say that the skill exists in the organisation but is not available for oversight, because management cannot hold itself to account. Recommendations must be about strengthening, skilling or diversifying the existing board — never about forming one.
 
 HOW TO HANDLE MISSING EVIDENCE: where a director has NO CV on file, or a CV that could not be read, do NOT treat that as evidence they are unqualified and do NOT score them down for it. Say plainly that the seat is unverified, that the assessment is running on job title alone, and that supplying the CV would change the finding. Where a readable CV shows a qualification that does not match the seat — a marketing background in the finance seat, for instance — name that mismatch explicitly. Note also that the Directors table offers no role option for legal, technical, commercial or HR expertise, so a director qualified in those areas is invisible unless their CV is read: never conclude a competency is absent from the board on the strength of job titles alone.
 `

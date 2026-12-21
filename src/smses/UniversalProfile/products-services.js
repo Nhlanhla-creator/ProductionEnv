@@ -721,7 +721,7 @@ function OfferingCard({ offering, index, total, onUpdate, onRemove, onDuplicate,
             <FormField label="Primary offering">
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: '#3d2b1f', minHeight: '44px' }}>
                 <input type="radio" name="isPrimaryOffering" checked={offering.isPrimary} onChange={() => onSetPrimary()} style={{ width: '18px', height: '18px', accentColor: '#8B4513', cursor: 'pointer' }} />
-                Set as this business's primary offering
+                Set as this organisation's primary offering
               </label>
             </FormField>
           </div>
@@ -1561,7 +1561,7 @@ export default function ProductsServices({ data = {}, updateData, isNGO: isNgoPr
           ) : (
             <>
               <p style={{ color: '#1e40af', margin: '0 0 8px 0', fontSize: '12px', lineHeight: '1.6' }}>
-                This section helps us <strong>match your business with the right funders, corporates, and service providers</strong> by
+                This section helps us <strong>match your organisation with the right funders, corporates, and service providers</strong> by
                 capturing <strong>what you actually provide</strong> — not just the industries you work in. Search for your offering
                 below (e.g. "aircon repair", "PPE", "hoist hire"); your industries and delivery details are captured separately and
                 apply to that offering wherever it's used.
@@ -1581,9 +1581,9 @@ export default function ProductsServices({ data = {}, updateData, isNGO: isNgoPr
       {/* Community Programmes & Services / Products & Services Catalogue */}
       {/* ============================================================ */}
       <Section title={isNGO ? "Community Programmes & Services" : "Products & Services Catalogue"}>
-        <FormField label={isNGO ? "What does your organisation deliver?" : "What does your business offer?"} required>
+        <FormField label={isNGO ? "What does your organisation deliver?" : "What does your organisation offer?"} required>
           <select name="offeringType" value={selectedOfferingType} onChange={handleOfferingTypeChange}
-            aria-label={isNGO ? "What does your organisation deliver?" : "What does your business offer?"}
+            aria-label={isNGO ? "What does your organisation deliver?" : "What does your organisation offer?"}
             style={{ ...inputStyle, maxWidth: 420 }} {...focusHandlers}>
             <option value="">Select offering type</option>
             {offeringTypeOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
@@ -1625,7 +1625,7 @@ export default function ProductsServices({ data = {}, updateData, isNGO: isNgoPr
             <SectionHeader title="Products" onAdd={() => addOffering('Product')} addLabel="Add Product" />
             {productOfferings.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '32px', color: '#999', fontSize: '13px', backgroundColor: '#fdfaf5', borderRadius: '8px', border: '1px dashed #d6c4a8' }}>
-                No products added yet. Click &quot;Add Product&quot; and search for what your business provides.
+                No products added yet. Click "Add Product" and search for what your organisation provides.
               </div>
             ) : (
               <div style={offeringGrid}>{productOfferings.map((offering) => (
@@ -1660,7 +1660,7 @@ export default function ProductsServices({ data = {}, updateData, isNGO: isNgoPr
               <div style={{ textAlign: 'center', padding: '32px', color: '#999', fontSize: '13px', backgroundColor: '#fdfaf5', borderRadius: '8px', border: '1px dashed #d6c4a8' }}>
                 {isNGO
                   ? 'No direct services added yet. Click "Add Service" to describe frontline support, counselling, or training workshops.'
-                  : 'No services added yet. Click "Add Service" and search for what your business provides.'}
+                  : 'No services added yet. Click "Add Service" and search for what your organisation provides.'}
               </div>
             ) : (
               <div style={isNGO ? undefined : offeringGrid}>{serviceOfferings.map((offering) => (

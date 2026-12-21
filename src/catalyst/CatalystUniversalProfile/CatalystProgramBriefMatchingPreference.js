@@ -49,7 +49,7 @@ const intangibleSupportSubtypes = {
 }
 
 const fundingInstrumentOptions = [
-  { value: "Any", label: "Any" }, { value: "Equity", label: "Equity (Buying shares in the business)", tooltip: "Investor purchases ownership stake in your company in exchange for capital" },
+  { value: "Any", label: "Any" }, { value: "Equity", label: "Equity (Buying shares in the organisation)", tooltip: "Investor purchases ownership stake in your company in exchange for capital" },
   { value: "Debt", label: "Debt (Loan-based funding)", tooltip: "Borrowed money that must be repaid with interest over time" },
   { value: "Grants", label: "Grants (Non-repayable funding)", tooltip: "Funds provided by government or organizations that do not need to be repaid" },
   { value: "Convertible Notes", label: "Convertible Notes (Loan that can turn into shares)", tooltip: "Short-term debt that converts to equity during future financing round" },
@@ -67,7 +67,7 @@ const businessStageOptions = [
   { value: "Series B", label: "Series B", tooltip: "Expand market reach, scale operations, meet demand" },
   { value: "Series C+", label: "Series C+", tooltip: "Dominate markets, acquire competitors, prepare for IPO" },
   { value: "Growth/PE", label: "Growth/PE", tooltip: "Private equity for mature companies: Expansion, restructuring" },
-  { value: "MBO", label: "MBO", tooltip: "Management Buyout: Existing team buys the business" },
+  { value: "MBO", label: "MBO", tooltip: "Management Buyout: Existing team buys the organisation" },
   { value: "MBI", label: "MBI", tooltip: "Management Buy-in: External team takes over business" },
   { value: "LBO", label: "LBO", tooltip: "Leveraged Buyout: Purchase financed mostly through debt" },
 ]
@@ -600,7 +600,7 @@ export default function CatalystProgramBriefMatchingPreference({ data = {}, upda
   ]
 
   const fundingSupportItems = [
-    { name: "Equity", description: "Buying shares in the business" },
+    { name: "Equity", description: "Buying shares in the organisation" },
     { name: "Debt", description: "Loan-based funding requiring repayment" },
     { name: "Grants", description: "Non-repayable funding" },
     { name: "Convertible Notes", description: "Loan that can turn into shares" },
@@ -611,15 +611,15 @@ export default function CatalystProgramBriefMatchingPreference({ data = {}, upda
   ]
 
   const demographicsItems = [
-    { name: "Female", description: "Women-owned or led businesses" },
-    { name: "Male", description: "Men-owned businesses" },
+    { name: "Female", description: "Women-owned or led SMEs/NGOs" },
+    { name: "Male", description: "Men-owned SMEs/NGOs" },
     { name: "Non-Binary", description: "Gender non-conforming individuals" },
     { name: "Youth (18-35)", description: "Young entrepreneurs" },
     { name: "Persons with Disability", description: "Entrepreneurs with disabilities" },
     { name: "HDI - Black African", description: "Historically disadvantaged individuals" },
     { name: "HDI - Coloured", description: "Historically disadvantaged individuals" },
     { name: "HDI - Indian/Asian", description: "Historically disadvantaged individuals" },
-    { name: "Rural Communities", description: "Businesses in rural areas" },
+    { name: "Rural Communities", description: "SMEs/NGOs in rural areas" },
   ]
 
   const legalStageItems = [

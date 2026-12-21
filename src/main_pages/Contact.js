@@ -148,22 +148,22 @@ const handleSubmit = async (e) => {
     general: [
       {
         question: "What is BIG Marketplace Africa?",
-        answer: "BIG Marketplace Africa is a comprehensive platform that connects businesses with investors, advisors, catalysts, interns, and other businesses. We use our proprietary BIG Score to create intelligent matches between stakeholders, simplifying connections and driving business growth across Africa.",
+        answer: "BIG Marketplace Africa is a comprehensive platform that connects SMEs/NGOs with investors, advisors, catalysts, interns, and other SMEs/NGOs. We use our proprietary BIG Score to create intelligent matches between stakeholders, simplifying connections and driving business growth across Africa.",
         icon: <FaQuestionCircle />
       },
       {
         question: "Who can register on the platform?",
-        answer: "The following stakeholders can register:\n• Businesses\n• Investors/Funders\n• Advisors (Experts and Consultants)\n• Interns & Internship Sponsors\n• Catalysts (Accelerators, Incubators)\n• Corporates\n• Suppliers and Service Providers",
+        answer: "The following stakeholders can register:\n• SMEs/NGOs\n• Investors/Funders\n• Advisors (Experts and Consultants)\n• Interns & Internship Sponsors\n• Catalysts (Accelerators, Incubators)\n• Corporates\n• Suppliers and Service Providers",
         icon: <FaUserCheck />
       },
       {
-        question: "Can businesses become advisors on the platform?",
-        answer: "No, businesses cannot register as advisors. Businesses are the primary beneficiaries who receive advice, funding, and support. However, businesses can:\n• Register as suppliers to other businesses\n• Offer services to other businesses\n• Purchase from other businesses as customers\nThey receive guidance from dedicated professional advisors on the platform.",
+        question: "Can SMEs/NGOs become advisors on the platform?",
+        answer: "No, SMEs/NGOs cannot register as advisors. SMEs/NGOs are the primary beneficiaries who receive advice, funding, and support. However, SMEs/NGOs can:\n• Register as suppliers to other SMEs/NGOs\n• Offer services to other SMEs/NGOs\n• Purchase from other SMEs/NGOs as customers\nThey receive guidance from dedicated professional advisors on the platform.",
         icon: <FaUserTie />
       },
       {
         question: "Is registration free?",
-        answer: "Yes, we offer a free Start plan for every business. Verified, Matchmaking and Growth Suite add checked documents, matching with customers, tenders and funders, and the full Growth Suite toolkit, plus add-ons for specific needs.",
+        answer: "Yes, we offer a free Start plan for every organisation. Verified, Matchmaking and Growth Suite add checked documents, matching with customers, tenders and funders, and the full Growth Suite toolkit, plus add-ons for specific needs.",
         icon: <FaMoneyBillWave />
       },
       {
@@ -180,12 +180,12 @@ const handleSubmit = async (e) => {
     funding: [
       {
         question: "How does funding matching work?",
-        answer: "Our platform uses intelligent matching similar to dating apps:\n• Investors set their investment criteria\n• Businesses complete their profiles and get a BIG Score\n• Our algorithm matches investors with the most compatible businesses\n• Highest matches appear at the top of investor dashboards\n• We simplify the process by pre-screening and scoring all businesses",
+        answer: "Our platform uses intelligent matching similar to dating apps:\n• Investors set their investment criteria\n• SMEs/NGOs complete their profiles and get a BIG Score\n• Our algorithm matches investors with the most compatible SMEs/NGOs\n• Highest matches appear at the top of investor dashboards\n• We simplify the process by pre-screening and scoring all SMEs/NGOs",
         icon: <FaChartLine />
       },
       {
         question: "What type of funding can I apply for?",
-        answer: "Businesses can apply for various funding types:\n• Equity Investment\n• Debt Financing\n• Grants\n• Growth funding opportunities",
+        answer: "SMEs/NGOs can apply for various funding types:\n• Equity Investment\n• Debt Financing\n• Grants\n• Growth funding opportunities",
         icon: <FaMoneyBillWave />
       },
       {
@@ -209,8 +209,8 @@ const handleSubmit = async (e) => {
         section: "Advisors",
         questions: [
           {
-            question: "How do businesses connect with advisors?",
-            answer: "Businesses can apply for advisory services through their dashboard. Our matching system connects them with qualified advisors based on business needs, industry expertise, and BIG Score compatibility.",
+            question: "How do SMEs/NGOs connect with advisors?",
+            answer: "SMEs/NGOs can apply for advisory services through their dashboard. Our matching system connects them with qualified advisors based on business needs, industry expertise, and BIG Score compatibility.",
             icon: <FaUserTie />
           },
           {
@@ -230,7 +230,7 @@ const handleSubmit = async (e) => {
         questions: [
           {
             question: "How does the internship program work?",
-            answer: "Interns apply and create profiles, program sponsors review candidates, businesses post opportunities, and our system matches interns with businesses based on skills and BIG Score.",
+            answer: "Interns apply and create profiles, program sponsors review candidates, SMEs/NGOs post opportunities, and our system matches interns with SMEs/NGOs based on skills and BIG Score.",
             icon: <FaGraduationCap />
           },
           {
@@ -250,12 +250,12 @@ const handleSubmit = async (e) => {
         questions: [
           {
             question: "What are catalysts and what do they do?",
-            answer: "Catalysts are growth enablers like accelerators and incubators who help businesses scale operations, provide strategic guidance, and facilitate partnerships.",
+            answer: "Catalysts are growth enablers like accelerators and incubators who help SMEs/NGOs scale operations, provide strategic guidance, and facilitate partnerships.",
             icon: <FaRocket />
           },
           {
-            question: "How do catalysts connect with businesses?",
-            answer: "Our matching system connects catalysts with businesses based on growth stage, industry focus, and specific program criteria through the BIG Score system.",
+            question: "How do catalysts connect with SMEs/NGOs?",
+            answer: "Our matching system connects catalysts with SMEs/NGOs based on growth stage, industry focus, and specific program criteria through the BIG Score system.",
             icon: <FaHandshake />
           }
         ]
@@ -264,18 +264,18 @@ const handleSubmit = async (e) => {
         section: "Services & Suppliers",
         questions: [
           {
-            question: "How do businesses offer or request services?",
-            answer: "Businesses can both list and request products or services through their profiles. Our matching system connects businesses based on compatibility and specific needs.",
+            question: "How do SMEs/NGOs offer or request services?",
+            answer: "SMEs/NGOs can both list and request products or services through their profiles. Our matching system connects SMEs/NGOs based on compatibility and specific needs.",
             icon: <FaTools />
           },
           {
             question: "What types of services can be offered?",
-            answer: "Businesses can offer products like laptops and equipment, professional services, manufacturing, digital services, and logistics services.",
+            answer: "SMEs/NGOs can offer products like laptops and equipment, professional services, manufacturing, digital services, and logistics services.",
             icon: <FaTruck />
           },
           {
             question: "How are service deliveries handled?",
-            answer: "Delivery terms are agreed directly between businesses. We facilitate connections but don't manage shipping or logistics directly.",
+            answer: "Delivery terms are agreed directly between SMEs/NGOs. We facilitate connections but don't manage shipping or logistics directly.",
             icon: <FaHandshake />
           }
         ]
@@ -299,7 +299,7 @@ const handleSubmit = async (e) => {
       },
       {
         question: "What are BIG Growth Tools?",
-        answer: "BIG Growth Tools are curated resources designed to boost your BIG Score:\n• Compliance toolkits (legal templates, policy essentials)\n• Legitimacy boosters (digital foundation, brand identity)\n• Capital appeal enhancers (financial readiness, investment packs)\n• Governance strengtheners (advisory readiness, board toolkits)\nAll tools are specifically designed to make your business more attractive to funders and investors.",
+        answer: "BIG Growth Tools are curated resources designed to boost your BIG Score:\n• Compliance toolkits (legal templates, policy essentials)\n• Legitimacy boosters (digital foundation, brand identity)\n• Capital appeal enhancers (financial readiness, investment packs)\n• Governance strengtheners (advisory readiness, board toolkits)\nAll tools are specifically designed to make your organisation more attractive to funders and investors.",
         icon: <FaRocketchat />
       }
     ],
@@ -418,7 +418,7 @@ const handleSubmit = async (e) => {
     bigScore: [
       {
         question: "What is the BIG Score?",
-        answer: "The BIG Score is our proprietary scoring system that evaluates businesses and individuals based on multiple factors including legitimacy, growth potential, compliance, and readiness for opportunities.",
+        answer: "The BIG Score is our proprietary scoring system that evaluates SMEs/NGOs and individuals based on multiple factors including legitimacy, growth potential, compliance, and readiness for opportunities.",
         icon: <FaStar />
       },
       {
@@ -428,7 +428,7 @@ const handleSubmit = async (e) => {
       },
       {
         question: "Do all users get a BIG Score?",
-        answer: "Yes, all registered participants receive relevant scores:\n• Businesses get comprehensive business scores\n• Advisors receive credibility scores\n• Interns get performance metrics\n• All scores help ensure quality matches",
+        answer: "Yes, all registered participants receive relevant scores:\n• SMEs/NGOs get comprehensive business scores\n• Advisors receive credibility scores\n• Interns get performance metrics\n• All scores help ensure quality matches",
         icon: <FaUserCheck />
       },
       {
@@ -736,7 +736,7 @@ const handleSubmit = async (e) => {
           <div style={isMobile ? {...styles.introMessage, padding: '0.8rem 1rem', fontSize: '0.85rem'} : styles.introMessage}>
             <span style={styles.introIcon}>💡</span>
             <div>
-              At BIG Marketplace, your success is our priority. As your trusted partner, we are dedicated to helping your business grow, adapt, and thrive in an ever-changing landscape. Let's achieve greatness together.
+              At BIG Marketplace, your success is our priority. As your trusted partner, we are dedicated to helping your organisation grow, adapt, and thrive in an ever-changing landscape. Let's achieve greatness together.
             </div>
           </div>
           

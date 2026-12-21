@@ -183,7 +183,7 @@ const sendMessageToChatGPT = async (message /* apiKey not needed */) => {
 EXAMPLE FORMAT:
 "Case Study: Digital Marketing Campaign Analysis
 
-BIG Marketplace, a platform connecting businesses with skilled interns, has noticed a 30% decline in intern applications over the past 3 months. The marketing team suspects this is due to increased competition from other internship platforms and changing student preferences post-COVID.
+BIG Marketplace, a platform connecting SMEs/NGOs with skilled interns, has noticed a 30% decline in intern applications over the past 3 months. The marketing team suspects this is due to increased competition from other internship platforms and changing student preferences post-COVID.
 
 Current situation:
 - Monthly intern applications dropped from 500 to 350
@@ -286,7 +286,7 @@ Generate the personalized case study prompt:`
               <AlertCircle size={16} style={{ color: "#3b82f6", marginTop: "2px" }} />
               <div style={{ fontSize: "14px", color: "#475569" }}>
                 <strong>Guidelines:</strong> Write a professional cover letter tailored to BIG Marketplace's mission of
-                connecting businesses with skilled interns. Include your motivation, relevant skills, and how you align
+                connecting SMEs/NGOs with skilled interns. Include your motivation, relevant skills, and how you align
                 with our values of empowerment and growth.
               </div>
             </div>

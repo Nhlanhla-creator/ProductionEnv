@@ -396,11 +396,11 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, onNavi
       attention,
       about: {
         definition:
-          "Legitimacy measures how professionally and credibly this business presents itself in the market — beyond legal compliance. It is the brand presence, digital identity and operational transparency that build trust with funders, partners and clients, weighted for your stage.",
+          "Legitimacy measures how professionally and credibly this organisation presents itself in the market — beyond legal compliance. It is the brand presence, digital identity and operational transparency that build trust with funders, partners and clients, weighted for your stage.",
         procurementSupplyChainRead:
           "Procurement and supply-chain teams use legitimacy evidence to judge whether the supplier is recognizable, reachable and credible in the market — including its digital presence, track record and third-party validation.",
         funderInvestorRead:
-          "Funders and investors use legitimacy evidence to assess market credibility, reputational risk and whether the business has genuine external validation behind its growth claims.",
+          "Funders and investors use legitimacy evidence to assess market credibility, reputational risk and whether the organisation has genuine external validation behind its growth claims.",
         definitionNotes: [
           {
             title: "Uploaded documents",
@@ -412,7 +412,7 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, onNavi
           },
           {
             title: "Stage-adjusted weighting",
-            body: "Early-stage businesses are weighted more heavily on foundational identity; mature ones are assessed mainly on track record and third-party validation. The same evidence is worth a different amount at a different stage, which is why the weighting table below moves.",
+            body: "Early-stage SMEs/NGOs are weighted more heavily on foundational identity; mature ones are assessed mainly on track record and third-party validation. The same evidence is worth a different amount at a different stage, which is why the weighting table below moves.",
           },
         ],
         assessmentAreas: a.categories.map((c) => ({
@@ -434,7 +434,7 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, onNavi
                 weight: `${c.weight}%`,
                 now: `${c.percent}%`,
               })),
-              note: `Your business is scored as ${a.stageLabel} in ${a.industry}.`,
+              note: `Your organisation is scored as ${a.stageLabel} in ${a.industry}.`,
             },
             {
               title: "How the weighting moves by stage",

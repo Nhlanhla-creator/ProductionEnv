@@ -328,14 +328,14 @@ const HomePageInvestor = () => {
                 margin: '0 0 25px 0',
                 fontWeight: '500'
               }}>
-                We're closing the Small, Medium, and Social Enterprises (SMSEs) funding gap in Africa — with the tools, trust, and pathways to grow your business.
+                We're closing the SMEs and NGOs funding gap in Africa — with the tools, trust, and pathways to grow your organisation.
               </p>
               <p style={{
                 fontSize: '0.9rem',
                 fontStyle: 'italic',
                 marginBottom: '25px'
               }}>
-                Trusted by 500+ SMSEs and 50+ funders across Africa
+                Trusted by 500+ SMEs/NGOs and 50+ funders across Africa
               </p>
               <div style={{ 
                 display: 'flex',
@@ -444,7 +444,7 @@ const HomePageInvestor = () => {
                     fontWeight: '700',
                     marginBottom: '12px',
                     color: colors.dark
-                  }}>SMSEs</h3>
+                  }}>SMEs/NGOs</h3>
                   <p style={{ 
                     fontSize: '1rem',
                     fontWeight: '600',
@@ -456,7 +456,7 @@ const HomePageInvestor = () => {
                     color: colors.dark,
                     marginBottom: '15px'
                   }}>
-                    Small, Medium and Social Enterprises gain access to funding, partnerships, and growth opportunities through our platform.
+                    SMEs and NGOs gain access to funding, partnerships, and growth opportunities through our platform.
                   </p>
                   
                   <div style={{ textAlign: 'left', marginBottom: '15px' }}>
@@ -553,13 +553,13 @@ const HomePageInvestor = () => {
                     color: colors.dark,
                     marginBottom: '15px'
                   }}>
-                    Investors gain access to pre-vetted, investment-ready SMSEs with verified compliance and growth potential.
+                    Investors gain access to pre-vetted, investment-ready SMEs/NGOs with verified compliance and growth potential.
                   </p>
                   
                   <div style={{ textAlign: 'left', marginBottom: '15px' }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', marginBottom: '8px' }}>
                       <FaCheck style={{ color: colors.secondary, marginRight: '8px', flexShrink: 0, marginTop: '3px' }} />
-                      <span style={{ fontSize: '0.8rem' }}>Access to pre-screened SMSEs</span>
+                      <span style={{ fontSize: '0.8rem' }}>Access to pre-screened SMEs/NGOs</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'flex-start', marginBottom: '8px' }}>
                       <FaCheck style={{ color: colors.secondary, marginRight: '8px', flexShrink: 0, marginTop: '3px' }} />
@@ -650,13 +650,13 @@ const HomePageInvestor = () => {
                     color: colors.dark,
                     marginBottom: '15px'
                   }}>
-                    Corporates can identify and partner with SMSEs that align with their ESD, CSI and supply chain objectives.
+                    Corporates can identify and partner with SMEs/NGOs that align with their ESD, CSI and supply chain objectives.
                   </p>
                   
                   <div style={{ textAlign: 'left', marginBottom: '15px' }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', marginBottom: '8px' }}>
                       <FaCheck style={{ color: colors.dark, marginRight: '8px', flexShrink: 0, marginTop: '3px' }} />
-                      <span style={{ fontSize: '0.8rem' }}>Verified SMSEs for ESD/CSI programs</span>
+                      <span style={{ fontSize: '0.8rem' }}>Verified SMEs/NGOs for ESD/CSI programs</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'flex-start', marginBottom: '8px' }}>
                       <FaCheck style={{ color: colors.dark, marginRight: '8px', flexShrink: 0, marginTop: '3px' }} />
@@ -923,7 +923,7 @@ const HomePageInvestor = () => {
                         paddingLeft: '20px',
                         marginBottom: '12px'
                       }}>
-                        <li style={{ marginBottom: '6px' }}>SMSEs prove their credibility.</li>
+                        <li style={{ marginBottom: '6px' }}>SMEs/NGOs prove their credibility.</li>
                         <li style={{ marginBottom: '6px' }}>Funders find verified opportunities.</li>
                         <li>Corporates maximize impact.</li>
                       </ul>
@@ -953,7 +953,7 @@ const HomePageInvestor = () => {
                     marginTop: '10px',
                     fontStyle: 'italic'
                   }}>
-                    The BIG Marketplace ecosystem connects SMSEs with funders, support partners, and customers.
+                    The BIG Marketplace ecosystem connects SMEs/NGOs with funders, support partners, and customers.
                   </p>
                 </div>
               </div>
@@ -1006,7 +1006,7 @@ const HomePageInvestor = () => {
                   maxWidth: '800px',
                   margin: '0 auto'
                 }}>
-                  A comprehensive assessment that evaluates your business across multiple dimensions
+                  A comprehensive assessment that evaluates your organisation across multiple dimensions
                 </p>
               </div>
               
@@ -1107,7 +1107,7 @@ const HomePageInvestor = () => {
                     color: colors.dark,
                     marginBottom: '15px'
                   }}>
-                    Your BIG Score opens doors to opportunities matched to your business's current stage and potential.
+                    Your BIG Score opens doors to opportunities matched to your organisation's current stage and potential.
                   </p>
                   <div style={{
                     display: 'grid',

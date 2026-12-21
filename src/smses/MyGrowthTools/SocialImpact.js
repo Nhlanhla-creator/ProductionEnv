@@ -4099,7 +4099,7 @@ const SocialTab = ({
     return (
       <div>
         <KeyQuestionBox
-          question="Is the business contributing meaningfully to broader social and economic development? This involves evaluating CSI intent and ESD participation maturity."
+          question="Is the organisation contributing meaningfully to broader social and economic development? This involves evaluating CSI intent and ESD participation maturity."
           signals="CSI intent, ESD participation maturity"
           decisions="Qualify for CSI / ESG-linked funding?, Partnership readiness with corporates, readiness to have own CSI programme, readiness to have own ESD programme"
         />

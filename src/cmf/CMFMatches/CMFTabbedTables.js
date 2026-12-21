@@ -1696,7 +1696,7 @@ export default function CMFTabbedTables({
   const filteredCatalysts = useMemo(() => applyPartnerFilters(catalystMatches), [catalystMatches, filters]);
 
   const TABS = [
-    { id: "businesses", label: "Businesses", icon: <Users size={16} />, count: pipelineMatches.length },
+    { id: "businesses", label: "SMEs/NGOs", icon: <Users size={16} />, count: pipelineMatches.length },
     { id: "funders", label: "Funders", icon: <Building size={16} />, count: filteredFunders.length },
     { id: "catalysts", label: "Catalysts", icon: <Award size={16} />, count: filteredCatalysts.length },
   ];
@@ -1746,12 +1746,12 @@ export default function CMFTabbedTables({
               toolbarBadge={{ icon: <Trophy size={12} />, label: `${activeDeals.length} active deal${activeDeals.length === 1 ? "" : "s"}` }}
               primary={{
                 key: "smseName", label: "Business Name", width: 216, onView: openDeal,
-                tooltip: "The business this deal belongs to. Click the eye to open the full deal record.",
+                tooltip: "The organisation this deal belongs to. Click the eye to open the full deal record.",
               }}
               emptyState={{
                 icon: <Trophy size={32} className="text-[#7d5a50] opacity-50" />,
                 title: "No Active Deals Yet",
-                description: "Businesses appear here once they reach the Active or Completed stage.",
+                description: "SMEs/NGOs appear here once they reach the Active or Completed stage.",
               }}
               columns={[
                 { key: "fundingRequired", label: "Funding", width: 148, filter: "text", priority: 1,
@@ -1759,16 +1759,16 @@ export default function CMFTabbedTables({
                 { key: "equityOffered", label: "Instrument", width: 152, filter: "select", type: "badge", priority: 2,
                   tooltip: "The form the support takes — grant, equity, loan, in-kind and so on." },
                 { key: "startDate", label: "Start Date", width: 150, filter: "date", type: "date", priority: 3,
-                  tooltip: "When the business entered the programme. Sorting and filtering use the real date, not the formatted label." },
+                  tooltip: "When the organisation entered the programme. Sorting and filtering use the real date, not the formatted label." },
                 { key: "currentStatus", label: "Status", width: 154, filter: "select", type: "status", priority: 1,
-                  tooltip: "Where this deal stands — Active while it's running, Completed once the business has graduated.",
+                  tooltip: "Where this deal stands — Active while it's running, Completed once the organisation has graduated.",
                   statusColor: (v, row) => getStageColors(row.statusGroup).color },
                 { key: "sector", label: "Sector", width: 146, filter: "select", priority: 3,
-                  tooltip: "The industry the business operates in." },
+                  tooltip: "The industry the organisation operates in." },
                 { key: "location", label: "Location", width: 140, filter: "text", priority: 4,
-                  tooltip: "Where the business is based." },
+                  tooltip: "Where the organisation is based." },
                 { key: "supportRequired", label: "Support Required", width: 172, filter: "text", defaultVisible: false, sortable: false, priority: 4,
-                  tooltip: "The kind of help this business asked for when it applied." },
+                  tooltip: "The kind of help this organisation asked for when it applied." },
               ]}
               actions={(row) => <ViewButton onClick={() => openDeal(row)} />}
             />

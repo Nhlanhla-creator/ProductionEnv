@@ -674,7 +674,7 @@ export default function ProfileView() {
               <div className="data-row">
                 <span className="data-label">Entity Type:</span>
                 <span className="data-value">
-                  {profileData?.productsServices?.entityType === "smse" ? "SMSE (Small & Medium Service Enterprise)" : 
+                  {profileData?.productsServices?.entityType === "smse" ? "SME/NGO" : 
                    profileData?.productsServices?.entityType === "npo" ? "NPO (Non-Profit Organization)" : 
                    profileData?.productsServices?.entityType || "N/A"}
                 </span>

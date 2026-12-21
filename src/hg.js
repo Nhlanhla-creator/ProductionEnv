@@ -1331,7 +1331,7 @@ if (attachmentUrl) {
           <thead>
             <tr>
               <th style={tableHeaderStyle}>
-                SMSE
+                SME/NGO
                 <br />
                 Name
               </th>
@@ -2093,7 +2093,7 @@ if (attachmentUrl) {
                         marginBottom: "12px",
                       }}
                     >
-                      Message to SMSE:
+                      Message to SME/NGO:
                     </label>
                     <textarea
                       value={message}

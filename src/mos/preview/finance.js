@@ -293,7 +293,7 @@ function Equity() {
       <EditableCard title="Dividends" aside="Policy: up to 30% of profit after debt service, only while debt service cover stays above 1.5x" label="year"
         cols={[{ key: "y", label: "Year" }, { key: "v", label: "Declared (R m)", num: true }, { key: "pct", label: "Share of profit (%)", num: true }, { key: "st", label: "Status", width: 190 }]}
         rows={divs} setRows={setDivs} blank={{ y: "", v: "", pct: "", st: "Proposed" }} render={{ v: (v) => (v === "" ? "–" : rm(num(v))), pct: (v) => (v === "" ? "–" : `${v}%`) }}
-        note="FY2026 profit was kept in the business for fleet rebuilds. The board looks at an interim dividend in March 2027 once cash cover is back above 6 weeks." />
+        note="FY2026 profit was kept in the organisation for fleet rebuilds. The board looks at an interim dividend in March 2027 once cash cover is back above 6 weeks." />
     </div>
   );
 }

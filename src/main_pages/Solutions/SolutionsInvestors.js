@@ -47,7 +47,7 @@ const SolutionsInvestors = () => {
       icon: <FaSearchDollar size={24} />,
       image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=400&h=250&q=80',
       title: 'Pre-Vetted Funding Pipeline',
-      description: 'Access a pipeline of thoroughly vetted businesses ready for investment.',
+      description: 'Access a pipeline of thoroughly vetted SMEs/NGOs ready for investment.',
       color: colors.brown,
     },
     {

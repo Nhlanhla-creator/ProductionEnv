@@ -674,7 +674,7 @@ const BillingHistoryCatalyst = ({
     doc.setFont("Helvetica", "normal")
     doc.setFontSize(9)
     doc.text("Payment Terms: Net 30 days", 14, 175)
-    doc.text("Thank you for your business!", 14, 185)
+    doc.text("Thank you for your organisation!", 14, 185)
     return doc
   }
 
@@ -777,7 +777,7 @@ const BillingHistoryCatalyst = ({
     doc.setFont("Helvetica", "normal")
     doc.setFontSize(9)
     doc.text("Payment Terms: Immediate", 14, 175)
-    doc.text("Thank you for your business!", 14, 185)
+    doc.text("Thank you for your organisation!", 14, 185)
     return doc
   }
 
@@ -924,7 +924,7 @@ const BillingHistoryCatalyst = ({
                       <th style={{ ...billingStyles.transactionThTd, ...billingStyles.transactionTh }}>
                         Transaction ID
                       </th>
-                      <th style={{ ...billingStyles.transactionThTd, ...billingStyles.transactionTh }}>SMSE</th>
+                      <th style={{ ...billingStyles.transactionThTd, ...billingStyles.transactionTh }}>SME/NGO</th>
                       <th style={{ ...billingStyles.transactionThTd, ...billingStyles.transactionTh }}>Deal value</th>
                       <th style={{ ...billingStyles.transactionThTd, ...billingStyles.transactionTh }}>
                         Success fee amount(3%)

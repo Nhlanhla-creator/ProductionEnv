@@ -209,7 +209,7 @@ const PerformanceEngine = ({
   return (
     <div className="pt-5">
       <KeyQuestionBox
-        question="Is the business economically working? Are margins healthy and sustainable?"
+        question="Is the organisation economically working? Are margins healthy and sustainable?"
         signals="Margin trends, profitability direction, revenue growth"
         decisions="Fix pricing, cost control, optimize product mix, growth pacing"
       />

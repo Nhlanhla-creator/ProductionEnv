@@ -74,7 +74,7 @@ export default function AdjustedScorePanel({ match, result, onClose }) {
               </section>
 
               <section aria-labelledby="asp-weights" style={{ display: "grid", gap: 12 }}>
-                <h3 id="asp-weights" style={{ ...TYPE.h3, margin: 0, color: INK.ink }}>How each side weighs your business</h3>
+                <h3 id="asp-weights" style={{ ...TYPE.h3, margin: 0, color: INK.ink }}>How each side weighs your organisation</h3>
                 <WeightStack label="BIG" sub={`for a ${result.stage} business`} weights={bigW} />
                 <WeightStack label={match.funder} weights={funW} />
                 <PillarLegend />

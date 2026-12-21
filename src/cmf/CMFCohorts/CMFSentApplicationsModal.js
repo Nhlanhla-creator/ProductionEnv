@@ -692,7 +692,7 @@ export default function CMFSentApplicationsModal({
               <Building size={32} className="mx-auto text-[#c8b6a6]" />
               <h4 className="text-sm font-bold text-[#4a352f] m-0">No Sent Applications Found</h4>
               <p className="text-xs text-[#a89482] m-0">
-                You haven't initiated or submitted applications for this business yet.
+                You haven't initiated or submitted applications for this organisation yet.
               </p>
             </div>
           )}
