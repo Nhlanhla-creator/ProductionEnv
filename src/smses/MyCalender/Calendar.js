@@ -11,11 +11,10 @@ import { CALENDAR_ROLES } from "../../utils/calendarRoles";
 import { resolveCounterpartProfile } from "../../utils/counterpartProfile";
 
 import "./Calendar.css";
-import UnifiedCalendar from "../../mos/preview/calendar";
-import { MODULES } from "../../mos/preview/data";
-import { useEcosystemEvents } from "../../mos/services/ecosystemEvents";
+import { useLocation } from "react-router-dom";
+import SharedCalendar from "../../calendar/SharedCalendar";
+import GovernanceCalendar from "../MyGrowthTools/GovernanceCalendar";
 import { getMosSwitch } from "../../mos/services/mosStore";
-import { useRecords, useMine, calendarItems } from "../../opportunities/engine";
 
 const Calendar = ({ role = "sme" }) => {
   const roleConfig = CALENDAR_ROLES[role] || CALENDAR_ROLES.sme;
@@ -29,12 +28,13 @@ const Calendar = ({ role = "sme" }) => {
   });
 
   const [matchesList, setMatchesList] = useState([]);
-  // One calendar: ecosystem meetings for everyone, plus internal Growth Suite meetings when the company has it.
-  const meetings = useEcosystemEvents();
-  // Tenders followed, bids in progress and events saved on My Opportunities add their dates here.
-  const opportunities = useRecords();
-  const [mineOpps] = useMine();
-  const ecosystem = [...meetings, ...calendarItems(opportunities, mineOpps)];
+  // One calendar, shared with Growth Suite Review: everything saved on BIG that this person may see.
+  const location = useLocation();
+  useEffect(() => {
+    if (location.hash !== "#company-meetings" && !new URLSearchParams(location.search).get("meeting")) return;
+    const t = setTimeout(() => document.getElementById("company-meetings")?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+    return () => clearTimeout(t);
+  }, [location.hash, location.search]);
   const [mosOn, setMosOn] = useState(false);
   useEffect(() => {
     if (role !== "sme") return undefined;
@@ -136,8 +136,14 @@ const Calendar = ({ role = "sme" }) => {
         </section>
 
         <section style={{ margin: "16px 0" }}>
-          <UnifiedCalendar mods={MODULES} external={ecosystem} showInternal={mosOn} title={mosOn ? "My calendar: Growth Suite meetings and ecosystem meetings" : "My calendar"} />
+          <SharedCalendar showInternal={mosOn} title="My calendar" />
         </section>
+
+        {role === "sme" && (
+          <section id="company-meetings" style={{ margin: "16px 0", scrollMarginTop: 80 }}>
+            <GovernanceCalendar embedded />
+          </section>
+        )}
 
         <section className="calendar-meetings-section">
           <Meetings

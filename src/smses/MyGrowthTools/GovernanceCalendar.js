@@ -886,7 +886,7 @@ const EditableField = ({ icon, label, value, placeholder, onSave, disabled }) =>
 /* ════════════════════════════════════════════════════════════════════════════
    Governance Calendar
    ════════════════════════════════════════════════════════════════════════ */
-const GovernanceCalendar = ({ activeSection, isInvestorView, targetUid }) => {
+const GovernanceCalendar = ({ activeSection, isInvestorView, targetUid, embedded = false }) => {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -1573,12 +1573,16 @@ BIG Marketplace Team`;
           </button>
         </div>
       )}
-      <MosPilotCard companyId={effectiveUid} currentUid={currentUser?.uid} />
+      {!embedded && <MosPilotCard companyId={effectiveUid} currentUid={currentUser?.uid} />}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", flexWrap: "wrap", marginBottom: "20px", paddingBottom: "16px", borderBottom: "2px solid #e8ddd4" }}>
         <div>
-          <h1 style={{ color: "#372C27", fontSize: "28px", fontWeight: 700, margin: 0, marginBottom: "8px", letterSpacing: "-0.5px" }}>Governance Calendar</h1>
+          {embedded
+            ? <h2 style={{ color: "#372C27", fontSize: "20px", fontWeight: 700, margin: 0, marginBottom: "6px" }}>Company meetings and actions</h2>
+            : <h1 style={{ color: "#372C27", fontSize: "28px", fontWeight: 700, margin: 0, marginBottom: "8px", letterSpacing: "-0.5px" }}>Governance Calendar</h1>}
           <p style={{ color: "#6B6B6B", fontSize: "15px", margin: 0, lineHeight: 1.5 }}>
-            Track and manage board meetings, committee sessions, and key governance events in one place.
+            {embedded
+              ? "Board, committee and team meetings that repeat, with their agendas and actions. They show on the calendar above for everyone in the company."
+              : "Track and manage board meetings, committee sessions, and key governance events in one place."}
           </p>
         </div>
         <button onClick={() => handleOpenAddModal(null)} style={addButton} disabled={isInvestorView}>
@@ -1586,8 +1590,8 @@ BIG Marketplace Team`;
         </button>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 2.1fr) minmax(300px, 1fr)", gap: "20px", alignItems: "start" }}>
-        <div style={{ minWidth: 0 }}>
+      <div style={{ display: "grid", gridTemplateColumns: embedded ? "minmax(0, 1fr)" : "minmax(0, 2.1fr) minmax(300px, 1fr)", gap: "20px", alignItems: "start" }}>
+        {!embedded && (<div style={{ minWidth: 0 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", paddingBottom: "12px", borderBottom: "2px solid #e8ddd4", flexWrap: "wrap", gap: "10px" }}>
             <button onClick={goToPreviousMonth} style={navButton}><FaChevronLeft size={12} /> Prev</button>
             <span style={{ fontSize: "20px", fontWeight: 600, color: "#372C27" }}>{getMonthYear()}</span>
@@ -1726,9 +1730,9 @@ BIG Marketplace Team`;
               );
             })}
           </div>
-        </div>
+        </div>)}
 
-        <div style={{ backgroundColor: "#ffffff", border: "1px solid #e8ddd4", borderRadius: "8px", padding: "16px", position: "sticky", top: "16px" }}>
+        <div style={{ backgroundColor: "#ffffff", border: "1px solid #e8ddd4", borderRadius: "8px", padding: "16px", position: embedded ? "static" : "sticky", top: "16px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", paddingBottom: "10px", borderBottom: "2px solid #e8ddd4" }}>
             <h3 style={{ margin: 0, fontSize: "16px", color: "#372C27", display: "flex", alignItems: "center", gap: "8px" }}>
               <FaBell size={13} /> Upcoming Meetings

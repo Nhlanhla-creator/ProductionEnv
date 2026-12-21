@@ -43,7 +43,7 @@ import { KpiTrace, DailyRapRoom, Reconciliation, AsAtReplay, ActionAcrossMeeting
 import { HaulageReplay, HaulageRecon } from "./haulage";
 import { MeetingScreens } from "./meetings";
 import KpiSetupPage from "./kpiSetup";
-import { MeetingsSetupPage, BenchmarksPage, ASSET_FUNCTIONS } from "./setup";
+import { MeetingsSetupPage, BenchmarksPage, ASSET_FUNCTIONS, useCompany } from "./setup";
 import { ActionsPage } from "./actions";
 import { CashForecast, FinanceCommitments } from "./finance";
 import { ObligationsRegister, LegalRequests, GovernanceRegisters, DecisionsComingUp } from "./legal";
@@ -54,9 +54,8 @@ import { SafetyForecast, IncidentRegister, SafetyReadiness, RateBasis, SafetyPla
 import { WorkQueue } from "./workQueue";
 import { ReportPacks } from "./reportPacks";
 import { PlanCascade, PlannedEfficiency, UnitEconomics, ShiftProductivity } from "./efficiency";
-import GovernanceCalendar, { SAMPLE_EXTERNAL } from "./calendar";
+import SharedCalendar from "../../calendar/SharedCalendar";
 import { SAMPLE_COS, sampleHealth } from "./sample";
-import { useEcosystemEvents } from "../services/ecosystemEvents";
 import { CaptureSignOff } from "./accessPages";
 
 const kpi = (id) => KPIS.find((k) => k.id === id);
@@ -402,7 +401,7 @@ export function PlanPage({ mod, go }) {
   const cell = { running: [T.goodSoft, T.good, "Running"], down: [T.badSoft, T.bad, "In workshop"], gap: [T.warnSoft, T.warn, "No operator"], service: ["#EEEEEE", T.shale, "Service booked"] };
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <BuildsOn go={go} items={mod?.id === "finance" ? [["Financial Performance: budget", "/FinancialPerformance"]] : [["Team setup: shifts", "/digital-twin/setup/shifts"], ["Governance Calendar", "/governance-calendar"]]} />
+      <BuildsOn go={go} items={mod?.id === "finance" ? [["Financial Performance: budget", "/FinancialPerformance"]] : [["Team setup: shifts", "/digital-twin/setup/shifts"], ["Company meetings and actions", "/calendar#company-meetings"]]} />
       {mod?.id === "commercial" && <ComViewChips />}
       {mod?.id === "supply" && <SupplyViewChips />}
       {mod?.id === "commercial" && <CommercialPlan />}
@@ -546,7 +545,7 @@ export function ReviewPage({ mod, go, initial = "meetings" }) {
 }
 
 function ReviewMeetings({ mod, go }) {
-  const eco = useEcosystemEvents();
+  const company = useCompany();
   const att = mod ? ATTENDANCE.filter((a) => a.module === mod.id) : ATTENDANCE;
   const avgAtt = Math.round(att.reduce((n, a) => n + a.attended, 0) / Math.max(1, att.length));
   const pack = KPIS.filter((k) => !mod || k.module === mod.id);
@@ -554,8 +553,9 @@ function ReviewMeetings({ mod, go }) {
   const redWithoutAction = pack.filter((k) => statusOfKpi(k) === "red" && !ACTIONS.some((a) => a.module === k.module && a.status !== "done")).length;
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <BuildsOn go={go} items={[["Governance Calendar", "/governance-calendar"], ["Integrated Actions", "/raps-actions"], ["RAPs overview", "/raps-overview"]]} />
-      <GovernanceCalendar mod={mod} mods={MODULES} external={eco.length ? eco : SAMPLE_EXTERNAL} title="Governance calendar" />
+      <BuildsOn go={go} items={[["Company meetings and actions", "/calendar#company-meetings"], ["Integrated Actions", "/raps-actions"], ["RAPs overview", "/raps-overview"]]} />
+      <div style={{ display: "flex", justifyContent: "flex-end" }}><button onClick={() => go && go("/calendar", undefined, true)} style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: "6px 12px", fontSize: 13, fontWeight: 700, color: T.ink, cursor: "pointer" }}>Book a meeting in My Calendar</button></div>
+      <SharedCalendar mod={mod} showInternal title="Calendar" sampleCompany={!!company.sample} />
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.3fr)", gap: 16, alignItems: "start" }}>
         <Card title="RAP pack check" aside="Weekly contract RAP">
           {[
