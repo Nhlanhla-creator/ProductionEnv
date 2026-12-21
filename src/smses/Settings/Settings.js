@@ -1040,7 +1040,8 @@ const handleUpdateRole = async (memberId, newRole) => {
             { key: "security", label: "Security" },
             { key: "appearance", label: "Appearance", disabled: true },
             { key: "notifications", label: "Notifications" },
-            { key: "team", label: "Team Members", disabled: !TEAM_MEMBERS_ENABLED },
+            // Interns hold personal accounts, so they have no team.
+            ...(pathname.startsWith("/intern") ? [] : [{ key: "team", label: "Team Members", disabled: !TEAM_MEMBERS_ENABLED }]),
           ].map((tab) => (
             <button
               key={tab.key}

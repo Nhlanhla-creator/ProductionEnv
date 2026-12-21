@@ -6,7 +6,6 @@ import styles from "../../catalyst/CatalystUniversalProfile/catalyst-universal-p
 import { db, auth } from "../../firebaseConfig"
 import { doc, onSnapshot, updateDoc, setDoc, getDoc } from "firebase/firestore"
 import { API_KEYS } from "../../API"
-import {useApiKey} from '../../smses/SMSEDashboard/callapi'
 import { getFunctions, httpsCallable } from "firebase/functions";
 
 const ProfessionalPresentation = ({ data, updateData, profileData, }) => {
@@ -17,8 +16,6 @@ const ProfessionalPresentation = ({ data, updateData, profileData, }) => {
     }
   })
 
-  const apiKey=useApiKey()
-  console.log(apiKey)
   const [wordCount, setWordCount] = useState({
     coverLetter: data?.professionalPresentation?.coverLetter 
       ? data.professionalPresentation.coverLetter.split(" ").filter((word) => word.length > 0).length 
@@ -163,10 +160,6 @@ const sendMessageToChatGPT = async (message /* apiKey not needed */) => {
   }
 
   const generateAiCaseStudyPrompt = async () => {
-    if (!apiKey?.trim()) {
-      setGenerationError("OpenAI API key not configured.")
-      return
-    }
     if (!profileData) {
       setGenerationError("No profile data available for case study generation.")
       return
@@ -285,9 +278,9 @@ Generate the personalized case study prompt:`
             <div style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
               <AlertCircle size={16} style={{ color: "#3b82f6", marginTop: "2px" }} />
               <div style={{ fontSize: "14px", color: "#475569" }}>
-                <strong>Guidelines:</strong> Write a professional cover letter tailored to BIG Marketplace's mission of
-                connecting SMEs/NGOs with skilled interns. Include your motivation, relevant skills, and how you align
-                with our values of empowerment and growth.
+                <strong>Guidelines:</strong> Write a short cover letter that a host SME/NGO or sponsor will read first.
+                Say what kind of work you want, the skills you bring, and one thing you have done that shows them.
+                You can tailor it when you apply.
               </div>
             </div>
           </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { User } from 'lucide-react'
+import { STATUS } from "../../design/kit"
 import FormField from "./FormField"
 import styles from "../../catalyst/CatalystUniversalProfile/catalyst-universal-profile.module.css"
 
@@ -18,118 +19,22 @@ const provinceOptions = [
   "Western Cape"
 ]
 
-// Major South African cities (comprehensive list)
-const cityOptions = [
-  // Gauteng
-  "Johannesburg",
-  "Pretoria (Tshwane)",
-  "Soweto",
-  "Sandton",
-  "Centurion",
-  "Randburg",
-  "Roodepoort",
-  "Benoni",
-  "Boksburg",
-  "Germiston",
-  "Kempton Park",
-  "Springs",
-  "Alberton",
-  "Midrand",
-  "Vanderbijlpark",
-  "Vereeniging",
-  "Krugersdorp",
-  
-  // Western Cape
-  "Cape Town",
-  "Stellenbosch",
-  "Paarl",
-  "Somerset West",
-  "Bellville",
-  "George",
-  "Mossel Bay",
-  "Oudtshoorn",
-  "Worcester",
-  "Hermanus",
-  "Knysna",
-  "Plettenberg Bay",
-  "Swellendam",
-  "Malmesbury",
-  
-  // KwaZulu-Natal
-  "Durban",
-  "Pietermaritzburg",
-  "Newcastle",
-  "Richards Bay",
-  "Empangeni",
-  "Pinetown",
-  "Chatsworth",
-  "Umlazi",
-  "Port Shepstone",
-  "Ladysmith",
-  "Dundee",
-  "Margate",
-  
-  // Eastern Cape
-  "Port Elizabeth (Gqeberha)",
-  "East London",
-  "Uitenhage",
-  "Despatch",
-  "Grahamstown (Makhanda)",
-  "King William's Town",
-  "Mdantsane",
-  "Butterworth",
-  "Queenstown",
-  
-  // Free State
-  "Bloemfontein",
-  "Welkom",
-  "Kroonstad",
-  "Bethlehem",
-  "Sasolburg",
-  "Phuthaditjhaba",
-  "Virginia",
-  "Parys",
-  
-  // Limpopo
-  "Polokwane",
-  "Mokopane",
-  "Thohoyandou",
-  "Phalaborwa",
-  "Musina",
-  "Giyani",
-  "Louis Trichardt (Makhado)",
-  "Lebowakgomo",
-  
-  // Mpumalanga
-  "Nelspruit (Mbombela)",
-  "Witbank (eMalahleni)",
-  "Secunda",
-  "Standerton",
-  "Middelburg",
-  "Ermelo",
-  "Bethal",
-  "Barberton",
-  "White River",
-  
-  // Northern Cape
-  "Kimberley",
-  "Upington",
-  "Kuruman",
-  "Port Nolloth",
-  "De Aar",
-  "Springbok",
-  "Postmasburg",
-  
-  // North West
-  "Mahikeng",
-  "Klerksdorp",
-  "Potchefstroom", 
-  "Rustenburg",
-  "Brits",
-  "Vryburg",
-  "Lichtenburg",
-  "Zeerust"
-]
+// Major South African cities, by province. The city list follows the provinces picked.
+const citiesByProvince = {
+  "Gauteng": ["Johannesburg", "Pretoria (Tshwane)", "Soweto", "Sandton", "Centurion", "Randburg", "Roodepoort", "Benoni", "Boksburg", "Germiston", "Kempton Park", "Springs", "Alberton", "Midrand", "Vanderbijlpark", "Vereeniging", "Krugersdorp"],
+  "Western Cape": ["Cape Town", "Stellenbosch", "Paarl", "Somerset West", "Bellville", "George", "Mossel Bay", "Oudtshoorn", "Worcester", "Hermanus", "Knysna", "Plettenberg Bay", "Swellendam", "Malmesbury"],
+  "KwaZulu-Natal": ["Durban", "Pietermaritzburg", "Newcastle", "Richards Bay", "Empangeni", "Pinetown", "Chatsworth", "Umlazi", "Port Shepstone", "Ladysmith", "Dundee", "Margate"],
+  "Eastern Cape": ["Port Elizabeth (Gqeberha)", "East London", "Uitenhage", "Despatch", "Grahamstown (Makhanda)", "King William's Town", "Mdantsane", "Butterworth", "Queenstown"],
+  "Free State": ["Bloemfontein", "Welkom", "Kroonstad", "Bethlehem", "Sasolburg", "Phuthaditjhaba", "Virginia", "Parys"],
+  "Limpopo": ["Polokwane", "Mokopane", "Thohoyandou", "Phalaborwa", "Musina", "Giyani", "Louis Trichardt (Makhado)", "Lebowakgomo"],
+  "Mpumalanga": ["Nelspruit (Mbombela)", "Witbank (eMalahleni)", "Secunda", "Standerton", "Middelburg", "Ermelo", "Bethal", "Barberton", "White River"],
+  "Northern Cape": ["Kimberley", "Upington", "Kuruman", "Port Nolloth", "De Aar", "Springbok", "Postmasburg"],
+  "North West": ["Mahikeng", "Klerksdorp", "Potchefstroom", "Rustenburg", "Brits", "Vryburg", "Lichtenburg", "Zeerust"],
+}
+const cityOptions = Object.values(citiesByProvince).flat()
+const citiesFor = (provinces) =>
+  provinces && provinces.length ? provinces.flatMap((p) => citiesByProvince[p] || []) : cityOptions
+const provinceOf = (city) => Object.keys(citiesByProvince).find((p) => citiesByProvince[p].includes(city))
 
 const PersonalOverview = ({ data, updateData }) => {
   const [formData, setFormData] = useState({
@@ -170,6 +75,15 @@ const PersonalOverview = ({ data, updateData }) => {
       updatedSelections = [...currentSelections, option]
     }
     
+    if (field === "provinces") {
+      // Cities outside the chosen provinces are dropped in the same update.
+      const allowed = citiesFor(updatedSelections)
+      const cities = (formData.cities || []).filter((c) => allowed.includes(c))
+      const updatedData = { ...formData, provinces: updatedSelections, cities }
+      setFormData(updatedData)
+      updateData(updatedData)
+      return
+    }
     handleChange(field, updatedSelections)
   }
 
@@ -423,12 +337,25 @@ const PersonalOverview = ({ data, updateData }) => {
             <div style={{ position: "relative" }}>
               <MultiSelectField
                 label="Cities (Where you can work)"
-                options={cityOptions}
+                options={citiesFor(formData.provinces)}
                 selectedValues={formData.cities}
                 onChange={(option) => handleMultiSelectChange("cities", option)}
                 required
                 error={errors.cities}
               />
+              {(() => {
+                const outside = (formData.cities || []).filter(
+                  (c) => (formData.provinces || []).length && !citiesFor(formData.provinces).includes(c),
+                )
+                if (!outside.length) return null
+                const missing = [...new Set(outside.map(provinceOf).filter(Boolean))]
+                return (
+                  <p role="alert" style={{ marginTop: "-12px", fontSize: "13px", color: STATUS.warn }}>
+                    {outside.join(", ")} {outside.length === 1 ? "isn't" : "aren't"} in the provinces you picked.
+                    Add {missing.join(" or ")}, or remove {outside.length === 1 ? "it" : "them"}.
+                  </p>
+                )
+              })()}
             </div>
 
             <div style={{ gridColumn: "span 2" }}>

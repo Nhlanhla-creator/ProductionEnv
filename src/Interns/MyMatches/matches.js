@@ -11,22 +11,22 @@ import { X, ArrowRight } from 'lucide-react'
 const onboardingSteps = [
   {
     title: "Welcome to Intern Matching",
-    content: "This page helps you discover and connect with potential interns who align with your team's needs.",
+    content: "This page shows the SMEs/NGOs and sponsors whose internships fit your profile, and how well each one matches.",
     icon: "🎯",
   },
   {
-    title: "Deal Flow Pipeline",
-    content: "Track your intern recruitment process from initial applications to interviews and onboarding.",
+    title: "Your applications",
+    content: "Follow each application from match to interview, offer and placement.",
     icon: "📊",
   },
   {
-    title: "Intern Insights",
-    content: "Get valuable analytics about intern engagement, application success rates, and preferred skill sets.",
+    title: "Why this match?",
+    content: "Each match shows the reasons behind its score, so you know what to strengthen in your profile.",
     icon: "📈",
   },
   {
-    title: "Find Your Interns",
-    content: "Use filters to discover promising candidates based on skills, availability, location, and learning goals.",
+    title: "Find your internship",
+    content: "Filter by location, format and stipend, then apply with the documents you choose to share.",
     icon: "🤝",
   },
 ]

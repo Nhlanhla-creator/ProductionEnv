@@ -2068,6 +2068,13 @@ match /bigEvaluations/{uid} {
     && request.resource.data.listed is bool && request.resource.data.showFullName is bool;
    allow delete: if self(uid) || admin();
   }
+  // Intern score records (21 Dec 2026). Additive. Each record's id is the intern's uid; the intern saves their own
+  // scores, AI evaluations, readiness report and case-study prompt. Moving the scoring to the server is in the backend round.
+  match /{internScoreCollection}/{uid} {
+   allow get, create, update: if self(uid) && internScoreCollection in ['internEvaluations', 'aiAcademicEvaluation',
+     'aiPresentationEvaluation', 'aiProfessionalSkillsEvaluation', 'aiWorkExperienceEvaluation', 'InternSummaryReports',
+     'aiCaseStudyPrompts'];
+  }
   // An intern applies, or a company invites an intern; afterwards both sides update their shared application.
   match /internshipApplications/{id} {
    allow create: if signedIn() && (

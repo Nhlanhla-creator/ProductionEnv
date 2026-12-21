@@ -140,7 +140,7 @@ const LINKS = [
   ["smeApplications", "smeId", "funderId", "fundName", "Funder", "/opportunities/funding", "Open funding"],
   ["catalystApplications", "smeId", "catalystId", "catalystName", "Support programme", "/opportunities/support", "Open support programmes"],
   ["internshipApplications", "sponsorId", "applicantId", "internName", "Intern", "/requests/interns", "Open intern requests"],
-  ["internshipApplications", "applicantId", "sponsorId", "sponsorName", "Internship sponsor", "/requests/interns", "Open intern requests"],
+  ["internshipApplications", "applicantId", "sponsorId", "sponsorName", "Internship host", "/intern-matches", "Open my matches"],
 ]
 export async function loadPeople(uid) {
   const people = {}
