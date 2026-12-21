@@ -1,63 +1,23 @@
-import React, { useState, useEffect } from 'react';
-import { getAuth } from 'firebase/auth';
-import { collection, query, where, getDocs } from 'firebase/firestore';
-import { db } from '../../firebaseConfig';
-import MessagesComponent from 'components/Messages/MessagesComponent';
+/**
+ * Messages for interns (intern round, 21 Dec 2026): the redesigned messages page (#78), unchanged.
+ * Its links point at SME pages, so clicks are sent to the matching intern page here instead. This keeps the shared
+ * page untouched while the SME dashboard is frozen; fold this into the page's own links after the freeze.
+ */
+import React from "react"
+import { useNavigate } from "react-router-dom"
+import MessagesPage from "../../messages/MessagesPage"
+import { BUTTONS, internPath } from "./internLinks"
 
-const InternMessages = () => {
-  const [recipientsList, setRecipientsList] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchRecipients = async () => {
-      const auth = getAuth();
-      const user = auth.currentUser;
-      if (!user) {
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const recipientsMap = new Map();
-
-        // SPONSORS from Intern Table (where I am the intern)
-        const sponsorsQuery = query(
-          collection(db, "internshipApplications"),
-          where("applicantId", "==", user.uid)
-        );
-        const sponsorsSnapshot = await getDocs(sponsorsQuery);
-        sponsorsSnapshot.forEach(doc => {
-          const data = doc.data();
-          const id = data.sponsorId;
-          const name = data.sponsorName;
-          if (id && name && !recipientsMap.has(id)) {
-            recipientsMap.set(id, { id, name });
-          }
-        });
-
-        setRecipientsList(Array.from(recipientsMap.values()));
-      } catch (error) {
-        console.error("Error fetching recipients:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchRecipients();
-  }, []);
-
-  const config = {
-    showSidebarOffset: false,
-    supportAttachments: true,
-    showSearchIcon: true,
-    hasRecipientDropdown: true,
-  };
-
-  if (loading) {
-    return <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>Loading...</div>;
+export default function InternMessages() {
+  const navigate = useNavigate()
+  const redirect = (e) => {
+    const a = e.target.closest?.("a[href]")
+    const b = !a && e.target.closest?.("button")
+    const to = a ? internPath(a.getAttribute("href")) : b ? BUTTONS[b.textContent.trim()] : null
+    if (!to) return
+    e.preventDefault()
+    e.stopPropagation()
+    navigate(to)
   }
-
-  return <MessagesComponent config={config} recipientsList={recipientsList} />;
-};
-
-export default InternMessages;
+  return <div onClickCapture={redirect}><MessagesPage /></div>
+}
