@@ -968,53 +968,54 @@ body,
   color: #4e342e;
 }
 
-/* Additional rules to ensure no blue appears anywhere */
-* {
+/* Scoped to the intern application (21 Dec 2026): these were global and turned every link on the site brown,
+   including the text on dark buttons, and removed keyboard focus outlines everywhere. */
+.intern-application-container, .intern-application-container * {
   -webkit-tap-highlight-color: transparent;
 }
 
 /* Remove blue outline from all focusable elements */
-*:focus {
+.intern-application-container *:focus {
   outline: none;
 }
 
 /* Ensure buttons don't have blue focus */
-button:focus,
-input:focus,
-select:focus,
-textarea:focus {
+.intern-application-container button:focus,
+.intern-application-container input:focus,
+.intern-application-container select:focus,
+.intern-application-container textarea:focus {
   outline: none !important;
   box-shadow: none !important;
 }
 
 /* Override any browser default blue styling */
-a,
-a:link,
-a:visited,
-a:hover,
-a:active {
+.intern-application-container a,
+.intern-application-container a:link,
+.intern-application-container a:visited,
+.intern-application-container a:hover,
+.intern-application-container a:active {
   color: var(--up-brown-700) !important;
   text-decoration: none !important;
 }
 
 /* Remove blue from form elements */
-input[type="text"]:focus,
-input[type="email"]:focus,
-input[type="tel"]:focus,
-input[type="url"]:focus,
-input[type="number"]:focus,
-input[type="date"]:focus,
-input[type="month"]:focus,
-select:focus,
-textarea:focus {
+.intern-application-container input[type="text"]:focus,
+.intern-application-container input[type="email"]:focus,
+.intern-application-container input[type="tel"]:focus,
+.intern-application-container input[type="url"]:focus,
+.intern-application-container input[type="number"]:focus,
+.intern-application-container input[type="date"]:focus,
+.intern-application-container input[type="month"]:focus,
+.intern-application-container select:focus,
+.intern-application-container textarea:focus {
   border-color: var(--up-brown-600) !important;
   box-shadow: 0 0 0 3px rgba(141, 110, 99, 0.2) !important;
   outline: none !important;
 }
 
 /* Remove blue from checkboxes and radio buttons */
-input[type="checkbox"]:focus,
-input[type="radio"]:focus {
+.intern-application-container input[type="checkbox"]:focus,
+.intern-application-container input[type="radio"]:focus {
   outline: none !important;
   box-shadow: 0 0 0 2px rgba(141, 110, 99, 0.3) !important;
 }

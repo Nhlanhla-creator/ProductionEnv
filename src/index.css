@@ -15,3 +15,7 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* Links: kit link colour (Old Copper). Not !important, so buttons styled as links keep their own text colour. */
+a { color: #754A2D; }
+a:hover { color: #372C27; }
