@@ -1,0 +1,109 @@
+/**
+ * Intern dashboard model (intern round, 21 Dec 2026): what the Home page, the profile and the match table share.
+ * Pure functions only, so they are easy to test.
+ */
+import { INK, ROLE, STATUS } from "../design/kit"
+
+const has = (v) => (Array.isArray(v) ? v.filter(Boolean).length > 0 : typeof v === "number" ? true : !!String(v || "").trim())
+const first = (v) => (Array.isArray(v) ? v[0] : v)
+export const docUrl = (v) => {
+  const x = first(v)
+  return typeof x === "string" ? x : x?.url || x?.downloadURL || null
+}
+
+/**
+ * Application stages as an intern sees them. The stored statuses are shared with the SME side, so they are not
+ * renamed; each one is grouped into a stage that means something to a student.
+ */
+export const STAGES = [
+  { id: "matched", label: "Matched", statuses: ["New Match", "Matched"] },
+  { id: "applied", label: "Applied", statuses: ["Applied", "Requested", "Application Sent", "Submitted", "Pending", "submitted"] },
+  { id: "shortlisted", label: "Shortlisted", statuses: ["Shortlisted"] },
+  { id: "interview", label: "Interview", statuses: ["Contacted/Interview", "Contacted", "Interview", "Interviewing"] },
+  { id: "offer", label: "Offer", statuses: ["Confirmed", "Confirmed/Term Sheet Sign", "Accepted", "Offer"] },
+  { id: "placed", label: "Placed", statuses: ["Contract Signed", "Contract_signed", "Active"] },
+  { id: "completed", label: "Completed", statuses: ["Completed", "Successfully Completed"] },
+]
+export const DECLINED = ["Declined", "Rejected", "Withdrawn", "Closed"]
+
+export function stageOf(status) {
+  const s = String(status || "").trim()
+  if (!s) return "applied"
+  if (DECLINED.some((d) => d.toLowerCase() === s.toLowerCase())) return "declined"
+  const hit = STAGES.find((g) => g.statuses.some((x) => x.toLowerCase() === s.toLowerCase()))
+  return hit ? hit.id : "applied"
+}
+export const stageLabel = (id) => (id === "declined" ? "Not this time" : (STAGES.find((s) => s.id === id) || {}).label || "Applied")
+export const applicationStatus = (a) => a?.pipelineStage || a?.status || a?.currentStatus || ""
+
+/** Who pays the stipend, in the words an intern needs: the SME, a sponsor, or both (BIG Launch routes A and B). */
+export function fundedBy(app) {
+  const t = `${app?.fundType || ""} ${app?.funding || ""} ${app?.fundingRoute || ""}`.toLowerCase()
+  if (/route\s*b|shared|partial|split|co-?fund/.test(t)) return { id: "shared", label: "Shared: host and sponsor" }
+  if (/route\s*a|sponsor|seta|yes\b|bursary|fully funded/.test(t)) return { id: "sponsor", label: "Sponsor" }
+  if (/self|unpaid|no stipend|none/.test(t)) return { id: "none", label: "No stipend" }
+  if (/sme|host|company|paid/.test(t)) return { id: "host", label: "Host SME/NGO" }
+  return { id: "unknown", label: "To be confirmed" }
+}
+
+/**
+ * Profile strength: the five steps of the profile, each with the items that make a strong card.
+ * `step` matches the profile step ids, so a missing item can open the right step.
+ */
+export function profileChecklist(formData = {}) {
+  const p = formData.personalOverview || {}
+  const a = formData.academicOverview || {}
+  const e = formData.experienceTrackRecord || formData.experienceTrack || {}
+  const s = formData.skillsInterests || {}
+  const pr = formData.professionalPresentation || {}
+  const d = formData.requiredDocuments || {}
+  const skills = [...(s.technicalSkills || []), ...(s.softSkills || [])]
+  const experience = has(e.internshipExperience) || has(e.workExperiences?.map?.((w) => w?.description)) || has(e.academicProjects) || has(e.volunteerWork) || has(e.leadershipExperience)
+  return [
+    { id: "name", step: "about", label: "Your name and phone number", done: has(p.fullName) && has(p.phone || p.phoneNumber) },
+    { id: "where", step: "about", label: "Where you can work", done: has(p.provinces) && has(p.cities) },
+    { id: "studies", step: "studies", label: "Your studies", done: has(a.institution) && has(a.degree) && has(a.fieldOfStudy) && has(a.yearOfStudy) },
+    { id: "experience", step: "experience", label: "Experience, projects or volunteering", done: experience },
+    { id: "skills", step: "skills", label: "At least 5 skills", done: skills.length >= 5 },
+    { id: "languages", step: "skills", label: "Languages you speak", done: has(s.languagesSpoken) },
+    { id: "availability", step: "skills", label: "When you can start", done: has(s.availabilityStart) },
+    { id: "photo", step: "show", label: "A profile photo", done: !!docUrl(d.profilePhoto) },
+    { id: "cv", step: "show", label: "Your CV", done: !!docUrl(d.cvFile) },
+    { id: "transcript", step: "show", label: "Your academic transcript", done: !!docUrl(d.transcriptFile) },
+    { id: "cover", step: "show", label: "A short cover letter", done: has(pr.coverLetter) },
+  ]
+}
+export function profileStrength(formData) {
+  const list = profileChecklist(formData)
+  const done = list.filter((x) => x.done).length
+  return { percent: Math.round((done / list.length) * 100), done, total: list.length, missing: list.filter((x) => !x.done) }
+}
+
+/** The documents an intern keeps on BIG, in one list (My Documents and the profile use the same one). */
+export const DOCUMENTS = [
+  { id: "cvFile", label: "CV", type: "Application", need: "required" },
+  { id: "transcriptFile", label: "Academic transcript", type: "Studies", need: "recommended" },
+  { id: "proofOfStudy", label: "Proof of study", type: "Studies", need: "required" },
+  { id: "idDocument", label: "ID document", type: "Identity", need: "at application" },
+  { id: "profilePhoto", label: "Profile photo", type: "Application", need: "recommended" },
+  { id: "motivationLetter", label: "Motivation letter", type: "Application", need: "optional" },
+  { id: "portfolioFile", label: "Portfolio or sample work", type: "Application", need: "optional" },
+  { id: "references", label: "Reference letters", type: "Application", need: "optional" },
+  { id: "proofOfBankAccount", label: "Proof of bank account", type: "Placement", need: "once placed" },
+]
+
+/** Greeting for the time of day, in the person's own time zone. */
+export function greeting(now = new Date()) {
+  const h = now.getHours()
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"
+}
+
+/** One status, the same on every page. */
+export function statusOf(d, files) {
+  if (files.length) return { id: "onfile", label: "On file", bg: STATUS.goodSoft, fg: STATUS.good }
+  if (d.need === "required") return { id: "needed", label: "Needed now", bg: STATUS.warnSoft, fg: STATUS.warn }
+  if (d.need === "recommended") return { id: "recommended", label: "Recommended", bg: STATUS.infoSoft, fg: STATUS.info }
+  if (d.need === "optional") return { id: "optional", label: "Optional", bg: ROLE.tagBg, fg: INK.muted }
+  return { id: "later", label: d.need === "once placed" ? "Once placed" : "When you apply", bg: ROLE.tagBg, fg: INK.muted }
+}
+

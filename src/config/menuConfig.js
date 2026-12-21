@@ -200,13 +200,7 @@ export const internMenuItems = [
     id: "home",
     label: "Home",
     icon: <Home size={18} />,
-    route: "/",
-  },
-  {
-    id: "dashboard",
-    label: "My BIG Score",
-    icon: <BarChart size={18} />,
-    route: "/intern-dashboard",
+    route: "/intern-home",
   },
   {
     id: "profile",
@@ -221,10 +215,10 @@ export const internMenuItems = [
     route: "/intern-documents",
   },
   {
-    id: "insights",
-    label: "BIG Insights",
-    icon: <Lightbulb size={18} />,
-    route: "/intern-insights",
+    id: "dashboard",
+    label: "My BIG Score",
+    icon: <BarChart size={18} />,
+    route: "/intern-dashboard",
   },
   {
     id: "matches",
@@ -243,6 +237,12 @@ export const internMenuItems = [
     label: "My Calendar",
     icon: <Calendar size={18} />,
     route: "/intern-calendar",
+  },
+  {
+    id: "insights",
+    label: "My Insights",
+    icon: <Lightbulb size={18} />,
+    route: "/intern-insights",
   },
   {
     id: "settings",

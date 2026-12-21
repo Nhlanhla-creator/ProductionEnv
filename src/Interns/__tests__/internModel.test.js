@@ -1,0 +1,36 @@
+import { fundedBy, profileStrength, stageOf, statusOf } from "../internModel"
+
+test("stored statuses group into stages an intern understands", () => {
+  expect(stageOf("Confirmed/Term Sheet Sign")).toBe("offer")
+  expect(stageOf("Contacted/Interview")).toBe("interview")
+  expect(stageOf("Contract_signed")).toBe("placed")
+  expect(stageOf("Declined")).toBe("declined")
+  expect(stageOf("")).toBe("applied")
+  expect(stageOf("something new")).toBe("applied")
+})
+
+test("who funds the stipend follows the BIG Launch routes", () => {
+  expect(fundedBy({ fundType: "Route A" }).id).toBe("sponsor")
+  expect(fundedBy({ funding: "Partial stipend, sponsor covers the rest" }).id).toBe("shared")
+  expect(fundedBy({ funding: "Paid by the SME" }).id).toBe("host")
+  expect(fundedBy({}).id).toBe("unknown")
+})
+
+test("profile strength counts the items a host looks for", () => {
+  expect(profileStrength({}).percent).toBe(0)
+  const fd = {
+    personalOverview: { fullName: "Thandi Test", phone: "0820000000", provinces: ["Gauteng"], cities: ["Johannesburg"] },
+    academicOverview: { institution: "University of Johannesburg", degree: "BCom", fieldOfStudy: "Marketing", yearOfStudy: "3rd Year" },
+    experienceTrackRecord: { academicProjects: ["Campus campaign"] },
+    skillsInterests: { technicalSkills: ["Excel", "Canva", "Copywriting"], softSkills: ["Teamwork", "Planning"], languagesSpoken: ["English"], availabilityStart: "2027-01-15" },
+    professionalPresentation: { coverLetter: "Hello" },
+    requiredDocuments: { profilePhoto: [{ url: "https://x/p.png" }], cvFile: [{ url: "https://x/cv.pdf" }], transcriptFile: [{ url: "https://x/t.pdf" }] },
+  }
+  expect(profileStrength(fd).percent).toBe(100)
+})
+
+test("a document has one status everywhere", () => {
+  expect(statusOf({ need: "required" }, []).id).toBe("needed")
+  expect(statusOf({ need: "once placed" }, []).label).toBe("Once placed")
+  expect(statusOf({ need: "optional" }, [{ url: "x" }]).id).toBe("onfile")
+})
