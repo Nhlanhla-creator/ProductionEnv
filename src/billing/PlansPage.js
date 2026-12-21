@@ -8,8 +8,8 @@ import { getFirestore, doc, getDoc, setDoc } from "firebase/firestore";
 import { INK, ROLE, STATUS, BRAND, TYPE, FONT, ui, KIT_CSS, RADIUS } from "../design/kit";
 import { readMine } from "../opportunities/engine";
 import {
-  PLANS, MODULES, SERVICES, COMPARE, TRIAL_MONTHS, annualOf, money, vatIn, longDate, readAccount, hasModule, recommend, ladderNote, quote,
-  startPlan, addModule, setDropping, setCancel, loadHistory, checkVoucher, redeemVoucher,
+  PLANS, MODULES, SERVICES, COMPARE, TRIAL_DAYS, trialDaysFor, annualOf, money, vatIn, longDate, readAccount, hasModule, recommend, ladderNote, quote,
+  startPlan, startTrial, addModule, setDropping, setCancel, loadHistory, checkVoucher, redeemVoucher,
 } from "./billingLogic";
 import { PAYMENTS_LIVE, PaymentsOffNote } from "./payments";
 
@@ -101,10 +101,11 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
     <section style={{ display: "grid", gap: 28 }}>
       <div style={{ display: "grid", gap: 8, maxWidth: 720 }}>
         <h1 style={{ ...TYPE.display, margin: 0, color: INK.ink }}>Pay for what moves your business.</h1>
-        <p style={{ margin: 0, fontSize: 17 }}>Four plans and three modules you can add. Every paid plan starts with {TRIAL_MONTHS} months free, then the price shown. Prices include VAT, and you see the full charge before you pay.</p>
+        <p style={{ margin: 0, fontSize: 17 }}>Four plans and three modules you can add. Try a paid plan free first: Verified for {TRIAL_DAYS.verified} days, Matchmaking for {TRIAL_DAYS.standard} days, Growth Suite for {TRIAL_DAYS.premium} days. No card needed, and nothing renews by itself. Prices include VAT.</p>
       </div>
       {!PAYMENTS_LIVE && <div style={{ maxWidth: 720 }}><PaymentsOffNote what="a paid plan" /></div>}
 
+      {acc.trialEnded && acc.idx === 0 && <div style={{ ...card, background: STATUS.warnSoft || INK.canvas, border: "none" }}><strong style={{ color: INK.ink }}>Your free trial ended on {longDate(acc.trialEnded)}.</strong> You are back on Start and everything you saved is still here. Choose a plan when you are ready.</div>}
       {sponsored && <div style={{ ...card, background: STATUS.goodSoft, border: "none" }}><strong style={{ color: INK.ink }}>{acc.plan.label}, paid for by {acc.sponsor.name || "your voucher"}{acc.sponsor.until ? ` until ${longDate(acc.sponsor.until)}` : ""}.</strong> Everything in your plan is included, so there is nothing to buy. Before it ends, we will show you your options. Nothing renews without you choosing it.</div>}
       {scheduled && <div style={{ ...card, background: STATUS.warnSoft, border: "none", color: "#5C3A00" }}>You move to {scheduled.label} on {longDate(acc.raw.scheduledAt)}. Until then you keep everything in {acc.plan.label}.</div>}
 
@@ -116,7 +117,7 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
             <p style={{ margin: 0 }}>{rec.reason}</p>
           </div>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <button type="button" style={{ ...big, background: BRAND.merino, borderColor: BRAND.merino, color: BRAND.birch }} onClick={() => choose({ kind: "plan", idx: 2 })}>{acc.idx === 0 ? `Try ${rec.plan.label} free for ${TRIAL_MONTHS} months` : `Switch to ${rec.plan.label}, ${money(rec.plan.m)} a month`}</button>
+            <button type="button" style={{ ...big, background: BRAND.merino, borderColor: BRAND.merino, color: BRAND.birch }} onClick={() => choose({ kind: "plan", idx: 2 })}>{acc.idx === 0 && !acc.trialUsed ? `Try ${rec.plan.label} free for ${trialDaysFor(rec.plan)} days` : `Switch to ${rec.plan.label}, ${money(rec.plan.m)} a month`}</button>
             {acc.idx > 0 && !acc.modules.includes("bids") && <button type="button" style={{ ...plain, background: "transparent", color: "#FFFFFF", borderColor: "#8C7B70" }} onClick={() => choose({ kind: "module", id: "bids" })}>Add BIG BIDS only, {money(250)}</button>}
           </div>
         </div>
@@ -131,7 +132,7 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
           const cur = i === acc.idx;
           const price = p.m === 0 ? "Free" : money(annual ? annualOf(p) : p.m);
           // The regular price is always shown; the trial is described beside it, never instead of it.
-          const per = p.m === 0 ? "No card needed" : `${annual ? `a year (${money(annualOf(p) / 12)} a month)` : "a month"}, VAT included${acc.idx === 0 ? `. Free for your first ${TRIAL_MONTHS} months, then this price` : ""}`;
+          const per = p.m === 0 ? "No card needed" : `${annual ? `a year (${money(annualOf(p) / 12)} a month)` : "a month"}, VAT included${acc.idx === 0 && !acc.trialUsed && trialDaysFor(p) ? `. Free for ${trialDaysFor(p)} days first, no card needed` : ""}`;
           const label = cur ? "Your plan" : i > acc.idx ? (acc.idx === 0 && p.m > 0 ? `Try ${p.label} free` : `Choose ${p.label}`) : `Move to ${p.label}`;
           return (
             <article key={p.key} style={{ ...card, border: cur ? `2px solid ${BRAND.oldCopper}` : card.border, display: "flex", flexDirection: "column", gap: 14 }}>
@@ -207,7 +208,7 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16, fontSize: 14 }}>
         {[["Is VAT included?", "Plan and module prices include 15% VAT. Improve Your BIG Score services are shown excluding VAT, with the VAT-inclusive price beside them."],
-          ["How does the free trial work?", `Your first ${TRIAL_MONTHS} months on any paid plan are free. We remind you 7 days before the first charge, and you can cancel before then and pay nothing.`],
+          ["How does the free trial work?", `Each company can try one paid plan free: Verified for ${TRIAL_DAYS.verified} days, Matchmaking for ${TRIAL_DAYS.standard} days or Growth Suite for ${TRIAL_DAYS.premium} days. No card is needed. When it ends you go back to Start and keep everything you saved, unless you choose to pay.`],
           ["What happens if I cancel or move down?", "Nothing renews. Everything stays on until the period you paid for ends. Your data is never deleted: anything your new plan doesn't cover becomes read-only, and you can export it."],
           ["Does my programme pay?", "If a programme or voucher pays for you, you will see it at the top of this page and have nothing to buy."]].map(([q, a]) => <div key={q} style={{ display: "grid", gap: 4, alignContent: "start" }}><strong style={{ color: INK.ink }}>{q}</strong><span>{a}</span></div>)}
       </div>
@@ -255,7 +256,10 @@ function Review({ acc, cart, cycle, setCycle, onBack, onDone }) {
     setBusy(true); setErr("");
     try {
       if (v?.ok) { await redeemVoucher(v); await onDone({ title: `${PLANS[v.idx].label} is on.`, line: `Paid for by your voucher${v.expiresAt ? ` until ${longDate(v.expiresAt)}` : ""}. Nothing is charged to you.`, items: ["Everything in your plan is unlocked", "You can see it in BIG account"] }); return; }
-      if (cart.kind === "plan") {
+      if (cart.kind === "plan" && q.trial && q.days) {
+        const t = await startTrial(acc, cart.idx);
+        await onDone({ title: `Your ${t.plan.label} free trial is on.`, line: `Free until ${longDate(t.end)}. No card, nothing charged. After that you go back to Start unless you choose to pay.`, items: t.plan.items });
+      } else if (cart.kind === "plan") {
         await startPlan(acc, cart.idx, cycle);
         const p = PLANS[cart.idx];
         await onDone({ title: `${p.label} is on.`, line: q.trial ? `Nothing charged today. Your first charge of ${money(q.amount)} is on ${longDate(q.firstCharge)}, and we will remind you a week before.` : `${money(q.today)} from today. Your receipt is in BIG account.`, items: p.items });
@@ -269,17 +273,18 @@ function Review({ acc, cart, cycle, setCycle, onBack, onDone }) {
   return (
     <section style={{ display: "grid", gap: 20, maxWidth: 640 }}>
       <button type="button" style={{ ...ui.quiet, justifySelf: "start" }} onClick={onBack}>Back to plans</button>
-      <h1 style={{ ...TYPE.h1, fontSize: 32, margin: 0, color: INK.ink }}>Review and pay</h1>
+      <h1 style={{ ...TYPE.h1, fontSize: 32, margin: 0, color: INK.ink }}>{q.days && !v?.ok ? "Start your free trial" : "Review and pay"}</h1>
       <CycleToggle cycle={cycle} setCycle={setCycle} />
       <div style={{ ...card, padding: 24, display: "grid", gap: 14 }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}><strong style={{ color: INK.ink }}>{q.title}</strong><span>{money(q.amount)} {cycle === "annually" ? "a year" : "a month"}</span></div>
         <p style={{ margin: 0, fontSize: 14 }}>{q.what}</p>
         <div style={{ borderTop: `1px solid ${INK.line}`, paddingTop: 14, display: "grid", gap: 8, fontSize: 14 }}>
           <Row k="Charged today" v={<strong style={{ color: INK.ink }}>{v?.ok ? "R0, paid by voucher" : money(q.today)}</strong>} />
-          {!v?.ok && <Row k={q.trial ? "First charge" : "Then renews"} v={`${longDate(q.trial ? q.firstCharge : q.renews)}, ${money(q.amount)}`} />}
-          {q.trial && !v?.ok && <Row k="Free trial" v={`Until ${longDate(q.firstCharge)}`} />}
+          {!v?.ok && !q.days && <Row k={q.trial ? "First charge" : "Then renews"} v={`${longDate(q.trial ? q.firstCharge : q.renews)}, ${money(q.amount)}`} />}
+          {q.trial && !v?.ok && <Row k="Free trial" v={`Until ${longDate(q.firstCharge)}${q.days ? `, ${q.days} days` : ""}`} />}
+          {q.days > 0 && !v?.ok && <Row k="After the trial" v="Back to Start, unless you choose to pay" />}
           <Row k="VAT" v={`R${vatIn(q.amount)} of the ${money(q.amount)} is VAT (15%)`} />
-          <Row k="Cancel" v={q.trial ? "Any time before the trial ends, and pay nothing" : "Any time; it stays on until the period ends"} />
+          <Row k={q.days ? "Card" : "Cancel"} v={q.days ? "Not needed" : q.trial ? "Any time before the trial ends, and pay nothing" : "Any time; it stays on until the period ends"} />
         </div>
         {cart.kind === "plan" && (
           <div style={{ display: "grid", gap: 6 }}>
@@ -289,8 +294,8 @@ function Review({ acc, cart, cycle, setCycle, onBack, onDone }) {
           </div>
         )}
         {err && <div role="alert" style={{ background: STATUS.badSoft, color: STATUS.bad, borderRadius: 8, padding: "10px 12px", fontSize: 14 }}>{err}</div>}
-        {PAYMENTS_LIVE || v?.ok
-          ? <button type="button" style={big} disabled={busy} onClick={pay}>{busy ? "Working..." : v?.ok ? "Use voucher" : q.trial ? "Start free trial" : `Pay ${money(q.today)}`}</button>
+        {PAYMENTS_LIVE || v?.ok || q.days > 0
+          ? <button type="button" style={big} disabled={busy} onClick={pay}>{busy ? "Working..." : v?.ok ? "Use voucher" : q.days ? `Start ${q.days}-day free trial` : q.trial ? "Start free trial" : `Pay ${money(q.today)}`}</button>
           : <PaymentsOffNote what={q.title} />}
         <p style={{ margin: 0, ...TYPE.small, color: INK.muted }}>Cancel any time from BIG account. It stays on until the end of the period you paid for.</p>
       </div>
@@ -332,6 +337,7 @@ function Account({ acc, uid, reload, onPlans }) {
           <span style={{ fontSize: 14 }}>
             {acc.sponsor ? `Paid for by ${acc.sponsor.name || "your voucher"}${acc.sponsor.until ? ` until ${longDate(acc.sponsor.until)}` : ""}.`
               : acc.idx === 0 ? "Free. No card on file."
+              : acc.trialEnd && acc.raw.noCard ? `Free trial until ${longDate(acc.trialEnd)}. Then you go back to Start unless you choose to pay. No card is on file.`
               : acc.trialEnd ? `Free trial until ${longDate(acc.trialEnd)}, then ${money(acc.cycle === "annually" ? annualOf(acc.plan) : acc.plan.m)} ${acc.cycle === "annually" ? "a year" : "a month"}.`
               : `${money(acc.cycle === "annually" ? annualOf(acc.plan) : acc.plan.m)} ${acc.cycle === "annually" ? "a year" : "a month"}${acc.renewal ? `, renews ${longDate(acc.renewal)}` : ""}.`}
             {acc.cancelling && " Cancelled: it will not renew."}
@@ -339,7 +345,7 @@ function Account({ acc, uid, reload, onPlans }) {
           </span>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 6 }}>
             <button type="button" style={plain} onClick={onPlans}>Change plan</button>
-            {acc.idx > 0 && !acc.sponsor && <button type="button" style={{ ...plain, color: acc.cancelling ? INK.ink : STATUS.bad }} disabled={busy} onClick={() => act(() => setCancel(!acc.cancelling))}>{acc.cancelling ? "Keep my plan" : acc.trialEnd ? "Cancel the trial" : "Cancel my plan"}</button>}
+            {acc.idx > 0 && !acc.sponsor && !acc.raw.noCard && <button type="button" style={{ ...plain, color: acc.cancelling ? INK.ink : STATUS.bad }} disabled={busy} onClick={() => act(() => setCancel(!acc.cancelling))}>{acc.cancelling ? "Keep my plan" : acc.trialEnd ? "Cancel the trial" : "Cancel my plan"}</button>}
           </div>
         </div>
         <div style={{ ...card, display: "grid", gap: 10, alignContent: "start" }}>
@@ -395,8 +401,8 @@ export function UnlockSheet({ moduleId, title, line, planIdx, back, onClose }) {
         {!acc && <span aria-busy="true">Checking your plan...</span>}
         {acc && acc.idx === 0 && (
           <div style={{ border: `2px solid ${BRAND.oldCopper}`, borderRadius: 12, padding: 16, display: "grid", gap: 10 }}>
-            <div><strong style={{ color: INK.ink }}>Try {p.label} free for {TRIAL_MONTHS} months</strong><br /><span style={{ fontSize: 14 }}>Then {money(p.m)} a month, VAT included. It includes {m.name}. Cancel before the trial ends and pay nothing.</span></div>
-            <a href={`/billing/subscriptions?plan=${p.key}&back=${b}`} style={big}>Start free trial</a>
+            <div><strong style={{ color: INK.ink }}>{acc.trialUsed ? `Get ${p.label}` : `Try ${p.label} free for ${trialDaysFor(p)} days`}</strong><br /><span style={{ fontSize: 14 }}>{acc.trialUsed ? `${money(p.m)} a month, VAT included. It includes ${m.name}.` : `No card needed. It includes ${m.name}. Afterwards you go back to Start unless you choose to pay.`}</span></div>
+            <a href={`/billing/subscriptions?plan=${p.key}&back=${b}`} style={big}>{acc.trialUsed ? "See plans" : "Start free trial"}</a>
           </div>
         )}
         {acc && acc.idx > 0 && (

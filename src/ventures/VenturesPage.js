@@ -27,6 +27,7 @@ import { VentureCover, accentOf } from "./covers";
 import { VisStyle, Scene, Ring } from "../opportunities/visuals";
 import SmartTable from "../components/smartTable/SmartTable";
 import LayoutToggle, { useLayout } from "../components/smartTable/LayoutToggle";
+import { effectivePlanName } from "../billing/billingLogic";
 
 // ---------- small parts ----------
 const TONE = { good: [STATUS.good, STATUS.goodSoft], warn: [STATUS.warn, STATUS.warnSoft], bad: [STATUS.bad, STATUS.badSoft], muted: [INK.muted, "#F1F1F1"], dark: ["#FFFFFF", BRAND.birch], info: [STATUS.info, STATUS.infoSoft] };
@@ -57,7 +58,7 @@ function useUser() {
   const [u, setU] = useState({ plan: "Free", name: "", uid: "" });
   useEffect(() => onAuthStateChanged(auth, async (user) => {
     if (!user) return;
-    try { const s = await getDoc(doc(db, "users", user.uid)); const d = s.exists() ? s.data() : {}; setU({ uid: user.uid, plan: d.currentSubscription?.plan || "Free", name: d.fullName || d.name || user.email || "" }); } catch { setU((x) => ({ ...x, uid: user.uid })); }
+    try { const s = await getDoc(doc(db, "users", user.uid)); const d = s.exists() ? s.data() : {}; setU({ uid: user.uid, plan: effectivePlanName(d.currentSubscription), name: d.fullName || d.name || user.email || "" }); } catch { setU((x) => ({ ...x, uid: user.uid })); }
   }), []);
   return u;
 }

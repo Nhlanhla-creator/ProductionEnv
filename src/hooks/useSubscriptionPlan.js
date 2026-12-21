@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { auth, db } from "../firebaseConfig"
 import { onAuthStateChanged } from "firebase/auth"
 import { doc, getDoc } from "firebase/firestore"
+import { subscriptionLapsed } from "../billing/billingLogic"
 
 export const resolveSubscriptionPlan = (userData = {}, expectedUserType = "investor") => {
   const planData = userData.currentSubscription || userData.currentPlan
@@ -18,6 +19,8 @@ export const resolveSubscriptionPlan = (userData = {}, expectedUserType = "inves
   if (subscriptionStatus && !["active", "success", "trial", "trialing"].includes(subscriptionStatus)) {
     return "basic"
   }
+  // A free trial or voucher that has run out is back on the free plan.
+  if (planObject && subscriptionLapsed(planObject)) return "basic"
 
   const planName = String(
     planObject?.plan ||
