@@ -36,6 +36,8 @@ import { getFunctions, httpsCallable } from "firebase/functions"
    beside this one, or adjust the path — it reads universalProfiles itself and
    imports "../../firebaseConfig", so it needs to sit at the same depth. */
 import BusinessDetailsModal from "./BusinessDetailsModal"
+import ShareChoices from "../sharing/ShareChoices"
+import { buildShared } from "../sharing/sharing"
 
 /* ════════════════════════════════════════════════════════════════════════════
    intern-table.jsx
@@ -1592,7 +1594,10 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
      Actions — unchanged behaviour
      ═══════════════════════════════════════════════════════════════════════ */
 
-  const handleConnectClick = async (intern) => {
+  // Applying first asks what this company may see (S3).
+  const [sharingWith, setSharingWith] = useState(null)
+  const handleConnectClick = (intern) => setSharingWith(intern)
+  const submitApplication = async (intern, choices) => {
     try {
       const user = auth.currentUser
       if (!user) {
@@ -1674,8 +1679,10 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       // Build application data
       const applicationData = {
         applicantId: internId,
-        applicantName: userFormData.personalOverview?.fullName || "Anonymous",
-        applicantEmail: user.email || userFormData.personalOverview?.email || "Not provided",
+        // Only what the intern chose to share with this company.
+        shared: buildShared(userData, choices, user.email),
+        applicantName: buildShared(userData, choices, user.email).fullName || "Intern",
+        applicantEmail: buildShared(userData, choices, user.email).email || "Not shared",
         institution: userFormData.academicOverview?.institution || userProfile.organizationName || "Not Provided",
         degree: userFormData.academicOverview?.degree || userFormData.studyLevel || "Not Provided",
         field: userFormData.academicOverview?.fieldOfStudy || userFormData.sector || "Not Provided",
@@ -1861,6 +1868,8 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       } catch (error) {
         console.error("Error fetching intern profile:", error)
       }
+      // The company sees the name the intern chose to share.
+      internName = applicationData.applicantName
 
       // ==========================================
       // SEND IN-APP MESSAGES
@@ -1871,7 +1880,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
         await addDoc(collection(db, "messages"), {
           to: sponsorId,
           toName: intern.smseName || "Sponsor",
-          from: "system",
+          from: user.uid,
           fromName: "BIG Marketplace",
           subject: `📋 New Application: ${intern.internshipRole}`,
           content:
@@ -1892,7 +1901,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
           read: false,
           type: "inbox",
           applicationId: applicationDocId,
-          linkTo: "/sponsor/applications",
+          linkTo: "/requests/interns",
         })
         console.log("✅ In-app message sent to sponsor")
       } catch (error) {
@@ -1904,7 +1913,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
         await addDoc(collection(db, "messages"), {
           to: user.uid,
           toName: internName,
-          from: "system",
+          from: user.uid,
           fromName: "BIG Marketplace",
           subject: `✅ Application Submitted: ${intern.internshipRole}`,
           content:
@@ -1925,7 +1934,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
           read: false,
           type: "inbox",
           applicationId: applicationDocId,
-          linkTo: "/intern/applications",
+          linkTo: "/intern-matches",
         })
         console.log("✅ In-app confirmation sent to intern")
       } catch (error) {
@@ -1979,7 +1988,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
             sponsorEmail: sponsorEmail,
             sponsorName: intern.smseName || "Sponsor",
             applicantName: applicationData.applicantName,
-            applicantEmail: user.email,
+            applicantEmail: applicationData.shared.email || "",
             role: intern.internshipRole,
             matchScore: applicationData.matchAnalysis.overallScore,
             applicationId: applicationDocId,
@@ -2758,6 +2767,13 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
      ═══════════════════════════════════════════════════════════════════════ */
   return (
     <div style={{ width: "100%", maxWidth: "100vw", overflowX: "hidden" }}>
+      {sharingWith && (
+        <ShareChoices
+          company={sharingWith.smseName}
+          onCancel={() => setSharingWith(null)}
+          onConfirm={(choices) => { const i = sharingWith; setSharingWith(null); submitApplication(i, choices) }}
+        />
+      )}
       {/* Inline banner */}
       {notification && (
         <div

@@ -1188,6 +1188,30 @@ match /invitations/{id} {
       && request.resource.data.termsheetResponse.status in ['accepted', 'accepted_with_conditions', 'declined']);
    allow delete: if admin() || mailboxOwner(resource.data);
   }
+  // Messages between people may also carry a link inside BIG and a few context fields (QA, 21 Dec 2026).
+  // Additive: the block above still governs everything else.
+  match /messages/{id} {
+   allow create: if signedIn()
+    && request.resource.data.from == request.auth.uid
+    && request.resource.data.to is string && request.resource.data.to != ''
+    && exists(/databases/$(database)/documents/users/$(request.resource.data.to))
+    && request.resource.data.content is string
+    && request.resource.data.content.size() <= 20000
+    && request.resource.data.subject is string && request.resource.data.subject.size() <= 300
+    && request.resource.data.read is bool
+    && request.resource.data.type in ['inbox', 'sent']
+    && (request.resource.data.type == 'sent' || request.resource.data.read == false)
+    && request.resource.data.get('deleted', false) == false
+    && request.resource.data.get('linkTo', '/') is string
+    && request.resource.data.get('linkTo', '/').matches('^/[A-Za-z0-9/_?=&#.%-]*$')
+    && request.resource.data.get('linkTo', '/').size() <= 300
+    && request.resource.data.keys().hasOnly([
+     'from', 'to', 'fromName', 'toName', 'fromEmail', 'toEmail', 'sender',
+     'subject', 'content', 'date', 'read', 'type', 'applicationId', 'attachments',
+     'availableDates', 'meetingId', 'timeZone', 'termsheetResponse', 'deleted', 'deletedAt', 'attachmentNames',
+     'linkTo', 'relatedStage', 'originEventId', 'originCollection'
+    ]);
+  }
   function calendarParticipant(d) {
    return signedIn() && (
     d.get('to', '') == request.auth.uid ||
@@ -2026,6 +2050,31 @@ match /bigEvaluations/{uid} {
    return d.keys().hasOnly(['people', 'updatedAt', 'updatedBy'])
     && d.get('people', null) is map && d.get('people', {}).size() <= 500
     && d.get('updatedBy', '') == request.auth.uid && d.get('updatedAt', null) == request.time;
+  }
+  // Interns (S3, QA 21 Dec 2026). Additive: the blocks above still apply.
+  // An intern saves their own profile. Companies never read it: they read the summary below.
+  match /internProfiles/{uid} {
+   allow create, update: if self(uid);
+  }
+  // The short summary companies use for matching: no contact details, ID or documents.
+  match /internSummaries/{uid} {
+   allow read: if signedIn();
+   allow write: if (self(uid) || admin()) && request.resource.data.internId == uid
+    && request.resource.data.keys().hasOnly(['internId', 'listed', 'showFullName', 'displayName', 'provinces',
+     'cities', 'institution', 'degree', 'fieldOfStudy', 'yearOfStudy', 'graduationYear', 'locationFlexibility',
+     'technicalSkills', 'industryInterests', 'languagesSpoken', 'availabilityStart', 'availableHours',
+     'internTypePreference', 'sponsorName', 'fundingStatus', 'bigInternScore', 'documents', 'updatedAt'])
+    && request.resource.data.listed is bool && request.resource.data.showFullName is bool;
+   allow delete: if self(uid) || admin();
+  }
+  // An intern applies, or a company invites an intern; afterwards both sides update their shared application.
+  match /internshipApplications/{id} {
+   allow create: if signedIn() && (
+     (request.resource.data.get('applicantId', '') == request.auth.uid
+      && id == request.resource.data.get('sponsorId', '') + '_' + request.auth.uid)
+     || ownerWrite(request.resource.data.get('sponsorId', '')));
+   allow update: if signedIn() && unchanged(['applicantId', 'sponsorId'])
+    && (self(resource.data.get('applicantId', '')) || ownerWrite(resource.data.get('sponsorId', '')));
   }
   // A person's own settings: table views, cards or table, saved tenders and events.
   match /users/{uid}/appState/{id} {

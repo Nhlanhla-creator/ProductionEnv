@@ -114,7 +114,7 @@ const MeetingDetails = ({ meeting, onAction, onClose }) => {
         content: messageContent,
         date: new Date().toISOString(),
         read: false,
-        type: "meeting-update",
+        type: "inbox",
         meetingId: meeting.id
       };
 
@@ -157,7 +157,7 @@ const MeetingDetails = ({ meeting, onAction, onClose }) => {
         content: messageContent,
         date: new Date().toISOString(),
         read: false,
-        type: "meeting-update",
+        type: "inbox",
         meetingId: meeting.id
       };
 

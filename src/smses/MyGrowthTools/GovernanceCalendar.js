@@ -1207,7 +1207,7 @@ BIG Marketplace Team`;
       }
 
       await addDoc(collection(db, "messages"), {
-        to: currentUser.uid, from: "system",
+        to: currentUser.uid, from: currentUser.uid,
         subject: `Meeting ${isDoubleBooked ? "Double-Booked" : "Confirmed"}: ${newMeeting.title}`,
         content, date: new Date().toISOString(), read: false, type: "inbox",
         meetingId: newMeeting.id, linkTo: "/governance-calendar",
@@ -1348,9 +1348,10 @@ BIG Marketplace Team`;
 
       for (const r of recipients) {
         try {
-          await addDoc(collection(db, "messages"), {
-            to: r.isOrganizer ? currentUser.uid : r.email, toName: r.name,
-            from: "system", fromName: "BIG Marketplace",
+          // In-app copy for the organiser only: participants are known by email, not account, and get the email below.
+          if (r.isOrganizer) await addDoc(collection(db, "messages"), {
+            to: currentUser.uid, toName: r.name,
+            from: currentUser.uid, fromName: "BIG Marketplace",
             subject: `Meeting Updated: ${updated.title}`,
             content: `Dear ${r.name},\n\nThe meeting "${updated.title}" has been updated.\n\nChanges:\n${summary}\n\nBest regards,\nBIG Marketplace Team`,
             date: new Date().toISOString(), read: false, type: "inbox",
@@ -1396,7 +1397,7 @@ BIG Marketplace Team`;
         } catch (e) { console.error("Cancellation email failed:", e); }
 
         await addDoc(collection(db, "messages"), {
-          to: currentUser.uid, from: "system", subject: `Meeting Cancelled: ${meeting.title}`,
+          to: currentUser.uid, from: currentUser.uid, subject: `Meeting Cancelled: ${meeting.title}`,
           content: `Dear ${currentUser.displayName || "User"},\n\nThe meeting "${meeting.title}" has been cancelled.\n\nOriginally scheduled: ${formattedDate} at ${first?.time || "TBD"}\nCategory: ${meeting.category || meeting.department}\n\nBest regards,\nBIG Marketplace Team`,
           date: new Date().toISOString(), read: false, type: "inbox",
           meetingId: meeting.id, linkTo: "/governance-calendar",

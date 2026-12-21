@@ -30,6 +30,8 @@ import {
   addDoc,
   collection,
   serverTimestamp,
+  query,
+  where,
 } from "firebase/firestore"
 
 import { onAuthStateChanged } from "firebase/auth"
@@ -405,9 +407,8 @@ export default function InternApplication({
       let internsCount = 0
 
       try {
-        const snapshot = await getDocs(
-          collection(db, "internProfiles")
-        )
+        // Interns who let companies find them (their summaries; full profiles are private).
+        const snapshot = await getDocs(query(collection(db, "internSummaries"), where("listed", "==", true)))
 
         internsCount = snapshot.size
       } catch (err) {

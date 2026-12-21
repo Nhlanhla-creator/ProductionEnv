@@ -489,7 +489,9 @@ const getAvailableRoleOptions = () =>
                         key={msg.id} 
                         className={`${styles.messageItem} ${styles.unread}`}
                         onClick={() => {
-                          navigate(messagesRoute)
+                          // Open this message, not just the inbox.
+                          const fromBig = !msg.from || msg.from === user?.uid || msg.type === "billing" || msg.from === "system" || /^big ?marketplace\b/i.test(msg.from)
+                          navigate(`${messagesRoute}?with=${encodeURIComponent(fromBig ? `big:${msg.id}` : msg.from)}`)
                           setShowMessages(false)
                         }}
                       >

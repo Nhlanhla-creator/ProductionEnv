@@ -149,3 +149,22 @@
     padding: 16px;
   }
 }
+/* QA 21 Dec 2026: the investor calendar's tile styles are global and were painting these tiles brown.
+   Scoped here so the SME tiles stay on the design kit: white tiles, one status colour per dot. */
+.event-data-container .pipeline-card,
+.event-data-container .pipeline-card.scheduled-card,
+.event-data-container .pipeline-card.completed-card,
+.event-data-container .pipeline-card.cancelled-card,
+.event-data-container .pipeline-card.rescheduled-card {
+  background: #ffffff;
+  color: #1C1C1C;
+  border: 1px solid #E4E4E4;
+}
+.event-data-container .pipeline-card::before,
+.event-data-container .pipeline-card::after { display: none; }
+.event-data-container .pipeline-title { color: #1C1C1C; }
+.event-data-container .pipeline-description { color: #6B6B6B; }
+.event-data-container .scheduled-card .pipeline-dot { background: #2F7A8C; }
+.event-data-container .completed-card .pipeline-dot { background: #2E7D5B; }
+.event-data-container .cancelled-card .pipeline-dot { background: #C2352B; }
+.event-data-container .rescheduled-card .pipeline-dot { background: #B86E00; }

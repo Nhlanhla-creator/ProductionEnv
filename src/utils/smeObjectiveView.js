@@ -60,7 +60,6 @@ const DOCUMENT_CATEGORIES = {
     "Bank Details Confirmation Letter",
     "COIDA Letter of Good Standing",
     "Proof of Address",
-    "Company Profile / Brochure",
   ],
   Legitimacy: [
     "Client References & Support Letters",

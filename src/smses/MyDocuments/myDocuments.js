@@ -20,7 +20,6 @@ import {
  getSyncConfig
 } from "../../utils/documentSyncService";
 import { getFunctions, httpsCallable } from "firebase/functions";
-import { useVerificationNudges } from "../../hooks/useVerificationNudges";
 import { useSmeObjectiveView } from "../../hooks/useSmeObjectiveView";
 import { useSmeAccess } from "../SMEAccess";
 import UnifiedDocuments from "./unifiedDocuments";
@@ -241,7 +240,6 @@ const MyDocuments = () => {
   const [, setEditNameValue] = useState("");
   // State for guidelines expand/collapse
 const [highlightedDoc, setHighlightedDoc] = useState(null);
-  const { notifyDocumentExpiryWarning } = useVerificationNudges(auth.currentUser);
   const {
     primaryObjective,
     showEverything,
@@ -307,25 +305,8 @@ const [highlightedDoc, setHighlightedDoc] = useState(null);
     return expiring;
   };
 
-  useEffect(() => {
-    if (!profileData || isInvestorView) return;
-    const expiringDocs = getExpiringDocuments();
-    if (expiringDocs.length === 0) return;
-
-    expiringDocs.forEach((item) => {
-      const sessionKey = `doc_expiry_notified_${item.docId}_${item.expiryType}`;
-      if (!sessionStorage.getItem(sessionKey)) {
-        sessionStorage.setItem(sessionKey, "true");
-        notifyDocumentExpiryWarning({
-          companyName: profileData.registeredName || profileData.formData?.entityOverview?.registeredName || "there",
-          documentName: item.docLabel,
-          expiryType: item.expiryType,
-          expiryDate: item.expiryDate,
-          updateUrl: window.location.href,
-        }).catch((err) => console.error("Document expiry warning notification error:", err));
-      }
-    });
-  }, [profileData, isInvestorView]);
+  // Expiry reminders (email and inbox) are sent by the server, not from this page: the browser can't send email,
+  // and the rules rightly refuse a message that claims to come from the Compliance Desk. The banner below still shows.
 
  // Use the synchronization hook
  useDocumentSync(setSubmittedDocuments, setProfileData, null);
@@ -1075,8 +1056,6 @@ console.info("Download URL retrieved successfully");
        }
        body {
          touch-action: manipulation;
-         min-width: 100vw;
-         overflow-x: hidden;
        }
 
        @media (max-width: 1024px) {

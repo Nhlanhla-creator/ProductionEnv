@@ -92,7 +92,7 @@ export async function createCalendarEvent({ newEvent, config, sender, recipients
           meetingTitle: origin.title, meetingDate: newEvent.date,
           meetingTime: newEvent.time, location: origin.location,
           description: origin.description,
-          linkTo: `${window.location.origin}${inviteeConfig.route}`,
+          linkTo: inviteeConfig.route,
         });
       } catch (error) { console.warn("Event saved, but invitation email could not be sent:", error); }
     }

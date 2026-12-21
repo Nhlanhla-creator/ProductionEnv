@@ -1181,7 +1181,7 @@ export function SupplierTable({
           addDoc(collection(db, "messages"), {
             to: user.uid,
             toName: smeName,
-            from: "system",
+            from: user.uid,
             fromName: "BIG Marketplace",
             subject: `Quote requested from ${supplier.name}`,
             content:

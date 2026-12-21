@@ -3,12 +3,13 @@
  * done inside the conversation. SMEs use it now; the other roles still use components/Messages until their round.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { useLocation, useNavigate } from "react-router-dom"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 import { ArrowLeft, CalendarDays, Check, FileText, Paperclip, PenLine, RotateCcw, Search, Send, Trash2, X } from "lucide-react"
 import { ACCENTS, BRAND, FONT, INK, KIT_CSS, RADIUS, STATUS, TYPE, ui } from "../design/kit"
 import { linkSetting, PERSON, saveSetting } from "../services/settingsSync"
 import { buildConversations, canMarkRead, filesOf, isAgreement, openSlots, search, subjectFor, timeOf, when } from "./model"
 import * as api from "./service"
+import { linkFor, linkLabel } from "./links"
 
 const TAP = { minHeight: 44 }
 const PRIMARY = { ...ui.primary, ...TAP }
@@ -57,6 +58,7 @@ function Bubble({ m, showSubject }) {
         {showSubject && <div style={{ fontWeight: 600, marginBottom: 4 }}>{m.subject}</div>}
         <div style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}><Text>{m.content}</Text></div>
         {files.length > 0 && <div style={{ marginTop: 8, background: "#fff", borderRadius: RADIUS.control, padding: "4px 10px" }}>{files.map((f, i) => <File key={i} file={f} />)}</div>}
+        {!m.mine && linkFor(m) && <Link to={linkFor(m)} style={{ ...ui.button, display: "inline-flex", alignItems: "center", minHeight: 44, marginTop: 10, textDecoration: "none" }}>{linkLabel(linkFor(m))}</Link>}
       </div>
       <div style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted, alignSelf: m.mine ? "flex-end" : "flex-start" }}>
         {when(timeOf(m))}{when(timeOf(m)).includes(":") ? "" : `, ${new Date(timeOf(m)).toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" })}`}
@@ -213,7 +215,7 @@ export default function MessagesPage() {
   const [people, setPeople] = useState({})
   const [names, setNames] = useState({})
   const [me, setMe] = useState("")
-  const [tab, setTab] = useState("")
+  const [tab, setTab] = useState(() => ((new URLSearchParams(params).get("with") || "").startsWith("big:") ? "big" : ""))
   const [id, setId] = useState(() => new URLSearchParams(params).get("with") || "")
   const [reading, setReading] = useState(!!id)
   const [text, setText] = useState("")

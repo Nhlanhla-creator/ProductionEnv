@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { createPortal } from "react-dom"
 import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore"
+import { summaryAsProfile } from "../../Interns/sharing/sharing"
 import { onAuthStateChanged } from "firebase/auth"
 import { auth, db } from "../../firebaseConfig"
 import {
@@ -350,7 +351,8 @@ export function InternDealflowPage({ interns: internsProp, onStageSelect, classN
           }),
         )
 
-        const profilesSnapshot = await getDocs(collection(db, "internProfiles"))
+        // Summaries only: intern profiles are private (S3).
+        const profilesSnapshot = await getDocs(query(collection(db, "internSummaries"), where("listed", "==", true)))
 
         const profileInterns = await Promise.all(
           profilesSnapshot.docs.map(async (docSnap) => {
@@ -358,7 +360,7 @@ export function InternDealflowPage({ interns: internsProp, onStageSelect, classN
               const internId = docSnap.id
               if (appliedInternIds.has(internId) || internId === smeUserId) return null
 
-              const data = docSnap.data()
+              const data = summaryAsProfile(docSnap.data())
               if (!data) return null
 
               const fd = data.formData || {}
