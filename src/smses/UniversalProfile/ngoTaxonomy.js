@@ -221,3 +221,16 @@ export function governingBodyFor(type, legalStructure = "") {
   return suggested ? { ...GOVERNING_BODY_TYPES.find((t) => t.value === suggested), suggested: true }
     : { value: "", label: "", title: "Governing body", member: "Member", suggested: true };
 }
+
+/* Pure check on saved profile data (no URL or session flags), for screens outside the profile
+   such as the header (NGO mode, 22 Dec 2026). Same rule as the profile's own section check. */
+export const NGO_LEGAL_STRUCTURE_VALUES = ["NPC", "Trust", "Voluntary association", "Foreign non-profit entity"]
+export function isNgoProfileData(profile) {
+  const eo = profile?.formData?.entityOverview || profile?.entityOverview || {}
+  const type = String(eo.entityType || "")
+  return type === "NGO" || /^ngo\b|non-?profit/i.test(type) || NGO_LEGAL_STRUCTURE_VALUES.includes(eo.legalStructure)
+}
+export function organisationName(profile) {
+  const eo = profile?.formData?.entityOverview || profile?.entityOverview || {}
+  return String(eo.tradingName || eo.registeredName || "").trim()
+}
