@@ -109,3 +109,58 @@ export function statusOf(d, files) {
   return { id: "later", label: d.need === "once placed" ? "Once placed" : "When you apply", bg: ROLE.tagBg, fg: INK.muted }
 }
 
+
+/**
+ * Can this intern apply? (Product owner, 21 Dec 2026.) Interns see every internship SMEs/NGOs publish, with
+ * their match. They can apply when the match and their BIG Intern Score are high enough and the stipend fits
+ * their track: an independent placement comes with a stipend; an academic (WIL) placement may be unpaid.
+ * Change the thresholds here; the table and its explanations follow.
+ */
+export const APPLY_RULES = { minMatch: 50, minScore: 50 }
+export const offersStipend = (stipend) => !/pro-?bono|^no$|none|unpaid/i.test(String(stipend || "").trim())
+export function canApply({ match = 0, score = 0, track = "", stipend = "" }, rules = APPLY_RULES) {
+  const reasons = []
+  if ((Number(match) || 0) < rules.minMatch)
+    reasons.push({ id: "match", text: `Your match is ${Math.round(Number(match) || 0)}%. You can apply from ${rules.minMatch}%.`, fix: { label: "Add skills and update your profile", to: "/intern-profile?step=skills" } })
+  if ((Number(score) || 0) < rules.minScore)
+    reasons.push({ id: "score", text: `Your BIG Intern Score is ${Math.round(Number(score) || 0)}%. You can apply from ${rules.minScore}%.`, fix: { label: "See how to raise your score", to: "/intern-dashboard" } })
+  if (track === "independent" && !offersStipend(stipend))
+    reasons.push({ id: "stipend", text: "This internship has no stipend. Independent placements come with one; unpaid placements are for academic (WIL) placements.", fix: { label: "Check your track", to: "/intern-profile?step=studies" } })
+  return { ok: reasons.length === 0, reasons }
+}
+
+const days = (a, b) => {
+  const x = new Date(a), y = new Date(b)
+  return Number.isNaN(x.getTime()) || Number.isNaN(y.getTime()) ? null : Math.max(0, Math.round((y - x) / 86400000))
+}
+const countBy = (items) => {
+  const m = new Map()
+  items.filter(Boolean).forEach((x) => m.set(x, (m.get(x) || 0) + 1))
+  return [...m.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value)
+}
+
+/** My Insights: a summary of the intern's applications and the open internships (tested). */
+export function summariseInsights({ apps = [], listings = [], myProvinces = [] }) {
+  const stages = STAGES.map((s) => ({ label: s.label, value: apps.filter((a) => stageOf(applicationStatus(a)) === s.id).length }))
+  const decided = apps.filter((a) => ["offer", "placed", "completed", "declined"].includes(stageOf(applicationStatus(a))))
+  const offers = decided.filter((a) => stageOf(applicationStatus(a)) !== "declined").length
+  const replies = apps.filter((a) => stageOf(applicationStatus(a)) !== "applied" && stageOf(applicationStatus(a)) !== "matched")
+    .map((a) => days(a.appliedDate || a.createdAt, a.updatedAt || a.stageUpdatedAt)).filter((d) => d !== null)
+  const req = (l) => l.internshipRequest || {}
+  const job = (l) => l.jobOverview || {}
+  const paid = listings.filter((l) => req(l).stipendOffered === "Yes" || (req(l).stipendAmount && offersStipend(req(l).stipendAmount))).length
+  const provinces = countBy(listings.flatMap((l) => job(l).provinces || (job(l).province ? [job(l).province] : [])))
+  const roles = countBy(listings.flatMap((l) => (req(l).internRoles?.length ? req(l).internRoles : [job(l).internshipTitle])).map((x) => String(x || "").trim()).filter(Boolean))
+  return {
+    total: apps.length,
+    stages,
+    offerRate: decided.length ? Math.round((offers / decided.length) * 100) : null,
+    replyDays: replies.length ? Math.round(replies.reduce((s, d) => s + d, 0) / replies.length) : null,
+    open: listings.length,
+    paidShare: listings.length ? Math.round((paid / listings.length) * 100) : null,
+    nearMe: myProvinces.length ? listings.filter((l) => (job(l).provinces || [job(l).province]).some((p) => myProvinces.includes(p))).length : null,
+    provinces: provinces.slice(0, 5),
+    roles: roles.slice(0, 5),
+  }
+}
+

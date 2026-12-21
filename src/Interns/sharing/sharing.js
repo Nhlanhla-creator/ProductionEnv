@@ -72,6 +72,8 @@ export function buildSummary(uid, profile, prefs = DEFAULT_PREFS) {
     sponsorName: text(pa.sponsorName),
     fundingStatus: text(pa.fundingStatus),
     bigInternScore: Number(profile?.bigInternScore) || 0,
+    placementTrack: text(fd.placementPreferences?.track || "", 20),
+    placementFormats: list(fd.placementPreferences?.formats),
     documents: Object.fromEntries(SHARE_OPTIONS.filter((o) => o.doc).map((o) => [o.key, !!urlOf(docs[o.doc])])),
     updatedAt: new Date().toISOString(),
   }

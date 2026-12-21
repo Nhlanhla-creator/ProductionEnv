@@ -398,7 +398,7 @@ import ProgramSponsorSubscription from "./program_sponsor/BillingPayments/progra
 // Insights Components
 import BigInsights from "./smses/BigInsights/BigInsights"
 import { AdvisorInsights } from "./advisors/AdvisorInsights/AdvisorInsights"
-import { Insights as InternInsights } from "./Interns/InternInsights/internInsights"
+import InternInsights from "./Interns/InternInsights/MyInsights"
 import { AcceleratorInsights as CatalystInsights } from "./catalyst/CatalystInsights/catalystInsights"
 import { InvestorInsights } from "./Investor/InvestorInsights/investorInsights"
 import MyCohorts from "./Investor/MyCohorts/MyCohorts"

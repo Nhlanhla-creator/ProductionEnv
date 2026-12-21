@@ -35,3 +35,37 @@ test("a document has one status everywhere", () => {
   expect(statusOf({ need: "once placed" }, []).label).toBe("Once placed")
   expect(statusOf({ need: "optional" }, [{ url: "x" }]).id).toBe("onfile")
 })
+
+test("an intern can apply when match, score and stipend arrangement all fit", () => {
+  const { canApply } = require("../internModel")
+  expect(canApply({ match: 72, score: 79, track: "independent", stipend: "R5000" }).ok).toBe(true)
+  expect(canApply({ match: 40, score: 79, track: "academic", stipend: "R5000" }).reasons.map((r) => r.id)).toEqual(["match"])
+  expect(canApply({ match: 80, score: 30, track: "academic", stipend: "Pro-Bono" }).reasons.map((r) => r.id)).toEqual(["score"])
+  expect(canApply({ match: 80, score: 80, track: "independent", stipend: "Pro-Bono" }).reasons.map((r) => r.id)).toEqual(["stipend"])
+  expect(canApply({ match: 80, score: 80, track: "academic", stipend: "Pro-Bono" }).ok).toBe(true)
+  expect(canApply({ match: 80, score: 80, track: "", stipend: "not specified" }).ok).toBe(true)
+})
+
+test("My Insights sums up applications and open internships", () => {
+  const { summariseInsights } = require("../internModel")
+  const s = summariseInsights({
+    apps: [
+      { status: "Applied", appliedDate: "2026-12-01" },
+      { status: "Contacted/Interview", appliedDate: "2026-12-01", updatedAt: "2026-12-05" },
+      { status: "Confirmed", appliedDate: "2026-12-01", updatedAt: "2026-12-11" },
+      { status: "Declined", appliedDate: "2026-12-01", updatedAt: "2026-12-03" },
+    ],
+    listings: [
+      { jobOverview: { provinces: ["Gauteng"] }, internshipRequest: { stipendOffered: "Yes", internRoles: ["Marketing"] } },
+      { jobOverview: { provinces: ["Western Cape"] }, internshipRequest: { stipendOffered: "No", internRoles: ["Marketing", "Finance"] } },
+    ],
+    myProvinces: ["Gauteng"],
+  })
+  expect(s.total).toBe(4)
+  expect(s.offerRate).toBe(50)
+  expect(s.replyDays).toBe(5)
+  expect(s.open).toBe(2)
+  expect(s.paidShare).toBe(50)
+  expect(s.nearMe).toBe(1)
+  expect(s.roles[0]).toEqual({ label: "Marketing", value: 2 })
+})
