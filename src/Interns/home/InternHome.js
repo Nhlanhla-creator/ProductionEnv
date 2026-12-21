@@ -13,6 +13,7 @@ import { buildSummary, DEFAULT_PREFS } from "../sharing/sharing"
 import { applicationStatus, greeting, profileStrength, STAGES, stageLabel, stageOf } from "../internModel"
 import { INTERN_SAMPLE_CRITICAL, INTERN_SAMPLE_EXTERNAL, INTERN_SAMPLE_OTHER } from "../internSamples"
 import { useSharedCalendar } from "../../calendar/calendarStore"
+import { trackLabel } from "../UniversalProfileIntern/PlacementPreferences"
 
 const STAGE_COLOURS = [ACCENTS.slate, ACCENTS.petrol, ACCENTS.violet, ACCENTS.copper, ACCENTS.teal, STATUS.good, ACCENTS.olive]
 const card = { ...ui.card, padding: 20, minWidth: 0 }
@@ -129,7 +130,7 @@ export default function InternHome() {
   const strength = profileStrength(fd)
   const firstName = (fd.personalOverview?.fullName || "").split(/\s+/)[0]
   const photo = (() => { const x = fd.requiredDocuments?.profilePhoto; const f = Array.isArray(x) ? x[0] : x; return typeof f === "string" ? f : f?.url || null })()
-  const track = fd.academicOverview?.placementTrack === "academic" ? "Academic placement (WIL)" : fd.academicOverview?.placementTrack === "independent" ? "Independent placement" : ""
+  const track = trackLabel(fd.placementPreferences?.track)
 
   const counts = STAGES.map((s) => ({ ...s, n: apps.filter((a) => stageOf(applicationStatus(a)) === s.id).length }))
   const active = apps.filter((a) => !["declined", "completed"].includes(stageOf(applicationStatus(a))))
