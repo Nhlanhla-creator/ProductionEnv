@@ -236,7 +236,7 @@ export function useProcurementInteractions() {
           date: new Date().toISOString(),
           read: false,
           type: "inbox",
-          linkTo: "/supplier/interactions",
+          linkTo: "/opportunities/customers",
         })
       }
     } catch (err) {

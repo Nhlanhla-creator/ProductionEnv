@@ -26,6 +26,7 @@ import {
   getDocs,
   doc,
   setDoc,
+  updateDoc,
   addDoc,
   getDoc,
   serverTimestamp,
@@ -1146,11 +1147,14 @@ export function SupplierTable({
         firstRespondedAt: null,
       }
 
+      // Viewing a supplier already created the SME's record. The rules then allow only a status change on it
+      // (QA 21 Dec 2026: every quote to a viewed supplier failed). The supplier's copy carries the full request.
+      const smeRef = doc(db, SME_SUPPLIER_COLLECTION, smeSupplierId(effectiveUserId, supplier.id))
+      const smeExisting = await getDoc(smeRef).catch(() => null)
       await Promise.all([
-        setDoc(doc(db, SME_SUPPLIER_COLLECTION, smeSupplierId(effectiveUserId, supplier.id)), {
-          ...shared,
-          viewType: "sme",
-        }, { merge: true }),
+        smeExisting?.exists()
+          ? updateDoc(smeRef, { status: "Quote Requested", updatedAt: serverTimestamp(), matchPercentage: shared.matchPercentage, viewType: "sme" })
+          : setDoc(smeRef, { ...shared, viewType: "sme" }, { merge: true }),
         setDoc(doc(db, SUPPLIER_SME_COLLECTION, supplierSmeId(supplier.id, effectiveUserId)), {
           ...shared,
           viewType: "supplier",
@@ -1176,7 +1180,7 @@ export function SupplierTable({
             read: false,
             type: "inbox",
             applicationId,
-            linkTo: `/supplier/quotes/${applicationId}`,
+            linkTo: "/opportunities/customers",
           }),
           addDoc(collection(db, "messages"), {
             to: user.uid,
@@ -1192,7 +1196,7 @@ export function SupplierTable({
             read: false,
             type: "inbox",
             applicationId,
-            linkTo: `/sme/quotes/${applicationId}`,
+            linkTo: "/requests/products-services?tab=suppliers",
           }),
         ])
       } catch (messageError) {

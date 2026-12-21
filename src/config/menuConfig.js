@@ -719,12 +719,6 @@ export const smeMenuItems = [
         hasSubmenu: true,
         subItems: [
           {
-            id: "raps-calendar",
-            label: "Governance Calendar",
-            icon: <Calendar size={16} />,
-            route: "/governance-calendar",
-          },
-          {
             id: "raps-actions",
             label: "Integrated Actions",
             icon: <ListChecks size={16} />,

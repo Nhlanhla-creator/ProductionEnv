@@ -13,6 +13,7 @@ let mockOpts;
 jest.mock("react-router-dom", () => ({ __esModule: true, useLocation: () => mockAt, useNavigate: () => () => {}, Link: ({ children }) => children }), { virtual: true });
 jest.mock("../../../firebaseConfig", () => ({ auth: { currentUser: { uid: "owner" }, onAuthStateChanged: (f) => { f({ uid: "owner" }); return () => {}; } }, db: {}, functions: {}, storage: {} }));
 jest.mock("../../services/mosStore", () => ({ getMosSwitch: async () => ({ enabled: true, pilot: "Test company" }), stateRef: () => "ref" }));
+jest.mock("../../../calendar/SharedCalendar", () => ({ __esModule: true, default: () => null }));
 jest.mock("../../../services/cloudState", () => ({
   ...jest.requireActual("../../../services/cloudState"),
   openCloudState: (o) => { mockOpts = o; o.onStatus({ state: "ready", at: new Date() }); return { ready: Promise.resolve(true), save: (k, v) => mockSaves.push([k, v]), flush: () => {}, busy: () => false, close: () => Promise.resolve() }; },

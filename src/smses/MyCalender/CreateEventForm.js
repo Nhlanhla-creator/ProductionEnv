@@ -481,15 +481,13 @@ const CreateEventForm = ({
         let senderEmail = user.email || "";
 
         try {
-          const profileSnap = await getDoc(
-            doc(
-              db,
-              "MyuniversalProfiles",
-              user.uid
-            )
-          );
+          // SME profiles live in universalProfiles; other roles in MyuniversalProfiles.
+          let profileSnap = await getDoc(doc(db, "universalProfiles", user.uid)).catch(() => null);
+          if (!profileSnap?.exists()) {
+            profileSnap = await getDoc(doc(db, "MyuniversalProfiles", user.uid)).catch(() => null);
+          }
 
-          if (profileSnap.exists()) {
+          if (profileSnap?.exists()) {
             const profile =
               profileSnap.data();
 

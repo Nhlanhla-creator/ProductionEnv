@@ -469,7 +469,7 @@ export function MeetingsSetupPage({ go }) {
   const toggle = (i, j) => setMeetings(meetings.map((m, n) => (n === i ? { ...m, ps: m.ps.map((x, k) => (k === j ? !x : x)) } : m)));
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <BuildsOn go={go} items={[["Governance Calendar", "/governance-calendar"]]} />
+      <BuildsOn go={go} items={[["Company meetings and actions", "/calendar#company-meetings"]]} />
       <Card title="RAP meetings and the 7Ps" aside="A meeting is ready when all seven are set. These are the meetings on Report's meeting screens.">
         <div style={{ marginBottom: 14, display: "flex", gap: 8 }}><button onClick={() => setF({ name: "", tier: "2", cadence: "", chair: "", module: "" })} style={btn}><Plus size={15} aria-hidden="true" /> Add meeting</button></div>
         {f && (

@@ -2076,6 +2076,39 @@ match /bigEvaluations/{uid} {
    allow update: if signedIn() && unchanged(['applicantId', 'sponsorId'])
     && (self(resource.data.get('applicantId', '')) || ownerWrite(resource.data.get('sponsorId', '')));
   }
+  // One calendar (My Calendar and Growth Suite Review). Public events: everyone on the company account.
+  // Private events: only the person who added them and the people they chose.
+  match /calendarEvents/{id} {
+   function calendarEventOk(d) {
+    return d.keys().hasOnly(['ownerId', 'createdBy', 'createdByName', 'title', 'kind', 'date', 'time', 'duration',
+       'module', 'remind', 'note', 'where', 'visibility', 'participants', 'participantNames', 'participantEmails',
+       'createdAt', 'updatedAt'])
+     && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+     && d.kind in ['critical', 'other', 'meeting']
+     && d.visibility in ['public', 'private']
+     && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+     && d.participants is list && d.participants.size() <= 50
+     && d.get('participantEmails', []) is list && d.get('participantEmails', []).size() <= 50
+     && d.get('note', '') is string && d.get('note', '').size() <= 2000;
+   }
+   allow read: if signedIn() && (resource.data.createdBy == request.auth.uid
+     || request.auth.uid in resource.data.participants
+     || (resource.data.visibility == 'public' && ownerRead(resource.data.ownerId)));
+   allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid
+     && ownerRead(request.resource.data.ownerId) && calendarEventOk(request.resource.data);
+   allow update: if signedIn() && resource.data.createdBy == request.auth.uid
+     && request.resource.data.createdBy == resource.data.createdBy
+     && request.resource.data.ownerId == resource.data.ownerId && calendarEventOk(request.resource.data);
+   allow delete: if signedIn() && (resource.data.createdBy == request.auth.uid || admin());
+  }
+
+  // A private link for Outlook, Google or Apple Calendar. Only its owner reads or resets it; the server reads it.
+  match /calendarFeeds/{uid} {
+   allow read, delete: if self(uid);
+   allow create, update: if self(uid) && request.resource.data.keys().hasOnly(['token', 'createdAt'])
+     && request.resource.data.token is string && request.resource.data.token.matches('^[a-f0-9]{32,64}$');
+  }
+
   // A person's own settings: table views, cards or table, saved tenders and events.
   match /users/{uid}/appState/{id} {
    allow read: if self(uid);

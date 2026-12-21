@@ -407,6 +407,13 @@ import CatalystSubscriptions from "catalyst/CatalystBillingAndPayments/catalyst-
 import BillingHistoryCatalyst from "catalyst/CatalystBillingAndPayments/billing-history-catalyst"
 import AdvisorApplicationManager from "smses/AdvisorApplication/AdvisorApplicationManager"
 
+// The Governance Calendar now lives in My Calendar, under Company meetings and actions. Old links keep working.
+function GovernanceToCalendar() {
+  const { search } = useLocation()
+  return <Navigate to={`/calendar${search}#company-meetings`} replace />
+}
+
+
 // Initial Data States
 const initialFormData = {
   entityOverview: {},
@@ -1230,7 +1237,7 @@ function App() {
         <Route path="/People" element={withProtection(People, {}, renderSMERoute)} />
         <Route path="/SocialImpact" element={withProtection(SocialImpact, {}, renderSMERoute)} />
         <Route path="/MarketingSales" element={withProtection(MarketingSales, {}, renderSMERoute)} />
-        <Route path="/governance-calendar" element={withProtection(GovernanceCalendar, {}, renderSMERoute)} />
+        <Route path="/governance-calendar" element={<GovernanceToCalendar />} />
         <Route path="/mos/*" element={withProtection(MosPreview, {}, renderSMERoute)} />
         <Route path="/raps-actions" element={withProtection(RapsActions, {}, renderSMERoute)} />
         <Route path="/raps-overview" element={withProtection(RapsOverview, {}, renderSMERoute)} />

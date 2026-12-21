@@ -1626,9 +1626,10 @@ const handleCreateEvent = useCallback(async (newEvent) => {
    // Get sender name
 let senderName = "Someone";
 try {
-  const profileRef = doc(db, "MyuniversalProfiles", user.uid);
-  const profileSnap = await getDoc(profileRef);
-  const profileData = profileSnap.exists() ? profileSnap.data() : null;
+  // SME profiles live in universalProfiles; other roles in MyuniversalProfiles.
+  let profileSnap = await getDoc(doc(db, "universalProfiles", user.uid)).catch(() => null);
+  if (!profileSnap?.exists()) profileSnap = await getDoc(doc(db, "MyuniversalProfiles", user.uid)).catch(() => null);
+  const profileData = profileSnap?.exists() ? profileSnap.data() : null;
 
   senderName =
     profileData?.formData?.entityOverview?.registeredName ||
@@ -1665,8 +1666,9 @@ try {
 
     if (newEvent.to && (!recipientEmail || recipientName === "Recipient")) {
       try {
-        const profileSnap = await getDoc(doc(db, "MyuniversalProfiles", newEvent.to));
-        if (profileSnap.exists()) {
+        let profileSnap = await getDoc(doc(db, "universalProfiles", newEvent.to)).catch(() => null);
+        if (!profileSnap?.exists()) profileSnap = await getDoc(doc(db, "MyuniversalProfiles", newEvent.to)).catch(() => null);
+        if (profileSnap?.exists()) {
           const data = profileSnap.data();
           recipientEmail = recipientEmail ||
             data.formData?.contactDetails?.email ||
@@ -1965,7 +1967,7 @@ if (newEvent.to) {
           meetingLink: newEvent.meetingLink || "",
           duration: newEvent.duration || "30",
           description: newEvent.description || "",
-          linkTo: "https://www.bigmarketplace.africa/calendar"
+          linkTo: `${window.location.origin}/calendar`
         });
         console.log("✅ Meeting invite email sent to:", recipientEmail);
       } catch (emailError) {

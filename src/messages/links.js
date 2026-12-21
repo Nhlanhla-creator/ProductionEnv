@@ -7,6 +7,7 @@ const MOVED = {
   "/customer/applications": "/requests/products-services",
   "/sponsor/applications": "/requests/interns",
   "/intern/applications": "/intern-matches",
+  "/supplier/interactions": "/opportunities/customers",
 }
 
 export function safeLink(link) {
@@ -18,7 +19,10 @@ export function safeLink(link) {
     path = u.pathname + u.search + u.hash
   } catch { return "" }
   if (!/^\/(?!\/)[\w\-/?=&#.%]*$/.test(path)) return ""
-  return MOVED[path.split(/[?#]/)[0]] || path
+  const base = path.split(/[?#]/)[0]
+  if (base.startsWith("/supplier/quotes/")) return "/opportunities/customers"
+  if (base.startsWith("/sme/quotes/")) return "/requests/products-services?tab=suppliers"
+  return MOVED[base] || path
 }
 
 /** Where a message should take you: its own link, or for BIG's reminders the page they talk about. */
