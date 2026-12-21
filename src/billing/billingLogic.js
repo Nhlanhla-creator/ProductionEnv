@@ -24,7 +24,23 @@ export const PLANS = [
   { key: "premium", stored: "Premium", label: "Growth Suite", m: 1200, for: "Run and grow the whole business.", items: ["Everything in Matchmaking", "MOS, digital twin and AI Analyst", "Funding Hub, advanced BIG BIDS and Marketing Studio", "Market Pulse and guided venture development"] },
 ];
 export const annualOf = (p) => p.m * 10;
-export const TRIAL_MONTHS = 3;
+export const TRIAL_MONTHS = 3; // kept for older screens; trials now use TRIAL_DAYS
+// Free trials, no card needed (agreed 21 Dec 2026): long enough to see the value of each plan. One trial per company.
+// At the end the account goes back to Start unless the company chooses to pay. Nothing is charged and nothing renews.
+export const TRIAL_DAYS = { verified: 14, standard: 30, premium: 60 };
+export const trialDaysFor = (p) => TRIAL_DAYS[p?.key] || 0;
+export const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+
+/** True when a free trial (or a voucher) has run out, so the account is back on Start. Works on any saved subscription. */
+export function subscriptionLapsed(s = {}, now = new Date()) {
+  if (!s || typeof s !== "object") return false;
+  const status = String(s.status || "").toLowerCase();
+  if ((s.isTrialPeriod || status === "trial" || status === "trialing") && s.trialEndDate && new Date(s.trialEndDate) <= now && !s.paidFrom) return true;
+  if (s.source === "voucher" && s.voucherExpiresAt && new Date(s.voucherExpiresAt) <= now) return true;
+  return false;
+}
+/** The plan name to use for showing or unlocking features: "Free" once a trial or voucher has run out. */
+export const effectivePlanName = (s = {}, now = new Date()) => (subscriptionLapsed(s, now) ? "Free" : (s && s.plan) || "Free");
 
 export const MODULES = [
   { id: "bids", name: "BIG BIDS", m: 250, inclFrom: 2, incl: "Matchmaking and Growth Suite", what: "All your tender matches, the bid or no-bid check, a bid workspace and the tender pack index.", icon: "M4 4h12v12H4zM7 8h6M7 11h6M7 14h3", tint: "#E3F1F4", ink: "#1F5F6E", unlocked: ["All your tender matches are open", "Saved tenders now have a bid workspace", "Bid reminders go to your calendar when you start a bid"] },
@@ -66,7 +82,8 @@ const ACTIVE = ["success", "active", "trial", "trialing"];
 /** Read what the SME has: plan, modules, trial and sponsor details. */
 export function readAccount(userDoc = {}) {
   const s = userDoc.currentSubscription || {};
-  const live = !s.status || ACTIVE.includes(String(s.status).toLowerCase());
+  const lapsed = subscriptionLapsed(s);
+  const live = !lapsed && (!s.status || ACTIVE.includes(String(s.status).toLowerCase()));
   const idx = live ? planIndex(s.plan) : 0;
   const voucherLive = s.source === "voucher" && (!s.voucherExpiresAt || new Date(s.voucherExpiresAt) > new Date());
   return {
@@ -77,6 +94,10 @@ export function readAccount(userDoc = {}) {
     renewal: s.renewalDate || s.trialEndDate || null,
     cancelling: !!s.cancelAtPeriodEnd,
     sponsor: voucherLive ? { until: s.voucherExpiresAt, name: s.sponsorName || null } : null,
+    // A company gets one free trial. trialUsed is kept on the user record after the trial ends.
+    trialUsed: !!(userDoc.trialUsed || s.trialStartDate),
+    trialEnded: lapsed && s.trialEndDate ? s.trialEndDate : null,
+    trialPlan: s.isTrialPeriod ? s.plan : null,
     raw: s,
   };
 }
@@ -112,11 +133,13 @@ export function quote(acc, cart, cycle, now = new Date()) {
     const p = PLANS[cart.idx];
     const amount = annual ? annualOf(p) : p.m;
     // A first paid plan starts a free trial; moving up during a trial keeps the same trial end date.
-    const newTrial = p.m > 0 && acc.idx === 0 && !acc.raw.trialStartDate;
+    const days = trialDaysFor(p);
+    const newTrial = p.m > 0 && days > 0 && acc.idx === 0 && !acc.trialUsed;
     const trial = newTrial || (p.m > 0 && !!acc.trialEnd);
-    const first = newTrial ? addMonths(now, TRIAL_MONTHS) : trial ? new Date(acc.trialEnd) : now;
+    const first = newTrial ? addDays(now, days) : trial ? new Date(acc.trialEnd) : now;
     return { title: `${p.label} plan`, amount, today: trial ? 0 : amount, trial, firstCharge: first, renews: trial ? first : addMonths(now, annual ? 12 : 1),
-      what: newTrial ? `Replaces your ${acc.plan.label} plan from today. Your first ${TRIAL_MONTHS} months are free, and we remind you 7 days before the first charge.`
+      days: newTrial ? days : 0,
+      what: newTrial ? `Free for ${days} days, no card needed. On ${longDate(first)} you go back to Start unless you choose to pay. Nothing is charged automatically.`
         : trial ? `Replaces your ${acc.plan.label} plan from today. Your free trial carries on until ${longDate(first)}.` : `Replaces your ${acc.plan.label} plan from today.` };
   }
   const m = MODULES.find((x) => x.id === cart.id);
@@ -132,6 +155,28 @@ const nowIso = () => new Date().toISOString();
 async function record(entry) {
   const u = me();
   await addDoc(collection(db(), "subscriptions"), { userId: u.uid, userEmail: u.email || null, userType: "smse", createdAt: nowIso(), status: "Success", frontendOnly: true, ...entry });
+}
+
+/** Start a free trial with no card. Allowed while payments are off. One per company. */
+export async function startTrial(acc, idx) {
+  const u = me(); if (!u) throw new Error("Sign in first.");
+  const p = PLANS[idx];
+  const days = trialDaysFor(p);
+  if (!days) throw new Error("This plan has no free trial.");
+  if (acc.trialUsed) throw new Error("Your company has already had its free trial. Talk to us if you need more time.");
+  if (acc.idx !== 0 || acc.sponsor) throw new Error("You already have a plan. Free trials are for companies on Start.");
+  const start = new Date();
+  const end = addDays(start, days);
+  const sub = { plan: p.stored, status: "trial", userType: "smse", cycle: "monthly", amount: 0, originalAmount: p.m,
+    isTrialPeriod: true, noCard: true, trialDays: days, trialStartDate: start.toISOString(), trialEndDate: end.toISOString(),
+    renewalDate: end.toISOString(), autoRenew: false, cancelAtPeriodEnd: true, scheduledPlan: null, scheduledAt: null,
+    source: "free_trial", lastUpdated: nowIso(), scoreState: { score_status: "active" } };
+  // The live rule lets a person change currentSubscription only on its own, so the trial marker is a second write.
+  // trialStartDate also stays on later subscriptions, so the one-trial check holds even if this marker can't be saved.
+  await setDoc(doc(db(), "users", u.uid), { currentSubscription: sub }, { merge: true });
+  try { await setDoc(doc(db(), "users", u.uid), { trialUsed: { plan: p.stored, startedAt: sub.trialStartDate, endsAt: sub.trialEndDate } }, { merge: true }); } catch { /* covered by trialStartDate */ }
+  await record({ kind: "plan", plan: p.stored, cycle: "monthly", amount: 0, originalAmount: p.m, isTrialPeriod: true, source: "free_trial", trialDays: days });
+  return { plan: p, end };
 }
 
 export async function startPlan(acc, idx, cycle) {

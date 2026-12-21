@@ -11,6 +11,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "../../firebaseConfig";
 import { BIG_SCORE_DOCUMENT_CATEGORIES as BS } from "../../utils/smeObjectiveView";
 import { planLabel } from "../../config/subscriptionsConfig";
+import { effectivePlanName } from "../../billing/billingLogic";
 
 const C = { ink: "#1C1C1C", body: "#372C27", muted: "#6B6B6B", line: "#E4E4E4", cream: "#F6F5F2", shale: "#372C27", good: "#2E7D32", goodSoft: "#E8F5E9", warn: "#B26A00", warnSoft: "#FFF4E0", bad: "#B23B2E", badSoft: "#FBE9E7" };
 const uniq = (a) => [...new Set(a)];
@@ -125,7 +126,7 @@ export default function UnifiedDocuments({ h, readOnly = false, uploading = fals
     let live = true;
     const uid = auth.currentUser?.uid;
     if (!uid) { setMe((m) => ({ ...m, loaded: true })); return undefined; }
-    getDoc(doc(db, "users", uid)).then((snap) => { if (!live) return; const d = snap.exists() ? snap.data() : {}; setMe({ interests: d.onboardingInterests?.primary || [], plan: d.currentSubscription?.plan || "Free", loaded: true }); }).catch(() => live && setMe((m) => ({ ...m, loaded: true })));
+    getDoc(doc(db, "users", uid)).then((snap) => { if (!live) return; const d = snap.exists() ? snap.data() : {}; setMe({ interests: d.onboardingInterests?.primary || [], plan: effectivePlanName(d.currentSubscription), loaded: true }); }).catch(() => live && setMe((m) => ({ ...m, loaded: true })));
     return () => { live = false; };
   }, [readOnly]);
   const tabs = requiredSet && requiredSet.length ? [{ id: "required", title: "Required by the programme", color: "#372C27", intro: `The documents ${viewerName ? `${viewerName}'s ` : "this "}programme requires.`, cats: [["Required", requiredSet.map((l) => [l, "Required by the programme"])]] }, ...TABS] : TABS;

@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../firebaseConfig";
+import { effectivePlanName } from "../billing/billingLogic";
 
 // Design kit colours (13 Dec 2026); names kept so Market Pulse is unchanged.
 export const C = { ink: "#1C1C1C", body: "#424242", muted: "#6B6B6B", line: "#E4E4E4", cream: "#F6F5F2", shale: "#372C27", good: "#2E7D5B", goodSoft: "#E6F3EC", warn: "#8A5300", warnSoft: "#FFF1DC", bad: "#C2352B", badSoft: "#FBE9E7", plum: "#7E4F7A", teal: "#2A8077" };
@@ -16,7 +17,7 @@ export function usePlan() {
   const [u, setU] = useState({ plan: "Free", name: "", company: "" });
   useEffect(() => onAuthStateChanged(auth, async (user) => {
     if (!user) return;
-    try { const s = await getDoc(doc(db, "users", user.uid)); const d = s.exists() ? s.data() : {}; setU({ plan: d.currentSubscription?.plan || "Free", name: d.fullName || d.name || "", company: d.companyName || "" }); } catch { /* keep defaults */ }
+    try { const s = await getDoc(doc(db, "users", user.uid)); const d = s.exists() ? s.data() : {}; setU({ plan: effectivePlanName(d.currentSubscription), name: d.fullName || d.name || "", company: d.companyName || "" }); } catch { /* keep defaults */ }
   }), []);
   return { ...u, growthSuite: u.plan === "Premium" };
 }

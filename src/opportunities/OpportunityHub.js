@@ -17,6 +17,7 @@ import { INK, BRAND, STATUS } from "../design/kit";
 import { VisStyle, CardArt, sceneFor, Ring, DaysBar, EmptyArt } from "./visuals";
 import SmartTable from "../components/smartTable/SmartTable";
 import LayoutToggle, { useLayout } from "../components/smartTable/LayoutToggle";
+import { effectivePlanName } from "../billing/billingLogic";
 
 // Design kit colours (visual pass, 13 Dec 2026). The names stay so the detail panel and calendar below keep working.
 const C = { ink: INK.ink, body: INK.body, muted: INK.muted, line: INK.line, cream: INK.canvas, shale: BRAND.birch, good: STATUS.good, goodSoft: STATUS.goodSoft, warn: "#8A5300", warnSoft: STATUS.warnSoft, bad: STATUS.bad, badSoft: STATUS.badSoft, teal: "#2F7A8C" };
@@ -37,7 +38,7 @@ export function useSme() {
     try {
       const [p, us] = await Promise.all([getDoc(doc(db, "universalProfiles", u.uid)), getDoc(doc(db, "users", u.uid))]);
       const ud = us.exists() ? us.data() : {};
-      setSme({ ready: true, uid: u.uid, profile: p.exists() ? p.data() : {}, plan: ud.currentSubscription?.plan || "Free", modules: ud.currentSubscription?.modules || [], growthSuite: (ud.onboardingInterests?.primary || []).includes("growthSuite") });
+      setSme({ ready: true, uid: u.uid, profile: p.exists() ? p.data() : {}, plan: effectivePlanName(ud.currentSubscription), modules: ud.currentSubscription?.modules || [], growthSuite: (ud.onboardingInterests?.primary || []).includes("growthSuite") });
     } catch { setSme({ ready: true, profile: {}, plan: "Free" }); }
   }), []);
   return sme;

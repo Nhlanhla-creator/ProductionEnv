@@ -2189,7 +2189,7 @@ const ReusableSubscriptionMock = ({
               {customTitle || "Choose Your Plan"}
             </h1>
             <p style={styles.subtitle}>
-              {customSubtitle || "Select the perfect plan for your business needs - first 3 months free!"}
+              {customSubtitle || "Select the plan that fits your business. Try a paid plan free first, no card needed."}
             </p>
           </>
         )}
