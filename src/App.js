@@ -105,6 +105,7 @@ import AdvisorCohorts from "./advisors/AdvisorCohorts/AdvisorCohorts"
 // Intern Components
 import InternSidebar from "./Interns/sidebar/sidebar"
 import InternDashboard from "./Interns/InternDashboard/intern-dashboard"
+import InternHome from "./Interns/home/InternHome"
 import InternHeader from "./Interns/Header/header"
 import InternCalendar from "./Interns/calender/calendar"
 import InternCalendarPage from "./Interns/calender/InternCalendarPage"
@@ -1297,6 +1298,7 @@ function App() {
         {/* ──────────────────────────────────────────────────────────────────── */}
 
         {/* Protected Intern Dashboard Routes */}
+        <Route path="/intern-home" element={withProtection(InternHome, {}, renderInternRoute)} />
         <Route path="/intern-dashboard" element={withProtection(InternDashboard, {}, renderInternRoute)} />
         <Route path="/intern-profile" element={withProtection(InternUniversalProfile, {}, renderInternRoute)} />
         <Route path="/intern-matches" element={withProtection(InternMatches, {}, renderInternRoute)} />
@@ -1563,7 +1565,7 @@ function App() {
         <Route path="/advisor" element={<Navigate to="/advisor-profile" replace />} />
         <Route path="/advisor-profile-main" element={<Navigate to="/advisor-profile/personal-professional-overview" replace />} />
         <Route path="/advisor-matches" element={<Navigate to="/find-advisors" replace />} />
-        <Route path="/intern" element={<Navigate to="/intern-profile" replace />} />
+        <Route path="/intern" element={<Navigate to="/intern-home" replace />} />
         <Route path="/intern-profile-main" element={<Navigate to="/intern-profile/instructions" replace />} />
         <Route path="/program-sponsor" element={<Navigate to="/program-sponsor-profile" replace />} />
         <Route path="/program-sponsor-profile-main" element={<Navigate to="/program-sponsor-profile/instructions" replace />} />
