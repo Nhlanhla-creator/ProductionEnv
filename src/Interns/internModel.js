@@ -57,11 +57,13 @@ export function profileChecklist(formData = {}) {
   const s = formData.skillsInterests || {}
   const pr = formData.professionalPresentation || {}
   const d = formData.requiredDocuments || {}
+  const pp = formData.placementPreferences || {}
   const skills = [...(s.technicalSkills || []), ...(s.softSkills || [])]
   const experience = has(e.internshipExperience) || has(e.workExperiences?.map?.((w) => w?.description)) || has(e.academicProjects) || has(e.volunteerWork) || has(e.leadershipExperience)
   return [
     { id: "name", step: "about", label: "Your name and phone number", done: has(p.fullName) && has(p.phone || p.phoneNumber) },
     { id: "where", step: "about", label: "Where you can work", done: has(p.provinces) && has(p.cities) },
+    { id: "track", step: "studies", label: "Your track and how you can work", done: has(pp.track) && has(pp.formats) },
     { id: "studies", step: "studies", label: "Your studies", done: has(a.institution) && has(a.degree) && has(a.fieldOfStudy) && has(a.yearOfStudy) },
     { id: "experience", step: "experience", label: "Experience, projects or volunteering", done: experience },
     { id: "skills", step: "skills", label: "At least 5 skills", done: skills.length >= 5 },

@@ -34,7 +34,7 @@ const when = (f) => {
   return Number.isNaN(d.getTime()) || !f?.uploadedAt ? "" : d.toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" })
 }
 
-export default function InternDocuments() {
+export default function InternDocuments({ embedded = false, excludeTypes = [], onSaved }) {
   const [uid, setUid] = useState(null)
   const [data, setData] = useState(undefined)
   const [status, setStatus] = useState("all")
@@ -43,6 +43,7 @@ export default function InternDocuments() {
   const [busy, setBusy] = useState("")
   const [note, setNote] = useState("")
   const pick = useRef({})
+  const Wrap = embedded ? "div" : "main"
 
   useEffect(() => onAuthStateChanged(auth, (u) => setUid(u ? u.uid : null)), [])
   useEffect(() => {
@@ -50,7 +51,7 @@ export default function InternDocuments() {
     getDoc(doc(db, "internProfiles", uid)).then((s) => setData(s.exists() ? s.data() : {}), () => setData({}))
   }, [uid])
 
-  const rows = useMemo(() => DOCUMENTS.map((d) => { const files = filesOf(data, d.id); return { ...d, files, st: statusOf(d, files) } }), [data])
+  const rows = useMemo(() => DOCUMENTS.filter((d) => !excludeTypes.includes(d.type)).map((d) => { const files = filesOf(data, d.id); return { ...d, files, st: statusOf(d, files) } }), [data, excludeTypes.join()])
   const onFile = rows.filter((r) => r.st.id === "onfile").length
   const neededNow = rows.filter((r) => r.st.id === "needed").length
   const shown = rows.filter((r) =>
@@ -77,6 +78,7 @@ export default function InternDocuments() {
         lastUpdated: serverTimestamp(),
       })
       setData((x) => ({ ...x, requiredDocuments: { ...(x?.requiredDocuments || {}), [d.id]: files }, formData: { ...(x?.formData || {}), requiredDocuments: { ...(x?.formData?.requiredDocuments || {}), [d.id]: files } } }))
+      if (onSaved) onSaved(d.id, files)
       setNote(`${d.label} saved.`)
     } catch (e) {
       setNote(`${d.label} couldn't be saved. Check your connection and try again.`)
@@ -87,9 +89,9 @@ export default function InternDocuments() {
 
   const tab = (on) => ({ ...ui.button, minHeight: 40, padding: "6px 14px", borderRadius: RADIUS.pill, background: on ? INK.ink : INK.card, color: on ? "#fff" : INK.ink, borderColor: on ? INK.ink : INK.line })
   return (
-    <main style={{ background: INK.canvas, minHeight: "100%", padding: "24px clamp(12px, 3vw, 32px)", fontFamily: "Inter, sans-serif" }}>
-      <style>{KIT_CSS}</style>
-      <header style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
+    <Wrap style={embedded ? { fontFamily: "Inter, sans-serif" } : { background: INK.canvas, minHeight: "100%", padding: "24px clamp(12px, 3vw, 32px)", fontFamily: "Inter, sans-serif" }}>
+      {!embedded && <style>{KIT_CSS}</style>}
+      {!embedded && <header style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
         <div style={{ flex: "1 1 260px" }}>
           <h1 style={{ ...TYPE.h1, margin: 0, color: INK.ink }}>My Documents</h1>
           <p style={{ margin: "4px 0 0", color: INK.body }}>Upload once. You choose which ones each host sees when you apply.</p>
@@ -98,13 +100,13 @@ export default function InternDocuments() {
           <Stat n={`${onFile}/${rows.length}`} label="On file" colour={STATUS.good} />
           <Stat n={neededNow} label="Needed now" colour={neededNow ? STATUS.warn : STATUS.good} />
         </div>
-      </header>
+      </header>}
 
       <div role="group" aria-label="Filter documents" style={{ ...ui.card, padding: 12, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 16 }}>
         {[["all", "All"], ["onfile", "On file"], ["missing", "Still to add"]].map(([id, l]) => <button key={id} type="button" aria-pressed={status === id} onClick={() => setStatus(id)} style={tab(status === id)}>{l}</button>)}
         <span aria-hidden="true" style={{ width: 1, height: 28, background: INK.line, margin: "0 4px" }} />
         <button type="button" aria-pressed={type === "all"} onClick={() => setType("all")} style={tab(type === "all")}>Every type</button>
-        {TYPES.map((t) => <button key={t.id} type="button" aria-pressed={type === t.id} onClick={() => setType(t.id)} style={tab(type === t.id)}><t.icon size={14} aria-hidden="true" /> {t.id}</button>)}
+        {TYPES.filter((t) => !excludeTypes.includes(t.id)).map((t) => <button key={t.id} type="button" aria-pressed={type === t.id} onClick={() => setType(t.id)} style={tab(type === t.id)}><t.icon size={14} aria-hidden="true" /> {t.id}</button>)}
         <label style={{ flex: "1 1 180px", position: "relative" }}>
           <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Search documents</span>
           <Search size={15} aria-hidden="true" style={{ position: "absolute", left: 10, top: 12, color: INK.muted }} />
@@ -147,7 +149,7 @@ export default function InternDocuments() {
         </ul>
       )}
       <p style={{ marginTop: 16, fontSize: 13, color: INK.muted }}>PDF, Word or an image, up to 10 MB each.</p>
-    </main>
+    </Wrap>
   )
 }
 

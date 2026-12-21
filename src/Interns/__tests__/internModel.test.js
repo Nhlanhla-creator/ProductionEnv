@@ -20,6 +20,7 @@ test("profile strength counts the items a host looks for", () => {
   expect(profileStrength({}).percent).toBe(0)
   const fd = {
     personalOverview: { fullName: "Thandi Test", phone: "0820000000", provinces: ["Gauteng"], cities: ["Johannesburg"] },
+    placementPreferences: { track: "independent", formats: ["holiday"] },
     academicOverview: { institution: "University of Johannesburg", degree: "BCom", fieldOfStudy: "Marketing", yearOfStudy: "3rd Year" },
     experienceTrackRecord: { academicProjects: ["Campus campaign"] },
     skillsInterests: { technicalSkills: ["Excel", "Canva", "Copywriting"], softSkills: ["Teamwork", "Planning"], languagesSpoken: ["English"], availabilityStart: "2027-01-15" },
