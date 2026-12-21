@@ -12,3 +12,12 @@
     min-width: calc(100% - 80px);
     margin-left: 80px;
 }
+/* Phones (22 Dec 2026, every role): the menu slides over the page, so the page uses the full width. */
+@media (max-width: 768px) {
+    .mainContent.sidebarExpanded,
+    .mainContent.sidebarCollapsed {
+        margin-left: 0;
+        min-width: 100%;
+        width: 100%;
+    }
+}

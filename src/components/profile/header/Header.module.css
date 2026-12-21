@@ -892,8 +892,13 @@
     width: calc(100% - 80px);
   }
 
-  .welcomeContainer {
+  /* The greeting stays (22 Dec 2026); only the date goes, to make room. */
+  .dateDisplay {
     display: none;
+  }
+
+  .welcomeMessage {
+    font-size: 1rem;
   }
 
   .headerLogo {
@@ -910,7 +915,7 @@
   .header[data-sidebar-collapsed="true"] {
     margin-left: 0;
     width: 100%;
-    padding: 10px 14px;
+    padding: 10px 14px 10px 76px; /* room for the Menu button (22 Dec 2026) */
   }
 
   .headerLogo {
@@ -935,11 +940,16 @@
   .header,
   .header[data-sidebar-collapsed="true"] {
     padding-right: 10px;
-    padding-left: 10px;
+    padding-left: 72px; /* room for the Menu button */
   }
 
+  /* Small phones: the greeting is kept and the logo gives way (22 Dec 2026). */
   .headerLogo {
-    max-width: 128px;
+    display: none;
+  }
+
+  .welcomeMessage {
+    font-size: 0.95rem;
   }
 
   .logoImage {
