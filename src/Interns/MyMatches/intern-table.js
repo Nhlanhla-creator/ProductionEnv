@@ -1104,10 +1104,18 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       // The intern's own applications, read once (the rules allow this query), so every row shows its real stage.
       const myApps = (await getDocs(query(collection(db, "internshipApplications"), where("applicantId", "==", userId))).catch(() => ({ docs: [] }))).docs
         .map((d) => ({ docId: d.id, ...d.data() }))
-      const ownStatus = (sponsorId, appId) => {
-        const hit = myApps.find((a) => appId && a.smeApplicationId === appId)
-          || myApps.find((a) => a.sponsorId === sponsorId && (!a.smeApplicationId || a.smeApplicationId === appId))
-        return hit ? { status: hit.pipelineStage || hit.status || "Applied", exists: true, data: hit, applicationDocId: hit.docId } : null
+      // An application that names its internship goes on that row. An older one that names only the host goes on one
+      // of that host's rows (the same role first), never on all of them.
+      const claimed = new Set()
+      const ownStatus = (sponsorId, appId, role = "") => {
+        let hit = myApps.find((a) => appId && a.smeApplicationId === appId)
+        if (!hit) {
+          const loose = myApps.filter((a) => a.sponsorId === sponsorId && !a.smeApplicationId && !claimed.has(a.docId))
+          hit = loose.find((a) => role && String(a.role || "").trim().toLowerCase() === String(role).trim().toLowerCase()) || loose[0]
+        }
+        if (!hit) return null
+        claimed.add(hit.docId)
+        return { status: hit.pipelineStage || hit.status || "Applied", exists: true, data: hit, applicationDocId: hit.docId }
       }
 
       // 1. Process internApplicationsV2 rows
@@ -1135,7 +1143,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
               AppData.companyName ||
               "Organization"
 
-            const applicationStatusData = ownStatus(sponsorId, appId) || await checkApplicationStatus(userId, sponsorId, appId)
+            const applicationStatusData = ownStatus(sponsorId, appId, (AppData.jobOverview || {}).internshipTitle) || (myApps.length ? { status: "New Match", exists: false, data: null, applicationDocId: `${sponsorId}_${userId}` } : await checkApplicationStatus(userId, sponsorId, appId))
             const matchResult = calculateMatchScore(userData, AppData)
             const aiMatch = aiMatchByAppId[appId]
             const finalScore =
@@ -2830,10 +2838,11 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
           </span>
         )
       } },
-    { key: "canApply", label: "Can I apply?", width: 170, filter: "options", options: () => ["Yes", "Not yet"],
+    { key: "canApply", label: "Can I apply?", width: 170, filter: "options", options: () => ["Yes", "Not yet", "Applied"],
       hint: `You can apply from a ${APPLY_RULES.minMatch}% match and a ${APPLY_RULES.minScore}% BIG Intern Score, when the stipend fits your track.`,
-      sortValue: (i) => (eligibility(i).ok ? "Yes" : "Not yet"),
+      sortValue: (i) => (stageOf(statusOf(i)) !== "matched" ? "Applied" : eligibility(i).ok ? "Yes" : "Not yet"),
       render: (i) => {
+        if (stageOf(statusOf(i)) !== "matched") return <span style={{ fontSize: 13, color: INK.muted }}>Applied</span>
         const e = eligibility(i)
         return e.ok
           ? <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: STATUS.good, fontWeight: 600, fontSize: 13 }}><Check size={14} /> Yes</span>
