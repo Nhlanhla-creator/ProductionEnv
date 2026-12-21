@@ -690,7 +690,7 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
       {/* C. Financial Credibility — each question and its follow-ups grouped */}
       {/* ----------------------------------------------------------------------- */}
       <div className="section-divider">
-        <h3>C. Financial Credibility</h3>
+        <h3>{isNGO ? "Financial credibility" : "C. Financial Credibility"}</h3>
       </div>
 
       {/* Row 1: Insured + conditional broker block (3 cols within) */}
@@ -805,9 +805,12 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
 
       {/* Row 1: Sales terms + Overdraft + Overdraft value + Utilisation */}
       <div style={grid3}>
+        {/* NGOs: client payment terms, director surety, ceded debtors and bonds are SME lending questions, not asked. */}
+        {!isNGO && (
         <FormField label="Payment terms to your clients">
           <input type="text" name="salesTerms" value={data.salesTerms || ""} onChange={(e) => handleInputChange("salesTerms", e.target.value)} className="form-input" placeholder="e.g., 30 days" />
         </FormField>
+        )}
         <FormField label="Do you operate with an overdraft facility?">
           <select name="hasOverdraft" value={data.hasOverdraft || ""} onChange={(e) => {
             handleInputChange("hasOverdraft", e.target.value);
@@ -838,6 +841,8 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
 
       {/* Row 2: Surety + Debtors ceded + Year end */}
       <div style={{ ...grid3, marginTop: '14px' }}>
+        {!isNGO && (
+          <>
         <FormField label="Have directors signed personal surety?">
           <select name="directorsSurety" value={data.directorsSurety || ""} onChange={(e) => handleInputChange("directorsSurety", e.target.value)} className="form-select">
             <option value="">Select</option>
@@ -852,6 +857,8 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
             <option value="no">No</option>
           </select>
         </FormField>
+          </>
+        )}
         <FormField label="When is your financial year end?">
           {/* One field, kept in Entity Overview (upgrade, 14 Dec 2026). */}
           <input type="text" name="financialYearEnd" readOnly aria-readonly="true" className="form-input"
@@ -861,11 +868,13 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
       </div>
 
       {/* Row 3: Bonds (full width) */}
+      {!isNGO && (
       <div style={{ marginTop: '14px' }}>
         <FormField label="Bonds">
           <textarea name="bonds" value={data.bonds || ""} onChange={(e) => handleInputChange("bonds", e.target.value)} className="form-textarea" placeholder="Details of any bonds" rows={2} />
         </FormField>
       </div>
+      )}
 
       {/* Current Financial Challenges */}
       <div className="section-divider">
@@ -899,8 +908,8 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
         <FormField label={isNGO ? "Are you currently seeking donor funding or grants?" : "Are you currently seeking funding?"}>
           <select name="seekingFunding" value={data.seekingFunding || ""} onChange={(e) => handleInputChange("seekingFunding", e.target.value)} className="form-select">
             <option value="">Select</option>
-            <option value="yes_actively_raising">Yes â€“ actively raising</option>
-            <option value="yes_within_6_12_months">Yes â€“ within 6â€“12 months</option>
+            <option value="yes_actively_raising">Yes – actively raising</option>
+            <option value="yes_within_6_12_months">Yes – within 6–12 months</option>
             <option value="no">No</option>
           </select>
         </FormField>

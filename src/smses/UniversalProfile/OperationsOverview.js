@@ -591,42 +591,22 @@ const OperationsOverview = ({ data, updateData, economicSectors, isNGO: isNGOPro
           }}>
             <SectionHeading title="People & Delivery Capacity" />
             
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '16px', marginBottom: '16px' }}>
-              <FormField label="Full-time Paid Staff">
-                <input
-                  type="number"
-                  name="fullTimeStaff"
-                  value={formData.fullTimeStaff || ""}
-                  onChange={(e) => handleInputChange("fullTimeStaff", e.target.value)}
-                  min="0"
-                  style={inputStyle}
-                  placeholder="0"
-                />
-              </FormField>
-
-              <FormField label="Part-time Paid Staff">
-                <input
-                  type="number"
-                  name="partTimeStaff"
-                  value={formData.partTimeStaff || ""}
-                  onChange={(e) => handleInputChange("partTimeStaff", e.target.value)}
-                  min="0"
-                  style={inputStyle}
-                  placeholder="0"
-                />
-              </FormField>
-
-              <FormField label="Active Volunteers Count">
-                <input
-                  type="number"
-                  name="activeVolunteers"
-                  value={formData.activeVolunteers || ""}
-                  onChange={(e) => handleInputChange("activeVolunteers", e.target.value)}
-                  min="0"
-                  style={inputStyle}
-                  placeholder="0"
-                />
-              </FormField>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+              {/* Staff and volunteer numbers are asked once, in Entity Overview (NGO mode, 22 Dec 2026).
+                  An answer given here before then is still shown. */}
+              {[
+                ["Paid staff", allFormData?.entityOverview?.paidStaffCount,
+                  [formData.fullTimeStaff, formData.partTimeStaff].some((v) => v !== undefined && v !== "")
+                    ? `${(parseInt(formData.fullTimeStaff, 10) || 0) + (parseInt(formData.partTimeStaff, 10) || 0)} (earlier answer)` : ""],
+                ["Active volunteers", allFormData?.entityOverview?.volunteerCount,
+                  formData.activeVolunteers ? `${formData.activeVolunteers} (earlier answer)` : ""],
+              ].map(([label, fromEntity, earlier]) => (
+                <FormField key={label} label={label}>
+                  <input type="text" readOnly aria-readonly="true" style={{ ...inputStyle, background: "#F6F5F2" }}
+                    value={fromEntity !== undefined && fromEntity !== "" ? String(fromEntity) : (earlier || "Not provided")} />
+                  <span style={{ display: "block", fontSize: 12.5, color: "#6B6B6B", marginTop: 4 }}>Set in Entity Overview.</span>
+                </FormField>
+              ))}
 
               <FormField label="Volunteers & Staff 'As At' Date">
                 <input

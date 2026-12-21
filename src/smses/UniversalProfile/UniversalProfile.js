@@ -651,7 +651,12 @@ export default function UniversalProfile() {
   }
   const navStatus = (id) => {
     if (id === "instructions") return ""
-    if (id === "documents") return completedSections.documents ? "Complete" : "Not started"
+    // NGOs: Complete only when at least one document is on file (NGO mode, 22 Dec 2026).
+    // SMEs keep the old behaviour until the SME freeze ends (it marks Complete on opening).
+    if (id === "documents") {
+      if (isNGO) return vaultDocuments(formData, profileData || {}).length > 0 ? "Complete" : "Not started"
+      return completedSections.documents ? "Complete" : "Not started"
+    }
     return sectionStatus(sectionCompletion(id, formData, isNGO), completedSections[id])
   }
 

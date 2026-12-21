@@ -440,7 +440,8 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-brown-700 mb-1">Required Policies Approved</label>
-              <select name="corePolicies" value={formData.corePolicies || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <select name="corePolicies" value={formData.corePolicies || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
                 <option value="partial">Partial</option>
                 <option value="yes">Yes</option>
@@ -448,21 +449,24 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-brown-700 mb-1">Critical SOPs Documented</label>
-              <select name="criticalSOPs" value={formData.criticalSOPs || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <select name="criticalSOPs" value={formData.criticalSOPs || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-brown-700 mb-1">Policy Owner Assigned</label>
-              <select name="policyOwner" value={formData.policyOwner || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <select name="policyOwner" value={formData.policyOwner || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-brown-700 mb-1">Review Cycle Defined</label>
-              <select name="reviewCycle" value={formData.reviewCycle || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <select name="reviewCycle" value={formData.reviewCycle || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
               </select>
@@ -476,28 +480,32 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-brown-700 mb-1">Risk Register Maintained</label>
-              <select name="riskRegister" value={formData.riskRegister || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <select name="riskRegister" value={formData.riskRegister || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-brown-700 mb-1">Reporting Responsibility Assigned</label>
-              <select name="reportingResponsibility" value={formData.reportingResponsibility || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <select name="reportingResponsibility" value={formData.reportingResponsibility || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-brown-700 mb-1">Internal Controls Documented</label>
-              <select name="internalControls" value={formData.internalControls || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <select name="internalControls" value={formData.internalControls || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-brown-700 mb-1">Audit Schedule</label>
-              <select name="auditSchedule" value={formData.auditSchedule || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <select name="auditSchedule" value={formData.auditSchedule || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
               </select>
@@ -511,7 +519,8 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-brown-700 mb-1">Required Submissions On Time</label>
-              <select name="submissionsOnTime" value={formData.submissionsOnTime || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <select name="submissionsOnTime" value={formData.submissionsOnTime || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
               </select>
@@ -520,7 +529,8 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
               <label className="block text-xs font-semibold text-brown-700 mb-1">
                 {isNGO ? "Management & Funder Reports Delivered" : "Management Reports Delivered"}
               </label>
-              <select name="managementReports" value={formData.managementReports || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <select name="managementReports" value={formData.managementReports || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
               </select>
@@ -528,7 +538,8 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
             {isNGO && (
               <div>
                 <label className="block text-xs font-semibold text-brown-700 mb-1">Oversight of Restricted Funds</label>
-                <select name="restrictedFundsOversight" value={formData.restrictedFundsOversight || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                <select name="restrictedFundsOversight" value={formData.restrictedFundsOversight || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                  {isNGO && <option value="" disabled>Select</option>}
                   <option value="no">No</option>
                   <option value="partial">Partial</option>
                   <option value="yes">Yes</option>
@@ -537,14 +548,16 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
             )}
             <div>
               <label className="block text-xs font-semibold text-brown-700 mb-1">Overdue Compliance Obligations</label>
-              <select name="overdueCompliance" value={formData.overdueCompliance || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <select name="overdueCompliance" value={formData.overdueCompliance || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-brown-700 mb-1">Data Protection Policy</label>
-              <select name="dataProtection" value={formData.dataProtection || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <select name="dataProtection" value={formData.dataProtection || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
               </select>
@@ -562,7 +575,8 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
               <label className="block text-xs font-semibold text-brown-700 mb-1">
                 {isNGO ? "Governing Body Register Maintained" : "Shareholder Register Maintained"}
               </label>
-              <select name="shareholderRegister" value={formData.shareholderRegister || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <select name="shareholderRegister" value={formData.shareholderRegister || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
               </select>
@@ -571,7 +585,8 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
               <label className="block text-xs font-semibold text-brown-700 mb-1">
                 {isNGO ? "Decision-Making & Voting Rules Documented" : "Voting Rights Documented"}
               </label>
-              <select name="votingRights" value={formData.votingRights || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <select name="votingRights" value={formData.votingRights || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
               </select>
@@ -597,7 +612,8 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
             </div>
             <div>
               <label className="block text-xs font-semibold text-brown-700 mb-1">Independent Oversight</label>
-              <select name="independentOversight" value={formData.independentOversight || "no"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <select name="independentOversight" value={formData.independentOversight || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
               </select>
@@ -621,21 +637,24 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-white border border-brown-200 rounded-lg p-4">
             <label className="block text-sm font-medium text-brown-700 mb-1">Conflict of Interest Declarations</label>
-            <select name="conflictDeclarations" value={formData.conflictDeclarations || "no"} onChange={handleChange} className="w-full px-3 py-2 border border-brown-300 rounded-md text-sm text-brown-800 focus:outline-none focus:ring-2 focus:ring-brown-500 bg-white">
+            <select name="conflictDeclarations" value={formData.conflictDeclarations || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-3 py-2 border border-brown-300 rounded-md text-sm text-brown-800 focus:outline-none focus:ring-2 focus:ring-brown-500 bg-white">
+              {isNGO && <option value="" disabled>Select</option>}
               <option value="no">No</option>
               <option value="yes">Yes</option>
             </select>
           </div>
           <div className="bg-white border border-brown-200 rounded-lg p-4">
             <label className="block text-sm font-medium text-brown-700 mb-1">Ethics Training Completed</label>
-            <select name="ethicsTraining" value={formData.ethicsTraining || "no"} onChange={handleChange} className="w-full px-3 py-2 border border-brown-300 rounded-md text-sm text-brown-800 focus:outline-none focus:ring-2 focus:ring-brown-500 bg-white">
+            <select name="ethicsTraining" value={formData.ethicsTraining || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-3 py-2 border border-brown-300 rounded-md text-sm text-brown-800 focus:outline-none focus:ring-2 focus:ring-brown-500 bg-white">
+              {isNGO && <option value="" disabled>Select</option>}
               <option value="no">No</option>
               <option value="yes">Yes</option>
             </select>
           </div>
           <div className="bg-white border border-brown-200 rounded-lg p-4">
             <label className="block text-sm font-medium text-brown-700 mb-1">Code of Conduct Signed</label>
-            <select name="codeOfConductSigned" value={formData.codeOfConductSigned || "no"} onChange={handleChange} className="w-full px-3 py-2 border border-brown-300 rounded-md text-sm text-brown-800 focus:outline-none focus:ring-2 focus:ring-brown-500 bg-white">
+            <select name="codeOfConductSigned" value={formData.codeOfConductSigned || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-3 py-2 border border-brown-300 rounded-md text-sm text-brown-800 focus:outline-none focus:ring-2 focus:ring-brown-500 bg-white">
+              {isNGO && <option value="" disabled>Select</option>}
               <option value="no">No</option>
               <option value="yes">Yes</option>
             </select>
@@ -719,20 +738,20 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
     <div>
       <h2 className="text-2xl font-bold text-brown-800 mb-2">ESG Readiness</h2>
       
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-        <h4 className="font-semibold text-blue-800 mb-2 flex items-center gap-2">
+      <div className={isNGO ? "rounded-lg p-4 mb-6" : "bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6"} style={isNGO ? { background: "#F6F5F2", border: "1px solid #E4E4E4", color: "#372C27" } : undefined}>
+        <h4 className={isNGO ? "font-semibold mb-2 flex items-center gap-2" : "font-semibold text-blue-800 mb-2 flex items-center gap-2"}>
           <HelpCircle className="w-5 h-5" />
           What is ESG?
         </h4>
-        <p className="text-sm text-blue-700 mb-2">
+        <p className={isNGO ? "text-sm mb-2" : "text-sm text-blue-700 mb-2"}>
           <strong>ESG</strong> stands for <strong>Environmental, Social, and Governance</strong>. It is a framework used to assess how an organisation manages risks and opportunities related to sustainability and ethical impact.
         </p>
-        <ul className="text-sm text-blue-700 ml-4 list-disc space-y-1">
+        <ul className={isNGO ? "text-sm ml-4 list-disc space-y-1" : "text-sm text-blue-700 ml-4 list-disc space-y-1"}>
           <li><strong>Environmental:</strong> How the organisation impacts the natural environment (e.g., waste, emissions, resource use).</li>
           <li><strong>Social:</strong> How the organisation manages relationships with employees, suppliers, customers, and communities.</li>
           <li><strong>Governance:</strong> How the organisation is directed and controlled (e.g., leadership, policies, risk management, ethics).</li>
         </ul>
-        <p className="text-sm text-blue-700 mt-2">
+        <p className={isNGO ? "text-sm mt-2" : "text-sm text-blue-700 mt-2"}>
           Demonstrating strong ESG readiness helps attract funding, build trust with partners, and ensure long-term resilience.
         </p>
       </div>
