@@ -39,14 +39,16 @@ const CHECKS = {
   productsServices: [
     ["At least one offering", (d) => filled(d.offerings)],
     ["A primary offering", (d) => (Array.isArray(d.offerings) && d.offerings.length ? d.offerings.some((o) => o?.isPrimary) : null)],
-    ["Target market", (d) => filled(d.targetMarket)],
+    ["Target market", (d, a, ngo) => (ngo ? null : filled(d.targetMarket))],
     ["Customer references", (d, a, ngo) => (ngo ? null : named(d.keyClients).length > 0)],
   ],
   ownershipManagement: [
     ["Shareholders", (d, a, ngo) => (ngo ? null : named(d.shareholders).length > 0)],
     ["Directors or board members", (d) => named(d.directors).length > 0 || named(d.governingBody).length > 0],
     ["Executive team", (d) => named(d.executives).length > 0],
-    ["Directors' ID numbers (for the register)", (d) => {
+    // NGOs: trustees' IDs never block completion (NGO mode, 22 Dec 2026).
+    ["Directors' ID numbers (for the register)", (d, a, ngo) => {
+      if (ngo) return null
       const list = named(d.directors)
       return list.length ? list.every((x) => onRecord(x, "idNumber")) : null
     }],

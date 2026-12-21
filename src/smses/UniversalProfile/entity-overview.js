@@ -195,6 +195,18 @@ const sponsorTypes = [
   { value: "Advisor", label: "Advisor" },
 ]
 
+/* NGO funders and partners (NGO mode, 22 Dec 2026). "Catalyst" keeps the BIG directory, so a
+   programme on BIG can still be linked; the others are named in free text and never get profile access. */
+const ngoSponsorTypes = [
+  { value: "Corporate CSI", label: "Corporate CSI or donor company" },
+  { value: "Foundation", label: "Foundation or trust" },
+  { value: "Government", label: "Government, SETA or National Lottery" },
+  { value: "Development agency", label: "International development agency" },
+  { value: "Individual donors", label: "Individual donors" },
+  { value: "Catalyst", label: "Programme on BIG (Catalyst)" },
+  { value: "Other", label: "Other" },
+]
+
 const sponsorDirectory = {
   CMF: [
     { value: "cmf_001", label: "Ubuntu Capital Markets Fund" },
@@ -650,6 +662,9 @@ export default function EntityOverview({ data = {}, updateData, isNGO: isNgoProp
 
   const sponsorType = formData.sponsorType || ""
   const sponsorOptions = (dynamicSponsors && dynamicSponsors[sponsorType]) || sponsorDirectory[sponsorType] || []
+  const typeList = isNGO ? ngoSponsorTypes : sponsorTypes
+  // NGO funders outside BIG are typed in; only a BIG directory entry can be given profile access.
+  const freeTextSponsor = isNGO && sponsorType !== "Catalyst"
   const selectedSponsorLabel = sponsorOptions.find((s) => s.value === formData.sponsorName)?.label || ""
 
   return (
@@ -746,14 +761,17 @@ export default function EntityOverview({ data = {}, updateData, isNGO: isNgoProp
           </select>
         </FormField>
 
-        <FormField label={isNGO ? "Primary Sector / Field of Work" : "Economic Sector"} required>
+        {/* NGOs: Focus Areas covers the field of work, so the business-sector list is not asked. */}
+        {!isNGO && (
+        <FormField label="Economic Sector" required>
           <MultiSelectDropdown
             options={economicSectors}
             selected={formData.economicSectors || []}
             onChange={(value) => handleMultiSelectChange("economicSectors", value)}
-            placeholder={isNGO ? "Select field of work..." : "Select economic sectors..."}
+            placeholder="Select economic sectors..."
           />
         </FormField>
+        )}
 
         <FormField label="Countries of Operation" required>
           <MultiSelectDropdown
@@ -933,13 +951,26 @@ export default function EntityOverview({ data = {}, updateData, isNGO: isNgoProp
                 style={inputStyle}
               >
                 <option value="">{isNGO ? "Select partner / funder type" : "Select sponsor type"}</option>
-                {sponsorTypes.map((s) => (
+                {typeList.map((s) => (
                   <option key={s.value} value={s.value}>{s.label}</option>
                 ))}
               </select>
             </FormField>
 
-            {sponsorType && (
+            {sponsorType && freeTextSponsor && (
+              <FormField label="Name of the funder or partner">
+                <input
+                  type="text"
+                  name="sponsorName"
+                  value={formData.sponsorName || ""}
+                  onChange={handleSponsorNameChange}
+                  style={inputStyle}
+                  placeholder="e.g. the foundation's name"
+                />
+              </FormField>
+            )}
+
+            {sponsorType && !freeTextSponsor && (
               <FormField label={`Which ${sponsorType}?`}>
                 <select
                   name="sponsorName"
@@ -962,7 +993,7 @@ export default function EntityOverview({ data = {}, updateData, isNGO: isNgoProp
               </FormField>
             )}
 
-            {sponsorType && formData.sponsorName && (
+            {sponsorType && formData.sponsorName && !freeTextSponsor && (
               <FormField label="Do you give them permission to view your profile?">
                 <RadioGroup
                   name="sponsorViewPermission"

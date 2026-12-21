@@ -1029,6 +1029,7 @@ function NgoProgrammeCard({
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '12px',
+          flexWrap: 'wrap',
           padding: '12px 16px',
           backgroundColor: '#fdf6ed',
           cursor: 'pointer'
@@ -1042,13 +1043,14 @@ function NgoProgrammeCard({
             fontSize: '10px',
             fontWeight: '700',
             whiteSpace: 'nowrap',
+            flexShrink: 0, // badges never squeeze into each other (NGO mode, 22 Dec 2026)
             backgroundColor: offering.offeringType === 'Service' ? '#fce7f3' : '#dcfce7',
             color: offering.offeringType === 'Service' ? '#9d174d' : '#166534'
           }}>
             {offering.offeringType === 'Service' ? 'COMMUNITY SERVICE' : 'PROGRAMME'}
           </span>
           {offering.isPrimary && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '10px', fontWeight: '700', color: '#8B4513' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '10px', fontWeight: '700', color: '#8B4513', flexShrink: 0, whiteSpace: 'nowrap' }}>
               <Star size={12} fill="#8B4513" /> FLAGSHIP
             </span>
           )}
