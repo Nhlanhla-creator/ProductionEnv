@@ -11,7 +11,7 @@ import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
 import { buildSummary, DEFAULT_PREFS } from "../sharing/sharing"
 import { applicationStatus, greeting, profileStrength, STAGES, stageLabel, stageOf } from "../internModel"
-import { INTERN_SAMPLE_CRITICAL, INTERN_SAMPLE_EXTERNAL, INTERN_SAMPLE_OTHER } from "../../mos/preview/calendar"
+import { INTERN_SAMPLE_CRITICAL, INTERN_SAMPLE_EXTERNAL, INTERN_SAMPLE_OTHER } from "../internSamples"
 import { useSharedCalendar } from "../../calendar/calendarStore"
 
 const STAGE_COLOURS = [ACCENTS.slate, ACCENTS.petrol, ACCENTS.violet, ACCENTS.copper, ACCENTS.teal, STATUS.good, ACCENTS.olive]
@@ -138,7 +138,7 @@ export default function InternHome() {
   const today = new Date(new Date().toDateString())
   const upcoming = [
     ...(cal.demo ? [...INTERN_SAMPLE_EXTERNAL, ...INTERN_SAMPLE_CRITICAL, ...INTERN_SAMPLE_OTHER] : []),
-    ...cal.events.map((e) => ({ ...e, date: new Date(`${e.date}T00:00:00`) })),
+    ...cal.events,
     ...cal.external,
   ].filter((e) => e.date && ymd(e.date) >= today).sort((a, b) => ymd(a.date) - ymd(b.date)).slice(0, 4)
 
@@ -241,7 +241,7 @@ export default function InternHome() {
           <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
             {upcoming.map((e) => {
               const d = ymd(e.date)
-              const deadline = e.remind && !e.with && /close|due|upload|deadline/i.test(e.title)
+              const deadline = e.kind === "critical"
               return (
                 <li key={e.id} style={{ display: "flex", gap: 12, alignItems: "flex-start", border: `1px solid ${INK.line}`, borderRadius: RADIUS.control, padding: 12 }}>
                   <span style={{ flex: "none", width: 48, textAlign: "center", borderRadius: RADIUS.control, background: deadline ? STATUS.badSoft : `${ACCENTS.petrol}14`, padding: "6px 0" }}>
