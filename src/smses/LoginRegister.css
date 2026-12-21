@@ -1680,3 +1680,7 @@
 .auth-page.big-auth .input-text { font-size: 15px; color: #1C1C1C; }
 .auth-page.big-auth .role-selection label { font-size: 13px; font-weight: 600; color: #1C1C1C; }
 .auth-page.big-auth .forgot-password-link { display: block; align-self: center; width: 100%; max-width: 440px; }
+
+/* Slogan scales with the window so each line stays whole on laptops */
+.auth-page.big-auth .welcome-side h1.welcome-slogan { font-size: clamp(34px, 3.9vw, 56px); }
+.auth-page.big-auth .welcome-side { padding: 56px clamp(32px, 4.4vw, 64px); }
