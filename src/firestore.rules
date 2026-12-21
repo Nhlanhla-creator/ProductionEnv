@@ -789,7 +789,8 @@ match /invitations/{id} {
      'governanceCalendar', 'esgData'
     ];
    }
-   allow read: if includedCollection() && ((growthSuiteRead(recordId))); allow write: if includedCollection() && ((ownerWrite(recordId)));
+   // Governance Calendar: the company, its team and anyone it has given dashboard access to (live 21 Dec). ESG data unchanged here.
+   allow read: if includedCollection() && (ruleCollection == 'governanceCalendar' ? dashboardRead(recordId) : growthSuiteRead(recordId)); allow write: if includedCollection() && ((ownerWrite(recordId)));
 
   }
 

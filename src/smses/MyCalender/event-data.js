@@ -175,7 +175,7 @@ setStats({
   const cards = [
     {
       title: "Events Scheduled",
-      value: stats.created,
+      value: stats.scheduled ?? 0,
       description:
         "Scheduled events awaiting completion",
       className: "scheduled-card",
