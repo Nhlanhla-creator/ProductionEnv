@@ -55,72 +55,91 @@ const SERVER_RECOVERY_ENABLED = true;
 // Role cards configuration — outcome-first roles from the "BIG Marketplace
 // Role-Based User Journey Developer Brief". `id` values match Firestore's
 // roleArray/role fields and the routing maps below.
+const ROLE_GROUPS = [
+  { id: "grow", title: "Grow my organisation" },
+  { id: "support", title: "Fund, buy from or support SMEs/NGOs" },
+  { id: "skills", title: "Offer my skills" },
+];
+
+// `hidden` roles stay here so existing accounts keep their icons and routes,
+// but they are not offered in the "I am a" dropdown.
 const ROLE_CARDS = [
   {
     id: "Business",
-    title: "Business",
+    title: "SME",
+    group: "grow",
     icon: <Briefcase size={20} />,
-    hoverInfo: "SMEs and NGOs seeking growth, markets, suppliers, funding and partnerships.",
+    hoverInfo: "Small or medium business, start-up, co-op or social enterprise.",
   },
   {
     id: "NonProfit",
-    title: "NPOs",
+    title: "NGO",
+    group: "grow",
     icon: <HeartHandshake size={20} />,
-    hoverInfo: "NGOs/NPOs that are not primarily operating as catalysts.",
+    hoverInfo: "NPO, NPC, trust or voluntary association delivering programmes.",
   },
   {
     id: "Corporate",
     title: "Corporate",
+    group: "support",
     icon: <Building size={20} />,
-    hoverInfo: "Large companies looking for suppliers, innovation, partnerships, or ESD opportunities.",
+    hoverInfo: "Suppliers, ESD, CSI and internship sponsorship.",
+  },
+  {
+    id: "Procurement",
+    title: "Procurement & Buyer",
+    group: "support",
+    icon: <Building2 size={20} />,
+    hoverInfo: "Find verified suppliers and manage ESD cohorts.",
   },
   {
     id: "Investor",
     title: "Investor/Funder",
+    group: "support",
     icon: <TrendingUp size={20} />,
     hoverInfo: "Banks, VCs, angel investors, DFIs, grant makers.",
   },
   {
     id: "Catalyst",
     title: "Catalyst",
+    group: "support",
     icon: <Rocket size={20} />,
-    hoverInfo: "Organisations that enable business growth (ESD programmes, incubators, accelerators, development agencies, industry associations, universities, consultants, etc.).",
+    hoverInfo: "ESD programmes, incubators, accelerators, universities and NGOs that support other organisations.",
   },
   {
     id: "CapitalMarketFacilitators",
-    title: "Capital and Market Facilitators",
+    title: "Capital & Market Facilitator",
+    group: "support",
     icon: <Landmark size={20} />,
-    hoverInfo: "Organisations that help connect SMEs/NGOs to capital and market opportunities.",
+    hoverInfo: "Connect SMEs/NGOs to capital and market opportunities.",
   },
   {
     id: "BusinessAssociation",
-    title: "Association and Member Organisations",
+    title: "Association",
+    group: "support",
     icon: <Globe size={20} />,
-    hoverInfo: "Network, collaborate, and build meaningful partnerships across the business ecosystem.",
+    hoverInfo: "Associations and member organisations.",
   },
   {
     id: "Advisors",
     title: "Advisor",
+    group: "skills",
     icon: <Users size={20} />,
-    hoverInfo: "Offer your expertise to growing SMEs/NGOs.",
+    hoverInfo: "Mentor, consultant or board member for SMEs/NGOs.",
   },
   {
     id: "Interns",
     title: "Intern",
+    group: "skills",
     icon: <GraduationCap size={20} />,
-    hoverInfo: "Gain valuable experience, learn from industry experts.",
+    hoverInfo: "Student or graduate looking for workplace experience.",
   },
   {
     id: "InternSponsor",
     title: "Intern Sponsor",
+    hidden: true,
     icon: <Award size={20} />,
-    hoverInfo: "Sponsor internship programs and build talent pipelines.",
-  },
-  {
-    id: "Procurement",
-    title: "Procurement & Buyer",
-    icon: <Building2 size={20} />,
-    hoverInfo: "Corporate buyers and procurement teams discovering verified suppliers and managing ESD cohorts.",
+    hoverInfo: "Sponsors register as Corporate or Catalyst.",
   },
 ];
 
@@ -141,6 +160,15 @@ const ROLE_OBJECTIVES = {
     { id: "join-programme", title: "Join an ESD, incubator, accelerator or development programme", service: "Programme Matching + BIG Score + Growth Suite" },
     { id: "offer-services", title: "Offer professional or advisory services", service: "Business Marketplace + Advisor Marketplace" },
     { id: "not-sure", title: "Help me decide where to start", service: "Guided recommendations" },
+  ],
+  NonProfit: [
+    { id: "readiness", title: "Build credibility with donors and partners", service: "BIG Score" },
+    { id: "compliance-fix", title: "Get NPO, PBO and 18A compliance right and keep documents current", service: "Compliance Vault" },
+    { id: "funding", title: "Find grants, donors and CSI funding", service: "Funding Matchmaking" },
+    { id: "improve-execution", title: "Show our impact (M&E and impact reports)", service: "Growth Suite" },
+    { id: "sell-b2b", title: "Earn income: sell services, bid for tenders, find partners", service: "Procurement Matchmaking" },
+    { id: "compliance-maintain", title: "Strengthen our board and governance", service: "Compliance Vault + Governance" },
+    { id: "find-advisor", title: "Find advisors, trustees, interns or volunteers, or join a capacity-building programme", service: "Advisor Marketplace + Programme Matching" },
   ],
   Corporate: [
     { id: "find-suppliers", title: "Find and verify capable suppliers", service: "Procurement Matchmaking + Supplier Intelligence + BIG Score" },
@@ -174,6 +202,7 @@ const ROLE_OBJECTIVES = {
     { id: "match-participants", title: "Match participants to markets, capital, advisors or interns", service: "Marketplace Matching" },
     { id: "manage-providers", title: "Manage service providers and interventions", service: "Cohort Management + Growth Suite" },
     { id: "report-outcomes", title: "Report outcomes to a corporate, funder or public sponsor", service: "Programme Intelligence + Portfolio Intelligence" },
+    { id: "sponsor-internships", title: "Sponsor or manage internships and graduate placements", service: "Internship Management + Internship Marketplace" },
   ],
   CapitalMarketFacilitators: [
     { id: "onboard-clients", title: "Onboard and manage SME clients", service: "Client & Portfolio Management" },
@@ -211,7 +240,6 @@ const ROLE_OBJECTIVES = {
 // Legacy role ids (kept for backward compatibility) reuse the nearest brief role's objective set
 const getObjectivesForRole = (roleId) => {
   if (ROLE_OBJECTIVES[roleId]) return ROLE_OBJECTIVES[roleId];
-  if (roleId === "NonProfit") return ROLE_OBJECTIVES.Business;
   if (roleId === "InternSponsor") return ROLE_OBJECTIVES.Corporate;
   if (roleId === "SMSEs" || roleId === "SMSE" || roleId === "SMEs") return ROLE_OBJECTIVES.Business;
   if (roleId === "Accelerators") return ROLE_OBJECTIVES.Catalyst;
@@ -226,7 +254,7 @@ const ROLE_DEFINITIONS = {
   Business: {
     roleType: "Organisation",
     chooseIf: "Choose this if your organisation wants to grow, sell, buy, raise funding, strengthen readiness or access business support.",
-    typicallyUsedBy: "SMEs, start-ups, scale-ups, social enterprises, co-operatives and NPOs seeking markets, capital or organisational growth.",
+    typicallyUsedBy: "SMEs, start-ups, scale-ups, social enterprises and co-operatives seeking markets, capital or organisational growth.",
     whatYouCanDo: [
       "Build a trusted business profile",
       "Get compliance and accreditations right",
@@ -2064,13 +2092,13 @@ const handleAdvisorCriteriaCancel = () => {
           <style>{`
             .role-quiz-modal { background: #fff; border-radius: 16px; padding: 28px; width: 440px; max-width: 100%; position: relative; }
             .quiz-options { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
-            .quiz-option { text-align: left; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 10px; background: #fff; font-size: 14px; cursor: pointer; }
-            .quiz-option:hover { background: #f8fafc; border-color: #6366f1; }
+            .quiz-option { text-align: left; padding: 12px 14px; border: 1px solid #E4E4E4; border-radius: 10px; background: #fff; font-size: 14px; cursor: pointer; }
+            .quiz-option:hover { background: #F6F5F2; border-color: #372C27; }
             .quiz-recommendation { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
             .quiz-recommendation-label { font-size: 13px; font-weight: 600; color: #374151; }
-            .quiz-recommended-card { border: 1px solid #c7d2fe; background: #eef2ff; border-radius: 10px; padding: 12px; }
-            .quiz-recommended-card-title { display: flex; align-items: center; gap: 8px; font-weight: 600; color: #4338ca; margin-bottom: 4px; }
-            .quiz-recommended-card-text { font-size: 13px; color: #4b5563; margin: 0; }
+            .quiz-recommended-card { border: 1px solid #BCAE9C; background: #F1EFEA; border-radius: 10px; padding: 12px; }
+            .quiz-recommended-card-title { display: flex; align-items: center; gap: 8px; font-weight: 600; color: #372C27; margin-bottom: 4px; }
+            .quiz-recommended-card-text { font-size: 13px; color: #424242; margin: 0; }
           `}</style>
         </div>
       </div>
@@ -2087,14 +2115,15 @@ const handleAdvisorCriteriaCancel = () => {
 
     return (
       <div className="modal-overlay">
-        <div className="objective-modal">
-          <button className="modal-close" onClick={() => setShowObjectiveModal(false)}>
+        <div className="objective-modal" role="dialog" aria-modal="true" aria-labelledby="objective-modal-title">
+          <button className="modal-close" onClick={() => setShowObjectiveModal(false)} aria-label="Close">
             <X size={20} />
           </button>
 
-          <div className="modal-header">
-            <h3>What do you want to achieve first as a {primaryRoleTitle}?</h3>
-            <p>Pick everything relevant, then mark your top priority.</p>
+          <div className="objective-modal-header">
+            <span className="objective-modal-step">Your objectives · {primaryRoleTitle}</span>
+            <h3 id="objective-modal-title">What do you want BIG to help your organisation with?</h3>
+            <p>Pick what matters now and star your main goal. We only switch on what you choose.</p>
           </div>
 
           <div className="objective-options">
@@ -2117,7 +2146,7 @@ const handleAdvisorCriteriaCancel = () => {
                       className={`objective-primary-btn ${isPrimary ? "active" : ""}`}
                       onClick={() => handleSetPrimaryObjective(obj.id)}
                     >
-                      {isPrimary ? "★ Primary" : "Set as primary"}
+                      {isPrimary ? "★ Main goal" : "☆ Make main"}
                     </button>
                   )}
                 </div>
@@ -2127,23 +2156,38 @@ const handleAdvisorCriteriaCancel = () => {
 
           {errors.objective && <p className="error-text">{errors.objective}</p>}
 
-          <button
-            type="button"
-            className="primary-btn"
-            style={{ width: "100%", marginTop: "16px" }}
-            onClick={() => setShowObjectiveModal(false)}
-          >
-            Done
-          </button>
+          <div className="objective-modal-footer">
+            <span className="objective-modal-count">{selectedObjectives.length} chosen</span>
+            <button
+              type="button"
+              className="primary-btn objective-done-btn"
+              onClick={() => setShowObjectiveModal(false)}
+            >
+              Done
+            </button>
+          </div>
 
           <style>{`
-            .objective-modal { background: #fff; border-radius: 16px; padding: 28px; width: 480px; max-width: 100%; position: relative; max-height: 85vh; overflow-y: auto; }
-            .objective-options { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
-            .objective-option { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid #e5e7eb; border-radius: 8px; }
-            .objective-option.selected { background: #f8fafc; border-color: #c7d2fe; }
-            .objective-option-main { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; cursor: pointer; flex: 1; }
-            .objective-primary-btn { flex-shrink: 0; font-size: 11px; padding: 4px 8px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; white-space: nowrap; }
-            .objective-primary-btn.active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+            .objective-modal { background: #FFFFFF; border-radius: 16px; padding: 32px; width: 860px; max-width: calc(100vw - 32px); position: relative; max-height: 88vh; overflow-y: auto; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+            .objective-modal-header { padding-right: 32px; }
+            .objective-modal-step { font-size: 13px; font-weight: 600; color: #754A2D; }
+            .objective-modal-header h3 { margin: 6px 0 6px; font-size: 24px; line-height: 1.25; font-weight: 600; color: #1C1C1C; letter-spacing: -0.01em; }
+            .objective-modal-header p { margin: 0; font-size: 14px; color: #6B6B6B; }
+            .objective-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+            .objective-option { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 14px 16px; border: 1px solid #E4E4E4; border-radius: 12px; background: #FFFFFF; }
+            .objective-option.selected { border: 2px solid #372C27; padding: 13px 15px; }
+            .objective-option-main { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.4; font-weight: 500; color: #1C1C1C; cursor: pointer; flex: 1; }
+            .objective-option-main input { width: 18px; height: 18px; margin-top: 1px; accent-color: #372C27; flex-shrink: 0; }
+            .objective-primary-btn { flex-shrink: 0; font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #6B6B6B; cursor: pointer; white-space: nowrap; }
+            .objective-primary-btn.active { background: #372C27; border-color: #372C27; color: #FFFFFF; }
+            .objective-modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 24px; }
+            .objective-modal-count { font-size: 13px; color: #6B6B6B; }
+            .objective-done-btn { width: auto !important; min-width: 160px; margin: 0 !important; }
+            @media (max-width: 640px) {
+              .objective-modal { padding: 24px 18px; }
+              .objective-options { grid-template-columns: 1fr; }
+              .objective-modal-header h3 { font-size: 20px; }
+            }
           `}</style>
         </div>
       </div>
@@ -2171,7 +2215,11 @@ const handleAdvisorCriteriaCancel = () => {
             maxHeight: roleDropdownPos.maxHeight,
           }}
         >
-          {ROLE_CARDS.map((card) => {
+          {ROLE_GROUPS.map((group) => [
+            <li key={`group-${group.id}`} className="role-dropdown-group" role="presentation">
+              {group.title}
+            </li>,
+            ...ROLE_CARDS.filter((c) => c.group === group.id && !c.hidden).map((card) => {
             const isSelected = roles.includes(card.id);
             const isExpanded = expandedRoleId === card.id;
             const def = ROLE_DEFINITIONS[card.id];
@@ -2197,8 +2245,8 @@ const handleAdvisorCriteriaCancel = () => {
                   <span className="role-dropdown-option-icon">{card.icon}</span>
                   <span className="role-dropdown-option-main">
                     <span className="role-dropdown-option-text">{card.title}</span>
-                    {def && (
-                      <span className="role-dropdown-option-subtext">{def.chooseIf}</span>
+                    {card.hoverInfo && (
+                      <span className="role-dropdown-option-subtext">{card.hoverInfo}</span>
                     )}
                   </span>
                   {def && (
@@ -2227,7 +2275,8 @@ const handleAdvisorCriteriaCancel = () => {
                 )}
               </li>
             );
-          })}
+          }),
+          ])}
         </ul>,
         document.body
       );
@@ -2235,7 +2284,7 @@ const handleAdvisorCriteriaCancel = () => {
     return (
       <div className="role-dropdown-wrapper" ref={roleDropdownRef}>
         <button type="button" className="help-me-choose-link" onClick={openRoleQuiz}>
-          Not sure yet? Help me choose →
+          Not sure? Help me choose
         </button>
 
         <button
@@ -2263,6 +2312,8 @@ const handleAdvisorCriteriaCancel = () => {
           />
         </button>
 
+        <p className="role-sponsor-hint">Sponsoring interns? Choose Corporate or Catalyst.</p>
+
         {menu}
 
         <style>{`
@@ -2275,10 +2326,24 @@ const handleAdvisorCriteriaCancel = () => {
             border: none;
             padding: 0 0 8px;
             font-size: 12px;
-            color: #4f46e5;
+            color: #754A2D;
+            font-weight: 600;
             cursor: pointer;
-            text-decoration: underline;
+            text-decoration: none;
             display: block;
+          }
+          .role-dropdown-group {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            padding: 10px 10px 4px;
+          }
+          .role-sponsor-hint {
+            font-size: 12px;
+            color: #6B6B6B;
+            margin: 6px 0 0;
           }
           .role-dropdown-trigger {
             width: 100%;
@@ -2287,7 +2352,7 @@ const handleAdvisorCriteriaCancel = () => {
             justify-content: space-between;
             gap: 8px;
             padding: 10px 14px;
-            border: 1px solid #d1d5db;
+            border: 1px solid #E4E4E4;
             border-radius: 10px;
             background: #fff;
             cursor: pointer;
@@ -2296,7 +2361,7 @@ const handleAdvisorCriteriaCancel = () => {
             text-align: left;
           }
           .role-dropdown-trigger.has-error {
-            border-color: #e11d48;
+            border-color: #C2352B;
           }
           .role-dropdown-trigger-content {
             display: flex;
@@ -2311,11 +2376,11 @@ const handleAdvisorCriteriaCancel = () => {
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            background: #f1f5f9;
+            background: #F1EFEA;
             border-radius: 999px;
             padding: 3px 10px;
             font-size: 12px;
-            color: #1f2937;
+            color: #1C1C1C;
             white-space: nowrap;
           }
           .role-dropdown-chevron {
@@ -2331,7 +2396,7 @@ const handleAdvisorCriteriaCancel = () => {
             z-index: 9999;
             overflow-y: auto;
             background: #fff;
-            border: 1px solid #d1d5db;
+            border: 1px solid #E4E4E4;
             border-radius: 10px;
             box-shadow: 0 8px 24px rgba(0,0,0,0.18);
             list-style: none;
@@ -2355,7 +2420,7 @@ const handleAdvisorCriteriaCancel = () => {
             background: #F1F1F1;
           }
           .role-dropdown-option.selected .role-dropdown-option-row {
-            background: #eef2ff;
+            background: #F1EFEA;
           }
           .role-dropdown-option-checkbox input {
             pointer-events: none;
@@ -2366,7 +2431,7 @@ const handleAdvisorCriteriaCancel = () => {
           .role-dropdown-option-icon {
             display: flex;
             align-items: center;
-            color: #4b5563;
+            color: #424242;
             margin-top: 1px;
           }
           .role-dropdown-option-main {
@@ -2391,7 +2456,7 @@ const handleAdvisorCriteriaCancel = () => {
           }
           .role-info-toggle.open {
             transform: rotate(180deg);
-            color: #4f46e5;
+            color: #372C27;
           }
           .role-dropdown-option-details {
             padding: 4px 10px 12px 40px;
@@ -2406,14 +2471,14 @@ const handleAdvisorCriteriaCancel = () => {
           }
           .role-detail-text {
             font-size: 12px;
-            color: #4b5563;
+            color: #424242;
             margin: 0 0 4px;
           }
           .role-detail-list {
             margin: 0;
             padding-left: 16px;
             font-size: 12px;
-            color: #4b5563;
+            color: #424242;
           }
           .role-detail-list li {
             margin-bottom: 2px;
@@ -2457,9 +2522,9 @@ const handleAdvisorCriteriaCancel = () => {
           .primary-role-selection { margin-top: 10px; }
           .primary-role-selection label { font-size: 12px; font-weight: 600; color: #6B6B6B; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.02em; }
           .primary-role-options { display: flex; flex-wrap: wrap; gap: 8px; }
-          .primary-role-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid #d1d5db; background: #fff; font-size: 13px; cursor: pointer; transition: all 0.15s ease; }
-          .primary-role-chip:hover { border-color: #a5b4fc; background: #f8fafc; }
-          .primary-role-chip.selected { background: #eef2ff; border-color: #6366f1; color: #4338ca; font-weight: 600; }
+          .primary-role-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid #E4E4E4; background: #fff; font-size: 13px; cursor: pointer; transition: all 0.15s ease; }
+          .primary-role-chip:hover { border-color: #BCAE9C; background: #F6F5F2; }
+          .primary-role-chip.selected { background: #F1EFEA; border-color: #372C27; color: #372C27; font-weight: 600; }
         `}</style>
       </div>
     );
@@ -2501,10 +2566,10 @@ const handleAdvisorCriteriaCancel = () => {
         {errors.objective && <p className="error-text">{errors.objective}</p>}
 
         <style>{`
-          .objective-summary { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: #f8fafc; flex-wrap: wrap; }
+          .objective-summary { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: #F6F5F2; flex-wrap: wrap; }
           .objective-summary-text { font-size: 13px; color: #374151; }
           .objective-summary-placeholder { color: #6B6B6B; }
-          .objective-summary-edit { flex-shrink: 0; font-size: 12px; padding: 6px 12px; border-radius: 8px; border: 1px solid #6366f1; background: #fff; color: #4f46e5; cursor: pointer; font-weight: 600; }
+          .objective-summary-edit { flex-shrink: 0; font-size: 12px; padding: 6px 12px; border-radius: 8px; border: 1px solid #372C27; background: #fff; color: #372C27; cursor: pointer; font-weight: 600; }
         `}</style>
       </div>
     );
@@ -2578,12 +2643,10 @@ const handleAdvisorCriteriaCancel = () => {
         {isLoading ? (
           <span className="loading-button">
             <Loader2 className="animate-spin" size={16} />
-            Creating Account...
+            Creating account...
           </span>
         ) : (
-          <>
-            Create Account <Rocket size={16} />
-          </>
+          "Create account"
         )}
       </button>
     </form>
@@ -2621,30 +2684,75 @@ const handleAdvisorCriteriaCancel = () => {
         {isLoading ? (
           <span className="loading-button">
             <Loader2 className="animate-spin" size={16} />
-            Logging in...
+            Signing in...
           </span>
         ) : (
-          <>
-            Login! <Smile size={16} />
-          </>
+          "Sign in"
         )}
       </button>
     </form>
   );
 
   return (
-    <div className="auth-page">
+    <div className="auth-page big-auth">
       <div className="auth-box">
+        {/* Brand side */}
+        <aside className="welcome-side" aria-label="BIG Marketplace">
+          <svg className="welcome-art" aria-hidden="true" viewBox="0 0 640 900" preserveAspectRatio="xMidYMid slice" fill="none">
+            <g stroke="#9E6E3C" strokeOpacity="0.35" strokeWidth="1">
+              <circle cx="470" cy="560" r="64" />
+              <circle cx="470" cy="560" r="140" />
+              <circle cx="470" cy="560" r="230" />
+              <circle cx="470" cy="560" r="330" />
+              <line x1="470" y1="560" x2="250" y2="420" />
+              <line x1="470" y1="560" x2="600" y2="330" />
+              <line x1="470" y1="560" x2="330" y2="760" />
+            </g>
+            <circle cx="250" cy="420" r="6" fill="#9E6E3C" fillOpacity="0.8" />
+            <circle cx="600" cy="330" r="6" fill="#9E6E3C" fillOpacity="0.8" />
+            <circle cx="330" cy="760" r="6" fill="#9E6E3C" fillOpacity="0.8" />
+            <circle cx="470" cy="560" r="10" fill="#B0683A" />
+          </svg>
+          <div className="welcome-brand">
+            <span className="welcome-logo">BIG</span>
+            <span>BIG Marketplace</span>
+          </div>
+          <div className="welcome-content">
+            <p className="welcome-eyebrow">For SMEs/NGOs and the people who back them</p>
+            <h1 className="welcome-slogan">
+              <span>BIG</span> on Ideas.<br />
+              <span>BIG</span> on Growth.<br />
+              <span>BIG</span> on Impact.
+            </h1>
+            <p className="welcome-lead">Be seen as ready. Get matched to grow.</p>
+            <div className="welcome-features">
+              <div className="welcome-feature">
+                <CheckCircle size={22} className="feature-icon" />
+                <span>Verified profile</span>
+              </div>
+              <div className="welcome-feature">
+                <TrendingUp size={22} className="feature-icon" />
+                <span>BIG Score</span>
+              </div>
+              <div className="welcome-feature">
+                <Users size={22} className="feature-icon" />
+                <span>Matching</span>
+              </div>
+            </div>
+          </div>
+          <p className="welcome-foot">Funders, corporates, catalysts, advisors and interns on one platform.</p>
+        </aside>
+
         <div className="form-side">
           <div className="form-header">
-            <h2>{isRegistering ? "Create Your Account!" : "Welcome Back!"}</h2>
-            <div
-              className={`icon-container ${
-                isRegistering ? "register" : "login"
-              }`}
-            >
-              {isRegistering ? <Rocket size={24} /> : <Smile size={24} />}
-            </div>
+            <h2>{isRegistering ? "Create your account" : "Welcome back"}</h2>
+            <p className="form-subtitle">
+              {isRegistering
+                ? codeSent
+                  ? "One last step: confirm your email."
+                  : "Set up your organisation's dashboard in three steps."
+                : "Sign in to your organisation's dashboard."}
+            </p>
           </div>
 
           {authError && <div className="auth-error">{authError}</div>}
@@ -2657,53 +2765,24 @@ const handleAdvisorCriteriaCancel = () => {
               : renderLoginForm()}
           </div>
 
-          <p className="switch-link">
-            {isRegistering ? (
-              <>
-                "Already a member of the BIG Circle"?{" "}
-                <span onClick={() => setIsRegistering(false)}>Login</span>
-              </>
-            ) : (
-              <>
-                New to the family?{" "}
-                <span onClick={() => setIsRegistering(true)}>Join us!</span>
-              </>
-            )}
-          </p>
-
           {!isRegistering && (
-            <p
+            <button
+              type="button"
               className="forgot-password-link"
               onClick={() => setShowForgotPasswordModal(true)}
             >
               Forgot your password?
-            </p>
+            </button>
           )}
-        </div>
 
-        {/* Welcome Side */}
-        <div className={`welcome-side ${isRegistering ? "top-aligned" : ""}`}>
-          <div className="welcome-content">
-            <h1>Welcome Home!</h1>
-            <p>
-              Delivering integrated solutions through expert consulting, market
-              access, investor connections, and impactful community engagement.
-            </p>
-            <div className="welcome-features">
-              <div className="welcome-feature">
-                <Rocket size={20} className="feature-icon" />
-                <span>BIG on Ideas</span>
-              </div>
-              <div className="welcome-feature">
-                <HeartHandshake size={20} className="feature-icon" />
-                <span>BIG on Growth</span>
-              </div>
-              <div className="welcome-feature">
-                <Briefcase size={20} className="feature-icon" />
-                <span>BIG on Impact</span>
-              </div>
-            </div>
-          </div>
+          <div className="switch-divider"><span>{isRegistering ? "Already on BIG?" : "New to BIG?"}</span></div>
+          <button
+            type="button"
+            className="switch-btn"
+            onClick={() => setIsRegistering(!isRegistering)}
+          >
+            {isRegistering ? "Sign in" : "Create an account"}
+          </button>
         </div>
       </div>
 
