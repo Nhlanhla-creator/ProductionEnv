@@ -5,6 +5,7 @@ import { createPortal } from "react-dom"
 import {
   FileText,
   MessageCircle,
+  ArrowRight,
   Send,
   Check,
   X,
@@ -37,6 +38,9 @@ import { getFunctions, httpsCallable } from "firebase/functions"
    imports "../../firebaseConfig", so it needs to sit at the same depth. */
 import BusinessDetailsModal from "./BusinessDetailsModal"
 import ShareChoices from "../sharing/ShareChoices"
+import SmartTable from "../../components/smartTable/SmartTable"
+import { ACCENTS, INK, ROLE, STATUS } from "../../design/kit"
+import { fundedBy, stageLabel, stageOf } from "../internModel"
 import { buildShared } from "../sharing/sharing"
 
 /* ════════════════════════════════════════════════════════════════════════════
@@ -1246,7 +1250,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
                     ApplicationOverview.internshipTitle ||
                     Application.internRolesText ||
                     matchPrefs.supportFocus ||
-                    "Not Provided",
+                    "Internship",
                   briefDescription: {
                     title: `Internship at ${overview.registeredName || overview.organizationName || "Organization"}`,
                     company: overview.registeredName || overview.organizationName || "Organization",
@@ -2756,6 +2760,58 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
     { type: "ratingRecommendation", label: "Rating", options: ratingOptions },
   ]
 
+  /* Columns for the premium table. Statuses are grouped into the stages an intern understands (internModel). */
+  const stagePill = (id) => ({
+    background: id === "declined" ? STATUS.badSoft : id === "offer" || id === "placed" || id === "completed" ? STATUS.goodSoft : id === "matched" ? ROLE.tagBg : STATUS.infoSoft,
+    color: id === "declined" ? STATUS.bad : id === "offer" || id === "placed" || id === "completed" ? STATUS.good : id === "matched" ? INK.ink : STATUS.info,
+  })
+  const fundedOf = (i) => fundedBy({ fundType: i.fundingRoute || i.stipendSource || "", funding: /pro-?bono|not specified/i.test(i.stipend || "") ? "none" : i.fundingRoute ? "" : i.stipend ? "paid by the host" : "" })
+  const internColumns = [
+    { key: "smseName", label: "Host", width: 240, pinned: true, sortValue: (i) => i.smseName,
+      render: (i) => (
+        <span style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+          <span aria-hidden="true" style={{ width: 32, height: 32, borderRadius: 8, background: ACCENTS.teal, color: "#fff", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 13, flex: "none" }}>{(i.smseName || "?").charAt(0)}</span>
+          <span style={{ minWidth: 0 }}>
+            <button type="button" onClick={() => handleViewDetails(i)} style={{ all: "unset", cursor: "pointer", fontWeight: 600, color: INK.ink, display: "block", overflow: "hidden", textOverflow: "ellipsis" }}>{i.smseName}</button>
+            {i.location && i.location !== "N/A" && <span style={{ display: "block", fontSize: 12, color: INK.muted }}>{i.location}</span>}
+          </span>
+        </span>
+      ) },
+    { key: "internshipRole", label: "Role", width: 220, sortValue: (i) => i.internshipRole,
+      render: (i) => (
+        <span style={{ display: "grid", gap: 4 }}>
+          <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{i.internshipRole && i.internshipRole !== "Not Provided" ? i.internshipRole : "Internship"}</span>
+          <button type="button" onClick={() => handleViewBrief(i)} style={{ all: "unset", cursor: "pointer", fontSize: 12, fontWeight: 600, color: ROLE.link }}>Read the brief</button>
+        </span>
+      ) },
+    { key: "matchPercentage", label: "Fit", width: 170, align: "left", sortValue: (i) => i.matchPercentage || 0, exportValue: (i) => `${i.matchPercentage || 0}%`,
+      render: (i) => {
+        const pct = i.matchPercentage || 0
+        const c = pct >= 75 ? STATUS.good : pct >= 50 ? ACCENTS.copper : STATUS.bad
+        return (
+          <span style={{ display: "grid", gap: 4 }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span aria-hidden="true" style={{ flex: 1, height: 8, borderRadius: 999, background: INK.line, overflow: "hidden" }}><span style={{ display: "block", width: `${pct}%`, height: "100%", background: c }} /></span>
+              <strong style={{ color: INK.ink, fontSize: 13 }}>{pct}%</strong>
+            </span>
+            <button type="button" onClick={() => handleViewMatchBreakdown(i)} style={{ all: "unset", cursor: "pointer", fontSize: 12, fontWeight: 600, color: ROLE.link }}>Why this match?</button>
+          </span>
+        )
+      } },
+    { key: "status", label: "Stage", width: 150, filter: "options", options: () => ["Matched", "Applied", "Shortlisted", "Interview", "Offer", "Placed", "Completed", "Not this time"],
+      sortValue: (i) => stageLabel(stageOf(statusOf(i))), exportValue: (i) => stageLabel(stageOf(statusOf(i))),
+      render: (i) => { const id = stageOf(statusOf(i)); const st = stagePill(id); return <span style={{ display: "inline-block", padding: "3px 10px", borderRadius: 999, fontSize: 12, fontWeight: 600, background: st.background, color: st.color }}>{stageLabel(id)}</span> } },
+    { key: "stipend", label: "Stipend", width: 150, filter: "options", sortValue: (i) => i.stipend,
+      render: (i) => <span style={{ fontWeight: 600, color: /pro-?bono|not specified/i.test(i.stipend || "") ? INK.muted : INK.ink }}>{/not specified/i.test(i.stipend || "") ? "To be confirmed" : /pro-?bono/i.test(i.stipend || "") ? "No stipend" : i.stipend}</span> },
+    { key: "fundedBy", label: "Funded by", width: 170, filter: "options", sortValue: (i) => fundedOf(i).label, exportValue: (i) => fundedOf(i).label,
+      hint: "Who pays the stipend: the host, a sponsor, or both.",
+      render: (i) => { const f = fundedOf(i); const c = { host: ACCENTS.teal, sponsor: ACCENTS.violet, shared: ACCENTS.copper, none: INK.muted, unknown: INK.muted }[f.id]; return <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}><span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 999, background: c }} />{f.label}</span> } },
+    { key: "sector", label: "Sector", width: 160, filter: "options", sortValue: (i) => i.sector,
+      render: (i) => <span style={{ display: "inline-block", padding: "2px 10px", borderRadius: 999, background: ROLE.tagBg, fontSize: 12 }}>{i.sector || "-"}</span> },
+    { key: "startDate", label: "Start", width: 130, sortValue: (i) => toISODateOnly(i.startDate) || "", render: (i) => formatDateValue(i.startDate) || i.startDate || "-" },
+    { key: "operationStage", label: "Business stage", width: 150, defaultVisible: false, filter: "options", sortValue: (i) => i.operationStage },
+  ]
+
   /* ═══════════════════════════════════════════════════════════════════════
      Render
 
@@ -2794,547 +2850,46 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
         </div>
       )}
 
-      {/* Toolbar */}
-      <div className="bg-[#faf7f2] rounded-t-2xl p-4 border border-[#e6d7c3] border-b-0 shadow-sm">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg font-bold text-[#4a352f] m-0">My Matches</h2>
-            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#4a352f] border border-[#c8b6a6]">
-              <LayoutGrid size={12} className="text-[#7d5a50] flex-shrink-0" />
-              Viewing: {activeView.name}
-              {activeView.description && <span className="font-normal text-[#a89482]"> — {activeView.description}</span>}
-            </span>
-            {stageFilter && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#a67c52]/10 text-[#7d5a50] border border-[#a67c52]/40">
-                Stage: {stageFilter}
-              </span>
-            )}
-            {activeFilterCount > 0 && (
-              <>
-                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#fff3e0] text-[#e65100] border border-[#e65100]/30">
-                  <SlidersHorizontal size={12} /> {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""} active
-                </span>
-                <button
-                  onClick={clearAllFilters}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#a67c52] hover:text-[#4a352f] hover:bg-white border border-[#e6d7c3] transition-colors"
-                >
-                  Clear all filters
-                </button>
-              </>
-            )}
-            {collapsedByViewport > 0 && (
-              <span className="px-3 py-1.5 rounded-xl text-xs font-medium text-[#a89482] border border-[#e6d7c3]">
-                {collapsedByViewport} column{collapsedByViewport > 1 ? "s" : ""} hidden on this screen size
-              </span>
-            )}
-          </div>
-
-          <div className="relative">
-            <button
-              onClick={(e) => {
-                if (showCustomizeMenu) {
-                  setShowCustomizeMenu(false)
-                  setCustomizeMenuRect(null)
-                } else {
-                  setCustomizeMenuRect(e.currentTarget.getBoundingClientRect())
-                  setShowCustomizeMenu(true)
-                  setShowNewViewForm(false)
-                  setEditingViewMeta(null)
-                }
-              }}
-              className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#c8b6a6] rounded-xl text-sm text-[#4a352f] hover:bg-[#f5f0e1] transition-all shadow-sm"
-            >
-              <SlidersHorizontal size={16} /> Customize Table{" "}
-              <ChevronDown size={14} className={`transition-transform ${showCustomizeMenu ? "rotate-180" : ""}`} />
-            </button>
-
-            {showCustomizeMenu &&
-              customizeMenuRect &&
-              (() => {
-                const panelWidth = 340
-                const margin = 12
-                let left = customizeMenuRect.right - panelWidth
-                left = Math.min(Math.max(left, margin), window.innerWidth - panelWidth - margin)
-                const spaceBelow = window.innerHeight - customizeMenuRect.bottom - margin - 8
-                const spaceAbove = customizeMenuRect.top - margin - 8
-                const openUpward = spaceBelow < 320 && spaceAbove > spaceBelow
-                const maxHeight = Math.max(200, Math.min(640, openUpward ? spaceAbove : spaceBelow))
-                const top = openUpward ? undefined : customizeMenuRect.bottom + 8
-                const bottom = openUpward ? window.innerHeight - customizeMenuRect.top + 8 : undefined
-                const allViews = Object.values(viewsState.views).sort((a, b) =>
-                  a.builtin ? -1 : b.builtin ? 1 : a.name.localeCompare(b.name),
-                )
-
-                return (
-                  <PopupPortal>
-                    <div
-                      className="fixed inset-0 z-40"
-                      onClick={() => {
-                        setShowCustomizeMenu(false)
-                        setCustomizeMenuRect(null)
-                        setShowNewViewForm(false)
-                        setEditingViewMeta(null)
-                      }}
-                    />
-                    <div
-                      className="fixed bg-white rounded-2xl shadow-2xl border border-[#e6d7c3] p-5 z-50 overflow-y-auto"
-                      style={{ left, width: panelWidth, top, bottom, maxHeight }}
-                    >
-                      <h4 className="text-sm font-semibold text-[#4a352f] mb-1">Views</h4>
-                      <p className="text-xs text-[#a89482] mb-3">Edits below auto-save into whichever view is selected.</p>
-                      <div className="space-y-1 mb-3">
-                        {allViews.map((view) => {
-                          const isActive = view.id === viewsState.activeViewId
-                          const isEditing = editingViewMeta?.id === view.id
-                          if (isEditing) {
-                            return (
-                              <div key={view.id} className="p-2.5 rounded-lg border border-[#c8b6a6] bg-[#faf7f2] space-y-2">
-                                {!view.builtin ? (
-                                  <input
-                                    autoFocus
-                                    value={editingViewMeta.name}
-                                    onChange={(e) => setEditingViewMeta((prev) => ({ ...prev, name: e.target.value }))}
-                                    placeholder="View name"
-                                    className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-sm"
-                                  />
-                                ) : (
-                                  <p className="text-sm font-semibold text-[#4a352f]">
-                                    Default <span className="font-normal text-[#a89482] text-xs">(name can't be changed)</span>
-                                  </p>
-                                )}
-                                <textarea
-                                  value={editingViewMeta.description}
-                                  onChange={(e) =>
-                                    setEditingViewMeta((prev) => ({ ...prev, description: e.target.value }))
-                                  }
-                                  placeholder="Description (optional) — what is this view for?"
-                                  rows={2}
-                                  className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs resize-none"
-                                />
-                                <div className="flex justify-end gap-2">
-                                  <button
-                                    onClick={() => setEditingViewMeta(null)}
-                                    className="px-2.5 py-1 text-xs text-[#7d5a50] hover:text-[#4a352f]"
-                                  >
-                                    Cancel
-                                  </button>
-                                  <button
-                                    onClick={saveViewMeta}
-                                    className="px-2.5 py-1 bg-[#7d5a50] text-white rounded-lg text-xs font-semibold"
-                                  >
-                                    Save
-                                  </button>
-                                </div>
-                              </div>
-                            )
-                          }
-                          return (
-                            <div
-                              key={view.id}
-                              className={`flex items-start justify-between gap-2 px-2.5 py-2 rounded-lg ${isActive ? "bg-[#f5f0e1]" : "hover:bg-[#faf7f2]"}`}
-                            >
-                              <button onClick={() => switchToView(view.id)} className="flex-1 text-left min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  {isActive && <CheckCircle size={12} className="text-[#7d5a50] flex-shrink-0" />}
-                                  <span className={`text-sm ${isActive ? "font-semibold text-[#4a352f]" : "text-[#4a352f]"}`}>
-                                    {view.name}
-                                  </span>
-                                  {view.builtin && (
-                                    <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">
-                                      Built-in
-                                    </span>
-                                  )}
-                                </div>
-                                {view.description && <p className="text-xs text-[#a89482] mt-0.5 truncate">{view.description}</p>}
-                              </button>
-                              <div className="flex items-center gap-0.5 flex-shrink-0">
-                                <button
-                                  onClick={() => startEditingViewMeta(view)}
-                                  title="Rename / edit description"
-                                  className="text-[#a89482] hover:text-[#7d5a50] p-1"
-                                >
-                                  <Settings size={13} />
-                                </button>
-                                {!view.builtin && (
-                                  <button
-                                    onClick={() => removeView(view.id)}
-                                    title="Delete view"
-                                    className="text-[#a89482] hover:text-red-500 p-1"
-                                  >
-                                    <Trash2 size={13} />
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          )
-                        })}
-                      </div>
-
-                      {showNewViewForm ? (
-                        <div className="space-y-2 mb-1">
-                          <input
-                            autoFocus
-                            value={newViewName}
-                            onChange={(e) => setNewViewName(e.target.value)}
-                            placeholder="New view name..."
-                            className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-sm"
-                          />
-                          <textarea
-                            value={newViewDescription}
-                            onChange={(e) => setNewViewDescription(e.target.value)}
-                            placeholder="Description (optional) — what is this view for?"
-                            rows={2}
-                            className="w-full px-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs resize-none"
-                          />
-                          <div className="flex justify-end gap-2">
-                            <button
-                              onClick={() => {
-                                setShowNewViewForm(false)
-                                setNewViewName("")
-                                setNewViewDescription("")
-                              }}
-                              className="px-2.5 py-1 text-xs text-[#7d5a50] hover:text-[#4a352f]"
-                            >
-                              Cancel
-                            </button>
-                            <button
-                              onClick={createNewView}
-                              disabled={!newViewName.trim()}
-                              className="px-3 py-1.5 bg-[#7d5a50] text-white rounded-lg text-xs font-semibold disabled:opacity-40"
-                            >
-                              Create view
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => setShowNewViewForm(true)}
-                          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 border border-dashed border-[#c8b6a6] rounded-lg text-xs font-semibold text-[#7d5a50] hover:bg-[#faf7f2]"
-                        >
-                          <Plus size={13} /> New view from current layout
-                        </button>
-                      )}
-
-                      <div className="border-t border-[#e6d7c3] my-4" />
-                      <h4 className="text-sm font-semibold text-[#4a352f] mb-3">Columns</h4>
-
-                      <div className="relative mb-3">
-                        <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#a89482] pointer-events-none" />
-                        <input
-                          value={columnSearch}
-                          onChange={(e) => setColumnSearch(e.target.value)}
-                          placeholder="Search columns..."
-                          className="w-full pl-7 pr-2.5 py-1.5 border border-[#c8b6a6] rounded-lg text-xs"
-                        />
-                      </div>
-
-                      <p className="text-xs text-[#a89482] mb-3 flex items-center gap-1.5">
-                        <GripVertical size={12} className="flex-shrink-0" /> Drag a header to reorder, drag its right edge to
-                        resize. Every column resizes, including the pinned ones.
-                      </p>
-
-                      <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-                        <span className="text-sm text-[#4a352f] flex-1">Business Name</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Pinned</span>
-                      </div>
-                      <div className="flex items-center gap-3 py-1.5 px-2 rounded-lg opacity-75">
-                        <input type="checkbox" checked disabled className="rounded border-[#c8b6a6]" />
-                        <span className="text-sm text-[#4a352f] flex-1">Action</span>
-                        <span className="text-[10px] uppercase tracking-wide text-[#a89482] font-semibold">Always last</span>
-                      </div>
-                      <div className="border-t border-[#e6d7c3] my-2" />
-
-                      {searchedColumns.length === 0 && (
-                        <p className="text-xs text-[#a89482] px-2 py-1.5">No columns match that search.</p>
-                      )}
-                      {searchedColumns.map((key) => (
-                        <div key={key} className="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-[#faf7f2]">
-                          <label className="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
-                            <input
-                              type="checkbox"
-                              checked={columnVisibility[key] || false}
-                              onChange={() => toggleColumn(key)}
-                              className="rounded border-[#c8b6a6] text-[#7d5a50]"
-                            />
-                            <span className="text-sm text-[#4a352f] truncate">{COLUMN_DEFS[key].label}</span>
-                          </label>
-                          <button
-                            onClick={() => cyclePin(key)}
-                            title={
-                              pinned[key] === "left"
-                                ? "Pinned left — click to pin right"
-                                : pinned[key] === "right"
-                                  ? "Pinned right — click to unpin"
-                                  : "Pin left"
-                            }
-                            className={`p-1 rounded flex-shrink-0 ${pinned[key] ? "text-[#7d5a50]" : "text-[#c8b6a6] hover:text-[#7d5a50]"}`}
-                          >
-                            {pinned[key] ? <Pin size={13} /> : <PinOff size={13} />}
-                          </button>
-                          <span className="text-[10px] text-[#a89482] w-7 text-right flex-shrink-0">
-                            {pinned[key] === "left" ? "L" : pinned[key] === "right" ? "R" : ""}
-                          </span>
-                        </div>
-                      ))}
-
-                      <div className="border-t border-[#e6d7c3] my-4" />
-                      <h4 className="text-sm font-semibold text-[#4a352f] mb-3">Density</h4>
-                      <div className="flex gap-1.5">
-                        {[
-                          { key: "comfortable", label: "Comfortable" },
-                          { key: "compact", label: "Compact" },
-                        ].map((d) => (
-                          <button
-                            key={d.key}
-                            onClick={() => setDensity(d.key)}
-                            className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                              density === d.key ? "bg-[#7d5a50] text-white" : "bg-[#f5f0e1] text-[#4a352f] hover:bg-[#e6d7c3]"
-                            }`}
-                          >
-                            {d.label}
-                          </button>
-                        ))}
-                      </div>
-
-                      <div className="border-t border-[#e6d7c3] my-4" />
-                      <button
-                        onClick={resetActiveViewToDefault}
-                        className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#a67c52] hover:text-[#4a352f] hover:bg-[#faf7f2] border border-[#e6d7c3]"
-                      >
-                        <RotateCcw size={12} /> Reset "{activeView.name}" to factory defaults
-                      </button>
-                    </div>
-                  </PopupPortal>
-                )
-              })()}
-          </div>
-        </div>
-      </div>
-
-      {/* Table */}
-      <div className="bg-white rounded-b-2xl border border-[#e6d7c3] shadow-lg overflow-hidden">
-        <div className="overflow-auto" style={{ maxHeight: "70vh" }}>
-          <style>{`
-            /* 'position: sticky !important' wins even when another table's kit
-               puts a global 'position: relative' on every th. Sticky is itself
-               a positioned ancestor, so the absolutely placed grip and resize
-               handle still anchor correctly. Prefix is it- (intern table). */
-            .it-th { position: sticky !important; color: #faf7f2 !important; vertical-align: top !important; }
-            .it-th-draggable { cursor: grab; }
-            .it-th-draggable:active { cursor: grabbing; }
-            .it-th-row { display: flex; align-items: flex-start; gap: 2px; min-width: 0; }
-            /* overflow-wrap: normal stops the browser splitting inside a word. */
-            .it-th-label {
-              flex: 1 1 auto; min-width: 0;
-              display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-              overflow: hidden; white-space: normal;
-              overflow-wrap: normal; word-break: normal; hyphens: none;
-              line-height: 1.2; letter-spacing: 0.02em;
-            }
-            .it-th-tools { display: flex; align-items: center; flex-shrink: 0; }
-            /* The drag grip leaves the flex flow and only appears on hover,
-               buying every header ~14px more room for its label. */
-            .it-th-grip { position: absolute; left: 3px; top: 10px; opacity: 0; transition: opacity .15s; }
-            .it-th:hover .it-th-grip { opacity: .45; }
-            .it-resize { position: absolute; top: 0; right: 0; width: 6px; height: 100%; cursor: col-resize; z-index: 5; }
-            .it-resize:hover { background: rgba(255,255,255,0.25); }
-          `}</style>
-
-          <table
-            style={{
-              /* separate (not collapse) — collapsed borders are dropped by
-                 sticky cells, which makes the pinned column lose its edge. */
-              borderCollapse: "separate",
-              borderSpacing: 0,
-              background: "white",
-              fontSize: CELL_FONT_SIZE,
-              backgroundColor: "#faf7f2",
-              tableLayout: "fixed",
-              width: totalWidth,
-              minWidth: "100%",
-            }}
-          >
-            <thead>
-              <tr>
-                <th
-                  className="it-th font-semibold uppercase tracking-wider text-xs top-0 left-0 z-30 text-left"
-                  style={{
-                    backgroundColor: "#4a352f",
-                    width: smseWidth,
-                    padding: headerPadding,
-                    borderBottom: "1px solid #e6d7c3",
-                    boxShadow: "2px 0 0 #e6d7c3",
-                  }}
-                >
-                  <div className="it-th-row">
-                    <span className="it-th-label" title="Business Name">
-                      Business Name
-                    </span>
-                    <span className="it-th-tools">
-                      <SortTrigger columnKey="name" />
-                      <FilterTrigger type="name" active={localFilters.name.length > 0} />
-                      <HeaderInfoTooltip text={NAME_TOOLTIP} />
-                    </span>
-                  </div>
-                  <ColumnResizer colKey={SMSE_KEY} />
-                </th>
-
-                {orderedColumns.map((key) => {
-                  const col = COLUMN_DEFS[key]
-                  const isDragging = draggedColumn === key
-                  const isDragOver = dragOverColumn === key && draggedColumn !== key
-                  const offset = stickyOffsets[key]
-
-                  return (
-                    <th
-                      key={key}
-                      draggable={!resizingColumn}
-                      onDragStart={(e) => handleColumnDragStart(e, key)}
-                      onDragOver={(e) => handleColumnDragOver(e, key)}
-                      onDrop={(e) => handleColumnDrop(e, key)}
-                      onDragEnd={handleColumnDragEnd}
-                      onMouseEnter={(e) => setDragHintRect(e.currentTarget.getBoundingClientRect())}
-                      onMouseLeave={() => setDragHintRect(null)}
-                      className={`it-th it-th-draggable font-semibold uppercase tracking-wider text-xs top-0 select-none transition-opacity ${
-                        col.align === "center" ? "text-center" : "text-left"
-                      } ${isDragging ? "opacity-40" : ""}`}
-                      style={{
-                        width: widthOf(key),
-                        padding: headerPadding,
-                        backgroundColor: isDragOver ? "#5a423b" : "#4a352f",
-                        zIndex: offset ? 25 : 20,
-                        borderBottom: "1px solid #e6d7c3",
-                        borderRight: "1px solid #e6d7c3",
-                        ...(offset
-                          ? {
-                              [offset.side]: `${offset.value}px`,
-                              boxShadow: offset.side === "left" ? "2px 0 0 #e6d7c3" : "-2px 0 0 #e6d7c3",
-                            }
-                          : {}),
-                      }}
-                    >
-                      <GripVertical size={11} className="it-th-grip" />
-                      <div className={`it-th-row ${col.align === "center" ? "justify-center" : ""}`}>
-                        <span className="it-th-label" title={col.label}>
-                          {col.label}
-                        </span>
-                        <span className="it-th-tools">
-                          {pinned[key] && <Pin size={10} className="opacity-60 mt-0.5" />}
-                          {col.sortable && <SortTrigger columnKey={key} />}
-                          {col.filterType && <FilterTrigger type={col.filterType} active={getFilterActive(col.filterType)} />}
-                          <HeaderInfoTooltip text={col.tooltip} />
-                        </span>
-                      </div>
-                      <ColumnResizer colKey={key} />
-                    </th>
-                  )
-                })}
-
-                {/* Action scrolls horizontally with the table — only top-0, so
-                    it still holds position on vertical scroll. */}
-                <th
-                  className="it-th text-center font-semibold uppercase tracking-wider text-xs top-0 z-20"
-                  style={{
-                    backgroundColor: "#4a352f",
-                    width: actionWidth,
-                    padding: headerPadding,
-                    borderBottom: "1px solid #e6d7c3",
-                  }}
-                >
-                  <div className="it-th-row justify-center">
-                    <span className="it-th-label">Action</span>
-                    <HeaderInfoTooltip text={ACTION_TOOLTIP} />
-                  </div>
-                  <ColumnResizer colKey={ACTION_KEY} />
-                </th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredInterns.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={orderedColumns.length + 2}
-                    style={{ ...tableCellStyle, textAlign: "center", padding: "3rem 1rem", borderRight: "none" }}
-                  >
-                    <div className="flex flex-col items-center gap-3">
-                      <div className="w-16 h-16 rounded-full bg-[#f5f0e1] flex items-center justify-center">
-                        <Trophy size={26} className="text-[#7d5a50] opacity-50" />
-                      </div>
-                      <p className="text-sm font-semibold text-[#4a352f] m-0">
-                        {displayData.length === 0 ? "No matches yet" : "No matches fit these filters"}
-                      </p>
-                      <p className="text-xs text-[#a89482] m-0 max-w-md">
-                        {displayData.length === 0
-                          ? "Sponsors that publish an internship appear here with their location, sector and how well they match your profile."
-                          : "Clear a filter to widen the results."}
-                      </p>
-                      {(activeFilterCount > 0 || stageFilter) && displayData.length > 0 && (
-                        <button
-                          onClick={clearAllFilters}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white"
-                        >
-                          Clear all filters
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                filteredInterns.map((intern) => {
-                  const rowBg = hoveredRow === intern.id ? "#fdf8f4" : "#ffffff"
-
-                  return (
-                    <tr
-                      key={intern.id}
-                      onMouseEnter={() => setHoveredRow(intern.id)}
-                      onMouseLeave={() => setHoveredRow(null)}
-                      style={{ backgroundColor: rowBg, transition: "background-color .15s" }}
-                    >
-                      {/* Business Name — pinned left, location underneath. */}
-                      <td
-                        className="sticky left-0 z-10"
-                        style={{
-                          ...tableCellStyle,
-                          width: smseWidth,
-                          backgroundColor: rowBg,
-                          borderRight: "none",
-                          boxShadow: "2px 0 0 #e6d7c3",
-                        }}
-                      >
-                        <div className="flex items-center gap-1.5">
-                          <div className="w-6 h-6 rounded-full bg-[#f5f0e1] text-[#7d5a50] flex items-center justify-center text-[10px] font-bold flex-shrink-0">
-                            {(intern.smseName || "?").charAt(0)}
-                          </div>
-                          <button
-                            onClick={() => handleViewDetails(intern)}
-                            className="font-medium text-[#4a352f] break-words text-sm text-left hover:text-[#7d5a50]"
-                          >
-                            {intern.smseName}
-                          </button>
-                          <Eye
-                            size={13}
-                            className="text-[#a89482] hover:text-[#7d5a50] flex-shrink-0 cursor-pointer"
-                            onClick={() => handleViewDetails(intern)}
-                          />
-                        </div>
-                        {intern.location && intern.location !== "N/A" && (
-                          <div className="text-xs text-[#a89482] mt-0.5 pl-7">{intern.location}</div>
-                        )}
-                      </td>
-
-                      {orderedColumns.map((key) => renderCell(key, intern, rowBg))}
-
-                      {renderActionCell(intern, rowBg)}
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      {/* Premium Smart Table (intern round, 21 Dec 2026): the same table SMEs use, with the intern's own columns.
+          The old toolbar, column menu and hand-built table below this are no longer shown. */}
+      <SmartTable
+        id="intern.matches"
+        title="Internships for you"
+        columns={internColumns}
+        rows={stageFilter ? displayData.filter((i) => statusOf(i) === stageFilter || stageOf(statusOf(i)) === stageFilter) : displayData}
+        defaultSort={[{ key: "matchPercentage", dir: "desc" }]}
+        search={{ placeholder: "Search hosts, roles and places", text: (i) => [i.smseName, i.internshipRole, i.location, i.sector].join(" ") }}
+        exportName="My internship matches"
+        rowActionsLabel=""
+        rowActionsWidth={250}
+        empty={
+          <span style={{ display: "grid", gap: 6, justifyItems: "center", textAlign: "center", padding: "24px 8px" }}>
+            <strong style={{ color: INK.ink }}>{displayData.length === 0 ? "No internships to show yet" : "No internships fit these filters"}</strong>
+            <span style={{ color: INK.muted, maxWidth: 420 }}>{displayData.length === 0 ? "Hosts and sponsors that publish an internship show here, with how well each one fits your profile. A complete profile gets more matches." : "Clear a filter to see more."}</span>
+          </span>
+        }
+        rowActions={(intern) => {
+          const st = stageOf(statusOf(intern))
+          const primary =
+            statusOf(intern) === "Requested" ? { label: "Accept invitation", run: () => acceptRequest(intern) }
+            : st === "matched" ? { label: intern.action && intern.action !== "Send Application" ? intern.action : "Apply", run: () => handleConnectClick(intern) }
+            : { label: "View", run: () => handleViewDetails(intern) }
+          const strong = statusOf(intern) === "Requested" || st === "matched"
+          return (
+            <div style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+              <button type="button" onClick={primary.run}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+                  border: strong ? "none" : `1px solid ${INK.line}`, background: strong ? ROLE.action : INK.card, color: strong ? "#FFFFFF" : INK.ink }}>
+                {strong && <ArrowRight size={13} />}{primary.label}
+              </button>
+              <button type="button" onClick={() => handleMessage(intern)} aria-label={`Message ${intern.smseName}`} title="Message"
+                style={{ width: 34, height: 34, borderRadius: 8, border: `1px solid ${INK.line}`, background: INK.card, display: "grid", placeItems: "center", cursor: "pointer", color: INK.ink }}>
+                <MessageCircle size={14} />
+              </button>
+            </div>
+          )
+        }}
+      />
 
       {/* Drag-to-reorder hint */}
       {dragHintRect && !draggedColumn && (

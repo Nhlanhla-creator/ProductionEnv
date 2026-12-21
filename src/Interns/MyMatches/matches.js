@@ -2,7 +2,8 @@
 import { useState, useEffect } from "react"
 import { onAuthStateChanged } from "firebase/auth"
 import { auth } from "../../firebaseConfig"
-import { InternDealflow } from "./intern-deal-flow-pipeline.js"
+import InternStageStrip from "./InternStageStrip"
+import { INK } from "../../design/kit"
 
 import InternTabbedTables from "./intern-tabbed-tables"
 import styles from "./intern.module.css"
@@ -97,7 +98,7 @@ export default function InternMatchesPage() {
           margin: '0',
           boxSizing: 'border-box',
           position: 'relative',
-          backgroundImage: "url('../../assets/BiGBackround.png')",
+          backgroundColor: INK.canvas,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
@@ -131,7 +132,7 @@ export default function InternMatchesPage() {
         padding: '20px',
         boxSizing: 'border-box',
         position: 'relative',
-        backgroundImage: "url('../../assets/BiGBackround.png')",
+        backgroundColor: INK.canvas,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         backgroundRepeat: 'no-repeat',
@@ -384,7 +385,7 @@ export default function InternMatchesPage() {
             className={styles.sectionContent}
           >
          
-            <InternDealflow />
+            <InternStageStrip value={stageFilter} onChange={setStageFilter} />
           </div>
         </div>
 
