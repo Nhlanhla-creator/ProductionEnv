@@ -17,9 +17,10 @@ export const ADVISOR_STAGES = [
 ]
 
 const STAGE_OF_STATUS = {
-  "new match": "new", new: "new", match: "new", matched: "new", viewed: "new",
-  shortlisted: "intro", contacted: "intro", pending: "intro", interviewing: "intro", "intro call": "intro",
-  "under review": "proposal", evaluation: "proposal", "due diligence": "proposal", decision: "proposal",
+  // An SME/NGO's request arrives as "Contacted" (src/smses/MyAdvisorMatches/advisor-table.js), so that is new.
+  "new match": "new", new: "new", match: "new", matched: "new", viewed: "new", contacted: "new", pending: "new", shortlisted: "new",
+  "under review": "intro", interviewing: "intro", "intro call": "intro",
+  evaluation: "proposal", "due diligence": "proposal", decision: "proposal",
   "term issue": "proposal", accepted: "proposal", confirmed: "proposal", proposal: "proposal",
   "engaged/placed": "engaged", engaged: "engaged", "deal successful": "engaged", active: "engaged",
   declined: "closed", "deal declined": "closed", withdrawn: "closed", closed: "closed", completed: "closed",
@@ -117,4 +118,71 @@ export const firstName = (name) => String(name || "").trim().split(/\s+/)[0] || 
 export function greeting(date = new Date()) {
   const h = date.getHours()
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"
+}
+
+/**
+ * What the advisor can do at each stage, and the stored status each step writes. The stored names are the
+ * shared vocabulary of AdvisorApplications and SmeAdvisorApplications, so the SME/NGO side keeps working.
+ */
+export const STAGE_STEPS = {
+  new: [
+    { id: "accept", label: "Accept", to: "Interviewing", primary: true, ask: "Say hello and suggest times for an intro call." },
+    { id: "decline", label: "Decline", to: "Declined", ask: "Let them know kindly why this isn't a fit." },
+  ],
+  intro: [
+    { id: "propose", label: "Send proposal", to: "Accepted", primary: true, ask: "Summarise the work, timing and your fees." },
+    { id: "decline", label: "Decline", to: "Declined", ask: "Let them know kindly why this isn't a fit." },
+  ],
+  proposal: [
+    { id: "engage", label: "Mark as engaged", to: "Engaged/Placed", primary: true, ask: "Confirm the start date and first session." },
+    { id: "close", label: "Close", to: "Closed", ask: "Let them know the proposal is closed." },
+  ],
+  engaged: [
+    { id: "complete", label: "Mark as completed", to: "Closed", primary: true, ask: "Thank them and share any final notes." },
+  ],
+  closed: [],
+}
+
+export const stepsFor = (status) => STAGE_STEPS[stageOf(status)] || []
+
+const words = (v) => (Array.isArray(v) ? v : String(v || "").split(","))
+  .map((x) => String(x || "").trim().toLowerCase()).filter(Boolean)
+const overlap = (a, b) => {
+  const B = new Set(words(b))
+  return words(a).filter((x) => B.has(x) || [...B].some((y) => y.includes(x) || x.includes(y)))
+}
+
+/**
+ * Why a request fits the advisor, worked out from what is on file: the SME/NGO's sector, stage and location
+ * against the advisor's own profile. Only reasons that hold are returned, so an empty list means "no evidence",
+ * never a guess.
+ */
+export function matchReasons(row = {}, profile = {}) {
+  const f = profile.formData || {}
+  const overview = f.personalProfessionalOverview || {}
+  const selection = f.selectionCriteria || {}
+  const contact = f.contactDetails || {}
+  const reasons = []
+  const sector = overlap(row.sector, overview.industryExperience)
+  if (sector.length) reasons.push(`Matches your ${sector[0]} experience`)
+  if (row.stage && overlap(row.stage, selection.smeStageFit).length) reasons.push(`${row.stage} stage, which you work with`)
+  if (row.location && contact.country && overlap(row.location, contact.country).length) reasons.push(`In ${row.location}, where you work`)
+  return reasons
+}
+
+/** Proposed meeting times in the shape smeCalendarEvents uses (see advisor-sme-table.js). */
+export function meetingSlots(times = [], timeZone = "Africa/Johannesburg", minutes = 30) {
+  const pad = (n) => String(n).padStart(2, "0")
+  return times
+    .map((t) => new Date(t))
+    .filter((d) => !Number.isNaN(d.getTime()))
+    .map((d) => {
+      const end = new Date(d.getTime() + minutes * 60000)
+      return {
+        date: d.toISOString(),
+        timeSlots: [{ start: `${pad(d.getHours())}:${pad(d.getMinutes())}`, end: `${pad(end.getHours())}:${pad(end.getMinutes())}` }],
+        timeZone,
+        status: "available",
+      }
+    })
 }
