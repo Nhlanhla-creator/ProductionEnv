@@ -40,7 +40,7 @@ import BusinessDetailsModal from "./BusinessDetailsModal"
 import ShareChoices from "../sharing/ShareChoices"
 import SmartTable from "../../components/smartTable/SmartTable"
 import { ACCENTS, INK, ROLE, STATUS } from "../../design/kit"
-import { APPLY_RULES, canApply, fundedBy, stageLabel, stageOf } from "../internModel"
+import { APPLY_RULES, canApply, fundedBy, roleRelevance, scaleByRelevance, stageLabel, stageOf } from "../internModel"
 import { buildShared } from "../sharing/sharing"
 
 /* ════════════════════════════════════════════════════════════════════════════
@@ -244,11 +244,15 @@ const calculateMatchScore = (internData, sponsorData) => {
     sponsorSkills: sponsorSkills,
   }
 
-  if (skillsMatch) {
-    breakdown.skillsMatch.score = 30
+  // Role fit from studies and skills (internModel.roleRelevance), graded rather than all or nothing.
+  const relevance = roleRelevance(internProfile, sponsorData || {})
+  breakdown.skillsMatch.details.relevance = relevance
+  if (skillsMatch || relevance >= 0.5) {
+    const pts = Math.max(skillsMatch ? 20 : 0, Math.round(30 * relevance))
+    breakdown.skillsMatch.score = pts
     breakdown.skillsMatch.matched = true
-    breakdown.skillsMatch.description = `Your skills (${internSkills.join(", ")}) match the required role: ${sponsorRole}`
-    score += 30
+    breakdown.skillsMatch.description = `Your studies and skills fit this role: ${sponsorRole || "the internship"}`
+    score += pts
   } else {
     breakdown.skillsMatch.description =
       internSkills.length > 0
@@ -418,8 +422,9 @@ const calculateMatchScore = (internData, sponsorData) => {
 
   score += additionalScore
 
+  // A role that doesn't fit the intern's studies and skills can't score high on location and timing alone.
   return {
-    score: Math.min(score, 100),
+    score: Math.min(scaleByRelevance(score, Math.max(relevance, skillsMatch ? 0.6 : 0)), 100),
     breakdown: breakdown,
   }
 }
@@ -1096,6 +1101,15 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
 
       const v2SmeIds = new Set()
 
+      // The intern's own applications, read once (the rules allow this query), so every row shows its real stage.
+      const myApps = (await getDocs(query(collection(db, "internshipApplications"), where("applicantId", "==", userId))).catch(() => ({ docs: [] }))).docs
+        .map((d) => ({ docId: d.id, ...d.data() }))
+      const ownStatus = (sponsorId, appId) => {
+        const hit = myApps.find((a) => appId && a.smeApplicationId === appId)
+          || myApps.find((a) => a.sponsorId === sponsorId && (!a.smeApplicationId || a.smeApplicationId === appId))
+        return hit ? { status: hit.pipelineStage || hit.status || "Applied", exists: true, data: hit, applicationDocId: hit.docId } : null
+      }
+
       // 1. Process internApplicationsV2 rows
       const v2Rows = await Promise.all(
         v2AppsSnap.docs.map(async (appDocSnap) => {
@@ -1121,7 +1135,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
               AppData.companyName ||
               "Organization"
 
-            const applicationStatusData = await checkApplicationStatus(userId, sponsorId, appId)
+            const applicationStatusData = ownStatus(sponsorId, appId) || await checkApplicationStatus(userId, sponsorId, appId)
             const matchResult = calculateMatchScore(userData, AppData)
             const aiMatch = aiMatchByAppId[appId]
             const finalScore =
@@ -1249,7 +1263,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
               return []
             }
 
-            const applicationStatusData = await checkApplicationStatus(userId, sponsorId, sponsorId)
+            const applicationStatusData = ownStatus(sponsorId, sponsorId) || await checkApplicationStatus(userId, sponsorId, sponsorId)
             const matchResult = calculateMatchScore(userData, AppData)
 
             if (programs.length === 0) {
