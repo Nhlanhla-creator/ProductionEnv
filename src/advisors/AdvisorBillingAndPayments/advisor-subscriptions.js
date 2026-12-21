@@ -1047,7 +1047,7 @@ const handleDowngradeToFree = async () => {
       // Add footer
       doc.setFontSize(8);
       doc.setTextColor(150, 150, 150);
-      doc.text("Thank you for your business!", 105, 280, { align: "center" });
+      doc.text("Thank you for your organisation!", 105, 280, { align: "center" });
       doc.text("Terms: Payment due within 7 days", 105, 285, { align: "center" });
 
       console.log("PDF generated successfully");

@@ -180,22 +180,22 @@ const COLUMN_DEFS = {
   match: {
     label: "Match %", align: "center", width: 152, filterType: "match",
     visible: true, priority: 1, sortable: true,
-    tooltip: "Programme fit — how closely this business aligns with your programme's mandate and criteria. Separate from BIG Score, which measures the business itself.",
+    tooltip: "Programme fit — how closely this organisation aligns with your programme's mandate and criteria. Separate from BIG Score, which measures the organisation itself.",
   },
   fundingStage: {
     label: "Funding Stage", width: 150, filterType: "fundingStage",
     visible: true, priority: 3, sortable: true,
-    tooltip: "Where the business sits in its funding journey — startup, growth, scale or established.",
+    tooltip: "Where the organisation sits in its funding journey — startup, growth, scale or established.",
   },
   fundingRequired: {
     label: "Funding Required", width: 156, filterType: "fundingRequired",
     visible: true, priority: 2, sortable: true,
-    tooltip: "The amount of support the business has asked for. Sorting and filtering use the underlying number, not the formatted label.",
+    tooltip: "The amount of support the organisation has asked for. Sorting and filtering use the underlying number, not the formatted label.",
   },
   applications: {
     label: "Applications", width: 180, filterType: "applications",
     visible: true, priority: 2, sortable: false,
-    tooltip: "The applications submitted by this business (Advisory, Supplier, Interns, Funding).",
+    tooltip: "The applications submitted by this organisation (Advisory, Supplier, Interns, Funding).",
   },
   status: {
     label: "Status", width: 156, filterType: "status",
@@ -205,7 +205,7 @@ const COLUMN_DEFS = {
   applied: {
     label: "Applied", width: 150, filterType: "applied",
     visible: true, priority: 3, sortable: true,
-    tooltip: "The date the business submitted its application to this programme.",
+    tooltip: "The date the organisation submitted its application to this programme.",
   },
   daysInStage: {
     label: "Days in Stage", width: 150, filterType: "daysInStage",
@@ -220,7 +220,7 @@ const COLUMN_DEFS = {
   sector: {
     label: "Sector", width: 148, filterType: "sector",
     visible: false, priority: 4, sortable: true,
-    tooltip: "The industry the business operates in.",
+    tooltip: "The industry the organisation operates in.",
   },
   location: {
     label: "Location", width: 138, filterType: "location",
@@ -230,17 +230,17 @@ const COLUMN_DEFS = {
   province: {
     label: "Province", width: 138, filterType: "province",
     visible: false, priority: 4, sortable: true,
-    tooltip: "The province the business is registered or operating in.",
+    tooltip: "The province the organisation is registered or operating in.",
   },
   supportRequired: {
     label: "Support Required", width: 168, filterType: "supportRequired",
     visible: false, priority: 4, sortable: false,
-    tooltip: "The kind of help the business says it needs — funding, market access, mentoring, technical support and so on.",
+    tooltip: "The kind of help the organisation says it needs — funding, market access, mentoring, technical support and so on.",
   },
   servicesRequired: {
     label: "Services Required", width: 172, filterType: "servicesRequired",
     visible: false, priority: 4, sortable: false,
-    tooltip: "The specific services the business has asked for, in its own words.",
+    tooltip: "The specific services the organisation has asked for, in its own words.",
   },
 };
 
@@ -388,13 +388,13 @@ const generateViewId = () => {
 // ─── Default stage messages ───────────────────────────────────────────────────
 const DEFAULT_STAGE_MESSAGES = {
   applied: "Dear Valued Partner,\n\nThank you for your application. We have received it and it is now in our review queue.\n\nWe will be in touch as your application progresses.\n\nBest regards,\nProgramme Team",
-  evaluation: "Dear Valued Partner,\n\nYour application has progressed to our evaluation stage. Our team will assess your business against the programme criteria.\n\nWe appreciate your patience during this period.\n\nBest regards,\nProgramme Team",
+  evaluation: "Dear Valued Partner,\n\nYour application has progressed to our evaluation stage. Our team will assess your organisation against the programme criteria.\n\nWe appreciate your patience during this period.\n\nBest regards,\nProgramme Team",
   dueDiligence: "Dear Valued Partner,\n\nYour application has progressed to Due Diligence. Our team will now review your operations, financials, and compliance documentation.\n\nWe may reach out for additional information and appreciate your cooperation.\n\nBest regards,\nProgramme Team",
   decision: "Dear Valued Partner,\n\nYour application has reached the decision stage. Our panel is finalising its assessment and we will share the outcome shortly.\n\nBest regards,\nProgramme Team",
   offer: "Dear Valued Partner,\n\nCongratulations — we are pleased to extend an offer of participation in the programme. Please find the agreement attached for your review.\n\nWe look forward to working with you.\n\nBest regards,\nProgramme Team",
   active: "Dear Valued Partner,\n\nWelcome to the programme. You are now active and our team will be in touch shortly with your onboarding schedule.\n\nBest regards,\nProgramme Team",
   completed: "Dear Valued Partner,\n\nCongratulations on completing the programme. It has been a pleasure supporting your growth.\n\nOur team will share your final report and next-step options shortly.\n\nWarm regards,\nProgramme Team",
-  declined: "Dear Applicant,\n\nThank you for applying to our programme. After careful consideration, we are unable to proceed with your application at this time.\n\nThis decision does not reflect the quality of your business, and we encourage you to apply for future intakes.\n\nRespectfully,\nProgramme Team",
+  declined: "Dear Applicant,\n\nThank you for applying to our programme. After careful consideration, we are unable to proceed with your application at this time.\n\nThis decision does not reflect the quality of your organisation, and we encourage you to apply for future intakes.\n\nRespectfully,\nProgramme Team",
 };
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -1433,7 +1433,7 @@ const [isSendingCustomMessage, setIsSendingCustomMessage] = useState(false);
     const target = activeStages.find((s) => s.id === targetId);
     const current = activeStages.find((s) => s.id === currentId);
     if (!target || !current) return null;
-    if (target.id === current.id) return "This business is already at that stage";
+    if (target.id === current.id) return "This organisation is already at that stage";
     if (target.terminal) return null;
     if (current.terminal) return "This application has reached a final stage";
     if (target.order < current.order) return "Stages move forward only — use a terminal outcome to close or decline";
@@ -1623,7 +1623,7 @@ setIsUpdating(true);
       const visibleCols = ["sme", ...columnOrder.filter((key) => columnVisibility[key] && EXPORT_FIELD_MAP[key])];
 
       if (filteredAndSortedSMEs.length === 0) {
-        setNotification({ type: "error", message: "No businesses to export" });
+        setNotification({ type: "error", message: "No SMEs/NGOs to export" });
         return;
       }
 
@@ -2138,7 +2138,7 @@ setIsUpdating(true);
               })()}
             </div>
 
-            <button onClick={handleExport} className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#7d5a50] to-[#4a352f] text-white rounded-xl text-sm font-medium hover:shadow-lg transition-all shadow-sm" title="Export the currently filtered/sorted businesses to Excel (.xlsx)">
+            <button onClick={handleExport} className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#7d5a50] to-[#4a352f] text-white rounded-xl text-sm font-medium hover:shadow-lg transition-all shadow-sm" title="Export the currently filtered/sorted SMEs/NGOs to Excel (.xlsx)">
               <Download size={16} /> Export to Excel
             </button>
           </div>
@@ -2212,7 +2212,7 @@ setIsUpdating(true);
                         <span className="cmt-th-tools">
                           <SortTrigger columnKey={NAME_KEY} />
                           <FilterTrigger type="name" active={!!localFilters.name.trim()} />
-                          <HeaderInfoTooltip text="The registered name of the business. Click the eye to open its full profile." />
+                          <HeaderInfoTooltip text="The registered name of the organisation. Click the eye to open its full profile." />
                         </span>
                       </div>
                       <ColumnResizer colKey={NAME_KEY} />
@@ -2278,7 +2278,7 @@ setIsUpdating(true);
                     >
                       <div className="cmt-th-row justify-center">
                         <span className="cmt-th-label">Actions</span>
-                        <HeaderInfoTooltip text="Move the application to its next stage, or open quick actions to view the profile, message the business or decline it." />
+                        <HeaderInfoTooltip text="Move the application to its next stage, or open quick actions to view the profile, message the organisation or decline it." />
                       </div>
                       <ColumnResizer colKey={ACTION_KEY} />
                     </th>
@@ -2291,9 +2291,9 @@ setIsUpdating(true);
                       <td colSpan={orderedColumns.length + 2} className="text-center py-20 border-b border-[#e6d7c3]">
                         <div className="flex flex-col items-center gap-4">
                           <div className="w-20 h-20 rounded-full bg-[#f5f0e1] flex items-center justify-center"><Users size={32} className="text-[#7d5a50] opacity-50" /></div>
-                          <p className="text-lg font-semibold text-[#4a352f]">No Businesses Found</p>
+                          <p className="text-lg font-semibold text-[#4a352f]">No SMEs/NGOs Found</p>
                           <p className="text-sm text-[#7d5a50] max-w-xs">
-                            {activeFilterCount > 0 ? "Clear a filter to widen the list." : "Matched businesses will appear here as your programme criteria are applied."}
+                            {activeFilterCount > 0 ? "Clear a filter to widen the list." : "Matched SMEs/NGOs will appear here as your programme criteria are applied."}
                           </p>
                           {activeFilterCount > 0 && (
                             <button onClick={clearAllFilters} className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7d5a50] text-white">Clear all filters</button>
@@ -2387,7 +2387,7 @@ setIsUpdating(true);
             <div className="flex items-center justify-between px-6 py-4 border-t border-[#e6d7c3] bg-[#faf7f2] rounded-b-2xl flex-wrap gap-3">
               <div className="flex items-center gap-4">
                 <span className="text-sm text-[#4a352f]">
-                  Showing {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedSMEs.length)}-{Math.min(currentPage * pageSize, filteredAndSortedSMEs.length)} of {filteredAndSortedSMEs.length} Businesses
+                  Showing {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedSMEs.length)}-{Math.min(currentPage * pageSize, filteredAndSortedSMEs.length)} of {filteredAndSortedSMEs.length} SMEs/NGOs
                 </span>
                 <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(1); }} className="px-3 py-1.5 bg-white border border-[#c8b6a6] rounded-lg text-sm text-[#4a352f]">
                   <option value={25}>25</option><option value={50}>50</option><option value={100}>100</option>
@@ -2642,7 +2642,7 @@ setIsUpdating(true);
                 <p className="text-xs text-red-600 text-center py-6">Couldn't load the breakdown. Try again shortly.</p>
               ) : bigScoreData._missing ? (
                 <p className="text-xs text-[#7d5a50] text-center py-6">
-                  No detailed BIG Score breakdown has been recorded for this business yet.
+                  No detailed BIG Score breakdown has been recorded for this organisation yet.
                 </p>
               ) : (
                 [
@@ -3259,11 +3259,11 @@ setIsUpdating(true);
                 <textarea
                   value={customMessage}
                   onChange={(e) => setCustomMessage(e.target.value)}
-                  placeholder="Type your message to the business..."
+                  placeholder="Type your message to the organisation..."
                   rows={6}
                   className="w-full px-3 py-2 border-2 border-[#c8b6a6] rounded-lg text-xs resize-y focus:border-[#7d5a50] focus:outline-none"
                 />
-                <p className="text-[11px] text-[#a89482] mt-1">This message will be sent directly to the business.</p>
+                <p className="text-[11px] text-[#a89482] mt-1">This message will be sent directly to the organisation.</p>
               </div>
               
               <div className="flex justify-end gap-2 pt-2">

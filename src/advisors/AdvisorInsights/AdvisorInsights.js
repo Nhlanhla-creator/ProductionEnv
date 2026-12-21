@@ -533,7 +533,7 @@ export function AdvisorInsights() {
       <div style={{ backgroundColor: "#f5f5f5", padding: "30px 40px", borderRadius: "8px", marginBottom: "24px", textAlign: "center", maxWidth: "1400px", marginLeft: "auto", marginRight: "auto" }}>
         <h1 style={{ fontSize: "42px", fontWeight: "bold", color: "#6d4c41", marginBottom: "8px", marginTop: "0" }}>My BIG Insights</h1>
         <p style={{ fontSize: "18px", color: "#8d6e63", margin: "0", fontWeight: "400" }}>
-          Comprehensive analytics and insights across all your business connections
+          Comprehensive analytics and insights across all your organisation connections
         </p>
       </div>
 
@@ -545,7 +545,7 @@ export function AdvisorInsights() {
           </div>
           <div style={dash.insightCard}>
             <div style={dash.insightIcon}><Users size={18} /></div>
-            <div><h3 style={dash.insightContentH3}>{memoizedInsights.activeAdvisorsCount}</h3><p style={dash.insightContentP}>Active SMSEs</p></div>
+            <div><h3 style={dash.insightContentH3}>{memoizedInsights.activeAdvisorsCount}</h3><p style={dash.insightContentP}>Active SMEs/NGOs</p></div>
           </div>
           <div style={dash.insightCard}>
             <div style={dash.insightIcon}><Clock size={18} /></div>

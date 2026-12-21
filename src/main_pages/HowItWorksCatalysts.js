@@ -168,7 +168,7 @@ const HowItWorksCatalysts = () => {
               margin: '0 0 28px',
               maxWidth: '500px',
             }}>
-              Identify. Nurture. Track. Supercharge your cohort with verified, high-potential businesses.
+              Identify. Nurture. Track. Supercharge your cohort with verified, high-potential SMEs/NGOs.
             </p>
 
             <div style={{

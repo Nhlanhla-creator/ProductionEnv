@@ -234,7 +234,7 @@ const TAB_DEFS = [
         K({ id: "criticalFunctionsSinglePoint", name: "% Critical Functions Dependent on 1 Person", units: "%", direction: "lower", aggregate: "avg",
           benchmark: 20,
           field: { src: "exec", a: ["executionData","criticalFunctionsSinglePoint"] },
-          meaning: "How much of the business would stop if one particular person didn't come in. This is key-person risk in a single number.",
+          meaning: "How much of the organisation would stop if one particular person didn't come in. This is key-person risk in a single number.",
           measured: "=COUNTIF(SinglePointFlag, \"Yes\") / COUNTA(CriticalFunctions) * 100\n\nUnder 20% is where you want to be.",
           actual: (c) => c.criticalFunctionsSinglePoint }),
         K({ id: "criticalRolesWith2IC", name: "% Critical Roles with 2IC", units: "%", direction: "higher", aggregate: "avg",
@@ -274,14 +274,14 @@ const TAB_DEFS = [
         K({ id: "trainingSpendAmount", name: "Training Spend (R)", units: "R", direction: "higher", aggregate: "sum",
           benchmark: 50000,
           field: { src: "cap", a: ["capabilityData","trainingSpendAmount","actual"], b: ["capabilityData","trainingSpendAmount","budget"] },
-          meaning: "What the business actually put into developing its people this month, in rand.",
+          meaning: "What the organisation actually put into developing its people this month, in rand.",
           measured: "=SUM(TrainingSpend)\n\nFrom the Balance Sheet's additional metrics, or entered directly.",
           actual: (c) => c.trainingSpendAmount, budget: (c) => c.trainingSpendAmountB }),
         K({ id: "trainingSpendPercentage", name: "Training Spend (% of payroll)", units: "%", direction: "higher", aggregate: "avg",
           benchmark: 3,
           field: { src: "cap", a: ["capabilityData","trainingSpendPercentage","actual"], b: ["capabilityData","trainingSpendPercentage","budget"] },
           meaning: "Training spend measured against the wage bill — the fair way to compare year on year as you grow.",
-          measured: "=SUM(TrainingSpend) / SUM(Payroll) * 100\n\nUnder 1% is under-investing; 3% and above is a business building capability.",
+          measured: "=SUM(TrainingSpend) / SUM(Payroll) * 100\n\nUnder 1% is under-investing; 3% and above is an organisation building capability.",
           actual: (c) => c.trainingSpendPercentage, budget: (c) => c.trainingSpendPercentageB }),
         K({ id: "trainingFocus", name: "Training Focus", units: "focus", direction: "match", aggregate: "avg",
           options: FOCUS_OPTIONS,
@@ -1944,7 +1944,7 @@ const CapacityLoadPanel = ({ docs, fy, readOnly, onUpdate }) => {
       )}
 
       <p style={{ fontSize: "12px", color: T.muted, margin: "10px 0 0" }}>
-        Low means the founder is on strategy and operations run without them. Critical means the business stops when they do. Aim for Low to Medium.
+        Low means the founder is on strategy and operations run without them. Critical means the organisation stops when they do. Aim for Low to Medium.
       </p>
     </div>
   );

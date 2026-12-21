@@ -79,7 +79,7 @@ export default function Workspace({
     c.missing.forEach((m) => todo.push({ id: r.id, text: `${oneLine(r.label)}: ${m}` }))
   })
 
-  const name = formData.entityOverview?.registeredName || companyName || (isNGO ? "Your organisation" : "Your business")
+  const name = formData.entityOverview?.registeredName || companyName || (isNGO ? "Your organisation" : "Your organisation")
   const logo = typeof formData.brandAssets?.companyLogo === "string" ? formData.brandAssets.companyLogo : ""
 
   const outputs = [
@@ -144,7 +144,7 @@ export default function Workspace({
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>
         <section style={{ flex: "999 1 520px", minWidth: 0, background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: "8px 0" }}>
-          <h2 style={{ margin: "12px 20px 8px", fontSize: 18 }}>{isNGO ? "Your organisation's profile" : "Your business profile"}</h2>
+          <h2 style={{ margin: "12px 20px 8px", fontSize: 18 }}>{isNGO ? "Your organisation's profile" : "Your organisation's profile"}</h2>
           {rows.map((r) => (
             <button key={r.id} type="button" className="up-row up-rowgrid" onClick={() => onOpen?.(r.id)}
               style={{ width: "100%", padding: "12px 20px", border: 0, borderTop: "1px solid #F0EEEA", background: "transparent", textAlign: "left", cursor: "pointer", fontFamily: "inherit", color: C.ink, minHeight: 56 }}>

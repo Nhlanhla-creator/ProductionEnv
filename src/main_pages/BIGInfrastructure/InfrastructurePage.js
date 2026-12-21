@@ -44,8 +44,8 @@ const InfrastructurePage = () => {
       id: 'big-score',
       name: 'BIG Score™',
       category: 'Trust Infrastructure',
-      question: 'Can I trust this business?',
-      description: 'BIG Score helps businesses demonstrate credibility while giving corporates, funders and ecosystem partners greater confidence through verification, compliance, governance and commercial readiness.',
+      question: 'Can I trust this organisation?',
+      description: 'BIG Score helps SMEs/NGOs demonstrate credibility while giving corporates, funders and ecosystem partners greater confidence through verification, compliance, governance and commercial readiness.',
       outcome: 'Build trust before opportunity.',
       path: '/BigScorePage',
       icon: <FaShieldAlt size={32} />,
@@ -57,7 +57,7 @@ const InfrastructurePage = () => {
       name: 'BIG Marketplace™',
       category: 'Opportunity Infrastructure',
       question: 'Can the right organisations find each other?',
-      description: 'BIG Marketplace intelligently connects businesses with customers, suppliers, investors, advisors, catalysts and strategic partners through verified profiles, AI-powered matching and ecosystem intelligence.',
+      description: 'BIG Marketplace intelligently connects SMEs/NGOs with customers, suppliers, investors, advisors, catalysts and strategic partners through verified profiles, AI-powered matching and ecosystem intelligence.',
       outcome: 'Create better opportunities through better connections.',
       path: '/matching-infrastructure',
       icon: <FaNetworkWired size={32} />,
@@ -68,8 +68,8 @@ const InfrastructurePage = () => {
       id: 'growth-suite',
       name: 'Growth Suite™',
       category: 'Growth Infrastructure',
-      question: 'How do businesses scale sustainably?',
-      description: 'Growth Suite is BIG\'s digital operating platform for growing businesses. It acts as a digital twin of the business, bringing together strategy, governance, performance, AI analysis and continuous improvement into one integrated environment.',
+      question: 'How do SMEs/NGOs scale sustainably?',
+      description: 'Growth Suite is BIG\'s digital operating platform for growing SMEs/NGOs. It acts as a digital twin of the organisation, bringing together strategy, governance, performance, AI analysis and continuous improvement into one integrated environment.',
       outcome: 'Turn opportunity into sustainable growth.',
       path: '/growth-suite',
       icon: <FaChartLine size={32} />,
@@ -81,7 +81,7 @@ const InfrastructurePage = () => {
       name: 'Supply Engine™',
       category: 'Procurement Infrastructure',
       question: 'How do we build stronger future supply?',
-      description: 'Supply Engine is a procurement-led supply development platform built on the Shared Supply Model™. It starts with future procurement demand and helps corporates collaboratively invest in businesses with the capabilities needed to create competitive, resilient procurement pipelines.',
+      description: 'Supply Engine is a procurement-led supply development platform built on the Shared Supply Model™. It starts with future procurement demand and helps corporates collaboratively invest in SMEs/NGOs with the capabilities needed to create competitive, resilient procurement pipelines.',
       outcome: 'Build stronger procurement outcomes through stronger supply.',
       path: '/supply-engine',
       icon: <FaCogs size={32} />,
@@ -211,7 +211,7 @@ const InfrastructurePage = () => {
               margin: '0 0 8px',
               maxWidth: '600px',
             }}>
-              Businesses don't fail because opportunity doesn't exist.
+              SMEs/NGOs don't fail because opportunity doesn't exist.
             </p>
             <p style={{
               fontSize: '1.1rem',
@@ -233,7 +233,7 @@ const InfrastructurePage = () => {
               borderLeft: `3px solid ${colors.amber}`,
               paddingLeft: '20px',
             }}>
-              "Instead of building isolated tools, we are building connected infrastructure that enables businesses to earn trust, access opportunity, scale sustainably and strengthen future supply."
+              "Instead of building isolated tools, we are building connected infrastructure that enables SMEs/NGOs to earn trust, access opportunity, scale sustainably and strengthen future supply."
             </p>
 
             <button
@@ -346,7 +346,7 @@ const InfrastructurePage = () => {
                 marginTop: '20px',
                 lineHeight: 1.7,
               }}>
-                Businesses compete using shared infrastructure — not by duplicating it.
+                SMEs/NGOs compete using shared infrastructure — not by duplicating it.
                 <br />
                 <span style={{ color: colors.primary, fontWeight: 600 }}>
                   Business ecosystems should work the same way.
@@ -526,9 +526,9 @@ const InfrastructurePage = () => {
             marginTop: '20px',
           }}>
             {[
-              'Businesses repeatedly submit the same information.',
+              'SMEs/NGOs repeatedly submit the same information.',
               'Corporates independently develop similar suppliers.',
-              'Support often ends before businesses achieve commercial competitiveness.'
+              'Support often ends before SMEs/NGOs achieve commercial competitiveness.'
             ].map((item, index) => (
               <div
                 key={index}
@@ -944,7 +944,7 @@ const InfrastructurePage = () => {
             }}>
               Each infrastructure layer is valuable on its own.
               <br />
-              Together they create an environment where businesses can earn trust, access opportunity,
+              Together they create an environment where SMEs/NGOs can earn trust, access opportunity,
               grow sustainably and contribute to stronger, more resilient supply chains.
             </p>
             <p style={{

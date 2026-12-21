@@ -143,7 +143,7 @@ export default function DeclarationConsent({
             <p className="text-brown-700 mb-4">
               {isNGO
                 ? "Please upload the signed permission agreement form confirming that the organisation has granted permission to be onboarded by the Capital and Market Facilitator (CMF)."
-                : "Please upload the signed permission agreement form confirming that the business/partner has granted permission to be onboarded by the Capital and Market Facilitator (CMF)."}
+                : "Please upload the signed permission agreement form confirming that the organisation/partner has granted permission to be onboarded by the Capital and Market Facilitator (CMF)."}
             </p>
             <div className="mt-4">
               <input type="file" name="cmfPermissionAgreement" onChange={(e) => handleFileChange("cmfPermissionAgreement", e.target.files[0])} className="block w-full text-sm text-brown-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brown-50 file:text-brown-700 hover:file:bg-brown-100" required />

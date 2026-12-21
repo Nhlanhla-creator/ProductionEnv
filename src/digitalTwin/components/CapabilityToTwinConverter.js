@@ -129,7 +129,7 @@ export default function CapabilityToTwinConverter({ tenantId, onBack, onComplete
         Convert a capability into an operational twin
       </h2>
       <p style={{ margin: "0 0 18px", fontSize: "13.5px", color: T.muted }}>
-        Pick what your business offers, describe where it is delivered, and we will draft the operating structure for you to confirm.
+        Pick what your organisation offers, describe where it is delivered, and we will draft the operating structure for you to confirm.
       </p>
 
       {/* Progress */}

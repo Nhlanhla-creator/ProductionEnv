@@ -362,15 +362,15 @@ export const getSolvencyAnalysis = (score, breakdown) => {
   let analysis = `**Solvency Status: ${tier.tier}** ${tier.badge}\n\n`;
 
   if (s >= 85) {
-    analysis += "Your business shows excellent financial solvency. Strong balance sheet with healthy debt levels, good asset coverage, and positive cash flow.";
+    analysis += "Your organisation shows excellent financial solvency. Strong balance sheet with healthy debt levels, good asset coverage, and positive cash flow.";
   } else if (s >= 70) {
-    analysis += "Your business demonstrates good solvency. Most key metrics are within healthy ranges, though some liquidity or leverage areas could be optimized.";
+    analysis += "Your organisation demonstrates good solvency. Most key metrics are within healthy ranges, though some liquidity or leverage areas could be optimized.";
   } else if (s >= 50) {
-    analysis += "Your business has fair solvency but faces some challenges. Review debt levels, cash flow management, and working capital optimization.";
+    analysis += "Your organisation has fair solvency but faces some challenges. Review debt levels, cash flow management, and working capital optimization.";
   } else if (s >= 30) {
-    analysis += "Your business shows poor solvency indicators. Urgent action needed to strengthen balance sheet, improve cash flow, and reduce risk.";
+    analysis += "Your organisation shows poor solvency indicators. Urgent action needed to strengthen balance sheet, improve cash flow, and reduce risk.";
   } else {
-    analysis += "Your business is in a critical financial position. Immediate restructuring, refinancing, or capital injection required.";
+    analysis += "Your organisation is in a critical financial position. Immediate restructuring, refinancing, or capital injection required.";
   }
 
   return analysis;

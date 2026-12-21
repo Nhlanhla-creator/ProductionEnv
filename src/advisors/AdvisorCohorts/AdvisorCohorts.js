@@ -174,7 +174,7 @@ const HeaderInfoTooltip = ({ text }) => {
 // ─── Stage pipeline ─────────────────────────────────────────────────────────
 const ADVISOR_STAGE_CARDS = [
   { key: "onboarding", label: "Onboarding", icon: Layers, note: true, noteText: "Engagements that reached a successful stage in your pipeline but haven't been started here yet. Set a status from the row's More menu to move one on." },
-  { key: "active", label: "Active Engagements", icon: TrendingUp, note: true, noteText: "Businesses you're currently providing advisory services to." },
+  { key: "active", label: "Active Engagements", icon: TrendingUp, note: true, noteText: "SMEs/NGOs you're currently providing advisory services to." },
   { key: "completed", label: "Completed", icon: GraduationCap, note: true, noteText: "Advisory engagements that ran their course and were completed successfully." },
   { key: "exited", label: "Exited", icon: TrendingDown, note: true, noteText: "Engagements that ended before completing — withdrawn, cancelled, or otherwise wound down early." },
 ]
@@ -269,18 +269,18 @@ const COLUMN_DEFS = {
   sector: {
     label: "Sector", minWidth: "100px",
     value: (c) => c.sector,
-    tooltip: "The industry the business trades in.",
+    tooltip: "The industry the organisation trades in.",
   },
   location: {
     label: "Location", minWidth: "92px",
     value: (c) => c.location,
-    tooltip: "Where the business operates from.",
+    tooltip: "Where the organisation operates from.",
   },
   teamSize: {
     label: "Team Size", minWidth: "88px",
     value: (c) => c.teamSize,
     sortValue: (c) => toAmount(c.teamSize),
-    tooltip: "How many people the business employs.",
+    tooltip: "How many people the organisation employs.",
   },
   status: {
     label: "Status", minWidth: "130px",
@@ -296,7 +296,7 @@ const COLUMN_DEFS = {
   advisoryType: {
     label: "Advisory Type", minWidth: "120px",
     value: (c) => c.advisoryType,
-    tooltip: "The advisory role you play for this business.",
+    tooltip: "The advisory role you play for this organisation.",
   },
 }
 
@@ -304,10 +304,10 @@ const NAME_COLUMN_KEY = "__name__"
 const NAME_COLUMN = {
   label: "Business",
   value: (c) => c.smeName,
-  tooltip: "The business you're advising. Click the eye for a summary, or the chevron to open notes.",
+  tooltip: "The organisation you're advising. Click the eye for a summary, or the chevron to open notes.",
 }
 
-const ACTION_TOOLTIP = "Deep dive into the business's growth data, or open the More menu for its BIG Score page, documents, notes and status changes."
+const ACTION_TOOLTIP = "Deep dive into the organisation's growth data, or open the More menu for its BIG Score page, documents, notes and status changes."
 
 const DEFAULT_COLUMN_ORDER = Object.keys(COLUMN_DEFS)
 const DEFAULT_COLUMN_VISIBILITY = {

@@ -27,7 +27,7 @@ const AssociatorEcosystem = () => {
 
   const memberCategories = [
     { 
-      name: 'SMSEs', 
+      name: 'SMEs/NGOs', 
       count: 456, 
       icon: <Briefcase size={24} />, 
       color: '#4CAF50',

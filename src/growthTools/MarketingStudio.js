@@ -108,7 +108,7 @@ function Overview({ ctx }) {
       <div style={{ display: "flex", gap: 28, flexWrap: "wrap", alignItems: "center" }}>
         <div style={{ flex: "999 1 460px", minWidth: 0, display: "grid", gap: 16 }}>
           <div style={{ display: "grid", gap: 6 }}>
-            <h1 style={{ ...TYPE.display, fontSize: 42, margin: 0, color: INK.ink }}>Let's get your business noticed.</h1>
+            <h1 style={{ ...TYPE.display, fontSize: 42, margin: 0, color: INK.ink }}>Let's get your organisation noticed.</h1>
             <p style={{ margin: 0, fontSize: 17 }}>Your marketing department: strategy, brand, content, campaigns and results, built on what BIG already knows about {company}.</p>
           </div>
           <Card style={{ padding: 22 }}>

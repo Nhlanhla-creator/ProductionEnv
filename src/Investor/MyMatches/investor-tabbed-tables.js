@@ -170,15 +170,15 @@ const SuccessfulInvestorDealsTable = ({ onCountChange }) => {
   const COLUMN_DEFS = {
     smeName: {
       label: "Business Name", minWidth: "180px", filter: "text",
-      tooltip: "The business that received funding through your fund.",
+      tooltip: "The organisation that received funding through your fund.",
     },
     fundingRequested: {
       label: "Funding Requested", minWidth: "132px", filter: "range", sortKey: "fundingRequestedRaw",
-      tooltip: "The amount the business asked for originally.",
+      tooltip: "The amount the organisation asked for originally.",
     },
     amountApproved: {
       label: "Amount Approved", minWidth: "132px", filter: "range", sortKey: "amountApprovedRaw",
-      tooltip: "The final amount you committed to this business.",
+      tooltip: "The final amount you committed to this organisation.",
     },
     dealType: {
       label: "Instrument", minWidth: "112px", filter: "select", type: "badge",
@@ -186,7 +186,7 @@ const SuccessfulInvestorDealsTable = ({ onCountChange }) => {
     },
     appliedDate: {
       label: "Date Applied", minWidth: "116px", filter: "date", type: "date",
-      tooltip: "When the business submitted its application.",
+      tooltip: "When the organisation submitted its application.",
     },
     fundedDate: {
       label: "Date Funded", minWidth: "120px", filter: "date", type: "date",
@@ -202,15 +202,15 @@ const SuccessfulInvestorDealsTable = ({ onCountChange }) => {
     },
     sector: {
       label: "Sector", minWidth: "116px", filter: "select",
-      tooltip: "The industry the business operates in.",
+      tooltip: "The industry the organisation operates in.",
     },
     location: {
       label: "Location", minWidth: "110px", filter: "text",
-      tooltip: "Where the business is based.",
+      tooltip: "Where the organisation is based.",
     },
   };
 
-  const NAME_TOOLTIP = "The business that received funding. Click the eye to open the full record.";
+  const NAME_TOOLTIP = "The organisation that received funding. Click the eye to open the full record.";
   const ACTIONS_TOOLTIP = "Open the full record for this funded deal.";
 
   const DEFAULT_COLUMN_VISIBILITY = {
@@ -1198,7 +1198,7 @@ const DeclinedInvestorDealsTable = ({ onCountChange }) => {
   const COLUMN_DEFS = {
     fundingRequested: {
       label: "Funding Requested", minWidth: "132px", filter: "range", sortKey: "fundingRequestedRaw",
-      tooltip: "The amount the business asked for. Filtering and sorting use the underlying number, not the formatted label.",
+      tooltip: "The amount the organisation asked for. Filtering and sorting use the underlying number, not the formatted label.",
     },
     dealType: {
       label: "Instrument", minWidth: "112px", filter: "select", type: "badge",
@@ -1206,7 +1206,7 @@ const DeclinedInvestorDealsTable = ({ onCountChange }) => {
     },
     appliedDate: {
       label: "Date Applied", minWidth: "116px", filter: "date", type: "date",
-      tooltip: "When the business submitted its application to your fund.",
+      tooltip: "When the organisation submitted its application to your fund.",
     },
     declinedDate: {
       label: "Date Declined", minWidth: "120px", filter: "date", type: "date",
@@ -1222,15 +1222,15 @@ const DeclinedInvestorDealsTable = ({ onCountChange }) => {
     },
     sector: {
       label: "Sector", minWidth: "116px", filter: "select",
-      tooltip: "The industry the business trades in, as captured on its profile.",
+      tooltip: "The industry the organisation trades in, as captured on its profile.",
     },
     location: {
       label: "Location", minWidth: "110px", filter: "text",
-      tooltip: "Where the business is based.",
+      tooltip: "Where the organisation is based.",
     },
     smeStage: {
       label: "Funding Stage", minWidth: "122px", filter: "select",
-      tooltip: "The round the business was raising when it applied.",
+      tooltip: "The round the organisation was raising when it applied.",
     },
     teamSize: {
       label: "Team Size", minWidth: "98px", filter: "text",
@@ -1238,7 +1238,7 @@ const DeclinedInvestorDealsTable = ({ onCountChange }) => {
     },
   };
 
-  const NAME_TOOLTIP = "The business whose application ended here. Click the eye to open the full record.";
+  const NAME_TOOLTIP = "The organisation whose application ended here. Click the eye to open the full record.";
   const ACTIONS_TOOLTIP = "Open the full record for this declined application.";
 
   const DEFAULT_COLUMN_VISIBILITY = {

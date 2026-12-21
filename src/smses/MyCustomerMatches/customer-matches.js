@@ -15,7 +15,7 @@ import { db } from "../../firebaseConfig"
 const onboardingSteps = [
   {
     title: "Welcome to BIG Marketplace Requests",
-    content: "Discover businesses looking for the products and services your company offers. Each one has posted a request on BIG Marketplace that matches what you sell.",
+    content: "Discover SMEs/NGOs looking for the products and services your company offers. Each one has posted a request on BIG Marketplace that matches what you sell.",
     icon: "🎯",
   },
   {

@@ -221,7 +221,7 @@ export function FilterSuppliers({ suppliers, onFilterChange, onClose }) {
     <div className={styles.filterContainer}>
       <div className={styles.filterHeader}>
         <h1 className={styles.filterHeaderTitle}>Filter Suppliers</h1>
-        <p className={styles.filterHeaderSubtitle}>Find the perfect suppliers for your business needs</p>
+        <p className={styles.filterHeaderSubtitle}>Find the perfect suppliers for your organisation's needs</p>
         {onClose && (
           <button 
             className={styles.closeButton}

@@ -54,12 +54,12 @@ const HowItWorksAdvisors = () => {
     {
       number: '03',
       title: 'Step 3',
-      description: 'Receive requests from vetted businesses.',
+      description: 'Receive requests from vetted SMEs/NGOs.',
       image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=400&h=250&fit=crop',
       icon: <FaHandshake size={22} />,
       color: colors.amber,
       details: ['Receive requests', 'Review BIG Score', 'Accept engagements', 'Use platform tools'],
-      subtext: '🔍 Work with aligned businesses'
+      subtext: '🔍 Work with aligned SMEs/NGOs'
     },
     {
       number: '04',
@@ -178,7 +178,7 @@ const HowItWorksAdvisors = () => {
               margin: '0 0 28px',
               maxWidth: '500px',
             }}>
-              Guide. Mentor. Transform Businesses. Connect with high-potential businesses and grow your advisory practice.
+              Guide. Mentor. Transform SMEs/NGOs. Connect with high-potential SMEs/NGOs and grow your advisory practice.
             </p>
 
             <div style={{
@@ -426,7 +426,7 @@ const HowItWorksAdvisors = () => {
             marginLeft: 'auto',
             marginRight: 'auto',
           }}>
-            Join the community of advisors transforming businesses through BIG.
+            Join the community of advisors transforming SMEs/NGOs through BIG.
           </p>
           <button
             onClick={handleButtonClick}

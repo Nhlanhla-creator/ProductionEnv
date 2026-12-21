@@ -529,7 +529,7 @@ const mockFunders = [
       ]
     },
     applicationBrief: {
-      overviewObjectives: "We accelerate revenue-generating African businesses delivering both strong commercial returns and social/environmental impact.",
+      overviewObjectives: "We accelerate revenue-generating African SMEs/NGOs delivering both strong commercial returns and social/environmental impact.",
       coreDocuments: ["pitch_deck", "financials", "business_plan", "compliance_cert"],
       conditionalDocuments: ["bank_statements", "cap_table"]
     },

@@ -407,7 +407,7 @@ export const renderGuarantees = (data = {}, updateFormData, guaranteesAiRef = nu
         Add every contract, purchase order, guarantee, collateral or existing security arrangement
         that strengthens your funding profile. For each item, select a category and instrument type,
         upload the supporting document, and provide a few key details. You can add as many security
-        instruments as apply to your business.
+        instruments as apply to your organisation.
       </p>
 
       <div className="security-instruments-list">

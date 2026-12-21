@@ -15,11 +15,11 @@ export function ApplicationTracker() {
   ])
 
   const expectedActions = {
-    "Universal Business\nProfile": "Complete your business profile with all required information.",
+    "Universal Business\nProfile": "Complete your organisation's profile with all required information.",
     "Compliance &\nLegitimacy Check": "Ensure all compliance documents are up to date and submitted.",
     "Market Visibility\nand Matching": "Improve your market visibility and find potential matches.",
     "Funding &\nFundability Check": "Prepare your funding documents and improve fundability score.",
-    "Life-Cycle Adjusted\nScoring": "Review your business lifecycle and adjust strategies accordingly.",
+    "Life-Cycle Adjusted\nScoring": "Review your organisation lifecycle and adjust strategies accordingly.",
     "Growth\nRecommendations": "Implement growth strategies based on recommendations.",
   }
 

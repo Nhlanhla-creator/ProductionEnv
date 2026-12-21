@@ -29,7 +29,7 @@ export const GAP_ROUTES = {
   shareRegister: { area: "compliance", sku: "CMP-OWN", diy: ["your Universal Profile", "/profile?section=ownershipManagement"], diyLine: "Record your shareholders in your profile and download the register BIG prepares for you." },
   directorIds: { area: "compliance", sku: "CMP-DIR", diy: ["My Documents", "/my-documents"], diyLine: "Upload certified copies of every director's ID." },
   bankLetter: { area: "compliance", diy: ["your bank", null], diyLine: "Ask your bank for a confirmation letter on its letterhead, then upload it." },
-  proofOfAddress: { area: "compliance", diy: ["My Documents", "/my-documents"], diyLine: "Upload a utility bill or lease in the business's name, not older than 3 months." },
+  proofOfAddress: { area: "compliance", diy: ["My Documents", "/my-documents"], diyLine: "Upload a utility bill or lease in the organisation's name, not older than 3 months." },
   accreditation: { area: "compliance", diy: ["My Documents", "/my-documents"], diyLine: "Upload the licences and accreditations your industry requires." },
   profileCompletion: { area: "compliance", diy: ["your Universal Profile", "/profile"], diyLine: "Finish the required fields in your profile." },
   logo: { area: "legitimacy", sku: "LEG-LOGO", tier: "Standard", diy: ["your profile's Brand Assets", "/profile?section=brandAssets"], diyLine: "Upload your logo if you have one." },

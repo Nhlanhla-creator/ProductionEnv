@@ -270,7 +270,7 @@ const HeaderInfoTooltip = ({ text }) => {
 
 // ─── Stage pipeline ─────────────────────────────────────────────────────────
 const INVESTOR_STAGE_CARDS = [
-  { key: "active", label: "Active Investments", icon: TrendingUp, note: true, noteText: "Businesses currently in your active investment portfolio." },
+  { key: "active", label: "Active Investments", icon: TrendingUp, note: true, noteText: "SMEs/NGOs currently in your active investment portfolio." },
   { key: "attention", label: "Attention Required", icon: AlertCircle, note: true, noteText: "Investments with missing or incomplete data that need your attention." },
   { key: "exited", label: "Exited", icon: GraduationCap, note: true, noteText: "Investments that have been successfully exited." },
 ]
@@ -284,7 +284,7 @@ const InvestorStagePipeline = ({ counts, activeFilter, setActiveFilter }) => {
       <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-semibold text-[#4a352f]">Investment Portfolio</h3>
-          <span title="Your closed investments in businesses">
+          <span title="Your closed investments in SMEs/NGOs">
             <Info size={12} className="text-[#a89482]" />
           </span>
         </div>
@@ -359,7 +359,7 @@ const COLUMN_DEFS = {
   },
   sector: {
     label: "Sector", minWidth: "100px", filterType: "sector",
-    tooltip: "The primary industry the business operates in, from its own profile.",
+    tooltip: "The primary industry the organisation operates in, from its own profile.",
   },
   location: {
     label: "Location", minWidth: "92px", filterType: "location",
@@ -367,7 +367,7 @@ const COLUMN_DEFS = {
   },
   teamSize: {
     label: "Team Size", minWidth: "80px", filterType: "teamSize",
-    tooltip: "Headcount as captured on the business's profile. Not verified by BIG.",
+    tooltip: "Headcount as captured on the organisation's profile. Not verified by BIG.",
   },
   status: {
     label: "Status", minWidth: "130px", filterType: "status",
@@ -396,7 +396,7 @@ const NAME_KEY = "__name__"
 const ACTION_KEY = "action"
 
 const SELECT_TOOLTIP = "Select rows to export them or change their status in bulk. The header checkbox selects everything currently visible after filtering."
-const NAME_TOOLTIP = "The trading or registered name of the business you invested in. Click the eye to open the full investment record."
+const NAME_TOOLTIP = "The trading or registered name of the organisation you invested in. Click the eye to open the full investment record."
 const ACTION_TOOLTIP = "The most useful next step for this record — it changes with the investment's stage. The ⋮ menu holds Growth Suite, documents, BIG Score, notes, status changes and archiving."
 
 // ─── Sorting ────────────────────────────────────────────────────────────────
@@ -1645,7 +1645,7 @@ function MyCohorts() {
         {filteredCohorts.length > 0 ? (
           <div className="bg-white rounded-2xl shadow-md overflow-hidden w-full border border-[#e6d7c3]" style={selectedRows.size > 0 ? { borderTopLeftRadius: 0, borderTopRightRadius: 0 } : undefined}>
             <div className="p-4 border-b-2 border-[#e6d7c3] bg-[#f5f0e1] flex justify-between items-center">
-              <h2 className="text-lg font-semibold text-[#4a352f] m-0">Portfolio Businesses</h2>
+              <h2 className="text-lg font-semibold text-[#4a352f] m-0">Portfolio SMEs/NGOs</h2>
               <span className="text-xs text-[#7d5a50] bg-[#a67c52]/15 px-3 py-1.5 rounded-md font-semibold">
                 {filteredCohorts.length} {filteredCohorts.length === 1 ? 'business' : 'businesses'}
               </span>
@@ -1832,7 +1832,7 @@ function MyCohorts() {
           <div className="text-center p-[60px_20px] bg-white rounded-2xl shadow-md border border-[#e6d7c3] w-full">
             <Trophy size={60} className="text-[#c8b6a6] mx-auto mb-5" />
             <h3 className="text-2xl font-semibold text-[#4a352f] mb-3">
-              {visibleCohorts.length === 0 ? "No Portfolio Businesses Yet" : "No results after filtering"}
+              {visibleCohorts.length === 0 ? "No Portfolio SMEs/NGOs Yet" : "No results after filtering"}
             </h3>
             <p className="text-[#7d5a50] text-base max-w-[500px] mx-auto">
               {visibleCohorts.length === 0
@@ -2230,7 +2230,7 @@ function MyCohorts() {
       {currentPlan === "basic" && (
         <Upsell
           title="Unlock Your Investment Portfolio"
-          description="Upgrade to see all your closed investments, track ROI, and manage your portfolio businesses."
+          description="Upgrade to see all your closed investments, track ROI, and manage your portfolio SMEs/NGOs."
           buttonText="Upgrade Now"
           onUpgrade={() => navigate('/subscription')}
           icon={<Trophy size={48} className="text-[#ffd700]" />}

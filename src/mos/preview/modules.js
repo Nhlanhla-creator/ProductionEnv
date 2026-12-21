@@ -476,7 +476,7 @@ function Transformation() {
           ))}
         </div>
         <div style={{ display: "grid", gap: 10, alignContent: "start" }}>
-          {[["Supplier development", "3 local suppliers in the programme", "R420k this year"], ["Enterprise development", "2 community businesses supported", "R180k this year"]].map(([k, a, b]) => (
+          {[["Supplier development", "3 local suppliers in the programme", "R420k this year"], ["Enterprise development", "2 community SMEs/NGOs supported", "R180k this year"]].map(([k, a, b]) => (
             <div key={k} style={{ border: `1px solid ${T.line}`, borderRadius: 12, padding: 12 }}><div style={{ fontWeight: 700, color: T.ink }}>{k}</div><div style={{ fontSize: 13, color: T.body }}>{a}</div><div style={{ fontSize: 12, color: T.muted }}>{b}</div></div>
           ))}
         </div>

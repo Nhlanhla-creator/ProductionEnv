@@ -11,6 +11,10 @@ import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage
 import Feedback from "../../../Feedback"
 import BookSession from "../../../main_pages/BookSession"
 import { getRoleRoute, hasRole, isSameRole } from "../../../config/headerConfig"
+
+// What people see for a role. The stored role names (such as "SMSEs") stay the same, because access depends on them.
+const ROLE_LABELS = { SMSE: "SME/NGO", SMSEs: "SME/NGO", SME: "SME/NGO", SMEs: "SME/NGO", "SMSE Dashboard": "My dashboard" }
+const roleLabel = (r) => ROLE_LABELS[r] || r
 /**
  * Reusable Header Component with Advanced Messages Feature
  * @param {Object} props
@@ -599,7 +603,7 @@ const getAvailableRoleOptions = () =>
                   <div>
                     <h3 className={styles.profileNameLarge}>{effectiveUserName}</h3>
                     <p className={styles.profileEmailLarge}>{user?.email}</p>
-                    <p className={styles.profileRole}>{portalName}</p>
+                    <p className={styles.profileRole}>{roleLabel(portalName)}</p>
                   </div>
                 </div>
               </div>
@@ -661,7 +665,7 @@ const getAvailableRoleOptions = () =>
                             style={{ flex: 1 }}
                           >
                             <User size={16} />
-                            <span>{role}</span>
+                            <span>{roleLabel(role)}</span>
                           </button>
                           {!isCurrent && removeRole && (
                             <button
@@ -737,7 +741,7 @@ const getAvailableRoleOptions = () =>
                   <option value="">Select a role</option>
                   {getAvailableRoleOptions().map((role, idx) => (
                     <option key={idx} value={role}>
-                      {role}
+                      {roleLabel(role)}
                     </option>
                   ))}
                 </select>

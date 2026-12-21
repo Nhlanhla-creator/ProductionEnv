@@ -100,7 +100,7 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
   return (
     <section style={{ display: "grid", gap: 28 }}>
       <div style={{ display: "grid", gap: 8, maxWidth: 720 }}>
-        <h1 style={{ ...TYPE.display, margin: 0, color: INK.ink }}>Pay for what moves your business.</h1>
+        <h1 style={{ ...TYPE.display, margin: 0, color: INK.ink }}>Pay for what moves your organisation.</h1>
         <p style={{ margin: 0, fontSize: 17 }}>Four plans and three modules you can add. Try a paid plan free first: Verified for {TRIAL_DAYS.verified} days, Matchmaking for {TRIAL_DAYS.standard} days, Growth Suite for {TRIAL_DAYS.premium} days. No card needed, and nothing renews by itself. Prices include VAT.</p>
       </div>
       {!PAYMENTS_LIVE && <div style={{ maxWidth: 720 }}><PaymentsOffNote what="a paid plan" /></div>}
@@ -112,7 +112,7 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
       {rec && (
         <div style={{ background: ROLE.surfaceDark, color: BRAND.merino, borderRadius: 16, padding: "28px 32px", display: "flex", justifyContent: "space-between", gap: 24, flexWrap: "wrap", alignItems: "center" }}>
           <div style={{ display: "grid", gap: 6, maxWidth: 640 }}>
-            <span style={{ ...TYPE.small, color: BRAND.greyGoose }}>Recommended for your business</span>
+            <span style={{ ...TYPE.small, color: BRAND.greyGoose }}>Recommended for your organisation</span>
             <h2 style={{ ...TYPE.h2, margin: 0, color: "#FFFFFF", fontSize: 26 }}>{rec.plan.label}</h2>
             <p style={{ margin: 0 }}>{rec.reason}</p>
           </div>

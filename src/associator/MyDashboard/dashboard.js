@@ -526,7 +526,7 @@ export default function AssociatorDashboard() {
         <MetricCard
           title="Total SMEs"
           value={userComposition.find(u => u.name === "SMEs").value.toLocaleString()}
-          subtitle="Active businesses"
+          subtitle="Active SMEs/NGOs"
           icon={<Briefcase size={18} />}
           trend={8.5}
           size="large"

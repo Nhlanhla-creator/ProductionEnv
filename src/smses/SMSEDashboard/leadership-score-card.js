@@ -1565,7 +1565,7 @@ do not punish for being unable to verify qualifications if CVs are missing, but 
                               <strong>Scaler: High ambition + high execution</strong>
                             </p>
                             <p style={{ margin: "0" }}>
-                              You demonstrate exceptional drive combined with proven ability to execute effectively. This leadership profile is characteristic of founders and CEOs who have successfully scaled businesses and attract significant investment.
+                              You demonstrate exceptional drive combined with proven ability to execute effectively. This leadership profile is characteristic of founders and CEOs who have successfully scaled SMEs/NGOs and attract significant investment.
                             </p>
                           </div>
                         )}

@@ -38,7 +38,7 @@ export default function MarketPulse() {
   const set = (patch) => setCfg({ ...cfg, ...patch });
   return (
     <div style={{ padding: 20, display: "grid", gap: 14, maxWidth: 1100 }}>
-      <div><h1 style={{ margin: 0, fontSize: 26, color: C.ink }}>My market pulse</h1><p style={{ margin: "4px 0 0", fontSize: 14, color: C.body }}>News that affects your business: your sector, provinces, commodities, customers and the rules you work under. Tenders and funding calls stay in <a href="/opportunities/tenders" style={{ color: C.plum }}>Tenders</a> and <a href="/opportunities/funding" style={{ color: C.plum }}>Funding</a>.</p></div>
+      <div><h1 style={{ margin: 0, fontSize: 26, color: C.ink }}>My market pulse</h1><p style={{ margin: "4px 0 0", fontSize: 14, color: C.body }}>News that affects your organisation: your sector, provinces, commodities, customers and the rules you work under. Tenders and funding calls stay in <a href="/opportunities/tenders" style={{ color: C.plum }}>Tenders</a> and <a href="/opportunities/funding" style={{ color: C.plum }}>Funding</a>.</p></div>
       <Card title="Your settings" aside={cfg.on ? "On" : "Off until you turn it on"}>
         <div style={{ display: "grid", gap: 8, fontSize: 14, color: C.body }}>
           <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={cfg.on} onChange={(e) => set({ on: e.target.checked })} /><strong style={{ color: C.ink }}>Send me market news for my business</strong></label>
@@ -47,7 +47,7 @@ export default function MarketPulse() {
             <label style={{ display: "flex", gap: 6, alignItems: "center" }}>How often<select aria-label="How often" value={cfg.freq} onChange={(e) => set({ freq: e.target.value })} style={{ ...fld, width: "auto" }}><option value="weekly">Weekly</option><option value="daily" disabled={!growthSuite}>Daily{growthSuite ? "" : " (Growth Suite)"}</option></select></label>
             <span style={{ display: "flex", gap: 6, alignItems: "center", color: C.muted }}><input type="checkbox" disabled />WhatsApp <Pill>Later</Pill></span>
           </div>}
-          <span style={{ fontSize: 12, color: C.muted }}>News is chosen automatically. Emails never include your business data.</span>
+          <span style={{ fontSize: 12, color: C.muted }}>News is chosen automatically. Emails never include your organisation data.</span>
         </div>
       </Card>
       {cfg.on && <>
@@ -65,7 +65,7 @@ export default function MarketPulse() {
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><Pill>{n.topic}</Pill><span style={{ fontSize: 12, color: C.muted }}>{n.source} · {n.date}</span></div>
               <strong style={{ fontSize: 15, color: C.ink }}>{n.headline}</strong>
               <span style={{ fontSize: 14, color: C.body }}>{n.summary}</span>
-              {growthSuite ? <div style={{ fontSize: 13, color: C.ink, background: C.cream, borderRadius: 8, padding: "6px 10px" }}><strong>What this may mean for you</strong> <Pill fg={C.plum} bg="#EDE7F6">AI-written</Pill><br />{n.mean}</div> : <span style={{ fontSize: 12, color: C.muted }}>With Growth Suite: what this may mean for your business.</span>}
+              {growthSuite ? <div style={{ fontSize: 13, color: C.ink, background: C.cream, borderRadius: 8, padding: "6px 10px" }}><strong>What this may mean for you</strong> <Pill fg={C.plum} bg="#EDE7F6">AI-written</Pill><br />{n.mean}</div> : <span style={{ fontSize: 12, color: C.muted }}>With Growth Suite: what this may mean for your organisation.</span>}
               <span style={{ fontSize: 12, color: C.muted }}>Read the original at the source (links open in the live version).</span>
             </article>
           ))}

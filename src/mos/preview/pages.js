@@ -106,7 +106,7 @@ export function Overview({ mod, go, initial }) {
   const alerts = ALERTS;
   const howItRuns = (
     <div style={{ display: "grid", gap: 16 }}>
-      <Card title="How the business runs" aside="Click any part to open it">
+      <Card title="How the organisation runs" aside="Click any part to open it">
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.6fr) minmax(220px, 1fr)", gap: 20, alignItems: "center" }}>
           <div style={{ display: "grid", gap: 8 }}>
             {CHAIN.map((step, i) => {

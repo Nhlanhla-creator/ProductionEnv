@@ -118,8 +118,8 @@ export default function CompanyHealthDiagnostics({
       }}><span style={{
           fontSize: 12,
           color: C.muted
-        }}>Selected dates: {from} – {to} · saved data from this business</span><button type="button" style={button} onClick={() => setRefresh(v => v + 1)}>Refresh saved data</button></div>
-      {!businessId ? <p>Select a business to review its evidence.</p> : current.loading ? <p role="status">Loading connected evidence…</p> : current.error ? <p role="alert">{current.error}</p> : report && <>
+        }}>Selected dates: {from} – {to} · saved data from this organisation</span><button type="button" style={button} onClick={() => setRefresh(v => v + 1)}>Refresh saved data</button></div>
+      {!businessId ? <p>Select an organisation to review its evidence.</p> : current.loading ? <p role="status">Loading connected evidence…</p> : current.error ? <p role="alert">{current.error}</p> : report && <>
         <p style={{
           fontWeight: 600,
           margin: '8px 0'

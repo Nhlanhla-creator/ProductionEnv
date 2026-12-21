@@ -570,7 +570,7 @@ const buildGovernancePrompt = (profileData, pisCalc, stage, recommendation) => {
   const conflictSummary = disclosedConflicts.length > 0
     ? disclosedConflicts.map((e) => `${e.personName} — ${e.otherPositions || "role not specified"} at ${e.companyName}${e.businessType ? ` (${e.businessType})` : ""}`).join("; ")
     : (membersHaveMultipleBusinesses === "Yes"
-        ? "NONE DISCLOSED despite indicating members have other businesses — undisclosed conflict of interest risk"
+        ? "NONE DISCLOSED despite indicating members have other SMEs/NGOs — undisclosed conflict of interest risk"
         : "None");
 
   // Risk & Legal — Governance form's "Risk & Legal" section
@@ -701,7 +701,7 @@ Confidence: High | Medium | Low
 Confidence Rationale: (one sentence)
 Evidence: (one sentence citing specific data)
 Assessment: (2-3 sentences covering the 6 risk-management fields above)
-Missing Policy Risk: For EVERY item listed under "Missing Policies" above, state in one short sentence the concrete business risk that gap creates (e.g. "No Health & Safety Policy → exposes the business to workplace-incident liability and possible regulatory penalties"; "No Whistleblowing Policy → misconduct or fraud may go unreported"). If no policies are missing, say so explicitly instead of listing risks.
+Missing Policy Risk: For EVERY item listed under "Missing Policies" above, state in one short sentence the concrete business risk that gap creates (e.g. "No Health & Safety Policy → exposes the organisation to workplace-incident liability and possible regulatory penalties"; "No Whistleblowing Policy → misconduct or fraud may go unreported"). If no policies are missing, say so explicitly instead of listing risks.
 Legal & Reputational Flags: If Adverse Listings or Court Notices above is "Yes", explain in one sentence per flag what risk this creates for funders/partners (e.g. "Active court proceedings create contingent liability and reputational risk for investors"). If both are "No", say so explicitly. If unanswered, say the risk is unverified rather than assuming it's clean.
 How to Improve:
 - (action 1)

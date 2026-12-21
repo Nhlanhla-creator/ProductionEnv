@@ -53,9 +53,9 @@ const SolutionsOverview = () => {
       id: 'businesses',
       icon: <FaBuilding size={32} />,
       image: 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=400&h=250&q=80',
-      title: 'For Businesses & NPOs',
+      title: 'For SMEs/NGOs & NPOs',
       subtitle: 'Build credibility. Access opportunities. Grow with confidence.',
-      description: 'Commercial businesses seeking growth, markets, suppliers, funding, partnerships, etc. and NGOs/NPOs that are not primarily operating as catalysts.',
+      description: 'SMEs and NGOs seeking growth, markets, suppliers, funding and partnerships. NGOs that mainly support other organisations sign up as catalysts.',
       path: '/solutions/smes',
       gradient: `linear-gradient(135deg, ${colors.primary}, ${colors.secondary})`,
       color: colors.primary,
@@ -103,7 +103,7 @@ const SolutionsOverview = () => {
       image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=400&h=250&q=80',
       title: 'For Interns & Internship Sponsors',
       subtitle: 'Experience should not depend on who you know.',
-      description: 'Connect interns with businesses for experiential learning and create sustainable talent pipelines. Interns gain practical experience while sponsors build future-ready workforces.',
+      description: 'Connect interns with SMEs/NGOs for experiential learning and create sustainable talent pipelines. Interns gain practical experience while sponsors build future-ready workforces.',
       path: '/solutions/graduates',
       gradient: `linear-gradient(135deg, ${colors.accent}, ${colors.brownLight})`,
       color: colors.accent,
@@ -114,7 +114,7 @@ const SolutionsOverview = () => {
       icon: <FaUserTie size={32} />,
       image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=400&h=250&q=80',
       title: 'For Advisors & Service Providers',
-      subtitle: 'Work with businesses that are serious about growth.',
+      subtitle: 'Work with SMEs/NGOs that are serious about growth.',
       description: 'Access qualified leads and build long-term client relationships.',
       path: '/solutions/advisors',
       gradient: `linear-gradient(135deg, ${colors.amber}, ${colors.gold})`,
@@ -523,12 +523,12 @@ const SolutionsOverview = () => {
             {[
               {
                 icon: <FaBuilding size={22} color={colors.primary} />,
-                problem: 'Businesses cannot find capital.',
+                problem: 'SMEs/NGOs cannot find capital.',
                 solution: 'BIG connects them to funders.',
               },
               {
                 icon: <FaSearchDollar size={22} color={colors.brown} />,
-                problem: 'Investors cannot find credible businesses.',
+                problem: 'Investors cannot find credible SMEs/NGOs.',
                 solution: 'BIG provides verified opportunities.',
               },
               {
@@ -539,11 +539,11 @@ const SolutionsOverview = () => {
               {
                 icon: <FaUserGraduate size={22} color={colors.accent} />,
                 problem: 'Interns cannot find experience.',
-                solution: 'BIG connects them to businesses.',
+                solution: 'BIG connects them to SMEs/NGOs.',
               },
               {
                 icon: <FaClipboardList size={22} color={colors.orange} />,
-                problem: 'Support programmes lose visibility once businesses leave.',
+                problem: 'Support programmes lose visibility once SMEs/NGOs leave.',
                 solution: 'BIG provides ongoing intelligence.',
               },
               {
@@ -640,7 +640,7 @@ const SolutionsOverview = () => {
             marginLeft: 'auto',
             marginRight: 'auto',
           }}>
-            Whether you're a business, investor, corporate, catalyst, intern, or advisor — there's a place for you.
+            Whether you're an organisation, investor, corporate, catalyst, intern, or advisor — there's a place for you.
           </p>
           <button
             onClick={() => navigate('/LoginRegister')}

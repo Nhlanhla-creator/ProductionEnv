@@ -636,10 +636,10 @@ export default function UniversalProfile() {
             <div className="popup-content">
               <h2>Congratulations!</h2>
               <p>You've successfully completed your Investor Universal Profile!</p>
-              <p>You can now view your profile summary, go to your dashboard to see potential matches, or proceed to the SMSE Applications section.</p>
+              <p>You can now view your profile summary, go to your dashboard to see potential matches, or proceed to the SME/NGO Applications section.</p>
               <div className="popup-buttons-group">
                 <button className="btn btn-secondary" onClick={handleCloseCongratulationsPopup}>View Summary</button>
-                <button className="btn btn-secondary" onClick={handleNavigateToSMSEApplications}>Go to SMSE Applications</button>
+                <button className="btn btn-secondary" onClick={handleNavigateToSMSEApplications}>Go to SME/NGO Applications</button>
               </div>
             </div>
           </div>

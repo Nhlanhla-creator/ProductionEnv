@@ -36,7 +36,7 @@ export default function CMFInstructions() {
             As a Capital and Market Facilitator, your profile is used to:
           </p>
           <ul style={{ margin: "0.5rem 0 0 0", paddingLeft: "1.2rem", fontSize: "0.9rem", color: "#7d5a50", lineHeight: "1.6" }}>
-            <li>Introduce your facilitation services to businesses and fund managers.</li>
+            <li>Introduce your facilitation services to SMEs/NGOs and fund managers.</li>
             <li>Establish deal-flow pipelines for potential capital matching.</li>
             <li>Verify compliance and credentials (B-BBEE, Tax compliance, CIPC status).</li>
           </ul>
@@ -46,10 +46,10 @@ export default function CMFInstructions() {
         <div style={{ backgroundColor: "#faf7f2", border: "1px solid #e6d7c3", borderRadius: "12px", padding: "1.5rem" }}>
           <h3 style={{ margin: "0 0 1rem 0", fontSize: "1.1rem", fontWeight: "700", color: "#4a352f" }}>Capital & Market Matching</h3>
           <p style={{ margin: 0, fontSize: "0.9rem", color: "#7d5a50", lineHeight: "1.6" }}>
-            Your matches show businesses requiring advisory, capital structuring, and corporate connections:
+            Your matches show SMEs/NGOs requiring advisory, capital structuring, and corporate connections:
           </p>
           <ul style={{ margin: "0.5rem 0 0 0", paddingLeft: "1.2rem", fontSize: "0.9rem", color: "#7d5a50", lineHeight: "1.6" }}>
-            <li><strong>SME Leads:</strong> Businesses looking for deal readiness assistance.</li>
+            <li><strong>SME Leads:</strong> SMEs/NGOs looking for deal readiness assistance.</li>
             <li><strong>Funder Matches:</strong> Capital providers looking for origination support.</li>
           </ul>
         </div>

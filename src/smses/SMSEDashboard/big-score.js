@@ -55,8 +55,8 @@ const getDetailedAnalysis = (score) => {
   if (score >= 61)
     return "Fair business readiness with improvement opportunities. While you have established foundations in several areas, significant gaps remain that may limit access to premium opportunities. Focus on strengthening your weakest scores - particularly compliance and capital appeal - to improve your overall market position."
   if (score >= 41)
-    return "Basic foundation requiring substantial development. Your business shows some positive elements but lacks the comprehensive readiness needed for major opportunities. Systematic improvements across compliance, legitimacy, leadership & governance, and operational strength are essential before pursuing significant funding or partnerships."
-  return "Fundamental improvements urgently needed. Your business requires comprehensive strengthening across multiple critical areas. Focus immediately on achieving basic compliance, establishing professional legitimacy, building leadership & governance capabilities, and developing fundamental operational capabilities before pursuing external opportunities."
+    return "Basic foundation requiring substantial development. Your organisation shows some positive elements but lacks the comprehensive readiness needed for major opportunities. Systematic improvements across compliance, legitimacy, leadership & governance, and operational strength are essential before pursuing significant funding or partnerships."
+  return "Fundamental improvements urgently needed. Your organisation requires comprehensive strengthening across multiple critical areas. Focus immediately on achieving basic compliance, establishing professional legitimacy, building leadership & governance capabilities, and developing fundamental operational capabilities before pursuing external opportunities."
 }
 
 export function BigScoreCard({
@@ -347,7 +347,7 @@ export function BigScoreCard({
       category: "Legitimacy",
       title: "Legitimacy Tools",
       description:
-        "A strong online presence and brand builds trust. If your business looks real, funders and clients will believe it is.",
+        "A strong online presence and brand builds trust. If your organisation looks real, funders and clients will believe it is.",
       action: "Legitimacy Tools",
       tab: "legitimacy",
       priority: "high",
@@ -369,7 +369,7 @@ export function BigScoreCard({
       category: "Compliance",
       title: "Compliance Templates",
       description:
-        "Professional legal and regulatory templates to ensure your business meets all compliance requirements and reduces risk.",
+        "Professional legal and regulatory templates to ensure your organisation meets all compliance requirements and reduces risk.",
       action: "Compliance Templates",
       tab: "compliance",
       priority: "high",
@@ -391,7 +391,7 @@ export function BigScoreCard({
       category: "Capital Appeal",
       title: "Capital Appeal Tools",
       description:
-        "Investment-ready documents and financial templates to make your business attractive to investors and funders.",
+        "Investment-ready documents and financial templates to make your organisation attractive to investors and funders.",
       action: "Capital Appeal Tools",
       tab: "fundability",
       priority: "high",
@@ -579,11 +579,11 @@ const operationStage = profileData?.formData?.entityOverview?.operationStage;
       procurementSupplyChainRead:
         "Procurement and supply-chain teams use the BIG Score as an integrated supplier-readiness view across legal standing, credibility, leadership, delivery capability and financial resilience.",
       funderInvestorRead:
-        "Funders and investors use the BIG Score as an overall view of investability and risk, combining the business's legal, market, leadership, operational and capital-readiness evidence.",
+        "Funders and investors use the BIG Score as an overall view of investability and risk, combining the organisation's legal, market, leadership, operational and capital-readiness evidence.",
       definitionNotes: [
         {
           title: "Five key components",
-          body: "Compliance (legal and regulatory standing), Legitimacy (credibility and market presence), Leadership (can we trust the people and decision-making structures?), Operational Strength (can this business reliably execute?), and Capital Appeal (investment readiness and financial health).",
+          body: "Compliance (legal and regulatory standing), Legitimacy (credibility and market presence), Leadership (can we trust the people and decision-making structures?), Operational Strength (can this organisation reliably execute?), and Capital Appeal (investment readiness and financial health).",
         },
         {
           title: "Weighted assessment",
@@ -1123,7 +1123,7 @@ const goTo = (route) => {
                     color: "#C62828",
                     lineHeight: "1.6"
                   }}>
-                    Your score indicates you may benefit from incubation or acceleration support to strengthen your business foundation.
+                    Your score indicates you may benefit from incubation or acceleration support to strengthen your organisation foundation.
                   </p>
                   <button
                     onClick={() => {

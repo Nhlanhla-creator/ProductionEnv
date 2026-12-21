@@ -375,7 +375,7 @@ const COLUMN_DEFS = {
   },
   fundingStage: {
     label: "Funding Stage", width: 166, filterType: "fundingStage", visible: false, priority: 4, sortable: true,
-    tooltip: "The stage of funding your business was raising at — pre-seed, seed, Series A and so on.",
+    tooltip: "The stage of funding your organisation was raising at — pre-seed, seed, Series A and so on.",
   },
   matchPercentage: {
     label: "Match %", align: "center", width: 138, filterType: "matchPercentage", visible: false, priority: 4, sortable: true,

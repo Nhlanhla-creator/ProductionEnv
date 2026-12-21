@@ -218,11 +218,11 @@ const Portal = ({ children }) => {
 
 // ─── Stage pipeline ─────────────────────────────────────────────────────────
 const CMF_STAGE_CARDS = [
-  { key: "matched", label: "Matched", icon: Users, note: true, noteText: "Businesses matched to your programme criteria." },
-  { key: "evaluation", label: "Evaluation", icon: Search, note: true, noteText: "Businesses currently under assessment and review." },
-  { key: "active", label: "Active Support", icon: TrendingUp, note: true, noteText: "Businesses currently receiving active support and guidance." },
-  { key: "exited", label: "Exited", icon: GraduationCap, note: true, noteText: "Businesses that have completed their support journey." },
-  { key: "declined", label: "Decline", icon: X, note: true, noteText: "Businesses that have been declined or dropped." },
+  { key: "matched", label: "Matched", icon: Users, note: true, noteText: "SMEs/NGOs matched to your programme criteria." },
+  { key: "evaluation", label: "Evaluation", icon: Search, note: true, noteText: "SMEs/NGOs currently under assessment and review." },
+  { key: "active", label: "Active Support", icon: TrendingUp, note: true, noteText: "SMEs/NGOs currently receiving active support and guidance." },
+  { key: "exited", label: "Exited", icon: GraduationCap, note: true, noteText: "SMEs/NGOs that have completed their support journey." },
+  { key: "declined", label: "Decline", icon: X, note: true, noteText: "SMEs/NGOs that have been declined or dropped." },
 ]
 
 const CMFStagePipeline = ({ counts, activeFilter, setActiveFilter, activeTab = "businesses" }) => {
@@ -1670,7 +1670,7 @@ export default function CMFCohorts() {
     if (statusModal.targetGroup === "exited") {
       setBulkConfirm({
         message: statusModal.cohorts.length > 1
-          ? `Mark ${statusModal.cohorts.length} businesses as Exited?`
+          ? `Mark ${statusModal.cohorts.length} SMEs/NGOs as Exited?`
           : `Mark ${statusModal.cohorts[0].smeName} as Exited?`,
         onConfirm: run,
       })
@@ -2443,7 +2443,7 @@ export default function CMFCohorts() {
 
     const title = visibleCohorts.length === 0
       ? {
-          businesses: "No Businesses Yet",
+          businesses: "No SMEs/NGOs Yet",
           funders: "No Funders Yet",
           catalysts: "No Catalysts Yet",
           cmfs: "No Capital and Market Facilitators Yet",
@@ -2452,7 +2452,7 @@ export default function CMFCohorts() {
 
     const desc = visibleCohorts.length === 0
       ? {
-          businesses: "Your onboarded businesses will appear here.",
+          businesses: "Your onboarded SMEs/NGOs will appear here.",
           funders: "Your onboarded funders will appear here.",
           catalysts: "Your onboarded catalysts will appear here.",
           cmfs: "Ecosystem capital and market facilitators you onboarded will appear here.",
@@ -2685,7 +2685,7 @@ export default function CMFCohorts() {
         {/* Tabs for Cohort Ecosystem Profiles */}
         <div className="flex gap-2 p-2 bg-gradient-to-r from-[#f5f0e1] to-[#faf7f2] rounded-t-2xl border border-[#e6d7c3] border-b-0 shadow-sm overflow-x-auto">
           {[
-            { id: "businesses", label: "Businesses", icon: <Building size={16} />, count: businessesCohorts.length },
+            { id: "businesses", label: "SMEs/NGOs", icon: <Building size={16} />, count: businessesCohorts.length },
             { id: "funders", label: "Funders", icon: <DollarSign size={16} />, count: resolvedFunders.length },
             { id: "catalysts", label: "Catalysts", icon: <Trophy size={16} />, count: resolvedCatalysts.length },
             { id: "cmfs", label: "Capital & Market Facilitators", icon: <Users size={16} />, count: resolvedCmfs.length },
@@ -2721,7 +2721,7 @@ export default function CMFCohorts() {
             <div className="p-4 border-b-2 border-[#e6d7c3] bg-[#f5f0e1] flex justify-between items-center">
               <h2 className="text-lg font-semibold text-[#4a352f] m-0">
                 {activeCohortTab === "businesses"
-                  ? "Cohort Businesses"
+                  ? "Cohort SMEs/NGOs"
                   : activeCohortTab === "funders"
                   ? "Cohort Funders"
                   : activeCohortTab === "catalysts"
@@ -3397,7 +3397,7 @@ export default function CMFCohorts() {
           <div style={{ ...modalContentStyle, maxWidth: '460px', padding: '28px' }} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold text-[#3e2723] m-0">
-                Change Status {statusModal.cohorts.length > 1 ? `(${statusModal.cohorts.length} businesses)` : `— ${statusModal.cohorts[0].smeName}`}
+                Change Status {statusModal.cohorts.length > 1 ? `(${statusModal.cohorts.length} SMEs/NGOs)` : `— ${statusModal.cohorts[0].smeName}`}
               </h3>
               <button onClick={() => setStatusModal(null)}><X size={18} /></button>
             </div>
@@ -3476,7 +3476,7 @@ export default function CMFCohorts() {
 
             {!generatedVoucher ? (
               <>
-                <p className="text-sm text-[#5d4037] mb-6">Select the type of voucher you want to generate for this business:</p>
+                <p className="text-sm text-[#5d4037] mb-6">Select the type of voucher you want to generate for this organisation:</p>
 
                 <div className="grid gap-3 mb-6">
                   {[
@@ -3572,7 +3572,7 @@ export default function CMFCohorts() {
                 <div className="bg-[#f0f7ff] border border-[#a67c52] rounded-lg p-4 mb-6">
                   <p className="text-sm text-[#3e2723] font-semibold m-0">Share instructions:</p>
                   <ul className="text-sm text-[#5d4037] pl-5 mt-2">
-                    <li>Share the code above with the business.</li>
+                    <li>Share the code above with the organisation.</li>
                     <li>They enter it under subscription options or their purchases view.</li>
                   </ul>
                 </div>
@@ -3916,7 +3916,7 @@ export default function CMFCohorts() {
                           }
                         }}
                         disabled={!isActive}
-                        title={!isActive ? "Only businesses in Active Support can apply for services or support through CMF" : `Apply on behalf of ${selectedAppPreview.cohort.smeName}`}
+                        title={!isActive ? "Only SMEs/NGOs in Active Support can apply for services or support through CMF" : `Apply on behalf of ${selectedAppPreview.cohort.smeName}`}
                         className={`px-4 py-2 font-bold text-xs rounded-xl transition-all flex items-center gap-1.5 shadow-sm ${
                           !isActive
                             ? "bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed opacity-60"

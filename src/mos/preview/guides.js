@@ -16,7 +16,7 @@ const dark = { ...btn, background: T.shale, color: "#fff", border: `1px solid ${
 // [id, title, why, path, when]
 const SETUP = [
   ["sector", "Choose your sector pack", "It sets the words, equipment groups, downtime codes and starting KPIs for every other step.", "/mos/setup/sector-pack", "Day 1"],
-  ["company", "Company and structure", "Sites, divisions and the names your business uses for them.", "/mos/setup/company", "Day 1"],
+  ["company", "Company and structure", "Sites, divisions and the names your organisation uses for them.", "/mos/setup/company", "Day 1"],
   ["contracts", "Contracts", "Scope, rates, volumes, service levels and who owns each kind of delay. Reports and invoices check against these.", "/mos/setup/contracts", "Week 1"],
   ["assets", "Assets and OEM data", "The fleet and each model's capacity, fuel burn and other maker figures, so targets are realistic.", "/mos/setup/assets", "Week 1"],
   ["teams", "Teams and shifts", "Shift pattern, crews and rosters, so every capture belongs to a shift.", "/mos/setup/teams", "Week 1"],
@@ -31,7 +31,7 @@ const BASELINE = [
   ["reconcile", "Reconcile with what you had before", "Check the report against your old spreadsheets and invoices, and fix the gaps.", "/mos/report", "Week 4"],
 ];
 const DIRECTION = [
-  ["goals", "Vision and goals", "Where the business is going over three years, and the few goals that matter.", "/mos/strategy", "Week 4 to 6"],
+  ["goals", "Vision and goals", "Where the organisation is going over three years, and the few goals that matter.", "/mos/strategy", "Week 4 to 6"],
   ["kpis", "KPIs and targets", "Start from the baseline. Each function head proposes; the MD approves.", "/mos/kpis", "Week 5 to 6"],
   ["forecast", "Forecast", "What you expect to deliver against contracts and capacity.", "/mos/forecast", "Week 6"],
   ["plan", "Plan", "Weekly and shift plans that add up to the forecast.", "/mos/plan", "Week 6"],

@@ -238,7 +238,7 @@ export const renderGrowthPotential = (data, updateFormData) => {
             )}
           </FormField>
 
-          <FormField label="Personal Risk - Any financial and/or non-financial contribution to the business?" >
+          <FormField label="Personal Risk - Any financial and/or non-financial contribution to the organisation?" >
             <div className="radio-group">
               <label className="form-radio-label">
                 <input

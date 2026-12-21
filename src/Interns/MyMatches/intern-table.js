@@ -497,14 +497,14 @@ const formatLabel = (value) => {
    a filter control and an info icon (~75px of chrome).
    ════════════════════════════════════════════════════════════════════════ */
 const COLUMN_DEFS = {
-  location: { label: "Location", width: 152, filterType: "location", visible: true, priority: 2, sortable: true, tooltip: "Where the business is based." },
-  sector: { label: "Sector", width: 158, filterType: "sector", visible: true, priority: 3, sortable: true, tooltip: "The industry the business trades in." },
-  operationStage: { label: "Stage", width: 150, filterType: "operationStage", visible: true, priority: 3, sortable: true, tooltip: "How established the business is — startup, growth, established and so on." },
+  location: { label: "Location", width: 152, filterType: "location", visible: true, priority: 2, sortable: true, tooltip: "Where the organisation is based." },
+  sector: { label: "Sector", width: 158, filterType: "sector", visible: true, priority: 3, sortable: true, tooltip: "The industry the organisation trades in." },
+  operationStage: { label: "Stage", width: 150, filterType: "operationStage", visible: true, priority: 3, sortable: true, tooltip: "How established the organisation is — startup, growth, established and so on." },
   internshipRole: { label: "Role", width: 210, filterType: "internshipRole", visible: true, priority: 2, sortable: true, tooltip: "The internship role on offer. Press Brief to read the full description." },
-  stipend: { label: "Stipend", width: 150, filterType: "stipend", visible: true, priority: 3, sortable: true, tooltip: "What the internship pays, where the business has published it." },
-  startDate: { label: "Start Date", width: 152, filterType: "startDate", visible: true, priority: 3, sortable: true, tooltip: "When the internship begins. TBD means the business hasn't set a date yet." },
+  stipend: { label: "Stipend", width: 150, filterType: "stipend", visible: true, priority: 3, sortable: true, tooltip: "What the internship pays, where the organisation has published it." },
+  startDate: { label: "Start Date", width: 152, filterType: "startDate", visible: true, priority: 3, sortable: true, tooltip: "When the internship begins. TBD means the organisation hasn't set a date yet." },
   matchPercentage: { label: "Match %", align: "center", width: 150, filterType: "matchPercentage", visible: true, priority: 1, sortable: true, tooltip: "How well this internship fits your profile — skills, work mode, location and availability. Click the score for the full breakdown." },
-  status: { label: "Status", width: 158, filterType: "status", visible: true, priority: 1, sortable: true, tooltip: "Where you stand with this business, from New Match through to Accepted or Declined." },
+  status: { label: "Status", width: 158, filterType: "status", visible: true, priority: 1, sortable: true, tooltip: "Where you stand with this organisation, from New Match through to Accepted or Declined." },
 
   ratingRecommendation: { label: "Rating", width: 152, filterType: "ratingRecommendation", visible: false, priority: 4, sortable: true, tooltip: "Any rating or recommendation recorded for this placement." },
 }
@@ -525,8 +525,8 @@ const ACTION_KEY = "__action__"
 const FIXED_WIDTHS = { [SMSE_KEY]: 230, [ACTION_KEY]: 190 }
 const MIN_COLUMN_WIDTH = 84
 
-const NAME_TOOLTIP = "The business offering the internship. Click the name to open its full details."
-const ACTION_TOOLTIP = "Apply to this internship, accept a request the business sent you, or message them a question."
+const NAME_TOOLTIP = "The organisation offering the internship. Click the name to open its full details."
+const ACTION_TOOLTIP = "Apply to this internship, accept a request the organisation sent you, or message them a question."
 
 /* Every filter is a list of selected values, so the header popovers can offer
    what is actually in the table rather than a blank search box. */

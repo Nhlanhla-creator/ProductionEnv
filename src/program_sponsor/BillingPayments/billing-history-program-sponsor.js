@@ -696,7 +696,7 @@ const BillingHistoryProgramSponsor = ({
                       <th style={{ ...billingStyles.transactionThTd, ...billingStyles.transactionTh }}>
                         Transaction ID
                       </th>
-                      <th style={{ ...billingStyles.transactionThTd, ...billingStyles.transactionTh }}>SMSE</th>
+                      <th style={{ ...billingStyles.transactionThTd, ...billingStyles.transactionTh }}>SME/NGO</th>
                       <th style={{ ...billingStyles.transactionThTd, ...billingStyles.transactionTh }}>Deal value</th>
                       <th style={{ ...billingStyles.transactionThTd, ...billingStyles.transactionTh }}>
                         Success fee amount(3%)

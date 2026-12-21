@@ -27,7 +27,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
       name: name.trim(),
       programType,
       sponsor: sponsor.trim(),
-      objective: objective.trim() || "Accelerate local Black-owned SMMEs into procurement tender readiness.",
+      objective: objective.trim() || "Accelerate local Black-owned SMEs/NGOs into procurement tender readiness.",
       category: category.trim(),
       sites: sites.split(",").map((s) => s.trim()).filter(Boolean),
       budgetEnvelope: budgetEnvelope.trim(),
@@ -141,7 +141,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
             <label style={labelStyle}>Program Development Type *</label>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" }}>
               {[
-                { id: "ED", label: "Enterprise Dev (ED)", desc: "Exempt & qualifying micro SMMEs" },
+                { id: "ED", label: "Enterprise Dev (ED)", desc: "Exempt & qualifying micro SMEs/NGOs" },
                 { id: "SD", label: "Supplier Dev (SD)", desc: "Active supply chain vendors" },
                 { id: "ESD", label: "Combined (ESD)", desc: "Full lifecycle enterprise & supplier dev" },
               ].map((t) => (

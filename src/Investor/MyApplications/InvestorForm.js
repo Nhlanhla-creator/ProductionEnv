@@ -66,7 +66,7 @@ const funderTypes = [
     types: [
       { id: "1.1", name: "Angel Investors", description: "Early-stage, high-risk" },
       { id: "1.2", name: "Venture Capital (VC) Firms", description: "Startups/growth-stage" },
-      { id: "1.3", name: "Private Equity (PE) Firms", description: "Mature businesses, buyouts" },
+      { id: "1.3", name: "Private Equity (PE) Firms", description: "Mature SMEs/NGOs, buyouts" },
       { id: "1.4", name: "Corporate Venture Capital (CVC)", description: "Strategic investments" },
       { id: "1.5", name: "Family Offices", description: "Wealthy families investing directly" },
       { id: "1.6", name: "Crowdfunding Platforms", description: "Equity-based" },

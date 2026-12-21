@@ -187,7 +187,7 @@ function SMESidebar() {
     <Sidebar
       menuItems={menuItems}
       userName={isInvestorView ? viewingSMEName : userName}
-      portalTitle="SMSE Dashboard"
+      portalTitle="My dashboard"
       storageKey="smeSidebarCollapsed"
       autoExpandMenus={autoExpandMenus}
       enableNested={true}

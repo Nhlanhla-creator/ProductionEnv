@@ -6,7 +6,7 @@ import { functions } from "../firebaseConfig";
 const SUGGESTED_QUESTIONS = [
   "How does the BIG Score work?",
   "What should an SME prepare before seeking funding?",
-  "How do investors find businesses on BIG Marketplace?",
+  "How do investors find SMEs/NGOs on BIG Marketplace?",
 ];
 
 const renderMessageContent = (text) => text.split(/(https?:\/\/[^\s]+)/g).map((part, index) => {

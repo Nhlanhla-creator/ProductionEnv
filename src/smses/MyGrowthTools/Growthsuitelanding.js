@@ -228,7 +228,7 @@ function GrowthSuiteLanding() {
               >
                 The BIG Growth Suite is a comprehensive decision support and
                 risk management platform designed specifically for growing
-                businesses. It helps founders, executives, and investors
+                SMEs/NGOs. It helps founders, executives, and investors
                 understand business health, identify risks early, and make
                 informed strategic decisions.
               </p>
@@ -319,7 +319,7 @@ function GrowthSuiteLanding() {
                 }}
               >
                 Decision support and risk management for resilient, investable
-                businesses
+                SMEs/NGOs
               </p>
             </div>
 
@@ -401,7 +401,7 @@ function GrowthSuiteLanding() {
                       lineHeight: "1.4",
                     }}
                   >
-                    "Is this business resilient, investable, and scalable — and
+                    "Is this organisation resilient, investable, and scalable — and
                     what could break it?"
                   </p>
                 </div>
@@ -886,7 +886,7 @@ function GrowthSuiteLanding() {
                   Financial metrics, ratios, and scores displayed on BIG
                   Marketplace are calculated based on financial information{" "}
                   <strong style={{ color: "#754A2D" }}>
-                    provided by the business, including profit and loss
+                    provided by the organisation, including profit and loss
                     statements, balance sheets, and cash flow statements, as
                     submitted by the user
                   </strong>
@@ -902,7 +902,7 @@ function GrowthSuiteLanding() {
                 </p>
                 <p style={{ margin: 0 }}>
                   Where enhanced verification is required by a funder,
-                  corporate, or the business itself, BIG Marketplace may request
+                  corporate, or the organisation itself, BIG Marketplace may request
                   additional supporting information, including but not limited
                   to trial balances, accounting system access, or supplementary
                   schedules, in order to validate or confirm reported figures.

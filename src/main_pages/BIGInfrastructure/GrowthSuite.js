@@ -164,7 +164,7 @@ const GrowthSuite = () => {
               fontWeight: 600,
               margin: '0 0 8px',
             }}>
-              How do businesses scale sustainably?
+              How do SMEs/NGOs scale sustainably?
             </p>
             <p style={{
               fontSize: '1rem',
@@ -173,8 +173,8 @@ const GrowthSuite = () => {
               margin: '0 0 24px',
               maxWidth: '550px',
             }}>
-              Growth Suite is BIG's digital operating platform for growing businesses. It acts as a 
-              digital twin of the business, bringing together strategy, governance, performance, AI 
+              Growth Suite is BIG's digital operating platform for growing SMEs/NGOs. It acts as a 
+              digital twin of the organisation, bringing together strategy, governance, performance, AI 
               analysis and continuous improvement into one integrated environment.
             </p>
 
@@ -293,7 +293,7 @@ const GrowthSuite = () => {
               {
                 icon: <FaClipboardList size={22} />,
                 title: 'Strategy Management',
-                description: 'Define, track and execute your business strategy with clear goals and milestones.',
+                description: 'Define, track and execute your organisation\'s strategy with clear goals and milestones.',
                 color: colors.primary,
                 image: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=400&h=250&fit=crop'
               },
@@ -474,7 +474,7 @@ const GrowthSuite = () => {
               marginLeft: 'auto',
               marginRight: 'auto',
             }}>
-              Join growing businesses using Growth Suite to drive continuous improvement and sustainable growth.
+              Join growing SMEs/NGOs using Growth Suite to drive continuous improvement and sustainable growth.
             </p>
             <button
               onClick={() => handleNavigation('/LoginRegister')}

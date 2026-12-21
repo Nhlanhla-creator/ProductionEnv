@@ -106,7 +106,7 @@ export function FundingRequestMatches() {
       <button type="button" onClick={() => navigate("/requests/funding")} style={{ ...ui.quiet, justifySelf: "start" }}>Back to funding requests</button>
       <div style={{ display: "grid", gap: 4 }}>
         <h1 style={{ ...TYPE.h1, margin: 0, color: INK.ink }}>Funders for this request</h1>
-        <p style={{ margin: 0, color: INK.body }}>Each funder weighs your business differently. Click a score to see how it was calculated.</p>
+        <p style={{ margin: 0, color: INK.body }}>Each funder weighs your organisation differently. Click a score to see how it was calculated.</p>
       </div>
       <FunderMatches matches={rows} closedCount={data.closedCount} sample={data.sampleMatches} sampleScores={data.scoreInfo?.sample} title="" onApply={(m) => navigate(`/requests/funding/${requestId}/apply/${m.opportunityId}`)} />
     </div>

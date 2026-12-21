@@ -30,7 +30,7 @@ export default function PublishingChannels() {
     <div style={{ display: "grid", gap: 18 }}>
       <div style={{ display: "grid", gap: 4 }}>
         <h1 style={{ ...TYPE.h2, color: INK.ink, margin: 0 }}>Publishing channels</h1>
-        <p style={{ margin: 0, maxWidth: 720 }}>The places your business talks to customers. My Profile keeps the addresses; here you set up how approved content gets to each one. BIG never posts without your approval.</p>
+        <p style={{ margin: 0, maxWidth: 720 }}>The places your organisation talks to customers. My Profile keeps the addresses; here you set up how approved content gets to each one. BIG never posts without your approval.</p>
       </div>
 
       <section aria-labelledby="pc-site" style={{ ...ui.card, padding: 20, display: "grid", gap: 16 }}>

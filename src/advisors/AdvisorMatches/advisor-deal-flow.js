@@ -66,9 +66,9 @@ const EmptyState = () => (
     <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#f5f0e1] to-[#e6d7c3] flex items-center justify-center mb-5 shadow-inner">
       <Users size={36} className="text-[#a89482]" />
     </div>
-    <h3 className="text-xl font-bold text-[#4a352f] mb-2">No Businesses in Pipeline</h3>
+    <h3 className="text-xl font-bold text-[#4a352f] mb-2">No SMEs/NGOs in Pipeline</h3>
     <p className="text-sm text-[#7d5a50] text-center max-w-sm leading-relaxed">
-      Apply to businesses that match your advisory expertise to start building your pipeline.
+      Apply to SMEs/NGOs that match your advisory expertise to start building your pipeline.
     </p>
   </div>
 );
@@ -489,7 +489,7 @@ export function AdvisorDealFlowPipeline({
                 <p className="text-[#e6d7c3] leading-relaxed">{stage.tooltip}</p>
                 <div className="mt-2.5 pt-2.5 border-t border-white/10 flex items-center justify-between">
                   <span className="text-[#c8b6a6]">{percentage}% of pipeline</span>
-                  <span className="text-[#a67c52] font-semibold">{count} businesses</span>
+                  <span className="text-[#a67c52] font-semibold">{count} SMEs/NGOs</span>
                 </div>
               </div>
             </div>
@@ -520,7 +520,7 @@ export function AdvisorDealFlowPipeline({
             onClick={() => handleStageClick("newMatch")}
             className="flex items-center gap-2 bg-white/70 backdrop-blur-sm px-5 py-2.5 rounded-2xl border transition-all hover:bg-[#f5f0e1]"
             style={{ borderColor: selectedStage === "newMatch" ? "#d9b98a" : "#e6d7c3" }}
-            title="Show newly matched businesses"
+            title="Show newly matched SMEs/NGOs"
           >
             <span className="text-3xl font-extrabold text-[#4a352f] leading-none">{counts["newMatch"] || 0}</span>
             <span className="text-[10px] text-[#7d5a50] font-semibold uppercase tracking-wide">New Matches</span>

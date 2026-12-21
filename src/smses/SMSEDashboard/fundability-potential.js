@@ -251,7 +251,7 @@ export const IMPACT_ROW_META = {
   jobs: impactMeta("Social Impact", "jobsToCreate", true, "Job creation is the outcome most funders are measured on.", "Record jobs to be created and local hires under Social Impact on your funding application."),
   ownershipInclusion: impactMeta("Social Impact", "blackOwnership", false, "Ownership is a fact about the cap table, not a form entry.", "Update only if ownership changes."),
   localValue: impactMeta("Social Impact", "localValueStrategy", true, "Local value creation is a scoring criterion for many programmes.", "Describe your local value strategy and local procurement under Social Impact on your funding application."),
-  communityInvestment: impactMeta("Social Impact", "socialInvestmentCommunities", true, "Shows the business reinvests in the communities it serves.", "Describe community investment and record CSI/CSR spend under Social Impact on your funding application."),
+  communityInvestment: impactMeta("Social Impact", "socialInvestmentCommunities", true, "Shows the organisation reinvests in the communities it serves.", "Describe community investment and record CSI/CSR spend under Social Impact on your funding application."),
   beneficiaries: impactMeta("Social Impact", "numberOfBeneficiaries", true, "Turns an impact claim into a reportable number.", "Record the number of beneficiaries under Social Impact on your funding application."),
 }
 
@@ -861,7 +861,7 @@ const buildFinancialStrength = (data, creditReportAnalysis, statementsAnalysis, 
     mk({
       key: "booksUpToDate", label: "Books up to date", points: 15,
       section: S, field: "booksUpToDate",
-      importance: "Out-of-date books are read as a business that does not know its own position.",
+      importance: "Out-of-date books are read as an organisation that does not know its own position.",
       credit: scale(f.booksUpToDate, { fully_up_to_date: 1, partially: 0.5, no: 0 }),
       evidence: cleanStr(f.booksUpToDate),
       reason: cleanStr(f.booksUpToDate) && cleanStr(f.booksUpToDate) !== "fully_up_to_date"
@@ -878,7 +878,7 @@ const buildFinancialStrength = (data, creditReportAnalysis, statementsAnalysis, 
     mk({
       key: "managementAccounts", label: "Management accounts produced", points: 10,
       section: S, field: "hasManagementAccounts",
-      importance: "Monthly management accounts are the single clearest sign a business is run on its numbers.",
+      importance: "Monthly management accounts are the single clearest sign an organisation is run on its numbers.",
       credit: scale(f.hasManagementAccounts, { monthly: 1, occasionally: 0.5, none: 0 }),
       evidence: cleanStr(f.hasManagementAccounts),
     }),
@@ -901,7 +901,7 @@ const buildFinancialStrength = (data, creditReportAnalysis, statementsAnalysis, 
     mk({
       key: "totalAssets", label: "Total assets captured", points: 20,
       section: S, field: "balanceTotalAssetsCurrent",
-      importance: "What the business owns is half of what a funder is lending against.",
+      importance: "What the organisation owns is half of what a funder is lending against.",
       credit: totalAssets ? 1 : 0,
       evidence: totalAssets ? cleanStr(f.balanceTotalAssetsCurrent) : "",
     }),
@@ -1155,7 +1155,7 @@ const buildImpactMandate = (data) => {
 
 const GROWTH_FACTORS = [
   { key: "marketShare", label: "Market share growth", importance: "Shows the funding buys expansion rather than survival." },
-  { key: "qualityImprovement", label: "Quality or price improvement", importance: "Evidence the business competes on something other than being cheapest." },
+  { key: "qualityImprovement", label: "Quality or price improvement", importance: "Evidence the organisation competes on something other than being cheapest." },
   { key: "greenTech", label: "Green technology or resource efficiency", importance: "Unlocks climate and green-economy facilities specifically." },
   { key: "localisation", label: "Localisation of production", importance: "A direct policy priority, and often a scoring criterion in itself." },
   { key: "regionalSpread", label: "Regional or rural spread", importance: "Rural and township presence is a mandate category for several funds." },
@@ -1289,7 +1289,7 @@ const buildFinancialResilience = (solvencyAnalysis, statementsAnalysis) => {
         ? "Review leverage, working capital and balance-sheet resilience with your finance lead. Update this assessment only after the underlying financial position or verified source data changes."
         : "Complete the capital-structure measures in the Financial Overview and growth suite using verified financial records.",
       reason: valid && (s.normalizedScore || 0) < 5
-        ? "These points follow your actual balance sheet. They move as the business strengthens, not as the form is edited."
+        ? "These points follow your actual balance sheet. They move as the organisation strengthens, not as the form is edited."
         : null,
     }),
   ]
@@ -1361,7 +1361,7 @@ const buildFundability = ({ group, stage, split, profileData, conditionalRules, 
     businessPlan: () =>
       buildDocumentComponent({
         analysis: businessPlanAnalysis, label: "Business plan", docField: "businessPlan",
-        uploadAction: "Upload your business plan under My Documents.",
+        uploadAction: "Upload your organisation's plan under My Documents.",
         qualityLabel: "Business plan quality",
         importance: "The document a funder reads first and declines from fastest.",
         guidance: "A funder-ready plan is 15–25 pages with the financial model attached, not a 60-page narrative.",

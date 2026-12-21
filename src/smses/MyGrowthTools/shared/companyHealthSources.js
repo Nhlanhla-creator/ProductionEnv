@@ -3,7 +3,7 @@ import { completeMonths } from './companyHealthEngine';
 
 /** Read-only, using the same selected business UID as the host dashboard. */
 export async function loadCompanyHealthSources(db, businessId, from, to) {
-  if (!businessId || /\//.test(businessId)) throw new Error('Select a business before reviewing diagnostics.');
+  if (!businessId || /\//.test(businessId)) throw new Error('Select an organisation before reviewing diagnostics.');
   const months = completeMonths(from, to);
   if (months.length > 120) throw new Error('Choose a reporting range of ten years or less.');
   const output = {

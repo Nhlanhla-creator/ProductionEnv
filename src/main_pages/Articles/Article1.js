@@ -104,7 +104,7 @@ const Article1 = () => {
             </Paragraph>
             
             <Paragraph>
-              A data-driven culture is not just about staying ahead—it's about transforming your organization into a market leader. With data guiding every step, businesses can elevate performance, foster creativity, and build a sustainable competitive advantage in an ever-evolving marketplace.
+              A data-driven culture is not just about staying ahead—it's about transforming your organization into a market leader. With data guiding every step, SMEs/NGOs can elevate performance, foster creativity, and build a sustainable competitive advantage in an ever-evolving marketplace.
             </Paragraph>
             
             <CallToAction>

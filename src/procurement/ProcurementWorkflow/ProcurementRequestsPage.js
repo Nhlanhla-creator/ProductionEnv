@@ -977,7 +977,7 @@ export default function ProcurementRequestsPage() {
                           <ScorePill
                             value={sup.bidScore}
                             highlight
-                            title="Bid Score: How strongly this business matches this specific tender"
+                            title="Bid Score: How strongly this organisation matches this specific tender"
                           />
                         </td>
 

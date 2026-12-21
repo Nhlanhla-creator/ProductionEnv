@@ -230,7 +230,7 @@ export const toISODateOnly = (value) => {
 const COLUMN_DEFS = {
   match: {
     label: "Match %", align: "center", width: 136, filterType: "match", visible: true, priority: 1, sortable: true,
-    tooltip: "How well your business fits this opportunity across category, B-BBEE level, location, delivery mode, budget, ownership, lead time, experience and rating. Click the ? for the full breakdown.",
+    tooltip: "How well your organisation fits this opportunity across category, B-BBEE level, location, delivery mode, budget, ownership, lead time, experience and rating. Click the ? for the full breakdown.",
   },
   productService: {
     label: "Product or Service Required", width: 210, filterType: "productService", visible: true, priority: 2, sortable: true,
@@ -299,7 +299,7 @@ const COLUMN_DEFS = {
   },
   dateMatched: {
     label: "Date Matched", width: 148, filterType: null, visible: false, priority: 4, sortable: true,
-    tooltip: "When this opportunity was first matched to your business.",
+    tooltip: "When this opportunity was first matched to your organisation.",
   },
   lastActivity: {
     label: "Last Activity", width: 148, filterType: null, visible: false, priority: 4, sortable: true,
@@ -1263,7 +1263,7 @@ export function CustomerTable({ stageFilter, onCountChange }) {
         <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
           <span>{a.customerName || "Not disclosed"}</span>
           {a.customerName && (
-            <button type="button" onClick={() => handleViewDetails(a)} aria-label={`View ${a.customerName}`} title="View this business"
+            <button type="button" onClick={() => handleViewDetails(a)} aria-label={`View ${a.customerName}`} title="View this organisation"
               style={{ border: "none", background: "none", padding: 2, cursor: "pointer", color: "#754A2D", display: "inline-grid" }}><Eye size={14} /></button>
           )}
         </span>
@@ -1327,7 +1327,7 @@ export function CustomerTable({ stageFilter, onCountChange }) {
 
       <SmartTable
         id="opportunities.marketplaceRequests"
-        caption="BIG Marketplace Requests matched to your business"
+        caption="BIG Marketplace Requests matched to your organisation"
         columns={smartColumns}
         rows={filteredApplications}
         loading={loading}
@@ -1378,7 +1378,7 @@ export function CustomerTable({ stageFilter, onCountChange }) {
         empty={
           <div style={{ display: "grid", gap: 6, justifyItems: "center" }}>
             <strong style={{ color: "#1C1C1C" }}>{applications.length === 0 ? "No matched requests yet" : showSavedOnly ? "Nothing saved yet" : activeStageFilter ? `Nothing at ${activeStageFilter}` : "Nothing here"}</strong>
-            <span style={{ color: "#6B6B6B" }}>{applications.length === 0 ? "When a business on BIG Marketplace asks for what you offer, it appears here." : showSavedOnly ? "Bookmark a request to keep it here." : "Press that stage again to clear it."}</span>
+            <span style={{ color: "#6B6B6B" }}>{applications.length === 0 ? "When an organisation on BIG Marketplace asks for what you offer, it appears here." : showSavedOnly ? "Bookmark a request to keep it here." : "Press that stage again to clear it."}</span>
           </div>
         }
       />

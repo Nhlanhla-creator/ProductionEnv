@@ -12,7 +12,7 @@ export default function OfferingCategorySearch({
   offeringType = "both", 
   profileIndustries = [],
   onCustomCategory,
-  placeholder = "Start typing what your business provides...",
+  placeholder = "Start typing what your organisation provides...",
   required = false,
 }) {
   const [isOpen, setIsOpen] = useState(false)

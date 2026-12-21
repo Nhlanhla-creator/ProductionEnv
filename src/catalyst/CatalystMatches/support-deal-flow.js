@@ -508,7 +508,7 @@ export function SupportDealFlowPipeline({
                 <p className="text-[#e6d7c3] leading-relaxed">{stage.tooltip}</p>
                 <div className="mt-2.5 pt-2.5 border-t border-white/10 flex items-center justify-between">
                   <span className="text-[#c8b6a6]">{percentage}% of pipeline</span>
-                  <span className="text-[#a67c52] font-semibold">{count} businesses</span>
+                  <span className="text-[#a67c52] font-semibold">{count} SMEs/NGOs</span>
                 </div>
               </div>
             </div>
@@ -531,7 +531,7 @@ export function SupportDealFlowPipeline({
               <h2 className="text-xl font-bold text-[#4a352f] tracking-tight">Dealflow Pipeline</h2>
               <Sparkles size={14} className="text-[#a67c52]" />
             </div>
-            <p className="text-xs text-[#7d5a50] mt-0.5">Track your business journey, stage by stage</p>
+            <p className="text-xs text-[#7d5a50] mt-0.5">Track your organisation's journey, stage by stage</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -539,10 +539,10 @@ export function SupportDealFlowPipeline({
             onClick={() => handleStageClick(entryStageId)}
             className="flex items-center gap-2 bg-white/70 backdrop-blur-sm px-5 py-2.5 rounded-2xl border transition-all hover:bg-[#f5f0e1]"
             style={{ borderColor: selectedStage === entryStageId ? "#d9b98a" : "#e6d7c3" }}
-            title="Show newly matched businesses"
+            title="Show newly matched SMEs/NGOs"
           >
             <span className="text-3xl font-extrabold text-[#4a352f] leading-none">{counts[entryStageId] || 0}</span>
-            <span className="text-[10px] text-[#7d5a50] font-semibold uppercase tracking-wide">New Businesses</span>
+            <span className="text-[10px] text-[#7d5a50] font-semibold uppercase tracking-wide">New SMEs/NGOs</span>
           </button>
           {showFilter && (
             <button
@@ -646,7 +646,7 @@ export function SupportDealFlowPipeline({
               /* The zeros above already say "nothing here yet"; this line says
                  what to do about it, in the space the filter hint would use. */
               <p className="text-xs text-[#a89482] font-medium">
-                No businesses matched yet — stages fill as businesses move through your programme
+                No SMEs/NGOs matched yet — stages fill as SMEs/NGOs move through your programme
               </p>
             )}
           </div>

@@ -134,7 +134,7 @@ const SolutionsCorporates = () => {
         'What happens after graduation?'
       ],
       questionDetails: [
-        'Using BIG Score to identify businesses with the highest potential and readiness.',
+        'Using BIG Score to identify SMEs/NGOs with the highest potential and readiness.',
         'Using BIG Verified to validate claims and reduce programme risk.',
         'Using Growth Suite to measure operational, financial, and strategic progress over time.',
         'Using Marketplace and portfolio intelligence to maintain visibility and create ongoing opportunities.'
@@ -187,7 +187,7 @@ const SolutionsCorporates = () => {
       icon: <FaUserGraduate size={18} />,
       color: colors.amber,
       description: 'Turning Potential into Experience',
-      intro: "Every year graduates struggle to gain experience. At the same time, businesses struggle to access affordable talent. BIG connects interns, businesses, sponsors, and employers through a shared ecosystem designed around outcomes rather than placements alone.",
+      intro: "Every year graduates struggle to gain experience. At the same time, SMEs/NGOs struggle to access affordable talent. BIG connects interns, SMEs/NGOs, sponsors, and employers through a shared ecosystem designed around outcomes rather than placements alone.",
       questions: [
         'Who should we support?',
         'Where should they be placed?',
@@ -490,7 +490,7 @@ const SolutionsCorporates = () => {
             }}>
               {[
                 'Suppliers remain difficult to assess and onboard.',
-                'Development programmes struggle to produce procurement-ready businesses.',
+                'Development programmes struggle to produce procurement-ready SMEs/NGOs.',
                 'Impact programmes struggle to measure long-term outcomes.',
                 'Internship programmes struggle to connect talent with meaningful opportunities.',
                 'Data sits across spreadsheets, emails, portals, and disconnected systems.'

@@ -62,7 +62,7 @@ export default function CatalystUniversalProfile() {
       registrationIdentifierType: "company_cc",
       registrationNumber: "2021/456789/07",
       yearEstablished: "2021",
-      briefDescription: "We provide structured acceleration, enterprise and supplier development pipelines for local high-growth businesses.",
+      briefDescription: "We provide structured acceleration, enterprise and supplier development pipelines for local high-growth SMEs/NGOs.",
       industrySector: "enterprise_support",
       companySize: "11-50",
       website: "https://ubuntuhub.example.org",

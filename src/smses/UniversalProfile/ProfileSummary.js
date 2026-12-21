@@ -974,7 +974,7 @@ const ProfileSummary = ({
                     {isNGO ? "Governing Body & Accountability" : "Conflict of Interest"}
                   </h3>
                   <div style={fieldCardStyle}>
-                    <span style={fieldLabelStyle}>{isNGO ? "Board Members with Multiple Directorships / Interests" : "Members Have Multiple Businesses"}</span>
+                    <span style={fieldLabelStyle}>{isNGO ? "Board Members with Multiple Directorships / Interests" : "Members Have Multiple SMEs/NGOs"}</span>
                     <span style={fieldValueStyle}>{data?.governance?.membersHaveMultipleBusinesses || "Not specified"}</span>
                   </div>
 

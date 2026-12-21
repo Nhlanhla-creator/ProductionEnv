@@ -82,11 +82,11 @@ const ICONS = {
 }
 
 export const PILLARS = [
-  { key: "compliance", weightKey: "compliance", name: "Compliance", question: "Is the business legally and regulatorily compliant?" },
+  { key: "compliance", weightKey: "compliance", name: "Compliance", question: "Is the organisation legally and regulatorily compliant?" },
   { key: "legitimacy", weightKey: "legitimacy", name: "Legitimacy", question: "Is this a credible, established and trustworthy business?" },
-  { key: "leadership", weightKey: "governanceLeadership", name: "Leadership", question: "Does the business have the leadership to succeed?" },
-  { key: "operational", weightKey: "operational", name: "Operational strength", question: "Can the business reliably deliver what it promises?" },
-  { key: "fundability", weightKey: "capitalAppeal", name: "Capital appeal", question: "Is the business positioned to attract capital?" },
+  { key: "leadership", weightKey: "governanceLeadership", name: "Leadership", question: "Does the organisation have the leadership to succeed?" },
+  { key: "operational", weightKey: "operational", name: "Operational strength", question: "Can the organisation reliably deliver what it promises?" },
+  { key: "fundability", weightKey: "capitalAppeal", name: "Capital appeal", question: "Is the organisation positioned to attract capital?" },
 ]
 
 /* ─── The signature gauge ───────────────────────────────────────────────── */
@@ -202,7 +202,7 @@ export default function BigScoreView({
 
   const statusLine = notAssessed
     ? method?.stageInfo?.status !== "assessed"
-      ? "Not assessed yet: record your business stage so BIG can apply the right weights."
+      ? "Not assessed yet: record your organisation's stage so BIG can apply the right weights."
       : "Not assessed yet: BIG needs your registration, tax and director ID evidence first."
     : provisional
       ? "Provisional: some key documents are still being checked."
@@ -237,7 +237,7 @@ export default function BigScoreView({
           <div style={{ minWidth: 0, display: "grid", gap: 10 }}>
             <div style={{ fontSize: 13, fontWeight: 600, color: K.muted }}>BIG Score{companyName ? ` · ${companyName}` : ""}</div>
             <h1 style={{ margin: 0, fontSize: 26, lineHeight: 1.2, fontWeight: 700, color: K.ink }}>
-              {loaded ? HEADLINES[TONES.indexOf(toneFor(bigScore))] : "Your business credibility"}
+              {loaded ? HEADLINES[TONES.indexOf(toneFor(bigScore))] : "Your organisation's credibility"}
             </h1>
             {statusLine && (
               <div style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "8px 12px", borderRadius: 10, background: K.warnSoft, color: K.body, fontSize: 13.5 }}>
@@ -274,7 +274,7 @@ export default function BigScoreView({
             )}
           </div>
           <div className="bsv-hero-tiles" style={{ display: "grid", gap: 10 }}>
-            <Tile title="Credibility" value={loaded ? `${Math.round(bigScore)}/100` : "…"} line="What your evidence shows about the business" tone={loaded && !notAssessed ? band.colour : K.muted} />
+            <Tile title="Credibility" value={loaded ? `${Math.round(bigScore)}/100` : "…"} line="What your evidence shows about the organisation" tone={loaded && !notAssessed ? band.colour : K.muted} />
             <Tile title="Completeness" value={ev.total ? `${ev.provided} of ${ev.total}` : "…"} line="Compliance evidence provided" bar={ev.total ? (ev.provided / ev.total) * 100 : 0} tone={K.info} />
             <Tile title="Verification" value={ev.total ? `${ev.verified.length} checked` : "…"}
               line={`${ev.awaiting.length ? `${ev.awaiting.length} awaiting a check. ` : ""}Independent BIG verification: not yet`} tone={K.good} />
@@ -426,7 +426,7 @@ function History({ points }) {
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: K.muted }}>
         <span>{fmt(points[0].timestamp)}</span><span>{fmt(points[points.length - 1].timestamp)}</span>
       </div>
-      {methodChanges.length > 0 && <div style={{ marginTop: 6, fontSize: 12, color: K.warn }}>Dashed line: the scoring method changed here, not the business.</div>}
+      {methodChanges.length > 0 && <div style={{ marginTop: 6, fontSize: 12, color: K.warn }}>Dashed line: the scoring method changed here, not the organisation.</div>}
     </div>
   )
 }

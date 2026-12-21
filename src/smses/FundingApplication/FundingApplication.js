@@ -80,7 +80,7 @@ const onboardingSteps = [
   {
     title: "Welcome to Funding Application",
     content:
-      "This application helps us understand your funding needs and how we can support your business growth.",
+      "This application helps us understand your funding needs and how we can support your organisation's growth.",
     icon: "💰",
   },
   {

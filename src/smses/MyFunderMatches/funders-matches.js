@@ -15,7 +15,7 @@ import { resolveApplicationScope } from "../../utils/application-scope"
 const onboardingSteps = [
   {
     title: "Welcome to Funding Matches",
-    content: "This page helps you discover and track funding opportunities that match your business profile.",
+    content: "This page helps you discover and track funding opportunities that match your organisation's profile.",
     icon: "💰",
   },
   {
@@ -25,7 +25,7 @@ const onboardingSteps = [
   },
   {
     title: "Funding Insights",
-    content: "Get valuable analytics about funding trends, success rates, and opportunities relevant to your business.",
+    content: "Get valuable analytics about funding trends, success rates, and opportunities relevant to your organisation.",
     icon: "📈",
   },
   {
@@ -192,11 +192,11 @@ export default function FundingMatchesPage() {
     return (
       <div style={{ ...getContainerStyles(), display: "flex", justifyContent: "center" }}>
         <div style={{ maxWidth: 560, background: "#FFFFFF", border: "1px solid #E4E4E4", borderRadius: 14, padding: 28, display: "grid", gap: 12, fontFamily: "Inter, system-ui, sans-serif", color: "#424242" }}>
-          <h2 style={{ margin: 0, fontSize: 24, color: "#1C1C1C", fontWeight: 600 }}>Find the funders who fit your business</h2>
+          <h2 style={{ margin: 0, fontSize: 24, color: "#1C1C1C", fontWeight: 600 }}>Find the funders who fit your organisation</h2>
           <p style={{ margin: 0 }}>Funding matches show funders matched to your BIG Score, with warm introductions and one deal room for every application.</p>
           <button type="button" onClick={() => setUnlockOpen(true)} style={{ justifySelf: "start", minHeight: 44, padding: "0 18px", borderRadius: 8, border: "1px solid #372C27", background: "#372C27", color: "#FFFFFF", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>Unlock funding matches</button>
         </div>
-        {unlockOpen && <UnlockSheet moduleId="funding" title="See the funders who match your business" line="You get funders matched to your BIG Score, warm introductions and a deal room that tracks every application." back={window.location.pathname} onClose={() => setUnlockOpen(false)} />}
+        {unlockOpen && <UnlockSheet moduleId="funding" title="See the funders who match your organisation" line="You get funders matched to your BIG Score, warm introductions and a deal room that tracks every application." back={window.location.pathname} onClose={() => setUnlockOpen(false)} />}
       </div>
     )
   }

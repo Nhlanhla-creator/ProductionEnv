@@ -94,7 +94,7 @@ export const GOAL_CATEGORIES = [
 export const GOALS = [
   { id: "g8", title: "Earn a healthy margin", measure: "Contract margin", target: "16%", actual: "14.2%", progress: 89, category: "financial", module: "finance" },
   { id: "g11", title: "A strong cash position", measure: "Debtors days · cash cover", target: "30 days · 6 weeks", actual: "45 days · 5.5 weeks", progress: 72, category: "financial", module: "finance" },
-  { id: "g1", title: "Grow the business", measure: "Revenue, R million a year", target: "500", actual: "412", progress: 82, category: "customer", module: "commercial" },
+  { id: "g1", title: "Grow the organisation", measure: "Revenue, R million a year", target: "500", actual: "412", progress: 82, category: "customer", module: "commercial" },
   { id: "g2", title: "Win the contract renewal", measure: "Customer scorecard", target: "4.5 of 5", actual: "4.1", progress: 91, category: "customer", module: "commercial" },
   { id: "g3", title: "Deliver the contract plan", measure: "Tonnes vs plan, year to date", target: "100%", actual: "96%", progress: 96, category: "delivery", module: "production" },
   { id: "g4", title: "Reliable fleet", measure: "Physical availability", target: "88%", actual: "86.2%", progress: 98, category: "delivery", module: "engineering" },
@@ -167,9 +167,9 @@ export const STRATEGY_MAP = [
   { row: "People and society", items: ["Zero harm", "Every operator certified", "Turnover under 8%", "B-BBEE Level 2 and community trust"] },
 ];
 export const CASCADE_ROWS = [
-  { goal: "Grow the business", objective: "Win a second mining customer", kpi: "Bids submitted", module: "commercial", target: "4 this year", status: "amber" },
-  { goal: "Grow the business", objective: "Enter construction earthworks", kpi: "Construction revenue", module: "commercial", target: "R40m by 2030", status: "green" },
-  { goal: "Grow the business", objective: "Assess one acquisition", kpi: "Targets screened", module: "finance", target: "3 by June", status: "amber" },
+  { goal: "Grow the organisation", objective: "Win a second mining customer", kpi: "Bids submitted", module: "commercial", target: "4 this year", status: "amber" },
+  { goal: "Grow the organisation", objective: "Enter construction earthworks", kpi: "Construction revenue", module: "commercial", target: "R40m by 2030", status: "green" },
+  { goal: "Grow the organisation", objective: "Assess one acquisition", kpi: "Targets screened", module: "finance", target: "3 by June", status: "amber" },
   { goal: "Win the contract renewal", objective: "Meet every SLA", kpi: "SLAs met", module: "commercial", target: "10 of 10", status: "amber" },
   { goal: "Deliver the contract plan", objective: "Hit weekly tonnes", kpi: "Tonnes vs plan", module: "production", target: "196 000 t/week", status: "red" },
   { goal: "Deliver the contract plan", objective: "Load trucks faster", kpi: "Loads per hour", module: "production", target: "6.0", status: "amber" },
@@ -456,7 +456,7 @@ export const IDPS = [
 // ─── Setup ────────────────────────────────────────────────────────────────────
 // Not a step in the rhythm: done once at the start, then changed now and again.
 export const SETUP = {
-  id: "setup", label: "Setup", question: "Start here: describe the business as it is today. Everything else in Growth Suite runs off this.", icon: "settings",
+  id: "setup", label: "Setup", question: "Start here: describe the organisation as it is today. Everything else in Growth Suite runs off this.", icon: "settings",
   pages: [
     { path: "/mos/setup", label: "Checklist" },
     { path: "/mos/setup/sector-pack", label: "1. Sector pack" },
@@ -520,7 +520,7 @@ export const STRUCTURES = [
       { name: "Sales and shipping", type: "Stage", children: [{ name: "Port allocation", type: "Area" }] },
       { name: "Mine services", type: "Stage (support)", children: [{ name: "Engineering workshop", type: "Area" }, { name: "Water and power", type: "Area" }] },
     ] }] },
-  { id: "group", name: "Group with divisions", detail: "A group whose divisions run different businesses, each with its own sites and sector pack.", levels: ["Group", "Division", "Site", "Contract", "Service", "Equipment group", "Asset"],
+  { id: "group", name: "Group with divisions", detail: "A group whose divisions run different SMEs/NGOs, each with its own sites and sector pack.", levels: ["Group", "Division", "Site", "Contract", "Service", "Equipment group", "Asset"],
     tree: [{ name: "Example Group", type: "Group", children: [
       { name: "Mining services", type: "Division · mining pack", children: [{ name: "Pit 2", type: "Site" }, { name: "Pit 5", type: "Site" }] },
       { name: "Plant hire", type: "Division · plant hire pack", children: [{ name: "Witbank yard", type: "Site" }, { name: "Rustenburg yard", type: "Site" }] },

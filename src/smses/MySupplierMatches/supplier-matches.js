@@ -16,7 +16,7 @@ import { resolveApplicationScope } from "../../utils/application-scope";
 const onboardingSteps = [
   {
     title: "Welcome to Supplier Matching",
-    content: "This page helps you discover and connect with reliable suppliers and service providers who can support your business operations.",
+    content: "This page helps you discover and connect with reliable suppliers and service providers who can support your organisation's operations.",
     icon: "🔧",
   },
   {

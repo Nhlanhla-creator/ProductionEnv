@@ -1118,7 +1118,7 @@ export function AdvisorTable({ filters, stageFilter, onMatchesCountChange }) {
           <thead>
             <tr>
               <th style={tableHeaderStyle}>
-                SMSE
+                SME/NGO
                 <br />
                 Name
               </th>
@@ -1166,7 +1166,7 @@ export function AdvisorTable({ filters, stageFilter, onMatchesCountChange }) {
                     <div>
                       <p className="text-lg font-semibold text-[#4a352f]">No Business Applications Yet</p>
                       <p className="mt-1 text-sm text-[#7d5a50]">
-                        Businesses that apply to work with you will appear here.
+                        SMEs/NGOs that apply to work with you will appear here.
                       </p>
                     </div>
                   </div>
@@ -2124,7 +2124,7 @@ export function AdvisorTable({ filters, stageFilter, onMatchesCountChange }) {
                   </div>
                 </div>
                 <p style={{ fontSize: "14px", color: "#666", marginTop: "12px" }}>
-                  Overall compatibility between advisor expertise and SMSE needs
+                  Overall compatibility between advisor expertise and SME/NGO needs
                 </p>
               </div>
 
@@ -2527,7 +2527,7 @@ export function AdvisorTable({ filters, stageFilter, onMatchesCountChange }) {
                         marginBottom: "12px",
                       }}
                     >
-                      Message to SMSE:
+                      Message to SME/NGO:
                     </label>
                     <textarea
                       value={message}

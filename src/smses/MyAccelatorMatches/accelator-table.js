@@ -307,7 +307,7 @@ const TruncatedText = ({ text, maxLength = 50 }) => {
    tablet, everything shows on laptop and up.
    ════════════════════════════════════════════════════════════════════════ */
 const COLUMN_DEFS = {
-  match: { label: "Match %", align: "center", width: 136, filterType: "match", visible: true, priority: 1, sortable: true, tooltip: "How well this programme fits your business across stage, ticket size, geography, sector, instrument, support type, legal entity and revenue. Click the ? for the full breakdown." },
+  match: { label: "Match %", align: "center", width: 136, filterType: "match", visible: true, priority: 1, sortable: true, tooltip: "How well this programme fits your organisation across stage, ticket size, geography, sector, instrument, support type, legal entity and revenue. Click the ? for the full breakdown." },
   programmeType: { label: "Programme Type", width: 156, filterType: "programmeType", visible: true, priority: 2, sortable: true, tooltip: "What kind of programme this is — accelerator, incubator, ESD, supplier development and so on." },
   supportOffered: { label: "Support Offered", width: 198, filterType: "supportOffered", visible: true, priority: 3, sortable: false, tooltip: "The kinds of help the programme provides, summarised as tags: funding, market access, mentoring, technical support, training or incubation." },
   duration: { label: "Duration / Start Date", width: 166, filterType: "duration", visible: true, priority: 3, sortable: true, tooltip: "How long the programme runs, and when the next cohort starts if a date has been published." },
@@ -316,13 +316,13 @@ const COLUMN_DEFS = {
   status: { label: "Status", width: 144, filterType: "status", visible: true, priority: 1, sortable: true, tooltip: "Where you stand with this programme, from New Match through Applied and Evaluation to Admitted or Declined." },
 
   programmeSponsor: { label: "Programme Sponsor", width: 164, filterType: "programmeSponsor", visible: false, priority: 4, sortable: true, tooltip: "The organisation funding or backing the programme, where it differs from the catalyst running it." },
-  sectorFocus: { label: "Sector Focus", width: 160, filterType: "sectorFocus", visible: false, priority: 4, sortable: true, tooltip: "The industries this programme accepts businesses from." },
+  sectorFocus: { label: "Sector Focus", width: 160, filterType: "sectorFocus", visible: false, priority: 4, sortable: true, tooltip: "The industries this programme accepts SMEs/NGOs from." },
   location: { label: "Location", width: 134, filterType: "location", visible: false, priority: 4, sortable: true, tooltip: "Where the catalyst is based." },
   geographicFocus: { label: "Geographic Focus", width: 156, filterType: "geographicFocus", visible: false, priority: 4, sortable: true, tooltip: "Where the programme can operate — global, regional, or restricted to named countries or provinces. Outside it you can't be admitted even if everything else fits." },
   deliveryFormat: { label: "Delivery Format", width: 148, filterType: "deliveryFormat", visible: false, priority: 4, sortable: true, tooltip: "Whether the programme runs in person, remotely, or as a hybrid." },
-  cohortSize: { label: "Cohort Size", width: 130, filterType: "cohortSize", visible: false, priority: 4, sortable: true, tooltip: "How many businesses are taken on per intake." },
+  cohortSize: { label: "Cohort Size", width: 130, filterType: "cohortSize", visible: false, priority: 4, sortable: true, tooltip: "How many SMEs/NGOs are taken on per intake." },
   programmeCost: { label: "Programme Cost", width: 152, filterType: "programmeCost", visible: false, priority: 4, sortable: true, tooltip: "What participation costs you, where the programme charges a fee." },
-  eligibility: { label: "Eligibility Requirements", width: 182, filterType: "eligibility", visible: false, priority: 4, sortable: false, tooltip: "What a business must have or be before this programme will consider it." },
+  eligibility: { label: "Eligibility Requirements", width: 182, filterType: "eligibility", visible: false, priority: 4, sortable: false, tooltip: "What an organisation must have or be before this programme will consider it." },
   fundingAvailable: { label: "Funding Available", width: 156, filterType: "fundingAvailable", visible: false, priority: 4, sortable: true, tooltip: "The support amount on offer, or the band between the minimum and maximum." },
   fundingStage: { label: "Funding Stage", width: 144, filterType: "fundingStage", visible: false, priority: 4, sortable: true, tooltip: "The business stages the programme backs — startup, growth, scaling, turnaround or mature." },
   fundingType: { label: "Funding Type", width: 144, filterType: "fundingType", visible: false, priority: 4, sortable: true, tooltip: "What form the support takes — grant, equity, loan, in-kind and so on." },
@@ -908,12 +908,12 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
       if (!emailRegex.test(catalystEmail)) throw new Error(`Invalid email format: "${catalystEmail}"`)
 
-      const smeName = smeData.entityOverview?.registeredName || "An SMSE"
+      const smeName = smeData.entityOverview?.registeredName || "An SME/NGO"
 
       let emailMessage = `Dear ${accelerator.name || "Catalyst"} Team,\n\n`
       emailMessage += `You have received a new application from ${smeName}.\n\n`
       emailMessage += `Application Details:\n`
-      emailMessage += `- SMSE Name: ${smeName}\n`
+      emailMessage += `- SME/NGO Name: ${smeName}\n`
       emailMessage += `- Programme: ${accelerator.programmeName || "General"}\n`
       emailMessage += `- Location: ${smeData.entityOverview?.location || "Not specified"}\n`
       emailMessage += `- Sector: ${(smeData.entityOverview?.economicSectors || []).join(", ") || "Not specified"}\n`

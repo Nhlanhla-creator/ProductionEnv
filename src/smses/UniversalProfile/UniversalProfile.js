@@ -158,9 +158,9 @@ const readDeepLinkSection = () => {
 const STATUS_TONE = { Complete: "#2E7D5B", "Needs review": "#B86E00", "In progress": "#9E6E3C", "Not started": "#6B6B6B" }
 
 const onboardingSteps = [
-  { title: "Welcome to Universal Profile", content: "This profile will help us understand your business better and provide you with tailored services." },
+  { title: "Welcome to Universal Profile", content: "This profile will help us understand your organisation better and provide you with tailored services." },
   { title: "Step 1: Start from the overview", content: "The overview shows how complete your profile is, what is still to do and the company documents it produces." },
-  { title: "Step 2: Fill in Your Details", content: "Complete each section with accurate information about your business entity, ownership, and operations." },
+  { title: "Step 2: Fill in Your Details", content: "Complete each section with accurate information about your organisation entity, ownership, and operations." },
   { title: "Step 3: Upload Documents", content: "Upload your documents once. They are kept in My Documents and reused across BIG. We accept PDF, Word, Excel, and image files." },
   { title: "Step 4: Review & Submit", content: "Review and sign-off lists anything still missing. Submit when you are ready. You can always edit later." },
 ]

@@ -109,7 +109,7 @@ const BIGScorePage = () => {
 
   const getScoreLevel = (score) => {
     if (!score && score !== 0) return { level: "Calculating...", color: "#9E9E9E", description: "" };
-    if (score >= 91) return { level: "Exceptional", color: "#1B5E20", description: "Your business is highly prepared for major opportunities" };
+    if (score >= 91) return { level: "Exceptional", color: "#1B5E20", description: "Your organisation is highly prepared for major opportunities" };
     if (score >= 81) return { level: "Strong", color: "#4CAF50", description: "Well-positioned for scaling and funding" };
     if (score >= 61) return { level: "Progressing", color: "#D4894A", description: "On track with solid foundations" };
     if (score >= 41) return { level: "Foundational", color: "#BE3B2A", description: "Core building blocks are in place" };
@@ -144,9 +144,9 @@ const BIGScorePage = () => {
           title: "Compliance Score",
           icon: <FaShieldAlt size={24} />,
           color: colors.red,
-          description: "Whether a business meets core legal, regulatory, and tax requirements.",
+          description: "Whether an organisation meets core legal, regulatory, and tax requirements.",
           detailedDescription: "🧱 This is the foundation of your BIG Score — no compliance, no credibility.",
-          calculationMethod: "Our AI analyzes official documents, government records, and compliance certifications to verify your business's legal standing.",
+          calculationMethod: "Our AI analyzes official documents, government records, and compliance certifications to verify your organisation's legal standing.",
           score: 29,
           weight: 28,
           weightedScore: 8,
@@ -186,8 +186,8 @@ const BIGScorePage = () => {
           title: "Legitimacy Score",
           icon: <FaCheckCircle size={24} />,
           color: colors.green,
-          description: "How professionally and credibly your business presents itself in the market.",
-          detailedDescription: "🎯 The legitimacy score assesses how professionally and credibly a business presents itself in the market — beyond just legal compliance. It focuses on brand presence, digital identity, and operational transparency that help build trust with funders, partners, and clients.",
+          description: "How professionally and credibly your organisation presents itself in the market.",
+          detailedDescription: "🎯 The legitimacy score assesses how professionally and credibly an organisation presents itself in the market — beyond just legal compliance. It focuses on brand presence, digital identity, and operational transparency that help build trust with funders, partners, and clients.",
           calculationMethod: "We evaluate professional website presence, digital identity, track record, and third-party validations.",
           score: 90,
           weight: 13,
@@ -236,8 +236,8 @@ const BIGScorePage = () => {
           title: "Leadership & Governance Score",
           icon: <FaUserTie size={24} />,
           color: colors.orange,
-          description: "Can we trust the people and decision-making structures behind this business?",
-          detailedDescription: "Leadership & Governance answers one question for a funder: can we trust the people and decision-making structures behind this business? It combines ownership structure, leadership quality, and governance maturity into a single comprehensive view.",
+          description: "Can we trust the people and decision-making structures behind this organisation?",
+          detailedDescription: "Leadership & Governance answers one question for a funder: can we trust the people and decision-making structures behind this organisation? It combines ownership structure, leadership quality, and governance maturity into a single comprehensive view.",
           calculationMethod: "We assess ownership structure, leadership credentials and behavior, and governance maturity across strategic planning, risk management, and policy frameworks.",
           score: 58,
           weight: 10,
@@ -289,8 +289,8 @@ const BIGScorePage = () => {
           title: "Operational Strength Score",
           icon: <FaBuilding size={24} />,
           color: colors.primary,
-          description: "Can this business reliably execute and deliver?",
-          detailedDescription: "Operational Strength measures whether this business can reliably execute and deliver — supplier & continuity risk, premises & facilities, delivery reliability, and safety/compliance, drawn entirely from the Operations Overview form.",
+          description: "Can this organisation reliably execute and deliver?",
+          detailedDescription: "Operational Strength measures whether this organisation can reliably execute and deliver — supplier & continuity risk, premises & facilities, delivery reliability, and safety/compliance, drawn entirely from the Operations Overview form.",
           calculationMethod: "We assess supplier continuity risk, delivery reliability, safety compliance, and premises/facilities quality.",
           score: 70,
           weight: 14,
@@ -339,8 +339,8 @@ const BIGScorePage = () => {
           title: "Capital Appeal Score",
           icon: <FaMoneyBillWave size={24} />,
           color: colors.amber,
-          description: "A business's ability to absorb, deploy, and return capital.",
-          detailedDescription: "The Capital Appeal Score measures a business's ability to absorb, deploy, and return capital. It assesses financial strength and fundability. The fundability sub-component weights adapt automatically to your funding type (tier).",
+          description: "An organisation's ability to absorb, deploy, and return capital.",
+          detailedDescription: "The Capital Appeal Score measures an organisation's ability to absorb, deploy, and return capital. It assesses financial strength and fundability. The fundability sub-component weights adapt automatically to your funding type (tier).",
           calculationMethod: "Financial statements are analyzed using machine learning models that compare your metrics with industry benchmarks. Fundability is assessed based on investment case strength, pitch readiness, and impact alignment.",
           score: 45,
           weight: 35,
@@ -411,7 +411,7 @@ const BIGScorePage = () => {
       category: "Capital Appeal Tools",
       icon: <FaMoneyBillWave size={20} />,
       color: colors.amber,
-      description: "Make your business attractive to investors and funders.",
+      description: "Make your organisation attractive to investors and funders.",
       examples: "Financial Model Template, KPI Dashboard, Budgeting Guide, Baseline Establishment Course, Business Plan Template, Business Model Canvas",
       image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=400&h=200&fit=crop&crop=center"
     },
@@ -805,8 +805,8 @@ const BIGScorePage = () => {
                         decision-making structures?
                       </li>
                       <li style={{ marginBottom: "6px" }}>
-                        <strong>Operational Strength score:</strong> Supplier &amp; continuity risk, delivery
-                        reliability, and safety/compliance — can this business reliably execute?
+                        <strong>Operational Strength score:</strong> Supplier & continuity risk, delivery
+                        reliability, and safety/compliance — can this organisation reliably execute?
                       </li>
                       <li style={{ marginBottom: "6px" }}>
                         <strong>Capital Appeal score:</strong> Investment readiness, financial health, and growth
@@ -826,7 +826,7 @@ const BIGScorePage = () => {
                     <p style={{ fontWeight: "bold", marginBottom: "8px", color: "#D4894A" }}>Score interpretation:</p>
                     <ul style={{ margin: "0", paddingLeft: "20px", color: "#7A6A5E" }}>
                       <li style={{ marginBottom: "4px" }}>
-                        <strong>91-100%:</strong> Exceptional - Your business is highly prepared for major opportunities
+                        <strong>91-100%:</strong> Exceptional - Your organisation is highly prepared for major opportunities
                       </li>
                       <li style={{ marginBottom: "4px" }}>
                         <strong>81-90%:</strong> Strong - Well-positioned for scaling, funding, and strategic partnerships
@@ -1217,7 +1217,7 @@ const BIGScorePage = () => {
               margin: '0 0 28px',
             }}>
               The Score That Earns You Trust — Before You Even Pitch. 
-              One number that tells funders, partners, and programs everything they need to know about your business readiness.
+              One number that tells funders, partners, and programs everything they need to know about your organisation readiness.
             </p>
 
             <div style={{
@@ -1309,7 +1309,7 @@ const BIGScorePage = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <FaUsers size={16} color={colors.amber} />
                 <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.85rem' }}>
-                  Trusted by many Businesses
+                  Trusted by many SMEs/NGOs
                 </span>
               </div>
             </div>
@@ -1441,7 +1441,7 @@ const BIGScorePage = () => {
                   margin: '0 auto 32px',
                   lineHeight: 1.6,
                 }}>
-                  A standardized score that validates your business's readiness and trustworthiness — across compliance, governance, and legitimacy.
+                  A standardized score that validates your organisation's readiness and trustworthiness — across compliance, governance, and legitimacy.
                 </p>
 
                 <div style={{
@@ -1453,7 +1453,7 @@ const BIGScorePage = () => {
                     {
                       image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=300&fit=crop&crop=center',
                       title: 'Business Credibility',
-                      description: 'Validates your business readiness and trustworthiness across all key dimensions.',
+                      description: 'Validates your organisation readiness and trustworthiness across all key dimensions.',
                       color: colors.primary,
                     },
                     {
@@ -1550,7 +1550,7 @@ const BIGScorePage = () => {
                   }}>
                     <strong>Consumer finance has TransUnion and Experian</strong> — global systems that measure personal creditworthiness.<br />
                     <strong>Corporates have Moody's, Fitch, and S&P</strong> — rating frameworks that measure institutional risk.<br />
-                    <strong>Businesses have "The BIG Score"</strong> — a shared metric that lets funders, corporates, and partners speak the same language of readiness and reliability.
+                    <strong>SMEs/NGOs have "The BIG Score"</strong> — a shared metric that lets funders, corporates, and partners speak the same language of readiness and reliability.
                   </p>
                 </div>
               </section>
@@ -1581,7 +1581,7 @@ const BIGScorePage = () => {
                   margin: '0 auto 32px',
                   lineHeight: 1.6,
                 }}>
-                  Our AI-powered framework scores every business across five core dimensions — giving funders, partners, and programs a complete view of business readiness.
+                  Our AI-powered framework scores every organisation across five core dimensions — giving funders, partners, and programs a complete view of business readiness.
                 </p>
 
                 <div style={{

@@ -296,7 +296,7 @@ export default function CohortDetailView({
                 textAlign: "center",
               }}
             >
-              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 600 }}>Enrolled SMMEs</div>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 600 }}>Enrolled SMEs/NGOs</div>
               <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)", marginTop: "2px" }}>
                 {totalMembers}
               </div>
@@ -438,7 +438,7 @@ export default function CohortDetailView({
             <div style={{ padding: "48px 20px", textAlign: "center" }}>
               <Users size={40} color="var(--wl-border, #C8B6A6)" style={{ margin: "0 auto 12px" }} />
               <h3 style={{ fontSize: "1.05rem", color: "var(--wl-primary, #4A352F)", margin: "0 0 6px" }}>
-                No SMMEs Enrolled Yet
+                No SMEs/NGOs Enrolled Yet
               </h3>
               <p style={{ fontSize: "0.825rem", color: "var(--wl-text-muted, #8D6E63)", margin: "0 0 16px" }}>
                 Enroll qualified suppliers from the Matched Suppliers pool into this cohort to begin developmental tracking.
@@ -757,7 +757,7 @@ export default function CohortDetailView({
                   background: "#FFFFFF",
                 }}
               >
-                <option value="all">All SMMEs</option>
+                <option value="all">All SMEs/NGOs</option>
                 {members.map((m) => (
                   <option key={m.supplierId} value={m.supplierId}>{m.supplierName}</option>
                 ))}

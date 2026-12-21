@@ -511,7 +511,7 @@ const money = (v) => (v >= 100 ? `R${Math.round(v)}m` : v >= 1 ? `R${v.toFixed(1
 export function opModelInsight(reg) {
   if (reg === "ob") return null;
   const m = OPMODELS[reg];
-  if (!m) return { headline: "This company's operating model is not set up yet.", observations: ["Rates, costs, equipment, people and structure fill in from Setup and Finance as they are added."], complications: ["Without it, KPIs and plans have no picture of how the business makes money to hang off."], recommendations: ["Start the operating model: customers, promise, partners and capabilities first."] };
+  if (!m) return { headline: "This company's operating model is not set up yet.", observations: ["Rates, costs, equipment, people and structure fill in from Setup and Finance as they are added."], complications: ["Without it, KPIs and plans have no picture of how the organisation makes money to hang off."], recommendations: ["Start the operating model: customers, promise, partners and capabilities first."] };
   const rev = m.revenue.reduce((n, r) => n + r.monthly, 0);
   const cost = m.costs.reduce((n, c) => n + c.amount, 0);
   const fixed = Math.round((m.costs.filter((c) => c.type === "Fixed").reduce((n, c) => n + c.amount, 0) / cost) * 100);

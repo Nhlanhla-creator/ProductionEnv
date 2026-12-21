@@ -725,12 +725,12 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
           What is ESG?
         </h4>
         <p className="text-sm text-blue-700 mb-2">
-          <strong>ESG</strong> stands for <strong>Environmental, Social, and Governance</strong>. It is a framework used to assess how a business manages risks and opportunities related to sustainability and ethical impact.
+          <strong>ESG</strong> stands for <strong>Environmental, Social, and Governance</strong>. It is a framework used to assess how an organisation manages risks and opportunities related to sustainability and ethical impact.
         </p>
         <ul className="text-sm text-blue-700 ml-4 list-disc space-y-1">
-          <li><strong>Environmental:</strong> How the business impacts the natural environment (e.g., waste, emissions, resource use).</li>
-          <li><strong>Social:</strong> How the business manages relationships with employees, suppliers, customers, and communities.</li>
-          <li><strong>Governance:</strong> How the business is directed and controlled (e.g., leadership, policies, risk management, ethics).</li>
+          <li><strong>Environmental:</strong> How the organisation impacts the natural environment (e.g., waste, emissions, resource use).</li>
+          <li><strong>Social:</strong> How the organisation manages relationships with employees, suppliers, customers, and communities.</li>
+          <li><strong>Governance:</strong> How the organisation is directed and controlled (e.g., leadership, policies, risk management, ethics).</li>
         </ul>
         <p className="text-sm text-blue-700 mt-2">
           Demonstrating strong ESG readiness helps attract funding, build trust with partners, and ensure long-term resilience.

@@ -17,7 +17,7 @@ export const sections = [
 const ONBOARDING_STEPS = [
   {
     title: "Welcome to Advisory Matching Application",
-    content: "This application will help us understand your advisory needs and match you with the right advisors for your business.",
+    content: "This application will help us understand your advisory needs and match you with the right advisors for your organisation.",
     icon: "🤝",
   },
   {

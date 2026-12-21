@@ -44,7 +44,7 @@ const HowItWorksCorporates = () => {
     {
       number: '02',
       title: 'Step 2',
-      description: 'Find verified businesses aligned with your goals.',
+      description: 'Find verified SMEs/NGOs aligned with your goals.',
       image: 'https://images.unsplash.com/photo-1521791136064-7986c2920216?w=400&h=250&fit=crop',
       icon: <FaUsers size={22} />,
       color: colors.secondary,
@@ -168,7 +168,7 @@ const HowItWorksCorporates = () => {
               margin: '0 0 28px',
               maxWidth: '500px',
             }}>
-              Source Smart. Partner Deep. Amplify Real Impact. Connect with verified businesses aligned to your ESD and CSI goals.
+              Source Smart. Partner Deep. Amplify Real Impact. Connect with verified SMEs/NGOs aligned to your ESD and CSI goals.
             </p>
 
             <div style={{
@@ -202,7 +202,7 @@ const HowItWorksCorporates = () => {
                   e.currentTarget.style.boxShadow = `0 4px 20px ${colors.amber}40`;
                 }}
               >
-                Explore Businesses
+                Explore SMEs/NGOs
                 <FaArrowRight size={14} />
               </button>
             </div>
@@ -416,7 +416,7 @@ const HowItWorksCorporates = () => {
             marginLeft: 'auto',
             marginRight: 'auto',
           }}>
-            Join leading corporations sourcing and supporting businesses through BIG.
+            Join leading corporations sourcing and supporting SMEs/NGOs through BIG.
           </p>
           <button
             onClick={handleButtonClick}
@@ -641,7 +641,7 @@ const HowItWorksCorporates = () => {
                 lineHeight: 1.6,
                 margin: 0,
               }}>
-                Every business undergoes rigorous verification before being approved for corporate partnerships.
+                Every organisation undergoes rigorous verification before being approved for corporate partnerships.
               </p>
             </div>
 

@@ -54,7 +54,7 @@ const HowItWorksInterns = () => {
     {
       number: '03',
       title: 'Step 3',
-      description: 'Connect with sponsors and businesses.',
+      description: 'Connect with sponsors and SMEs/NGOs.',
       image: 'https://images.unsplash.com/photo-1521791136064-7986c2920216?w=400&h=250&fit=crop',
       icon: <FaHandshake size={22} />,
       color: colors.amber,

@@ -27,7 +27,7 @@ export function useProfile() {
           yearsInOperation: "5",
           employeeCount: "25",
           targetMarket: "B2B technology companies",
-          businessDescription: "We provide innovative software solutions for businesses.",
+          businessDescription: "We provide innovative software solutions for SMEs/NGOs.",
           financialYearEnd: "December",
         },
         ownershipManagement: {

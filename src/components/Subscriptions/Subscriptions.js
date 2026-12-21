@@ -1408,7 +1408,7 @@ const ReusableSubscription = ({
         ) : (
           <>
             <h1 style={baseStyles.pageTitle}>{customTitle || "Choose Your Plan"}</h1>
-            <p style={baseStyles.subtitle}>{customSubtitle || "Select the plan that fits your business. Try a paid plan free first, no card needed."}</p>
+            <p style={baseStyles.subtitle}>{customSubtitle || "Select the plan that fits your organisation. Try a paid plan free first, no card needed."}</p>
           </>
         )}
 

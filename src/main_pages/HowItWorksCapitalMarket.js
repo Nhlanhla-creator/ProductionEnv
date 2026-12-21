@@ -111,7 +111,7 @@ const HowItWorksCapitalMarket = () => {
     {
       number: '06',
       title: 'Step 6',
-      description: 'Track conversions, measure impact and grow your business.',
+      description: 'Track conversions, measure impact and grow your organisation.',
       image: 'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=400&h=250&fit=crop',
       icon: <FaChartBar size={24} />,
       color: colors.orange
@@ -546,7 +546,7 @@ const HowItWorksCapitalMarket = () => {
                 alignItems: 'center',
                 gap: '10px',
               }}>
-                <span>❌</span> Traditional intermediary businesses rely on:
+                <span>❌</span> Traditional intermediary SMEs/NGOs rely on:
               </h4>
               <ul style={{
                 listStyle: 'none',
@@ -592,7 +592,7 @@ const HowItWorksCapitalMarket = () => {
                 alignItems: 'center',
                 gap: '10px',
               }}>
-                <span>✅</span> BIG transforms your business into a scalable opportunity management platform.
+                <span>✅</span> BIG transforms your organisation into a scalable opportunity management platform.
               </h4>
               <p style={{
                 fontSize: '0.85rem',

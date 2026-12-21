@@ -81,15 +81,15 @@ const DEFAULT_COLUMN_ORDER = [
 const COLUMN_DEFS = {
   fundingRequired: {
     label: "Funding Requested", minWidth: "132px", filter: "range", sortKey: "fundingAmount",
-    tooltip: "The amount of support the business asked for. Filtering and sorting use the underlying number, not the formatted label.",
+    tooltip: "The amount of support the organisation asked for. Filtering and sorting use the underlying number, not the formatted label.",
   },
   supportRequired: {
     label: "Support Required", minWidth: "134px", filter: "select", type: "badge",
-    tooltip: "The kind of help the business said it needed — funding, market access, mentoring, technical support and so on.",
+    tooltip: "The kind of help the organisation said it needed — funding, market access, mentoring, technical support and so on.",
   },
   appliedDate: {
     label: "Date Applied", minWidth: "116px", filter: "date", type: "date",
-    tooltip: "When the business submitted its application to this programme.",
+    tooltip: "When the organisation submitted its application to this programme.",
   },
   declinedDate: {
     label: "Date Declined", minWidth: "120px", filter: "date", type: "date",
@@ -105,7 +105,7 @@ const COLUMN_DEFS = {
   },
   sector: {
     label: "Sector", minWidth: "116px", filter: "select",
-    tooltip: "The industries the business operates in, as captured on its profile.",
+    tooltip: "The industries the organisation operates in, as captured on its profile.",
   },
   location: {
     label: "Location", minWidth: "110px", filter: "text",
@@ -113,16 +113,16 @@ const COLUMN_DEFS = {
   },
   fundingStage: {
     label: "Business Stage", minWidth: "124px", filter: "select",
-    tooltip: "Where the business sat in its journey when it applied — startup, growth, scale or established.",
+    tooltip: "Where the organisation sat in its journey when it applied — startup, growth, scale or established.",
   },
   servicesRequired: {
     label: "Services", minWidth: "140px", filter: "text",
-    tooltip: "The specific services the business asked for, in its own words.",
+    tooltip: "The specific services the organisation asked for, in its own words.",
   },
 };
 
 const NAME_TOOLTIP = "The registered business name, with its programme number appended when the same business applied to more than one of your programmes. Click the eye to open its full profile.";
-const ACTIONS_TOOLTIP = "Open the full profile for this business, including what it applied for.";
+const ACTIONS_TOOLTIP = "Open the full profile for this organisation, including what it applied for.";
 
 const DEFAULT_COLUMN_VISIBILITY = {
   fundingRequired: true, supportRequired: true, appliedDate: true, declinedDate: true,

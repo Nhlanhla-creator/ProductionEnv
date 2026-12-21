@@ -40,12 +40,12 @@ export const getStageColors = (group) =>
 export const DEFAULT_STAGES = [
   {
     id: "matched", name: "Matched", group: "entry", icon: "Target", terminal: false,
-    tooltip: "Businesses matched to your programme criteria.",
+    tooltip: "SMEs/NGOs matched to your programme criteria.",
     aliases: ["matched", "matching", "match", "new", "pipeline"],
   },
   {
     id: "evaluation", name: "Evaluation", group: "review", icon: "Search", terminal: false,
-    tooltip: "Businesses currently under assessment and evaluation.",
+    tooltip: "SMEs/NGOs currently under assessment and evaluation.",
     aliases: [
       "evaluation", "review", "under review", "screening", "in review", "evaluating",
       "applied", "application", "application received", "application sent", "pending",

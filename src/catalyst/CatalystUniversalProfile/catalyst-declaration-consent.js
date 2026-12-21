@@ -154,7 +154,7 @@ export default function CatalystDeclarationConsent({
             Authority to Act & Represent <span style={{ color: "#c62828" }}>*</span>
           </h4>
           <p style={{ margin: "0 0 1rem 0", fontSize: "13px", color: "#5d4037", lineHeight: "1.5" }}>
-            I declare and confirm that I hold official authority to act on behalf of this enterprise support organisation or operating unit, to configure programmes, to review applicant businesses, and to commit institutional resources. For hosted university or corporate units, delegation evidence is maintained in the Document Vault.
+            I declare and confirm that I hold official authority to act on behalf of this enterprise support organisation or operating unit, to configure programmes, to review applicant SMEs/NGOs, and to commit institutional resources. For hosted university or corporate units, delegation evidence is maintained in the Document Vault.
           </p>
           <label
             style={{

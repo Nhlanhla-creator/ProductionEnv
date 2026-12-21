@@ -4,7 +4,7 @@ export const CAPITAL_TEMPLATES = [
   {
     id: "business-plan",
     name: "Business plan template",
-    what: "A funder-ready structure with guidance under every heading: the business, market, operations, team, financials, funding ask and risks.",
+    what: "A funder-ready structure with guidance under every heading: the organisation, market, operations, team, financials, funding ask and risks.",
     format: "Word document, 12 sections",
     href: "/templates/BIG-Business-Plan-Template.docx",
   },
@@ -19,6 +19,6 @@ export const CAPITAL_TEMPLATES = [
 
 export const CAPITAL_LINKS = [
   { name: "Financial overview in your profile", what: "Turnover, statements, management accounts and banking: the numbers funders read first.", cta: "Open Financial Overview", href: "/profile?section=financialOverview" },
-  { name: "Funding matches", what: "Funders whose criteria fit your business, and what each one asks for.", cta: "See funding", href: "/opportunities/funding" },
+  { name: "Funding matches", what: "Funders whose criteria fit your organisation, and what each one asks for.", cta: "See funding", href: "/opportunities/funding" },
   { name: "An accountant or advisor", what: "When your records need professional work: statements, a financial model or investment readiness.", cta: "Find an advisor", href: "/requests/advisors" },
 ]

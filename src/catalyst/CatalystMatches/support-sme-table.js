@@ -189,15 +189,15 @@ const COLUMN_DEFS = {
   },
   match: {
     label: "Match %", align: "center", width: 150, filterType: "match",
-    tooltip: "Programme fit — how closely this business aligns with your programme's mandate and criteria. Separate from BIG Score, which measures the business itself.",
+    tooltip: "Programme fit — how closely this organisation aligns with your programme's mandate and criteria. Separate from BIG Score, which measures the organisation itself.",
   },
   fundingStage: {
     label: "Funding Stage", align: "left", width: 150, filterType: "fundingStage",
-    tooltip: "Where the business sits in its funding journey — startup, growth, scale or established.",
+    tooltip: "Where the organisation sits in its funding journey — startup, growth, scale or established.",
   },
   fundingRequired: {
     label: "Funding", align: "left", width: 150, filterType: "fundingRequired",
-    tooltip: "The amount of support the business has asked for. Filtering uses the underlying number, not the formatted label.",
+    tooltip: "The amount of support the organisation has asked for. Filtering uses the underlying number, not the formatted label.",
   },
   status: {
     label: "Status", align: "left", width: 152, filterType: "status",
@@ -205,7 +205,7 @@ const COLUMN_DEFS = {
   },
   applied: {
     label: "Applied", align: "left", width: 148, filterType: "applied",
-    tooltip: "The date the business submitted its application to this programme.",
+    tooltip: "The date the organisation submitted its application to this programme.",
   },
   daysInStage: {
     label: "Days in Stage", align: "left", width: 152, filterType: "daysInStage",
@@ -221,23 +221,23 @@ const COLUMN_DEFS = {
   },
   sector: {
     label: "Sector", align: "left", width: 150, filterType: "sector",
-    tooltip: "The industries the business operates in, as captured on its profile.",
+    tooltip: "The industries the organisation operates in, as captured on its profile.",
   },
   equity: {
     label: "Equity", align: "left", width: 140, filterType: "equity",
-    tooltip: "The equity the business is offering in exchange for support, where it offers any.",
+    tooltip: "The equity the organisation is offering in exchange for support, where it offers any.",
   },
   guarantees: {
     label: "Guarantees", align: "left", width: 154, filterType: "guarantees",
-    tooltip: "Security the business can put behind a deal — contracts, purchase orders, sureties, collateral and so on.",
+    tooltip: "Security the organisation can put behind a deal — contracts, purchase orders, sureties, collateral and so on.",
   },
   support: {
     label: "Support", align: "left", width: 150, filterType: "support",
-    tooltip: "The kind of help the business says it needs — funding, market access, mentoring, technical support and so on.",
+    tooltip: "The kind of help the organisation says it needs — funding, market access, mentoring, technical support and so on.",
   },
   services: {
     label: "Services", align: "left", width: 150, filterType: "services",
-    tooltip: "The specific services the business has asked for, in its own words.",
+    tooltip: "The specific services the organisation has asked for, in its own words.",
   }
 };
 
@@ -1918,7 +1918,7 @@ Please open your Calendar to select and confirm one of the proposed time slots.`
       ];
 
       if (filteredAndSortedSMEs.length === 0) {
-        setNotification({ type: "error", message: "No businesses to export" });
+        setNotification({ type: "error", message: "No SMEs/NGOs to export" });
         return;
       }
 
@@ -2069,7 +2069,7 @@ Please open your Calendar to select and confirm one of the proposed time slots.`
             {(showSavedOnly || savedCount > 0) && (
               <button
                 onClick={() => { setShowSavedOnly((v) => !v); setCurrentPage(1); }}
-                title={showSavedOnly ? "Show all businesses" : "Show only saved businesses"}
+                title={showSavedOnly ? "Show all SMEs/NGOs" : "Show only saved SMEs/NGOs"}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
                   showSavedOnly
                     ? "bg-[#a67c52] text-white border-[#a67c52]"
@@ -2264,7 +2264,7 @@ Please open your Calendar to select and confirm one of the proposed time slots.`
               })()}
             </div>
 
-            <button onClick={handleExport} className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#7d5a50] to-[#4a352f] text-white rounded-xl text-sm font-medium hover:shadow-lg transition-all shadow-sm" title="Export the currently filtered/sorted businesses to Excel (.xlsx)">
+            <button onClick={handleExport} className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#7d5a50] to-[#4a352f] text-white rounded-xl text-sm font-medium hover:shadow-lg transition-all shadow-sm" title="Export the currently filtered/sorted SMEs/NGOs to Excel (.xlsx)">
               <Download size={16} /> Export to Excel
             </button>
           </div>
@@ -2412,21 +2412,21 @@ Please open your Calendar to select and confirm one of the proposed time slots.`
                               : <Users size={32} className="text-[#7d5a50] opacity-50" />}
                           </div>
                           <p className="text-lg font-semibold text-[#4a352f]">
-                            {showSavedOnly ? "No Saved Businesses" : "No Businesses Found"}
+                            {showSavedOnly ? "No Saved SMEs/NGOs" : "No SMEs/NGOs Found"}
                           </p>
                           <p className="text-sm text-[#7d5a50] max-w-xs">
                             {showSavedOnly
                               ? "Bookmark a row to keep it here."
                               : activeFilterCount > 0
                                 ? "Clear a filter to widen the list."
-                                : "Matched businesses will appear here as your programme criteria are applied."}
+                                : "Matched SMEs/NGOs will appear here as your programme criteria are applied."}
                           </p>
                           {showSavedOnly && (
                             <button
                               onClick={() => setShowSavedOnly(false)}
                               className="px-4 py-2 bg-[#7d5a50] text-white rounded-lg text-xs font-semibold hover:bg-[#4a352f] transition-all"
                             >
-                              Show all businesses
+                              Show all SMEs/NGOs
                             </button>
                           )}
                         </div>
@@ -2615,7 +2615,7 @@ Please open your Calendar to select and confirm one of the proposed time slots.`
             {/* Pagination */}
             <div className="flex items-center justify-between px-6 py-4 border-t border-[#e6d7c3] bg-[#faf7f2] rounded-b-2xl flex-wrap gap-3">
               <div className="flex items-center gap-4">
-                <span className="text-sm text-[#4a352f]">Showing {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedSMEs.length)}-{Math.min(currentPage * pageSize, filteredAndSortedSMEs.length)} of {filteredAndSortedSMEs.length} Businesses</span>
+                <span className="text-sm text-[#4a352f]">Showing {Math.min((currentPage - 1) * pageSize + 1, filteredAndSortedSMEs.length)}-{Math.min(currentPage * pageSize, filteredAndSortedSMEs.length)} of {filteredAndSortedSMEs.length} SMEs/NGOs</span>
                 <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(1); }} className="px-3 py-1.5 bg-white border border-[#c8b6a6] rounded-lg text-sm text-[#4a352f]">
                   <option value={25}>25</option><option value={50}>50</option><option value={100}>100</option>
                 </select>
@@ -3162,7 +3162,7 @@ Please open your Calendar to select and confirm one of the proposed time slots.`
                   type: "success",
                   message: savedCount > 0
                     ? `Showing your ${savedCount} saved business${savedCount === 1 ? "" : "es"}.`
-                    : "You haven't saved any businesses yet — use the bookmark on a row.",
+                    : "You haven't saved any SMEs/NGOs yet — use the bookmark on a row.",
                 });
               }}
               className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#4a352f] hover:bg-[#faf7f2] text-left"

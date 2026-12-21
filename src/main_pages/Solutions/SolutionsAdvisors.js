@@ -50,7 +50,7 @@ const SolutionsAdvisors = () => {
       icon: <FaUsers size={24} />,
       image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=400&h=250&q=80',
       title: 'Advisor Marketplace',
-      description: 'Connect with businesses that are serious about growth and ready for support.',
+      description: 'Connect with SMEs/NGOs that are serious about growth and ready for support.',
       color: colors.amber,
     },
     {
@@ -64,7 +64,7 @@ const SolutionsAdvisors = () => {
       icon: <FaChartBar size={24} />,
       image: 'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=400&h=250&q=80',
       title: 'Growth Suite Integration',
-      description: 'Support businesses more effectively using shared intelligence and insights.',
+      description: 'Support SMEs/NGOs more effectively using shared intelligence and insights.',
       color: colors.secondary,
     },
   ];
@@ -82,7 +82,7 @@ const SolutionsAdvisors = () => {
     'Access qualified leads',
     'Reduce acquisition costs',
     'Build long-term client relationships',
-    'Support businesses more effectively using shared intelligence',
+    'Support SMEs/NGOs more effectively using shared intelligence',
   ];
 
   const additionalFeatures = [
@@ -206,7 +206,7 @@ const SolutionsAdvisors = () => {
                 lineHeight: 1.1,
                 letterSpacing: '-0.02em',
               }}>
-                Work with Businesses <br />
+                Work with SMEs/NGOs <br />
                 That Are <span style={{ color: colors.amber }}>Serious</span> <br />
                 About Growth.
               </h1>
@@ -219,7 +219,7 @@ const SolutionsAdvisors = () => {
                 maxWidth: '550px',
               }}>
                 BIG helps advisors access qualified leads, reduce acquisition costs, and 
-                build long-term client relationships with businesses ready to grow.
+                build long-term client relationships with SMEs/NGOs ready to grow.
               </p>
 
               <div style={{
@@ -731,7 +731,7 @@ const SolutionsAdvisors = () => {
               marginLeft: 'auto',
               marginRight: 'auto',
             }}>
-              Join BIG Marketplace and connect with businesses that are serious about growth.
+              Join BIG Marketplace and connect with SMEs/NGOs that are serious about growth.
             </p>
             <button
               onClick={() => navigate('/LoginRegister')}

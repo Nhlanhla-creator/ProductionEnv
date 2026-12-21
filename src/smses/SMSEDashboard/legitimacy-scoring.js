@@ -427,7 +427,7 @@ const TIER1 = {
   },
   address: (v) => {
     if (v.length < 12 || !/\d/.test(v))
-      return t1Fail("Too short to be a physical address — a funder cannot locate the business from it.", "Enter street number, street, suburb, city and postal code.")
+      return t1Fail("Too short to be a physical address — a funder cannot locate the organisation from it.", "Enter street number, street, suburb, city and postal code.")
     return T1_OK
   },
   number: (v, max = 1e15) => {
@@ -780,9 +780,9 @@ Stage: ${ctx.stageLabel}
 VERDICTS — use exactly one of these five strings:
 "valid"         — the value is what the field asks for.
 "weak"          — real and usable, but a weaker form of what was asked for.
-"questionable"  — probably counts, but something is off: a name that does not match the business, a value that does not fit the industry.
+"questionable"  — probably counts, but something is off: a name that does not match the organisation, a value that does not fit the industry.
 "invalid"       — does not evidence what the field asks for at all: a placeholder, nonsense text, plainly the wrong thing, or a link to a different platform than the field asks for.
-"unverifiable"  — you cannot tell from what you were given. It costs the business nothing, and is the right answer whenever you are unsure.
+"unverifiable"  — you cannot tell from what you were given. It costs the organisation nothing, and is the right answer whenever you are unsure.
 
 RULES
 - Judge only against the field's own purpose. Never mark something down for being small, new, informal, or for a reason belonging to a different field.
@@ -830,7 +830,7 @@ ${c.items.map(line).join("\n")}`
 
 EVERY NUMBER BELOW IS FINAL. You do not calculate, adjust or re-derive anything. Your job is to explain what was counted, what was withheld and why, and what to do next. Stating a different number is an error.
 
-HOW DOCUMENTS WERE ASSESSED: every uploaded document was checked at the point of upload — the file itself was read and its document type, company name and expiry date confirmed. A verified document counts in full. A document that failed counts for nothing, and the reason above is the finding from that check. Never describe an uploaded document as unverified or unchecked, and never suggest a business "should verify" a document that already passed.
+HOW DOCUMENTS WERE ASSESSED: every uploaded document was checked at the point of upload — the file itself was read and its document type, company name and expiry date confirmed. A verified document counts in full. A document that failed counts for nothing, and the reason above is the finding from that check. Never describe an uploaded document as unverified or unchecked, and never suggest an organisation "should verify" a document that already passed.
 
 WRITE ONE SECTION PER HEADING BELOW, WITH THE HEADING TEXT COPIED EXACTLY. Each is read on its own screen, so each must stand alone and must be short.
 
@@ -848,7 +848,7 @@ ${block(a.categories[2])}
 ${block(a.categories[3])}
 
 RULES
-- Where points were withheld on something the business DID supply, lead with that — it is more useful than listing what is absent. Name the item, the points withheld, the reason given, and the fix.
+- Where points were withheld on something the organisation DID supply, lead with that — it is more useful than listing what is absent. Name the item, the points withheld, the reason given, and the fix.
 - Every recommendation must be an item above and must carry its exact recoverable value.
 - Never invent an improvement that is not on the list — it cannot earn anything.
 - Do not soften a withheld verdict and do not add reasons of your own to it.
@@ -878,5 +878,5 @@ OUTPUT FORMAT — follow exactly, including bold labels:
 **Strongest section:** [name it and say in one line why it stands out to a funder]
 **Weakest section:** [name it and say what it costs]
 **Highest-value next step:** [the single top item, its section and exact value]
-**Final analysis:** [short paragraph: where this business stands, and what the score becomes once the top three items are resolved]`
+**Final analysis:** [short paragraph: where this organisation stands, and what the score becomes once the top three items are resolved]`
 }

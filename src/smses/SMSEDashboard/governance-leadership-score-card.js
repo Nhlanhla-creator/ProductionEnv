@@ -78,7 +78,7 @@ const INTERPRETATION = [
   { range: "91–100%", label: "Scaler", color: "#1B5E20", meaning: "High ambition and high execution. Leadership is an asset in the file, not a risk to be managed." },
   { range: "81–90%", label: "Builder", color: "#4CAF50", meaning: "High commitment and strong execution. A funder is comfortable with who is running this." },
   { range: "61–80%", label: "Visionary", color: "#FF9800", meaning: "High ambition, weaker execution or oversight. Expect questions about who checks the founder." },
-  { range: "41–60%", label: "Survivalist", color: "#F44336", meaning: "Moderate commitment, limited ambition. Capital would be preserving the business rather than growing it." },
+  { range: "41–60%", label: "Survivalist", color: "#F44336", meaning: "Moderate commitment, limited ambition. Capital would be preserving the organisation rather than growing it." },
   { range: "0–40%", label: "Passenger", color: "#B71C1C", meaning: "Low commitment or passive leadership. This is the finding that stops a deal rather than slows it." },
 ]
 
@@ -86,7 +86,7 @@ const ELEMENT_PURPOSE = {
   ownership: "Who owns and directs the company — directors, shareholders, the executive / non-executive split and succession.",
   boardStructure: "Whether the business needs a board, whether it has one, and whether that board carries the skills and independence to be worth having.",
   credentials: "What the people running this have actually done before, read from their uploaded CVs rather than their job titles.",
-  structure: "Whether the operating roles a business of this type needs are staffed, and by how many different people.",
+  structure: "Whether the operating roles an organisation of this type needs are staffed, and by how many different people.",
   behaviour: "How leadership behaves — openness to advice, declared conflicts, and whether one person is spread across too much.",
 }
 
@@ -286,7 +286,7 @@ function BoardPanel({ b, pis }) {
 
       <Step
         num="5.1"
-        title="Does this business need a board?"
+        title="Does this organisation need a board?"
         subtitle={`${b.requirement.label} · ${b.requirement.stage}`}
       >
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "9px" }}>
@@ -803,7 +803,7 @@ export function GovernanceLeadershipScoreCard({ styles, profileData, onScoreUpda
         headline: `Board required but not in place — ${b.penalty}-point penalty`,
         detail: b.verdict,
         chips: [],
-        note: `Governance Maturity carries a further ${b.maturityPenalty}-point deduction on top, because a business that needs a board and has not got one should not be rescued by a tidy set of policies.`,
+        note: `Governance Maturity carries a further ${b.maturityPenalty}-point deduction on top, because an organisation that needs a board and has not got one should not be rescued by a tidy set of policies.`,
         cta: "Go to Ownership & Management",
         route: "/profile?section=ownershipManagement",
       })

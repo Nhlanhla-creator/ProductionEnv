@@ -53,12 +53,12 @@ const LegitimacyTab = () => {
     digital: {
       name: "Digital Foundation",
       scoreArea: "Online Presence",
-      description: "Get your business online with professional infrastructure.",
+      description: "Get your organisation online with professional infrastructure.",
       icon: <Globe size={24} />,
       items: [
         {
           name: "1-year Hosting",
-          description: "Reliable web hosting service for your business website",
+          description: "Reliable web hosting service for your organisation website",
           price: 1500,
           deliveryTime: "24-48 hours"
         },
@@ -213,7 +213,7 @@ const LegitimacyTab = () => {
         },
         {
           name: "30-sec Explainer Video",
-          description: "Professional animated explainer video for your business",
+          description: "Professional animated explainer video for your organisation",
           price: 3000,
           deliveryTime: "7-10 business days"
         },
@@ -990,7 +990,7 @@ const LegitimacyTab = () => {
         <h2 style={styles.title}>Boost Your Legitimacy Score</h2>
         <p style={styles.subtitle}>Look the part, get taken seriously.</p>
         <p style={styles.description}>
-          A strong online presence and brand builds trust. If your business looks real, funders and clients will believe it is.
+          A strong online presence and brand builds trust. If your organisation looks real, funders and clients will believe it is.
         </p>
       </div>
 

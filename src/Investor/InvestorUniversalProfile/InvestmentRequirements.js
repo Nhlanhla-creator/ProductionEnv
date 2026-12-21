@@ -233,7 +233,7 @@ export default function InvestmentRequirements({ data = {}, updateData }) {
         Investment Requirements
       </h2>
       <p style={{ fontSize: "14px", color: "#7d5a50", marginBottom: "20px", lineHeight: 1.5 }}>
-        Set the minimum requirements a business must meet to match with you. Enter these once here.
+        Set the minimum requirements an organisation must meet to match with you. Enter these once here.
       </p>
       <section aria-label="Minimum matching requirements" style={{ ...card, padding: "20px" }}>
         <h3 style={{ color: "#4a352f", marginTop: 0 }}>Minimum Matching Requirements</h3>

@@ -1128,7 +1128,7 @@ export function ProgramSponsorInsights() {
           labels: Object.keys(memoizedInsights.smsesByIndustrySector),
           datasets: [
             {
-              label: "Number of SMSEs",
+              label: "Number of SMEs/NGOs",
               data: Object.values(memoizedInsights.smsesByIndustrySector),
               backgroundColor: brownPalette.primary,
               borderColor: brownPalette.accent1,
@@ -1142,7 +1142,7 @@ export function ProgramSponsorInsights() {
           plugins: {
             title: {
               display: true,
-              text: "SMSEs by Industry Sector",
+              text: "SMEs/NGOs by Industry Sector",
               color: brownPalette.primary,
               font: { weight: "bold", size: 12 },
             },
@@ -1168,7 +1168,7 @@ export function ProgramSponsorInsights() {
               suggestedMax: smsesMaxY,
               title: {
                 display: true,
-                text: "SMSEs (Count)",
+                text: "SMEs/NGOs (Count)",
                 color: brownPalette.primary,
               },
               ticks: { 
@@ -1193,7 +1193,7 @@ export function ProgramSponsorInsights() {
           labels: Object.keys(memoizedInsights.smsesWithActiveInterns),
           datasets: [
             {
-              label: "Number of SMSEs",
+              label: "Number of SMEs/NGOs",
               data: Object.values(memoizedInsights.smsesWithActiveInterns),
               backgroundColor: brownPalette.tertiary,
               borderColor: brownPalette.primary,
@@ -1208,7 +1208,7 @@ export function ProgramSponsorInsights() {
           plugins: {
             title: {
               display: true,
-              text: "SMSEs by Size",
+              text: "SMEs/NGOs by Size",
               color: brownPalette.primary,
               font: { weight: "bold", size: 12 },
             },
@@ -1220,7 +1220,7 @@ export function ProgramSponsorInsights() {
               suggestedMax: smseSizesMaxY,
               title: {
                 display: true,
-                text: "SMSEs (Count)",
+                text: "SMEs/NGOs (Count)",
                 color: brownPalette.primary,
               },
               ticks: { 
@@ -1236,7 +1236,7 @@ export function ProgramSponsorInsights() {
             y: {
               title: {
                 display: true,
-                text: "SMSE Size",
+                text: "SME/NGO Size",
                 color: brownPalette.primary,
               },
               ticks: { color: brownPalette.primary, font: { size: 10 } },
@@ -1254,7 +1254,7 @@ export function ProgramSponsorInsights() {
           labels: Object.keys(memoizedInsights.placementsBySMSERevenueBand),
           datasets: [
             {
-              label: "Number of SMSEs",
+              label: "Number of SMEs/NGOs",
               data: Object.values(memoizedInsights.placementsBySMSERevenueBand),
               backgroundColor: brownPalette.secondary,
               borderColor: brownPalette.primary,
@@ -1268,7 +1268,7 @@ export function ProgramSponsorInsights() {
           plugins: {
             title: {
               display: true,
-              text: "SMSEs by Revenue Band",
+              text: "SMEs/NGOs by Revenue Band",
               color: brownPalette.primary,
               font: { weight: "bold", size: 12 },
             },
@@ -1289,7 +1289,7 @@ export function ProgramSponsorInsights() {
               suggestedMax: placementsMaxY,
               title: {
                 display: true,
-                text: "SMSEs (Count)",
+                text: "SMEs/NGOs (Count)",
                 color: brownPalette.primary,
               },
               ticks: { 
@@ -1800,7 +1800,7 @@ export function ProgramSponsorInsights() {
           plugins: {
             title: {
               display: true,
-              text: "SMSEs with Active Interns",
+              text: "SMEs/NGOs with Active Interns",
               color: brownPalette.primary,
               font: { weight: "bold", size: 12 },
             },
@@ -1816,7 +1816,7 @@ export function ProgramSponsorInsights() {
             tooltip: {
               callbacks: {
                 label: function(context) {
-                  return `${context.label}: ${context.raw} SMSEs`;
+                  return `${context.label}: ${context.raw} SMEs/NGOs`;
                 }
               }
             }
@@ -1935,7 +1935,7 @@ export function ProgramSponsorInsights() {
               className={`insightsTab ${activeTab === "sme-participation" ? "insightsTabActive" : ""}`}
               onClick={() => setActiveTab("sme-participation")}
             >
-              <Building size={12} /> <span>SMSE Participation & Profile</span>
+              <Building size={12} /> <span>SME/NGO Participation & Profile</span>
             </button>
             <button
               className={`insightsTab ${activeTab === "intern-performance" ? "insightsTabActive" : ""}`}

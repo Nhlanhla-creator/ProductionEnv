@@ -157,7 +157,7 @@ const leadershipOptions = {
   primaryMotivation: [
     { value: "secure_income", label: "Secure income for myself and my family" },
     { value: "stable_long_term", label: "Build a stable long-term company" },
-    { value: "scale_nationally", label: "Build a business that can scale nationally/internationally" },
+    { value: "scale_nationally", label: "Build an organisation that can scale nationally/internationally" },
     { value: "build_to_sell", label: "Build a valuable company to sell in future" },
     { value: "procurement_contracts", label: "Access procurement or contract opportunities" },
   ],
@@ -169,7 +169,7 @@ const leadershipOptions = {
   ],
   founderFullTime: [
     { value: "yes_full_time", label: "Yes, full-time" },
-    { value: "yes_multiple_businesses", label: "Yes, but also runs other businesses" },
+    { value: "yes_multiple_businesses", label: "Yes, but also runs other SMEs/NGOs" },
     { value: "no_not_daily", label: "No, founder is not involved in daily operations" },
   ],
   opennessToAdvice: [
@@ -703,7 +703,7 @@ export default function OwnershipManagement({ data = { shareholders: [], directo
     { field: "ownerLed", question: "Is the business owner-led?", options: leadershipOptions.ownerLed },
     { field: "primaryMotivation", question: "Primary motivation for building this business", options: leadershipOptions.primaryMotivation },
     { field: "growthAmbition", question: "Growth ambition (next 5 years)", options: leadershipOptions.growthAmbition },
-    { field: "founderFullTime", question: "Is the founder working in the business full-time?", options: leadershipOptions.founderFullTime },
+    { field: "founderFullTime", question: "Is the founder working in the organisation full-time?", options: leadershipOptions.founderFullTime },
     { field: "opennessToAdvice", question: "Openness to external advice", options: leadershipOptions.opennessToAdvice },
     { field: "decisionGovernance", question: "Decision governance and approval", options: leadershipOptions.decisionGovernance },
   ];
@@ -968,7 +968,7 @@ export default function OwnershipManagement({ data = { shareholders: [], directo
           <p className="text-xs text-brown-500 mt-1">
             {isNGO
               ? "Help us understand how the non-profit organisation is led, governed, and guided."
-              : "Help us understand how the business is led and where it is headed."}
+              : "Help us understand how the organisation is led and where it is headed."}
           </p>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>

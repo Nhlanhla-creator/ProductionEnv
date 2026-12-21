@@ -27,12 +27,12 @@ const onboardingSteps = [
     icon: "📈",
   },
   {
-    title: "Filter SMSEs",
+    title: "Filter SMEs/NGOs",
     content: "Use powerful filters to find the perfect support match based on location, industry, funding requirements, and more.",
     icon: "🔍",
   },
   {
-    title: "SMSE Applications",
+    title: "SME/NGO Applications",
     content: "Browse through potential support applications and take action on the ones that match your program criteria.",
     icon: "🤝",
   },

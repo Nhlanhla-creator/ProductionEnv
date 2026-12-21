@@ -171,7 +171,7 @@ const MatchingInfrastructure = () => {
               margin: '0 0 24px',
               maxWidth: '550px',
             }}>
-              BIG Marketplace intelligently connects businesses with customers, suppliers, investors, 
+              BIG Marketplace intelligently connects SMEs/NGOs with customers, suppliers, investors, 
               advisors, catalysts and strategic partners through verified profiles, AI-powered matching 
               and ecosystem intelligence.
             </p>
@@ -291,14 +291,14 @@ const MatchingInfrastructure = () => {
               {
                 icon: <FaUsers size={24} />,
                 title: 'Verified Profiles',
-                description: 'Businesses create verified profiles with compliance documents, certifications, and capabilities.',
+                description: 'SMEs/NGOs create verified profiles with compliance documents, certifications, and capabilities.',
                 color: colors.primary,
                 image: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=400&h=250&fit=crop'
               },
               {
                 icon: <FaSearchDollar size={24} />,
                 title: 'AI-Powered Matching',
-                description: 'Intelligent algorithms connect businesses with the right opportunities based on compatibility and needs.',
+                description: 'Intelligent algorithms connect SMEs/NGOs with the right opportunities based on compatibility and needs.',
                 color: colors.amber,
                 image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=250&fit=crop'
               },

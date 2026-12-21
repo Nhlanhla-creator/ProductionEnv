@@ -10,9 +10,9 @@ import { savePreSignupRoleSelection } from "../utils/roleSelection";
 const ROLES = [
   { id: "sme", title: "Business / SME", description: "I run a business and want funding, growth tools or compliance support.", icon: <Briefcase size={22} /> },
   { id: "funder", title: "Funder / Investor", description: "I deploy capital and want to source and evaluate deal flow.", icon: <Landmark size={22} /> },
-  { id: "advisor", title: "Advisor", description: "I want to offer expert advisory services to businesses.", icon: <Users size={22} /> },
+  { id: "advisor", title: "Advisor", description: "I want to offer expert advisory services to SMEs/NGOs.", icon: <Users size={22} /> },
   { id: "corporate", title: "Corporate / Buyer", description: "I'm sourcing suppliers or vendors through procurement.", icon: <Building2 size={22} /> },
-  { id: "intern", title: "Intern / Graduate", description: "I'm looking for placement opportunities with growing businesses.", icon: <GraduationCap size={22} /> },
+  { id: "intern", title: "Intern / Graduate", description: "I'm looking for placement opportunities with growing SMEs/NGOs.", icon: <GraduationCap size={22} /> },
 ];
 
 // Step 2: role-specific priorities — what matters most right now.

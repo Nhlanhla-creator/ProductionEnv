@@ -334,7 +334,7 @@ const supportFocusSubtypes = {
     { 
       value: "women_empowerment", 
       label: "Women Empowerment",
-      tooltip: "Initiatives supporting women-led businesses and gender equality"
+      tooltip: "Initiatives supporting women-led SMEs/NGOs and gender equality"
     },
   ],
 }
@@ -344,7 +344,7 @@ const fundingCategoryOptions = [
   { 
     value: "Business Establishment (New ventures only)", 
     label: "Business Establishment (New ventures only)",
-    tooltip: "Startup costs for new businesses including legal setup and initial operations"
+    tooltip: "Startup costs for new SMEs/NGOs including legal setup and initial operations"
   },
   { 
     value: "Capital Expenditure (CapEx) - Physical/long-term assets", 
@@ -359,7 +359,7 @@ const fundingCategoryOptions = [
   { 
     value: "Growth & Market Expansion - Revenue-driving investments", 
     label: "Growth & Market Expansion - Revenue-driving investments",
-    tooltip: "Funding to enter new markets, acquire businesses, or expand operations"
+    tooltip: "Funding to enter new markets, acquire SMEs/NGOs, or expand operations"
   },
   { 
     value: "Product & Innovation - R&D and commercialization", 
@@ -478,7 +478,7 @@ const subAreaOptions = {
     { 
       value: "Seasonal Cash Flow Support", 
       label: "Seasonal Cash Flow Support",
-      tooltip: "Funding for businesses with seasonal demand fluctuations"
+      tooltip: "Funding for SMEs/NGOs with seasonal demand fluctuations"
     },
     { 
       value: "Emergency Reserve Buffer", 
@@ -505,7 +505,7 @@ const subAreaOptions = {
     { 
       value: "Acquisitions: Business Purchase", 
       label: "Acquisitions: Business Purchase",
-      tooltip: "Buying existing businesses to expand operations"
+      tooltip: "Buying existing SMEs/NGOs to expand operations"
     },
     { 
       value: "Partnerships: Joint Ventures", 

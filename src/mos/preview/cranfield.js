@@ -15,7 +15,7 @@ export const QUADRANTS = {
     says: "May be important for the strategy but not proven. High uncertainty, so prove them small before scaling.",
     value: "Upside if it is proven" },
   keyop: { name: "Key operational", flower: "Daffodils: the reliable foundation", color: P.teal, row: 1, col: 0,
-    says: "The business depends on them today. Reliability, compliance and maintenance; often we are forced to do them.",
+    says: "The organisation depends on them today. Reliability, compliance and maintenance; often we are forced to do them.",
     value: "Business and risk protected" },
   efficiency: { name: "Efficiency", flower: "Weeds: sprout everywhere unless diligently fought", color: P.copper, row: 1, col: 1,
     says: "Valuable but not critical. Usually numerous, small cost and productivity gains that can consume endless resources.",
