@@ -13,6 +13,7 @@ import SkillsInterests from "./Skills&Interests"
 import ProfessionalPresentation from "./ProfessionalPresentation"
 import RequiredDocuments from "./RequiredDocuments"
 import DeclarationConsent from "./Declaration&Consent"
+import VisibilityPanel, { saveSummary } from "../sharing/VisibilityPanel"
 import StudentProfileSummary from "./StudentProfileSummary"
 
 const sections = [
@@ -165,6 +166,8 @@ const saveToFirebase = async (data, completed, section = null) => {
         })
       } else throw err
     })
+    // Keep the summary companies see in step with the profile.
+    await saveSummary({ formData: data }).catch((e) => console.error("Intern summary not saved:", e?.code || e?.message))
   } catch (error) {
     console.error("Error saving to Firebase:", error)
   }
@@ -256,6 +259,7 @@ const saveToFirebase = async (data, completed, section = null) => {
   return (
     <div className="universal-profile-container">
       <h1>My Universal Profile</h1>
+      <VisibilityPanel formData={formData} />
       <div className={`${styles.profileTracker} profile-tracker`}>
         <div className={`${styles.profileTrackerInner} profile-tracker-inner`}>
           {sections.map((section) => (

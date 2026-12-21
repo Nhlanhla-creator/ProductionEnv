@@ -28,8 +28,6 @@ import DeclarationConsent from "./declaration-consent"
 import ProfileSummary from "./ProfileSummary"
 import { onAuthStateChanged } from "firebase/auth"
 import { getFunctions, httpsCallable } from "firebase/functions";
-import { useOnboardingVetting } from "../../hooks/useOnboardingVetting";
-import { useVerificationNudges } from "../../hooks/useVerificationNudges";
 import { ROLE_PERMISSIONS, resolveProfileContext } from "../../utils/profile-context";
 import ProfileScopeSwitcher from "../../utils/ProfileScopeSwitcher";
 import { checkIsNGO } from "./ngoTaxonomy";
@@ -184,8 +182,6 @@ export default function UniversalProfile() {
   const [companyName, setCompanyName] = useState("")
   const [editPermissions, setEditPermissions] = useState({})
   const [editHistory, setEditHistory] = useState([])
-  const { notifyVettingStatusUpdate } = useOnboardingVetting(auth.currentUser);
-  const { notifyApplicationDraftSaved } = useVerificationNudges(auth.currentUser);
   const {
     primaryObjective,
     showEverything,
@@ -561,17 +557,7 @@ export default function UniversalProfile() {
 
   const handleSaveSection = async () => {
     await saveDataToFirebase(activeSection);
-    try {
-      const totalSecs = sections.length
-      const completedCount = Object.values(completedSections).filter(Boolean).length
-      const completionPct = Math.round((completedCount / totalSecs) * 100)
-      const companyName = formData.entityOverview?.registeredName || "there"
-      notifyApplicationDraftSaved({
-        companyName, completionPercentage: completionPct,
-        lastEditedSection: sections.find((s) => s.id === activeSection)?.label.replace(/\n/g, " ") || activeSection,
-        resumeUrl: window.location.href,
-      }).catch((err) => console.error("Draft saved notification error:", err))
-    } catch (nudgeErr) { console.warn("Could not dispatch draft saved nudge:", nudgeErr) }
+    // No email or message per section save: the browser can't send them, and one per save would be noise.
     say("Section saved")
   }
 
@@ -623,7 +609,7 @@ export default function UniversalProfile() {
       const userEmail = formData.contactDetails?.email
       const smeName = formData.entityOverview?.registeredName || "there"
       if (userEmail) await sendConsentConfirmationEmail(userEmail, smeName)
-      notifyVettingStatusUpdate({ companyName: smeName, vettingStage: "queued", estimatedDaysRemaining: 3, analystNotes: "Universal Profile submitted." }).catch((err) => console.error("Vetting status dispatch error:", err))
+      // The "queued for vetting" notice is sent by the server (backend round), not from the browser.
       setProfileSubmitted(true)
       const hasSeenCongrats = localStorage.getItem(getUserSpecificKey("hasSeenCongratulationsPopup")) === "true"
       if (!hasSeenCongrats) { setShowCongratulationsPopup(true); localStorage.setItem(getUserSpecificKey("hasSeenCongratulationsPopup"), "true") }

@@ -231,7 +231,7 @@ BIG Marketplace Africa Team`;
    await addDoc(collection(db, "messages"), {
         to: supplierId,
         toName: supplierName,
-        from: "system",
+        from: currentUser.uid,
         fromName: "BIG Marketplace", 
         subject: `📋 New Customer Interest from ${customerName}`,
         content: supplierMessageContent,
@@ -239,7 +239,7 @@ BIG Marketplace Africa Team`;
         read: false,
         type: "inbox",  
         applicationId: payload.id || `app_${Date.now()}`,
-        linkTo: "/supplier/applications",
+        linkTo: "/opportunities/customers",
       });
       
       
@@ -292,7 +292,7 @@ BIG Marketplace Africa Team`;
       await addDoc(collection(db, "messages"), {
         to: currentUser.uid,
         toName: customerName,
-        from: "system",
+        from: currentUser.uid,
         fromName: "BIG Marketplace",
         subject: `✅ Interest Sent to ${supplierName}`,
         content: customerConfirmationContent,
@@ -300,7 +300,7 @@ BIG Marketplace Africa Team`;
         read: false,
         type: "inbox",
         applicationId: payload.id || `app_${Date.now()}`,
-        linkTo: "/customer/applications",
+        linkTo: "/requests/products-services",
       });
       
       console.log("✅ In-app confirmation sent to customer:", customerName);

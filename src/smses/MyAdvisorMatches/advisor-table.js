@@ -981,7 +981,7 @@ export function AdvisorTable({
           addDoc(collection(db, "messages"), {
             to: user.uid,
             toName: smeName,
-            from: "system",
+            from: user.uid,
             fromName: "BIG Marketplace",
             subject: `Connection request sent to ${advisor.name}`,
             content:

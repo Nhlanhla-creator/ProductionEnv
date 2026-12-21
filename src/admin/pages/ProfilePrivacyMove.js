@@ -2,9 +2,32 @@
 import React, { useState } from "react"
 import { FONT, INK, KIT_CSS, STATUS, TYPE, ui } from "../../design/kit"
 import { cleanCopy, moveProfile, scan } from "./moveRegisters"
+import { countMissing, createMissing } from "./internSummaries"
 
 const Tile = ({ n, label, tone }) => <div style={{ ...ui.card, padding: 18, flex: "1 1 160px" }}><div style={{ fontSize: 30, fontWeight: 600, color: tone || INK.ink }}>{n}</div><div style={{ fontSize: 13, color: INK.muted }}>{label}</div></div>
 const TAP = { minHeight: 44 }
+
+function InternSummaries() {
+  const [found, setFound] = useState(null)
+  const [busy, setBusy] = useState("")
+  const [done, setDone] = useState("")
+  const check = async () => { setBusy("Checking…"); try { setFound(await countMissing()) } catch (e) { setDone(`We couldn't check (${e?.code || "no connection"}).`) } setBusy("") }
+  const run = async () => {
+    if (!window.confirm(`Create matching summaries for ${found.missing.length} interns? They will show to companies with their first name and initial, and no contact details.`)) return
+    setBusy("Creating…"); const r = await createMissing(found.missing); setDone(`Created ${r.made}.${r.failed.length ? ` Not created: ${r.failed.join(", ")}` : ""}`); setBusy(""); check()
+  }
+  return (
+    <section style={{ display: "grid", gap: 12, marginTop: 24 }}>
+      <h2 style={{ ...TYPE.h2, margin: 0, color: INK.ink }}>Intern summaries</h2>
+      <p style={{ ...TYPE.body, margin: 0, maxWidth: 640 }}>Companies match against a short summary of each intern, never the full profile. Interns who saved their profile before 21 Dec 2026 don't have one yet. Checking changes nothing.</p>
+      <div><button type="button" disabled={!!busy} onClick={check} style={{ ...ui.button, ...TAP }}>{found ? "Check again" : "Check interns"}</button></div>
+      {busy && <div role="status">{busy}</div>}
+      {found && <div style={{ display: "flex", flexWrap: "wrap", gap: 12, maxWidth: 600 }}><Tile n={found.interns} label="Intern profiles" /><Tile n={found.missing.length} label="Without a summary" tone={found.missing.length ? STATUS.warn : STATUS.good} /></div>}
+      {found?.missing.length > 0 && <div><button type="button" disabled={!!busy} onClick={run} style={{ ...ui.primary, ...TAP }}>Create the missing summaries</button></div>}
+      {done && <div role="status">{done}</div>}
+    </section>
+  )
+}
 
 export default function ProfilePrivacyMove() {
   const [found, setFound] = useState(null)
@@ -60,6 +83,7 @@ export default function ProfilePrivacyMove() {
         </div>
       )}
       {done && <div role="status" style={{ ...ui.card, padding: 16, maxWidth: 640 }}>Moved {done.people} people in {done.companies} {done.companies === 1 ? "company" : "companies"}, and cleaned {done.cleaned} copies.{done.failed.length > 0 && <div style={{ color: STATUS.bad, marginTop: 8, overflowWrap: "anywhere" }}>Not moved, still as they were: {done.failed.join(", ")}</div>}</div>}
+      <InternSummaries />
     </div>
   )
 }

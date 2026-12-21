@@ -207,7 +207,6 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
         }
         body {
           touch-action: manipulation;
-          min-width: 100vw;
           overflow-x: hidden;
           margin: 0;
           padding: 0;

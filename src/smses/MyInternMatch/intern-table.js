@@ -37,6 +37,7 @@ import {
 } from "../../utils/application-scope"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { storage } from "../../firebaseConfig"
+import { summaryAsProfile } from "../../Interns/sharing/sharing"
 import "react-day-picker/dist/style.css"
 import { createPortal } from "react-dom"
 import emailjs from "@emailjs/browser"
@@ -46,6 +47,7 @@ import InternDetailsModal from "./InternDetailsModal"
 /* ════════════════════════════════════════════════════════════════════════════
    Events the pipeline uses to talk to this table.
    ════════════════════════════════════════════════════════════════════════ */
+
 export const INTERN_STAGE_FILTER_EVENT = "intern-pipeline-stage-filter"
 export const INTERN_ROWS_EVENT = "intern-pipeline-rows"
 export const INTERN_ROWS_REQUEST_EVENT = "intern-pipeline-rows-request"
@@ -1239,10 +1241,10 @@ const sendMessageToIntern = useCallback(
               }
 
               try {
-                const internProfileSnap = await getDoc(doc(db, "internProfiles", internId))
-                if (internProfileSnap.exists()) profileData = internProfileSnap.data()
+                const summarySnap = await getDoc(doc(db, "internSummaries", internId))
+                if (summarySnap.exists()) profileData = summaryAsProfile(summarySnap.data(), applicationData.shared)
               } catch (profileError) {
-                console.error(`Failed to fetch profile for intern ${internId}:`, profileError)
+                console.error(`Failed to fetch summary for intern ${internId}:`, profileError?.code)
               }
 
               const formData = profileData.formData || {}
@@ -1364,7 +1366,8 @@ const sendMessageToIntern = useCallback(
           }),
         )
 
-        const profilesSnapshot = await getDocs(collection(db, "internProfiles"))
+        // Companies read the interns' summaries, never their full profiles (S3, QA 21 Dec 2026).
+        const profilesSnapshot = await getDocs(query(collection(db, "internSummaries"), where("listed", "==", true)))
 
         const profileInterns = await Promise.all(
           profilesSnapshot.docs.map(async (docSnap) => {
@@ -1372,7 +1375,7 @@ const sendMessageToIntern = useCallback(
               const internId = docSnap.id
               if (appliedInternIds.has(internId) || internId === smeUserId) return null
 
-              const data = docSnap.data()
+              const data = summaryAsProfile(docSnap.data())
               if (!data) return null
 
               const matchResult = calculateMatchScoreForSponsor(smeUserData, data)
@@ -2102,8 +2105,9 @@ Please open your Calendar to select and confirm one of the proposed time slots.`
 
       let internData = {}
       try {
-        const internDoc = await getDoc(doc(db, "internProfiles", intern.internId))
-        internData = internDoc.exists() ? internDoc.data() : {}
+        // The summary only: the intern decides what else to share when they reply.
+        const internDoc = await getDoc(doc(db, "internSummaries", intern.internId))
+        internData = internDoc.exists() ? summaryAsProfile(internDoc.data()) : {}
       } catch (internError) {
         console.warn("Could not retrieve intern profile:", internError)
       }

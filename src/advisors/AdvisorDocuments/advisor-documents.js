@@ -467,7 +467,6 @@ const handleDeleteAllFiles = async (docLabel) => {
         }
         body {
           touch-action: manipulation;
-          min-width: 100vw;
           overflow-x: hidden;
         }
         

@@ -1212,7 +1212,6 @@ const CatalystDocuments = () => {
         }
         body {
           touch-action: manipulation;
-          min-width: 100vw;
           overflow-x: hidden;
         }
         @media (max-width: 1024px) {
