@@ -55,7 +55,8 @@ export function profileChecklist(formData = {}) {
   const a = formData.academicOverview || {}
   const e = formData.experienceTrackRecord || formData.experienceTrack || {}
   const s = formData.skillsInterests || {}
-  const pr = formData.professionalPresentation || {}
+  // The presentation section saves one level deeper (professionalPresentation.professionalPresentation).
+  const pr = { ...(formData.professionalPresentation || {}), ...(formData.professionalPresentation?.professionalPresentation || {}) }
   const d = formData.requiredDocuments || {}
   const pp = formData.placementPreferences || {}
   const skills = [...(s.technicalSkills || []), ...(s.softSkills || [])]

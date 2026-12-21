@@ -83,3 +83,9 @@ test("matching scales by how well the role fits the intern's studies and skills"
   expect(scaleByRelevance(61, 1)).toBe(61)
   expect(roleRelevance(env, {})).toBe(0.5)
 })
+
+test("the cover letter counts where the presentation section saves it", () => {
+  const { profileChecklist } = require("../internModel")
+  const nested = profileChecklist({ professionalPresentation: { professionalPresentation: { coverLetter: "Dear host" } } })
+  expect(nested.find((c) => c.id === "cover").done).toBe(true)
+})
