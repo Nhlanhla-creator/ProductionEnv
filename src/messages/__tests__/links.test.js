@@ -16,3 +16,9 @@ test("BIG's reminders link to the page they talk about", () => {
   expect(linkFor({ subject: "Hello" })).toBe("")
   expect(linkLabel("/my-documents")).toBe("Open My Documents")
 })
+
+test("per-record quote and connection paths go to pages that exist", () => {
+  expect(safeLink("/supplier/quotes/abc_def")).toBe("/opportunities/customers")
+  expect(safeLink("/sme/quotes/abc_def")).toBe("/requests/products-services?tab=suppliers")
+  expect(safeLink("/supplier/interactions")).toBe("/opportunities/customers")
+})

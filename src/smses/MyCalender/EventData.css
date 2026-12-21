@@ -168,3 +168,5 @@
 .event-data-container .completed-card .pipeline-dot { background: #2E7D5B; }
 .event-data-container .cancelled-card .pipeline-dot { background: #C2352B; }
 .event-data-container .rescheduled-card .pipeline-dot { background: #B86E00; }
+.event-data-container .pipeline-card { height: auto; min-height: 120px; padding: 18px; }
+.event-data-container .pipeline-value { color: #1C1C1C; font-size: 2rem; }

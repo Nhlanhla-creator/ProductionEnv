@@ -976,7 +976,7 @@ export function AdvisorTable({
             read: false,
             type: "inbox",
             applicationId,
-            linkTo: `/advisor/connections/${applicationId}`,
+            linkTo: "/advisor-dashboard",
           }),
           addDoc(collection(db, "messages"), {
             to: user.uid,
@@ -993,7 +993,7 @@ export function AdvisorTable({
             read: false,
             type: "inbox",
             applicationId,
-            linkTo: `/sme/connections/${applicationId}`,
+            linkTo: "/requests/advisors",
           }),
         ])
       } catch (messageError) {
