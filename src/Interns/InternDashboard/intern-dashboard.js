@@ -1,341 +1,157 @@
 "use client"
-import { useState, useEffect } from "react"
+/**
+ * My BIG Score for interns (intern round, 22 Dec 2026), in the premium style of the rest of the intern dashboard.
+ * - Hero: the BIG Intern Score, its band, and what it means for applying.
+ * - Four parts as tiles: score, weight, band, and the one thing that lifts it most (from the profile checklist).
+ * - The readiness report (AI, from the deployed Cloud Function).
+ * - Score details: the four existing evaluation cards. They still run the AI evaluations and report their scores
+ *   here; BigInternScore stays mounted (out of sight) because it works out and saves the overall score.
+ */
+import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
+import { doc, getDoc, onSnapshot } from "firebase/firestore"
+import { ArrowRight, Award, Briefcase, GraduationCap, Presentation, Wrench } from "lucide-react"
+import { db, auth } from "../../firebaseConfig"
+import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, STATUS, TYPE, ui } from "../../design/kit"
+import { APPLY_RULES, profileChecklist } from "../internModel"
 import { BigInternScore } from "./BigInternScore"
 import { AcademicFoundation } from "./AcademicFoundation"
 import { ProfessionalSkills } from "./ProfessionalSkills"
 import { WorkExperience } from "./WorkExperience"
 import { ProfessionalPresentation } from "./ProfessionalPresentation"
 import { InternSummaryReportCard } from "./BigInternReportSummary"
-import { GraduationCap, Users, RefreshCw } from "lucide-react"
-import { db, auth } from "../../firebaseConfig"
-import { doc, onSnapshot } from "firebase/firestore"
+
+// Same weights as BigInternScore (Academic 35%, Professional skills 40%, Work experience 5%, Presentation 20%).
+const PARTS = [
+  { id: "academic", label: "Academic foundation", weight: 35, icon: GraduationCap, colour: ACCENTS.violet, lifts: ["studies", "transcript"], what: "Your qualification, results and honours." },
+  { id: "skills", label: "Professional skills", weight: 40, icon: Wrench, colour: ACCENTS.teal, lifts: ["skills", "languages", "cover"], what: "The skills you list and how you show problem-solving." },
+  { id: "work", label: "Work experience", weight: 5, icon: Briefcase, colour: ACCENTS.petrol, lifts: ["experience"], what: "Work, projects, volunteering and leadership." },
+  { id: "presentation", label: "Professional presentation", weight: 20, icon: Presentation, colour: ACCENTS.copper, lifts: ["cover", "photo", "cv"], what: "Your cover letter, case study, CV and photo." },
+]
+export const band = (v) => (v >= 75 ? { label: "Strong", colour: STATUS.good, bg: STATUS.goodSoft } : v >= 50 ? { label: "Developing", colour: STATUS.warn, bg: STATUS.warnSoft } : { label: "Building", colour: STATUS.bad, bg: STATUS.badSoft })
+
+function Ring({ value, size = 120, stroke = 12, colour, track = "rgba(255,255,255,.16)", text = "#fff", label }) {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, Math.round(value || 0)))
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${label}: ${v}%`} style={{ flex: "none" }}>
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={colour} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${(v / 100) * c} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+      <text x="50%" y="50%" dominantBaseline="central" textAnchor="middle" style={{ fontSize: size / 4.2, fontWeight: 700, fill: text, fontFamily: "Inter, sans-serif" }}>{v}%</text>
+    </svg>
+  )
+}
+
+// The old evaluation cards keep working; this gives them the kit's look on this page only.
+const DETAIL_CSS = `
+.is-details>div{border-radius:${RADIUS.card}px!important;box-shadow:none!important;border:1px solid ${INK.line}!important;overflow:hidden}
+.is-details h2,.is-details h3,.is-details h4{font-family:Inter,sans-serif!important}
+.is-details button{font-family:Inter,sans-serif!important;border-radius:8px!important}
+.is-grid{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.is-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.is-grid{grid-template-columns:1fr}}
+`
 
 export default function InternDashboard() {
-  const [academicScore, setAcademicScore] = useState(0)
-  const [professionalSkillsScore, setProfessionalSkillsScore] = useState(0)
-  const [workExperienceScore, setWorkExperienceScore] = useState(0)
-  const [professionalPresentationScore, setProfessionalPresentationScore] = useState(0)
+  const [scores, setScores] = useState({ academic: 0, skills: 0, work: 0, presentation: 0 })
   const [bigInternScore, setBigInternScore] = useState(0)
-  const [loading, setLoading] = useState(true)
+  const [saved, setSaved] = useState({ total: 0, at: null })
   const [profileData, setProfileData] = useState(null)
-  const [triggerRefresh, setTriggerRefresh] = useState(false)
-  // AI runs in Cloud Functions; no key is ever needed in the browser. This only switches the AI cards on.
-  const apiKey = "server"
+  const [loading, setLoading] = useState(true)
+  const set = (k) => (v) => setScores((s) => (s[k] === v ? s : { ...s, [k]: v }))
+  const apiKey = "server" // AI runs in Cloud Functions; this only switches the evaluation cards on.
 
-  // Calculate BIG Intern Score whenever component scores change
   useEffect(() => {
-    console.log("Current scores:", {
-      academic: academicScore,
-      professional: professionalSkillsScore,
-      work: workExperienceScore,
-      presentation: professionalPresentationScore
-    })
-  }, [academicScore, professionalSkillsScore, workExperienceScore, professionalPresentationScore])
+    const uid = auth.currentUser?.uid
+    if (!uid) { setLoading(false); return undefined }
+    getDoc(doc(db, "internEvaluations", uid)).then((s) => {
+      if (s.exists()) setSaved({ total: Number(s.data()?.scores?.bigInternScore) || 0, at: s.data()?.scores?.lastUpdated || s.data()?.updatedAt || null })
+    }).catch(() => {})
+    return onSnapshot(doc(db, "internProfiles", uid), (d) => {
+      setProfileData(d.exists() ? { id: d.id, formData: d.data() } : null)
+      setLoading(false)
+    }, () => setLoading(false))
+  }, [])
 
-  // Fetch profile data from Firestore
-  useEffect(() => {
-    if (!auth.currentUser?.uid) return
+  const total = Math.round(bigInternScore || saved.total || 0)
+  const b = band(total)
+  const missing = profileChecklist(profileData?.formData?.formData || {}).filter((c) => !c.done)
+  const liftFor = (p) => missing.find((m) => p.lifts.includes(m.id))
+  const weakest = [...PARTS].sort((x, y) => (scores[x.id] || 0) - (scores[y.id] || 0))[0]
+  const updated = saved.at ? new Date(saved.at) : null
 
-    const unsubscribe = onSnapshot(
-      doc(db, "internProfiles", auth.currentUser.uid),
-      (docSnap) => {
-        if (docSnap.exists()) {
-          const data = docSnap.data()
-          setProfileData({ id: docSnap.id, formData: data })
-          setLoading(false)
-        } else {
-          console.log("No profile data found")
-          setLoading(false)
-        }
-      },
-      (error) => {
-        console.error("Error fetching profile:", error)
-        setLoading(false)
-      }
-    )
-
-    return () => unsubscribe()
-  }, [auth.currentUser?.uid, triggerRefresh])
-
-  const handleRefresh = () => {
-    setTriggerRefresh(prev => !prev)
-  }
-
-  if (loading) {
-    return (
-      <div style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '100vh',
-        background: 'linear-gradient(135deg, #faf7f2 0%, #f5f0e1 100%)'
-      }}>
-        <div style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '20px'
-        }}>
-          <RefreshCw size={32} className="spin" />
-          <p style={{ color: '#5D4037', fontSize: '18px' }}>Loading your dashboard...</p>
-        </div>
-
-        <style>{`
-          @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-          }
-          .spin {
-            animation: spin 1s linear infinite;
-          }
-        `}</style>
-      </div>
-    )
-  }
+  if (loading) return <main role="status" style={{ padding: 32, color: INK.muted }}>Loading your BIG Intern Score…</main>
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: `linear-gradient(135deg, #faf7f2 0%, #f5f0e1 100%)`,
-        padding: "20px",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: "1400px",
-          margin: "0 auto",
-          paddingRight: "20px",
-        }}
-      >
-        {/* Main Heading with Refresh Button */}
-        <div
-          style={{
-            textAlign: "center",
-            marginBottom: "30px",
-            padding: "25px 30px",
-            background: `linear-gradient(135deg, #7d5a50 0%, #4a352f 100%)`,
-            borderRadius: "20px",
-            color: "#faf7f2",
-            boxShadow: "0 8px 32px rgba(74, 53, 47, 0.25), inset 0 1px 0 rgba(245, 240, 225, 0.1)",
-            border: `1px solid #a67c52`,
-            position: "relative",
-            overflow: "hidden",
-          }}
-        >
-          <div style={{
-            position: "absolute",
-            top: "20px",
-            right: "20px",
-            cursor: "pointer",
-          }}>
-            <RefreshCw
-              size={24}
-              color="#f5f0e1"
-              onClick={handleRefresh}
-              style={{ transition: 'transform 0.3s ease' }}
-              className="hover:rotate-180"
-            />
-          </div>
+    <main style={{ background: INK.canvas, minHeight: "100%", padding: "24px clamp(12px, 3vw, 32px)", fontFamily: "Inter, sans-serif" }}>
+      <style>{KIT_CSS}{DETAIL_CSS}</style>
 
-          <h1
-            style={{
-              fontSize: "36px",
-              fontWeight: "800",
-              margin: "0 0 10px 0",
-              letterSpacing: "1.5px",
-              textShadow: "1px 1px 6px rgba(0,0,0,0.3)",
-              background: `linear-gradient(135deg, #f5f0e1 0%, #e6d7c3 100%)`,
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
-              position: "relative",
-              zIndex: 1,
-            }}
-          >
-            BIG INTERN SCORE
-          </h1>
-          <div
-            style={{
-              width: "100px",
-              height: "3px",
-              background: `linear-gradient(90deg, #a67c52 0%, #c8b6a6 100%)`,
-              margin: "0 auto 12px auto",
-              borderRadius: "2px",
-              position: "relative",
-              zIndex: 1,
-            }}
-          />
-          <p
-            style={{
-              fontSize: "16px",
-              margin: "0",
-              opacity: "0.9",
-              fontWeight: "400",
-              color: "#e6d7c3",
-              position: "relative",
-              zIndex: 1,
-            }}
-          >
-            Comprehensive Intern Assessment Dashboard
+      <section aria-labelledby="score-title" style={{ background: `linear-gradient(120deg, ${BRAND.birch}, ${BRAND.oldCopper})`, color: "#fff", borderRadius: RADIUS.card, padding: "24px clamp(16px, 3vw, 28px)", display: "flex", gap: 24, alignItems: "center", flexWrap: "wrap", marginBottom: 20 }}>
+        <Ring value={total} colour={b.label === "Strong" ? "#8FD3B0" : b.label === "Developing" ? "#F2C27A" : "#F2A39C"} label="BIG Intern Score" />
+        <div style={{ flex: "1 1 280px" }}>
+          <h1 id="score-title" style={{ ...TYPE.h1, margin: 0, color: "#fff" }}>My BIG Intern Score</h1>
+          <p style={{ margin: "6px 0 0", fontSize: 15, opacity: 0.92 }}>
+            <strong>{b.label}.</strong> {total >= APPLY_RULES.minScore ? `You can apply for internships (from ${APPLY_RULES.minScore}%).` : `You can apply for internships from ${APPLY_RULES.minScore}%.`}
+            {updated && !Number.isNaN(updated.getTime()) ? ` Updated ${updated.toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" })}.` : ""}
           </p>
+          <p style={{ margin: "6px 0 0", fontSize: 14, opacity: 0.85 }}>Hosts see this score on your talent card. It updates when you change your profile.</p>
         </div>
+        {weakest && (
+          <Link to={`/intern-profile?step=${(liftFor(weakest) || { step: "skills" }).step}`} style={{ ...ui.button, background: "#fff", borderColor: "#fff", color: BRAND.birch, minHeight: 44, textDecoration: "none" }}>
+            Raise {weakest.label.toLowerCase()} <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        )}
+      </section>
 
-        {/* First Row - BIG Intern Score + BIG Score Summary Analysis */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 2fr",
-            gap: "20px",
-            marginBottom: "20px",
-            alignItems: "stretch",
-          }}
-        >
-          <div style={{ height: "100%" }}>
-            <BigInternScore
-              profileData={profileData}
-              academicScore={academicScore}
-              professionalSkillsScore={professionalSkillsScore}
-              workExperienceScore={workExperienceScore}
-              professionalPresentationScore={professionalPresentationScore}
-              onScoreUpdate={setBigInternScore}
-
-            />
-          </div>
-          <div style={{ height: "100%" }}>
-       <div style={{ height: "100%" }}>
-  <InternSummaryReportCard
-    userId={auth.currentUser?.uid}
-    apiKey={apiKey}
-    styles={{
-      minHeight: "400px",
-      display: "flex",
-      flexDirection: "column"
-    }}
-  />
-</div>
-          </div>
-        </div>
-
-        {/* Second Row - Score Components */}
-           {apiKey && (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
-            gap: "20px",
-            marginBottom: "30px",
-            alignItems: "stretch",
-          }}
-        >
-          <AcademicFoundation
-            profileData={profileData?.formData}
-            onScoreUpdate={setAcademicScore}
-            apiKey={apiKey}
-          />
-          <WorkExperience
-            profileData={profileData?.formData}
-            onScoreUpdate={setWorkExperienceScore}
-            apiKey={apiKey}
-          />
-          <ProfessionalSkills
-            profileData={profileData?.formData}
-            onScoreUpdate={setProfessionalSkillsScore}
-            apiKey={apiKey}
-          />
-          <ProfessionalPresentation
-            profileData={profileData?.formData}
-            onScoreUpdate={setProfessionalPresentationScore}
-            apiKey={apiKey}
-          />
-        </div>
-           )}
-
-         {!apiKey && (
-        <section className="individual-scores-row" style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(5, 1fr)',
-          gap: '20px',
-          marginBottom: '20px'
-        }}>
-          {[...Array(4)].map((_, index) => (
-            <div key={index} style={{
-              background: 'linear-gradient(135deg, #ffffff 0%, #faf8f6 100%)',
-              borderRadius: '20px',
-              padding: '24px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              minHeight: '200px',
-              border: '1px solid #e8ddd6'
-            }}>
-              <div style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '12px',
-                color: '#8d6e63'
-              }}>
-                <div style={{
-                  width: '24px',
-                  height: '24px',
-                  border: '3px solid #d7ccc8',
-                  borderTop: '3px solid #8d6e63',
-                  borderRadius: '50%',
-                  animation: 'spin 1s linear infinite'
-                }}></div>
-                <span style={{ fontSize: '12px', fontWeight: '500' }}>Loading...</span>
+      <section aria-label="The four parts of your score" className="is-grid" style={{ marginBottom: 20 }}>
+        {PARTS.map((p) => {
+          const v = Math.round(scores[p.id] || 0), pb = band(v), lift = liftFor(p)
+          return (
+            <article key={p.id} style={{ ...ui.card, padding: 18, display: "grid", gap: 12, borderTop: `4px solid ${p.colour}` }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: RADIUS.control, background: `${p.colour}1A`, color: p.colour, display: "grid", placeItems: "center", flex: "none" }}><p.icon size={18} /></span>
+                <div style={{ minWidth: 0 }}>
+                  <h2 style={{ ...TYPE.h3, fontSize: 16, margin: 0, color: INK.ink }}>{p.label}</h2>
+                  <div style={{ fontSize: 12, color: INK.muted }}>{p.weight}% of your score</div>
+                </div>
               </div>
-            </div>
-          ))}
-        </section>
-      )}
+              <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                <Ring value={v} size={72} stroke={8} colour={pb.colour} track={INK.line} text={INK.ink} label={p.label} />
+                <div>
+                  <span style={{ display: "inline-block", padding: "2px 10px", borderRadius: 999, fontSize: 12, fontWeight: 600, background: pb.bg, color: pb.colour }}>{pb.label}</span>
+                  <p style={{ margin: "6px 0 0", fontSize: 13, color: INK.body }}>{p.what}</p>
+                </div>
+              </div>
+              {lift
+                ? <Link to={`/intern-profile?step=${lift.step}`} style={{ ...ui.quiet, fontSize: 13 }}>Lift it: {lift.label.toLowerCase()} <ArrowRight size={13} aria-hidden="true" /></Link>
+                : <span style={{ fontSize: 13, color: STATUS.good, display: "inline-flex", gap: 6, alignItems: "center" }}><Award size={14} aria-hidden="true" /> Everything for this part is on your profile</span>}
+            </article>
+          )
+        })}
+      </section>
 
+      <section aria-labelledby="report-title" style={{ marginBottom: 20 }}>
+        <h2 id="report-title" style={{ ...TYPE.h2, margin: "0 0 12px", color: INK.ink }}>Your readiness report</h2>
+        <div className="is-details">
+          <InternSummaryReportCard userId={auth.currentUser?.uid} apiKey={apiKey} styles={{ display: "flex", flexDirection: "column" }} />
+        </div>
+      </section>
+
+      <section aria-labelledby="details-title">
+        <h2 id="details-title" style={{ ...TYPE.h2, margin: "0 0 4px", color: INK.ink }}>Score details</h2>
+        <p style={{ margin: "0 0 12px", color: INK.body, fontSize: 14 }}>Open a part for its breakdown, or run its evaluation again after you update your profile.</p>
+        <div className="is-grid is-details">
+          <AcademicFoundation profileData={profileData?.formData} onScoreUpdate={set("academic")} apiKey={apiKey} />
+          <ProfessionalSkills profileData={profileData?.formData} onScoreUpdate={set("skills")} apiKey={apiKey} />
+          <WorkExperience profileData={profileData?.formData} onScoreUpdate={set("work")} apiKey={apiKey} />
+          <ProfessionalPresentation profileData={profileData?.formData} onScoreUpdate={set("presentation")} apiKey={apiKey} />
+        </div>
+      </section>
+
+      {/* Works out and saves the overall score from the four parts. Kept out of sight: the hero shows it. */}
+      <div hidden>
+        <BigInternScore profileData={profileData} academicScore={scores.academic} professionalSkillsScore={scores.skills}
+          workExperienceScore={scores.work} professionalPresentationScore={scores.presentation} onScoreUpdate={setBigInternScore} />
       </div>
-
-     
-      {/* Responsive Styles */}
-      <style>{`
-        @media (max-width: 1200px) {
-          .dashboard-container {
-            margin-left: 0;
-            padding-left: 20px;
-            padding-right: 20px;
-          }
-
-          .big-score-row {
-            grid-template-columns: 1fr !important;
-          }
-
-          .components-row {
-            grid-template-columns: repeat(2, 1fr) !important;
-          }
-        }
-
-        @media (max-width: 768px) {
-          .dashboard-container {
-            padding: 20px 15px;
-          }
-
-          .components-row {
-            grid-template-columns: 1fr !important;
-          }
-
-          .header h1 {
-            font-size: 28px !important;
-          }
-        }
-
-        @media (max-width: 480px) {
-          .header {
-            padding: 20px 15px !important;
-          }
-
-          .header h1 {
-            font-size: 24px !important;
-          }
-        }
-      `}</style>
-    </div>
+    </main>
   )
 }
