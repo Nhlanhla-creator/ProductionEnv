@@ -10,7 +10,7 @@ import { ArrowRight, CalendarDays, CheckCircle2, Circle, Eye, EyeOff, Graduation
 import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
 import { buildSummary, DEFAULT_PREFS } from "../sharing/sharing"
-import { applicationStatus, greeting, profileStrength, STAGES, stageLabel, stageOf } from "../internModel"
+import { applicationStatus, greeting, institutionName, profileStrength, shown, STAGES, stageLabel, stageOf } from "../internModel"
 import { INTERN_SAMPLE_CRITICAL, INTERN_SAMPLE_EXTERNAL, INTERN_SAMPLE_OTHER } from "../internSamples"
 import { useSharedCalendar } from "../../calendar/calendarStore"
 import { trackLabel } from "../UniversalProfileIntern/PlacementPreferences"
@@ -62,7 +62,7 @@ function TalentCard({ sum, photo, score, track, listed }) {
         </div>
       </div>
       <div style={{ padding: 20, display: "grid", gap: 14 }}>
-        <Row icon={<GraduationCap size={16} />} label="Studying at">{sum.institution || "Not added yet"}</Row>
+        <Row icon={<GraduationCap size={16} />} label="Studying at">{institutionName(sum.institution) || "Not added yet"}</Row>
         <Row icon={<MapPin size={16} />} label="Can work in">{where || "Not added yet"}{sum.locationFlexibility.length ? ` · ${sum.locationFlexibility.join(", ")}` : ""}</Row>
         <Row icon={<Clock size={16} />} label="Available">{[sum.availabilityStart && `from ${sum.availabilityStart}`, sum.availableHours && `${sum.availableHours} hours a week`].filter(Boolean).join(", ") || "Not added yet"}</Row>
         <Row icon={<Languages size={16} />} label="Languages">{sum.languagesSpoken.join(", ") || "Not added yet"}</Row>
@@ -220,8 +220,8 @@ export default function InternHome() {
                 <li key={a.id} style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", padding: "10px 0", borderTop: `1px solid ${INK.line}` }}>
                   <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: RADIUS.control, background: ACCENTS.teal, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600, flex: "none" }}>{initials(a.sponsorName)}</span>
                   <div style={{ flex: "1 1 200px", minWidth: 0 }}>
-                    <div style={{ fontSize: 15, fontWeight: 600, color: INK.ink, overflowWrap: "anywhere" }}>{a.sponsorName || "Host SME/NGO"}</div>
-                    <div style={{ fontSize: 13, color: INK.muted }}>{[a.role, a.location].filter(Boolean).join(" · ") || "Internship"}</div>
+                    <div style={{ fontSize: 15, fontWeight: 600, color: INK.ink, overflowWrap: "anywhere" }}>{shown(a.sponsorName) || "Host SME/NGO"}</div>
+                    <div style={{ fontSize: 13, color: INK.muted }}>{[shown(a.role), shown(a.location)].filter(Boolean).join(" · ") || "Internship"}</div>
                   </div>
                   <span style={chip(st === "declined" ? STATUS.badSoft : st === "placed" || st === "offer" ? STATUS.goodSoft : STATUS.infoSoft)}>{stageLabel(st)}</span>
                 </li>

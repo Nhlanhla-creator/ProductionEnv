@@ -150,7 +150,7 @@ export function summariseInsights({ apps = [], listings = [], myProvinces = [] }
   const job = (l) => l.jobOverview || {}
   const paid = listings.filter((l) => req(l).stipendOffered === "Yes" || (req(l).stipendAmount && offersStipend(req(l).stipendAmount))).length
   const provinces = countBy(listings.flatMap((l) => job(l).provinces || (job(l).province ? [job(l).province] : [])))
-  const roles = countBy(listings.flatMap((l) => (req(l).internRoles?.length ? req(l).internRoles : [job(l).internshipTitle])).map((x) => String(x || "").trim()).filter(Boolean))
+  const roles = countBy(listings.flatMap((l) => (req(l).internRoles?.length ? req(l).internRoles : [job(l).internshipTitle])).map(roleName).filter(Boolean))
   return {
     total: apps.length,
     stages,
@@ -164,3 +164,44 @@ export function summariseInsights({ apps = [], listings = [], myProvinces = [] }
   }
 }
 
+
+/**
+ * How well an intern's studies and skills fit an internship's role, from 0 to 1 (21 Dec 2026).
+ * Before this, an Environmental Science graduate scored 61% for Cybersecurity and HR alike, because only work mode,
+ * location and availability counted when the skills didn't. Matching now scales the whole score by this fit.
+ */
+const STOP = new Set(["intern", "interns", "internship", "and", "of", "the", "for", "in", "a", "to", "with", "test", "request", "assistant", "junior", "trainee", "graduate", "programme", "program", "role", "other"])
+const words = (v) => String(Array.isArray(v) ? v.join(" ") : v || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w))
+// Fields of study and the role words they lead to.
+export const FIELD_ROLES = [
+  [/computer|information technology|software|it\b/, ["software", "developer", "development", "it", "support", "cybersecurity", "cyber", "data", "web", "network", "systems", "digital"]],
+  [/accounting|finance|economics/, ["finance", "financial", "accounting", "accounts", "bookkeeping", "audit", "tax", "payroll", "analyst", "business"]],
+  [/marketing|graphic design|fine arts|drama|languages|english/, ["marketing", "social", "media", "content", "communications", "brand", "design", "writing", "digital", "sales"]],
+  [/human resources|psychology|social work|sociology/, ["hr", "human", "resources", "people", "recruitment", "talent", "training", "wellness"]],
+  [/business|entrepreneur|supply chain/, ["business", "operations", "admin", "administration", "procurement", "supply", "logistics", "sales", "customer", "service", "analyst", "project"]],
+  [/environmental|geology|biology|chemistry/, ["environmental", "environment", "sustainability", "sheq", "safety", "water", "conservation", "agri", "agriculture", "laboratory", "lab", "mining", "esg"]],
+  [/mining|civil|mechanical|electrical|industrial engineering|physics/, ["engineering", "engineer", "mining", "maintenance", "technical", "production", "plant", "mechanical", "electrical", "civil", "safety", "quality"]],
+  [/law|political/, ["legal", "law", "compliance", "contracts", "policy", "governance"]],
+  [/education/, ["training", "teaching", "education", "facilitator", "learning"]],
+  [/nursing|pharmacy|medicine|physiotherapy|occupational|dentistry/, ["health", "clinic", "medical", "wellness", "care", "pharmacy"]],
+]
+export function roleRelevance(formData = {}, request = {}) {
+  const ir = request.internshipRequest || {}
+  const job = request.jobOverview || {}
+  const roleWords = new Set(words([job.internshipTitle, ir.internRolesText, ...(Array.isArray(ir.internRoles) ? ir.internRoles.map((r) => (typeof r === "string" ? r : r?.role || r?.title || r?.name || "")) : []), job.department, ...(Array.isArray(job.preferredSkills) ? job.preferredSkills : [])]))
+  if (!roleWords.size) return 0.5 // the request names no role: neither for nor against
+  const s = formData.skillsInterests || {}
+  const a = formData.academicOverview || {}
+  const mine = new Set(words([...(s.technicalSkills || []), ...(s.passionAreas || []), ...(s.industryInterests || []), a.fieldOfStudy, a.degree]))
+  const direct = [...roleWords].filter((w) => mine.has(w)).length
+  const field = `${a.fieldOfStudy || ""} ${a.degree || ""}`.toLowerCase()
+  const viaField = FIELD_ROLES.filter(([re]) => re.test(field)).some(([, roles]) => roles.some((r) => roleWords.has(r)))
+  return Math.min(1, (direct ? 0.5 + 0.25 * Math.min(direct, 2) : 0) + (viaField ? 0.6 : 0))
+}
+/** The whole match, scaled by role fit: a role that doesn't fit can't score high on location and timing alone. */
+export const scaleByRelevance = (score, relevance) => Math.round(score * (0.35 + 0.65 * Math.max(0, Math.min(1, relevance))))
+
+/** Display helpers: no "Not Provided", "N/A" or list prefixes on screen. */
+export const shown = (v) => { const t = String(v ?? "").trim(); return !t || /^(n\/?a|not provided|not specified|unnamed.*|-)$/i.test(t) ? "" : t }
+export const institutionName = (v) => shown(v).replace(/^(University|TVET|College|Other)\s*-\s*/i, "")
+export const roleName = (r) => shown(typeof r === "string" ? r : r?.role || r?.title || r?.name || r?.label || "")

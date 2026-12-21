@@ -69,3 +69,17 @@ test("My Insights sums up applications and open internships", () => {
   expect(s.nearMe).toBe(1)
   expect(s.roles[0]).toEqual({ label: "Marketing", value: 2 })
 })
+
+test("matching scales by how well the role fits the intern's studies and skills", () => {
+  const { roleRelevance, scaleByRelevance } = require("../internModel")
+  const env = { academicOverview: { fieldOfStudy: "Environmental Science", degree: "Bachelor of Science (BSc)" }, skillsInterests: { technicalSkills: ["Environmental Impact Assessment", "Water Quality Testing"] } }
+  const cyber = { jobOverview: { internshipTitle: "Cybersecurity Intern" } }
+  const sheq = { jobOverview: { internshipTitle: "Environmental and SHEQ Intern" } }
+  const mining = { jobOverview: { internshipTitle: "Test request: Mining Engineering Intern" } }
+  expect(roleRelevance(env, cyber)).toBe(0)
+  expect(roleRelevance(env, sheq)).toBe(1)
+  expect(roleRelevance(env, mining)).toBeGreaterThan(0.5)
+  expect(scaleByRelevance(61, 0)).toBe(21)
+  expect(scaleByRelevance(61, 1)).toBe(61)
+  expect(roleRelevance(env, {})).toBe(0.5)
+})
