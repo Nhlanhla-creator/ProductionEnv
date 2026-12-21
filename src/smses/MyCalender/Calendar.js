@@ -136,7 +136,7 @@ const Calendar = ({ role = "sme" }) => {
         </section>
 
         <section style={{ margin: "16px 0" }}>
-          <SharedCalendar showInternal={mosOn} title="My calendar" audience={role === "intern" ? "intern" : "business"} />
+          <SharedCalendar showInternal={mosOn} title="My calendar" />
         </section>
 
         {role === "sme" && (

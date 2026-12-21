@@ -9,7 +9,7 @@ import { ACCENTS, BRAND, FONT, INK, KIT_CSS, RADIUS, STATUS, TYPE, ui } from "..
 import { linkSetting, PERSON, saveSetting } from "../services/settingsSync"
 import { buildConversations, canMarkRead, filesOf, isAgreement, openSlots, search, subjectFor, timeOf, when } from "./model"
 import * as api from "./service"
-import { linkFor, linkLabel, forRole, isInternView } from "./links"
+import { linkFor, linkLabel } from "./links"
 
 const TAP = { minHeight: 44 }
 const PRIMARY = { ...ui.primary, ...TAP }
@@ -155,7 +155,7 @@ function MeetCard({ invite, name, onConfirm }) {
           setBusy(true); setProblem("")
           try { await onConfirm(invite, chosen.slot) } catch (e) { setProblem(e?.message || "That time wasn't saved. Please try again."); setBusy(false) }
         }}>{busy ? "Saving…" : "Confirm this time"}</button>
-        <a href={forRole("/calendar")} style={{ ...PLAIN, borderColor: "transparent" }}>Open my calendar</a>
+        <a href="/calendar" style={{ ...PLAIN, borderColor: "transparent" }}>Open my calendar</a>
       </Row>
     </ActionCard>
   )
@@ -348,7 +348,7 @@ export default function MessagesPage() {
                 {messages !== null && !failed && view !== "deleted" && !list.length && (text
                   ? <Empty title="Nothing found" text={`No conversation, file or message matches "${text}".`} />
                   : view === "need" ? <Empty title="Nothing needs you right now" /> : view === "big" ? <Empty title="No updates from BIG yet" />
-                    : <Empty title="No conversations yet" text={isInternView() ? "They start when you apply for an internship or a host invites you." : "They start when you match with a customer, funder or advisor."}><button type="button" onClick={() => navigate(isInternView() ? "/intern-matches" : "/opportunities/customers")} style={PRIMARY}>See who matches you</button></Empty>)}
+                    : <Empty title="No conversations yet" text="They start when you match with a customer, funder or advisor."><button type="button" onClick={() => navigate("/opportunities/customers")} style={PRIMARY}>See who matches you</button></Empty>)}
               </div>
               {all.deleted.length > 0 && !readOnly && <button type="button" aria-pressed={view === "deleted"} onClick={() => { setTab(view === "deleted" ? "people" : "deleted"); setId(""); setReading(false) }} style={{ ...ui.quiet, ...TAP, padding: "0 16px", borderTop: `1px solid ${INK.line}` }}>{view === "deleted" ? "Back to conversations" : `Deleted, ${all.deleted.length}`}</button>}
             </>
@@ -390,7 +390,7 @@ export default function MessagesPage() {
 
         {open && !big && (
           <aside aria-label="About this conversation" className={`msg-side${about ? " open" : ""}`} style={{ display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>
-            {open.about && <div style={{ ...ui.card, padding: 18, display: "grid", gap: 10 }}><h3 style={{ ...TYPE.small, fontSize: 15, fontWeight: 600, margin: 0, color: INK.ink }}>What this is about</h3>{open.subject && <div style={{ fontSize: 15, color: INK.ink, overflowWrap: "anywhere" }}>{open.subject}</div>}{open.stage && <div style={{ fontSize: 13, color: INK.muted }}>Stage: {open.stage}</div>}<button type="button" onClick={() => navigate(forRole(open.about.path))} style={{ ...ui.quiet, ...TAP, textAlign: "left" }}>{open.about.action}</button></div>}
+            {open.about && <div style={{ ...ui.card, padding: 18, display: "grid", gap: 10 }}><h3 style={{ ...TYPE.small, fontSize: 15, fontWeight: 600, margin: 0, color: INK.ink }}>What this is about</h3>{open.subject && <div style={{ fontSize: 15, color: INK.ink, overflowWrap: "anywhere" }}>{open.subject}</div>}{open.stage && <div style={{ fontSize: 13, color: INK.muted }}>Stage: {open.stage}</div>}<button type="button" onClick={() => navigate(open.about.path)} style={{ ...ui.quiet, ...TAP, textAlign: "left" }}>{open.about.action}</button></div>}
             <div style={{ ...ui.card, padding: 18, display: "grid", gap: 8 }}><h3 style={{ ...TYPE.small, fontSize: 15, fontWeight: 600, margin: 0, color: INK.ink }}>Shared files</h3>{open.files.length ? open.files.slice(0, 12).map((f) => <File key={f.url} file={f} />) : <div style={{ fontSize: 13, color: INK.muted }}>Files you share here are kept together.</div>}</div>
           </aside>
         )}
