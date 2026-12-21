@@ -677,6 +677,8 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
   const [mounted, setMounted] = useState(false)
   const [loading, setLoading] = useState(false)
   const [programSponsors, setProgramSponsors] = useState([])
+  // Internships are shown to people with a saved intern profile (the live rule checks for it).
+  const [hasProfile, setHasProfile] = useState(true)
   const [showMatchBreakdown, setShowMatchBreakdown] = useState(false)
   const [showStageModal, setShowStageModal] = useState(false)
   const [nextStage, setNextStage] = useState("")
@@ -1066,6 +1068,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       const userId = user.uid
       const userDoc = await getDoc(doc(db, "internProfiles", userId))
       const userData = userDoc.exists() ? userDoc.data() : {}
+      setHasProfile(userDoc.exists())
 
       // Fetch universalProfiles, internApplicationsV2, legacy internApplications, and internMatchResults in parallel
       const [profilesSnap, v2AppsSnap, legacyAppsSnap, matchResultsSnap] = await Promise.all([
@@ -2914,8 +2917,9 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
         rowActionsWidth={250}
         empty={
           <span style={{ display: "grid", gap: 6, justifyItems: "center", textAlign: "center", padding: "24px 8px" }}>
-            <strong style={{ color: INK.ink }}>{displayData.length === 0 ? "No internships to show yet" : "No internships fit these filters"}</strong>
-            <span style={{ color: INK.muted, maxWidth: 420 }}>{displayData.length === 0 ? "Hosts and sponsors that publish an internship show here, with how well each one fits your profile. A complete profile gets more matches." : "Clear a filter to see more."}</span>
+            <strong style={{ color: INK.ink }}>{!hasProfile ? "Save your profile to see internships" : displayData.length === 0 ? "No internships to show yet" : "No internships fit these filters"}</strong>
+            <span style={{ color: INK.muted, maxWidth: 420 }}>{!hasProfile ? "Internships open once your intern profile is saved. Start with About me; it saves as you type." : displayData.length === 0 ? "Hosts and sponsors that publish an internship show here, with how well each one fits your profile. A complete profile gets more matches." : "Clear a filter to see more."}</span>
+            {!hasProfile && <a href="/intern-profile?step=about" style={{ color: ROLE.link, fontWeight: 600 }}>Start my profile</a>}
           </span>
         }
         rowActions={(intern) => {
