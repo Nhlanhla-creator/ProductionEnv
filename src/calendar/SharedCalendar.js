@@ -6,7 +6,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import UnifiedCalendar from "../mos/preview/calendar";
 import { MODULES } from "../mos/preview/data";
-import { useSharedCalendar } from "./sharedCalendar";
+import { useSharedCalendar } from "./calendarStore";
 
 export default function SharedCalendar({ mod, showInternal = false, title = "My calendar", onOpenMeeting, sampleCompany = false }) {
   const cal = useSharedCalendar();

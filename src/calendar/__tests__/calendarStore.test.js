@@ -1,4 +1,4 @@
-import { shapeEvent, governanceItems, canSee } from "../sharedCalendar";
+import { shapeEvent, governanceItems, canSee } from "../calendarStore";
 
 jest.mock("../../firebaseConfig", () => ({ db: {}, auth: {} }));
 jest.mock("../../mos/services/ecosystemEvents", () => ({ useEcosystemEvents: () => [] }));

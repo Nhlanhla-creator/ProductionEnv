@@ -10,7 +10,7 @@ import { ChevronLeft, ChevronRight, X, Download, CalendarPlus, Lock, Users, Refr
 import { T, Card, Pill, ModuleTag } from "./ui";
 import { moduleById, SEVEN_PS } from "./data";
 import { downloadIcs, googleLink, outlookLink } from "../services/ics";
-import { VISIBILITY, getFeedLink } from "../../calendar/sharedCalendar";
+import { VISIBILITY, getFeedLink } from "../../calendar/calendarStore";
 
 // Ecosystem meetings, coloured by who they are with (cool colours, so they stand apart from the brown internal tiers).
 export const EXTERNAL_COLORS = { Investor: "#2A8077", Customer: "#2F7A8C", Supplier: "#5E7D45", Catalyst: "#5E5A8C", Advisor: "#7E4F7A", SME: "#546E7A" };

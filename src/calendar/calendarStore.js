@@ -1,5 +1,5 @@
 /**
- * calendar/sharedCalendar.js
+ * calendar/calendarStore.js
  *
  * One calendar feed for My Calendar and Growth Suite Review. Everything here is saved on BIG, so an event added in one
  * place shows in the other, for everyone who may see it:
