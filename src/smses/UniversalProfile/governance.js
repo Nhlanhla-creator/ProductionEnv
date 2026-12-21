@@ -8,7 +8,7 @@ import { db, auth, storage } from "../../firebaseConfig"
 import { getProfileOwnerId } from "../../utils/profile-context"
 import { doc, getDoc, updateDoc } from "firebase/firestore"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
-import { checkIsNGO } from "./ngoTaxonomy"
+import { checkIsNGO, governingBodyFor } from "./ngoTaxonomy"
 
 // ─── HELPER DATA ──────────────────────────────────────────────────────────
 
@@ -592,6 +592,21 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
               </select>
             </div>
             <div>
+              {isNGO ? (() => {
+                // NGOs set their governing body once, in Leadership & Governance (NGO mode, 22 Dec 2026).
+                const om = allFormData?.ownershipManagement || {}
+                const body = governingBodyFor(om.governingBodyType, allFormData?.entityOverview?.legalStructure)
+                const members = (om.directors || om.governingBody || []).filter((m) => m && String(m.name || "").trim()).length
+                const text = body.value === "none" ? "None yet" : body.value ? `${body.title} · ${members} ${members === 1 ? "member" : "members"}` : "Not set yet"
+                return (
+                  <>
+                    <label className="block text-xs font-semibold text-brown-700 mb-1">Governing body</label>
+                    <div className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs" style={{ background: "#F6F5F2" }}>{text}</div>
+                    <span style={{ display: "block", fontSize: 11.5, color: "#6B6B6B", marginTop: 4 }}>Set in Leadership &amp; Governance.</span>
+                  </>
+                )
+              })() : (
+                <>
               <label className="block text-xs font-semibold text-brown-700 mb-1">Oversight Structure</label>
               <select name="oversightStructure" value={formData.oversightStructure || "none"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
                 <option value="none">None</option>
@@ -609,9 +624,11 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
                   </>
                 )}
               </select>
+                </>
+              )}
             </div>
             <div>
-              <label className="block text-xs font-semibold text-brown-700 mb-1">Independent Oversight</label>
+              <label className="block text-xs font-semibold text-brown-700 mb-1">{isNGO ? "Independent members (not staff or their family)" : "Independent Oversight"}</label>
               <select name="independentOversight" value={formData.independentOversight || (isNGO ? "" : "no")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
                 {isNGO && <option value="" disabled>Select</option>}
                 <option value="no">No</option>
@@ -619,8 +636,9 @@ const Governance = ({ data, updateData, isNGO: isNGOProp, allFormData }) => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-brown-700 mb-1">Meeting Cadence</label>
-              <select name="meetingCadence" value={formData.meetingCadence || "ad-hoc"} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+              <label className="block text-xs font-semibold text-brown-700 mb-1">{isNGO ? "How often the governing body meets" : "Meeting Cadence"}</label>
+              <select name="meetingCadence" value={formData.meetingCadence || (isNGO ? "" : "ad-hoc")} onChange={handleChange} className="w-full px-2 py-1.5 border border-brown-300 rounded-md text-xs bg-white">
+                {isNGO && <option value="" disabled>Select</option>}
                 <option value="ad-hoc">Ad Hoc</option>
                 <option value="quarterly">Quarterly</option>
                 <option value="monthly">Monthly</option>

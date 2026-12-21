@@ -16,7 +16,7 @@ import {
   getSyncConfig
 } from '../../utils/documentSyncService';
 import { getFunctions, httpsCallable } from "firebase/functions";
-import { checkIsNGO, NGO_GOVERNING_BODY_ROLES, NGO_EXECUTIVE_ROLES } from "./ngoTaxonomy";
+import { checkIsNGO, NGO_GOVERNING_BODY_ROLES, NGO_EXECUTIVE_ROLES, GOVERNING_BODY_TYPES, governingBodyFor } from "./ngoTaxonomy";
 import OwnershipRecords from "./ownership-records";
 
 const raceOptions = [
@@ -493,22 +493,11 @@ function normalizeOwnership(data) {
 export default function OwnershipManagement({ data = { shareholders: [], directors: [], executives: [] }, updateData, isNGO: isNGOProp, allFormData }) {
   const isNGO = typeof isNGOProp === "boolean" ? isNGOProp : checkIsNGO(allFormData || {}, auth.currentUser);
   const legalStructure = allFormData?.entityOverview?.legalStructure || "";
-  const governingBodyTitle = legalStructure === "Trust"
-    ? "Board of Trustees"
-    : legalStructure.toLowerCase() === "voluntary association"
-    ? "Management Committee"
-    : isNGO
-    ? "Governing Body / Board of Directors"
-    : "Directors Table";
-  const governingMemberLabel = legalStructure === "Trust"
-    ? "Trustee"
-    : legalStructure.toLowerCase() === "voluntary association"
-    ? "Committee Member"
-    : isNGO
-    ? "Board Member"
-    : "Director";
-
   const formData = normalizeOwnership(data);
+  // NGOs say what their governing body is; not every NGO has a board (NGO mode, 22 Dec 2026).
+  const bodyType = isNGO ? governingBodyFor(formData.governingBodyType, legalStructure) : null;
+  const governingBodyTitle = isNGO ? bodyType.title : "Directors Table";
+  const governingMemberLabel = isNGO ? bodyType.member : "Director";
   const [uploadingCVs, setUploadingCVs] = useState({ director: {}, executive: {} });
   const [isUploadOverlayVisible, setIsUploadOverlayVisible] = useState(false);
   const functions = getFunctions();
@@ -771,6 +760,25 @@ export default function OwnershipManagement({ data = { shareholders: [], directo
   return (
     <div>
       <h2 className="text-2xl font-bold text-brown-800 mb-6">{isNGO ? "Leadership & Governance" : "Ownership & Management"}</h2>
+
+      {isNGO && (
+        <div style={{ background: "#F6F5F2", border: "1px solid #E4E4E4", borderRadius: 8, padding: "14px 16px", marginBottom: 20, maxWidth: 560 }}>
+          <label htmlFor="governingBodyType" style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#372C27", marginBottom: 6 }}>
+            Who governs the organisation?
+          </label>
+          <select id="governingBodyType" value={formData.governingBodyType || bodyType.value || ""}
+            onChange={(e) => updateFormData({ ...formData, governingBodyType: e.target.value })}
+            className="w-full px-3 py-2 border border-brown-300 rounded-md text-sm bg-white">
+            <option value="">Select</option>
+            {GOVERNING_BODY_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+          </select>
+          <span style={{ display: "block", fontSize: 12.5, color: "#6B6B6B", marginTop: 6 }}>
+            {bodyType.value === "none"
+              ? "That's fine for a new organisation. Funders usually ask for one, so add members when you appoint them."
+              : formData.governingBodyType ? "Add its members below." : bodyType.value ? "Suggested from your legal structure. Change it if it's different." : "NGOs are governed by trustees, a board or a committee. No shareholders."}
+          </span>
+        </div>
+      )}
 
       <OwnershipRecords
         formData={formData}

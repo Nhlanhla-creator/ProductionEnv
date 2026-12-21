@@ -663,6 +663,9 @@ export default function EntityOverview({ data = {}, updateData, isNGO: isNgoProp
   const sponsorType = formData.sponsorType || ""
   const sponsorOptions = (dynamicSponsors && dynamicSponsors[sponsorType]) || sponsorDirectory[sponsorType] || []
   const typeList = isNGO ? ngoSponsorTypes : sponsorTypes
+  const programmeBeneficiaries = isNGO
+    ? [...new Set(((allFormData?.productsServices?.offerings) || []).flatMap((o) => (Array.isArray(o?.targetBeneficiaryGroups) ? o.targetBeneficiaryGroups : [])))]
+    : []
   // NGO funders outside BIG are typed in; only a BIG directory entry can be given profile access.
   const freeTextSponsor = isNGO && sponsorType !== "Catalyst"
   const selectedSponsorLabel = sponsorOptions.find((s) => s.value === formData.sponsorName)?.label || ""
@@ -830,6 +833,16 @@ export default function EntityOverview({ data = {}, updateData, isNGO: isNgoProp
               />
             </FormField>
 
+            {/* Beneficiaries are asked per programme. Once a programme lists them, this shows the
+                combined list, read-only (NGO mode, 22 Dec 2026). Before that, it can be answered here. */}
+            {programmeBeneficiaries.length > 0 ? (
+              <FormField label="Target Beneficiaries">
+                <div style={{ ...inputStyle, background: "#F6F5F2", minHeight: 38 }}>
+                  {programmeBeneficiaries.map((b) => NGO_TARGET_BENEFICIARIES.find((t) => t.value === b)?.label || b).join(", ")}
+                </div>
+                <span style={{ display: "block", fontSize: 12.5, color: "#6B6B6B", marginTop: 4 }}>Built from your programmes. Change them in Programmes &amp; Services.</span>
+              </FormField>
+            ) : (
             <FormField label="Target Beneficiaries">
               <MultiSelectDropdown
                 options={NGO_TARGET_BENEFICIARIES}
@@ -838,8 +851,9 @@ export default function EntityOverview({ data = {}, updateData, isNGO: isNgoProp
                 placeholder="Select target beneficiaries..."
               />
             </FormField>
+            )}
 
-            {Array.isArray(formData.targetBeneficiaryGroups) && formData.targetBeneficiaryGroups.includes("Other") && (
+            {programmeBeneficiaries.length === 0 && Array.isArray(formData.targetBeneficiaryGroups) && formData.targetBeneficiaryGroups.includes("Other") && (
               <FormField label="Specify Other Beneficiaries">
                 <input
                   type="text"

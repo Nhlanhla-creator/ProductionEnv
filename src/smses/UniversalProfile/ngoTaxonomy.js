@@ -203,3 +203,21 @@ export const checkIsNGO = (formData, user) => {
 
   return false
 }
+
+/* NGO governing bodies (NGO mode, 22 Dec 2026). Stored as ownershipManagement.governingBodyType;
+   until chosen, the legal structure suggests one. Members are still stored in `directors`. */
+export const GOVERNING_BODY_TYPES = [
+  { value: "trustees", label: "Board of trustees", title: "Board of Trustees", member: "Trustee" },
+  { value: "board", label: "Board of directors (NPC)", title: "Board of Directors", member: "Director" },
+  { value: "committee", label: "Management or executive committee", title: "Management Committee", member: "Committee member" },
+  { value: "steering", label: "Steering or founding committee", title: "Steering Committee", member: "Committee member" },
+  { value: "none", label: "We don't have a governing body yet", title: "Governing body", member: "Member" },
+];
+export function governingBodyFor(type, legalStructure = "") {
+  const found = GOVERNING_BODY_TYPES.find((t) => t.value === type);
+  if (found) return found;
+  const ls = String(legalStructure).toLowerCase();
+  const suggested = ls === "trust" ? "trustees" : ls === "voluntary association" ? "committee" : ls === "npc" ? "board" : null;
+  return suggested ? { ...GOVERNING_BODY_TYPES.find((t) => t.value === suggested), suggested: true }
+    : { value: "", label: "", title: "Governing body", member: "Member", suggested: true };
+}
