@@ -1,4 +1,4 @@
-import { shapeEvent, governanceItems, canSee } from "../calendarStore";
+import { shapeEvent, governanceItems, canSee, isDemoSite } from "../calendarStore";
 
 jest.mock("../../firebaseConfig", () => ({ db: {}, auth: {} }));
 jest.mock("../../mos/services/ecosystemEvents", () => ({ useEcosystemEvents: () => [] }));
@@ -29,4 +29,11 @@ test("company meetings show once per date, on the local day they were saved for"
   expect(items).toHaveLength(1);
   expect(items[0].date.getDate()).toBe(12);
   expect(items[0].meetingId).toBe("m1");
+});
+
+test("only the test site counts as a demo site", () => {
+  expect(isDemoSite("www.bigmarketplace.biz")).toBe(true);
+  expect(isDemoSite("bigmarketplace.biz")).toBe(true);
+  expect(isDemoSite("www.bigmarketplace.africa")).toBe(false);
+  expect(isDemoSite("bigmarketplace.biz.evil.com")).toBe(false);
 });

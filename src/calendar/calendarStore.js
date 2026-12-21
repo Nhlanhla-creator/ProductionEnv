@@ -17,6 +17,9 @@ import { auth, db } from "../firebaseConfig";
 import { useEcosystemEvents } from "../mos/services/ecosystemEvents";
 import { useRecords, useMine, calendarItems } from "../opportunities/engine";
 
+// The test site (bigmarketplace.biz) has no real partners, so every account there keeps the sample events.
+export const isDemoSite = (host = typeof window !== "undefined" ? window.location.hostname : "") => /(^|\.)bigmarketplace\.biz$/i.test(host);
+
 export const VISIBILITY = { public: "Everyone in the company", private: "Only the people I choose" };
 const toDate = (v) => (!v ? null : v.toDate ? v.toDate() : new Date(v));
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -83,6 +86,7 @@ export function useSharedCalendar() {
     if (!user) { setOwner({ ownerId: "", companyId: "" }); return; }
     const o = await resolveOwner(user.uid);
     setOwner(o);
+    if (isDemoSite()) { setDemo(true); return; }
     try { const s = await getDoc(doc(db, "users", o.ownerId)); setDemo(!!(s.exists() && s.data().demoAccount === true)); } catch { setDemo(false); }
   }), []);
 
