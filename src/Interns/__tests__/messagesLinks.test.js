@@ -1,4 +1,4 @@
-import { internPath } from "../messages/messages"
+import { internPath } from "../messages/internLinks"
 
 test("message links to SME pages go to the intern pages", () => {
   expect(internPath("/my-documents")).toBe("/intern-documents")
