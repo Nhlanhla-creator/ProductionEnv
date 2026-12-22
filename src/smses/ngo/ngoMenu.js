@@ -27,6 +27,11 @@ const LABELS = {
   "funding-requests": "Grants and donors",
   advisors: "Advisors and trustees",
   "funding-programs": "Funding calls",
+  // Growth Suite Commercial Performance in NGO words (22 Dec 2026).
+  "commercial-performance": "Income and Fundraising",
+  "commercial-performance-revenue-concentration": "Income Concentration",
+  "commercial-performance-demand-sustainability": "Funding Sustainability",
+  "commercial-performance-pipeline-visibility": "Fundraising Pipeline",
 }
 
 const NGO_ROLES = ["nonprofit", "npo", "npos", "ngo"]

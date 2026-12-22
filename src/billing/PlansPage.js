@@ -223,7 +223,7 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16, fontSize: 14 }}>
         {[["Is VAT included?", "Plan and module prices include 15% VAT. Improve Your BIG Score services are shown excluding VAT, with the VAT-inclusive price beside them."],
-          ["How does the free trial work?", `Each company can try one paid plan free: Verified for ${TRIAL_DAYS.verified} days, Matchmaking for ${TRIAL_DAYS.standard} days or Growth Suite for ${TRIAL_DAYS.premium} days. No card is needed. When it ends you go back to Start and keep everything you saved, unless you choose to pay.`],
+          ["How does the free trial work?", `${NGO_PRICES ? "Each organisation" : "Each company"} can try one paid plan free: ${NGO_PRICES ? "Verified NGO" : "Verified"} for ${TRIAL_DAYS.verified} days, ${NGO_PRICES ? "Funding and Partners" : "Matchmaking"} for ${TRIAL_DAYS.standard} days or ${NGO_PRICES ? "Growth Suite (NGO)" : "Growth Suite"} for ${TRIAL_DAYS.premium} days. No card is needed. When it ends you go back to Start and keep everything you saved, unless you choose to pay.`],
           ["What happens if I cancel or move down?", "Nothing renews. Everything stays on until the period you paid for ends. Your data is never deleted: anything your new plan doesn't cover becomes read-only, and you can export it."],
           ["Does my programme pay?", "If a programme or voucher pays for you, you will see it at the top of this page and have nothing to buy."]].map(([q, a]) => <div key={q} style={{ display: "grid", gap: 4, alignContent: "start" }}><strong style={{ color: INK.ink }}>{q}</strong><span>{a}</span></div>)}
       </div>
