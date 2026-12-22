@@ -152,7 +152,7 @@ function Editor({ kind, record, index, onChange, onClose, people, readOnlyName }
   )
 }
 
-export default function OwnershipRecords({ formData = {}, isNGO = false, governingBodyTitle = "Directors", update, add }) {
+export default function OwnershipRecords({ formData = {}, isNGO = false, governingBodyTitle = "Directors", governingMemberLabel = "Member", update, add }) {
   const tabs = [
     !isNGO && { id: "shareholders", label: "Shareholders" },
     { id: "directors", label: isNGO ? governingBodyTitle.replace(/ Table$/, "") : "Directors" },
@@ -206,15 +206,17 @@ export default function OwnershipRecords({ formData = {}, isNGO = false, governi
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontWeight: 600, fontSize: 15 }}>{r.name.trim()}</span>
                 <span style={{ display: "block", fontSize: 13, color: C.mute }}>{summary(r) || " "}</span>
+                {/* NGOs: what's missing sits under the name, so it never overlaps it on a phone (22 Dec 2026). */}
+                {isNGO && missing(r).length > 0 && <span style={{ display: "block", fontSize: 12.5, color: C.review, fontWeight: 600, marginTop: 2 }}>Add {missing(r).join(", ")}</span>}
               </span>
-              {missing(r).length > 0 && <span style={{ fontSize: 12.5, color: C.review, fontWeight: 600, textAlign: "right" }}>Add {missing(r).join(", ")}</span>}
+              {!isNGO && missing(r).length > 0 && <span style={{ fontSize: 12.5, color: C.review, fontWeight: 600, textAlign: "right" }}>Add {missing(r).join(", ")}</span>}
               <ChevronRight size={18} color={C.mute} aria-hidden="true" />
             </button>
           ) : null))}
           {!list.some(named) && <p style={{ fontSize: 14, color: C.mute, margin: "10px 0" }}>No one added yet.</p>}
           <button type="button" onClick={() => { const at = list.length; add[tab]?.(); setOpen(at) }}
             style={{ marginTop: 10, display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 14px", borderRadius: 10, border: `1px solid ${C.brown}`, background: "#FFFFFF", color: C.brown, fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>
-            <Plus size={16} aria-hidden="true" /> Add {tab === "shareholders" ? "a shareholder" : tab === "directors" ? (isNGO ? "a member" : "a director") : "an executive"}
+            <Plus size={16} aria-hidden="true" /> Add {tab === "shareholders" ? "a shareholder" : tab === "directors" ? (isNGO ? `a ${governingMemberLabel.toLowerCase()}` : "a director") : "an executive"}
           </button>
         </div>
       </div>
