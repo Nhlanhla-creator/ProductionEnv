@@ -192,7 +192,9 @@ export default function UnifiedDocuments({ h, readOnly = false, uploading = fals
             <select aria-label="Status" value={status} onChange={(e) => { if (!tab) setTab(active.id); setStatus(e.target.value); }} style={{ border: `1px solid ${C.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", color: C.ink, background: "#fff" }}><option value="all">All statuses</option><option value="missing">Missing</option><option value="rejected">Needs attention</option><option value="checking">Being checked</option><option value="verified">Checked</option></select>
             <input type="search" aria-label="Search documents" placeholder="Search documents" value={q} onChange={(e) => setQ(e.target.value)} style={{ border: `1px solid ${C.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", minWidth: 200 }} />
             <span style={{ fontSize: 12, color: C.muted, marginLeft: "auto" }}>{rows.length} document{rows.length === 1 ? "" : "s"}</span>
-            {!readOnly && me.plan === "Free" && <span style={{ fontSize: 12, color: C.muted, flexBasis: "100%" }}>On the {planLabel("Free")} plan you can upload. Checks, expiry tracking and alerts come with {planLabel("Verified")} and above.</span>}
+            {!readOnly && me.plan === "Free" && <span style={{ fontSize: 12, color: C.muted, flexBasis: "100%" }}>{tabsOverride
+              ? <>On the {planLabel("Free")} plan you can upload, and expiry dates and warnings show on every plan. Document checks come with {planLabel("Verified")} and above.</>
+              : <>On the {planLabel("Free")} plan you can upload. Checks, expiry tracking and alerts come with {planLabel("Verified")} and above.</>}</span>}
           </div>
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 640 }}>
