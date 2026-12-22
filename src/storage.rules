@@ -132,6 +132,25 @@ service firebase.storage {
     // FALLBACK — deny everything else
     // ────────────────────────────────────────────────────────────────
 
+    // ────────────────────────────────────────────────────────────────
+    // PRIVATE DOCUMENTS (NGO chat, 22 Dec 2026). Additive.
+    // Certified IDs of trustees and board members: only the owner and BIG admins.
+    // Not readable by matched funders, CMFs, team members or other signed-in users.
+    // ────────────────────────────────────────────────────────────────
+    function isBigAdmin() {
+      return isSignedIn() && (
+        request.auth.token.get('admin', false) == true
+        || firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.get('roleArray', []).hasAny(['Admin', 'admin'])
+        || firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.get('roles', []).hasAny(['Admin', 'admin'])
+      );
+    }
+    match /privateDocuments/{userId}/{allPaths=**} {
+      allow read, delete: if isOwner(userId) || isBigAdmin();
+      allow create: if isOwner(userId) && allPaths.matches('trusteeIds/[^/]+') && isUnder10MB()
+        && request.resource.contentType.matches('application/pdf|image/jpeg|image/png');
+      allow update: if false;
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

@@ -103,10 +103,12 @@ function Row({ label, why, cat, h, readOnly, uploading, places = DEFAULT_PLACES 
                   <form onSubmit={(e) => { e.preventDefault(); h.onRename(label, f.index, e.target.elements.n.value); setRenaming(null); }} style={{ display: "flex", gap: 4 }}>
                     <input name="n" defaultValue={f.name} aria-label="New name" style={{ border: `1px solid ${C.line}`, borderRadius: 6, padding: "3px 6px", fontSize: 12 }} /><button type="submit" style={btn}>Save</button><button type="button" onClick={() => setRenaming(null)} style={btn}>Cancel</button>
                   </form>
-                ) : <a href={f.url} target="_blank" rel="noopener noreferrer" style={{ color: C.shale, fontWeight: 600 }}>{f.name}</a>}
+                ) : f.onOpen
+                  ? <button type="button" onClick={f.onOpen} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", color: C.shale, fontWeight: 600, fontSize: 12, fontFamily: "inherit", textDecoration: "underline" }}>{f.name}</button>
+                  : <a href={f.url} target="_blank" rel="noopener noreferrer" style={{ color: C.shale, fontWeight: 600 }}>{f.name}</a>}
                 {multi && <Pill s={f.status} />}
-                {!readOnly && multi && renaming !== i && <button type="button" onClick={() => setRenaming(i)} style={{ ...btn, padding: "2px 7px" }}>Rename</button>}
-                {!readOnly && multi && <FileButton label={`${label} ${f.name}`} text="Replace" disabled={uploading} onFile={(file) => h.onReplaceMulti(label, file, f.index)} />}
+                {!readOnly && multi && !f.noRename && renaming !== i && <button type="button" onClick={() => setRenaming(i)} style={{ ...btn, padding: "2px 7px" }}>Rename</button>}
+                {!readOnly && multi && !f.noRename && <FileButton label={`${label} ${f.name}`} text="Replace" disabled={uploading} onFile={(file) => h.onReplaceMulti(label, file, f.index)} />}
                 {!readOnly && <button type="button" onClick={() => h.onDelete(label, f.index)} style={{ ...btn, padding: "2px 7px", color: C.bad, borderColor: C.line }}>Delete</button>}
               </div>
             ))}
