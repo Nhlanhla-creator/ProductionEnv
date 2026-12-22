@@ -1,6 +1,6 @@
 "use client"
 import { auth, db } from '../../firebaseConfig';
-import { doc, getDoc, updateDoc, deleteDoc } from "firebase/firestore"
+import { doc, getDoc, updateDoc, deleteDoc, setDoc } from "firebase/firestore"
 import { updatePassword, deleteUser, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth"
 import { differenceInDays } from "date-fns"; 
 import { Eye, EyeOff } from "lucide-react"
@@ -76,7 +76,9 @@ const AdvisorSettings = () => {
   
         try {
           const docRef = doc(db, "users", user.uid);
-          const docSnap = await getDoc(docRef);
+          const [docSnap, profileSnap] = await Promise.all([getDoc(docRef), getDoc(doc(db, "advisorProfiles", user.uid)).catch(() => null)]);
+          // The name an advisor sees here is the one on their profile, then their account (bug A1, 22 Dec).
+          const contact = (profileSnap && profileSnap.exists() && profileSnap.data().formData && profileSnap.data().formData.contactDetails) || {};
   
           if (docSnap.exists()) {
             const data = docSnap.data();
@@ -84,6 +86,8 @@ const AdvisorSettings = () => {
             // ✅ Set form data
             setFormData(prev => ({
               ...prev,
+              firstName: contact.name || data.firstName || "",
+              lastName: contact.surname || data.lastName || "",
               email: data.email || "",
               phone: data.phone || "",
               notifications: data.notifications ?? true,
@@ -290,12 +294,22 @@ const AdvisorSettings = () => {
       try {
         const user = auth.currentUser
         if (user) {
+          const first = String(formData.firstName || "").trim()
+          const last = String(formData.lastName || "").trim()
           await updateDoc(doc(db, "users", user.uid), {
-            firstName: formData.firstName,
-            lastName: formData.lastName,
+            firstName: first,
+            lastName: last,
             email: formData.email,
           })
-          setMessage("Settings saved successfully!")
+          // Keep the profile in step, so the header, menu and SMEs see the same name (bug A1, 22 Dec).
+          if (first || last) {
+            const profileRef = doc(db, "advisorProfiles", user.uid)
+            const profileSnap = await getDoc(profileRef)
+            if (profileSnap.exists()) {
+              await setDoc(profileRef, { formData: { contactDetails: { ...(first && { name: first }), ...(last && { surname: last }) } } }, { merge: true })
+            }
+          }
+          setMessage("Saved. Your name now shows on your profile.")
         }
       } catch (error) {
         console.error("Save error:", error)
@@ -581,6 +595,9 @@ const AdvisorSettings = () => {
                     />
                   </div>
   
+                  {message && (
+                    <p role="status" style={{ marginTop: "1.5rem", marginBottom: 0, fontSize: "0.9rem", color: message.startsWith("Error") ? "#C2352B" : "#2E7D5B" }}>{message}</p>
+                  )}
                   <div style={{ display: "flex", gap: "1rem", marginTop: "2.5rem" }}>
                     <button
                       type="button"

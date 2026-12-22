@@ -186,3 +186,117 @@ export function meetingSlots(times = [], timeZone = "Africa/Johannesburg", minut
       }
     })
 }
+
+/* ------------------------------------------------------------------------------------------------
+ * Verification score (agreed 21 Dec; prototype approved). 0 to 100, Verified badge at 80.
+ * Profile 25, documents checked by BIG 30, questionnaire 25, references and track record 20.
+ * Worked out on the page from what is on file; never stored by the advisor (the rules block
+ * advisors from writing `verificationScore`). Documents count only once BIG has checked them,
+ * in `bigChecks.{docId}.status === "checked"`, which BIG writes, not the advisor.
+ * ---------------------------------------------------------------------------------------------- */
+export const VERIFIED_AT = 80
+
+export const QUESTIONNAIRE = [
+  {
+    id: "practice", label: "Your practice",
+    fields: [
+      { id: "practiceType", label: "How do you work?", type: "select", required: true, options: ["On my own", "In a firm", "Through a programme or institution"] },
+      { id: "firmName", label: "Firm or programme name", type: "text", hint: "Leave blank if you work on your own." },
+      { id: "smeYears", label: "Years advising SMEs or NGOs", type: "select", required: true, options: ["Less than 2", "2 to 5", "6 to 10", "More than 10"] },
+      { id: "clientsPerYear", label: "SMEs or NGOs you work with in a year", type: "select", required: true, options: ["1 to 3", "4 to 10", "More than 10"] },
+    ],
+  },
+  {
+    id: "expertise", label: "Your expertise",
+    fields: [
+      { id: "bestAt", label: "What are you best at helping with?", type: "textarea", required: true, hint: "One or two sentences, in plain words." },
+      { id: "methods", label: "How do you usually work with a client?", type: "textarea", required: true, hint: "For example: monthly sessions, a diagnostic, then a plan." },
+      { id: "outOfScope", label: "What do you not take on?", type: "text" },
+    ],
+  },
+  {
+    id: "ethics", label: "Ethics and conflicts",
+    fields: [
+      { id: "conflicts", label: "Do you have any interests that could conflict with advising a client?", type: "select", required: true, options: ["No", "Yes"] },
+      { id: "conflictDetail", label: "If yes, tell us briefly", type: "textarea", requiredIf: { conflicts: "Yes" } },
+      { id: "professionalBody", label: "Professional bodies you belong to", type: "text", hint: "For example: IoDSA, SAICA. Leave blank if none." },
+      { id: "codeOfConduct", label: "I will keep client information confidential and declare any conflict before I start work.", type: "checkbox", required: true },
+    ],
+  },
+  {
+    id: "caseStudy", label: "A piece of work you're proud of",
+    fields: [
+      { id: "clientType", label: "Type of client", type: "text", required: true, hint: "No client names. For example: a 12-person food manufacturer." },
+      { id: "problem", label: "What they needed", type: "textarea", required: true },
+      { id: "outcome", label: "What changed because of your work", type: "textarea", required: true },
+    ],
+  },
+  {
+    id: "fees", label: "Fees",
+    fields: [
+      { id: "feeModel", label: "How do you usually charge?", type: "select", required: true, options: ["Hourly", "Monthly retainer", "Fixed fee per project", "Equity", "Pro bono", "Paid by a programme"] },
+      { id: "feeRange", label: "Typical fee or range", type: "text", hint: "For example: R850 an hour. Leave blank for pro bono." },
+      { id: "proBonoOpen", label: "Would you take on some pro bono or sponsored clients?", type: "select", required: true, options: ["Yes", "No", "Sometimes"] },
+    ],
+  },
+]
+
+const filled = (v) => (typeof v === "boolean" ? v : Array.isArray(v) ? v.length > 0 : !!(v && String(v).trim()))
+
+/** Which questionnaire sections are complete, and the points they earn (5 each). */
+export function questionnaireStatus(answers = {}) {
+  const sections = QUESTIONNAIRE.map((s) => {
+    const a = answers[s.id] || {}
+    const needed = s.fields.filter((f) => f.required || (f.requiredIf && Object.entries(f.requiredIf).every(([k, v]) => a[k] === v)))
+    const done = needed.every((f) => filled(a[f.id]))
+    return { id: s.id, label: s.label, done }
+  })
+  const doneCount = sections.filter((s) => s.done).length
+  return { sections, doneCount, points: doneCount * 5 }
+}
+
+export const CHECKED_DOCS = [
+  { id: "idPassport", label: "ID or passport", points: 15 },
+  { id: "cvResume", label: "CV", points: 10 },
+  { id: "certifications", label: "Certificate or qualification", points: 5 },
+]
+
+
+/**
+ * The verification score with its breakdown. `profile` is the advisorProfiles doc;
+ * `requests` the advisor's AdvisorApplications rows (track record counts engagements on BIG).
+ */
+export function verificationScore(profile = {}, requests = []) {
+  const done = profile.completedSections || {}
+  const docs = (profile.formData && profile.formData.requiredDocuments) || {}
+  const checks = profile.bigChecks || {}
+  const refs = Array.isArray(profile.references) ? profile.references : []
+
+  const profileItems = PROFILE_SECTIONS.filter((s) => s.id !== "requiredDocuments").map((s) => ({ id: s.id, label: s.label, ok: done[s.id] === true, points: 5 }))
+  const docItems = CHECKED_DOCS.map((d) => {
+    const onFile = hasFile(docs[d.id])
+    const checked = onFile && checks[d.id] && checks[d.id].status === "checked"
+    return { ...d, onFile, checked, state: checked ? "checked" : onFile ? "waiting" : "missing" }
+  })
+  const q = questionnaireStatus(profile.questionnaire || {})
+  const goodRefs = refs.filter((r) => r && filled(r.name) && filled(r.relationship) && (filled(r.email) || filled(r.phone)))
+  const engagedCount = requests.filter((r) => {
+    // Work that reached Engaged, now or earlier (statusHistory keeps the steps after a request closes).
+    const hist = Array.isArray(r.statusHistory) ? r.statusHistory : []
+    return stageOf(r.status) === "engaged" || /completed/i.test(String(r.status || "")) || hist.some((h) => h && stageOf(h.status) === "engaged")
+  }).length
+
+  const parts = [
+    { id: "profile", label: "Profile", max: 25, points: profileItems.filter((i) => i.ok).length * 5, items: profileItems },
+    { id: "documents", label: "Documents checked by BIG", max: 30, points: docItems.filter((d) => d.checked).reduce((n, d) => n + d.points, 0), items: docItems },
+    { id: "questionnaire", label: "Advisor questionnaire", max: 25, points: q.points, items: q.sections },
+    {
+      id: "references", label: "References and track record", max: 20,
+      points: Math.min(2, goodRefs.length) * 5 + Math.min(2, engagedCount) * 5,
+      refs: goodRefs.length, engagements: engagedCount,
+    },
+  ]
+  const score = parts.reduce((n, p) => n + Math.min(p.max, p.points), 0)
+  return { score, verified: score >= VERIFIED_AT, toVerified: Math.max(0, VERIFIED_AT - score), parts }
+}
+

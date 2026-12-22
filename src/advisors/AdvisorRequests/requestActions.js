@@ -5,7 +5,7 @@
  * and, when the advisor proposes times, the meeting request in smeCalendarEvents.
  * Unlike the old modal it sends no email from the browser; emails belong on the server (backend round).
  */
-import { addDoc, collection, doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore"
+import { addDoc, arrayUnion, collection, doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore"
 import { db } from "../../firebaseConfig"
 import { advisorName as nameOf, meetingSlots } from "../advisorModel"
 
@@ -64,6 +64,8 @@ export async function moveRequest({ user, row, step, message, times = [], locati
     lastActivity: new Date().toISOString(),
     ...(message && { lastMessage: String(message).slice(0, 2000) }),
     ...(!row.firstRespondedAt && { firstRespondedAt: serverTimestamp() }),
+    // A record of each step, so finished work still counts as track record after it is closed.
+    statusHistory: arrayUnion({ status: step.to, step: step.id || null, by: "advisor", at: new Date().toISOString() }),
   }
 
   if (slots.length) {
