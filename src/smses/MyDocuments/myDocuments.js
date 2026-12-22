@@ -24,6 +24,7 @@ import { useSmeObjectiveView } from "../../hooks/useSmeObjectiveView";
 import { useSmeAccess } from "../SMEAccess";
 import UnifiedDocuments, { PASSPORT, POLICIES } from "./unifiedDocuments";
 import { useNgoAccount } from "../ngo/useNgoAccount";
+import { usePrivateDocuments } from "../ngo/privateDocuments";
 import { NGO_NEW_DOCUMENT_IDS, NGO_PRIVATE_DOCUMENTS, ngoDocumentTabs, ngoDocumentLabels, ngoExpiryDate, uploadedAtOf } from "../ngo/ngoDocuments";
 import {
   getObjectiveDocumentCategories,
@@ -230,6 +231,9 @@ const MyDocuments = () => {
   const ngo = useNgoAccount();
   const ngoView = !isInvestorView && !ngo.loading && ngo.isNgo;
   const ngoTabs = useMemo(() => (ngoView ? ngoDocumentTabs({ goals: ngo.goals, passport: PASSPORT, policies: POLICIES }) : null), [ngoView, ngo.goals]);
+  // Certified trustee IDs: stored privately (owner and BIG admins only), never as a link in the profile.
+  const trusteeIds = usePrivateDocuments(getAuth().currentUser?.uid, "Certified IDs of Trustees / Board Members", ngoView);
+  const isPrivateDoc = (docLabel) => ngoView && NGO_PRIVATE_DOCUMENTS.includes(docLabel);
   const expiryLabels = ngoTabs ? [...new Set([...DOCUMENTS, ...ngoDocumentLabels(ngoTabs)])] : DOCUMENTS;
   // The expiry date shown and warned about: the one the check read from the document, or for NGOs the document's normal life.
   const expiryRawOf = (docLabel) => {
@@ -237,7 +241,8 @@ const MyDocuments = () => {
     const verification = profileData.verification?.[docId];
     const raw = verification?.expiryDate || verification?.validUntil || profileData.documents?.[`${docId}_expiry`];
     if (raw || !ngoView) return { raw, due: false };
-    const fallback = ngoExpiryDate(docLabel, uploadedAtOf(profileData.documents, docId), profileData.entityOverview?.financialYearEnd);
+    const uploadedAt = isPrivateDoc(docLabel) ? trusteeIds.newest : uploadedAtOf(profileData.documents, docId);
+    const fallback = ngoExpiryDate(docLabel, uploadedAt, profileData.entityOverview?.financialYearEnd);
     return { raw: fallback ? fallback.toISOString().slice(0, 10) : null, due: docLabel === "Annual NPO Report to DSD" };
   };
  const [viewingSMEId, setViewingSMEId] = useState(null);
@@ -308,7 +313,7 @@ const [highlightedDoc, setHighlightedDoc] = useState(null);
         if (!isNaN(expiryTime)) {
           const daysLeft = Math.ceil((expiryTime - Date.now()) / (1000 * 60 * 60 * 24));
           if (daysLeft <= 0) {
-            expiring.push({ docLabel, docId, expiryType: "expired", expiryDate: explicitExpiry, daysLeft });
+            expiring.push({ docLabel, docId, expiryType: "expired", expiryDate: explicitExpiry, daysLeft, due: expiryRawOf(docLabel).due });
           } else if (daysLeft <= 7) {
             expiring.push({ docLabel, docId, expiryType: "7_days", expiryDate: explicitExpiry, daysLeft });
           } else if (daysLeft <= 30) {
@@ -973,20 +978,26 @@ console.info("Download URL retrieved successfully");
     const daysLeft = Math.ceil((t - Date.now()) / 86400000);
     return { date: new Date(t).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }), daysLeft, expired: daysLeft <= 0, due };
   };
+  const uploadPrivate = async (file) => {
+    setIsUploading(true);
+    try { await trusteeIds.upload(file); } catch (e) { console.error("Private upload failed:", e); } finally { setIsUploading(false); }
+  };
   const docHandlers = {
-    privateNoteOf: (docLabel) => (ngoView && NGO_PRIVATE_DOCUMENTS.includes(docLabel) ? "Private upload opens soon. Only you and BIG will see it." : ""),
-    statusOf: layerStatus,
-    isMulti: (docLabel) => MULTI_UPLOAD_DOCUMENTS.includes(docLabel),
-    filesOf: (docLabel) => getMultipleDocumentData(docLabel, profileData).map((d, index) => ({
+    // Private documents: listed from private storage, checked by BIG by hand, so they stay "Being checked" once uploaded.
+    statusOf: (docLabel) => (isPrivateDoc(docLabel) ? (trusteeIds.files.length ? "checking" : "missing") : layerStatus(docLabel)),
+    isMulti: (docLabel) => isPrivateDoc(docLabel) || MULTI_UPLOAD_DOCUMENTS.includes(docLabel),
+    filesOf: (docLabel) => isPrivateDoc(docLabel) ? trusteeIds.files.map((f, index) => ({
+      url: "private", index, name: f.name, status: "checking", noRename: true, onOpen: () => trusteeIds.open(f.path),
+    })) : getMultipleDocumentData(docLabel, profileData).map((d, index) => ({
       url: d.url, index, name: d.customName || (MULTI_UPLOAD_DOCUMENTS.includes(docLabel) ? `${docLabel} ${index + 1}` : docLabel),
       status: !d.url ? "missing" : d.status === "verified" || d.status === "verified:not_audited" ? "verified" : ["wrong_type", "name_mismatch", "incomplete", "rejected", "expired"].includes(d.status) ? "rejected" : "checking",
     })),
     expiryOf,
-    messageOf: (docLabel) => validationResults[docLabel]?.message || profileData.verification?.[getMyDocumentId(docLabel)]?.message || "",
+    messageOf: (docLabel) => isPrivateDoc(docLabel) ? (trusteeIds.error || "Private: only you and BIG admins can open these files.") : validationResults[docLabel]?.message || profileData.verification?.[getMyDocumentId(docLabel)]?.message || "",
     onUpload: handleFileUpload,
-    onAddMulti: (docLabel, file) => handleIndividualDocumentUpload(docLabel, file, getMultipleDocumentData(docLabel, profileData).filter((d) => d.url).length),
+    onAddMulti: (docLabel, file) => isPrivateDoc(docLabel) ? uploadPrivate(file) : handleIndividualDocumentUpload(docLabel, file, getMultipleDocumentData(docLabel, profileData).filter((d) => d.url).length),
     onReplaceMulti: (docLabel, file, index) => handleIndividualDocumentUpload(docLabel, file, index),
-    onDelete: (docLabel, index) => (MULTI_UPLOAD_DOCUMENTS.includes(docLabel) ? handleDeleteIndividualDocument(docLabel, index) : handleDeleteDocument(docLabel)),
+    onDelete: (docLabel, index) => isPrivateDoc(docLabel) ? trusteeIds.remove(trusteeIds.files[index].path).catch(() => {}) : (MULTI_UPLOAD_DOCUMENTS.includes(docLabel) ? handleDeleteIndividualDocument(docLabel, index) : handleDeleteDocument(docLabel)),
     onRename: (docLabel, index, name) => handleUpdateDocName(docLabel, index, name),
   };
   
@@ -1258,7 +1269,7 @@ console.info("Download URL retrieved successfully");
                    </span>
                    <span style={{ fontSize: "0.8rem", color: item.expiryType === "expired" ? "#b91c1c" : "#b45309", fontWeight: "600" }}>
                      {item.expiryType === "expired"
-                       ? "🚨 Expired – Immediate upload required"
+                       ? (item.due ? "🚨 Overdue – upload this year's report" : "🚨 Expired – Immediate upload required")
                        : `⏳ Expires in ${item.daysLeft} day${item.daysLeft === 1 ? "" : "s"} (${item.expiryDate})`}
                    </span>
                  </div>
