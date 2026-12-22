@@ -12,6 +12,8 @@ import { GovernanceLeadershipScoreCard } from "./governance-leadership-score-car
 import { OperationalStrengthScoreCard } from "./Operationalstrength"
 import { CustomerReviewsCard } from "./customer-reviews-card"
 import BigScoreView from "./BigScoreView"
+import { useSettledScores } from "./useSettledScores"
+import { rememberLatestScore } from "../../utils/latestScore"
 import { buildComplianceAssessment } from "./compliance-score"
 import { calculateOriginalBIG, universalGate } from "./big-score-methodology"
 import { doc, getDoc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore"
@@ -1192,11 +1194,21 @@ const [userRole, setUserRole] = useState(null);
     try { return buildComplianceAssessment(profileData.formData) } catch (e) { console.error("Compliance assessment failed:", e); return null }
   }, [profileData])
   const gate = useMemo(() => (assessment ? universalGate(assessment.documents || []) : null), [assessment])
+  // Nothing is added up, shown or saved until every pillar has finished loading (final QA, 22 Dec 2026).
+  const rawScores = { compliance: complianceScore, legitimacy: legitimacyScore, leadership: leadershipScore, operational: operationalScore, fundability: fundabilityScore }
+  const { scores: settledScores, timedOut: scoresTimedOut } = useSettledScores(rawScores, targetUserId)
   const method = useMemo(() => {
-    const scores = { compliance: complianceScore, legitimacy: legitimacyScore, governanceLeadership: leadershipScore, operational: operationalScore, capitalAppeal: fundabilityScore }
+    const s = settledScores || {}
+    const scores = { compliance: s.compliance, legitimacy: s.legitimacy, governanceLeadership: s.leadership, operational: s.operational, capitalAppeal: s.fundability }
     if (!profileData?.formData || Object.values(scores).some((v) => !Number.isFinite(v))) return null
     return calculateOriginalBIG({ profileData: profileData.formData, scores, complianceItems: assessment?.documents || [] })
-  }, [profileData, assessment, complianceScore, legitimacyScore, leadershipScore, operationalScore, fundabilityScore])
+  }, [profileData, assessment, settledScores])
+  // The member's other pages (Funding) show the same score as this one.
+  const settledStage = method?.stageInfo?.stage
+  useEffect(() => {
+    if (isInvestorView || isBigScoreOnlyView || !settledScores || !settledStage) return
+    rememberLatestScore(targetUserId, { scores: settledScores, stage: settledStage, gateCap: gate?.cap })
+  }, [targetUserId, settledScores, settledStage, gate, isInvestorView, isBigScoreOnlyView])
 
   useEffect(() => {
     if (!targetUserId) return undefined
@@ -1488,8 +1500,8 @@ useEffect(() => {
             <>
               <BigScoreView
                 companyName={profileData?.formData?.entityOverview?.tradingName || profileData?.formData?.entityOverview?.registeredName || ""}
-                bigScore={Number.isFinite(bigScoreValue) ? bigScoreValue : savedBig}
-                scores={{ compliance: complianceScore, legitimacy: legitimacyScore, leadership: leadershipScore, operational: operationalScore, fundability: fundabilityScore }}
+                bigScore={settledScores && Number.isFinite(bigScoreValue) ? bigScoreValue : scoresTimedOut ? savedBig : null}
+                scores={settledScores || (scoresTimedOut ? rawScores : {})}
                 method={method}
                 assessment={assessment}
                 history={scoreHistory}
@@ -1508,11 +1520,11 @@ useEffect(() => {
                   <BigScoreCard openSignal={signalFor("big")} holdPrompts={showDashboardPopup}
                     styles={styles}
                     profileData={profileData}
-                    complianceScore={complianceScore}
-                    legitimacyScore={legitimacyScore}
-                    leadershipScore={leadershipScore}
-                    operationalScore={operationalScore}
-                    fundabilityScore={fundabilityScore}
+                    complianceScore={settledScores?.compliance ?? null}
+                    legitimacyScore={settledScores?.legitimacy ?? null}
+                    leadershipScore={settledScores?.leadership ?? null}
+                    operationalScore={settledScores?.operational ?? null}
+                    fundabilityScore={settledScores?.fundability ?? null}
                     onScoreUpdate={setBigScoreValue}
                     setActiveTab={setActiveTab}
                     gateCap={gate?.cap}

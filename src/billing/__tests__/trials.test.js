@@ -6,10 +6,10 @@ jest.mock("../../firebaseConfig", () => ({ db: {}, auth: {} }));
 const day = 86400000;
 const plan = (key) => PLANS.find((p) => p.key === key);
 
-test("trial lengths are 14, 30 and 60 days by plan, and Start has none", () => {
-  expect(TRIAL_DAYS).toEqual({ verified: 14, standard: 30, premium: 60 });
+test("trial lengths are 14 or 30 days by plan, and Start has none", () => {
+  expect(TRIAL_DAYS).toEqual({ verified: 14, standard: 30, premium: 30 });
   expect(trialDaysFor(plan("free"))).toBe(0);
-  expect(trialDaysFor(plan("premium"))).toBe(60);
+  expect(trialDaysFor(plan("premium"))).toBe(30);
 });
 
 test("a company on Start gets a no-card trial of the plan's length, once", () => {

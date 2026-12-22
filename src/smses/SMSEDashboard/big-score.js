@@ -88,9 +88,8 @@ export function BigScoreCard({
 
   // FIX 1: Track state more carefully with refs
   const savedBigScoreRef = useRef(null)
-  const pendingSaveTimeoutRef = useRef(null)
   const isSavingRef = useRef(false)
-  const initialLoadCompleteRef = useRef(false)
+  const [savedLoaded, setSavedLoaded] = useState(false)
   const lastCalculatedScoreRef = useRef(null) // Track the last calculated score
 
   useEffect(() => {
@@ -126,7 +125,7 @@ export function BigScoreCard({
       } catch (err) {
         console.error("Error loading saved BIG Score:", err)
       } finally {
-        initialLoadCompleteRef.current = true
+        setSavedLoaded(true)
       }
     }
 
@@ -137,7 +136,7 @@ export function BigScoreCard({
   // Calculate score and update UI immediately
   useEffect(() => {
     // Skip if we don't have all required data or initial load not complete
-    if (!profileData?.id || !profileData?.formData || !initialLoadCompleteRef.current) return
+    if (!profileData?.id || !profileData?.formData || !savedLoaded) return
 
     // Check if all scores are valid numbers
     if (typeof complianceScore !== 'number') return
@@ -172,59 +171,15 @@ export function BigScoreCard({
         onScoreUpdate(newBigScore)
       }
 
-      // Handle saving to database with delay logic
-      handleSaveWithDelay(newBigScore)
+      saveIfChanged(newBigScore)
     }
 
- }, [complianceScore, legitimacyScore, fundabilityScore, leadershipScore, operationalScore, profileData?.id, profileData?.formData, onScoreUpdate, gateCap])
+ }, [complianceScore, legitimacyScore, fundabilityScore, leadershipScore, operationalScore, profileData?.id, profileData?.formData, onScoreUpdate, gateCap, savedLoaded])
 
-  // FIX 5: Improved save delay logic
-  const handleSaveWithDelay = (newScore) => {
-    // Clear any pending save timeout
-    if (pendingSaveTimeoutRef.current) {
-      clearTimeout(pendingSaveTimeoutRef.current)
-      pendingSaveTimeoutRef.current = null
-    }
-
-    const savedScore = savedBigScoreRef.current
-
-    // Case 1: First save (no saved score yet)
-    if (savedScore === null) {
-      // console.log(`[SAVE DECISION] First save detected - saving ${newScore} immediately`)
-      executeSave(newScore)
-      return
-    }
-
-    // Case 2: Score improved
-    if (newScore > savedScore) {
-      // console.log(`[SAVE DECISION] Score improved: ${savedScore} → ${newScore} - saving immediately`)
-      executeSave(newScore)
-      return
-    }
-
-    // Case 3: Score decreased - delay save
-    if (newScore < savedScore) {
-      // console.log(`[SAVE DECISION] Score decreased: ${savedScore} → ${newScore} - delaying 5s`)
-
-      // Set timeout to save after 5 seconds
-      pendingSaveTimeoutRef.current = setTimeout(() => {
-        // Check if user is still on this score after 5 seconds
-        if (lastCalculatedScoreRef.current === newScore && newScore < savedBigScoreRef.current) {
-          // console.log(`[SAVE EXECUTION] Delayed save executed for score: ${newScore}`)
-          executeSave(newScore)
-        } else if (lastCalculatedScoreRef.current > newScore) {
-          // console.log(`[SAVE EXECUTION] Delayed save cancelled - score improved to ${lastCalculatedScoreRef.current}`)
-        }
-        pendingSaveTimeoutRef.current = null
-      }, 5000)
-      return
-    }
-
-    // Case 4: Score unchanged
-    if (newScore === savedScore) {
-      // console.log(`[SAVE DECISION] Score unchanged at ${newScore} - skipping save`)
-      return
-    }
+  // The page now waits for every pillar before it passes scores here, so a drop is a real drop: save it at once.
+  // (The old five-second wait lost it whenever the person moved to another page.)
+  const saveIfChanged = (newScore) => {
+    if (newScore !== savedBigScoreRef.current) executeSave(newScore)
   }
 
   const executeSave = async (bigScoreValue) => {
@@ -312,15 +267,6 @@ export function BigScoreCard({
       isSavingRef.current = false
     }
   }
-
-  // Cleanup timeout on unmount
-  useEffect(() => {
-    return () => {
-      if (pendingSaveTimeoutRef.current) {
-        clearTimeout(pendingSaveTimeoutRef.current)
-      }
-    }
-  }, [])
 
   const dismissLowScore = () => {
     setShowCatalystPopup(false)

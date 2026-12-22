@@ -791,8 +791,8 @@ export function SupplierTable({
         if (scoped.exists()) appSnap = scoped
       }
       if (!appSnap) {
-        const fallback = await getDoc(doc(db, "productApplications", effectiveUserId))
-        if (fallback.exists()) appSnap = fallback
+        const fallback = await getDoc(doc(db, "productApplications", effectiveUserId)).catch(() => null)
+        if (fallback?.exists()) appSnap = fallback
       }
       if (!appSnap) {
         const scope = await resolveApplicationScope(auth.currentUser)
@@ -815,17 +815,20 @@ export function SupplierTable({
       const applicationData = { id: appSnap.id, ...appSnap.data() }
       setApplication(applicationData)
 
+      /* Only the supplier profiles are needed to match. Ratings and saved AI scores are extras: if one can't be
+         read the list still shows, without them (final QA, 22 Dec 2026: one refused read emptied the page). */
+      const extra = (label, promise) => promise.catch((err) => { console.warn(`Supplier matches: ${label} could not be read`, err?.code || err); return null })
       const [profilesSnap, reviewsSnap, aiSnap] = await Promise.all([
         getDocs(collection(db, "universalProfiles")),
-        getDocs(collection(db, "supplierReviews")),
-        getDoc(doc(db, "aiSecondaryMatches", applicationData.id)),
+        extra("ratings", getDocs(collection(db, "supplierReviews"))),
+        extra("saved AI scores", getDoc(doc(db, "aiSecondaryMatches", applicationData.id))),
       ])
 
       /* Ratings are keyed by supplierId. The reviews modal used to write only
          supplierName, so nothing it saved ever reached this aggregate — it now
          writes both and this reads the id. */
       const buckets = {}
-      reviewsSnap.forEach((d) => {
+      reviewsSnap?.forEach((d) => {
         const review = d.data()
         const key = review.supplierId
         if (!key) return
@@ -841,7 +844,7 @@ export function SupplierTable({
       })
       setRatings(ratingsData)
 
-      const cachedAi = aiSnap.exists() ? aiSnap.data().suppliers || {} : readAiResults("supplier", applicationData.id) || {}
+      const cachedAi = aiSnap?.exists() ? aiSnap.data().suppliers || {} : readAiResults("supplier", applicationData.id) || {}
 
       /* Who is listed (Products and services review, 14 Dec 2026): never the buyer's own profile, never a
          profile with no name or nothing on offer, never a supplier who misses a must-have, and each
@@ -855,8 +858,7 @@ export function SupplierTable({
         if (!(entity.tradingName || entity.registeredName)) return false
         return hasSupplierCategoryData(data.productsServices || {})
       })
-      const scored = usable
-        .map((docSnap) => {
+      const scoreOne = (docSnap) => {
           const data = { id: docSnap.id, ...docSnap.data() }
           const row = mapSupplier(data, docSnap.id)
           const result = calculateEnhancedMatchScore(applicationData, data, ratingsData)
@@ -881,8 +883,13 @@ export function SupplierTable({
             aiEligibility: getSupplierAiEligibility(data, effectiveUserId),
           }
           return { ...enriched, matchPercentage: getEffectiveMatchScore(enriched) }
+      }
+      // One profile with unexpected data is skipped, not allowed to stop the rest.
+      const scored = usable
+        .map((docSnap) => {
+          try { return scoreOne(docSnap) } catch (err) { console.warn(`Supplier matches: profile ${docSnap.id} skipped`, err); return null }
         })
-        .filter((s) => s.primaryMatchPercentage > 0)
+        .filter((s) => s && s.primaryMatchPercentage > 0)
       const left = scored.filter((s) => s.excluded && s.primaryMatchPercentage >= MATCH_THRESHOLD)
       const reasons = {}
       left.forEach((s) => s.missedMustHave.forEach((r) => { reasons[r] = (reasons[r] || 0) + 1 }))

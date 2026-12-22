@@ -7,18 +7,13 @@
 
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { doc, getDoc } from "firebase/firestore"
-import { auth, db } from "../../firebaseConfig"
+import { auth } from "../../firebaseConfig"
 import { getScopedApplicationDocuments, resolveApplicationScope } from "../../utils/application-scope"
+import { requestState } from "./requestState"
 
-const K = { ink: "#1C1C1C", body: "#372C27", muted: "#6B6B6B", line: "#E4E4E4", paper: "#F6F5F2", copper: "#754A2D", good: "#2E7D5B", info: "#2F7A8C" }
+const K = { ink: "#1C1C1C", body: "#372C27", muted: "#6B6B6B", line: "#E4E4E4", paper: "#F6F5F2", copper: "#754A2D", info: "#2F7A8C" }
 
-const statusOf = (data, sections) => {
-  if (!data) return { word: "Not started", tone: K.muted }
-  if (data.status === "submitted" || data.submittedAt || data.applicationSubmitted === true) return { word: "Matching", tone: K.info }
-  const done = sections.filter((s) => data.completedSections?.[s] === true).length
-  return done ? { word: "Draft", tone: K.copper } : { word: "Not started", tone: K.muted }
-}
+const TONES = { matching: K.info, draft: K.copper, closed: K.muted, none: K.muted }
 
 export default function MyActivity({ current }) {
   const navigate = useNavigate()
@@ -28,30 +23,31 @@ export default function MyActivity({ current }) {
     let live = true
     const unsub = auth.onAuthStateChanged(async (user) => {
       if (!user) return
-      const read = async (col) => {
-        try { const s = await getDoc(doc(db, col, user.uid)); return s.exists() ? s.data() : null } catch { return null }
+      // Each list reads the same collection as its own page. Advisor and intern requests moved to the V2
+      // collections, so the strip said "Not started" for requests already sent (final QA, 22 Dec 2026).
+      let scope = null
+      try { scope = await resolveApplicationScope(user) } catch (e) { console.warn("My activity: requests could not be read", e?.code || e) }
+      const read = async (...collections) => {
+        const found = await Promise.all(collections.map(async (name) => {
+          try { return (await getScopedApplicationDocuments(name, scope)).map((d) => d.data()) } catch (e) { console.warn(`My activity: ${name}`, e?.code || e); return null }
+        }))
+        return found.every((f) => f === null) ? null : requestState(found.flatMap((f) => f || []))
       }
-      let products = { word: "Not started", tone: K.muted }
-      try {
-        const scope = await resolveApplicationScope(user)
-        const docs = scope ? await getScopedApplicationDocuments("productApplications", scope) : []
-        const list = docs.map((d) => d.data())
-        const matching = list.filter((d) => d.status === "submitted").length
-        const drafts = list.length - matching
-        if (list.length) products = { word: [matching && `${matching} matching`, drafts && `${drafts} draft${drafts > 1 ? "s" : ""}`].filter(Boolean).join(", "), tone: matching ? K.info : K.copper }
-      } catch { /* keep the default */ }
-      const [advisors, interns] = await Promise.all([read("advisoryApplications"), read("internApplications")])
+      const [products, advisors, interns] = scope
+        ? await Promise.all([read("productApplications"), read("advisoryApplicationsV2"), read("internApplicationsV2")])
+        : [null, null, null]
       if (!live) return
+      // A list that could not be read is left out, never shown as "Not started".
       setRows([
-        { id: "products", label: "Products and services", to: "/requests/products-services", ...products },
-        { id: "advisors", label: "Advisors and board members", to: "/requests/advisors", ...statusOf(advisors, ["advisoryNeedsAssessment", "documentUploads"]) },
-        { id: "interns", label: "Interns", to: "/requests/interns", ...statusOf(interns, ["jobOverview", "internshipRequest", "matchingAgreement"]) },
-      ])
+        { id: "products", label: "Products and services", to: "/requests/products-services", state: products },
+        { id: "advisors", label: "Advisors and board members", to: "/requests/advisors", state: advisors },
+        { id: "interns", label: "Interns", to: "/requests/interns", state: interns },
+      ].filter((r) => r.state).map(({ state, ...r }) => ({ ...r, word: state.word, tone: TONES[state.kind] })))
     })
     return () => { live = false; unsub() }
   }, [])
 
-  if (!rows) return null
+  if (!rows || !rows.length) return null
   return (
     <nav aria-label="My activity" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 8, margin: "0 0 16px", fontFamily: "Inter, system-ui, sans-serif" }}>
       {rows.map((r) => (
