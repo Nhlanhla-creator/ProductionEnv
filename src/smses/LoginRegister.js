@@ -168,6 +168,7 @@ const ROLE_OBJECTIVES = {
     { id: "compliance-fix", title: "Get NPO, PBO and 18A compliance right and keep documents current", service: "Compliance Vault" },
     { id: "funding", title: "Find grants, donors and CSI funding", service: "Funding Matchmaking" },
     { id: "improve-execution", title: "Show our impact (M&E and impact reports)", service: "Growth Suite" },
+    { id: "tell-story", title: "Tell our story to donors and the public", service: "Marketing Studio" },
     { id: "sell-b2b", title: "Earn income: sell services, bid for tenders, find partners", service: "Procurement Matchmaking" },
     { id: "compliance-maintain", title: "Strengthen our board and governance", service: "Compliance Vault + Governance" },
     { id: "find-advisor", title: "Find advisors, trustees, interns or volunteers, or join a capacity-building programme", service: "Advisor Marketplace + Programme Matching" },

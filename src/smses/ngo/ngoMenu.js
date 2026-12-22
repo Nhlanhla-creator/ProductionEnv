@@ -8,7 +8,7 @@
 // Goal ids saved at sign-up (users/{uid}.roleObjectives). "sell-b2b" is the NGO goal
 // "Earn income: sell services, bid for tenders, find partners".
 export const NGO_GOAL_EARN_INCOME = "sell-b2b"
-// "Tell our story to donors and the public" (agreed 22 Dec 2026; added to sign-up in a later PR).
+// "Tell our story to donors and the public" (agreed 22 Dec 2026; an NGO sign-up objective).
 export const NGO_GOAL_TELL_STORY = "tell-story"
 
 // Shown only when the NGO chose the goal.
