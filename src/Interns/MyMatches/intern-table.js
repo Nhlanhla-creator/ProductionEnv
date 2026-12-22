@@ -2916,7 +2916,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
         rowActionsLabel=""
         rowActionsWidth={250}
         empty={
-          <span style={{ display: "grid", gap: 6, justifyItems: "center", textAlign: "center", padding: "24px 8px" }}>
+          <span style={{ display: "grid", gap: 6, justifyItems: "start", textAlign: "left", padding: "24px 8px", position: "sticky", left: 16, maxWidth: "min(460px, calc(100vw - 64px))" }}>
             <strong style={{ color: INK.ink }}>{!hasProfile ? "Save your profile to see internships" : displayData.length === 0 ? "No internships to show yet" : "No internships fit these filters"}</strong>
             <span style={{ color: INK.muted, maxWidth: 420 }}>{!hasProfile ? "Internships open once your intern profile is saved. Start with About me; it saves as you type." : displayData.length === 0 ? "Hosts and sponsors that publish an internship show here, with how well each one fits your profile. A complete profile gets more matches." : "Clear a filter to see more."}</span>
             {!hasProfile && <a href="/intern-profile?step=about" style={{ color: ROLE.link, fontWeight: 600 }}>Start my profile</a>}
