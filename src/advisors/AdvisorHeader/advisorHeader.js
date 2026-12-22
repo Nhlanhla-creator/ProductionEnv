@@ -4,24 +4,28 @@ import { useHeaderProfile } from "../../hooks/useHeaderProfile"
 import { useMessages } from "../../hooks/useMessages"
 import { useRoles } from "../../hooks/useRoles"
 import { headerProfiles, profileRoleOptions } from "../../config/headerConfig"
+import useAdvisorName from "../useAdvisorName"
 
 function AdvisorHeader() {
   const config = headerProfiles.advisor
 
-  const { user, userName, profileLogo, profileData } = useHeaderProfile(
+  const { user, profileLogo, profileData } = useHeaderProfile(
     config.collection,
     config.nameField,
     config.logoField,
     config.fallbackName
   )
 
+  // The advisor's own name (profile, then settings), never the email prefix or the company-name field
+  // the shared header config reads.
+  const advisorName = useAdvisorName(config.fallbackName)
   const { unreadCount } = useMessages(user)
   const { availableRoles, selectedRole, addRole } = useRoles()
 
   return (
     <Header
       user={user}
-      userName={userName}
+      userName={advisorName}
       profileLogo={profileLogo}
       profileData={profileData}
       unreadMessages={unreadCount}

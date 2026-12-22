@@ -705,8 +705,11 @@ match /invitations/{id} {
    allow read: if profileMatchingRead();
    allow get: if connectedIdentity(uid);
    allow read: if ownerRead(uid);
-   allow create: if ownerWrite(uid) && !request.resource.data.keys().hasAny(['verificationScore', 'role', 'userRole', 'onboardedBy']);
-   allow update: if ownerWrite(uid) && unchanged(['verificationScore', 'role', 'userRole', 'onboardedBy']);
+   allow create: if ownerWrite(uid) && !request.resource.data.keys().hasAny(['verificationScore', 'role', 'userRole', 'onboardedBy', 'bigApproval', 'bigChecks']);
+   allow update: if ownerWrite(uid) && unchanged(['verificationScore', 'role', 'userRole', 'onboardedBy', 'bigApproval', 'bigChecks']);
+   // Advisor verification (advisor round, 22 Dec): a BIG admin approves the Verified badge and may
+   // mark documents checked. Admins may change only these fields on an advisor's profile.
+   allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bigApproval', 'bigChecks']);
    allow delete: if admin();
   }
 

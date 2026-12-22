@@ -29,6 +29,7 @@ import CardLandingPage from "./admin/pages/CardLandingPage"
 // Admin Settings Subcategory Components
 import ArticleManagement from "./admin/pages/ArticleManagement"
 import OpportunityConsole from "./opportunities/AdminConsole"
+import AdvisorVerificationAdmin from "./advisors/AdvisorVerification/AdvisorVerificationAdmin"
 import VenturesAdmin from "./ventures/VenturesAdmin";
 import IdeasAdmin from "./ventures/IdeasAdmin";
 import MarketingStudio from "./growthTools/MarketingStudio";
@@ -1169,6 +1170,7 @@ function App() {
         {/* Admin Notion Routes */}
         <Route path="/admin/articles" element={withAdminProtection(ArticleManagement)} />
         <Route path="/admin/opportunities" element={withAdminProtection(OpportunityConsole)} />
+        <Route path="/admin/advisor-verification" element={withAdminProtection(AdvisorVerificationAdmin)} />
         <Route path="/admin/ventures" element={withAdminProtection(VenturesAdmin)} />
         <Route path="/admin/ideas" element={withAdminProtection(IdeasAdmin)} />
         <Route path="/admin/notion/delivery" element={withAdminProtection(Delivery)} />
