@@ -13,6 +13,7 @@ import ScoreExplorer from "./ScoreExplorer"
 // ── Moved out of this file unchanged. See the note at the bottom for the
 //    exact list of symbols governance-scoring.js needs to export. ──
 import {
+  scopedScore,
   computeAll,
   buildPillars,
   buildDomains,
@@ -66,13 +67,6 @@ import { prepareLeadershipData, buildBoardPromptAddendum } from "./governance-pr
 //   Its "What is missing" list moves to that element's 2.3 Improvements tab,
 //   where an evidence gap belongs.
 // ─────────────────────────────────────────────────────────────────────────
-
-// Leadership and Governance are scored separately: each is its domain's
-// 0-100 percent from buildDomains. (computeAll().overall is the old blend.)
-const scopedScore = (a, scope) => {
-  const dom = buildDomains(buildPillars(a)).find((d) => d.key === scope)
-  return dom ? dom.percent : a.overall
-}
 
 const INTERPRETATION = [
   { range: "91–100%", label: "Scaler", color: "#1B5E20", meaning: "High ambition and high execution. Leadership is an asset in the file, not a risk to be managed." },

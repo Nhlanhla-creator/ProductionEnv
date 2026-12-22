@@ -99,3 +99,10 @@ export function calculateOriginalBIG({ profileData, scores, complianceItems = []
  if (gate.status !== "assessed") return { status:"Provisional", stageInfo,gate,methodologyVersion:METHODOLOGY_VERSION };
  return { status:"assessed", stageInfo, weights, contributions, preCap, gate, final:Math.min(preCap,gate.cap), display:roundDisplay(Math.min(preCap,gate.cap)), methodologyVersion:METHODOLOGY_VERSION };
 }
+
+/** The BIG Score shown and saved: each pillar times its stage weight, held at the gate cap, rounded. */
+export function weightedBigScore({ compliance, legitimacy, leadership, operational, fundability }, stage, gateCap) {
+ const w = COMPONENT_WEIGHTS[stage] || COMPONENT_WEIGHTS.startup;
+ const preCap = compliance * (w.compliance / 100) + legitimacy * (w.legitimacy / 100) + leadership * (w.governanceLeadership / 100) + operational * (w.operational / 100) + fundability * (w.capitalAppeal / 100);
+ return Math.round(Number.isFinite(gateCap) ? Math.min(preCap, gateCap) : preCap);
+}

@@ -7,7 +7,7 @@ import NeedHelp from "../../NeedHelp"
 import { useNavigate } from "react-router-dom"
 import { useState, useEffect, useRef, useMemo } from "react"
 import ScoreExplorer from "./ScoreExplorer"
-import { COMPONENT_WEIGHTS, resolveStage, METHODOLOGY_VERSION } from "./big-score-methodology"
+import { COMPONENT_WEIGHTS, resolveStage, weightedBigScore, METHODOLOGY_VERSION } from "./big-score-methodology"
 import { IMPROVE_PROMPT_BELOW } from "./BigScoreView"
 
 
@@ -381,15 +381,6 @@ export function BigScoreCard({
   const calculateBigScore = (compliance, legitimacy, fundability, leadership, operational, data) => {
     const stageInfo = resolveStage(data || {})
     const stage = stageInfo.stage || "startup"
-    // 5 pillars: Compliance, Legitimacy, Leadership, Operational Strength, Capital Appeal (Fundability)
-    const stageWeights = {
-      startup: { compliance: 0.25, legitimacy: 0.15, leadership: 0.12, operational: 0.13, fundability: 0.35 },
-      growth: { compliance: 0.28, legitimacy: 0.13, leadership: 0.10, operational: 0.14, fundability: 0.35 },
-      scaling: { compliance: 0.32, legitimacy: 0.12, leadership: 0.08, operational: 0.13, fundability: 0.35 },
-      turnaround: { compliance: 0.30, legitimacy: 0.13, leadership: 0.10, operational: 0.12, fundability: 0.35 },
-      mature: { compliance: 0.38, legitimacy: 0.08, leadership: 0.07, operational: 0.12, fundability: 0.35 },
-    }
-
     const weights = STAGE_WEIGHTS[stage] || STAGE_WEIGHTS.startup
     const complianceWeighted = compliance * weights.compliance
     const legitimacyWeighted = legitimacy * weights.legitimacy
@@ -397,10 +388,7 @@ export function BigScoreCard({
     const operationalWeighted = operational * weights.operational
     const fundabilityWeighted = fundability * weights.fundability
 
-
-
-    const preCap = complianceWeighted + legitimacyWeighted + leadershipWeighted + operationalWeighted + fundabilityWeighted
-    const totalScore = Math.round(Number.isFinite(gateCap) ? Math.min(preCap, gateCap) : preCap)
+    const totalScore = weightedBigScore({ compliance, legitimacy, leadership, operational, fundability }, stage, gateCap)
 
     const breakdown = [
       {

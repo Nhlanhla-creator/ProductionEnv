@@ -1,22 +1,5 @@
-"use client"
-
-import { useState, useEffect } from "react"
-import { ChevronDown, RefreshCw, AlertCircle, Users, CheckCircle, TrendingUp, Target, Lock, Info } from "lucide-react"
-import { db, auth } from "../../firebaseConfig"
-import { doc, onSnapshot, updateDoc, setDoc, getDoc, collection, getDocs } from "firebase/firestore"
-import { getFunctions, httpsCallable } from "firebase/functions"
-import {
-  calculateGovernanceScore,
-  buildGovernancePrompt,
-} from "./governance-improvements"
-import {
-  computeLeadershipQuality,
-  computeOwnershipStructure,
-  governanceStageKey,
-  sectionWeightsFor,
-  buildOpportunities,
-  fmtPts,
-} from "./governance-potential"
+import { calculateGovernanceScore } from "./governance-improvements"
+import { computeLeadershipQuality, computeOwnershipStructure, governanceStageKey, sectionWeightsFor } from "./governance-potential"
 
 // ─────────────────────────────────────────────────────────────────────────
 // Governance & Leadership — combined card.
@@ -1308,3 +1291,10 @@ export const buildDomains = (pillars) =>
 
 
 // ═════════════════════════════════════════════════════════════════════════
+
+// Leadership and Governance are scored separately: each is its domain's
+// 0-100 percent from buildDomains. (computeAll().overall is the old blend.)
+export const scopedScore = (a, scope) => {
+  const dom = buildDomains(buildPillars(a)).find((d) => d.key === scope)
+  return dom ? dom.percent : a.overall
+}
