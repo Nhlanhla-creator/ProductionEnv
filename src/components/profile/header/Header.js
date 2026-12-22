@@ -398,6 +398,7 @@ const getAvailableRoleOptions = () =>
   // Everyone else keeps the existing name.
   const ngoName = userCollection === "universalProfiles" && isNgoProfileData(effectiveProfileData) ? organisationName(effectiveProfileData) : ""
   const effectiveUserName = ngoName || propUserName || userName
+  const nameReady = !loading && Boolean(effectiveUserName)
   const getProfileImage = () => {
     return effectiveProfileLogo || (logoField.split('.').reduce((obj, key) => obj?.[key], effectiveProfileData))
   }
@@ -428,7 +429,8 @@ const getAvailableRoleOptions = () =>
 
         <div className={styles.welcomeContainer}>
           <h1 className={styles.welcomeMessage}>
-            Welcome back, <span className={styles.userName}>{effectiveUserName}</span>
+            {/* The name shows once the profile has loaded, never a stand-in such as "Company" (22 Dec 2026). */}
+            Welcome back{nameReady ? <>, <span className={styles.userName}>{effectiveUserName}</span></> : null}
           </h1>
           <div className={styles.dateDisplay}>
             <Calendar size={14} className={styles.calendarIcon} />
@@ -562,7 +564,7 @@ const getAvailableRoleOptions = () =>
                 />
               ) : (
                 <div className={styles.profilePlaceholder}>
-                  {effectiveUserName?.charAt(0).toUpperCase()}
+                  {nameReady ? effectiveUserName?.charAt(0).toUpperCase() : ""}
                 </div>
               )}
             </div>
@@ -577,7 +579,7 @@ const getAvailableRoleOptions = () =>
                       <img src={getProfileImage()} alt="Profile" />
                     ) : (
                       <div className={styles.profilePlaceholderLarge}>
-                        {effectiveUserName?.charAt(0).toUpperCase()}
+                        {nameReady ? effectiveUserName?.charAt(0).toUpperCase() : ""}
                       </div>
                     )}
                     <label

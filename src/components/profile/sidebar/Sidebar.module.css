@@ -793,4 +793,9 @@ body.sidebar-collapsed .main-content {
   .sidebar:not(.collapsed):after {
     display: none;
   }
+
+  /* The open menu's name and initials start below the Close button (22 Dec 2026). */
+  .companyHeader {
+    padding-top: 76px;
+  }
 }

@@ -973,3 +973,9 @@
     max-width: calc(100vw - 20px);
   }
 }
+/* Phones up to 600px (22 Dec 2026): the logo gives way so the greeting isn't cut short. */
+@media (max-width: 600px) {
+  .headerLogo {
+    display: none;
+  }
+}
