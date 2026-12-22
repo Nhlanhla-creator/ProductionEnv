@@ -8,7 +8,7 @@ import { getFirestore, doc, getDoc, setDoc } from "firebase/firestore";
 import { INK, ROLE, STATUS, BRAND, TYPE, FONT, ui, KIT_CSS, RADIUS } from "../design/kit";
 import { readMine } from "../opportunities/engine";
 import {
-  PLANS, MODULES, SERVICES, COMPARE, TRIAL_DAYS, trialDaysFor, annualOf, money, vatIn, longDate, readAccount, hasModule, recommend, ladderNote, quote,
+  PLANS, MODULES, SERVICES, COMPARE, NGO_PRICES, TRIAL_DAYS, trialDaysFor, annualOf, money, vatIn, longDate, readAccount, hasModule, recommend, ladderNote, quote,
   startPlan, startTrial, addModule, setDropping, setCancel, loadHistory, checkVoucher, redeemVoucher,
 } from "./billingLogic";
 import { PAYMENTS_LIVE, PaymentsOffNote } from "./payments";
@@ -100,8 +100,17 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
   return (
     <section style={{ display: "grid", gap: 28 }}>
       <div style={{ display: "grid", gap: 8, maxWidth: 720 }}>
+        {NGO_PRICES ? (
+          <>
+            <h1 style={{ ...TYPE.display, margin: 0, color: INK.ink }}>Plans for NGOs.</h1>
+            <p style={{ margin: 0, fontSize: 17 }}>Only what an NGO needs, 20% below SME prices. Have a sponsor voucher? Your plan is paid for: enter the code when you choose a plan. Try a paid plan free first: {PLANS[1].label} for {TRIAL_DAYS.verified} days, {PLANS[2].label} for {TRIAL_DAYS.standard} days, {PLANS[3].label} for {TRIAL_DAYS.premium} days. No card needed.</p>
+          </>
+        ) : (
+          <>
         <h1 style={{ ...TYPE.display, margin: 0, color: INK.ink }}>Pay for what moves your organisation.</h1>
-        <p style={{ margin: 0, fontSize: 17 }}>Four plans and three modules you can add. Try a paid plan free first: Verified for {TRIAL_DAYS.verified} days, Matchmaking for {TRIAL_DAYS.standard} days, Growth Suite for {TRIAL_DAYS.premium} days. No card needed, and nothing renews by itself. Prices include VAT.</p>
+          <p style={{ margin: 0, fontSize: 17 }}>Four plans and three modules you can add. Try a paid plan free first: Verified for {TRIAL_DAYS.verified} days, Matchmaking for {TRIAL_DAYS.standard} days, Growth Suite for {TRIAL_DAYS.premium} days. No card needed, and nothing renews by itself. Prices include VAT.</p>
+          </>
+        )}
       </div>
       {!PAYMENTS_LIVE && <div style={{ maxWidth: 720 }}><PaymentsOffNote what="a paid plan" /></div>}
 
@@ -118,7 +127,7 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
           </div>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <button type="button" style={{ ...big, background: BRAND.merino, borderColor: BRAND.merino, color: BRAND.birch }} onClick={() => choose({ kind: "plan", idx: 2 })}>{acc.idx === 0 && !acc.trialUsed ? `Try ${rec.plan.label} free for ${trialDaysFor(rec.plan)} days` : `Switch to ${rec.plan.label}, ${money(rec.plan.m)} a month`}</button>
-            {acc.idx > 0 && !acc.modules.includes("bids") && <button type="button" style={{ ...plain, background: "transparent", color: "#FFFFFF", borderColor: "#8C7B70" }} onClick={() => choose({ kind: "module", id: "bids" })}>Add BIG BIDS only, {money(250)}</button>}
+            {!NGO_PRICES && acc.idx > 0 && !acc.modules.includes("bids") && <button type="button" style={{ ...plain, background: "transparent", color: "#FFFFFF", borderColor: "#8C7B70" }} onClick={() => choose({ kind: "module", id: "bids" })}>Add BIG BIDS only, {money(250)}</button>}
           </div>
         </div>
       )}
@@ -156,7 +165,7 @@ function Plans({ acc, cycle, setCycle, mine, choose, reload }) {
       </div>
       {note && <div style={{ background: STATUS.warnSoft, color: "#5C3A00", borderRadius: 10, padding: "12px 16px", fontSize: 14 }}>{note}</div>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 16 }}>
-        {MODULES.map((m) => {
+        {MODULES.filter((m) => !m.hidden).map((m) => {
           const inc = acc.idx >= m.inclFrom; const has = acc.modules.includes(m.id);
           const label = inc ? "Included in your plan" : has ? "Added" : acc.idx === 0 ? "Move to Verified to add it" : `Add for ${money(annual ? m.m * 10 : m.m)}`;
           return (

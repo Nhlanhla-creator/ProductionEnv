@@ -15,9 +15,10 @@
 import { getAuth } from "firebase/auth";
 import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, query, where, getDocs } from "firebase/firestore";
 import { PAYMENTS_LIVE, PAYMENTS_OFF_LINE } from "./payments";
+import { isNgoAccount } from "../smses/ngo/ngoMenu";
 
 // Stored plan names stay as they are in Firestore; labels are what customers see.
-export const PLANS = [
+const SME_PLANS = [
   { key: "free", stored: "Free", label: "Start", m: 0, for: "Try BIG at no cost.", items: ["BIG Score snapshot and improvement guidance", "Browse opportunities, 3 tender picks a month", "Intern matching", "Buy services any time"] },
   { key: "verified", stored: "Verified", label: "Verified", m: 120, for: "Be an organisation buyers and funders can trust.", items: ["Live BIG Score", "Full document vault with expiry alerts", "Verification workflow: your badge shows once your documents pass", "Add any module"] },
   { key: "standard", stored: "Standard", label: "Matchmaking", m: 450, for: "Find work, suppliers and partners.", items: ["All tender matches and the bid workspace", "Customer, supplier, advisor and talent matching", "Saved opportunities and calendar", "Events and support matching"] },
@@ -42,7 +43,7 @@ export function subscriptionLapsed(s = {}, now = new Date()) {
 /** The plan name to use for showing or unlocking features: "Free" once a trial or voucher has run out. */
 export const effectivePlanName = (s = {}, now = new Date()) => (subscriptionLapsed(s, now) ? "Free" : (s && s.plan) || "Free");
 
-export const MODULES = [
+const SME_MODULES = [
   { id: "bids", name: "BIG BIDS", m: 250, inclFrom: 2, incl: "Matchmaking and Growth Suite", what: "All your tender matches, the bid or no-bid check, a bid workspace and the tender pack index.", icon: "M4 4h12v12H4zM7 8h6M7 11h6M7 14h3", tint: "#E3F1F4", ink: "#1F5F6E", unlocked: ["All your tender matches are open", "Saved tenders now have a bid workspace", "Bid reminders go to your calendar when you start a bid"] },
   { id: "funding", name: "Funding matches and deal room", m: 400, inclFrom: 3, incl: "Growth Suite", what: "Funders matched to your BIG Score, warm introductions and one deal room for every application.", icon: "M10 3v14M6 7c0-2 8-2 8 0s-8 2-8 4 8 2 8 0", tint: "#EEF3E6", ink: "#4E6B2E", unlocked: ["Your funder matches are open", "Applications are tracked in your deal room"] },
   { id: "marketing", name: "Marketing Studio", m: 350, inclFrom: 3, incl: "Growth Suite", what: "Your marketing plan, content drafts, a calendar and video scripts, all based on your evidence.", icon: "M3 9l12-5v12L3 11zM6 11v4", tint: "#F3E9F1", ink: "#7A3E6E", unlocked: ["Marketing Studio is open in Growth tools", "Drafts and your calendar are saved as you go"] },
@@ -58,7 +59,7 @@ export const SERVICES = [
 ];
 
 // Outcome comparison, below the plan cards.
-export const COMPARE = [
+const SME_COMPARE = [
   ["Credibility", "BIG Score snapshot", "Live BIG Score, vault, verification workflow", "Same as Verified", "Same, with funder-ready report"],
   ["Customers", "3 tender picks a month", "3 picks, or add BIG BIDS", "All tenders, customer and supplier matching", "Advanced BIG BIDS with bid help"],
   ["Capital", "Browse funding", "Add funding matches", "Add funding matches", "Funding Hub and deal room"],
@@ -69,6 +70,45 @@ export const COMPARE = [
   ["Performance", "Not included", "Not included", "Not included", "MOS, digital twin and AI Analyst"],
   ["Talent", "Intern matching, free", "Intern matching, free", "Talent and intern matching", "Talent and intern matching"],
 ];
+
+/* ---------- NGO price book (approved 22 Dec 2026, prototype "NGO menu and plans") ----------
+   Same stored plan names and trial lengths; NGO names, contents and prices (20% below the SME
+   price, VAT included). Modules NGOs aren't offered stay in the list, marked hidden, so what a
+   plan unlocks still works (Funding and Partners includes tenders). */
+const NGO_PLANS = [
+  { ...SME_PLANS[0], for: "See where you stand and what funders ask for.", items: ["Donor readiness snapshot and next steps", "Browse funding calls and programmes", "Intern matching", "Buy compliance packs any time"] },
+  { ...SME_PLANS[1], label: "Verified NGO", m: 96, for: "Be an organisation donors can trust.", items: ["Live donor readiness score", "Document vault with expiry alerts (NPO, PBO, 18A, audits)", "Donor-ready badge once your documents pass", "Shareable organisation profile"] },
+  { ...SME_PLANS[2], label: "Funding and Partners", m: 360, for: "Find grants, CSI and partners that fit.", items: ["Everything in Verified NGO", "Grant, donor and CSI matching", "Capacity-building programme matching", "Saved opportunities and calendar reminders", "Tenders and buyer requests if you earn income"] },
+  { ...SME_PLANS[3], label: "Growth Suite (NGO)", m: 960, for: "Run programmes and report impact.", items: ["Everything in Funding and Partners", "Impact and programme reporting", "Strategy, finance and people tools", "Marketing Studio included", "Advisor and trustee matches free"] },
+];
+const NGO_MODULES = [
+  { ...SME_MODULES[0], hidden: true, incl: "Funding and Partners and Growth Suite (NGO)" },
+  { ...SME_MODULES[1], hidden: true, incl: "Growth Suite (NGO)" },
+  { ...SME_MODULES[2], m: 280, incl: "Growth Suite (NGO)", what: "Donor updates, campaigns, a content calendar and video scripts, all based on your evidence." },
+];
+const NGO_COMPARE = [
+  ["Credibility", "Donor readiness snapshot", "Live score, vault, donor-ready badge", "Same as Verified NGO", "Same, with impact reporting"],
+  ["Funding", "Browse funding calls", "Browse funding calls", "Grant, donor and CSI matching", "Grant, donor and CSI matching"],
+  ["Programmes", "Browse programmes", "Browse programmes", "Programmes matched to you", "Programmes matched to you"],
+  ["Earned income", "Not included", "Not included", "Tenders and buyer requests", "Tenders and buyer requests"],
+  ["Market news", "Market Pulse weekly digest", "Market Pulse weekly digest", "Market Pulse weekly digest", "Market Pulse with sector extras"],
+  ["Telling your story", "Not included", "Add Marketing Studio", "Add Marketing Studio", "Marketing Studio"],
+  ["Impact and operations", "Not included", "Not included", "Not included", "Impact reporting, strategy, finance and people"],
+  ["People", "Intern matching, free", "Intern matching, free", "Intern matching; advisor and trustee matches R199", "Intern matching; advisor and trustee matches free"],
+];
+
+// The price book in use. readAccount() picks it from the account, so every page that reads
+// the account sees the right plans. ES module live bindings carry the change to importers.
+export let PLANS = SME_PLANS;
+export let MODULES = SME_MODULES;
+export let COMPARE = SME_COMPARE;
+export let NGO_PRICES = false;
+export function setPriceBook(ngo) {
+  NGO_PRICES = !!ngo;
+  PLANS = ngo ? NGO_PLANS : SME_PLANS;
+  MODULES = ngo ? NGO_MODULES : SME_MODULES;
+  COMPARE = ngo ? NGO_COMPARE : SME_COMPARE;
+}
 
 // The VAT inside a VAT-inclusive price, to the cent.
 export const vatIn = (incl) => (Math.round((incl * 15 / 115) * 100) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")
@@ -81,6 +121,7 @@ const ACTIVE = ["success", "active", "trial", "trialing"];
 
 /** Read what the SME has: plan, modules, trial and sponsor details. */
 export function readAccount(userDoc = {}) {
+  setPriceBook(isNgoAccount(userDoc));
   const s = userDoc.currentSubscription || {};
   const lapsed = subscriptionLapsed(s);
   const live = !lapsed && (!s.status || ACTIVE.includes(String(s.status).toLowerCase()));
@@ -114,7 +155,7 @@ export function recommend(acc, mine = {}) {
   const bids = Object.keys(mine.bids || {}).length;
   if (!saved && !bids) return null;
   const did = [saved && `saved ${saved} tender${saved === 1 ? "" : "s"}`, bids && `started ${bids} bid${bids === 1 ? "" : "s"}`].filter(Boolean).join(" and ");
-  return { plan: PLANS[2], reason: `You have ${did}. Matchmaking shows every tender that matches your organisation and adds customer, supplier and advisor matching.` };
+  return { plan: PLANS[2], reason: NGO_PRICES ? `You have ${did}. ${PLANS[2].label} shows every tender that fits your organisation and matches you to grants, donors and programmes.` : `You have ${did}. Matchmaking shows every tender that matches your organisation and adds customer, supplier and advisor matching.` };
 }
 
 /** If the SME's plan and modules cost as much as the next plan up, say so. */
