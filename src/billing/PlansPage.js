@@ -8,10 +8,11 @@ import { getFirestore, doc, getDoc, setDoc } from "firebase/firestore";
 import { INK, ROLE, STATUS, BRAND, TYPE, FONT, ui, KIT_CSS, RADIUS } from "../design/kit";
 import { readMine } from "../opportunities/engine";
 import {
-  PLANS, MODULES, SERVICES, COMPARE, NGO_PRICES, TRIAL_DAYS, trialDaysFor, annualOf, money, vatIn, longDate, readAccount, hasModule, recommend, ladderNote, quote,
+  PLANS, MODULES, SERVICES, COMPARE, NGO_PRICES, rememberNgo, TRIAL_DAYS, trialDaysFor, annualOf, money, vatIn, longDate, readAccount, hasModule, recommend, ladderNote, quote,
   startPlan, startTrial, addModule, setDropping, setCancel, loadHistory, checkVoucher, redeemVoucher,
 } from "./billingLogic";
 import { PAYMENTS_LIVE, PaymentsOffNote } from "./payments";
+import { isNgoProfileData } from "../smses/UniversalProfile/ngoTaxonomy";
 
 const card = { ...ui.card, padding: 22 };
 const h2 = { ...TYPE.h2, margin: 0, color: INK.ink };
@@ -26,7 +27,12 @@ function useAccount() {
   const load = async (u) => {
     if (!u) { setState({ loading: false, error: null, uid: null, acc: readAccount({}) }); return; }
     try {
-      const snap = await getDoc(doc(getFirestore(), "users", u.uid));
+      const [snap, prof] = await Promise.all([
+        getDoc(doc(getFirestore(), "users", u.uid)),
+        getDoc(doc(getFirestore(), "universalProfiles", u.uid)).catch(() => null),
+      ]);
+      // An NGO profile gets NGO prices even when the account signed up as SME (22 Dec 2026).
+      rememberNgo(u.uid, !!(prof && prof.exists() && isNgoProfileData(prof.data())));
       setState({ loading: false, error: null, uid: u.uid, acc: readAccount(snap.exists() ? snap.data() : {}) });
     } catch (e) { setState((s) => ({ ...s, loading: false, error: "We could not load your plan. Check your connection and try again." })); }
   };

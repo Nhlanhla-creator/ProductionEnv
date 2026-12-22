@@ -4,6 +4,7 @@ import { doc, getDoc } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
 import { isNgoProfileData } from "../UniversalProfile/ngoTaxonomy"
 import { isNgoAccount, ngoGoals } from "./ngoMenu"
+import { rememberNgo } from "../../billing/billingLogic"
 
 /** Whether the signed-in account is an NGO, and the goals it chose (NGO mode, 22 Dec 2026). */
 export function useNgoAccount() {
@@ -20,7 +21,10 @@ export function useNgoAccount() {
         ])
         const userDoc = userSnap.exists() ? userSnap.data() : {}
         const profile = profileSnap && profileSnap.exists() ? profileSnap.data() : {}
-        if (alive) setState({ loading: false, isNgo: isNgoAccount(userDoc, isNgoProfileData(profile)), goals: ngoGoals(userDoc) })
+        const profileNgo = isNgoProfileData(profile)
+        // Billing reads the same answer, so an NGO that signed up as SME sees NGO prices too.
+        if (profileNgo) rememberNgo(user.uid, true)
+        if (alive) setState({ loading: false, isNgo: isNgoAccount(userDoc, profileNgo), goals: ngoGoals(userDoc) })
       } catch (error) {
         console.error("Could not check the organisation type:", error)
         if (alive) setState({ loading: false, isNgo: false, goals: new Set() })

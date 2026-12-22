@@ -103,6 +103,14 @@ export let PLANS = SME_PLANS;
 export let MODULES = SME_MODULES;
 export let COMPARE = SME_COMPARE;
 export let NGO_PRICES = false;
+// Accounts known to be NGOs from their saved profile (an NGO that signed up as SME has no
+// NonProfit role). Kept for the session so every reader of the account agrees.
+const knownNgo = new Set();
+export function rememberNgo(uid, ngo) {
+  if (!uid) return;
+  if (ngo) knownNgo.add(uid); else knownNgo.delete(uid);
+}
+const currentUid = () => { try { return getAuth().currentUser?.uid || null; } catch { return null; } };
 export function setPriceBook(ngo) {
   NGO_PRICES = !!ngo;
   PLANS = ngo ? NGO_PLANS : SME_PLANS;
@@ -121,7 +129,8 @@ const ACTIVE = ["success", "active", "trial", "trialing"];
 
 /** Read what the SME has: plan, modules, trial and sponsor details. */
 export function readAccount(userDoc = {}) {
-  setPriceBook(isNgoAccount(userDoc));
+  const uid = currentUid();
+  setPriceBook(isNgoAccount(userDoc) || (!!uid && knownNgo.has(uid) && Object.keys(userDoc).length > 0));
   const s = userDoc.currentSubscription || {};
   const lapsed = subscriptionLapsed(s);
   const live = !lapsed && (!s.status || ACTIVE.includes(String(s.status).toLowerCase()));
