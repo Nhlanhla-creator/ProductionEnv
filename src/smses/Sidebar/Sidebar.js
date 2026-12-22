@@ -9,6 +9,8 @@ import { smeMenuItems } from "../../config/menuConfig"
 import { filterSmeMenuItems } from "../../utils/sme-access"
 import { useSmeAccess } from "../SMEAccess"
 import { useSmeObjectiveView } from "../../hooks/useSmeObjectiveView"
+import { useNgoAccount } from "../ngo/useNgoAccount"
+import { ngoMenu } from "../ngo/ngoMenu"
 import {
   filterMenuForObjective,
   getObjectiveViewConfig,
@@ -96,6 +98,9 @@ function SMESidebar() {
     setShowEverything,
     loading: objectiveLoading,
   } = useSmeObjectiveView()
+  // NGOs get their own smaller menu (NGO mode, 22 Dec 2026). SMEs are unchanged.
+  const ngo = useNgoAccount()
+  const ngoView = !ngo.loading && ngo.isNgo
   const objectiveViewActive =
     !objectiveLoading &&
     !accessLoading &&
@@ -154,7 +159,7 @@ function SMESidebar() {
       setIsInvestorView(false)
       setFilteredMenuItems([])
       setAutoExpandMenus({})
-    } else if (accessLoading) {
+    } else if (accessLoading || ngo.loading) {
       setIsInvestorView(false)
       setFilteredMenuItems([])
       setAutoExpandMenus({})
@@ -164,7 +169,9 @@ function SMESidebar() {
       setAutoExpandMenus({})
     } else {
       setIsInvestorView(false)
-      const ownItems = objectiveViewActive
+      const ownItems = ngoView
+        ? ngoMenu(smeMenuItems, ngo.goals, { showEverything })
+        : objectiveViewActive
         ? filterMenuForObjective(smeMenuItems, primaryObjective)
         : smeMenuItems
       setFilteredMenuItems(mosOn ? withMos(ownItems) : ownItems)
@@ -178,6 +185,10 @@ function SMESidebar() {
     primaryObjective,
     objectiveViewActive,
     mosOn,
+    ngoView,
+    ngo.loading,
+    ngo.goals,
+    showEverything,
   ])
 
   // My Website always opens its page in the same tab (21 Dec 2026). That page checks the site is live and offers to open it.
@@ -192,7 +203,12 @@ function SMESidebar() {
       autoExpandMenus={autoExpandMenus}
       enableNested={true}
       objectiveViewControl={
-        objectiveViewAvailable
+        ngoView && !isInvestorView && !isCompanyMember
+          ? {
+              label: showEverything ? "Show my menu" : "Show everything",
+              onClick: () => setShowEverything(!showEverything),
+            }
+          : objectiveViewAvailable
           ? {
               label: showEverything
                 ? `Focus on ${getObjectiveViewConfig(primaryObjective)?.title}`

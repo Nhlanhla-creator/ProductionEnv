@@ -1,0 +1,33 @@
+import { useEffect, useState } from "react"
+import { onAuthStateChanged } from "firebase/auth"
+import { doc, getDoc } from "firebase/firestore"
+import { auth, db } from "../../firebaseConfig"
+import { isNgoProfileData } from "../UniversalProfile/ngoTaxonomy"
+import { isNgoAccount, ngoGoals } from "./ngoMenu"
+
+/** Whether the signed-in account is an NGO, and the goals it chose (NGO mode, 22 Dec 2026). */
+export function useNgoAccount() {
+  const [state, setState] = useState({ loading: true, isNgo: false, goals: new Set() })
+
+  useEffect(() => {
+    let alive = true
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      if (!user) { if (alive) setState({ loading: false, isNgo: false, goals: new Set() }); return }
+      try {
+        const [userSnap, profileSnap] = await Promise.all([
+          getDoc(doc(db, "users", user.uid)),
+          getDoc(doc(db, "universalProfiles", user.uid)).catch(() => null),
+        ])
+        const userDoc = userSnap.exists() ? userSnap.data() : {}
+        const profile = profileSnap && profileSnap.exists() ? profileSnap.data() : {}
+        if (alive) setState({ loading: false, isNgo: isNgoAccount(userDoc, isNgoProfileData(profile)), goals: ngoGoals(userDoc) })
+      } catch (error) {
+        console.error("Could not check the organisation type:", error)
+        if (alive) setState({ loading: false, isNgo: false, goals: new Set() })
+      }
+    })
+    return () => { alive = false; unsub() }
+  }, [])
+
+  return state
+}
