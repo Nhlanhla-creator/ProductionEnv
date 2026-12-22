@@ -17,6 +17,7 @@
    keep working unchanged.
    ════════════════════════════════════════════════════════════════════════ */
 
+import { annualRevenueRand } from "../../utils/revenueFigures"
 import { doc, setDoc, serverTimestamp } from "firebase/firestore"
 import { getFunctions, httpsCallable } from "firebase/functions"
 import { db } from "../../firebaseConfig"
@@ -311,7 +312,7 @@ export function calculateBudgetMatch(application, supplier) {
   // Suppliers rarely publish prices, so this asks whether the job suits the supplier's size: a supplier
   // whose yearly turnover is at least the low end of the budget can take it on. Unknown scores half.
   void appMax
-  const revenue = parseBudgetValue(supplier?.financialOverview?.annualRevenue)
+  const revenue = annualRevenueRand(supplier)
   if (revenue === 0) return 0.5
   return revenue >= appMin ? 1 : 0.5
 }

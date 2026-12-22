@@ -1,3 +1,4 @@
+import { annualRevenueRand } from "../utils/revenueFigures";
 import { useState, useEffect, useCallback } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import {
@@ -325,7 +326,7 @@ export const useInvestorInsightsData = () => {
             .filter(Boolean);
 
           const fundingReq = parseAmountToNumber(profile.useOfFunds?.amountRequested);
-          const annualRev = parseAmountToNumber(profile.financialOverview?.annualRevenue);
+          const annualRev = annualRevenueRand(profile);
           const smeName =
             entity.tradingName ||
             entity.registeredName ||

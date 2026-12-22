@@ -1,5 +1,6 @@
 "use client"
 
+import { annualRevenueRand } from "../../utils/revenueFigures"
 import { useState, useEffect, useMemo, useCallback } from "react"
 import { createPortal } from "react-dom"
 import {
@@ -513,7 +514,7 @@ export const calculateMatchScore = (application, supplier, ratingsData = {}) => 
     Number.parseInt((application.matchingPreferences?.minBudget || application.requestOverview?.minBudget || "0").replace(/\D/g, ""), 10) || 0
   const appBudgetMax =
     Number.parseInt((application.matchingPreferences?.maxBudget || application.requestOverview?.maxBudget || "0").replace(/\D/g, ""), 10) || 1000000
-  const revenue = Number.parseInt((supplier.financialOverview?.annualRevenue || "0").toString().replace(/\D/g, ""), 10) || 0
+  const revenue = annualRevenueRand(supplier)
   let budgetScore = 0.5
   if (revenue > 0) {
     if (revenue >= appBudgetMin && revenue <= appBudgetMax) budgetScore = 1

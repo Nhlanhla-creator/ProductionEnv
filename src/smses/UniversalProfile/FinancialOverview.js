@@ -3,18 +3,14 @@ import "./UniversalProfile.css";
 import FormField from "./form-field";
 import FileUpload from "./file-upload";
 import { formatYearEnd } from "./fyEnd";
+import { canBeNegative, formatMoney, moneyNumber, revenueFigures } from "../../utils/revenueFigures";
 import { profitabilityOptions } from "./applicationOptions";
 import FinancialsGPT from "../FundingApplication/FinancialsAI";
 import { auth } from "../../firebaseConfig";
 import { checkIsNGO } from "./ngoTaxonomy";
 import { Plus, Trash2 } from "lucide-react";
 
-const formatCurrency = (value) => {
-  if (!value) return "";
-  const numericValue = value.toString().replace(/[^\d]/g, "");
-  if (!numericValue) return "";
-  return `R ${parseInt(numericValue, 10).toLocaleString()}`;
-};
+const formatCurrency = (value, field) => formatMoney(value, { allowNegative: canBeNegative(field) });
 
 const financialChallengeOptions = [
   { value: "cash_flow_constraints", label: "Cash flow constraints" },
@@ -145,18 +141,20 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
     balanceTotalLiabilitiesPrevious: data.balanceTotalLiabilitiesPrevious || "",
   });
 
+  const figures = revenueFigures(data);
   const handleInputChange = (field, value) => updateData("financialOverview", { [field]: value });
   const handleCurrencyChange = (field, value) => {
     setCurrencyValues((prev) => ({ ...prev, [field]: value }));
-    updateData("financialOverview", { [field]: formatCurrency(value) });
+    updateData("financialOverview", { [field]: formatCurrency(value, field) });
   };
   const handleCurrencyBlur = (field, value) => {
-    const formattedValue = formatCurrency(value);
+    const formattedValue = formatCurrency(value, field);
     setCurrencyValues((prev) => ({ ...prev, [field]: formattedValue }));
     updateData("financialOverview", { [field]: formattedValue });
   };
   const handleCurrencyFocus = (field, value) => {
-    const rawValue = value.replace(/[^\d]/g, "");
+    const n = moneyNumber(value);
+    const rawValue = n === null ? "" : String(n);
     setCurrencyValues((prev) => ({ ...prev, [field]: rawValue }));
   };
   const handleFileChange = (name, files) => updateData("financialOverview", { [name]: files });
@@ -181,6 +179,7 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
         {/* Income Statement */}
         <div style={{ flex: "1 1 45%", minWidth: "320px" }}>
           <h4 style={{ color: "#8b5e3c", marginBottom: "0.75rem", fontWeight: "600", fontSize: '14px' }}>Income Statement</h4>
+          <p style={{ color: "#6B6B6B", fontSize: "13px", margin: "0 0 0.75rem" }}>{isNGO ? "For a deficit" : "For a loss"}, type a minus first, e.g. -50 000.</p>
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", border: "1px solid #d6c4a8", fontSize: "12px" }}>
               <thead>
@@ -929,10 +928,10 @@ const FinancialOverview = ({ data, updateData, apiKey, onEvaluationComplete, isN
         auditedFinancialsDocs={data.auditedFinancialsDocs || []}
         managementAccountsDocs={data.managementAccountsDocs || []}
         profileFields={{
-          generatesRevenue: data.generatesRevenue,
-          annualRevenue: data.annualRevenue,
-          profitabilityStatus: data.profitabilityStatus,
-          revenueTrend: data.revenueTrend,
+          generatesRevenue: figures.generatesRevenue,
+          annualRevenue: figures.annualRevenue,
+          profitabilityStatus: figures.profitabilityStatus,
+          revenueTrend: figures.revenueTrend,
           hasAccountingSoftware: data.hasAccountingSoftware,
           booksUpToDate: data.booksUpToDate,
           hasManagementAccounts: data.hasManagementAccounts,

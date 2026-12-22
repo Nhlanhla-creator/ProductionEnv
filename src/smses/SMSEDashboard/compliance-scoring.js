@@ -2,6 +2,10 @@
 // Moved here unchanged from the score card (22 Dec 2026).
 import { getDocumentId } from "../../utils/documentMapping";
 import { getDocumentUrlFromAnyLocation } from "../../utils/documentLocations";
+import { annualRevenueRand } from "../../utils/revenueFigures";
+
+// Compulsory VAT registration: yearly sales above R2.3 million since 1 April 2026 (SARS; it was R1 million before).
+const VAT_THRESHOLD = 2300000;
 
 const PROFILE_ROUTE = "/profile";
 export const DOCUMENTS_ROUTE = "/my-documents";
@@ -402,16 +406,13 @@ const buildRubric = () => [
     kind: "field",
     displayName: "VAT registration",
     description: "VAT number captured",
-    importance: "Compulsory for turnover above R1m",
+    importance: "Compulsory for turnover above R2.3m",
     weights: W(0, 6, 9, 9, 9),
     where: "Legal & Compliance → add your VAT number",
     guidance:
-      "Your declared turnover is above the R1m threshold, so SARS registration is compulsory rather than optional.",
+      "Your declared turnover is above the R2.3m threshold, so SARS registration is compulsory rather than optional.",
     condition: (data) =>
-      Number.parseFloat(
-        cleanStr(data?.financialOverview?.annualRevenue).replace(/[^\d.]/g, "") ||
-          "0"
-      ) > 1000000,
+      annualRevenueRand(data) > VAT_THRESHOLD,
     read: (data) => {
       const vat = cleanStr(data?.legalCompliance?.vatNumber);
       return vat

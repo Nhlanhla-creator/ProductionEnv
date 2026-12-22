@@ -1,3 +1,4 @@
+import { annualRevenueRand } from "../../utils/revenueFigures"
 "use client"
 
 /* ════════════════════════════════════════════════════════════════════════════
@@ -237,7 +238,7 @@ export const normalizeSMEProfile = (profile = {}) => {
     amountRequested: normalizeAmount(funds.amountRequested),
     instruments: uniqueInstruments(funds.fundingInstruments),
     supportNeeded: normalizeArray(profile.productsServices?.support),
-    annualRevenue: normalizeAmount(profile.financialOverview?.annualRevenue),
+    annualRevenue: annualRevenueRand(profile),
     legalStructure: normalizeText(entity.legalStructure),
   }
 }
@@ -644,7 +645,7 @@ export function evaluateFundRequirements(req = {}, { bigScore, adjusted, evaluat
   pillar("financial", "Financial strength (Capital Appeal)", req.minimumFinancialStrength, scores.fundability)
   pillar("operational", "Operational strength", req.minimumOperational, scores.operational)
 
-  const revenue = normalizeAmount(profile?.financialOverview?.annualRevenue)
+  const revenue = annualRevenueRand(profile)
   if (req.minimumRevenue > 0 && revenue < req.minimumRevenue) {
     unmet.push({
       key: "revenue",

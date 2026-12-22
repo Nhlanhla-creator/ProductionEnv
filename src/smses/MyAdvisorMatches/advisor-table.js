@@ -1,5 +1,6 @@
 "use client"
 
+import { annualRevenueRand } from "../../utils/revenueFigures"
 import { useState, useEffect, useMemo, useCallback } from "react"
 import { createPortal } from "react-dom"
 import {
@@ -375,20 +376,13 @@ const overlapFE = (a, b) => {
   return normFE(b).some((t) => A.has(t))
 }
 
-// Was `rawRevenue.replace(...)` — threw whenever annualRevenue was a number.
-const parseCurrency = (value) => {
-  if (value === null || value === undefined) return 0
-  const n = Number.parseFloat(value.toString().replace(/[^0-9.]/g, ""))
-  return Number.isNaN(n) ? 0 : n
-}
-
 export const calculateAdvisorMatch = (smeProfile, advisorProfile) => {
   const supportFocus = toArr(smeProfile?.advisoryNeedsAssessment?.supportFocus)
   const fundingStage = (smeProfile?.entityOverview?.operationStage || "").toLowerCase()
   const smeSectors = toArr(smeProfile?.entityOverview?.economicSectors).map((s) => (s || "").toLowerCase())
   const smeLocation = (smeProfile?.entityOverview?.location || "").toLowerCase()
   const smeLegal = (smeProfile?.entityOverview?.legalStructure || "").toLowerCase()
-  const smeRevenue = parseCurrency(smeProfile?.financialOverview?.annualRevenue)
+  const smeRevenue = annualRevenueRand(smeProfile)
   const smeFE = toArr(smeProfile?.advisoryNeedsAssessment?.functionalExpertise)
 
   const advForm = advisorProfile?.formData || {}
