@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { CheckCircle, ChevronRight, ChevronLeft, Save, X, ArrowRight } from "lucide-react"
 import styles from "./AdvisorProfile.module.css"
-import AdvisorProfileSummary from "./advisor-profile-summary"
+import AdvisorMyProfile from "./AdvisorMyProfile"
 
 import Instructions from "./Instructions​"
 import PersonalProfessionalOverview from "./PersonalProfessional"
@@ -260,8 +260,10 @@ export default function AdvisorProfile() {
     setSectionLoading(false)
   }
 
-  const handleEditProfile = () => {
-    setShowSummary(false); setProfileSubmitted(false); setActiveSection("personalProfessionalOverview"); window.scrollTo(0, 0)
+  // Opens the form at the section the advisor chose on My Profile (default: the first section).
+  const handleEditProfile = (sectionId) => {
+    const target = typeof sectionId === "string" && sections.some((s) => s.id === sectionId) ? sectionId : "personalProfessionalOverview"
+    setShowSummary(false); setProfileSubmitted(false); setActiveSection(target); window.scrollTo(0, 0)
   }
 
   const renderActiveSection = () => {
@@ -401,7 +403,7 @@ export default function AdvisorProfile() {
   if (sectionLoading) return (
     <div className="loading"><div className="spinner"></div><div className="loading-message">Preparing next step...</div></div>
   )
-  if (showSummary && !showCongratulationsPopup) return <AdvisorProfileSummary data={formData} onEdit={handleEditProfile} />
+  if (showSummary && !showCongratulationsPopup) return <AdvisorMyProfile onEdit={handleEditProfile} />
 
   return (
     <div

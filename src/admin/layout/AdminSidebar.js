@@ -294,6 +294,12 @@ function AdminSidebar() {
       route: "/admin/qr-codes",
     },
     {
+      id: "advisor-verification",
+      label: "Advisor verification",
+      icon: <ShieldCheck size={18} />,
+      route: "/admin/advisor-verification",
+    },
+    {
       id: "opportunities",
       label: "BIG BIDS and RADAR",
       icon: <Radar size={18} />,

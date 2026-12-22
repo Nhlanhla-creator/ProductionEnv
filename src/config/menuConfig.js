@@ -55,12 +55,7 @@ export const advisorMenuItems = [
     icon: <User size={18} />,
     route: "/advisor-profile",
   },
-  {
-    id: "documents",
-    label: "My Documents",
-    icon: <FileText size={18} />,
-    route: "/advisor-documents",
-  },
+  // My Documents now lives inside My Profile (advisor PR 3); /advisor-documents still opens for old links.
   {
     id: "matches",
     label: "My Requests",
