@@ -32,6 +32,8 @@ const keyActivate = (fn, extra = {}) => ({
 })
 
 
+const PHONE_MAX = 768
+
 function Sidebar({ 
   menuItems, 
   userName: propUserName = null, 
@@ -48,7 +50,10 @@ function Sidebar({
   const navigate = useNavigate()
   const location = useLocation()
   const [expandedMenus, setExpandedMenus] = useState(autoExpandMenus)
-  const [isCollapsed, setIsCollapsed] = useState(false)
+  // Phones (22 Dec 2026, every role): the menu starts closed and covers the page only while open.
+  // The open/closed choice saved on a computer is kept for the computer and ignored on a phone.
+  const isPhone = () => typeof window !== "undefined" && window.innerWidth <= PHONE_MAX
+  const [isCollapsed, setIsCollapsed] = useState(() => isPhone())
   const [showHelpModal, setShowHelpModal] = useState(false)
   const { userName: hookUserName } = useHeaderProfile(
     userCollection,
@@ -65,15 +70,26 @@ function Sidebar({
 
   // Load collapse state from localStorage
   useEffect(() => {
-    const savedState = localStorage.getItem(storageKey)
+    if (isPhone()) { setIsCollapsed(true); return }
+    let savedState = null
+    try { savedState = localStorage.getItem(storageKey) } catch { /* storage may be blocked */ }
     if (savedState !== null) {
-      setIsCollapsed(JSON.parse(savedState))
+      try { setIsCollapsed(JSON.parse(savedState)) } catch { /* ignore a damaged value */ }
     }
   }, [storageKey])
 
+  // Turning a tablet or narrowing the window to phone size closes the menu.
+  useEffect(() => {
+    const onResize = () => { if (isPhone()) setIsCollapsed(true) }
+    window.addEventListener("resize", onResize)
+    return () => window.removeEventListener("resize", onResize)
+  }, [])
+
   // Save collapse state and update body class
   useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(isCollapsed))
+    if (!isPhone()) {
+      try { localStorage.setItem(storageKey, JSON.stringify(isCollapsed)) } catch { /* storage may be blocked */ }
+    }
     if (isCollapsed) {
       document.body.classList.add("sidebar-collapsed")
     } else {
@@ -338,11 +354,16 @@ function Sidebar({
     <>
       {/* Mobile Toggle */}
       <div className={`${styles.mobileToggle} ${isCollapsed ? styles.collapsed : ""}`}>
-        <button onClick={toggleSidebar} className={styles.mobileToggleBtn}>
+        <button onClick={toggleSidebar} className={styles.mobileToggleBtn} aria-label={isCollapsed ? "Open menu" : "Close menu"} aria-expanded={!isCollapsed}>
           {isCollapsed ? <Menu size={24} /> : <X size={24} />}
           <span className={styles.mobileToggleText}>Menu</span>
         </button>
       </div>
+
+      {/* Phones: tapping the page beside the open menu closes it. */}
+      {!isCollapsed && (
+        <div className={styles.phoneBackdrop} onClick={() => setIsCollapsed(true)} aria-hidden="true" />
+      )}
 
       {/* Sidebar */}
       <div className={`${styles.sidebar} ${isCollapsed ? styles.collapsed : ""}`}>
