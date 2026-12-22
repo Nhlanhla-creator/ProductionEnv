@@ -31,3 +31,11 @@ describe("NGO words for Commercial Performance", () => {
     expect(cp.label).toBe("Income and Fundraising");
   });
 });
+
+test("leftover Income Concentration labels have NGO words", () => {
+  expect(ngoWord("Spend")).toBe("Fundraising Spend");
+  expect(ngoWord("Total Spend")).toBe("Total Fundraising Spend");
+  expect(ngoWord("Top 3 Concentration")).toBe("Top 3 Income Sources");
+  expect(ngoWord("Channel Performance")).toBe("Income Channel Performance");
+  expect(ngoWord("Concentration Risk Analysis")).toBe("Income Concentration Risk");
+});

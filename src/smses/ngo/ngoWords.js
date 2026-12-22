@@ -43,6 +43,8 @@ const PHRASES = {
   "Campaign": "Campaign",
   "Revenue": "Income",
   "Marketing Spend": "Fundraising Spend",
+  "Spend": "Fundraising Spend",
+  "Total Spend": "Total Fundraising Spend",
   "Net Profit": "Net Income",
   "% of Revenue": "% of Income",
   "Total Revenue": "Total Income",

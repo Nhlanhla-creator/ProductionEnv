@@ -874,7 +874,7 @@ const MarketingReportGenerator = ({
   const [includeActions, setIncludeActions] = useState(true);
   const [periodForReport, setPeriodForReport] = useState(period);
   const [generating, setGenerating] = useState(false);
-  const [reportTitle, setReportTitle] = useState(`Marketing & Sales Report - ${new Date().toLocaleDateString()}`);
+  const [reportTitle, setReportTitle] = useState(`${NGO_VIEW ? "Income and Fundraising" : "Marketing & Sales"} Report - ${new Date().toLocaleDateString()}`);
 
   const [actions, setActions] = useState([]);
   const [loadingActions, setLoadingActions] = useState(true);
@@ -1153,17 +1153,17 @@ const MarketingReportGenerator = ({
           <table style="width:100%; border-collapse:collapse; font-size:9pt;">
             <thead><tr style="background:#33231e; color:#fff;">
               <th style="padding:4px 8px; border:1px solid #ddd; text-align:left;">${nameLabel}</th>
-              <th style="padding:4px 8px; border:1px solid #ddd; text-align:center;">Revenue</th>
+              <th style="padding:4px 8px; border:1px solid #ddd; text-align:center;">${w("Revenue")}</th>
               <th style="padding:4px 8px; border:1px solid #ddd; text-align:center;">%</th>
             </tr></thead><tbody>${rows}</tbody>
           </table>
         </div>`;
       };
-      concentrationHtml = `<h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Revenue Concentration — current snapshot (undated)</h2>
+      concentrationHtml = `<h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">${w("Revenue Concentration")} — current snapshot (undated)</h2>
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px;">
-          ${buildTable(c.channels, "Channel", "Top 3 Channels")}
-          ${buildTable(c.customers, "Customer", "Top 3 Customers")}
-          ${buildTable(c.segments, "Segment", "Top 3 Segments")}
+          ${buildTable(c.channels, w("Channel"), w("Top 3 Channels"))}
+          ${buildTable(c.customers, w("Customer"), w("Top 3 Customers"))}
+          ${buildTable(c.segments, w("Segment"), w("Top 3 Segments"))}
         </div>`;
     }
 
@@ -1180,13 +1180,13 @@ const MarketingReportGenerator = ({
           <td style="padding:4px 8px; border:1px solid #ddd; text-align:center; color:${roi >= 0 ? '#166534' : '#991b1b'}; font-weight:600;">${roi.toFixed(1)}%</td>
         </tr>`;
       });
-      campaignsHtml = `<h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Campaign Performance — current snapshot (undated)</h2>
+      campaignsHtml = `<h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">${w("Campaign Performance")} — current snapshot (undated)</h2>
         <table style="width:100%; border-collapse:collapse; font-size:9pt; margin:8px 0;">
           <thead><tr style="background:#33231e; color:#fff;">
-            <th style="padding:4px 8px; border:1px solid #ddd; text-align:left;">Campaign</th>
+            <th style="padding:4px 8px; border:1px solid #ddd; text-align:left;">${w("Campaign")}</th>
             <th style="padding:4px 8px; border:1px solid #ddd; text-align:center;">Cost</th>
-            <th style="padding:4px 8px; border:1px solid #ddd; text-align:center;">Revenue</th>
-            <th style="padding:4px 8px; border:1px solid #ddd; text-align:center;">ROI %</th>
+            <th style="padding:4px 8px; border:1px solid #ddd; text-align:center;">${w("Revenue")}</th>
+            <th style="padding:4px 8px; border:1px solid #ddd; text-align:center;">${w("ROI %")}</th>
           </tr></thead><tbody>${campRows}</tbody></table>`;
     }
 
@@ -1242,7 +1242,7 @@ const MarketingReportGenerator = ({
         </tr>`;
       });
       actionsHtml = `<h2 style="color:#372C27; border-bottom:2px solid #ded8d4; padding-bottom:6px; margin-top:24px;">Actions</h2>
-        <p style="font-size:10pt; color:#6b5b55;">${data.actions.length} actions related to Marketing & Sales</p>
+        <p style="font-size:10pt; color:#6b5b55;">${data.actions.length} actions related to ${NGO_VIEW ? "Income and Fundraising" : "Marketing & Sales"}</p>
         <table style="width:100%; border-collapse:collapse; font-size:9pt; margin:8px 0;">
           <thead><tr style="background:#33231e; color:#fff;">
             <th style="padding:6px 10px; border:1px solid #ddd; text-align:left;">Action</th>
@@ -1275,13 +1275,13 @@ const MarketingReportGenerator = ({
         </div>` : ""}
         ${sectionsHtml}${pipelineHtml}${concentrationHtml}${campaignsHtml}${analysisHtml}${actionsHtml}
         <p style="color:#8a7a74; font-size:8pt; text-align:center; margin-top:40px; border-top:1px solid #ded8d4; padding-top:16px;">
-          Marketing & Sales Performance Report · Generated from RAPS Platform
+          ${NGO_VIEW ? "Income and Fundraising" : "Marketing & Sales"} Performance Report · Generated from RAPS Platform
         </p>
       </body></html>`;
   };
 
   return (
-    <Modal title="Generate Marketing & Sales Report" subtitle="Select what to include in the Word document" icon={<FileText size={17} />} onClose={onClose} width={680}
+    <Modal title={NGO_VIEW ? "Generate Income and Fundraising Report" : "Generate Marketing & Sales Report"} subtitle="Select what to include in the Word document" icon={<FileText size={17} />} onClose={onClose} width={680}
       footer={<>
         <button onClick={onClose} style={btnGhost}>Cancel</button>
         <button onClick={generateReport} disabled={generating || !Object.values(selectedTabs).some(v => v)}
@@ -1762,7 +1762,7 @@ const Top3Concentration = ({ data, isInvestorView, onDataChange, onUpdate, onDel
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead><tr style={{ background: T.header }}>
               <th style={{ padding: "8px 12px", color: "#fff", fontSize: "11px", textAlign: "left" }}>Name</th>
-              <th style={{ padding: "8px 12px", color: "#fff", fontSize: "11px", textAlign: "right" }}>Revenue</th>
+              <th style={{ padding: "8px 12px", color: "#fff", fontSize: "11px", textAlign: "right" }}>{w("Revenue")}</th>
               <th style={{ padding: "8px 12px", color: "#fff", fontSize: "11px", textAlign: "right" }}>%</th>
               {!isInvestorView && (
                 <th style={{ padding: "8px 12px", color: "#fff", fontSize: "11px", textAlign: "center", width: 90 }}>Actions</th>
@@ -2205,11 +2205,11 @@ const ConcentrationRiskBarChart = ({ data, isInvestorView, onDataChange, onUpdat
           <div style={{ fontSize: "18px", fontWeight: 700, color: T.ink }}>R {totalRevenue.toLocaleString()}</div>
         </div>
         <div style={{ ...cardS, padding: "12px 14px" }}>
-          <div style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: T.muted }}>Total Spend</div>
+          <div style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: T.muted }}>{w("Total Spend")}</div>
           <div style={{ fontSize: "18px", fontWeight: 700, color: T.ink }}>R {totalSpend.toLocaleString()}</div>
         </div>
         <div style={{ ...cardS, padding: "12px 14px" }}>
-          <div style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: T.muted }}>Top 3 Concentration</div>
+          <div style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: T.muted }}>{w("Top 3 Concentration")}</div>
           <div style={{ fontSize: "18px", fontWeight: 700, color: top3Concentration > 70 ? T.red : top3Concentration > 50 ? T.amber : T.green }}>{top3Concentration.toFixed(1)}%</div>
         </div>
         <div style={{ ...cardS, padding: "12px 14px" }}>
@@ -2226,9 +2226,9 @@ const ConcentrationRiskBarChart = ({ data, isInvestorView, onDataChange, onUpdat
           <Info size={14} style={{ marginTop: "2px", flexShrink: 0 }} />
           <div>
             <strong>{w("Concentration Risk Analysis")}:</strong> Top 3 {NGO_VIEW ? "income channels" : "channels"} represent {top3Concentration.toFixed(1)}% of total {NGO_VIEW ? "income" : "revenue"}.
-            {top3Concentration > 70 ? " High concentration risk — consider diversifying revenue streams."
-              : top3Concentration > 50 ? " Moderate concentration risk — monitor top channels closely."
-              : " Low concentration risk — revenue is well distributed."}
+            {top3Concentration > 70 ? (NGO_VIEW ? " High concentration risk — look for more funders and income sources." : " High concentration risk — consider diversifying revenue streams.")
+              : top3Concentration > 50 ? (NGO_VIEW ? " Moderate concentration risk — keep a close eye on your main funders." : " Moderate concentration risk — monitor top channels closely.")
+              : (NGO_VIEW ? " Low concentration risk — income is well spread across funders." : " Low concentration risk — revenue is well distributed.")}
           </div>
         </div>
       </div>
@@ -2236,10 +2236,10 @@ const ConcentrationRiskBarChart = ({ data, isInvestorView, onDataChange, onUpdat
       <div style={{ border: `1px solid ${T.lineSoft}`, borderRadius: "8px", overflow: "hidden" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead><tr style={{ background: T.header }}>
-            <th style={{ padding: "8px 12px", color: "#fff", fontSize: "11px", textAlign: "left" }}>Channel</th>
-            <th style={{ padding: "8px 12px", color: "#fff", fontSize: "11px", textAlign: "right" }}>Revenue</th>
-            <th style={{ padding: "8px 12px", color: "#fff", fontSize: "11px", textAlign: "right" }}>Spend</th>
-            <th style={{ padding: "8px 12px", color: "#fff", fontSize: "11px", textAlign: "right" }}>ROI %</th>
+            <th style={{ padding: "8px 12px", color: "#fff", fontSize: "11px", textAlign: "left" }}>{w("Channel")}</th>
+            <th style={{ padding: "8px 12px", color: "#fff", fontSize: "11px", textAlign: "right" }}>{w("Revenue")}</th>
+            <th style={{ padding: "8px 12px", color: "#fff", fontSize: "11px", textAlign: "right" }}>{w("Spend")}</th>
+            <th style={{ padding: "8px 12px", color: "#fff", fontSize: "11px", textAlign: "right" }}>{w("ROI %")}</th>
             {!isInvestorView && (
               <th style={{ padding: "8px 12px", color: "#fff", fontSize: "11px", textAlign: "center", width: 100 }}>Actions</th>
             )}
@@ -3018,7 +3018,7 @@ const Top3PanelEditor = ({ data, onSave }) => {
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead><tr style={{ background: T.header }}>
             <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "left" }}>Name</th>
-            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "right" }}>Revenue</th>
+            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "right" }}>{w("Revenue")}</th>
             <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "right" }}>%</th>
           </tr></thead>
           <tbody>
@@ -3072,9 +3072,9 @@ const ChannelPerfPanelEditor = ({ data, onSave }) => {
       <div style={{ border: `1px solid ${T.lineSoft}`, borderRadius: "8px", overflow: "hidden" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead><tr style={{ background: T.header }}>
-            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "left" }}>Channel</th>
-            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "right" }}>Revenue</th>
-            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "right" }}>Spend</th>
+            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "left" }}>{w("Channel")}</th>
+            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "right" }}>{w("Revenue")}</th>
+            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "right" }}>{w("Spend")}</th>
             <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "center" }}>—</th>
           </tr></thead>
           <tbody>
@@ -3129,9 +3129,9 @@ const RiskAnalysisPanelEditor = ({ data, onSave }) => {
       <div style={{ border: `1px solid ${T.lineSoft}`, borderRadius: "8px", overflow: "hidden" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead><tr style={{ background: T.header }}>
-            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "left" }}>Channel</th>
-            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "right" }}>Revenue</th>
-            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "right" }}>Spend</th>
+            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "left" }}>{w("Channel")}</th>
+            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "right" }}>{w("Revenue")}</th>
+            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "right" }}>{w("Spend")}</th>
           </tr></thead>
           <tbody>
             {local.map((item, i) => (
@@ -3176,9 +3176,9 @@ const CampaignPanelEditor = ({ data, onSave }) => {
       <div style={{ border: `1px solid ${T.lineSoft}`, borderRadius: "8px", overflow: "hidden" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead><tr style={{ background: T.header }}>
-            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "left" }}>Campaign</th>
+            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "left" }}>{w("Campaign")}</th>
             <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "right" }}>Cost</th>
-            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "right" }}>Revenue</th>
+            <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "right" }}>{w("Revenue")}</th>
             <th style={{ padding: "6px 10px", color: "#fff", fontSize: "11px", textAlign: "center" }}>—</th>
           </tr></thead>
           <tbody>
@@ -3573,7 +3573,7 @@ const AddActionModal = ({ kpi, period, fy, categoryName, tabName, userId, onClos
       </div>
       <div style={{ ...cardS, background: T.panel, marginTop: "12px", fontSize: "12.5px", color: T.muted }}>
         <Info size={13} style={{ marginRight: "6px" }} />
-        This action will be added to the Integrated Actions module and tracked in your Marketing & Sales review.
+        This action will be added to the Integrated Actions module and tracked in your {NGO_VIEW ? "Income and Fundraising" : "Marketing & Sales"} review.
       </div>
     </Modal>
   );
@@ -4372,7 +4372,7 @@ const MarketingSales = () => {
 
       {!isKpiTableTab && panels.includes("top3") && (
         <div style={{ ...cardS, marginBottom: "20px" }}>
-          <h3 style={{ color: T.accent, marginTop: 0, marginBottom: "15px", fontSize: "15px", fontWeight: 600 }}>Top 3 Concentration</h3>
+          <h3 style={{ color: T.accent, marginTop: 0, marginBottom: "15px", fontSize: "15px", fontWeight: 600 }}>{w("Top 3 Concentration")}</h3>
           <Top3Concentration
             isInvestorView={isInvestorView}
             onUpdate={handlePanelRowUpdate}
@@ -4382,7 +4382,7 @@ const MarketingSales = () => {
       )}
       {!isKpiTableTab && panels.includes("channelPerf") && (
         <div style={{ ...cardS, marginBottom: "20px" }}>
-          <h3 style={{ color: T.accent, marginTop: 0, marginBottom: "15px", fontSize: "15px", fontWeight: 600 }}>Channel Performance</h3>
+          <h3 style={{ color: T.accent, marginTop: 0, marginBottom: "15px", fontSize: "15px", fontWeight: 600 }}>{w("Channel Performance")}</h3>
           <ChannelPerformanceTable
             isInvestorView={isInvestorView}
             onUpdate={handlePanelRowUpdate}
@@ -4392,7 +4392,7 @@ const MarketingSales = () => {
       )}
       {!isKpiTableTab && panels.includes("riskAnalysis") && (
         <div style={{ ...cardS, background: T.panel, marginBottom: "20px" }}>
-          <h3 style={{ color: T.accent, marginTop: 0, marginBottom: "15px", fontSize: "15px", fontWeight: 600 }}>Concentration Risk Analysis</h3>
+          <h3 style={{ color: T.accent, marginTop: 0, marginBottom: "15px", fontSize: "15px", fontWeight: 600 }}>{w("Concentration Risk Analysis")}</h3>
           <ConcentrationRiskBarChart
             isInvestorView={isInvestorView}
             onUpdate={handlePanelRowUpdate}
