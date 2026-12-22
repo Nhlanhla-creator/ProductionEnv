@@ -14,6 +14,7 @@ import { CustomerReviewsCard } from "./customer-reviews-card"
 import BigScoreView from "./BigScoreView"
 import { useSettledScores } from "./useSettledScores"
 import { rememberLatestScore } from "../../utils/latestScore"
+import { askServerToSaveScore } from "../../services/saveScore"
 import { buildComplianceAssessment } from "./compliance-score"
 import { calculateOriginalBIG, universalGate } from "./big-score-methodology"
 import { doc, getDoc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore"
@@ -1209,6 +1210,12 @@ const [userRole, setUserRole] = useState(null);
     if (isInvestorView || isBigScoreOnlyView || !settledScores || !settledStage) return
     rememberLatestScore(targetUserId, { scores: settledScores, stage: settledStage, gateCap: gate?.cap })
   }, [targetUserId, settledScores, settledStage, gate, isInvestorView, isBigScoreOnlyView])
+  // Once the score has settled, the server works it out from the same records and saves it, so funders and other
+  // partners see it too. The history below updates by itself when it has.
+  useEffect(() => {
+    if (isInvestorView || isBigScoreOnlyView || !settledScores) return
+    askServerToSaveScore(targetUserId)
+  }, [targetUserId, settledScores, isInvestorView, isBigScoreOnlyView])
 
   useEffect(() => {
     if (!targetUserId) return undefined

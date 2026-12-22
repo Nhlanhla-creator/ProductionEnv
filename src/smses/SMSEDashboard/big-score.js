@@ -1,13 +1,13 @@
 "use client"
 
 import { ChevronDown, CheckCircle, TrendingUp, AlertCircle, FileText } from 'lucide-react'
-import { doc, updateDoc, setDoc, serverTimestamp, getDoc } from "firebase/firestore"
+import { doc, getDoc } from "firebase/firestore"
 import { db } from "../../firebaseConfig"
 import NeedHelp from "../../NeedHelp"
 import { useNavigate } from "react-router-dom"
 import { useState, useEffect, useRef, useMemo } from "react"
 import ScoreExplorer from "./ScoreExplorer"
-import { COMPONENT_WEIGHTS, resolveStage, weightedBigScore, METHODOLOGY_VERSION } from "./big-score-methodology"
+import { COMPONENT_WEIGHTS, resolveStage, weightedBigScore } from "./big-score-methodology"
 import { IMPROVE_PROMPT_BELOW } from "./BigScoreView"
 
 
@@ -88,7 +88,6 @@ export function BigScoreCard({
 
   // FIX 1: Track state more carefully with refs
   const savedBigScoreRef = useRef(null)
-  const isSavingRef = useRef(false)
   const [savedLoaded, setSavedLoaded] = useState(false)
   const lastCalculatedScoreRef = useRef(null) // Track the last calculated score
 
@@ -171,102 +170,10 @@ export function BigScoreCard({
         onScoreUpdate(newBigScore)
       }
 
-      saveIfChanged(newBigScore)
+      // Saving is the server's job (Dashboard asks it): see backend/score/saveScore.js.
     }
 
  }, [complianceScore, legitimacyScore, fundabilityScore, leadershipScore, operationalScore, profileData?.id, profileData?.formData, onScoreUpdate, gateCap, savedLoaded])
-
-  // The page now waits for every pillar before it passes scores here, so a drop is a real drop: save it at once.
-  // (The old five-second wait lost it whenever the person moved to another page.)
-  const saveIfChanged = (newScore) => {
-    if (newScore !== savedBigScoreRef.current) executeSave(newScore)
-  }
-
-  const executeSave = async (bigScoreValue) => {
-    // Prevent multiple simultaneous saves
-    if (isSavingRef.current) {
-      // console.log("[SAVE] Save already in progress - skipping")
-      return
-    }
-
-    // Don't save if we already have this exact score saved
-    if (savedBigScoreRef.current === bigScoreValue) {
-      // console.log(`[SAVE] Score ${bigScoreValue} already saved - skipping`)
-      return
-    }
-
-    isSavingRef.current = true
-
-    try {
-      const smeName = profileData?.formData?.entityOverview?.registeredName || "Unnamed SME"
-      const now = new Date().toISOString()
-
-      // Get existing document to check previous score and history
-      const evaluationRef = doc(db, "bigEvaluations", profileData.id)
-      const evaluationSnap = await getDoc(evaluationRef)
-
-      let scoreHistory = []
-
-      if (evaluationSnap.exists()) {
-        const existingData = evaluationSnap.data()
-        scoreHistory = existingData.scoreHistory || []
-      }
-
-      // Add new score to history. Since 14 Dec 2026 each entry also keeps the pillar scores, the methodology
-      // version and the status, so a change of method can be told apart from a real improvement. The full
-      // history moves to the server in the backend round.
-      scoreHistory.push({
-        score: bigScoreValue,
-        timestamp: now,
-        pillars: { compliance: complianceScore, legitimacy: legitimacyScore, leadership: leadershipScore, operational: operationalScore, capitalAppeal: fundabilityScore },
-        methodologyVersion: METHODOLOGY_VERSION,
-        status: methodStatus || "assessed",
-      })
-
-      if (scoreHistory.length > 24) {
-        scoreHistory = scoreHistory.slice(-24)
-      }
-
-      // Save to bigEvaluations collection with score history
-      await setDoc(
-        evaluationRef,
-        {
-          smeName: smeName,
-          scores: {
-            compliance: complianceScore,
-            legitimacy: legitimacyScore,
-            fundability: fundabilityScore,
-            leadership: leadershipScore,
-            governanceLeadership: leadershipScore, // legacy alias for readers not yet migrated
-            operational: operationalScore,
-            bigScore: bigScoreValue,
-            lastUpdated: now,
-          },
-          scoreHistory: scoreHistory,
-          updatedAt: now,
-          createdAt: serverTimestamp(),
-        },
-        { merge: true },
-      )
-
-      // Update universalProfiles collection
-      const profileRef = doc(db, "universalProfiles", profileData.id)
-      await updateDoc(profileRef, {
-        bigScore: bigScoreValue,
-        bigScoreUpdatedAt: now,
-      })
-
-      // console.log(`[SAVE SUCCESS] BIG Score ${bigScoreValue} saved to database`)
-
-      // Update saved score ref
-      savedBigScoreRef.current = bigScoreValue
-
-    } catch (err) {
-      console.error("[SAVE ERROR] Failed to update BIG Score in Firestore:", err)
-    } finally {
-      isSavingRef.current = false
-    }
-  }
 
   const dismissLowScore = () => {
     setShowCatalystPopup(false)

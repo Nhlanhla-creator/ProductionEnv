@@ -11,7 +11,7 @@
  *   solvencyMetrics    users/{uid}/solvencyScores/{year}.rawMetrics, or null
  * }
  */
-import { METHODOLOGY_VERSION, resolveStage, universalGate, weightedBigScore } from "./big-score-methodology"
+import { METHODOLOGY_VERSION, calculateOriginalBIG, resolveStage, universalGate, weightedBigScore } from "./big-score-methodology"
 import { assessAll, bestOf, businessPlanFrom, creditReportFrom, financialStatementsFrom, isAppComplete, pitchDeckFrom, solvencyFrom, REQUIRED_FUNDING_SECTIONS } from "./capital-appeal-scoring"
 import { buildComplianceAssessment } from "./compliance-scoring"
 import { computeAll, scopedScore } from "./governance-scoring"
@@ -44,8 +44,13 @@ export function scoreCompany({ profile, cvs = [], verdicts = {}, applications = 
   }
   const gate = universalGate(compliance.documents || [])
   const { stage, status: stageStatus } = resolveStage(profile)
+  const { status } = calculateOriginalBIG({
+    profileData: profile, complianceItems: compliance.documents || [],
+    scores: { compliance: scores.compliance, legitimacy: scores.legitimacy, governanceLeadership: scores.leadership, operational: scores.operational, capitalAppeal: scores.fundability },
+  })
   return {
     scores,
+    status, // "assessed", "Provisional" or "Not assessed", as My BIG Score says it
     bigScore: weightedBigScore(scores, stage || "startup", gate.cap),
     stage: stage || null,
     stageStatus,
