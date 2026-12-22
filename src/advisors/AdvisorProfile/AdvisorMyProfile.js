@@ -10,15 +10,14 @@
 import React, { useEffect, useMemo, useState } from "react"
 import { onAuthStateChanged } from "firebase/auth"
 import { collection, doc, getDocs, onSnapshot, query, serverTimestamp, setDoc, where } from "firebase/firestore"
-import { BadgeCheck, CheckCircle2, Circle, Clock, ExternalLink, FileText, MapPin, Pencil, ShieldCheck, Upload, Users, X } from "lucide-react"
-import { useNavigate } from "react-router-dom"
+import { AlertTriangle, BadgeCheck, CheckCircle2, Circle, Clock, ExternalLink, FileText, MapPin, Pencil, ShieldCheck, Sparkles, Upload, Users, X } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
-import { QUESTIONNAIRE, VERIFIED_AT, advisorName, questionnaireStatus, verificationScore } from "../advisorModel"
+import { QUESTIONNAIRE, VERIFIED_AT, advisorName, documentState, questionnaireStatus, verificationScore } from "../advisorModel"
+import { aiCheckable, checkExisting, uploadDocument } from "./documentActions"
 import { documentsList } from "./documentsconfig"
 
 const ADVISOR_SME_COLLECTION = "AdvisorApplications"
-const DOCUMENTS_ROUTE = "/advisor-profile/required-documents"
 
 const card = { ...ui.card, padding: 20, minWidth: 0 }
 const h2 = { ...TYPE.h3, margin: 0, color: INK.ink }
@@ -89,8 +88,64 @@ function Bar({ points, max }) {
 
 function DocState({ state }) {
   if (state === "checked") return <span style={chip(STATUS.goodSoft, STATUS.good)}><BadgeCheck size={13} aria-hidden="true" />Checked by BIG</span>
-  if (state === "waiting") return <span style={chip(STATUS.warnSoft, STATUS.warn)}><Clock size={13} aria-hidden="true" />Waiting for BIG check</span>
+  if (state === "ai-passed") return <span style={chip(STATUS.goodSoft, STATUS.good)}><Sparkles size={13} aria-hidden="true" />Passed AI check</span>
+  if (state === "ai-failed") return <span style={chip(STATUS.badSoft, STATUS.bad)}><AlertTriangle size={13} aria-hidden="true" />Didn't pass AI check</span>
+  if (state === "waiting") return <span style={chip(STATUS.warnSoft, STATUS.warn)}><Clock size={13} aria-hidden="true" />Not checked yet</span>
   return <span style={chip()}>Not uploaded</span>
+}
+
+/** One document row: view, upload or replace, and the AI check's answer. */
+function DocumentRow({ uid, def, stored, aiCheck, bigCheck, advisorName }) {
+  const [busy, setBusy] = useState("")
+  const [note, setNote] = useState("")
+  const inputId = `upload-${def.id}`
+  const files = filesOf(stored)
+  const state = documentState(stored, aiCheck, bigCheck)
+  const points = { idPassport: 15, cvResume: 10, certifications: 5 }[def.id]
+  const onPick = async (e) => {
+    const file = e.target.files && e.target.files[0]
+    e.target.value = ""
+    if (!file) return
+    setBusy(aiCheckable(def.id) ? "Uploading and checking…" : "Uploading…"); setNote("")
+    try { await uploadDocument({ uid, docDef: def, file, current: stored, advisorName }) } catch (err) { setNote(err.message || "Upload failed. Try again.") } finally { setBusy("") }
+  }
+  const onCheck = async () => {
+    setBusy("Checking…"); setNote("")
+    try { await checkExisting({ uid, docId: def.id, fileUrl: fileUrl(files[0]), advisorName }) } catch (err) { setNote(err.message) } finally { setBusy("") }
+  }
+  return (
+    <div className="mp-row" style={{ alignItems: "flex-start" }}>
+      <FileText size={18} color={INK.muted} aria-hidden="true" style={{ marginTop: 2 }} />
+      <div style={{ flex: 1, minWidth: 180, display: "grid", gap: 4 }}>
+        <div style={{ ...TYPE.small, fontWeight: 600, color: INK.ink }}>
+          {def.label.replace(" (Optional)", "")}
+          <span style={{ color: INK.muted, fontWeight: 400 }}>{def.required ? "" : " · optional"}{points ? ` · ${points} points` : ""}</span>
+        </div>
+        {files.length > 0 && (
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            {files.map((f, i) => (
+              <a key={i} href={fileUrl(f)} target="_blank" rel="noopener noreferrer" style={{ ...ui.quiet, fontSize: 13 }}>
+                {files.length > 1 ? (i === 0 ? "Newest file" : `File ${files.length - i}`) : "View file"}<ExternalLink size={12} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        )}
+        {aiCheck && aiCheck.fileUrl === fileUrl(files[0]) && aiCheck.message && state !== "checked" && (
+          <p style={{ ...TYPE.meta, fontWeight: 400, color: state === "ai-failed" ? STATUS.bad : INK.muted, margin: 0 }}>AI: {aiCheck.message}</p>
+        )}
+        {busy && <p role="status" style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted, margin: 0 }}>{busy}</p>}
+        {note && <p role="alert" style={{ ...TYPE.meta, fontWeight: 400, color: STATUS.bad, margin: 0 }}>{note}</p>}
+      </div>
+      {aiCheckable(def.id) && <DocState state={state} />}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {state === "waiting" && aiCheckable(def.id) && <button type="button" onClick={onCheck} disabled={!!busy} style={{ ...ui.button, padding: "7px 12px" }}><Sparkles size={15} aria-hidden="true" />Check with AI</button>}
+        <label htmlFor={inputId} style={{ ...ui.button, padding: "7px 12px", opacity: busy ? 0.6 : 1, pointerEvents: busy ? "none" : "auto" }}>
+          <Upload size={15} aria-hidden="true" />{files.length ? (def.multiple ? "Add" : "Replace") : "Upload"}
+        </label>
+        <input id={inputId} type="file" accept={def.accept} onChange={onPick} disabled={!!busy} style={{ position: "absolute", width: 1, height: 1, opacity: 0 }} />
+      </div>
+    </div>
+  )
 }
 
 function QuestionnaireDialog({ uid, answers, onClose }) {
@@ -260,7 +315,6 @@ function Preview({ profile, name, v }) {
 }
 
 export default function AdvisorMyProfile({ onEdit }) {
-  const navigate = useNavigate()
   const [uid, setUid] = useState(null)
   const [profile, setProfile] = useState(null)
   const [userDoc, setUserDoc] = useState({})
@@ -290,11 +344,15 @@ export default function AdvisorMyProfile({ onEdit }) {
   // The next three things that raise the score most, in the order an advisor can do them.
   const next = [
     ...prof.items.filter((i) => !i.ok).map((i) => ({ text: `Complete ${i.label.toLowerCase()}`, pts: 5, go: () => onEdit(i.id) })),
-    ...docs.items.filter((d) => d.state === "missing").map((d) => ({ text: `Upload your ${d.id === "cvResume" ? "CV" : d.label.toLowerCase()}`, pts: d.points, go: () => navigate(DOCUMENTS_ROUTE) })),
+    ...docs.items.filter((d) => d.state !== "checked" && d.state !== "ai-passed").map((d) => ({
+      text: d.state === "missing" ? `Upload your ${d.id === "cvResume" ? "CV" : d.label.toLowerCase()}` : d.state === "ai-failed" ? `Upload a clearer ${d.id === "cvResume" ? "CV" : d.label.toLowerCase()}` : `Check your ${d.id === "cvResume" ? "CV" : d.label.toLowerCase()} with AI`,
+      pts: d.points, go: () => document.getElementById("doc-title")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    })),
     ...q.items.filter((s) => !s.done).map((s) => ({ text: `Questionnaire: ${s.label.toLowerCase()}`, pts: 5, go: () => setOpen("questionnaire") })),
     ...(refs.refs < 2 ? [{ text: `Add ${refs.refs ? "one more reference" : "two references"}`, pts: (2 - refs.refs) * 5, go: () => setOpen("references") }] : []),
   ].sort((a, b) => b.pts - a.pts).slice(0, 3)
   const waiting = docs.items.filter((d) => d.state === "waiting")
+
 
   return (
     <main className="big-kit" style={{ background: INK.canvas, minHeight: "100%", padding: "24px clamp(12px, 3vw, 32px)", fontFamily: "Inter, sans-serif", boxSizing: "border-box" }}>
@@ -313,9 +371,10 @@ export default function AdvisorMyProfile({ onEdit }) {
           <section aria-labelledby="vs-title" style={card}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16, flexWrap: "wrap" }}>
               <h2 id="vs-title" style={{ ...h2, flex: 1 }}>Verification score</h2>
-              {v.verified
-                ? <span style={chip(STATUS.goodSoft, STATUS.good)}><BadgeCheck size={14} aria-hidden="true" />Verified</span>
-                : <span style={chip()}>{v.toVerified} points to Verified</span>}
+              {v.approval === "approved" && <span style={chip(STATUS.goodSoft, STATUS.good)}><BadgeCheck size={14} aria-hidden="true" />Verified by BIG</span>}
+              {v.approval === "pending" && <span style={chip(STATUS.warnSoft, STATUS.warn)}><Clock size={14} aria-hidden="true" />Waiting for BIG approval</span>}
+              {v.approval === "rejected" && <span style={chip(STATUS.badSoft, STATUS.bad)}>Not approved yet</span>}
+              {v.approval === "not-ready" && <span style={chip()}>{v.toVerified} points to go</span>}
             </div>
             <div className="mp-score">
               <ScoreRing score={v.score} />
@@ -330,7 +389,10 @@ export default function AdvisorMyProfile({ onEdit }) {
                 ))}
               </div>
             </div>
-            <p style={{ ...muted, marginTop: 14 }}>Verified at {VERIFIED_AT}. SMEs and NGOs see the Verified badge, not your score. Documents count once BIG has checked them{waiting.length ? `: ${waiting.length} waiting now` : ""}.</p>
+            <p style={{ ...muted, marginTop: 14 }}>At {VERIFIED_AT} a BIG person reviews your profile and approves the Verified badge. SMEs and NGOs see the badge, not your score.{waiting.length ? ` ${waiting.length} ${waiting.length === 1 ? "document hasn't" : "documents haven't"} been checked yet.` : ""}</p>
+            {v.approval === "rejected" && profile.bigApproval && profile.bigApproval.note && (
+              <p role="note" style={{ ...TYPE.small, color: STATUS.bad, background: STATUS.badSoft, borderRadius: RADIUS.control, padding: "8px 12px", margin: "10px 0 0" }}>BIG: {profile.bigApproval.note}</p>
+            )}
             {next.length > 0 && (
               <div style={{ marginTop: 16 }}>
                 <h3 style={{ ...TYPE.meta, color: INK.muted, textTransform: "uppercase", letterSpacing: "0.04em", margin: "0 0 4px" }}>Next steps</h3>
@@ -347,33 +409,11 @@ export default function AdvisorMyProfile({ onEdit }) {
           </section>
 
           <section aria-labelledby="doc-title" style={card}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 4 }}>
-              <h2 id="doc-title" style={{ ...h2, flex: 1 }}>Documents</h2>
-              <button type="button" onClick={() => navigate(DOCUMENTS_ROUTE)} style={ui.button}><Upload size={16} aria-hidden="true" />Upload or replace</button>
-            </div>
-            <p style={muted}>Private to you and BIG. BIG checks each one by hand and marks it here.</p>
-            {documentsList.map((d) => {
-              const files = filesOf(storedDocs[d.id])
-              const state = files.length ? (checks[d.id] && checks[d.id].status === "checked" ? "checked" : "waiting") : "missing"
-              return (
-                <div key={d.id} className="mp-row">
-                  <FileText size={18} color={INK.muted} aria-hidden="true" />
-                  <div style={{ flex: 1, minWidth: 160 }}>
-                    <div style={{ ...TYPE.small, fontWeight: 600, color: INK.ink }}>{d.label.replace(" (Optional)", "")}{d.required ? "" : <span style={{ color: INK.muted, fontWeight: 400 }}> · optional</span>}</div>
-                    {files.length > 0 && (
-                      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-                        {files.map((f, i) => (
-                          <a key={i} href={fileUrl(f)} target="_blank" rel="noopener noreferrer" style={{ ...ui.quiet, fontSize: 13 }}>
-                            {(f && f.name) || (files.length > 1 ? `File ${i + 1}` : "View file")}<ExternalLink size={12} aria-hidden="true" />
-                          </a>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <DocState state={state} />
-                </div>
-              )
-            })}
+            <h2 id="doc-title" style={{ ...h2, marginBottom: 4 }}>Documents</h2>
+            <p style={muted}>Private to you and BIG. Each ID, CV and certificate is checked by AI as you upload it and counts straight away. A BIG person reviews everything before you're Verified.</p>
+            {documentsList.map((d) => (
+              <DocumentRow key={d.id} uid={uid} def={d} stored={storedDocs[d.id]} aiCheck={(profile.aiChecks || {})[d.id]} bigCheck={checks[d.id]} advisorName={name} />
+            ))}
           </section>
 
           <section aria-labelledby="qr-title" style={card}>

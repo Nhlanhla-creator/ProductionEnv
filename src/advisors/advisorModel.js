@@ -188,11 +188,11 @@ export function meetingSlots(times = [], timeZone = "Africa/Johannesburg", minut
 }
 
 /* ------------------------------------------------------------------------------------------------
- * Verification score (agreed 21 Dec; prototype approved). 0 to 100, Verified badge at 80.
- * Profile 25, documents checked by BIG 30, questionnaire 25, references and track record 20.
- * Worked out on the page from what is on file; never stored by the advisor (the rules block
- * advisors from writing `verificationScore`). Documents count only once BIG has checked them,
- * in `bigChecks.{docId}.status === "checked"`, which BIG writes, not the advisor.
+ * Verification score (agreed 21 Dec, updated 22 Dec: AI checks documents, a BIG person approves).
+ * 0 to 100: profile 25, documents 30, questionnaire 25, references and track record 20.
+ * A document earns its points when the AI check passed on the file now on record, or BIG checked it.
+ * The Verified badge needs 80 or more AND a BIG person's approval (`bigApproval`, written by BIG only;
+ * later a third-party Home Affairs check writes there too). Worked out on the page, never stored.
  * ---------------------------------------------------------------------------------------------- */
 export const VERIFIED_AT = 80
 
@@ -270,13 +270,13 @@ export function verificationScore(profile = {}, requests = []) {
   const done = profile.completedSections || {}
   const docs = (profile.formData && profile.formData.requiredDocuments) || {}
   const checks = profile.bigChecks || {}
+  const ai = profile.aiChecks || {}
   const refs = Array.isArray(profile.references) ? profile.references : []
 
   const profileItems = PROFILE_SECTIONS.filter((s) => s.id !== "requiredDocuments").map((s) => ({ id: s.id, label: s.label, ok: done[s.id] === true, points: 5 }))
   const docItems = CHECKED_DOCS.map((d) => {
-    const onFile = hasFile(docs[d.id])
-    const checked = onFile && checks[d.id] && checks[d.id].status === "checked"
-    return { ...d, onFile, checked, state: checked ? "checked" : onFile ? "waiting" : "missing" }
+    const state = documentState(docs[d.id], ai[d.id], checks[d.id])
+    return { ...d, onFile: state !== "missing", checked: state === "checked" || state === "ai-passed", state, ai: ai[d.id] || null }
   })
   const q = questionnaireStatus(profile.questionnaire || {})
   const goodRefs = refs.filter((r) => r && filled(r.name) && filled(r.relationship) && (filled(r.email) || filled(r.phone)))
@@ -297,6 +297,46 @@ export function verificationScore(profile = {}, requests = []) {
     },
   ]
   const score = parts.reduce((n, p) => n + Math.min(p.max, p.points), 0)
-  return { score, verified: score >= VERIFIED_AT, toVerified: Math.max(0, VERIFIED_AT - score), parts }
+  const approval = approvalState(score, profile.bigApproval)
+  return { score, ready: score >= VERIFIED_AT, verified: approval === "approved", approval, toVerified: Math.max(0, VERIFIED_AT - score), parts }
 }
 
+
+const firstUrl = (v) => {
+  const list = Array.isArray(v) ? v : v ? [v] : []
+  const f = list.find((x) => x && (typeof x === "string" ? x.trim() : x.url || x.downloadURL))
+  return f ? (typeof f === "string" ? f : f.url || f.downloadURL) : ""
+}
+
+/**
+ * One document's state: "checked" (BIG), "ai-passed", "ai-failed", "waiting" (on file, not checked yet)
+ * or "missing". An AI result counts only for the file it read; a replaced file needs a new check.
+ */
+export function documentState(stored, aiCheck, bigCheck) {
+  const url = firstUrl(stored)
+  if (!url) return "missing"
+  if (bigCheck && bigCheck.status === "checked") return "checked"
+  if (aiCheck && aiCheck.fileUrl === url) return aiCheck.passed === true ? "ai-passed" : "ai-failed"
+  return "waiting"
+}
+
+/** "approved", "rejected", "pending" (80 or more, waiting for BIG) or "not-ready". */
+export function approvalState(score, bigApproval) {
+  const st = bigApproval && bigApproval.status
+  if (st === "approved") return "approved"
+  if (st === "rejected") return "rejected"
+  return score >= VERIFIED_AT ? "pending" : "not-ready"
+}
+
+/** Reads the AI check's answer into what is stored. Only an explicit pass counts. */
+export function aiCheckRecord(result = {}, fileUrl = "") {
+  const status = String(result.status || "")
+  const passed = result.isValid === true && !/reject|fail|invalid|error|offline|not_audited/i.test(status)
+  return {
+    passed,
+    status: status.slice(0, 60),
+    message: String(result.message || "").slice(0, 500),
+    warnings: (Array.isArray(result.warnings) ? result.warnings : []).slice(0, 5).map((w) => String(w).slice(0, 200)),
+    fileUrl,
+  }
+}
