@@ -174,7 +174,6 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, onNavi
     const a = buildLegitimacyAssessment(profileData, verdicts)
     setAssessment(a)
     setLegitimacyScore(a.totalScore)
-    if (onScoreUpdate) onScoreUpdate(a.totalScore)
   }, [profileData, verdicts])
 
   const callAi = async (prompt) => {
@@ -221,6 +220,15 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, onNavi
       setIsVerifying(false)
     }
   }
+
+  // The BIG Score gets this pillar only once its typed entries are checked. Unchecked entries count in full, so
+  // passing it on early showed a higher score that then dropped (final QA, 22 Dec 2026). This must stay above the
+  // effect below: that one marks entries as requested. If the check fails, the full count is passed on.
+  useEffect(() => {
+    if (!verdictsLoaded || !assessment || isVerifying) return
+    if (assessment.unverified.some((i) => i.fingerprint && !requestedRef.current.has(i.fingerprint))) return
+    onScoreUpdate?.(assessment.totalScore)
+  }, [verdictsLoaded, assessment, isVerifying, onScoreUpdate])
 
   useEffect(() => {
     if (!verdictsLoaded || !assessment || isVerifying) return
@@ -284,7 +292,8 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, onNavi
   const triggerTried = useRef(false)
 
   useEffect(() => {
-    if (!profileUid) return
+    // Wait for the earlier verdicts, or every entry is judged again and the score moves for no reason.
+    if (!profileUid || !verdictsLoaded) return
     const userId = profileUid
     const profileRef = doc(db, "universalProfiles", userId)
     const aiEvalRef = doc(db, "aiLegitimacyEvaluation", userId)
@@ -311,7 +320,7 @@ export function LegitimacyScoreCard({ styles, profileData, onScoreUpdate, onNavi
       } catch (e) { console.error("Error loading saved analysis:", e) }
     })
     return () => unsub()
-  }, [profileUid])
+  }, [profileUid, verdictsLoaded])
 
   // ─────────────────────────────────────────────────────────────────────
   // Assemble what the explorer needs

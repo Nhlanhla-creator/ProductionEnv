@@ -27,7 +27,7 @@ test("a zero score counts as a score", () => {
 })
 test("says so when a pillar never arrives, and starts again for another company", () => {
   const { rerender } = render(<Probe scores={{ ...full, fundability: null }} />)
-  act(() => { jest.advanceTimersByTime(12100) })
+  act(() => { jest.advanceTimersByTime(30100) })
   expect(out).toEqual({ ready: false, scores: null, timedOut: true })
   rerender(<Probe scores={full} />)
   act(() => { jest.advanceTimersByTime(1600) })
