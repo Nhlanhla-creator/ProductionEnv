@@ -11,7 +11,7 @@ import { useEffect, useState } from "react"
  */
 export const PILLAR_KEYS = ["compliance", "legitimacy", "leadership", "operational", "fundability"]
 
-export function useSettledScores(scores, owner, { quiet = 1500, max = 12000 } = {}) {
+export function useSettledScores(scores, owner, { quiet = 1500, max = 30000 } = {}) {
   const [settled, setSettled] = useState({ owner: null, scores: null })
   const [timedOutFor, setTimedOutFor] = useState(null)
   const signature = PILLAR_KEYS.map((k) => (Number.isFinite(scores?.[k]) ? scores[k] : "")).join("|")

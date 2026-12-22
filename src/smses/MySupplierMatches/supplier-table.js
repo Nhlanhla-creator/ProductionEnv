@@ -37,10 +37,7 @@ import {
 } from "firebase/firestore"
 import { onAuthStateChanged } from "firebase/auth"
 import { auth, db } from "../../firebaseConfig"
-import {
-  getScopedApplicationDocuments,
-  resolveApplicationScope,
-} from "../../utils/application-scope"
+import { findRequest } from "./findRequest"
 import emailjs from "@emailjs/browser"
 import { API_KEYS } from "../../API"
 import SupplierDetailsModal from "./SupplierDetailsModal"
@@ -785,31 +782,13 @@ export function SupplierTable({
       /* Which request are we scoring against? The id from the Applications
          page wins. Falling back to a document keyed on the user id keeps the
          old single-request behaviour working for anyone arriving directly. */
-      let appSnap = null
-      if (activeApplicationFilter) {
-        const scoped = await getDoc(doc(db, "productApplications", activeApplicationFilter))
-        if (scoped.exists()) appSnap = scoped
-      }
-      if (!appSnap) {
-        const fallback = await getDoc(doc(db, "productApplications", effectiveUserId)).catch(() => null)
-        if (fallback?.exists()) appSnap = fallback
-      }
-      if (!appSnap) {
-        const scope = await resolveApplicationScope(auth.currentUser)
-        if (scope) {
-          const documents = await getScopedApplicationDocuments("productApplications", scope)
-          documents.sort((a, b) => {
-            const aTime = a.data().lastUpdated?.toMillis?.() || 0
-            const bTime = b.data().lastUpdated?.toMillis?.() || 0
-            return bTime - aTime
-          })
-          appSnap = documents[0] || null
-        }
-      }
+      const appSnap = await findRequest(db, { requestId: activeApplicationFilter, ownerId: effectiveUserId, user: auth.currentUser })
       if (!appSnap) {
         setSuppliers([])
         setApplication(null)
-        setError("Complete a product or service request first and your supplier matches will appear here.")
+        setError(activeApplicationFilter
+          ? "We couldn't find that request. Open My requests and choose it again."
+          : "Complete a product or service request first and your supplier matches will appear here.")
         return
       }
       const applicationData = { id: appSnap.id, ...appSnap.data() }

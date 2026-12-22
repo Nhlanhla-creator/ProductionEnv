@@ -5,6 +5,7 @@ import {
   onAuthStateChanged,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
+import { lastActivity, noteActivity } from './sharedActivity';
 
 export const useAuth = () => {
   const [user, setUser] = useState(null);
@@ -45,7 +46,16 @@ export const useAuth = () => {
   };
 
   const updateIdleSeconds = () => {
-    const deadline = lastActivityRef.current + INACTIVITY_MS;
+    const last = lastActivity(lastActivityRef.current);
+    if (Date.now() - last < INACTIVITY_MS - WARNING_MS) {
+      // Active in another tab: no need to ask here.
+      setShowIdleModal(false);
+      showIdleModalRef.current = false;
+      stopCountdown();
+      scheduleInactivityTimer();
+      return;
+    }
+    const deadline = last + INACTIVITY_MS;
     const msLeft = Math.max(0, deadline - Date.now());
     setIdleSecondsLeft(Math.ceil(msLeft / 1000));
     if (msLeft <= 0) {
@@ -68,8 +78,12 @@ export const useAuth = () => {
     // Only schedule if user is currently logged in
     if (!userRef.current) return;
     
+    const idleFor = () => Date.now() - lastActivity(lastActivityRef.current);
+    const start = idleFor();
+
     // Schedule the actual logout
     timerRef.current = setTimeout(async () => {
+      if (idleFor() < INACTIVITY_MS) return scheduleInactivityTimer(); // active in another tab
       // Clean up UI state first
       try {
         setShowIdleModal(false);
@@ -89,11 +103,12 @@ export const useAuth = () => {
       } catch (e) {
         console.warn('Error auto-signing out due to inactivity', e);
       }
-    }, INACTIVITY_MS);
+    }, Math.max(0, INACTIVITY_MS - start));
 
     // Schedule warning modal
-    const warnDelay = Math.max(0, INACTIVITY_MS - WARNING_MS);
+    const warnDelay = Math.max(0, INACTIVITY_MS - WARNING_MS - start);
     warnTimerRef.current = setTimeout(() => {
+      if (idleFor() < INACTIVITY_MS - WARNING_MS) return scheduleInactivityTimer(); // active in another tab
       setShowIdleModal(true);
       showIdleModalRef.current = true; // Pause activity tracking
       startCountdown();
@@ -109,6 +124,7 @@ export const useAuth = () => {
     if (showIdleModalRef.current) return;
 
     lastActivityRef.current = Date.now();
+    noteActivity();
     scheduleInactivityTimer(); // Reset the inactivity timer
   };
 
@@ -149,6 +165,7 @@ export const useAuth = () => {
       // Start inactivity tracking when user is signed in
       if (u) {
         lastActivityRef.current = Date.now();
+        noteActivity(Date.now(), true);
         scheduleInactivityTimer();
         
         // Firebase automatically refreshes tokens in the background
@@ -208,6 +225,7 @@ export const useAuth = () => {
       
       // Reset inactivity tracking
       lastActivityRef.current = Date.now();
+      noteActivity(Date.now(), true);
       scheduleInactivityTimer();
       
       // Hide modal and resume activity tracking
