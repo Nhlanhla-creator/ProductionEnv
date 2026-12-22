@@ -31,6 +31,14 @@ import { isTestEnvironment } from "./shared/csvUploadUtils";
 import AiDataGenModal from "./shared/AiDataGenModal";
 import { getProfileOwnerId } from "../../utils/profile-context";
 
+import { useNgoAccount } from "../ngo/useNgoAccount";
+import { ngoWord, ngoKpi, ngoField } from "../ngo/ngoWords";
+
+/* NGO words (22 Dec 2026): NGOs see this page as Income and Fundraising. Set once per render by
+   the page below; display only, so stored data and SMEs are unchanged. */
+let NGO_VIEW = false;
+const w = (text) => (NGO_VIEW ? ngoWord(text) : text);
+
 ChartJS.register(
   CategoryScale, LinearScale, BarElement, LineElement,
   PointElement, ArcElement, Title, Tooltip, Legend, Filler, BarController, LineController, ScatterController
@@ -1341,7 +1349,7 @@ const MarketingReportGenerator = ({
 /* ════════════════════════════════════════════════════════════════════════════
    Pipeline & panels — all preserved (unchanged internals)
    ════════════════════════════════════════════════════════════════════════ */
-const AVAILABLE_FIELDS = [
+const SME_FIELDS = [
   { id: "tier", label: "Tier Category", type: "dropdown", options: ["Core anchor", "Land & expand", "Flagship", "Coopetition", "Capital corridor", "Provincial Multiplier"] },
   { id: "accountWebsite", label: "Account Website", type: "text" },
   { id: "targetCategory", label: "Target Category", type: "dropdown", options: ["Strategic", "Tactical", "Operational"] },
@@ -1375,6 +1383,8 @@ const AVAILABLE_FIELDS = [
   { id: "notes", label: "Notes", type: "text" },
   { id: "signedDate", label: "Signed Date", type: "date" },
 ];
+const fieldsInView = () => (NGO_VIEW ? SME_FIELDS.map(ngoField) : SME_FIELDS);
+
 
 const DEFAULT_VISIBLE_FIELDS = ["tier", "accountWebsite", "sector", "revPotential", "probability", "nextCta", "byWhen"];
 
@@ -1389,7 +1399,7 @@ const PipelineTable = ({ currentUser, isInvestorView, onDataChange, onEditFromDa
   const [filters, setFilters] = useState({});
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
-  const [widths, setWidths] = useState(() => Object.fromEntries(AVAILABLE_FIELDS.map((f) => [f.id, 150])));
+  const [widths, setWidths] = useState(() => Object.fromEntries(fieldsInView().map((f) => [f.id, 150])));
   const [colOrder, setColOrder] = useState(DEFAULT_VISIBLE_FIELDS);
 
   useEffect(() => {
@@ -1442,7 +1452,7 @@ const PipelineTable = ({ currentUser, isInvestorView, onDataChange, onEditFromDa
   const handleAddRecord = async () => {
     if (!currentUser) return;
     const newRecord = {};
-    AVAILABLE_FIELDS.forEach((field) => {
+    fieldsInView().forEach((field) => {
       if (field.type === "boolean") newRecord[field.id] = false;
       else if (field.type === "currency" || field.type === "number") newRecord[field.id] = 0;
       else newRecord[field.id] = "";
@@ -1491,7 +1501,7 @@ const PipelineTable = ({ currentUser, isInvestorView, onDataChange, onEditFromDa
     else setVisibleFields([...visibleFields, fieldId]);
   };
 
-  const getFieldConfig = (fieldId) => AVAILABLE_FIELDS.find((f) => f.id === fieldId);
+  const getFieldConfig = (fieldId) => fieldsInView().find((f) => f.id === fieldId);
   const getFilterOptions = (fieldId) => {
     const values = records.map((r) => r[fieldId]).filter((v) => v !== undefined && v !== null && v !== "");
     const unique = Array.from(new Set(values.map((v) => String(v)))).sort();
@@ -1589,7 +1599,7 @@ const PipelineTable = ({ currentUser, isInvestorView, onDataChange, onEditFromDa
               <button onClick={() => setShowColumnSelector(false)} style={{ background: "none", border: "none", cursor: "pointer", color: T.body }}><X size={20} /></button>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-              {AVAILABLE_FIELDS.map((field) => (
+              {fieldsInView().map((field) => (
                 <label key={field.id} style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", color: T.body, cursor: "pointer" }}>
                   <input type="checkbox" checked={visibleFields.includes(field.id)} onChange={() => toggleField(field.id)} />
                   {field.label}
@@ -1809,9 +1819,9 @@ const Top3Concentration = ({ data, isInvestorView, onDataChange, onUpdate, onDel
 
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "20px" }}>
-      {renderTable("channels", "Top 3 Channels")}
-      {renderTable("customers", "Top 3 Customers")}
-      {renderTable("segments", "Top 3 Segments")}
+      {renderTable("channels", w("Top 3 Channels"))}
+      {renderTable("customers", w("Top 3 Customers"))}
+      {renderTable("segments", w("Top 3 Segments"))}
     </div>
   );
 };
@@ -1857,7 +1867,7 @@ const ChannelPerformanceTable = ({ data, isInvestorView, onDataChange, onUpdate,
   };
   const toggleSort = (key) => setSortConfig((p) => ({ key, direction: p.key === key && p.direction === "asc" ? "desc" : "asc" }));
   const thS = { padding: 0, background: T.header, borderBottom: `2px solid ${T.header}`, borderRight: "1px solid rgba(255,255,255,0.14)", position: "relative", verticalAlign: "top" };
-  const labels = { name: "Channel", revenue: "Revenue", spend: "Marketing Spend", net: "Net Profit", roi: "ROI %", pct: "% of Revenue" };
+  const labels = { name: w("Channel"), revenue: w("Revenue"), spend: w("Marketing Spend"), net: w("Net Profit"), roi: w("ROI %"), pct: w("% of Revenue") };
   const totalRevenue = localData.reduce((s, i) => s + i.revenue, 0);
 
   const startEdit = (idx, item) => { setEditingIdx(idx); setEditDraft({ ...item }); };
@@ -2015,7 +2025,7 @@ const CampaignPerformanceTable = ({ data, isInvestorView, onDataChange, onUpdate
   };
   const toggleSort = (key) => setSortConfig((p) => ({ key, direction: p.key === key && p.direction === "asc" ? "desc" : "asc" }));
   const thS = { padding: 0, background: T.header, borderBottom: `2px solid ${T.header}`, borderRight: "1px solid rgba(255,255,255,0.14)", position: "relative", verticalAlign: "top" };
-  const labels = { name: "Campaign", cost: "Cost", revenue: "Revenue", roi: "ROI %" };
+  const labels = { name: w("Campaign"), cost: "Cost", revenue: w("Revenue"), roi: w("ROI %") };
 
   const startEdit = (idx, item) => { setEditingIdx(idx); setEditDraft({ ...item }); };
   const cancelEdit = () => { setEditingIdx(null); setEditDraft({}); };
@@ -2135,11 +2145,11 @@ const ConcentrationRiskBarChart = ({ data, isInvestorView, onDataChange, onUpdat
     return {
       labels: sorted.map(ch => ch.name),
       datasets: [
-        { label: "Revenue", data: sorted.map(ch => ch.revenue),
+        { label: w("Revenue"), data: sorted.map(ch => ch.revenue),
           backgroundColor: sorted.map((_, i) => ["#2563eb", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe", "#dbeafe"][i % 6]),
           borderColor: sorted.map((_, i) => ["#1d4ed8", "#2563eb", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe"][i % 6]),
           borderWidth: 1, borderRadius: 4, barPercentage: 0.6 },
-        { label: "Marketing Spend", data: sorted.map(ch => ch.spend),
+        { label: w("Marketing Spend"), data: sorted.map(ch => ch.spend),
           backgroundColor: "rgba(234, 88, 12, 0.8)", borderColor: "#c2410c",
           borderWidth: 1, borderRadius: 4, barPercentage: 0.6 },
       ],
@@ -2191,7 +2201,7 @@ const ConcentrationRiskBarChart = ({ data, isInvestorView, onDataChange, onUpdat
     <div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "12px", marginBottom: "20px" }}>
         <div style={{ ...cardS, padding: "12px 14px" }}>
-          <div style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: T.muted }}>Total Revenue</div>
+          <div style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: T.muted }}>{w("Total Revenue")}</div>
           <div style={{ fontSize: "18px", fontWeight: 700, color: T.ink }}>R {totalRevenue.toLocaleString()}</div>
         </div>
         <div style={{ ...cardS, padding: "12px 14px" }}>
@@ -2203,7 +2213,7 @@ const ConcentrationRiskBarChart = ({ data, isInvestorView, onDataChange, onUpdat
           <div style={{ fontSize: "18px", fontWeight: 700, color: top3Concentration > 70 ? T.red : top3Concentration > 50 ? T.amber : T.green }}>{top3Concentration.toFixed(1)}%</div>
         </div>
         <div style={{ ...cardS, padding: "12px 14px" }}>
-          <div style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: T.muted }}>Avg ROI</div>
+          <div style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: T.muted }}>{w("Avg ROI")}</div>
           <div style={{ fontSize: "18px", fontWeight: 700, color: avgROI > 100 ? T.green : avgROI > 50 ? T.amber : T.red }}>{avgROI.toFixed(1)}%</div>
         </div>
       </div>
@@ -2215,7 +2225,7 @@ const ConcentrationRiskBarChart = ({ data, isInvestorView, onDataChange, onUpdat
         <div style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
           <Info size={14} style={{ marginTop: "2px", flexShrink: 0 }} />
           <div>
-            <strong>Concentration Risk Analysis:</strong> Top 3 channels represent {top3Concentration.toFixed(1)}% of total revenue.
+            <strong>{w("Concentration Risk Analysis")}:</strong> Top 3 {NGO_VIEW ? "income channels" : "channels"} represent {top3Concentration.toFixed(1)}% of total {NGO_VIEW ? "income" : "revenue"}.
             {top3Concentration > 70 ? " High concentration risk — consider diversifying revenue streams."
               : top3Concentration > 50 ? " Moderate concentration risk — monitor top channels closely."
               : " Low concentration risk — revenue is well distributed."}
@@ -3033,9 +3043,9 @@ const Top3PanelEditor = ({ data, onSave }) => {
 
   return (
     <div>
-      {renderGroup("channels", "Top 3 Channels")}
-      {renderGroup("customers", "Top 3 Customers")}
-      {renderGroup("segments", "Top 3 Segments")}
+      {renderGroup("channels", w("Top 3 Channels"))}
+      {renderGroup("customers", w("Top 3 Customers"))}
+      {renderGroup("segments", w("Top 3 Segments"))}
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
         <button onClick={() => onSave(local)} style={btnPrimary}><Save size={13} /> Save Panel</button>
       </div>
@@ -3598,6 +3608,8 @@ const PREFS_KEY = "marketingSales.addData.prefs.v2";
 const META_DOC = "marketingSalesKpiMeta";
 
 const MarketingSales = () => {
+  const ngo = useNgoAccount();
+  NGO_VIEW = !ngo.loading && ngo.isNgo;
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
   const [fyStartMonth, setFyStartMonth] = useState(0);
@@ -3892,7 +3904,11 @@ const MarketingSales = () => {
   const handlePanelRowDelete = async (mode, nextData) => { await saveMarketingPanelData(mode, nextData); };
 
   const tabs = useMemo(() => {
-    const withCustom = TAB_DEFS.map((tab) => {
+    // NGOs: names translated first, so custom measures and category order stay consistent for them.
+    const defs = NGO_VIEW
+      ? TAB_DEFS.map((tab) => ({ ...tab, name: ngoWord(tab.name), categories: tab.categories.map((c) => ({ ...c, name: ngoWord(c.name), kpis: (c.kpis || []).map(ngoKpi) })) }))
+      : TAB_DEFS;
+    const withCustom = defs.map((tab) => {
       const cats = tab.categories.map((c) => ({ ...c, kpis: [...(c.kpis || [])] }));
       (meta.custom || []).filter((c) => c.tabId === tab.id).forEach((c) => {
         const kpi = K({ ...c, actual: () => null });
@@ -3961,7 +3977,7 @@ const MarketingSales = () => {
         }),
       })),
     }));
-  }, [docs, meta, fy]);
+  }, [docs, meta, fy, ngo.loading, ngo.isNgo]);
 
   const visibleTabs = useMemo(() => tabs.filter((t) => t.id === activeTabId || !(meta.hiddenTabs || []).includes(t.id)), [tabs, meta.hiddenTabs, activeTabId]);
 
@@ -4202,7 +4218,7 @@ const MarketingSales = () => {
           {isKpiTableTab && !isInvestorView && activeTab?.categories.length > 1 && <button onClick={() => setOrderingTabId(activeTab.id)} style={btnGhost}><ArrowUpDown size={14} /> Order categories</button>}
           {isKpiTableTab && <button onClick={() => setShowSpreadsheet(true)} style={btnGhost}><FileSpreadsheet size={14} /> Spreadsheet</button>}
           <button onClick={() => { window.location.href = "/raps-actions"; }} style={btnGhost}>
-            <ClipboardList size={14} /> Marketing & Sales Overview <ExternalLink size={11} />
+            <ClipboardList size={14} /> {w("Marketing & Sales Overview")} <ExternalLink size={11} />
           </button>
           <button onClick={() => setShowReport(true)} title="Generate a Word report" style={btnGhost}>
             <FileText size={14} /> Report
@@ -4386,7 +4402,7 @@ const MarketingSales = () => {
       )}
       {!isKpiTableTab && panels.includes("campaignPerf") && (
         <div style={{ ...cardS, marginBottom: "20px" }}>
-          <h3 style={{ color: T.accent, marginTop: 0, marginBottom: "15px", fontSize: "15px", fontWeight: 600 }}>Campaign Performance</h3>
+          <h3 style={{ color: T.accent, marginTop: 0, marginBottom: "15px", fontSize: "15px", fontWeight: 600 }}>{w("Campaign Performance")}</h3>
           <CampaignPerformanceTable
             isInvestorView={isInvestorView}
             onUpdate={handlePanelRowUpdate}
