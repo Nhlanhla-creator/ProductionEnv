@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { CheckCircle, ChevronRight, ChevronLeft, Save, X, ArrowRight } from "lucide-react"
 import styles from "./AdvisorProfile.module.css"
+import { ROLE } from "../../design/kit"
 import AdvisorMyProfile from "./AdvisorMyProfile"
 
 import Instructions from "./Instructions​"
@@ -110,6 +111,9 @@ export default function AdvisorProfile() {
   const [activeSection, setActiveSection] = useState("instructions")
   const [profileSubmitted, setProfileSubmitted] = useState(false)
   const [showSummary, setShowSummary] = useState(false)
+  // True once the advisor has saved any section: My Profile (score, documents, preview) opens first,
+  // and the step form is only for editing a section (22 Dec: it used to wait for a full submission).
+  const [hasStarted, setHasStarted] = useState(false)
   const [loading, setLoading] = useState(true)
   const [sectionLoading, setSectionLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -207,7 +211,9 @@ export default function AdvisorProfile() {
           firebaseSubmissionStatus = declarationConsentComplete || data.profileSubmitted === true
           if (firebaseData) setFormData((prev) => ({ ...prev, ...firebaseData }))
           if (firebaseCompletedSections) setCompletedSections((prev) => ({ ...prev, ...firebaseCompletedSections }))
-          if (firebaseSubmissionStatus) { setProfileSubmitted(true); setShowSummary(true) }
+          if (firebaseSubmissionStatus) setProfileSubmitted(true)
+          const started = firebaseSubmissionStatus || Object.values(firebaseCompletedSections || {}).some(Boolean)
+          if (started) { setHasStarted(true); setShowSummary(true) }
         }
         const hasSeenWelcomePopup = localStorage.getItem(getUserSpecificKey("hasSeenAdvisorWelcomePopup")) === "true"
         if (!hasSeenWelcomePopup) {
@@ -476,6 +482,12 @@ export default function AdvisorProfile() {
         </div>
       )}
 
+      {hasStarted && (
+        <button type="button" onClick={() => { setShowSummary(true); window.scrollTo(0, 0) }}
+          style={{ background: "none", border: "none", padding: "8px 0", minHeight: 44, cursor: "pointer", color: ROLE.link, fontWeight: 600, fontSize: 14, fontFamily: "inherit" }}>
+          ← Back to My Profile
+        </button>
+      )}
       <h1>My Advisor Profile</h1>
 
       <div className={`${styles.profileTracker} profile-tracker`}>
