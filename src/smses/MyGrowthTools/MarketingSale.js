@@ -2154,7 +2154,7 @@ const ConcentrationRiskBarChart = ({ data, isInvestorView, onDataChange, onUpdat
           borderWidth: 1, borderRadius: 4, barPercentage: 0.6 },
       ],
     };
-  }, [localData]);
+  }, [localData, NGO_VIEW]); // NGO_VIEW: legend in NGO words once the NGO check finishes
 
   const options = {
     responsive: true, maintainAspectRatio: false,
