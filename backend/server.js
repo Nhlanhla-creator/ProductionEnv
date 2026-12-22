@@ -81,6 +81,7 @@ app.use("/api/tenders", lazy("tenders", () => require("./routes/tenders").router
 app.use("/api/payments", paymentsSwitch, lazy("payments", () => require("./routes/peachPayments")));
 app.use("/api/email", emailSwitch, requireUser, lazy("email", () => require("./routes/email")));
 app.use("/api/calendar", lazy("calendar", () => require("./routes/calendarFeed")));
+app.use("/api/score", requireUser, lazy("score", () => require("./routes/score")));
 app.use("/api/website", requireUser, lazy("website", () => require("./routes/websiteCheck")));
 
 // ---------- Not found and errors ----------
