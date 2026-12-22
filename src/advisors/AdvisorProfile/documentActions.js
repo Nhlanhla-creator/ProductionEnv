@@ -4,13 +4,14 @@
  * (`advisorProfile/{uid}/requiredDocuments/{docId}/{n}`, `formData.requiredDocuments.{docId}`).
  * Each ID, CV and certificate is then read by the server AI check (`validateMyDocument`, the same
  * Cloud Function the investor and SME sides use; keys stay on the server). The answer is kept in
- * `aiChecks.{docId}` against the file it read. A BIG person still approves the Verified badge.
+ * the private record (`advisorProfiles/{uid}/private/verification`, `aiChecks.{docId}`) against the file it read. A BIG person still approves the Verified badge.
  */
 import { httpsCallable } from "firebase/functions"
 import { doc, serverTimestamp, setDoc } from "firebase/firestore"
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage"
 import { db, functions, storage } from "../../firebaseConfig"
 import { aiCheckRecord } from "../advisorModel"
+import { savePrivate } from "../advisorPrivate"
 
 export const MAX_BYTES = 10 * 1024 * 1024
 const AI_LABELS = { idPassport: "ID Document", cvResume: "CV", certifications: "Certification" }
@@ -39,7 +40,8 @@ export async function runAiCheck({ uid, docId, file, fileUrl, advisorName }) {
   } catch (e) {
     record = aiCheckRecord({ isValid: false, status: "error", message: "The AI check couldn't run just now. Try again in a minute." }, fileUrl)
   }
-  await setDoc(doc(db, "advisorProfiles", uid), { aiChecks: { [docId]: { ...record, checkedAt: serverTimestamp() } } }, { merge: true })
+  // The AI's notes are private to the advisor and BIG (advisorProfiles is readable by any signed-in user).
+  await savePrivate(uid, { aiChecks: { [docId]: { ...record, checkedAt: serverTimestamp() } } })
   return record
 }
 

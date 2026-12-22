@@ -9,11 +9,12 @@
  */
 import React, { useEffect, useMemo, useState } from "react"
 import { onAuthStateChanged } from "firebase/auth"
-import { collection, doc, getDocs, onSnapshot, query, serverTimestamp, setDoc, where } from "firebase/firestore"
+import { collection, doc, getDocs, onSnapshot, query, where } from "firebase/firestore"
 import { AlertTriangle, BadgeCheck, CheckCircle2, Circle, Clock, ExternalLink, FileText, MapPin, Pencil, ShieldCheck, Sparkles, Upload, Users, X } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
-import { QUESTIONNAIRE, VERIFIED_AT, advisorName, documentState, questionnaireStatus, verificationScore } from "../advisorModel"
+import { QUESTIONNAIRE, VERIFIED_AT, WARN_DAYS, advisorName, documentAlerts, documentState, expiryOf, expiryText, mergePrivate, questionnaireStatus, toDay, verificationScore } from "../advisorModel"
+import { movePrivateOff, privateRef, savePrivate } from "../advisorPrivate"
 import { aiCheckable, checkExisting, uploadDocument } from "./documentActions"
 import { documentsList } from "./documentsconfig"
 
@@ -35,9 +36,12 @@ export function readable(v) {
   if (/^less_than_\d+$/.test(s)) return s.replace("less_than_", "under ")
   if (/^\d+_plus$/.test(s)) return s.replace("_plus", "+")
   if (/^[a-z0-9]+([-_][a-z0-9]+)+$/.test(s)) return s.replace(/[-_]/g, " ").replace(/^./, (c) => c.toUpperCase())
+  if (/^[a-z][a-z ]*$/.test(s)) return s.replace(/\b[a-z]/g, (c) => c.toUpperCase())
   return s
 }
 
+// "ID or passport" keeps its capitals; other labels read in lower case mid-sentence.
+const docWord = (id, label) => (id === "cvResume" ? "CV" : id === "idPassport" ? "ID or passport" : label.toLowerCase())
 const fileUrl = (f) => (typeof f === "string" ? f : f && (f.url || f.downloadURL)) || ""
 const filesOf = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter((f) => fileUrl(f))
 
@@ -90,17 +94,27 @@ function DocState({ state }) {
   if (state === "checked") return <span style={chip(STATUS.goodSoft, STATUS.good)}><BadgeCheck size={13} aria-hidden="true" />Checked by BIG</span>
   if (state === "ai-passed") return <span style={chip(STATUS.goodSoft, STATUS.good)}><Sparkles size={13} aria-hidden="true" />Passed AI check</span>
   if (state === "ai-failed") return <span style={chip(STATUS.badSoft, STATUS.bad)}><AlertTriangle size={13} aria-hidden="true" />Didn't pass AI check</span>
+  if (state === "expired") return <span style={chip(STATUS.badSoft, STATUS.bad)}><AlertTriangle size={13} aria-hidden="true" />Expired</span>
   if (state === "waiting") return <span style={chip(STATUS.warnSoft, STATUS.warn)}><Clock size={13} aria-hidden="true" />Not checked yet</span>
   return <span style={chip()}>Not uploaded</span>
 }
 
 /** One document row: view, upload or replace, and the AI check's answer. */
-function DocumentRow({ uid, def, stored, aiCheck, bigCheck, advisorName }) {
+function DocumentRow({ uid, def, stored, aiCheck, bigCheck, meta, advisorName }) {
   const [busy, setBusy] = useState("")
   const [note, setNote] = useState("")
   const inputId = `upload-${def.id}`
   const files = filesOf(stored)
-  const state = documentState(stored, aiCheck, bigCheck)
+  const state = documentState(stored, aiCheck, bigCheck, meta)
+  const exp = files.length ? expiryOf(aiCheck, meta, Date.now(), WARN_DAYS[def.id] || 30) : null
+  // Which date the advisor can give: a valid-until date (passport, certificate) or the date of a letter.
+  const dateField = def.id === "idPassport" ? { key: "validUntil", label: "Passport valid until (leave blank for an ID card or book)" }
+    : def.id === "certifications" ? { key: "validUntil", label: "Valid until (if it expires)" }
+    : def.id === "referenceLetters" ? { key: "dated", label: "Date on the letter" } : null
+  const saveDate = async (value) => {
+    setNote("")
+    try { await savePrivate(uid, { documentMeta: { [def.id]: { [dateField.key]: toDay(value) || null } } }) } catch (e) { setNote("The date wasn't saved. Try again.") }
+  }
   const points = { idPassport: 15, cvResume: 10, certifications: 5 }[def.id]
   const onPick = async (e) => {
     const file = e.target.files && e.target.files[0]
@@ -133,6 +147,18 @@ function DocumentRow({ uid, def, stored, aiCheck, bigCheck, advisorName }) {
         {aiCheck && aiCheck.fileUrl === fileUrl(files[0]) && aiCheck.message && state !== "checked" && (
           <p style={{ ...TYPE.meta, fontWeight: 400, color: state === "ai-failed" ? STATUS.bad : INK.muted, margin: 0 }}>AI: {aiCheck.message}</p>
         )}
+        {exp && exp.level !== "ok" && (
+          <p style={{ ...TYPE.meta, color: exp.level === "expired" ? STATUS.bad : STATUS.warn, margin: 0 }}>
+            {expiryText(exp)}{exp.level === "expired" ? ": upload the renewed one" : ": upload the renewed one before then"}
+          </p>
+        )}
+        {exp && exp.level === "ok" && <p style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted, margin: 0 }}>Valid until {exp.date}</p>}
+        {dateField && files.length > 0 && (
+          <label style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            {dateField.label}
+            <input type="date" defaultValue={(meta && meta[dateField.key]) || ""} onBlur={(e) => saveDate(e.target.value)} style={{ ...ui.field, padding: "4px 8px", width: "auto", minHeight: 36 }} />
+          </label>
+        )}
         {busy && <p role="status" style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted, margin: 0 }}>{busy}</p>}
         {note && <p role="alert" style={{ ...TYPE.meta, fontWeight: 400, color: STATUS.bad, margin: 0 }}>{note}</p>}
       </div>
@@ -160,7 +186,7 @@ function QuestionnaireDialog({ uid, answers, onClose }) {
   const save = async (close) => {
     setBusy(true); setError("")
     try {
-      await setDoc(doc(db, "advisorProfiles", uid), { questionnaire: draft, questionnaireUpdatedAt: serverTimestamp() }, { merge: true })
+      await savePrivate(uid, { questionnaire: draft, questionnaireUpdatedAt: new Date().toISOString() })
       if (close) onClose()
       else {
         const i = QUESTIONNAIRE.findIndex((s) => s.id === tab)
@@ -231,7 +257,7 @@ function ReferencesDialog({ uid, references, onClose }) {
     setBusy(true); setError("")
     try {
       const clean = rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, String(v || "").trim().slice(0, 200)]))).filter((r) => r.name)
-      await setDoc(doc(db, "advisorProfiles", uid), { references: clean, referencesUpdatedAt: serverTimestamp() }, { merge: true })
+      await savePrivate(uid, { references: clean, referencesUpdatedAt: new Date().toISOString() })
       onClose()
     } catch (e) {
       setError("Your references weren't saved. Check your connection and try again.")
@@ -319,6 +345,7 @@ export default function AdvisorMyProfile({ onEdit }) {
   const [profile, setProfile] = useState(null)
   const [userDoc, setUserDoc] = useState({})
   const [requests, setRequests] = useState([])
+  const [priv, setPriv] = useState({})
   const [open, setOpen] = useState(null)
 
   useEffect(() => onAuthStateChanged(auth, (u) => setUid(u ? u.uid : null)), [])
@@ -326,13 +353,20 @@ export default function AdvisorMyProfile({ onEdit }) {
     if (!uid) return undefined
     const offProfile = onSnapshot(doc(db, "advisorProfiles", uid), (s) => setProfile(s.exists() ? s.data() : {}), () => setProfile({}))
     const offUser = onSnapshot(doc(db, "users", uid), (s) => setUserDoc(s.exists() ? s.data() : {}), () => {})
+    const offPriv = onSnapshot(privateRef(uid), (s) => setPriv(s.exists() ? s.data() : {}), () => setPriv({}))
     getDocs(query(collection(db, ADVISOR_SME_COLLECTION), where("advisorId", "==", uid)))
       .then((snap) => setRequests(snap.docs.map((d) => d.data())))
       .catch(() => setRequests([]))
-    return () => { offProfile(); offUser() }
+    return () => { offProfile(); offUser(); offPriv() }
   }, [uid])
 
-  const v = useMemo(() => verificationScore(profile || {}, requests), [profile, requests])
+  // Anything private an earlier version saved on the profile moves to the private record once.
+  useEffect(() => {
+    if (uid && profile) movePrivateOff(uid, profile).catch(() => {})
+  }, [uid, profile])
+  const full = useMemo(() => mergePrivate(profile || {}, priv), [profile, priv])
+  const v = useMemo(() => verificationScore(full, requests), [full, requests])
+  const alerts = useMemo(() => documentAlerts(full), [full])
   if (!profile) return <main className="big-kit" style={{ padding: 32, fontFamily: "Inter, sans-serif", color: INK.muted }}>Loading your profile…</main>
 
   const name = advisorName(profile, userDoc, "Your name")
@@ -345,7 +379,7 @@ export default function AdvisorMyProfile({ onEdit }) {
   const next = [
     ...prof.items.filter((i) => !i.ok).map((i) => ({ text: `Complete ${i.label.toLowerCase()}`, pts: 5, go: () => onEdit(i.id) })),
     ...docs.items.filter((d) => d.state !== "checked" && d.state !== "ai-passed").map((d) => ({
-      text: d.state === "missing" ? `Upload your ${d.id === "cvResume" ? "CV" : d.label.toLowerCase()}` : d.state === "ai-failed" ? `Upload a clearer ${d.id === "cvResume" ? "CV" : d.label.toLowerCase()}` : `Check your ${d.id === "cvResume" ? "CV" : d.label.toLowerCase()} with AI`,
+      text: `${d.state === "missing" ? "Upload your" : d.state === "ai-failed" ? "Upload a clearer" : d.state === "expired" ? "Upload your renewed" : "Check with AI: your"} ${docWord(d.id, d.label)}`,
       pts: d.points, go: () => document.getElementById("doc-title")?.scrollIntoView({ behavior: "smooth", block: "start" }),
     })),
     ...q.items.filter((s) => !s.done).map((s) => ({ text: `Questionnaire: ${s.label.toLowerCase()}`, pts: 5, go: () => setOpen("questionnaire") })),
@@ -368,12 +402,22 @@ export default function AdvisorMyProfile({ onEdit }) {
 
       <div className="mp-grid">
         <div className="mp-col">
+          {alerts.length > 0 && (
+            <section aria-labelledby="al-title" role="status" style={{ ...card, borderColor: alerts.some((a) => a.level === "expired") ? STATUS.bad : STATUS.warn, background: alerts.some((a) => a.level === "expired") ? STATUS.badSoft : STATUS.warnSoft }}>
+              <h2 id="al-title" style={{ ...h2, display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}><AlertTriangle size={18} aria-hidden="true" />Documents need renewing</h2>
+              {alerts.map((a) => (
+                <p key={a.docId} style={{ ...TYPE.small, color: INK.ink, margin: "4px 0 0" }}><strong>{a.label}:</strong> {a.text}</p>
+              ))}
+              <p style={{ ...muted, marginTop: 8 }}>An expired document stops counting towards your score. If that takes you under {VERIFIED_AT}, your Verified badge waits until you upload the renewed one.</p>
+            </section>
+          )}
           <section aria-labelledby="vs-title" style={card}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16, flexWrap: "wrap" }}>
               <h2 id="vs-title" style={{ ...h2, flex: 1 }}>Verification score</h2>
               {v.approval === "approved" && <span style={chip(STATUS.goodSoft, STATUS.good)}><BadgeCheck size={14} aria-hidden="true" />Verified by BIG</span>}
               {v.approval === "pending" && <span style={chip(STATUS.warnSoft, STATUS.warn)}><Clock size={14} aria-hidden="true" />Waiting for BIG approval</span>}
               {v.approval === "rejected" && <span style={chip(STATUS.badSoft, STATUS.bad)}>Not approved yet</span>}
+              {v.approval === "renewal" && <span style={chip(STATUS.warnSoft, STATUS.warn)}><Clock size={14} aria-hidden="true" />Renewal needed</span>}
               {v.approval === "not-ready" && <span style={chip()}>{v.toVerified} points to go</span>}
             </div>
             <div className="mp-score">
@@ -412,7 +456,7 @@ export default function AdvisorMyProfile({ onEdit }) {
             <h2 id="doc-title" style={{ ...h2, marginBottom: 4 }}>Documents</h2>
             <p style={muted}>Private to you and BIG. Each ID, CV and certificate is checked by AI as you upload it and counts straight away. A BIG person reviews everything before you're Verified.</p>
             {documentsList.map((d) => (
-              <DocumentRow key={d.id} uid={uid} def={d} stored={storedDocs[d.id]} aiCheck={(profile.aiChecks || {})[d.id]} bigCheck={checks[d.id]} advisorName={name} />
+              <DocumentRow key={d.id} uid={uid} def={d} stored={storedDocs[d.id]} aiCheck={(full.aiChecks || {})[d.id]} bigCheck={checks[d.id]} meta={(full.documentMeta || {})[d.id]} advisorName={name} />
             ))}
           </section>
 
@@ -458,8 +502,8 @@ export default function AdvisorMyProfile({ onEdit }) {
         </div>
       </div>
 
-      {open === "questionnaire" && <QuestionnaireDialog uid={uid} answers={profile.questionnaire} onClose={() => setOpen(null)} />}
-      {open === "references" && <ReferencesDialog uid={uid} references={profile.references} onClose={() => setOpen(null)} />}
+      {open === "questionnaire" && <QuestionnaireDialog uid={uid} answers={full.questionnaire} onClose={() => setOpen(null)} />}
+      {open === "references" && <ReferencesDialog uid={uid} references={full.references} onClose={() => setOpen(null)} />}
     </main>
   )
 }

@@ -6,11 +6,12 @@
  * Later a third-party Home Affairs check writes the same record with its own `method`.
  */
 import React, { useEffect, useMemo, useState } from "react"
-import { collection, doc, getDocs, onSnapshot, query, serverTimestamp, setDoc, where } from "firebase/firestore"
+import { collection, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, where } from "firebase/firestore"
 import { BadgeCheck, Clock, ExternalLink, ShieldCheck, X } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
-import { QUESTIONNAIRE, advisorName, verificationScore } from "../advisorModel"
+import { QUESTIONNAIRE, advisorName, documentAlerts, documentState, mergePrivate, verificationScore } from "../advisorModel"
+import { privateRef } from "../advisorPrivate"
 import { documentsList } from "../AdvisorProfile/documentsconfig"
 
 const card = { ...ui.card, padding: 20, minWidth: 0 }
@@ -22,8 +23,9 @@ const APPROVAL = {
   pending: { label: "Waiting for review", bg: STATUS.warnSoft, fg: STATUS.warn },
   rejected: { label: "Not approved", bg: STATUS.badSoft, fg: STATUS.bad },
   "not-ready": { label: "Under 80", bg: ROLE.tagBg, fg: INK.body },
+  renewal: { label: "Renewal needed", bg: STATUS.warnSoft, fg: STATUS.warn },
 }
-const FILTERS = [["pending", "Waiting for review"], ["approved", "Verified"], ["rejected", "Not approved"], ["not-ready", "Under 80"], ["all", "All"]]
+const FILTERS = [["pending", "Waiting for review"], ["expiring", "Expiring soon"], ["approved", "Verified"], ["renewal", "Renewal needed"], ["rejected", "Not approved"], ["not-ready", "Under 80"], ["all", "All"]]
 
 function Review({ row, onClose }) {
   const [requests, setRequests] = useState([])
@@ -82,10 +84,12 @@ function Review({ row, onClose }) {
           const files = listOf(docs[d.id])
           const check = ai[d.id]
           const current = check && files[0] && check.fileUrl === urlOf(files[0])
+          const expired = files.length > 0 && documentState(docs[d.id], check, null, (row.data.documentMeta || {})[d.id]) === "expired"
           return (
             <div key={d.id} style={{ borderTop: `1px solid ${INK.line}`, padding: "10px 0", display: "grid", gap: 4 }}>
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <strong style={{ ...TYPE.small, flex: 1 }}>{d.label.replace(" (Optional)", "")}</strong>
+                {expired && <span style={chip(STATUS.badSoft, STATUS.bad)}>Expired</span>}
                 {!files.length ? <span style={chip()}>Not uploaded</span>
                   : current ? <span style={check.passed ? chip(STATUS.goodSoft, STATUS.good) : chip(STATUS.badSoft, STATUS.bad)}>{check.passed ? "AI passed" : "AI failed"}</span>
                   : <span style={chip(STATUS.warnSoft, STATUS.warn)}>Not checked by AI</span>}
@@ -137,16 +141,21 @@ export default function AdvisorVerificationAdmin() {
   const [rows, setRows] = useState(null)
   const [filter, setFilter] = useState("pending")
   const [open, setOpen] = useState(null)
-  useEffect(() => onSnapshot(collection(db, "advisorProfiles"), (snap) => {
-    setRows(snap.docs.map((d) => {
-      const data = d.data()
+  // Each advisor's private record (questionnaire, references, AI notes, document dates) is read
+  // separately: only BIG admins and the advisor can read it.
+  useEffect(() => onSnapshot(collection(db, "advisorProfiles"), async (snap) => {
+    const list = await Promise.all(snap.docs.map(async (d) => {
+      let priv = {}
+      try { const p = await getDoc(privateRef(d.id)); priv = p.exists() ? p.data() : {} } catch (e) { priv = {} }
+      const data = mergePrivate(d.data(), priv)
       const v = verificationScore(data)
-      return { id: d.id, data, name: advisorName(data, {}, "Name not given"), score: v.score, approval: v.approval }
+      return { id: d.id, data, name: advisorName(data, {}, "Name not given"), score: v.score, approval: v.approval, alerts: documentAlerts(data) }
     }))
+    setRows(list)
   }, () => setRows([])), [])
 
-  const counts = useMemo(() => (rows || []).reduce((m, r) => ({ ...m, [r.approval]: (m[r.approval] || 0) + 1 }), {}), [rows])
-  const shown = (rows || []).filter((r) => filter === "all" || r.approval === filter).sort((a, b) => b.score - a.score)
+  const counts = useMemo(() => (rows || []).reduce((m, r) => ({ ...m, [r.approval]: (m[r.approval] || 0) + 1, expiring: (m.expiring || 0) + (r.alerts.length ? 1 : 0) }), {}), [rows])
+  const shown = (rows || []).filter((r) => filter === "all" || (filter === "expiring" ? r.alerts.length > 0 : r.approval === filter)).sort((a, b) => b.score - a.score)
   const current = open && (rows || []).find((r) => r.id === open)
 
   return (
@@ -172,6 +181,7 @@ export default function AdvisorVerificationAdmin() {
               <strong style={{ ...TYPE.small, flex: 1, minWidth: 160 }}>{r.name}</strong>
               <span style={{ ...TYPE.small, fontWeight: 600, minWidth: 70 }}>{r.score} / 100</span>
               <span style={chip(a.bg, a.fg)}>{r.approval === "pending" && <Clock size={12} aria-hidden="true" />}{a.label}</span>
+              {r.alerts.length > 0 && <span style={chip(STATUS.warnSoft, STATUS.warn)}>{r.alerts.map((x) => `${x.label}: ${x.text}`).join(" · ")}</span>}
               <button type="button" onClick={() => setOpen(r.id)} style={ui.button}>Review</button>
             </div>
           )

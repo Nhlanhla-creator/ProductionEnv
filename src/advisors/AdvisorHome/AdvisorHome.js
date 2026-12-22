@@ -7,11 +7,12 @@ import React, { useEffect, useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { onAuthStateChanged } from "firebase/auth"
 import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore"
-import { ArrowRight, CalendarDays, CheckCircle2, Circle, Inbox, Users, Workflow } from "lucide-react"
+import { AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, Circle, Inbox, Users, Workflow } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
 import { useSharedCalendar } from "../../calendar/calendarStore"
-import { ADVISOR_STAGES, advisorName, daysSince, firstName, greeting, profileStrength, requestSummary } from "../advisorModel"
+import { ADVISOR_STAGES, advisorName, daysSince, documentAlerts, firstName, greeting, mergePrivate, profileStrength, requestSummary } from "../advisorModel"
+import { privateRef } from "../advisorPrivate"
 
 // Kept in step with src/advisors/AdvisorMatches/advisor-sme-table.js (the advisor's view of each match).
 const ADVISOR_SME_COLLECTION = "AdvisorApplications"
@@ -68,9 +69,11 @@ export default function AdvisorHome() {
       getDoc(doc(db, "advisorProfiles", uid)),
       getDoc(doc(db, "users", uid)),
       getDocs(query(collection(db, ADVISOR_SME_COLLECTION), where("advisorId", "==", uid))),
-    ]).then(([p, u, a]) => {
+      getDoc(privateRef(uid)),
+    ]).then(([p, u, a, pv]) => {
       if (!live) return
-      setProfile(p.status === "fulfilled" && p.value.exists() ? p.value.data() : {})
+      const base = p.status === "fulfilled" && p.value.exists() ? p.value.data() : {}
+      setProfile(mergePrivate(base, pv.status === "fulfilled" && pv.value.exists() ? pv.value.data() : {}))
       setUserDoc(u.status === "fulfilled" && u.value.exists() ? u.value.data() : {})
       if (a.status === "fulfilled") {
         setRows(a.value.docs.map((d) => {
@@ -99,6 +102,8 @@ export default function AdvisorHome() {
 
   const next = strength.missing.slice(0, 3)
   const waiting = summary.waiting.slice(0, 3)
+  // Documents that are expired or close to expiry come first in "Needs you now" (agreed 22 Dec).
+  const docAlerts = documentAlerts(profile || {})
   const maxStage = Math.max(1, ...ADVISOR_STAGES.map((s) => summary.counts[s.id]))
 
   return (
@@ -153,6 +158,20 @@ export default function AdvisorHome() {
             <h2 id="now" style={{ ...h2, flex: 1 }}>Needs you now</h2>
             {summary.counts.new > waiting.length && <Link to={REQUESTS_ROUTE} style={ui.quiet}>All {summary.counts.new} requests <ArrowRight size={14} aria-hidden="true" /></Link>}
           </div>
+          {docAlerts.length > 0 && (
+            <ul style={{ listStyle: "none", padding: 0, margin: "0 0 12px", display: "grid", gap: 12 }}>
+              {docAlerts.map((a) => (
+                <li key={a.docId} style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", border: `1px solid ${a.level === "expired" ? STATUS.bad : STATUS.warn}`, background: a.level === "expired" ? STATUS.badSoft : STATUS.warnSoft, borderRadius: RADIUS.card, padding: 14 }}>
+                  <AlertTriangle size={20} color={a.level === "expired" ? STATUS.bad : STATUS.warn} aria-hidden="true" />
+                  <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+                    <div style={{ fontWeight: 600, color: INK.ink }}>{a.label}</div>
+                    <div style={{ fontSize: 14, color: INK.body, marginTop: 2 }}>{a.text}</div>
+                  </div>
+                  <Link to="/advisor-profile" style={{ ...ui.primary, minHeight: 44 }}>Upload renewed</Link>
+                </li>
+              ))}
+            </ul>
+          )}
           {waiting.length ? (
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 12 }}>
               {waiting.map((r) => {
