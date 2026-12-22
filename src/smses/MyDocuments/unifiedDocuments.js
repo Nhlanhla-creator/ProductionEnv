@@ -46,6 +46,7 @@ const GROWTH = [
   ["Policies", POLICIES.map((l) => [l, "From the Governance registers"])],
   ["Equipment and data", [["Asset Register", "Fleet and equipment in Setup"], ["Equipment Handbooks", "OEM performance figures"], ["Operating History Data", "Weighbridge, fuel and production history"]]],
 ];
+export { PASSPORT, POLICIES };
 export const TABS = [
   { id: "big", title: "BIG Score", color: "#372C27", intro: "The documents the BIG Score uses, by its five components. Every business needs these.", cats: BIG_SCORE },
   { id: "fund", title: "Fundability", color: "#2A8077", intro: "What funders ask for, by funding type.", cats: FUNDABILITY },
@@ -71,18 +72,22 @@ function FileButton({ label, onFile, disabled, text, primary }) {
 }
 
 // Every place a document counts, for "Also counts for".
-const PLACES = {};
-TABS.forEach((t) => t.cats.forEach(([cat, docs]) => docs.forEach(([l]) => { (PLACES[l] = PLACES[l] || []).push(t.id === "big" ? "BIG Score" : cat); })));
-const placesOf = (label, except) => uniq(PLACES[label] || []).filter((p) => p !== except);
+const placesFor = (tabs) => {
+  const places = {};
+  tabs.forEach((t) => t.cats.forEach(([cat, docs]) => docs.forEach(([l]) => { (places[l] = places[l] || []).push(t.id === "big" ? t.title : cat); })));
+  return places;
+};
+const DEFAULT_PLACES = placesFor(TABS);
 
-function Row({ label, why, cat, h, readOnly, uploading }) {
+function Row({ label, why, cat, h, readOnly, uploading, places = DEFAULT_PLACES }) {
   const s = h.statusOf(label);
   const files = h.filesOf(label).filter((f) => f.url);
   const multi = h.isMulti(label);
   const exp = h.expiryOf(label);
   const msg = s === "rejected" ? h.messageOf(label) : "";
   const [renaming, setRenaming] = useState(null);
-  const also = placesOf(label, cat);
+  const also = uniq(places[label] || []).filter((p) => p !== cat);
+  const privateNote = h.privateNoteOf ? h.privateNoteOf(label) : "";
   return (
     <tr id={`doc-${label.replace(/[^a-z0-9]/gi, "-")}`}>
       <td style={{ padding: "10px", borderBottom: `1px solid ${C.line}`, verticalAlign: "top" }}>
@@ -109,9 +114,11 @@ function Row({ label, why, cat, h, readOnly, uploading }) {
         )}
       </td>
       <td style={{ padding: "10px", borderBottom: `1px solid ${C.line}`, verticalAlign: "top" }}><Pill s={s} /></td>
-      <td style={{ padding: "10px", borderBottom: `1px solid ${C.line}`, verticalAlign: "top", fontSize: 12, color: exp?.expired ? C.bad : exp && exp.daysLeft <= 30 ? C.warn : C.muted, whiteSpace: "nowrap" }}>{exp ? (exp.expired ? "Expired" : `${exp.date}${exp.daysLeft <= 30 ? ` (${exp.daysLeft} days)` : ""}`) : "–"}</td>
+      <td style={{ padding: "10px", borderBottom: `1px solid ${C.line}`, verticalAlign: "top", fontSize: 12, color: exp?.expired ? C.bad : exp && exp.daysLeft <= 30 ? C.warn : C.muted, whiteSpace: "nowrap" }}>{exp ? (exp.expired ? (exp.due ? "Overdue" : "Expired") : `${exp.due ? "Due " : ""}${exp.date}${exp.daysLeft <= 30 ? ` (${exp.daysLeft} days)` : ""}`) : "–"}</td>
       <td style={{ padding: "10px", borderBottom: `1px solid ${C.line}`, verticalAlign: "top", textAlign: "right" }}>
-        {readOnly ? (files.length ? null : <span style={{ fontSize: 12, color: C.muted }}>Not uploaded</span>) : multi
+        {readOnly ? (files.length ? null : <span style={{ fontSize: 12, color: C.muted }}>Not uploaded</span>) : privateNote && !files.length
+          ? <span style={{ fontSize: 12, color: C.muted, display: "inline-block", maxWidth: 180, textAlign: "right" }}>{privateNote}</span>
+          : multi
           ? <FileButton label={label} text={files.length ? "Add another" : "Upload"} primary={!files.length} disabled={uploading} onFile={(file) => h.onAddMulti(label, file)} />
           : <FileButton label={label} text={files.length ? "Replace" : "Upload"} primary={!files.length} disabled={uploading} onFile={(file) => h.onUpload(label, file)} />}
       </td>
@@ -119,7 +126,7 @@ function Row({ label, why, cat, h, readOnly, uploading }) {
   );
 }
 
-export default function UnifiedDocuments({ h, readOnly = false, uploading = false, requiredSet = null, viewerName = "" }) {
+export default function UnifiedDocuments({ h, readOnly = false, uploading = false, requiredSet = null, viewerName = "", tabs: tabsOverride = null }) {
   const [me, setMe] = useState({ interests: [], plan: "Free", loaded: readOnly });
   useEffect(() => {
     if (readOnly) return undefined;
@@ -129,7 +136,8 @@ export default function UnifiedDocuments({ h, readOnly = false, uploading = fals
     getDoc(doc(db, "users", uid)).then((snap) => { if (!live) return; const d = snap.exists() ? snap.data() : {}; setMe({ interests: d.onboardingInterests?.primary || [], plan: effectivePlanName(d.currentSubscription), loaded: true }); }).catch(() => live && setMe((m) => ({ ...m, loaded: true })));
     return () => { live = false; };
   }, [readOnly]);
-  const tabs = requiredSet && requiredSet.length ? [{ id: "required", title: "Required by the programme", color: "#372C27", intro: `The documents ${viewerName ? `${viewerName}'s ` : "this "}programme requires.`, cats: [["Required", requiredSet.map((l) => [l, "Required by the programme"])]] }, ...TABS] : TABS;
+  const tabs = requiredSet && requiredSet.length ? [{ id: "required", title: "Required by the programme", color: "#372C27", intro: `The documents ${viewerName ? `${viewerName}'s ` : "this "}programme requires.`, cats: [["Required", requiredSet.map((l) => [l, "Required by the programme"])]] }, ...(tabsOverride || TABS)] : (tabsOverride || TABS);
+  const places = tabsOverride ? placesFor(tabs) : DEFAULT_PLACES;
   const startTab = requiredSet && requiredSet.length ? "required" : me.interests.includes("procurementMatchmaking") ? "passport" : me.interests.includes("fundingMatchmaking") ? "fund" : "big";
   const startCat = startTab === "passport" ? "Government tenders" : "All";
   const [tab, setTab] = useState(null);
@@ -188,7 +196,7 @@ export default function UnifiedDocuments({ h, readOnly = false, uploading = fals
             <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 640 }}>
               <thead><tr>{["Document", "Status", "Expires", ""].map((x, i) => <th key={i} style={{ textAlign: i === 3 ? "right" : "left", fontSize: 12, color: C.muted, fontWeight: 700, padding: "8px 10px", borderBottom: `2px solid ${C.line}` }}>{x}</th>)}</tr></thead>
               <tbody>
-                {rows.map(([l, w, c]) => <Row key={l} label={l} why={w} cat={curCat === "All" ? (active.id === "big" ? "BIG Score" : c) : (active.id === "big" ? "BIG Score" : c)} h={h} readOnly={readOnly} uploading={uploading} />)}
+                {rows.map(([l, w, c]) => <Row key={l} label={l} why={w} cat={active.id === "big" ? active.title : c} h={h} readOnly={readOnly} uploading={uploading} places={places} />)}
                 {!rows.length && <tr><td colSpan={4} style={{ padding: 14, fontSize: 13, color: C.muted }}>No documents match these filters.</td></tr>}
               </tbody>
             </table>

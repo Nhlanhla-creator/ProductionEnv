@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { getAuth } from "firebase/auth";
 import { getDoc, doc, updateDoc, serverTimestamp, onSnapshot,  deleteDoc, collection, getDocs } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
@@ -22,7 +22,9 @@ import {
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { useSmeObjectiveView } from "../../hooks/useSmeObjectiveView";
 import { useSmeAccess } from "../SMEAccess";
-import UnifiedDocuments from "./unifiedDocuments";
+import UnifiedDocuments, { PASSPORT, POLICIES } from "./unifiedDocuments";
+import { useNgoAccount } from "../ngo/useNgoAccount";
+import { NGO_NEW_DOCUMENT_IDS, NGO_PRIVATE_DOCUMENTS, ngoDocumentTabs, ngoDocumentLabels, ngoExpiryDate, uploadedAtOf } from "../ngo/ngoDocuments";
 import {
   getObjectiveDocumentCategories,
   getObjectiveViewConfig,
@@ -35,7 +37,7 @@ const BRAND_ASSET_DOCUMENTS = {
   "Org Structure": { id: "org_structure", field: "orgStructure" },
 };
 
-const getMyDocumentId = (label) => BRAND_ASSET_DOCUMENTS[label]?.id || getDocumentId(label);
+const getMyDocumentId = (label) => BRAND_ASSET_DOCUMENTS[label]?.id || NGO_NEW_DOCUMENT_IDS[label] || getDocumentId(label);
 
 function getMyDocumentUrl(label, profile) {
   const asset = BRAND_ASSET_DOCUMENTS[label];
@@ -224,6 +226,20 @@ const MyDocuments = () => {
   const [, setExpandedAccreditations] = useState(false);
   const [, setExpandedLoanAgreements] = useState(false);
   const [isInvestorView, setIsInvestorView] = useState(false);
+  // NGO mode (22 Dec 2026): NGO tabs, NGO documents and their expiry dates. Not in investor or CMF view.
+  const ngo = useNgoAccount();
+  const ngoView = !isInvestorView && !ngo.loading && ngo.isNgo;
+  const ngoTabs = useMemo(() => (ngoView ? ngoDocumentTabs({ goals: ngo.goals, passport: PASSPORT, policies: POLICIES }) : null), [ngoView, ngo.goals]);
+  const expiryLabels = ngoTabs ? [...new Set([...DOCUMENTS, ...ngoDocumentLabels(ngoTabs)])] : DOCUMENTS;
+  // The expiry date shown and warned about: the one the check read from the document, or for NGOs the document's normal life.
+  const expiryRawOf = (docLabel) => {
+    const docId = getMyDocumentId(docLabel);
+    const verification = profileData.verification?.[docId];
+    const raw = verification?.expiryDate || verification?.validUntil || profileData.documents?.[`${docId}_expiry`];
+    if (raw || !ngoView) return { raw, due: false };
+    const fallback = ngoExpiryDate(docLabel, uploadedAtOf(profileData.documents, docId), profileData.entityOverview?.financialYearEnd);
+    return { raw: fallback ? fallback.toISOString().slice(0, 10) : null, due: docLabel === "Annual NPO Report to DSD" };
+  };
  const [viewingSMEId, setViewingSMEId] = useState(null);
  const [viewingSMEName, setViewingSMEName] = useState("");
  // Read alongside the other flags so the banner and the exit button can tell
@@ -273,10 +289,10 @@ const [highlightedDoc, setHighlightedDoc] = useState(null);
     if (!profileData) return [];
     const expiring = [];
 
-    DOCUMENTS.forEach((docLabel) => {
+    expiryLabels.forEach((docLabel) => {
       const docId = getMyDocumentId(docLabel);
       const verification = profileData.verification?.[docId];
-      const explicitExpiry = verification?.expiryDate || verification?.validUntil || profileData.documents?.[`${docId}_expiry`];
+      const explicitExpiry = expiryRawOf(docLabel).raw;
       const isStatusExpired = verification?.status === "expired";
 
       if (isStatusExpired) {
@@ -949,15 +965,16 @@ console.info("Download URL retrieved successfully");
   const expiryOf = (docLabel) => {
     const docId = getMyDocumentId(docLabel);
     const verification = profileData.verification?.[docId];
-    const raw = verification?.expiryDate || verification?.validUntil || profileData.documents?.[`${docId}_expiry`];
+    const { raw, due } = expiryRawOf(docLabel);
     if (verification?.status === "expired") return { date: raw || "", daysLeft: 0, expired: true };
     if (!raw) return null;
     const t = new Date(raw).getTime();
     if (isNaN(t)) return null;
     const daysLeft = Math.ceil((t - Date.now()) / 86400000);
-    return { date: new Date(t).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }), daysLeft, expired: daysLeft <= 0 };
+    return { date: new Date(t).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }), daysLeft, expired: daysLeft <= 0, due };
   };
   const docHandlers = {
+    privateNoteOf: (docLabel) => (ngoView && NGO_PRIVATE_DOCUMENTS.includes(docLabel) ? "Private upload opens soon. Only you and BIG will see it." : ""),
     statusOf: layerStatus,
     isMulti: (docLabel) => MULTI_UPLOAD_DOCUMENTS.includes(docLabel),
     filesOf: (docLabel) => getMultipleDocumentData(docLabel, profileData).map((d, index) => ({
@@ -1256,6 +1273,7 @@ console.info("Download URL retrieved successfully");
            uploading={isUploading}
            requiredSet={isInvestorView && hasRequiredDocSet ? catalystCoreDocuments : null}
            viewerName={viewingSMEName}
+           tabs={ngoTabs}
          />
        </div>
      </div>
