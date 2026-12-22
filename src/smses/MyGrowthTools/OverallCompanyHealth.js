@@ -1569,6 +1569,8 @@ function OverallCompanyHealth() {
   const overallScore = liveScores.length
     ? Math.round(liveScores.reduce((a, b) => a + b, 0) / liveScores.length)
     : undefined;
+  // One scored area out of six is not a health score: say so until at least half are scored (final QA, 22 Dec 2026).
+  const enoughScored = liveScores.length * 2 >= HEALTH_DATA.length;
   const executiveSummary = aiResults?.executiveSummary;
   const criticalActions = aiResults?.criticalActions || [];
   const viewerCopy = VIEWER_COPY[viewOrigin] || VIEWER_COPY.investor;
@@ -1743,12 +1745,14 @@ function OverallCompanyHealth() {
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "8px", flexShrink: 0 }}>
             {overallScore !== undefined && (
               <div style={{
-                backgroundColor: overallScore >= 75 ? "#E6F3EC" : overallScore >= 50 ? "#FFF1DC" : "#fee2e2",
-                color: overallScore >= 75 ? "#065f46" : overallScore >= 50 ? "#92400e" : "#991b1b",
+                backgroundColor: !enoughScored ? "#F6F5F2" : overallScore >= 75 ? "#E6F3EC" : overallScore >= 50 ? "#FFF1DC" : "#fee2e2",
+                color: !enoughScored ? "#372C27" : overallScore >= 75 ? "#065f46" : overallScore >= 50 ? "#92400e" : "#991b1b",
                 padding: "6px 14px", borderRadius: "20px",
                 fontSize: "13px", fontWeight: "700",
               }}>
-                Health Score: {overallScore}/100 ({liveScores.length}/{HEALTH_DATA.length} categories scored)
+                {enoughScored
+                  ? `Health Score: ${overallScore}/100 (${liveScores.length} of ${HEALTH_DATA.length} areas scored)`
+                  : `Not enough data for a score yet (${liveScores.length} of ${HEALTH_DATA.length} areas scored)`}
               </div>
             )}
             {cachedAt && (

@@ -26,9 +26,9 @@ const SME_PLANS = [
 ];
 export const annualOf = (p) => p.m * 10;
 export const TRIAL_MONTHS = 3; // kept for older screens; trials now use TRIAL_DAYS
-// Free trials, no card needed (agreed 21 Dec 2026): long enough to see the value of each plan. One trial per company.
+// Free trials, no card needed: 14 or 30 days depending on the plan, never longer (agreed 22 Dec 2026). One per company.
 // At the end the account goes back to Start unless the company chooses to pay. Nothing is charged and nothing renews.
-export const TRIAL_DAYS = { verified: 14, standard: 30, premium: 60 };
+export const TRIAL_DAYS = { verified: 14, standard: 30, premium: 30 };
 export const trialDaysFor = (p) => TRIAL_DAYS[p?.key] || 0;
 export const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 

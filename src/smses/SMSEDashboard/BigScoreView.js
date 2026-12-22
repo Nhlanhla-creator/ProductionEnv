@@ -300,7 +300,7 @@ export default function BigScoreView({
                       <span style={{ fontSize: 12, fontWeight: 600, color: has ? b.colour : K.muted }}>{has ? b.label : "Loading…"}</span>
                     </span>
                     <Bar value={has ? v : 0} colour={b.colour} />
-                    <span className="bsv-q" style={{ fontSize: 12, color: K.muted }}>{p.question} · weight {weights[p.weightKey]}%</span>
+                    <span className="bsv-q" style={{ fontSize: 12, color: K.muted }}>{p.question}{method ? ` · weight ${weights[p.weightKey]}%` : ""}</span>
                   </span>
                   <span style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                     <span style={{ fontSize: 22, fontWeight: 700, color: K.ink }}>{has ? Math.round(v) : "–"}</span>

@@ -1,7 +1,8 @@
 /**
  * Data for the SME funding screens.
  *
- * - Pillar scores: bigEvaluations/{uid}.scores (the BIG Score page writes them), with the stage from the profile.
+ * - Pillar scores: the set last shown on My BIG Score, or bigEvaluations/{uid}.scores if that is newer, with the
+ *   stage from the profile.
  * - Funder matches: from the funding matching endpoint once it exists. Until then the screens show the sample
  *   funders in fixtures/smeFundingDemo.js and say so on the page.
  *
@@ -14,6 +15,7 @@ import { auth, db } from "../../firebaseConfig"
 import { resolveStage } from "../../smses/SMSEDashboard/big-score-methodology"
 import { adjustedBigScore, bigWeightsFor } from "../models/adjustedScore"
 import { demoScores, demoMatches } from "../fixtures/smeFundingDemo"
+import { readLatestScore, newestScores } from "../../utils/latestScore"
 import { listMyRequests } from "../services/fundingRequestService"
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -32,9 +34,10 @@ export function useFundingData() {
     if (u) {
       try {
         const [ev, prof] = await Promise.all([getDoc(doc(db, "bigEvaluations", u.uid)), getDoc(doc(db, "universalProfiles", u.uid))])
-        const scores = fromEvaluation(ev.exists() ? ev.data().scores : {})
-        const stage = resolveStage(prof.exists() ? prof.data() : {})
-        if (stage.stage && Object.values(scores).every(Number.isFinite)) scoreInfo = { stage: stage.stage, gateCap: ev.data()?.gateCap || 100, scores, sample: false }
+        const newest = newestScores(readLatestScore(u.uid), ev.exists() ? ev.data() : null)
+        const scores = fromEvaluation(newest.scores)
+        const stage = newest.stage || resolveStage(prof.exists() ? prof.data() : {}).stage
+        if (stage && Object.values(scores).every(Number.isFinite)) scoreInfo = { stage, gateCap: newest.gateCap || 100, scores, sample: false }
       } catch { /* fall back to the sample */ }
     }
     // Funding endpoints don't exist yet, so matches are always the sample for now.
