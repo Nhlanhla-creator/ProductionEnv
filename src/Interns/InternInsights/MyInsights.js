@@ -135,7 +135,7 @@ export default function MyInsights() {
 
       <h2 style={{ ...TYPE.h2, margin: "28px 0 12px", color: INK.ink }}>What's out there</h2>
       <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", marginBottom: 20 }}>
-        <Stat icon={Briefcase} value={s.open} label="Open internships on BIG" />
+        <Stat icon={Briefcase} value={data.profile && Object.keys(data.profile).length ? s.open : "–"} label="Open internships on BIG" note={data.profile && Object.keys(data.profile).length ? null : "Shows once your profile is saved"} />
         <Stat icon={Wallet} value={s.paidShare === null ? "–" : `${s.paidShare}%`} label="Pay a stipend" />
         <Stat icon={MapPin} value={s.nearMe === null ? "–" : s.nearMe} label="In the provinces you picked" note={s.nearMe === null ? "Add where you can work" : null} />
       </div>
