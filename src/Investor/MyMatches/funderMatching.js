@@ -1,5 +1,5 @@
-import { annualRevenueRand } from "../../utils/revenueFigures"
 "use client"
+import { annualRevenueRand } from "../../utils/revenueFigures"
 
 /* ════════════════════════════════════════════════════════════════════════════
    funderMatching.js
