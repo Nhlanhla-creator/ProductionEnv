@@ -13,10 +13,16 @@ test("an NGO profile gets NGO prices without the NonProfit role", () => {
   expect(billing.PLANS[1].m).toBe(96);
 });
 
-test("signed-out reads and other accounts stay on SME prices", () => {
+test("an empty placeholder read keeps the NGO prices (no reset on re-render)", () => {
   billing.rememberNgo("ngo-1", true);
+  billing.readAccount({ roleArray: ["Business"] });
+  expect(billing.NGO_PRICES).toBe(true);
   billing.readAccount({});
-  expect(billing.NGO_PRICES).toBe(false);
+  expect(billing.NGO_PRICES).toBe(true);
+  expect(billing.PLANS[2].label).toBe("Funding and Partners");
+});
+
+test("other accounts stay on SME prices", () => {
   billing.rememberNgo("ngo-1", false);
   billing.readAccount({ roleArray: ["Business"] });
   expect(billing.NGO_PRICES).toBe(false);

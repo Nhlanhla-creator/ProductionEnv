@@ -129,8 +129,11 @@ const ACTIVE = ["success", "active", "trial", "trialing"];
 
 /** Read what the SME has: plan, modules, trial and sponsor details. */
 export function readAccount(userDoc = {}) {
+  // An empty record (a placeholder while loading) never changes the price book, unless
+  // nobody is signed in; otherwise each re-render reset an NGO to SME prices (22 Dec 2026).
   const uid = currentUid();
-  setPriceBook(isNgoAccount(userDoc) || (!!uid && knownNgo.has(uid) && Object.keys(userDoc).length > 0));
+  if (Object.keys(userDoc).length > 0) setPriceBook(isNgoAccount(userDoc) || (!!uid && knownNgo.has(uid)));
+  else if (!uid) setPriceBook(false);
   const s = userDoc.currentSubscription || {};
   const lapsed = subscriptionLapsed(s);
   const live = !lapsed && (!s.status || ACTIVE.includes(String(s.status).toLowerCase()));

@@ -23,7 +23,7 @@ const params = () => new URLSearchParams(window.location.search);
 const safeBack = (b) => (b && b.startsWith("/") && !b.startsWith("//") ? b : null);
 
 function useAccount() {
-  const [state, setState] = useState({ loading: true, error: null, uid: null, acc: readAccount({}) });
+  const [state, setState] = useState(() => ({ loading: true, error: null, uid: null, acc: readAccount({}) }));
   const load = async (u) => {
     if (!u) { setState({ loading: false, error: null, uid: null, acc: readAccount({}) }); return; }
     try {
