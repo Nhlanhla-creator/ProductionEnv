@@ -11,7 +11,7 @@ import { AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, Circle, Inbox, U
 import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
 import { useSharedCalendar } from "../../calendar/calendarStore"
-import { ADVISOR_STAGES, advisorName, daysSince, documentAlerts, firstName, greeting, mergePrivate, profileStrength, requestSummary } from "../advisorModel"
+import { ADVISOR_STAGES, advisorName, daysSince, documentAlerts, firstName, greeting, mergePrivate, profileStrength, requestSummary, stageOf } from "../advisorModel"
 import { makePrivate, privateRef } from "../advisorPrivate"
 
 // The advisor's view of each match (same collection as My Requests and My Clients).
@@ -79,7 +79,7 @@ export default function AdvisorHome() {
       if (a.status === "fulfilled") {
         setRows(a.value.docs.map((d) => {
           const x = d.data()
-          return { id: d.id, smeId: x.smeId, name: x.smeName || "An SME/NGO", sector: x.smeSector, location: x.smeLocation, stage: x.smeStage, support: x.smeSupport, status: x.status, createdAt: x.createdAt }
+          return { id: d.id, smeId: x.smeId, name: x.smeName || "An SME/NGO", sector: x.smeSector, location: x.smeLocation, stage: x.smeStage, support: x.smeSupport, status: x.status, createdAt: x.createdAt, advisorConfirmedAt: x.advisorConfirmedAt || null, smeConfirmedAt: x.smeConfirmedAt || null }
         }))
       } else {
         setLoadError("Your requests couldn't be loaded just now. Open My Requests to try again.")
@@ -91,6 +91,7 @@ export default function AdvisorHome() {
   const name = advisorName(profile || {}, userDoc, "")
   const strength = useMemo(() => profileStrength(profile || {}), [profile])
   const summary = useMemo(() => requestSummary(rows), [rows])
+  const toConfirm = useMemo(() => rows.filter((r) => stageOf(r.status) === "proposal" && r.smeConfirmedAt && !r.advisorConfirmedAt), [rows])
 
   const today = new Date(new Date().toDateString())
   const weekAhead = new Date(today.getTime() + 7 * 86400000)
@@ -169,6 +170,20 @@ export default function AdvisorHome() {
                     <div style={{ fontSize: 14, color: INK.body, marginTop: 2 }}>{a.text}</div>
                   </div>
                   <Link to="/advisor-profile" style={{ ...ui.primary, minHeight: 44 }}>Upload renewed</Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {toConfirm.length > 0 && (
+            <ul style={{ listStyle: "none", padding: 0, margin: "0 0 12px", display: "grid", gap: 12 }}>
+              {toConfirm.map((r) => (
+                <li key={r.id} style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", border: `1px solid ${STATUS.good}`, background: STATUS.goodSoft, borderRadius: RADIUS.card, padding: 14 }}>
+                  <CheckCircle2 size={20} color={STATUS.good} aria-hidden="true" />
+                  <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+                    <div style={{ fontWeight: 600, color: INK.ink, overflowWrap: "anywhere" }}>{r.name} has confirmed</div>
+                    <div style={{ fontSize: 14, color: INK.body, marginTop: 2 }}>Confirm on your side and the work starts.</div>
+                  </div>
+                  <Link to={REQUESTS_ROUTE} style={{ ...ui.primary, minHeight: 44 }}>Confirm the work</Link>
                 </li>
               ))}
             </ul>

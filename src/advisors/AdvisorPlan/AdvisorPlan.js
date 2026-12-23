@@ -51,6 +51,9 @@ function rowFrom(id, x) {
     createdAt: x.createdAt || null,
     updatedAt: x.updatedAt || null,
     lastActivity: x.lastActivity || null,
+    advisorConfirmedAt: x.advisorConfirmedAt || null,
+    smeConfirmedAt: x.smeConfirmedAt || null,
+    engagedAt: x.engagedAt || null,
   }
 }
 

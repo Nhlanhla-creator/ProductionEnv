@@ -30,6 +30,7 @@ import {
   query,
   where,
   onSnapshot,
+  writeBatch,
 } from "firebase/firestore"
 import { onAuthStateChanged } from "firebase/auth"
 import { auth, db } from "../../firebaseConfig"
@@ -38,6 +39,8 @@ import {
   resolveApplicationScope,
 } from "../../utils/application-scope"
 import AdvisorDetailsModal from "./AdvisorDetailsModal"
+import { AskAdvisorDialog, ConfirmWorkDialog } from "./AdvisorWorkDialogs"
+import { confirmWork } from "../../advisors/confirmWork"
 import SmartTable from "../../components/smartTable/SmartTable"
 import {
   deriveAdvisorVerification,
@@ -136,12 +139,14 @@ const STATUS_TYPES = {
 const getStatusStyle = (status) => STATUS_TYPES[status] || { color: "#F5F5F5", textColor: "#666666" }
 
 /* ─── Row action ──────────────────────────────────────────────────────────
-   Applying is the only move the business makes. Once the application is in,
-   the advisor owns the pipeline — so every later stage is shown, not offered:
+   The business applies, and later confirms the work (23 Dec 2026: work is
+   Engaged only once both sides confirm). In between the advisor owns the
+   pipeline, so those stages are shown, not offered:
    the button becomes a read-only marker naming the stage the advisor would
    move this row to next, and it re-labels itself as they progress.
 
      kind: "connect"  the one actionable state — sends the application
+     kind: "confirm"  the advisor sent a proposal; the business confirms the work
      kind: "await"    read-only; `next` is what the advisor can move it to
      kind: "terminal" nothing follows this stage
 */
@@ -152,7 +157,7 @@ const NEXT_STAGE = {
   Contacted: { label: "Under Review", next: "Under Review", kind: "await" },
   "Under Review": { label: "Interviewing", next: "Interviewing", kind: "await" },
   Interviewing: { label: "Accepted", next: "Accepted", kind: "await" },
-  Accepted: { label: "Engaged/Placed", next: "Engaged/Placed", kind: "await" },
+  Accepted: { label: "Confirm the work", next: "Engaged/Placed", kind: "confirm" },
   "Engaged/Placed": { label: "Engaged/Placed", next: null, kind: "terminal" },
   Declined: { label: "Declined", next: null, kind: "terminal" },
   Closed: { label: "Closed", next: null, kind: "terminal" },
@@ -717,6 +722,8 @@ export function AdvisorTable({
           next[data.advisorId] = {
             status: normalizeAdvisorStatus(data.status),
             dateMatched: data.createdAt || null,
+            smeConfirmedAt: data.smeConfirmedAt || null,
+            advisorConfirmedAt: data.advisorConfirmedAt || null,
           }
         })
         setStatuses(next)
@@ -883,6 +890,7 @@ export function AdvisorTable({
   }
 
   const closePopup = () => setActivePopup(null)
+  const [workDialog, setWorkDialog] = useState(null) // { kind: "connect" | "confirm", advisor }
 
   const handleViewDetails = (advisor) => {
     setDetailsAdvisor(advisor)
@@ -890,15 +898,11 @@ export function AdvisorTable({
   }
 
   /* ─── Connect ───────────────────────────────────────────────────────── */
-  const handleConnect = async (advisor) => {
+  const handleConnect = async (advisor, { need = "", startWhen = "" } = {}) => {
     const user = auth.currentUser
     if (!user) {
       toast("error", "Please log in to connect.")
-      return
-    }
-    if (isCompanyMember && !["owner", "admin"].includes(userRole)) {
-      toast("warning", "Only company owners and admins can connect with advisors.", 4000)
-      return
+      return false
     }
 
     const smeUserId = effectiveUserId
@@ -925,6 +929,9 @@ export function AdvisorTable({
         smeLocation: smeData.entityOverview?.location || "",
         smeSector: (smeData.entityOverview?.economicSectors || []).join(", "),
         smeStage: smeData.applicationOverview?.fundingStage || "",
+        // What they need, in their own words, so the advisor can answer properly.
+        smeSupport: need,
+        smeStartWhen: startWhen,
         // Responsiveness measurement needs both ends of the gap.
         smeActedAt: serverTimestamp(),
         firstRespondedAt: null,
@@ -961,6 +968,7 @@ export function AdvisorTable({
             subject: `New advisory connection request from ${smeName}`,
             content:
               `Dear ${advisor.name},\n\n${smeName} has requested to connect with you for advisory services.\n\n` +
+              (need ? `What they need: ${need}\n${startWhen ? `When they'd like to start: ${startWhen}\n` : ""}\n` : "") +
               `Business details:\n- Name: ${smeName}\n- Location: ${matchData.smeLocation || "Not specified"}\n` +
               `- Sector: ${matchData.smeSector || "Not specified"}\n- Stage: ${matchData.smeStage || "Not specified"}\n\n` +
               `Your expertise in ${advisor.sectorExperience || "your sector"} aligns with their needs.\n\n` +
@@ -1007,56 +1015,84 @@ export function AdvisorTable({
 
       toast("success", `Connection request sent to ${advisor.name}`)
       if (onConnectionRequested) onConnectionRequested(advisor)
+      return true
     } catch (error) {
       console.error("Error connecting with advisor:", error)
       toast("error", "Failed to send connection request.", 4000)
+      return false
     } finally {
       setConnectingId(null)
     }
   }
 
-  /* Shortlist now persists — the old handler only set local state, so it was
-     lost on refresh. It's wired to the quick actions menu below. */
-  const handleSetStatus = async (advisor, nextStatus) => {
-    const user = auth.currentUser
-    if (!user || !effectiveUserId) return
+  /* Withdrawing closes the request on both copies, so the advisor sees it too.
+     Only the fields an SME/NGO may change are written; anything else is refused. */
+  const handleWithdraw = async (advisor) => {
+    if (!auth.currentUser || !effectiveUserId) return
     if (isCompanyMember && !["owner", "admin", "manager"].includes(userRole)) {
       toast("warning", "You don't have permission to update advisor statuses.", 4000)
       return
     }
-    const id = smeAdvisorId(effectiveUserId, advisor.id)
     setConnectingId(advisor.id)
     try {
-      await setDoc(
-        doc(db, SME_ADVISOR_COLLECTION, id),
-        {
-          advisorId: advisor.id,
-          smeId: effectiveUserId,
-          advisorName: advisor.name,
-          matchPercentage: advisor.matchPercentage || 0,
-          status: nextStatus,
-          viewType: "sme",
-          updatedAt: serverTimestamp(),
-          ...(advisor.applicationFullId ? { applicationId: advisor.applicationFullId } : {}),
-        },
-        { merge: true },
-      )
-      setStatuses((prev) => ({ ...prev, [advisor.id]: { status: nextStatus, dateMatched: new Date() } }))
-      toast("success", `${advisor.name} moved to ${nextStatus}.`)
+      const change = { status: "Declined", updatedAt: serverTimestamp(), smeActedAt: serverTimestamp(), lastActivity: new Date().toISOString() }
+      const batch = writeBatch(db)
+      batch.update(doc(db, SME_ADVISOR_COLLECTION, smeAdvisorId(effectiveUserId, advisor.id)), change)
+      batch.update(doc(db, ADVISOR_SME_COLLECTION, advisorSmeId(advisor.id, effectiveUserId)), change)
+      await batch.commit()
+      toast("success", `Your request to ${advisor.name} is withdrawn.`)
     } catch (error) {
-      console.error("Failed to update advisor status:", error)
-      toast("error", "Could not update status.", 4000)
+      console.error("Failed to withdraw the advisor request:", error)
+      toast("error", "Could not withdraw the request. Refresh the page and try again.", 4000)
     } finally {
       setConnectingId(null)
     }
   }
 
-  // Applying is the only stage change this side can make. "await" and
-  // "terminal" rows render as markers rather than buttons, so nothing else
-  // reaches here.
+  /* Both sides confirm: this records the business's half. The second one makes
+     the work Engaged. */
+  const handleConfirm = async (advisor) => {
+    const user = auth.currentUser
+    if (!user || !effectiveUserId) return false
+    try {
+      const { engaged } = await confirmWork({ advisorId: advisor.id, smeId: effectiveUserId, by: "sme" })
+      try {
+        const smeDoc = await getDoc(doc(db, "universalProfiles", effectiveUserId))
+        const smeName = (smeDoc.exists() && smeDoc.data().entityOverview?.registeredName) || "Your SME/NGO"
+        await addDoc(collection(db, "messages"), {
+          to: advisor.id,
+          toName: advisor.name,
+          from: user.uid,
+          fromName: smeName,
+          subject: engaged ? `Work confirmed: ${smeName}` : `${smeName} has confirmed the work`,
+          content: engaged
+            ? `${smeName} has confirmed too, so the work is on. You'll find them in My Clients, and they can now see your phone and email.`
+            : `${smeName} has confirmed the work. Open My Requests and choose Confirm the work to get started.`,
+          date: new Date().toISOString(),
+          read: false,
+          type: "inbox",
+          applicationId: advisorSmeId(advisor.id, effectiveUserId),
+          linkTo: engaged ? "/advisor-cohorts" : "/advisor-dashboard",
+        })
+      } catch (messageError) {
+        console.error("Work confirmed but the message wasn't sent:", messageError)
+      }
+      toast("success", engaged ? `You and ${advisor.name} have both confirmed. Their phone and email are on their profile, under Contact.` : `You've confirmed. The work starts once ${advisor.name} confirms too.`, 6000)
+      return true
+    } catch (error) {
+      console.error("Confirming the work failed:", error)
+      return false
+    }
+  }
+
+  // Applying and confirming are the only stage changes this side can make; both open a dialog first.
   const runRowAction = (advisor, action) => {
-    if (action.kind !== "connect") return
-    handleConnect(advisor)
+    if (!["connect", "confirm"].includes(action.kind)) return
+    if (isCompanyMember && !["owner", "admin"].includes(userRole)) {
+      toast("warning", action.kind === "connect" ? "Only company owners and admins can connect with advisors." : "Only company owners and admins can confirm work.", 4000)
+      return
+    }
+    setWorkDialog({ kind: action.kind, advisor })
   }
 
   const statusOf = useCallback((advisor) => normalizeAdvisorStatus(statuses[advisor.id]?.status), [statuses])
@@ -1376,20 +1412,21 @@ export function AdvisorTable({
         rowActions={(a) => {
           const action = getRowActions(statusOf(a))
           const isSaved = !!savedMatches[a.id]
-          const canApply = action.kind === "connect"
+          const confirmed = action.kind === "confirm" && !!statuses[a.id]?.smeConfirmedAt
+          const canApply = action.kind === "connect" || (action.kind === "confirm" && !confirmed)
           const isAwaiting = action.kind === "await"
           const busy = connectingId === a.id
           return (
             <div style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
               {canApply ? (
-                <button type="button" onClick={() => runRowAction(a, action)} disabled={busy} title={`Apply to ${a.name}`}
+                <button type="button" onClick={() => runRowAction(a, action)} disabled={busy} title={action.kind === "connect" ? `Apply to ${a.name}` : `Confirm the work with ${a.name}`}
                   style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", borderRadius: 8, border: "none", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", background: "#372C27", color: "#FFFFFF" }}>
                   {!busy && <ArrowRight size={13} />}{busy ? "Sending…" : action.label}
                 </button>
               ) : (
-                <span title={isAwaiting ? `Waiting on ${a.name} to move you to ${action.next}` : action.label}
+                <span title={confirmed ? `You've confirmed. Waiting for ${a.name} to confirm too` : isAwaiting ? `Waiting on ${a.name} to move you to ${action.next}` : action.label}
                   style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", borderRadius: 8, fontSize: 13, fontWeight: 600, background: "#F6F5F2", color: "#6B6B6B", border: "1px dashed #E4E4E4" }}>
-                  {isAwaiting && <Clock size={12} />}{isAwaiting ? `Next: ${action.label}` : action.label}
+                  {(isAwaiting || confirmed) && <Clock size={12} />}{confirmed ? "You confirmed" : isAwaiting ? `Next: ${action.label}` : action.label}
                 </span>
               )}
               <button type="button" onClick={() => toggleSaved(a)} aria-pressed={isSaved} aria-label={isSaved ? "Remove from saved" : "Save"} title={isSaved ? "Remove from saved" : "Save"}
@@ -1582,16 +1619,18 @@ export function AdvisorTable({
             >
               <EyeOff size={12} /> Hide Match
             </button>
-            <button
-              onClick={() => {
-                const target = activePopup.advisor
-                closePopup()
-                handleSetStatus(target, "Declined")
-              }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#D32F2F] hover:bg-[#F6F5F2] text-left"
-            >
-              <XCircle size={12} /> Withdraw Interest
-            </button>
+            {["Contacted", "Under Review", "Interviewing", "Accepted"].includes(statusOf(activePopup.advisor)) && (
+              <button
+                onClick={() => {
+                  const target = activePopup.advisor
+                  closePopup()
+                  handleWithdraw(target)
+                }}
+                className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#D32F2F] hover:bg-[#F6F5F2] text-left"
+              >
+                <XCircle size={12} /> Withdraw request
+              </button>
+            )}
           </div>
         </PopupPortal>
       )}
@@ -1672,6 +1711,19 @@ export function AdvisorTable({
           straight through left advisor.advisorId undefined, the profile fetch
           never ran, and every field fell back to undefined. Mapped here rather
           than inside the modal so the Applications page keeps working. */}
+      {workDialog?.kind === "connect" && (
+        <PopupPortal>
+          <AskAdvisorDialog advisor={workDialog.advisor} onClose={() => setWorkDialog(null)}
+            onSend={async (ask) => { const ok = await handleConnect(workDialog.advisor, ask); if (ok) setWorkDialog(null); return ok }} />
+        </PopupPortal>
+      )}
+      {workDialog?.kind === "confirm" && (
+        <PopupPortal>
+          <ConfirmWorkDialog advisor={workDialog.advisor} advisorConfirmed={!!statuses[workDialog.advisor.id]?.advisorConfirmedAt} onClose={() => setWorkDialog(null)}
+            onConfirm={async () => { const ok = await handleConfirm(workDialog.advisor); if (ok) setWorkDialog(null); return ok }} />
+        </PopupPortal>
+      )}
+
       {mounted && detailsAdvisor && (
         <AdvisorDetailsModal
           advisor={{

@@ -2,7 +2,8 @@
  * Advisor verification, for BIG admins (/admin/advisor-verification; advisor round, PR 3, 22 Dec 2026).
  * Advisors at 80 or more wait here for a BIG person. The reviewer sees the score, each document with
  * the AI check's answer, the questionnaire and references, then approves or rejects with a note.
- * Writes only `bigApproval` on the advisor's profile (the rules let BIG admins write nothing else there).
+ * Writes only `bigApproval` and `bigChecks` on the advisor's profile (the rules let BIG admins write nothing else
+ * there). `bigChecks.references` records which references BIG has confirmed; only those earn points.
  * Later a third-party Home Affairs check writes the same record with its own `method`.
  */
 import React, { useEffect, useMemo, useState } from "react"
@@ -10,7 +11,7 @@ import { collection, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, s
 import { BadgeCheck, Clock, ExternalLink, ShieldCheck, X } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
-import { QUESTIONNAIRE, advisorName, documentAlerts, documentState, mergePrivate, verificationScore } from "../advisorModel"
+import { QUESTIONNAIRE, advisorName, documentAlerts, documentState, mergePrivate, referenceConfirmed, referenceKey, verificationScore } from "../advisorModel"
 import { privateRef } from "../advisorPrivate"
 import { documentsList } from "../AdvisorProfile/documentsconfig"
 
@@ -58,6 +59,18 @@ function Review({ row, onClose }) {
         },
       }, { merge: true })
       onClose()
+    } catch (e) {
+      setError("Not saved. Your account may not have admin rights for advisor profiles yet.")
+    } finally { setBusy(false) }
+  }
+
+  const confirmRef = async (r, on) => {
+    setBusy(true); setError("")
+    try {
+      const me = auth.currentUser
+      await setDoc(doc(db, "advisorProfiles", row.id), {
+        bigChecks: { references: { [referenceKey(r)]: { status: on ? "checked" : "open", by: me ? me.uid : null, at: serverTimestamp() } } },
+      }, { merge: true })
     } catch (e) {
       setError("Not saved. Your account may not have admin rights for advisor profiles yet.")
     } finally { setBusy(false) }
@@ -115,9 +128,17 @@ function Review({ row, onClose }) {
         ))}
 
         <h3 style={{ ...TYPE.h3, margin: "20px 0 8px" }}>References</h3>
-        {refs.length ? refs.map((r, i) => (
-          <p key={i} style={{ ...TYPE.small, margin: "0 0 6px" }}><strong>{r.name}</strong> · {r.relationship || "relationship not given"} · {[r.email, r.phone].filter(Boolean).join(" · ") || "no contact"}</p>
-        )) : <p style={{ ...TYPE.small, color: INK.muted }}>None added.</p>}
+        {refs.length > 0 && <p style={{ ...TYPE.small, color: INK.muted, margin: "0 0 6px" }}>Contact each referee, then confirm. A confirmed reference earns 5 points. If the advisor edits it, it needs confirming again.</p>}
+        {refs.length ? refs.map((r, i) => {
+          const ok = referenceConfirmed(row.data.bigChecks, r)
+          return (
+            <div key={i} style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", borderTop: `1px solid ${INK.line}`, padding: "8px 0" }}>
+              <span style={{ ...TYPE.small, flex: "1 1 220px", minWidth: 0, overflowWrap: "anywhere" }}><strong>{r.name}</strong> · {r.relationship || "relationship not given"} · {[r.email, r.phone].filter(Boolean).join(" · ") || "no contact"}</span>
+              {ok && <span style={chip(STATUS.goodSoft, STATUS.good)}>Confirmed</span>}
+              <button type="button" disabled={busy} aria-label={ok ? `Undo confirmation of ${r.name}` : `Confirm reference from ${r.name}`} onClick={() => confirmRef(r, !ok)} style={{ ...ui.button, minHeight: 44 }}>{ok ? "Undo" : "Confirm reference"}</button>
+            </div>
+          )
+        }) : <p style={{ ...TYPE.small, color: INK.muted }}>None added.</p>}
 
         <h3 style={{ ...TYPE.h3, margin: "20px 0 8px" }}>Decision</h3>
         {row.data.bigApproval && row.data.bigApproval.status && (

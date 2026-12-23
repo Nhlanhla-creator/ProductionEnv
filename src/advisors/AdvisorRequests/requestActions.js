@@ -8,6 +8,7 @@
 import { addDoc, arrayUnion, collection, doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore"
 import { db } from "../../firebaseConfig"
 import { advisorName as nameOf, meetingSlots } from "../advisorModel"
+import { confirmWork } from "../confirmWork"
 
 export const ADVISOR_SME_COLLECTION = "AdvisorApplications"
 export const SME_ADVISOR_COLLECTION = "SmeAdvisorApplications"
@@ -24,7 +25,7 @@ async function myName(user) {
 }
 
 /** One message, in the SME/NGO's inbox and the advisor's sent items. */
-export async function sendMessage({ user, row, subject, content, fromName }) {
+export async function sendMessage({ user, row, subject, content, fromName, linkTo }) {
   const text = String(content || "").trim()
   if (!text) return
   const name = fromName || (await myName(user))
@@ -41,7 +42,7 @@ export async function sendMessage({ user, row, subject, content, fromName }) {
     applicationId: advisorSmeId(user.uid, row.smeId),
   }
   await Promise.all([
-    addDoc(collection(db, "messages"), { ...payload, type: "inbox", read: false, sender: name }),
+    addDoc(collection(db, "messages"), { ...payload, type: "inbox", read: false, sender: name, ...(linkTo && { linkTo }) }),
     addDoc(collection(db, "messages"), { ...payload, type: "sent", read: true, sender: "You" }),
   ])
 }
@@ -49,9 +50,18 @@ export async function sendMessage({ user, row, subject, content, fromName }) {
 /**
  * Moves a request to a new stored status, tells the SME/NGO, and books proposed intro times.
  * Records the advisor's first reply time once, so reply times can be measured honestly.
+ * Returns { status, engaged }: "Confirm the work" only reaches Engaged once the SME/NGO has confirmed too.
  */
 export async function moveRequest({ user, row, step, message, times = [], location = "", timeZone }) {
   const name = await myName(user)
+  if (step.id === "confirm") {
+    const { engaged } = await confirmWork({ advisorId: user.uid, smeId: row.smeId, by: "advisor", message })
+    const after = engaged
+      ? "\n\nYou've both confirmed, so the work is on. My phone and email are now on my profile, under Contact."
+      : "\n\nPlease confirm on your side too: open Advisors & Board Members, find my name and choose Confirm the work."
+    await tellThem({ user, row, name, subject: `${engaged ? "Work confirmed" : "I've confirmed the work"}: ${row.name}`, content: `${String(message || "").trim()}${after}`, linkTo: "/requests/advisors?tab=matches" })
+    return { status: engaged ? step.to : row.status, engaged }
+  }
   const documentId = advisorSmeId(user.uid, row.smeId)
   const slots = meetingSlots(times, timeZone)
   const payload = {
@@ -107,10 +117,15 @@ export async function moveRequest({ user, row, step, message, times = [], locati
   ])
 
   const extra = slots.length ? "\n\nI've suggested times for an intro call. Open My Calendar to pick one." : ""
+  await tellThem({ user, row, name, subject: `${step.label}: ${row.name}`, content: `${String(message || "").trim()}${extra}` })
+  return { status: step.to, engaged: false }
+}
+
+async function tellThem({ user, row, name, subject, content, linkTo }) {
   try {
-    await sendMessage({ user, row, fromName: name, subject: `${step.label}: ${row.name}`, content: `${String(message || "").trim()}${extra}` })
+    await sendMessage({ user, row, fromName: name, subject, content, linkTo })
   } catch (e) {
-    // The stage is saved; a failed message shouldn't undo it.
+    // The step is saved; a failed message shouldn't undo it.
     console.warn("Request moved but the message wasn't sent:", e)
   }
 }

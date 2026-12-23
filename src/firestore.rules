@@ -315,6 +315,38 @@ service cloud.firestore {
     || applicationPair('SmeAdvisorApplications', sme + '_' + advisor, sme, 'advisorId', advisor)
     || applicationPair('SmeAdvisorApplications', advisor + '_' + sme, sme, 'advisorId', advisor);
   }
+  // Both sides confirm the work (advisor round, 23 Dec). Each side writes only its own confirmation, once, and
+  // a request can become Engaged only when both are there.
+  function confirmationStamp(field) {
+   return unchanged([field])
+    || (resource.data.get(field, null) == null && request.resource.data[field] == request.time);
+  }
+  function engagedWord(field) {
+   return !unchanged([field]) && request.resource.data.get(field, '') in ['Engaged/Placed', 'Engaged', 'Deal Successful', 'Active', 'Completed'];
+  }
+  function engagedByBoth() {
+   return (unchanged(['engagedAt']) && !engagedWord('status') && !engagedWord('pipelineStage'))
+    || (request.resource.data.get('status', '') == 'Engaged/Placed'
+     && resource.data.get('engagedAt', null) == null && request.resource.data.engagedAt == request.time
+     && request.resource.data.get('advisorConfirmedAt', null) != null
+     && request.resource.data.get('smeConfirmedAt', null) != null);
+  }
+  function advisorRequestUpdate() {
+   return unchanged(['smeId', 'advisorId', 'submittedBy', 'submittedByRole', 'createdAt', 'fundName', 'fundKey'])
+    && engagedByBoth()
+    && ((applicationWriter(resource.data.smeId) && confirmationStamp('smeConfirmedAt')
+      && changesOnly(['status', 'updatedAt', 'smeActedAt', 'meetingStatus', 'meetingDetails', 'lastUpdated', 'lastActivity', 'smeConfirmedAt', 'engagedAt']))
+     || (self(resource.data.get('advisorId', '')) && confirmationStamp('advisorConfirmedAt')
+      && changesOnly(stageFields().concat(['advisorConfirmedAt', 'engagedAt', 'archived']))));
+  }
+  function noConfirmations() {
+   return !request.resource.data.keys().hasAny(['advisorConfirmedAt', 'smeConfirmedAt', 'engagedAt']);
+  }
+  function workConfirmed(advisorUid) {
+   let d = get(/databases/$(database)/documents/AdvisorApplications/$(advisorUid + '_' + request.auth.uid)).data;
+   return signedIn() && d.smeId == request.auth.uid && d.advisorId == advisorUid
+    && d.get('advisorConfirmedAt', null) != null && d.get('smeConfirmedAt', null) != null;
+  }
   function advisorMirrorCreate(id, advisorSide) {
    let d = request.resource.data;
    return signedIn() && d.advisorId == request.auth.uid && d.smeId is string
@@ -323,7 +355,7 @@ service cloud.firestore {
     && d.keys().hasOnly(stageFields().concat(['advisorId', 'smeId']))
     && d.get('status', 'Contacted') in [
      'New Match', 'Viewed', 'Shortlisted', 'Contacted', 'Under Review',
-     'Interviewing', 'Accepted', 'Engaged/Placed', 'Declined', 'Closed'
+     'Interviewing', 'Accepted', 'Declined', 'Closed'
     ];
   }
   match /smeAccess/{uid}/readers/{reader} {
@@ -718,6 +750,8 @@ match /invitations/{id} {
   // signed-in user, so these must not live there.
   match /advisorProfiles/{uid}/private/{docId} {
    allow read: if self(uid) || admin();
+   // An SME/NGO reads the advisor's phone and email once both sides have confirmed the work (23 Dec).
+   allow get: if docId == 'contact' && workConfirmed(uid);
    allow create, update: if (self(uid) || admin()) && docId in ['verification', 'clients', 'contact'];
    allow delete: if admin();
   }
@@ -982,14 +1016,14 @@ match /invitations/{id} {
 
   match /AdvisorApplications/{id} {
    allow read: if (admin() || participant(resource.data, 'advisorId'));
-   allow create: if (admin() || applicationCreate('advisorId') || advisorMirrorCreate(id, true));
-   allow update: if (admin() || applicationUpdate('advisorId'));
+   allow create: if (admin() || ((applicationCreate('advisorId') || advisorMirrorCreate(id, true)) && noConfirmations()));
+   allow update: if (admin() || advisorRequestUpdate());
    allow delete: if (admin());
   }
   match /SmeAdvisorApplications/{id} {
    allow read: if (admin() || participant(resource.data, 'advisorId'));
-   allow create: if (admin() || applicationCreate('advisorId') || advisorMirrorCreate(id, false));
-   allow update: if (admin() || applicationUpdate('advisorId'));
+   allow create: if (admin() || ((applicationCreate('advisorId') || advisorMirrorCreate(id, false)) && noConfirmations()));
+   allow update: if (admin() || advisorRequestUpdate());
    allow delete: if (admin());
   }
   function catalystProgrammeUnchanged() {
