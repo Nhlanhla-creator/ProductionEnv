@@ -33,7 +33,7 @@ export default function NewInterventionModal({
   const [customGap, setCustomGap] = useState("")
   const [intervention, setIntervention] = useState("")
   const [provider, setProvider] = useState("")
-  const [owner, setOwner] = useState(cohort?.owner || "Nhlanhla Mthembu")
+  const [owner, setOwner] = useState(cohort?.owner || "")
   const [dueDate, setDueDate] = useState("")
   const [evidenceRequired, setEvidenceRequired] = useState("")
   const [fundingSource, setFundingSource] = useState(FUNDING_SOURCES[0])
@@ -51,7 +51,7 @@ export default function NewInterventionModal({
       gap: resolvedGap,
       intervention: intervention.trim(),
       provider: provider.trim() || "Approved ESD Technical Partner",
-      owner: owner.trim() || "Nhlanhla Mthembu",
+      owner: owner.trim() || "Not assigned",
       dueDate: dueDate || new Date(Date.now() + 60 * 86400000).toISOString().split("T")[0],
       evidenceRequired: evidenceRequired.trim() || "Documentary proof and audit verification",
       fundingSource: finalFunding,
@@ -233,7 +233,7 @@ export default function NewInterventionModal({
                 type="text"
                 value={owner}
                 onChange={(e) => setOwner(e.target.value)}
-                placeholder="e.g. Nhlanhla Mthembu"
+                placeholder="e.g. Zanele Radebe"
                 style={inputStyle}
                 required
               />

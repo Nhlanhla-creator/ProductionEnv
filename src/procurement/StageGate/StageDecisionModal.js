@@ -47,8 +47,8 @@ export default function StageDecisionModal({
 
   const [gateType, setGateType] = useState(GATE_TYPES[0])
   const [outcome, setOutcome] = useState("Approved")
-  const [approver, setApprover] = useState(dec.approverRole || "Sbonelo Khumalo (CPO)")
-  const [reviewer, setReviewer] = useState(dec.technicalReviewer || "Lindelani Dlamini (SHEQ Lead)")
+  const [approver, setApprover] = useState(dec.approverRole || "")
+  const [reviewer, setReviewer] = useState(dec.technicalReviewer || "")
   const [justification, setJustification] = useState("")
   const [conditionalRequirements, setConditionalRequirements] = useState("")
   const [rejectionCode, setRejectionCode] = useState(REJECTION_CODES[0])

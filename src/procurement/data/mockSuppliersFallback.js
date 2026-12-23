@@ -152,7 +152,7 @@ export const FALLBACK_MOCK_SUPPLIERS = [
     matchPercentage: 92,
     primaryMatchPercentage: 90,
     aiMatchPercentage: 94,
-    aiReasoning: "SABS approved protective gear with local textile manufacturing mill. Conforms to Anglo American SHEQ mandatory PPE standards.",
+    aiReasoning: "SABS approved protective gear with local textile manufacturing mill. Conforms to Example Mining SHEQ mandatory PPE standards.",
     aiCapabilities: ["Custom Sizing & Branding", "Consignment Stock Management", "Recycling Program"],
     matchBreakdown: {
       categoryMatch: 96,
@@ -298,3 +298,12 @@ export const FALLBACK_MOCK_SUPPLIERS = [
     },
   },
 ]
+
+// The same suppliers for BIG's own test site, labelled so nobody takes them for real members.
+export const SAMPLE_SUPPLIERS = FALLBACK_MOCK_SUPPLIERS.map((s) => ({
+  ...s,
+  name: `${s.name} (sample)`,
+  tradingName: `${s.tradingName} (sample)`,
+  verified: false,
+  isSample: true,
+}))

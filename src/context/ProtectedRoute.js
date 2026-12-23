@@ -1,6 +1,7 @@
 // components/ProtectedRoute.js
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './useAuth';
+import { devBypassOn } from '../utils/siteMode';
 import { Loader2 } from 'lucide-react';
 
 export default function ProtectedRoute({ children, allowedRoles = [] }) {
@@ -16,12 +17,8 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
     );
   }
 
-  // Support dev/testing preview mode
-  const isDevBypass =
-    typeof window !== "undefined" &&
-    (window.location.search.includes("dev=true") ||
-      sessionStorage.getItem("devMode") === "true");
-  if (isDevBypass) {
+  // Skips sign-in on a developer's own computer only, never on a live or test site
+  if (devBypassOn()) {
     return children;
   }
 

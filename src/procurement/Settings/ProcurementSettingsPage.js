@@ -29,8 +29,8 @@ export default function ProcurementSettingsPage() {
   const [settings, setSettings] = useState({
     // ERP & External Portal Hand-off
     portalName: "SAP S/4HANA Vendor Master",
-    portalUrl: "https://vendor.angloamerican.com/registration",
-    portalInstructions: "Please register your organisation on the Anglo American Sourcing Portal using your CIPC registration number and valid Tax PIN. Provide your SAP Vendor Number in the stage-gate handoff.",
+    portalUrl: "",
+    portalInstructions: "Please register your organisation on our sourcing portal using your CIPC registration number and valid Tax PIN. Provide your SAP Vendor Number in the stage-gate handoff.",
     erpType: "SAP S/4HANA",
     autoRequestPortalAfterFit: 85,
     enforceZeroScraping: true,
@@ -329,7 +329,7 @@ export default function ProcurementSettingsPage() {
                     type="text"
                     value={settings.portalName}
                     onChange={(e) => setSettings({ ...settings, portalName: e.target.value })}
-                    placeholder="e.g. Anglo American Vendor Master"
+                    placeholder="e.g. Example Mining Vendor Master"
                     style={{
                       width: "100%",
                       padding: "10px 14px",

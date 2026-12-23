@@ -139,7 +139,7 @@ export default function SectionObjectives({
             <label style={labelStyle}>Registered Corporate Entity Name *</label>
             <input
               type="text"
-              placeholder="e.g. Anglo American Inyosi Coal (Pty) Ltd"
+              placeholder="e.g. Example Mining Group (Pty) Ltd"
               value={organisation.legalName || ""}
               onChange={(e) => handleOrgChange("legalName", e.target.value)}
               style={inputStyle}
@@ -150,7 +150,7 @@ export default function SectionObjectives({
             <label style={labelStyle}>Trading Name / Brand Name</label>
             <input
               type="text"
-              placeholder="e.g. Anglo American"
+              placeholder="e.g. Example Mining"
               value={organisation.tradingName || ""}
               onChange={(e) => handleOrgChange("tradingName", e.target.value)}
               style={inputStyle}
@@ -161,7 +161,7 @@ export default function SectionObjectives({
             <label style={labelStyle}>Company Registration Number (CIPC)</label>
             <input
               type="text"
-              placeholder="e.g. 2005/012345/07"
+              placeholder="e.g. 2000/000000/07"
               value={organisation.registrationNumber || ""}
               onChange={(e) => handleOrgChange("registrationNumber", e.target.value)}
               style={inputStyle}
@@ -188,7 +188,7 @@ export default function SectionObjectives({
             <label style={labelStyle}>Primary Contact Name *</label>
             <input
               type="text"
-              placeholder="e.g. Sbonelo Khumalo"
+              placeholder="e.g. Thandi Nkosi"
               value={organisation.primaryContact?.name || ""}
               onChange={(e) => handleContactChange("name", e.target.value)}
               style={inputStyle}
@@ -199,7 +199,7 @@ export default function SectionObjectives({
             <label style={labelStyle}>Work Email Address *</label>
             <input
               type="email"
-              placeholder="e.g. s.khumalo@anglo.com"
+              placeholder="e.g. thandi.nkosi@example.com"
               value={organisation.primaryContact?.email || ""}
               onChange={(e) => handleContactChange("email", e.target.value)}
               style={inputStyle}
@@ -210,7 +210,7 @@ export default function SectionObjectives({
             <label style={labelStyle}>Contact Telephone / Mobile</label>
             <input
               type="tel"
-              placeholder="e.g. +27 11 373 6111"
+              placeholder="e.g. +27 11 000 0000"
               value={organisation.primaryContact?.phone || ""}
               onChange={(e) => handleContactChange("phone", e.target.value)}
               style={inputStyle}

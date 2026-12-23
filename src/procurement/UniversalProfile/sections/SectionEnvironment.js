@@ -70,7 +70,7 @@ export default function SectionEnvironment({ data = {}, onChange }) {
           <label style={labelStyle}>Vendor Master Team Contact Email *</label>
           <input
             type="email"
-            placeholder="e.g. vendormaster@anglo.com"
+            placeholder="e.g. vendormaster@example.com"
             value={data.vendorMasterEmail || ""}
             onChange={(e) => handleChange("vendorMasterEmail", e.target.value)}
             style={inputStyle}
@@ -86,7 +86,7 @@ export default function SectionEnvironment({ data = {}, onChange }) {
           <Link2 size={16} color="var(--wl-text-muted, #8D6E63)" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)" }} />
           <input
             type="url"
-            placeholder="e.g. https://suppliers.angloamerican.com/registration"
+            placeholder="e.g. https://suppliers.example.com/registration"
             value={data.portalUrl || ""}
             onChange={(e) => handleChange("portalUrl", e.target.value)}
             style={{ ...inputStyle, paddingLeft: "36px" }}

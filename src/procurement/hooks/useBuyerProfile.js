@@ -5,24 +5,26 @@ import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
 import { evaluateBuyerProfileState } from "../UniversalProfile/buyerProfileState"
 import { useTenantScope } from "../../context/TenantScopeContext"
+import { samplesAllowed } from "../../utils/siteMode"
 
 const LOCAL_STORAGE_KEY = "procurement_buyer_universal_profile_v1"
 
+// Made-up example company, used only by the one-click example profile.
 export const COMPLETE_BUYER_PROFILE = {
   organisation: {
-    legalName: "Anglo American Inyosi Coal (Pty) Ltd",
-    tradingName: "Anglo American Supply Chain & Operations",
-    registrationNumber: "2005/012345/07",
+    legalName: "Example Mining Group (Pty) Ltd",
+    tradingName: "Example Mining Supply Chain",
+    registrationNumber: "2000/000000/07",
     entityType: "Large Corporate / Enterprise",
     industry: "Mining & Metals",
-    ownershipGroup: "Anglo American plc",
+    ownershipGroup: "Example Mining Holdings",
     headquartersProvince: "Gauteng, South Africa",
     operatingGeographies: ["Gauteng", "Mpumalanga", "Limpopo"],
     primaryContact: {
-      name: "Sbonelo Khumalo",
-      email: "sbonelo.khumalo@anglo.com",
-      phone: "+27 11 373 6111",
-      siteAddress: "55 Marshall Street, Johannesburg, 2001",
+      name: "Thandi Nkosi",
+      email: "thandi.nkosi@example.com",
+      phone: "+27 11 000 0000",
+      siteAddress: "1 Example Street, Johannesburg, 2001",
     },
   },
   objectives: {
@@ -80,42 +82,40 @@ export const COMPLETE_BUYER_PROFILE = {
     disqualificationRules: "Deregistered CIPC status, expired SARS PIN, or fatal safety non-compliance",
   },
   decisionProcess: {
-    approverRole: "Sbonelo Khumalo (Head of Procurement / CPO)",
-    procurementOfficerName: "Sbonelo Khumalo",
-    procurementOfficerEmail: "approver@anglo.com",
+    approverRole: "Thandi Nkosi (Head of Procurement / CPO)",
+    procurementOfficerName: "Thandi Nkosi",
+    procurementOfficerEmail: "approver@example.com",
     approvalThreshold: "R 5,000,000 Single Order Limit",
-    technicalReviewer: "Lindelani Dlamini (Senior Technical Engineer)",
-    technicalReviewerEmail: "sheq@anglo.com",
-    esdManager: "Nhlanhla Mthembu (ESD Program Lead)",
-    esdManagerEmail: "esd@anglo.com",
+    technicalReviewer: "Peter Maluleke (Senior Technical Engineer)",
+    technicalReviewerEmail: "sheq@example.com",
+    esdManager: "Zanele Radebe (ESD Program Lead)",
+    esdManagerEmail: "esd@example.com",
     workflowType: "Three-Way Approval Hierarchy (Sourcing, Technical, ESD)",
     conflictOfInterestMandatory: true,
   },
   currentEnvironment: {
     primaryERP: "SAP S/4HANA",
-    vendorMasterEmail: "vendormaster@anglo.com",
-    portalUrl: "https://suppliers.angloamerican.com/registration",
+    vendorMasterEmail: "vendormaster@example.com",
+    portalUrl: "https://suppliers.example.com/registration",
     portalName: "SAP S/4HANA Vendor Master",
     coexistenceAcknowledged: true,
     zeroScrapingPolicy: true,
     handoffMechanism: "Secure API / Structured CSV Hand-off",
     exportFormat: "CSV / JSON Encrypted Package",
-    onboardingInstructions: "Upload CIPC certificate, verified Tax Pin, valid COIDA letter, and banking confirmation less than 3 months old to Anglo American SAP Vendor Portal.",
+    onboardingInstructions: "Upload CIPC certificate, verified Tax Pin, valid COIDA letter, and banking confirmation less than 3 months old to Example Mining vendor portal.",
   },
   dataConsent: {
     strictEvidenceMinimisation: true,
     agreedToBenchmark: true,
     rfpDirectContactAuthorized: true,
     retentionPeriod: "5 Years (Standard Corporate Audit)",
-    policySignedBy: "Sbonelo Khumalo",
+    policySignedBy: "Thandi Nkosi",
     signatoryTitle: "Chief Procurement Officer",
     signedAt: new Date().toISOString(),
   },
 }
 
-const INITIAL_PROFILE = COMPLETE_BUYER_PROFILE
-
-// White-label tenants start blank: the Universal Profile is a mandatory onboarding step.
+// Everyone starts blank. A profile must never open with made-up answers in it.
 const EMPTY_PROFILE = Object.fromEntries(Object.keys(COMPLETE_BUYER_PROFILE).map((k) => [k, {}]))
 
 // Root-level fields other modules (header, sidebar, matching) read from.
@@ -141,7 +141,7 @@ export function useBuyerProfile() {
       const saved = localStorage.getItem(storageKey)
       if (saved) return JSON.parse(saved)
     } catch {}
-    return isWL ? EMPTY_PROFILE : INITIAL_PROFILE
+    return EMPTY_PROFILE
   })
 
   const [loading, setLoading] = useState(false)
@@ -193,7 +193,7 @@ export function useBuyerProfile() {
         if (saved) {
           setProfile(JSON.parse(saved))
         } else {
-          setProfile(isWL ? EMPTY_PROFILE : INITIAL_PROFILE)
+          setProfile(EMPTY_PROFILE)
         }
       } catch {}
     }
@@ -208,7 +208,7 @@ export function useBuyerProfile() {
       const saved = localStorage.getItem(storageKey)
       if (saved) base = JSON.parse(saved)
     } catch {}
-    const current = base || (isWL ? EMPTY_PROFILE : INITIAL_PROFILE)
+    const current = base || EMPTY_PROFILE
     const next = {
       ...current,
       [sectionKey]: {
@@ -268,6 +268,8 @@ export function useBuyerProfile() {
 
   // One-click seed profile with 100% complete corporate information & passport ruleset
   const seedCompleteProfile = useCallback(async () => {
+    // Outside white-label, the example profile is for the test site only
+    if (!isWL && !samplesAllowed()) return false
     setSaving(true)
     setSaveSuccess(false)
     try {

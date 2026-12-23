@@ -1,9 +1,19 @@
 import React, { useState, useEffect } from "react"
 import ProcurementSidebar from "./ProcurementSidebar"
 import ProcurementHeader from "./ProcurementHeader"
+import ProtectedRoute from "../../context/ProtectedRoute"
 import styles from "../../AdminLayout.module.css"
 
+// Every BIG Prism page needs a signed-in member, the /preview addresses included.
 export default function ProcurementLayout({ children }) {
+  return (
+    <ProtectedRoute>
+      <ProcurementShell>{children}</ProcurementShell>
+    </ProtectedRoute>
+  )
+}
+
+function ProcurementShell({ children }) {
   const [collapsed, setCollapsed] = useState(false)
 
   useEffect(() => {

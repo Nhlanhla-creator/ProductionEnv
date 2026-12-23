@@ -1,5 +1,6 @@
 "use client"
 
+import { devBypassOn } from "../../utils/siteMode"
 import { useState, useEffect } from "react"
 import { CheckCircle, ChevronRight, ChevronLeft, Save, Award } from "lucide-react"
 import CatalystObjectives from "./catalyst-objectives"
@@ -274,10 +275,7 @@ export default function CatalystUniversalProfile() {
   useEffect(() => {
     const loadProfileData = async () => {
       // 1. Dev Preview Bypass
-      const isDevBypass =
-        typeof window !== "undefined" &&
-        (window.location.search.includes("dev=true") ||
-          sessionStorage.getItem("devMode") === "true")
+      const isDevBypass = devBypassOn()
 
       if (isDevBypass) {
         setUser({ uid: "test_catalyst_dev", email: "catalyst.dev@example.org" })

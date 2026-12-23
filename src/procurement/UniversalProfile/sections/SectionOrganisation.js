@@ -82,7 +82,7 @@ export default function SectionOrganisation({ data = {}, onChange }) {
           <label style={labelStyle}>Registered Corporate Entity Name *</label>
           <input
             type="text"
-            placeholder="e.g. Anglo American Inyosi Coal (Pty) Ltd"
+            placeholder="e.g. Example Mining Group (Pty) Ltd"
             value={data.legalName || ""}
             onChange={(e) => handleChange("legalName", e.target.value)}
             style={inputStyle}
@@ -93,7 +93,7 @@ export default function SectionOrganisation({ data = {}, onChange }) {
           <label style={labelStyle}>Trading Name / Brand Name</label>
           <input
             type="text"
-            placeholder="e.g. Anglo American"
+            placeholder="e.g. Example Mining"
             value={data.tradingName || ""}
             onChange={(e) => handleChange("tradingName", e.target.value)}
             style={inputStyle}
@@ -120,7 +120,7 @@ export default function SectionOrganisation({ data = {}, onChange }) {
           <label style={labelStyle}>Ownership Group / Parent Entity</label>
           <input
             type="text"
-            placeholder="e.g. Anglo American plc / Multinational"
+            placeholder="e.g. Example Mining Holdings / Multinational"
             value={data.ownershipGroup || ""}
             onChange={(e) => handleChange("ownershipGroup", e.target.value)}
             style={inputStyle}
@@ -176,7 +176,7 @@ export default function SectionOrganisation({ data = {}, onChange }) {
             <label style={labelStyle}>Contact Name & Title *</label>
             <input
               type="text"
-              placeholder="e.g. Sbonelo Khumalo (Head of Supply Chain)"
+              placeholder="e.g. Thandi Nkosi (Head of Supply Chain)"
               value={data.primaryContact?.name || ""}
               onChange={(e) => handleContactChange("name", e.target.value)}
               style={inputStyle}
@@ -187,7 +187,7 @@ export default function SectionOrganisation({ data = {}, onChange }) {
             <label style={labelStyle}>Work Email Address *</label>
             <input
               type="email"
-              placeholder="e.g. sbonelo.khumalo@anglo.com"
+              placeholder="e.g. thandi.nkosi@example.com"
               value={data.primaryContact?.email || ""}
               onChange={(e) => handleContactChange("email", e.target.value)}
               style={inputStyle}
@@ -198,7 +198,7 @@ export default function SectionOrganisation({ data = {}, onChange }) {
             <label style={labelStyle}>Contact Phone / Office Direct</label>
             <input
               type="tel"
-              placeholder="e.g. +27 11 373 6111"
+              placeholder="e.g. +27 11 000 0000"
               value={data.primaryContact?.phone || ""}
               onChange={(e) => handleContactChange("phone", e.target.value)}
               style={inputStyle}
@@ -209,7 +209,7 @@ export default function SectionOrganisation({ data = {}, onChange }) {
             <label style={labelStyle}>Primary Operating Site Address</label>
             <input
               type="text"
-              placeholder="e.g. 55 Marshall Street, Johannesburg"
+              placeholder="e.g. 1 Example Street, Johannesburg"
               value={data.primaryContact?.siteAddress || ""}
               onChange={(e) => handleContactChange("siteAddress", e.target.value)}
               style={inputStyle}

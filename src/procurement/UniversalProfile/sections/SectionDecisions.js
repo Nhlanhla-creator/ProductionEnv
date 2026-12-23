@@ -54,7 +54,7 @@ export default function SectionDecisions({ data = {}, onChange }) {
           <label style={labelStyle}>Designated Stage Approver (Role / Email) *</label>
           <input
             type="text"
-            placeholder="e.g. Sbonelo Khumalo / approver@anglo.com"
+            placeholder="e.g. Thandi Nkosi / approver@example.com"
             value={data.approverRole || ""}
             onChange={(e) => handleChange("approverRole", e.target.value)}
             style={inputStyle}
@@ -83,7 +83,7 @@ export default function SectionDecisions({ data = {}, onChange }) {
           <label style={labelStyle}>Technical & SHEQ Reviewer Contact</label>
           <input
             type="text"
-            placeholder="e.g. Lindelani Dlamini / sheq@anglo.com"
+            placeholder="e.g. Peter Maluleke / sheq@example.com"
             value={data.technicalReviewer || ""}
             onChange={(e) => handleChange("technicalReviewer", e.target.value)}
             style={inputStyle}
@@ -94,7 +94,7 @@ export default function SectionDecisions({ data = {}, onChange }) {
           <label style={labelStyle}>ESD / Supplier Development Lead</label>
           <input
             type="text"
-            placeholder="e.g. Nhlanhla Mthembu / esd@anglo.com"
+            placeholder="e.g. Zanele Radebe / esd@example.com"
             value={data.esdManager || ""}
             onChange={(e) => handleChange("esdManager", e.target.value)}
             style={inputStyle}

@@ -222,15 +222,15 @@ const INITIAL_MOCK_FUNDERS = [
   },
   {
     id: "funder_4",
-    name: "Anglo American Zimele",
+    name: "Example Mining Supplier Fund",
     type: "Corporate ESD",
     location: "Limpopo",
     fundingRange: "R1.0M - R5.0M",
     sectors: ["Mining Services", "Logistics", "Engineering"],
     matchPercentage: 74,
-    contactPerson: "Tshepo Mashaba",
-    email: "tshepo.mashaba@anglo.com",
-    description: "Anglo American Zimele helps fund local supplier enterprises located in and around mine hosting communities, focusing on operational readiness.",
+    contactPerson: "Zanele Radebe",
+    email: "supplierfund@example.com",
+    description: "Example Mining Supplier Fund helps fund local supplier enterprises located in and around mine hosting communities, focusing on operational readiness.",
     status: "Matched"
   }
 ]

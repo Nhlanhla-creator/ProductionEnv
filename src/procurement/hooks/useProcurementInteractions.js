@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback } from "react"
 import { collection, query, where, getDocs, addDoc, updateDoc, doc, serverTimestamp, orderBy } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
+import { useTenantScope } from "../../context/TenantScopeContext"
+import { samplesAllowed } from "../../utils/siteMode"
 
 const LOCAL_STORAGE_INTERACTIONS_KEY = "procurement_interactions_v1"
 const LOCAL_STORAGE_SHORTLIST_KEY = "procurement_shortlists_v1"
@@ -17,8 +19,8 @@ const INITIAL_MOCK_DECISIONS = [
     supplierCategory: "Information Technology",
     gateType: "Tender Readiness Gate (Commercial / SLA)",
     outcome: "Approved",
-    approver: "Sbonelo Khumalo (CPO)",
-    reviewer: "Lindelani Dlamini (SHEQ Lead)",
+    approver: "Thandi Nkosi (CPO)",
+    reviewer: "Peter Maluleke (SHEQ Lead)",
     justification: "All technical evaluation criteria satisfied. Demonstrated Tier 1 SLA uptime (>99.9%) and ISO 27001 accreditation.",
     timestamp: new Date(Date.now() - 4 * 24 * 3600 * 1000).toISOString(),
   },
@@ -30,8 +32,8 @@ const INITIAL_MOCK_DECISIONS = [
     gateType: "SHEQ & Statutory Compliance Gate (COIDA / Safety / Tax)",
     outcome: "Conditional",
     conditionalRequirements: "Subject to updated 2026 COIDA letter of good standing submission within 14 calendar days.",
-    approver: "Lindelani Dlamini (SHEQ Lead)",
-    reviewer: "Sbonelo Khumalo (CPO)",
+    approver: "Peter Maluleke (SHEQ Lead)",
+    reviewer: "Thandi Nkosi (CPO)",
     justification: "Safety file approved for mining site access; administrative statutory clearance pending receipt of updated COIDA letter.",
     timestamp: new Date(Date.now() - 8 * 24 * 3600 * 1000).toISOString(),
   },
@@ -43,13 +45,13 @@ const INITIAL_MOCK_HANDOFFS = [
     supplierId: "sup_tech_01",
     supplierName: "Apex Cloud & Network Solutions",
     supplierCategory: "Information Technology",
-    portalUrl: "https://suppliers.angloamerican.com/registration",
+    portalUrl: "https://suppliers.example.com/registration",
     erpSystem: "SAP S/4HANA",
     referenceNumber: "SAP-VN-2026-89412",
     status: "Approved - Vendor Code Active",
     instructions: "Upload CIPC certificate, verified Tax Pin, and banking confirmation less than 3 months old.",
     notes: "Vendor master code successfully allocated in SAP S/4HANA: 0004910291.",
-    buyerOrg: "Anglo American Supply Chain",
+    buyerOrg: "Example Mining Supply Chain",
     updatedAt: new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString(),
   },
   {
@@ -57,13 +59,13 @@ const INITIAL_MOCK_HANDOFFS = [
     supplierId: "sup_log_03",
     supplierName: "Kanyi Bulk Freight & Logistics",
     supplierCategory: "Logistics & Freight",
-    portalUrl: "https://suppliers.angloamerican.com/registration",
+    portalUrl: "https://suppliers.example.com/registration",
     erpSystem: "SAP S/4HANA",
     referenceNumber: "SAP-VN-2026-90234",
     status: "Under Buyer Vendor Master Review",
     instructions: "Upload CIPC certificate, verified Tax Pin, valid COIDA letter, and banking confirmation.",
     notes: "All statutory documents uploaded to vendor portal. Awaiting banking confirmation sign-off.",
-    buyerOrg: "Anglo American Supply Chain",
+    buyerOrg: "Example Mining Supply Chain",
     updatedAt: new Date(Date.now() - 5 * 24 * 3600 * 1000).toISOString(),
   },
 ]
@@ -78,7 +80,7 @@ const INITIAL_MOCK_INTERACTIONS = [
     details: "Your tax compliance status pin expired last week. Please upload your updated 2026 SARS tax compliance pin.",
     requiresUpload: true,
     status: "Open", // Open | Submitted | Under Review | Resolved | Overdue
-    createdBy: "Sbonelo Khumalo",
+    createdBy: "Thandi Nkosi",
     buyerRole: "Procurement Manager",
     createdAt: new Date(Date.now() - 3 * 24 * 3600 * 1000).toISOString(),
     dueDate: new Date(Date.now() + 4 * 24 * 3600 * 1000).toISOString().split("T")[0],
@@ -93,7 +95,7 @@ const INITIAL_MOCK_INTERACTIONS = [
     details: "Please confirm concurrent staff deployment capacity for scheduled October maintenance shutdown at Plant B.",
     requiresUpload: false,
     status: "Submitted",
-    createdBy: "Lindelani Dlamini",
+    createdBy: "Peter Maluleke",
     buyerRole: "Technical Reviewer",
     createdAt: new Date(Date.now() - 6 * 24 * 3600 * 1000).toISOString(),
     dueDate: new Date(Date.now() + 1 * 24 * 3600 * 1000).toISOString().split("T")[0],
@@ -115,7 +117,7 @@ const INITIAL_MOCK_INTERACTIONS = [
     details: "Verification of Black Women Ownership percentage breakdown ahead of final shortlist recommendation.",
     requiresUpload: true,
     status: "Resolved",
-    createdBy: "Sbonelo Khumalo",
+    createdBy: "Thandi Nkosi",
     buyerRole: "Procurement Manager",
     createdAt: new Date(Date.now() - 12 * 24 * 3600 * 1000).toISOString(),
     dueDate: new Date(Date.now() - 5 * 24 * 3600 * 1000).toISOString().split("T")[0],
@@ -130,13 +132,19 @@ const INITIAL_MOCK_INTERACTIONS = [
   },
 ]
 
+// Sample requests and decisions: white-label demos and the test site only
+const labelled = (list) => list.map((x) => ({ ...x, supplierName: `${x.supplierName} (sample)` }))
+
 export function useProcurementInteractions() {
+  const isWL = useTenantScope()?.isWhiteLabel === true
+  const samples = (list) => (isWL ? list : samplesAllowed() ? labelled(list) : [])
+
   const [interactions, setInteractions] = useState(() => {
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_INTERACTIONS_KEY)
       if (saved) return JSON.parse(saved)
     } catch {}
-    return INITIAL_MOCK_INTERACTIONS
+    return samples(INITIAL_MOCK_INTERACTIONS)
   })
 
   const [shortlists, setShortlists] = useState(() => {
@@ -315,7 +323,7 @@ export function useProcurementInteractions() {
       const saved = localStorage.getItem(LOCAL_STORAGE_DECISIONS_KEY)
       if (saved) return JSON.parse(saved)
     } catch {}
-    return INITIAL_MOCK_DECISIONS
+    return samples(INITIAL_MOCK_DECISIONS)
   })
 
   const [portalHandoffs, setPortalHandoffs] = useState(() => {
@@ -323,7 +331,7 @@ export function useProcurementInteractions() {
       const saved = localStorage.getItem(LOCAL_STORAGE_HANDOFFS_KEY)
       if (saved) return JSON.parse(saved)
     } catch {}
-    return INITIAL_MOCK_HANDOFFS
+    return samples(INITIAL_MOCK_HANDOFFS)
   })
 
   // Record an auditable Stage-Gate Decision

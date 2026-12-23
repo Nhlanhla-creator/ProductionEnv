@@ -11,7 +11,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
   const [category, setCategory] = useState("Mining & Industrial Equipment")
   const [sites, setSites] = useState("Gauteng, Mpumalanga")
   const [budgetEnvelope, setBudgetEnvelope] = useState("R 3,500,000")
-  const [owner, setOwner] = useState("Nhlanhla Mthembu (ESD Lead)")
+  const [owner, setOwner] = useState("")
   const [startDate, setStartDate] = useState(new Date().toISOString().split("T")[0])
   const [endDate, setEndDate] = useState(
     new Date(Date.now() + 180 * 86400000).toISOString().split("T")[0]
