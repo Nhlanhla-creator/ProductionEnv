@@ -6,7 +6,7 @@ import { Link } from "react-router-dom"
 import { ArrowRight, CheckCircle2 } from "lucide-react"
 import { BRAND, INK, KIT_CSS, RADIUS, TYPE, ui } from "../../design/kit"
 import { firstName, greeting } from "../../advisors/advisorModel"
-import { MODULES, daysTo, needsYou, profileProgress } from "../data/modules"
+import { GOALS, MODULES, daysTo, needsYou, profileProgress } from "../data/modules"
 import { usePrismGoals } from "../hooks/usePrismGoals"
 import { usePrismRecords } from "../hooks/prismRecords"
 
@@ -28,7 +28,7 @@ function Ring({ value }) {
   )
 }
 
-function ModuleCard({ module: m, figure, unit, note, action, bars = [] }) {
+function ModuleCard({ module: m, figure, unit, note, action, bars = [], chosen }) {
   const body = (
     <>
       <div style={{ background: m.colour, color: "#FFFFFF", padding: "12px 18px", fontWeight: 600 }}>{m.label}</div>
@@ -36,7 +36,7 @@ function ModuleCard({ module: m, figure, unit, note, action, bars = [] }) {
         {m.soon ? (
           <>
             <strong style={{ fontSize: 20, color: INK.ink }}>Opening soon</strong>
-            <span style={{ fontSize: 13, color: INK.muted }}>We've saved your choice. It will show here when it opens.</span>
+            <span style={{ fontSize: 13, color: INK.muted }}>{chosen ? "We've saved your choice. It will show here when it opens." : "Add it to your goals and we'll show it here when it opens."}</span>
           </>
         ) : (
           <>
@@ -136,7 +136,7 @@ export default function PrismHome() {
       <section aria-labelledby="modules" style={{ display: "grid", gap: 14 }}>
         <h2 id="modules" style={h2}>Your modules</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 212px), 1fr))", gap: 16 }}>
-          {modules.map((m) => { const { to, ...rest } = figures[m.id] || {}; return <ModuleCard key={m.id} module={{ ...m, to }} {...rest} /> })}
+          {modules.map((m) => { const { to, ...rest } = figures[m.id] || {}; return <ModuleCard key={m.id} module={{ ...m, to }} chosen={goals.some((g) => GOALS.find((x) => x.id === g)?.module === m.id)} {...rest} /> })}
         </div>
       </section>
 
