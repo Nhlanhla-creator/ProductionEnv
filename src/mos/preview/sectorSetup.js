@@ -481,7 +481,7 @@ const APPOINTMENTS = [
   ["Occupational medical practitioner", "company", (d) => d.sector === "mining", "Mine Health and Safety Act"],
   ["Information officer", "company", () => true, "Protection of Personal Information Act"],
 ];
-const FILLED = { "Chief executive officer, accountable for health and safety|Company": "J. Khomo", "Mine manager or contractor's responsible manager|Pit 2, Mpumalanga": "P. Mahlangu", "Engineer responsible for machinery|Pit 2, Mpumalanga": "R. Naidoo", "Mine overseer or surface supervisor|Pit 2, Mpumalanga": "S. Nkosi", "Blasting supervisor and licensed shot-firer|Pit 2, Mpumalanga": "T. Mokoena", "Health and safety representatives|Pit 2, Mpumalanga": "4 elected", "Information officer|Company": "L. Dlamini", "Mine surveyor|Pit 2, Mpumalanga": "Contract surveyor" };
+const FILLED = { "Chief executive officer, accountable for health and safety|Company": "L. Ndlovu", "Mine manager or contractor's responsible manager|Pit 2, Mpumalanga": "P. Mahlangu", "Engineer responsible for machinery|Pit 2, Mpumalanga": "R. Naidoo", "Mine overseer or surface supervisor|Pit 2, Mpumalanga": "S. Nkosi", "Blasting supervisor and licensed shot-firer|Pit 2, Mpumalanga": "T. Mokoena", "Health and safety representatives|Pit 2, Mpumalanga": "4 elected", "Information officer|Company": "L. Dlamini", "Mine surveyor|Pit 2, Mpumalanga": "Contract surveyor" };
 
 const MINE_ONLY = new Set(["Mine manager or contractor's responsible manager", "Mine overseer or surface supervisor", "Mine surveyor", "Ventilation officer", "Rock engineering practitioner", "Engineer responsible for machinery"]);
 // On a client's site these are the client's appointments; the contractor appoints its own responsible person instead.

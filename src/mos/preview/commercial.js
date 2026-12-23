@@ -74,7 +74,7 @@ export const CRITERIA = [
 ];
 const CONTRACTS = [
   {
-    id: "C-INY-LH", client: "Inyanga Coal", name: "Load and haul, Pit 2", monthly: 35.5, start: "Feb 2024", end: "Jan 2030", notice: "Renewal talks from Jul 2029", next: "Annual rate review 1 Mar 2027", owner: "Jomo K.",
+    id: "C-INY-LH", client: "Inyanga Coal", name: "Load and haul, Pit 2", monthly: 35.5, start: "Feb 2024", end: "Jan 2030", notice: "Renewal talks from Jul 2029", next: "Annual rate review 1 Mar 2027", owner: "Lindiwe N.",
     scores: [4, 2, 4, 2, 4, 3, 3],
     notes: ["Paid at 45 days: holds back about R20m of cash.", "Penalty of 2% of the month's invoice for each day below 95% of plan, uncapped, including rain days.", "Diesel escalates monthly on the published price; labour annually."],
   },
@@ -89,7 +89,7 @@ const CONTRACTS = [
     notes: ["Paid at 21 days.", "Customer can end the trial with 14 days' notice, so mobilisation costs are at risk."],
   },
   {
-    id: "C-INY-WB", client: "Inyanga Coal", name: "Weighbridge and stockpile", monthly: 0.6, start: "Jan 2027", end: "Dec 2027", notice: "–", next: "Mobilise 4 Jan 2027", owner: "Jomo K.",
+    id: "C-INY-WB", client: "Inyanga Coal", name: "Weighbridge and stockpile", monthly: 0.6, start: "Jan 2027", end: "Dec 2027", notice: "–", next: "Mobilise 4 Jan 2027", owner: "Lindiwe N.",
     scores: [5, 3, 4, 4, 4, 4, 4],
     notes: ["Low-risk services contract with a 26% margin."],
   },

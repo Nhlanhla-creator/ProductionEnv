@@ -89,7 +89,7 @@ export function ReportPacks({ mod }) {
   const included = p.items.filter((i) => on.includes(i[0]));
   const blockers = p.items.filter((i) => i[3] === "req" && !on.includes(i[0]));
   const approved = log.some((l) => l.what === "Approved" && l.pack === p.id);
-  const add = (what) => setLog([{ what, pack: p.id, when: "11 Dec 2026", by: "J. Khomo" }, ...log]);
+  const add = (what) => setLog([{ what, pack: p.id, when: "11 Dec 2026", by: "L. Ndlovu" }, ...log]);
   const csv = useMemo(() => [["Item", "Type", "Value or note", ...(withAnalysis ? ["Analysis"] : [])], ...included.map((i) => [i[1], i[2], i[3] === "restricted" ? `Totals only: ${i[4]}` : valueOf(mod, i[1], i[5]) || "See attached", ...(withAnalysis ? [i[3] === "restricted" ? "" : analysisOf(mod, i[1]) || ""] : [])])].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n"), [included, mod, withAnalysis]);
   const download = () => { const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); const a = document.createElement("a"); a.href = url; a.download = `${p.name.replace(/[^A-Za-z0-9 ]/g, "")} ${period}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); add("Downloaded"); };
   const sel = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink };

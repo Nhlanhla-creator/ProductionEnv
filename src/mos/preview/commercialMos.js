@@ -162,14 +162,14 @@ const COMMITMENTS = [
   ["marketing", "Approve capability statement v3 with the Pit 5 trial results", "R. Pillay (agency drafts)", "18 Dec", "Campaign plan"],
   ["marketing", "Decide whether to exhibit at Mining Indaba", "Managing director", "18 Dec", "Campaign plan"],
   ["marketing", "Construction capability statement for civil works buyers", "R. Pillay", "29 Jan", "Growth plan: enter construction"],
-  ["sales", "Price review for the Pit 6 extension bid", "Jomo K.", "15 Dec", "Pipeline P-02"],
+  ["sales", "Price review for the Pit 6 extension bid", "Lindiwe N.", "15 Dec", "Pipeline P-02"],
   ["sales", "Bid or no-bid: Leeuwpan coal haulage", "Commercial manager", "20 Jan", "Pipeline P-05"],
-  ["sales", "Register on the Glencore supplier portal", "Jomo K.", "15 Jan", "Pipeline P-07"],
+  ["sales", "Register on the Glencore supplier portal", "Lindiwe N.", "15 Jan", "Pipeline P-07"],
   ["sales", "Find the Exxaro Belfast procurement lead", "Thabo M.", "31 Jan", "Pipeline P-08"],
   ["accounts", "Written renewal terms for drill and blast: escalation and a minimum", "Thabo M.", "22 Dec", "Inyanga contract, notice by 31 Dec"],
   ["accounts", "Monthly customer meeting and scorecard", "Contract manager", "16 Dec", "Inyanga Coal, clause 9.4"],
   ["accounts", "Sable Coal trial review", "Thabo M.", "20 Jan", "Pit 5 trial agreement"],
-  ["accounts", "Annual rate review", "Jomo K.", "1 Mar", "Inyanga Coal, clause 11.2"],
+  ["accounts", "Annual rate review", "Lindiwe N.", "1 Mar", "Inyanga Coal, clause 11.2"],
 ];
 // Campaign and asset calendar: [item, view kind, start month index from Dec 2026, months, status]
 const CAL_MONTHS = ["Dec", "Jan", "Feb", "Mar"];

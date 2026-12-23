@@ -24,15 +24,15 @@ const HORIZON = MON.map((m) => `${m} 27`);
 // [id, client, opportunity, scope, stage, probability %, R m per month, term months, start month index from Jan 2027, owner, next step, next date]
 export const PIPELINE = [
   ["P-01", "Sable Coal", "Pit 5 load and haul, full scope", "Load and haul", "Negotiation", 75, 4.2, 36, 1, "Thabo M.", "Final rates meeting", "15 Dec"],
-  ["P-02", "Inyanga Coal", "Pit 6 extension, new scope", "Load and haul", "Qualified", 60, 2.0, 36, 6, "Jomo K.", "Submit the bid", "18 Dec"],
+  ["P-02", "Inyanga Coal", "Pit 6 extension, new scope", "Load and haul", "Qualified", 60, 2.0, 36, 6, "Lindiwe N.", "Submit the bid", "18 Dec"],
   ["P-03", "Mafube Colliery", "Overburden stripping, east block", "Overburden", "Bid submitted", 40, 2.4, 24, 3, "Thabo M.", "Awaiting adjudication", "20 Jan"],
   ["P-04", "Kriel Aggregates", "Drill and blast services", "Drill and blast", "Qualified", 35, 0.8, 24, 4, "Lerato S.", "Site visit", "12 Jan"],
-  ["P-05", "Leeuwpan Mining", "Coal haulage to rail siding", "Haulage", "Qualified", 25, 1.5, 36, 6, "Jomo K.", "Request for tender expected", "Feb"],
+  ["P-05", "Leeuwpan Mining", "Coal haulage to rail siding", "Haulage", "Qualified", 25, 1.5, 36, 6, "Lindiwe N.", "Request for tender expected", "Feb"],
   ["P-06", "Msobo Coal", "Rehabilitation and dozing", "Rehabilitation", "Lead", 15, 0.6, 18, 5, "Lerato S.", "Intro meeting with mine manager", "14 Jan"],
-  ["P-07", "Glencore Tweefontein", "Supplier development: load and haul", "Load and haul", "Lead", 10, 2.0, 36, 9, "Jomo K.", "Register on supplier portal", "Jan"],
+  ["P-07", "Glencore Tweefontein", "Supplier development: load and haul", "Load and haul", "Lead", 10, 2.0, 36, 9, "Lindiwe N.", "Register on supplier portal", "Jan"],
   ["P-08", "Exxaro Belfast", "Overburden and coal, contractor panel", "Overburden", "Target", 5, 1.2, 48, 11, "Thabo M.", "Find the procurement lead", "Q1"],
   ["P-09", "Seriti Klipspruit", "Haul road maintenance", "Support services", "Target", 5, 0.3, 24, 8, "Lerato S.", "Warm intro via the chamber", "Q1"],
-  ["P-10", "Inyanga Coal", "Weighbridge and stockpile management", "Support services", "Won", 100, 0.6, 12, 0, "Jomo K.", "Mobilise", "4 Jan"],
+  ["P-10", "Inyanga Coal", "Weighbridge and stockpile management", "Support services", "Won", 100, 0.6, 12, 0, "Lindiwe N.", "Mobilise", "4 Jan"],
   ["P-11", "Kangra Coal", "Load and haul, Savmore", "Load and haul", "Lost", 0, 3.6, 36, 2, "Thabo M.", "Lost on price; debrief held", "Nov"],
   ["P-12", "Zibulo Colliery", "Overburden trial, north pit", "Overburden", "Lost", 0, 0.9, 6, 0, "Thabo M.", "Lost on mobilisation time", "Aug"],
 ];
