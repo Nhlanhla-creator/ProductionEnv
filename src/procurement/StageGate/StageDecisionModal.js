@@ -12,6 +12,7 @@ import {
   Calendar,
   Lock,
 } from "lucide-react"
+import { documentsText, given, scoreText } from "../data/supplierFacts"
 
 const GATE_TYPES = [
   "Tender Readiness Gate (Commercial / SLA)",
@@ -193,16 +194,16 @@ export default function StageDecisionModal({
                 {supplier.name}
               </div>
               <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "2px" }}>
-                {supplier.location} · B-BBEE: {supplier.bbbeeLevel} · Turnover: {supplier.turnoverBracket || "QSE"}
+                {given(supplier.location)} · B-BBEE: {given(supplier.bbbeeLevel)}
               </div>
             </div>
 
             <div style={{ textAlign: "right" }}>
               <div style={{ fontSize: "1rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
-                BIG Score: {supplier.bigScore || 50}/100
+                BIG Score: {scoreText(supplier.bigScore)}
               </div>
-              <div style={{ fontSize: "0.725rem", color: "#2E7D32", fontWeight: 600 }}>
-                Verification Coverage: {supplier.verifiedCoverage || 60}%
+              <div style={{ fontSize: "0.725rem", fontWeight: 600 }}>
+                {documentsText(supplier.documentCount)}
               </div>
             </div>
           </div>

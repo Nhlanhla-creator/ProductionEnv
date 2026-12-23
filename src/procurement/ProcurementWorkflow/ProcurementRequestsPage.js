@@ -33,7 +33,8 @@ const EMPTY_FORM = {
 }
 
 function ScorePill({ value, highlight = false, onClick, title }) {
-  const num = Number(value ?? 0)
+  const known = value !== null && value !== undefined && Number.isFinite(Number(value))
+  const num = known ? Number(value) : 0
   const color = num >= 80 ? "#166534" : num >= 60 ? "#B45309" : "#B91C1C"
   const bg = num >= 80 ? "#ECFDF5" : num >= 60 ? "#FFFBEB" : "#FEF2F2"
   const border = num >= 80 ? "#A7F3D0" : num >= 60 ? "#FDE68A" : "#FECACA"
@@ -58,7 +59,7 @@ function ScorePill({ value, highlight = false, onClick, title }) {
         minWidth: "54px",
       }}
     >
-      {num}%
+      {known ? `${num}%` : "Not scored"}
     </button>
   )
 }

@@ -28,6 +28,8 @@ import {
   Target,
   ExternalLink,
 } from "lucide-react"
+import { NOT_PROVIDED, programmeScores, scoreText } from "../data/supplierFacts"
+import { samplesAllowed } from "../../utils/siteMode"
 import { useESDCohorts } from "../hooks/useESDCohorts"
 import { useProcurementMatches } from "../hooks/useProcurementMatches"
 import AddMemberModal from "./AddMemberModal"
@@ -157,10 +159,9 @@ export default function ESDCohortWorkspace() {
       offeringCategory: member.category,
       location: member.location,
       bigScore: member.currentScore,
-      verifiedCoverage: member.currentCoverage,
-      bbbeeLevel: "Level 1",
-      passportStatus: "Active",
-      passportLabel: "Passport Active",
+      bbbeeLevel: NOT_PROVIDED,
+      passportStatus: "In Review",
+      passportLabel: "Not on record",
       raw: {},
     }
     setSelectedSupplierFor360(fullSupplier)
@@ -173,26 +174,28 @@ export default function ESDCohortWorkspace() {
       companyName: s.name,
       category: s.offeringCategory,
       location: s.location,
-      bigScore: s.bigScore || 70,
-      bbbeeLevel: s.bbbeeLevel || "Level 1",
-      diagnosticGap: (s.criticalGaps && s.criticalGaps[0]) || "Statutory Gate Renewal",
+      bigScore: s.bigScore,
+      bbbeeLevel: s.bbbeeLevel,
+      diagnosticGap: (s.criticalGaps && s.criticalGaps[0]) || "None found",
       targetTrack: s.offeringCategory,
       source: "Auto-Matched",
-      status: s.passportStatus === "Active" ? "Passport Verified" : "Readiness Gap Detected",
+      status: s.passportStatus === "Active" ? "Passport active" : "Documents missing",
       rawSupplier: s,
     }))
 
-    const appliedList = SAMPLE_APPLICATIONS.map((app) => ({
+    // Made-up applicants: the test site only, and labelled
+    const appliedList = (samplesAllowed() ? SAMPLE_APPLICATIONS : []).map((app) => ({
       ...app,
+      companyName: `${app.companyName} (sample)`,
       source: "Applied",
       rawSupplier: {
         id: app.id,
-        name: app.companyName,
+        isSample: true,
+        name: `${app.companyName} (sample)`,
         offeringCategory: app.category,
         location: app.location,
         bigScore: app.bigScore,
         bbbeeLevel: app.bbbeeLevel,
-        verifiedCoverage: 75,
         criticalGaps: [app.diagnosticGap],
       },
     }))
@@ -617,7 +620,7 @@ export default function ESDCohortWorkspace() {
                       <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>{cand.location}</div>
                     </td>
                     <td style={{ padding: "14px 16px", textAlign: "center", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
-                      {cand.bigScore}%
+                      {scoreText(cand.bigScore)}
                     </td>
                     <td style={{ padding: "14px 16px", color: "#C62828", fontWeight: 500 }}>
                       {cand.diagnosticGap}
@@ -733,13 +736,7 @@ export default function ESDCohortWorkspace() {
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(380px, 1fr))", gap: "20px" }}>
                 {filteredCohorts.map((c) => {
                   const membersCount = c.members?.length || 0
-                  const cAvgBaseline = membersCount > 0
-                    ? Math.round(c.members.reduce((acc, m) => acc + (m.baselineScore || 0), 0) / membersCount)
-                    : 0
-                  const cAvgCurrent = membersCount > 0
-                    ? Math.round(c.members.reduce((acc, m) => acc + (m.currentScore || 0), 0) / membersCount)
-                    : 0
-                  const delta = cAvgCurrent - cAvgBaseline
+                  const { baseline: cAvgBaseline, current: cAvgCurrent, change: delta } = programmeScores(c.members)
 
                   return (
                     <div
@@ -797,7 +794,7 @@ export default function ESDCohortWorkspace() {
                           <div>
                             <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>Improvement Score</div>
                             <div style={{ fontSize: "0.8rem", fontWeight: 700, color: delta >= 0 ? "#2E7D32" : "#D32F2F" }}>
-                              {delta >= 0 ? `+${delta}%` : `${delta}%`} ({cAvgBaseline}% → {cAvgCurrent}%)
+                              {delta === null ? "No scores yet" : `${delta >= 0 ? "+" : ""}${delta} (${cAvgBaseline} to ${cAvgCurrent})`}
                             </div>
                           </div>
                           <div>

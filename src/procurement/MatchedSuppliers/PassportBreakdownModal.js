@@ -7,10 +7,9 @@ import {
   CheckCircle2,
   XCircle,
   AlertTriangle,
-  FileText,
-  Building,
   Award,
 } from "lucide-react"
+import { documentsText } from "../data/supplierFacts"
 
 export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
   useEffect(() => {
@@ -23,70 +22,14 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
 
   if (!isOpen || !supplier) return null
 
-  const raw = supplier.raw || supplier
-  const legal = raw.legalCompliance || {}
-  const entity = raw.entityOverview || {}
-  const finance = raw.financialOverview || {}
-  const documents = raw.documents || {}
-
   const passportStatus = supplier.passportStatus || "In Review"
   const passportVariant = supplier.passportVariant || "warning"
   const passportLabel = supplier.passportLabel || passportStatus
-  const verifiedCoverage = supplier.verifiedCoverage ?? 80
-  const documentCount = supplier.documentCount ?? 5
+  const documents = supplier.documents || []
   const criticalGaps = supplier.criticalGaps || []
 
-  // Check statutory gate items
-  const statutoryGates = [
-    {
-      id: "cipc",
-      label: "CIPC Company Registration",
-      required: true,
-      passed: Boolean(entity.registrationNumber || legal.registrationNumber || documents.cipcCertificate),
-      details: entity.registrationNumber || legal.registrationNumber || "Registration document verified",
-    },
-    {
-      id: "tax",
-      label: "SARS Tax Clearance PIN",
-      required: true,
-      passed: Boolean(legal.taxClearance || legal.taxPin || documents.taxClearance),
-      details: legal.taxClearance || legal.taxPin ? "Tax Compliant & Verified" : "Valid SARS PIN submitted",
-    },
-    {
-      id: "bbbee",
-      label: "B-BBEE Compliance Certificate",
-      required: true,
-      passed: Boolean(supplier.bbbeeLevel && !supplier.bbbeeLevel.toLowerCase().includes("non-compliant")),
-      details: supplier.bbbeeLevel || "Sworn Affidavit / SANAS Certificate",
-    },
-    {
-      id: "coida",
-      label: "COIDA Letter of Good Standing",
-      required: true,
-      passed: Boolean(legal.coidaLetter || documents.coidaLetter || legal.coidaRegistrationNumber),
-      details: legal.coidaLetter || legal.coidaRegistrationNumber || "Compensation Fund cleared",
-    },
-    {
-      id: "bank",
-      label: "Bank Account Confirmation",
-      required: true,
-      passed: Boolean(finance.bankName || documents.bankConfirmation),
-      details: finance.bankName ? `Account holder confirmed (${finance.bankName})` : "Official letter verified",
-    },
-    {
-      id: "address",
-      label: "Proof of Operating Address",
-      required: false,
-      passed: Boolean(supplier.location || entity.location || documents.proofOfAddress),
-      details: supplier.location || entity.location || "Operational site confirmed",
-    },
-  ]
-
-  const accreditations = Array.isArray(legal.isoCertifications)
-    ? legal.isoCertifications
-    : Array.isArray(legal.accreditations)
-    ? legal.accreditations
-    : ["ISO 9001:2015", "SABS Approved"]
+  const legal = supplier.raw?.legalCompliance || {}
+  const accreditations = [legal.isoCertifications, legal.accreditations].find(Array.isArray) || []
 
   return (
     <div
@@ -148,7 +91,7 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
             </div>
             <div>
               <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px", color: "var(--wl-border, #D7CCC8)" }}>
-                Universal Passport Audit
+                Supplier passport
               </div>
               <h3 style={{ margin: "2px 0 0 0", fontSize: "1.15rem", fontWeight: 700, color: "#FFFFFF" }}>
                 {supplier.name}
@@ -220,10 +163,10 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
               </div>
               <div style={{ fontSize: "0.75rem", color: "var(--wl-primary, #5D4037)" }}>
                 {passportVariant === "success"
-                  ? "All mandatory statutory gates cleared; ready for corporate procurement."
+                  ? "All core documents are uploaded and the BIG Score is 50 or more. BIG hasn't checked the documents."
                   : passportVariant === "warning"
-                  ? "Under verification review or pending secondary compliance upload."
-                  : "Critical statutory gaps identified; remediation required."}
+                  ? "Some core documents are missing, or the BIG Score isn't high enough yet."
+                  : "Several core documents are missing, or the BIG Score is low."}
               </div>
             </div>
           </div>
@@ -238,10 +181,10 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
             }}
           >
             <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase", fontWeight: 600 }}>
-              Verification
+              Documents
             </div>
             <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-              {verifiedCoverage}% <span style={{ fontSize: "0.75rem", fontWeight: 400, color: "var(--wl-text-muted, #8D6E63)" }}>({documentCount} docs)</span>
+              {documentsText(supplier.documentCount)}
             </div>
           </div>
         </div>
@@ -251,7 +194,7 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
           {/* Statutory Gates Checklist */}
           <div>
             <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginBottom: "10px", textTransform: "uppercase" }}>
-              Statutory Compliance Gates
+              Core documents
             </div>
             <div
               style={{
@@ -261,7 +204,7 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
                 background: "var(--wl-bg, #FAF7F2)",
               }}
             >
-              {statutoryGates.map((gate, i) => (
+              {documents.map((gate, i) => (
                 <div
                   key={gate.id}
                   style={{
@@ -269,12 +212,12 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
                     alignItems: "center",
                     justifyContent: "space-between",
                     padding: "10px 14px",
-                    borderBottom: i < statutoryGates.length - 1 ? "1px solid var(--wl-bg, #EFE5D9)" : "none",
+                    borderBottom: i < documents.length - 1 ? "1px solid var(--wl-bg, #EFE5D9)" : "none",
                     background: i % 2 === 0 ? "#FFFFFF" : "var(--wl-bg, #FAF7F2)",
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                    {gate.passed ? (
+                    {gate.uploaded ? (
                       <CheckCircle2 size={16} color="#2E7D32" />
                     ) : (
                       <XCircle size={16} color="#C62828" />
@@ -283,7 +226,7 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
                       <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
                         {gate.label}
                       </div>
-                      <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>{gate.details}</div>
+                      <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>{gate.status}</div>
                     </div>
                   </div>
 
@@ -293,11 +236,11 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
                       fontWeight: 600,
                       padding: "2px 8px",
                       borderRadius: "12px",
-                      background: gate.passed ? "#E8F5E9" : "#FFEBEE",
-                      color: gate.passed ? "#2E7D32" : "#C62828",
+                      background: gate.uploaded ? "#E8F5E9" : "#FFEBEE",
+                      color: gate.uploaded ? "#2E7D32" : "#C62828",
                     }}
                   >
-                    {gate.passed ? "PASS" : "FAIL"}
+                    {gate.uploaded ? "Uploaded" : "Missing"}
                   </span>
                 </div>
               ))}
@@ -307,7 +250,7 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
           {/* Critical Gaps Section */}
           <div>
             <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginBottom: "8px", textTransform: "uppercase" }}>
-              Pre-Onboarding Gaps Assessment
+              What is missing
             </div>
             {criticalGaps.length > 0 ? (
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -348,7 +291,7 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
                 }}
               >
                 <CheckCircle2 size={16} color="#2E7D32" />
-                <span>Zero critical pre-onboarding statutory gaps identified.</span>
+                <span>No core documents are missing.</span>
               </div>
             )}
           </div>
@@ -357,7 +300,7 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
           {accreditations && accreditations.length > 0 && (
             <div>
               <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginBottom: "8px", textTransform: "uppercase" }}>
-                Accreditations & Certifications
+                Accreditations the supplier lists
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                 {accreditations.map((acc, idx) => (

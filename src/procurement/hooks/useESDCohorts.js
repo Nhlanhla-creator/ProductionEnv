@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useMemo } from "react"
 import { useTenantScope } from "../../context/TenantScopeContext"
+import { given } from "../data/supplierFacts"
 import { samplesAllowed } from "../../utils/siteMode"
 import { usePrismRecords } from "./prismRecords"
 
@@ -207,12 +208,12 @@ export function useESDCohorts() {
                 {
                   supplierId: supplier.id,
                   supplierName: supplier.name,
-                  category: supplier.offeringCategory || "General",
-                  location: supplier.location || "Gauteng",
-                  baselineScore: baselineData.baselineScore || supplier.bigScore || 50,
-                  currentScore: supplier.bigScore || baselineData.baselineScore || 50,
-                  baselineCoverage: baselineData.baselineCoverage || supplier.verifiedCoverage || 60,
-                  currentCoverage: supplier.verifiedCoverage || 60,
+                  category: given(supplier.offeringCategory),
+                  location: given(supplier.location),
+                  baselineScore: baselineData.baselineScore ?? supplier.bigScore ?? null,
+                  currentScore: supplier.bigScore ?? baselineData.baselineScore ?? null,
+                  baselineCoverage: baselineData.baselineCoverage ?? supplier.documentCoverage ?? null,
+                  currentCoverage: supplier.documentCoverage ?? null,
                   primaryConstraint: baselineData.primaryConstraint || "Capability Gap",
                   activeIntervention: baselineData.activeIntervention || "Incubation & Diagnostic Audit",
                   commercialStage: "Matched",
