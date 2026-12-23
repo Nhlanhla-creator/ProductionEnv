@@ -28,6 +28,7 @@ import {
   Info,
   X,
 } from "lucide-react"
+import { programmeScores, scoreText } from "../data/supplierFacts"
 
 const STAGES = [
   "Matched",
@@ -73,13 +74,7 @@ export default function CohortDetailView({
 
   // Metrics computation
   const totalMembers = members.length
-  const avgBaseline = totalMembers > 0
-    ? Math.round(members.reduce((acc, m) => acc + (m.baselineScore || 0), 0) / totalMembers)
-    : 0
-  const avgCurrent = totalMembers > 0
-    ? Math.round(members.reduce((acc, m) => acc + (m.currentScore || 0), 0) / totalMembers)
-    : 0
-  const avgDelta = avgCurrent - avgBaseline
+  const { baseline: avgBaseline, current: avgCurrent, change: avgDelta } = programmeScores(members)
 
   const allInterventions = members.flatMap((m) =>
     (m.interventions || []).map((it) => ({
@@ -122,7 +117,7 @@ export default function CohortDetailView({
       `"${cohort.name || ""}"`,
       m.baselineScore ?? "",
       m.currentScore ?? "",
-      (m.currentScore || 0) - (m.baselineScore || 0),
+      programmeScores([m]).change ?? "",
       m.baselineCoverage ?? "",
       m.currentCoverage ?? "",
       `"${m.primaryConstraint || ""}"`,
@@ -314,14 +309,14 @@ export default function CohortDetailView({
             >
               <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 600 }}>Avg Score Delta</div>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", marginTop: "2px" }}>
-                <span style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>{avgCurrent}</span>
+                <span style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>{avgCurrent ?? "–"}</span>
                 {avgDelta > 0 && (
                   <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#2E7D32" }}>
                     (+{avgDelta})
                   </span>
                 )}
               </div>
-              <div style={{ fontSize: "0.68rem", color: "var(--wl-text-muted, #8D6E63)" }}>Baseline: {avgBaseline}/100</div>
+              <div style={{ fontSize: "0.68rem", color: "var(--wl-text-muted, #8D6E63)" }}>At the start: {scoreText(avgBaseline)}</div>
             </div>
 
             <div
@@ -495,7 +490,7 @@ export default function CohortDetailView({
                 </thead>
                 <tbody>
                   {members.map((m) => {
-                    const delta = (m.currentScore || 0) - (m.baselineScore || 0)
+                    const delta = programmeScores([m]).change
                     return (
                       <tr
                         key={m.supplierId}
@@ -535,20 +530,20 @@ export default function CohortDetailView({
                         <td style={{ padding: "14px 16px", textAlign: "center" }}>
                           <div style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-text-muted, #6D4C41)" }}>
                             <Lock size={12} color="var(--wl-text-muted, #8D6E63)" title="Locked baseline score upon cohort enrollment" />
-                            <span>{m.baselineScore}%</span>
+                            <span>{scoreText(m.baselineScore)}</span>
                           </div>
                           <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-                            {m.baselineCoverage || 60}% cov
+                            {Number.isFinite(m.baselineCoverage) ? `${m.baselineCoverage}% of documents` : "Documents not recorded"}
                           </div>
                         </td>
 
                         {/* Current Score */}
                         <td style={{ padding: "14px 16px", textAlign: "center" }}>
                           <div style={{ fontSize: "0.925rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
-                            {m.currentScore}%
+                            {scoreText(m.currentScore)}
                           </div>
                           <div style={{ fontSize: "0.7rem", color: "#2E7D32" }}>
-                            {m.currentCoverage || 80}% cov
+                            {Number.isFinite(m.currentCoverage) ? `${m.currentCoverage}% of documents` : "Documents not recorded"}
                           </div>
                         </td>
 
@@ -565,7 +560,7 @@ export default function CohortDetailView({
                               color: delta >= 0 ? "#2E7D32" : "#C62828",
                             }}
                           >
-                            {delta >= 0 ? `+${delta}%` : `${delta}%`}
+                            {delta === null ? "No change yet" : delta >= 0 ? `+${delta}` : delta}
                           </span>
                         </td>
 
@@ -1023,7 +1018,7 @@ export default function CohortDetailView({
                         </span>
                       </div>
                       <div style={{ fontSize: "0.75rem", color: "var(--wl-primary, #5D4037)", marginTop: "2px" }}>
-                        Constraint: <strong>{m.primaryConstraint}</strong> · Current BIG Score: <strong>{m.currentScore}/100</strong>
+                        Constraint: <strong>{m.primaryConstraint}</strong> · Current BIG Score: <strong>{scoreText(m.currentScore)}</strong>
                       </div>
                     </div>
 
@@ -1287,7 +1282,7 @@ export default function CohortDetailView({
                   Active Interventions: {selectedMemberForInterventions.supplierName}
                 </h3>
                 <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
-                  {selectedMemberForInterventions.category} • Current Score: {selectedMemberForInterventions.currentScore}%
+                  {selectedMemberForInterventions.category} • Current score: {scoreText(selectedMemberForInterventions.currentScore)}
                 </div>
               </div>
               <button

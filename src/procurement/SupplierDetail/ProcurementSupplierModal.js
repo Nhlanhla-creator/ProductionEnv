@@ -24,6 +24,8 @@ import {
   Sparkles,
   FileCheck,
 } from "lucide-react"
+import { NOT_PROVIDED, bbbeeLabel, documentsText, given } from "../data/supplierFacts"
+import PillarScores from "./PillarScores"
 
 export default function ProcurementSupplierModal({
   supplier,
@@ -55,31 +57,22 @@ export default function ProcurementSupplierModal({
 
   const raw = supplier.raw || supplier || {}
   const entity = raw.entityOverview || supplier.entityOverview || {}
-  const ps = raw.productsServices || supplier.productsServices || {}
   const legal = raw.legalCompliance || supplier.legalCompliance || {}
-  const finance = raw.financialOverview || supplier.financialOverview || {}
-  const docs = raw.documents || supplier.documents || {}
 
-  const supplierName = supplier.name || entity.tradingName || entity.registeredName || raw.name || "Supplier Organization"
-  const offeringCategory = supplier.offeringCategory || ps.offeringCategory || "Industrial Services"
-  const location = supplier.location || entity.location || "Not specified"
-  const bbbeeLevel = supplier.bbbeeLevel || legal.bbbeeLevel || "Level 1"
+  const supplierName = given(supplier.name, entity.tradingName, entity.registeredName, raw.name)
+  const offeringCategory = given(supplier.offeringCategory)
+  const location = given(supplier.location, entity.location)
+  const bbbeeLevel = bbbeeLabel(supplier.bbbeeLevel || legal.bbbeeLevel)
   const passportLabel = supplier.passportLabel || supplier.passportStatus || "In Review"
-  const isVerified = supplier.verified === true || legal.verified === true
-  const bigScore = supplier.bigScore ?? raw.bigScore ?? raw.scores?.bigScore ?? 75
-  const verifiedCoverage = supplier.verifiedCoverage ?? 80
-  const documentCount = supplier.documentCount ?? 5
-  const allCategories = Array.isArray(supplier.allCategories) && supplier.allCategories.length > 0
-    ? supplier.allCategories
-    : Array.isArray(ps.productCategories) && ps.productCategories.length > 0
-    ? ps.productCategories
-    : [offeringCategory]
+  const bigScore = supplier.bigScore ?? null
+  const documents = supplier.documents || []
+  const allCategories = supplier.allCategories || []
 
   const tabs = [
-    { id: "score", label: "BIG Score & 5 Pillars", icon: Award },
+    { id: "score", label: "BIG Score", icon: Award },
     { id: "overview", label: "Entity Profile", icon: Building },
-    { id: "capabilities", label: "Capabilities & Fleet", icon: Layers },
-    { id: "documents", label: "Evidence & Limitations", icon: FileText },
+    { id: "capabilities", label: "Products & Services", icon: Layers },
+    { id: "documents", label: "Documents", icon: FileText },
     { id: "interactions", label: `Interactions (${supplierInteractions.length})`, icon: FileQuestion },
   ]
 
@@ -131,21 +124,9 @@ export default function ProcurementSupplierModal({
               <h2 style={{ margin: 0, fontSize: "1.35rem", fontWeight: 700, color: "var(--wl-bg, #FAF7F2)" }}>
                 {supplierName}
               </h2>
-              {isVerified && (
-                <span
-                  style={{
-                    background: "#2E7D32",
-                    color: "#FFFFFF",
-                    padding: "2px 8px",
-                    borderRadius: "12px",
-                    fontSize: "0.725rem",
-                    fontWeight: 600,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "4px",
-                  }}
-                >
-                  <ShieldCheck size={13} /> Verified
+              {supplier.isNgo && (
+                <span style={{ background: "rgba(255,255,255,0.14)", color: "#FFFFFF", fontSize: "0.7rem", fontWeight: 600, padding: "2px 8px", borderRadius: "10px" }}>
+                  NGO
                 </span>
               )}
             </div>
@@ -336,10 +317,10 @@ export default function ProcurementSupplierModal({
                     Platform Readiness BIG Score
                   </div>
                   <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginTop: "2px" }}>
-                    {bigScore >= 75 ? "Commercial Ready (Tier 1)" : bigScore >= 50 ? "Emerging Supplier (Tier 2)" : "Development Candidate (ESD)"}
+                    {bigScore === null ? "No score yet" : bigScore >= 75 ? "Commercial Ready (Tier 1)" : bigScore >= 50 ? "Emerging Supplier (Tier 2)" : "Development Candidate (ESD)"}
                   </div>
                   <div style={{ fontSize: "0.775rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "4px" }}>
-                    Verification Coverage: <strong>{verifiedCoverage}%</strong> ({supplier.documentCount || 5} statutory documents audited)
+                    {documentsText(supplier.documentCount)}
                   </div>
                 </div>
 
@@ -357,71 +338,15 @@ export default function ProcurementSupplierModal({
                     fontWeight: 800,
                   }}
                 >
-                  {bigScore}
+                  {bigScore === null ? "–" : Math.round(bigScore)}
                 </div>
               </div>
 
-              {/* 5 Pillars Breakdown */}
+              {/* The five parts of the score, as saved with it */}
               <h4 style={{ margin: "0 0 12px 0", fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                BIG Score 5-Pillar Diagnostics
+                What makes up the score
               </h4>
-
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-                {/* Pillar 1 */}
-                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "14px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>1. Statutory & Legal Compliance</span>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#2E7D32" }}>92%</span>
-                  </div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
-                    Tax pin verified · CIPC active · B-BBEE Level {bbbeeLevel} · COIDA compliant
-                  </div>
-                </div>
-
-                {/* Pillar 2 */}
-                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "14px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>2. Financial Health & Solvency</span>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#2E7D32" }}>84%</span>
-                  </div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
-                    Bank clearance confirmed · Turnover: {finance.annualRevenue || "R 5M - R 20M"} · Low solvency risk
-                  </div>
-                </div>
-
-                {/* Pillar 3 */}
-                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "14px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>3. Operational Strength & Capacity</span>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#F57C00" }}>70%</span>
-                  </div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
-                    Capacity: {supplier.capacity} · Lead Time: {supplier.leadTime} · {ps.numberOfEmployees || "10-50"} workforce
-                  </div>
-                </div>
-
-                {/* Pillar 4 */}
-                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "14px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>4. ESG & Ownership Demographics</span>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#2E7D32" }}>95%</span>
-                  </div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
-                    {supplier.ownershipProfile} · Qualified for Enterprise & Supplier Development bonus points
-                  </div>
-                </div>
-
-                {/* Pillar 5 */}
-                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "14px", gridColumn: "1 / -1" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>5. Quality & Performance Track Record</span>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#2E7D32" }}>88%</span>
-                  </div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
-                    Platform rating: <strong>{supplier.rating > 0 ? `${supplier.rating.toFixed(1)}/5` : "4.8/5"}</strong> · Zero reported safety incidents or delivery defaults
-                  </div>
-                </div>
-              </div>
+              <PillarScores supplier={supplier} />
             </div>
           )}
 
@@ -433,12 +358,12 @@ export default function ProcurementSupplierModal({
                   Company Registration & Identifiers
                 </h4>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", fontSize: "0.8rem" }}>
-                  <div>Trading Name: <strong>{entity.tradingName || supplier.name}</strong></div>
-                  <div>Registered Name: <strong>{entity.registeredName || supplier.name}</strong></div>
-                  <div>Registration / CIPC No: <strong>{legal.registrationNumber || entity.registrationNumber || "2019/382910/07"}</strong></div>
-                  <div>SARS Tax Reference: <strong>{legal.taxNumber || "9482716382"}</strong></div>
-                  <div>B-BBEE Level: <strong>{supplier.bbbeeLevel}</strong></div>
-                  <div>Entity Type: <strong>{entity.entityType || "Private Company ((Pty) Ltd)"}</strong></div>
+                  <div>Trading Name: <strong>{given(entity.tradingName, supplier.name)}</strong></div>
+                  <div>Registered Name: <strong>{given(entity.registeredName, supplier.registeredName)}</strong></div>
+                  <div>Registration / CIPC No: <strong>{given(entity.registrationNumber, legal.registrationNumber)}</strong></div>
+                  <div>Tax number: <strong>{given(legal.taxNumber) === NOT_PROVIDED ? NOT_PROVIDED : "On record"}</strong></div>
+                  <div>B-BBEE Level: <strong>{bbbeeLevel}</strong></div>
+                  <div>Entity Type: <strong>{given(entity.entityType)}</strong></div>
                 </div>
               </div>
 
@@ -448,9 +373,9 @@ export default function ProcurementSupplierModal({
                 </h4>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", fontSize: "0.8rem" }}>
                   <div>Primary Facility Location: <strong>{location}</strong></div>
-                  <div>Service Reach: <strong>{supplier.serviceAreas || ps.serviceAreas || "National"}</strong></div>
-                  <div>Years in Operation: <strong>{supplier.yearsOperating || entity.yearsOperating || "5 years"}</strong></div>
-                  <div>Physical Address: <strong>{entity.physicalAddress || location}</strong></div>
+                  <div>Service Reach: <strong>{given(supplier.serviceAreas)}</strong></div>
+                  <div>Years in Operation: <strong>{given(entity.yearsInOperation, entity.yearsOperating)}</strong></div>
+                  <div>Physical Address: <strong>{given(entity.physicalAddress)}</strong></div>
                 </div>
               </div>
             </div>
@@ -467,7 +392,7 @@ export default function ProcurementSupplierModal({
                   {allCategories && allCategories.length > 0 ? (
                     allCategories.map((c, i) => (
                       <span key={i} style={{ background: "var(--wl-bg, #F5F0E1)", color: "var(--wl-primary, #4A352F)", padding: "4px 10px", borderRadius: "14px", fontSize: "0.75rem", fontWeight: 600 }}>
-                        ✓ {typeof c === "string" ? c : c.name || "Category"}
+                        {typeof c === "string" ? c : c.name || "Category"}
                       </span>
                     ))
                   ) : (
@@ -476,10 +401,12 @@ export default function ProcurementSupplierModal({
                 </div>
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", fontSize: "0.8rem" }}>
-                  <div>Demonstrated Capacity: <strong>{supplier.capacity}</strong></div>
-                  <div>Standard Lead Time: <strong>{supplier.leadTime}</strong></div>
-                  <div>Delivery Capability: <strong>{supplier.deliveryCapability}</strong></div>
-                  <div>Pricing Tier: <strong>{supplier.annualRevenue}</strong></div>
+                  <div>Capacity: <strong>{given(supplier.capacity)}</strong></div>
+                  <div>Lead time: <strong>{given(supplier.leadTime)}</strong></div>
+                  <div>Delivery: <strong>{given(supplier.deliveryCapability)}</strong></div>
+                  <div>Turnover: <strong>{given(supplier.turnover)}</strong></div>
+                  <div>Ownership: <strong>{given(supplier.ownershipProfile)}</strong></div>
+                  <div>Reviews: <strong>{supplier.ratingCount > 0 ? `${Number(supplier.rating).toFixed(1)}/5 from ${supplier.ratingCount}` : "None yet"}</strong></div>
                 </div>
               </div>
             </div>
@@ -493,55 +420,21 @@ export default function ProcurementSupplierModal({
                   Statutory Evidence & Documents
                 </h4>
                 <p style={{ margin: 0, fontSize: "0.775rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-                  Audited documents per the Universal Profile and Data Minimisation Policy.
+                  What the supplier has uploaded. BIG hasn't checked these documents: ask for a copy before you award work.
                 </p>
               </div>
 
-              {/* Verified Documents List */}
               <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "20px" }}>
-                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                    <FileText size={18} color="#2E7D32" />
-                    <div>
-                      <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>CIPC Certificate of Incorporation</div>
-                      <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>Verified Active · Registration No Verified</div>
+                {documents.length === 0 && <p style={{ margin: 0, fontSize: "0.8rem" }}>No document details for this supplier.</p>}
+                {documents.map((d) => (
+                  <div key={d.id} style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E4E4E4)", borderRadius: "8px", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
+                      <FileText size={18} color={d.uploaded ? "#2E7D32" : "#6B6B6B"} />
+                      {d.label}
                     </div>
+                    <span style={{ color: d.uploaded ? "#2E7D32" : "#6B6B6B", fontSize: "0.75rem", fontWeight: 600, textAlign: "right" }}>{d.status}</span>
                   </div>
-                  <span style={{ color: "#2E7D32", fontSize: "0.75rem", fontWeight: 600 }}>✓ Verified</span>
-                </div>
-
-                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                    <FileText size={18} color="#2E7D32" />
-                    <div>
-                      <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>SARS Tax Compliance Pin Letter</div>
-                      <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>Good Standing · Valid through 2026</div>
-                    </div>
-                  </div>
-                  <span style={{ color: "#2E7D32", fontSize: "0.75rem", fontWeight: 600 }}>✓ Verified</span>
-                </div>
-
-                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                    <FileText size={18} color="#2E7D32" />
-                    <div>
-                      <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>B-BBEE Sworn Affidavit / SANAS Certificate</div>
-                      <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>Level {supplier.bbbeeLevel} Recognition Verified</div>
-                    </div>
-                  </div>
-                  <span style={{ color: "#2E7D32", fontSize: "0.75rem", fontWeight: 600 }}>✓ Verified</span>
-                </div>
-
-                <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "8px", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                    <FileText size={18} color="#2E7D32" />
-                    <div>
-                      <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>Bank Account Confirmation Letter</div>
-                      <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>Bank stamped within 3 months</div>
-                    </div>
-                  </div>
-                  <span style={{ color: "#2E7D32", fontSize: "0.75rem", fontWeight: 600 }}>✓ Verified</span>
-                </div>
+                ))}
               </div>
 
               {/* Explicit Restricted Document Indicator (Brief Page 4) */}
@@ -559,10 +452,10 @@ export default function ProcurementSupplierModal({
                 <Lock size={20} color="#E65100" style={{ flexShrink: 0, marginTop: "2px" }} />
                 <div>
                   <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#BF360C" }}>
-                    Restricted Evidence: Confidential Financial & Medical Disclosures
+                    Not shown here
                   </div>
                   <p style={{ margin: "4px 0 0 0", fontSize: "0.775rem", color: "var(--wl-primary, #5D4037)", lineHeight: "1.45" }}>
-                    In accordance with the <strong>Data Minimisation Policy (Brief Page 4)</strong>, detailed financial statements, employee medical clearance files, and restricted proprietary source docs are restricted. Standard Procurement Managers see this explicit limitation rather than documents disappearing silently. Access requires delegated SHEQ or Executive Finance privilege.
+                    Financial statements and staff medical records are confidential. Ask the supplier for them directly if you need them.
                   </p>
                 </div>
               </div>

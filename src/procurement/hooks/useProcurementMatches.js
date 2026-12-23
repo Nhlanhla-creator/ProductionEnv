@@ -7,106 +7,24 @@ import {
   calculateEnhancedMatchScore,
   calculateCombinedMatchScore,
   calculateOwnershipPercentages,
-  getEffectiveMatchScore,
-  getFirstCategory,
-  countCategories,
 } from "../../smses/MySupplierMatches/supplierMatching"
 import { DEFAULT_PROCUREMENT_DEMAND } from "../data/defaultDemandContext"
 import { FALLBACK_MOCK_SUPPLIERS, SAMPLE_SUPPLIERS } from "../data/mockSuppliersFallback"
+import { annualRevenueRand } from "../../utils/revenueFigures"
+import { NOT_PROVIDED, bbbeeLabel, categoriesOf, documentsOnRecord, given, isNgoSupplier, isSupplier, leadTimeOf, passportFor } from "../data/supplierFacts"
 import { samplesAllowed } from "../../utils/siteMode"
 import { accountKey } from "./prismRecords"
 import { useTenantScope } from "../../context/TenantScopeContext"
 
 /**
- * Normalizes text for clean display and filtering
+ * Map a saved profile into a supplier row. Only what is on record: see ../data/supplierFacts.
+ * tenant: a white-label site's own supplier list, whose flat fields are kept by that corporate.
  */
-const formatLabel = (value) => {
-  if (!value) return ""
-  if (Array.isArray(value)) return value.filter(Boolean).join(", ")
-  return String(value).trim()
-}
-
-/**
- * Detect critical readiness gaps based on canonical supplier data
- */
-export const extractCriticalGaps = (supplier) => {
-  const gaps = []
-  const legal = supplier?.legalCompliance || {}
-  const entity = supplier?.entityOverview || {}
-  const finance = supplier?.financialOverview || {}
-  const docs = supplier?.documents || {}
-
-  if (!legal.taxNumber && !legal.taxClearance && !docs.taxClearance) {
-    gaps.push("Tax Clearance missing")
-  }
-  if (!legal.registrationNumber && !entity.registrationNumber && !docs.cipcCertificate) {
-    gaps.push("CIPC Registration missing")
-  }
-  if (!legal.bbbeeLevel && !docs.bbbeeCertificate) {
-    gaps.push("B-BBEE Affidavit missing")
-  }
-  if (!finance.annualRevenue && !finance.bankName) {
-    gaps.push("Financial validation required")
-  }
-  if (!legal.coidaLetter && !docs.coidaCertificate) {
-    gaps.push("COIDA Letter missing")
-  }
-
-  return gaps
-}
-
-/**
- * Determine Passport status from verification records according to Developer Brief v2
- */
-export const derivePassportStatus = (supplier, criticalGaps = [], effectiveScore = 0) => {
-  const isExplicitlyVerified = supplier?.legalCompliance?.verified === true || supplier?.verified === true || supplier?.passportStatus === "Active"
-  const score = supplier?.bigScore ?? supplier?.scores?.bigScore ?? effectiveScore ?? 0
-
-  // Under Developer Brief v2 Section 7:
-  // If supplier has zero critical statutory gaps and reasonable score, or is verified
-  const passesStatutoryGates = criticalGaps.length === 0
-
-  if ((isExplicitlyVerified || passesStatutoryGates) && (score >= 50 || effectiveScore >= 60)) {
-    return {
-      status: "Active",
-      label: "Passport Active",
-      variant: "success",
-      colour: "green",
-      stage: score >= 85 ? "Tender-ready" : "Pre-qualified",
-      route: "Preferred Supplier List",
-    }
-  }
-
-  if (criticalGaps.length > 2 || (score > 0 && score < 35)) {
-    return {
-      status: "Gap Identified",
-      label: "Gaps Identified",
-      variant: "danger",
-      colour: "red",
-      stage: "Registered",
-      route: "Hold / Review",
-    }
-  }
-
-  return {
-    status: "In Review",
-    label: "In Review",
-    variant: "warning",
-    colour: "orange",
-    stage: "Registered",
-    route: "Enterprise Development",
-  }
-}
-
-/**
- * Map raw Firestore supplier profile into procurement table row
- */
-export const mapProcurementSupplier = (data, id, demandContext, ratingsData = {}, cachedAi = {}) => {
+export const mapProcurementSupplier = (data, id, demandContext, ratingsData = {}, cachedAi = {}, { tenant = false } = {}) => {
   const entity = data.entityOverview || {}
   const ps = data.productsServices || {}
   const legal = data.legalCompliance || {}
-  const finance = data.financialOverview || {}
-  const documents = data.documents || {}
+  const flat = tenant ? data : {}
 
   const own = calculateOwnershipPercentages(data.ownershipManagement || {})
   const ownershipTags = []
@@ -115,85 +33,66 @@ export const mapProcurementSupplier = (data, id, demandContext, ratingsData = {}
   if (own.youthOwnership >= 25) ownershipTags.push(`${Math.round(own.youthOwnership)}% Youth-owned`)
   if (own.disabilityOwnership >= 5) ownershipTags.push(`${Math.round(own.disabilityOwnership)}% Disability-owned`)
 
-  const documentCount = Object.values(documents).reduce(
-    (sum, val) => sum + (Array.isArray(val) ? val.length : val ? 1 : 0),
-    0
-  )
-
-  const ratingInfo = ratingsData[id] || { average: 0, count: 0 }
   const matchResult = calculateEnhancedMatchScore(demandContext, data, ratingsData)
   const aiData = cachedAi[id] || null
-
   const primaryScore = matchResult.totalScore || 0
   const aiScore = aiData?.score ?? null
-  const combinedScore = calculateCombinedMatchScore(primaryScore, aiScore)
-  const effectiveScore = combinedScore !== null ? combinedScore : primaryScore
+  const effectiveScore = calculateCombinedMatchScore(primaryScore, aiScore) ?? primaryScore
 
-  const bigScore = data.bigScore ?? data.scores?.bigScore ?? null
-  const criticalGaps = extractCriticalGaps(data)
-  const passport = derivePassportStatus(data, criticalGaps, effectiveScore)
+  const savedScore = data.bigScore ?? data.scores?.bigScore
+  const bigScore = savedScore === undefined || savedScore === null || Number.isNaN(Number(savedScore)) ? null : Number(savedScore)
 
-  // Verification coverage % based on mandatory items (CIPC, Tax, BBBEE, Bank, Proof of Address)
-  const totalMandatoryDocs = 5
-  const verifiedDocsCount = [
-    docsPresent(legal.taxClearance || documents.taxClearance),
-    docsPresent(legal.registrationNumber || documents.cipcCertificate),
-    docsPresent(legal.bbbeeLevel || documents.bbbeeCertificate),
-    docsPresent(finance.bankName || documents.bankConfirmation),
-    docsPresent(entity.location || documents.proofOfAddress),
-  ].filter(Boolean).length
-  const verifiedCoverage = Math.round((verifiedDocsCount / totalMandatoryDocs) * 100)
+  const documents = documentsOnRecord(data)
+  const uploaded = documents.filter((d) => d.uploaded).length
+  const passport = passportFor(documents.length - uploaded, bigScore)
+  const categories = categoriesOf(ps)
+  const allCategories = categories.length ? categories : Array.isArray(flat.allCategories) ? flat.allCategories : []
+  const rating = ratingsData[id]?.count > 0 ? ratingsData[id] : null
+  const name = given(entity.tradingName, entity.registeredName, flat.name)
 
   return {
     id,
     supplierId: id,
-    name: entity.tradingName || entity.registeredName || data.name || "Unnamed Supplier",
-    tradingName: entity.tradingName || entity.registeredName || data.tradingName || "Unnamed Supplier",
-    registeredName: entity.registeredName || entity.tradingName || data.registeredName || "Unnamed Supplier",
-    verified: legal.verified === true || data.verified === true,
-    offeringCategory: formatLabel(getFirstCategory(ps)) || data.offeringCategory || "Industrial Services",
-    categoryCount: countCategories(ps) || data.categoryCount || 1,
-    allCategories: [
-      ...(Array.isArray(ps.productCategories) ? ps.productCategories : []),
-      ...(Array.isArray(ps.serviceCategories) ? ps.serviceCategories : []),
-      ...(Array.isArray(ps.categories) ? ps.categories : []),
-      ...(Array.isArray(data.allCategories) ? data.allCategories : []),
-    ],
-    location: entity.location || data.location || "Not specified",
-    serviceAreas: ps.serviceAreas || ps.deliveryAreas || entity.serviceArea || data.serviceAreas || "National",
-    bbbeeLevel: legal.bbbeeLevel || data.bbbeeLevel || "Level 1",
-    bigScore: bigScore !== null ? Number(bigScore) : (data.bigScore ? Number(data.bigScore) : null),
-    verifiedCoverage: verifiedCoverage > 0 ? verifiedCoverage : (data.verifiedCoverage || 80),
-    documentCount: documentCount > 0 ? documentCount : (data.documentCount || 5),
+    name,
+    tradingName: name,
+    registeredName: given(entity.registeredName, entity.tradingName, flat.registeredName, flat.name),
+    isNgo: isNgoSupplier(data),
+    offeringCategory: given(allCategories[0], flat.offeringCategory),
+    categoryCount: allCategories.length,
+    allCategories,
+    location: given(entity.location, entity.operatingProvinces, flat.location),
+    serviceAreas: given(ps.serviceAreas, ps.deliveryAreas, entity.serviceArea, entity.operatingProvinces, flat.serviceAreas),
+    bbbeeLevel: bbbeeLabel(legal.bbbeeLevel || flat.bbbeeLevel),
+    bigScore,
+    documents,
+    documentCount: uploaded,
+    documentCoverage: Math.round((uploaded / documents.length) * 100),
     passportStatus: passport.status,
     passportLabel: passport.label,
     passportVariant: passport.variant,
     passportColour: passport.colour,
     readinessStage: passport.stage,
     recommendedRoute: passport.route,
-    requirementFit: effectiveScore > 0 ? effectiveScore : (data.requirementFit || 75),
-    matchPercentage: effectiveScore > 0 ? effectiveScore : (data.matchPercentage || 75),
-    primaryMatchPercentage: primaryScore > 0 ? primaryScore : (data.primaryMatchPercentage || 70),
+    requirementFit: effectiveScore,
+    matchPercentage: effectiveScore,
+    primaryMatchPercentage: primaryScore,
     aiMatchPercentage: aiScore,
-    aiReasoning: aiData?.reasoning || data.aiReasoning || null,
-    aiCapabilities: aiData?.capabilities || data.aiCapabilities || [],
-    matchBreakdown: Object.keys(matchResult.breakdown || {}).length > 0 ? matchResult.breakdown : (data.matchBreakdown || {}),
-    criticalGaps: criticalGaps.length > 0 ? criticalGaps : (data.criticalGaps || []),
-    ownershipTags: ownershipTags.length > 0 ? ownershipTags : (data.ownershipTags || []),
-    ownershipProfile: ownershipTags.join(", ") || data.ownershipProfile || "Verified Shareholding",
-    capacity: ps.capacity || ps.productionCapacity || data.capacity || "Standard Capacity",
-    leadTime: ps.leadTime || ps.deliveryLeadTime || data.leadTime || "Standard Lead Time",
-    deliveryCapability: formatLabel(ps.deliveryModes) || data.deliveryCapability || "Standard Delivery",
-    annualRevenue: finance.annualRevenue || data.annualRevenue || "Not Disclosed",
-    rating: ratingInfo.average || data.rating || 4.5,
-    ratingCount: ratingInfo.count || data.ratingCount || 10,
-    lastUpdated: data.updatedAt?.toDate?.()?.toISOString?.() || data.lastUpdated || new Date().toISOString(),
+    aiReasoning: aiData?.reasoning || null,
+    aiCapabilities: aiData?.capabilities || [],
+    matchBreakdown: matchResult.breakdown || {},
+    criticalGaps: documents.filter((d) => !d.uploaded).map((d) => `${d.label} not uploaded`),
+    ownershipTags,
+    ownershipProfile: ownershipTags.join(", ") || (own.totalShares > 0 ? "Shareholders on record" : NOT_PROVIDED),
+    capacity: given(ps.capacity, ps.productionCapacity, flat.capacity),
+    leadTime: given(leadTimeOf(ps), flat.leadTime),
+    deliveryCapability: given(ps.deliveryModes, flat.deliveryCapability),
+    // Who may see another company's turnover isn't decided yet (QA SME-52), so say only whether it is on record
+    turnover: annualRevenueRand(data) > 0 ? "On record" : NOT_PROVIDED,
+    rating: rating ? rating.average : null,
+    ratingCount: rating ? rating.count : 0,
+    lastUpdated: data.updatedAt?.toDate?.()?.toISOString?.() || data.lastEditedAt || null,
     raw: data,
   }
-}
-
-function docsPresent(val) {
-  return !!val && val !== "-" && val !== "Not specified"
 }
 
 /**
@@ -237,6 +136,9 @@ export const getEffectiveDemand = (customDemand = null, profileStorageKey = "pro
   return DEFAULT_PROCUREMENT_DEMAND
 }
 
+// Investors, facilitators, catalysts and advisors: accounts that aren't suppliers
+const OTHER_ACCOUNTS = ["MyuniversalProfiles", "cmfProfiles", "catalystProfiles", "advisorProfiles"]
+
 /**
  * useProcurementMatches Hook
  * Loads eligible suppliers, merges directory candidates, computes multi-factor procurement scoring.
@@ -275,7 +177,7 @@ export function useProcurementMatches(customDemand = null) {
       if (isWL) {
         const privateRaw = await wl.storage.listDocuments("suppliers").catch(() => [])
         tenantSuppliers = privateRaw.map((s) => ({
-          ...mapProcurementSupplier(s, s.id, demandContext, {}, {}),
+          ...mapProcurementSupplier(s, s.id, demandContext, {}, {}, { tenant: true }),
           source: "private",
         }))
       }
@@ -293,7 +195,7 @@ export function useProcurementMatches(customDemand = null) {
       const currentUserId = auth.currentUser?.uid || null
 
       // Parallel fetch: Universal Profiles, Reviews, and AI Cache
-      const [profilesSnap, reviewsSnap, aiSnap] = await Promise.all([
+      const [profilesSnap, reviewsSnap, aiSnap, ...others] = await Promise.all([
         getDocs(collection(db, "universalProfiles")).catch((e) => {
           console.warn("[useProcurementMatches] Could not read suppliers:", e?.message || e)
           setError("We couldn't load BIG suppliers. Refresh to try again.")
@@ -303,11 +205,12 @@ export function useProcurementMatches(customDemand = null) {
         demandContext?.id
           ? getDoc(doc(db, "aiSecondaryMatches", demandContext.id)).catch(() => ({ exists: () => false }))
           : Promise.resolve({ exists: () => false }),
+        ...OTHER_ACCOUNTS.map((c) => getDocs(collection(db, c)).catch(() => ({ docs: [] }))),
       ])
 
       // 1. Process Reviews into aggregate ratings
       const buckets = {}
-      reviewsSnap.forEach((d) => {
+      reviewsSnap.docs.forEach((d) => {
         const review = d.data()
         const sid = review.supplierId
         if (!sid) return
@@ -326,9 +229,10 @@ export function useProcurementMatches(customDemand = null) {
       // 2. Process AI Cache
       const cachedAi = aiSnap?.exists() ? aiSnap.data().suppliers || {} : {}
 
-      // 3. Map & score live suppliers from Firestore
+      // 3. Map & score live suppliers: SMEs, and NGOs that earn income
+      const otherIds = new Set(others.flatMap((o) => (o?.docs || []).map((d) => d.id.replace(/_cmf$/, ""))))
       const liveSuppliers = (profilesSnap?.docs || [])
-        .filter((d) => d.id !== currentUserId)
+        .filter((d) => d.id !== currentUserId && isSupplier({ ...d.data(), id: d.id }, otherIds))
         .map((d) => {
           const rawData = { id: d.id, ...d.data() }
           return mapProcurementSupplier(rawData, d.id, demandContext, ratingsData, cachedAi)

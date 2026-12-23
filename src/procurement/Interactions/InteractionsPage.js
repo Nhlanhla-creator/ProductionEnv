@@ -22,6 +22,7 @@ import {
   Hash,
   XCircle,
 } from "lucide-react"
+import { given, scoreText } from "../data/supplierFacts"
 
 import { useProcurementInteractions } from "../hooks/useProcurementInteractions"
 import { useProcurementMatches } from "../hooks/useProcurementMatches"
@@ -559,19 +560,19 @@ export default function InteractionsPage() {
                     </td>
 
                     <td style={{ padding: "12px 16px", fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)" }}>
-                      {s.offeringCategory || "General Sourcing"}
+                      {given(s.offeringCategory)}
                     </td>
 
                     <td style={{ padding: "12px 16px", fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)" }}>
-                      {s.location || "Gauteng"}
+                      {given(s.location)}
                     </td>
 
                     <td style={{ padding: "12px 16px", textAlign: "center", fontWeight: 700 }}>
-                      {s.bigScore || "78"}/100
+                      {scoreText(s.bigScore)}
                     </td>
 
                     <td style={{ padding: "12px 16px", textAlign: "center", fontWeight: 700, color: "#2E7D32" }}>
-                      {s.requirementFit || "85"}%
+                      {Number.isFinite(s.requirementFit) ? `${s.requirementFit}%` : "Not scored"}
                     </td>
 
                     <td style={{ padding: "12px 16px", fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
