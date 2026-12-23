@@ -12,7 +12,7 @@ import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
 import { useSharedCalendar } from "../../calendar/calendarStore"
 import { ADVISOR_STAGES, advisorName, daysSince, documentAlerts, firstName, greeting, mergePrivate, profileStrength, requestSummary } from "../advisorModel"
-import { privateRef } from "../advisorPrivate"
+import { makePrivate, privateRef } from "../advisorPrivate"
 
 // The advisor's view of each match (same collection as My Requests and My Clients).
 const ADVISOR_SME_COLLECTION = "AdvisorApplications"
@@ -73,6 +73,7 @@ export default function AdvisorHome() {
     ]).then(([p, u, a, pv]) => {
       if (!live) return
       const base = p.status === "fulfilled" && p.value.exists() ? p.value.data() : {}
+      makePrivate(uid, base).catch(() => {})
       setProfile(mergePrivate(base, pv.status === "fulfilled" && pv.value.exists() ? pv.value.data() : {}))
       setUserDoc(u.status === "fulfilled" && u.value.exists() ? u.value.data() : {})
       if (a.status === "fulfilled") {

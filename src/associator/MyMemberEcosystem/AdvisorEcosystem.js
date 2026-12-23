@@ -204,8 +204,6 @@ const AdvisorDetailsModal = ({ advisor, isOpen, onClose }) => {
                   <h3 style={cardTitleStyle}><Globe size={18} />Location & Contact</h3>
                   <div style={infoGridStyle}>
                     <InfoItem label="Location" value={advisor.headOfficeLocation || advisor.location} />
-                    <InfoItem label="Phone" value={advisor.phone} />
-                    <InfoItem label="Email" value={advisor.email} />
                     {advisor.website && (
                       <div style={linkItemStyle}>
                         <strong>Website:</strong>
@@ -262,8 +260,7 @@ const AdvisorDetailsModal = ({ advisor, isOpen, onClose }) => {
                 <div style={infoCardStyle}>
                   <h3 style={cardTitleStyle}><Mail size={18} />Contact Details</h3>
                   <div style={infoGridStyle}>
-                    <InfoItem label="Email" value={advisor.email} />
-                    <InfoItem label="Phone" value={advisor.phone} />
+                    <p style={{ margin: 0 }}>Phone and email are private to the advisor.</p>
                     <InfoItem label="Location" value={advisor.headOfficeLocation || advisor.location} />
                   </div>
                 </div>
@@ -647,8 +644,6 @@ function AdvisorEcosystem() {
               location: contactDetails.country || "Not specified",
               headOfficeLocation: contactDetails.country || "Not specified",
               membershipStatus: "Active Partner",
-              phone: contactDetails.mobile || "",
-              email: contactDetails.email || "",
               website: contactDetails.website || "",
               linkedin: contactDetails.linkedin || "",
               bio: personalOverview.briefBio || "",
@@ -657,7 +652,7 @@ function AdvisorEcosystem() {
               reviews: 0,
               qualifications: professionalCredentials.qualifications || [],
               keyClients: [],
-              documents: formData.requiredDocuments || {},
+              documents: {}, // private to the advisor and BIG
             });
           }
         }
@@ -689,8 +684,7 @@ function AdvisorEcosystem() {
 
   const filteredAdvisors = advisorData.filter((advisor) => {
     const matchesSearch = 
-      advisor.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      advisor.email.toLowerCase().includes(searchTerm.toLowerCase());
+      advisor.fullName.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesExpertise = expertiseFilter === "all" || advisor.expertise.includes(expertiseFilter);
     return matchesSearch && matchesExpertise;
   });
@@ -707,7 +701,6 @@ function AdvisorEcosystem() {
       "Industries": advisor.industries.join(", "),
       "Location": advisor.headOfficeLocation,
       "Membership Status": advisor.membershipStatus,
-      "Email": advisor.email,
     }));
     const worksheet = XLSX.utils.json_to_sheet(dataToExport);
     const workbook = XLSX.utils.book_new();
@@ -869,7 +862,7 @@ function AdvisorEcosystem() {
               <Search size={20} style={styles.searchIcon} />
               <input
                 type="text"
-                placeholder="Search by name or email..."
+                placeholder="Search by name..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 style={styles.searchInput}
@@ -907,7 +900,6 @@ function AdvisorEcosystem() {
                         </div>
                         <div>
                           <div style={styles.companyName}>{advisor.fullName}</div>
-                          <div style={styles.companyEmail}>{advisor.email}</div>
                         </div>
                       </div>
                     </td>

@@ -420,10 +420,38 @@ export function documentAlerts(profile = {}, now = Date.now()) {
  * user, so these must not live there). Path: advisorProfiles/{uid}/private/verification.
  */
 export const PRIVATE_FIELDS = ["questionnaire", "references", "aiChecks", "documentMeta", "questionnaireUpdatedAt", "referencesUpdatedAt"]
-export function mergePrivate(profile = {}, priv = {}) {
+export function mergePrivate(profile = {}, priv = {}, contact = null) {
   const merged = { ...profile }
   PRIVATE_FIELDS.forEach((k) => { if (priv && priv[k] !== undefined) merged[k] = priv[k] })
+  const docs = priv && priv.documents
+  if (docs || contact) {
+    const f = profile.formData || {}
+    merged.formData = {
+      ...f,
+      ...(docs && { requiredDocuments: { ...(f.requiredDocuments || {}), ...docs } }),
+      ...(contact && { contactDetails: { ...(f.contactDetails || {}), ...pickContact(contact) } }),
+    }
+  }
   return merged
+}
+
+/**
+ * Contact details only the advisor and BIG admins may read (agreed 23 Dec 2026). An SME/NGO sees them once
+ * both sides confirm the work. Path: advisorProfiles/{uid}/private/contact. The name, title, position and
+ * place stay on the profile, because matching and the SME/NGO preview use them.
+ */
+export const CONTACT_FIELDS = ["email", "mobile", "phone", "linkedinProfile", "preferredContactMethod"]
+export function pickContact(details = {}) {
+  return Object.fromEntries(CONTACT_FIELDS.filter((k) => details && details[k] !== undefined).map((k) => [k, details[k]]))
+}
+
+/** Splits the profile form into what any member may read and what stays private. */
+export function splitPrivate(formData = {}) {
+  const { requiredDocuments, ...open } = formData
+  if (open.contactDetails) {
+    open.contactDetails = Object.fromEntries(Object.entries(open.contactDetails).filter(([k]) => !CONTACT_FIELDS.includes(k)))
+  }
+  return { open, contact: pickContact(formData.contactDetails), documents: requiredDocuments || {} }
 }
 
 /**
