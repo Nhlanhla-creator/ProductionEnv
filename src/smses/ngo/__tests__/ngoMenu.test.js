@@ -62,3 +62,16 @@ test("who counts as an NGO, and their goals", () => {
   expect(isNgoAccount({ roleArray: ["Business"] }, true)).toBe(true)
   expect([...ngoGoals({ roleObjectives: ["funding"], primaryObjective: "readiness" })].sort()).toEqual(["funding", "readiness"])
 })
+
+test("Growth Suite items show only on the NGO premium plan, even with Show everything", () => {
+  const menu = [{ id: "growth-tools", label: "Growth tools", subItems: [
+    { id: "improve-big-score", label: "Improve Your BIG Score", path: "/growth/improve-big-score" },
+    { id: "market-pulse", label: "My Market Pulse", path: "/growth/market-pulse" },
+    { id: "overall-health", label: "Overall Company Health", path: "/overall-company-health" },
+    { id: "commercial-performance", label: "Commercial Performance", subItems: [{ id: "commercial-performance-overview", label: "Overview", path: "/MarketingSales" }] },
+  ] }]
+  const start = ids(ngoMenu(menu, new Set(), { showEverything: true }))
+  expect(start).toEqual(["growth-tools", "improve-big-score", "market-pulse"])
+  const premium = ids(ngoMenu(menu, new Set(), { growthSuite: true }))
+  expect(premium).toEqual(expect.arrayContaining(["overall-health", "commercial-performance", "commercial-performance-overview"]))
+})

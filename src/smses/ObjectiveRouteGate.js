@@ -1,6 +1,7 @@
 import { useLocation } from "react-router-dom"
 import { useSmeObjectiveView } from "../hooks/useSmeObjectiveView"
 import { useSmeAccess } from "./SMEAccess"
+import { useNgoAccount } from "./ngo/useNgoAccount"
 import {
   getObjectiveViewConfig,
   isApplicationAllowedForObjective,
@@ -15,6 +16,9 @@ export default function ObjectiveRouteGate({ children }) {
     loading: accessLoading,
     error: accessError,
   } = useSmeAccess()
+  // NGOs skip the SME objective rules: the NGO menu already picks pages by NGO goal and plan,
+  // and the SME rules blocked Grants and donors, Funding calls and more (QA NGO-01, 23 Dec 2026).
+  const ngo = useNgoAccount()
   const isExternalView =
     sessionStorage.getItem("investorViewMode") === "true" ||
     (sessionStorage.getItem("viewOrigin") === "cmf" &&
@@ -26,11 +30,12 @@ export default function ObjectiveRouteGate({ children }) {
     !accessError &&
     !isCompanyMember &&
     !isExternalView &&
+    !ngo.isNgo &&
     !showEverything &&
     objectiveConfig &&
     !isApplicationAllowedForObjective(primaryObjective, pathname)
 
-  if (loading || accessLoading) {
+  if (loading || accessLoading || ngo.loading) {
     return <div role="status">Loading your objective view…</div>
   }
 

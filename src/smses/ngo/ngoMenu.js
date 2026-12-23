@@ -23,6 +23,10 @@ const BY_GOAL = {
 const HIDDEN = new Set(["venture-matches", "big-academy"])
 
 // NGO words for items whose SME label doesn't fit.
+// Growth tools that every NGO sees. The rest of Growth tools is the Growth Suite, shown only on the
+// NGO premium plan, Growth Suite (NGO), including its trial (decided 23 Dec 2026). "Show everything" doesn't lift it.
+const NOT_GROWTH_SUITE = new Set(["improve-big-score", "market-pulse", "marketing-studio", "big-academy"])
+
 // NGO pages that replace the SME page behind the same menu item (23 Dec 2026).
 const ROUTES = {
   dashboard: "/donor-readiness", // My BIG Score: donor readiness
@@ -62,20 +66,21 @@ export function ngoGoals(userDoc = {}) {
  * - showEverything: the NGO pressed "Show everything", so goal items show too (hidden items stay hidden).
  * Returns new objects; the shared menu is never changed.
  */
-export function ngoMenu(items = [], goals = new Set(), { showEverything = false } = {}) {
-  const keep = (item) => {
+export function ngoMenu(items = [], goals = new Set(), { showEverything = false, growthSuite = false } = {}) {
+  const keep = (item, parent) => {
     if (HIDDEN.has(item.id)) return false
+    if (parent === "growth-tools" && !NOT_GROWTH_SUITE.has(item.id) && !growthSuite) return false
     const goal = BY_GOAL[item.id]
     return !goal || showEverything || goals.has(goal)
   }
-  const walk = (list) =>
+  const walk = (list, parent = null) =>
     list.reduce((out, item) => {
-      if (!keep(item)) return out
+      if (!keep(item, parent)) return out
       const next = { ...item }
       if (LABELS[item.id]) next.label = LABELS[item.id]
       if (ROUTES[item.id]) next.route = ROUTES[item.id]
       if (Array.isArray(item.subItems)) {
-        next.subItems = walk(item.subItems)
+        next.subItems = walk(item.subItems, item.id)
         // A group whose items were all taken away goes too, unless it is a page itself.
         if (!next.subItems.length && !item.path) return out
       }

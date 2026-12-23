@@ -4,7 +4,7 @@ import { doc, getDoc } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
 import { isNgoProfileData } from "../UniversalProfile/ngoTaxonomy"
 import { isNgoAccount, ngoGoals } from "./ngoMenu"
-import { rememberNgo } from "../../billing/billingLogic"
+import { rememberNgo, readAccount } from "../../billing/billingLogic"
 
 /** Whether the signed-in account is an NGO, and the goals it chose (NGO mode, 22 Dec 2026). */
 export function useNgoAccount() {
@@ -13,7 +13,7 @@ export function useNgoAccount() {
   useEffect(() => {
     let alive = true
     const unsub = onAuthStateChanged(auth, async (user) => {
-      if (!user) { if (alive) setState({ loading: false, isNgo: false, goals: new Set() }); return }
+      if (!user) { if (alive) setState({ loading: false, isNgo: false, goals: new Set(), growthSuite: false }); return }
       try {
         const [userSnap, profileSnap] = await Promise.all([
           getDoc(doc(db, "users", user.uid)),
@@ -24,10 +24,12 @@ export function useNgoAccount() {
         const profileNgo = isNgoProfileData(profile)
         // Billing reads the same answer, so an NGO that signed up as SME sees NGO prices too.
         if (profileNgo) rememberNgo(user.uid, true)
-        if (alive) setState({ loading: false, isNgo: isNgoAccount(userDoc, profileNgo), goals: ngoGoals(userDoc) })
+        // Growth Suite (NGO) is the premium plan; a live trial or sponsor voucher counts (23 Dec 2026).
+        const growthSuite = readAccount(userDoc).plan?.key === "premium"
+        if (alive) setState({ loading: false, isNgo: isNgoAccount(userDoc, profileNgo), goals: ngoGoals(userDoc), growthSuite })
       } catch (error) {
         console.error("Could not check the organisation type:", error)
-        if (alive) setState({ loading: false, isNgo: false, goals: new Set() })
+        if (alive) setState({ loading: false, isNgo: false, goals: new Set(), growthSuite: false })
       }
     })
     return () => { alive = false; unsub() }
