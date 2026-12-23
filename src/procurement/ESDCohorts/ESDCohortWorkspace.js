@@ -993,9 +993,6 @@ export default function ESDCohortWorkspace() {
           supplier={selectedSupplierFor360}
           isOpen={!!selectedSupplierFor360}
           onClose={() => setSelectedSupplierFor360(null)}
-          onOpenRFI={(s) => {
-            setSelectedSupplierFor360(null)
-          }}
         />
       )}
     </div>
