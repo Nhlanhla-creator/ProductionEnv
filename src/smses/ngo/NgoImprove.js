@@ -187,7 +187,7 @@ export default function NgoImprove() {
             <span>Prefer to do it yourself? NPO registration, PBO and 18A approval and tax clearance are free through DSD and SARS. For help, <a href="/requests/advisors" style={{ color: C.brown, fontWeight: 600 }}>find an advisor</a>.</span>
           </section>
         </div>
-        <Summary cart={cart} picks={picks} cards={null} clear={() => setPicks({})} onRequest={() => setDialog(true)} removePick={removePick} setCards={() => {}} />
+        <Summary ngo cart={cart} picks={picks} cards={null} clear={() => setPicks({})} onRequest={() => setDialog(true)} removePick={removePick} setCards={() => {}} />
       </div>
 
       {dialog && <RequestDialog cart={cart} disclaimers={NGO_DISCLAIMERS} licenceLine={LICENCE} catalogueVersion="v1.1-ngo" onClose={() => setDialog(false)} onSent={() => { setDialog(false); setPicks({}); setSent((n) => n + 1); setToast(true) }} />}
