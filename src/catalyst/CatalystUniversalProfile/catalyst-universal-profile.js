@@ -15,7 +15,7 @@ import { auth, db, storage } from "../../firebaseConfig"
 import { doc, setDoc, getDoc } from "firebase/firestore"
 import { onAuthStateChanged } from "firebase/auth"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
-import { DEFAULT_STAGE_WEIGHTS_CATALYST } from "./catalystTaxonomy"
+import { programmesFromFormData, hasSavedProgrammeSetup } from "./legacyProgramme"
 import styles from "./catalyst-universal-profile.module.css"
 
 const sections = [
@@ -33,6 +33,7 @@ export default function CatalystUniversalProfile() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [showSummary, setShowSummary] = useState(false)
+  const [setupSaved, setSetupSaved] = useState(false)
 
   const [completedSections, setCompletedSections] = useState({
     objectives: false,
@@ -155,96 +156,9 @@ export default function CatalystUniversalProfile() {
     },
   })
 
-  // Migration helper for legacy profiles
-  const buildProgrammesData = (existingFormData) => {
-    if (existingFormData?.programmeSetup?.programmes?.length > 0) {
-      return existingFormData.programmeSetup.programmes
-    }
-
-    const legacyPB = existingFormData?.programBriefMatchingPreference || {}
-    const legacyAB = existingFormData?.applicationBrief || {}
-
-    return [
-      {
-        id: "prog_primary_1",
-        programmeName: legacyPB.programName || "Supplier Growth & ESD Pathway",
-        programmeType: "esd",
-        status: "draft",
-        intakeStatus: "open",
-        programmeBrief: {
-          programmeLead: "Nomsa Dlamini",
-          aboutProgramme: legacyPB.aboutProgram || "Comprehensive incubation and supplier-readiness pathway connecting emerging enterprises to industrial supply chains.",
-          primaryMandate: "combined_esd_readiness",
-          fundingSources: ["corporate"],
-          sponsorOrganisation: "Corporate Partner Consortium",
-          isSponsorConfidential: false,
-          durationModel: "fixed",
-          durationNumber: "6",
-          durationUnit: "Months",
-          programmeFormat: "fixed_cohort",
-          deliveryMode: "hybrid",
-          intakeMethod: "open_applications",
-          cohortStartTiming: "1 March 2027",
-          participantCapacity: "25",
-          participationCost: "free_sponsored",
-          founderTimeCommitment: "4 hours / week",
-          diagnosticApproach: "combined",
-          reviewFrequency: "monthly",
-          graduationCriteria: "Baseline 5Cs audit passed + Supplier qualification review",
-          intendedOutcomes: ["first_sales", "revenue_growth", "quality_systems", "contract_delivery"],
-          nextDestinations: ["sd_procurement"],
-        },
-        matchingPreferences: {
-          acceptedLifecycleStages: ["early_trading", "established"],
-          lifecycleStageRule: "must_meet",
-          legalStructureRule: "any",
-          registrationStatusRule: "we_help_achieve",
-          geographicScope: "national",
-          sectorFocus: ["enterprise_support", "manufacturing", "logistics_supply_chain"],
-          supportOfferings: [
-            {
-              id: "serv_1",
-              cArea: "credibility",
-              cLabel: "Credibility",
-              subtypeId: "tax_compliance",
-              subtypeLabel: "Tax Compliance & PIN PIN Readiness",
-              provider: "internal",
-              availability: "all",
-              cost: "included",
-            },
-            {
-              id: "serv_2",
-              cArea: "customers",
-              cLabel: "Customers",
-              subtypeId: "buyer_introductions",
-              subtypeLabel: "Direct Corporate Buyer Introductions",
-              provider: "partner",
-              availability: "after_diagnosis",
-              cost: "included",
-            },
-          ],
-        },
-        scoringConfiguration: {
-          mode: "default",
-          stageWeights: { ...DEFAULT_STAGE_WEIGHTS_CATALYST },
-          configurationNote: "Standard BIG stage baseline weighting",
-        },
-        applicationBrief: {
-          applicationChannel: "big_application",
-          applicationWindow: "rolling",
-          estimatedReviewTime: "10 working days",
-          onboardingTime: "1 week",
-          instructionsForApplicants: "Ensure your profile and Data Vault documents are up to date.",
-          selectionStages: ["screening", "profile_review", "diagnostic", "interview", "panel"],
-          requiredDocuments: [
-            { docId: "profile_summary", label: "Verified Universal Profile Snapshot", timing: "application", rule: "required" },
-            { docId: "registration_cipc", label: "CIPC Company Registration", timing: "shortlisting", rule: "required" },
-            { docId: "tax_clearance", label: "SARS Tax Compliance Status PIN", timing: "admission", rule: "required" },
-          ],
-        },
-      },
-    ]
-  }
+  // Profiles with nothing saved in Programme Setup start from the older brief only, with no invented
+  // settings (legacyProgramme.js, 23 Dec 2026).
+  const buildProgrammesData = (existingFormData) => programmesFromFormData(existingFormData)
 
   const uploadFilesAndReplaceWithURLs = async (data, sectionPath = "") => {
     const uploadRecursive = async (item, pathPrefix) => {
@@ -315,6 +229,7 @@ export default function CatalystUniversalProfile() {
           const docSnap = await getDoc(userRef)
           if (docSnap.exists()) {
             const data = docSnap.data()
+            setSetupSaved(hasSavedProgrammeSetup(data.formData || {}))
             if (data?.formData) {
               setFormData((prev) => ({
                 ...prev,
@@ -368,6 +283,7 @@ export default function CatalystUniversalProfile() {
 
             if (docSnap.exists()) {
               const data = docSnap.data()
+              setSetupSaved(hasSavedProgrammeSetup(data.formData || {}))
               if (data?.formData) {
                 setFormData((prev) => ({
                   ...prev,
@@ -547,6 +463,7 @@ export default function CatalystUniversalProfile() {
         },
         { merge: true }
       )
+      if (activeSection === "programmeSetup") setSetupSaved(true)
       console.log(`Section ${activeSection} saved successfully`)
     } catch (error) {
       console.error("Error saving section:", error)
@@ -578,6 +495,7 @@ export default function CatalystUniversalProfile() {
         },
         { merge: true }
       )
+      setSetupSaved(true)
       alert("Profile submitted successfully!")
       setShowSummary(true)
     } catch (error) {
@@ -622,6 +540,7 @@ export default function CatalystUniversalProfile() {
           <CatalystProgrammeSetup
             data={formData.programmeSetup || {}}
             updateData={(data) => updateFormData("programmeSetup", data)}
+            notSavedYet={!setupSaved}
           />
         )
       case "documentUpload":
