@@ -4,7 +4,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { getDoc } from "firebase/firestore";
 import { mapProcurementSupplier } from "../hooks/useProcurementMatches";
 import { DEFAULT_PROCUREMENT_DEMAND } from "../data/defaultDemandContext";
-import { NOT_PROVIDED, bbbeeNumber, hasFile, isSupplier, programmeScores } from "../data/supplierFacts";
+import { NOT_PROVIDED, bbbeeNumber, hasFile, isPreferred, isSupplier, programmeScores } from "../data/supplierFacts";
 import ProcurementSupplierModal from "../SupplierDetail/ProcurementSupplierModal";
 import PassportBreakdownModal from "../MatchedSuppliers/PassportBreakdownModal";
 import BigScoreBreakdownModal from "../MatchedSuppliers/BigScoreBreakdownModal";
@@ -95,4 +95,22 @@ test("B-BBEE filter reads levels only; averages skip members without scores", ()
 
 test("made-up applicants show on the test site only", () => {
   expect(fs.readFileSync(path.join(__dirname, "../ESDCohorts/ESDCohortWorkspace.js"), "utf8")).toContain("samplesAllowed() ? SAMPLE_APPLICATIONS : []");
+});
+
+test("preferred needs both an active passport and a match of 50% or more", () => {
+  expect(isPreferred({ passportStatus: "Active", requirementFit: 50 })).toBe(true);
+  expect(isPreferred({ passportStatus: "Active", requirementFit: 10 })).toBe(false);
+  expect(isPreferred({ passportStatus: "In Review", requirementFit: 94 })).toBe(false);
+  expect(isPreferred({ passportStatus: "Active", requirementFit: null })).toBe(false);
+});
+
+test("saved codes read as words", () => {
+  const s = map({ entityOverview: { tradingName: "One", location: "south_africa" }, legalCompliance: { bbbeeLevel: "exempt" } });
+  expect([s.location, s.bbbeeLevel]).toEqual(["South Africa", "Exempt"]);
+});
+
+test("an association isn't a supplier unless it lists products or services", () => {
+  const entityOverview = { tradingName: "One" };
+  expect(isSupplier({ id: "a", isAssociation: true, userType: "association", entityOverview })).toBe(false);
+  expect(isSupplier({ id: "b", entityOverview })).toBe(true);
 });

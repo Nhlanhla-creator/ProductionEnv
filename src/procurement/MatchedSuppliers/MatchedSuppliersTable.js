@@ -35,7 +35,7 @@ import {
   Award,
   X,
 } from "lucide-react"
-import { bbbeeNumber, documentsText } from "../data/supplierFacts"
+import { NOT_PROVIDED, bbbeeNumber, documentsText } from "../data/supplierFacts"
 
 import {
   PROCUREMENT_COLUMN_DEFS,
@@ -559,7 +559,7 @@ export default function MatchedSuppliersTable({
   const availableCategories = useMemo(() => {
     const set = new Set()
     suppliers.forEach((s) => {
-      if (s.offeringCategory && s.offeringCategory !== "Not specified") {
+      if (s.offeringCategory && s.offeringCategory !== NOT_PROVIDED) {
         set.add(s.offeringCategory)
       }
     })

@@ -13,6 +13,7 @@ import {
   FolderCheck,
   Building,
 } from "lucide-react"
+import { PREFERRED_MATCH, isPreferred } from "../data/supplierFacts"
 
 import { useProcurementMatches } from "../hooks/useProcurementMatches"
 import { useProcurementInteractions } from "../hooks/useProcurementInteractions"
@@ -61,14 +62,13 @@ export default function MatchedSuppliersPage() {
     setDetailInitialTab(initialTab)
   }
 
-  // Preferred suppliers filter (Green Passport active)
-  const preferredSuppliers = suppliers.filter((s) => s.passportStatus === "Active")
+  const preferredSuppliers = suppliers.filter(isPreferred)
   const displayedSuppliers = directoryTab === "preferred" ? preferredSuppliers : suppliers
 
   // Quick Metrics
   const totalMatches = suppliers.length
   const strongMatches = displayedSuppliers.filter((s) => s.requirementFit >= 75).length
-  const passportActive = preferredSuppliers.length
+  const passportActive = displayedSuppliers.filter((s) => s.passportStatus === "Active").length
   const criticalGapsCount = displayedSuppliers.filter((s) => s.criticalGaps && s.criticalGaps.length > 0).length
 
   const showNotification = (msg, type = "success") => {
@@ -132,7 +132,7 @@ export default function MatchedSuppliersPage() {
           </h1>
         </div>
         <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--wl-text-muted, #8D6E63)", maxWidth: "800px" }}>
-          Preferred suppliers have all their core documents uploaded and a BIG Score of 50 or more. The full directory lists every SME, and NGOs that sell services.
+          Preferred suppliers match what you need by {PREFERRED_MATCH}% or more and have an active passport: all core documents uploaded and a BIG Score of 50 or more. The full directory lists every SME, and NGOs that sell services.
         </p>
       </div>
 
@@ -219,7 +219,7 @@ export default function MatchedSuppliersPage() {
             {loading ? "..." : displayedSuppliers.length}
           </div>
           <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
-            {directoryTab === "preferred" ? "Passport active" : "SMEs, and NGOs that sell services"}
+            {directoryTab === "preferred" ? `Passport active, ${PREFERRED_MATCH}% match or more` : "SMEs, and NGOs that sell services"}
           </div>
         </div>
 
