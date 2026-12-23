@@ -61,7 +61,7 @@ export function StepDialog({ row, step, onClose, onDone }) {
           <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={5} maxLength={2000} placeholder={step.ask} style={{ ...ui.field, resize: "vertical" }} />
         </label>
         {step.id === "confirm" && (
-          <ul style={{ margin: 0, padding: "12px 12px 12px 30px", background: INK.warm, borderRadius: RADIUS.card, fontSize: 14, color: INK.body, display: "grid", gap: 6 }}>
+          <ul style={{ margin: 0, listStyle: "disc", padding: "12px 12px 12px 30px", background: INK.warm, borderRadius: RADIUS.card, fontSize: 14, color: INK.body, display: "grid", gap: 6 }}>
             <li>{row.smeConfirmedAt ? `${row.name} has already confirmed, so the work starts now.` : `The work starts once ${row.name} confirms too.`}</li>
             <li>Then they can see your phone and email, and it counts towards your track record.</li>
             <li>You pay nothing.</li>

@@ -13,7 +13,7 @@ import { collection, doc, getDocs, onSnapshot, query, where } from "firebase/fir
 import { AlertTriangle, BadgeCheck, CheckCircle2, Circle, Clock, ExternalLink, FileText, MapPin, Pencil, ShieldCheck, Sparkles, Upload, Users, X } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
-import { QUESTIONNAIRE, VERIFIED_AT, WARN_DAYS, advisorName, documentAlerts, documentState, expiryOf, expiryText, mergePrivate, questionnaireStatus, toDay, verificationScore } from "../advisorModel"
+import { QUESTIONNAIRE, VERIFIED_AT, WARN_DAYS, advisorName, documentAlerts, documentState, expiryOf, expiryText, mergePrivate, questionnaireStatus, readable, toDay, verificationScore } from "../advisorModel"
 import { makePrivate, privateRef, savePrivate } from "../advisorPrivate"
 import { aiCheckable, checkExisting, uploadDocument } from "./documentActions"
 import { documentsList } from "./documentsconfig"
@@ -25,20 +25,6 @@ const h2 = { ...TYPE.h3, margin: 0, color: INK.ink }
 const muted = { ...TYPE.small, color: INK.muted, margin: 0 }
 const chip = (bg = ROLE.tagBg, fg = INK.ink) => ({ display: "inline-flex", alignItems: "center", gap: 6, background: bg, color: fg, borderRadius: RADIUS.pill, padding: "3px 10px", fontSize: 12, fontWeight: 500, lineHeight: 1.4 })
 const initials = (name) => String(name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?"
-
-/** Turns stored values ("5_to_10", "governance-advisor", [{label}], ["a","b"]) into plain words. */
-export function readable(v) {
-  if (v === undefined || v === null || v === "") return ""
-  if (Array.isArray(v)) return v.map(readable).filter(Boolean).join(", ")
-  if (typeof v === "object") return readable(v.label || v.value || "")
-  const s = String(v).trim()
-  if (/^\d+_to_\d+$/.test(s)) return s.replace("_to_", " to ")
-  if (/^less_than_\d+$/.test(s)) return s.replace("less_than_", "under ")
-  if (/^\d+_plus$/.test(s)) return s.replace("_plus", "+")
-  if (/^[a-z0-9]+([-_][a-z0-9]+)+$/.test(s)) return s.replace(/[-_]/g, " ").replace(/^./, (c) => c.toUpperCase())
-  if (/^[a-z][a-z ]*$/.test(s)) return s.replace(/\b[a-z]/g, (c) => c.toUpperCase())
-  return s
-}
 
 // "ID or passport" keeps its capitals; other labels read in lower case mid-sentence.
 const docWord = (id, label) => (id === "cvResume" ? "CV" : id === "idPassport" ? "ID or passport" : label.toLowerCase())

@@ -397,8 +397,7 @@ const generateViewId = () => {
 }
 
 const STATUS_COLORS = {
-  Accepted: { color: "#E0F2F1", textColor: "#00695C" },
-  "Engaged/Placed": { color: "#E8F5E8", textColor: "#388E3C" },
+  Engaged: { color: "#E4F1EB", textColor: "#2E7D5B" },
 }
 const statusStyle = (s) => STATUS_COLORS[s] || { color: "#F5F5F5", textColor: "#616161" }
 
@@ -1022,7 +1021,7 @@ const SuccessfulAdvisorDealsTable = ({ deals = [], loading, onCountChange, onNot
       <div className="bg-[#F6F5F2] rounded-t-2xl p-4 border border-[#E4E4E4] border-b-0 shadow-sm">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg font-bold text-[#372C27] m-0">Successful Deals</h2>
+            <h2 className="text-lg font-bold text-[#372C27] m-0">Working together</h2>
             <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#372C27] border border-[#BCAE9C]">
               <LayoutGrid size={12} className="text-[#754A2D] flex-shrink-0" />
               Viewing: {activeView.name}
@@ -1804,7 +1803,7 @@ const SuccessfulAdvisorDealsTable = ({ deals = [], loading, onCountChange, onNot
                   <div className="min-w-0 flex items-center gap-2">
                     <Trophy size={20} className="text-[#F2F0E6] flex-shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#F2F0E6] uppercase tracking-wider">Successful deal</p>
+                      <p className="text-xs font-semibold text-[#F2F0E6] uppercase tracking-wider">Engagement</p>
                       <h3 className="text-sm font-bold mt-0.5 truncate">{selectedDeal.advisorName}</h3>
                     </div>
                   </div>
@@ -1906,7 +1905,7 @@ const AdvisorTabbedTables = ({ filters, stageFilter, onConnectionRequested }) =>
             startDate: r.engagementStartAt || r.acceptedAt || r.createdAt || null,
             contactedAt: r.smeActedAt || r.createdAt || null,
             dealAmount: r.dealAmount || r.contractValue || "-",
-            status: normalizeAdvisorStatus(r.status),
+            status: "Engaged",
             performanceRating: r.performanceRating ?? 0,
             matchPercentage: r.matchPercentage ?? 0,
             servicesDelivered: r.servicesDelivered || "Advisory services",
@@ -1924,8 +1923,8 @@ const AdvisorTabbedTables = ({ filters, stageFilter, onConnectionRequested }) =>
   }, [effectiveUserId, resolved])
 
   const TABS = [
-    { id: "my-matches", label: "Advisor Matches", icon: Users, count: matchesCount },
-    { id: "successful-deals", label: "Successful Deals", icon: Trophy, count: dealsCount },
+    { id: "my-matches", label: "Advisors", icon: Users, count: matchesCount },
+    { id: "successful-deals", label: "Working together", icon: Trophy, count: dealsCount },
   ]
 
   return (

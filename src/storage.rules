@@ -147,12 +147,17 @@ service firebase.storage {
     }
     match /privateDocuments/{userId}/{allPaths=**} {
       allow read, delete: if isOwner(userId) || isBigAdmin();
-      allow create: if isOwner(userId) && allPaths.matches('trusteeIds/[^/]+') && isUnder10MB()
+    }
+    // One block per folder. Don't test {allPaths=**} with .matches(): it is a path, not text, so the test fails
+    // and every upload is refused (found and fixed in the console 23 Dec 2026).
+    match /privateDocuments/{userId}/trusteeIds/{fileName} {
+      allow create: if isOwner(userId) && isUnder10MB()
         && request.resource.contentType.matches('application/pdf|image/jpeg|image/png');
-      // Advisor ID, CV, certificates and reference letters (advisor chat, 23 Dec 2026).
-      allow create: if isOwner(userId) && allPaths.matches('advisorDocs/[^/]+') && isUnder10MB()
+    }
+    // Advisor ID, CV, certificates and reference letters (advisor chat, 23 Dec 2026).
+    match /privateDocuments/{userId}/advisorDocs/{fileName} {
+      allow create: if isOwner(userId) && isUnder10MB()
         && request.resource.contentType.matches('application/pdf|image/jpeg|image/png|application/msword|application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-      allow update: if false;
     }
 
     match /{allPaths=**} {

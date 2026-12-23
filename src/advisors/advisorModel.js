@@ -34,6 +34,39 @@ export function stageOf(status) {
 
 export const stageLabel = (id) => (ADVISOR_STAGES.find((s) => s.id === id) || ADVISOR_STAGES[0]).label
 
+/**
+ * The SME/NGO sees its requests in the same five stages (agreed 23 Dec 2026), worded from its side. A match it
+ * hasn't asked yet isn't a request, so it sits outside them.
+ */
+export const NOT_ASKED = "not-asked"
+export const SME_STAGES = [
+  { id: "new", label: "New", hint: "Waiting for the advisor" },
+  { id: "intro", label: "Intro call", hint: "Getting to know each other" },
+  { id: "proposal", label: "Proposal", hint: "Agree the work, then confirm" },
+  { id: "engaged", label: "Engaged", hint: "Working together" },
+  { id: "closed", label: "Closed", hint: "Finished or declined" },
+]
+const NOT_ASKED_STATUS = ["", "new match", "new", "match", "matched", "viewed", "shortlisted"]
+export const smeStageOf = (status) => (NOT_ASKED_STATUS.includes(String(status || "").trim().toLowerCase()) ? NOT_ASKED : stageOf(status))
+export const smeStageLabel = (id) => (SME_STAGES.find((s) => s.id === id) || { label: "Not asked yet" }).label
+
+/** The badge an SME/NGO sees: only a BIG person's approval earns it (bigApproval, written by BIG only). */
+export const verifiedByBig = (profile = {}) => !!(profile && profile.bigApproval && profile.bigApproval.status === "approved")
+
+/** Turns stored values ("5_to_10", "governance-advisor", [{label}], ["a","b"]) into plain words. */
+export function readable(v) {
+  if (v === undefined || v === null || v === "") return ""
+  if (Array.isArray(v)) return v.map(readable).filter(Boolean).join(", ")
+  if (typeof v === "object") return readable(v.label || v.value || "")
+  const s = String(v).trim()
+  if (/^\d+_to_\d+$/.test(s)) return s.replace("_to_", " to ")
+  if (/^less_than_\d+$/.test(s)) return s.replace("less_than_", "under ")
+  if (/^\d+_plus$/.test(s)) return s.replace("_plus", "+")
+  if (/^[a-z0-9]+([-_][a-z0-9]+)+$/.test(s)) return s.replace(/[-_]/g, " ").replace(/^./, (c) => c.toUpperCase())
+  if (/^[a-z][a-z ]*$/.test(s)) return s.replace(/\b[a-z]/g, (c) => c.toUpperCase())
+  return s
+}
+
 /** Counts per stage, plus the new requests (oldest first, so the one about to expire comes first). */
 export function requestSummary(rows = []) {
   const counts = Object.fromEntries(ADVISOR_STAGES.map((s) => [s.id, 0]))
