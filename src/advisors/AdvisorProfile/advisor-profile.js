@@ -14,8 +14,9 @@ import ProfessionalCredentials from "./ProfessionalCredentialss"
 import RequiredDocuments from "./RequiredDocuments"
 import DeclarationConsent from "./Consent"
 import { doc, getDoc, setDoc } from "firebase/firestore"
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
-import { auth, db, storage } from "../../firebaseConfig"
+import { auth, db } from "../../firebaseConfig"
+import { mergePrivate, splitPrivate } from "../advisorModel"
+import { contactRef, privateRef, saveContact, savePrivate, uploadPrivateFile } from "../advisorPrivate"
 import { useNavigate } from "react-router-dom"
 
 import { documentsList } from "./documentsconfig"
@@ -199,12 +200,16 @@ export default function AdvisorProfile() {
       try {
         setLoading(true)
         const docRef = doc(db, "advisorProfiles", user.uid)
-        const docSnap = await getDoc(docRef)
+        const [docSnap, privSnap, contactSnap] = await Promise.all([
+          getDoc(docRef),
+          getDoc(privateRef(user.uid)),
+          getDoc(contactRef(user.uid)),
+        ])
         let firebaseData = null
         let firebaseCompletedSections = null
         let firebaseSubmissionStatus = false
         if (docSnap.exists()) {
-          const data = docSnap.data()
+          const data = mergePrivate(docSnap.data(), privSnap.exists() ? privSnap.data() : {}, contactSnap.exists() ? contactSnap.data() : null)
           firebaseData = data.formData
           firebaseCompletedSections = data.completedSections
           const declarationConsentComplete = checkDeclarationConsent(data)
@@ -230,7 +235,8 @@ export default function AdvisorProfile() {
     fetchData()
   }, [])
 
-  useEffect(() => { localStorage.setItem("advisorProfileData", JSON.stringify(formData)) }, [formData])
+  // Earlier versions kept a copy of the whole form, contact details and document links included, in the browser.
+  useEffect(() => { localStorage.removeItem("advisorProfileData") }, [])
   useEffect(() => { localStorage.setItem("advisorProfileCompletedSections", JSON.stringify(completedSections)) }, [completedSections])
   useEffect(() => { localStorage.setItem("advisorProfileSubmitted", profileSubmitted.toString()) }, [profileSubmitted])
 
@@ -299,12 +305,11 @@ export default function AdvisorProfile() {
     }
   }
 
+  // The only files in this form are the documents; each goes to the advisor's private folder.
   const uploadFilesAndReplaceWithURLs = async (data, section) => {
     const uploadRecursive = async (item, pathPrefix) => {
       if (item instanceof File) {
-        const fileRef = ref(storage, `advisorProfile/${auth.currentUser?.uid}/${pathPrefix}`)
-        await uploadBytes(fileRef, item)
-        return await getDownloadURL(fileRef)
+        return await uploadPrivateFile(auth.currentUser?.uid, pathPrefix.split("/").find((p) => documentsList.some((d) => d.id === p)) || "document", item)
       } else if (Array.isArray(item)) {
         return await Promise.all(item.map((entry, idx) => uploadRecursive(entry, `${pathPrefix}/${idx}`)))
       } else if (typeof item === "object" && item !== null) {
@@ -325,7 +330,13 @@ export default function AdvisorProfile() {
       const uploaded = section
         ? { ...(section !== "instructions" && { [section]: await uploadFilesAndReplaceWithURLs(sectionData, section) }) }
         : await uploadFilesAndReplaceWithURLs(sectionData, "full")
-      const dataToSave = { formData: section ? { ...uploaded } : uploaded, completedSections }
+      const { open, contact, documents } = splitPrivate(uploaded)
+      if (Object.keys(contact).length) await saveContact(userId, contact)
+      if (Object.keys(documents).length) {
+        await savePrivate(userId, { documents })
+        setFormData((prev) => ({ ...prev, requiredDocuments: { ...prev.requiredDocuments, ...documents } }))
+      }
+      const dataToSave = { formData: open, completedSections }
       if (includingSubmissionStatus) dataToSave.profileSubmitted = profileSubmitted
       await setDoc(docRef, dataToSave, { merge: true })
       return true

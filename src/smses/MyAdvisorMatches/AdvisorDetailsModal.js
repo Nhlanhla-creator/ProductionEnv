@@ -38,8 +38,6 @@ const AdvisorDetailsModal = ({ advisor, isOpen, onClose }) => {
                         headline: personal.professionalHeadline || "",
                         bio: personal.briefBio || "",
                         location: contact.province || contact.city || "Not specified",
-                        email: contact.email || "",
-                        phone: contact.phone || "",
                         yearsExperience: personal.yearsOfExperience || "",
                         functionalExpertise: personal.functionalExpertise || [],
                         industryExperience: personal.industryExperience || [],
@@ -57,8 +55,6 @@ const AdvisorDetailsModal = ({ advisor, isOpen, onClose }) => {
                         headline: "",
                         bio: "",
                         location: "Not specified",
-                        email: "",
-                        phone: "",
                         yearsExperience: "",
                         functionalExpertise: [],
                         industryExperience: [],
@@ -88,8 +84,6 @@ const AdvisorDetailsModal = ({ advisor, isOpen, onClose }) => {
         headline: "",
         bio: "",
         location: "Not specified",
-        email: "",
-        phone: "",
         yearsExperience: "",
         functionalExpertise: [],
         industryExperience: [],
@@ -331,16 +325,10 @@ const AdvisorDetailsModal = ({ advisor, isOpen, onClose }) => {
                               label="Location"
                               value={profile.location}
                             />
-                            {profile.email && (
-                              <InfoItem label="Email" value={profile.email} />
-                            )}
-                            {profile.phone && (
-                              <InfoItem label="Phone" value={profile.phone} />
-                            )}
                           </div>
                           <div style={noteStyle}>
-                            Contact details are shared after a connection is
-                            confirmed.
+                            Phone and email are shared once you both confirm the work.
+                            Until then, use Messages.
                           </div>
                         </div>
                       </div>
