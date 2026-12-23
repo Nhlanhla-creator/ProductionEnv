@@ -26,6 +26,7 @@ import { API_KEYS } from "../../API"
 import CatalystDetailsModal from "./accelatorDetailsModal"
 import SmartTable from "../../components/smartTable/SmartTable"
 import { listSupportRows, MIN_SUPPORT_MATCH, stageFit, programmeDeadline, programmeLabel, programmeFocus } from "./supportVisibility"
+import { scoreSetupProgramme, isLiveSetupProgramme, setupIntakeClosed, setupNotOpenYet, setupDeadline, setupTypeLabel } from "./programmeSetupMatch"
 import { ACCELERATOR_ROWS_EVENT, ACCELERATOR_ROWS_REQUEST_EVENT } from "./accelerator-flow-pipeline"
 import {
   DEFAULT_STAGES,
@@ -818,6 +819,57 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
           }
         }
 
+        // Programme Setup Workspace first (23 Dec 2026): it is where catalysts define programmes today.
+        // The older programmeDetails list is only used by catalysts who haven't set any up there.
+        const setupProgrammes = (formData.programmeSetup?.programmes || []).filter(isLiveSetupProgramme)
+        if (setupProgrammes.length) {
+          return setupProgrammes.map((p, index) => {
+            const result = scoreSetupProgramme(smeData, p)
+            const app = appsMap[rowKey(catalystId, index)] || null
+            const pb = p.programmeBrief || {}
+            const mp = p.matchingPreferences || {}
+            const offers = (mp.supportOfferings || []).map((o) => o.subtypeLabel || o.cLabel).filter(Boolean)
+            const programmeName = p.programmeName || null
+            return {
+              id: rowKey(catalystId, index),
+              originalCatalystId: catalystId,
+              programIndex: index,
+              setupProgrammeId: p.id || null,
+              name: overview.registeredName || "Unnamed",
+              programmeName,
+              displayName: programmeLabel(programmeName, overview.registeredName),
+              matchPercentage: result.score,
+              matchBreakdown: result.breakdown,
+              programmeType: setupTypeLabel(p),
+              supportTags: toSupportTags(offers, (mp.supportOfferings || []).map((o) => o.cLabel)),
+              supportOfferedRaw: offers.join(", ") || "-",
+              durationText: pb.durationNumber ? `${pb.durationNumber} ${pb.durationUnit || ""}`.trim() : "-",
+              startDate: null,
+              deadline: setupDeadline(p),
+              notOpenYet: setupNotOpenYet(p),
+              intakeClosed: setupIntakeClosed(p),
+              responsiveness,
+              programmeSponsor: overview.parentOrganisation || overview.registeredName || "-",
+              sectorFocus: mp.sectorFocus?.length ? mp.sectorFocus : "Any sector",
+              location: overview.province || "-",
+              geographicFocus: mp.geographicScope || "-",
+              deliveryFormat: pb.deliveryMode || "-",
+              cohortSize: pb.participantCapacity || "-",
+              programmeCost: pb.participationCost || "-",
+              eligibility: brief.eligibilityCriteria || "-",
+              fundingAvailable: "-",
+              fundingStage: (mp.acceptedLifecycleStages || []).join(", ") || "-",
+              fundingType: offers.join(", ") || "-",
+              servicesOffered: offers.join(", ") || "-",
+              reportingRequirements: "-",
+              dateMatched: app?.createdAt || app?.applicationDate || null,
+              applied: !!app,
+              status: app?.status || app?.pipelineStage || null,
+              rawFormData: formData,
+            }
+          })
+        }
+
         if (programs.length === 0) return [buildRow(null, 0)]
         return programs.map((program, index) => buildRow(program, index))
       })
@@ -1450,7 +1502,9 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
           rowActionsWidth={280}
           rowActions={(a) => {
             const meta = getStatusMeta(a.applied ? a.status : "Matched")
-            const actions = getRowActions(a.applied, meta.stage?.name)
+            const actions = !a.applied && a.notOpenYet
+              ? { primary: "Not open yet", kind: "view", terminal: true }
+              : getRowActions(a.applied, meta.stage?.name)
             const isSaved = !!savedMatches[a.id]
             const isApplying = applyingRow === a.id
             return (

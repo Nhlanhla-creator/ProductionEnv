@@ -28,7 +28,7 @@ export function listSupportRows(rows = [], { showAll = false, today = new Date()
   let hiddenClosed = 0
   rows.forEach((r) => {
     if (r.applied || showAll) { listed.push(r); return }
-    if (isClosed(r.deadline, today)) { hiddenClosed += 1; return }
+    if (r.intakeClosed || isClosed(r.deadline, today)) { hiddenClosed += 1; return }
     if ((r.matchPercentage || 0) < MIN_SUPPORT_MATCH) { hiddenWeak += 1; return }
     listed.push(r)
   })
