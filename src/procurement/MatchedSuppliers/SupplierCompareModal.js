@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react"
 import { X, CheckCircle2, AlertTriangle, ShieldCheck, Scale, ArrowRight } from "lucide-react"
+import { documentsText } from "../data/supplierFacts"
 
 export default function SupplierCompareModal({
   isOpen,
@@ -237,7 +238,7 @@ export default function SupplierCompareModal({
 
             {/* Verification Coverage Row */}
             <div style={{ padding: "14px 16px", background: "var(--wl-bg, #FEFCFA)", fontWeight: 600, color: "var(--wl-primary, #5D4037)", borderBottom: "1px solid var(--wl-border, #E8D5C4)", borderRight: "1px solid var(--wl-border, #E8D5C4)" }}>
-              Verification Coverage
+              Documents
             </div>
             {selectedSuppliers.map((s) => (
               <div
@@ -251,13 +252,13 @@ export default function SupplierCompareModal({
                   color: "var(--wl-primary, #4A352F)",
                 }}
               >
-                {s.verifiedCoverage}% ({s.documentCount} docs)
+                {documentsText(s.documentCount)}
               </div>
             ))}
 
             {/* Critical Gaps Row */}
             <div style={{ padding: "14px 16px", background: "var(--wl-bg, #FEFCFA)", fontWeight: 600, color: "var(--wl-primary, #5D4037)", borderBottom: "1px solid var(--wl-border, #E8D5C4)", borderRight: "1px solid var(--wl-border, #E8D5C4)" }}>
-              Critical Gaps
+              Missing documents
             </div>
             {selectedSuppliers.map((s) => (
               <div
@@ -271,7 +272,7 @@ export default function SupplierCompareModal({
                   textAlign: "center",
                 }}
               >
-                {s.criticalGaps?.length ? s.criticalGaps.join(" · ") : "None detected"}
+                {s.criticalGaps?.length ? s.criticalGaps.join(" · ") : "None"}
               </div>
             ))}
 

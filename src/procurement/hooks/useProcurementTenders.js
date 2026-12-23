@@ -72,8 +72,6 @@ export const computeBidScore = (supplier, tender) => {
   if (matchedTokens >= 2) tenderAlignment = 96
   else if (matchedTokens === 1) tenderAlignment = 82
 
-  const matchPct = Number(supplier.requirementFit ?? supplier.matchPercentage ?? 70)
-  const bigScore = Number(supplier.bigScore ?? 65)
   const passportScore =
     supplier.passportStatus === "Active"
       ? 100
@@ -81,11 +79,14 @@ export const computeBidScore = (supplier, tender) => {
       ? 60
       : 25
 
-  const weighted =
-    0.4 * tenderAlignment +
-    0.3 * matchPct +
-    0.2 * bigScore +
-    0.1 * passportScore
+  // A score that isn't on record is left out, and the others share its weight
+  const parts = [
+    [0.4, tenderAlignment],
+    [0.3, supplier.requirementFit ?? supplier.matchPercentage],
+    [0.2, supplier.bigScore],
+    [0.1, passportScore],
+  ].filter(([, v]) => v !== null && v !== undefined && Number.isFinite(Number(v)))
+  const weighted = parts.reduce((sum, [w, v]) => sum + w * Number(v), 0) / parts.reduce((sum, [w]) => sum + w, 0)
 
   return Math.max(0, Math.min(100, Math.round(weighted)))
 }
@@ -285,9 +286,9 @@ export function useProcurementTenders() {
           offeringCategory: tender.department || "Registered Bidder",
           location: "Registered Portal Applicant",
           bbbeeLevel: m.bbbeeLevel || "Pending Verification",
-          bigScore: m.bigScore ?? 72,
-          requirementFit: m.requirementFit ?? 78,
-          matchPercentage: m.requirementFit ?? 78,
+          bigScore: m.bigScore ?? null,
+          requirementFit: m.requirementFit ?? null,
+          matchPercentage: m.requirementFit ?? null,
           passportStatus: "In Review",
           passportLabel: "In Review",
           criticalGaps: [],

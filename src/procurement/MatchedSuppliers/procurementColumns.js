@@ -35,7 +35,7 @@ export const PROCUREMENT_COLUMN_DEFS = {
     visible: true,
     priority: 2,
     sortable: true,
-    tooltip: "Verified South African Broad-Based Black Economic Empowerment compliance level.",
+    tooltip: "The B-BBEE level the supplier states. Ask for the certificate.",
   },
   bigScore: {
     label: "BIG SCORE",
@@ -45,7 +45,7 @@ export const PROCUREMENT_COLUMN_DEFS = {
     visible: true,
     priority: 1,
     sortable: true,
-    tooltip: "Platform readiness BIG Score (0–100). Click gauge to view 5-pillar breakdown.",
+    tooltip: "Platform readiness BIG Score (0–100). Click to see what makes it up.",
   },
   requirementFit: {
     label: "MATCH %",
@@ -65,7 +65,7 @@ export const PROCUREMENT_COLUMN_DEFS = {
     visible: true,
     priority: 1,
     sortable: true,
-    tooltip: "Prism Universal Passport status & statutory clearance. Click to inspect pass/fail details.",
+    tooltip: "Active when all core documents are uploaded and the BIG Score is 50 or more. Click for the list.",
   },
   capacity: {
     label: "Capacity & Lead Time",
@@ -92,7 +92,7 @@ export const PROCUREMENT_COLUMN_DEFS = {
     visible: false,
     priority: 4,
     sortable: true,
-    tooltip: "Timestamp of last verified update to supplier profile.",
+    tooltip: "When the supplier last updated its profile.",
   },
 }
 

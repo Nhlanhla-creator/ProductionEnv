@@ -132,7 +132,7 @@ export default function MatchedSuppliersPage() {
           </h1>
         </div>
         <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--wl-text-muted, #8D6E63)", maxWidth: "800px" }}>
-          Identify pre-qualified suppliers meeting enterprise passport, statutory compliance, and BIG score standards. Search Preferred Suppliers first, or extend discovery to the full directory.
+          Preferred suppliers have all their core documents uploaded and a BIG Score of 50 or more. The full directory lists every SME, and NGOs that sell services.
         </p>
       </div>
 
@@ -219,7 +219,7 @@ export default function MatchedSuppliersPage() {
             {loading ? "..." : displayedSuppliers.length}
           </div>
           <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
-            {directoryTab === "preferred" ? "Active Green Passport verified" : "Canonical supplier database"}
+            {directoryTab === "preferred" ? "Passport active" : "SMEs, and NGOs that sell services"}
           </div>
         </div>
 
@@ -261,7 +261,7 @@ export default function MatchedSuppliersPage() {
             {loading ? "..." : passportActive}
           </div>
           <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
-            Verified statutory compliance
+            All core documents uploaded
           </div>
         </div>
 

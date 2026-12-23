@@ -13,12 +13,14 @@ import {
   Layers,
   ArrowRight,
 } from "lucide-react"
+import { NOT_PROVIDED, given, scoreText } from "../data/supplierFacts"
 
 /**
  * Score progress bar card for individual criteria
  */
 const CriterionCard = ({ label, weight, score, appValue, supplierValue }) => {
-  const numScore = Number(score) || 0
+  const known = Number.isFinite(score)
+  const numScore = known ? score : 0
   const color = numScore >= 75 ? "#2E7D32" : numScore >= 50 ? "#F57C00" : "#D32F2F"
 
   return (
@@ -34,9 +36,9 @@ const CriterionCard = ({ label, weight, score, appValue, supplierValue }) => {
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
         <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
-          {label} <span style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 400 }}>({weight}%)</span>
+          {label} <span style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 400 }}>{weight ? `(${Math.round(weight)}% of the match)` : ""}</span>
         </span>
-        <span style={{ fontSize: "0.95rem", fontWeight: 700, color }}>{Math.round(numScore)}%</span>
+        <span style={{ fontSize: "0.95rem", fontWeight: 700, color }}>{known ? `${Math.round(numScore)}%` : "Not scored"}</span>
       </div>
 
       <div
@@ -59,8 +61,8 @@ const CriterionCard = ({ label, weight, score, appValue, supplierValue }) => {
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
-        <span>Buyer Demand: <strong>{appValue || "Baseline"}</strong></span>
-        <span>Supplier: <strong>{supplierValue || "Verified"}</strong></span>
+        <span>Buyer Demand: <strong>{appValue || "Not set"}</strong></span>
+        <span>Supplier: <strong>{supplierValue || NOT_PROVIDED}</strong></span>
       </div>
     </div>
   )
@@ -92,7 +94,15 @@ export default function MatchReasonDrawer({
   const fitColor = fitScore >= 75 ? "#2E7D32" : fitScore >= 50 ? "#F57C00" : "#D32F2F"
   const fitLabel = fitScore >= 90 ? "Optimal Alignment" : fitScore >= 75 ? "Strong Fit" : fitScore >= 50 ? "Moderate Fit" : "Low Alignment"
 
+  // The scores the match was worked out from. Samples hold plain numbers; real matches hold a score and a weight.
   const breakdown = supplier.matchBreakdown || {}
+  const part = (key) => {
+    const b = breakdown[key]
+    return typeof b === "number" ? { score: b } : { score: b?.score, weight: b?.weight }
+  }
+  const asked = demandContext?.requestOverview || {}
+  const prefs = demandContext?.matchingPreferences || {}
+  const either = (...v) => { const t = given(...v); return t === NOT_PROVIDED ? "" : t }
 
   return (
     <div
@@ -212,8 +222,8 @@ export default function MatchReasonDrawer({
             </div>
           </div>
 
-          {/* AI Semantic Reasoning (if available) */}
-          <div
+          {/* AI reasoning, only when there is one */}
+          {supplier.aiReasoning && <div
             style={{
               background: "var(--wl-bg, #F5F0E1)",
               border: "1px solid var(--wl-border, #E0D0B8)",
@@ -229,8 +239,7 @@ export default function MatchReasonDrawer({
               </span>
             </div>
             <p style={{ fontSize: "0.825rem", color: "var(--wl-primary, #5D4037)", lineHeight: "1.45", margin: 0 }}>
-              {supplier.aiReasoning ||
-                `Supplier demonstrates verified domain alignment in ${supplier.offeringCategory} with operating capabilities in ${supplier.location}. Profile exhibits strong B-BBEE Level (${supplier.bbbeeLevel}) and verified statutory documentation coverage.`}
+              {supplier.aiReasoning}
             </p>
 
             {supplier.aiCapabilities && supplier.aiCapabilities.length > 0 && (
@@ -253,7 +262,7 @@ export default function MatchReasonDrawer({
                 ))}
               </div>
             )}
-          </div>
+          </div>}
 
           {/* Readiness & Verification Quick Diagnostic */}
           <div style={{ marginBottom: "20px" }}>
@@ -271,7 +280,7 @@ export default function MatchReasonDrawer({
               >
                 <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>BIG Score</div>
                 <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                  {supplier.bigScore !== null ? `${supplier.bigScore}/100` : "Under Review"}
+                  {scoreText(supplier.bigScore)}
                 </div>
               </div>
 
@@ -303,61 +312,17 @@ export default function MatchReasonDrawer({
               Structured Criteria Score Breakdown
             </h4>
 
-            <CriterionCard
-              label="Product & Service Category Alignment"
-              weight={40}
-              score={breakdown.categoryMatch?.score ?? (supplier.requirementFit > 50 ? 85 : 40)}
-              appValue={demandContext?.requestOverview?.categories?.[0] || "Target Category"}
-              supplierValue={supplier.offeringCategory}
-            />
-
-            <CriterionCard
-              label="B-BBEE Level Compliance"
-              weight={10}
-              score={breakdown.bbbeeMatch?.score ?? (supplier.bbbeeLevel?.includes("1") ? 100 : 75)}
-              appValue={demandContext?.matchingPreferences?.bbeeLevel || "Level 4 or better"}
-              supplierValue={supplier.bbbeeLevel}
-            />
-
-            <CriterionCard
-              label="Geographic Location Match"
-              weight={10}
-              score={breakdown.locationMatch?.score ?? 100}
-              appValue={demandContext?.matchingPreferences?.location || "National / Any"}
-              supplierValue={supplier.location}
-            />
-
-            <CriterionCard
-              label="Delivery Capability & Modes"
-              weight={10}
-              score={breakdown.deliveryMatch?.score ?? 100}
-              appValue="On-site / Hybrid"
-              supplierValue={supplier.deliveryCapability}
-            />
-
-            <CriterionCard
-              label="Budget & Revenue Capacity"
-              weight={10}
-              score={breakdown.budgetMatch?.score ?? 80}
-              appValue="R 100k – R 20M"
-              supplierValue={supplier.annualRevenue || "Disclosed to Buyer"}
-            />
-
-            <CriterionCard
-              label="Ownership Demographics (B-BBEE / Women / Youth)"
-              weight={5}
-              score={breakdown.ownershipMatch?.score ?? (supplier.ownershipTags?.length > 0 ? 100 : 50)}
-              appValue="Target Ownership"
-              supplierValue={supplier.ownershipProfile}
-            />
-
-            <CriterionCard
-              label="Track Record & Platform Rating"
-              weight={5}
-              score={breakdown.ratingMatch?.score ?? (supplier.rating > 0 ? (supplier.rating / 5) * 100 : 80)}
-              appValue="Positive feedback"
-              supplierValue={supplier.rating > 0 ? `${supplier.rating.toFixed(1)}/5 (${supplier.ratingCount} reviews)` : "Good standing"}
-            />
+            {[
+              ["categoryMatch", "Offers what you need", either(asked.categories), given(supplier.offeringCategory)],
+              ["locationMatch", "Works where you need it", either(prefs.location, asked.location), given(supplier.location)],
+              ["deliveryMatch", "Delivers the way you want", either(prefs.deliveryModes, asked.deliveryModes), given(supplier.deliveryCapability)],
+              ["bbbeeMatch", "B-BBEE level", either(prefs.bbeeLevel), given(supplier.bbbeeLevel)],
+              ["budgetMatch", "Fits your budget", [asked.minBudget, asked.maxBudget].filter(Boolean).join(" to "), `Turnover: ${given(supplier.turnover)}`],
+              ["ownershipMatch", "Ownership", either(prefs.ownershipPrefs), given(supplier.ownershipProfile)],
+              ["ratingMatch", "Reviews and BIG Score", "", supplier.ratingCount > 0 ? `${Number(supplier.rating).toFixed(1)}/5 (${supplier.ratingCount} reviews)` : "No reviews yet"],
+            ].map(([key, label, appValue, supplierValue]) => (
+              <CriterionCard key={key} label={label} {...part(key)} appValue={appValue} supplierValue={supplierValue} />
+            ))}
           </div>
 
           {/* Critical Gaps Warning (if any) */}
@@ -372,7 +337,7 @@ export default function MatchReasonDrawer({
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#E65100", fontWeight: 600, fontSize: "0.8rem", marginBottom: "4px" }}>
-                <AlertTriangle size={15} /> Critical Pre-Onboarding Gaps:
+                <AlertTriangle size={15} /> Missing documents:
               </div>
               <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "0.75rem", color: "#BF360C" }}>
                 {supplier.criticalGaps.map((gap, i) => (
