@@ -775,7 +775,8 @@ const isProfileComplete = (snap) => {
       "Non-Profit": "/profile",
       "NonProfit": "/profile",
       "Investor/Funder": "/investor-profile",
-      "Corporate": "/corporate-profile",
+      // Corporates work in BIG Prism; procurement is one of its modules
+      "Corporate": "/procurement/profile",
       "Catalyst": "/support-profile",
       "CapitalMarketFacilitators": "/cmf-profile",
       "Capital and Market Facilitator":"/cmf-profile",
@@ -1518,7 +1519,10 @@ const getRoleDashboardName = (role) => {
     "Non-Profit": "NPOs Dashboard",
     "NonProfit": "NPOs Dashboard",
     "Investor/Funder": "Investor Dashboard",
-    "Corporate": "Corporate Dashboard",
+    "Corporate": "BIG Prism",
+    "Procurement": "BIG Prism",
+    "Buyer": "BIG Prism",
+    "ProcurementBuyer": "BIG Prism",
     "Catalyst": "Catalyst Dashboard",
     "CapitalMarketFacilitators": "Capital and Market Facilitators Dashboard",
     "Advisor": "Advisor Dashboard",
@@ -1546,13 +1550,28 @@ const getRoleDashboardName = (role) => {
   return dashboardMap[role] || role;
 };
 
+// "Corporate" and "Procurement" both open BIG Prism, so the chooser lists it once.
+// A role that was deleted keeps its own entry, because it leads to recovery.
+const oneEntryPerDashboard = (list) => {
+  const seen = new Set();
+  return list.filter((r) => {
+    if (typeof r !== "string" && r.deletedStatus) return true;
+    const name = getRoleDashboardName(typeof r === "string" ? r : r.name);
+    if (name !== "BIG Prism") return true;
+    if (seen.has(name)) return false;
+    return seen.add(name);
+  });
+};
+
 const getRoleDescription = (role) => {
   const descriptionMap = {
     "Business": "Access funding, growth tools, and partnerships",
     "Non-Profit": "Access resources and partnerships for social impact",
     "NonProfit": "Access resources and partnerships for social impact",
     "Investor/Funder": "Discover investment opportunities and manage portfolio",
-    "Corporate": "Source suppliers, innovation, and ESD opportunities",
+    "Corporate": "Suppliers, tenders and ESD in one place",
+    "Procurement": "Suppliers, tenders and ESD in one place",
+    "Buyer": "Suppliers, tenders and ESD in one place",
     "Catalyst": "Support business growth and drive innovation",
     "CapitalMarketFacilitators": "Connect SMEs/NGOs to capital and market opportunities",
     "Advisor": "Connect with SMEs/NGOs and offer expertise",
@@ -1834,7 +1853,7 @@ const handleAdvisorCriteriaCancel = () => {
           </div>
 
           <div className="role-options">
-            {roleSelectionModal.roles.map((r, index) => {
+            {oneEntryPerDashboard(roleSelectionModal.roles).map((r, index) => {
               const roleObj =
                 typeof r === "string" ? { name: r, deletedStatus: false } : r;
               const isDeleted = roleObj.deletedStatus || false;

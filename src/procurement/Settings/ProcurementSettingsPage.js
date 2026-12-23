@@ -144,7 +144,7 @@ export default function ProcurementSettingsPage() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "28px" }}>
         <div>
           <h1 style={{ fontSize: "1.75rem", fontWeight: 700, margin: "0 0 6px 0", color: "var(--wl-primary, #4A352F)" }}>
-            Procurement Configuration & Settings
+            BIG Prism settings
           </h1>
           <p style={{ margin: 0, color: "var(--wl-text-muted, #7D5A50)", fontSize: "0.95rem" }}>
             Manage ERP portal hand-off instructions, stage-gate governance thresholds, POPIA compliance, and alert preferences.
