@@ -70,3 +70,57 @@ test("a full profile can reach 100; the badge needs a BIG person's approval", ()
   expect(verificationScore({ ...base, bigApproval: { status: "rejected" } }, rows).approval).toBe("rejected")
   expect(approvalState(60, null)).toBe("not-ready")
 })
+
+describe("document expiry (22 Dec)", () => {
+  const { documentAlerts, expiryOf, expiryText, mergePrivate, toDay } = require("../advisorModel")
+  const now = new Date("2026-12-22T10:00:00").getTime()
+
+  test("dates read from the advisor first, then the AI", () => {
+    expect(toDay("2027-01-15")).toBe("2027-01-15")
+    expect(toDay("nonsense")).toBe("")
+    expect(expiryOf({ expiryDate: "2030-01-01" }, { validUntil: "2027-01-15" }, now).source).toBe("advisor")
+    expect(expiryOf({ expiryDate: "2027-01-15" }, null, now).source).toBe("ai")
+    expect(expiryOf(null, null, now)).toBe(null)
+  })
+
+  test("levels and wording: soon within the warning, expired after the day", () => {
+    const soon = expiryOf(null, { validUntil: "2027-01-15" }, now)
+    expect(soon.level).toBe("soon")
+    expect(soon.daysLeft).toBe(24)
+    expect(expiryText(soon)).toMatch(/^Expires in 24 days/)
+    expect(expiryOf(null, { validUntil: "2027-06-30" }, now).level).toBe("ok")
+    expect(expiryOf(null, { validUntil: "2026-12-22" }, now).daysLeft).toBe(0)
+    expect(expiryOf(null, { validUntil: "2026-12-21" }, now).level).toBe("expired")
+    expect(expiryOf(null, { validUntil: "2027-03-01" }, now, 90).level).toBe("soon")
+  })
+
+  test("an expired document stops counting, and an approved advisor under 80 needs renewal", () => {
+    const files = { idPassport: ["i"], cvResume: ["c"], certifications: ["q"] }
+    const ai = { idPassport: { passed: true, fileUrl: "i" }, cvResume: { passed: true, fileUrl: "c" }, certifications: { passed: true, fileUrl: "q" } }
+    const base = { completedSections: allSections, questionnaire: fullAnswers, references: [{ name: "A", relationship: "r", phone: "1" }], formData: { requiredDocuments: files }, aiChecks: ai, bigApproval: { status: "approved" } }
+    expect(verificationScore(base).approval).toBe("approved") // 25 + 30 + 25 + 5 = 85
+    const expiredCert = { ...base, documentMeta: { certifications: { validUntil: "2020-01-01" }, idPassport: { validUntil: "2020-01-01" } } }
+    const v = verificationScore(expiredCert)
+    expect(v.parts.find((p) => p.id === "documents").points).toBe(10)
+    expect(v.approval).toBe("renewal")
+    expect(v.verified).toBe(false)
+  })
+
+  test("alerts list expired first, and reference letters go stale after two years", () => {
+    const profile = {
+      formData: { requiredDocuments: { idPassport: ["i"], certifications: ["q"], referenceLetters: ["r"] } },
+      documentMeta: { idPassport: { validUntil: "2027-02-01" }, certifications: { validUntil: "2026-12-01" }, referenceLetters: { dated: "2023-06-01" } },
+    }
+    const a = documentAlerts(profile, now)
+    expect(a.map((x) => x.docId)).toEqual(["certifications", "idPassport", "referenceLetters"])
+    expect(a[0].level).toBe("expired")
+    expect(a[2].level).toBe("stale")
+    expect(documentAlerts({ formData: { requiredDocuments: {} }, documentMeta: { certifications: { validUntil: "2020-01-01" } } }, now)).toEqual([])
+  })
+
+  test("private fields come from the private record", () => {
+    const m = mergePrivate({ questionnaire: { old: 1 }, formData: {} }, { questionnaire: { new: 1 } })
+    expect(m.questionnaire).toEqual({ new: 1 })
+    expect(m.formData).toEqual({})
+  })
+})

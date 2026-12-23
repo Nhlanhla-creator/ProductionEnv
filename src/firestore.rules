@@ -713,6 +713,15 @@ match /invitations/{id} {
    allow delete: if admin();
   }
 
+  // Advisor's private verification record (advisor round, 22 Dec): questionnaire, references, AI check
+  // notes and document dates. Only the advisor and BIG admins; the profile above is readable by any
+  // signed-in user, so these must not live there.
+  match /advisorProfiles/{uid}/private/{docId} {
+   allow read: if self(uid) || admin();
+   allow create, update: if (self(uid) || admin()) && docId == 'verification';
+   allow delete: if admin();
+  }
+
   match /cmfProfiles/{profileId} {
 
    allow read: if signedIn();

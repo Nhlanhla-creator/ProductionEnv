@@ -271,12 +271,13 @@ export function verificationScore(profile = {}, requests = []) {
   const docs = (profile.formData && profile.formData.requiredDocuments) || {}
   const checks = profile.bigChecks || {}
   const ai = profile.aiChecks || {}
+  const meta = profile.documentMeta || {}
   const refs = Array.isArray(profile.references) ? profile.references : []
 
   const profileItems = PROFILE_SECTIONS.filter((s) => s.id !== "requiredDocuments").map((s) => ({ id: s.id, label: s.label, ok: done[s.id] === true, points: 5 }))
   const docItems = CHECKED_DOCS.map((d) => {
-    const state = documentState(docs[d.id], ai[d.id], checks[d.id])
-    return { ...d, onFile: state !== "missing", checked: state === "checked" || state === "ai-passed", state, ai: ai[d.id] || null }
+    const state = documentState(docs[d.id], ai[d.id], checks[d.id], meta[d.id])
+    return { ...d, onFile: state !== "missing", checked: state === "checked" || state === "ai-passed", state, ai: ai[d.id] || null, expiry: state === "missing" ? null : expiryOf(ai[d.id], meta[d.id], Date.now(), WARN_DAYS[d.id] || 30) }
   })
   const q = questionnaireStatus(profile.questionnaire || {})
   const goodRefs = refs.filter((r) => r && filled(r.name) && filled(r.relationship) && (filled(r.email) || filled(r.phone)))
@@ -288,7 +289,7 @@ export function verificationScore(profile = {}, requests = []) {
 
   const parts = [
     { id: "profile", label: "Profile", max: 25, points: profileItems.filter((i) => i.ok).length * 5, items: profileItems },
-    { id: "documents", label: "Documents checked by BIG", max: 30, points: docItems.filter((d) => d.checked).reduce((n, d) => n + d.points, 0), items: docItems },
+    { id: "documents", label: "Documents", max: 30, points: docItems.filter((d) => d.checked).reduce((n, d) => n + d.points, 0), items: docItems },
     { id: "questionnaire", label: "Advisor questionnaire", max: 25, points: q.points, items: q.sections },
     {
       id: "references", label: "References and track record", max: 20,
@@ -312,9 +313,11 @@ const firstUrl = (v) => {
  * One document's state: "checked" (BIG), "ai-passed", "ai-failed", "waiting" (on file, not checked yet)
  * or "missing". An AI result counts only for the file it read; a replaced file needs a new check.
  */
-export function documentState(stored, aiCheck, bigCheck) {
+export function documentState(stored, aiCheck, bigCheck, meta, now = Date.now()) {
   const url = firstUrl(stored)
   if (!url) return "missing"
+  const exp = expiryOf(aiCheck, meta, now)
+  if (exp && exp.daysLeft < 0) return "expired"
   if (bigCheck && bigCheck.status === "checked") return "checked"
   if (aiCheck && aiCheck.fileUrl === url) return aiCheck.passed === true ? "ai-passed" : "ai-failed"
   return "waiting"
@@ -323,7 +326,8 @@ export function documentState(stored, aiCheck, bigCheck) {
 /** "approved", "rejected", "pending" (80 or more, waiting for BIG) or "not-ready". */
 export function approvalState(score, bigApproval) {
   const st = bigApproval && bigApproval.status
-  if (st === "approved") return "approved"
+  // Approved, then a document expired and the score fell under 80: the badge waits for renewal.
+  if (st === "approved") return score >= VERIFIED_AT ? "approved" : "renewal"
   if (st === "rejected") return "rejected"
   return score >= VERIFIED_AT ? "pending" : "not-ready"
 }
@@ -332,11 +336,92 @@ export function approvalState(score, bigApproval) {
 export function aiCheckRecord(result = {}, fileUrl = "") {
   const status = String(result.status || "")
   const passed = result.isValid === true && !/reject|fail|invalid|error|offline|not_audited/i.test(status)
+  const expiry = toDay(result.expiryDate || result.validUntil)
   return {
+    ...(expiry && { expiryDate: expiry }),
     passed,
     status: status.slice(0, 60),
     message: String(result.message || "").slice(0, 500),
     warnings: (Array.isArray(result.warnings) ? result.warnings : []).slice(0, 5).map((w) => String(w).slice(0, 200)),
     fileUrl,
   }
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Document expiry (agreed 22 Dec). The date comes from what the advisor enters ("Valid until") or,
+ * failing that, from the AI check. Warned at 30 days (90 for a passport); an expired document stops
+ * counting. Reference letters go stale after two years.
+ * ---------------------------------------------------------------------------------------------- */
+export const WARN_DAYS = { idPassport: 90, certifications: 30 }
+export const REFERENCE_STALE_DAYS = 730
+const DAY = 24 * 60 * 60 * 1000
+
+/** A date as YYYY-MM-DD, or "" if it can't be read. */
+export function toDay(v) {
+  if (!v) return ""
+  const d = typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(`${v}T00:00:00`) : new Date(v && v.toDate ? v.toDate() : v)
+  if (isNaN(d.getTime())) return ""
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+}
+
+/** { date, daysLeft, level: "expired" | "soon" | "ok", source } or null when no expiry is known. */
+export function expiryOf(aiCheck, meta, now = Date.now(), warnDays = 30) {
+  const fromMeta = toDay(meta && meta.validUntil)
+  const fromAi = toDay(aiCheck && aiCheck.expiryDate)
+  const date = fromMeta || fromAi
+  if (!date) return null
+  const end = new Date(`${date}T23:59:59`).getTime()
+  const daysLeft = Math.ceil((end - now) / DAY) - 1
+  const warn = (meta && meta.warnDays) || warnDays
+  return { date, daysLeft, level: daysLeft < 0 ? "expired" : daysLeft <= warn ? "soon" : "ok", source: fromMeta ? "advisor" : "ai" }
+}
+
+/** Plain words for an expiry, for labels and reminders. */
+export function expiryText(exp) {
+  if (!exp) return ""
+  if (exp.level === "expired") return `Expired on ${formatDay(exp.date)}`
+  if (exp.daysLeft === 0) return "Expires today"
+  return `Expires in ${exp.daysLeft} day${exp.daysLeft === 1 ? "" : "s"} (${formatDay(exp.date)})`
+}
+
+export function formatDay(day) {
+  const d = new Date(`${day}T00:00:00`)
+  return isNaN(d.getTime()) ? day : d.toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" })
+}
+
+/**
+ * Every document that needs the advisor's attention: expired or expiring soon, or a reference letter
+ * older than two years. Used by My Profile, Home ("Needs you now") and BIG's verification page.
+ */
+export function documentAlerts(profile = {}, now = Date.now()) {
+  const docs = (profile.formData && profile.formData.requiredDocuments) || {}
+  const ai = profile.aiChecks || {}
+  const meta = profile.documentMeta || {}
+  const labels = { idPassport: "ID or passport", cvResume: "CV", certifications: "Certificate", referenceLetters: "Reference letter" }
+  const out = []
+  Object.keys(labels).forEach((id) => {
+    if (!firstUrl(docs[id])) return
+    if (id === "referenceLetters") {
+      const dated = toDay(meta[id] && meta[id].dated)
+      if (dated && now - new Date(`${dated}T00:00:00`).getTime() > REFERENCE_STALE_DAYS * DAY) {
+        out.push({ docId: id, label: labels[id], level: "stale", text: "Over two years old: ask your referee for a fresh letter" })
+      }
+      return
+    }
+    const exp = expiryOf(ai[id], meta[id], now, WARN_DAYS[id] || 30)
+    if (exp && exp.level !== "ok") out.push({ docId: id, label: labels[id], level: exp.level, date: exp.date, daysLeft: exp.daysLeft, text: expiryText(exp) })
+  })
+  return out.sort((a, b) => (a.level === "expired" ? -1 : 0) - (b.level === "expired" ? -1 : 0) || (a.daysLeft ?? 9999) - (b.daysLeft ?? 9999))
+}
+
+/**
+ * Private verification record: questionnaire, references, AI check notes and document dates.
+ * Only the advisor and BIG admins can read it (advisorProfiles itself is readable by any signed-in
+ * user, so these must not live there). Path: advisorProfiles/{uid}/private/verification.
+ */
+export const PRIVATE_FIELDS = ["questionnaire", "references", "aiChecks", "documentMeta", "questionnaireUpdatedAt", "referencesUpdatedAt"]
+export function mergePrivate(profile = {}, priv = {}) {
+  const merged = { ...profile }
+  PRIVATE_FIELDS.forEach((k) => { if (priv && priv[k] !== undefined) merged[k] = priv[k] })
+  return merged
 }
