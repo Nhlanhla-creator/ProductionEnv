@@ -398,13 +398,13 @@ export default function AuditReportsPage() {
               Statutory Governance & ERP Handoff Scope
             </div>
             <div style={{ fontSize: "0.775rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>
-              Buyer: <strong>{buyerProfile?.organisation?.legalName || "Anglo American Inyosi Coal (Pty) Ltd"}</strong> · Target ERP: <strong>{buyerProfile?.currentEnvironment?.primaryERP || "SAP S/4HANA"}</strong>
+              Buyer: <strong>{buyerProfile?.organisation?.legalName || "Not provided"}</strong> · Target ERP: <strong>{buyerProfile?.currentEnvironment?.primaryERP || "SAP S/4HANA"}</strong>
             </div>
           </div>
 
           <div style={{ display: "flex", gap: "16px", fontSize: "0.75rem", color: "var(--wl-primary, #5D4037)" }}>
             <div>
-              <strong>Lead Approver:</strong> {buyerProfile?.decisionProcess?.approverRole || "Sbonelo Khumalo (CPO)"}
+              <strong>Lead Approver:</strong> {buyerProfile?.decisionProcess?.approverRole || "Not provided"}
             </div>
             <div>
               <strong>Data Retention:</strong> 5 Years (Corporate Audit Schedule)

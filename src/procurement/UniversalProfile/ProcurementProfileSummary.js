@@ -187,100 +187,103 @@ export default function ProcurementProfileSummary({
     )
   }
 
+  // Unanswered questions show "Not provided", never an assumed answer
+  const yesNo = (v, yes, no) => (v === undefined || v === null ? "" : v ? yes : no)
+
   // 1. Objectives & Corporate Entity
   const objectivesFields = [
-    { label: "Registered Entity Name", value: org.legalName || org.companyName || "Anglo American Inyosi Coal (Pty) Ltd" },
-    { label: "Trading / Brand Name", value: org.tradingName || "Anglo American" },
-    { label: "CIPC Registration Number", value: org.registrationNumber || "2005/012345/07" },
-    { label: "Entity Type", value: org.entityType || "Large Corporate / Enterprise" },
-    { label: "Industry Sector", value: org.industry || "Mining & Metals" },
-    { label: "Headquarters Province", value: org.headquartersProvince || "Gauteng, South Africa" },
-    { label: "Primary Contact Person", value: org.primaryContact?.name || "Sbonelo Khumalo" },
-    { label: "Contact Email", value: org.primaryContact?.email || "s.khumalo@anglo.com" },
-    { label: "Contact Phone", value: org.primaryContact?.phone || "+27 11 373 6111" },
-    { label: "Primary Sourcing Objective", value: obj.primaryGoal ? String(obj.primaryGoal).replace(/_/g, " ").toUpperCase() : "Enterprise & Supplier Development (ESD)" },
-    { label: "Local Spend Target", value: `${obj.targetSpendLocal || "40"}% Local Spend` },
-    { label: "Diverse / SME Spend Target", value: `${obj.targetSpendDiverse || "30"}% Preferential Procurement` },
-    { label: "Sourcing Horizon", value: obj.sourcingHorizon ? String(obj.sourcingHorizon).replace(/_/g, " ").toUpperCase() : "Immediate (1-3 Months)" },
+    { label: "Registered Entity Name", value: org.legalName || org.companyName },
+    { label: "Trading / Brand Name", value: org.tradingName },
+    { label: "CIPC Registration Number", value: org.registrationNumber },
+    { label: "Entity Type", value: org.entityType },
+    { label: "Industry Sector", value: org.industry },
+    { label: "Headquarters Province", value: org.headquartersProvince },
+    { label: "Primary Contact Person", value: org.primaryContact?.name },
+    { label: "Contact Email", value: org.primaryContact?.email },
+    { label: "Contact Phone", value: org.primaryContact?.phone },
+    { label: "Primary Sourcing Objective", value: obj.primaryGoal ? String(obj.primaryGoal).replace(/_/g, " ").toUpperCase() : "" },
+    { label: "Local Spend Target", value: obj.targetSpendLocal ? `${obj.targetSpendLocal}% Local Spend` : "" },
+    { label: "Diverse / SME Spend Target", value: obj.targetSpendDiverse ? `${obj.targetSpendDiverse}% Preferential Procurement` : "" },
+    { label: "Sourcing Horizon", value: obj.sourcingHorizon ? String(obj.sourcingHorizon).replace(/_/g, " ").toUpperCase() : "" },
     {
       label: "Strategic Priorities",
       value: (obj.selectedObjectives && obj.selectedObjectives.length > 0)
         ? obj.selectedObjectives.map((o) => String(o).replace(/_/g, " ").toUpperCase()).join(" • ")
-        : "Pre-Vet Suppliers • Build SME Pipeline • Fast-Track RFP",
+        : "",
     },
   ]
 
   // 2. Demand Context & Sourcing Taxonomy
   const categoriesText = (demand.categories && demand.categories.length > 0)
     ? demand.categories.join(" • ")
-    : "PPE & Safety Equipment • Industrial Equipment & Spares"
+    : ""
 
   const provincesText = (demand.selectedProvinces && demand.selectedProvinces.length > 0)
     ? demand.selectedProvinces.join(", ")
-    : "Gauteng, Mpumalanga, Limpopo"
+    : ""
 
   const demandFields = [
     { label: "Active Sourcing Categories", value: categoriesText },
-    { label: "Geographic Sourcing Scope", value: demand.geographyType || "National / Multi-Provincial" },
-    { label: "Host Community Sourcing Radius", value: demand.localRadius || "Within 50km radius of operational sites" },
+    { label: "Geographic Sourcing Scope", value: demand.geographyType },
+    { label: "Host Community Sourcing Radius", value: demand.localRadius },
     { label: "Target Operating Provinces", value: provincesText },
-    { label: "Annual Sourcing Budget", value: demand.annualSpendRange || demand.annualSourcingBudget || "R 50,000,000 - R 250,000,000" },
-    { label: "Typical Order / Contract Size", value: demand.typicalOrderRange || "R 100,000 - R 5,000,000" },
-    { label: "Baseline Payment Terms", value: demand.paymentTerms || "30 Days from Invoice" },
-    { label: "Preferred Supplier Model", value: demand.preferredSupplierModel ? String(demand.preferredSupplierModel).replace(/_/g, " ").toUpperCase() : "Direct Contract & Purchase Orders" },
-    { label: "Supplier Guidelines / Instructions", value: demand.onboardingInstructions || "Suppliers must maintain active tax compliance and verified statutory credentials." },
+    { label: "Annual Sourcing Budget", value: demand.annualSpendRange || demand.annualSourcingBudget },
+    { label: "Typical Order / Contract Size", value: demand.typicalOrderRange },
+    { label: "Baseline Payment Terms", value: demand.paymentTerms },
+    { label: "Preferred Supplier Model", value: demand.preferredSupplierModel ? String(demand.preferredSupplierModel).replace(/_/g, " ").toUpperCase() : "" },
+    { label: "Supplier Guidelines / Instructions", value: demand.onboardingInstructions },
   ]
 
   // 3. Compliance & Accreditation Gates
   const accreditationsText = (req.requiredAccreditations && req.requiredAccreditations.length > 0)
     ? req.requiredAccreditations.join(" • ")
-    : "ISO 9001 (Quality) • COIDA Letter of Good Standing • Tax Compliance"
+    : ""
 
   const complianceFields = [
-    { label: "Minimum B-BBEE Level", value: req.minBBBEELevel || "Level 1 to 4 (Enterprise Baseline)" },
-    { label: "CIPC Statutory Gate", value: req.mandatoryCIPC !== false ? "Mandatory & Verified" : "Optional" },
-    { label: "SARS Tax Clearance PIN", value: req.mandatoryTax !== false ? "Mandatory & Active" : "Optional" },
-    { label: "COIDA Good Standing", value: req.mandatoryCOIDA !== false ? "Mandatory Letter Required" : "Optional" },
-    { label: "Public Liability Insurance", value: req.minInsurance || "R 5,000,000 Minimum Cover" },
+    { label: "Minimum B-BBEE Level", value: req.minBBBEELevel },
+    { label: "CIPC Statutory Gate", value: yesNo(req.mandatoryCIPC, "Mandatory & Verified", "Optional") },
+    { label: "SARS Tax Clearance PIN", value: yesNo(req.mandatoryTax, "Mandatory & Active", "Optional") },
+    { label: "COIDA Good Standing", value: yesNo(req.mandatoryCOIDA, "Mandatory Letter Required", "Optional") },
+    { label: "Public Liability Insurance", value: req.minInsurance },
     { label: "Required ISO & Industry Accreditations", value: accreditationsText },
-    { label: "Statutory Enforcement Strictness", value: req.strictness || "Strict Hard Gate (Zero Non-Compliance)" },
-    { label: "Automatic Disqualification Triggers", value: req.disqualificationRules || "Deregistered CIPC, Expired SARS PIN, or SHEQ Non-Compliance" },
+    { label: "Statutory Enforcement Strictness", value: req.strictness },
+    { label: "Automatic Disqualification Triggers", value: req.disqualificationRules },
   ]
 
   // 4. Decision Roles & Approval Hierarchy
   const decisionFields = [
-    { label: "Designated Sourcing Approver", value: decisions.approverRole || decisions.procurementOfficerName || "Sbonelo Khumalo / Head of Procurement" },
-    { label: "Approver Email Address", value: decisions.procurementOfficerEmail || "approver@anglo.com" },
-    { label: "Approval Authority Threshold", value: decisions.approvalThreshold || "R 5,000,000 Single Order Limit" },
-    { label: "Technical & SHEQ Reviewer", value: decisions.technicalReviewer || "Lindelani Dlamini / Technical Lead" },
-    { label: "ESD Program Lead", value: decisions.esdManager || "Nhlanhla Mthembu / ESD Manager" },
-    { label: "Sourcing Workflow Model", value: decisions.workflowType || "Three-Way Approval Hierarchy" },
-    { label: "Conflict of Interest Declaration", value: decisions.conflictOfInterestMandatory !== false ? "Mandatory Prior to Award" : "Standard" },
+    { label: "Designated Sourcing Approver", value: decisions.approverRole || decisions.procurementOfficerName },
+    { label: "Approver Email Address", value: decisions.procurementOfficerEmail },
+    { label: "Approval Authority Threshold", value: decisions.approvalThreshold },
+    { label: "Technical & SHEQ Reviewer", value: decisions.technicalReviewer },
+    { label: "ESD Program Lead", value: decisions.esdManager },
+    { label: "Sourcing Workflow Model", value: decisions.workflowType },
+    { label: "Conflict of Interest Declaration", value: yesNo(decisions.conflictOfInterestMandatory, "Mandatory Prior to Award", "Standard") },
   ]
 
   // 5. Environment & ERP Coexistence
   const environmentFields = [
-    { label: "Primary Corporate ERP", value: env.primaryERP || "SAP S/4HANA" },
-    { label: "Vendor Master Team Email", value: env.vendorMasterEmail || "vendormaster@anglo.com" },
-    { label: "External Supplier Portal URL", value: env.portalUrl || "https://suppliers.angloamerican.com/registration" },
-    { label: "Data Hand-off Mechanism", value: env.handoffMechanism || "Secure API / Structured CSV Hand-off" },
-    { label: "ERP Coexistence Policy", value: env.zeroScrapingPolicy !== false ? "Zero-Scraping ERP Coexistence (Enforced)" : "Standard" },
-    { label: "Supplier Export Format", value: env.exportFormat || "CSV / JSON Encrypted Package" },
+    { label: "Primary Corporate ERP", value: env.primaryERP },
+    { label: "Vendor Master Team Email", value: env.vendorMasterEmail },
+    { label: "External Supplier Portal URL", value: env.portalUrl },
+    { label: "Data Hand-off Mechanism", value: env.handoffMechanism },
+    { label: "ERP Coexistence Policy", value: yesNo(env.zeroScrapingPolicy, "Zero-Scraping ERP Coexistence (Enforced)", "Standard") },
+    { label: "Supplier Export Format", value: env.exportFormat },
   ]
 
   // 6. Policy & Consent Declaration
   const consentFields = [
-    { label: "POPIA Evidence Minimisation", value: consent.strictEvidenceMinimisation !== false ? "Enforced (POPIA Compliant)" : "Standard" },
-    { label: "Benchmarking Data Consent", value: consent.agreedToBenchmark !== false ? "Agreed (Anonymized Data)" : "Declined" },
-    { label: "Direct RFP Contact Authorization", value: consent.rfpDirectContactAuthorized !== false ? "Authorized for Preferred Suppliers" : "Standard" },
-    { label: "Audit Log Retention Period", value: consent.retentionPeriod || "5 Years (Corporate Sourcing Audit)" },
-    { label: "Authorized Signatory", value: consent.policySignedBy || "Sbonelo Khumalo" },
-    { label: "Signatory Title", value: consent.signatoryTitle || "Chief Procurement Officer" },
+    { label: "POPIA Evidence Minimisation", value: yesNo(consent.strictEvidenceMinimisation, "Enforced (POPIA Compliant)", "Standard") },
+    { label: "Benchmarking Data Consent", value: yesNo(consent.agreedToBenchmark, "Agreed (Anonymized Data)", "Declined") },
+    { label: "Direct RFP Contact Authorization", value: yesNo(consent.rfpDirectContactAuthorized, "Authorized for Preferred Suppliers", "Standard") },
+    { label: "Audit Log Retention Period", value: consent.retentionPeriod },
+    { label: "Authorized Signatory", value: consent.policySignedBy },
+    { label: "Signatory Title", value: consent.signatoryTitle },
     {
       label: "Policy Declaration Date",
       value: consent.signedAt
         ? new Date(consent.signedAt).toLocaleDateString("en-ZA", { year: "numeric", month: "short", day: "numeric" })
-        : new Date().toLocaleDateString("en-ZA", { year: "numeric", month: "short", day: "numeric" }),
+        : "",
     },
   ]
 

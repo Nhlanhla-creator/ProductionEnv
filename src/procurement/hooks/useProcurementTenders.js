@@ -5,6 +5,8 @@ import { collection, doc, getDocs, setDoc, serverTimestamp } from "firebase/fire
 import { auth, db } from "../../firebaseConfig"
 import { useTenantScope } from "../../context/TenantScopeContext"
 import { useProcurementMatches } from "./useProcurementMatches"
+import { SAMPLE_SUPPLIERS } from "../data/mockSuppliersFallback"
+import { samplesAllowed } from "../../utils/siteMode"
 
 const LOCAL_STORAGE_KEY = "procurement_tenders_v2"
 
@@ -172,6 +174,10 @@ const buildConfigSeedTenders = (configTenders = []) => {
   }))
 }
 
+// BIG's own site: labelled samples on the test site, nothing anywhere else
+const buildSampleTenders = () =>
+  samplesAllowed() ? buildDefaultBigTenders().map((t) => ({ ...t, tenderName: `${t.tenderName} (sample)` })) : []
+
 export function useProcurementTenders() {
   const wl = useTenantScope()
   const isWL = wl?.isWhiteLabel === true
@@ -181,7 +187,7 @@ export function useProcurementTenders() {
   const configTenders = wl?.config?.tenders
 
   const seedTenders = useMemo(
-    () => (isWL ? buildConfigSeedTenders(configTenders) : buildDefaultBigTenders()),
+    () => (isWL ? buildConfigSeedTenders(configTenders) : buildSampleTenders()),
     [isWL, configTenders]
   )
 
@@ -344,8 +350,10 @@ export function useProcurementTenders() {
       if (Array.isArray(tender.respondentIds) && tender.respondentIds.length > 0) {
         baseRespondents = pool.filter((s) => tender.respondentIds.includes(s.id))
       } else if (Array.isArray(tender.respondentIndexes) && pool.length > 0) {
+        // Made-up bids come from sample suppliers, never from real members who haven't bid
+        const bidders = isWL ? pool : samplesAllowed() ? SAMPLE_SUPPLIERS : []
         baseRespondents = tender.respondentIndexes
-          .map((idx) => pool[idx % pool.length])
+          .map((idx) => bidders[idx % bidders.length])
           .filter(Boolean)
         // Deduplicate by supplier id
         const seen = new Set()
@@ -398,7 +406,7 @@ export function useProcurementTenders() {
         bidsCount: scoredRespondents.length,
       }
     })
-  }, [tenders, suppliers, tenantMembers])
+  }, [tenders, suppliers, tenantMembers, isWL])
 
   return {
     tenders: tendersWithRespondents,

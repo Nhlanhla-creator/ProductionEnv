@@ -12,7 +12,8 @@ import {
   countCategories,
 } from "../../smses/MySupplierMatches/supplierMatching"
 import { DEFAULT_PROCUREMENT_DEMAND } from "../data/defaultDemandContext"
-import { FALLBACK_MOCK_SUPPLIERS } from "../data/mockSuppliersFallback"
+import { FALLBACK_MOCK_SUPPLIERS, SAMPLE_SUPPLIERS } from "../data/mockSuppliersFallback"
+import { samplesAllowed } from "../../utils/siteMode"
 import { useTenantScope } from "../../context/TenantScopeContext"
 
 /**
@@ -280,7 +281,11 @@ export function useProcurementMatches(customDemand = null) {
 
       // Parallel fetch: Universal Profiles, Reviews, and AI Cache
       const [profilesSnap, reviewsSnap, aiSnap] = await Promise.all([
-        getDocs(collection(db, "universalProfiles")).catch(() => ({ docs: [] })),
+        getDocs(collection(db, "universalProfiles")).catch((e) => {
+          console.warn("[useProcurementMatches] Could not read suppliers:", e?.message || e)
+          setError("We couldn't load BIG suppliers. Refresh to try again.")
+          return { docs: [] }
+        }),
         getDocs(collection(db, "supplierReviews")).catch(() => ({ docs: [] })),
         demandContext?.id
           ? getDoc(doc(db, "aiSecondaryMatches", demandContext.id)).catch(() => ({ exists: () => false }))
@@ -316,18 +321,20 @@ export function useProcurementMatches(customDemand = null) {
           return mapProcurementSupplier(rawData, d.id, demandContext, ratingsData, cachedAi)
         })
 
-      // 4. Combine with curated verified enterprise directory suppliers so corporate buyers always have matching candidates for their demand categories
+      // 4. Samples join real suppliers in white-label demos and on the test site only
+      const samples = isWL ? FALLBACK_MOCK_SUPPLIERS : samplesAllowed() ? SAMPLE_SUPPLIERS : []
       const liveIds = new Set([...tenantSuppliers, ...liveSuppliers].map((s) => s.id))
       const combined = [
         ...tenantSuppliers,
         ...liveSuppliers.map((s) => (isWL ? { ...s, source: "big" } : s)),
-        ...FALLBACK_MOCK_SUPPLIERS.filter((f) => !liveIds.has(f.id)),
+        ...samples.filter((f) => !liveIds.has(f.id)),
       ].sort((a, b) => (b.requirementFit || 0) - (a.requirementFit || 0))
 
       setSuppliers(combined)
     } catch (err) {
       console.warn("[useProcurementMatches] Live fetch failed, using fallback suppliers:", err?.message || err)
-      setSuppliers(FALLBACK_MOCK_SUPPLIERS)
+      setError("We couldn't load BIG suppliers. Refresh to try again.")
+      setSuppliers(isWL ? FALLBACK_MOCK_SUPPLIERS : [])
     } finally {
       setLoading(false)
     }

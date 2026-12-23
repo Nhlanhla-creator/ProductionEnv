@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react"
 import { collection, query, where, getDocs, addDoc, updateDoc, doc, serverTimestamp } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
 import { useTenantScope } from "../../context/TenantScopeContext"
+import { samplesAllowed } from "../../utils/siteMode"
 
 const LOCAL_STORAGE_COHORTS_KEY = "procurement_esd_cohorts_v1"
 
@@ -12,14 +13,14 @@ const INITIAL_COHORTS = [
     id: "cohort_mining_2026",
     programType: "ESD", // ED | SD | ESD
     name: "2026 Host Community Mining Consumables Accelerator",
-    sponsor: "Anglo American Enterprise Development Fund",
+    sponsor: "Example Mining Enterprise Development Fund",
     objective: "Develop local Black-owned manufacturers and safety equipment suppliers to achieve Tier 1 commercial readiness for mine shutdown tenders.",
     category: "Industrial Equipment & PPE",
     sites: ["Gauteng", "Mpumalanga (Witbank Site)"],
     startDate: "2026-03-01",
     endDate: "2026-11-30",
     budgetEnvelope: "R 4,500,000",
-    owner: "Nhlanhla Mthembu (ESD Lead)",
+    owner: "Zanele Radebe (ESD Lead)",
     status: "Active", // Active | Planned | Graduated
     members: [
       {
@@ -41,7 +42,7 @@ const INITIAL_COHORTS = [
             gap: "Lack of accredited ISO 45001 Occupational Health certification",
             intervention: "SHEQ Systems Coaching & Pre-audit Assessment",
             provider: "SABS Technical Advisory Services",
-            owner: "Nhlanhla Mthembu",
+            owner: "Zanele Radebe",
             dueDate: "2026-08-30",
             evidenceRequired: "Stage 2 SABS Audit Clearance Certificate",
             fundingSource: "Sponsor Grant (R 120,000)",
@@ -51,8 +52,8 @@ const INITIAL_COHORTS = [
             id: "int_02",
             gap: "Order fulfillment working capital for bulk reflective wear",
             intervention: "Revolving Purchase Order Working Capital Facility",
-            provider: "Anglo Enterprise Growth Fund",
-            owner: "Sbonelo Khumalo",
+            provider: "Example Mining Growth Fund",
+            owner: "Thandi Nkosi",
             dueDate: "2026-10-15",
             evidenceRequired: "Approved Facility Agreement & Guarantee",
             fundingSource: "Revolving Debt (R 650,000)",
@@ -79,7 +80,7 @@ const INITIAL_COHORTS = [
             gap: "Demonstrated production turnaround exceeding 14 days",
             intervention: "Equipment Modernisation & CNC Operator Upskilling",
             provider: "Tooling Association of South Africa",
-            owner: "Nhlanhla Mthembu",
+            owner: "Zanele Radebe",
             dueDate: "2026-09-15",
             evidenceRequired: "Demonstrated 5-day cycle time report",
             fundingSource: "Capital Grant (R 350,000)",
@@ -106,7 +107,7 @@ const INITIAL_COHORTS = [
             gap: "Hazardous waste transit permit missing",
             intervention: "Statutory Environmental Permitting Support",
             provider: "EnviroLegal Consult Africa",
-            owner: "Lindelani Dlamini",
+            owner: "Peter Maluleke",
             dueDate: "2026-10-30",
             evidenceRequired: "DFFE Approved Waste Transit License",
             fundingSource: "ESD Incubation Voucher (R 85,000)",
@@ -120,14 +121,14 @@ const INITIAL_COHORTS = [
     id: "cohort_digital_2026",
     programType: "ED",
     name: "2026 Women-in-Tech & Digital Services Pipeline",
-    sponsor: "Anglo Digital Innovation Hub",
+    sponsor: "Example Mining Digital Hub",
     objective: "Scale Black women-owned IT and cybersecurity firms to deliver on corporate software and cloud maintenance contracts.",
     category: "Information Technology",
     sites: ["Gauteng (Johannesburg)", "National"],
     startDate: "2026-05-01",
     endDate: "2026-12-15",
     budgetEnvelope: "R 3,200,000",
-    owner: "Nhlanhla Mthembu",
+    owner: "Zanele Radebe",
     status: "Active",
     members: [],
   },
@@ -144,7 +145,9 @@ export function useESDCohorts() {
         ...c,
         sponsor: `${wl.brand?.shortName || "Company"} Enterprise & Supplier Development Fund`,
       }))
-    : INITIAL_COHORTS
+    : samplesAllowed()
+    ? INITIAL_COHORTS.map((c) => ({ ...c, name: `${c.name} (sample)` }))
+    : []
 
   const [cohorts, setCohorts] = useState(() => {
     try {

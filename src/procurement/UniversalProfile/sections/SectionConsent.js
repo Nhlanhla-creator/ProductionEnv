@@ -127,7 +127,7 @@ export default function SectionConsent({ data = {}, onChange }) {
           <label style={labelStyle}>Authorized Officer Signing Declaration *</label>
           <input
             type="text"
-            placeholder="e.g. Sbonelo Khumalo / CPO"
+            placeholder="e.g. Thandi Nkosi / CPO"
             value={data.policySignedBy || ""}
             onChange={(e) => handleChange("policySignedBy", e.target.value)}
             style={inputStyle}

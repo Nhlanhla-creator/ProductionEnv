@@ -205,7 +205,8 @@ export default function UniversalProfile() {
   )
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    // Trying out NGO mode without an NGO account: a developer's own computer only
+    if (isDevMode) {
       if (window.location.search.includes("ngo=true")) {
         sessionStorage.setItem("ngoDevMode", "true")
         sessionStorage.setItem("devMode", "true")

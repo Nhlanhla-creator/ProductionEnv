@@ -35,7 +35,7 @@ export default function PortalRegistrationModal({
   const env = buyerProfile?.currentEnvironment || {}
   const org = buyerProfile?.organisation || {}
 
-  const defaultPortalUrl = env.portalUrl || "https://suppliers.angloamerican.com/registration"
+  const defaultPortalUrl = env.portalUrl || ""
   const defaultERP = env.primaryERP || "SAP S/4HANA"
   const defaultInstructions =
     env.onboardingInstructions ||
@@ -218,7 +218,7 @@ export default function PortalRegistrationModal({
                 required
               />
               <a
-                href={portalUrl}
+                href={portalUrl || undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
@@ -239,7 +239,7 @@ export default function PortalRegistrationModal({
               </a>
             </div>
             <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
-              Underlying Vendor Master: <strong>{defaultERP}</strong> · Managed by: {org.tradingName || "Anglo American Supply Chain"}
+              Underlying Vendor Master: <strong>{defaultERP}</strong> · Managed by: {org.tradingName || "your organisation"}
             </div>
           </div>
 
