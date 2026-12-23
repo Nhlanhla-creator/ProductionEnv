@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
-  function sharedRuleList1() { return ['Investor', 'SME', 'SMSE', 'SMEs', 'SMSEs', 'Business', 'NonProfit', 'Advisor', 'Advisors', 'Catalyst', 'Catalysts', 'Intern', 'Interns', 'ProgramSponsor', 'Program Sponsor', 'Associator', 'Capital and Market Facilitator', 'Capital Market Facilitator', 'CMF', 'Procurement', 'Procurement Manager', 'Buyer']; }
+  function sharedRuleList1() { return ['Investor', 'SME', 'SMSE', 'SMEs', 'SMSEs', 'Business', 'NonProfit', 'Advisor', 'Advisors', 'Catalyst', 'Catalysts', 'Intern', 'Interns', 'ProgramSponsor', 'Program Sponsor', 'Associator', 'Capital and Market Facilitator', 'Capital Market Facilitator', 'CMF', 'Procurement', 'Procurement Manager', 'Buyer', 'Corporate', 'CapitalMarketFacilitators', 'BusinessAssociation']; }
   function sharedRuleList2() { return ['owner', 'admin', 'editor', 'companyadmin', 'manager', 'employee', 'viewer']; }
 
   function signedIn() { return request.auth != null; }
@@ -28,7 +28,7 @@ service cloud.firestore {
     && d.get('roles', []).hasOnly(sharedRuleList1())
     && d.get('currentRole', 'SMSE') in sharedRuleList1()
     && d.get('role', 'SMSE') is string
-    && d.get('role', 'SMSE').matches('^(Investor|SME|SMSE|SMEs|SMSEs|Business|NonProfit|Advisor|Advisors|Catalyst|Catalysts|Intern|Interns|ProgramSponsor|Program Sponsor|Associator|Capital and Market Facilitator|Capital Market Facilitator|CMF|Procurement|Procurement Manager|Buyer)(, *(Investor|SME|SMSE|SMEs|SMSEs|Business|NonProfit|Advisor|Advisors|Catalyst|Catalysts|Intern|Interns|ProgramSponsor|Program Sponsor|Associator|Capital and Market Facilitator|Capital Market Facilitator|CMF|Procurement|Procurement Manager|Buyer))*$');
+    && d.get('role', 'SMSE').matches('^(Investor|SME|SMSE|SMEs|SMSEs|Business|NonProfit|Advisor|Advisors|Catalyst|Catalysts|Intern|Interns|ProgramSponsor|Program Sponsor|Associator|Capital and Market Facilitator|Capital Market Facilitator|CMF|Procurement|Procurement Manager|Buyer|Corporate|CapitalMarketFacilitators|BusinessAssociation)(, *(Investor|SME|SMSE|SMEs|SMSEs|Business|NonProfit|Advisor|Advisors|Catalyst|Catalysts|Intern|Interns|ProgramSponsor|Program Sponsor|Associator|Capital and Market Facilitator|Capital Market Facilitator|CMF|Procurement|Procurement Manager|Buyer|Corporate|CapitalMarketFacilitators|BusinessAssociation))*$');
   }
 
   function trustedCmf() {
