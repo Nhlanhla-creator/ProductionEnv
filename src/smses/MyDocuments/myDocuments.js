@@ -1222,7 +1222,7 @@ console.info("Download URL retrieved successfully");
                  ? `Documents for your ${getObjectiveViewConfig(primaryObjective)?.title} objective. Not every item is required.`
                  : "Upload each document once. It counts towards your BIG Score, funding, tenders and supplier checks."}
            >
-             {objectiveViewActive && <button type="button" onClick={() => setShowEverything(true)} style={{ padding: "9px 14px", background: "#F2F0E6", color: "#372C27", border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: 600, cursor: "pointer" }}>Show everything</button>}
+             {objectiveViewActive && !ngoView && <button type="button" onClick={() => setShowEverything(true)} style={{ padding: "9px 14px", background: "#F2F0E6", color: "#372C27", border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: 600, cursor: "pointer" }}>Show everything</button>}
            </PageHero>
            <div role="list" aria-label="File rules" style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
              {[["PDF, Excel or image", "#2E7D5B", "M5 3h7l4 4v10H5zM12 3v4h4"], ["Up to 10 MB a file", "#2F7A8C", "M4 14h12M10 4v8M6 8l4 4 4-4"], ["Original files only", "#754A2D", "M10 3a7 7 0 1 0 .01 0M7 10l2 2 4-4"], ["No ZIP, .exe or Drive links", "#C2352B", "M5 5l10 10M15 5L5 15"]].map(([t, c, d]) => (
