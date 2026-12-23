@@ -79,6 +79,8 @@ export function ngoMenu(items = [], goals = new Set(), { showEverything = false,
       const next = { ...item }
       if (LABELS[item.id]) next.label = LABELS[item.id]
       if (ROUTES[item.id]) next.route = ROUTES[item.id]
+      // Below Growth Suite (NGO), the Growth tools heading opens Improve Your BIG Score, not the suite overview (QA NGO-13).
+      if (item.id === "growth-tools" && !growthSuite) next.route = "/growth/improve-big-score"
       if (Array.isArray(item.subItems)) {
         next.subItems = walk(item.subItems, item.id)
         // A group whose items were all taken away goes too, unless it is a page itself.

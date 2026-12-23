@@ -26,6 +26,7 @@ import EventsPage from "../../opportunities/events/EventsPage"
 import VenturesPage from "../../ventures/VenturesPage"
 import { PageHero, VisStyle } from "../../opportunities/visuals"
 import MyActivity from "./MyActivity"
+import { useNgoAccount } from "../ngo/useNgoAccount"
 import { FundingRequestsList, AllFunderMatches } from "../../funding/sme/FundingPages"
 
 const COPPER = "#754A2D" // kit Old Copper: the active tab underline
@@ -93,10 +94,12 @@ function TabbedPage({ title, intro, tabs, hero, activity }) {
 
 // ─── My Requests ──────────────────────────────────────────────────────────────
 export function RequestFunding() {
+  // NGO words (QA NGO-12, 23 Dec 2026); SMEs unchanged.
+  const { isNgo } = useNgoAccount()
   return (
     <TabbedPage
-      title="Funding"
-      intro="What your organisation's needs to raise. Each request is matched to funders in My Opportunities."
+      title={isNgo ? "Grants and donors" : "Funding"}
+      intro={isNgo ? "What your organisation needs to raise from grants, donors and CSI. Each request is matched to funders in My Opportunities." : "What your organisation's needs to raise. Each request is matched to funders in My Opportunities."}
       tabs={[
         { id: "requests", label: "My funding requests", render: () => <FundingRequestsList /> },
         // The old profile-based form, kept until its applications are moved into funding requests.
@@ -121,11 +124,12 @@ export function RequestProductsServices() {
 }
 
 export function RequestAdvisors() {
+  const { isNgo } = useNgoAccount()
   return (
     <TabbedPage
-      title="Advisors and board members"
+      title={isNgo ? "Advisors and trustees" : "Advisors and board members"}
       activity="advisors"
-      intro="The advisors, mentors and board members you are looking for, and who matches."
+      intro={isNgo ? "The advisors, mentors and trustees you are looking for, and who matches." : "The advisors, mentors and board members you are looking for, and who matches."}
       tabs={[
         { id: "requests", label: "My requests", render: () => <AdvisorApplicationManager /> },
         { id: "matches", label: "Advisor matches", render: () => <SMSEAdvisorMatchesPage /> },
@@ -171,10 +175,11 @@ export function OpportunityTenders() {
 }
 
 export function OpportunityFunding() {
+  const { isNgo } = useNgoAccount()
   return (
     <TabbedPage
-      title="Find the capital to grow."
-      intro="Funders matched to your funding requests, with your BIG Score as each funder weighs it, and open calls."
+      title={isNgo ? "Find grants, donors and CSI funding." : "Find the capital to grow."}
+      intro={isNgo ? "Funders matched to your grant requests, and open funding calls." : "Funders matched to your funding requests, with your BIG Score as each funder weighs it, and open calls."}
       hero="finance"
       tabs={[
         // Funding redesign (14 Dec 2026): requests moved to My Requests > Funding. Until the new matching is
@@ -188,10 +193,11 @@ export function OpportunityFunding() {
 }
 
 export function OpportunitySupport() {
+  const { isNgo } = useNgoAccount()
   return (
     <TabbedPage
       title="Get the support to grow."
-      intro="Accelerators, incubators and supplier development programmes that match your organisation."
+      intro={isNgo ? "Capacity-building, incubation and development programmes that match your organisation." : "Accelerators, incubators and supplier development programmes that match your organisation."}
       hero="growth"
       tabs={[
         { id: "matches", label: "Programme matches", render: () => <SupportProgramMatchesPage /> },

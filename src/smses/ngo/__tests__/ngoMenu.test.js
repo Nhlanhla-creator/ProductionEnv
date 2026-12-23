@@ -75,3 +75,9 @@ test("Growth Suite items show only on the NGO premium plan, even with Show every
   const premium = ids(ngoMenu(menu, new Set(), { growthSuite: true }))
   expect(premium).toEqual(expect.arrayContaining(["overall-health", "commercial-performance", "commercial-performance-overview"]))
 })
+
+test("below Growth Suite (NGO) the Growth tools heading opens Improve Your BIG Score", () => {
+  const menu = [{ id: "growth-tools", label: "Growth tools", route: "/growth", subItems: [{ id: "market-pulse", label: "My Market Pulse", route: "/growth/market-pulse" }] }]
+  expect(ngoMenu(menu, new Set(), {})[0].route).toBe("/growth/improve-big-score")
+  expect(ngoMenu(menu, new Set(), { growthSuite: true })[0].route).toBe("/growth")
+})
