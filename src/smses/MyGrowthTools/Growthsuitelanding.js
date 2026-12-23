@@ -4,6 +4,8 @@ import { Info, CheckCircle, XCircle, Target, Shield, Zap } from "lucide-react";
 import { useState, useEffect } from "react";
 import { auth } from "../../firebaseConfig";
 import { onAuthStateChanged } from "firebase/auth";
+import { Navigate } from "react-router-dom";
+import { useNgoAccount } from "../ngo/useNgoAccount";
 
 // ==================== VIEWER ORIGINS ====================
 // Every cohorts table that can open this page "as" an SME writes viewOrigin
@@ -41,6 +43,15 @@ const IMPERSONATION_KEYS = [
 ];
 
 function GrowthSuiteLanding() {
+  // NGOs below Growth Suite (NGO) don't have the suite: send them to Improve Your BIG Score (QA NGO-13, 23 Dec 2026).
+  const ngo = useNgoAccount();
+  if (!ngo.loading && ngo.isNgo && !ngo.growthSuite && !sessionStorage.getItem("viewingSMEId")) {
+    return <Navigate to="/growth/improve-big-score" replace />;
+  }
+  return <GrowthSuiteLandingPage />;
+}
+
+function GrowthSuiteLandingPage() {
   const [currentUser, setCurrentUser] = useState(null);
   const [isInvestorView, setIsInvestorView] = useState(false);
   const [viewingSMEId, setViewingSMEId] = useState(null);

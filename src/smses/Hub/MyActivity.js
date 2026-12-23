@@ -7,6 +7,8 @@
 
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { useNgoAccount } from "../ngo/useNgoAccount"
+import { NGO_GOAL_EARN_INCOME } from "../ngo/ngoMenu"
 import { auth } from "../../firebaseConfig"
 import { getScopedApplicationDocuments, resolveApplicationScope } from "../../utils/application-scope"
 import { requestState } from "./requestState"
@@ -18,6 +20,8 @@ const TONES = { matching: K.info, draft: K.copper, closed: K.muted, none: K.mute
 export default function MyActivity({ current }) {
   const navigate = useNavigate()
   const [rows, setRows] = useState(null)
+  // NGOs: NGO words, and no Products and services tile unless the earn-income goal is chosen (QA NGO-12).
+  const ngo = useNgoAccount()
 
   useEffect(() => {
     let live = true
@@ -47,10 +51,13 @@ export default function MyActivity({ current }) {
     return () => { live = false; unsub() }
   }, [])
 
-  if (!rows || !rows.length) return null
+  const shown = (rows || [])
+    .filter((r) => !ngo.isNgo || r.id !== "products" || ngo.goals.has(NGO_GOAL_EARN_INCOME))
+    .map((r) => (ngo.isNgo && r.id === "advisors" ? { ...r, label: "Advisors and trustees" } : r))
+  if (!shown.length) return null
   return (
     <nav aria-label="My activity" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 8, margin: "0 0 16px", fontFamily: "Inter, system-ui, sans-serif" }}>
-      {rows.map((r) => (
+      {shown.map((r) => (
         <button key={r.id} type="button" onClick={() => navigate(r.to)} aria-current={r.id === current ? "page" : undefined}
           style={{ textAlign: "left", padding: "10px 12px", borderRadius: 12, cursor: "pointer", fontFamily: "inherit", background: r.id === current ? K.paper : "#fff", border: `1px solid ${r.id === current ? K.copper : K.line}` }}>
           <span style={{ display: "block", fontSize: 12.5, color: K.muted }}>{r.label}</span>

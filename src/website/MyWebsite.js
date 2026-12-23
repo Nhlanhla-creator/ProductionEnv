@@ -12,6 +12,8 @@ import { Globe, ExternalLink, Check, Lock, AlertTriangle, ArrowLeft, RefreshCw }
 import { BRAND, INK, STATUS, TYPE, FONT, RADIUS, ui, KIT_CSS } from "../design/kit"
 import { useCompanyWebsite, checkWebsite, saveWebsite, openWebsite, checkWebsiteLive } from "./companyWebsite"
 import { LEVELS, levelFor } from "./channels"
+import { useNgoAccount } from "../smses/ngo/useNgoAccount"
+import { NGO_GOAL_EARN_INCOME } from "../smses/ngo/ngoMenu"
 
 const named = (a) => (Array.isArray(a) ? a.filter((x) => String(x?.name || "").trim()) : [])
 const list = (a) => (Array.isArray(a) ? a.filter(Boolean) : [])
@@ -82,6 +84,13 @@ function AddressForm({ site, initial = "", onSaved, cta = "Save my website" }) {
   )
 }
 
+/** "Prefer your own supplier?" with a link to buying requests. Left out for NGOs that don't see that page (QA NGO-09). */
+function AskSuppliers() {
+  const ngo = useNgoAccount()
+  if (ngo.isNgo && !ngo.goals.has(NGO_GOAL_EARN_INCOME)) return null
+  return <>Prefer your own supplier?{" "}<a href="/requests/products-services" style={{ color: BRAND.oldCopper, fontWeight: 600 }}>Ask suppliers on BIG Marketplace</a>.</>
+}
+
 /** No website yet: the digital-presence journey (brief section 3). */
 function Setup({ site }) {
   const navigate = useNavigate()
@@ -113,8 +122,7 @@ function Setup({ site }) {
       )}
       {owner && (
         <p style={{ ...TYPE.small, color: INK.muted, margin: 0, maxWidth: 560 }}>
-          "Create my website" shows BIG's website packages in Improve Your BIG Score. Prefer your own supplier?{" "}
-          <a href="/requests/products-services" style={{ color: BRAND.oldCopper, fontWeight: 600 }}>Ask suppliers on BIG Marketplace</a>.
+          "Create my website" shows BIG's website packages in Improve Your BIG Score. <AskSuppliers />
         </p>
       )}
     </Panel>
@@ -164,7 +172,7 @@ function NotActive({ site, onRetry, checking }) {
       <button type="button" onClick={onRetry} disabled={checking} style={{ ...ui.quiet, color: INK.muted, fontWeight: 500 }}><RefreshCw size={14} aria-hidden="true" /> {checking ? "Checking..." : "Check again"}</button>
       {owner && (
         <p style={{ ...TYPE.small, color: INK.muted, margin: 0, maxWidth: 560 }}>
-          "Sign up for a website" shows BIG's website packages. Prefer your own supplier? <a href="/requests/products-services" style={{ color: BRAND.oldCopper, fontWeight: 600 }}>Ask suppliers on BIG Marketplace</a>.
+          "Sign up for a website" shows BIG's website packages. <AskSuppliers />
         </p>
       )}
     </Panel>

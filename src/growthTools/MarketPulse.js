@@ -10,6 +10,8 @@
  */
 import React, { useState } from "react";
 import { C, btn, fld, Pill, Card, usePlan, useLocal } from "./common";
+import { useNgoAccount } from "../smses/ngo/useNgoAccount";
+import { NGO_GOAL_EARN_INCOME } from "../smses/ngo/ngoMenu";
 
 // Topics found from the profile and Growth Suite (sample).
 export const AUTO_TOPICS = [
@@ -29,6 +31,9 @@ export const SAMPLE_NEWS = [
 
 export default function MarketPulse() {
   const { growthSuite } = usePlan();
+  // NGOs: no link to Tenders unless they earn income, and NGO words (QA NGO-09, 23 Dec 2026).
+  const ngo = useNgoAccount();
+  const showTenders = !ngo.isNgo || ngo.goals.has(NGO_GOAL_EARN_INCOME);
   const [cfg, setCfg] = useLocal("bigPulse:settings", { on: false, email: true, freq: "weekly", whatsapp: false, off: [], custom: [] });
   const [add, setAdd] = useState("");
   const [topic, setTopic] = useState("all");
@@ -38,10 +43,12 @@ export default function MarketPulse() {
   const set = (patch) => setCfg({ ...cfg, ...patch });
   return (
     <div style={{ padding: 20, display: "grid", gap: 14, maxWidth: 1100 }}>
-      <div><h1 style={{ margin: 0, fontSize: 26, color: C.ink }}>My market pulse</h1><p style={{ margin: "4px 0 0", fontSize: 14, color: C.body }}>News that affects your organisation: your sector, provinces, commodities, customers and the rules you work under. Tenders and funding calls stay in <a href="/opportunities/tenders" style={{ color: C.plum }}>Tenders</a> and <a href="/opportunities/funding" style={{ color: C.plum }}>Funding</a>.</p></div>
+      <div><h1 style={{ margin: 0, fontSize: 26, color: C.ink }}>My market pulse</h1><p style={{ margin: "4px 0 0", fontSize: 14, color: C.body }}>{ngo.isNgo ? "News that affects your organisation: your focus areas, provinces, funders and the rules you work under." : "News that affects your organisation: your sector, provinces, commodities, customers and the rules you work under."} {showTenders
+        ? <>Tenders and funding calls stay in <a href="/opportunities/tenders" style={{ color: C.plum }}>Tenders</a> and <a href="/opportunities/funding" style={{ color: C.plum }}>Funding</a>.</>
+        : <>Funding calls stay in <a href="/opportunities/funding" style={{ color: C.plum }}>Funding calls</a>.</>}</p></div>
       <Card title="Your settings" aside={cfg.on ? "On" : "Off until you turn it on"}>
         <div style={{ display: "grid", gap: 8, fontSize: 14, color: C.body }}>
-          <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={cfg.on} onChange={(e) => set({ on: e.target.checked })} /><strong style={{ color: C.ink }}>Send me market news for my business</strong></label>
+          <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={cfg.on} onChange={(e) => set({ on: e.target.checked })} /><strong style={{ color: C.ink }}>{ngo.isNgo ? "Send me news for my organisation" : "Send me market news for my business"}</strong></label>
           {cfg.on && <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center" }}>
             <label style={{ display: "flex", gap: 6 }}><input type="checkbox" checked={cfg.email} onChange={(e) => set({ email: e.target.checked })} />Email digest</label>
             <label style={{ display: "flex", gap: 6, alignItems: "center" }}>How often<select aria-label="How often" value={cfg.freq} onChange={(e) => set({ freq: e.target.value })} style={{ ...fld, width: "auto" }}><option value="weekly">Weekly</option><option value="daily" disabled={!growthSuite}>Daily{growthSuite ? "" : " (Growth Suite)"}</option></select></label>
