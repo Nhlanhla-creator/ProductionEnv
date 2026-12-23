@@ -39,12 +39,12 @@ export const roleRoutes = {
   "SMSE Dashboard": "/profile",
   "My dashboard": "/profile",
   "Associator Portal": "/associator-profile",
-  "BIG Prism": "/procurement/profile",
-  Corporate: "/procurement/profile",
-  "Procurement Portal": "/procurement/profile",
-  Procurement: "/procurement/profile",
-  "Procurement Manager": "/procurement/profile",
-  Buyer: "/procurement/profile",
+  "BIG Prism": "/procurement/home",
+  Corporate: "/procurement/home",
+  "Procurement Portal": "/procurement/home",
+  Procurement: "/procurement/home",
+  "Procurement Manager": "/procurement/home",
+  Buyer: "/procurement/home",
 }
 
 // Available role options for each profile type
