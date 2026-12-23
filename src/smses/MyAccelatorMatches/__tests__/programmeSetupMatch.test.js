@@ -1,7 +1,7 @@
-import { scoreSetupProgramme, setupIntakeClosed, setupNotOpenYet, setupDeadline, isLiveSetupProgramme } from "../programmeSetupMatch"
+import { scoreSetupProgramme, setupIntakeClosed, setupNotOpenYet, setupDeadline, isLiveSetupProgramme, setupHiddenReason, hasMatchingCriteria } from "../programmeSetupMatch"
 import { listSupportRows } from "../supportVisibility"
 
-const ngo = { entityOverview: { operationStage: "Growth", province: "Gauteng", focusAreas: ["Education", "Youth Development"] } }
+const ngo = { entityOverview: { operationStage: "Growth", operatingCountries: ["South Africa"], operatingProvinces: ["Gauteng"], focusAreas: ["Education", "Youth Development"] } }
 const prog = (mp = {}, extra = {}) => ({ programmeName: "Youth Lab", intakeStatus: "open", matchingPreferences: mp, ...extra })
 
 describe("Programme Setup matching (23 Dec)", () => {
@@ -31,11 +31,27 @@ describe("Programme Setup matching (23 Dec)", () => {
     expect(setupIntakeClosed(prog({}, { applicationBrief: { applicationWindow: "fixed_window", closingDate: "2027-01-31" } }), today)).toBe(false)
     expect(setupNotOpenYet(prog({}, { intakeStatus: "upcoming" }))).toBe(true)
     expect(setupDeadline(prog({}, { intakeStatus: "upcoming" }))).toBe("Not open yet")
-    expect(isLiveSetupProgramme(prog({}, { status: "archived" }))).toBe(false)
+    expect(isLiveSetupProgramme(prog({ geographicScope: "national" }, { status: "archived" }))).toBe(false)
   })
   test("closed intake rows are hidden with the closed ones", () => {
     const out = listSupportRows([{ id: "a", matchPercentage: 90, intakeClosed: true, deadline: "Rolling" }, { id: "b", matchPercentage: 90, deadline: "Not open yet" }])
     expect(out.listed.map((r) => r.id)).toEqual(["b"])
     expect(out.hiddenClosed).toBe(1)
+  })
+})
+
+describe("only published programmes with criteria are shown (23 Dec)", () => {
+  test("draft, no criteria, published", () => {
+    expect(setupHiddenReason(prog({ geographicScope: "national" }, { status: "draft" }))).toBe("draft")
+    expect(setupHiddenReason(prog({}, { status: "published" }))).toBe("no_criteria")
+    expect(setupHiddenReason(prog({ geographicScope: "national" }, { status: "published" }))).toBe(null)
+    expect(hasMatchingCriteria(prog({ acceptedLifecycleStages: ["idea"], lifecycleStageRule: "not_relevant" }))).toBe(false)
+  })
+  test("an NGO's own stage words and an older province field count", () => {
+    const thrive = { entityOverview: { operationStage: "Established", province: "Gauteng" } }
+    const r = scoreSetupProgramme(thrive, prog({ acceptedLifecycleStages: ["early_trading", "established"], lifecycleStageRule: "preferred", geographicScope: "national" }))
+    expect(r.score).toBe(100)
+    const idea = scoreSetupProgramme(thrive, prog({ acceptedLifecycleStages: ["idea", "prototype_pre_launch"], lifecycleStageRule: "must_meet", geographicScope: "national" }))
+    expect(idea.score).toBeLessThanOrEqual(40)
   })
 })
