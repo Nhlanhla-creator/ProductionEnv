@@ -5,7 +5,7 @@ function ProcurementSidebar() {
   return (
     <Sidebar
       menuItems={procurementMenuItems}
-      portalTitle="Procurement Portal"
+      portalTitle="BIG Prism"
       userCollection="universalProfiles"
       userNameField="entityOverview.registeredName"
       storageKey="procurementSidebarCollapsed"

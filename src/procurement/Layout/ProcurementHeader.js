@@ -1,6 +1,4 @@
-import React, { useEffect } from "react"
-import { doc, updateDoc } from "firebase/firestore"
-import { db } from "../../firebaseConfig"
+import React from "react"
 import Header from "../../components/profile/header/Header"
 import { useHeaderProfile } from "../../hooks/useHeaderProfile"
 import { useMessages } from "../../hooks/useMessages"
@@ -12,8 +10,8 @@ function ProcurementHeader() {
     collection: "universalProfiles",
     nameField: "contactDetails.contactName",
     logoField: "entityOverview.companyLogo",
-    portalName: "Procurement Portal",
-    fallbackName: "Procurement Lead",
+    portalName: "BIG Prism",
+    fallbackName: "your organisation",
   }
 
   const { user, userName, profileLogo, profileData } = useHeaderProfile(
@@ -25,20 +23,6 @@ function ProcurementHeader() {
 
   const { unreadCount } = useMessages(user)
   const { availableRoles, selectedRole, addRole, removeRole } = useRoles()
-
-  // Auto-prune accidental legacy roles for dedicated Procurement users
-  useEffect(() => {
-    if (user && availableRoles.includes("Procurement") && (availableRoles.includes("SMSEs") || availableRoles.includes("Corporate"))) {
-      const cleaned = availableRoles.filter((r) => r !== "SMSEs" && r !== "Corporate")
-      if (cleaned.length > 0) {
-        updateDoc(doc(db, "users", user.uid), {
-          role: cleaned.join(","),
-          roleArray: cleaned,
-          currentRole: "Procurement",
-        }).catch((e) => console.warn("Role cleanup error:", e))
-      }
-    }
-  }, [user, availableRoles])
 
   return (
     <Header

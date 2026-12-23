@@ -39,6 +39,8 @@ export const roleRoutes = {
   "SMSE Dashboard": "/profile",
   "My dashboard": "/profile",
   "Associator Portal": "/associator-profile",
+  "BIG Prism": "/procurement/profile",
+  Corporate: "/procurement/profile",
   "Procurement Portal": "/procurement/profile",
   Procurement: "/procurement/profile",
   "Procurement Manager": "/procurement/profile",
@@ -120,8 +122,8 @@ export const headerProfiles = {
     collection: "universalProfiles",
     nameField: "contactDetails.contactName",
     logoField: "entityOverview.companyLogo",
-    portalName: "Procurement Portal",
-    fallbackName: "Procurement Lead",
+    portalName: "BIG Prism",
+    fallbackName: "your organisation",
   },
 }
 
@@ -143,7 +145,7 @@ const CANONICAL_ALIASES = {
   programsponsor: "programsponsor", programsponsors: "programsponsor", sponsor: "programsponsor",
   associator: "associator", associators: "associator", association: "associator", associatorportal: "associator",
   cmf: "cmf", cmfs: "cmf", capitalmarketfacilitator: "cmf", capitalmarketfacilitators: "cmf", capitalandmarketfacilitator: "cmf", capitalandmarketfacilitators: "cmf", capitalmarketsfacilitator: "cmf", marketfacilitator: "cmf", facilitator: "cmf", facilitators: "cmf", cmfdashboard: "cmf",
-  procurement: "procurement", buyer: "procurement", procurementportal: "procurement",
+  procurement: "procurement", buyer: "procurement", procurementportal: "procurement", bigprism: "procurement",
 }
 
 export const isSameRole = (a, b) => {
