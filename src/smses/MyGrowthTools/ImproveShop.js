@@ -59,7 +59,7 @@ function Price({ excl, unit, from, size = 18 }) {
   )
 }
 
-function ItemCard({ item, picks, setPick, removePick }) {
+export function ItemCard({ item, picks, setPick, removePick }) {
   const chosen = picks[item.sku]
   const [tier, setTier] = useState(chosen || item.tiers[0].tier)
   useEffect(() => { if (chosen) setTier(chosen) }, [chosen])
@@ -96,7 +96,7 @@ function ItemCard({ item, picks, setPick, removePick }) {
   )
 }
 
-function BundleCard({ bundle, picks, choose, applied }) {
+export function BundleCard({ bundle, picks, choose, applied }) {
   const list = listPrice(bundle)
   const saving = list - bundle.price
   const covered = bundle.parts.every((p) => picks[p.sku] && (!p.tier || picks[p.sku] === p.tier))
@@ -118,8 +118,8 @@ function BundleCard({ bundle, picks, choose, applied }) {
   )
 }
 
-const grid = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 250px), 1fr))", gap: 12 }
-function Group({ title, children, note }) {
+export const grid = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 250px), 1fr))", gap: 12 }
+export function Group({ title, children, note }) {
   return (
     <section style={{ display: "grid", gap: 10 }}>
       <div>
@@ -206,7 +206,7 @@ function CapitalAppeal() {
   )
 }
 
-function Summary({ cart, picks, cards, clear, onRequest, removePick, setCards }) {
+export function Summary({ cart, picks, cards, clear, onRequest, removePick, setCards }) {
   const near = nearBundles(picks)
   const empty = cart.lines.length === 0
   return (
@@ -260,7 +260,7 @@ function Summary({ cart, picks, cards, clear, onRequest, removePick, setCards })
   )
 }
 
-function RequestDialog({ cart, onClose, onSent }) {
+export function RequestDialog({ cart, onClose, onSent, disclaimers = DISCLAIMERS, licenceLine = "Templates are for my business's own use. I won't resell or share them, and I'll have them checked by my own attorney where needed.", catalogueVersion = "v1.1" }) {
   const [notes, setNotes] = useState("")
   const [agree, setAgree] = useState(false)
   const [licence, setLicence] = useState(false)
@@ -278,7 +278,7 @@ function RequestDialog({ cart, onClose, onSent }) {
         lines: cart.lines.map((l) => ({ kind: l.kind, sku: l.sku || null, bundleId: l.kind === "bundle" ? l.id : null, skus: l.skus || null, name: l.name, tier: l.tier || null, priceExclVat: l.price, from: !!(l.from || l.scoped), quote: !!l.quote, unit: l.unit || "once", gaps: [...new Set([l.sku, ...(l.skus || [])].flatMap((k) => (itemBySku[k] && itemBySku[k].gaps) || []))] })),
         subtotalExclVat: cart.subtotal, vat: cart.vat, totalInclVat: cart.total, savings: cart.savings, hasFrom: cart.hasFrom,
         thirdPartyFees: cart.fees, notes: notes.trim() || null, disclaimersAccepted: true, templateLicenceAccepted: cart.hasTemplates ? true : null,
-        catalogueVersion: "v1.1", createdAt: serverTimestamp(),
+        catalogueVersion, createdAt: serverTimestamp(),
       })
       onSent()
     } catch (e) {
@@ -300,7 +300,7 @@ function RequestDialog({ cart, onClose, onSent }) {
         </label>
         <div style={{ background: C.soft, borderRadius: 12, padding: "12px 14px", fontSize: 13, color: "#372C27", display: "grid", gap: 6 }}>
           <strong style={{ fontSize: 13.5 }}>Please read</strong>
-          {DISCLAIMERS.map((d) => <span key={d}>{d}</span>)}
+          {disclaimers.map((d) => <span key={d}>{d}</span>)}
         </div>
         <label style={{ display: "flex", gap: 10, fontSize: 14, alignItems: "flex-start" }}>
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} style={{ width: 18, height: 18, marginTop: 2, accentColor: C.brown }} />
@@ -309,7 +309,7 @@ function RequestDialog({ cart, onClose, onSent }) {
         {cart.hasTemplates && (
           <label style={{ display: "flex", gap: 10, fontSize: 14, alignItems: "flex-start" }}>
             <input type="checkbox" checked={licence} onChange={(e) => setLicence(e.target.checked)} style={{ width: 18, height: 18, marginTop: 2, accentColor: C.brown }} />
-            Templates are for my business's own use. I won't resell or share them, and I'll have them checked by my own attorney where needed.
+            {licenceLine}
           </label>
         )}
         {error && <div role="alert" style={{ color: "#8E241C", fontSize: 13.5 }}>{error}</div>}
@@ -322,7 +322,7 @@ function RequestDialog({ cart, onClose, onSent }) {
   )
 }
 
-function MyRequests({ refresh }) {
+export function MyRequests({ refresh }) {
   const [rows, setRows] = useState([])
   useEffect(() => {
     const user = getAuth().currentUser
