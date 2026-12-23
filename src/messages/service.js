@@ -141,6 +141,8 @@ const LINKS = [
   ["catalystApplications", "smeId", "catalystId", "catalystName", "Support programme", "/opportunities/support", "Open support programmes"],
   ["internshipApplications", "sponsorId", "applicantId", "internName", "Intern", "/requests/interns", "Open intern requests"],
   ["internshipApplications", "applicantId", "sponsorId", "sponsorName", "Internship sponsor", "/requests/interns", "Open intern requests"],
+  // Advisor round (23 Dec 2026): an advisor's SMEs/NGOs, from the advisor's own view of each match.
+  ["AdvisorApplications", "advisorId", "smeId", "smeName", "SME/NGO", "/advisor-dashboard", "Open My Requests"],
 ]
 export async function loadPeople(uid) {
   const people = {}

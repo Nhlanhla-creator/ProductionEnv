@@ -425,3 +425,63 @@ export function mergePrivate(profile = {}, priv = {}) {
   PRIVATE_FIELDS.forEach((k) => { if (priv && priv[k] !== undefined) merged[k] = priv[k] })
   return merged
 }
+
+/**
+ * My Clients (advisor round, 23 Dec 2026; agreed with the product owner the same day).
+ * A client is a request at Engaged (active) or one that reached Engaged and was later closed (past).
+ * Requests that were declined or closed before engagement are not clients. Archived clients are hidden
+ * unless asked for. Meetings are the advisor's smeCalendarEvents; notes come from the advisor's private
+ * record (advisorProfiles/{uid}/private/clients), keyed by the SME/NGO's id.
+ */
+const asDate = (v) => {
+  if (!v) return null
+  const d = typeof v.toDate === "function" ? v.toDate() : new Date(v)
+  return Number.isNaN(d.getTime()) ? null : d
+}
+const CANCELLED = /cancel|declin|reject/i
+const HELD = /confirm|accept|complet|schedul|held/i
+
+/** When a meeting is (or was), from its confirmed date or its first proposed date. */
+export function meetingDate(m = {}) {
+  return asDate(m.scheduledDate) || asDate(((m.availableDates || [])[0] || {}).date)
+}
+
+export function everEngaged(row = {}) {
+  if (stageOf(row.status) === "engaged") return true
+  if (/completed|deal successful/i.test(String(row.status || ""))) return true
+  return (row.statusHistory || []).some((h) => h && stageOf(h.status) === "engaged")
+}
+
+export function clientList(rows = [], meetings = [], notes = {}, now = Date.now(), { showArchived = false } = {}) {
+  const t = now instanceof Date ? now.getTime() : now
+  const out = { active: [], past: [], archived: 0 }
+  rows.forEach((row) => {
+    if (!everEngaged(row)) return
+    if (row.archived) { out.archived += 1; if (!showArchived) return }
+    const who = [row.smeUserId, row.smeId].filter(Boolean)
+    const mine = meetings
+      .filter((m) => who.includes(m.smeId))
+      .map((m) => ({ ...m, when: meetingDate(m), state: String(m.meetingStatus || m.status || "") }))
+      .filter((m) => m.when && !CANCELLED.test(m.state))
+    const held = mine.filter((m) => m.when.getTime() < t && HELD.test(m.state))
+    const next = mine.filter((m) => m.when.getTime() >= t).sort((a, b) => a.when - b.when)[0] || null
+    const contacts = [asDate(row.lastActivity), asDate(row.updatedAt), ...held.map((m) => m.when)].filter(Boolean)
+    const history = (row.statusHistory || []).filter((h) => h && stageOf(h.status) === "engaged").map((h) => asDate(h.at)).filter(Boolean)
+    const note = (notes && notes[row.smeId]) || null
+    const client = {
+      ...row,
+      since: history.sort((a, b) => a - b)[0] || asDate(row.engagedAt) || asDate(row.createdAt),
+      sessionsHeld: held.length,
+      nextSession: next ? { when: next.when, title: next.title || next.purpose || "Session", where: next.location || "" } : null,
+      lastContact: contacts.sort((a, b) => b - a)[0] || null,
+      note: note && note.text ? note.text : "",
+      noteUpdatedAt: note ? asDate(note.updatedAt) : null,
+    }
+    if (stageOf(row.status) === "engaged") out.active.push(client)
+    else out.past.push(client)
+  })
+  const byRecent = (a, b) => ((b.lastContact || 0) - (a.lastContact || 0))
+  out.active.sort(byRecent)
+  out.past.sort(byRecent)
+  return out
+}
