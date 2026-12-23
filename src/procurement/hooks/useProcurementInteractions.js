@@ -1,10 +1,11 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
-import { collection, query, where, getDocs, addDoc, updateDoc, doc, serverTimestamp, orderBy } from "firebase/firestore"
+import { useCallback, useMemo } from "react"
+import { addDoc, collection } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
 import { useTenantScope } from "../../context/TenantScopeContext"
 import { samplesAllowed } from "../../utils/siteMode"
+import { notify, usePrismRecords } from "./prismRecords"
 
 const LOCAL_STORAGE_INTERACTIONS_KEY = "procurement_interactions_v1"
 const LOCAL_STORAGE_SHORTLIST_KEY = "procurement_shortlists_v1"
@@ -135,308 +136,163 @@ const INITIAL_MOCK_INTERACTIONS = [
 // Sample requests and decisions: white-label demos and the test site only
 const labelled = (list) => list.map((x) => ({ ...x, supplierName: `${x.supplierName} (sample)` }))
 
+const isSample = (name) => /\(sample\)$/.test(name || "")
+
 export function useProcurementInteractions() {
   const isWL = useTenantScope()?.isWhiteLabel === true
-  const samples = (list) => (isWL ? list : samplesAllowed() ? labelled(list) : [])
+  const showSamples = samplesAllowed()
+  const [sampleRequests, sampleDecisions, sampleHandoffs] = useMemo(
+    () =>
+      [INITIAL_MOCK_INTERACTIONS, INITIAL_MOCK_DECISIONS, INITIAL_MOCK_HANDOFFS].map((list) =>
+        isWL ? list : showSamples ? labelled(list) : []
+      ),
+    [isWL, showSamples]
+  )
+  const wlOnly = (key) => (isWL ? { key } : null)
 
-  const [interactions, setInteractions] = useState(() => {
-    try {
-      const saved = localStorage.getItem(LOCAL_STORAGE_INTERACTIONS_KEY)
-      if (saved) return JSON.parse(saved)
-    } catch {}
-    return samples(INITIAL_MOCK_INTERACTIONS)
-  })
+  const requests = usePrismRecords("requests", { samples: sampleRequests, tenant: wlOnly(LOCAL_STORAGE_INTERACTIONS_KEY) })
+  const shortlist = usePrismRecords("shortlist", { tenant: wlOnly(LOCAL_STORAGE_SHORTLIST_KEY) })
+  const decisions = usePrismRecords("decisions", { samples: sampleDecisions, tenant: wlOnly(LOCAL_STORAGE_DECISIONS_KEY) })
+  const handoffs = usePrismRecords("handoffs", { samples: sampleHandoffs, tenant: wlOnly(LOCAL_STORAGE_HANDOFFS_KEY) })
 
-  const [shortlists, setShortlists] = useState(() => {
-    try {
-      const saved = localStorage.getItem(LOCAL_STORAGE_SHORTLIST_KEY)
-      if (saved) return JSON.parse(saved)
-    } catch {}
-    return []
-  })
+  const { save: saveRequest, find: findRequest } = requests
+  const { save: saveShortlisted, remove: removeShortlisted, find: findShortlisted } = shortlist
+  const { save: saveDecision } = decisions
+  const { save: saveHandoff, find: findHandoff } = handoffs
 
-  const [loading, setLoading] = useState(false)
-
-  // Fetch interactions from Firestore if authenticated
-  useEffect(() => {
-    const fetchInteractions = async () => {
+  // Ask a supplier for information. Resolves to the request, or null if it wasn't saved.
+  const createRFI = useCallback(
+    async ({ supplierId, supplierName, type, subject, details, dueDate, requiresUpload }) => {
       const user = auth.currentUser
-      if (!user) return
+      const buyerName = user?.displayName || "Procurement Manager"
+      const request = {
+        id: `rfi_${Date.now()}`,
+        supplierId,
+        supplierName,
+        type: type || "Information Clarification",
+        subject,
+        details,
+        dueDate,
+        requiresUpload: !!requiresUpload,
+        status: "Open", // Open -> Submitted -> Under Review -> Resolved
+        createdBy: buyerName,
+        buyerId: user?.uid || "guest_buyer",
+        buyerRole: "Procurement Manager",
+        createdAt: new Date().toISOString(),
+        responses: [],
+      }
+      if (!(await saveRequest(request))) return null
 
-      try {
-        setLoading(true)
-        const q = query(
-          collection(db, "procurementInteractions"),
-          where("buyerId", "==", user.uid),
-          orderBy("createdAt", "desc")
-        )
-        const snap = await getDocs(q).catch(() => null)
-        if (snap && !snap.empty) {
-          const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-          setInteractions(list)
-          localStorage.setItem(LOCAL_STORAGE_INTERACTIONS_KEY, JSON.stringify(list))
+      if (!isWL && user && !isSample(supplierName)) {
+        try {
+          await addDoc(collection(db, "messages"), {
+            to: supplierId,
+            toName: supplierName,
+            from: user.uid,
+            fromName: buyerName,
+            subject: `Request for information: ${subject}`,
+            content: details,
+            date: new Date().toISOString(),
+            read: false,
+            type: "inbox",
+            linkTo: "/opportunities/customers",
+          })
+        } catch (err) {
+          console.error("[BIG Prism] request saved, message not sent:", err)
+          notify(`Your request is saved, but the message to ${supplierName} wasn't sent.`)
         }
-      } catch (err) {
-        console.warn("[useProcurementInteractions] Remote fetch fallback to local:", err)
-      } finally {
-        setLoading(false)
       }
-    }
+      return request
+    },
+    [isWL, saveRequest]
+  )
 
-    fetchInteractions()
-  }, [])
+  const updateRFIStatus = useCallback(
+    (requestId, status) => {
+      const request = findRequest(requestId)
+      return request ? saveRequest({ ...request, status }) : Promise.resolve(false)
+    },
+    [findRequest, saveRequest]
+  )
 
-  // Create a structured RFI
-  const createRFI = useCallback(async ({
-    supplierId,
-    supplierName,
-    type,
-    subject,
-    details,
-    dueDate,
-    requiresUpload,
-  }) => {
-    const user = auth.currentUser
-    const buyerName = user?.displayName || "Procurement Manager"
-    const buyerId = user?.uid || "guest_buyer"
+  const addToShortlist = useCallback(
+    (supplier, reason = "Qualified in Matched Suppliers Grid") =>
+      findShortlisted(supplier.id)
+        ? Promise.resolve(true)
+        : saveShortlisted({
+            id: supplier.id,
+            supplierId: supplier.id,
+            supplierName: supplier.name,
+            offeringCategory: supplier.offeringCategory,
+            location: supplier.location,
+            bigScore: supplier.bigScore,
+            requirementFit: supplier.requirementFit,
+            reason,
+            shortlistedBy: auth.currentUser?.displayName || "Procurement Lead",
+            timestamp: new Date().toISOString(),
+          }),
+    [findShortlisted, saveShortlisted]
+  )
 
-    const newRFI = {
-      id: `rfi_${Date.now()}`,
-      supplierId,
-      supplierName,
-      type: type || "Information Clarification",
-      subject,
-      details,
-      dueDate,
-      requiresUpload: !!requiresUpload,
-      status: "Open", // Open -> Submitted -> Under Review -> Resolved
-      createdBy: buyerName,
-      buyerId,
-      buyerRole: "Procurement Manager",
-      createdAt: new Date().toISOString(),
-      responses: [],
-    }
-
-    setInteractions((prev) => {
-      const next = [newRFI, ...prev]
-      try {
-        localStorage.setItem(LOCAL_STORAGE_INTERACTIONS_KEY, JSON.stringify(next))
-      } catch {}
-      return next
-    })
-
-    // Also persist to Firestore if available
-    try {
-      if (user) {
-        await addDoc(collection(db, "procurementInteractions"), {
-          ...newRFI,
-          createdAt: serverTimestamp(),
-        })
-
-        // Emit notification into messages collection for the supplier
-        await addDoc(collection(db, "messages"), {
-          to: supplierId,
-          toName: supplierName,
-          from: buyerId,
-          fromName: buyerName,
-          subject: `📋 New Procurement RFI: ${subject}`,
-          content: details,
-          date: new Date().toISOString(),
-          read: false,
-          type: "inbox",
-          linkTo: "/opportunities/customers",
-        })
-      }
-    } catch (err) {
-      console.warn("[useProcurementInteractions] Firestore write deferred:", err)
-    }
-
-    return newRFI
-  }, [])
-
-  // Update RFI Status
-  const updateRFIStatus = useCallback(async (rfiId, newStatus) => {
-    setInteractions((prev) => {
-      const next = prev.map((item) => (item.id === rfiId ? { ...item, status: newStatus } : item))
-      try {
-        localStorage.setItem(LOCAL_STORAGE_INTERACTIONS_KEY, JSON.stringify(next))
-      } catch {}
-      return next
-    })
-
-    try {
-      const user = auth.currentUser
-      if (user && db) {
-        await updateDoc(doc(db, "procurementInteractions", rfiId), {
-          status: newStatus,
-          updatedAt: serverTimestamp(),
-        })
-      }
-    } catch (err) {
-      // Non-fatal
-    }
-  }, [])
-
-  // Add Supplier to Shortlist
-  const addToShortlist = useCallback((supplier, reason = "Qualified in Matched Suppliers Grid") => {
-    const user = auth.currentUser
-    const item = {
-      supplierId: supplier.id,
-      supplierName: supplier.name,
-      offeringCategory: supplier.offeringCategory,
-      location: supplier.location,
-      bigScore: supplier.bigScore,
-      requirementFit: supplier.requirementFit,
-      reason,
-      shortlistedBy: user?.displayName || "Procurement Lead",
-      timestamp: new Date().toISOString(),
-    }
-
-    setShortlists((prev) => {
-      if (prev.some((s) => s.supplierId === supplier.id)) return prev
-      const next = [item, ...prev]
-      try {
-        localStorage.setItem(LOCAL_STORAGE_SHORTLIST_KEY, JSON.stringify(next))
-      } catch {}
-      return next
-    })
-  }, [])
-
-  // Remove from Shortlist
-  const removeFromShortlist = useCallback((supplierId) => {
-    setShortlists((prev) => {
-      const next = prev.filter((s) => s.supplierId !== supplierId)
-      try {
-        localStorage.setItem(LOCAL_STORAGE_SHORTLIST_KEY, JSON.stringify(next))
-      } catch {}
-      return next
-    })
-  }, [])
-
+  const shortlists = shortlist.records
   const isShortlisted = useCallback(
     (supplierId) => shortlists.some((s) => s.supplierId === supplierId),
     [shortlists]
   )
 
-  const [stageDecisions, setStageDecisions] = useState(() => {
-    try {
-      const saved = localStorage.getItem(LOCAL_STORAGE_DECISIONS_KEY)
-      if (saved) return JSON.parse(saved)
-    } catch {}
-    return samples(INITIAL_MOCK_DECISIONS)
-  })
-
-  const [portalHandoffs, setPortalHandoffs] = useState(() => {
-    try {
-      const saved = localStorage.getItem(LOCAL_STORAGE_HANDOFFS_KEY)
-      if (saved) return JSON.parse(saved)
-    } catch {}
-    return samples(INITIAL_MOCK_HANDOFFS)
-  })
-
-  // Record an auditable Stage-Gate Decision
-  const recordStageDecision = useCallback(async (decisionData) => {
-    const user = auth.currentUser
-    const newDecision = {
-      id: `decision_${Date.now()}`,
-      ...decisionData,
-      approver: decisionData.approver || user?.displayName || "Procurement Approver",
-      timestamp: new Date().toISOString(),
-    }
-
-    setStageDecisions((prev) => {
-      const next = [newDecision, ...prev]
-      try {
-        localStorage.setItem(LOCAL_STORAGE_DECISIONS_KEY, JSON.stringify(next))
-      } catch {}
-      return next
-    })
-
-    try {
-      if (user && db) {
-        await addDoc(collection(db, "procurementStageDecisions"), {
-          ...newDecision,
-          buyerId: user.uid,
-          createdAt: serverTimestamp(),
-        })
+  // A stage decision is written once and never changed
+  const recordStageDecision = useCallback(
+    async (data) => {
+      const decision = {
+        id: `decision_${Date.now()}`,
+        ...data,
+        approver: data.approver || auth.currentUser?.displayName || "Procurement Approver",
+        timestamp: new Date().toISOString(),
       }
-    } catch (err) {
-      console.warn("[useProcurementInteractions] Firestore stage decision write deferred:", err)
-    }
+      return (await saveDecision(decision)) ? decision : null
+    },
+    [saveDecision]
+  )
 
-    return newDecision
-  }, [])
+  // One external portal record per supplier
+  const portalHandoffs = handoffs.records
+  const recordPortalHandoff = useCallback(
+    async (data) => {
+      const current = portalHandoffs.find((h) => h.id === data.id || h.supplierId === data.supplierId)
+      const handoff = { ...data, id: current?.id || data.id || `handoff_${Date.now()}`, updatedAt: new Date().toISOString() }
+      return (await saveHandoff(handoff)) ? handoff : null
+    },
+    [portalHandoffs, saveHandoff]
+  )
 
-  // Record / update external portal handoff
-  const recordPortalHandoff = useCallback(async (handoffData) => {
-    const user = auth.currentUser
-    const handoff = {
-      id: handoffData.id || `handoff_${Date.now()}`,
-      ...handoffData,
-      updatedAt: new Date().toISOString(),
-    }
+  const updatePortalHandoffStatus = useCallback(
+    (handoffId, status) => {
+      const handoff = findHandoff(handoffId)
+      return handoff ? saveHandoff({ ...handoff, status, updatedAt: new Date().toISOString() }) : Promise.resolve(false)
+    },
+    [findHandoff, saveHandoff]
+  )
 
-    setPortalHandoffs((prev) => {
-      const existingIdx = prev.findIndex((h) => h.id === handoff.id || h.supplierId === handoff.supplierId)
-      let next
-      if (existingIdx >= 0) {
-        next = [...prev]
-        next[existingIdx] = handoff
-      } else {
-        next = [handoff, ...prev]
-      }
-      try {
-        localStorage.setItem(LOCAL_STORAGE_HANDOFFS_KEY, JSON.stringify(next))
-      } catch {}
-      return next
-    })
-
-    try {
-      if (user && db) {
-        await addDoc(collection(db, "procurementPortalHandoffs"), {
-          ...handoff,
-          buyerId: user.uid,
-          updatedAt: serverTimestamp(),
-        })
-      }
-    } catch (err) {
-      console.warn("[useProcurementInteractions] Firestore portal handoff write deferred:", err)
-    }
-
-    return handoff
-  }, [])
-
-  // Update status of existing portal handoff
-  const updatePortalHandoffStatus = useCallback((handoffId, newStatus) => {
-    setPortalHandoffs((prev) => {
-      const next = prev.map((h) => (h.id === handoffId ? { ...h, status: newStatus, updatedAt: new Date().toISOString() } : h))
-      try {
-        localStorage.setItem(LOCAL_STORAGE_HANDOFFS_KEY, JSON.stringify(next))
-      } catch {}
-      return next
-    })
-  }, [])
-
+  const stageDecisions = decisions.records
   const getDecisionsForSupplier = useCallback(
     (supplierId) => stageDecisions.filter((d) => d.supplierId === supplierId),
     [stageDecisions]
   )
-
   const getHandoffForSupplier = useCallback(
     (supplierId) => portalHandoffs.find((h) => h.supplierId === supplierId),
     [portalHandoffs]
   )
 
   return {
-    interactions,
+    interactions: requests.records,
     shortlists,
     stageDecisions,
     portalHandoffs,
-    loading,
+    loading: requests.loading || shortlist.loading || decisions.loading || handoffs.loading,
     createRFI,
     updateRFIStatus,
     addToShortlist,
-    removeFromShortlist,
+    removeFromShortlist: removeShortlisted,
     isShortlisted,
     recordStageDecision,
     recordPortalHandoff,

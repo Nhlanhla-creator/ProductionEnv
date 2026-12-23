@@ -44,7 +44,7 @@ export default function RFIDialogModal({
 
     setSubmitting(true)
     try {
-      await onSubmitRFI({
+      const saved = await onSubmitRFI({
         supplierId: supplier.id,
         supplierName: supplier.name,
         type,
@@ -53,7 +53,7 @@ export default function RFIDialogModal({
         dueDate,
         requiresUpload,
       })
-      onClose()
+      if (saved !== false) onClose()
     } finally {
       setSubmitting(false)
     }

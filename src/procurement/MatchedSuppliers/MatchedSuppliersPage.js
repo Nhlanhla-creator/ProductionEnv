@@ -38,6 +38,7 @@ export default function MatchedSuppliersPage() {
     isShortlisted,
     recordStageDecision,
     recordPortalHandoff,
+    getHandoffForSupplier,
   } = useProcurementInteractions()
 
   // Directory Tab state: 'preferred' (Green Passport) | 'directory' (Full Supplier Directory)
@@ -79,13 +80,11 @@ export default function MatchedSuppliersPage() {
     setSelectedSupplierForRFI(supplier)
   }
 
-  const handleToggleShortlist = (supplier) => {
+  const handleToggleShortlist = async (supplier) => {
     if (isShortlisted(supplier.id)) {
-      removeFromShortlist(supplier.id)
-      showNotification(`${supplier.name} removed from shortlist.`)
-    } else {
-      addToShortlist(supplier)
-      showNotification(`${supplier.name} added to procurement shortlist.`)
+      if (await removeFromShortlist(supplier.id)) showNotification(`${supplier.name} removed from shortlist.`)
+    } else if (await addToShortlist(supplier)) {
+      showNotification(`${supplier.name} added to shortlist.`)
     }
   }
 
@@ -390,60 +389,44 @@ export default function MatchedSuppliersPage() {
         supplier={selectedSupplierForBigScore}
       />
 
-      {/* RFI Clarification Dialog */}
-      {selectedSupplierForRFI && (
-        <RFIDialogModal
-          supplier={selectedSupplierForRFI}
-          onClose={() => setSelectedSupplierForRFI(null)}
-          onSubmit={({ questions, deadline, category }) => {
-            createRFI({
-              supplierId: selectedSupplierForRFI.id,
-              supplierName: selectedSupplierForRFI.name,
-              questions,
-              deadline,
-              category,
-            })
-            showNotification(`RFI dispatched to ${selectedSupplierForRFI.name}.`)
-            setSelectedSupplierForRFI(null)
-          }}
-        />
-      )}
+      {/* Each pop-up stays open, with what was typed, if the save fails */}
+      <RFIDialogModal
+        isOpen={!!selectedSupplierForRFI}
+        supplier={selectedSupplierForRFI}
+        onClose={() => setSelectedSupplierForRFI(null)}
+        onSubmitRFI={async (request) => {
+          const saved = await createRFI(request)
+          if (saved) showNotification(`Request sent to ${request.supplierName}.`)
+          return !!saved
+        }}
+      />
 
-      {/* Stage-Specific Decision Modal */}
       {selectedSupplierForDecision && (
         <StageDecisionModal
+          isOpen
           supplier={selectedSupplierForDecision}
+          buyerProfile={buyerProfile}
           onClose={() => setSelectedSupplierForDecision(null)}
-          onSubmit={(decisionData) => {
-            recordStageDecision({
-              supplierId: selectedSupplierForDecision.id,
-              supplierName: selectedSupplierForDecision.name,
-              ...decisionData,
-            })
-            showNotification(`Stage decision recorded for ${selectedSupplierForDecision.name}.`)
-            setSelectedSupplierForDecision(null)
+          onSaveDecision={async (decision) => {
+            const saved = await recordStageDecision(decision)
+            if (saved) showNotification(`Decision for ${decision.supplierName} saved.`)
+            return !!saved
           }}
         />
       )}
 
-      {/* External Portal Registration Handoff Modal */}
-      {selectedSupplierForHandoff && (
-        <PortalRegistrationModal
-          supplier={selectedSupplierForHandoff}
-          portalUrl={buyerProfile?.currentEnvironment?.portalUrl || "https://suppliers.enterprise.com/register"}
-          instructions={buyerProfile?.currentEnvironment?.onboardingInstructions || ""}
-          onClose={() => setSelectedSupplierForHandoff(null)}
-          onSubmit={(handoffData) => {
-            recordPortalHandoff({
-              supplierId: selectedSupplierForHandoff.id,
-              supplierName: selectedSupplierForHandoff.name,
-              ...handoffData,
-            })
-            showNotification(`Portal registration request dispatched to ${selectedSupplierForHandoff.name}.`)
-            setSelectedSupplierForHandoff(null)
-          }}
-        />
-      )}
+      <PortalRegistrationModal
+        isOpen={!!selectedSupplierForHandoff}
+        supplier={selectedSupplierForHandoff}
+        buyerProfile={buyerProfile}
+        existingHandoff={selectedSupplierForHandoff ? getHandoffForSupplier(selectedSupplierForHandoff.id) : null}
+        onClose={() => setSelectedSupplierForHandoff(null)}
+        onSaveHandoff={async (handoff) => {
+          const saved = await recordPortalHandoff(handoff)
+          if (saved) showNotification(`Portal reference for ${handoff.supplierName} saved.`)
+          return !!saved
+        }}
+      />
     </div>
   )
 }

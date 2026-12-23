@@ -19,11 +19,11 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
 
   if (!isOpen) return null
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!name.trim()) return
 
-    onCreateCohort({
+    const saved = await onCreateCohort({
       name: name.trim(),
       programType,
       sponsor: sponsor.trim(),
@@ -37,7 +37,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
       status: "Active",
     })
 
-    onClose()
+    if (saved !== false) onClose()
   }
 
   const inputStyle = {

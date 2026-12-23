@@ -14,6 +14,7 @@ import {
 import { DEFAULT_PROCUREMENT_DEMAND } from "../data/defaultDemandContext"
 import { FALLBACK_MOCK_SUPPLIERS, SAMPLE_SUPPLIERS } from "../data/mockSuppliersFallback"
 import { samplesAllowed } from "../../utils/siteMode"
+import { accountKey } from "./prismRecords"
 import { useTenantScope } from "../../context/TenantScopeContext"
 
 /**
@@ -244,13 +245,25 @@ export function useProcurementMatches(customDemand = null) {
   const wl = useTenantScope()
   const isWL = wl?.isWhiteLabel === true
   const isOptedIn = isWL ? wl.isOptedIn : true
-  const demandKey = isWL ? wl.localKey("buyer_profile") : "procurement_buyer_universal_profile_v1"
+  const demandKey = isWL ? wl.localKey("buyer_profile") : accountKey("procurement_buyer_universal_profile_v1")
 
   const [demandContext, setDemandContext] = useState(() => getEffectiveDemand(customDemand, demandKey))
   const [suppliers, setSuppliers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [ratings, setRatings] = useState({})
+
+  // The saved profile can arrive after this page has opened: match on it once it does
+  useEffect(() => {
+    if (isWL || customDemand) return undefined
+    const refresh = () =>
+      setDemandContext((now) => {
+        const next = getEffectiveDemand(null, demandKey)
+        return JSON.stringify(next) === JSON.stringify(now) ? now : next
+      })
+    window.addEventListener("wl-profile-updated", refresh)
+    return () => window.removeEventListener("wl-profile-updated", refresh)
+  }, [isWL, customDemand, demandKey])
 
   const fetchMatches = useCallback(async () => {
     setLoading(true)

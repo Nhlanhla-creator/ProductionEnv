@@ -1,12 +1,9 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
-import { collection, query, where, getDocs, addDoc, updateDoc, doc, serverTimestamp } from "firebase/firestore"
-import { auth, db } from "../../firebaseConfig"
+import { useState, useCallback, useMemo } from "react"
 import { useTenantScope } from "../../context/TenantScopeContext"
 import { samplesAllowed } from "../../utils/siteMode"
-
-const LOCAL_STORAGE_COHORTS_KEY = "procurement_esd_cohorts_v1"
+import { usePrismRecords } from "./prismRecords"
 
 const INITIAL_COHORTS = [
   {
@@ -137,232 +134,133 @@ const INITIAL_COHORTS = [
 export function useESDCohorts() {
   const wl = useTenantScope()
   const isWL = wl?.isWhiteLabel === true
-  const storageKey = isWL ? wl.localKey("esd_cohorts") : LOCAL_STORAGE_COHORTS_KEY
+  const brand = wl?.brand?.shortName || "Company"
+  const showSamples = samplesAllowed()
 
   // White-label tenants get the demo programmes re-branded to their own fund
-  const seedCohorts = isWL
-    ? INITIAL_COHORTS.map((c) => ({
-        ...c,
-        sponsor: `${wl.brand?.shortName || "Company"} Enterprise & Supplier Development Fund`,
-      }))
-    : samplesAllowed()
-    ? INITIAL_COHORTS.map((c) => ({ ...c, name: `${c.name} (sample)` }))
-    : []
+  const samples = useMemo(
+    () =>
+      isWL
+        ? INITIAL_COHORTS.map((c) => ({ ...c, sponsor: `${brand} Enterprise & Supplier Development Fund` }))
+        : showSamples
+        ? INITIAL_COHORTS.map((c) => ({ ...c, name: `${c.name} (sample)` }))
+        : [],
+    [isWL, brand, showSamples]
+  )
 
-  const [cohorts, setCohorts] = useState(() => {
-    try {
-      const saved = localStorage.getItem(storageKey)
-      if (saved) return JSON.parse(saved)
-    } catch {}
-    return seedCohorts
-  })
-
-  // Single persistence path: local cache + (white-label) isolated tenant storage
-  const persistRef = useRef(() => {})
-  persistRef.current = (next) => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next))
-    } catch {}
-    if (isWL) {
-      wl.storage
-        .setDocument("esdCohorts", "all", { cohorts: next }, false)
-        .catch((e) => console.warn("[useESDCohorts] Tenant save failed:", e))
-    }
-  }
-
-  const [activeCohortId, setActiveCohortId] = useState("cohort_mining_2026")
-  const [loading, setLoading] = useState(false)
-
-  // Fetch from Firestore if user is authenticated
-  useEffect(() => {
-    const fetchCohorts = async () => {
-      const user = auth.currentUser
-      if (!user && !isWL) return
-
-      try {
-        setLoading(true)
-        if (isWL) {
-          // Isolated tenant storage: whitelabel_tenants/{tenantId}/esdCohorts/all
-          const saved = await wl.storage.getDocument("esdCohorts", "all").catch(() => null)
-          if (Array.isArray(saved?.cohorts) && saved.cohorts.length) {
-            setCohorts(saved.cohorts)
-            localStorage.setItem(storageKey, JSON.stringify(saved.cohorts))
-          }
-          return
-        }
-        const q = query(collection(db, "esdCohorts"))
-        const snap = await getDocs(q).catch(() => null)
-        if (snap && !snap.empty) {
-          const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-          setCohorts(list)
-          localStorage.setItem(storageKey, JSON.stringify(list))
-        }
-      } catch (err) {
-        console.warn("[useESDCohorts] Remote fetch fallback to local:", err)
-      } finally {
-        setLoading(false)
+  // Isolated tenant storage: whitelabel_tenants/{tenantId}/esdCohorts/all
+  const tenant = isWL
+    ? {
+        key: wl.localKey("esd_cohorts"),
+        load: async () => (await wl.storage.getDocument("esdCohorts", "all"))?.cohorts,
+        persist: (_, cohorts) =>
+          wl.storage
+            .setDocument("esdCohorts", "all", { cohorts }, false)
+            .catch((e) => console.warn("[useESDCohorts] Tenant save failed:", e)),
       }
-    }
+    : null
 
-    fetchCohorts()
-  }, [])
+  const { records: cohorts, loading, save, find } = usePrismRecords("programmes", { samples, tenant })
+  const [activeCohortId, setActiveCohortId] = useState("cohort_mining_2026")
 
-  // Create new cohort
-  const addCohort = useCallback((cohortData) => {
-    const newCohort = {
-      id: `cohort_${Date.now()}`,
-      programType: cohortData.programType || "ESD",
-      ...cohortData,
-      status: cohortData.status || "Active",
-      members: [],
-      createdAt: new Date().toISOString(),
-    }
+  // Every function below resolves to true once saved, false if it wasn't
+  const edit = useCallback(
+    (cohortId, change) => {
+      const cohort = find(cohortId)
+      return cohort ? save(change({ ...cohort, members: cohort.members || [] })) : Promise.resolve(false)
+    },
+    [find, save]
+  )
 
-    setCohorts((prev) => {
-      const next = [newCohort, ...prev]
-      try {
-        persistRef.current(next)
-      } catch {}
-      return next
-    })
-    setActiveCohortId(newCohort.id)
-    return newCohort
-  }, [])
+  const editMember = useCallback(
+    (cohortId, supplierId, change) =>
+      edit(cohortId, (c) => ({ ...c, members: c.members.map((m) => (m.supplierId === supplierId ? change(m) : m)) })),
+    [edit]
+  )
 
-  // Add Member to active cohort
-  const addMemberToCohort = useCallback((cohortId, supplier, baselineData) => {
-    const newMember = {
-      supplierId: supplier.id,
-      supplierName: supplier.name,
-      category: supplier.offeringCategory || "General",
-      location: supplier.location || "Gauteng",
-      baselineScore: baselineData.baselineScore || supplier.bigScore || 50,
-      currentScore: supplier.bigScore || baselineData.baselineScore || 50,
-      baselineCoverage: baselineData.baselineCoverage || supplier.verifiedCoverage || 60,
-      currentCoverage: supplier.verifiedCoverage || 60,
-      primaryConstraint: baselineData.primaryConstraint || "Capability Gap",
-      activeIntervention: baselineData.activeIntervention || "Incubation & Diagnostic Audit",
-      commercialStage: "Matched",
-      entryDate: new Date().toISOString().split("T")[0],
-      interventions: [],
-    }
+  const addCohort = useCallback(
+    async (cohortData) => {
+      const created = {
+        ...cohortData,
+        id: `cohort_${Date.now()}`,
+        programType: cohortData.programType || "ESD",
+        status: cohortData.status || "Active",
+        members: [],
+        createdAt: new Date().toISOString(),
+      }
+      const ok = await save(created)
+      if (ok) setActiveCohortId(created.id)
+      return ok
+    },
+    [save]
+  )
 
-    setCohorts((prev) => {
-      const next = prev.map((c) => {
-        if (c.id === cohortId) {
-          if (c.members.some((m) => m.supplierId === supplier.id)) return c
-          return { ...c, members: [...c.members, newMember] }
-        }
-        return c
-      })
-      try {
-        persistRef.current(next)
-      } catch {}
-      return next
-    })
-  }, [])
-
-  // Add intervention to member
-  const addInterventionToMember = useCallback((cohortId, supplierId, interventionData) => {
-    const newInt = {
-      id: `int_${Date.now()}`,
-      ...interventionData,
-      status: interventionData.status || "In Progress",
-    }
-
-    setCohorts((prev) => {
-      const next = prev.map((c) => {
-        if (c.id === cohortId) {
-          const updatedMembers = c.members.map((m) => {
-            if (m.supplierId === supplierId) {
-              return {
-                ...m,
-                activeIntervention: newInt.intervention,
-                interventions: [...(m.interventions || []), newInt],
-              }
+  const addMemberToCohort = useCallback(
+    (cohortId, supplier, baselineData) =>
+      edit(cohortId, (c) =>
+        c.members.some((m) => m.supplierId === supplier.id)
+          ? c
+          : {
+              ...c,
+              members: [
+                ...c.members,
+                {
+                  supplierId: supplier.id,
+                  supplierName: supplier.name,
+                  category: supplier.offeringCategory || "General",
+                  location: supplier.location || "Gauteng",
+                  baselineScore: baselineData.baselineScore || supplier.bigScore || 50,
+                  currentScore: supplier.bigScore || baselineData.baselineScore || 50,
+                  baselineCoverage: baselineData.baselineCoverage || supplier.verifiedCoverage || 60,
+                  currentCoverage: supplier.verifiedCoverage || 60,
+                  primaryConstraint: baselineData.primaryConstraint || "Capability Gap",
+                  activeIntervention: baselineData.activeIntervention || "Incubation & Diagnostic Audit",
+                  commercialStage: "Matched",
+                  entryDate: new Date().toISOString().split("T")[0],
+                  interventions: [],
+                },
+              ],
             }
-            return m
-          })
-          return { ...c, members: updatedMembers }
-        }
-        return c
-      })
-      try {
-        persistRef.current(next)
-      } catch {}
-      return next
-    })
-  }, [])
+      ),
+    [edit]
+  )
 
-  // Update commercial progression stage
-  const updateMemberStage = useCallback((cohortId, supplierId, newStage, reason = "") => {
-    setCohorts((prev) => {
-      const next = prev.map((c) => {
-        if (c.id === cohortId) {
-          const updatedMembers = c.members.map((m) => {
-            if (m.supplierId === supplierId) {
-              return {
-                ...m,
-                commercialStage: newStage,
-                noProgressionReason: newStage === "No Progression" ? reason : undefined,
-              }
-            }
-            return m
-          })
-          return { ...c, members: updatedMembers }
-        }
-        return c
-      })
-      try {
-        persistRef.current(next)
-      } catch {}
-      return next
-    })
-  }, [])
+  const addInterventionToMember = useCallback(
+    (cohortId, supplierId, data) => {
+      const added = { id: `int_${Date.now()}`, ...data, status: data.status || "In Progress" }
+      return editMember(cohortId, supplierId, (m) => ({
+        ...m,
+        activeIntervention: added.intervention,
+        interventions: [...(m.interventions || []), added],
+      }))
+    },
+    [editMember]
+  )
 
-  // Update intervention status (e.g. mark Completed or In Progress)
-  const updateInterventionStatus = useCallback((cohortId, supplierId, interventionId, newStatus) => {
-    setCohorts((prev) => {
-      const next = prev.map((c) => {
-        if (c.id === cohortId) {
-          const updatedMembers = c.members.map((m) => {
-            if (m.supplierId === supplierId) {
-              const updatedInts = (m.interventions || []).map((it) => {
-                if (it.id === interventionId) {
-                  return { ...it, status: newStatus }
-                }
-                return it
-              })
-              return { ...m, interventions: updatedInts }
-            }
-            return m
-          })
-          return { ...c, members: updatedMembers }
-        }
-        return c
-      })
-      try {
-        persistRef.current(next)
-      } catch {}
-      return next
-    })
-  }, [])
+  const updateMemberStage = useCallback(
+    (cohortId, supplierId, newStage, reason = "") =>
+      editMember(cohortId, supplierId, (m) => ({
+        ...m,
+        commercialStage: newStage,
+        noProgressionReason: newStage === "No Progression" ? reason : undefined,
+      })),
+    [editMember]
+  )
 
-  // Remove member from cohort
-  const removeMemberFromCohort = useCallback((cohortId, supplierId) => {
-    setCohorts((prev) => {
-      const next = prev.map((c) => {
-        if (c.id === cohortId) {
-          return { ...c, members: c.members.filter((m) => m.supplierId !== supplierId) }
-        }
-        return c
-      })
-      try {
-        persistRef.current(next)
-      } catch {}
-      return next
-    })
-  }, [])
+  const updateInterventionStatus = useCallback(
+    (cohortId, supplierId, interventionId, status) =>
+      editMember(cohortId, supplierId, (m) => ({
+        ...m,
+        interventions: (m.interventions || []).map((it) => (it.id === interventionId ? { ...it, status } : it)),
+      })),
+    [editMember]
+  )
+
+  const removeMemberFromCohort = useCallback(
+    (cohortId, supplierId) =>
+      edit(cohortId, (c) => ({ ...c, members: c.members.filter((m) => m.supplierId !== supplierId) })),
+    [edit]
+  )
 
   const activeCohort = cohorts.find((c) => c.id === activeCohortId) || cohorts[0]
 

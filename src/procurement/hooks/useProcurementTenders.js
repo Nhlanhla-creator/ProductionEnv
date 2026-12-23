@@ -1,14 +1,11 @@
 "use client"
 
 import { useState, useEffect, useCallback, useMemo } from "react"
-import { collection, doc, getDocs, setDoc, serverTimestamp } from "firebase/firestore"
-import { auth, db } from "../../firebaseConfig"
 import { useTenantScope } from "../../context/TenantScopeContext"
 import { useProcurementMatches } from "./useProcurementMatches"
 import { SAMPLE_SUPPLIERS } from "../data/mockSuppliersFallback"
 import { samplesAllowed } from "../../utils/siteMode"
-
-const LOCAL_STORAGE_KEY = "procurement_tenders_v2"
+import { usePrismRecords } from "./prismRecords"
 
 /**
  * Returns today's local date in YYYY-MM-DD format without UTC shift bugs.
@@ -183,111 +180,40 @@ export function useProcurementTenders() {
   const isWL = wl?.isWhiteLabel === true
   const { suppliers, loading: suppliersLoading } = useProcurementMatches()
 
-  const storageKey = isWL ? wl.localKey("tenders_v2") : LOCAL_STORAGE_KEY
   const configTenders = wl?.config?.tenders
-
   const seedTenders = useMemo(
     () => (isWL ? buildConfigSeedTenders(configTenders) : buildSampleTenders()),
     [isWL, configTenders]
   )
 
-  const [tenders, setTenders] = useState(() => {
-    try {
-      const saved = localStorage.getItem(storageKey)
-      if (saved) {
-        const parsed = JSON.parse(saved)
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed
+  const storage = isWL ? wl.storage : null
+  const tenant = isWL
+    ? {
+        key: wl.localKey("tenders_v2"),
+        load: storage?.getCollection ? () => storage.getCollection("tenders") : undefined,
+        persist: (tender) => storage?.setDocument?.("tenders", tender.id, tender).catch(() => {}),
       }
-    } catch {}
-    return seedTenders
-  })
+    : null
+  const { records: tenders, loading, save, find } = usePrismRecords("tenders", { samples: seedTenders, tenant })
 
+  // SMEs/NGOs who registered for a tender on a white-label site
   const [tenantMembers, setTenantMembers] = useState([])
-  const [loading, setLoading] = useState(false)
-
-  // Re-sync if tenant changes or config arrives via postMessage and no user edits were saved yet
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(storageKey)
-      if (saved) {
-        const parsed = JSON.parse(saved)
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setTenders(parsed)
-          return
-        }
-      }
-    } catch {}
-    setTenders(seedTenders)
-  }, [storageKey, seedTenders])
-
-  // Load remote tenders (+ tenant SME tender applicants when in white-label mode)
-  useEffect(() => {
-    let active = true
-    const loadRemote = async () => {
-      try {
-        setLoading(true)
-        if (isWL && wl?.storage?.getCollection) {
-          const [remoteTenders, remoteMembers] = await Promise.all([
-            wl.storage.getCollection("tenders").catch(() => []),
-            wl.storage.getCollection("members").catch(() => []),
-          ])
-          if (!active) return
-          if (Array.isArray(remoteMembers)) {
-            setTenantMembers(remoteMembers)
-          }
-          if (Array.isArray(remoteTenders) && remoteTenders.length > 0) {
-            setTenders(remoteTenders)
-            try {
-              localStorage.setItem(storageKey, JSON.stringify(remoteTenders))
-            } catch {}
-          }
-        } else {
-          const user = auth.currentUser
-          if (!user) return
-          const snap = await getDocs(collection(db, "procurementTenders", user.uid, "items"))
-          if (!active) return
-          if (!snap.empty) {
-            const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-            setTenders(items)
-            try {
-              localStorage.setItem(storageKey, JSON.stringify(items))
-            } catch {}
-          }
-        }
-      } catch (err) {
-        console.warn("[useProcurementTenders] Remote fetch fallback to local:", err)
-      } finally {
-        if (active) setLoading(false)
-      }
-    }
-    loadRemote()
+    if (!storage?.getCollection) return undefined
+    let live = true
+    storage
+      .getCollection("members")
+      .then((rows) => live && Array.isArray(rows) && setTenantMembers(rows))
+      .catch(() => {})
     return () => {
-      active = false
+      live = false
     }
-  }, [isWL, wl, storageKey])
+  }, [storage])
 
-  const persistSingle = useCallback(
-    (tenderItem, nextList) => {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(nextList))
-      } catch {}
-
-      if (isWL && wl?.storage?.setDocument) {
-        wl.storage.setDocument("tenders", tenderItem.id, tenderItem).catch(() => {})
-      } else if (auth.currentUser) {
-        setDoc(
-          doc(db, "procurementTenders", auth.currentUser.uid, "items", tenderItem.id),
-          { ...tenderItem, updatedAt: serverTimestamp() },
-          { merge: true }
-        ).catch(() => {})
-      }
-    },
-    [isWL, wl, storageKey]
-  )
-
+  // Both resolve to true once saved, false if it wasn't
   const addTender = useCallback(
-    (input) => {
-      const created = {
+    (input) =>
+      save({
         id: `tnd_${Date.now()}`,
         tenderNumber:
           (input.tenderNumber || "").trim() ||
@@ -302,42 +228,23 @@ export function useProcurementTenders() {
         respondentIndexes: [],
         respondentIds: [],
         createdAt: getTodayDateString(),
-      }
-      setTenders((prev) => {
-        const next = [created, ...prev]
-        persistSingle(created, next)
-        return next
-      })
-      return created
-    },
-    [persistSingle]
+      }),
+    [save]
   )
 
   const updateTender = useCallback(
     (tenderId, updates) => {
-      setTenders((prev) => {
-        let updatedObj = null
-        const next = prev.map((t) => {
-          if (t.id !== tenderId) return t
-          const merged = { ...t, ...updates }
-          // If admin updated dueDate or revisedDueDate to today/future and did not explicitly lock Closed, clear manual close
-          if (
-            updates.statusOverride === undefined &&
-            (updates.dueDate !== undefined || updates.revisedDueDate !== undefined)
-          ) {
-            const eff = (merged.revisedDueDate || "").trim() || (merged.dueDate || "").trim()
-            if (eff >= getTodayDateString()) {
-              merged.statusOverride = null
-            }
-          }
-          updatedObj = merged
-          return merged
-        })
-        if (updatedObj) persistSingle(updatedObj, next)
-        return next
-      })
+      const tender = find(tenderId)
+      if (!tender) return Promise.resolve(false)
+      const merged = { ...tender, ...updates }
+      // A new due date from today onwards reopens the tender, unless it is being closed on purpose
+      if (updates.statusOverride === undefined && (updates.dueDate !== undefined || updates.revisedDueDate !== undefined)) {
+        const due = (merged.revisedDueDate || "").trim() || (merged.dueDate || "").trim()
+        if (due >= getTodayDateString()) merged.statusOverride = null
+      }
+      return save(merged)
     },
-    [persistSingle]
+    [find, save]
   )
 
   // Map respondents (bids) per tender using existing suppliers + any white-label SMEs registered for that tender

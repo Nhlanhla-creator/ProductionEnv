@@ -42,12 +42,12 @@ export default function NewInterventionModal({
 
   if (!isOpen || !cohort || !supplier) return null
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     const resolvedGap = customGap.trim() || gap
     const finalFunding = fundingAmount ? `${fundingSource} (${fundingAmount})` : fundingSource
 
-    onSaveIntervention(cohort.id, supplier.supplierId, {
+    const saved = await onSaveIntervention(cohort.id, supplier.supplierId, {
       gap: resolvedGap,
       intervention: intervention.trim(),
       provider: provider.trim() || "Approved ESD Technical Partner",
@@ -58,7 +58,7 @@ export default function NewInterventionModal({
       status: status || "In Progress",
     })
 
-    onClose()
+    if (saved !== false) onClose()
   }
 
   const inputStyle = {

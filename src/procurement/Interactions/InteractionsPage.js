@@ -1025,8 +1025,9 @@ export default function InteractionsPage() {
           }}
           supplier={selectedSupplierForRFI}
           onSubmitRFI={async (payload) => {
-            await createRFI(payload)
-            showToast(`Auditable RFI issued to ${payload.supplierName}.`)
+            const saved = await createRFI(payload)
+            if (saved) showToast(`Request sent to ${payload.supplierName}.`)
+            return !!saved
           }}
         />
       )}
@@ -1056,8 +1057,9 @@ export default function InteractionsPage() {
           supplier={selectedSupplierForDecision}
           buyerProfile={buyerProfile}
           onSaveDecision={async (dec) => {
-            await recordStageDecision(dec)
-            showToast(`Stage-gate decision for ${dec.supplierName} recorded successfully.`)
+            const saved = await recordStageDecision(dec)
+            if (saved) showToast(`Decision for ${dec.supplierName} saved.`)
+            return !!saved
           }}
         />
       )}
@@ -1075,8 +1077,9 @@ export default function InteractionsPage() {
           buyerProfile={buyerProfile}
           existingHandoff={existingHandoffToEdit}
           onSaveHandoff={async (handoff) => {
-            await recordPortalHandoff(handoff)
-            showToast(`External portal handoff reference saved for ${handoff.supplierName}.`)
+            const saved = await recordPortalHandoff(handoff)
+            if (saved) showToast(`Portal reference for ${handoff.supplierName} saved.`)
+            return !!saved
           }}
         />
       )}

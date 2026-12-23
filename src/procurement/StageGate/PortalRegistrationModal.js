@@ -65,9 +65,9 @@ export default function PortalRegistrationModal({
 
   if (!isOpen || !supplier) return null
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    onSaveHandoff({
+    const saved = await onSaveHandoff({
       id: existingHandoff?.id || `handoff_${Date.now()}`,
       supplierId: supplier.id,
       supplierName: supplier.name,
@@ -81,7 +81,7 @@ export default function PortalRegistrationModal({
       buyerOrg: org.tradingName || org.legalName || "Corporate Buyer",
       updatedAt: new Date().toISOString(),
     })
-    onClose()
+    if (saved !== false) onClose()
   }
 
   const inputStyle = {

@@ -6,6 +6,7 @@ import { auth, db } from "../../firebaseConfig"
 import { evaluateBuyerProfileState } from "../UniversalProfile/buyerProfileState"
 import { useTenantScope } from "../../context/TenantScopeContext"
 import { samplesAllowed } from "../../utils/siteMode"
+import { NOT_SAVED, accountKey, notify } from "./prismRecords"
 
 const LOCAL_STORAGE_KEY = "procurement_buyer_universal_profile_v1"
 
@@ -134,7 +135,7 @@ const buildRootSync = (p = {}) => ({
 export function useBuyerProfile() {
   const wl = useTenantScope()
   const isWL = wl?.isWhiteLabel === true
-  const storageKey = isWL ? wl.localKey("buyer_profile") : LOCAL_STORAGE_KEY
+  const storageKey = isWL ? wl.localKey("buyer_profile") : accountKey(LOCAL_STORAGE_KEY)
 
   const [profile, setProfile] = useState(() => {
     try {
@@ -174,6 +175,7 @@ export function useBuyerProfile() {
         if (remoteData?.procurementProfile) {
           setProfile(remoteData.procurementProfile)
           localStorage.setItem(storageKey, JSON.stringify(remoteData.procurementProfile))
+          window.dispatchEvent(new Event("wl-profile-updated"))
         }
       } catch (err) {
         console.warn("[useBuyerProfile] Could not fetch remote profile, using local draft:", err)
@@ -223,7 +225,7 @@ export function useBuyerProfile() {
     window.dispatchEvent(new Event("wl-profile-updated"))
   }, [storageKey, isWL])
 
-  // Persist to Firestore and localStorage
+  // Persist to Firestore and localStorage. Resolves to true once saved, false if it wasn't.
   const saveProfile = useCallback(async () => {
     setSaving(true)
     setSaveSuccess(false)
@@ -259,8 +261,11 @@ export function useBuyerProfile() {
         setSaveSuccess(true)
         setTimeout(() => setSaveSuccess(false), 3500)
       }
+      return true
     } catch (err) {
       console.error("[useBuyerProfile] Failed to save profile:", err)
+      notify(NOT_SAVED)
+      return false
     } finally {
       setSaving(false)
     }
@@ -408,7 +413,11 @@ export function useBuyerProfile() {
             updatedAt: serverTimestamp(),
           },
           { merge: true }
-        ).catch((e) => console.warn("[useBuyerProfile] Background save warning:", e))
+        ).catch((e) => {
+          console.error("[useBuyerProfile] Example profile not saved:", e)
+          setSaveSuccess(false)
+          notify(NOT_SAVED)
+        })
       }
       return true
     } catch (err) {
