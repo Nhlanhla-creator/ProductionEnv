@@ -1,5 +1,5 @@
 /**
- * Sample figures for the example companies other than Ocean Blue and KELE, so every view follows the company in
+ * Sample figures for the example companies other than Ocean Blue and Karoo Ridge, so every view follows the company in
  * Setup: a wash bay operator, a shutdown specialist, a fuel supplier, a site services company and an earthworks and
  * civils contractor (the first non-mining example) and a crushing and screening plant. Made-up numbers
  * that behave like the real thing (a wash bay's output is machines washed, a fuel supplier's is litres).
