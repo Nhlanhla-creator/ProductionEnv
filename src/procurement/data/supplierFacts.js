@@ -54,11 +54,17 @@ export const passportFor = (missing, bigScore) => {
   return { status: "In Review", label: "In Review", variant: "warning", colour: "orange", stage: "Registered", route: "Enterprise Development" }
 }
 
+/** The match a preferred supplier needs, the same cut-off as Support Programmes (product owner, 23 Dec 2026). */
+export const PREFERRED_MATCH = 50
+
+/** Preferred: an active passport and a match of 50% or more. One without the other isn't enough. */
+export const isPreferred = (s) => s?.passportStatus === "Active" && Number(s?.requirementFit) >= PREFERRED_MATCH
+
 /** "2" and "Level 2" both read "Level 2". */
 export const bbbeeLabel = (value) => {
   if (blank(value)) return NOT_PROVIDED
   const text = String(value).trim()
-  return /^[1-8]$/.test(text) ? `Level ${text}` : text
+  return /^[1-8]$/.test(text) ? `Level ${text}` : text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 /** 1 to 8, or null when no level is on record. */
@@ -89,11 +95,17 @@ export const leadTimeOf = (ps = {}) => {
   return [from, to].filter(Boolean).join(" to ")
 }
 
+// Some older answers were saved as codes: "south_africa" reads "South Africa"
+const readable = (v) => {
+  const text = String(v).trim()
+  return /^[a-z]+(_[a-z]+)+$/.test(text) ? text.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ") : text
+}
+
 /** The text given, or "Not provided". */
 export const given = (...values) => {
   const v = values.find((x) => (Array.isArray(x) ? x.some((y) => !blank(y)) : !blank(x)))
   if (v === undefined) return NOT_PROVIDED
-  return Array.isArray(v) ? v.filter((y) => !blank(y)).join(", ") : String(v).trim()
+  return Array.isArray(v) ? v.filter((y) => !blank(y)).map(readable).join(", ") : readable(v)
 }
 
 /** "72/100", or "No score yet". */
@@ -105,7 +117,7 @@ export const isNgoSupplier = (profile) => isNgoProfileData(profile)
 
 /**
  * Who appears as a supplier (product owner, 23 Dec 2026): every SME; an NGO only if it chose the goal
- * "Earn income" (saved on its profile as earnsIncome); never investors, facilitators, corporates or blank accounts.
+ * "Earn income" (saved on its profile as earnsIncome); never investors, facilitators, corporates, associations or blank accounts.
  * otherAccounts: ids that hold an investor, facilitator, catalyst or advisor profile. A member with both roles
  * stays in when its profile lists products or services.
  */
@@ -114,6 +126,8 @@ export const isSupplier = (profile = {}, otherAccounts = new Set()) => {
   if (blank(e.tradingName) && blank(e.registeredName)) return false
   if (isNgoProfileData(profile)) return profile.earnsIncome === true
   if (categoriesOf(profile.productsServices).length > 0) return true
+  // Associations save here too, marked isAssociation (AssociatorUniversalProfile.js)
+  if (profile.isAssociation === true || profile.userType === "association") return false
   return !profile.procurementProfile && !otherAccounts.has(profile.id)
 }
 
