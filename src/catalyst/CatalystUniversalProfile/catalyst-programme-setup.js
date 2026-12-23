@@ -169,6 +169,8 @@ export default function CatalystProgrammeSetup({
       alert("At least one programme is required.")
       return
     }
+    // Only drafts can be deleted; a published programme is unpublished or archived instead (23 Dec 2026).
+    if (programmes.find((p) => p.id === progId)?.status === "published") return
     const updated = programmes.filter((p) => p.id !== progId)
     updateProgrammesList(updated)
     if (selectedProgrammeId === progId) {
@@ -638,7 +640,7 @@ export default function CatalystProgrammeSetup({
                   >
                     <Archive size={14} />
                   </button>
-                  {programmes.length > 1 && (
+                  {programmes.length > 1 && prog.status !== "published" && !isArchived && (
                     <button
                       type="button"
                       onClick={() => handleDeleteDraft(prog.id)}
