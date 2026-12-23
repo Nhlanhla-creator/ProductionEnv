@@ -1,8 +1,8 @@
+import { annualRevenueRand } from "../../utils/revenueFigures";
 import React from 'react';
 import {
   getFinancialYearMonths,
   getFinancialQuarterLabels,
-  parseAmountToNumber,
   toDateSafe
 } from '../../hooks/useInvestorPortfolioData';
 
@@ -182,7 +182,7 @@ export function renderArchivedBuiltInInfo(kpiId, portfolioCtx) {
       rows.push(['Closed Portfolio Deals', `${closedDeals.length}`]);
       rows.push(['Portfolio SMEs', `${uniqueClosedSMEs.length}`]);
       uniqueClosedSMEs.forEach((sme) => {
-        const rev = parseAmountToNumber(sme.profile?.financialOverview?.annualRevenue);
+        const rev = annualRevenueRand(sme.profile);
         const scoreText = sme.scores?.bigScore !== null && sme.scores?.bigScore !== undefined ? `BIG Score: ${sme.scores.bigScore}%` : 'Unrated';
         const amtText = sme.totalApprovedAmount > 0 ? `R ${sme.totalApprovedAmount.toLocaleString()}` : rev > 0 ? `Rev: R ${rev.toLocaleString()}` : '';
         rows.push([sme.smeName, [scoreText, amtText].filter(Boolean).join(' · ')]);

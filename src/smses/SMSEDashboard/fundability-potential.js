@@ -1,3 +1,4 @@
+import { revenueFigures } from "../../utils/revenueFigures"
 // ─────────────────────────────────────────────────────────────────────────
 // CAPITAL APPEAL — DETERMINISTIC SCORING AND POTENTIAL POINTS
 //
@@ -774,7 +775,7 @@ const statementItem = ({ key, label, points, metrics, stmt, importance }) => {
 }
 
 const buildFinancialStrength = (data, creditReportAnalysis, statementsAnalysis, W) => {
-  const f = data?.financialOverview || {}
+  const f = revenueFigures(data?.financialOverview)
   const S = "Financial Overview"
   const stmt = readStatements(statementsAnalysis)
 

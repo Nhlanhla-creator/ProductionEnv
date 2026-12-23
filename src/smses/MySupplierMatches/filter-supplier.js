@@ -1,5 +1,6 @@
 "use client"
 
+import { annualRevenueRand } from "../../utils/revenueFigures"
 import { useState, useEffect } from "react"
 import { Slider } from "./slider"
 import styles from "./sup-filter.module.css"
@@ -143,7 +144,7 @@ export function FilterSuppliers({ suppliers, onFilterChange, onClose }) {
 
       // Budget range filter (simplified - using annual revenue)
       if (filterState.minValue || filterState.maxValue) {
-        const supplierRevenue = parseFloat(supplier.financialOverview?.annualRevenue?.replace(/[^\d.]/g, '')) || 0
+        const supplierRevenue = annualRevenueRand(supplier)
         const minBudget = parseFloat(filterState.minValue.replace(/[^\d.]/g, '')) || 0
         const maxBudget = parseFloat(filterState.maxValue.replace(/[^\d.]/g, '')) || Infinity
         

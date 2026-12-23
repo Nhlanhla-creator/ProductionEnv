@@ -1,4 +1,5 @@
 "use client";
+import { annualRevenueRand, revenueFigures } from "../utils/revenueFigures";
 import { useState, useEffect, useCallback } from "react";
 import { auth, db } from "../firebaseConfig";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
@@ -235,7 +236,7 @@ function computeMetrics(enriched) {
   const revenueBuckets = {};
   const revenueValues = [];
   enriched.forEach((a) => {
-    const r = parseAmt(a.profile?.financialOverview?.annualRevenue);
+    const r = annualRevenueRand(a.profile);
     if (r > 0) {
       revenueValues.push(r);
       revenueBuckets[revenueBucket(r)] =
@@ -304,9 +305,9 @@ function computeMetrics(enriched) {
   const revenuePerSME = enriched.map((a) => ({
     name: a.smeName || "Unknown",
     sector: (a.sector || "").split(",")[0].trim(),
-    revenue: parseAmt(a.profile?.financialOverview?.annualRevenue),
+    revenue: annualRevenueRand(a.profile),
     profitability:
-      a.profile?.financialOverview?.profitabilityStatus || "Unknown",
+      revenueFigures(a.profile?.financialOverview).profitabilityStatus || "Unknown",
     fundingRequired: parseAmt(
       a.fundingRequired || a.profile?.useOfFunds?.amountRequested,
     ),
@@ -339,7 +340,7 @@ function computeMetrics(enriched) {
     compliance: a.compliance || 0,
     fundability: a.fundability || 0,
     legitimacy: a.legitimacy || 0,
-    revenue: parseAmt(a.profile?.financialOverview?.annualRevenue),
+    revenue: annualRevenueRand(a.profile),
   });
 
   const uniqueRank = (arr, getScore, order = "desc") => {

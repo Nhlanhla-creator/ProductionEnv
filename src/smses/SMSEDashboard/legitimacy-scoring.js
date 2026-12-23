@@ -1,3 +1,4 @@
+import { revenueFigures } from "../../utils/revenueFigures"
 // ─────────────────────────────────────────────────────────────────────────
 // LEGITIMACY — SCORING
 //
@@ -634,8 +635,9 @@ export const buildLegitimacyAssessment = (data, verdicts = {}) => {
     .filter((x) => cleanStr(x?.name) && !isPlaceholder(x.name) && cleanStr(x.name).length >= 2)
   const clientTarget = CLIENT_TARGET[stage]
   const clientCredit = Math.min(clientsReal.length / clientTarget, 1)
-  const revenue = cleanStr(data?.financialOverview?.annualRevenue)
-  const generatesRevenue = /^yes$/i.test(cleanStr(data?.financialOverview?.generatesRevenue))
+  const figures = revenueFigures(data?.financialOverview)
+  const revenue = cleanStr(figures.annualRevenue)
+  const generatesRevenue = /^yes$/i.test(cleanStr(figures.generatesRevenue))
   const brandsOwned = cleanStr(readBrandAsset(data, "brandsOwned"))
 
   const trackItems = [
@@ -660,13 +662,13 @@ export const buildLegitimacyAssessment = (data, verdicts = {}) => {
     }),
     mk({
       key: "revenue", label: "Annual revenue figure", points: 20,
-      section: S("financialOverview"), action: "update annual revenue",
+      section: S("financialOverview"), action: "add your turnover",
       present: !!revenue && !isPlaceholder(revenue), evidence: revenue,
       tier1: revenue ? TIER1.number(revenue) : null,
     }),
     mk({
       key: "generatesRevenue", label: "Revenue generation confirmed", points: 10,
-      section: S("financialOverview"), action: "confirm revenue generation status",
+      section: S("financialOverview"), action: "add your turnover",
       present: generatesRevenue, evidence: "Yes",
     }),
     mk({

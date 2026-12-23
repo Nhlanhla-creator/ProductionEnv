@@ -1,3 +1,4 @@
+import { annualRevenueRand } from "../../utils/revenueFigures"
 import { calculateGovernanceScore } from "./governance-improvements"
 import { computeLeadershipQuality, computeOwnershipStructure, governanceStageKey, sectionWeightsFor } from "./governance-potential"
 
@@ -1087,7 +1088,7 @@ export const buildBoardAssessment = (pis, profileData, ctx) => {
 
 export const pisOf = (profileData) => {
   const employees = parseInt(profileData?.entityOverview?.employeeCount) || 0
-  const turnover = parseFloat((profileData?.financialOverview?.annualRevenue || "0").toString().replace(/[R,\s]/g, "")) || 0
+  const turnover = annualRevenueRand(profileData)
   const liabilities = parseFloat((profileData?.financialOverview?.existingDebt || "0").toString().replace(/[R,\s]/g, "")) || 0
   const shareholders = profileData?.ownershipManagement?.shareholders?.length || 1
   return {

@@ -1,5 +1,6 @@
 "use client"
 
+import { annualRevenueRand } from "../../utils/revenueFigures"
 import { useState, useEffect, useMemo, useCallback } from "react"
 import { createPortal } from "react-dom"
 import {
@@ -684,7 +685,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
     }
 
     // 8. Revenue threshold
-    const smeRevenue = cleanCurrency(smeData.financialOverview?.annualRevenue)
+    const smeRevenue = annualRevenueRand(smeData)
     const accelThreshold = cleanCurrency(programData.minimumSupport || "0")
     const revenueMatch = smeRevenue >= accelThreshold
     breakdown.revenueThreshold.details = { smeValue: smeRevenue, accelValue: accelThreshold }

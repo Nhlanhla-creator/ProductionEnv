@@ -77,7 +77,6 @@ const CHECKS = {
     ["Lease expiry", (d) => (/leas|rent/i.test(String(d.premisesStatus || "")) ? filled(d.leaseExpiryDate) : null)],
   ],
   financialOverview: [
-    ["Whether you generate revenue", (d, a, ngo) => (ngo ? null : filled(d.generatesRevenue))],
     ["Turnover (this year)", (d) => filled(d.incomeTurnoverCurrent) || filled(d.annualRevenue)],
     ["Financial statements", (d) => filled(d.hasFinancialStatements)],
     ["Management accounts", (d) => filled(d.hasManagementAccounts)],

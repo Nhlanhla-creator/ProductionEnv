@@ -1,3 +1,4 @@
+import { annualRevenueRand } from "../../utils/revenueFigures";
 import { cachedCallable } from "../../ai/aiCache";
 "use client"
 
@@ -35,7 +36,7 @@ useEffect(() => {
   setPisCalculation(recalculated);
 }, [
   profileData?.entityOverview?.employeeCount,
-  profileData?.financialOverview?.annualRevenue,
+  annualRevenueRand(profileData),
   profileData?.financialOverview?.existingDebt,
   profileData?.ownershipManagement?.shareholders?.length,
 ]);
@@ -44,9 +45,7 @@ useEffect(() => {
   const calculatePIS = () => {
     const employees = parseInt(profileData?.entityOverview?.employeeCount) || 0;
 
-    // Clean and parse turnover (remove 'R' and commas)
-    const turnoverRaw = profileData?.financialOverview?.annualRevenue || '0';
-    const turnover = parseFloat(turnoverRaw.toString().replace(/[R,\s]/g, '')) || 0;
+    const turnover = annualRevenueRand(profileData);
 
     // Clean and parse liabilities
     const liabilitiesRaw = profileData?.financialOverview?.existingDebt || '0';
@@ -145,7 +144,7 @@ useEffect(() => {
   profileData?.enterpriseReadiness?.hasAdvisors,
   profileData?.enterpriseReadiness?.advisorsMeetRegularly,
   profileData?.enterpriseReadiness?.advisorsMeetingFrequency,
-  profileData?.financialOverview?.annualRevenue,
+  annualRevenueRand(profileData),
   profileData?.financialOverview?.existingDebt,
   profileData?.ownershipManagement?.shareholders?.length,
 ]);

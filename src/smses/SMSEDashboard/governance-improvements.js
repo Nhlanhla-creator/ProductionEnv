@@ -1,3 +1,4 @@
+import { annualRevenueRand } from "../../utils/revenueFigures"
 // ============================================================
 // IMPROVED GOVERNANCE SCORING SYSTEM
 // Fixes: hallucination, score ceiling, data-bound recommendations
@@ -485,7 +486,7 @@ const calculateGovernanceScore = (profileData) => {
   // ── PIS ──────────────────────────────────────────────────────────────────
   const pisCalc = (() => {
     const employees   = parseInt(profileData?.entityOverview?.employeeCount) || 0;
-    const turnover    = parseFloat((profileData?.financialOverview?.annualRevenue  || "0").toString().replace(/[R,\s]/g, "")) || 0;
+    const turnover    = annualRevenueRand(profileData);
     const liabilities = parseFloat((profileData?.financialOverview?.existingDebt   || "0").toString().replace(/[R,\s]/g, "")) || 0;
     const shareholders = profileData?.ownershipManagement?.shareholders?.length || 1;
     return { totalPIS: employees + turnover / 1_000_000 + liabilities / 1_000_000 + shareholders };

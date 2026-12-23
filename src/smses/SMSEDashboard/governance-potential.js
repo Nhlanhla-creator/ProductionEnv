@@ -1,3 +1,4 @@
+import { annualRevenueRand } from "../../utils/revenueFigures"
 // ─────────────────────────────────────────────────────────────────────────
 // GOVERNANCE & LEADERSHIP — POTENTIAL POINTS
 //
@@ -859,7 +860,7 @@ export const buildOpportunities = (profileData, cvProfiles, scoreFn, leadership)
 // Local PIS, only for the unreachable-reasons text above.
 const pisOfLocal = (profileData) => {
   const employees = parseInt(profileData?.entityOverview?.employeeCount) || 0
-  const turnover = parseFloat((profileData?.financialOverview?.annualRevenue || "0").toString().replace(/[R,\s]/g, "")) || 0
+  const turnover = annualRevenueRand(profileData)
   const liabilities = parseFloat((profileData?.financialOverview?.existingDebt || "0").toString().replace(/[R,\s]/g, "")) || 0
   const shareholders = profileData?.ownershipManagement?.shareholders?.length || 1
   return Math.round(employees + turnover / 1e6 + liabilities / 1e6 + shareholders)
