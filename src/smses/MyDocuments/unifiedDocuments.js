@@ -196,9 +196,9 @@ export default function UnifiedDocuments({ h, readOnly = false, uploading = fals
               ? <>On the {planLabel("Free")} plan you can upload, and expiry dates and warnings show on every plan. Document checks come with {planLabel("Verified")} and above.</>
               : <>On the {planLabel("Free")} plan you can upload. Checks, expiry tracking and alerts come with {planLabel("Verified")} and above.</>}</span>}
           </div>
-          {/* NGO mode (QA NGO-06, 23 Dec 2026): under 600 px each row becomes a card, so Status, Expires and Upload
-              stay on screen. NGO-only while the SME dashboard is frozen; SMEs keep the scrolling table for now. */}
-          {tabsOverride && <style>{`
+          {/* QA NGO-06 and SME-46 (23 Dec 2026): under 600 px each row becomes a card, so Status, Expires and
+              Upload stay on screen. For every member since the SME freeze was lifted. */}
+          <style>{`
             @media (max-width: 600px) {
               .ud-stack { min-width: 0 !important; }
               .ud-stack thead { display: none; }
@@ -208,9 +208,9 @@ export default function UnifiedDocuments({ h, readOnly = false, uploading = fals
               .ud-stack tbody td:last-child { text-align: left !important; }
               .ud-stack tbody td[data-label="Expires"]::before { content: "Expires: "; color: ${C.muted}; }
             }
-          `}</style>}
+          `}</style>
           <div style={{ overflowX: "auto" }}>
-            <table className={tabsOverride ? "ud-stack" : undefined} style={{ width: "100%", borderCollapse: "collapse", minWidth: 640 }}>
+            <table className="ud-stack" style={{ width: "100%", borderCollapse: "collapse", minWidth: 640 }}>
               <thead><tr>{["Document", "Status", "Expires", ""].map((x, i) => <th key={i} style={{ textAlign: i === 3 ? "right" : "left", fontSize: 12, color: C.muted, fontWeight: 700, padding: "8px 10px", borderBottom: `2px solid ${C.line}` }}>{x}</th>)}</tr></thead>
               <tbody>
                 {rows.map(([l, w, c]) => <Row key={l} label={l} why={w} cat={active.id === "big" ? active.title : c} h={h} readOnly={readOnly} uploading={uploading} places={places} />)}

@@ -1352,7 +1352,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
     },
   }
   const smartColumns = [
-    { key: "catalyst", label: "Catalyst", width: 250, pinned: true, wrap: true, sortValue: (a) => a.name, exportValue: (a) => [a.name, a.programmeName].filter(Boolean).join(" - "),
+    { key: "catalyst", label: "Programme", width: 250, pinned: true, wrap: true, sortValue: (a) => a.name, exportValue: (a) => [a.name, a.programmeName].filter(Boolean).join(" - "),
       render: (a) => (
         <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
           <span style={{ display: "grid", gap: 2, minWidth: 0 }}>
