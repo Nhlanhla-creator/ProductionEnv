@@ -209,6 +209,7 @@ import CMFBillingHistory from "./cmf/CMFBillingAndPayments/billing-history"
 
 // Procurement Components
 import ProcurementLayout from "./procurement/Layout/ProcurementLayout"
+import PrismHome from "./procurement/Home/PrismHome"
 import MatchedSuppliersPage from "./procurement/MatchedSuppliers/MatchedSuppliersPage"
 import BuyerUniversalProfile from "./procurement/UniversalProfile/BuyerUniversalProfile"
 import InteractionsPage from "./procurement/Interactions/InteractionsPage"
@@ -1327,7 +1328,8 @@ function App() {
         <Route path="/program-sponsor/billing/history" element={withProtection(ProgramSponsorBillingHistory, {}, renderProgramSponsorRoute)} />
 
         {/* Protected Procurement Dashboard Routes */}
-        <Route path="/procurement" element={<Navigate to="/procurement/profile" replace />} />
+        <Route path="/procurement" element={<Navigate to="/procurement/home" replace />} />
+        <Route path="/procurement/home" element={withProtection(PrismHome, {}, renderProcurementRoute)} />
         <Route path="/procurement/matches" element={withProtection(MatchedSuppliersPage, {}, renderProcurementRoute)} />
         <Route path="/procurement/preview" element={renderProcurementRoute(MatchedSuppliersPage)} />
         <Route path="/procurement/requests" element={withProtection(ProcurementRequestsPage, {}, renderProcurementRoute)} />

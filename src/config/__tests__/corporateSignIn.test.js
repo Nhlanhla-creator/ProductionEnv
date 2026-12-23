@@ -4,7 +4,7 @@ import { getRoleRoute, headerProfiles, isSameRole } from "../headerConfig";
 import { getDashboardRoute, clearRememberedPortal } from "../../utils/roleRoutes";
 
 const read = (f) => fs.readFileSync(path.join(__dirname, "../..", f), "utf8");
-const BIG_PRISM = "/procurement/profile";
+const BIG_PRISM = "/procurement/home";
 
 test("a corporate lands on BIG Prism from every place that sends members to a dashboard", () => {
   clearRememberedPortal();
