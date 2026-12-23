@@ -718,7 +718,7 @@ match /invitations/{id} {
   // signed-in user, so these must not live there.
   match /advisorProfiles/{uid}/private/{docId} {
    allow read: if self(uid) || admin();
-   allow create, update: if (self(uid) || admin()) && docId == 'verification';
+   allow create, update: if (self(uid) || admin()) && docId in ['verification', 'clients'];
    allow delete: if admin();
   }
 

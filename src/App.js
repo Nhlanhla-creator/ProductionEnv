@@ -88,7 +88,6 @@ import BillingInfoInvestors from "./Investor/BillingAndPayments/billing-info"
 import BillingHistoryInvestor from "./Investor/BillingAndPayments/billing-history"
 import BillingHistorySMSE from "./smses/BillingInformation/billing-history"
 import BillingInformationSMSE from "./smses/BillingInformation/billing-info"
-import AdvisorDocuments from "./advisors/AdvisorDocuments/advisor-documents"
 import CatalystDocuments from "./catalyst/CatalystDocuments/support-documents"
 
 // Layout Components
@@ -101,7 +100,7 @@ import SupportProgramHeader from "./catalyst/CatalystProgramHeader/CatalystHeade
 import AdvisorHeader from "./advisors/AdvisorHeader/advisorHeader"
 import Documents from "./Investor/Documents"
 import BetaSignupForm from "./BetaForm"
-import AdvisorCohorts from "./advisors/AdvisorCohorts/AdvisorCohorts"
+import AdvisorClients from "./advisors/AdvisorClients/AdvisorClients"
 
 // Intern Components
 import InternSidebar from "./Interns/sidebar/sidebar"
@@ -388,7 +387,7 @@ import MySubmissionsList from "./funding/components/sme/MySubmissionsList"
 // Advisor Components
 import AdvisorSettings from "./advisors/AdvisorSettings/advisor-settings"
 import AdvisorSidebar from "./advisors/AdvisorSidebar/advisorSidebar"
-import AdvisorDashboardPage from "./advisors/AdvisorMatches/advisor-dashboard-page"
+import AdvisorDashboardPage from "./advisors/AdvisorRequests/AdvisorRequests"
 import SupportMatchesPage from "./catalyst/CatalystMatches/support-dashboard-page"
 import AdvisorMessages from "./advisors/AdvisorMessages/Messages"
 
@@ -1375,11 +1374,11 @@ function App() {
         <Route path="/advisor-home" element={withProtection(AdvisorHome, {}, renderAdvisorRoute)} />
         <Route path="/advisor-dashboard" element={withProtection(AdvisorDashboardPage, {}, renderAdvisorRoute)} />
         <Route path="/advisor-profile" element={withProtection(AdvisorProfile, {}, renderAdvisorRoute)} />
-        <Route path="/advisor-documents" element={withProtection(AdvisorDocuments, {}, renderAdvisorRoute)} />
+        <Route path="/advisor-documents" element={<Navigate to="/advisor-profile" replace />} />
         <Route path="/advisor-messages" element={withProtection(AdvisorMessages, {}, renderAdvisorRoute)} />
           <Route path="/advisor-calendar" element={withProtection(Calendar, { role: "advisor" }, renderAdvisorRoute)} />
         <Route path="/advisor-settings" element={withProtection(AdvisorSettings, {}, renderAdvisorRoute)} />
-<Route path="/advisor-cohorts" element={withProtection(AdvisorCohorts, {}, renderAdvisorRoute)} />
+<Route path="/advisor-cohorts" element={withProtection(AdvisorClients, {}, renderAdvisorRoute)} />
 
 
         {/* Advisor Billing Routes */}

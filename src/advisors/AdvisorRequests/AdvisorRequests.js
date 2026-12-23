@@ -11,7 +11,8 @@ import { CalendarPlus, CheckCircle2, MessageSquare, Search, X } from "lucide-rea
 import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
 import { ADVISOR_STAGES, daysSince, matchReasons, stageLabel, stageOf, stepsFor } from "../advisorModel"
-import { ADVISOR_SME_COLLECTION, moveRequest, sendMessage } from "./requestActions"
+import { ADVISOR_SME_COLLECTION } from "./requestActions"
+import { Dialog, MessageDialog, StepDialog } from "./dialogs"
 
 const ANSWER_WITHIN_DAYS = 5
 const STAGE_COLOURS = { new: BRAND.birch, intro: ACCENTS.petrol, proposal: ACCENTS.violet, engaged: STATUS.good, closed: INK.muted }
@@ -19,7 +20,6 @@ const STAGE_TINTS = { new: STATUS.warnSoft, intro: STATUS.infoSoft, proposal: "#
 const STAGE_INK = { new: STATUS.warn, intro: ACCENTS.petrol, proposal: ACCENTS.violet, engaged: STATUS.good, closed: INK.muted }
 const card = { ...ui.card, padding: 20, minWidth: 0 }
 const chip = (bg = ROLE.tagBg, fg = INK.ink) => ({ display: "inline-flex", alignItems: "center", gap: 6, background: bg, color: fg, borderRadius: RADIUS.pill, padding: "3px 10px", fontSize: 12, fontWeight: 500, lineHeight: 1.4, whiteSpace: "nowrap" })
-const tz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Johannesburg" } catch { return "Africa/Johannesburg" } }
 const toDate = (v) => (v && typeof v.toDate === "function" ? v.toDate() : v ? new Date(v) : null)
 const fmt = (v) => { const d = toDate(v); return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }) : "" }
 
@@ -49,118 +49,6 @@ function FitBars({ n }) {
     <span aria-label={`${n} of 3 reasons`} style={{ display: "inline-flex", gap: 3 }}>
       {[0, 1, 2].map((i) => <span key={i} aria-hidden="true" style={{ width: 14, height: 8, borderRadius: 2, background: i < n ? ACCENTS.teal : INK.line }} />)}
     </span>
-  )
-}
-
-function Dialog({ title, onClose, children, labelId }) {
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === "Escape") onClose() }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [onClose])
-  return (
-    <div role="presentation" onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(28,28,28,0.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 1000 }}>
-      <div role="dialog" aria-modal="true" aria-labelledby={labelId} onClick={(e) => e.stopPropagation()} style={{ ...card, width: "min(560px, 100%)", maxHeight: "90vh", overflowY: "auto", padding: 24 }}>
-        <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 12 }}>
-          <h2 id={labelId} style={{ ...TYPE.h3, margin: 0, color: INK.ink, flex: 1 }}>{title}</h2>
-          <button type="button" aria-label="Close" onClick={onClose} style={{ ...ui.button, padding: 8, minWidth: 44, minHeight: 44 }}><X size={18} aria-hidden="true" /></button>
-        </div>
-        {children}
-      </div>
-    </div>
-  )
-}
-
-function StepDialog({ row, step, onClose, onDone }) {
-  const [message, setMessage] = useState("")
-  const [times, setTimes] = useState(["", "", ""])
-  const [where, setWhere] = useState("")
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState("")
-  const asksTimes = step.id === "accept"
-
-  const submit = async (e) => {
-    e.preventDefault()
-    if (!message.trim()) { setError("Please write a short message. It goes to their inbox."); return }
-    const user = auth.currentUser
-    if (!user) { setError("You've been signed out. Please sign in again."); return }
-    setBusy(true); setError("")
-    try {
-      await moveRequest({ user, row, step, message, times: asksTimes ? times.filter(Boolean) : [], location: where, timeZone: tz() })
-      onDone(step.to)
-    } catch (err) {
-      console.error("Request update failed:", err)
-      setError("That didn't save. Check your connection and try again.")
-      setBusy(false)
-    }
-  }
-
-  return (
-    <Dialog title={`${step.label}: ${row.name}`} onClose={busy ? () => {} : onClose} labelId="step-title">
-      <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
-        <label style={ui.label}>
-          Message to {row.name}
-          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={5} maxLength={2000} placeholder={step.ask} style={{ ...ui.field, resize: "vertical" }} />
-        </label>
-        {asksTimes && (
-          <fieldset style={{ border: `1px solid ${INK.line}`, borderRadius: RADIUS.card, padding: 14, margin: 0, display: "grid", gap: 10 }}>
-            <legend style={{ fontSize: 13, fontWeight: 600, color: INK.ink, padding: "0 6px" }}>Suggest intro call times (optional)</legend>
-            {times.map((t, i) => (
-              <label key={i} style={{ ...ui.label, fontWeight: 500 }}>
-                Option {i + 1}
-                <input type="datetime-local" value={t} onChange={(e) => setTimes((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))} style={ui.field} />
-              </label>
-            ))}
-            <label style={{ ...ui.label, fontWeight: 500 }}>
-              Where
-              <input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="Video call" maxLength={300} style={ui.field} />
-            </label>
-            <p style={{ margin: 0, fontSize: 13, color: INK.muted }}>They pick one in their calendar. Each call is 30 minutes.</p>
-          </fieldset>
-        )}
-        {error && <p role="alert" style={{ margin: 0, color: STATUS.bad, fontSize: 14 }}>{error}</p>}
-        <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", flexWrap: "wrap" }}>
-          <button type="button" onClick={onClose} disabled={busy} style={{ ...ui.button, minHeight: 44 }}>Cancel</button>
-          <button type="submit" disabled={busy} style={{ ...ui.primary, minHeight: 44 }}>{busy ? "Saving…" : step.label}</button>
-        </div>
-      </form>
-    </Dialog>
-  )
-}
-
-function MessageDialog({ row, onClose, onSent }) {
-  const [text, setText] = useState("")
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState("")
-  const submit = async (e) => {
-    e.preventDefault()
-    if (!text.trim()) { setError("Write a message first."); return }
-    const user = auth.currentUser
-    if (!user) { setError("You've been signed out. Please sign in again."); return }
-    setBusy(true); setError("")
-    try {
-      await sendMessage({ user, row, subject: `Message about your request`, content: text })
-      onSent()
-    } catch (err) {
-      console.error("Message failed:", err)
-      setError("That didn't send. Check your connection and try again.")
-      setBusy(false)
-    }
-  }
-  return (
-    <Dialog title={`Message ${row.name}`} onClose={busy ? () => {} : onClose} labelId="msg-title">
-      <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
-        <label style={ui.label}>
-          Message
-          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} maxLength={5000} style={{ ...ui.field, resize: "vertical" }} />
-        </label>
-        {error && <p role="alert" style={{ margin: 0, color: STATUS.bad, fontSize: 14 }}>{error}</p>}
-        <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
-          <button type="button" onClick={onClose} disabled={busy} style={{ ...ui.button, minHeight: 44 }}>Cancel</button>
-          <button type="submit" disabled={busy} style={{ ...ui.primary, minHeight: 44 }}>{busy ? "Sending…" : "Send"}</button>
-        </div>
-      </form>
-    </Dialog>
   )
 }
 

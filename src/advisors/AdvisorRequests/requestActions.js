@@ -1,6 +1,6 @@
 /**
  * Saving what an advisor does with a request (advisor round, 22 Dec 2026).
- * Writes the same records as the old Update Stage modal in src/advisors/AdvisorMatches/advisor-sme-table.js:
+ * Writes the same records as the old Update Stage modal (old deal-flow page, removed 23 Dec 2026):
  * both views of the match (AdvisorApplications and SmeAdvisorApplications), the message pair in Messages,
  * and, when the advisor proposes times, the meeting request in smeCalendarEvents.
  * Unlike the old modal it sends no email from the browser; emails belong on the server (backend round).

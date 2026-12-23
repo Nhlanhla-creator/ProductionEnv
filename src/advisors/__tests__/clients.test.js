@@ -1,0 +1,62 @@
+import { clientList, everEngaged, meetingDate } from "../advisorModel"
+import { advisorPath, BUTTONS } from "../AdvisorMessages/advisorLinks"
+
+const NOW = new Date("2026-12-23T08:00:00Z").getTime()
+
+describe("My Clients", () => {
+  const rows = [
+    { id: "a", smeId: "s1", name: "Engaged Co", status: "Engaged/Placed", statusHistory: [{ status: "Engaged/Placed", at: "2026-11-01T09:00:00Z" }], lastActivity: "2026-12-01T09:00:00Z" },
+    { id: "b", smeId: "s2", name: "Done Co", status: "Closed", statusHistory: [{ status: "Engaged/Placed", at: "2026-06-01T09:00:00Z" }, { status: "Closed", at: "2026-09-01T09:00:00Z" }] },
+    { id: "c", smeId: "s3", name: "Declined Co", status: "Declined", statusHistory: [{ status: "Declined" }] },
+    { id: "d", smeId: "s4", name: "New Co", status: "Contacted" },
+    { id: "e", smeId: "s5", name: "Archived Co", status: "Engaged/Placed", archived: true },
+  ]
+  const meetings = [
+    { smeId: "s1", scheduledDate: "2026-12-10T10:00:00Z", meetingStatus: "confirmed" },
+    { smeId: "s1", scheduledDate: "2026-12-12T10:00:00Z", meetingStatus: "cancelled" },
+    { smeId: "s1", availableDates: [{ date: "2026-12-30T10:00:00Z" }], meetingStatus: "pending", title: "Session 2" },
+    { smeId: "s1", scheduledDate: "2026-12-05T10:00:00Z", meetingStatus: "pending" },
+    { smeId: "s2", scheduledDate: "2026-07-01T10:00:00Z", status: "completed" },
+  ]
+
+  test("only engaged requests are clients; declined and new are not", () => {
+    const l = clientList(rows, meetings, {}, NOW)
+    expect(l.active.map((c) => c.name)).toEqual(["Engaged Co"])
+    expect(l.past.map((c) => c.name)).toEqual(["Done Co"])
+    expect(everEngaged(rows[2])).toBe(false)
+    expect(everEngaged({ status: "Completed" })).toBe(true)
+  })
+
+  test("sessions held count confirmed past meetings only; next is the first upcoming", () => {
+    const [c] = clientList(rows, meetings, {}, NOW).active
+    expect(c.sessionsHeld).toBe(1)
+    expect(c.nextSession.when.toISOString()).toBe("2026-12-30T10:00:00.000Z")
+    expect(c.since.toISOString()).toBe("2026-11-01T09:00:00.000Z")
+    expect(c.lastContact.toISOString()).toBe("2026-12-10T10:00:00.000Z")
+  })
+
+  test("archived clients are hidden unless asked for, and counted", () => {
+    expect(clientList(rows, [], {}, NOW).archived).toBe(1)
+    expect(clientList(rows, [], {}, NOW, { showArchived: true }).active.map((c) => c.name)).toContain("Archived Co")
+  })
+
+  test("private notes are attached by SME id", () => {
+    const [c] = clientList(rows, [], { s1: { text: "Board pack done", updatedAt: "2026-12-20T09:00:00Z" } }, NOW).active
+    expect(c.note).toBe("Board pack done")
+    expect(clientList(rows, [], {}, NOW).active[0].note).toBe("")
+  })
+
+  test("meeting date uses the confirmed date before the first proposed one", () => {
+    expect(meetingDate({ scheduledDate: "2026-12-01T00:00:00Z", availableDates: [{ date: "2026-12-05T00:00:00Z" }] }).toISOString()).toBe("2026-12-01T00:00:00.000Z")
+    expect(meetingDate({})).toBeNull()
+  })
+})
+
+describe("advisor message links", () => {
+  test("SME links go to the advisor's own pages", () => {
+    expect(advisorPath("/calendar")).toBe("/advisor-calendar")
+    expect(advisorPath("https://bigmarketplace.biz/requests/advisors")).toBe("/advisor-dashboard")
+    expect(advisorPath("/unknown")).toBeNull()
+    expect(BUTTONS["See who matches you"]).toBe("/advisor-dashboard")
+  })
+})

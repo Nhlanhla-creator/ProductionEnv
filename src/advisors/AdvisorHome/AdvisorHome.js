@@ -14,7 +14,7 @@ import { useSharedCalendar } from "../../calendar/calendarStore"
 import { ADVISOR_STAGES, advisorName, daysSince, documentAlerts, firstName, greeting, mergePrivate, profileStrength, requestSummary } from "../advisorModel"
 import { privateRef } from "../advisorPrivate"
 
-// Kept in step with src/advisors/AdvisorMatches/advisor-sme-table.js (the advisor's view of each match).
+// The advisor's view of each match (same collection as My Requests and My Clients).
 const ADVISOR_SME_COLLECTION = "AdvisorApplications"
 const REQUESTS_ROUTE = "/advisor-dashboard"
 const PROFILE_ROUTE = "/advisor-profile"

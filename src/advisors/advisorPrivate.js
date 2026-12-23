@@ -10,6 +10,14 @@ import { PRIVATE_FIELDS } from "./advisorModel"
 
 export const privateRef = (uid) => doc(db, "advisorProfiles", uid, "private", "verification")
 
+/** The advisor's private client notes (23 Dec 2026): advisorProfiles/{uid}/private/clients, { notes: { [smeId]: { text, updatedAt } } }. */
+export const clientsRef = (uid) => doc(db, "advisorProfiles", uid, "private", "clients")
+
+export function saveClientNote(uid, smeId, text) {
+  const clean = String(text || "").trim().slice(0, 2000)
+  return setDoc(clientsRef(uid), { notes: { [smeId]: { text: clean, updatedAt: new Date().toISOString() } }, updatedAt: serverTimestamp() }, { merge: true })
+}
+
 /** Saves into the private record (merged). */
 export function savePrivate(uid, data) {
   return setDoc(privateRef(uid), { ...data, updatedAt: serverTimestamp() }, { merge: true })
