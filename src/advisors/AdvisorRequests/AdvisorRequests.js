@@ -1,13 +1,14 @@
 /**
  * My Requests (advisor round, 22 Dec 2026; prototype approved by the product owner on 21 Dec).
  * Every SME/NGO that asked for the advisor, in five plain stages (New, Intro call, Proposal, Engaged, Closed),
- * with the next step on each request: accept, decline, send a proposal, mark as engaged, or message.
+ * with the next step on each request: accept, decline, send a proposal, confirm the work, or message.
+ * Work becomes Engaged once both sides confirm it (23 Dec 2026).
  * Replaces the old deal-flow page at the same address (/advisor-dashboard). Real data only.
  */
 import React, { useEffect, useMemo, useState } from "react"
 import { onAuthStateChanged } from "firebase/auth"
 import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore"
-import { CalendarPlus, CheckCircle2, MessageSquare, Search, X } from "lucide-react"
+import { CalendarPlus, CheckCircle2, Clock, MessageSquare, Search, X } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
 import { ADVISOR_STAGES, daysSince, matchReasons, stageLabel, stageOf, stepsFor } from "../advisorModel"
@@ -41,6 +42,9 @@ function rowFrom(id, x) {
     firstRespondedAt: x.firstRespondedAt || null,
     updatedAt: x.updatedAt || null,
     meetingStatus: x.meetingStatus || "",
+    startWhen: x.smeStartWhen || "",
+    advisorConfirmedAt: x.advisorConfirmedAt || null,
+    smeConfirmedAt: x.smeConfirmedAt || null,
   }
 }
 
@@ -54,7 +58,7 @@ function FitBars({ n }) {
 
 function Details({ row, reasons, onClose }) {
   const items = [
-    ["What they need", row.support || "Not given yet"],
+    ["What they need", row.support || "Not given yet"], ["When they'd like to start", row.startWhen],
     ["Sector", row.sector], ["Stage", row.stage], ["Location", row.location],
     ["Revenue band", row.revenue && row.revenue !== "N/A" ? row.revenue : ""],
     ["How they'd like to pay", row.compensation],
@@ -128,10 +132,13 @@ export default function AdvisorRequests() {
         || (toDate(a.createdAt) || 0) - (toDate(b.createdAt) || 0))
   }, [rows, stage, q])
 
-  const moved = (row, status, label) => {
-    setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, status, firstRespondedAt: r.firstRespondedAt || new Date() } : r)))
+  const moved = (row, status, step, done = {}) => {
+    const confirmed = step.id === "confirm" ? { advisorConfirmedAt: new Date() } : {}
+    setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, ...confirmed, status, firstRespondedAt: r.firstRespondedAt || new Date() } : r)))
     setDialog(null)
-    setNotice(`${row.name}: ${label.toLowerCase()} saved and your message sent.`)
+    setNotice(step.id !== "confirm" ? `${row.name}: ${step.label.toLowerCase()} saved and your message sent.`
+      : done.engaged ? `You and ${row.name} have both confirmed. They're now in My Clients.`
+        : `You've confirmed. The work starts once ${row.name} confirms too.`)
   }
 
   if (rows === undefined) return <main style={{ padding: 32, color: INK.muted, fontFamily: "Inter, sans-serif" }} role="status">Loading your requests…</main>
@@ -200,7 +207,7 @@ export default function AdvisorRequests() {
         )}
         {shown.map((r) => {
           const st = stageOf(r.status)
-          const steps = stepsFor(r.status)
+          const steps = stepsFor(r.status, r)
           const reasons = matchReasons(r, profile)
           const age = daysSince(r.createdAt)
           const left = st === "new" && age !== null ? ANSWER_WITHIN_DAYS - age : null
@@ -217,6 +224,12 @@ export default function AdvisorRequests() {
                 <span style={chip(left !== null && left <= 1 ? STATUS.warnSoft : STAGE_TINTS[st], left !== null && left <= 1 ? STATUS.warn : STAGE_INK[st])}>
                   {stageLabel(st)}{left !== null ? ` · ${left > 0 ? `${left} day${left === 1 ? "" : "s"} left` : "answer today"}` : ""}
                 </span>
+                {st === "proposal" && (r.advisorConfirmedAt || r.smeConfirmedAt) && (
+                  <div style={{ fontSize: 12, color: r.advisorConfirmedAt ? INK.muted : STATUS.good, marginTop: 4, display: "flex", gap: 4, alignItems: "center" }}>
+                    {r.advisorConfirmedAt ? <Clock size={12} aria-hidden="true" /> : <CheckCircle2 size={12} aria-hidden="true" />}
+                    {r.advisorConfirmedAt ? "You confirmed. Waiting for them" : "They've confirmed. Your turn"}
+                  </div>
+                )}
                 {r.meetingStatus === "pending" && <div style={{ fontSize: 12, color: INK.muted, marginTop: 4, display: "flex", gap: 4, alignItems: "center" }}><CalendarPlus size={12} aria-hidden="true" /> Times sent</div>}
               </div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -231,7 +244,7 @@ export default function AdvisorRequests() {
       </section>
       <p style={{ margin: "12px 0 0", fontSize: 13, color: INK.muted }}>"Why you" lists what matches between their request and your profile. It isn't a chance of success. The BIG Score shows only when the SME/NGO shares it.</p>
 
-      {dialog?.kind === "step" && <StepDialog row={dialog.row} step={dialog.step} onClose={() => setDialog(null)} onDone={(status) => moved(dialog.row, status, dialog.step.label)} />}
+      {dialog?.kind === "step" && <StepDialog row={dialog.row} step={dialog.step} onClose={() => setDialog(null)} onDone={(status, done) => moved(dialog.row, status, dialog.step, done)} />}
       {dialog?.kind === "message" && <MessageDialog row={dialog.row} onClose={() => setDialog(null)} onSent={() => { setDialog(null); setNotice(`Message sent to ${dialog.row.name}.`) }} />}
       {dialog?.kind === "details" && <Details row={dialog.row} reasons={dialog.reasons} onClose={() => setDialog(null)} />}
     </main>

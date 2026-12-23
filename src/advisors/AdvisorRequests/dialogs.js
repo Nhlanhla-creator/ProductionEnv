@@ -44,8 +44,8 @@ export function StepDialog({ row, step, onClose, onDone }) {
     if (!user) { setError("You've been signed out. Please sign in again."); return }
     setBusy(true); setError("")
     try {
-      await moveRequest({ user, row, step, message, times: asksTimes ? times.filter(Boolean) : [], location: where, timeZone: tz() })
-      onDone(step.to)
+      const done = await moveRequest({ user, row, step, message, times: asksTimes ? times.filter(Boolean) : [], location: where, timeZone: tz() })
+      onDone(done.status, done)
     } catch (err) {
       console.error("Request update failed:", err)
       setError("That didn't save. Check your connection and try again.")
@@ -60,6 +60,13 @@ export function StepDialog({ row, step, onClose, onDone }) {
           Message to {row.name}
           <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={5} maxLength={2000} placeholder={step.ask} style={{ ...ui.field, resize: "vertical" }} />
         </label>
+        {step.id === "confirm" && (
+          <ul style={{ margin: 0, padding: "12px 12px 12px 30px", background: INK.warm, borderRadius: RADIUS.card, fontSize: 14, color: INK.body, display: "grid", gap: 6 }}>
+            <li>{row.smeConfirmedAt ? `${row.name} has already confirmed, so the work starts now.` : `The work starts once ${row.name} confirms too.`}</li>
+            <li>Then they can see your phone and email, and it counts towards your track record.</li>
+            <li>You pay nothing.</li>
+          </ul>
+        )}
         {asksTimes && (
           <fieldset style={{ border: `1px solid ${INK.line}`, borderRadius: RADIUS.card, padding: 14, margin: 0, display: "grid", gap: 10 }}>
             <legend style={{ fontSize: 13, fontWeight: 600, color: INK.ink, padding: "0 6px" }}>Suggest intro call times (optional)</legend>

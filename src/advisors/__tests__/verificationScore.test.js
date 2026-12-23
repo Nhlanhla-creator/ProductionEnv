@@ -1,4 +1,4 @@
-import { QUESTIONNAIRE, VERIFIED_AT, aiCheckRecord, approvalState, documentState, questionnaireStatus, verificationScore } from "../advisorModel"
+import { QUESTIONNAIRE, VERIFIED_AT, aiCheckRecord, approvalState, documentState, questionnaireStatus, referenceKey, verificationScore } from "../advisorModel"
 
 const allSections = { personalProfessionalOverview: true, contactDetails: true, selectionCriteria: true, professionalCredentials: true, declarationConsent: true }
 const fullAnswers = Object.fromEntries(QUESTIONNAIRE.map((s) => [s.id, Object.fromEntries(s.fields.map((f) => [f.id, f.type === "checkbox" ? true : f.options ? f.options[0] : "x"]))]))
@@ -49,7 +49,12 @@ test("references need a name, relationship and a way to reach them; track record
   const refs = verificationScore(profile, rows).parts.find((p) => p.id === "references")
   expect(refs.refs).toBe(1)
   expect(refs.engagements).toBe(3)
-  expect(refs.points).toBe(5 + 10)
+  expect(refs.points).toBe(10)
+  // The reference earns its 5 points once BIG confirms it, and loses them if it is edited afterwards.
+  const bigChecks = { references: { [referenceKey(profile.references[0])]: { status: "checked" } } }
+  const partOf = (p) => verificationScore(p, rows).parts.find((x) => x.id === "references")
+  expect(partOf({ ...profile, bigChecks })).toMatchObject({ points: 15, refsConfirmed: 1 })
+  expect(partOf({ references: [{ ...profile.references[0], email: "new@x.co" }], bigChecks }).points).toBe(10)
 })
 
 test("a full profile can reach 100; the badge needs a BIG person's approval", () => {
@@ -61,6 +66,9 @@ test("a full profile can reach 100; the badge needs a BIG person's approval", ()
     aiChecks: { idPassport: { passed: true, fileUrl: "i" }, cvResume: { passed: true, fileUrl: "c" }, certifications: { passed: true, fileUrl: "q" } },
   }
   const rows = [{ status: "Engaged/Placed" }, { status: "Engaged/Placed" }]
+  // Before BIG confirms the two references, they're worth nothing yet.
+  expect(verificationScore(base, rows).score).toBe(90)
+  base.bigChecks = { ...(base.bigChecks || {}), references: Object.fromEntries(base.references.map((r) => [referenceKey(r), { status: "checked" }])) }
   const v = verificationScore(base, rows)
   expect(v.score).toBe(100)
   expect(v.ready).toBe(true)
