@@ -49,3 +49,18 @@ describe("programme matching (23 Dec)", () => {
     expect(programmeLabel(null, "Innovate SA")).toBe("Innovate SA")
   })
 })
+
+describe("programme focus (catalyst fields, 23 Dec)", () => {
+  const { programmeFocus } = require("../supportVisibility")
+  const cat = { sectorFocus: ["Mining"], geographicFocus: ["global"] }
+  test("a programme's own sector and area win", () => {
+    const f = programmeFocus({ sectorFocus: ["Education & Training"], geographicFocus: ["province_specific"], selectedProvinces: ["gauteng"] }, cat)
+    expect(f.sectorFocus).toEqual(["Education & Training"])
+    expect(f.geo).toEqual({ geographicFocus: ["province_specific"], selectedProvinces: ["gauteng"], selectedCountries: [] })
+  })
+  test("blank programme fields fall back to the catalyst", () => {
+    const f = programmeFocus({ sectorFocus: [], geographicFocus: [] }, cat)
+    expect(f.sectorFocus).toEqual(["Mining"])
+    expect(f.geo.geographicFocus).toEqual(["global"])
+  })
+})

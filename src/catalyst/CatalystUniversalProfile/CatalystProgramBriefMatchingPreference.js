@@ -97,7 +97,7 @@ const legalEntityOptions = [
   { value: "state_owned", label: "State-Owned Enterprise" },
 ]
 
-const sectorFocusOptions = [
+export const sectorFocusOptions = [
   { value: "Generalist", label: "Generalist" }, { value: "Agriculture", label: "Agriculture" },
   { value: "Automotive", label: "Automotive" }, { value: "Banking, Finance & Insurance", label: "Banking, Finance & Insurance" },
   { value: "Beauty / Cosmetics / Personal Care", label: "Beauty / Cosmetics / Personal Care" }, { value: "Construction", label: "Construction" },
@@ -119,13 +119,13 @@ const sectorFocusOptions = [
   { value: "Utilities (Water, Electricity, Waste)", label: "Utilities (Water, Electricity, Waste)" },
 ]
 
-const geographicFocusOptions = [
+export const geographicFocusOptions = [
   { value: "global", label: "Global" }, { value: "regional_na", label: "Regional (NA)" },
   { value: "regional_emea", label: "Regional (EMEA)" }, { value: "regional_apac", label: "Regional (APAC)" },
   { value: "country_specific", label: "Country-Specific" }, { value: "province_specific", label: "Province-Specific (SA)" },
 ]
 
-const saProvinces = [
+export const saProvinces = [
   { value: "gauteng", label: "Gauteng" }, { value: "western_cape", label: "Western Cape" },
   { value: "eastern_cape", label: "Eastern Cape" }, { value: "kwazulu_natal", label: "KwaZulu-Natal" },
   { value: "free_state", label: "Free State" }, { value: "north_west", label: "North West" },
@@ -133,7 +133,7 @@ const saProvinces = [
   { value: "northern_cape", label: "Northern Cape" },
 ]
 
-const africanCountries = [
+export const africanCountries = [
   { value: "algeria", label: "Algeria" }, { value: "angola", label: "Angola" }, { value: "benin", label: "Benin" },
   { value: "botswana", label: "Botswana" }, { value: "burkina_faso", label: "Burkina Faso" }, { value: "burundi", label: "Burundi" },
   { value: "cameroon", label: "Cameroon" }, { value: "drc", label: "DR Congo" }, { value: "egypt", label: "Egypt" },

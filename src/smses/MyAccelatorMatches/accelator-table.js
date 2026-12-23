@@ -25,7 +25,7 @@ import emailjs from "@emailjs/browser"
 import { API_KEYS } from "../../API"
 import CatalystDetailsModal from "./accelatorDetailsModal"
 import SmartTable from "../../components/smartTable/SmartTable"
-import { listSupportRows, MIN_SUPPORT_MATCH, stageFit, programmeDeadline, programmeLabel } from "./supportVisibility"
+import { listSupportRows, MIN_SUPPORT_MATCH, stageFit, programmeDeadline, programmeLabel, programmeFocus } from "./supportVisibility"
 import { ACCELERATOR_ROWS_EVENT, ACCELERATOR_ROWS_REQUEST_EVENT } from "./accelerator-flow-pipeline"
 import {
   DEFAULT_STAGES,
@@ -594,7 +594,8 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
 
     // 3. Geographic Fit
     const smeLocation = cleanString(smeData.entityOverview?.location)
-    const accelGeoData = acceleratorData.generalMatchingPreference || {}
+    const focus = programmeFocus(program, acceleratorData?.generalMatchingPreference || {})
+    const accelGeoData = focus.geo
     const geoMatch = checkGeographicMatch(smeLocation, accelGeoData)
     breakdown.geographicFit.details = { smeValue: smeLocation, accelValue: accelGeoData.geographicFocus }
     breakdown.geographicFit.matched = geoMatch
@@ -607,8 +608,9 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
     }
 
     // 4. Sector
-    const smeSectors = smeData.entityOverview?.economicSectors
-    const accelSectors = acceleratorData?.generalMatchingPreference?.sectorFocus
+    // NGOs choose focus areas, not economic sectors: both count.
+    const smeSectors = [smeData.entityOverview?.economicSectors, smeData.entityOverview?.focusAreas].flat().filter(Boolean)
+    const accelSectors = focus.sectorFocus
     const sectorMatch = hasOverlap(smeSectors, accelSectors)
     breakdown.sectorMatch.details = {
       smeValue: normalizeSectors(smeSectors).join(", "),
@@ -792,9 +794,9 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
             responsiveness,
 
             programmeSponsor: program?.sponsor || overview.parentOrganisation || overview.registeredName || "-",
-            sectorFocus: matchPrefs.sectorFocus || "-",
+            sectorFocus: programmeFocus(program, matchPrefs).sectorFocus || "-",
             location: overview.province || "-",
-            geographicFocus: matchPrefs.geographicFocus || "-",
+            geographicFocus: programmeFocus(program, matchPrefs).geo.geographicFocus || "-",
             deliveryFormat: program?.deliveryFormat || program?.format || "-",
             cohortSize: program?.cohortSize || program?.numberOfParticipants || "-",
             programmeCost: program?.cost || program?.programmeCost || program?.fee || "-",
