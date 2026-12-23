@@ -1278,14 +1278,19 @@ console.info("Download URL retrieved successfully");
            </div>
          )}
 
-         <UnifiedDocuments
-           h={docHandlers}
-           readOnly={isInvestorView}
-           uploading={isUploading}
-           requiredSet={isInvestorView && hasRequiredDocSet ? catalystCoreDocuments : null}
-           viewerName={viewingSMEName}
-           tabs={ngoTabs}
-         />
+         {/* QA NGO-07 (23 Dec 2026): wait for the organisation type, so an NGO never sees the SME tabs first. */}
+         {!isInvestorView && ngo.loading ? (
+           <div role="status" style={{ border: "1px solid #E4E4E4", borderRadius: 14, padding: 16, background: "#fff", fontSize: 14, color: "#6B6B6B" }}>Loading your documents…</div>
+         ) : (
+           <UnifiedDocuments
+             h={docHandlers}
+             readOnly={isInvestorView}
+             uploading={isUploading}
+             requiredSet={isInvestorView && hasRequiredDocSet ? catalystCoreDocuments : null}
+             viewerName={viewingSMEName}
+             tabs={ngoTabs}
+           />
+         )}
        </div>
      </div>
 

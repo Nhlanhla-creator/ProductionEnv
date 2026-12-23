@@ -115,8 +115,8 @@ function Row({ label, why, cat, h, readOnly, uploading, places = DEFAULT_PLACES 
           </div>
         )}
       </td>
-      <td style={{ padding: "10px", borderBottom: `1px solid ${C.line}`, verticalAlign: "top" }}><Pill s={s} /></td>
-      <td style={{ padding: "10px", borderBottom: `1px solid ${C.line}`, verticalAlign: "top", fontSize: 12, color: exp?.expired ? C.bad : exp && exp.daysLeft <= 30 ? C.warn : C.muted, whiteSpace: "nowrap" }}>{exp ? (exp.expired ? (exp.due ? "Overdue" : "Expired") : `${exp.due ? "Due " : ""}${exp.date}${exp.daysLeft <= 30 ? ` (${exp.daysLeft} days)` : ""}`) : "–"}</td>
+      <td data-label="Status" style={{ padding: "10px", borderBottom: `1px solid ${C.line}`, verticalAlign: "top" }}><Pill s={s} /></td>
+      <td data-label="Expires" style={{ padding: "10px", borderBottom: `1px solid ${C.line}`, verticalAlign: "top", fontSize: 12, color: exp?.expired ? C.bad : exp && exp.daysLeft <= 30 ? C.warn : C.muted, whiteSpace: "nowrap" }}>{exp ? (exp.expired ? (exp.due ? "Overdue" : "Expired") : `${exp.due ? "Due " : ""}${exp.date}${exp.daysLeft <= 30 ? ` (${exp.daysLeft} days)` : ""}`) : "–"}</td>
       <td style={{ padding: "10px", borderBottom: `1px solid ${C.line}`, verticalAlign: "top", textAlign: "right" }}>
         {readOnly ? (files.length ? null : <span style={{ fontSize: 12, color: C.muted }}>Not uploaded</span>) : privateNote && !files.length
           ? <span style={{ fontSize: 12, color: C.muted, display: "inline-block", maxWidth: 180, textAlign: "right" }}>{privateNote}</span>
@@ -196,8 +196,21 @@ export default function UnifiedDocuments({ h, readOnly = false, uploading = fals
               ? <>On the {planLabel("Free")} plan you can upload, and expiry dates and warnings show on every plan. Document checks come with {planLabel("Verified")} and above.</>
               : <>On the {planLabel("Free")} plan you can upload. Checks, expiry tracking and alerts come with {planLabel("Verified")} and above.</>}</span>}
           </div>
+          {/* NGO mode (QA NGO-06, 23 Dec 2026): under 600 px each row becomes a card, so Status, Expires and Upload
+              stay on screen. NGO-only while the SME dashboard is frozen; SMEs keep the scrolling table for now. */}
+          {tabsOverride && <style>{`
+            @media (max-width: 600px) {
+              .ud-stack { min-width: 0 !important; }
+              .ud-stack thead { display: none; }
+              .ud-stack tbody tr { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid ${C.line}; }
+              .ud-stack tbody td { padding: 0 4px !important; border-bottom: none !important; white-space: normal !important; }
+              .ud-stack tbody td:first-child, .ud-stack tbody td:last-child, .ud-stack tbody td[colspan] { grid-column: 1 / -1; }
+              .ud-stack tbody td:last-child { text-align: left !important; }
+              .ud-stack tbody td[data-label="Expires"]::before { content: "Expires: "; color: ${C.muted}; }
+            }
+          `}</style>}
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 640 }}>
+            <table className={tabsOverride ? "ud-stack" : undefined} style={{ width: "100%", borderCollapse: "collapse", minWidth: 640 }}>
               <thead><tr>{["Document", "Status", "Expires", ""].map((x, i) => <th key={i} style={{ textAlign: i === 3 ? "right" : "left", fontSize: 12, color: C.muted, fontWeight: 700, padding: "8px 10px", borderBottom: `2px solid ${C.line}` }}>{x}</th>)}</tr></thead>
               <tbody>
                 {rows.map(([l, w, c]) => <Row key={l} label={l} why={w} cat={active.id === "big" ? active.title : c} h={h} readOnly={readOnly} uploading={uploading} places={places} />)}
