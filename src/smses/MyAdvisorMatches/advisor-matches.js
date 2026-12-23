@@ -3,39 +3,30 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { onAuthStateChanged } from "firebase/auth"
-import { auth, db } from "../../firebaseConfig"
-import { collection, query, where, onSnapshot } from "firebase/firestore"  // Add this line
+import { auth } from "../../firebaseConfig"
 import { AdvisorFlowPipeline } from "./advisor-flow-pipeline"
 import styles from "./styles/advisor.module.css"
 import AdvisorTabbedTables from "./advisor-tabbed-tables"
 import { X, ArrowRight } from 'lucide-react'
 import Upsell from "../../components/Upsell/Upsell"
 import useSubscriptionPlan from "../../hooks/useSubscriptionPlan"
-import {
-  getScopedApplicationDocuments,
-  resolveApplicationScope,
-} from "../../utils/application-scope"
+import { resolveApplicationScope } from "../../utils/application-scope"
 
 const onboardingSteps = [
   {
-    title: "Welcome to Advisor Matching",
-    content: "This page helps you discover and connect with experienced advisors who can guide your startup journey.",
-    icon: "🎓",
-  },
-  {
-    title: "Advisor Pipeline",
-    content: "Track your advisor outreach and relationship building from initial contact to formal advisory agreements.",
-    icon: "📊",
-  },
-  {
-    title: "Advisor Insights",
-    content: "Get valuable analytics about advisor engagement, industry expertise, and successful mentorship patterns.",
-    icon: "📈",
-  },
-  {
-    title: "Find Your Mentor",
-    content: "Use filters to discover advisors based on industry experience, expertise areas, and availability.",
+    title: "Find an advisor",
+    content: "See the advisors who fit your organisation, and why each one matches.",
     icon: "🤝",
+  },
+  {
+    title: "Ask for help",
+    content: "Tell an advisor what you need. Asking is free, and you can follow each request in five stages.",
+    icon: "💬",
+  },
+  {
+    title: "Confirm the work",
+    content: "Once you agree a proposal, you both confirm. You then see the advisor's phone and email, and the work starts.",
+    icon: "✅",
   },
 ]
 
@@ -53,86 +44,6 @@ export default function SupportProgramsPage() {
   const [authChecked, setAuthChecked] = useState(false)
   const [showWelcomePopup, setShowWelcomePopup] = useState(false)
   const [currentOnboardingStep, setCurrentOnboardingStep] = useState(0)
-  const [primaryMatchCount, setPrimaryMatchCount] = useState(0)
-  const [stageCounts, setStageCounts] = useState({
-    application: 0,
-    review: 0,
-    approved: 0,
-    feedback: 0,
-    termIssued: 0,
-    dealClosed: 0,
-    withdrawn: 0,
-  })
-
-  const [applicationsCount, setApplicationsCount] = useState(0);
-  const [matchesCount, setMatchesCount] = useState(0);
-  const [pipelineStageCounts, setPipelineStageCounts] = useState({});
-
-  // Fetch applications count from advisoryApplicationsV2
-  useEffect(() => {
-    if (!user?.uid) return;
-
-    let cancelled = false
-    const fetchApplicationCount = async () => {
-      const scope = await resolveApplicationScope(auth.currentUser)
-      if (!scope) return
-      const applications = await getScopedApplicationDocuments(
-        "advisoryApplicationsV2",
-        scope
-      )
-      if (!cancelled) setApplicationsCount(applications.length)
-    }
-
-    fetchApplicationCount().catch((error) => {
-      console.error("Failed to fetch advisor application count:", error)
-    })
-    return () => { cancelled = true }
-  }, [user?.uid]);
-
-  // Fetch matches from smseAdvisoryMatches and calculate stage counts
-  useEffect(() => {
-    if (!user?.uid) return;
-
-    const q = query(
-      collection(db, "smseAdvisoryMatches"),
-      where("smeId", "==", user.uid),
-    );
-
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const matches = snapshot.docs.map((doc) => doc.data());
-      setMatchesCount(matches.length);
-
-      // Calculate pipeline stage counts based on match status
-      const stageCounts = {
-        contacted: matches.filter((m) => m.status === "contacted").length,
-        evaluation: matches.filter(
-          (m) => m.status === "evaluation" || m.status === "review",
-        ).length,
-        negotiation: matches.filter(
-          (m) => m.status === "negotiation" || m.status === "feedback",
-        ).length,
-        termIssued: matches.filter(
-          (m) => m.status === "termIssued" || m.status === "Term Issued",
-        ).length,
-        dealClosed: matches.filter(
-          (m) =>
-            m.status === "dealClosed" ||
-            m.status === "Deal Closed" ||
-            m.status === "Deal Successful",
-        ).length,
-        withdrawn: matches.filter(
-          (m) =>
-            m.status === "withdrawn" ||
-            m.status === "Withdrawn" ||
-            m.status === "Declined",
-        ).length,
-      };
-
-      setPipelineStageCounts(stageCounts);
-    });
-
-    return () => unsubscribe();
-  }, [user?.uid]);
 
   const { currentPlan, subscriptionLoading } = useSubscriptionPlan()
   const navigate = useNavigate()
@@ -430,11 +341,7 @@ export default function SupportProgramsPage() {
         <div style={{ width: '100%', maxWidth: '100%', padding: '5px 20px 2px 20px', margin: '0 0 5px 0', backgroundColor: 'rgba(255, 255, 255, 0.95)', borderRadius: '8px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', boxSizing: 'border-box', backdropFilter: 'blur(10px)' }} className={`${styles.sectionCard} ${styles.pipelineSection} ${styles.pipelineCard}`}>
           <div style={{ width: '100%', overflow: 'hidden' }} className={styles.sectionContent}>
            
-            <AdvisorFlowPipeline 
-              applicationsCount={applicationsCount}
-              matchesCount={matchesCount}
-              stageCounts={pipelineStageCounts}
-            />
+            <AdvisorFlowPipeline />
           </div>
         </div>
         

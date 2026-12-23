@@ -14,7 +14,6 @@ import {
   Bookmark,
   MoreVertical,
   EyeOff,
-  Info,
   Hash,
   ShieldCheck,
   Clock,
@@ -42,11 +41,8 @@ import AdvisorDetailsModal from "./AdvisorDetailsModal"
 import { AskAdvisorDialog, ConfirmWorkDialog } from "./AdvisorWorkDialogs"
 import { confirmWork } from "../../advisors/confirmWork"
 import SmartTable from "../../components/smartTable/SmartTable"
-import {
-  deriveAdvisorVerification,
-  getVerificationStyle,
-  VERIFICATION_CATEGORY_LABELS,
-} from "./advisorVerification"
+import { ACCENTS, INK, ROLE, STATUS } from "../../design/kit"
+import { NOT_ASKED, readable, smeStageLabel, smeStageOf, verifiedByBig } from "../../advisors/advisorModel"
 
 /* ════════════════════════════════════════════════════════════════════════════
    This file no longer imports ./matchTableKit.
@@ -83,7 +79,7 @@ export const advisorSmeId = (advisorId, smeId) => `${advisorId}_${smeId}`
    Events the pipeline and the Applications page use to talk to this table.
 
      ADVISOR_STAGE_FILTER_EVENT        pipeline → table. Detail is the pressed
-                                       status name, or null to clear.
+                                       stage id, or null to clear.
      ADVISOR_APPLICATION_FILTER_EVENT  Applications page → table. Detail is an
                                        application id to scope to, or null for
                                        "View All Matches".
@@ -124,19 +120,14 @@ const LEGACY_STATUS_ALIASES = {
 }
 export const normalizeAdvisorStatus = (s) => LEGACY_STATUS_ALIASES[s] || s || "New Match"
 
-const STATUS_TYPES = {
-  "New Match": { color: "#F2F0E6", textColor: "#754A2D" },
-  Viewed: { color: "#F1F1F1", textColor: "#372C27" },
-  Shortlisted: { color: "#FFF1DC", textColor: "#F57C00" },
-  Contacted: { color: "#E8EAF6", textColor: "#3949AB" },
-  "Under Review": { color: "#E3F2FD", textColor: "#1565C0" },
-  Interviewing: { color: "#F3E5F5", textColor: "#7B1FA2" },
-  Accepted: { color: "#E8F5E8", textColor: "#388E3C" },
-  "Engaged/Placed": { color: "#E0F2F1", textColor: "#00695C" },
-  Declined: { color: "#FFEBEE", textColor: "#D32F2F" },
-  Closed: { color: "#EEEEEE", textColor: "#616161" },
+const STAGE_STYLES = {
+  [NOT_ASKED]: { color: ROLE.tagBg, textColor: INK.body },
+  new: { color: STATUS.warnSoft, textColor: STATUS.warn },
+  intro: { color: STATUS.infoSoft, textColor: ACCENTS.petrol },
+  proposal: { color: "#EEEDF4", textColor: ACCENTS.violet },
+  engaged: { color: STATUS.goodSoft, textColor: STATUS.good },
+  closed: { color: ROLE.tagBg, textColor: INK.muted },
 }
-const getStatusStyle = (status) => STATUS_TYPES[status] || { color: "#F5F5F5", textColor: "#666666" }
 
 /* ─── Row action ──────────────────────────────────────────────────────────
    The business applies, and later confirms the work (23 Dec 2026: work is
@@ -147,23 +138,19 @@ const getStatusStyle = (status) => STATUS_TYPES[status] || { color: "#F5F5F5", t
 
      kind: "connect"  the one actionable state — sends the application
      kind: "confirm"  the advisor sent a proposal; the business confirms the work
-     kind: "await"    read-only; `next` is what the advisor can move it to
+     kind: "await"    read-only; waiting for the advisor
      kind: "terminal" nothing follows this stage
 */
-const NEXT_STAGE = {
-  "New Match": { label: "Apply", next: "Contacted", kind: "connect" },
-  Viewed: { label: "Apply", next: "Contacted", kind: "connect" },
-  Shortlisted: { label: "Apply", next: "Contacted", kind: "connect" },
-  Contacted: { label: "Under Review", next: "Under Review", kind: "await" },
-  "Under Review": { label: "Interviewing", next: "Interviewing", kind: "await" },
-  Interviewing: { label: "Accepted", next: "Accepted", kind: "await" },
-  Accepted: { label: "Confirm the work", next: "Engaged/Placed", kind: "confirm" },
-  "Engaged/Placed": { label: "Engaged/Placed", next: null, kind: "terminal" },
-  Declined: { label: "Declined", next: null, kind: "terminal" },
-  Closed: { label: "Closed", next: null, kind: "terminal" },
+const NEXT_STEP = {
+  [NOT_ASKED]: { label: "Ask for help", kind: "connect" },
+  new: { label: "Waiting for their answer", kind: "await" },
+  intro: { label: "Waiting for their proposal", kind: "await" },
+  proposal: { label: "Confirm the work", kind: "confirm" },
+  engaged: { label: "Working together", kind: "terminal" },
+  closed: { label: "Closed", kind: "terminal" },
 }
 
-const getRowActions = (status) => NEXT_STAGE[status] || NEXT_STAGE["New Match"]
+const getRowActions = (status) => NEXT_STEP[smeStageOf(status)]
 
 /* ─── Shared helpers (previously imported from the kit) ──────────────────── */
 export const formatLabel = (value) => {
@@ -288,13 +275,13 @@ const PopupPortal = ({ children }) => {
 const COLUMN_DEFS = {
   requestedService: { label: "Requested Service", width: 180, filterType: "requestedService", visible: true, priority: 2, sortable: true, tooltip: "The advisory role or expertise you asked for on the application this match belongs to." },
   match: { label: "Match %", align: "center", width: 136, filterType: "match", visible: true, priority: 1, sortable: true, tooltip: "How well this advisor fits your stated needs across stage, sector, expertise, location and compensation. Open the ? for the full breakdown." },
-  verification: { label: "Verification Status", align: "center", width: 132, filterType: "verification", visible: true, priority: 2, sortable: true, tooltip: "How complete and verified the advisor's profile is, Tier 1 (fully verified) down to Tier 4. Click the tier for the full breakdown." },
+  verification: { label: "Verified", width: 150, filterType: "verification", visible: true, priority: 2, sortable: true, tooltip: "A BIG person has checked this advisor's documents and approved them." },
   roleExpertise: { label: "Role / Expertise", width: 198, filterType: "roleExpertise", visible: true, priority: 2, sortable: true, tooltip: "The advisor's professional headline, preferred advisory role and functional expertise." },
   engagementModel: { label: "Compensation Model", width: 176, filterType: "engagementModel", visible: true, priority: 2, sortable: true, tooltip: "How the advisor expects to be compensated — pro-bono, retainer, equity, project-based and so on." },
 
   sectorExperience: { label: "Sector Experience", width: 176, filterType: "sectorExperience", visible: true, priority: 3, sortable: true, tooltip: "Industries the advisor has worked in." },
   availability: { label: "Availability", width: 142, filterType: "availability", visible: true, priority: 3, sortable: true, tooltip: "Hours per month the advisor has said they can commit." },
-  status: { label: "Status", width: 140, filterType: "status", visible: true, priority: 1, sortable: true, tooltip: "Where this advisor sits in your pipeline, from New Match through to Engaged or Declined." },
+  status: { label: "Stage", width: 140, filterType: "status", visible: true, priority: 1, sortable: true, tooltip: "Where your request to this advisor is: New, Intro call, Proposal, Engaged or Closed." },
 
   yearsExperience: { label: "Years of Experience", width: 158, filterType: "yearsExperience", visible: false, priority: 4, sortable: true, tooltip: "Total years the advisor has been working in their field." },
   qualifications: { label: "Qualifications", width: 164, filterType: "qualifications", visible: false, priority: 4, sortable: false, tooltip: "Degrees, certifications and professional designations the advisor holds." },
@@ -442,11 +429,6 @@ export const calculateAdvisorMatch = (smeProfile, advisorProfile) => {
 
 /* ─── Row mapping ───────────────────────────────────────────────────────── */
 const mapAdvisor = (data, id) => {
-  // Verification is derived from the profile itself. The old check read
-  // `declaration.verified`, which almost no advisor sets, so every row came
-  // back "Unverified" and the column told you nothing.
-  const verificationResult = deriveAdvisorVerification(data)
-
   const formData = data.formData || {}
   const contact = formData.contactDetails || {}
   const overview = formData.personalProfessionalOverview || {}
@@ -460,7 +442,7 @@ const mapAdvisor = (data, id) => {
   const availability =
     timeCommitment === null || timeCommitment === undefined || timeCommitment === ""
       ? "Not specified"
-      : `${timeCommitment} hrs / month`
+      : `${readable(timeCommitment)} hours a month`
 
   return {
     id,
@@ -472,7 +454,7 @@ const mapAdvisor = (data, id) => {
     engagementModel: formatLabel(selection.compensationModel || "Not specified"),
     availability,
     smeStageFit: formatLabel(selection.smeStageFit || []),
-    yearsExperience: overview.yearsOfExperience || overview.yearsExperience || "-",
+    yearsExperience: readable(overview.yearsOfExperience || overview.yearsExperience) || "-",
     qualifications: formatLabel(overview.qualifications || overview.highestQualification || ""),
     previousRoles: formatLabel(overview.previousRoles || overview.pastPositions || ""),
     location: formatLabel(contact.country || contact.province || "-"),
@@ -482,13 +464,7 @@ const mapAdvisor = (data, id) => {
     boardExperience: formatLabel(overview.boardExperience || selection.boardExperience || "-"),
     references: formatLabel(declaration.references || overview.references || "-"),
 
-    // Short value for the column; everything else feeds the popup.
-    verification: verificationResult.tier,
-    verificationBadge: verificationResult.badge,
-    verificationLabel: verificationResult.label,
-    verificationScore: verificationResult.score,
-    verificationSummary: verificationResult.summary,
-    verificationBreakdown: verificationResult.breakdown,
+    verified: verifiedByBig(data),
 
     // Filled in by the application join below; an advisor with no AI match
     // record keeps these dashes and is still listed.
@@ -860,7 +836,6 @@ export function AdvisorTable({
     let popupHeight
     switch (type) {
       case "match":
-      case "verification":
         popupWidth = 380
         popupHeight = 460
         break
@@ -1131,7 +1106,7 @@ export function AdvisorTable({
   }, [preStageAdvisors, statusOf])
 
   const filteredAdvisors = useMemo(
-    () => (activeStageFilter ? preStageAdvisors.filter((a) => statusOf(a) === activeStageFilter) : preStageAdvisors),
+    () => (activeStageFilter ? preStageAdvisors.filter((a) => smeStageOf(statusOf(a)) === activeStageFilter) : preStageAdvisors),
     [preStageAdvisors, activeStageFilter, statusOf],
   )
 
@@ -1145,7 +1120,6 @@ export function AdvisorTable({
   /* ─── Cells ─────────────────────────────────────────────────────────── */
   const renderCell = (key, a) => {
     const style = tableCellStyle
-    const status = statusOf(a)
 
     switch (key) {
       case "requestedService":
@@ -1189,26 +1163,15 @@ export function AdvisorTable({
           </td>
         )
 
-      /* Just the tier. The sentence that used to fill its own Status Summary
-         column is identical for every advisor at a given tier, so it lives in
-         the popup instead — same interaction as Match %. */
-      case "verification": {
-        const v = getVerificationStyle(a.verification)
+      /* One plain badge: a BIG person approved this advisor, or not yet. */
+      case "verification":
         return (
-          <td key={key} style={{ ...style, textAlign: "center" }}>
-            <button
-              onClick={(e) => openPopupFromEvent("verification", a, e)}
-              title={`${a.verificationLabel} — click for the full breakdown`}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap hover:brightness-95"
-              style={{ backgroundColor: v.bg, color: v.color }}
-            >
-              <span>{a.verificationBadge}</span>
-              {a.verification}
-              <Info size={11} className="opacity-60" />
-            </button>
+          <td key={key} style={style}>
+            {a.verified
+              ? <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "3px 10px", borderRadius: 999, fontSize: 12, fontWeight: 600, background: STATUS.goodSoft, color: STATUS.good, whiteSpace: "nowrap" }}><ShieldCheck size={13} aria-hidden="true" />Verified by BIG</span>
+              : <span style={{ fontSize: 13, color: INK.muted }}>Not verified yet</span>}
           </td>
         )
-      }
 
       case "roleExpertise":
         return (
@@ -1253,21 +1216,6 @@ export function AdvisorTable({
           </td>
         )
 
-      case "status": {
-        const s = getStatusStyle(status)
-        return (
-          <td key={key} style={style}>
-            <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap"
-              style={{ backgroundColor: s.color, color: s.textColor }}
-            >
-              <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: s.textColor }} />
-              {status}
-            </span>
-          </td>
-        )
-      }
-
       case "dateMatched":
         return (
           <td key={key} style={style}>
@@ -1306,9 +1254,9 @@ export function AdvisorTable({
   const cellOf = (key) => (row) => renderCell(key, row)?.props?.children ?? null
   const SORT = {
     match: (r) => r.matchPercentage || 0,
-    verification: (r) => r.verificationScore || 0,
+    verification: (r) => (r.verified ? "Verified by BIG" : "Not verified yet"),
     roleExpertise: (r) => r.headline,
-    status: (r) => statusOf(r),
+    status: (r) => smeStageLabel(smeStageOf(statusOf(r))),
     yearsExperience: (r) => Number.parseFloat(r.yearsExperience) || null,
     dateMatched: (r) => new Date(statuses[r.id]?.dateMatched?.toDate?.() || statuses[r.id]?.dateMatched || 0).getTime() || null,
   }
@@ -1325,7 +1273,7 @@ export function AdvisorTable({
         </span>
       )
     },
-    status: (row) => { const st = statusOf(row); const c = getStatusStyle(st); return <span style={{ display: "inline-block", padding: "3px 10px", borderRadius: 999, fontSize: 12, fontWeight: 600, background: c.color, color: c.textColor, whiteSpace: "nowrap" }}>{st}</span> },
+    status: (row) => { const id = smeStageOf(statusOf(row)); const st = smeStageLabel(id); const c = STAGE_STYLES[id]; return <span style={{ display: "inline-block", padding: "3px 10px", borderRadius: 999, fontSize: 12, fontWeight: 600, background: c.color, color: c.textColor, whiteSpace: "nowrap" }}>{st}</span> },
   }
   const smartColumns = [
     { key: "advisor", label: "Advisor", width: 240, pinned: true, wrap: true, sortValue: (a) => a.name, exportValue: (a) => a.name,
@@ -1419,14 +1367,14 @@ export function AdvisorTable({
           return (
             <div style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
               {canApply ? (
-                <button type="button" onClick={() => runRowAction(a, action)} disabled={busy} title={action.kind === "connect" ? `Apply to ${a.name}` : `Confirm the work with ${a.name}`}
+                <button type="button" onClick={() => runRowAction(a, action)} disabled={busy} title={action.kind === "connect" ? `Ask ${a.name} for help` : `Confirm the work with ${a.name}`}
                   style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", borderRadius: 8, border: "none", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", background: "#372C27", color: "#FFFFFF" }}>
                   {!busy && <ArrowRight size={13} />}{busy ? "Sending…" : action.label}
                 </button>
               ) : (
-                <span title={confirmed ? `You've confirmed. Waiting for ${a.name} to confirm too` : isAwaiting ? `Waiting on ${a.name} to move you to ${action.next}` : action.label}
+                <span title={confirmed ? `You've confirmed. Waiting for ${a.name} to confirm too` : action.label}
                   style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", borderRadius: 8, fontSize: 13, fontWeight: 600, background: "#F6F5F2", color: "#6B6B6B", border: "1px dashed #E4E4E4" }}>
-                  {(isAwaiting || confirmed) && <Clock size={12} />}{confirmed ? "You confirmed" : isAwaiting ? `Next: ${action.label}` : action.label}
+                  {(isAwaiting || confirmed) && <Clock size={12} />}{confirmed ? "You confirmed" : action.label}
                 </span>
               )}
               <button type="button" onClick={() => toggleSaved(a)} aria-pressed={isSaved} aria-label={isSaved ? "Remove from saved" : "Save"} title={isSaved ? "Remove from saved" : "Save"}
@@ -1454,7 +1402,7 @@ export function AdvisorTable({
                 <button type="button" onClick={clearMatchRange} style={{ marginLeft: 4, padding: "2px 8px", borderRadius: 6, border: "1px solid #E4E4E4", background: "#FFFFFF", color: "#372C27", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Show all scores</button>
               </span>
             )}
-            {activeStageFilter && <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, fontSize: 13, fontWeight: 600, background: "#F6EDE5", color: "#754A2D" }}><Target size={13} /> Stage: {activeStageFilter}</span>}
+            {activeStageFilter && <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, fontSize: 13, fontWeight: 600, background: "#F6EDE5", color: "#754A2D" }}><Target size={13} /> Stage: {smeStageLabel(activeStageFilter)}</span>}
             {(showSavedOnly || savedCount > 0) && (
               <button type="button" onClick={() => setShowSavedOnly((v) => !v)} aria-pressed={showSavedOnly}
                 style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
@@ -1471,80 +1419,6 @@ export function AdvisorTable({
           </div>
         }
       />
-
-      {/* ─── Verification popup ─────────────────────────────────────────────
-          Replaces the Status Summary column: what the tier means, plus the
-          five weighted categories it was scored on. */}
-      {activePopup?.type === "verification" && (() => {
-        const a = activePopup.advisor
-        const v = getVerificationStyle(a.verification)
-        return (
-          <PopupPortal>
-            <div className="fixed inset-0 z-[1000]" onClick={closePopup} />
-            <div
-              className="fixed z-[1001] bg-white rounded-2xl shadow-2xl border border-[#E4E4E4] overflow-hidden"
-              style={{
-                top: activePopup.position.y,
-                left: activePopup.position.x,
-                width: "380px",
-                maxHeight: "460px",
-                overflowY: "auto",
-              }}
-            >
-              <div className="bg-gradient-to-br from-[#372C27] to-[#754A2D] p-4 text-white sticky top-0 z-10">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-semibold text-[#F2F0E6] uppercase tracking-wider flex items-center gap-1.5">
-                      <ShieldCheck size={12} /> Verification
-                    </p>
-                    <h3 className="text-sm font-bold mt-0.5 truncate max-w-[200px]">{a.name}</h3>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="text-xl font-bold">{a.verificationScore}%</div>
-                    <button onClick={closePopup} className="text-white/70 hover:text-white transition-colors flex-shrink-0 p-1">
-                      <X size={18} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-4 space-y-3">
-                <div className="rounded-xl p-3" style={{ backgroundColor: v.bg }}>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span>{a.verificationBadge}</span>
-                    <span className="text-sm font-bold" style={{ color: v.color }}>
-                      {a.verification} — {a.verificationLabel}
-                    </span>
-                  </div>
-                  <p className="text-[11px] leading-relaxed m-0" style={{ color: v.color }}>
-                    {a.verificationSummary}
-                  </p>
-                </div>
-
-                {Object.entries(a.verificationBreakdown || {}).map(([category, data]) => (
-                  <div key={category} className="bg-[#F6F5F2] rounded-xl p-3">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-semibold text-[#372C27]">
-                        {VERIFICATION_CATEGORY_LABELS[category] || category}
-                      </span>
-                      <span className="text-xs font-semibold text-[#754A2D]">
-                        {data.score} / {data.max}
-                      </span>
-                    </div>
-                    <div className="w-full h-2 bg-[#E4E4E4] rounded-full overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all duration-500"
-                        style={{ width: `${(data.score / data.max) * 100}%`, backgroundColor: v.color }}
-                      />
-                    </div>
-                    <div className="text-[10px] text-[#6B6B6B] mt-1">Weight: {Math.round(data.weight * 100)}%</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </PopupPortal>
-        )
-      })()}
 
       {/* ─── Quick Actions popup ───────────────────────────────────────── */}
       {activePopup?.type === "quickActions" && (
@@ -1571,12 +1445,6 @@ export function AdvisorTable({
               className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
             >
               <Target size={12} /> Why This Match?
-            </button>
-            <button
-              onClick={() => openPopup("verification", activePopup.advisor, activePopup.rect)}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-[#372C27] hover:bg-[#F6F5F2] text-left"
-            >
-              <ShieldCheck size={12} /> Verification Breakdown
             </button>
             <button
               onClick={() => {
@@ -1619,7 +1487,7 @@ export function AdvisorTable({
             >
               <EyeOff size={12} /> Hide Match
             </button>
-            {["Contacted", "Under Review", "Interviewing", "Accepted"].includes(statusOf(activePopup.advisor)) && (
+            {["new", "intro", "proposal"].includes(smeStageOf(statusOf(activePopup.advisor))) && (
               <button
                 onClick={() => {
                   const target = activePopup.advisor

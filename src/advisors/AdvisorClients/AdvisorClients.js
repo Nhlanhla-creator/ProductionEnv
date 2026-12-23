@@ -145,7 +145,7 @@ export default function AdvisorClients() {
     <main className="big-kit" style={{ background: INK.canvas, minHeight: "100%", padding: "24px clamp(12px, 3vw, 32px)", fontFamily: "Inter, sans-serif", boxSizing: "border-box" }}>
       <style>{KIT_CSS}{`
         .ac-tiles{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
-        .ac-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.9fr) minmax(0,1.4fr) minmax(0,.9fr) minmax(0,1.8fr) auto;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid ${INK.line}}
+        .ac-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.9fr) minmax(0,1.4fr) minmax(0,.9fr) minmax(0,1.6fr) 310px;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid ${INK.line}}
         .ac-head{font-size:12px;font-weight:600;color:${INK.muted};text-transform:uppercase;letter-spacing:.03em;border-top:0;background:${INK.warm}}
         .ac-k{display:none}
         @media(max-width:1000px){.ac-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}

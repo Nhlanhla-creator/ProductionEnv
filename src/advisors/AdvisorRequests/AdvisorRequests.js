@@ -230,7 +230,7 @@ export default function AdvisorRequests() {
                     {r.advisorConfirmedAt ? "You confirmed. Waiting for them" : "They've confirmed. Your turn"}
                   </div>
                 )}
-                {r.meetingStatus === "pending" && <div style={{ fontSize: 12, color: INK.muted, marginTop: 4, display: "flex", gap: 4, alignItems: "center" }}><CalendarPlus size={12} aria-hidden="true" /> Times sent</div>}
+                {st === "intro" && r.meetingStatus === "pending" && <div style={{ fontSize: 12, color: INK.muted, marginTop: 4, display: "flex", gap: 4, alignItems: "center" }}><CalendarPlus size={12} aria-hidden="true" /> Times sent</div>}
               </div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 {steps.map((s) => (
