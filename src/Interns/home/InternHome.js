@@ -11,8 +11,7 @@ import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
 import { buildSummary, DEFAULT_PREFS } from "../sharing/sharing"
 import { applicationStatus, greeting, institutionName, profileStrength, shown, STAGES, stageLabel, stageOf } from "../internModel"
-import { INTERN_SAMPLE_CRITICAL, INTERN_SAMPLE_EXTERNAL, INTERN_SAMPLE_OTHER } from "../internSamples"
-import { useSharedCalendar } from "../../calendar/calendarStore"
+import { useInternCalendar } from "../internCalendar"
 import { trackLabel } from "../UniversalProfileIntern/PlacementPreferences"
 
 const STAGE_COLOURS = [ACCENTS.slate, ACCENTS.petrol, ACCENTS.violet, ACCENTS.copper, ACCENTS.teal, STATUS.good, ACCENTS.olive]
@@ -101,7 +100,7 @@ export default function InternHome() {
   const [summary, setSummary] = useState(null)
   const [score, setScore] = useState(0)
   const [apps, setApps] = useState([])
-  const cal = useSharedCalendar()
+  const cal = useInternCalendar()
 
   useEffect(() => onAuthStateChanged(auth, (u) => setUid(u ? u.uid : null)), [])
   useEffect(() => {
@@ -138,8 +137,7 @@ export default function InternHome() {
 
   const today = new Date(new Date().toDateString())
   const upcoming = [
-    ...(cal.demo ? [...INTERN_SAMPLE_EXTERNAL, ...INTERN_SAMPLE_CRITICAL, ...INTERN_SAMPLE_OTHER] : []),
-    ...cal.events,
+    ...cal.saved,
     ...cal.external,
   ].filter((e) => e.date && ymd(e.date) >= today).sort((a, b) => ymd(a.date) - ymd(b.date)).slice(0, 4)
 
@@ -251,7 +249,7 @@ export default function InternHome() {
                   </span>
                   <span style={{ minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 14, fontWeight: 600, color: INK.ink, overflowWrap: "anywhere" }}>{e.title}</span>
-                    <span style={{ display: "block", fontSize: 13, color: INK.muted }}>{e.with || (deadline ? "Deadline" : "Event")}{e.time ? ` · ${e.time}` : ""}</span>
+                    <span style={{ display: "block", fontSize: 13, color: INK.muted }}>{e.with || (deadline ? "Deadline" : "Event")}{e.time ? ` · ${e.time}` : ""}{e.sample ? " · Sample" : ""}</span>
                   </span>
                 </li>
               )
