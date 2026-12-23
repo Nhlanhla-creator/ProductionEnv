@@ -38,6 +38,8 @@ import {
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { storage } from "../../firebaseConfig"
 import { summaryAsProfile } from "../../Interns/sharing/sharing"
+import { proposeInterview } from "../../Interns/interviews"
+import { lookUpName } from "../../messages/service"
 import { matchForHost as calculateMatchScoreForSponsor, matchForIntern as calculateMatchScore } from "../../Interns/internMatch"
 import "react-day-picker/dist/style.css"
 import { createPortal } from "react-dom"
@@ -1520,51 +1522,19 @@ const loadApplicationAvailability = (intern) => {
       let meetingEventId = null
 
       if (meetingRequested) {
-        const sponsorName = user.displayName || "Sponsor"
-        const meetingLocationValue = (meetingLocation || interviewLocation || "").trim() || "Virtual"
-        const meetingPurposeValue =
-          (meetingPurpose || "").trim() || "Internship Meeting"
-
-        // Deterministic id — safe to retry.
-        meetingEventId = `sponsor_${applicationDocId}`
-
-        const calendarEvent = {
-          // Intern receiving the request
+        meetingEventId = await proposeInterview({
+          applicationId: applicationDocId,
           internId: internUid,
           internName: selectedInternForStage.internName,
-
-          // Sponsor requesting the meeting
           sponsorId,
-          requesterId: user.uid,
-          requesterName: sponsorName,
-          requesterType: "Sponsor",
-          createdBy: user.uid,
-          createdByName: sponsorName,
-
-          // Application relationship
-          internshipApplicationId: applicationDocId,
-          applicationId: applicationDocId,
-
-          // Meeting details
-          title: meetingPurposeValue,
-          purpose: meetingPurposeValue,
-          description:
-            stageNotes?.trim() || `Meeting request from ${sponsorName}`,
-          location: meetingLocationValue,
-          availableDates: proposedMeetingSlots,
-          timeZone: proposedMeetingSlots[0]?.timeZone || timeZone,
-
-          // Workflow
-          status: "pending",
-          meetingStatus: "pending",
-          requestType: "meeting_request",
-          source: "sponsor",
-          isInvitation: true,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        }
-
-        await setDoc(doc(db, "internCalendarEvents", meetingEventId), calendarEvent, { merge: true })
+          userId: user.uid,
+          hostName: await lookUpName(sponsorId) || user.displayName,
+          purpose: meetingPurpose,
+          location: meetingLocation || interviewLocation,
+          note: stageNotes,
+          slots: proposedMeetingSlots,
+          timeZone,
+        })
       }
 
       setInterns((prevInterns) =>
@@ -1601,7 +1571,7 @@ A meeting has been requested.
 Purpose: ${(meetingPurpose || "").trim() || "Internship Meeting"}
 Location: ${(meetingLocation || interviewLocation || "").trim() || "Virtual"}
 
-Please open your Calendar to select and confirm one of the proposed time slots.`
+Open My Messages on BIG to accept one of the proposed times or decline.`
           }
 
           await sendMessageToIntern({

@@ -4,6 +4,7 @@ import { getDownloadURL, getStorage, ref, uploadBytes } from "firebase/storage"
 import { auth, db } from "../firebaseConfig"
 import { updateMeetingStatus } from "../shared/calendar/calendarService"
 import { stageLabel, stageOf } from "../Interns/internModel"
+import { answerInterview, answerMessage, INTERVIEWS, watchInterviews } from "../Interns/interviews"
 import { isGenericName } from "./model"
 
 const messages = () => collection(db, "messages")
@@ -25,10 +26,18 @@ export function watchMessages(uid, onChange, onError) {
   return () => { stopIn(); stopOut() }
 }
 
-export const watchInvites = (uid, onChange) =>
-  onSnapshot(query(collection(db, "smeCalendarEvents"), where("smeId", "==", uid)),
-    (s) => onChange(s.docs.map((d) => ({ ...d.data(), docId: d.id, collection: "smeCalendarEvents" }))),
-    () => onChange([])) // the calendar not loading must not stop messages
+export function watchInvites(uid, onChange) {
+  const parts = { meetings: [], interviews: [] }
+  const push = (key) => (list) => { parts[key] = list; onChange([...parts.meetings, ...parts.interviews]) }
+  const meetings = push("meetings")
+  const stops = [
+    onSnapshot(query(collection(db, "smeCalendarEvents"), where("smeId", "==", uid)),
+      (s) => meetings(s.docs.map((d) => ({ ...d.data(), docId: d.id, collection: "smeCalendarEvents" }))),
+      () => meetings([])), // the calendar not loading must not stop messages
+    watchInterviews(uid, push("interviews")), // interviews a host proposed to an intern
+  ]
+  return () => stops.forEach((stop) => stop())
+}
 
 const clean = (v) => (typeof v === "string" ? v.trim() : "")
 /** A name for someone whose messages don't carry one. Only sources any signed-in user may read. */
@@ -99,8 +108,19 @@ export async function setDeleted(list, deleted) {
 }
 export const deleteForever = (m) => deleteDoc(doc(db, "messages", m.id))
 
-export const confirmTime = ({ invite, slot, me, name }) =>
-  updateMeetingStatus({ meeting: invite, currentUid: me, action: "scheduled", selectedSlot: slot, senderName: name })
+export const isInterview = (invite) => invite?.collection === INTERVIEWS
+/** An intern accepts or declines a host's interview, and the host gets a message with the answer. */
+export async function answerInvite({ invite, slot = null, reason = "", me, name }) {
+  const answered = await answerInterview({ id: invite.docId, slot, reason })
+  const { subject, text } = answerMessage(answered)
+  try {
+    await sendMessage({ me, name: answered.internName || name, to: answered.createdBy, toName: answered.requesterName, subject, text, applicationId: answered.applicationId, extra: { linkTo: "/requests/interns" } })
+    return { told: true }
+  } catch (error) { console.error("The answer is saved, but the message to the host failed:", error); return { told: false } }
+}
+export const confirmTime = ({ invite, slot, me, name }) => isInterview(invite)
+  ? answerInvite({ invite, slot, me, name })
+  : updateMeetingStatus({ meeting: invite, currentUid: me, action: "scheduled", selectedSlot: slot, senderName: name })
 
 const WORDS = { accepted: "accepted", accepted_with_conditions: "accepted with conditions", declined: "declined" }
 /** Answers a term sheet or support agreement: on the message, on the application records, and to the sender. */
