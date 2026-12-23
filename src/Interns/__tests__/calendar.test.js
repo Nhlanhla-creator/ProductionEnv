@@ -28,6 +28,15 @@ test("samples show on test accounts only, are marked, and sample meetings give w
   expect(buildInternCalendar({ demo: false })).toEqual({ external: [], saved: [] })
 })
 
+test("meetings older than the calendar shows are not counted and don't hide the samples", () => {
+  const now = new Date(2026, 11, 23)
+  const old = { id: "a", type: "SME", date: new Date(2026, 9, 2) }
+  const lastMonth = { id: "b", type: "SME", date: new Date(2026, 10, 1) }
+  expect(buildInternCalendar({ external: [old] }, [], now).external).toEqual([])
+  expect(buildInternCalendar({ demo: true, external: [old] }, [], now).external.every((e) => e.sample)).toBe(true)
+  expect(buildInternCalendar({ demo: true, external: [old, lastMonth] }, [], now).external).toEqual([{ ...lastMonth, type: "Host" }])
+})
+
 const show = (props) => render(<UnifiedCalendar mods={MODULES} title="My calendar" showInternal={false} me="me" onAdd={jest.fn()} onRemove={() => {}} onOpenMeeting={() => {}} {...props} />)
 
 test("the calendar speaks to interns", () => {

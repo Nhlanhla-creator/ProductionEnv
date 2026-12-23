@@ -27,8 +27,10 @@ export function shapeBooking(id, d) {
   }
 }
 
-export function buildInternCalendar({ demo = false, events = [], external = [] }, bookings = []) {
-  const meetings = [...bookings, ...external.map((e) => ({ ...e, type: metWith(e.type) }))]
+export function buildInternCalendar({ demo = false, events = [], external = [] }, bookings = [], now = new Date()) {
+  // The calendar opens from last month. Older meetings can't be seen on it, so they don't count or replace the samples.
+  const from = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+  const meetings = [...bookings, ...external.map((e) => ({ ...e, type: metWith(e.type) }))].filter((e) => e.date >= from)
   return {
     external: demo && !meetings.length ? INTERN_SAMPLE_EXTERNAL : meetings,
     saved: [...(demo ? [...INTERN_SAMPLE_CRITICAL, ...INTERN_SAMPLE_OTHER] : []), ...events],
