@@ -96,7 +96,7 @@ export function RequestFunding() {
   return (
     <TabbedPage
       title="Funding"
-      intro="What your organisation's needs to raise. Each request is matched to funders in My Opportunities."
+      intro="What your organisation needs to raise. Each request is matched to funders in My Opportunities."
       tabs={[
         { id: "requests", label: "My funding requests", render: () => <FundingRequestsList /> },
         // The old profile-based form, kept until its applications are moved into funding requests.
