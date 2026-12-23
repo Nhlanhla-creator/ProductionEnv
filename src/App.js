@@ -292,6 +292,7 @@ import { Dashboard } from "./smses/SMSEDashboard/Dashboard"
 import Profile from "./smses/UniversalProfile/UniversalProfile"
 import FindMatches from "./smses/MyMatches/FindMatches"
 import MyDocuments from "./smses/MyDocuments/myDocuments"
+import DonorReadiness from "./smses/ngo/DonorReadiness"
 import ObjectiveRouteGate from "./smses/ObjectiveRouteGate"
 import GrowthEnabler from "./smses/MyGrowthTools/shop"
 
@@ -1212,6 +1213,7 @@ function App() {
 
         {/* Protected SME Dashboard Routes */}
         <Route path="/dashboard" element={withProtection(Dashboard, {}, renderSMERoute)} />
+        <Route path="/donor-readiness" element={withProtection(DonorReadiness, {}, renderSMERoute)} />
         <Route path="/profile" element={withProtection(Profile, {}, renderSMERoute)} />
         <Route path="/find-matches" element={withProtection(FindMatches, {}, renderSMERoute)} />
         <Route path="/my-documents" element={withProtection(MyDocuments, {}, renderSMERoute)} />

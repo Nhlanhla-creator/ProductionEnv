@@ -133,15 +133,16 @@ service firebase.storage {
     // ────────────────────────────────────────────────────────────────
 
     // ────────────────────────────────────────────────────────────────
-    // PRIVATE DOCUMENTS (NGO chat, 22 Dec 2026). Additive.
+    // PRIVATE DOCUMENTS (NGO chat, 22 Dec 2026). Additive. Published in the console 22 Dec (same logic, one line).
     // Certified IDs of trustees and board members: only the owner and BIG admins.
     // Not readable by matched funders, CMFs, team members or other signed-in users.
     // ────────────────────────────────────────────────────────────────
     function isBigAdmin() {
       return isSignedIn() && (
         request.auth.token.get('admin', false) == true
-        || firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.get('roleArray', []).hasAny(['Admin', 'admin'])
-        || firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.get('roles', []).hasAny(['Admin', 'admin'])
+        || (firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
+          && (firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.get('roleArray', []).hasAny(['Admin', 'admin'])
+            || firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.get('roles', []).hasAny(['Admin', 'admin'])))
       );
     }
     match /privateDocuments/{userId}/{allPaths=**} {
