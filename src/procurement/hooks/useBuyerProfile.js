@@ -439,6 +439,7 @@ export function useBuyerProfile() {
     saveSuccess,
     updateSection,
     saveProfile,
-    seedCompleteProfile,
+    // The made-up example company: the test site only, never a white-label site
+    seedCompleteProfile: !isWL && samplesAllowed() ? seedCompleteProfile : null,
   }
 }

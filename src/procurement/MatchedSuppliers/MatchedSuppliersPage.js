@@ -364,11 +364,14 @@ export default function MatchedSuppliersPage() {
             setSelectedSupplierForDetail(null)
             handleOpenRFI(supplier)
           }}
-          onRecordDecision={(supplier) => {
+          onToggleShortlist={handleToggleShortlist}
+          isShortlisted={isShortlisted(selectedSupplierForDetail.id)}
+          supplierInteractions={interactions.filter((i) => i.supplierId === selectedSupplierForDetail.id)}
+          onOpenStageDecision={(supplier) => {
             setSelectedSupplierForDetail(null)
             setSelectedSupplierForDecision(supplier)
           }}
-          onPortalHandoff={(supplier) => {
+          onOpenPortalHandoff={(supplier) => {
             setSelectedSupplierForDetail(null)
             setSelectedSupplierForHandoff(supplier)
           }}

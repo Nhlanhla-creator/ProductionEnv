@@ -26,6 +26,7 @@ export default function ProcurementProfileSummary({
   onNextStep = null,
 }) {
   const navigate = useNavigate()
+  const [askExample, setAskExample] = useState(false)
 
   const org = profile.organisation || {}
   const obj = profile.objectives || {}
@@ -88,6 +89,17 @@ export default function ProcurementProfileSummary({
     fontWeight: "600",
     wordBreak: "break-word",
     lineHeight: "1.4",
+  }
+
+  const plainButtonStyle = {
+    padding: "10px 16px",
+    background: "transparent",
+    color: "var(--wl-primary, #4A352F)",
+    border: "1px solid var(--wl-border, #C8B6A6)",
+    borderRadius: "10px",
+    fontSize: "14px",
+    fontWeight: 600,
+    cursor: "pointer",
   }
 
   const renderSectionHeader = (sectionKey, icon, title, secId) => {
@@ -368,6 +380,33 @@ export default function ProcurementProfileSummary({
             >
               <Edit size={16} /> Edit Profile
             </button>
+
+            {/* Test site only: swap every answer for the made-up example company */}
+            {onSeed && !askExample && (
+              <button type="button" onClick={() => setAskExample(true)} style={plainButtonStyle}>
+                Use example company
+              </button>
+            )}
+            {onSeed && askExample && (
+              <div role="group" aria-label="Use example company" style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+                <span style={{ fontSize: "13px", color: "var(--wl-primary, #4A352F)" }}>
+                  This replaces every answer in this profile.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAskExample(false)
+                    onSeed()
+                  }}
+                  style={{ ...plainButtonStyle, background: "var(--wl-primary, #4A352F)", color: "#FFFFFF" }}
+                >
+                  Replace
+                </button>
+                <button type="button" onClick={() => setAskExample(false)} style={plainButtonStyle}>
+                  Cancel
+                </button>
+              </div>
+            )}
 
             {stateInfo.isMatchReady && (
               <button
