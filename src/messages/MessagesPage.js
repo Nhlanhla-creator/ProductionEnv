@@ -9,13 +9,13 @@ import { ACCENTS, BRAND, FONT, INK, KIT_CSS, RADIUS, STATUS, TYPE, ui } from "..
 import { linkSetting, PERSON, saveSetting } from "../services/settingsSync"
 import { buildConversations, canMarkRead, filesOf, isAgreement, openSlots, search, subjectFor, timeOf, when } from "./model"
 import * as api from "./service"
-import { linkFor, linkLabel } from "./links"
+import { dashboardOf, linkFor, linkLabel, pathOn } from "./links"
 
 const TAP = { minHeight: 44 }
 const PRIMARY = { ...ui.primary, ...TAP }
 const PLAIN = { ...ui.button, ...TAP }
 const WARN_TEXT = "#8A5300" // warn on warnSoft, darkened to pass AA
-const ROLE_COLOUR = { Funder: BRAND.oldCopper, Customer: ACCENTS.teal, Supplier: ACCENTS.petrol, Advisor: ACCENTS.violet, Intern: ACCENTS.plum, "Internship sponsor": ACCENTS.slate, "Support programme": ACCENTS.sienna }
+const ROLE_COLOUR = { Funder: BRAND.oldCopper, Customer: ACCENTS.teal, Supplier: ACCENTS.petrol, Advisor: ACCENTS.violet, Intern: ACCENTS.plum, "Internship host": ACCENTS.slate, "Support programme": ACCENTS.sienna }
 const FILE_COLOUR = { PDF: ACCENTS.wine, DOC: ACCENTS.petrol, XLS: ACCENTS.teal, IMG: ACCENTS.violet, PPT: ACCENTS.sienna, FILE: ACCENTS.slate }
 
 const CSS = `${KIT_CSS}
@@ -50,15 +50,16 @@ function File({ file }) {
 const Text = ({ children }) => String(children || "").split(/(https:\/\/[^\s)\]]+)/g).map((part, i) =>
   i % 2 ? <a key={i} href={part} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", fontWeight: 600, overflowWrap: "anywhere" }}>{part}</a> : part)
 
-function Bubble({ m, showSubject }) {
+function Bubble({ m, showSubject, dashboard }) {
   const files = filesOf(m)
+  const link = m.mine ? "" : linkFor(m, dashboard)
   return (
     <div style={{ alignSelf: m.mine ? "flex-end" : "flex-start", maxWidth: "min(78%, 640px)", display: "flex", flexDirection: "column", gap: 4 }}>
       <div style={{ padding: "12px 16px", borderRadius: 14, ...TYPE.body, background: m.mine ? BRAND.birch : "#fff", color: m.mine ? "#fff" : INK.ink, border: `1px solid ${m.mine ? BRAND.birch : INK.line}` }}>
         {showSubject && <div style={{ fontWeight: 600, marginBottom: 4 }}>{m.subject}</div>}
         <div style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}><Text>{m.content}</Text></div>
         {files.length > 0 && <div style={{ marginTop: 8, background: "#fff", borderRadius: RADIUS.control, padding: "4px 10px" }}>{files.map((f, i) => <File key={i} file={f} />)}</div>}
-        {!m.mine && linkFor(m) && <Link to={linkFor(m)} style={{ ...ui.button, display: "inline-flex", alignItems: "center", minHeight: 44, marginTop: 10, textDecoration: "none" }}>{linkLabel(linkFor(m))}</Link>}
+        {link && <Link to={link} style={{ ...ui.button, display: "inline-flex", alignItems: "center", minHeight: 44, marginTop: 10, textDecoration: "none" }}>{linkLabel(link)}</Link>}
       </div>
       <div style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted, alignSelf: m.mine ? "flex-end" : "flex-start" }}>
         {when(timeOf(m))}{when(timeOf(m)).includes(":") ? "" : `, ${new Date(timeOf(m)).toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" })}`}
@@ -133,7 +134,7 @@ function SignCard({ message, onAnswer, onAsk, upload }) {
   )
 }
 
-function MeetCard({ invite, name, onConfirm }) {
+function MeetCard({ invite, name, calendar, onConfirm }) {
   const slots = openSlots(invite)
   const [pick, setPick] = useState("")
   const [busy, setBusy] = useState(false)
@@ -155,7 +156,7 @@ function MeetCard({ invite, name, onConfirm }) {
           setBusy(true); setProblem("")
           try { await onConfirm(invite, chosen.slot) } catch (e) { setProblem(e?.message || "That time wasn't saved. Please try again."); setBusy(false) }
         }}>{busy ? "Saving…" : "Confirm this time"}</button>
-        <a href="/calendar" style={{ ...PLAIN, borderColor: "transparent" }}>Open my calendar</a>
+        <a href={calendar} style={{ ...PLAIN, borderColor: "transparent" }}>Open my calendar</a>
       </Row>
     </ActionCard>
   )
@@ -208,7 +209,8 @@ export default function MessagesPage() {
   const [box] = useState(api.mailbox)
   const { uid, readOnly } = box
   const navigate = useNavigate()
-  const { search: params } = useLocation()
+  const { search: params, pathname } = useLocation()
+  const dashboard = dashboardOf(pathname)
   const [messages, setMessages] = useState(null)
   const [failed, setFailed] = useState(false)
   const [invites, setInvites] = useState([])
@@ -313,7 +315,7 @@ export default function MessagesPage() {
               <div style={{ display: "flex", alignItems: "center", padding: "8px 8px 8px 16px", borderBottom: `1px solid ${INK.line}` }}><h2 style={{ ...TYPE.h3, fontSize: 16, margin: 0, flex: 1, color: INK.ink }}>Who do you want to message?</h2><button type="button" aria-label="Close" onClick={() => setStarting(false)} style={{ ...TAP, width: 44, border: "none", background: "none", cursor: "pointer" }}><X size={18} aria-hidden="true" /></button></div>
               <div className="msg-list">
                 {contacts.map((p) => <button key={p.id} type="button" className="msg-row" onClick={() => { choose(p.id); setTab("people"); setTimeout(() => inputRef.current?.focus(), 50) }} style={rowStyle(false)}><Avatar name={p.name} role={p.role} /><span style={{ minWidth: 0 }}><span style={rowName}>{p.name}</span><span style={{ display: "block", fontSize: 13, color: INK.muted }}>{p.role}</span></span></button>)}
-                {!contacts.length && <Empty title={text ? "No one by that name" : "No one to message yet"} text="You can message companies and people once you have matched, requested or applied." />}
+                {!contacts.length && <Empty title={text ? "No one by that name" : "No one to message yet"} text={dashboard.contacts} />}
               </div>
             </>
           ) : (
@@ -348,7 +350,7 @@ export default function MessagesPage() {
                 {messages !== null && !failed && view !== "deleted" && !list.length && (text
                   ? <Empty title="Nothing found" text={`No conversation, file or message matches "${text}".`} />
                   : view === "need" ? <Empty title="Nothing needs you right now" /> : view === "big" ? <Empty title="No updates from BIG yet" />
-                    : <Empty title="No conversations yet" text="They start when you match with a customer, funder or advisor."><button type="button" onClick={() => navigate("/opportunities/customers")} style={PRIMARY}>See who matches you</button></Empty>)}
+                    : <Empty title="No conversations yet" text={dashboard.empty.text}><button type="button" onClick={() => navigate(dashboard.empty.path)} style={PRIMARY}>{dashboard.empty.action}</button></Empty>)}
               </div>
               {all.deleted.length > 0 && !readOnly && <button type="button" aria-pressed={view === "deleted"} onClick={() => { setTab(view === "deleted" ? "people" : "deleted"); setId(""); setReading(false) }} style={{ ...ui.quiet, ...TAP, padding: "0 16px", borderTop: `1px solid ${INK.line}` }}>{view === "deleted" ? "Back to conversations" : `Deleted, ${all.deleted.length}`}</button>}
             </>
@@ -366,11 +368,11 @@ export default function MessagesPage() {
                 {!readOnly && (big ? canMarkRead(big) : count > 0) && <button type="button" aria-label="Delete this conversation" title="Move to Deleted" onClick={remove} style={{ ...PLAIN, padding: "0 12px" }}><Trash2 size={17} aria-hidden="true" /></button>}
               </div>
               <div ref={endRef} className="msg-thread" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12, padding: 18, background: "#FBFAF8" }}>
-                {(big ? [big] : open.items).map((m, i, l) => <Bubble key={m.id} m={m} showSubject={!!m.subject && !/^re:/i.test(m.subject) && m.subject !== l[i - 1]?.subject && !String(m.content || "").startsWith(m.subject)} />)}
+                {(big ? [big] : open.items).map((m, i, l) => <Bubble key={m.id} m={m} dashboard={dashboard} showSubject={!!m.subject && !/^re:/i.test(m.subject) && m.subject !== l[i - 1]?.subject && !String(m.content || "").startsWith(m.subject)} />)}
                 {!big && !open.items.length && !open.need && <div style={{ margin: "auto", color: INK.muted, fontSize: 14 }}>Say hello to start the conversation.</div>}
                 {answered.map((m) => <div key={m.id} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14, fontWeight: 600, color: m.termsheetResponse.status === "declined" ? STATUS.bad : STATUS.good }}><Check size={18} aria-hidden="true" />{ANSWER[m.termsheetResponse.status] || "You answered"} the {isAgreement(m) ? "agreement" : "term sheet"}</div>)}
                 {!readOnly && open.need?.kind === "sign" && <SignCard key={open.need.message.id} message={open.need.message} upload={(mid, f) => api.uploadSigned(uid, mid, f)} onAsk={() => ask("")} onAnswer={(a) => api.answerTermSheet({ ...a, me: uid, name: me, toName: open.name })} />}
-                {!readOnly && open.need?.kind === "meet" && <MeetCard key={open.need.invite.docId} invite={open.need.invite} name={open.name} onConfirm={async (invite, slot) => { await api.confirmTime({ invite, slot, me: uid, name: me }); setNote(`Booked. It's in your calendar, and ${open.name} has been told.`) }} />}
+                {!readOnly && open.need?.kind === "meet" && <MeetCard key={open.need.invite.docId} invite={open.need.invite} name={open.name} calendar={pathOn(dashboard, "/calendar")} onConfirm={async (invite, slot) => { await api.confirmTime({ invite, slot, me: uid, name: me }); setNote(`Booked. It's in your calendar, and ${open.name} has been told.`) }} />}
                 {!readOnly && open.need?.kind === "quote" && (
                   <ActionCard colour={ACCENTS.teal} icon={FileText} title="They want a quote">
                     <Row>
