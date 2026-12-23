@@ -1,3 +1,5 @@
+jest.mock("../../../firebaseConfig", () => ({ auth: { currentUser: null }, db: {}, storage: {} }))
+
 import { relevance, weeklyNote } from "../eventsLogic"
 
 const facts = { offerWords: [], offer: [], province: "Gauteng" }

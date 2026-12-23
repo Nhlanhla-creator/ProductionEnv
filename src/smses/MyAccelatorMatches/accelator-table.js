@@ -25,7 +25,7 @@ import emailjs from "@emailjs/browser"
 import { API_KEYS } from "../../API"
 import CatalystDetailsModal from "./accelatorDetailsModal"
 import SmartTable from "../../components/smartTable/SmartTable"
-import { listSupportRows, MIN_SUPPORT_MATCH } from "./supportVisibility"
+import { listSupportRows, MIN_SUPPORT_MATCH, stageFit, programmeDeadline, programmeLabel } from "./supportVisibility"
 import { ACCELERATOR_ROWS_EVENT, ACCELERATOR_ROWS_REQUEST_EVENT } from "./accelerator-flow-pipeline"
 import {
   DEFAULT_STAGES,
@@ -564,8 +564,9 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
 
     // 1. Funding Stage
     const smeStage = smeData.entityOverview?.operationStage
-    const accelStage = acceleratorData?.generalMatchingPreference?.programStage
-    const stageMatch = normalize(smeStage) === normalize(accelStage)
+    const { matched: stageMatch, theirs: accelStage } = stageFit(
+      smeStage, program, acceleratorData?.generalMatchingPreference?.programStage,
+    )
     breakdown.fundingStage.details = { smeValue: smeStage, accelValue: accelStage }
     breakdown.fundingStage.matched = stageMatch
     if (stageMatch) {
@@ -770,9 +771,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
             // catalysts — the old label only appended it when programs.length > 1.
             name: overview.registeredName || "Unnamed",
             programmeName,
-            displayName: programmeName
-              ? `${overview.registeredName || "Unnamed"} — ${programmeName}`
-              : overview.registeredName || "Unnamed",
+            displayName: programmeLabel(programmeName, overview.registeredName),
 
             matchPercentage: matchResult.score,
             matchBreakdown: matchResult.breakdown,
@@ -789,7 +788,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
             supportOfferedRaw: program?.supportOffered || matchPrefs.supportFocus || "-",
             durationText: program?.duration || program?.programmeDuration || "-",
             startDate: program?.startDate || program?.cohortStartDate || null,
-            deadline: brief.closingDate || brief.applicationWindow || "unspecified",
+            deadline: programmeDeadline(program, brief),
             responsiveness,
 
             programmeSponsor: program?.sponsor || overview.parentOrganisation || overview.registeredName || "-",
@@ -1352,12 +1351,12 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
     },
   }
   const smartColumns = [
-    { key: "catalyst", label: "Programme", width: 250, pinned: true, wrap: true, sortValue: (a) => a.name, exportValue: (a) => [a.name, a.programmeName].filter(Boolean).join(" - "),
+    { key: "catalyst", label: "Programme", width: 250, pinned: true, wrap: true, sortValue: (a) => a.programmeName || a.name, exportValue: (a) => [a.programmeName, a.name].filter(Boolean).join(" - "),
       render: (a) => (
         <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
           <span style={{ display: "grid", gap: 2, minWidth: 0 }}>
-            <strong style={{ color: "#1C1C1C", fontWeight: 600 }}>{a.name}</strong>
-            {a.programmeName && <span style={{ color: "#6B6B6B", fontSize: 12 }}>{a.programmeName}</span>}
+            <strong style={{ color: "#1C1C1C", fontWeight: 600 }}>{a.programmeName || a.name}</strong>
+            {a.programmeName && <span style={{ color: "#6B6B6B", fontSize: 12 }}>Run by {a.name}</span>}
           </span>
           <button type="button" onClick={() => handleViewClick(a)} aria-label={`View details for ${a.displayName}`} title="View programme details"
             style={{ border: "none", background: "none", padding: 2, cursor: "pointer", color: "#754A2D", display: "inline-grid" }}><Eye size={14} /></button>
@@ -1380,7 +1379,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
   if (loading) {
     return (
       <div className="flex justify-center items-center p-8 text-[#9E6E3C]">
-        <p>Loading catalysts...</p>
+        <p>Loading programmes…</p>
       </div>
     )
   }
