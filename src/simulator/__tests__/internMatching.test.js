@@ -1,4 +1,4 @@
-import { matchForHost, matchForIntern, matchForInvite } from "../../Interns/internMatch"
+import { matchForHost, matchForIntern } from "../../Interns/internMatch"
 import { APPLY_RULES } from "../../Interns/internModel"
 import { buildSummary, DEFAULT_PREFS, summaryAsProfile } from "../../Interns/sharing/sharing"
 import { INTERNS, INTERNSHIPS, RIGHT_INTERN_PAIRS } from "../cast"
@@ -11,7 +11,6 @@ const pairs = INTERNSHIPS.flatMap((job) => INTERNS.map((intern) => {
     right: RIGHT_INTERN_PAIRS.some(([i, j]) => i === intern.id && j === job.id),
     intern: matchForIntern(intern.profile, job.request).score,
     host: matchForHost(job.request, seenByHost).score,
-    invite: matchForInvite(seenByHost, job.request).score,
   }
 }))
 const right = pairs.filter((p) => p.right)
@@ -21,25 +20,26 @@ test("the right intern and internship match strongly, whoever is looking", () =>
   expect(right).toHaveLength(RIGHT_INTERN_PAIRS.length)
   right.forEach((p) => {
     expect([p.name, p.intern >= 80, p.host >= 80]).toEqual([p.name, true, true])
-    expect([p.name, p.host]).toEqual([p.name, p.intern])
   })
 })
 
-test("an intern can't apply for a role that doesn't fit", () => {
+test("a role that doesn't fit stays below the level where an intern can apply", () => {
   wrong.forEach((p) => expect([p.name, p.intern < APPLY_RULES.minMatch]).toEqual([p.name, true]))
 })
 
-test("the host's list and the invitation it saves show the same percentage", () => {
-  pairs.forEach((p) => expect([p.name, p.invite]).toEqual([p.name, p.host]))
+test("the intern and the host always see the same percentage", () => {
+  pairs.forEach((p) => expect([p.name, p.host]).toEqual([p.name, p.intern]))
 })
 
-// Known fault, found by the simulator on 23 Dec 2026: the host's score ignores role fit, so these pairs look like fair
-// matches to the host while the intern is told they don't fit. When both sides use one formula, empty this list.
-const HOST_SEES_A_FALSE_MATCH = [
-  "sim-intern-fin and sim-job-web",
-  "sim-intern-dev and sim-job-books",
-  "sim-intern-env and sim-job-cyber",
-]
-test("no new false matches on the host's side", () => {
-  expect(wrong.filter((p) => p.host >= APPLY_RULES.minMatch).map((p) => p.name)).toEqual(HOST_SEES_A_FALSE_MATCH)
+test("what only the intern can see doesn't change the percentage", () => {
+  const { profile } = INTERNS[2]
+  const keen = { formData: { ...profile.formData, skillsInterests: { ...profile.formData.skillsInterests, passionAreas: ["Web Developer"] } } }
+  expect(matchForIntern(keen, INTERNSHIPS[1].request).score).toBe(matchForIntern(profile, INTERNSHIPS[1].request).score)
+})
+
+test("a perfect match is 100%, and its parts add up to it", () => {
+  const { score, breakdown } = matchForHost(INTERNSHIPS[0].request, INTERNS[0].profile)
+  expect(score).toBe(100)
+  expect(Object.values(breakdown).reduce((sum, part) => sum + part.score, 0)).toBe(100)
+  expect(Object.values(breakdown).map((part) => part.description).join(" ")).not.toMatch(/\byour?\b/i) // it speaks to the host
 })

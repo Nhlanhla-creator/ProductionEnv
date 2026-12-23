@@ -850,12 +850,11 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       const userData = userDoc.exists() ? userDoc.data() : {}
       setHasProfile(userDoc.exists())
 
-      // Fetch universalProfiles, internApplicationsV2, legacy internApplications, and internMatchResults in parallel
-      const [profilesSnap, v2AppsSnap, legacyAppsSnap, matchResultsSnap] = await Promise.all([
+      // Fetch universalProfiles, internApplicationsV2 and legacy internApplications in parallel
+      const [profilesSnap, v2AppsSnap, legacyAppsSnap] = await Promise.all([
         getDocs(collection(db, "universalProfiles")),
         getDocs(query(collection(db, "internApplicationsV2"), where("status", "in", ["submitted", "Submitted"]))).catch(() => ({ docs: [] })),
         getDocs(collection(db, "internApplications")).catch(() => ({ docs: [] })),
-        getDocs(query(collection(db, "internMatchResults"), where("internId", "==", userId))).catch(() => ({ docs: [] })),
       ])
 
       if (profilesSnap.empty && v2AppsSnap.docs.length === 0 && legacyAppsSnap.docs.length === 0) {
@@ -869,17 +868,6 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       const profilesByUid = {}
       profilesSnap.docs.forEach((d) => {
         profilesByUid[d.id] = d.data() || {}
-      })
-
-      const aiMatchByAppId = {}
-      matchResultsSnap.docs.forEach((d) => {
-        const mData = d.data() || {}
-        const appId = mData.applicationId
-        if (!appId) return
-        const score = Number(mData.matchScore ?? mData.overallScore ?? mData.matchPercentage ?? mData.score ?? 0)
-        if (!aiMatchByAppId[appId] || score > aiMatchByAppId[appId].score) {
-          aiMatchByAppId[appId] = { score, data: mData }
-        }
       })
 
       const v2SmeIds = new Set()
@@ -928,11 +916,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
 
             const applicationStatusData = ownStatus(sponsorId, appId, (AppData.jobOverview || {}).internshipTitle) || (myApps.length ? { status: "New Match", exists: false, data: null, applicationDocId: `${sponsorId}_${userId}` } : await checkApplicationStatus(userId, sponsorId, appId))
             const matchResult = calculateMatchScore(userData, AppData)
-            const aiMatch = aiMatchByAppId[appId]
-            const finalScore =
-              aiMatch && Number.isFinite(aiMatch.score) && aiMatch.score > 0
-                ? Math.min(100, Math.round(aiMatch.score))
-                : matchResult.score
+            const finalScore = matchResult.score // the same percentage the host sees
 
             const roleTitle =
               ApplicationOverview.internshipTitle ||

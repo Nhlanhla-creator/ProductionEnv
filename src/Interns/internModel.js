@@ -186,6 +186,7 @@ export const FIELD_ROLES = [
   [/education/, ["training", "teaching", "education", "facilitator", "learning"]],
   [/nursing|pharmacy|medicine|physiotherapy|occupational|dentistry/, ["health", "clinic", "medical", "wellness", "care", "pharmacy"]],
 ]
+// Only what the host can see too (the intern's summary), so both sides get the same result: no passionAreas here.
 export function roleRelevance(formData = {}, request = {}) {
   const ir = request.internshipRequest || {}
   const job = request.jobOverview || {}
@@ -193,7 +194,7 @@ export function roleRelevance(formData = {}, request = {}) {
   if (!roleWords.size) return 0.5 // the request names no role: neither for nor against
   const s = formData.skillsInterests || {}
   const a = formData.academicOverview || {}
-  const mine = new Set(words([...(s.technicalSkills || []), ...(s.passionAreas || []), ...(s.industryInterests || []), a.fieldOfStudy, a.degree]))
+  const mine = new Set(words([...(s.technicalSkills || []), ...(s.industryInterests || []), a.fieldOfStudy, a.degree]))
   const direct = [...roleWords].filter((w) => mine.has(w)).length
   const field = `${a.fieldOfStudy || ""} ${a.degree || ""}`.toLowerCase()
   const viaField = FIELD_ROLES.filter(([re]) => re.test(field)).some(([, roles]) => roles.some((r) => roleWords.has(r)))

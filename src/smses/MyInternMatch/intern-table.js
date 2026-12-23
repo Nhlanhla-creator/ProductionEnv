@@ -38,7 +38,7 @@ import {
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { storage } from "../../firebaseConfig"
 import { summaryAsProfile } from "../../Interns/sharing/sharing"
-import { matchForHost as calculateMatchScoreForSponsor, matchForInvite as calculateMatchScore } from "../../Interns/internMatch"
+import { matchForHost as calculateMatchScoreForSponsor, matchForIntern as calculateMatchScore } from "../../Interns/internMatch"
 import "react-day-picker/dist/style.css"
 import { createPortal } from "react-dom"
 import emailjs from "@emailjs/browser"
