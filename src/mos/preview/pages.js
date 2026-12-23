@@ -28,7 +28,7 @@ import DiagnosticPage from "./diagnostic";
 import AtAGlance, { HealthScorecard } from "./overview";
 import { HealthOverTime } from "./healthTime";
 import { ScopeContext } from "./drill";
-import { keleHealth } from "./kele";
+import { karooHealth } from "./karoo";
 import { ExecuteWorkspace } from "./execute";
 import { StrategyPage, StrategyExecutionPage } from "./strategy";
 import { FunctionStageSummary, ForecastHorizon } from "./stages";
@@ -214,7 +214,7 @@ function Insights() {
 export function HealthPage({ go }) {
   const [area, setArea] = useState(null);
   const sc = useContext(ScopeContext);
-  const kh = sc?.register === "kele" ? keleHealth(sc, HEALTH_CATS) : SAMPLE_COS[sc?.register] ? sampleHealth(sc.register, sc, HEALTH_CATS) : null;
+  const kh = sc?.register === "karoo" ? karooHealth(sc, HEALTH_CATS) : SAMPLE_COS[sc?.register] ? sampleHealth(sc.register, sc, HEALTH_CATS) : null;
   const CATS = kh ? kh.cats : HEALTH_CATS;
   const hc = area ? CATS.find((c) => c.area === area) : null;
   const score = hc ? hc.now : kh ? kh.score : HEALTH.score, base = hc ? hc.base : kh ? kh.baseline : HEALTH.baseline;

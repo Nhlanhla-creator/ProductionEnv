@@ -11,7 +11,7 @@ import { FileDown, FileSpreadsheet, Presentation, Mail, Plus, X, TrendingUp, Tre
 import { T, Card, Pill, StatCard, Sparkline, Icon, Banner, SERIES, tint, th, td, PALETTE as P } from "./ui";
 import { MODULES, moduleById, FUNCTION_STRATEGY } from "./data";
 import { CashFirst, FinancePosition, MixCard, GroupConsolidation } from "./finance";
-import { keleKpis, keleMix } from "./kele";
+import { karooKpis, karooMix } from "./karoo";
 import { SAMPLE_COS, sampleKpis, sampleMix } from "./sample";
 import { useSetup } from "./setup";
 import { CommercialReport, MarketingReport } from "./commercialMos";
@@ -204,26 +204,26 @@ export function ExportBar() {
 /** The KPI set for a function at the header's Where scope: Ocean Blue's own, or a group's sample. */
 /** The KPI set for a function, for whichever company is set up. */
 export function companyKpis(sc, fnModes, id) {
-  if (sc.register === "kele") return keleKpis(id, sc, fnModes, REPORT_KPIS[id]);
+  if (sc.register === "karoo") return karooKpis(id, sc, fnModes, REPORT_KPIS[id]);
   if (SAMPLE_COS[sc.register]) return sampleKpis(sc.register, id, sc, REPORT_KPIS[id]);
   return REPORT_KPIS[id];
 }
 export function useKpiSource() {
   const sc = useContext(ScopeContext) || { register: "ob" };
   const { fnModes } = useSetup();
-  // "kele" here means any company with its own sample figures, so Ocean Blue-only sections step aside.
-  const kele = !!sc.register && sc.register !== "ob";
-  return { sc, kele, kpis: (id) => companyKpis(sc, fnModes, id) };
+  // "karoo" here means any company with its own sample figures, so Ocean Blue-only sections step aside.
+  const karoo = !!sc.register && sc.register !== "ob";
+  return { sc, karoo, kpis: (id) => companyKpis(sc, fnModes, id) };
 }
 
 export function FunctionDashboard({ moduleId }) {
   const src = useKpiSource();
   const source = src.kpis(moduleId);
   if (!source) return <Card title={`${moduleById(moduleId).label} dashboard`}><div style={{ fontSize: 13, color: T.body }}>{src.sc.label} does not run {moduleById(moduleId).label.toLowerCase()} itself. Change this in Setup, Company and structure, under Who runs each function.</div></Card>;
-  return <FunctionDashboardInner moduleId={moduleId} source={source} kele={src.kele} sc={src.sc} />;
+  return <FunctionDashboardInner moduleId={moduleId} source={source} karoo={src.karoo} sc={src.sc} />;
 }
 
-function FunctionDashboardInner({ moduleId, source, kele, sc }) {
+function FunctionDashboardInner({ moduleId, source, karoo, sc }) {
   const mod = moduleById(moduleId);
   const [cats, setCats] = useSession(`report:kpis:${moduleId}:${sc.id}`, source);
   const [pick, setPick] = useState(() => Object.values(source)[0][0][0]);
@@ -249,15 +249,15 @@ function FunctionDashboardInner({ moduleId, source, kele, sc }) {
   };
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <Banner title={`${mod.label} dashboard${kele ? `: ${sc.label.replace(/: all (divisions|sites)$/, "")}` : ""}`} sub={`${all.length} KPIs in ${Object.keys(cats).length} categories; ${onT} on target`} icon={mod.icon} color={mod.color} />
+      <Banner title={`${mod.label} dashboard${karoo ? `: ${sc.label.replace(/: all (divisions|sites)$/, "")}` : ""}`} sub={`${all.length} KPIs in ${Object.keys(cats).length} categories; ${onT} on target`} icon={mod.icon} color={mod.color} />
       <DataReadiness mod={mod} list={all} />
       <ServiceContracts only={moduleId} />
-      {sc.register === "kele" && moduleId === "finance" && !sc.division && <GroupConsolidation />}
-      {kele && ["finance", "commercial", "supply"].includes(moduleId) && <div style={{ fontSize: 12, color: T.muted, background: T.cream, borderRadius: 10, padding: "8px 12px" }}>The detailed {moduleId === "finance" ? "cash flow and statements" : moduleId === "commercial" ? "pipeline" : "spend analytics"} use Ocean Blue's sample data for now. Load the Ocean Blue example in Setup to see them.</div>}
-      {!kele && moduleId === "finance" && <CashFirst />}
-      {!kele && moduleId === "commercial" && <CommercialReport />}
-      {!kele && moduleId === "commercial" && <MarketingReport />}
-      {!kele && moduleId === "supply" && <SpendAnalytics />}
+      {sc.register === "karoo" && moduleId === "finance" && !sc.division && <GroupConsolidation />}
+      {karoo && ["finance", "commercial", "supply"].includes(moduleId) && <div style={{ fontSize: 12, color: T.muted, background: T.cream, borderRadius: 10, padding: "8px 12px" }}>The detailed {moduleId === "finance" ? "cash flow and statements" : moduleId === "commercial" ? "pipeline" : "spend analytics"} use Ocean Blue's sample data for now. Load the Ocean Blue example in Setup to see them.</div>}
+      {!karoo && moduleId === "finance" && <CashFirst />}
+      {!karoo && moduleId === "commercial" && <CommercialReport />}
+      {!karoo && moduleId === "commercial" && <MarketingReport />}
+      {!karoo && moduleId === "supply" && <SpendAnalytics />}
       {moduleId === "supply" && <Banner title="Supply KPIs" sub="Stock, delivery and buying performance against target" icon="trending" />}
       {moduleId === "commercial" && <Banner title="Commercial KPIs" sub="Revenue, customers and contracts against target" icon="trending" />}
       {moduleId === "finance" && <Banner title="Profit and performance" sub="The finance KPIs, their trend and how revenue and cost split" icon="trending" />}
@@ -343,10 +343,10 @@ function FunctionDashboardInner({ moduleId, source, kele, sc }) {
           <CalloutPanel key={k[0]} periods={MONTHS} co={co} />
           <KpiNotesAndData key={`nd-${k[0]}`} moduleId={moduleId} kpi={k[0]} />
         </Card>
-        <MixCard moduleId={moduleId} list={sc.register === "kele" ? keleMix(moduleId, sc) : SAMPLE_COS[sc.register] ? sampleMix(sc.register, moduleId, sc) : undefined} />
+        <MixCard moduleId={moduleId} list={sc.register === "karoo" ? karooMix(moduleId, sc) : SAMPLE_COS[sc.register] ? sampleMix(sc.register, moduleId, sc) : undefined} />
         </div>
       </div>
-      {!kele && moduleId === "finance" && <FinancePosition />}
+      {!karoo && moduleId === "finance" && <FinancePosition />}
       {DRILLS[moduleId] && (
         <div style={{ display: "grid", gap: 16 }}>
           {DRILLS[moduleId].map((m) => (

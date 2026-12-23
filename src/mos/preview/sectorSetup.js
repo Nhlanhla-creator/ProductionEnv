@@ -151,7 +151,7 @@ export function SitesCard({ divisions, siteInfo, setSiteInfo, reportCur = "ZAR",
             return (
               <tr key={st}>
                 <td style={{ ...td, fontWeight: 700, color: T.ink }}>{st}{ds.length > 1 && <div style={{ fontSize: 11, color: P.petrol, fontWeight: 700 }}>Shared by {ds.length} divisions</div>}</td>
-                <td style={td}><div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{ds.map(([d, i]) => <Pill key={d.id} color="#fff" bg={DIV_COLORS[i % DIV_COLORS.length]}>{d.name.replace(/^KELE /, "")}</Pill>)}</div></td>
+                <td style={td}><div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{ds.map(([d, i]) => <Pill key={d.id} color="#fff" bg={DIV_COLORS[i % DIV_COLORS.length]}>{d.name.replace(/^Karoo Ridge /, "")}</Pill>)}</div></td>
                 <td style={td}><input aria-label={`Province or region of ${st}`} value={info.region || ""} onChange={(e) => set(st, { region: e.target.value })} style={{ ...sel, width: 120 }} /></td>
                 <td style={td}><input list="mos-countries" aria-label={`Country of ${st}`} value={info.country || ""} onChange={(e) => set(st, { country: e.target.value, currency: undefined })} style={{ ...sel, width: 110 }} /></td>
                 <td style={td}><select aria-label={`Currency at ${st}`} value={currencyOf(info)} onChange={(e) => set(st, { currency: e.target.value })} style={sel}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></td>
@@ -226,22 +226,22 @@ export const HAULAGE = [
   ], sel: { modes: ["Road freight"], cargo: ["Bulk minerals"], services: ["Bulk haulage"], equipment: ["Side tippers", "Interlinks"] } },
 ];
 
-export const KELE = [
-  { id: "k1", name: "KELE Mining", sector: "mining", role: "Contractor to the owner", sites: ["Mine site A", "Mine site B"], contracts: [
+export const KAROO = [
+  { id: "k1", name: "Karoo Ridge Mining", sector: "mining", role: "Contractor to the owner", sites: ["Mine site A", "Mine site B"], contracts: [
     { id: "c1", name: "Customer A: load and haul", client: "Customer A", site: "Mine site A", services: ["Load and haul", "Crushing and screening"] },
     { id: "c2", name: "Customer B: box-cut and overburden", client: "Customer B", site: "Mine site B", services: ["Box-cut and ramps", "Haul road construction", "Overburden removal", "Dozing and grading", "Topsoil and shaping"] },
   ], sel: { conditions: ["Open cast"], commodities: ["Coal", "Chrome"], stages: ["Mine development", "Mining (extraction)", "Processing and beneficiation", "Rehabilitation and closure"], services: ["Box-cut and ramps", "Haul road construction", "Load and haul", "Overburden removal", "Dozing and grading", "Crushing and screening", "Topsoil and shaping"], equipment: ["Haul trucks", "Excavators", "Front-end loaders", "Dozers", "Graders", "Rollers", "Water bowsers", "Mobile crushers", "Screens"] } },
-  { id: "k2", name: "KELE Drilling", sector: "mining", role: "Service provider", sites: ["Exploration camp", "Mine site A"], contracts: [
+  { id: "k2", name: "Karoo Ridge Drilling", sector: "mining", role: "Service provider", sites: ["Exploration camp", "Mine site A"], contracts: [
     { id: "c1", name: "Exploration programme", client: "Customer C", site: "Exploration camp", services: ["Core drilling", "Reverse circulation drilling"] },
     { id: "c2", name: "Customer A: production drilling", client: "Customer A", site: "Mine site A", services: ["Production drilling"] },
   ], sel: { conditions: ["Open cast", "Underground"], commodities: ["Coal", "Gold", "PGMs"], stages: ["Exploration", "Mining (extraction)"], services: ["Core drilling", "Reverse circulation drilling", "Production drilling"], equipment: ["Core drill rigs", "Support vehicles", "RC drill rigs", "Compressors", "Drill rigs"] } },
-  { id: "k3", name: "KELE Engineering and Construction", sector: "construction", role: "Contractor to the owner", sites: ["Plant upgrade project"], contracts: [
+  { id: "k3", name: "Karoo Ridge Engineering and Construction", sector: "construction", role: "Contractor to the owner", sites: ["Plant upgrade project"], contracts: [
     { id: "c1", name: "Plant upgrade", client: "Customer A", site: "Plant upgrade project", type: "Project or shutdown", when: "Jul 2026 to Jun 2027", services: ["Earthworks", "Structural steel", "Mechanical installation", "Concrete works"] },
-    { id: "c2", name: "Plant maintenance (for KELE Mining)", client: "KELE Mining", site: "Plant upgrade project", services: ["Plant maintenance"] },
+    { id: "c2", name: "Plant maintenance (for Karoo Ridge Mining)", client: "Karoo Ridge Mining", site: "Plant upgrade project", services: ["Plant maintenance"] },
   ], sel: { types: ["Mining infrastructure", "Civil works"], services: ["Earthworks", "Structural steel", "Mechanical installation", "Plant maintenance", "Concrete works"], equipment: ["Excavators", "ADTs", "Dozers", "Graders", "Cranes", "Welding plant", "Telehandlers", "Service trucks", "Concrete mixers", "Concrete pumps"] } },
-  { id: "k4", name: "KELE Logistics", sector: "logistics", role: "Service provider", sites: ["Depot, Witbank"], contracts: [
+  { id: "k4", name: "Karoo Ridge Logistics", sector: "logistics", role: "Service provider", sites: ["Depot, Witbank"], contracts: [
     { id: "c1", name: "Bulk coal to Richards Bay", client: "Customer D", site: "Depot, Witbank", services: ["Bulk haulage", "Cross-border haulage"] },
-    { id: "c2", name: "Coal haulage for KELE Mining", client: "KELE Mining", site: "Depot, Witbank", services: ["Bulk haulage"] },
+    { id: "c2", name: "Coal haulage for Karoo Ridge Mining", client: "Karoo Ridge Mining", site: "Depot, Witbank", services: ["Bulk haulage"] },
     { id: "c3", name: "Abnormal loads", client: "Various", site: "Depot, Witbank", services: ["Abnormal load transport"] },
   ], sel: { modes: ["Road freight"], cargo: ["Bulk minerals", "Abnormal loads"], services: ["Bulk haulage", "Cross-border haulage", "Abnormal load transport"], equipment: ["Side tippers", "Interlinks", "Tautliners", "Lowbeds", "Prime movers"] } },
 ];
@@ -427,12 +427,12 @@ export function SectorSetup({ divisions, setDivisions, onExample, siteInfo, setS
       <Banner title="1. Sector pack and what you do" sub="Pick the sector, then work down: where you operate, what you mine or move, which value-chain stages and services, and the equipment that does it" icon="compass" />
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", background: tint(P.teal, "10"), borderLeft: `5px solid ${P.teal}`, borderRadius: 12, padding: "10px 14px", fontSize: 13, color: T.body }}>
         <span style={{ flex: 1, minWidth: 260 }}>A company that does more than one thing adds a division for each: a different value chain, service or sector. Each division gets its own sector pack, so its words, KPIs, downtime codes and legal appointments fit.</span>
-        <button style={btn} onClick={() => onExample("kele")}><Sparkles size={13} aria-hidden="true" /> Load the KELE Group example</button>
+        <button style={btn} onClick={() => onExample("karoo")}><Sparkles size={13} aria-hidden="true" /> Load the Karoo Ridge Group example</button>
         <label style={{ fontSize: 12, fontWeight: 700, color: T.body, display: "inline-flex", gap: 6, alignItems: "center" }}>More examples
           <select aria-label="Load an example company" value="" onChange={(e) => e.target.value && onExample(e.target.value)} style={sel}>
             <option value="">Choose…</option>
             <option value="ob">Ocean Blue: contract miner, two sites</option>
-            <option value="kele">KELE Group: four divisions</option>
+            <option value="karoo">Karoo Ridge Group: four divisions</option>
             <option value="wash">Wash bay operator: one contract, one site</option>
             <option value="shut">Shutdown specialist: many short contracts</option>
             <option value="fuel">Fuel supply and management: customers in three countries</option>

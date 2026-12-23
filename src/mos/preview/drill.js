@@ -26,26 +26,26 @@ const REGISTER = [
   ["Pit 5, Limpopo", "Sable Coal: overburden trial", "Haul trucks", "Bell B45E", "AT-02", 38, 24, 87, 640],
   ["Pit 5, Limpopo", "Sable Coal: overburden trial", "Excavators", "Liebherr R 9100", "EX-04", null, 26, 89, 720],
 ];
-// KELE Group sample: [division, site, contract, group, type, asset, tonnes kt, downtime h, availability %, spend R thousand]
-const KELE_REGISTER = [
-  ["KELE Mining", "Mine site A", "Customer A: load and haul", "Haul trucks", "Cat 777G", "KM-HT-01", 92, 30, 91, 1210],
-  ["KELE Mining", "Mine site A", "Customer A: load and haul", "Haul trucks", "Cat 777G", "KM-HT-02", 81, 52, 85, 1290],
-  ["KELE Mining", "Mine site A", "Customer A: load and haul", "Excavators", "Komatsu PC2000", "KM-EX-01", null, 28, 92, 990],
-  ["KELE Mining", "Mine site B", "Customer B: box-cut and overburden", "Haul trucks", "Komatsu HD785", "KM-HT-07", 74, 61, 82, 1180],
-  ["KELE Mining", "Mine site B", "Customer B: box-cut and overburden", "Dozers", "Cat D10T", "KM-DZ-02", null, 22, 90, 540],
-  ["KELE Drilling", "Exploration camp", "Exploration programme: core", "Drill rigs", "Sandvik DE710", "KD-CR-01", null, 34, 87, 380],
-  ["KELE Drilling", "Exploration camp", "Exploration programme: RC", "Drill rigs", "Schramm T685", "KD-RC-02", null, 41, 84, 420],
-  ["KELE Drilling", "Mine site A", "Customer A: production drilling", "Drill rigs", "Epiroc SmartROC D65", "KD-PD-04", null, 19, 92, 450],
-  ["KELE Engineering and Construction", "Plant upgrade project", "Plant upgrade: structural", "Cranes", "Liebherr LTM 1100", "KE-CR-01", null, 12, 94, 310],
-  ["KELE Engineering and Construction", "Plant upgrade project", "Plant upgrade: earthworks", "Excavators", "Volvo EC480", "KE-EX-03", null, 26, 88, 360],
-  ["KELE Logistics", "Depot, Witbank", "Bulk coal to Richards Bay", "Side tippers", "Scania G460", "KL-ST-11", 38, 16, 93, 880],
-  ["KELE Logistics", "Depot, Witbank", "Bulk coal to Richards Bay", "Side tippers", "Scania G460", "KL-ST-12", 35, 29, 89, 910],
-  ["KELE Logistics", "Depot, Witbank", "Abnormal loads", "Lowbeds", "Mercedes Actros 4157", "KL-LB-02", null, 9, 95, 260],
+// Karoo Ridge Group sample: [division, site, contract, group, type, asset, tonnes kt, downtime h, availability %, spend R thousand]
+const KAROO_REGISTER = [
+  ["Karoo Ridge Mining", "Mine site A", "Customer A: load and haul", "Haul trucks", "Cat 777G", "KM-HT-01", 92, 30, 91, 1210],
+  ["Karoo Ridge Mining", "Mine site A", "Customer A: load and haul", "Haul trucks", "Cat 777G", "KM-HT-02", 81, 52, 85, 1290],
+  ["Karoo Ridge Mining", "Mine site A", "Customer A: load and haul", "Excavators", "Komatsu PC2000", "KM-EX-01", null, 28, 92, 990],
+  ["Karoo Ridge Mining", "Mine site B", "Customer B: box-cut and overburden", "Haul trucks", "Komatsu HD785", "KM-HT-07", 74, 61, 82, 1180],
+  ["Karoo Ridge Mining", "Mine site B", "Customer B: box-cut and overburden", "Dozers", "Cat D10T", "KM-DZ-02", null, 22, 90, 540],
+  ["Karoo Ridge Drilling", "Exploration camp", "Exploration programme: core", "Drill rigs", "Sandvik DE710", "KD-CR-01", null, 34, 87, 380],
+  ["Karoo Ridge Drilling", "Exploration camp", "Exploration programme: RC", "Drill rigs", "Schramm T685", "KD-RC-02", null, 41, 84, 420],
+  ["Karoo Ridge Drilling", "Mine site A", "Customer A: production drilling", "Drill rigs", "Epiroc SmartROC D65", "KD-PD-04", null, 19, 92, 450],
+  ["Karoo Ridge Engineering and Construction", "Plant upgrade project", "Plant upgrade: structural", "Cranes", "Liebherr LTM 1100", "KE-CR-01", null, 12, 94, 310],
+  ["Karoo Ridge Engineering and Construction", "Plant upgrade project", "Plant upgrade: earthworks", "Excavators", "Volvo EC480", "KE-EX-03", null, 26, 88, 360],
+  ["Karoo Ridge Logistics", "Depot, Witbank", "Bulk coal to Richards Bay", "Side tippers", "Scania G460", "KL-ST-11", 38, 16, 93, 880],
+  ["Karoo Ridge Logistics", "Depot, Witbank", "Bulk coal to Richards Bay", "Side tippers", "Scania G460", "KL-ST-12", 35, 29, 89, 910],
+  ["Karoo Ridge Logistics", "Depot, Witbank", "Abnormal loads", "Lowbeds", "Mercedes Actros 4157", "KL-LB-02", null, 9, 95, 260],
 ];
 // One register per sample structure; a structure with no data yet shows a note instead of a chart.
 export const REGISTERS = {
   ob: { root: "Ocean Blue group", levels: ["Corporate", "Site", "Contract", "Equipment group", "Equipment type", "Asset"], rows: REGISTER },
-  kele: { root: "KELE Group", levels: ["Group", "Division", "Site", "Contract", "Equipment group", "Equipment type", "Asset"], rows: KELE_REGISTER },
+  karoo: { root: "Karoo Ridge Group", levels: ["Group", "Division", "Site", "Contract", "Equipment group", "Equipment type", "Asset"], rows: KAROO_REGISTER },
   ...SAMPLE_REGISTERS,
 };
 // The service a contract delivers, so the same service can be seen across every site and division.
@@ -88,7 +88,7 @@ export default function DrillChart({ metric = "tonnes", height = 260 }) {
   const PC = reg.levels.length - 1; // path columns before the measures
   const m = { ...m0, col: m0.col + (PC - 5) };
   const LEVELS = reg.levels;
-  const siteCol = reg === REGISTERS.kele ? 1 : 0, contractCol = siteCol + 1;
+  const siteCol = reg === REGISTERS.karoo ? 1 : 0, contractCol = siteCol + 1;
   const sliced = reg.rows.filter((r) => r[m.col] != null && (own === "all" || (OWNED[r[PC - 1]] || "Owned") === own) && (!types.length || types.includes(r[PC - 2]))
     && (!scope?.siteAcross || r[siteCol] === scope.siteAcross) && (!scope?.service || (reg.svcOf ? (reg.svcOf[r[contractCol]] || []).includes(scope.service) : serviceOf(r[contractCol]) === scope.service)) && (!scope?.sites || scope.sites.includes(r[siteCol])))
     .map((r) => { if (shift === "all") return r; const f = (SHIFT_SPLIT[m0.col] || [0.5, 0.5])[shift === "day" ? 0 : 1]; const c = [...r]; c[m.col] = r[m.col] * f; return c; });
