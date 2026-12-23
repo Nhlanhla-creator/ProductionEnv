@@ -2,6 +2,7 @@
 
 import React, { useState } from "react"
 import { blankProgramme } from "./legacyProgramme"
+import { setupHiddenReason } from "../../smses/MyAccelatorMatches/programmeSetupMatch"
 import {
   Plus,
   Copy,
@@ -30,6 +31,12 @@ import {
   INTAKE_STATUSES,
   DEFAULT_STAGE_WEIGHTS_CATALYST,
 } from "./catalystTaxonomy"
+
+// What a catalyst must fix before SMEs/NGOs can see a programme (product owner, 23 Dec 2026).
+const HIDDEN_NOTE = {
+  draft: "It's a draft: open Edit Workspace and press Publish Programme.",
+  no_criteria: "Add who it's for in Matching Preferences (life stages, area, sector or services), then save.",
+}
 
 export default function CatalystProgrammeSetup({
   data = {},
@@ -362,6 +369,11 @@ export default function CatalystProgrammeSetup({
   // Default: Programme List / Management Grid
   return (
     <div className={styles.productApplicationContainer}>
+      {!notSavedYet && programmes.some((p) => p.status !== "archived" && setupHiddenReason(p)) && (
+        <div role="status" style={{ background: "#F6F5F2", border: "1px solid #E4E4E4", borderLeft: "4px solid #9E6E3C", borderRadius: 10, padding: "12px 16px", marginBottom: "1rem", color: "#372C27", fontSize: 14 }}>
+          <strong>{programmes.filter((p) => p.status !== "archived" && setupHiddenReason(p)).length} of your programmes can't be seen by SMEs/NGOs yet.</strong> Each one says what to fix below.
+        </div>
+      )}
       {notSavedYet && (
         <div role="status" style={{ background: "#F6F5F2", border: "1px solid #E4E4E4", borderLeft: "4px solid #9E6E3C", borderRadius: 10, padding: "12px 16px", marginBottom: "1rem", color: "#372C27", fontSize: 14 }}>
           <strong>Not saved yet.</strong> Save to make this programme visible to SMEs/NGOs. We've carried over what you entered before; add who the programme is for so we can match the right organisations.
@@ -527,6 +539,12 @@ export default function CatalystProgrammeSetup({
                   {prog.programmeName}
                 </h3>
 
+                {!isArchived && HIDDEN_NOTE[setupHiddenReason(prog)] && (
+                  <p role="status" style={{ margin: "0 0 10px 0", fontSize: "12.5px", color: "#372C27", background: "#F6F5F2", borderLeft: "3px solid #9E6E3C", borderRadius: 6, padding: "6px 10px", lineHeight: 1.4 }}>
+                    <strong>Hidden from SMEs/NGOs.</strong> {HIDDEN_NOTE[setupHiddenReason(prog)]}
+                  </p>
+                )}
+
                 <p
                   style={{
                     margin: "0 0 12px 0",
@@ -544,13 +562,13 @@ export default function CatalystProgrammeSetup({
 
                 <div style={{ fontSize: "12px", color: "#8d6e63", display: "grid", gap: "3px" }}>
                   <div>
-                    Mode: <strong>{prog.programmeBrief?.deliveryMode || "Hybrid"}</strong> • Duration:{" "}
+                    Mode: <strong>{prog.programmeBrief?.deliveryMode || "Not set"}</strong> • Duration:{" "}
                     <strong>
-                      {prog.programmeBrief?.durationNumber || "6"} {prog.programmeBrief?.durationUnit || "Months"}
+                      {prog.programmeBrief?.durationNumber ? `${prog.programmeBrief.durationNumber} ${prog.programmeBrief?.durationUnit || ""}` : "Not set"}
                     </strong>
                   </div>
                   <div>
-                    Capacity: <strong>{prog.programmeBrief?.participantCapacity || "20"} places</strong>
+                    Capacity: <strong>{prog.programmeBrief?.participantCapacity ? `${prog.programmeBrief.participantCapacity} places` : "Not set"}</strong>
                   </div>
                 </div>
               </div>

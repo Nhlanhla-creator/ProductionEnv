@@ -5,13 +5,14 @@
 
 import { INDUSTRY_SECTORS_CATALYST, PROGRAMME_TYPES } from "../../catalyst/CatalystUniversalProfile/catalystTaxonomy"
 
-// Catalyst life stages (Idea … Scaling) against the operating stage SMEs/NGOs give (Startup … Mature).
+// Catalyst life stages (Idea … Scaling) against the operating stage SMEs give (Startup … Mature) and NGOs
+// give (Establishing … Dormant). A stage with the same name also counts.
 const LIFECYCLE_FIT = {
-  idea: ["startup"],
-  prototype_pre_launch: ["startup"],
-  early_trading: ["startup", "growth"],
-  established: ["growth", "mature", "turnaround"],
-  scaling: ["scaling", "growth"],
+  idea: ["startup", "establishing", "idea stage", "idea"],
+  prototype_pre_launch: ["startup", "establishing", "pilot delivery"],
+  early_trading: ["startup", "growth", "pilot delivery", "early trading"],
+  established: ["growth", "mature", "turnaround", "established", "restructuring"],
+  scaling: ["scaling", "growth", "expanding"],
 }
 const LIFECYCLE_LABEL = {
   idea: "Idea stage", prototype_pre_launch: "Prototype / pre-launch", early_trading: "Early trading",
@@ -28,8 +29,24 @@ const STOP = new Set(["and", "services", "service", "support", "sector", "other"
 
 const sectorLabel = (v) => INDUSTRY_SECTORS_CATALYST.find((s) => s.value === v)?.label || v
 
-/** True when a Programme Setup programme should be listed at all (archived ones are not). */
-export const isLiveSetupProgramme = (p) => !!p && p.status !== "archived"
+/** True when the programme sets at least one thing to match on. */
+export function hasMatchingCriteria(p) {
+  const mp = p?.matchingPreferences || {}
+  const stagesUsed = list(mp.acceptedLifecycleStages).length > 0 && !["not_relevant", "we_help_achieve"].includes(mp.lifecycleStageRule || "must_meet")
+  return stagesUsed || !!mp.geographicScope || list(mp.sectorFocus).length > 0 || list(mp.supportOfferings).length > 0
+}
+
+/** Why SMEs/NGOs can't see a programme, or null when they can (23 Dec 2026: only published programmes with criteria). */
+export function setupHiddenReason(p) {
+  if (!p) return "missing"
+  if (p.status === "archived") return "archived"
+  if (p.status !== "published") return "draft"
+  if (!hasMatchingCriteria(p)) return "no_criteria"
+  return null
+}
+
+/** True when SMEs/NGOs should see the programme. */
+export const isLiveSetupProgramme = (p) => setupHiddenReason(p) === null
 
 /** Hidden like a closed programme: intake closed or not recruiting, or a fixed window that has closed. */
 export function setupIntakeClosed(p, today = new Date()) {
@@ -69,7 +86,7 @@ export function scoreSetupProgramme(sme = {}, p = {}) {
   const rule = mp.lifecycleStageRule || "must_meet"
   if (stages.length && !["not_relevant", "we_help_achieve"].includes(rule)) {
     const mine = low(eo.operationStage)
-    const ok = !!mine && stages.some((s) => (LIFECYCLE_FIT[s] || []).includes(mine))
+    const ok = !!mine && stages.some((s) => (LIFECYCLE_FIT[s] || []).includes(mine) || low(LIFECYCLE_LABEL[s]) === mine)
     if (!ok && rule === "must_meet") hardMiss = true
     add("fundingStage", ok, eo.operationStage, stages.map((s) => LIFECYCLE_LABEL[s] || s).join(", ") + (rule === "must_meet" ? " (required)" : ""))
   }
@@ -77,14 +94,17 @@ export function scoreSetupProgramme(sme = {}, p = {}) {
   // 2. Area
   const scope = mp.geographicScope
   if (scope) {
-    const prov = low(eo.province).replace(/[^a-z]/g, "")
-    const target = list(mp.targetProvince).map((x) => low(x).replace(/[^a-z]/g, ""))
-    const inSA = !!prov || /south\s*africa/.test(low(eo.location))
+    const squash = (x) => low(x).replace(/[^a-z]/g, "")
+    // The profile stores operatingCountries and operatingProvinces; older profiles a single province or location.
+    const provs = list([eo.operatingProvinces, eo.province].flat()).map(squash)
+    const countries = list([eo.operatingCountries, eo.location].flat()).map(low)
+    const target = list(mp.targetProvince).map(squash)
+    const inSA = provs.length > 0 || countries.some((c) => /south\s*africa/.test(c))
     let ok = true
     if (scope === "national") ok = inSA
-    else if (scope === "provincial" || scope === "local") ok = target.length ? target.includes(prov) : inSA
+    else if (scope === "provincial" || scope === "local") ok = target.length ? target.some((t) => provs.includes(t)) : inSA
     const where = scope === "pan_african" ? "Across Africa" : scope === "national" ? "South Africa" : (list(mp.targetProvince).join(", ") || scope)
-    add("geographicFit", ok, eo.province || eo.location, where)
+    add("geographicFit", ok, list([eo.operatingProvinces, eo.province].flat()).join(", ") || list([eo.operatingCountries, eo.location].flat()).join(", "), where)
   }
 
   // 3. Sector (an empty list means any sector)

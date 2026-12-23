@@ -821,9 +821,10 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
 
         // Programme Setup Workspace first (23 Dec 2026): it is where catalysts define programmes today.
         // The older programmeDetails list is only used by catalysts who haven't set any up there.
-        const setupProgrammes = (formData.programmeSetup?.programmes || []).filter(isLiveSetupProgramme)
-        if (setupProgrammes.length) {
-          return setupProgrammes.map((p, index) => {
+        // A catalyst that has saved Programme Setup is matched only on its published programmes that set criteria.
+        const savedSetup = formData.programmeSetup?.programmes || []
+        if (savedSetup.length) {
+          return savedSetup.map((p, index) => ({ p, index })).filter(({ p }) => isLiveSetupProgramme(p)).map(({ p, index }) => {
             const result = scoreSetupProgramme(smeData, p)
             const app = appsMap[rowKey(catalystId, index)] || null
             const pb = p.programmeBrief || {}
