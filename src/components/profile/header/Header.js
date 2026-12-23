@@ -28,6 +28,7 @@ const roleLabel = (r) => ROLE_LABELS[r] || r
  * @param {Function} props.onRoleSwitch - Custom role switch handler
  * @param {boolean} props.enableAdvancedMessages - Enable advanced messages dropdown
  * @param {string} props.messagesRoute - Custom route for messages page
+ * @param {string} props.settingsRoute - Settings page for this dashboard
  * @param {string} props.messageSenderCollection - Collection to fetch sender names from
  */
 function Header({
@@ -45,6 +46,7 @@ function Header({
   onRoleSwitch,
   enableAdvancedMessages = true,
   messagesRoute = "/support-messages",
+  settingsRoute = "/settings",
   messageSenderCollection = "MyuniversalProfiles",
   customDocId = null,
 }) {
@@ -620,7 +622,7 @@ const getAvailableRoleOptions = () =>
                 <button
                   className={styles.dropdownItem}
                   onClick={() => {
-                    navigate("/settings")
+                    navigate(settingsRoute)
                     setShowProfileMenu(false)
                   }}
                 >

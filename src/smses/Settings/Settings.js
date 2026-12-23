@@ -31,6 +31,7 @@ export default function Settings() {
   }
 
   const TEAM_MEMBERS_ENABLED = pathname === "/settings"
+  const PERSONAL_ACCOUNT = /^\/intern(-|\/|$)/.test(pathname) // interns hold personal accounts, so there is no team
   const INVITE_ACCEPT_PATH = "/accept-invitation" // route that handles ?token=...
   const [accountLoaded, setAccountLoaded] = useState(false)
   const [activeTab, setActiveTab] = useState("account")
@@ -1041,7 +1042,7 @@ const handleUpdateRole = async (memberId, newRole) => {
             { key: "appearance", label: "Appearance", disabled: true },
             { key: "notifications", label: "Notifications" },
             { key: "team", label: "Team Members", disabled: !TEAM_MEMBERS_ENABLED },
-          ].map((tab) => (
+          ].filter((tab) => tab.key !== "team" || !PERSONAL_ACCOUNT).map((tab) => (
             <button
               key={tab.key}
               disabled={!!tab.disabled}
