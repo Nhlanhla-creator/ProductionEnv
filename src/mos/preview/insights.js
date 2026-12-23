@@ -127,7 +127,7 @@ const ROWS = [
 const ROW_COLORS = { observations: "#2F7A8C", complications: "#B0683A", recommendations: "#2A8077" };
 
 // What the team adds, kept per page and saved with the company.
-const AUTHOR = "Jomo Khomo";
+const AUTHOR = "Lindiwe Ndlovu";
 
 function AddPoint({ label, color, onAdd }) {
   const [v, setV] = useState("");

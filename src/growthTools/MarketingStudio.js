@@ -47,7 +47,7 @@ export default function MarketingStudio() {
   const eo = sme.profile?.entityOverview || {};
   const company = eo.tradingName || eo.registeredName || "OceanBlue Mine";
   const services = [...(sme.profile?.productsServices?.serviceCategories || []), ...(eo.industrySector || [])].filter(Boolean);
-  const me = sme.profile?.contactDetails?.contactName || "Jomo Khomo";
+  const me = sme.profile?.contactDetails?.contactName || "Lindiwe Ndlovu";
   const entitled = sme.plan === "Premium" || (sme.modules || []).includes("marketing");
   const key = `bigStudio2:${sme.uid || "guest"}`;
   const [st, setSt] = useLocal(key, null);
