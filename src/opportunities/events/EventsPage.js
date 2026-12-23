@@ -8,6 +8,7 @@ import React, { useMemo, useState } from "react";
 import { BRAND, INK, STATUS, ROLE, TYPE, FONT, RADIUS, ui, KIT_CSS } from "../../design/kit";
 import { useRecords, useMine, profileFacts, PROVINCES, fmtDate } from "../engine";
 import { useSme } from "../OpportunityHub";
+import { useNgoAccount } from "../../smses/ngo/useNgoAccount";
 import {
   GOALS, EVENT_TYPES, TYPE_COLOUR, BUDGETS, TRAVEL, FORMATS, DEFAULT_PREFS, isUpcoming, isPast, regClosed, costText, whereText,
   shortDate, eventDates, relevance, weeklyNote, next30, myStatus,
@@ -101,7 +102,9 @@ export default function EventsPage() {
   const [screen, setScreen] = useState({ name: "foryou", id: null, from: "foryou" });
   const [goalsOpen, setGoalsOpen] = useState(false);
   const facts = useMemo(() => profileFacts(sme.profile || {}), [sme.profile]);
-  const sector = useMemo(() => { const eo = (sme.profile || {}).entityOverview || {}; return [eo.economicSectors, eo.industrySector].flat().filter(Boolean); }, [sme.profile]);
+  // NGOs pick focus areas (Education, Youth Development…) instead of economic sectors: both count (QA NGO-04).
+  const sector = useMemo(() => { const eo = (sme.profile || {}).entityOverview || {}; return [eo.economicSectors, eo.industrySector, eo.focusAreas].flat().filter(Boolean); }, [sme.profile]);
+  const ngo = useNgoAccount();
   const prefs = mine.eventGoals;
   const events = useMemo(() => all.filter((o) => o.type === "event" && o.status === "published"), [all]);
   const assessed = useMemo(() => events.map((o) => ({ o, r: relevance(o, facts, prefs || DEFAULT_PREFS, sector) })), [events, facts, prefs, sector]);
@@ -126,7 +129,7 @@ export default function EventsPage() {
         <button type="button" style={plain} onClick={() => setGoalsOpen((x) => !x)} aria-expanded={goalsOpen}>Your event goals</button>
       </header>
       {goalsOpen && <GoalsPanel prefs={prefs} setPrefs={(p) => update((s) => ({ ...s, eventGoals: p }))} onClose={() => setGoalsOpen(false)} />}
-      {screen.name === "foryou" && <ForYou ranked={ranked} upcoming={upcoming} prefs={prefs} company={company} thin={!facts.offerWords.length} rec={rec} setRec={setRec} open={(id) => go("event", id)} openGoals={() => setGoalsOpen(true)} explore={() => go("explore")} />}
+      {screen.name === "foryou" && <ForYou ranked={ranked} upcoming={upcoming} prefs={prefs} company={company} thin={!facts.offerWords.length} isNgo={ngo.isNgo} rec={rec} setRec={setRec} open={(id) => go("event", id)} openGoals={() => setGoalsOpen(true)} explore={() => go("explore")} />}
       {screen.name === "explore" && <Explore list={upcoming} open={(id) => go("event", id)} />}
       {screen.name === "event" && cur && <EventPage a={cur} rec={rec(cur.o.id)} setRec={(p) => setRec(cur.o.id, p)} inCal={mine.followed.includes(cur.o.id)} addCal={() => update((s) => ({ ...s, followed: s.followed.includes(cur.o.id) ? s.followed : [...s.followed, cur.o.id] }))} back={() => go(screen.from)} />}
       {screen.name === "mine" && <MyEvents assessed={assessed} rec={rec} setRec={setRec} open={(id) => go("event", id)} explore={() => go("explore")} />}
@@ -134,10 +137,12 @@ export default function EventsPage() {
   );
 }
 
-function ForYou({ ranked, upcoming, prefs, company, thin, rec, setRec, open, openGoals, explore }) {
+function ForYou({ ranked, upcoming, prefs, company, thin, isNgo, rec, setRec, open, openGoals, explore }) {
   const [layout, setLayout] = useLayout("events.forYou", "cards");
   const picks = ranked.filter((a) => !a.r.blockers.length && a.r.pct >= 55).slice(0, 3);
-  const note = weeklyNote(picks.length ? picks : ranked.slice(0, 1), prefs);
+  // Only a strong pick earns "Put … first". The old fallback named the best weak match, so an NGO was told to
+  // put "Asset finance for contractors" first (QA NGO-04).
+  const note = weeklyNote(picks, prefs);
   const soon = next30(ranked.filter((a) => a.r.pct >= 55).map((a) => a.o));
   return (
     <section style={{ display: "grid", gap: 22 }}>
@@ -149,7 +154,7 @@ function ForYou({ ranked, upcoming, prefs, company, thin, rec, setRec, open, ope
           { n: upcoming.filter((a) => a.o.speaker_deadline && new Date(a.o.speaker_deadline) > Date.now()).length, label: "calls for speakers" },
         ]} />
       {!prefs && <div style={{ ...card, display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap", alignItems: "center" }}><div style={{ maxWidth: 640 }}><strong style={{ color: INK.ink }}>Tell us what you want from events.</strong> Your picks use your sector and services for now. Say whether you want customers, funders, partners, learning or a stage, and they get sharper.</div><button type="button" style={big} onClick={openGoals}>Set your event goals</button></div>}
-      {thin && <div style={{ ...card, background: STATUS.warnSoft, border: "none", color: "#5C3A00" }}>Add your products and services to your <a href="/profile?section=productsServices">Universal Profile</a> so we can match events to what you do.</div>}
+      {thin && <div style={{ ...card, background: STATUS.warnSoft, border: "none", color: "#5C3A00" }}>Add your {isNgo ? "programmes" : "products and services"} to your <a href="/profile?section=productsServices">Universal Profile</a> so we can match events to what you do.</div>}
       {note && (
         <div style={{ background: INK.warm, border: `1px solid ${INK.line}`, borderLeft: `5px solid ${BRAND.earth}`, color: INK.ink, borderRadius: 16, padding: "20px 24px", display: "grid", gap: 8 }}>
           <span style={{ ...TYPE.small, color: INK.muted }}>This week, for you</span>

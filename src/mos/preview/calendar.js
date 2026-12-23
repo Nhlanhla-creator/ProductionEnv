@@ -50,7 +50,31 @@ export const SAMPLE_OTHER = [
   { id: "oe2", title: "SME funding summit", date: rel(23), remind: 14, note: "Managing director and financial manager attending. Sample event." },
   { id: "oe3", title: "Supervisor leadership course", date: rel(37), remind: 7, note: "Four supervisors booked. Sample event." },
 ];
+// Who the calendar speaks to. Interns meet hosts, sponsors, universities and BIG, and have no company or functions.
+export const INTERN_EXTERNAL_COLORS = { Host: "#2A8077", Sponsor: "#5E5A8C", University: "#2F7A8C", BIG: "#7E4F7A" };
+const AUDIENCES = {
+  business: {
+    colors: EXTERNAL_COLORS, fallback: "SME", lead: "Investor",
+    aside: "Internal meetings in browns by tier; ecosystem meetings in cool colours by who they are with",
+    critical: "Critical events", other: "Conferences and other events", external: "Ecosystem meetings and opportunity dates",
+    criticalPill: "Critical event", externalPill: (type) => `Ecosystem: ${type}`,
+    change: "Reschedule or cancel this meeting in My Calendar's meetings list, so the other party is told.",
+    sync: "Subscribe once and your BIG meetings, company meetings and the events you can see keep appearing in your own calendar.",
+    footer: "Company meetings are set up in My Calendar, under Company meetings and actions. Critical events are deadlines that come once a year or once off, with a reminder before each. Ecosystem meetings come from matchmaking in My Calendar; tender, event and funding dates come from what you follow or save on My Opportunities. Use Sync to keep everything in Outlook, Google or Apple Calendar, or add one meeting at a time from its details. Private events are seen only by the person who added them and the people they chose.",
+  },
+  intern: {
+    colors: INTERN_EXTERNAL_COLORS, fallback: "Host", lead: "Host",
+    aside: "Meetings coloured by who they are with; deadlines in red; events dashed",
+    critical: "Deadlines", other: "Charm School, masterclasses and events", external: "Interviews and placement meetings",
+    criticalPill: "Deadline", externalPill: (type) => type,
+    change: "To change this meeting, send them a message in My Messages.",
+    sync: "Subscribe once and your interviews, deadlines and events keep appearing in your own calendar.",
+    footer: "Interviews and placement meetings come from the internships you apply for. Deadlines have a reminder before each. Use Sync to keep everything in Outlook, Google or Apple Calendar. Dates you add yourself are seen only by you.",
+  },
+};
 const OTHER_COLOR = "#757575";
+// An event with `sample: true` says so wherever it shows.
+const mark = (e) => (e.sample ? "Sample: " : "");
 const sameDay = (a, b) => a.toDateString() === b.toDateString();
 
 const TIER_COLORS = { 1: "#6D4C41", 2: "#3E2723", 3: "#5F7D95", 4: "#2E7D5B" };
@@ -96,8 +120,8 @@ function AddTo({ ev }) {
   );
 }
 
-function ExternalDetail({ e, onClose }) {
-  const c = EXTERNAL_COLORS[e.type] || EXTERNAL_COLORS.SME;
+function ExternalDetail({ e, onClose, a = AUDIENCES.business }) {
+  const c = a.colors[e.type] || a.colors[a.fallback];
   return (
     <div role="dialog" aria-modal="true" aria-label={e.title} onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.35)", zIndex: 1000, display: "flex", justifyContent: "flex-end" }}>
       <aside onClick={(x) => x.stopPropagation()} style={{ width: "min(480px, 100%)", height: "100%", overflowY: "auto", background: "#fff", padding: 22 }}>
@@ -105,20 +129,20 @@ function ExternalDetail({ e, onClose }) {
           <div>
             <div style={{ fontSize: 12, color: T.muted }}>{e.date.toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long" })}{e.time ? ` · ${e.time}` : ""}</div>
             <h2 style={{ margin: "4px 0 8px", fontSize: 20, color: T.ink }}>{e.title}</h2>
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><Pill color="#fff" bg={c}>{e.from === "My Opportunities" ? "From My Opportunities" : `Ecosystem: ${e.type}`}</Pill>{e.with && <Pill>With {e.with}</Pill>}<Pill>{e.status}</Pill></div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><Pill color="#fff" bg={c}>{e.from === "My Opportunities" ? "From My Opportunities" : a.externalPill(e.type)}</Pill>{e.with && <Pill>With {e.with}</Pill>}<Pill>{e.status}</Pill>{e.sample && <Pill>Sample</Pill>}</div>
             {e.from && <div style={{ fontSize: 12, color: T.muted }}>Booked on BIG through {e.from}; it appears here automatically and moves if it is rescheduled there.</div>}
           </div>
           <button onClick={onClose} aria-label="Close" style={{ background: "none", border: "none", cursor: "pointer", alignSelf: "flex-start" }}><X size={20} color={T.muted} aria-hidden="true" /></button>
         </div>
         {e.where && <div style={{ fontSize: 13, color: T.body, marginTop: 12 }}>Where: {e.where}</div>}
         <AddTo ev={{ id: e.id, title: e.with ? `${e.title} with ${e.with}` : e.title, start: at(e.date, e.time), minutes: e.duration, where: e.where }} />
-        <div style={{ fontSize: 12, color: T.muted }}>Reschedule or cancel this meeting in My Calendar's meetings list, so the other party is told.</div>
+        <div style={{ fontSize: 12, color: T.muted }}>{a.change}</div>
       </aside>
     </div>
   );
 }
 
-function EventDetail({ e, onClose, me, onRemove }) {
+function EventDetail({ e, onClose, me, onRemove, intern = false }) {
   const m = e.module ? moduleById(e.module) : null;
   const days = Math.round((e.date - new Date(new Date().toDateString())) / 86400000);
   return (
@@ -129,17 +153,18 @@ function EventDetail({ e, onClose, me, onRemove }) {
             <div style={{ fontSize: 12, color: T.muted }}>{e.date.toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>
             <h2 style={{ margin: "4px 0 8px", fontSize: 20, color: T.ink }}>{e.title}</h2>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              {m ? <><Pill color="#fff" bg={T.bad}>Critical event</Pill><ModuleTag module={m} /></> : <Pill color="#fff" bg={OTHER_COLOR}>Event</Pill>}
+              {intern && e.kind === "critical" ? <Pill color="#fff" bg={T.bad}>{AUDIENCES.intern.criticalPill}</Pill> : m ? <><Pill color="#fff" bg={T.bad}>{AUDIENCES.business.criticalPill}</Pill><ModuleTag module={m} /></> : <Pill color="#fff" bg={OTHER_COLOR}>Event</Pill>}
               <Pill>{days > 0 ? `In ${days} days` : days === 0 ? "Today" : `${-days} days ago`}</Pill>
               {e.remind > 0 && <Pill>Reminder {e.remind} days before</Pill>}
-              {e.saved && <Pill>{e.visibility === "private" ? "Private" : "Everyone in the company"}</Pill>}
+              {e.saved && !intern && <Pill>{e.visibility === "private" ? "Private" : "Everyone in the company"}</Pill>}
+              {e.sample && <Pill>Sample</Pill>}
             </div>
           </div>
           <button onClick={onClose} aria-label="Close" style={{ background: "none", border: "none", cursor: "pointer", alignSelf: "flex-start" }}><X size={20} color={T.muted} aria-hidden="true" /></button>
         </div>
         {e.note && <div style={{ fontSize: 13, color: T.body, marginTop: 12 }}>{e.note}</div>}
         {e.where && <div style={{ fontSize: 13, color: T.body, marginTop: 8 }}>Where: {e.where}</div>}
-        {e.saved && e.visibility === "private" && <div style={{ fontSize: 13, color: T.body, marginTop: 8 }}>Who can see it: {[e.createdBy === me ? "You" : e.createdByName || "The person who added it", ...e.participantNames, ...e.participantEmails].filter(Boolean).join(", ")}</div>}
+        {e.saved && !intern && e.visibility === "private" && <div style={{ fontSize: 13, color: T.body, marginTop: 8 }}>Who can see it: {[e.createdBy === me ? "You" : e.createdByName || "The person who added it", ...e.participantNames, ...e.participantEmails].filter(Boolean).join(", ")}</div>}
         <AddTo ev={{ id: e.id, title: e.title, start: at(e.date, e.time || "08:00"), minutes: e.duration || 60, where: e.where, notes: e.note, alarmDays: e.remind }} />
         {e.saved && me && e.createdBy === me && <button onClick={() => { onRemove(e.id); onClose(); }} style={{ ...linkBtn, color: T.bad }}><Trash2 size={13} aria-hidden="true" /> Delete this event</button>}
       </aside>
@@ -177,8 +202,8 @@ function MeetingDetail({ meeting, date, onClose }) {
   );
 }
 
-function AddEvent({ onAdd, mods, team = [], me }) {
-  const [d, setD] = useState({ kind: "critical", title: "", date: "", time: "", module: mods[0]?.id || "legal", remind: 14, visibility: "public", participants: [], emails: "", where: "" });
+function AddEvent({ onAdd, mods, team = [], me, intern = false }) {
+  const [d, setD] = useState({ kind: "critical", title: "", date: "", time: "", module: intern ? null : mods[0]?.id || "legal", remind: intern ? 7 : 14, visibility: intern ? "private" : "public", participants: [], emails: "", where: "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const inp = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink };
@@ -199,24 +224,24 @@ function AddEvent({ onAdd, mods, team = [], me }) {
   return (
     <form onSubmit={submit} style={{ display: "grid", gap: 8, background: T.cream, borderRadius: 10, padding: "10px 12px", marginBottom: 10 }}>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-        <select aria-label="Kind of event" value={d.kind} onChange={(e) => setD({ ...d, kind: e.target.value })} style={inp}><option value="critical">Critical event or deadline</option><option value="meeting">Team meeting</option><option value="other">Conference or other event</option></select>
-        <input aria-label="Event" placeholder="e.g. WSP due, audit starts, conference" value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} style={{ ...inp, flex: "1 1 200px" }} />
+        <select aria-label="Kind of event" value={d.kind} onChange={(e) => setD({ ...d, kind: e.target.value })} style={inp}>{intern ? <><option value="critical">Deadline</option><option value="other">Event or exam</option></> : <><option value="critical">Critical event or deadline</option><option value="meeting">Team meeting</option><option value="other">Conference or other event</option></>}</select>
+        <input aria-label="Event" placeholder={intern ? "e.g. exam, assignment due, open day" : "e.g. WSP due, audit starts, conference"} value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} style={{ ...inp, flex: "1 1 200px" }} />
         <input aria-label="Date" type="date" value={d.date} onChange={(e) => setD({ ...d, date: e.target.value })} style={inp} />
         <input aria-label="Time (optional)" type="time" value={d.time} onChange={(e) => setD({ ...d, time: e.target.value })} style={inp} />
-        {d.kind === "critical" && <select aria-label="Function" value={d.module} onChange={(e) => setD({ ...d, module: e.target.value })} style={inp}>{mods.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select>}
+        {d.kind === "critical" && !intern && <select aria-label="Function" value={d.module} onChange={(e) => setD({ ...d, module: e.target.value })} style={inp}>{mods.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select>}
         {d.kind !== "meeting" && <label style={{ fontSize: 12, color: T.body, display: "inline-flex", gap: 4, alignItems: "center" }}>Remind <input aria-label="Days before to remind" type="number" min="0" value={d.remind} onChange={(e) => setD({ ...d, remind: e.target.value })} style={{ ...inp, width: 56 }} /> days before</label>}
       </div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
         <input aria-label="Where (optional)" placeholder="Where or meeting link (optional)" value={d.where} onChange={(e) => setD({ ...d, where: e.target.value })} style={{ ...inp, flex: "1 1 220px" }} />
-        <div role="radiogroup" aria-label="Who can see it" style={{ display: "inline-flex", gap: 4 }}>
+        {intern ? <span style={{ fontSize: 12, color: T.muted, display: "inline-flex", gap: 4, alignItems: "center" }}><Lock size={12} aria-hidden="true" /> Only you can see this</span> : <div role="radiogroup" aria-label="Who can see it" style={{ display: "inline-flex", gap: 4 }}>
           {Object.entries(VISIBILITY).map(([k, label]) => (
             <button type="button" role="radio" aria-checked={d.visibility === k} key={k} onClick={() => setD({ ...d, visibility: k })} style={{ ...linkBtn, background: d.visibility === k ? T.shale : "#fff", color: d.visibility === k ? "#fff" : T.ink }}>
               {k === "private" ? <Lock size={12} aria-hidden="true" /> : <Users size={12} aria-hidden="true" />} {label}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
-      {d.visibility === "private" && (
+      {!intern && d.visibility === "private" && (
         <div style={{ display: "grid", gap: 6 }}>
           <div style={{ fontSize: 12, color: T.muted }}>Only you and the people you tick can see this event on BIG.</div>
           {others.length > 0 ? (
@@ -238,7 +263,7 @@ function AddEvent({ onAdd, mods, team = [], me }) {
   );
 }
 
-function SyncPanel({ me, onClose }) {
+function SyncPanel({ me, onClose, a = AUDIENCES.business }) {
   const [link, setLink] = useState(null);
   const [err, setErr] = useState("");
   const load = (reset) => { setErr(""); getFeedLink(me, reset).then(setLink).catch(() => setErr("Could not make your calendar link. Please try again.")); };
@@ -250,7 +275,7 @@ function SyncPanel({ me, onClose }) {
         <strong style={{ color: T.ink }}>Sync with Outlook, Google or Apple Calendar</strong>
         <button onClick={onClose} aria-label="Close" style={{ background: "none", border: "none", cursor: "pointer" }}><X size={16} color={T.muted} aria-hidden="true" /></button>
       </div>
-      <div style={{ fontSize: 12, color: T.body }}>Subscribe once and your BIG meetings, company meetings and the events you can see keep appearing in your own calendar. Your calendar app checks for changes every few hours. This link is private to you: anyone with it can see your BIG calendar, so reset it if it is shared by mistake.</div>
+      <div style={{ fontSize: 12, color: T.body }}>{a.sync} Your calendar app checks for changes every few hours. This link is private to you: anyone with it can see your BIG calendar, so reset it if it is shared by mistake.</div>
       {err && <div role="alert" style={{ fontSize: 12, color: T.bad }}>{err}</div>}
       {link && <>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -268,7 +293,9 @@ function SyncPanel({ me, onClose }) {
   );
 }
 
-export default function GovernanceCalendar({ mod, external = [], showInternal = true, title = "Calendar", demo = false, saved = [], governance = [], team = [], me = "", onAdd, onRemove, onOpenMeeting, mods = [] }) {
+export default function GovernanceCalendar({ mod, external = [], showInternal = true, title = "Calendar", demo = false, saved = [], governance = [], team = [], me = "", onAdd, onRemove, onOpenMeeting, mods = [], audience = "business" }) {
+  const intern = audience === "intern";
+  const a = AUDIENCES[audience] || AUDIENCES.business;
   const [mi, setMi] = useState(1);
   const [open, setOpen] = useState(null);
   const [showDaily, setShowDaily] = useState(false);
@@ -280,7 +307,7 @@ export default function GovernanceCalendar({ mod, external = [], showInternal = 
   const other = [...(demo ? SAMPLE_OTHER : []), ...saved.filter((x) => x.kind !== "critical")];
   const crit = !layers.critical ? [] : critical.filter((x) => !mod || x.module === mod.id);
   const oth = !layers.other ? [] : other;
-  const gov = !layers.internal ? [] : governance;
+  const gov = intern || !layers.internal ? [] : governance;
   const upcoming = crit.filter((x) => { const days = (x.date - new Date(new Date().toDateString())) / 86400000; return days >= 0 && days <= x.remind; });
   const { y, m } = MONTHS[mi];
   const first = new Date(y, m, 1);
@@ -304,30 +331,30 @@ export default function GovernanceCalendar({ mod, external = [], showInternal = 
   };
   const chip = (on, c) => ({ display: "inline-flex", alignItems: "center", gap: 6, border: `1px solid ${on ? c : T.line}`, background: on ? `${c}1A` : "#fff", color: on ? T.ink : T.muted, borderRadius: 999, padding: "4px 11px", fontSize: 12, fontWeight: 700, cursor: "pointer" });
   return (
-    <Card title={title} aside="Internal meetings in browns by tier; ecosystem meetings in cool colours by who they are with">
+    <Card title={title} aside={a.aside}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
         <button onClick={() => setMi(Math.max(0, mi - 1))} disabled={mi === 0} aria-label="Previous month" style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: 6, cursor: mi === 0 ? "not-allowed" : "pointer", display: "inline-flex" }}><ChevronLeft size={16} aria-hidden="true" /></button>
         <strong style={{ color: T.ink, minWidth: 130, textAlign: "center" }}>{first.toLocaleDateString("en-ZA", { month: "long", year: "numeric" })}</strong>
         <button onClick={() => setMi(Math.min(MONTHS.length - 1, mi + 1))} disabled={mi === MONTHS.length - 1} aria-label="Next month" style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: 6, cursor: mi === MONTHS.length - 1 ? "not-allowed" : "pointer", display: "inline-flex" }}><ChevronRight size={16} aria-hidden="true" /></button>
-        <button aria-pressed={layers.internal} onClick={() => setLayers({ ...layers, internal: !layers.internal })} style={chip(layers.internal, "#3E2723")}><span style={{ width: 10, height: 10, borderRadius: 3, background: "#3E2723" }} />Company meetings{showInternal && demo ? " and RAPs" : ""} ({new Set(governance.map((g) => g.meetingId)).size})</button>
-        {<button aria-pressed={layers.critical} onClick={() => setLayers({ ...layers, critical: !layers.critical })} style={chip(layers.critical, T.bad)}><span style={{ width: 9, height: 9, transform: "rotate(45deg)", background: T.bad }} />Critical events</button>}
-        <button aria-pressed={layers.other} onClick={() => setLayers({ ...layers, other: !layers.other })} style={chip(layers.other, OTHER_COLOR)}><span style={{ width: 10, height: 10, borderRadius: 3, border: `1.5px dashed ${OTHER_COLOR}` }} />Conferences and other events</button>
-        <button aria-pressed={layers.external} onClick={() => setLayers({ ...layers, external: !layers.external })} style={chip(layers.external, EXTERNAL_COLORS.Investor)}><span style={{ width: 10, height: 10, borderRadius: 3, background: EXTERNAL_COLORS.Investor }} />Ecosystem meetings and opportunity dates ({extAll.length})</button>
+        {!intern && <button aria-pressed={layers.internal} onClick={() => setLayers({ ...layers, internal: !layers.internal })} style={chip(layers.internal, "#3E2723")}><span style={{ width: 10, height: 10, borderRadius: 3, background: "#3E2723" }} />Company meetings{showInternal && demo ? " and RAPs" : ""} ({new Set(governance.map((g) => g.meetingId)).size})</button>}
+        {<button aria-pressed={layers.critical} onClick={() => setLayers({ ...layers, critical: !layers.critical })} style={chip(layers.critical, T.bad)}><span style={{ width: 9, height: 9, transform: "rotate(45deg)", background: T.bad }} />{a.critical}</button>}
+        <button aria-pressed={layers.other} onClick={() => setLayers({ ...layers, other: !layers.other })} style={chip(layers.other, OTHER_COLOR)}><span style={{ width: 10, height: 10, borderRadius: 3, border: `1.5px dashed ${OTHER_COLOR}` }} />{a.other}</button>
+        <button aria-pressed={layers.external} onClick={() => setLayers({ ...layers, external: !layers.external })} style={chip(layers.external, a.colors[a.lead])}><span style={{ width: 10, height: 10, borderRadius: 3, background: a.colors[a.lead] }} />{a.external} ({extAll.length})</button>
         {showInternal && layers.internal && <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: T.body }}><input type="checkbox" checked={showDaily} onChange={(e) => setShowDaily(e.target.checked)} /> Daily RAPs</label>}
         <span style={{ flex: 1 }} />
         {onAdd && <button onClick={() => setAdding(!adding)} aria-expanded={adding} style={linkBtn}><CalendarPlus size={13} aria-hidden="true" /> Add an event</button>}
         {me && <button onClick={() => setSyncing(!syncing)} aria-expanded={syncing} style={linkBtn}><RefreshCw size={13} aria-hidden="true" /> Sync with Outlook, Google or Apple</button>}
         <button onClick={exportAll} style={linkBtn}><Download size={13} aria-hidden="true" /> Download (.ics)</button>
       </div>
-      {syncing && <SyncPanel me={me} onClose={() => setSyncing(false)} />}
-      {adding && <AddEvent mods={mods} team={team} me={me} onAdd={async (x) => { await onAdd(x); setAdding(false); }} />}
+      {syncing && <SyncPanel me={me} a={a} onClose={() => setSyncing(false)} />}
+      {adding && <AddEvent intern={intern} mods={mods} team={team} me={me} onAdd={async (x) => { await onAdd(x); setAdding(false); }} />}
       {upcoming.length > 0 && <div role="status" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", background: T.badSoft, borderRadius: 10, padding: "8px 12px", marginBottom: 10, fontSize: 13, color: T.ink }}>
         <strong style={{ color: T.bad }}>Reminders:</strong>
-        {upcoming.sort((a, b) => a.date - b.date).map((x) => <button key={x.id} onClick={() => setOpen({ ev: x })} style={{ border: `1px solid ${T.bad}`, background: "#fff", borderRadius: 999, padding: "2px 10px", fontSize: 12, cursor: "pointer", color: T.ink }}>{x.title}, {x.date.toLocaleDateString("en-ZA", { day: "numeric", month: "short" })}</button>)}
+        {upcoming.sort((a, b) => a.date - b.date).map((x) => <button key={x.id} onClick={() => setOpen({ ev: x })} style={{ border: `1px solid ${T.bad}`, background: "#fff", borderRadius: 999, padding: "2px 10px", fontSize: 12, cursor: "pointer", color: T.ink }}>{mark(x)}{x.title}, {x.date.toLocaleDateString("en-ZA", { day: "numeric", month: "short" })}</button>)}
       </div>}
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", fontSize: 11, color: T.muted, marginBottom: 10 }}>
         {showInternal && demo && [1, 2, 3, 4].map((t) => <span key={t} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: TIER_COLORS[t] }} />T{t} {TIER_NAMES[t]}</span>)}
-        {Object.entries(EXTERNAL_COLORS).map(([k, c]) => <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><span style={{ width: 10, height: 10, borderRadius: 5, background: c }} />{k}</span>)}
+        {Object.entries(a.colors).map(([k, c]) => <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><span style={{ width: 10, height: 10, borderRadius: 5, background: c }} />{k}</span>)}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4 }}>
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} style={{ fontSize: 11, color: T.muted, textAlign: "center", padding: 4 }}>{d}</div>)}
@@ -354,27 +381,27 @@ export default function GovernanceCalendar({ mod, external = [], showInternal = 
               ))}
               {crits.map((e) => (
                 <button key={e.id} onClick={() => setOpen({ ev: e })} title={`Critical: ${e.title}`} style={{ display: "block", width: "100%", textAlign: "left", border: "none", borderLeft: `3px solid ${T.bad}`, borderRadius: 4, padding: "2px 5px", marginBottom: 2, background: T.badSoft, color: T.ink, fontSize: 10.5, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                  ◆ {e.title}
+                  ◆ {mark(e)}{e.title}
                 </button>
               ))}
               {oths.map((e) => (
                 <button key={e.id} onClick={() => setOpen({ ev: e })} title={e.title} style={{ display: "block", width: "100%", textAlign: "left", border: `1.5px dashed ${OTHER_COLOR}`, borderRadius: 5, padding: "1px 5px", marginBottom: 2, background: "#fff", color: T.ink, fontSize: 10.5, cursor: "pointer", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                  {e.visibility === "private" && <Lock size={9} aria-label="Private" style={{ marginRight: 3 }} />}{e.time ? `${e.time} ` : ""}{e.title}
+                  {e.visibility === "private" && <Lock size={9} aria-label="Private" style={{ marginRight: 3 }} />}{mark(e)}{e.time ? `${e.time} ` : ""}{e.title}
                 </button>
               ))}
               {exts.map((e) => (
-                <button key={e.id} onClick={() => setOpen({ ext: e })} title={`${e.time} ${e.title}${e.with ? ` with ${e.with}` : ""}`} style={{ display: "block", width: "100%", textAlign: "left", border: `1.5px solid ${EXTERNAL_COLORS[e.type] || EXTERNAL_COLORS.SME}`, borderRadius: 999, padding: "1px 6px", marginBottom: 2, background: `${EXTERNAL_COLORS[e.type] || EXTERNAL_COLORS.SME}1F`, color: T.ink, fontSize: 10.5, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                  {e.time} {e.with || e.title}
+                <button key={e.id} onClick={() => setOpen({ ext: e })} title={`${e.time} ${e.title}${e.with ? ` with ${e.with}` : ""}`} style={{ display: "block", width: "100%", textAlign: "left", border: `1.5px solid ${a.colors[e.type] || a.colors[a.fallback]}`, borderRadius: 999, padding: "1px 6px", marginBottom: 2, background: `${a.colors[e.type] || a.colors[a.fallback]}1F`, color: T.ink, fontSize: 10.5, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  {mark(e)}{e.time} {e.with || e.title}
                 </button>
               ))}
             </div>
           );
         })}
       </div>
-      <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>{showInternal && demo ? "Shift starts (T0) happen every shift and are not shown. " : ""}Company meetings are set up in My Calendar, under Company meetings and actions. Critical events are deadlines that come once a year or once off, with a reminder before each. Ecosystem meetings come from matchmaking in My Calendar; tender, event and funding dates come from what you follow or save on My Opportunities. Use Sync to keep everything in Outlook, Google or Apple Calendar, or add one meeting at a time from its details. Private events are seen only by the person who added them and the people they chose.</div>
+      <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>{showInternal && demo ? "Shift starts (T0) happen every shift and are not shown. " : ""}{a.footer}</div>
       {open && open.meeting && <MeetingDetail meeting={open.meeting} date={open.date} onClose={() => setOpen(null)} />}
-      {open && open.ext && <ExternalDetail e={open.ext} onClose={() => setOpen(null)} />}
-      {open && open.ev && <EventDetail e={open.ev} me={me} onRemove={onRemove} onClose={() => setOpen(null)} />}
+      {open && open.ext && <ExternalDetail a={a} e={open.ext} onClose={() => setOpen(null)} />}
+      {open && open.ev && <EventDetail intern={intern} e={open.ev} me={me} onRemove={onRemove} onClose={() => setOpen(null)} />}
     </Card>
   );
 }

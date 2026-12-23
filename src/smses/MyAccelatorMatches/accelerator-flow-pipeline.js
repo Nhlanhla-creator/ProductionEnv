@@ -359,7 +359,7 @@ export function AcceleratorFlowPipeline({ accelerators = [], applications = [], 
           onFocus={(e) => showTip(e.currentTarget)}
           onBlur={hideTip}
           aria-pressed={!!isSelected}
-          aria-label={`${stage.name}: ${count} catalyst${count === 1 ? "" : "s"}`}
+          aria-label={`${stage.name}: ${count} programme${count === 1 ? "" : "s"}`}
           className={`w-full h-full flex flex-col text-left rounded-xl p-2.5 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9E6E3C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F5F2] ${
             isSelected ? "scale-105" : "hover:scale-[1.02]"
           } ${isHovered || isSelected ? "shadow-xl -translate-y-1" : "shadow-md"}`}
@@ -411,7 +411,7 @@ export function AcceleratorFlowPipeline({ accelerators = [], applications = [], 
                 <div className="mt-2.5 pt-2.5 border-t border-white/10 flex items-center justify-between">
                   <span className="text-[#BCAE9C]">{percentage}% of all matches</span>
                   <span className="text-[#9E6E3C] font-semibold">
-                    {count} catalyst{count === 1 ? "" : "s"}
+                    {count} programme{count === 1 ? "" : "s"}
                   </span>
                 </div>
                 <p className="text-[10px] text-[#BCAE9C] mt-1.5">
@@ -436,7 +436,7 @@ export function AcceleratorFlowPipeline({ accelerators = [], applications = [], 
       <div className="flex flex-col items-center justify-center px-0.5 flex-shrink-0" style={{ minWidth: "38px" }}>
         <span
           className="text-[10px] font-bold text-[#754A2D] mb-0.5 whitespace-nowrap"
-          title="Share of catalysts at this step or beyond that reach the next step"
+          title="Share of programmes at this step or beyond that reach the next step"
         >
           {rate}%
         </span>
@@ -462,7 +462,7 @@ export function AcceleratorFlowPipeline({ accelerators = [], applications = [], 
               {/* Named for what it holds. Four other pipelines in this app were
                   also called "Dealflow Pipeline", which is unhelpful the
                   moment two of them appear in the same session. */}
-              <h2 className="text-xl font-bold text-[#372C27] tracking-tight">Catalyst Pipeline</h2>
+              <h2 className="text-xl font-bold text-[#372C27] tracking-tight">Programme pipeline</h2>
               <Sparkles size={14} className="text-[#9E6E3C]" />
             </div>
             <p className="text-xs text-[#754A2D] mt-0.5">

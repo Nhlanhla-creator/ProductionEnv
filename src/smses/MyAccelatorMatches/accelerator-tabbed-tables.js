@@ -322,7 +322,7 @@ const VoucherView = ({ voucher, onClose }) => {
 const COLUMN_DEFS = {
   sectorFocus: {
     label: "Sector Focus", width: 174, filterType: "sectorFocus", visible: true, priority: 3, sortable: true,
-    tooltip: "The industries this catalyst backs, taken from their matching preferences.",
+    tooltip: "The industries this programme backs, taken from its matching preferences.",
   },
   fundingType: {
     label: "Funding Type", width: 166, filterType: "fundingType", visible: true, priority: 2, sortable: true,
@@ -338,7 +338,7 @@ const COLUMN_DEFS = {
   },
   location: {
     label: "Location", width: 152, filterType: "location", visible: true, priority: 3, sortable: true,
-    tooltip: "Where the catalyst operates or focuses its support.",
+    tooltip: "Where the programme operates or focuses its support.",
   },
   status: {
     label: "Status", width: 152, filterType: "status", visible: true, priority: 1, sortable: true,
@@ -346,7 +346,7 @@ const COLUMN_DEFS = {
   },
   vouchers: {
     label: "Vouchers", width: 150, filterType: "vouchers", visible: true, priority: 1, sortable: true,
-    tooltip: "Vouchers this catalyst has issued you. Click the badge to view or choose one.",
+    tooltip: "Vouchers this programme has issued you. Click the badge to view or choose one.",
   },
 
   programCohort: {
@@ -379,7 +379,7 @@ const COLUMN_DEFS = {
   },
   matchPercentage: {
     label: "Match %", align: "center", width: 138, filterType: "matchPercentage", visible: false, priority: 4, sortable: true,
-    tooltip: "How strongly you matched this catalyst at the point you applied.",
+    tooltip: "How strongly you matched this programme when you applied.",
   },
 }
 
@@ -421,7 +421,7 @@ const SuccessfulAcceleratorDealsTable = ({ effectiveUserId, resolved, onCountCha
         const rows = await Promise.all(
           successful.map(async (docSnap) => {
             const data = docSnap.data()
-            let catalystName = data.acceleratorName || "Unknown Catalyst"
+            let catalystName = data.acceleratorName || "Programme name not recorded"
             let sector = data.sector || "-"
             let fundingType = data.fundingType || "-"
             let location = data.location || "-"
@@ -844,8 +844,8 @@ const AcceleratorTabbedTables = ({ filters, stageFilter, onApplicationSubmitted 
   }, [])
 
   const TABS = [
-    { id: "my-matches", label: "Catalyst Matches", icon: TrendingUp, count: myMatchesCount },
-    { id: "successful-deals", label: "Successful Deals", icon: Trophy, count: successfulDealsCount },
+    { id: "my-matches", label: "Programme matches", icon: TrendingUp, count: myMatchesCount },
+    { id: "successful-deals", label: "Admitted", icon: Trophy, count: successfulDealsCount },
   ]
 
   return (

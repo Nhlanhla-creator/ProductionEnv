@@ -109,7 +109,6 @@ import InternHome from "./Interns/home/InternHome"
 import InternHeader from "./Interns/Header/header"
 import InternCalendar from "./Interns/calender/calendar"
 import InternCalendarPage from "./Interns/calender/InternCalendarPage"
-import InternMessages from "./Interns/messages/messages"
 import InternDocuments from "./Interns/MyDocuments/intern-documents"
 import InternMatches from "./Interns/MyMatches/matches"
 import { InternDealflow } from "./Interns/MyMatches/intern-deal-flow-pipeline"
@@ -1307,7 +1306,7 @@ function App() {
         <Route path="/intern-matches" element={withProtection(InternMatches, {}, renderInternRoute)} />
         <Route path="/intern-dealflow" element={withProtection(InternDealflow, {}, renderInternRoute)} />
         <Route path="/intern-table" element={withProtection(InternTable, {}, renderInternRoute)} />
-        <Route path="/intern-messages" element={withProtection(InternMessages, {}, renderInternRoute)} />
+        <Route path="/intern-messages" element={withProtection(Messages, {}, renderInternRoute)} />
         <Route path="/intern-documents" element={withProtection(InternDocuments, {}, renderInternRoute)} />
           <Route path="/intern-calendar" element={withProtection(InternCalendarPage, {}, renderInternRoute)} />
         <Route path="/intern-settings" element={withProtection(Settings, {}, renderInternRoute)} />

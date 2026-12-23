@@ -3,6 +3,7 @@ import { collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, updateD
 import { getDownloadURL, getStorage, ref, uploadBytes } from "firebase/storage"
 import { auth, db } from "../firebaseConfig"
 import { updateMeetingStatus } from "../shared/calendar/calendarService"
+import { stageLabel, stageOf } from "../Interns/internModel"
 import { isGenericName } from "./model"
 
 const messages = () => collection(db, "messages")
@@ -132,6 +133,8 @@ export async function answerTermSheet({ message, status, feedback = null, signed
   })
 }
 
+/** The stored stages are shared with the SME side; an intern reads them as on My Matches ("Offer", not "Term Sheet Sign"). */
+const internStage = (s) => (s ? stageLabel(stageOf(s)) : "")
 /** The people this SME already deals with: who they are to you, and the page that deal lives on. */
 const LINKS = [
   ["supplierApplications", "supplierId", "customerId", "customerName", "Customer", "/opportunities/customers", "Open customer requests"],
@@ -140,7 +143,7 @@ const LINKS = [
   ["smeApplications", "smeId", "funderId", "fundName", "Funder", "/opportunities/funding", "Open funding"],
   ["catalystApplications", "smeId", "catalystId", "catalystName", "Support programme", "/opportunities/support", "Open support programmes"],
   ["internshipApplications", "sponsorId", "applicantId", "internName", "Intern", "/requests/interns", "Open intern requests"],
-  ["internshipApplications", "applicantId", "sponsorId", "sponsorName", "Internship sponsor", "/requests/interns", "Open intern requests"],
+  ["internshipApplications", "applicantId", "sponsorId", "sponsorName", "Internship host", "/intern-matches", "Open my matches", internStage],
   // Advisor round (23 Dec 2026): an advisor's SMEs/NGOs, from the advisor's own view of each match.
   ["AdvisorApplications", "advisorId", "smeId", "smeName", "SME/NGO", "/advisor-dashboard", "Open My Requests"],
 ]
@@ -149,13 +152,13 @@ export async function loadPeople(uid) {
   const results = await Promise.allSettled(LINKS.map(([name, mine]) => getDocs(query(collection(db, name), where(mine, "==", uid)))))
   results.forEach((r, i) => {
     if (r.status !== "fulfilled") return
-    const [, , other, label, role, path, action] = LINKS[i]
+    const [, , other, label, role, path, action, words = (s) => s] = LINKS[i]
     r.value.docs.forEach((d) => {
       const x = d.data()
       const id = x[other]
       if (!id || id === uid || people[id]?.name) return
       const found = clean(x[label]) || clean(x.acceleratorName)
-      people[id] = { name: isGenericName(found) ? "" : found, role, about: { path, action }, stage: clean(x.pipelineStage) || clean(x.currentStatus) || clean(x.status) }
+      people[id] = { name: isGenericName(found) ? "" : found, role, about: { path, action }, stage: words(clean(x.pipelineStage) || clean(x.currentStatus) || clean(x.status)) }
     })
   })
   await Promise.all(Object.entries(people).filter(([, p]) => !p.name).map(async ([id, p]) => { p.name = await lookUpName(id) }))
