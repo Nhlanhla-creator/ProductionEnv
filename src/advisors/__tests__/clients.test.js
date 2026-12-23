@@ -60,3 +60,25 @@ describe("advisor message links", () => {
     expect(BUTTONS["See who matches you"]).toBe("/advisor-dashboard")
   })
 })
+
+describe("My Plan fees", () => {
+  const { engagementFees, launchOfferOn, MATCH_FEE } = require("../advisorModel")
+  test("the launch offer covers 30 days from launch, and everything before a launch date is set", () => {
+    expect(launchOfferOn(new Date("2027-01-10"), "2027-01-01")).toBe(true)
+    expect(launchOfferOn(new Date("2027-02-05"), "2027-01-01")).toBe(false)
+    expect(launchOfferOn(new Date("2026-12-23"), null)).toBe(true)
+  })
+  test("fee status per engagement", () => {
+    const rows = [
+      { id: "a", name: "A", since: new Date("2027-03-01") },
+      { id: "b", name: "B", since: new Date("2027-03-01"), growthSuite: true },
+      { id: "c", name: "C", since: new Date("2027-01-05") },
+    ]
+    const [a, b] = engagementFees(rows, { launch: "2027-01-01" })
+    expect(a).toMatchObject({ status: "Not charged: payments not live yet", amount: MATCH_FEE.amount })
+    expect(b).toMatchObject({ status: "Included on Growth Suite", amount: 0 })
+    const live = engagementFees(rows, { launch: "2027-01-01", paymentsLive: true })
+    expect(live[0].status).toBe("Paid by the SME/NGO")
+    expect(live[2]).toMatchObject({ status: "Launch offer: no fee", amount: 0 })
+  })
+})

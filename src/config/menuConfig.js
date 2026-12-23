@@ -81,6 +81,12 @@ export const advisorMenuItems = [
     route: "/advisor-calendar",
   },
   {
+    id: "plan",
+    label: "My Plan",
+    icon: <CreditCard size={18} />,
+    route: "/advisor-plan",
+  },
+  {
     id: "settings",
     label: "Settings",
     icon: <Settings size={18} />,

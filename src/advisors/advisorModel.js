@@ -485,3 +485,37 @@ export function clientList(rows = [], meetings = [], notes = {}, now = Date.now(
   out.past.sort(byRecent)
   return out
 }
+
+/**
+ * My Plan (advisor round, 23 Dec 2026; agreed with the product owner the same day).
+ * Advisors join free and pay nothing. The SME/NGO pays a flat match fee per confirmed engagement, charged only
+ * once both sides confirm after the intro call; it is included free on Growth Suite, not charged if the advisor
+ * cancels before the first session, and the first 30 days after launch are fee-free (launch offer). Payments are
+ * off (PAYMENTS_LIVE=false), so nothing is charged yet. Set LAUNCH_DATE when BIG goes live.
+ */
+export const MATCH_FEE = { amount: 199, vatIncluded: true, payer: "SME/NGO" }
+export const LAUNCH_OFFER_DAYS = 30
+export const LAUNCH_DATE = null
+
+/** Whether the launch offer applies on a date (always true before a launch date is set). */
+export function launchOfferOn(date = new Date(), launch = LAUNCH_DATE) {
+  if (!launch) return true
+  const start = new Date(launch).getTime()
+  const t = new Date(date).getTime()
+  return t >= start && t < start + LAUNCH_OFFER_DAYS * 86400000
+}
+
+/** Fee status of each engagement, for the advisor's information only (the SME/NGO pays). */
+export function engagementFees(clients = [], { paymentsLive = false, launch = LAUNCH_DATE } = {}) {
+  return clients.map((c) => {
+    const when = c.since || null
+    const growthSuite = !!c.growthSuite
+    let status
+    if (growthSuite) status = "Included on Growth Suite"
+    else if (!paymentsLive) status = "Not charged: payments not live yet"
+    else if (when && launchOfferOn(when, launch)) status = "Launch offer: no fee"
+    else status = "Paid by the SME/NGO"
+    const free = growthSuite || status.startsWith("Launch")
+    return { id: c.id, name: c.name, since: when, status, amount: free ? 0 : MATCH_FEE.amount }
+  })
+}
