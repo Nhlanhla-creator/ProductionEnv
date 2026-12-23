@@ -95,7 +95,7 @@ export default function ProcurementProfileSummary({
     padding: "10px 16px",
     background: "transparent",
     color: "var(--wl-primary, #4A352F)",
-    border: "1px solid var(--wl-border, #C8B6A6)",
+    border: "1px solid var(--wl-border, #D7CCC8)",
     borderRadius: "10px",
     fontSize: "14px",
     fontWeight: 600,
