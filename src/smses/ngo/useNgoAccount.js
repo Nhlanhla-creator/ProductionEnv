@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react"
 import { onAuthStateChanged } from "firebase/auth"
-import { doc, getDoc } from "firebase/firestore"
+import { doc, getDoc, updateDoc } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
 import { isNgoProfileData } from "../UniversalProfile/ngoTaxonomy"
-import { isNgoAccount, ngoGoals } from "./ngoMenu"
+import { isNgoAccount, ngoGoals, NGO_GOAL_EARN_INCOME } from "./ngoMenu"
 import { rememberNgo, readAccount } from "../../billing/billingLogic"
 
 /** Whether the signed-in account is an NGO, and the goals it chose (NGO mode, 22 Dec 2026). */
@@ -26,7 +26,15 @@ export function useNgoAccount() {
         if (profileNgo) rememberNgo(user.uid, true)
         // Growth Suite (NGO) is the premium plan; a live trial or sponsor voucher counts (23 Dec 2026).
         const growthSuite = readAccount(userDoc).plan?.key === "premium"
-        if (alive) setState({ loading: false, isNgo: isNgoAccount(userDoc, profileNgo), goals: ngoGoals(userDoc), growthSuite })
+        const isNgo = isNgoAccount(userDoc, profileNgo)
+        const goals = ngoGoals(userDoc)
+        if (alive) setState({ loading: false, isNgo, goals, growthSuite })
+        // Corporates can't read the goals. An NGO that earns income is also a supplier, so its profile says so
+        // (product owner, 23 Dec 2026).
+        const earnsIncome = goals.has(NGO_GOAL_EARN_INCOME)
+        if (isNgo && profileSnap?.exists() && profile.earnsIncome !== earnsIncome) {
+          updateDoc(doc(db, "universalProfiles", user.uid), { earnsIncome }).catch((e) => console.warn("NGO goal not saved on the profile:", e))
+        }
       } catch (error) {
         console.error("Could not check the organisation type:", error)
         if (alive) setState({ loading: false, isNgo: false, goals: new Set(), growthSuite: false })

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react"
 import { X, Users, Award, ShieldCheck, Plus, CheckCircle } from "lucide-react"
+import { documentsText, scoreText } from "../data/supplierFacts"
 
 const FIVE_C_CONSTRAINTS = [
   "Capital (Cash flow, working capital, credit lines)",
@@ -35,8 +36,8 @@ export default function AddMemberModal({
     if (!selectedSupplier) return
 
     const saved = await onEnrollSupplier(cohort.id, selectedSupplier, {
-      baselineScore: selectedSupplier.bigScore || 50,
-      baselineCoverage: selectedSupplier.verifiedCoverage || 60,
+      baselineScore: selectedSupplier.bigScore ?? null,
+      baselineCoverage: selectedSupplier.documentCoverage ?? null,
       primaryConstraint,
       activeIntervention: initialIntervention,
     })
@@ -184,10 +185,10 @@ export default function AddMemberModal({
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ fontSize: "1rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
-                      BIG Score: {selectedSupplier.bigScore || 50}/100
+                      BIG Score: {scoreText(selectedSupplier.bigScore)}
                     </div>
-                    <div style={{ fontSize: "0.75rem", color: "#2E7D32" }}>
-                      Verification: {selectedSupplier.verifiedCoverage || 60}%
+                    <div style={{ fontSize: "0.75rem" }}>
+                      {documentsText(selectedSupplier.documentCount)}
                     </div>
                   </div>
                 </div>

@@ -329,7 +329,6 @@ import MyInvestments from "./Investor/MyInvestment/MyInvestments"
 import CatalystUniversalProfile from "./catalyst/CatalystUniversalProfile/catalyst-universal-profile"
 import CatalystInstructions from "./catalyst/CatalystUniversalProfile/catalyst-instructions"
 import CatalystEntityOverview from "./catalyst/CatalystUniversalProfile/catalyst-entity-overview"
-import CatalystProgramDetails from "./catalyst/CatalystUniversalProfile/catalyst-program-details"
 import CatalystContactDetails from "./catalyst/CatalystUniversalProfile/catalyst-contact-details"
 import CatalystApplicationBrief from "./catalyst/CatalystUniversalProfile/catalyst-application-brief"
 import CatalystMatchingPreference from "./catalyst/CatalystUniversalProfile/catalyst-matching-preference"
@@ -1473,7 +1472,8 @@ function App() {
         <Route path="/support-profile/instructions" element={renderSupportProfileSection(CatalystInstructions, "instructions")} />
         <Route path="/support-profile/entity-overview" element={renderSupportProfileSection(CatalystEntityOverview, "entityOverview")} />
         <Route path="/support-profile/contact-details" element={renderSupportProfileSection(CatalystContactDetails, "contactDetails")} />
-        <Route path="/support-profile/program-details" element={renderSupportProfileSection(CatalystProgramDetails, "programmeDetails")} />
+        {/* Programmes are set up in the Programme Setup Workspace inside /support-profile (23 Dec 2026); the old form is retired. */}
+        <Route path="/support-profile/program-details" element={<Navigate to="/support-profile" replace />} />
         <Route path="/support-profile/application-brief" element={renderSupportProfileSection(CatalystApplicationBrief, "applicationBrief")} />
         <Route path="/support-profile/matching-preference" element={renderSupportProfileSection(CatalystMatchingPreference, "generalMatchingPreference")} />
         <Route path="/support-profile/declaration-consent" element={renderSupportProfileSection(CatalystDeclarationConsent, "declarationConsent")} />

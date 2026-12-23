@@ -25,7 +25,8 @@ import emailjs from "@emailjs/browser"
 import { API_KEYS } from "../../API"
 import CatalystDetailsModal from "./accelatorDetailsModal"
 import SmartTable from "../../components/smartTable/SmartTable"
-import { listSupportRows, MIN_SUPPORT_MATCH } from "./supportVisibility"
+import { listSupportRows, MIN_SUPPORT_MATCH, stageFit, programmeDeadline, programmeLabel, programmeFocus } from "./supportVisibility"
+import { scoreSetupProgramme, isLiveSetupProgramme, setupIntakeClosed, setupNotOpenYet, setupDeadline, setupTypeLabel } from "./programmeSetupMatch"
 import { ACCELERATOR_ROWS_EVENT, ACCELERATOR_ROWS_REQUEST_EVENT } from "./accelerator-flow-pipeline"
 import {
   DEFAULT_STAGES,
@@ -564,8 +565,9 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
 
     // 1. Funding Stage
     const smeStage = smeData.entityOverview?.operationStage
-    const accelStage = acceleratorData?.generalMatchingPreference?.programStage
-    const stageMatch = normalize(smeStage) === normalize(accelStage)
+    const { matched: stageMatch, theirs: accelStage } = stageFit(
+      smeStage, program, acceleratorData?.generalMatchingPreference?.programStage,
+    )
     breakdown.fundingStage.details = { smeValue: smeStage, accelValue: accelStage }
     breakdown.fundingStage.matched = stageMatch
     if (stageMatch) {
@@ -593,7 +595,8 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
 
     // 3. Geographic Fit
     const smeLocation = cleanString(smeData.entityOverview?.location)
-    const accelGeoData = acceleratorData.generalMatchingPreference || {}
+    const focus = programmeFocus(program, acceleratorData?.generalMatchingPreference || {})
+    const accelGeoData = focus.geo
     const geoMatch = checkGeographicMatch(smeLocation, accelGeoData)
     breakdown.geographicFit.details = { smeValue: smeLocation, accelValue: accelGeoData.geographicFocus }
     breakdown.geographicFit.matched = geoMatch
@@ -606,8 +609,9 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
     }
 
     // 4. Sector
-    const smeSectors = smeData.entityOverview?.economicSectors
-    const accelSectors = acceleratorData?.generalMatchingPreference?.sectorFocus
+    // NGOs choose focus areas, not economic sectors: both count.
+    const smeSectors = [smeData.entityOverview?.economicSectors, smeData.entityOverview?.focusAreas].flat().filter(Boolean)
+    const accelSectors = focus.sectorFocus
     const sectorMatch = hasOverlap(smeSectors, accelSectors)
     breakdown.sectorMatch.details = {
       smeValue: normalizeSectors(smeSectors).join(", "),
@@ -770,9 +774,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
             // catalysts — the old label only appended it when programs.length > 1.
             name: overview.registeredName || "Unnamed",
             programmeName,
-            displayName: programmeName
-              ? `${overview.registeredName || "Unnamed"} — ${programmeName}`
-              : overview.registeredName || "Unnamed",
+            displayName: programmeLabel(programmeName, overview.registeredName),
 
             matchPercentage: matchResult.score,
             matchBreakdown: matchResult.breakdown,
@@ -789,13 +791,13 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
             supportOfferedRaw: program?.supportOffered || matchPrefs.supportFocus || "-",
             durationText: program?.duration || program?.programmeDuration || "-",
             startDate: program?.startDate || program?.cohortStartDate || null,
-            deadline: brief.closingDate || brief.applicationWindow || "unspecified",
+            deadline: programmeDeadline(program, brief),
             responsiveness,
 
             programmeSponsor: program?.sponsor || overview.parentOrganisation || overview.registeredName || "-",
-            sectorFocus: matchPrefs.sectorFocus || "-",
+            sectorFocus: programmeFocus(program, matchPrefs).sectorFocus || "-",
             location: overview.province || "-",
-            geographicFocus: matchPrefs.geographicFocus || "-",
+            geographicFocus: programmeFocus(program, matchPrefs).geo.geographicFocus || "-",
             deliveryFormat: program?.deliveryFormat || program?.format || "-",
             cohortSize: program?.cohortSize || program?.numberOfParticipants || "-",
             programmeCost: program?.cost || program?.programmeCost || program?.fee || "-",
@@ -815,6 +817,57 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
             status: rawStatus,
             rawFormData: formData,
           }
+        }
+
+        // Programme Setup Workspace first (23 Dec 2026): it is where catalysts define programmes today.
+        // The older programmeDetails list is only used by catalysts who haven't set any up there.
+        const setupProgrammes = (formData.programmeSetup?.programmes || []).filter(isLiveSetupProgramme)
+        if (setupProgrammes.length) {
+          return setupProgrammes.map((p, index) => {
+            const result = scoreSetupProgramme(smeData, p)
+            const app = appsMap[rowKey(catalystId, index)] || null
+            const pb = p.programmeBrief || {}
+            const mp = p.matchingPreferences || {}
+            const offers = (mp.supportOfferings || []).map((o) => o.subtypeLabel || o.cLabel).filter(Boolean)
+            const programmeName = p.programmeName || null
+            return {
+              id: rowKey(catalystId, index),
+              originalCatalystId: catalystId,
+              programIndex: index,
+              setupProgrammeId: p.id || null,
+              name: overview.registeredName || "Unnamed",
+              programmeName,
+              displayName: programmeLabel(programmeName, overview.registeredName),
+              matchPercentage: result.score,
+              matchBreakdown: result.breakdown,
+              programmeType: setupTypeLabel(p),
+              supportTags: toSupportTags(offers, (mp.supportOfferings || []).map((o) => o.cLabel)),
+              supportOfferedRaw: offers.join(", ") || "-",
+              durationText: pb.durationNumber ? `${pb.durationNumber} ${pb.durationUnit || ""}`.trim() : "-",
+              startDate: null,
+              deadline: setupDeadline(p),
+              notOpenYet: setupNotOpenYet(p),
+              intakeClosed: setupIntakeClosed(p),
+              responsiveness,
+              programmeSponsor: overview.parentOrganisation || overview.registeredName || "-",
+              sectorFocus: mp.sectorFocus?.length ? mp.sectorFocus : "Any sector",
+              location: overview.province || "-",
+              geographicFocus: mp.geographicScope || "-",
+              deliveryFormat: pb.deliveryMode || "-",
+              cohortSize: pb.participantCapacity || "-",
+              programmeCost: pb.participationCost || "-",
+              eligibility: brief.eligibilityCriteria || "-",
+              fundingAvailable: "-",
+              fundingStage: (mp.acceptedLifecycleStages || []).join(", ") || "-",
+              fundingType: offers.join(", ") || "-",
+              servicesOffered: offers.join(", ") || "-",
+              reportingRequirements: "-",
+              dateMatched: app?.createdAt || app?.applicationDate || null,
+              applied: !!app,
+              status: app?.status || app?.pipelineStage || null,
+              rawFormData: formData,
+            }
+          })
         }
 
         if (programs.length === 0) return [buildRow(null, 0)]
@@ -1352,12 +1405,12 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
     },
   }
   const smartColumns = [
-    { key: "catalyst", label: "Programme", width: 250, pinned: true, wrap: true, sortValue: (a) => a.name, exportValue: (a) => [a.name, a.programmeName].filter(Boolean).join(" - "),
+    { key: "catalyst", label: "Programme", width: 250, pinned: true, wrap: true, sortValue: (a) => a.programmeName || a.name, exportValue: (a) => [a.programmeName, a.name].filter(Boolean).join(" - "),
       render: (a) => (
         <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
           <span style={{ display: "grid", gap: 2, minWidth: 0 }}>
-            <strong style={{ color: "#1C1C1C", fontWeight: 600 }}>{a.name}</strong>
-            {a.programmeName && <span style={{ color: "#6B6B6B", fontSize: 12 }}>{a.programmeName}</span>}
+            <strong style={{ color: "#1C1C1C", fontWeight: 600 }}>{a.programmeName || a.name}</strong>
+            {a.programmeName && <span style={{ color: "#6B6B6B", fontSize: 12 }}>Run by {a.name}</span>}
           </span>
           <button type="button" onClick={() => handleViewClick(a)} aria-label={`View details for ${a.displayName}`} title="View programme details"
             style={{ border: "none", background: "none", padding: 2, cursor: "pointer", color: "#754A2D", display: "inline-grid" }}><Eye size={14} /></button>
@@ -1380,7 +1433,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
   if (loading) {
     return (
       <div className="flex justify-center items-center p-8 text-[#9E6E3C]">
-        <p>Loading catalysts...</p>
+        <p>Loading programmes…</p>
       </div>
     )
   }
@@ -1449,7 +1502,9 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
           rowActionsWidth={280}
           rowActions={(a) => {
             const meta = getStatusMeta(a.applied ? a.status : "Matched")
-            const actions = getRowActions(a.applied, meta.stage?.name)
+            const actions = !a.applied && a.notOpenYet
+              ? { primary: "Not open yet", kind: "view", terminal: true }
+              : getRowActions(a.applied, meta.stage?.name)
             const isSaved = !!savedMatches[a.id]
             const isApplying = applyingRow === a.id
             return (

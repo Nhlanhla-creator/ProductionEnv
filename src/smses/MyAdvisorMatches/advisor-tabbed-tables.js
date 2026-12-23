@@ -31,7 +31,8 @@ import { onAuthStateChanged } from "firebase/auth"
 import { db, auth } from "../../firebaseConfig"
 import AdvisorTable, { SME_ADVISOR_COLLECTION, normalizeAdvisorStatus } from "./advisor-table"
 
-const ENGAGED_STATUSES = ["Accepted", "Engaged/Placed"]
+// "Accepted" is a proposal still to be confirmed by both sides, so it isn't a deal yet (23 Dec 2026).
+const ENGAGED_STATUSES = ["Engaged/Placed"]
 
 const useEffectiveUserId = () => {
   const [effectiveUserId, setEffectiveUserId] = useState(null)

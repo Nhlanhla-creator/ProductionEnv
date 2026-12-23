@@ -12,6 +12,8 @@ import {
   CheckCircle,
   AlertCircle,
 } from "lucide-react"
+import { scoreText } from "../data/supplierFacts"
+import PillarScores from "../SupplierDetail/PillarScores"
 
 export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
   useEffect(() => {
@@ -24,77 +26,21 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
 
   if (!isOpen || !supplier) return null
 
-  const raw = supplier.raw || supplier
-  const score = supplier.bigScore ?? raw.bigScore ?? raw.scores?.bigScore ?? 75
-  const numericScore = typeof score === "number" ? Math.round(score) : Number(score) || 70
+  const numericScore = supplier.bigScore ?? null
 
-  let ratingLabel = "Strong"
-  let ratingColor = "#27AE60"
-  let ratingBg = "#E8F5E9"
-  let summaryText =
-    "Excellent business readiness. The supplier demonstrates solid statutory compliance, robust governance, and sufficient operational capacity for enterprise engagement."
-
-  if (numericScore < 50) {
-    ratingLabel = "Weak"
-    ratingColor = "#E53935"
-    ratingBg = "#FFEBEE"
-    summaryText =
-      "Critical compliance and operational gaps detected. The supplier requires development support or cohort intervention before formal corporate on-boarding."
-  } else if (numericScore < 75) {
-    ratingLabel = "Moderate"
-    ratingColor = "#E67E22"
-    ratingBg = "#FFF3E0"
-    summaryText =
-      "Satisfactory operational readiness with growth opportunities. Minor gaps identified in documentation or commercial scale."
-  }
-
-  // Derive the 5-pillar scores (proportional to overall score with natural variance)
-  const pillars = [
-    {
-      key: "compliance",
-      label: "Compliance & Statutory Health",
-      desc: "Tax clearance, CIPC filing, COIDA good standing, B-BBEE verification",
-      icon: Shield,
-      weight: "30%",
-      score: Math.min(100, Math.max(30, Math.round(numericScore * 1.05))),
-    },
-    {
-      key: "legitimacy",
-      label: "Legitimacy & Identity",
-      desc: "Registration history, banking confirmation, operational verification",
-      icon: Building,
-      weight: "15%",
-      score: Math.min(100, Math.max(30, Math.round(numericScore * 0.98))),
-    },
-    {
-      key: "governance",
-      label: "Leadership & Governance",
-      desc: "Directorship structure, shareholding transparency, executive capacity",
-      icon: Users,
-      weight: "10%",
-      score: Math.min(100, Math.max(30, Math.round(numericScore * 0.92))),
-    },
-    {
-      key: "operational",
-      label: "Operational Strength & Capacity",
-      desc: "Lead time, production throughput, delivery reach, technical quality",
-      icon: Award,
-      weight: "15%",
-      score: Math.min(100, Math.max(30, Math.round(numericScore * 1.02))),
-    },
-    {
-      key: "fundability",
-      label: "Financial Health & Commercial Appeal",
-      desc: "Revenue turnover, working capital sustainability, order size capacity",
-      icon: Coins,
-      weight: "30%",
-      score: Math.min(100, Math.max(30, Math.round(numericScore * 0.95))),
-    },
-  ]
+  const rating =
+    numericScore === null
+      ? { label: "No score yet", color: "#6B6B6B", bg: "#F4F4F4", text: "This supplier doesn't have a saved BIG Score." }
+      : numericScore < 50
+      ? { label: "Weak", color: "#E53935", bg: "#FFEBEE", text: "Under 50: likely to need support before a corporate can take them on." }
+      : numericScore < 75
+      ? { label: "Moderate", color: "#E67E22", bg: "#FFF3E0", text: "50 to 74: some gaps to close." }
+      : { label: "Strong", color: "#27AE60", bg: "#E8F5E9", text: "75 or more: a strong profile." }
+  const { label: ratingLabel, color: ratingColor, bg: ratingBg, text: summaryText } = rating
 
   const radius = 24
   const circumference = 2 * Math.PI * radius
-  const strokeDashoffset = circumference - (circumference * numericScore) / 100
+  const strokeDashoffset = circumference - (circumference * (numericScore || 0)) / 100
 
   return (
     <div
@@ -223,14 +169,14 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
                 color: ratingColor,
               }}
             >
-              {numericScore}
+              {numericScore === null ? "–" : Math.round(numericScore)}
             </div>
           </div>
 
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
               <span style={{ fontSize: "1.1rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
-                {numericScore} / 100
+                {scoreText(numericScore)}
               </span>
               <span
                 style={{
@@ -255,58 +201,10 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
         {/* 5-Pillar Score List */}
         <div style={{ padding: "20px 24px", display: "flex", flexDirection: "column", gap: "14px" }}>
           <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", textTransform: "uppercase" }}>
-            Weighted 5-Pillar Analysis
+            What makes up the score
           </div>
 
-          {pillars.map((pillar) => {
-            const Icon = pillar.icon
-            const pillarColor =
-              pillar.score >= 75 ? "#27AE60" : pillar.score >= 50 ? "#E67E22" : "#E53935"
-
-            return (
-              <div
-                key={pillar.key}
-                style={{
-                  background: "var(--wl-bg, #FAF7F2)",
-                  border: "1px solid var(--wl-bg, #EFE5D9)",
-                  borderRadius: "8px",
-                  padding: "12px 16px",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: "6px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <Icon size={16} color="var(--wl-text-muted, #7D5A50)" />
-                    <div>
-                      <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                        {pillar.label}
-                        <span style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 400, marginLeft: "6px" }}>
-                          (Weight: {pillar.weight})
-                        </span>
-                      </div>
-                      <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>{pillar.desc}</div>
-                    </div>
-                  </div>
-
-                  <span style={{ fontSize: "0.875rem", fontWeight: 700, color: pillarColor }}>
-                    {pillar.score}%
-                  </span>
-                </div>
-
-                {/* Progress Track */}
-                <div style={{ width: "100%", height: "6px", background: "var(--wl-border, #E8DFD8)", borderRadius: "3px", overflow: "hidden" }}>
-                  <div
-                    style={{
-                      width: `${pillar.score}%`,
-                      height: "100%",
-                      background: pillarColor,
-                      borderRadius: "3px",
-                      transition: "width 0.4s ease",
-                    }}
-                  />
-                </div>
-              </div>
-            )
-          })}
+          <PillarScores supplier={supplier} />
         </div>
 
         {/* Footer */}

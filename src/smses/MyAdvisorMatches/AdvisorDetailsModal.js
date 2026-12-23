@@ -7,13 +7,24 @@ import {
     Award, DollarSign, X} from "lucide-react"
 import { doc, getDoc } from "firebase/firestore"
 import { db } from "../../firebaseConfig"
+import { sharedContact } from "../../advisors/confirmWork"
 
 const AdvisorDetailsModal = ({ advisor, isOpen, onClose }) => {
     const [activeTab, setActiveTab] = useState("overview")
     const [mounted, setMounted] = useState(false)
     const [fullProfile, setFullProfile] = useState(null)
     const [loadingProfile, setLoadingProfile] = useState(false)
+    const [shared, setShared] = useState(null)
     const bodyRef = useRef(null)
+
+    // Phone and email come back only once both sides have confirmed the work; the rules refuse it before that.
+    useEffect(() => {
+        if (!isOpen || !advisor?.advisorId) return undefined
+        let live = true
+        setShared(null)
+        sharedContact(advisor.advisorId).then((c) => { if (live) setShared(c) })
+        return () => { live = false }
+    }, [isOpen, advisor?.advisorId])
 
     useEffect(() => { setMounted(true) }, [])
 
@@ -325,10 +336,14 @@ const AdvisorDetailsModal = ({ advisor, isOpen, onClose }) => {
                               label="Location"
                               value={profile.location}
                             />
+                            {shared && <InfoItem label="Phone" value={shared.mobile || shared.phone || "Not given"} />}
+                            {shared && <InfoItem label="Email" value={shared.email || "Not given"} />}
+                            {shared?.linkedinProfile && <InfoItem label="LinkedIn" value={shared.linkedinProfile} />}
                           </div>
                           <div style={noteStyle}>
-                            Phone and email are shared once you both confirm the work.
-                            Until then, use Messages.
+                            {shared
+                              ? "Shared with you because you both confirmed the work."
+                              : "Phone and email are shared once you both confirm the work. Until then, use Messages."}
                           </div>
                         </div>
                       </div>

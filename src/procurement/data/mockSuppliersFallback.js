@@ -1,9 +1,11 @@
+import { CORE_DOCUMENTS, NOT_PROVIDED } from "./supplierFacts"
+
 /**
  * Fallback mock suppliers for unauthenticated / offline / preview evaluation
  * Populates realistic South African enterprise-grade supplier profiles across mining, industrial, IT, and logistics.
  */
 
-export const FALLBACK_MOCK_SUPPLIERS = [
+const EXAMPLES = [
   {
     id: "sup_kgalagadi_01",
     supplierId: "sup_kgalagadi_01",
@@ -31,7 +33,7 @@ export const FALLBACK_MOCK_SUPPLIERS = [
     aiCapabilities: ["OEM Component Fabrication", "Rapid Breakdown Replacement", "Local Spares Holding"],
     matchBreakdown: {
       categoryMatch: 95,
-      bbeeMatch: 100,
+      bbbeeMatch: 100,
       locationMatch: 90,
       deliveryMatch: 92,
     },
@@ -97,7 +99,7 @@ export const FALLBACK_MOCK_SUPPLIERS = [
     aiCapabilities: ["Yellow Equipment Wet Hire", "Onsite Field Technicians", "Telemetry Monitoring"],
     matchBreakdown: {
       categoryMatch: 90,
-      bbeeMatch: 90,
+      bbbeeMatch: 90,
       locationMatch: 95,
       deliveryMatch: 85,
     },
@@ -156,7 +158,7 @@ export const FALLBACK_MOCK_SUPPLIERS = [
     aiCapabilities: ["Custom Sizing & Branding", "Consignment Stock Management", "Recycling Program"],
     matchBreakdown: {
       categoryMatch: 96,
-      bbeeMatch: 100,
+      bbbeeMatch: 100,
       locationMatch: 88,
       deliveryMatch: 95,
     },
@@ -214,7 +216,7 @@ export const FALLBACK_MOCK_SUPPLIERS = [
     aiCapabilities: ["Precision Lathe Machining", "Conveyor Pulley Balancing"],
     matchBreakdown: {
       categoryMatch: 85,
-      bbeeMatch: 75,
+      bbbeeMatch: 75,
       locationMatch: 95,
       deliveryMatch: 75,
     },
@@ -269,7 +271,7 @@ export const FALLBACK_MOCK_SUPPLIERS = [
     aiCapabilities: ["Vibration Telemetry", "Thermal Asset Monitoring", "Edge AI Gateways"],
     matchBreakdown: {
       categoryMatch: 88,
-      bbeeMatch: 100,
+      bbbeeMatch: 100,
       locationMatch: 82,
       deliveryMatch: 90,
     },
@@ -298,6 +300,23 @@ export const FALLBACK_MOCK_SUPPLIERS = [
     },
   },
 ]
+
+// Their documents are listed the same way as a real supplier's, so every screen reads one shape
+export const FALLBACK_MOCK_SUPPLIERS = EXAMPLES.map(({ verifiedCoverage, annualRevenue, ...s }) => {
+  const documents = CORE_DOCUMENTS.map(({ id, label }) => {
+    const uploaded = !(id === "bbbee" && s.criticalGaps.length)
+    return { id, label, uploaded, status: uploaded ? "Uploaded" : NOT_PROVIDED }
+  })
+  const documentCount = documents.filter((d) => d.uploaded).length
+  return {
+    ...s,
+    documents,
+    documentCount,
+    documentCoverage: Math.round((documentCount / documents.length) * 100),
+    criticalGaps: documents.filter((d) => !d.uploaded).map((d) => `${d.label} not uploaded`),
+    turnover: annualRevenue ? "On record" : NOT_PROVIDED,
+  }
+})
 
 // The same suppliers for BIG's own test site, labelled so nobody takes them for real members.
 export const SAMPLE_SUPPLIERS = FALLBACK_MOCK_SUPPLIERS.map((s) => ({

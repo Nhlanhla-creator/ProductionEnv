@@ -68,7 +68,9 @@ test("each stage offers the next step and writes a shared status", () => {
   const { stepsFor } = require("../advisorModel")
   expect(stepsFor("Contacted").map((s) => s.to)).toEqual(["Interviewing", "Declined"])
   expect(stepsFor("Interviewing")[0].to).toBe("Accepted")
-  expect(stepsFor("Accepted")[0].to).toBe("Engaged/Placed")
+  expect(stepsFor("Accepted")[0]).toMatchObject({ id: "confirm", to: "Engaged/Placed" })
+  // Once the advisor has confirmed, only the SME/NGO's half is left.
+  expect(stepsFor("Accepted", { advisorConfirmedAt: new Date() }).map((s) => s.id)).toEqual(["close"])
   expect(stepsFor("Engaged/Placed")[0].to).toBe("Closed")
   expect(stepsFor("Declined")).toEqual([])
 })

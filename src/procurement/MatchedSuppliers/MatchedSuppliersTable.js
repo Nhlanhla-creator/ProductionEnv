@@ -22,7 +22,6 @@ import {
   HelpCircle,
   ExternalLink,
   ChevronRight,
-  ShieldCheck,
   Bookmark,
   Share2,
   GripVertical,
@@ -36,6 +35,7 @@ import {
   Award,
   X,
 } from "lucide-react"
+import { bbbeeNumber, documentsText } from "../data/supplierFacts"
 
 import {
   PROCUREMENT_COLUMN_DEFS,
@@ -582,10 +582,9 @@ export default function MatchedSuppliersTable({
       }
 
       if (selectedBBBEE !== "all") {
-        const cleanB = (s.bbbeeLevel || "").toLowerCase()
-        if (selectedBBBEE === "Level 1" && !cleanB.includes("level 1")) return false
-        if (selectedBBBEE === "Level 1-2" && !cleanB.includes("level 1") && !cleanB.includes("level 2")) return false
-        if (selectedBBBEE === "Level 1-4" && (cleanB.includes("level 5") || cleanB.includes("level 6") || cleanB.includes("level 7") || cleanB.includes("level 8") || cleanB.includes("non-compliant"))) return false
+        const level = bbbeeNumber(s.bbbeeLevel)
+        const max = { "Level 1": 1, "Level 1-2": 2, "Level 1-4": 4 }[selectedBBBEE]
+        if (max && !(level && level <= max)) return false
       }
 
       if (selectedPassport !== "all" && s.passportStatus !== selectedPassport) {
@@ -804,7 +803,7 @@ export default function MatchedSuppliersTable({
                 {supplier.passportLabel || supplier.passportStatus || "Pending"}
               </span>
               <span style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-                {supplier.verifiedCoverage ?? 80}% verified • {supplier.criticalGaps?.length || 0} gap{supplier.criticalGaps?.length === 1 ? "" : "s"}
+                {documentsText(supplier.documentCount)}
               </span>
             </div>
           </td>
@@ -1385,8 +1384,8 @@ export default function MatchedSuppliersTable({
                             >
                               {supplier.name}
                             </span>
-                            {supplier.verified && (
-                              <ShieldCheck size={14} color="#2E7D32" title="Platform Verified Entity" />
+                            {supplier.isNgo && (
+                              <span style={{ fontSize: "0.7rem", fontWeight: 600, padding: "1px 6px", borderRadius: "8px", border: "1px solid #E4E4E4" }}>NGO</span>
                             )}
                           </div>
                           {supplier.registeredName && supplier.registeredName !== supplier.name && (

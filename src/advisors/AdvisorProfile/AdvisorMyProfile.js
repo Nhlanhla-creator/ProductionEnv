@@ -473,7 +473,7 @@ export default function AdvisorMyProfile({ onEdit }) {
             <div className="mp-row">
               <div style={{ flex: 1, minWidth: 180 }}>
                 <div style={{ ...TYPE.small, fontWeight: 600, color: INK.ink }}>References</div>
-                <div style={{ ...TYPE.meta, color: INK.muted, fontWeight: 400 }}>{refs.refs} of 2 added</div>
+                <div style={{ ...TYPE.meta, color: INK.muted, fontWeight: 400 }}>{refs.refs ? `${refs.refs} of 2 added · ${refs.refsConfirmed} confirmed by BIG` : "None yet"} · 5 points each once BIG confirms them</div>
               </div>
               <button type="button" onClick={() => setOpen("references")} style={ui.button}>{refs.refs ? "Edit" : "Add"}</button>
             </div>
