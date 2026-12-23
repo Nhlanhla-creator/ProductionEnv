@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { auth } from "../../firebaseConfig";
 import { stateRef } from "../services/mosStore";
 import { guardPage, openCloudState } from "../../services/cloudState";
+import { withExampleName } from "./karoo";
 
 const STORE = {};
 const LISTENERS = {};
@@ -68,7 +69,7 @@ export async function openCompany(companyId) {
   const mine = openCloudState({
     collectionRef: stateRef(companyId),
     stamp: () => ({ companyId, updatedBy: uid }),
-    onRecord: (key, value) => { if (openFor === companyId) { STORE[key] = value; tell(key); } },
+    onRecord: (key, value) => { if (openFor === companyId) { STORE[key] = withExampleName(key, value); tell(key); } },
     onStatus: (s) => { if (openFor === companyId) setStatus(s); },
   });
   cloud = mine;

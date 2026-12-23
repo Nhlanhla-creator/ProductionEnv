@@ -15,8 +15,8 @@ import { CompanyDetails, SiteTree, ContractsEditor, EditableCard, ImportCsv, dow
 import { SAMPLE_REGISTERS } from "./sample";
 import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
 import { SourcingCard, SOURCING_DEFAULT } from "./serviceContracts";
-import { SectorSetup, LegalAppointments, OCEAN_BLUE, KELE, WASHBAY, SHUTDOWNS, FUELSERV, SITESERV, CIVILS, PLANT, HAULAGE, SECTOR_LIBRARY, DIV_COLORS, SITE_INFO } from "./sectorSetup";
-import { INTERCO, KELE_DIVS } from "./kele";
+import { SectorSetup, LegalAppointments, OCEAN_BLUE, KAROO, WASHBAY, SHUTDOWNS, FUELSERV, SITESERV, CIVILS, PLANT, HAULAGE, SECTOR_LIBRARY, DIV_COLORS, SITE_INFO } from "./sectorSetup";
+import { INTERCO, KAROO_DIVS } from "./karoo";
 import { AccessPage } from "./accessPages";
 
 
@@ -33,15 +33,15 @@ const STEP_STATUS = {
 const SetupContext = createContext(null);
 // Which functions a group runs once for everyone, and which each division runs itself.
 const FN_DEFAULT = { finance: "shared", people: "shared", it: "shared", legal: "shared", esg: "shared", supply: "shared", commercial: "division", production: "division", engineering: "division", safety: "division" };
-// KELE: E&C and Logistics have no production team of their own in the mining sense; Logistics has no engineering workshop (maintenance is outsourced).
-const KELE_APPLIES = { production: { k3: false }, engineering: { k4: false } };
+// Karoo Ridge: E&C and Logistics have no production team of their own in the mining sense; Logistics has no engineering workshop (maintenance is outsourced).
+const KAROO_APPLIES = { production: { k3: false }, engineering: { k4: false } };
 
 function IntercoCard() {
   const { divisions } = useSetup();
   const [rows, setRows] = useSession("setup:interco", INTERCO);
   const [d, setD] = useState({ from: "", to: "", what: "", v: "" });
   if (divisions.length < 2) return null;
-  const name = (id) => (KELE_DIVS[id] ? KELE_DIVS[id].name : divisions.find((x) => x.id === id)?.name || id);
+  const name = (id) => (KAROO_DIVS[id] ? KAROO_DIVS[id].name : divisions.find((x) => x.id === id)?.name || id);
   const fld = { border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", background: "#fff", color: T.ink };
   return (
     <Card title="Work between divisions" aside="Left out of group totals so nothing is counted twice">
@@ -72,7 +72,7 @@ function FunctionsGrid() {
       {single ? <div style={{ fontSize: 13, color: T.body }}>With one division, each function is run once for the company. Add divisions in the sector pack step to share some functions across a group.</div> : (
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 720 }}>
-            <thead><tr><th style={th}>Function</th><th style={th}>How it is run</th>{divisions.map((d, i) => <th key={d.id} style={{ ...th, textAlign: "center", background: DIV_COLORS[i % DIV_COLORS.length], color: "#fff" }}>{d.name.replace(/^KELE /, "")}</th>)}</tr></thead>
+            <thead><tr><th style={th}>Function</th><th style={th}>How it is run</th>{divisions.map((d, i) => <th key={d.id} style={{ ...th, textAlign: "center", background: DIV_COLORS[i % DIV_COLORS.length], color: "#fff" }}>{d.name.replace(/^Karoo Ridge /, "")}</th>)}</tr></thead>
             <tbody>{MODULES.map((m) => {
               const shared = fnModes[m.id] === "shared";
               return (
@@ -113,7 +113,7 @@ export function useCompany() {
   const d0 = divisions[0] || {};
   const key = d0.id === "d1" ? "ob" : divisions.length > 1 ? "group" : d0.id || "none";
   const sample = SAMPLE_REGISTERS[key] ? key : null;
-  const name = key === "ob" ? COMPANY.name : divisions.length > 1 ? (d0.name.startsWith("KELE") ? "KELE Group" : `${d0.name} group`) : d0.name || "This company";
+  const name = key === "ob" ? COMPANY.name : divisions.length > 1 ? (d0.name.startsWith("Karoo Ridge") ? "Karoo Ridge Group" : `${d0.name} group`) : d0.name || "This company";
   const sites = divisions.flatMap((d) => d.sites || []);
   return { key, sample, name, sites, divisions };
 }
@@ -196,7 +196,7 @@ function CompanyPage({ go }) {
   const pack = SECTOR_PACKS[sector] || SECTOR_PACKS.mining;
   const base = STRUCTURES.find((x) => x.id === structure);
   // A group's tree is built from the divisions chosen in the sector pack step.
-  const groupName = divisions[0]?.name.startsWith("KELE") ? "KELE Group" : COMPANY.name;
+  const groupName = divisions[0]?.name.startsWith("Karoo Ridge") ? "Karoo Ridge Group" : COMPANY.name;
   const t = structure === "group" && divisions.length ? { ...base, tree: [{ name: groupName, type: "Group", children: divisions.map((d) => ({ name: d.name, type: `Division: ${SECTOR_LIBRARY[d.sector].name}`, children: d.sites.map((st) => ({ name: st, type: "Site", children: (d.contracts || []).filter((c) => c.site === st).map((c) => ({ name: c.name, type: "Contract", children: c.services.map((sv) => ({ name: sv, type: "Service" })) })) })) })) }] } : base;
   const options = [...new Set(["Group", "Division", "Region", "Company", "Site", "Head office", ...pack.levels, "Contract", "Equipment group", "Asset"])];
   const setLevel = (i) => (e) => setLevels({ ...levels, [structure]: levels[structure].map((l, n) => (n === i ? e.target.value : l)) });
@@ -436,7 +436,7 @@ function SectorPackPage({ go }) {
   const sector = divisions[0]?.sector || "mining";
   const pack = SECTOR_PACKS[sector] || SECTOR_PACKS.mining;
   const example = (k) => {
-    const presets = { kele: [KELE, "group", KELE_APPLIES], ob: [OCEAN_BLUE, "multi", {}], wash: [WASHBAY, "single", {}], shut: [SHUTDOWNS, "multi", {}], fuel: [FUELSERV, "multi", {}], site: [SITESERV, "multi", {}], civils: [CIVILS, "multi", {}], plant: [PLANT, "multi", {}], haul: [HAULAGE, "single", {}] };
+    const presets = { karoo: [KAROO, "group", KAROO_APPLIES], ob: [OCEAN_BLUE, "multi", {}], wash: [WASHBAY, "single", {}], shut: [SHUTDOWNS, "multi", {}], fuel: [FUELSERV, "multi", {}], site: [SITESERV, "multi", {}], civils: [CIVILS, "multi", {}], plant: [PLANT, "multi", {}], haul: [HAULAGE, "single", {}] };
     const [d, st, ap] = presets[k] || presets.ob;
     setDivisions(d); setStructure(st); setFnApplies(ap); setFnModes(FN_DEFAULT);
   };

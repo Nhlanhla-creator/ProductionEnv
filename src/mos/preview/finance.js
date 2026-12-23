@@ -9,7 +9,7 @@ import { Wallet, Banknote, TrendingUp, Landmark } from "lucide-react";
 import { T, Card, Pill, StatCard, ViewSwitch, Banner, PALETTE as P } from "./ui";
 import { legend } from "./period";
 import { PIPELINE } from "./pipeline";
-import { KELE_DIVS, INTERCO, intercoTotal } from "./kele";
+import { KAROO_DIVS, INTERCO, intercoTotal } from "./karoo";
 import { EditableCard, useSession } from "./setupEdit";
 
 const C = [P.wine, P.copper, P.teal, P.violet, P.sage, P.petrol, P.plum, P.sienna, "#9E9E9E"];
@@ -327,7 +327,7 @@ export function FinancePosition() {
 
 /** A group's revenue by division, less work one division does for another. */
 export function GroupConsolidation() {
-  const divs = Object.entries(KELE_DIVS);
+  const divs = Object.entries(KAROO_DIVS);
   const gross = divs.reduce((n, [, d]) => n + d.revenue, 0);
   const max = Math.max(...divs.map(([, d]) => d.revenue));
   const C2 = [P.sienna, P.petrol, P.olive, P.violet];
@@ -352,7 +352,7 @@ export function GroupConsolidation() {
         <Card title="Work between divisions" aside="Left out of group totals, kept in each division's own figures">
           {INTERCO.map(([from, to, what, v]) => (
             <div key={what} style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8, padding: "7px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}>
-              <span><strong style={{ color: T.ink }}>{KELE_DIVS[from].short} → {KELE_DIVS[to].short}</strong><span style={{ display: "block", fontSize: 12, color: T.muted }}>{what}</span></span>
+              <span><strong style={{ color: T.ink }}>{KAROO_DIVS[from].short} → {KAROO_DIVS[to].short}</strong><span style={{ display: "block", fontSize: 12, color: T.muted }}>{what}</span></span>
               <strong>R{v}m</strong>
             </div>
           ))}
