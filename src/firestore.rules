@@ -2179,6 +2179,34 @@ match /bigEvaluations/{uid} {
      && request.resource.data.token is string && request.resource.data.token.matches('^[a-f0-9]{32,64}$');
   }
 
+  // Interviews and placement meetings a host proposes to an intern (23 Dec 2026). Additive.
+  // Only the host's team and that intern see one. It must belong to a real application between the two.
+  // The host proposes or re-proposes times; the intern can only accept one or decline.
+  match /internCalendarEvents/{id} {
+   function internMeetingOk(d) {
+    let app = get(/databases/$(database)/documents/internshipApplications/$(d.applicationId)).data;
+    return id == 'sponsor_' + d.applicationId
+     && app.get('sponsorId', '') == d.sponsorId && app.get('applicantId', '') == d.internId
+     && d.createdBy == request.auth.uid && d.requesterId == request.auth.uid
+     && d.status == 'pending' && d.meetingStatus == 'pending'
+     && d.title is string && d.title.size() > 0 && d.title.size() <= 300
+     && d.availableDates is list && d.availableDates.size() <= 50
+     && d.keys().hasOnly(['internId', 'internName', 'sponsorId', 'requesterId', 'requesterName', 'requesterType',
+        'createdBy', 'createdByName', 'internshipApplicationId', 'applicationId', 'title', 'purpose', 'description',
+        'location', 'availableDates', 'timeZone', 'status', 'meetingStatus', 'requestType', 'source', 'isInvitation',
+        'createdAt', 'updatedAt', 'scheduledDate', 'scheduledTimeSlot', 'declineReason', 'respondedAt']);
+   }
+   allow read: if signedIn() && (self(resource.data.get('internId', '')) || ownerRead(resource.data.get('sponsorId', '')));
+   allow create: if signedIn() && ownerWrite(request.resource.data.sponsorId) && internMeetingOk(request.resource.data);
+   allow update: if signedIn() && unchanged(['internId', 'sponsorId', 'applicationId']) && (
+     (self(resource.data.internId) && resource.data.status == 'pending'
+      && request.resource.data.status in ['scheduled', 'cancelled']
+      && request.resource.data.meetingStatus == request.resource.data.status
+      && changesOnly(['status', 'meetingStatus', 'scheduledDate', 'scheduledTimeSlot', 'availableDates',
+         'declineReason', 'respondedAt', 'updatedAt']))
+     || (ownerWrite(resource.data.sponsorId) && internMeetingOk(request.resource.data)));
+   allow delete: if signedIn() && ownerWrite(resource.data.sponsorId);
+  }
   // A person's own settings: table views, cards or table, saved tenders and events.
   match /users/{uid}/appState/{id} {
    allow read: if self(uid);
