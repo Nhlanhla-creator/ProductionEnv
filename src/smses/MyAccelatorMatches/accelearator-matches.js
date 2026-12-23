@@ -13,23 +13,23 @@ import { resolveMatchUserId } from "../../utils/application-scope"
 
 const onboardingSteps = [
   {
-    title: "Welcome to Catalyst Programs",
-    content: "This page helps you discover and track catalyst programs that can boost your startup's growth and development.",
+    title: "Welcome to Support Programmes",
+    content: "Find and track the support programmes that match your organisation: accelerators, incubators and capacity-building.",
     icon: "🚀",
   },
   {
     title: "Catalyst Pipeline",
-    content: "Track your accelerator applications from initial submission through to program completion and graduation.",
+    content: "Track your accelerator applications from initial submission through to programme completion.",
     icon: "📊",
   },
   {
-    title: "Program Insights",
-    content: "Get valuable analytics about accelerator trends, success rates, and programs that align with your industry.",
+    title: "Programme insights",
+    content: "See trends and success rates for programmes that fit your sector.",
     icon: "📈",
   },
   {
     title: "Find Your Match",
-    content: "Use filters to discover accelerator programs based on stage, industry focus, location, and equity requirements.",
+    content: "Filter programmes by stage, sector focus, location and what they ask in return.",
     icon: "🎯",
   },
 ]

@@ -25,6 +25,8 @@ import emailjs from "@emailjs/browser"
 import { API_KEYS } from "../../API"
 import CatalystDetailsModal from "./accelatorDetailsModal"
 import SmartTable from "../../components/smartTable/SmartTable"
+import { listSupportRows, MIN_SUPPORT_MATCH } from "./supportVisibility"
+import { ACCELERATOR_ROWS_EVENT, ACCELERATOR_ROWS_REQUEST_EVENT } from "./accelerator-flow-pipeline"
 import {
   DEFAULT_STAGES,
   mapStatusToStageId,
@@ -376,6 +378,8 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
   const [savedMatches, setSavedMatches] = useState({})
   const [hiddenMatches, setHiddenMatches] = useState({})
   const [showSavedOnly, setShowSavedOnly] = useState(false)
+  // QA SME-07, NGO-05 (23 Dec 2026): weak and closed programmes are hidden until asked for.
+  const [showAllProgrammes, setShowAllProgrammes] = useState(false)
 
   /* Popups — anchored popovers portaled to <body>, same pattern as the other
      match tables. { type, row, position:{x,y}, rect } */
@@ -1117,11 +1121,23 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
   }
 
   /* ─── Filtering + sorting ─────────────────────────────────────────────── */
+  // The programmes this SME/NGO can see. The pipeline counts exactly these rows (below).
+  const listing = useMemo(
+    () => listSupportRows(accelerators.filter((a) => !hiddenMatches[a.id] && !hasTooManyMissingFields(a)), { showAll: showAllProgrammes }),
+    [accelerators, hiddenMatches, showAllProgrammes],
+  )
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined
+    const send = () => window.dispatchEvent(new CustomEvent(ACCELERATOR_ROWS_EVENT, { detail: listing.listed.map((a) => ({ id: a.id, status: a.applied ? a.status : "Matched" })) }))
+    send()
+    window.addEventListener(ACCELERATOR_ROWS_REQUEST_EVENT, send)
+    return () => window.removeEventListener(ACCELERATOR_ROWS_REQUEST_EVENT, send)
+  }, [listing])
+  const hiddenCount = listing.hiddenWeak + listing.hiddenClosed
+
   const filteredAccelerators = useMemo(
     () =>
-      accelerators.filter((a) => {
-        if (hiddenMatches[a.id]) return false
-        if (hasTooManyMissingFields(a)) return false
+      listing.listed.filter((a) => {
         if (showSavedOnly && !savedMatches[a.id]) return false
         if (stageFilter) {
           if (stageFilter === "matched") {
@@ -1135,7 +1151,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
         if (filters?.search && !a.displayName.toLowerCase().includes(filters.search.toLowerCase())) return false
         return true
       }),
-    [accelerators, stageFilter, filters, hiddenMatches, showSavedOnly, savedMatches],
+    [listing, stageFilter, filters, showSavedOnly, savedMatches],
   )
   const savedCount = Object.values(savedMatches).filter(Boolean).length
 
@@ -1454,19 +1470,26 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
               </div>
             )
           }}
-          toolbarExtra={
-            (showSavedOnly || savedCount > 0) && (
+          toolbarExtra={<>
+            {(hiddenCount > 0 || showAllProgrammes) && (
+              <button type="button" onClick={() => setShowAllProgrammes((v) => !v)} aria-pressed={showAllProgrammes}
+                title={`Hidden: matches under ${MIN_SUPPORT_MATCH}% and programmes whose closing date has passed`}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", border: "1px solid #E4E4E4", background: "#FFFFFF", color: "#1C1C1C" }}>
+                {showAllProgrammes ? "Hide weak and closed" : `Show ${hiddenCount} weak or closed`}
+              </button>
+            )}
+            {(showSavedOnly || savedCount > 0) && (
               <button type="button" onClick={() => setShowSavedOnly((v) => !v)} aria-pressed={showSavedOnly}
                 style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
                   border: `1px solid ${showSavedOnly ? "#9E6E3C" : "#E4E4E4"}`, background: showSavedOnly ? "#9E6E3C" : "#FFFFFF", color: showSavedOnly ? "#FFFFFF" : "#1C1C1C" }}>
                 <Bookmark size={13} fill={showSavedOnly ? "#FFFFFF" : "none"} /> Saved ({savedCount})
               </button>
-            )
-          }
+            )}
+          </>}
           empty={
             <div style={{ display: "grid", gap: 6, justifyItems: "center" }}>
-              <strong style={{ color: "#1C1C1C" }}>{accelerators.length === 0 ? "No programme matches yet" : showSavedOnly ? "Nothing saved yet" : "No programmes in this view"}</strong>
-              <span style={{ color: "#6B6B6B" }}>{accelerators.length === 0 ? "Complete your profile and we'll match you to support programmes." : "Clear the stage filter to see more."}</span>
+              <strong style={{ color: "#1C1C1C" }}>{accelerators.length === 0 || (listing.listed.length === 0 && !stageFilter) ? "No programme matches yet" : showSavedOnly ? "Nothing saved yet" : "No programmes in this view"}</strong>
+              <span style={{ color: "#6B6B6B" }}>{accelerators.length === 0 ? "Complete your profile and we'll match you to support programmes." : listing.listed.length === 0 && !stageFilter ? `None is a ${MIN_SUPPORT_MATCH}% match and open right now. Completing your profile improves your matches.` : "Clear the stage filter to see more."}</span>
             </div>
           }
         />
