@@ -49,6 +49,9 @@ function Header({
   settingsRoute = "/settings",
   messageSenderCollection = "MyuniversalProfiles",
   customDocId = null,
+  // Pages with their own greeting (advisors, 23 Dec 2026): show the logo only, without "Welcome back", the date,
+  // Feedback and Book Session. Every other role leaves this off.
+  plain = false,
 }) {
   const navigate = useNavigate()
   const [date, setDate] = useState(new Date())
@@ -422,14 +425,14 @@ const getAvailableRoleOptions = () =>
       data-sidebar-collapsed={isSidebarCollapsed}
     >
       <div className={styles.headerLeft}>
-        <div className={styles.headerLogo}>
+        <div className={`${styles.headerLogo} ${plain ? styles.headerLogoAlways : ""}`}>
           {/* The BIG logo goes to the BIG Marketplace website (the SME menu's Home is now My Website). */}
           <a href="/" aria-label="BIG Marketplace website" style={{ display: "inline-flex" }}>
             <img src="/MainLogo.png" alt="BIG Marketplace" className={styles.logoImage} />
           </a>
         </div>
 
-        <div className={styles.welcomeContainer}>
+        {!plain && <div className={styles.welcomeContainer}>
           <h1 className={styles.welcomeMessage}>
             {/* The name shows once the profile has loaded, never a stand-in such as "Company" (22 Dec 2026). */}
             Welcome back{nameReady ? <>, <span className={styles.userName}>{effectiveUserName}</span></> : null}
@@ -438,12 +441,12 @@ const getAvailableRoleOptions = () =>
             <Calendar size={14} className={styles.calendarIcon} />
             {formattedDate}
           </div>
-        </div>
+        </div>}
 
-        <div className={styles.headerButtons}>
+        {!plain && <div className={styles.headerButtons}>
           <Feedback />
           <BookSession />
-        </div>
+        </div>}
       </div>
 
       <div className={styles.headerRight}>

@@ -606,3 +606,96 @@ export function engagementFees(clients = [], { paymentsLive = false, launch = LA
     return { id: c.id, name: c.name, since: when, status, amount: free ? 0 : MATCH_FEE.amount }
   })
 }
+
+/* ------------------------------------------------------------------------------------------------
+ * Home, round 2 (prototype approved by the product owner, 23 Dec 2026).
+ * ---------------------------------------------------------------------------------------------- */
+/** One request as My Requests and Home show it. */
+export function requestRow(id, x) {
+  return {
+    id,
+    smeId: x.smeId,
+    smeUserId: x.smeUserId || x.smeId,
+    name: x.smeName || "An SME/NGO",
+    sector: x.smeSector || "",
+    location: x.smeLocation || "",
+    stage: x.smeStage || "",
+    support: x.smeSupport || "",
+    revenue: x.revenue || "",
+    compensation: x.advisorCompensationModel || "",
+    bigScore: typeof x.bigScore === "number" && x.bigScore > 0 ? Math.round(x.bigScore) : null,
+    status: x.status || "Contacted",
+    createdAt: x.createdAt || null,
+    firstRespondedAt: x.firstRespondedAt || null,
+    updatedAt: x.updatedAt || null,
+    meetingStatus: x.meetingStatus || "",
+    startWhen: x.smeStartWhen || "",
+    advisorConfirmedAt: x.advisorConfirmedAt || null,
+    smeConfirmedAt: x.smeConfirmedAt || null,
+  }
+}
+
+/** The advisor's average time to a first reply, from real requests only. Null until there is one to measure. */
+export function replyTime(rows = []) {
+  const days = rows.map((r) => {
+    const asked = toTime(r.createdAt)
+    const replied = toTime(r.firstRespondedAt)
+    return asked && replied && replied >= asked ? (replied - asked) / 86400000 : null
+  }).filter((d) => d !== null)
+  return days.length ? { days: days.reduce((a, b) => a + b, 0) / days.length, count: days.length } : null
+}
+export function replyTimeText(days) {
+  if (days < 1 / 24) return { value: "Under 1", unit: "hour" }
+  if (days < 1) { const h = Math.round(days * 24); return h === 24 ? { value: "1", unit: "day" } : { value: String(h), unit: h === 1 ? "hour" : "hours" } }
+  const d = days < 10 ? Math.round(days * 10) / 10 : Math.round(days)
+  return { value: String(d), unit: d === 1 ? "day" : "days" }
+}
+
+/**
+ * Whether the advisor is taking new clients, and how many at once. Set on Home, kept on the profile
+ * (advisorProfiles/{uid}.availability) because SMEs/NGOs need to see "Fully booked". On unless switched off.
+ */
+export function availabilityOf(profile = {}) {
+  const a = (profile && profile.availability) || {}
+  const places = Number(a.places)
+  return { taking: a.taking !== false, places: Number.isInteger(places) && places > 0 ? places : null }
+}
+
+/** What would still raise the score, biggest first. `waiting` steps are BIG's to do, not the advisor's. */
+export function scoreSteps(v) {
+  const part = (id) => v.parts.find((p) => p.id === id)
+  const refs = part("references")
+  const sections = part("questionnaire").items.filter((s) => !s.done).length
+  const unconfirmed = Math.min(2, refs.refs) - Math.min(2, refs.refsConfirmed)
+  const work = 2 - Math.min(2, refs.engagements)
+  return [
+    ...part("profile").items.filter((i) => !i.ok).map((i) => ({ pts: 5, text: `complete ${i.label.toLowerCase()}` })),
+    ...part("documents").items.filter((d) => !d.checked).map((d) => ({ pts: d.points, text: d.id === "cvResume" ? "add a checked CV" : d.id === "idPassport" ? "add a checked ID or passport" : "add a checked certificate" })),
+    ...(sections ? [{ pts: sections * 5, text: `finish the questionnaire (${sections} ${sections === 1 ? "section" : "sections"} left)` }] : []),
+    ...(refs.refs < 2 ? [{ pts: (2 - refs.refs) * 5, text: refs.refs ? "add one more reference" : "add two references" }] : []),
+    ...(unconfirmed > 0 ? [{ pts: unconfirmed * 5, waiting: true, text: `BIG confirms your ${unconfirmed === 1 ? "reference" : "references"}` }] : []),
+    ...(work > 0 ? [{ pts: work * 5, text: work === 1 ? "take on one more client" : "take on two clients" }] : []),
+  ].sort((a, b) => (a.waiting ? 1 : 0) - (b.waiting ? 1 : 0) || b.pts - a.pts)
+}
+
+/** Unread messages from people (not BIG's own notices), newest first, one line per sender. */
+export function unreadFromPeople(messages = [], { me = "", skip = [] } = {}) {
+  const bySender = new Map()
+  messages.filter((m) => m && m.from && m.from !== me && !m.deleted && m.read !== true && m.type === "inbox"
+    && m.from !== "system" && !/^big ?marketplace\b/i.test(m.from) && !skip.includes(m.from))
+    .sort((a, b) => toTime(b.date) - toTime(a.date))
+    .forEach((m) => {
+      const had = bySender.get(m.from)
+      if (had) had.count += 1
+      else bySender.set(m.from, { from: m.from, name: m.fromName || m.sender || "Someone", text: m.subject || m.content || "", at: m.date, count: 1 })
+    })
+  return [...bySender.values()]
+}
+
+/** The advisor's agreed meetings from today on, soonest first. Times only proposed don't count yet. */
+export function upcomingSessions(meetings = [], now = Date.now()) {
+  const start = new Date(now); start.setHours(0, 0, 0, 0)
+  return meetings.map((m) => ({ id: m.id, title: m.title || m.purpose || "Session", who: m.smeName || "", when: meetingDate(m), time: (((m.availableDates || [])[0] || {}).timeSlots || [{}])[0].start || "", state: String(m.meetingStatus || m.status || "") }))
+    .filter((m) => m.when && m.when >= start && HELD.test(m.state) && !CANCELLED.test(m.state))
+    .sort((a, b) => a.when - b.when)
+}

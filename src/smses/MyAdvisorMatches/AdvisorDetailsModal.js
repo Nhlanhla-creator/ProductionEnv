@@ -11,7 +11,7 @@ import { doc, getDoc } from "firebase/firestore"
 import { Linkedin, Lock, Mail, MapPin, Phone, ShieldCheck } from "lucide-react"
 import { db } from "../../firebaseConfig"
 import { BRAND, INK, RADIUS, ROLE, STATUS, TYPE } from "../../design/kit"
-import { readable, verifiedByBig } from "../../advisors/advisorModel"
+import { availabilityOf, readable, verifiedByBig } from "../../advisors/advisorModel"
 import { sharedContact } from "../../advisors/confirmWork"
 import { Dialog } from "../../advisors/AdvisorRequests/dialogs"
 
@@ -75,6 +75,7 @@ export default function AdvisorDetailsModal({ advisor, isOpen, onClose }) {
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {verifiedByBig(profile) && <span style={chip(STATUS.goodSoft, STATUS.good)}><ShieldCheck size={14} aria-hidden="true" />Verified by BIG</span>}
+            {!availabilityOf(profile).taking && <span style={chip(STATUS.warnSoft, STATUS.warn)}>Fully booked</span>}
             {advisor.finalScore !== undefined && <span style={chip()}>{Math.round(advisor.finalScore)}% match</span>}
             {p.yearsOfExperience && <span style={chip()}>{readable(p.yearsOfExperience)} years' experience</span>}
             {place && <span style={chip()}><MapPin size={14} aria-hidden="true" />{place}</span>}

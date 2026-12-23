@@ -979,3 +979,10 @@
     display: none;
   }
 }
+
+/* A header without a greeting has room for the logo on every screen (advisors, 23 Dec 2026). */
+@media (max-width: 600px) {
+  .headerLogo.headerLogoAlways {
+    display: flex;
+  }
+}

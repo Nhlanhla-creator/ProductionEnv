@@ -93,8 +93,8 @@ export function StepDialog({ row, step, onClose, onDone }) {
   )
 }
 
-export function MessageDialog({ row, onClose, onSent, subject = "Message about your request" }) {
-  const [text, setText] = useState("")
+export function MessageDialog({ row, onClose, onSent, subject = "Message about your request", initial = "", linkTo }) {
+  const [text, setText] = useState(initial)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const submit = async (e) => {
@@ -104,7 +104,7 @@ export function MessageDialog({ row, onClose, onSent, subject = "Message about y
     if (!user) { setError("You've been signed out. Please sign in again."); return }
     setBusy(true); setError("")
     try {
-      await sendMessage({ user, row, subject, content: text })
+      await sendMessage({ user, row, subject, content: text, linkTo })
       onSent()
     } catch (err) {
       console.error("Message failed:", err)
