@@ -1,17 +1,16 @@
 /**
  * Advisor documents on My Profile (advisor round, PR 3, 22 Dec 2026).
- * Upload goes to the same Storage path and profile field as the profile form
- * (`advisorProfile/{uid}/requiredDocuments/{docId}/{n}`, `formData.requiredDocuments.{docId}`).
+ * Files go to the private Storage folder (`privateDocuments/{uid}/advisorDocs/`) and their links to the private
+ * record (`documents.{docId}`), so only the advisor and BIG admins can open them (23 Dec 2026).
  * Each ID, CV and certificate is then read by the server AI check (`validateMyDocument`, the same
  * Cloud Function the investor and SME sides use; keys stay on the server). The answer is kept in
  * the private record (`advisorProfiles/{uid}/private/verification`, `aiChecks.{docId}`) against the file it read. A BIG person still approves the Verified badge.
  */
 import { httpsCallable } from "firebase/functions"
 import { doc, serverTimestamp, setDoc } from "firebase/firestore"
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage"
-import { db, functions, storage } from "../../firebaseConfig"
+import { db, functions } from "../../firebaseConfig"
 import { aiCheckRecord } from "../advisorModel"
-import { savePrivate } from "../advisorPrivate"
+import { savePrivate, uploadPrivateFile } from "../advisorPrivate"
 
 export const MAX_BYTES = 10 * 1024 * 1024
 const AI_LABELS = { idPassport: "ID Document", cvResume: "CV", certifications: "Certification" }
@@ -53,14 +52,12 @@ export async function uploadDocument({ uid, docDef, file, current, advisorName }
   if (!allowed.includes(ext)) throw new Error(`Please upload ${docDef.accept.replace(/\./g, "").replace(/,/g, ", ").toUpperCase()}.`)
 
   const existing = Array.isArray(current) ? current : current ? [current] : []
-  const index = docDef.multiple ? existing.length : 0
-  const fileRef = ref(storage, `advisorProfile/${uid}/requiredDocuments/${docDef.id}/${index}`)
-  await uploadBytes(fileRef, file, { contentType: file.type || undefined })
-  const url = await getDownloadURL(fileRef)
+  const url = await uploadPrivateFile(uid, docDef.id, file)
   // The newest file goes first: that's the one the AI check and the score read.
   const next = docDef.multiple ? [url, ...existing] : [url]
 
-  const update = { formData: { requiredDocuments: { [docDef.id]: next } }, updatedAt: serverTimestamp() }
+  await savePrivate(uid, { documents: { [docDef.id]: next } })
+  const update = { updatedAt: serverTimestamp() }
   if (docDef.id === "idPassport") update.completedSections = { requiredDocuments: true }
   await setDoc(doc(db, "advisorProfiles", uid), update, { merge: true })
 

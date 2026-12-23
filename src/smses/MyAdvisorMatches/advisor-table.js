@@ -491,7 +491,6 @@ const mapAdvisor = (data, id) => {
     applicationFullId: null,
     requestedService: "-",
 
-    email: contact.email || data.userEmail || null,
     matchPercentage: 0,
     matchBreakdown: null,
   }

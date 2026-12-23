@@ -115,8 +115,8 @@ export const deriveAdvisorVerification = (advisorProfile) => {
     declarations: { score: 0, max: 5, weight: 0.15 },
   }
 
-  // 1. Identity & Contact (20%)
-  const identityFields = [contact.name, contact.surname, contact.email, contact.mobile, contact.country]
+  // 1. Identity & Contact (20%). Phone and email are private to the advisor and BIG, so they can't count here.
+  const identityFields = [contact.name, contact.surname, contact.position, contact.country]
   breakdown.identityContact.score = scaleTo5(countFilled(identityFields), identityFields.length)
 
   // 2. Profile Completeness (25%)

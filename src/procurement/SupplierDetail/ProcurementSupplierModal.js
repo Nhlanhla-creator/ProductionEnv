@@ -160,47 +160,51 @@ export default function ProcurementSupplierModal({
 
           {/* Header Quick Actions */}
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <button
-              onClick={() => onToggleShortlist && onToggleShortlist(supplier)}
-              style={{
-                padding: "7px 14px",
-                background: isShortlisted ? "#D4AF37" : "rgba(255,255,255,0.14)",
-                color: isShortlisted ? "var(--wl-primary, #4A352F)" : "var(--wl-bg, #FAF7F2)",
-                border: "none",
-                borderRadius: "6px",
-                fontSize: "0.8rem",
-                fontWeight: 600,
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-              }}
-            >
-              <Bookmark size={14} fill={isShortlisted ? "var(--wl-primary, #4A352F)" : "none"} />
-              {isShortlisted ? "Shortlisted" : "Shortlist"}
-            </button>
+            {onToggleShortlist && (
+              <button
+                onClick={() => onToggleShortlist(supplier)}
+                style={{
+                  padding: "7px 14px",
+                  background: isShortlisted ? "#D4AF37" : "rgba(255,255,255,0.14)",
+                  color: isShortlisted ? "var(--wl-primary, #4A352F)" : "var(--wl-bg, #FAF7F2)",
+                  border: "none",
+                  borderRadius: "6px",
+                  fontSize: "0.8rem",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                }}
+              >
+                <Bookmark size={14} fill={isShortlisted ? "var(--wl-primary, #4A352F)" : "none"} />
+                {isShortlisted ? "Shortlisted" : "Shortlist"}
+              </button>
+            )}
 
-            <button
-              onClick={() => {
-                onClose()
-                if (onOpenRFI) onOpenRFI(supplier)
-              }}
-              style={{
-                padding: "7px 14px",
-                background: "var(--wl-bg, #FAF7F2)",
-                color: "var(--wl-primary, #4A352F)",
-                border: "none",
-                borderRadius: "6px",
-                fontSize: "0.8rem",
-                fontWeight: 600,
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-              }}
-            >
-              <Send size={14} /> Request Info (RFI)
-            </button>
+            {onOpenRFI && (
+              <button
+                onClick={() => {
+                  onClose()
+                  onOpenRFI(supplier)
+                }}
+                style={{
+                  padding: "7px 14px",
+                  background: "var(--wl-bg, #FAF7F2)",
+                  color: "var(--wl-primary, #4A352F)",
+                  border: "none",
+                  borderRadius: "6px",
+                  fontSize: "0.8rem",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                }}
+              >
+                <Send size={14} /> Request Info (RFI)
+              </button>
+            )}
 
             {onOpenPortalHandoff && (
               <button
@@ -578,27 +582,29 @@ export default function ProcurementSupplierModal({
                   </p>
                 </div>
 
-                <button
-                  onClick={() => {
-                    onClose()
-                    if (onOpenRFI) onOpenRFI(supplier)
-                  }}
-                  style={{
-                    padding: "6px 12px",
-                    background: "var(--wl-primary, #4A352F)",
-                    border: "none",
-                    borderRadius: "6px",
-                    color: "var(--wl-bg, #FAF7F2)",
-                    fontSize: "0.775rem",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "4px",
-                  }}
-                >
-                  <Send size={13} /> New RFI
-                </button>
+                {onOpenRFI && (
+                  <button
+                    onClick={() => {
+                      onClose()
+                      onOpenRFI(supplier)
+                    }}
+                    style={{
+                      padding: "6px 12px",
+                      background: "var(--wl-primary, #4A352F)",
+                      border: "none",
+                      borderRadius: "6px",
+                      color: "var(--wl-bg, #FAF7F2)",
+                      fontSize: "0.775rem",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "4px",
+                    }}
+                  >
+                    <Send size={13} /> New RFI
+                  </button>
+                )}
               </div>
 
               {supplierInteractions.length === 0 ? (

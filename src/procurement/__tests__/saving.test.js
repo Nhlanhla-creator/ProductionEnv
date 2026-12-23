@@ -1,4 +1,4 @@
-import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import fs from "fs";
 import path from "path";
 import { auth } from "../../firebaseConfig";
@@ -10,6 +10,8 @@ import { useProcurementInteractions } from "../hooks/useProcurementInteractions"
 import { useProcurementTenders } from "../hooks/useProcurementTenders";
 import PrismAccess, { canOpenPrism } from "../Layout/PrismAccess";
 import StageDecisionModal from "../StageGate/StageDecisionModal";
+import ProcurementSupplierModal from "../SupplierDetail/ProcurementSupplierModal";
+import ProcurementProfileSummary from "../UniversalProfile/ProcurementProfileSummary";
 
 // A small stand-in for the database: path -> record
 const mockStore = {};
@@ -123,7 +125,6 @@ test("a buyer profile draft stays with its own account", async () => {
 test("a pop-up stays open when the save fails", async () => {
   const onClose = jest.fn();
   const { container } = render(<StageDecisionModal isOpen supplier={{ id: "s1", name: "One" }} onClose={onClose} onSaveDecision={async () => false} />);
-  const { fireEvent } = require("@testing-library/react");
   const box = container.querySelector("textarea");
   fireEvent.change(box, { target: { value: "Good" } });
   await act(async () => { fireEvent.submit(container.querySelector("form")); });
@@ -151,5 +152,33 @@ test("every pop-up is given the names it expects", () => {
   const esd = read("ESDCohorts/ESDCohortWorkspace.js");
   ["cohort={activeCohort}", "onEnrollSupplier=", "onSaveIntervention=", "matchedSuppliers="].forEach((p) => expect(esd).toContain(p));
   const matched = read("MatchedSuppliers/MatchedSuppliersPage.js");
-  ["onSubmitRFI=", "onSaveDecision=", "onSaveHandoff="].forEach((p) => expect(matched).toContain(p));
+  ["onSubmitRFI=", "onSaveDecision=", "onSaveHandoff=", "onOpenStageDecision=", "onOpenPortalHandoff=", "onToggleShortlist="].forEach((p) => expect(matched).toContain(p));
+});
+
+test("the supplier window opens each next step, and hides a button with nothing behind it", () => {
+  const supplier = { id: "s1", name: "One" };
+  const calls = { onOpenRFI: jest.fn(), onOpenStageDecision: jest.fn(), onOpenPortalHandoff: jest.fn(), onToggleShortlist: jest.fn() };
+  const names = { onOpenRFI: "Request Info (RFI)", onOpenStageDecision: "Stage Decision", onOpenPortalHandoff: "Portal Handoff", onToggleShortlist: "Shortlist" };
+  const full = render(<ProcurementSupplierModal isOpen supplier={supplier} onClose={jest.fn()} {...calls} />);
+  Object.keys(calls).forEach((k) => {
+    fireEvent.click(screen.getByRole("button", { name: names[k] }));
+    expect(calls[k]).toHaveBeenCalledWith(supplier);
+  });
+  full.unmount();
+  render(<ProcurementSupplierModal isOpen supplier={supplier} onClose={jest.fn()} initialTab="interactions" />);
+  Object.values(names).forEach((n) => expect(screen.queryByRole("button", { name: n })).toBeNull());
+  expect(screen.queryByRole("button", { name: "New RFI" })).toBeNull();
+});
+
+test("the example company asks first, and is not offered on the live site", async () => {
+  const onSeed = jest.fn();
+  const page = render(<ProcurementProfileSummary onSeed={onSeed} />);
+  fireEvent.click(screen.getByText("Use example company"));
+  expect(onSeed).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Replace"));
+  expect(onSeed).toHaveBeenCalledTimes(1);
+  page.unmount();
+  const { result } = renderHook(() => useBuyerProfile());
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  expect(result.current.seedCompleteProfile).toBeNull();
 });

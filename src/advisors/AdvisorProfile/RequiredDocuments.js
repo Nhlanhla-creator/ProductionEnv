@@ -4,8 +4,6 @@ import { CheckCircle, XCircle, Upload, FileText, Loader2 } from "lucide-react"
 
 import { Info } from "lucide-react"
 import styles from "./AdvisorProfile.module.css"
-import { db, auth } from "../../firebaseConfig"
-import { doc, getDoc, updateDoc } from "firebase/firestore"
 import { documentsList } from "./documentsconfig" // Import from config file
 
 export default function RequiredDocuments({ data = {}, updateData }) {
@@ -14,73 +12,8 @@ export default function RequiredDocuments({ data = {}, updateData }) {
   const [uploadStatus, setUploadStatus] = useState({})
   const [uploadingFiles, setUploadingFiles] = useState({})
 
-  // Load data from Firebase when component mounts
-  useEffect(() => {
-    const loadDocuments = async () => {
-      try {
-        setIsLoading(true)
-        const userId = auth.currentUser?.uid
-
-        if (!userId) {
-          setIsLoading(false)
-          return
-        }
-
-        // Load from the advisorProfiles collection
-        const docRef = doc(db, "advisorProfiles", userId)
-        const docSnap = await getDoc(docRef)
-
-        if (docSnap.exists()) {
-          const profileData = docSnap.data()
-
-          // Collect all document fields from different sections using the correct paths
-          const documentsData = {}
-
-          // Map documents based on their actual data paths for advisor profiles
-          if (profileData.requiredDocuments?.idPassport) {
-            documentsData.idPassport = profileData.requiredDocuments.idPassport
-          }
-          if (profileData.requiredDocuments?.cvResume) {
-            documentsData.cvResume = profileData.requiredDocuments.cvResume
-          }
-          if (profileData.requiredDocuments?.certifications) {
-            documentsData.certifications = profileData.requiredDocuments.certifications
-          }
-          if (profileData.requiredDocuments?.referenceLetters) {
-            documentsData.referenceLetters = profileData.requiredDocuments.referenceLetters
-          }
-
-          setFormData(documentsData)
-          updateData(documentsData)
-
-          // Update upload status
-          const status = {}
-          documentsList.forEach(doc => {
-            const files = documentsData[doc.id] || []
-            status[doc.id] = files.length > 0 ? 'success' : 'pending'
-          })
-          setUploadStatus(status)
-
-        } else {
-          // Initialize with passed data
-          setFormData(data)
-          const status = {}
-          documentsList.forEach(doc => {
-            const files = data[doc.id] || []
-            status[doc.id] = files.length > 0 ? 'success' : 'pending'
-          })
-          setUploadStatus(status)
-        }
-      } catch (error) {
-        console.error("Error loading documents:", error)
-        setFormData(data)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    loadDocuments()
-  }, [])
+  // The profile form loads the documents (from the advisor's private record) and passes them in as `data`.
+  useEffect(() => { setIsLoading(false) }, [])
 
   // Sync formData with external data prop
   useEffect(() => {

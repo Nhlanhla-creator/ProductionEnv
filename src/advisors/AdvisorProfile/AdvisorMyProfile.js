@@ -14,7 +14,7 @@ import { AlertTriangle, BadgeCheck, CheckCircle2, Circle, Clock, ExternalLink, F
 import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
 import { QUESTIONNAIRE, VERIFIED_AT, WARN_DAYS, advisorName, documentAlerts, documentState, expiryOf, expiryText, mergePrivate, questionnaireStatus, toDay, verificationScore } from "../advisorModel"
-import { movePrivateOff, privateRef, savePrivate } from "../advisorPrivate"
+import { makePrivate, privateRef, savePrivate } from "../advisorPrivate"
 import { aiCheckable, checkExisting, uploadDocument } from "./documentActions"
 import { documentsList } from "./documentsconfig"
 
@@ -334,7 +334,7 @@ function Preview({ profile, name, v }) {
             ))}
           </dl>
         )}
-        <p style={{ ...TYPE.meta, color: INK.muted, fontWeight: 400, margin: 0 }}>Your contact details, documents, questionnaire and references stay private. SMEs and NGOs see them only through BIG's check.</p>
+        <p style={{ ...TYPE.meta, color: INK.muted, fontWeight: 400, margin: 0 }}>Your phone, email and LinkedIn are shared only once you and the SME/NGO both confirm the work. Your documents, questionnaire and references stay between you and BIG.</p>
       </div>
     </section>
   )
@@ -362,7 +362,7 @@ export default function AdvisorMyProfile({ onEdit }) {
 
   // Anything private an earlier version saved on the profile moves to the private record once.
   useEffect(() => {
-    if (uid && profile) movePrivateOff(uid, profile).catch(() => {})
+    if (uid && profile) makePrivate(uid, profile).catch(() => {})
   }, [uid, profile])
   const full = useMemo(() => mergePrivate(profile || {}, priv), [profile, priv])
   const v = useMemo(() => verificationScore(full, requests), [full, requests])
@@ -372,7 +372,7 @@ export default function AdvisorMyProfile({ onEdit }) {
   const name = advisorName(profile, userDoc, "Your name")
   const part = (id) => v.parts.find((p) => p.id === id)
   const prof = part("profile"), docs = part("documents"), q = part("questionnaire"), refs = part("references")
-  const storedDocs = (profile.formData && profile.formData.requiredDocuments) || {}
+  const storedDocs = (full.formData && full.formData.requiredDocuments) || {}
   const checks = profile.bigChecks || {}
 
   // The next three things that raise the score most, in the order an advisor can do them.

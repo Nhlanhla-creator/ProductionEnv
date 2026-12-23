@@ -117,10 +117,13 @@ const [advisorData, setAdvisorData] = useState([]);
       const querySnapshot = await getDocs(advisorsRef);
       
       // Map Firestore data to your expected format
+      // Phone, email and LinkedIn sit in the advisor's private record, which BIG admins can read.
+      const contacts = await Promise.all(querySnapshot.docs.map((d) =>
+        getDoc(doc(db, 'advisorProfiles', d.id, 'private', 'contact')).then((s) => (s.exists() ? s.data() : {})).catch(() => ({}))));
       const fetchedAdvisors = querySnapshot.docs.map((doc, index) => {
         const data = doc.data();
         const formData = data.formData || {};
-        const contactDetails = formData.contactDetails || {};
+        const contactDetails = { ...(formData.contactDetails || {}), ...contacts[index] };
         
         // Format the date from Firestore
         const formatFirestoreDate = (timestamp) => {
@@ -155,7 +158,7 @@ const [advisorData, setAdvisorData] = useState([]);
             experienceLevel: personalProfessionalOverview?.mentorshipExperience || "Not Provided",
             advisoryServices: formData?.selectionCriteria?.advisorySupportType|| "Not Provided",
             location: (formData?.contactDetails?.country || "") + ", " + (formData?.contactDetails?.city || "") || "South Africa",
-            phone: contactDetails.mobile || "+27 XXX XXX XXX",
+            phone: contactDetails.mobile || "Not Provided",
             linkedIn: contactDetails.linkedinProfile || "Not Provided",
           },
           documents: {
