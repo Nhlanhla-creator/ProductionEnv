@@ -267,8 +267,8 @@ export default function RequiredDocuments({ data = {}, updateData }) {
 
       {/* Updated Guidelines Section */}
       <div style={{
-        backgroundColor: "#f5f2f0",
-        border: "2px solid #d7ccc8",
+        backgroundColor: "#F6F5F2",
+        border: "2px solid #E4E4E4",
         borderRadius: "12px",
         padding: "24px",
         marginBottom: "30px"
@@ -298,7 +298,7 @@ export default function RequiredDocuments({ data = {}, updateData }) {
           gap: "20px"
         }}>
           <div style={{
-            backgroundColor: "#efebe9",
+            backgroundColor: "#F2F0E6",
             padding: "16px",
             borderRadius: "8px",
             borderLeft: "4px solid #4caf50"
@@ -323,7 +323,7 @@ export default function RequiredDocuments({ data = {}, updateData }) {
           </div>
           
           <div style={{
-            backgroundColor: "#efebe9",
+            backgroundColor: "#F2F0E6",
             padding: "16px",
             borderRadius: "8px",
             borderLeft: "4px solid #ff9800"
@@ -346,7 +346,7 @@ export default function RequiredDocuments({ data = {}, updateData }) {
           </div>
           
           <div style={{
-            backgroundColor: "#efebe9",
+            backgroundColor: "#F2F0E6",
             padding: "16px",
             borderRadius: "8px",
             borderLeft: "4px solid #f44336"
@@ -425,13 +425,13 @@ export default function RequiredDocuments({ data = {}, updateData }) {
           <tbody>
             {documentsList.map((document, index) => (
               <tr key={document.id} style={{
-                backgroundColor: index % 2 === 0 ? "#faf8f6" : "#f5f2f0",
+                backgroundColor: index % 2 === 0 ? "#faf8f6" : "#F6F5F2",
                 borderBottom: "1px solid #e8d8cf",
                 transition: "background-color 0.2s",
                 height: "50px"
               }}
-              onMouseEnter={(e) => e.target.closest('tr').style.backgroundColor = "#efebe9"}
-              onMouseLeave={(e) => e.target.closest('tr').style.backgroundColor = index % 2 === 0 ? "#faf8f6" : "#f5f2f0"}
+              onMouseEnter={(e) => e.target.closest('tr').style.backgroundColor = "#F2F0E6"}
+              onMouseLeave={(e) => e.target.closest('tr').style.backgroundColor = index % 2 === 0 ? "#faf8f6" : "#F6F5F2"}
               >
                 <td style={{
                   padding: "6px 8px",
@@ -518,7 +518,7 @@ export default function RequiredDocuments({ data = {}, updateData }) {
                             alignItems: "center",
                             gap: "4px",
                             padding: "2px 4px",
-                            backgroundColor: "#efebe9",
+                            backgroundColor: "#F2F0E6",
                             borderRadius: "4px",
                             fontSize: "9px",
                             color: "#5d4037"
@@ -563,7 +563,7 @@ export default function RequiredDocuments({ data = {}, updateData }) {
       <div style={{
         marginTop: "30px",
         padding: "20px",
-        backgroundColor: "#efebe9",
+        backgroundColor: "#F2F0E6",
         borderRadius: "8px",
         borderLeft: "4px solid #8d6e63"
       }}>

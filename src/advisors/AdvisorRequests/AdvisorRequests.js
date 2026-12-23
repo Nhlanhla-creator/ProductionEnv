@@ -142,7 +142,7 @@ export default function AdvisorRequests() {
     <main className="big-kit" style={{ background: INK.canvas, minHeight: "100%", padding: "24px clamp(12px, 3vw, 32px)", fontFamily: "Inter, sans-serif", boxSizing: "border-box" }}>
       <style>{KIT_CSS}{`
         .ar-stages{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr))}
-        .ar-row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1.1fr) auto;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid ${INK.line}}
+        .ar-row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1.1fr) 230px;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid ${INK.line}}
         .ar-head{font-size:12px;font-weight:600;color:${INK.muted};text-transform:uppercase;letter-spacing:.03em;border-top:0;background:${INK.warm}}
         .ar-k{display:none}
         @media(max-width:900px){.ar-stages{grid-template-columns:repeat(3,minmax(0,1fr))}.ar-head{display:none}
@@ -210,7 +210,7 @@ export default function AdvisorRequests() {
                 <button type="button" onClick={() => setDialog({ kind: "details", row: r, reasons })} style={{ ...ui.quiet, color: INK.ink, fontSize: 15, textAlign: "left", overflowWrap: "anywhere", minHeight: 32 }}>{r.name}</button>
                 <div style={{ fontSize: 12, color: INK.muted }}>{[r.sector, r.location].filter(Boolean).join(" · ")}</div>
               </div>
-              <div style={{ fontSize: 14, color: INK.body, minWidth: 0 }}><span className="ar-k">Needs</span>{r.support || [r.stage && `${r.stage} stage`].filter(Boolean)[0] || "Open to see"}</div>
+              <div style={{ fontSize: 14, color: INK.body, minWidth: 0 }}><span className="ar-k">Needs</span>{r.support || <span style={{ color: INK.muted }}>Not given yet</span>}</div>
               <div><span className="ar-k">Why you</span><FitBars n={reasons.length} /><div style={{ fontSize: 12, color: INK.muted, marginTop: 4 }}>{reasons[0] || "No overlap on file"}</div></div>
               <div style={{ fontSize: 14 }}><span className="ar-k">BIG Score</span>{r.bigScore ? <b style={{ color: INK.ink }}>{r.bigScore}<span style={{ fontWeight: 400, color: INK.muted, fontSize: 12 }}>/100</span></b> : <span style={{ color: INK.muted, fontSize: 13 }}>Not shared</span>}</div>
               <div>

@@ -57,6 +57,7 @@ describe("advisor message links", () => {
     expect(advisorPath("/calendar")).toBe("/advisor-calendar")
     expect(advisorPath("https://bigmarketplace.biz/requests/advisors")).toBe("/advisor-dashboard")
     expect(advisorPath("/unknown")).toBeNull()
+    expect(advisorPath("/advisor/connections/abc_def")).toBe("/advisor-dashboard")
     expect(BUTTONS["See who matches you"]).toBe("/advisor-dashboard")
   })
 })
