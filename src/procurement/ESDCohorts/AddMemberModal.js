@@ -30,17 +30,17 @@ export default function AddMemberModal({
 
   const selectedSupplier = availableSuppliers.find((s) => s.id === selectedSupplierId) || availableSuppliers[0]
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!selectedSupplier) return
 
-    onEnrollSupplier(cohort.id, selectedSupplier, {
+    const saved = await onEnrollSupplier(cohort.id, selectedSupplier, {
       baselineScore: selectedSupplier.bigScore || 50,
       baselineCoverage: selectedSupplier.verifiedCoverage || 60,
       primaryConstraint,
       activeIntervention: initialIntervention,
     })
-    onClose()
+    if (saved !== false) onClose()
   }
 
   const inputStyle = {

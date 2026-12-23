@@ -55,11 +55,11 @@ export default function StageDecisionModal({
 
   if (!isOpen || !supplier) return null
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!justification.trim()) return
 
-    onSaveDecision({
+    const saved = await onSaveDecision({
       id: `decision_${Date.now()}`,
       supplierId: supplier.id,
       supplierName: supplier.name,
@@ -74,7 +74,7 @@ export default function StageDecisionModal({
       timestamp: new Date().toISOString(),
     })
 
-    onClose()
+    if (saved !== false) onClose()
   }
 
   const inputStyle = {

@@ -183,7 +183,7 @@ export default function ProcurementRequestsPage() {
     setSelectedTenderId(null)
   }
 
-  const handleSaveForm = (e) => {
+  const handleSaveForm = async (e) => {
     e.preventDefault()
     if (!formData.tenderName.trim()) return
 
@@ -199,11 +199,9 @@ export default function ProcurementRequestsPage() {
     }
 
     if (modalMode === "create") {
-      addTender(payload)
-      closeTenderModal()
+      if (await addTender(payload)) closeTenderModal()
     } else if (modalMode === "edit" && selectedTenderId) {
-      updateTender(selectedTenderId, payload)
-      setModalMode("overview")
+      if (await updateTender(selectedTenderId, payload)) setModalMode("overview")
     }
   }
 

@@ -975,18 +975,17 @@ export default function ESDCohortWorkspace() {
       <AddMemberModal
         isOpen={isAddMemberOpen}
         onClose={() => setIsAddMemberOpen(false)}
-        cohortId={activeCohort?.id}
-        cohortName={activeCohort?.name}
-        suppliers={suppliers}
-        onAddMember={addMemberToCohort}
+        cohort={activeCohort}
+        matchedSuppliers={suppliers}
+        onEnrollSupplier={addMemberToCohort}
       />
 
       <NewInterventionModal
         isOpen={interventionModalState.isOpen}
         onClose={() => setInterventionModalState({ isOpen: false, supplier: null })}
         supplier={interventionModalState.supplier}
-        cohortId={activeCohort?.id}
-        onAddIntervention={addInterventionToMember}
+        cohort={activeCohort}
+        onSaveIntervention={addInterventionToMember}
       />
 
       {selectedSupplierFor360 && (

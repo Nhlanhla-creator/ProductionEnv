@@ -90,6 +90,7 @@ const ROLE_CARDS = [
   {
     id: "Procurement",
     title: "Procurement & Buyer",
+    hidden: true, // One way in: corporates register as Corporate and get BIG Prism (product owner, 23 Dec 2026)
     group: "support",
     icon: <Building2 size={20} />,
     hoverInfo: "Find verified suppliers and manage ESD cohorts.",

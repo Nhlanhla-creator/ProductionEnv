@@ -11,7 +11,7 @@ import ProcurementProfileSummary from "../UniversalProfile/ProcurementProfileSum
 
 jest.mock("../../firebaseConfig", () => ({ auth: { currentUser: null }, db: {} }));
 jest.mock("firebase/firestore", () => ({
-  collection: jest.fn(), doc: jest.fn(), query: jest.fn(), where: jest.fn(), orderBy: jest.fn(), addDoc: jest.fn(),
+  collection: jest.fn(), doc: jest.fn(), query: jest.fn(), where: jest.fn(), orderBy: jest.fn(), addDoc: jest.fn(), deleteDoc: jest.fn(), onSnapshot: jest.fn(() => () => {}),
   setDoc: jest.fn(), updateDoc: jest.fn(), serverTimestamp: jest.fn(),
   getDoc: () => Promise.resolve({ exists: () => false }),
   getDocs: () => Promise.resolve(Object.assign([], { docs: [], empty: true })),

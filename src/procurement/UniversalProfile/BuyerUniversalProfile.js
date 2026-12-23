@@ -79,7 +79,7 @@ export default function BuyerUniversalProfile({ onNextStep = null }) {
   }
 
   const handleCompleteAndSummary = async () => {
-    await saveProfile()
+    if ((await saveProfile()) === false) return
     setShowSummary(true)
     window.scrollTo({ top: 0, behavior: "smooth" })
   }

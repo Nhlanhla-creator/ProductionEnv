@@ -17,8 +17,9 @@ import {
   Sparkles,
 } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
-import { doc, getDoc, updateDoc } from "firebase/firestore"
+import { doc, getDoc, setDoc } from "firebase/firestore"
 import { COMPLETE_BUYER_PROFILE } from "../hooks/useBuyerProfile"
+import { NOT_SAVED, notify } from "../hooks/prismRecords"
 
 export default function ProcurementSettingsPage() {
   const navigate = useNavigate()
@@ -106,14 +107,20 @@ export default function ProcurementSettingsPage() {
     try {
       const uid = auth.currentUser?.uid
       if (uid) {
-        await updateDoc(doc(db, "universalProfiles", uid), {
-          "erpCoexistence.portalName": settings.portalName,
-          "erpCoexistence.portalUrl": settings.portalUrl,
-          "erpCoexistence.registrationInstructions": settings.portalInstructions,
-          "erpCoexistence.erpSystem": settings.erpType,
-          procurementSettings: settings,
-          updatedAt: new Date(),
-        })
+        await setDoc(
+          doc(db, "universalProfiles", uid),
+          {
+            erpCoexistence: {
+              portalName: settings.portalName,
+              portalUrl: settings.portalUrl,
+              registrationInstructions: settings.portalInstructions,
+              erpSystem: settings.erpType,
+            },
+            procurementSettings: settings,
+            updatedAt: new Date(),
+          },
+          { merge: true }
+        )
       } else {
         // Save locally for preview
         localStorage.setItem("procurement_settings_preview_v1", JSON.stringify(settings))
@@ -122,10 +129,7 @@ export default function ProcurementSettingsPage() {
       setTimeout(() => setSavedSuccess(false), 4000)
     } catch (err) {
       console.error("Failed to save procurement settings:", err)
-      // Save locally if Firestore update fails
-      localStorage.setItem("procurement_settings_preview_v1", JSON.stringify(settings))
-      setSavedSuccess(true)
-      setTimeout(() => setSavedSuccess(false), 4000)
+      notify(NOT_SAVED)
     } finally {
       setSaving(false)
     }
