@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import { blankProgramme } from "./legacyProgramme"
 import {
   Plus,
   Copy,
@@ -34,6 +35,7 @@ export default function CatalystProgrammeSetup({
   data = {},
   updateData,
   isLocked = false,
+  notSavedYet = false,
 }) {
   const [selectedProgrammeId, setSelectedProgrammeId] = useState(null)
   const [activeInnerTab, setActiveInnerTab] = useState("programmeBrief")
@@ -44,58 +46,7 @@ export default function CatalystProgrammeSetup({
   const rawProgrammes = Array.isArray(data.programmes) ? data.programmes : []
 
   // Ensure at least one initial programme exists if none provided
-  const programmes =
-    rawProgrammes.length > 0
-      ? rawProgrammes
-      : [
-          {
-            id: "prog_default_1",
-            programmeName: "Primary Enterprise Support Programme",
-            programmeType: "accelerator",
-            status: "draft",
-            intakeStatus: "open",
-            programmeBrief: {
-              programmeLead: "",
-              aboutProgramme: "",
-              primaryMandate: "commercial_growth",
-              fundingSources: ["corporate"],
-              durationModel: "fixed",
-              durationNumber: "6",
-              durationUnit: "Months",
-              programmeFormat: "fixed_cohort",
-              deliveryMode: "hybrid",
-              intakeMethod: "open_applications",
-              cohortStartTiming: "Upcoming Cohort",
-              participantCapacity: "20",
-              participationCost: "free_sponsored",
-              diagnosticApproach: "combined",
-              reviewFrequency: "monthly",
-              intendedOutcomes: ["revenue_growth", "repeat_customers"],
-              nextDestinations: ["sd_procurement"],
-            },
-            matchingPreferences: {
-              acceptedLifecycleStages: ["early_trading", "established"],
-              lifecycleStageRule: "must_meet",
-              geographicScope: "national",
-              sectorFocus: ["enterprise_support", "information_tech", "manufacturing"],
-              supportOfferings: [],
-            },
-            scoringConfiguration: {
-              mode: "default",
-              stageWeights: { ...DEFAULT_STAGE_WEIGHTS_CATALYST },
-              configurationNote: "",
-            },
-            applicationBrief: {
-              applicationChannel: "big_application",
-              applicationWindow: "rolling",
-              selectionStages: ["screening", "profile_review", "diagnostic", "interview", "panel"],
-              requiredDocuments: [
-                { docId: "profile_summary", label: "Verified Universal Profile Snapshot", timing: "application", rule: "required" },
-                { docId: "registration_cipc", label: "CIPC Company Registration", timing: "shortlisting", rule: "required" },
-              ],
-            },
-          },
-        ]
+  const programmes = rawProgrammes.length > 0 ? rawProgrammes : [blankProgramme({ id: "prog_default_1" })]
 
   const updateProgrammesList = (updatedList) => {
     updateData({ programmes: updatedList })
@@ -411,6 +362,11 @@ export default function CatalystProgrammeSetup({
   // Default: Programme List / Management Grid
   return (
     <div className={styles.productApplicationContainer}>
+      {notSavedYet && (
+        <div role="status" style={{ background: "#F6F5F2", border: "1px solid #E4E4E4", borderLeft: "4px solid #9E6E3C", borderRadius: 10, padding: "12px 16px", marginBottom: "1rem", color: "#372C27", fontSize: 14 }}>
+          <strong>Not saved yet.</strong> Save to make this programme visible to SMEs/NGOs. We've carried over what you entered before; add who the programme is for so we can match the right organisations.
+        </div>
+      )}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
         <div>
           <h2 className={styles.productApplicationHeading} style={{ margin: 0, border: "none" }}>
