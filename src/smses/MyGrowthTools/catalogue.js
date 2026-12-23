@@ -22,6 +22,7 @@ const SARS_FEE = "SARS penalties or interest, if any, are your cost."
 const BEE_FEE = "Accredited-agency QSE verification (R5,000 to R20,000) is a separate third-party cost."
 const LABOUR_FEE = "UIF and COIDA assessments are paid by you."
 const PRINT = "Printing not included."
+const NGO_FEE = "Government fees: none. DSD and SARS charge nothing for this."
 
 // unit: once | year | userYear | from. "from" prices are confirmed after scoping.
 const t = (tier, price, includes, extra = {}) => ({ tier, price, includes, ...extra })
@@ -105,6 +106,21 @@ export const ITEMS = [
     tiers: [t("Pack", 1950, "Audit, risk and remuneration committee terms of reference, plus a basic governance policy")] },
   { sku: "GOV-GUIDE", toolkit: "governance", sub: "board", name: "Governance guide (PDF)", turnaround: "Sent by email", free: true,
     tiers: [t("Free", 0, "How to build your board and strengthen oversight")] },
+
+  // ── NGO only (agreed 23 Dec 2026). Shown on the NGO Improve page only; ngoOnly keeps them off SME pages and
+  //    out of SME bundle suggestions. DSD and SARS charge nothing for registration, PBO, 18A or the annual report.
+  { sku: "NGO-NPO", toolkit: "ngo", sub: "ngo-registration", ngoOnly: true, group: "NGO registration", name: "NPO registration with DSD", turnaround: "5 business days to submit; DSD takes about 2 months", fee: NGO_FEE, gaps: ["npoRegistration", "constitution"],
+    tiers: [t("Basic", 950, "Application on the DSD NPO portal, using your existing constitution"), t("Standard", 1450, "Plus a constitution drafted to the NPO Act and SARS PBO rules")] },
+  { sku: "NGO-PBO", toolkit: "ngo", sub: "ngo-registration", ngoOnly: true, group: "NGO registration", name: "PBO and Section 18A application", turnaround: "5 business days to submit; SARS decides", fee: NGO_FEE, gaps: ["pboApproval", "section18A"],
+    tiers: [t("Standard", 2950, "One SARS application for both, a check of your founding document, and follow-up until SARS decides")] },
+  { sku: "NGO-DSD", toolkit: "ngo", sub: "ngo-registration", ngoOnly: true, group: "NGO registration", name: "DSD annual report", turnaround: "5 business days", fee: `${NGO_FEE} Preparing your financial statements is not part of this service.`, gaps: ["dsdAnnualReport"],
+    tiers: [t("Basic", 950, "Narrative report prepared and filed, with your financial statements attached"), t("Standard", 1750, "Up to two overdue years")] },
+  { sku: "NGO-POL-FIN", toolkit: "ngo", sub: "ngo-policy", ngoOnly: true, group: "Policies", name: "Financial management policy", turnaround: "24 to 48 hours", template: true, gaps: ["financialManagementPolicy"],
+    tiers: [t("Standard", 450, "Editable Word policy: approvals, spending and record-keeping")] },
+  { sku: "NGO-POL-SAFE", toolkit: "ngo", sub: "ngo-policy", ngoOnly: true, group: "Policies", name: "Safeguarding policy", turnaround: "24 to 48 hours", template: true, gaps: ["safeguardingPolicy"],
+    tiers: [t("Standard", 600, "Editable Word policy for work with children and vulnerable people")] },
+  { sku: "NGO-ME", toolkit: "ngo", sub: "ngo-impact", ngoOnly: true, group: "Measuring results", name: "Measuring results (M&E) framework", turnaround: "5 business days", gaps: ["meFramework"],
+    tiers: [t("Template", 650, "Template and guide for your theory of change and indicators"), t("Facilitated", 3500, "One facilitated workshop, scoped with you", { from: true })] },
 ]
 
 export const itemBySku = Object.fromEntries(ITEMS.map((i) => [i.sku, i]))
@@ -160,6 +176,11 @@ export const BUNDLES = [
     parts: parts("LEG-DOM", "LEG-HOST", "LEG-MAIL") },
   { id: "BND-GOV-LEGAL", toolkit: "governance", sub: "legal", name: "Legal bundle", price: 690, turnaround: "24 to 48 hours", what: "Employment contract (Basic), NDA and MOU.",
     parts: parts(["GOV-EMP", "Basic"], "GOV-NDA", "GOV-MOU") },
+  // NGO only (agreed 23 Dec 2026).
+  { id: "BND-NGO-POL", toolkit: "ngo", ngoOnly: true, name: "Donor-ready policies", price: 1650, turnaround: "24 to 48 hours", what: "Conflict of interest, financial management, safeguarding, and privacy and data protection.",
+    parts: parts("GOV-POL-COI", "NGO-POL-FIN", "NGO-POL-SAFE", "GOV-POL-PRIV") },
+  { id: "BND-NGO-REG", toolkit: "ngo", ngoOnly: true, name: "Registration starter", price: 3950, turnaround: "5 business days to submit", what: "NPO registration with a new constitution, plus the PBO and Section 18A application.",
+    parts: parts(["NGO-NPO", "Standard"], "NGO-PBO") },
 ]
 
 export const tierOf = (item, tierName) => item.tiers.find((x) => x.tier === tierName) || item.tiers[0]
@@ -210,9 +231,9 @@ export function priceCart(picks = {}, cards = null) {
 }
 
 /* What gets the bundle price: hints like "Add the letterhead to get the Brand starter price". */
-export function nearBundles(picks = {}) {
+export function nearBundles(picks = {}, { ngo = false } = {}) {
   const chosen = new Map(Object.entries(picks))
-  return BUNDLES.map((b) => {
+  return BUNDLES.filter((b) => ngo || !b.ngoOnly).map((b) => {
     const have = b.parts.filter((p) => chosen.has(p.sku) && (!p.tier || chosen.get(p.sku) === p.tier)).length
     const missing = b.parts.filter((p) => !(chosen.has(p.sku) && (!p.tier || chosen.get(p.sku) === p.tier)))
     return { b, have, missing }

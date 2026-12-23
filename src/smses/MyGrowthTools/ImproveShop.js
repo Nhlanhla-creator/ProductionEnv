@@ -206,8 +206,8 @@ function CapitalAppeal() {
   )
 }
 
-export function Summary({ cart, picks, cards, clear, onRequest, removePick, setCards }) {
-  const near = nearBundles(picks)
+export function Summary({ cart, picks, cards, clear, onRequest, removePick, setCards, ngo = false }) {
+  const near = nearBundles(picks, { ngo })
   const empty = cart.lines.length === 0
   return (
     <aside aria-label="Your selection" style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: 18, display: "grid", gap: 12, position: "sticky", top: 16 }}>
