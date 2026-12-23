@@ -1,8 +1,8 @@
 /* ════════════════════════════════════════════════════════════════════════════
    Which support programmes are listed (QA SME-07, NGO-05, 23 Dec 2026).
 
-   - A match below MIN_SUPPORT_MATCH is hidden: 0% and 12% "matches" were listed. 40 is the same
-     cut-off as supplier matching (supplierMatching.js MATCH_THRESHOLD).
+   - A match below MIN_SUPPORT_MATCH is hidden: 0% and 12% "matches" were listed. 50% agreed by the
+     product owner, 23 Dec 2026.
    - A programme whose closing date has passed is hidden: one that closed on 28 Oct 2025 still
      offered Apply. "Rolling", "unspecified" and dates that can't be read stay listed.
    - Anything the SME/NGO has already applied to stays listed, whatever its score or date, so
@@ -10,7 +10,7 @@
    The table shows `listed`, and the pipeline counts the same rows, so the two always agree.
    ════════════════════════════════════════════════════════════════════════ */
 
-export const MIN_SUPPORT_MATCH = 40
+export const MIN_SUPPORT_MATCH = 50
 
 /** True when `deadline` is a readable date before today (local, whole days). */
 export function isClosed(deadline, today = new Date()) {
