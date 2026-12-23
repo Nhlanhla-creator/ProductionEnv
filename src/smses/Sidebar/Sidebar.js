@@ -170,7 +170,7 @@ function SMESidebar() {
     } else {
       setIsInvestorView(false)
       const ownItems = ngoView
-        ? ngoMenu(smeMenuItems, ngo.goals, { showEverything })
+        ? ngoMenu(smeMenuItems, ngo.goals, { showEverything, growthSuite: ngo.growthSuite })
         : objectiveViewActive
         ? filterMenuForObjective(smeMenuItems, primaryObjective)
         : smeMenuItems
