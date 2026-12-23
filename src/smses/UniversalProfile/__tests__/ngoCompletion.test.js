@@ -49,3 +49,18 @@ test("NGO with no governing body yet is not marked down for it", () => {
   expect(labels(sectionCompletion("ownershipManagement", trust, true))).toContain("Governing body members (trustees, board or committee)")
   expect(labels(sectionCompletion("ownershipManagement", trust, true))).not.toContain("Shareholders")
 })
+
+describe("UIF only with paid staff (QA NGO-08)", () => {
+  const legal = { taxNumber: "9000000000", uifStatus: "Registered", uifNumber: "" }
+  const missing = (all, ngo) => sectionCompletion("legalCompliance", { legalCompliance: legal, ...all }, ngo).missing
+  test("an NGO with 0 paid staff isn't asked for a UIF number", () => {
+    expect(missing({ entityOverview: { paidStaffCount: "0" } }, true)).not.toContain("UIF number")
+  })
+  test("an NGO with paid staff, or that hasn't said, still is", () => {
+    expect(missing({ entityOverview: { paidStaffCount: "4" } }, true)).toContain("UIF number")
+    expect(missing({ entityOverview: { paidStaffCount: "" } }, true)).toContain("UIF number")
+  })
+  test("SMEs unchanged", () => {
+    expect(missing({ entityOverview: { paidStaffCount: "0" } }, false)).toContain("UIF number")
+  })
+})

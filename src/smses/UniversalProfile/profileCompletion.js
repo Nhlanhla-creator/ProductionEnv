@@ -18,6 +18,12 @@ const filled = (v) => {
 }
 const named = (list) => (Array.isArray(list) ? list.filter((x) => x && typeof x.name === "string" && x.name.trim()) : [])
 
+// An NGO that recorded 0 paid staff (Entity Overview). Blank means not answered yet, so UIF is still asked.
+const noPaidStaff = (all = {}) => {
+  const v = all?.entityOverview?.paidStaffCount
+  return v !== "" && v !== null && v !== undefined && Number(v) === 0
+}
+
 /* Each check: [label shown in the checklist, test(sectionData, allData, isNGO) → true when done]. A check
    returns null when it does not apply, so it is left out of the count. */
 const CHECKS = {
@@ -60,7 +66,8 @@ const CHECKS = {
     ["Tax number", (d) => filled(d.taxNumber)],
     ["Tax clearance PIN", (d, a, ngo) => (ngo ? null : filled(d.taxClearancePin))],
     ["VAT number", (d) => (/^(yes|registered|vat registered)/i.test(String(d.vatStatus || "")) ? filled(d.vatNumber) : null)],
-    ["UIF number", (d) => (/^(yes|registered)/i.test(String(d.uifStatus || "")) ? filled(d.uifNumber) : null)],
+    // NGOs with no paid staff have no UIF number (QA NGO-08, 23 Dec 2026). SMEs unchanged.
+    ["UIF number", (d, a, ngo) => (ngo && noPaidStaff(a) ? null : /^(yes|registered)/i.test(String(d.uifStatus || "")) ? filled(d.uifNumber) : null)],
     ["B-BBEE level", (d, a, ngo) => (ngo ? null : filled(d.bbbeeLevel))],
     ["Pending legal judgments", (d) => filled(d.pendingLegalJudgments)],
     ["NPO number", (d, a, ngo) => (ngo ? filled(d.npoNumber) : null)],

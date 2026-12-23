@@ -901,7 +901,8 @@ export default function UniversalProfile() {
     return (
       <div className="universal-profile-container">
         {renderCmfBanner()}
-        {objectiveViewActive && (
+        {/* NGOs use the menu's "Show everything" only (QA NGO-08). */}
+        {objectiveViewActive && !isNGO && (
           <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "12px" }}>
             <button
               type="button"
@@ -982,7 +983,7 @@ export default function UniversalProfile() {
 
       <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", marginBottom: 12 }}>
         <ProfileScopeSwitcher />
-        {objectiveViewActive && (
+        {objectiveViewActive && !isNGO && (
           <button type="button" className="btn btn-secondary" onClick={() => setShowEverything(true)}>Show everything</button>
         )}
         {isDevMode && (

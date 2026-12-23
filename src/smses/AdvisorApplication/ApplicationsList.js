@@ -38,6 +38,7 @@ import {
 // Dispatching this scopes the Advisor Matches table to a single application.
 import { ADVISOR_APPLICATION_FILTER_EVENT } from "smses/MyAdvisorMatches/advisor-table"
 import SmartTable from "../../components/smartTable/SmartTable"
+import { useNgoAccount } from "../ngo/useNgoAccount"
 
 // Where the Advisor Matches table lives. The application id rides along in the
 // query string rather than only in the event, because navigating remounts the
@@ -105,6 +106,9 @@ const ApplicationsList = ({
   onSubmitApplication,
   embedded = false,
 }) => {
+  // NGO words (QA NGO-12, 23 Dec 2026). SMEs keep "Advisors and board members".
+  const ngo = useNgoAccount()
+  const peopleWord = ngo.isNgo ? "Advisors and trustees" : "Advisors and board members"
   const [applications, setApplications] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -549,7 +553,7 @@ const ApplicationsList = ({
               My requests
             </h1>
             <p style={{ color: "#754A2D", fontSize: 13, margin: 0, fontWeight: 500 }}>
-              Advisors and board members: {applications.length} {applications.length === 1 ? "request" : "requests"}
+              {peopleWord}: {applications.length} {applications.length === 1 ? "request" : "requests"}
             </p>
           </div>
           <button
@@ -645,7 +649,7 @@ const ApplicationsList = ({
         ) : (
           <SmartTable
             id="requests.advisors"
-            caption="Your advisor and board member requests"
+            caption={ngo.isNgo ? "Your advisor and trustee requests" : "Your advisor and board member requests"}
             columns={columns}
             rows={applications}
             defaultSort={[{ key: "updated", dir: "desc" }]}
