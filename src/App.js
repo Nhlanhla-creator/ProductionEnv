@@ -290,6 +290,7 @@ import Profile from "./smses/UniversalProfile/UniversalProfile"
 import FindMatches from "./smses/MyMatches/FindMatches"
 import MyDocuments from "./smses/MyDocuments/myDocuments"
 import DonorReadiness from "./smses/ngo/DonorReadiness"
+import NgoGrowthSuiteGate from "./smses/ngo/NgoGrowthSuiteGate"
 import ObjectiveRouteGate from "./smses/ObjectiveRouteGate"
 import GrowthEnabler from "./smses/MyGrowthTools/shop"
 
@@ -920,6 +921,8 @@ function App() {
   // ─── Render helpers ───────────────────────────────────────────────────────────
   const renderAdminRoute = (Component, props = {}) => (<AdminLayout><Component {...props} /></AdminLayout>)
   const renderSMERoute = (Component, props = {}) => (<SMELayout><Component {...props} /></SMELayout>)
+  // Growth Suite pages: NGOs below Growth Suite (NGO) see what the plan includes instead (23 Dec 2026).
+  const renderGrowthSuiteRoute = (Component, props = {}) => (<SMELayout><NgoGrowthSuiteGate><Component {...props} /></NgoGrowthSuiteGate></SMELayout>)
   const renderInvestorRoute = (Component, props = {}) => (<InvestorLayout><Component {...props} /></InvestorLayout>)
   const renderSupportProgramRoute = (Component, props = {}) => (<SupportProgramLayout><Component {...props} /></SupportProgramLayout>)
   const renderAdvisorRoute = (Component, props = {}) => (<AdvisorLayout><Component {...props} /></AdvisorLayout>)
@@ -1214,7 +1217,7 @@ function App() {
         <Route path="/profile" element={withProtection(Profile, {}, renderSMERoute)} />
         <Route path="/find-matches" element={withProtection(FindMatches, {}, renderSMERoute)} />
         <Route path="/my-documents" element={withProtection(MyDocuments, {}, renderSMERoute)} />
-        <Route path="/growth" element={withProtection(GrowthSuiteLanding, {}, renderSMERoute)} />
+        <Route path="/growth" element={withProtection(GrowthSuiteLanding, {}, renderGrowthSuiteRoute)} />
         <Route path="/messages" element={withProtection(Messages, {}, renderSMERoute)} />
         <Route path="/calendar" element={withProtection(Calendar, {}, renderSMERoute)} />
         <Route path="/settings" element={withProtection(Settings, {}, renderSMERoute)} />
@@ -1233,33 +1236,33 @@ function App() {
         <Route path="/growth/market-pulse" element={withProtection(MarketPulse, {}, renderSMERoute)} />
 
         {/* Growth Suite Routes */}
-        <Route path="/growth-suite-landing" element={withProtection(GrowthSuiteLanding, {}, renderSMERoute)} />
-        <Route path="/overall-company-health" element={withProtection(OverallCompanyHealth, {}, renderSMERoute)} />
-        <Route path="/Strategy" element={withProtection(Strategy, {}, renderSMERoute)} />
-        <Route path="/FinancialPerformance" element={withProtection(FinancialPerformance, {}, renderSMERoute)} />
-        <Route path="/OperationalStrength" element={withProtection(OperationalStrength, {}, renderSMERoute)} />
-        <Route path="/People" element={withProtection(People, {}, renderSMERoute)} />
-        <Route path="/SocialImpact" element={withProtection(SocialImpact, {}, renderSMERoute)} />
-        <Route path="/MarketingSales" element={withProtection(MarketingSales, {}, renderSMERoute)} />
+        <Route path="/growth-suite-landing" element={withProtection(GrowthSuiteLanding, {}, renderGrowthSuiteRoute)} />
+        <Route path="/overall-company-health" element={withProtection(OverallCompanyHealth, {}, renderGrowthSuiteRoute)} />
+        <Route path="/Strategy" element={withProtection(Strategy, {}, renderGrowthSuiteRoute)} />
+        <Route path="/FinancialPerformance" element={withProtection(FinancialPerformance, {}, renderGrowthSuiteRoute)} />
+        <Route path="/OperationalStrength" element={withProtection(OperationalStrength, {}, renderGrowthSuiteRoute)} />
+        <Route path="/People" element={withProtection(People, {}, renderGrowthSuiteRoute)} />
+        <Route path="/SocialImpact" element={withProtection(SocialImpact, {}, renderGrowthSuiteRoute)} />
+        <Route path="/MarketingSales" element={withProtection(MarketingSales, {}, renderGrowthSuiteRoute)} />
         <Route path="/governance-calendar" element={<GovernanceToCalendar />} />
-        <Route path="/mos/*" element={withProtection(MosPreview, {}, renderSMERoute)} />
-        <Route path="/raps-actions" element={withProtection(RapsActions, {}, renderSMERoute)} />
-        <Route path="/raps-overview" element={withProtection(RapsOverview, {}, renderSMERoute)} />
+        <Route path="/mos/*" element={withProtection(MosPreview, {}, renderGrowthSuiteRoute)} />
+        <Route path="/raps-actions" element={withProtection(RapsActions, {}, renderGrowthSuiteRoute)} />
+        <Route path="/raps-overview" element={withProtection(RapsOverview, {}, renderGrowthSuiteRoute)} />
 
         {/* ─── Digital Twin — Heavy Industry Module (Phases 1–6 + Option 1A) ─── */}
-        <Route path="/digital-twin" element={withProtection(DigitalTwinHome, {}, renderSMERoute)} />
-        <Route path="/digital-twin/dashboard" element={withProtection(DigitalTwinDashboard, {}, renderSMERoute)} />
-        <Route path="/digital-twin/convert" element={withProtection(DigitalTwinConvertRoute, {}, renderSMERoute)} />
-        <Route path="/digital-twin/packs" element={withProtection(DigitalTwinPacksRoute, {}, renderSMERoute)} />
+        <Route path="/digital-twin" element={withProtection(DigitalTwinHome, {}, renderGrowthSuiteRoute)} />
+        <Route path="/digital-twin/dashboard" element={withProtection(DigitalTwinDashboard, {}, renderGrowthSuiteRoute)} />
+        <Route path="/digital-twin/convert" element={withProtection(DigitalTwinConvertRoute, {}, renderGrowthSuiteRoute)} />
+        <Route path="/digital-twin/packs" element={withProtection(DigitalTwinPacksRoute, {}, renderGrowthSuiteRoute)} />
 
-        <Route path="/digital-twin/setup/*" element={withProtection(DigitalTwinHome, {}, renderSMERoute)} />
-        <Route path="/digital-twin/operations/*" element={withProtection(DigitalTwinHome, {}, renderSMERoute)} />
+        <Route path="/digital-twin/setup/*" element={withProtection(DigitalTwinHome, {}, renderGrowthSuiteRoute)} />
+        <Route path="/digital-twin/operations/*" element={withProtection(DigitalTwinHome, {}, renderGrowthSuiteRoute)} />
 
         {/* Deep-linkable sub-screens — the wizard and the sidebar entries */}
-        <Route path="/digital-twin/setup"    element={withProtection(DigitalTwinSetupRoute, {}, renderSMERoute)} />
-        <Route path="/digital-twin/assets"   element={withProtection(DigitalTwinAssetsRoute, {}, renderSMERoute)} />
-        <Route path="/digital-twin/downtime" element={withProtection(DigitalTwinDowntimeRoute, {}, renderSMERoute)} />
-        <Route path="/digital-twin/imports"  element={withProtection(DigitalTwinImportsRoute, {}, renderSMERoute)} />
+        <Route path="/digital-twin/setup"    element={withProtection(DigitalTwinSetupRoute, {}, renderGrowthSuiteRoute)} />
+        <Route path="/digital-twin/assets"   element={withProtection(DigitalTwinAssetsRoute, {}, renderGrowthSuiteRoute)} />
+        <Route path="/digital-twin/downtime" element={withProtection(DigitalTwinDowntimeRoute, {}, renderGrowthSuiteRoute)} />
+        <Route path="/digital-twin/imports"  element={withProtection(DigitalTwinImportsRoute, {}, renderGrowthSuiteRoute)} />
         {/* ────────────────────────────────────────────────────────────────────── */}
 
         {/* ─── Funding Application Module (Phases 1–6) ─── */}
