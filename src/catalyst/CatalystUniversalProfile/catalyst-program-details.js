@@ -4,6 +4,8 @@ import { useEffect } from "react"
 import { Plus, Trash2 } from "lucide-react"
 import FormField from "./FormField" // Added import for FormField
 import styles from "./catalyst-universal-profile.module.css" // Kept this one, removed duplicate
+import MultiSelectDropdown from "./MultiSelectDropdown"
+import { sectorFocusOptions, geographicFocusOptions, saProvinces, africanCountries } from "./CatalystProgramBriefMatchingPreference"
 
 // Program Target Beneficiaries options
 const programTargetBeneficiariesOptions = [
@@ -85,6 +87,12 @@ const emptyProgram = {
   continuedSupport: false,
   // Business stage
   businessStage: "",
+  // Who this programme is for (23 Dec 2026). Blank means the organisation-wide matching preferences apply.
+  sectorFocus: [],
+  geographicFocus: [],
+  selectedProvinces: [],
+  selectedCountries: [],
+  closingDate: "",
 }
 
 // Renamed component from OwnershipManagement to CatalystProgramDetails
@@ -295,6 +303,42 @@ export default function CatalystProgramDetails({ data = {}, updateData }) {
                   style={{ width: "100%", maxWidth: "400px" }}
                 />
               </FormField>
+            </div>
+
+            {/* Who this programme is for: SMEs/NGOs are matched to each programme on these first */}
+            <div style={{ marginTop: "2rem", paddingTop: "1rem", borderTop: "1px solid #e5e7eb" }}>
+              <h5 style={{ fontSize: "1.1rem", fontWeight: "600", color: "#5d4037", marginBottom: "0.25rem" }}>
+                Who this programme is for (Optional)
+              </h5>
+              <p style={{ fontSize: "0.9rem", color: "#6B6B6B", margin: "0 0 1rem" }}>
+                SMEs and NGOs are matched to each programme separately. Leave these blank to use your organisation-wide matching preferences.
+              </p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "1rem", marginBottom: "1rem" }}>
+                <FormField label="Sector focus">
+                  <MultiSelectDropdown options={sectorFocusOptions} selected={program.sectorFocus || []}
+                    onChange={(v) => updateProgram(programIndex, "sectorFocus", v)} placeholder="Same as organisation" />
+                </FormField>
+                <FormField label="Where it runs">
+                  <MultiSelectDropdown options={geographicFocusOptions} selected={program.geographicFocus || []}
+                    onChange={(v) => updateProgram(programIndex, "geographicFocus", v)} placeholder="Same as organisation" />
+                </FormField>
+                {(program.geographicFocus || []).includes("province_specific") && (
+                  <FormField label="Provinces">
+                    <MultiSelectDropdown options={saProvinces} selected={program.selectedProvinces || []}
+                      onChange={(v) => updateProgram(programIndex, "selectedProvinces", v)} placeholder="Select provinces" />
+                  </FormField>
+                )}
+                {(program.geographicFocus || []).includes("country_specific") && (
+                  <FormField label="Countries">
+                    <MultiSelectDropdown options={africanCountries} selected={program.selectedCountries || []}
+                      onChange={(v) => updateProgram(programIndex, "selectedCountries", v)} placeholder="Select countries" />
+                  </FormField>
+                )}
+                <FormField label="Applications close">
+                  <input type="date" value={program.closingDate || ""} className={styles.formInput}
+                    onChange={(e) => updateProgram(programIndex, "closingDate", e.target.value)} />
+                </FormField>
+              </div>
             </div>
 
             {/* Support Details Section */}
