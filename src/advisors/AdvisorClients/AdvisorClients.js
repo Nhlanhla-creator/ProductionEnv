@@ -41,6 +41,9 @@ function rowFrom(id, x) {
     updatedAt: x.updatedAt || null,
     lastActivity: x.lastActivity || null,
     firstRespondedAt: x.firstRespondedAt || null,
+    advisorConfirmedAt: x.advisorConfirmedAt || null,
+    smeConfirmedAt: x.smeConfirmedAt || null,
+    engagedAt: x.engagedAt || null,
   }
 }
 
@@ -191,7 +194,7 @@ export default function AdvisorClients() {
         {shown.length === 0 && (
           <p style={{ margin: 0, padding: 24, fontSize: 14, color: INK.body }}>
             {tab === "active"
-              ? <>No active clients yet. When you mark a request as engaged in <Link to={REQUESTS_ROUTE} style={ui.quiet}>My Requests</Link>, it shows here.</>
+              ? <>No active clients yet. Once you and an SME/NGO both confirm the work in <Link to={REQUESTS_ROUTE} style={ui.quiet}>My Requests</Link>, they show here.</>
               : "No past clients yet. When you mark an engagement as completed, it moves here."}
           </p>
         )}

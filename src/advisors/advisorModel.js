@@ -134,7 +134,8 @@ export const STAGE_STEPS = {
     { id: "decline", label: "Decline", to: "Declined", ask: "Let them know kindly why this isn't a fit." },
   ],
   proposal: [
-    { id: "engage", label: "Mark as engaged", to: "Engaged/Placed", primary: true, ask: "Confirm the start date and first session." },
+    // Both sides confirm (agreed 23 Dec 2026): the request becomes Engaged only once the SME/NGO has confirmed too.
+    { id: "confirm", label: "Confirm the work", to: "Engaged/Placed", primary: true, ask: "Confirm the start date and first session." },
     { id: "close", label: "Close", to: "Closed", ask: "Let them know the proposal is closed." },
   ],
   engaged: [
@@ -143,7 +144,18 @@ export const STAGE_STEPS = {
   closed: [],
 }
 
-export const stepsFor = (status) => STAGE_STEPS[stageOf(status)] || []
+/** The steps open at a status. Pass the request too, so an advisor who has confirmed isn't asked again. */
+export const stepsFor = (status, row = {}) => (STAGE_STEPS[stageOf(status)] || []).filter((s) => !(s.id === "confirm" && row.advisorConfirmedAt))
+
+/**
+ * Who has confirmed the work. Each side can only write its own confirmation (Firestore rules), and the second
+ * one makes the request Engaged. Work marked Engaged before 23 Dec 2026 has neither and stays as it is.
+ */
+export function confirmState(row = {}) {
+  const advisor = !!row.advisorConfirmedAt
+  const sme = !!row.smeConfirmedAt
+  return { advisor, sme, both: advisor && sme }
+}
 
 const words = (v) => (Array.isArray(v) ? v : String(v || "").split(","))
   .map((x) => String(x || "").trim().toLowerCase()).filter(Boolean)
@@ -281,11 +293,9 @@ export function verificationScore(profile = {}, requests = []) {
   })
   const q = questionnaireStatus(profile.questionnaire || {})
   const goodRefs = refs.filter((r) => r && filled(r.name) && filled(r.relationship) && (filled(r.email) || filled(r.phone)))
-  const engagedCount = requests.filter((r) => {
-    // Work that reached Engaged, now or earlier (statusHistory keeps the steps after a request closes).
-    const hist = Array.isArray(r.statusHistory) ? r.statusHistory : []
-    return stageOf(r.status) === "engaged" || /completed/i.test(String(r.status || "")) || hist.some((h) => h && stageOf(h.status) === "engaged")
-  }).length
+  // A reference earns its points once BIG has contacted the referee and confirmed it (agreed 23 Dec 2026).
+  const confirmedRefs = goodRefs.filter((r) => referenceConfirmed(checks, r))
+  const engagedCount = requests.filter(everEngaged).length
 
   const parts = [
     { id: "profile", label: "Profile", max: 25, points: profileItems.filter((i) => i.ok).length * 5, items: profileItems },
@@ -293,8 +303,8 @@ export function verificationScore(profile = {}, requests = []) {
     { id: "questionnaire", label: "Advisor questionnaire", max: 25, points: q.points, items: q.sections },
     {
       id: "references", label: "References and track record", max: 20,
-      points: Math.min(2, goodRefs.length) * 5 + Math.min(2, engagedCount) * 5,
-      refs: goodRefs.length, engagements: engagedCount,
+      points: Math.min(2, confirmedRefs.length) * 5 + Math.min(2, engagedCount) * 5,
+      refs: goodRefs.length, refsConfirmed: confirmedRefs.length, engagements: engagedCount,
     },
   ]
   const score = parts.reduce((n, p) => n + Math.min(p.max, p.points), 0)
@@ -302,6 +312,21 @@ export function verificationScore(profile = {}, requests = []) {
   return { score, ready: score >= VERIFIED_AT, verified: approval === "approved", approval, toVerified: Math.max(0, VERIFIED_AT - score), parts }
 }
 
+
+/**
+ * A short fingerprint of a reference. BIG's confirmation is kept on the profile (bigChecks, which only BIG can
+ * write) under this key, so no referee details sit there, and a reference that is edited needs a new check.
+ */
+export function referenceKey(r = {}) {
+  const text = [r.name, r.relationship, r.email, r.phone].map((x) => String(x || "").trim().toLowerCase()).join("|")
+  let h = 5381
+  for (let i = 0; i < text.length; i += 1) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0
+  return `r${h.toString(36)}`
+}
+export const referenceConfirmed = (bigChecks = {}, r) => {
+  const c = ((bigChecks && bigChecks.references) || {})[referenceKey(r)]
+  return !!c && c.status === "checked"
+}
 
 const firstUrl = (v) => {
   const list = Array.isArray(v) ? v : v ? [v] : []
@@ -477,7 +502,8 @@ export function meetingDate(m = {}) {
 export function everEngaged(row = {}) {
   if (stageOf(row.status) === "engaged") return true
   if (/completed|deal successful/i.test(String(row.status || ""))) return true
-  return (row.statusHistory || []).some((h) => h && stageOf(h.status) === "engaged")
+  if (confirmState(row).both) return true
+  return (Array.isArray(row.statusHistory) ? row.statusHistory : []).some((h) => h && stageOf(h.status) === "engaged")
 }
 
 export function clientList(rows = [], meetings = [], notes = {}, now = Date.now(), { showArchived = false } = {}) {
@@ -498,7 +524,7 @@ export function clientList(rows = [], meetings = [], notes = {}, now = Date.now(
     const note = (notes && notes[row.smeId]) || null
     const client = {
       ...row,
-      since: history.sort((a, b) => a - b)[0] || asDate(row.engagedAt) || asDate(row.createdAt),
+      since: asDate(row.engagedAt) || history.sort((a, b) => a - b)[0] || asDate(row.createdAt),
       sessionsHeld: held.length,
       nextSession: next ? { when: next.when, title: next.title || next.purpose || "Session", where: next.location || "" } : null,
       lastContact: contacts.sort((a, b) => b - a)[0] || null,
