@@ -25,7 +25,7 @@ export const DASHBOARD_ROUTES = {
   catalyst: "/support-profile",
   programsponsor: "/program-sponsor-profile",
   advisor: "/advisor-home",
-  intern: "/intern-profile",
+  intern: "/intern-home",
   procurement: "/procurement/profile",
   sme: "/profile",
 };

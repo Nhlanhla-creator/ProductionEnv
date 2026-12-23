@@ -35,6 +35,7 @@ function InternHeader() {
       logoField={config.logoField}
       enableAdvancedMessages={true}
       messagesRoute="/intern-messages"
+      settingsRoute="/intern-settings"
       messageSenderCollection="MyuniversalProfiles"
     />
   )
