@@ -23,6 +23,8 @@ import { useBuyerProfile } from "../hooks/useBuyerProfile"
 import CompletionPlanCard from "./CompletionPlanCard"
 import ProcurementProfileSummary from "./ProcurementProfileSummary"
 
+import GoalsPanel from "./GoalsPanel"
+import { useTenantScope } from "../../context/TenantScopeContext"
 import SectionObjectives from "./sections/SectionObjectives"
 import SectionDemand from "./sections/SectionDemand"
 import SectionComplianceGates from "./sections/SectionComplianceGates"
@@ -41,6 +43,7 @@ const SECTIONS = [
 
 export default function BuyerUniversalProfile({ onNextStep = null }) {
   const navigate = useNavigate()
+  const wl = useTenantScope()
   const [activeSection, setActiveSection] = useState("objectives")
   const [showSummary, setShowSummary] = useState(false)
 
@@ -128,6 +131,8 @@ export default function BuyerUniversalProfile({ onNextStep = null }) {
           Procurement Universal Profile saved successfully!
         </div>
       )}
+
+      {!wl?.isWhiteLabel && <GoalsPanel />}
 
       {showSummary ? (
         <ProcurementProfileSummary

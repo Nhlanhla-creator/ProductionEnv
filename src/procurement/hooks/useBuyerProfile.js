@@ -384,7 +384,11 @@ export function useBuyerProfile() {
               policySignedBy: contactName,
             },
           }
-        : COMPLETE_BUYER_PROFILE
+        : {
+            ...COMPLETE_BUYER_PROFILE,
+            // The goals already chosen stay: they decide the menu
+            objectives: { ...COMPLETE_BUYER_PROFILE.objectives, ...(localDraft?.objectives?.goals ? { goals: localDraft.objectives.goals } : {}) },
+          }
 
       // Update localStorage & React state synchronously so UI immediately hits 100%
       localStorage.setItem(storageKey, JSON.stringify(seed))

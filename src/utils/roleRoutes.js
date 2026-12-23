@@ -26,7 +26,7 @@ export const DASHBOARD_ROUTES = {
   programsponsor: "/program-sponsor-profile",
   advisor: "/advisor-home",
   intern: "/intern-home",
-  procurement: "/procurement/profile",
+  procurement: "/procurement/home",
   sme: "/profile",
 };
 
