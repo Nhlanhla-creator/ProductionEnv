@@ -23,6 +23,11 @@ const BY_GOAL = {
 const HIDDEN = new Set(["venture-matches", "big-academy"])
 
 // NGO words for items whose SME label doesn't fit.
+// NGO pages that replace the SME page behind the same menu item (23 Dec 2026).
+const ROUTES = {
+  dashboard: "/donor-readiness", // My BIG Score: donor readiness
+}
+
 const LABELS = {
   "funding-requests": "Grants and donors",
   advisors: "Advisors and trustees",
@@ -68,6 +73,7 @@ export function ngoMenu(items = [], goals = new Set(), { showEverything = false 
       if (!keep(item)) return out
       const next = { ...item }
       if (LABELS[item.id]) next.label = LABELS[item.id]
+      if (ROUTES[item.id]) next.route = ROUTES[item.id]
       if (Array.isArray(item.subItems)) {
         next.subItems = walk(item.subItems)
         // A group whose items were all taken away goes too, unless it is a page itself.
