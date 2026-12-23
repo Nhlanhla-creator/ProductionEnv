@@ -271,6 +271,42 @@ export function useBuyerProfile() {
     }
   }, [profile, isWL, wl, storageKey])
 
+  // Save some sections only, database first: a refused save changes nothing here. Not for white-label sites.
+  const saveSections = useCallback(async (sections) => {
+    const merged = () => {
+      let base = EMPTY_PROFILE
+      try {
+        base = JSON.parse(localStorage.getItem(storageKey)) || base
+      } catch {}
+      const next = { ...base }
+      Object.entries(sections).forEach(([k, v]) => { next[k] = { ...(base[k] || {}), ...v } })
+      return next
+    }
+    setSaving(true)
+    try {
+      const uid = auth.currentUser?.uid
+      if (isWL || !uid || navigator.onLine === false) throw new Error("not signed in or offline")
+      await setDoc(
+        doc(db, "universalProfiles", uid),
+        { procurementProfile: sections, ...(sections.organisation ? buildRootSync(merged()) : {}), updatedAt: serverTimestamp() },
+        { merge: true }
+      )
+      const next = merged()
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(next))
+      } catch {}
+      setProfile(next)
+      window.dispatchEvent(new Event("wl-profile-updated"))
+      return true
+    } catch (err) {
+      console.error("[useBuyerProfile] Step not saved:", err)
+      notify(NOT_SAVED)
+      return false
+    } finally {
+      setSaving(false)
+    }
+  }, [isWL, storageKey])
+
   // One-click seed profile with 100% complete corporate information & passport ruleset
   const seedCompleteProfile = useCallback(async () => {
     // Outside white-label, the example profile is for the test site only
@@ -443,6 +479,7 @@ export function useBuyerProfile() {
     saveSuccess,
     updateSection,
     saveProfile,
+    saveSections,
     // The made-up example company: the test site only, never a white-label site
     seedCompleteProfile: !isWL && samplesAllowed() ? seedCompleteProfile : null,
   }

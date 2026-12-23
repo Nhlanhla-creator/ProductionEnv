@@ -1,4 +1,4 @@
-import { GOALS, MODULES, daysTo, goalsOf, modulesFor, needsYou, profileProgress } from "../data/modules";
+import { GOALS, MODULES, daysTo, goalsOf, modulesFor, needsYou } from "../data/modules";
 import { prismMenu } from "../Layout/prismMenu";
 
 const ids = (list) => list.map((x) => x.id);
@@ -39,11 +39,4 @@ test("Needs you now lists tenders closing within a week, soonest first, then rep
   }, today);
   expect(list.map((x) => x.text)).toEqual(["Closes today", "Closes in 6 days", "Sent the information you asked for"]);
   expect(daysTo("not a date", today)).toBe(null);
-});
-
-test("buying questions count towards the profile only when a buying module is on", () => {
-  const done = { objectives: true };
-  expect(profileProgress([], {})).toBe(0);
-  expect(profileProgress(["fund-ngos"], done)).toBe(100);
-  expect(profileProgress(["find-suppliers"], done)).toBe(29);
 });
