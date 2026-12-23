@@ -35,7 +35,7 @@ export default function DeclarationConsent({ data = {}, updateData }) {
         <div
           style={{
             marginBottom: "2rem",
-            backgroundColor: "#EFEBE9",
+            backgroundColor: "#F2F0E6",
             padding: "1.5rem",
             borderRadius: "8px",
             border: "1px solid #8D6E63",
@@ -65,7 +65,7 @@ export default function DeclarationConsent({ data = {}, updateData }) {
           <div
             style={{
               marginTop: "1rem",
-              backgroundColor: "#D7CCC8",
+              backgroundColor: "#E4E4E4",
               padding: "0.75rem",
               borderRadius: "6px",
             }}
@@ -108,7 +108,7 @@ export default function DeclarationConsent({ data = {}, updateData }) {
         <div
           style={{
             marginBottom: "2rem",
-            backgroundColor: "#EFEBE9",
+            backgroundColor: "#F2F0E6",
             padding: "1.5rem",
             borderRadius: "8px",
             border: "1px solid #8D6E63",
@@ -139,7 +139,7 @@ export default function DeclarationConsent({ data = {}, updateData }) {
           <div
             style={{
               marginTop: "1rem",
-              backgroundColor: "#D7CCC8",
+              backgroundColor: "#E4E4E4",
               padding: "0.75rem",
               borderRadius: "6px",
             }}
@@ -182,7 +182,7 @@ export default function DeclarationConsent({ data = {}, updateData }) {
         <div
           style={{
             marginBottom: "2rem",
-            backgroundColor: "#EFEBE9",
+            backgroundColor: "#F2F0E6",
             padding: "1.5rem",
             borderRadius: "8px",
             border: "1px solid #8D6E63",
@@ -212,7 +212,7 @@ export default function DeclarationConsent({ data = {}, updateData }) {
           <div
             style={{
               marginTop: "1rem",
-              backgroundColor: "#D7CCC8",
+              backgroundColor: "#E4E4E4",
               padding: "0.75rem",
               borderRadius: "6px",
             }}
@@ -255,7 +255,7 @@ export default function DeclarationConsent({ data = {}, updateData }) {
         <div
           style={{
             marginBottom: "2rem",
-            backgroundColor: "#EFEBE9",
+            backgroundColor: "#F2F0E6",
             padding: "1.5rem",
             borderRadius: "8px",
             border: "1px solid #8D6E63",
@@ -286,7 +286,7 @@ export default function DeclarationConsent({ data = {}, updateData }) {
           <div
             style={{
               marginTop: "1rem",
-              backgroundColor: "#D7CCC8",
+              backgroundColor: "#E4E4E4",
               padding: "0.75rem",
               borderRadius: "6px",
               textAlign: "center",

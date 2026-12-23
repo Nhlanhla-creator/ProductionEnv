@@ -13,5 +13,7 @@ export function advisorPath(href) {
   if (!href) return null
   let path
   try { path = new URL(href, "https://bigmarketplace.biz").pathname } catch { return null }
+  // Old request emails linked to /advisor/connections/<id>, a page that no longer exists.
+  if (path.startsWith("/advisor/connections")) return "/advisor-dashboard"
   return ADVISOR_PATHS[path] || null
 }

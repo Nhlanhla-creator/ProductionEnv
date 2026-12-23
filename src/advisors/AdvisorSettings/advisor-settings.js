@@ -1,1322 +1,241 @@
-"use client"
-import { auth, db } from '../../firebaseConfig';
-import { doc, getDoc, updateDoc, deleteDoc, setDoc } from "firebase/firestore"
-import { updatePassword, deleteUser, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth"
-import { differenceInDays } from "date-fns"; 
-import { Eye, EyeOff } from "lucide-react"
-import { useState, useEffect } from "react"
+/**
+ * Advisor Settings (advisor round; rebuilt on the design kit 23 Dec 2026).
+ * Account: first and last name, kept in step with the profile so the header, menu and SMEs/NGOs see one name
+ *   (bug A1, 22 Dec). The sign-in email is shown, not edited here (editing it only changed a copy before).
+ * Security: change password (the advisor types their current password; nothing else is touched on success).
+ * Notifications: which updates the advisor wants by email and SMS, saved on their account.
+ * Your roles: remove the advisor role (soft delete, retrievable for 30 days, as before).
+ * Delete account: a request to BIG, because one account can hold several roles and BIG must delete it
+ *   properly (the old button removed the sign-in first and left the record behind).
+ * The Appearance tab (it only said "English") is gone.
+ */
+import React, { useEffect, useState } from "react"
+import { onAuthStateChanged, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth"
+import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore"
+import { CheckCircle2, Eye, EyeOff, Mail, X } from "lucide-react"
+import { auth, db } from "../../firebaseConfig"
+import { INK, KIT_CSS, RADIUS, STATUS, TYPE, ui } from "../../design/kit"
+import { PAYMENTS_CONTACT } from "../../billing/payments"
 
-const AdvisorSettings = () => {
-   const colors = {
-      lightBrown: "#f5f0e1",
-      mediumBrown: "#e6d7c3",
-      accentBrown: "#c8b6a6",
-      primaryBrown: "#a67c52",
-      darkBrown: "#7d5a50",
-      textBrown: "#4a352f",
-      backgroundBrown: "#faf7f2",
-      paleBrown: "#f0e6d9",
-    }
-  
-    const [activeTab, setActiveTab] = useState("account")
-    const [formData, setFormData] = useState({
-      email: "",
-      displayName: "",
-      bio: "",
-      notifications: false,
-      sms: false,
-      currentPassword: "",
-      newPassword: "",
-      confirmPassword: "",
-      language: "en",
-      timezone: "UTC",
-      firstName: "",
-      lastName: "",
-    })
-    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-    const [isSaving, setIsSaving] = useState(false);
-    const [loading, setLoading] = useState(false)
-    const [message, setMessage] = useState("")
-    const [deleteLoading, setDeleteLoading] = useState(false)
-    const [deleteMessage, setDeleteMessage] = useState("")
-    const [saveSuccess, setSaveSuccess] = useState(false);
-    const [showDeleteRoleConfirm, setShowDeleteRoleConfirm] = useState(false);
-    const [showPopup, setShowPopup] = useState(false);
-    const [showPasswordFields, setShowPasswordFields] = useState(false);
-    const [newPassword, setNewPassword] = useState('');
-    const [confirmNewPassword, setConfirmNewPassword] = useState('');
-    const [passwordError, setPasswordError] = useState('');
-    const [passwordSuccess, setPasswordSuccess] = useState(false);
-    const [userRoles, setUserRoles] = useState([]);
-    const [roleListDeleted, setRoleListDeleted] = useState([]);
-    const [deletedRoles, setDeletedRoles] = useState([])
-    const [roleSelectionModal, setRoleSelectionModal] = useState({
-      show: false,
-      roles: [],
-    });
-    
-    const [showPassword, setShowPassword] = useState({
-      current: false,
-      new: false,
-      confirm: false,
-    });
-  
-    const getContainerStyles = () => ({
-      backgroundColor: colors.backgroundBrown,
-      minHeight: "100vh",
-      padding: "20px",
-      fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
-      boxSizing: "border-box",
-    })
-  
-    useEffect(() => {
-      const loadUser = async () => {
-        const user = auth.currentUser;
-        if (!user) return;
-  
-        try {
-          const docRef = doc(db, "users", user.uid);
-          const [docSnap, profileSnap] = await Promise.all([getDoc(docRef), getDoc(doc(db, "advisorProfiles", user.uid)).catch(() => null)]);
-          // The name an advisor sees here is the one on their profile, then their account (bug A1, 22 Dec).
-          const contact = (profileSnap && profileSnap.exists() && profileSnap.data().formData && profileSnap.data().formData.contactDetails) || {};
-  
-          if (docSnap.exists()) {
-            const data = docSnap.data();
-  
-            // ✅ Set form data
-            setFormData(prev => ({
-              ...prev,
-              firstName: contact.name || data.firstName || "",
-              lastName: contact.surname || data.lastName || "",
-              email: data.email || "",
-              phone: data.phone || "",
-              notifications: data.notifications ?? true,
-              marketingEmails: data.marketingEmails ?? false,
-              darkMode: data.darkMode ?? false,
-              language: data.language || "en",
-              timezone: data.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
-              twoFactorAuth: data.twoFactorAuth ?? false,
-            }));
-  
-            // ✅ Set roles (handle both array and string formats)
-            if (Array.isArray(data.roleArray)) {
-              setUserRoles(data.roleArray);
-            } else if (typeof data.role === "string") {
-              setUserRoles(data.role.split(",").map(r => r.trim()));
-            } else {
-              setUserRoles([]); // fallback
-            }
-          }
-        } catch (error) {
-          console.error("Error loading user:", error);
-        }
-      };
-  
-      loadUser();
-    }, []);
-  
-    const checkDeletedStatus = async (user) => {
-      if (!user) return;
-  
-      const userRef = doc(db, "users", user.uid);
-      const snap = await getDoc(userRef);
-  
-      if (snap.exists()) {
-        const data = snap.data();
-        if (data.deletedAt) {
-          const daysSinceDelete = differenceInDays(new Date(), new Date(data.deletedAt));
-  
-          if (daysSinceDelete < 30) {
-            // Redirect to retrieve page
-            window.location.href = "/retrieve-account";
-          } else {
-            // Hard delete after 30 days
-            await deleteDoc(userRef);
-            await deleteUser(user);
-            alert("Your account has been permanently deleted.");
-          }
-        }
-      }
-    };
-  
-   
-  
-    const handleRoleClick = async (roleToDelete) => {
-      try {
-        const confirmDelete = window.confirm(
-          `Are you sure you want to delete the role "${roleToDelete}"?`
-        );
-        if (!confirmDelete) return;
-    
-        const user = auth.currentUser;
-        if (!user) return;
-    
-        const userDocRef = doc(db, "users", user.uid);
-        const userDocSnap = await getDoc(userDocRef);
-        if (!userDocSnap.exists()) {
-          alert("User profile not found.");
-          return;
-        }
-    
-        const userData = userDocSnap.data();
-    
-        // 1️⃣ Remove role from roleArray (active roles)
-        let updatedRoleArray = [];
-        if (userData.roleArray && Array.isArray(userData.roleArray)) {
-          updatedRoleArray = userData.roleArray.filter(r => r !== roleToDelete);
-        }
-    
-        // 2️⃣ Remove role from role string if it exists
-        let updatedRoleString = "";
-        if (userData.role && typeof userData.role === "string") {
-          const rolesSplit = userData.role.split(",").map(r => r.trim());
-          const filteredRoles = rolesSplit.filter(r => r !== roleToDelete);
-          updatedRoleString = filteredRoles.join(",");
-        }
-    
-        // 3️⃣ Add role to deletedRoles map with timestamp
-        const updatedRolesMap = { ...(userData.roles || {}) };
-        updatedRolesMap[roleToDelete] = {
-          deletedStatus: true,
-          deletedAt: Date.now(),
-        };
-    
-        // 4️⃣ Update Firestore
-        await updateDoc(userDocRef, {
-          roleArray: updatedRoleArray,
-          role: updatedRoleString,
-          roles: updatedRolesMap,
-        });
-    
-        alert(
-          `Role "${roleToDelete}" has been soft-deleted. You can retrieve it within 30 days.`
-        );
-    
-        // 5️⃣ Update local state
-        setUserRoles(prev => prev.filter(r => r !== roleToDelete));
-        setDeletedRoles(prev => [...prev, roleToDelete]);
-    
-      } catch (err) {
-        console.error("Error deleting role:", err);
-        alert("Failed to delete role. Please try again.");
-      }
-    };
-    
-  const handleDeleteAccount = async () => {
-  // Add confirmation dialog
-  const isConfirmed = window.confirm("Are you sure you want to delete your account? This action cannot be undone.");
-  
-  if (!isConfirmed) {
-    return; // Exit if user cancels
-  }
+const card = { ...ui.card, padding: 24, minWidth: 0 }
+const h2 = { ...TYPE.h3, margin: 0, color: INK.ink }
+const TABS = [["account", "Account"], ["security", "Security"], ["notifications", "Notifications"], ["roles", "Roles and account"]]
+const ADVISOR_ROLES = ["Advisor", "Advisors"]
 
-  setDeleteLoading(true);
-  setDeleteMessage("");
-  
-  try {
-    const user = auth.currentUser;
-    if (user) {
-      await deleteUser(user);
-      await deleteDoc(doc(db, "users", user.uid));
-      setDeleteMessage("Account deleted successfully.");
-      setTimeout(() => {
-        auth.signOut();
-        window.location.href = "/";
-      }, 2000);
-    }
-  } catch (error) {
-    console.error("Error deleting account:", error);
-    setDeleteMessage(`Error deleting account: ${error.message}`);
-  } finally {
-    setDeleteLoading(false);
-  }
+function Notice({ kind = "good", text, onClose }) {
+  if (!text) return null
+  const bad = kind === "bad"
+  return (
+    <p role={bad ? "alert" : "status"} style={{ margin: "0 0 16px", padding: "10px 14px", borderRadius: RADIUS.control, display: "flex", gap: 8, alignItems: "center", background: bad ? STATUS.badSoft : STATUS.goodSoft, color: INK.ink, fontSize: 14 }}>
+      {!bad && <CheckCircle2 size={16} color={STATUS.good} aria-hidden="true" />}<span style={{ flex: 1 }}>{text}</span>
+      {onClose && <button type="button" aria-label="Dismiss" onClick={onClose} style={{ ...ui.quiet, minWidth: 44, minHeight: 44, justifyContent: "center" }}><X size={16} aria-hidden="true" /></button>}
+    </p>
+  )
 }
-  
-    const confirmDelete = async () => {
-     const user = auth.currentUser;
-     if (user) {
-       try {
-         const userRef = doc(db, "users", user.uid);
-   
-         // Mark as deleted with timestamp
-         await updateDoc(userRef, {
-           deletedAt: Date.now()
-         });
-   
-         await auth.signOut(); // Sign them out
-         alert("Your account has been scheduled for deletion. You can retrieve it within 30 days.");
-         window.location.href = "/"; // Go to homepage
-       } catch (err) {
-         console.error("Deletion error:", err);
-         alert("Please re-login to delete your account.");
-       }
-     }
-   };
-  
-   const handlePasswordChange = async (e) => {
-    e.preventDefault(); // 🚀 stops form from refreshing
-  
-    setPasswordError("");
-  
-    if (formData.newPassword !== formData.confirmPassword) {
-      setPasswordError("Passwords do not match.");
-      return;
-    }
-    if (formData.newPassword.length < 6) {
-      setPasswordError("Password must be at least 6 characters.");
-      return;
-    }
-  
+
+function PasswordField({ label, value, onChange, autoComplete }) {
+  const [show, setShow] = useState(false)
+  return (
+    <label style={ui.label}>
+      {label}
+      <span style={{ position: "relative", display: "block" }}>
+        <input type={show ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} style={{ ...ui.field, paddingRight: 48 }} />
+        <button type="button" aria-label={show ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`} onClick={() => setShow((s) => !s)} style={{ position: "absolute", right: 2, top: 2, ...ui.quiet, minWidth: 44, minHeight: 40, justifyContent: "center" }}>
+          {show ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+        </button>
+      </span>
+    </label>
+  )
+}
+
+export default function AdvisorSettings() {
+  const [tab, setTab] = useState("account")
+  const [user, setUser] = useState(null)
+  const [account, setAccount] = useState({ firstName: "", lastName: "", email: "", notifications: true, sms: false })
+  const [roles, setRoles] = useState([])
+  const [pw, setPw] = useState({ current: "", next: "", confirm: "" })
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState({ kind: "good", text: "" })
+
+  useEffect(() => onAuthStateChanged(auth, async (u) => {
+    setUser(u || null)
+    if (!u) return
     try {
-      const user = auth.currentUser;
-  
-      // Re-authenticate first
-      const credential = EmailAuthProvider.credential(
-        user.email,
-        formData.currentPassword
-      );
-      await reauthenticateWithCredential(user, credential);
-  
-      // Then update
-      await updatePassword(user, formData.newPassword);
-  
-      alert("✅ Password updated successfully!");
-      setFormData({ currentPassword: "", newPassword: "", confirmPassword: "" });
-      setTimeout(() => setPasswordSuccess(false), 3000);
+      const [snap, prof] = await Promise.all([getDoc(doc(db, "users", u.uid)), getDoc(doc(db, "advisorProfiles", u.uid)).catch(() => null)])
+      const data = snap.exists() ? snap.data() : {}
+      const contact = (prof && prof.exists() && prof.data().formData && prof.data().formData.contactDetails) || {}
+      setAccount({
+        firstName: contact.name || data.firstName || "",
+        lastName: contact.surname || data.lastName || "",
+        email: u.email || data.email || "",
+        notifications: data.notifications ?? true,
+        sms: data.sms ?? false,
+      })
+      setRoles(Array.isArray(data.roleArray) ? data.roleArray : typeof data.role === "string" ? data.role.split(",").map((r) => r.trim()).filter(Boolean) : [])
     } catch (err) {
-          alert(`❌ Error updating password: ${err.message}`);
+      console.error("Settings load failed:", err)
+      setNote({ kind: "bad", text: "Your settings couldn't be loaded just now. Refresh the page to try again." })
     }
-  };
-  
-    const handleSaveChanges = async () => {
-      setLoading(true)
-      setMessage("")
-      try {
-        const user = auth.currentUser
-        if (user) {
-          const first = String(formData.firstName || "").trim()
-          const last = String(formData.lastName || "").trim()
-          await updateDoc(doc(db, "users", user.uid), {
-            firstName: first,
-            lastName: last,
-            email: formData.email,
-          })
-          // Keep the profile in step, so the header, menu and SMEs see the same name (bug A1, 22 Dec).
-          if (first || last) {
-            const profileRef = doc(db, "advisorProfiles", user.uid)
-            const profileSnap = await getDoc(profileRef)
-            if (profileSnap.exists()) {
-              await setDoc(profileRef, { formData: { contactDetails: { ...(first && { name: first }), ...(last && { surname: last }) } } }, { merge: true })
-            }
-          }
-          setMessage("Saved. Your name now shows on your profile.")
-        }
-      } catch (error) {
-        console.error("Save error:", error)
-        setMessage(`Error saving settings: ${error.message}`)
-      }
-      setLoading(false)
-    }
-  
-    const openDeletePopup = async () => {
-      setShowPopup(true);
-    
-      const user = auth.currentUser;
-      if (!user) return;
-    
-      const userDocRef = doc(db, "users", user.uid);
-      const userDocSnap = await getDoc(userDocRef);
-      if (!userDocSnap.exists()) return;
-    
-      const userData = userDocSnap.data();
-      const activeRoles = [];
-    
-      // From roles object
-      if (userData.roles && typeof userData.roles === "object") {
-        Object.keys(userData.roles).forEach((r) => {
-          if (!userData.roles[r].deletedStatus) activeRoles.push(r);
-        });
-      }
-    
-      // From roleArray
-      if (Array.isArray(userData.roleArray)) {
-        userData.roleArray.forEach((r) => {
-          if (!activeRoles.includes(r)) activeRoles.push(r);
-        });
-      }
-    
-      // From role string
-      if (typeof userData.role === "string") {
-        userData.role.split(",").forEach((r) => {
-          const trimmed = r.trim();
-          if (!activeRoles.includes(trimmed)) activeRoles.push(trimmed);
-        });
-      }
-    
-      setUserRoles(activeRoles);
-    };
-  
-    const handleInputChange = (e) => {
-      const { name, value, type, checked } = e.target
-      setFormData((prev) => ({
-        ...prev,
-        [name]: type === "checkbox" ? checked : value,
-      }))
-    }
-  
-    const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-  
+  }), [])
+
+  const show = (kind, text) => setNote({ kind, text })
+
+  const saveName = async (e) => {
+    e.preventDefault()
+    if (!user) return
+    const first = account.firstName.trim()
+    const last = account.lastName.trim()
+    if (!first) { show("bad", "Please add your first name."); return }
+    setBusy(true); show("good", "")
     try {
-      const user = auth.currentUser;
-      if (user) {
-        // remove password fields before saving
-        const { currentPassword, newPassword, confirmPassword, ...safeData } = formData;
-  
-        await updateDoc(doc(db, "users", user.uid), safeData);
-  
-        alert("✅ Settings saved successfully!");
-      }
-    } catch (error) {
-      alert(`❌ Error saving settings: ${error.message}`);
+      await updateDoc(doc(db, "users", user.uid), { firstName: first, lastName: last })
+      const ref = doc(db, "advisorProfiles", user.uid)
+      const snap = await getDoc(ref)
+      if (snap.exists()) await setDoc(ref, { formData: { contactDetails: { name: first, ...(last && { surname: last }) } } }, { merge: true })
+      show("good", "Saved. Your name now shows on your profile.")
+    } catch (err) {
+      console.error("Name save failed:", err)
+      show("bad", "That didn't save. Check your connection and try again.")
     }
-  
-    setLoading(false);
-  };
-  
-   const toggleVisibility = (field) => {
-      setShowPassword((prev) => ({ ...prev, [field]: !prev[field] }));
-    };
-  
-    return (
-      <div style={getContainerStyles()}>
-        <div style={{ marginBottom: "1rem" }}>
-          <h1
-            style={{
-              fontSize: "2.5rem",
-              fontWeight: "700",
-              margin: 0,
-              color: colors.textBrown,
-              letterSpacing: "-0.025em",
-            }}
-          >
-            Settings
-          </h1>
-        </div>
-  
-        <div
-          style={{
-            backgroundColor: "white",
-            borderRadius: "16px",
-            boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
-            marginBottom: "2rem",
-            overflow: "hidden",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              padding: "0 2rem",
-              borderBottom: `1px solid ${colors.lightBrown}`,
-              overflowX: "auto",
-            }}
-          >
-            {[
-              { key: "account", label: "Account" },
-              { key: "security", label: "Security" },
-              { key: "appearance", label: "Appearance" },
-              { key: "notifications", label: "Notifications" },
-            ].map((tab) => (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
-                style={{
-                  padding: "1.25rem 1.5rem",
-                  border: "none",
-                  backgroundColor: "transparent",
-                  color: activeTab === tab.key ? colors.textBrown : "#6b7280",
-                  fontWeight: activeTab === tab.key ? "600" : "500",
-                  fontSize: "0.95rem",
-                  cursor: "pointer",
-                  transition: "all 0.2s ease",
-                  borderBottom: activeTab === tab.key ? `2px solid ${colors.primaryBrown}` : "2px solid transparent",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-  
-          <div style={{ padding: "3rem" }}>
-            {activeTab === "account" && (
-              <div>
-                <div style={{ marginBottom: "2rem" }}>
-                  <h2
-                    style={{
-                      color: colors.textBrown,
-                      fontSize: "1.5rem",
-                      fontWeight: "600",
-                      marginBottom: "0.5rem",
-                    }}
-                  >
-                    Account Information
-                  </h2>
-                  <p
-                    style={{
-                      color: "#6b7280",
-                      fontSize: "0.95rem",
-                      marginBottom: "2rem",
-                    }}
-                  >
-                    Update your account details and personal information.
-                  </p>
-  
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem", marginBottom: "2rem" }}>
-                    <div>
-                      <label
-                        style={{
-                          display: "block",
-                          color: colors.textBrown,
-                          fontWeight: "500",
-                          marginBottom: "0.5rem",
-                          fontSize: "0.95rem",
-                        }}
-                      >
-                        First Name
-                      </label>
-                      <input
-                        type="text"
-                        name="firstName"
-                        value={formData.firstName}
-                        onChange={handleInputChange}
-                        style={{
-                          width: "100%",
-                          padding: "0.875rem 1rem",
-                          border: `1px solid ${colors.mediumBrown}`,
-                          borderRadius: "8px",
-                          fontSize: "1rem",
-                          backgroundColor: "white",
-                          color: colors.textBrown,
-                          outline: "none",
-                          transition: "all 0.2s ease",
-                          boxSizing: "border-box",
-                        }}
-                        onFocus={(e) => {
-                          e.target.style.borderColor = colors.primaryBrown
-                          e.target.style.boxShadow = `0 0 0 3px ${colors.primaryBrown}15`
-                        }}
-                        onBlur={(e) => {
-                          e.target.style.borderColor = colors.mediumBrown
-                          e.target.style.boxShadow = "none"
-                        }}
-                      />
-                    </div>
-  
-                    <div>
-                      <label
-                        style={{
-                          display: "block",
-                          color: colors.textBrown,
-                          fontWeight: "500",
-                          marginBottom: "0.5rem",
-                          fontSize: "0.95rem",
-                        }}
-                      >
-                        Last Name
-                      </label>
-                      <input
-                        type="text"
-                        name="lastName"
-                        value={formData.lastName}
-                        onChange={handleInputChange}
-                        style={{
-                          width: "100%",
-                          padding: "0.875rem 1rem",
-                          border: `1px solid ${colors.mediumBrown}`,
-                          borderRadius: "8px",
-                          fontSize: "1rem",
-                          backgroundColor: "white",
-                          color: colors.textBrown,
-                          outline: "none",
-                          transition: "all 0.2s ease",
-                          boxSizing: "border-box",
-                        }}
-                        onFocus={(e) => {
-                          e.target.style.borderColor = colors.primaryBrown
-                          e.target.style.boxShadow = `0 0 0 3px ${colors.primaryBrown}15`
-                        }}
-                        onBlur={(e) => {
-                          e.target.style.borderColor = colors.mediumBrown
-                          e.target.style.boxShadow = "none"
-                        }}
-                      />
-                    </div>
-                  </div>
-  
-                  <div style={{ marginBottom: "2rem" }}>
-                    <label
-                      style={{
-                        display: "block",
-                        color: colors.textBrown,
-                        fontWeight: "500",
-                        marginBottom: "0.5rem",
-                        fontSize: "0.95rem",
-                      }}
-                    >
-                      Email Address
-                    </label>
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      style={{
-                        width: "100%",
-                        padding: "0.875rem 1rem",
-                        border: `1px solid ${colors.mediumBrown}`,
-                        borderRadius: "8px",
-                        fontSize: "1rem",
-                        backgroundColor: "white",
-                        color: colors.textBrown,
-                        outline: "none",
-                        transition: "all 0.2s ease",
-                        boxSizing: "border-box",
-                      }}
-                      onFocus={(e) => {
-                        e.target.style.borderColor = colors.primaryBrown
-                        e.target.style.boxShadow = `0 0 0 3px ${colors.primaryBrown}15`
-                      }}
-                      onBlur={(e) => {
-                        e.target.style.borderColor = colors.mediumBrown
-                        e.target.style.boxShadow = "none"
-                      }}
-                    />
-                  </div>
-  
-                  {message && (
-                    <p role="status" style={{ marginTop: "1.5rem", marginBottom: 0, fontSize: "0.9rem", color: message.startsWith("Error") ? "#C2352B" : "#2E7D5B" }}>{message}</p>
-                  )}
-                  <div style={{ display: "flex", gap: "1rem", marginTop: "2.5rem" }}>
-                    <button
-                      type="button"
-                      style={{
-                        padding: "0.75rem 1.5rem",
-                        backgroundColor: colors.primaryBrown,
-                        color: "white",
-                        border: "none",
-                        borderRadius: "8px",
-                        fontSize: "0.95rem",
-                        fontWeight: "500",
-                        cursor: "pointer",
-                        transition: "all 0.2s ease",
-                      }}
-                      onMouseEnter={(e) => {
-                        e.target.style.backgroundColor = colors.darkBrown
-                      }}
-                      onMouseLeave={(e) => {
-                        e.target.style.backgroundColor = colors.primaryBrown
-                      }}
-                      onClick={handleSaveChanges}
-                    >
-                      Save Changes
-                    </button>
-                    <button
-                      type="button"
-                      style={{
-                        padding: "0.75rem 1.5rem",
-                        backgroundColor: "transparent",
-                        color: "#6b7280",
-                        border: `1px solid ${colors.mediumBrown}`,
-                        borderRadius: "8px",
-                        fontSize: "0.95rem",
-                        fontWeight: "500",
-                        cursor: "pointer",
-                        transition: "all 0.2s ease",
-                      }}
-                      onMouseEnter={(e) => {
-                        e.target.style.backgroundColor = colors.lightBrown
-                      }}
-                      onMouseLeave={(e) => {
-                        e.target.style.backgroundColor = "transparent"
-                      }}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-  
-            {activeTab === "appearance" && (
-              <div>
-                <div style={{ marginBottom: "2rem" }}>
-                  <h2
-                    style={{
-                      color: colors.textBrown,
-                      fontSize: "1.5rem",
-                      fontWeight: "600",
-                      marginBottom: "0.5rem",
-                    }}
-                  >
-                    Appearance
-                  </h2>
-                  <p
-                    style={{
-                      color: "#6b7280",
-                      fontSize: "0.95rem",
-                      marginBottom: "2rem",
-                    }}
-                  >
-                    Change how your public dashboard looks and feels.
-                  </p>
-  
-                  <h3
-                    style={{
-                      color: colors.textBrown,
-                      fontSize: "1.1rem",
-                      fontWeight: "600",
-                      marginBottom: "0.5rem",
-                    }}
-                  >
-                    Language
-                  </h3>
-                  <p
-                    style={{
-                      color: "#6b7280",
-                      fontSize: "0.95rem",
-                      marginBottom: "1.5rem",
-                    }}
-                  >
-                    Default language for public dashboard.
-                  </p>
-                  <div
-                    style={{
-                      width: "100%",
-                      padding: "0.875rem 1rem",
-                      border: `1px solid ${colors.mediumBrown}`,
-                      borderRadius: "8px",
-                      fontSize: "1rem",
-                      backgroundColor: colors.lightBrown,
-                      color: colors.textBrown,
-                      boxSizing: "border-box",
-                    }}
-                  >
-                    🇬🇧 English
-                  </div>
-                </div>
-              </div>
-            )}
-  
-            {activeTab === "notifications" && (
-              <div>
-                <div style={{ marginBottom: "2rem" }}>
-                  <h2
-                    style={{
-                      color: colors.textBrown,
-                      fontSize: "1.5rem",
-                      fontWeight: "600",
-                      marginBottom: "0.5rem",
-                      letterSpacing: "-0.025em",
-                    }}
-                  >
-                    Notifications
-                  </h2>
-                  <p
-                    style={{
-                      color: "#6b7280",
-                      fontSize: "1rem",
-                      margin: 0,
-                    }}
-                  >
-                    Configure how you receive notifications.
-                  </p>
-                </div>
-  
-                <div style={{ display: "grid", gap: "1.5rem", maxWidth: "600px" }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      padding: "1.5rem",
-                      backgroundColor: colors.backgroundBrown,
-                      borderRadius: "8px",
-                      border: `1px solid ${colors.lightBrown}`,
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      id="notifications"
-                      name="notifications"
-                      checked={formData.notifications}
-                      onChange={handleInputChange}
-                      style={{
-                        width: "18px",
-                        height: "18px",
-                        marginRight: "1rem",
-                        accentColor: colors.primaryBrown,
-                      }}
-                    />
-                    <label
-                      htmlFor="notifications"
-                      style={{
-                        color: colors.textBrown,
-                        fontWeight: "500",
-                        cursor: "pointer",
-                        fontSize: "1rem",
-                      }}
-                    >
-                      Enable Email Notifications
-                    </label>
-                  </div>
-  
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      padding: "1.5rem",
-                      backgroundColor: colors.backgroundBrown,
-                      borderRadius: "8px",
-                      border: `1px solid ${colors.lightBrown}`,
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      id="sms"
-                      name="sms"
-                      checked={formData.sms}
-                      onChange={handleInputChange}
-                      style={{
-                        width: "18px",
-                        height: "18px",
-                        marginRight: "1rem",
-                        accentColor: colors.primaryBrown,
-                      }}
-                    />
-                    <label
-                      htmlFor="sms"
-                      style={{
-                        color: colors.textBrown,
-                        fontWeight: "500",
-                        cursor: "pointer",
-                        fontSize: "1rem",
-                      }}
-                    >
-                      Enable SMS Notifications
-                    </label>
-                  </div>
-                </div>
-              </div>
-            )}
-  
-            {activeTab === "security" && (
-              <div>
-                <div style={{ marginBottom: "2rem" }}>
-                  <h2
-                    style={{
-                      color: colors.textBrown,
-                      fontSize: "1.5rem",
-                      fontWeight: "600",
-                      marginBottom: "0.5rem",
-                      letterSpacing: "-0.025em",
-                    }}
-                  >
-                    Security
-                  </h2>
-                  <p
-                    style={{
-                      color: "#6b7280",
-                      fontSize: "1rem",
-                      margin: 0,
-                    }}
-                  >
-                    Manage your password and security settings.
-                  </p>
-                </div>
-  
-                <form onSubmit={handleSubmit}>
-                  <div style={{ display: "grid", gap: "2rem", maxWidth: "600px" }}>
-                    <div>
-                      <label
-                        style={{
-                          display: "block",
-                          color: colors.textBrown,
-                          fontWeight: "500",
-                          marginBottom: "0.75rem",
-                          fontSize: "0.95rem",
-                        }}
-                      >
-                        Current Password
-                      </label>
-                           <span
-    onClick={() => toggleVisibility("current")} // or "new", "confirm"
-    style={{
-      position: "absolute",
-      right: "1rem",
-      top: "65%",
-      transform: "translateY(-50%)",
-      cursor: "pointer",
-      color: colors.textBrown,
-    }}
-  >
-    {showPassword.current ? <EyeOff size={18} /> : <Eye size={18} />}
-  </span>  
-                      <input
-                                 type={showPassword.current ? "text" : "password"}
-  
-                        name="currentPassword"
-                        value={formData.currentPassword}
-                        onChange={handleInputChange}
-                        style={{
-                          width: "100%",
-                          padding: "0.875rem 1rem",
-                          border: `1px solid ${colors.mediumBrown}`,
-                          borderRadius: "8px",
-                          fontSize: "1rem",
-                          backgroundColor: "white",
-                          color: colors.textBrown,
-                          outline: "none",
-                          transition: "all 0.2s ease",
-                          boxSizing: "border-box",
-                        }}
-                        onFocus={(e) => {
-                          e.target.style.borderColor = colors.primaryBrown
-                          e.target.style.boxShadow = `0 0 0 3px ${colors.primaryBrown}15`
-                        }}
-                        onBlur={(e) => {
-                          e.target.style.borderColor = colors.mediumBrown
-                          e.target.style.boxShadow = "none"
-                        }}
-                      />
-           
-  </div>
-  
-                    <div>
-                      <label
-                        style={{
-                          display: "block",
-                          color: colors.textBrown,
-                          fontWeight: "500",
-                          marginBottom: "0.75rem",
-                          fontSize: "0.95rem",
-                        }}
-                      >
-                        New Password
-                      </label>
-                      <input
-                        type="password"
-                        name="newPassword"
-                        value={formData.newPassword}
-                        onChange={handleInputChange}
-                        style={{
-                          width: "100%",
-                          padding: "0.875rem 1rem",
-                          border: `1px solid ${colors.mediumBrown}`,
-                          borderRadius: "8px",
-                          fontSize: "1rem",
-                          backgroundColor: "white",
-                          color: colors.textBrown,
-                          outline: "none",
-                          transition: "all 0.2s ease",
-                          boxSizing: "border-box",
-                        }}
-                        onFocus={(e) => {
-                          e.target.style.borderColor = colors.primaryBrown
-                          e.target.style.boxShadow = `0 0 0 3px ${colors.primaryBrown}15`
-                        }}
-                        onBlur={(e) => {
-                          e.target.style.borderColor = colors.mediumBrown
-                          e.target.style.boxShadow = "none"
-                        }}
-                      />
-                    </div>
-  
-                    <div>
-                      <label
-                        style={{
-                          display: "block",
-                          color: colors.textBrown,
-                          fontWeight: "500",
-                          marginBottom: "0.75rem",
-                          fontSize: "0.95rem",
-                        }}
-                      >
-                        Confirm New Password
-                      </label>
-                      <input
-                        type="password"
-                        name="confirmPassword"
-                        value={formData.confirmPassword}
-                        onChange={handleInputChange}
-                        style={{
-                          width: "100%",
-                          padding: "0.875rem 1rem",
-                          border: `1px solid ${colors.mediumBrown}`,
-                          borderRadius: "8px",
-                          fontSize: "1rem",
-                          backgroundColor: "white",
-                          color: colors.textBrown,
-                          outline: "none",
-                          transition: "all 0.2s ease",
-                          boxSizing: "border-box",
-                        }}
-                        onFocus={(e) => {
-                          e.target.style.borderColor = colors.primaryBrown
-                          e.target.style.boxShadow = `0 0 0 3px ${colors.primaryBrown}15`
-                        }}
-                        onBlur={(e) => {
-                          e.target.style.borderColor = colors.mediumBrown
-                          e.target.style.boxShadow = "none"
-                        }}
-                      />
-                    </div>
-                  </div>
-  
-                  <div style={{ display: "flex", gap: "1rem", marginTop: "2.5rem" }}>
-                    <button
-                      type="button"
-                      style={{
-                        padding: "0.75rem 1.5rem",
-                        backgroundColor: "white",
-                        color: "#6b7280",
-                        border: `1px solid ${colors.mediumBrown}`,
-                        borderRadius: "8px",
-                        fontSize: "0.95rem",
-                        fontWeight: "500",
-                        cursor: "pointer",
-                        transition: "all 0.2s ease",
-                      }}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                          onClick={handlePasswordChange}
-                      disabled={loading}
-                      style={{
-                        padding: "0.75rem 1.5rem",
-                        backgroundColor: colors.primaryBrown,
-                        color: "white",
-                        border: "none",
-                        borderRadius: "8px",
-                        fontSize: "0.95rem",
-                        fontWeight: "600",
-                        cursor: loading ? "not-allowed" : "pointer",
-                        transition: "all 0.2s ease",
-                        opacity: loading ? 0.7 : 1,
-                      }}
-                    >
-                      {loading ? "Saving..." : "Save changes"}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            )}
-  {activeTab === "Delete Account" && (
-    <div>
-      <p>Accounts</p>
+    setBusy(false)
+  }
+
+  const savePassword = async (e) => {
+    e.preventDefault()
+    if (!user) return
+    if (pw.next.length < 8) { show("bad", "Your new password needs at least 8 characters."); return }
+    if (pw.next !== pw.confirm) { show("bad", "The new passwords don't match."); return }
+    setBusy(true); show("good", "")
+    try {
+      await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, pw.current))
+      await updatePassword(user, pw.next)
+      setPw({ current: "", next: "", confirm: "" })
+      show("good", "Your password is changed.")
+    } catch (err) {
+      const wrong = /wrong-password|invalid-credential|invalid-login/i.test(String(err && err.code))
+      show("bad", wrong ? "Your current password isn't right. Please try again." : "Your password couldn't be changed just now. Sign out and in again, then retry.")
+    }
+    setBusy(false)
+  }
+
+  const saveNotifications = async (change) => {
+    if (!user) return
+    const next = { ...account, ...change }
+    setAccount(next)
+    try {
+      await updateDoc(doc(db, "users", user.uid), { notifications: next.notifications, sms: next.sms })
+      show("good", "Saved.")
+    } catch (err) {
+      console.error("Notification save failed:", err)
+      show("bad", "That didn't save. Check your connection and try again.")
+    }
+  }
+
+  const removeAdvisorRole = async () => {
+    if (!user) return
+    const role = roles.find((r) => ADVISOR_ROLES.includes(r))
+    if (!role) return
+    if (!window.confirm("Remove your advisor role? Your advisor profile stops showing to SMEs/NGOs. You can get it back within 30 days by signing in.")) return
+    setBusy(true)
+    try {
+      const ref = doc(db, "users", user.uid)
+      const snap = await getDoc(ref)
+      const data = snap.exists() ? snap.data() : {}
+      const roleArray = (Array.isArray(data.roleArray) ? data.roleArray : roles).filter((r) => r !== role)
+      const roleString = typeof data.role === "string" ? data.role.split(",").map((r) => r.trim()).filter((r) => r && r !== role).join(",") : roleArray.join(",")
+      // As before: the roles map keeps the removal date so sign-in can offer it back for 30 days (LoginRegister.js).
+      // Accounts that hold roles as a plain list just lose the role from the list.
+      const nextRoles = Array.isArray(data.roles) ? data.roles.filter((r) => r !== role) : { ...(data.roles || {}), [role]: { deletedStatus: true, deletedAt: Date.now() } }
+      await updateDoc(ref, { roleArray, role: roleString, roles: nextRoles })
+      setRoles(roleArray)
+      show("good", "Your advisor role is removed. Sign in within 30 days to get it back.")
+    } catch (err) {
+      console.error("Role removal failed:", err)
+      show("bad", "That didn't work. Please try again.")
+    }
+    setBusy(false)
+  }
+
+  const deleteRequest = `mailto:${PAYMENTS_CONTACT}?subject=${encodeURIComponent("Please delete my BIG account")}&body=${encodeURIComponent(`Please delete my BIG Marketplace account (${account.email}). I understand this removes all my roles and data.`)}`
+
+  return (
+    <main className="big-kit" style={{ background: INK.canvas, minHeight: "100%", padding: "24px clamp(12px, 3vw, 32px)", fontFamily: "Inter, sans-serif", boxSizing: "border-box" }}>
+      <style>{KIT_CSS}{`.as-grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.as-grid{grid-template-columns:1fr}}`}</style>
+      <header style={{ marginBottom: 18 }}>
+        <h1 style={{ ...TYPE.h1, margin: 0, color: INK.ink }}>Settings</h1>
+        <p style={{ margin: "6px 0 0", fontSize: 15, color: INK.body }}>Your name, password, notifications and roles.</p>
+      </header>
+
+      <div role="tablist" aria-label="Settings" style={{ display: "flex", flexWrap: "wrap", gap: 4, background: INK.card, border: `1px solid ${INK.line}`, borderRadius: RADIUS.pill, padding: 4, marginBottom: 16, width: "fit-content", maxWidth: "100%" }}>
+        {TABS.map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => { setTab(id); show("good", "") }}
+            style={{ border: 0, cursor: "pointer", borderRadius: RADIUS.pill, padding: "8px 16px", minHeight: 40, fontFamily: "Inter, sans-serif", fontSize: 14, fontWeight: 500, background: tab === id ? INK.ink : "transparent", color: tab === id ? "#fff" : INK.ink }}>{label}</button>
+        ))}
       </div>
-  )}
-            {(activeTab === "profile" || activeTab === "billing" || activeTab === "integrations") && (
-              <div>
-                <div style={{ marginBottom: "2rem" }}>
-                  <h2
-                    style={{
-                      color: colors.textBrown,
-                      fontSize: "1.5rem",
-                      fontWeight: "600",
-                      marginBottom: "0.5rem",
-                      letterSpacing: "-0.025em",
-                    }}
-                  >
-                    {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
-                  </h2>
-                  <p
-                    style={{
-                      color: "#6b7280",
-                      fontSize: "1rem",
-                      margin: 0,
-                    }}
-                  >
-                    {activeTab === "profile" && "Manage your public profile information."}
-                    {activeTab === "billing" && "Manage your billing and subscription settings."}
-                    {activeTab === "integrations" && "Connect and manage third-party integrations."}
-                  </p>
-                </div>
-                <div
-                  style={{
-                    padding: "3rem",
-                    backgroundColor: colors.lightBrown,
-                    borderRadius: "8px",
-                    textAlign: "center",
-                  }}
-                >
-                  <p style={{ color: colors.textBrown, fontSize: "1rem" }}>
-                    {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} settings coming soon...
-                  </p>
-                </div>
-              </div>
+
+      <Notice kind={note.kind} text={note.text} onClose={() => show("good", "")} />
+
+      {tab === "account" && (
+        <form onSubmit={saveName} style={{ ...card, display: "grid", gap: 16, maxWidth: 720 }}>
+          <h2 style={h2}>Your name</h2>
+          <div className="as-grid">
+            <label style={ui.label}>First name<input value={account.firstName} onChange={(e) => setAccount((a) => ({ ...a, firstName: e.target.value }))} autoComplete="given-name" maxLength={80} style={ui.field} /></label>
+            <label style={ui.label}>Last name<input value={account.lastName} onChange={(e) => setAccount((a) => ({ ...a, lastName: e.target.value }))} autoComplete="family-name" maxLength={80} style={ui.field} /></label>
+          </div>
+          <div>
+            <div style={{ fontSize: 13, color: INK.muted }}>Sign-in email</div>
+            <div style={{ fontSize: 15, color: INK.ink, overflowWrap: "anywhere" }}>{account.email || "Not available"}</div>
+            <div style={{ fontSize: 13, color: INK.muted, marginTop: 4 }}>To change it, email <a href={`mailto:${PAYMENTS_CONTACT}`} style={ui.quiet}>{PAYMENTS_CONTACT}</a>.</div>
+          </div>
+          <div><button type="submit" disabled={busy} style={{ ...ui.primary, minHeight: 44 }}>{busy ? "Saving…" : "Save"}</button></div>
+        </form>
+      )}
+
+      {tab === "security" && (
+        <form onSubmit={savePassword} style={{ ...card, display: "grid", gap: 16, maxWidth: 520 }}>
+          <h2 style={h2}>Change password</h2>
+          <PasswordField label="Current password" value={pw.current} onChange={(v) => setPw((p) => ({ ...p, current: v }))} autoComplete="current-password" />
+          <PasswordField label="New password" value={pw.next} onChange={(v) => setPw((p) => ({ ...p, next: v }))} autoComplete="new-password" />
+          <PasswordField label="Confirm new password" value={pw.confirm} onChange={(v) => setPw((p) => ({ ...p, confirm: v }))} autoComplete="new-password" />
+          <p style={{ margin: 0, fontSize: 13, color: INK.muted }}>At least 8 characters.</p>
+          <div><button type="submit" disabled={busy || !pw.current || !pw.next} style={{ ...ui.primary, minHeight: 44 }}>{busy ? "Saving…" : "Change password"}</button></div>
+        </form>
+      )}
+
+      {tab === "notifications" && (
+        <section style={{ ...card, display: "grid", gap: 14, maxWidth: 720 }}>
+          <h2 style={h2}>Tell me about new requests and messages</h2>
+          {[["notifications", "By email"], ["sms", "By SMS"]].map(([key, label]) => (
+            <label key={key} style={{ display: "flex", gap: 12, alignItems: "center", minHeight: 44, fontSize: 15, color: INK.ink, cursor: "pointer" }}>
+              <input type="checkbox" checked={!!account[key]} onChange={(e) => saveNotifications({ [key]: e.target.checked })} style={{ width: 20, height: 20 }} />
+              {label}
+            </label>
+          ))}
+          <p style={{ margin: 0, fontSize: 13, color: INK.muted }}>Email and SMS alerts are being switched on. Until then, everything arrives in My Messages and on your Home.</p>
+        </section>
+      )}
+
+      {tab === "roles" && (
+        <div style={{ display: "grid", gap: 16, maxWidth: 720 }}>
+          <section style={{ ...card, display: "grid", gap: 10 }}>
+            <h2 style={h2}>Your roles</h2>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {roles.length ? roles.map((r) => <span key={r} style={{ background: INK.warm, borderRadius: RADIUS.pill, padding: "4px 12px", fontSize: 13, color: INK.ink }}>{r}</span>) : <span style={{ fontSize: 14, color: INK.muted }}>No roles on file</span>}
+            </div>
+            {roles.some((r) => ADVISOR_ROLES.includes(r)) && (
+              <>
+                <p style={{ margin: "6px 0 0", fontSize: 14, color: INK.body }}>Removing your advisor role hides your advisor profile. Your other roles stay. You can get it back within 30 days.</p>
+                <div><button type="button" onClick={removeAdvisorRole} disabled={busy} style={{ ...ui.button, minHeight: 44, color: STATUS.bad, borderColor: STATUS.bad }}>Remove advisor role</button></div>
+              </>
             )}
-          </div>
+          </section>
+          <section style={{ ...card, display: "grid", gap: 10, borderColor: STATUS.badSoft }}>
+            <h2 style={h2}>Delete your account</h2>
+            <p style={{ margin: 0, fontSize: 14, color: INK.body }}>This removes every role on your account and all your data. BIG deletes it for you so nothing is left behind.</p>
+            <div><a href={deleteRequest} style={{ ...ui.button, minHeight: 44, textDecoration: "none", color: STATUS.bad, borderColor: STATUS.bad }}><Mail size={16} aria-hidden="true" /> Ask BIG to delete my account</a></div>
+          </section>
         </div>
-  
-        <div
-          style={{
-            backgroundColor: "white",
-            borderRadius: "16px",
-            boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
-            overflow: "hidden",
-            marginTop: "2rem",
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "#fafafa",
-              padding: "1.5rem 3rem",
-              borderBottom: "1px solid #f3f4f6",
-            }}
-          >
-            <h3
-              style={{
-                color: "#dc2626",
-                fontSize: "1.25rem",
-                fontWeight: "600",
-                margin: 0,
-                letterSpacing: "-0.025em",
-              }}
-            >
-              Danger Zone
-            </h3>
-            <p
-              style={{
-                color: "#6b7280",
-                fontSize: "0.95rem",
-                margin: "0.5rem 0 0 0",
-              }}
-            >
-              These actions cannot be undone. Please proceed with caution.
-            </p>
-          </div>
-  
-          <div style={{ padding: "3rem" }}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: "1.5rem",
-                padding: "1.5rem",
-                backgroundColor: "#fef2f2",
-                borderRadius: "8px",
-                border: "1px solid #fecaca",
-              }}
-            >
-              <div>
-                <h4
-                  style={{
-                    color: "#dc2626",
-                    fontSize: "1rem",
-                    fontWeight: "600",
-                    margin: "0 0 0.25rem 0",
-                  }}
-                >
-                  Delete Role
-                </h4>
-                <p
-                  style={{
-                    color: "#6b7280",
-                    fontSize: "0.9rem",
-                    margin: 0,
-                  }}
-                >
-                  Remove a specific role from your account
-                </p>
-              </div>
-              <button
-                onClick={openDeletePopup}
-                style={{
-                  padding: "0.75rem 1.5rem",
-                  backgroundColor: "#dc2626",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "8px",
-                  fontSize: "0.9rem",
-                  fontWeight: "500",
-                  cursor: "pointer",
-                  transition: "background-color 0.2s ease",
-                }}
-              >
-                Delete Role
-              </button>
-            </div>
-  
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                padding: "1.5rem",
-                backgroundColor: "#fef2f2",
-                borderRadius: "8px",
-                border: "1px solid #fecaca",
-              }}
-            >
-              <div>
-                <h4
-                  style={{
-                    color: "#dc2626",
-                    fontSize: "1rem",
-                    fontWeight: "600",
-                    margin: "0 0 0.25rem 0",
-                  }}
-                >
-                  Delete Account
-                </h4>
-                <p
-                  style={{
-                    color: "#6b7280",
-                    fontSize: "0.9rem",
-                    margin: 0,
-                  }}
-                >
-                  Permanently delete your account and all associated data
-                </p>
-              </div>
-              <button
-                onClick={handleDeleteAccount}
-                disabled={deleteLoading}
-                style={{
-                  padding: "0.75rem 1.5rem",
-                  backgroundColor: "#dc2626",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "8px",
-                  fontSize: "0.9rem",
-                  fontWeight: "500",
-                  cursor: deleteLoading ? "not-allowed" : "pointer",
-                  transition: "background-color 0.2s ease",
-                  opacity: deleteLoading ? 0.7 : 1,
-                }}
-              >
-                {deleteLoading ? "Deleting..." : "Delete Account"}
-              </button>
-            </div>
-  
-            {deleteMessage && (
-              <div style={{ marginTop: "1rem" }}>
-                <span
-                  style={{
-                    color: deleteMessage.includes("Error") ? "#dc2626" : "#059669",
-                    fontSize: "0.95rem",
-                    fontWeight: "500",
-                    padding: "0.75rem 1rem",
-                    backgroundColor: deleteMessage.includes("Error") ? "#fef2f2" : "#f0fdf4",
-                    borderRadius: "8px",
-                    display: "inline-block",
-                    border: `1px solid ${deleteMessage.includes("Error") ? "#fecaca" : "#bbf7d0"}`,
-                  }}
-                >
-                  {deleteMessage}
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-  
-        {showPopup && (
-          <div
-            style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              backgroundColor: "rgba(0, 0, 0, 0.6)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              zIndex: 1000,
-              backdropFilter: "blur(4px)",
-            }}
-          >
-            <div
-              style={{
-                backgroundColor: "white",
-                padding: "2.5rem",
-                borderRadius: "20px",
-                boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-                maxWidth: "450px",
-                width: "90%",
-              }}
-            >
-              <h3
-                style={{
-                  color: colors.textBrown,
-                  fontSize: "1.5rem",
-                  fontWeight: "600",
-                  margin: "0 0 2rem 0",
-                  textAlign: "center",
-                  letterSpacing: "-0.025em",
-                }}
-              >
-                Select a Role to Delete
-              </h3>
-  
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "1rem",
-                  marginBottom: "2rem",
-                }}
-              >
-                {userRoles.map((role) => (
-                  <button
-                    key={role}
-                    onClick={() => handleRoleClick(role)}
-                    style={{
-                      padding: "1rem 1.5rem",
-                      backgroundColor: "#dc2626",
-                      color: "white",
-                      border: "none",
-                      borderRadius: "12px",
-                      fontWeight: "500",
-                      cursor: "pointer",
-                      transition: "all 0.2s ease",
-                      fontSize: "1rem",
-                    }}
-                    onMouseOver={(e) => (e.target.style.backgroundColor = "#b91c1c")}
-                    onMouseOut={(e) => (e.target.style.backgroundColor = "#dc2626")}
-                  >
-                    {role}
-                  </button>
-                ))}
-              </div>
-  
-              <button
-                onClick={() => setShowPopup(false)}
-                style={{
-                  width: "100%",
-                  padding: "1rem",
-                  backgroundColor: colors.lightBrown,
-                  color: colors.textBrown,
-                  border: "none",
-                  borderRadius: "12px",
-                  fontWeight: "500",
-                  cursor: "pointer",
-                  transition: "background-color 0.2s ease",
-                  fontSize: "1rem",
-                }}
-                onMouseOver={(e) => (e.target.style.backgroundColor = colors.mediumBrown)}
-                onMouseOut={(e) => (e.target.style.backgroundColor = colors.lightBrown)}
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    )
+      )}
+    </main>
+  )
 }
-export default AdvisorSettings

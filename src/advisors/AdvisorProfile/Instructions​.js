@@ -94,7 +94,7 @@ export default function Instructions() {
             <div
               style={{
                 padding: "1rem",
-                backgroundColor: "#EFEBE9",
+                backgroundColor: "#F2F0E6",
                 borderRadius: "8px",
                 border: "1px solid #8D6E63",
               }}
@@ -120,7 +120,7 @@ export default function Instructions() {
             <div
               style={{
                 padding: "1rem",
-                backgroundColor: "#EFEBE9",
+                backgroundColor: "#F2F0E6",
                 borderRadius: "8px",
                 border: "1px solid #8D6E63",
               }}
@@ -146,7 +146,7 @@ export default function Instructions() {
             <div
               style={{
                 padding: "1rem",
-                backgroundColor: "#EFEBE9",
+                backgroundColor: "#F2F0E6",
                 borderRadius: "8px",
                 border: "1px solid #8D6E63",
               }}
@@ -172,7 +172,7 @@ export default function Instructions() {
             <div
               style={{
                 padding: "1rem",
-                backgroundColor: "#EFEBE9",
+                backgroundColor: "#F2F0E6",
                 borderRadius: "8px",
                 border: "1px solid #8D6E63",
               }}
@@ -198,7 +198,7 @@ export default function Instructions() {
             <div
               style={{
                 padding: "1rem",
-                backgroundColor: "#EFEBE9",
+                backgroundColor: "#F2F0E6",
                 borderRadius: "8px",
                 border: "1px solid #8D6E63",
               }}
@@ -224,7 +224,7 @@ export default function Instructions() {
             <div
               style={{
                 padding: "1rem",
-                backgroundColor: "#EFEBE9",
+                backgroundColor: "#F2F0E6",
                 borderRadius: "8px",
                 border: "1px solid #8D6E63",
               }}
@@ -263,7 +263,7 @@ export default function Instructions() {
           </h3>
           <div
             style={{
-              backgroundColor: "#D7CCC8",
+              backgroundColor: "#E4E4E4",
               border: "1px solid #8D6E63",
               borderRadius: "8px",
               padding: "1rem",
@@ -298,7 +298,7 @@ export default function Instructions() {
         >
           <p
             style={{
-              color: "#EFEBE9",
+              color: "#F2F0E6",
               fontSize: "1rem",
               fontWeight: "500",
             }}
