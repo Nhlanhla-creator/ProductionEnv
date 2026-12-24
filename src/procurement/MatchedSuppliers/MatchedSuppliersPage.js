@@ -307,7 +307,7 @@ export default function MatchedSuppliersPage() {
       )}
 
       {needsUnknown && !loading && (
-        <div role="status" style={{ display: "flex", flexWrap: "wrap", gap: "12px 20px", alignItems: "center", justifyContent: "space-between", background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "16px 20px", marginBottom: "16px", color: "var(--wl-text, #4A352F)" }}>
+        <div role="status" style={{ display: "flex", flexWrap: "wrap", gap: "12px 20px", alignItems: "center", justifyContent: "space-between", background: "#FFFFFF", border: "1px solid var(--wl-border, #E4E4E4)", borderRadius: "10px", padding: "16px 20px", marginBottom: "16px", color: "var(--wl-text, #4A352F)" }}>
           <span><strong style={{ fontWeight: 600 }}>Tell us what you buy to see your matches.</strong> Until then we can list suppliers, but not say which ones fit.</span>
           <Link to="/procurement/profile" style={{ background: "var(--wl-primary, #4A352F)", color: "#FFFFFF", borderRadius: "8px", padding: "11px 18px", fontWeight: 600, textDecoration: "none" }}>Say what we buy</Link>
         </div>

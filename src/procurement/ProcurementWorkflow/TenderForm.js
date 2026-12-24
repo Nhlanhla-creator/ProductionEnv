@@ -18,13 +18,13 @@ export const EMPTY_TENDER = {
 const labelStyle = { display: "block", fontSize: "0.82rem", fontWeight: 600, color: "var(--wl-text, #4A352F)", marginBottom: "5px" }
 const inputStyle = {
   width: "100%", boxSizing: "border-box", minHeight: "44px", padding: "9px 12px", fontSize: "0.9rem", fontWeight: 400, fontFamily: "inherit",
-  color: "var(--wl-text, #4A352F)", background: "var(--wl-surface, #FFFFFF)", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "8px",
+  color: "var(--wl-text, #4A352F)", background: "var(--wl-surface, #FFFFFF)", border: "1px solid var(--wl-border, #E4E4E4)", borderRadius: "8px",
 }
 const button = { minHeight: "44px", padding: "9px 18px", borderRadius: "8px", fontSize: "0.88rem", fontWeight: 600, fontFamily: "inherit", cursor: "pointer" }
-export const plainButton = { ...button, border: "1px solid var(--wl-border, #E6D7C3)", background: "var(--wl-surface, #FFFFFF)", color: "var(--wl-text, #4A352F)" }
+export const plainButton = { ...button, border: "1px solid var(--wl-border, #E4E4E4)", background: "var(--wl-surface, #FFFFFF)", color: "var(--wl-text, #4A352F)" }
 export const mainButton = { ...button, border: "none", background: "var(--wl-primary, #4A352F)", color: "#FFFFFF" }
 const legend = { fontSize: "1rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)", padding: 0, marginBottom: "10px" }
-const group = { border: "none", borderTop: "1px solid var(--wl-border, #E6D7C3)", margin: 0, padding: "16px 0 0", minWidth: 0, display: "grid", gap: "14px" }
+const group = { border: "none", borderTop: "1px solid var(--wl-border, #E4E4E4)", margin: 0, padding: "16px 0 0", minWidth: 0, display: "grid", gap: "14px" }
 const hint = { fontSize: "0.78rem", color: "var(--wl-text-muted, #6D4C41)" }
 
 function Field({ name, label, error, children }) {
@@ -129,7 +129,7 @@ export default function TenderForm({ tender, shared, preferredCount, hasName = t
           <fieldset style={group}>
             <legend style={legend}>Who can see it</legend>
             {AUDIENCE_CHOICES.map(([v, title, text], i) => (
-              <label key={v} style={{ display: "flex", gap: "10px", alignItems: "flex-start", cursor: "pointer", padding: "12px 14px", borderRadius: "10px", border: `${form.audience === v ? 2 : 1}px solid ${form.audience === v ? "var(--wl-primary, #4A352F)" : "var(--wl-border, #E6D7C3)"}` }}>
+              <label key={v} style={{ display: "flex", gap: "10px", alignItems: "flex-start", cursor: "pointer", padding: "12px 14px", borderRadius: "10px", border: `${form.audience === v ? 2 : 1}px solid ${form.audience === v ? "var(--wl-primary, #4A352F)" : "var(--wl-border, #E4E4E4)"}` }}>
                 <input id={i === 0 ? "tender-audience" : undefined} type="radio" name="audience" value={v} checked={form.audience === v} onChange={set("audience")} style={{ marginTop: "3px" }} />
                 <span style={{ display: "grid", gap: "2px", fontSize: "0.88rem", color: "var(--wl-text, #4A352F)" }}><strong style={{ fontWeight: 600 }}>{title}</strong><span style={hint}>{text}{v === "preferred_suppliers" && Number.isFinite(preferredCount) ? ` You have ${preferredCount} now.` : ""}</span></span>
               </label>
@@ -141,7 +141,7 @@ export default function TenderForm({ tender, shared, preferredCount, hasName = t
 
       {errors.publish && <div role="alert" style={{ ...hint, color: "#B3261E", fontSize: "0.85rem" }}>{errors.publish}</div>}
       {Object.keys(errors).some((k) => k !== "publish" && k !== "audience") && <div role="alert" style={{ ...hint, color: "#B3261E", fontSize: "0.85rem" }}>Check the answers marked in red.</div>}
-      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: "10px", borderTop: "1px solid var(--wl-border, #E6D7C3)", paddingTop: "16px" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: "10px", borderTop: "1px solid var(--wl-border, #E4E4E4)", paddingTop: "16px" }}>
         <button type="button" onClick={onCancel} style={plainButton}>Cancel</button>
         {shared && !published && <button type="button" disabled={busy} onClick={() => run(false)} style={plainButton}>Save as draft</button>}
         <button type="submit" disabled={busy} style={{ ...mainButton, opacity: busy ? 0.6 : 1 }}>{busy ? "Saving…" : shared && !published ? "Publish" : tender ? "Save changes" : "Save tender"}</button>
