@@ -7,7 +7,7 @@ let mockPush, mockInvites
 jest.mock("react-router-dom", () => ({ __esModule: true, useLocation: () => ({ search: "" }), useNavigate: () => () => {} }), { virtual: true })
 jest.mock("../../services/settingsSync", () => ({ PERSON: "p", linkSetting: () => () => {}, saveSetting: (a, b, c, k, v) => global.localStorage.setItem(k, JSON.stringify(v)) }))
 jest.mock("../../shared/calendar/calendarUtils", () => ({ toDate: (v) => new Date(v), slotKey: (s) => `${s.date}_${s.timeSlots[0].start}` }))
-jest.mock("../service", () => ({ MAX_FILE: 10, mailbox: jest.fn(), watchMessages: jest.fn(), watchInvites: jest.fn(), loadPeople: jest.fn(), myName: jest.fn(), lookUpName: jest.fn(), sendMessage: jest.fn(), markRead: jest.fn(), answerTermSheet: jest.fn(), uploadSigned: jest.fn(), confirmTime: jest.fn(), setDeleted: jest.fn() }))
+jest.mock("../service", () => ({ MAX_FILE: 10, mailbox: jest.fn(), watchMessages: jest.fn(), watchInvites: jest.fn(), loadPeople: jest.fn(), myName: jest.fn(), lookUpName: jest.fn(), sendMessage: jest.fn(), markRead: jest.fn(), answerTermSheet: jest.fn(), uploadSigned: jest.fn(), confirmTime: jest.fn(), isInterview: (i) => i?.collection === "internCalendarEvents", answerInvite: jest.fn(), setDeleted: jest.fn() }))
 
 const start = async (box = { uid: "me", readOnly: false }) => {
   localStorage.clear()
@@ -74,4 +74,19 @@ test("a meeting time is picked in the conversation", async () => {
   fireEvent.click(screen.getByRole("button", { name: /10:00 to 11:00/ }))
   await act(async () => { fireEvent.click(button("Confirm this time")) })
   expect(api.confirmTime).toHaveBeenCalledWith(expect.objectContaining({ me: "me", name: "My Co" }))
+})
+
+test("an intern can decline a host's interview with a reason; other meetings have no such button", async () => {
+  const invite = { docId: "e", isInvitation: true, to: "me", createdBy: "host", requesterName: "Test Host", status: "pending", availableDates: [{ date: "2099-01-04", timeSlots: [{ start: "10:00", end: "11:00" }], status: "available" }] }
+  await start(); await act(async () => { mockPush([]); mockInvites([invite]) })
+  expect(screen.queryByRole("button", { name: "None of these suit me" })).toBeNull()
+  cleanup()
+  api.answerInvite.mockResolvedValue({ told: true })
+  await start(); await act(async () => { mockPush([]); mockInvites([{ ...invite, collection: "internCalendarEvents" }]) })
+  fireEvent.click(button("None of these suit me"))
+  expect(button("Decline and send").disabled).toBe(true)
+  fireEvent.change(screen.getByLabelText(/Tell Test Host why/), { target: { value: "Exams that week" } })
+  await act(async () => { fireEvent.click(button("Decline and send")) })
+  expect(api.answerInvite).toHaveBeenCalledWith(expect.objectContaining({ reason: "Exams that week", me: "me" }))
+  expect(screen.getByText(/Declined. Test Host has been told/)).toBeTruthy()
 })

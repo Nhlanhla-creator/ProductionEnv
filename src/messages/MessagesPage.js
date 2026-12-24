@@ -134,12 +134,31 @@ function SignCard({ message, onAnswer, onAsk, upload }) {
   )
 }
 
-function MeetCard({ invite, name, calendar, onConfirm }) {
+function MeetCard({ invite, name, calendar, onConfirm, onDecline }) {
   const slots = openSlots(invite)
   const [pick, setPick] = useState("")
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState("")
+  const [reason, setReason] = useState(null) // null until they choose to decline
   const chosen = slots.find((s) => s.key === pick)
+  const run = async (action, failed) => {
+    setBusy(true); setProblem("")
+    try { await action() } catch (e) { setProblem(e?.message || failed); setBusy(false) }
+  }
+  if (reason !== null) {
+    return (
+      <ActionCard colour={ACCENTS.violet} icon={CalendarDays} title="Decline these times" side={invite.location || ""}>
+        <label style={{ display: "grid", gap: 6, fontSize: 14, fontWeight: 600, color: INK.ink }}>Tell {name} why, so they can suggest other times
+          <textarea rows={2} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} style={{ ...ui.field, fontWeight: 400 }} />
+        </label>
+        <Problem>{problem}</Problem>
+        <Row>
+          <button type="button" disabled={!reason.trim() || busy} style={{ ...PRIMARY, background: STATUS.bad, borderColor: STATUS.bad, opacity: reason.trim() ? 1 : 0.55 }} onClick={() => run(() => onDecline(invite, reason), "Your answer wasn't saved. Please try again.")}>{busy ? "Sending…" : "Decline and send"}</button>
+          <button type="button" disabled={busy} onClick={() => { setReason(null); setProblem("") }} style={PLAIN}>Go back</button>
+        </Row>
+      </ActionCard>
+    )
+  }
   return (
     <ActionCard colour={ACCENTS.violet} icon={CalendarDays} title="Pick a time" side={invite.location || ""}>
       {invite.title && <div style={{ color: INK.ink, fontWeight: 600 }}>{invite.title}</div>}
@@ -152,10 +171,8 @@ function MeetCard({ invite, name, calendar, onConfirm }) {
       </div>
       <Problem>{problem}</Problem>
       <Row>
-        <button type="button" disabled={!chosen || busy} style={{ ...PRIMARY, opacity: chosen ? 1 : 0.55 }} onClick={async () => {
-          setBusy(true); setProblem("")
-          try { await onConfirm(invite, chosen.slot) } catch (e) { setProblem(e?.message || "That time wasn't saved. Please try again."); setBusy(false) }
-        }}>{busy ? "Saving…" : "Confirm this time"}</button>
+        <button type="button" disabled={!chosen || busy} style={{ ...PRIMARY, opacity: chosen ? 1 : 0.55 }} onClick={() => run(() => onConfirm(invite, chosen.slot), "That time wasn't saved. Please try again.")}>{busy ? "Saving…" : "Confirm this time"}</button>
+        {onDecline && <button type="button" disabled={busy} onClick={() => setReason("")} style={PLAIN}>None of these suit me</button>}
         <a href={calendar} style={{ ...PLAIN, borderColor: "transparent" }}>Open my calendar</a>
       </Row>
     </ActionCard>
@@ -372,7 +389,8 @@ export default function MessagesPage() {
                 {!big && !open.items.length && !open.need && <div style={{ margin: "auto", color: INK.muted, fontSize: 14 }}>Say hello to start the conversation.</div>}
                 {answered.map((m) => <div key={m.id} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14, fontWeight: 600, color: m.termsheetResponse.status === "declined" ? STATUS.bad : STATUS.good }}><Check size={18} aria-hidden="true" />{ANSWER[m.termsheetResponse.status] || "You answered"} the {isAgreement(m) ? "agreement" : "term sheet"}</div>)}
                 {!readOnly && open.need?.kind === "sign" && <SignCard key={open.need.message.id} message={open.need.message} upload={(mid, f) => api.uploadSigned(uid, mid, f)} onAsk={() => ask("")} onAnswer={(a) => api.answerTermSheet({ ...a, me: uid, name: me, toName: open.name })} />}
-                {!readOnly && open.need?.kind === "meet" && <MeetCard key={open.need.invite.docId} invite={open.need.invite} name={open.name} calendar={pathOn(dashboard, "/calendar")} onConfirm={async (invite, slot) => { await api.confirmTime({ invite, slot, me: uid, name: me }); setNote(`Booked. It's in your calendar, and ${open.name} has been told.`) }} />}
+                {!readOnly && open.need?.kind === "meet" && <MeetCard key={open.need.invite.docId} invite={open.need.invite} name={open.name} calendar={pathOn(dashboard, "/calendar")} onConfirm={async (invite, slot) => { const done = await api.confirmTime({ invite, slot, me: uid, name: me }); setNote(done?.told === false ? `Booked. It's in your calendar, but the message to ${open.name} wasn't sent. Please send them one.` : `Booked. It's in your calendar, and ${open.name} has been told.`) }}
+                  onDecline={api.isInterview(open.need.invite) ? async (invite, reason) => { const done = await api.answerInvite({ invite, reason, me: uid, name: me }); setNote(done.told ? `Declined. ${open.name} has been told and can suggest other times.` : `Declined, but the message to ${open.name} wasn't sent. Please send them one.`) } : undefined} />}
                 {!readOnly && open.need?.kind === "quote" && (
                   <ActionCard colour={ACCENTS.teal} icon={FileText} title="They want a quote">
                     <Row>
