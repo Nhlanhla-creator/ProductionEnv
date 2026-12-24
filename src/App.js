@@ -155,12 +155,6 @@ import ProgramSponsorProgramDetails from "./program_sponsor/UniversalProfile/Pro
 // Advisor Profile Components
 import AdvisorProfile from "./advisors/AdvisorProfile/advisor-profile"
 import ProfileTracker from "./advisors/AdvisorProfile/advisorTracker"
-import PersonalProfessionalOverview from "./advisors/AdvisorProfile/PersonalProfessional"
-import ContactDetails from "./advisors/AdvisorProfile/Contacts"
-import SelectionCriteria from "./advisors/AdvisorProfile/SelectionCriteria"
-import ProfessionalCredentials from "./advisors/AdvisorProfile/ProfessionalCredentialss"
-import RequiredDocuments from "./advisors/AdvisorProfile/RequiredDocuments"
-import DeclarationConsent from "./advisors/AdvisorProfile/Consent"
 
 // ─── Associator Components ────────────────────────────────────────────────────
 import AssociateHeader from "./associator/AssociateHeader/header"
@@ -588,9 +582,6 @@ function App() {
     setFormData((prev) => ({ ...prev, [section]: { ...prev[section], ...data } }))
   }
 
-  const updateAdvisorData = (section, data) => {
-    setFormData((prev) => ({ ...prev, advisorProfile: { ...prev.advisorProfile, [section]: data } }))
-  }
 
   const updateInternData = (section, data) => {
     setFormData((prev) => ({ ...prev, internProfile: { ...prev.internProfile, [section]: data } }))
@@ -974,30 +965,6 @@ function App() {
         ) : (<p>Loading data...</p>)}
       </div>
     </SupportProgramLayout>
-  )
-
-  const renderAdvisorProfileSection = (Component, section) => (
-    <AdvisorLayout>
-      <h1 className="text-3xl font-bold text-brown-800 mb-8">Advisor Profile</h1>
-      <ProfileTracker
-        sections={[
-          { id: "personal-professional-overview", title: "Personal & Professional Overview" },
-          { id: "contact-details", title: "Contact Details" },
-          { id: "selection-criteria", title: "Selection Criteria" },
-          { id: "professional-credentials", title: "Professional Credentials" },
-          { id: "required-documents", title: "Required Documents" },
-          { id: "declaration-consent", title: "Declaration & Consent" },
-        ]}
-        currentSection={section}
-        completedSections={new Set()}
-        onSectionChange={() => {}}
-      />
-      <div className="bg-white rounded-lg shadow-md p-6 mt-6">
-        {formData.advisorProfile[section] !== undefined ? (
-          <Component data={formData.advisorProfile[section]} updateData={(data) => updateAdvisorData(section, data)} />
-        ) : (<p>Loading data...</p>)}
-      </div>
-    </AdvisorLayout>
   )
 
   const renderInternProfileSection = (Component, section) => (
@@ -1391,12 +1358,7 @@ function App() {
         <Route path="/advisor/billing/history" element={<Navigate to="/advisor-plan" replace />} />
 
         {/* Advisor Profile Sub-Routes */}
-        <Route path="/advisor-profile/personal-professional-overview" element={renderAdvisorProfileSection(PersonalProfessionalOverview, "personalProfessionalOverview")} />
-        <Route path="/advisor-profile/contact-details" element={renderAdvisorProfileSection(ContactDetails, "contactDetails")} />
-        <Route path="/advisor-profile/selection-criteria" element={renderAdvisorProfileSection(SelectionCriteria, "selectionCriteria")} />
-        <Route path="/advisor-profile/professional-credentials" element={renderAdvisorProfileSection(ProfessionalCredentials, "professionalCredentials")} />
-        <Route path="/advisor-profile/required-documents" element={renderAdvisorProfileSection(RequiredDocuments, "requiredDocuments")} />
-        <Route path="/advisor-profile/declaration-consent" element={renderAdvisorProfileSection(DeclarationConsent, "declarationConsent")} />
+        <Route path="/advisor-profile/*" element={<Navigate to="/advisor-profile" replace />} />
 
         {/* Intern Profile Sub-Routes */}
         <Route path="/intern-profile/instructions" element={renderInternProfileSection(Instructions, "instructions")} />
@@ -1573,7 +1535,7 @@ function App() {
         <Route path="/applications/product-application" element={<Navigate to="/applications/product" replace />} />
         <Route path="/applications/advisory-application" element={<Navigate to="/applications/advisory" replace />} />
         <Route path="/advisor" element={<Navigate to="/advisor-profile" replace />} />
-        <Route path="/advisor-profile-main" element={<Navigate to="/advisor-profile/personal-professional-overview" replace />} />
+        <Route path="/advisor-profile-main" element={<Navigate to="/advisor-profile" replace />} />
         <Route path="/advisor-matches" element={<Navigate to="/find-advisors" replace />} />
         <Route path="/intern" element={<Navigate to="/intern-home" replace />} />
         <Route path="/intern-profile-main" element={<Navigate to="/intern-profile/instructions" replace />} />

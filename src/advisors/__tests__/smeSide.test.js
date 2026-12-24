@@ -1,7 +1,7 @@
 /** What the SME/NGO sees (23 Dec 2026): five stages, one badge, plain words. */
 jest.mock("../../firebaseConfig", () => ({ db: {}, storage: {}, auth: {} }))
 import { NOT_ASKED, SME_STAGES, ADVISOR_STAGES, readable, smeStageLabel, smeStageOf, stageOf, verifiedByBig } from "../advisorModel"
-import { advisorFacts } from "../../smses/MyAdvisorMatches/AdvisorDetailsModal"
+import { advisorFacts } from "../advisorModel"
 
 test("both sides use the same five stages, and a match not asked yet is outside them", () => {
   expect(SME_STAGES.map((s) => [s.id, s.label])).toEqual(ADVISOR_STAGES.map((s) => [s.id, s.label]))

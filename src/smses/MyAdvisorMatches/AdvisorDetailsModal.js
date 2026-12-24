@@ -11,7 +11,7 @@ import { doc, getDoc } from "firebase/firestore"
 import { Linkedin, Lock, Mail, MapPin, Phone, ShieldCheck } from "lucide-react"
 import { db } from "../../firebaseConfig"
 import { BRAND, INK, RADIUS, ROLE, STATUS, TYPE } from "../../design/kit"
-import { availabilityOf, readable, verifiedByBig } from "../../advisors/advisorModel"
+import { advisorFacts, availabilityOf, readable, verifiedByBig } from "../../advisors/advisorModel"
 import { sharedContact } from "../../advisors/confirmWork"
 import { Dialog } from "../../advisors/AdvisorRequests/dialogs"
 
@@ -19,24 +19,6 @@ const chip = (bg = ROLE.tagBg, fg = INK.ink) => ({ display: "inline-flex", align
 const h3 = { ...TYPE.small, fontWeight: 600, color: INK.ink, margin: "0 0 6px" }
 const initials = (name) => String(name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?"
 const webLink = (v) => { const s = String(v || "").trim(); return /^https?:\/\//i.test(s) ? s : /^(www\.)?linkedin\.com\//i.test(s) ? `https://${s}` : "" }
-
-/** The facts to show, leaving out anything the advisor hasn't given. */
-export function advisorFacts(formData = {}) {
-  const p = formData.personalProfessionalOverview || {}
-  const s = formData.selectionCriteria || {}
-  const c = formData.contactDetails || {}
-  return [
-    ["Works as", readable(s.preferredAdvisorRole)],
-    ["Helps with", readable(s.advisorySupportType)],
-    ["Expertise", readable(p.functionalExpertise)],
-    ["Sectors", readable(p.industryExperience)],
-    ["Stage of business", readable(s.smeStageFit)],
-    ["Time available", s.timeCommitment ? `${readable(s.timeCommitment)} hours a month` : ""],
-    ["Way of working", readable(s.preferredEngagementStyle)],
-    ["Works remotely", c.remoteVirtualAvailable ? "Yes" : ""],
-    ["How they charge", readable(s.compensationModel)],
-  ].filter(([, v]) => v)
-}
 
 export default function AdvisorDetailsModal({ advisor, isOpen, onClose }) {
   const [profile, setProfile] = useState(undefined)
