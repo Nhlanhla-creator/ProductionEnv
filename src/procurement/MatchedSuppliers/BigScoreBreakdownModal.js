@@ -102,10 +102,10 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
             </div>
             <div>
               <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px", color: "var(--wl-border, #D7CCC8)" }}>
-                Platform Readiness Engine
+                BIG Score
               </div>
               <h3 style={{ margin: "2px 0 0 0", fontSize: "1.15rem", fontWeight: 700, color: "#FFFFFF" }}>
-                BIG Score Breakdown
+                What makes up the score
               </h3>
               <div style={{ fontSize: "0.775rem", color: "var(--wl-border, #D7CCC8)" }}>{supplier.name}</div>
             </div>
@@ -232,7 +232,7 @@ export default function BigScoreBreakdownModal({ isOpen, onClose, supplier }) {
               cursor: "pointer",
             }}
           >
-            Close Breakdown
+            Close
           </button>
         </div>
       </div>

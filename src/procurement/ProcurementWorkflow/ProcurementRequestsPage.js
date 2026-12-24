@@ -20,6 +20,22 @@ import BigScoreBreakdownModal from "../MatchedSuppliers/BigScoreBreakdownModal"
 import PassportBreakdownModal from "../MatchedSuppliers/PassportBreakdownModal"
 import MatchReasonDrawer from "../MatchedSuppliers/MatchReasonDrawer"
 import ProcurementSupplierModal from "../SupplierDetail/ProcurementSupplierModal"
+import { day } from "../data/words"
+
+// On a phone each row becomes a card: its heading first, then every value with its label
+const PHONE_CSS = `
+@media (max-width: 640px) {
+  .prism-tenders { padding: 16px 12px !important; }
+  .prism-cards, .prism-cards tbody { display: block; }
+  .prism-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .prism-cards tr { display: block; margin: 12px; padding: 14px; border: 1px solid var(--wl-border, #E6D7C3); border-radius: 10px; background: var(--wl-surface, #FFFFFF); }
+  .prism-cards td { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 36px; padding: 4px 0 !important; text-align: right !important; white-space: normal !important; }
+  .prism-cards td[data-label]::before { content: attr(data-label); text-align: left; font-weight: 400; color: var(--wl-text-muted, #6D4C41); }
+  .prism-cards td:not([data-label]) { display: block; text-align: left !important; padding-bottom: 8px !important; }
+  .prism-cards button { min-height: 44px; }
+  .prism-form-row { grid-template-columns: minmax(0, 1fr) !important; }
+}
+`
 
 const EMPTY_FORM = {
   tenderName: "",
@@ -76,7 +92,7 @@ function PassportBadge({ supplier, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      title="Click to inspect statutory passport details"
+      title="See which documents are missing"
       style={{
         display: "inline-flex",
         alignItems: "center",
@@ -218,6 +234,7 @@ export default function ProcurementRequestsPage() {
 
   return (
     <div
+      className="prism-tenders"
       style={{
         padding: "24px 32px",
         minHeight: "100vh",
@@ -225,6 +242,7 @@ export default function ProcurementRequestsPage() {
         color: "var(--wl-text, #4A352F)",
       }}
     >
+      <style>{PHONE_CSS}</style>
       {/* Page Header */}
       <div
         style={{
@@ -244,7 +262,7 @@ export default function ProcurementRequestsPage() {
             </h1>
           </div>
           <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-            Publish and manage tenders, track due dates and status overrides, and review respondent bids.
+            Your tenders, their closing dates and the bids you receive.
           </p>
         </div>
 
@@ -265,7 +283,7 @@ export default function ProcurementRequestsPage() {
             gap: "6px",
           }}
         >
-          <Plus size={16} /> Add Tender
+          <Plus size={16} /> Add a tender
         </button>
       </div>
 
@@ -297,7 +315,7 @@ export default function ProcurementRequestsPage() {
             />
             <input
               type="text"
-              placeholder="Search by tender name, tender number, or department..."
+              placeholder="Search by name, number or department"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{
@@ -319,7 +337,7 @@ export default function ProcurementRequestsPage() {
             onChange={(e) => setDepartmentFilter(e.target.value)}
             style={filterSelectStyle}
           >
-            <option value="all">All Departments</option>
+            <option value="all">All departments</option>
             {departments.map((dep) => (
               <option key={dep} value={dep}>
                 {dep}
@@ -332,7 +350,7 @@ export default function ProcurementRequestsPage() {
             onChange={(e) => setStatusFilter(e.target.value)}
             style={filterSelectStyle}
           >
-            <option value="all">All Statuses</option>
+            <option value="all">Any status</option>
             <option value="Open">Open</option>
             <option value="Closed">Closed</option>
           </select>
@@ -340,7 +358,7 @@ export default function ProcurementRequestsPage() {
 
         {/* Tenders Table */}
         <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.85rem" }}>
+          <table className="prism-cards" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.85rem" }}>
             <thead>
               <tr
                 style={{
@@ -348,12 +366,12 @@ export default function ProcurementRequestsPage() {
                   color: "#FFFFFF",
                 }}
               >
-                <th style={thStyle}>Tender Name</th>
-                <th style={thStyle}>Tender Number</th>
+                <th style={thStyle}>Tender</th>
+                <th style={thStyle}>Number</th>
                 <th style={thStyle}>Department</th>
-                <th style={thStyle}>Briefing Date</th>
-                <th style={thStyle}>Due Date</th>
-                <th style={thStyle}>Revised Due Date</th>
+                <th style={thStyle}>Briefing</th>
+                <th style={thStyle}>Closes</th>
+                <th style={thStyle}>New closing date</th>
                 <th style={thStyle}>Status</th>
                 <th style={{ ...thStyle, textAlign: "center" }}>Bids</th>
               </tr>
@@ -393,40 +411,33 @@ export default function ProcurementRequestsPage() {
                       </button>
                     </td>
 
-                    {/* 2. Tender Number */}
-                    <td style={{ padding: "14px 16px", fontWeight: 600, whiteSpace: "nowrap" }}>
-                      {tender.tenderNumber}
+                    {/* 2. Tender number */}
+                    <td data-label="Number" style={{ padding: "14px 16px", fontWeight: 600, whiteSpace: "nowrap" }}>
+                      {tender.tenderNumber || "—"}
                     </td>
 
                     {/* 3. Department */}
-                    <td style={{ padding: "14px 16px", color: "var(--wl-text-muted, #6D4C41)" }}>
+                    <td data-label="Department" style={{ padding: "14px 16px", color: "var(--wl-text-muted, #6D4C41)" }}>
                       {tender.department || "—"}
                     </td>
 
                     {/* 4. Briefing Date */}
-                    <td style={{ padding: "14px 16px", whiteSpace: "nowrap" }}>
-                      {tender.briefingDate || "—"}
+                    <td data-label="Briefing" style={{ padding: "14px 16px", whiteSpace: "nowrap" }}>
+                      {day(tender.briefingDate, "—")}
                     </td>
 
                     {/* 5. Due Date */}
-                    <td
-                      style={{
-                        padding: "14px 16px",
-                        whiteSpace: "nowrap",
-                        textDecoration: tender.revisedDueDate ? "line-through" : "none",
-                        opacity: tender.revisedDueDate ? 0.6 : 1,
-                      }}
-                    >
-                      {tender.dueDate || "—"}
+                    <td data-label="Closes" style={{ padding: "14px 16px", whiteSpace: "nowrap" }}>
+                      {tender.revisedDueDate ? <s>{day(tender.dueDate, "—")}</s> : day(tender.dueDate, "—")}
                     </td>
 
                     {/* 6. Revised Due Date */}
-                    <td style={{ padding: "14px 16px", whiteSpace: "nowrap", fontWeight: tender.revisedDueDate ? 700 : 400 }}>
-                      {tender.revisedDueDate || "—"}
+                    <td data-label="New closing date" style={{ padding: "14px 16px", whiteSpace: "nowrap", fontWeight: tender.revisedDueDate ? 700 : 400 }}>
+                      {day(tender.revisedDueDate, "—")}
                     </td>
 
                     {/* 7. Status */}
-                    <td style={{ padding: "14px 16px", whiteSpace: "nowrap" }}>
+                    <td data-label="Status" style={{ padding: "14px 16px", whiteSpace: "nowrap" }}>
                       <span
                         style={{
                           display: "inline-flex",
@@ -454,7 +465,7 @@ export default function ProcurementRequestsPage() {
                     </td>
 
                     {/* 8. Bids (Clickable Respondents Count) */}
-                    <td style={{ padding: "14px 16px", textAlign: "center", whiteSpace: "nowrap" }}>
+                    <td data-label="Bids" style={{ padding: "14px 16px", textAlign: "center", whiteSpace: "nowrap" }}>
                       <button
                         type="button"
                         onClick={() => setBidsTenderId(tender.id)}
@@ -534,15 +545,15 @@ export default function ProcurementRequestsPage() {
                   }}
                 >
                   {modalMode === "create"
-                    ? "New Tender"
+                    ? "New tender"
                     : modalMode === "edit"
-                    ? "Edit Tender"
-                    : activeTender?.tenderNumber || "Tender Overview"}
+                    ? "Change tender"
+                    : activeTender?.tenderNumber || "Tender"}
                 </div>
                 <h2 style={{ margin: "2px 0 0", fontSize: "1.2rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
                   {modalMode === "create"
-                    ? "Add New Tender"
-                    : activeTender?.tenderName || "Tender Details"}
+                    ? "Add a tender"
+                    : activeTender?.tenderName || "Tender"}
                 </h2>
               </div>
 
@@ -583,25 +594,26 @@ export default function ProcurementRequestsPage() {
             {modalMode === "overview" && activeTender && (
               <div style={{ padding: "22px 24px", display: "flex", flexDirection: "column", gap: "18px" }}>
                 <div
+                  className="prism-form-row"
                   style={{
                     display: "grid",
                     gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
                     gap: "12px",
                   }}
                 >
-                  <InfoCell label="Tender Number" value={activeTender.tenderNumber} />
+                  <InfoCell label="Number" value={activeTender.tenderNumber} />
                   <InfoCell label="Department" value={activeTender.department || "—"} />
                   <InfoCell
                     label="Status"
                     value={
                       activeTender.isManuallyClosed
-                        ? "Closed (Manual Override)"
+                        ? "Closed by you"
                         : activeTender.computedStatus
                     }
                   />
-                  <InfoCell label="Briefing Date" value={activeTender.briefingDate || "—"} />
-                  <InfoCell label="Due Date" value={activeTender.dueDate || "—"} />
-                  <InfoCell label="Revised Due Date" value={activeTender.revisedDueDate || "—"} />
+                  <InfoCell label="Briefing" value={day(activeTender.briefingDate, "—")} />
+                  <InfoCell label="Closes" value={day(activeTender.dueDate, "—")} />
+                  <InfoCell label="New closing date" value={day(activeTender.revisedDueDate, "—")} />
                 </div>
 
                 {activeTender.overview && (
@@ -677,7 +689,7 @@ export default function ProcurementRequestsPage() {
                         gap: "6px",
                       }}
                     >
-                      <Lock size={14} /> Close Tender Now
+                      <Lock size={14} /> Close this tender
                     </button>
                   ) : activeTender.statusOverride === "Closed" &&
                     (((activeTender.revisedDueDate || "").trim() || (activeTender.dueDate || "").trim()) >= todayStr) ? (
@@ -698,11 +710,11 @@ export default function ProcurementRequestsPage() {
                         gap: "6px",
                       }}
                     >
-                      <Unlock size={14} /> Reopen Tender
+                      <Unlock size={14} /> Open again
                     </button>
                   ) : (
                     <span style={{ fontSize: "0.78rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-                      Closed past due date — edit Revised Due Date to reopen.
+                      The closing date has passed. To open it again, press Edit and give a new closing date.
                     </span>
                   )}
                 </div>
@@ -716,7 +728,7 @@ export default function ProcurementRequestsPage() {
                 style={{ padding: "22px 24px", display: "flex", flexDirection: "column", gap: "14px" }}
               >
                 <div>
-                  <label style={labelStyle}>Tender Name *</label>
+                  <label style={labelStyle}>Tender name *</label>
                   <input
                     type="text"
                     required
@@ -727,9 +739,9 @@ export default function ProcurementRequestsPage() {
                   />
                 </div>
 
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+                <div className="prism-form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                   <div>
-                    <label style={labelStyle}>Tender Number *</label>
+                    <label style={labelStyle}>Tender number *</label>
                     <input
                       type="text"
                       required
@@ -752,9 +764,9 @@ export default function ProcurementRequestsPage() {
                   </div>
                 </div>
 
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px" }}>
+                <div className="prism-form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px" }}>
                   <div>
-                    <label style={labelStyle}>Briefing Date</label>
+                    <label style={labelStyle}>Briefing date</label>
                     <input
                       type="date"
                       value={formData.briefingDate}
@@ -763,7 +775,7 @@ export default function ProcurementRequestsPage() {
                     />
                   </div>
                   <div>
-                    <label style={labelStyle}>Due Date *</label>
+                    <label style={labelStyle}>Closing date *</label>
                     <input
                       type="date"
                       required
@@ -773,7 +785,7 @@ export default function ProcurementRequestsPage() {
                     />
                   </div>
                   <div>
-                    <label style={labelStyle}>Revised Due Date</label>
+                    <label style={labelStyle}>New closing date</label>
                     <input
                       type="date"
                       value={formData.revisedDueDate}
@@ -790,8 +802,8 @@ export default function ProcurementRequestsPage() {
                     onChange={(e) => setFormData({ ...formData, statusOverride: e.target.value })}
                     style={inputStyle}
                   >
-                    <option value="auto">Open (Auto-closes after Due Date)</option>
-                    <option value="Closed">Closed (Manual Override)</option>
+                    <option value="auto">Open until the closing date</option>
+                    <option value="Closed">Closed</option>
                   </select>
                 </div>
 
@@ -799,7 +811,7 @@ export default function ProcurementRequestsPage() {
                   <label style={labelStyle}>Overview</label>
                   <textarea
                     rows={3}
-                    placeholder="Brief summary of the tender scope..."
+                    placeholder="What the work is"
                     value={formData.overview}
                     onChange={(e) => setFormData({ ...formData, overview: e.target.value })}
                     style={{ ...inputStyle, resize: "vertical" }}
@@ -840,7 +852,7 @@ export default function ProcurementRequestsPage() {
                       cursor: "pointer",
                     }}
                   >
-                    {modalMode === "create" ? "Publish Tender" : "Save Changes"}
+                    {modalMode === "create" ? "Save tender" : "Save changes"}
                   </button>
                 </div>
               </form>
@@ -884,8 +896,7 @@ export default function ProcurementRequestsPage() {
                   {activeBidsTender.tenderNumber} • {activeBidsTender.department}
                 </div>
                 <h2 style={{ margin: "2px 0 0", fontSize: "1.18rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
-                  Tender Respondents ({activeBidsTender.bidsCount}{" "}
-                  {activeBidsTender.bidsCount === 1 ? "Bid" : "Bids"}) — {activeBidsTender.tenderName}
+                  {activeBidsTender.bidsCount} {activeBidsTender.bidsCount === 1 ? "bid" : "bids"} for {activeBidsTender.tenderName}
                 </h2>
               </div>
 
@@ -909,10 +920,10 @@ export default function ProcurementRequestsPage() {
                     fontSize: "0.9rem",
                   }}
                 >
-                  No bids have been submitted for this tender yet.
+                  No bids yet.
                 </div>
               ) : (
-                <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.84rem" }}>
+                <table className="prism-cards" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.84rem" }}>
                   <thead>
                     <tr
                       style={{
@@ -923,9 +934,9 @@ export default function ProcurementRequestsPage() {
                       <th style={thStyle}>Business</th>
                       <th style={thStyle}>Category</th>
                       <th style={thStyle}>B-BBEE</th>
-                      <th style={{ ...thStyle, textAlign: "center" }}>Bid Score</th>
+                      <th style={{ ...thStyle, textAlign: "center" }}>Bid score</th>
                       <th style={{ ...thStyle, textAlign: "center" }}>BIG Score</th>
-                      <th style={{ ...thStyle, textAlign: "center" }}>Match %</th>
+                      <th style={{ ...thStyle, textAlign: "center" }}>Match</th>
                       <th style={{ ...thStyle, textAlign: "center" }}>Passport</th>
                     </tr>
                   </thead>
@@ -963,43 +974,43 @@ export default function ProcurementRequestsPage() {
                           )}
                         </td>
 
-                        <td style={{ padding: "13px 16px", color: "var(--wl-text-muted, #6D4C41)" }}>
+                        <td data-label="Category" style={{ padding: "13px 16px", color: "var(--wl-text-muted, #6D4C41)" }}>
                           {sup.offeringCategory || "—"}
                         </td>
 
-                        <td style={{ padding: "13px 16px", fontWeight: 600 }}>
+                        <td data-label="B-BBEE" style={{ padding: "13px 16px", fontWeight: 600 }}>
                           {sup.bbbeeLevel || "—"}
                         </td>
 
                         {/* BID SCORE (Tender-Specific Match) */}
-                        <td style={{ padding: "13px 16px", textAlign: "center" }}>
+                        <td data-label="Bid score" style={{ padding: "13px 16px", textAlign: "center" }}>
                           <ScorePill
                             value={sup.bidScore}
                             highlight
-                            title="Bid Score: How strongly this organisation matches this specific tender"
+                            title="How well this business matches this tender"
                           />
                         </td>
 
                         {/* BIG SCORE */}
-                        <td style={{ padding: "13px 16px", textAlign: "center" }}>
+                        <td data-label="BIG Score" style={{ padding: "13px 16px", textAlign: "center" }}>
                           <ScorePill
                             value={sup.bigScore}
                             onClick={() => setSelectedSupplierForBigScore(sup)}
-                            title="Click to inspect 5-pillar BIG Score breakdown"
+                            title="See what makes up the BIG Score"
                           />
                         </td>
 
                         {/* MATCH % */}
-                        <td style={{ padding: "13px 16px", textAlign: "center" }}>
+                        <td data-label="Match" style={{ padding: "13px 16px", textAlign: "center" }}>
                           <ScorePill
                             value={sup.requirementFit ?? sup.matchPercentage}
                             onClick={() => setSelectedSupplierForMatch(sup)}
-                            title="Click to inspect buyer demand match breakdown"
+                            title="See why it matches"
                           />
                         </td>
 
                         {/* PASSPORT */}
-                        <td style={{ padding: "13px 16px", textAlign: "center" }}>
+                        <td data-label="Passport" style={{ padding: "13px 16px", textAlign: "center" }}>
                           <PassportBadge
                             supplier={sup}
                             onClick={() => setSelectedSupplierForPassport(sup)}

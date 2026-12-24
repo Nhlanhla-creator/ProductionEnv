@@ -89,7 +89,7 @@ export const COMPLETE_BUYER_PROFILE = {
     approvalThreshold: "R 5,000,000 Single Order Limit",
     technicalReviewer: "Peter Maluleke (Senior Technical Engineer)",
     technicalReviewerEmail: "sheq@example.com",
-    esdManager: "Zanele Radebe (ESD Program Lead)",
+    esdManager: "Zanele Radebe (supplier development lead)",
     esdManagerEmail: "esd@example.com",
     workflowType: "Three-Way Approval Hierarchy (Sourcing, Technical, ESD)",
     conflictOfInterestMandatory: true,
@@ -132,6 +132,22 @@ const buildRootSync = (p = {}) => ({
   },
 })
 
+// The supplier registration page used to be kept in Settings as well (erpCoexistence). It lives in the profile now: an
+// address or instructions saved only in Settings carry over until the profile has its own answer, blank included.
+const SETTINGS_EXAMPLE = "Please register your organisation on our sourcing portal"
+export const withPortalFromSettings = (profile, old = {}) => {
+  const next = profile || EMPTY_PROFILE
+  const url = next.currentEnvironment?.portalUrl === undefined ? old?.portalUrl : ""
+  const text = next.demandContext?.onboardingInstructions === undefined ? old?.registrationInstructions : ""
+  const own = text && !String(text).startsWith(SETTINGS_EXAMPLE)
+  if (!url && !own) return profile
+  return {
+    ...next,
+    ...(url ? { currentEnvironment: { ...next.currentEnvironment, portalUrl: url } } : {}),
+    ...(own ? { demandContext: { ...next.demandContext, onboardingInstructions: text } } : {}),
+  }
+}
+
 export function useBuyerProfile() {
   const wl = useTenantScope()
   const isWL = wl?.isWhiteLabel === true
@@ -172,9 +188,10 @@ export function useBuyerProfile() {
           const snap = await getDoc(doc(db, "universalProfiles", user.uid))
           remoteData = snap.exists() ? snap.data() : null
         }
-        if (remoteData?.procurementProfile) {
-          setProfile(remoteData.procurementProfile)
-          localStorage.setItem(storageKey, JSON.stringify(remoteData.procurementProfile))
+        const remoteProfile = isWL ? remoteData?.procurementProfile : withPortalFromSettings(remoteData?.procurementProfile, remoteData?.erpCoexistence)
+        if (remoteProfile) {
+          setProfile(remoteProfile)
+          localStorage.setItem(storageKey, JSON.stringify(remoteProfile))
           window.dispatchEvent(new Event("wl-profile-updated"))
         }
       } catch (err) {

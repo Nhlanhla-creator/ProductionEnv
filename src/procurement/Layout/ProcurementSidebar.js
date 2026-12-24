@@ -1,14 +1,17 @@
 import Sidebar from "../../components/profile/sidebar/Sidebar"
 import { usePrismGoals } from "../hooks/usePrismGoals"
+import { useOurName } from "../hooks/useOurName"
 import { prismMenu } from "./prismMenu"
 
 const OPEN = { procurement: true }
 
 function ProcurementSidebar() {
-  const { goals, modules, showAll, toggleShowAll } = usePrismGoals()
+  const { goals, modules, showAll, toggleShowAll, profile } = usePrismGoals()
+  const name = useOurName(profile)
   return (
     <Sidebar
       menuItems={prismMenu(modules)}
+      userName={name}
       portalTitle="BIG Prism"
       userCollection="universalProfiles"
       userNameField="entityOverview.registeredName"

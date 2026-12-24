@@ -35,6 +35,7 @@ import {
   Award,
   X,
 } from "lucide-react"
+import { day } from "../data/words"
 import { NOT_PROVIDED, bbbeeNumber, documentsText } from "../data/supplierFacts"
 
 import {
@@ -265,7 +266,7 @@ function RequirementFitCell({ fit, onClick }) {
           onClick && onClick()
         }
       }}
-      title={`Match Fit: ${fitValue}%. Click to view criteria breakdown & AI explanation.`}
+      title={`Match: ${fitValue}%. See why.`}
       style={{
         display: "inline-flex",
         flexDirection: "column",
@@ -720,7 +721,7 @@ export default function MatchedSuppliersTable({
                   onOpenBigScore && onOpenBigScore(supplier)
                 }
               }}
-              title="Click to view BIG Score 5-pillar breakdown"
+              title="See what makes up the BIG Score"
               style={{
                 cursor: "pointer",
                 display: "inline-block",
@@ -762,7 +763,7 @@ export default function MatchedSuppliersTable({
                   onOpenPassportReview && onOpenPassportReview(supplier)
                 }
               }}
-              title="Click to inspect Passport statutory compliance and gap breakdown"
+              title="See which documents are missing"
               style={{
                 cursor: "pointer",
                 display: "inline-flex",
@@ -826,7 +827,7 @@ export default function MatchedSuppliersTable({
       case "lastUpdated":
         return (
           <td key={colKey} style={{ ...baseStyle, fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-            {supplier.lastUpdated ? new Date(supplier.lastUpdated).toLocaleDateString() : "-"}
+            {day(supplier.lastUpdated, "-")}
           </td>
         )
 
@@ -978,7 +979,7 @@ export default function MatchedSuppliersTable({
                   }}
                 >
                   <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginBottom: "8px" }}>
-                    Configure Visible Columns
+                    Choose columns
                   </div>
                   {columnOrder.map((colKey) => {
                     const def = PROCUREMENT_COLUMN_DEFS[colKey]
@@ -1067,9 +1068,9 @@ export default function MatchedSuppliersTable({
             }}
           >
             <option value="all">All B-BBEE Levels</option>
-            <option value="Level 1">Level 1 Only</option>
+            <option value="Level 1">Level 1 only</option>
             <option value="Level 1-2">Level 1 or 2</option>
-            <option value="Level 1-4">Level 1 to 4 (Enterprise Compliant)</option>
+            <option value="Level 1-4">Level 1 to 4</option>
           </select>
 
           <select
@@ -1084,10 +1085,10 @@ export default function MatchedSuppliersTable({
               color: "var(--wl-primary, #4A352F)",
             }}
           >
-            <option value="all">All Passport States</option>
+            <option value="all">Any passport</option>
             <option value="Active">Passport Active</option>
             <option value="In Review">Passport In Review</option>
-            <option value="Gap Identified">Gaps Identified</option>
+            <option value="Gap Identified">Documents missing</option>
           </select>
 
           <select
@@ -1103,9 +1104,9 @@ export default function MatchedSuppliersTable({
             }}
           >
             <option value={0}>Any Match %</option>
-            <option value={50}>≥ 50% Match</option>
-            <option value={70}>≥ 70% Strong Match</option>
-            <option value={85}>≥ 85% Optimal Match</option>
+            <option value={50}>50% or more</option>
+            <option value={70}>70% or more</option>
+            <option value={85}>85% or more</option>
           </select>
 
           <div style={{ marginLeft: "auto", fontSize: "0.775rem", color: "var(--wl-text-muted, #8D6E63)" }}>
@@ -1179,8 +1180,8 @@ export default function MatchedSuppliersTable({
                   }}
                 >
                   <div className="mc-th-row">
-                    <span className="mc-th-label" title="Supplier Organization">
-                      Supplier Organization
+                    <span className="mc-th-label" title="Supplier">
+                      Supplier
                     </span>
                     <span className="mc-th-tools">
                       <SortTrigger
@@ -1189,7 +1190,7 @@ export default function MatchedSuppliersTable({
                         sortAsc={sortAsc}
                         onSort={handleSort}
                       />
-                      <HeaderInfoTooltip text="Supplier legal identity, trading name, and platform verification badge." />
+                      <HeaderInfoTooltip text="The supplier's name." />
                     </span>
                   </div>
                   <ColumnResizer colKey={SUPPLIER_KEY} />
@@ -1266,7 +1267,7 @@ export default function MatchedSuppliersTable({
                 >
                   <div className="mc-th-row" style={{ justifyContent: "center" }}>
                     <span className="mc-th-label">Actions</span>
-                    <HeaderInfoTooltip text="Inspect full profile or dispatch clarification requests." />
+                    <HeaderInfoTooltip text="Open the profile or ask for information." />
                   </div>
                   <ColumnResizer colKey={ACTION_KEY} />
                 </th>
@@ -1292,7 +1293,7 @@ export default function MatchedSuppliersTable({
                         No suppliers match the selected filters
                       </div>
                       <div style={{ fontSize: "0.825rem", color: "var(--wl-text-muted, #8D6E63)", maxWidth: "400px" }}>
-                        Try lowering the minimum requirement fit score or broadening the category and B-BBEE filters.
+                        Try a lower match, or fewer filters.
                       </div>
                       <div style={{ display: "flex", gap: "10px", marginTop: "8px", flexWrap: "wrap", justifyContent: "center" }}>
                         <button
@@ -1308,7 +1309,7 @@ export default function MatchedSuppliersTable({
                             cursor: "pointer",
                           }}
                         >
-                          Reset All Filters
+                          Clear filters
                         </button>
                         {isPreferredTab && onExtendSearch && (
                           <button
@@ -1324,7 +1325,7 @@ export default function MatchedSuppliersTable({
                               cursor: "pointer",
                             }}
                           >
-                            Extend Search to Full Directory →
+                            Search all suppliers →
                           </button>
                         )}
                       </div>
@@ -1380,7 +1381,7 @@ export default function MatchedSuppliersTable({
                                 cursor: "pointer",
                                 textDecoration: "underline",
                               }}
-                              title="Click to view full supplier profile summary"
+                              title="Open this supplier's profile"
                             >
                               {supplier.name}
                             </span>
@@ -1419,9 +1420,9 @@ export default function MatchedSuppliersTable({
                               cursor: "pointer",
                               whiteSpace: "nowrap",
                             }}
-                            title="View Full Supplier Profile Dossier"
+                            title="Open this supplier's profile"
                           >
-                            Inspect
+                            Open
                           </button>
                           )}
 
@@ -1439,9 +1440,9 @@ export default function MatchedSuppliersTable({
                               cursor: "pointer",
                               whiteSpace: "nowrap",
                             }}
-                            title="Request Information (RFI)"
+                            title="Ask for information"
                           >
-                            RFI
+                            Ask
                           </button>
                           )}
 
@@ -1630,13 +1631,13 @@ export default function MatchedSuppliersTable({
               onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)" }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent" }}
             >
-              <TrendingUp size={13} color="#1565C0" /> Deep Dive (Dossier 360)
+              <TrendingUp size={13} color="#1565C0" /> Full details
             </button>
 
-            {/* Component Views Section */}
+            {/* Parts of the profile Section */}
             <div style={{ height: "1px", background: "var(--wl-border, #E6D7C3)", margin: "4px 0" }} />
             <div style={{ padding: "4px 14px 2px", fontSize: "0.65rem", fontWeight: 700, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
-              Component Views
+              Parts of the profile
             </div>
 
             <button
@@ -1662,7 +1663,7 @@ export default function MatchedSuppliersTable({
               onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)" }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent" }}
             >
-              <Building size={13} color="var(--wl-text-muted, #7D5A50)" /> Entity Overview
+              <Building size={13} color="var(--wl-text-muted, #7D5A50)" /> About
             </button>
 
             <button
@@ -1688,7 +1689,7 @@ export default function MatchedSuppliersTable({
               onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)" }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent" }}
             >
-              <Layers size={13} color="var(--wl-text-muted, #7D5A50)" /> Capabilities & Fleet
+              <Layers size={13} color="var(--wl-text-muted, #7D5A50)" /> Products and services
             </button>
 
             <button
@@ -1714,7 +1715,7 @@ export default function MatchedSuppliersTable({
               onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)" }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent" }}
             >
-              <FileText size={13} color="var(--wl-text-muted, #7D5A50)" /> Evidence & Documents
+              <FileText size={13} color="var(--wl-text-muted, #7D5A50)" /> Documents
             </button>
 
             {/* Actions & RFI */}
@@ -1744,7 +1745,7 @@ export default function MatchedSuppliersTable({
               onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--wl-bg, #FAF7F2)" }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent" }}
             >
-              <Send size={13} color="var(--wl-primary, #4A352F)" /> Request for Information (RFI)
+              <Send size={13} color="var(--wl-primary, #4A352F)" /> Ask for information
             </button>
             )}
 

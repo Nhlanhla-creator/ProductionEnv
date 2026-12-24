@@ -29,6 +29,7 @@ import {
   X,
 } from "lucide-react"
 import { programmeScores, scoreText } from "../data/supplierFacts"
+import { day, say } from "../data/words"
 
 const STAGES = [
   "Matched",
@@ -97,17 +98,17 @@ export default function CohortDetailView({
       "Supplier Name",
       "Category",
       "Location",
-      "Cohort Name",
-      "Baseline Score",
-      "Current Score",
-      "Score Delta",
-      "Baseline Coverage %",
-      "Current Coverage %",
-      "Primary 5C Constraint",
-      "Active Intervention",
-      "Commercial Stage",
-      "No Progression Reason",
-      "Entry Date",
+      "Programme",
+      "BIG Score at the start",
+      "BIG Score now",
+      "Change",
+      "Documents at the start %",
+      "Documents now %",
+      "What to work on",
+      "Current support",
+      "Stage",
+      "Why it stopped",
+      "Joined",
     ]
 
     const rows = members.map((m) => [
@@ -120,10 +121,10 @@ export default function CohortDetailView({
       programmeScores([m]).change ?? "",
       m.baselineCoverage ?? "",
       m.currentCoverage ?? "",
-      `"${m.primaryConstraint || ""}"`,
-      `"${m.activeIntervention || ""}"`,
-      `"${m.commercialStage || "Matched"}"`,
-      `"${m.noProgressionReason || ""}"`,
+      `"${say(m.primaryConstraint) || ""}"`,
+      `"${say(m.activeIntervention) || ""}"`,
+      `"${say(m.commercialStage || "Matched")}"`,
+      `"${say(m.noProgressionReason) || ""}"`,
       m.entryDate || "",
     ])
 
@@ -131,7 +132,7 @@ export default function CohortDetailView({
     const encodedUri = encodeURI(csvContent)
     const link = document.createElement("a")
     link.setAttribute("href", encodedUri)
-    link.setAttribute("download", `${cohort.name.replace(/[^a-z0-9]/gi, "_").toLowerCase()}_progression_report.csv`)
+    link.setAttribute("download", `${cohort.name.replace(/[^a-z0-9]/gi, "_").toLowerCase()}_programme.csv`)
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -153,7 +154,7 @@ export default function CohortDetailView({
     }
   }
 
-  // Filtered interventions
+  // Filtered support items
   const filteredInterventions = allInterventions.filter((it) => {
     if (interventionStatusFilter !== "all" && it.status !== interventionStatusFilter) return false
     if (selectedMemberFilter !== "all" && it.supplierId !== selectedMemberFilter) return false
@@ -179,7 +180,7 @@ export default function CohortDetailView({
             padding: 0,
           }}
         >
-          <ArrowLeft size={16} /> All ESD Cohorts
+          <ArrowLeft size={16} /> All programmes
         </button>
 
         <div style={{ display: "flex", gap: "10px" }}>
@@ -199,7 +200,7 @@ export default function CohortDetailView({
               cursor: "pointer",
             }}
           >
-            <FileSpreadsheet size={15} color="#2E7D32" /> Export CSV
+            <FileSpreadsheet size={15} color="#2E7D32" /> Download (CSV)
           </button>
 
           <button
@@ -218,7 +219,7 @@ export default function CohortDetailView({
               cursor: "pointer",
             }}
           >
-            <Plus size={15} /> Enroll Supplier
+            <Plus size={15} /> Add a business
           </button>
         </div>
       </div>
@@ -251,7 +252,7 @@ export default function CohortDetailView({
                 {cohort.status}
               </span>
               <span style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 500 }}>
-                {cohort.startDate} → {cohort.endDate}
+                {day(cohort.startDate)} to {day(cohort.endDate, "ongoing")}
               </span>
             </div>
 
@@ -268,13 +269,13 @@ export default function CohortDetailView({
                 <strong>Sponsor:</strong> {cohort.sponsor}
               </div>
               <div>
-                <strong>Budget Envelope:</strong> <span style={{ color: "#2E7D32", fontWeight: 700 }}>{cohort.budgetEnvelope}</span>
+                <strong>Budget:</strong> <span style={{ color: "#2E7D32", fontWeight: 700 }}>{cohort.budgetEnvelope}</span>
               </div>
               <div>
-                <strong>Lead Owner:</strong> {cohort.owner}
+                <strong>Run by:</strong> {cohort.owner}
               </div>
               <div>
-                <strong>Target Sites:</strong> {cohort.sites?.join(", ") || "National"}
+                <strong>Sites:</strong> {cohort.sites?.join(", ") || "National"}
               </div>
             </div>
           </div>
@@ -291,7 +292,7 @@ export default function CohortDetailView({
                 textAlign: "center",
               }}
             >
-              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 600 }}>Enrolled SMEs/NGOs</div>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 600 }}>SMEs/NGOs supported</div>
               <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)", marginTop: "2px" }}>
                 {totalMembers}
               </div>
@@ -307,7 +308,7 @@ export default function CohortDetailView({
                 textAlign: "center",
               }}
             >
-              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 600 }}>Avg Score Delta</div>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 600 }}>Average BIG Score</div>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", marginTop: "2px" }}>
                 <span style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>{avgCurrent ?? "–"}</span>
                 {avgDelta > 0 && (
@@ -329,11 +330,11 @@ export default function CohortDetailView({
                 textAlign: "center",
               }}
             >
-              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 600 }}>Active Interventions</div>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 600 }}>Current support</div>
               <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "#D4AF37", marginTop: "2px" }}>
                 {activeInterventionsCount}
               </div>
-              <div style={{ fontSize: "0.68rem", color: "#2E7D32" }}>{completedInterventionsCount} Closed</div>
+              <div style={{ fontSize: "0.68rem", color: "#2E7D32" }}>{completedInterventionsCount} finished</div>
             </div>
 
             <div
@@ -346,11 +347,11 @@ export default function CohortDetailView({
                 textAlign: "center",
               }}
             >
-              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 600 }}>Contracts / Awards</div>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 600 }}>Contracts awarded</div>
               <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "#2E7D32", marginTop: "2px" }}>
                 {awardedCount}
               </div>
-              <div style={{ fontSize: "0.68rem", color: "var(--wl-text-muted, #6D4C41)" }}>{tenderedOrPortalCount} in Tender/Portal</div>
+              <div style={{ fontSize: "0.68rem", color: "var(--wl-text-muted, #6D4C41)" }}>{tenderedOrPortalCount} tendering or registering</div>
             </div>
           </div>
         </div>
@@ -373,7 +374,7 @@ export default function CohortDetailView({
               gap: "8px",
             }}
           >
-            <Users size={16} /> Cohort Summary ({members.length})
+            <Users size={16} /> Businesses ({members.length})
           </button>
 
           <button
@@ -392,7 +393,7 @@ export default function CohortDetailView({
               gap: "8px",
             }}
           >
-            <Wrench size={16} /> Intervention Action Tracker ({allInterventions.length})
+            <Wrench size={16} /> Support ({allInterventions.length})
           </button>
 
           <button
@@ -411,7 +412,7 @@ export default function CohortDetailView({
               gap: "8px",
             }}
           >
-            <TrendingUp size={16} /> Commercial Progression & Pipeline
+            <TrendingUp size={16} /> Progress to a contract
           </button>
         </div>
       </div>
@@ -433,10 +434,10 @@ export default function CohortDetailView({
             <div style={{ padding: "48px 20px", textAlign: "center" }}>
               <Users size={40} color="var(--wl-border, #C8B6A6)" style={{ margin: "0 auto 12px" }} />
               <h3 style={{ fontSize: "1.05rem", color: "var(--wl-primary, #4A352F)", margin: "0 0 6px" }}>
-                No SMEs/NGOs Enrolled Yet
+                No businesses yet
               </h3>
               <p style={{ fontSize: "0.825rem", color: "var(--wl-text-muted, #8D6E63)", margin: "0 0 16px" }}>
-                Enroll qualified suppliers from the Matched Suppliers pool into this cohort to begin developmental tracking.
+                Add a matched business to start tracking its progress.
               </p>
               <button
                 onClick={onOpenAddMember}
@@ -451,7 +452,7 @@ export default function CohortDetailView({
                   cursor: "pointer",
                 }}
               >
-                + Enroll First Supplier
+                + Add the first business
               </button>
             </div>
           ) : (
@@ -460,28 +461,28 @@ export default function CohortDetailView({
                 <thead>
                   <tr style={{ background: "var(--wl-bg, #F5EFEB)", borderBottom: "1px solid var(--wl-border, #E6D7C3)" }}>
                     <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                      Supplier & Category
+                      Business
                     </th>
                     <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                       Location
                     </th>
                     <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", textAlign: "center" }}>
-                      Baseline Score
+                      Score at the start
                     </th>
                     <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", textAlign: "center" }}>
-                      Current Score
+                      Score now
                     </th>
                     <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", textAlign: "center" }}>
                       Improvement
                     </th>
                     <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                      Active Interventions
+                      Current support
                     </th>
                     <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                      Primary 5C Bottleneck
+                      What to work on
                     </th>
                     <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                      Commercial Stage
+                      Stage
                     </th>
                     <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", textAlign: "right" }}>
                       Actions
@@ -526,10 +527,10 @@ export default function CohortDetailView({
                           {m.location}
                         </td>
 
-                        {/* Baseline Score (Locked) */}
+                        {/* Score at the start (Locked) */}
                         <td style={{ padding: "14px 16px", textAlign: "center" }}>
                           <div style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-text-muted, #6D4C41)" }}>
-                            <Lock size={12} color="var(--wl-text-muted, #8D6E63)" title="Locked baseline score upon cohort enrollment" />
+                            <Lock size={12} color="var(--wl-text-muted, #8D6E63)" title="The BIG Score when it joined" />
                             <span>{scoreText(m.baselineScore)}</span>
                           </div>
                           <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>
@@ -537,7 +538,7 @@ export default function CohortDetailView({
                           </div>
                         </td>
 
-                        {/* Current Score */}
+                        {/* Score now */}
                         <td style={{ padding: "14px 16px", textAlign: "center" }}>
                           <div style={{ fontSize: "0.925rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
                             {scoreText(m.currentScore)}
@@ -564,13 +565,13 @@ export default function CohortDetailView({
                           </span>
                         </td>
 
-                        {/* Active Interventions (Clickable) */}
+                        {/* Current support (Clickable) */}
                         <td style={{ padding: "14px 16px", maxWidth: "230px" }}>
                           <div
                             onClick={() => setSelectedMemberForInterventions(m)}
                             role="button"
                             tabIndex={0}
-                            title="Click to view all interventions and action items for this supplier"
+                            title="See all support for this business"
                             style={{
                               cursor: "pointer",
                               padding: "6px 10px",
@@ -589,21 +590,21 @@ export default function CohortDetailView({
                             }}
                           >
                             <div style={{ fontSize: "0.775rem", color: "var(--wl-primary, #4A352F)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                              {m.activeIntervention || "Incubation & Diagnostic Audit"}
+                              {say(m.activeIntervention || "Incubation & Diagnostic Audit")}
                             </div>
                             <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "2px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                              <span>{(m.interventions || []).length} active</span>
-                              <span style={{ color: "#2E7D32", fontWeight: 600 }}>Inspect →</span>
+                              <span>{(m.interventions || []).length} in total</span>
+                              <span style={{ color: "#2E7D32", fontWeight: 600 }}>Open →</span>
                             </div>
                           </div>
                         </td>
 
-                        {/* Primary 5C Bottleneck (Clickable) */}
+                        {/* What to work on (Clickable) */}
                         <td style={{ padding: "14px 16px" }}>
                           <button
                             type="button"
                             onClick={() => setSelectedMemberForConstraint(m)}
-                            title="Click to inspect 5C diagnostic constraint & gap closure plan"
+                            title="See what to work on"
                             style={{
                               display: "inline-flex",
                               alignItems: "center",
@@ -622,7 +623,7 @@ export default function CohortDetailView({
                             onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "rgba(141, 110, 99, 0.2)" }}
                             onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "rgba(141, 110, 99, 0.1)" }}
                           >
-                            <span>{m.primaryConstraint}</span>
+                            <span>{say(m.primaryConstraint)}</span>
                             <Info size={11} color="var(--wl-text-muted, #8D6E63)" />
                           </button>
                         </td>
@@ -649,7 +650,7 @@ export default function CohortDetailView({
                                   : "var(--wl-primary, #4A352F)",
                             }}
                           >
-                            {m.commercialStage || "Matched"}
+                            {say(m.commercialStage || "Matched")}
                           </span>
                         </td>
 
@@ -657,7 +658,7 @@ export default function CohortDetailView({
                           <div style={{ display: "flex", justifyContent: "flex-end", gap: "6px" }}>
                             <button
                               onClick={() => onOpenAddIntervention?.(m)}
-                              title="Assign New Intervention"
+                              title="Add support"
                               style={{
                                 padding: "5px 9px",
                                 background: "var(--wl-bg, #FAF7F2)",
@@ -672,12 +673,12 @@ export default function CohortDetailView({
                                 gap: "4px",
                               }}
                             >
-                              <Plus size={13} /> Intervention
+                              <Plus size={13} /> Support
                             </button>
 
                             <button
                               onClick={() => onRemoveMember?.(cohort.id, m.supplierId)}
-                              title="Remove from cohort"
+                              title="Remove from this programme"
                               style={{
                                 padding: "5px 7px",
                                 background: "none",
@@ -733,7 +734,7 @@ export default function CohortDetailView({
                   background: "#FFFFFF",
                 }}
               >
-                <option value="all">All Statuses ({allInterventions.length})</option>
+                <option value="all">Any status ({allInterventions.length})</option>
                 <option value="In Progress">In Progress ({allInterventions.filter((i) => i.status === "In Progress").length})</option>
                 <option value="Completed">Completed ({allInterventions.filter((i) => i.status === "Completed").length})</option>
                 <option value="Planned">Planned ({allInterventions.filter((i) => i.status === "Planned").length})</option>
@@ -760,7 +761,7 @@ export default function CohortDetailView({
             </div>
 
             <div style={{ fontSize: "0.775rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-              Showing {filteredInterventions.length} of {allInterventions.length} interventions
+              Showing {filteredInterventions.length} of {allInterventions.length} support items
             </div>
           </div>
 
@@ -776,10 +777,10 @@ export default function CohortDetailView({
             >
               <Wrench size={36} color="var(--wl-border, #C8B6A6)" style={{ margin: "0 auto 12px" }} />
               <div style={{ fontSize: "0.95rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
-                No Interventions Found
+                No support to show
               </div>
               <div style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
-                Assign development interventions to enrolled members to monitor gap closure and readiness.
+                Add support for a business to track it here.
               </div>
             </div>
           ) : (
@@ -838,21 +839,21 @@ export default function CohortDetailView({
                     </div>
 
                     <div style={{ fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)", marginBottom: "8px" }}>
-                      <strong>Identified Gap:</strong> {it.gap}
+                      <strong>What to work on:</strong> {say(it.gap)}
                     </div>
 
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
                       <div>
-                        <strong>Provider:</strong> {it.provider}
+                        <strong>Given by:</strong> {it.provider}
                       </div>
                       <div>
-                        <strong>Owner:</strong> {it.owner}
+                        <strong>Looked after by:</strong> {it.owner}
                       </div>
                       <div>
-                        <strong>Target Due Date:</strong> {it.dueDate}
+                        <strong>Due:</strong> {day(it.dueDate)}
                       </div>
                       <div>
-                        <strong>Funding:</strong> {it.fundingSource}
+                        <strong>Paid for by:</strong> {say(it.fundingSource)}
                       </div>
                     </div>
 
@@ -867,7 +868,7 @@ export default function CohortDetailView({
                         color: "var(--wl-primary, #4A352F)",
                       }}
                     >
-                      <strong>Evidence Required for Sign-Off:</strong> {it.evidenceRequired}
+                      <strong>Proof needed to finish:</strong> {it.evidenceRequired}
                     </div>
                   </div>
 
@@ -887,7 +888,7 @@ export default function CohortDetailView({
                           fontWeight: 600,
                         }}
                       >
-                        Reopen Intervention
+                        Open again
                       </button>
                     ) : (
                       <button
@@ -907,7 +908,7 @@ export default function CohortDetailView({
                           justifyContent: "center",
                         }}
                       >
-                        <CheckCircle2 size={14} /> Mark Completed
+                        <CheckCircle2 size={14} /> Mark as finished
                       </button>
                     )}
                   </div>
@@ -922,7 +923,7 @@ export default function CohortDetailView({
       {/* TAB 3: COMMERCIAL PROGRESSION & PIPELINE */}
       {/* ────────────────────────────────────────────────────────────────────────── */}
       {activeTab === "progression" && (
-        <div style={{ display: "grid", gap: "16px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "16px" }}>
           {/* Stage funnel overview */}
           <div
             style={{
@@ -934,7 +935,7 @@ export default function CohortDetailView({
             }}
           >
             <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginBottom: "12px" }}>
-              Commercial Progression Lifecycle Pipeline
+              From match to contract
             </div>
 
             <div style={{ display: "flex", gap: "8px", overflowX: "auto", paddingBottom: "6px" }}>
@@ -957,7 +958,7 @@ export default function CohortDetailView({
                       STEP {idx + 1}
                     </div>
                     <div style={{ fontSize: "0.775rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", margin: "2px 0" }}>
-                      {st}
+                      {say(st)}
                     </div>
                     <div style={{ fontSize: "1.1rem", fontWeight: 800, color: "#2E7D32" }}>
                       {count}
@@ -977,10 +978,10 @@ export default function CohortDetailView({
                 }}
               >
                 <div style={{ fontSize: "0.68rem", color: "#C62828", fontWeight: 700 }}>
-                  EXIT / INACTIVE
+                  OUT
                 </div>
                 <div style={{ fontSize: "0.775rem", fontWeight: 700, color: "#C62828", margin: "2px 0" }}>
-                  No Progression
+                  Stopped
                 </div>
                 <div style={{ fontSize: "1.1rem", fontWeight: 800, color: "#C62828" }}>
                   {members.filter((m) => m.commercialStage === "No Progression").length}
@@ -1018,12 +1019,12 @@ export default function CohortDetailView({
                         </span>
                       </div>
                       <div style={{ fontSize: "0.75rem", color: "var(--wl-primary, #5D4037)", marginTop: "2px" }}>
-                        Constraint: <strong>{m.primaryConstraint}</strong> · Current BIG Score: <strong>{scoreText(m.currentScore)}</strong>
+                        What to work on: <strong>{say(m.primaryConstraint)}</strong> · BIG Score now: <strong>{scoreText(m.currentScore)}</strong>
                       </div>
                     </div>
 
                     <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                      <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>Advance Stage:</div>
+                      <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>Move to:</div>
                       <select
                         value={currentStage}
                         onChange={(e) => handleStageSelect(m.supplierId, e.target.value, m.supplierName)}
@@ -1038,9 +1039,9 @@ export default function CohortDetailView({
                         }}
                       >
                         {STAGES.map((s) => (
-                          <option key={s} value={s}>{s}</option>
+                          <option key={s} value={s}>{say(s)}</option>
                         ))}
-                        <option value="No Progression">No Progression (Discontinue)</option>
+                        <option value="No Progression">Stopped</option>
                       </select>
                     </div>
                   </div>
@@ -1060,11 +1061,11 @@ export default function CohortDetailView({
                     >
                       <AlertTriangle size={18} color="#C62828" />
                       <div style={{ fontSize: "0.8rem", color: "#C62828" }}>
-                        <strong>Progression Discontinued:</strong> {m.noProgressionReason || "Commercial / Technical Gate Failure"}
+                        <strong>Stopped:</strong> {say(m.noProgressionReason) || "No reason given"}
                       </div>
                     </div>
                   ) : (
-                    <div style={{ display: "flex", alignItems: "center", position: "relative" }}>
+                    <div style={{ display: "flex", alignItems: "center", position: "relative", overflowX: "auto" }}>
                       {STAGES.map((st, idx) => {
                         const isPast = idx < currentStageIndex
                         const isCurrent = idx === currentStageIndex
@@ -1072,7 +1073,7 @@ export default function CohortDetailView({
                           <React.Fragment key={st}>
                             <div
                               onClick={() => handleStageSelect(m.supplierId, st, m.supplierName)}
-                              title={`Advance or move to ${st}`}
+                              title={`Move to: ${say(st)}`}
                               style={{
                                 display: "flex",
                                 flexDirection: "column",
@@ -1107,7 +1108,7 @@ export default function CohortDetailView({
                                   textAlign: "center",
                                 }}
                               >
-                                {st}
+                                {say(st)}
                               </div>
                             </div>
 
@@ -1166,18 +1167,18 @@ export default function CohortDetailView({
             <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
               <AlertTriangle size={20} color="#C62828" />
               <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                Confirm No Progression
+                Stop working with this business?
               </h3>
             </div>
 
             <p style={{ fontSize: "0.825rem", color: "var(--wl-primary, #5D4037)", lineHeight: "1.4", margin: "0 0 16px 0" }}>
-              Please specify the audit reason for discontinuing commercial progression for{" "}
+              Tell us why you're stopping with{" "}
               <strong>{noProgressionModal.supplierName}</strong>.
             </p>
 
             <div style={{ marginBottom: "20px" }}>
               <label style={{ display: "block", fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-primary, #5D4037)", marginBottom: "6px" }}>
-                Root Cause Reason *
+                Reason *
               </label>
               <select
                 value={noProgressionReason}
@@ -1193,7 +1194,7 @@ export default function CohortDetailView({
                 }}
               >
                 {NO_PROGRESSION_REASONS.map((r) => (
-                  <option key={r} value={r}>{r}</option>
+                  <option key={r} value={r}>{say(r)}</option>
                 ))}
               </select>
             </div>
@@ -1230,14 +1231,14 @@ export default function CohortDetailView({
                   cursor: "pointer",
                 }}
               >
-                Confirm Discontinuation
+                Stop
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* ─── Active Interventions Details Modal ─── */}
+      {/* ─── Current support Details Modal ─── */}
       {selectedMemberForInterventions && (
         <div
           style={{
@@ -1279,7 +1280,7 @@ export default function CohortDetailView({
             >
               <div>
                 <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 700, color: "var(--wl-bg, #FAF7F2)" }}>
-                  Active Interventions: {selectedMemberForInterventions.supplierName}
+                  Support for {selectedMemberForInterventions.supplierName}
                 </h3>
                 <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
                   {selectedMemberForInterventions.category} • Current score: {scoreText(selectedMemberForInterventions.currentScore)}
@@ -1296,7 +1297,7 @@ export default function CohortDetailView({
             <div style={{ padding: "20px", overflowY: "auto", flex: 1 }}>
               {(selectedMemberForInterventions.interventions || []).length === 0 ? (
                 <div style={{ textAlign: "center", padding: "30px 20px", color: "var(--wl-text-muted, #8D6E63)", fontSize: "0.85rem" }}>
-                  No individual interventions logged yet. Click below to assign the first gap closure plan.
+                  No support recorded yet. Add the first below.
                 </div>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -1328,13 +1329,13 @@ export default function CohortDetailView({
                         </span>
                       </div>
                       <div style={{ fontSize: "0.775rem", color: "var(--wl-text-muted, #6D4C41)", marginBottom: "6px" }}>
-                        <strong>Diagnostic Gap:</strong> {it.gap}
+                        <strong>What to work on:</strong> {say(it.gap)}
                       </div>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px", fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-                        <div>Provider: <strong>{it.provider || "ESD Advisory"}</strong></div>
-                        <div>Target Due: <strong>{it.dueDate || "Ongoing"}</strong></div>
-                        <div>Funding: <strong>{it.fundingSource || "Grant"}</strong></div>
-                        <div>Deliverable: <strong>{it.evidenceRequired || "Audit Clearance"}</strong></div>
+                        <div>Given by: <strong>{it.provider || "Not given"}</strong></div>
+                        <div>Due: <strong>{day(it.dueDate, "Ongoing")}</strong></div>
+                        <div>Paid for by: <strong>{say(it.fundingSource) || "Not given"}</strong></div>
+                        <div>Proof needed: <strong>{it.evidenceRequired || "Not given"}</strong></div>
                       </div>
                     </div>
                   ))}
@@ -1363,7 +1364,7 @@ export default function CohortDetailView({
                   gap: "6px",
                 }}
               >
-                <Plus size={14} /> Add New Intervention
+                <Plus size={14} /> Add support
               </button>
               <button
                 onClick={() => setSelectedMemberForInterventions(null)}
@@ -1423,7 +1424,7 @@ export default function CohortDetailView({
             >
               <div>
                 <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 700, color: "var(--wl-bg, #FAF7F2)" }}>
-                  5C Bottleneck Diagnostic
+                  What to work on
                 </h3>
                 <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
                   {selectedMemberForConstraint.supplierName}
@@ -1448,26 +1449,26 @@ export default function CohortDetailView({
                 }}
               >
                 <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
-                  Primary Constraint Detected
+                  Main thing to work on
                 </div>
                 <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginTop: "4px" }}>
-                  {selectedMemberForConstraint.primaryConstraint}
+                  {say(selectedMemberForConstraint.primaryConstraint)}
                 </div>
                 <p style={{ margin: "8px 0 0", fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)", lineHeight: "1.4" }}>
-                  This constraint was derived from the supplier's initial BIG Score diagnostics and statutory gate evaluation. Addressing this bottleneck directly increases tender qualification probability.
+                  Chosen when the business joined this programme.
                 </p>
               </div>
 
               <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "8px", padding: "16px" }}>
                 <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase", marginBottom: "8px" }}>
-                  Remediation Action Plan
+                  Current support
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.825rem", color: "var(--wl-primary, #4A352F)", fontWeight: 600 }}>
                   <CheckCircle2 size={16} color="#2E7D32" />
-                  {selectedMemberForConstraint.activeIntervention || "Incubation & Diagnostic Audit"}
+                  {say(selectedMemberForConstraint.activeIntervention || "Incubation & Diagnostic Audit")}
                 </div>
                 <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "6px" }}>
-                  Progression Stage: <strong>{selectedMemberForConstraint.commercialStage || "Matched"}</strong>
+                  Stage: <strong>{say(selectedMemberForConstraint.commercialStage || "Matched")}</strong>
                 </div>
               </div>
             </div>
@@ -1486,7 +1487,7 @@ export default function CohortDetailView({
                   cursor: "pointer",
                 }}
               >
-                Understood
+                Close
               </button>
             </div>
           </div>

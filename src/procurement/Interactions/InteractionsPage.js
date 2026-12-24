@@ -27,6 +27,7 @@ import { given, scoreText } from "../data/supplierFacts"
 import { useProcurementInteractions } from "../hooks/useProcurementInteractions"
 import { useProcurementMatches } from "../hooks/useProcurementMatches"
 import { useBuyerProfile } from "../hooks/useBuyerProfile"
+import { day, say } from "../data/words"
 import RFIDialogModal from "./RFIDialogModal"
 import ProcurementSupplierModal from "../SupplierDetail/ProcurementSupplierModal"
 import PortalRegistrationModal from "../StageGate/PortalRegistrationModal"
@@ -132,11 +133,11 @@ export default function InteractionsPage() {
         <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "4px" }}>
           <MessageSquare size={26} color="var(--wl-primary, #4A352F)" />
           <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-            Interactions & Auditable Requests
+            Requests and replies
           </h1>
         </div>
         <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--wl-text-muted, #8D6E63)", maxWidth: "800px" }}>
-          Manage two-way auditable communications with suppliers. Issue structured Requests for Information (RFIs), track compliance clarifications, review supplier responses, and govern shortlists.
+          Ask suppliers for information, read their replies, and keep your shortlist and decisions together.
         </p>
       </div>
 
@@ -151,49 +152,49 @@ export default function InteractionsPage() {
       >
         <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "16px 20px" }}>
           <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
-            Total RFIs Issued
+            Requests sent
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)", marginTop: "4px" }}>
             {totalRFIs}
           </div>
           <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
-            Auditable interaction threads
+            All together
           </div>
         </div>
 
         <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "16px 20px" }}>
           <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
-            Open / Awaiting Supplier
+            Waiting for a reply
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#E65100", marginTop: "4px" }}>
             {openRFIs}
           </div>
           <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
-            Supplier action pending
+            The supplier must reply
           </div>
         </div>
 
         <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "16px 20px" }}>
           <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
-            Responses Ready for Review
+            Replies to read
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#1565C0", marginTop: "4px" }}>
             {submittedRFIs}
           </div>
           <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
-            Supplier uploaded answers/evidence
+            Suppliers have answered
           </div>
         </div>
 
         <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "16px 20px" }}>
           <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
-            Shortlisted Suppliers
+            Shortlist
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#D4AF37", marginTop: "4px" }}>
             {shortlists.length}
           </div>
           <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
-            Tagged for upcoming tenders
+            Saved for later
           </div>
         </div>
       </div>
@@ -216,7 +217,7 @@ export default function InteractionsPage() {
             gap: "6px",
           }}
         >
-          <FileQuestion size={15} /> All Requests for Information ({totalRFIs})
+          <FileQuestion size={15} /> Requests ({totalRFIs})
         </button>
 
         <button
@@ -235,7 +236,7 @@ export default function InteractionsPage() {
             gap: "6px",
           }}
         >
-          <Bookmark size={15} /> Shortlisted Suppliers ({shortlists.length})
+          <Bookmark size={15} /> Shortlist ({shortlists.length})
         </button>
 
         <button
@@ -254,7 +255,7 @@ export default function InteractionsPage() {
             gap: "6px",
           }}
         >
-          <FileCheck size={15} /> Stage-Gate Decisions ({stageDecisions.length})
+          <FileCheck size={15} /> Decisions ({stageDecisions.length})
         </button>
 
         <button
@@ -273,7 +274,7 @@ export default function InteractionsPage() {
             gap: "6px",
           }}
         >
-          <Building size={15} /> External Portal References ({portalHandoffs.length})
+          <Building size={15} /> Registrations ({portalHandoffs.length})
         </button>
       </div>
 
@@ -299,7 +300,7 @@ export default function InteractionsPage() {
               <Search size={16} color="var(--wl-text-muted, #8D6E63)" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)" }} />
               <input
                 type="text"
-                placeholder="Search by supplier or RFI subject..."
+                placeholder="Search by supplier or subject"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{
@@ -329,11 +330,11 @@ export default function InteractionsPage() {
                   color: "var(--wl-primary, #4A352F)",
                 }}
               >
-                <option value="all">All Lifecycle States</option>
-                <option value="Open">Open (Pending)</option>
-                <option value="Submitted">Submitted (Review Ready)</option>
-                <option value="Under Review">Under Review</option>
-                <option value="Resolved">Resolved</option>
+                <option value="all">Any status</option>
+                <option value="Open">Waiting for a reply</option>
+                <option value="Submitted">Reply received</option>
+                <option value="Under Review">Being checked</option>
+                <option value="Resolved">Done</option>
               </select>
             </div>
           </div>
@@ -351,11 +352,11 @@ export default function InteractionsPage() {
               <thead>
                 <tr style={{ background: "var(--wl-primary, #4A352F)", color: "var(--wl-bg, #FAF7F2)", fontSize: "0.8rem" }}>
                   <th style={{ padding: "12px 16px" }}>Supplier</th>
-                  <th style={{ padding: "12px 16px" }}>Request Classification</th>
-                  <th style={{ padding: "12px 16px" }}>Subject & Details</th>
-                  <th style={{ padding: "12px 16px", textAlign: "center" }}>State</th>
-                  <th style={{ padding: "12px 16px" }}>Issued By</th>
-                  <th style={{ padding: "12px 16px" }}>Due Date</th>
+                  <th style={{ padding: "12px 16px" }}>About</th>
+                  <th style={{ padding: "12px 16px" }}>Request</th>
+                  <th style={{ padding: "12px 16px", textAlign: "center" }}>Status</th>
+                  <th style={{ padding: "12px 16px" }}>Sent by</th>
+                  <th style={{ padding: "12px 16px" }}>Reply by</th>
                   <th style={{ padding: "12px 16px", textAlign: "center" }}>Actions</th>
                 </tr>
               </thead>
@@ -363,7 +364,7 @@ export default function InteractionsPage() {
                 {filteredInteractions.length === 0 ? (
                   <tr>
                     <td colSpan={7} style={{ padding: "36px", textAlign: "center", color: "var(--wl-text-muted, #8D6E63)", fontSize: "0.85rem" }}>
-                      No Requests for Information match the search criteria.
+                      No requests to show.
                     </td>
                   </tr>
                 ) : (
@@ -382,6 +383,7 @@ export default function InteractionsPage() {
                       <td style={{ padding: "12px 16px" }}>
                         <span
                           style={{
+                          display: "inline-block",
                             background: "var(--wl-bg, #F5F0E1)",
                             color: "var(--wl-primary, #5D4037)",
                             padding: "3px 8px",
@@ -390,7 +392,7 @@ export default function InteractionsPage() {
                             fontWeight: 500,
                           }}
                         >
-                          {item.type}
+                          {say(item.type)}
                         </span>
                       </td>
 
@@ -403,7 +405,7 @@ export default function InteractionsPage() {
                         </div>
                         {item.responses && item.responses.length > 0 && (
                           <div style={{ fontSize: "0.7rem", color: "#2E7D32", marginTop: "4px", fontWeight: 500 }}>
-                            ↳ Supplier responded ({item.responses[0].attachments?.length || 0} file attached)
+                            ↳ Supplier replied (files: {item.responses[0].attachments?.length || 0})
                           </div>
                         )}
                       </td>
@@ -411,6 +413,7 @@ export default function InteractionsPage() {
                       <td style={{ padding: "12px 16px", textAlign: "center" }}>
                         <span
                           style={{
+                          display: "inline-block",
                             padding: "3px 10px",
                             borderRadius: "12px",
                             fontSize: "0.725rem",
@@ -433,7 +436,7 @@ export default function InteractionsPage() {
                                 : "#E65100",
                           }}
                         >
-                          {item.status}
+                          {say(item.status)}
                         </span>
                       </td>
 
@@ -443,7 +446,7 @@ export default function InteractionsPage() {
                       </td>
 
                       <td style={{ padding: "12px 16px", fontSize: "0.775rem", color: "var(--wl-primary, #5D4037)" }}>
-                        {item.dueDate}
+                        {day(item.dueDate)}
                       </td>
 
                       <td style={{ padding: "12px 16px", textAlign: "center" }}>
@@ -452,7 +455,7 @@ export default function InteractionsPage() {
                             <button
                               onClick={() => {
                                 updateRFIStatus(item.id, "Resolved")
-                                showToast(`RFI "${item.subject}" marked as Resolved.`)
+                                showToast(`"${item.subject}" marked as done.`)
                               }}
                               style={{
                                 padding: "4px 8px",
@@ -465,7 +468,7 @@ export default function InteractionsPage() {
                                 cursor: "pointer",
                               }}
                             >
-                              Resolve
+                              Mark as done
                             </button>
                           )}
 
@@ -473,7 +476,7 @@ export default function InteractionsPage() {
                             <button
                               onClick={() => {
                                 updateRFIStatus(item.id, "Under Review")
-                                showToast(`RFI "${item.subject}" updated to Under Review.`)
+                                showToast(`"${item.subject}" is now being checked.`)
                               }}
                               style={{
                                 padding: "4px 8px",
@@ -486,7 +489,7 @@ export default function InteractionsPage() {
                                 cursor: "pointer",
                               }}
                             >
-                              Review
+                              Start checking
                             </button>
                           )}
 
@@ -504,7 +507,7 @@ export default function InteractionsPage() {
                               cursor: "pointer",
                             }}
                           >
-                            Inspect
+                            Open
                           </button>
                         </div>
                       </td>
@@ -530,12 +533,12 @@ export default function InteractionsPage() {
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
             <thead>
               <tr style={{ background: "var(--wl-primary, #4A352F)", color: "var(--wl-bg, #FAF7F2)", fontSize: "0.8rem" }}>
-                <th style={{ padding: "12px 16px" }}>Shortlisted Supplier</th>
+                <th style={{ padding: "12px 16px" }}>Supplier</th>
                 <th style={{ padding: "12px 16px" }}>Category</th>
                 <th style={{ padding: "12px 16px" }}>Location</th>
                 <th style={{ padding: "12px 16px", textAlign: "center" }}>BIG Score</th>
-                <th style={{ padding: "12px 16px", textAlign: "center" }}>Fit %</th>
-                <th style={{ padding: "12px 16px" }}>Rationale / Tagged By</th>
+                <th style={{ padding: "12px 16px", textAlign: "center" }}>Match</th>
+                <th style={{ padding: "12px 16px" }}>Why and by whom</th>
                 <th style={{ padding: "12px 16px", textAlign: "center" }}>Actions</th>
               </tr>
             </thead>
@@ -543,7 +546,7 @@ export default function InteractionsPage() {
               {shortlists.length === 0 ? (
                 <tr>
                   <td colSpan={7} style={{ padding: "36px", textAlign: "center", color: "var(--wl-text-muted, #8D6E63)", fontSize: "0.85rem" }}>
-                    No suppliers currently shortlisted. You can shortlist suppliers from the Matched Suppliers Explorer or Supplier Dossier.
+                    No suppliers shortlisted yet. Add one from Preferred suppliers.
                   </td>
                 </tr>
               ) : (
@@ -576,9 +579,9 @@ export default function InteractionsPage() {
                     </td>
 
                     <td style={{ padding: "12px 16px", fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
-                      <div>{s.reason || "Qualified in Matched Suppliers"}</div>
+                      <div>{!s.reason || s.reason === "Qualified in Matched Suppliers" ? "Matches what you need" : s.reason}</div>
                       <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #A89482)" }}>
-                        By <strong>{s.shortlistedBy}</strong> ({new Date(s.timestamp).toLocaleDateString()})
+                        By <strong>{s.shortlistedBy}</strong> ({day(s.timestamp)})
                       </div>
                     </td>
 
@@ -600,7 +603,7 @@ export default function InteractionsPage() {
                             cursor: "pointer",
                           }}
                         >
-                          Issue RFI
+                          Ask for information
                         </button>
 
                         <button
@@ -644,10 +647,10 @@ export default function InteractionsPage() {
           >
             <div>
               <h2 style={{ fontSize: "1.1rem", fontWeight: 700, margin: 0, color: "var(--wl-primary, #4A352F)" }}>
-                Auditable Stage-Gate Governance Log
+                Your decisions about suppliers
               </h2>
               <div style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "2px" }}>
-                Formal evaluation sign-offs, statutory gates, approver justifications, and conditional passes.
+                Who you approved, with what conditions, and why.
               </div>
             </div>
 
@@ -670,7 +673,7 @@ export default function InteractionsPage() {
                 cursor: "pointer",
               }}
             >
-              <Plus size={15} /> Record Stage Decision
+              <Plus size={15} /> Record a decision
             </button>
           </div>
 
@@ -686,10 +689,10 @@ export default function InteractionsPage() {
             >
               <FileCheck size={36} color="var(--wl-border, #C8B6A6)" style={{ margin: "0 auto 12px" }} />
               <div style={{ fontSize: "0.95rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
-                No Stage-Gate Decisions Recorded
+                No decisions yet
               </div>
               <div style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
-                Record auditable gate determinations for tender readiness, SHEQ compliance, or vendor master onboarding.
+                Record a decision when you approve or turn down a supplier.
               </div>
             </div>
           ) : (
@@ -749,17 +752,17 @@ export default function InteractionsPage() {
                           {isApproved && <CheckCircle2 size={13} />}
                           {isConditional && <AlertTriangle size={13} />}
                           {isRejected && <XCircle size={13} />}
-                          {dec.outcome}
+                          {say(dec.outcome)}
                         </span>
 
                         <span style={{ fontSize: "0.72rem", color: "var(--wl-text-muted, #A89482)" }}>
-                          {new Date(dec.timestamp).toLocaleDateString("en-ZA")}
+                          {day(dec.timestamp)}
                         </span>
                       </div>
                     </div>
 
                     <div style={{ fontSize: "0.825rem", color: "var(--wl-primary, #4A352F)", lineHeight: "1.45", marginBottom: "10px" }}>
-                      <strong>Evaluation Findings:</strong> {dec.justification}
+                      <strong>Reason:</strong> {dec.justification}
                     </div>
 
                     {dec.conditionalRequirements && (
@@ -774,7 +777,7 @@ export default function InteractionsPage() {
                           color: "var(--wl-primary, #5D4037)",
                         }}
                       >
-                        <strong>Conditional Requirements:</strong> {dec.conditionalRequirements}
+                        <strong>Conditions:</strong> {dec.conditionalRequirements}
                       </div>
                     )}
 
@@ -790,21 +793,21 @@ export default function InteractionsPage() {
                           color: "#C62828",
                         }}
                       >
-                        <strong>Rejection Code:</strong> {dec.rejectionCode}
+                        <strong>Why not:</strong> {say(dec.rejectionCode)}
                       </div>
                     )}
 
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "18px", fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", paddingTop: "8px", borderTop: "1px dashed var(--wl-border, #E8D5C4)" }}>
                       <div>
-                        <strong>Approver:</strong> {dec.approver}
+                        <strong>Decided by:</strong> {dec.approver}
                       </div>
                       {dec.reviewer && (
                         <div>
-                          <strong>Reviewer:</strong> {dec.reviewer}
+                          <strong>Checked by:</strong> {dec.reviewer}
                         </div>
                       )}
                       <div>
-                        <strong>Audit Ref:</strong> #{dec.id}
+                        <strong>Reference:</strong> #{dec.id}
                       </div>
                     </div>
                   </div>
@@ -833,12 +836,12 @@ export default function InteractionsPage() {
             <ShieldCheck size={20} color="#2E7D32" style={{ flexShrink: 0, marginTop: "2px" }} />
             <div>
               <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                Zero-Scraping ERP Coexistence Policy
+                Suppliers register on your own page
               </div>
               <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px", lineHeight: "1.4" }}>
-                The platform prepares, pre-qualifies, and benchmarks suppliers for procurement readiness. 
-                External vendor master registrations occur strictly on your corporate ERP / procurement portal. 
-                Zero passwords or login credentials are ever requested, scraped, or stored.
+                BIG helps you find and check suppliers. 
+                They register on your supplier page, not here. 
+                BIG never asks for or keeps those passwords.
               </div>
             </div>
           </div>
@@ -854,10 +857,10 @@ export default function InteractionsPage() {
           >
             <div>
               <h2 style={{ fontSize: "1.1rem", fontWeight: 700, margin: 0, color: "var(--wl-primary, #4A352F)" }}>
-                External Portal Reference & Vendor Master Handoffs
+                Registrations with you
               </h2>
               <div style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "2px" }}>
-                Track external ERP vendor references, portal submission statuses, and onboarding notes.
+                Which suppliers are registering, and how far they are.
               </div>
             </div>
 
@@ -881,7 +884,7 @@ export default function InteractionsPage() {
                 cursor: "pointer",
               }}
             >
-              <Plus size={15} /> Initiate Portal Handoff
+              <Plus size={15} /> Start a registration
             </button>
           </div>
 
@@ -897,10 +900,10 @@ export default function InteractionsPage() {
             >
               <Building size={36} color="var(--wl-border, #C8B6A6)" style={{ margin: "0 auto 12px" }} />
               <div style={{ fontSize: "0.95rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
-                No External Portal Handoffs Recorded
+                No registrations yet
               </div>
               <div style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
-                Track vendor master applications and external portal handoff reference numbers for matched suppliers.
+                Start one when a supplier is ready to register with you.
               </div>
             </div>
           ) : (
@@ -927,7 +930,7 @@ export default function InteractionsPage() {
                         </span>
                       </div>
                       <div style={{ fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)", marginTop: "2px" }}>
-                        ERP System: <strong>{handoff.erpSystem || "SAP S/4HANA"}</strong> · Ref #: <strong>{handoff.referenceNumber}</strong>
+                        Reference: <strong>{handoff.referenceNumber || "Not given yet"}</strong>
                       </div>
                     </div>
 
@@ -945,12 +948,12 @@ export default function InteractionsPage() {
                           background: "var(--wl-bg, #FAF7F2)",
                         }}
                       >
-                        <option value="Invited to External Portal">Invited to External Portal</option>
-                        <option value="Pending Supplier Submission">Pending Supplier Submission</option>
-                        <option value="Submitted to External Portal">Submitted to External Portal</option>
-                        <option value="Under Buyer Vendor Master Review">Under Buyer Vendor Master Review</option>
-                        <option value="Approved - Vendor Code Active">Approved - Vendor Code Active</option>
-                        <option value="Registration Rejected / On Hold">Registration Rejected / On Hold</option>
+                        <option value="Invited to External Portal">{say("Invited to External Portal")}</option>
+                        <option value="Pending Supplier Submission">{say("Pending Supplier Submission")}</option>
+                        <option value="Submitted to External Portal">{say("Submitted to External Portal")}</option>
+                        <option value="Under Buyer Vendor Master Review">{say("Under Buyer Vendor Master Review")}</option>
+                        <option value="Approved - Vendor Code Active">{say("Approved - Vendor Code Active")}</option>
+                        <option value="Registration Rejected / On Hold">{say("Registration Rejected / On Hold")}</option>
                       </select>
 
                       <a
@@ -971,7 +974,7 @@ export default function InteractionsPage() {
                           textDecoration: "none",
                         }}
                       >
-                        Portal Link <ExternalLink size={12} />
+                        Registration page <ExternalLink size={12} />
                       </a>
 
                       <button
@@ -995,7 +998,7 @@ export default function InteractionsPage() {
                           cursor: "pointer",
                         }}
                       >
-                        Edit Ref
+                        Change
                       </button>
                     </div>
                   </div>
@@ -1007,7 +1010,7 @@ export default function InteractionsPage() {
                   )}
 
                   <div style={{ fontSize: "0.72rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-                    Last Updated: {new Date(handoff.updatedAt).toLocaleDateString("en-ZA")} · Buyer Org: {handoff.buyerOrg || "Corporate Buyer"}
+                    Last changed {day(handoff.updatedAt)}
                   </div>
                 </div>
               ))}
@@ -1079,7 +1082,7 @@ export default function InteractionsPage() {
           existingHandoff={existingHandoffToEdit}
           onSaveHandoff={async (handoff) => {
             const saved = await recordPortalHandoff(handoff)
-            if (saved) showToast(`Portal reference for ${handoff.supplierName} saved.`)
+            if (saved) showToast(`Registration for ${handoff.supplierName} saved.`)
             return !!saved
           }}
         />
