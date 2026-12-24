@@ -53,18 +53,72 @@ export const smeStageLabel = (id) => (SME_STAGES.find((s) => s.id === id) || { l
 /** The badge an SME/NGO sees: only a BIG person's approval earns it (bigApproval, written by BIG only). */
 export const verifiedByBig = (profile = {}) => !!(profile && profile.bigApproval && profile.bigApproval.status === "approved")
 
+// Stored values whose plain wording can't be worked out from the value itself.
+const WORDS = {
+  kwazulu_natal: "KwaZulu-Natal", western_cape: "Western Cape", eastern_cape: "Eastern Cape", northern_cape: "Northern Cape",
+  free_state: "Free State", north_west: "North West", all_south_africa: "All of South Africa", africa_wide: "Across Africa",
+  southern_africa: "Southern Africa", east_africa: "East Africa", west_africa: "West Africa", north_africa: "North Africa",
+  hr: "HR", esg: "ESG", tech: "Technology", "interim-cfo": "Interim CFO", "esg-strategy": "ESG strategy", smes: "SMEs", ngos: "NGOs",
+}
+
 /** Turns stored values ("5_to_10", "governance-advisor", [{label}], ["a","b"]) into plain words. */
 export function readable(v) {
   if (v === undefined || v === null || v === "") return ""
   if (Array.isArray(v)) return v.map(readable).filter(Boolean).join(", ")
   if (typeof v === "object") return readable(v.label || v.value || "")
   const s = String(v).trim()
+  if (WORDS[s]) return WORDS[s]
   if (/^\d+_to_\d+$/.test(s)) return s.replace("_to_", " to ")
   if (/^less_than_\d+$/.test(s)) return s.replace("less_than_", "under ")
   if (/^\d+_plus$/.test(s)) return s.replace("_plus", "+")
   if (/^[a-z0-9]+([-_][a-z0-9]+)+$/.test(s)) return s.replace(/[-_]/g, " ").replace(/^./, (c) => c.toUpperCase())
   if (/^[a-z][a-z ]*$/.test(s)) return s.replace(/\b[a-z]/g, (c) => c.toUpperCase())
   return s
+}
+
+/**
+ * What an advisor can say they help with (24 Dec 2026). Each area stores the words an SME/NGO's request uses
+ * (`support` for its focus, `expertise` for the skill), because matching compares the two word for word.
+ * `old` holds spellings the earlier form saved, which never matched a request.
+ */
+export const HELP_AREAS = [
+  { id: "funding", label: "Funding readiness", expertise: [], support: ["fundraising"] },
+  { id: "strategy", label: "Strategy", expertise: ["strategy"], support: ["strategy"] },
+  { id: "governance", label: "Governance", expertise: ["governance"], support: ["board-governance"], old: ["governance"] },
+  { id: "esg", label: "ESG", expertise: ["esg"], support: ["esg-strategy"] },
+  { id: "finance", label: "Finance", expertise: ["finance"], support: ["financial-structuring"] },
+  { id: "marketing", label: "Marketing", expertise: ["marketing"], support: [] },
+  { id: "hr", label: "HR", expertise: ["hr"], support: [] },
+  { id: "legal", label: "Legal", expertise: ["legal"], support: [] },
+  { id: "tech", label: "Technology", expertise: ["tech"], support: ["digital-transformation"], old: ["digital_transformation"] },
+  { id: "operations", label: "Operations", expertise: [], support: ["operations"] },
+]
+const listOf = (v) => (Array.isArray(v) ? v : v ? [v] : [])
+export function helpIds(formData = {}) {
+  const expertise = listOf((formData.personalProfessionalOverview || {}).functionalExpertise)
+  const support = listOf((formData.selectionCriteria || {}).advisorySupportType)
+  return HELP_AREAS.filter((a) => a.expertise.some((x) => expertise.includes(x)) || [...a.support, ...(a.old || [])].some((x) => support.includes(x))).map((a) => a.id)
+}
+
+/** What an SME/NGO sees about an advisor, leaving out anything not given. My Profile's preview uses the same list. */
+export function advisorFacts(formData = {}) {
+  const p = formData.personalProfessionalOverview || {}
+  const s = formData.selectionCriteria || {}
+  const c = formData.contactDetails || {}
+  const help = helpIds(formData)
+  const where = [c.remoteVirtualAvailable ? "Online" : "", readable(p.regionFamiliarity)].filter(Boolean).join(", ")
+  return [
+    ["Helps with", HELP_AREAS.filter((a) => help.includes(a.id)).map((a) => a.label).join(", ")],
+    ["Works as", readable(s.preferredAdvisorRole)],
+    ["Works with", readable(s.clientTypes)],
+    ["Sectors", readable(p.industryExperience)],
+    ["Stage of business", readable(s.smeStageFit)],
+    ["Works in", where],
+    ["Time available", s.timeCommitment ? `${readable(s.timeCommitment)} hours a month` : ""],
+    ["Way of working", readable(s.preferredEngagementStyle)],
+    ["How they charge", readable(s.compensationModel)],
+    ["Languages", readable(p.languagesSpoken)],
+  ].filter(([, v]) => v)
 }
 
 /** Counts per stage, plus the new requests (oldest first, so the one about to expire comes first). */
@@ -101,12 +155,12 @@ export const daysSince = (v, now = Date.now()) => {
 
 /** Profile sections an advisor fills in, in the order of My Profile. */
 export const PROFILE_SECTIONS = [
-  { id: "personalProfessionalOverview", label: "Personal and professional overview" },
-  { id: "contactDetails", label: "Contact details" },
-  { id: "selectionCriteria", label: "Who you work with" },
-  { id: "professionalCredentials", label: "Professional credentials" },
+  { id: "personalProfessionalOverview", label: "Your headline, bio and experience" },
+  { id: "contactDetails", label: "Your contact details and country" },
+  { id: "selectionCriteria", label: "What you help with, and how" },
+  { id: "professionalCredentials", label: "Your qualifications" },
   { id: "requiredDocuments", label: "Documents" },
-  { id: "declarationConsent", label: "Declaration and consent" },
+  { id: "declarationConsent", label: "Your agreement" },
 ]
 
 const REQUIRED_DOCS = [
@@ -211,7 +265,9 @@ export function matchReasons(row = {}, profile = {}) {
   const sector = overlap(row.sector, overview.industryExperience)
   if (sector.length) reasons.push(`Matches your ${sector[0]} experience`)
   if (row.stage && overlap(row.stage, selection.smeStageFit).length) reasons.push(`${row.stage} stage, which you work with`)
-  if (row.location && contact.country && overlap(row.location, contact.country).length) reasons.push(`In ${row.location}, where you work`)
+  const regions = listOf(overview.regionFamiliarity)
+  const places = [contact.country, ...(regions.includes("all_south_africa") ? ["South Africa"] : []), ...regions.map(readable)].filter(Boolean)
+  if (row.location && places.length && overlap(row.location, places).length) reasons.push(`In ${row.location}, where you work`)
   return reasons
 }
 
