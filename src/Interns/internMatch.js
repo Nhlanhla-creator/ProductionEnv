@@ -2,7 +2,7 @@
  * How well an intern and an internship match (simulator, 23 Dec 2026). One formula for both sides, so an intern and a
  * host always see the same percentage. Pure functions: no page, no database.
  */
-import { roleRelevance, scaleByRelevance } from "./internModel"
+import { hasAskedSkill, roleRelevance, scaleByRelevance } from "./internModel"
 
 export const matchForIntern = (internData, sponsorData) => {
   const internProfile = internData?.formData || {}
@@ -27,11 +27,7 @@ export const matchForIntern = (internData, sponsorData) => {
 
   let skillsMatch = false
   if (internSkills.length > 0 && (sponsorRole || sponsorSkills.length > 0)) {
-    skillsMatch = internSkills.some(
-      (skill) =>
-        sponsorRole.toLowerCase().includes(skill.toLowerCase()) ||
-        sponsorSkills.some((reqSkill) => reqSkill.toLowerCase().includes(skill.toLowerCase())),
-    )
+    skillsMatch = hasAskedSkill(internSkills, [sponsorRole, ...sponsorSkills])
   }
 
   breakdown.skillsMatch.details = {

@@ -288,7 +288,7 @@ export default function MessagesPage() {
 
   // Reading a conversation marks it read. Only when it is really on screen, and never for someone looking in on an SME.
   const openId = open?.id
-  const unreadIds = open ? (open.items || [open.message]).filter((m) => !m.mine && !m.read && canMarkRead(m)).map((m) => m.id).join() : ""
+  const unreadIds = open ? (open.items || [open.message]).filter((m) => !m.mine && !m.read && canMarkRead(m)).flatMap((m) => [m, ...(m.copies || []).filter((c) => !c.read)]).map((m) => m.id).join() : ""
   useEffect(() => {
     if (readOnly || !unreadIds || !openId || openId !== id) return
     const ids = new Set(unreadIds.split(","))

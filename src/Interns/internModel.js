@@ -119,7 +119,14 @@ export function statusOf(d, files) {
  */
 export const APPLY_RULES = { minMatch: 50, minScore: 50 }
 export const offersStipend = (stipend) => !/pro-?bono|^no$|none|unpaid/i.test(String(stipend || "").trim())
-export function canApply({ match = 0, score = 0, track = "", stipend = "" }, rules = APPLY_RULES) {
+const dayOf = (v) => { const d = v?.toDate ? v.toDate() : v ? new Date(v) : null; return d && !Number.isNaN(d.getTime()) ? d : null }
+/** An internship closes once its start date has passed. One without a date stays open. */
+export function hasStarted(startDate, now = new Date()) {
+  const d = dayOf(startDate)
+  return !!d && d < new Date(now.getFullYear(), now.getMonth(), now.getDate())
+}
+export function canApply({ match = 0, score = 0, track = "", stipend = "", startDate = "" }, rules = APPLY_RULES, now = new Date()) {
+  if (hasStarted(startDate, now)) return { ok: false, closed: true, reasons: [{ id: "closed", text: `This internship started on ${niceDate(startDate)}, so it no longer takes applications.` }] }
   const reasons = []
   if ((Number(match) || 0) < rules.minMatch)
     reasons.push({ id: "match", text: `Your match is ${Math.round(Number(match) || 0)}%. You can apply from ${rules.minMatch}%.`, fix: { label: "Add skills and update your profile", to: "/intern-profile?step=skills" } })
@@ -141,7 +148,8 @@ const countBy = (items) => {
 }
 
 /** My Insights: a summary of the intern's applications and the open internships (tested). */
-export function summariseInsights({ apps = [], listings = [], myProvinces = [] }) {
+export function summariseInsights({ apps = [], listings: all = [], myProvinces = [], now = new Date() }) {
+  const listings = all.filter((l) => !hasStarted(l.internshipRequest?.startDate, now))
   const stages = STAGES.map((s) => ({ label: s.label, value: apps.filter((a) => stageOf(applicationStatus(a)) === s.id).length }))
   const decided = apps.filter((a) => ["offer", "placed", "completed", "declined"].includes(stageOf(applicationStatus(a))))
   const offers = decided.filter((a) => stageOf(applicationStatus(a)) !== "declined").length
@@ -172,6 +180,8 @@ export function summariseInsights({ apps = [], listings = [], myProvinces = [] }
  * location and availability counted when the skills didn't. Matching now scales the whole score by this fit.
  */
 const STOP = new Set(["intern", "interns", "internship", "and", "of", "the", "for", "in", "a", "to", "with", "test", "request", "assistant", "junior", "trainee", "graduate", "programme", "program", "role", "other"])
+// Skills almost every job asks for, and words that say nothing about a field. They don't make a role fit on their own.
+const EVERYDAY = new Set(["communication", "communicating", "skill", "skills", "microsoft", "ms", "office", "excel", "word", "powerpoint", "outlook", "computer", "literacy", "problem", "solving", "teamwork", "team", "work", "working", "player", "time", "management", "critical", "thinking", "leadership", "organisation", "organisational", "organization", "organizational", "planning", "research", "reporting", "report", "analysis", "analytical", "support", "ability", "attention", "detail", "interpersonal", "presentation", "general", "basic", "advanced", "english", "bachelor", "science", "sciences", "degree", "diploma", "certificate", "honours", "national", "bsc", "studies"])
 const words = (v) => String(Array.isArray(v) ? v.join(" ") : v || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w))
 // Fields of study and the role words they lead to.
 export const FIELD_ROLES = [
@@ -194,11 +204,17 @@ export function roleRelevance(formData = {}, request = {}) {
   if (!roleWords.size) return 0.5 // the request names no role: neither for nor against
   const s = formData.skillsInterests || {}
   const a = formData.academicOverview || {}
-  const mine = new Set(words([...(s.technicalSkills || []), ...(s.industryInterests || []), a.fieldOfStudy, a.degree]))
-  const direct = [...roleWords].filter((w) => mine.has(w)).length
+  const shared = (list) => { const mine = new Set(words(list)); return [...roleWords].filter((w) => !EVERYDAY.has(w) && mine.has(w)).length }
+  const direct = shared([...(s.technicalSkills || []), a.fieldOfStudy, a.degree])
+  const interested = shared(s.industryInterests || []) > 0 // wanting to work in a field helps a little; it isn't knowing it
   const field = `${a.fieldOfStudy || ""} ${a.degree || ""}`.toLowerCase()
   const viaField = FIELD_ROLES.filter(([re]) => re.test(field)).some(([, roles]) => roles.some((r) => roleWords.has(r)))
-  return Math.min(1, (direct ? 0.5 + 0.25 * Math.min(direct, 2) : 0) + (viaField ? 0.6 : 0))
+  return Math.min(1, (direct ? 0.5 + 0.25 * Math.min(direct, 2) : interested ? 0.2 : 0) + (viaField ? 0.6 : 0))
+}
+/** Whether one of the intern's skills is asked for: whole words, and never an everyday skill alone. */
+export function hasAskedSkill(skills = [], asked = []) {
+  const role = new Set(words(asked))
+  return skills.some((skill) => { const w = words(skill).filter((x) => !EVERYDAY.has(x)); return w.length > 0 && w.every((x) => role.has(x)) })
 }
 /** The whole match, scaled by role fit: a role that doesn't fit can't score high on location and timing alone. */
 export const scaleByRelevance = (score, relevance) => Math.round(score * (0.35 + 0.65 * Math.max(0, Math.min(1, relevance))))
@@ -206,4 +222,28 @@ export const scaleByRelevance = (score, relevance) => Math.round(score * (0.35 +
 /** Display helpers: no "Not Provided", "N/A" or list prefixes on screen. */
 export const shown = (v) => { const t = String(v ?? "").trim(); return !t || /^(n\/?a|not provided|not specified|unnamed.*|-)$/i.test(t) ? "" : t }
 export const institutionName = (v) => shown(v).replace(/^(University|TVET|College|Other)\s*-\s*/i, "")
+const GENERIC_HOST = /^(our organi[sz]ation|organi[sz]ation|sponsor|unnamed.*|internship program team)$/i
+export const hostName = (v) => { const t = shown(v); return !t || GENERIC_HOST.test(t) ? "Host SME/NGO" : t }
+/** 15 January 2027, or "" when it isn't a date. */
+export const niceDate = (v) => { const d = dayOf(v); return d ? d.toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" }) : "" }
+export const availableFrom = (v, now = new Date()) => { const d = dayOf(v); return !d ? shown(v) : d <= now ? "now" : `from ${niceDate(d)}` }
+/** "English(fluent)" reads as "English (fluent)", "limpopo" as "Limpopo". */
+export const tidy = (v) => { const t = shown(v).replace(/\s*\(/g, " (").replace(/\s+/g, " ").replace(/\((it|ict|hr)\)/gi, (x) => x.toUpperCase()); return /^(isi|si|se|xi|tshi)[A-Z]/.test(t) ? t : t.charAt(0).toUpperCase() + t.slice(1) }
+/** R8000 and "8000" read as R8 000. Words such as "Pro-Bono" stay as they are. */
+export function rand(v) {
+  const t = String(v ?? "").trim().replace(/^ZAR\s*/i, "R").replace(/^R\s+/, "R")
+    .replace(/\d[\d ,]*\d/g, (x) => { const n = x.replace(/\D/g, ""); return n.length > 3 ? n.replace(/\B(?=(\d{3})+$)/g, " ") : x })
+  return /^\d[\d ]*$/.test(t) ? `R${t}` : t
+}
+
+/** Rows for applications whose internship is no longer listed, so My Matches shows every application Home counts. */
+export function unlistedRows(apps = [], claimed = new Set()) {
+  return apps.filter((a) => !claimed.has(a.docId)).map((a) => ({
+    id: `application-${a.docId}`, applicationId: a.smeApplicationId || "", applicationDocId: a.docId, originalSponsorId: a.sponsorId, programIndex: 0, unlisted: true,
+    smseName: hostName(a.sponsorName), location: a.location || "N/A", sector: a.sector || "", operationStage: "N/A", internshipRole: shown(a.role) || "Internship",
+    briefDescription: { title: shown(a.role) || "Internship", company: hostName(a.sponsorName), duration: "", requirements: [], responsibilities: [], benefits: [], applicationProcess: "This internship is no longer listed. Message the host if you need its details." },
+    stipend: a.fundType || "not specified", startDate: a.startDate || "", matchPercentage: Number(a.matchAnalysis?.overallScore) || null, matchBreakdown: null,
+    status: applicationStatus(a) || "Applied", action: "Application exists", applicationExists: true, applicationData: a, ratingRecommendation: "Not Yet Completed", documents: [], notes: [],
+  }))
+}
 export const roleName = (r) => shown(typeof r === "string" ? r : r?.role || r?.title || r?.name || r?.label || "")

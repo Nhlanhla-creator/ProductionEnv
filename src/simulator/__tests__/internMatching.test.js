@@ -1,6 +1,6 @@
 import { matchForHost, matchForIntern } from "../../Interns/internMatch"
 import { APPLY_RULES } from "../../Interns/internModel"
-import { INTERNS, INTERNSHIPS, RIGHT_INTERN_PAIRS } from "../cast"
+import { EVERYDAY_INTERN, INTERNS, INTERNSHIPS, RIGHT_INTERN_PAIRS, UNRELATED_INTERNSHIPS } from "../cast"
 import { checkInternMatching } from "../matching"
 
 const pairs = checkInternMatching()
@@ -37,4 +37,9 @@ test("a perfect match is 100%, and its parts add up to it", () => {
   expect(score).toBe(100)
   expect(Object.values(breakdown).reduce((sum, part) => sum + part.score, 0)).toBe(100)
   expect(Object.values(breakdown).map((part) => part.description).join(" ")).not.toMatch(/\byour?\b/i) // it speaks to the host
+})
+
+test("everyday skills and wide interests don't open unrelated internships, but a real fit still scores high", () => {
+  UNRELATED_INTERNSHIPS.forEach((job) => expect([job.title, matchForIntern(EVERYDAY_INTERN.profile, job.request).score < APPLY_RULES.minMatch]).toEqual([job.title, true]))
+  expect(matchForIntern(EVERYDAY_INTERN.profile, INTERNSHIPS[0].request).score).toBe(100)
 })

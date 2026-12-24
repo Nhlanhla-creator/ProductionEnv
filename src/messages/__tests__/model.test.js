@@ -64,3 +64,16 @@ test("search covers people, files and words; replies keep the subject", () => {
   expect(search(r.people, "bowser")).toHaveLength(1); expect(search(r.people, "plan")[0].name).toBe("Other")
   expect(subjectFor(r.people[0], "x")).toBe("Re: Hello"); expect(subjectFor(null, "New one\nmore")).toBe("New one")
 })
+
+describe("an update stored twice", () => {
+  const { withoutRepeats } = require("../model")
+  const m = (id, extra = {}) => ({ id, type: "inbox", from: "host", to: "me", subject: "Application update", content: "You are shortlisted", date: "2026-12-20T08:00:00.000Z", read: true, ...extra })
+  test("shows once, and keeps the other record so deleting covers both", () => {
+    const [one, ...rest] = withoutRepeats([m("a"), m("b", { date: "2026-12-20T08:00:03.000Z", read: false })])
+    expect(rest).toEqual([])
+    expect(one).toMatchObject({ id: "a", read: false, copies: [{ id: "b" }] })
+  })
+  test("the same words sent later, or by someone else, or with another file, are separate messages", () => {
+    expect(withoutRepeats([m("a"), m("b", { date: "2026-12-20T09:00:00.000Z" }), m("c", { from: "other" }), m("d", { attachments: ["x.pdf"] })])).toHaveLength(4)
+  })
+})

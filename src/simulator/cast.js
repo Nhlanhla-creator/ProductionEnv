@@ -35,6 +35,15 @@ export const INTERNSHIPS = [
   internship("sim-job-cyber", "Simulated Security Desk", "Cybersecurity Intern", { skills: ["Network Security"], province: "Gauteng", cities: ["Johannesburg"], type: "In-person", start: "2027-02-01" }),
 ]
 
+/** INT-02: an Environmental Science graduate listing everyday skills and wide interests scored 67 to 100% for all of these. */
+export const EVERYDAY_INTERN = intern("sim-intern-everyday", "Lindiwe Everyday-Test", { field: "Environmental Science", degree: "Bachelor of Science (BSc)", skills: ["Water Quality Testing", "Communication", "Microsoft Office", "Problem Solving", "R"], interests: ["Information Technology", "Human Resources", "Customer Service"], provinces: ["Gauteng"], cities: ["Johannesburg"], flexibility: ["All"], start: "2027-01-10" })
+export const UNRELATED_INTERNSHIPS = [
+  internship("sim-job-hr", "Simulated People Co", "HR Assistant Intern", { skills: ["Communication", "Microsoft Office"], province: "Gauteng", cities: ["Johannesburg"], type: "In-person", start: "2027-02-01" }),
+  internship("sim-job-dev", "Simulated Web Studio", "Software Developer Intern", { skills: ["JavaScript", "Problem Solving"], province: "Gauteng", cities: ["Johannesburg"], type: "In-person", start: "2027-02-01" }),
+  internship("sim-job-care", "Simulated Call Centre", "Customer Service Intern", { skills: ["Communication skills"], province: "Gauteng", cities: ["Johannesburg"], type: "In-person", start: "2027-02-01" }),
+  internship("sim-job-it", "Simulated Help Desk", "IT Support Intern", { skills: ["Troubleshooting", "Communication"], province: "Gauteng", cities: ["Johannesburg"], type: "In-person", start: "2027-02-01" }),
+]
+
 /** Who should match whom. Every other pair should be a weak match. */
 export const RIGHT_INTERN_PAIRS = [
   ["sim-intern-env", "sim-job-water"],

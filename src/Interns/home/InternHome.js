@@ -10,7 +10,7 @@ import { ArrowRight, CalendarDays, CheckCircle2, Circle, Eye, EyeOff, Graduation
 import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
 import { buildSummary, DEFAULT_PREFS } from "../sharing/sharing"
-import { applicationStatus, greeting, institutionName, profileStrength, shown, STAGES, stageLabel, stageOf } from "../internModel"
+import { applicationStatus, availableFrom, greeting, hostName, institutionName, profileStrength, shown, STAGES, stageLabel, stageOf, tidy } from "../internModel"
 import { useInternCalendar } from "../internCalendar"
 import { trackLabel } from "../UniversalProfileIntern/PlacementPreferences"
 
@@ -40,7 +40,7 @@ const ymd = (d) => (d instanceof Date ? d : new Date(d))
 function TalentCard({ sum, photo, score, track, listed }) {
   const skills = sum.technicalSkills.slice(0, 6)
   const study = [sum.degree, sum.fieldOfStudy].filter(Boolean).join(", ")
-  const where = sum.cities.length ? sum.cities.slice(0, 3).join(", ") : sum.provinces.join(", ")
+  const where = sum.cities.length ? sum.cities.slice(0, 3).map(tidy).join(", ") : sum.provinces.map(tidy).join(", ")
   return (
     <section aria-labelledby="talent-card" style={{ ...card, padding: 0, overflow: "hidden" }}>
       <div style={{ background: BRAND.birch, color: "#fff", padding: "18px 20px", display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
@@ -61,10 +61,10 @@ function TalentCard({ sum, photo, score, track, listed }) {
         </div>
       </div>
       <div style={{ padding: 20, display: "grid", gap: 14 }}>
-        <Row icon={<GraduationCap size={16} />} label="Studying at">{institutionName(sum.institution) || "Not added yet"}</Row>
-        <Row icon={<MapPin size={16} />} label="Can work in">{where || "Not added yet"}{sum.locationFlexibility.length ? ` · ${sum.locationFlexibility.join(", ")}` : ""}</Row>
-        <Row icon={<Clock size={16} />} label="Available">{[sum.availabilityStart && `from ${sum.availabilityStart}`, sum.availableHours && `${sum.availableHours} hours a week`].filter(Boolean).join(", ") || "Not added yet"}</Row>
-        <Row icon={<Languages size={16} />} label="Languages">{sum.languagesSpoken.join(", ") || "Not added yet"}</Row>
+        <Row icon={<GraduationCap size={16} />} label={/graduat|complet|alumn/i.test(sum.yearOfStudy) ? "Studied at" : "Studying at"}>{institutionName(sum.institution) || "Not added yet"}</Row>
+        <Row icon={<MapPin size={16} />} label="Can work in">{where || "Not added yet"}{sum.locationFlexibility.length ? ` · ${sum.locationFlexibility.some((f) => /^all$/i.test(f)) ? "remote, hybrid or in person" : sum.locationFlexibility.join(", ")}` : ""}</Row>
+        <Row icon={<Clock size={16} />} label="Available">{[availableFrom(sum.availabilityStart).replace(/^now$/, "Now"), sum.availableHours && `${sum.availableHours} hours a week`].filter(Boolean).join(", ") || "Not added yet"}</Row>
+        <Row icon={<Languages size={16} />} label="Languages">{sum.languagesSpoken.map(tidy).join(", ") || "Not added yet"}</Row>
         <div>
           <div style={{ ...TYPE.meta, color: INK.muted, marginBottom: 6 }}>Top skills</div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -216,10 +216,10 @@ export default function InternHome() {
               const st = stageOf(applicationStatus(a))
               return (
                 <li key={a.id} style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", padding: "10px 0", borderTop: `1px solid ${INK.line}` }}>
-                  <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: RADIUS.control, background: ACCENTS.teal, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600, flex: "none" }}>{initials(a.sponsorName)}</span>
+                  <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: RADIUS.control, background: ACCENTS.teal, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600, flex: "none" }}>{initials(hostName(a.sponsorName))}</span>
                   <div style={{ flex: "1 1 200px", minWidth: 0 }}>
-                    <div style={{ fontSize: 15, fontWeight: 600, color: INK.ink, overflowWrap: "anywhere" }}>{shown(a.sponsorName) || "Host SME/NGO"}</div>
-                    <div style={{ fontSize: 13, color: INK.muted }}>{[shown(a.role), shown(a.location)].filter(Boolean).join(" · ") || "Internship"}</div>
+                    <div style={{ fontSize: 15, fontWeight: 600, color: INK.ink, overflowWrap: "anywhere" }}>{hostName(a.sponsorName)}</div>
+                    <div style={{ fontSize: 13, color: INK.muted }}>{[tidy(a.role), tidy(a.location)].filter(Boolean).join(" · ") || "Internship"}</div>
                   </div>
                   <span style={chip(st === "declined" ? STATUS.badSoft : st === "placed" || st === "offer" ? STATUS.goodSoft : STATUS.infoSoft)}>{stageLabel(st)}</span>
                 </li>
