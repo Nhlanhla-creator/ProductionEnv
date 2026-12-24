@@ -2,10 +2,15 @@
 
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { useTenantScope } from "../../context/TenantScopeContext"
+import { auth } from "../../firebaseConfig"
+import { publicId, savePublished, tenderCloses, useBidsReceived, useMyPublished } from "../../opportunities/corporateTenders"
+import { isPreferred } from "../data/supplierFacts"
+import { ourName } from "./useOurName"
+import { useBuyerProfile } from "./useBuyerProfile"
 import { useProcurementMatches } from "./useProcurementMatches"
 import { SAMPLE_SUPPLIERS } from "../data/mockSuppliersFallback"
 import { samplesAllowed } from "../../utils/siteMode"
-import { usePrismRecords } from "./prismRecords"
+import { NOT_LOADED, NOT_SAVED, notify, usePrismRecords } from "./prismRecords"
 
 /**
  * Returns today's local date in YYYY-MM-DD format without UTC shift bugs.
@@ -40,6 +45,7 @@ export const resolveTenderStatus = (tender, todayStr = getTodayDateString()) => 
   if (effectiveDue && effectiveDue < todayStr) {
     return "Closed"
   }
+  if (tender.dueTime && effectiveDue && tenderCloses(tender) <= new Date()) return "Closed"
   return "Open"
 }
 
@@ -197,6 +203,18 @@ export function useProcurementTenders() {
     : null
   const { records: tenders, loading, save, find } = usePrismRecords("tenders", { samples: seedTenders, tenant })
 
+  // BIG's own site: suppliers see the tenders this corporate publishes, and their bids come back here
+  const uid = isWL ? null : auth.currentUser?.uid || null
+  const received = useBidsReceived(uid, () => notify(NOT_LOADED))
+  const shown = useMyPublished(uid)
+  const { profile } = useBuyerProfile()
+  const issuerName = ourName(profile, null)
+  const hasName = !!issuerName
+  const preferredIds = useMemo(() => {
+    const samples = new Set(SAMPLE_SUPPLIERS.map((s) => s.id))
+    return (suppliers || []).filter((s) => isPreferred(s) && !samples.has(s.id)).map((s) => s.id)
+  }, [suppliers])
+
   // SMEs/NGOs who registered for a tender on a white-label site
   const [tenantMembers, setTenantMembers] = useState([])
   useEffect(() => {
@@ -211,30 +229,49 @@ export function useProcurementTenders() {
     }
   }, [storage])
 
-  // Both resolve to true once saved, false if it wasn't
+  // The corporate's copy and the suppliers' copy are saved together
+  const saveBoth = useCallback(
+    async (record, first) => {
+      try {
+        if (navigator.onLine === false) throw new Error("offline")
+        await savePublished({ record, issuerName, first, preferredIds: record.audience === "preferred_suppliers" ? preferredIds : [] })
+        return true
+      } catch (err) {
+        console.error("[BIG Prism] tender not published:", err)
+        notify(NOT_SAVED)
+        return false
+      }
+    },
+    [issuerName, preferredIds]
+  )
+
+  // These all resolve to true once saved, false if it wasn't
   const addTender = useCallback(
-    (input) =>
-      save({
+    (input, { publish = false } = {}) => {
+      const record = {
+        ...input,
         id: `tnd_${Date.now()}`,
         tenderNumber:
           (input.tenderNumber || "").trim() ||
           `TND-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
         tenderName: (input.tenderName || "").trim(),
-        department: (input.department || "").trim() || "General Procurement",
+        department: (input.department || "").trim() || (isWL ? "General Procurement" : ""),
         briefingDate: input.briefingDate || "",
-        dueDate: input.dueDate || offsetDate(14),
+        dueDate: input.dueDate || (isWL ? offsetDate(14) : ""),
         revisedDueDate: input.revisedDueDate || "",
         statusOverride: input.statusOverride === "Closed" ? "Closed" : null,
         overview: (input.overview || "").trim(),
         respondentIndexes: [],
         respondentIds: [],
         createdAt: getTodayDateString(),
-      }),
-    [save]
+      }
+      return publish && !isWL ? saveBoth({ ...record, publishedAt: new Date().toISOString() }, true) : save(record)
+    },
+    [save, saveBoth, isWL]
   )
 
   const updateTender = useCallback(
-    (tenderId, updates) => {
+    (tenderId, updates, { publish = false } = {}) => {
       const tender = find(tenderId)
       if (!tender) return Promise.resolve(false)
       const merged = { ...tender, ...updates }
@@ -243,9 +280,11 @@ export function useProcurementTenders() {
         const due = (merged.revisedDueDate || "").trim() || (merged.dueDate || "").trim()
         if (due >= getTodayDateString()) merged.statusOverride = null
       }
-      return save(merged)
+      if (isWL) return save(merged)
+      if (tender.publishedAt) return saveBoth(merged, false)
+      return publish ? saveBoth({ ...merged, publishedAt: new Date().toISOString() }, true) : save(merged)
     },
-    [find, save]
+    [find, save, saveBoth, isWL]
   )
 
   // Map respondents (bids) per tender using existing suppliers + any white-label SMEs registered for that tender
@@ -294,7 +333,13 @@ export function useProcurementTenders() {
           criticalGaps: [],
         }))
 
-      const combined = [...memberRespondents, ...baseRespondents]
+      // Bids sent on BIG. A supplier that has left the directory still shows by the name on its bid.
+      const bidders = (received[publicId(uid, tender.id)] || []).map((bid) => ({
+        ...(pool.find((s) => s.id === bid.bidderId) || { id: bid.bidderId, supplierId: bid.bidderId, name: bid.bidderName, bigScore: null, requirementFit: null, criticalGaps: [], notInDirectory: true }),
+        bid,
+      }))
+
+      const combined = [...bidders, ...memberRespondents, ...baseRespondents]
       const scoredRespondents = combined
         .map((sup) => ({
           ...sup,
@@ -302,11 +347,15 @@ export function useProcurementTenders() {
         }))
         .sort((a, b) => b.bidScore - a.bidScore)
 
-      const computedStatus = resolveTenderStatus(tender, todayStr)
+      const sample = !isWL && seedTenders.some((t) => t.id === tender.id)
+      const takenDown = shown[publicId(uid, tender.id)] === "removed"
+      const computedStatus = takenDown ? "Taken down by BIG" : !isWL && !sample && !tender.publishedAt ? "Draft" : resolveTenderStatus(tender, todayStr)
 
       return {
         ...tender,
         computedStatus,
+        takenDown,
+        sample,
         isManuallyClosed:
           tender.statusOverride === "Closed" &&
           (((tender.revisedDueDate || "").trim() || (tender.dueDate || "").trim()) >= todayStr),
@@ -314,12 +363,15 @@ export function useProcurementTenders() {
         bidsCount: scoredRespondents.length,
       }
     })
-  }, [tenders, suppliers, tenantMembers, isWL])
+  }, [tenders, suppliers, tenantMembers, isWL, received, shown, uid, seedTenders])
 
   return {
     tenders: tendersWithRespondents,
     loading: loading || suppliersLoading,
     addTender,
     updateTender,
+    shared: !isWL,
+    hasName,
+    preferredCount: suppliersLoading ? null : preferredIds.length,
   }
 }

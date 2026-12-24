@@ -15,6 +15,7 @@ import {
 } from "lucide-react"
 import { PREFERRED_MATCH, isPreferred } from "../data/supplierFacts"
 
+import { Link } from "react-router-dom"
 import { useProcurementMatches } from "../hooks/useProcurementMatches"
 import { useProcurementInteractions } from "../hooks/useProcurementInteractions"
 import { useBuyerProfile } from "../hooks/useBuyerProfile"
@@ -29,7 +30,7 @@ import PortalRegistrationModal from "../StageGate/PortalRegistrationModal"
 import StageDecisionModal from "../StageGate/StageDecisionModal"
 
 export default function MatchedSuppliersPage() {
-  const { suppliers, loading, error, refetch, demandContext } = useProcurementMatches()
+  const { suppliers, loading, error, refetch, demandContext, needsUnknown } = useProcurementMatches()
   const { profile: buyerProfile } = useBuyerProfile()
   const {
     interactions,
@@ -43,7 +44,8 @@ export default function MatchedSuppliersPage() {
   } = useProcurementInteractions()
 
   // Directory Tab state: 'preferred' (Green Passport) | 'directory' (Full Supplier Directory)
-  const [directoryTab, setDirectoryTab] = useState("preferred")
+  const [chosenTab, setDirectoryTab] = useState(null)
+  const directoryTab = chosenTab || (needsUnknown ? "directory" : "preferred")
 
   // Modals & Drawers state
   const [selectedSupplierForReason, setSelectedSupplierForReason] = useState(null)
@@ -301,6 +303,13 @@ export default function MatchedSuppliersPage() {
           }}
         >
           {error}
+        </div>
+      )}
+
+      {needsUnknown && !loading && (
+        <div role="status" style={{ display: "flex", flexWrap: "wrap", gap: "12px 20px", alignItems: "center", justifyContent: "space-between", background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "16px 20px", marginBottom: "16px", color: "var(--wl-text, #4A352F)" }}>
+          <span><strong style={{ fontWeight: 600 }}>Tell us what you buy to see your matches.</strong> Until then we can list suppliers, but not say which ones fit.</span>
+          <Link to="/procurement/profile" style={{ background: "var(--wl-primary, #4A352F)", color: "#FFFFFF", borderRadius: "8px", padding: "11px 18px", fontWeight: 600, textDecoration: "none" }}>Say what we buy</Link>
         </div>
       )}
 

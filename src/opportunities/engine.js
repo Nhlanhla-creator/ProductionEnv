@@ -91,6 +91,7 @@ const listeners = new Set();
 const emit = () => listeners.forEach((f) => f());
 let records = (() => { const saved = read(LS_RECORDS, null); if (!saved) return SAMPLE.map((o) => ({ ...o, dedupe_key: dedupeKey(o) })); const ids = new Set(saved.map((o) => o.id)); return [...saved, ...SAMPLE.filter((o) => !ids.has(o.id))]; })();
 let feed = [];
+let corporate = []; // published from BIG Prism, see corporateTenders.js
 
 export function saveRecord(o) {
   const next = { ...o, dedupe_key: dedupeKey(o), updated_at: new Date().toISOString() };
@@ -111,11 +112,12 @@ export function mapFeed(list = []) {
   }));
 }
 export function setFeed(list) { feed = mapFeed(list); emit(); }
+export function setCorporate(list) { if (list.length || corporate.length) { corporate = list; emit(); } }
 
 export function useRecords() {
   const [, tick] = useState(0);
   useEffect(() => { const f = () => tick((n) => n + 1); listeners.add(f); return () => listeners.delete(f); }, []);
-  return [...records, ...feed.filter((f) => !records.some((r) => r.dedupe_key && r.dedupe_key === dedupeKey(f)))];
+  return [...corporate, ...records, ...feed.filter((f) => !records.some((r) => r.dedupe_key && r.dedupe_key === dedupeKey(f)))];
 }
 
 const userKey = () => `bigOpps:user:v1:${auth.currentUser?.uid || "anon"}`;
@@ -208,10 +210,13 @@ export function canBid(o, docStatus) {
   return { items, missing, share: items.length ? have.length / items.length : 1, partnerCanCover: missing.some((m) => m.partner) };
 }
 
+/** Corporate tenders are only loaded on the Tenders page, so the dates of a followed one are kept with the follow. */
+export const keepDates = (s, o) => (o?.corporate ? { ...s, kept: { ...s.kept, [o.id]: { id: o.id, type: o.type, title: o.title, issuer_name: o.issuer_name, closing_datetime: o.closing_datetime, briefing_datetime: o.briefing_datetime || null, briefing_required: !!o.briefing_required, briefing_location: o.briefing_location || "" } } } : s);
+
 /** Dates an SME has followed or saved, shaped for My Calendar's external events. */
 export function calendarItems(all, mine) {
   const out = [];
-  all.filter((o) => mine.followed.includes(o.id) || mine.saved.includes(o.id) || (mine.bids[o.id] && mine.bids[o.id].stage !== "nobid")).forEach((o) => {
+  [...all, ...Object.values(mine.kept || {}).filter((k) => !all.some((o) => o.id === k.id))].filter((o) => mine.followed.includes(o.id) || mine.saved.includes(o.id) || (mine.bids[o.id] && mine.bids[o.id].stage !== "nobid")).forEach((o) => {
     const t = TYPES[o.type]?.label || "Opportunity";
     if (o.briefing_datetime) out.push({ id: `opp-b-${o.id}`, title: `Briefing: ${o.title}`, date: new Date(o.briefing_datetime), time: new Date(o.briefing_datetime).toTimeString().slice(0, 5), with: o.issuer_name, type: "Customer", status: o.briefing_required ? "compulsory" : "optional", where: o.briefing_location || "", duration: 90, from: "My Opportunities" });
     if (o.event_start) out.push({ id: `opp-e-${o.id}`, title: `${t}: ${o.title}`, date: new Date(o.event_start), time: new Date(o.event_start).toTimeString().slice(0, 5), with: o.issuer_name, type: "Catalyst", status: "saved", where: o.city || (o.online_in_person === "online" ? "Online" : ""), duration: o.event_end ? Math.max(30, Math.round((new Date(o.event_end) - new Date(o.event_start)) / 60000)) : 60, from: "My Opportunities" });
