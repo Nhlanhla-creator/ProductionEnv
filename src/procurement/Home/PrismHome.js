@@ -6,7 +6,8 @@ import { Link } from "react-router-dom"
 import { ArrowRight, CheckCircle2 } from "lucide-react"
 import { BRAND, INK, KIT_CSS, RADIUS, TYPE, ui } from "../../design/kit"
 import { firstName, greeting } from "../../advisors/advisorModel"
-import { GOALS, MODULES, daysTo, needsYou, profileProgress } from "../data/modules"
+import { GOALS, MODULES, daysTo, needsYou } from "../data/modules"
+import { profileProgress } from "../data/profileSteps"
 import { usePrismGoals } from "../hooks/usePrismGoals"
 import { usePrismRecords } from "../hooks/prismRecords"
 
@@ -58,7 +59,7 @@ function ModuleCard({ module: m, figure, unit, note, action, bars = [], chosen }
 }
 
 export default function PrismHome() {
-  const { goals, modules, profile, stateInfo, loading } = usePrismGoals()
+  const { goals, modules, profile, loading } = usePrismGoals()
   const tenders = usePrismRecords("tenders")
   const programmes = usePrismRecords("programmes")
   const requests = usePrismRecords("requests")
@@ -78,7 +79,7 @@ export default function PrismHome() {
   const open = tenders.records.filter(isOpen)
   const members = programmes.records.reduce((n, p) => n + (p.members || []).length, 0)
   const todo = needsYou({ tenders: tenders.records, requests: requests.records })
-  const progress = profileProgress(goals, stateInfo?.completedMap)
+  const progress = profileProgress(goals, profile)
   const contact = firstName(profile?.organisation?.primaryContact?.name)
   const coming = open.filter((t) => daysTo(dueOf(t)) !== null).sort((a, b) => daysTo(dueOf(a)) - daysTo(dueOf(b))).slice(0, 4)
 
