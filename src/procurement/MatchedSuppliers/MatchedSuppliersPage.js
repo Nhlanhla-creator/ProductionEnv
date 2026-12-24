@@ -166,7 +166,7 @@ export default function MatchedSuppliersPage() {
           }}
         >
           <ShieldCheck size={16} color={directoryTab === "preferred" ? "#4CAF50" : "#2E7D32"} />
-          Preferred Suppliers ({passportActive})
+          Preferred Suppliers ({preferredSuppliers.length})
         </button>
 
         <button

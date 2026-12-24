@@ -23,6 +23,7 @@ test("a new corporate is asked for its goals and sees no made-up numbers", () =>
   expect(html).toContain("Nothing here yet");
   expect(html).not.toContain("sample");
   expect(html).not.toContain("Needs you now");
+  expect(html).not.toContain("saved your choice");
 });
 
 test("a working corporate sees what needs it, from its own records", () => {
@@ -31,7 +32,7 @@ test("a working corporate sees what needs it, from its own records", () => {
     programmes: [{ id: "p", members: [{}, {}] }],
     shortlist: [{ id: "s" }],
   });
-  ["Haul road repairs", "Closes in 3 days", "1 supplier shortlisted", "suppliers supported", "Opening soon"].forEach((t) => expect(html).toContain(t));
+  ["Haul road repairs", "Closes in 3 days", "1 supplier shortlisted", "suppliers supported", "Opening soon", "saved your choice"].forEach((t) => expect(html).toContain(t));
   expect(html).not.toContain("Tender closes: Old");
   expect(html).not.toContain(">Reports<");
 });
