@@ -3,6 +3,8 @@ import { useState, useEffect, useRef, useLayoutEffect } from "react";
 
 import { createPortal } from "react-dom";
 import "./LoginRegister.css";
+import { GOALS as CORPORATE_GOALS } from "../procurement/data/modules";
+import { goalsProblem, toggleGoal } from "./signUpGoals";
 import RetrieveAccount from "./RetrieveAccount.js";
 import {
   Mail,
@@ -174,23 +176,9 @@ const ROLE_OBJECTIVES = {
     { id: "compliance-maintain", title: "Strengthen our board and governance", service: "Compliance Vault + Governance" },
     { id: "find-advisor", title: "Find advisors, trustees, interns or volunteers, or join a capacity-building programme", service: "Advisor Marketplace + Programme Matching" },
   ],
-  Corporate: [
-    { id: "find-suppliers", title: "Find and verify capable suppliers", service: "Procurement Matchmaking + Supplier Intelligence + BIG Score" },
-    { id: "supplier-pipeline", title: "Build a pre-vetted supplier pipeline for a category or opportunity", service: "Procurement Matchmaking + Supplier Readiness" },
-    { id: "help-compliance", title: "Help suppliers close compliance and accreditation gaps", service: "Compliance & Accreditation Support + Compliance Vault" },
-    { id: "run-esd", title: "Run or monitor an ESD/Transformation programme", service: "ESD Platform + Programme Intelligence + Growth Suite" },
-    { id: "sponsor-support", title: "Sponsor business-development support", service: "ESD Platform + Growth Suite" },
-    { id: "sponsor-internships", title: "Sponsor or manage internships and graduate placements", service: "Internship Management + Internship Marketplace" },
-    { id: "fund-ngos", title: "Fund NGOs and community programmes (CSI/CSR)", service: "Corporate Affairs" },
-    { id: "find-partners", title: "Find innovation, implementation or strategic partners", service: "Procurement Matchmaking" },
-    { id: "monitor-portfolio", title: "Monitor supplier, cohort or portfolio performance", service: "Portfolio Intelligence" },
-  ],
-  Procurement: [
-    { id: "find-suppliers", title: "Find and verify capable suppliers", service: "Procurement Matchmaking + Supplier Intelligence + BIG Score" },
-    { id: "supplier-pipeline", title: "Build a pre-vetted supplier pipeline for a category or opportunity", service: "Procurement Matchmaking + Supplier Readiness" },
-    { id: "help-compliance", title: "Help suppliers close compliance and accreditation gaps", service: "Compliance & Accreditation Support + Compliance Vault" },
-    { id: "run-esd", title: "Run or monitor an ESD/Transformation programme", service: "ESD Platform + Programme Intelligence + Growth Suite" },
-  ],
+  // One goal per BIG Prism module (product owner, 24 Dec 2026). The titles live with the modules, so sign-up and the profile match.
+  Corporate: CORPORATE_GOALS,
+  Procurement: CORPORATE_GOALS,
   Investor: [
     { id: "find-investable", title: "Find investment-ready or finance-ready SMEs/NGOs", service: "Funding Matchmaking + BIG Score" },
     { id: "invite-apply", title: "Invite SMEs/NGOs to apply for a funding opportunity", service: "Funding Pipeline" },
@@ -902,19 +890,22 @@ const isProfileComplete = (snap) => {
 
   // NEW: objective picker handlers
   const handleObjectiveToggle = (objectiveId) => {
-    setSelectedObjectives((prev) => {
-      const next = prev.includes(objectiveId)
-        ? prev.filter((o) => o !== objectiveId)
-        : [...prev, objectiveId];
-      if (!next.includes(primaryObjective)) setPrimaryObjective("");
-      return next;
-    });
+    const next = toggleGoal({ selected: selectedObjectives, primary: primaryObjective }, objectiveId);
+    setSelectedObjectives(next.selected);
+    setPrimaryObjective(next.primary);
     setErrors((prev) => ({ ...prev, objective: "" }));
   };
 
   const handleSetPrimaryObjective = (objectiveId) => {
     setPrimaryObjective(objectiveId);
     setErrors((prev) => ({ ...prev, objective: "" }));
+  };
+
+  // Done closes the window only once a main goal is starred. The X still closes it at any time.
+  const handleObjectivesDone = () => {
+    const problem = goalsProblem({ selected: selectedObjectives, primary: primaryObjective });
+    setErrors((prev) => ({ ...prev, objective: problem }));
+    if (!problem) setShowObjectiveModal(false);
   };
 
   // NEW: expand/collapse a role's "typically used by / what you can do" panel
@@ -1125,7 +1116,7 @@ const isProfileComplete = (snap) => {
     if (roles.length === 0) {
       newErrors.role = "Please select at least one role.";
     } else if (getObjectivesForRole(primaryRole).length > 0 && !primaryObjective) {
-      newErrors.objective = "Please select your primary objective";
+      newErrors.objective = goalsProblem({ selected: selectedObjectives, primary: primaryObjective });
     }
     if (!agreeToTerms)
       newErrors.terms = "Please agree to the Terms & Conditions and Mutual NDA";
@@ -2153,7 +2144,7 @@ const handleAdvisorCriteriaCancel = () => {
           </button>
 
           <div className="objective-modal-header">
-            <span className="objective-modal-step">Your objectives · {primaryRoleTitle}</span>
+            <span className="objective-modal-step">Your goals · {primaryRoleTitle}</span>
             <h3 id="objective-modal-title">What do you want BIG to help your organisation with?</h3>
             <p>Pick what matters now and star your main goal. We only switch on what you choose.</p>
           </div>
@@ -2186,14 +2177,14 @@ const handleAdvisorCriteriaCancel = () => {
             })}
           </div>
 
-          {errors.objective && <p className="error-text">{errors.objective}</p>}
+          {errors.objective && <p role="alert" className="error-text">{errors.objective}</p>}
 
           <div className="objective-modal-footer">
             <span className="objective-modal-count">{selectedObjectives.length} chosen</span>
             <button
               type="button"
               className="primary-btn objective-done-btn"
-              onClick={() => setShowObjectiveModal(false)}
+              onClick={handleObjectivesDone}
             >
               Done
             </button>
@@ -2529,7 +2520,7 @@ const handleAdvisorCriteriaCancel = () => {
 
     return (
       <div className="primary-role-selection">
-        <label>Editing objectives for:</label>
+        <label>Editing goals for:</label>
         <div className="primary-role-options">
           {selectedCards.map((card) => (
             <button
@@ -2577,13 +2568,13 @@ const handleAdvisorCriteriaCancel = () => {
         <div className="objective-summary-text">
           {selectedObjectives.length === 0 ? (
             <span className="objective-summary-placeholder">
-              No objectives selected for {primaryRoleTitle} yet
+              No goals picked for {primaryRoleTitle} yet
             </span>
           ) : (
             <>
-              <strong>{selectedObjectives.length}</strong> objective
-              {selectedObjectives.length !== 1 ? "s" : ""} selected
-              {primaryObjTitle && <> — Primary: {primaryObjTitle}</>}
+              <strong>{selectedObjectives.length}</strong> goal
+              {selectedObjectives.length !== 1 ? "s" : ""} picked
+              {primaryObjTitle && <>. Main goal: {primaryObjTitle}</>}
             </>
           )}
         </div>
@@ -2592,7 +2583,7 @@ const handleAdvisorCriteriaCancel = () => {
           className="objective-summary-edit"
           onClick={() => setShowObjectiveModal(true)}
         >
-          {selectedObjectives.length === 0 ? "Select objectives" : "Edit"}
+          {selectedObjectives.length === 0 ? "Pick your goals" : "Edit"}
         </button>
 
         {errors.objective && <p className="error-text">{errors.objective}</p>}

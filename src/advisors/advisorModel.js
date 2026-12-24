@@ -61,6 +61,12 @@ const WORDS = {
   hr: "HR", esg: "ESG", tech: "Technology", "interim-cfo": "Interim CFO", "esg-strategy": "ESG strategy", smes: "SMEs", ngos: "NGOs",
 }
 
+/**
+ * Whether SMEs/NGOs may see this advisor: only with their recorded yes (product owner, 24 Dec 2026). A profile
+ * without the tick, or with it taken off, stays out of their lists. A request already made carries on.
+ */
+export const shownToSmes = (profile = {}) => ((((profile || {}).formData || {}).declarationConsent || {}).dataSharingConsent === true)
+
 /** Turns stored values ("5_to_10", "governance-advisor", [{label}], ["a","b"]) into plain words. */
 export function readable(v) {
   if (v === undefined || v === null || v === "") return ""

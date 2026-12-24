@@ -14,6 +14,7 @@ import {
   serverTimestamp,
 } from "firebase/firestore"
 import { db, auth } from "../../firebaseConfig"
+import { hiddenAdvisorIds } from "../../advisors/visibleAdvisors"
 import {
   getScopedApplicationDocuments,
   resolveApplicationScope,
@@ -159,12 +160,12 @@ const ApplicationsList = ({
       // stage — so the moment an advisor moved to "contacted" the badge count
       // dropped while the table still listed the row.
       const q = query(collection(db, "smseAdvisoryMatches"), where("smeId", "==", userId))
-      const snapshot = await getDocs(q)
+      const [snapshot, hidden] = await Promise.all([getDocs(q), hiddenAdvisorIds(userId)])
       const scores = {}
       snapshot.forEach((d) => {
         const data = d.data()
         const appId = data.applicationId
-        if (!appId) return
+        if (!appId || hidden.has(data.advisorId)) return
         const finalScore = Number(data.finalScore) || 0
         if (!scores[appId]) scores[appId] = []
         scores[appId].push(finalScore)

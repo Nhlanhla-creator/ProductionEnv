@@ -300,6 +300,12 @@ function AdminSidebar() {
       route: "/admin/advisor-verification",
     },
     {
+      id: "simulator",
+      label: "Simulator",
+      icon: <FlaskConical size={18} />,
+      route: "/admin/simulator",
+    },
+    {
       id: "opportunities",
       label: "BIG BIDS and RADAR",
       icon: <Radar size={18} />,

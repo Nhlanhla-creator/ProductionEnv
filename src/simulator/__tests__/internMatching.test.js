@@ -1,18 +1,9 @@
 import { matchForHost, matchForIntern } from "../../Interns/internMatch"
 import { APPLY_RULES } from "../../Interns/internModel"
-import { buildSummary, DEFAULT_PREFS, summaryAsProfile } from "../../Interns/sharing/sharing"
 import { INTERNS, INTERNSHIPS, RIGHT_INTERN_PAIRS } from "../cast"
+import { checkInternMatching } from "../matching"
 
-const pairs = INTERNSHIPS.flatMap((job) => INTERNS.map((intern) => {
-  // A host reads the intern's summary, never the full profile, so the check does the same.
-  const seenByHost = summaryAsProfile(buildSummary(intern.id, intern.profile, DEFAULT_PREFS))
-  return {
-    name: `${intern.id} and ${job.id}`,
-    right: RIGHT_INTERN_PAIRS.some(([i, j]) => i === intern.id && j === job.id),
-    intern: matchForIntern(intern.profile, job.request).score,
-    host: matchForHost(job.request, seenByHost).score,
-  }
-}))
+const pairs = checkInternMatching()
 const right = pairs.filter((p) => p.right)
 const wrong = pairs.filter((p) => !p.right)
 
@@ -25,6 +16,10 @@ test("the right intern and internship match strongly, whoever is looking", () =>
 
 test("a role that doesn't fit stays below the level where an intern can apply", () => {
   wrong.forEach((p) => expect([p.name, p.intern < APPLY_RULES.minMatch]).toEqual([p.name, true]))
+})
+
+test("the Simulator page marks every pair as right", () => {
+  expect(pairs.filter((p) => !p.ok)).toEqual([])
 })
 
 test("the intern and the host always see the same percentage", () => {

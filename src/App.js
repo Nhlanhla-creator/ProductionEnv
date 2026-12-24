@@ -45,6 +45,7 @@ import NotFound from "./main_pages/NotFound"
 import "./main_pages/publicPhone.css"
 
 // Pages load on first visit (B24). Layout, sign-in check and error page stay in the first download.
+// Add new pages as: const MyPage = lazyPage(() => import("./path/MyPage"))
 // After a new deploy, a tab opened earlier asks for page files that no longer exist; reload once
 // to pick up the new site instead of showing a broken page.
 const lazyPage = (load) =>
@@ -110,6 +111,7 @@ const UsersMarketplace = lazyPage(() => import("./admin/pages/UsersMarketplace")
 const PilotsCaseStudies = lazyPage(() => import("./admin/pages/PilotsCaseStudies"))
 const ReportingAnalytics = lazyPage(() => import("./admin/pages/ReportingAnalytics"))
 const Archive = lazyPage(() => import("./admin/pages/Archive"))
+const SimulatorPage = lazyPage(() => import("./simulator/SimulatorPage"))
 const InvestorSettings = lazyPage(() => import("./Investor/Settings/Setttings"))
 const CatalystSettings = lazyPage(() => import("./catalyst/CatalystSettings/supportSettings"))
 const SolutionsOverview = lazyPage(() => import("./main_pages/Solutions/SolutionsOverview"))
@@ -407,6 +409,7 @@ const OpportunityVentures = lazyPage(() => import("./smses/Hub/RequestsOpportuni
 const MovedTo = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.MovedTo })))
 const CatalystInsights = lazyPage(() => import("./catalyst/CatalystInsights/catalystInsights").then((m) => ({ default: m.AcceleratorInsights })))
 const InvestorInsights = lazyPage(() => import("./Investor/InvestorInsights/investorInsights").then((m) => ({ default: m.InvestorInsights })))
+
 
 
 
@@ -1509,6 +1512,7 @@ function App() {
         <Route path="/admin/opportunities" element={withAdminProtection(OpportunityConsole)} />
         <Route path="/admin/advisor-verification" element={withAdminProtection(AdvisorVerificationAdmin)} />
         <Route path="/admin/ventures" element={withAdminProtection(VenturesAdmin)} />
+        <Route path="/admin/simulator" element={withAdminProtection(SimulatorPage)} />
         <Route path="/admin/ideas" element={withAdminProtection(IdeasAdmin)} />
         <Route path="/admin/notion/delivery" element={withAdminProtection(Delivery)} />
         <Route path="/admin/notion/governance" element={withAdminProtection(AdminGovernance)} />

@@ -14,9 +14,10 @@ import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "..
 import { useSharedCalendar } from "../../calendar/calendarStore"
 import {
   ADVISOR_STAGES, STAGE_STEPS, VERIFIED_AT, advisorName, availabilityOf, daysSince, documentAlerts, firstName, greeting, mergePrivate,
-  replyTime, replyTimeText, requestRow, requestSummary, scoreSteps, stageOf, unreadFromPeople, upcomingSessions, verificationScore,
+  replyTime, replyTimeText, requestRow, requestSummary, scoreSteps, shownToSmes, stageOf, unreadFromPeople, upcomingSessions, verificationScore,
 } from "../advisorModel"
 import { makePrivate, privateRef } from "../advisorPrivate"
+import OptIn from "../OptIn"
 import { ADVISOR_SME_COLLECTION } from "../AdvisorRequests/requestActions"
 import { MessageDialog, StepDialog } from "../AdvisorRequests/dialogs"
 
@@ -287,7 +288,7 @@ export default function AdvisorHome() {
   const left = oldest === null || oldest === undefined ? null : ANSWER_WITHIN_DAYS - oldest
 
   return (
-    <main className="big-kit" style={{ background: INK.canvas, minHeight: "100%", padding: "24px clamp(12px, 3vw, 32px)", fontFamily: "Inter, sans-serif", boxSizing: "border-box" }}>
+    <main className="big-kit" style={{ background: INK.canvas, minHeight: "calc(100vh - 72px)", padding: "24px clamp(12px, 3vw, 32px)", fontFamily: "Inter, sans-serif", boxSizing: "border-box" }}>
       <style>{KIT_CSS}{`
         .ah-two{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
         .ah-tiles{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -309,6 +310,13 @@ export default function AdvisorHome() {
           <CheckCircle2 size={16} color={STATUS.good} aria-hidden="true" /><span style={{ flex: 1 }}>{notice}</span>
           <button type="button" aria-label="Dismiss" onClick={() => setNotice("")} style={{ ...ui.quiet, minWidth: 44, minHeight: 44, justifyContent: "center" }}><X size={16} aria-hidden="true" /></button>
         </p>
+      )}
+
+      {uid && !shownToSmes(profile) && (
+        <OptIn uid={uid} profile={profile} onDone={(declaration) => {
+          setProfile((p) => ({ ...p, formData: { ...(p.formData || {}), declarationConsent: declaration } }))
+          setNotice("Thank you. SMEs/NGOs can now find you and send you requests.")
+        }} />
       )}
 
       {isNew ? (

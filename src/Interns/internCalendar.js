@@ -27,6 +27,10 @@ export function shapeBooking(id, d) {
   }
 }
 
+/** The meetings hosts booked with this intern, for the intern's calendar and the simulator. */
+export const loadBookings = async (uid, database = db) =>
+  (await getDocs(query(collection(database, "internCalendarEvents"), where("internId", "==", uid)))).docs.map((d) => shapeBooking(d.id, d.data())).filter(Boolean)
+
 export function buildInternCalendar({ demo = false, events = [], external = [] }, bookings = [], now = new Date()) {
   // The calendar opens from last month. Older meetings can't be seen on it, so they don't count or replace the samples.
   const from = new Date(now.getFullYear(), now.getMonth() - 1, 1)
@@ -45,8 +49,8 @@ export function useInternCalendar() {
     let live = true
     setBookings([])
     if (!uid) return undefined
-    getDocs(query(collection(db, "internCalendarEvents"), where("internId", "==", uid)))
-      .then((s) => live && setBookings(s.docs.map((d) => shapeBooking(d.id, d.data())).filter(Boolean)))
+    loadBookings(uid)
+      .then((list) => live && setBookings(list))
       .catch(() => {}) // the rest of the calendar still shows
     return () => { live = false }
   }, [uid])
