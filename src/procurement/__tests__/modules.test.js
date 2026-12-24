@@ -5,10 +5,19 @@ const ids = (list) => list.map((x) => x.id);
 const today = new Date(2026, 11, 23, 15);
 
 test("goals decide the modules; none chosen, or Show everything, shows them all", () => {
-  expect(ids(modulesFor(["find-suppliers", "run-esd"]))).toEqual(["procurement", "esd"]);
+  expect(ids(modulesFor(["find-suppliers", "run-esd"]))).toEqual(["procurement", "esd", "reports"]);
   expect(modulesFor([])).toEqual(MODULES);
   expect(modulesFor(["find-suppliers"], true)).toEqual(MODULES);
-  GOALS.forEach((g) => expect(ids(MODULES)).toContain(g.module));
+  // One goal for each module, and Reports for everyone
+  expect(GOALS.map((g) => g.module)).toEqual(ids(MODULES).filter((id) => id !== "reports"));
+});
+
+test("goals saved before the list was shortened still open their module", () => {
+  const old = ["find-suppliers", "supplier-pipeline", "find-partners", "help-compliance", "sponsor-support", "monitor-portfolio"];
+  expect(goalsOf({ objectives: { goals: old } })).toEqual(["find-suppliers", "run-esd"]);
+  expect(goalsOf({}, { roleObjectives: ["sponsor-support"] })).toEqual(["run-esd"]);
+  // Reports only: no goal is left, so everything shows until one is picked
+  expect(modulesFor(goalsOf({ objectives: { goals: ["monitor-portfolio"] } }))).toEqual(MODULES);
 });
 
 test("saved goals win, then sign-up goals, then earlier profile answers", () => {
@@ -22,7 +31,7 @@ test("saved goals win, then sign-up goals, then earlier profile answers", () => 
 
 test("the menu never lists a module that has no page yet", () => {
   expect(ids(prismMenu(MODULES))).toEqual(["home", "profile", "procurement", "cohorts", "reports", "messages", "calendar", "actions", "settings"]);
-  expect(ids(prismMenu(modulesFor(["fund-ngos"])))).toEqual(["home", "profile", "messages", "calendar", "actions", "settings"]);
+  expect(ids(prismMenu(modulesFor(["fund-ngos"])))).toEqual(["home", "profile", "reports", "messages", "calendar", "actions", "settings"]);
 });
 
 test("Needs you now lists tenders closing within a week, soonest first, then replies", () => {

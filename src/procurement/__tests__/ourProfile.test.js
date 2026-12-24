@@ -48,7 +48,7 @@ const ids = (goals) => profileSteps(goals, {}).map((s) => s.id);
 
 test("only the modules chosen ask questions; one that isn't open yet is listed but counts for nothing", () => {
   expect(ids([])).toEqual(["organisation", "goals", "privacy"]);
-  expect(ids(["find-suppliers", "run-esd", "fund-ngos", "monitor-portfolio"])).toEqual(["organisation", "goals", "procurement", "esd", "privacy", "csi"]);
+  expect(ids(["find-suppliers", "run-esd", "fund-ngos"])).toEqual(["organisation", "goals", "procurement", "esd", "privacy", "csi"]);
   expect(profileProgress([], {})).toBe(0);
   const done = { organisation: COMPANY, dataConsent: { agreedToBenchmark: false, policySignedBy: "T" } };
   expect(profileProgress(["fund-ngos"], done)).toBe(100);

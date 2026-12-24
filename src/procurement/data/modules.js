@@ -14,30 +14,37 @@ export const MODULES = [
   { id: "reports", label: "Reports", colour: ACCENTS.wine, route: "/procurement/reports" },
 ]
 
+// One goal per module, with no overlap (product owner, 24 Dec 2026). Reports isn't a goal: everyone gets it.
 export const GOALS = [
-  { id: "find-suppliers", title: "Find and verify capable suppliers", module: "procurement" },
-  { id: "supplier-pipeline", title: "Build a supplier pipeline", module: "procurement" },
-  { id: "find-partners", title: "Find partners", module: "procurement" },
-  { id: "help-compliance", title: "Help suppliers close compliance gaps", module: "esd" },
-  { id: "run-esd", title: "Run a supplier development programme", module: "esd" },
-  { id: "sponsor-support", title: "Sponsor business support", module: "esd" },
-  { id: "sponsor-internships", title: "Sponsor or manage internships", module: "interns" },
-  { id: "fund-ngos", title: "Fund NGOs and community programmes", module: "csi" },
-  { id: "monitor-portfolio", title: "Track supplier and programme results", module: "reports" },
+  { id: "find-suppliers", title: "Buy from verified suppliers and partners", module: "procurement" },
+  { id: "run-esd", title: "Develop our suppliers (ESD)", module: "esd" },
+  { id: "sponsor-internships", title: "Sponsor internships and graduates", module: "interns" },
+  { id: "fund-ngos", title: "Fund NGOs and communities (CSI/CSR)", module: "csi" },
 ]
+
+// Goals offered before 24 Dec 2026, still saved on some accounts
+const REPLACED = {
+  "supplier-pipeline": "find-suppliers",
+  "find-partners": "find-suppliers",
+  "help-compliance": "run-esd",
+  "sponsor-support": "run-esd",
+}
 
 // Answers given on the buyer profile before goals existed
 const EARLIER = {
   pre_vet: "find-suppliers",
-  build_pipeline: "supplier-pipeline",
+  build_pipeline: "find-suppliers",
   improve_onboarding: "find-suppliers",
-  localisation: "supplier-pipeline",
-  prepare_tenders: "supplier-pipeline",
-  fast_track_rfp: "supplier-pipeline",
+  localisation: "find-suppliers",
+  prepare_tenders: "find-suppliers",
+  fast_track_rfp: "find-suppliers",
   manage_esd: "run-esd",
 }
 
-const known = (ids) => GOALS.map((g) => g.id).filter((id) => ids.includes(id))
+const known = (ids) => {
+  const now = ids.map((id) => REPLACED[id] || id)
+  return GOALS.map((g) => g.id).filter((id) => now.includes(id))
+}
 const list = (v) => (Array.isArray(v) ? v : [])
 
 /** Goals saved on the profile, else the ones picked at sign-up, else worked out from earlier profile answers. */
@@ -49,11 +56,11 @@ export function goalsOf(profile = {}, account = {}) {
   return known(list(objectives.selectedObjectives).map((id) => EARLIER[id]))
 }
 
-/** The modules those goals open. No goals yet, or "Show everything": all of them. */
+/** The modules those goals open, and always Reports. No goals yet, or "Show everything": all of them. */
 export const modulesFor = (goals = [], showAll = false) =>
   showAll || !goals.length
     ? MODULES
-    : MODULES.filter((m) => GOALS.some((g) => g.module === m.id && goals.includes(g.id)))
+    : MODULES.filter((m) => m.id === "reports" || GOALS.some((g) => g.module === m.id && goals.includes(g.id)))
 
 /** Whole days from today to a yyyy-mm-dd date, or null. */
 export function daysTo(date, today = new Date()) {
