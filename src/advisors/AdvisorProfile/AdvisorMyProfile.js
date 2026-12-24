@@ -13,11 +13,12 @@ import { collection, doc, getDocs, onSnapshot, query, where } from "firebase/fir
 import { AlertTriangle, BadgeCheck, CheckCircle2, Circle, Clock, ExternalLink, FileText, MapPin, Pencil, ShieldCheck, Sparkles, Upload, Users, X } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
-import { QUESTIONNAIRE, VERIFIED_AT, WARN_DAYS, advisorName, documentAlerts, documentState, expiryOf, expiryText, mergePrivate, questionnaireStatus, readable, toDay, verificationScore } from "../advisorModel"
+import { QUESTIONNAIRE, VERIFIED_AT, WARN_DAYS, advisorName, documentAlerts, documentState, expiryOf, expiryText, mergePrivate, questionnaireStatus, shownToSmes, toDay, verificationScore } from "../advisorModel"
 import { makePrivate, privateRef, savePrivate } from "../advisorPrivate"
 import { aiCheckable, checkExisting, uploadDocument } from "./documentActions"
 import { documentsList } from "./documentsconfig"
 import ProfilePreview from "./ProfilePreview"
+import OptIn from "../OptIn"
 
 const ADVISOR_SME_COLLECTION = "AdvisorApplications"
 
@@ -322,7 +323,7 @@ export default function AdvisorMyProfile({ onEdit, saved = false }) {
 
 
   return (
-    <main className="big-kit" style={{ background: INK.canvas, minHeight: "100%", padding: "24px clamp(12px, 3vw, 32px)", fontFamily: "Inter, sans-serif", boxSizing: "border-box" }}>
+    <main className="big-kit" style={{ background: INK.canvas, minHeight: "calc(100vh - 72px)", padding: "24px clamp(12px, 3vw, 32px)", fontFamily: "Inter, sans-serif", boxSizing: "border-box" }}>
       <style>{KIT_CSS}{`.mp-grid{display:grid;gap:20px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}.mp-col{display:grid;gap:20px;min-width:0}.mp-score{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.mp-parts{display:grid;gap:12px;flex:1;min-width:220px}.mp-refs{display:grid;gap:14px;grid-template-columns:1fr 1fr}.mp-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid ${INK.line}}@media(max-width:1000px){.mp-grid{grid-template-columns:1fr}.mp-preview{order:-1}}@media(max-width:560px){.mp-refs{grid-template-columns:1fr}}`}</style>
 
       <header style={{ display: "flex", gap: 12, alignItems: "flex-end", flexWrap: "wrap", marginBottom: 20 }}>
@@ -333,7 +334,9 @@ export default function AdvisorMyProfile({ onEdit, saved = false }) {
         <button type="button" onClick={() => onEdit("personalProfessionalOverview")} style={ui.button}><Pencil size={16} aria-hidden="true" />Edit profile</button>
       </header>
 
-      {saved && <p role="status" style={{ ...TYPE.small, display: "flex", gap: 8, alignItems: "center", color: STATUS.good, background: STATUS.goodSoft, borderRadius: RADIUS.control, padding: "10px 14px", margin: "0 0 20px" }}><CheckCircle2 size={16} aria-hidden="true" />Your profile is saved, and SMEs/NGOs can see the changes.</p>}
+      {saved && <p role="status" style={{ ...TYPE.small, display: "flex", gap: 8, alignItems: "center", color: STATUS.good, background: STATUS.goodSoft, borderRadius: RADIUS.control, padding: "10px 14px", margin: "0 0 20px" }}><CheckCircle2 size={16} aria-hidden="true" />{shownToSmes(profile) ? "Your profile is saved, and SMEs/NGOs can see the changes." : "Your profile is saved."}</p>}
+
+      {uid && !shownToSmes(profile) && <OptIn uid={uid} profile={profile} />}
 
       <div className="mp-grid">
         <div className="mp-col">

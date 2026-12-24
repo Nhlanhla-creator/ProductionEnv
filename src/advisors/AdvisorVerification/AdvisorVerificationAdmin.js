@@ -11,9 +11,10 @@ import { collection, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, s
 import { BadgeCheck, Clock, ExternalLink, ShieldCheck, X } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
-import { QUESTIONNAIRE, advisorName, documentAlerts, documentState, mergePrivate, referenceConfirmed, referenceKey, verificationScore } from "../advisorModel"
+import { QUESTIONNAIRE, advisorName, documentAlerts, documentState, mergePrivate, referenceConfirmed, referenceKey, shownToSmes, verificationScore } from "../advisorModel"
 import { privateRef } from "../advisorPrivate"
 import { documentsList } from "../AdvisorProfile/documentsconfig"
+import OptInRequests from "./OptInRequests"
 
 const card = { ...ui.card, padding: 20, minWidth: 0 }
 const chip = (bg = ROLE.tagBg, fg = INK.ink) => ({ display: "inline-flex", alignItems: "center", gap: 6, background: bg, color: fg, borderRadius: RADIUS.pill, padding: "3px 10px", fontSize: 12, fontWeight: 500, whiteSpace: "nowrap" })
@@ -26,7 +27,7 @@ const APPROVAL = {
   "not-ready": { label: "Under 80", bg: ROLE.tagBg, fg: INK.body },
   renewal: { label: "Renewal needed", bg: STATUS.warnSoft, fg: STATUS.warn },
 }
-const FILTERS = [["pending", "Waiting for review"], ["expiring", "Expiring soon"], ["approved", "Verified"], ["renewal", "Renewal needed"], ["rejected", "Not approved"], ["not-ready", "Under 80"], ["all", "All"]]
+const FILTERS = [["pending", "Waiting for review"], ["expiring", "Expiring soon"], ["approved", "Verified"], ["renewal", "Renewal needed"], ["rejected", "Not approved"], ["not-ready", "Under 80"], ["hidden", "Not opted in"], ["all", "All"]]
 
 function Review({ row, onClose }) {
   const [requests, setRequests] = useState([])
@@ -170,13 +171,13 @@ export default function AdvisorVerificationAdmin() {
       try { const p = await getDoc(privateRef(d.id)); priv = p.exists() ? p.data() : {} } catch (e) { priv = {} }
       const data = mergePrivate(d.data(), priv)
       const v = verificationScore(data)
-      return { id: d.id, data, name: advisorName(data, {}, "Name not given"), score: v.score, approval: v.approval, alerts: documentAlerts(data) }
+      return { id: d.id, data, name: advisorName(data, {}, "Name not given"), score: v.score, approval: v.approval, alerts: documentAlerts(data), hidden: !shownToSmes(data) }
     }))
     setRows(list)
   }, () => setRows([])), [])
 
-  const counts = useMemo(() => (rows || []).reduce((m, r) => ({ ...m, [r.approval]: (m[r.approval] || 0) + 1, expiring: (m.expiring || 0) + (r.alerts.length ? 1 : 0) }), {}), [rows])
-  const shown = (rows || []).filter((r) => filter === "all" || (filter === "expiring" ? r.alerts.length > 0 : r.approval === filter)).sort((a, b) => b.score - a.score)
+  const counts = useMemo(() => (rows || []).reduce((m, r) => ({ ...m, [r.approval]: (m[r.approval] || 0) + 1, expiring: (m.expiring || 0) + (r.alerts.length ? 1 : 0), hidden: (m.hidden || 0) + (r.hidden ? 1 : 0) }), {}), [rows])
+  const shown = (rows || []).filter((r) => filter === "all" || (filter === "expiring" ? r.alerts.length > 0 : filter === "hidden" ? r.hidden : r.approval === filter)).sort((a, b) => b.score - a.score)
   const current = open && (rows || []).find((r) => r.id === open)
 
   return (
@@ -184,6 +185,7 @@ export default function AdvisorVerificationAdmin() {
       <style>{KIT_CSS}</style>
       <h1 style={{ ...TYPE.h1, margin: 0, color: INK.ink, display: "flex", gap: 10, alignItems: "center" }}><ShieldCheck size={26} aria-hidden="true" />Advisor verification</h1>
       <p style={{ ...TYPE.body, color: INK.body, margin: "4px 0 20px" }}>AI checks each advisor's documents as they upload them. At 80 points, a BIG person reviews and approves the Verified badge that SMEs and NGOs see. The score here leaves out track record on BIG; the review panel includes it.</p>
+      {rows && <OptInRequests rows={rows} />}
       <div role="tablist" aria-label="Filter" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
         {FILTERS.map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={filter === id} onClick={() => setFilter(id)}
@@ -202,6 +204,7 @@ export default function AdvisorVerificationAdmin() {
               <strong style={{ ...TYPE.small, flex: 1, minWidth: 160 }}>{r.name}</strong>
               <span style={{ ...TYPE.small, fontWeight: 600, minWidth: 70 }}>{r.score} / 100</span>
               <span style={chip(a.bg, a.fg)}>{r.approval === "pending" && <Clock size={12} aria-hidden="true" />}{a.label}</span>
+              {r.hidden && <span style={chip()}>Not opted in</span>}
               {r.alerts.length > 0 && <span style={chip(STATUS.warnSoft, STATUS.warn)}>{r.alerts.map((x) => `${x.label}: ${x.text}`).join(" · ")}</span>}
               <button type="button" onClick={() => setOpen(r.id)} style={ui.button}>Review</button>
             </div>

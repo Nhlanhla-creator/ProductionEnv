@@ -8,6 +8,7 @@ import { getFunctions, httpsCallable } from "firebase/functions"
 import { db, auth } from "../../../firebaseConfig"
 import { sections } from "../../AdvisorApplication/AdvisorApplication"
 import { getCurrentCompanyId } from "../../../utils/application-scope"
+import { shownToSmes } from "../../../advisors/advisorModel"
 
 const IS_PROD = process.env.NODE_ENV === "production"
 const LOCAL_MATCHING_URL = "http://localhost:8000/api/advisors/analyze-matches"
@@ -378,7 +379,7 @@ export const useAdvisoryApplications = ({
       let advisorsCount = 0
       try {
         const snapshot = await getDocs(collection(db, "advisorProfiles"))
-        advisorsCount = snapshot.size
+        advisorsCount = snapshot.docs.filter((d) => shownToSmes(d.data())).length
       } catch (err) {
         console.error("Error counting advisors:", err)
       }
