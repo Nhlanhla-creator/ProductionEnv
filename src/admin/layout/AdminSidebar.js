@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import useDeletionNotices from "../../components/account/useDeletionNotices";
 import {
   LayoutDashboard,
   Users,
@@ -28,6 +29,7 @@ import {
   UserPlus,
   ShieldCheck,
   Boxes,
+  Trash2,
   Cpu,
   Truck,
   Bug,
@@ -166,6 +168,8 @@ function AdminSidebar() {
     setExpandedMenus(newExpandedMenus);
   }, [location.pathname]);
 
+  const waitingDeletion = useDeletionNotices(); // ADM-11: also tells this admin about day 7 and day 30
+
   const menuItems = [
     {
       id: "dashboard",
@@ -286,6 +290,12 @@ function AdminSidebar() {
           route: "/admin/sponsors",
         },
       ],
+    },
+    {
+      id: "pending-deletion",
+      label: waitingDeletion ? `Pending deletion (${waitingDeletion})` : "Pending deletion",
+      icon: <Trash2 size={18} />,
+      route: "/admin/pending-deletion",
     },
     {
       id: "qr-codes",

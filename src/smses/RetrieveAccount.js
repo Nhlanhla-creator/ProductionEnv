@@ -1,190 +1,98 @@
-"use client";
+/**
+ * The deletion notice (ADM-11). A member lands here when a role they open, or every role on their
+ * account, has been deleted for more than 7 days. In the first 7 days they can still keep it here.
+ * Replaces the old "Retrieve Account" form, which asked for the password again.
+ */
+import React, { useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { Loader2 } from "lucide-react"
+import { auth } from "../firebaseConfig"
+import { useAuth } from "../context/useAuth"
+import { BRAND, INK, STATUS } from "../design/kit"
+import { accountDeletionState, restoreRoles, roleLabel, formatDay } from "../utils/accountDeletion"
+import { DASHBOARD_ROUTES, normaliseRoles } from "../utils/roleRoutes"
 
-import React, { useState, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { auth, db } from "../firebaseConfig";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { collection, query, where, getDocs, updateDoc, doc, getDoc, arrayUnion } from "firebase/firestore";
+const homeFor = (roles) => DASHBOARD_ROUTES[normaliseRoles(roles)[0]] || "/"
 
+const SUPPORT = "support@bigmarketplace.africa"
 
-const RetrieveAccount = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
+export default function RetrieveAccount() {
+  const { user, userData, loading } = useAuth()
+  const navigate = useNavigate()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
 
-  const [role, setRole] = useState(null);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
-  const [userRoles, setUserRoles] = useState([]);      // Active roles
-const [deletedRoles, setDeletedRoles] = useState([]); // Deleted roles
+  const page = (body) => (
+    <div style={{ minHeight: "100vh", background: INK.canvas, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, fontFamily: "Inter, system-ui, sans-serif", color: INK.body }}>
+      <div style={{ background: INK.card, borderRadius: 16, maxWidth: 520, width: "100%", padding: "28px 24px", boxShadow: "0 10px 30px rgba(0,0,0,.08)" }}>{body}</div>
+    </div>
+  )
+  const button = (label, onClick, primary = true) => (
+    <button type="button" onClick={onClick} disabled={busy}
+      style={{ padding: "10px 18px", borderRadius: 8, border: primary ? "none" : `1px solid ${INK.line}`, background: primary ? BRAND.oldCopper : INK.card, color: primary ? "#FFFFFF" : INK.ink, fontWeight: 600, cursor: busy ? "wait" : "pointer" }}>
+      {label}
+    </button>
+  )
+  const signOut = async () => { await auth.signOut(); navigate("/auth") }
 
-
-
-useEffect(() => {
-  // 1️⃣ Immediately set role from location.state or localStorage
-  if (location.state?.roleToRetrieve) setRole(location.state.roleToRetrieve);
-  else {
-    const stored = localStorage.getItem("selectedDeletedRole");
-    if (stored) setRole(JSON.parse(stored).name);
+  if (loading) return page(<p style={{ display: "flex", gap: 8, alignItems: "center", margin: 0 }}><Loader2 className="animate-spin" size={18} /> Loading…</p>)
+  if (!user) {
+    return page(
+      <>
+        <h1 style={{ fontSize: 22, color: INK.ink, margin: "0 0 10px" }}>Sign in to see your account</h1>
+        <p>If you deleted your account in the last 7 days, sign in and you can keep it.</p>
+        {button("Sign in", () => navigate("/auth"))}
+      </>
+    )
   }
 
-  // 2️⃣ Fetch other roles for delete modal or UI purposes
-  const fetchRoles = async () => {
-    const user = auth.currentUser;
-    if (!user) return;
+  const state = accountDeletionState(userData || {})
+  const all = [...state.countingDown, ...state.closed].sort((a, b) => a.removeOn - b.removeOn)
 
-    const userDocRef = doc(db, "users", user.uid);
-    const userDocSnap = await getDoc(userDocRef);
-    if (!userDocSnap.exists()) return;
-
-    const userData = userDocSnap.data();
-    const activeRoles = [];
-    const deletedRolesArr = [];
-
-    if (userData.roles && typeof userData.roles === "object") {
-      Object.keys(userData.roles).forEach((r) => {
-        const roleObj = userData.roles[r];
-        if (roleObj.deletedStatus === true) deletedRolesArr.push(r);
-        else activeRoles.push(r);
-      });
-    }
-
-    if (Array.isArray(userData.roleArray)) {
-      userData.roleArray.forEach((r) => {
-        if (!activeRoles.includes(r)) activeRoles.push(r);
-      });
-    }
-
-    if (typeof userData.role === "string") {
-      userData.role.split(",").forEach((r) => {
-        const trimmed = r.trim();
-        if (!activeRoles.includes(trimmed)) activeRoles.push(trimmed);
-      });
-    }
-
-    setUserRoles(activeRoles);
-    setDeletedRoles(deletedRolesArr);
-  };
-
-  fetchRoles();
-}, [location.state]);
-
-
-
-  const handleRetrieve = async () => {
-  if (!email || !password || !role) {
-    setMessage("Please fill in all fields.");
-    return;
+  if (state.anonymised) {
+    return page(
+      <>
+        <h1 style={{ fontSize: 22, color: INK.ink, margin: "0 0 10px" }}>This account was deleted</h1>
+        <p>Its details have been removed from BIG Marketplace. To join again, sign up with a new account.</p>
+        {button("Sign out", signOut)}
+      </>
+    )
   }
 
-  const confirmRetrieve = window.confirm(
-    "Are you sure you want to retrieve your account?"
-  );
-  if (!confirmRetrieve) return;
-
-  setLoading(true);
-  setMessage("");
-
-  try {
-    // 1️⃣ Authenticate user
-    await signInWithEmailAndPassword(auth, email, password);
-
-    // 2️⃣ Get user document
-    const usersRef = collection(db, "users");
-    const q = query(
-      usersRef,
-      where(`roles.${role}.deletedStatus`, "==", true),
-      where("email", "==", email)
-    );
-    const querySnap = await getDocs(q);
-
-    if (querySnap.empty) {
-      setMessage("No matching deleted account found.");
-      setLoading(false);
-      return;
+  const keep = async (roles) => {
+    setBusy(true); setError("")
+    try {
+      await restoreRoles(user.uid, roles)
+      window.location.href = homeFor(roles)
+    } catch (e) {
+      setError(`We couldn't keep it. Try again, or contact ${SUPPORT}. ${e?.message || ""}`)
+      setBusy(false)
     }
-
-    // 3️⃣ Restore role and append to roleArray
-    querySnap.forEach(async (docSnap) => {
-      const docRef = doc(db, "users", docSnap.id);
-
-      await updateDoc(docRef, {
-        [`roles.${role}.deletedStatus`]: false, // mark role as active
-        roleArray: arrayUnion(role),             // append to active roles
-      });
-
-      // 4️⃣ Update local state
-      setUserRoles(prev => {
-        if (!prev.includes(role)) return [...prev, role];
-        return prev;
-      });
-      setDeletedRoles(prev => prev.filter(r => r !== role));
-    });
-
-    setMessage("Account successfully restored! You can now log in.");
-    setLoading(false);
-
-    // 5️⃣ Redirect back to login page after short delay
-    setTimeout(() => navigate("/auth"), 1500);
-
-  } catch (err) {
-    console.error(err);
-    setMessage("Email or password incorrect. Cannot retrieve account.");
-    setLoading(false);
   }
-};
 
-
-
-
-  return (
-    <div
-      style={{
-        maxWidth: 400,
-        margin: "50px auto",
-        padding: 20,
-        border: "1px solid #ccc",
-        borderRadius: 12,
-      }}
-    >
-      <h2>Retrieve Account</h2>
-      {role && (
-        <p>
-          Role to retrieve: <strong>{role}</strong>
+  return page(
+    <>
+      <h1 style={{ fontSize: 22, color: INK.ink, margin: "0 0 6px" }}>{state.open.length ? "This role is being deleted" : "Your account is being deleted"}</h1>
+      <p style={{ margin: "0 0 16px", color: INK.muted }}>Other members can't see it.</p>
+      {all.map((r) => (
+        <div key={r.role} style={{ borderTop: `1px solid ${INK.line}`, padding: "12px 0" }}>
+          <div style={{ fontWeight: 600, color: INK.ink }}>{roleLabel(r.role)}</div>
+          <div style={{ color: r.stage === "due" ? STATUS.bad : INK.body }}>
+            {r.stage === "due" ? "Due for removal now." : `Removed on ${formatDay(r.removeOn)} (${r.daysToRemoval} ${r.daysToRemoval === 1 ? "day" : "days"}).`}
+          </div>
+          {r.stage === "signIn" && <div style={{ marginTop: 8 }}>{button("Keep it", () => keep([r.role]))}</div>}
+        </div>
+      ))}
+      {state.closed.length > 0 && (
+        <p style={{ background: STATUS.warnSoft, borderRadius: 10, padding: "10px 14px", margin: "8px 0 16px" }}>
+          It's been more than 7 days, so only BIG can restore it now. Email <a href={`mailto:${SUPPORT}`} style={{ color: BRAND.oldCopper, fontWeight: 600 }}>{SUPPORT}</a> before {formatDay(state.closed[0].removeOn)}.
         </p>
       )}
-      <input
-        type="email"
-        placeholder="Enter your email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        style={{ width: "100%", padding: 10, marginBottom: 10, borderRadius: 6, border: "1px solid #ccc" }}
-      />
-      <input
-        type="password"
-        placeholder="Enter your password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        style={{ width: "100%", padding: 10, marginBottom: 10, borderRadius: 6, border: "1px solid #ccc" }}
-      />
-      <button
-        onClick={handleRetrieve}
-        disabled={loading}
-        style={{
-          width: "100%",
-          padding: 10,
-          borderRadius: 6,
-          backgroundColor: "#372C27",
-          color: "white",
-          fontWeight: 600,
-        }}
-      >
-        {loading ? "Processing..." : "Retrieve Account"}
-      </button>
-      {message && <p style={{ marginTop: 10, color: message.includes("successfully") ? "green" : "red" }}>{message}</p>}
-    </div>
-  );
-};
-
-export default RetrieveAccount;
+      {error && <p role="alert" style={{ color: STATUS.bad }}>{error}</p>}
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        {state.open.length > 0 && button("Go to my other roles", () => navigate(homeFor(state.open)))}
+        {button("Sign out", signOut, state.open.length > 0 ? false : true)}
+      </div>
+    </>
+  )
+}

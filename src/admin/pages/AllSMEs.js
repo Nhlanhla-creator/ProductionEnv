@@ -39,8 +39,10 @@ import * as XLSX from 'xlsx';
 import databaseService from "../../services/databaseService"
 import onboardingVettingService from "../../services/onboardingVettingService"
 import { boostCohortBigScores } from "../../utils/boostCohortBigScores"
+import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
 
 function AllSMEs() {
+  const [deleteTarget, setDeleteTarget] = useState(null) // ADM-11
   const navigate = useNavigate()
   
   const [currentDatabase, setCurrentDatabase] = useState(
@@ -538,7 +540,8 @@ function AllSMEs() {
         setShowEditModal(true);
         break;
       case "delete":
-        await deleteSME(sme);
+        // ADM-11: hides now, closes after 7 days, personal data removed after 30 (Pending deletion)
+        setDeleteTarget({ uid: sme.firestoreId, name: sme.companyName });
         break;
       case "block":
         setSelectedSMEForAction(sme);
@@ -797,6 +800,7 @@ function AllSMEs() {
 
   return (
     <div className={styles.container}>
+      <DeleteRolesDialog open={!!deleteTarget} mode="admin" uid={deleteTarget?.uid} name={deleteTarget?.name} preselectAll onClose={() => setDeleteTarget(null)} />
       <div className={styles.header}>
         <div className={styles.headerContent}>
           <h1 className={styles.title}>All SMEs</h1>

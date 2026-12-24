@@ -1,8 +1,11 @@
 "use client"
 
 import { useState } from "react"
+import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
+import { auth } from "../../firebaseConfig"
 
 const ProgramSponsorSettings = () => {
+  const [deleteDialog, setDeleteDialog] = useState(null) // ADM-11: "roles" or "account"
   const [activeTab, setActiveTab] = useState("Account")
   const [showDeleteRolePopup, setShowDeleteRolePopup] = useState(false)
   const [showDeleteAccountPopup, setShowDeleteAccountPopup] = useState(false)
@@ -359,7 +362,7 @@ const ProgramSponsorSettings = () => {
                     Permanently remove one of your program sponsor roles. This action cannot be undone.
                   </p>
                   <button
-                    onClick={handleDeleteRole}
+                    onClick={() => setDeleteDialog("roles")}
                     style={{
                       padding: "10px 20px",
                       backgroundColor: "white",
@@ -407,7 +410,7 @@ const ProgramSponsorSettings = () => {
                     undone.
                   </p>
                   <button
-                    onClick={handleDeleteAccount}
+                    onClick={() => setDeleteDialog("account")}
                     style={{
                       padding: "10px 20px",
                       backgroundColor: "white",
@@ -430,6 +433,7 @@ const ProgramSponsorSettings = () => {
                   >
                     Delete Account
                   </button>
+                  <DeleteRolesDialog open={!!deleteDialog} preselectAll={deleteDialog === "account"} uid={auth.currentUser?.uid} onClose={() => setDeleteDialog(null)} />
                 </div>
               </div>
             </div>
