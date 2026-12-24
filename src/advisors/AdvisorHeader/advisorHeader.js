@@ -24,6 +24,7 @@ function AdvisorHeader() {
 
   return (
     <Header
+      plain
       user={user}
       userName={advisorName}
       profileLogo={profileLogo}

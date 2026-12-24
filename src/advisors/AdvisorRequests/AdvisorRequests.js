@@ -11,7 +11,7 @@ import { collection, doc, getDoc, getDocs, query, where } from "firebase/firesto
 import { CalendarPlus, CheckCircle2, Clock, MessageSquare, Search, X } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
-import { ADVISOR_STAGES, daysSince, matchReasons, stageLabel, stageOf, stepsFor } from "../advisorModel"
+import { ADVISOR_STAGES, daysSince, matchReasons, requestRow, stageLabel, stageOf, stepsFor } from "../advisorModel"
 import { ADVISOR_SME_COLLECTION } from "./requestActions"
 import { Dialog, MessageDialog, StepDialog } from "./dialogs"
 
@@ -23,30 +23,6 @@ const card = { ...ui.card, padding: 20, minWidth: 0 }
 const chip = (bg = ROLE.tagBg, fg = INK.ink) => ({ display: "inline-flex", alignItems: "center", gap: 6, background: bg, color: fg, borderRadius: RADIUS.pill, padding: "3px 10px", fontSize: 12, fontWeight: 500, lineHeight: 1.4, whiteSpace: "nowrap" })
 const toDate = (v) => (v && typeof v.toDate === "function" ? v.toDate() : v ? new Date(v) : null)
 const fmt = (v) => { const d = toDate(v); return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }) : "" }
-
-function rowFrom(id, x) {
-  return {
-    id,
-    smeId: x.smeId,
-    smeUserId: x.smeUserId || x.smeId,
-    name: x.smeName || "An SME/NGO",
-    sector: x.smeSector || "",
-    location: x.smeLocation || "",
-    stage: x.smeStage || "",
-    support: x.smeSupport || "",
-    revenue: x.revenue || "",
-    compensation: x.advisorCompensationModel || "",
-    bigScore: typeof x.bigScore === "number" && x.bigScore > 0 ? Math.round(x.bigScore) : null,
-    status: x.status || "Contacted",
-    createdAt: x.createdAt || null,
-    firstRespondedAt: x.firstRespondedAt || null,
-    updatedAt: x.updatedAt || null,
-    meetingStatus: x.meetingStatus || "",
-    startWhen: x.smeStartWhen || "",
-    advisorConfirmedAt: x.advisorConfirmedAt || null,
-    smeConfirmedAt: x.smeConfirmedAt || null,
-  }
-}
 
 function FitBars({ n }) {
   return (
@@ -110,7 +86,7 @@ export default function AdvisorRequests() {
       getDoc(doc(db, "advisorProfiles", uid)),
     ]).then(([a, p]) => {
       if (!live) return
-      if (a.status === "fulfilled") setRows(a.value.docs.map((d) => rowFrom(d.id, d.data())).filter((r) => r.smeId))
+      if (a.status === "fulfilled") setRows(a.value.docs.map((d) => requestRow(d.id, d.data())).filter((r) => r.smeId))
       else { setRows([]); setLoadError("Your requests couldn't be loaded just now. Refresh the page to try again.") }
       setProfile(p.status === "fulfilled" && p.value.exists() ? p.value.data() : {})
     })
