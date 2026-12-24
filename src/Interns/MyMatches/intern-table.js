@@ -40,7 +40,7 @@ import BusinessDetailsModal from "./BusinessDetailsModal"
 import ShareChoices from "../sharing/ShareChoices"
 import SmartTable from "../../components/smartTable/SmartTable"
 import { ACCENTS, INK, ROLE, STATUS } from "../../design/kit"
-import { APPLY_RULES, canApply, fundedBy, stageLabel, stageOf } from "../internModel"
+import { APPLY_RULES, canApply, fundedBy, stageLabel, stageOf, hasStarted, rand, shown, tidy, unlistedRows } from "../internModel"
 import { matchForIntern as calculateMatchScore } from "../internMatch"
 import { applicationIdOf, buildApplication, saveApplication } from "../applications"
 import { HOST_MESSAGES, HOST_REQUESTS, INTERN_MATCHES, siteLink } from "../siteLink"
@@ -486,7 +486,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       })
     })
   }, [])
-  const eligibility = (i) => canApply({ match: i.matchPercentage, score: standing.score, track: standing.track, stipend: i.stipend })
+  const eligibility = (i) => canApply({ match: i.matchPercentage, score: standing.score, track: standing.track, stipend: i.stipend, startDate: i.startDate })
 
   // Filters + sort, restored from the last visit
   const initialFilterState = useMemo(() => loadFilterState(), [])
@@ -1158,7 +1158,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       )
 
       // Flatten the array and filter out empty arrays
-      const flattenedSponsors = [...v2Rows.flat(), ...legacyRows.flat()].filter(
+      const flattenedSponsors = [...v2Rows.flat(), ...legacyRows.flat(), ...unlistedRows(myApps, claimed)].filter(
         (sponsor) => sponsor && Object.keys(sponsor).length > 0,
       )
 
@@ -1166,10 +1166,10 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       setProgramSponsors(flattenedSponsors)
 
       if (flattenedSponsors.length === 0) {
-        setNotification({ type: "info", message: "No matching program sponsors found." })
+        setNotification({ type: "info", message: "No internships to show yet." })
         setTimeout(() => setNotification(null), 3000)
       } else {
-        setNotification({ type: "success", message: `Found ${flattenedSponsors.length} program sponsor(s)` })
+        setNotification({ type: "success", message: `${flattenedSponsors.length} ${flattenedSponsors.length === 1 ? "internship" : "internships"} to look at` })
         setTimeout(() => setNotification(null), 3000)
       }
     } catch (error) {
@@ -1180,7 +1180,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       setProgramSponsors([])
 
       // More specific error message
-      let errorMessage = "Failed to load program sponsor data."
+      let errorMessage = "We couldn't load the internships."
       if (error.code === "permission-denied") {
         errorMessage = "Permission denied. Please check your authentication."
       } else if (error.code === "unavailable") {
@@ -1410,6 +1410,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
   const [sharingWith, setSharingWith] = useState(null)
   const handleConnectClick = (intern) => setSharingWith(intern)
   const submitApplication = async (intern, choices) => {
+    if (hasStarted(intern.startDate)) { setNotification({ type: "error", message: "This internship has already started, so it no longer takes applications." }); return }
     try {
       const user = auth.currentUser
       if (!user) {
@@ -2397,7 +2398,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
   }
 
   if (loading) {
-    return <div className="p-10 text-center text-[#7d5a50] text-sm">Loading program sponsors...</div>
+    return <div className="p-10 text-center text-[#7d5a50] text-sm">Loading internships…</div>
   }
 
   /* Every chip-list filter is driven by this one array. */
@@ -2417,7 +2418,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
     background: id === "declined" ? STATUS.badSoft : id === "offer" || id === "placed" || id === "completed" ? STATUS.goodSoft : id === "matched" ? ROLE.tagBg : STATUS.infoSoft,
     color: id === "declined" ? STATUS.bad : id === "offer" || id === "placed" || id === "completed" ? STATUS.good : id === "matched" ? INK.ink : STATUS.info,
   })
-  const fundedOf = (i) => fundedBy({ fundType: i.fundingRoute || i.stipendSource || "", funding: /pro-?bono|not specified/i.test(i.stipend || "") ? "none" : i.fundingRoute ? "" : i.stipend ? "paid by the host" : "" })
+  const fundedOf = (i) => fundedBy({ fundType: i.fundingRoute || i.stipendSource || "", funding: /pro-?bono/i.test(i.stipend || "") ? "none" : /not specified/i.test(i.stipend || "") ? "" : i.fundingRoute ? "" : i.stipend ? "paid by the host" : "" })
   const internColumns = [
     { key: "smseName", label: "Host", width: 240, pinned: true, sortValue: (i) => i.smseName,
       render: (i) => (
@@ -2425,7 +2426,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
           <span aria-hidden="true" style={{ width: 32, height: 32, borderRadius: 8, background: ACCENTS.teal, color: "#fff", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 13, flex: "none" }}>{(i.smseName || "?").charAt(0)}</span>
           <span style={{ minWidth: 0 }}>
             <button type="button" onClick={() => handleViewDetails(i)} style={{ all: "unset", cursor: "pointer", fontWeight: 600, color: INK.ink, display: "block", overflow: "hidden", textOverflow: "ellipsis" }}>{i.smseName}</button>
-            {i.location && i.location !== "N/A" && <span style={{ display: "block", fontSize: 12, color: INK.muted }}>{i.location}</span>}
+            {(i.unlisted || shown(i.location)) && <span style={{ display: "block", fontSize: 12, color: INK.muted }}>{[tidy(i.location), i.unlisted && "no longer listed"].filter(Boolean).join(" · ")}</span>}
           </span>
         </span>
       ) },
@@ -2438,6 +2439,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       ) },
     { key: "matchPercentage", label: "Fit", width: 170, align: "left", sortValue: (i) => i.matchPercentage || 0, exportValue: (i) => `${i.matchPercentage || 0}%`,
       render: (i) => {
+        if (i.matchPercentage == null) return <span style={{ fontSize: 13, color: INK.muted }}>Not scored</span>
         const pct = i.matchPercentage || 0
         const c = pct >= 75 ? STATUS.good : pct >= 50 ? ACCENTS.copper : STATUS.bad
         return (
@@ -2446,16 +2448,17 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
               <span aria-hidden="true" style={{ flex: 1, height: 8, borderRadius: 999, background: INK.line, overflow: "hidden" }}><span style={{ display: "block", width: `${pct}%`, height: "100%", background: c }} /></span>
               <strong style={{ color: INK.ink, fontSize: 13 }}>{pct}%</strong>
             </span>
-            <button type="button" onClick={() => handleViewMatchBreakdown(i)} style={{ all: "unset", cursor: "pointer", fontSize: 12, fontWeight: 600, color: ROLE.link }}>Why this match?</button>
+            {i.matchBreakdown && <button type="button" onClick={() => handleViewMatchBreakdown(i)} style={{ all: "unset", cursor: "pointer", fontSize: 12, fontWeight: 600, color: ROLE.link }}>Why this match?</button>}
           </span>
         )
       } },
-    { key: "canApply", label: "Can I apply?", width: 170, filter: "options", options: () => ["Yes", "Not yet", "Applied"],
+    { key: "canApply", label: "Can I apply?", width: 170, filter: "options", options: () => ["Yes", "Not yet", "Closed", "Applied"],
       hint: `You can apply from a ${APPLY_RULES.minMatch}% match and a ${APPLY_RULES.minScore}% BIG Intern Score, when the stipend fits your track.`,
-      sortValue: (i) => (stageOf(statusOf(i)) !== "matched" ? "Applied" : eligibility(i).ok ? "Yes" : "Not yet"),
+      sortValue: (i) => (stageOf(statusOf(i)) !== "matched" ? "Applied" : eligibility(i).ok ? "Yes" : eligibility(i).closed ? "Closed" : "Not yet"),
       render: (i) => {
         if (stageOf(statusOf(i)) !== "matched") return <span style={{ fontSize: 13, color: INK.muted }}>Applied</span>
         const e = eligibility(i)
+        if (e.closed) return <span style={{ fontSize: 13, color: INK.muted }}>Closed: already started</span>
         return e.ok
           ? <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: STATUS.good, fontWeight: 600, fontSize: 13 }}><Check size={14} /> Yes</span>
           : <button type="button" onClick={() => setWhyFor(i)} style={{ all: "unset", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6, color: STATUS.warn, fontWeight: 600, fontSize: 13 }}><Info size={14} /> Not yet: why?</button>
@@ -2464,13 +2467,13 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       sortValue: (i) => stageLabel(stageOf(statusOf(i))), exportValue: (i) => stageLabel(stageOf(statusOf(i))),
       render: (i) => { const id = stageOf(statusOf(i)); const st = stagePill(id); return <span style={{ display: "inline-block", padding: "3px 10px", borderRadius: 999, fontSize: 12, fontWeight: 600, background: st.background, color: st.color }}>{stageLabel(id)}</span> } },
     { key: "stipend", label: "Stipend", width: 150, filter: "options", sortValue: (i) => i.stipend,
-      render: (i) => <span style={{ fontWeight: 600, color: /pro-?bono|not specified/i.test(i.stipend || "") ? INK.muted : INK.ink }}>{/not specified/i.test(i.stipend || "") ? "To be confirmed" : /pro-?bono/i.test(i.stipend || "") ? "No stipend" : i.stipend}</span> },
+      render: (i) => <span style={{ fontWeight: 600, color: /pro-?bono|not specified/i.test(i.stipend || "") ? INK.muted : INK.ink }}>{/not specified/i.test(i.stipend || "") ? "To be confirmed" : /pro-?bono/i.test(i.stipend || "") ? "No stipend" : rand(i.stipend)}</span> },
     { key: "fundedBy", label: "Funded by", width: 170, filter: "options", sortValue: (i) => fundedOf(i).label, exportValue: (i) => fundedOf(i).label,
       hint: "Who pays the stipend: the host, a sponsor, or both.",
       render: (i) => { const f = fundedOf(i); const c = { host: ACCENTS.teal, sponsor: ACCENTS.violet, shared: ACCENTS.copper, none: INK.muted, unknown: INK.muted }[f.id]; return <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}><span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 999, background: c }} />{f.label}</span> } },
     { key: "sector", label: "Sector", width: 160, filter: "options", sortValue: (i) => i.sector,
-      render: (i) => <span style={{ display: "inline-block", padding: "2px 10px", borderRadius: 999, background: ROLE.tagBg, fontSize: 12 }}>{i.sector || "-"}</span> },
-    { key: "startDate", label: "Start", width: 130, sortValue: (i) => toISODateOnly(i.startDate) || "", render: (i) => formatDateValue(i.startDate) || i.startDate || "-" },
+      render: (i) => <span style={{ display: "inline-block", padding: "2px 10px", borderRadius: 999, background: ROLE.tagBg, fontSize: 12 }}>{tidy(i.sector) || "Not given"}</span> },
+    { key: "startDate", label: "Start", width: 130, sortValue: (i) => toISODateOnly(i.startDate) || "", render: (i) => formatDateValue(i.startDate) || (/^tbd$/i.test(i.startDate || "") ? "To be confirmed" : shown(i.startDate) || "To be confirmed") },
     { key: "operationStage", label: "Business stage", width: 150, defaultVisible: false, filter: "options", sortValue: (i) => i.operationStage },
   ]
 
@@ -2537,7 +2540,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
             statusOf(intern) === "Requested" ? { label: "Accept invitation", run: () => acceptRequest(intern) }
             : st === "matched" ? (eligibility(intern).ok
               ? { label: "Apply", run: () => handleConnectClick(intern) }
-              : { label: "Why not yet?", run: () => setWhyFor(intern), muted: true })
+              : { label: eligibility(intern).closed ? "Why is it closed?" : "Why not yet?", run: () => setWhyFor(intern), muted: true })
             : { label: "View", run: () => handleViewDetails(intern) }
           const strong = !primary.muted && (statusOf(intern) === "Requested" || st === "matched")
           return (
@@ -2560,10 +2563,10 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
         <div role="dialog" aria-modal="true" aria-labelledby="why-title" onClick={() => setWhyFor(null)}
           style={{ position: "fixed", inset: 0, background: "rgba(28,28,28,0.4)", zIndex: 1300, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
           <div onClick={(e) => e.stopPropagation()} style={{ background: INK.card, borderRadius: 12, padding: 22, width: "min(460px, 100%)", display: "grid", gap: 12, fontFamily: "Inter, sans-serif" }}>
-            <h2 id="why-title" style={{ margin: 0, fontSize: 18, color: INK.ink }}>Not yet: {whyFor.smseName}</h2>
+            <h2 id="why-title" style={{ margin: 0, fontSize: 18, color: INK.ink }}>{eligibility(whyFor).closed ? "Closed" : "Not yet"}: {whyFor.smseName}</h2>
             <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 10, color: INK.body, fontSize: 14 }}>
               {eligibility(whyFor).reasons.map((r) => (
-                <li key={r.id}>{r.text} <a href={r.fix.to} style={{ color: ROLE.link, fontWeight: 600 }}>{r.fix.label}</a></li>
+                <li key={r.id}>{r.text}{r.fix && <> <a href={r.fix.to} style={{ color: ROLE.link, fontWeight: 600 }}>{r.fix.label}</a></>}</li>
               ))}
             </ul>
             <p style={{ margin: 0, fontSize: 13, color: INK.muted }}>You can still read the brief and message the host.</p>

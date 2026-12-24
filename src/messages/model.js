@@ -20,6 +20,25 @@ const GENERIC = new Set(["", "User", "Unknown", "Unknown SME", "Unknown Sender",
 export const isGenericName = (n) => GENERIC.has(String(n || "").trim())
 const emailName = (e) => (e ? String(e).split("@")[0] : "")
 
+/**
+ * Some updates were stored twice: the same words, from and to the same people, within two minutes. They show once.
+ * The hidden record stays on `copies`, so deleting or putting back a message covers both.
+ */
+export function withoutRepeats(list, gap = 120000) {
+  const kept = []
+  const byKey = new Map()
+  const key = (m) => JSON.stringify([m.type, m.from, m.to, String(m.subject || "").trim(), String(m.content || "").trim(), m.attachments || []])
+  for (const m of [...list].sort((a, b) => timeOf(a) - timeOf(b))) {
+    const k = key(m)
+    const same = byKey.get(k)
+    if (same && String(m.content || "").trim() && timeOf(m) - timeOf(same) <= gap) { same.copies = [...(same.copies || []), m]; same.read = !!same.read && !!m.read; continue }
+    const row = { ...m }
+    byKey.set(k, row)
+    kept.push(row)
+  }
+  return kept
+}
+
 /** Updates from BIG, and the confirmations the platform sends you about your own actions. */
 export const isFromBig = (m, me) =>
   m.type === "billing" || !m.from || m.from === me || m.from === "system" || /^big ?marketplace\b/i.test(m.from)
@@ -78,7 +97,7 @@ export function buildConversations({ messages, me, people = {}, names = {}, invi
   const groups = new Map()
   const big = []
   const deleted = []
-  for (const m of messages) {
+  for (const m of withoutRepeats(messages.filter((x) => !x.deleted)).concat(withoutRepeats(messages.filter((x) => x.deleted)))) {
     if (m.deleted) { deleted.push(m); continue }
     if (isFromBig(m, me) && m.type !== "sent") { big.push(m); continue }
     const mine = m.type === "sent"

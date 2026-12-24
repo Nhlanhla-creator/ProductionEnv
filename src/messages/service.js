@@ -100,14 +100,15 @@ export async function markRead(list) {
   list.slice(0, 400).forEach((m) => batch.update(doc(db, "messages", m.id), { read: true }))
   await batch.commit()
 }
+const withCopies = (list) => list.flatMap((m) => [m, ...(m.copies || [])]) // the same update stored twice
 export async function setDeleted(list, deleted) {
-  const own = list.filter((m) => m.type === "inbox" || m.type === "sent").slice(0, 400)
+  const own = withCopies(list).filter((m) => m.type === "inbox" || m.type === "sent").slice(0, 400)
   const batch = writeBatch(db)
   own.forEach((m) => batch.update(doc(db, "messages", m.id), { deleted, deletedAt: deleted ? new Date().toISOString() : null }))
   await batch.commit()
   return own.length
 }
-export const deleteForever = (m) => deleteDoc(doc(db, "messages", m.id))
+export const deleteForever = (m) => Promise.all(withCopies([m]).map((x) => deleteDoc(doc(db, "messages", x.id))))
 
 export const isInterview = (invite) => invite?.collection === INTERVIEWS
 /** An intern accepts or declines a host's interview, and the host gets a message with the answer. */

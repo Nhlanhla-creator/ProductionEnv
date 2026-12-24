@@ -1256,7 +1256,7 @@ const SuccessfulInternshipsTable = ({ internships = [], loading, onCountChange, 
   }
 
   if (loading) {
-    return <div className="p-10 text-center text-[#7d5a50] text-sm">Loading successful deals...</div>
+    return <div className="p-10 text-center text-[#7d5a50] text-sm">Loading your placements…</div>
   }
 
   /* ═══════════════════════════════════════════════════════════════════════
@@ -1268,7 +1268,7 @@ const SuccessfulInternshipsTable = ({ internships = [], loading, onCountChange, 
       <div className="bg-[#faf7f2] rounded-t-2xl p-4 border border-[#e6d7c3] border-b-0 shadow-sm">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg font-bold text-[#4a352f] m-0">Successful Deals</h2>
+            <h2 className="text-lg font-bold text-[#4a352f] m-0">Placements</h2>
             <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#4a352f] border border-[#c8b6a6]">
               <LayoutGrid size={12} className="text-[#7d5a50] flex-shrink-0" />
               Viewing: {activeView.name}
@@ -1724,7 +1724,7 @@ const SuccessfulInternshipsTable = ({ internships = [], loading, onCountChange, 
                         <Trophy size={26} className="text-[#7d5a50] opacity-50" />
                       </div>
                       <p className="text-sm font-semibold text-[#4a352f] m-0">
-                        {internships.length === 0 ? "No successful deals yet" : "No deals match these filters"}
+                        {internships.length === 0 ? "No placements yet" : "No placements match these filters"}
                       </p>
                       <p className="text-xs text-[#a89482] m-0 max-w-md">
                         {internships.length === 0
@@ -2335,7 +2335,7 @@ const InternTabbedTables = ({ filters, stageFilter, loading, matchesCount }) => 
 
   const TABS = [
     { id: "my-matches", label: "My Matches", icon: Users, count: tableMatchesCount ?? matchesCount ?? 0 },
-    { id: "successful-deals", label: "Successful Deals", icon: Trophy, count: internshipsCount },
+    { id: "successful-deals", label: "Placements", icon: Trophy, count: internshipsCount },
   ]
 
   return (

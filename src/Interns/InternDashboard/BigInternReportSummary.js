@@ -19,7 +19,7 @@ const sendMessageToChatGPT = async (message /*, apiKey not needed */) => {
   }
 };
 
-export const InternSummaryReportCard = ({ userId: propUserId, styles = {}, apiKey }) => {
+export const InternSummaryReportCard = ({ userId: propUserId, styles = {}, apiKey, scoredOn = null }) => {
   const [userId, setUserId] = useState(propUserId || null);
   const [reportData, setReportData] = useState(null);
   const [error, setError] = useState(null);
@@ -908,7 +908,7 @@ Keep it concise, professional, and actionable for career development.
           flexDirection: "column",
           border: `1px solid #7d5a50`,
           position: "relative",
-          overflow:"visible",
+          overflow: "hidden",
           
         }}
 
@@ -967,7 +967,7 @@ Keep it concise, professional, and actionable for career development.
                 margin: 0,
                 opacity: 0.9
               }}>
-                {reportData.generatedDate}
+                {scoredOn ? `Based on your score of ${scoredOn.toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" })}` : reportData.generatedDate}
               </p>
             </div>
           </div>
@@ -988,13 +988,6 @@ Keep it concise, professional, and actionable for career development.
             alignItems: 'center',
             gap: '8px'
           }}>
-            <span style={{
-              padding: '4px',
-              backgroundColor: 'rgba(255, 255, 255, 0.15)',
-              borderRadius: '6px'
-            }}>
-              🎯
-            </span>
             Top 3 Development Priorities
           </h4>
 
@@ -1015,107 +1008,17 @@ Keep it concise, professional, and actionable for career development.
                 animation: 'spin 1s linear infinite',
                 marginRight: '8px'
               }}></div>
-              Analyzing development priorities...
+              Working out your priorities…
             </div>
           ) : (
-            <div style={{
-  display: 'grid',
-  gridTemplateColumns: 'repeat(3, 1fr)',
-  gap: '12px',
-  textAlign: 'left'
-}}>
-  {topPriorities.map((priority, index) => {
-    const trimmedDescription = priority.description.includes(',')
-      ? priority.description.split(',')[0].trim() + "..."
-      : priority.description.length > 100
-        ? priority.description.slice(0, 97).trim() + "..."
-        : priority.description;
-
-    return (
-      <div
-        key={index}
-        style={{
-          position: 'relative',
-          backgroundColor: 'rgba(255, 255, 255, 0.05)',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
-          borderRadius: '12px',
-          padding: '14px 12px',
-          minHeight: '90px',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          cursor: 'default',
-          overflow: 'visible'
-        }}
-        onMouseEnter={(e) => {
-          const tooltip = e.currentTarget.querySelector('.tooltip-content');
-          if (tooltip) {
-            tooltip.style.opacity = '1';
-            tooltip.style.visibility = 'visible';
-            tooltip.style.transform = 'translateY(8px)';
-          }
-        }}
-        onMouseLeave={(e) => {
-          const tooltip = e.currentTarget.querySelector('.tooltip-content');
-          if (tooltip) {
-            tooltip.style.opacity = '0';
-            tooltip.style.visibility = 'hidden';
-            tooltip.style.transform = 'translateY(0)';
-          }
-        }}
-      >
-        <h4 style={{ color: '#EFEBE9', fontSize: '0.8rem', fontWeight: '700', marginBottom: '4px' }}>
-          {priority.title}
-        </h4>
-        <p style={{
-          fontSize: '0.7rem',
-          color: '#D7CCC8',
-          lineHeight: '1.3',
-          margin: 0,
-          display: '-webkit-box',
-          WebkitLineClamp: 2,
-          WebkitBoxOrient: 'vertical',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis'
-        }}>
-          {trimmedDescription}
-        </p>
-
-        {/* Tooltip that shows on hover */}
-        <div 
-          className="tooltip-content"
-          style={{
-            position: 'absolute',
-            top: '100%',
-            left: '0',
-            right: '0',
-            backgroundColor: 'rgba(62, 39, 35, 0.98)',
-            color: 'white',
-            padding: '12px',
-            borderRadius: '8px',
-            fontSize: '0.7rem',
-            lineHeight: '1.4',
-            zIndex: 1000,
-            opacity: 0,
-            visibility: 'hidden',
-            transition: 'all 0.3s ease',
-            border: '1px solid #8D6E63',
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)',
-            transform: 'translateY(0)',
-            marginTop: '8px'
-          }}
-        >
-          <strong style={{ display: 'block', marginBottom: '6px', color: '#EFEBE9', fontSize: '0.75rem' }}>
-            {priority.title}
-          </strong>
-          <span style={{ fontSize: '0.65rem', lineHeight: '1.4' }}>
-            {priority.description}
-          </span>
-        </div>
-      </div>
-    );
-  })}
-</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12, textAlign: "left" }}>
+              {topPriorities.map((priority, index) => (
+                <div key={index} style={{ background: "rgba(255, 255, 255, 0.08)", border: "1px solid rgba(255, 255, 255, 0.16)", borderRadius: 12, padding: 14 }}>
+                  <h4 style={{ color: "#FFFFFF", fontSize: 15, fontWeight: 600, margin: "0 0 4px" }}>{priority.title}</h4>
+                  <p style={{ color: "#FFFFFF", opacity: 0.9, fontSize: 14, lineHeight: 1.5, margin: 0 }}>{priority.description}</p>
+                </div>
+              ))}
+            </div>
           )}
         </div>
 
