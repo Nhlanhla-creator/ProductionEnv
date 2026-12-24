@@ -5,7 +5,8 @@ import React, { useEffect, useState } from "react"
 import { X } from "lucide-react"
 import { auth } from "../../firebaseConfig"
 import { INK, RADIUS, STATUS, TYPE, ui } from "../../design/kit"
-import { moveRequest, sendMessage } from "./requestActions"
+import { timesProblem } from "../advisorModel"
+import { cancelSession, moveRequest, proposeSession, sendMessage } from "./requestActions"
 
 const card = { ...ui.card, padding: 20, minWidth: 0 }
 const tz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Johannesburg" } catch { return "Africa/Johannesburg" } }
@@ -40,6 +41,8 @@ export function StepDialog({ row, step, onClose, onDone }) {
   const submit = async (e) => {
     e.preventDefault()
     if (!message.trim()) { setError("Please write a short message. It goes to their inbox."); return }
+    const problem = asksTimes && times.some(Boolean) ? timesProblem(times) : ""
+    if (problem) { setError(problem); return }
     const user = auth.currentUser
     if (!user) { setError("You've been signed out. Please sign in again."); return }
     setBusy(true); setError("")
@@ -80,7 +83,7 @@ export function StepDialog({ row, step, onClose, onDone }) {
               Where
               <input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="Video call" maxLength={300} style={ui.field} />
             </label>
-            <p style={{ margin: 0, fontSize: 13, color: INK.muted }}>They pick one in their calendar. Each call is 30 minutes.</p>
+            <p style={{ margin: 0, fontSize: 13, color: INK.muted }}>They pick one in Messages. Each call is 30 minutes.</p>
           </fieldset>
         )}
         {error && <p role="alert" style={{ margin: 0, color: STATUS.bad, fontSize: 14 }}>{error}</p>}
@@ -123,6 +126,110 @@ export function MessageDialog({ row, onClose, onSent, subject = "Message about y
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
           <button type="button" onClick={onClose} disabled={busy} style={{ ...ui.button, minHeight: 44 }}>Cancel</button>
           <button type="submit" disabled={busy} style={{ ...ui.primary, minHeight: 44 }}>{busy ? "Sending…" : "Send"}</button>
+        </div>
+      </form>
+    </Dialog>
+  )
+}
+
+const forInput = (d) => { const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}` }
+const LENGTHS = [[30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], [90, "1 hour 30"], [120, "2 hours"]]
+const minutesOf = (meeting) => {
+  const s = (((meeting?.availableDates || [])[0] || {}).timeSlots || [])[0]
+  if (!s || !s.start || !s.end) return 60
+  const [a, b] = [s.start, s.end].map((x) => { const [h, m] = x.split(":").map(Number); return h * 60 + m })
+  return LENGTHS.some(([n]) => n === b - a) ? b - a : 60
+}
+
+/** Suggest up to three times for a session, or new times for one already sent. Booked once the SME/NGO picks. */
+export function SessionDialog({ row, meeting = null, title: heading = "Session", onClose, onDone }) {
+  const [title, setTitle] = useState(meeting ? meeting.title || meeting.purpose || heading : heading)
+  const [times, setTimes] = useState(() => { const t = (meeting?.times || []).map(forInput); return [0, 1, 2].map((i) => t[i] || "") })
+  const [minutes, setMinutes] = useState(minutesOf(meeting))
+  const [where, setWhere] = useState(meeting?.location || "")
+  const [message, setMessage] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+  const agreed = meeting && !/pending/i.test(meeting.state || "")
+
+  const submit = async (e) => {
+    e.preventDefault()
+    const problem = timesProblem(times)
+    if (problem) { setError(problem); return }
+    const user = auth.currentUser
+    if (!user) { setError("You've been signed out. Please sign in again."); return }
+    setBusy(true); setError("")
+    try {
+      onDone(await proposeSession({ user, row, meeting, title, times: times.filter(Boolean), minutes, location: where, message, timeZone: tz() }))
+    } catch (err) {
+      console.error("Session not saved:", err)
+      setError("That didn't save. Check your connection and try again.")
+      setBusy(false)
+    }
+  }
+  return (
+    <Dialog title={`${meeting ? "Change times" : "Book a session"}: ${row.name}`} onClose={busy ? () => {} : onClose} labelId="session-title">
+      <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
+        <p style={{ margin: 0, fontSize: 14, color: INK.body }}>{agreed ? "The time you agreed is released, and they pick a new one." : "Suggest up to three times. It's booked once they pick one."}</p>
+        <label style={ui.label}>What it's about
+          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} style={{ ...ui.field, minHeight: 44 }} />
+        </label>
+        <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 10, minWidth: 0 }}>
+          <legend style={{ ...ui.label, display: "block", padding: 0, marginBottom: 6 }}>Times (your local time)</legend>
+          {times.map((t, i) => (
+            <input key={i} type="datetime-local" aria-label={`Time ${i + 1}${i ? ", optional" : ""}`} value={t} min={forInput(new Date())} onChange={(e) => setTimes((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))} style={{ ...ui.field, minHeight: 44 }} />
+          ))}
+        </fieldset>
+        <div style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fit, minmax(min(180px, 100%), 1fr))" }}>
+          <label style={ui.label}>How long
+            <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} style={{ ...ui.field, minHeight: 44 }}>{LENGTHS.map(([n, l]) => <option key={n} value={n}>{l}</option>)}</select>
+          </label>
+          <label style={ui.label}>Where
+            <input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="Video call" maxLength={300} style={{ ...ui.field, minHeight: 44 }} />
+          </label>
+        </div>
+        <label style={ui.label}>Message (optional)
+          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={2000} placeholder="What to prepare, or a link to join." style={{ ...ui.field, resize: "vertical" }} />
+        </label>
+        {error && <p role="alert" style={{ margin: 0, color: STATUS.bad, fontSize: 14 }}>{error}</p>}
+        <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", flexWrap: "wrap" }}>
+          <button type="button" onClick={onClose} disabled={busy} style={{ ...ui.button, minHeight: 44 }}>Cancel</button>
+          <button type="submit" disabled={busy} style={{ ...ui.primary, minHeight: 44 }}>{busy ? "Sending…" : "Send times"}</button>
+        </div>
+      </form>
+    </Dialog>
+  )
+}
+
+/** Calling off a session tells the SME/NGO, so it asks first. */
+export function CancelSessionDialog({ row, meeting, onClose, onDone }) {
+  const [message, setMessage] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+  const submit = async (e) => {
+    e.preventDefault()
+    const user = auth.currentUser
+    if (!user) { setError("You've been signed out. Please sign in again."); return }
+    setBusy(true); setError("")
+    try {
+      onDone(await cancelSession({ user, row, meeting, message }))
+    } catch (err) {
+      console.error("Session not cancelled:", err)
+      setError("That didn't save. Check your connection and try again.")
+      setBusy(false)
+    }
+  }
+  return (
+    <Dialog title={`Cancel ${meeting.title || meeting.purpose || "session"}?`} onClose={busy ? () => {} : onClose} labelId="cancel-title">
+      <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
+        <label style={ui.label}>Message to {row.name} (optional)
+          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={2000} style={{ ...ui.field, resize: "vertical" }} />
+        </label>
+        <p style={{ margin: 0, fontSize: 13, color: INK.muted }}>They get a message that it's cancelled.</p>
+        {error && <p role="alert" style={{ margin: 0, color: STATUS.bad, fontSize: 14 }}>{error}</p>}
+        <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", flexWrap: "wrap" }}>
+          <button type="button" onClick={onClose} disabled={busy} style={{ ...ui.button, minHeight: 44 }}>Keep it</button>
+          <button type="submit" disabled={busy} style={{ ...ui.primary, minHeight: 44, background: STATUS.bad, borderColor: STATUS.bad }}>{busy ? "Cancelling…" : "Cancel session"}</button>
         </div>
       </form>
     </Dialog>

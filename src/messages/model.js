@@ -45,8 +45,14 @@ export function openSlots(invite, now = Date.now()) {
     .sort((a, b) => a.at - b.at)
 }
 
+/**
+ * Who an invitation is for. An advisor's times name the SME/NGO in `smeId` and carry no `to`, because the
+ * database rules don't allow that field on them (24 Dec 2026: until then nobody could pick one).
+ */
+export const inviteIsFor = (e, me) => !!me && (e.to ? e.to === me : !!e.advisorId && e.createdBy === e.advisorId && e.smeId === me)
+
 export const pendingInvite = (e, me) =>
-  !!e && e.isInvitation === true && e.to === me && e.createdBy !== me && (e.status || e.meetingStatus || "pending") === "pending"
+  !!e && e.isInvitation === true && inviteIsFor(e, me) && e.createdBy !== me && (e.status || e.meetingStatus || "pending") === "pending"
 
 /** The one thing to do next in a conversation, or null. */
 function needOf(items, invites, me, now) {

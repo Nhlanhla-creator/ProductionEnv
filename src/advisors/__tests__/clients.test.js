@@ -27,10 +27,13 @@ describe("My Clients", () => {
     expect(everEngaged({ status: "Completed" })).toBe(true)
   })
 
-  test("sessions held count confirmed past meetings only; next is the first upcoming", () => {
+  test("sessions held count confirmed past meetings only; suggested times are waiting, not booked", () => {
     const [c] = clientList(rows, meetings, {}, NOW).active
     expect(c.sessionsHeld).toBe(1)
-    expect(c.nextSession.when.toISOString()).toBe("2026-12-30T10:00:00.000Z")
+    expect(c.nextSession).toBeNull()
+    expect(c.waiting.times[0].toISOString()).toBe("2026-12-30T10:00:00.000Z")
+    const [booked] = clientList(rows, [...meetings, { smeId: "s1", scheduledDate: "2026-12-28T10:00:00Z", meetingStatus: "scheduled" }], {}, NOW).active
+    expect(booked.nextSession.when.toISOString()).toBe("2026-12-28T10:00:00.000Z")
     expect(c.since.toISOString()).toBe("2026-11-01T09:00:00.000Z")
     expect(c.lastContact.toISOString()).toBe("2026-12-10T10:00:00.000Z")
   })
