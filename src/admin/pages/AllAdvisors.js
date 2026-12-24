@@ -39,8 +39,10 @@ import { collection, query, where, getDocs, doc, getDoc, updateDoc, deleteDoc } 
 import { auth } from "../../firebaseConfig"
 import * as XLSX from 'xlsx';
 import databaseService from "../../services/databaseService"
+import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
 
 function AllAdvisors() {
+  const [deleteTarget, setDeleteTarget] = useState(null) // ADM-11
   const navigate = useNavigate()
 
   
@@ -449,9 +451,8 @@ const toggleDatabase = () => {
         setShowEditModal(true)
         break
       case "delete":
-        if (window.confirm(`Are you sure you want to delete ${advisor.Employer}?`)) {
-          setAdvisorData(advisorData.filter(a => a.id !== advisor.id))
-        }
+        // ADM-11: hides now, closes after 7 days, personal data removed after 30 (Pending deletion)
+        setDeleteTarget({ uid: advisor.firestoreId, name: advisor.fullName || advisor.name || advisor.Employer })
         break
       case "block":
         if (window.confirm(`Are you sure you want to block ${advisor.Employer}?`)) {
@@ -781,6 +782,7 @@ const toggleDatabase = () => {
 
   return (
     <div className={styles.container}>
+      <DeleteRolesDialog open={!!deleteTarget} mode="admin" uid={deleteTarget?.uid} name={deleteTarget?.name} preselectAll onClose={() => setDeleteTarget(null)} />
       <div className={styles.header}>
         <div className={styles.headerContent}>
           <h1 className={styles.title}>All Advisors</h1>

@@ -5,8 +5,10 @@ import { auth, db } from '../../firebaseConfig';
 import { doc, getDoc, updateDoc, deleteDoc } from "firebase/firestore"
 import { updatePassword, deleteUser, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth"
 import { onAuthStateChanged } from "firebase/auth"
+import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
 
 const InvestorSettings = () => {
+  const [deleteDialog, setDeleteDialog] = useState(null) // ADM-11: "roles" or "account"
   const [activeTab, setActiveTab] = useState("Account")
   const [currentUser, setCurrentUser] = useState(null)
   const [userData, setUserData] = useState(null)
@@ -845,7 +847,7 @@ const handleChangePassword = async () => {
                     </p>
                   </div>
                   <button
-                    onClick={openDeletePopup}
+                    onClick={() => setDeleteDialog("roles")}
                     style={{
                       padding: "0.75rem 1.5rem",
                       backgroundColor: "#dc2626",
@@ -895,7 +897,7 @@ const handleChangePassword = async () => {
                     </p>
                   </div>
                   <button
-                    onClick={handleDeleteAccount}
+                    onClick={() => setDeleteDialog("account")}
                     disabled={deleteLoading}
                     style={{
                       padding: "0.75rem 1.5rem",
@@ -912,6 +914,7 @@ const handleChangePassword = async () => {
                   >
                     {deleteLoading ? "Deleting..." : "Delete Account"}
                   </button>
+                  <DeleteRolesDialog open={!!deleteDialog} preselectAll={deleteDialog === "account"} uid={auth.currentUser?.uid} onClose={() => setDeleteDialog(null)} />
                 </div>
 
                 {deleteMessage && (

@@ -35,9 +35,11 @@ import { collection, query, where, getDocs, doc, getDoc, updateDoc, deleteDoc } 
 // import { db, auth } from "../../firebaseConfig"
 import databaseService from "../../services/databaseService"
 import * as XLSX from 'xlsx';
+import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
 
 
 function AllInterns() {
+  const [deleteTarget, setDeleteTarget] = useState(null) // ADM-11
   const navigate = useNavigate()
 
     const [currentDatabase, setCurrentDatabase] = useState(
@@ -402,7 +404,8 @@ useEffect(() => {
     handleBlock(intern);
   } else if (action === "delete") {
     // Handle delete action
-    handleDelete(intern);
+    // ADM-11: hides now, closes after 7 days, personal data removed after 30 (Pending deletion)
+    setDeleteTarget({ uid: intern.firestoreId, name: intern.fullName });
   }
 };
 
@@ -1022,6 +1025,7 @@ const handleBlock = async (intern) => {
 
   return (
     <div className={styles.container}>
+      <DeleteRolesDialog open={!!deleteTarget} mode="admin" uid={deleteTarget?.uid} name={deleteTarget?.name} preselectAll onClose={() => setDeleteTarget(null)} />
       <div className={styles.header}>
         <div className={styles.headerContent}>
           <h1 className={styles.title}>All Interns</h1>

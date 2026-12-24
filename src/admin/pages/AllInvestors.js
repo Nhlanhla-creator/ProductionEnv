@@ -35,8 +35,10 @@ import styles from "./all-profiles.module.css"
 import { collection, query, where, getDocs, doc, getDoc, updateDoc, deleteDoc } from "firebase/firestore"
 import databaseService from "../../services/databaseService"
 import * as XLSX from 'xlsx';
+import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
 
 function AllInvestors() {
+  const [deleteTarget, setDeleteTarget] = useState(null) // ADM-11
   const navigate = useNavigate()
 
     // ADD this state to track current database
@@ -440,9 +442,8 @@ useEffect(() => {
         setShowEditModal(true)
         break
       case "delete":
-        if (window.confirm(`Are you sure you want to delete ${investor.companyName}?`)) {
-          setInvestorData(investorData.filter(i => i.id !== investor.id))
-        }
+        // ADM-11: hides now, closes after 7 days, personal data removed after 30 (Pending deletion)
+        setDeleteTarget({ uid: investor.firestoreId, name: investor.companyName })
         break
       case "block":
         if (window.confirm(`Are you sure you want to block ${investor.companyName}?`)) {
@@ -814,6 +815,7 @@ useEffect(() => {
 
   return (
     <div className={styles.container}>
+      <DeleteRolesDialog open={!!deleteTarget} mode="admin" uid={deleteTarget?.uid} name={deleteTarget?.name} preselectAll onClose={() => setDeleteTarget(null)} />
       <div className={styles.header}>
         <div className={styles.headerContent}>
           <h1 className={styles.title}>All Investors</h1>

@@ -49,6 +49,7 @@ import FormInput from "./FormInput";
 import RoleCard from "./RoleCard";
 import AdvisorCriteriaModal from "./AdvisorCriteriaModal";
 import { canSkipEmailVerification } from "./verifySkip";
+import { accountDeletionState } from "../utils/accountDeletion";
 
 // Set to false if you have not deployed the optional recoverIncompleteSignup
 // Cloud Function. When false (or when the function is missing) the app simply
@@ -1311,40 +1312,19 @@ const isProfileComplete = (snap) => {
         }
       }
 
-      let activeRoles = [];
-      let deletedRoles = [];
-
-      if (userData.roles && typeof userData.roles === "object") {
-        Object.keys(userData.roles).forEach((r) => {
-          const roleObj = userData.roles[r];
-          if (roleObj.deletedStatus === true) {
-            deletedRoles.push({
-              name: r,
-              deletedStatus: true,
-              deletedAt: roleObj.deletedAt,
-            });
-          } else {
-            activeRoles.push({ name: r });
-          }
-        });
+      // Account deletion (ADM-11): a deleted role can still be opened for its first 7 days (with a
+      // countdown); after that it's closed, and with nothing open the member sees the deletion notice.
+      const deletion = accountDeletionState(userData);
+      if (deletion.nothingOpen) {
+        navigate("/RetrieveAccount");
+        return;
       }
-
-      if (Array.isArray(userData.roleArray)) {
-        userData.roleArray.forEach((r) => {
-          if (!activeRoles.find((ar) => ar.name === r)) {
-            activeRoles.push({ name: r });
-          }
-        });
-      }
-
-      if (typeof userData.role === "string") {
-        userData.role.split(",").forEach((r) => {
-          const roleName = r.trim();
-          if (roleName && !activeRoles.find((ar) => ar.name === roleName)) {
-            activeRoles.push({ name: roleName });
-          }
-        });
-      }
+      const activeRoles = deletion.open.map((name) => ({ name }));
+      const deletedRoles = deletion.closed.map((r) => ({
+        name: r.role,
+        deletedStatus: true,
+        deletedAt: r.deletedAt,
+      }));
 
       const allRoles = [...activeRoles, ...deletedRoles];
       setRoleSelectionModal({ show: true, roles: allRoles });
@@ -1352,12 +1332,6 @@ const isProfileComplete = (snap) => {
       if (activeRoles.length === 1) {
         setRoleSelectionModal({ show: false, roles: [] });
         navigateToRoleDashboard(activeRoles[0].name);
-      }
-
-      if (activeRoles.length === 0 && deletedRoles.length > 0) {
-        navigate("/RetrieveAccount", {
-          state: { roleToRetrieve: deletedRoles[0].name },
-        });
       }
     } catch (error) {
       console.error("Login error:", error);
