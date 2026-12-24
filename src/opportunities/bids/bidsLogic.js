@@ -16,9 +16,13 @@ import { matchScore, canBid, daysTo, fmtDate, fmtRand, valueText } from "../engi
 export const PAID_PLANS = ["Standard", "Premium"];
 export const hasBids = (sme) => PAID_PLANS.includes(sme.plan) || (sme.modules || []).includes("bids");
 export const FREE_PICKS = 3;
+/** Matches a free plan sees: every corporate tender posted on BIG, and the first three others (agreed 24 Dec 2026). */
+export const freePicks = (matches) => { let others = 0; return matches.filter((a) => a.o.corporate || ++others <= FREE_PICKS); };
+/** NGOs see corporate tenders only if they chose "Earn income". */
+export const mayBidForCorporates = (profile, isNgo) => !isNgo || profile?.earnsIncome === true;
 
 export const isMatch = (a) => a.relWord === "Strong" || a.relWord === "Good";
-export const isOpen = (o) => o.type === "tender" && o.status === "published" && (daysTo(o.closing_datetime) ?? 1) >= 0;
+export const isOpen = (o) => o.type === "tender" && o.status === "published" && (!o.corporate || new Date(o.closing_datetime) > new Date()) && (daysTo(o.closing_datetime) ?? 1) >= 0;
 export const visibleTo = (o) => o.audience !== "preferred_suppliers" || o.invited;
 
 const TONE_WORD = (share) => (share >= 0.7 ? ["Strong", "good"] : share >= 0.5 ? ["Good", "info"] : share >= 0.3 ? ["Partial", "info"] : ["Low", "muted"]);
@@ -119,6 +123,7 @@ export function verdict(answers = {}) {
 // ---------- Bid workspace ----------
 const daysBefore = (iso, n) => (iso ? new Date(new Date(iso).getTime() - n * 86400000).toISOString() : null);
 export const METHOD = {
+  big: () => ["Send your price, message and documents here with \"Send my bid\"", ""],
   portal: (o) => ["Upload it on the buyer's portal", o.submission_url],
   email: (o) => ["Email it to the address in the tender", o.submission_email],
   physical: (o) => ["Deliver it by hand to the tender box", o.submission_address],
@@ -137,7 +142,7 @@ export function bidTasks(a) {
   if ((o.returnables || []).some((r) => /SBD/i.test(r)) || /gov|municip|provincial|soe/.test(o.entity_type || "")) t.push({ key: "sbd", text: "Complete and sign the SBD forms", why: "Directors sign the declarations themselves", owner: "Directors", due: daysBefore(o.closing_datetime, 2) });
   t.push({ key: "pack", text: "Consolidate the tender pack in the order the tender asks", why: "Use the pack list below", owner: "Bid lead", due: daysBefore(o.closing_datetime, 1) });
   const [how] = howToSubmit(o);
-  t.push({ key: "submit", text: `Submit it yourself: ${lower(how)}`, why: `Before ${fmtDate(o.closing_datetime)}. BIG never submits for you`, owner: "MD", due: o.closing_datetime });
+  t.push({ key: "submit", text: o.submission_method === "big" ? "Send it here on BIG" : `Submit it yourself: ${lower(how)}`, why: `Before ${fmtDate(o.closing_datetime)}. BIG never submits for you`, owner: "MD", due: o.closing_datetime });
   return t;
 }
 

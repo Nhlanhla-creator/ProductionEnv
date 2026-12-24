@@ -139,6 +139,9 @@ export const getEffectiveDemand = (customDemand = null, profileStorageKey = "pro
 // Investors, facilitators, catalysts and advisors: accounts that aren't suppliers
 const OTHER_ACCOUNTS = ["MyuniversalProfiles", "cmfProfiles", "catalystProfiles", "advisorProfiles"]
 
+// Until a corporate says what it buys there is nothing to match on, so no supplier gets a match (QA PRI-29)
+export const withoutMatch = (s) => ({ ...s, requirementFit: null, matchPercentage: null, primaryMatchPercentage: null, aiMatchPercentage: null, aiReasoning: null, matchBreakdown: {} })
+
 /**
  * useProcurementMatches Hook
  * Loads eligible suppliers, merges directory candidates, computes multi-factor procurement scoring.
@@ -166,6 +169,8 @@ export function useProcurementMatches(customDemand = null) {
     window.addEventListener("wl-profile-updated", refresh)
     return () => window.removeEventListener("wl-profile-updated", refresh)
   }, [isWL, customDemand, demandKey])
+
+  const needsUnknown = !isWL && demandContext?.id === DEFAULT_PROCUREMENT_DEMAND.id
 
   const fetchMatches = useCallback(async () => {
     setLoading(true)
@@ -247,7 +252,7 @@ export function useProcurementMatches(customDemand = null) {
         ...samples.filter((f) => !liveIds.has(f.id)),
       ].sort((a, b) => (b.requirementFit || 0) - (a.requirementFit || 0))
 
-      setSuppliers(combined)
+      setSuppliers(needsUnknown ? combined.map(withoutMatch) : combined)
     } catch (err) {
       console.warn("[useProcurementMatches] Live fetch failed, using fallback suppliers:", err?.message || err)
       setError("We couldn't load BIG suppliers. Refresh to try again.")
@@ -255,7 +260,7 @@ export function useProcurementMatches(customDemand = null) {
     } finally {
       setLoading(false)
     }
-  }, [demandContext, isWL, isOptedIn, wl?.storage])
+  }, [demandContext, isWL, isOptedIn, wl?.storage, needsUnknown])
 
   useEffect(() => {
     fetchMatches()
@@ -267,6 +272,7 @@ export function useProcurementMatches(customDemand = null) {
     error,
     refetch: fetchMatches,
     demandContext,
+    needsUnknown,
     setDemandContext,
     ratings,
   }

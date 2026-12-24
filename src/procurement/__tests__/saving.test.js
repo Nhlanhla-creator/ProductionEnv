@@ -27,6 +27,8 @@ jest.mock("react-router-dom", () => ({ useNavigate: () => jest.fn() }), { virtua
 jest.mock("firebase/firestore", () => ({
   collection: (_, ...p) => p.join("/"),
   doc: (_, ...p) => p.join("/"),
+  query: (p) => p,
+  where: () => null,
   serverTimestamp: () => "now",
   onSnapshot: (p, cb) => {
     const w = { p, cb };

@@ -2236,6 +2236,82 @@ match /bigEvaluations/{uid} {
    allow delete: if kind == 'shortlist' && ownerWrite(ownerUid);
   }
 
+  // Corporate tenders from BIG Prism (24 Dec 2026, additive). A corporate publishes its own tenders; BIG can take one down.
+  // Every record's name starts with the corporate's account: {issuer}_{tender} and {issuer}_{tender}_{supplier}.
+  function corporateRoles() { return ['Corporate', 'Procurement', 'Procurement Manager', 'Buyer']; }
+  function corporateAccount(uid) {
+   let d = get(/databases/$(database)/documents/users/$(uid)).data;
+   return (d.get('roleArray', []) is list && d.get('roleArray', []).hasAny(corporateRoles()))
+    || (d.get('roles', []) is list && d.get('roles', []).hasAny(corporateRoles()))
+    || (d.get('role', '') is string && d.get('role', '').matches('(^|.*, *)(Corporate|Procurement|Procurement Manager|Buyer)( *,.*|$)'));
+  }
+  match /opportunities/{tenderId} {
+   function tenderFields(d) {
+    return d.keys().hasOnly(['type', 'source_channel', 'issuer_id', 'issuer_name', 'entity_type', 'title', 'tender_number', 'tender_type',
+      'category_name', 'industries', 'country', 'province', 'description_short', 'returnables', 'closing_datetime', 'briefing_datetime',
+      'briefing_required', 'briefing_location', 'estimated_value_max', 'currency', 'submission_method', 'submission_url', 'submission_email',
+      'source_url', 'audience', 'status', 'saved_by', 'published_at', 'updated_at', 'bids_opened_at'])
+     && d.type == 'tender' && d.source_channel == 'big_prism' && d.entity_type == 'big_prism'
+     && tenderId.split('_')[0] == d.issuer_id
+     && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+     && d.issuer_name is string && d.issuer_name.size() > 0 && d.issuer_name.size() <= 200
+     && d.description_short is string && d.description_short.size() <= 5000
+     && d.returnables is list && d.returnables.size() <= 30
+     && d.closing_datetime is timestamp
+     && d.submission_method in ['big', 'portal', 'email']
+     && d.audience in ['big_ecosystem', 'preferred_suppliers']
+     && d.status in ['published', 'closed']
+     && d.saved_by == request.auth.uid && d.updated_at == request.time;
+   }
+   // Bids are sealed. They can be opened only after the tender has closed, once, and that can't be undone
+   function opening(before, after) {
+    return after.get('bids_opened_at', null) == before.get('bids_opened_at', null)
+     || (before.get('bids_opened_at', null) == null && after.bids_opened_at == request.time
+      && (before.status == 'closed' || before.closing_datetime <= request.time));
+   }
+   allow read: if signedIn() && (
+     (resource.data.audience == 'big_ecosystem' && resource.data.status == 'published')
+     || ownerRead(resource.data.issuer_id)
+     || (resource.data.status == 'published' && exists(/databases/$(database)/documents/tenderInvites/$(tenderId + '_' + request.auth.uid)))
+     || exists(/databases/$(database)/documents/tenderBids/$(tenderId + '_' + request.auth.uid)));
+   allow create: if signedIn() && ownerWrite(request.resource.data.issuer_id) && corporateAccount(request.resource.data.issuer_id)
+     && tenderFields(request.resource.data) && request.resource.data.status == 'published' && !('bids_opened_at' in request.resource.data)
+     && request.resource.data.published_at == request.time && request.resource.data.closing_datetime > request.time;
+   // Once BIG has taken a tender down (status 'removed'), the corporate can't put it back
+   allow update: if signedIn() && ownerWrite(resource.data.issuer_id) && resource.data.status in ['published', 'closed']
+     && request.resource.data.issuer_id == resource.data.issuer_id && request.resource.data.published_at == resource.data.published_at
+     && opening(resource.data, request.resource.data) && tenderFields(request.resource.data);
+  }
+  match /tenderInvites/{inviteId} {
+   function invite(d) {
+    return d.keys().hasOnly(['tenderId', 'issuerId', 'supplierId', 'invitedAt']) && inviteId == d.tenderId + '_' + d.supplierId
+     && d.tenderId.split('_')[0] == d.issuerId && d.supplierId != d.issuerId;
+   }
+   allow read: if signedIn() && (resource.data.supplierId == request.auth.uid || ownerRead(resource.data.issuerId));
+   allow create, update: if signedIn() && ownerWrite(request.resource.data.issuerId) && corporateAccount(request.resource.data.issuerId)
+     && invite(request.resource.data);
+   allow delete: if signedIn() && ownerWrite(resource.data.issuerId);
+  }
+  match /tenderBids/{bidId} {
+   function tenderOf(d) { return get(/databases/$(database)/documents/opportunities/$(d.tenderId)).data; }
+   function stillOpen(t) { return t.status == 'published' && t.submission_method == 'big' && t.closing_datetime > request.time && t.get('bids_opened_at', null) == null; }
+   function bid(d) {
+    let t = tenderOf(d);
+    return d.keys().hasOnly(['tenderId', 'issuerId', 'bidderId', 'bidderName', 'tenderTitle', 'issuerName', 'price', 'message', 'documents', 'sentAt', 'updatedAt'])
+     && bidId == d.tenderId + '_' + d.bidderId && d.bidderId == request.auth.uid && d.issuerId == t.issuer_id && d.bidderId != d.issuerId
+     && stillOpen(t)
+     && (t.audience == 'big_ecosystem' || exists(/databases/$(database)/documents/tenderInvites/$(bidId)))
+     && d.bidderName is string && d.bidderName.size() <= 200 && d.price is number && d.price > 0 && d.message is string && d.message.size() <= 3000
+     && d.documents is list && d.documents.size() <= 30 && d.updatedAt == request.time;
+   }
+   // The supplier can read its own bid. The corporate that asked can read it only once the bids have been opened
+   allow read: if signedIn() && (resource.data.bidderId == request.auth.uid
+     || (ownerRead(resource.data.issuerId) && tenderOf(resource.data).get('bids_opened_at', null) != null));
+   allow create: if signedIn() && bid(request.resource.data) && request.resource.data.sentAt == request.time;
+   allow update: if signedIn() && bid(request.resource.data) && request.resource.data.sentAt == resource.data.sentAt;
+   allow delete: if signedIn() && resource.data.bidderId == request.auth.uid && stillOpen(tenderOf(resource.data));
+  }
+
   match /{document=**} { allow read, write: if admin(); }
  }
 }

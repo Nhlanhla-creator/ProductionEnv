@@ -20,7 +20,10 @@ import BigScoreBreakdownModal from "../MatchedSuppliers/BigScoreBreakdownModal"
 import PassportBreakdownModal from "../MatchedSuppliers/PassportBreakdownModal"
 import MatchReasonDrawer from "../MatchedSuppliers/MatchReasonDrawer"
 import ProcurementSupplierModal from "../SupplierDetail/ProcurementSupplierModal"
-import { day } from "../data/words"
+import { day, dayAndTime } from "../data/words"
+import { RESPONSE_CHOICES, showRand, tenderCloses } from "../../opportunities/corporateTenders"
+import TenderForm, { mainButton, plainButton } from "./TenderForm"
+import BidDetail from "./BidDetail"
 
 // On a phone each row becomes a card: its heading first, then every value with its label
 const PHONE_CSS = `
@@ -37,16 +40,9 @@ const PHONE_CSS = `
 }
 `
 
-const EMPTY_FORM = {
-  tenderName: "",
-  tenderNumber: "",
-  department: "",
-  briefingDate: "",
-  dueDate: "",
-  revisedDueDate: "",
-  statusOverride: "auto", // "auto" | "Closed"
-  overview: "",
-}
+const sealedText = { margin: 0, padding: "18px 0", fontSize: "0.95rem", lineHeight: 1.55, color: "var(--wl-text, #4A352F)" }
+
+const bidsLabel = (t) => (t.outside ? "Outside BIG" : t.sealed ? "Sealed" : `${t.bidsCount} ${t.bidsCount === 1 ? "bid" : "bids"}`)
 
 function ScorePill({ value, highlight = false, onClick, title }) {
   const known = value !== null && value !== undefined && Number.isFinite(Number(value))
@@ -115,7 +111,7 @@ function PassportBadge({ supplier, onClick }) {
 }
 
 export default function ProcurementRequestsPage() {
-  const { tenders, addTender, updateTender } = useProcurementTenders()
+  const { tenders, addTender, updateTender, openTenderBids, shared, hasName, preferredCount } = useProcurementTenders()
 
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState("all") // "all" | "Open" | "Closed"
@@ -124,7 +120,8 @@ export default function ProcurementRequestsPage() {
   // Tender Overview / Edit / Add Modal state
   const [selectedTenderId, setSelectedTenderId] = useState(null)
   const [modalMode, setModalMode] = useState(null) // null | "overview" | "edit" | "create"
-  const [formData, setFormData] = useState(EMPTY_FORM)
+  const [openBid, setOpenBid] = useState(null)
+  const [opening, setOpening] = useState(null) // null | "ask" | "busy"
 
   // Bids / Respondents Modal state
   const [bidsTenderId, setBidsTenderId] = useState(null)
@@ -168,10 +165,6 @@ export default function ProcurementRequestsPage() {
 
   const openCreateModal = () => {
     setSelectedTenderId(null)
-    setFormData({
-      ...EMPTY_FORM,
-      dueDate: "",
-    })
     setModalMode("create")
   }
 
@@ -182,17 +175,12 @@ export default function ProcurementRequestsPage() {
 
   const switchToEditMode = (tender) => {
     setSelectedTenderId(tender.id)
-    setFormData({
-      tenderName: tender.tenderName || "",
-      tenderNumber: tender.tenderNumber || "",
-      department: tender.department || "",
-      briefingDate: tender.briefingDate || "",
-      dueDate: tender.dueDate || "",
-      revisedDueDate: tender.revisedDueDate || "",
-      statusOverride: tender.statusOverride === "Closed" ? "Closed" : "auto",
-      overview: tender.overview || "",
-    })
     setModalMode("edit")
+  }
+
+  const closeBids = () => {
+    setBidsTenderId(null)
+    setOpening(null)
   }
 
   const closeTenderModal = () => {
@@ -200,26 +188,10 @@ export default function ProcurementRequestsPage() {
     setSelectedTenderId(null)
   }
 
-  const handleSaveForm = async (e) => {
-    e.preventDefault()
-    if (!formData.tenderName.trim()) return
-
-    const payload = {
-      tenderName: formData.tenderName.trim(),
-      tenderNumber: formData.tenderNumber.trim(),
-      department: formData.department.trim(),
-      briefingDate: formData.briefingDate,
-      dueDate: formData.dueDate,
-      revisedDueDate: formData.revisedDueDate,
-      statusOverride: formData.statusOverride === "Closed" ? "Closed" : null,
-      overview: formData.overview.trim(),
-    }
-
-    if (modalMode === "create") {
-      if (await addTender(payload)) closeTenderModal()
-    } else if (modalMode === "edit" && selectedTenderId) {
-      if (await updateTender(selectedTenderId, payload)) setModalMode("overview")
-    }
+  const handleSaveForm = (publish) => async (form) => {
+    const saved = modalMode === "create" ? await addTender(form, { publish }) : await updateTender(selectedTenderId, form, { publish })
+    if (saved) modalMode === "create" ? closeTenderModal() : setModalMode("overview")
+    return saved
   }
 
   const handleToggleManualClose = (tender) => {
@@ -353,6 +325,7 @@ export default function ProcurementRequestsPage() {
             <option value="all">Any status</option>
             <option value="Open">Open</option>
             <option value="Closed">Closed</option>
+            {shared && <option value="Draft">Draft</option>}
           </select>
         </div>
 
@@ -484,7 +457,7 @@ export default function ProcurementRequestsPage() {
                         }}
                       >
                         <Users size={13} />
-                        {tender.bidsCount} {tender.bidsCount === 1 ? "Bid" : "Bids"}
+                        {bidsLabel(tender)}
                       </button>
                     </td>
                   </tr>
@@ -558,7 +531,7 @@ export default function ProcurementRequestsPage() {
               </div>
 
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                {modalMode === "overview" && activeTender && (
+                {modalMode === "overview" && activeTender && !activeTender.takenDown && !activeTender.opened && (
                   <button
                     type="button"
                     onClick={() => switchToEditMode(activeTender)}
@@ -614,6 +587,16 @@ export default function ProcurementRequestsPage() {
                   <InfoCell label="Briefing" value={day(activeTender.briefingDate, "—")} />
                   <InfoCell label="Closes" value={day(activeTender.dueDate, "—")} />
                   <InfoCell label="New closing date" value={day(activeTender.revisedDueDate, "—")} />
+                  {activeTender.publishedAt && (
+                    <>
+                      <InfoCell label="Closing time" value={dayAndTime(tenderCloses(activeTender), "—").split(", ")[1] || "—"} />
+                      <InfoCell label="Buying" value={activeTender.category} />
+                      <InfoCell label="Where" value={activeTender.province === "National" ? "Anywhere in South Africa" : activeTender.province} />
+                      <InfoCell label="Highest value" value={activeTender.value ? showRand(activeTender.value) : "Not given"} />
+                      <InfoCell label="Who can see it" value={activeTender.audience === "preferred_suppliers" ? "Preferred suppliers only" : "All matching SMEs/NGOs"} />
+                      <InfoCell label="How they respond" value={(RESPONSE_CHOICES.find(([v]) => v === activeTender.respondBy) || RESPONSE_CHOICES[0])[1]} />
+                    </>
+                  )}
                 </div>
 
                 {activeTender.overview && (
@@ -666,12 +649,20 @@ export default function ProcurementRequestsPage() {
                       gap: "6px",
                     }}
                   >
-                    <Users size={14} /> View {activeTender.bidsCount}{" "}
-                    {activeTender.bidsCount === 1 ? "Bid" : "Bids"}
+                    <Users size={14} /> {activeTender.sealed || activeTender.outside ? "About the bids" : `View ${bidsLabel(activeTender)}`}
                   </button>
 
                   {/* Manual Status Override Action */}
-                  {activeTender.computedStatus === "Open" ? (
+                  {activeTender.takenDown ? (
+                    <span role="status" style={{ fontSize: "0.85rem", color: "#B3261E" }}>BIG has taken this tender down, so suppliers can't see it. Contact BIG to find out why.</span>
+                  ) : activeTender.computedStatus === "Draft" ? (
+                    <span style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center", fontSize: "0.85rem", color: "var(--wl-text-muted, #6D4C41)" }}>
+                      Suppliers can't see it yet.
+                      <button type="button" onClick={() => switchToEditMode(activeTender)} style={mainButton}>Finish and publish</button>
+                    </span>
+                  ) : activeTender.opened ? (
+                    <span style={{ fontSize: "0.85rem", color: "var(--wl-text-muted, #6D4C41)" }}>You've opened the bids, so this tender can't be changed or opened again.</span>
+                  ) : activeTender.computedStatus === "Open" ? (
                     <button
                       type="button"
                       onClick={() => handleToggleManualClose(activeTender)}
@@ -723,139 +714,16 @@ export default function ProcurementRequestsPage() {
 
             {/* CREATE / EDIT FORM BODY */}
             {(modalMode === "create" || modalMode === "edit") && (
-              <form
-                onSubmit={handleSaveForm}
-                style={{ padding: "22px 24px", display: "flex", flexDirection: "column", gap: "14px" }}
-              >
-                <div>
-                  <label style={labelStyle}>Tender name *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Heavy Fleet Leasing & Maintenance"
-                    value={formData.tenderName}
-                    onChange={(e) => setFormData({ ...formData, tenderName: e.target.value })}
-                    style={inputStyle}
-                  />
-                </div>
-
-                <div className="prism-form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-                  <div>
-                    <label style={labelStyle}>Tender number *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. RFP-2026-140"
-                      value={formData.tenderNumber}
-                      onChange={(e) => setFormData({ ...formData, tenderNumber: e.target.value })}
-                      style={inputStyle}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Department *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Fleet & Operations"
-                      value={formData.department}
-                      onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                      style={inputStyle}
-                    />
-                  </div>
-                </div>
-
-                <div className="prism-form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px" }}>
-                  <div>
-                    <label style={labelStyle}>Briefing date</label>
-                    <input
-                      type="date"
-                      value={formData.briefingDate}
-                      onChange={(e) => setFormData({ ...formData, briefingDate: e.target.value })}
-                      style={inputStyle}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Closing date *</label>
-                    <input
-                      type="date"
-                      required
-                      value={formData.dueDate}
-                      onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                      style={inputStyle}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>New closing date</label>
-                    <input
-                      type="date"
-                      value={formData.revisedDueDate}
-                      onChange={(e) => setFormData({ ...formData, revisedDueDate: e.target.value })}
-                      style={inputStyle}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label style={labelStyle}>Status</label>
-                  <select
-                    value={formData.statusOverride}
-                    onChange={(e) => setFormData({ ...formData, statusOverride: e.target.value })}
-                    style={inputStyle}
-                  >
-                    <option value="auto">Open until the closing date</option>
-                    <option value="Closed">Closed</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label style={labelStyle}>Overview</label>
-                  <textarea
-                    rows={3}
-                    placeholder="What the work is"
-                    value={formData.overview}
-                    onChange={(e) => setFormData({ ...formData, overview: e.target.value })}
-                    style={{ ...inputStyle, resize: "vertical" }}
-                  />
-                </div>
-
-                <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "6px" }}>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      modalMode === "edit" && activeTender
-                        ? setModalMode("overview")
-                        : closeTenderModal()
-                    }
-                    style={{
-                      padding: "9px 16px",
-                      borderRadius: "7px",
-                      border: "1px solid var(--wl-border, #D7CCC8)",
-                      background: "#FFFFFF",
-                      color: "var(--wl-text, #4A352F)",
-                      fontWeight: 600,
-                      fontSize: "0.84rem",
-                      cursor: "pointer",
-                    }}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    style={{
-                      padding: "9px 18px",
-                      borderRadius: "7px",
-                      border: "none",
-                      background: "var(--wl-primary, #4A352F)",
-                      color: "#FFFFFF",
-                      fontWeight: 700,
-                      fontSize: "0.84rem",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {modalMode === "create" ? "Save tender" : "Save changes"}
-                  </button>
-                </div>
-              </form>
+              <TenderForm
+                key={selectedTenderId || "new"}
+                tender={modalMode === "edit" ? activeTender : null}
+                shared={shared}
+                hasName={hasName}
+                preferredCount={preferredCount}
+                onSave={handleSaveForm(false)}
+                onPublish={handleSaveForm(true)}
+                onCancel={() => (modalMode === "edit" && activeTender ? setModalMode("overview") : closeTenderModal())}
+              />
             )}
           </div>
         </div>
@@ -865,7 +733,7 @@ export default function ProcurementRequestsPage() {
           MODAL 2: BIDS / RESPONDENTS TABLE MODAL (Includes Bid Score)
          ────────────────────────────────────────────────────────────────────── */}
       {activeBidsTender && (
-        <div style={backdropStyle} onClick={() => setBidsTenderId(null)}>
+        <div style={backdropStyle} onClick={closeBids}>
           <div
             style={{
               ...modalCardStyle,
@@ -896,13 +764,13 @@ export default function ProcurementRequestsPage() {
                   {activeBidsTender.tenderNumber} • {activeBidsTender.department}
                 </div>
                 <h2 style={{ margin: "2px 0 0", fontSize: "1.18rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
-                  {activeBidsTender.bidsCount} {activeBidsTender.bidsCount === 1 ? "bid" : "bids"} for {activeBidsTender.tenderName}
+                  {activeBidsTender.sealed || activeBidsTender.outside ? "Bids" : bidsLabel(activeBidsTender)} for {activeBidsTender.tenderName}
                 </h2>
               </div>
 
               <button
                 type="button"
-                onClick={() => setBidsTenderId(null)}
+                onClick={closeBids}
                 style={iconCloseBtn}
                 aria-label="Close"
               >
@@ -911,7 +779,30 @@ export default function ProcurementRequestsPage() {
             </div>
 
             <div style={{ padding: "18px 24px", overflowX: "auto" }}>
-              {activeBidsTender.respondents.length === 0 ? (
+              {activeBidsTender.outside ? (
+                <p style={sealedText}>Suppliers respond outside BIG for this tender, so their bids aren't listed here.</p>
+              ) : activeBidsTender.sealed ? (
+                <div style={{ ...sealedText, display: "grid", gap: "14px", justifyItems: "start" }}>
+                  {activeBidsTender.takenDown ? (
+                    <span>BIG has taken this tender down, so its bids can't be opened.</span>
+                  ) : activeBidsTender.computedStatus === "Draft" || activeBidsTender.computedStatus === "Open" ? (
+                    <span><strong style={{ fontWeight: 600 }}>Bids are sealed until the tender closes</strong> on {dayAndTime(tenderCloses(activeBidsTender), "its closing date")}. Nobody can see how many there are or what they say before then.</span>
+                  ) : opening ? (
+                    <>
+                      <span><strong style={{ fontWeight: 600 }}>Open the bids now?</strong> After this, the tender can't be changed or opened to new bids, and suppliers can't change theirs.</span>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+                        <button type="button" disabled={opening === "busy"} onClick={async () => { setOpening("busy"); await openTenderBids(activeBidsTender.id); setOpening(null) }} style={mainButton}>{opening === "busy" ? "Opening…" : "Yes, open the bids"}</button>
+                        <button type="button" onClick={() => setOpening(null)} style={plainButton}>Not yet</button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <span>The tender has closed. Open the bids when you're ready to compare them. To give suppliers more time instead, change the closing date first.</span>
+                      <button type="button" onClick={() => setOpening("ask")} style={mainButton}>Open the bids</button>
+                    </>
+                  )}
+                </div>
+              ) : activeBidsTender.respondents.length === 0 ? (
                 <div
                   style={{
                     padding: "36px 20px",
@@ -920,7 +811,7 @@ export default function ProcurementRequestsPage() {
                     fontSize: "0.9rem",
                   }}
                 >
-                  No bids yet.
+                  {activeBidsTender.opened ? "No bids were sent." : "No bids yet."}
                 </div>
               ) : (
                 <table className="prism-cards" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.84rem" }}>
@@ -932,6 +823,7 @@ export default function ProcurementRequestsPage() {
                       }}
                     >
                       <th style={thStyle}>Business</th>
+                      {shared && <th style={thStyle}>Price</th>}
                       <th style={thStyle}>Category</th>
                       <th style={thStyle}>B-BBEE</th>
                       <th style={{ ...thStyle, textAlign: "center" }}>Bid score</th>
@@ -951,7 +843,7 @@ export default function ProcurementRequestsPage() {
                         <td style={{ padding: "13px 16px" }}>
                           <button
                             type="button"
-                            onClick={() => setSelectedSupplierForDetail(sup)}
+                            onClick={() => (sup.notInDirectory ? setOpenBid(sup) : setSelectedSupplierForDetail(sup))}
                             style={{
                               background: "none",
                               border: "none",
@@ -973,6 +865,12 @@ export default function ProcurementRequestsPage() {
                             </div>
                           )}
                         </td>
+
+                        {shared && (
+                          <td data-label="Price" style={{ padding: "13px 16px", whiteSpace: "nowrap" }}>
+                            {sup.bid ? <button type="button" onClick={() => setOpenBid(sup)} aria-label={`Open the bid from ${sup.name}`} style={{ ...plainButton, minHeight: "36px", padding: "6px 12px" }}>{showRand(sup.bid.price)}</button> : "—"}
+                          </td>
+                        )}
 
                         <td data-label="Category" style={{ padding: "13px 16px", color: "var(--wl-text-muted, #6D4C41)" }}>
                           {sup.offeringCategory || "—"}
@@ -1025,6 +923,13 @@ export default function ProcurementRequestsPage() {
           </div>
         </div>
       )}
+
+      <BidDetail
+        supplier={openBid}
+        needed={activeBidsTender?.documents}
+        onClose={() => setOpenBid(null)}
+        onOpenSupplier={openBid && !openBid.notInDirectory ? () => { setSelectedSupplierForDetail(openBid); setOpenBid(null) } : undefined}
+      />
 
       {/* Reused BIG Marketplace Supplier Breakdown Modals */}
       {selectedSupplierForDetail && (
@@ -1140,23 +1045,4 @@ const iconCloseBtn = {
   display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
-}
-
-const labelStyle = {
-  display: "block",
-  fontSize: "0.78rem",
-  fontWeight: 700,
-  color: "var(--wl-text, #4A352F)",
-  marginBottom: "5px",
-}
-
-const inputStyle = {
-  width: "100%",
-  padding: "9px 12px",
-  borderRadius: "7px",
-  border: "1px solid var(--wl-border, #D7CCC8)",
-  background: "#FFFFFF",
-  color: "var(--wl-text, #4A352F)",
-  fontSize: "0.85rem",
-  boxSizing: "border-box",
 }
