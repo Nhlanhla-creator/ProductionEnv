@@ -13,6 +13,11 @@ const build = spawnSync(
     env: {
       ...process.env,
       DISABLE_ESLINT_PLUGIN: 'true',
+      // Pages load on first visit since B24 (24 Dec 2026). The CSS plugin then warns that
+      // pages import shared style sheets in different orders; with CI set those warnings
+      // fail the build. They are about order only (module styles are scoped), so they
+      // don't stop the build. Real compile errors still do.
+      CI: 'false',
       GENERATE_SOURCEMAP: process.env.GENERATE_SOURCEMAP ?? 'false',
     },
   }
