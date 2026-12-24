@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react"
 import { X, Send, FileQuestion, Calendar, AlertCircle, CheckCircle } from "lucide-react"
+import { say } from "../data/words"
 
 const RFI_TYPES = [
   "Document Clarification",
@@ -29,7 +30,7 @@ export default function RFIDialogModal({
   // Default subject based on supplier
   useEffect(() => {
     if (supplier) {
-      setSubject(`Information Request: ${supplier.offeringCategory || "Service Provision"} - ${supplier.name}`)
+      setSubject(`Information about ${supplier.offeringCategory || "your services"}: ${supplier.name}`)
       // Default due date to 5 days from now
       const inFiveDays = new Date(Date.now() + 5 * 24 * 3600 * 1000).toISOString().split("T")[0]
       setDueDate(inFiveDays)
@@ -125,7 +126,7 @@ export default function RFIDialogModal({
             <FileQuestion size={20} color="#D4AF37" />
             <div>
               <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 600, color: "var(--wl-bg, #FAF7F2)" }}>
-                Issue Request for Information (RFI)
+                Ask for information
               </h3>
               <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
                 To: {supplier.name} ({supplier.offeringCategory})
@@ -155,20 +156,20 @@ export default function RFIDialogModal({
         <form onSubmit={handleSubmit} style={{ padding: "20px 24px" }}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
             <div>
-              <label style={labelStyle}>Request Classification *</label>
+              <label style={labelStyle}>What it's about *</label>
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value)}
                 style={inputStyle}
               >
                 {RFI_TYPES.map((t) => (
-                  <option key={t} value={t}>{t}</option>
+                  <option key={t} value={t}>{say(t)}</option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label style={labelStyle}>Response Due Date *</label>
+              <label style={labelStyle}>Reply by *</label>
               <input
                 type="date"
                 value={dueDate}
@@ -180,24 +181,24 @@ export default function RFIDialogModal({
           </div>
 
           <div style={{ marginBottom: "14px" }}>
-            <label style={labelStyle}>RFI Title / Subject *</label>
+            <label style={labelStyle}>Subject *</label>
             <input
               type="text"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="e.g. Clarification on certified technician headcount"
+              placeholder="e.g. How many qualified technicians do you have?"
               style={inputStyle}
               required
             />
           </div>
 
           <div style={{ marginBottom: "14px" }}>
-            <label style={labelStyle}>Detailed Requirements & Questions *</label>
+            <label style={labelStyle}>What you need *</label>
             <textarea
               rows={4}
               value={details}
               onChange={(e) => setDetails(e.target.value)}
-              placeholder="Clearly state what information, evidence, or clarification the supplier must provide..."
+              placeholder="Say what the supplier must tell or send you"
               style={{ ...inputStyle, resize: "vertical" }}
               required
             />
@@ -223,13 +224,13 @@ export default function RFIDialogModal({
               style={{ width: "16px", height: "16px", cursor: "pointer" }}
             />
             <span style={{ fontSize: "0.775rem", color: "var(--wl-primary, #4A352F)", fontWeight: 500 }}>
-              Requires document attachment / evidence upload from supplier
+              The supplier must attach a document
             </span>
           </label>
 
           {/* Audit Notice */}
           <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", marginBottom: "18px" }}>
-            ℹ️ This request creates an auditable interaction thread visible on both the Procurement and Supplier dashboards.
+            This request is kept under Requests and replies.
           </div>
 
           {/* Buttons */}
@@ -269,7 +270,7 @@ export default function RFIDialogModal({
                 opacity: submitting ? 0.7 : 1,
               }}
             >
-              <Send size={14} /> {submitting ? "Dispatching..." : "Send Request"}
+              <Send size={14} /> {submitting ? "Sending…" : "Send Request"}
             </button>
           </div>
         </form>

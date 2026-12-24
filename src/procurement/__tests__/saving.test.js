@@ -158,7 +158,7 @@ test("every pop-up is given the names it expects", () => {
 test("the supplier window opens each next step, and hides a button with nothing behind it", () => {
   const supplier = { id: "s1", name: "One" };
   const calls = { onOpenRFI: jest.fn(), onOpenStageDecision: jest.fn(), onOpenPortalHandoff: jest.fn(), onToggleShortlist: jest.fn() };
-  const names = { onOpenRFI: "Request Info (RFI)", onOpenStageDecision: "Stage Decision", onOpenPortalHandoff: "Portal Handoff", onToggleShortlist: "Shortlist" };
+  const names = { onOpenRFI: "Ask for information", onOpenStageDecision: "Record a decision", onOpenPortalHandoff: "Register with us", onToggleShortlist: "Shortlist" };
   const full = render(<ProcurementSupplierModal isOpen supplier={supplier} onClose={jest.fn()} {...calls} />);
   Object.keys(calls).forEach((k) => {
     fireEvent.click(screen.getByRole("button", { name: names[k] }));

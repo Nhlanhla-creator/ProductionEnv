@@ -3,6 +3,8 @@ import Header from "../../components/profile/header/Header"
 import { useHeaderProfile } from "../../hooks/useHeaderProfile"
 import { useMessages } from "../../hooks/useMessages"
 import { useRoles } from "../../hooks/useRoles"
+import { useBuyerProfile } from "../hooks/useBuyerProfile"
+import { useOurName } from "../hooks/useOurName"
 import { headerProfiles, profileRoleOptions } from "../../config/headerConfig"
 
 function ProcurementHeader() {
@@ -21,13 +23,17 @@ function ProcurementHeader() {
     config.fallbackName
   )
 
+  // The organisation's name, or the name chosen at sign-up until the profile has one
+  const { profile } = useBuyerProfile()
+  const name = useOurName(profile) || userName
+
   const { unreadCount } = useMessages(user)
   const { availableRoles, selectedRole, addRole, removeRole } = useRoles()
 
   return (
     <Header
       user={user}
-      userName={userName}
+      userName={name}
       profileLogo={profileLogo}
       profileData={profileData}
       unreadMessages={unreadCount}

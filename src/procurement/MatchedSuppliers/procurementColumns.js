@@ -11,7 +11,7 @@
 
 export const PROCUREMENT_COLUMN_DEFS = {
   offeringCategory: {
-    label: "Offering Category",
+    label: "Category",
     width: 170,
     filterType: "category",
     visible: true,
@@ -20,7 +20,7 @@ export const PROCUREMENT_COLUMN_DEFS = {
     tooltip: "Primary product or service category declared in supplier universal profile.",
   },
   location: {
-    label: "Location & Site",
+    label: "Location",
     width: 140,
     filterType: "location",
     visible: true,
@@ -29,7 +29,7 @@ export const PROCUREMENT_COLUMN_DEFS = {
     tooltip: "Operating site and geographic delivery capabilities.",
   },
   bbbeeLevel: {
-    label: "B-BBEE Level",
+    label: "B-BBEE level",
     width: 120,
     filterType: "bbbeeLevel",
     visible: true,
@@ -38,7 +38,7 @@ export const PROCUREMENT_COLUMN_DEFS = {
     tooltip: "The B-BBEE level the supplier states. Ask for the certificate.",
   },
   bigScore: {
-    label: "BIG SCORE",
+    label: "BIG Score",
     align: "center",
     width: 120,
     filterType: "bigScore",
@@ -48,7 +48,7 @@ export const PROCUREMENT_COLUMN_DEFS = {
     tooltip: "Platform readiness BIG Score (0–100). Click to see what makes it up.",
   },
   requirementFit: {
-    label: "MATCH %",
+    label: "Match",
     align: "center",
     width: 130,
     filterType: "match",
@@ -58,7 +58,7 @@ export const PROCUREMENT_COLUMN_DEFS = {
     tooltip: "Algorithmic alignment with buyer demand context. Click cell to view criteria breakdown.",
   },
   passportStatus: {
-    label: "Passport Status",
+    label: "Passport",
     align: "center",
     width: 170,
     filterType: "passport",
@@ -68,7 +68,7 @@ export const PROCUREMENT_COLUMN_DEFS = {
     tooltip: "Active when all core documents are uploaded and the BIG Score is 50 or more. Click for the list.",
   },
   capacity: {
-    label: "Capacity & Lead Time",
+    label: "Capacity and lead time",
     width: 160,
     filterType: "capacity",
     visible: false,
@@ -77,7 +77,7 @@ export const PROCUREMENT_COLUMN_DEFS = {
     tooltip: "Production volume capacity and standard delivery lead times.",
   },
   ownershipProfile: {
-    label: "Ownership Demographics",
+    label: "Ownership",
     width: 170,
     filterType: "ownership",
     visible: false,
@@ -86,7 +86,7 @@ export const PROCUREMENT_COLUMN_DEFS = {
     tooltip: "Shareholding distribution: Black, Women, Youth, and Disability ownership.",
   },
   lastUpdated: {
-    label: "Last Updated",
+    label: "Last updated",
     width: 130,
     filterType: "date",
     visible: false,

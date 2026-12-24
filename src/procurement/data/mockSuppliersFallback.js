@@ -155,7 +155,7 @@ const EXAMPLES = [
     primaryMatchPercentage: 90,
     aiMatchPercentage: 94,
     aiReasoning: "SABS approved protective gear with local textile manufacturing mill. Conforms to Example Mining SHEQ mandatory PPE standards.",
-    aiCapabilities: ["Custom Sizing & Branding", "Consignment Stock Management", "Recycling Program"],
+    aiCapabilities: ["Custom Sizing & Branding", "Consignment Stock Management", "Recycling programme"],
     matchBreakdown: {
       categoryMatch: 96,
       bbbeeMatch: 100,

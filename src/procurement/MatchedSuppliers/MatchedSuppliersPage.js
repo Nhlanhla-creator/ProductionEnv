@@ -132,7 +132,7 @@ export default function MatchedSuppliersPage() {
           </h1>
         </div>
         <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--wl-text-muted, #8D6E63)", maxWidth: "800px" }}>
-          Preferred suppliers match what you need by {PREFERRED_MATCH}% or more and have an active passport: all core documents uploaded and a BIG Score of 50 or more. The full directory lists every SME, and NGOs that sell services.
+          Preferred suppliers match what you need by {PREFERRED_MATCH}% or more and have an active passport: all core documents uploaded and a BIG Score of 50 or more. All suppliers lists every SME, and NGOs that sell services.
         </p>
       </div>
 
@@ -189,7 +189,7 @@ export default function MatchedSuppliersPage() {
           }}
         >
           <Building size={16} color={directoryTab === "directory" ? "var(--wl-bg, #FAF7F2)" : "var(--wl-text-muted, #8D6E63)"} />
-          Full Supplier Directory ({totalMatches})
+          All suppliers ({totalMatches})
         </button>
       </div>
 
@@ -213,7 +213,7 @@ export default function MatchedSuppliersPage() {
           }}
         >
           <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
-            {directoryTab === "preferred" ? "Preferred Suppliers" : "Total Directory Suppliers"}
+            {directoryTab === "preferred" ? "Preferred Suppliers" : "All suppliers"}
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)", marginTop: "4px" }}>
             {loading ? "..." : displayedSuppliers.length}
@@ -234,13 +234,13 @@ export default function MatchedSuppliersPage() {
           }}
         >
           <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
-            High Alignment (≥75%)
+            Strong match (75% or more)
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#2E7D32", marginTop: "4px" }}>
             {loading ? "..." : strongMatches}
           </div>
           <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
-            Optimal category & criteria fit
+            Closest to what you need
           </div>
         </div>
 
@@ -276,13 +276,13 @@ export default function MatchedSuppliersPage() {
           }}
         >
           <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
-            Readiness Gaps Identified
+            Missing documents
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#E65100", marginTop: "4px" }}>
             {loading ? "..." : criticalGapsCount}
           </div>
           <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #A89482)", marginTop: "2px" }}>
-            Candidates for ESD Cohort support
+            Could use your support
           </div>
         </div>
       </div>
@@ -426,7 +426,7 @@ export default function MatchedSuppliersPage() {
         onClose={() => setSelectedSupplierForHandoff(null)}
         onSaveHandoff={async (handoff) => {
           const saved = await recordPortalHandoff(handoff)
-          if (saved) showNotification(`Portal reference for ${handoff.supplierName} saved.`)
+          if (saved) showNotification(`Registration for ${handoff.supplierName} saved.`)
           return !!saved
         }}
       />

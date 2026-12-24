@@ -2,6 +2,7 @@
 
 import React, { useState } from "react"
 import { X, Wrench, Calendar, ShieldCheck, CheckCircle2, DollarSign, UserCheck, AlertCircle } from "lucide-react"
+import { say } from "../data/words"
 
 const GAP_TEMPLATES = [
   "Lack of accredited ISO 45001 / ISO 9001 certification",
@@ -128,7 +129,7 @@ export default function NewInterventionModal({
             <Wrench size={20} color="#D4AF37" />
             <div>
               <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "var(--wl-bg, #FAF7F2)" }}>
-                Assign Development Intervention
+                Add support
               </h3>
               <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
                 Target: <strong>{supplier.supplierName}</strong> ({supplier.category})
@@ -172,29 +173,29 @@ export default function NewInterventionModal({
           >
             <AlertCircle size={18} color="#D4AF37" />
             <div style={{ fontSize: "0.8rem", color: "var(--wl-primary, #4A352F)" }}>
-              Primary Diagnostic Constraint: <strong>{supplier.primaryConstraint || "General Capability"}</strong>
+              What to work on: <strong>{say(supplier.primaryConstraint) || "Not chosen yet"}</strong>
             </div>
           </div>
 
           {/* Gap Selection */}
           <div style={{ marginBottom: "14px" }}>
-            <label style={labelStyle}>Identified Gap / Deficiency *</label>
+            <label style={labelStyle}>What this helps with *</label>
             <select
               value={gap}
               onChange={(e) => setGap(e.target.value)}
               style={inputStyle}
             >
               {GAP_TEMPLATES.map((t, idx) => (
-                <option key={idx} value={t}>{t}</option>
+                <option key={idx} value={t}>{say(t)}</option>
               ))}
-              <option value="custom">Other / Custom Gap...</option>
+              <option value="custom">Something else</option>
             </select>
             {gap === "custom" && (
               <input
                 type="text"
                 value={customGap}
                 onChange={(e) => setCustomGap(e.target.value)}
-                placeholder="Specify the specific commercial or technical bottleneck..."
+                placeholder="Say what it is"
                 style={{ ...inputStyle, marginTop: "8px" }}
                 required
               />
@@ -203,12 +204,12 @@ export default function NewInterventionModal({
 
           {/* Intervention Title */}
           <div style={{ marginBottom: "14px" }}>
-            <label style={labelStyle}>Intervention Name & Scope *</label>
+            <label style={labelStyle}>The support *</label>
             <input
               type="text"
               value={intervention}
               onChange={(e) => setIntervention(e.target.value)}
-              placeholder="e.g. SABS ISO 45001 Readiness Coaching & Pre-audit Mock Inspection"
+              placeholder="e.g. ISO 45001 coaching and a practice audit"
               style={inputStyle}
               required
             />
@@ -217,7 +218,7 @@ export default function NewInterventionModal({
           {/* Provider & Owner Row */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "14px" }}>
             <div>
-              <label style={labelStyle}>Service Provider / Coach *</label>
+              <label style={labelStyle}>Given by *</label>
               <input
                 type="text"
                 value={provider}
@@ -228,7 +229,7 @@ export default function NewInterventionModal({
               />
             </div>
             <div>
-              <label style={labelStyle}>ESD / Procurement Lead *</label>
+              <label style={labelStyle}>Looked after by *</label>
               <input
                 type="text"
                 value={owner}
@@ -243,7 +244,7 @@ export default function NewInterventionModal({
           {/* Due Date & Status Row */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "14px" }}>
             <div>
-              <label style={labelStyle}>Target Completion Date *</label>
+              <label style={labelStyle}>Due date *</label>
               <input
                 type="date"
                 value={dueDate}
@@ -253,7 +254,7 @@ export default function NewInterventionModal({
               />
             </div>
             <div>
-              <label style={labelStyle}>Initial Status *</label>
+              <label style={labelStyle}>Status *</label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
@@ -268,36 +269,36 @@ export default function NewInterventionModal({
 
           {/* Evidence Required */}
           <div style={{ marginBottom: "14px" }}>
-            <label style={labelStyle}>Evidence Required for Completion Sign-Off *</label>
+            <label style={labelStyle}>Proof needed to finish *</label>
             <input
               type="text"
               value={evidenceRequired}
               onChange={(e) => setEvidenceRequired(e.target.value)}
-              placeholder="e.g. Stage 2 Audit Clearance Certificate / Formal Accreditation Letter"
+              placeholder="e.g. The ISO certificate"
               style={inputStyle}
               required
             />
             <div style={{ fontSize: "0.72rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "3px" }}>
-              Auditable proof required before advancing commercial stage or closing the intervention.
+              What the business must show when this is done.
             </div>
           </div>
 
           {/* Funding Source & Amount */}
           <div style={{ display: "grid", gridTemplateColumns: "1.2fr 0.8fr", gap: "12px", marginBottom: "20px" }}>
             <div>
-              <label style={labelStyle}>Funding Source / Vehicle *</label>
+              <label style={labelStyle}>Paid for by *</label>
               <select
                 value={fundingSource}
                 onChange={(e) => setFundingSource(e.target.value)}
                 style={inputStyle}
               >
                 {FUNDING_SOURCES.map((f, idx) => (
-                  <option key={idx} value={f}>{f}</option>
+                  <option key={idx} value={f}>{say(f)}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label style={labelStyle}>Budget Allocation (Optional)</label>
+              <label style={labelStyle}>Amount (optional)</label>
               <input
                 type="text"
                 value={fundingAmount}
@@ -343,7 +344,7 @@ export default function NewInterventionModal({
                 gap: "6px",
               }}
             >
-              <CheckCircle2 size={15} /> Save & Assign Intervention
+              <CheckCircle2 size={15} /> Save support
             </button>
           </div>
         </form>

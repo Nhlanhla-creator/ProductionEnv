@@ -26,7 +26,7 @@ import {
 import { useProcurementInteractions } from "../hooks/useProcurementInteractions"
 import { useESDCohorts } from "../hooks/useESDCohorts"
 import { useBuyerProfile } from "../hooks/useBuyerProfile"
-import { useProcurementRBAC } from "../hooks/useProcurementRBAC"
+import { dayAndTime, say } from "../data/words"
 
 export default function AuditReportsPage() {
   const {
@@ -38,7 +38,6 @@ export default function AuditReportsPage() {
 
   const { cohorts = [] } = useESDCohorts()
   const { profile: buyerProfile } = useBuyerProfile()
-  const { activeSubRole, roleMeta, permissions } = useProcurementRBAC()
 
   const [filterCategory, setFilterCategory] = useState("all")
   const [filterOutcome, setFilterOutcome] = useState("all")
@@ -57,8 +56,8 @@ export default function AuditReportsPage() {
         category: "Stage Gate Decision",
         supplierName: dec.supplierName,
         supplierCategory: dec.supplierCategory || "General",
-        action: `Stage Gate Evaluation: ${dec.gateType}`,
-        actor: dec.approver || "Procurement Approver",
+        action: `Decision: ${say(dec.gateType)}`,
+        actor: dec.approver || "Not given",
         reviewer: dec.reviewer,
         outcome: dec.outcome,
         details: dec.justification,
@@ -75,9 +74,9 @@ export default function AuditReportsPage() {
         timestamp: rfi.createdAt || new Date().toISOString(),
         category: "RFI Clarification",
         supplierName: rfi.supplierName,
-        supplierCategory: rfi.type || "Clarification",
-        action: `Issued RFI: ${rfi.subject}`,
-        actor: rfi.createdBy || "Procurement Manager",
+        supplierCategory: say(rfi.type) || "Request",
+        action: `Asked for information: ${rfi.subject}`,
+        actor: rfi.createdBy || "Not given",
         outcome: rfi.status,
         details: rfi.details,
         refCode: `#${rfi.id}`,
@@ -92,11 +91,11 @@ export default function AuditReportsPage() {
         category: "ERP Portal Handoff",
         supplierName: handoff.supplierName,
         supplierCategory: handoff.supplierCategory || "General",
-        action: `Vendor Master Handoff (${handoff.erpSystem || "SAP S/4HANA"})`,
-        actor: handoff.buyerOrg || "Supply Chain Admin",
+        action: "Registering on your supplier page",
+        actor: handoff.buyerOrg || "Not given",
         outcome: handoff.status,
-        details: `Reference: ${handoff.referenceNumber}. ${handoff.notes || ""}`,
-        refCode: handoff.referenceNumber,
+        details: `Reference: ${handoff.referenceNumber || "not given yet"}. ${handoff.notes || ""}`,
+        refCode: handoff.referenceNumber || `#${handoff.id}`,
       })
     })
 
@@ -110,10 +109,10 @@ export default function AuditReportsPage() {
             category: "ESD Development",
             supplierName: member.supplierName,
             supplierCategory: member.category,
-            action: `Intervention Assigned: ${it.intervention}`,
-            actor: it.owner || cohort.owner || "ESD Lead",
+            action: `Support: ${say(it.intervention)}`,
+            actor: it.owner || cohort.owner || "Not given",
             outcome: it.status,
-            details: `Gap: ${it.gap}. Provider: ${it.provider}. Evidence: ${it.evidenceRequired}`,
+            details: `For: ${say(it.gap)}. Given by: ${it.provider || "not given"}. Proof needed: ${it.evidenceRequired || "not given"}`,
             refCode: `#${it.id}`,
           })
         })
@@ -144,26 +143,26 @@ export default function AuditReportsPage() {
   // Export CSV
   const handleExportCSV = () => {
     const headers = [
-      "Timestamp",
-      "Audit ID",
+      "Date",
+      "Reference",
       "Category",
-      "Supplier Name",
-      "Offering Category",
-      "Action / Event",
-      "Actor / Approver",
-      "Outcome / Status",
-      "Audit Findings & Details",
+      "Supplier",
+      "Supplies",
+      "What happened",
+      "Who",
+      "Result",
+      "Details",
     ]
 
     const rows = filteredLogs.map((log) => [
-      `"${log.timestamp}"`,
+      `"${dayAndTime(log.timestamp)}"`,
       `"${log.refCode}"`,
-      `"${log.category}"`,
+      `"${say(log.category)}"`,
       `"${log.supplierName}"`,
       `"${log.supplierCategory}"`,
       `"${log.action.replace(/"/g, '""')}"`,
       `"${log.actor}"`,
-      `"${log.outcome}"`,
+      `"${say(log.outcome)}"`,
       `"${(log.details || "").replace(/"/g, '""')}"`,
     ])
 
@@ -171,7 +170,7 @@ export default function AuditReportsPage() {
     const encodedUri = encodeURI(csvContent)
     const link = document.createElement("a")
     link.setAttribute("href", encodedUri)
-    link.setAttribute("download", `procurement_audit_trail_${new Date().toISOString().split("T")[0]}.csv`)
+    link.setAttribute("download", `big_prism_report_${new Date().toISOString().split("T")[0]}.csv`)
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -182,10 +181,8 @@ export default function AuditReportsPage() {
     const payload = {
       exportMetadata: {
         exportedAt: new Date().toISOString(),
-        exportedByRole: activeSubRole,
-        organization: buyerProfile?.organisation?.legalName || "Buyer Organization",
-        erpSystem: buyerProfile?.currentEnvironment?.primaryERP || "SAP S/4HANA",
-        popiaComplianceStatus: "Compliant - Zero Scraping, Strict Evidence Minimisation",
+        organization: buyerProfile?.organisation?.legalName || "Not provided",
+        erpSystem: buyerProfile?.currentEnvironment?.primaryERP || "Not provided",
         totalRecords: filteredLogs.length,
       },
       auditLogs: filteredLogs,
@@ -194,7 +191,7 @@ export default function AuditReportsPage() {
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2))
     const link = document.createElement("a")
     link.setAttribute("href", dataStr)
-    link.setAttribute("download", `procurement_compliance_package_${new Date().toISOString().split("T")[0]}.json`)
+    link.setAttribute("download", `big_prism_records_${new Date().toISOString().split("T")[0]}.json`)
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -234,18 +231,18 @@ export default function AuditReportsPage() {
                 textTransform: "uppercase",
               }}
             >
-              Auditable Governance
+              Reports
             </span>
             <span style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-              King IV Governance & POPIA Evidence Minimisation
+              From your saved records
             </span>
           </div>
 
           <h1 style={{ fontSize: "1.6rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)", margin: 0 }}>
-            Audit Trail & Statutory Compliance Reports
+            Everything you've recorded
           </h1>
           <p style={{ fontSize: "0.875rem", color: "var(--wl-primary, #5D4037)", margin: "6px 0 0 0" }}>
-            Immutable chronological record of stage-gate evaluations, RFI resolutions, external ERP handoffs, and cohort milestones.
+            Decisions, requests, registrations and supplier development, newest first.
           </p>
         </div>
 
@@ -267,7 +264,7 @@ export default function AuditReportsPage() {
               cursor: "pointer",
             }}
           >
-            <FileSpreadsheet size={15} color="#2E7D32" /> Export Audit CSV
+            <FileSpreadsheet size={15} color="#2E7D32" /> Download for Excel (CSV)
           </button>
 
           <button
@@ -286,7 +283,7 @@ export default function AuditReportsPage() {
               cursor: "pointer",
             }}
           >
-            <FileJson size={15} /> Download Compliance JSON
+            <FileJson size={15} /> Download all details (JSON)
           </button>
         </div>
       </div>
@@ -310,13 +307,13 @@ export default function AuditReportsPage() {
           }}
         >
           <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
-            Total Auditable Events
+            All records
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)", marginTop: "4px" }}>
             {unifiedAuditLogs.length}
           </div>
           <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>
-            Decisions, RFIs & Handoffs
+            Everything below
           </div>
         </div>
 
@@ -330,13 +327,13 @@ export default function AuditReportsPage() {
           }}
         >
           <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
-            Stage-Gate Determinations
+            Decisions
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#2E7D32", marginTop: "4px" }}>
             {stageDecisions.length}
           </div>
           <div style={{ fontSize: "0.725rem", color: "#2E7D32", marginTop: "2px" }}>
-            {stageDecisions.filter((d) => d.outcome === "Approved").length} Approved · {stageDecisions.filter((d) => d.outcome === "Conditional").length} Conditional
+            {stageDecisions.filter((d) => d.outcome === "Approved").length} Approved · {stageDecisions.filter((d) => d.outcome === "Conditional").length} with conditions
           </div>
         </div>
 
@@ -350,35 +347,16 @@ export default function AuditReportsPage() {
           }}
         >
           <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
-            ERP Portal Handoffs
+            Registrations
           </div>
           <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#1565C0", marginTop: "4px" }}>
             {portalHandoffs.length}
           </div>
           <div style={{ fontSize: "0.725rem", color: "#1565C0", marginTop: "2px" }}>
-            Zero credential storage policy
+            Suppliers registering with you
           </div>
         </div>
 
-        <div
-          style={{
-            background: "#FFFFFF",
-            border: "1px solid var(--wl-border, #E6D7C3)",
-            borderRadius: "10px",
-            padding: "16px 20px",
-            boxShadow: "0 2px 6px rgba(0,0,0,0.02)",
-          }}
-        >
-          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
-            POPIA Compliance Status
-          </div>
-          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "#2E7D32", marginTop: "8px", display: "flex", alignItems: "center", gap: "6px" }}>
-            <ShieldCheck size={22} color="#2E7D32" /> 100% Compliant
-          </div>
-          <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
-            Evidence Minimisation Active
-          </div>
-        </div>
       </div>
 
       {/* Statutory Governance Card */}
@@ -395,22 +373,16 @@ export default function AuditReportsPage() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
           <div>
             <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-              Statutory Governance & ERP Handoff Scope
+              Your organisation
             </div>
             <div style={{ fontSize: "0.775rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>
-              Buyer: <strong>{buyerProfile?.organisation?.legalName || "Not provided"}</strong> · Target ERP: <strong>{buyerProfile?.currentEnvironment?.primaryERP || "SAP S/4HANA"}</strong>
+              Name: <strong>{buyerProfile?.organisation?.legalName || "Not provided"}</strong> · Supplier records kept in: <strong>{buyerProfile?.currentEnvironment?.primaryERP || "Not provided"}</strong>
             </div>
           </div>
 
           <div style={{ display: "flex", gap: "16px", fontSize: "0.75rem", color: "var(--wl-primary, #5D4037)" }}>
             <div>
-              <strong>Lead Approver:</strong> {buyerProfile?.decisionProcess?.approverRole || "Not provided"}
-            </div>
-            <div>
-              <strong>Data Retention:</strong> 5 Years (Corporate Audit Schedule)
-            </div>
-            <div>
-              <strong>Active Simulator Role:</strong> <span style={{ color: roleMeta.badgeColor, fontWeight: 700 }}>{roleMeta.label}</span>
+              <strong>Approves suppliers:</strong> {buyerProfile?.decisionProcess?.approverRole || "Not provided"}
             </div>
           </div>
         </div>
@@ -432,7 +404,7 @@ export default function AuditReportsPage() {
             <Search size={15} color="var(--wl-text-muted, #8D6E63)" style={{ position: "absolute", left: "10px", top: "10px" }} />
             <input
               type="text"
-              placeholder="Search by supplier, action, or ref #..."
+              placeholder="Search by supplier, what happened or reference"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               style={{
@@ -461,16 +433,16 @@ export default function AuditReportsPage() {
               background: "#FFFFFF",
             }}
           >
-            <option value="all">All Event Categories ({unifiedAuditLogs.length})</option>
-            <option value="Stage Gate Decision">Stage Gate Decisions ({stageDecisions.length})</option>
-            <option value="RFI Clarification">RFIs & Clarifications ({interactions.length})</option>
-            <option value="ERP Portal Handoff">ERP Portal Handoffs ({portalHandoffs.length})</option>
-            <option value="ESD Development">ESD Milestones</option>
+            <option value="all">All types ({unifiedAuditLogs.length})</option>
+            <option value="Stage Gate Decision">Decisions ({stageDecisions.length})</option>
+            <option value="RFI Clarification">Requests ({interactions.length})</option>
+            <option value="ERP Portal Handoff">Registrations ({portalHandoffs.length})</option>
+            <option value="ESD Development">Supplier development</option>
           </select>
         </div>
 
         <div style={{ fontSize: "0.775rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-          Showing {filteredLogs.length} of {unifiedAuditLogs.length} auditable events
+          Showing {filteredLogs.length} of {unifiedAuditLogs.length} records
         </div>
       </div>
 
@@ -489,25 +461,25 @@ export default function AuditReportsPage() {
             <thead>
               <tr style={{ background: "var(--wl-bg, #F5EFEB)", borderBottom: "1px solid var(--wl-border, #E6D7C3)" }}>
                 <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                  Timestamp
+                  Date
                 </th>
                 <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                  Category
+                  Type
                 </th>
                 <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                  Supplier & Offering
+                  Supplier
                 </th>
                 <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                  Action / Event Summary
+                  What happened
                 </th>
                 <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                  Actor / Approver
+                  Who
                 </th>
                 <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                  Outcome / Status
+                  Result
                 </th>
                 <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", textAlign: "right" }}>
-                  Audit Ref
+                  Reference
                 </th>
               </tr>
             </thead>
@@ -515,7 +487,7 @@ export default function AuditReportsPage() {
               {filteredLogs.length === 0 ? (
                 <tr>
                   <td colSpan={7} style={{ padding: "40px 16px", textAlign: "center", color: "var(--wl-text-muted, #8D6E63)" }}>
-                    No auditable logs match the selected filter criteria.
+                    No records to show.
                   </td>
                 </tr>
               ) : (
@@ -541,13 +513,7 @@ export default function AuditReportsPage() {
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                     >
                       <td style={{ padding: "12px 16px", fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", whiteSpace: "nowrap" }}>
-                        {new Date(log.timestamp).toLocaleString("en-ZA", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        {dayAndTime(log.timestamp)}
                       </td>
 
                       <td style={{ padding: "12px 16px", whiteSpace: "nowrap" }}>
@@ -562,7 +528,7 @@ export default function AuditReportsPage() {
                             color: "var(--wl-primary, #4A352F)",
                           }}
                         >
-                          {log.category}
+                          {say(log.category)}
                         </span>
                       </td>
 
@@ -601,7 +567,7 @@ export default function AuditReportsPage() {
                             fontWeight: 700,
                           }}
                         >
-                          {log.outcome}
+                          {say(log.outcome)}
                         </span>
                       </td>
 
@@ -664,7 +630,7 @@ export default function AuditReportsPage() {
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <ShieldCheck size={20} color="#2E7D32" />
                 <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                  Audit Record Verification
+                  Record details
                 </h3>
               </div>
               <button
@@ -682,29 +648,29 @@ export default function AuditReportsPage() {
             </div>
 
             <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "8px", padding: "14px", marginBottom: "16px" }}>
-              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>Event Category</div>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>Type</div>
               <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginTop: "2px" }}>
-                {selectedAuditLog.category}
+                {say(selectedAuditLog.category)}
               </div>
 
-              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "10px" }}>Supplier Target</div>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "10px" }}>Supplier</div>
               <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginTop: "2px" }}>
                 {selectedAuditLog.supplierName} ({selectedAuditLog.supplierCategory})
               </div>
 
-              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "10px" }}>Action Recorded</div>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "10px" }}>What happened</div>
               <div style={{ fontSize: "0.85rem", color: "var(--wl-primary, #4A352F)", marginTop: "2px" }}>
                 {selectedAuditLog.action}
               </div>
 
-              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "10px" }}>Audit Findings & Justification</div>
+              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "10px" }}>Details</div>
               <div style={{ fontSize: "0.825rem", color: "var(--wl-primary, #5D4037)", marginTop: "2px", lineHeight: "1.4" }}>
-                {selectedAuditLog.details || "None specified."}
+                {selectedAuditLog.details || "None given."}
               </div>
 
               {selectedAuditLog.conditions && (
                 <div style={{ marginTop: "10px", padding: "8px", background: "var(--wl-bg, #FFF8F0)", border: "1px solid var(--wl-border, #E8D5C4)", borderRadius: "6px" }}>
-                  <div style={{ fontSize: "0.7rem", fontWeight: 700, color: "#D4AF37" }}>Conditional Requirements</div>
+                  <div style={{ fontSize: "0.7rem", fontWeight: 700, color: "#D4AF37" }}>Conditions</div>
                   <div style={{ fontSize: "0.775rem", color: "var(--wl-primary, #5D4037)", marginTop: "2px" }}>
                     {selectedAuditLog.conditions}
                   </div>
@@ -713,8 +679,8 @@ export default function AuditReportsPage() {
             </div>
 
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-              <div>Actor: <strong>{selectedAuditLog.actor}</strong></div>
-              <div>Timestamp: {new Date(selectedAuditLog.timestamp).toLocaleString("en-ZA")}</div>
+              <div>By: <strong>{selectedAuditLog.actor}</strong></div>
+              <div>{dayAndTime(selectedAuditLog.timestamp)}</div>
             </div>
           </div>
         </div>

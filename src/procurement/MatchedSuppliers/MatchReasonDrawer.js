@@ -61,7 +61,7 @@ const CriterionCard = ({ label, weight, score, appValue, supplierValue }) => {
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
-        <span>Buyer Demand: <strong>{appValue || "Not set"}</strong></span>
+        <span>You asked for: <strong>{appValue || "Not set"}</strong></span>
         <span>Supplier: <strong>{supplierValue || NOT_PROVIDED}</strong></span>
       </div>
     </div>
@@ -92,7 +92,7 @@ export default function MatchReasonDrawer({
   const hasAi = aiScore !== null && aiScore !== undefined
 
   const fitColor = fitScore >= 75 ? "#2E7D32" : fitScore >= 50 ? "#F57C00" : "#D32F2F"
-  const fitLabel = fitScore >= 90 ? "Optimal Alignment" : fitScore >= 75 ? "Strong Fit" : fitScore >= 50 ? "Moderate Fit" : "Low Alignment"
+  const fitLabel = fitScore >= 90 ? "Very strong match" : fitScore >= 75 ? "Strong match" : fitScore >= 50 ? "Fair match" : "Weak match"
 
   // The scores the match was worked out from. Samples hold plain numbers; real matches hold a score and a weight.
   const breakdown = supplier.matchBreakdown || {}
@@ -149,7 +149,7 @@ export default function MatchReasonDrawer({
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
               <Sparkles size={18} color="#D4AF37" />
               <span style={{ fontSize: "0.8rem", textTransform: "uppercase", letterSpacing: "1px", color: "#D4AF37", fontWeight: 600 }}>
-                Explainable Fit Engine
+                Why this match
               </span>
             </div>
             <h2 style={{ margin: 0, fontSize: "1.25rem", color: "var(--wl-bg, #FAF7F2)", fontWeight: 600 }}>
@@ -195,13 +195,13 @@ export default function MatchReasonDrawer({
           >
             <div>
               <div style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 500, textTransform: "uppercase" }}>
-                Requirement Fit Index
+                Match
               </div>
               <div style={{ fontSize: "1.1rem", fontWeight: 700, color: fitColor, marginTop: "2px" }}>
                 {fitLabel}
               </div>
               <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
-                {hasAi ? "60% AI Semantic Analysis + 40% Structured Criteria" : "Structured Multi-Factor Analysis"}
+                {hasAi ? "60% from AI reading both profiles, 40% from the points below" : "Worked out from the points below"}
               </div>
             </div>
             <div
@@ -235,7 +235,7 @@ export default function MatchReasonDrawer({
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
               <Sparkles size={16} color="var(--wl-text-muted, #8D6E63)" />
               <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
-                AI Semantic Analysis & Rationale
+                What the AI noticed
               </span>
             </div>
             <p style={{ fontSize: "0.825rem", color: "var(--wl-primary, #5D4037)", lineHeight: "1.45", margin: 0 }}>
@@ -267,7 +267,7 @@ export default function MatchReasonDrawer({
           {/* Readiness & Verification Quick Diagnostic */}
           <div style={{ marginBottom: "20px" }}>
             <h4 style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)", margin: "0 0 10px 0" }}>
-              Platform Readiness & Passport
+              BIG Score and passport
             </h4>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
               <div
@@ -292,7 +292,7 @@ export default function MatchReasonDrawer({
                   padding: "10px 12px",
                 }}
               >
-                <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>Passport Status</div>
+                <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>Passport</div>
                 <div
                   style={{
                     fontSize: "0.9rem",
@@ -309,7 +309,7 @@ export default function MatchReasonDrawer({
           {/* Detailed Criteria Breakdown */}
           <div>
             <h4 style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)", margin: "0 0 10px 0" }}>
-              Structured Criteria Score Breakdown
+              How each point scored
             </h4>
 
             {[
@@ -374,7 +374,7 @@ export default function MatchReasonDrawer({
               cursor: "pointer",
             }}
           >
-            Request Information
+            Ask for information
           </button>
 
           <button
@@ -397,7 +397,7 @@ export default function MatchReasonDrawer({
               gap: "6px",
             }}
           >
-            Full Profile <ArrowRight size={15} />
+            Full profile <ArrowRight size={15} />
           </button>
         </div>
       </div>
