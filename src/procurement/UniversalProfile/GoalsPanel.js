@@ -10,7 +10,7 @@ export default function GoalsPanel() {
     <section className="big-kit" aria-labelledby="goals" style={{ marginBottom: 28, fontFamily: TYPE.body.fontFamily }}>
       <style>{KIT_CSS}</style>
       <h1 id="goals" style={{ ...TYPE.h1, margin: 0, color: INK.ink }}>What does your organisation want to do?</h1>
-      <p style={{ margin: "4px 0 16px", fontSize: 15, color: INK.body }}>Pick as many as you like. Your menu follows.</p>
+      <p style={{ margin: "4px 0 16px", fontSize: 15, color: INK.body }}>Pick as many as you like. Your menu and your questions follow.</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 230px), 1fr))", gap: 12 }}>
         {GOALS.map((g) => {
           const m = MODULES.find((x) => x.id === g.module)

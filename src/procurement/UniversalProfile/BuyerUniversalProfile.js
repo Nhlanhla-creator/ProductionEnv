@@ -15,15 +15,13 @@ import {
   ArrowLeft,
   Building,
   Eye,
-  Edit,
-  Sparkles,
 } from "lucide-react"
 
 import { useBuyerProfile } from "../hooks/useBuyerProfile"
 import CompletionPlanCard from "./CompletionPlanCard"
 import ProcurementProfileSummary from "./ProcurementProfileSummary"
 
-import GoalsPanel from "./GoalsPanel"
+import OurProfile from "./OurProfile"
 import { useTenantScope } from "../../context/TenantScopeContext"
 import SectionObjectives from "./sections/SectionObjectives"
 import SectionDemand from "./sections/SectionDemand"
@@ -41,9 +39,13 @@ const SECTIONS = [
   { id: "consent", label: "6. Policy & Consent", icon: Lock, subtitle: "Data Minimisation" },
 ]
 
-export default function BuyerUniversalProfile({ onNextStep = null }) {
+// BIG Prism has its own profile page. White-label sites keep this earlier form.
+export default function BuyerUniversalProfile(props) {
+  return useTenantScope()?.isWhiteLabel ? <WhiteLabelBuyerProfile {...props} /> : <OurProfile />
+}
+
+function WhiteLabelBuyerProfile({ onNextStep = null }) {
   const navigate = useNavigate()
-  const wl = useTenantScope()
   const [activeSection, setActiveSection] = useState("objectives")
   const [showSummary, setShowSummary] = useState(false)
 
@@ -131,8 +133,6 @@ export default function BuyerUniversalProfile({ onNextStep = null }) {
           Procurement Universal Profile saved successfully!
         </div>
       )}
-
-      {!wl?.isWhiteLabel && <GoalsPanel />}
 
       {showSummary ? (
         <ProcurementProfileSummary

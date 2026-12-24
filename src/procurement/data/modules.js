@@ -91,12 +91,3 @@ export function needsYou({ tenders = [], requests = [] }, today = new Date()) {
     }))
   return [...closing, ...replies]
 }
-
-/** How far the profile is: goals first, then the buying questions only when a buying module is on. */
-export function profileProgress(goals = [], completedMap = {}) {
-  const on = modulesFor(goals).map((m) => m.id)
-  const buying = goals.length > 0 && (on.includes("procurement") || on.includes("esd"))
-  const steps = [goals.length > 0, !!completedMap.objectives]
-  if (buying) steps.push(...["demand", "compliance", "decisions", "environment", "consent"].map((k) => !!completedMap[k]))
-  return Math.round((steps.filter(Boolean).length / steps.length) * 100)
-}
