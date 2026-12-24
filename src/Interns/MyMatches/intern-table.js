@@ -42,8 +42,8 @@ import SmartTable from "../../components/smartTable/SmartTable"
 import { ACCENTS, INK, ROLE, STATUS } from "../../design/kit"
 import { APPLY_RULES, canApply, fundedBy, stageLabel, stageOf } from "../internModel"
 import { matchForIntern as calculateMatchScore } from "../internMatch"
+import { applicationIdOf, buildApplication, saveApplication } from "../applications"
 import { HOST_MESSAGES, HOST_REQUESTS, INTERN_MATCHES, siteLink } from "../siteLink"
-import { buildShared } from "../sharing/sharing"
 
 /* ════════════════════════════════════════════════════════════════════════════
    intern-table.jsx
@@ -1479,170 +1479,14 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       // Build application ID
       const internId = user.uid
       const sponsorId = intern.originalSponsorId || intern.id.split("_")[0] || intern.id
-      const applicationDocId = `${sponsorId}_${internId}`
+      const applicationDocId = applicationIdOf(sponsorId, internId)
 
-      // Get user details
-      const userFormData = userData.formData || {}
-      const userProfile = userData.entityOverview || {}
-
-      // Calculate match score
-      const matchResult = calculateMatchScore(userData, sponsorData)
-
-      // Build application data
-      const applicationData = {
-        applicantId: internId,
-        // Only what the intern chose to share with this company.
-        shared: buildShared(userData, choices, user.email),
-        applicantName: buildShared(userData, choices, user.email).fullName || "Intern",
-        applicantEmail: buildShared(userData, choices, user.email).email || "Not shared",
-        institution: userFormData.academicOverview?.institution || userProfile.organizationName || "Not Provided",
-        degree: userFormData.academicOverview?.degree || userFormData.studyLevel || "Not Provided",
-        field: userFormData.academicOverview?.fieldOfStudy || userFormData.sector || "Not Provided",
-        locationFlexibility:
-          userFormData.academicOverview?.locationFlexibility || userFormData.locationFlexibility || "Not Provided",
-        technicalSkills: userFormData.skillsInterests?.technicalSkills || [],
-        availabilityStart: userFormData.skillsInterests?.availabilityStart || "Not specified",
-        provinces: userFormData.personalOverview?.provinces || [],
-        cities: userFormData.personalOverview?.cities || [],
-        sponsorId: sponsorId,
-        smeApplicationId: intern.applicationId || intern.id || null,
-        sponsorName: intern.smseName,
-        location: intern.location || "N/A",
-        type: "Internship",
-        role: intern.internshipRole || "N/A",
-        sector: intern.sector || "N/A",
-        funding: intern.stipend === "Pro-Bono" || intern.stipend === "not specified" ? "No" : "Yes",
-        fundType: intern.stipend || "not specified",
-        startDate: intern.startDate || "TBD",
-        appliedDate: new Date().toISOString(),
-        aiAcademicScore: evaluationScores.academic,
-        aiProfessionalSkillsScore: evaluationScores.professionalSkills,
-        aiWorkExperienceScore: evaluationScores.workExperience,
-        aiPresentationScore: evaluationScores.professionalPresentation,
-        bigInternScore: evaluationScores.bigInternScore,
-        evaluationLastUpdated: evaluationScores.lastUpdated,
-        evaluationUpdatedAt: evaluationScores.updatedAt,
-        matchAnalysis: {
-          overallScore: matchResult.score,
-          calculatedAt: new Date().toISOString(),
-          breakdown: {
-            skillsMatch: {
-              score: matchResult.breakdown.skillsMatch.score,
-              maxScore: matchResult.breakdown.skillsMatch.maxScore,
-              matched: matchResult.breakdown.skillsMatch.matched,
-              description: matchResult.breakdown.skillsMatch.description,
-              applicantSkills: matchResult.breakdown.skillsMatch.details.internSkills,
-              requiredRole: matchResult.breakdown.skillsMatch.details.sponsorRole,
-              preferredSkills: matchResult.breakdown.skillsMatch.details.sponsorSkills,
-            },
-            workModeCompatibility: {
-              score: matchResult.breakdown.workModeMatch.score,
-              maxScore: matchResult.breakdown.workModeMatch.maxScore,
-              matched: matchResult.breakdown.workModeMatch.matched,
-              description: matchResult.breakdown.workModeMatch.description,
-              applicantFlexibility: matchResult.breakdown.workModeMatch.details.internFlexibility,
-              requiredType: matchResult.breakdown.workModeMatch.details.sponsorType,
-            },
-            locationCompatibility: {
-              score: matchResult.breakdown.locationMatch.score,
-              maxScore: matchResult.breakdown.locationMatch.maxScore,
-              description: matchResult.breakdown.locationMatch.description,
-              applicantProvinces: matchResult.breakdown.locationMatch.details.internProvinces,
-              applicantCities: matchResult.breakdown.locationMatch.details.internCities,
-              requiredProvince: matchResult.breakdown.locationMatch.details.sponsorProvince,
-              requiredCities: matchResult.breakdown.locationMatch.details.sponsorCities,
-              isLocationRelevant: matchResult.breakdown.locationMatch.details.isLocationRelevant,
-            },
-            availabilityAlignment: {
-              score: matchResult.breakdown.availabilityMatch.score,
-              maxScore: matchResult.breakdown.availabilityMatch.maxScore,
-              matched: matchResult.breakdown.availabilityMatch.matched,
-              description: matchResult.breakdown.availabilityMatch.description,
-              applicantStartDate: matchResult.breakdown.availabilityMatch.details.internStartDate,
-              requiredStartDate: matchResult.breakdown.availabilityMatch.details.sponsorStartDate,
-            },
-            profileCompleteness: {
-              score: matchResult.breakdown.additionalFactors.score,
-              maxScore: matchResult.breakdown.additionalFactors.maxScore,
-              matched: matchResult.breakdown.additionalFactors.matched,
-              description: matchResult.breakdown.additionalFactors.description,
-              hasGraduationYear: matchResult.breakdown.additionalFactors.details.hasGradYear,
-              hasInternshipType: matchResult.breakdown.additionalFactors.details.hasInternType,
-            },
-          },
-          matchSummary: {
-            strongPoints: [],
-            weakPoints: [],
-            recommendations: [],
-            overallAssessment:
-              matchResult.score >= 80
-                ? "Excellent Match"
-                : matchResult.score >= 60
-                  ? "Good Match"
-                  : matchResult.score >= 40
-                    ? "Fair Match"
-                    : "Poor Match",
-          },
-        },
-        status: "Applied",
-        action: intern.action || "Send Application",
-        rating: intern.ratingRecommendation || "Pending",
-        submittedAt: new Date().toISOString(),
-        lastUpdated: new Date().toISOString(),
-        applicationVersion: "2.1",
-      }
-
-      // Build match summary
-      const breakdown = matchResult.breakdown
-      const strongPoints = []
-      const weakPoints = []
-      const recommendations = []
-
-      if (breakdown.skillsMatch.matched) {
-        strongPoints.push("Skills align well with role requirements")
-      } else {
-        weakPoints.push("Skills don't match role requirements")
-        recommendations.push("Consider highlighting transferable skills or willingness to learn")
-      }
-
-      if (breakdown.workModeMatch.matched) {
-        strongPoints.push("Work mode preferences are compatible")
-      } else {
-        weakPoints.push("Work mode preferences don't align")
-        recommendations.push("Consider discussing flexibility in work arrangements")
-      }
-
-      if (breakdown.locationMatch.score >= 15) {
-        strongPoints.push("Good location compatibility")
-      } else if (breakdown.locationMatch.score > 0) {
-        strongPoints.push("Some location flexibility")
-      } else {
-        weakPoints.push("Location requirements not met")
-        recommendations.push("Discuss remote work possibilities or relocation")
-      }
-
-      if (breakdown.availabilityMatch.matched) {
-        strongPoints.push("Availability aligns with timeline")
-      } else {
-        weakPoints.push("Availability doesn't match preferred timeline")
-        recommendations.push("Discuss flexible start dates")
-      }
-
-      if (evaluationScores.bigInternScore >= 70) {
-        strongPoints.push("High overall evaluation score")
-      } else if (evaluationScores.bigInternScore >= 50) {
-        strongPoints.push("Good evaluation score")
-      } else if (evaluationScores.bigInternScore > 0) {
-        weakPoints.push("Lower evaluation score")
-        recommendations.push("Consider highlighting achievements and growth potential")
-      }
-
-      applicationData.matchAnalysis.matchSummary.strongPoints = strongPoints
-      applicationData.matchAnalysis.matchSummary.weakPoints = weakPoints
-      applicationData.matchAnalysis.matchSummary.recommendations = recommendations
+      const { application: applicationData, match: matchResult } = buildApplication({
+        internId, sponsorId, profile: userData, choices, accountEmail: user.email, job: intern, request: sponsorData, scores: evaluationScores,
+      })
 
       // Save to Firestore
-      await setDoc(doc(db, "internshipApplications", applicationDocId), applicationData, { merge: true })
+      await saveApplication(applicationData)
       if (intern.applicationId && intern.applicationId !== sponsorId) {
         await setDoc(
           doc(db, "internMatchResults", `${intern.applicationId}_${internId}`),

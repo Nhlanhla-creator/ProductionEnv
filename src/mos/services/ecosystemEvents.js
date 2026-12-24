@@ -48,6 +48,10 @@ export function shapeInterview(id, d) {
   };
 }
 
+/** The interviews this host proposed, for the host's calendar and the simulator. */
+export const loadHostInterviews = async (uid, database = db) =>
+  (await getDocs(query(collection(database, "internCalendarEvents"), where("sponsorId", "==", uid)))).docs.map((s) => shapeInterview(s.id, s.data())).filter(Boolean);
+
 /** Ecosystem meetings for the signed-in user. Returns [] while loading or when there are none. */
 export function useEcosystemEvents() {
   const [events, setEvents] = useState([]);
@@ -59,9 +63,9 @@ export function useEcosystemEvents() {
         const [sme, supplier, interviews] = await Promise.all([
           getDocs(query(collection(db, "smeCalendarEvents"), where("smeId", "==", user.uid))),
           getDocs(query(collection(db, "supplierCalendarEvents"), where("supplierId", "==", user.uid))),
-          getDocs(query(collection(db, "internCalendarEvents"), where("sponsorId", "==", user.uid))).catch(() => ({ docs: [] })), // the other meetings still show
+          loadHostInterviews(user.uid).catch(() => []), // the other meetings still show
         ]);
-        const list = [...[...sme.docs, ...supplier.docs].map((s) => shape(s, user.uid)), ...interviews.docs.map((s) => shapeInterview(s.id, s.data()))].filter(Boolean);
+        const list = [...[...sme.docs, ...supplier.docs].map((s) => shape(s, user.uid)), ...interviews].filter(Boolean);
         if (alive) setEvents(list);
       } catch {
         if (alive) setEvents([]);

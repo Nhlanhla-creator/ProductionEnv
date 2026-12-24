@@ -78,18 +78,19 @@ async function upload(folder, file) {
 }
 export const uploadSigned = (uid, messageId, file) => upload(`signed_documents/${uid}/${messageId}`, file)
 
-/** Both copies are written together, so a message is never in one mailbox and missing from the other. */
-export async function sendMessage({ me, name, to, toName, subject, text, files = [], applicationId, extra = {} }) {
+/** The simulator passes its own `database` and `fromEmail`. Both copies are written together, so a message is never in one mailbox and missing from the other. */
+export async function sendMessage({ me, name, to, toName, subject, text, files = [], applicationId, extra = {}, fromEmail = auth.currentUser?.email || null }, database = db) {
   const attachments = []
   for (const f of files) attachments.push(await upload(`messages/${me}`, f))
   const message = {
-    from: me, fromName: name, fromEmail: auth.currentUser?.email || null, to, toName: toName || "",
+    from: me, fromName: name, fromEmail, to, toName: toName || "",
     subject, content: text, attachments, attachmentNames: files.map((f) => f.name), date: new Date().toISOString(),
     ...(applicationId ? { applicationId } : {}), ...extra,
   }
-  const batch = writeBatch(db)
-  batch.set(doc(messages()), { ...message, type: "inbox", read: false, sender: name })
-  batch.set(doc(messages()), { ...message, type: "sent", read: true, sender: "You" })
+  const batch = writeBatch(database)
+  const box = collection(database, "messages")
+  batch.set(doc(box), { ...message, type: "inbox", read: false, sender: name })
+  batch.set(doc(box), { ...message, type: "sent", read: true, sender: "You" })
   await batch.commit()
 }
 
@@ -110,11 +111,11 @@ export const deleteForever = (m) => deleteDoc(doc(db, "messages", m.id))
 
 export const isInterview = (invite) => invite?.collection === INTERVIEWS
 /** An intern accepts or declines a host's interview, and the host gets a message with the answer. */
-export async function answerInvite({ invite, slot = null, reason = "", me, name }) {
-  const answered = await answerInterview({ id: invite.docId, slot, reason })
+export async function answerInvite({ invite, slot = null, reason = "", me, name, fromEmail }, database = db) {
+  const answered = await answerInterview({ id: invite.docId, slot, reason }, database)
   const { subject, text } = answerMessage(answered)
   try {
-    await sendMessage({ me, name: answered.internName || name, to: answered.createdBy, toName: answered.requesterName, subject, text, applicationId: answered.applicationId, extra: { linkTo: "/requests/interns" } })
+    await sendMessage({ me, name: answered.internName || name, to: answered.createdBy, toName: answered.requesterName, subject, text, applicationId: answered.applicationId, extra: { linkTo: "/requests/interns" }, fromEmail }, database)
     return { told: true }
   } catch (error) { console.error("The answer is saved, but the message to the host failed:", error); return { told: false } }
 }

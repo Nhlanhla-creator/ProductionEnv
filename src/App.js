@@ -67,6 +67,7 @@ import UsersMarketplace from "./admin/pages/UsersMarketplace"
 import PilotsCaseStudies from "./admin/pages/PilotsCaseStudies"
 import ReportingAnalytics from "./admin/pages/ReportingAnalytics"
 import Archive from "./admin/pages/Archive"
+import SimulatorPage from "./simulator/SimulatorPage"
 import InvestorSettings from "./Investor/Settings/Setttings"
 import CatalystSettings from "./catalyst/CatalystSettings/supportSettings"
 
@@ -1141,6 +1142,7 @@ function App() {
         <Route path="/admin/opportunities" element={withAdminProtection(OpportunityConsole)} />
         <Route path="/admin/advisor-verification" element={withAdminProtection(AdvisorVerificationAdmin)} />
         <Route path="/admin/ventures" element={withAdminProtection(VenturesAdmin)} />
+        <Route path="/admin/simulator" element={withAdminProtection(SimulatorPage)} />
         <Route path="/admin/ideas" element={withAdminProtection(IdeasAdmin)} />
         <Route path="/admin/notion/delivery" element={withAdminProtection(Delivery)} />
         <Route path="/admin/notion/governance" element={withAdminProtection(AdminGovernance)} />
