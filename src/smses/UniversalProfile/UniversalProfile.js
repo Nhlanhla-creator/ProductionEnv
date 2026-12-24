@@ -652,11 +652,10 @@ export default function UniversalProfile() {
   }
   const navStatus = (id) => {
     if (id === "instructions") return ""
-    // NGOs: Complete only when at least one document is on file (NGO mode, 22 Dec 2026).
-    // SMEs keep the old behaviour until the SME freeze ends (it marks Complete on opening).
+    // Complete only when at least one document is on file, for SMEs and NGOs alike
+    // (NGOs from 22 Dec; SMEs from 24 Dec 2026, QA SME-39). Same rule as the overview.
     if (id === "documents") {
-      if (isNGO) return vaultDocuments(formData, profileData || {}).length > 0 ? "Complete" : "Not started"
-      return completedSections.documents ? "Complete" : "Not started"
+      return vaultDocuments(formData, profileData || {}).length > 0 ? "Complete" : "Not started"
     }
     return sectionStatus(sectionCompletion(id, formData, isNGO), completedSections[id])
   }
@@ -816,9 +815,11 @@ export default function UniversalProfile() {
     if (effectiveUserId) fetchProfileData()
   }, [isEditing, effectiveUserId])
 
+  // The saved flag follows whether a document is on file; opening the section no longer marks it Complete.
+  const hasDocuments = vaultDocuments(formData, profileData || {}).length > 0
   useEffect(() => {
-    if (!completedSections.documents) setCompletedSections((prev) => ({ ...prev, documents: true }))
-  }, [formData.documents])
+    if (!!completedSections.documents !== hasDocuments) setCompletedSections((prev) => ({ ...prev, documents: hasDocuments }))
+  }, [hasDocuments]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const renderCmfBanner = () => {
     const isCmfView =
