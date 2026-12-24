@@ -20,11 +20,11 @@ const INCLUDES = [
 
 export function NgoGrowthSuiteLocked() {
   return (
-    <div className="big-kit" style={{ fontFamily: FONT.body, color: INK.body, ...TYPE.body, display: "grid", gap: 20, maxWidth: 960 }}>
+    <div className="big-kit" style={{ fontFamily: FONT.body, color: INK.body, ...TYPE.body, display: "grid", gap: 20, maxWidth: 960, padding: "24px 24px 40px", boxSizing: "border-box" }}>
       <style>{KIT_CSS}</style><VisStyle />
       <PageHero title="This comes with Growth Suite (NGO)." kind="stage"
         line="Run your organisation in one place, and show funders the evidence behind your work." />
-      <div style={{ ...ui.card, display: "grid", gap: 12 }}>
+      <div style={{ ...ui.card, display: "grid", gap: 12, padding: 20 }}>
         <strong style={{ color: INK.ink }}>What's included</strong>
         <ul style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 6 }}>
           {INCLUDES.map((x) => <li key={x}>{x}</li>)}

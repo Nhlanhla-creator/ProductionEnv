@@ -42,7 +42,7 @@ import { AskAdvisorDialog, ConfirmWorkDialog } from "./AdvisorWorkDialogs"
 import { confirmWork } from "../../advisors/confirmWork"
 import SmartTable from "../../components/smartTable/SmartTable"
 import { ACCENTS, INK, ROLE, STATUS } from "../../design/kit"
-import { NOT_ASKED, readable, smeStageLabel, smeStageOf, verifiedByBig } from "../../advisors/advisorModel"
+import { NOT_ASKED, availabilityOf, readable, smeStageLabel, smeStageOf, verifiedByBig } from "../../advisors/advisorModel"
 
 /* ════════════════════════════════════════════════════════════════════════════
    This file no longer imports ./matchTableKit.
@@ -150,7 +150,12 @@ const NEXT_STEP = {
   closed: { label: "Closed", kind: "terminal" },
 }
 
-const getRowActions = (status) => NEXT_STEP[smeStageOf(status)]
+const FULLY_BOOKED = { label: "Fully booked", kind: "terminal" }
+// An advisor who has switched off "Taking clients" can't be asked; requests already made carry on.
+const getRowActions = (status, advisor) => {
+  const stage = smeStageOf(status)
+  return stage === NOT_ASKED && advisor?.fullyBooked ? FULLY_BOOKED : NEXT_STEP[stage]
+}
 
 /* ─── Shared helpers (previously imported from the kit) ──────────────────── */
 export const formatLabel = (value) => {
@@ -465,6 +470,7 @@ const mapAdvisor = (data, id) => {
     references: formatLabel(declaration.references || overview.references || "-"),
 
     verified: verifiedByBig(data),
+    fullyBooked: !availabilityOf(data).taking,
 
     // Filled in by the application join below; an advisor with no AI match
     // record keeps these dashes and is still listed.
@@ -1358,7 +1364,7 @@ export function AdvisorTable({
         rowActionsLabel=""
         rowActionsWidth={280}
         rowActions={(a) => {
-          const action = getRowActions(statusOf(a))
+          const action = getRowActions(statusOf(a), a)
           const isSaved = !!savedMatches[a.id]
           const confirmed = action.kind === "confirm" && !!statuses[a.id]?.smeConfirmedAt
           const canApply = action.kind === "connect" || (action.kind === "confirm" && !confirmed)

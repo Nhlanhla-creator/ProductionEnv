@@ -55,3 +55,27 @@ describe("only published programmes with criteria are shown (23 Dec)", () => {
     expect(idea.score).toBeLessThanOrEqual(40)
   })
 })
+
+describe("area, type and support labels (23 Dec, after the OceanBlue check)", () => {
+  const { setupTypeShort, setupSupportAreas } = require("../programmeSetupMatch")
+  test("a national programme accepts a member with no provinces or countries saved", () => {
+    const r = scoreSetupProgramme({ entityOverview: {} }, prog({ geographicScope: "national" }))
+    expect(r.breakdown.geographicFit.matched).toBe(true)
+    expect(r.breakdown.geographicFit.details.smeValue).toBe("South Africa (no provinces given)")
+  })
+  test("a national programme still turns away a member that operates only outside South Africa", () => {
+    const r = scoreSetupProgramme({ entityOverview: { operatingCountries: ["Botswana"] } }, prog({ geographicScope: "national" }))
+    expect(r.breakdown.geographicFit.matched).toBe(false)
+  })
+  test("a provincial programme still needs a province", () => {
+    const r = scoreSetupProgramme({ entityOverview: {} }, prog({ geographicScope: "provincial", targetProvince: "gauteng" }))
+    expect(r.breakdown.geographicFit.matched).toBe(false)
+  })
+  test("short type label and 5Cs support areas", () => {
+    expect(setupTypeShort({ programmeType: "sd" })).toBe("Supplier Development")
+    expect(setupTypeShort({ programmeType: "accelerator" })).toBe("Accelerator")
+    const p = { matchingPreferences: { supportOfferings: [{ cLabel: "Credibility", subtypeLabel: "Capability Statement & Profile Polish" }, { cLabel: "Credibility" }, { cLabel: "Capital" }] } }
+    expect(setupSupportAreas(p)).toEqual(["Credibility", "Capital"])
+    expect(setupSupportAreas({})).toEqual([])
+  })
+})
