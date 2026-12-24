@@ -40,6 +40,10 @@ const PHONE_CSS = `
 }
 `
 
+const sealedText = { margin: 0, padding: "18px 0", fontSize: "0.95rem", lineHeight: 1.55, color: "var(--wl-text, #4A352F)" }
+
+const bidsLabel = (t) => (t.outside ? "Outside BIG" : t.sealed ? "Sealed" : `${t.bidsCount} ${t.bidsCount === 1 ? "bid" : "bids"}`)
+
 function ScorePill({ value, highlight = false, onClick, title }) {
   const known = value !== null && value !== undefined && Number.isFinite(Number(value))
   const num = known ? Number(value) : 0
@@ -107,7 +111,7 @@ function PassportBadge({ supplier, onClick }) {
 }
 
 export default function ProcurementRequestsPage() {
-  const { tenders, addTender, updateTender, shared, hasName, preferredCount } = useProcurementTenders()
+  const { tenders, addTender, updateTender, openTenderBids, shared, hasName, preferredCount } = useProcurementTenders()
 
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState("all") // "all" | "Open" | "Closed"
@@ -117,6 +121,7 @@ export default function ProcurementRequestsPage() {
   const [selectedTenderId, setSelectedTenderId] = useState(null)
   const [modalMode, setModalMode] = useState(null) // null | "overview" | "edit" | "create"
   const [openBid, setOpenBid] = useState(null)
+  const [opening, setOpening] = useState(null) // null | "ask" | "busy"
 
   // Bids / Respondents Modal state
   const [bidsTenderId, setBidsTenderId] = useState(null)
@@ -171,6 +176,11 @@ export default function ProcurementRequestsPage() {
   const switchToEditMode = (tender) => {
     setSelectedTenderId(tender.id)
     setModalMode("edit")
+  }
+
+  const closeBids = () => {
+    setBidsTenderId(null)
+    setOpening(null)
   }
 
   const closeTenderModal = () => {
@@ -447,7 +457,7 @@ export default function ProcurementRequestsPage() {
                         }}
                       >
                         <Users size={13} />
-                        {tender.bidsCount} {tender.bidsCount === 1 ? "Bid" : "Bids"}
+                        {bidsLabel(tender)}
                       </button>
                     </td>
                   </tr>
@@ -521,7 +531,7 @@ export default function ProcurementRequestsPage() {
               </div>
 
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                {modalMode === "overview" && activeTender && !activeTender.takenDown && (
+                {modalMode === "overview" && activeTender && !activeTender.takenDown && !activeTender.opened && (
                   <button
                     type="button"
                     onClick={() => switchToEditMode(activeTender)}
@@ -639,8 +649,7 @@ export default function ProcurementRequestsPage() {
                       gap: "6px",
                     }}
                   >
-                    <Users size={14} /> View {activeTender.bidsCount}{" "}
-                    {activeTender.bidsCount === 1 ? "Bid" : "Bids"}
+                    <Users size={14} /> {activeTender.sealed || activeTender.outside ? "About the bids" : `View ${bidsLabel(activeTender)}`}
                   </button>
 
                   {/* Manual Status Override Action */}
@@ -651,6 +660,8 @@ export default function ProcurementRequestsPage() {
                       Suppliers can't see it yet.
                       <button type="button" onClick={() => switchToEditMode(activeTender)} style={mainButton}>Finish and publish</button>
                     </span>
+                  ) : activeTender.opened ? (
+                    <span style={{ fontSize: "0.85rem", color: "var(--wl-text-muted, #6D4C41)" }}>You've opened the bids, so this tender can't be changed or opened again.</span>
                   ) : activeTender.computedStatus === "Open" ? (
                     <button
                       type="button"
@@ -722,7 +733,7 @@ export default function ProcurementRequestsPage() {
           MODAL 2: BIDS / RESPONDENTS TABLE MODAL (Includes Bid Score)
          ────────────────────────────────────────────────────────────────────── */}
       {activeBidsTender && (
-        <div style={backdropStyle} onClick={() => setBidsTenderId(null)}>
+        <div style={backdropStyle} onClick={closeBids}>
           <div
             style={{
               ...modalCardStyle,
@@ -753,13 +764,13 @@ export default function ProcurementRequestsPage() {
                   {activeBidsTender.tenderNumber} • {activeBidsTender.department}
                 </div>
                 <h2 style={{ margin: "2px 0 0", fontSize: "1.18rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
-                  {activeBidsTender.bidsCount} {activeBidsTender.bidsCount === 1 ? "bid" : "bids"} for {activeBidsTender.tenderName}
+                  {activeBidsTender.sealed || activeBidsTender.outside ? "Bids" : bidsLabel(activeBidsTender)} for {activeBidsTender.tenderName}
                 </h2>
               </div>
 
               <button
                 type="button"
-                onClick={() => setBidsTenderId(null)}
+                onClick={closeBids}
                 style={iconCloseBtn}
                 aria-label="Close"
               >
@@ -768,7 +779,30 @@ export default function ProcurementRequestsPage() {
             </div>
 
             <div style={{ padding: "18px 24px", overflowX: "auto" }}>
-              {activeBidsTender.respondents.length === 0 ? (
+              {activeBidsTender.outside ? (
+                <p style={sealedText}>Suppliers respond outside BIG for this tender, so their bids aren't listed here.</p>
+              ) : activeBidsTender.sealed ? (
+                <div style={{ ...sealedText, display: "grid", gap: "14px", justifyItems: "start" }}>
+                  {activeBidsTender.takenDown ? (
+                    <span>BIG has taken this tender down, so its bids can't be opened.</span>
+                  ) : activeBidsTender.computedStatus === "Draft" || activeBidsTender.computedStatus === "Open" ? (
+                    <span><strong style={{ fontWeight: 600 }}>Bids are sealed until the tender closes</strong> on {dayAndTime(tenderCloses(activeBidsTender), "its closing date")}. Nobody can see how many there are or what they say before then.</span>
+                  ) : opening ? (
+                    <>
+                      <span><strong style={{ fontWeight: 600 }}>Open the bids now?</strong> After this, the tender can't be changed or opened to new bids, and suppliers can't change theirs.</span>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+                        <button type="button" disabled={opening === "busy"} onClick={async () => { setOpening("busy"); await openTenderBids(activeBidsTender.id); setOpening(null) }} style={mainButton}>{opening === "busy" ? "Opening…" : "Yes, open the bids"}</button>
+                        <button type="button" onClick={() => setOpening(null)} style={plainButton}>Not yet</button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <span>The tender has closed. Open the bids when you're ready to compare them. To give suppliers more time instead, change the closing date first.</span>
+                      <button type="button" onClick={() => setOpening("ask")} style={mainButton}>Open the bids</button>
+                    </>
+                  )}
+                </div>
+              ) : activeBidsTender.respondents.length === 0 ? (
                 <div
                   style={{
                     padding: "36px 20px",
@@ -777,7 +811,7 @@ export default function ProcurementRequestsPage() {
                     fontSize: "0.9rem",
                   }}
                 >
-                  No bids yet.
+                  {activeBidsTender.opened ? "No bids were sent." : "No bids yet."}
                 </div>
               ) : (
                 <table className="prism-cards" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.84rem" }}>

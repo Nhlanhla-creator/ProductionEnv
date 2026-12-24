@@ -1,6 +1,6 @@
 import fs from "fs";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { closingMoment, isBigFile, publicTender, publishGaps, rand, savePublished, showRand, TENDER_DOCUMENTS } from "../corporateTenders";
+import { closingMoment, isBigFile, openBids, publicTender, publishGaps, rand, savePublished, showRand, TENDER_DOCUMENTS } from "../corporateTenders";
 import { freePicks, howToSubmit, isOpen, mayBidForCorporates } from "../bids/bidsLogic";
 import { calendarItems, keepDates } from "../engine";
 import SendBid, { SentBid } from "../bids/SendBid";
@@ -150,4 +150,9 @@ test("a corporate only gets links to files in BIG's storage", () => {
   const { container } = render(<BidDetail supplier={{ name: "One", bid: { price: 5, sentAt: "2026-12-24T08:00:00.000Z", documents: [{ label: "Good", url: file }, { label: "Bad", url: "javascript:alert(1)" }] } }} needed={["Good", "Bad"]} onClose={() => {}} />);
   expect([...container.querySelectorAll("a")].map((a) => a.textContent)).toEqual(["Good"]);
   expect(container.textContent).toMatch(/asked for these too: Bad/);
+});
+
+test("opening the bids is one change to the suppliers' copy, and nothing else", async () => {
+  await openBids("sme1_tnd_1");
+  expect(mockWrites).toEqual([["update", "opportunities/sme1_tnd_1", { bids_opened_at: "NOW", updated_at: "NOW", saved_by: "sme1" }]]);
 });

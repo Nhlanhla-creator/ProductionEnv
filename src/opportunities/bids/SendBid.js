@@ -64,7 +64,7 @@ export default function SendBid({ tender: o, profile, company, before, onBack, o
           </fieldset>
         )}
       </section>
-      <p style={{ margin: 0, ...small }}>Your bid goes to {o.issuer_name}, with the documents you tick. No other supplier can see it. You can change or withdraw it until the tender closes.</p>
+      <p style={{ margin: 0, ...small }}>Your bid goes to {o.issuer_name}, with the documents you tick. They can read it only after the tender closes, and no other supplier can see it. You can change or withdraw it until the tender closes.</p>
       {problem && <div role="alert" style={error}>{problem}</div>}
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <button type="submit" disabled={busy} style={{ ...ui.primary, opacity: busy ? 0.6 : 1 }}>{busy ? "Sending…" : before ? "Send the changed bid" : "Send my bid"}</button>

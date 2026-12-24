@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { useTenantScope } from "../../context/TenantScopeContext"
 import { auth } from "../../firebaseConfig"
-import { publicId, savePublished, tenderCloses, useBidsReceived, useMyPublished } from "../../opportunities/corporateTenders"
+import { openBids, publicId, savePublished, tenderCloses, useBidsReceived, useMyPublished } from "../../opportunities/corporateTenders"
 import { isPreferred } from "../data/supplierFacts"
 import { ourName } from "./useOurName"
 import { useBuyerProfile } from "./useBuyerProfile"
@@ -205,8 +205,8 @@ export function useProcurementTenders() {
 
   // BIG's own site: suppliers see the tenders this corporate publishes, and their bids come back here
   const uid = isWL ? null : auth.currentUser?.uid || null
-  const received = useBidsReceived(uid, () => notify(NOT_LOADED))
   const shown = useMyPublished(uid)
+  const received = useBidsReceived(uid, Object.keys(shown).filter((id) => shown[id].opened), () => notify(NOT_LOADED))
   const { profile } = useBuyerProfile()
   const issuerName = ourName(profile, null)
   const hasName = !!issuerName
@@ -287,6 +287,20 @@ export function useProcurementTenders() {
     [find, save, saveBoth, isWL]
   )
 
+  const openTenderBids = useCallback(
+    async (tenderId) => {
+      try {
+        await openBids(publicId(uid, tenderId))
+        return true
+      } catch (err) {
+        console.error("[BIG Prism] bids not opened:", err)
+        notify(NOT_SAVED)
+        return false
+      }
+    },
+    [uid]
+  )
+
   // Map respondents (bids) per tender using existing suppliers + any white-label SMEs registered for that tender
   const tendersWithRespondents = useMemo(() => {
     const todayStr = getTodayDateString()
@@ -348,7 +362,7 @@ export function useProcurementTenders() {
         .sort((a, b) => b.bidScore - a.bidScore)
 
       const sample = !isWL && seedTenders.some((t) => t.id === tender.id)
-      const takenDown = shown[publicId(uid, tender.id)] === "removed"
+      const takenDown = shown[publicId(uid, tender.id)]?.status === "removed"
       const computedStatus = takenDown ? "Taken down by BIG" : !isWL && !sample && !tender.publishedAt ? "Draft" : resolveTenderStatus(tender, todayStr)
 
       return {
@@ -356,6 +370,10 @@ export function useProcurementTenders() {
         computedStatus,
         takenDown,
         sample,
+        // sealed: suppliers may still be bidding, or the bids haven't been opened. outside: bids don't come to BIG
+        outside: !isWL && !!tender.publishedAt && !!tender.respondBy && tender.respondBy !== "big",
+        opened: !!shown[publicId(uid, tender.id)]?.opened,
+        sealed: !isWL && !!tender.publishedAt && !shown[publicId(uid, tender.id)]?.opened,
         isManuallyClosed:
           tender.statusOverride === "Closed" &&
           (((tender.revisedDueDate || "").trim() || (tender.dueDate || "").trim()) >= todayStr),
@@ -370,6 +388,7 @@ export function useProcurementTenders() {
     loading: loading || suppliersLoading,
     addTender,
     updateTender,
+    openTenderBids,
     shared: !isWL,
     hasName,
     preferredCount: suppliersLoading ? null : preferredIds.length,

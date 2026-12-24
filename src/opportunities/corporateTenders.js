@@ -3,7 +3,8 @@
  *   opportunities/{issuer}_{tender}            what suppliers may read. The corporate's own copy stays in bigPrism/{issuer}/tenders.
  *   tenderInvites/{issuer}_{tender}_{supplier} who was invited, when only preferred suppliers may see it. Kept apart so
  *                                              invited suppliers can't see who else was asked.
- *   tenderBids/{issuer}_{tender}_{supplier}    one bid for each supplier, read only by that supplier and that corporate.
+ *   tenderBids/{issuer}_{tender}_{supplier}    one bid for each supplier. Sealed: the corporate can read it only after the
+ *                                              tender has closed and it has opened the bids, and then it can't reopen the tender.
  * The database rules enforce all of this (src/firestore.rules).
  */
 import { useEffect, useState } from "react";
@@ -111,32 +112,40 @@ export function useCorporateTenders(uid, allowed = true) {
   return { tenders: [...invited, ...open.filter((o) => !ids.has(o.id))].filter((o) => o.issuer_id !== uid), sent, failed };
 }
 
-/** Every bid sent to this corporate, by tender. */
-export function useBidsReceived(uid, onError) {
+/**
+ * The bids on each tender whose bids have been opened. Until then they are sealed: the database refuses them, so none are asked for.
+ * openedIds: ids of the published tenders with opened bids.
+ */
+export function useBidsReceived(uid, openedIds, onError) {
   const [bids, setBids] = useState({});
+  const key = [...openedIds].sort().join(",");
   useEffect(() => {
     setBids({});
-    if (!uid) return undefined;
-    return onSnapshot(query(collection(db, "tenderBids"), where("issuerId", "==", uid)), (s) => {
-      const by = {};
-      s.docs.map(bidFrom).forEach((b) => { (by[b.tenderId] = by[b.tenderId] || []).push(b); });
-      setBids(by);
-    }, (err) => { console.error("[tenders] bids not loaded:", err); onError?.(); });
+    if (!uid || !key) return undefined;
+    const stops = key.split(",").map((id) => onSnapshot(query(collection(db, "tenderBids"), where("issuerId", "==", uid), where("tenderId", "==", id)),
+      (s) => setBids((all) => ({ ...all, [id]: s.docs.map(bidFrom) })), (err) => { console.error("[tenders] bids not loaded:", err); onError?.(); }));
+    return () => stops.forEach((f) => f());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uid]);
+  }, [uid, key]);
   return bids;
 }
 
-/** How the suppliers' copies stand, by tender: published, closed, or removed when BIG has taken one down. */
+/** How the suppliers' copies stand, by tender: { status, opened }. BIG sets status to removed when it takes one down. */
 export function useMyPublished(uid) {
-  const [status, setStatus] = useState({});
+  const [mine, setMine] = useState({});
   useEffect(() => {
-    setStatus({});
+    setMine({});
     if (!uid) return undefined;
     return onSnapshot(query(collection(db, "opportunities"), where("issuer_id", "==", uid)),
-      (s) => setStatus(Object.fromEntries(s.docs.map((d) => [d.id, d.data().status]))), (err) => console.error("[tenders] published copies not loaded:", err));
+      (s) => setMine(Object.fromEntries(s.docs.map((d) => [d.id, { status: d.data().status, opened: !!d.data({ serverTimestamps: "estimate" }).bids_opened_at }]))), (err) => console.error("[tenders] published copies not loaded:", err));
   }, [uid]);
-  return status;
+  return mine;
+}
+
+/** Opens the sealed bids. The database allows it only after the tender has closed, and it can't be undone. */
+export async function openBids(id) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) throw new Error("offline");
+  await updateDoc(doc(db, "opportunities", id), { bids_opened_at: serverTimestamp(), updated_at: serverTimestamp(), saved_by: auth.currentUser.uid });
 }
 
 /** "R1 250 000,50", "1,250,000.50" or "1250000" as a number of rand; null when it isn't one amount. */
