@@ -10,8 +10,10 @@ import {
 import TwoFactorSetup from '../../TwoFactorSetup';
 import { updatePassword, deleteUser } from "firebase/auth"
 import { differenceInDays } from "date-fns"; 
+import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
 
 const AssociateSettings = () => {
+  const [deleteDialog, setDeleteDialog] = useState(null) // ADM-11: "roles" or "account"
   const [activeTab, setActiveTab] = useState("Account")
   const [showDeleteRolePopup, setShowDeleteRolePopup] = useState(false)
   const [showDeleteAccountPopup, setShowDeleteAccountPopup] = useState(false)
@@ -2524,7 +2526,7 @@ const AssociateSettings = () => {
               </p>
             </div>
             <button
-              onClick={handleDeleteRole}
+              onClick={() => setDeleteDialog("roles")}
               disabled={loadingRoles}
               style={{
                 padding: "0.75rem 1.5rem",
@@ -2575,7 +2577,7 @@ const AssociateSettings = () => {
               </p>
             </div>
             <button
-              onClick={handleDeleteAccount}
+              onClick={() => setDeleteDialog("account")}
               disabled={deleteLoading}
               style={{
                 padding: "0.75rem 1.5rem",
@@ -2591,6 +2593,7 @@ const AssociateSettings = () => {
             >
               {deleteLoading ? "Deleting..." : "Delete Account"}
             </button>
+            <DeleteRolesDialog open={!!deleteDialog} preselectAll={deleteDialog === "account"} uid={auth.currentUser?.uid} onClose={() => setDeleteDialog(null)} />
           </div>
 
           {deleteMessage && (

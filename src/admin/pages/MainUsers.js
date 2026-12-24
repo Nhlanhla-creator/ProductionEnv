@@ -38,8 +38,10 @@ import { collection, getDocs, doc, deleteDoc, updateDoc } from "firebase/firesto
 import * as XLSX from 'xlsx';
 import databaseService from "../../services/databaseService"
 import { auth } from "../../firebaseConfig"
+import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
 
 function MainUsers() {
+  const [deleteTarget, setDeleteTarget] = useState(null) // ADM-11
   const navigate = useNavigate()
   
   const [currentDatabase, setCurrentDatabase] = useState(
@@ -201,7 +203,8 @@ function MainUsers() {
         setShowEditModal(true);
         break;
       case "delete":
-        await deleteUser(user.id, user);
+        // ADM-11: hides now, closes after 7 days, personal data removed after 30 (Pending deletion)
+        setDeleteTarget({ uid: user.firestoreId, name: user.companyName || user.email });
         break;
       case "block":
         if (window.confirm(`Are you sure you want to suspend ${user.companyName}? They will not be able to log in.`)) {
@@ -518,6 +521,7 @@ function MainUsers() {
 
   return (
     <div className={styles.container}>
+      <DeleteRolesDialog open={!!deleteTarget} mode="admin" uid={deleteTarget?.uid} name={deleteTarget?.name} preselectAll onClose={() => setDeleteTarget(null)} />
       <div className={styles.header}>
         <div className={styles.headerContent}>
           <h1 className={styles.title}>Main Users</h1>

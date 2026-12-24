@@ -17,6 +17,7 @@ import {
 import { updatePassword, deleteUser, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth"
 import { differenceInDays } from "date-fns"; 
 import { useLocation } from "react-router-dom"
+import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
 export default function Settings() {
   const { pathname } = useLocation()
   const colors = {
@@ -33,6 +34,7 @@ export default function Settings() {
   const TEAM_MEMBERS_ENABLED = pathname === "/settings"
   const PERSONAL_ACCOUNT = /^\/intern(-|\/|$)/.test(pathname) // interns hold personal accounts, so there is no team
   const INVITE_ACCEPT_PATH = "/accept-invitation" // route that handles ?token=...
+  const [deleteDialog, setDeleteDialog] = useState(null) // ADM-11: "roles" or "account"
   const [accountLoaded, setAccountLoaded] = useState(false)
   const [activeTab, setActiveTab] = useState("account")
   const [formData, setFormData] = useState({
@@ -2276,7 +2278,7 @@ const handleUpdateRole = async (memberId, newRole) => {
               </p>
             </div>
             <button
-              onClick={openDeletePopup}
+              onClick={() => setDeleteDialog("roles")}
               style={{
                 padding: "0.75rem 1.5rem",
                 backgroundColor: "#dc2626",
@@ -2326,7 +2328,7 @@ const handleUpdateRole = async (memberId, newRole) => {
               </p>
             </div>
             <button
-              onClick={handleDeleteAccount}
+              onClick={() => setDeleteDialog("account")}
               disabled={deleteLoading}
               style={{
                 padding: "0.75rem 1.5rem",
@@ -2343,6 +2345,7 @@ const handleUpdateRole = async (memberId, newRole) => {
             >
               {deleteLoading ? "Deleting..." : "Delete Account"}
             </button>
+            <DeleteRolesDialog open={!!deleteDialog} preselectAll={deleteDialog === "account"} uid={auth.currentUser?.uid} onClose={() => setDeleteDialog(null)} />
           </div>
 
           {deleteMessage && (

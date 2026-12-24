@@ -1,0 +1,146 @@
+/**
+ * Anonymise a record for market intelligence (ADM-11, agreed 24 Dec 2026).
+ *
+ * When a member's account is removed (day 30), their records keep what BIG Insights and
+ * My Portfolio need (sector, province, size, stage, scores, amounts, dates, outcomes) and
+ * lose everything that names or reaches a person or an organisation. POPIA covers
+ * organisations as well as people, so company names go too.
+ *
+ * It works by allow-list: a key is kept only if its name says it is market data, and a
+ * string is kept only if it is short and doesn't look like an email, phone number, link
+ * or ID number. Exact money figures are rounded to one significant figure and head counts
+ * to the nearest 5, so a record can't be traced back to one organisation from its numbers.
+ * Plan: claude/account-deletion-plan.md.
+ */
+
+export const FORMER_MEMBER = "Former member"
+
+// A key is dropped if it names or reaches someone, whatever else it matches.
+// Whole words or word ends, so "capacity" doesn't match "city" and "ownershipPercent" stays.
+const PERSONAL_KEY = /(name|email|e-?mail|phone|mobile|^cell|cellphone|^tel$|telephone|fax|whatsapp|address|street|suburb|(^|_)city|^town|postal|postcode|zip|location|gps|latitude|longitude|^lat$|^lng$|^lon$|idnumber|^id$|passport|identity|birth|^dob$|gender|^race$|ethnic|disab|nationality|citizen|signature|password|token|website|url$|links?$|social|linkedin|facebook|twitter|instagram|logo|photo|picture|image|avatar|files?$|^file|documents?$|attachment|^cv|resume|letterhead|bank|iban|swift|vatnumber|vatno|taxnumber|taxpin|taxref|tax_ref|paye|^uif|coida|regnumber|registrationnumber|cipc|directors?$|shareholders?$|owners?$|executives?$|trustees?$|contact|persons?$|references?$|referee|notes?$|comments?$|description|message|content|^bio$|about|story|mission|vision|reason|feedback|salary|uid$|userid|smeid|funderid|investorid|advisorid|catalystid|sponsorid|applicantid|customerid|createdby|submittedby|requesterid)/i
+
+// A key is kept only if it says it is market data.
+const MARKET_KEY = /(sector|industry|province|region|country|size|stage|level|bbbee|b-bbee|legalstructure|entitytype|type|category|status|score|rating|pillar|grade|band|tier|plan|amount|revenue|turnover|income|profit|assets|liabilities|equity|funding|investment|ticket|value|budget|price|fee|employees|headcount|staffcount|jobs|years|founded|established|createdat|updatedat|submittedat|date|month|year|quarter|duration|term|outcome|result|decision|matched|match|percent|ratio|count|total|programme|program|support|instrument|objective|goal)/i
+
+const MONEY_KEY = /(amount|revenue|turnover|income|profit|assets|liabilities|equity|funding|investment|ticket|value|budget|price|fee)/i
+const HEADCOUNT_KEY = /(employees|headcount|staffcount|jobs)/i
+
+const looksPersonal = (s) =>
+  /@/.test(s) || // email
+  /https?:|www\.|\.(com|co\.za|org|net|africa|biz)\b/i.test(s) || // link
+  /\d[\d\s-]{5,}\d/.test(s) // phone, ID or registration number
+
+/** One significant figure: 3 456 789 becomes 3 000 000. Keeps the sign and zero. */
+export const roundMoney = (n) => {
+  if (!Number.isFinite(n) || n === 0) return n
+  const sign = n < 0 ? -1 : 1
+  const abs = Math.abs(n)
+  const step = 10 ** Math.floor(Math.log10(abs))
+  return sign * Math.round(abs / step) * step
+}
+export const roundHeadcount = (n) => (Number.isFinite(n) ? Math.round(n / 5) * 5 : n)
+
+function keepValue(key, value) {
+  if (value === null || value === undefined) return undefined
+  if (typeof value === "boolean") return value
+  if (typeof value === "number") {
+    if (MONEY_KEY.test(key)) return roundMoney(value)
+    if (HEADCOUNT_KEY.test(key)) return roundHeadcount(value)
+    return value
+  }
+  if (typeof value === "string") {
+    const s = value.trim()
+    if (!s || s.length > 60 || looksPersonal(s)) return undefined
+    // A number saved as text is treated like a number.
+    const asNumber = Number(s.replace(/[\sR,]/g, ""))
+    if (/^[R\s\d,.-]+$/.test(s) && Number.isFinite(asNumber) && MONEY_KEY.test(key)) return String(roundMoney(asNumber))
+    return s
+  }
+  if (value instanceof Date) return value
+  if (typeof value?.toDate === "function") return value // Firestore Timestamp
+  return undefined
+}
+
+/**
+ * The anonymous copy of one record. `inMarketBranch` is true under a key that is itself
+ * market data (for example `scores: { governance: 4 }`), so its plain children are kept.
+ */
+export function anonymise(record, { inMarketBranch = false } = {}) {
+  if (Array.isArray(record)) {
+    const out = record
+      .map((item) => (item && typeof item === "object" && typeof item.toDate !== "function" ? anonymise(item, { inMarketBranch }) : inMarketBranch ? keepValue("", item) : undefined))
+      .filter((v) => v !== undefined && !(v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 0))
+    return out
+  }
+  const out = {}
+  for (const [key, value] of Object.entries(record || {})) {
+    if (PERSONAL_KEY.test(key)) continue
+    const market = MARKET_KEY.test(key)
+    if (value && typeof value === "object" && !(value instanceof Date) && typeof value.toDate !== "function") {
+      const inner = anonymise(value, { inMarketBranch: inMarketBranch || market })
+      const empty = Array.isArray(inner) ? inner.length === 0 : Object.keys(inner).length === 0
+      if (!empty) out[key] = inner
+      continue
+    }
+    if (!market && !inMarketBranch) continue
+    // Under a market branch, plain children keep their own rounding rules where their key says so.
+    const kept = keepValue(market ? key : "", value)
+    if (kept !== undefined) out[key] = kept
+  }
+  return out
+}
+
+/** The record that replaces a member's own profile at day 30. */
+export function anonymousProfile(record, { roles = [], at = new Date().toISOString() } = {}) {
+  const kept = anonymise(record)
+  const out = { ...kept, anonymised: true, anonymisedAt: at, formerRoles: roles, displayName: FORMER_MEMBER }
+  // Lists that show a name show "Former member".
+  if (record?.entityOverview) out.entityOverview = { ...(kept.entityOverview || {}), registeredName: FORMER_MEMBER }
+  return out
+}
+
+// Name and contact keys in other members' records, by which side the removed member was on.
+const SIDE_KEYS = {
+  applicant: ["smeName", "companyName", "businessName", "registeredName", "tradingName", "applicantName", "applicantEmail", "applicantPhone", "contactName", "contactPerson", "contactEmail", "contactPhone", "smeEmail", "smePhone", "email", "phone", "fullName", "internName", "requesterName"],
+  funder: ["funderName", "investorName", "funderEmail", "investorEmail", "funderContact"],
+  catalyst: ["catalystName", "catalystEmail", "catalystContact"],
+  advisor: ["advisorName", "advisorEmail", "advisorPhone", "Employer"],
+  sponsor: ["sponsorName", "sponsorEmail", "hostName"],
+  customer: ["customerName", "customerEmail", "buyerName"],
+}
+const SIDE_SNAPSHOTS = {
+  applicant: ["smeProfile", "applicantProfile", "smeDetails", "companyDetails", "applicant", "sme", "intern", "internProfile"],
+  funder: ["funderProfile", "investorProfile", "funder", "investor"],
+  catalyst: ["catalystProfile", "catalyst"],
+  advisor: ["advisorProfile", "advisor"],
+  sponsor: ["sponsorProfile", "sponsor", "host"],
+  customer: ["customerProfile", "customer", "buyer"],
+}
+
+/** Which side a link field puts the removed member on. */
+export const LINK_FIELDS = {
+  smeId: "applicant", submittedBy: "applicant", applicantId: "applicant", userId: "applicant", requesterId: "applicant", createdBy: "applicant", internId: "applicant",
+  funderId: "funder", investorId: "funder",
+  catalystId: "catalyst",
+  advisorId: "advisor",
+  sponsorId: "sponsor",
+  customerId: "customer", buyerId: "customer",
+}
+
+/**
+ * The changes that remove the member from someone else's record (an application, a deal),
+ * keeping its amounts, dates and outcome. Returns null when nothing in it names them.
+ */
+export function scrubLinkedRecord(record, side) {
+  const changes = {}
+  for (const key of SIDE_KEYS[side] || []) {
+    if (record?.[key] === undefined) continue
+    changes[key] = /email|phone|contact/i.test(key) ? null : FORMER_MEMBER
+  }
+  for (const key of SIDE_SNAPSHOTS[side] || []) {
+    const v = record?.[key]
+    if (v && typeof v === "object") changes[key] = anonymousProfile(v)
+  }
+  if (!Object.keys(changes).length) return null
+  return { ...changes, formerMember: side }
+}

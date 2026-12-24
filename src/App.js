@@ -71,6 +71,7 @@ const AllCatalysts = lazyPage(() => import("./admin/pages/AllCatalysts"))
 const AllAdvisors = lazyPage(() => import("./admin/pages/AllAdvisors"))
 const DocumentManagement = lazyPage(() => import("./admin/pages/growth-tools-purchased"))
 const AdminSettings = lazyPage(() => import("./admin/pages/AdminSettings"))
+const PendingDeletion = lazyPage(() => import("./admin/pages/PendingDeletion"))
 const AcceptInvitation = lazyPage(() => import("./smses/AcceptInvitation"))
 const AllInterns = lazyPage(() => import("./admin/pages/AllInterns"))
 const AllSponsors = lazyPage(() => import("./admin/pages/AllSponsors"))
@@ -1537,6 +1538,7 @@ function App() {
         <Route path="/admin/advisors" element={withAdminProtection(AllAdvisors)} />
         <Route path="/admin/documents" element={withAdminProtection(DocumentManagement)} />
         <Route path="/admin/settings" element={withAdminProtection(AdminSettings)} />
+        <Route path="/admin/pending-deletion" element={withAdminProtection(PendingDeletion)} />
         <Route path="/admin/interns" element={withAdminProtection(AllInterns)} />
         <Route path="/admin/sponsors" element={withAdminProtection(AllSponsors)} />
         <Route path="/admin/qr-codes" element={withAdminProtection(QRCodes)} />
