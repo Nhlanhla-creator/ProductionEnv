@@ -2,6 +2,7 @@
  * MOS ERP preview: Setup. Done once at the start, then changed when the business changes.
  * A checklist page plus one page per setup area, shown with a settings-style side menu.
  */
+import { useAccess } from "./access";
 import { ImportReview, CaptureFields } from "./acceptance";
 import React, { createContext, useContext, useState } from "react";
 import { CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download, MapPin, X, FileText } from "lucide-react";
@@ -134,37 +135,52 @@ export function SetupProvider({ children }) {
 }
 export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {}, divisions: OCEAN_BLUE, setDivisions() {}, fnModes: FN_DEFAULT, setFnModes() {}, fnApplies: {}, setFnApplies() {}, siteInfo: SITE_INFO, setSiteInfo() {}, reportCur: "ZAR", setReportCur() {}, sourcing: SOURCING_DEFAULT, setSourcing() {}, meetings: MEETINGS_DEFAULT, setMeetings() {} };
 
+/** Each step's status, saved with the company. Example companies start part-way; a new company starts at the beginning. */
+function useSetupSteps() {
+  const co = useCompany();
+  const example = co.key === "ob" || !!co.sample || co.name === "Karoo Ridge Group";
+  const [marks, setMarks] = useSession(`setup:progress:${co.key}`, {});
+  const steps = SETUP_STEPS.map((s) => ({ ...s, status: marks[s.path] || (example ? s.status : "todo") }));
+  return [steps, (path, status) => setMarks((m) => ({ ...m, [path]: status }))];
+}
+
 function Checklist({ go }) {
-  const done = SETUP_STEPS.filter((s) => s.status === "done").length;
-  const pct = Math.round((done / SETUP_STEPS.length) * 100);
-  const next = SETUP_STEPS.find((s) => s.status !== "done");
+  const [steps, mark] = useSetupSteps();
+  const { setup: canMark } = useAccess();
+  const done = steps.filter((s) => s.status === "done").length;
+  const pct = Math.round((done / steps.length) * 100);
+  const next = steps.find((s) => s.status !== "done");
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <section style={{ background: T.shale, color: "#fff", borderRadius: 14, padding: 20, display: "grid", gridTemplateColumns: "1fr auto", gap: 16, alignItems: "center" }}>
         <div>
-          <div style={{ fontSize: 20, fontWeight: 700 }}>{done} of {SETUP_STEPS.length} setup steps done</div>
-          <div style={{ fontSize: 13, color: "#E0E0E0", margin: "4px 0 12px" }}>Next: {next.title.toLowerCase()}, about {next.minutes} minutes, led by the {next.owner.toLowerCase()}.</div>
+          <div style={{ fontSize: 20, fontWeight: 700 }}>{done} of {steps.length} setup steps done</div>
+          <div style={{ fontSize: 13, color: "#E0E0E0", margin: "4px 0 12px" }}>{next ? `Next: ${next.title.toLowerCase()}, about ${next.minutes} minutes, led by the ${next.owner.toLowerCase()}.` : "Setup is done. Come back when your organisation changes."}</div>
           <div style={{ maxWidth: 460 }}><Progress value={pct} color={T.hivis} height={10} /></div>
         </div>
-        <button onClick={() => go(next.path)} style={{ background: T.hivis, color: T.ink, border: "none", borderRadius: 10, padding: "10px 16px", fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
+        {next && <button onClick={() => go(next.path)} style={{ background: T.hivis, color: T.ink, border: "none", borderRadius: 10, padding: "10px 16px", fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
           Continue setup <ChevronRight size={16} aria-hidden="true" />
-        </button>
+        </button>}
       </section>
-      <Card title="Setup checklist" aside="Do these in order. You can come back to any step later.">
+      <Card title="Setup checklist" aside="Do these in order and mark each one as you finish it. You can come back to any step later.">
         <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
-          {SETUP_STEPS.map((s, i) => {
+          {steps.map((s, i) => {
             const st = STEP_STATUS[s.status]; const I = st.icon;
             return (
-              <li key={s.path}>
-                <button onClick={() => go(s.path)} style={{ width: "100%", display: "grid", gridTemplateColumns: "34px 1fr auto auto", gap: 14, alignItems: "center", textAlign: "left", cursor: "pointer", background: "none", border: "none", borderBottom: i < SETUP_STEPS.length - 1 ? `1px solid ${T.line}` : "none", padding: "12px 4px" }}>
+              <li key={s.path} style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", borderBottom: i < steps.length - 1 ? `1px solid ${T.line}` : "none", padding: "12px 4px" }}>
+                <button className="gs-step" onClick={() => go(s.path)} style={{ flex: "1 1 260px", minWidth: 0, display: "grid", gap: "4px 14px", alignItems: "center", textAlign: "left", cursor: "pointer", background: "none", border: "none", padding: 0, fontFamily: "inherit" }}>
                   <I size={24} color={st.color} aria-hidden="true" />
                   <span>
                     <span style={{ display: "block", fontWeight: 700, color: T.ink, fontSize: 14 }}>{i + 1}. {s.title}</span>
                     <span style={{ display: "block", fontSize: 13, color: T.body }}>{s.detail}</span>
                   </span>
                   <span style={{ fontSize: 12, color: T.muted, whiteSpace: "nowrap" }}>{s.owner} · {s.minutes} min</span>
-                  <Pill color={st.color} bg={`${st.color}18`}>{st.label}</Pill>
                 </button>
+                {canMark
+                  ? <select aria-label={`Status of ${s.title}`} value={s.status} onChange={(e) => mark(s.path, e.target.value)} style={{ border: `1px solid ${st.color}`, background: `${st.color}18`, color: st.color, borderRadius: 999, padding: "5px 10px", fontSize: 12, fontWeight: 700, fontFamily: "inherit" }}>
+                      {Object.entries(STEP_STATUS).map(([id, x]) => <option key={id} value={id}>{x.label}</option>)}
+                    </select>
+                  : <Pill color={st.color} bg={`${st.color}18`}>{st.label}</Pill>}
               </li>
             );
           })}
@@ -470,10 +486,10 @@ export function MeetingsSetupPage({ go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Company meetings and actions", "/calendar#company-meetings"]]} />
-      <Card title="RAP meetings and the 7Ps" aside="A meeting is ready when all seven are set. These are the meetings on Report's meeting screens.">
+      <Card title="RAP meetings and the 7Ps" aside="A meeting is ready when all seven are set. These are the meetings on Review and actions, Meeting screens. They don't show on the calendar yet.">
         <div style={{ marginBottom: 14, display: "flex", gap: 8 }}><button onClick={() => setF({ name: "", tier: "2", cadence: "", chair: "", module: "" })} style={btn}><Plus size={15} aria-hidden="true" /> Add meeting</button></div>
         {f && (
-          <form onSubmit={(e) => { e.preventDefault(); if (f.name.trim() && f.chair.trim()) { setMeetings([...meetings, { id: `new${meetings.length}`, name: f.name.trim(), tier: Number(f.tier), cadence: f.cadence || "To set", chair: f.chair.trim(), module: f.module || null, ps: [true, false, false, false, false, false, false] }]); setF(null); } }} style={{ display: "flex", gap: 8, flexWrap: "wrap", background: T.cream, borderRadius: 12, padding: 12, marginBottom: 12 }}>
+          <form onSubmit={(e) => { e.preventDefault(); if (f.name.trim() && f.chair.trim()) { setMeetings([...meetings, { id: `new${Date.now()}`, name: f.name.trim(), tier: Number(f.tier), cadence: f.cadence || "To set", chair: f.chair.trim(), module: f.module || null, ps: [true, false, false, false, false, false, false] }]); setF(null); } }} style={{ display: "flex", gap: 8, flexWrap: "wrap", background: T.cream, borderRadius: 12, padding: 12, marginBottom: 12 }}>
             <input aria-label="Meeting name" placeholder="Meeting, e.g. Weekly fuel review" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} style={{ ...fld, width: 220 }} />
             <select aria-label="Tier" value={f.tier} onChange={(e) => setF({ ...f, tier: e.target.value })} style={{ ...fld, width: 110 }}>{[0, 1, 2, 3, 4].map((t) => <option key={t} value={t}>Tier {t}</option>)}</select>
             <input aria-label="When" placeholder="When, e.g. Friday 09:00, 45 min" value={f.cadence} onChange={(e) => setF({ ...f, cadence: e.target.value })} style={{ ...fld, width: 210 }} />
@@ -656,13 +672,20 @@ const SETUP_PAGES = {
   "/mos/setup/access": AccessPage,
 };
 
+// Side by side on a computer; on a phone the menu sits above the page and the checklist uses the full width.
+const SETUP_CSS = `.gs-setup{display:grid;grid-template-columns:minmax(200px,230px) minmax(0,1fr);gap:16px;align-items:start}
+.gs-setup>nav{position:sticky;top:12px}.gs-step{grid-template-columns:34px minmax(0,1fr) auto}
+@media (max-width:760px){.gs-setup{grid-template-columns:minmax(0,1fr)}.gs-setup>nav{position:static}.gs-step{grid-template-columns:34px minmax(0,1fr)}.gs-step>:last-child{grid-column:2}}`;
+
 /** Settings-style layout: menu on the left, the chosen setup page on the right. */
 export function SetupArea({ path, go }) {
   const Page = SETUP_PAGES[path] || Checklist;
-  const statusOf = (p) => SETUP_STEPS.find((s) => s.path === p)?.status;
+  const [steps] = useSetupSteps();
+  const statusOf = (p) => steps.find((s) => s.path === p)?.status;
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(200px, 230px) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
-      <nav aria-label="Setup" style={{ background: "#fff", border: `1px solid ${T.line}`, borderRadius: 14, padding: 8, position: "sticky", top: 12 }}>
+    <div className="gs-setup">
+      <style>{SETUP_CSS}</style>
+      <nav aria-label="Setup" style={{ background: "#fff", border: `1px solid ${T.line}`, borderRadius: 14, padding: 8 }}>
         {SETUP.pages.map((p) => {
           const on = p.path === path; const s = statusOf(p.path); const I = s ? STEP_STATUS[s].icon : null;
           return (

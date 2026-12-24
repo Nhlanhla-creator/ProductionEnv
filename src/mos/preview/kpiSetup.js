@@ -245,7 +245,7 @@ function OwnKpis({ list, setList }) {
           );
         })}
       </Grid>
-      <Note>Added KPIs stay on this screen only in the preview. When live, each one gets an owner and appears in that module's RAP pack.</Note>
+      <Note>KPIs you add are saved here. They don't show in Forecast, Plan, Report or the meeting screens yet.</Note>
     </div>
   );
 }

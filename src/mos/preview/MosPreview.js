@@ -211,8 +211,8 @@ function CompactBar({ mod, path, go, pickModule, scopes, sc, setScope, pilot, bu
       <header style={{ background: T.shale, color: "#fff", borderRadius: 12, padding: "10px 14px", display: "grid", gap: 8, boxShadow: "0 2px 6px rgba(0,0,0,0.18)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <strong style={{ fontSize: 16 }}>Growth Suite</strong>
-          <span style={{ fontSize: 12, color: "#D7CCC8" }}>{pilot || (sc.register === "ob" || !scopes?.[0] ? COMPANY.name : scopes[0].label.replace(/: all (divisions|sites)$/, ""))} · {COMPANY.week.split(",")[0]}</span>
-          <span title="The starting figures are samples. Changes you make are saved for your company." style={{ fontSize: 11, color: "#D7CCC8", border: "1px solid rgba(255,255,255,0.25)", borderRadius: 999, padding: "1px 8px" }}>Sample data</span>
+          <span style={{ fontSize: 12, color: "#D7CCC8" }}>{pilot || (sc.register === "ob" || !scopes?.[0] ? COMPANY.name : scopes[0].label.replace(/: all (divisions|sites)$/, ""))} · {COMPANY.week.split(",")[0]} of 2026</span>
+          <span title="The starting figures are samples that stop on Friday 11 December 2026. My Calendar uses today's date. Changes you make are saved for your company." style={{ fontSize: 11, color: "#D7CCC8", border: "1px solid rgba(255,255,255,0.25)", borderRadius: 999, padding: "1px 8px" }}>Sample data to 11 Dec 2026</span>
           <SaveChip />
           <span style={{ flex: 1 }} />
           {structure !== "single" && <label style={{ fontSize: 12, color: "#D7CCC8", display: "inline-flex", gap: 6, alignItems: "center" }}><MapPin size={15} color="#FFCCBC" aria-hidden="true" />Where

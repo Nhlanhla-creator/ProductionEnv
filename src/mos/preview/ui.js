@@ -9,7 +9,7 @@ import {
   Handshake, Package, Pickaxe, Drill, Construction, Car, Building2, ArrowUpRight, ArrowDownRight, Minus,
   CircleCheck, CircleDashed, Circle, TriangleAlert, ExternalLink, Settings, Leaf, Scale, Server, LayoutGrid, ListChecks,
 } from "lucide-react";
-import { BENCHMARKS, benchName } from "./data";
+import { ACTIONS, BENCHMARKS, benchName } from "./data";
 
 export const T = {
   // Brand: chocolate browns, cream-white, neutral greys and near-black. No beige.
@@ -220,12 +220,16 @@ export function ScoreGauge({ score, baseline, size = 200 }) {
 export const PREVIEW_TODAY = new Date(2026, 11, 11);
 const MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const actionDate = (s) => { const m = String(s || "").match(/(\d{1,2})\s+([A-Z][a-z]{2})/); if (!m) return null; const mo = MON3.indexOf(m[2]); return mo < 0 ? null : new Date(mo >= 6 ? 2026 : 2027, mo, +m[1]); };
+// The sample actions belong to the sample week. Actions people add are judged against the real date.
+const SAMPLE_ACTIONS = new Set(ACTIONS.map((a) => a.id));
+const todayFor = (a) => { if (SAMPLE_ACTIONS.has(a.id)) return PREVIEW_TODAY; const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 /** Status from the dates: overdue is judged on the current due date; a moved action says so. */
 export function actionState(a) {
   if (a.status === "done") return "done";
-  const due = actionDate(a.due), orig = actionDate(a.original);
-  if (due && due < PREVIEW_TODAY) return "overdue";
-  if (a.slips > 0) return orig && orig < PREVIEW_TODAY ? "missed" : "rescheduled";
+  const day = (iso, text) => (iso ? new Date(`${iso}T00:00:00`) : actionDate(text));
+  const due = day(a.dueISO, a.due), orig = day(a.originalISO, a.original), today = todayFor(a);
+  if (due && due < today) return "overdue";
+  if (a.slips > 0) return orig && orig < today ? "missed" : "rescheduled";
   return a.status === "at_risk" ? "at_risk" : a.status === "overdue" ? "overdue" : "open";
 }
 export function ActionStatus({ a }) {

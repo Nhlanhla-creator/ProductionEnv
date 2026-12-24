@@ -14,6 +14,7 @@ import React, { useState } from "react";
 import { Upload, CircleCheck, CircleHelp, Ban, Monitor, Clock, Eye, Gavel, History, ArrowRight } from "lucide-react";
 import { T, Card, Pill, StatCard, Banner, PALETTE as P, th, td, tint } from "./ui";
 import { useKpiSource } from "./report";
+import { useActions } from "./actions";
 import { HAULAGE_MAPPING } from "./haulage";
 import { useSession } from "./session";
 
@@ -192,6 +193,16 @@ export function DailyRapRoom() {
   const [open, setOpen] = useState(null);
   const [decisions, setDecisions] = useSession("rapRoom:decisions", {});
   const [draft, setDraft] = useState({ text: "", owner: "", due: "" });
+  const register = useActions();
+  const ready = draft.text.trim() && draft.owner.trim() && draft.due;
+  // One step saves the decision here and puts the action in the shared register.
+  const saveDecision = (key) => {
+    if (!ready || !register) return;
+    const due = new Date(`${draft.due}T00:00:00`).toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
+    register.add({ text: draft.text.trim(), owner: draft.owner.trim(), module: "production", due, original: due, dueISO: draft.due, originalISO: draft.due, tier: 1, source: "Daily RAP room" });
+    setDecisions({ ...decisions, [key]: { ...draft, due } });
+    setOpen(null);
+  };
   const s = SHIFTS[shift];
   const stale = s.age > 30;
   const big = wall ? 1.45 : 1;
@@ -200,6 +211,7 @@ export function DailyRapRoom() {
     <div style={{ display: "grid", gap: 12, background: wall ? "#1C1C1C" : "transparent", color: wall ? "#fff" : T.ink, borderRadius: 16, padding: wall ? 20 : 0 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <strong style={{ fontSize: fs(20) }}>Daily production RAP, Pit 2</strong>
+        <span style={{ fontSize: fs(12), fontWeight: 700, border: `1px solid ${wall ? "#777" : T.line}`, borderRadius: 999, padding: "2px 9px" }}>Sample shifts, December 2026</span>
         <span style={{ display: "flex", gap: 4 }}>{Object.entries(SHIFTS).map(([id, x]) => <button key={id} aria-pressed={shift === id} onClick={() => { setShift(id); setOpen(null); }} style={shift === id ? dark : btn}>{x.label}</button>)}</span>
         <span style={{ flex: 1 }} />
         <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: fs(13), fontWeight: 700, color: stale ? T.warn : wall ? "#C8E6C9" : T.good }}><Clock size={fs(15)} aria-hidden="true" /> Updated {s.updated}{stale ? `: ${Math.round(s.age / 60)} hours old, not live` : `, ${s.age} min ago`}</span>
@@ -231,8 +243,8 @@ export function DailyRapRoom() {
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
                   <input aria-label="Decision" placeholder="Decision" value={draft.text} onChange={(e) => setDraft({ ...draft, text: e.target.value })} style={{ ...fld, flex: "1 1 220px" }} />
                   <input aria-label="Owner" value={draft.owner} onChange={(e) => setDraft({ ...draft, owner: e.target.value })} style={{ ...fld, width: 150 }} />
-                  <input aria-label="Due" placeholder="Due" value={draft.due} onChange={(e) => setDraft({ ...draft, due: e.target.value })} style={{ ...fld, width: 90 }} />
-                  <button style={dark} onClick={() => { if (draft.text.trim()) { setDecisions({ ...decisions, [key]: draft }); setOpen(null); } }}>Save as action</button>
+                  <input aria-label="Due" type="date" value={draft.due} onChange={(e) => setDraft({ ...draft, due: e.target.value })} style={{ ...fld, width: 140 }} />
+                  <button disabled={!ready} style={{ ...dark, opacity: ready ? 1 : 0.5 }} onClick={() => saveDecision(key)}>Save as action</button>
                 </div>
               )}
               {d && <div style={{ fontSize: fs(12), marginTop: 4, color: wall ? "#C8E6C9" : T.good }}>Decision: {d.text}. {d.owner}{d.due ? `, due ${d.due}` : ""}. Added to the action register.</div>}
