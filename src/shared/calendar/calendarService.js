@@ -114,7 +114,10 @@ export async function updateMeetingStatus({ meeting, currentUid, action, selecte
     const legacyOwned = local.smeId === currentUid || local.funderId === currentUid || local.supplierId === currentUid;
     if ((local.ownerUid && local.ownerUid !== currentUid) || (!local.ownerUid && !legacyOwned))
       throw new Error("This meeting does not belong to your calendar.");
-    const isInvitee = !!local.to && local.to === currentUid && local.createdBy !== currentUid && local.isInvitation === true;
+    // An advisor's times name the SME/NGO in smeId and have no `to` (see inviteIsFor in src/messages/model.js).
+    const invited = local.to ? local.to === currentUid
+      : !!local.advisorId && local.createdBy === local.advisorId && local.smeId === currentUid;
+    const isInvitee = invited && local.createdBy !== currentUid && local.isInvitation === true;
     const currentStatus = local.status || local.meetingStatus || "pending";
     const legacyPersonalPending = currentStatus === "pending" && !local.to &&
       (local.createdBy === currentUid || (!local.createdBy && legacyOwned));

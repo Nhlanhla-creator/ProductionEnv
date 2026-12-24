@@ -6,16 +6,19 @@
  * Replaces the old deal-flow page at the same address (/advisor-dashboard). Real data only.
  */
 import React, { useEffect, useMemo, useState } from "react"
+import { Link } from "react-router-dom"
 import { onAuthStateChanged } from "firebase/auth"
 import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore"
-import { CalendarPlus, CheckCircle2, Clock, MessageSquare, Search, X } from "lucide-react"
+import { CheckCircle2, Clock, MessageSquare, Search, X } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
-import { ADVISOR_STAGES, daysSince, matchReasons, requestRow, stageLabel, stageOf, stepsFor } from "../advisorModel"
+import { ADVISOR_STAGES, daysSince, matchReasons, requestRow, sessionsWith, stageLabel, stageOf, stepsFor } from "../advisorModel"
 import { ADVISOR_SME_COLLECTION } from "./requestActions"
-import { Dialog, MessageDialog, StepDialog } from "./dialogs"
+import { Dialog, MessageDialog, SessionDialog, StepDialog } from "./dialogs"
 
 const ANSWER_WITHIN_DAYS = 5
+const CLIENTS_ROUTE = "/advisor-cohorts"
+const fmtTime = (d) => d.toLocaleString("en-ZA", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
 const STAGE_COLOURS = { new: BRAND.birch, intro: ACCENTS.petrol, proposal: ACCENTS.violet, engaged: STATUS.good, closed: INK.muted }
 const STAGE_TINTS = { new: STATUS.warnSoft, intro: STATUS.infoSoft, proposal: "#EEEDF4", engaged: STATUS.goodSoft, closed: ROLE.tagBg }
 const STAGE_INK = { new: STATUS.warn, intro: ACCENTS.petrol, proposal: ACCENTS.violet, engaged: STATUS.good, closed: INK.muted }
@@ -70,6 +73,7 @@ export default function AdvisorRequests() {
   const [uid, setUid] = useState(null)
   const [rows, setRows] = useState(undefined)
   const [profile, setProfile] = useState({})
+  const [meetings, setMeetings] = useState([])
   const [loadError, setLoadError] = useState("")
   const [stage, setStage] = useState("all")
   const [q, setQ] = useState("")
@@ -84,10 +88,12 @@ export default function AdvisorRequests() {
     Promise.allSettled([
       getDocs(query(collection(db, ADVISOR_SME_COLLECTION), where("advisorId", "==", uid))),
       getDoc(doc(db, "advisorProfiles", uid)),
-    ]).then(([a, p]) => {
+      getDocs(query(collection(db, "smeCalendarEvents"), where("advisorId", "==", uid))),
+    ]).then(([a, p, m]) => {
       if (!live) return
       if (a.status === "fulfilled") setRows(a.value.docs.map((d) => requestRow(d.id, d.data())).filter((r) => r.smeId))
       else { setRows([]); setLoadError("Your requests couldn't be loaded just now. Refresh the page to try again.") }
+      if (m.status === "fulfilled") setMeetings(m.value.docs.map((d) => ({ id: d.id, ...d.data() })))
       setProfile(p.status === "fulfilled" && p.value.exists() ? p.value.data() : {})
     })
     return () => { live = false }
@@ -111,6 +117,7 @@ export default function AdvisorRequests() {
   const moved = (row, status, step, done = {}) => {
     const confirmed = step.id === "confirm" ? { advisorConfirmedAt: new Date() } : {}
     setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, ...confirmed, status, firstRespondedAt: r.firstRespondedAt || new Date() } : r)))
+    if (done.meeting) setMeetings((prev) => [...prev.filter((m) => m.id !== done.meeting.id), done.meeting])
     setDialog(null)
     setNotice(step.id !== "confirm" ? `${row.name}: ${step.label.toLowerCase()} saved and your message sent.`
       : done.engaged ? `You and ${row.name} have both confirmed. They're now in My Clients.`
@@ -119,13 +126,16 @@ export default function AdvisorRequests() {
 
   if (rows === undefined) return <main style={{ padding: 32, color: INK.muted, fontFamily: "Inter, sans-serif" }} role="status">Loading your requests…</main>
 
+  // A column nobody has filled in says nothing, so it shows only once an SME/NGO shares a score.
+  const scores = rows.some((r) => r.bigScore)
+  const cols = scores ? "minmax(0,2.2fr) minmax(0,1.6fr) minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1.3fr) 250px" : "minmax(0,2.2fr) minmax(0,1.8fr) minmax(0,1.3fr) minmax(0,1.4fr) 250px"
   const maxCount = Math.max(1, ...Object.values(counts))
 
   return (
-    <main className="big-kit" style={{ background: INK.canvas, minHeight: "100%", padding: "24px clamp(12px, 3vw, 32px)", fontFamily: "Inter, sans-serif", boxSizing: "border-box" }}>
+    <main className="big-kit" style={{ background: INK.canvas, minHeight: "calc(100vh - 72px)", padding: "24px clamp(12px, 3vw, 32px)", fontFamily: "Inter, sans-serif", boxSizing: "border-box" }}>
       <style>{KIT_CSS}{`
         .ar-stages{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr))}
-        .ar-row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1.1fr) 230px;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid ${INK.line}}
+        .ar-row{display:grid;grid-template-columns:${cols};gap:14px;align-items:center;padding:14px 16px;border-top:1px solid ${INK.line}}
         .ar-head{font-size:12px;font-weight:600;color:${INK.muted};text-transform:uppercase;letter-spacing:.03em;border-top:0;background:${INK.warm}}
         .ar-k{display:none}
         @media(max-width:900px){.ar-stages{grid-template-columns:repeat(3,minmax(0,1fr))}.ar-head{display:none}
@@ -174,7 +184,7 @@ export default function AdvisorRequests() {
 
       <section aria-label="Requests" style={{ ...card, padding: 0, overflow: "hidden" }}>
         <div className="ar-row ar-head" aria-hidden="true">
-          <span>SME/NGO</span><span>What they need</span><span>Why you</span><span>BIG Score</span><span>Stage</span><span>Next step</span>
+          <span>SME/NGO</span><span>What they need</span><span>Why you</span>{scores && <span>BIG Score</span>}<span>Stage</span><span>Next step</span>
         </div>
         {shown.length === 0 && (
           <p style={{ margin: 0, padding: 24, fontSize: 14, color: INK.body }}>
@@ -183,7 +193,9 @@ export default function AdvisorRequests() {
         )}
         {shown.map((r) => {
           const st = stageOf(r.status)
-          const steps = stepsFor(r.status, r)
+          // Finished work is marked complete on My Clients, where its sessions and notes are.
+          const steps = stepsFor(r.status, r).filter((s) => s.id !== "complete")
+          const calls = st === "intro" ? sessionsWith(r, meetings) : null
           const reasons = matchReasons(r, profile)
           const age = daysSince(r.createdAt)
           const left = st === "new" && age !== null ? ANSWER_WITHIN_DAYS - age : null
@@ -194,8 +206,8 @@ export default function AdvisorRequests() {
                 <div style={{ fontSize: 12, color: INK.muted }}>{[r.sector, r.location].filter(Boolean).join(" · ")}</div>
               </div>
               <div style={{ fontSize: 14, color: INK.body, minWidth: 0 }}><span className="ar-k">Needs</span>{r.support || <span style={{ color: INK.muted }}>Not given yet</span>}</div>
-              <div><span className="ar-k">Why you</span><FitBars n={reasons.length} /><div style={{ fontSize: 12, color: INK.muted, marginTop: 4 }}>{reasons[0] || "No overlap on file"}</div></div>
-              <div style={{ fontSize: 14 }}><span className="ar-k">BIG Score</span>{r.bigScore ? <b style={{ color: INK.ink }}>{r.bigScore}<span style={{ fontWeight: 400, color: INK.muted, fontSize: 12 }}>/100</span></b> : <span style={{ color: INK.muted, fontSize: 13 }}>Not shared</span>}</div>
+              <div><span className="ar-k">Why you</span><FitBars n={reasons.length} /><div style={{ fontSize: 12, color: INK.muted, marginTop: 4 }}>{reasons[0] || "Nothing in common on your profile yet"}</div></div>
+              {scores && <div style={{ fontSize: 14 }}><span className="ar-k">BIG Score</span>{r.bigScore ? <b style={{ color: INK.ink }}>{r.bigScore}<span style={{ fontWeight: 400, color: INK.muted, fontSize: 12 }}>/100</span></b> : <span style={{ color: INK.muted, fontSize: 13 }}>Not shared</span>}</div>}
               <div>
                 <span style={chip(left !== null && left <= 1 ? STATUS.warnSoft : STAGE_TINTS[st], left !== null && left <= 1 ? STATUS.warn : STAGE_INK[st])}>
                   {stageLabel(st)}{left !== null ? ` · ${left > 0 ? `${left} day${left === 1 ? "" : "s"} left` : "answer today"}` : ""}
@@ -206,21 +218,33 @@ export default function AdvisorRequests() {
                     {r.advisorConfirmedAt ? "You confirmed. Waiting for them" : "They've confirmed. Your turn"}
                   </div>
                 )}
-                {st === "intro" && r.meetingStatus === "pending" && <div style={{ fontSize: 12, color: INK.muted, marginTop: 4, display: "flex", gap: 4, alignItems: "center" }}><CalendarPlus size={12} aria-hidden="true" /> Times sent</div>}
+                {calls && (calls.next || calls.waiting || calls.lapsed) && (
+                  <div style={{ fontSize: 12, color: calls.next ? STATUS.good : calls.waiting ? INK.muted : STATUS.warn, marginTop: 4 }}>
+                    {calls.next ? `Call booked: ${fmtTime(calls.next.when)}` : calls.waiting ? "Times sent. Waiting for them to pick" : "The times you sent have passed"}
+                  </div>
+                )}
               </div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 {steps.map((s) => (
                   <button key={s.id} type="button" onClick={() => setDialog({ kind: "step", row: r, step: s })} style={{ ...(s.primary ? ui.primary : ui.button), minHeight: 44, padding: "8px 12px", fontSize: 13 }}>{s.label}</button>
                 ))}
+                {calls && !calls.next && (
+                  <button type="button" onClick={() => setDialog({ kind: "session", row: r, meeting: calls.waiting || calls.lapsed })} style={{ ...ui.button, minHeight: 44, padding: "8px 12px", fontSize: 13 }}>{calls.waiting || calls.lapsed ? "Change times" : "Suggest times"}</button>
+                )}
+                {st === "engaged" && <Link to={CLIENTS_ROUTE} aria-label={`Open ${r.name} in My Clients`} style={{ ...ui.button, minHeight: 44, boxSizing: "border-box", padding: "8px 12px", fontSize: 13 }}>Open in My Clients</Link>}
                 <button type="button" aria-label={`Message ${r.name}`} onClick={() => setDialog({ kind: "message", row: r })} style={{ ...ui.button, minHeight: 44, minWidth: 44, padding: 8 }}><MessageSquare size={16} aria-hidden="true" /></button>
               </div>
             </div>
           )
         })}
       </section>
-      <p style={{ margin: "12px 0 0", fontSize: 13, color: INK.muted }}>"Why you" lists what matches between their request and your profile. It isn't a chance of success. The BIG Score shows only when the SME/NGO shares it.</p>
+      <p style={{ margin: "12px 0 0", fontSize: 13, color: INK.muted }}>"Why you" lists what matches between their request and your profile. It isn't a chance of success.{scores ? " The BIG Score shows only when the SME/NGO shares it." : ""}</p>
 
       {dialog?.kind === "step" && <StepDialog row={dialog.row} step={dialog.step} onClose={() => setDialog(null)} onDone={(status, done) => moved(dialog.row, status, dialog.step, done)} />}
+      {dialog?.kind === "session" && <SessionDialog row={dialog.row} meeting={dialog.meeting} title="Intro call" onClose={() => setDialog(null)} onDone={({ meeting, told }) => {
+        setMeetings((prev) => [...prev.filter((m) => m.id !== meeting.id), meeting])
+        setDialog(null); setNotice(told ? `Times sent to ${dialog.row.name}. It's booked once they pick one.` : `The times are saved, but the message to ${dialog.row.name} didn't send. Let them know.`)
+      }} />}
       {dialog?.kind === "message" && <MessageDialog row={dialog.row} onClose={() => setDialog(null)} onSent={() => { setDialog(null); setNotice(`Message sent to ${dialog.row.name}.`) }} />}
       {dialog?.kind === "details" && <Details row={dialog.row} reasons={dialog.reasons} onClose={() => setDialog(null)} />}
     </main>

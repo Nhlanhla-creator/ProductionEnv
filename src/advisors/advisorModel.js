@@ -601,19 +601,48 @@ export function everEngaged(row = {}) {
   return (Array.isArray(row.statusHistory) ? row.statusHistory : []).some((h) => h && stageOf(h.status) === "engaged")
 }
 
+/**
+ * The meetings with one SME/NGO, sorted into what an advisor needs to know (24 Dec 2026): `next` is the first one
+ * agreed, `waiting` has times they can still pick, `lapsed` had times that all passed without an answer, and `held`
+ * have taken place. Times that are only suggested never count as booked.
+ */
+export function sessionsWith(row = {}, meetings = [], now = Date.now()) {
+  const t = now instanceof Date ? now.getTime() : now
+  const who = [row.smeUserId, row.smeId].filter(Boolean)
+  const mine = meetings
+    .filter((m) => who.includes(m.smeId))
+    .map((m) => ({ ...m, when: meetingDate(m), state: String(m.meetingStatus || m.status || "") }))
+    .filter((m) => m.when && !CANCELLED.test(m.state))
+  const agreed = mine.filter((m) => HELD.test(m.state)).sort((a, b) => a.when - b.when)
+  const pending = mine.filter((m) => /pending/i.test(m.state)).map((m) => ({
+    ...m, times: (m.availableDates || []).map((d) => asDate(d && d.date)).filter((d) => d && d.getTime() > t).sort((a, b) => a - b),
+  }))
+  return {
+    next: agreed.find((m) => m.when.getTime() >= t) || null,
+    upcoming: agreed.filter((m) => m.when.getTime() >= t),
+    held: agreed.filter((m) => m.when.getTime() < t),
+    waiting: pending.filter((m) => m.times.length).sort((a, b) => a.times[0] - b.times[0])[0] || null,
+    lapsed: pending.filter((m) => !m.times.length).sort((a, b) => b.when - a.when)[0] || null,
+  }
+}
+
+/** Why suggested times can't be sent, or "". */
+export function timesProblem(times = [], now = Date.now()) {
+  const set = times.filter(Boolean).map((t) => new Date(t).getTime())
+  if (!set.length) return "Add at least one time."
+  if (set.some((t) => Number.isNaN(t))) return "One of the times isn't complete."
+  if (set.some((t) => t <= now)) return "Choose times that are still to come."
+  if (new Set(set).size !== set.length) return "Two of the times are the same."
+  return ""
+}
+
 export function clientList(rows = [], meetings = [], notes = {}, now = Date.now(), { showArchived = false } = {}) {
   const t = now instanceof Date ? now.getTime() : now
   const out = { active: [], past: [], archived: 0 }
   rows.forEach((row) => {
     if (!everEngaged(row)) return
     if (row.archived) { out.archived += 1; if (!showArchived) return }
-    const who = [row.smeUserId, row.smeId].filter(Boolean)
-    const mine = meetings
-      .filter((m) => who.includes(m.smeId))
-      .map((m) => ({ ...m, when: meetingDate(m), state: String(m.meetingStatus || m.status || "") }))
-      .filter((m) => m.when && !CANCELLED.test(m.state))
-    const held = mine.filter((m) => m.when.getTime() < t && HELD.test(m.state))
-    const next = mine.filter((m) => m.when.getTime() >= t).sort((a, b) => a.when - b.when)[0] || null
+    const { next, waiting, lapsed, upcoming, held } = sessionsWith(row, meetings, t)
     const contacts = [asDate(row.lastActivity), asDate(row.updatedAt), ...held.map((m) => m.when)].filter(Boolean)
     const history = (row.statusHistory || []).filter((h) => h && stageOf(h.status) === "engaged").map((h) => asDate(h.at)).filter(Boolean)
     const note = (notes && notes[row.smeId]) || null
@@ -621,7 +650,11 @@ export function clientList(rows = [], meetings = [], notes = {}, now = Date.now(
       ...row,
       since: asDate(row.engagedAt) || history.sort((a, b) => a - b)[0] || asDate(row.createdAt),
       sessionsHeld: held.length,
+      held,
+      upcoming,
       nextSession: next ? { when: next.when, title: next.title || next.purpose || "Session", where: next.location || "" } : null,
+      waiting,
+      lapsed,
       lastContact: contacts.sort((a, b) => b - a)[0] || null,
       note: note && note.text ? note.text : "",
       noteUpdatedAt: note ? asDate(note.updatedAt) : null,
