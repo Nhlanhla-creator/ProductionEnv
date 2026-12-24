@@ -40,7 +40,7 @@ export function AddActionButton({ source, module }) {
     e.preventDefault();
     if (!valid) return;
     const due = new Date(f.due).toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
-    ctx.add({ text: f.text.trim(), owner: f.owner.trim(), module: f.module, due, original: due, tier: Number(f.tier), source });
+    ctx.add({ text: f.text.trim(), owner: f.owner.trim(), module: f.module, due, original: due, dueISO: f.due, originalISO: f.due, tier: Number(f.tier), source });
     setDone(f.text.trim()); setOpen(false); setF({ ...f, text: "", owner: "", due: "" });
   };
   return (

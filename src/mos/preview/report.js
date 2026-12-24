@@ -22,6 +22,7 @@ import DrillChart, { ScopeContext } from "./drill";
 import { ServiceContracts } from "./serviceContracts";
 import { metaFor, DATA_LABEL } from "./kpiMeta";
 import { useSession, ImportCsv } from "./setupEdit";
+import { peekSession } from "./session";
 
 /** Notes on a KPI, and values loaded from a spreadsheet (old Growth Suite audit). */
 function KpiNotesAndData({ moduleId, kpi }) {
@@ -57,7 +58,7 @@ export const REPORT_KPIS = {
   commercial: {
     "Contract delivery": [["SLAs met", "of 10", 9, 10, "up", [7, 8, 8, 9, 9, 9]], ["Customer scorecard", "of 5", 4.1, 4.5, "up", [3.6, 3.7, 3.8, 3.9, 4.0, 4.1]], ["Claims raised within 7 days", "%", 100, 100, "up", [40, 55, 70, 85, 100, 100]]],
     "Pipeline": [["Open pipeline, a year", "R m", 180, 250, "up", [90, 110, 130, 150, 165, 180]], ["Weighted pipeline, a year", "R m", 76, 90, "up", [30, 38, 45, 52, 64, 76]], ["Bid win rate", "%", 33, 40, "up", [25, 25, 30, 30, 33, 33]], ["Bids in progress", "", 2, 4, "up", [1, 1, 2, 2, 2, 2]]],
-    "Revenue concentration": [["Top customer share of revenue", "%", 97, 70, "down", [100, 100, 100, 100, 97, 97]], ["Order book", "months", 38, 36, "up", [43, 42, 41, 40, 39, 38]], ["Repeat customer rate", "%", 100, 80, "up", [100, 100, 100, 100, 100, 100]]],
+    "Revenue concentration": [["Top customer share of revenue", "%", 97, 70, "down", [100, 100, 100, 100, 97, 97]], ["Order book", "months", 38, 36, "up", [43, 42, 41, 40, 39, 38]]],
     "Customers and marketing": [["Repeat customer rate", "%", 82, 85, "up", [76, 78, 79, 80, 81, 82]], ["Net revenue retention", "%", 104, 105, "up", [98, 100, 101, 102, 103, 104]], ["Sales velocity, days lead to award", "days", 96, 75, "down", [128, 120, 112, 106, 100, 96]], ["Marketing spend", "R k", 85, 90, "down", [60, 72, 80, 95, 88, 85]]],
   },
   production: {
@@ -86,7 +87,7 @@ export const REPORT_KPIS = {
     "Productivity and efficiency": [["Revenue per employee", "R k", 219, 230, "up", [205, 208, 212, 214, 217, 219]], ["Labour cost, % of revenue", "%", 28, 27, "down", [30, 30, 29, 29, 28, 28]], ["Overtime hours", "h", 1240, 900, "down", [1500, 1450, 1390, 1320, 1280, 1240]]],
     "Capability and training": [["Training compliance", "%", 91, 95, "up", [82, 84, 86, 88, 90, 91]], ["Training spend, % of payroll", "%", 2.1, 3, "up", [1.4, 1.5, 1.7, 1.8, 2.0, 2.1]], ["Operators certified", "%", 91, 100, "up", [84, 86, 87, 89, 90, 91]]],
     "Stability and continuity": [["Staff turnover, rolling 12 months", "%", 11, 8, "down", [14, 13.5, 13, 12, 11.5, 11]], ["Absenteeism", "%", 4.8, 3, "down", [5.6, 5.4, 5.2, 5.0, 4.9, 4.8]], ["Critical-role turnover", "%", 6, 0, "down", [10, 9, 8, 7, 6, 6]]],
-    "Structure and development": [["Span of control", "people per supervisor", 14, 12, "down", [17, 16, 16, 15, 15, 14]], ["Training spend, % of payroll", "%", 1.6, 2, "up", [0.9, 1.1, 1.2, 1.4, 1.5, 1.6]]],
+    "Structure and development": [["Span of control", "people per supervisor", 14, 12, "down", [17, 16, 16, 15, 15, 14]]],
   },
   esg: {
     "Environment": [["Diesel emissions per tonne", "kg CO2e", 2.3, 2.1, "down", [2.6, 2.5, 2.5, 2.4, 2.4, 2.3]], ["Water for dust per tonne", "L", 41, 45, "down", [48, 46, 44, 43, 42, 41]]],
@@ -203,7 +204,28 @@ export function ExportBar() {
 /** One function's dashboard: KPI cards, the KPI table by category, the trend of the selected KPI with analysis, and drill-downs. */
 /** The KPI set for a function at the header's Where scope: Ocean Blue's own, or a group's sample. */
 /** The KPI set for a function, for whichever company is set up. */
-export function companyKpis(sc, fnModes, id) {
+// ─── Targets people set on KPIs and targets ───────────────────────────────────
+/** Where one function's changed targets are saved. Each sample company, division and site keeps its own. */
+export const targetsKey = (id, sc) => (!sc || !sc.register || sc.register === "ob" ? `kpis:targets:${id}` : `kpis:targets:${id}:${sc.id}`);
+/** A KPI's name, with its category when two categories share a name (a group's divisions, for example). */
+const targetIdsOf = (cats) => {
+  const seen = {};
+  Object.values(cats).flat().forEach((k) => { seen[k[0]] = (seen[k[0]] || 0) + 1; });
+  return (cat, name) => (seen[name] > 1 ? `${cat}|${name}` : name);
+};
+/** The same KPIs, with any changed target in place of the starting one. A cleared box falls back to the starting target. */
+export function withTargets(cats, targets) {
+  if (!cats || !targets || !Object.keys(targets).length) return cats;
+  const idOf = targetIdsOf(cats);
+  return Object.fromEntries(Object.entries(cats).map(([cat, list]) => [cat, list.map((k) => {
+    const v = targets[idOf(cat, k[0])];
+    return v == null || String(v).trim() === "" || !Number.isFinite(Number(v)) ? k : k.map((x, i) => (i === 3 ? Number(v) : x));
+  })]));
+}
+/** Every screen reads KPIs through here, so a target changed once shows everywhere. */
+export const companyKpis = (sc, fnModes, id) => withTargets(startingKpis(sc, fnModes, id), peekSession(targetsKey(id, sc)));
+export const functionKpis = (id) => companyKpis({ register: "ob" }, {}, id);
+function startingKpis(sc, fnModes, id) {
   if (sc.register === "karoo") return karooKpis(id, sc, fnModes, REPORT_KPIS[id]);
   if (SAMPLE_COS[sc.register]) return sampleKpis(sc.register, id, sc, REPORT_KPIS[id]);
   return REPORT_KPIS[id];
@@ -218,7 +240,8 @@ export function useKpiSource() {
 
 export function FunctionDashboard({ moduleId }) {
   const src = useKpiSource();
-  const source = src.kpis(moduleId);
+  const { fnModes } = useSetup();
+  const source = startingKpis(src.sc, fnModes, moduleId);
   if (!source) return <Card title={`${moduleById(moduleId).label} dashboard`}><div style={{ fontSize: 13, color: T.body }}>{src.sc.label} does not run {moduleById(moduleId).label.toLowerCase()} itself. Change this in Setup, Company and structure, under Who runs each function.</div></Card>;
   return <FunctionDashboardInner moduleId={moduleId} source={source} karoo={src.karoo} sc={src.sc} />;
 }
@@ -230,13 +253,15 @@ function FunctionDashboardInner({ moduleId, source, karoo, sc }) {
   const [adding, setAdding] = useState(null);
 
   const [newCat, setNewCat] = useState("");
-  const all = Object.values(cats).flat();
+  const [targets] = useSession(targetsKey(moduleId, sc), {});
+  const shown = withTargets(cats, targets);
+  const all = Object.values(shown).flat();
   const k = all.find((x) => x[0] === pick) || all[0];
   const co = useCallouts(`${moduleId}|${k[0]}`);
   const skip = [...new Set(co.list.filter((c) => c.exclude).map((c) => c.period))];
   const [lines, setLines] = useState({ target: true, baseline: true, best: true, forecast: true });
   const ref = refLines(k);
-  const heads = Object.values(cats).map((list) => list[0]).filter(Boolean).slice(0, 4);
+  const heads = Object.values(shown).map((list) => list[0]).filter(Boolean).slice(0, 4);
   const onT = all.filter((x) => status(x) === "green").length;
   const removeKpi = (cat, name) => setCats({ ...cats, [cat]: cats[cat].filter((x) => x[0] !== name) });
   // Same form as KPI setup, so a KPI added here is fully defined (formula, target by period, good when).
@@ -272,7 +297,7 @@ function FunctionDashboardInner({ moduleId, source, karoo, sc }) {
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead><tr>{["KPI", "Actual", "Target", "Trend", "Status", ""].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
               <tbody>
-                {Object.entries(cats).map(([cat, list], ci) => (
+                {Object.entries(shown).map(([cat, list], ci) => (
                   <React.Fragment key={cat}>
                     <tr><td colSpan={6} style={{ padding: "10px 10px 6px", fontSize: 12, fontWeight: 800, color: SERIES[ci % SERIES.length], borderBottom: `2px solid ${tint(SERIES[ci % SERIES.length], "40")}` }}>
                       <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>{cat}
@@ -365,7 +390,7 @@ export function FunctionCards({ onPick }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 12 }}>
       {MODULES.map((m) => {
-        const k = Object.values(REPORT_KPIS[m.id])[0][0];
+        const k = Object.values(functionKpis(m.id))[0][0];
         const st = status(k);
         return <StatCard key={m.id} color={m.color} label={`${m.short || m.label}: ${k[0]}`} value={show(k[2], k[1])} unit={`target ${show(k[3], k[1])}`} delta={tone[st][2]} good={st === "green" ? true : st === "red" ? false : undefined} spark={k[5]} onClick={() => onPick(m.id)} />;
       })}
@@ -411,10 +436,17 @@ function DataReadiness({ mod, list }) {
 }
 
 export function FunctionKpiTargets({ mod }) {
-  const cats = REPORT_KPIS[mod.id];
+  const { sc } = useKpiSource();
+  const { fnModes } = useSetup();
+  const cats = startingKpis(sc, fnModes, mod.id);
+  return cats ? <KpiTargetsTable mod={mod} cats={cats} sc={sc} /> : null;
+}
+
+function KpiTargetsTable({ mod, cats, sc }) {
+  const idOf = targetIdsOf(cats);
   const priorities = (FUNCTION_STRATEGY.find((f) => f.module === mod.id) || { priorities: [] }).priorities;
   const priorityOf = (name) => (priorities.find((p) => p.kpi.toLowerCase() === name.toLowerCase()) || {}).title;
-  const [targets, setTargets] = useSession(`kpis:targets:${mod.id}`, {});
+  const [targets, setTargets] = useSession(targetsKey(mod.id, sc), {});
   const [open, setOpen] = useState(null);
   const all = Object.values(cats).flat();
   const counts = { current: 0, stale: 0, missing: 0, na: 0 };
@@ -431,7 +463,7 @@ export function FunctionKpiTargets({ mod }) {
             <React.Fragment key={cat}>
               <tr><td colSpan={7} style={{ padding: "10px 10px 4px", fontSize: 12, fontWeight: 800, color: SERIES[ci % SERIES.length] }}>{cat}</td></tr>
               {list.map((k) => {
-                const t = targets[k[0]] ?? k[3]; const kk = [k[0], k[1], k[2], Number(t), k[4], k[5]]; const st = status(kk);
+                const tid = idOf(cat, k[0]); const typed = targets[tid] ?? k[3]; const kk = withTargets({ [cat]: [k] }, { [k[0]]: typed })[cat][0]; const t = kk[3]; const st = status(kk);
                 const amber = k[4] === "up" ? +(t * 0.95).toFixed(2) : +(t * 1.05).toFixed(2);
                 const m = metaFor(mod, k, priorityOf(k[0])); const isOpen = open === k[0];
                 const noData = m.state === "missing" || m.state === "na";
@@ -443,7 +475,7 @@ export function FunctionKpiTargets({ mod }) {
                       <td style={td}><Pill color={m.why.startsWith("Strategy") ? "#fff" : T.body} bg={m.why.startsWith("Strategy") ? mod.color : "#EEEEEE"}>{m.why.startsWith("Strategy") ? "Strategy" : "Sector pack"}</Pill></td>
                       <td style={{ ...td, fontSize: 13 }}>{m.owner}</td>
                       <td style={{ ...td, fontWeight: 700, color: noData ? T.muted : T.ink, whiteSpace: "nowrap" }}>{noData ? "No value" : show(k[2], k[1])}{m.state === "stale" && <div style={{ fontSize: 11, fontWeight: 600, color: DATA_LABEL.stale[1] }}>as of {m.asOf}</div>}</td>
-                      <td style={td}><input aria-label={`Target for ${k[0]}`} type="number" value={t} onChange={(e) => setTargets({ ...targets, [k[0]]: e.target.value })} style={{ width: 80, border: `1px solid ${T.line}`, borderRadius: 7, padding: "4px 6px", fontSize: 13 }} /> <span style={{ fontSize: 12, color: T.muted }}>{k[1]}</span></td>
+                      <td style={td}><input aria-label={`Target for ${k[0]}`} type="number" value={typed} onChange={(e) => setTargets({ ...targets, [tid]: e.target.value })} style={{ width: 80, border: `1px solid ${T.line}`, borderRadius: 7, padding: "4px 6px", fontSize: 13 }} /> <span style={{ fontSize: 12, color: T.muted }}>{k[1]}</span></td>
                       <td style={td}>{noData || m.state === "stale" ? <Pill color={DATA_LABEL[m.state][1]} bg={tint(DATA_LABEL[m.state][1], "1A")}>{DATA_LABEL[m.state][0]}</Pill> : <Pill color={tone[st][0]} bg={tone[st][1]}>{tone[st][2]}</Pill>}</td>
                     </tr>
                     {isOpen && (

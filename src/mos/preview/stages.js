@@ -8,7 +8,7 @@ import { ResponsiveContainer } from "./chartKit";
 import { ArrowRight, CalendarRange } from "lucide-react";
 import { T, Card, Pill, Icon, StatusDot, STATUS, Banner, tint, th, td } from "./ui";
 import { MODULES, moduleById, FUNCTION_STRATEGY, TIERS } from "./data";
-import { REPORT_KPIS, PLAN_KPIS, isPlanKpi } from "./report";
+import { functionKpis, PLAN_KPIS, isPlanKpi } from "./report";
 import { legend } from "./period";
 import { SupplyForecast, ProcurementPlan, SourcingWorkspace, SupplierManagement } from "./supply";
 import { CommercialExecute } from "./commercialMos";
@@ -68,7 +68,7 @@ const unitShow = (v, u) => (u === "R m" ? `R${v}m` : u === "R k" ? `R${v}k` : u 
 
 /** Forecast for one function: each KPI projected three months ahead from its last six months. */
 function FunctionOutlook({ mod }) {
-  const all = Object.values(REPORT_KPIS[mod.id]).flat();
+  const all = Object.values(functionKpis(mod.id)).flat();
   const rows = all.filter((k) => isPlanKpi(mod.id, k[0]));
   return (
     <Card title={`${mod.label} forecast KPIs`} aside={`The ${rows.length} KPIs ${mod.label} forecasts; the other ${all.length - rows.length} are reported in Report`} accent={mod.color}>

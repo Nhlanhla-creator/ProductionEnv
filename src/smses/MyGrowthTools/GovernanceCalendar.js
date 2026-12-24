@@ -1735,7 +1735,7 @@ BIG Marketplace Team`;
         <div style={{ backgroundColor: "#ffffff", border: "1px solid #e8ddd4", borderRadius: "8px", padding: "16px", position: embedded ? "static" : "sticky", top: "16px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", paddingBottom: "10px", borderBottom: "2px solid #e8ddd4" }}>
             <h3 style={{ margin: 0, fontSize: "16px", color: "#372C27", display: "flex", alignItems: "center", gap: "8px" }}>
-              <FaBell size={13} /> Upcoming Meetings
+              <FaBell size={13} /> Upcoming company meetings
             </h3>
             <span style={{ fontSize: "11px", color: "#6B6B6B", backgroundColor: "#f7f3f0", border: "1px solid #e8ddd4", borderRadius: "10px", padding: "2px 8px" }}>
               {upcomingMeetings.length}

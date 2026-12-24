@@ -2,17 +2,19 @@
  * Meeting screens: what is flashed on the screen when each group meets. Shift start, daily production,
  * weekly management scorecard (balanced scorecard), function meetings, monthly EXCO and the quarterly board.
  * Each meeting starts from a template that its chair can change (add, remove, reorder tiles; changes logged).
- * EXCO and the board run on the whole-company report. Present opens the screen full size; starting the meeting
- * freezes the figures so a later replay shows what the room saw. Decisions and actions go to Review.
+ * EXCO and the board run on the whole-company report. Present opens the screen full size. Starting the meeting keeps
+ * a copy of its KPIs and actions, so the screen holds still until the meeting closes. Decisions, comments, the layout
+ * and the last closed meetings are saved with the company (session.js).
  * Ocean Blue has its shift-level figures; other companies' screens are built from their own KPIs.
  */
 import React, { useEffect, useState } from "react";
 import { Presentation, Pencil, ArrowUp, ArrowDown, X, Plus, RotateCcw, Lock, Maximize2, FileDown, ArrowUpRight, Clock } from "lucide-react";
 import { T, Card, Pill, Sparkline, PALETTE as P, tint, th, td } from "./ui";
-import { TIERS, GOALS, RISKS, HANDOFFS, DOWNTIME_PARETO, MARGIN_BRIDGE, LINEUP, ALERTS, moduleById } from "./data";
+import { MODULES, TIERS, GOALS, RISKS, HANDOFFS, DOWNTIME_PARETO, MARGIN_BRIDGE, LINEUP, ALERTS, moduleById } from "./data";
 import { useKpiSource } from "./report";
 import { useActions, AddActionButton } from "./actions";
 import { useSetup } from "./setup";
+import { useSession } from "./session";
 
 const btn = { display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 8, padding: "5px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
 const dark = { ...btn, background: T.shale, color: "#fff", border: `1px solid ${T.shale}` };
@@ -180,24 +182,28 @@ export const MEETING_LIST = [
   ...TIERS.slice(3),
 ].map((m, i) => ({ ...m, id: m.id || `m${i}` }));
 
-const STORE = {};
-const storeOf = (key, tpl) => { if (!STORE[key]) STORE[key] = { tiles: [...TEMPLATES[tpl].tiles], log: [], frozen: null, decisions: [], comments: {} }; return STORE[key]; };
+const LOG_KEPT = 60, PAST_KEPT = 26;
+const newMeeting = (tpl) => ({ tiles: [...TEMPLATES[tpl].tiles], log: [], frozen: null, decisions: [], comments: {}, past: [] });
 
 function Screen({ meeting, reg, go, presenting, onClose }) {
   const { kpis } = useKpiSource();
   const actionsCtx = useActions();
   const tpl = templateOf(meeting);
-  const s = storeOf(`${reg}:${meeting.id}`, tpl);
-  const [, bump] = useState(0);
+  const [s, save] = useSession(`meeting:${reg}:${meeting.id}`, () => newMeeting(tpl));
   const [editing, setEditing] = useState(false);
   const [pick, setPick] = useState("");
-  const set = (fn, what) => { fn(); if (what) s.log.unshift({ when: nowLabel(), what }); bump((n) => n + 1); };
+  const set = (patch, what) => save((cur) => ({ ...cur, ...(typeof patch === "function" ? patch(cur) : patch), ...(what ? { log: [{ when: nowLabel(), what }, ...cur.log].slice(0, LOG_KEPT) } : {}) }));
+  const liveActions = actionsCtx ? actionsCtx.actions : [];
+  // What the room sees when the meeting starts, kept until it closes.
+  const start = () => set({ frozen: { at: nowLabel(), kpis: Object.fromEntries(MODULES.map((m) => [m.id, kpis(m.id) || {}])), actions: liveActions } }, "Meeting started: figures frozen");
+  // Decisions and comments belong to the meeting that made them, so the next one starts clean.
+  const close = () => set((cur) => ({ frozen: null, decisions: [], comments: {}, past: [{ started: cur.frozen.at, closed: nowLabel(), decisions: cur.decisions, comments: cur.comments }, ...cur.past].slice(0, PAST_KEPT) }), "Meeting closed");
   const ctx = {
-    ob: reg === "ob", kp: (fn) => kpis(fn), go, mod: meeting.module, actions: actionsCtx ? actionsCtx.actions : [],
-    comments: s.comments, setComment: (k, v) => set(() => { s.comments[k] = v; }),
-    decisions: s.decisions, addDecision: (text) => set(() => s.decisions.unshift({ text, when: nowLabel() }), `Decision recorded: ${text}`),
+    ob: reg === "ob", kp: (fn) => (s.frozen ? s.frozen.kpis[fn] : kpis(fn)), go, mod: meeting.module, actions: s.frozen ? s.frozen.actions : liveActions,
+    comments: s.comments, setComment: (k, v) => set((cur) => ({ comments: { ...cur.comments, [k]: v } })),
+    decisions: s.decisions, addDecision: (text) => set((cur) => ({ decisions: [{ text, when: nowLabel() }, ...cur.decisions] }), `Decision recorded: ${text}`),
   };
-  const move = (i, d) => set(() => { const t = s.tiles; [t[i], t[i + d]] = [t[i + d], t[i]]; }, `Moved "${TILES[s.tiles[i]].title}"`);
+  const move = (i, d) => set((cur) => { const t = [...cur.tiles]; [t[i], t[i + d]] = [t[i + d], t[i]]; return { tiles: t }; }, `Moved "${TILES[s.tiles[i]].title}"`);
   const unused = Object.keys(TILES).filter((k) => !s.tiles.includes(k));
   const big = presenting;
   return (
@@ -209,12 +215,12 @@ function Screen({ meeting, reg, go, presenting, onClose }) {
         </div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
           {s.frozen
-            ? <Pill color="#fff" bg={T.shale}><Lock size={11} aria-hidden="true" style={{ marginRight: 4 }} />Figures frozen at {s.frozen}</Pill>
+            ? <Pill color="#fff" bg={T.shale}><Lock size={11} aria-hidden="true" style={{ marginRight: 4 }} />Figures frozen at {s.frozen.at}</Pill>
             : <span style={{ fontSize: 12, color: big ? "#D7CCC8" : T.muted, display: "inline-flex", alignItems: "center", gap: 4 }}><Clock size={12} aria-hidden="true" /> Live: data as at {nowLabel()}</span>}
-          {!s.frozen && <button onClick={() => set(() => { s.frozen = nowLabel(); }, "Meeting started: figures frozen")} style={dark}><Lock size={12} aria-hidden="true" /> Start meeting</button>}
-          {s.frozen && <button onClick={() => set(() => { s.frozen = null; }, "Meeting closed")} style={btn}>Close meeting</button>}
+          {!s.frozen && <button onClick={start} style={dark}><Lock size={12} aria-hidden="true" /> Start meeting</button>}
+          {s.frozen && <button onClick={close} style={btn}>Close meeting</button>}
           {!big && <button onClick={() => setEditing(!editing)} style={btn} aria-pressed={editing}><Pencil size={12} aria-hidden="true" /> {editing ? "Done customising" : "Customise"}</button>}
-          {(tpl === "board" || tpl === "exco") && <button onClick={() => set(() => {}, `${tpl === "board" ? "Board pack" : "Pre-read pack"} as PDF: available when the reports go live`)} style={btn}><FileDown size={12} aria-hidden="true" /> {tpl === "board" ? "Board pack (PDF)" : "Pre-read (PDF)"}</button>}
+          {(tpl === "board" || tpl === "exco") && <button onClick={() => set({}, `${tpl === "board" ? "Board pack" : "Pre-read pack"} as PDF: available when the reports go live`)} style={btn}><FileDown size={12} aria-hidden="true" /> {tpl === "board" ? "Board pack (PDF)" : "Pre-read (PDF)"}</button>}
           <AddActionButton source={meeting.name} module={meeting.module || "production"} />
           {big ? <button onClick={onClose} style={{ ...btn }} aria-label="Leave presenter mode"><X size={13} aria-hidden="true" /> Close</button> : null}
         </div>
@@ -225,8 +231,8 @@ function Screen({ meeting, reg, go, presenting, onClose }) {
           <select aria-label="Tile to add" value={pick} onChange={(e) => setPick(e.target.value)} style={{ border: `1px solid ${T.line}`, borderRadius: 7, padding: "5px 7px", fontSize: 12 }}>
             <option value="">Add a tile…</option>{unused.map((k) => <option key={k} value={k}>{TILES[k].title}</option>)}
           </select>
-          <button disabled={!pick} onClick={() => set(() => { s.tiles.push(pick); setPick(""); }, `Added "${TILES[pick].title}"`)} style={btn}><Plus size={12} aria-hidden="true" /> Add</button>
-          <button onClick={() => set(() => { s.tiles = [...TEMPLATES[tpl].tiles]; }, "Reset to the template")} style={btn}><RotateCcw size={12} aria-hidden="true" /> Reset to template</button>
+          <button disabled={!pick} onClick={() => { set((cur) => ({ tiles: [...cur.tiles, pick] }), `Added "${TILES[pick].title}"`); setPick(""); }} style={btn}><Plus size={12} aria-hidden="true" /> Add</button>
+          <button onClick={() => set({ tiles: [...TEMPLATES[tpl].tiles] }, "Reset to the template")} style={btn}><RotateCcw size={12} aria-hidden="true" /> Reset to template</button>
         </div>
       )}
       <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${big ? 380 : 330}px, 1fr))`, gap: 12 }}>
@@ -240,7 +246,7 @@ function Screen({ meeting, reg, go, presenting, onClose }) {
                   {editing ? <>
                     <button disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move ${t.title} up`} style={{ ...btn, padding: "3px 6px" }}><ArrowUp size={12} aria-hidden="true" /></button>
                     <button disabled={i === s.tiles.length - 1} onClick={() => move(i, 1)} aria-label={`Move ${t.title} down`} style={{ ...btn, padding: "3px 6px" }}><ArrowDown size={12} aria-hidden="true" /></button>
-                    <button onClick={() => set(() => { s.tiles = s.tiles.filter((x) => x !== id); }, `Removed "${t.title}"`)} aria-label={`Remove ${t.title}`} style={{ ...btn, padding: "3px 6px" }}><X size={12} aria-hidden="true" /></button>
+                    <button onClick={() => set((cur) => ({ tiles: cur.tiles.filter((x) => x !== id) }), `Removed "${t.title}"`)} aria-label={`Remove ${t.title}`} style={{ ...btn, padding: "3px 6px" }}><X size={12} aria-hidden="true" /></button>
                   </> : !big && <button onClick={() => go(t.to[0], t.to[1] || null)} aria-label={`Open the evidence for ${t.title}`} style={{ ...btn, padding: "3px 7px" }}><ArrowUpRight size={12} aria-hidden="true" /></button>}
                 </span>
               </div>
@@ -249,6 +255,20 @@ function Screen({ meeting, reg, go, presenting, onClose }) {
           );
         })}
       </div>
+      {!big && s.past.length > 0 && (
+        <Card title="Past meetings" aside={`${s.past.length} kept`}>
+          {s.past.map((p, i) => (
+            <details key={`${p.started}-${i}`} style={{ padding: "6px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13, color: T.ink }}>
+              <summary style={{ cursor: "pointer", fontWeight: 600 }}>{p.started} <span style={{ color: T.muted, fontWeight: 400 }}>· {p.decisions.length} decision{p.decisions.length === 1 ? "" : "s"}</span></summary>
+              <div style={{ display: "grid", gap: 4, padding: "6px 0" }}>
+                {p.decisions.map((d, n) => <Line key={n} tone={T.shale}>{d.text}</Line>)}
+                {Object.entries(p.comments).filter(([, v]) => v).map(([k, v]) => <Line key={k} tone={T.muted}>{(BSC.find((b) => b.id === k) || { label: k }).label}: {v}</Line>)}
+                {!p.decisions.length && !Object.values(p.comments).some(Boolean) && <Empty>No decisions or comments were recorded.</Empty>}
+              </div>
+            </details>
+          ))}
+        </Card>
+      )}
       {!big && s.log.length > 0 && (
         <Card title="This meeting's log" aside={`${s.log.length} entr${s.log.length === 1 ? "y" : "ies"}`}>
           {s.log.slice(0, 8).map((l, i) => <div key={i} style={{ fontSize: 12, color: T.body, padding: "3px 0" }}><span style={{ color: T.muted }}>{l.when}</span> · {l.what}</div>)}

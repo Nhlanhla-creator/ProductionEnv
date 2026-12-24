@@ -104,6 +104,10 @@ const SCENARIOS = {
   late: ["Inyanga pays 2 weeks late", { 5: -31, 7: 31, 9: -36, 11: 36 }, "Both January and February payments slip two weeks."],
   fuel: ["Diesel up 10%", Object.fromEntries(Array.from({ length: 13 }, (_, i) => [i, -0.8])), "About R0.8m more on fuel every week."],
 };
+const BUFFER = 30;
+/** The first week the balance is below the buffer. The lowest week can come much later, so warn on this one. */
+export const firstBelow = (rows, buffer) => rows.find((r) => r.balance < buffer) || null;
+const weekYear = (w) => `${w} ${/^W5\d$/.test(w) ? 2026 : 2027}`;
 /** Forecast, Finance: the next 13 weeks of cash, its lowest point, the date and how far above the buffer it stays. */
 export function CashForecast() {
   const [sc, setSc] = useState("base");
@@ -113,7 +117,8 @@ export function CashForecast() {
   adds.forEach((a) => { const i = WEEKS.indexOf(a.week); const v = Math.abs(Number(a.amount) || 0); if (i >= 0) delta[i] = (delta[i] || 0) + (a.kind === "Receipt" ? v : -v); });
   let b = 44.8;
   const rows = WEEKS.map((w, i) => { const net = IN[i] - OUT[i] + (delta[i] || 0); b = +(b + net).toFixed(1); return { w, in: IN[i] + Math.max(0, delta[i] || 0), out: -(OUT[i] - Math.min(0, delta[i] || 0)), balance: b }; });
-  const low = Math.min(...rows.map((r) => r.balance)); const lowW = rows.find((r) => r.balance === low).w; const head = +(low - 30).toFixed(1);
+  const low = Math.min(...rows.map((r) => r.balance)); const lowW = rows.find((r) => r.balance === low).w; const head = +(low - BUFFER).toFixed(1);
+  const breach = firstBelow(rows, BUFFER);
   return (
     <>
     <Card title="Cash: the next 13 weeks" aside="Weekly receipts and payments; closing balance against the R30m buffer" accent={T.shale}>
@@ -123,10 +128,11 @@ export function CashForecast() {
         <span style={{ fontSize: 12, color: T.muted }}>{why}</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10, marginBottom: 8 }}>
-        {[["Lowest balance", `R${low}m`, head < 0 ? T.bad : head < 5 ? T.warn : T.good], ["When", lowW === "W1" || /^W\d$|^W1[0-1]$/.test(lowW) ? `${lowW} 2027` : `${lowW} 2026`, T.ink], ["Headroom over the R30m buffer", `${head < 0 ? "−" : ""}R${Math.abs(head)}m`, head < 0 ? T.bad : head < 5 ? T.warn : T.good], ["Cash today", "R44.8m", T.ink]].map(([l, v, c]) => (
+        {[["First week below the buffer", breach ? weekYear(breach.w) : "None", breach ? T.bad : T.good], ["Lowest balance", `R${low}m`, head < 0 ? T.bad : head < 5 ? T.warn : T.good], ["Lowest week", weekYear(lowW), T.ink], ["Headroom over the R30m buffer", `${head < 0 ? "−" : ""}R${Math.abs(head)}m`, head < 0 ? T.bad : head < 5 ? T.warn : T.good], ["Cash today", "R44.8m", T.ink]].map(([l, v, c]) => (
           <div key={l} style={{ border: `1px solid ${T.line}`, borderRadius: 10, padding: "8px 10px" }}><div style={{ fontSize: 11, color: T.muted }}>{l}</div><div style={{ fontSize: 20, fontWeight: 800, color: c }}>{v}</div></div>
         ))}
       </div>
+      {breach && <div role="alert" style={{ background: T.badSoft, borderLeft: `5px solid ${T.bad}`, borderRadius: 10, padding: "8px 12px", fontSize: 13, color: T.ink, marginBottom: 8 }}><strong>Cash drops below the R{BUFFER}m buffer in {weekYear(breach.w)}, to {rm(breach.balance)}.</strong>{breach.w !== lowW ? ` It is lowest in ${weekYear(lowW)}, at ${rm(low)}. Act before the first date.` : ""}</div>}
       <ResponsiveContainer width="100%" height={250}>
         <ComposedChart data={rows} margin={{ top: 10, right: 12, left: -6 }} stackOffset="sign">
           <CartesianGrid vertical={false} stroke={T.line} /><XAxis dataKey="w" {...axis} /><YAxis {...axis} />
@@ -135,6 +141,7 @@ export function CashForecast() {
           <Bar dataKey="out" name="Payments" fill={P.copper} stackId="c" barSize={16} />
           <Line dataKey="balance" name="Closing balance" stroke={T.ink} strokeWidth={3} dot={{ r: 3 }} />
           <ReferenceLine y={30} stroke={T.bad} strokeDasharray="5 4" label={{ value: "Buffer R30m", position: "insideTopRight", fontSize: 11, fill: T.bad }} />
+          {breach && breach.w !== lowW && <ReferenceLine x={breach.w} stroke={T.bad} strokeWidth={2} label={{ value: `Below buffer ${breach.w}`, position: "insideTop", fontSize: 11, fill: T.bad }} />}
           <ReferenceLine x={lowW} stroke={T.warn} strokeDasharray="3 3" label={{ value: `Low point ${lowW}`, position: "insideTop", fontSize: 11, fill: T.warn }} />
         </ComposedChart>
       </ResponsiveContainer>
