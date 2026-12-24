@@ -2239,7 +2239,7 @@ const handleUpdateRole = async (memberId, newRole) => {
               margin: "0.5rem 0 0 0",
             }}
           >
-            These actions cannot be undone. Please proceed with caution.
+            Deleting starts a 30-day countdown. For the first 7 days you can keep it with one click.
           </p>
         </div>
 
@@ -2274,7 +2274,7 @@ const handleUpdateRole = async (memberId, newRole) => {
                   margin: 0,
                 }}
               >
-                Remove a specific role from your account
+                Pick one or more roles to delete. Their details are removed after 30 days.
               </p>
             </div>
             <button
@@ -2324,7 +2324,7 @@ const handleUpdateRole = async (memberId, newRole) => {
                   margin: 0,
                 }}
               >
-                Permanently delete your account and all associated data
+                Delete every role. Your personal details are removed after 30 days; anonymous figures stay in BIG’s insights.
               </p>
             </div>
             <button

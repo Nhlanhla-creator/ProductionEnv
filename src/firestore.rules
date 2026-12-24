@@ -404,6 +404,18 @@ service cloud.firestore {
     && get(/databases/$(database)/documents/companies/$(company)).data.get('createdBy', '') != targetUid
     && get(/databases/$(database)/documents/companies/$(company)).data.get('ownerId', '') != targetUid;
   }
+  // Members start or stop their own account deletion (ADM-11, 24 Dec 2026, additive; console line 4, published 24 Dec).
+  // Only roles and the deletion fields change, and only to roles the member already has or portal roles.
+  match /users/{uid} {
+   allow update: if self(uid)
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['roles', 'deletionPending', 'deletionRoles', 'deletedAt'])
+    && request.resource.data.get('roles', {}) is map
+    && request.resource.data.get('roles', {}).keys().hasOnly(resource.data.get('roles', {}).keys().concat(resource.data.get('roleArray', [])).concat(sharedRuleList1()))
+    && request.resource.data.get('deletionPending', false) is bool
+    && request.resource.data.get('deletionRoles', []) is list
+    && request.resource.data.get('deletionRoles', []).hasOnly(resource.data.get('roles', {}).keys().concat(resource.data.get('roleArray', [])).concat(sharedRuleList1()));
+  }
+
   match /users/{uid} {
    allow update: if mayManageMemberAccess(uid, resource.data)
     && changesOnly(['accessPermissions'])
