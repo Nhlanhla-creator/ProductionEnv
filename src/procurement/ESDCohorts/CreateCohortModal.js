@@ -107,10 +107,10 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
             <Layers size={20} color="#D4AF37" />
             <div>
               <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "var(--wl-bg, #FAF7F2)" }}>
-                Create Enterprise Development Cohort
+                Add a programme
               </h3>
               <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
-                Structured multi-supplier development and readiness accelerator
+                A group of businesses you support together
               </div>
             </div>
           </div>
@@ -138,12 +138,12 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
         <form onSubmit={handleSubmit} style={{ padding: "20px 24px", overflowY: "auto" }}>
           {/* Program Type Selection */}
           <div style={{ marginBottom: "16px" }}>
-            <label style={labelStyle}>Program Development Type *</label>
+            <label style={labelStyle}>Type of programme *</label>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" }}>
               {[
-                { id: "ED", label: "Enterprise Dev (ED)", desc: "Exempt & qualifying micro SMEs/NGOs" },
-                { id: "SD", label: "Supplier Dev (SD)", desc: "Active supply chain vendors" },
-                { id: "ESD", label: "Combined (ESD)", desc: "Full lifecycle enterprise & supplier dev" },
+                { id: "ED", label: "Enterprise development", desc: "Small businesses new to you" },
+                { id: "SD", label: "Supplier development", desc: "Your current suppliers" },
+                { id: "ESD", label: "Both together", desc: "New businesses and suppliers" },
               ].map((t) => (
                 <button
                   key={t.id}
@@ -169,12 +169,12 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
 
           {/* Cohort Name */}
           <div style={{ marginBottom: "14px" }}>
-            <label style={labelStyle}>Program / Cohort Title *</label>
+            <label style={labelStyle}>Programme name *</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. 2026 Host Community Mining Consumables Accelerator"
+              placeholder="e.g. 2027 local supplier programme"
               style={inputStyle}
               required
             />
@@ -183,7 +183,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
           {/* Sponsor & Category */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "14px" }}>
             <div>
-              <label style={labelStyle}>Funding Sponsor *</label>
+              <label style={labelStyle}>Who pays for it *</label>
               <input
                 type="text"
                 value={sponsor}
@@ -193,7 +193,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
               />
             </div>
             <div>
-              <label style={labelStyle}>Category Focus *</label>
+              <label style={labelStyle}>Type of business *</label>
               <input
                 type="text"
                 value={category}
@@ -207,11 +207,11 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
 
           {/* Objective */}
           <div style={{ marginBottom: "14px" }}>
-            <label style={labelStyle}>Program Strategic Objective *</label>
+            <label style={labelStyle}>What it should achieve *</label>
             <textarea
               value={objective}
               onChange={(e) => setObjective(e.target.value)}
-              placeholder="e.g. Develop local Black-owned manufacturers and safety equipment suppliers to achieve Tier 1 commercial readiness."
+              placeholder="e.g. Help 10 local manufacturers win their first contract with us."
               rows={2}
               style={{ ...inputStyle, resize: "vertical" }}
               required
@@ -221,7 +221,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
           {/* Budget & Lead Owner */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "14px" }}>
             <div>
-              <label style={labelStyle}>Budget Envelope</label>
+              <label style={labelStyle}>Budget</label>
               <input
                 type="text"
                 value={budgetEnvelope}
@@ -231,7 +231,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
               />
             </div>
             <div>
-              <label style={labelStyle}>Lead ESD Manager / Owner *</label>
+              <label style={labelStyle}>Who runs it *</label>
               <input
                 type="text"
                 value={owner}
@@ -244,7 +244,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
 
           {/* Sites & Dates */}
           <div style={{ marginBottom: "14px" }}>
-            <label style={labelStyle}>Target Operating Sites (comma separated)</label>
+            <label style={labelStyle}>Sites (put a comma between them)</label>
             <input
               type="text"
               value={sites}
@@ -256,7 +256,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "20px" }}>
             <div>
-              <label style={labelStyle}>Start Date</label>
+              <label style={labelStyle}>Start date</label>
               <input
                 type="date"
                 value={startDate}
@@ -266,7 +266,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
               />
             </div>
             <div>
-              <label style={labelStyle}>Target Graduation / End Date</label>
+              <label style={labelStyle}>End date</label>
               <input
                 type="date"
                 value={endDate}
@@ -312,7 +312,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
                 gap: "6px",
               }}
             >
-              <Plus size={15} /> Create Cohort
+              <Plus size={15} /> Add programme
             </button>
           </div>
         </form>

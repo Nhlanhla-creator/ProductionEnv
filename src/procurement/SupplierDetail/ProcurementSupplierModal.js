@@ -26,6 +26,7 @@ import {
 } from "lucide-react"
 import { NOT_PROVIDED, bbbeeLabel, documentsText, given } from "../data/supplierFacts"
 import PillarScores from "./PillarScores"
+import { day, say } from "../data/words"
 
 export default function ProcurementSupplierModal({
   supplier,
@@ -70,10 +71,10 @@ export default function ProcurementSupplierModal({
 
   const tabs = [
     { id: "score", label: "BIG Score", icon: Award },
-    { id: "overview", label: "Entity Profile", icon: Building },
-    { id: "capabilities", label: "Products & Services", icon: Layers },
+    { id: "overview", label: "About", icon: Building },
+    { id: "capabilities", label: "Products and services", icon: Layers },
     { id: "documents", label: "Documents", icon: FileText },
-    { id: "interactions", label: `Interactions (${supplierInteractions.length})`, icon: FileQuestion },
+    { id: "interactions", label: `Requests (${supplierInteractions.length})`, icon: FileQuestion },
   ]
 
   return (
@@ -183,7 +184,7 @@ export default function ProcurementSupplierModal({
                   gap: "6px",
                 }}
               >
-                <Send size={14} /> Request Info (RFI)
+                <Send size={14} /> Ask for information
               </button>
             )}
 
@@ -207,7 +208,7 @@ export default function ProcurementSupplierModal({
                   gap: "6px",
                 }}
               >
-                <Building size={14} /> Portal Handoff
+                <Building size={14} /> Register with us
               </button>
             )}
 
@@ -231,7 +232,7 @@ export default function ProcurementSupplierModal({
                   gap: "6px",
                 }}
               >
-                <FileCheck size={14} /> Stage Decision
+                <FileCheck size={14} /> Record a decision
               </button>
             )}
 
@@ -314,10 +315,10 @@ export default function ProcurementSupplierModal({
               >
                 <div>
                   <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>
-                    Platform Readiness BIG Score
+                    BIG Score
                   </div>
                   <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)", marginTop: "2px" }}>
-                    {bigScore === null ? "No score yet" : bigScore >= 75 ? "Commercial Ready (Tier 1)" : bigScore >= 50 ? "Emerging Supplier (Tier 2)" : "Development Candidate (ESD)"}
+                    {bigScore === null ? "No score yet" : bigScore >= 75 ? "Ready to supply corporates" : bigScore >= 50 ? "Getting ready" : "Needs support first"}
                   </div>
                   <div style={{ fontSize: "0.775rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "4px" }}>
                     {documentsText(supplier.documentCount)}
@@ -355,27 +356,27 @@ export default function ProcurementSupplierModal({
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "8px", padding: "18px" }}>
                 <h4 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                  Company Registration & Identifiers
+                  Registration
                 </h4>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", fontSize: "0.8rem" }}>
-                  <div>Trading Name: <strong>{given(entity.tradingName, supplier.name)}</strong></div>
-                  <div>Registered Name: <strong>{given(entity.registeredName, supplier.registeredName)}</strong></div>
-                  <div>Registration / CIPC No: <strong>{given(entity.registrationNumber, legal.registrationNumber)}</strong></div>
+                  <div>Trading name: <strong>{given(entity.tradingName, supplier.name)}</strong></div>
+                  <div>Registered name: <strong>{given(entity.registeredName, supplier.registeredName)}</strong></div>
+                  <div>CIPC registration number: <strong>{given(entity.registrationNumber, legal.registrationNumber)}</strong></div>
                   <div>Tax number: <strong>{given(legal.taxNumber) === NOT_PROVIDED ? NOT_PROVIDED : "On record"}</strong></div>
-                  <div>B-BBEE Level: <strong>{bbbeeLevel}</strong></div>
-                  <div>Entity Type: <strong>{given(entity.entityType)}</strong></div>
+                  <div>B-BBEE level: <strong>{bbbeeLevel}</strong></div>
+                  <div>Type of business: <strong>{given(entity.entityType)}</strong></div>
                 </div>
               </div>
 
               <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "8px", padding: "18px" }}>
                 <h4 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                  Operating Footprint & Sites
+                  Where it works
                 </h4>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", fontSize: "0.8rem" }}>
-                  <div>Primary Facility Location: <strong>{location}</strong></div>
-                  <div>Service Reach: <strong>{given(supplier.serviceAreas)}</strong></div>
-                  <div>Years in Operation: <strong>{given(entity.yearsInOperation, entity.yearsOperating)}</strong></div>
-                  <div>Physical Address: <strong>{given(entity.physicalAddress)}</strong></div>
+                  <div>Main site: <strong>{location}</strong></div>
+                  <div>Areas served: <strong>{given(supplier.serviceAreas)}</strong></div>
+                  <div>Years in business: <strong>{given(entity.yearsInOperation, entity.yearsOperating)}</strong></div>
+                  <div>Address: <strong>{given(entity.physicalAddress)}</strong></div>
                 </div>
               </div>
             </div>
@@ -386,7 +387,7 @@ export default function ProcurementSupplierModal({
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "8px", padding: "18px" }}>
                 <h4 style={{ margin: "0 0 12px 0", fontSize: "0.9rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                  Offering Scope & Categories
+                  What it offers
                 </h4>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "14px" }}>
                   {allCategories && allCategories.length > 0 ? (
@@ -417,7 +418,7 @@ export default function ProcurementSupplierModal({
             <div>
               <div style={{ marginBottom: "16px" }}>
                 <h4 style={{ margin: "0 0 4px 0", fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                  Statutory Evidence & Documents
+                  Documents
                 </h4>
                 <p style={{ margin: 0, fontSize: "0.775rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                   What the supplier has uploaded. BIG hasn't checked these documents: ask for a copy before you award work.
@@ -468,10 +469,10 @@ export default function ProcurementSupplierModal({
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
                 <div>
                   <h4 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                    Auditable Interaction Threads
+                    Requests and replies
                   </h4>
                   <p style={{ margin: "2px 0 0 0", fontSize: "0.775rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-                    Recorded RFIs, stage decisions, and supplier responses for this organisation.
+                    What you asked this supplier for, and its replies.
                   </p>
                 </div>
 
@@ -495,7 +496,7 @@ export default function ProcurementSupplierModal({
                       gap: "4px",
                     }}
                   >
-                    <Send size={13} /> New RFI
+                    <Send size={13} /> Ask for information
                   </button>
                 )}
               </div>
@@ -512,7 +513,7 @@ export default function ProcurementSupplierModal({
                     fontSize: "0.825rem",
                   }}
                 >
-                  No prior interactions or RFIs recorded for this supplier. Click "New RFI" to initiate communication.
+                  You haven't asked this supplier for anything yet.
                 </div>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -540,14 +541,14 @@ export default function ProcurementSupplierModal({
                             color: item.status === "Resolved" ? "#2E7D32" : item.status === "Submitted" ? "#1565C0" : "#E65100",
                           }}
                         >
-                          {item.status}
+                          {say(item.status)}
                         </span>
                       </div>
                       <div style={{ fontSize: "0.775rem", color: "var(--wl-text-muted, #6D4C41)", marginBottom: "6px" }}>
                         {item.details}
                       </div>
                       <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #A89482)" }}>
-                        Issued by <strong>{item.createdBy}</strong> ({new Date(item.createdAt).toLocaleDateString()}) · Due: {item.dueDate}
+                        Sent by <strong>{item.createdBy}</strong> on {day(item.createdAt)} · Reply by {day(item.dueDate)}
                       </div>
                     </div>
                   ))}
@@ -580,7 +581,7 @@ export default function ProcurementSupplierModal({
               cursor: "pointer",
             }}
           >
-            Close Dossier
+            Close
           </button>
         </div>
       </div>

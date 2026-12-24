@@ -13,6 +13,7 @@ import {
   Lock,
 } from "lucide-react"
 import { documentsText, given, scoreText } from "../data/supplierFacts"
+import { say } from "../data/words"
 
 const GATE_TYPES = [
   "Tender Readiness Gate (Commercial / SLA)",
@@ -147,7 +148,7 @@ export default function StageDecisionModal({
             <FileCheck size={20} color="#D4AF37" />
             <div>
               <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "var(--wl-bg, #FAF7F2)" }}>
-                Auditable Stage-Gate Governance Decision
+                Record a decision
               </h3>
               <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
                 Target: <strong>{supplier.name}</strong> · Category: {supplier.offeringCategory || "General"}
@@ -210,21 +211,21 @@ export default function StageDecisionModal({
 
           {/* Gate Selection */}
           <div style={{ marginBottom: "14px" }}>
-            <label style={labelStyle}>Stage Gate under Evaluation *</label>
+            <label style={labelStyle}>What you're deciding on *</label>
             <select
               value={gateType}
               onChange={(e) => setGateType(e.target.value)}
               style={inputStyle}
             >
               {GATE_TYPES.map((g) => (
-                <option key={g} value={g}>{g}</option>
+                <option key={g} value={g}>{say(g)}</option>
               ))}
             </select>
           </div>
 
           {/* Decision Outcome Selector */}
           <div style={{ marginBottom: "16px" }}>
-            <label style={labelStyle}>Gate Decision Outcome *</label>
+            <label style={labelStyle}>Your decision *</label>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px" }}>
               {OUTCOMES.map((o) => {
                 const isSelected = outcome === o.id
@@ -243,10 +244,10 @@ export default function StageDecisionModal({
                     }}
                   >
                     <div style={{ fontSize: "0.8rem", fontWeight: 700, color: o.color }}>
-                      {o.id}
+                      {say(o.id)}
                     </div>
                     <div style={{ fontSize: "0.68rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>
-                      {o.id === "Approved" ? "Gate Cleared" : o.id === "Conditional" ? "Remediation" : "Discontinued"}
+                      {o.id === "Approved" ? "Go ahead" : o.id === "Conditional" ? "Something to fix first" : "Don't go ahead"}
                     </div>
                   </div>
                 )
@@ -257,7 +258,7 @@ export default function StageDecisionModal({
           {/* Approver & Reviewer Row */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "14px" }}>
             <div>
-              <label style={labelStyle}>Lead Approver / Sign-Off *</label>
+              <label style={labelStyle}>Decided by *</label>
               <input
                 type="text"
                 value={approver}
@@ -267,7 +268,7 @@ export default function StageDecisionModal({
               />
             </div>
             <div>
-              <label style={labelStyle}>Technical Reviewer / Second Sign-Off</label>
+              <label style={labelStyle}>Checked by</label>
               <input
                 type="text"
                 value={reviewer}
@@ -280,17 +281,17 @@ export default function StageDecisionModal({
           {/* Conditional Requirements (if conditional) */}
           {outcome === "Conditional" && (
             <div style={{ marginBottom: "14px" }}>
-              <label style={labelStyle}>Conditional Remediation Requirements *</label>
+              <label style={labelStyle}>Conditions *</label>
               <textarea
                 value={conditionalRequirements}
                 onChange={(e) => setConditionalRequirements(e.target.value)}
-                placeholder="e.g. Approved subject to receipt of updated Tax Pin within 14 calendar days and satisfactory site sample test."
+                placeholder="e.g. Send a new tax PIN within 14 days."
                 rows={2}
                 style={{ ...inputStyle, borderColor: "#D4AF37", resize: "vertical" }}
                 required
               />
               <div style={{ fontSize: "0.72rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "3px" }}>
-                These mandatory requirements must be verified before progressing to contract award.
+                Check these before you award a contract.
               </div>
             </div>
           )}
@@ -298,14 +299,14 @@ export default function StageDecisionModal({
           {/* Rejection Code (if rejected) */}
           {outcome === "Rejected" && (
             <div style={{ marginBottom: "14px" }}>
-              <label style={labelStyle}>Root Cause Rejection Code *</label>
+              <label style={labelStyle}>Why not *</label>
               <select
                 value={rejectionCode}
                 onChange={(e) => setRejectionCode(e.target.value)}
                 style={{ ...inputStyle, borderColor: "#C62828" }}
               >
                 {REJECTION_CODES.map((r) => (
-                  <option key={r} value={r}>{r}</option>
+                  <option key={r} value={r}>{say(r)}</option>
                 ))}
               </select>
             </div>
@@ -313,17 +314,17 @@ export default function StageDecisionModal({
 
           {/* Justification & Audit Log */}
           <div style={{ marginBottom: "20px" }}>
-            <label style={labelStyle}>Evaluation Findings & Justification *</label>
+            <label style={labelStyle}>Your reason *</label>
             <textarea
               value={justification}
               onChange={(e) => setJustification(e.target.value)}
-              placeholder="Provide a comprehensive auditable explanation of the findings, evidence inspected, and commercial reasoning..."
+              placeholder="Say what you looked at and why you decided this"
               rows={3}
               style={{ ...inputStyle, resize: "vertical" }}
               required
             />
             <div style={{ fontSize: "0.72rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "3px" }}>
-              Logged permanently in the compliance audit trail for statutory and tender review.
+              Kept with your decisions and shown in Reports.
             </div>
           </div>
 
@@ -362,7 +363,7 @@ export default function StageDecisionModal({
                 gap: "6px",
               }}
             >
-              <CheckCircle2 size={15} /> Record Auditable Decision
+              <CheckCircle2 size={15} /> Save decision
             </button>
           </div>
         </form>

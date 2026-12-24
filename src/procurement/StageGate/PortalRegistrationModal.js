@@ -14,6 +14,8 @@ import {
   Info,
   Hash,
 } from "lucide-react"
+import { Link } from "react-router-dom"
+import { say } from "../data/words"
 
 const HANDOFF_STATUSES = [
   "Invited to External Portal",
@@ -36,12 +38,13 @@ export default function PortalRegistrationModal({
   const org = buyerProfile?.organisation || {}
 
   const defaultPortalUrl = env.portalUrl || ""
-  const defaultERP = env.primaryERP || "SAP S/4HANA"
+  const defaultERP = env.primaryERP || ""
   const defaultInstructions =
-    env.onboardingInstructions ||
-    "Upload registered CIPC certificate, verified SARS Tax Pin, valid COIDA letter of good standing, and confirmed banking details less than 3 months old."
+    buyerProfile?.demandContext?.onboardingInstructions ||
+    "Upload your CIPC certificate, SARS tax PIN, COIDA letter of good standing and a bank confirmation letter less than 3 months old."
 
-  const [portalUrl, setPortalUrl] = useState(defaultPortalUrl)
+  // Kept in one place, our profile. An earlier registration keeps the page it was sent to.
+  const portalUrl = defaultPortalUrl || existingHandoff?.portalUrl || ""
   const [referenceNumber, setReferenceNumber] = useState("")
   const [status, setStatus] = useState(HANDOFF_STATUSES[0])
   const [instructions, setInstructions] = useState(defaultInstructions)
@@ -49,19 +52,17 @@ export default function PortalRegistrationModal({
 
   useEffect(() => {
     if (existingHandoff) {
-      setPortalUrl(existingHandoff.portalUrl || defaultPortalUrl)
       setReferenceNumber(existingHandoff.referenceNumber || "")
       setStatus(existingHandoff.status || HANDOFF_STATUSES[0])
       setInstructions(existingHandoff.instructions || defaultInstructions)
       setNotes(existingHandoff.notes || "")
     } else {
-      setPortalUrl(defaultPortalUrl)
       setReferenceNumber("")
       setStatus(HANDOFF_STATUSES[0])
       setInstructions(defaultInstructions)
       setNotes("")
     }
-  }, [existingHandoff, defaultPortalUrl, defaultInstructions, isOpen])
+  }, [existingHandoff, defaultInstructions, isOpen])
 
   if (!isOpen || !supplier) return null
 
@@ -74,7 +75,7 @@ export default function PortalRegistrationModal({
       supplierCategory: supplier.offeringCategory || "General",
       portalUrl: portalUrl.trim(),
       erpSystem: defaultERP,
-      referenceNumber: referenceNumber.trim() || `REF-${Math.floor(100000 + Math.random() * 900000)}`,
+      referenceNumber: referenceNumber.trim(),
       status,
       instructions: instructions.trim(),
       notes: notes.trim(),
@@ -151,7 +152,7 @@ export default function PortalRegistrationModal({
             <Building size={20} color="#D4AF37" />
             <div>
               <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 700, color: "var(--wl-bg, #FAF7F2)" }}>
-                External Portal Coexistence & Handoff
+                Register this supplier with us
               </h3>
               <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
                 Supplier: <strong>{supplier.name}</strong> ({supplier.offeringCategory || "General"})
@@ -180,73 +181,29 @@ export default function PortalRegistrationModal({
 
         {/* Modal Body */}
         <form onSubmit={handleSubmit} style={{ padding: "20px 24px", overflowY: "auto" }}>
-          {/* Zero Scraping & Security Boundary Banner */}
-          <div
-            style={{
-              background: "var(--wl-bg, #FFF8F0)",
-              border: "1px solid var(--wl-border, #E8D5C4)",
-              borderRadius: "8px",
-              padding: "12px 14px",
-              marginBottom: "18px",
-              display: "flex",
-              alignItems: "flex-start",
-              gap: "10px",
-            }}
-          >
-            <ShieldCheck size={20} color="#2E7D32" style={{ flexShrink: 0, marginTop: "2px" }} />
-            <div>
-              <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                Zero-Scraping Credential Boundary
-              </div>
-              <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px", lineHeight: "1.4" }}>
-                The platform acts as a readiness pre-qualification engine. In adherence to strict security standards, 
-                we do not request, store, or scrape external ERP/portal passwords. Supplier submissions occur directly 
-                within the buyer&apos;s authorized portal.
-              </div>
-            </div>
-          </div>
+          <p style={{ display: "flex", gap: "8px", margin: "0 0 18px", fontSize: "0.85rem", color: "var(--wl-text, #4A352F)" }}>
+            <ShieldCheck size={18} color="#2E7D32" style={{ flexShrink: 0 }} aria-hidden="true" />
+            The supplier registers on your own page. BIG never asks for or keeps its passwords.
+          </p>
 
-          {/* External Portal URL with Launch Button */}
-          <div style={{ marginBottom: "14px" }}>
-            <label style={labelStyle}>Official Buyer Portal URL *</label>
-            <div style={{ display: "flex", gap: "8px" }}>
-              <input
-                type="url"
-                value={portalUrl}
-                onChange={(e) => setPortalUrl(e.target.value)}
-                style={inputStyle}
-                required
-              />
-              <a
-                href={portalUrl || undefined}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  padding: "9px 14px",
-                  background: "var(--wl-primary, #4A352F)",
-                  color: "var(--wl-bg, #FAF7F2)",
-                  borderRadius: "6px",
-                  textDecoration: "none",
-                  fontSize: "0.8rem",
-                  fontWeight: 600,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                Open Portal <ExternalLink size={14} />
+          <div style={{ marginBottom: "14px", fontSize: "0.85rem", color: "var(--wl-text, #4A352F)" }}>
+            <div style={labelStyle}>Your supplier registration page</div>
+            {portalUrl ? (
+              <a href={portalUrl} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", overflowWrap: "anywhere" }}>
+                {portalUrl} <ExternalLink size={13} aria-hidden="true" />
               </a>
-            </div>
-            <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
-              Underlying Vendor Master: <strong>{defaultERP}</strong> · Managed by: {org.tradingName || "your organisation"}
-            </div>
+            ) : (
+              <span>Not given yet.</span>
+            )}{" "}
+            <Link to="/procurement/profile" onClick={onClose} style={{ color: "inherit", fontWeight: 600, whiteSpace: "nowrap" }}>
+              {portalUrl ? "Change it in our profile" : "Add it in our profile"}
+            </Link>
           </div>
 
           {/* Reference Number & Status Row */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "14px" }}>
             <div>
-              <label style={labelStyle}>Portal Application / Vendor Ref #</label>
+              <label style={labelStyle}>Supplier number or reference</label>
               <div style={{ position: "relative" }}>
                 <Hash size={14} color="var(--wl-text-muted, #8D6E63)" style={{ position: "absolute", left: "10px", top: "11px" }} />
                 <input
@@ -260,14 +217,14 @@ export default function PortalRegistrationModal({
             </div>
 
             <div>
-              <label style={labelStyle}>Handoff Lifecycle Status *</label>
+              <label style={labelStyle}>Where it is now *</label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
                 style={inputStyle}
               >
                 {HANDOFF_STATUSES.map((st) => (
-                  <option key={st} value={st}>{st}</option>
+                  <option key={st} value={st}>{say(st)}</option>
                 ))}
               </select>
             </div>
@@ -275,7 +232,7 @@ export default function PortalRegistrationModal({
 
           {/* Onboarding Instructions */}
           <div style={{ marginBottom: "14px" }}>
-            <label style={labelStyle}>Required Evidence & Upload Instructions</label>
+            <label style={labelStyle}>What the supplier must send</label>
             <textarea
               value={instructions}
               onChange={(e) => setInstructions(e.target.value)}
@@ -283,17 +240,17 @@ export default function PortalRegistrationModal({
               style={{ ...inputStyle, resize: "vertical" }}
             />
             <div style={{ fontSize: "0.72rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "3px" }}>
-              Standard prerequisite checklist delivered to the supplier for seamless onboarding.
+              Kept with this registration.
             </div>
           </div>
 
           {/* Handoff Audit Notes */}
           <div style={{ marginBottom: "20px" }}>
-            <label style={labelStyle}>Internal Notes & Handoff Comments (Optional)</label>
+            <label style={labelStyle}>Our own notes (optional)</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Supplier notified via email. Awaiting SAP master data code generation from shared services."
+              placeholder="e.g. Emailed the supplier. Waiting for its supplier number."
               rows={2}
               style={{ ...inputStyle, resize: "vertical" }}
             />
@@ -334,7 +291,7 @@ export default function PortalRegistrationModal({
                 gap: "6px",
               }}
             >
-              <CheckCircle2 size={15} /> Save Handoff Reference
+              <CheckCircle2 size={15} /> Save
             </button>
           </div>
         </form>

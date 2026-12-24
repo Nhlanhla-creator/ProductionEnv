@@ -74,10 +74,10 @@ export default function SupplierCompareModal({
             <Scale size={20} color="#D4AF37" />
             <div>
               <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 600, color: "var(--wl-bg, #FAF7F2)" }}>
-                Supplier Fit Comparison ({selectedSuppliers.length} suppliers)
+                Compare suppliers ({selectedSuppliers.length} suppliers)
               </h2>
               <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
-                Evaluating against Standard Procurement Requirement v1.0
+                Against what your profile says you need
               </div>
             </div>
           </div>
@@ -113,9 +113,9 @@ export default function SupplierCompareModal({
             gap: "8px",
           }}
         >
-          <span style={{ fontWeight: 600 }}>Notice:</span>
+          <span style={{ fontWeight: 600 }}>Note:</span>
           <span>
-            Comparison preserves category scope and Passport versions to ensure unlike supplier operational scopes are not evaluated as equivalent.
+            Suppliers in different categories do different work, so compare like with like.
           </span>
         </div>
 
@@ -154,7 +154,7 @@ export default function SupplierCompareModal({
 
             {/* Requirement Fit Row */}
             <div style={{ padding: "14px 16px", background: "var(--wl-bg, #FEFCFA)", fontWeight: 600, color: "var(--wl-primary, #5D4037)", borderBottom: "1px solid var(--wl-border, #E8D5C4)", borderRight: "1px solid var(--wl-border, #E8D5C4)" }}>
-              Requirement Fit %
+              Match
             </div>
             {selectedSuppliers.map((s) => (
               <div
@@ -190,13 +190,13 @@ export default function SupplierCompareModal({
                   color: "var(--wl-primary, #4A352F)",
                 }}
               >
-                {s.bigScore !== null ? `${s.bigScore}/100` : "Under Review"}
+                {s.bigScore !== null ? `${s.bigScore}/100` : "No score yet"}
               </div>
             ))}
 
-            {/* Passport Status Row */}
+            {/* Passport Row */}
             <div style={{ padding: "14px 16px", background: "var(--wl-bg, #FEFCFA)", fontWeight: 600, color: "var(--wl-primary, #5D4037)", borderBottom: "1px solid var(--wl-border, #E8D5C4)", borderRight: "1px solid var(--wl-border, #E8D5C4)" }}>
-              Passport Status
+              Passport
             </div>
             {selectedSuppliers.map((s) => (
               <div
@@ -278,7 +278,7 @@ export default function SupplierCompareModal({
 
             {/* Action Row */}
             <div style={{ padding: "14px 16px", background: "var(--wl-bg, #FEFCFA)", fontWeight: 600, color: "var(--wl-primary, #5D4037)", borderRight: "1px solid var(--wl-border, #E8D5C4)" }}>
-              Inspect Action
+              Open
             </div>
             {selectedSuppliers.map((s) => (
               <div
@@ -305,7 +305,7 @@ export default function SupplierCompareModal({
                     cursor: "pointer",
                   }}
                 >
-                  View Detail
+                  Open profile
                 </button>
               </div>
             ))}
@@ -335,7 +335,7 @@ export default function SupplierCompareModal({
               cursor: "pointer",
             }}
           >
-            Close Comparison
+            Close
           </button>
         </div>
       </div>

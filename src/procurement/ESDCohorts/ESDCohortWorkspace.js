@@ -29,6 +29,7 @@ import {
   ExternalLink,
 } from "lucide-react"
 import { NOT_PROVIDED, programmeScores, scoreText } from "../data/supplierFacts"
+import { day, say } from "../data/words"
 import { samplesAllowed } from "../../utils/siteMode"
 import { useESDCohorts } from "../hooks/useESDCohorts"
 import { useProcurementMatches } from "../hooks/useProcurementMatches"
@@ -39,10 +40,10 @@ import CohortDetailView from "./CohortDetailView"
 import ProcurementSupplierModal from "../SupplierDetail/ProcurementSupplierModal"
 
 const ESD_TABS = [
-  { id: "setup", label: "Program Setup", icon: Settings, description: "Add & configure ED, SD, or ESD programs" },
-  { id: "matching", label: "Matching", icon: Search, description: "Auto-matched & applied supplier candidates" },
-  { id: "cohorts", label: "Cohorts", icon: Users, description: "Accepted/enrolled supplier tracks & tracking" },
-  { id: "portfolio", label: "Portfolio", icon: BarChart3, description: "Multi-program overview & enterprise analytics" },
+  { id: "setup", label: "Set up", icon: Settings, description: "Add a programme" },
+  { id: "matching", label: "Find businesses", icon: Search, description: "Businesses that match or applied" },
+  { id: "cohorts", label: "Programmes", icon: Users, description: "The businesses you support" },
+  { id: "portfolio", label: "Overview", icon: BarChart3, description: "All programmes together" },
 ]
 
 const SAMPLE_APPLICATIONS = [
@@ -244,14 +245,14 @@ export default function ESDCohortWorkspace() {
                   textTransform: "uppercase",
                 }}
               >
-                ESD Programs
+                ESD
               </span>
               <span style={{ fontSize: "0.8rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-                Enterprise & Supplier Development Lifecycle (Catalyst Restructured)
+                Enterprise and supplier development
               </span>
             </div>
             <h1 style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)", margin: 0 }}>
-              Enterprise & Supplier Development (ESD) Programs
+              Supplier development
             </h1>
           </div>
 
@@ -272,7 +273,7 @@ export default function ESDCohortWorkspace() {
                 cursor: "pointer",
               }}
             >
-              <Plus size={15} /> Add Program (ED / SD / ESD)
+              <Plus size={15} /> Add a programme
             </button>
           </div>
         </div>
@@ -318,10 +319,10 @@ export default function ESDCohortWorkspace() {
         <div style={{ padding: "28px 36px", maxWidth: "1400px", margin: "0 auto" }}>
           <div style={{ marginBottom: "20px" }}>
             <h3 style={{ margin: "0 0 4px 0", fontSize: "1.1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-              Program Setup & Development Tracks
+              Choose a type of programme
             </h3>
             <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-              Add and configure Enterprise Development (ED), Supplier Development (SD), or combined ESD programs without re-entering corporate profile data.
+              Your organisation's details come from your profile, so you only fill in the programme.
             </p>
           </div>
 
@@ -330,15 +331,15 @@ export default function ESDCohortWorkspace() {
             <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "20px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px" }}>
                 <span style={{ background: "#E8F5E9", color: "#2E7D32", padding: "2px 8px", borderRadius: "4px", fontSize: "0.7rem", fontWeight: 700 }}>
-                  TRACK 1
+                  ED
                 </span>
-                <span style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>5 B-BBEE Points</span>
+                <span style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>Up to 5 B-BBEE points</span>
               </div>
               <h4 style={{ margin: "0 0 6px", fontSize: "1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                Enterprise Development (ED)
+                Enterprise development (ED)
               </h4>
               <p style={{ margin: "0 0 16px", fontSize: "0.8rem", color: "var(--wl-text-muted, #6D4C41)", lineHeight: "1.4" }}>
-                Target exempt micro-enterprises (EMEs) and qualifying small enterprises (QSEs) not currently on your direct vendor list.
+                Help small businesses (EMEs and QSEs) that don't supply you yet.
               </p>
               <button
                 onClick={() => setIsCreateCohortOpen(true)}
@@ -356,22 +357,22 @@ export default function ESDCohortWorkspace() {
                   gap: "6px",
                 }}
               >
-                <Plus size={13} /> Add ED Program
+                <Plus size={13} /> Add ED programme
               </button>
             </div>
 
             <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "20px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px" }}>
                 <span style={{ background: "#E3F2FD", color: "#1565C0", padding: "2px 8px", borderRadius: "4px", fontSize: "0.7rem", fontWeight: 700 }}>
-                  TRACK 2
+                  SD
                 </span>
-                <span style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>10 B-BBEE Points</span>
+                <span style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>Up to 10 B-BBEE points</span>
               </div>
               <h4 style={{ margin: "0 0 6px", fontSize: "1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                Supplier Development (SD)
+                Supplier development (SD)
               </h4>
               <p style={{ margin: "0 0 16px", fontSize: "0.8rem", color: "var(--wl-text-muted, #6D4C41)", lineHeight: "1.4" }}>
-                Focus on active supply chain vendors to close operational capacity gaps and expand purchase order allocations.
+                Help your current suppliers grow so they can take on more of your work.
               </p>
               <button
                 onClick={() => setIsCreateCohortOpen(true)}
@@ -389,22 +390,22 @@ export default function ESDCohortWorkspace() {
                   gap: "6px",
                 }}
               >
-                <Plus size={13} /> Add SD Program
+                <Plus size={13} /> Add SD programme
               </button>
             </div>
 
             <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "20px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px" }}>
                 <span style={{ background: "#FFF3E0", color: "#E65100", padding: "2px 8px", borderRadius: "4px", fontSize: "0.7rem", fontWeight: 700 }}>
-                  TRACK 3
+                  ESD
                 </span>
-                <span style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>Full ESD Suite</span>
+                <span style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>Counts for both</span>
               </div>
               <h4 style={{ margin: "0 0 6px", fontSize: "1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                Combined (ESD) Accelerator
+                Both together (ESD)
               </h4>
               <p style={{ margin: "0 0 16px", fontSize: "0.8rem", color: "var(--wl-text-muted, #6D4C41)", lineHeight: "1.4" }}>
-                End-to-end pipeline providing diagnostic auditing, grant/loan capital matching, and guaranteed tender access.
+                Help new businesses and current suppliers in one programme.
               </p>
               <button
                 onClick={() => setIsCreateCohortOpen(true)}
@@ -422,7 +423,7 @@ export default function ESDCohortWorkspace() {
                   gap: "6px",
                 }}
               >
-                <Plus size={13} /> Add Combined ESD
+                <Plus size={13} /> Add ESD programme
               </button>
             </div>
           </div>
@@ -431,7 +432,7 @@ export default function ESDCohortWorkspace() {
           <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", overflow: "hidden" }}>
             <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--wl-border, #E6D7C3)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h4 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                Configured Development Programs ({cohorts.length})
+                Your programmes ({cohorts.length})
               </h4>
               <button
                 onClick={() => setIsCreateCohortOpen(true)}
@@ -446,18 +447,18 @@ export default function ESDCohortWorkspace() {
                   cursor: "pointer",
                 }}
               >
-                + New Program Setup
+                + Add a programme
               </button>
             </div>
 
             <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.825rem" }}>
               <thead>
                 <tr style={{ background: "var(--wl-bg, #F5EFEB)", borderBottom: "1px solid var(--wl-border, #E6D7C3)" }}>
-                  <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>Program Name</th>
-                  <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>Track Type</th>
-                  <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>Sponsor & Envelope</th>
-                  <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>Category & Sites</th>
-                  <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>Enrolled SMEs/NGOs</th>
+                  <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>Programme</th>
+                  <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>Type</th>
+                  <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>Sponsor and budget</th>
+                  <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>Category and sites</th>
+                  <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>SMEs/NGOs supported</th>
                   <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)", textAlign: "center" }}>Status</th>
                 </tr>
               </thead>
@@ -471,6 +472,7 @@ export default function ESDCohortWorkspace() {
                     <td style={{ padding: "14px 16px" }}>
                       <span
                         style={{
+                          display: "inline-block",
                           padding: "3px 8px",
                           borderRadius: "4px",
                           fontSize: "0.725rem",
@@ -489,7 +491,7 @@ export default function ESDCohortWorkspace() {
                               : "#E65100",
                         }}
                       >
-                        {c.programType || "ESD"}
+                        {say(c.programType || "ESD")}
                       </span>
                     </td>
                     <td style={{ padding: "14px 16px", color: "var(--wl-primary, #5D4037)" }}>
@@ -524,19 +526,19 @@ export default function ESDCohortWorkspace() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "12px" }}>
             <div>
               <h3 style={{ margin: "0 0 4px 0", fontSize: "1.1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                Matching Candidates (Auto-Matched & Applied)
+                Businesses you could support
               </h3>
               <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-                Consolidated pool of algorithmic matches from your directory and incoming applicant SMEs/NGOs for ESD cohort onboarding.
+                SMEs/NGOs that match what you need, and those that applied.
               </p>
             </div>
 
             {/* Filter Toggle: All vs Auto-Matched vs Applied */}
             <div style={{ display: "flex", gap: "8px" }}>
               {[
-                { id: "all", label: `All Candidates (${combinedMatchingCandidates.length})` },
-                { id: "auto", label: `Auto-Matched (${suppliers.length})` },
-                { id: "applied", label: `Applied (${SAMPLE_APPLICATIONS.length})` },
+                { id: "all", label: `All (${combinedMatchingCandidates.length})` },
+                { id: "auto", label: `Matched (${suppliers.length})` },
+                { id: "applied", label: `Applied (${combinedMatchingCandidates.length - suppliers.length})` },
               ].map((pill) => (
                 <button
                   key={pill.id}
@@ -564,7 +566,7 @@ export default function ESDCohortWorkspace() {
             <Search size={16} color="var(--wl-text-muted, #8D6E63)" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)" }} />
             <input
               type="text"
-              placeholder="Search candidate by company, category, location..."
+              placeholder="Search by name, category or place"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               style={{
@@ -585,12 +587,12 @@ export default function ESDCohortWorkspace() {
             <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.825rem" }}>
               <thead>
                 <tr style={{ background: "var(--wl-primary, #4A352F)", color: "var(--wl-bg, #FAF7F2)" }}>
-                  <th style={{ padding: "12px 16px" }}>Candidate Entity</th>
-                  <th style={{ padding: "12px 16px" }}>Source</th>
-                  <th style={{ padding: "12px 16px" }}>Category & Location</th>
+                  <th style={{ padding: "12px 16px" }}>Business</th>
+                  <th style={{ padding: "12px 16px" }}>How we found them</th>
+                  <th style={{ padding: "12px 16px" }}>Category and place</th>
                   <th style={{ padding: "12px 16px", textAlign: "center" }}>BIG Score</th>
-                  <th style={{ padding: "12px 16px" }}>Primary 5C Diagnostic Gap</th>
-                  <th style={{ padding: "12px 16px" }}>Target Track</th>
+                  <th style={{ padding: "12px 16px" }}>What to work on</th>
+                  <th style={{ padding: "12px 16px" }}>Suggested programme</th>
                   <th style={{ padding: "12px 16px", textAlign: "center" }}>Action</th>
                 </tr>
               </thead>
@@ -612,7 +614,7 @@ export default function ESDCohortWorkspace() {
                           color: cand.source === "Auto-Matched" ? "var(--wl-primary, #5D4037)" : "#1565C0",
                         }}
                       >
-                        {cand.source}
+                        {cand.source === "Auto-Matched" ? "Matched" : cand.source}
                       </span>
                     </td>
                     <td style={{ padding: "14px 16px", color: "var(--wl-primary, #5D4037)" }}>
@@ -647,7 +649,7 @@ export default function ESDCohortWorkspace() {
                           whiteSpace: "nowrap",
                         }}
                       >
-                        Enroll into Cohort
+                        Add to a programme
                       </button>
                     </td>
                   </tr>
@@ -692,7 +694,7 @@ export default function ESDCohortWorkspace() {
                     <Search size={16} color="var(--wl-text-muted, #8D6E63)" style={{ position: "absolute", left: "10px", top: "10px" }} />
                     <input
                       type="text"
-                      placeholder="Search cohorts by name, sponsor, category..."
+                      placeholder="Search programmes by name, sponsor or category"
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       style={{
@@ -771,7 +773,7 @@ export default function ESDCohortWorkspace() {
                             {c.status}
                           </span>
                           <span style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-                            {c.members?.length || 0} SMEs/NGOs Enrolled
+                            {c.members?.length || 0} SMEs/NGOs supported
                           </span>
                         </div>
 
@@ -784,22 +786,22 @@ export default function ESDCohortWorkspace() {
 
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", background: "var(--wl-bg, #FAF7F2)", borderRadius: "8px", padding: "12px", marginBottom: "16px" }}>
                           <div>
-                            <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>Program Track</div>
-                            <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>{c.programType || "ESD"}</div>
+                            <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>Type</div>
+                            <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>{say(c.programType || "ESD")}</div>
                           </div>
                           <div>
-                            <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>Corporate Sponsor</div>
+                            <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>Sponsor</div>
                             <div style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>{c.sponsor}</div>
                           </div>
                           <div>
-                            <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>Improvement Score</div>
+                            <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>Change in BIG Score</div>
                             <div style={{ fontSize: "0.8rem", fontWeight: 700, color: delta >= 0 ? "#2E7D32" : "#D32F2F" }}>
                               {delta === null ? "No scores yet" : `${delta >= 0 ? "+" : ""}${delta} (${cAvgBaseline} to ${cAvgCurrent})`}
                             </div>
                           </div>
                           <div>
-                            <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>Target Completion</div>
-                            <div style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>{c.endDate || "Ongoing"}</div>
+                            <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #8D6E63)" }}>Ends</div>
+                            <div style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>{day(c.endDate, "Ongoing")}</div>
                           </div>
                         </div>
                       </div>
@@ -826,7 +828,7 @@ export default function ESDCohortWorkspace() {
                           gap: "6px",
                         }}
                       >
-                        Manage Cohort & Development Plans <ArrowRight size={15} />
+                        Open programme <ArrowRight size={15} />
                       </button>
                     </div>
                   )
@@ -844,53 +846,53 @@ export default function ESDCohortWorkspace() {
         <div style={{ padding: "28px 36px", maxWidth: "1400px", margin: "0 auto" }}>
           <div style={{ marginBottom: "20px" }}>
             <h3 style={{ margin: "0 0 4px 0", fontSize: "1.1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-              ESD Portfolio Executive Overview
+              All programmes together
             </h3>
             <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--wl-text-muted, #8D6E63)" }}>
-              Multi-program performance dashboard, B-BBEE scorecard recognition, and commercial contract allocation.
+              What your programmes add up to, from your saved records.
             </p>
           </div>
 
           {/* Key Metrics Bar */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px", marginBottom: "24px" }}>
             <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "16px 20px" }}>
-              <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>Active Programs</div>
+              <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>Programmes</div>
               <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)", marginTop: "4px" }}>{totalCohorts}</div>
-              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>ED, SD, & ESD combined tracks</div>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>ED, SD and ESD</div>
             </div>
             <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "16px 20px" }}>
-              <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>Enrolled SMEs/NGOs</div>
+              <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>SMEs/NGOs supported</div>
               <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)", marginTop: "4px" }}>{totalEnrolled}</div>
-              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>Active developmental incubation</div>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>Across all programmes</div>
             </div>
             <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "16px 20px" }}>
-              <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>Active Interventions</div>
+              <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>Support given</div>
               <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#D4AF37", marginTop: "4px" }}>{allInterventionsCount}</div>
-              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>Targeted 5C gap closures</div>
+              <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #6D4C41)", marginTop: "2px" }}>Coaching, funding and other help</div>
             </div>
             <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "16px 20px" }}>
-              <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>Commercial Awards</div>
+              <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--wl-text-muted, #8D6E63)", textTransform: "uppercase" }}>Contracts awarded</div>
               <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#2E7D32", marginTop: "4px" }}>{totalAwards}</div>
-              <div style={{ fontSize: "0.725rem", color: "#2E7D32", marginTop: "2px" }}>Direct procurement contracts issued</div>
+              <div style={{ fontSize: "0.725rem", color: "#2E7D32", marginTop: "2px" }}>To businesses you support</div>
             </div>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
             <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "20px" }}>
               <h4 style={{ margin: "0 0 12px 0", fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                Program Strategic Objectives
+                What a good programme does
               </h4>
               <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "0.825rem", color: "var(--wl-primary, #5D4037)", lineHeight: "1.8" }}>
-                <li>Close statutory compliance & certification gaps for local host community suppliers.</li>
-                <li>Provide targeted grant & loan capital matching to finance equipment acquisition.</li>
-                <li>Fast-track high-potential SMEs/NGOs from Tier 2/3 subcontracts to direct vendor contracts.</li>
-                <li>Benchmark quarterly BIG score trajectory against sector enterprise baselines.</li>
+                <li>Helps businesses near your sites get their documents and certificates in order.</li>
+                <li>Helps them find grants and loans for equipment.</li>
+                <li>Moves strong SMEs/NGOs from subcontracts to working with you directly.</li>
+                <li>Checks each quarter whether BIG Scores are going up.</li>
               </ul>
             </div>
 
             <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "20px" }}>
               <h4 style={{ margin: "0 0 12px 0", fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                Quick Portfolio Actions
+                Go to
               </h4>
               <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                 <button
@@ -911,7 +913,7 @@ export default function ESDCohortWorkspace() {
                     alignItems: "center",
                   }}
                 >
-                  <span>Configure Program Tracks (ED, SD, ESD)</span>
+                  <span>Add a programme</span>
                   <ChevronRight size={15} />
                 </button>
                 <button
@@ -932,7 +934,7 @@ export default function ESDCohortWorkspace() {
                     alignItems: "center",
                   }}
                 >
-                  <span>Review Matching Candidates & 5C Gaps</span>
+                  <span>Find businesses to support</span>
                   <ChevronRight size={15} />
                 </button>
                 <button
@@ -953,7 +955,7 @@ export default function ESDCohortWorkspace() {
                     alignItems: "center",
                   }}
                 >
-                  <span>Open Active Cohorts & Member Workspaces</span>
+                  <span>Open your programmes</span>
                   <ChevronRight size={15} />
                 </button>
               </div>

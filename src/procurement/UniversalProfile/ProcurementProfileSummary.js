@@ -268,7 +268,7 @@ export default function ProcurementProfileSummary({
     { label: "Approver Email Address", value: decisions.procurementOfficerEmail },
     { label: "Approval Authority Threshold", value: decisions.approvalThreshold },
     { label: "Technical & SHEQ Reviewer", value: decisions.technicalReviewer },
-    { label: "ESD Program Lead", value: decisions.esdManager },
+    { label: "Supplier development lead", value: decisions.esdManager },
     { label: "Sourcing Workflow Model", value: decisions.workflowType },
     { label: "Conflict of Interest Declaration", value: yesNo(decisions.conflictOfInterestMandatory, "Mandatory Prior to Award", "Standard") },
   ]

@@ -3,6 +3,7 @@
 import React, { useState } from "react"
 import { X, Users, Award, ShieldCheck, Plus, CheckCircle } from "lucide-react"
 import { documentsText, scoreText } from "../data/supplierFacts"
+import { say } from "../data/words"
 
 const FIVE_C_CONSTRAINTS = [
   "Capital (Cash flow, working capital, credit lines)",
@@ -21,7 +22,7 @@ export default function AddMemberModal({
 }) {
   const [selectedSupplierId, setSelectedSupplierId] = useState("")
   const [primaryConstraint, setPrimaryConstraint] = useState(FIVE_C_CONSTRAINTS[0])
-  const [initialIntervention, setInitialIntervention] = useState("Incubation Diagnostic & Gap Closure Plan")
+  const [initialIntervention, setInitialIntervention] = useState("First review and support plan")
 
   if (!isOpen || !cohort) return null
 
@@ -110,10 +111,10 @@ export default function AddMemberModal({
             <Users size={20} color="#D4AF37" />
             <div>
               <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 600, color: "var(--wl-bg, #FAF7F2)" }}>
-                Enroll Supplier into ESD Cohort
+                Add a business to this programme
               </h3>
               <div style={{ fontSize: "0.75rem", color: "var(--wl-border, #D7CCC8)", marginTop: "2px" }}>
-                Cohort: {cohort.name}
+                {cohort.name}
               </div>
             </div>
           </div>
@@ -141,13 +142,13 @@ export default function AddMemberModal({
         <form onSubmit={handleSubmit} style={{ padding: "20px 24px" }}>
           {availableSuppliers.length === 0 ? (
             <div style={{ padding: "20px", textAlign: "center", color: "var(--wl-text-muted, #8D6E63)", fontSize: "0.85rem" }}>
-              All eligible suppliers from the Matched Suppliers pool are already enrolled in this cohort.
+              All your matched suppliers are already in this programme.
             </div>
           ) : (
             <>
               {/* Select Supplier */}
               <div style={{ marginBottom: "16px" }}>
-                <label style={labelStyle}>Select Matched Supplier to Enroll *</label>
+                <label style={labelStyle}>Business *</label>
                 <select
                   value={selectedSupplierId || (selectedSupplier?.id || "")}
                   onChange={(e) => setSelectedSupplierId(e.target.value)}
@@ -155,7 +156,7 @@ export default function AddMemberModal({
                 >
                   {availableSuppliers.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name} ({s.offeringCategory} · BIG Score: {s.bigScore || "N/A"})
+                      {s.name} ({s.offeringCategory} · BIG Score: {s.bigScore || "none yet"})
                     </option>
                   ))}
                 </select>
@@ -177,7 +178,7 @@ export default function AddMemberModal({
                 >
                   <div>
                     <div style={{ fontSize: "0.825rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
-                      Entry Baseline Snapshot
+                      Where it starts
                     </div>
                     <div style={{ fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>
                       {selectedSupplier.location} · B-BBEE: {selectedSupplier.bbbeeLevel}
@@ -196,29 +197,29 @@ export default function AddMemberModal({
 
               {/* 5C Constraint */}
               <div style={{ marginBottom: "16px" }}>
-                <label style={labelStyle}>Primary 5C Diagnostic Constraint at Entry *</label>
+                <label style={labelStyle}>What to work on first *</label>
                 <select
                   value={primaryConstraint}
                   onChange={(e) => setPrimaryConstraint(e.target.value)}
                   style={inputStyle}
                 >
                   {FIVE_C_CONSTRAINTS.map((c) => (
-                    <option key={c} value={c}>{c}</option>
+                    <option key={c} value={c}>{say(c)}</option>
                   ))}
                 </select>
                 <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", marginTop: "4px" }}>
-                  Defines the primary structural bottleneck preventing commercial procurement readiness.
+                  The main thing that keeps it from working with you.
                 </div>
               </div>
 
               {/* Initial Intervention */}
               <div style={{ marginBottom: "20px" }}>
-                <label style={labelStyle}>Initial Development Intervention *</label>
+                <label style={labelStyle}>First support *</label>
                 <input
                   type="text"
                   value={initialIntervention}
                   onChange={(e) => setInitialIntervention(e.target.value)}
-                  placeholder="e.g. SABS Quality Certification Coaching & Grant"
+                  placeholder="e.g. Coaching for a SABS certificate"
                   style={inputStyle}
                   required
                 />
@@ -259,7 +260,7 @@ export default function AddMemberModal({
                     gap: "6px",
                   }}
                 >
-                  <Plus size={15} /> Enroll in Cohort
+                  <Plus size={15} /> Add to programme
                 </button>
               </div>
             </>

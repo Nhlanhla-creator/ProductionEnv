@@ -353,7 +353,7 @@ export default function PassportBreakdownModal({ isOpen, onClose, supplier }) {
               cursor: "pointer",
             }}
           >
-            Close Breakdown
+            Close
           </button>
         </div>
       </div>
