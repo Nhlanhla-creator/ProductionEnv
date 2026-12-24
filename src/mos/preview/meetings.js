@@ -10,10 +10,11 @@
 import React, { useEffect, useState } from "react";
 import { Presentation, Pencil, ArrowUp, ArrowDown, X, Plus, RotateCcw, Lock, Maximize2, FileDown, ArrowUpRight, Clock } from "lucide-react";
 import { T, Card, Pill, Sparkline, PALETTE as P, tint, th, td } from "./ui";
-import { MODULES, TIERS, GOALS, RISKS, HANDOFFS, DOWNTIME_PARETO, MARGIN_BRIDGE, LINEUP, ALERTS, moduleById } from "./data";
+import { MODULES, GOALS, RISKS, HANDOFFS, DOWNTIME_PARETO, MARGIN_BRIDGE, LINEUP, ALERTS, moduleById } from "./data";
 import { useKpiSource } from "./report";
 import { useActions, AddActionButton } from "./actions";
-import { useSetup } from "./setup";
+import { useMeetings } from "./company";
+import { useWaiting } from "./kpiWaiting";
 import { useSession } from "./session";
 
 const btn = { display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${T.line}`, background: "#fff", color: T.ink, borderRadius: 8, padding: "5px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" };
@@ -22,7 +23,7 @@ const nowLabel = () => new Date().toLocaleString("en-ZA", { day: "numeric", mont
 
 // ─── KPI helpers ──────────────────────────────────────────────────────────────
 const flat = (set) => Object.values(set || {}).flat();
-const ok = (k) => (k[4] === "up" ? k[2] >= k[3] : k[2] <= k[3]);
+const ok = (k) => (k[4] === "match" ? Math.abs(k[2] - k[3]) <= (k[6] || 0) : k[4] === "up" ? k[2] >= k[3] : k[2] <= k[3]);
 const stOf = (k) => { if (ok(k)) return "green"; const gap = Math.abs(k[2] - k[3]) / (Math.abs(k[3]) || 1); return gap <= 0.05 ? "amber" : "red"; };
 const TONE = { green: [T.good, T.goodSoft], amber: [T.warn, T.warnSoft], red: [T.bad, T.badSoft] };
 const rank = { red: 0, amber: 1, green: 2 };
@@ -150,7 +151,7 @@ const TILES = {
   compliance: { title: "Compliance and legal matters", to: ["/mos/report", "legal"], render: ({ kp }) => <KpiRows list={[...flat(kp("legal")), ...flat(kp("it")).slice(0, 1)]} max={4} /> },
   esg: { title: "ESG and transformation", to: ["/mos/report", "esg"], render: ({ kp }) => <KpiRows list={flat(kp("esg"))} max={4} /> },
   decisions: { title: "Decisions needed", wide: true, to: ["/mos/review"], render: ({ decisions, addDecision }) => <Decisions decisions={decisions} add={addDecision} /> },
-  fnKpis: { title: "Our KPIs, red first", wide: true, to: ["/mos/kpis"], render: ({ kp, mod }) => <KpiRows list={flat(kp(mod || "production"))} max={8} /> },
+  fnKpis: { title: "Our KPIs, red first", wide: true, to: ["/mos/kpis"], render: ({ kp, mod, waiting }) => <><KpiRows list={flat(kp(mod || "production"))} max={8} />{waiting.length > 0 && <div style={{ fontSize: 12, color: T.muted }}>Waiting for figures: {waiting.slice(0, 4).map((k) => k.name).join("; ")}{waiting.length > 4 ? ` and ${waiting.length - 4} more` : ""}.</div>}</> },
 };
 
 function Decisions({ decisions, add }) {
@@ -175,19 +176,20 @@ const TEMPLATES = {
   exco: { label: "Monthly EXCO", tiles: ["finMonth", "bridge", "cash", "pipeline", "safetyMonth", "people", "risks", "goals", "decisions"], flash: "The whole-company month: budget, margin, cash, pipeline, safety, people, risks, strategy and the decisions needed." },
   board: { label: "Quarterly board", tiles: ["goals", "finYear", "cash", "risks", "compliance", "esg", "safetyMonth", "decisions"], flash: "Strategy progress, the financial picture, funding and covenants, top risks, compliance, ESG and safety, and resolutions." },
 };
-const templateOf = (m) => (m.tier === 0 ? "shift" : m.tier === 1 ? "daily" : m.id === "scorecard" ? "scorecard" : m.tier === 4 ? "board" : m.tier === 3 && !m.module ? "exco" : "fnWeekly");
-export const MEETING_LIST = [
-  ...TIERS.slice(0, 3),
-  { tier: 2, id: "scorecard", name: "Weekly management scorecard", cadence: "Monday 08:00, 60 min", chair: "Managing director", module: null },
-  ...TIERS.slice(3),
-].map((m, i) => ({ ...m, id: m.id || `m${i}` }));
-
+const templateOf = (m) => (m.tier === 0 ? "shift" : m.tier === 1 && [undefined, null, "production", "engineering"].includes(m.module) ? "daily" : m.id === "scorecard" ? "scorecard" : m.tier === 4 ? "board" : m.tier === 3 && !m.module ? "exco" : "fnWeekly");
 const LOG_KEPT = 60, PAST_KEPT = 26;
+/** The figures filed with a closed meeting: a function's own KPIs or, company-wide, each function's lead KPI and everything off target. */
+export function figuresKept(kpis, module) {
+  const cut = (fn, list) => list.map((k) => [fn, k[0], k[1], k[2], k[3], stOf(k)]);
+  if (module) return cut(module, flat(kpis[module]));
+  return MODULES.flatMap((m) => cut(m.id, flat(kpis[m.id]).filter((k, i) => i === 0 || stOf(k) === "red")));
+}
 const newMeeting = (tpl) => ({ tiles: [...TEMPLATES[tpl].tiles], log: [], frozen: null, decisions: [], comments: {}, past: [] });
 
 function Screen({ meeting, reg, go, presenting, onClose }) {
   const { kpis } = useKpiSource();
   const actionsCtx = useActions();
+  const { list: waiting } = useWaiting(meeting.module || "production", reg !== "ob");
   const tpl = templateOf(meeting);
   const [s, save] = useSession(`meeting:${reg}:${meeting.id}`, () => newMeeting(tpl));
   const [editing, setEditing] = useState(false);
@@ -197,9 +199,9 @@ function Screen({ meeting, reg, go, presenting, onClose }) {
   // What the room sees when the meeting starts, kept until it closes.
   const start = () => set({ frozen: { at: nowLabel(), kpis: Object.fromEntries(MODULES.map((m) => [m.id, kpis(m.id) || {}])), actions: liveActions } }, "Meeting started: figures frozen");
   // Decisions and comments belong to the meeting that made them, so the next one starts clean.
-  const close = () => set((cur) => ({ frozen: null, decisions: [], comments: {}, past: [{ started: cur.frozen.at, closed: nowLabel(), decisions: cur.decisions, comments: cur.comments }, ...cur.past].slice(0, PAST_KEPT) }), "Meeting closed");
+  const close = () => set((cur) => ({ frozen: null, decisions: [], comments: {}, past: [{ started: cur.frozen.at, closed: nowLabel(), decisions: cur.decisions, comments: cur.comments, figures: figuresKept(cur.frozen.kpis, meeting.module) }, ...cur.past].slice(0, PAST_KEPT) }), "Meeting closed");
   const ctx = {
-    ob: reg === "ob", kp: (fn) => (s.frozen ? s.frozen.kpis[fn] : kpis(fn)), go, mod: meeting.module, actions: s.frozen ? s.frozen.actions : liveActions,
+    waiting, ob: reg === "ob", kp: (fn) => (s.frozen ? s.frozen.kpis[fn] : kpis(fn)), go, mod: meeting.module, actions: s.frozen ? s.frozen.actions : liveActions,
     comments: s.comments, setComment: (k, v) => set((cur) => ({ comments: { ...cur.comments, [k]: v } })),
     decisions: s.decisions, addDecision: (text) => set((cur) => ({ decisions: [{ text, when: nowLabel() }, ...cur.decisions] }), `Decision recorded: ${text}`),
   };
@@ -263,6 +265,12 @@ function Screen({ meeting, reg, go, presenting, onClose }) {
               <div style={{ display: "grid", gap: 4, padding: "6px 0" }}>
                 {p.decisions.map((d, n) => <Line key={n} tone={T.shale}>{d.text}</Line>)}
                 {Object.entries(p.comments).filter(([, v]) => v).map(([k, v]) => <Line key={k} tone={T.muted}>{(BSC.find((b) => b.id === k) || { label: k }).label}: {v}</Line>)}
+                {p.figures?.length > 0 && (
+                  <div style={{ overflowX: "auto", marginTop: 6 }}><table style={{ width: "100%", borderCollapse: "collapse" }}>
+                    <thead><tr>{["Figures at the meeting", "Actual", "Target"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+                    <tbody>{p.figures.map(([fn, name, unit, actual, target, st]) => <tr key={fn + name}><td style={td}>{!meeting.module && <span style={{ color: T.muted }}>{moduleById(fn).short || moduleById(fn).label}: </span>}{name}</td><td style={{ ...td, fontWeight: 700, color: TONE[st][0], whiteSpace: "nowrap" }}>{show(actual, unit)}</td><td style={{ ...td, whiteSpace: "nowrap" }}>{show(target, unit)}</td></tr>)}</tbody>
+                  </table></div>
+                )}
                 {!p.decisions.length && !Object.values(p.comments).some(Boolean) && <Empty>No decisions or comments were recorded.</Empty>}
               </div>
             </details>
@@ -296,9 +304,8 @@ function Presenter({ meeting, reg, go, onClose }) {
 export function MeetingScreens({ mod, go }) {
   const { sc } = useKpiSource();
   const reg = sc.register || "none";
-  const { meetings } = useSetup();
+  const all = useMeetings();
   // A function's own meetings first, then the company-wide meetings it presents in (scorecard, EXCO, board).
-  const all = meetings || MEETING_LIST;
   const own = all.filter((m) => !mod || m.module === mod.id || (m.alsoFor || []).includes(mod.id) || (mod.id === "production" && m.tier === 0));
   const list = mod ? [...own, ...all.filter((m) => !m.module && !own.includes(m))] : own;
   const [id, setId] = useState(list[0]?.id);

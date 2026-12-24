@@ -12,7 +12,7 @@ import {
   BuildsOn, th, td, fmt, statusOfKpi, ViewSwitch, Banner,
 } from "./ui";
 import {
-  MODULES, moduleById, BUCKETS, HEALTH, RISKS, RISK_AREAS, FORECAST, CAPACITY, WEEK_PLAN, LINEUP, TIME_MODEL, TIERS, ACTIONS, KPIS,
+  MODULES, moduleById, BUCKETS, HEALTH, RISKS, RISK_AREAS, FORECAST, CAPACITY, WEEK_PLAN, LINEUP, TIME_MODEL, ACTIONS, KPIS,
   COMPANY_KPI_IDS, HEALTH_CATS, DIAGNOSTIC, WEEKLY_TONNES, DOWNTIME_PARETO, MARGIN_BRIDGE, ALERTS, ATTENDANCE, MONTHLY_MARGIN,
 } from "./data";
 import { ValueChainMap } from "./views";
@@ -42,6 +42,8 @@ import { DowntimeRegister, ContractCases, ProductionDemand, EngineeringCapacity,
 import { KpiTrace, DailyRapRoom, Reconciliation, AsAtReplay, ActionAcrossMeetings } from "./acceptance";
 import { HaulageReplay, HaulageRecon } from "./haulage";
 import { MeetingScreens } from "./meetings";
+import { useMeetings } from "./company";
+import { forFunction, onCalendar } from "./meetingList";
 import KpiSetupPage from "./kpiSetup";
 import { MeetingsSetupPage, BenchmarksPage, ASSET_FUNCTIONS, useCompany } from "./setup";
 import { ActionsPage } from "./actions";
@@ -527,6 +529,7 @@ export function ExecutePage({ mod, go }) {
 
 export function ReviewPage({ mod, go, initial = "meetings" }) {
   const [view, setView] = useState(initial);
+  const meetings = useMeetings();
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <ViewSwitch views={[{ id: "meetings", label: "Meetings and calendar" }, { id: "screens", label: "Meeting screens" }, { id: "room", label: "Daily RAP room" }, { id: "actions", label: mod ? `${mod.short || mod.label} actions` : "All actions, every function" }, { id: "replay", label: "Replay a past RAP" }, { id: "setup", label: "Meeting setup" }]} active={view} onPick={setView} />
@@ -535,7 +538,7 @@ export function ReviewPage({ mod, go, initial = "meetings" }) {
       {view === "replay" && <AsAtReplay />}
       {view === "meetings" && <ReviewMeetings mod={mod} go={go} />}
       {view === "actions" && <div style={{ display: "grid", gap: 16 }}>
-        <Card title="Tiered RAPs" aside="Each tier feeds the one above; their actions are below"><TierTable rows={mod ? TIERS.filter((t) => t.module === mod.id || t.module === null) : TIERS} go={go} /></Card>
+        <Card title="Tiered RAPs" aside="Each tier feeds the one above; their actions are below"><TierTable rows={forFunction(meetings, mod)} go={go} /></Card>
         {(!mod || mod.id === "engineering") && <ActionAcrossMeetings />}
         <ActionsPage mod={mod} />
       </div>}
@@ -546,6 +549,7 @@ export function ReviewPage({ mod, go, initial = "meetings" }) {
 
 function ReviewMeetings({ mod, go }) {
   const company = useCompany();
+  const internal = onCalendar(useMeetings());
   const att = mod ? ATTENDANCE.filter((a) => a.module === mod.id) : ATTENDANCE;
   const avgAtt = Math.round(att.reduce((n, a) => n + a.attended, 0) / Math.max(1, att.length));
   const pack = KPIS.filter((k) => !mod || k.module === mod.id);
@@ -555,7 +559,7 @@ function ReviewMeetings({ mod, go }) {
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Company meetings and actions", "/calendar#company-meetings"], ["Integrated Actions", "/raps-actions"], ["RAPs overview", "/raps-overview"]]} />
       <div style={{ display: "flex", justifyContent: "flex-end" }}><button onClick={() => go && go("/calendar", undefined, true)} style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: "6px 12px", fontSize: 13, fontWeight: 700, color: T.ink, cursor: "pointer" }}>Book a meeting in My Calendar</button></div>
-      <SharedCalendar mod={mod} showInternal title="Calendar" sampleCompany={!!company.sample} />
+      <SharedCalendar mod={mod} showInternal title="Calendar" sampleCompany={!!company.sample} internal={internal} />
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.3fr)", gap: 16, alignItems: "start" }}>
         <Card title="RAP pack check" aside="Weekly contract RAP">
           {[

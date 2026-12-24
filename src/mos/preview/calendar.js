@@ -80,22 +80,6 @@ const sameDay = (a, b) => a.toDateString() === b.toDateString();
 const TIER_COLORS = { 1: "#6D4C41", 2: "#3E2723", 3: "#5F7D95", 4: "#2E7D5B" };
 const TIER_NAMES = { 0: "Shift start (every shift)", 1: "Daily", 2: "Weekly", 3: "Monthly and quarterly", 4: "Board" };
 
-// Recurring meetings: weekday 0 = Sunday. `rule` returns true for the dates it meets.
-const MEETINGS = [
-  { id: "t1p", tier: 1, name: "Daily production RAP", time: "07:30", chair: "Mine overseer", module: "production", rule: (d) => true },
-  { id: "t1m", tier: 1, name: "Daily maintenance planning", time: "07:00", chair: "Engineering foreman", module: "engineering", rule: (d) => d.getDay() !== 0 },
-  { id: "t2c", tier: 2, name: "Weekly contract RAP", time: "10:00", chair: "Contract manager", module: "commercial", rule: (d) => d.getDay() === 1 },
-  { id: "t2s", tier: 2, name: "Weekly safety committee", time: "14:00", chair: "SHEQ officer", module: "safety", rule: (d) => d.getDay() === 3 },
-  { id: "t2f", tier: 2, name: "Weekly stores and fuel review", time: "09:00", chair: "Stores officer", module: "supply", rule: (d) => d.getDay() === 5 },
-  { id: "t3e", tier: 3, name: "Monthly executive RAP", time: "09:00", chair: "Managing director", module: null, rule: (d) => d.getDay() === 2 && d.getDate() <= 7 },
-  { id: "t3f", tier: 3, name: "Monthly finance close", time: "14:00", chair: "Financial manager", module: "finance", rule: (d) => d.getDate() === 4 },
-  { id: "t3c", tier: 3, name: "Monthly customer meeting", time: "10:00", chair: "Contract manager", module: "commercial", rule: (d) => d.getDay() === 3 && d.getDate() >= 15 && d.getDate() <= 21 },
-  { id: "t3p", tier: 3, name: "Monthly people review", time: "10:00", chair: "HR manager", module: "people", rule: (d) => { const n = new Date(d); n.setDate(d.getDate() + 7); return d.getDay() === 4 && n.getMonth() !== d.getMonth(); } },
-  { id: "t3l", tier: 3, name: "Monthly compliance and IT review", time: "10:00", chair: "Company secretary", module: "legal", alsoFor: ["it"], rule: (d) => d.getDay() === 3 && d.getDate() > 14 && d.getDate() <= 21 },
-  { id: "t3g", tier: 3, name: "Quarterly ESG and stakeholder review", time: "10:00", chair: "Corporate affairs and ESG lead", module: "esg", rule: (d) => d.getMonth() === 0 && d.getDate() === 28 },
-  { id: "t4b", tier: 4, name: "Quarterly board and strategy", time: "09:00", chair: "Board chair", module: null, rule: (d) => d.getMonth() === 0 && d.getDate() === 21 },
-];
-
 const TODAY = new Date();
 const MONTHS = Array.from({ length: 5 }, (_, i) => { const d = new Date(TODAY.getFullYear(), TODAY.getMonth() - 1 + i, 1); return { y: d.getFullYear(), m: d.getMonth() }; });
 const at = (date, time) => { const d = new Date(date); const [h, mm] = String(time || "09:00").split(":").map(Number); d.setHours(h || 9, mm || 0, 0, 0); return d; };
@@ -293,7 +277,7 @@ function SyncPanel({ me, onClose, a = AUDIENCES.business }) {
   );
 }
 
-export default function GovernanceCalendar({ mod, external = [], showInternal = true, title = "Calendar", demo = false, saved = [], governance = [], team = [], me = "", onAdd, onRemove, onOpenMeeting, mods = [], audience = "business" }) {
+export default function GovernanceCalendar({ mod, external = [], showInternal = true, title = "Calendar", demo = false, saved = [], governance = [], internal = [], team = [], me = "", onAdd, onRemove, onOpenMeeting, mods = [], audience = "business" }) {
   const intern = audience === "intern";
   const a = AUDIENCES[audience] || AUDIENCES.business;
   const [mi, setMi] = useState(1);
@@ -314,7 +298,7 @@ export default function GovernanceCalendar({ mod, external = [], showInternal = 
   const days = new Date(y, m + 1, 0).getDate();
   const lead = (first.getDay() + 6) % 7; // Monday first
   const cells = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => new Date(y, m, i + 1))];
-  const visible = !layers.internal || !showInternal || !demo ? [] : MEETINGS.filter((x) => (showDaily || x.tier > 1) && (!mod || x.module === mod.id || x.module === null || (x.alsoFor || []).includes(mod.id)));
+  const visible = !layers.internal || !showInternal || !demo ? [] : internal.filter((x) => (showDaily || x.tier > 1) && (!mod || x.module === mod.id || x.module === null || (x.alsoFor || []).includes(mod.id)));
   const extAll = demo && external.length === 0 ? SAMPLE_EXTERNAL : external;
   const ext = layers.external ? extAll : [];
   // Everything in the next three months, for the .ics download.

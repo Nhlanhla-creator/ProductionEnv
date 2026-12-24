@@ -75,7 +75,8 @@ export function useSharedCalendar() {
   const [owner, setOwner] = useState({ ownerId: "", companyId: "" });
   const [demo, setDemo] = useState(false);
   const [saved, setSaved] = useState({ pub: [], part: [], mine: [] });
-  const [governance, setGovernance] = useState([]);
+  const [companyMeetings, setCompanyMeetings] = useState([]);
+  const governance = useMemo(() => governanceItems(companyMeetings), [companyMeetings]);
   const [team, setTeam] = useState([]);
   const meetings = useEcosystemEvents();
   const opportunities = useRecords();
@@ -110,7 +111,7 @@ export function useSharedCalendar() {
   useEffect(() => {
     if (!owner.ownerId) return undefined;
     try {
-      return onSnapshot(doc(db, "governanceCalendar", owner.ownerId), (s) => setGovernance(s.exists() ? governanceItems(s.data().meetings || []) : []), () => setGovernance([]));
+      return onSnapshot(doc(db, "governanceCalendar", owner.ownerId), (s) => setCompanyMeetings(s.exists() ? s.data().meetings || [] : []), () => setCompanyMeetings([]));
     } catch { return undefined; }
   }, [owner.ownerId]);
 
@@ -146,7 +147,7 @@ export function useSharedCalendar() {
   };
   const removeEvent = (id) => deleteDoc(doc(db, "calendarEvents", id));
 
-  return { me, ownerId: owner.ownerId, demo, events, governance, external, team, addEvent, removeEvent };
+  return { me, ownerId: owner.ownerId, demo, events, governance, companyMeetings, external, team, addEvent, removeEvent };
 }
 
 /** A private link for Outlook, Google or Apple Calendar to subscribe to. Made once, kept until reset. */

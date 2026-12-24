@@ -6,11 +6,13 @@ import React, { useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, Legend, AreaChart, Area, ReferenceLine } from "recharts";
 import { ResponsiveContainer } from "./chartKit";
 import { T, Card, Grid, KpiCard, Pill, Progress, Icon, ActionStatus, ViewSwitch, th, td, PlanGauge, ScoreRing, numOf } from "./ui";
-import { KPIS, ALERTS, TIERS, COURSES, TRAINING, IDPS, BENCHMARKS, BENCHMARK_TYPES } from "./data";
+import { KPIS, ALERTS, COURSES, TRAINING, IDPS, BENCHMARKS, BENCHMARK_TYPES } from "./data";
 import { AlertList, HandoffMap, TierTable } from "./parts";
 import { PlanActualChart, BenchmarkNote, benchLabels } from "./period";
 import { InsightPanel } from "./insights";
 import { useActions, AddActionButton } from "./actions";
+import { useMeetings } from "./company";
+import { forFunction } from "./meetingList";
 import { FunctionStrategyPanel } from "./strategy";
 
 const axis = { tick: { fontSize: 11, fill: T.muted }, axisLine: false, tickLine: false };
@@ -579,7 +581,7 @@ export default function ModuleOverview({ mod, go }) {
   const kpis = KPIS.filter((k) => k.module === mod.id);
   const alerts = ALERTS.filter((a) => a.modules.includes(mod.id));
   const actions = (shared ? shared.actions : []).filter((a) => a.module === mod.id);
-  const meetings = TIERS.filter((t) => t.module === mod.id || t.module === null || (t.alsoFor || []).includes(mod.id));
+  const meetings = forFunction(useMeetings(), mod);
   const Panel = PANELS[mod.id];
   return (
     <div style={{ display: "grid", gap: 16 }}>

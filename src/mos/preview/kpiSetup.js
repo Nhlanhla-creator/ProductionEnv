@@ -1,5 +1,5 @@
 /**
- * MOS ERP preview: KPI setup in four parts.
+ * MOS ERP preview: KPI setup. "Every KPI" is the register (kpiRegister.js); the four parts help fill it.
  *  1. Suggested KPIs: calculated automatically, drawn from strategy, the value driver tree,
  *     the operating model and industry history. People opt in or out.
  *  2. Your own KPIs: added by hand, in categories that make people think (customers and SLAs,
@@ -11,10 +11,12 @@
 import React, { useState } from "react";
 import { Plus, Sparkles, Zap, PenLine } from "lucide-react";
 import { T, Card, Grid, Pill, ModuleTag, Icon, Progress, BuildsOn, th, td, ViewSwitch, PALETTE as P, tint } from "./ui";
-import { MODULES, moduleById, KPI_SOURCES, SUGGESTED_KPIS, KPI_CATEGORIES, OWN_KPIS } from "./data";
+import { MODULES, moduleById, KPI_SOURCES, SUGGESTED_KPIS, KPI_CATEGORIES } from "./data";
 import { ValueDriverTree } from "./vdt";
 import { useSetup } from "./setup";
-import { useSessionPart } from "./session";
+import { FORECAST_LIMIT, hasStartingFigures, isFlagged, isUsed, keyOf, MONTHS_FOR_TREND, useKpiRegister } from "./kpiRegister";
+import { REPORT_KPIS } from "./kpiData";
+import { hasNeed } from "./kpiWaiting";
 
 // Each block gets its own colour so the page reads as sections, not a wall of text.
 const CAT_COLOR = { customer: P.petrol, process: P.teal, improvement: P.sage, cost: P.copper, people: P.violet, safety: P.wine, supplier: P.olive };
@@ -54,10 +56,7 @@ function Toggle({ on, onChange, label }) {
   );
 }
 
-// A sector-pack KPI shows only when a division has that sector, or (for drilling) exploration drilling services.
-const hasNeed = (divisions, need) => !need || divisions.some((d) => (need.startsWith("svc:") ? (d.sel.services || []).includes(need.slice(4)) : need === "drilling" ? d.sector === "mining" && (d.sel.services || []).some((x) => /core|reverse/i.test(x)) : d.sector === need));
-
-function Suggested({ list: all, setList }) {
+function Suggested({ list: all, setUse }) {
   const { divisions } = useSetup();
   const list = all.filter((k) => hasNeed(divisions, k.needs));
   return (
@@ -81,7 +80,7 @@ function Suggested({ list: all, setList }) {
                 <ModuleTag module={moduleById(k.module)} />
                 <KindPill kind={k.kind} />
                 <Pill color={T.good} bg={T.goodSoft}><Zap size={11} aria-hidden="true" /> Automatic</Pill>
-                <Toggle on={k.on} label={`Use ${k.kpi}`} onChange={(v) => setList(all.map((x) => (x.id === k.id ? { ...x, on: v } : x)))} />
+                <Toggle on={k.on} label={`Use ${k.kpi}`} onChange={(v) => setUse(keyOf(k.module, k.kpi), v)} />
               </div>
             ))}
           </Block>
@@ -210,7 +209,7 @@ export function AddKpiForm({ category, onAdd, onCancel, module }) {
   );
 }
 
-function OwnKpis({ list, setList }) {
+function OwnKpis({ list, add }) {
   const [adding, setAdding] = useState(null);
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -237,7 +236,7 @@ function OwnKpis({ list, setList }) {
               ))}
               {!rows.length && <div style={{ fontSize: 12, color: T.muted, marginBottom: 6 }}>Ideas: {c.examples.join("; ")}.</div>}
               {adding === c.id
-                ? <AddKpiForm category={c.id} onCancel={() => setAdding(null)} onAdd={(k) => { setList([...list, { ...k, id: `m${Date.now()}` }]); setAdding(null); }} />
+                ? <AddKpiForm category={c.id} onCancel={() => setAdding(null)} onAdd={(k) => { add(k); setAdding(null); }} />
                 : <button onClick={() => setAdding(c.id)} style={{ display: "inline-flex", alignItems: "center", gap: 6, border: `1px dashed #CFCFCF`, background: "#fff", color: T.ink, borderRadius: 9, padding: "7px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer", marginTop: 4 }}>
                     <Plus size={15} aria-hidden="true" /> Add KPI
                   </button>}
@@ -245,7 +244,7 @@ function OwnKpis({ list, setList }) {
           );
         })}
       </Grid>
-      <Note>KPIs you add are saved here. They don't show in Forecast, Plan, Report or the meeting screens yet.</Note>
+      <Note>A KPI you add shows in Report under "Waiting for figures". It joins the charts, meetings and forecast after {MONTHS_FOR_TREND} months of figures.</Note>
     </div>
   );
 }
@@ -303,7 +302,59 @@ function Balance({ suggested, own }) {
   );
 }
 
+/** The register itself: every KPI, and whether it is used, forecast and planned. */
+function AllKpis({ mod }) {
+  const { r, setUse, setFlag } = useKpiRegister();
+  const { divisions } = useSetup();
+  const [find, setFind] = useState("");
+  const mods = mod ? [mod] : MODULES;
+  const rowsFor = (id) => {
+    const seen = new Set();
+    return [
+      ...Object.values(REPORT_KPIS[id] || {}).flat().map((k) => k[0]),
+      ...r.own.filter((k) => (k.module || "company") === id).map((k) => k.kpi),
+      ...SUGGESTED_KPIS.filter((k) => k.module === id && hasNeed(divisions, k.needs)).map((k) => k.kpi),
+    ].map((name) => ({ name, key: keyOf(id, name) })).filter((x) => !seen.has(x.key) && seen.add(x.key) && x.name.toLowerCase().includes(find.trim().toLowerCase()));
+  };
+  const groups = [...mods, ...(mod ? [] : [{ id: "company", label: "Whole company", color: T.shale }])].map((m) => ({ m, rows: rowsFor(m.id) })).filter((g) => g.rows.length);
+  const box = (label, on, set, off) => <input type="checkbox" aria-label={label} title={off || undefined} checked={on} disabled={!!off} onChange={(e) => set(e.target.checked)} style={{ width: 18, height: 18, accentColor: T.shale, cursor: off ? "not-allowed" : "pointer" }} />;
+  return (
+    <Card title="Every KPI in one list" aside="Changes here reach targets, forecast, plan, Report and the meeting screens">
+      <input aria-label="Find a KPI" placeholder="Find a KPI" value={find} onChange={(e) => setFind(e.target.value)} style={{ ...field, maxWidth: 260, marginBottom: 10 }} />
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead><tr>{["KPI", "Use", "Forecast", "Plan"].map((h, i) => <th key={h} style={{ ...th, textAlign: i ? "center" : "left", width: i ? 76 : undefined }}>{h}</th>)}</tr></thead>
+          <tbody>{groups.map(({ m, rows }) => {
+            const nForecast = rows.filter((x) => isFlagged(r, "forecast", m.id, x.name)).length;
+            const charted = rows.filter((x) => hasStartingFigures(x.key) && isUsed(r, x.key)).length;
+            return (
+              <React.Fragment key={m.id}>
+                <tr><td colSpan={4} style={{ background: m.color, color: "#fff", fontWeight: 700, fontSize: 13, padding: "7px 12px" }}>{m.label} <span style={{ fontWeight: 500, opacity: 0.85 }}>· {rows.filter((x) => isUsed(r, x.key)).length} of {rows.length} in use, {nForecast} forecast</span></td></tr>
+                {nForecast > FORECAST_LIMIT && <tr><td colSpan={4} role="status" style={{ ...td, background: T.warnSoft, color: T.ink }}>{nForecast} KPIs is a lot to forecast. Keep to {FORECAST_LIMIT} or fewer, so planning stays on what matters most.</td></tr>}
+                {rows.map((x) => {
+                  const on = isUsed(r, x.key), figures = hasStartingFigures(x.key), charts = figures || (r.figures[x.key] || []).length >= MONTHS_FOR_TREND;
+                  const why = !on ? "Use this KPI first" : m.id === "company" ? "Choose a function for this KPI first" : null;
+                  return (
+                    <tr key={x.key}>
+                      <td style={{ ...td, color: on ? T.ink : T.muted, fontWeight: 600 }}>{x.name}{on && !charts && <div style={{ fontSize: 12, fontWeight: 400, color: T.muted }}>Waiting for figures</div>}</td>
+                      <td style={{ ...td, textAlign: "center" }}>{box(`Use ${x.name}`, on, (v) => setUse(x.key, v), on && figures && charted === 1 ? "A function keeps at least one KPI" : null)}</td>
+                      <td style={{ ...td, textAlign: "center" }}>{box(`Forecast ${x.name}`, isFlagged(r, "forecast", m.id, x.name), (v) => setFlag("forecast", x.key, v), why || (!charts ? "Needs six months of figures first" : null))}</td>
+                      <td style={{ ...td, textAlign: "center" }}>{box(`Plan ${x.name}`, isFlagged(r, "plan", m.id, x.name), (v) => setFlag("plan", x.key, v), why)}</td>
+                    </tr>
+                  );
+                })}
+              </React.Fragment>
+            );
+          })}</tbody>
+        </table>
+      </div>
+      {!groups.length && <Note>No KPI has that name.</Note>}
+    </Card>
+  );
+}
+
 const KPI_VIEWS = [
+  { id: "all", label: "Every KPI" },
   { id: "suggested", label: "1. Suggested (automatic)" },
   { id: "own", label: "2. Your own KPIs" },
   { id: "vdt", label: "3. Value driver tree" },
@@ -311,9 +362,11 @@ const KPI_VIEWS = [
 ];
 
 export default function KpiSetupPage({ go, mod }) {
-  const [view, setView] = useState("suggested");
-  const [suggested, setSuggested] = useSessionPart("kpis:suggested", SUGGESTED_KPIS, (k) => !mod || k.module === mod.id);
-  const [own, setOwn] = useSessionPart("kpis:own", OWN_KPIS, (k) => !mod || k.module === mod.id);
+  const [view, setView] = useState("all");
+  const { r, setUse, addOwn } = useKpiRegister();
+  const { divisions } = useSetup();
+  const suggested = SUGGESTED_KPIS.filter((k) => (!mod || k.module === mod.id) && hasNeed(divisions, k.needs)).map((k) => ({ ...k, on: isUsed(r, keyOf(k.module, k.kpi)) }));
+  const own = r.own.filter((k) => (!mod || k.module === mod.id) && isUsed(r, keyOf(k.module, k.kpi)));
   const onCount = suggested.filter((k) => k.on).length;
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -327,8 +380,9 @@ export default function KpiSetupPage({ go, mod }) {
         ))}
       </Grid>
       <ViewSwitch views={KPI_VIEWS} active={view} onPick={setView} />
-      {view === "suggested" && <Suggested list={suggested} setList={setSuggested} />}
-      {view === "own" && <OwnKpis list={own} setList={setOwn} />}
+      {view === "all" && <AllKpis mod={mod} />}
+      {view === "suggested" && <Suggested list={suggested} setUse={setUse} />}
+      {view === "own" && <OwnKpis list={own} add={addOwn} />}
       {view === "vdt" && <ValueDriverTree />}
       {view === "balance" && <Balance suggested={suggested} own={own} />}
     </div>

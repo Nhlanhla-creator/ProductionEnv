@@ -222,7 +222,8 @@ const MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oc
 export const actionDate = (s) => { const m = String(s || "").match(/(\d{1,2})\s+([A-Z][a-z]{2})/); if (!m) return null; const mo = MON3.indexOf(m[2]); return mo < 0 ? null : new Date(mo >= 6 ? 2026 : 2027, mo, +m[1]); };
 // The sample actions belong to the sample week. Actions people add are judged against the real date.
 const SAMPLE_ACTIONS = new Set(ACTIONS.map((a) => a.id));
-const todayFor = (a) => { if (SAMPLE_ACTIONS.has(a.id)) return PREVIEW_TODAY; const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+export const todayFor = (a) => { if (SAMPLE_ACTIONS.has(a.id)) return PREVIEW_TODAY; const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+export const actionDue = (a) => (a.dueISO ? new Date(`${a.dueISO}T00:00:00`) : actionDate(a.due));
 /** Status from the dates: overdue is judged on the current due date; a moved action says so. */
 export function actionState(a) {
   if (a.status === "done") return "done";
@@ -241,6 +242,7 @@ export function ActionStatus({ a }) {
     missed: { icon: TriangleAlert, c: T.warn, t: "Rescheduled: missed original date" },
     rescheduled: { icon: CircleDashed, c: T.warn, t: "Rescheduled" },
   }[actionState(a)];
+  if (a.status === "done" && !a.evidence) Object.assign(map, { t: "Closed, no evidence", c: T.warn });
   const I = map.icon;
   return <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: map.c, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}><I size={15} aria-hidden="true" />{map.t}</span>;
 }

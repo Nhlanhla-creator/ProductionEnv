@@ -47,7 +47,8 @@ test("an action raised on one page is saved and is still there after leaving and
   await open("/mos/execute", "production");
   fireEvent.click(screen.getAllByRole("button", { name: /Add action/ })[0]);
   fireEvent.change(screen.getByLabelText("Action"), { target: { value: "Replace the ramp signs" } });
-  fireEvent.change(screen.getByLabelText("By whom"), { target: { value: "T. Example" } });
+  fireEvent.change(screen.getByLabelText("By whom"), { target: { value: screen.getByRole("option", { name: "Someone else" }).value } });
+  fireEvent.change(screen.getByLabelText("By whom: name"), { target: { value: "T. Example" } });
   fireEvent.change(document.querySelector('[role="dialog"] input[type="date"]'), { target: { value: "2027-01-15" } });
   fireEvent.submit(document.querySelector('[role="dialog"] form'));
   expect(mockSaves).toHaveLength(1);

@@ -10,7 +10,7 @@ import {
   FaUndo, FaRegSquare, FaExclamationTriangle, FaBell,
 } from "react-icons/fa";
 import { getAuth } from "firebase/auth";
-import { doc, getDoc, setDoc, addDoc, collection } from "firebase/firestore";
+import { doc, getDoc, onSnapshot, setDoc, addDoc, collection } from "firebase/firestore";
 import { db } from "../../firebaseConfig";
 import { withCompany } from "./shared/companyLink";
 import { REPEAT_OPTIONS, CUSTOM_UNITS, meetingDates, recurrenceLabel } from "./shared/recurrence";
@@ -45,6 +45,7 @@ const DEPARTMENT_OPTIONS = [
   { name: "Product", color: "#3F51B5", bg: "#E8EAF6" },
 ];
 
+const UPCOMING_SHOWN = 30;
 const ACTION_STATUSES = ["Not Done", "In Progress", "Done"];
 
 /* ─── Helpers ───────────────────────────────────────────────────────────── */
@@ -995,14 +996,11 @@ const GovernanceCalendar = ({ activeSection, isInvestorView, targetUid, embedded
   }, []);
 
   useEffect(() => {
-    if (!effectiveUid) return;
-    (async () => {
-      try {
-        const snap = await getDoc(doc(db, "governanceCalendar", effectiveUid));
-        if (snap.exists()) setMeetings(snap.data().meetings || []);
-        else setMeetings([]);
-      } catch (error) { console.error("Error loading meetings:", error); }
-    })();
+    if (!effectiveUid) return undefined;
+    // Kept live: the Growth Suite changes these same meetings, and saving an old copy would undo its work.
+    return onSnapshot(doc(db, "governanceCalendar", effectiveUid),
+      (snap) => setMeetings(snap.exists() ? snap.data().meetings || [] : []),
+      (error) => console.error("Error loading meetings:", error));
   }, [effectiveUid]);
 
   useEffect(() => {
@@ -1054,7 +1052,7 @@ const GovernanceCalendar = ({ activeSection, isInvestorView, targetUid, embedded
       const depts = row.meeting.departments || [];
       return deptFilterMode === "all" ? departmentFilter.every((d) => depts.includes(d)) : departmentFilter.some((d) => depts.includes(d));
     });
-    return filtered.sort((a, b) => a.date - b.date).slice(0, 30);
+    return filtered.sort((a, b) => a.date - b.date);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meetings, departmentFilter, deptFilterMode]);
 
@@ -1738,7 +1736,7 @@ BIG Marketplace Team`;
               <FaBell size={13} /> Upcoming company meetings
             </h3>
             <span style={{ fontSize: "11px", color: "#6B6B6B", backgroundColor: "#f7f3f0", border: "1px solid #e8ddd4", borderRadius: "10px", padding: "2px 8px" }}>
-              {upcomingMeetings.length}
+              {upcomingMeetings.length > UPCOMING_SHOWN ? `Next ${UPCOMING_SHOWN} of ${upcomingMeetings.length}` : upcomingMeetings.length}
             </span>
           </div>
 
@@ -1798,7 +1796,7 @@ BIG Marketplace Team`;
                   {departmentFilter.length > 0 ? "No upcoming meetings for the selected departments." : "No upcoming meetings scheduled."}
                 </p>
               </div>
-            ) : upcomingMeetings.map(({ meeting, instance, date }) => {
+            ) : upcomingMeetings.slice(0, UPCOMING_SHOWN).map(({ meeting, instance, date }) => {
               const daysAway = Math.ceil((date - new Date().setHours(0, 0, 0, 0)) / 86400000);
               return (
                 <div key={instance.instanceId || `${meeting.id}-${instance.date}`}

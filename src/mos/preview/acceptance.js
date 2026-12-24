@@ -15,6 +15,7 @@ import { Upload, CircleCheck, CircleHelp, Ban, Monitor, Clock, Eye, Gavel, Histo
 import { T, Card, Pill, StatCard, Banner, PALETTE as P, th, td, tint } from "./ui";
 import { useKpiSource } from "./report";
 import { useActions } from "./actions";
+import { OwnerPicker } from "./owners";
 import { HAULAGE_MAPPING } from "./haulage";
 import { useSession } from "./session";
 
@@ -192,14 +193,14 @@ export function DailyRapRoom() {
   const [wall, setWall] = useState(false);
   const [open, setOpen] = useState(null);
   const [decisions, setDecisions] = useSession("rapRoom:decisions", {});
-  const [draft, setDraft] = useState({ text: "", owner: "", due: "" });
+  const [draft, setDraft] = useState({ text: "", owner: "", ownerUid: null, due: "" });
   const register = useActions();
   const ready = draft.text.trim() && draft.owner.trim() && draft.due;
   // One step saves the decision here and puts the action in the shared register.
   const saveDecision = (key) => {
     if (!ready || !register) return;
     const due = new Date(`${draft.due}T00:00:00`).toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
-    register.add({ text: draft.text.trim(), owner: draft.owner.trim(), module: "production", due, original: due, dueISO: draft.due, originalISO: draft.due, tier: 1, source: "Daily RAP room" });
+    register.add({ text: draft.text.trim(), owner: draft.owner.trim(), ownerUid: draft.ownerUid, module: "production", due, original: due, dueISO: draft.due, originalISO: draft.due, tier: 1, source: "Daily RAP room" });
     setDecisions({ ...decisions, [key]: { ...draft, due } });
     setOpen(null);
   };
@@ -236,13 +237,13 @@ export function DailyRapRoom() {
               </div>
               <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
                 <button style={btn} aria-expanded={open === key} onClick={() => setOpen(open === key ? null : key)}><Eye size={13} aria-hidden="true" /> Evidence</button>
-                {!d && <button style={btn} onClick={() => { setOpen(`d-${key}`); setDraft({ text: "", owner, due: "" }); }}><Gavel size={13} aria-hidden="true" /> Record decision</button>}
+                {!d && <button style={btn} onClick={() => { setOpen(`d-${key}`); setDraft({ text: "", owner, ownerUid: null, due: "" }); }}><Gavel size={13} aria-hidden="true" /> Record decision</button>}
               </div>
               {open === key && <div style={{ fontSize: fs(13), marginTop: 6, opacity: 0.9 }}>{ev}</div>}
               {open === `d-${key}` && (
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
                   <input aria-label="Decision" placeholder="Decision" value={draft.text} onChange={(e) => setDraft({ ...draft, text: e.target.value })} style={{ ...fld, flex: "1 1 220px" }} />
-                  <input aria-label="Owner" value={draft.owner} onChange={(e) => setDraft({ ...draft, owner: e.target.value })} style={{ ...fld, width: 150 }} />
+                  <OwnerPicker label="Owner" owner={draft.owner} onPick={(p) => setDraft({ ...draft, ...p })} style={{ ...fld, width: 170 }} />
                   <input aria-label="Due" type="date" value={draft.due} onChange={(e) => setDraft({ ...draft, due: e.target.value })} style={{ ...fld, width: 140 }} />
                   <button disabled={!ready} style={{ ...dark, opacity: ready ? 1 : 0.5 }} onClick={() => saveDecision(key)}>Save as action</button>
                 </div>
