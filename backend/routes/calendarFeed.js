@@ -3,7 +3,7 @@
  *
  * A private calendar feed that Outlook, Google Calendar and Apple Calendar subscribe to. The token is made in My
  * Calendar (calendarFeeds/{uid}.token) and can be reset there. The feed holds what that person may see on BIG:
- * meetings from matchmaking, company meetings from the Governance Calendar, public events of their company, and
+ * meetings from matchmaking, interviews, company meetings from the Governance Calendar, public events of their company, and
  * private events they added or were added to. It reads Firestore with the server's service account, which stays on
  * the server; without it the feed answers 503 and nothing else changes.
  */
@@ -71,6 +71,22 @@ async function ownerOf(db, uid) {
   return uid;
 }
 
+/** An interview between a host and an intern (internCalendarEvents), in the feed of whoever is subscribed. */
+function interviewEvent(id, d, uid) {
+  if (["cancelled", "declined"].includes(String(d.meetingStatus || d.status || "").toLowerCase())) return null;
+  const slot = (d.availableDates || [])[0];
+  const start = toDate(d.scheduledDate) || toDate(slot && slot.date);
+  if (!start || isNaN(start)) return null;
+  const isHost = d.internId !== uid;
+  const who = isHost ? d.internName : d.requesterName || d.createdByName;
+  const waiting = !d.scheduledDate;
+  return {
+    id: `internCalendarEvents-${id}`, title: `${waiting ? "Proposed: " : ""}${d.title || "Interview"}${who ? ` with ${who}` : ""}`, start,
+    minutes: Number(d.duration) || 30, where: d.location || "",
+    notes: waiting ? (isHost ? "Waiting for the intern to accept a time." : "Accept or decline this in My Messages on BIG.") : "Interview booked on BIG Marketplace.",
+  };
+}
+
 /** Everything this person may see, from 60 days ago to a year ahead. */
 async function eventsFor(db, uid) {
   const from = Date.now() - 60 * DAY;
@@ -92,6 +108,14 @@ async function eventsFor(db, uid) {
     if (!inRange(start)) return;
     const who = d.counterpartName || d.requesterName || d.createdByName || d.toName || "";
     out.push({ id: `${s.ref.parent.id}-${s.id}`, title: who ? `${d.name || d.purpose || "Meeting"} with ${who}` : d.name || d.purpose || "Meeting", start, minutes: Number(d.duration) || 60, where: d.meetingLink || d.location || "", notes: "BIG Marketplace meeting. Reschedule or cancel it in My Calendar." });
+  });
+
+  // Interviews, for the host who proposed them and the intern they are with. If these can't be read, the rest still syncs.
+  const interviews = db.collection("internCalendarEvents");
+  const sides = await Promise.all(["sponsorId", "internId"].map((side) => interviews.where(side, "==", uid).get().catch(() => ({ docs: [] }))));
+  sides.flatMap((s) => s.docs).forEach((s) => {
+    const event = interviewEvent(s.id, s.data(), uid);
+    if (event && inRange(event.start)) out.push(event);
   });
 
   // Company meetings from the Governance Calendar.
@@ -144,3 +168,4 @@ router.get("/feed/:token", async (req, res) => {
 module.exports = router;
 module.exports.buildIcs = buildIcs;
 module.exports.sast = sast;
+module.exports.interviewEvent = interviewEvent;
