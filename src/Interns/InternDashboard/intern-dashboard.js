@@ -23,10 +23,10 @@ import { InternSummaryReportCard } from "./BigInternReportSummary"
 
 // Same weights as BigInternScore (Academic 35%, Professional skills 40%, Work experience 5%, Presentation 20%).
 const PARTS = [
-  { id: "academic", label: "Academic foundation", weight: 35, icon: GraduationCap, colour: ACCENTS.violet, lifts: ["studies", "transcript"], what: "Your qualification, results and honours." },
-  { id: "skills", label: "Professional skills", weight: 40, icon: Wrench, colour: ACCENTS.teal, lifts: ["skills", "languages", "cover"], what: "The skills you list and how you show problem-solving." },
-  { id: "work", label: "Work experience", weight: 5, icon: Briefcase, colour: ACCENTS.petrol, lifts: ["experience"], what: "Work, projects, volunteering and leadership." },
-  { id: "presentation", label: "Professional presentation", weight: 20, icon: Presentation, colour: ACCENTS.copper, lifts: ["cover", "photo", "cv"], what: "Your cover letter, case study, CV and photo." },
+  { id: "academic", label: "Academic foundation", weight: 35, icon: GraduationCap, colour: ACCENTS.violet, lifts: ["studies", "transcript"], raise: "add your latest results, honours or extra certificates", step: "studies", what: "Your qualification, results and honours." },
+  { id: "skills", label: "Professional skills", weight: 40, icon: Wrench, colour: ACCENTS.teal, lifts: ["skills", "languages", "cover"], raise: "answer your case study in more depth: name the problem, give your reasons and suggest a fresh idea", step: "show", what: "The skills you list and how you show problem-solving." },
+  { id: "work", label: "Work experience", weight: 5, icon: Briefcase, colour: ACCENTS.petrol, lifts: ["experience"], raise: "say what you did and what changed because of it, for each job or project", step: "experience", what: "Work, projects, volunteering and leadership." },
+  { id: "presentation", label: "Professional presentation", weight: 20, icon: Presentation, colour: ACCENTS.copper, lifts: ["cover", "photo", "cv"], raise: "tighten your cover letter and CV, and check the spelling", step: "show", what: "Your cover letter, case study, CV and photo." },
 ]
 export const band = (v) => (v >= 75 ? { label: "Strong", colour: STATUS.good, bg: STATUS.goodSoft } : v >= 50 ? { label: "Developing", colour: STATUS.warn, bg: STATUS.warnSoft } : { label: "Building", colour: STATUS.bad, bg: STATUS.badSoft })
 
@@ -77,7 +77,7 @@ export default function InternDashboard() {
   const missing = profileChecklist(profileData?.formData?.formData || {}).filter((c) => !c.done)
   const liftFor = (p) => missing.find((m) => p.lifts.includes(m.id))
   const weakest = [...PARTS].sort((x, y) => (scores[x.id] || 0) - (scores[y.id] || 0))[0]
-  const updated = saved.at ? new Date(saved.at) : null
+  const updated = saved.at ? (saved.at.toDate ? saved.at.toDate() : new Date(saved.at)) : null
 
   if (loading) return <main role="status" style={{ padding: 32, color: INK.muted }}>Loading your BIG Intern Score…</main>
 
@@ -96,7 +96,7 @@ export default function InternDashboard() {
           <p style={{ margin: "6px 0 0", fontSize: 14, opacity: 0.85 }}>Hosts see this score on your talent card. It updates when you change your profile.</p>
         </div>
         {weakest && (
-          <Link to={`/intern-profile?step=${(liftFor(weakest) || { step: "skills" }).step}`} style={{ ...ui.button, background: "#fff", borderColor: "#fff", color: BRAND.birch, minHeight: 44, textDecoration: "none" }}>
+          <Link to={`/intern-profile?step=${(liftFor(weakest) || weakest).step}`} style={{ ...ui.button, background: "#fff", borderColor: "#fff", color: BRAND.birch, minHeight: 44, textDecoration: "none" }}>
             Raise {weakest.label.toLowerCase()} <ArrowRight size={16} aria-hidden="true" />
           </Link>
         )}
@@ -123,6 +123,7 @@ export default function InternDashboard() {
               </div>
               {lift
                 ? <Link to={`/intern-profile?step=${lift.step}`} style={{ ...ui.quiet, fontSize: 13 }}>Lift it: {lift.label.toLowerCase()} <ArrowRight size={13} aria-hidden="true" /></Link>
+                : v < 75 ? <Link to={`/intern-profile?step=${p.step}`} style={{ ...ui.quiet, fontSize: 13, alignItems: "flex-start" }}>To raise it, {p.raise} <ArrowRight size={13} aria-hidden="true" style={{ flex: "none", marginTop: 3 }} /></Link>
                 : <span style={{ fontSize: 13, color: STATUS.good, display: "inline-flex", gap: 6, alignItems: "center" }}><Award size={14} aria-hidden="true" /> Everything for this part is on your profile</span>}
             </article>
           )
@@ -132,7 +133,7 @@ export default function InternDashboard() {
       <section aria-labelledby="report-title" style={{ marginBottom: 20 }}>
         <h2 id="report-title" style={{ ...TYPE.h2, margin: "0 0 12px", color: INK.ink }}>Your readiness report</h2>
         <div className="is-details">
-          <InternSummaryReportCard userId={auth.currentUser?.uid} apiKey={apiKey} styles={{ display: "flex", flexDirection: "column" }} />
+          <InternSummaryReportCard userId={auth.currentUser?.uid} apiKey={apiKey} scoredOn={updated} styles={{ display: "flex", flexDirection: "column" }} />
         </div>
       </section>
 
