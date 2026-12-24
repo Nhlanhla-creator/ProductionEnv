@@ -70,6 +70,13 @@ export const setupDeadline = (p) => {
 
 export const setupTypeLabel = (p) => PROGRAMME_TYPES.find((t) => t.id === p?.programmeType)?.label || p?.programmeType || "-"
 
+/** Short type for table cells: "Supplier Development (SD)" becomes "Supplier Development". */
+export const setupTypeShort = (p) => setupTypeLabel(p).replace(/\s*\([^)]*\)\s*$/, "") || "-"
+
+/** Tags for the Support Offered column: the 5Cs areas the programme covers (Credibility, Capacity …). */
+export const setupSupportAreas = (p) =>
+  [...new Set(list(p?.matchingPreferences?.supportOfferings).map((o) => o?.cLabel).filter(Boolean))]
+
 /** { score, breakdown } in the same breakdown shape as the older matcher, with only the criteria this programme sets. */
 export function scoreSetupProgramme(sme = {}, p = {}) {
   const eo = sme.entityOverview || {}
@@ -100,11 +107,15 @@ export function scoreSetupProgramme(sme = {}, p = {}) {
     const countries = list([eo.operatingCountries, eo.location].flat()).map(low)
     const target = list(mp.targetProvince).map(squash)
     const inSA = provs.length > 0 || countries.some((c) => /south\s*africa/.test(c))
+    // Members register on BIG as South African organisations, so a national programme accepts anyone
+    // who hasn't said they operate only outside South Africa (product owner, 23 Dec 2026).
+    const nothingGiven = provs.length === 0 && countries.length === 0
     let ok = true
-    if (scope === "national") ok = inSA
+    if (scope === "national") ok = inSA || nothingGiven
     else if (scope === "provincial" || scope === "local") ok = target.length ? target.some((t) => provs.includes(t)) : inSA
     const where = scope === "pan_african" ? "Across Africa" : scope === "national" ? "South Africa" : (list(mp.targetProvince).join(", ") || scope)
-    add("geographicFit", ok, list([eo.operatingProvinces, eo.province].flat()).join(", ") || list([eo.operatingCountries, eo.location].flat()).join(", "), where)
+    const given = list([eo.operatingProvinces, eo.province].flat()).join(", ") || list([eo.operatingCountries, eo.location].flat()).join(", ")
+    add("geographicFit", ok, given || (scope === "national" ? "South Africa (no provinces given)" : ""), where)
   }
 
   // 3. Sector (an empty list means any sector)

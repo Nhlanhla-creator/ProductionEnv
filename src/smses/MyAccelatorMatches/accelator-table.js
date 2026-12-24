@@ -26,7 +26,7 @@ import { API_KEYS } from "../../API"
 import CatalystDetailsModal from "./accelatorDetailsModal"
 import SmartTable from "../../components/smartTable/SmartTable"
 import { listSupportRows, MIN_SUPPORT_MATCH, stageFit, programmeDeadline, programmeLabel, programmeFocus } from "./supportVisibility"
-import { scoreSetupProgramme, isLiveSetupProgramme, setupIntakeClosed, setupNotOpenYet, setupDeadline, setupTypeLabel } from "./programmeSetupMatch"
+import { scoreSetupProgramme, isLiveSetupProgramme, setupIntakeClosed, setupNotOpenYet, setupDeadline, setupTypeLabel, setupTypeShort, setupSupportAreas } from "./programmeSetupMatch"
 import { ACCELERATOR_ROWS_EVENT, ACCELERATOR_ROWS_REQUEST_EVENT } from "./accelerator-flow-pipeline"
 import {
   DEFAULT_STAGES,
@@ -842,7 +842,9 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
               matchPercentage: result.score,
               matchBreakdown: result.breakdown,
               programmeType: setupTypeLabel(p),
-              supportTags: toSupportTags(offers, (mp.supportOfferings || []).map((o) => o.cLabel)),
+              programmeTypeDisplay: setupTypeShort(p),
+              // The 5Cs areas first, then any general tags the service names suggest
+              supportTags: [...new Set([...setupSupportAreas(p), ...toSupportTags(offers)])],
               supportOfferedRaw: offers.join(", ") || "-",
               durationText: pb.durationNumber ? `${pb.durationNumber} ${pb.durationUnit || ""}`.trim() : "-",
               startDate: null,
@@ -1251,7 +1253,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
       case "programmeType":
         return (
           <td key={key} className={cls} style={stickyStyle}>
-            <TruncatedText text={formatLabel(a.programmeType)} maxLength={24} />
+            <TruncatedText text={a.programmeTypeDisplay || formatLabel(a.programmeType)} maxLength={28} />
           </td>
         )
 
