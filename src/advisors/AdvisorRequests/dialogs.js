@@ -8,6 +8,9 @@ import { INK, RADIUS, STATUS, TYPE, ui } from "../../design/kit"
 import { timesProblem } from "../advisorModel"
 import { cancelSession, moveRequest, proposeSession, sendMessage } from "./requestActions"
 
+// Fields sit inside bold labels; what people type stays regular weight.
+const field = { ...ui.field, fontWeight: 400 }
+
 const card = { ...ui.card, padding: 20, minWidth: 0 }
 const tz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Johannesburg" } catch { return "Africa/Johannesburg" } }
 
@@ -61,7 +64,7 @@ export function StepDialog({ row, step, onClose, onDone }) {
       <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
         <label style={ui.label}>
           Message to {row.name}
-          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={5} maxLength={2000} placeholder={step.ask} style={{ ...ui.field, resize: "vertical" }} />
+          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={5} maxLength={2000} placeholder={step.ask} style={{ ...field, resize: "vertical" }} />
         </label>
         {step.id === "confirm" && (
           <ul style={{ margin: 0, listStyle: "disc", padding: "12px 12px 12px 30px", background: INK.warm, borderRadius: RADIUS.card, fontSize: 14, color: INK.body, display: "grid", gap: 6 }}>
@@ -76,12 +79,12 @@ export function StepDialog({ row, step, onClose, onDone }) {
             {times.map((t, i) => (
               <label key={i} style={{ ...ui.label, fontWeight: 500 }}>
                 Option {i + 1}
-                <input type="datetime-local" value={t} onChange={(e) => setTimes((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))} style={ui.field} />
+                <input type="datetime-local" value={t} onChange={(e) => setTimes((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))} style={field} />
               </label>
             ))}
             <label style={{ ...ui.label, fontWeight: 500 }}>
               Where
-              <input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="Video call" maxLength={300} style={ui.field} />
+              <input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="Video call" maxLength={300} style={field} />
             </label>
             <p style={{ margin: 0, fontSize: 13, color: INK.muted }}>They pick one in Messages. Each call is 30 minutes.</p>
           </fieldset>
@@ -120,7 +123,7 @@ export function MessageDialog({ row, onClose, onSent, subject = "Message about y
       <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
         <label style={ui.label}>
           Message
-          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} maxLength={5000} style={{ ...ui.field, resize: "vertical" }} />
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} maxLength={5000} style={{ ...field, resize: "vertical" }} />
         </label>
         {error && <p role="alert" style={{ margin: 0, color: STATUS.bad, fontSize: 14 }}>{error}</p>}
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
@@ -172,24 +175,24 @@ export function SessionDialog({ row, meeting = null, title: heading = "Session",
       <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
         <p style={{ margin: 0, fontSize: 14, color: INK.body }}>{agreed ? "The time you agreed is released, and they pick a new one." : "Suggest up to three times. It's booked once they pick one."}</p>
         <label style={ui.label}>What it's about
-          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} style={{ ...ui.field, minHeight: 44 }} />
+          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} style={{ ...field, minHeight: 44 }} />
         </label>
         <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 10, minWidth: 0 }}>
           <legend style={{ ...ui.label, display: "block", padding: 0, marginBottom: 6 }}>Times (your local time)</legend>
           {times.map((t, i) => (
-            <input key={i} type="datetime-local" aria-label={`Time ${i + 1}${i ? ", optional" : ""}`} value={t} min={forInput(new Date())} onChange={(e) => setTimes((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))} style={{ ...ui.field, minHeight: 44 }} />
+            <input key={i} type="datetime-local" aria-label={`Time ${i + 1}${i ? ", optional" : ""}`} value={t} min={forInput(new Date())} onChange={(e) => setTimes((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))} style={{ ...field, minHeight: 44 }} />
           ))}
         </fieldset>
         <div style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fit, minmax(min(180px, 100%), 1fr))" }}>
           <label style={ui.label}>How long
-            <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} style={{ ...ui.field, minHeight: 44 }}>{LENGTHS.map(([n, l]) => <option key={n} value={n}>{l}</option>)}</select>
+            <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} style={{ ...field, minHeight: 44 }}>{LENGTHS.map(([n, l]) => <option key={n} value={n}>{l}</option>)}</select>
           </label>
           <label style={ui.label}>Where
-            <input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="Video call" maxLength={300} style={{ ...ui.field, minHeight: 44 }} />
+            <input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="Video call" maxLength={300} style={{ ...field, minHeight: 44 }} />
           </label>
         </div>
         <label style={ui.label}>Message (optional)
-          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={2000} placeholder="What to prepare, or a link to join." style={{ ...ui.field, resize: "vertical" }} />
+          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={2000} placeholder="What to prepare, or a link to join." style={{ ...field, resize: "vertical" }} />
         </label>
         {error && <p role="alert" style={{ margin: 0, color: STATUS.bad, fontSize: 14 }}>{error}</p>}
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", flexWrap: "wrap" }}>
@@ -223,7 +226,7 @@ export function CancelSessionDialog({ row, meeting, onClose, onDone }) {
     <Dialog title={`Cancel ${meeting.title || meeting.purpose || "session"}?`} onClose={busy ? () => {} : onClose} labelId="cancel-title">
       <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
         <label style={ui.label}>Message to {row.name} (optional)
-          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={2000} style={{ ...ui.field, resize: "vertical" }} />
+          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={2000} style={{ ...field, resize: "vertical" }} />
         </label>
         <p style={{ margin: 0, fontSize: 13, color: INK.muted }}>They get a message that it's cancelled.</p>
         {error && <p role="alert" style={{ margin: 0, color: STATUS.bad, fontSize: 14 }}>{error}</p>}
