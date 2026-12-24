@@ -24,7 +24,7 @@ export function NgoGrowthSuiteLocked() {
       <style>{KIT_CSS}</style><VisStyle />
       <PageHero title="This comes with Growth Suite (NGO)." kind="stage"
         line="Run your organisation in one place, and show funders the evidence behind your work." />
-      <div style={{ ...ui.card, display: "grid", gap: 12 }}>
+      <div style={{ ...ui.card, display: "grid", gap: 12, padding: 20 }}>
         <strong style={{ color: INK.ink }}>What's included</strong>
         <ul style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 6 }}>
           {INCLUDES.map((x) => <li key={x}>{x}</li>)}
