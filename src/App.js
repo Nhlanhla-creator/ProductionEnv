@@ -1,415 +1,457 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useState, useEffect, lazy, Suspense } from "react"
+import { Loader2 } from "lucide-react"
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams, useNavigate } from "react-router-dom"
 import "./App.css"
 import styles from "./AdminLayout.module.css"
-import HomeHeader from "./main_pages/SMEs/HomeHeader"
 import { useAuth } from "./context/useAuth"
 import ProtectedRoute from "./context/ProtectedRoute"
 import EmailVerification from "./EmailVerification"
-import CMFCalendar from "./cmf/CMFCalendar/CMFCalendar"
 
 // Admin Components
 import PortalMemory from "./components/PortalMemory"
-import AdminSidebar from "./admin/layout/AdminSidebar"
-import AdminHeader from "./admin/layout/AdminHeader"
-import AdminDashboard from "./admin/pages/AdminDashboard"
-import AllSMEs from "./admin/pages/AllSMEs"
-import AllInvestors from "./admin/pages/AllInvestors"
-import AllCatalysts from "./admin/pages/AllCatalysts"
-import AllAdvisors from "./admin/pages/AllAdvisors"
-import DocumentManagement from "./admin/pages/growth-tools-purchased"
-import AdminSettings from "./admin/pages/AdminSettings"
-import AcceptInvitation from "./smses/AcceptInvitation"
-import AllInterns from "./admin/pages/AllInterns"
-import AllSponsors from "./admin/pages/AllSponsors"
-import Subscriptions from "./admin/pages/Subscriptions"
-import QRCodes from "./admin/pages/QRCodes"
-import CardLandingPage from "./admin/pages/CardLandingPage"
 // Admin Settings Subcategory Components
-import ArticleManagement from "./admin/pages/ArticleManagement"
-import OpportunityConsole from "./opportunities/AdminConsole"
-import AdvisorVerificationAdmin from "./advisors/AdvisorVerification/AdvisorVerificationAdmin"
-import VenturesAdmin from "./ventures/VenturesAdmin";
-import IdeasAdmin from "./ventures/IdeasAdmin";
-import MarketingStudio from "./growthTools/MarketingStudio";
-import MyWebsite from "./website/MyWebsite";
-import { FundingRequestRoute as SmeFundingRequestRoute, FundingRequestMatches as SmeFundingRequestMatches, FundingApplyRoute as SmeFundingApplyRoute } from "./funding/sme/FundingPages";
-import MarketPulse from "./growthTools/MarketPulse";
-import { IdeasLanding, IdeaWizard, IdeaTeaser, MyIdeas, OpportunitiesPublic } from "./ventures/IdeasPages";
+
+
 // Add these after the Solutions imports (around line 40-50)
-import MatchingInfrastructure from "./main_pages/BIGInfrastructure/MatchingInfrastructure";
-import GrowthSuite from "./main_pages/BIGInfrastructure/GrowthSuite";
 import NotFound from "./main_pages/NotFound"
 import "./main_pages/publicPhone.css"
-import SupplyEngine from "./main_pages/BIGInfrastructure/SupplyEngine"
-import SolutionsCapitalMarket from "./main_pages/Solutions/SolutionsCapitalMarket";
-import HowItWorksCapitalMarket from "./main_pages/HowItWorksCapitalMarket";
-import InfrastructurePage from "./main_pages/BIGInfrastructure/InfrastructurePage";
 
-import AdminUsers from "./admin/pages/AdminUserManagement"
-import ApprovalWorkflows from "./admin/pages/ApprovalWorkflows"
-import PaymentGateway from "./admin/pages/PaymentGatewaySettings"
-import EmailTemplates from "./admin/pages/EmailTemplates"
-import SystemConfig from "./admin/pages/SystemConfigurations"
-import BackupExport from "./admin/pages/BackupExportData"
-import ProfilePrivacyMove from "./admin/pages/ProfilePrivacyMove"
-import Delivery from "./admin/pages/Delivery"
-import AdminGovernance from "./admin/pages/AdminGovernance"
-import Growth from "./admin/pages/Growth"
-import PartnersEcosystem from "./admin/pages/PartnersEcosystem"
-import ProductPlatform from "./admin/pages/ProductPlatform"
-import TechArchitecture from "./admin/pages/TechArchitecture"
-import QATesting from "./admin/pages/qatesting"
-import Team from "./admin/pages/Team"
-import OperationsInternal from "./admin/pages/OperationsInternal"
-import UsersMarketplace from "./admin/pages/UsersMarketplace"
-import PilotsCaseStudies from "./admin/pages/PilotsCaseStudies"
-import ReportingAnalytics from "./admin/pages/ReportingAnalytics"
-import Archive from "./admin/pages/Archive"
-import InvestorSettings from "./Investor/Settings/Setttings"
-import CatalystSettings from "./catalyst/CatalystSettings/supportSettings"
 
 // Solutions Pages
-import SolutionsOverview from "./main_pages/Solutions/SolutionsOverview"
-import SolutionsSMSEs from "./main_pages/Solutions/SolutionsSMSEs"
-import SolutionsInvestors from "./main_pages/Solutions/SolutionsInvestors"
-import SolutionsCorporates from "./main_pages/Solutions/SolutionsCorporates"
-import SolutionsCatalysts from "./main_pages/Solutions/SolutionsCatalysts"
-import SolutionsGraduates from "./main_pages/Solutions/SolutionsGraduates"
-import SolutionsAdvisors from "./main_pages/Solutions/SolutionsAdvisors"
-import SolutionsAssociations from "./main_pages/Solutions/SolutionsAssociations" 
 
 // Billing and Payment Components
-import MySubscriptions from "./smses/BillingInformation/subscriptions"
-import PlansPage from "./billing/PlansPage"
-import InvestorsSubscriptions from "./Investor/BillingAndPayments/subscriptions"
-import BillingInfoInvestors from "./Investor/BillingAndPayments/billing-info"
-import BillingHistoryInvestor from "./Investor/BillingAndPayments/billing-history"
-import BillingHistorySMSE from "./smses/BillingInformation/billing-history"
-import BillingInformationSMSE from "./smses/BillingInformation/billing-info"
-import CatalystDocuments from "./catalyst/CatalystDocuments/support-documents"
 
 // Layout Components
-import SMESidebar from "./smses/Sidebar/Sidebar"
-import InvestorSidebar from "./Investor/Sidebar/InvestorSidebar"
-import SupportProgramSidebar from "./catalyst/CatalystSidebar/AcceleratorSidebar"
-import SMSEHeader from "./smses/DashboardHeader/SMSEHeader"
-import InvestorHeader from "./Investor/Header/InvestorHeader"
-import SupportProgramHeader from "./catalyst/CatalystProgramHeader/CatalystHeader"
-import AdvisorHeader from "./advisors/AdvisorHeader/advisorHeader"
-import Documents from "./Investor/Documents"
-import BetaSignupForm from "./BetaForm"
-import AdvisorClients from "./advisors/AdvisorClients/AdvisorClients"
 
 // Intern Components
-import InternSidebar from "./Interns/sidebar/sidebar"
-import InternDashboard from "./Interns/InternDashboard/intern-dashboard"
-import InternHome from "./Interns/home/InternHome"
-import InternHeader from "./Interns/Header/header"
-import InternCalendar from "./Interns/calender/calendar"
-import InternCalendarPage from "./Interns/calender/InternCalendarPage"
-import InternDocuments from "./Interns/MyDocuments/intern-documents"
-import InternMatches from "./Interns/MyMatches/matches"
-import { InternDealflow } from "./Interns/MyMatches/intern-deal-flow-pipeline"
-import { InternTable } from "./Interns/MyMatches/intern-table"
-import Instructions from "./Interns/UniversalProfileIntern/Instructions"
+
+
 // Intern Universal Profile Components
-import InternUniversalProfile from "./Interns/UniversalProfileIntern/universalProfile"
-import InternPersonalOverview from "./Interns/UniversalProfileIntern/PersonalOverview"
-import InternAcademicOverview from "./Interns/UniversalProfileIntern/AcademicOverview"
-import InternExperienceTrack from "./Interns/UniversalProfileIntern/Experience&TrackRecord"
-import InternSkillsInterests from "./Interns/UniversalProfileIntern/Skills&Interests"
-import InternProgramAffiliation from "./Interns/UniversalProfileIntern/ProgramAffiliation"
-import InternRequiredDocuments from "./Interns/UniversalProfileIntern/RequiredDocuments"
-import InternDeclarationConsent from "./Interns/UniversalProfileIntern/Declaration&Consent"
 // Intern Application Components
-import InternApplicationManager from "./smses/InternApplication/InternApplicationManager"
-import InternJobOverview from "./smses/InternApplication/JobOverview"
-import InternInternshipRequest from "./smses/InternApplication/InternshipRequest"
-import InternMatchingAgreement from "./smses/InternApplication/MatchingAgreement"
 // Intern Matches Components
-import { InternDealflowPage } from "./smses/MyInternMatch/intern-deal-flow-pipeline"
-import { InternInsightsPage } from "./smses/MyInternMatch/intern-insights"
-import { InternTablePage } from "./smses/MyInternMatch/intern-table"
+
+
 
 // Program Sponsor Components
-import ProgramSponsorSidebar from "./program_sponsor/sidebar/ProgramSponsorSidebar"
-import ProgramSponsorHeader from "./program_sponsor/header/ProgramSponsorHeader"
-import ProgramSponsorCalendar from "./program_sponsor/Calender/calendar"
-import ProgramSponsorMessages from "./program_sponsor/messages/message"
-import ProgramSponsorSettings from "./program_sponsor/settings/settings"
-import ProgramSponsorMatchesPage from "./program_sponsor/Matches/program-sponsor-matches"
-import ProgramSponsorDocuments from "./program_sponsor/MyDocuments/program-sponsor-documents"
-import { ProgramSponsorDealflow } from "./program_sponsor/Matches/program-sponsor-deal-flow-pipeline"
-import { ProgramSponsorInsights } from "./program_sponsor/ProgramInsights/programInsights"
-import { ProgramSponsorInternTable } from "./program_sponsor/Matches/program-sponsor-intern-table"
+
+
+
 // Program Sponsor Universal Profile Components
-import ProgramSponsorUniversalProfile from "./program_sponsor/UniversalProfile/universalProfile"
-import ProgramSponsorInstructions from "./program_sponsor/UniversalProfile/Instructions"
-import ProgramSponsorContactDetails from "./program_sponsor/UniversalProfile/ContactDetails"
-import ProgramSponsorDeclarationConsent from "./program_sponsor/UniversalProfile/DeclarationConsent"
-import ProgramSponsorEntityOverview from "./program_sponsor/UniversalProfile/EntityOverview"
-import ProgramSponsorProgramDetails from "./program_sponsor/UniversalProfile/ProgramDetails"
 
 // Advisor Profile Components
-import AdvisorProfile from "./advisors/AdvisorProfile/advisor-profile"
-import ProfileTracker from "./advisors/AdvisorProfile/advisorTracker"
-import PersonalProfessionalOverview from "./advisors/AdvisorProfile/PersonalProfessional"
-import ContactDetails from "./advisors/AdvisorProfile/Contacts"
-import SelectionCriteria from "./advisors/AdvisorProfile/SelectionCriteria"
-import ProfessionalCredentials from "./advisors/AdvisorProfile/ProfessionalCredentialss"
-import RequiredDocuments from "./advisors/AdvisorProfile/RequiredDocuments"
-import DeclarationConsent from "./advisors/AdvisorProfile/Consent"
 
 // ─── Associator Components ────────────────────────────────────────────────────
-import AssociateHeader from "./associator/AssociateHeader/header"
-import AssociateSidebar from "./associator/AssociateSidebar/sidebar"
-import AssociatorDashboard from "./associator/MyDashboard/dashboard"
-import AssociatorMatches from "./associator/MyMatches/matches"
-import AssociatorEcosystem from "./associator/MyMemberEcosystem/ecosystem"
-import AssociatorMessages from "./associator/MyMessages/messages"
-import AssociatorCalendar from "./associator/MyCalender/calender"
-import AssociatorDocuments from "./associator/MyDocuments/documents"
-import AssociatorBillings from "./associator/MyBillings/billings"
-import AssociatorPortfolio from "./associator/MyPortfolios/portfolio"
-import AssociatorInsights from "./associator/BigInsights/insights"
-import AssociateSettings from "associator/Settings/settings"
 // Associator Universal Profile Components
-import AssociatorUniversalProfile from "./associator/UniversalProfile/AssociatorUniversalProfile"
-import AssociatorInstructions from "./associator/UniversalProfile/Instructions"
-import AssociatorEntityOverview from "./associator/UniversalProfile/EntityOverview"
-import AssociatorContactDetails from "./associator/UniversalProfile/ContactDetails"
-import AssociatorDeclarationConsent from "./associator/UniversalProfile/DeclarationConsent"
 // Associator Ecosystem Pages
-import SMSEEcosystem from "./associator/MyMemberEcosystem/SMSEEcosystem"
-import InvestorEcosystem from "./associator/MyMemberEcosystem/InvestorEcosystem"
-import AdvisorEcosystem from "./associator/MyMemberEcosystem/AdvisorEcosystem"
-import CatalystEcosystem from "./associator/MyMemberEcosystem/CatalystEcosystem"
 // Associator Admin Dashboard Sub-pages (New)
-import AssociationSubscriptions from "./associator/MyDashboard/Subscriptions"
-import AssociationAdminGovernance from "./associator/MyDashboard/AdminGovernance"
-import AssociationUsersMarketplace from "./associator/MyDashboard/UsersMarketplace"
-import AssociationPilotsCaseStudies from "./associator/MyDashboard/PilotsCaseStudies"
-import AssociationSurveys from "./associator/MyDashboard/Surveys"
 // ─────────────────────────────────────────────────────────────────────────────
 
 // CMF Components
-import CMFSidebar from "./cmf/CMFSidebar/CMFSidebar"
-import CMFHeader from "./cmf/CMFHeader/CMFHeader"
-import CMFUniversalProfile from "./cmf/CMFUniversalProfile/CMFUniversalProfile"
-import CMFMatches from "./cmf/CMFMatches/CMFMatches"
-import { CMFMatchesProvider } from "./cmf/CMFMatches/CMFMatchesContext"
-import CMFCohorts from "./cmf/CMFCohorts/CMFCohorts"
-import CMFDocuments from "./cmf/CMFDocuments/CMFDocuments"
-import CMFOnboardProfile from "./cmf/CMFOnboardProfile/CMFOnboardProfile"
-import CMFBillingInfo from "./cmf/CMFBillingAndPayments/billing-info"
-import CMFSubscriptions from "./cmf/CMFBillingAndPayments/subscriptions"
-import CMFBillingHistory from "./cmf/CMFBillingAndPayments/billing-history"
 
 // Procurement Components
-import ProcurementLayout from "./procurement/Layout/ProcurementLayout"
-import PrismHome from "./procurement/Home/PrismHome"
-import MatchedSuppliersPage from "./procurement/MatchedSuppliers/MatchedSuppliersPage"
-import BuyerUniversalProfile from "./procurement/UniversalProfile/BuyerUniversalProfile"
-import InteractionsPage from "./procurement/Interactions/InteractionsPage"
-import ESDCohortWorkspace from "./procurement/ESDCohorts/ESDCohortWorkspace"
-import AuditReportsPage from "./procurement/Reports/AuditReportsPage"
-import ProcurementSettingsPage from "./procurement/Settings/ProcurementSettingsPage"
-import ProcurementRequestsPage from "./procurement/ProcurementWorkflow/ProcurementRequestsPage"
-import ProcurementMessages from "./procurement/Messages/ProcurementMessages"
 
 // Public Pages
-import LandingPage from "./main_pages/LandingPage"
-import HowItWorks from "./main_pages/HowItWorks"
-import BigScorePage from "./main_pages/BIGScorePage"
-import HowItWorksSMSE from "./main_pages/HowItWorksSMSE"
-import HowItWorksCatalysts from "./main_pages/HowItWorksCatalysts"
-import HowItWorksCorporates from "./main_pages/HowItWorksCoporate"
-import HowItWorksInvestors from "./main_pages/HowItWorksInvestor"
-import HowItWorksAdvisors from "./main_pages/HowItWorksAdvisor"
-import HowItWorksInterns from "main_pages/HowItWorksInterns"
-import HomeContactFormPage from "./main_pages/SMEs/HomeContact"
-import FAQPage from "./main_pages/FAQs"
-import HowItWorksAssociations from "./main_pages/HowItWorksAssociations"
 
-import HomePage from "./main_pages/SMEs/HomePage"
-import ContactPage from "./main_pages/Contact"
-import InsightsPage from "./main_pages/Insights"
-import Article1 from "./main_pages/Articles/Article1"
-import HomeBIGScorePage from "./main_pages/SMEs/HomeBIGscore"
-import HomeHowItWorks from "./main_pages/SMEs/HomeHowItWorks"
-import HomeInsightsPage from "./main_pages/SMEs/HomeInsights"
-import HomeFAQPage from "./main_pages/SMEs/HomeFAQs"
-import BIGScoreInvestor from "./main_pages/Investors/BIGScore"
-import HomePageInvestor from "./main_pages/Investors/HomePage"
-import ContactFormInvestor from "./main_pages/Investors/Contact"
-import InsightsInvestor from "./main_pages/Investors/Insights"
-import HowItWorksInvestor from "./main_pages/Investors/HowItWorks"
-import FAQPageInvestor from "./main_pages/Investors/FAQInvestors"
-import HeaderInvestor from "./main_pages/Investors/HeaderInvestors"
-import FAQsAdvisor from "main_pages/Advisors/FAQsAdvisor"
-import ContactAdvisor from "main_pages/Advisors/ContactAdvisor"
-import InsightsAdvisor from "main_pages/Advisors/InsightsAdvisor"
-import HowWorksAdvisors from "main_pages/Advisors/HowWorksAdvisor"
-import BIGscoreAdvisor from "main_pages/Advisors/BIGscoreAdvisor"
-import HeaderAdvisor from "main_pages/Advisors/HeaderAdvisor"
-import HomePageInterns from "main_pages/Interns/HomePageInterns"
-import FAQsInterns from "main_pages/Interns/FAQsInterns"
-import ContactInterns from "main_pages/Interns/ContactInterns"
-import InsightsInterns from "main_pages/Interns/InsightsInterns"
-import HowWorksInterns from "main_pages/Interns/HowWorksInterns"
-import BIGscoreInterns from "main_pages/Interns/BIGscoreInterns"
-import HeaderInterns from "main_pages/Interns/HeaderInterns"
-import HomePageCatalysts from "main_pages/Catalysts/HomePageCatalysts"
-import FAQsCatalysts from "main_pages/Catalysts/FAQsCatalysts"
-import ContactCatalysts from "main_pages/Catalysts/ContactCatalysts"
-import InsightsCatalysts from "main_pages/Catalysts/InsightsCatalysts"
-import HowWorksCatalysts from "main_pages/Catalysts/HowWorksCatalysts"
-import BIGscoreCatalysts from "main_pages/Catalysts/BIGscoreCatalysts"
-import HeaderCatalysts from "main_pages/Catalysts/HeaderCatalysts"
-import HomePageProgram from "main_pages/ProgramSponsor/HomePageProgram"
-import FAQsProgram from "main_pages/ProgramSponsor/FAQsProgram"
-import ContactProgram from "main_pages/ProgramSponsor/ContactProgram"
-import InsightsProgram from "main_pages/ProgramSponsor/InsightsProgram"
-import HowWorksProgram from "main_pages/ProgramSponsor/HowWorksProgram"
-import BIGscoreProgram from "main_pages/ProgramSponsor/BIGscoreProgram"
-import HeaderProgram from "main_pages/ProgramSponsor/HeaderProgram"
-import BookSession from "main_pages/BookSession"
-import HomePageAdvisor from "main_pages/Advisors/HomePageAdvisor"
-import CharmSchool from "main_pages/CSI"
 
 // Auth Components
-import AuthForm from "./smses/LoginRegister"
-import LoginRegister from "./smses/LoginRegister"
-import RetrieveAccount from "./smses/RetrieveAccount"
-import { Dashboard as InvestorDashboard } from "./Investor/InvestorDashboard/InvestorDashboard"
 
 // Protected Pages
-import { Dashboard } from "./smses/SMSEDashboard/Dashboard"
-import Profile from "./smses/UniversalProfile/UniversalProfile"
-import FindMatches from "./smses/MyMatches/FindMatches"
-import MyDocuments from "./smses/MyDocuments/myDocuments"
-import DonorReadiness from "./smses/ngo/DonorReadiness"
-import NgoGrowthSuiteGate from "./smses/ngo/NgoGrowthSuiteGate"
-import ObjectiveRouteGate from "./smses/ObjectiveRouteGate"
-import GrowthEnabler from "./smses/MyGrowthTools/shop"
-
-import Messages from "./smses/Messages/Messages"
-import Calendar from "./smses/MyCalender/Calendar"
-import Settings from "./smses/Settings/Settings"
 
 // SME Universal Profile Components
-import SMEProfileTracker from "./smses/UniversalProfile/profile-tracker"
-import SMEInstructions from "./smses/UniversalProfile/instructions"
-import SMEEntityOverview from "./smses/UniversalProfile/entity-overview"
-import SMEOwnershipManagement from "./smses/UniversalProfile/ownership-management"
-import SMEContactDetails from "./smses/UniversalProfile/contact-details"
-import SMELegalCompliance from "./smses/UniversalProfile/legal-compliance"
-import SMEProductsServices from "./smses/UniversalProfile/products-services"
-import SMEHowDidYouHear from "./smses/UniversalProfile/how-did-you-hear"
-import SMEDeclarationConsent from "./smses/UniversalProfile/declaration-consent"
-import RegistrationSummary from "./smses/UniversalProfile/registration-summary"
-import ProfileSummary from "./smses/Documents"
 
 // Investor Universal Profile Components
-import InvestorUniversalProfile from "./Investor/InvestorUniversalProfile/InvestorUniversalProfile"
-import InvestorProfileTracker from "./Investor/InvestorUniversalProfile/ProfileTracker"
-import InvestorInstructions from "./Investor/InvestorUniversalProfile/Instructions"
-import InvestorEntityOverview from "./Investor/InvestorUniversalProfile/FundManageOverview"
-import InvestorOwnershipManagement from "./Investor/InvestorUniversalProfile/GeneralInvestmentPreference"
-import InvestorContactDetails from "./Investor/InvestorUniversalProfile/ContactDetails"
-import InvestorLegalCompliance from "./Investor/InvestorUniversalProfile/LegalCompliance"
-import InvestorProductsServices from "./Investor/InvestorUniversalProfile/FundDetails"
-import InvestorHowDidYouHear from "./Investor/InvestorUniversalProfile/ApplicationBrief"
-import InvestorDeclarationConsent from "./Investor/InvestorUniversalProfile/DeclarationConsent"
-import InvestorMessages from "./Investor/InvestorMessages/Messages"
-import InvestorCalendar from "./Investor/Calender/InvestorCalendar"
-import MyInvestments from "./Investor/MyInvestment/MyInvestments"
 
 // Accelerator Programs Universal Profile Components
-import CatalystUniversalProfile from "./catalyst/CatalystUniversalProfile/catalyst-universal-profile"
-import CatalystInstructions from "./catalyst/CatalystUniversalProfile/catalyst-instructions"
-import CatalystEntityOverview from "./catalyst/CatalystUniversalProfile/catalyst-entity-overview"
-import CatalystContactDetails from "./catalyst/CatalystUniversalProfile/catalyst-contact-details"
-import CatalystApplicationBrief from "./catalyst/CatalystUniversalProfile/catalyst-application-brief"
-import CatalystMatchingPreference from "./catalyst/CatalystUniversalProfile/catalyst-matching-preference"
-import CatalystDeclarationConsent from "./catalyst/CatalystUniversalProfile/catalyst-declaration-consent"
-import CatalystCohorts from "./catalyst/MyCohorts/MyCohorts"
-import CatalystInvestments from "./catalyst/MyInvestment/MyInvestments"
 
 // Application Components
-import FundingApplication from "./smses/FundingApplication/FundingApplication"
-import FundingApplicationManager from "./smses/FundingApplication/FundingApplicationManager"
-import ProductApplication from "./smses/ProductApplication/ProductApplication"
-import ProductApplicationManager from "./smses/ProductApplication/ProductApplicationManager"
-import AdvisoryApplication from "./smses/AdvisorApplication/AdvisorApplication"
-import ArticleDetailPage from "./main_pages/ArticleDetailPage";
 // Matches Components
-import MatchesPage from "./Investor/MyMatches/investor-matches"
-import { RequestFunding, RequestProductsServices, RequestAdvisors, RequestInterns, OpportunityCustomers, OpportunityTenders, OpportunityFunding, OpportunitySupport, OpportunityEvents, OpportunityVentures, MovedTo } from "./smses/Hub/RequestsOpportunities"
 
 // Growth Tools Components
-import GrowthSuiteLanding from "./smses/MyGrowthTools/Growthsuitelanding"
-import OverallCompanyHealth from "./smses/MyGrowthTools/OverallCompanyHealth"
-import ShopToolsPage from "./smses/MyGrowthTools/shop"
-import MyToolsPage from "./smses/MyGrowthTools/my-tools"
-import Strategy from "./smses/MyGrowthTools/Strategy"
-import FinancialPerformance from "./smses/MyGrowthTools/FinancialPerformance"
-import CapitalStructure from "./smses/MyGrowthTools/CapitalStructure"
-import OperationalStrength from "./smses/MyGrowthTools/OperationalStrength"
-import People from "./smses/MyGrowthTools/People"
-import SocialImpact from "./smses/MyGrowthTools/SocialImpact"
-import MarketingSales from "./smses/MyGrowthTools/MarketingSale"
-import RiskManagement from "./smses/MyGrowthTools/RiskManagement"
-import GovernanceCalendar from "smses/MyGrowthTools/GovernanceCalendar"
-import MosPreview from "mos/preview/MosPreview"
-import MosReturnBar from "mos/preview/MosReturnBar"
-import RapsActions from "smses/MyGrowthTools/RapsActions"
-import RapsOverview from "smses/MyGrowthTools/RapsOverview"
 
 // ─── Digital Twin — Heavy Industry Module (Phases 1–6 + Option 1A) ──────────
-import DigitalTwinHome from "./digitalTwin/components/DigitalTwinHome"
-import DigitalTwinDashboard from "./digitalTwin/components/DigitalTwinDashboard"
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─── Funding Application Module (Phases 1–6) ────────────────────────────────
-import FundingRequestWizard from "./funding/components/FundingRequestWizard"
-import InvestorSetup from "./funding/components/investor/InvestorSetup"
-import MatchingPage from "./funding/components/matching/MatchingPage"
-import OpportunityDialog from "./funding/components/opportunity/OpportunityDialog"
-import InvestorPipelineTable from "./funding/components/investor/InvestorPipelineTable"
-import InvestorCaseView from "./funding/components/investor/InvestorCaseView"
-import MySubmissionsList from "./funding/components/sme/MySubmissionsList"
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Advisor Components
-import AdvisorSettings from "./advisors/AdvisorSettings/advisor-settings"
-import AdvisorPlan from "./advisors/AdvisorPlan/AdvisorPlan"
-import AdvisorSidebar from "./advisors/AdvisorSidebar/advisorSidebar"
-import AdvisorDashboardPage from "./advisors/AdvisorRequests/AdvisorRequests"
-import SupportMatchesPage from "./catalyst/CatalystMatches/support-dashboard-page"
-import AdvisorMessages from "./advisors/AdvisorMessages/Messages"
 
 // Program Sponsor Billing Components
-import ProgramSponsorBillingHistory from "./program_sponsor/BillingPayments/billing-history-program-sponsor"
-import ProgramSponsorBillingInfo from "./program_sponsor/BillingPayments/billing-info-program-sponsor"
-import ProgramSponsorSubscription from "./program_sponsor/BillingPayments/program-sponsor-subscription"
 
 // Insights Components
-import BigInsights from "./smses/BigInsights/BigInsights"
-import AdvisorHome from "./advisors/AdvisorHome/AdvisorHome"
-import InternInsights from "./Interns/InternInsights/MyInsights"
-import { AcceleratorInsights as CatalystInsights } from "./catalyst/CatalystInsights/catalystInsights"
-import { InvestorInsights } from "./Investor/InvestorInsights/investorInsights"
-import MyCohorts from "./Investor/MyCohorts/MyCohorts"
 
-import SkeletonLoader from "./shared/SkeletonLoader"
-import CatalystMessages from "./catalyst/CatalystMessages/Messages"
-import BillingInfoCatalyst from "catalyst/CatalystBillingAndPayments/billing-info-catalyst"
-import CatalystSubscriptions from "catalyst/CatalystBillingAndPayments/catalyst-subscription"
-import BillingHistoryCatalyst from "catalyst/CatalystBillingAndPayments/billing-history-catalyst"
-import AdvisorApplicationManager from "smses/AdvisorApplication/AdvisorApplicationManager"
+
+// Pages load on first visit (B24). Layout, sign-in check and error page stay in the first download.
+// After a new deploy, a tab opened earlier asks for page files that no longer exist; reload once
+// to pick up the new site instead of showing a broken page.
+const lazyPage = (load) =>
+  lazy(() =>
+    load().then((mod) => { sessionStorage.removeItem("big:chunk-reload"); return mod }).catch((error) => {
+      const key = "big:chunk-reload"
+      if (/Loading (CSS )?chunk|ChunkLoadError/i.test(String(error?.message || error?.name)) && !sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, "1")
+        window.location.reload()
+        return new Promise(() => {})
+      }
+      throw error
+    })
+  )
+const SmeFundingRequestRoute = lazyPage(() => import("./funding/sme/FundingPages").then((m) => ({ default: m.FundingRequestRoute })))
+const SmeFundingRequestMatches = lazyPage(() => import("./funding/sme/FundingPages").then((m) => ({ default: m.FundingRequestMatches })))
+const SmeFundingApplyRoute = lazyPage(() => import("./funding/sme/FundingPages").then((m) => ({ default: m.FundingApplyRoute })))
+const IdeasLanding = lazyPage(() => import("./ventures/IdeasPages").then((m) => ({ default: m.IdeasLanding })))
+const IdeaWizard = lazyPage(() => import("./ventures/IdeasPages").then((m) => ({ default: m.IdeaWizard })))
+const IdeaTeaser = lazyPage(() => import("./ventures/IdeasPages").then((m) => ({ default: m.IdeaTeaser })))
+const MyIdeas = lazyPage(() => import("./ventures/IdeasPages").then((m) => ({ default: m.MyIdeas })))
+const OpportunitiesPublic = lazyPage(() => import("./ventures/IdeasPages").then((m) => ({ default: m.OpportunitiesPublic })))
+const InternDealflow = lazyPage(() => import("./Interns/MyMatches/intern-deal-flow-pipeline").then((m) => ({ default: m.InternDealflow })))
+const InternTable = lazyPage(() => import("./Interns/MyMatches/intern-table").then((m) => ({ default: m.InternTable })))
+const InternDealflowPage = lazyPage(() => import("./smses/MyInternMatch/intern-deal-flow-pipeline").then((m) => ({ default: m.InternDealflowPage })))
+const InternInsightsPage = lazyPage(() => import("./smses/MyInternMatch/intern-insights").then((m) => ({ default: m.InternInsightsPage })))
+const InternTablePage = lazyPage(() => import("./smses/MyInternMatch/intern-table").then((m) => ({ default: m.InternTablePage })))
+const ProgramSponsorDealflow = lazyPage(() => import("./program_sponsor/Matches/program-sponsor-deal-flow-pipeline").then((m) => ({ default: m.ProgramSponsorDealflow })))
+const ProgramSponsorInsights = lazyPage(() => import("./program_sponsor/ProgramInsights/programInsights").then((m) => ({ default: m.ProgramSponsorInsights })))
+const ProgramSponsorInternTable = lazyPage(() => import("./program_sponsor/Matches/program-sponsor-intern-table").then((m) => ({ default: m.ProgramSponsorInternTable })))
+const CMFMatchesProvider = lazyPage(() => import("./cmf/CMFMatches/CMFMatchesContext").then((m) => ({ default: m.CMFMatchesProvider })))
+const InvestorDashboard = lazyPage(() => import("./Investor/InvestorDashboard/InvestorDashboard").then((m) => ({ default: m.Dashboard })))
+const Dashboard = lazyPage(() => import("./smses/SMSEDashboard/Dashboard").then((m) => ({ default: m.Dashboard })))
+const RequestFunding = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.RequestFunding })))
+const RequestProductsServices = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.RequestProductsServices })))
+const RequestAdvisors = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.RequestAdvisors })))
+const RequestInterns = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.RequestInterns })))
+const OpportunityCustomers = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunityCustomers })))
+const OpportunityTenders = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunityTenders })))
+const OpportunityFunding = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunityFunding })))
+const OpportunitySupport = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunitySupport })))
+const OpportunityEvents = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunityEvents })))
+const OpportunityVentures = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunityVentures })))
+const MovedTo = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.MovedTo })))
+const CatalystInsights = lazyPage(() => import("./catalyst/CatalystInsights/catalystInsights").then((m) => ({ default: m.AcceleratorInsights })))
+const InvestorInsights = lazyPage(() => import("./Investor/InvestorInsights/investorInsights").then((m) => ({ default: m.InvestorInsights })))
+const HomeHeader = lazyPage(() => import("./main_pages/SMEs/HomeHeader"))
+const CMFCalendar = lazyPage(() => import("./cmf/CMFCalendar/CMFCalendar"))
+const AdminSidebar = lazyPage(() => import("./admin/layout/AdminSidebar"))
+const AdminHeader = lazyPage(() => import("./admin/layout/AdminHeader"))
+const AdminDashboard = lazyPage(() => import("./admin/pages/AdminDashboard"))
+const AllSMEs = lazyPage(() => import("./admin/pages/AllSMEs"))
+const AllInvestors = lazyPage(() => import("./admin/pages/AllInvestors"))
+const AllCatalysts = lazyPage(() => import("./admin/pages/AllCatalysts"))
+const AllAdvisors = lazyPage(() => import("./admin/pages/AllAdvisors"))
+const DocumentManagement = lazyPage(() => import("./admin/pages/growth-tools-purchased"))
+const AdminSettings = lazyPage(() => import("./admin/pages/AdminSettings"))
+const AcceptInvitation = lazyPage(() => import("./smses/AcceptInvitation"))
+const AllInterns = lazyPage(() => import("./admin/pages/AllInterns"))
+const AllSponsors = lazyPage(() => import("./admin/pages/AllSponsors"))
+const Subscriptions = lazyPage(() => import("./admin/pages/Subscriptions"))
+const QRCodes = lazyPage(() => import("./admin/pages/QRCodes"))
+const CardLandingPage = lazyPage(() => import("./admin/pages/CardLandingPage"))
+const ArticleManagement = lazyPage(() => import("./admin/pages/ArticleManagement"))
+const OpportunityConsole = lazyPage(() => import("./opportunities/AdminConsole"))
+const AdvisorVerificationAdmin = lazyPage(() => import("./advisors/AdvisorVerification/AdvisorVerificationAdmin"))
+const VenturesAdmin = lazyPage(() => import("./ventures/VenturesAdmin"))
+const IdeasAdmin = lazyPage(() => import("./ventures/IdeasAdmin"))
+const MarketingStudio = lazyPage(() => import("./growthTools/MarketingStudio"))
+const MyWebsite = lazyPage(() => import("./website/MyWebsite"))
+const MarketPulse = lazyPage(() => import("./growthTools/MarketPulse"))
+const MatchingInfrastructure = lazyPage(() => import("./main_pages/BIGInfrastructure/MatchingInfrastructure"))
+const GrowthSuite = lazyPage(() => import("./main_pages/BIGInfrastructure/GrowthSuite"))
+const SupplyEngine = lazyPage(() => import("./main_pages/BIGInfrastructure/SupplyEngine"))
+const SolutionsCapitalMarket = lazyPage(() => import("./main_pages/Solutions/SolutionsCapitalMarket"))
+const HowItWorksCapitalMarket = lazyPage(() => import("./main_pages/HowItWorksCapitalMarket"))
+const InfrastructurePage = lazyPage(() => import("./main_pages/BIGInfrastructure/InfrastructurePage"))
+const AdminUsers = lazyPage(() => import("./admin/pages/AdminUserManagement"))
+const ApprovalWorkflows = lazyPage(() => import("./admin/pages/ApprovalWorkflows"))
+const PaymentGateway = lazyPage(() => import("./admin/pages/PaymentGatewaySettings"))
+const EmailTemplates = lazyPage(() => import("./admin/pages/EmailTemplates"))
+const SystemConfig = lazyPage(() => import("./admin/pages/SystemConfigurations"))
+const BackupExport = lazyPage(() => import("./admin/pages/BackupExportData"))
+const ProfilePrivacyMove = lazyPage(() => import("./admin/pages/ProfilePrivacyMove"))
+const Delivery = lazyPage(() => import("./admin/pages/Delivery"))
+const AdminGovernance = lazyPage(() => import("./admin/pages/AdminGovernance"))
+const Growth = lazyPage(() => import("./admin/pages/Growth"))
+const PartnersEcosystem = lazyPage(() => import("./admin/pages/PartnersEcosystem"))
+const ProductPlatform = lazyPage(() => import("./admin/pages/ProductPlatform"))
+const TechArchitecture = lazyPage(() => import("./admin/pages/TechArchitecture"))
+const QATesting = lazyPage(() => import("./admin/pages/qatesting"))
+const Team = lazyPage(() => import("./admin/pages/Team"))
+const OperationsInternal = lazyPage(() => import("./admin/pages/OperationsInternal"))
+const UsersMarketplace = lazyPage(() => import("./admin/pages/UsersMarketplace"))
+const PilotsCaseStudies = lazyPage(() => import("./admin/pages/PilotsCaseStudies"))
+const ReportingAnalytics = lazyPage(() => import("./admin/pages/ReportingAnalytics"))
+const Archive = lazyPage(() => import("./admin/pages/Archive"))
+const InvestorSettings = lazyPage(() => import("./Investor/Settings/Setttings"))
+const CatalystSettings = lazyPage(() => import("./catalyst/CatalystSettings/supportSettings"))
+const SolutionsOverview = lazyPage(() => import("./main_pages/Solutions/SolutionsOverview"))
+const SolutionsSMSEs = lazyPage(() => import("./main_pages/Solutions/SolutionsSMSEs"))
+const SolutionsInvestors = lazyPage(() => import("./main_pages/Solutions/SolutionsInvestors"))
+const SolutionsCorporates = lazyPage(() => import("./main_pages/Solutions/SolutionsCorporates"))
+const SolutionsCatalysts = lazyPage(() => import("./main_pages/Solutions/SolutionsCatalysts"))
+const SolutionsGraduates = lazyPage(() => import("./main_pages/Solutions/SolutionsGraduates"))
+const SolutionsAdvisors = lazyPage(() => import("./main_pages/Solutions/SolutionsAdvisors"))
+const SolutionsAssociations = lazyPage(() => import("./main_pages/Solutions/SolutionsAssociations"))
+const MySubscriptions = lazyPage(() => import("./smses/BillingInformation/subscriptions"))
+const PlansPage = lazyPage(() => import("./billing/PlansPage"))
+const InvestorsSubscriptions = lazyPage(() => import("./Investor/BillingAndPayments/subscriptions"))
+const BillingInfoInvestors = lazyPage(() => import("./Investor/BillingAndPayments/billing-info"))
+const BillingHistoryInvestor = lazyPage(() => import("./Investor/BillingAndPayments/billing-history"))
+const BillingHistorySMSE = lazyPage(() => import("./smses/BillingInformation/billing-history"))
+const BillingInformationSMSE = lazyPage(() => import("./smses/BillingInformation/billing-info"))
+const CatalystDocuments = lazyPage(() => import("./catalyst/CatalystDocuments/support-documents"))
+const SMESidebar = lazyPage(() => import("./smses/Sidebar/Sidebar"))
+const InvestorSidebar = lazyPage(() => import("./Investor/Sidebar/InvestorSidebar"))
+const SupportProgramSidebar = lazyPage(() => import("./catalyst/CatalystSidebar/AcceleratorSidebar"))
+const SMSEHeader = lazyPage(() => import("./smses/DashboardHeader/SMSEHeader"))
+const InvestorHeader = lazyPage(() => import("./Investor/Header/InvestorHeader"))
+const SupportProgramHeader = lazyPage(() => import("./catalyst/CatalystProgramHeader/CatalystHeader"))
+const AdvisorHeader = lazyPage(() => import("./advisors/AdvisorHeader/advisorHeader"))
+const Documents = lazyPage(() => import("./Investor/Documents"))
+const BetaSignupForm = lazyPage(() => import("./BetaForm"))
+const AdvisorClients = lazyPage(() => import("./advisors/AdvisorClients/AdvisorClients"))
+const InternSidebar = lazyPage(() => import("./Interns/sidebar/sidebar"))
+const InternDashboard = lazyPage(() => import("./Interns/InternDashboard/intern-dashboard"))
+const InternHome = lazyPage(() => import("./Interns/home/InternHome"))
+const InternHeader = lazyPage(() => import("./Interns/Header/header"))
+const InternCalendar = lazyPage(() => import("./Interns/calender/calendar"))
+const InternCalendarPage = lazyPage(() => import("./Interns/calender/InternCalendarPage"))
+const InternDocuments = lazyPage(() => import("./Interns/MyDocuments/intern-documents"))
+const InternMatches = lazyPage(() => import("./Interns/MyMatches/matches"))
+const Instructions = lazyPage(() => import("./Interns/UniversalProfileIntern/Instructions"))
+const InternUniversalProfile = lazyPage(() => import("./Interns/UniversalProfileIntern/universalProfile"))
+const InternPersonalOverview = lazyPage(() => import("./Interns/UniversalProfileIntern/PersonalOverview"))
+const InternAcademicOverview = lazyPage(() => import("./Interns/UniversalProfileIntern/AcademicOverview"))
+const InternExperienceTrack = lazyPage(() => import("./Interns/UniversalProfileIntern/Experience&TrackRecord"))
+const InternSkillsInterests = lazyPage(() => import("./Interns/UniversalProfileIntern/Skills&Interests"))
+const InternProgramAffiliation = lazyPage(() => import("./Interns/UniversalProfileIntern/ProgramAffiliation"))
+const InternRequiredDocuments = lazyPage(() => import("./Interns/UniversalProfileIntern/RequiredDocuments"))
+const InternDeclarationConsent = lazyPage(() => import("./Interns/UniversalProfileIntern/Declaration&Consent"))
+const InternApplicationManager = lazyPage(() => import("./smses/InternApplication/InternApplicationManager"))
+const InternJobOverview = lazyPage(() => import("./smses/InternApplication/JobOverview"))
+const InternInternshipRequest = lazyPage(() => import("./smses/InternApplication/InternshipRequest"))
+const InternMatchingAgreement = lazyPage(() => import("./smses/InternApplication/MatchingAgreement"))
+const ProgramSponsorSidebar = lazyPage(() => import("./program_sponsor/sidebar/ProgramSponsorSidebar"))
+const ProgramSponsorHeader = lazyPage(() => import("./program_sponsor/header/ProgramSponsorHeader"))
+const ProgramSponsorCalendar = lazyPage(() => import("./program_sponsor/Calender/calendar"))
+const ProgramSponsorMessages = lazyPage(() => import("./program_sponsor/messages/message"))
+const ProgramSponsorSettings = lazyPage(() => import("./program_sponsor/settings/settings"))
+const ProgramSponsorMatchesPage = lazyPage(() => import("./program_sponsor/Matches/program-sponsor-matches"))
+const ProgramSponsorDocuments = lazyPage(() => import("./program_sponsor/MyDocuments/program-sponsor-documents"))
+const ProgramSponsorUniversalProfile = lazyPage(() => import("./program_sponsor/UniversalProfile/universalProfile"))
+const ProgramSponsorInstructions = lazyPage(() => import("./program_sponsor/UniversalProfile/Instructions"))
+const ProgramSponsorContactDetails = lazyPage(() => import("./program_sponsor/UniversalProfile/ContactDetails"))
+const ProgramSponsorDeclarationConsent = lazyPage(() => import("./program_sponsor/UniversalProfile/DeclarationConsent"))
+const ProgramSponsorEntityOverview = lazyPage(() => import("./program_sponsor/UniversalProfile/EntityOverview"))
+const ProgramSponsorProgramDetails = lazyPage(() => import("./program_sponsor/UniversalProfile/ProgramDetails"))
+const AdvisorProfile = lazyPage(() => import("./advisors/AdvisorProfile/advisor-profile"))
+const ProfileTracker = lazyPage(() => import("./advisors/AdvisorProfile/advisorTracker"))
+const PersonalProfessionalOverview = lazyPage(() => import("./advisors/AdvisorProfile/PersonalProfessional"))
+const ContactDetails = lazyPage(() => import("./advisors/AdvisorProfile/Contacts"))
+const SelectionCriteria = lazyPage(() => import("./advisors/AdvisorProfile/SelectionCriteria"))
+const ProfessionalCredentials = lazyPage(() => import("./advisors/AdvisorProfile/ProfessionalCredentialss"))
+const RequiredDocuments = lazyPage(() => import("./advisors/AdvisorProfile/RequiredDocuments"))
+const DeclarationConsent = lazyPage(() => import("./advisors/AdvisorProfile/Consent"))
+const AssociateHeader = lazyPage(() => import("./associator/AssociateHeader/header"))
+const AssociateSidebar = lazyPage(() => import("./associator/AssociateSidebar/sidebar"))
+const AssociatorDashboard = lazyPage(() => import("./associator/MyDashboard/dashboard"))
+const AssociatorMatches = lazyPage(() => import("./associator/MyMatches/matches"))
+const AssociatorEcosystem = lazyPage(() => import("./associator/MyMemberEcosystem/ecosystem"))
+const AssociatorMessages = lazyPage(() => import("./associator/MyMessages/messages"))
+const AssociatorCalendar = lazyPage(() => import("./associator/MyCalender/calender"))
+const AssociatorDocuments = lazyPage(() => import("./associator/MyDocuments/documents"))
+const AssociatorBillings = lazyPage(() => import("./associator/MyBillings/billings"))
+const AssociatorPortfolio = lazyPage(() => import("./associator/MyPortfolios/portfolio"))
+const AssociatorInsights = lazyPage(() => import("./associator/BigInsights/insights"))
+const AssociateSettings = lazyPage(() => import("associator/Settings/settings"))
+const AssociatorUniversalProfile = lazyPage(() => import("./associator/UniversalProfile/AssociatorUniversalProfile"))
+const AssociatorInstructions = lazyPage(() => import("./associator/UniversalProfile/Instructions"))
+const AssociatorEntityOverview = lazyPage(() => import("./associator/UniversalProfile/EntityOverview"))
+const AssociatorContactDetails = lazyPage(() => import("./associator/UniversalProfile/ContactDetails"))
+const AssociatorDeclarationConsent = lazyPage(() => import("./associator/UniversalProfile/DeclarationConsent"))
+const SMSEEcosystem = lazyPage(() => import("./associator/MyMemberEcosystem/SMSEEcosystem"))
+const InvestorEcosystem = lazyPage(() => import("./associator/MyMemberEcosystem/InvestorEcosystem"))
+const AdvisorEcosystem = lazyPage(() => import("./associator/MyMemberEcosystem/AdvisorEcosystem"))
+const CatalystEcosystem = lazyPage(() => import("./associator/MyMemberEcosystem/CatalystEcosystem"))
+const AssociationSubscriptions = lazyPage(() => import("./associator/MyDashboard/Subscriptions"))
+const AssociationAdminGovernance = lazyPage(() => import("./associator/MyDashboard/AdminGovernance"))
+const AssociationUsersMarketplace = lazyPage(() => import("./associator/MyDashboard/UsersMarketplace"))
+const AssociationPilotsCaseStudies = lazyPage(() => import("./associator/MyDashboard/PilotsCaseStudies"))
+const AssociationSurveys = lazyPage(() => import("./associator/MyDashboard/Surveys"))
+const CMFSidebar = lazyPage(() => import("./cmf/CMFSidebar/CMFSidebar"))
+const CMFHeader = lazyPage(() => import("./cmf/CMFHeader/CMFHeader"))
+const CMFUniversalProfile = lazyPage(() => import("./cmf/CMFUniversalProfile/CMFUniversalProfile"))
+const CMFMatches = lazyPage(() => import("./cmf/CMFMatches/CMFMatches"))
+const CMFCohorts = lazyPage(() => import("./cmf/CMFCohorts/CMFCohorts"))
+const CMFDocuments = lazyPage(() => import("./cmf/CMFDocuments/CMFDocuments"))
+const CMFOnboardProfile = lazyPage(() => import("./cmf/CMFOnboardProfile/CMFOnboardProfile"))
+const CMFBillingInfo = lazyPage(() => import("./cmf/CMFBillingAndPayments/billing-info"))
+const CMFSubscriptions = lazyPage(() => import("./cmf/CMFBillingAndPayments/subscriptions"))
+const CMFBillingHistory = lazyPage(() => import("./cmf/CMFBillingAndPayments/billing-history"))
+const ProcurementLayout = lazyPage(() => import("./procurement/Layout/ProcurementLayout"))
+const PrismHome = lazyPage(() => import("./procurement/Home/PrismHome"))
+const MatchedSuppliersPage = lazyPage(() => import("./procurement/MatchedSuppliers/MatchedSuppliersPage"))
+const BuyerUniversalProfile = lazyPage(() => import("./procurement/UniversalProfile/BuyerUniversalProfile"))
+const InteractionsPage = lazyPage(() => import("./procurement/Interactions/InteractionsPage"))
+const ESDCohortWorkspace = lazyPage(() => import("./procurement/ESDCohorts/ESDCohortWorkspace"))
+const AuditReportsPage = lazyPage(() => import("./procurement/Reports/AuditReportsPage"))
+const ProcurementSettingsPage = lazyPage(() => import("./procurement/Settings/ProcurementSettingsPage"))
+const ProcurementRequestsPage = lazyPage(() => import("./procurement/ProcurementWorkflow/ProcurementRequestsPage"))
+const ProcurementMessages = lazyPage(() => import("./procurement/Messages/ProcurementMessages"))
+const LandingPage = lazyPage(() => import("./main_pages/LandingPage"))
+const HowItWorks = lazyPage(() => import("./main_pages/HowItWorks"))
+const BigScorePage = lazyPage(() => import("./main_pages/BIGScorePage"))
+const HowItWorksSMSE = lazyPage(() => import("./main_pages/HowItWorksSMSE"))
+const HowItWorksCatalysts = lazyPage(() => import("./main_pages/HowItWorksCatalysts"))
+const HowItWorksCorporates = lazyPage(() => import("./main_pages/HowItWorksCoporate"))
+const HowItWorksInvestors = lazyPage(() => import("./main_pages/HowItWorksInvestor"))
+const HowItWorksAdvisors = lazyPage(() => import("./main_pages/HowItWorksAdvisor"))
+const HowItWorksInterns = lazyPage(() => import("main_pages/HowItWorksInterns"))
+const HomeContactFormPage = lazyPage(() => import("./main_pages/SMEs/HomeContact"))
+const FAQPage = lazyPage(() => import("./main_pages/FAQs"))
+const HowItWorksAssociations = lazyPage(() => import("./main_pages/HowItWorksAssociations"))
+const HomePage = lazyPage(() => import("./main_pages/SMEs/HomePage"))
+const ContactPage = lazyPage(() => import("./main_pages/Contact"))
+const InsightsPage = lazyPage(() => import("./main_pages/Insights"))
+const Article1 = lazyPage(() => import("./main_pages/Articles/Article1"))
+const HomeBIGScorePage = lazyPage(() => import("./main_pages/SMEs/HomeBIGscore"))
+const HomeHowItWorks = lazyPage(() => import("./main_pages/SMEs/HomeHowItWorks"))
+const HomeInsightsPage = lazyPage(() => import("./main_pages/SMEs/HomeInsights"))
+const HomeFAQPage = lazyPage(() => import("./main_pages/SMEs/HomeFAQs"))
+const BIGScoreInvestor = lazyPage(() => import("./main_pages/Investors/BIGScore"))
+const HomePageInvestor = lazyPage(() => import("./main_pages/Investors/HomePage"))
+const ContactFormInvestor = lazyPage(() => import("./main_pages/Investors/Contact"))
+const InsightsInvestor = lazyPage(() => import("./main_pages/Investors/Insights"))
+const HowItWorksInvestor = lazyPage(() => import("./main_pages/Investors/HowItWorks"))
+const FAQPageInvestor = lazyPage(() => import("./main_pages/Investors/FAQInvestors"))
+const HeaderInvestor = lazyPage(() => import("./main_pages/Investors/HeaderInvestors"))
+const FAQsAdvisor = lazyPage(() => import("main_pages/Advisors/FAQsAdvisor"))
+const ContactAdvisor = lazyPage(() => import("main_pages/Advisors/ContactAdvisor"))
+const InsightsAdvisor = lazyPage(() => import("main_pages/Advisors/InsightsAdvisor"))
+const HowWorksAdvisors = lazyPage(() => import("main_pages/Advisors/HowWorksAdvisor"))
+const BIGscoreAdvisor = lazyPage(() => import("main_pages/Advisors/BIGscoreAdvisor"))
+const HeaderAdvisor = lazyPage(() => import("main_pages/Advisors/HeaderAdvisor"))
+const HomePageInterns = lazyPage(() => import("main_pages/Interns/HomePageInterns"))
+const FAQsInterns = lazyPage(() => import("main_pages/Interns/FAQsInterns"))
+const ContactInterns = lazyPage(() => import("main_pages/Interns/ContactInterns"))
+const InsightsInterns = lazyPage(() => import("main_pages/Interns/InsightsInterns"))
+const HowWorksInterns = lazyPage(() => import("main_pages/Interns/HowWorksInterns"))
+const BIGscoreInterns = lazyPage(() => import("main_pages/Interns/BIGscoreInterns"))
+const HeaderInterns = lazyPage(() => import("main_pages/Interns/HeaderInterns"))
+const HomePageCatalysts = lazyPage(() => import("main_pages/Catalysts/HomePageCatalysts"))
+const FAQsCatalysts = lazyPage(() => import("main_pages/Catalysts/FAQsCatalysts"))
+const ContactCatalysts = lazyPage(() => import("main_pages/Catalysts/ContactCatalysts"))
+const InsightsCatalysts = lazyPage(() => import("main_pages/Catalysts/InsightsCatalysts"))
+const HowWorksCatalysts = lazyPage(() => import("main_pages/Catalysts/HowWorksCatalysts"))
+const BIGscoreCatalysts = lazyPage(() => import("main_pages/Catalysts/BIGscoreCatalysts"))
+const HeaderCatalysts = lazyPage(() => import("main_pages/Catalysts/HeaderCatalysts"))
+const HomePageProgram = lazyPage(() => import("main_pages/ProgramSponsor/HomePageProgram"))
+const FAQsProgram = lazyPage(() => import("main_pages/ProgramSponsor/FAQsProgram"))
+const ContactProgram = lazyPage(() => import("main_pages/ProgramSponsor/ContactProgram"))
+const InsightsProgram = lazyPage(() => import("main_pages/ProgramSponsor/InsightsProgram"))
+const HowWorksProgram = lazyPage(() => import("main_pages/ProgramSponsor/HowWorksProgram"))
+const BIGscoreProgram = lazyPage(() => import("main_pages/ProgramSponsor/BIGscoreProgram"))
+const HeaderProgram = lazyPage(() => import("main_pages/ProgramSponsor/HeaderProgram"))
+const BookSession = lazyPage(() => import("main_pages/BookSession"))
+const HomePageAdvisor = lazyPage(() => import("main_pages/Advisors/HomePageAdvisor"))
+const CharmSchool = lazyPage(() => import("main_pages/CSI"))
+const AuthForm = lazyPage(() => import("./smses/LoginRegister"))
+const LoginRegister = lazyPage(() => import("./smses/LoginRegister"))
+const RetrieveAccount = lazyPage(() => import("./smses/RetrieveAccount"))
+const Profile = lazyPage(() => import("./smses/UniversalProfile/UniversalProfile"))
+const FindMatches = lazyPage(() => import("./smses/MyMatches/FindMatches"))
+const MyDocuments = lazyPage(() => import("./smses/MyDocuments/myDocuments"))
+const DonorReadiness = lazyPage(() => import("./smses/ngo/DonorReadiness"))
+const NgoGrowthSuiteGate = lazyPage(() => import("./smses/ngo/NgoGrowthSuiteGate"))
+const ObjectiveRouteGate = lazyPage(() => import("./smses/ObjectiveRouteGate"))
+const GrowthEnabler = lazyPage(() => import("./smses/MyGrowthTools/shop"))
+const Messages = lazyPage(() => import("./smses/Messages/Messages"))
+const Calendar = lazyPage(() => import("./smses/MyCalender/Calendar"))
+const Settings = lazyPage(() => import("./smses/Settings/Settings"))
+const SMEProfileTracker = lazyPage(() => import("./smses/UniversalProfile/profile-tracker"))
+const SMEInstructions = lazyPage(() => import("./smses/UniversalProfile/instructions"))
+const SMEEntityOverview = lazyPage(() => import("./smses/UniversalProfile/entity-overview"))
+const SMEOwnershipManagement = lazyPage(() => import("./smses/UniversalProfile/ownership-management"))
+const SMEContactDetails = lazyPage(() => import("./smses/UniversalProfile/contact-details"))
+const SMELegalCompliance = lazyPage(() => import("./smses/UniversalProfile/legal-compliance"))
+const SMEProductsServices = lazyPage(() => import("./smses/UniversalProfile/products-services"))
+const SMEHowDidYouHear = lazyPage(() => import("./smses/UniversalProfile/how-did-you-hear"))
+const SMEDeclarationConsent = lazyPage(() => import("./smses/UniversalProfile/declaration-consent"))
+const RegistrationSummary = lazyPage(() => import("./smses/UniversalProfile/registration-summary"))
+const ProfileSummary = lazyPage(() => import("./smses/Documents"))
+const InvestorUniversalProfile = lazyPage(() => import("./Investor/InvestorUniversalProfile/InvestorUniversalProfile"))
+const InvestorProfileTracker = lazyPage(() => import("./Investor/InvestorUniversalProfile/ProfileTracker"))
+const InvestorInstructions = lazyPage(() => import("./Investor/InvestorUniversalProfile/Instructions"))
+const InvestorEntityOverview = lazyPage(() => import("./Investor/InvestorUniversalProfile/FundManageOverview"))
+const InvestorOwnershipManagement = lazyPage(() => import("./Investor/InvestorUniversalProfile/GeneralInvestmentPreference"))
+const InvestorContactDetails = lazyPage(() => import("./Investor/InvestorUniversalProfile/ContactDetails"))
+const InvestorLegalCompliance = lazyPage(() => import("./Investor/InvestorUniversalProfile/LegalCompliance"))
+const InvestorProductsServices = lazyPage(() => import("./Investor/InvestorUniversalProfile/FundDetails"))
+const InvestorHowDidYouHear = lazyPage(() => import("./Investor/InvestorUniversalProfile/ApplicationBrief"))
+const InvestorDeclarationConsent = lazyPage(() => import("./Investor/InvestorUniversalProfile/DeclarationConsent"))
+const InvestorMessages = lazyPage(() => import("./Investor/InvestorMessages/Messages"))
+const InvestorCalendar = lazyPage(() => import("./Investor/Calender/InvestorCalendar"))
+const MyInvestments = lazyPage(() => import("./Investor/MyInvestment/MyInvestments"))
+const CatalystUniversalProfile = lazyPage(() => import("./catalyst/CatalystUniversalProfile/catalyst-universal-profile"))
+const CatalystInstructions = lazyPage(() => import("./catalyst/CatalystUniversalProfile/catalyst-instructions"))
+const CatalystEntityOverview = lazyPage(() => import("./catalyst/CatalystUniversalProfile/catalyst-entity-overview"))
+const CatalystContactDetails = lazyPage(() => import("./catalyst/CatalystUniversalProfile/catalyst-contact-details"))
+const CatalystApplicationBrief = lazyPage(() => import("./catalyst/CatalystUniversalProfile/catalyst-application-brief"))
+const CatalystMatchingPreference = lazyPage(() => import("./catalyst/CatalystUniversalProfile/catalyst-matching-preference"))
+const CatalystDeclarationConsent = lazyPage(() => import("./catalyst/CatalystUniversalProfile/catalyst-declaration-consent"))
+const CatalystCohorts = lazyPage(() => import("./catalyst/MyCohorts/MyCohorts"))
+const CatalystInvestments = lazyPage(() => import("./catalyst/MyInvestment/MyInvestments"))
+const FundingApplication = lazyPage(() => import("./smses/FundingApplication/FundingApplication"))
+const FundingApplicationManager = lazyPage(() => import("./smses/FundingApplication/FundingApplicationManager"))
+const ProductApplication = lazyPage(() => import("./smses/ProductApplication/ProductApplication"))
+const ProductApplicationManager = lazyPage(() => import("./smses/ProductApplication/ProductApplicationManager"))
+const AdvisoryApplication = lazyPage(() => import("./smses/AdvisorApplication/AdvisorApplication"))
+const ArticleDetailPage = lazyPage(() => import("./main_pages/ArticleDetailPage"))
+const MatchesPage = lazyPage(() => import("./Investor/MyMatches/investor-matches"))
+const GrowthSuiteLanding = lazyPage(() => import("./smses/MyGrowthTools/Growthsuitelanding"))
+const OverallCompanyHealth = lazyPage(() => import("./smses/MyGrowthTools/OverallCompanyHealth"))
+const ShopToolsPage = lazyPage(() => import("./smses/MyGrowthTools/shop"))
+const MyToolsPage = lazyPage(() => import("./smses/MyGrowthTools/my-tools"))
+const Strategy = lazyPage(() => import("./smses/MyGrowthTools/Strategy"))
+const FinancialPerformance = lazyPage(() => import("./smses/MyGrowthTools/FinancialPerformance"))
+const CapitalStructure = lazyPage(() => import("./smses/MyGrowthTools/CapitalStructure"))
+const OperationalStrength = lazyPage(() => import("./smses/MyGrowthTools/OperationalStrength"))
+const People = lazyPage(() => import("./smses/MyGrowthTools/People"))
+const SocialImpact = lazyPage(() => import("./smses/MyGrowthTools/SocialImpact"))
+const MarketingSales = lazyPage(() => import("./smses/MyGrowthTools/MarketingSale"))
+const RiskManagement = lazyPage(() => import("./smses/MyGrowthTools/RiskManagement"))
+const GovernanceCalendar = lazyPage(() => import("smses/MyGrowthTools/GovernanceCalendar"))
+const MosPreview = lazyPage(() => import("mos/preview/MosPreview"))
+const MosReturnBar = lazyPage(() => import("mos/preview/MosReturnBar"))
+const RapsActions = lazyPage(() => import("smses/MyGrowthTools/RapsActions"))
+const RapsOverview = lazyPage(() => import("smses/MyGrowthTools/RapsOverview"))
+const DigitalTwinHome = lazyPage(() => import("./digitalTwin/components/DigitalTwinHome"))
+const DigitalTwinDashboard = lazyPage(() => import("./digitalTwin/components/DigitalTwinDashboard"))
+const FundingRequestWizard = lazyPage(() => import("./funding/components/FundingRequestWizard"))
+const InvestorSetup = lazyPage(() => import("./funding/components/investor/InvestorSetup"))
+const MatchingPage = lazyPage(() => import("./funding/components/matching/MatchingPage"))
+const OpportunityDialog = lazyPage(() => import("./funding/components/opportunity/OpportunityDialog"))
+const InvestorPipelineTable = lazyPage(() => import("./funding/components/investor/InvestorPipelineTable"))
+const InvestorCaseView = lazyPage(() => import("./funding/components/investor/InvestorCaseView"))
+const MySubmissionsList = lazyPage(() => import("./funding/components/sme/MySubmissionsList"))
+const AdvisorSettings = lazyPage(() => import("./advisors/AdvisorSettings/advisor-settings"))
+const AdvisorPlan = lazyPage(() => import("./advisors/AdvisorPlan/AdvisorPlan"))
+const AdvisorSidebar = lazyPage(() => import("./advisors/AdvisorSidebar/advisorSidebar"))
+const AdvisorDashboardPage = lazyPage(() => import("./advisors/AdvisorRequests/AdvisorRequests"))
+const SupportMatchesPage = lazyPage(() => import("./catalyst/CatalystMatches/support-dashboard-page"))
+const AdvisorMessages = lazyPage(() => import("./advisors/AdvisorMessages/Messages"))
+const ProgramSponsorBillingHistory = lazyPage(() => import("./program_sponsor/BillingPayments/billing-history-program-sponsor"))
+const ProgramSponsorBillingInfo = lazyPage(() => import("./program_sponsor/BillingPayments/billing-info-program-sponsor"))
+const ProgramSponsorSubscription = lazyPage(() => import("./program_sponsor/BillingPayments/program-sponsor-subscription"))
+const BigInsights = lazyPage(() => import("./smses/BigInsights/BigInsights"))
+const AdvisorHome = lazyPage(() => import("./advisors/AdvisorHome/AdvisorHome"))
+const InternInsights = lazyPage(() => import("./Interns/InternInsights/MyInsights"))
+const MyCohorts = lazyPage(() => import("./Investor/MyCohorts/MyCohorts"))
+const SkeletonLoader = lazyPage(() => import("./shared/SkeletonLoader"))
+const CatalystMessages = lazyPage(() => import("./catalyst/CatalystMessages/Messages"))
+const BillingInfoCatalyst = lazyPage(() => import("catalyst/CatalystBillingAndPayments/billing-info-catalyst"))
+const CatalystSubscriptions = lazyPage(() => import("catalyst/CatalystBillingAndPayments/catalyst-subscription"))
+const BillingHistoryCatalyst = lazyPage(() => import("catalyst/CatalystBillingAndPayments/billing-history-catalyst"))
+const AdvisorApplicationManager = lazyPage(() => import("smses/AdvisorApplication/AdvisorApplicationManager"))
+
 
 // The Governance Calendar now lives in My Calendar, under Company meetings and actions. Old links keep working.
 function GovernanceToCalendar() {
@@ -1080,6 +1122,8 @@ function App() {
   return (
     <Router>
          <PortalMemory />
+      {/* Each page's code downloads the first time it is opened (B24, 24 Dec 2026) */}
+      <Suspense fallback={<div className="loading-screen"><Loader2 className="animate-spin" size={32} /><p>Loading...</p></div>}>
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<LandingPage />} />
@@ -1587,6 +1631,7 @@ function App() {
      
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
     </Router>
   )
 }
