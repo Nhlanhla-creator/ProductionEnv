@@ -34,12 +34,13 @@ test("a working corporate sees what needs it, from its own records", () => {
   });
   ["Haul road repairs", "Closes in 3 days", "1 supplier shortlisted", "suppliers supported", "Opening soon", "saved your choice"].forEach((t) => expect(html).toContain(t));
   expect(html).not.toContain("Tender closes: Old");
-  expect(html).not.toContain(">Reports<");
+  expect(html).toContain(">Reports<");
+  expect(html).not.toContain(">Internships<");
 });
 
 test("each goal is a button that says whether it's chosen", () => {
   page(["run-esd"]);
   const html = renderToStaticMarkup(<GoalsPanel />);
   expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
-  expect(html.match(/aria-pressed="false"/g)).toHaveLength(8);
+  expect(html.match(/aria-pressed="false"/g)).toHaveLength(3);
 });
