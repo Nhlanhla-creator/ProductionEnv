@@ -42,7 +42,7 @@ import { AskAdvisorDialog, ConfirmWorkDialog } from "./AdvisorWorkDialogs"
 import { confirmWork } from "../../advisors/confirmWork"
 import SmartTable from "../../components/smartTable/SmartTable"
 import { ACCENTS, INK, ROLE, STATUS } from "../../design/kit"
-import { NOT_ASKED, availabilityOf, readable, smeStageLabel, smeStageOf, verifiedByBig } from "../../advisors/advisorModel"
+import { NOT_ASKED, availabilityOf, readable, shownToSmes, smeStageLabel, smeStageOf, verifiedByBig } from "../../advisors/advisorModel"
 
 /* ════════════════════════════════════════════════════════════════════════════
    This file no longer imports ./matchTableKit.
@@ -471,6 +471,7 @@ const mapAdvisor = (data, id) => {
 
     verified: verifiedByBig(data),
     fullyBooked: !availabilityOf(data).taking,
+    optedIn: shownToSmes(data),
 
     // Filled in by the application join below; an advisor with no AI match
     // record keeps these dashes and is still listed.
@@ -527,8 +528,10 @@ export function AdvisorTable({
   onConnectionRequested,
   onCountChange,
 }) {
-  const [advisors, setAdvisors] = useState([])
+  const [allAdvisors, setAdvisors] = useState([])
   const [statuses, setStatuses] = useState({})
+  // Only advisors who said yes to being shown, plus any this SME/NGO has already asked.
+  const advisors = useMemo(() => allAdvisors.filter((a) => a.optedIn || smeStageOf(statuses[a.id]?.status) !== NOT_ASKED), [allAdvisors, statuses])
   const [loading, setLoading] = useState(true)
   const [notification, setNotification] = useState(null)
   const [mounted, setMounted] = useState(false)

@@ -183,7 +183,7 @@ export default function EditProfile({ start, firstTime, startPart = "about", ver
     else onBack(true)
   }
   const back = () => (dirty ? setLeaving(true) : onBack(false))
-  const status = state === "saving" ? "Saving…" : state === "saved" ? "Saved. SMEs/NGOs can see your changes." : state === "failed" ? "Not saved. Check your connection and try again."
+  const status = state === "saving" ? "Saving…" : state === "saved" ? (d.dataSharingConsent === true ? "Saved. SMEs/NGOs can see your changes." : "Saved. SMEs/NGOs can't see your profile yet.") : state === "failed" ? "Not saved. Check your connection and try again."
     : state === "check" ? "Not saved yet: one answer needs another look." : dirty ? "You have changes that aren't saved." : ""
   const busy = state === "saving"
   const statusColour = state === "saved" ? STATUS.good : state === "failed" || state === "check" ? STATUS.bad : INK.muted
@@ -272,6 +272,7 @@ export default function EditProfile({ start, firstTime, startPart = "about", ver
               <legend style={{ ...labelStyle, float: "left", width: "100%", marginBottom: 14, padding: 0 }}>Your agreement</legend>
               <Tick id="ep-conduct" checked={d.codeOfConduct === true} onChange={(v) => set("declarationConsent", { codeOfConduct: v })}>I give honest advice, act in my clients' interest and keep their information confidential.</Tick>
               <Tick id="ep-sharing" checked={d.dataSharingConsent === true} onChange={(v) => set("declarationConsent", { dataSharingConsent: v })}>BIG may show my profile to SMEs/NGOs. My contact details are shared only once we both confirm the work.</Tick>
+              {d.dataSharingConsent !== true && <p style={hint}>Without this one, SMEs/NGOs can't see you or send you requests.</p>}
             </fieldset>
           </Part>
         </div>

@@ -18,6 +18,7 @@ import {
 import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
 import { db } from '../../firebaseConfig';
+import { shownToSmes } from "../../advisors/advisorModel";
 import "../MyFunderMatches/funding-insights.css";
 import "../../styles/insights-grid.css";
 
@@ -129,6 +130,7 @@ export function AdvisorInsights() {
         const advisorProfilesSnapshot = await getDocs(advisorProfilesQuery);
         const profiles = [];
         advisorProfilesSnapshot.forEach((doc) => {
+          if (!shownToSmes(doc.data())) return;
           profiles.push({
             id: doc.id,
             ...doc.data()
