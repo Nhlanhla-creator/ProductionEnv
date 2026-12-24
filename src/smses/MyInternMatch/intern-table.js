@@ -39,6 +39,7 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { storage } from "../../firebaseConfig"
 import { summaryAsProfile } from "../../Interns/sharing/sharing"
 import { proposeInterview } from "../../Interns/interviews"
+import { INTERN_MATCHES, INTERN_MESSAGES, siteLink } from "../../Interns/siteLink"
 import { lookUpName } from "../../messages/service"
 import { matchForHost as calculateMatchScoreForSponsor, matchForIntern as calculateMatchScore } from "../../Interns/internMatch"
 import "react-day-picker/dist/style.css"
@@ -1623,7 +1624,7 @@ Open My Messages on BIG to accept one of the proposed times or decline.`
             window.emailjs = emailjs
           }
 
-          const sponsorName = user?.displayName || "Internship Program Team"
+          const sponsorName = await lookUpName(sponsorId) || user?.displayName || "Internship Program Team"
           const internName = selectedInternForStage.internName
 
           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -1646,7 +1647,7 @@ Open My Messages on BIG to accept one of the proposed times or decline.`
 
             emailMessage += `Available Meeting Times:\n`
             proposedMeetingSlots.forEach((slot, idx) => {
-              const dateStr = new Date(slot.date).toLocaleDateString("en-US", {
+              const dateStr = new Date(slot.date).toLocaleDateString("en-ZA", {
                 weekday: "long",
                 year: "numeric",
                 month: "long",
@@ -1657,7 +1658,7 @@ Open My Messages on BIG to accept one of the proposed times or decline.`
                 : "Time not specified"
               emailMessage += `${idx + 1}. ${dateStr} (${timeStr})\n`
             })
-            emailMessage += `\nPlease reply with your preferred meeting time from the above options.\n\n`
+            emailMessage += `\nPlease accept one of these times, or decline, in My Messages on BIG: ${siteLink(INTERN_MESSAGES)}\n\n`
           }
 
           emailMessage += `Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
@@ -1668,7 +1669,7 @@ Open My Messages on BIG to accept one of the proposed times or decline.`
             from_name: sponsorName,
             date: new Date().toLocaleDateString(),
             message: emailMessage,
-            portal_url: `https://www.bigmarketplace.africa/applications/${sponsorId}_${internId}`,
+            portal_url: siteLink(INTERN_MESSAGES),
             has_attachments: termSheetFile ? "true" : "false",
             attachments_count: termSheetFile ? "1" : "0",
           }
@@ -1981,7 +1982,7 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
               from_name: sponsorName,
               date: new Date().toLocaleDateString(),
               message: emailMessage,
-              portal_url: `https://www.bigmarketplace.africa/applications/${sponsorId}_${internId}`,
+              portal_url: siteLink(INTERN_MATCHES),
               has_attachments: "false",
               attachments_count: "0",
             },

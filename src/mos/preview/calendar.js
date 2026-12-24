@@ -13,7 +13,7 @@ import { downloadIcs, googleLink, outlookLink } from "../services/ics";
 import { VISIBILITY, getFeedLink } from "../../calendar/calendarStore";
 
 // Ecosystem meetings, coloured by who they are with (cool colours, so they stand apart from the brown internal tiers).
-export const EXTERNAL_COLORS = { Investor: "#2A8077", Customer: "#2F7A8C", Supplier: "#5E7D45", Catalyst: "#5E5A8C", Advisor: "#7E4F7A", SME: "#546E7A" };
+export const EXTERNAL_COLORS = { Investor: "#2A8077", Customer: "#2F7A8C", Supplier: "#5E7D45", Catalyst: "#5E5A8C", Advisor: "#7E4F7A", SME: "#546E7A", Intern: "#3B6EA5" };
 // Shown in the Growth Suite preview so the colours make sense before any real matchmaking meetings exist.
 export const SAMPLE_EXTERNAL = [
   { id: "x1", title: "Asset finance discussion", date: new Date(2026, 11, 15), time: "11:00", with: "Ubuntu Growth Capital", type: "Investor", status: "confirmed", where: "Online", duration: 60, from: "My Opportunities: Funding" },
@@ -136,7 +136,7 @@ function ExternalDetail({ e, onClose, a = AUDIENCES.business }) {
         </div>
         {e.where && <div style={{ fontSize: 13, color: T.body, marginTop: 12 }}>Where: {e.where}</div>}
         <AddTo ev={{ id: e.id, title: e.with ? `${e.title} with ${e.with}` : e.title, start: at(e.date, e.time), minutes: e.duration, where: e.where }} />
-        <div style={{ fontSize: 12, color: T.muted }}>{a.change}</div>
+        <div style={{ fontSize: 12, color: T.muted }}>{e.change || a.change}</div>
       </aside>
     </div>
   );

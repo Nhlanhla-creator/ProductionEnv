@@ -1289,7 +1289,13 @@ const isProfileComplete = (snap) => {
       // Profile is complete — the only thing missing is the email link.
       // Keep them signed in and drop them on the verification screen so
       // "Resend verification email" works.
-      if (!refreshedUser.emailVerified) {
+      // On the test site, an account already confirmed with "I've verified my
+      // email" stays confirmed (QA SME-53); everywhere else the real link counts.
+      const savedVerified =
+        typeof window !== "undefined" &&
+        canSkipEmailVerification(window.location.hostname) &&
+        !!userDocSnap.data()?.emailVerifiedAt;
+      if (!refreshedUser.emailVerified && !savedVerified) {
         setIsRegistering(true);
         setCodeSent(true);
         setIsEmailVerified(false);

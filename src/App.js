@@ -4,83 +4,45 @@ import { Loader2 } from "lucide-react"
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams, useNavigate } from "react-router-dom"
 import "./App.css"
 import styles from "./AdminLayout.module.css"
+
 import { useAuth } from "./context/useAuth"
 import ProtectedRoute from "./context/ProtectedRoute"
 import EmailVerification from "./EmailVerification"
 
+
 // Admin Components
 import PortalMemory from "./components/PortalMemory"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Admin Settings Subcategory Components
 
 
+
+
+
+
+
+
+
+
 // Add these after the Solutions imports (around line 40-50)
+
+
 import NotFound from "./main_pages/NotFound"
 import "./main_pages/publicPhone.css"
-
-
-// Solutions Pages
-
-// Billing and Payment Components
-
-// Layout Components
-
-// Intern Components
-
-
-// Intern Universal Profile Components
-// Intern Application Components
-// Intern Matches Components
-
-
-
-// Program Sponsor Components
-
-
-
-// Program Sponsor Universal Profile Components
-
-// Advisor Profile Components
-
-// ─── Associator Components ────────────────────────────────────────────────────
-// Associator Universal Profile Components
-// Associator Ecosystem Pages
-// Associator Admin Dashboard Sub-pages (New)
-// ─────────────────────────────────────────────────────────────────────────────
-
-// CMF Components
-
-// Procurement Components
-
-// Public Pages
-
-
-// Auth Components
-
-// Protected Pages
-
-// SME Universal Profile Components
-
-// Investor Universal Profile Components
-
-// Accelerator Programs Universal Profile Components
-
-// Application Components
-// Matches Components
-
-// Growth Tools Components
-
-// ─── Digital Twin — Heavy Industry Module (Phases 1–6 + Option 1A) ──────────
-// ─────────────────────────────────────────────────────────────────────────────
-
-// ─── Funding Application Module (Phases 1–6) ────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────────
-
-// Advisor Components
-
-// Program Sponsor Billing Components
-
-// Insights Components
-
 
 // Pages load on first visit (B24). Layout, sign-in check and error page stay in the first download.
 // After a new deploy, a tab opened earlier asks for page files that no longer exist; reload once
@@ -97,38 +59,6 @@ const lazyPage = (load) =>
       throw error
     })
   )
-const SmeFundingRequestRoute = lazyPage(() => import("./funding/sme/FundingPages").then((m) => ({ default: m.FundingRequestRoute })))
-const SmeFundingRequestMatches = lazyPage(() => import("./funding/sme/FundingPages").then((m) => ({ default: m.FundingRequestMatches })))
-const SmeFundingApplyRoute = lazyPage(() => import("./funding/sme/FundingPages").then((m) => ({ default: m.FundingApplyRoute })))
-const IdeasLanding = lazyPage(() => import("./ventures/IdeasPages").then((m) => ({ default: m.IdeasLanding })))
-const IdeaWizard = lazyPage(() => import("./ventures/IdeasPages").then((m) => ({ default: m.IdeaWizard })))
-const IdeaTeaser = lazyPage(() => import("./ventures/IdeasPages").then((m) => ({ default: m.IdeaTeaser })))
-const MyIdeas = lazyPage(() => import("./ventures/IdeasPages").then((m) => ({ default: m.MyIdeas })))
-const OpportunitiesPublic = lazyPage(() => import("./ventures/IdeasPages").then((m) => ({ default: m.OpportunitiesPublic })))
-const InternDealflow = lazyPage(() => import("./Interns/MyMatches/intern-deal-flow-pipeline").then((m) => ({ default: m.InternDealflow })))
-const InternTable = lazyPage(() => import("./Interns/MyMatches/intern-table").then((m) => ({ default: m.InternTable })))
-const InternDealflowPage = lazyPage(() => import("./smses/MyInternMatch/intern-deal-flow-pipeline").then((m) => ({ default: m.InternDealflowPage })))
-const InternInsightsPage = lazyPage(() => import("./smses/MyInternMatch/intern-insights").then((m) => ({ default: m.InternInsightsPage })))
-const InternTablePage = lazyPage(() => import("./smses/MyInternMatch/intern-table").then((m) => ({ default: m.InternTablePage })))
-const ProgramSponsorDealflow = lazyPage(() => import("./program_sponsor/Matches/program-sponsor-deal-flow-pipeline").then((m) => ({ default: m.ProgramSponsorDealflow })))
-const ProgramSponsorInsights = lazyPage(() => import("./program_sponsor/ProgramInsights/programInsights").then((m) => ({ default: m.ProgramSponsorInsights })))
-const ProgramSponsorInternTable = lazyPage(() => import("./program_sponsor/Matches/program-sponsor-intern-table").then((m) => ({ default: m.ProgramSponsorInternTable })))
-const CMFMatchesProvider = lazyPage(() => import("./cmf/CMFMatches/CMFMatchesContext").then((m) => ({ default: m.CMFMatchesProvider })))
-const InvestorDashboard = lazyPage(() => import("./Investor/InvestorDashboard/InvestorDashboard").then((m) => ({ default: m.Dashboard })))
-const Dashboard = lazyPage(() => import("./smses/SMSEDashboard/Dashboard").then((m) => ({ default: m.Dashboard })))
-const RequestFunding = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.RequestFunding })))
-const RequestProductsServices = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.RequestProductsServices })))
-const RequestAdvisors = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.RequestAdvisors })))
-const RequestInterns = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.RequestInterns })))
-const OpportunityCustomers = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunityCustomers })))
-const OpportunityTenders = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunityTenders })))
-const OpportunityFunding = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunityFunding })))
-const OpportunitySupport = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunitySupport })))
-const OpportunityEvents = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunityEvents })))
-const OpportunityVentures = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunityVentures })))
-const MovedTo = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.MovedTo })))
-const CatalystInsights = lazyPage(() => import("./catalyst/CatalystInsights/catalystInsights").then((m) => ({ default: m.AcceleratorInsights })))
-const InvestorInsights = lazyPage(() => import("./Investor/InvestorInsights/investorInsights").then((m) => ({ default: m.InvestorInsights })))
 const HomeHeader = lazyPage(() => import("./main_pages/SMEs/HomeHeader"))
 const CMFCalendar = lazyPage(() => import("./cmf/CMFCalendar/CMFCalendar"))
 const AdminSidebar = lazyPage(() => import("./admin/layout/AdminSidebar"))
@@ -244,12 +174,6 @@ const ProgramSponsorEntityOverview = lazyPage(() => import("./program_sponsor/Un
 const ProgramSponsorProgramDetails = lazyPage(() => import("./program_sponsor/UniversalProfile/ProgramDetails"))
 const AdvisorProfile = lazyPage(() => import("./advisors/AdvisorProfile/advisor-profile"))
 const ProfileTracker = lazyPage(() => import("./advisors/AdvisorProfile/advisorTracker"))
-const PersonalProfessionalOverview = lazyPage(() => import("./advisors/AdvisorProfile/PersonalProfessional"))
-const ContactDetails = lazyPage(() => import("./advisors/AdvisorProfile/Contacts"))
-const SelectionCriteria = lazyPage(() => import("./advisors/AdvisorProfile/SelectionCriteria"))
-const ProfessionalCredentials = lazyPage(() => import("./advisors/AdvisorProfile/ProfessionalCredentialss"))
-const RequiredDocuments = lazyPage(() => import("./advisors/AdvisorProfile/RequiredDocuments"))
-const DeclarationConsent = lazyPage(() => import("./advisors/AdvisorProfile/Consent"))
 const AssociateHeader = lazyPage(() => import("./associator/AssociateHeader/header"))
 const AssociateSidebar = lazyPage(() => import("./associator/AssociateSidebar/sidebar"))
 const AssociatorDashboard = lazyPage(() => import("./associator/MyDashboard/dashboard"))
@@ -451,6 +375,400 @@ const BillingInfoCatalyst = lazyPage(() => import("catalyst/CatalystBillingAndPa
 const CatalystSubscriptions = lazyPage(() => import("catalyst/CatalystBillingAndPayments/catalyst-subscription"))
 const BillingHistoryCatalyst = lazyPage(() => import("catalyst/CatalystBillingAndPayments/billing-history-catalyst"))
 const AdvisorApplicationManager = lazyPage(() => import("smses/AdvisorApplication/AdvisorApplicationManager"))
+const SmeFundingRequestRoute = lazyPage(() => import("./funding/sme/FundingPages").then((m) => ({ default: m.FundingRequestRoute })))
+const SmeFundingRequestMatches = lazyPage(() => import("./funding/sme/FundingPages").then((m) => ({ default: m.FundingRequestMatches })))
+const SmeFundingApplyRoute = lazyPage(() => import("./funding/sme/FundingPages").then((m) => ({ default: m.FundingApplyRoute })))
+const IdeasLanding = lazyPage(() => import("./ventures/IdeasPages").then((m) => ({ default: m.IdeasLanding })))
+const IdeaWizard = lazyPage(() => import("./ventures/IdeasPages").then((m) => ({ default: m.IdeaWizard })))
+const IdeaTeaser = lazyPage(() => import("./ventures/IdeasPages").then((m) => ({ default: m.IdeaTeaser })))
+const MyIdeas = lazyPage(() => import("./ventures/IdeasPages").then((m) => ({ default: m.MyIdeas })))
+const OpportunitiesPublic = lazyPage(() => import("./ventures/IdeasPages").then((m) => ({ default: m.OpportunitiesPublic })))
+const InternDealflow = lazyPage(() => import("./Interns/MyMatches/intern-deal-flow-pipeline").then((m) => ({ default: m.InternDealflow })))
+const InternTable = lazyPage(() => import("./Interns/MyMatches/intern-table").then((m) => ({ default: m.InternTable })))
+const InternDealflowPage = lazyPage(() => import("./smses/MyInternMatch/intern-deal-flow-pipeline").then((m) => ({ default: m.InternDealflowPage })))
+const InternInsightsPage = lazyPage(() => import("./smses/MyInternMatch/intern-insights").then((m) => ({ default: m.InternInsightsPage })))
+const InternTablePage = lazyPage(() => import("./smses/MyInternMatch/intern-table").then((m) => ({ default: m.InternTablePage })))
+const ProgramSponsorDealflow = lazyPage(() => import("./program_sponsor/Matches/program-sponsor-deal-flow-pipeline").then((m) => ({ default: m.ProgramSponsorDealflow })))
+const ProgramSponsorInsights = lazyPage(() => import("./program_sponsor/ProgramInsights/programInsights").then((m) => ({ default: m.ProgramSponsorInsights })))
+const ProgramSponsorInternTable = lazyPage(() => import("./program_sponsor/Matches/program-sponsor-intern-table").then((m) => ({ default: m.ProgramSponsorInternTable })))
+const CMFMatchesProvider = lazyPage(() => import("./cmf/CMFMatches/CMFMatchesContext").then((m) => ({ default: m.CMFMatchesProvider })))
+const InvestorDashboard = lazyPage(() => import("./Investor/InvestorDashboard/InvestorDashboard").then((m) => ({ default: m.Dashboard })))
+const Dashboard = lazyPage(() => import("./smses/SMSEDashboard/Dashboard").then((m) => ({ default: m.Dashboard })))
+const RequestFunding = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.RequestFunding })))
+const RequestProductsServices = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.RequestProductsServices })))
+const RequestAdvisors = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.RequestAdvisors })))
+const RequestInterns = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.RequestInterns })))
+const OpportunityCustomers = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunityCustomers })))
+const OpportunityTenders = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunityTenders })))
+const OpportunityFunding = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunityFunding })))
+const OpportunitySupport = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunitySupport })))
+const OpportunityEvents = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunityEvents })))
+const OpportunityVentures = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.OpportunityVentures })))
+const MovedTo = lazyPage(() => import("./smses/Hub/RequestsOpportunities").then((m) => ({ default: m.MovedTo })))
+const CatalystInsights = lazyPage(() => import("./catalyst/CatalystInsights/catalystInsights").then((m) => ({ default: m.AcceleratorInsights })))
+const InvestorInsights = lazyPage(() => import("./Investor/InvestorInsights/investorInsights").then((m) => ({ default: m.InvestorInsights })))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Solutions Pages
+
+
+
+
+
+
+
+
+
+// Billing and Payment Components
+
+
+
+
+
+
+
+
+
+// Layout Components
+
+
+
+
+
+
+
+
+
+
+
+// Intern Components
+
+
+
+
+
+
+
+
+
+
+
+// Intern Universal Profile Components
+
+
+
+
+
+
+
+
+// Intern Application Components
+
+
+
+
+// Intern Matches Components
+
+
+
+
+// Program Sponsor Components
+
+
+
+
+
+
+
+
+
+
+// Program Sponsor Universal Profile Components
+
+
+
+
+
+
+
+// Advisor Profile Components
+
+
+
+// ─── Associator Components ────────────────────────────────────────────────────
+
+
+
+
+
+
+
+
+
+
+
+
+// Associator Universal Profile Components
+
+
+
+
+
+// Associator Ecosystem Pages
+
+
+
+
+// Associator Admin Dashboard Sub-pages (New)
+
+
+
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+// CMF Components
+
+
+
+
+
+
+
+
+
+
+
+
+// Procurement Components
+
+
+
+
+
+
+
+
+
+
+
+// Public Pages
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Auth Components
+
+
+
+
+
+// Protected Pages
+
+
+
+
+
+
+
+
+
+
+
+
+
+// SME Universal Profile Components
+
+
+
+
+
+
+
+
+
+
+
+
+// Investor Universal Profile Components
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Accelerator Programs Universal Profile Components
+
+
+
+
+
+
+
+
+
+
+// Application Components
+
+
+
+
+
+
+// Matches Components
+
+
+
+// Growth Tools Components
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ─── Digital Twin — Heavy Industry Module (Phases 1–6 + Option 1A) ──────────
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ─── Funding Application Module (Phases 1–6) ────────────────────────────────
+
+
+
+
+
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Advisor Components
+
+
+
+
+
+
+
+// Program Sponsor Billing Components
+
+
+
+
+// Insights Components
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // The Governance Calendar now lives in My Calendar, under Company meetings and actions. Old links keep working.
@@ -630,9 +948,6 @@ function App() {
     setFormData((prev) => ({ ...prev, [section]: { ...prev[section], ...data } }))
   }
 
-  const updateAdvisorData = (section, data) => {
-    setFormData((prev) => ({ ...prev, advisorProfile: { ...prev.advisorProfile, [section]: data } }))
-  }
 
   const updateInternData = (section, data) => {
     setFormData((prev) => ({ ...prev, internProfile: { ...prev.internProfile, [section]: data } }))
@@ -1016,30 +1331,6 @@ function App() {
         ) : (<p>Loading data...</p>)}
       </div>
     </SupportProgramLayout>
-  )
-
-  const renderAdvisorProfileSection = (Component, section) => (
-    <AdvisorLayout>
-      <h1 className="text-3xl font-bold text-brown-800 mb-8">Advisor Profile</h1>
-      <ProfileTracker
-        sections={[
-          { id: "personal-professional-overview", title: "Personal & Professional Overview" },
-          { id: "contact-details", title: "Contact Details" },
-          { id: "selection-criteria", title: "Selection Criteria" },
-          { id: "professional-credentials", title: "Professional Credentials" },
-          { id: "required-documents", title: "Required Documents" },
-          { id: "declaration-consent", title: "Declaration & Consent" },
-        ]}
-        currentSection={section}
-        completedSections={new Set()}
-        onSectionChange={() => {}}
-      />
-      <div className="bg-white rounded-lg shadow-md p-6 mt-6">
-        {formData.advisorProfile[section] !== undefined ? (
-          <Component data={formData.advisorProfile[section]} updateData={(data) => updateAdvisorData(section, data)} />
-        ) : (<p>Loading data...</p>)}
-      </div>
-    </AdvisorLayout>
   )
 
   const renderInternProfileSection = (Component, section) => (
@@ -1435,12 +1726,7 @@ function App() {
         <Route path="/advisor/billing/history" element={<Navigate to="/advisor-plan" replace />} />
 
         {/* Advisor Profile Sub-Routes */}
-        <Route path="/advisor-profile/personal-professional-overview" element={renderAdvisorProfileSection(PersonalProfessionalOverview, "personalProfessionalOverview")} />
-        <Route path="/advisor-profile/contact-details" element={renderAdvisorProfileSection(ContactDetails, "contactDetails")} />
-        <Route path="/advisor-profile/selection-criteria" element={renderAdvisorProfileSection(SelectionCriteria, "selectionCriteria")} />
-        <Route path="/advisor-profile/professional-credentials" element={renderAdvisorProfileSection(ProfessionalCredentials, "professionalCredentials")} />
-        <Route path="/advisor-profile/required-documents" element={renderAdvisorProfileSection(RequiredDocuments, "requiredDocuments")} />
-        <Route path="/advisor-profile/declaration-consent" element={renderAdvisorProfileSection(DeclarationConsent, "declarationConsent")} />
+        <Route path="/advisor-profile/*" element={<Navigate to="/advisor-profile" replace />} />
 
         {/* Intern Profile Sub-Routes */}
         <Route path="/intern-profile/instructions" element={renderInternProfileSection(Instructions, "instructions")} />
@@ -1617,7 +1903,7 @@ function App() {
         <Route path="/applications/product-application" element={<Navigate to="/applications/product" replace />} />
         <Route path="/applications/advisory-application" element={<Navigate to="/applications/advisory" replace />} />
         <Route path="/advisor" element={<Navigate to="/advisor-profile" replace />} />
-        <Route path="/advisor-profile-main" element={<Navigate to="/advisor-profile/personal-professional-overview" replace />} />
+        <Route path="/advisor-profile-main" element={<Navigate to="/advisor-profile" replace />} />
         <Route path="/advisor-matches" element={<Navigate to="/find-advisors" replace />} />
         <Route path="/intern" element={<Navigate to="/intern-home" replace />} />
         <Route path="/intern-profile-main" element={<Navigate to="/intern-profile/instructions" replace />} />
