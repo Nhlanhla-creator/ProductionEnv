@@ -32,6 +32,22 @@ function shape(docSnap, uid) {
   };
 }
 
+/** An interview this host proposed to an intern (internCalendarEvents), for the host's own calendar. */
+export function shapeInterview(id, d) {
+  const status = String(d.status || "pending").toLowerCase();
+  if (["cancelled", "declined"].includes(status)) return null;
+  const firstSlot = (d.availableDates || [])[0];
+  const date = toDate(d.scheduledDate) || toDate(firstSlot?.date);
+  if (!date || isNaN(date)) return null;
+  return {
+    id: `internCalendarEvents-${id}`, title: d.title || "Interview", date,
+    time: timeOf(d.scheduledTimeSlot) || timeOf(firstSlot?.timeSlots?.[0]) || "",
+    with: d.internName || "", type: "Intern", status: status === "scheduled" ? "accepted" : "waiting for the intern",
+    where: d.location || "", duration: Number(d.duration) || 30, from: "My Requests: Interns",
+    change: "To change this interview, propose new times from the intern's row in My Requests: Interns.",
+  };
+}
+
 /** Ecosystem meetings for the signed-in user. Returns [] while loading or when there are none. */
 export function useEcosystemEvents() {
   const [events, setEvents] = useState([]);
@@ -40,11 +56,12 @@ export function useEcosystemEvents() {
     const unsub = onAuthStateChanged(auth, async (user) => {
       if (!user) { if (alive) setEvents([]); return; }
       try {
-        const [sme, supplier] = await Promise.all([
+        const [sme, supplier, interviews] = await Promise.all([
           getDocs(query(collection(db, "smeCalendarEvents"), where("smeId", "==", user.uid))),
           getDocs(query(collection(db, "supplierCalendarEvents"), where("supplierId", "==", user.uid))),
+          getDocs(query(collection(db, "internCalendarEvents"), where("sponsorId", "==", user.uid))).catch(() => ({ docs: [] })), // the other meetings still show
         ]);
-        const list = [...sme.docs, ...supplier.docs].map((s) => shape(s, user.uid)).filter(Boolean);
+        const list = [...[...sme.docs, ...supplier.docs].map((s) => shape(s, user.uid)), ...interviews.docs.map((s) => shapeInterview(s.id, s.data()))].filter(Boolean);
         if (alive) setEvents(list);
       } catch {
         if (alive) setEvents([]);

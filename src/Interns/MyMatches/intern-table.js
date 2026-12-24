@@ -42,6 +42,7 @@ import SmartTable from "../../components/smartTable/SmartTable"
 import { ACCENTS, INK, ROLE, STATUS } from "../../design/kit"
 import { APPLY_RULES, canApply, fundedBy, stageLabel, stageOf } from "../internModel"
 import { matchForIntern as calculateMatchScore } from "../internMatch"
+import { HOST_MESSAGES, HOST_REQUESTS, INTERN_MATCHES, siteLink } from "../siteLink"
 import { buildShared } from "../sharing/sharing"
 
 /* ════════════════════════════════════════════════════════════════════════════
@@ -1803,7 +1804,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
             role: intern.internshipRole,
             matchScore: applicationData.matchAnalysis.overallScore,
             applicationId: applicationDocId,
-            applicationLink: `https://www.bigmarketplace.africa/applications/${applicationDocId}`,
+            applicationLink: siteLink(HOST_REQUESTS),
             message: emailMessage,
           })
           console.log("✅ Application email sent to sponsor:", sponsorEmail)
@@ -1824,7 +1825,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
           role: intern.internshipRole,
           applicationDate: new Date().toISOString(),
           applicationId: applicationDocId,
-          linkTo: "https://www.bigmarketplace.africa/intern/applications",
+          linkTo: siteLink(INTERN_MATCHES),
         })
         console.log("✅ Confirmation email sent to intern:", user.email)
       } catch (emailError) {
@@ -2032,7 +2033,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
         from_name: "BIG Marketplace Africa",
         date: new Date().toLocaleDateString(),
         message: emailMessage,
-        portal_url: `https://www.bigmarketplace.africa/applications/${intern.originalSponsorId}_${user.uid}`,
+        portal_url: siteLink(HOST_REQUESTS),
         has_attachments: "false",
         attachments_count: "0",
       }
@@ -2182,7 +2183,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
         from_name: "BIG Marketplace Africa",
         date: new Date().toLocaleDateString(),
         message: emailMessage,
-        portal_url: `https://www.bigmarketplace.africa/applications/${intern.originalSponsorId}_${user.uid}`,
+        portal_url: siteLink(HOST_REQUESTS),
         has_attachments: "false",
         attachments_count: "0",
       }
@@ -2331,7 +2332,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
         message: message,
         role: intern.internshipRole,
         applicationId: intern.id,
-        dashboardLink: "https://www.bigmarketplace.africa/messages",
+        dashboardLink: siteLink(HOST_MESSAGES),
       })
 
       console.log("✅ Message email sent to sponsor:", sponsorEmail)
