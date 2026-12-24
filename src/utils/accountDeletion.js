@@ -140,6 +140,21 @@ export function accountDeletionState(userData, now = Date.now()) {
   }
 }
 
+/**
+ * What sign-in offers. Admin is never part of account deletion, so the lists above leave it out;
+ * here it comes back first, or a BIG admin who is also a member could only open the member role.
+ */
+export function rolesToOpen(userData, now = Date.now()) {
+  const saved = [
+    ...(Array.isArray(userData?.roleArray) ? userData.roleArray : []),
+    ...(typeof userData?.role === "string" ? userData.role.split(",") : []),
+    ...Object.keys(userData?.roles && typeof userData.roles === "object" ? userData.roles : {}),
+  ]
+  const isAdmin = saved.some((r) => normaliseRoles([String(r || "").trim()])[0] === "admin")
+  const { open, closed, nothingOpen, anonymised } = accountDeletionState(userData, now)
+  return { active: isAdmin ? ["Admin", ...open] : open, closed, nothingOpen: anonymised || (nothingOpen && !isAdmin) }
+}
+
 const sameRecords = (roles) => [...new Set(roles.flatMap((r) => ROLE_RECORDS[normaliseRoles([r])[0]] || []))]
 
 async function markRecords(database, uid, roles, fields) {
