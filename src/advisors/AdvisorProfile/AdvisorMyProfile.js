@@ -311,7 +311,7 @@ export default function AdvisorMyProfile({ onEdit, saved = false }) {
 
   // The next three things that raise the score most, in the order an advisor can do them.
   const next = [
-    ...prof.items.filter((i) => !i.ok).map((i) => ({ text: `Finish ${i.label.toLowerCase()}`, pts: 5, go: () => onEdit(i.id) })),
+    ...prof.items.filter((i) => !i.ok).map((i) => ({ text: `Finish ${i.label.toLowerCase()}`, pts: 5, go: () => onEdit(i.id, v.verified) })),
     ...docs.items.filter((d) => d.state !== "checked" && d.state !== "ai-passed").map((d) => ({
       text: `${d.state === "missing" ? "Upload your" : d.state === "ai-failed" ? "Upload a clearer" : d.state === "expired" ? "Upload your renewed" : "Check with AI: your"} ${docWord(d.id, d.label)}`,
       pts: d.points, go: () => document.getElementById("doc-title")?.scrollIntoView({ behavior: "smooth", block: "start" }),
@@ -331,7 +331,7 @@ export default function AdvisorMyProfile({ onEdit, saved = false }) {
           <h1 style={{ ...TYPE.h1, margin: 0, color: INK.ink }}>My Profile</h1>
           <p style={{ ...TYPE.body, color: INK.body, margin: "4px 0 0" }}>What SMEs and NGOs see, and how close you are to being Verified by BIG.</p>
         </div>
-        <button type="button" onClick={() => onEdit("personalProfessionalOverview")} style={ui.button}><Pencil size={16} aria-hidden="true" />Edit profile</button>
+        <button type="button" onClick={() => onEdit("personalProfessionalOverview", v.verified)} style={ui.button}><Pencil size={16} aria-hidden="true" />Edit profile</button>
       </header>
 
       {saved && <p role="status" style={{ ...TYPE.small, display: "flex", gap: 8, alignItems: "center", color: STATUS.good, background: STATUS.goodSoft, borderRadius: RADIUS.control, padding: "10px 14px", margin: "0 0 20px" }}><CheckCircle2 size={16} aria-hidden="true" />{shownToSmes(profile) ? "Your profile is saved, and SMEs/NGOs can see the changes." : "Your profile is saved."}</p>}
@@ -429,7 +429,7 @@ export default function AdvisorMyProfile({ onEdit, saved = false }) {
               <div key={i.id} className="mp-row">
                 {i.ok ? <CheckCircle2 size={18} color={STATUS.good} aria-label="complete" /> : <Circle size={18} color={INK.muted} aria-label="not complete" />}
                 <span style={{ ...TYPE.small, color: INK.ink, flex: 1 }}>{i.label}</span>
-                <button type="button" onClick={() => onEdit(i.id)} style={{ ...ui.quiet, minHeight: 44 }}>Edit</button>
+                <button type="button" onClick={() => onEdit(i.id, v.verified)} style={{ ...ui.quiet, minHeight: 44 }}>Edit</button>
               </div>
             ))}
           </section>
