@@ -13,6 +13,7 @@ import { onAuthStateChanged } from "firebase/auth"
 import { doc } from "firebase/firestore"
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage"
 import { useNotifications } from "../../hooks/useNotifications"
+import SwitchProfile from "./SwitchProfile"
 
 function AdminHeader({ companyName, profileImage, setProfileImage, isSidebarCollapsed }) {
   const navigate = useNavigate()
@@ -392,6 +393,7 @@ function AdminHeader({ companyName, profileImage, setProfileImage, isSidebarColl
       </div>
 
       <div className={styles["header-right"]}>
+        <SwitchProfile />
         <div className={styles["header-icons"]}>
           <div
             className={`${styles["db-toggle-button"]} ${currentDatabase === 'testing' ? styles["db-toggle-testing"] : styles["db-toggle-production"]}`}
