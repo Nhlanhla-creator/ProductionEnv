@@ -57,8 +57,12 @@ test("offerings reach the summary in every shape they were saved in, and a loss 
     expect(carried({ categories: list })).toBe("kept"); expect(carried({ productCategories: list })).toBe("kept"); expect(carried({ serviceCategories: list })).toBe("kept")
   }
   expect(carried({ productCategories: [{ name: "", products: [{ name: " " }], id: "7" }], categories: [""] })).toBe("blank")
+  const inside = [{ categories: ["Cleaning"], products: [], services: [] }] // four real test profiles are saved this way
+  expect(carried({ productCategories: inside })).toBe("kept"); expect(carried({ serviceCategories: inside })).toBe("kept")
   expect(carried({})).toBe("none")
   expect(offeringsCarried({ productsServices: { categories: ["Cleaning"] } }, { productsServices: {} })).toBe("lost")
+  // One missing name among many counts too.
+  expect(offeringsCarried({ productsServices: { serviceCategories: [{ categories: ["Construction"], services: [{ name: "Paving" }] }] } }, { productsServices: { serviceCategories: [{ services: [{ name: "Paving" }] }] } })).toBe("lost")
 })
 
 test("every turnover lands in exactly one band, and an unknown one in none", () => {
