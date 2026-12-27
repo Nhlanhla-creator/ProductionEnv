@@ -3,7 +3,7 @@ import fs from "fs"
 import path from "path"
 import { annualRevenueRand } from "../../../utils/revenueFigures"
 import { calculateOwnership } from "../ownershipTotals"
-import { companySummary, turnoverBand } from "../companySummary"
+import { companySummary, offeringsCarried, turnoverBand } from "../companySummary"
 const packed = require("../../../../backend/generated/companySummary")
 const { saveSummary, saveAllSummaries } = require("../../../../backend/summary/saveSummary")
 const { sourceHash } = require("../../../../scripts/build-company-summary.cjs")
@@ -51,6 +51,16 @@ test("it keeps what matching needs, under the profile's own names", () => {
   expect(s.bigScore).toBeUndefined() // the number in the profile isn't trusted
 })
 
+test("offerings reach the summary in every shape they were saved in, and a loss is noticed", () => {
+  const carried = (ps) => { const p = { entityOverview: { registeredName: "X" }, productsServices: ps }; return offeringsCarried(p, companySummary(p)) }
+  for (const list of [["Cleaning"], [{ name: "Cleaning" }], [{ category: "Cleaning" }], [{ title: "Cleaning" }], [{ label: "Cleaning", value: "c" }]]) {
+    expect(carried({ categories: list })).toBe("kept"); expect(carried({ productCategories: list })).toBe("kept"); expect(carried({ serviceCategories: list })).toBe("kept")
+  }
+  expect(carried({ productCategories: [{ name: "", products: [{ name: " " }], id: "7" }], categories: [""] })).toBe("blank")
+  expect(carried({})).toBe("none")
+  expect(offeringsCarried({ productsServices: { categories: ["Cleaning"] } }, { productsServices: {} })).toBe("lost")
+})
+
 test("every turnover lands in exactly one band, and an unknown one in none", () => {
   expect([1, 999999, 1e6, 5e6, 10e6, 50e6, 250e6].map((n) => turnoverBand(n).label)).toEqual(["Under R1m", "Under R1m", "R1m to R5m", "R5m to R10m", "R10m to R50m", "R50m to R250m", "Over R250m"])
   expect(turnoverBand(0)).toBeNull()
@@ -90,10 +100,10 @@ const fakeDb = (docs) => {
 
 test("saves only when something changed, replaces the whole record, and takes the score from the score record, never the profile", async () => {
   const db = fakeDb({ "universalProfiles/u": profile(), "companySummaries/u": { phone: S("old") }, "bigEvaluations/u": { savedBy: "server", scores: { bigScore: 55 } } })
-  expect(await saveSummary(db, "u")).toBe("saved")
+  expect(await saveSummary(db, "u")).toEqual({ result: "saved", offerings: "kept" })
   expect(db.docs["companySummaries/u"].bigScore).toBe(55)
   expect(JSON.stringify(db.docs["companySummaries/u"])).not.toContain("PRIVATE")
-  expect(await saveSummary(db, "u")).toBe("same")
+  expect((await saveSummary(db, "u")).result).toBe("same")
   delete db.docs["bigEvaluations/u"]
   await saveSummary(db, "u")
   expect(db.docs["companySummaries/u"].bigScore).toBeUndefined()
@@ -104,7 +114,7 @@ test("the daily run covers every page, removes what has gone, and one failure do
   for (let i = 0; i < 450; i++) docs[`universalProfiles/p${String(i).padStart(4, "0")}`] = { entityOverview: { registeredName: `Co ${i}` } }
   const log = jest.spyOn(console, "error").mockImplementation(() => {})
   const db = fakeDb(docs)
-  expect(await saveAllSummaries(db)).toEqual({ saved: 450, same: 0, removed: 1, failed: 1 })
+  expect(await saveAllSummaries(db)).toEqual({ saved: 450, same: 0, removed: 1, failed: 1, offeringsBlank: 0, offeringsLost: 0 })
   expect(db.docs["companySummaries/gone"]).toBeUndefined()
   expect(await saveAllSummaries(db)).toMatchObject({ saved: 0, same: 450, failed: 1 })
   log.mockRestore()

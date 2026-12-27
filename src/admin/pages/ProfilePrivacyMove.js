@@ -51,6 +51,8 @@ export function CompanySummaries() {
         <Tile n={done.same} label="No change needed" />
         <Tile n={done.removed} label="Removed" />
         <Tile n={done.failed} label="Failed" tone={done.failed ? STATUS.bad : STATUS.good} />
+        <Tile n={done.offeringsLost ?? "–"} label="Offerings that didn't carry over" tone={done.offeringsLost ? STATUS.bad : STATUS.good} />
+        <Tile n={done.offeringsBlank ?? "–"} label="Only blank offering rows, so not in supplier matches" />
       </div>}
     </section>
   )

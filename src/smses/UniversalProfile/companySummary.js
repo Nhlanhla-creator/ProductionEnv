@@ -31,11 +31,11 @@ const OFFERING = ["name", "description", "breadcrumb", "category", "taxonomyLeaf
 const PROGRAMME = ["name", "objective", "focusArea"]
 const FINANCE = ["seekingFunding", "supportTypeNeeded"] // what they are looking for, not how they are doing
 
-const empty = (v) => v === undefined || v === null || v === "" || (typeof v === "number" && !Number.isFinite(v)) || (Array.isArray(v) && !v.length) || (typeof v === "object" && !Array.isArray(v) && !Object.keys(v).length)
-/** Text, numbers and yes/no answers, or lists of them. A choice saved as { label, value } keeps only those two. Anything else is left out. */
+const empty = (v) => v === undefined || v === null || (typeof v === "string" && !v.trim()) || (typeof v === "number" && !Number.isFinite(v)) || (Array.isArray(v) && !v.length) || (typeof v === "object" && !Array.isArray(v) && !Object.keys(v).length)
+/** Text, numbers and yes/no answers, or lists of them. A choice saved as an object keeps only its wording. Anything else is left out. */
 function plain(v) {
   if (Array.isArray(v)) return v.map(plain).filter((x) => !empty(x) && !Array.isArray(x))
-  if (v && typeof v === "object") return pickFrom(v, ["label", "value", "name"].filter((k) => typeof v[k] !== "object"))
+  if (v && typeof v === "object") return pickFrom(v, ["label", "value", "name", "category", "title"].filter((k) => typeof v[k] !== "object"))
   return ["string", "number", "boolean"].includes(typeof v) ? v : undefined
 }
 function pickFrom(from, keys) {
@@ -48,10 +48,22 @@ const rows = (list, keys) => (Array.isArray(list) ? list : []).map((x) => (typeo
 const categories = (list, inside) => (Array.isArray(list) ? list : []).map((c) => {
   if (typeof c === "string") return c
   const items = rows(c?.[inside], ["name", "description"])
-  return { ...pickFrom(c, ["name", "category"]), ...(items.length ? { [inside]: items } : {}) }
+  return { ...pickFrom(c, ["name", "category", "title", "label"]), ...(items.length ? { [inside]: items } : {}) }
 }).filter((x) => !empty(x))
 const link = (v) => (typeof v === "string" && /^https:\/\//.test(v) ? v : "")
 const tidy = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => !empty(v)))
+
+const OFFERS = ["offerings", "programmes", "productCategories", "serviceCategories", "categories"]
+const listed = (ps) => OFFERS.flatMap((k) => (Array.isArray(ps?.[k]) ? ps[k] : []))
+const WORDING = /^(name|category|title|label|value|description)$/
+const hasWords = (v, key = "name") => (typeof v === "string" ? WORDING.test(key) && !!v.trim() : Array.isArray(v) ? v.some((x) => hasWords(x)) : !!v && typeof v === "object" && Object.entries(v).some(([k, x]) => hasWords(x, k)))
+/** Did what the company offers reach its summary? "kept", "blank" (it only has empty rows), "none", or "lost" (a fault to fix). */
+export function offeringsCarried(profile, summary) {
+  const rows = listed(profile?.productsServices)
+  if (!rows.length) return "none"
+  if (listed(summary?.productsServices).length) return "kept"
+  return hasWords(rows) ? "lost" : "blank"
+}
 
 /** The summary, or null when other members shouldn't find this company: no name yet, or being deleted. */
 export function companySummary(profile, { bigScore, now = Date.now() } = {}) {
