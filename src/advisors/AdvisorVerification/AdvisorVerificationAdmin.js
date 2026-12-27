@@ -11,7 +11,7 @@ import { collection, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, s
 import { BadgeCheck, Clock, ExternalLink, ShieldCheck, X } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
-import { QUESTIONNAIRE, advisorName, documentAlerts, documentState, mergePrivate, referenceConfirmed, referenceKey, shownToSmes, verificationScore } from "../advisorModel"
+import { QUESTIONNAIRE, advisorName, documentAlerts, documentState, mergePrivate, referenceConfirmed, referenceKey, agreedToBeShown, verificationScore } from "../advisorModel"
 import { privateRef } from "../advisorPrivate"
 import { documentsList } from "../AdvisorProfile/documentsconfig"
 import OptInRequests from "./OptInRequests"
@@ -171,7 +171,7 @@ export default function AdvisorVerificationAdmin() {
       try { const p = await getDoc(privateRef(d.id)); priv = p.exists() ? p.data() : {} } catch (e) { priv = {} }
       const data = mergePrivate(d.data(), priv)
       const v = verificationScore(data)
-      return { id: d.id, data, name: advisorName(data, {}, "Name not given"), score: v.score, approval: v.approval, alerts: documentAlerts(data), hidden: !shownToSmes(data) }
+      return { id: d.id, data, name: advisorName(data, {}, "Name not given"), score: v.score, approval: v.approval, alerts: documentAlerts(data), hidden: !agreedToBeShown(data) }
     }))
     setRows(list)
   }, () => setRows([])), [])

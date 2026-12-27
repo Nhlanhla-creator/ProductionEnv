@@ -13,7 +13,7 @@ import { collection, doc, getDocs, onSnapshot, query, where } from "firebase/fir
 import { AlertTriangle, BadgeCheck, CheckCircle2, Circle, Clock, ExternalLink, FileText, MapPin, Pencil, ShieldCheck, Sparkles, Upload, Users, X } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
-import { QUESTIONNAIRE, VERIFIED_AT, WARN_DAYS, advisorName, documentAlerts, documentState, expiryOf, expiryText, mergePrivate, questionnaireStatus, shownToSmes, toDay, verificationScore } from "../advisorModel"
+import { QUESTIONNAIRE, VERIFIED_AT, WARN_DAYS, advisorName, agreedToBeShown, documentAlerts, documentState, expiryOf, expiryText, mergePrivate, questionnaireStatus, shownToSmes, toDay, verificationScore } from "../advisorModel"
 import { makePrivate, privateRef, savePrivate } from "../advisorPrivate"
 import { aiCheckable, checkExisting, uploadDocument } from "./documentActions"
 import { documentsList } from "./documentsconfig"
@@ -336,7 +336,7 @@ export default function AdvisorMyProfile({ onEdit, saved = false }) {
 
       {saved && <p role="status" style={{ ...TYPE.small, display: "flex", gap: 8, alignItems: "center", color: STATUS.good, background: STATUS.goodSoft, borderRadius: RADIUS.control, padding: "10px 14px", margin: "0 0 20px" }}><CheckCircle2 size={16} aria-hidden="true" />{shownToSmes(profile) ? "Your profile is saved, and SMEs/NGOs can see the changes." : "Your profile is saved."}</p>}
 
-      {uid && !shownToSmes(profile) && <OptIn uid={uid} profile={profile} />}
+      {uid && !agreedToBeShown(profile) && <OptIn uid={uid} profile={profile} />}
 
       <div className="mp-grid">
         <div className="mp-col">
