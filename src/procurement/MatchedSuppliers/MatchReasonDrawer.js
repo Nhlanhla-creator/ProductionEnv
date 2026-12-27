@@ -13,6 +13,7 @@ import {
   Layers,
   ArrowRight,
 } from "lucide-react"
+import { showRand } from "../../opportunities/corporateTenders"
 import { NOT_PROVIDED, given, scoreText } from "../data/supplierFacts"
 
 /**
@@ -61,7 +62,7 @@ const CriterionCard = ({ label, weight, score, appValue, supplierValue }) => {
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
-        <span>You asked for: <strong>{appValue || "Not set"}</strong></span>
+        {appValue === null ? <span /> : <span>You asked for: <strong>{appValue || "no preference, so all suppliers count the same"}</strong></span>}
         <span>Supplier: <strong>{supplierValue || NOT_PROVIDED}</strong></span>
       </div>
     </div>
@@ -317,9 +318,9 @@ export default function MatchReasonDrawer({
               ["locationMatch", "Works where you need it", either(prefs.location, asked.location), given(supplier.location)],
               ["deliveryMatch", "Delivers the way you want", either(prefs.deliveryModes, asked.deliveryModes), given(supplier.deliveryCapability)],
               ["bbbeeMatch", "B-BBEE level", either(prefs.bbeeLevel), given(supplier.bbbeeLevel)],
-              ["budgetMatch", "Fits your budget", [asked.minBudget, asked.maxBudget].filter(Boolean).join(" to "), `Turnover: ${given(supplier.turnover)}`],
+              ["budgetMatch", "Fits your budget", [asked.minBudget, asked.maxBudget].filter(Boolean).map(showRand).join(" to "), `Turnover: ${given(supplier.turnover)}`],
               ["ownershipMatch", "Ownership", either(prefs.ownershipPrefs), given(supplier.ownershipProfile)],
-              ["ratingMatch", "Reviews and BIG Score", "", supplier.ratingCount > 0 ? `${Number(supplier.rating).toFixed(1)}/5 (${supplier.ratingCount} reviews)` : "No reviews yet"],
+              ["ratingMatch", "Reviews and BIG Score", null, supplier.ratingCount > 0 ? `${Number(supplier.rating).toFixed(1)}/5 (${supplier.ratingCount} reviews)` : "No reviews yet"],
             ].map(([key, label, appValue, supplierValue]) => (
               <CriterionCard key={key} label={label} {...part(key)} appValue={appValue} supplierValue={supplierValue} />
             ))}

@@ -1410,7 +1410,7 @@ const Notifications = ({ extra = NONE }) => {
           color: #ff4444;
         }
 
-        @media (max-width: 480px) {
+        @media (max-width: 640px) {
           .dropdown-menu {
             position: fixed;
             top: 64px;
