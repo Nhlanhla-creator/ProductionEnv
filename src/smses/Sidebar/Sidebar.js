@@ -1,6 +1,6 @@
 // File: src/smses/Sidebar/Sidebar.jsx
 import { useState, useEffect } from "react"
-import { Gauge } from "lucide-react"
+import { Gauge, House } from "lucide-react"
 import { auth } from "../../firebaseConfig"
 import { getMosSwitch } from "../../mos/services/mosStore"
 import Sidebar from "../../components/profile/sidebar/Sidebar"
@@ -42,6 +42,9 @@ const MOS_MENU_ITEM = {
   // One entry; the pages are in the bar inside Growth Suite (agreed 24 Dec 2026). BIG Academy has its own entry.
   isActive: (path) => /^\/mos(\/|$)/.test(path) && !/^\/mos\/academy/.test(path),
 }
+
+// Home comes first for every SME/NGO and their team, whatever the plan or focus (27 Dec 2026).
+const HOME_ITEM = { id: "sme-home", label: "Home", icon: <House size={18} />, route: "/my-home" }
 
 // Puts the MOS item just above Growth tools (or after Home if Growth tools is not in the menu).
 function withMos(items) {
@@ -133,7 +136,7 @@ function SMESidebar() {
       setAutoExpandMenus({})
     } else if (isCompanyMember) {
       setIsInvestorView(false)
-      setFilteredMenuItems(filterSmeMenuItems(smeMenuItems, permissions?.sidebarSections || []))
+      setFilteredMenuItems([HOME_ITEM, ...filterSmeMenuItems(smeMenuItems, permissions?.sidebarSections || [])])
       setAutoExpandMenus({})
     } else {
       setIsInvestorView(false)
@@ -142,7 +145,7 @@ function SMESidebar() {
         : objectiveViewActive
         ? filterMenuForObjective(smeMenuItems, primaryObjective)
         : smeMenuItems
-      setFilteredMenuItems(mosOn ? withMos(ownItems) : ownItems)
+      setFilteredMenuItems([HOME_ITEM, ...(mosOn ? withMos(ownItems) : ownItems)])
       setAutoExpandMenus({})
     }
   }, [

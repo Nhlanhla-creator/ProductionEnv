@@ -27,7 +27,7 @@ export const DASHBOARD_ROUTES = {
   advisor: "/advisor-home",
   intern: "/intern-home",
   procurement: "/procurement/home",
-  sme: "/profile",
+  sme: "/my-home",
 };
 
 // Fallback only — used when we have no memory of the last portal.
@@ -179,6 +179,7 @@ const PORTAL_TESTS = [
   {
     role: "sme",
     test: (p) =>
+      p === "/my-home" ||
       p === "/dashboard" ||
       p === "/insights" ||
       p === "/messages" ||

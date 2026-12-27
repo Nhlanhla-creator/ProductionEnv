@@ -224,7 +224,7 @@ export default function AcceptInvitation() {
     await batch.commit();
 
     setSuccess(`Successfully joined ${invitation.companyName} as ${invitation.role}!`);
-    setTimeout(() => navigate("/profile"), 2000);
+    setTimeout(() => navigate("/my-home"), 2000);
   } catch (err) {
     console.error("Error accepting invitation:", err);
     throw new Error("Failed to process invitation.");

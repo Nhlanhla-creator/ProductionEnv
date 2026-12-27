@@ -51,7 +51,7 @@ const FALLBACK_OPTIONS = [
 export default function OnboardingInterests() {
   const navigate = useNavigate();
   const location = useLocation();
-  const targetRoute = location.state?.targetRoute || "/profile";
+  const targetRoute = location.state?.targetRoute || "/my-home";
 
   const [step, setStep] = useState("primary"); // "primary" | "fallback" | "matches"
   const [selectedPrimary, setSelectedPrimary] = useState([]);
