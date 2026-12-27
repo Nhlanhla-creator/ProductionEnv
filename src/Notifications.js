@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   AlertCircle,
   CalendarDays,
+  FileText,
 } from "lucide-react";
 
 import {
@@ -36,7 +37,13 @@ import { useNavigate } from "react-router-dom";
 import { dashboardOf, notificationPath } from "./messages/links";
 import { pendingInvite } from "./messages/model";
 
-const Notifications = () => {
+const NONE = [];
+
+/**
+ * extra: notices from elsewhere, such as tenders (opportunities/tenderNotices.js), shown with the meetings.
+ * Each has an id, title, message, type, timestamp, and `to`: the page it opens. It must be memoised by the caller.
+ */
+const Notifications = ({ extra = NONE }) => {
   const navigate = useNavigate();
   const [notifications, setNotifications] =
     useState([]);
@@ -66,6 +73,7 @@ const Notifications = () => {
    * }
    */
   const calendarEventsRef = useRef(new Map());
+  const extraRef = useRef(extra);
 
   // --------------------------------------------------
   // STORAGE HELPERS
@@ -488,6 +496,11 @@ const Notifications = () => {
         )
       )
       .filter(Boolean)
+      .concat(
+        extraRef.current
+          .filter((notice) => !dismissedIds.has(notice.id))
+          .map((notice) => ({ ...notice, read: readIds.has(notice.id) }))
+      )
       .sort(
         (a, b) =>
           b.timestamp.getTime() -
@@ -658,6 +671,12 @@ const Notifications = () => {
       calendarEventsRef.current.clear();
     };
   }, [currentUser?.uid]);
+
+  useEffect(() => {
+    extraRef.current = extra;
+    rebuildNotifications(currentUser?.uid);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [extra, currentUser?.uid]);
 
   // --------------------------------------------------
   // CLICK OUTSIDE
@@ -954,7 +973,7 @@ const Notifications = () => {
 
     // A request that needs an answer opens in Messages, where it can be accepted; anything else opens the calendar.
     setShowNotifications(false);
-    navigate(notificationPath(notification, dashboardOf(window.location.pathname)));
+    navigate(notification.to || notificationPath(notification, dashboardOf(window.location.pathname)));
   };
 
   // --------------------------------------------------
@@ -1079,6 +1098,8 @@ const Notifications = () => {
                           <CalendarDays
                             size={18}
                           />
+                        ) : notification.category === "tender" ? (
+                          <FileText size={18} />
                         ) : (
                           style.icon
                         )}

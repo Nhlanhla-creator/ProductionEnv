@@ -5,9 +5,12 @@ import { useMessages } from "../../hooks/useMessages"
 import { useRoles } from "../../hooks/useRoles"
 import { useBuyerProfile } from "../hooks/useBuyerProfile"
 import { useOurName } from "../hooks/useOurName"
+import CorporateBell from "./CorporateBell"
+import { useTenantScope } from "../../context/TenantScopeContext"
 import { headerProfiles, profileRoleOptions } from "../../config/headerConfig"
 
 function ProcurementHeader() {
+  const wl = useTenantScope()
   const config = headerProfiles.procurement || {
     collection: "universalProfiles",
     nameField: "contactDetails.contactName",
@@ -42,6 +45,7 @@ function ProcurementHeader() {
       selectedRole={selectedRole}
       roleOptions={profileRoleOptions.procurement}
       onAddRole={addRole}
+      NotificationComponent={wl?.isWhiteLabel ? undefined : CorporateBell}
       userCollection={config.collection}
       logoField={config.logoField}
       enableAdvancedMessages={false}
