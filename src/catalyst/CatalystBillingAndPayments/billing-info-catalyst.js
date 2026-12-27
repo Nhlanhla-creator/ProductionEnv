@@ -1,5 +1,6 @@
 "use client"
 import { useEffect, useState } from "react"
+import { freeForUniversities } from "./FreeForUniversities"
 import { doc, getDoc, setDoc } from "firebase/firestore"
 import { db, auth } from "../../firebaseConfig"
 
@@ -296,4 +297,5 @@ const BillingInfoCatalyst = () => {
   )
 }
 
-export default BillingInfoCatalyst
+// Universities use BIG for free (28 Dec 2026).
+export default freeForUniversities(BillingInfoCatalyst)

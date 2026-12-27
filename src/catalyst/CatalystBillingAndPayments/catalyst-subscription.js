@@ -1,6 +1,7 @@
 // components/Subscriptions/CatalystSubscriptions.js
 "use client"
 import { useState, useEffect } from "react"
+import { freeForUniversities } from "./FreeForUniversities"
 import { getAuth } from "firebase/auth"
 import { collection, getFirestore, doc, getDoc, addDoc } from "firebase/firestore"
 import { useNavigate } from "react-router-dom"
@@ -754,4 +755,5 @@ const CatalystSubscriptions = () => {
   )
 }
 
-export default CatalystSubscriptions
+// Universities use BIG for free (28 Dec 2026).
+export default freeForUniversities(CatalystSubscriptions)
