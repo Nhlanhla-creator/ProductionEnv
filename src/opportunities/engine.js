@@ -10,6 +10,7 @@
  */
 import { useEffect, useState } from "react";
 import { auth } from "../firebaseConfig";
+import { samplesAllowed } from "../utils/siteMode";
 import { linkSetting, PERSON, saveSetting } from "../services/settingsSync";
 
 export const TYPES = {
@@ -117,7 +118,9 @@ export function setCorporate(list) { if (list.length || corporate.length) { corp
 export function useRecords() {
   const [, tick] = useState(0);
   useEffect(() => { const f = () => tick((n) => n + 1); listeners.add(f); return () => listeners.delete(f); }, []);
-  return [...corporate, ...records, ...feed.filter((f) => !records.some((r) => r.dedupe_key && r.dedupe_key === dedupeKey(f)))];
+  // Samples are for the test site only. Nothing made up may show on the live site, not even a copy kept in this browser.
+  const shown = samplesAllowed() ? records : records.filter((r) => !r.sample);
+  return [...corporate, ...shown, ...feed.filter((f) => !shown.some((r) => r.dedupe_key && r.dedupe_key === dedupeKey(f)))];
 }
 
 const userKey = () => `bigOpps:user:v1:${auth.currentUser?.uid || "anon"}`;

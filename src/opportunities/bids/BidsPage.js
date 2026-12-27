@@ -7,7 +7,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { BRAND, INK, STATUS, ROLE, TYPE, FONT, RADIUS, ui, KIT_CSS, ACCENTS } from "../../design/kit";
 import { useRecords, useMine, setFeed, setCorporate, keepDates, profileFacts, ENTITY_TYPES, PROVINCES } from "../engine";
-import { useSme, docStatusFrom } from "../OpportunityHub";
+import { useSme } from "../OpportunityHub";
+import { docStatusFrom } from "../tenderMatch";
 import { useCorporateTenders } from "../corporateTenders";
 import { isNgoProfileData } from "../../smses/UniversalProfile/ngoTaxonomy";
 import SendBid, { BidsSent, SentBid } from "./SendBid";
@@ -40,6 +41,9 @@ const Upsell = ({ children }) => <div style={{ ...ui.card, padding: "16px 20px",
 
 const readyOf = (a) => ({ ready: a.gates.filter((g) => g.st === "pass").length, total: a.gates.filter((g) => g.st !== "info").length || a.gates.length });
 const relColour = (a) => (a.relWord === "Strong" ? STATUS.good : a.relWord === "Good" ? ACCENTS.petrol : INK.muted);
+// A corporate's tender on BIG shows the same percentage the corporate sees; other tenders show a word
+const Fit = ({ a }) => <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}><Signal word={a.relWord} colour={relColour(a)} label="Relevance" />{Number.isFinite(a.match?.score) && <span style={{ fontSize: 13, color: INK.muted }}>{a.match.score}% match</span>}</span>;
+const REASON = { good: ["Fits", "good"], partly: ["Partly", "warn"], poor: ["Gap", "bad"], unknown: ["Not known", "muted"] };
 const REL_RANK = { Strong: 3, Good: 2 };
 const closesCell = (o) => <span style={{ display: "grid", gap: 6, minWidth: 140 }}><span style={{ fontSize: 13, color: INK.ink }}>{fmtDate(o.closing_datetime, false)}</span><DaysBar days={daysTo(o.closing_datetime)} /></span>;
 /* Table view of tenders: the same facts as the cards, one row each, so many tenders can be compared at a glance. */
@@ -49,10 +53,10 @@ const TENDER_COLUMNS = [
   { key: "value", label: "Value", width: 150, sortValue: (a) => a.o.estimated_value_max || a.o.estimated_value_min || null, exportValue: (a) => valueText(a.o),
     render: (a) => valueText(a.o) === "Not stated" ? <span style={{ color: INK.muted }}>Not stated</span> : <strong style={{ color: INK.ink }}>{valueText(a.o)}</strong> },
   { key: "closes", label: "Closes", width: 190, sortValue: (a) => new Date(a.o.closing_datetime || 0).getTime() || null, exportValue: (a) => fmtDate(a.o.closing_datetime, false), render: (a) => closesCell(a.o) },
-  { key: "relevance", label: "Relevance", width: 140, filter: "options", sortValue: (a) => REL_RANK[a.relWord] || 1, exportValue: (a) => a.relWord, hint: "How well the tender fits what you sell and where you work. Not a chance of winning.",
-    render: (a) => <Signal word={a.relWord} colour={relColour(a)} label="Relevance" /> },
+  { key: "relevance", label: "Relevance", width: 140, filter: "options", sortValue: (a) => REL_RANK[a.relWord] || 1, exportValue: (a) => (Number.isFinite(a.match?.score) ? `${a.relWord}, ${a.match.score}%` : a.relWord), hint: "How well the tender fits what you sell and where you work. Not a chance of winning.",
+    render: (a) => <Fit a={a} /> },
   { key: "docs", label: "Documents ready", width: 160, sortValue: (a) => { const { ready, total } = readyOf(a); return total ? ready / total : 0; }, exportValue: (a) => { const { ready, total } = readyOf(a); return `${ready} of ${total}`; },
-    render: (a) => { const { ready, total } = readyOf(a); return <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><Ring value={ready} total={total} size={34} colour={ready === total ? STATUS.good : STATUS.warn} label={`${ready} of ${total} documents ready`} /><span style={{ fontSize: 13, color: INK.muted }}>{ready === total ? "All ready" : `${total - ready} to get`}</span></span>; } },
+    render: (a) => { const { ready, total } = readyOf(a); return <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>{total > 0 && <Ring value={ready} total={total} size={34} colour={ready === total ? STATUS.good : STATUS.warn} label={`${ready} of ${total} documents ready`} />}<span style={{ fontSize: 13, color: INK.muted }}>{!total ? "None asked for" : ready === total ? "All ready" : `${total - ready} to get`}</span></span>; } },
   { key: "category", label: "Category", width: 180, filter: "options", wrap: true, sortValue: (a) => a.o.category_name || "", render: (a) => a.o.category_name || <span style={{ color: INK.muted }}>-</span> },
   { key: "province", label: "Province", width: 140, filter: "options", sortValue: (a) => a.o.province || "National", render: (a) => a.o.province || "National" },
   { key: "buyerType", label: "Buyer type", width: 150, defaultVisible: false, filter: "options", sortValue: (a) => ENTITY_TYPES[a.o.entity_type] || "Buyer", render: (a) => ENTITY_TYPES[a.o.entity_type] || "Buyer" },
@@ -74,10 +78,10 @@ function TenderCard({ a, onOpen, saved, toggleSave, canSave }) {
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 12, alignItems: "center", background: INK.canvas, borderRadius: 10, padding: "10px 12px" }}>
           <div style={{ display: "grid", gap: 8, minWidth: 0 }}>
-            <span style={{ display: "flex", gap: 8, alignItems: "center" }}><span style={{ fontSize: 12, color: INK.muted, width: 62 }}>Relevance</span><Signal word={a.relWord} colour={relColour(a)} label="Relevance" /></span>
+            <span style={{ display: "flex", gap: 8, alignItems: "center" }}><span style={{ fontSize: 12, color: INK.muted, width: 62 }}>Relevance</span><Fit a={a} /></span>
             <DaysBar days={daysTo(o.closing_datetime)} />
           </div>
-          <span style={{ display: "grid", justifyItems: "center", gap: 2 }}><Ring value={ready} total={total} size={54} colour={ready === total ? STATUS.good : STATUS.warn} label={`${ready} of ${total} documents ready`} /><span style={{ fontSize: 11, color: INK.muted }}>docs ready</span></span>
+          {total > 0 && <span style={{ display: "grid", justifyItems: "center", gap: 2 }}><Ring value={ready} total={total} size={54} colour={ready === total ? STATUS.good : STATUS.warn} label={`${ready} of ${total} documents ready`} /><span style={{ fontSize: 11, color: INK.muted }}>docs ready</span></span>}
         </div>
         <span style={{ ...TYPE.small, color: INK.body, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{a.relWhy}</span>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: "auto" }}>
@@ -113,7 +117,7 @@ function ForYou({ ranked, sme, paid, mine, toggleSave, onOpen, goExplore, feedNo
           <a href="/profile" style={ui.primary}>Complete my profile</a><button type="button" onClick={goExplore} style={ui.button}>Explore all open tenders</button>
         </EmptyArt>
       ) : !matches.length ? (
-        <EmptyArt kind="calendar" title="No open tenders fit your organisation right now" line="BIG checks new tenders every day. Browse everything open, or widen your provinces and services.">
+        <EmptyArt kind="calendar" title="No matches yet" line="No open tender fits what you offer right now. Look through every open tender, or add more of what you do and where you work.">
           <button type="button" onClick={goExplore} style={ui.primary}>Explore all open tenders</button><a href="/profile" style={ui.button}>Update my profile</a>
         </EmptyArt>
       ) : (
@@ -149,7 +153,7 @@ function ForYou({ ranked, sme, paid, mine, toggleSave, onOpen, goExplore, feedNo
             </div>
           )}
           <div style={{ display: "grid", gap: 12 }}>
-            <H2 aside="Relevance and readiness are shown apart. Neither is a chance of winning.">Top picks for you</H2>
+            <H2 aside="How well each tender fits you, not a chance of winning.">Top picks for you</H2>
             {layout === "table" ? (
               <SmartTable id="opportunities.tenders.forYou" columns={TENDER_COLUMNS} rows={picks.map((a) => ({ ...a, id: a.o.id }))} search={false} exportName="Top tender picks"
                 defaultSort={[{ key: "relevance", dir: "desc" }]} rowActionsLabel="" rowActionsWidth={paid ? 250 : 170}
@@ -223,7 +227,7 @@ function Explore({ assessed, onOpen, feedNote }) {
                 <strong style={{ fontSize: 16, fontWeight: 600, color: INK.ink }}>{a.o.title}</strong>
                 <span style={TYPE.small}><strong style={{ color: INK.ink }}>{valueText(a.o) === "Not stated" ? "Value not stated" : valueText(a.o)}</strong>{a.o.province ? ` · ${a.o.province}` : " · National"}{a.o.sample ? " · Sample" : ""}</span>
               </div>
-              <div style={{ flex: "1 1 150px", display: "grid", gap: 8, minWidth: 140 }}><Signal word={a.relWord} colour={relColour(a)} label="Relevance" /><DaysBar days={daysTo(a.o.closing_datetime)} /></div>
+              <div style={{ flex: "1 1 150px", display: "grid", gap: 8, minWidth: 140 }}><Fit a={a} /><DaysBar days={daysTo(a.o.closing_datetime)} /></div>
               <button type="button" onClick={() => onOpen(a.o.id)} style={ui.button} aria-label={`Open ${a.o.title}`}>Open</button>
             </article>
           ))}
@@ -260,7 +264,7 @@ const MARK = { pass: ["✓", "Ready", "good"], risk: ["!", "To do", "warn"], fai
 function Gates({ a }) {
   return (
     <div>
-      {a.gates.map((g) => { const [m, w, t] = MARK[g.st] || MARK.info; const [c, b] = TONES[t]; return (
+      {a.gates.map((g) => { const [m, w, t] = g.flagged ? ["!", "Needs attention", "warn"] : MARK[g.st] || MARK.info; const [c, b] = TONES[t]; return (
         <div key={g.key} style={{ display: "grid", gridTemplateColumns: "22px minmax(0, 1fr)", gap: 10, padding: "9px 0", borderTop: `1px solid ${INK.line}` }}>
           <span aria-hidden="true" style={{ width: 18, height: 18, borderRadius: 9, background: b, color: c, fontSize: 12, fontWeight: 700, display: "grid", placeItems: "center", marginTop: 1 }}>{m}</span>
           <div style={{ display: "grid", gap: 1 }}><span style={{ fontSize: 14, color: INK.ink }}>{g.item} <span style={{ fontSize: 12, fontWeight: 600, color: c }}>{w}</span></span><span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{g.note}</span></div>
@@ -326,9 +330,17 @@ function TenderPage({ a, paid, mine, bid, sent, toggleSave, onBack, backLabel, o
           </Card>
         </div>
         <aside style={{ flex: "1 1 340px", minWidth: 0, display: "grid", gap: 20 }} aria-label="Fit and readiness">
-          <Card><H2>Why it fits</H2><Signal word={a.relWord} colour={relColour(a)} label="Relevance" /><span>{a.relWhy}</span></Card>
           <Card>
-            <div style={{ display: "flex", gap: 14, alignItems: "center" }}><Ring value={readyOf(a).ready} total={readyOf(a).total} size={64} colour={readyOf(a).ready === readyOf(a).total ? STATUS.good : STATUS.warn} label={a.readWord} /><div style={{ display: "grid", gap: 2 }}><h2 style={{ ...TYPE.h3, margin: 0, color: INK.ink }}>Can we bid?</h2><span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{a.readWord}</span></div></div>
+            <H2>{a.match && a.relWord === "Low" ? "Why it's a low match" : "Why it fits"}</H2><Fit a={a} />
+            {a.match ? (
+              <>
+                <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 8 }}>{a.match.reasons.map((x) => <li key={x.key} style={{ display: "flex", gap: 10, alignItems: "baseline" }}><Tag tone={REASON[x.tone][1]}>{REASON[x.tone][0]}</Tag><span style={TYPE.small}>{x.you}</span></li>)}</ul>
+                <span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{o.issuer_name} sees the same match if you bid. You can bid whatever it says, and on as many tenders as you like.</span>
+              </>
+            ) : <span>{a.relWhy}</span>}
+          </Card>
+          <Card>
+            <div style={{ display: "flex", gap: 14, alignItems: "center" }}>{readyOf(a).total > 0 && <Ring value={readyOf(a).ready} total={readyOf(a).total} size={64} colour={readyOf(a).ready === readyOf(a).total ? STATUS.good : STATUS.warn} label={a.readWord} />}<div style={{ display: "grid", gap: 2 }}><h2 style={{ ...TYPE.h3, margin: 0, color: INK.ink }}>Can we bid?</h2><span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{a.readWord}</span></div></div>
             <Gates a={a} />
             {a.partner && <div style={{ background: INK.warm, borderRadius: 10, padding: "12px 14px", ...TYPE.small, display: "grid", gap: 8 }}><span><strong style={{ color: INK.ink }}>Partner route.</strong> A joint venture or subcontract with a firm that holds the grading or certificate can close this gap.</span><a href="/requests/products-services" style={{ ...ui.button, justifySelf: "start" }}>Find a partner</a></div>}
             <a href="/my-documents" style={{ ...ui.button, justifySelf: "start" }}>Fix gaps in My Documents</a>
@@ -558,7 +570,7 @@ export default function BidsPage() {
   const facts = useMemo(() => profileFacts(sme.profile || {}), [sme.profile]);
   const docStatus = useMemo(() => docStatusFrom(sme.profile || {}), [sme.profile]);
   const bids = useMemo(() => Object.fromEntries(Object.entries(mine.bids || {}).map(([k, b]) => [k, normaliseBid(b)])), [mine.bids]);
-  const assessed = useMemo(() => all.filter((o) => o.type === "tender" && visibleTo(o) && o.status !== "draft").map((o) => assess(o, facts, docStatus, bids[o.id])), [all, facts, docStatus, bids]);
+  const assessed = useMemo(() => all.filter((o) => o.type === "tender" && visibleTo(o) && o.status !== "draft").map((o) => assess(o, facts, docStatus, bids[o.id], sme.profile || {})), [all, facts, docStatus, bids, sme.profile]);
   const ranked = useMemo(() => assessed.filter((a) => isOpen(a.o)).sort((x, y) => y.rank - x.rank || (daysTo(x.o.closing_datetime) ?? 99) - (daysTo(y.o.closing_datetime) ?? 99)), [assessed]);
   const setBidFor = (id, b) => update((s) => ({ ...s, bids: { ...s.bids, [id]: { ...b, v: 2 } } }));
   const toggleSave = (id) => { if (paid) update((s) => (s.followed.includes(id) ? { ...s, followed: s.followed.filter((x) => x !== id) } : keepDates({ ...s, followed: [...s.followed, id] }, all.find((o) => o.id === id)))); };

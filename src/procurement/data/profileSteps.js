@@ -42,7 +42,8 @@ const ORGANISATION = [
 
 const PROCUREMENT = [
   { path: "demandContext.categories", label: "What do you buy?", type: "many", options: CATEGORIES, own: "Add something else", required: true },
-  { path: "requirements.minBBBEELevel", label: "Lowest B-BBEE level you accept", type: "select", options: BBBEE },
+  { path: "requirements.minBBBEELevel", label: "Lowest B-BBEE level you accept", type: "select", options: BBBEE, hint: "Leave this blank and B-BBEE levels play no part in your matches." },
+  { path: "requirements.ownershipPrefs", label: "Do you prefer suppliers with certain ownership?", type: "many", options: ["Black-owned", "Women-owned", "Youth-owned", "Disability-owned"], hint: "Your choice. Choose none and ownership plays no part in your matches." },
   { path: "demandContext.typicalOrderRange", label: "Usual order size", placeholder: "R100 000 to R5 million" },
   { path: "demandContext.annualSpendRange", label: "Yearly spend with suppliers", placeholder: "R50 million" },
   {

@@ -20,6 +20,7 @@ import { useProcurementMatches } from "../hooks/useProcurementMatches"
 import { useProcurementInteractions } from "../hooks/useProcurementInteractions"
 import { useBuyerProfile } from "../hooks/useBuyerProfile"
 import MatchedSuppliersTable from "./MatchedSuppliersTable"
+import NoMatchesYet from "./NoMatchesYet"
 import MatchReasonDrawer from "./MatchReasonDrawer"
 import SupplierCompareModal from "./SupplierCompareModal"
 import ProcurementSupplierModal from "../SupplierDetail/ProcurementSupplierModal"
@@ -314,6 +315,9 @@ export default function MatchedSuppliersPage() {
       )}
 
       {/* Main Table */}
+      {directoryTab === "preferred" && !loading && !error && !needsUnknown && preferredSuppliers.length === 0 ? (
+        <NoMatchesYet onSeeAll={() => setDirectoryTab("directory")} />
+      ) : (
       <MatchedSuppliersTable
         suppliers={displayedSuppliers}
         loading={loading}
@@ -329,6 +333,7 @@ export default function MatchedSuppliersPage() {
         isPreferredTab={directoryTab === "preferred"}
         onExtendSearch={() => setDirectoryTab("directory")}
       />
+      )}
 
       {/* Explainable Fit Reason Drawer */}
       <MatchReasonDrawer

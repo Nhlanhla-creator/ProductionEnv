@@ -3,7 +3,8 @@
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { useTenantScope } from "../../context/TenantScopeContext"
 import { auth } from "../../firebaseConfig"
-import { openBids, publicId, savePublished, tenderCloses, useBidsReceived, useMyPublished } from "../../opportunities/corporateTenders"
+import { openBids, publicId, publicTender, savePublished, tenderCloses, useBidsReceived, useMyPublished } from "../../opportunities/corporateTenders"
+import { tenderMatch } from "../../opportunities/tenderMatch"
 import { isPreferred } from "../data/supplierFacts"
 import { ourName } from "./useOurName"
 import { useBuyerProfile } from "./useBuyerProfile"
@@ -96,6 +97,10 @@ export const computeBidScore = (supplier, tender) => {
 
   return Math.max(0, Math.min(100, Math.round(weighted)))
 }
+
+/** On BIG a bid has one match, worked out for its tender. Samples keep a made-up one. */
+export const bidMatch = (s) => (s.bid ? s.match?.score ?? null : s.bidScore)
+const matchOf = (s) => bidMatch(s) ?? -1
 
 const buildDefaultBigTenders = () => [
   {
@@ -348,10 +353,12 @@ export function useProcurementTenders() {
         }))
 
       // Bids sent on BIG. A supplier that has left the directory still shows by the name on its bid.
-      const bidders = (received[publicId(uid, tender.id)] || []).map((bid) => ({
+      const bids = received[publicId(uid, tender.id)] || []
+      const asPublished = bids.length ? publicTender(tender, {}) : null
+      const bidders = bids.map((bid) => ({
         ...(pool.find((s) => s.id === bid.bidderId) || { id: bid.bidderId, supplierId: bid.bidderId, name: bid.bidderName, bigScore: null, requirementFit: null, criticalGaps: [], notInDirectory: true }),
         bid,
-      }))
+      })).map((s) => ({ ...s, match: s.raw ? tenderMatch(asPublished, s.raw) : null })) // the same match the supplier sees
 
       const combined = [...bidders, ...memberRespondents, ...baseRespondents]
       const scoredRespondents = combined
@@ -359,7 +366,7 @@ export function useProcurementTenders() {
           ...sup,
           bidScore: computeBidScore(sup, tender),
         }))
-        .sort((a, b) => b.bidScore - a.bidScore)
+        .sort((a, b) => (isWL ? b.bidScore - a.bidScore : matchOf(b) - matchOf(a)))
 
       const sample = !isWL && seedTenders.some((t) => t.id === tender.id)
       const takenDown = shown[publicId(uid, tender.id)]?.status === "removed"

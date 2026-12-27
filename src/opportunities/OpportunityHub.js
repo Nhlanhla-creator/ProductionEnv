@@ -7,8 +7,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../firebaseConfig";
-import { getDocumentUrlFromAnyLocation } from "../utils/documentSyncService";
-import { getDocumentId } from "../utils/documentMapping";
+import { docStatusFrom } from "./tenderMatch";
+import { samplesAllowed } from "../utils/siteMode";
 import {
   TYPES, ENTITY_TYPES, SOURCE_CHANNELS, PROVINCES, TENDER_TYPES, useRecords, useMine, setFeed, profileFacts, matchScore,
   daysTo, fmtDate, valueText,
@@ -44,13 +44,6 @@ export function useSme() {
   return sme;
 }
 
-/** One document's status from My Documents: verified, checking (uploaded, not yet checked), rejected or missing. */
-export const docStatusFrom = (profile) => (label) => {
-  const url = getDocumentUrlFromAnyLocation(label, profile);
-  if (!url) return "missing";
-  const v = profile.verification?.[getDocumentId(label)]?.status;
-  return v === "verified" || v === "verified:not_audited" ? "verified" : v && v !== "pending" ? "rejected" : "checking";
-};
 const DOC_PILL = { verified: [C.good, C.goodSoft, "Checked"], checking: [C.warn, C.warnSoft, "Uploaded, being checked"], rejected: [C.bad, C.badSoft, "Needs attention"], missing: [C.muted, "#F2F2F2", "Not in My Documents"] };
 
 function Countdown({ o }) {
@@ -244,8 +237,8 @@ export default function OpportunityHub({ types, intro, liveFeed = false }) {
       if (!live) return;
       const real = (d.tenders || []).filter((t) => !String(t.id || "").startsWith("sample_"));
       setFeed(real);
-      setFeedNote(real.length ? `Including ${real.length} live tenders from the eTenders feed.` : "The eTenders feed has no live tenders right now. Showing BIG and sample tenders.");
-    }).catch(() => live && setFeedNote("The eTenders feed is not reachable right now. Showing BIG and sample tenders."));
+      setFeedNote(real.length ? `Including ${real.length} live tenders from the eTenders feed.` : `The eTenders feed has no live tenders right now. Showing BIG${samplesAllowed() ? " and sample" : ""} tenders.`);
+    }).catch(() => live && setFeedNote(`The eTenders feed is not reachable right now. Showing BIG${samplesAllowed() ? " and sample" : ""} tenders.`));
     return () => { live = false; };
   }, [liveFeed]);
 

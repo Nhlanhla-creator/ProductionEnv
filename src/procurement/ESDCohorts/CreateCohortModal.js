@@ -27,7 +27,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
       name: name.trim(),
       programType,
       sponsor: sponsor.trim(),
-      objective: objective.trim() || "Accelerate local Black-owned SMEs/NGOs into procurement tender readiness.",
+      objective: objective.trim() || "Help local SMEs/NGOs get ready to win our tenders.",
       category: category.trim(),
       sites: sites.split(",").map((s) => s.trim()).filter(Boolean),
       budgetEnvelope: budgetEnvelope.trim(),

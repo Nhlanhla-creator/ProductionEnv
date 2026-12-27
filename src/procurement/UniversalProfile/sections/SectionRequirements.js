@@ -51,7 +51,7 @@ export default function SectionRequirements({ data = {}, onChange }) {
       <div style={{ marginBottom: "20px" }}>
         <label style={labelStyle}>Minimum Broad-Based Black Economic Empowerment (B-BBEE) Level *</label>
         <select
-          value={data.minBBBEELevel || "Level 1 to 4 (Enterprise Baseline)"}
+          value={data.minBBBEELevel || "No Minimum Restriction"}
           onChange={(e) => handleChange("minBBBEELevel", e.target.value)}
           style={inputStyle}
         >
