@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { getDoc, updateDoc } from "firebase/firestore"
 import AdvisorSettings from "../AdvisorSettings/advisor-settings"
 import { agreedToBeShown, shownToSmes } from "../advisorModel"
@@ -10,8 +10,8 @@ jest.mock("firebase/firestore", () => ({ doc: (_db, ...path) => path.join("/"), 
 const account = { roleArray: ["Advisor", "SMEs"], roles: { Advisor: {}, SMEs: { deletedStatus: true, deletedAt: Date.now(), removeOn: Date.now() + 9e8 } } }
 const open = async () => {
   getDoc.mockImplementation(async (path) => ({ exists: () => path === "users/u", data: () => account }))
-  await act(async () => { render(<AdvisorSettings />) })
-  fireEvent.click(screen.getByRole("tab", { name: "Roles and account" }))
+  render(<AdvisorSettings />)
+  fireEvent.click(await screen.findByRole("tab", { name: "Roles and account" }))
 }
 
 test("roles are in plain words, and a role being deleted says so", async () => {
@@ -21,8 +21,8 @@ test("roles are in plain words, and a role being deleted says so", async () => {
 })
 test.each(["Delete a role", "Delete my account"])("%s opens the shared window and changes nothing by itself", async (name) => {
   await open()
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name })) })
-  expect(screen.getByRole("dialog").textContent).toMatch(/Which roles\?/)
+  fireEvent.click(await screen.findByRole("button", { name }))
+  expect((await screen.findByRole("dialog")).textContent).toMatch(/Which roles\?/)
   expect(updateDoc).not.toHaveBeenCalled()
 })
 test("an advisor being deleted leaves SMEs'/NGOs' lists but keeps their recorded yes", () => {
