@@ -93,6 +93,8 @@ describe("My Plan fees", () => {
     const [a, b] = engagementFees(rows, { launch: "2027-01-01" })
     expect(a).toMatchObject({ status: "Not charged: payments not live yet", amount: MATCH_FEE.amount })
     expect(b).toMatchObject({ status: "Included on Growth Suite", amount: 0 })
+    // What the SME/NGO recorded when it confirmed the work.
+    expect(engagementFees([{ id: "d", since: new Date("2027-03-01"), smeGrowthSuite: true }])[0]).toMatchObject({ status: "Included on Growth Suite", amount: 0 })
     const live = engagementFees(rows, { launch: "2027-01-01", paymentsLive: true })
     expect(live[0].status).toBe("Paid by the SME/NGO")
     expect(live[2]).toMatchObject({ status: "Launch offer: no fee", amount: 0 })
