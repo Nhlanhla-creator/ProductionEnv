@@ -82,6 +82,7 @@ export default function FunderMatches({ matches, closedCount = 0, sample, sample
       {sample && (
         <div role="note" style={{ background: STATUS.infoSoft, borderRadius: RADIUS.card, padding: "10px 14px", ...TYPE.small, color: INK.body }}>
           {sampleScores ? "These are sample funders and sample BIG Score pillars, to show how matching will work." : "These are sample funders while funder matching is being connected. Your pillar scores and BIG's weights are real; the funders and their weights are examples."}
+          {" You can't apply to a sample funder; Apply opens when real funders are listed."}
         </div>
       )}
       {matches.length > 0 && (
@@ -107,7 +108,7 @@ export default function FunderMatches({ matches, closedCount = 0, sample, sample
         search={{ placeholder: "Search funders", text: (m) => `${m.funder} ${m.opportunity} ${getInstrumentLabel(m.instrument)}` }}
         exportName="Funder matches"
         rowActionsLabel=""
-        rowActions={(m) => <button type="button" onClick={() => onApply?.(m)} style={{ ...ui.button, padding: "6px 14px" }}>{m.eligibility === "ineligible" ? "View" : "Apply"}</button>}
+        rowActions={sample ? undefined : (m) => <button type="button" onClick={() => onApply?.(m)} style={{ ...ui.button, padding: "6px 14px" }}>{m.eligibility === "ineligible" ? "View" : "Apply"}</button>}
         empty={<span>No funder matches yet. Finish a funding request in My Requests and we'll match it.</span>}
       />
       {closedCount > 0 && <p style={{ margin: 0, ...TYPE.small, color: INK.muted }}>{closedCount} closed call{closedCount > 1 ? "s are" : " is"} hidden. Closed calls are kept in your history, not your matches.</p>}

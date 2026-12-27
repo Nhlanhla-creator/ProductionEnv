@@ -21,16 +21,14 @@ const DOCUMENT_PATHS = {
 
 const DOCUMENTS = Object.keys(DOCUMENT_PATHS).sort((a, b) => a.localeCompare(b))
 
-const checkSubmittedDocs = (documents, data) => {
-  return documents.filter((label) => {
-    const path = DOCUMENT_PATHS[label]
-    return !!get(data, path)
-  })
+/** The saved file's address, or null. An empty list or a file name without an address is not an upload. */
+export const getDocumentURL = (label, data) => {
+  const saved = [].concat(get(data, DOCUMENT_PATHS[label]) || [])
+  const urls = saved.map((f) => (typeof f === "string" ? f : f?.url || f?.downloadURL))
+  return urls.find((u) => /^https?:\/\//i.test(u || "")) || null
 }
 
-const getDocumentURL = (label, data) => {
-  return get(data, DOCUMENT_PATHS[label])
-}
+const checkSubmittedDocs = (documents, data) => documents.filter((label) => getDocumentURL(label, data))
 
 const getDocumentUpdatedAt = (label, data) => {
   const path = DOCUMENT_PATHS[label]

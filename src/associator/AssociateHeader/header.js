@@ -460,10 +460,6 @@ function AssociateHeader({ companyName, profileImage, setProfileImage, isSidebar
                   <Activity size={16} />
                   <span>Dashboard</span>
                 </button>
-                <button className={styles["dropdown-item"]} onClick={() => navigate("/associator-matches")}>
-                  <Users size={16} />
-                  <span>My Matches</span>
-                </button>
                 <button className={styles["dropdown-item"]} onClick={() => navigate("/associator-settings")}>
                   <Settings size={16} />
                   <span>Settings</span>

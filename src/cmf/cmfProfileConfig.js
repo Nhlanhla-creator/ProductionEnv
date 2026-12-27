@@ -400,7 +400,9 @@ export const getSectionStatus = (sectionId, formData, completedSections) => {
   if (isMarkedCompleted && isValid) return "Complete"
   const data = formData?.[sectionId]
   if (!data || Object.keys(data).length === 0) return "Not started"
-  const hasSomeData = Object.values(data).some(val => {
+  const blank = getDefaultCMFFormData()[sectionId] || {}
+  const hasSomeData = Object.entries(data).some(([key, val]) => {
+    if (JSON.stringify(val) === JSON.stringify(blank[key])) return false // a pre-filled default isn't an answer
     if (Array.isArray(val)) return val.length > 0
     if (typeof val === "string") return val.trim().length > 0
     if (typeof val === "boolean") return val
@@ -412,14 +414,10 @@ export const getSectionStatus = (sectionId, formData, completedSections) => {
 
 export const calculateProfileCompletion = (formData, completedSections = {}) => {
   const countableSections = CMF_SECTIONS.filter(s => s.id !== "instructions")
-  let completedCount = 0
-  countableSections.forEach(s => {
-    const isValid = Boolean(sectionValidations[s.id]?.(formData?.[s.id] || {}, formData))
-    if (isValid && completedSections[s.id]) {
-      completedCount++
-    }
-  })
-  return Math.round((completedCount / countableSections.length) * 100)
+  // A started section counts as half, so the total agrees with the section list below it.
+  const worth = { Complete: 1, "In progress": 0.5 }
+  const done = countableSections.reduce((n, s) => n + (worth[getSectionStatus(s.id, formData, completedSections)] || 0), 0)
+  return Math.round((done / countableSections.length) * 100)
 }
 
 // Default Data Schema for a CMF Profile

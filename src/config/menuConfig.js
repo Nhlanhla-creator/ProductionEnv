@@ -436,12 +436,6 @@ export const associatorMenuItems = [
     route: "/associator-documents",
   },
   {
-    id: "governance-templates",
-    label: "Governance Templates",
-    icon: <FileText size={16} />,
-    route: "/associator-documents",
-  },
-  {
     id: "dashboard",
     label: "Admin Dashboard",
     icon: <BarChart size={18} />,
@@ -462,20 +456,6 @@ export const associatorMenuItems = [
         icon: <Repeat size={16} />,
         route: "/associator-dashboard/subscriptions",
         description: "Manage member subscriptions",
-      },
-      {
-        id: "dashboard-pilot",
-        label: "Pilot & Case Studies",
-        icon: <Target size={16} />,
-        route: "/associator-dashboard/pilot",
-        description: "Pilot programs and case studies",
-      },
-      {
-        id: "dashboard-surveys",
-        label: "Surveys",
-        icon: <FileText size={16} />,
-        route: "/associator-dashboard/surveys",
-        description: "Member surveys and feedback",
       },
     ],
   },

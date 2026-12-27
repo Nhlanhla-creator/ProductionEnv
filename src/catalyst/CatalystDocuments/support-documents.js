@@ -66,7 +66,7 @@ const getCatalystRegisteredName = (data) =>
   data?.registeredName ||
   null;
 
-const getUpdatedAt = (label, data) => {
+export const getUpdatedAt = (label, data) => {
   const fieldMap = {
     "Standard NDA": "standardNda",
     "Termsheets & Agreements": "standardContract",
@@ -90,8 +90,6 @@ const getUpdatedAt = (label, data) => {
         return new Date(file.uploadedAt);
       }
     }
-    // If no uploadedAt, use the current date as fallback
-    return new Date();
   }
   
   return null;
@@ -1056,7 +1054,7 @@ const CatalystDocuments = () => {
                 textAlign: "center",
                 verticalAlign: "middle"
               }}>
-                {doc.uploadedAt ? new Date(doc.uploadedAt).toLocaleDateString() : "-"}
+                {doc.uploadedAt ? new Date(doc.uploadedAt).toLocaleDateString() : "Date not recorded"}
               </td>
               <td style={{
                 padding: "12px 20px",
@@ -1680,11 +1678,11 @@ const CatalystDocuments = () => {
                     const field = fieldMap[docLabel];
                     const docData = profileData?.formData?.documentUpload?.[field];
                     
+                    const url = getDocumentURL(docLabel, profileData);
                     const updatedDate = getUpdatedAt(docLabel, profileData);
-                    const formattedDate = updatedDate ? updatedDate.toLocaleDateString() : "Never";
+                    const formattedDate = updatedDate ? updatedDate.toLocaleDateString() : url ? "Date not recorded" : "Never";
 
                     const validationResult = validationResults[docLabel];
-                    const url = getDocumentURL(docLabel, profileData);
                     const isMultiUpload = MULTI_UPLOAD_DOCUMENTS.includes(docLabel);
 
                     return (

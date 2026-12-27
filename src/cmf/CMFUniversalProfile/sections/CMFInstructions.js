@@ -128,7 +128,7 @@ export default function CMFInstructions({ formData, completedSections, onPreview
                   boxShadow: "0 2px 8px rgba(0,0,0,0.2)"
                 }}
               >
-                Start Profile <ArrowRight size={15} />
+                {completionPercentage > 0 ? "Continue profile" : "Start profile"} <ArrowRight size={15} />
               </button>
             )}
           </div>
