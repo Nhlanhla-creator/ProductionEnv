@@ -2,6 +2,7 @@
 import React, { useState } from "react"
 import { FONT, INK, KIT_CSS, STATUS, TYPE, ui } from "../../design/kit"
 import { cleanCopy, moveProfile, scan } from "./moveRegisters"
+import { saveEverySummary } from "../../services/companySummary"
 import { countMissing, createMissing } from "./internSummaries"
 
 const Tile = ({ n, label, tone }) => <div style={{ ...ui.card, padding: 18, flex: "1 1 160px" }}><div style={{ fontSize: 30, fontWeight: 600, color: tone || INK.ink }}>{n}</div><div style={{ fontSize: 13, color: INK.muted }}>{label}</div></div>
@@ -25,6 +26,32 @@ function InternSummaries() {
       {found && <div style={{ display: "flex", flexWrap: "wrap", gap: 12, maxWidth: 600 }}><Tile n={found.interns} label="Intern profiles" /><Tile n={found.missing.length} label="Without a summary" tone={found.missing.length ? STATUS.warn : STATUS.good} /></div>}
       {found?.missing.length > 0 && <div><button type="button" disabled={!!busy} onClick={run} style={{ ...ui.primary, ...TAP }}>Create the missing summaries</button></div>}
       {done && <div role="status">{done}</div>}
+    </section>
+  )
+}
+
+/** Fills in the summaries without waiting for the daily job. Safe to press again: unchanged ones are left alone. */
+export function CompanySummaries() {
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState(null)
+  const [problem, setProblem] = useState("")
+  const run = async () => {
+    setBusy(true); setProblem(""); setDone(null)
+    try { setDone(await saveEverySummary()) } catch (e) { setProblem(e.message) }
+    setBusy(false)
+  }
+  return (
+    <section style={{ display: "grid", gap: 12, marginTop: 24 }}>
+      <h2 style={{ ...TYPE.h2, margin: 0, color: INK.ink }}>Company summaries</h2>
+      <p style={{ ...TYPE.body, margin: 0, maxWidth: 640 }}>The short version of each company that other members will see: no contact details, exact turnover, tax numbers or files. This creates the missing ones and updates the rest. Profiles don't change.</p>
+      <div><button type="button" disabled={busy} onClick={run} style={{ ...ui.button, ...TAP }}>{busy ? "Working…" : "Create or update summaries"}</button></div>
+      {problem && <div role="alert" style={{ color: STATUS.bad }}>{problem}</div>}
+      {done && <div role="status" style={{ display: "flex", flexWrap: "wrap", gap: 12, maxWidth: 900 }}>
+        <Tile n={done.saved} label="Created or updated" tone={STATUS.good} />
+        <Tile n={done.same} label="No change needed" />
+        <Tile n={done.removed} label="Removed" />
+        <Tile n={done.failed} label="Failed" tone={done.failed ? STATUS.bad : STATUS.good} />
+      </div>}
     </section>
   )
 }
@@ -83,6 +110,7 @@ export default function ProfilePrivacyMove() {
         </div>
       )}
       {done && <div role="status" style={{ ...ui.card, padding: 16, maxWidth: 640 }}>Moved {done.people} people in {done.companies} {done.companies === 1 ? "company" : "companies"}, and cleaned {done.cleaned} copies.{done.failed.length > 0 && <div style={{ color: STATUS.bad, marginTop: 8, overflowWrap: "anywhere" }}>Not moved, still as they were: {done.failed.join(", ")}</div>}</div>}
+      <CompanySummaries />
       <InternSummaries />
     </div>
   )

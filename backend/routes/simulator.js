@@ -13,6 +13,7 @@ const crypto = require("crypto");
 const express = require("express");
 const { rateLimit } = require("express-rate-limit");
 const { connectFirebase, readSettings, refusalReason } = require("../services/firebaseSettings");
+const { isAdmin } = require("../services/isAdmin");
 
 const TEST_PROJECT = "tuts-7ea8c"; // bigmarketplace.biz. Never the live project.
 const RUNS = "simulatorRuns";
@@ -40,15 +41,6 @@ function onTestProject(env = process.env) {
 function connect() {
   const app = connectFirebase();
   return app && { db: app.firestore(), auth: app.auth() };
-}
-
-/** The same test the security rules use for a BIG admin. */
-async function isAdmin(db, user) {
-  if (user.admin === true) return true;
-  const snap = await db.collection("users").doc(user.uid).get();
-  const d = snap.exists ? snap.data() : {};
-  const named = (list) => Array.isArray(list) && list.some((r) => r === "Admin" || r === "admin");
-  return named(d.roleArray) || named(d.roles) || (typeof d.role === "string" && named(d.role.split(",").map((r) => r.trim())));
 }
 
 async function start({ db, auth }, by) {

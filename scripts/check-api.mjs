@@ -43,6 +43,7 @@ const server = app.listen(0, "127.0.0.1", async () => {
   await check("a score needs sign-in", "/api/score/recalculate", post("{}"), [401]);
   await check("a score refuses a made-up token", "/api/score/recalculate", post("{}", { Authorization: "Bearer a.b.c" }), [401]);
   await check("a company summary needs sign-in", "/api/summary/refresh", post("{}"), [401]);
+  await check("creating every summary needs sign-in", "/api/summary/all", post("{}"), [401]);
   await check("the daily summary job is off without its secret", "/api/summary/daily", {}, [503], (b) => b.code === "summary_off");
   process.env.CRON_SECRET = "test-only";
   await check("the daily summary job refuses anyone else", "/api/summary/daily", { headers: { Authorization: "Bearer wrong" } }, [401]);

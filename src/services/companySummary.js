@@ -15,3 +15,12 @@ export async function askServerToSaveSummary(profileId) {
     console.warn("Company summary not updated:", e?.message || e)
   }
 }
+
+/** BIG admins only: creates or updates every company's summary. Resolves to counts, or throws with words to show. */
+export async function saveEverySummary() {
+  const token = await auth.currentUser?.getIdToken()
+  const r = await fetch("/api/summary/all", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: "{}" })
+  const body = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(body.error || "The summaries could not be saved. Try again later.")
+  return body
+}
