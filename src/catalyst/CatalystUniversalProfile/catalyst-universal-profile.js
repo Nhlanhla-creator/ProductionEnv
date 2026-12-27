@@ -17,6 +17,7 @@ import { onAuthStateChanged } from "firebase/auth"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { programmesFromFormData, hasSavedProgrammeSetup } from "./legacyProgramme"
 import styles from "./catalyst-universal-profile.module.css"
+import CatalystKindsPrompt from "../CatalystKindsPrompt"
 
 const sections = [
   { id: "objectives", label: "Objectives" },
@@ -609,6 +610,7 @@ export default function CatalystUniversalProfile() {
     return (
       <div className="universal-profile-container" style={{ padding: "20px" }}>
         {renderCmfBanner()}
+        <CatalystKindsPrompt />
         <CatalystProfileSummary formData={formData} onEdit={handleEditFromSummary} />
       </div>
     )
@@ -617,6 +619,7 @@ export default function CatalystUniversalProfile() {
   return (
     <div className="universal-profile-container">
       {renderCmfBanner()}
+      <CatalystKindsPrompt />
       <div
         style={{
           display: "flex",
