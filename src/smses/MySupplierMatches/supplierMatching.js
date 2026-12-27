@@ -17,7 +17,7 @@
    keep working unchanged.
    ════════════════════════════════════════════════════════════════════════ */
 
-import { annualRevenueRand } from "../../utils/revenueFigures"
+import { turnoverForMatching, turnoverText } from "../../utils/turnoverForMatching"
 import { doc, setDoc, serverTimestamp } from "firebase/firestore"
 import { getFunctions, httpsCallable } from "firebase/functions"
 import { db } from "../../firebaseConfig"
@@ -146,6 +146,8 @@ export function requestOfferingIds(application) {
 /* ─── Ownership ─────────────────────────────────────────────────────────── */
 
 export function calculateOwnershipPercentages(ownershipManagement = {}) {
+  // Another company's summary holds the totals only, never the people.
+  if (ownershipManagement.totals) return { ...ownershipManagement.totals, totalShares: 100 }
   const result = {
     blackOwnership: 0,
     womenOwnership: 0,
@@ -312,7 +314,7 @@ export function calculateBudgetMatch(application, supplier) {
   // Suppliers rarely publish prices, so this asks whether the job suits the supplier's size: a supplier
   // whose yearly turnover is at least the low end of the budget can take it on. Unknown scores half.
   void appMax
-  const revenue = annualRevenueRand(supplier)
+  const revenue = turnoverForMatching(supplier)
   if (revenue === 0) return 0.5
   return revenue >= appMin ? 1 : 0.5
 }
@@ -538,7 +540,7 @@ export function calculatePreferenceScore(application, supplier, ratingsData = nu
     PREFERENCE_WEIGHTS.BUDGET_RANGE,
     calculateBudgetMatch(application, supplier),
     minB || maxB ? `${minB || "0"} – ${maxB || "no ceiling"}` : "No preference",
-    supplier.financialOverview?.annualRevenue || "Not disclosed",
+    turnoverText(supplier) || "Not disclosed",
   )
 
   const ownershipPrefs = toArr(application.matchingPreferences?.ownershipPrefs).filter((p) => p && p !== "None")

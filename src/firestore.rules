@@ -2122,6 +2122,11 @@ match /bigEvaluations/{uid} {
   match /internProfiles/{uid} {
    allow create, update: if self(uid);
   }
+  // The short version of each company that members match against (privacy plan, step 3). Only the server writes it.
+  match /companySummaries/{uid} {
+   allow read: if signedIn();
+   allow write: if false;
+  }
   // The short summary companies use for matching: no contact details, ID or documents.
   match /internSummaries/{uid} {
    allow read: if signedIn();

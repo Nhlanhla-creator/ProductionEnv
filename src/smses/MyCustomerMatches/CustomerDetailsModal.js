@@ -18,8 +18,12 @@ import {
     X,
     ExternalLink
 } from "lucide-react"
+import { turnoverText } from "../../utils/turnoverForMatching"
+import { useFullProfile } from "../hooks/useFullProfile"
 
-const CustomerDetailsModal = ({ customer, isOpen, onClose }) => {
+const CustomerDetailsModal = ({ customer, dealing = false, isOpen, onClose }) => {
+    const full = useFullProfile(customer?.id, dealing) // contact details and the turnover figure, once they are dealing with each other
+    const contact = full?.contactDetails
     const [activeTab, setActiveTab] = useState("overview")
     const [mounted, setMounted] = useState(false)
 
@@ -77,46 +81,7 @@ const CustomerDetailsModal = ({ customer, isOpen, onClose }) => {
         return "Not specified"
     }
 
-    const calculateOwnershipPercentages = (ownershipManagement) => {
-        const result = {
-            blackOwnership: 0,
-            womenOwnership: 0,
-            youthOwnership: 0,
-            disabilityOwnership: 0,
-            totalShares: 0,
-        }
-
-        const shareholders = Array.isArray(ownershipManagement?.shareholders) ? ownershipManagement.shareholders : []
-
-        shareholders.forEach((shareholder) => {
-            const shareholding = parseInt(shareholder.shareholding || "0") || 0
-            result.totalShares += shareholding
-
-            if (shareholder.race && shareholder.race.toLowerCase() === "black") {
-                result.blackOwnership += shareholding
-            }
-            if (shareholder.gender && shareholder.gender.toLowerCase() === "female") {
-                result.womenOwnership += shareholding
-            }
-            if (shareholder.isYouth === true) {
-                result.youthOwnership += shareholding
-            }
-            if (shareholder.isDisabled === true) {
-                result.disabilityOwnership += shareholding
-            }
-        })
-
-        if (result.totalShares > 0) {
-            result.blackOwnership = (result.blackOwnership / result.totalShares) * 100
-            result.womenOwnership = (result.womenOwnership / result.totalShares) * 100
-            result.youthOwnership = (result.youthOwnership / result.totalShares) * 100
-            result.disabilityOwnership = (result.disabilityOwnership / result.totalShares) * 100
-        }
-
-        return result
-    }
-
-    const ownershipPercentages = calculateOwnershipPercentages(customer.ownershipManagement || {})
+    const ownershipPercentages = customer.ownershipManagement?.totals
 
     // Tabs configuration
     const tabs = [
@@ -185,7 +150,7 @@ const CustomerDetailsModal = ({ customer, isOpen, onClose }) => {
                                     <div style={infoGridStyle}>
                                         <InfoItem label="Registered Name" value={customer.entityOverview?.registeredName} />
                                         <InfoItem label="Trading Name" value={customer.entityOverview?.tradingName} />
-                                        <InfoItem label="Registration Number" value={customer.entityOverview?.registrationNumber} />
+                                        {full && <InfoItem label="Registration Number" value={full.entityOverview?.registrationNumber} />}
                                         <InfoItem label="Entity Size" value={customer.entityOverview?.entitySize} />
                                         <InfoItem label="Years in Operation" value={customer.entityOverview?.yearsInOperation} />
                                         <InfoItem label="Employee Count" value={customer.entityOverview?.employeeCount} />
@@ -232,12 +197,8 @@ const CustomerDetailsModal = ({ customer, isOpen, onClose }) => {
                                     </h3>
                                     <div style={infoGridStyle}>
                                         <InfoItem
-                                            label="Annual Revenue"
-                                            value={customer.financialOverview?.annualRevenue}
-                                        />
-                                        <InfoItem
-                                            label="Funding Stage"
-                                            value={customer.applicationOverview?.fundingStage}
+                                            label="Yearly turnover"
+                                            value={turnoverText(full || customer)}
                                         />
                                     </div>
                                 </div>
@@ -248,10 +209,6 @@ const CustomerDetailsModal = ({ customer, isOpen, onClose }) => {
                                         Operational Details
                                     </h3>
                                     <div style={infoGridStyle}>
-                                        <InfoItem
-                                            label="Financial Year End"
-                                            value={customer.entityOverview?.financialYearEnd}
-                                        />
                                         <InfoItem
                                             label="Operation Stage"
                                             value={formatLabel(customer.entityOverview?.operationStage)}
@@ -363,11 +320,7 @@ const CustomerDetailsModal = ({ customer, isOpen, onClose }) => {
                                     </h3>
                                     <div style={infoGridStyle}>
                                         <InfoItem label="B-BBEE Level" value={customer.legalCompliance?.bbbeeLevel} />
-                                        <InfoItem label="Tax Number" value={customer.legalCompliance?.taxNumber} />
-                                        <InfoItem label="VAT Number" value={customer.legalCompliance?.vatNumber} />
-                                        <InfoItem label="CIPC Status" value={customer.legalCompliance?.cipcStatus} />
-                                        <InfoItem label="UIF Status" value={customer.legalCompliance?.uifStatus} />
-                                        <InfoItem label="COIDA Number" value={customer.legalCompliance?.coidaNumber} />
+                                        <InfoItem label="Documents on file" value={(customer.documentsOnFile || []).join(", ")} />
                                     </div>
                                 </div>
 
@@ -387,10 +340,6 @@ const CustomerDetailsModal = ({ customer, isOpen, onClose }) => {
                                                         : []
                                             )}
                                         />
-                                        <InfoItem
-                                            label="B-BBEE Certificate Renewal"
-                                            value={customer.legalCompliance?.bbbeeCertRenewalDate}
-                                        />
                                     </div>
                                 </div>
                             </div>
@@ -409,57 +358,36 @@ const CustomerDetailsModal = ({ customer, isOpen, onClose }) => {
                                     <div style={ownershipGridStyle}>
                                         <OwnershipItem
                                             label="Black Ownership"
-                                            value={`${ownershipPercentages.blackOwnership.toFixed(1)}%`}
+                                            value={ownershipPercentages ? `${ownershipPercentages.blackOwnership.toFixed(1)}%` : "Not given"}
                                         />
                                         <OwnershipItem
                                             label="Women Ownership"
-                                            value={`${ownershipPercentages.womenOwnership.toFixed(1)}%`}
+                                            value={ownershipPercentages ? `${ownershipPercentages.womenOwnership.toFixed(1)}%` : "Not given"}
                                         />
                                         <OwnershipItem
                                             label="Youth Ownership"
-                                            value={`${ownershipPercentages.youthOwnership.toFixed(1)}%`}
+                                            value={ownershipPercentages ? `${ownershipPercentages.youthOwnership.toFixed(1)}%` : "Not given"}
                                         />
                                         <OwnershipItem
                                             label="Disability Ownership"
-                                            value={`${ownershipPercentages.disabilityOwnership.toFixed(1)}%`}
+                                            value={ownershipPercentages ? `${ownershipPercentages.disabilityOwnership.toFixed(1)}%` : "Not given"}
                                         />
                                     </div>
                                 </div>
 
-                                {/* Shareholders */}
-                                {customer.ownershipManagement?.shareholders && customer.ownershipManagement.shareholders.length > 0 && (
-                                    <div style={infoCardStyle}>
-                                        <h3 style={cardTitleStyle}>Shareholders</h3>
-                                        <div style={tableContainerStyle}>
-                                            <table style={tableStyle}>
-                                                <thead>
-                                                    <tr>
-                                                        <th>Name</th>
-                                                        <th>Shareholding</th>
-                                                        <th>Race</th>
-                                                        <th>Gender</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {customer.ownershipManagement.shareholders.map((shareholder, index) => (
-                                                        <tr key={index}>
-                                                            <td>{shareholder.name}</td>
-                                                            <td>{shareholder.shareholding}%</td>
-                                                            <td>{shareholder.race}</td>
-                                                            <td>{shareholder.gender}</td>
-                                                        </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                )}
                             </div>
                         </div>
                     )}
 
                     {/* Contact Tab */}
-                    {activeTab === "contact" && (
+                    {activeTab === "contact" && !contact && (
+                        <div style={tabContentStyle}>
+                            <div style={emptyStateStyle}>
+                                {dealing ? "Contact details aren't available right now." : "Contact details show here once they answer you. Until then, reach them through BIG Messages."}
+                            </div>
+                        </div>
+                    )}
+                    {activeTab === "contact" && contact && (
                         <div style={tabContentStyle}>
                             <div style={gridStyle}>
                                 <div style={infoCardStyle}>
@@ -468,10 +396,10 @@ const CustomerDetailsModal = ({ customer, isOpen, onClose }) => {
                                         Primary Contact
                                     </h3>
                                     <div style={infoGridStyle}>
-                                        <InfoItem label="Contact Name" value={customer.contactDetails?.contactName} />
-                                        <InfoItem label="Email" value={customer.contactDetails?.email} />
-                                        <InfoItem label="Phone" value={customer.contactDetails?.businessPhone} />
-                                        <InfoItem label="Mobile" value={customer.contactDetails?.mobile} />
+                                        <InfoItem label="Contact Name" value={contact.contactName} />
+                                        <InfoItem label="Email" value={contact.email} />
+                                        <InfoItem label="Phone" value={contact.businessPhone} />
+                                        <InfoItem label="Mobile" value={contact.mobile} />
                                     </div>
                                 </div>
 
@@ -481,11 +409,11 @@ const CustomerDetailsModal = ({ customer, isOpen, onClose }) => {
                                         Address
                                     </h3>
                                     <div style={infoGridStyle}>
-                                        <InfoItem label="Physical Address" value={customer.contactDetails?.physicalAddress} />
+                                        <InfoItem label="Physical Address" value={contact.physicalAddress} />
                                         <InfoItem label="Postal Address" value={
-                                            customer.contactDetails?.sameAsPhysical
+                                            contact.sameAsPhysical
                                                 ? "Same as physical address"
-                                                : customer.contactDetails?.postalAddress
+                                                : contact.postalAddress
                                         } />
                                     </div>
                                 </div>
@@ -496,11 +424,11 @@ const CustomerDetailsModal = ({ customer, isOpen, onClose }) => {
                                         Online Presence
                                     </h3>
                                     <div style={infoGridStyle}>
-                                        <InfoItem label="Website" value={customer.contactDetails?.website} />
-                                        {customer.contactDetails?.linkedin && (
+                                        <InfoItem label="Website" value={contact.website} />
+                                        {contact.linkedin && (
                                             <div style={linkItemStyle}>
                                                 <strong>LinkedIn:</strong>
-                                                <a href={customer.contactDetails.linkedin} target="_blank" rel="noopener noreferrer" style={linkStyle}>
+                                                <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" style={linkStyle}>
                                                     View Profile <ExternalLink size={12} />
                                                 </a>
                                             </div>
@@ -772,15 +700,6 @@ const ownershipValueStyle = {
     fontWeight: "600",
     color: "#5D2A0A",
     fontSize: "16px",
-}
-
-const tableContainerStyle = {
-    overflowX: "auto",
-}
-
-const tableStyle = {
-    width: "100%",
-    borderCollapse: "collapse",
 }
 
 const descriptionStyle = {

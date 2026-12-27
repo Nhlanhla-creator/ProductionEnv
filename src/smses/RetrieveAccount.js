@@ -11,6 +11,7 @@ import { useAuth } from "../context/useAuth"
 import { BRAND, INK, STATUS } from "../design/kit"
 import { accountDeletionState, restoreRoles, roleLabel, formatDay } from "../utils/accountDeletion"
 import { DASHBOARD_ROUTES, normaliseRoles } from "../utils/roleRoutes"
+import { askServerToSaveSummary } from "../services/companySummary"
 
 const homeFor = (roles) => DASHBOARD_ROUTES[normaliseRoles(roles)[0]] || "/"
 
@@ -63,6 +64,7 @@ export default function RetrieveAccount() {
     setBusy(true); setError("")
     try {
       await restoreRoles(user.uid, roles)
+      await askServerToSaveSummary(user.uid)
       window.location.href = homeFor(roles)
     } catch (e) {
       setError(`We couldn't keep it. Try again, or contact ${SUPPORT}. ${e?.message || ""}`)
