@@ -118,9 +118,10 @@ export const headerProfiles = {
     fallbackName: "Program Sponsor",
   },
   associator: {
-    collection: "associatorProfiles",
-    nameField: "formData.contactDetails.primaryContactName",
-    logoField: "formData.entityOverview.companyLogo",
+    // Associations save their profile in universalProfiles; associatorProfiles is closed by the live rules
+    collection: "universalProfiles",
+    nameField: "contactDetails.primaryContactName",
+    logoField: "entityOverview.companyLogo",
     portalName: "Association Dashboard",
     settingsRoute: "/associator-settings",
     fallbackName: "Association",
