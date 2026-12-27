@@ -1,4 +1,4 @@
-import { clientList, everEngaged, meetingDate } from "../advisorModel"
+import { clientList, everEngaged, lastMessages, meetingDate } from "../advisorModel"
 import { advisorPath, BUTTONS } from "../AdvisorMessages/advisorLinks"
 
 const NOW = new Date("2026-12-23T08:00:00Z").getTime()
@@ -36,6 +36,18 @@ describe("My Clients", () => {
     expect(booked.nextSession.when.toISOString()).toBe("2026-12-28T10:00:00.000Z")
     expect(c.since.toISOString()).toBe("2026-11-01T09:00:00.000Z")
     expect(c.lastContact.toISOString()).toBe("2026-12-10T10:00:00.000Z")
+  })
+
+  test("last contact counts messages either way, and only with that client", () => {
+    const messaged = lastMessages([
+      { from: "me", to: "s1", date: "2026-12-20T09:00:00Z" }, { from: "s1", to: "me", date: "2026-12-22T09:00:00Z" },
+      { from: "s2", to: "me", date: "2026-12-23T07:00:00Z" }, { from: "me", to: "me", date: "2026-12-23T07:30:00Z" }, { from: "s1", to: "me" },
+    ], "me")
+    expect(Object.keys(messaged)).toEqual(["s1", "s2"])
+    const at = (row) => clientList([{ ...rows[0], ...row }], meetings, {}, NOW, { messaged }).active[0].lastContact.toISOString()
+    expect(at({})).toBe("2026-12-22T09:00:00.000Z")
+    expect(at({ smeId: "company", smeUserId: "s1" })).toBe("2026-12-22T09:00:00.000Z")
+    expect(at({ smeId: "s9" })).toBe("2026-12-01T09:00:00.000Z")
   })
 
   test("archived clients are hidden unless asked for, and counted", () => {

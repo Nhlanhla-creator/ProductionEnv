@@ -61,11 +61,14 @@ const WORDS = {
   hr: "HR", esg: "ESG", tech: "Technology", "interim-cfo": "Interim CFO", "esg-strategy": "ESG strategy", smes: "SMEs", ngos: "NGOs",
 }
 
+/** The advisor's recorded yes to "BIG may show my profile". */
+export const agreedToBeShown = (profile = {}) => ((((profile || {}).formData || {}).declarationConsent || {}).dataSharingConsent === true)
+
 /**
- * Whether SMEs/NGOs may see this advisor: only with their recorded yes (product owner, 24 Dec 2026). A profile
- * without the tick, or with it taken off, stays out of their lists. A request already made carries on.
+ * Whether SMEs/NGOs may see this advisor: only with their recorded yes (product owner, 24 Dec 2026), and not while
+ * their advisor role is being deleted or after it has gone (ADM-11). A request already made carries on.
  */
-export const shownToSmes = (profile = {}) => ((((profile || {}).formData || {}).declarationConsent || {}).dataSharingConsent === true)
+export const shownToSmes = (profile = {}) => agreedToBeShown(profile) && profile.deletionPending !== true && profile.anonymised !== true
 
 /** Turns stored values ("5_to_10", "governance-advisor", [{label}], ["a","b"]) into plain words. */
 export function readable(v) {
@@ -636,14 +639,25 @@ export function timesProblem(times = [], now = Date.now()) {
   return ""
 }
 
-export function clientList(rows = [], meetings = [], notes = {}, now = Date.now(), { showArchived = false } = {}) {
+/** The time of the last message to or from each person, whichever side sent it: { theirId: Date }. */
+export function lastMessages(messages = [], me = "") {
+  const out = {}
+  messages.forEach((m) => {
+    const who = m.from === me ? m.to : m.from
+    const at = asDate(m.date) || asDate(m.createdAt)
+    if (who && who !== me && at && (!out[who] || at > out[who])) out[who] = at
+  })
+  return out
+}
+
+export function clientList(rows = [], meetings = [], notes = {}, now = Date.now(), { showArchived = false, messaged = {} } = {}) {
   const t = now instanceof Date ? now.getTime() : now
   const out = { active: [], past: [], archived: 0 }
   rows.forEach((row) => {
     if (!everEngaged(row)) return
     if (row.archived) { out.archived += 1; if (!showArchived) return }
     const { next, waiting, lapsed, upcoming, held } = sessionsWith(row, meetings, t)
-    const contacts = [asDate(row.lastActivity), asDate(row.updatedAt), ...held.map((m) => m.when)].filter(Boolean)
+    const contacts = [asDate(row.lastActivity), asDate(row.updatedAt), messaged[row.smeUserId], messaged[row.smeId], ...held.map((m) => m.when)].filter(Boolean)
     const history = (row.statusHistory || []).filter((h) => h && stageOf(h.status) === "engaged").map((h) => asDate(h.at)).filter(Boolean)
     const note = (notes && notes[row.smeId]) || null
     const client = {
