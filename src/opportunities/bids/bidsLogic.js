@@ -23,6 +23,7 @@ export const freePicks = (matches) => { let others = 0; return matches.filter((a
 export const mayBidForCorporates = (profile, isNgo) => !isNgo || profile?.earnsIncome === true;
 
 export const isMatch = (a) => a.relWord === "Strong" || a.relWord === "Good";
+const inDays = (d) => (d <= 0 ? "today" : d === 1 ? "tomorrow" : `in ${d} days`);
 export const isOpen = (o) => o.type === "tender" && o.status === "published" && (!o.corporate || new Date(o.closing_datetime) > new Date()) && (daysTo(o.closing_datetime) ?? 1) >= 0;
 export const visibleTo = (o) => o.audience !== "preferred_suppliers" || o.invited;
 
@@ -94,7 +95,7 @@ export function briefing(picks) {
   else if (brief) s.push(`The briefing on ${fmtDate(a.o.briefing_datetime, false)} is compulsory.`);
   else if (gap) s.push(`You still need the ${gap.item}.`);
   const soon = [b, c].filter(Boolean).find((x) => (daysTo(x.o.closing_datetime) ?? 99) <= 7);
-  if (soon) s.push(`${shortTitle(soon.o)} closes in ${daysTo(soon.o.closing_datetime)} days${soon.missing.length ? ` and still needs the ${soon.missing[0]}` : ""}.`);
+  if (soon) s.push(`${shortTitle(soon.o)} closes ${inDays(daysTo(soon.o.closing_datetime))}${soon.missing.length ? ` and still needs the ${soon.missing[0]}` : ""}.`);
   const partner = [b, c].filter(Boolean).find((x) => x.blocked);
   if (partner) s.push(`${shortTitle(partner.o)} needs CIDB ${partner.o.cidb_min_grade}, which a graded partner could bring.`);
   return s.join(" ");

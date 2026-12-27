@@ -10,6 +10,7 @@ import {
   limit,
 } from "firebase/firestore"
 import { db } from "../../firebaseConfig"
+import { visibleDocs } from "../../utils/listable"
 import MessagesComponent from "../../components/Messages/MessagesComponent"
 
 export default function ProcurementMessages() {
@@ -72,7 +73,7 @@ export default function ProcurementMessages() {
             const profileSnap = await getDocs(
               query(collection(db, "universalProfiles"), limit(30))
             )
-            profileSnap.forEach((docSnap) => {
+            visibleDocs(profileSnap.docs).forEach((docSnap) => {
               const data = docSnap.data()
               const id = docSnap.id
               const name =
