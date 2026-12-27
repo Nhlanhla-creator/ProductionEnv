@@ -71,12 +71,18 @@ export const PREFERENCE_WEIGHTS = {
 const toArr = (v) => (Array.isArray(v) ? v : v ? [v] : [])
 
 const word = (v) => (typeof v === "string" ? v.trim() : "")
+/** Some older profiles keep a list of categories inside the group. */
+const within = (c) => toArr(c?.categories).map((x) => word(x) || word(x?.name)).filter(Boolean)
 /** What a supplier lists, in its own words. A group with no name counts as the products or services inside it (SME-34). */
 const offerNames = (ps = {}) =>
   [...toArr(ps?.productCategories), ...toArr(ps?.serviceCategories), ...toArr(ps?.categories)].flatMap((c) => {
     const own = word(c) || word(c?.name) || word(c?.category)
-    return own ? [own] : [...toArr(c?.products), ...toArr(c?.services)].map((x) => word(x) || word(x?.name)).filter(Boolean)
+    if (own) return [own]
+    const inside = [...toArr(c?.products), ...toArr(c?.services)].map((x) => word(x) || word(x?.name)).filter(Boolean)
+    return inside.length ? inside : within(c)
   })
+/** The title of one group on a company's details. */
+export const groupTitle = (c) => word(c) || word(c?.name) || word(c?.category) || within(c).join(", ")
 
 export const getFirstCategory = (productsServices) => offerNames(productsServices)[0] || "Not specified"
 
@@ -90,7 +96,7 @@ export function extractSupplierDescriptiveText(supplier) {
       text += ` ${category} `
       return
     }
-    text += ` ${category?.name || ""} `
+    text += ` ${category?.name || ""} ${within(category).join(" ")} `
     toArr(category?.products).forEach((product) => {
       text += ` ${product?.name || ""} ${product?.description || ""} `
     })
@@ -101,7 +107,7 @@ export function extractSupplierDescriptiveText(supplier) {
       text += ` ${category} `
       return
     }
-    text += ` ${category?.name || ""} `
+    text += ` ${category?.name || ""} ${within(category).join(" ")} `
     toArr(category?.services).forEach((service) => {
       text += ` ${service?.name || ""} ${service?.description || ""} `
     })
