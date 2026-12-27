@@ -15,7 +15,7 @@ const profile = () => ({
     companyLogo: "https://files.example/logo.png", registrationNumber: S("reg"), taxNumber: S("tax"), contactDetails: { email: S("nested") }, brandNew: S("new field"), location: { street: S("street") },
   },
   contactDetails: { email: S("email"), businessPhone: S("phone"), contactName: S("contact"), physicalAddress: S("address") },
-  legalCompliance: { bbbeeLevel: "2", taxNumber: S("tax2"), taxClearancePin: S("pin"), taxClearanceCert: ["https://files.example/PRIVATE-cert.pdf"] },
+  legalCompliance: { bbbeeLevel: "2", taxNumber: S("tax2"), verified: true, taxClearancePin: S("pin"), taxClearanceCert: ["https://files.example/PRIVATE-cert.pdf"] },
   ownershipManagement: {
     shareholders: [{ name: S("holder"), shareholding: "60", race: "Black", gender: "Female", idNumber: S("id") }, { name: S("holder2"), shareholding: "40", race: "White", gender: "Male", isDisabled: true }],
     directors: [{ name: S("director"), race: "Black" }],
@@ -26,7 +26,7 @@ const profile = () => ({
     productCategories: ["Tools", { name: "Rigs", products: [{ name: "Rig", cost: S("cost") }], owner: S("owner") }],
     keyClients: [{ name: "Open Client", referencePermission: "May contact", contact: S("ref") }, { name: S("client"), referencePermission: "Do not contact" }],
   },
-  documents: { bankLetter: S("doc") }, bigScore: 99,
+  documents: { bankLetter: S("doc") }, bigScore: 99, companyId: "c1", completedSections: { entityOverview: true, x: S("section") },
 })
 
 test("nothing private gets out, including fields nobody has thought of yet", () => {
@@ -41,7 +41,8 @@ test("it keeps what matching needs, under the profile's own names", () => {
   const s = companySummary(profile())
   expect(s).toMatchObject({
     isNGO: false, entityOverview: { registeredName: "Test Mine", economicSectors: ["Mining"], province: "gauteng", yearsInOperation: 9 },
-    legalCompliance: { bbbeeLevel: "2" }, ownership: { blackOwnership: 60, womenOwnership: 60, youthOwnership: 0, disabilityOwnership: 40 },
+    legalCompliance: { bbbeeLevel: "2", verified: true }, ownership: { blackOwnership: 60, womenOwnership: 60, youthOwnership: 0, disabilityOwnership: 40 },
+    onRecord: { tax: true, registration: true }, documentCount: 1, companyId: "c1", completedSections: { entityOverview: true },
     financialOverview: { seekingFunding: "yes", turnoverBand: { label: "R5m to R10m" } }, logo: "https://files.example/logo.png",
   })
   expect(s.productsServices.offerings).toEqual([{ name: "Drill hire", taxonomyLeafId: "x__a__b", geographicCoverage: ["Limpopo"] }])
@@ -87,13 +88,13 @@ const fakeDb = (docs) => {
   }
 }
 
-test("saves only when something changed, replaces the whole record, and uses only the server's own score", async () => {
+test("saves only when something changed, replaces the whole record, and takes the score from the score record, never the profile", async () => {
   const db = fakeDb({ "universalProfiles/u": profile(), "companySummaries/u": { phone: S("old") }, "bigEvaluations/u": { savedBy: "server", scores: { bigScore: 55 } } })
   expect(await saveSummary(db, "u")).toBe("saved")
   expect(db.docs["companySummaries/u"].bigScore).toBe(55)
   expect(JSON.stringify(db.docs["companySummaries/u"])).not.toContain("PRIVATE")
   expect(await saveSummary(db, "u")).toBe("same")
-  db.docs["bigEvaluations/u"] = { scores: { bigScore: 100 } }
+  delete db.docs["bigEvaluations/u"]
   await saveSummary(db, "u")
   expect(db.docs["companySummaries/u"].bigScore).toBeUndefined()
 })

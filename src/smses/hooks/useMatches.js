@@ -11,7 +11,6 @@ import {
 } from "../MySupplierMatches/supplier-table"
 import { categoryRelevanceFactor } from "../MySupplierMatches/supplierMatching"
 import { readAiResults } from "./aiMatchSessionCache"
-import { visibleDocs } from "../../utils/listable"
 
 /**
  * Derive a short AppID from a Firestore doc id.
@@ -177,7 +176,7 @@ const fetchAiCache = async (applicationId, retries = 3) => {
 }
 
 /**
- * Fetch all complete supplier profiles (universalProfiles).
+ * Every supplier with enough on file to match, from the company summaries.
  * Incomplete profiles are filtered out before returning to improve
  * matching performance and accuracy.
  *
@@ -185,22 +184,17 @@ const fetchAiCache = async (applicationId, retries = 3) => {
  */
 export const fetchAllSuppliers = async () => {
   try {
-    const snap = await getDocs(collection(db, "universalProfiles"))
-    const all = visibleDocs(snap.docs).map((d) => {
-      const data = d.data()
-      return {
-        id: d.id,
-        ...data,
-        productsServices: data.productsServices || {},
-        financialOverview: data.financialOverview || {},
-        legalCompliance: data.legalCompliance || {},
-        entityOverview: data.entityOverview || {},
-      }
-    })
+    const all = (await loadCompanySummaries()).map((data) => ({
+      ...data,
+      productsServices: data.productsServices || {},
+      financialOverview: data.financialOverview || {},
+      legalCompliance: data.legalCompliance || {},
+      entityOverview: data.entityOverview || {},
+    }))
     const complete = all.filter(isSupplierProfileComplete)
     return complete
   } catch (err) {
-    console.error("[useMatches] Failed to fetch universalProfiles", err)
+    console.error("[useMatches] Failed to fetch company summaries", err)
     return []
   }
 }

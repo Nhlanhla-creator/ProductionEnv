@@ -39,7 +39,8 @@ import {
   planLabel,
 } from "../../config/subscriptionsConfig"
 import { onAuthStateChanged } from "firebase/auth"
-import { PAYMENTS_LIVE, PaymentsOffDialog } from "../../billing/payments"
+import { PAYMENTS_LIVE, PaymentsOffDialog, mailtoFor } from "../../billing/payments"
+import { FREE_TRIAL_DAYS, dayMonthYear, trialDates, trialEndedOn, trialUsed } from "./freeTrial"
 // FRONTEND-ONLY: Mock payment processing
 const processMockPayment = async (paymentDetails) => {
   console.log("🔄 Processing mock payment:", paymentDetails)
@@ -176,6 +177,7 @@ const ReusableSubscription = ({
   const [paymentProcessing, setPaymentProcessing] = useState(false)
   // Paid checkout is off until real payments are connected (13 Dec 2026). Holds what the person tried to buy.
   const [paymentsOff, setPaymentsOff] = useState(null)
+  const [hadTrial, setHadTrial] = useState(true) // until the record says otherwise, no trial is offered
   const [showCheckout, setShowCheckout] = useState(false)
 
   // Voucher state
@@ -522,13 +524,13 @@ const ReusableSubscription = ({
     },
   }
 
-  const isNewUser = () => {
-    return !isExistingUser || !currentSubscription || 
-           currentSubscription.plan === plans[freePlanKey].name
-  }
+  const trialEnded = trialEndedOn(currentSubscription)
+
+  // Someone on the free plan who hasn't had a trial yet.
+  const isNewUser = () => !hadTrial && getCurrentPlanKey() === freePlanKey
 
   const getCurrentPlanKey = () => {
-    if (!currentSubscription || !currentSubscription.plan) return freePlanKey
+    if (!currentSubscription || !currentSubscription.plan || trialEnded) return freePlanKey
     for (const [key, plan] of Object.entries(plans)) {
       if (plan.name === currentSubscription.plan) return key
     }
@@ -554,6 +556,7 @@ const ReusableSubscription = ({
     try {
       const userRef = doc(db, "users", userId)
       const userDoc = await getDoc(userRef)
+      const savedPlan = userDoc.exists() ? userDoc.data().currentSubscription?.plan : null
       if (userDoc.exists()) {
         const userData = userDoc.data()
         if (userData.currentSubscription && userData.currentSubscription.plan) {
@@ -566,7 +569,7 @@ const ReusableSubscription = ({
             createdAt: userData.currentSubscription.lastUpdated || userData.subscriptionUpdatedAt,
             userId: userId,
             transactionRef: userData.currentSubscription.transactionRef,
-            autoRenew: userData.currentSubscription.status === "active" || userData.currentSubscription.status === "Success",
+            autoRenew: !userData.currentSubscription.isTrialPeriod && (userData.currentSubscription.status === "active" || userData.currentSubscription.status === "Success"),
             isTrialPeriod: userData.currentSubscription.isTrialPeriod || false,
             originalAmount: userData.currentSubscription.originalAmount,
             trialStartDate: userData.currentSubscription.trialStartDate,
@@ -635,7 +638,8 @@ const ReusableSubscription = ({
 
       if (allSubscriptions.length > 0) {
         const latestSubscription = allSubscriptions.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0]
-        if (!currentSubscription || new Date(latestSubscription.createdAt) > new Date(currentSubscription.createdAt || 0)) {
+        // The plan saved on the account is the one the locks read; the history only fills in when there is none.
+        if (!savedPlan) {
           setCurrentSubscription(latestSubscription)
           setIsExistingUser(true)
           const matchedPlanKey = Object.keys(plans).find(k => plans[k].name === latestSubscription.plan) || freePlanKey
@@ -647,6 +651,7 @@ const ReusableSubscription = ({
         .filter((record) => !record.type || record.type !== "addon")
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
       setHistory(subscriptionHistory)
+      setHadTrial(trialUsed(userDoc.exists() ? userDoc.data() : {}, allSubscriptions))
     } catch (error) {
       console.error("❌ Error loading user subscription:", error)
     } finally {
@@ -1016,23 +1021,25 @@ const ReusableSubscription = ({
       return
     }
 
-    if (!PAYMENTS_LIVE) { setShowPlanChangeConfirm(false); setPaymentsOff(`the ${plan.name} plan`); return }
+    // A first free trial needs no card, so it can start while payments are off.
+    const startsTrial = isNewUser()
+    if (!PAYMENTS_LIVE && !startsTrial) { setShowPlanChangeConfirm(false); setPaymentsOff(`the ${plan.name} plan`); return }
 
     setPaymentProcessing(true)
     try {
-      const mockPaymentResult = await processMockPayment({
-        amount: planPrice,
-        currency: "ZAR",
-        userId: user.uid,
-        planName: plan.name,
-        billingCycle
-      })
+      const mockPaymentResult = startsTrial
+        ? { success: true, transactionId: `trial_${Date.now()}` }
+        : await processMockPayment({
+            amount: planPrice,
+            currency: "ZAR",
+            userId: user.uid,
+            planName: plan.name,
+            billingCycle
+          })
 
       if (mockPaymentResult.success) {
-        const isTrialEligible = isNewUser()
-        const trialStartDate = new Date()
-        const trialEndDate = new Date()
-        trialEndDate.setMonth(trialEndDate.getMonth() + 3)
+        const isTrialEligible = startsTrial
+        const { start: trialStartDate, end: trialEndDate } = trialDates()
 
         const newRecord = {
           id: uuidv4(),
@@ -1045,7 +1052,7 @@ const ReusableSubscription = ({
           companyName,
           createdAt: new Date().toISOString(),
           status: "Success",
-          autoRenew: true,
+          autoRenew: !isTrialEligible,
           transactionRef: mockPaymentResult.transactionId,
           userId: user.uid,
           userType,
@@ -1054,8 +1061,8 @@ const ReusableSubscription = ({
           trialStartDate: isTrialEligible ? trialStartDate.toISOString() : null,
           trialEndDate: isTrialEligible ? trialEndDate.toISOString() : null,
           action: isExistingUser ? (planOrder[planKey] > planOrder[getCurrentPlanKey()] ? "upgrade" : "downgrade") : "new_subscription",
-          paymentCompleted: true,
-          paymentDate: new Date().toISOString(),
+          paymentCompleted: !isTrialEligible,
+          paymentDate: isTrialEligible ? null : new Date().toISOString(),
           scoreState
         }
 
@@ -1073,6 +1080,7 @@ const ReusableSubscription = ({
 
         setCurrentSubscription(newRecord)
         setIsExistingUser(true)
+        if (isTrialEligible) setHadTrial(true)
 
         notifySubscriptionStarted({
           planName: plan.name,
@@ -1101,7 +1109,7 @@ const ReusableSubscription = ({
         }
         
         const successMessage = isTrialEligible
-          ? `🎉 Welcome to your ${planDisplay(plan)} plan!\n\n✨ You're getting 3 MONTHS FREE!\n• Trial period: ${trialStartDate.toLocaleDateString()} - ${trialEndDate.toLocaleDateString()}\n• Regular billing starts: ${trialEndDate.toLocaleDateString()}\n• Monthly rate after trial: R${planPrice}\n\nEnjoy all premium features at no cost for the first 3 months!`
+          ? `Your ${planDisplay(plan)} free trial is on until ${dayMonthYear(trialEndDate)}. No card is needed and nothing is charged. After that you go back to ${planDisplay(plans[freePlanKey])} unless you choose to pay.`
           : `🎉 Subscription ${isExistingUser ? (planOrder[planKey] > planOrder[getCurrentPlanKey()] ? "upgraded" : "downgraded") : "activated"} successfully!\n\nYour ${planDisplay(plan)} plan is now active.`
 
         alert(successMessage)
@@ -1295,15 +1303,23 @@ const ReusableSubscription = ({
       <div style={baseStyles.mainCard}>
         <div style={baseStyles.decorativeElement}></div>
 
-        <div style={baseStyles.betaNotice}>
-          <span style={baseStyles.betaIcon}>🎉</span>
-          <strong>Special Launch Offer:</strong> Get your first{" "}
-          <span style={{ color: colors.trialBrown, fontWeight: 800 }}>3 MONTHS FREE</span> on any paid plan!
-          <br />
-          <small style={{ opacity: 0.8, marginTop: "0.5rem", display: "block" }}>
-            Start your trial today - billing begins after 3 months at regular rates
-          </small>
-        </div>
+        {trialEnded && (
+          <div role="status" style={baseStyles.betaNotice}>
+            <strong>Your {planLabel(currentSubscription.plan)} free trial ended on {dayMonthYear(trialEnded)}.</strong>
+            <span style={{ display: "block", margin: "0.5rem 0 1rem" }}>
+              You are on {planDisplay(plans[freePlanKey])} and everything you saved is still here. Talk to us to carry on with {planLabel(currentSubscription.plan)}.
+            </span>
+            <a href={mailtoFor(`the ${currentSubscription.plan} plan`)} style={{ ...baseStyles.button, display: "inline-block", textDecoration: "none" }}>Talk to us</a>
+          </div>
+        )}
+        {isNewUser() && (
+          <div style={baseStyles.betaNotice}>
+            <strong>Try any paid plan free for {FREE_TRIAL_DAYS} days.</strong> No card needed, and nothing renews by itself.
+          </div>
+        )}
+        <p style={{ ...baseStyles.subtitle, fontSize: "0.95rem" }}>
+          A success fee may apply when you fund an organisation you met on BIG, during a free trial too. The fee is agreed with you for each deal.
+        </p>
 
         {isSme && isVoucherExpired && (
           <div style={styles.expiredVoucherBanner}>
@@ -1389,9 +1405,9 @@ const ReusableSubscription = ({
               )}
               <div style={baseStyles.subscriptionDetail}><span>Plan:</span><span style={{ fontWeight: 600 }}>{getCurrentPlanDisplayName()}{currentSubscription.source === "voucher" && <span style={{ marginLeft: "0.5rem", padding: "0.2rem 0.5rem", background: colors.accentGold, color: colors.lightText, borderRadius: "4px", fontSize: "0.7rem", fontWeight: "600" }}>VOUCHER</span>}</span></div>
               <div style={baseStyles.subscriptionDetail}><span>Billing Cycle:</span><span style={{ fontWeight: 600 }}>{currentSubscription.cycle || "Monthly"}</span></div>
-              <div style={baseStyles.subscriptionDetail}><span>Current Amount:</span><span style={{ fontWeight: 600, color: currentSubscription.isTrialPeriod ? colors.trialBrown : colors.darkText }}>{currentSubscription.amount === 0 && currentSubscription.isTrialPeriod ? "FREE (Trial)" : currentSubscription.amount === 0 ? currentSubscription.source === "voucher" ? "FREE (Voucher)" : "Free" : `R${getCurrentPlanAmount().toLocaleString()}`}</span></div>
-              {currentSubscription.originalAmount && currentSubscription.originalAmount > 0 && <div style={baseStyles.subscriptionDetail}><span>Regular Price:</span><span style={{ fontWeight: 600 }}>R{currentSubscription.originalAmount}/{currentSubscription.cycle?.slice(0, -2) || "month"}</span></div>}
-              {currentSubscription.isTrialPeriod && currentSubscription.trialEndDate && <div style={baseStyles.subscriptionDetail}><span>Trial Ends:</span><span style={{ fontWeight: 600, color: colors.trialBrown }}>{new Date(currentSubscription.trialEndDate).toLocaleDateString()}</span></div>}
+              <div style={baseStyles.subscriptionDetail}><span>Current Amount:</span><span style={{ fontWeight: 600, color: currentSubscription.isTrialPeriod ? colors.trialBrown : colors.darkText }}>{trialEnded ? "Free" : currentSubscription.amount === 0 && currentSubscription.isTrialPeriod ? "Free trial" : currentSubscription.amount === 0 ? currentSubscription.source === "voucher" ? "FREE (Voucher)" : "Free" : `R${getCurrentPlanAmount().toLocaleString()}`}</span></div>
+              {!trialEnded && currentSubscription.originalAmount && currentSubscription.originalAmount > 0 && <div style={baseStyles.subscriptionDetail}><span>Regular Price:</span><span style={{ fontWeight: 600 }}>R{currentSubscription.originalAmount}/{currentSubscription.cycle?.slice(0, -2) || "month"}</span></div>}
+              {currentSubscription.isTrialPeriod && currentSubscription.trialEndDate && <div style={baseStyles.subscriptionDetail}><span>{trialEnded ? "Trial ended:" : "Trial ends:"}</span><span style={{ fontWeight: 600, color: colors.trialBrown }}>{dayMonthYear(currentSubscription.trialEndDate)}</span></div>}
               {currentSubscription.source === "voucher" && currentSubscription.voucherExpiresAt && (
                 <div style={baseStyles.subscriptionDetail}>
                   <span>Voucher Expires:</span>
@@ -1401,8 +1417,8 @@ const ReusableSubscription = ({
                   </span>
                 </div>
               )}
-              <div style={baseStyles.subscriptionDetail}><span>Status:</span><span style={{ fontWeight: 600, color: currentSubscription.status === "Success" || currentSubscription.status === "active" ? colors.featureCheck : colors.featureCross }}>{currentSubscription.status === "Success" ? "Active" : currentSubscription.status}</span></div>
-              {currentSubscription.autoRenew && <div style={baseStyles.subscriptionDetail}><span>Auto Renewal:</span><span style={{ fontWeight: 600, color: colors.featureCheck }}>Enabled</span></div>}
+              <div style={baseStyles.subscriptionDetail}><span>Status:</span><span style={{ fontWeight: 600, color: currentSubscription.status === "Success" || currentSubscription.status === "active" ? colors.featureCheck : colors.featureCross }}>{trialEnded ? `${planLabel(currentSubscription.plan)} trial ended` : currentSubscription.status === "Success" ? "Active" : currentSubscription.status}</span></div>
+              {!trialEnded && !currentSubscription.isTrialPeriod && currentSubscription.autoRenew && <div style={baseStyles.subscriptionDetail}><span>Auto Renewal:</span><span style={{ fontWeight: 600, color: colors.featureCheck }}>Enabled</span></div>}
             </div>
           </>
         ) : (
@@ -1425,9 +1441,8 @@ const ReusableSubscription = ({
 
             const getButtonText = () => {
               if (isCurrentPlan) return "Current Plan"
-              if (!isExistingUser) {
-                return showTrialOffer ? "Start Free Trial" : "Subscribe"
-              }
+              if (showTrialOffer) return `Try free for ${FREE_TRIAL_DAYS} days`
+              if (!isExistingUser) return "Subscribe"
               const currentPlanKey = getCurrentPlanKey()
               const isUpgrade = planOrder[planKey] > planOrder[currentPlanKey]
               return isUpgrade ? "Upgrade" : "Downgrade"
@@ -1477,19 +1492,14 @@ const ReusableSubscription = ({
                   <div style={{ ...baseStyles.planPrice, color: colors.darkBrown }}>Free</div>
                 ) : (
                   <>
-                    {showTrialOffer
-                      ? <div style={{ ...baseStyles.planPriceFree, color: colors.lightText }}>FREE</div>
-                      : <div style={{ ...baseStyles.planPrice, color: colors.lightText }}>R{plan.price[billingCycle]}</div>
-                    }
-                    {!showTrialOffer && (
+                    <div style={{ ...baseStyles.planPrice, color: colors.lightText }}>R{plan.price[billingCycle]}</div>
                       <span style={{ ...baseStyles.planPricePeriod, color: colors.lightText }}>/ {billingCycle === "monthly" ? "month" : "year"}</span>
-                    )}
                   </>
                 )}
 
                 <p style={{ ...baseStyles.planDescriptionText, fontSize: "0.85rem", color: plan.price[billingCycle] === 0 ? colors.mediumBrown : colors.lightText }}>{plan.description}</p>
 
-                {showTrialOffer && <div style={baseStyles.freeMonthsBadge}>🎉 First 3 Months FREE!</div>}
+                {showTrialOffer && <div style={baseStyles.freeMonthsBadge}>Free for {FREE_TRIAL_DAYS} days first</div>}
 
                 <ul style={baseStyles.planFeaturesList}>
                   {plan.highlights.map((feature, index) => (
@@ -1631,14 +1641,14 @@ const ReusableSubscription = ({
           <div style={baseStyles.planChangeModal}>
             <div style={baseStyles.modalContent}>
               <h3 style={baseStyles.modalTitle}>Confirm Plan Change</h3>
-              <p style={baseStyles.modalText}>You are about to <strong style={{ color: colors.accentGold }}>{upgradeDowngradeAction}</strong> from <strong style={{ color: colors.darkBrown }}>{planLabel(currentSubscription?.plan) || planDisplay(plans[freePlanKey])}</strong> to <strong style={{ color: colors.darkBrown }}>{planDisplay(plans[selectedPlan])}</strong>.</p>
+              <p style={baseStyles.modalText}>You are about to <strong style={{ color: colors.accentGold }}>{upgradeDowngradeAction}</strong> from <strong style={{ color: colors.darkBrown }}>{getCurrentPlanDisplayName()}</strong> to <strong style={{ color: colors.darkBrown }}>{planDisplay(plans[selectedPlan])}</strong>.</p>
               <div style={{ margin: "2rem 0", padding: "1.5rem", background: `linear-gradient(135deg, ${colors.cream} 0%, ${colors.lightTan} 100%)`, borderRadius: "12px", border: `1px solid ${colors.lightTan}` }}>
-                <div style={{ marginBottom: "0.5rem", color: colors.mediumBrown }}><strong>Current:</strong> R{currentSubscription?.amount || 0}/{currentSubscription?.cycle || "monthly"}</div>
-                <div style={{ color: colors.mediumBrown }}><strong>New:</strong> {plans[selectedPlan].price[billingCycle] === 0 ? "Free" : isNewUser() ? `FREE for 3 months, then R${plans[selectedPlan].price[billingCycle]}/${billingCycle === "monthly" ? "month" : "year"}` : `R${plans[selectedPlan].price[billingCycle]}/${billingCycle === "monthly" ? "month" : "year"}`}</div>
+                <div style={{ marginBottom: "0.5rem", color: colors.mediumBrown }}><strong>Current:</strong> {getCurrentPlanKey() === freePlanKey ? "Free" : `R${currentSubscription?.amount || 0}/${currentSubscription?.cycle || "monthly"}`}</div>
+                <div style={{ color: colors.mediumBrown }}><strong>New:</strong> {plans[selectedPlan].price[billingCycle] === 0 ? "Free" : isNewUser() ? `Free for ${FREE_TRIAL_DAYS} days, then R${plans[selectedPlan].price[billingCycle]}/${billingCycle === "monthly" ? "month" : "year"}` : `R${plans[selectedPlan].price[billingCycle]}/${billingCycle === "monthly" ? "month" : "year"}`}</div>
               </div>
               <div style={baseStyles.modalActions}>
                 <button style={baseStyles.buttonSecondary} onClick={cancelPlanChange}>Cancel</button>
-                <button style={baseStyles.button} onClick={confirmPlanChange}>{upgradeDowngradeAction === "downgrade" && selectedPlan === freePlanKey ? "Confirm Downgrade" : isNewUser() ? "Start Free Trial" : `Pay & ${upgradeDowngradeAction}`}</button>
+                <button style={baseStyles.button} onClick={confirmPlanChange}>{upgradeDowngradeAction === "downgrade" && selectedPlan === freePlanKey ? "Confirm Downgrade" : isNewUser() ? "Start free trial" : `Pay & ${upgradeDowngradeAction}`}</button>
               </div>
             </div>
           </div>

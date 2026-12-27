@@ -38,7 +38,7 @@ import {
 import { onAuthStateChanged } from "firebase/auth"
 import { auth, db } from "../../firebaseConfig"
 import { findRequest } from "./findRequest"
-import emailjs from "@emailjs/browser"
+import { loadCompanySummaries } from "../../services/companySummary"
 import { API_KEYS } from "../../API"
 import SupplierDetailsModal from "./SupplierDetailsModal"
 import { deriveAppId } from "../hooks/useMatches"
@@ -55,7 +55,6 @@ import {
 } from "./supplierMatching"
 import { readAiResults } from "../hooks/aiMatchSessionCache"
 import SmartTable from "../../components/smartTable/SmartTable"
-import { visibleDocs } from "../../utils/listable"
 
 /* ════════════════════════════════════════════════════════════════════════════
    This file no longer imports ./matchTableKit.
@@ -237,6 +236,9 @@ const LEGACY_STATUS_ALIASES = {
   Rejected: "Declined",
 }
 export const normalizeSupplierStatus = (s) => LEGACY_STATUS_ALIASES[s] || s || "New Match"
+
+/** The supplier has answered, so the two may see each other's contact details (privacy plan, decision 1). */
+const DEALING = ["Quote Received", "Under Review", "Accepted"]
 
 const STATUS_TYPES = {
   "New Match": { color: "#F2F0E6", textColor: "#6B6B6B" },
@@ -459,7 +461,6 @@ const mapSupplier = (data, id) => {
   const ps = data.productsServices || {}
   const legal = data.legalCompliance || {}
   const finance = data.financialOverview || {}
-  const documents = data.documents || {}
 
   const own = calculateOwnershipPercentages(data.ownershipManagement || {})
   const ownershipTags = []
@@ -475,13 +476,8 @@ const mapSupplier = (data, id) => {
   const leadTime = ps.leadTime || ps.deliveryLeadTime || ""
   const capacityLine = [capacity, leadTime && `${leadTime} lead time`].filter(Boolean).join(" · ")
 
-  const documentCount = Object.values(documents).reduce(
-    (sum, value) => sum + (Array.isArray(value) ? value.length : value ? 1 : 0),
-    0,
-  )
-
-  const taxCompliant = !!(legal.taxNumber || legal.taxClearance)
-  const cipcRegistered = !!(legal.registrationNumber || entity.registrationNumber)
+  const taxCompliant = !!data.onRecord?.tax
+  const cipcRegistered = !!data.onRecord?.registration
   const complianceStatus = taxCompliant && cipcRegistered
     ? "Fully compliant"
     : taxCompliant || cipcRegistered
@@ -493,22 +489,21 @@ const mapSupplier = (data, id) => {
     entity.yearsOperating ||
     (Number.isFinite(yearEstablished) ? `${new Date().getFullYear() - yearEstablished}` : "-")
 
-  const brand = data.brandAssets || {}
   const firstOffering = asList(ps.offerings).find((o) => o?.isPrimary) || asList(ps.offerings)[0]
 
   return {
     id,
     name: entity.tradingName || entity.registeredName || "Unnamed Supplier",
-    logo: brand.companyLogo || entity.companyLogo || data.companyLogo || null,
-    verified: legal.verified === true || data.verified === true || entity.verified === true,
+    logo: data.logo || null,
+    verified: legal.verified === true || data.verified === true,
     sector: formatLabel(asList(entity.economicSectors)[0] || "-"),
     productService: firstOffering?.name || formatLabel(getFirstCategory(ps)),
     categoryCount: countCategories(ps),
     location: locationLine,
     locationOnly: entity.location || "-",
     capacity: capacityLine || "Not specified",
-    bigScore: data.bigScore ?? data.scores?.bigScore ?? null,
-    pisScore: data.pisScore ?? data.scores?.pisScore ?? null,
+    bigScore: data.bigScore ?? null,
+    pisScore: null,
     businessSize: formatLabel(entity.businessSize || entity.companySize || "-"),
     yearsOperating,
     bbbeeLevel: legal.bbbeeLevel || "-",
@@ -519,8 +514,7 @@ const mapSupplier = (data, id) => {
     minimumOrder: ps.minimumOrderQuantity || ps.moq || "-",
     deliveryCapability: formatLabel(asList(ps.deliveryModes)) || "-",
     complianceStatus,
-    documentCount,
-    email: data.contactDetails?.email || data.userEmail || null,
+    documentCount: data.documentCount || 0,
     rating: 0,
     ratingCount: 0,
     primaryMatchPercentage: 0,
@@ -798,8 +792,8 @@ export function SupplierTable({
       /* Only the supplier profiles are needed to match. Ratings and saved AI scores are extras: if one can't be
          read the list still shows, without them (final QA, 22 Dec 2026: one refused read emptied the page). */
       const extra = (label, promise) => promise.catch((err) => { console.warn(`Supplier matches: ${label} could not be read`, err?.code || err); return null })
-      const [profilesSnap, reviewsSnap, aiSnap] = await Promise.all([
-        getDocs(collection(db, "universalProfiles")),
+      const [companies, reviewsSnap, aiSnap] = await Promise.all([
+        loadCompanySummaries(),
         extra("ratings", getDocs(collection(db, "supplierReviews"))),
         extra("saved AI scores", getDoc(doc(db, "aiSecondaryMatches", applicationData.id))),
       ])
@@ -830,20 +824,18 @@ export function SupplierTable({
          profile with no name or nothing on offer, never a supplier who misses a must-have, and each
          business once (the best-scoring copy wins when a profile was saved twice). */
       const ownCompany = applicationData.companyId || null
-      const usable = visibleDocs(profilesSnap.docs).filter((d) => {
-        if (d.id === effectiveUserId) return false
-        const data = d.data()
+      const usable = companies.filter((data) => {
+        if (data.id === effectiveUserId) return false
         if (ownCompany && data.companyId === ownCompany) return false
         const entity = data.entityOverview || {}
         if (!(entity.tradingName || entity.registeredName)) return false
         return hasSupplierCategoryData(data.productsServices || {})
       })
-      const scoreOne = (docSnap) => {
-          const data = { id: docSnap.id, ...docSnap.data() }
-          const row = mapSupplier(data, docSnap.id)
+      const scoreOne = (data) => {
+          const row = mapSupplier(data, data.id)
           const result = calculateEnhancedMatchScore(applicationData, data, ratingsData)
-          const ai = cachedAi[docSnap.id]
-          const ratingInfo = ratingsData[docSnap.id] || { average: 0, count: 0 }
+          const ai = cachedAi[data.id]
+          const ratingInfo = ratingsData[data.id] || { average: 0, count: 0 }
 
           const breakdown = result.breakdown || {}
           const enriched = {
@@ -866,8 +858,8 @@ export function SupplierTable({
       }
       // One profile with unexpected data is skipped, not allowed to stop the rest.
       const scored = usable
-        .map((docSnap) => {
-          try { return scoreOne(docSnap) } catch (err) { console.warn(`Supplier matches: profile ${docSnap.id} skipped`, err); return null }
+        .map((data) => {
+          try { return scoreOne(data) } catch (err) { console.warn(`Supplier matches: company ${data.id} skipped`, err); return null }
         })
         .filter((s) => s && s.primaryMatchPercentage > 0)
       const left = scored.filter((s) => s.excluded && s.primaryMatchPercentage >= MATCH_THRESHOLD)
@@ -1019,52 +1011,6 @@ export function SupplierTable({
   }
 
   /* ─── Request a quote ───────────────────────────────────────────────── */
-  const sendSupplierEmail = async (supplier, payload) => {
-    try {
-      const config = {
-        serviceId: API_KEYS.SERVICE_ID_MESSAGES,
-        templateId: API_KEYS.TEMPLATE_ID_MESSAGES,
-        publicKey: API_KEYS.PUBLIC_KEY_ID_MESSAGES,
-      }
-      if (!window.emailjs) {
-        emailjs.init(config.publicKey)
-        window.emailjs = emailjs
-      }
-
-      const recipient = supplier.email
-      if (!recipient || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
-        console.warn("No usable email on the supplier profile, skipping the email notification.")
-        return
-      }
-
-      await window.emailjs.send(
-        config.serviceId,
-        config.templateId,
-        {
-          to_email: recipient,
-          subject: `Quote request from ${payload.smeName}`,
-          from_name: "BIG Marketplace Africa",
-          date: new Date().toLocaleDateString("en-ZA"),
-          message:
-            `Dear ${supplier.name},\n\n${payload.smeName} has requested a quote through BIG Marketplace Africa.\n\n` +
-            `- Requirement: ${payload.request.serviceRequested}\n` +
-            `- Location: ${payload.request.location}\n` +
-            `- Budget: ${payload.request.budgetRange.min} to ${payload.request.budgetRange.max}\n` +
-            `- Needed by: ${payload.request.deliveryTurnaround}\n` +
-            `- Match score: ${payload.matchPercentage}%\n\n` +
-            `Log in to respond with your quote.\n\nBIG Marketplace Africa`,
-          portal_url: "https://www.bigmarketplace.africa/supplier/applications",
-          has_attachments: "false",
-          attachments_count: "0",
-        },
-        config.publicKey,
-      )
-    } catch (err) {
-      // Email failing must never report the quote request itself as failed.
-      console.error("Quote saved but the email notification failed:", err)
-    }
-  }
-
   const handleRequestQuote = async (supplier) => {
     setActivePopup(null)
     const user = auth.currentUser
@@ -1189,8 +1135,6 @@ export function SupplierTable({
       } catch (messageError) {
         console.error("Quote saved but the in-app messages failed:", messageError)
       }
-
-      await sendSupplierEmail(supplier, { smeName, request, matchPercentage: supplier.matchPercentage || 0 })
 
       window.dispatchEvent(
         new CustomEvent("newNotification", {
@@ -2014,7 +1958,8 @@ export function SupplierTable({
 
       {mounted && detailsSupplier && (
         <SupplierDetailsModal
-          supplier={detailsSupplier}
+          supplier={detailsSupplier.raw || detailsSupplier}
+          dealing={DEALING.includes(statusOf(detailsSupplier))}
           isOpen
           onClose={() => setDetailsSupplier(null)}
           onRequestQuote={() => handleRequestQuote(detailsSupplier)}

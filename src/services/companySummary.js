@@ -1,6 +1,16 @@
-import { auth } from "../firebaseConfig"
+import { collection, getDocs } from "firebase/firestore"
+import { auth, db } from "../firebaseConfig"
 
-/** After a profile save: asks the server to update what other members see. Quiet on failure, because the daily job catches up. */
+/**
+ * Every company other members may find, in the profile's own shape, for matching screens. Use this instead of reading
+ * universalProfiles. Members being deleted have no summary, so they aren't here. Ownership is totals only.
+ */
+export async function loadCompanySummaries() {
+  const snap = await getDocs(collection(db, "companySummaries"))
+  return snap.docs.map((d) => { const { ownership, ...s } = d.data(); return { ...s, id: d.id, ownershipManagement: ownership ? { totals: ownership } : {} } })
+}
+
+/** After a profile save, or when a deletion starts or is undone: asks the server to update what other members see. Quiet on failure, because the daily job catches up. */
 export async function askServerToSaveSummary(profileId) {
   try {
     const token = await auth.currentUser?.getIdToken()

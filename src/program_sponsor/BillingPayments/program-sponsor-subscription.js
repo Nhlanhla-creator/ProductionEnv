@@ -7,6 +7,7 @@ import { collection, getFirestore, query, where, getDocs, doc, getDoc, updateDoc
 import { validate, saveToFirebase, updateCurrentPlan } from "./actions"
 import { useNavigate } from "react-router-dom"
 import EmbeddedCheckout from "../../components/EmbeddedCheckout"
+import { FREE_TRIAL_DAYS, dayMonthYear, trialDates, trialEndedOn } from "../../components/Subscriptions/freeTrial"
 
 // UPDATED: New function to create subscription checkout with PeachPayments
 const createSubscriptionCheckout = async (
@@ -237,6 +238,8 @@ const ProgramSponsorSubscriptions = ({ sidebarOpen = true, sidebarWidth = 280, o
   const [showBillingInfo, setShowBillingInfo] = useState(false)
 
   // Helper function to check if user is new (for trial eligibility)
+  const trialEnded = trialEndedOn(currentSubscription)
+
   const isNewUser = () => {
     return !isExistingUser || !currentSubscription || currentSubscription.plan === "Discover"
   }
@@ -790,16 +793,14 @@ const ProgramSponsorSubscriptions = ({ sidebarOpen = true, sidebarWidth = 280, o
     try {
       // Handle subscription/plan payment with trial period
       const isTrialEligible = isNewUser()
-      const trialStartDate = new Date()
-      const trialEndDate = new Date()
-      trialEndDate.setMonth(trialEndDate.getMonth() + 3)
+      const { start: trialStartDate, end: trialEndDate } = trialDates()
 
       const newRecord = {
         id: uuidv4(),
         email: email,
         plan: plans[selectedPlan].name,
         cycle: billingCycle,
-        amount: 0, // First 3 months are free
+        amount: 0, // the free trial
         originalAmount: plans[selectedPlan].price[billingCycle], // Store original price
         fullName: fullName,
         companyName,
@@ -854,7 +855,7 @@ const ProgramSponsorSubscriptions = ({ sidebarOpen = true, sidebarWidth = 280, o
       
       // Show success message with trial information
       const successMessage = isTrialEligible 
-        ? `🎉 Welcome to your ${plans[selectedPlan].name} plan!\n\n✨ You're getting 3 MONTHS FREE!\n• Trial period: ${trialStartDate.toLocaleDateString()} - ${trialEndDate.toLocaleDateString()}\n• Regular billing starts: ${trialEndDate.toLocaleDateString()}\n• Monthly rate after trial: R${plans[selectedPlan].price[billingCycle]}\n\nEnjoy all premium features at no cost for the first 3 months!`
+        ? `Your ${plans[selectedPlan].name} free trial is on until ${dayMonthYear(trialEndDate)}. Nothing is charged, and it doesn't renew by itself.`
         : `🎉 Subscription activated successfully!\n\nYour ${plans[selectedPlan].name} plan is now active with automatic renewals.\n\nYou can now access all premium features!`
       
       alert(successMessage)
@@ -1595,15 +1596,15 @@ const ProgramSponsorSubscriptions = ({ sidebarOpen = true, sidebarWidth = 280, o
         ) : (
           <div style={{ ...styles.contentWrapper, ...styles.fadeIn }}>
             {/* Updated Beta Notice with Trial Information - CHANGED: Green to Brown */}
-            <div style={styles.betaNotice}>
-              <span style={styles.betaIcon}>🎉</span>
-              <strong>Special Launch Offer:</strong> Get your first{" "}
-              <span style={{ color: colors.trialBrown, fontWeight: 800 }}>3 MONTHS FREE</span> on any paid plan! 
-              <br />
-              <small style={{ opacity: 0.8, marginTop: "0.5rem", display: "block" }}>
-                Start your trial today - billing begins after 3 months at regular rates
-              </small>
-            </div>
+            {trialEnded ? (
+              <div role="status" style={styles.betaNotice}>
+                <strong>Your {currentSubscription.plan} free trial ended on {dayMonthYear(trialEnded)}.</strong> Everything you saved is still here. Choose a plan when you are ready.
+              </div>
+            ) : isNewUser() && (
+              <div style={styles.betaNotice}>
+                <strong>Your first {FREE_TRIAL_DAYS} days on any paid plan are free.</strong>
+              </div>
+            )}
 
             {isExistingUser && currentSubscription ? (
               <>
@@ -1624,7 +1625,7 @@ const ProgramSponsorSubscriptions = ({ sidebarOpen = true, sidebarWidth = 280, o
                   <div style={styles.subscriptionDetail}>
                     <span>Current Amount:</span>
                     <span style={{ fontWeight: 600, color: currentSubscription.isTrialPeriod ? colors.trialBrown : colors.darkText }}>
-                      {currentSubscription.amount === 0 && currentSubscription.isTrialPeriod ? 'FREE (Trial)' : 
+                      {trialEnded ? 'Nothing, the trial has ended' : currentSubscription.amount === 0 && currentSubscription.isTrialPeriod ? 'Free trial' : 
                        currentSubscription.amount === 0 ? 'Free' : `R${currentSubscription.amount}`}
                     </span>
                   </div>
@@ -1636,9 +1637,9 @@ const ProgramSponsorSubscriptions = ({ sidebarOpen = true, sidebarWidth = 280, o
                   )}
                   {currentSubscription.isTrialPeriod && currentSubscription.trialEndDate && (
                     <div style={styles.subscriptionDetail}>
-                      <span>Trial Ends:</span>
+                      <span>{trialEnded ? "Trial ended:" : "Trial ends:"}</span>
                       <span style={{ fontWeight: 600, color: colors.trialBrown }}>
-                        {new Date(currentSubscription.trialEndDate).toLocaleDateString()}
+                        {dayMonthYear(currentSubscription.trialEndDate)}
                       </span>
                     </div>
                   )}
@@ -1648,10 +1649,10 @@ const ProgramSponsorSubscriptions = ({ sidebarOpen = true, sidebarWidth = 280, o
                       fontWeight: 600, 
                       color: currentSubscription.status === 'Success' || currentSubscription.status === 'active' ? colors.featureCheck : colors.featureCross 
                     }}>
-                      {currentSubscription.status === 'Success' ? 'Active' : currentSubscription.status}
+                      {trialEnded ? 'Trial ended' : currentSubscription.status === 'Success' ? 'Active' : currentSubscription.status}
                     </span>
                   </div>
-                  {currentSubscription.autoRenew && (
+                  {!trialEnded && currentSubscription.autoRenew && (
                     <div style={styles.subscriptionDetail}>
                       <span>Auto Renewal:</span>
                       <span style={{ fontWeight: 600, color: colors.featureCheck }}>Enabled</span>
@@ -1695,7 +1696,7 @@ const ProgramSponsorSubscriptions = ({ sidebarOpen = true, sidebarWidth = 280, o
             ) : (
               <>
                 <h1 style={styles.pageTitle}>Choose Your Plan</h1>
-                <p style={styles.subtitle}>Select the perfect plan for your organisation's needs - first 3 months free!</p>
+                <p style={styles.subtitle}>Select the perfect plan for your organisation's needs - paid plans are free for {FREE_TRIAL_DAYS} days first.</p>
               </>
             )}
 
@@ -1787,7 +1788,7 @@ const ProgramSponsorSubscriptions = ({ sidebarOpen = true, sidebarWidth = 280, o
                     {/* Trial Badge for eligible plans */}
                     {showTrialOffer && (
                       <div style={styles.freeMonthsBadge}>
-                        🎉 First 3 Months FREE!
+                        Free for {FREE_TRIAL_DAYS} days first
                       </div>
                     )}
 
@@ -1965,7 +1966,7 @@ const ProgramSponsorSubscriptions = ({ sidebarOpen = true, sidebarWidth = 280, o
                               alignItems: "center",
                               gap: "0.5rem"
                             }}>
-                              ✨ <strong>3-Month Free Trial:</strong> No charges for 3 months!
+                              <strong>{FREE_TRIAL_DAYS}-day free trial:</strong> nothing is charged
                             </p>
                             <p style={{ 
                               color: colors.mediumBrown, 
@@ -2016,7 +2017,7 @@ const ProgramSponsorSubscriptions = ({ sidebarOpen = true, sidebarWidth = 280, o
                         }}>
                           <li style={{ marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
                             <span style={{ color: colors.featureCheck }}>✓</span>
-                            {isNewUser() ? "Free for first 3 months" : "Immediate access to premium features"}
+                            {isNewUser() ? `Free for ${FREE_TRIAL_DAYS} days first` : "Immediate access to premium features"}
                           </li>
                           <li style={{ marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
                             <span style={{ color: colors.featureCheck }}>✓</span>
@@ -2113,7 +2114,7 @@ const ProgramSponsorSubscriptions = ({ sidebarOpen = true, sidebarWidth = 280, o
                       fontSize: "0.9rem" 
                     }}>
                       {isNewUser() ? (
-                        "Free for 3 months, then automatic billing begins"
+                        `Free for ${FREE_TRIAL_DAYS} days. Nothing renews by itself`
                       ) : (
                         `Your card will be saved for automatic ${billingCycle} renewals`
                       )}
@@ -2205,7 +2206,7 @@ const ProgramSponsorSubscriptions = ({ sidebarOpen = true, sidebarWidth = 280, o
                         fontWeight: 500,
                         textShadow: `0 1px 2px ${colors.darkBrown}10`,
                       }}>
-                        🔒 {isNewUser() ? "Activating your 3-month free trial" : "Securing your subscription"}...
+                        🔒 {isNewUser() ? "Starting your free trial" : "Securing your subscription"}...
                         <br />
                         <strong>Please do not close this window.</strong>
                       </p>
@@ -2262,7 +2263,7 @@ const ProgramSponsorSubscriptions = ({ sidebarOpen = true, sidebarWidth = 280, o
                       {plans[selectedPlan].price[billingCycle] === 0
                         ? "Free"
                         : isNewUser() 
-                          ? `FREE for 3 months, then R${plans[selectedPlan].price[billingCycle]}/${billingCycle === "monthly" ? "month" : "year"}`
+                          ? `Free for ${FREE_TRIAL_DAYS} days, then R${plans[selectedPlan].price[billingCycle]}/${billingCycle === "monthly" ? "month" : "year"}`
                           : `R${plans[selectedPlan].price[billingCycle]}/${billingCycle === "monthly" ? "month" : "year"}`}
                     </div>
                   </div>
