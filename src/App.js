@@ -1391,7 +1391,7 @@ function App() {
 
   const renderAssociatorProfileSection = (Component, section) => (
     <AssociatorLayout>
-      <h1 className="text-3xl font-bold text-brown-800 mb-8">Associator Profile</h1>
+      <h1 className="text-3xl font-bold text-brown-800 mb-8">Association Profile</h1>
       <ProfileTracker
         sections={[
           { id: "instructions", title: "Instructions" },

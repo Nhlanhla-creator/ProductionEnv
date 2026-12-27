@@ -56,6 +56,6 @@ export const CALENDAR_ROLES = {
 
   // No known application collection for these two — dropdown will just show
   // "No invitee — personal event" until you confirm where their matches live.
-  associator: { label: "Associator", matches: [] },
+  associator: { label: "Association", matches: [] },
   cmf: { label: "Capital Market Facilitator", matches: [] },
 };

@@ -21,7 +21,7 @@ export default function AssociatorInstructions() {
         <h3 className={styles.cardHeading}>Purpose of data collection</h3>
         <p className={styles.paragraph}>The information collected in this Universal Profile will be used to:</p>
         <ul className={styles.bulletList}>
-          <li>Create your comprehensive associator profile</li>
+          <li>Create your comprehensive association profile</li>
           <li>Match you with relevant opportunities, partners, and members</li>
           <li>Verify your organisation's legitimacy and compliance status</li>
           <li>Provide personalized recommendations and support</li>

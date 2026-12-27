@@ -512,7 +512,7 @@ export default function AssociatorDashboard() {
       {/* Header */}
       <div style={styles.header}>
         <div style={styles.headerContent}>
-          <h1 style={styles.title}>Associator Dashboard</h1>
+          <h1 style={styles.title}>Association Dashboard</h1>
           <p style={styles.subtitle}>Your ecosystem hub. Network, collaborate, and build meaningful partnerships.</p>
         </div>
         <div style={styles.growthBadge}>

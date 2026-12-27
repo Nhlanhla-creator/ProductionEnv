@@ -112,6 +112,8 @@ const ROLE_ALIASES = {
   associators: "associator",
   association: "associator",
   associations: "associator",
+  businessassociation: "associator",
+  businessassociations: "associator",
   memberorganisation: "associator",
   memberorganisations: "associator",
   memberorganization: "associator",
