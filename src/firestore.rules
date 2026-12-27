@@ -2294,6 +2294,15 @@ match /bigEvaluations/{uid} {
      && request.resource.data.issuer_id == resource.data.issuer_id && request.resource.data.published_at == resource.data.published_at
      && opening(resource.data, request.resource.data) && tenderFields(request.resource.data);
   }
+  // ADM-11 (27 Dec 2026, additive): a corporate that starts deleting its account pauses its own live BIG Prism tenders,
+  // so suppliers can't see them, and puts them back with "Keep my account". Nothing else on the tender may change.
+  match /opportunities/{tenderId} {
+   allow update: if signedIn() && ownerWrite(resource.data.issuer_id) && resource.data.get('source_channel', '') == 'big_prism'
+     && ((resource.data.status == 'published' && request.resource.data.status == 'paused')
+      || (resource.data.status == 'paused' && request.resource.data.status == 'published'))
+     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updated_at', 'saved_by'])
+     && request.resource.data.updated_at == request.time && request.resource.data.saved_by == request.auth.uid;
+  }
   match /tenderInvites/{inviteId} {
    function invite(d) {
     return d.keys().hasOnly(['tenderId', 'issuerId', 'supplierId', 'invitedAt']) && inviteId == d.tenderId + '_' + d.supplierId

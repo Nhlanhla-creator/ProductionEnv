@@ -14,11 +14,18 @@
  *   deletionPending: true while any role is waiting (BIG admins' Pending deletion list reads this)
  *   deletionRoles: [role, ...]
  * Each role's own profile record gets `deletionPending: true`, so lists can leave it out (PR B).
+ *
+ * BIG Prism and tenders (agreed 27 Dec 2026):
+ * - A corporate's live tenders are paused while it counts down (suppliers can't see them; bids already sent are kept)
+ *   and come back with Keep my account or a BIG admin's Restore.
+ * - Day 30, corporate: an anonymous copy of each tender stays (removed for good); its BIG Prism working records,
+ *   bigPrism/{uid}/..., and its invitations are deleted; bids sent to it lose its name.
+ * - Day 30, SME/NGO: its bids keep the price and dates, and lose its name, message and files; its invitations go.
  */
-import { doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, deleteDoc, deleteField } from "firebase/firestore"
-import { db, storage } from "../firebaseConfig"
+import { doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, deleteDoc, deleteField, serverTimestamp } from "firebase/firestore"
+import { auth, db, storage } from "../firebaseConfig"
 import { normaliseRoles } from "./roleRoutes"
-import { anonymousProfile, scrubLinkedRecord, LINK_FIELDS, FORMER_MEMBER } from "./anonymise"
+import { anonymousProfile, anonymousTender, bidFromFormerSupplier, bidToFormerCorporate, scrubLinkedRecord, LINK_FIELDS, FORMER_MEMBER } from "./anonymise"
 
 export const SIGN_IN_DAYS = 7
 export const REMOVE_DAYS = 30
@@ -70,6 +77,9 @@ const ROLE_FOLDERS = {
   associator: ["associatorProfiles"],
 }
 const ACCOUNT_FOLDERS = ["profile_images", "pictures", "signed_documents", "ndas", "messages", "documents", "users", "templates", "deliverables"]
+
+/** BIG Prism working records, bigPrism/{uid}/{kind}/{id}, deleted with the corporate role. */
+const PRISM_KINDS = ["tenders", "programmes", "requests", "decisions", "handoffs", "shortlist"]
 
 const canon = (r) => normaliseRoles([r])[0] || String(r || "").trim().toLowerCase()
 /** True when `role` is one of `roles`, whatever the spelling ("SME" and "SMSEs" are the same role). */
@@ -169,6 +179,20 @@ async function markRecords(database, uid, roles, fields) {
   }
 }
 
+const corporateIn = (roles) => roles.some((r) => canon(r) === "procurement")
+const supplierIn = (roles) => roles.some((r) => canon(r) === "sme")
+const actingUid = (uid) => auth?.currentUser?.uid || uid
+
+/**
+ * Pause ("published" to "paused") or bring back ("paused" to "published") a corporate's tenders, as suppliers see them.
+ * Only deletion pauses a tender, so every paused tender comes back. Returns how many changed.
+ */
+export async function setTendersPaused(uid, paused, database = db, by = actingUid(uid)) {
+  const found = await getDocs(query(collection(database, "opportunities"), where("issuer_id", "==", uid), where("status", "==", paused ? "published" : "paused")))
+  for (const d of found.docs) await updateDoc(d.ref, { status: paused ? "paused" : "published", updated_at: serverTimestamp(), saved_by: by })
+  return found.docs.length
+}
+
 /** Start the countdown for one or more roles. `by` is "self" or "admin". */
 export async function scheduleDeletion(uid, roles, { by = "self", byUid = null, now = Date.now() } = {}, database = db) {
   if (!uid || !roles?.length) throw new Error("Pick at least one role.")
@@ -191,7 +215,11 @@ export async function scheduleDeletion(uid, roles, { by = "self", byUid = null, 
   const keepRecords = new Set(sameRecords(keeping))
   const hide = roles.filter((r) => !(ROLE_RECORDS[normaliseRoles([r])[0]] || []).every((c) => keepRecords.has(c)))
   await markRecords(database, uid, hide, { deletionPending: true, deletionRemoveOn: removeOn })
-  return { signInUntil, removeOn }
+  let tendersPaused = 0
+  if (corporateIn(roles)) {
+    try { tendersPaused = await setTendersPaused(uid, true, database, byUid || actingUid(uid)) } catch (error) { console.warn("Couldn't pause the tenders:", error?.message || error) }
+  }
+  return { signInUntil, removeOn, tendersPaused }
 }
 
 /** "Keep my account" (the member, days 0 to 7) or Restore (a BIG admin, days 0 to 30). */
@@ -212,6 +240,38 @@ export async function restoreRoles(uid, roles, database = db) {
   if (data.deletedAt) changes.deletedAt = deleteField()
   await updateDoc(ref, changes)
   await markRecords(database, uid, roles, { deletionPending: deleteField(), deletionRemoveOn: deleteField() })
+  if (corporateIn(roles)) {
+    try { await setTendersPaused(uid, false, database) } catch (error) { console.warn("Couldn't bring the tenders back:", error?.message || error) }
+  }
+}
+
+async function eachDoc(database, path, filters, fn, report, label) {
+  try {
+    const ref = collection(database, ...path)
+    const found = await getDocs(filters.length ? query(ref, ...filters.map(([f, v]) => where(f, "==", v))) : ref)
+    for (const d of found.docs) await fn(d)
+  } catch (error) { report.problems.push(`${label}: ${error?.message || error}`) }
+}
+
+/** Day 30 for tenders: the corporate's side, the supplier's side, or both. */
+async function removeTenderData(database, uid, { corporate, supplier, at }, report) {
+  if (corporate) {
+    await eachDoc(database, ["opportunities"], [["issuer_id", uid]], async (t) => {
+      const bids = await getDocs(query(collection(database, "tenderBids"), where("tenderId", "==", t.id)))
+      const invites = await getDocs(query(collection(database, "tenderInvites"), where("tenderId", "==", t.id)))
+      await setDoc(t.ref, anonymousTender(t.data(), { bids: bids.size, invites: invites.size, at }))
+      report.tenders++
+    }, report, "opportunities")
+    await eachDoc(database, ["tenderInvites"], [["issuerId", uid]], async (d) => { await deleteDoc(d.ref); report.tenders++ }, report, "tenderInvites")
+    await eachDoc(database, ["tenderBids"], [["issuerId", uid]], async (d) => { await updateDoc(d.ref, bidToFormerCorporate()); report.linked++ }, report, "tenderBids")
+    for (const kind of PRISM_KINDS) {
+      await eachDoc(database, ["bigPrism", uid, kind], [], async (d) => { await deleteDoc(d.ref); report.records++ }, report, `bigPrism/${kind}`)
+    }
+  }
+  if (supplier) {
+    await eachDoc(database, ["tenderBids"], [["bidderId", uid]], async (d) => { await updateDoc(d.ref, bidFromFormerSupplier()); report.tenders++ }, report, "tenderBids")
+    await eachDoc(database, ["tenderInvites"], [["supplierId", uid]], async (d) => { await deleteDoc(d.ref); report.tenders++ }, report, "tenderInvites")
+  }
 }
 
 async function removeFolder(path) {
@@ -242,7 +302,7 @@ export async function removePersonalData(uid, roles, { now = Date.now(), force =
   const at = new Date(now).toISOString()
   const remaining = listRoles(data).filter((r) => !isOneOf(r, roles) && roleDeletion(data.roles?.[r], now)?.stage !== "removed")
   const wholeAccount = remaining.length === 0
-  const report = { records: 0, linked: 0, messages: 0, files: 0, problems: [] }
+  const report = { records: 0, linked: 0, messages: 0, files: 0, tenders: 0, problems: [] }
 
   // 1. The member's own records: replaced by the anonymous copy, unless a remaining role still uses them.
   const keep = new Set(sameRecords(remaining))
@@ -290,6 +350,9 @@ export async function removePersonalData(uid, roles, { now = Date.now(), force =
       }
     } catch (error) { report.problems.push(`messages: ${error?.message || error}`) }
   }
+
+  // 3b. Tenders and BIG Prism records.
+  if (corporateIn(roles) || supplierIn(roles)) await removeTenderData(database, uid, { corporate: corporateIn(roles), supplier: supplierIn(roles), at }, report)
 
   // 4. Files.
   const folders = [...new Set(roles.flatMap((r) => ROLE_FOLDERS[normaliseRoles([r])[0]] || []).concat(wholeAccount ? ACCOUNT_FOLDERS : []))]

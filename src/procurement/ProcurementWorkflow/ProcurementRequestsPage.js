@@ -531,7 +531,7 @@ export default function ProcurementRequestsPage() {
               </div>
 
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                {modalMode === "overview" && activeTender && !activeTender.takenDown && !activeTender.opened && (
+                {modalMode === "overview" && activeTender && !activeTender.takenDown && !activeTender.paused && !activeTender.opened && (
                   <button
                     type="button"
                     onClick={() => switchToEditMode(activeTender)}
@@ -655,6 +655,8 @@ export default function ProcurementRequestsPage() {
                   {/* Manual Status Override Action */}
                   {activeTender.takenDown ? (
                     <span role="status" style={{ fontSize: "0.85rem", color: "#B3261E" }}>BIG has taken this tender down, so suppliers can't see it. Contact BIG to find out why.</span>
+                  ) : activeTender.paused ? (
+                    <span role="status" style={{ fontSize: "0.85rem", color: "var(--wl-text-muted, #6D4C41)" }}>Paused while your account is being deleted, so suppliers can't see it. Bids already sent are kept. Choose Keep my account to show it again.</span>
                   ) : activeTender.computedStatus === "Draft" ? (
                     <span style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center", fontSize: "0.85rem", color: "var(--wl-text-muted, #6D4C41)" }}>
                       Suppliers can't see it yet.
@@ -785,6 +787,8 @@ export default function ProcurementRequestsPage() {
                 <div style={{ ...sealedText, display: "grid", gap: "14px", justifyItems: "start" }}>
                   {activeBidsTender.takenDown ? (
                     <span>BIG has taken this tender down, so its bids can't be opened.</span>
+                  ) : activeBidsTender.paused ? (
+                    <span>This tender is paused while your account is being deleted, so its bids can't be opened.</span>
                   ) : activeBidsTender.computedStatus === "Draft" || activeBidsTender.computedStatus === "Open" ? (
                     <span><strong style={{ fontWeight: 600 }}>Bids are sealed until the tender closes</strong> on {dayAndTime(tenderCloses(activeBidsTender), "its closing date")}. Nobody can see how many there are or what they say before then.</span>
                   ) : opening ? (
