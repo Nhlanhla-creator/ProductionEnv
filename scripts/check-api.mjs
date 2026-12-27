@@ -45,8 +45,10 @@ const server = app.listen(0, "127.0.0.1", async () => {
   await check("a company summary needs sign-in", "/api/summary/refresh", post("{}"), [401]);
   await check("creating every summary needs sign-in", "/api/summary/all", post("{}"), [401]);
   await check("the daily summary job is off without its secret", "/api/summary/daily", {}, [503], (b) => b.code === "summary_off");
+  await check("the daily deletion run is off without its secret", "/api/deletion/daily", {}, [503], (b) => b.code === "deletion_off");
   process.env.CRON_SECRET = "test-only";
   await check("the daily summary job refuses anyone else", "/api/summary/daily", { headers: { Authorization: "Bearer wrong" } }, [401]);
+  await check("the daily deletion run refuses anyone else", "/api/deletion/daily", { headers: { Authorization: "Bearer wrong" } }, [401]);
   delete process.env.CRON_SECRET;
   await check("the simulator needs sign-in", "/api/simulator/start", post("{}"), [401]);
   await check("the simulator refuses a made-up token", "/api/simulator/start", post("{}", { Authorization: "Bearer a.b.c" }), [401]);
