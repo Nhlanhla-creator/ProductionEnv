@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from "react"
 import { db, auth } from "../../firebaseConfig"
 import { collection, query, where, getDocs, doc, getDoc, setDoc } from "firebase/firestore"
 import { onAuthStateChanged } from "firebase/auth"
+import { shownToOthers, visibleDocs } from "../../utils/listable"
 
 const CMFMatchesContext = createContext()
 
@@ -525,14 +526,14 @@ export const CMFMatchesProvider = ({ children }) => {
         )
       )
       onboardedProfiles.forEach((profileSnap) => {
-        if (profileSnap.exists()) {
+        if (profileSnap.exists() && shownToOthers(profileSnap)) {
           authorizedSmeProfiles.set(profileSnap.id, {
             data: profileSnap.data(),
             isOnboarded: true
           })
         }
       })
-      sponsoredSmeProfilesSnap.forEach((profileSnap) => {
+      visibleDocs(sponsoredSmeProfilesSnap.docs).forEach((profileSnap) => {
         const profileData = profileSnap.data()
         const entityOverview = profileData.entityOverview || {}
         if (

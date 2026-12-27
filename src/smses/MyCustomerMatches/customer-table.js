@@ -44,6 +44,7 @@ import { DayPicker } from "react-day-picker"
 import "react-day-picker/dist/style.css"
 import CustomerDetailsModal from "./CustomerDetailsModal"
 import SmartTable from "../../components/smartTable/SmartTable"
+import { visibleDocs } from "../../utils/listable"
 
 /* ════════════════════════════════════════════════════════════════════════════
    This file no longer imports ./matchTableKit.
@@ -686,7 +687,7 @@ export function CustomerTable({ stageFilter, onCountChange }) {
 
         if (cancelled) return
 
-        setUniversalProfiles(profilesSnap.docs.map((d) => ({ id: d.id, ...d.data() })))
+        setUniversalProfiles(visibleDocs(profilesSnap.docs).map((d) => ({ id: d.id, ...d.data() })))
 
         const grouped = {}
         reviewsSnap.forEach((d) => {

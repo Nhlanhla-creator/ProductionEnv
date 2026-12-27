@@ -29,6 +29,7 @@ import {
 import * as XLSX from 'xlsx';
 import { db, auth } from '../../firebaseConfig';
 import { collection, getDocs, getDoc, doc } from 'firebase/firestore';
+import { visibleDocs } from "../../utils/listable"
 
 // ---------- ADVISOR DETAILS MODAL ----------
 const AdvisorDetailsModal = ({ advisor, isOpen, onClose }) => {
@@ -611,7 +612,7 @@ function AdvisorEcosystem() {
         const matchingAdvisors = [];
         const expertiseSet = new Set();
         
-        for (const docSnap of querySnapshot.docs) {
+        for (const docSnap of visibleDocs(querySnapshot.docs)) {
           const data = docSnap.data();
           const formData = data.formData || {};
           const personalOverview = formData.personalProfessionalOverview || {};

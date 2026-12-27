@@ -40,6 +40,8 @@ import { auth } from "../../firebaseConfig"
 import * as XLSX from 'xlsx';
 import databaseService from "../../services/databaseService"
 import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
+import DeletionNote from "../../components/account/DeletionNote"
+import { deletionNote } from "../../utils/listable"
 
 function AllAdvisors() {
   const [deleteTarget, setDeleteTarget] = useState(null) // ADM-11
@@ -141,6 +143,7 @@ const [advisorData, setAdvisorData] = useState([]);
         return {
           id: index + 1,
           firestoreId: doc.id, // Store for editing
+          deletion: deletionNote(doc.data()),
           username: formData.username || 
                     contactDetails.email?.split('@')[0] || 
                     `advisor_${index + 1}`,
@@ -592,7 +595,7 @@ const toggleDatabase = () => {
                 <div className={styles.profileItem}>
                   <User size={16} />
                   <span>Full Name:</span>
-                  <span>{advisor.profile.fullName}</span>
+                  <span>{advisor.profile.fullName}<DeletionNote note={advisor.deletion} /></span>
                 </div>
                 <div className={styles.profileItem}>
                   <Briefcase size={16} />

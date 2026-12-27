@@ -55,6 +55,7 @@ import {
 } from "./supplierMatching"
 import { readAiResults } from "../hooks/aiMatchSessionCache"
 import SmartTable from "../../components/smartTable/SmartTable"
+import { visibleDocs } from "../../utils/listable"
 
 /* ════════════════════════════════════════════════════════════════════════════
    This file no longer imports ./matchTableKit.
@@ -829,7 +830,7 @@ export function SupplierTable({
          profile with no name or nothing on offer, never a supplier who misses a must-have, and each
          business once (the best-scoring copy wins when a profile was saved twice). */
       const ownCompany = applicationData.companyId || null
-      const usable = profilesSnap.docs.filter((d) => {
+      const usable = visibleDocs(profilesSnap.docs).filter((d) => {
         if (d.id === effectiveUserId) return false
         const data = d.data()
         if (ownCompany && data.companyId === ownCompany) return false

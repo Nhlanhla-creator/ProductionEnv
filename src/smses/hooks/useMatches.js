@@ -11,6 +11,7 @@ import {
 } from "../MySupplierMatches/supplier-table"
 import { categoryRelevanceFactor } from "../MySupplierMatches/supplierMatching"
 import { readAiResults } from "./aiMatchSessionCache"
+import { visibleDocs } from "../../utils/listable"
 
 /**
  * Derive a short AppID from a Firestore doc id.
@@ -185,7 +186,7 @@ const fetchAiCache = async (applicationId, retries = 3) => {
 export const fetchAllSuppliers = async () => {
   try {
     const snap = await getDocs(collection(db, "universalProfiles"))
-    const all = snap.docs.map((d) => {
+    const all = visibleDocs(snap.docs).map((d) => {
       const data = d.data()
       return {
         id: d.id,

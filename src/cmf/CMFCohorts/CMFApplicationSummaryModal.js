@@ -11,6 +11,7 @@ import {
   doc, getDoc, setDoc, addDoc, collection, query, where, getDocs
 } from "firebase/firestore"
 import { db, auth } from "../../firebaseConfig"
+import { visibleDocs } from "../../utils/listable"
 
 const formatCurrency = (amount) => {
   if (!amount || amount === "Not specified" || amount === "N/A" || amount === "-") return "Not specified"
@@ -226,7 +227,7 @@ export default function CMFApplicationSummaryModal({
           // 1. Onboarded Advisors
           try {
             const advSnap = await getDocs(collection(db, "advisorProfiles"))
-            advSnap.forEach((d) => {
+            visibleDocs(advSnap.docs).forEach((d) => {
               const data = d.data()
               const isDirectOnboarded = onboardedUserIds.has(d.id) || data.onboardedBy === currentUser?.uid || data.facilitatorId === currentUser?.uid
               if (isDirectOnboarded) {
@@ -313,7 +314,7 @@ export default function CMFApplicationSummaryModal({
           // 1. Onboarded Interns
           try {
             const internSnap = await getDocs(collection(db, "internProfiles"))
-            internSnap.forEach((d) => {
+            visibleDocs(internSnap.docs).forEach((d) => {
               const data = d.data()
               const isDirectOnboarded = onboardedUserIds.has(d.id) || data.onboardedBy === currentUser?.uid || data.facilitatorId === currentUser?.uid
               if (isDirectOnboarded) {
