@@ -37,6 +37,7 @@ import {
 import * as XLSX from 'xlsx';
 import { db, auth } from '../../firebaseConfig';
 import { collection, query, where, getDocs, getDoc, doc } from 'firebase/firestore';
+import { visibleDocs } from "../../utils/listable"
 
 // ---------- CUSTOMER DETAILS MODAL (same as before) ----------
 const CustomerDetailsModal = ({ customer, isOpen, onClose }) => {
@@ -370,7 +371,7 @@ function SMSEEcosystem() {
         const querySnapshot = await getDocs(q);
         const matchingSMEs = [];
         
-        for (const docSnap of querySnapshot.docs) {
+        for (const docSnap of visibleDocs(querySnapshot.docs)) {
           const data = docSnap.data();
           const industryAssociations = data.entityOverview?.industryAssociations || [];
           

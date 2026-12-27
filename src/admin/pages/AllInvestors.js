@@ -36,6 +36,8 @@ import { collection, query, where, getDocs, doc, getDoc, updateDoc, deleteDoc } 
 import databaseService from "../../services/databaseService"
 import * as XLSX from 'xlsx';
 import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
+import DeletionNote from "../../components/account/DeletionNote"
+import { deletionNote } from "../../utils/listable"
 
 function AllInvestors() {
   const [deleteTarget, setDeleteTarget] = useState(null) // ADM-11
@@ -139,6 +141,7 @@ function AllInvestors() {
         return {
           id: index + 1,
           firestoreId: doc.id, // Store for editing
+          deletion: deletionNote(doc.data()),
           username: username,
           email: contactDetails.businessEmail || 'N/A',
           companyName: fundManageOverview.registeredName || "N/A",
@@ -889,7 +892,7 @@ useEffect(() => {
                   </div>
                 </td>
                 <td>{investor.email}</td>
-                <td className={styles.companyName}>{investor.companyName}</td>
+                <td className={styles.companyName}>{investor.companyName}<DeletionNote note={investor.deletion} /></td>
                 <td>{formatDate(investor.created)}</td>
                 <td>{formatDate(investor.lastEdited)}</td>
                 <td>{getStatusBadge(investor.status)}</td>

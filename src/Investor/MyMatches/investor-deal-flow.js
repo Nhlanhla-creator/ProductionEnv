@@ -16,6 +16,7 @@ import {
   DEFAULT_PIPELINE_CUSTOMIZATION, PIPELINE_REFRESH_EVENT,
   loadPipelineSettings, savePipelineSettings, loadCustomizationForType,
 } from "./investorStageConfig";
+import { visibleDocs } from "../../utils/listable"
 
 // Renders straight to <body>. Without this, `position: fixed` elements (the
 // settings modal, stage tooltips) get trapped by whatever ancestor in the
@@ -413,7 +414,7 @@ export function InvestorDealFlowPipeline({
       if (investorProfile && result.matched !== undefined) {
         const smeSnapshot = await getDocs(collection(db, "universalProfiles"));
         let highMatchCount = 0;
-        smeSnapshot.forEach((smeDoc) => {
+        visibleDocs(smeSnapshot.docs).forEach((smeDoc) => {
           if (calculateHybridScore(investorProfile, smeDoc.data()) > 50) highMatchCount += 1;
         });
         result.matched = highMatchCount;

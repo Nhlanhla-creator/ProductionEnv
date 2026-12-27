@@ -40,6 +40,8 @@ import databaseService from "../../services/databaseService"
 import onboardingVettingService from "../../services/onboardingVettingService"
 import { boostCohortBigScores } from "../../utils/boostCohortBigScores"
 import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
+import DeletionNote from "../../components/account/DeletionNote"
+import { deletionNote } from "../../utils/listable"
 
 function AllSMEs() {
   const [deleteTarget, setDeleteTarget] = useState(null) // ADM-11
@@ -141,6 +143,7 @@ function AllSMEs() {
         return {
           id: index + 1,
           firestoreId: doc.id,
+          deletion: deletionNote(doc.data()),
           username: userData.username || "N/A",
           email: contactDetails.email || userData.email || 'N/A',
           companyName: entityOverview.registeredName || entityOverview.companyName || "N/A",
@@ -884,7 +887,7 @@ function AllSMEs() {
                     </div>
                   </div>
                 </td>
-                <td className={styles.companyName}>{sme.companyName}</td>
+                <td className={styles.companyName}>{sme.companyName}<DeletionNote note={sme.deletion} /></td>
                 <td className={styles.companyName}>{sme.profile.entitySize}</td>
                 <td>{formatDate(sme.created)}</td>
                 <td>{formatDate(sme.lastEdited)}</td>

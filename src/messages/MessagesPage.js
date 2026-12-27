@@ -313,6 +313,17 @@ export default function MessagesPage() {
 
   const all = useMemo(() => buildConversations({ messages: messages || [], me: uid, people, names, invites }), [messages, uid, people, names, invites])
 
+  // ADM-11 PR B: who is being deleted. Their threads stay, marked; they aren't offered as new contacts.
+  const [leaving, setLeaving] = useState({})
+  const checked = useRef(new Set())
+  useEffect(() => {
+    const ids = [...all.people.map((c) => c.id), ...Object.keys(people)].filter((x) => x && !checked.current.has(x))
+    ids.forEach((x) => {
+      checked.current.add(x)
+      api.isLeaving(x).then((yes) => yes && setLeaving((s) => ({ ...s, [x]: true }))).catch(() => {})
+    })
+  }, [all.people, people])
+
   // Look up a name only for people whose messages don't carry one.
   useEffect(() => {
     all.people.filter((c) => c.name === "Someone on BIG" && !asked.current.has(c.id)).forEach((c) => {
@@ -323,7 +334,7 @@ export default function MessagesPage() {
 
   const view = tab || (all.needs.length ? "need" : "people")
   const list = search(view === "need" ? all.needs : view === "people" ? all.people : view === "big" ? all.big : [], text)
-  const fresh = id && !id.startsWith("big:") && !all.people.some((c) => c.id === id) && people[id]
+  const fresh = id && !id.startsWith("big:") && !leaving[id] && !all.people.some((c) => c.id === id) && people[id]
     ? { id, ...people[id], items: [], invites: [], files: [], need: null, unread: 0, last: "", at: 0, subject: "" } : null
   const open = all.people.find((c) => c.id === id) || all.big.find((c) => c.id === id) || fresh || (reading ? null : list[0]) || null
   const big = open?.message
@@ -354,7 +365,7 @@ export default function MessagesPage() {
 
   if (!uid) return null
   const tabs = [["need", "Needs you", all.needs.length], ["people", "People", 0], ["big", "From BIG", all.big.filter((b) => b.unread).length]]
-  const contacts = Object.entries(people).map(([k, p]) => ({ id: k, ...p })).filter((p) => p.name && p.name.toLowerCase().includes(text.trim().toLowerCase())).sort((a, b) => a.name.localeCompare(b.name))
+  const contacts = Object.entries(people).map(([k, p]) => ({ id: k, ...p })).filter((p) => !leaving[p.id]).filter((p) => p.name && p.name.toLowerCase().includes(text.trim().toLowerCase())).sort((a, b) => a.name.localeCompare(b.name))
   const answered = open?.items?.filter((m) => !m.mine && m.termsheetResponse) || []
 
   return (
@@ -401,6 +412,7 @@ export default function MessagesPage() {
                         <span style={{ display: "flex", gap: 8, alignItems: "baseline" }}><span style={{ ...rowName, flex: 1, fontWeight: c.unread ? 700 : 600 }}>{c.name}</span><span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted, flex: "none" }}>{when(c.at)}</span></span>
                         <span style={{ fontSize: 13, color: c.unread ? INK.ink : INK.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.last}</span>
                         {c.need && <Tag>{c.need.label}</Tag>}
+                        {leaving[c.id] && <Tag>Being deleted</Tag>}
                         {c.message && c.unread > 0 && <Tag>New</Tag>}
                       </span>
                     </button>
@@ -422,7 +434,7 @@ export default function MessagesPage() {
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: "14px 18px", borderBottom: `1px solid ${INK.line}` }}>
                 <button type="button" className="msg-back" aria-label="Back to conversations" onClick={() => { setReading(false); setId("") }} style={{ ...TAP, width: 44, border: "none", background: "none", cursor: "pointer", alignItems: "center", justifyContent: "center" }}><ArrowLeft size={20} aria-hidden="true" /></button>
                 <Avatar name={big ? "BIG" : open.name} role={open.role} />
-                <div style={{ flex: "1 1 140px", minWidth: 0 }}><h2 style={{ ...TYPE.h3, margin: 0, color: INK.ink, overflowWrap: "anywhere" }}>{open.name}</h2><div style={{ fontSize: 13, color: INK.muted }}>{big ? "Update from BIG Marketplace" : [open.role, open.stage].filter(Boolean).join(", ")}</div></div>
+                <div style={{ flex: "1 1 140px", minWidth: 0 }}><h2 style={{ ...TYPE.h3, margin: 0, color: INK.ink, overflowWrap: "anywhere" }}>{open.name}</h2><div style={{ fontSize: 13, color: INK.muted }}>{big ? "Update from BIG Marketplace" : [open.role, open.stage, leaving[open.id] ? "Being deleted" : ""].filter(Boolean).join(", ")}</div></div>
                 {!big && <button type="button" className="msg-about-btn" aria-expanded={about} onClick={() => setAbout((a) => !a)} style={PLAIN}>About</button>}
                 {!readOnly && (big ? canMarkRead(big) : count > 0) && <button type="button" aria-label="Delete this conversation" title="Move to Deleted" onClick={remove} style={{ ...PLAIN, padding: "0 12px" }}><Trash2 size={17} aria-hidden="true" /></button>}
               </div>

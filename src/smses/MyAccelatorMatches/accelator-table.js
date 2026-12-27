@@ -34,6 +34,7 @@ import {
   getStageColors,
   getNextStageId,
 } from "../../catalyst/CatalystMatches/stageConfig"
+import { visibleDocs } from "../../utils/listable"
 
 /* ════════════════════════════════════════════════════════════════════════════
    Application identity.
@@ -734,7 +735,7 @@ export function AcceleratorTable({ filters, stageFilter, onApplicationSubmitted,
 
       const snapshot = await getDocs(collection(db, "catalystProfiles"))
 
-      const rows = snapshot.docs.flatMap((docSnap) => {
+      const rows = visibleDocs(snapshot.docs).flatMap((docSnap) => {
         const catalystId = docSnap.id
         if (catalystId === effectiveUserId) return []
 

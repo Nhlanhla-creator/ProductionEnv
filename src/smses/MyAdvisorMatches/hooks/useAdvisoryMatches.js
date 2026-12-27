@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore"
 import { auth, db } from "../../../firebaseConfig"
+import { visibleDocs } from "../../../utils/listable"
 
 // ── Utils ─────────────────────────────────────────────────────────────────────
 
@@ -14,7 +15,7 @@ export const deriveAdvisorAppId = (fullId) =>
 export const fetchAllAdvisors = async () => {
   try {
     const snap = await getDocs(collection(db, "advisorProfiles"))
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+    return visibleDocs(snap.docs).map((d) => ({ id: d.id, ...d.data() }))
   } catch (err) {
     console.error("Failed to fetch advisor profiles", err)
     return []

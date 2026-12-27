@@ -98,7 +98,7 @@ export default function DeleteRolesDialog({ open, onClose, uid, mode = "self", n
             <div style={{ marginTop: 16, background: STATUS.warnSoft, borderRadius: 10, padding: "4px 14px" }}>
               <div style={{ ...row, borderTop: "none" }}><strong style={{ minWidth: 92, color: INK.ink }}>Now</strong><span>Hidden from other members: matching, lists and searches.</span></div>
               <div style={row}><strong style={{ minWidth: 92, color: INK.ink }}>Until {signInEnds.split(" ").slice(0, 2).join(" ")}</strong><span>{who === "You" ? "You can still sign in" : "They can still sign in"} and keep the {everything ? "account" : "roles"} with one click.</span></div>
-              <div style={row}><strong style={{ minWidth: 92, color: INK.ink }}>Until {removeOn.split(" ").slice(0, 2).join(" ")}</strong><span>Closed. {who === "You" ? "To keep it, contact" : "Members contact"} BIG at support@bigmarketplace.africa.</span></div>
+              <div style={row}><strong style={{ minWidth: 92, color: INK.ink }}>Until {removeOn.split(" ").slice(0, 2).join(" ")}</strong><span style={{ minWidth: 0, overflowWrap: "anywhere" }}>Closed. {who === "You" ? "To keep it, contact" : "Members contact"} BIG at support@bigmarketplace.africa.</span></div>
               <div style={row}><strong style={{ minWidth: 92, color: INK.ink }}>{removeOn.split(" ").slice(0, 2).join(" ")}</strong><span>Names, contacts, documents and messages are removed. Anonymous figures (sector, province, size, scores, deals) stay in BIG's market insights.</span></div>
             </div>
 

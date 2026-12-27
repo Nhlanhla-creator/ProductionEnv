@@ -39,6 +39,8 @@ import * as XLSX from 'xlsx';
 import databaseService from "../../services/databaseService"
 import { auth } from "../../firebaseConfig"
 import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
+import DeletionNote from "../../components/account/DeletionNote"
+import { deletionNote } from "../../utils/listable"
 
 function MainUsers() {
   const [deleteTarget, setDeleteTarget] = useState(null) // ADM-11
@@ -112,6 +114,7 @@ function MainUsers() {
         return {
           id: index + 1,
           firestoreId: doc.id,
+          deletion: deletionNote(doc.data()),
           username: userData.username || "N/A",
           email: contactDetails.email || userData.email || 'N/A',
           companyName: userData.companyName || "N/A",
@@ -592,7 +595,7 @@ function MainUsers() {
                     <div className={styles.userAvatar}>
                       <span>{user.username.charAt(0).toUpperCase()}</span>
                     </div>
-                    <span>{user.username}</span>
+                    <span>{user.username}<DeletionNote note={user.deletion} /></span>
                   </div>
                 </td>
                 <td>
