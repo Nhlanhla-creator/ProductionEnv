@@ -54,14 +54,13 @@ export const BUCKETS = [
       { path: "/mos/operating-model", label: "Business model" },
       { path: "/mos/strategy-execution", label: "Strategy execution" },
     ] },
-  { id: "mos", label: "MOS", question: "Are we delivering, week by week and shift by shift?", icon: "gauge",
+  { id: "mos", label: "Run my business", question: "Are we delivering, week by week and shift by shift?", icon: "gauge",
     pages: [
-      { path: "/mos/kpis", label: "KPIs and targets" },
       { path: "/mos/forecast", label: "Forecast" },
       { path: "/mos/plan", label: "Plan" },
       { path: "/mos/execute", label: "Execute" },
       { path: "/mos/report", label: "Report" },
-      { path: "/mos/review", label: "Review and actions" },
+      { path: "/mos/review", label: "Review" },
     ] },
   { id: "improvement", label: "Continuous improvement", question: "How do we keep getting better?", icon: "trending",
     pages: [{ path: "/mos/improvement", label: "Continuous improvement" }] },
@@ -465,6 +464,7 @@ export const SETUP = {
     { path: "/mos/setup/assets", label: "Assets and OEM data" },
     { path: "/mos/setup/teams", label: "Teams and shifts" },
     { path: "/mos/setup/people", label: "People and roles" },
+    { path: "/mos/kpis", label: "KPIs and targets" },
     { path: "/mos/setup/data-sources", label: "Data and history" },
     { path: "/mos/setup/import", label: "Import and mapping review" },
     { path: "/mos/setup/capture-fields", label: "Capture fields" },
@@ -479,6 +479,7 @@ export const SETUP_STEPS = [
   { path: "/mos/setup/assets", title: "Assets and OEM data", detail: "Fleet register, plus each model's capacity, fill factor, fuel burn and other OEM figures", status: "progress", owner: "Engineering manager", minutes: 45 },
   { path: "/mos/setup/teams", title: "Teams and shifts", detail: "Shift pattern, crews and rosters", status: "progress", owner: "Mine overseer", minutes: 20 },
   { path: "/mos/setup/people", title: "People and roles", detail: "Who's who: functions, reporting lines and access", status: "todo", owner: "HR officer", minutes: 30 },
+  { path: "/mos/kpis", title: "KPIs and targets", detail: "Choose what the whole organisation measures, then open each function and set its own KPIs", status: "todo", owner: "Managing director", minutes: 30 },
   { path: "/mos/setup/data-sources", title: "Data and history", detail: "Connect each feed and load 12 months of history for the baseline and your bests", status: "todo", owner: "Engineering manager", minutes: 30 },
 ];
 

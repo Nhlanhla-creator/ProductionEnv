@@ -311,7 +311,7 @@ export function MeetingScreens({ mod, go }) {
   const [id, setId] = useState(list[0]?.id);
   const [presenting, setPresenting] = useState(false);
   const meeting = list.find((m) => m.id === id) || list[0];
-  if (!meeting) return <Card title="Meeting screens"><Empty>No meetings for this function yet. Add one under Review and actions, Meeting setup.</Empty></Card>;
+  if (!meeting) return <Card title="Meeting screens"><Empty>No meetings for this function yet. Add one under Review, Meeting setup.</Empty></Card>;
   const tpl = templateOf(meeting);
   return (
     <div style={{ display: "grid", gap: 14 }}>
