@@ -80,6 +80,28 @@ async function markRecords(database, uid, roles, fields) {
   }
 }
 
+/**
+ * Companies find interns through their summary card (internSummaries), not their private profile. Hide the card when
+ * deletion starts, and bring it back on restore only if it was showing before. The rules allow no extra field on the
+ * card, so that is remembered on the intern's own profile record.
+ */
+const internIn = (roles) => roles.some((r) => canon(r) === "intern")
+async function setInternCardHidden(database, uid, hidden) {
+  const card = doc(database, "internSummaries", uid)
+  const profile = doc(database, "internProfiles", uid)
+  try {
+    const saved = await getDoc(card)
+    if (!saved.exists()) return
+    if (hidden && saved.data().listed === true) {
+      await updateDoc(card, { listed: false })
+      await updateDoc(profile, { cardWasListed: true })
+    } else if (!hidden && (await getDoc(profile)).data()?.cardWasListed === true) {
+      await updateDoc(card, { listed: true })
+      await updateDoc(profile, { cardWasListed: deleteField() })
+    }
+  } catch (error) { console.warn("Couldn't change the intern's summary card:", error?.message || error) }
+}
+
 const corporateIn = (roles) => roles.some((r) => canon(r) === "procurement")
 const actingUid = (uid) => auth?.currentUser?.uid || uid
 
@@ -115,6 +137,7 @@ export async function scheduleDeletion(uid, roles, { by = "self", byUid = null, 
   const keepRecords = new Set(sameRecords(keeping))
   const hide = roles.filter((r) => !(ROLE_RECORDS[normaliseRoles([r])[0]] || []).every((c) => keepRecords.has(c)))
   await markRecords(database, uid, hide, { deletionPending: true, deletionRemoveOn: removeOn })
+  if (internIn(roles)) await setInternCardHidden(database, uid, true)
   let tendersPaused = 0
   if (corporateIn(roles)) {
     try { tendersPaused = await setTendersPaused(uid, true, database, byUid || actingUid(uid)) } catch (error) { console.warn("Couldn't pause the tenders:", error?.message || error) }
@@ -140,6 +163,7 @@ export async function restoreRoles(uid, roles, database = db) {
   if (data.deletedAt) changes.deletedAt = deleteField()
   await updateDoc(ref, changes)
   await markRecords(database, uid, roles, { deletionPending: deleteField(), deletionRemoveOn: deleteField() })
+  if (internIn(roles)) await setInternCardHidden(database, uid, false)
   if (corporateIn(roles)) {
     try { await setTendersPaused(uid, false, database) } catch (error) { console.warn("Couldn't bring the tenders back:", error?.message || error) }
   }

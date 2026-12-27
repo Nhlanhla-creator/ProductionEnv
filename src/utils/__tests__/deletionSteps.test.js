@@ -93,6 +93,19 @@ test("day 30 removes the whole account's personal data and keeps an anonymous re
   expect(db.docs.get("users/sme1")).toMatchObject({ anonymised: true, signInAccountRemoved: false, deletionPending: false })
 })
 
+test("day 30 also removes an intern's summary card, which companies could read", async () => {
+  const db = fakeDb({
+    "users/i": { roleArray: ["Intern"], roles: { Intern: { deletedStatus: true, deletedAt: start } }, deletionRoles: ["Intern"], deletionPending: true },
+    "internProfiles/i": { formData: { personalOverview: { fullName: "Naledi Simelane-Test" } } },
+    "internSummaries/i": { internId: "i", listed: false, displayName: "Naledi S." },
+    "internSummaries/other": { internId: "other", listed: true },
+  })
+  const report = await removeRoles(store(db), "i", ["Intern"], { now: day31 })
+  expect(report.problems).toEqual([])
+  expect([db.docs.has("internSummaries/i"), db.docs.has("internSummaries/other")]).toEqual([false, true])
+  expect(JSON.stringify([...db.docs.values()])).not.toMatch("Naledi")
+})
+
 test("it refuses a role that isn't due yet", async () => {
   const db = fakeDb(seed())
   await expect(removeRoles(store(db), "sme1", ["SME"], { now: start + 10 * DAY })).rejects.toThrow("isn't due")
