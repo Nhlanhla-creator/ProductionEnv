@@ -47,7 +47,7 @@ const IMPROVE = [
 ];
 
 export const GUIDES = {
-  md: { label: "Managing director", intro: "You set Growth Suite up once, build a baseline, then run the business on it. Delegate steps to the owners shown in Setup, and keep the approvals.", phases: [["Set up", SETUP], ["Baseline", BASELINE], ["Direction", DIRECTION], ["Rhythm", RHYTHM], ["Improve", IMPROVE]] },
+  md: { label: "Managing director", intro: "You set Growth Suite up once, build a baseline, then run the business on it. Delegate steps to the owners shown in Setup, and keep the approvals.", phases: [["Set up", [["checklist", "Finish the setup checklist", "Four short steps to start, three more when you have time.", "/mos/setup", "Week 1 to 2"]]], ["Baseline", BASELINE], ["Direction", DIRECTION], ["Rhythm", RHYTHM], ["Improve", IMPROVE]] },
   admin: { label: "Company admin", intro: "You manage who can use Growth Suite and what they can do, and you keep setup tidy.", phases: [["People and access", [
     ["invite", "Invite people", "Logins and invitations are in Settings, Team.", "", "As people join"],
     ["roles", "Give each person a role", "Choose the role, functions and sites. Add a custom role if none fits.", "/mos/setup/access", "As people join"],

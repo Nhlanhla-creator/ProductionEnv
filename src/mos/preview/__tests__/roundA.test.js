@@ -90,13 +90,14 @@ test("no function lists a KPI twice, and every planned KPI is reported", () => {
 
 test("setup progress moves when a step is marked done, and is saved", async () => {
   await open("/mos/setup");
-  expect(screen.getByText("3 of 8 setup steps done")).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("Status of Teams and shifts"), { target: { value: "done" } });
+  fireEvent.click(screen.getByRole("button", { name: "See all seven steps" }));
+  expect(screen.getByText("1 of 7 setup steps done")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Status of Contracts and equipment"), { target: { value: "done" } });
   await reload("/mos/setup");
-  expect(screen.getByText("4 of 8 setup steps done")).toBeTruthy();
-  ["Assets and OEM data", "People and roles", "KPIs and targets", "Data and history"].forEach((t) => fireEvent.change(screen.getByLabelText(`Status of ${t}`), { target: { value: "done" } }));
-  expect(screen.getByText("8 of 8 setup steps done")).toBeTruthy();
-  expect(screen.queryByRole("button", { name: /Continue setup/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "See all seven steps" }));
+  expect(screen.getByText("2 of 7 setup steps done")).toBeTruthy();
+  ["Your people", "Your goals", "What to measure", "Budget and history", "One weekly meeting"].forEach((t) => fireEvent.change(screen.getByLabelText(`Status of ${t}`), { target: { value: "done" } }));
+  expect(screen.getByRole("heading", { name: "Setup is done" })).toBeTruthy();
 });
 
 test("the cash alert names the first week below the buffer, not only the lowest", async () => {

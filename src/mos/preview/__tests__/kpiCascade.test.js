@@ -97,7 +97,8 @@ test("bars show how close a KPI is, for higher-is-better and lower-is-better", (
 
 test("the setup step can be finished from the page", async () => {
   await open("/mos/kpis");
-  fireEvent.click(screen.getByRole("button", { name: /Done, next step/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Done, next:/ }));
   await open("/mos/setup");
-  expect(screen.getByLabelText("Status of KPIs and targets").value).toBe("done");
+  fireEvent.click(screen.getByRole("button", { name: "See all seven steps" }));
+  expect(screen.getByLabelText("Status of What to measure").value).toBe("done");
 });
