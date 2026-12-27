@@ -363,12 +363,15 @@ export function useProcurementTenders() {
 
       const sample = !isWL && seedTenders.some((t) => t.id === tender.id)
       const takenDown = shown[publicId(uid, tender.id)]?.status === "removed"
-      const computedStatus = takenDown ? "Taken down by BIG" : !isWL && !sample && !tender.publishedAt ? "Draft" : resolveTenderStatus(tender, todayStr)
+      // Paused while the account is being deleted (ADM-11): suppliers can't see it until "Keep my account"
+      const paused = shown[publicId(uid, tender.id)]?.status === "paused"
+      const computedStatus = takenDown ? "Taken down by BIG" : paused ? "Paused" : !isWL && !sample && !tender.publishedAt ? "Draft" : resolveTenderStatus(tender, todayStr)
 
       return {
         ...tender,
         computedStatus,
         takenDown,
+        paused,
         sample,
         // sealed: suppliers may still be bidding, or the bids haven't been opened. outside: bids don't come to BIG
         outside: !isWL && !!tender.publishedAt && !!tender.respondBy && tender.respondBy !== "big",

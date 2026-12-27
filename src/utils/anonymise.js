@@ -99,6 +99,29 @@ export function anonymousProfile(record, { roles = [], at = new Date().toISOStri
   return out
 }
 
+// Tender fields kept at day 30: what was bought, where, when and roughly for how much (BIG Insights).
+const TENDER_KEEP = ["type", "source_channel", "entity_type", "issuer_id", "tender_type", "category_name", "industries", "country", "province",
+  "returnables", "closing_datetime", "briefing_required", "currency", "submission_method", "audience", "published_at", "bids_opened_at"]
+
+/**
+ * A corporate's published tender at day 30 (agreed 27 Dec 2026). The name, number, title, description and contact
+ * details go; the value is rounded; it is taken down for good. `bids` and `invites` are counts, kept instead of the records.
+ */
+export function anonymousTender(record = {}, { bids = 0, invites = 0, at = new Date().toISOString() } = {}) {
+  const out = Object.fromEntries(TENDER_KEEP.filter((k) => record[k] !== undefined).map((k) => [k, record[k]]))
+  const value = Number(record.estimated_value_max)
+  return {
+    ...out, title: "Tender by a former member", issuer_name: FORMER_MEMBER, status: "removed",
+    estimated_value_max: Number.isFinite(value) && value > 0 ? roundMoney(value) : null,
+    bid_count: bids, invite_count: invites, anonymised: true, anonymised_at: at,
+  }
+}
+
+/** A bid on a removed corporate's tender: the supplier's bid stays, the corporate's name goes. */
+export const bidToFormerCorporate = () => ({ issuerName: FORMER_MEMBER, tenderTitle: "Tender by a former member" })
+/** A removed supplier's bid: the price and dates stay so the corporate's record still adds up; who sent it, the message and files go. */
+export const bidFromFormerSupplier = () => ({ bidderName: FORMER_MEMBER, message: "", documents: [], anonymised: true })
+
 // Name and contact keys in other members' records, by which side the removed member was on.
 const SIDE_KEYS = {
   applicant: ["smeName", "companyName", "businessName", "registeredName", "tradingName", "applicantName", "applicantEmail", "applicantPhone", "contactName", "contactPerson", "contactEmail", "contactPhone", "smeEmail", "smePhone", "email", "phone", "fullName", "internName", "requesterName"],

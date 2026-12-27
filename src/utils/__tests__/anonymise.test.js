@@ -101,3 +101,32 @@ describe("lists", () => {
     expect(anonymise({ tags: ["Jane", "Joe"], sectors: ["Mining"] })).toEqual({ sectors: ["Mining"] })
   })
 })
+
+describe("tenders at day 30", () => {
+  const { anonymousTender, bidFromFormerSupplier, bidToFormerCorporate } = require("../anonymise")
+  const tender = {
+    type: "tender", source_channel: "big_prism", issuer_id: "corp1", issuer_name: "Acme Mining", title: "Acme haul road repairs",
+    tender_number: "ACME-2027-01", description_short: "Call Thabo on 082 555 1234", category_name: "Civil works", province: "Limpopo",
+    estimated_value_max: 3456789, submission_email: "bids@acme.example", submission_url: "", source_url: "https://acme.example/pack",
+    briefing_location: "Acme gate 2", status: "published", saved_by: "corp1", returnables: ["Tax Clearance Certificate"],
+  }
+  it("keeps what was bought, where and roughly for how much", () => {
+    const out = anonymousTender(tender, { bids: 4, invites: 9, at: "2027-01-23" })
+    expect(out).toMatchObject({ category_name: "Civil works", province: "Limpopo", estimated_value_max: 3000000, bid_count: 4, invite_count: 9, returnables: ["Tax Clearance Certificate"] })
+    expect(out.status).toBe("removed")
+    expect(out.issuer_name).toBe("Former member")
+  })
+  it("drops the name, number, title, description and contact details", () => {
+    const text = JSON.stringify(anonymousTender(tender))
+    for (const s of ["Acme", "ACME", "Thabo", "082", "bids@", "gate 2"]) expect(text).not.toContain(s)
+    expect(anonymousTender(tender)).not.toHaveProperty("saved_by")
+  })
+  it("treats a missing value as none", () => {
+    expect(anonymousTender({ ...tender, estimated_value_max: null }).estimated_value_max).toBeNull()
+  })
+  it("keeps a bid's price but not who sent it, and drops the corporate's name from bids sent to it", () => {
+    expect(bidFromFormerSupplier()).toEqual({ bidderName: "Former member", message: "", documents: [], anonymised: true })
+    expect(Object.keys(bidFromFormerSupplier())).not.toContain("price")
+    expect(bidToFormerCorporate().issuerName).toBe("Former member")
+  })
+})
