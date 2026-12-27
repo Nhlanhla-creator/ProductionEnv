@@ -80,3 +80,73 @@ export function guessKinds(profile) {
 }
 
 export const isCatalystRole = (roleId) => roleId === "Catalyst" || roleId === "Catalysts" || roleId === "Accelerators"
+
+/** True for a university or college: universities use BIG for free (product owner, 28 Dec 2026). */
+export const isUniversity = (kinds) => cleanKinds(kinds).includes("university")
+
+/** The old "catalyst activities" ids, still read by the profile summary and score card, kept in step with the kinds. */
+export const activitiesForKinds = (kinds) => {
+  const k = cleanKinds(kinds)
+  return [k.includes("incubator") && "incubation", k.includes("accelerator") && "acceleration", k.includes("esd") && "esd"].filter(Boolean)
+}
+
+/**
+ * The catalyst menu for the kinds picked. Universities don't see Billing & Payments; an ESD programme
+ * (and no incubator or accelerator) calls its cohorts "My Suppliers". No kinds yet: the full menu.
+ */
+export function catalystMenuFor(kinds, items) {
+  const k = cleanKinds(kinds)
+  const onlyEsd = k.includes("esd") && !k.includes("incubator") && !k.includes("accelerator")
+  return items
+    .filter((item) => !(item.id === "billing" && isUniversity(k)))
+    .map((item) => (onlyEsd && item.label === "My Cohorts" ? { ...item, label: "My Suppliers" } : item))
+}
+
+/**
+ * Questions that only some kinds are asked, on the profile's Objectives step (the brief's table, accepted 27 Dec).
+ * Saved under `formData.objectives.kindDetails.{kind}.{id}`. None is required.
+ */
+export const KIND_QUESTIONS = {
+  university: {
+    title: "About your university or college",
+    fields: [
+      { id: "faculties", label: "Faculties or schools that place students", type: "text", placeholder: "e.g. Engineering, Commerce" },
+      { id: "qualifications", label: "Qualifications with work-integrated learning", type: "text", placeholder: "e.g. Diploma in Civil Engineering" },
+      { id: "wilRules", label: "Work-integrated learning rules and calendar", type: "textarea", placeholder: "How long placements run, when they start, what hosts must sign off" },
+      { id: "placementContact", label: "Placement office contact (name and email)", type: "text" },
+      { id: "entrepreneurshipCentre", label: "Entrepreneurship centre, if you have one", type: "text" },
+    ],
+  },
+  incubator: {
+    title: "About your incubator",
+    fields: [
+      { id: "stages", label: "Stages you support", type: "choices", options: ["Idea", "Prototype", "Start-up", "Early trading"] },
+      { id: "facilities", label: "Facilities you offer", type: "choices", options: ["Office space", "Workshop or makerspace", "Laboratory", "Internet and equipment", "None, support only"] },
+      { id: "supportLength", label: "How long you support each SME/NGO", type: "select", options: ["Under 6 months", "6 to 12 months", "1 to 2 years", "More than 2 years"] },
+    ],
+  },
+  accelerator: {
+    title: "About your accelerator",
+    fields: [
+      { id: "cohortStart", label: "Next cohort starts", type: "date" },
+      { id: "cohortEnd", label: "Next cohort ends", type: "date" },
+      { id: "sectors", label: "Sectors you focus on", type: "text", placeholder: "e.g. Agri-processing, Fintech" },
+      { id: "terms", label: "What SMEs/NGOs give in return", type: "select", options: ["Nothing, it's free", "A fee", "Equity", "A fee and equity"] },
+    ],
+  },
+  esd: {
+    title: "About your ESD programme",
+    fields: [
+      { id: "sponsors", label: "Corporates that sponsor the programme", type: "text" },
+      { id: "development", label: "Kind of development", type: "choices", options: ["Enterprise development", "Supplier development"] },
+      { id: "categories", label: "Procurement categories you develop suppliers for", type: "text", placeholder: "e.g. Cleaning services, Mining consumables" },
+    ],
+  },
+  other: {
+    title: "About your support programme",
+    fields: [
+      { id: "funder", label: "Who funds your programmes", type: "text", placeholder: "e.g. Provincial government, a foundation" },
+      { id: "mandate", label: "Your mandate in a sentence or two", type: "textarea" },
+    ],
+  },
+}
