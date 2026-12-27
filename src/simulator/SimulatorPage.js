@@ -59,7 +59,7 @@ export default function SimulatorPage() {
   const [note, setNote] = useState("")
   const live = useRef(true)
   useEffect(() => { live.current = true; return () => { live.current = false } }, [])
-  const check = () => call("status").then((r) => ({ ok: true, leftovers: r.leftovers }), (e) => ({ ok: false, problem: e.message })).then((r) => live.current && setReady(r))
+  const check = () => call("status").then((r) => ({ ok: true, leftovers: r.leftovers }), (e) => ({ ok: false, problem: e.message, problems: e.problems || [] })).then((r) => live.current && setReady(r))
   useEffect(() => { check() }, [])
 
   const { steps, title, sides } = INTERNSHIP
@@ -109,7 +109,15 @@ export default function SimulatorPage() {
         <div aria-hidden="true" style={{ height: 8, borderRadius: 999, background: INK.line, overflow: "hidden", display: "flex", margin: "14px 0 18px" }}>
           <span style={{ width: `${(passed / steps.length) * 100}%`, background: STATUS.good }} /><span style={{ width: `${(failed / steps.length) * 100}%`, background: STATUS.bad }} />
         </div>
-        {ready && !ready.ok && <p role="alert" style={{ background: STATUS.warnSoft, color: INK.ink, borderRadius: 8, padding: "10px 14px", margin: "0 0 14px" }}>{ready.problem}</p>}
+        {ready && !ready.ok && (
+          <div role="alert" style={{ background: STATUS.warnSoft, color: INK.ink, borderRadius: 8, padding: "10px 14px", margin: "0 0 14px" }}>
+            {ready.problem}
+            {ready.problems.length > 0 && <>
+              <ul style={{ margin: "6px 0", paddingLeft: 20, overflowWrap: "anywhere" }}>{ready.problems.map((p) => <li key={p}>{p}</li>)}</ul>
+              Correct them, redeploy, then reload this page.
+            </>}
+          </div>
+        )}
         {note && <p role="status" style={{ background: STATUS.infoSoft, color: INK.ink, borderRadius: 8, padding: "10px 14px", margin: "0 0 14px" }}>{note}</p>}
         <div className="sim-heads" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12, marginBottom: 8 }}>
           {Object.entries(LANES).map(([who, l]) => <div key={who} style={{ borderTop: `4px solid ${l.color}`, paddingTop: 8 }}><strong style={{ color: INK.ink }}>{l.label}</strong>{who !== "stranger" && <div style={{ fontSize: 12, color: INK.muted }}>{sides[who]}</div>}</div>)}

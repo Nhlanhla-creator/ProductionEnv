@@ -16,9 +16,9 @@ function fakeServer(records = {}) {
   const auth = { createCustomToken: async (uid) => { made.push(uid); return `token-for-${uid}` }, deleteUsers: async () => ({ errors: [] }) }
   return { store, made, connection: () => ({ db, auth }) }
 }
-async function ask(fake, path, { user = "boss", body, allowed = () => true } = {}) {
+async function ask(fake, path, { user = "boss", body, allowed = () => true, settingProblems = () => [] } = {}) {
   const app = express()
-  app.use(express.json(), (req, res, next) => { req.user = { uid: user }; next() }, makeRouter({ connection: fake.connection, allowed }))
+  app.use(express.json(), (req, res, next) => { req.user = { uid: user }; next() }, makeRouter({ connection: fake.connection, allowed, settingProblems }))
   const server = await new Promise((r) => { const s = app.listen(0, "127.0.0.1", () => r(s)) })
   try {
     const http = require("http")
@@ -72,4 +72,19 @@ test("another admin's run in progress is left alone, and a run id must look like
   expect((await ask(fake, "/finish", { body: { run: "../users" } })).status).toBe(400)
   expect((await ask(fake, "/clear", { body: {} })).body.removed).toBe(1)
   expect(fake.store.has(`simulatorRuns/${RUN}`)).toBe(true)
+})
+
+test("a wrong setting is named, and nothing is made", async () => {
+  const fake = fakeServer(ADMIN)
+  const answer = await ask(fake, "/start", { body: {}, settingProblems: () => [{ setting: "FIREBASE_CLIENT_EMAIL", problem: "is missing" }] })
+  expect(answer).toMatchObject({ status: 503, body: { code: "simulator_off", problems: ["FIREBASE_CLIENT_EMAIL is missing."] } })
+  expect(fake.made).toEqual([])
+})
+
+test("when Google refuses the key, the page says so in plain words", async () => {
+  const fake = { connection: () => ({ db: { collection: () => ({ doc: () => ({ get: async () => { throw new Error("16 UNAUTHENTICATED: secret-detail") } }) }) } }) }
+  const { status, body } = await ask(fake, "/status")
+  expect([status, body.code]).toEqual([503, "simulator_off"])
+  expect(body.error).toMatch(/didn't accept the key/)
+  expect(JSON.stringify(body)).not.toContain("secret-detail")
 })
