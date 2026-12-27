@@ -25,6 +25,7 @@ import { AccessProvider, useAccess, useAccessSettings, usePreviewAs, grantFor, p
 import { useSession, openCompany, closeCompany, guardGrowthSuite, saveNow, useSaveStatus } from "./session";
 import { rememberMosPage } from "./MosReturnBar";
 import { ActionsProvider, AddActionButton } from "./actions";
+import { CompanyProvider } from "./company";
 import { InsightPanel } from "./insights";
 import { opModelInsight } from "./opmodelData";
 import { moduleInsight } from "./insightsByModule";
@@ -173,6 +174,7 @@ export default function MosPreview() {
   const pageLabel = bucket?.pages.find((x) => x.path === (PAGE_ALIAS[path] || path))?.label || "Overview";
   const moduleHome = path === "/mos" && mod;
   return (
+    <CompanyProvider>
     <ActionsProvider>
     <StrategyProvider>
     <SetupProvider>
@@ -180,6 +182,7 @@ export default function MosPreview() {
     </SetupProvider>
     </StrategyProvider>
     </ActionsProvider>
+    </CompanyProvider>
   );
 }
 
