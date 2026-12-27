@@ -45,8 +45,8 @@ test("SME wording shows when the organisation type can't be read", async () => {
 
 test("KPIs and targets sits in Setup, and each function can still be opened there", async () => {
   await open("/mos/kpis");
-  const setup = screen.getByRole("navigation", { name: "Setup" });
-  expect(within(setup).getByRole("button", { name: /KPIs and targets/ }).getAttribute("aria-current")).toBe("page");
+  expect(screen.getByRole("button", { name: "Setup" }).getAttribute("aria-current")).toBe("true");
+  expect(screen.getByRole("button", { name: /Back to setup checklist/ })).toBeTruthy();
   const fn = screen.getByLabelText("Function");
   expect(fn.disabled).toBe(false);
   fireEvent.change(fn, { target: { value: "finance" } });
@@ -55,7 +55,7 @@ test("KPIs and targets sits in Setup, and each function can still be opened ther
 
 test("the old KPI setup address still opens the page", async () => {
   await open("/mos/setup/kpis", "?module=engineering");
-  expect(within(screen.getByRole("navigation", { name: "Setup" })).getByRole("button", { name: /KPIs and targets/ }).getAttribute("aria-current")).toBe("page");
+  expect(screen.getByRole("heading", { name: "Choose what to measure" })).toBeTruthy();
   expect(screen.getByLabelText("Use MTTR")).toBeTruthy();
 });
 
