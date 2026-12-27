@@ -6,8 +6,8 @@
  *   shows a countdown with "Keep my account".
  * - Days 7 to 30: hidden, and the role can't be opened. A BIG admin can still restore it.
  * - Day 30: personal information is removed and an anonymous record is kept for BIG Insights and
- *   My Portfolio (see anonymise.js). Step 1 runs this from the admin page; step 2 (developer, after D1)
- *   runs it on the server on day 30 and deletes the sign-in account.
+ *   My Portfolio (see anonymise.js). The server's daily run does this on day 30 and deletes the sign-in account
+ *   (B33, backend/deletion/); BIG admins can still press "Remove personal data". The steps live in deletionSteps.js.
  *
  * Saved on `users/{uid}`:
  *   roles[role] = { ...as before, deletedStatus: true, deletedAt, signInUntil, removeOn, deletedBy, deletedByUid }
@@ -25,106 +25,12 @@
 import { doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, deleteDoc, deleteField, serverTimestamp } from "firebase/firestore"
 import { auth, db, storage } from "../firebaseConfig"
 import { normaliseRoles } from "./roleRoutes"
-import { anonymousProfile, anonymousTender, bidFromFormerSupplier, bidToFormerCorporate, scrubLinkedRecord, LINK_FIELDS, FORMER_MEMBER } from "./anonymise"
+import { ROLE_RECORDS, SIGN_IN_DAYS, REMOVE_DAYS, listRoles, roleDeletion, isOneOf, hasAdminRole, pendingItem, removeRoles } from "./deletionSteps"
 
-export const SIGN_IN_DAYS = 7
-export const REMOVE_DAYS = 30
+export { SIGN_IN_DAYS, REMOVE_DAYS, roleLabel, isOneOf, listRoles, roleDeletion, noticesDue, noticeText, formatDay } from "./deletionSteps"
+
 const DAY = 24 * 60 * 60 * 1000
-
-/** What each role is called on screen. */
-const ROLE_LABELS = {
-  sme: "SME / NGO", investor: "Funder", cmf: "Capital and market facilitator", catalyst: "Catalyst",
-  programsponsor: "Programme sponsor", advisor: "Advisor", intern: "Intern", associator: "Association",
-  procurement: "Corporate (BIG Prism)", admin: "BIG admin",
-}
-export const roleLabel = (role) => ROLE_LABELS[normaliseRoles([role])[0]] || String(role)
-
-/** Each role's own records, saved under the member's id. */
-const ROLE_RECORDS = {
-  sme: ["universalProfiles"],
-  procurement: ["universalProfiles"],
-  investor: ["MyuniversalProfiles"],
-  cmf: ["cmfProfiles", "MyuniversalProfiles"],
-  catalyst: ["catalystProfiles"],
-  programsponsor: ["programSponsorProfiles"],
-  advisor: ["advisorProfiles"],
-  intern: ["internProfiles"],
-  associator: ["associatorProfiles"],
-}
-/** Records under the member's id that belong to the whole account, removed with the last role. */
-const ACCOUNT_RECORDS = [
-  "bigEvaluations", "aiEvaluations", "aiProfileEvaluations", "aiFundabilityEvaluations", "aiFinancialEvaluations", "aiGovernanceEvaluation",
-  "aiLeadershipEvaluation", "aiLegitimacyEvaluation", "aiPitchEvaluations", "combinedEvaluations", "fundabilityEvaluations", "profileEvaluations",
-  "leadershipEvaluations", "financialData", "turnoverData", "employeeComposition", "governance", "riskData", "milestones", "smes",
-  "billingProfiles", "subscriptions", "userPreferences", "boardDirectors", "policies", "policyProcedures", "recoveryAreas",
-]
-/** Other members' records that point at this member (applications, deals, sessions). */
-const LINKED_RECORDS = [
-  "investorApplications", "smeApplications", "catalystApplications", "smeCatalystApplications", "supplierApplications",
-  "advisoryApplications", "SmeAdvisorApplications", "AdvisorApplications", "AdvisoryMatches", "internshipApplications",
-  "internApplications", "internshipRequest", "productApplications", "supplierReviews", "internshipRatings", "internReviews",
-]
-/** File folders saved under the member's id. */
-const ROLE_FOLDERS = {
-  sme: ["universalProfile", "universalProfiles", "company_logos", "logos", "company_letterhead", "org_structure", "privateDocuments", "fundingApplications", "productApplications", "specifications"],
-  procurement: ["universalProfile", "universalProfiles", "specifications"],
-  investor: ["MyuniversalProfile", "termsheets", "termSheets"],
-  cmf: ["cmfProfiles", "cmfDraftFiles", "MyuniversalProfile"],
-  catalyst: ["catalystProfiles", "support_termsheets"],
-  programsponsor: ["programSponsorDocuments", "internship_termsheets"],
-  advisor: ["advisorProfile", "advisorProfiles", "advisorDocs"],
-  intern: ["internProfiles", "cv_documents"],
-  associator: ["associatorProfiles"],
-}
-const ACCOUNT_FOLDERS = ["profile_images", "pictures", "signed_documents", "ndas", "messages", "documents", "users", "templates", "deliverables"]
-
-/** BIG Prism working records, bigPrism/{uid}/{kind}/{id}, deleted with the corporate role. */
-const PRISM_KINDS = ["tenders", "programmes", "requests", "decisions", "handoffs", "shortlist"]
-
 const canon = (r) => normaliseRoles([r])[0] || String(r || "").trim().toLowerCase()
-/** True when `role` is one of `roles`, whatever the spelling ("SME" and "SMSEs" are the same role). */
-export const isOneOf = (role, roles) => roles.some((r) => canon(r) === canon(role))
-
-const toMs = (v) => (v == null ? null : typeof v === "number" ? v : typeof v?.toMillis === "function" ? v.toMillis() : new Date(v).getTime())
-
-/** Every role on the user record, as saved (the roles map, roleArray and the old role text). Admin is left out. */
-export function listRoles(userData = {}) {
-  // One entry per role, whatever the spelling: the roles map's spelling wins, because the deletion dates live there.
-  const out = []
-  const seen = new Set()
-  const add = (r) => {
-    const s = String(r || "").trim()
-    const key = normaliseRoles([s])[0] || s.toLowerCase()
-    if (!s || key === "admin" || seen.has(key)) return
-    seen.add(key)
-    out.push(s)
-  }
-  Object.keys(userData.roles && typeof userData.roles === "object" ? userData.roles : {}).forEach(add)
-  ;(Array.isArray(userData.roleArray) ? userData.roleArray : []).forEach(add)
-  ;(typeof userData.role === "string" ? userData.role.split(",") : []).forEach(add)
-  return out
-}
-
-/**
- * Where one role is in the deletion: null when it isn't being deleted, otherwise
- * { stage: "signIn" | "hidden" | "due" | "removed", deletedAt, signInUntil, removeOn, daysToRemoval, daysToSignInEnd }.
- * Roles deleted before 24 Dec only have `deletedAt`; they follow the same days from that date.
- */
-export function roleDeletion(roleRecord, now = Date.now()) {
-  if (!roleRecord || typeof roleRecord !== "object") return null
-  if (roleRecord.removedAt) return { stage: "removed", removedAt: toMs(roleRecord.removedAt) }
-  if (roleRecord.deletedStatus !== true) return null
-  const deletedAt = toMs(roleRecord.deletedAt) ?? now
-  const signInUntil = toMs(roleRecord.signInUntil) ?? deletedAt + SIGN_IN_DAYS * DAY
-  const removeOn = toMs(roleRecord.removeOn) ?? deletedAt + REMOVE_DAYS * DAY
-  const stage = now < signInUntil ? "signIn" : now < removeOn ? "hidden" : "due"
-  return {
-    stage, deletedAt, signInUntil, removeOn,
-    daysToRemoval: Math.max(0, Math.ceil((removeOn - now) / DAY)),
-    daysToSignInEnd: Math.max(0, Math.ceil((signInUntil - now) / DAY)),
-    deletedBy: roleRecord.deletedBy || "self",
-  }
-}
 
 /**
  * The account at a glance: which roles can be opened, which are counting down, which are closed.
@@ -155,12 +61,7 @@ export function accountDeletionState(userData, now = Date.now()) {
  * here it comes back first, or a BIG admin who is also a member could only open the member role.
  */
 export function rolesToOpen(userData, now = Date.now()) {
-  const saved = [
-    ...(Array.isArray(userData?.roleArray) ? userData.roleArray : []),
-    ...(typeof userData?.role === "string" ? userData.role.split(",") : []),
-    ...Object.keys(userData?.roles && typeof userData.roles === "object" ? userData.roles : {}),
-  ]
-  const isAdmin = saved.some((r) => normaliseRoles([String(r || "").trim()])[0] === "admin")
+  const isAdmin = hasAdminRole(userData || {})
   const { open, closed, nothingOpen, anonymised } = accountDeletionState(userData, now)
   return { active: isAdmin ? ["Admin", ...open] : open, closed, nothingOpen: anonymised || (nothingOpen && !isAdmin) }
 }
@@ -180,7 +81,6 @@ async function markRecords(database, uid, roles, fields) {
 }
 
 const corporateIn = (roles) => roles.some((r) => canon(r) === "procurement")
-const supplierIn = (roles) => roles.some((r) => canon(r) === "sme")
 const actingUid = (uid) => auth?.currentUser?.uid || uid
 
 /**
@@ -245,32 +145,20 @@ export async function restoreRoles(uid, roles, database = db) {
   }
 }
 
-async function eachDoc(database, path, filters, fn, report, label) {
-  try {
-    const ref = collection(database, ...path)
-    const found = await getDocs(filters.length ? query(ref, ...filters.map(([f, v]) => where(f, "==", v))) : ref)
-    for (const d of found.docs) await fn(d)
-  } catch (error) { report.problems.push(`${label}: ${error?.message || error}`) }
-}
-
-/** Day 30 for tenders: the corporate's side, the supplier's side, or both. */
-async function removeTenderData(database, uid, { corporate, supplier, at }, report) {
-  if (corporate) {
-    await eachDoc(database, ["opportunities"], [["issuer_id", uid]], async (t) => {
-      const bids = await getDocs(query(collection(database, "tenderBids"), where("tenderId", "==", t.id)))
-      const invites = await getDocs(query(collection(database, "tenderInvites"), where("tenderId", "==", t.id)))
-      await setDoc(t.ref, anonymousTender(t.data(), { bids: bids.size, invites: invites.size, at }))
-      report.tenders++
-    }, report, "opportunities")
-    await eachDoc(database, ["tenderInvites"], [["issuerId", uid]], async (d) => { await deleteDoc(d.ref); report.tenders++ }, report, "tenderInvites")
-    await eachDoc(database, ["tenderBids"], [["issuerId", uid]], async (d) => { await updateDoc(d.ref, bidToFormerCorporate()); report.linked++ }, report, "tenderBids")
-    for (const kind of PRISM_KINDS) {
-      await eachDoc(database, ["bigPrism", uid, kind], [], async (d) => { await deleteDoc(d.ref); report.records++ }, report, `bigPrism/${kind}`)
-    }
-  }
-  if (supplier) {
-    await eachDoc(database, ["tenderBids"], [["bidderId", uid]], async (d) => { await updateDoc(d.ref, bidFromFormerSupplier()); report.tenders++ }, report, "tenderBids")
-    await eachDoc(database, ["tenderInvites"], [["supplierId", uid]], async (d) => { await deleteDoc(d.ref); report.tenders++ }, report, "tenderInvites")
+/** The website's side of the store that deletionSteps.js uses. */
+function webStore(database) {
+  const one = (d) => ({ id: d.id, path: d.ref.path.split("/"), data: d.data() })
+  return {
+    get: async (path) => { const s = await getDoc(doc(database, ...path)); return { exists: s.exists(), data: s.exists() ? s.data() : null } },
+    set: (path, data) => setDoc(doc(database, ...path), data),
+    update: (path, changes) => updateDoc(doc(database, ...path), changes),
+    remove: (path) => deleteDoc(doc(database, ...path)),
+    find: async (path, filters = []) => {
+      const ref = collection(database, ...path)
+      const found = await getDocs(filters.length ? query(ref, ...filters.map(([f, v]) => where(f, "==", v))) : ref)
+      return found.docs.map(one)
+    },
+    clearFolder: (prefix) => removeFolder(prefix),
   }
 }
 
@@ -288,125 +176,18 @@ async function removeFolder(path) {
 
 /**
  * Day 30: remove personal information for the given roles and keep the anonymous record.
- * BIG admins run it from Pending deletion. Returns a short report.
+ * BIG admins run it from Pending deletion; the server's daily run uses the same steps. Returns a short report.
  */
-export async function removePersonalData(uid, roles, { now = Date.now(), force = false } = {}, database = db) {
-  const userRef = doc(database, "users", uid)
-  const snap = await getDoc(userRef)
-  if (!snap.exists()) throw new Error("No user record for this account.")
-  const data = snap.data()
-  for (const role of roles) {
-    const d = roleDeletion(data.roles?.[role], now)
-    if (!force && (!d || d.stage !== "due")) throw new Error(`${roleLabel(role)} isn't due for removal yet.`)
-  }
-  const at = new Date(now).toISOString()
-  const remaining = listRoles(data).filter((r) => !isOneOf(r, roles) && roleDeletion(data.roles?.[r], now)?.stage !== "removed")
-  const wholeAccount = remaining.length === 0
-  const report = { records: 0, linked: 0, messages: 0, files: 0, tenders: 0, problems: [] }
-
-  // 1. The member's own records: replaced by the anonymous copy, unless a remaining role still uses them.
-  const keep = new Set(sameRecords(remaining))
-  const own = sameRecords(roles).filter((c) => !keep.has(c)).concat(wholeAccount ? ACCOUNT_RECORDS : [])
-  for (const name of own) {
-    try {
-      const ref = doc(database, name, uid)
-      const s = await getDoc(ref)
-      if (!s.exists()) continue
-      await setDoc(ref, anonymousProfile(s.data(), { roles, at }))
-      report.records++
-    } catch (error) { report.problems.push(`${name}: ${error?.message || error}`) }
-  }
-
-  // 2. Other members' records: their deal stays, the member's name becomes "Former member".
-  if (wholeAccount) {
-    for (const name of LINKED_RECORDS) {
-      for (const [field, side] of Object.entries(LINK_FIELDS)) {
-        try {
-          const found = await getDocs(query(collection(database, name), where(field, "==", uid)))
-          for (const d of found.docs) {
-            const changes = scrubLinkedRecord(d.data(), side)
-            if (changes) { await updateDoc(d.ref, changes); report.linked++ }
-          }
-        } catch (error) {
-          // Most collections don't have most link fields; only real failures are reported.
-          if (!/index|not-found/i.test(String(error?.message))) report.problems.push(`${name}.${field}: ${error?.message || error}`)
-        }
-      }
-    }
-
-    // 3. Messages: their own inbox goes; their messages in other inboxes keep the date and lose name and text.
-    try {
-      const mine = await getDocs(query(collection(database, "messages"), where("to", "==", uid)))
-      for (const d of mine.docs) {
-        if (d.data().type === "sent") await updateDoc(d.ref, { fromName: FORMER_MEMBER, sender: FORMER_MEMBER, fromEmail: null, content: "Removed when this account was deleted." })
-        else await deleteDoc(d.ref)
-        report.messages++
-      }
-      const sent = await getDocs(query(collection(database, "messages"), where("from", "==", uid)))
-      for (const d of sent.docs) {
-        if (d.data().type === "sent") await deleteDoc(d.ref)
-        else await updateDoc(d.ref, { fromName: FORMER_MEMBER, sender: FORMER_MEMBER, fromEmail: null, content: "Removed when the sender's account was deleted.", attachments: [], attachmentNames: [] })
-        report.messages++
-      }
-    } catch (error) { report.problems.push(`messages: ${error?.message || error}`) }
-  }
-
-  // 3b. Tenders and BIG Prism records.
-  if (corporateIn(roles) || supplierIn(roles)) await removeTenderData(database, uid, { corporate: corporateIn(roles), supplier: supplierIn(roles), at }, report)
-
-  // 4. Files.
-  const folders = [...new Set(roles.flatMap((r) => ROLE_FOLDERS[normaliseRoles([r])[0]] || []).concat(wholeAccount ? ACCOUNT_FOLDERS : []))]
-  for (const folder of folders) report.files += await removeFolder(`${folder}/${uid}`)
-
-  // 5. The user record.
-  const roleChanges = {}
-  for (const role of roles) roleChanges[role] = { removedAt: now, deletedStatus: true }
-  if (wholeAccount) {
-    await setDoc(userRef, {
-      anonymised: true, anonymisedAt: at, displayName: FORMER_MEMBER, deletionPending: false, deletionRoles: [],
-      formerRoles: listRoles(data), roles: { ...Object.fromEntries(listRoles(data).map((r) => [r, { removedAt: now, deletedStatus: true }])) },
-      roleArray: [], role: "", createdAt: data.createdAt || null,
-      // Step 2 (server, after D1) deletes the sign-in account, which still holds the email.
-      signInAccountRemoved: false,
-    })
-  } else {
-    const left = (Array.isArray(data.deletionRoles) ? data.deletionRoles : []).filter((r) => !isOneOf(r, roles))
-    await updateDoc(userRef, {
-      ...Object.fromEntries(Object.entries(roleChanges).map(([r, v]) => [`roles.${r}`, v])),
-      roleArray: (Array.isArray(data.roleArray) ? data.roleArray : []).filter((r) => !isOneOf(r, roles)),
-      role: (typeof data.role === "string" ? data.role.split(",").map((s) => s.trim()).filter((s) => s && !isOneOf(s, roles)) : []).join(","),
-      deletionRoles: left, deletionPending: left.length > 0,
-    })
-  }
-  return { ...report, wholeAccount }
-}
+export const removePersonalData = (uid, roles, options = {}, database = db) => removeRoles(webStore(database), uid, roles, options)
 
 /** Accounts waiting for deletion, for BIG admins. */
 export async function loadPendingDeletions(database = db, now = Date.now()) {
   const found = await getDocs(query(collection(database, "users"), where("deletionPending", "==", true)))
-  return found.docs.map((d) => {
-    const data = d.data()
-    const roles = (Array.isArray(data.deletionRoles) ? data.deletionRoles : []).map((role) => ({ role, ...(roleDeletion(data.roles?.[role], now) || {}) }))
-    return {
-      uid: d.id, email: data.email || "", name: data.companyName || data.displayName || data.fullName || data.username || data.email || d.id,
-      roles, notices: data.deletionNotices || {},
-    }
-  }).sort((a, b) => Math.min(...a.roles.map((r) => r.removeOn || Infinity)) - Math.min(...b.roles.map((r) => r.removeOn || Infinity)))
-}
-
-/** The day 7 and day 30 notices still to send for one pending account. */
-export function noticesDue(item) {
-  const out = []
-  for (const r of item.roles) {
-    const sent = item.notices?.[r.role] || {}
-    if (r.stage === "hidden" && !sent.day7) out.push({ role: r.role, kind: "day7", removeOn: r.removeOn })
-    if (r.stage === "due" && !sent.day30) out.push({ role: r.role, kind: "day30", removeOn: r.removeOn })
-  }
-  return out
+  return found.docs.map((d) => pendingItem(d.id, d.data(), now))
+    .sort((a, b) => Math.min(...a.roles.map((r) => r.removeOn || Infinity)) - Math.min(...b.roles.map((r) => r.removeOn || Infinity)))
 }
 
 export async function markNoticeSent(uid, role, kind, database = db) {
   await updateDoc(doc(database, "users", uid), { [`deletionNotices.${role}.${kind}`]: Date.now() })
 }
 
-export const formatDay = (ms) => new Date(ms).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" })
