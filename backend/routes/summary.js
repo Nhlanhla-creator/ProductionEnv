@@ -1,5 +1,6 @@
 /**
  * POST /api/summary/refresh   (signed-in users only)   body: { profileId }   updates the caller's own company
+ * POST /api/summary/all       BIG admins only: every company, from Admin > Settings > Profile privacy. Counts come back
  * GET  /api/summary/daily     Vercel's daily job only: it sends the CRON_SECRET setting. Off until that is set.
  */
 const crypto = require("crypto");
@@ -7,6 +8,7 @@ const express = require("express");
 const { rateLimit } = require("express-rate-limit");
 const { requireUser } = require("../middleware/gates");
 const { mayScore } = require("../score/saveScore");
+const { isAdmin } = require("../services/isAdmin");
 const { connectFirebase } = require("../services/firebaseSettings");
 const { saveSummary, saveAllSummaries } = require("../summary/saveSummary");
 
@@ -31,6 +33,18 @@ router.post("/refresh", requireUser, perPerson, async (req, res) => {
   } catch (error) {
     console.error("Summary could not be saved:", error.message);
     res.status(500).json({ success: false, code: "not_saved", error: "The summary could not be saved. Try again later." });
+  }
+});
+
+router.post("/all", requireUser, perPerson, async (req, res) => {
+  const db = connectFirebase()?.firestore();
+  if (!db) return res.status(503).json(OFF);
+  try {
+    if (!(await isAdmin(db, req.user))) return res.status(403).json({ success: false, code: "admins_only", error: "Only BIG admins can do this." });
+    res.json({ success: true, ...(await saveAllSummaries(db)) });
+  } catch (error) {
+    console.error("Summaries could not be saved:", error.message);
+    res.status(500).json({ success: false, code: "not_saved", error: "The summaries could not be saved. Try again later." });
   }
 });
 
