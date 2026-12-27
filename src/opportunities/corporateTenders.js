@@ -115,6 +115,7 @@ export function useCorporateTenders(uid, allowed = true) {
 /**
  * The bids on each tender whose bids have been opened. Until then they are sealed: the database refuses them, so none are asked for.
  * openedIds: ids of the published tenders with opened bids.
+ * Returns the bids by tender: a list once they have loaded, null if they couldn't be loaded, nothing while they are loading.
  */
 export function useBidsReceived(uid, openedIds, onError) {
   const [bids, setBids] = useState({});
@@ -123,21 +124,24 @@ export function useBidsReceived(uid, openedIds, onError) {
     setBids({});
     if (!uid || !key) return undefined;
     const stops = key.split(",").map((id) => onSnapshot(query(collection(db, "tenderBids"), where("issuerId", "==", uid), where("tenderId", "==", id)),
-      (s) => setBids((all) => ({ ...all, [id]: s.docs.map(bidFrom) })), (err) => { console.error("[tenders] bids not loaded:", err); onError?.(); }));
+      (s) => setBids((all) => ({ ...all, [id]: s.docs.map(bidFrom) })), (err) => { console.error("[tenders] bids not loaded:", err); setBids((all) => ({ ...all, [id]: null })); onError?.(); }));
     return () => stops.forEach((f) => f());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uid, key]);
   return bids;
 }
 
-/** How the suppliers' copies stand, by tender: { status, opened }. BIG sets status to removed when it takes one down. */
+/**
+ * How the suppliers' copies stand, by tender: { status, opened }. BIG sets status to removed when it takes one down.
+ * opened is true only once the database has confirmed it (bids_opened_at is null until then). Asking for the bids any sooner is refused.
+ */
 export function useMyPublished(uid) {
   const [mine, setMine] = useState({});
   useEffect(() => {
     setMine({});
     if (!uid) return undefined;
     return onSnapshot(query(collection(db, "opportunities"), where("issuer_id", "==", uid)),
-      (s) => setMine(Object.fromEntries(s.docs.map((d) => [d.id, { status: d.data().status, opened: !!d.data({ serverTimestamps: "estimate" }).bids_opened_at }]))), (err) => console.error("[tenders] published copies not loaded:", err));
+      (s) => setMine(Object.fromEntries(s.docs.map((d) => [d.id, { status: d.data().status, opened: !!d.data().bids_opened_at }]))), (err) => console.error("[tenders] published copies not loaded:", err));
   }, [uid]);
   return mine;
 }
