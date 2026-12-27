@@ -88,9 +88,10 @@ test("a preference counts once the corporate chooses it", () => {
 });
 
 test("the profile asks about ownership, with nothing chosen to start with", () => {
-  const q = profileSteps(["preferred_suppliers", "procurement"], {}).flatMap((s) => s.fields || []).find((f) => f.path === "requirements.ownershipPrefs");
-  if (q) expect(answer(q, {}, {})).toBeUndefined();
-  expect(q === undefined || !q.required).toBe(true);
+  const q = profileSteps(["find-suppliers"], {}).flatMap((s) => s.fields || []).find((f) => f.path === "requirements.ownershipPrefs");
+  expect(q).toBeTruthy();
+  expect(q.required).toBeFalsy();
+  expect(answer(q, {}, {})).toBeUndefined();
 });
 
 test("everything a corporate buys counts, in every province it works in", () => {
