@@ -32,8 +32,12 @@ import {
 // Notifications.jsx appears to be inside src/
 // Change this path only if your file is somewhere else.
 import { auth, db } from "./firebaseConfig";
+import { useNavigate } from "react-router-dom";
+import { dashboardOf, notificationPath } from "./messages/links";
+import { pendingInvite } from "./messages/model";
 
 const Notifications = () => {
+  const navigate = useNavigate();
   const [notifications, setNotifications] =
     useState([]);
 
@@ -417,6 +421,12 @@ const Notifications = () => {
       eventId: event.id,
       eventCollection:
         event.collectionName,
+
+      // Who to open in Messages while the invitation still needs an answer.
+      answerTo:
+        event.collectionName === "smeCalendarEvents" && pendingInvite(event, uid)
+          ? event.createdBy || ""
+          : "",
 
       category: "calendar",
 
@@ -942,14 +952,9 @@ const Notifications = () => {
       );
     }
 
-    /*
-     * Optional:
-     *
-     * If you want clicking a calendar notification
-     * to open your Calendar page, uncomment:
-     *
-     * window.location.href = "/calendar";
-     */
+    // A request that needs an answer opens in Messages, where it can be accepted; anything else opens the calendar.
+    setShowNotifications(false);
+    navigate(notificationPath(notification, dashboardOf(window.location.pathname)));
   };
 
   // --------------------------------------------------
@@ -968,29 +973,8 @@ const Notifications = () => {
             : ""
         }`}
         onClick={() => {
-          const opening =
-            !showNotifications;
-
-          setShowNotifications(
-            opening
-          );
-
-          /*
-           * This preserves the behaviour
-           * from your existing component:
-           * opening the dropdown marks
-           * everything as read.
-           *
-           * Remove this block if you want
-           * notifications to remain unread
-           * until each one is clicked.
-           */
-          if (
-            opening &&
-            unreadCount > 0
-          ) {
-            markAllAsRead();
-          }
+          // Each one stays unread until it is opened, or "Mark all as read" is pressed.
+          setShowNotifications((open) => !open);
         }}
         aria-label="Notifications"
       >
@@ -1080,6 +1064,14 @@ const Notifications = () => {
                           notification
                         )
                       }
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(event) => {
+                        if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+                          event.preventDefault();
+                          handleNotificationClick(notification);
+                        }
+                      }}
                     >
                       <div className="notification-icon-container">
                         {notification.category ===
@@ -1113,6 +1105,12 @@ const Notifications = () => {
                               notification.timestamp
                             )}
                           </span>
+
+                          {notification.answerTo && (
+                            <strong style={{ color: "#5d4037", textDecoration: "underline" }}>
+                              Answer this request
+                            </strong>
+                          )}
 
                           {notification.status && (
                             <span className="notification-status">
@@ -1389,6 +1387,19 @@ const Notifications = () => {
         
         .delete-notification:hover {
           color: #ff4444;
+        }
+
+        @media (max-width: 480px) {
+          .dropdown-menu {
+            position: fixed;
+            top: 64px;
+            left: 8px;
+            right: 8px;
+            width: auto;
+            max-height: calc(100vh - 80px);
+            margin-top: 0;
+            overflow-y: auto;
+          }
         }
       `}</style>
     </div>

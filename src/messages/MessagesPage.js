@@ -4,10 +4,10 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { ArrowLeft, CalendarDays, Check, FileText, Paperclip, PenLine, RotateCcw, Search, Send, Trash2, X } from "lucide-react"
+import { ArrowLeft, CalendarDays, Check, FileText, Forward, Paperclip, PenLine, RotateCcw, Search, Send, Trash2, X } from "lucide-react"
 import { ACCENTS, BRAND, FONT, INK, KIT_CSS, RADIUS, STATUS, TYPE, ui } from "../design/kit"
 import { linkSetting, PERSON, saveSetting } from "../services/settingsSync"
-import { buildConversations, canMarkRead, filesOf, isAgreement, openSlots, search, subjectFor, timeOf, when } from "./model"
+import { buildConversations, canMarkRead, filesOf, forwardedRequest, isAgreement, openSlots, search, subjectFor, timeOf, when } from "./model"
 import * as api from "./service"
 import { dashboardOf, linkFor, linkLabel, pathOn } from "./links"
 
@@ -134,17 +134,55 @@ function SignCard({ message, onAnswer, onAsk, upload }) {
   )
 }
 
-function MeetCard({ invite, name, calendar, onConfirm, onDecline }) {
+/** Sends a meeting request on to someone in the company. The request stays here, so either person can deal with it. */
+function ForwardCard({ invite, name, me, onForward, onClose }) {
+  const [team, setTeam] = useState(null)
+  const [to, setTo] = useState("")
+  const [note, setNote] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState("")
+  useEffect(() => { let on = true; api.teammates(me).then((t) => on && setTeam(t)).catch(() => on && setTeam([])); return () => { on = false } }, [me])
+  const person = team?.find((t) => t.uid === to)
+  const send = async () => {
+    setBusy(true); setProblem("")
+    try { await onForward(person, forwardedRequest(invite, name, note)) } catch { setProblem("It wasn't sent. Please try again."); setBusy(false) }
+  }
+  return (
+    <ActionCard colour={ACCENTS.violet} icon={Forward} title="Forward to my team" side={invite.title || ""}>
+      {team === null && <div role="status">Getting your team…</div>}
+      {team?.length === 0 && <div>Nobody else in your organisation has their own sign-in yet. Add them under Settings, Team Members, then forward this.</div>}
+      {team?.length > 0 && <>
+        <label style={{ display: "grid", gap: 6, fontSize: 14, fontWeight: 600, color: INK.ink }}>Who should see this?
+          <select value={to} onChange={(e) => setTo(e.target.value)} style={{ ...ui.field, ...TAP, fontWeight: 400 }}><option value="">Choose a person</option>{team.map((t) => <option key={t.uid} value={t.uid}>{t.name || t.email}</option>)}</select>
+        </label>
+        <label style={{ display: "grid", gap: 6, fontSize: 14, fontWeight: 600, color: INK.ink }}>Add a note (optional)
+          <textarea rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} style={{ ...ui.field, fontWeight: 400 }} />
+        </label>
+        <div style={{ fontSize: 13, color: INK.muted }}>They get the details and the times in their Messages. You still confirm the time here.</div>
+      </>}
+      <Problem>{problem}</Problem>
+      <Row>
+        {team?.length > 0 && <button type="button" disabled={!person || busy} onClick={send} style={{ ...PRIMARY, opacity: person ? 1 : 0.55 }}>{busy ? "Sending…" : "Forward"}</button>}
+        {team?.length === 0 && <Link to="/settings" style={{ ...PRIMARY, textDecoration: "none", display: "inline-flex", alignItems: "center" }}>Open Settings</Link>}
+        <button type="button" disabled={busy} onClick={onClose} style={PLAIN}>Go back</button>
+      </Row>
+    </ActionCard>
+  )
+}
+
+function MeetCard({ invite, name, me, calendar, onConfirm, onDecline, onForward }) {
   const slots = openSlots(invite)
   const [pick, setPick] = useState("")
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState("")
   const [reason, setReason] = useState(null) // null until they choose to decline
+  const [forwarding, setForwarding] = useState(false)
   const chosen = slots.find((s) => s.key === pick)
   const run = async (action, failed) => {
     setBusy(true); setProblem("")
     try { await action() } catch (e) { setProblem(e?.message || failed); setBusy(false) }
   }
+  if (forwarding) return <ForwardCard invite={invite} name={name} me={me} onClose={() => setForwarding(false)} onForward={async (...a) => { await onForward(...a); setForwarding(false) }} />
   if (reason !== null) {
     return (
       <ActionCard colour={ACCENTS.violet} icon={CalendarDays} title="Decline these times" side={invite.location || ""}>
@@ -173,6 +211,7 @@ function MeetCard({ invite, name, calendar, onConfirm, onDecline }) {
       <Row>
         <button type="button" disabled={!chosen || busy} style={{ ...PRIMARY, opacity: chosen ? 1 : 0.55 }} onClick={() => run(() => onConfirm(invite, chosen.slot), "That time wasn't saved. Please try again.")}>{busy ? "Saving…" : "Confirm this time"}</button>
         {onDecline && <button type="button" disabled={busy} onClick={() => setReason("")} style={PLAIN}>None of these suit me</button>}
+        {onForward && <button type="button" disabled={busy} onClick={() => setForwarding(true)} style={PLAIN}><Forward size={16} aria-hidden="true" />Forward to my team</button>}
         <a href={calendar} style={{ ...PLAIN, borderColor: "transparent" }}>Open my calendar</a>
       </Row>
     </ActionCard>
@@ -262,6 +301,9 @@ export default function MessagesPage() {
     read()
     return linkSetting(PERSON, uid, DRAFTS, draftsKey(uid), read)
   }, [uid, readOnly])
+  // A notification can open a conversation while this page is already showing.
+  const asksFor = new URLSearchParams(params).get("with") || ""
+  useEffect(() => { if (asksFor) { setId(asksFor); setReading(true); setStarting(false); setTab(asksFor.startsWith("big:") ? "big" : "") } }, [asksFor])
   const setDraft = (other, value) => setDrafts((d) => {
     const next = { ...d, [other]: value }
     if (!value) delete next[other]
@@ -389,7 +431,10 @@ export default function MessagesPage() {
                 {!big && !open.items.length && !open.need && <div style={{ margin: "auto", color: INK.muted, fontSize: 14 }}>Say hello to start the conversation.</div>}
                 {answered.map((m) => <div key={m.id} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14, fontWeight: 600, color: m.termsheetResponse.status === "declined" ? STATUS.bad : STATUS.good }}><Check size={18} aria-hidden="true" />{ANSWER[m.termsheetResponse.status] || "You answered"} the {isAgreement(m) ? "agreement" : "term sheet"}</div>)}
                 {!readOnly && open.need?.kind === "sign" && <SignCard key={open.need.message.id} message={open.need.message} upload={(mid, f) => api.uploadSigned(uid, mid, f)} onAsk={() => ask("")} onAnswer={(a) => api.answerTermSheet({ ...a, me: uid, name: me, toName: open.name })} />}
-                {!readOnly && open.need?.kind === "meet" && <MeetCard key={open.need.invite.docId} invite={open.need.invite} name={open.name} calendar={pathOn(dashboard, "/calendar")} onConfirm={async (invite, slot) => { const done = await api.confirmTime({ invite, slot, me: uid, name: me }); setNote(done?.told === false ? `Booked. It's in your calendar, but the message to ${open.name} wasn't sent. Please send them one.` : `Booked. It's in your calendar, and ${open.name} has been told.`) }}
+                {!readOnly && open.need?.kind === "meet" && <MeetCard key={open.need.invite.docId} invite={open.need.invite} name={open.name} me={uid} onForward={dashboard.personal ? undefined : async (person, { subject, text: words }) => {
+                  await api.sendMessage({ me: uid, name: me || (await api.myName(uid)), to: person.uid, toName: person.name || person.email, subject, text: words })
+                  setNote(`Forwarded to ${person.name || person.email}.`)
+                }} calendar={pathOn(dashboard, "/calendar")} onConfirm={async (invite, slot) => { const done = await api.confirmTime({ invite, slot, me: uid, name: me }); setNote(done?.told === false ? `Booked. It's in your calendar, but the message to ${open.name} wasn't sent. Please send them one.` : `Booked. It's in your calendar, and ${open.name} has been told.`) }}
                   onDecline={api.isInterview(open.need.invite) ? async (invite, reason) => { const done = await api.answerInvite({ invite, reason, me: uid, name: me }); setNote(done.told ? `Declined. ${open.name} has been told and can suggest other times.` : `Declined, but the message to ${open.name} wasn't sent. Please send them one.`) } : undefined} />}
                 {!readOnly && open.need?.kind === "quote" && (
                   <ActionCard colour={ACCENTS.teal} icon={FileText} title="They want a quote">

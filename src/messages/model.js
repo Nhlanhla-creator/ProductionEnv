@@ -181,3 +181,13 @@ export function when(ms, now = new Date()) {
   if (days > 1 && days < 7) return d.toLocaleDateString("en-ZA", { weekday: "short" })
   return d.toLocaleDateString("en-ZA", { day: "numeric", month: "short", ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }) })
 }
+
+/** The words a teammate gets when a meeting request is forwarded to them. Only what the request itself says. */
+export function forwardedRequest(invite, from, note = "", now = Date.now()) {
+  const times = openSlots(invite, now).map((s) => `- ${s.at.toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long" })}, ${s.start}${s.end ? ` to ${s.end}` : ""}`)
+  const title = invite.title || "Meeting"
+  return {
+    subject: `Meeting request: ${title}`.slice(0, 300),
+    text: [note.trim(), `${from} asked to meet: ${title}.`, invite.location && `Where: ${invite.location}`, invite.description, times.length && `Times offered:\n${times.join("\n")}`].filter(Boolean).join("\n\n"),
+  }
+}
