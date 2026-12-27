@@ -93,6 +93,9 @@ const dueDateColor = (dueDate) => {
 const isOverdue = (a) =>
   !!a.dueDate && a.status !== "Done" && a.status !== "completed" && new Date(a.dueDate) < new Date();
 
+/** Still to do: not archived and not finished. */
+export const openActions = (m) => (m.actions || []).filter((a) => a && !a.archived && a.status !== "Done" && a.status !== "completed");
+
 const statusBadge = (status) => {
   const map = {
     "Not Done": { bg: "#FFEBEE", color: "#C62828" },
@@ -1847,7 +1850,7 @@ BIG Marketplace Team`;
             { value: meetings.length, label: "Total Meetings" },
             { value: meetings.filter((m) => m.isRecurring).length, label: "Recurring Meetings" },
             { value: [...new Set(meetings.flatMap((m) => m.departments || []))].length, label: "Active Departments" },
-            { value: meetings.reduce((s, m) => s + (m.actions || []).filter((a) => !a.archived).length, 0), label: "Open Actions" },
+            { value: meetings.reduce((s, m) => s + openActions(m).length, 0), label: "Open Actions" },
           ].map((k) => (
             <div key={k.label} style={{ backgroundColor: "#fdfcfb", padding: "15px", borderRadius: "4px", border: "2px solid #e8ddd4", textAlign: "center" }}>
               <div style={{ fontSize: "24px", fontWeight: "bold", color: "#372C27" }}>{k.value}</div>

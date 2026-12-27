@@ -1,5 +1,5 @@
 import { loadTeam, nameOf } from "../companyMeetings";
-import { named } from "../../preview/actionModel";
+import { fromMeetingAction, named } from "../../preview/actionModel";
 
 let mockDocs = {}, mockTeam = [];
 jest.mock("../../../firebaseConfig", () => ({ auth: { currentUser: { uid: "me", email: "me@x.co", displayName: "" } }, db: {} }));
@@ -25,4 +25,8 @@ test("each person is listed once", async () => {
 });
 test("an owner saved as an email address shows by name", () => {
   expect(named([{ owner: "me@x.co", ownerUid: "me" }, { owner: "Kgomotso" }], [{ uid: "me", name: "Lindiwe Ndlovu" }]).map((a) => a.owner)).toEqual(["Lindiwe Ndlovu", "Kgomotso"]);
+});
+test("a finished company action is finished in the register, whichever word its record uses", () => {
+  const m = { id: "m", title: "RAP" };
+  expect(["Done", "completed", "In Progress"].map((status) => fromMeetingAction({ id: "a1", status }, m).status)).toEqual(["done", "done", "open"]);
 });

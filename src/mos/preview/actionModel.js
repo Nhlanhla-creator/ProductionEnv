@@ -19,7 +19,7 @@ export function fromMeetingAction(a, m) {
     text: a.title || "(no description)", owner: a.assignedTo || "Unassigned", ownerUid: a.ownerUid || null,
     module: functionOf(m), tier: tierOf(m), source: m.title || "Company meeting",
     due: dayLabel(due), dueISO: due, original: dayLabel(original), originalISO: original,
-    slips: (a.dueDateChanges || []).length, status: a.status === "Done" ? "done" : "open", evidence: !!a.evidenceNote, evidenceNote: a.evidenceNote || "",
+    slips: (a.dueDateChanges || []).length, status: ["Done", "completed"].includes(a.status) ? "done" : "open", evidence: !!a.evidenceNote, evidenceNote: a.evidenceNote || "",
   };
 }
 export const meetingActions = (meetings) => meetings.flatMap((m) => (m.actions || []).filter((a) => a && a.id && !a.archived).map((a) => fromMeetingAction(a, m)));
