@@ -174,31 +174,31 @@ setStats({
 
   const cards = [
     {
-      title: "Events Scheduled",
+      title: "Meetings confirmed",
       value: stats.scheduled ?? 0,
       description:
-        "Scheduled events awaiting completion",
+        "With people on BIG. Company meetings are counted further down",
       className: "scheduled-card",
     },
     {
-      title: "Events Completed",
+      title: "Meetings completed",
       value: stats.completed,
       description:
-        "Events successfully completed",
+        "Meetings with people on BIG",
       className: "completed-card",
     },
     {
-      title: "Events Cancelled",
+      title: "Meetings cancelled",
       value: stats.cancelled,
       description:
-        "Events that were cancelled",
+        "Meetings with people on BIG",
       className: "cancelled-card",
     },
     {
-      title: "Events Rescheduled",
+      title: "Meetings rescheduled",
       value: stats.rescheduled,
       description:
-        "Events moved to another date or time",
+        "Moved to another date or time",
       className: "rescheduled-card",
     },
   ];

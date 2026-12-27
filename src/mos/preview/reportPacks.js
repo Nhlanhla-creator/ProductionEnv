@@ -8,7 +8,7 @@ import React, { useMemo, useState } from "react";
 import { Lock, Download, CheckCircle2 } from "lucide-react";
 import { analyseRows } from "./chartKit";
 import { T, Card, Pill, tint, th, td } from "./ui";
-import { REPORT_KPIS } from "./report";
+import { functionKpis } from "./report";
 import { useSession } from "./session";
 
 // item: [id, label, kind, flag, note, sample value]; flag: "req" (required by the agreement), "opt", "na" (no data), "restricted" (totals only)
@@ -56,12 +56,12 @@ const PROFILES = {
   ],
 };
 const generic = (mod) => [
-  { id: "board", name: `Board: monthly ${mod.label} pack`, recipient: "Board of directors", scopes: ["Whole company"], periods: ["November 2026"], source: `Board ${mod.label} template, v1`, items: Object.values(REPORT_KPIS[mod.id] || {}).flat().slice(0, 6).map((k, i) => [`k${i}`, k[0], "KPI", i < 2 ? "req" : "opt", i < 2 ? "Board standing item" : undefined]) },
+  { id: "board", name: `Board: monthly ${mod.label} pack`, recipient: "Board of directors", scopes: ["Whole company"], periods: ["November 2026"], source: `Board ${mod.label} template, v1`, items: Object.values(functionKpis(mod.id) || {}).flat().slice(0, 6).map((k, i) => [`k${i}`, k[0], "KPI", i < 2 ? "req" : "opt", i < 2 ? "Board standing item" : undefined]) },
 ];
 const FLAG = { req: ["Required", T.ink], opt: ["Optional", T.muted], na: ["No data", T.bad], restricted: ["Totals only", "#7E4F7A"] };
 
 const norm = (x) => x.toLowerCase().replace(/^total /, "").replace(/\(.*\)/, "").trim();
-const kpiOf = (mod, label) => Object.values(REPORT_KPIS[mod.id] || {}).flat().find((x) => norm(label).startsWith(norm(x[0])) || norm(x[0]).startsWith(norm(label)));
+const kpiOf = (mod, label) => Object.values(functionKpis(mod.id) || {}).flat().find((x) => norm(label).startsWith(norm(x[0])) || norm(x[0]).startsWith(norm(label)));
 // Chart analysis for a pack line, from the KPI's history against its target (same rules as "Analyse this chart").
 const analysisOf = (mod, label) => {
   const k = kpiOf(mod, label);
@@ -71,7 +71,7 @@ const analysisOf = (mod, label) => {
 };
 const valueOf = (mod, label, given) => {
   if (given) return given;
-  const k = Object.values(REPORT_KPIS[mod.id] || {}).flat().find((x) => norm(label).startsWith(norm(x[0])) || norm(x[0]).startsWith(norm(label)));
+  const k = Object.values(functionKpis(mod.id) || {}).flat().find((x) => norm(label).startsWith(norm(x[0])) || norm(x[0]).startsWith(norm(label)));
   return k ? `${k[2]}${k[1] && k[1] !== "" ? ` ${k[1]}` : ""}` : null;
 };
 

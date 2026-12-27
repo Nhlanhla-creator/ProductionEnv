@@ -6,7 +6,7 @@
 import { STATUS, actionState } from "./ui";
 import { FUNCTION_STRATEGY, RISKS, ACTIONS, ATTENDANCE, HEALTH_CATS, KPIS, TRAINING, PAGE_ALIAS } from "./data";
 import { FUNCTION_STAGES } from "./stages";
-import { REPORT_KPIS, status as kpiStatus } from "./report";
+import { functionKpis, status as kpiStatus } from "./report";
 import { FUNDING, PASSPORT, SME_ITEMS, GOV_ITEMS } from "./readiness";
 import { FINDINGS } from "./diagnostic";
 import { SEED_IDEAS } from "./ideas";
@@ -17,7 +17,7 @@ const low = (t) => (t && !/^[A-Z]{2}/.test(t) ? t.charAt(0).toLowerCase() + t.sl
 const money = (v) => (v >= 1e6 ? `R${(v / 1e6).toFixed(1)}m` : `R${Math.round(v / 1000)}k`);
 const show = (v, u) => (u === "R m" ? `R${v}m` : u === "R k" ? `R${v}k` : u === "R" ? `R${v}` : u === "%" ? `${v}%` : u ? `${v} ${u}` : `${v}`);
 let KPI_SRC = null; // set per call when the Where scope uses a different sample, such as a group
-const kpisOf = (id) => Object.values((KPI_SRC ? KPI_SRC(id) : REPORT_KPIS[id]) || {}).flat();
+const kpisOf = (id) => Object.values((KPI_SRC ? KPI_SRC(id) : functionKpis(id)) || {}).flat();
 const offTarget = (k) => (k[4] === "up" ? k[2] < k[3] : k[2] > k[3]);
 const slope = (k) => (k[5][5] - k[5][0]) / 5;
 const worsening = (k) => (k[4] === "up" ? slope(k) < 0 : slope(k) > 0);

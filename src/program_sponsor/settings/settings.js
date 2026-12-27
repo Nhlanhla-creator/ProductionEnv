@@ -359,7 +359,7 @@ const ProgramSponsorSettings = () => {
                       lineHeight: "1.5",
                     }}
                   >
-                    Permanently remove one of your program sponsor roles. This action cannot be undone.
+                    Pick one or more roles to delete. Their details are removed after 30 days.
                   </p>
                   <button
                     onClick={() => setDeleteDialog("roles")}

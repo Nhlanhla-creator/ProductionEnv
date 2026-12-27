@@ -6,12 +6,18 @@ import {
   signOut as firebaseSignOut,
 } from 'firebase/auth';
 import { lastActivity, noteActivity } from './sharedActivity';
+import { endSession, ensureSession, idleLimit, sessionEnded } from './staySignedIn';
+
+// The first answer from Firebase on a page tells us whether someone was already signed in. useAuth runs in many
+// components, so this is checked once for the whole page, not once for each.
+let firstAnswer = true;
+let ending = false;
+export const resetPageCheck = () => { firstAnswer = true; ending = false; };
 
 export const useAuth = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const INACTIVITY_MS = 30 * 60 * 1000; 
   const WARNING_MS = 90 * 1000; // show warning 90 seconds before logout
 
   const lastActivityRef = useRef(Date.now());
@@ -47,7 +53,7 @@ export const useAuth = () => {
 
   const updateIdleSeconds = () => {
     const last = lastActivity(lastActivityRef.current);
-    if (Date.now() - last < INACTIVITY_MS - WARNING_MS) {
+    if (Date.now() - last < idleLimit() - WARNING_MS) {
       // Active in another tab: no need to ask here.
       setShowIdleModal(false);
       showIdleModalRef.current = false;
@@ -55,7 +61,7 @@ export const useAuth = () => {
       scheduleInactivityTimer();
       return;
     }
-    const deadline = last + INACTIVITY_MS;
+    const deadline = last + idleLimit();
     const msLeft = Math.max(0, deadline - Date.now());
     setIdleSecondsLeft(Math.ceil(msLeft / 1000));
     if (msLeft <= 0) {
@@ -83,7 +89,7 @@ export const useAuth = () => {
 
     // Schedule the actual logout
     timerRef.current = setTimeout(async () => {
-      if (idleFor() < INACTIVITY_MS) return scheduleInactivityTimer(); // active in another tab
+      if (idleFor() < idleLimit()) return scheduleInactivityTimer(); // active in another tab
       // Clean up UI state first
       try {
         setShowIdleModal(false);
@@ -103,12 +109,12 @@ export const useAuth = () => {
       } catch (e) {
         console.warn('Error auto-signing out due to inactivity', e);
       }
-    }, Math.max(0, INACTIVITY_MS - start));
+    }, Math.max(0, idleLimit() - start));
 
     // Schedule warning modal
-    const warnDelay = Math.max(0, INACTIVITY_MS - WARNING_MS - start);
+    const warnDelay = Math.max(0, idleLimit() - WARNING_MS - start);
     warnTimerRef.current = setTimeout(() => {
-      if (idleFor() < INACTIVITY_MS - WARNING_MS) return scheduleInactivityTimer(); // active in another tab
+      if (idleFor() < idleLimit() - WARNING_MS) return scheduleInactivityTimer(); // active in another tab
       setShowIdleModal(true);
       showIdleModalRef.current = true; // Pause activity tracking
       startCountdown();
@@ -147,6 +153,23 @@ export const useAuth = () => {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (u) => {
+      if (u && ending) return; // the sign-out below is on its way
+      if (u && firstAnswer && sessionEnded(u.uid)) {
+        // Their session ended while the site was closed. Nothing is shown as signed in until the sign-out is done.
+        firstAnswer = false;
+        ending = true;
+        try {
+          await firebaseSignOut(auth);
+        } catch (e) {
+          console.warn('Could not end an old session', e);
+        }
+        return;
+      }
+      firstAnswer = false;
+      ending = false;
+      if (u) ensureSession(u.uid);
+      else endSession();
+
       setUser(u);
       userRef.current = u;
       setLoading(false);

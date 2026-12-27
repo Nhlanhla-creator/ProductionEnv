@@ -7,7 +7,7 @@ import { onAuthStateChanged } from "firebase/auth"
 import { doc, getDoc, setDoc } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
 import { INK, ui } from "../../design/kit"
-import { mergePrivate, splitPrivate, verificationScore } from "../advisorModel"
+import { mergePrivate, splitPrivate } from "../advisorModel"
 import { contactRef, privateRef, saveContact } from "../advisorPrivate"
 import AdvisorMyProfile from "./AdvisorMyProfile"
 import EditProfile from "./EditProfile"
@@ -29,6 +29,7 @@ export default function AdvisorProfile() {
   const [failed, setFailed] = useState(false)
   const [editing, setEditing] = useState(null)
   const [saved, setSaved] = useState(false)
+  const [verified, setVerified] = useState(false)
 
   useEffect(() => onAuthStateChanged(auth, (u) => setUser(u || null)), [])
   const load = () => {
@@ -68,12 +69,13 @@ export default function AdvisorProfile() {
       ...(Object.values(done).every(Boolean) && { profileSubmitted: true }),
     }, { merge: true })
   }
+  // My Profile passes on whether they're verified, because only it has loaded the track record that counts towards it.
   // Reads the profile again, so the form never reopens on answers that have since changed.
-  const openForm = (section) => { setSaved(false); load().then((d) => { if (d) setEditing(partFor(section, d.form)); window.scrollTo(0, 0) }) }
+  const openForm = (section, isVerified) => { setSaved(false); setVerified(isVerified === true); load().then((d) => { if (d) setEditing(partFor(section, d.form)); window.scrollTo(0, 0) }) }
   const onBack = (didSave) => { setSaved(!!didSave); load().then(() => { setEditing(null); window.scrollTo(0, 0) }) }
 
   if (editing || !started) {
-    return <EditProfile start={form} firstTime={!started} startPart={editing || "about"} verified={verificationScore(profile).verified} onSave={onSave} onBack={onBack} />
+    return <EditProfile start={form} firstTime={!started} startPart={editing || "about"} verified={verified} onSave={onSave} onBack={onBack} />
   }
   return <AdvisorMyProfile onEdit={openForm} saved={saved} />
 }

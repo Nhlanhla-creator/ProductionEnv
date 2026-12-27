@@ -6,10 +6,11 @@
  */
 import React, { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { T, Card, Pill, ModuleTag, tint, th, td, PREVIEW_TODAY } from "./ui";
+import { T, Card, Pill, ModuleTag, tint, th, td, PREVIEW_TODAY, actionState, actionDue, todayFor } from "./ui";
 import { moduleById } from "./data";
 import { useSetup } from "./setup";
 import { useSessionPart, peekSession } from "./session";
+import { ActionEditor, useActions } from "./actions";
 
 // [id, title, next step, step type, who has it now, accountable owner, days from today (negative = late), status, primary action, source, evidence]
 const Q = {
@@ -94,16 +95,28 @@ function itemsFor(mod) {
   return ids.flatMap((id) => (Q[id] || []).map(([key, title, next, type, now, owner, d, status, action, source, evidence]) => ({ key, module: id, title, next, type, now, owner, d, status, action, source, evidence })));
 }
 
+/** Open actions from the one register, shown as work. They are changed in the register, never copied here. */
+function actionItems(actions, mod) {
+  return actions.filter((a) => a.status !== "done" && (!mod || a.module === mod.id)).map((a) => {
+    const late = actionState(a) === "overdue", due = actionDue(a);
+    return { key: `action:${a.home ? `${a.home.meetingId}/${a.home.actionId}` : a.id}`, act: a, module: a.module, title: a.text, next: "Update it, or close it with evidence", type: "Person", now: a.owner, owner: a.owner,
+      d: due ? Math.round((due - todayFor(a)) / 86400000) : 0, day: a.due, noDate: !due, status: late ? "overdue" : "due", source: `Action ${a.id}, raised in ${a.source}`, evidence: "What shows it is done" };
+  }).filter((x) => mod || x.status === "overdue");
+}
+
 /** The queue for one function, or the exceptions across every function on the whole-company view. */
 export function WorkQueue({ mod }) {
   const { sourcing } = useSetup();
   // The whole-company view keeps the exceptions it opened with, so one you have just dealt with moves to Done instead of vanishing.
   const [exceptions] = useState(() => new Set((peekSession("queue:items") || itemsFor(null)).filter((x) => NEEDS.slice(0, 3).includes(x.status)).map((x) => x.key)));
-  const [items, setItems] = useSessionPart("queue:items", () => itemsFor(null), (x) => (mod ? x.module === mod.id : exceptions.has(x.key)));
+  const [edit, setEdit] = useState(null);
+  const register = useActions();
+  const [tasks, setItems] = useSessionPart("queue:items", () => itemsFor(null), (x) => (mod ? x.module === mod.id : exceptions.has(x.key)));
+  const items = [...tasks, ...actionItems(register ? register.actions : [], mod)];
   const [view, setView] = useState("needs");
   const [open, setOpen] = useState(null);
   const [reason, setReason] = useState("");
-  const set = (key, patch) => setItems(items.map((x) => (x.key === key ? { ...x, ...patch } : x)));
+  const set = (key, patch) => setItems(tasks.map((x) => (x.key === key ? { ...x, ...patch } : x)));
   const counts = { needs: items.filter((x) => NEEDS.includes(x.status)).length, waiting: items.filter((x) => x.status === "waiting").length, done: items.filter((x) => ["passed", "na"].includes(x.status)).length, all: items.length };
   const rows = items.filter((x) => (view === "needs" ? NEEDS.includes(x.status) : view === "waiting" ? x.status === "waiting" : view === "done" ? ["passed", "na"].includes(x.status) : true))
     .sort((a, b) => NEEDS.indexOf(a.status) - NEEDS.indexOf(b.status) || a.d - b.d);
@@ -132,7 +145,7 @@ export function WorkQueue({ mod }) {
                   </td>
                   <td style={td}><span style={{ fontSize: 10, fontWeight: 800, color: "#fff", background: TYPE_COLOR[x.type], borderRadius: 5, padding: "1px 6px", marginRight: 6 }}>{x.type}</span><span style={{ fontSize: 13, color: T.ink }}>{x.now}</span></td>
                   <td style={{ ...td, fontSize: 13 }}>{x.owner}</td>
-                  <td style={{ ...td, whiteSpace: "nowrap", fontWeight: 700, color: x.d < 0 && NEEDS.includes(x.status) ? T.bad : T.ink }}>{dateOf(x.d)}<div style={{ fontSize: 11, fontWeight: 500, color: T.muted }}>{when(x.d)}</div></td>
+                  <td style={{ ...td, whiteSpace: "nowrap", fontWeight: 700, color: x.d < 0 && NEEDS.includes(x.status) ? T.bad : T.ink }}>{x.act ? x.day : dateOf(x.d)}<div style={{ fontSize: 11, fontWeight: 500, color: T.muted }}>{x.noDate ? "" : when(x.d)}</div></td>
                 </tr>
                 {isOpen && (
                   <tr><td colSpan={6} style={{ ...td, background: tint(c, "0D") }}>
@@ -141,12 +154,12 @@ export function WorkQueue({ mod }) {
                       <div><div style={{ fontSize: 11, color: T.muted }}>Evidence needed to close</div>{x.evidence}</div>
                       <div><div style={{ fontSize: 11, color: T.muted }}>Step type</div>{x.type === "Person" ? "A person does this step" : x.type === "System" ? "Growth Suite or a connected system does this step" : "Handed to someone else; we follow up"}</div>
                     </div>
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                    {x.act ? <button onClick={() => setEdit(x.act)} style={{ border: "none", background: T.shale, color: "#fff", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Update this action</button> : <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
                       <button onClick={() => { set(x.key, { status: "passed" }); setOpen(null); }} style={{ border: "none", background: T.shale, color: "#fff", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{x.action}</button>
                       {x.status !== "waiting" && <button onClick={() => set(x.key, { status: "waiting", type: "Handoff" })} style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer", color: T.ink }}>Hand off</button>}
                       <input aria-label="Reason it does not apply" placeholder="Reason it does not apply" value={reason} onChange={(e) => setReason(e.target.value)} style={{ border: `1px solid ${T.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 12, minWidth: 200 }} />
                       <button disabled={!reason.trim()} onClick={() => { set(x.key, { status: "na", next: `Not applicable: ${reason.trim()}` }); setReason(""); setOpen(null); }} style={{ border: `1px solid ${T.line}`, background: "#fff", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: reason.trim() ? "pointer" : "not-allowed", color: reason.trim() ? T.ink : T.muted }}>Mark not applicable</button>
-                    </div>
+                    </div>}
                   </td></tr>
                 )}
               </React.Fragment>
@@ -159,6 +172,7 @@ export function WorkQueue({ mod }) {
         <span>Missing record: we expected it and it is not in. Failed check: it is in, but the check failed. Not applicable needs a reason.</span>
         <span><Pill color="#fff" bg={TYPE_COLOR.Person}>Person</Pill> <Pill color="#fff" bg={TYPE_COLOR.System}>System</Pill> <Pill color="#fff" bg={TYPE_COLOR.Handoff}>Handoff</Pill></span>
       </div>
+      {edit && <ActionEditor a={edit} onClose={() => setEdit(null)} />}
     </Card>
   );
 }

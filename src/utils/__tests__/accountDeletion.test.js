@@ -1,5 +1,5 @@
 jest.mock("../../firebaseConfig", () => ({ __esModule: true, db: {}, storage: {} }))
-import { roleDeletion, accountDeletionState, listRoles, noticesDue, roleLabel } from "../accountDeletion"
+import { roleDeletion, accountDeletionState, listRoles, noticesDue, roleLabel, rolesToOpen } from "../accountDeletion"
 
 const DAY = 24 * 60 * 60 * 1000
 const start = Date.UTC(2026, 11, 24)
@@ -70,5 +70,24 @@ describe("roleLabel", () => {
   it("names roles the way members see them", () => {
     expect(roleLabel("SMSEs")).toBe("SME / NGO")
     expect(roleLabel("Investor")).toBe("Funder")
+  })
+})
+
+describe("rolesToOpen, what sign-in offers", () => {
+  const now = new Date(2026, 11, 24).getTime()
+  test("a BIG admin who is also an SME chooses between both", () => {
+    expect(rolesToOpen({ role: "SMSE,Admin", roleArray: ["SMSE", "Admin"] }, now).active).toEqual(["Admin", "SMSE"])
+    expect(rolesToOpen({ roleArray: ["admin", "SME"], roles: { SME: {} } }, now).active).toEqual(["Admin", "SME"])
+  })
+  test("an admin with no other role goes straight to admin, and is never sent to the deletion notice", () => {
+    expect(rolesToOpen({ role: "Admin" }, now)).toMatchObject({ active: ["Admin"], nothingOpen: false })
+    const gone = { roleArray: ["Admin", "SME"], roles: { SME: { deletedStatus: true, deletedAt: now - 20 * 864e5 } } }
+    expect(rolesToOpen(gone, now)).toMatchObject({ active: ["Admin"], nothingOpen: false })
+  })
+  test("everyone else is offered exactly what they were before", () => {
+    const sme = { role: "SMSE", roleArray: ["SMSE", "Intern"] }
+    expect(rolesToOpen(sme, now).active).toEqual(accountDeletionState(sme, now).open)
+    expect(rolesToOpen({ anonymised: true, role: "Admin" }, now).nothingOpen).toBe(true)
+    expect(listRoles({ roleArray: ["Admin", "SME"] })).toEqual(["SME"]) // Admin still can't be deleted
   })
 })

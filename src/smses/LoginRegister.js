@@ -49,7 +49,9 @@ import FormInput from "./FormInput";
 import RoleCard from "./RoleCard";
 import AdvisorCriteriaModal from "./AdvisorCriteriaModal";
 import { canSkipEmailVerification } from "./verifySkip";
-import { accountDeletionState } from "../utils/accountDeletion";
+import { rolesToOpen } from "../utils/accountDeletion";
+import StaySignedInTick from "./StaySignedInTick";
+import { rememberSignIn } from "./hooks/staySignedIn";
 
 // Set to false if you have not deployed the optional recoverIncompleteSignup
 // Cloud Function. When false (or when the function is missing) the app simply
@@ -616,6 +618,8 @@ const isProfileComplete = (snap) => {
 
   return data.registrationCompleted === true && !!data.username;
 };
+
+  const [staySignedIn, setStaySignedIn] = useState(false);
 
   const resetRegistrationForm = (keepEmail = "") => {
     setEmail(keepEmail);
@@ -1278,6 +1282,8 @@ const isProfileComplete = (snap) => {
         return;
       }
 
+      rememberSignIn(refreshedUser.uid, staySignedIn, userDocSnap.data());
+
       // Profile is complete — the only thing missing is the email link.
       // Keep them signed in and drop them on the verification screen so
       // "Resend verification email" works.
@@ -1314,12 +1320,12 @@ const isProfileComplete = (snap) => {
 
       // Account deletion (ADM-11): a deleted role can still be opened for its first 7 days (with a
       // countdown); after that it's closed, and with nothing open the member sees the deletion notice.
-      const deletion = accountDeletionState(userData);
+      const deletion = rolesToOpen(userData);
       if (deletion.nothingOpen) {
         navigate("/RetrieveAccount");
         return;
       }
-      const activeRoles = deletion.open.map((name) => ({ name }));
+      const activeRoles = deletion.active.map((name) => ({ name }));
       const deletedRoles = deletion.closed.map((r) => ({
         name: r.role,
         deletedStatus: true,
@@ -2676,6 +2682,8 @@ const handleAdvisorCriteriaCancel = () => {
         showPassword={showPassword}
         onTogglePassword={() => setShowPassword(!showPassword)}
       />
+
+      <StaySignedInTick checked={staySignedIn} onChange={setStaySignedIn} />
 
       <button type="submit" className="primary-btn" disabled={isLoading}>
         {isLoading ? (
