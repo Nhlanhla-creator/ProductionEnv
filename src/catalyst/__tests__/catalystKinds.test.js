@@ -3,7 +3,7 @@ import fs from "fs"
 import path from "path"
 import React from "react"
 import { render, screen, fireEvent, waitFor } from "@testing-library/react"
-import { CATALYST_KINDS, goalsForKinds, keepGoalsFor, kindsOf, guessKinds, toggleKind, cleanKinds } from "../catalystKinds"
+import { CATALYST_KINDS, goalsForKinds, keepGoalsFor, kindsOf, guessKinds, toggleKind, cleanKinds, goalsOf } from "../catalystKinds"
 
 const mockSaved = []
 let mockUser = {}
@@ -112,4 +112,11 @@ describe("the one-time question", () => {
     expect(screen.queryByRole("dialog")).toBeNull()
     expect(mockSaved).toHaveLength(0)
   })
+})
+
+test("the profile's goals: saved first, then sign-up, then the old objectives", () => {
+  expect(goalsOf({ objectives: { catalystGoals: ["demo-day"], primaryGoal: "demo-day" }, userData: { roleObjectives: ["recruit-cohort"] }, kinds: ["accelerator"] })).toEqual({ selected: ["demo-day"], primary: "demo-day" })
+  expect(goalsOf({ objectives: {}, userData: { roleObjectives: ["recruit-cohort"], primaryObjective: "recruit-cohort" }, kinds: ["accelerator"] })).toEqual({ selected: ["recruit-cohort"], primary: "recruit-cohort" })
+  expect(goalsOf({ objectives: { platformObjectives: ["find_businesses", "track_outcomes"] }, kinds: ["incubator"] }).selected).toEqual(["recruit-cohort", "report-outcomes"])
+  expect(goalsOf({ objectives: { platformObjectives: ["find_businesses"] }, kinds: ["university"] }).selected).toEqual([])
 })

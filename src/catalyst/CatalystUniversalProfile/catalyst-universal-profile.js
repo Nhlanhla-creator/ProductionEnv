@@ -18,7 +18,7 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { programmesFromFormData, hasSavedProgrammeSetup } from "./legacyProgramme"
 import styles from "./catalyst-universal-profile.module.css"
 import CatalystKindsPrompt, { loadKindsState } from "../CatalystKindsPrompt"
-import { activitiesForKinds, cleanKinds } from "../catalystKinds"
+import { activitiesForKinds, cleanKinds, goalsOf } from "../catalystKinds"
 import { announceKinds } from "../useCatalystKinds"
 
 /** Each person's local copy is kept under their own id, so a shared computer never shows one catalyst another's profile. */
@@ -55,6 +55,7 @@ export default function CatalystUniversalProfile() {
   // documents marked as checked and ticked declarations, which a catalyst could save as its own.
   const [formData, setFormData] = useState(blankProfile)
   const [kinds, setKinds] = useState([]) // kinds of catalyst, saved as catalystTypes on the profile record
+  const [userGoals, setUserGoals] = useState({}) // the goals picked at sign-up, where the profile's goals start
 
   // Profiles with nothing saved in Programme Setup start from the older brief only, with no invented
   // settings (legacyProgramme.js, 23 Dec 2026).
@@ -124,7 +125,7 @@ export default function CatalystUniversalProfile() {
       if (isCmfView) {
         const viewingId = sessionStorage.getItem("viewingSMEId")
         setUser({ uid: viewingId })
-        loadKindsState(viewingId).then(({ saved }) => setKinds(saved)).catch(() => {})
+        loadKindsState(viewingId).then(({ saved, userGoals: goals }) => { setKinds(saved); setUserGoals(goals) }).catch(() => {})
         try {
           const userRef = doc(db, "catalystProfiles", viewingId)
           const docSnap = await getDoc(userRef)
@@ -178,7 +179,7 @@ export default function CatalystUniversalProfile() {
       const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
         if (currentUser) {
           setUser(currentUser)
-          loadKindsState(currentUser.uid).then(({ saved }) => setKinds(saved)).catch(() => {})
+          loadKindsState(currentUser.uid).then(({ saved, userGoals: goals }) => { setKinds(saved); setUserGoals(goals) }).catch(() => {})
           try {
             const userRef = doc(db, "catalystProfiles", currentUser.uid)
             const docSnap = await getDoc(userRef)
@@ -439,6 +440,7 @@ export default function CatalystUniversalProfile() {
             {...commonProps}
             kinds={kinds}
             onKindsChange={changeKinds}
+            userGoals={userGoals}
             onContinue={() => {
               markSectionAsCompleted("objectives")
               navigateToNextSection()
@@ -527,7 +529,7 @@ export default function CatalystUniversalProfile() {
       <div className="universal-profile-container" style={{ padding: "20px" }}>
         {renderCmfBanner()}
         <CatalystKindsPrompt onSaved={changeKinds} />
-        <CatalystProfileSummary formData={{ ...formData, objectives: { ...formData.objectives, catalystTypes: kinds } }} onEdit={handleEditFromSummary} />
+        <CatalystProfileSummary formData={{ ...formData, objectives: { ...formData.objectives, catalystTypes: kinds, catalystGoals: goalsOf({ objectives: formData.objectives, userData: userGoals, kinds }).selected } }} onEdit={handleEditFromSummary} />
       </div>
     )
   }

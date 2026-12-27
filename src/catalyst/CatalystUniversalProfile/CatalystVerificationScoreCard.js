@@ -60,7 +60,7 @@ export default function CatalystVerificationScoreCard({ profileData = {}, onEdit
         ),
         coreObjectives: !!(
           (objectives.catalystTypes?.length > 0 || objectives.catalystActivities?.length > 0) &&
-          objectives.platformObjectives?.length > 0
+          (objectives.catalystGoals?.length > 0 || objectives.platformObjectives?.length > 0)
         ),
       },
       documentation: {
