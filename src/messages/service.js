@@ -5,6 +5,8 @@ import { auth, db } from "../firebaseConfig"
 import { updateMeetingStatus } from "../shared/calendar/calendarService"
 import { stageLabel, stageOf } from "../Interns/internModel"
 import { answerInterview, answerMessage, INTERVIEWS, watchInterviews } from "../Interns/interviews"
+import { resolveOwner } from "../calendar/calendarStore"
+import { loadTeam } from "../mos/services/companyMeetings"
 import { isGenericName } from "./model"
 
 const messages = () => collection(db, "messages")
@@ -38,6 +40,9 @@ export function watchInvites(uid, onChange) {
   ]
   return () => stops.forEach((stop) => stop())
 }
+
+/** People with their own sign-in on this company account, without the person asking. */
+export const teammates = async (me) => (await loadTeam(resolveOwner)).filter((t) => t.uid && t.uid !== me)
 
 const clean = (v) => (typeof v === "string" ? v.trim() : "")
 /** A name for someone whose messages don't carry one. Only sources any signed-in user may read. */

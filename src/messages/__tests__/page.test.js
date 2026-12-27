@@ -4,10 +4,10 @@ import MessagesPage from "../MessagesPage"
 import * as api from "../service"
 
 let mockPush, mockInvites
-jest.mock("react-router-dom", () => ({ __esModule: true, useLocation: () => ({ search: "" }), useNavigate: () => () => {} }), { virtual: true })
+jest.mock("react-router-dom", () => ({ __esModule: true, useLocation: () => ({ search: "" }), useNavigate: () => () => {}, Link: ({ children }) => children }), { virtual: true })
 jest.mock("../../services/settingsSync", () => ({ PERSON: "p", linkSetting: () => () => {}, saveSetting: (a, b, c, k, v) => global.localStorage.setItem(k, JSON.stringify(v)) }))
 jest.mock("../../shared/calendar/calendarUtils", () => ({ toDate: (v) => new Date(v), slotKey: (s) => `${s.date}_${s.timeSlots[0].start}` }))
-jest.mock("../service", () => ({ MAX_FILE: 10, mailbox: jest.fn(), watchMessages: jest.fn(), watchInvites: jest.fn(), loadPeople: jest.fn(), myName: jest.fn(), lookUpName: jest.fn(), sendMessage: jest.fn(), markRead: jest.fn(), answerTermSheet: jest.fn(), uploadSigned: jest.fn(), confirmTime: jest.fn(), isInterview: (i) => i?.collection === "internCalendarEvents", answerInvite: jest.fn(), setDeleted: jest.fn() }))
+jest.mock("../service", () => ({ MAX_FILE: 10, mailbox: jest.fn(), watchMessages: jest.fn(), watchInvites: jest.fn(), loadPeople: jest.fn(), myName: jest.fn(), lookUpName: jest.fn(), sendMessage: jest.fn(), teammates: jest.fn(), markRead: jest.fn(), answerTermSheet: jest.fn(), uploadSigned: jest.fn(), confirmTime: jest.fn(), isInterview: (i) => i?.collection === "internCalendarEvents", answerInvite: jest.fn(), setDeleted: jest.fn() }))
 
 const start = async (box = { uid: "me", readOnly: false }) => {
   localStorage.clear()
@@ -89,4 +89,29 @@ test("an intern can decline a host's interview with a reason; other meetings hav
   await act(async () => { fireEvent.click(button("Decline and send")) })
   expect(api.answerInvite).toHaveBeenCalledWith(expect.objectContaining({ reason: "Exams that week", me: "me" }))
   expect(screen.getByText(/Declined. Test Host has been told/)).toBeTruthy()
+})
+
+const request = { docId: "e", isInvitation: true, to: "me", createdBy: "adv", requesterName: "Test Advisor", title: "Growth plan", location: "Virtual", status: "pending", availableDates: [{ date: "2099-01-05T00:00:00Z", status: "available", timeSlots: [{ start: "10:00", end: "11:00" }] }] }
+
+test("a meeting request is forwarded to a teammate and stays open to answer", async () => {
+  await start(); api.teammates.mockResolvedValue([{ uid: "busi", name: "Busi Mthembu" }])
+  await act(async () => { mockPush([]); mockInvites([request]) })
+  await act(async () => { fireEvent.click(button("Forward to my team")) })
+  expect(button("Forward").disabled).toBe(true)
+  fireEvent.change(screen.getByLabelText("Who should see this?"), { target: { value: "busi" } })
+  fireEvent.change(screen.getByLabelText("Add a note (optional)"), { target: { value: "Can you take this?" } })
+  await act(async () => { fireEvent.click(button("Forward")) })
+  const sent = api.sendMessage.mock.calls.pop()[0]
+  expect(sent).toMatchObject({ me: "me", to: "busi", toName: "Busi Mthembu", subject: "Meeting request: Growth plan" })
+  expect(sent.text).toMatch(/^Can you take this\?\n\nTest Advisor asked to meet: Growth plan\./)
+  expect(sent.text).toMatch(/10:00 to 11:00/)
+  expect(button("Confirm this time")).toBeTruthy()
+})
+
+test("with no teammates, forwarding explains how to add them", async () => {
+  await start(); api.teammates.mockResolvedValue([])
+  await act(async () => { mockPush([]); mockInvites([request]) })
+  await act(async () => { fireEvent.click(button("Forward to my team")) })
+  expect(screen.getByText(/has their own sign-in yet/)).toBeTruthy()
+  expect(screen.queryByRole("button", { name: "Forward" })).toBeNull()
 })

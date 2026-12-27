@@ -32,6 +32,7 @@ export function safeLink(link) {
 const DASHBOARDS = {
   intern: {
     prefix: /^\/intern(-|\/|$)/,
+    personal: true, // no team to forward to
     paths: {
       "/my-documents": "/intern-documents",
       "/dashboard": "/intern-dashboard",
@@ -58,6 +59,10 @@ export const dashboardOf = (pathname) => Object.values(DASHBOARDS).find((d) => d
 
 /** The same page on this dashboard, or the path unchanged when it has no page of its own for it. */
 export const pathOn = (dashboard, path) => dashboard?.paths[String(path || "").split(/[?#]/)[0]] || path
+
+/** Where a notification opens: the conversation when a meeting request waits for an answer, otherwise the calendar. */
+export const notificationPath = (n, dashboard = SME) =>
+  n?.answerTo ? `${pathOn(dashboard, "/messages")}?with=${encodeURIComponent(n.answerTo)}` : pathOn(dashboard, "/calendar")
 
 /** Where a message should take you: its own link, or for BIG's reminders the page they talk about. */
 export function linkFor(m, dashboard = SME) {
