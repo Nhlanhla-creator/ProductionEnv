@@ -3,19 +3,23 @@
  *
  * Thin HTTP client for the funding backend.
  *
- * Talks to process.env.REACT_APP_API_URL when it's set. When it's NOT set
- * — or when a request fails with a network error — it falls back to local
- * fixtures so the UI is fully testable before Lindelani's endpoints exist.
- *
- * Flip to the real backend by setting REACT_APP_API_URL in .env. No code
- * change required.
+ * Talks to process.env.REACT_APP_API_URL. When that isn't set, or the server can't be reached, it says so.
+ * It never answers with samples: a member could take a made-up applicant for a real one, or believe an
+ * application was sent when it wasn't (QA INV-01). Samples are for local development only.
  */
 
 import { auth } from "../../firebaseConfig"
-import fixtures from "../fixtures/demoData"
 
 const BASE_URL = process.env.REACT_APP_API_URL || ""
-const USE_FIXTURES = !BASE_URL
+const USE_FIXTURES = !BASE_URL && process.env.NODE_ENV === "development"
+// Loaded only in local development, so the samples aren't part of the live site.
+const fixtures = process.env.NODE_ENV === "development" ? require("../fixtures/demoData").default : null
+
+const problem = (code, message) => Object.assign(new Error(message), { code })
+const notConnected = () => problem("NOT_CONNECTED", "This part of BIG isn't connected yet, so nothing was sent or saved.")
+const unreachable = (method) => problem("UNREACHABLE", method === "GET"
+  ? "BIG couldn't be reached. Check your connection and try again."
+  : "BIG couldn't be reached, so we can't tell whether this was sent. Check your submissions before you try again.")
 
 // ── Auth header ───────────────────────────────────────────────────────────
 const getAuthToken = async () => {
@@ -31,6 +35,7 @@ const getAuthToken = async () => {
 // ── Core request ──────────────────────────────────────────────────────────
 const request = async (method, path, body = null, { idempotencyKey = null } = {}) => {
   if (USE_FIXTURES) return fixture(method, path, body)
+  if (!BASE_URL) throw notConnected()
 
   const token = await getAuthToken()
   const headers = {
@@ -48,8 +53,8 @@ const request = async (method, path, body = null, { idempotencyKey = null } = {}
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch (networkError) {
-    console.warn(`[funding/apiClient] Network error on ${method} ${path} — falling back to fixture.`, networkError?.message)
-    return fixture(method, path, body)
+    console.warn(`[funding/apiClient] Network error on ${method} ${path}`, networkError?.message)
+    throw unreachable(method)
   }
 
   if (!response.ok) {
@@ -176,6 +181,7 @@ export const downloadSubmission = async (submissionId, format = "pdf", version =
     console.warn(`[funding/apiClient] Downloads are stubbed in fixture mode. Would fetch: ${format} for ${submissionId}.`)
     return null
   }
+  if (!BASE_URL) throw notConnected()
   const token = await getAuthToken()
   const qs = new URLSearchParams({ format })
   if (version) qs.set("version", version)
