@@ -9,7 +9,7 @@ import { T, Card, Grid, Pill, ModuleTag, ActionStatus, actionState, th, td } fro
 import { ACTIONS, MODULES, moduleById } from "./data";
 import { useSession } from "./session";
 import { useCompanyRecords } from "./company";
-import { changeInMeetings, changeOwn, meetingActions, nextId } from "./actionModel";
+import { changeInMeetings, changeOwn, meetingActions, named, nextId } from "./actionModel";
 import { OwnerPicker, useIsMine } from "./owners";
 
 const ActionsContext = createContext(null);
@@ -18,15 +18,15 @@ const SEED = ACTIONS.map((a) => ({ ...a, source: a.tier != null ? `T${a.tier} RA
 
 export function ActionsProvider({ children }) {
   const [own, setOwn] = useSession("actions:register", SEED);
-  const { meetings, change } = useCompanyRecords();
+  const { meetings, team, change } = useCompanyRecords();
   const value = useMemo(() => ({
-    actions: [...own, ...meetingActions(meetings)],
+    actions: named([...own, ...meetingActions(meetings)], team),
     add: (a) => setOwn((list) => [{ ...a, id: nextId(list), status: "open", evidence: false, slips: 0 }, ...list]),
     /** Resolves once the change is made; rejects when a company meeting can't be saved. */
     update: (a, patch) => (a.home
       ? change((list) => changeInMeetings(list, a.home, patch))
       : Promise.resolve(setOwn((list) => list.map((x) => (x.id === a.id ? changeOwn(x, patch) : x))))),
-  }), [own, meetings, change]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [own, meetings, team, change]); // eslint-disable-line react-hooks/exhaustive-deps
   return <ActionsContext.Provider value={value}>{children}</ActionsContext.Provider>;
 }
 export const useActions = () => useContext(ActionsContext);
@@ -165,7 +165,7 @@ export function ActionsPage({ mod }) {
           <select aria-label="Raised from" style={sel} value={source} onChange={(e) => setSource(e.target.value)}>
             <option value="all">Raised anywhere</option>{sources.map((s) => <option key={s}>{s}</option>)}
           </select>
-          <span style={{ marginLeft: "auto", fontSize: 12, color: T.muted }}>{rows.length} actions</span>
+          <span style={{ marginLeft: "auto", fontSize: 12, color: T.muted }}>{rows.length} action{rows.length === 1 ? "" : "s"}</span>
         </div>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>

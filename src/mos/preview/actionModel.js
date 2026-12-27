@@ -24,6 +24,9 @@ export function fromMeetingAction(a, m) {
 }
 export const meetingActions = (meetings) => meetings.flatMap((m) => (m.actions || []).filter((a) => a && a.id && !a.archived).map((a) => fromMeetingAction(a, m)));
 
+/** Show an owner who has an account by the name on that account, so a changed name or a saved email address corrects itself. */
+export const named = (actions, team = []) => actions.map((a) => { const t = a.ownerUid && team.find((x) => x.uid === a.ownerUid); return t && t.name && t.name !== a.owner ? { ...a, owner: t.name } : a; });
+
 /** `patch`: { owner, ownerUid, dueISO, reason, close: "evidence text", reopen } */
 export function changeOwn(a, patch, at = new Date().toISOString()) {
   const out = { ...a }, log = [...(a.history || [])];

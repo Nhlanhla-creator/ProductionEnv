@@ -3,7 +3,7 @@
  * the Growth tools pages and the Growth Suite all read and write this one record, so nothing is copied across.
  * Changes run in a transaction on the newest copy, so two people working at once don't undo each other.
  */
-import { collection, doc, getDocs, onSnapshot, query, runTransaction, where } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, onSnapshot, query, runTransaction, where } from "firebase/firestore";
 import { auth, db } from "../../firebaseConfig";
 
 const ref = (ownerId) => doc(db, "governanceCalendar", ownerId);
@@ -24,16 +24,22 @@ export function changeMeetings(ownerId, change) {
   });
 }
 
+/** A person's name from their account record. */
+export const nameOf = (x = {}) => [x.firstName, x.lastName].filter(Boolean).join(" ").trim() || x.fullName || x.name || x.username || x.displayName || "";
+
 /** People with their own sign-in on the company account: [{ uid, name, email }]. The signed-in person is always there. */
 export async function loadTeam(resolveOwner) {
   const user = auth.currentUser;
   if (!user) return [];
-  const me = { uid: user.uid, name: user.displayName || "", email: user.email || "" };
+  const read = (path) => getDoc(doc(db, path, user.uid)).then((s) => (s.exists() ? s.data() : {})).catch(() => ({}));
+  let me = { uid: user.uid, name: user.displayName || "", email: user.email || "" };
   try {
+    // The profile's contact name comes first: it is the name the page header greets them by.
+    const [profile, account] = await Promise.all([read("universalProfiles"), read("users")]);
+    me = { ...me, name: String(profile.contactDetails?.contactName || "").trim() || nameOf(account) || me.name };
     const { companyId } = await resolveOwner(user.uid);
     if (!companyId) return [me];
     const snap = await getDocs(query(collection(db, "users"), where("companyId", "==", companyId)));
-    const team = snap.docs.map((d) => { const x = d.data(); return { uid: d.id, name: x.fullName || x.name || x.displayName || "", email: x.email || "" }; });
-    return team.some((t) => t.uid === me.uid) ? team : [me, ...team];
+    return [me, ...snap.docs.filter((d) => d.id !== user.uid).map((d) => ({ uid: d.id, name: nameOf(d.data()), email: d.data().email || "" }))];
   } catch { return [me]; }
 }
