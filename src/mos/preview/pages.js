@@ -7,6 +7,8 @@ import { EditableCard, useSession } from "./setupEdit";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, ComposedChart, Line, Legend } from "recharts";
 import { ResponsiveContainer } from "./chartKit";
 import { Sparkles, RefreshCw, Flag, Target } from "lucide-react";
+import { useSectionLabel } from "./orgWords";
+import { KpiChooser } from "./kpiCascade";
 import {
   T, Card, Grid, KpiCard, StatusDot, Pill, ModuleTag, Progress, ScoreGauge, Icon, STATUS,
   BuildsOn, th, td, fmt, statusOfKpi, ViewSwitch, Banner,
@@ -82,7 +84,7 @@ const RHYTHM = [
 function MosWheel({ go }) {
   const size = 260, c = size / 2, r = 92;
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: 280 }} role="img" aria-label="The MOS rhythm: forecast, plan, execute, report, review, repeat">
+    <svg viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: 280 }} role="img" aria-label="The weekly rhythm: forecast, plan, execute, report, review, repeat">
       <circle cx={c} cy={c} r={r} fill="none" stroke={T.line} strokeWidth="18" />
       <circle cx={c} cy={c} r={r} fill="none" stroke={T.hivis} strokeWidth="18" strokeDasharray={`${(2 * Math.PI * r) / 5 - 6} 6`} transform={`rotate(-90 ${c} ${c})`} opacity="0.95" />
       <circle cx={c} cy={c} r="54" fill={T.shale} />
@@ -104,6 +106,7 @@ function MosWheel({ go }) {
 }
 
 export function Overview({ mod, go, initial }) {
+  const sectionLabel = useSectionLabel();
   if (mod) return <ModuleOverview mod={mod} go={go} />;
   const alerts = ALERTS;
   const howItRuns = (
@@ -124,7 +127,7 @@ export function Overview({ mod, go, initial }) {
                       <Icon name={b.icon} size={20} color={isMos ? T.ink : "#fff"} />
                     </span>
                     <span>
-                      <span style={{ display: "block", fontWeight: 700, color: T.ink, fontSize: 15 }}>{step.label || b.label}</span>
+                      <span style={{ display: "block", fontWeight: 700, color: T.ink, fontSize: 15 }}>{step.label || sectionLabel(b)}</span>
                       <span style={{ display: "block", fontSize: 12, color: T.body }}>{step.label ? "How healthy are we, and what could knock us off course?" : b.question}</span>
                     </span>
                     <span style={{ fontSize: 12, color: T.muted, whiteSpace: "nowrap" }}>{step.say}</span>
@@ -691,14 +694,14 @@ function ReportDashboardPage({ mod, go }) {
 
 function KpisPage({ go, mod }) {
   return (
-    <div style={{ display: "grid", gap: 16 }}>
+    <KpiChooser go={go} mod={mod}>
       {(!mod || ["production", "engineering"].includes(mod.id)) && <KpiTrace />}
       <PlanKpiMap mod={mod} />
       {mod && <FunctionKpiTargets key={`targets-${mod.id}`} mod={mod} />}
       <KpiSetupPage key={`setup-${mod ? mod.id : "all"}`} go={go} mod={mod} />
       <Banner title={mod ? `Benchmarks on ${mod.label} KPIs` : "Benchmarks on your KPIs"} sub={`${!mod || ASSET_FUNCTIONS.includes(mod.id) ? "OEM figures come from the asset register; y" : "Y"}our bests are calculated from history; market figures come from peers`} icon="gauge" />
       <BenchmarksPage mod={mod} />
-    </div>
+    </KpiChooser>
   );
 }
 

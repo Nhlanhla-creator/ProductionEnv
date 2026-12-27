@@ -14,7 +14,7 @@ import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "..
 import { useSharedCalendar } from "../../calendar/calendarStore"
 import {
   ADVISOR_STAGES, STAGE_STEPS, VERIFIED_AT, advisorName, availabilityOf, daysSince, documentAlerts, firstName, greeting, mergePrivate,
-  replyTime, replyTimeText, requestRow, requestSummary, scoreSteps, shownToSmes, stageOf, unreadFromPeople, upcomingSessions, verificationScore,
+  replyTime, replyTimeText, requestRow, requestSummary, scoreSteps, agreedToBeShown, stageOf, unreadFromPeople, upcomingSessions, verificationScore,
 } from "../advisorModel"
 import { makePrivate, privateRef } from "../advisorPrivate"
 import OptIn from "../OptIn"
@@ -312,7 +312,7 @@ export default function AdvisorHome() {
         </p>
       )}
 
-      {uid && !shownToSmes(profile) && (
+      {uid && !agreedToBeShown(profile) && (
         <OptIn uid={uid} profile={profile} onDone={(declaration) => {
           setProfile((p) => ({ ...p, formData: { ...(p.formData || {}), declarationConsent: declaration } }))
           setNotice("Thank you. SMEs/NGOs can now find you and send you requests.")

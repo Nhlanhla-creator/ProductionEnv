@@ -95,7 +95,7 @@ const lbl = { fontSize: 12, fontWeight: 600, color: T.body, display: "grid", gap
 
 // Data a calculated KPI can be built from (from the sector pack and the connected sources).
 const MEASURES = ["Tonnes hauled", "Planned tonnes", "Loads", "Operating hours", "Available hours", "Calendar hours", "Downtime hours", "Fuel litres", "Revenue", "Total cost", "Headcount", "Hours worked", "Incidents"];
-const SOURCES = ["Entered by hand", "Weighbridge", "Fleet telematics", "Accounting ledger", "Timesheets and payroll", "Maintenance system", "Supplier invoices", "Other"];
+export const SOURCES = ["Entered by hand", "Weighbridge", "Fleet telematics", "Accounting ledger", "Timesheets and payroll", "Maintenance system", "Supplier invoices", "Other"];
 const PERIODS = {
   Week: Array.from({ length: 13 }, (_, i) => `W${i + 1}`),
   Month: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -361,8 +361,10 @@ const KPI_VIEWS = [
   { id: "balance", label: "4. Balance check" },
 ];
 
+/** `mod`: a function's own list is at the top of the page, so "Every KPI" shows for the whole company only. */
 export default function KpiSetupPage({ go, mod }) {
-  const [view, setView] = useState("all");
+  const views = KPI_VIEWS.filter((v) => !mod || v.id !== "all");
+  const [view, setView] = useState(views[0].id);
   const { r, setUse, addOwn } = useKpiRegister();
   const { divisions } = useSetup();
   const suggested = SUGGESTED_KPIS.filter((k) => (!mod || k.module === mod.id) && hasNeed(divisions, k.needs)).map((k) => ({ ...k, on: isUsed(r, keyOf(k.module, k.kpi)) }));
@@ -379,7 +381,7 @@ export default function KpiSetupPage({ go, mod }) {
           </div>
         ))}
       </Grid>
-      <ViewSwitch views={KPI_VIEWS} active={view} onPick={setView} />
+      <ViewSwitch views={views} active={view} onPick={setView} />
       {view === "all" && <AllKpis mod={mod} />}
       {view === "suggested" && <Suggested list={suggested} setUse={setUse} />}
       {view === "own" && <OwnKpis list={own} add={addOwn} />}

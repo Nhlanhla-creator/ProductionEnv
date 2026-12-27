@@ -13,7 +13,7 @@ import { collection, doc, getDoc, getDocs, query, updateDoc, where } from "fireb
 import { Archive, ArchiveRestore, CalendarDays, CalendarPlus, CheckCircle2, MessageSquare, NotebookPen, Users, X } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
-import { STAGE_STEPS, clientList } from "../advisorModel"
+import { STAGE_STEPS, clientList, lastMessages } from "../advisorModel"
 import { clientsRef, saveClientNote } from "../advisorPrivate"
 import { ADVISOR_SME_COLLECTION } from "../AdvisorRequests/requestActions"
 import { CancelSessionDialog, Dialog, MessageDialog, SessionDialog, StepDialog } from "../AdvisorRequests/dialogs"
@@ -148,6 +148,7 @@ export default function AdvisorClients() {
   const [rows, setRows] = useState(undefined)
   const [meetings, setMeetings] = useState([])
   const [notes, setNotes] = useState({})
+  const [messaged, setMessaged] = useState({})
   const [loadError, setLoadError] = useState("")
   const [tab, setTab] = useState("active")
   const [showArchived, setShowArchived] = useState(false)
@@ -163,23 +164,27 @@ export default function AdvisorClients() {
       getDocs(query(collection(db, ADVISOR_SME_COLLECTION), where("advisorId", "==", uid))),
       getDocs(query(collection(db, "smeCalendarEvents"), where("advisorId", "==", uid))),
       getDoc(clientsRef(uid)),
-    ]).then(([a, m, n]) => {
+      getDocs(query(collection(db, "messages"), where("to", "==", uid))),
+      getDocs(query(collection(db, "messages"), where("from", "==", uid), where("type", "==", "sent"))),
+    ]).then(([a, m, n, got, sent]) => {
       if (!live) return
       if (a.status === "fulfilled") setRows(a.value.docs.map((d) => rowFrom(d.id, d.data())).filter((r) => r.smeId))
       else { setRows([]); setLoadError("Your clients couldn't be loaded just now. Refresh the page to try again.") }
       setMeetings(m.status === "fulfilled" ? m.value.docs.map((d) => ({ id: d.id, ...d.data() })) : [])
       setNotes(n.status === "fulfilled" && n.value.exists() ? n.value.data().notes || {} : {})
+      setMessaged(lastMessages([got, sent].flatMap((s) => (s.status === "fulfilled" ? s.value.docs.map((d) => d.data()) : [])), uid))
     })
     return () => { live = false }
   }, [uid])
 
-  const list = useMemo(() => clientList(rows || [], meetings, notes, Date.now(), { showArchived }), [rows, meetings, notes, showArchived])
+  const list = useMemo(() => clientList(rows || [], meetings, notes, Date.now(), { showArchived, messaged }), [rows, meetings, notes, showArchived, messaged])
   const shown = tab === "active" ? list.active : list.past
   const all = [...list.active, ...list.past]
   const sessions = all.reduce((n, c) => n + c.sessionsHeld, 0)
   const nextUp = list.active.map((c) => c.nextSession && { ...c.nextSession, name: c.name }).filter(Boolean).sort((a, b) => a.when - b.when)[0]
 
   const patch = (id, change) => setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...change } : r)))
+  const wrote = (row) => setMessaged((prev) => ({ ...prev, [row.smeUserId || row.smeId]: new Date() }))
   const keep = (meeting) => setMeetings((prev) => [...prev.filter((m) => m.id !== meeting.id), meeting])
   const archive = async (c, on) => {
     try {
@@ -290,17 +295,19 @@ export default function AdvisorClients() {
       })()}
       {dialog?.kind === "session" && <SessionDialog row={dialog.row} meeting={dialog.meeting} onClose={() => setDialog(null)} onDone={({ meeting, told }) => {
         keep(meeting); setDialog(null)
+        if (told) wrote(dialog.row)
         setNotice(told ? `Times sent to ${dialog.row.name}. It's booked once they pick one.` : `The times are saved, but the message to ${dialog.row.name} didn't send. Let them know.`)
       }} />}
       {dialog?.kind === "cancel" && <CancelSessionDialog row={dialog.row} meeting={dialog.meeting} onClose={() => setDialog(null)} onDone={({ meeting, told }) => {
         keep(meeting); setDialog(null)
+        if (told) wrote(dialog.row)
         setNotice(told ? `Cancelled, and ${dialog.row.name} has been told.` : `Cancelled, but the message to ${dialog.row.name} didn't send. Let them know.`)
       }} />}
       {dialog?.kind === "step" && <StepDialog row={dialog.row} step={dialog.step} onClose={() => setDialog(null)} onDone={(status) => {
         patch(dialog.row.id, { status, statusHistory: [...(dialog.row.statusHistory || []), { status, by: "advisor", at: new Date().toISOString() }], lastActivity: new Date().toISOString() })
         setDialog(null); setTab("past"); setNotice(`${dialog.row.name}: marked as completed and your message sent.`)
       }} />}
-      {dialog?.kind === "message" && <MessageDialog row={dialog.row} subject="A message from your advisor" onClose={() => setDialog(null)} onSent={() => { setDialog(null); setNotice(`Message sent to ${dialog.row.name}.`) }} />}
+      {dialog?.kind === "message" && <MessageDialog row={dialog.row} subject="A message from your advisor" onClose={() => setDialog(null)} onSent={() => { wrote(dialog.row); setDialog(null); setNotice(`Message sent to ${dialog.row.name}.`) }} />}
       {dialog?.kind === "note" && <NoteDialog client={dialog.row} uid={uid} onClose={() => setDialog(null)} onSaved={(text) => {
         setNotes((prev) => ({ ...prev, [dialog.row.smeId]: { text, updatedAt: new Date().toISOString() } }))
         setDialog(null); setNotice(`Notes on ${dialog.row.name} saved.`)

@@ -12,6 +12,7 @@
 const crypto = require("crypto");
 const express = require("express");
 const { rateLimit } = require("express-rate-limit");
+const { connectFirebase, readSettings, refusalReason } = require("../services/firebaseSettings");
 
 const TEST_PROJECT = "tuts-7ea8c"; // bigmarketplace.biz. Never the live project.
 const RUNS = "simulatorRuns";
@@ -31,19 +32,14 @@ const BY_FIELD = [
 
 /** Both the project and the service account must belong to the test project. */
 function onTestProject(env = process.env) {
-  const account = env.FIREBASE_CLIENT_EMAIL || "";
-  return env.FIREBASE_PROJECT_ID === TEST_PROJECT
+  const { projectId, clientEmail: account } = readSettings(env);
+  return projectId === TEST_PROJECT
     && (account.endsWith(`@${TEST_PROJECT}.iam.gserviceaccount.com`) || account === `${TEST_PROJECT}@appspot.gserviceaccount.com`);
 }
 
 function connect() {
-  const { FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY } = process.env;
-  if (!FIREBASE_PROJECT_ID || !FIREBASE_CLIENT_EMAIL || !FIREBASE_PRIVATE_KEY) return null;
-  const admin = require("firebase-admin");
-  const app = admin.apps.find((a) => a.name === "simulator") || admin.initializeApp({
-    credential: admin.credential.cert({ projectId: FIREBASE_PROJECT_ID, clientEmail: FIREBASE_CLIENT_EMAIL, privateKey: FIREBASE_PRIVATE_KEY.replace(/\\n/g, "\n") }),
-  }, "simulator");
-  return { db: app.firestore(), auth: app.auth() };
+  const app = connectFirebase();
+  return app && { db: app.firestore(), auth: app.auth() };
 }
 
 /** The same test the security rules use for a BIG admin. */
@@ -95,7 +91,7 @@ async function leftovers(db, by, now = Date.now()) {
   return s.docs.filter((d) => RUN_ID.test(d.id) && (d.get("by") === by || now - Date.parse(d.get("at")) > HOUR)).map((d) => d.id);
 }
 
-function makeRouter({ connection = connect, allowed = onTestProject } = {}) {
+function makeRouter({ connection = connect, allowed = onTestProject, settingProblems = () => readSettings().problems } = {}) {
   const router = express.Router();
   router.use(rateLimit({
     windowMs: 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false, validate: false,
@@ -104,7 +100,9 @@ function makeRouter({ connection = connect, allowed = onTestProject } = {}) {
   }));
   router.use(async (req, res, next) => {
     try {
-      if (!process.env.FIREBASE_PRIVATE_KEY && connection === connect) return res.status(503).json({ success: false, code: "simulator_off", error: "The server has no access to the test database yet." });
+      // Names the settings and what is wrong, never a value. The names are already public in the code.
+      const problems = settingProblems();
+      if (problems.length) return res.status(503).json({ success: false, code: "simulator_off", error: "The server can't use its Firebase settings yet. In Vercel:", problems: problems.map((p) => `${p.setting} ${p.problem}.`) });
       if (!allowed()) return res.status(403).json({ success: false, code: "test_site_only", error: "The simulator runs on the test site only." });
       req.sim = connection();
       if (!req.sim) return res.status(503).json({ success: false, code: "simulator_off", error: "The server has no access to the test database yet." });
@@ -112,7 +110,8 @@ function makeRouter({ connection = connect, allowed = onTestProject } = {}) {
       next();
     } catch (error) {
       console.error("Simulator could not start:", error.message);
-      res.status(500).json({ success: false, code: "failed", error: "The simulator could not start. Try again later." });
+      const reason = refusalReason(error);
+      res.status(reason ? 503 : 500).json({ success: false, code: reason ? "simulator_off" : "failed", error: reason || "The simulator could not start. Try again later." });
     }
   });
   const answer = (work) => async (req, res) => {

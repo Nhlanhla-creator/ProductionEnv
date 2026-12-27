@@ -39,40 +39,8 @@ const MOS_MENU_ITEM = {
   label: "Growth Suite",
   icon: <Gauge size={18} />,
   route: "/mos",
-  hasSubmenu: true,
-  subItems: [
-    { id: "mos-setup", label: "Setup (start here)", route: "/mos/setup" },
-    {
-      id: "mos-overview-group", label: "Overview", route: "/mos", hasSubmenu: true,
-      subItems: [
-        { id: "mos-overview", label: "At a glance", route: "/mos" },
-        { id: "mos-diagnostic", label: "Diagnostic", route: "/mos/diagnostic" },
-        { id: "mos-fundability", label: "Fundability", route: "/mos/fundability" },
-        { id: "mos-passport", label: "Supplier passport", route: "/mos/passport" },
-        { id: "mos-risk", label: "Risk", route: "/mos/risk" },
-      ],
-    },
-    {
-      id: "mos-strategy", label: "Strategy", route: "/mos/strategy", hasSubmenu: true,
-      subItems: [
-        { id: "mos-strategy-page", label: "Vision and goals", route: "/mos/strategy" },
-        { id: "mos-operating-model", label: "Business model", route: "/mos/operating-model" },
-        { id: "mos-strategy-execution", label: "Strategy execution", route: "/mos/strategy-execution" },
-      ],
-    },
-    {
-      id: "mos-rhythm", label: "MOS", route: "/mos/forecast", hasSubmenu: true,
-      subItems: [
-        { id: "mos-kpis", label: "KPIs and targets", route: "/mos/kpis" },
-        { id: "mos-forecast", label: "Forecast", route: "/mos/forecast" },
-        { id: "mos-plan", label: "Plan", route: "/mos/plan" },
-        { id: "mos-execute", label: "Execute", route: "/mos/execute" },
-        { id: "mos-report", label: "Report", route: "/mos/report" },
-        { id: "mos-review", label: "Review and actions", route: "/mos/review" },
-      ],
-    },
-    { id: "mos-improvement", label: "Continuous improvement", route: "/mos/improvement" },
-  ],
+  // One entry; the pages are in the bar inside Growth Suite (agreed 24 Dec 2026). BIG Academy has its own entry.
+  isActive: (path) => /^\/mos(\/|$)/.test(path) && !/^\/mos\/academy/.test(path),
 }
 
 // Puts the MOS item just above Growth tools (or after Home if Growth tools is not in the menu).

@@ -376,6 +376,8 @@ export function useProcurementTenders() {
         // sealed: suppliers may still be bidding, or the bids haven't been opened. outside: bids don't come to BIG
         outside: !isWL && !!tender.publishedAt && !!tender.respondBy && tender.respondBy !== "big",
         opened: !!shown[publicId(uid, tender.id)]?.opened,
+        // "loading" or "failed" until the opened bids are here, so an empty list is never mistaken for "no bids"
+        bidsWait: !shown[publicId(uid, tender.id)]?.opened || received[publicId(uid, tender.id)] ? null : received[publicId(uid, tender.id)] === null ? "failed" : "loading",
         sealed: !isWL && !!tender.publishedAt && !shown[publicId(uid, tender.id)]?.opened,
         isManuallyClosed:
           tender.statusOverride === "Closed" &&

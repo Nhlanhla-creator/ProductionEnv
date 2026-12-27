@@ -7,18 +7,11 @@
 const express = require("express");
 const { rateLimit } = require("express-rate-limit");
 const { mayScore, saveScore } = require("../score/saveScore");
+const { connectFirebase } = require("../services/firebaseSettings");
 
 const router = express.Router();
 
-function firestore() {
-  const { FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY } = process.env;
-  if (!FIREBASE_PROJECT_ID || !FIREBASE_CLIENT_EMAIL || !FIREBASE_PRIVATE_KEY) return null;
-  const admin = require("firebase-admin");
-  const app = admin.apps.find((a) => a.name === "score") || admin.initializeApp({
-    credential: admin.credential.cert({ projectId: FIREBASE_PROJECT_ID, clientEmail: FIREBASE_CLIENT_EMAIL, privateKey: FIREBASE_PRIVATE_KEY.replace(/\\n/g, "\n") }),
-  }, "score");
-  return app.firestore();
-}
+const firestore = () => connectFirebase()?.firestore() || null;
 
 // Per person, and per running copy of the server.
 router.use(rateLimit({

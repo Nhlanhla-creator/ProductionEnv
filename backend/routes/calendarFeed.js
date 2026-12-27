@@ -8,19 +8,12 @@
  * the server; without it the feed answers 503 and nothing else changes.
  */
 const express = require("express");
+const { connectFirebase } = require("../services/firebaseSettings");
 
 const router = express.Router();
 const DAY = 86400000;
 
-function firestore() {
-  const { FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY } = process.env;
-  if (!FIREBASE_PROJECT_ID || !FIREBASE_CLIENT_EMAIL || !FIREBASE_PRIVATE_KEY) return null;
-  const admin = require("firebase-admin");
-  const app = admin.apps.find((a) => a.name === "calendar-feed") || admin.initializeApp({
-    credential: admin.credential.cert({ projectId: FIREBASE_PROJECT_ID, clientEmail: FIREBASE_CLIENT_EMAIL, privateKey: FIREBASE_PRIVATE_KEY.replace(/\\n/g, "\n") }),
-  }, "calendar-feed");
-  return app.firestore();
-}
+const firestore = () => connectFirebase()?.firestore() || null;
 
 const pad = (n) => String(n).padStart(2, "0");
 const stamp = (d) => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;

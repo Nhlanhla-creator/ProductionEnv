@@ -4,23 +4,22 @@
  *   (bug A1, 22 Dec). The sign-in email is shown, not edited here (editing it only changed a copy before).
  * Security: change password (the advisor types their current password; nothing else is touched on success).
  * Notifications: which updates the advisor wants by email and SMS, saved on their account.
- * Your roles: remove the advisor role (soft delete, retrievable for 30 days, as before).
- * Delete account: a request to BIG, because one account can hold several roles and BIG must delete it
- *   properly (the old button removed the sign-in first and left the record behind).
+ * Roles and account: the delete window every role uses (ADM-11, 27 Dec 2026): 7 days to keep it, gone at day 30.
  * The Appearance tab (it only said "English") is gone.
  */
 import React, { useEffect, useState } from "react"
 import { onAuthStateChanged, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth"
 import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore"
-import { CheckCircle2, Eye, EyeOff, Mail, X } from "lucide-react"
+import { CheckCircle2, Eye, EyeOff, X } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { INK, KIT_CSS, RADIUS, STATUS, TYPE, ui } from "../../design/kit"
 import { PAYMENTS_CONTACT } from "../../billing/payments"
+import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
+import { REMOVE_DAYS, SIGN_IN_DAYS, listRoles, roleDeletion, roleLabel } from "../../utils/accountDeletion"
 
 const card = { ...ui.card, padding: 24, minWidth: 0 }
 const h2 = { ...TYPE.h3, margin: 0, color: INK.ink }
 const TABS = [["account", "Account"], ["security", "Security"], ["notifications", "Notifications"], ["roles", "Roles and account"]]
-const ADVISOR_ROLES = ["Advisor", "Advisors"]
 
 function Notice({ kind = "good", text, onClose }) {
   if (!text) return null
@@ -53,6 +52,7 @@ export default function AdvisorSettings() {
   const [user, setUser] = useState(null)
   const [account, setAccount] = useState({ firstName: "", lastName: "", email: "", notifications: true, sms: false })
   const [roles, setRoles] = useState([])
+  const [deleting, setDeleting] = useState(null)
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" })
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState({ kind: "good", text: "" })
@@ -71,7 +71,7 @@ export default function AdvisorSettings() {
         notifications: data.notifications ?? true,
         sms: data.sms ?? false,
       })
-      setRoles(Array.isArray(data.roleArray) ? data.roleArray : typeof data.role === "string" ? data.role.split(",").map((r) => r.trim()).filter(Boolean) : [])
+      setRoles(listRoles(data).map((role) => ({ role, label: roleLabel(role), leaving: !!roleDeletion(data.roles?.[role]) })))
     } catch (err) {
       console.error("Settings load failed:", err)
       setNote({ kind: "bad", text: "Your settings couldn't be loaded just now. Refresh the page to try again." })
@@ -131,35 +131,8 @@ export default function AdvisorSettings() {
     }
   }
 
-  const removeAdvisorRole = async () => {
-    if (!user) return
-    const role = roles.find((r) => ADVISOR_ROLES.includes(r))
-    if (!role) return
-    if (!window.confirm("Remove your advisor role? Your advisor profile stops showing to SMEs/NGOs. You can get it back within 30 days by signing in.")) return
-    setBusy(true)
-    try {
-      const ref = doc(db, "users", user.uid)
-      const snap = await getDoc(ref)
-      const data = snap.exists() ? snap.data() : {}
-      const roleArray = (Array.isArray(data.roleArray) ? data.roleArray : roles).filter((r) => r !== role)
-      const roleString = typeof data.role === "string" ? data.role.split(",").map((r) => r.trim()).filter((r) => r && r !== role).join(",") : roleArray.join(",")
-      // As before: the roles map keeps the removal date so sign-in can offer it back for 30 days (LoginRegister.js).
-      // Accounts that hold roles as a plain list just lose the role from the list.
-      const nextRoles = Array.isArray(data.roles) ? data.roles.filter((r) => r !== role) : { ...(data.roles || {}), [role]: { deletedStatus: true, deletedAt: Date.now() } }
-      await updateDoc(ref, { roleArray, role: roleString, roles: nextRoles })
-      setRoles(roleArray)
-      show("good", "Your advisor role is removed. Sign in within 30 days to get it back.")
-    } catch (err) {
-      console.error("Role removal failed:", err)
-      show("bad", "That didn't work. Please try again.")
-    }
-    setBusy(false)
-  }
-
-  const deleteRequest = `mailto:${PAYMENTS_CONTACT}?subject=${encodeURIComponent("Please delete my BIG account")}&body=${encodeURIComponent(`Please delete my BIG Marketplace account (${account.email}). I understand this removes all my roles and data.`)}`
-
   return (
-    <main className="big-kit" style={{ background: INK.canvas, minHeight: "100%", padding: "24px clamp(12px, 3vw, 32px)", fontFamily: "Inter, sans-serif", boxSizing: "border-box" }}>
+    <main className="big-kit" style={{ background: INK.canvas, minHeight: "calc(100vh - 72px)", padding: "24px clamp(12px, 3vw, 32px)", fontFamily: "Inter, sans-serif", boxSizing: "border-box" }}>
       <style>{KIT_CSS}{`.as-grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.as-grid{grid-template-columns:1fr}}`}</style>
       <header style={{ marginBottom: 18 }}>
         <h1 style={{ ...TYPE.h1, margin: 0, color: INK.ink }}>Settings</h1>
@@ -220,20 +193,18 @@ export default function AdvisorSettings() {
           <section style={{ ...card, display: "grid", gap: 10 }}>
             <h2 style={h2}>Your roles</h2>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              {roles.length ? roles.map((r) => <span key={r} style={{ background: INK.warm, borderRadius: RADIUS.pill, padding: "4px 12px", fontSize: 13, color: INK.ink }}>{r}</span>) : <span style={{ fontSize: 14, color: INK.muted }}>No roles on file</span>}
+              {roles.length ? roles.map((r) => <span key={r.role} style={{ background: r.leaving ? STATUS.badSoft : INK.warm, borderRadius: RADIUS.pill, padding: "4px 12px", fontSize: 13, color: INK.ink }}>{r.label}{r.leaving && " · being deleted"}</span>) : <span style={{ fontSize: 14, color: INK.muted }}>No roles on file</span>}
             </div>
-            {roles.some((r) => ADVISOR_ROLES.includes(r)) && (
-              <>
-                <p style={{ margin: "6px 0 0", fontSize: 14, color: INK.body }}>Removing your advisor role hides your advisor profile. Your other roles stay. You can get it back within 30 days.</p>
-                <div><button type="button" onClick={removeAdvisorRole} disabled={busy} style={{ ...ui.button, minHeight: 44, color: STATUS.bad, borderColor: STATUS.bad }}>Remove advisor role</button></div>
-              </>
-            )}
           </section>
-          <section style={{ ...card, display: "grid", gap: 10, borderColor: STATUS.badSoft }}>
-            <h2 style={h2}>Delete your account</h2>
-            <p style={{ margin: 0, fontSize: 14, color: INK.body }}>This removes every role on your account and all your data. BIG deletes it for you so nothing is left behind.</p>
-            <div><a href={deleteRequest} style={{ ...ui.button, minHeight: 44, textDecoration: "none", color: STATUS.bad, borderColor: STATUS.bad }}><Mail size={16} aria-hidden="true" /> Ask BIG to delete my account</a></div>
+          <section style={{ ...card, display: "grid", gap: 14, borderColor: STATUS.badSoft }}>
+            <h2 style={h2}>Delete a role or your account</h2>
+            <p style={{ margin: 0, fontSize: 14, color: INK.body }}>Deleting starts a {REMOVE_DAYS}-day countdown. For the first {SIGN_IN_DAYS} days you can still sign in and keep it with one click. While your advisor role is being deleted, SMEs/NGOs looking for an advisor can't find you.</p>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <button type="button" onClick={() => setDeleting("role")} disabled={!user} style={{ ...ui.button, minHeight: 44, color: STATUS.bad, borderColor: STATUS.bad }}>Delete a role</button>
+              <button type="button" onClick={() => setDeleting("account")} disabled={!user} style={{ ...ui.button, minHeight: 44, color: STATUS.bad, borderColor: STATUS.bad }}>Delete my account</button>
+            </div>
           </section>
+          <DeleteRolesDialog open={!!deleting} preselectAll={deleting === "account"} uid={user?.uid} onClose={() => setDeleting(null)} />
         </div>
       )}
     </main>

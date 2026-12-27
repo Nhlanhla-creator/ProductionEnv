@@ -7,6 +7,10 @@
  *   own                   KPIs the company added
  *   figures               { "finance|Fuel loss": [{ period: "2026-12", value: 1.2 }] } for KPIs with no feed yet
  *   categories            { finance: ["Our category"] } added on Report
+ *   company               the KPIs the whole organisation must achieve, as keys; missing means the starting four
+ *   supports              { "engineering|PM adherence": "production|Production volume, month" } the company KPI a
+ *                         function's KPI helps deliver; "" means it is the function's own KPI
+ *   owner, source         who owns a KPI and where its figure comes from, where the company changed them
  * Targets stay in kpis:targets:{function} (report.js).
  */
 import { SUGGESTED_KPIS, OWN_KPIS } from "./data";
@@ -50,7 +54,7 @@ export function startingRegister(peek = peekSession) {
   });
   return { use, forecast: {}, plan: {}, own, figures: {}, categories };
 }
-const whole = (r) => ({ use: {}, forecast: {}, plan: {}, own: [], figures: {}, categories: {}, ...r });
+const whole = (r) => ({ use: {}, forecast: {}, plan: {}, own: [], figures: {}, categories: {}, supports: {}, owner: {}, source: {}, ...r });
 export const readRegister = () => whole(peekSession(REGISTER) || startingRegister());
 
 export function useKpiRegister() {
@@ -60,6 +64,10 @@ export function useKpiRegister() {
     r: whole(r),
     setUse: (key, on) => change((c) => ({ use: { ...c.use, [key]: on } })),
     setFlag: (flag, key, on) => change((c) => ({ [flag]: { ...c[flag], [key]: on } })),
+    setText: (field, key, value) => change((c) => ({ [field]: { ...c[field], [key]: value } })),
+    setSupport: (key, companyKey) => change((c) => ({ supports: { ...c.supports, [key]: companyKey } })),
+    addCompany: (key) => change((c) => ({ company: [...companyKeys(c).filter((k) => k !== key), key], use: { ...c.use, [key]: true } })),
+    removeCompany: (key) => change((c) => ({ company: companyKeys(c).filter((k) => k !== key) })),
     setOwn: (fn) => change((c) => ({ own: fn(c.own) })),
     addOwn: (k) => change((c) => ({ own: [...c.own, { ...k, id: `m${Date.now()}` }], use: { ...c.use, [keyOf(k.module, k.kpi)]: true } })),
     addCategory: (id, name) => change((c) => ({ categories: { ...c.categories, [id]: [...(c.categories[id] || []), name] } })),
@@ -75,6 +83,27 @@ export function isUsed(r, key) {
   if (withFigures.has(key)) return true;
   return key in suggestedByKey ? suggestedByKey[key].on : true;
 }
+
+// ─── The cascade: company KPIs, and the function KPIs that help deliver them ──
+const VOLUME = "production|Production volume, month", MARGIN = "finance|Gross profit margin", CASH = "finance|Cash cover", INJURY = "safety|Total recordable injury rate";
+const STARTING_COMPANY = [VOLUME, MARGIN, CASH, INJURY];
+const STARTING_SUPPORTS = {
+  "production|Loads per hour": VOLUME, "engineering|Physical availability": VOLUME, "people|Operator coverage per shift": VOLUME,
+  "supply|Spend on fuel, tyres and parts, month": MARGIN, "engineering|Maintenance cost per hour": MARGIN, "commercial|Claims raised within 7 days": MARGIN,
+  "finance|Debtors days": CASH, "finance|Daily cash collected": CASH,
+  "safety|Task observations a week": INJURY, "people|Training compliance": INJURY,
+};
+export const splitKey = (key) => { const i = key.indexOf("|"); return { module: key.slice(0, i), name: key.slice(i + 1) }; };
+export const companyKeys = (r) => r.company || STARTING_COMPANY;
+/** The company KPI a function's KPI helps deliver, or "" when it is the function's own. */
+export function supportOf(r, key) {
+  const list = companyKeys(r);
+  if (list.includes(key)) return "";
+  const to = key in (r.supports || {}) ? r.supports[key] : STARTING_SUPPORTS[key];
+  return to && list.includes(to) ? to : "";
+}
+/** The function KPIs in use that help deliver one company KPI. */
+export const driversOf = (r, companyKey) => [...new Set([...Object.keys(STARTING_SUPPORTS), ...Object.keys(r.supports || {})])].filter((k) => supportOf(r, k) === companyKey && isUsed(r, k));
 
 const num = (v) => { const m = String(v ?? "").replace(/(\d)[\s\u00a0](?=\d{3})/g, "$1").match(/-?\d+(\.\d+)?/); return m ? Number(m[0]) : null; };
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
