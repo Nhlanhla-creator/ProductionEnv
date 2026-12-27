@@ -4,10 +4,10 @@
  * company KPI or is the function's own. Everything is kept in the one register (kpiRegister.js).
  */
 import React, { useContext, useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Plus, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronUp, Plus, X } from "lucide-react";
 import { T, tint } from "./ui";
 import { MODULES, moduleById, SUGGESTED_KPIS, KPI_CATEGORIES } from "./data";
-import { defaultPeople, useCompany, useSetup, useSetupSteps } from "./setup";
+import { defaultPeople, useCompany, useSetup, useSetupSteps, StepFooter } from "./setup";
 import { useAccess } from "./access";
 import { useSession } from "./session";
 import { ScopeContext } from "./drill";
@@ -17,7 +17,7 @@ import { AddKpiForm, SOURCES } from "./kpiSetup";
 import { companyKpis, show, startingKpis, status, targetIdsOf, targetsKey, withTargets } from "./report";
 import { FORECAST_LIMIT, MONTHS_FOR_TREND, companyKeys, driversOf, hasStartingFigures, isFlagged, isUsed, keyOf, splitKey, supportOf, useKpiRegister, withRegister } from "./kpiRegister";
 
-const STEP = "/mos/kpis", NEXT_STEP = "/mos/setup/data-sources";
+const STEP = "/mos/kpis";
 const CSS = `.kc{display:grid;grid-template-columns:minmax(190px,230px) minmax(0,1fr);gap:18px;align-items:start}
 .kc-fns{background:#fff;border:1px solid ${T.line};border-radius:16px;padding:8px}.kc-pick{display:none}
 .kc-row{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1.35fr);gap:14px;align-items:center}
@@ -78,7 +78,7 @@ function Progress({ steps }) {
     <div style={{ minWidth: 200 }}>
       <div style={{ fontSize: 13, fontWeight: 700, color: T.ink, marginBottom: 6 }}>Setup: {done} of {steps.length} done</div>
       <div aria-hidden="true" style={{ display: "flex", gap: 4 }}>
-        {steps.map((s) => <span key={s.path} style={{ flex: 1, height: 8, borderRadius: 8, background: s.status === "done" ? "#2A8077" : s.path === STEP ? "#B0683A" : "#CFCFCF" }} />)}
+        {steps.map((s) => <span key={s.id} style={{ flex: 1, height: 8, borderRadius: 8, background: s.status === "done" ? "#2A8077" : s.id === "kpis" ? "#B0683A" : "#CFCFCF" }} />)}
       </div>
     </div>
   );
@@ -146,7 +146,7 @@ function Detail({ k, mod, row, go, canEdit }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <div>
-        <h3 style={{ margin: 0, fontSize: 18, color: T.ink }}>{name}</h3>
+        <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: T.ink }}>{name}</h3>
         {tone && <div style={{ marginTop: 4, fontSize: 13, fontWeight: 700, color: tone[1] }}>{tone[0]}</div>}
       </div>
       {fig ? <div style={{ display: "grid", gap: 8 }}>{bar("Target", show(fig[3], fig[1]), "#6B6B6B", (Math.abs(fig[3]) / top) * 100)}{bar("Actual", show(fig[2], fig[1]), tone[1], (Math.abs(fig[2]) / top) * 100)}</div>
@@ -180,7 +180,7 @@ function OneFunction({ k, mod, go, picked, pick }) {
     <div className="kc-fn">
       <section aria-label={`${mod.label} KPIs`} style={{ ...panel, overflow: "hidden" }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "space-between", alignItems: "baseline", padding: "16px 16px 12px" }}>
-          <h2 style={{ margin: 0, fontSize: 18, color: T.ink }}>{mod.label}</h2>
+          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: T.ink }}>{mod.label}</h2>
           <span role="status" style={{ fontSize: 13, fontWeight: 700, color: nForecast > FORECAST_LIMIT ? "#A85F00" : "#23604B" }}>{nForecast} forecast. {nForecast > FORECAST_LIMIT ? `That is a lot: keep to ${FORECAST_LIMIT} or fewer.` : `Best kept to ${FORECAST_LIMIT} or fewer`}</span>
         </div>
         <div aria-hidden="true" style={{ ...grid, background: "#EEEEEE", minHeight: 38, fontSize: 13, fontWeight: 700, color: T.ink }}><span>KPI</span><span style={{ textAlign: "center" }}>Use</span><span style={{ textAlign: "center" }}>Forecast</span><span style={{ textAlign: "center" }}>Plan</span></div>
@@ -219,7 +219,7 @@ function OneFunction({ k, mod, go, picked, pick }) {
 export function KpiChooser({ go, mod, children }) {
   const k = useKpis();
   const acc = useAccess();
-  const [steps, mark] = useSetupSteps();
+  const [steps] = useSetupSteps();
   const [picked, setPicked] = useState(null);
   const [more, setMore] = useState(false);
   const open = (id, key = null) => { setPicked(key); go(STEP, id); };
@@ -232,7 +232,7 @@ export function KpiChooser({ go, mod, children }) {
       <header style={{ display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "space-between", alignItems: "flex-end", padding: "4px 2px 0" }}>
         <div>
           {acc.setup && <button onClick={() => go("/mos/setup", null)} style={{ border: 0, background: "none", padding: "6px 0", fontFamily: "inherit", fontSize: 14, fontWeight: 700, color: T.shale, textDecoration: "underline", cursor: "pointer", display: "inline-flex", gap: 6, alignItems: "center" }}><ArrowLeft size={15} aria-hidden="true" /> Back to setup checklist</button>}
-          <h1 style={{ margin: "2px 0 4px", fontSize: 26, color: T.ink }}>Choose what to measure</h1>
+          <h1 style={{ margin: "2px 0 4px", fontSize: 26, fontWeight: 700, color: T.ink }}>Choose what to measure</h1>
           <p style={{ margin: 0, fontSize: 14, color: T.body }}>Start with the whole organisation, then set each function.</p>
         </div>
         {acc.setup && <Progress steps={steps} />}
@@ -244,10 +244,7 @@ export function KpiChooser({ go, mod, children }) {
         <label className="kc-pick" style={{ fontSize: 13, fontWeight: 700, color: T.ink }}>Show KPIs for<select value={mod?.id || ""} onChange={(e) => open(e.target.value || null)} style={{ ...control, marginTop: 6, minHeight: 48, fontSize: 16, fontWeight: 700 }}>{fns.map((f) => <option key={f.label} value={f.id || ""}>{f.label}</option>)}</select></label>
         {mod ? <OneFunction key={mod.id} {...{ k, mod, go, picked }} pick={setPicked} /> : <WholeOrganisation k={k} open={open} />}
       </div>
-      {acc.setup && <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "flex-end" }}>
-        <button onClick={() => { if (steps.find((s) => s.path === STEP)?.status !== "done") mark(STEP, "progress"); go("/mos/setup", null); }} style={quiet}>Finish later</button>
-        <button onClick={() => { mark(STEP, "done"); go(NEXT_STEP, null); }} style={{ ...quiet, background: T.shale, borderColor: T.shale, color: "#fff" }}>Done, next step <ArrowRight size={16} aria-hidden="true" /></button>
-      </div>}
+      <StepFooter path={STEP} go={go} />
       <button onClick={() => setMore(!more)} aria-expanded={more} style={{ ...quiet, justifyContent: "space-between", width: "100%" }}>More KPI tools: suggestions, value driver tree, balance and benchmarks {more ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}</button>
       {more && <div style={{ display: "grid", gap: 16 }}>{children}</div>}
     </div>

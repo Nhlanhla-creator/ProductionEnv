@@ -22,7 +22,7 @@ import { companyKpis } from "./report";
 import { fxRate } from "./sectorSetup";
 import { ScopeContext } from "./drill";
 import { PAGES } from "./pages";
-import { SetupArea, SETUP_PATHS, SetupProvider, useSetup, useCompany, defaultPeople } from "./setup";
+import { SetupArea, StepStrip, SETUP_PATHS, SetupProvider, useSetup, useCompany, defaultPeople } from "./setup";
 import { AccessProvider, useAccess, useAccessSettings, usePreviewAs, grantFor, permissionsOf, Blocked } from "./access";
 import { useSession, openCompany, closeCompany, guardGrowthSuite, saveNow, useSaveStatus } from "./session";
 import { rememberMosPage } from "./MosReturnBar";
@@ -303,7 +303,7 @@ function ShellInner({ access, mod, path, isSetup, go, pickModule, Page, bucket, 
       </div>}
       {!isSetup && bucket?.id !== "setup" && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel defaultOpen={false} key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod, sc.register && sc.register !== "ob" ? (id) => companyKpis(sc, setupCtx.fnModes, id) : null) || (path === "/mos/operating-model" && !mod ? opModelInsight(sc.register) : null) || undefined} /></div>}
       {acc.person && <div role="status" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", background: "#5E5A8C", color: "#fff", borderRadius: 10, padding: "8px 14px", margin: "0 0 12px", fontSize: 13 }}><span>Previewing as <strong>{acc.person.name}</strong> ({acc.superuser ? "company admin" : acc.role.label}). Pages, functions and buttons are what this person gets.</span><span style={{ flex: 1 }} /><button onClick={acc.stopPreview} style={{ background: "rgba(255,255,255,0.18)", color: "#fff", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Back to my view</button></div>}
-      {!allowed ? <Blocked person={acc.person?.name || "This person"} role={acc.role?.label || ""} go={go} first={firstAllowed} /> : isSetup ? <SetupArea path={path} go={go} /> : <Page key={sc.id} mod={mod} go={go} />}
+      {!allowed ? <Blocked person={acc.person?.name || "This person"} role={acc.role?.label || ""} go={go} first={firstAllowed} /> : isSetup ? <SetupArea path={path} go={go} /> : <><StepStrip path={path} mod={mod} go={go} /><Page key={sc.id} mod={mod} go={go} /></>}
     </div>
     </ScopeContext.Provider>
   );

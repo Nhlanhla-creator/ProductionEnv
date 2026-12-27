@@ -5,15 +5,16 @@
 import { useAccess } from "./access";
 import { ImportReview, CaptureFields } from "./acceptance";
 import React, { createContext, useContext, useState } from "react";
-import { CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download, MapPin, X, FileText } from "lucide-react";
+import { ArrowRight, Check, CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download, MapPin, X, FileText } from "lucide-react";
 import { T, Card, Grid, Pill, ModuleTag, Progress, BuildsOn, th, td, tint } from "./ui";
 import {
-  SETUP, SETUP_STEPS, COMPANY, MODULES, SITES, CONTRACT, DOWNTIME_CODES, ASSETS, SHIFT_PATTERN, ROLES,
+  COMPANY, MODULES, SITES, CONTRACT, DOWNTIME_CODES, ASSETS, SHIFT_PATTERN, ROLES,
   SEVEN_PS, moduleById, BENCHMARKS, BENCHMARK_TYPES, benchName, BENCHMARK_SOURCES, KPIS,
   SECTOR_PACKS, STRUCTURES, ASSET_MODELS,
 } from "./data";
 import { MEETINGS_DEFAULT, hasDate, mergeMeetings, newCompanyMeeting } from "./meetingList";
 import { useCompanyRecords } from "./company";
+import { nextPart, stepOf, stepsWithStatus } from "./setupSteps";
 import { REPEAT_OPTIONS } from "../../smses/MyGrowthTools/shared/recurrence";
 import { CompanyDetails, SiteTree, ContractsEditor, EditableCard, ImportCsv, downloadCsv, useSession, btn, dark, fld } from "./setupEdit";
 import { SAMPLE_REGISTERS } from "./sample";
@@ -134,58 +135,102 @@ export function SetupProvider({ children }) {
 }
 export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {}, divisions: OCEAN_BLUE, setDivisions() {}, fnModes: FN_DEFAULT, setFnModes() {}, fnApplies: {}, setFnApplies() {}, siteInfo: SITE_INFO, setSiteInfo() {}, reportCur: "ZAR", setReportCur() {}, sourcing: SOURCING_DEFAULT, setSourcing() {}, meetings: MEETINGS_DEFAULT, setMeetings() {} };
 
-/** Each step's status, saved with the company. Example companies start part-way; a new company starts at the beginning. */
+/** The seven setup steps and their pages, saved with the company. Example companies start part-way. */
 export function useSetupSteps() {
   const co = useCompany();
+  const { meetings } = useCompanyRecords();
   const example = co.key === "ob" || !!co.sample || co.name === "Karoo Ridge Group";
   const [marks, setMarks] = useSession(`setup:progress:${co.key}`, {});
-  const steps = SETUP_STEPS.map((s) => ({ ...s, status: marks[s.path] || (example ? s.status : "todo") }));
-  return [steps, (path, status) => setMarks((m) => ({ ...m, [path]: status }))];
+  const steps = stepsWithStatus(marks, example, { "/mos/meetings": meetings.some((m) => m.isRecurring) });
+  return [steps, (paths, status) => setMarks((m) => ({ ...m, ...Object.fromEntries([].concat(paths).map((p) => [p, status])) }))];
+}
+
+/** Opens a page of a step, and notes that it has been started. */
+const openPart = (part, mark, go) => { if (part.status === "todo" && !part.later) mark(part.path, "progress"); go(part.path, part.module || null); };
+const quietBtn = { minHeight: 44, border: "1px solid #BDBDBD", borderRadius: 10, background: "#fff", color: T.ink, padding: "8px 14px", fontSize: 14, fontWeight: 700, fontFamily: "inherit", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 };
+const mainBtn = { ...quietBtn, background: T.shale, borderColor: T.shale, color: "#fff" };
+
+/** Under every setup page: finish it and go on to the next one. */
+export function StepFooter({ path, go }) {
+  const [steps, mark] = useSetupSteps();
+  const { setup } = useAccess();
+  const part = stepOf(steps, path)?.parts.find((p) => p.path === path);
+  if (!setup || !part || part.later) return null;
+  const next = nextPart(steps, path);
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "flex-end", marginTop: 16 }}>
+      <button onClick={() => { if (part.status !== "done") mark(path, "progress"); go("/mos/setup", null); }} style={quietBtn}>Finish later</button>
+      <button onClick={() => { mark(path, "done"); if (next) openPart(next, mark, go); else go("/mos/setup", null); }} style={mainBtn}>{next ? `Done, next: ${next.label}` : "Done, back to checklist"} <ArrowRight size={16} aria-hidden="true" /></button>
+    </div>
+  );
+}
+
+/** On a page outside Setup that a step has opened (goals, budget, meetings): where you are, and the way on. */
+export function StepStrip({ path, mod, go }) {
+  const [steps] = useSetupSteps();
+  const { setup } = useAccess();
+  const step = stepOf(steps, path), part = step?.parts.find((p) => p.path === path);
+  if (!setup || !part?.elsewhere || (part.module || null) !== (part.module ? mod?.id : null)) return null;
+  // The page is in daily use too, so this shows only while its setup step is being worked on.
+  if (part.status !== "progress" && path !== "/mos/meetings") return null;
+  return (
+    <section aria-label="Setup step" style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", alignItems: "center", justifyContent: "space-between", background: "#fff", border: `1px solid ${T.line}`, borderRadius: 14, padding: "10px 16px 14px", marginBottom: 16 }}>
+      <span style={{ fontSize: 14, color: T.ink }}><strong>Setup step {steps.indexOf(step) + 1} of {steps.length}: {step.title}</strong>{part.status === "done" ? ". Done" : ""}</span>
+      <StepFooter path={path} go={go} />
+    </section>
+  );
 }
 
 function Checklist({ go }) {
   const [steps, mark] = useSetupSteps();
   const { setup: canMark } = useAccess();
-  const done = steps.filter((s) => s.status === "done").length;
-  const pct = Math.round((done / steps.length) * 100);
-  const next = steps.find((s) => s.status !== "done");
+  const { team, me } = useCompanyRecords();
+  const [all, setAll] = useState(false);
+  const first = steps.filter((s) => s.first), ready = first.every((s) => s.status === "done");
+  const showAll = all || ready;
+  const list = showAll ? steps : first;
+  const done = list.filter((s) => s.status === "done").length;
+  const next = nextPart(steps, null);
+  const nextStep = next && stepOf(steps, next.path);
+  const name = (team.find((t) => t.uid === me)?.name || "").split(" ")[0];
+  const finished = done === steps.length;
+  const title = finished ? "Setup is done" : ready ? "You can run your first meeting" : steps.some((s) => s.status === "done") ? "Set up your organisation" : `Welcome${name && !name.includes("@") ? `, ${name}` : ""}`;
+  const sub = finished ? "Come back when your organisation changes." : ready ? "The steps below can wait. Do them when you have time." : "Four short steps, then you can run your first meeting.";
   return (
-    <div style={{ display: "grid", gap: 16 }}>
-      <section style={{ background: T.shale, color: "#fff", borderRadius: 14, padding: 20, display: "grid", gridTemplateColumns: "1fr auto", gap: 16, alignItems: "center" }}>
-        <div>
-          <div style={{ fontSize: 20, fontWeight: 700 }}>{done} of {steps.length} setup steps done</div>
-          <div style={{ fontSize: 13, color: "#E0E0E0", margin: "4px 0 12px" }}>{next ? `Next: ${next.title.toLowerCase()}, about ${next.minutes} minutes, led by the ${next.owner.toLowerCase()}.` : "Setup is done. Come back when your organisation changes."}</div>
-          <div style={{ maxWidth: 460 }}><Progress value={pct} color={T.hivis} height={10} /></div>
+    <div style={{ display: "grid", gap: 16, maxWidth: 860 }}>
+      <header style={{ display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "space-between", alignItems: "flex-end" }}>
+        <div style={{ flex: "1 1 300px" }}>
+          <h1 style={{ margin: "0 0 4px", fontSize: 26, fontWeight: 700, color: T.ink }}>{title}</h1>
+          <p style={{ margin: 0, fontSize: 15, color: T.body }}>{sub}</p>
         </div>
-        {next && <button onClick={() => go(next.path)} style={{ background: T.hivis, color: T.ink, border: "none", borderRadius: 10, padding: "10px 16px", fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
-          Continue setup <ChevronRight size={16} aria-hidden="true" />
-        </button>}
-      </section>
-      <Card title="Setup checklist" aside="Do these in order and mark each one as you finish it. You can come back to any step later.">
-        <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
-          {steps.map((s, i) => {
-            const st = STEP_STATUS[s.status]; const I = st.icon;
-            return (
-              <li key={s.path} style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", borderBottom: i < steps.length - 1 ? `1px solid ${T.line}` : "none", padding: "12px 4px" }}>
-                <button className="gs-step" onClick={() => go(s.path)} style={{ flex: "1 1 260px", minWidth: 0, display: "grid", gap: "4px 14px", alignItems: "center", textAlign: "left", cursor: "pointer", background: "none", border: "none", padding: 0, fontFamily: "inherit" }}>
-                  <I size={24} color={st.color} aria-hidden="true" />
-                  <span>
-                    <span style={{ display: "block", fontWeight: 700, color: T.ink, fontSize: 14 }}>{i + 1}. {s.title}</span>
-                    <span style={{ display: "block", fontSize: 13, color: T.body }}>{s.detail}</span>
-                  </span>
-                  <span style={{ fontSize: 12, color: T.muted, whiteSpace: "nowrap" }}>{s.owner} · {s.minutes} min</span>
-                </button>
-                {canMark
-                  ? <select aria-label={`Status of ${s.title}`} value={s.status} onChange={(e) => mark(s.path, e.target.value)} style={{ border: `1px solid ${st.color}`, background: `${st.color}18`, color: st.color, borderRadius: 999, padding: "5px 10px", fontSize: 12, fontWeight: 700, fontFamily: "inherit" }}>
-                      {Object.entries(STEP_STATUS).map(([id, x]) => <option key={id} value={id}>{x.label}</option>)}
-                    </select>
-                  : <Pill color={st.color} bg={`${st.color}18`}>{st.label}</Pill>}
-              </li>
-            );
-          })}
-        </ol>
-        <Note>The order follows the implementation journey: structure first, then contracts and assets, then people, then targets and meetings, then data feeds.</Note>
-      </Card>
+        {ready && <button onClick={() => go("/mos/review", null)} style={finished ? quietBtn : mainBtn}>Open my meetings</button>}
+        <div style={{ minWidth: 180 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: T.ink, marginBottom: 6 }}>{done} of {list.length} setup steps done</div>
+          <div aria-hidden="true" style={{ display: "flex", gap: 4 }}>{list.map((s) => <span key={s.id} style={{ flex: 1, height: 8, borderRadius: 8, background: s.status === "done" ? "#2A8077" : s.status === "progress" ? "#B0683A" : "#CFCFCF" }} />)}</div>
+        </div>
+      </header>
+      <style>{"@media (max-width:760px){.gs-step{align-items:flex-start!important}.gs-step>div{flex-basis:calc(100% - 50px)!important}.gs-step>select{margin-left:50px}.gs-step>div+button{margin-left:50px}}"}</style>
+      <ol aria-label="Setup steps" style={{ listStyle: "none", margin: 0, padding: "4px 20px", background: "#fff", border: `1px solid ${T.line}`, borderRadius: 16 }}>
+        {list.map((s, i) => {
+          const isNext = nextStep?.id === s.id, isDone = s.status === "done";
+          const part = s.parts.find((p) => !p.later && p.status !== "done") || s.parts[0];
+          return (
+            <li key={s.id} className="gs-step" style={{ display: "flex", flexWrap: "wrap", gap: "10px 14px", alignItems: "center", borderTop: i ? `1px solid ${T.line}` : "none", padding: "16px 0" }}>
+              <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", fontSize: 15, fontWeight: 700, background: isDone ? "#2A8077" : isNext ? T.shale : "#EEEEEE", color: isDone || isNext ? "#fff" : T.ink }}>{isDone ? <Check size={18} strokeWidth={3} /> : i + 1}</span>
+              <div style={{ flex: "1 1 200px", minWidth: 0 }}>
+                <div style={{ fontSize: 16, fontWeight: 700, color: T.ink }}>{s.title}</div>
+                <div style={{ fontSize: 14, color: T.body }}>{s.detail}{!isDone && s.minutes ? `. About ${s.minutes} minutes` : ""}</div>
+                {showAll && s.parts.length > 1 && <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>{s.parts.map((p) => { const st = STEP_STATUS[p.status], I = st.icon; return <button key={p.path} onClick={() => openPart(p, canMark ? mark : () => {}, go)} style={{ ...quietBtn, minHeight: 36, padding: "4px 10px", fontSize: 13, fontWeight: 600, gap: 6 }}>{!p.later && <I size={15} color={st.color} aria-hidden="true" />}{p.label}{!p.later && <span style={{ position: "absolute", left: -9999 }}>, {st.label.toLowerCase()}</span>}</button>; })}</div>}
+              </div>
+              {showAll && canMark && <select aria-label={`Status of ${s.title}`} value={s.status} onChange={(e) => mark(s.parts.filter((p) => !p.later).map((p) => p.path), e.target.value)} style={{ ...quietBtn, padding: "8px 10px", fontSize: 13, color: STEP_STATUS[s.status].color }}>
+                {Object.entries(STEP_STATUS).map(([id, x]) => <option key={id} value={id}>{x.label}</option>)}
+              </select>}
+              <button onClick={() => openPart(part, canMark ? mark : () => {}, go)} aria-label={`${isDone ? "Open" : s.status === "progress" ? "Continue" : "Start"} ${s.title}`} style={{ ...(isNext ? mainBtn : quietBtn), minWidth: 96 }}>{isDone ? "Open" : s.status === "progress" ? "Continue" : "Start"}</button>
+            </li>
+          );
+        })}
+      </ol>
+      {!ready && <p style={{ margin: 0, fontSize: 14, color: T.body }}>{all ? "You can do these in any order. " : "Goals, contracts and budgets can wait. "}<button onClick={() => setAll(!all)} style={{ border: 0, background: "none", padding: "8px 0", font: "inherit", fontWeight: 700, color: T.shale, textDecoration: "underline", cursor: "pointer" }}>{all ? "Show the first four only" : "See all seven steps"}</button></p>}
     </div>
   );
 }
@@ -193,8 +238,8 @@ function Checklist({ go }) {
 function Tree({ nodes, depth = 0 }) {
   return nodes.map((n) => (
     <div key={`${depth}-${n.name}`}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", marginLeft: depth * 26, borderLeft: depth ? `2px solid ${T.line}` : "none" }}>
-        <span style={{ width: 28, height: 28, borderRadius: 8, display: "grid", placeItems: "center", background: depth === 0 ? T.shale : depth === 1 ? T.hivisSoft : "#F2F2F2" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0 8px 10px", marginLeft: `min(${depth * 26}px, ${depth * 4}vw)`, borderLeft: depth ? `2px solid ${T.line}` : "none" }}>
+        <span style={{ width: 28, height: 28, flexShrink: 0, borderRadius: 8, display: "grid", placeItems: "center", background: depth === 0 ? T.shale : depth === 1 ? T.hivisSoft : "#F2F2F2" }}>
           <MapPin size={15} color={depth === 0 ? "#fff" : T.ink} aria-hidden="true" />
         </span>
         <span style={{ fontWeight: depth < 2 ? 700 : 500, color: T.ink, fontSize: 14 }}>{n.name}</span>
@@ -243,7 +288,7 @@ function CompanyPage({ go }) {
             ))}
           </div>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(240px, 0.8fr)", gap: 16, marginTop: 16 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 16, marginTop: 16 }}>
           <div style={{ border: `1px solid ${T.line}`, borderRadius: 12, padding: 12 }}><Tree nodes={t.tree} /></div>
           <div style={{ fontSize: 13, color: T.body, lineHeight: 1.6 }}>
             <strong style={{ color: T.ink }}>How Growth Suite handles this structure</strong>
@@ -399,7 +444,7 @@ function PeoplePage({ go }) {
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["People Performance", "/People"], ["Team setup", "/digital-twin/setup/shifts"]]} />
-      <LegalAppointments divisions={divisions} siteInfo={siteInfo} />
+      <PeopleList />
       <Card title="MOS roles" aside="What each role can do">
         <Table>
           <thead><tr>{["Role", "Module", "Can do"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
@@ -413,7 +458,7 @@ function PeoplePage({ go }) {
         </Table>
         <Note>People only see what their role allows. Investors, catalysts and advisors see only what the company shares with them.</Note>
       </Card>
-      <PeopleList />
+      <LegalAppointments divisions={divisions} siteInfo={siteInfo} />
       <Card title="Org chart" aside="Drag people or teams to change who they report to">
         <DiagramTree saveAs="setup:orgTree" initial={ORG_NODES} editable />
       </Card>
@@ -479,6 +524,7 @@ function SectorPackPage({ go }) {
 }
 
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const nextMonday = () => { const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const BLANK_MEETING = { name: "", tier: "2", chair: "", module: "", repeat: "weekly", startDate: "", time: "09:00" };
 const REPEAT_TIER = { daily: "1", weekdays: "1", weekly: "2", monthly: "3", quarterly: "3" };
 const TIER_WORDS = ["0: shift", "1: daily", "2: weekly", "3: monthly", "4: board"];
@@ -486,7 +532,7 @@ const flabel = { display: "grid", gap: 4, fontSize: 12, fontWeight: 600, color: 
 
 export function MeetingsSetupPage({ go }) {
   const { meetings: starting, setMeetings } = useSetup();
-  const { meetings: company, change, state } = useCompanyRecords();
+  const { meetings: company, change, state, team, me } = useCompanyRecords();
   const meetings = mergeMeetings(starting, company);
   const [f, setF] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -520,6 +566,7 @@ export function MeetingsSetupPage({ go }) {
       <Card title="Meetings and the 7Ps" aside="The same meetings show on My Calendar, the meeting screens and each function's page. A meeting is ready when all seven are set.">
         <div style={{ marginBottom: 14, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
           <button onClick={() => startForm({})} disabled={state === "unavailable"} style={btn}><Plus size={15} aria-hidden="true" /> Add meeting</button>
+          {state === "ready" && !f && !company.some((m) => m.isRecurring) && <button onClick={() => startForm({ screenId: "scorecard", name: "Weekly management scorecard", chair: team.find((t) => t.uid === me)?.name || "Managing director", startDate: nextMonday(), time: "08:00" })} style={dark}>Book our suggested weekly meeting</button>}
           {state === "unavailable" && <span role="status" style={{ fontSize: 12, color: T.warn }}>We can't reach your company meetings right now. Reload the page to try again.</span>}
           {msg && <span role={msg.bad ? "alert" : "status"} style={{ fontSize: 13, color: msg.bad ? T.bad : T.good }}>{msg.text}</span>}
         </div>
@@ -709,10 +756,10 @@ const SETUP_PAGES = {
   "/mos/setup/access": AccessPage,
 };
 
-// Side by side on a computer; on a phone the menu is one row to swipe above the page and the checklist uses the full width.
+// Side by side on a computer; on a phone the menu is one row to swipe above the page.
 const SETUP_CSS = `.gs-setup{display:grid;grid-template-columns:minmax(200px,230px) minmax(0,1fr);gap:16px;align-items:start}
-.gs-setup>nav{position:sticky;top:12px}.gs-step{grid-template-columns:34px minmax(0,1fr) auto}
-@media (max-width:760px){.gs-setup{grid-template-columns:minmax(0,1fr)}.gs-setup>nav{position:static;display:flex;gap:4px;overflow-x:auto}.gs-setup>nav>button{width:auto!important;flex:none;min-height:44px;white-space:nowrap}.gs-step{grid-template-columns:34px minmax(0,1fr)}.gs-step>:last-child{grid-column:2}}`;
+.gs-setup>nav{position:sticky;top:12px}
+@media (max-width:760px){.gs-setup{grid-template-columns:minmax(0,1fr)}.gs-setup>nav{position:static;display:flex;gap:4px;overflow-x:auto}.gs-group{display:contents}.gs-head{display:none}.gs-setup>nav button{width:auto!important;flex:none;min-height:44px;white-space:nowrap}}`;
 
 /** Settings-style layout: menu on the left, the chosen setup page on the right. */
 // On a phone, brings the open page into view in the row without moving the screen.
@@ -721,26 +768,29 @@ const showInRow = (el) => { const row = el?.parentElement; if (row && row.scroll
 export function SetupArea({ path, go }) {
   const Page = SETUP_PAGES[path] || Checklist;
   const [steps] = useSetupSteps();
-  const statusOf = (p) => steps.find((s) => s.path === p)?.status;
+  const item = (p) => {
+    const on = p.path === path, I = p.status && !p.later ? STEP_STATUS[p.status].icon : null;
+    return (
+      <button key={p.path} ref={on ? showInRow : undefined} onClick={() => go(p.path, p.module || null)} aria-current={on ? "page" : undefined} style={{
+        width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, textAlign: "left", cursor: "pointer", fontFamily: "inherit",
+        border: "none", borderRadius: 9, padding: "8px 10px", fontSize: 13, fontWeight: on ? 700 : 500,
+        background: on ? T.creamDeep : "transparent", color: T.ink,
+      }}>
+        <span>{p.label}</span>
+        {I && <I size={15} color={STEP_STATUS[p.status].color} aria-hidden="true" />}
+      </button>
+    );
+  };
+  // The checklist is its own menu, so it has the page to itself.
+  if (Page === Checklist) return <Checklist go={go} />;
   return (
     <div className="gs-setup">
       <style>{SETUP_CSS}</style>
       <nav aria-label="Setup" style={{ background: "#fff", border: `1px solid ${T.line}`, borderRadius: 14, padding: 8 }}>
-        {SETUP.pages.map((p) => {
-          const on = p.path === path; const s = statusOf(p.path); const I = s ? STEP_STATUS[s].icon : null;
-          return (
-            <button key={p.path} ref={on ? showInRow : undefined} onClick={() => go(p.path)} aria-current={on ? "page" : undefined} style={{
-              width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, textAlign: "left", cursor: "pointer",
-              border: "none", borderRadius: 9, padding: "9px 10px", fontSize: 13, fontWeight: on ? 700 : 500,
-              background: on ? T.creamDeep : "transparent", color: T.ink,
-            }}>
-              <span>{p.label}</span>
-              {I && <I size={15} color={STEP_STATUS[s].color} aria-hidden="true" />}
-            </button>
-          );
-        })}
+        {item({ path: "/mos/setup", label: "Back to setup checklist" })}
+        {steps.map((s, i) => <div key={s.id} className="gs-group"><div className="gs-head" style={{ fontSize: 12, fontWeight: 700, color: T.body, padding: "10px 10px 2px" }}>{i + 1}. {s.title}</div>{s.parts.map(item)}</div>)}
       </nav>
-      <Page go={go} />
+      <div style={{ minWidth: 0 }}><Page go={go} /><StepFooter path={path} go={go} /></div>
     </div>
   );
 }

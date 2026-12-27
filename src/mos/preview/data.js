@@ -458,7 +458,7 @@ export const SETUP = {
   id: "setup", label: "Setup", question: "Start here: describe the organisation as it is today. Everything else in Growth Suite runs off this.", icon: "settings",
   pages: [
     { path: "/mos/setup", label: "Checklist" },
-    { path: "/mos/setup/sector-pack", label: "1. Sector pack" },
+    { path: "/mos/setup/sector-pack", label: "Sector pack" },
     { path: "/mos/setup/company", label: "Company and structure" },
     { path: "/mos/setup/contracts", label: "Contracts" },
     { path: "/mos/setup/assets", label: "Assets and OEM data" },
@@ -471,17 +471,6 @@ export const SETUP = {
     { path: "/mos/setup/access", label: "Access and roles" },
   ],
 };
-
-export const SETUP_STEPS = [
-  { path: "/mos/setup/sector-pack", title: "Choose your sector pack first", detail: "It sets the words, drop-downs, equipment groups, downtime codes and default KPIs for every other step", status: "done", owner: "Managing director", minutes: 10 },
-  { path: "/mos/setup/company", title: "Company and structure", detail: "Single site, multi-site or group with divisions, using your sector's level names", status: "done", owner: "Managing director", minutes: 20 },
-  { path: "/mos/setup/contracts", title: "Contracts", detail: "Scope, rates, volumes, SLAs and who owns each kind of delay", status: "done", owner: "Contract manager", minutes: 30 },
-  { path: "/mos/setup/assets", title: "Assets and OEM data", detail: "Fleet register, plus each model's capacity, fill factor, fuel burn and other OEM figures", status: "progress", owner: "Engineering manager", minutes: 45 },
-  { path: "/mos/setup/teams", title: "Teams and shifts", detail: "Shift pattern, crews and rosters", status: "progress", owner: "Mine overseer", minutes: 20 },
-  { path: "/mos/setup/people", title: "People and roles", detail: "Who's who: functions, reporting lines and access", status: "todo", owner: "HR officer", minutes: 30 },
-  { path: "/mos/kpis", title: "KPIs and targets", detail: "Choose what the whole organisation measures, then open each function and set its own KPIs", status: "todo", owner: "Managing director", minutes: 30 },
-  { path: "/mos/setup/data-sources", title: "Data and history", detail: "Connect each feed and load 12 months of history for the baseline and your bests", status: "todo", owner: "Engineering manager", minutes: 30 },
-];
 
 // ─── Sector packs: each drives the drop-downs used everywhere in setup ─────────
 export const SECTOR_PACKS = {
