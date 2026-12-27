@@ -6,7 +6,9 @@
  *
  * Firebase's own per-tab sessions aren't used: they would ask people to sign in again in every new tab. Instead a
  * cookie that ends with the browser is shared by all tabs, and a page that opens without it signs the person out.
+ * A tab with its own login (utils/ownTabLogin.js, test site only) ends with the tab, so it leaves that cookie alone.
  */
+import { isOwnTab } from "../../utils/ownTabLogin"
 import { lastActivity } from "./sharedActivity"
 
 export const SHORT_MS = 30 * 60 * 1000
@@ -33,6 +35,7 @@ export function isBigAdmin(account = {}) {
 
 /** Starts a session. `cookie` records whether the browser kept ours, so people who block cookies aren't signed out on every page. */
 export function startSession(uid, keep = false) {
+  if (isOwnTab()) return write({ uid, keep: false, cookie: false })
   cookie("1")
   write({ uid, keep: keep === true, cookie: hasCookie() })
 }
@@ -40,7 +43,7 @@ export function startSession(uid, keep = false) {
 export const ensureSession = (uid) => { if ((read() || {}).uid !== uid) startSession(uid) }
 export function endSession() {
   try { localStorage.removeItem(KEY) } catch { /* nothing kept */ }
-  cookie("", "; Max-Age=0")
+  if (!isOwnTab()) cookie("", "; Max-Age=0")
 }
 /** Called by the sign-in page once the account has been read. */
 export const rememberSignIn = (uid, keep, account) => startSession(uid, keep === true && !isBigAdmin(account))
