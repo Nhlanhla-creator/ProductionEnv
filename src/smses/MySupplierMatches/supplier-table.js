@@ -531,7 +531,7 @@ const whyLine = (breakdown, row) => {
   const matched = breakdown?.offerings?.matched || []
   const parts = []
   if (matched.length) parts.push(`Offers ${matched.slice(0, 2).join(" and ")}`)
-  else if (row.productService && row.productService !== "-") parts.push(`Offers ${row.productService}`)
+  else if (row.productService && !/^(-|not specified)$/i.test(row.productService)) parts.push(`Offers ${row.productService}`)
   if (row.locationOnly && row.locationOnly !== "-") parts.push(row.locationOnly)
   if (row.bbbeeLevel && row.bbbeeLevel !== "-") parts.push(`B-BBEE ${String(row.bbbeeLevel).replace(/level\s*/i, "L")}`)
   return parts.join(" · ")
