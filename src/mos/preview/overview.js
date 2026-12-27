@@ -208,7 +208,7 @@ function AgainstStrategy({ go }) {
                 <strong style={{ fontSize: 13, color: T.ink }}>{m.short || m.label}</strong>
                 <span style={{ fontSize: 12, color: T.body, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.goal}</span>
                 <span style={{ display: "flex", gap: 4 }}>{f.priorities.map((p, i) => <StatusDot key={i} status={p.status} size={11} />)}</span>
-                <span style={{ fontSize: 12, color: late ? T.bad : T.muted, textAlign: "right" }}>{late ? `${late} late` : s.pushed[m.id] ? "In its MOS" : "Not pushed"}</span>
+                <span style={{ fontSize: 12, color: late ? T.bad : T.muted, textAlign: "right" }}>{late ? `${late} late` : s.pushed[m.id] ? "In its plan" : "Not pushed"}</span>
               </button>
             );
           })}
@@ -218,10 +218,10 @@ function AgainstStrategy({ go }) {
   );
 }
 
-export default function AtAGlance({ go, byFunction, howItRuns, healthNow, initial = "health" }) {
+export default function AtAGlance({ go, byFunction, howItRuns, healthNow, initial }) {
   const s = useStrategy();
   const shared = useActions();
-  const [view, setView] = useState(initial);
+  const [view, setView] = useState(initial || "health");
   const overdue = (shared ? shared.actions : []).filter((a) => actionState(a) === "overdue").length;
   const highRisks = RISKS.filter((r) => r.likelihood * r.impact >= 12).length;
   const onTrack = s.goals.filter((g) => g.progress >= 95).length;

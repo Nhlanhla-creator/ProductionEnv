@@ -14,6 +14,7 @@ import {
 } from "./data";
 import { MEETINGS_DEFAULT, hasDate, mergeMeetings, newCompanyMeeting } from "./meetingList";
 import { useCompanyRecords } from "./company";
+import { OrgContext } from "./orgWords";
 import { nextPart, stepOf, stepsWithStatus } from "./setupSteps";
 import { REPEAT_OPTIONS } from "../../smses/MyGrowthTools/shared/recurrence";
 import { CompanyDetails, SiteTree, ContractsEditor, EditableCard, ImportCsv, downloadCsv, useSession, btn, dark, fld } from "./setupEdit";
@@ -104,7 +105,7 @@ function FunctionsGrid() {
           </table>
         </div>
       )}
-      {!single && <Note>Shared functions show one MOS for the group, with each division's share when you filter by division. Functions run by each division get their own KPIs, plans and RAPs per division; a division that does not need one does not see it.</Note>}
+      {!single && <Note>Shared functions run once for the group, with each division's share when you filter by division. Functions run by each division get their own KPIs, plans and RAPs per division; a division that does not need one does not see it.</Note>}
     </Card>
   );
 }
@@ -181,7 +182,8 @@ export function StepStrip({ path, mod, go }) {
   );
 }
 
-function Checklist({ go }) {
+export function Checklist({ go, firstDay = false }) {
+  const org = useContext(OrgContext);
   const [steps, mark] = useSetupSteps();
   const { setup: canMark } = useAccess();
   const { team, me } = useCompanyRecords();
@@ -194,7 +196,7 @@ function Checklist({ go }) {
   const nextStep = next && stepOf(steps, next.path);
   const name = (team.find((t) => t.uid === me)?.name || "").split(" ")[0];
   const finished = done === steps.length;
-  const title = finished ? "Setup is done" : ready ? "You can run your first meeting" : steps.some((s) => s.status === "done") ? "Set up your organisation" : `Welcome${name && !name.includes("@") ? `, ${name}` : ""}`;
+  const title = firstDay ? `Welcome${name && !name.includes("@") ? `, ${name}` : ""}` : finished ? "Setup is done" : ready ? "You can run your first meeting" : steps.some((s) => s.status === "done") ? "Set up your organisation" : `Welcome${name && !name.includes("@") ? `, ${name}` : ""}`;
   const sub = finished ? "Come back when your organisation changes." : ready ? "The steps below can wait. Do them when you have time." : "Four short steps, then you can run your first meeting.";
   return (
     <div style={{ display: "grid", gap: 16, maxWidth: 860 }}>
@@ -219,7 +221,7 @@ function Checklist({ go }) {
               <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", fontSize: 15, fontWeight: 700, background: isDone ? "#2A8077" : isNext ? T.shale : "#EEEEEE", color: isDone || isNext ? "#fff" : T.ink }}>{isDone ? <Check size={18} strokeWidth={3} /> : i + 1}</span>
               <div style={{ flex: "1 1 200px", minWidth: 0 }}>
                 <div style={{ fontSize: 16, fontWeight: 700, color: T.ink }}>{s.title}</div>
-                <div style={{ fontSize: 14, color: T.body }}>{s.detail}{!isDone && s.minutes ? `. About ${s.minutes} minutes` : ""}</div>
+                <div style={{ fontSize: 14, color: T.body }}>{s.id === "org" && org.name ? `From your profile: ${[org.name, org.sectors?.[0]].filter(Boolean).join(", ")}` : s.detail}{!isDone && s.minutes ? `. About ${s.minutes} minutes` : ""}</div>
                 {showAll && s.parts.length > 1 && <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>{s.parts.map((p) => { const st = STEP_STATUS[p.status], I = st.icon; return <button key={p.path} onClick={() => openPart(p, canMark ? mark : () => {}, go)} style={{ ...quietBtn, minHeight: 36, padding: "4px 10px", fontSize: 13, fontWeight: 600, gap: 6 }}>{!p.later && <I size={15} color={st.color} aria-hidden="true" />}{p.label}{!p.later && <span style={{ position: "absolute", left: -9999 }}>, {st.label.toLowerCase()}</span>}</button>; })}</div>}
               </div>
               {showAll && canMark && <select aria-label={`Status of ${s.title}`} value={s.status} onChange={(e) => mark(s.parts.filter((p) => !p.later).map((p) => p.path), e.target.value)} style={{ ...quietBtn, padding: "8px 10px", fontSize: 13, color: STEP_STATUS[s.status].color }}>
@@ -298,7 +300,7 @@ function CompanyPage({ go }) {
               <li>A level with only one member folds away, so a single operation never sees a scope picker.</li>
               <li>Head office is a site with no production: it carries overheads and people, not tonnes.</li>
               {structure === "group" && <li>Each division can use its own sector pack, and strategy cascades group, division, function.</li>}
-              {structure === "integrated" && <li>Value-chain stages are both a level and a slicer, so you can see pit to port end to end or one stage at a time. Contractors running a stage keep their own MOS and feed it into the mine's view; hand-overs between stages (ROM to plant, plant to rail) are tracked like hand-overs between functions.</li>}
+              {structure === "integrated" && <li>Value-chain stages are both a level and a slicer, so you can see pit to port end to end or one stage at a time. Contractors running a stage use their own Growth Suite and feed it into the mine's view; hand-overs between stages (ROM to plant, plant to rail) are tracked like hand-overs between functions.</li>}
             </ul>
           </div>
         </div>
@@ -364,7 +366,7 @@ function AssetsPage({ go }) {
         note="Ownership can be owned, leased, rented, hired or loaned; it drives cost per hour and the capex view." />
       <EditableCard title="Models and OEM data" aside="Set once per model; it becomes the OEM benchmark on every chart" label="model" cols={MODEL_COLS} rows={models} setRows={setModels}
         blank={{ model: "", group: "", count: "", capacity: "", fill: "", fuel: "", avail: "", rate: "", service: "", source: "" }} render={{ avail: (v) => (v === "" ? "–" : `${v}%`) }}
-        extra={<><input ref={hb} type="file" accept=".pdf,application/pdf" aria-label="Choose an OEM handbook" style={{ display: "none" }} onChange={(e) => { const f = e.target.files[0]; e.target.value = ""; if (f) setMsg(`${f.name} attached. When the MOS is live, AI reads it and suggests model figures for you to confirm.`); }} /><button onClick={() => hb.current.click()} style={btn}><Upload size={15} aria-hidden="true" /> Upload OEM handbook</button></>}
+        extra={<><input ref={hb} type="file" accept=".pdf,application/pdf" aria-label="Choose an OEM handbook" style={{ display: "none" }} onChange={(e) => { const f = e.target.files[0]; e.target.value = ""; if (f) setMsg(`${f.name} attached. When Growth Suite is live, AI reads it and suggests model figures for you to confirm.`); }} /><button onClick={() => hb.current.click()} style={btn}><Upload size={15} aria-hidden="true" /> Upload OEM handbook</button></>}
         note="Fuel burn at the duty you run becomes the OEM line on fuel charts; OEM availability becomes the line on availability charts." />
     </div>
   );
@@ -397,7 +399,7 @@ function TeamsPage({ go }) {
   );
 }
 
-const PEOPLE_COLS = [{ key: "name", label: "Name", required: true }, { key: "email", label: "Email", width: 190 }, { key: "role", label: "MOS role", options: ROLES.map((r) => r.role) }, { key: "crew", label: "Team or crew" }, { key: "status", label: "Status", options: ["Active", "Invite ready", "Left"] }];
+const PEOPLE_COLS = [{ key: "name", label: "Name", required: true }, { key: "email", label: "Email", width: 190 }, { key: "role", label: "Growth Suite role", options: ROLES.map((r) => r.role) }, { key: "crew", label: "Team or crew" }, { key: "status", label: "Status", options: ["Active", "Invite ready", "Left"] }];
 /** The people on the MOS for a company; Ocean Blue has sample people. Shared with Access and roles. */
 export const defaultPeople = (key) => (key === "ob" ? [{ name: "S. Dlamini", email: "s.dlamini@oceanblue.example", role: "Shift supervisor", crew: "Crew A", status: "Active" }, { name: "B. Mthembu", email: "b.mthembu@oceanblue.example", role: "Engineering foreman", crew: "Workshop", status: "Active" }, { name: "K. Ndlovu", email: "k.ndlovu@oceanblue.example", role: "Planner", crew: "Engineering", status: "Active" }, { name: "N. Khumalo", email: "n.khumalo@oceanblue.example", role: "Tally clerk", crew: "Crew A", status: "Active" }, { name: "R. Naidoo", email: "r.naidoo@oceanblue.example", role: "Financial manager", crew: "Head office", status: "Active" }] : []);
 
@@ -414,24 +416,24 @@ function PeopleList() {
           {from.map((p, i) => (
             <div key={p.name} style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center", fontSize: 13, padding: "4px 0", flexWrap: "wrap" }}>
               <span><strong style={{ color: T.ink }}>{p.name}</strong>, {p.role} · <span style={{ color: T.muted }}>{p.from}</span></span>
-              <button onClick={() => { setPeople([...people, { name: p.name, email: "", role: p.role.includes("intern") ? "Shift supervisor" : "Managing director", crew: p.crew, status: "Invite ready" }]); setFrom(from.filter((_, j) => j !== i)); setMsg(`${p.name} added. Check their MOS role.`); }} style={dark}><Plus size={13} aria-hidden="true" /> Add</button>
+              <button onClick={() => { setPeople([...people, { name: p.name, email: "", role: p.role.includes("intern") ? "Shift supervisor" : "Managing director", crew: p.crew, status: "Invite ready" }]); setFrom(from.filter((_, j) => j !== i)); setMsg(`${p.name} added. Check their role.`); }} style={dark}><Plus size={13} aria-hidden="true" /> Add</button>
             </div>
           ))}
         </Card>
       )}
-      <EditableCard title="People" aside={`${people.length} on the MOS`} label="person" cols={PEOPLE_COLS} rows={people} setRows={setPeople} blank={{ name: "", email: "", role: ROLES[0].role, crew: "", status: "Invite ready" }}
+      <EditableCard title="People" aside={`${people.length} in Growth Suite`} label="person" cols={PEOPLE_COLS} rows={people} setRows={setPeople} blank={{ name: "", email: "", role: ROLES[0].role, crew: "", status: "Invite ready" }}
         render={{ status: (v) => <Pill color={v === "Active" ? T.good : v === "Left" ? T.muted : T.warn} bg={v === "Active" ? T.goodSoft : v === "Left" ? "#F2F2F2" : T.warnSoft}>{v}</Pill> }}
         extra={<>
           <button onClick={() => setInv({ name: "", email: "", role: ROLES[2].role })} style={btn}><Plus size={15} aria-hidden="true" /> Invite a person</button>
           <ImportCsv label="Import staff list" cols={PEOPLE_COLS.slice(0, 4)} onRows={(rows) => { setPeople([...people, ...rows.map((r) => ({ ...r, role: ROLES.some((x) => x.role === r.role) ? r.role : ROLES[2].role, status: "Invite ready" }))]); setMsg(`${rows.length} people imported.`); }} template={{ name: "Staff list template.csv", example: { name: "N. Zulu", email: "n.zulu@company.co.za", role: "Shift supervisor", crew: "Crew B" } }} />
           {msg && <span role="status" style={{ fontSize: 12, color: T.good, fontWeight: 600 }}>{msg}</span>}
         </>}
-        note="Invites go out when the MOS is live. A person who leaves stays in the history; IT gets the leaver handoff." />
+        note="Invites go out when Growth Suite is live. A person who leaves stays in the history; IT gets the leaver handoff." />
       {inv && (
         <form onSubmit={(e) => { e.preventDefault(); if (inv.name.trim() && /@/.test(inv.email)) { setPeople([...people, { ...inv, crew: "", status: "Invite ready" }]); setInv(null); setMsg(`Invite ready for ${inv.name}.`); } }} style={{ display: "flex", gap: 8, flexWrap: "wrap", background: T.cream, borderRadius: 12, padding: 12 }}>
           <input aria-label="Name" placeholder="Name" value={inv.name} onChange={(e) => setInv({ ...inv, name: e.target.value })} style={{ ...fld, width: 180 }} />
           <input aria-label="Email" placeholder="Email" value={inv.email} onChange={(e) => setInv({ ...inv, email: e.target.value })} style={{ ...fld, width: 220 }} />
-          <select aria-label="MOS role" value={inv.role} onChange={(e) => setInv({ ...inv, role: e.target.value })} style={{ ...fld, width: 200 }}>{ROLES.map((r) => <option key={r.role}>{r.role}</option>)}</select>
+          <select aria-label="Growth Suite role" value={inv.role} onChange={(e) => setInv({ ...inv, role: e.target.value })} style={{ ...fld, width: 200 }}>{ROLES.map((r) => <option key={r.role}>{r.role}</option>)}</select>
           <button type="submit" style={dark}>Invite</button><button type="button" onClick={() => setInv(null)} style={btn}>Cancel</button>
         </form>
       )}
@@ -445,7 +447,7 @@ function PeoplePage({ go }) {
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["People Performance", "/People"], ["Team setup", "/digital-twin/setup/shifts"]]} />
       <PeopleList />
-      <Card title="MOS roles" aside="What each role can do">
+      <Card title="Roles" aside="What each role can do">
         <Table>
           <thead><tr>{["Role", "Module", "Can do"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
           <tbody>{ROLES.map((r) => (
@@ -673,7 +675,7 @@ function DataSourcesPage({ go }) {
           <button onClick={() => { if (draft.name.trim()) { setSystems([...systems, [draft.name.trim(), draft.product || "Not set", draft.feeds || "–", "import", "Monthly", 0]]); setDraft({ name: "", product: "", feeds: "" }); } }} style={{ border: "none", background: T.shale, color: "#fff", borderRadius: 8, padding: "7px 12px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Add system</button>
         </div>
       </Card>
-      <Note>Every number in the MOS shows where it came from and how sure we are of it: system, import or manual. Bests and the baseline are worked out from this history and shown on each KPI chart in Report, and they update as new data arrives.</Note>
+      <Note>Every number in Growth Suite shows where it came from and how sure we are of it: system, import or manual. Bests and the baseline are worked out from this history and shown on each KPI chart in Report, and they update as new data arrives.</Note>
     </div>
   );
 }

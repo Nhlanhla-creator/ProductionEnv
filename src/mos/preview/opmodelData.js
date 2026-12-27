@@ -36,11 +36,11 @@ const OB = {
   costNote: "Fixed costs carry on whether the trucks run or not, so availability and operator coverage are the biggest margin levers.",
   segments: [
     ["Coal miners needing load and haul", "Inyanga Coal (current, 97% of revenue); Sable Coal (trial)", "Planned tonnes every month at a predictable rate", "Planned tonnes, 85%+ availability, zero harm, shift report by 08:00", "Tender, then renewal on performance", "5-year contract; monthly customer meeting; SLA scorecard", "100%"],
-    ["Second coal customer", "Two mid-tier miners in Mpumalanga (target)", "A contractor who can start fast and report well", "Mobilise in 6 weeks with MOS reporting from day one", "Invited tenders; referrals from Inyanga", "Target: 3- to 5-year contract", "Target"],
+    ["Second coal customer", "Two mid-tier miners in Mpumalanga (target)", "A contractor who can start fast and report well", "Mobilise in 6 weeks with Growth Suite reporting from day one", "Invited tenders; referrals from Inyanga", "Target: 3- to 5-year contract", "Target"],
     ["Construction earthworks", "Road and dam contractors (target, 2030)", "Bulk earthmoving on fixed programmes", "Fleet and operators on short notice", "Subcontract tenders", "Project-based", "Target"],
   ],
   segmentNote: "One customer brings all the revenue today: the biggest single risk in the business model. The second-customer segment is where the strategy points.",
-  edge: ["Local, flexible and quick to mobilise", "MOS reporting the customer can see daily", "Safety record: no LTIs in 18 months"],
+  edge: ["Local, flexible and quick to mobilise", "Growth Suite reporting the customer can see daily", "Safety record: no LTIs in 18 months"],
   edgeGap: "Still to prove: cost per tonne below larger rivals.",
   competitors: [
     ["Large listed contract miners", "Scale, balance sheet", "Higher overheads; less flexible on small pits"],
@@ -125,7 +125,7 @@ const W1 = {
   },
   org: [["md", null, "Managing director", "S. Mabena", "lead"], ["om", "md", "Operations manager", "K. Sithole", "manager", "Production"], ["tm", "md", "Technical lead", "J. Venter", "manager", "Engineering"], ["fa", "md", "Finance and admin", "P. Nel", "manager", "Finance"], ["s1", "om", "Shift A", "8 people", "crew"], ["s2", "om", "Shift B", "8 people", "crew"], ["s3", "om", "Shift C", "7 people", "crew"]],
   people: [["production", 23], ["engineering", 2], ["finance", 1], ["safety", 1], ["people", 1]],
-  systems: [["Washes and wait times", "Wash log in MOS (tablet at each bay)", "Manual"], ["Water meters", "Treatment plant meter export", "Import"], ["Accounts", "Sage Business Cloud", "Import"], ["Payroll", "SimplePay", "Import"]],
+  systems: [["Washes and wait times", "Wash log in Growth Suite (tablet at each bay)", "Manual"], ["Water meters", "Treatment plant meter export", "Import"], ["Accounts", "Sage Business Cloud", "Import"], ["Payroll", "SimplePay", "Import"]],
 };
 
 const S1 = {
@@ -441,7 +441,7 @@ const P1 = {
   },
   org: [["md", null, "Managing director", "J. Mokoena", "lead"], ["pm", "md", "Plant manager", "D. Erasmus", "manager", "Production"], ["em", "md", "Engineering foreman", "S. Khumalo", "manager", "Engineering"], ["fm", "md", "Finance and admin", "M. Naidoo", "manager", "Finance"], ["sh", "md", "Safety officer", "L. Radebe", "manager", "Safety"], ["c1", "pm", "Shift A, B and C", "48 people", "crew"], ["c2", "em", "Fitters and electricians", "16 people", "crew"]],
   people: [["production", 50], ["engineering", 16], ["finance", 3], ["safety", 2], ["supply", 2], ["people", 1]],
-  systems: [["Product tonnes", "Belt scales", "Automatic"], ["Plant hours and stops", "Plant control system (PLC)", "Automatic"], ["Maintenance", "MOS work orders", "Manual"], ["Accounts", "Xero", "Import"]],
+  systems: [["Product tonnes", "Belt scales", "Automatic"], ["Plant hours and stops", "Plant control system (PLC)", "Automatic"], ["Maintenance", "Growth Suite work orders", "Manual"], ["Accounts", "Xero", "Import"]],
 };
 
 const H1 = {

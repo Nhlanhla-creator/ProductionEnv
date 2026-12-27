@@ -7,6 +7,7 @@
  * and the last closed meetings are saved with the company (session.js).
  * Ocean Blue has its shift-level figures; other companies' screens are built from their own KPIs.
  */
+import { useLocation } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import { Presentation, Pencil, ArrowUp, ArrowDown, X, Plus, RotateCcw, Lock, Maximize2, FileDown, ArrowUpRight, Clock } from "lucide-react";
 import { T, Card, Pill, Sparkline, PALETTE as P, tint, th, td } from "./ui";
@@ -308,9 +309,10 @@ export function MeetingScreens({ mod, go }) {
   // A function's own meetings first, then the company-wide meetings it presents in (scorecard, EXCO, board).
   const own = all.filter((m) => !mod || m.module === mod.id || (m.alsoFor || []).includes(mod.id) || (mod.id === "production" && m.tier === 0));
   const list = mod ? [...own, ...all.filter((m) => !m.module && !own.includes(m))] : own;
-  const [id, setId] = useState(list[0]?.id);
+  const asked = new URLSearchParams(useLocation().search || "").get("meeting"); // opened from the landing page
+  const [id, setId] = useState(null);
   const [presenting, setPresenting] = useState(false);
-  const meeting = list.find((m) => m.id === id) || list[0];
+  const meeting = list.find((m) => m.id === (id || asked)) || list[0];
   if (!meeting) return <Card title="Meeting screens"><Empty>No meetings for this function yet. Add one under Review, Meeting setup.</Empty></Card>;
   const tpl = templateOf(meeting);
   return (

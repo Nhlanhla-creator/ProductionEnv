@@ -1,7 +1,7 @@
 /**
  * Strategy: vision, mission and values; company goals under customisable headings; the strategy map by
  * function (each function's ultimate goal and three priorities); and strategy execution, which turns those
- * into milestones and pushes them into each function's own MOS. Everything here is editable in the preview
+ * into milestones and pushes them into each function's own plan. Everything here is editable in the preview
  * and held in one shared store, so a change on one page shows on the others.
  */
 import React, { createContext, useContext, useMemo, useState } from "react";
@@ -67,7 +67,7 @@ function PushState({ fn, go, compact }) {
   if (when) {
     return (
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, color: T.good }}><CircleCheck size={15} aria-hidden="true" /> In {mod.short || mod.label}'s MOS{compact ? "" : `, ${when.toLowerCase() === "today" ? "today" : when}`}</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, color: T.good }}><CircleCheck size={15} aria-hidden="true" /> In {mod.short || mod.label}'s plan{compact ? "" : `, ${when.toLowerCase() === "today" ? "today" : when}`}</span>
         {go && <button style={ghost} onClick={() => go("/mos", fn.module)}>Open <ArrowRight size={13} aria-hidden="true" /></button>}
       </div>
     );
@@ -114,7 +114,7 @@ function Purpose({ horizon, setHorizon }) {
         <div style={{ background: "rgba(255,255,255,0.08)", borderRadius: 12, padding: "12px 14px", fontSize: 13, lineHeight: 1.6, color: "#EFEBE9" }}>
           The <strong>vision</strong> is the destination: it tells everyone, and every funder, where the company will be. The <strong>mission</strong> is the job we do
           today; it keeps decisions about which work to take on honest. The <strong>values</strong> say how we behave on the way, so people can make the right call
-          when no rule covers it. In the MOS they do real work: goals must move us towards the vision, and RAP behaviours and reviews are checked against the values.
+          when no rule covers it. In Growth Suite they do real work: goals must move us towards the vision, and RAP behaviours and reviews are checked against the values.
         </div>
       )}
       <div>
@@ -292,7 +292,7 @@ function StrategyMap({ go }) {
   return (
     <Card title="Strategy map by function" aside={`${s.functions.length - notPushed.length} of ${s.functions.length} functions have their strategy`}>
       <Explain>
-        Each function has one <strong>ultimate goal</strong> that serves a company goal, and <strong>three priorities</strong> to get there. Push them into the function's own MOS, where they
+        Each function has one <strong>ultimate goal</strong> that serves a company goal, and <strong>three priorities</strong> to get there. Push them into the function's own plan, where they
         become its KPIs, milestones and actions. Use the pencil to change any goal or priority.
       </Explain>
       <div style={{ display: "flex", justifyContent: "flex-end", margin: "12px 0" }}>
@@ -396,7 +396,7 @@ export function StrategyExecutionPage({ mod, go }) {
           <Stat value={fns.length} label="Functional goals" sub="one per function" />
           <Stat value={priorities.length} label="Priorities" sub={`${priorities.filter((p) => p.status === "red").length} off track`} />
           <Stat value={milestones.length} label="Milestones" sub={`${count("done")} done, ${count("late")} late`} color={count("late") ? T.bad : T.ink} />
-          <Stat value={`${pushedN} of ${fns.length}`} label="In functional MOS" sub={notPushed.length ? "the rest still to push" : "fully cascaded"} color={notPushed.length ? T.warn : T.good} />
+          <Stat value={`${pushedN} of ${fns.length}`} label="In function plans" sub={notPushed.length ? "the rest still to push" : "fully cascaded"} color={notPushed.length ? T.warn : T.good} />
         </div>
         <div style={{ display: "flex", gap: 12, alignItems: "center", marginTop: 14, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 240 }}>

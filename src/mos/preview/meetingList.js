@@ -77,6 +77,16 @@ export function fromCompanyMeeting(m, today = new Date()) {
   };
 }
 
+/** Everything on one day, in time order: company meetings booked for it and starting meetings that fall on it. */
+export function meetingsOn(starting, company, day = new Date()) {
+  const same = (d) => d.getFullYear() === day.getFullYear() && d.getMonth() === day.getMonth() && d.getDate() === day.getDate();
+  return mergeMeetings(starting, company, day).flatMap((m) => {
+    if (!m.companyMeetingId) { const w = WHEN[m.name]; return w && w[1](day) ? [{ ...m, time: w[0] }] : []; }
+    const i = (company.find((c) => c.id === m.companyMeetingId).instances || []).find((x) => x.status !== "cancelled" && same(dayOf(x.date)));
+    return i ? [{ ...m, time: i.time || "" }] : [];
+  }).sort((a, b) => a.time.localeCompare(b.time));
+}
+
 /** Next date for a starting meeting, for lists. */
 export function nextDate(m, today = new Date()) {
   if (m.companyMeetingId) return m.next;

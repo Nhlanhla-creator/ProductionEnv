@@ -13,7 +13,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { LayoutGrid, ChevronRight, Sparkles, Search, Settings, Target, TrendingUp, CalendarDays, Play, BarChart3, ListChecks, MapPin, Stethoscope, Banknote, BadgeCheck, ShieldAlert, Compass, Boxes, Flag } from "lucide-react";
 import { auth } from "../../firebaseConfig";
 import { getMosSwitch } from "../services/mosStore";
-import { isNgoCompany } from "../services/orgType";
+import { readOrg } from "../services/orgType";
 import { OrgContext, useSectionLabel } from "./orgWords";
 import { T, Icon } from "./ui";
 import { COMPANY, MODULES, moduleById, BUCKETS, bucketOfPath, PAGE_ALIAS } from "./data";
@@ -136,9 +136,9 @@ export default function MosPreview() {
       const sw = u ? await getMosSwitch(u.uid) : { enabled: false };
       // Saved records are put in place before any page opens, so nobody edits sample values over their own.
       if (!alive) return;
-      let ngo = false;
-      if (sw.enabled) [ngo] = await Promise.all([isNgoCompany(u.uid), openCompany(u.uid)]); else closeCompany();
-      if (alive && (auth.currentUser?.uid || null) === (u?.uid || null)) setAccess({ loading: false, on: sw.enabled, pilot: sw.pilot, ngo });
+      let org = {};
+      if (sw.enabled) [org] = await Promise.all([readOrg(u.uid), openCompany(u.uid)]); else closeCompany();
+      if (alive && (auth.currentUser?.uid || null) === (u?.uid || null)) setAccess({ loading: false, on: sw.enabled, pilot: sw.pilot, org });
     });
     const unguard = guardGrowthSuite();
     return () => { alive = false; unsub(); unguard(); saveNow(); };
@@ -177,7 +177,7 @@ export default function MosPreview() {
   const pageLabel = bucket?.pages.find((x) => x.path === (PAGE_ALIAS[path] || path))?.label || "Overview";
   const moduleHome = path === "/mos" && mod;
   return (
-    <OrgContext.Provider value={{ ngo: !!access.ngo }}>
+    <OrgContext.Provider value={{ ngo: false, ...access.org }}>
     <CompanyProvider>
     <ActionsProvider>
     <StrategyProvider>
@@ -301,7 +301,7 @@ function ShellInner({ access, mod, path, isSetup, go, pickModule, Page, bucket, 
         <div style={{ fontSize: 18, fontWeight: 800, color: T.shale }}>{moduleHome ? `${mod.label} at a glance` : `${pageLabel}${mod ? `: ${mod.label}` : ""}`}{sc.id !== "all" && <span style={{ fontSize: 12, fontWeight: 700, color: "#fff", background: sc.color, borderRadius: 999, padding: "3px 10px", marginLeft: 10, verticalAlign: "middle" }}>{sc.label}</span>}</div>
         {moduleHome && <div style={{ fontSize: 13, color: T.muted }}>How this function runs and how it connects to the others.</div>}
       </div>}
-      {!isSetup && bucket?.id !== "setup" && !moduleHome && <div style={{ marginBottom: 16 }}><InsightPanel defaultOpen={false} key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod, sc.register && sc.register !== "ob" ? (id) => companyKpis(sc, setupCtx.fnModes, id) : null) || (path === "/mos/operating-model" && !mod ? opModelInsight(sc.register) : null) || undefined} /></div>}
+      {!isSetup && bucket?.id !== "setup" && !moduleHome && !(path === "/mos" && !mod) && <div style={{ marginBottom: 16 }}><InsightPanel defaultOpen={false} key={path + (mod ? mod.id : "")} path={PAGE_ALIAS[path] || path} insight={moduleInsight(path, mod, sc.register && sc.register !== "ob" ? (id) => companyKpis(sc, setupCtx.fnModes, id) : null) || (path === "/mos/operating-model" && !mod ? opModelInsight(sc.register) : null) || undefined} /></div>}
       {acc.person && <div role="status" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", background: "#5E5A8C", color: "#fff", borderRadius: 10, padding: "8px 14px", margin: "0 0 12px", fontSize: 13 }}><span>Previewing as <strong>{acc.person.name}</strong> ({acc.superuser ? "company admin" : acc.role.label}). Pages, functions and buttons are what this person gets.</span><span style={{ flex: 1 }} /><button onClick={acc.stopPreview} style={{ background: "rgba(255,255,255,0.18)", color: "#fff", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Back to my view</button></div>}
       {!allowed ? <Blocked person={acc.person?.name || "This person"} role={acc.role?.label || ""} go={go} first={firstAllowed} /> : isSetup ? <SetupArea path={path} go={go} /> : <><StepStrip path={path} mod={mod} go={go} /><Page key={sc.id} mod={mod} go={go} /></>}
     </div>

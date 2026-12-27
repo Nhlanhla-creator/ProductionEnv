@@ -36,10 +36,10 @@ const lbl = { fontSize: 12, fontWeight: 600, color: T.body, display: "grid", gap
 const VERB_HINT = "Start with a verb that can be checked: complete, replace, submit, train…";
 
 /** Button plus pop-up form. `source` says where the action was raised (page name). */
-export function AddActionButton({ source, module }) {
+export function AddActionButton({ source, module, label = "Add action", text = "", style }) {
   const ctx = useActions();
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ text: "", owner: "", ownerUid: null, due: "", module: module || "production", tier: "2" });
+  const [f, setF] = useState({ text, owner: "", ownerUid: null, due: "", module: module || "production", tier: "2" });
   const [done, setDone] = useState(null);
   if (!ctx) return null;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -53,8 +53,8 @@ export function AddActionButton({ source, module }) {
   };
   return (
     <>
-      <button onClick={() => { setOpen(true); setDone(null); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: T.shale, color: "#fff", border: "none", borderRadius: 10, padding: "8px 14px", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
-        <Plus size={15} aria-hidden="true" /> Add action
+      <button onClick={() => { setOpen(true); setDone(null); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: T.shale, color: "#fff", border: "none", borderRadius: 10, padding: "8px 14px", fontWeight: 700, fontSize: 13, cursor: "pointer" , ...style }}>
+        {label === "Add action" && <Plus size={15} aria-hidden="true" />} {label}
       </button>
       {done && <span role="status" style={{ fontSize: 12, color: T.good, marginLeft: 8 }}>Added to the Actions register.</span>}
       {open && (

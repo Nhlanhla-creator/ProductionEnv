@@ -212,7 +212,7 @@ export function SiteTree({ coKey, initial, title }) {
   return (
     <Card title={title} aside="Sites, pits, plants and areas">
       {draw(tree)}
-      <Note>Use + to add a pit, plant or area under any place. Removing a place moves its records to the place above it when the MOS goes live.</Note>
+      <Note>Use + to add a pit, plant or area under any place. Removing a place moves its records to the place above it when Growth Suite goes live.</Note>
     </Card>
   );
 }
@@ -236,7 +236,7 @@ export function ContractsEditor({ coKey, initial, awards, owners, ownerList }) {
             {list.map((x, i) => <button key={i} role="radio" aria-checked={i === pick} onClick={() => setPick(i)} style={i === pick ? dark : btn}>{x.client}{x.draft ? " (draft)" : ""}</button>)}
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <input ref={fileRef} type="file" accept=".pdf,application/pdf" aria-label="Choose a contract PDF" style={{ display: "none" }} onChange={(e) => { const f = e.target.files[0]; e.target.value = ""; if (f) { setList([...list, { client: f.name.replace(/\.pdf$/i, ""), name: "From uploaded contract", term: "To confirm", value: "To confirm", scope: [], slas: [], file: f.name, draft: true }]); setPick(list.length); setMsg(`${f.name} attached as a draft contract. When the MOS is live, AI reads it and fills scope, rates and SLAs for you to confirm; for now fill them in below.`); } }} />
+            <input ref={fileRef} type="file" accept=".pdf,application/pdf" aria-label="Choose a contract PDF" style={{ display: "none" }} onChange={(e) => { const f = e.target.files[0]; e.target.value = ""; if (f) { setList([...list, { client: f.name.replace(/\.pdf$/i, ""), name: "From uploaded contract", term: "To confirm", value: "To confirm", scope: [], slas: [], file: f.name, draft: true }]); setPick(list.length); setMsg(`${f.name} attached as a draft contract. When Growth Suite is live, AI reads it and fills scope, rates and SLAs for you to confirm; for now fill them in below.`); } }} />
             <button onClick={() => fileRef.current.click()} style={btn}><Upload size={15} aria-hidden="true" /> Upload contract PDF</button>
             <button onClick={() => setForm({ client: "", name: "", term: "", value: "" })} style={btn}><Plus size={15} aria-hidden="true" /> Add contract</button>
           </div>
