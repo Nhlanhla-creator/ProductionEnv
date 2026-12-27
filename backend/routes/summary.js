@@ -29,7 +29,7 @@ router.post("/refresh", requireUser, perPerson, async (req, res) => {
   if (!db) return res.status(503).json(OFF);
   try {
     if (!(await mayScore(db, uid, profileId)) && !(await isAdmin(db, req.user))) return res.status(403).json({ success: false, code: "not_yours", error: "You can only update your own organisation's summary." });
-    res.json({ success: true, result: await saveSummary(db, profileId) });
+    res.json({ success: true, result: (await saveSummary(db, profileId)).result });
   } catch (error) {
     console.error("Summary could not be saved:", error.message);
     res.status(500).json({ success: false, code: "not_saved", error: "The summary could not be saved. Try again later." });
