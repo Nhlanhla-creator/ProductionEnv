@@ -37,10 +37,10 @@ test("only times that are still ahead can be picked, and an expired invitation a
   expect(buildConversations({ messages: [], me: "me", invites: [invite()], now: new Date("2027-01-05").getTime() }).needs).toHaveLength(0)
 })
 
-test("updates from BIG and your own confirmations stay out of People, and billing never shows as unread", () => {
+test("updates from BIG and your own confirmations stay out of People, and an unread billing message shows as unread (B23)", () => {
   const r = run([msg({ from: "system" }), msg({ from: "BigMarketplace Billing", type: "billing", read: false }), msg({ from: "me", subject: "Interest sent", read: false })])
   expect(r.people).toHaveLength(0)
-  expect(r.big.map((b) => b.unread).sort()).toEqual([0, 0, 1])
+  expect(r.big.map((b) => b.unread).sort()).toEqual([0, 1, 1])
 })
 
 test("signing comes before meetings, quotes and unread messages", () => {
