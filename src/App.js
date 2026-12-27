@@ -284,6 +284,7 @@ const AuthForm = lazyPage(() => import("./smses/LoginRegister"))
 const LoginRegister = lazyPage(() => import("./smses/LoginRegister"))
 const RetrieveAccount = lazyPage(() => import("./smses/RetrieveAccount"))
 const Profile = lazyPage(() => import("./smses/UniversalProfile/UniversalProfile"))
+const SmeHome = lazyPage(() => import("./smses/Home/SmeHome"))
 const FindMatches = lazyPage(() => import("./smses/MyMatches/FindMatches"))
 const MyDocuments = lazyPage(() => import("./smses/MyDocuments/myDocuments"))
 const DonorReadiness = lazyPage(() => import("./smses/ngo/DonorReadiness"))
@@ -1556,6 +1557,7 @@ function App() {
         {/* Protected SME Dashboard Routes */}
         <Route path="/dashboard" element={withProtection(Dashboard, {}, renderSMERoute)} />
         <Route path="/donor-readiness" element={withProtection(DonorReadiness, {}, renderSMERoute)} />
+        <Route path="/my-home" element={withProtection(SmeHome, {}, renderSMERoute)} />
         <Route path="/profile" element={withProtection(Profile, {}, renderSMERoute)} />
         <Route path="/find-matches" element={withProtection(FindMatches, {}, renderSMERoute)} />
         <Route path="/my-documents" element={withProtection(MyDocuments, {}, renderSMERoute)} />

@@ -769,9 +769,9 @@ const isProfileComplete = (snap) => {
 
   const navigateToRoleDashboard = (role) => {
     const routeMap = {
-      "Business": "/profile",
-      "Non-Profit": "/profile",
-      "NonProfit": "/profile",
+      "Business": "/my-home",
+      "Non-Profit": "/my-home",
+      "NonProfit": "/my-home",
       "Investor/Funder": "/investor-profile",
       // Corporates work in BIG Prism; procurement is one of its modules
       "Corporate": "/procurement/home",
@@ -790,11 +790,11 @@ const isProfileComplete = (snap) => {
       // Backward compatibility with older stored role ids
       Investor: "/investor-profile",
       INVESTOR: "/investor-profile",
-      "Small and Medium Social Enterprises": "/profile",
-      SMSEs: "/profile",
-      SMSE: "/profile",
-      SMEs: "/profile",
-      "SME/BUSINESS": "/profile",
+      "Small and Medium Social Enterprises": "/my-home",
+      SMSEs: "/my-home",
+      SMSE: "/my-home",
+      SMEs: "/my-home",
+      "SME/BUSINESS": "/my-home",
       Advisors: "/advisor-home",
       ADVISOR: "/advisor-home",
       Accelerators: "/support-profile",
