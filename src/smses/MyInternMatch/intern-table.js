@@ -376,6 +376,7 @@ const INTERN_ROW_ACTIONS = {
   Declined: { primary: { label: "View Outcome", kind: "stage" } },
 }
 
+const POPUP_FIT = { maxWidth: "calc(100vw - 16px)", boxSizing: "border-box" }
 const getRowActions = (status) => INTERN_ROW_ACTIONS[status] || { primary: { label: "View Candidate", kind: "view" } }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1150,11 +1151,14 @@ const sendMessageToIntern = useCallback(
         popupHeight = 300
     }
 
+    // On a phone the window is as wide as the screen allows (POPUP_FIT), with 8 px either side.
+    const edge = window.innerWidth < popupWidth + 40 ? 8 : 20
+    popupWidth = Math.min(popupWidth, window.innerWidth - 2 * edge)
     let x = rect.left + rect.width / 2 - popupWidth / 2
     let y = rect.bottom + 8
 
-    if (x + popupWidth > window.innerWidth - 20) x = window.innerWidth - popupWidth - 20
-    if (x < 20) x = 20
+    if (x + popupWidth > window.innerWidth - edge) x = window.innerWidth - popupWidth - edge
+    if (x < edge) x = edge
     if (y + popupHeight > window.innerHeight - 20) y = rect.top - popupHeight - 8
     if (y < 20) y = 20
 
@@ -2408,6 +2412,7 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
               top: activePopup.position.y,
               left: activePopup.position.x,
               width: "380px",
+              ...POPUP_FIT,
               maxHeight: "450px",
               overflowY: "auto",
             }}
@@ -2468,6 +2473,7 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
               top: activePopup.position.y,
               left: activePopup.position.x,
               width: "380px",
+              ...POPUP_FIT,
               maxHeight: "460px",
               overflowY: "auto",
             }}
@@ -2613,7 +2619,8 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
               top: activePopup.position.y,
               left: activePopup.position.x,
               width: "460px",
-              maxHeight: "560px",
+              ...POPUP_FIT,
+              maxHeight: "min(560px, calc(100vh - 40px))",
               overflowY: "auto",
             }}
           >
@@ -2849,6 +2856,7 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
                   left: "50%",
                   transform: "translate(-50%, -50%)",
                   width: "400px",
+                  ...POPUP_FIT,
                   maxHeight: "80vh",
                   overflowY: "auto",
                 }}
