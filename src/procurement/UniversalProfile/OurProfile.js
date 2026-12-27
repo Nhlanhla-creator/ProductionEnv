@@ -27,6 +27,7 @@ const idOf = (path) => `p-${path.replace(/\./g, "-")}`
 
 const chip = (on) => ({ ...ui.button, minHeight: 44, borderRadius: RADIUS.pill, fontWeight: 500, textAlign: "left", background: on ? BRAND.birch : INK.card, borderColor: on ? BRAND.birch : INK.line, color: on ? "#FFFFFF" : INK.ink })
 const legend = { padding: 0, marginBottom: 8, fontSize: 14, fontWeight: 600, color: INK.ink }
+const hintText = { margin: "0 0 8px", fontSize: 13, color: INK.muted }
 const Needed = () => <span style={{ fontWeight: 400, color: INK.muted }}> (needed)</span>
 
 function Many({ field: f, value, onChange }) {
@@ -69,6 +70,7 @@ function Field({ field: f, profile, draft, set, error }) {
     return (
       <fieldset id={id} tabIndex={-1} aria-describedby={error ? `${id}-error` : undefined} style={{ gridColumn: "1 / -1", border: 0, margin: 0, padding: 0, minWidth: 0 }}>
         <legend style={legend}>{f.label}{f.required && <Needed />}</legend>
+        {f.hint && <p style={hintText}>{f.hint}</p>}
         {f.type === "many" && <Many field={f} value={value} onChange={(v) => set(f.path, v)} />}
         {f.type === "ticks" && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 24px" }}>
@@ -102,6 +104,7 @@ function Field({ field: f, profile, draft, set, error }) {
       ) : (
         <input type={f.type || "text"} min={f.type === "number" ? 0 : undefined} {...common} />
       )}
+      {f.hint && <p style={{ ...hintText, margin: "6px 0 0" }}>{f.hint}</p>}
       {err}
     </div>
   )

@@ -27,6 +27,11 @@ export default function BidDetail({ supplier, needed = [], onClose, onOpenSuppli
         <div style={text}><h3 style={heading}>Price, without VAT</h3><strong style={{ fontSize: "1.4rem", fontWeight: 600 }}>{showRand(bid.price)}</strong></div>
         <div style={text}><h3 style={heading}>Message</h3><div style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{bid.message || "No message."}</div></div>
         <div style={text}>
+          <h3 style={heading}>Match to this tender{Number.isFinite(supplier.match?.score) ? `: ${supplier.match.score}%` : ""}</h3>
+          {supplier.match ? <ul style={{ margin: 0, paddingLeft: "18px" }}>{supplier.match.reasons.map((r) => <li key={r.key} style={{ padding: "2px 0" }}>{r.them}</li>)}</ul> : "This supplier has left the directory, so there is nothing to compare."}
+          {supplier.match && <p style={{ margin: "8px 0 0", fontSize: "0.8rem", color: "var(--wl-text-muted, #6D4C41)" }}>The supplier sees the same match. It isn't a judgement of the bid.</p>}
+        </div>
+        <div style={text}>
           <h3 style={heading}>Documents</h3>
           {sent.length ? <ul style={{ margin: 0, paddingLeft: "18px" }}>{sent.map((d) => <li key={d.label} style={{ padding: "4px 0" }}><a href={d.url} target="_blank" rel="noopener noreferrer" style={{ color: "inherit" }}>{d.label}</a></li>)}</ul> : "None sent."}
           {missing.length > 0 && <p style={{ margin: "8px 0 0" }}>You asked for these too: {missing.join(", ")}.</p>}

@@ -89,7 +89,7 @@ export default function SectionComplianceGates({ data = {}, onChange }) {
         <div style={{ marginBottom: "16px" }}>
           <label style={labelStyle}>Minimum B-BBEE Level *</label>
           <select
-            value={data.minBBBEELevel || "Level 1 to 4 (Enterprise Baseline)"}
+            value={data.minBBBEELevel || "No Minimum Restriction"}
             onChange={(e) => handleChange("minBBBEELevel", e.target.value)}
             style={inputStyle}
           >

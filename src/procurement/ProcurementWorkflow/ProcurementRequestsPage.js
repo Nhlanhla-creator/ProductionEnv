@@ -15,7 +15,7 @@ import {
   Unlock,
 } from "lucide-react"
 
-import { useProcurementTenders, getTodayDateString } from "../hooks/useProcurementTenders"
+import { bidMatch, useProcurementTenders, getTodayDateString } from "../hooks/useProcurementTenders"
 import BigScoreBreakdownModal from "../MatchedSuppliers/BigScoreBreakdownModal"
 import PassportBreakdownModal from "../MatchedSuppliers/PassportBreakdownModal"
 import MatchReasonDrawer from "../MatchedSuppliers/MatchReasonDrawer"
@@ -475,7 +475,7 @@ export default function ProcurementRequestsPage() {
                       fontSize: "0.88rem",
                     }}
                   >
-                    No tenders match the current filter.
+                    {tenders.length ? "No tenders match the current filter." : "No tenders yet. Press Add a tender to publish your first one."}
                   </td>
                 </tr>
               )}
@@ -763,7 +763,7 @@ export default function ProcurementRequestsPage() {
                     color: "var(--wl-text-muted, #8D6E63)",
                   }}
                 >
-                  {activeBidsTender.tenderNumber} • {activeBidsTender.department}
+                  {[activeBidsTender.tenderNumber, activeBidsTender.department].filter(Boolean).join(" • ")}
                 </div>
                 <h2 style={{ margin: "2px 0 0", fontSize: "1.18rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
                   {activeBidsTender.sealed || activeBidsTender.outside || activeBidsTender.bidsWait ? "Bids" : bidsLabel(activeBidsTender)} for {activeBidsTender.tenderName}
@@ -832,9 +832,9 @@ export default function ProcurementRequestsPage() {
                       {shared && <th style={thStyle}>Price</th>}
                       <th style={thStyle}>Category</th>
                       <th style={thStyle}>B-BBEE</th>
-                      <th style={{ ...thStyle, textAlign: "center" }}>Bid score</th>
+                      {!shared && <th style={{ ...thStyle, textAlign: "center" }}>Bid score</th>}
                       <th style={{ ...thStyle, textAlign: "center" }}>BIG Score</th>
-                      <th style={{ ...thStyle, textAlign: "center" }}>Match</th>
+                      <th style={{ ...thStyle, textAlign: "center" }}>{shared ? "Match to this tender" : "Match"}</th>
                       <th style={{ ...thStyle, textAlign: "center" }}>Passport</th>
                     </tr>
                   </thead>
@@ -887,13 +887,13 @@ export default function ProcurementRequestsPage() {
                         </td>
 
                         {/* BID SCORE (Tender-Specific Match) */}
-                        <td data-label="Bid score" style={{ padding: "13px 16px", textAlign: "center" }}>
+                        {!shared && <td data-label="Bid score" style={{ padding: "13px 16px", textAlign: "center" }}>
                           <ScorePill
                             value={sup.bidScore}
                             highlight
                             title="How well this business matches this tender"
                           />
-                        </td>
+                        </td>}
 
                         {/* BIG SCORE */}
                         <td data-label="BIG Score" style={{ padding: "13px 16px", textAlign: "center" }}>
@@ -907,9 +907,9 @@ export default function ProcurementRequestsPage() {
                         {/* MATCH % */}
                         <td data-label="Match" style={{ padding: "13px 16px", textAlign: "center" }}>
                           <ScorePill
-                            value={sup.requirementFit ?? sup.matchPercentage}
-                            onClick={() => setSelectedSupplierForMatch(sup)}
-                            title="See why it matches"
+                            value={shared ? bidMatch(sup) : sup.requirementFit ?? sup.matchPercentage}
+                            onClick={sup.bid ? () => setOpenBid(sup) : shared ? undefined : () => setSelectedSupplierForMatch(sup)}
+                            title={shared && !sup.bid ? "Sample" : "See why it matches"}
                           />
                         </td>
 

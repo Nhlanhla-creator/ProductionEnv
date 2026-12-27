@@ -48,14 +48,14 @@ export const PROCUREMENT_COLUMN_DEFS = {
     tooltip: "Platform readiness BIG Score (0–100). Click to see what makes it up.",
   },
   requirementFit: {
-    label: "Match",
+    label: "Match to what you buy",
     align: "center",
-    width: 130,
+    width: 150,
     filterType: "match",
     visible: true,
     priority: 1,
     sortable: true,
-    tooltip: "Algorithmic alignment with buyer demand context. Click cell to view criteria breakdown.",
+    tooltip: "How well a supplier fits what you said you buy in Our profile. Each tender has its own match. Click for the reasons.",
   },
   passportStatus: {
     label: "Passport",

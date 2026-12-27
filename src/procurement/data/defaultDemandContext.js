@@ -24,12 +24,12 @@ export const DEFAULT_PROCUREMENT_DEMAND = {
     urgency: "Standard",
   },
   matchingPreferences: {
-    bbeeLevel: "Level 4", // Baseline expectation: Level 4 or better
+    bbeeLevel: "", // No level or ownership is preferred until the buyer chooses one
     location: "",
     minBudget: "R 100,000",
     maxBudget: "R 20,000,000",
     deliveryModes: ["On-site", "Hybrid", "Remote"],
-    ownershipPrefs: ["Black-owned", "Women-owned"],
+    ownershipPrefs: [],
     sectorExperience: "Enterprise",
   },
   productsServices: {

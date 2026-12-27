@@ -11,6 +11,7 @@
  * - Start and Verified see their top three matches; every match, alerts, bid decisions and My bids come with a
  *   subscription (BIG BIDS module, or the Matchmaking and Growth Suite plans).
  */
+import { matchWord, tenderMatch } from "../tenderMatch";
 import { matchScore, canBid, daysTo, fmtDate, fmtRand, valueText } from "../engine";
 
 export const PAID_PLANS = ["Standard", "Premium"];
@@ -27,8 +28,11 @@ export const visibleTo = (o) => o.audience !== "preferred_suppliers" || o.invite
 
 const TONE_WORD = (share) => (share >= 0.7 ? ["Strong", "good"] : share >= 0.5 ? ["Good", "info"] : share >= 0.3 ? ["Partial", "info"] : ["Low", "muted"]);
 
-/** Relevance from fit, place and size; readiness from returnables, CIDB grading and a compulsory briefing. */
-export function assess(o, facts, docStatus, bid) {
+/**
+ * Relevance from fit, place and size; readiness from returnables, CIDB grading and a compulsory briefing.
+ * A corporate's tender on BIG uses the one match both sides see (tenderMatch.js), so it needs the supplier's profile.
+ */
+export function assess(o, facts, docStatus, bid, profile) {
   const m = matchScore(o, facts, docStatus);
   const [fitR, whereR, sizeR] = m.reasons;
   const relMax = 80;
@@ -55,17 +59,25 @@ export function assess(o, facts, docStatus, bid) {
   }
   can.items.filter((i) => !/CIDB/i.test(i.label)).forEach((i) => gates.push({
     key: `doc:${i.label}`, item: i.label, doc: true,
-    st: i.status === "verified" ? "pass" : i.status === "checking" ? "risk" : "fail",
-    note: i.status === "verified" ? "Checked in My Documents" : i.status === "checking" ? "Uploaded, being checked" : i.status === "rejected" ? "Needs attention in My Documents" : "Not in My Documents",
+    st: i.status === "verified" ? "pass" : i.status === "checking" ? "risk" : "fail", flagged: i.status === "rejected",
+    note: i.status === "verified" ? "Checked in My Documents" : i.status === "checking" ? "Uploaded, being checked" : i.status === "rejected" ? "Uploaded, but it needs attention in My Documents" : "Not in My Documents",
   }));
   const docs = gates.filter((g) => g.doc);
   const ready = docs.filter((g) => g.st !== "fail").length;
   const blocked = gates.some((g) => g.key === "cidb" && g.st === "fail");
   const missing = gates.filter((g) => g.st === "fail").map((g) => g.item);
-  const readWord = blocked ? "Not eligible alone" : docs.length ? `${ready} of ${docs.length} ready` : "Check the tender pack";
+  const readWord = blocked ? "Not eligible alone" : docs.length ? `${ready} of ${docs.length} ready` : o.corporate ? "No documents asked for" : "Check the tender pack";
   const readTone = blocked ? "bad" : missing.length ? "warn" : "good";
   const readWhy = blocked ? `It needs CIDB ${o.cidb_min_grade}. A partner with that grading could make you eligible.` : missing.length ? `Still to get: ${missing.slice(0, 2).join(", ")}${missing.length > 2 ? ` and ${missing.length - 2} more` : ""}.` : "You hold every listed document.";
   const rank = (fitTone === "poor" ? 0 : share) + (o.invited ? 0.1 : 0);
+  if (o.corporate && profile) {
+    const match = tenderMatch(o, profile);
+    const word = matchWord(match.score);
+    return {
+      o, m, match, rank: (match.score || 0) / 100 + (o.invited ? 0.1 : 0), relWord: word, relTone: { Strong: "good", Good: "info" }[word] || "muted",
+      relWhy: match.reasons.slice(0, 2).map((r) => r.you).join(" "), gates, readWord, readTone, readWhy, blocked, missing, profileThin, partner: blocked || can.partnerCanCover,
+    };
+  }
   return { o, m, rank, relWord, relTone, relWhy: relWhy || "Matched on what you list in your profile.", gates, readWord, readTone, readWhy, blocked, missing, profileThin, partner: blocked || can.partnerCanCover };
 }
 

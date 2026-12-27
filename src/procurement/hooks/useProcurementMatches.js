@@ -6,6 +6,7 @@ import { auth, db } from "../../firebaseConfig"
 import {
   calculateEnhancedMatchScore,
   calculateCombinedMatchScore,
+  calculateLocationMatch,
   calculateOwnershipPercentages,
 } from "../../smses/MySupplierMatches/supplierMatching"
 import { DEFAULT_PROCUREMENT_DEMAND } from "../data/defaultDemandContext"
@@ -14,7 +15,32 @@ import { annualRevenueRand } from "../../utils/revenueFigures"
 import { NOT_PROVIDED, bbbeeLabel, categoriesOf, documentsOnRecord, given, isNgoSupplier, isSupplier, leadTimeOf, passportFor } from "../data/supplierFacts"
 import { samplesAllowed } from "../../utils/siteMode"
 import { accountKey } from "./prismRecords"
+import { offeringsFor } from "../../opportunities/tenderMatch"
 import { useTenantScope } from "../../context/TenantScopeContext"
+
+/**
+ * The lowest B-BBEE level a corporate accepts, as matching reads it. "Level 1 to 4" means 4 or better.
+ * Not chosen, or "no minimum": every level counts the same.
+ */
+export const lowestLevel = (answer) => {
+  const levels = String(answer || "").match(/\d/g)
+  return levels ? `Level ${Math.max(...levels.map(Number))}` : ""
+}
+
+/** The smallest amount named in "R100 000 to R5 million", in rand. 0 when there is none. */
+export const smallestAmount = (text) => {
+  const found = [...String(text || "").toLowerCase().matchAll(/(\d+(?:[ ,]\d{3})*(?:\.\d+)?)\s*(million|mil|m\b|k\b|billion|bn\b)?/g)]
+    .map(([, n, u]) => Number(n.replace(/[ ,]/g, "")) * (!u ? 1 : u.startsWith("b") ? 1e9 : u === "k" ? 1e3 : 1e6))
+  return found.length ? Math.min(...found) : 0
+}
+
+// A corporate can work in several provinces: a supplier in any one of them is where it's needed
+const nearest = (demand, data) => {
+  const places = demand?.provinces || []
+  if (places.length < 2) return demand
+  const at = (location) => ({ ...demand, requestOverview: { ...demand.requestOverview, location }, matchingPreferences: { ...demand.matchingPreferences, location } })
+  return at(places.find((p) => calculateLocationMatch(at(p), data) === 1) || places[0])
+}
 
 /**
  * Map a saved profile into a supplier row. Only what is on record: see ../data/supplierFacts.
@@ -33,7 +59,10 @@ export const mapProcurementSupplier = (data, id, demandContext, ratingsData = {}
   if (own.youthOwnership >= 25) ownershipTags.push(`${Math.round(own.youthOwnership)}% Youth-owned`)
   if (own.disabilityOwnership >= 5) ownershipTags.push(`${Math.round(own.disabilityOwnership)}% Disability-owned`)
 
-  const matchResult = calculateEnhancedMatchScore(demandContext, data, ratingsData)
+  // Some provinces are saved as codes: "northern_cape" is Northern Cape
+  const words = (v) => (typeof v === "string" ? v.replace(/_/g, " ") : v)
+  const spoken = { ...data, entityOverview: { ...entity, province: words(entity.province), location: words(entity.location) } }
+  const matchResult = calculateEnhancedMatchScore(nearest(demandContext, spoken), spoken, ratingsData)
   const aiData = cachedAi[id] || null
   const primaryScore = matchResult.totalScore || 0
   const aiScore = aiData?.score ?? null
@@ -96,7 +125,8 @@ export const mapProcurementSupplier = (data, id, demandContext, ratingsData = {}
 }
 
 /**
- * Helper to get active demand context from Universal Profile draft or default
+ * What this corporate is looking for, from its saved profile. Only what it chose counts (product owner, 27 Dec 2026): nothing
+ * favours any group unless the corporate asks for it, and a question left blank leaves every supplier equal.
  */
 export const getEffectiveDemand = (customDemand = null, profileStorageKey = "procurement_buyer_universal_profile_v1") => {
   if (customDemand) return customDemand
@@ -106,25 +136,30 @@ export const getEffectiveDemand = (customDemand = null, profileStorageKey = "pro
       const parsed = JSON.parse(saved)
       const d = parsed.demandContext || {}
       if (Array.isArray(d.categories) && d.categories.length > 0) {
+        const provinces = parsed.organisation?.operatingGeographies || []
+        const smallest = smallestAmount(d.typicalOrderRange)
         return {
+          provinces,
           id: "procurement_universal_profile_demand",
           purpose: parsed.organisation?.legalName || "Corporate Sourcing",
           requestOverview: {
             purpose: "Procurement demand context from Universal Profile",
             categories: d.categories,
+            // Every category it buys, as the offerings suppliers choose from
+            offerings: offeringsFor(d.categories),
             keywords: d.categories.join(" "),
-            location: (parsed.organisation?.operatingGeographies || [])[0] || "",
-            minBudget: d.typicalOrderRange || "R 100,000",
-            maxBudget: d.annualSpendRange || "R 20,000,000",
-            deliveryModes: [d.deliveryModePreference || "Hybrid"],
+            location: provinces[0] || "",
+            minBudget: smallest ? String(smallest) : "",
+            maxBudget: "",
+            deliveryModes: d.deliveryModePreference ? [d.deliveryModePreference] : [],
             urgency: "Standard",
           },
           matchingPreferences: {
-            bbeeLevel: parsed.requirements?.minBBBEELevel || "Level 4",
-            location: (parsed.organisation?.operatingGeographies || [])[0] || "",
-            deliveryModes: [d.deliveryModePreference || "Hybrid"],
-            ownershipPrefs: ["Black-owned", "Women-owned"],
-            sectorExperience: "Enterprise",
+            bbeeLevel: lowestLevel(parsed.requirements?.minBBBEELevel),
+            location: provinces[0] || "",
+            deliveryModes: d.deliveryModePreference ? [d.deliveryModePreference] : [],
+            ownershipPrefs: parsed.requirements?.ownershipPrefs || [],
+            sectorExperience: "",
           },
           productsServices: {
             categories: d.categories,
