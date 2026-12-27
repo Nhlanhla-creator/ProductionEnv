@@ -24,6 +24,10 @@ export const roleRoutes = {
   ASSOCIATOR: "/associator-profile",
   associators:"/associator-profile",
   associator: "/associator-profile",
+  // Sign-up saves "BusinessAssociation"; older accounts hold "Associator". Both are the Association role.
+  Association: "/associator-profile",
+  BusinessAssociation: "/associator-profile",
+  "Association Dashboard": "/associator-profile",
   "Capital and Market Facilitator": "/cmf-profile",
   "Capital and Market Facilitators": "/cmf-profile",
   "Capital Market Facilitator": "/cmf-profile",
@@ -111,8 +115,8 @@ export const headerProfiles = {
     collection: "associatorProfiles",
     nameField: "formData.contactDetails.primaryContactName",
     logoField: "formData.entityOverview.companyLogo",
-    portalName: "Associator Portal",
-    fallbackName: "Associator",
+    portalName: "Association Dashboard",
+    fallbackName: "Association",
   },
   capitalMarketFacilitator: {
     collection: "MyuniversalProfiles",
@@ -146,7 +150,7 @@ const CANONICAL_ALIASES = {
   advisor: "advisor", advisors: "advisor", adviser: "advisor", advisers: "advisor", mentor: "advisor", mentors: "advisor", advisorportal: "advisor",
   intern: "intern", interns: "intern", graduate: "intern", interndashboard: "intern",
   programsponsor: "programsponsor", programsponsors: "programsponsor", sponsor: "programsponsor",
-  associator: "associator", associators: "associator", association: "associator", associatorportal: "associator",
+  associator: "associator", associators: "associator", association: "associator", associations: "associator", businessassociation: "associator", businessassociations: "associator", associatorportal: "associator", associationdashboard: "associator",
   cmf: "cmf", cmfs: "cmf", capitalmarketfacilitator: "cmf", capitalmarketfacilitators: "cmf", capitalandmarketfacilitator: "cmf", capitalandmarketfacilitators: "cmf", capitalmarketsfacilitator: "cmf", marketfacilitator: "cmf", facilitator: "cmf", facilitators: "cmf", cmfdashboard: "cmf",
   procurement: "procurement", buyer: "procurement", procurementportal: "procurement", bigprism: "procurement",
 }
