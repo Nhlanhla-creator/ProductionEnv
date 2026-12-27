@@ -25,7 +25,7 @@ import OperationsOverview from "./OperationsOverview"
 import ProductsServices from "./products-services"
 import Documents from "./Documents"
 import DeclarationConsent from "./declaration-consent"
-import ProfileSummary from "./ProfileSummary"
+import ProfileView from "./ProfileView"
 import { onAuthStateChanged } from "firebase/auth"
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { ROLE_PERMISSIONS, resolveProfileContext } from "../../utils/profile-context";
@@ -632,17 +632,18 @@ export default function UniversalProfile() {
     window.scrollTo(0, 0)
   }
   const [outputBusy, setOutputBusy] = useState(null)
-  const outputHandler = async (kind) => {
+  const outputHandler = async (kind, print = false) => {
     if (outputBusy) return
     setOutputBusy(kind)
     try {
       const out = await import("./profileOutputs")
       const data = formData
-      if (kind === "companyProfile") await out.downloadCompanyProfile(data, { isNGO })
-      else if (kind === "fullProfile") await out.downloadFullProfile(data, { sections: getProfileSections(isNGO) })
-      else if (kind === "registersPdf") await out.downloadRegistersPdf(data)
+      let done = "saved"
+      if (kind === "companyProfile") done = await out.downloadCompanyProfile(data, { isNGO, print })
+      else if (kind === "fullProfile") done = await out.downloadFullProfile(data, { sections: getProfileSections(isNGO), print })
+      else if (kind === "registersPdf") done = await out.downloadRegistersPdf(data, { print })
       else if (kind === "registersXlsx") await out.downloadRegistersXlsx(data)
-      say("Your document is downloading.")
+      say(done === "printing" ? "Your print window is opening." : done === "opened" ? "Your document is open in a new tab. Print it from there." : "Your document is downloading.")
     } catch (err) {
       console.error("Could not make the document:", err)
       say("We couldn't make that document. Nothing was lost. Try again.", "bad")
@@ -914,15 +915,16 @@ export default function UniversalProfile() {
             </button>
           </div>
         )}
-        <ProfileSummary
-          data={profileData || formData}
-          onEdit={handleEditProfile}
+        <ProfileView
+          data={formData}
           isNGO={isNGO}
+          onEdit={sessionStorage.getItem("investorViewMode") === "true" ? null : handleEditProfile}
           visibleSections={visibleProfileSectionIds}
-          showFundingAction={
-            !objectiveViewActive ||
-            getObjectiveViewConfig(primaryObjective)?.applicationScopes.has("funding")
-          }
+          owner={!isCompanyMember && !isExternalProfileView}
+          external={isExternalProfileView}
+          onOutput={outputHandler}
+          busy={outputBusy}
+          note={note}
         />
       </div>
     )
