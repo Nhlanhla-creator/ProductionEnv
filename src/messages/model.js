@@ -150,8 +150,8 @@ export function buildConversations({ messages, me, people = {}, names = {}, invi
 }
 const ORDER = { sign: 0, meet: 1, quote: 2, read: 3 }
 
-/** The security rules let people mark inbox messages as read, but not billing ones, so those never show as unread. */
-export const canMarkRead = (m) => m.type === "inbox"
+/** Inbox and billing messages can be marked as read (billing since B23, 27 Dec 2026, with its own rule). */
+export const canMarkRead = (m) => m.type === "inbox" || m.type === "billing"
 
 const preview = (m) => String(m.content || m.subject || "").replace(/\s+/g, " ").trim().slice(0, 120)
 
