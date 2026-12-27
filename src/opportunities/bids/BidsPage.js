@@ -6,14 +6,17 @@
  */
 import React, { useEffect, useMemo, useState } from "react";
 import { BRAND, INK, STATUS, ROLE, TYPE, FONT, RADIUS, ui, KIT_CSS, ACCENTS } from "../../design/kit";
-import { useRecords, useMine, setFeed, profileFacts, ENTITY_TYPES, PROVINCES } from "../engine";
+import { useRecords, useMine, setFeed, setCorporate, keepDates, profileFacts, ENTITY_TYPES, PROVINCES } from "../engine";
 import { useSme, docStatusFrom } from "../OpportunityHub";
+import { useCorporateTenders } from "../corporateTenders";
+import { isNgoProfileData } from "../../smses/UniversalProfile/ngoTaxonomy";
+import SendBid, { BidsSent, SentBid } from "./SendBid";
 import { UnlockSheet } from "../../billing/PlansPage";
 import SmartTable from "../../components/smartTable/SmartTable";
 import LayoutToggle, { useLayout } from "../../components/smartTable/LayoutToggle";
 import { VisStyle, PageHero, CardArt, Scene, sceneFor, Signal, Ring, DaysBar, DateTile, EmptyArt, Steps, KIND_COLOUR, tint } from "../visuals";
 import {
-  hasBids, FREE_PICKS, isOpen, isMatch, visibleTo, assess, briefing, comingUp, shortTitle, DECISION_QUESTIONS, NO_BID_REASONS, verdict,
+  hasBids, FREE_PICKS, freePicks, mayBidForCorporates, isOpen, isMatch, visibleTo, assess, briefing, comingUp, shortTitle, DECISION_QUESTIONS, NO_BID_REASONS, verdict,
   bidTasks, howToSubmit, normaliseBid, STAGE_COLUMNS, packIndexHtml, daysTo, fmtDate, valueText,
 } from "./bidsLogic";
 
@@ -90,7 +93,7 @@ function ForYou({ ranked, sme, paid, mine, toggleSave, onOpen, goExplore, feedNo
   const [layout, setLayout] = useLayout("tenders.forYou", "cards");
   const thin = ranked[0]?.profileThin;
   const matches = ranked.filter(isMatch);
-  const picks = paid ? matches.slice(0, 6) : matches.slice(0, FREE_PICKS);
+  const picks = paid ? matches.slice(0, 6) : freePicks(matches);
   const text = briefing(matches.slice(0, 3));
   const dates = comingUp(paid ? matches : picks);
   const first = matches[0];
@@ -165,7 +168,7 @@ function ForYou({ ranked, sme, paid, mine, toggleSave, onOpen, goExplore, feedNo
                 </div>
               </>
             )}
-            {!paid && matches.length > FREE_PICKS && <Upsell><strong style={{ color: INK.ink }}>{matches.length - FREE_PICKS} more tenders match your organisation.</strong> Unlock BIG BIDS to see every match, get alerts before closing dates, and plan and track your bids. Exploring all open tenders stays free.</Upsell>}
+            {!paid && matches.length > picks.length && <Upsell><strong style={{ color: INK.ink }}>{matches.length - picks.length} more {matches.length - picks.length === 1 ? "tender matches" : "tenders match"} your organisation.</strong> Unlock BIG BIDS to see every match, get alerts before closing dates, and plan and track your bids. Exploring all open tenders stays free.</Upsell>}
           </div>
         </>
       )}
@@ -267,7 +270,7 @@ function Gates({ a }) {
   );
 }
 
-function TenderPage({ a, paid, mine, bid, toggleSave, onBack, backLabel, onDecide, onWork }) {
+function TenderPage({ a, paid, mine, bid, sent, toggleSave, onBack, backLabel, onDecide, onWork, onSend }) {
   const o = a.o;
   const following = mine.followed.includes(o.id);
   const keyDates = [o.briefing_datetime && [o.briefing_required ? "Compulsory briefing" : "Briefing", fmtDate(o.briefing_datetime)], o.questions_deadline && ["Questions by", fmtDate(o.questions_deadline)], ["Closes", fmtDate(o.closing_datetime)]].filter(Boolean);
@@ -276,6 +279,7 @@ function TenderPage({ a, paid, mine, bid, toggleSave, onBack, backLabel, onDecid
     <div style={{ display: "grid", gap: 20 }}>
       <button type="button" onClick={onBack} style={{ ...ui.quiet, justifySelf: "start" }}>Back to {backLabel}</button>
       {(o.amendments || []).map((x, i) => <div key={i} role="status" style={{ background: STATUS.infoSoft, color: "#1F5F6E", borderRadius: 12, padding: "12px 16px", ...TYPE.small }}><strong>Amended {fmtDate(x.date, false)}.</strong> {x.text}</div>)}
+      {sent && <SentBid bid={sent} tender={o} onChange={onSend} />}
       {o.status === "cancelled" && <div role="status" style={{ background: STATUS.badSoft, color: "#9C2A22", borderRadius: 12, padding: "12px 16px", ...TYPE.small }}><strong>Cancelled by the buyer.</strong> Anything you prepared stays in My bids.</div>}
       <section style={{ ...ui.card, padding: 0, overflow: "hidden", display: "grid" }}>
       <CardArt kind={sceneFor(o)} height={170} chip={o.invited ? "You are invited" : TYPE_LABEL[o.tender_type] || "Tender"} date={o.closing_datetime} />
@@ -290,11 +294,12 @@ function TenderPage({ a, paid, mine, bid, toggleSave, onBack, backLabel, onDecid
           {keyDates.map(([k, v], i) => <div key={k} style={{ background: INK.canvas, borderRadius: 10, padding: "10px 14px", display: "flex", gap: 12, alignItems: "center" }}><DateTile iso={[o.briefing_datetime, o.questions_deadline, o.closing_datetime].filter(Boolean)[i]} /><span style={{ display: "grid", gap: 2 }}><span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{k}</span><strong style={{ fontSize: 14, color: INK.ink }}>{v}</strong></span></div>)}
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          {bid ? <button type="button" onClick={onWork} style={ui.primary}>Open the bid workspace</button> : <button type="button" onClick={onDecide} disabled={!paid} style={{ ...ui.primary, opacity: paid ? 1 : 0.5 }}>Decide whether to bid</button>}
+          {o.submission_method === "big" && !sent && isOpen(o) && <button type="button" onClick={onSend} style={ui.primary}>Send my bid</button>}
+          {bid ? <button type="button" onClick={onWork} style={o.submission_method === "big" ? ui.button : ui.primary}>Open the bid workspace</button> : <button type="button" onClick={onDecide} disabled={!paid} style={{ ...(o.submission_method === "big" ? ui.button : ui.primary), opacity: paid ? 1 : 0.5 }}>Decide whether to bid</button>}
           <button type="button" onClick={toggleSave} disabled={!paid} aria-pressed={following} style={{ ...ui.button, opacity: paid ? 1 : 0.5 }}>{following ? "Dates in My Calendar" : "Add dates to My Calendar"}</button>
           {(o.source_url || o.submission_url) && <a href={o.source_url || o.submission_url} target="_blank" rel="noopener noreferrer" style={ui.button}>View the original tender</a>}
         </div>
-        {!paid && <span style={{ ...TYPE.small, color: "#8A5300" }}>Bid decisions, calendar dates, alerts and My bids come with BIG BIDS. <UnlockBids label="Unlock BIG BIDS" style={{ ...ui.quiet, fontSize: 13 }} /></span>}
+        {!paid && <span style={{ ...TYPE.small, color: "#8A5300" }}>{o.submission_method === "big" ? "Sending your bid is free. " : ""}Bid decisions, calendar dates, alerts and the bid workspace come with BIG BIDS. <UnlockBids label="Unlock BIG BIDS" style={{ ...ui.quiet, fontSize: 13 }} /></span>}
       </div>
       </section>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>
@@ -302,7 +307,7 @@ function TenderPage({ a, paid, mine, bid, toggleSave, onBack, backLabel, onDecid
           <Card>
             <H2>In plain words</H2>
             <p style={{ margin: 0 }}>{o.plain_summary || o.description_short || "The tender document has the scope."}</p>
-            <p style={{ margin: 0, ...TYPE.meta, fontWeight: 400, color: INK.muted }}>How to submit: {how}{where ? ` (${where})` : ""}. Check the tender pack before you submit.</p>
+            <p style={{ margin: 0, ...TYPE.meta, fontWeight: 400, color: INK.muted }}>How to submit: {how}{where ? ` (${where})` : ""}. {o.submission_method === "big" ? "" : "Check the tender pack before you submit."}</p>
           </Card>
           <Card>
             <H2 aside={o.scoring?.scheme}>How it is scored</H2>
@@ -317,7 +322,7 @@ function TenderPage({ a, paid, mine, bid, toggleSave, onBack, backLabel, onDecid
                 </div>
                 <p style={{ margin: 0, ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{o.scoring.confirmed || "Read from the tender pack"}. Price points are never estimated.</p>
               </>
-            ) : <p style={{ margin: 0 }}>The points scheme has not been read from this tender's pack yet. BIG reads it, and a reviewer confirms the specific goals, when you start a bid.</p>}
+            ) : o.corporate ? <p style={{ margin: 0 }}>{o.issuer_name} hasn't said how it compares bids.</p> : <p style={{ margin: 0 }}>The points scheme has not been read from this tender's pack yet. BIG reads it, and a reviewer confirms the specific goals, when you start a bid.</p>}
           </Card>
         </div>
         <aside style={{ flex: "1 1 340px", minWidth: 0, display: "grid", gap: 20 }} aria-label="Fit and readiness">
@@ -544,6 +549,11 @@ export default function BidsPage() {
     return () => { live = false; };
   }, []);
   const paid = hasBids(sme);
+  const isNgo = isNgoProfileData(sme.profile || {});
+  const corporate = useCorporateTenders(sme.uid || null, sme.ready && mayBidForCorporates(sme.profile, isNgo));
+  useEffect(() => { setCorporate(corporate.tenders); }, [JSON.stringify(corporate.tenders)]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => setCorporate([]), []);
+  const sentFor = (id) => corporate.sent.find((b) => b.tenderId === id) || null;
   const growthSuite = sme.plan === "Premium" || !!sme.growthSuite;
   const facts = useMemo(() => profileFacts(sme.profile || {}), [sme.profile]);
   const docStatus = useMemo(() => docStatusFrom(sme.profile || {}), [sme.profile]);
@@ -551,11 +561,11 @@ export default function BidsPage() {
   const assessed = useMemo(() => all.filter((o) => o.type === "tender" && visibleTo(o) && o.status !== "draft").map((o) => assess(o, facts, docStatus, bids[o.id])), [all, facts, docStatus, bids]);
   const ranked = useMemo(() => assessed.filter((a) => isOpen(a.o)).sort((x, y) => y.rank - x.rank || (daysTo(x.o.closing_datetime) ?? 99) - (daysTo(y.o.closing_datetime) ?? 99)), [assessed]);
   const setBidFor = (id, b) => update((s) => ({ ...s, bids: { ...s.bids, [id]: { ...b, v: 2 } } }));
-  const toggleSave = (id) => { if (paid) update((s) => ({ ...s, followed: s.followed.includes(id) ? s.followed.filter((x) => x !== id) : [...s.followed, id] })); };
+  const toggleSave = (id) => { if (paid) update((s) => (s.followed.includes(id) ? { ...s, followed: s.followed.filter((x) => x !== id) } : keepDates({ ...s, followed: [...s.followed, id] }, all.find((o) => o.id === id)))); };
   const go = (name, id = null) => { setScreen((s) => ({ name, id: id ?? s.id, from: ["foryou", "explore", "bids"].includes(s.name) ? s.name : s.from })); window.scrollTo?.(0, 0); };
   const cur = screen.id && assessed.find((a) => a.o.id === screen.id);
   const company = sme.profile?.entityOverview?.tradingName || sme.profile?.entityOverview?.registeredName || "";
-  const tab = ["tender", "decide"].includes(screen.name) ? screen.from : screen.name === "work" ? "bids" : screen.name;
+  const tab = ["tender", "decide", "send"].includes(screen.name) ? screen.from : screen.name === "work" ? "bids" : screen.name;
   const myCount = Object.values(bids).filter((b) => b.stage !== "nobid").length;
   return (
     <div className="big-kit" style={{ display: "grid", gap: 20, minWidth: 0, fontFamily: FONT.body, color: INK.body, ...TYPE.body }}>
@@ -567,11 +577,14 @@ export default function BidsPage() {
       </nav>
       {screen.name === "foryou" && <ForYou ranked={ranked} sme={sme} paid={paid} mine={mine} toggleSave={toggleSave} onOpen={(id) => go("tender", id)} goExplore={() => setScreen({ name: "explore", id: null, from: "explore" })} feedNote={feedNote} />}
       {screen.name === "explore" && <Explore assessed={assessed} onOpen={(id) => go("tender", id)} feedNote={feedNote} />}
+      {corporate.failed && <p role="status" style={{ margin: 0, ...TYPE.small, color: "#8A5300" }}>Some corporate tenders couldn't be loaded. Refresh the page to try again.</p>}
+      {screen.name === "bids" && <BidsSent sent={corporate.sent} known={(id) => assessed.some((a) => a.o.id === id)} onOpen={(id) => go("tender", id)} />}
       {screen.name === "bids" && <MyBids assessed={assessed} mine={mine} bids={bids} setBidFor={setBidFor} onOpen={(id) => go("tender", id)} onWork={(id) => go("work", id)} paid={paid} />}
-      {screen.name === "tender" && cur && <TenderPage a={cur} paid={paid} mine={mine} bid={bids[cur.o.id] && bids[cur.o.id].stage !== "nobid" ? bids[cur.o.id] : null} toggleSave={() => toggleSave(cur.o.id)} backLabel={{ explore: "all tenders", bids: "My bids" }[screen.from] || "For you"} onBack={() => setScreen({ name: screen.from, id: null, from: screen.from })} onDecide={() => paid && go("decide")} onWork={() => go("work")} />}
+      {screen.name === "send" && cur && <SendBid tender={cur.o} profile={sme.profile || {}} company={company} before={sentFor(cur.o.id)} onBack={() => go("tender")} onSent={() => { if (bids[cur.o.id]) setBidFor(cur.o.id, { ...bids[cur.o.id], stage: "submitted" }); go("tender"); }} />}
+      {screen.name === "tender" && cur && <TenderPage a={cur} sent={sentFor(cur.o.id)} onSend={() => go("send")} paid={paid} mine={mine} bid={bids[cur.o.id] && bids[cur.o.id].stage !== "nobid" ? bids[cur.o.id] : null} toggleSave={() => toggleSave(cur.o.id)} backLabel={{ explore: "all tenders", bids: "My bids" }[screen.from] || "For you"} onBack={() => setScreen({ name: screen.from, id: null, from: screen.from })} onDecide={() => paid && go("decide")} onWork={() => go("work")} />}
       {screen.name === "decide" && cur && paid && (
         <Decide a={cur} onBack={() => go("tender")}
-          onStart={(answers) => { setBidFor(cur.o.id, { v: 2, stage: "preparing", started: new Date().toISOString(), answers, done: {}, owners: {} }); update((s) => ({ ...s, followed: s.followed.includes(cur.o.id) ? s.followed : [...s.followed, cur.o.id] })); go("work"); }}
+          onStart={(answers) => { setBidFor(cur.o.id, { v: 2, stage: "preparing", started: new Date().toISOString(), answers, done: {}, owners: {} }); update((s) => keepDates({ ...s, followed: s.followed.includes(cur.o.id) ? s.followed : [...s.followed, cur.o.id] }, cur.o)); go("work"); }}
           onNoBid={(answers, reason) => { setBidFor(cur.o.id, { v: 2, stage: "nobid", answers, reason, decidedAt: new Date().toISOString() }); setScreen({ name: "bids", id: null, from: "bids" }); }} />
       )}
       {screen.name === "work" && cur && bids[cur.o.id] && <Workspace a={cur} bid={bids[cur.o.id]} setBid={(b) => setBidFor(cur.o.id, b)} company={company} growthSuite={growthSuite} onBack={() => setScreen({ name: "bids", id: null, from: "bids" })} />}

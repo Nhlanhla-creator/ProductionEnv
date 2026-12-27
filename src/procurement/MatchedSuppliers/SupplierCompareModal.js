@@ -169,7 +169,7 @@ export default function SupplierCompareModal({
                   color: getScoreColor(s.requirementFit),
                 }}
               >
-                {Math.round(s.requirementFit)}%
+                {Number.isFinite(s.requirementFit) ? `${Math.round(s.requirementFit)}%` : "Not yet"}
               </div>
             ))}
 

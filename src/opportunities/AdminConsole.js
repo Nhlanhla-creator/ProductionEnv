@@ -9,6 +9,7 @@ import {
   TYPES, STATUSES, ENTITY_TYPES, SOURCE_CHANNELS, AUDIENCES, PROVINCES, TENDER_TYPES, useRecords, saveRecord, newRecord,
   publishProblems, dedupeKey, daysTo, fmtDate, valueText,
 } from "./engine";
+import { setTakenDown, useAllCorporateTenders } from "./corporateTenders";
 import { PACKS } from "../smses/MyDocuments/unifiedDocuments";
 
 // Design kit colours (visual pass, 13 Dec 2026); names kept so the console code is unchanged.
@@ -129,8 +130,31 @@ function topTen(all) {
   return [`Top ${soon.length} SME opportunities this week on BIG Marketplace`, "", ...soon.map((o, i) => `${i + 1}. ${TYPES[o.type].label}: ${o.title}\n   ${o.issuer_name}${o.province ? `, ${o.province}` : ""} · ${o.type === "tender" ? `closes ${fmtDate(o.closing_datetime, false)}` : o.event_start ? fmtDate(o.event_start, false) : `apply by ${fmtDate(o.closing_datetime, false)}`}`), "", "See your matches and whether you can bid: bigmarketplace.biz/opportunities"].join("\n");
 }
 
+/** Corporates publish their own tenders from BIG Prism (agreed 24 Dec 2026). BIG can take one down, or put it back. */
+function CorporateTenders() {
+  const { list, failed } = useAllCorporateTenders();
+  const [asking, setAsking] = useState(null);
+  const [problem, setProblem] = useState("");
+  const change = async (id, down) => { setProblem(""); try { await setTakenDown(id, down); setAsking(null); } catch (err) { console.error("[tenders] not changed:", err); setProblem("That wasn't saved. Try again."); } };
+  return (
+    <section aria-label="Corporate tenders" style={{ border: `1px solid ${C.line}`, borderRadius: 12, padding: 16, display: "grid", gap: 8 }}>
+      <strong style={{ color: C.ink }}>Corporate tenders on BIG Prism{list ? ` (${list.length})` : ""}</strong>
+      <span style={{ fontSize: 13, color: C.body }}>Corporates publish these themselves. Taking one down hides it from every supplier straight away.</span>
+      {failed ? <span role="alert" style={{ fontSize: 13, color: "#9C2A22" }}>These couldn't be loaded. Refresh the page.</span> : !list ? <span style={{ fontSize: 13 }}>Loading…</span> : !list.length ? <span style={{ fontSize: 13 }}>None yet.</span> : list.map((o) => (
+        <div key={o.id} style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", alignItems: "center", justifyContent: "space-between", borderTop: `1px solid ${C.line}`, padding: "10px 0", fontSize: 13 }}>
+          <span style={{ display: "grid", gap: 2, minWidth: 0, flex: "1 1 280px" }}><strong style={{ color: C.ink }}>{o.title}</strong><span style={{ color: C.muted }}>{o.issuer_name}, closes {fmtDate(o.closing_datetime)}. {o.status === "removed" ? "Taken down" : o.status === "closed" ? "Closed by the corporate" : "Published"}, {o.audience === "preferred_suppliers" ? "preferred suppliers only" : "all matching SMEs/NGOs"}</span></span>
+          {o.status === "removed" ? <button onClick={() => change(o.id, false)} style={btn}>Put it back</button> : asking === o.id
+            ? <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>Hide it from every supplier?<button onClick={() => change(o.id, true)} style={dark}>Yes, take it down</button><button onClick={() => setAsking(null)} style={btn}>Keep it</button></span>
+            : <button onClick={() => setAsking(o.id)} style={btn} aria-label={`Take down ${o.title}`}>Take down</button>}
+        </div>
+      ))}
+      {problem && <span role="alert" style={{ fontSize: 13, color: "#9C2A22" }}>{problem}</span>}
+    </section>
+  );
+}
+
 export default function OpportunityConsole() {
-  const all = useRecords().filter((o) => !o.feed);
+  const all = useRecords().filter((o) => !o.feed && !o.corporate);
   const [tab, setTab] = useState("draft");
   const [role, setRole] = useState("Intern");
   const [f, setF] = useState({ type: "all", source: "all", q: "", dupes: false });
@@ -158,6 +182,8 @@ export default function OpportunityConsole() {
         </div>
       </div>
       <div style={{ fontSize: 12, color: C.muted }}>Front-end preview: records are kept in this browser until the backend round stores them for everyone.</div>
+
+      <CorporateTenders />
 
       {exportText && (
         <div style={{ border: `1px solid ${C.line}`, borderRadius: 12, padding: 12, display: "grid", gap: 8 }}>

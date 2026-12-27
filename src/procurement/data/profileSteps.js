@@ -6,9 +6,9 @@
 import { BRAND } from "../../design/kit"
 import { modulesFor } from "./modules"
 
-const PROVINCES = ["Eastern Cape", "Free State", "Gauteng", "KwaZulu-Natal", "Limpopo", "Mpumalanga", "North West", "Northern Cape", "Western Cape"]
+export const PROVINCES = ["Eastern Cape", "Free State", "Gauteng", "KwaZulu-Natal", "Limpopo", "Mpumalanga", "North West", "Northern Cape", "Western Cape"]
 const SECTORS = ["Agriculture & Agro-processing", "Energy, Oil & Utilities", "FMCG & Retail", "Financial Services & Banking", "Healthcare & Pharmaceuticals", "Manufacturing & Industrial", "Mining & Metals", "Public Sector & Parastatals", "Telecommunications & Technology", "Transport & Logistics"]
-const CATEGORIES = [
+export const CATEGORIES = [
   "Catering & Hospitality", "Cleaning & Waste Management", "Construction & Civil Works", "Engineering & Fabrication", "Facilities Management", "Financial Services & Auditing",
   "Human Resources & Training", "Industrial Equipment & Spares", "Information Technology", "Legal & Advisory Services", "Logistics & Freight", "Marketing & Communications",
   "Mining Consumables & Drilling", "PPE & Safety Equipment", "Security & Guarding Services", "Travel & Transport",

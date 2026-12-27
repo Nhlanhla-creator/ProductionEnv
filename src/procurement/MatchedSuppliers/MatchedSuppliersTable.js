@@ -253,6 +253,7 @@ function BigScoreGauge({ score }) {
  * Requirement Fit cell with percentage, (?) trigger, and horizontal progress bar.
  */
 function RequirementFitCell({ fit, onClick }) {
+  if (fit === null || fit === undefined) return <span title="Say what you buy to see matches">Not yet</span>
   const fitValue = typeof fit === "number" ? Math.round(fit) : Math.round(Number(fit) || 0)
   const fitColor = fitValue >= 75 ? "#27AE60" : fitValue >= 50 ? "#F39C12" : "#E74C3C"
 
