@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useState } from "react"
 import { FONT, INK, KIT_CSS, STATUS, TYPE, ui } from "../../design/kit"
 import { loadPendingDeletions, restoreRoles, removePersonalData, roleLabel, formatDay } from "../../utils/accountDeletion"
+import { askServerToSaveSummary } from "../../services/companySummary"
 
 const TAP = { minHeight: 44 }
 const STAGE = {
@@ -29,7 +30,7 @@ export default function PendingDeletion() {
   const restore = async (item, roles) => {
     if (!window.confirm(`Restore ${roles.map(roleLabel).join(", ")} for ${item.name}? They can sign in again and other members see them again.`)) return
     setBusy(item.uid); setDone("")
-    try { await restoreRoles(item.uid, roles); setDone(`Restored ${item.name}.`) } catch (e) { setProblem(`Not restored: ${e?.message || e}`) }
+    try { await restoreRoles(item.uid, roles); await askServerToSaveSummary(item.uid); setDone(`Restored ${item.name}.`) } catch (e) { setProblem(`Not restored: ${e?.message || e}`) }
     setBusy(""); load()
   }
   const remove = async (item, roles) => {

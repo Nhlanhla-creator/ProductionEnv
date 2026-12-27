@@ -7,6 +7,7 @@ import React, { useState } from "react"
 import { Clock } from "lucide-react"
 import { BRAND, INK, STATUS } from "../../design/kit"
 import { restoreRoles, roleLabel, formatDay } from "../../utils/accountDeletion"
+import { askServerToSaveSummary } from "../../services/companySummary"
 
 const SEEN_KEY = "big:deletion-countdown-seen"
 
@@ -24,6 +25,7 @@ export default function DeletionCountdown({ uid, countingDown = [], wholeAccount
     setBusy(true); setError("")
     try {
       await restoreRoles(uid, countingDown.map((r) => r.role))
+      await askServerToSaveSummary(uid) // back in other members' lists
       try { sessionStorage.removeItem(SEEN_KEY) } catch {}
       window.location.reload()
     } catch (e) {

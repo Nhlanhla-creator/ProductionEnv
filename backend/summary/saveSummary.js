@@ -13,8 +13,8 @@ async function saveSummary(db, id, now = new Date()) {
   const ref = db.collection("companySummaries").doc(id);
   return db.runTransaction(async (tx) => {
     const [profile, score, before] = [await tx.get(db.collection("universalProfiles").doc(id)), await tx.get(db.collection("bigEvaluations").doc(id)), await tx.get(ref)];
-    // Only a score the server worked out: anyone can write a number into their own profile.
-    const bigScore = score.exists && score.get("savedBy") === "server" ? score.data().scores?.bigScore : undefined;
+    // From the score record, which members can't write. Never the number in the profile, which they can.
+    const bigScore = score.exists ? score.data().scores?.bigScore : undefined;
     const summary = profile.exists ? companySummary(profile.data(), { bigScore, now: now.getTime() }) : null;
     if (!summary) {
       if (!before.exists) return "same";

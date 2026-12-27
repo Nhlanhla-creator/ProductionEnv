@@ -31,7 +31,6 @@ import {
   doc,
   updateDoc,
   getDocs,
-  getDoc,
   onSnapshot,
   addDoc,
   serverTimestamp,
@@ -43,8 +42,8 @@ import { DayPicker } from "react-day-picker"
 // the package and fails to resolve at build time.
 import "react-day-picker/dist/style.css"
 import CustomerDetailsModal from "./CustomerDetailsModal"
+import { loadCompanySummaries } from "../../services/companySummary"
 import SmartTable from "../../components/smartTable/SmartTable"
-import { visibleDocs } from "../../utils/listable"
 
 /* ════════════════════════════════════════════════════════════════════════════
    This file no longer imports ./matchTableKit.
@@ -680,14 +679,14 @@ export function CustomerTable({ stageFilter, onCountChange }) {
     let cancelled = false
     const loadReferenceData = async () => {
       try {
-        const [profilesSnap, reviewsSnap] = await Promise.all([
-          getDocs(collection(db, "universalProfiles")),
+        const [companies, reviewsSnap] = await Promise.all([
+          loadCompanySummaries(),
           getDocs(collection(db, "supplierReviews")),
         ])
 
         if (cancelled) return
 
-        setUniversalProfiles(visibleDocs(profilesSnap.docs).map((d) => ({ id: d.id, ...d.data() })))
+        setUniversalProfiles(companies)
 
         const grouped = {}
         reviewsSnap.forEach((d) => {
@@ -876,15 +875,10 @@ export function CustomerTable({ stageFilter, onCountChange }) {
     setActivePopup(null)
     const profile = universalProfiles.find((p) => p.id === row.counterpartyId)
     setSelectedCustomer({
-      ...row,
-      entityOverview: profile?.entityOverview || {},
-      productsServices: profile?.productsServices || {},
-      legalCompliance: profile?.legalCompliance || {},
-      financialOverview: profile?.financialOverview || {},
-      ownershipManagement: profile?.ownershipManagement || {},
-      contactDetails: profile?.contactDetails || {},
-      documents: profile?.documents || {},
-      applicationOverview: profile?.applicationOverview || {},
+      ...profile,
+      id: row.counterpartyId,
+      dealing: ["Under Review", "Accepted"].includes(row.status), // they have answered (privacy plan, decision 1)
+      entityOverview: profile?.entityOverview || { registeredName: row.customerName },
     })
   }
 
@@ -1866,7 +1860,7 @@ export function CustomerTable({ stageFilter, onCountChange }) {
         )}
 
       {selectedCustomer && (
-        <CustomerDetailsModal customer={selectedCustomer} isOpen onClose={() => setSelectedCustomer(null)} />
+        <CustomerDetailsModal customer={selectedCustomer} dealing={selectedCustomer.dealing} isOpen onClose={() => setSelectedCustomer(null)} />
       )}
     </div>
   )

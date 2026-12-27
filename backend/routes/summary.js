@@ -1,5 +1,5 @@
 /**
- * POST /api/summary/refresh   (signed-in users only)   body: { profileId }   updates the caller's own company
+ * POST /api/summary/refresh   (signed-in users only)   body: { profileId }   updates the caller's own company, or any for a BIG admin
  * POST /api/summary/all       BIG admins only: every company, from Admin > Settings > Profile privacy. Counts come back
  * GET  /api/summary/daily     Vercel's daily job only: it sends the CRON_SECRET setting. Off until that is set.
  */
@@ -28,7 +28,7 @@ router.post("/refresh", requireUser, perPerson, async (req, res) => {
   const db = connectFirebase()?.firestore();
   if (!db) return res.status(503).json(OFF);
   try {
-    if (!(await mayScore(db, uid, profileId))) return res.status(403).json({ success: false, code: "not_yours", error: "You can only update your own organisation's summary." });
+    if (!(await mayScore(db, uid, profileId)) && !(await isAdmin(db, req.user))) return res.status(403).json({ success: false, code: "not_yours", error: "You can only update your own organisation's summary." });
     res.json({ success: true, result: await saveSummary(db, profileId) });
   } catch (error) {
     console.error("Summary could not be saved:", error.message);

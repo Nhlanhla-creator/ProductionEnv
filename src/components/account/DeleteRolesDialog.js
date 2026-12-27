@@ -12,6 +12,7 @@ import { X, AlertTriangle } from "lucide-react"
 import { db, auth } from "../../firebaseConfig"
 import { BRAND, INK, STATUS } from "../../design/kit"
 import { listRoles, isOneOf, roleDeletion, roleLabel, scheduleDeletion, formatDay, SIGN_IN_DAYS, REMOVE_DAYS } from "../../utils/accountDeletion"
+import { askServerToSaveSummary } from "../../services/companySummary"
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -57,6 +58,7 @@ export default function DeleteRolesDialog({ open, onClose, uid, mode = "self", n
     setBusy(true); setError("")
     try {
       await scheduleDeletion(uid, picked, { by: mode === "admin" ? "admin" : "self", byUid: auth.currentUser?.uid || null })
+      await askServerToSaveSummary(uid) // other members stop seeing them now, not tomorrow
       onDone && onDone({ roles: picked })
       if (mode === "self") window.location.reload()
       else onClose()
