@@ -1,3 +1,4 @@
+import './utils/ownTabLogin'; // first: it decides which login and storage this tab uses
 import React, { Suspense, lazy } from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';

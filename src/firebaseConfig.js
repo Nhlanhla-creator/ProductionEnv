@@ -14,6 +14,8 @@ import 'firebase/compat/firestore';
 import 'firebase/compat/storage';
 import 'firebase/compat/functions';
 import { getFunctions, connectFunctionsEmulator } from 'firebase/functions';
+import { browserSessionPersistence, initializeAuth } from 'firebase/auth';
+import { isOwnTab } from './utils/ownTabLogin';
 
 // ── Environment-specific configs ──────────────────────────────────────────
 const devConfig = {
@@ -49,6 +51,8 @@ const firebaseConfig = isProdDomain ? prodConfig : devConfig;
 // ── Initialize (idempotent) ───────────────────────────────────────────────
 if (!firebase.apps.length) {
   firebase.initializeApp(firebaseConfig);
+  // A tab with its own login (test site only) never looks at the login the other tabs share
+  if (isOwnTab()) initializeAuth(firebase.app(), { persistence: browserSessionPersistence });
 }
 
 const app = firebase.app();
