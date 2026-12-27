@@ -2,10 +2,11 @@
  * Dialogs shared by My Requests and My Clients (advisor round; moved out of AdvisorRequests.js on 23 Dec 2026).
  */
 import React, { useEffect, useState } from "react"
-import { X } from "lucide-react"
+import { MapPin, Video, X } from "lucide-react"
 import { auth } from "../../firebaseConfig"
 import { INK, RADIUS, STATUS, TYPE, ui } from "../../design/kit"
 import { timesProblem } from "../advisorModel"
+import { ADDRESS_MAX, IN_PERSON, ONLINE, placeProblem, placeText, readPlace } from "../meetingPlace"
 import { cancelSession, moveRequest, proposeSession, sendMessage } from "./requestActions"
 
 // Fields sit inside bold labels; what people type stays regular weight.
@@ -33,10 +34,43 @@ export function Dialog({ title, onClose, children, labelId }) {
   )
 }
 
+/** Online or in person, then only what that choice needs. */
+function PlaceField({ place, onChange }) {
+  const set = (change) => onChange({ ...place, ...change })
+  const input = { ...field, minHeight: 44, boxSizing: "border-box" }
+  return (
+    <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 10, minWidth: 0 }}>
+      <legend style={{ ...ui.label, display: "block", padding: 0, marginBottom: 6 }}>Online or in person?</legend>
+      <div style={{ display: "grid", gap: 10, gridTemplateColumns: "1fr 1fr" }}>
+        {[[ONLINE, "Online", Video], [IN_PERSON, "In person", MapPin]].map(([kind, words, Icon]) => {
+          const on = place.kind === kind
+          return (
+            <label key={kind} style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 48, boxSizing: "border-box", padding: "8px", whiteSpace: "nowrap", borderRadius: RADIUS.control, border: `2px solid ${on ? INK.ink : INK.line}`, background: on ? INK.warm : "#fff", color: INK.ink, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
+              <input type="radio" name="meeting-place" checked={on} onChange={() => set({ kind })} style={{ width: 18, height: 18, margin: 0, flex: "none", accentColor: INK.ink }} />
+              <Icon size={18} aria-hidden="true" style={{ flex: "none" }} />{words}
+            </label>
+          )
+        })}
+      </div>
+      {place.kind === ONLINE && (
+        <label style={ui.label}>Link to join (optional)
+          <input inputMode="url" autoComplete="off" value={place.link} onChange={(e) => set({ link: e.target.value })} maxLength={280} style={input} />
+          <span style={{ fontSize: 13, fontWeight: 400, color: INK.muted }}>From Google Meet, Teams or Zoom. No link yet? Send it in Messages before the call.</span>
+        </label>
+      )}
+      {place.kind === IN_PERSON && (
+        <label style={ui.label}>Address
+          <input autoComplete="off" value={place.address} onChange={(e) => set({ address: e.target.value })} maxLength={ADDRESS_MAX} style={input} />
+        </label>
+      )}
+    </fieldset>
+  )
+}
+
 export function StepDialog({ row, step, onClose, onDone }) {
   const [message, setMessage] = useState("")
   const [times, setTimes] = useState(["", "", ""])
-  const [where, setWhere] = useState("")
+  const [place, setPlace] = useState(() => readPlace(""))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const asksTimes = step.id === "accept"
@@ -44,13 +78,13 @@ export function StepDialog({ row, step, onClose, onDone }) {
   const submit = async (e) => {
     e.preventDefault()
     if (!message.trim()) { setError("Please write a short message. It goes to their inbox."); return }
-    const problem = asksTimes && times.some(Boolean) ? timesProblem(times) : ""
+    const problem = asksTimes && times.some(Boolean) ? timesProblem(times) || placeProblem(place) : ""
     if (problem) { setError(problem); return }
     const user = auth.currentUser
     if (!user) { setError("You've been signed out. Please sign in again."); return }
     setBusy(true); setError("")
     try {
-      const done = await moveRequest({ user, row, step, message, times: asksTimes ? times.filter(Boolean) : [], location: where, timeZone: tz() })
+      const done = await moveRequest({ user, row, step, message, times: asksTimes ? times.filter(Boolean) : [], location: placeText(place), timeZone: tz() })
       onDone(done.status, done)
     } catch (err) {
       console.error("Request update failed:", err)
@@ -82,10 +116,7 @@ export function StepDialog({ row, step, onClose, onDone }) {
                 <input type="datetime-local" value={t} onChange={(e) => setTimes((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))} style={field} />
               </label>
             ))}
-            <label style={{ ...ui.label, fontWeight: 500 }}>
-              Where
-              <input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="Video call" maxLength={300} style={field} />
-            </label>
+            {times.some(Boolean) && <PlaceField place={place} onChange={setPlace} />}
             <p style={{ margin: 0, fontSize: 13, color: INK.muted }}>They pick one in Messages. Each call is 30 minutes.</p>
           </fieldset>
         )}
@@ -149,7 +180,7 @@ export function SessionDialog({ row, meeting = null, title: heading = "Session",
   const [title, setTitle] = useState(meeting ? meeting.title || meeting.purpose || heading : heading)
   const [times, setTimes] = useState(() => { const t = (meeting?.times || []).map(forInput); return [0, 1, 2].map((i) => t[i] || "") })
   const [minutes, setMinutes] = useState(minutesOf(meeting))
-  const [where, setWhere] = useState(meeting?.location || "")
+  const [place, setPlace] = useState(() => readPlace(meeting?.location))
   const [message, setMessage] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
@@ -157,13 +188,13 @@ export function SessionDialog({ row, meeting = null, title: heading = "Session",
 
   const submit = async (e) => {
     e.preventDefault()
-    const problem = timesProblem(times)
+    const problem = timesProblem(times) || placeProblem(place)
     if (problem) { setError(problem); return }
     const user = auth.currentUser
     if (!user) { setError("You've been signed out. Please sign in again."); return }
     setBusy(true); setError("")
     try {
-      onDone(await proposeSession({ user, row, meeting, title, times: times.filter(Boolean), minutes, location: where, message, timeZone: tz() }))
+      onDone(await proposeSession({ user, row, meeting, title, times: times.filter(Boolean), minutes, location: placeText(place), message, timeZone: tz() }))
     } catch (err) {
       console.error("Session not saved:", err)
       setError("That didn't save. Check your connection and try again.")
@@ -183,16 +214,12 @@ export function SessionDialog({ row, meeting = null, title: heading = "Session",
             <input key={i} type="datetime-local" aria-label={`Time ${i + 1}${i ? ", optional" : ""}`} value={t} min={forInput(new Date())} onChange={(e) => setTimes((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))} style={{ ...field, minHeight: 44 }} />
           ))}
         </fieldset>
-        <div style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fit, minmax(min(180px, 100%), 1fr))" }}>
-          <label style={ui.label}>How long
-            <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} style={{ ...field, minHeight: 44 }}>{LENGTHS.map(([n, l]) => <option key={n} value={n}>{l}</option>)}</select>
-          </label>
-          <label style={ui.label}>Where
-            <input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="Video call" maxLength={300} style={{ ...field, minHeight: 44 }} />
-          </label>
-        </div>
+        <label style={ui.label}>How long
+          <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} style={{ ...field, minHeight: 44 }}>{LENGTHS.map(([n, l]) => <option key={n} value={n}>{l}</option>)}</select>
+        </label>
+        <PlaceField place={place} onChange={setPlace} />
         <label style={ui.label}>Message (optional)
-          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={2000} placeholder="What to prepare, or a link to join." style={{ ...field, resize: "vertical" }} />
+          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={2000} placeholder="What to prepare." style={{ ...field, resize: "vertical" }} />
         </label>
         {error && <p role="alert" style={{ margin: 0, color: STATUS.bad, fontSize: 14 }}>{error}</p>}
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", flexWrap: "wrap" }}>

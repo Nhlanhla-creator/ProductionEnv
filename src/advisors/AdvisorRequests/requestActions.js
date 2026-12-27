@@ -166,7 +166,7 @@ export async function moveRequest({ user, row, step, message, times = [], locati
     setDoc(doc(db, SME_ADVISOR_COLLECTION, smeAdvisorId(row.smeId, user.uid)), payload, { merge: true }),
   ])
 
-  const extra = slots.length ? `\n\n${PICK("an intro call", slots.length)}` : ""
+  const extra = slots.length ? `\n\n${PICK("an intro call", slots.length)}\n\nWhere: ${booked.location}` : ""
   await tellThem({ user, row, name, subject: `${step.label}: ${row.name}`, content: `${String(message || "").trim()}${extra}`, linkTo: slots.length ? talkTo(user.uid) : undefined })
   return { status: step.to, engaged: false, meeting: booked }
 }
