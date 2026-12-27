@@ -231,7 +231,7 @@ function BookedCard({ invite, name, me, calendar, onForward }) {
       <div style={{ color: INK.ink }}>
         {invite.title && <div style={{ fontWeight: 600 }}>{invite.title}</div>}
         <div style={{ fontSize: 15, marginTop: 2 }}>{t.at.toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long" })}, {t.start}{t.end ? ` to ${t.end}` : ""}</div>
-        {needsLink(invite) && <div style={{ fontSize: 14, color: INK.muted, marginTop: 4 }}>No video link yet. It shows here once {name} adds it.</div>}
+        {needsLink(invite) && <div style={{ fontSize: 14, color: INK.muted, marginTop: 4 }}>No video link yet. Ask {name} for it here.</div>}
       </div>
       <Row>
         <JoinCall link={link} about={invite.title || `meeting with ${name}`} />

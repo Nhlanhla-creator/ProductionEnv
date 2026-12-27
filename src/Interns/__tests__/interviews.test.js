@@ -1,4 +1,6 @@
 import { answerFor, answerMessage, buildInterview, interviewId } from "../interviews"
+import { callLink, ONLINE, placeText } from "../../shared/calendar/meetingPlace"
+import { shapeBooking } from "../internCalendar"
 
 jest.mock("../../firebaseConfig", () => ({ __esModule: true, auth: {}, db: {} }))
 jest.mock("firebase/firestore", () => ({ __esModule: true }))
@@ -48,4 +50,15 @@ test("proposing again after an answer clears it", () => {
   const again = { ...booked, ...buildInterview({ ...details, slots: [slot("20")] }) }
   expect(again).toMatchObject({ status: "pending", scheduledDate: null, scheduledTimeSlot: null, declineReason: "", respondedAt: null })
   expect(again.availableDates).toHaveLength(1)
+})
+
+test("a video link goes with the interview to the intern, their calendar and the host's confirmation", () => {
+  const location = placeText({ kind: ONLINE, link: "meet.google.com/abc-defg-hij" })
+  const interview = buildInterview({ ...details, location })
+  expect(Object.keys(interview).filter((k) => !RULE_FIELDS.includes(k))).toEqual([])
+  expect(callLink(interview)).toBe("https://meet.google.com/abc-defg-hij")
+  expect(callLink({ location: shapeBooking("1", interview).where })).toBe("https://meet.google.com/abc-defg-hij")
+  const accepted = { ...interview, ...answerFor(interview, { slot: interview.availableDates[0] }) }
+  expect(callLink(accepted)).toBe("https://meet.google.com/abc-defg-hij")
+  expect(answerMessage(accepted).text).toMatch("Where: Video call: https://meet.google.com/abc-defg-hij")
 })
