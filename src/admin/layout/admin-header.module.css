@@ -573,3 +573,11 @@
     opacity: 0;
   }
 }
+
+/* Where the header is tight: no greeting, and Switch profile as an icon, so every button stays on screen */
+@media (max-width: 1200px) {
+  .welcome-container,
+  .switch-label {
+    display: none;
+  }
+}
