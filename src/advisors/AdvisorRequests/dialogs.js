@@ -2,12 +2,12 @@
  * Dialogs shared by My Requests and My Clients (advisor round; moved out of AdvisorRequests.js on 23 Dec 2026).
  */
 import React, { useEffect, useState } from "react"
-import { MapPin, Video, X } from "lucide-react"
+import { X } from "lucide-react"
 import { auth } from "../../firebaseConfig"
 import { INK, RADIUS, STATUS, TYPE, ui } from "../../design/kit"
 import { timesProblem } from "../advisorModel"
-import { ADDRESS_MAX, IN_PERSON, ONLINE, joinLink, placeProblem, placeText, readPlace } from "../../shared/calendar/meetingPlace"
-import { LinkField } from "../../shared/calendar/VideoCall"
+import { joinLink, placeProblem, placeText, readPlace } from "../../shared/calendar/meetingPlace"
+import { LinkField, PlaceField } from "../../shared/calendar/VideoCall"
 import { addSessionLink, cancelSession, moveRequest, proposeSession, sendMessage } from "./requestActions"
 
 // Fields sit inside bold labels; what people type stays regular weight.
@@ -35,35 +35,7 @@ export function Dialog({ title, onClose, children, labelId }) {
   )
 }
 
-/** Online or in person, then only what that choice needs. */
-function PlaceField({ place, onChange }) {
-  const set = (change) => onChange({ ...place, ...change })
-  const input = { ...field, minHeight: 44, boxSizing: "border-box" }
-  return (
-    <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 10, minWidth: 0 }}>
-      <legend style={{ ...ui.label, display: "block", padding: 0, marginBottom: 6 }}>Online or in person?</legend>
-      <div style={{ display: "grid", gap: 10, gridTemplateColumns: "1fr 1fr" }}>
-        {[[ONLINE, "Online", Video], [IN_PERSON, "In person", MapPin]].map(([kind, words, Icon]) => {
-          const on = place.kind === kind
-          return (
-            <label key={kind} style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 48, boxSizing: "border-box", padding: "8px", whiteSpace: "nowrap", borderRadius: RADIUS.control, border: `2px solid ${on ? INK.ink : INK.line}`, background: on ? INK.warm : "#fff", color: INK.ink, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
-              <input type="radio" name="meeting-place" checked={on} onChange={() => set({ kind })} style={{ width: 18, height: 18, margin: 0, flex: "none", accentColor: INK.ink }} />
-              <Icon size={18} aria-hidden="true" style={{ flex: "none" }} />{words}
-            </label>
-          )
-        })}
-      </div>
-      {place.kind === ONLINE && (
-        <LinkField value={place.link} onChange={(link) => set({ link })} hint="No link yet? Add it once they've picked a time." />
-      )}
-      {place.kind === IN_PERSON && (
-        <label style={ui.label}>Address
-          <input autoComplete="off" value={place.address} onChange={(e) => set({ address: e.target.value })} maxLength={ADDRESS_MAX} style={input} />
-        </label>
-      )}
-    </fieldset>
-  )
-}
+const ADD_LATER = "No link yet? Add it once they've picked a time."
 
 export function StepDialog({ row, step, onClose, onDone }) {
   const [message, setMessage] = useState("")
@@ -114,7 +86,7 @@ export function StepDialog({ row, step, onClose, onDone }) {
                 <input type="datetime-local" value={t} onChange={(e) => setTimes((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))} style={field} />
               </label>
             ))}
-            {times.some(Boolean) && <PlaceField place={place} onChange={setPlace} />}
+            {times.some(Boolean) && <PlaceField place={place} onChange={setPlace} hint={ADD_LATER} />}
             <p style={{ margin: 0, fontSize: 13, color: INK.muted }}>They pick one in Messages. Each call is 30 minutes.</p>
           </fieldset>
         )}
@@ -215,7 +187,7 @@ export function SessionDialog({ row, meeting = null, title: heading = "Session",
         <label style={ui.label}>How long
           <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} style={{ ...field, minHeight: 44 }}>{LENGTHS.map(([n, l]) => <option key={n} value={n}>{l}</option>)}</select>
         </label>
-        <PlaceField place={place} onChange={setPlace} />
+        <PlaceField place={place} onChange={setPlace} hint={ADD_LATER} />
         <label style={ui.label}>Message (optional)
           <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={2000} placeholder="What to prepare." style={{ ...field, resize: "vertical" }} />
         </label>

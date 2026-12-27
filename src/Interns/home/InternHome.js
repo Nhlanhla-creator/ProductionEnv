@@ -12,6 +12,8 @@ import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "..
 import { buildSummary, DEFAULT_PREFS } from "../sharing/sharing"
 import { applicationStatus, availableFrom, greeting, hostName, institutionName, profileStrength, shown, STAGES, stageLabel, stageOf, tidy } from "../internModel"
 import { useInternCalendar } from "../internCalendar"
+import { callLink } from "../../shared/calendar/meetingPlace"
+import { JoinCall } from "../../shared/calendar/VideoCall"
 import { trackLabel } from "../UniversalProfileIntern/PlacementPreferences"
 
 const STAGE_COLOURS = [ACCENTS.slate, ACCENTS.petrol, ACCENTS.violet, ACCENTS.copper, ACCENTS.teal, STATUS.good, ACCENTS.olive]
@@ -250,6 +252,7 @@ export default function InternHome() {
                   <span style={{ minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 14, fontWeight: 600, color: INK.ink, overflowWrap: "anywhere" }}>{e.title}</span>
                     <span style={{ display: "block", fontSize: 13, color: INK.muted }}>{e.with || (deadline ? "Deadline" : "Event")}{e.time ? ` · ${e.time}` : ""}{e.sample ? " · Sample" : ""}</span>
+                    {e.status === "scheduled" && <JoinCall link={callLink({ location: e.where })} about={e.title} style={{ marginTop: 8, padding: "8px 12px", fontSize: 13 }} />}
                   </span>
                 </li>
               )

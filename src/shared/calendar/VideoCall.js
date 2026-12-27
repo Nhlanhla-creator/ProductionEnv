@@ -4,9 +4,9 @@
  */
 import React, { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { Video, X } from "lucide-react"
+import { MapPin, Video, X } from "lucide-react"
 import { INK, RADIUS, STATUS, TYPE, ui } from "../../design/kit"
-import { joinLink, linkSite } from "./meetingPlace"
+import { ADDRESS_MAX, IN_PERSON, ONLINE, joinLink, linkSite } from "./meetingPlace"
 
 const BAD_LINK = "That link doesn't look right. Copy the whole link."
 const TAP = { minHeight: 44, boxSizing: "border-box" }
@@ -89,5 +89,34 @@ export function LinkField({ value, onChange, label = "Or paste your own link (op
       </label>
       {making && <MeetLinkDialog onClose={() => setMaking(false)} onAdd={(url) => { onChange(url); setMaking(false) }} />}
     </div>
+  )
+}
+
+/** Online or in person, then only what that choice needs. */
+export function PlaceField({ place, onChange, hint }) {
+  const set = (change) => onChange({ ...place, ...change })
+  return (
+    <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 10, minWidth: 0 }}>
+      <legend style={{ ...ui.label, display: "block", padding: 0, marginBottom: 6 }}>Online or in person?</legend>
+      <div style={{ display: "grid", gap: 10, gridTemplateColumns: "1fr 1fr" }}>
+        {[[ONLINE, "Online", Video], [IN_PERSON, "In person", MapPin]].map(([kind, words, Icon]) => {
+          const on = place.kind === kind
+          return (
+            <label key={kind} style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 48, boxSizing: "border-box", padding: "8px", whiteSpace: "nowrap", borderRadius: RADIUS.control, border: `2px solid ${on ? INK.ink : INK.line}`, background: on ? INK.warm : "#fff", color: INK.ink, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
+              <input type="radio" name="meeting-place" checked={on} onChange={() => set({ kind })} style={{ width: 18, height: 18, margin: 0, flex: "none", accentColor: INK.ink }} />
+              <Icon size={18} aria-hidden="true" style={{ flex: "none" }} />{words}
+            </label>
+          )
+        })}
+      </div>
+      {place.kind === ONLINE && (
+        <LinkField value={place.link} onChange={(link) => set({ link })} hint={hint} />
+      )}
+      {place.kind === IN_PERSON && (
+        <label style={ui.label}>Address
+          <input autoComplete="off" value={place.address} onChange={(e) => set({ address: e.target.value })} maxLength={ADDRESS_MAX} style={linkInput} />
+        </label>
+      )}
+    </fieldset>
   )
 }

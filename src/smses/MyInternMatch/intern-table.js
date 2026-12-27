@@ -40,6 +40,8 @@ import { storage } from "../../firebaseConfig"
 import { summaryAsProfile } from "../../Interns/sharing/sharing"
 import { proposeInterview } from "../../Interns/interviews"
 import { stageUpdate } from "../../Interns/applications"
+import { placeProblem, placeText, readPlace } from "../../shared/calendar/meetingPlace"
+import { PlaceField } from "../../shared/calendar/VideoCall"
 import { buildMeetingAvailableDates, dayKeyOf, dedupeAvailabilities } from "../../Interns/interviewSlots"
 import { INTERN_MATCHES, INTERN_MESSAGES, siteLink } from "../../Interns/siteLink"
 import { lookUpName } from "../../messages/service"
@@ -481,7 +483,6 @@ export function InternTablePage({ filters, stageFilter, applicationFilter, profi
 
   const [interviewDate, setInterviewDate] = useState("")
   const [interviewTime, setInterviewTime] = useState("")
-  const [interviewLocation, setInterviewLocation] = useState("")
   const [formErrors, setFormErrors] = useState({})
 
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -490,7 +491,7 @@ export function InternTablePage({ filters, stageFilter, applicationFilter, profi
   const [selectedInternForStage, setSelectedInternForStage] = useState(null)
   const [updatedStages, setUpdatedStages] = useState({})
   const [meetingTime, setMeetingTime] = useState("")
-  const [meetingLocation, setMeetingLocation] = useState("")
+  const [place, setPlace] = useState(() => readPlace("")) // online or in person, with its link or address
   const [meetingPurpose, setMeetingPurpose] = useState("")
   const [termSheetFile, setTermSheetFile] = useState(null)
   const [availabilities, setAvailabilities] = useState([])
@@ -1166,9 +1167,8 @@ const sendMessageToIntern = useCallback(
       setStageNotes("")
       setInterviewDate("")
       setInterviewTime("")
-      setInterviewLocation("")
       setMeetingTime("")
-      setMeetingLocation("")
+      setPlace(readPlace(""))
       setMeetingPurpose("")
       setTermSheetFile(null)
       setFormErrors({})
@@ -1204,14 +1204,13 @@ const sendMessageToIntern = useCallback(
     setSelectedInternForStage(null)
     setInterviewDate("")
     setInterviewTime("")
-    setInterviewLocation("")
     setTermSheetFile(null)
     setFormErrors({})
     setAvailabilities([])
     setSelectedStage("")
     setStageNotes("")
     setMeetingTime("")
-    setMeetingLocation("")
+    setPlace(readPlace(""))
     setMeetingPurpose("")
   }
 
@@ -1354,6 +1353,7 @@ const loadApplicationAvailability = (intern) => {
     }
 
     const stageFields = getStageFields(selectedStage)
+    const where = placeText(place)
     const errors = {}
 
     if (!selectedStage) errors.selectedStage = "Please select a new stage"
@@ -1371,7 +1371,8 @@ const loadApplicationAvailability = (intern) => {
     }
 
     if (stageFields.showMeeting) {
-      if (!meetingLocation || !meetingLocation.trim()) errors.meetingLocation = "Meeting location is required"
+      const wrong = placeProblem(place)
+      if (wrong) errors.meetingLocation = wrong
       if (!meetingPurpose || !meetingPurpose.trim()) errors.meetingPurpose = "Meeting purpose is required"
     }
 
@@ -1404,7 +1405,7 @@ const loadApplicationAvailability = (intern) => {
         userId: user.uid,
         userRole,
         note: stageNotes,
-        interview: stageFields.showInterview ? { date: interviewDate, time: interviewTime, location: interviewLocation } : null,
+        interview: stageFields.showInterview ? { date: interviewDate, time: interviewTime, location: where } : null,
         availabilities: stageFields.showAvailability ? availabilities : [],
       })
 
@@ -1446,7 +1447,7 @@ const loadApplicationAvailability = (intern) => {
           userId: user.uid,
           hostName: await lookUpName(sponsorId) || user.displayName,
           purpose: meetingPurpose,
-          location: meetingLocation || interviewLocation,
+          location: where,
           note: stageNotes,
           slots: proposedMeetingSlots,
           timeZone,
@@ -1485,7 +1486,7 @@ const loadApplicationAvailability = (intern) => {
 A meeting has been requested.
 
 Purpose: ${(meetingPurpose || "").trim() || "Internship Meeting"}
-Location: ${(meetingLocation || interviewLocation || "").trim() || "Virtual"}
+Where: ${where}
 
 Open My Messages on BIG to accept one of the proposed times or decline.`
           }
@@ -1557,7 +1558,7 @@ Open My Messages on BIG to accept one of the proposed times or decline.`
 
           if (meetingRequested) {
             emailMessage += `Meeting Details:\n`
-            if (meetingLocation) emailMessage += `- Location: ${meetingLocation}\n`
+            emailMessage += `- Where: ${where}\n`
             if (meetingPurpose) emailMessage += `- Purpose: ${meetingPurpose}\n\n`
 
             emailMessage += `Available Meeting Times:\n`
@@ -2693,21 +2694,13 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
                         />
                       </div>
                       <div>
-                        <label className="block text-xs text-[#372C27] mb-1">Location *</label>
-                        <input
-                          type="text"
-                          value={meetingLocation}
-                          onChange={(e) => {
-                            setMeetingLocation(e.target.value)
-                            if (e.target.value.trim()) setFormErrors((prev) => ({ ...prev, meetingLocation: "" }))
-                          }}
-                          placeholder="Office, Virtual, etc."
-                          className={`w-full px-3 py-2 border-2 rounded-lg text-xs ${
-                            formErrors.meetingLocation ? "border-red-500" : "border-[#BCAE9C]"
-                          }`}
+                        <PlaceField
+                          place={place}
+                          onChange={(next) => { setPlace(next); setFormErrors((prev) => ({ ...prev, meetingLocation: "" })) }}
+                          hint="No link yet? Send it in Messages before the interview."
                         />
                         {formErrors.meetingLocation && (
-                          <p className="text-red-500 text-xs mt-1">{formErrors.meetingLocation}</p>
+                          <p role="alert" className="text-red-500 text-xs mt-1">{formErrors.meetingLocation}</p>
                         )}
                       </div>
                       <div>
@@ -2755,16 +2748,6 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
                             className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-xs"
                           />
                         </div>
-                      </div>
-                      <div>
-                        <label className="block text-xs text-[#372C27] mb-1">Interview Location</label>
-                        <input
-                          type="text"
-                          value={interviewLocation}
-                          onChange={(e) => setInterviewLocation(e.target.value)}
-                          placeholder="Meeting link or address"
-                          className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-xs"
-                        />
                       </div>
                     </div>
                   )}

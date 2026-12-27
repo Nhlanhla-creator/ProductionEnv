@@ -7,6 +7,7 @@ import { applicationIdOf, APPLICATIONS, buildApplication, saveApplication, stage
 import { answerInterview, interviewId, INTERVIEWS, proposeInterview, watchInterviews } from "../../Interns/interviews"
 import { buildMeetingAvailableDates } from "../../Interns/interviewSlots"
 import { loadBookings } from "../../Interns/internCalendar"
+import { callLink, ONLINE, placeText } from "../../shared/calendar/meetingPlace"
 import { matchForHost, matchForIntern } from "../../Interns/internMatch"
 import { APPLY_RULES } from "../../Interns/internModel"
 import { buildSummary, DEFAULT_SHARE, summaryAsProfile } from "../../Interns/sharing/sharing"
@@ -26,9 +27,10 @@ export function offer(now = new Date()) {
   const slot = (n, start, end) => ({ date: day(n), timeSlots: [{ start, end }], timeZone: "Africa/Johannesburg", status: "available" })
   return [slot(7, "10:00", "10:30"), slot(8, "14:00", "14:30")]
 }
+const CALL = "https://meet.google.com/sim-test-run" // made up: nobody opens it
 const propose = ({ host, intern, applicationId }, slots) => proposeInterview({
   applicationId, internId: intern.uid, internName: person.name, sponsorId: host.uid, userId: host.uid, hostName: job.host,
-  purpose: "Simulated interview", location: "Online", note: "Simulated interview", slots, timeZone: "Africa/Johannesburg",
+  purpose: "Simulated interview", location: placeText({ kind: ONLINE, link: CALL }), note: "Simulated interview", slots, timeZone: "Africa/Johannesburg",
 }, host.db)
 const inviteFor = ({ intern, applicationId }, status) => firstFrom((cb) => watchInterviews(intern.uid, cb, intern.db),
   (list) => list.some((i) => i.docId === interviewId(applicationId) && i.status === status), "The interview didn't reach the intern's My Messages.")
@@ -84,6 +86,7 @@ export const INTERNSHIP = {
     { id: "invited", who: "intern", title: "Finds both times in My Messages and the interview on the calendar", run: async (ctx) => {
       ctx.invite = await inviteFor(ctx, "pending")
       expect(ctx.invite.availableDates.length === 2, `My Messages shows ${ctx.invite.availableDates.length} times, not 2.`)
+      expect(callLink(ctx.invite) === CALL, "The video link didn't reach the intern.")
       expect((await loadBookings(ctx.intern.uid, ctx.intern.db)).length === 1, "The interview isn't on the intern's calendar.")
     } },
     { id: "waiting", who: "host", title: "Sees it on the calendar as waiting for the intern", run: async ({ host }) => {
