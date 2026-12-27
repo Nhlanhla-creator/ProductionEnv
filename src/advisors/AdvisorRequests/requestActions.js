@@ -9,6 +9,7 @@ import { addDoc, arrayUnion, collection, doc, getDoc, serverTimestamp, setDoc, u
 import { db } from "../../firebaseConfig"
 import { advisorName as nameOf, meetingSlots } from "../advisorModel"
 import { confirmWork } from "../confirmWork"
+import { ONLINE, placeText } from "../../shared/calendar/meetingPlace"
 
 export const ADVISOR_SME_COLLECTION = "AdvisorApplications"
 export const SME_ADVISOR_COLLECTION = "SmeAdvisorApplications"
@@ -107,6 +108,15 @@ export async function proposeSession({ user, row, meeting = null, title, times, 
     content: [String(message || "").trim(), PICK(heading, slots.length), `Where: ${where}`].filter(Boolean).join("\n\n"),
   })
   return { meeting: { ...(meeting || {}), ...saved, id }, told }
+}
+
+/** Adds the video link to a booked session. The time stays as agreed. */
+export async function addSessionLink({ user, row, meeting, link }) {
+  const change = { location: placeText({ kind: ONLINE, link }), updatedAt: new Date().toISOString() }
+  await updateDoc(doc(db, "smeCalendarEvents", meeting.id), change)
+  const heading = meeting.title || meeting.purpose || "Session"
+  const told = await tellThem({ user, row, subject: `Video link: ${heading}`, content: `Here's the link for ${heading}.\n\n${change.location}`, linkTo: talkTo(user.uid) })
+  return { meeting: { ...meeting, ...change }, told }
 }
 
 /** Calls off a session, agreed or only suggested, and tells the SME/NGO. */

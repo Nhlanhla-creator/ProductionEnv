@@ -11,7 +11,7 @@ jest.mock("firebase/firestore", () => ({
 import { runTransaction } from "firebase/firestore"
 import { updateMeetingStatus } from "../../shared/calendar/calendarService"
 import { sessionsWith, timesProblem } from "../advisorModel"
-import { cancelSession, moveRequest, proposeSession } from "../AdvisorRequests/requestActions"
+import { addSessionLink, cancelSession, moveRequest, proposeSession } from "../AdvisorRequests/requestActions"
 import { buildConversations, pendingInvite } from "../../messages/model"
 
 const user = { uid: "adv" }
@@ -93,4 +93,18 @@ test("an intro call tells the SME/NGO where it is, with only fields the rules al
   expect(event.location).toBe("In person: 1 Main Rd")
   expect(Object.keys(event).filter((k) => !ALLOWED.includes(k))).toEqual([])
   expect(mockWrites.map(([, d]) => d).find((d) => d.type === "inbox").content).toMatch("Where: In person: 1 Main Rd")
+})
+
+test("adding a link changes only what the rules allow, keeps the time, and tells the SME/NGO", async () => {
+  const { meeting } = await addSessionLink({ user, row, meeting: { id: "e1", title: "Budget review", status: "scheduled" }, link: "zoom.us/j/1" })
+  const [, change] = mockWrites.find(([p]) => p === "smeCalendarEvents/e1")
+  expect(Object.keys(change).sort()).toEqual(["location", "updatedAt"])
+  expect(meeting).toMatchObject({ status: "scheduled", location: "Video call: https://zoom.us/j/1" })
+  expect(mockWrites.map(([, d]) => d).find((d) => d.type === "inbox")).toMatchObject({ to: "sme", subject: "Video link: Budget review" })
+})
+
+test("a session stays booked until it ends, so its link can still be opened", () => {
+  const m = { smeId: "sme", meetingStatus: "scheduled", scheduledDate: "2026-12-24T07:30:00Z", scheduledTimeSlot: { start: "09:30", end: "10:30" } }
+  expect(sessionsWith(row, [m], NOW)).toMatchObject({ next: { scheduledDate: m.scheduledDate }, held: [] })
+  expect(sessionsWith(row, [{ ...m, scheduledTimeSlot: { start: "09:30", end: "10:00" } }], NOW)).toMatchObject({ next: null, held: [{}] })
 })

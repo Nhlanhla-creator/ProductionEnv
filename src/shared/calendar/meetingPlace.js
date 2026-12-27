@@ -1,5 +1,5 @@
 /**
- * Online or in person: where an advisor's intro call or session happens (27 Dec 2026).
+ * Online or in person, and the link to join (27 Dec 2026). Advisors use it now; the other roles follow.
  * Saved as one line of text in the meeting's `location`, the field Messages, both calendars and the calendar feed
  * already show, and the only one the database rules let an advisor set on a new meeting.
  */
@@ -44,3 +44,22 @@ export function readPlace(location) {
   if (/^(video call|online|virtual|zoom|teams|microsoft teams|google meet)$/i.test(text)) return { ...none, kind: ONLINE }
   return { ...none, address: text }
 }
+
+// A bare web address in an old "where" box could be a map, so only these count as a video call.
+const CALL_SITES = /(^|\.)(meet\.google\.com|zoom\.us|zoom\.com|teams\.microsoft\.com|teams\.live\.com|webex\.com|whereby\.com|meet\.jit\.si)$/i
+export const linkSite = (link) => { try { return new URL(link).hostname.replace(/^www\./, "") } catch { return "" } }
+
+/** The link to join a meeting, from any role's record, or "". Always https. */
+export function callLink(meeting) {
+  const own = joinLink(meeting?.meetingLink)
+  if (own) return own
+  const text = clean(meeting?.location)
+  const link = readPlace(text).link
+  return link && (/^video call: /i.test(text) || CALL_SITES.test(linkSite(link))) ? link : ""
+}
+
+/** Where it is, in a few words: a long link becomes "Video call", because the button carries the link. */
+export const placeLabel = (meeting) => (callLink(meeting) ? "Video call" : clean(meeting?.location))
+
+/** Online, but nobody has added a link yet. */
+export const needsLink = (meeting) => !callLink(meeting) && readPlace(meeting?.location).kind === ONLINE

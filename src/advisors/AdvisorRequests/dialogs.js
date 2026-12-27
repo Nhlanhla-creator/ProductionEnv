@@ -6,8 +6,9 @@ import { MapPin, Video, X } from "lucide-react"
 import { auth } from "../../firebaseConfig"
 import { INK, RADIUS, STATUS, TYPE, ui } from "../../design/kit"
 import { timesProblem } from "../advisorModel"
-import { ADDRESS_MAX, IN_PERSON, ONLINE, placeProblem, placeText, readPlace } from "../meetingPlace"
-import { cancelSession, moveRequest, proposeSession, sendMessage } from "./requestActions"
+import { ADDRESS_MAX, IN_PERSON, ONLINE, joinLink, placeProblem, placeText, readPlace } from "../../shared/calendar/meetingPlace"
+import { LinkField } from "../../shared/calendar/VideoCall"
+import { addSessionLink, cancelSession, moveRequest, proposeSession, sendMessage } from "./requestActions"
 
 // Fields sit inside bold labels; what people type stays regular weight.
 const field = { ...ui.field, fontWeight: 400 }
@@ -53,10 +54,7 @@ function PlaceField({ place, onChange }) {
         })}
       </div>
       {place.kind === ONLINE && (
-        <label style={ui.label}>Link to join (optional)
-          <input inputMode="url" autoComplete="off" value={place.link} onChange={(e) => set({ link: e.target.value })} maxLength={280} style={input} />
-          <span style={{ fontSize: 13, fontWeight: 400, color: INK.muted }}>From Google Meet, Teams or Zoom. No link yet? Send it in Messages before the call.</span>
-        </label>
+        <LinkField value={place.link} onChange={(link) => set({ link })} hint="No link yet? Add it once they've picked a time." />
       )}
       {place.kind === IN_PERSON && (
         <label style={ui.label}>Address
@@ -225,6 +223,40 @@ export function SessionDialog({ row, meeting = null, title: heading = "Session",
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", flexWrap: "wrap" }}>
           <button type="button" onClick={onClose} disabled={busy} style={{ ...ui.button, minHeight: 44 }}>Cancel</button>
           <button type="submit" disabled={busy} style={{ ...ui.primary, minHeight: 44 }}>{busy ? "Sending…" : "Send times"}</button>
+        </div>
+      </form>
+    </Dialog>
+  )
+}
+
+/** Adds the video link to a session that's booked without one, and tells the SME/NGO. */
+export function SessionLinkDialog({ row, meeting, onClose, onDone }) {
+  const [link, setLink] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+  const submit = async (e) => {
+    e.preventDefault()
+    if (!joinLink(link)) { setError(link.trim() ? "That link doesn't look right. Copy the whole link." : "Create or paste a link first."); return }
+    const user = auth.currentUser
+    if (!user) { setError("You've been signed out. Please sign in again."); return }
+    setBusy(true); setError("")
+    try {
+      onDone(await addSessionLink({ user, row, meeting, link }))
+    } catch (err) {
+      console.error("Link not saved:", err)
+      setError("That didn't save. Check your connection and try again.")
+      setBusy(false)
+    }
+  }
+  return (
+    <Dialog title={`Video link: ${row.name}`} onClose={busy ? () => {} : onClose} labelId="link-title">
+      <form onSubmit={submit} noValidate style={{ display: "grid", gap: 14 }}>
+        <LinkField value={link} onChange={(v) => { setLink(v); setError("") }} label="Or paste your own link" />
+        <p style={{ margin: 0, fontSize: 13, color: INK.muted }}>{row.name} gets the link in Messages.</p>
+        {error && <p role="alert" style={{ margin: 0, color: STATUS.bad, fontSize: 14 }}>{error}</p>}
+        <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", flexWrap: "wrap" }}>
+          <button type="button" onClick={onClose} disabled={busy} style={{ ...ui.button, minHeight: 44 }}>Cancel</button>
+          <button type="submit" disabled={busy} style={{ ...ui.primary, minHeight: 44 }}>{busy ? "Sending…" : "Send link"}</button>
         </div>
       </form>
     </Dialog>

@@ -147,3 +147,16 @@ test("a meeting that is over, or was cancelled, no longer shows as booked", asyn
   await act(async () => { mockPush([]); mockInvites([{ ...request, ...slot, status: "scheduled", scheduledDate: "2020-01-05T00:00:00Z" }, { ...request, ...slot, docId: "f", status: "cancelled", scheduledDate: "2099-01-05T00:00:00Z" }]) })
   expect(screen.queryByRole("region", { name: "Meeting booked" })).toBeNull()
 })
+
+test("a booked video call can be joined from the conversation; without a link it says so", async () => {
+  await start()
+  const booked = { ...request, status: "scheduled", scheduledDate: "2099-01-05T00:00:00Z", scheduledTimeSlot: { start: "10:00", end: "11:00" } }
+  await act(async () => { mockPush([]); mockInvites([{ ...booked, location: "Video call: https://zoom.us/j/1" }]) })
+  const join = screen.getByRole("link", { name: /Join video call/ })
+  expect(join.getAttribute("href")).toBe("https://zoom.us/j/1")
+  expect(join.getAttribute("rel")).toMatch("noopener")
+  expect(screen.getByRole("region", { name: "Meeting booked" }).textContent).not.toMatch("https://")
+  await act(async () => mockInvites([{ ...booked, location: "Video call" }]))
+  expect(screen.queryByRole("link", { name: /Join video call/ })).toBeNull()
+  expect(screen.getByText(/No video link yet/)).toBeTruthy()
+})
