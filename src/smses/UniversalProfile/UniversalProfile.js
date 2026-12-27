@@ -199,6 +199,7 @@ export default function UniversalProfile() {
   const [authUser, setAuthUser] = useState(null)
   // "saved" | "unsaved" | "saving" — shown in the bottom bar of every section.
   const [saveState, setSaveState] = useState("saved")
+  const unsavedSections = useRef(new Set())
 
   const isDevMode = typeof window !== "undefined" && (
     window.location.hostname === "localhost" ||
@@ -492,7 +493,8 @@ export default function UniversalProfile() {
     try {
       setSaveState("saving")
       await saveDataToFirebaseInner(section, isFinalSubmit, completedSectionsToSave)
-      setSaveState("saved")
+      if (section) unsavedSections.current.delete(section); else unsavedSections.current.clear()
+      setSaveState(unsavedSections.current.size ? "unsaved" : "saved")
     } catch (e) {
       setSaveState("unsaved")
       setLoading(false)
@@ -628,8 +630,13 @@ export default function UniversalProfile() {
   const handleCloseCongratulationsPopup = () => { setShowCongratulationsPopup(false); setShowSummary(true); window.scrollTo(0, 0) }
   const handleNavigateToFunding = () => navigate("/applications/funding")
 
-  const openSection = (id) => {
-    if (id === "documents") { window.location.href = "/my-documents"; return }
+  const openSection = async (id) => {
+    if (id === "documents") {
+      // My Documents is another page, so save every changed section first. If one can't be saved, stay here (QA SME-38).
+      try { for (const changed of [...unsavedSections.current]) await saveDataToFirebase(changed) } catch { return }
+      navigate("/my-documents")
+      return
+    }
     setActiveSection(id)
     window.scrollTo(0, 0)
   }
@@ -1036,7 +1043,7 @@ export default function UniversalProfile() {
                   View only: your role ({userRole}) can't edit this section.
                 </div>
               )}
-              <div className="up-form" onChange={() => { if (saveState !== "unsaved") setSaveState("unsaved") }}>
+              <div className="up-form" onChange={() => { unsavedSections.current.add(activeSection); if (saveState !== "unsaved") setSaveState("unsaved") }}>
                 {sectionEditable ? renderActiveSection() : (
                   <fieldset disabled style={{ border: 0, padding: 0, margin: 0, minWidth: 0, pointerEvents: "none", opacity: 0.85 }}>
                     {renderActiveSection()}

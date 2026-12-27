@@ -17,11 +17,6 @@ import "jspdf-autotable";
 import { getBillingHistoryStyles } from "./Styles";
 import { colors } from "../../shared/theme";
 
-// Import mock data from a separate file (create this file)
-import {
-  mockSuccessFeeData,
-  mockGrowthToolsData,
-} from "../../config/billingHistoryConfig";
 import { useBillingNotifications } from "../../hooks/useBillingNotifications";
 
 const ReusableBillingHistory = ({
@@ -37,8 +32,6 @@ const ReusableBillingHistory = ({
   const currentUser = auth.currentUser;
   const {
     notifyInvoiceIssued,
-    notifySuccessFeeTriggered,
-    notifySuccessFeeReceipt,
   } = useBillingNotifications(currentUser, userType);
 
   const [activeTab, setActiveTab] = useState("billing-history");
@@ -98,86 +91,10 @@ const ReusableBillingHistory = ({
     }
   };
 
-  const handleEmailSuccessFeeInvoice = async (transaction) => {
-    const recipientEmail = email || currentUser?.email;
-    if (!recipientEmail) {
-      alert("Please ensure a valid email address is associated with your account.");
-      return;
-    }
-    const txId = transaction.id || transaction.transactionId;
-    setEmailingInvoiceId(txId);
-    try {
-      const dealAmount = Number(String(transaction.dealValue || 0).replace(/[^0-9.]/g, "")) || 0;
-      const feeAmount = Number(String(transaction.successFeeAmount || 0).replace(/[^0-9.]/g, "")) || 0;
-      const feePct = dealAmount > 0 ? Number(((feeAmount / dealAmount) * 100).toFixed(1)) : 3;
-
-      const result = await notifySuccessFeeTriggered({
-        dealName: transaction.counterparty ? `Deal with ${transaction.counterparty}` : "Marketplace Funded Deal",
-        dealAmount,
-        feePercentage: feePct,
-        feeAmount,
-        invoiceNumber: `SF-${txId}`,
-        dueDate: "30 Days from date of invoice (Net 30)",
-        currency: "ZAR",
-        userType,
-        customerName: fullName || currentUser?.displayName,
-        companyName: companyName || transaction.counterparty || "",
-      });
-
-      if (result && result.success !== false) {
-        setEmailSentInvoiceId(txId);
-        setTimeout(() => setEmailSentInvoiceId(null), 4000);
-      } else {
-        alert("Failed to email success fee invoice: " + (result?.error || "Please try again later."));
-      }
-    } catch (err) {
-      console.error("Error emailing success fee invoice:", err);
-      alert("Could not send success fee invoice email. Please try again.");
-    } finally {
-      setEmailingInvoiceId(null);
-    }
-  };
-
-  const handleEmailSuccessFeeReceipt = async (transaction) => {
-    const recipientEmail = email || currentUser?.email;
-    if (!recipientEmail) {
-      alert("Please ensure a valid email address is associated with your account.");
-      return;
-    }
-    const txId = transaction.id || transaction.transactionId;
-    setEmailingInvoiceId(txId);
-    try {
-      const amountPaid = Number(String(transaction.successFeeAmount || 0).replace(/[^0-9.]/g, "")) || 0;
-      const result = await notifySuccessFeeReceipt({
-        receiptNumber: `REC-${txId}`,
-        invoiceNumber: `SF-${txId}`,
-        dealReference: txId,
-        amountPaid,
-        paymentMethod: "EFT / Bank Wire",
-        paymentDate: transaction.date || new Date().toLocaleDateString(),
-        currency: "ZAR",
-        userType,
-        customerName: fullName || currentUser?.displayName,
-        companyName: companyName || transaction.counterparty || "",
-      });
-
-      if (result && result.success !== false) {
-        setEmailSentInvoiceId(txId);
-        setTimeout(() => setEmailSentInvoiceId(null), 4000);
-      } else {
-        alert("Failed to email receipt: " + (result?.error || "Please try again later."));
-      }
-    } catch (err) {
-      console.error("Error emailing success fee receipt:", err);
-      alert("Could not send receipt email. Please try again.");
-    } finally {
-      setEmailingInvoiceId(null);
-    }
-  };
-  
-  const successFeeData =
-    mockSuccessFeeData[userType] || mockSuccessFeeData.investor;
-  const growthToolsData = userType === "sme" ? mockGrowthToolsData : [];
+  const purchases = growthTools.map((x) => {
+    const at = x.createdAt?.toDate?.() || x.createdAt || x.purchaseDate;
+    return { id: x.id, invoiceId: x.id.slice(0, 8), package: x.packageName || "Service order", tier: x.tier || "Standard", price: Number(x.totalAmount || 0).toFixed(2), date: at ? new Date(at).toLocaleDateString("en-ZA") : "Date not recorded", status: x.status || "Not recorded" };
+  });
 
   // Get styles based on user type and sidebar state
   const styles = getBillingHistoryStyles(userType);
@@ -314,95 +231,6 @@ const ReusableBillingHistory = ({
     return doc;
   }
 
-  // Enhanced invoice generation for Success Fee transactions
-  function generateSuccessFeeInvoicePDF(transaction) {
-    const doc = new jsPDF();
-    // Header
-    doc.setFontSize(20);
-    doc.setTextColor(...hexToRgbArray(colors.darkBrown));
-    doc.text("SUCCESS FEE INVOICE", 14, 25);
-
-    // Company details
-    doc.setFontSize(10);
-    doc.setTextColor(...hexToRgbArray(colors.mediumBrown));
-    doc.text("MyUniversal Business Intelligence", 14, 35);
-    doc.text("2040 Broadacres Drive", 14, 40);
-    doc.text("Dainfern, Sandton, GP, 2055", 14, 45);
-    doc.text("South Africa", 14, 50);
-
-    // Invoice details
-    doc.setFont("Helvetica", "bold");
-    doc.text("Invoice Date:", 140, 35);
-    doc.text("Invoice ID:", 140, 40);
-    doc.text("Transaction ID:", 140, 45);
-    doc.setFont("Helvetica", "normal");
-    doc.text(transaction.date || new Date().toLocaleDateString(), 175, 35);
-    doc.text(transaction.invoiceId || transaction.id || "SF-001", 175, 40);
-    doc.text(transaction.transactionId || transaction.id || "TXN-001", 175, 45);
-
-    // Bill to
-    doc.setFont("Helvetica", "bold");
-    doc.text("BILL TO:", 14, 65);
-    doc.setFont("Helvetica", "normal");
-    doc.text(
-      transaction.companyName || companyName || "Client Company",
-      14,
-      70
-    );
-    doc.text(transaction.fullName || fullName || "Client Name", 14, 75);
-    doc.text("Business Address", 14, 80);
-    doc.text("City, Province, Postal Code", 14, 85);
-
-    // Table header
-    doc.setFillColor(...hexToRgbArray(colors.cream));
-    doc.rect(14, 95, 182, 10, "F");
-    doc.setTextColor(...hexToRgbArray(colors.darkBrown));
-    doc.setFont("Helvetica", "bold");
-    doc.text("DESCRIPTION", 16, 102);
-    doc.text("DEAL VALUE", 80, 102);
-    doc.text("FEE RATE", 120, 102);
-    doc.text("AMOUNT", 160, 102);
-
-    // Table content
-    doc.setFont("Helvetica", "normal");
-    const counterpartyLabel = userType === "sme" ? "Investor" : "SMSE";
-    doc.text(
-      `Success Fee - ${transaction[counterpartyLabel.toLowerCase()] || "Deal"}`,
-      16,
-      112
-    );
-    doc.text(`ZAR ${transaction.dealValue || "0.00"}`, 80, 112);
-    doc.text("3%", 120, 112);
-    doc.text(`ZAR ${transaction.successFeeAmount || "0.00"}`, 160, 112);
-
-    // Totals
-    const amount = parseFloat(
-      transaction.successFeeAmount?.replace(/[^\d.]/g, "") || "0"
-    );
-    const vat = amount * 0.15;
-    const total = amount + vat;
-
-    doc.line(14, 125, 196, 125);
-    doc.text("SUBTOTAL", 130, 135);
-    doc.text(`ZAR ${amount.toFixed(2)}`, 170, 135);
-    doc.text("VAT (15%)", 130, 142);
-    doc.text(`ZAR ${vat.toFixed(2)}`, 170, 142);
-
-    doc.setFillColor(...hexToRgbArray(colors.lightBrown));
-    doc.rect(14, 150, 182, 10, "F");
-    doc.setFont("Helvetica", "bold");
-    doc.text("TOTAL", 130, 157);
-    doc.text(`ZAR ${total.toFixed(2)}`, 170, 157);
-
-    // Footer
-    doc.setFont("Helvetica", "normal");
-    doc.setFontSize(9);
-    doc.text("Payment Terms: Net 30 days", 14, 175);
-    doc.text("Thank you for your organisation!", 14, 185);
-
-    return doc;
-  }
-
   // Enhanced invoice generation for Growth Tools (SME only)
   function generateGrowthToolInvoicePDF(transaction) {
     const doc = new jsPDF();
@@ -488,15 +316,6 @@ const ReusableBillingHistory = ({
     const doc = generateInvoicePDF(transaction);
     doc.save(
       `Invoice_${transaction.invoiceNumber || transaction.id || "unknown"}.pdf`
-    );
-  }
-
-  function downloadSuccessFeeInvoice(transaction) {
-    const doc = generateSuccessFeeInvoicePDF(transaction);
-    doc.save(
-      `SuccessFee_Invoice_${
-        transaction.invoiceId || transaction.id || "unknown"
-      }.pdf`
     );
   }
 
@@ -735,219 +554,11 @@ const ReusableBillingHistory = ({
           {activeTab === "billing-info" && (
             <div>
               <h2 style={styles.sectionTitle}>Success Fee History</h2>
-              <div style={styles.tableResponsive}>
-                <table style={styles.transactionTable}>
-                  <thead>
-                    <tr>
-                      <th
-                        style={{
-                          ...styles.transactionThTd,
-                          ...styles.transactionTh,
-                        }}
-                      >
-                        {userConfig.successFeeColumnNames.transactionId}
-                      </th>
-                      <th
-                        style={{
-                          ...styles.transactionThTd,
-                          ...styles.transactionTh,
-                        }}
-                      >
-                        {userConfig.successFeeColumnNames.counterparty}
-                      </th>
-                      <th
-                        style={{
-                          ...styles.transactionThTd,
-                          ...styles.transactionTh,
-                        }}
-                      >
-                        {userConfig.successFeeColumnNames.dealValue}
-                      </th>
-                      <th
-                        style={{
-                          ...styles.transactionThTd,
-                          ...styles.transactionTh,
-                        }}
-                      >
-                        {userConfig.successFeeColumnNames.successFeeAmount}
-                      </th>
-                      <th
-                        style={{
-                          ...styles.transactionThTd,
-                          ...styles.transactionTh,
-                        }}
-                      >
-                        Date & Time
-                      </th>
-                      <th
-                        style={{
-                          ...styles.transactionThTd,
-                          ...styles.transactionTh,
-                        }}
-                      >
-                        Invoice
-                      </th>
-                      <th
-                        style={{
-                          ...styles.transactionThTd,
-                          ...styles.transactionTh,
-                        }}
-                      >
-                        Payment Status
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {successFeeData.map((transaction) => (
-                      <tr key={transaction.id}>
-                        <td style={styles.transactionThTd}>
-                          <span style={styles.transactionId}>
-                            {transaction.transactionId}
-                          </span>
-                        </td>
-                        <td style={styles.transactionThTd}>
-                          <span style={{ fontWeight: 600 }}>
-                            {transaction[
-                              userConfig.successFeeColumnNames.counterparty.toLowerCase()
-                            ] || "N/A"}
-                          </span>
-                        </td>
-                        <td style={styles.transactionThTd}>
-                          <span style={styles.amountPaid}>
-                            ZAR {transaction.dealValue}
-                          </span>
-                        </td>
-                        <td style={styles.transactionThTd}>
-                          <span style={styles.amountPaid}>
-                            ZAR {transaction.successFeeAmount}
-                          </span>
-                        </td>
-                        <td style={styles.transactionThTd}>
-                          <div style={styles.datetimeCell}>
-                            <span>{transaction.date}</span>
-                            <span
-                              style={{
-                                fontSize: "0.85em",
-                                color: colors.mediumBrown,
-                              }}
-                            >
-                              {transaction.time}
-                            </span>
-                          </div>
-                        </td>
-                        <td style={styles.transactionThTd}>
-                          {transaction.status === "Paid" ? (
-                            <div style={styles.actionButtons}>
-                              <button
-                                style={styles.downloadBtn}
-                                onMouseEnter={(e) =>
-                                  Object.assign(
-                                    e.target.style,
-                                    styles.downloadBtnHover
-                                  )
-                                }
-                                onMouseLeave={(e) =>
-                                  Object.assign(
-                                    e.target.style,
-                                    styles.downloadBtn
-                                  )
-                                }
-                                onClick={() =>
-                                  downloadSuccessFeeInvoice(transaction)
-                                }
-                              >
-                                📄 Download
-                              </button>
-                              <button
-                                style={styles.viewBtn}
-                                onMouseEnter={(e) =>
-                                  Object.assign(
-                                    e.target.style,
-                                    styles.viewBtnHover
-                                  )
-                                }
-                                onMouseLeave={(e) =>
-                                  Object.assign(e.target.style, styles.viewBtn)
-                                }
-                                onClick={() => {
-                                  try {
-                                    const doc =
-                                      generateSuccessFeeInvoicePDF(transaction);
-                                    doc.output("dataurlnewwindow");
-                                  } catch {
-                                    alert(
-                                      "Preview failed, please download instead."
-                                    );
-                                  }
-                                }}
-                              >
-                                👁️ View
-                              </button>
-                              <button
-                                style={styles.emailBtn || styles.viewBtn}
-                                onMouseEnter={(e) =>
-                                  styles.emailBtnHover &&
-                                  Object.assign(
-                                    e.target.style,
-                                    styles.emailBtnHover
-                                  )
-                                }
-                                onMouseLeave={(e) =>
-                                  styles.emailBtn &&
-                                  Object.assign(
-                                    e.target.style,
-                                    styles.emailBtn
-                                  )
-                                }
-                                onClick={() => handleEmailSuccessFeeReceipt(transaction)}
-                                disabled={emailingInvoiceId === (transaction.id || transaction.transactionId)}
-                              >
-                                🧾 <span>{emailingInvoiceId === (transaction.id || transaction.transactionId) ? "Sending..." : emailSentInvoiceId === (transaction.id || transaction.transactionId) ? "Sent!" : "Receipt"}</span>
-                              </button>
-                            </div>
-                          ) : (
-                            <div style={styles.actionButtons}>
-                              <button
-                                style={styles.emailBtn || styles.viewBtn}
-                                onMouseEnter={(e) =>
-                                  styles.emailBtnHover &&
-                                  Object.assign(
-                                    e.target.style,
-                                    styles.emailBtnHover
-                                  )
-                                }
-                                onMouseLeave={(e) =>
-                                  styles.emailBtn &&
-                                  Object.assign(
-                                    e.target.style,
-                                    styles.emailBtn
-                                  )
-                                }
-                                onClick={() => handleEmailSuccessFeeInvoice(transaction)}
-                                disabled={emailingInvoiceId === (transaction.id || transaction.transactionId)}
-                              >
-                                ✉️ <span>{emailingInvoiceId === (transaction.id || transaction.transactionId) ? "Sending..." : emailSentInvoiceId === (transaction.id || transaction.transactionId) ? "Sent!" : "Invoice (Email)"}</span>
-                              </button>
-                            </div>
-                          )}
-                        </td>
-                        <td style={styles.transactionThTd}>
-                          <span
-                            style={{
-                              ...styles.statusBadge,
-                              ...(transaction.status === "Paid"
-                                ? styles.statusSuccess
-                                : styles.statusCancelled),
-                            }}
-                          >
-                            {transaction.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <p style={{ margin: 0, padding: "24px 0" }}>
+                {userType === "sme"
+                  ? "No success fees. On BIG the investor pays the success fee, not you."
+                  : "No success fees yet. A fee is agreed with BIG for each deal, and its invoice will be listed here."}
+              </p>
             </div>
           )}
 
@@ -1018,7 +629,10 @@ const ReusableBillingHistory = ({
                     </tr>
                   </thead>
                   <tbody>
-                    {mockGrowthToolsData.map((tool) => (
+                    {purchases.length === 0 && (
+                      <tr><td colSpan="7" style={styles.transactionThTd}>{loadingGrowthTools ? "Loading your purchases…" : "Nothing bought yet."}</td></tr>
+                    )}
+                    {purchases.map((tool) => (
                       <tr key={tool.id}>
                         <td style={styles.transactionThTd}>
                           <span style={styles.transactionId}>

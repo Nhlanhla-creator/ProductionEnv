@@ -124,7 +124,7 @@ const SolutionsCatalysts = lazyPage(() => import("./main_pages/Solutions/Solutio
 const SolutionsGraduates = lazyPage(() => import("./main_pages/Solutions/SolutionsGraduates"))
 const SolutionsAdvisors = lazyPage(() => import("./main_pages/Solutions/SolutionsAdvisors"))
 const SolutionsAssociations = lazyPage(() => import("./main_pages/Solutions/SolutionsAssociations"))
-const MySubscriptions = lazyPage(() => import("./smses/BillingInformation/subscriptions"))
+const AssociationPlans = lazyPage(() => import("./associator/MyDashboard/Plans"))
 const PlansPage = lazyPage(() => import("./billing/PlansPage"))
 const InvestorsSubscriptions = lazyPage(() => import("./Investor/BillingAndPayments/subscriptions"))
 const BillingInfoInvestors = lazyPage(() => import("./Investor/BillingAndPayments/billing-info"))
@@ -288,15 +288,6 @@ const GrowthEnabler = lazyPage(() => import("./smses/MyGrowthTools/shop"))
 const Messages = lazyPage(() => import("./smses/Messages/Messages"))
 const Calendar = lazyPage(() => import("./smses/MyCalender/Calendar"))
 const Settings = lazyPage(() => import("./smses/Settings/Settings"))
-const SMEProfileTracker = lazyPage(() => import("./smses/UniversalProfile/profile-tracker"))
-const SMEInstructions = lazyPage(() => import("./smses/UniversalProfile/instructions"))
-const SMEEntityOverview = lazyPage(() => import("./smses/UniversalProfile/entity-overview"))
-const SMEOwnershipManagement = lazyPage(() => import("./smses/UniversalProfile/ownership-management"))
-const SMEContactDetails = lazyPage(() => import("./smses/UniversalProfile/contact-details"))
-const SMELegalCompliance = lazyPage(() => import("./smses/UniversalProfile/legal-compliance"))
-const SMEProductsServices = lazyPage(() => import("./smses/UniversalProfile/products-services"))
-const SMEHowDidYouHear = lazyPage(() => import("./smses/UniversalProfile/how-did-you-hear"))
-const SMEDeclarationConsent = lazyPage(() => import("./smses/UniversalProfile/declaration-consent"))
 const RegistrationSummary = lazyPage(() => import("./smses/UniversalProfile/registration-summary"))
 const ProfileSummary = lazyPage(() => import("./smses/Documents"))
 const InvestorUniversalProfile = lazyPage(() => import("./Investor/InvestorUniversalProfile/InvestorUniversalProfile"))
@@ -1290,22 +1281,6 @@ function App() {
   const renderProcurementRoute = (Component, props = {}) => (<ProcurementLayout><Component {...props} /></ProcurementLayout>)
 
   // ─── Profile section renderers ────────────────────────────────────────────────
-  const renderSMEProfileSection = (Component, section) => (
-    <SMELayout>
-      <h1 className="text-3xl font-bold text-brown-800 mb-8">My Universal Profile</h1>
-      <SMEProfileTracker activeSection={section} />
-      <div className="bg-white rounded-lg shadow-md p-6 mt-6">
-        {formData[section] ? (
-          <Component
-            data={formData[section]}
-            updateData={(data) => updateFormData(section, data)}
-            onSubmit={section === "declarationConsent" ? handleFormSubmit : undefined}
-          />
-        ) : (<p>Loading data...</p>)}
-      </div>
-    </SMELayout>
-  )
-
   const renderInvestorProfileSection = (Component, section) => (
     <InvestorLayout>
       <h1 className="text-3xl font-bold text-brown-800 mb-8">My Universal Profile</h1>
@@ -1787,14 +1762,14 @@ function App() {
         <Route path="/applications/intern/matching-agreement" element={withObjectiveProtection(InternMatchingAgreement)} />
 
         {/* SME Universal Profile Sub-Routes */}
-        <Route path="/profile/instructions" element={renderSMEProfileSection(SMEInstructions, "instructions")} />
-        <Route path="/profile/entity-overview" element={renderSMEProfileSection(SMEEntityOverview, "entityOverview")} />
-        <Route path="/profile/ownership-management" element={renderSMEProfileSection(SMEOwnershipManagement, "ownershipManagement")} />
-        <Route path="/profile/contact-details" element={renderSMEProfileSection(SMEContactDetails, "contactDetails")} />
-        <Route path="/profile/legal-compliance" element={renderSMEProfileSection(SMELegalCompliance, "legalCompliance")} />
-        <Route path="/profile/products-services" element={renderSMEProfileSection(SMEProductsServices, "productsServices")} />
-        <Route path="/profile/how-did-you-hear" element={renderSMEProfileSection(SMEHowDidYouHear, "howDidYouHear")} />
-        <Route path="/profile/declaration-consent" element={renderSMEProfileSection(SMEDeclarationConsent, "declarationConsent")} />
+        <Route path="/profile/instructions" element={<Navigate to="/profile?section=instructions" replace />} />
+        <Route path="/profile/entity-overview" element={<Navigate to="/profile?section=entityOverview" replace />} />
+        <Route path="/profile/ownership-management" element={<Navigate to="/profile?section=ownershipManagement" replace />} />
+        <Route path="/profile/contact-details" element={<Navigate to="/profile?section=contactDetails" replace />} />
+        <Route path="/profile/legal-compliance" element={<Navigate to="/profile?section=legalCompliance" replace />} />
+        <Route path="/profile/products-services" element={<Navigate to="/profile?section=productsServices" replace />} />
+        <Route path="/profile/how-did-you-hear" element={<Navigate to="/profile" replace />} />
+        <Route path="/profile/declaration-consent" element={<Navigate to="/profile?section=declarationConsent" replace />} />
 
         {/* Investor Universal Profile Sub-Routes */}
         <Route path="/investor-profile/instructions" element={renderInvestorProfileSection(InvestorInstructions, "instructions")} />
@@ -1864,7 +1839,7 @@ function App() {
 
         {/* Associator Billing Routes */}
         <Route path="/associator/billing/info" element={withProtection(BillingInformationSMSE, {}, renderAssociatorRoute)} />
-        <Route path="/associator/billing/subscriptions" element={withProtection(MySubscriptions, {}, renderAssociatorRoute)} />
+        <Route path="/associator/billing/subscriptions" element={withProtection(AssociationPlans, {}, renderAssociatorRoute)} />
         <Route path="/associator/billing/history" element={withProtection(BillingHistorySMSE, {}, renderAssociatorRoute)} />
 
         {/* Associator Ecosystem Routes */}

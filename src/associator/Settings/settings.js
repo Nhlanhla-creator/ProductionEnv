@@ -7,7 +7,6 @@ import {
   collection, addDoc, query, where, 
   getDocs, arrayUnion, arrayRemove ,setDoc
 } from "firebase/firestore"
-import TwoFactorSetup from '../../TwoFactorSetup';
 import { updatePassword, deleteUser } from "firebase/auth"
 import { differenceInDays } from "date-fns"; 
 import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
@@ -23,9 +22,6 @@ const AssociateSettings = () => {
   const [deleteLoading, setDeleteLoading] = useState(false)
   const [deleteMessage, setDeleteMessage] = useState("")
   const [message, setMessage] = useState("")
-  const [show2FASetup, setShow2FASetup] = useState(false)
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false)
-  const [disabling2FA, setDisabling2FA] = useState(false)
   const [showPasswordFields, setShowPasswordFields] = useState(false)
   const [newPassword, setNewPassword] = useState('')
   const [confirmNewPassword, setConfirmNewPassword] = useState('')
@@ -130,7 +126,6 @@ const AssociateSettings = () => {
 
   useEffect(() => {
     loadUserData()
-    check2FAStatus()
     checkUserCompany()
     loadAssociateInfo()
   }, [])
@@ -219,18 +214,6 @@ const AssociateSettings = () => {
       }
     } catch (error) {
       console.error("Error loading user data:", error)
-    }
-  }
-
-  const check2FAStatus = async () => {
-    const user = auth.currentUser
-    if (user) {
-      const docRef = doc(db, "users", user.uid)
-      const docSnap = await getDoc(docRef)
-      if (docSnap.exists()) {
-        const data = docSnap.data()
-        setTwoFactorEnabled(data?.twoFactorEnabled || false)
-      }
     }
   }
 
@@ -397,34 +380,6 @@ const AssociateSettings = () => {
       console.error("Password change error:", err)
       setPasswordError(err.message)
     }
-  }
-
-  const handleDisable2FA = async () => {
-    if (!window.confirm('Are you sure you want to disable two-factor authentication? This will make your account less secure.')) {
-      return
-    }
-
-    setDisabling2FA(true)
-    try {
-      const user = auth.currentUser
-      await updateDoc(doc(db, "users", user.uid), {
-        twoFactorEnabled: false,
-        twoFactorSecret: null,
-        twoFactorSetupDate: null
-      })
-      setTwoFactorEnabled(false)
-      alert('Two-factor authentication has been disabled.')
-    } catch (error) {
-      console.error('Error disabling 2FA:', error)
-      alert('Failed to disable 2FA. Please try again.')
-    } finally {
-      setDisabling2FA(false)
-    }
-  }
-
-  const handle2FASetupSuccess = () => {
-    setTwoFactorEnabled(true)
-    alert('Two-factor authentication has been enabled successfully!')
   }
 
   const handleDeleteRole = async () => {
@@ -1211,133 +1166,6 @@ const AssociateSettings = () => {
             >
               Manage your password and security settings
             </p>
-
-            {/* Two-Factor Authentication Section */}
-            <div style={{
-              backgroundColor: colors.backgroundBrown,
-              borderRadius: "12px",
-              padding: "1.5rem",
-              marginBottom: "2rem",
-              border: `1px solid ${colors.lightBrown}`,
-            }}>
-              <div style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: "1rem",
-              }}>
-                <div>
-                  <h3 style={{
-                    color: colors.textBrown,
-                    fontSize: "1.1rem",
-                    fontWeight: "600",
-                    margin: "0 0 0.5rem 0",
-                  }}>
-                    Two-Factor Authentication
-                  </h3>
-                  <p style={{
-                    color: "#6b7280",
-                    fontSize: "0.95rem",
-                    margin: 0,
-                    lineHeight: 1.5,
-                  }}>
-                    Add an extra layer of security to your account
-                  </p>
-                </div>
-                <div style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.75rem",
-                }}>
-                  <span style={{
-                    padding: "0.5rem 1rem",
-                    backgroundColor: twoFactorEnabled ? "#d1fae5" : "#fee2e2",
-                    color: twoFactorEnabled ? "#065f46" : "#991b1b",
-                    borderRadius: "8px",
-                    fontSize: "0.875rem",
-                    fontWeight: "600",
-                  }}>
-                    {twoFactorEnabled ? "Enabled" : "Disabled"}
-                  </span>
-                </div>
-              </div>
-
-              {twoFactorEnabled ? (
-                <div style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "1rem",
-                  padding: "1rem",
-                  backgroundColor: "#d1fae5",
-                  borderRadius: "8px",
-                  border: "1px solid #a7f3d0",
-                }}>
-                  <div style={{ flex: 1 }}>
-                    <p style={{
-                      color: "#065f46",
-                      fontSize: "0.95rem",
-                      margin: 0,
-                      fontWeight: "500",
-                    }}>
-                      ✓ Two-factor authentication is active
-                    </p>
-                  </div>
-                  <button
-                    onClick={handleDisable2FA}
-                    disabled={disabling2FA}
-                    style={{
-                      padding: "0.75rem 1.5rem",
-                      backgroundColor: "#dc2626",
-                      color: "white",
-                      border: "none",
-                      borderRadius: "8px",
-                      fontSize: "0.9rem",
-                      fontWeight: "500",
-                      cursor: disabling2FA ? "not-allowed" : "pointer",
-                      opacity: disabling2FA ? 0.7 : 1,
-                    }}
-                  >
-                    {disabling2FA ? "Disabling..." : "Disable 2FA"}
-                  </button>
-                </div>
-              ) : (
-                <div style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "1rem",
-                  padding: "1rem",
-                  backgroundColor: "#fef3c7",
-                  borderRadius: "8px",
-                  border: "1px solid #fde68a",
-                }}>
-                  <div style={{ flex: 1 }}>
-                    <p style={{
-                      color: "#92400e",
-                      fontSize: "0.95rem",
-                      margin: 0,
-                      fontWeight: "500",
-                    }}>
-                      ⚠ Your account is not protected by two-factor authentication
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setShow2FASetup(true)}
-                    style={{
-                      padding: "0.75rem 1.5rem",
-                      backgroundColor: colors.primaryBrown,
-                      color: "white",
-                      border: "none",
-                      borderRadius: "8px",
-                      fontSize: "0.9rem",
-                      fontWeight: "500",
-                      cursor: "pointer",
-                    }}
-                  >
-                    Enable 2FA
-                  </button>
-                </div>
-              )}
-            </div>
 
             {/* Password Change Section */}
             <div style={{ marginBottom: "32px" }}>
@@ -2893,14 +2721,6 @@ const AssociateSettings = () => {
         </div>
       )}
 
-      {/* 2FA Setup Modal */}
-      {show2FASetup && (
-        <TwoFactorSetup
-          isOpen={show2FASetup}
-          onClose={() => setShow2FASetup(false)}
-          onSuccess={handle2FASetupSuccess}
-        />
-      )}
     </div>
   )
 }

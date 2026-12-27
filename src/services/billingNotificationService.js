@@ -188,7 +188,7 @@ class ClientBillingNotificationService {
     const userId = user?.uid;
 
     const notificationMessage = isTrialPeriod
-      ? `🎉 3-Month Free Trial Activated! Welcome to the ${planName} plan.`
+      ? `Your ${planName} free trial is on.`
       : `🎉 Subscription Activated: Welcome to the ${planName} plan!`;
 
     // 1. In-app notification
@@ -202,7 +202,7 @@ class ClientBillingNotificationService {
     // 2. Persistent Firestore message
     if (userId) {
       const content = isTrialPeriod
-        ? `Your 3-month free trial for the ${planName} plan is active until ${trialEndDate ? new Date(trialEndDate).toLocaleDateString() : '3 months from now'}. You now have full access to all ${planName} features.`
+        ? `Your free trial of the ${planName} plan is on${trialEndDate ? ` until ${new Date(trialEndDate).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" })}` : ""}. Nothing is charged, and it doesn't renew by itself.`
         : `Your ${planName} (${billingCycle}) subscription of ${currency} ${amount} has been successfully activated. Transaction Ref: ${transactionId || 'N/A'}.`;
 
       await this.persistToFirestoreMessages({

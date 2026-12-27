@@ -64,7 +64,7 @@ class BillingNotificationService {
 
     const appUrl = dashboardUrl || `${this.defaultDashboardUrl}/${userType === "investor" ? "investor-dashboard" : "dashboard"}`;
     const subject = isTrialPeriod
-      ? `🎉 Welcome to ${planName} (3 Months Free Trial Activated) - BigMarketplace`
+      ? `Your ${planName} free trial is on - BIG Marketplace`
       : `Subscription Activated - ${planName}`;
 
     // Role-specific unlocked feature list
@@ -84,7 +84,7 @@ class BillingNotificationService {
 
     const cycleDisplay = billingCycle === "annually" ? "Annual" : "Monthly";
     const amountDisplay = isTrialPeriod
-      ? `FREE (First 3 Months Free, then ${currency} ${amount}/${billingCycle === "annually" ? "year" : "month"})`
+      ? `Free trial (${currency} ${amount} a ${billingCycle === "annually" ? "year" : "month"} if you choose to carry on)`
       : amount === 0
       ? "FREE"
       : `${currency} ${Number(amount).toFixed(2)}`;
@@ -107,7 +107,7 @@ class BillingNotificationService {
         <!-- Success Banner -->
         <div style="background: ${this.colors.success}; color: white; padding: 18px; border-radius: 8px; text-align: center; margin: 20px 0;">
           <h3 style="margin: 0 0 6px 0; font-size: 18px;">🎉 Your ${planName} plan is now active</h3>
-          <p style="margin: 0; opacity: 0.95; font-size: 14px;">${isTrialPeriod ? "Enjoy your first 3 months free with unlimited access!" : "You have full access to all tier features and deal workflows."}</p>
+          <p style="margin: 0; opacity: 0.95; font-size: 14px;">${isTrialPeriod ? "Your free trial is on. Nothing is charged, and it does not renew by itself." : "You have full access to all tier features and deal workflows."}</p>
         </div>
 
         <!-- Subscription Details Card -->
