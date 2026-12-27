@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react"
+import { createPortal } from "react-dom"
 import { useNavigate } from "react-router-dom"
 import { Mail, Calendar, Settings, LogOut, User, Upload, X, ChevronRight } from "lucide-react"
 import styles from "./Header.module.css"
@@ -10,6 +11,7 @@ import { useRoles } from "../../../hooks/useRoles"
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage"
 import Feedback from "../../../Feedback"
 import BookSession from "../../../main_pages/BookSession"
+import DeleteRolesDialog from "../../account/DeleteRolesDialog"
 import { getRoleRoute, hasRole, isSameRole } from "../../../config/headerConfig"
 import { isNgoProfileData, organisationName } from "../../../smses/UniversalProfile/ngoTaxonomy"
 
@@ -70,8 +72,9 @@ function Header({
   const [imageUploading, setImageUploading] = useState(false)
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const roleFromLocalStorage = localStorage.getItem("selectedRole") || null
-  const { availableRoles, selectedRole, addRole, switchRole, removeRole } = useRoles()
+  const { availableRoles, selectedRole, addRole, switchRole } = useRoles()
   const [newRoleInput, setNewRoleInput] = useState("")
+  const [roleToDelete, setRoleToDelete] = useState("")
 
   // Determine active role based on portalName, pathname, or explicit selectedRole
   const activeRole = useMemo(() => {
@@ -678,31 +681,19 @@ const getAvailableRoleOptions = () =>
                             <User size={16} />
                             <span>{roleLabel(role)}</span>
                           </button>
-                          {!isCurrent && removeRole && (
+                          {!isCurrent && !isSameRole(role, "Admin") && (
                             <button
                               type="button"
-                              onClick={async (e) => {
+                              className={styles.deleteRole}
+                              onClick={(e) => {
                                 e.stopPropagation()
-                                if (window.confirm(`Remove ${roleLabel(role)} profile from this account?`)) {
-                                  try {
-                                    await removeRole(role)
-                                  } catch (err) {
-                                    console.error("Could not remove role:", err)
-                                  }
-                                }
+                                setShowProfileMenu(false)
+                                setRoleToDelete(role)
                               }}
-                              title={`Remove ${roleLabel(role)} role`}
-                              style={{
-                                background: "none",
-                                border: "none",
-                                color: "#A1887F",
-                                cursor: "pointer",
-                                padding: "4px 8px",
-                                fontSize: "14px",
-                                lineHeight: 1,
-                              }}
+                              aria-label={`Delete the ${roleLabel(role)} role`}
+                              title={`Delete the ${roleLabel(role)} role`}
                             >
-                              ✕
+                              <X size={16} aria-hidden="true" />
                             </button>
                           )}
                         </div>
@@ -723,6 +714,12 @@ const getAvailableRoleOptions = () =>
           )}
         </div>
       </div>
+
+      {/* Same window as Settings: 7 days to undo (ADM-11). On the body, so it covers the side menu too. */}
+      {roleToDelete && createPortal(
+        <DeleteRolesDialog open uid={auth.currentUser?.uid} preselect={roleToDelete} onClose={() => setRoleToDelete("")} />,
+        document.body
+      )}
 
       {/* Add Role Modal */}
       {showAddRole && (

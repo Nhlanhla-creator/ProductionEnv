@@ -3,6 +3,7 @@
  * BIG admin lists, so the rules are the same for everyone. Plan: claude/account-deletion-plan.md.
  *
  * <DeleteRolesDialog open uid={uid} onClose={...} />                      a member, from Settings
+ * <DeleteRolesDialog open uid={uid} preselect={role} onClose={...} />     the ✕ beside a role in the profile menu
  * <DeleteRolesDialog open uid={row.id} mode="admin" name={row.companyName} onDone={reload} onClose={...} />
  */
 import React, { useEffect, useState } from "react"
@@ -10,11 +11,11 @@ import { doc, getDoc } from "firebase/firestore"
 import { X, AlertTriangle } from "lucide-react"
 import { db, auth } from "../../firebaseConfig"
 import { BRAND, INK, STATUS } from "../../design/kit"
-import { listRoles, roleDeletion, roleLabel, scheduleDeletion, formatDay, SIGN_IN_DAYS, REMOVE_DAYS } from "../../utils/accountDeletion"
+import { listRoles, isOneOf, roleDeletion, roleLabel, scheduleDeletion, formatDay, SIGN_IN_DAYS, REMOVE_DAYS } from "../../utils/accountDeletion"
 
 const DAY = 24 * 60 * 60 * 1000
 
-export default function DeleteRolesDialog({ open, onClose, uid, mode = "self", name = "", preselectAll = false, onDone }) {
+export default function DeleteRolesDialog({ open, onClose, uid, mode = "self", name = "", preselectAll = false, preselect = "", onDone }) {
   const [userData, setUserData] = useState(null)
   const [picked, setPicked] = useState([])
   const [busy, setBusy] = useState(false)
@@ -31,12 +32,13 @@ export default function DeleteRolesDialog({ open, onClose, uid, mode = "self", n
         const data = snap.exists() ? snap.data() : {}
         setUserData(data)
         const free = listRoles(data).filter((r) => !roleDeletion(data.roles?.[r]))
-        if (preselectAll || free.length === 1) setPicked(free)
+        if (preselect) setPicked(free.filter((r) => isOneOf(r, [preselect])))
+        else if (preselectAll || free.length === 1) setPicked(free)
       })
       .catch((e) => live && setError(`We couldn't load this account: ${e?.message || e}`))
       .finally(() => live && setLoading(false))
     return () => { live = false }
-  }, [open, uid, preselectAll])
+  }, [open, uid, preselectAll, preselect])
 
   if (!open) return null
 
