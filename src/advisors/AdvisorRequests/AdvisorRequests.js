@@ -14,7 +14,9 @@ import { auth, db } from "../../firebaseConfig"
 import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
 import { ADVISOR_STAGES, daysSince, matchReasons, requestRow, sessionsWith, stageLabel, stageOf, stepsFor } from "../advisorModel"
 import { ADVISOR_SME_COLLECTION } from "./requestActions"
-import { Dialog, MessageDialog, SessionDialog, StepDialog } from "./dialogs"
+import { callLink, needsLink } from "../../shared/calendar/meetingPlace"
+import { JoinCall } from "../../shared/calendar/VideoCall"
+import { Dialog, MessageDialog, SessionDialog, SessionLinkDialog, StepDialog } from "./dialogs"
 
 const ANSWER_WITHIN_DAYS = 5
 const CLIENTS_ROUTE = "/advisor-cohorts"
@@ -228,6 +230,8 @@ export default function AdvisorRequests() {
                 {steps.map((s) => (
                   <button key={s.id} type="button" onClick={() => setDialog({ kind: "step", row: r, step: s })} style={{ ...(s.primary ? ui.primary : ui.button), minHeight: 44, padding: "8px 12px", fontSize: 13 }}>{s.label}</button>
                 ))}
+                {calls?.next && <JoinCall link={callLink(calls.next)} about={`call with ${r.name}`} style={{ padding: "8px 12px", fontSize: 13 }} />}
+                {calls?.next && calls.next.createdBy === auth.currentUser?.uid && needsLink(calls.next) && <button type="button" onClick={() => setDialog({ kind: "link", row: r, meeting: calls.next })} style={{ ...ui.button, minHeight: 44, padding: "8px 12px", fontSize: 13 }}>Add video link</button>}
                 {calls && !calls.next && (
                   <button type="button" onClick={() => setDialog({ kind: "session", row: r, meeting: calls.waiting || calls.lapsed })} style={{ ...ui.button, minHeight: 44, padding: "8px 12px", fontSize: 13 }}>{calls.waiting || calls.lapsed ? "Change times" : "Suggest times"}</button>
                 )}
@@ -244,6 +248,10 @@ export default function AdvisorRequests() {
       {dialog?.kind === "session" && <SessionDialog row={dialog.row} meeting={dialog.meeting} title="Intro call" onClose={() => setDialog(null)} onDone={({ meeting, told }) => {
         setMeetings((prev) => [...prev.filter((m) => m.id !== meeting.id), meeting])
         setDialog(null); setNotice(told ? `Times sent to ${dialog.row.name}. It's booked once they pick one.` : `The times are saved, but the message to ${dialog.row.name} didn't send. Let them know.`)
+      }} />}
+      {dialog?.kind === "link" && <SessionLinkDialog row={dialog.row} meeting={dialog.meeting} onClose={() => setDialog(null)} onDone={({ meeting, told }) => {
+        setMeetings((prev) => [...prev.filter((m) => m.id !== meeting.id), meeting])
+        setDialog(null); setNotice(told ? `Link added and sent to ${dialog.row.name}.` : `The link is saved, but the message to ${dialog.row.name} didn't send. Let them know.`)
       }} />}
       {dialog?.kind === "message" && <MessageDialog row={dialog.row} onClose={() => setDialog(null)} onSent={() => { setDialog(null); setNotice(`Message sent to ${dialog.row.name}.`) }} />}
       {dialog?.kind === "details" && <Details row={dialog.row} reasons={dialog.reasons} onClose={() => setDialog(null)} />}

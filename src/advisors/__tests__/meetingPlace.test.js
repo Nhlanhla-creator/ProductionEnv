@@ -1,15 +1,15 @@
 /** Online or in person on an advisor's intro call and session (27 Dec 2026). */
-const mockMove = jest.fn(); const mockPropose = jest.fn()
+const mockMove = jest.fn(); const mockPropose = jest.fn(); const mockLink = jest.fn()
 jest.mock("../../firebaseConfig", () => ({ db: {}, auth: { currentUser: { uid: "adv" } } }))
-jest.mock("../AdvisorRequests/requestActions", () => ({ moveRequest: (...a) => mockMove(...a), proposeSession: (...a) => mockPropose(...a), cancelSession: jest.fn(), sendMessage: jest.fn() }))
+jest.mock("../AdvisorRequests/requestActions", () => ({ moveRequest: (...a) => mockMove(...a), proposeSession: (...a) => mockPropose(...a), addSessionLink: (...a) => mockLink(...a), cancelSession: jest.fn(), sendMessage: jest.fn() }))
 import React from "react"
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { SessionDialog, StepDialog } from "../AdvisorRequests/dialogs"
-import { ADDRESS_MAX, joinLink, placeProblem, placeText, readPlace } from "../meetingPlace"
+import { SessionDialog, SessionLinkDialog, StepDialog } from "../AdvisorRequests/dialogs"
+import { ADDRESS_MAX, callLink, joinLink, needsLink, placeLabel, placeProblem, placeText, readPlace } from "../../shared/calendar/meetingPlace"
 
 const row = { smeId: "sme", name: "Sample Co" }
 const time = "2099-01-05T10:00"
-beforeEach(() => { mockMove.mockReset().mockResolvedValue({ status: "x" }); mockPropose.mockReset().mockResolvedValue({ meeting: {}, told: true }) })
+beforeEach(() => { mockMove.mockReset().mockResolvedValue({ status: "x" }); mockPropose.mockReset().mockResolvedValue({ meeting: {}, told: true }); mockLink.mockReset().mockResolvedValue({ meeting: {}, told: true }) })
 
 test("links: https is added, and anything that isn't a web address is refused", () => {
   expect(joinLink("meet.google.com/abc-defg-hij")).toBe("https://meet.google.com/abc-defg-hij")
@@ -55,7 +55,48 @@ test("accepting a request: the choice appears once a time is suggested, and isn'
   write(); fireEvent.change(screen.getByLabelText("Option 1"), { target: { value: time } })
   accept(); expect(screen.getByRole("alert").textContent).toMatch("Choose Online or In person")
   fireEvent.click(screen.getByLabelText("Online"))
-  fireEvent.change(screen.getByLabelText(/Link to join/), { target: { value: "meet.google.com/abc-defg-hij" } })
+  fireEvent.change(screen.getByLabelText(/paste your own link/), { target: { value: "meet.google.com/abc-defg-hij" } })
   accept()
   await waitFor(() => expect(mockMove).toHaveBeenCalledWith(expect.objectContaining({ times: [time], location: "Video call: https://meet.google.com/abc-defg-hij" })))
+})
+
+test("the button to join: any role's meeting link, only https, and never a map", () => {
+  expect(callLink({ meetingLink: "https://teams.microsoft.com/l/x", location: "Office" })).toBe("https://teams.microsoft.com/l/x")
+  expect(callLink({ location: "Video call: https://calls.example.com/1" })).toBe("https://calls.example.com/1")
+  expect(callLink({ location: "https://us02web.zoom.us/j/1" })).toBe("https://us02web.zoom.us/j/1")
+  for (const m of [null, {}, { location: "https://maps.app.goo.gl/x" }, { meetingLink: "javascript:alert(1)" }, { location: "https://notzoom.us/j/1" }, { location: "In person: https://zoom.us/j/1" }]) expect(callLink(m)).toBe("")
+  expect(placeLabel({ location: "Video call: https://zoom.us/j/1" })).toBe("Video call")
+  expect(placeLabel({ location: "In person: 1 Main Rd" })).toBe("In person: 1 Main Rd")
+  expect([needsLink({ location: "Video call" }), needsLink({ location: "In person: 1 Main Rd" }), needsLink({ location: "Video call: https://zoom.us/j/1" })]).toEqual([true, false, false])
+})
+
+test("a Google Meet link comes back from its window into the session, and nothing is sent by it", async () => {
+  const onClose = jest.fn()
+  render(<SessionDialog row={row} onClose={onClose} onDone={() => {}} />)
+  fireEvent.click(screen.getByLabelText("Online"))
+  const open = () => fireEvent.click(screen.getByRole("button", { name: "Create Google Meet link" }))
+  open()
+  expect(screen.getByRole("dialog", { name: "Your Google Meet link" }).textContent).toMatch(/24 hours.*Two people.*60 minutes.*Three or more people/)
+  fireEvent.keyDown(document.body, { key: "Escape" }) // closes the top window only
+  expect(screen.queryByRole("dialog", { name: "Your Google Meet link" })).toBeNull()
+  expect(onClose).not.toHaveBeenCalled()
+  open()
+  const add = () => fireEvent.click(screen.getByRole("button", { name: "Add to meeting" }))
+  add(); expect(screen.getByRole("alert").textContent).toMatch("Paste the link first")
+  fireEvent.change(screen.getByLabelText("Paste your link here"), { target: { value: "meet.google.com/abc-defg-hij" } })
+  add()
+  expect(screen.getByLabelText(/paste your own link/).value).toBe("https://meet.google.com/abc-defg-hij")
+  expect(mockPropose).not.toHaveBeenCalled()
+  expect(screen.queryByRole("alert")).toBeNull()
+})
+
+test("a link can be added to a session that's already booked", async () => {
+  const done = jest.fn(); const meeting = { id: "e1", title: "Budget review", location: "Video call" }
+  render(<SessionLinkDialog row={row} meeting={meeting} onClose={() => {}} onDone={done} />)
+  const send = () => fireEvent.click(screen.getByRole("button", { name: "Send link" }))
+  send(); expect(screen.getByRole("alert").textContent).toMatch("Create or paste a link first")
+  fireEvent.change(screen.getByLabelText(/paste your own link/), { target: { value: "zoom.us/j/1" } })
+  send()
+  await waitFor(() => expect(done).toHaveBeenCalled())
+  expect(mockLink).toHaveBeenCalledWith(expect.objectContaining({ meeting, link: "zoom.us/j/1" }))
 })

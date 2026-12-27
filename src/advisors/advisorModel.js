@@ -607,7 +607,7 @@ export function everEngaged(row = {}) {
 /**
  * The meetings with one SME/NGO, sorted into what an advisor needs to know (24 Dec 2026): `next` is the first one
  * agreed, `waiting` has times they can still pick, `lapsed` had times that all passed without an answer, and `held`
- * have taken place. Times that are only suggested never count as booked.
+ * have finished: a session under way is still `next`, so its video link stays in reach. Times that are only suggested never count as booked.
  */
 export function sessionsWith(row = {}, meetings = [], now = Date.now()) {
   const t = now instanceof Date ? now.getTime() : now
@@ -621,12 +621,19 @@ export function sessionsWith(row = {}, meetings = [], now = Date.now()) {
     ...m, times: (m.availableDates || []).map((d) => asDate(d && d.date)).filter((d) => d && d.getTime() > t).sort((a, b) => a - b),
   }))
   return {
-    next: agreed.find((m) => m.when.getTime() >= t) || null,
-    upcoming: agreed.filter((m) => m.when.getTime() >= t),
-    held: agreed.filter((m) => m.when.getTime() < t),
+    next: agreed.find((m) => endOf(m) > t) || null,
+    upcoming: agreed.filter((m) => endOf(m) > t),
+    held: agreed.filter((m) => endOf(m) <= t),
     waiting: pending.filter((m) => m.times.length).sort((a, b) => a.times[0] - b.times[0])[0] || null,
     lapsed: pending.filter((m) => !m.times.length).sort((a, b) => b.when - a.when)[0] || null,
   }
+}
+
+/** When a booked meeting ends. An hour when its times aren't on record. */
+function endOf(m) {
+  const mins = (v) => { const [h, x] = String(v || "").split(":").map(Number); return h * 60 + x }
+  const length = (mins(m.scheduledTimeSlot?.end) - mins(m.scheduledTimeSlot?.start) + 1440) % 1440
+  return m.when.getTime() + (length || 60) * 60000
 }
 
 /** Why suggested times can't be sent, or "". */

@@ -6,6 +6,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { ArrowLeft, CalendarDays, Check, FileText, Forward, Paperclip, PenLine, RotateCcw, Search, Send, Trash2, X } from "lucide-react"
 import { ACCENTS, BRAND, FONT, INK, KIT_CSS, RADIUS, STATUS, TYPE, ui } from "../design/kit"
+import { callLink, needsLink, placeLabel } from "../shared/calendar/meetingPlace"
+import { JoinCall } from "../shared/calendar/VideoCall"
 import { linkSetting, PERSON, saveSetting } from "../services/settingsSync"
 import { bookedTime, buildConversations, canMarkRead, filesOf, forwardedRequest, isAgreement, openSlots, search, subjectFor, timeOf, when } from "./model"
 import * as api from "./service"
@@ -185,7 +187,7 @@ function MeetCard({ invite, name, me, calendar, onConfirm, onDecline, onForward 
   if (forwarding) return <ForwardCard invite={invite} name={name} me={me} onClose={() => setForwarding(false)} onForward={async (...a) => { await onForward(...a); setForwarding(false) }} />
   if (reason !== null) {
     return (
-      <ActionCard colour={ACCENTS.violet} icon={CalendarDays} title="Decline these times" side={invite.location || ""}>
+      <ActionCard colour={ACCENTS.violet} icon={CalendarDays} title="Decline these times" side={placeLabel(invite)}>
         <label style={{ display: "grid", gap: 6, fontSize: 14, fontWeight: 600, color: INK.ink }}>Tell {name} why, so they can suggest other times
           <textarea rows={2} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} style={{ ...ui.field, fontWeight: 400 }} />
         </label>
@@ -198,7 +200,7 @@ function MeetCard({ invite, name, me, calendar, onConfirm, onDecline, onForward 
     )
   }
   return (
-    <ActionCard colour={ACCENTS.violet} icon={CalendarDays} title="Pick a time" side={invite.location || ""}>
+    <ActionCard colour={ACCENTS.violet} icon={CalendarDays} title="Pick a time" side={placeLabel(invite)}>
       {invite.title && <div style={{ color: INK.ink, fontWeight: 600 }}>{invite.title}</div>}
       <div role="group" aria-label={`Times from ${name}`} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
         {slots.map((s) => (
@@ -223,14 +225,17 @@ function BookedCard({ invite, name, me, calendar, onForward }) {
   const [forwarding, setForwarding] = useState(false)
   if (forwarding) return <ForwardCard invite={invite} name={name} me={me} onClose={() => setForwarding(false)} onForward={async (...a) => { await onForward(...a); setForwarding(false) }} />
   const t = bookedTime(invite)
+  const link = callLink(invite)
   return (
-    <ActionCard colour={STATUS.good} icon={Check} title="Meeting booked" side={invite.location || ""}>
+    <ActionCard colour={STATUS.good} icon={Check} title="Meeting booked" side={placeLabel(invite)}>
       <div style={{ color: INK.ink }}>
         {invite.title && <div style={{ fontWeight: 600 }}>{invite.title}</div>}
         <div style={{ fontSize: 15, marginTop: 2 }}>{t.at.toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long" })}, {t.start}{t.end ? ` to ${t.end}` : ""}</div>
+        {needsLink(invite) && <div style={{ fontSize: 14, color: INK.muted, marginTop: 4 }}>No video link yet. It shows here once {name} adds it.</div>}
       </div>
       <Row>
-        {onForward && <button type="button" onClick={() => setForwarding(true)} style={PRIMARY}><Forward size={16} aria-hidden="true" />Forward to my team</button>}
+        <JoinCall link={link} about={invite.title || `meeting with ${name}`} />
+        {onForward && <button type="button" onClick={() => setForwarding(true)} style={link ? PLAIN : PRIMARY}><Forward size={16} aria-hidden="true" />Forward to my team</button>}
         <a href={calendar} style={PLAIN}>Open my calendar</a>
       </Row>
     </ActionCard>

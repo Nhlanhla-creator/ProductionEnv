@@ -10,13 +10,15 @@ import React, { useEffect, useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { onAuthStateChanged } from "firebase/auth"
 import { collection, doc, getDoc, getDocs, query, updateDoc, where } from "firebase/firestore"
-import { Archive, ArchiveRestore, CalendarDays, CalendarPlus, CheckCircle2, MessageSquare, NotebookPen, Users, X } from "lucide-react"
+import { Archive, ArchiveRestore, CalendarDays, CalendarPlus, CheckCircle2, MessageSquare, NotebookPen, Users, Video, X } from "lucide-react"
 import { auth, db } from "../../firebaseConfig"
 import { BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "../../design/kit"
 import { STAGE_STEPS, clientList, lastMessages } from "../advisorModel"
 import { clientsRef, saveClientNote } from "../advisorPrivate"
 import { ADVISOR_SME_COLLECTION } from "../AdvisorRequests/requestActions"
-import { CancelSessionDialog, Dialog, MessageDialog, SessionDialog, StepDialog } from "../AdvisorRequests/dialogs"
+import { callLink, needsLink, placeLabel } from "../../shared/calendar/meetingPlace"
+import { JoinCall } from "../../shared/calendar/VideoCall"
+import { CancelSessionDialog, Dialog, MessageDialog, SessionDialog, SessionLinkDialog, StepDialog } from "../AdvisorRequests/dialogs"
 
 const REQUESTS_ROUTE = "/advisor-dashboard"
 const card = { ...ui.card, padding: 20, minWidth: 0 }
@@ -119,7 +121,9 @@ function ClientDialog({ client: c, uid, active, onClose, open, onArchive }) {
           )}
           {c.upcoming.map((m) => (
             <div key={m.id} style={line}>
-              <span style={{ flex: "1 1 200px", minWidth: 0 }}><b style={{ color: INK.ink }}>{m.title || m.purpose || "Session"}</b><br /><span style={{ color: STATUS.good }}>Booked: {fmtTime(m.when)}</span>{m.location ? ` · ${m.location}` : ""}</span>
+              <span style={{ flex: "1 1 200px", minWidth: 0 }}><b style={{ color: INK.ink }}>{m.title || m.purpose || "Session"}</b><br /><span style={{ color: STATUS.good }}>Booked: {fmtTime(m.when)}</span>{placeLabel(m) ? ` · ${placeLabel(m)}` : ""}</span>
+              <JoinCall link={callLink(m)} about={`${m.title || "session"} with ${c.name}`} style={{ padding: "8px 12px", fontSize: 13 }} />
+              {active && mine(m) && needsLink(m) && <button type="button" onClick={() => open("link", m)} style={small}><Video size={16} aria-hidden="true" />Add video link</button>}
               {active && mine(m) && <button type="button" onClick={() => open("session", m)} style={small}>Move</button>}
               {mine(m) && <button type="button" onClick={() => open("cancel", m)} style={small}>Cancel</button>}
             </div>
@@ -297,6 +301,11 @@ export default function AdvisorClients() {
         keep(meeting); setDialog(null)
         if (told) wrote(dialog.row)
         setNotice(told ? `Times sent to ${dialog.row.name}. It's booked once they pick one.` : `The times are saved, but the message to ${dialog.row.name} didn't send. Let them know.`)
+      }} />}
+      {dialog?.kind === "link" && <SessionLinkDialog row={dialog.row} meeting={dialog.meeting} onClose={() => setDialog(null)} onDone={({ meeting, told }) => {
+        keep(meeting); setDialog(null)
+        if (told) wrote(dialog.row)
+        setNotice(told ? `Link added and sent to ${dialog.row.name}.` : `The link is saved, but the message to ${dialog.row.name} didn't send. Let them know.`)
       }} />}
       {dialog?.kind === "cancel" && <CancelSessionDialog row={dialog.row} meeting={dialog.meeting} onClose={() => setDialog(null)} onDone={({ meeting, told }) => {
         keep(meeting); setDialog(null)
