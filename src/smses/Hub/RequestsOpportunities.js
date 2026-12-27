@@ -42,8 +42,9 @@ const GUTTER_CSS = `
 function TabbedPage({ title, intro, tabs, hero, activity }) {
   const [params, setParams] = useSearchParams()
   const active = tabs.some((t) => t.id === params.get("tab")) ? params.get("tab") : tabs[0].id
-  const pick = (id) => {
-    const next = new URLSearchParams(params)
+  // `fresh` drops the rest of the query: after a new request is sent, an older request's filter must not stay on.
+  const pick = (id, { fresh = false } = {}) => {
+    const next = new URLSearchParams(fresh ? "" : params)
     if (id === tabs[0].id) next.delete("tab")
     else next.set("tab", id)
     setParams(next)
@@ -131,7 +132,7 @@ export function RequestAdvisors() {
       activity="advisors"
       intro={isNgo ? "The advisors, mentors and trustees you are looking for, and who matches." : "The advisors, mentors and board members you are looking for, and who matches."}
       tabs={[
-        { id: "requests", label: "My requests", render: () => <AdvisorApplicationManager /> },
+        { id: "requests", label: "My requests", render: (pick) => <AdvisorApplicationManager onNavigateToMatches={() => pick("matches", { fresh: true })} /> },
         { id: "matches", label: "Advisor matches", render: () => <SMSEAdvisorMatchesPage /> },
       ]}
     />
@@ -145,7 +146,7 @@ export function RequestInterns() {
       activity="interns"
       intro="The internships you are offering, and the interns who match."
       tabs={[
-        { id: "requests", label: "My requests", render: () => <InternApplicationManager /> },
+        { id: "requests", label: "My requests", render: (pick) => <InternApplicationManager onNavigateToMatches={() => pick("matches", { fresh: true })} /> },
         { id: "matches", label: "Intern matches", render: () => <InternMatchesPage /> },
       ]}
     />

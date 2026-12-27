@@ -37,6 +37,7 @@ import {
   getScopedApplicationDocuments,
   resolveApplicationScope,
 } from "../../utils/application-scope"
+import { linkRequests, rowsForRequest } from "../Hub/matchLink"
 import AdvisorDetailsModal from "./AdvisorDetailsModal"
 import { AskAdvisorDialog, ConfirmWorkDialog } from "./AdvisorWorkDialogs"
 import { confirmWork, onGrowthSuite } from "../../advisors/confirmWork"
@@ -542,7 +543,7 @@ export function AdvisorTable({
   const [isCompanyMember, setIsCompanyMember] = useState(false)
   const [userRole, setUserRole] = useState(null)
 
-  /* advisorId -> { applicationFullId, applicationId, requestedService }. */
+  /* advisorId -> { latest, all }: the requests they were matched to (Hub/matchLink.js). */
   const [applicationsByAdvisor, setApplicationsByAdvisor] = useState({})
 
   /* A stage pressed in the pipeline arrives here. The `stageFilter` prop still
@@ -748,24 +749,19 @@ export function AdvisorTable({
           serviceByAppId[d.id] = formatLabel(roleOrExpertise?.trim() || "") || "Advisory Request"
         })
 
-        const links = {}
-        matchSnap.forEach((d) => {
+        // An advisor matched under more than one request shows the most recent
+        // one; the others stay reachable through the filter.
+        const links = linkRequests(matchSnap.docs.map((d) => {
           const data = d.data()
-          const advisorId = data.advisorId
-          const appFullId = data.applicationId
-          if (!advisorId || !appFullId) return
-          // An advisor matched under more than one application keeps the most
-          // recent link; the others stay reachable through the filter.
-          const stamp = data.createdAt?.toMillis?.() || 0
-          const existing = links[advisorId]
-          if (existing && existing.stamp > stamp) return
-          links[advisorId] = {
-            stamp,
+          const appFullId = data.applicationId || ""
+          return {
+            personId: data.advisorId,
+            stamp: data.createdAt?.toMillis?.() || 0,
             applicationFullId: appFullId,
             applicationId: appFullId.slice(-8).toUpperCase(),
             requestedService: serviceByAppId[appFullId] || "-",
           }
-        })
+        }))
 
         if (!cancelled) setApplicationsByAdvisor(links)
       } catch (error) {
@@ -812,14 +808,7 @@ export function AdvisorTable({
           })
           .map((row) => {
             const link = applicationsByAdvisor[row.id]
-            return link
-              ? {
-                  ...row,
-                  applicationId: link.applicationId,
-                  applicationFullId: link.applicationFullId,
-                  requestedService: link.requestedService,
-                }
-              : row
+            return link ? { ...row, ...link.latest, requests: link.all } : row
           })
 
         mapped.sort((a, b) => b.matchPercentage - a.matchPercentage)
@@ -1090,9 +1079,8 @@ export function AdvisorTable({
      you pressed one. ──────────────────────────────────────────────────── */
   const preStageAdvisors = useMemo(
     () =>
-      advisors.filter((a) => {
-        // Arriving from a request's matches narrows to that request; "View all matches" clears it.
-        if (activeApplicationFilter && a.applicationFullId !== activeApplicationFilter) return false
+      // Arriving from a request's matches narrows to that request; "View all matches" clears it.
+      rowsForRequest(advisors, activeApplicationFilter).filter((a) => {
         if (hiddenMatches[a.id]) return false
         if (hasTooManyMissingFields(a)) return false
         if (showSavedOnly && !savedMatches[a.id]) return false
