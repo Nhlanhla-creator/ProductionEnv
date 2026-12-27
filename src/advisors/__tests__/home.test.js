@@ -2,13 +2,19 @@
 import { availabilityOf, replyTime, replyTimeText, scoreSteps, unreadFromPeople, upcomingSessions, verificationScore } from "../advisorModel"
 
 test("reply time averages real first replies and stays empty until there is one", () => {
-  expect(replyTime([{ createdAt: "2026-12-01T00:00:00Z" }])).toBeNull()
+  expect(replyTime([{ createdAt: "2026-12-01T00:00:00Z" }], new Date("2026-12-27T00:00:00Z"))).toBeNull()
   const rows = [
     { createdAt: "2026-12-01T00:00:00Z", firstRespondedAt: "2026-12-02T00:00:00Z" },
     { createdAt: "2026-12-01T00:00:00Z", firstRespondedAt: "2026-12-04T00:00:00Z" },
     { createdAt: "2026-12-05T00:00:00Z", firstRespondedAt: "2026-12-01T00:00:00Z" },
   ]
-  expect(replyTime(rows)).toEqual({ days: 2, count: 2 })
+  const now = new Date("2026-12-27T00:00:00Z")
+  expect(replyTime(rows, now)).toEqual({ days: 2, count: 2 })
+  // Requests made more than 90 days ago no longer count.
+  const old = [...rows, { createdAt: "2026-09-01T00:00:00Z", firstRespondedAt: "2026-11-30T00:00:00Z" }]
+  expect(replyTime(old, now)).toEqual({ days: 2, count: 2 })
+  expect(replyTime(old, now, 365).count).toBe(3)
+  expect(replyTime([old[3]], now)).toBeNull()
   expect([0.01, 0.5, 0.99, 1.24, 12.4].map(replyTimeText)).toEqual([
     { value: "Under 1", unit: "hour" }, { value: "12", unit: "hours" }, { value: "1", unit: "day" }, { value: "1.2", unit: "days" }, { value: "12", unit: "days" }])
 })

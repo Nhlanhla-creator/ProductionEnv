@@ -335,7 +335,8 @@ service cloud.firestore {
    return unchanged(['smeId', 'advisorId', 'submittedBy', 'submittedByRole', 'createdAt', 'fundName', 'fundKey'])
     && engagedByBoth()
     && ((applicationWriter(resource.data.smeId) && confirmationStamp('smeConfirmedAt')
-      && changesOnly(['status', 'updatedAt', 'smeActedAt', 'meetingStatus', 'meetingDetails', 'lastUpdated', 'lastActivity', 'smeConfirmedAt', 'engagedAt']))
+      && changesOnly(['status', 'updatedAt', 'smeActedAt', 'meetingStatus', 'meetingDetails', 'lastUpdated', 'lastActivity', 'smeConfirmedAt', 'engagedAt', 'smeGrowthSuite'])
+      && request.resource.data.get('smeGrowthSuite', false) is bool)
      || (self(resource.data.get('advisorId', '')) && confirmationStamp('advisorConfirmedAt')
       && changesOnly(stageFields().concat(['advisorConfirmedAt', 'engagedAt', 'archived']))));
   }

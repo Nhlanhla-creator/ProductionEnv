@@ -11,7 +11,7 @@ jest.mock("firebase/firestore", () => ({
   runTransaction: jest.fn(),
 }))
 import { getDoc, runTransaction } from "firebase/firestore"
-import { confirmWork, sharedContact } from "../confirmWork"
+import { confirmWork, onGrowthSuite, sharedContact } from "../confirmWork"
 import { clientList, confirmState, everEngaged } from "../advisorModel"
 
 const run = async (stored, args) => {
@@ -38,7 +38,8 @@ test("the second confirmation makes it Engaged, whichever side is second", async
   expect(sme.result.engaged).toBe(true)
   expect(sme.change).toMatchObject({ smeConfirmedAt: "now", status: "Engaged/Placed", engagedAt: "now" })
   // The rules let an SME/NGO write only these fields.
-  expect(Object.keys(sme.change).sort()).toEqual(["engagedAt", "lastActivity", "smeActedAt", "smeConfirmedAt", "status", "updatedAt"])
+  expect(Object.keys(sme.change).sort()).toEqual(["engagedAt", "lastActivity", "smeActedAt", "smeConfirmedAt", "smeGrowthSuite", "status", "updatedAt"])
+  expect(sme.change.smeGrowthSuite).toBe(false)
   const adv = await run({ status: "Accepted", smeConfirmedAt: "x" }, { by: "advisor" })
   expect(adv.change).toMatchObject({ advisorConfirmedAt: "now", status: "Engaged/Placed", pipelineStage: "Engaged/Placed" })
 })
@@ -62,4 +63,23 @@ test("work both sides confirmed stays a client after it closes", () => {
 test("contact details come back empty when the rules refuse them", async () => {
   getDoc.mockRejectedValueOnce(new Error("permission-denied"))
   expect(await sharedContact("adv")).toBeNull()
+})
+
+test("the SME/NGO records whether it is on Growth Suite; the advisor can't", async () => {
+  const sme = await run({ status: "Accepted" }, { by: "sme", growthSuite: true })
+  expect(sme.change.smeGrowthSuite).toBe(true)
+  const adv = await run({ status: "Accepted" }, { by: "advisor", growthSuite: true })
+  expect(adv.change.smeGrowthSuite).toBeUndefined()
+})
+
+test("Growth Suite counts only while the plan is current", async () => {
+  const user = (currentSubscription) => getDoc.mockResolvedValueOnce({ exists: () => true, data: () => ({ currentSubscription }) })
+  user({ plan: "Premium" })
+  expect(await onGrowthSuite("sme")).toBe(true)
+  user({ plan: "Premium", isTrialPeriod: true, trialEndDate: "2026-01-01" })
+  expect(await onGrowthSuite("sme")).toBe(false)
+  user({ plan: "Standard" })
+  expect(await onGrowthSuite("sme")).toBe(false)
+  getDoc.mockRejectedValueOnce(new Error("permission-denied"))
+  expect(await onGrowthSuite("sme")).toBe(false)
 })

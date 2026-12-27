@@ -14,7 +14,7 @@ import { ACCENTS, BRAND, INK, KIT_CSS, RADIUS, ROLE, STATUS, TYPE, ui } from "..
 import { useSharedCalendar } from "../../calendar/calendarStore"
 import {
   ADVISOR_STAGES, STAGE_STEPS, VERIFIED_AT, advisorName, availabilityOf, daysSince, documentAlerts, firstName, greeting, mergePrivate,
-  replyTime, replyTimeText, requestRow, requestSummary, scoreSteps, agreedToBeShown, stageOf, unreadFromPeople, upcomingSessions, verificationScore,
+  REPLY_WINDOW_DAYS, replyTime, replyTimeText, requestRow, requestSummary, scoreSteps, agreedToBeShown, stageOf, unreadFromPeople, upcomingSessions, verificationScore,
 } from "../advisorModel"
 import { makePrivate, privateRef } from "../advisorPrivate"
 import OptIn from "../OptIn"
@@ -337,7 +337,7 @@ export default function AdvisorHome() {
 
           <section aria-label="At a glance" className="ah-tiles">
             <Tile dark to={REQUESTS_ROUTE} label="Requests waiting" value={summary.counts.new} note={!summary.counts.new ? "Nothing waiting" : left === null ? `Answer within ${ANSWER_WITHIN_DAYS} days` : left > 0 ? `Answer in ${plural(left, "day")}` : "Answer today"} />
-            <Tile to={REQUESTS_ROUTE} label="Your reply time" value={replyText ? replyText.value : "None yet"} unit={replyText && replyText.unit} note={reply ? `Average of ${plural(reply.count, "request")}. Goal: ${ANSWER_WITHIN_DAYS} days or less` : "Shows after your first reply"}>
+            <Tile to={REQUESTS_ROUTE} label="Your reply time" value={replyText ? replyText.value : "None yet"} unit={replyText && replyText.unit} note={reply ? `Average of ${plural(reply.count, "request")} in the last ${REPLY_WINDOW_DAYS} days. Goal: ${ANSWER_WITHIN_DAYS} days or less` : `Shows after your first reply. Counts the last ${REPLY_WINDOW_DAYS} days`}>
               {reply && <span aria-hidden="true" style={{ display: "block", height: 8, borderRadius: 4, background: INK.line, marginTop: 4 }}><span style={{ display: "block", height: 8, borderRadius: 4, width: `${Math.max(6, Math.min(100, 100 - (reply.days / ANSWER_WITHIN_DAYS) * 50))}%`, background: reply.days <= ANSWER_WITHIN_DAYS ? ACCENTS.teal : STATUS.warn }} /></span>}
             </Tile>
             <Tile to={CLIENTS_ROUTE} label="Active clients" value={summary.clients} note={summary.clients ? "Engaged with you now" : "Your clients show here"} />
