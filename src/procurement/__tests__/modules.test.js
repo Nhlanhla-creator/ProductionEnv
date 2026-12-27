@@ -1,4 +1,5 @@
-import { GOALS, MODULES, daysTo, goalsOf, modulesFor, needsYou } from "../data/modules";
+jest.mock("../../firebaseConfig", () => ({ auth: { currentUser: null }, db: {} }));
+import { GOALS, MODULES, daysTo, goalsOf, isOpenTender, modulesFor, needsYou } from "../data/modules";
 import { prismMenu } from "../Layout/prismMenu";
 
 const ids = (list) => list.map((x) => x.id);
@@ -48,4 +49,17 @@ test("Needs you now lists tenders closing within a week, soonest first, then rep
   }, today);
   expect(list.map((x) => x.text)).toEqual(["Closes today", "Closes in 6 days", "Sent the information you asked for"]);
   expect(daysTo("not a date", today)).toBe(null);
+});
+
+test("a tender past its closing time isn't open, and its sealed bids come first until they are opened", () => {
+  const now = new Date("2026-12-27T18:51:00Z"); // 20:51 in South Africa
+  const tenders = [
+    { id: "later", tenderName: "Later", dueDate: "2026-12-27", dueTime: "23:00" },
+    { id: "past", tenderName: "Past", dueDate: "2026-12-27", dueTime: "20:50" },
+  ];
+  expect(tenders.map((t) => isOpenTender(t, now))).toEqual([true, false]);
+  const texts = (published) => needsYou({ tenders, published }, now).map((x) => x.text);
+  expect(texts({ later: { status: "published", opened: false }, past: { status: "published", opened: false } })).toEqual(["Closed. The bids are still sealed", "Closes today"]);
+  expect(texts({ past: { status: "published", opened: true } })).toEqual(["Closes today"]);
+  expect(texts({ past: { status: "removed", opened: false } })).toEqual(["Closes today"]);
 });
