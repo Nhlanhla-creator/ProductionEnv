@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react"
 import FormField from "./FormField"
+import { CATALYST_KINDS, cleanKinds } from "../catalystKinds"
 import styles from "./catalyst-universal-profile.module.css"
 import { db } from "../../firebaseConfig"
 import { collection, getDocs } from "firebase/firestore"
@@ -14,7 +15,6 @@ import {
   COMPANY_SIZES,
   INDUSTRY_SECTORS_CATALYST,
   HOW_DID_YOU_HEAR,
-  CATALYST_ACTIVITIES,
 } from "./catalystTaxonomy"
 
 const industryAssociationsList = [
@@ -271,7 +271,9 @@ function MultiSelectDropdown({ options, selected = [], onChange, placeholder = "
   )
 }
 
-export default function CatalystEntityOverview({ data = {}, updateData, isLocked = false }) {
+const kindLabels = (kinds) => CATALYST_KINDS.filter((k) => cleanKinds(kinds).includes(k.id)).map((k) => k.label).join(", ") + (cleanKinds(kinds).length ? "." : "")
+
+export default function CatalystEntityOverview({ data = {}, updateData, isLocked = false, kinds = [] }) {
   const [dynamicSponsors, setDynamicSponsors] = useState(null)
   const [marketplaceOrgs, setMarketplaceOrgs] = useState([])
 
@@ -809,50 +811,13 @@ export default function CatalystEntityOverview({ data = {}, updateData, isLocked
         {/* 3. Catalyst Activities Selection */}
         {/* ============================================================ */}
         <div style={sectionHeadingStyle}>
-          <h3 style={sectionHeadingTextStyle}>3. Active Catalyst Offerings</h3>
+          <h3 style={sectionHeadingTextStyle}>3. Kind of catalyst</h3>
         </div>
 
-        <p style={{ fontSize: "14px", color: "#6d4c41", marginBottom: "10px" }}>
-          Configured enterprise support tracks available for your programme workspace:
+        {/* Asked once, on the Objectives step (28 Dec 2026); it used to be asked again here as "offerings". */}
+        <p style={{ fontSize: "14px", color: "#424242", margin: "0 0 1.5rem" }}>
+          {kindLabels(kinds) || "Not chosen yet."} You can change this on the Objectives step.
         </p>
-
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginBottom: "1.5rem" }}>
-          {CATALYST_ACTIVITIES.map((act) => {
-            const isChecked = Array.isArray(data.catalystActivities) && data.catalystActivities.includes(act.id)
-            return (
-              <label
-                key={act.id}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  padding: "8px 16px",
-                  borderRadius: "20px",
-                  border: `2px solid ${isChecked ? "#795548" : "#ccc"}`,
-                  backgroundColor: isChecked ? "#f3ebe0" : "#fff",
-                  color: isChecked ? "#4e342e" : "#555",
-                  fontWeight: isChecked ? "600" : "400",
-                  cursor: "pointer",
-                  fontSize: "14px",
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={isChecked}
-                  onChange={(e) => {
-                    const current = Array.isArray(data.catalystActivities) ? data.catalystActivities : []
-                    const updated = e.target.checked
-                      ? [...current, act.id]
-                      : current.filter((x) => x !== act.id)
-                    updateData({ catalystActivities: updated })
-                  }}
-                  style={{ accentColor: "#795548" }}
-                />
-                {act.label}
-              </label>
-            )
-          })}
-        </div>
 
         {/* ============================================================ */}
         {/* 4. Industry Associations & Ecosystem Inclusion */}

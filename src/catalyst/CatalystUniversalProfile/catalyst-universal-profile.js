@@ -17,7 +17,12 @@ import { onAuthStateChanged } from "firebase/auth"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { programmesFromFormData, hasSavedProgrammeSetup } from "./legacyProgramme"
 import styles from "./catalyst-universal-profile.module.css"
-import CatalystKindsPrompt from "../CatalystKindsPrompt"
+import CatalystKindsPrompt, { loadKindsState } from "../CatalystKindsPrompt"
+import { activitiesForKinds, cleanKinds } from "../catalystKinds"
+import { announceKinds } from "../useCatalystKinds"
+
+/** Each person's local copy is kept under their own id, so a shared computer never shows one catalyst another's profile. */
+const localKey = (name, uid) => (uid ? `${name}:${uid}` : name)
 
 const sections = [
   { id: "objectives", label: "Objectives" },
@@ -46,116 +51,10 @@ export default function CatalystUniversalProfile() {
     declarationConsent: false,
   })
 
-  const [formData, setFormData] = useState({
-    objectives: {
-      catalystActivities: ["incubation", "esd"],
-      platformObjectives: ["find_businesses", "track_outcomes"],
-    },
-    entityOverview: {
-      organisationType: "independent_provider",
-      organisationalArrangement: "standalone",
-      parentOrganisation: "",
-      parentOrganisationNotListed: "",
-      unitOrDepartmentName: "",
-      registeredName: "Catalyst Innovation Hub (Pty) Ltd",
-      tradingName: "Ubuntu Catalyst Hub",
-      legalEntityType: "pty_ltd",
-      legalEntityTypeOther: "",
-      countryOfRegistration: "South Africa",
-      registrationIdentifierType: "company_cc",
-      registrationNumber: "2021/456789/07",
-      yearEstablished: "2021",
-      briefDescription: "We provide structured acceleration, enterprise and supplier development pipelines for local high-growth SMEs/NGOs.",
-      industrySector: "enterprise_support",
-      companySize: "11-50",
-      website: "https://ubuntuhub.example.org",
-      logo: null,
-      catalystActivities: ["incubation", "esd"],
-      referralSource: "partner",
-      referralSourceOther: "",
-      memberOfAssociation: "no",
-      industryAssociations: [],
-      industryAssociationsOther: "",
-      associationInclusions: {},
-      sponsorType: "",
-      sponsorName: "",
-      sponsorViewPermission: "",
-    },
-    contactDetails: {
-      businessEmail: "info@ubuntuhub.example.org",
-      usePrimaryEmail: false,
-      businessTelCountryCode: "+27",
-      businessTel: "11 555 0199",
-      locationSource: "different",
-      country: "South Africa",
-      province: "Gauteng",
-      city: "Johannesburg",
-      physicalAddress: "12 Innovation Boulevard, Rosebank",
-      postalAddressChoice: "same_as_physical",
-      postalAddress: "",
-      // Primary Contact
-      primaryTitle: "Dr",
-      primaryName: "Nomsa",
-      primarySurname: "Dlamini",
-      primaryPosition: "Hub Director",
-      primaryResponsibilities: ["leadership", "partnerships", "programme_coord"],
-      primaryMobileCountryCode: "+27",
-      primaryMobile: "82 555 0100",
-      primaryEmail: "nomsa@ubuntuhub.example.org",
-      preferredContactMethod: "email",
-      // Additional Contacts
-      additionalContacts: [],
-      // Public Visibility
-      linkedInPage: "https://linkedin.com/company/ubuntu-catalyst-hub",
-      publicEnquiryContact: "general",
-      publicLocationVisibility: "city_region",
-    },
-    programmeSetup: {
-      programmes: [],
-    },
-    documentUpload: {
-      identity_evidence: {
-        fileName: "CIPC_Registration_Ubuntu_Catalyst.pdf",
-        fileSize: "1.42 MB",
-        uploadedAt: "18 Oct 2026",
-        status: "accepted",
-      },
-      tax_clearance: {
-        taxPin: "9876543210",
-        taxExpiry: "2027-08-31",
-        fileName: "SARS_Tax_Compliance_PIN_2026.pdf",
-        fileSize: "0.85 MB",
-        uploadedAt: "18 Oct 2026",
-        status: "accepted",
-      },
-      bbbee_evidence: {
-        bbbeeType: "sworn_affidavit_eme",
-        bbbeeLevel: "level_1",
-        bbbeeExpiry: "2027-06-30",
-        fileName: "BBBEE_Sworn_Affidavit_EME_2026.pdf",
-        fileSize: "0.92 MB",
-        uploadedAt: "18 Oct 2026",
-        status: "uploaded",
-      },
-      capability_statement: {
-        fileName: "Ubuntu_Catalyst_Hub_Capability_Deck_2026.pdf",
-        fileSize: "4.15 MB",
-        uploadedAt: "18 Oct 2026",
-        status: "uploaded",
-      },
-      accreditations: [],
-      supplementaryDocs: [],
-    },
-    declarationConsent: {
-      accuracy: true,
-      authority: true,
-      platformTerms: true,
-      dataProcessing: true,
-      listingVisibility: "members",
-      promotionalOptIn: true,
-      shareCapabilityWithSponsors: true,
-    },
-  })
+  // A new profile starts blank (28 Dec 2026). It used to start with a made-up organisation, contact person,
+  // documents marked as checked and ticked declarations, which a catalyst could save as its own.
+  const [formData, setFormData] = useState(blankProfile)
+  const [kinds, setKinds] = useState([]) // kinds of catalyst, saved as catalystTypes on the profile record
 
   // Profiles with nothing saved in Programme Setup start from the older brief only, with no invented
   // settings (legacyProgramme.js, 23 Dec 2026).
@@ -225,6 +124,7 @@ export default function CatalystUniversalProfile() {
       if (isCmfView) {
         const viewingId = sessionStorage.getItem("viewingSMEId")
         setUser({ uid: viewingId })
+        loadKindsState(viewingId).then(({ saved }) => setKinds(saved)).catch(() => {})
         try {
           const userRef = doc(db, "catalystProfiles", viewingId)
           const docSnap = await getDoc(userRef)
@@ -278,6 +178,7 @@ export default function CatalystUniversalProfile() {
       const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
         if (currentUser) {
           setUser(currentUser)
+          loadKindsState(currentUser.uid).then(({ saved }) => setKinds(saved)).catch(() => {})
           try {
             const userRef = doc(db, "catalystProfiles", currentUser.uid)
             const docSnap = await getDoc(userRef)
@@ -321,9 +222,9 @@ export default function CatalystUniversalProfile() {
                 setShowSummary(true)
               }
             } else {
-              // Fallback to localStorage
-              const savedData = localStorage.getItem("catalystProfileData")
-              const savedCompletedSections = localStorage.getItem("catalystProfileCompletedSections")
+              // Fallback to this person's own local copy
+              const savedData = localStorage.getItem(localKey("catalystProfileData", currentUser.uid))
+              const savedCompletedSections = localStorage.getItem(localKey("catalystProfileCompletedSections", currentUser.uid))
               if (savedData) {
                 const parsed = JSON.parse(savedData)
                 setFormData((prev) => ({
@@ -385,14 +286,14 @@ export default function CatalystUniversalProfile() {
   useEffect(() => {
     const isCmfView = sessionStorage.getItem("viewOrigin") === "cmf" && sessionStorage.getItem("viewingSMEId")
     if (isCmfView) return
-    localStorage.setItem("catalystProfileData", JSON.stringify(formData))
-  }, [formData])
+    localStorage.setItem(localKey("catalystProfileData", user?.uid), JSON.stringify(formData))
+  }, [formData, user?.uid])
 
   useEffect(() => {
     const isCmfView = sessionStorage.getItem("viewOrigin") === "cmf" && sessionStorage.getItem("viewingSMEId")
     if (isCmfView) return
-    localStorage.setItem("catalystProfileCompletedSections", JSON.stringify(completedSections))
-  }, [completedSections])
+    localStorage.setItem(localKey("catalystProfileCompletedSections", user?.uid), JSON.stringify(completedSections))
+  }, [completedSections, user?.uid])
 
   const updateFormData = (section, data) => {
     setFormData((prev) => {
@@ -446,8 +347,17 @@ export default function CatalystUniversalProfile() {
     }
   }
 
+  /** Kinds change on the Objectives step; the old activities list follows them for the summary and score card. */
+  const changeKinds = (next) => {
+    const k = cleanKinds(next)
+    setKinds(k)
+    updateFormData("objectives", { catalystActivities: activitiesForKinds(k) })
+  }
+  const kindsToSave = () => (kinds.length ? { catalystTypes: kinds } : {})
+  const kindsSaved = () => { if (user?.uid && kinds.length) announceKinds(user.uid, kinds) }
+
   const handleSaveSection = async () => {
-    localStorage.setItem("catalystProfileData", JSON.stringify(formData))
+    localStorage.setItem(localKey("catalystProfileData", user?.uid), JSON.stringify(formData))
     if (!user) {
       alert("Profile progress saved locally.")
       return
@@ -461,9 +371,11 @@ export default function CatalystUniversalProfile() {
           formData: { ...formData, [activeSection]: uploadedData },
           completedSections,
           lastUpdated: new Date().toISOString(),
+          ...kindsToSave(),
         },
         { merge: true }
       )
+      kindsSaved()
       if (activeSection === "programmeSetup") setSetupSaved(true)
       console.log(`Section ${activeSection} saved successfully`)
     } catch (error) {
@@ -493,9 +405,11 @@ export default function CatalystUniversalProfile() {
           formData: uploadedFormData,
           completedSections: { ...completedSections, declarationConsent: true },
           submittedAt: new Date().toISOString(),
+          ...kindsToSave(),
         },
         { merge: true }
       )
+      kindsSaved()
       setSetupSaved(true)
       alert("Profile submitted successfully!")
       setShowSummary(true)
@@ -523,6 +437,8 @@ export default function CatalystUniversalProfile() {
         return (
           <CatalystObjectives
             {...commonProps}
+            kinds={kinds}
+            onKindsChange={changeKinds}
             onContinue={() => {
               markSectionAsCompleted("objectives")
               navigateToNextSection()
@@ -533,7 +449,7 @@ export default function CatalystUniversalProfile() {
       case "instructions":
         return <CatalystInstructions />
       case "entityOverview":
-        return <CatalystEntityOverview {...commonProps} />
+        return <CatalystEntityOverview {...commonProps} kinds={kinds} />
       case "contactDetails":
         return <CatalystContactDetails {...commonProps} />
       case "programmeSetup":
@@ -610,8 +526,8 @@ export default function CatalystUniversalProfile() {
     return (
       <div className="universal-profile-container" style={{ padding: "20px" }}>
         {renderCmfBanner()}
-        <CatalystKindsPrompt />
-        <CatalystProfileSummary formData={formData} onEdit={handleEditFromSummary} />
+        <CatalystKindsPrompt onSaved={changeKinds} />
+        <CatalystProfileSummary formData={{ ...formData, objectives: { ...formData.objectives, catalystTypes: kinds } }} onEdit={handleEditFromSummary} />
       </div>
     )
   }
@@ -619,7 +535,7 @@ export default function CatalystUniversalProfile() {
   return (
     <div className="universal-profile-container">
       {renderCmfBanner()}
-      <CatalystKindsPrompt />
+      <CatalystKindsPrompt onSaved={changeKinds} />
       <div
         style={{
           display: "flex",

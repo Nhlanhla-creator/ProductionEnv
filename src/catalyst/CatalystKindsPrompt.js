@@ -8,7 +8,7 @@ import { doc, getDoc, setDoc } from "firebase/firestore"
 import { onAuthStateChanged } from "firebase/auth"
 import { auth, db } from "../firebaseConfig"
 import { INK, ROLE, TYPE, ui, RADIUS, STATUS } from "../design/kit"
-import { CATALYST_KINDS, guessKinds, kindsOf, toggleKind } from "./catalystKinds"
+import { CATALYST_KINDS, activitiesForKinds, guessKinds, kindsOf, toggleKind } from "./catalystKinds"
 
 const LATER = "big:catalystKindsLater"
 
@@ -20,7 +20,7 @@ export async function loadKindsState(uid, database = db) {
 }
 
 export const saveKinds = (uid, kinds, database = db) =>
-  setDoc(doc(database, "catalystProfiles", uid), { catalystTypes: kinds, catalystTypesAt: new Date().toISOString() }, { merge: true })
+  setDoc(doc(database, "catalystProfiles", uid), { catalystTypes: kinds, catalystTypesAt: new Date().toISOString(), formData: { objectives: { catalystActivities: activitiesForKinds(kinds) } } }, { merge: true })
 
 export default function CatalystKindsPrompt({ onSaved }) {
   const [state, setState] = useState(null) // null while loading; { uid, kinds } when the question is due
@@ -50,6 +50,7 @@ export default function CatalystKindsPrompt({ onSaved }) {
     setSaving(true)
     try {
       await saveKinds(state.uid, state.kinds)
+      window.dispatchEvent(new CustomEvent("big:catalyst-kinds", { detail: { uid: state.uid, kinds: state.kinds } }))
       onSaved?.(state.kinds)
       setState(null)
     } catch (error) {

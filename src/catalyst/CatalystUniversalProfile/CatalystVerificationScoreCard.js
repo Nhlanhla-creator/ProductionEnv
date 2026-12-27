@@ -59,7 +59,7 @@ export default function CatalystVerificationScoreCard({ profileData = {}, onEdit
           (contacts.city || contacts.physicalAddress)
         ),
         coreObjectives: !!(
-          objectives.catalystActivities?.length > 0 &&
+          (objectives.catalystTypes?.length > 0 || objectives.catalystActivities?.length > 0) &&
           objectives.platformObjectives?.length > 0
         ),
       },

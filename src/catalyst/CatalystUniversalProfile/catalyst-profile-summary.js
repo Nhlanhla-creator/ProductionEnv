@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { CATALYST_KINDS } from "../catalystKinds"
 import CatalystVerificationScoreCard from "./CatalystVerificationScoreCard"
 import {
   ChevronDown,
@@ -148,7 +149,10 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
       impactAlignment: formData?.applicationBrief?.impactAlignment,
 
       // Objectives
-      catalystActivities: formData?.objectives?.catalystActivities || formData?.entityOverview?.catalystActivities || [],
+      // Kinds of catalyst (28 Dec 2026) show by name; older profiles fall back to their activities.
+      catalystActivities: formData?.objectives?.catalystTypes?.length
+        ? CATALYST_KINDS.filter((k) => formData.objectives.catalystTypes.includes(k.id)).map((k) => k.label)
+        : formData?.objectives?.catalystActivities || formData?.entityOverview?.catalystActivities || [],
       platformObjectives: formData?.objectives?.platformObjectives || [],
 
       // Multi-Programme Setup
@@ -448,7 +452,7 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "20px" }}>
                     <div style={{ background: "rgba(250, 247, 242, 0.8)", borderRadius: "12px", padding: "20px", border: "1px solid rgba(200, 182, 166, 0.2)" }}>
                       <span style={{ display: "block", fontSize: "13px", color: "#7d5a50", marginBottom: "10px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                        Catalyst Activities
+                        Kind of catalyst
                       </span>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                         {(summaryData?.catalystActivities || []).map((act, idx) => (
