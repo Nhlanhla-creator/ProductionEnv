@@ -54,7 +54,7 @@ function Header({
   const navigate = useNavigate()
   const settingsRoute = propSettingsRoute || settingsFor(portalName)
   const [date, setDate] = useState(new Date())
-  const { user, userName, profileLogo, profileData, loading, error, refreshProfile } = useHeaderProfile(
+  const { user, userName, profileLogo, profileData, loading, refreshProfile } = useHeaderProfile(
     userCollection,
     userNameField,
     logoField,
@@ -395,9 +395,8 @@ const getAvailableRoleOptions = () =>
     year: "numeric",
   })
 
-  if (error) {
-    return <div className={styles.error}>{error}</div>
-  }
+  // A profile that can't be read (useHeaderProfile logs it) costs only the name and logo. Rendering the error here
+  // used to blank the whole page, and the header is how a member gets to their other profiles.
 
   return (
     <header

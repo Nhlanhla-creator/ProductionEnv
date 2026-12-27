@@ -5,8 +5,8 @@ import { associatorMenuItems } from "../../config/menuConfig";
 
 function AssociatorSidebar() {
   const { userName } = useUserProfile(
-    "associatorProfiles",
-    "formData.contactDetails.primaryContactName",
+    "universalProfiles",
+    "contactDetails.primaryContactName",
     "Association"
   );
 
