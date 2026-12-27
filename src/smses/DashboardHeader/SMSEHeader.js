@@ -1,5 +1,5 @@
 import Header from "../../components/profile/header/Header"
-import Notifications from '../../Notifications'
+import SupplierBell from "../../opportunities/SupplierBell"
 import { useHeaderProfile } from "../../hooks/useHeaderProfile"
 import { useMessages } from "../../hooks/useMessages"
 import { useRoles } from "../../hooks/useRoles"
@@ -34,7 +34,7 @@ function SMSEHeader({ sidebarCollapsed }) {
         selectedRole={selectedRole}
         roleOptions={profileRoleOptions.sme}
         onAddRole={addRole}
-        NotificationComponent={Notifications}
+        NotificationComponent={SupplierBell}
         userCollection={config.collection}
         logoField={config.logoField}
         enableAdvancedMessages={true}

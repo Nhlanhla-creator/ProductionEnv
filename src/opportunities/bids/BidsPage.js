@@ -6,6 +6,7 @@
  */
 import React, { useEffect, useMemo, useState } from "react";
 import { BRAND, INK, STATUS, ROLE, TYPE, FONT, RADIUS, ui, KIT_CSS, ACCENTS } from "../../design/kit";
+import { useLocation } from "react-router-dom";
 import { useRecords, useMine, setFeed, setCorporate, keepDates, profileFacts, ENTITY_TYPES, PROVINCES } from "../engine";
 import { useSme } from "../OpportunityHub";
 import { docStatusFrom } from "../tenderMatch";
@@ -117,7 +118,7 @@ function ForYou({ ranked, sme, paid, mine, toggleSave, onOpen, goExplore, feedNo
           <a href="/profile" style={ui.primary}>Complete my profile</a><button type="button" onClick={goExplore} style={ui.button}>Explore all open tenders</button>
         </EmptyArt>
       ) : !matches.length ? (
-        <EmptyArt kind="calendar" title="No matches yet" line="No open tender fits what you offer right now. Look through every open tender, or add more of what you do and where you work.">
+        <EmptyArt kind="calendar" title="No matches yet" line="No open tender fits what you offer right now. Look through every open tender, or add more of what you do and where you work. We'll tell you in the bell when a corporate's tender matches you.">
           <button type="button" onClick={goExplore} style={ui.primary}>Explore all open tenders</button><a href="/profile" style={ui.button}>Update my profile</a>
         </EmptyArt>
       ) : (
@@ -548,7 +549,11 @@ export default function BidsPage() {
   const sme = useSme();
   const all = useRecords();
   const [mine, update] = useMine();
-  const [screen, setScreen] = useState({ name: "foryou", id: null, from: "foryou" });
+  // A notice in the bell opens one tender (?open=) or My bids (?view=bids), also when this page is already showing
+  const address = useLocation().search;
+  const asked = (search) => { const q = new URLSearchParams(search); return q.get("open") ? { name: "tender", id: q.get("open"), from: "foryou" } : q.get("view") === "bids" ? { name: "bids", id: null, from: "bids" } : null; };
+  const [screen, setScreen] = useState(() => asked(address) || { name: "foryou", id: null, from: "foryou" });
+  useEffect(() => { const next = asked(address); if (next) setScreen(next); }, [address]);
   const [feedNote, setFeedNote] = useState("");
   useEffect(() => {
     let live = true;
@@ -594,6 +599,12 @@ export default function BidsPage() {
       {screen.name === "bids" && <MyBids assessed={assessed} mine={mine} bids={bids} setBidFor={setBidFor} onOpen={(id) => go("tender", id)} onWork={(id) => go("work", id)} paid={paid} />}
       {screen.name === "send" && cur && <SendBid tender={cur.o} profile={sme.profile || {}} company={company} before={sentFor(cur.o.id)} onBack={() => go("tender")} onSent={() => { if (bids[cur.o.id]) setBidFor(cur.o.id, { ...bids[cur.o.id], stage: "submitted" }); go("tender"); }} />}
       {screen.name === "tender" && cur && <TenderPage a={cur} sent={sentFor(cur.o.id)} onSend={() => go("send")} paid={paid} mine={mine} bid={bids[cur.o.id] && bids[cur.o.id].stage !== "nobid" ? bids[cur.o.id] : null} toggleSave={() => toggleSave(cur.o.id)} backLabel={{ explore: "all tenders", bids: "My bids" }[screen.from] || "For you"} onBack={() => setScreen({ name: screen.from, id: null, from: screen.from })} onDecide={() => paid && go("decide")} onWork={() => go("work")} />}
+      {screen.name === "tender" && !cur && (
+        <div role="status" style={{ ...ui.card, padding: 20, display: "grid", gap: 10, justifyItems: "start" }}>
+          <span>Opening the tender… If it doesn't open, it has closed or been withdrawn.</span>
+          <button type="button" onClick={() => setScreen({ name: "foryou", id: null, from: "foryou" })} style={ui.button}>See my matches</button>
+        </div>
+      )}
       {screen.name === "decide" && cur && paid && (
         <Decide a={cur} onBack={() => go("tender")}
           onStart={(answers) => { setBidFor(cur.o.id, { v: 2, stage: "preparing", started: new Date().toISOString(), answers, done: {}, owners: {} }); update((s) => keepDates({ ...s, followed: s.followed.includes(cur.o.id) ? s.followed : [...s.followed, cur.o.id] }, cur.o)); go("work"); }}
