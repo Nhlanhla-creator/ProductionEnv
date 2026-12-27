@@ -427,8 +427,7 @@ function SMSEEcosystem() {
   const stats = { 
     total: smseData.length, 
     active: activeCount, 
-    industries: uniqueIndustries.size, 
-    avgGrowth: 23.5 
+    industries: uniqueIndustries.size
   };
 
   // Get unique industries for filter
@@ -580,13 +579,6 @@ function SMSEEcosystem() {
           <div style={styles.statInfo}>
             <h3 style={{ margin: 0, fontSize: '24px', color: '#4a352f' }}>{stats.industries}</h3>
             <p style={{ margin: 0, color: '#7d5a50', fontSize: '14px' }}>Industries</p>
-          </div>
-        </div>
-        <div style={styles.statCard}>
-          <Award size={24} style={styles.statIcon} />
-          <div style={styles.statInfo}>
-            <h3 style={{ margin: 0, fontSize: '24px', color: '#4a352f' }}>{stats.avgGrowth}%</h3>
-            <p style={{ margin: 0, color: '#7d5a50', fontSize: '14px' }}>Avg. Growth Rate</p>
           </div>
         </div>
       </div>
