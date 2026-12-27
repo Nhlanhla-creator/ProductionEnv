@@ -1,4 +1,5 @@
 import { announceProfileSaved } from "../../website/companyWebsite"
+import { askServerToSaveSummary } from "../../services/companySummary"
 import { adoptIds, joinOwnership, loadRegisters, saveProfile, withoutPrivate } from "./privateRegisters"
 import { useState, useEffect, useRef } from "react"
 import { useNavigate } from "react-router-dom"
@@ -551,6 +552,7 @@ export default function UniversalProfile() {
     const savedOwnership = await saveProfile(docRef, userId, { ...triggerPayload, ...dataToSave }, { allowed: registersAllowed.current === userId })
     if (savedOwnership) setFormData((prev) => ({ ...prev, ownershipManagement: adoptIds(prev.ownershipManagement, savedOwnership) }))
     announceProfileSaved() // My Website picks up a changed address straight away
+    askServerToSaveSummary(userId) // what other members see; not waited for
     setProfileData((previous) => ({ ...previous, ...withoutPrivate(uploaded) }))
     setEditHistory([...existingHistory, editLogEntry])
     setLoading(false)

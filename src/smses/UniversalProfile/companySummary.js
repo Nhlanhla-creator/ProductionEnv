@@ -1,0 +1,80 @@
+/**
+ * What any signed-in member may know about a company (profile privacy plan, step 2, approved 27 Dec 2026).
+ * The server saves this to companySummaries/{uid}. The matching screens will read it instead of the full profile.
+ *
+ * It is an allow-list: a field added to the profile stays private until it is named here. Names and nesting follow the
+ * profile, so a screen can read either. Never here: contact details, the turnover figure, tax numbers, people, files.
+ * After any change run: node scripts/build-company-summary.cjs
+ */
+import { annualRevenueRand } from "../../utils/revenueFigures"
+import { calculateOwnership } from "./ownershipTotals"
+import { isNgoProfileData } from "./ngoTaxonomy"
+import { complianceRows } from "./profileViewModel"
+
+const M = 1e6
+/** Yearly turnover in rand: from `min` up to, but not including, `max`. */
+export const TURNOVER_BANDS = [
+  { label: "Under R1m", min: 1, max: M }, { label: "R1m to R5m", min: M, max: 5 * M }, { label: "R5m to R10m", min: 5 * M, max: 10 * M },
+  { label: "R10m to R50m", min: 10 * M, max: 50 * M }, { label: "R50m to R250m", min: 50 * M, max: 250 * M }, { label: "Over R250m", min: 250 * M, max: null },
+]
+/** null when the turnover is unknown or in another currency. */
+export const turnoverBand = (rand) => TURNOVER_BANDS.find((b) => rand >= b.min && (b.max === null || rand < b.max)) || null
+
+const ENTITY = ["registeredName", "tradingName", "entityType", "legalStructure", "entitySize", "operationStage", "yearsInOperation", "fullTimeEmployees", "employeeCount",
+  "economicSectors", "focusAreas", "businessDescription", "briefDescription", "mission", "targetBeneficiaryGroups", "location", "province", "country",
+  "operatingProvinces", "operatingCountries", "regionCovered", "serviceArea", "memberOfAssociation", "industryAssociation", "industryAssociations"]
+const PRODUCTS = ["offeringType", "entityType", "categories", "deliveryModes", "leadTime", "targetMarket", "customerTypes", "targetBeneficiaryGroups"]
+const OFFERING = ["name", "description", "breadcrumb", "category", "taxonomyLeafId", "customCategoryRequest", "isPrimary", "offeringType", "deliveryRole", "deliveryStandard",
+  "minLeadTime", "minLeadTimeUnit", "maxLeadTime", "maxLeadTimeUnit", "dependsOnScope", "geographicCoverage", "industries", "industryApplications",
+  "focusArea", "secondaryFocusAreas", "targetBeneficiaryGroups", "programmeStatus", "deliveryMethod"]
+const PROGRAMME = ["name", "objective", "focusArea"]
+const FINANCE = ["seekingFunding", "supportTypeNeeded"] // what they are looking for, not how they are doing
+
+const empty = (v) => v === undefined || v === null || v === "" || (typeof v === "number" && !Number.isFinite(v)) || (Array.isArray(v) && !v.length) || (typeof v === "object" && !Array.isArray(v) && !Object.keys(v).length)
+/** Text, numbers and yes/no answers, or lists of them. A choice saved as { label, value } keeps only those two. Anything else is left out. */
+function plain(v) {
+  if (Array.isArray(v)) return v.map(plain).filter((x) => !empty(x) && !Array.isArray(x))
+  if (v && typeof v === "object") return pickFrom(v, ["label", "value", "name"].filter((k) => typeof v[k] !== "object"))
+  return ["string", "number", "boolean"].includes(typeof v) ? v : undefined
+}
+function pickFrom(from, keys) {
+  const out = {}
+  keys.forEach((k) => { const v = plain(from?.[k]); if (!empty(v)) out[k] = v })
+  return out
+}
+const rows = (list, keys) => (Array.isArray(list) ? list : []).map((x) => (typeof x === "string" ? x : pickFrom(x, keys))).filter((x) => !empty(x))
+/** Older profiles: a category with the products or services inside it. */
+const categories = (list, inside) => (Array.isArray(list) ? list : []).map((c) => {
+  if (typeof c === "string") return c
+  const items = rows(c?.[inside], ["name", "description"])
+  return { ...pickFrom(c, ["name", "category"]), ...(items.length ? { [inside]: items } : {}) }
+}).filter((x) => !empty(x))
+const link = (v) => (typeof v === "string" && /^https:\/\//.test(v) ? v : "")
+const tidy = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => !empty(v)))
+
+/** The summary, or null when other members shouldn't find this company: no name yet, or being deleted. */
+export function companySummary(profile, { bigScore, now = Date.now() } = {}) {
+  const p = profile || {}, eo = p.entityOverview || {}, ps = p.productsServices || {}, lc = p.legalCompliance || {}
+  if (p.deletionPending === true || p.anonymised === true) return null
+  if (![eo.registeredName, eo.tradingName].some((n) => typeof n === "string" && n.trim())) return null
+  const isNGO = isNgoProfileData(p)
+  const band = turnoverBand(annualRevenueRand(p))
+  return tidy({
+    isNGO,
+    entityOverview: pickFrom(eo, ENTITY),
+    productsServices: tidy({
+      ...pickFrom(ps, PRODUCTS),
+      offerings: rows(ps.offerings, OFFERING), programmes: rows(ps.programmes, PROGRAMME),
+      productCategories: categories(ps.productCategories, "products"), serviceCategories: categories(ps.serviceCategories, "services"),
+      // Only clients the company said BIG members may contact.
+      keyClients: rows((Array.isArray(ps.keyClients) ? ps.keyClients : []).filter((c) => c?.referencePermission === "May contact"), ["name"]),
+    }),
+    legalCompliance: pickFrom(lc, ["bbbeeLevel"]),
+    financialOverview: tidy({ ...pickFrom(p.financialOverview, FINANCE), turnoverBand: band && { ...band } }),
+    ownership: calculateOwnership(p.ownershipManagement),
+    documentsOnFile: complianceRows(p, isNGO, now).filter((d) => d.state !== "expired").map((d) => d.label),
+    logo: link(p.brandAssets?.companyLogo) || link(eo.companyLogo),
+    earnsIncome: typeof p.earnsIncome === "boolean" ? p.earnsIncome : undefined,
+    bigScore: Number.isFinite(bigScore) ? bigScore : undefined,
+  })
+}
