@@ -3,6 +3,8 @@
  * are counted against), who set the target, any client's target, and whether the data is current.
  * Worked out from the KPI's name and unit, with overrides for the KPIs where the detail matters. Sample content.
  */
+import { peekSession } from "./session";
+import { REGISTER, keyOf } from "./kpiRegister";
 
 export const FN_OWNER = { finance: "Financial manager", commercial: "Commercial manager", production: "Mine overseer", engineering: "Engineering manager", supply: "Stores officer", safety: "SHEQ officer", people: "HR manager", esg: "Corporate affairs lead", legal: "Company secretary", it: "IT coordinator" };
 
@@ -71,6 +73,7 @@ export const SHARED_OWNER = {
 };
 export function metaFor(mod, k, strategyPriority) {
   const [name] = k;
+  const saved = peekSession(REGISTER) || {}, key = keyOf(mod.id, name);
   const shared = SHARED_OWNER[name];
   const src = (SOURCE_RULES.find(([re]) => re.test(name)) || [null, "Manual entry each month (no system mapped yet)"])[1];
   const why = strategyPriority ? `Strategy: ${strategyPriority}` : "Sector pack: standard for contract miners";
@@ -78,7 +81,7 @@ export function metaFor(mod, k, strategyPriority) {
   const authority = strategyPriority ? `${mod.label}'s strategy priority, approved at the board on 21 Jan 2026` : `Set by the ${role} from the sector pack default; approved at the monthly ${mod.label} RAP, Nov 2026`;
   const history = [["Jan to Dec 2026", k[3]], ["From Jan 2027 (proposed)", k[4] === "up" ? +(k[3] * 1.03).toFixed(2) : +(k[3] * 0.97).toFixed(2)]];
   const [state, asOf, gap] = DATA_STATE[name] || ["current", "10 Dec", null];
-  return { owner: shared ? shared[1] : FN_OWNER[mod.id], shared: shared && shared[0] !== mod.id ? shared[0] : null, why, source: src, basis: BASIS[name], authority, history, agreements: AGREEMENT_TARGETS[name] || [], state, asOf, gap };
+  return { owner: saved.owner?.[key] || (shared ? shared[1] : FN_OWNER[mod.id]), shared: shared && shared[0] !== mod.id ? shared[0] : null, why, source: saved.source?.[key] || src, basis: BASIS[name], authority, history, agreements: AGREEMENT_TARGETS[name] || [], state, asOf, gap };
 }
 
 export const DATA_LABEL = { current: ["Current", "#2E7D5B"], stale: ["Out of date", "#B86E00"], missing: ["Missing data", "#C2352B"], na: ["Not applicable", "#9E9E9E"] };

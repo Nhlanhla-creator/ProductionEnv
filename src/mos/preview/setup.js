@@ -135,7 +135,7 @@ export function SetupProvider({ children }) {
 export const useSetup = () => useContext(SetupContext) || { sector: "mining", setSector() {}, structure: "multi", setStructure() {}, levels: Object.fromEntries(STRUCTURES.map((x) => [x.id, x.levels])), setLevels() {}, divisions: OCEAN_BLUE, setDivisions() {}, fnModes: FN_DEFAULT, setFnModes() {}, fnApplies: {}, setFnApplies() {}, siteInfo: SITE_INFO, setSiteInfo() {}, reportCur: "ZAR", setReportCur() {}, sourcing: SOURCING_DEFAULT, setSourcing() {}, meetings: MEETINGS_DEFAULT, setMeetings() {} };
 
 /** Each step's status, saved with the company. Example companies start part-way; a new company starts at the beginning. */
-function useSetupSteps() {
+export function useSetupSteps() {
   const co = useCompany();
   const example = co.key === "ob" || !!co.sample || co.name === "Karoo Ridge Group";
   const [marks, setMarks] = useSession(`setup:progress:${co.key}`, {});
@@ -718,18 +718,15 @@ const SETUP_CSS = `.gs-setup{display:grid;grid-template-columns:minmax(200px,230
 // On a phone, brings the open page into view in the row without moving the screen.
 const showInRow = (el) => { const row = el?.parentElement; if (row && row.scrollWidth > row.clientWidth) row.scrollLeft = el.offsetLeft - row.offsetLeft - 12; };
 
-export function SetupArea({ path, go, children }) {
+export function SetupArea({ path, go }) {
   const Page = SETUP_PAGES[path] || Checklist;
-  const acc = useAccess();
-  // KPIs and targets is also open to function heads, who do not open the rest of Setup.
-  const pages = SETUP.pages.filter((p) => (p.path.startsWith("/mos/setup") ? acc.setup : acc.canPage(p.path)));
   const [steps] = useSetupSteps();
   const statusOf = (p) => steps.find((s) => s.path === p)?.status;
   return (
     <div className="gs-setup">
       <style>{SETUP_CSS}</style>
       <nav aria-label="Setup" style={{ background: "#fff", border: `1px solid ${T.line}`, borderRadius: 14, padding: 8 }}>
-        {pages.map((p) => {
+        {SETUP.pages.map((p) => {
           const on = p.path === path; const s = statusOf(p.path); const I = s ? STEP_STATUS[s].icon : null;
           return (
             <button key={p.path} ref={on ? showInRow : undefined} onClick={() => go(p.path)} aria-current={on ? "page" : undefined} style={{
@@ -743,7 +740,7 @@ export function SetupArea({ path, go, children }) {
           );
         })}
       </nav>
-      {children ? <div style={{ minWidth: 0 }}>{children}</div> : <Page go={go} />}
+      <Page go={go} />
     </div>
   );
 }

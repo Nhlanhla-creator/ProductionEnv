@@ -8,6 +8,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, ComposedChar
 import { ResponsiveContainer } from "./chartKit";
 import { Sparkles, RefreshCw, Flag, Target } from "lucide-react";
 import { useSectionLabel } from "./orgWords";
+import { KpiChooser } from "./kpiCascade";
 import {
   T, Card, Grid, KpiCard, StatusDot, Pill, ModuleTag, Progress, ScoreGauge, Icon, STATUS,
   BuildsOn, th, td, fmt, statusOfKpi, ViewSwitch, Banner,
@@ -693,14 +694,14 @@ function ReportDashboardPage({ mod, go }) {
 
 function KpisPage({ go, mod }) {
   return (
-    <div style={{ display: "grid", gap: 16 }}>
+    <KpiChooser go={go} mod={mod}>
       {(!mod || ["production", "engineering"].includes(mod.id)) && <KpiTrace />}
       <PlanKpiMap mod={mod} />
       {mod && <FunctionKpiTargets key={`targets-${mod.id}`} mod={mod} />}
       <KpiSetupPage key={`setup-${mod ? mod.id : "all"}`} go={go} mod={mod} />
       <Banner title={mod ? `Benchmarks on ${mod.label} KPIs` : "Benchmarks on your KPIs"} sub={`${!mod || ASSET_FUNCTIONS.includes(mod.id) ? "OEM figures come from the asset register; y" : "Y"}our bests are calculated from history; market figures come from peers`} icon="gauge" />
       <BenchmarksPage mod={mod} />
-    </div>
+    </KpiChooser>
   );
 }
 

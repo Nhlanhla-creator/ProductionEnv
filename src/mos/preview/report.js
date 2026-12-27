@@ -94,7 +94,7 @@ const good = (k) => (k[4] === "match" ? Math.abs(k[2] - k[3]) <= (k[6] || 0) : k
 const near = (k) => Math.abs(k[2] - k[3]) / (Math.abs(k[3]) || 1) <= 0.05;
 export const status = (k) => (good(k) ? "green" : near(k) ? "amber" : "red");
 const tone = { green: [T.good, T.goodSoft, "On target"], amber: [T.warn, T.warnSoft, "Close"], red: [T.bad, T.badSoft, "Off target"] };
-const show = (v, u) => (u === "R m" ? `R${v}m` : u === "R k" ? `R${v}k` : u === "R" ? `R${v.toLocaleString("en-ZA")}` : u === "%" ? `${v}%` : u ? `${v} ${u}` : `${v}`);
+export const show = (v, u) => (u === "R m" ? `R${v}m` : u === "R k" ? `R${v}k` : u === "R" ? `R${v.toLocaleString("en-ZA")}` : u === "%" ? `${v}%` : u ? `${v} ${u}` : `${v}`);
 
 // Baseline, best month and forecast for a KPI's chart. History before July is the data loaded in Setup.
 const HIST_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -143,7 +143,7 @@ export function ExportBar() {
 /** Where one function's changed targets are saved. Each sample company, division and site keeps its own. */
 export const targetsKey = (id, sc) => (!sc || !sc.register || sc.register === "ob" ? `kpis:targets:${id}` : `kpis:targets:${id}:${sc.id}`);
 /** A KPI's name, with its category when two categories share a name (a group's divisions, for example). */
-const targetIdsOf = (cats) => {
+export const targetIdsOf = (cats) => {
   const seen = {};
   Object.values(cats).flat().forEach((k) => { seen[k[0]] = (seen[k[0]] || 0) + 1; });
   return (cat, name) => (seen[name] > 1 ? `${cat}|${name}` : name);
@@ -160,7 +160,7 @@ export function withTargets(cats, targets) {
 /** Every screen reads KPIs through here, so a target changed once shows everywhere. */
 export const companyKpis = (sc, fnModes, id) => withTargets(withRegister(startingKpis(sc, fnModes, id), id), peekSession(targetsKey(id, sc)));
 export const functionKpis = (id) => companyKpis({ register: "ob" }, {}, id);
-function startingKpis(sc, fnModes, id) {
+export function startingKpis(sc, fnModes, id) {
   if (sc.register === "karoo") return karooKpis(id, sc, fnModes, REPORT_KPIS[id]);
   if (SAMPLE_COS[sc.register]) return sampleKpis(sc.register, id, sc, REPORT_KPIS[id]);
   return REPORT_KPIS[id];
