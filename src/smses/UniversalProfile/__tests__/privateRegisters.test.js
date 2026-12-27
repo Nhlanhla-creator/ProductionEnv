@@ -80,6 +80,8 @@ test("analysis copies are cleaned at any depth; a company address and everything
   const next = scrub(copy)
   expect(text(next)).not.toContain("TEST-1"); expect(next.profileSnapshot.contactDetails.address).toBe("Office"); expect(next.at).toBe(at); expect(next.result).toBe("ok")
   expect(scrub(next)).toBe(next)
+  const invalid = { score: NaN, list: [NaN] } // nothing private, so nothing to clean
+  expect(scrub(invalid)).toBe(invalid)
 })
 
 test("someone who can't see an ID number still sees that it is on record; clearing it takes the mark away", () => {

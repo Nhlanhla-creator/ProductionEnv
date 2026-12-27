@@ -705,7 +705,7 @@ export function launchOfferOn(date = new Date(), launch = LAUNCH_DATE) {
 export function engagementFees(clients = [], { paymentsLive = false, launch = LAUNCH_DATE } = {}) {
   return clients.map((c) => {
     const when = c.since || null
-    const growthSuite = !!c.growthSuite
+    const growthSuite = !!(c.growthSuite || c.smeGrowthSuite)
     let status
     if (growthSuite) status = "Included on Growth Suite"
     else if (!paymentsLive) status = "Not charged: payments not live yet"
@@ -744,12 +744,16 @@ export function requestRow(id, x) {
   }
 }
 
+/** Reply time counts requests made in the last 90 days, so old requests don't hold an advisor back for ever. */
+export const REPLY_WINDOW_DAYS = 90
 /** The advisor's average time to a first reply, from real requests only. Null until there is one to measure. */
-export function replyTime(rows = []) {
+export function replyTime(rows = [], now = Date.now(), windowDays = REPLY_WINDOW_DAYS) {
+  const t = now instanceof Date ? now.getTime() : now
+  const from = t - windowDays * 86400000
   const days = rows.map((r) => {
     const asked = toTime(r.createdAt)
     const replied = toTime(r.firstRespondedAt)
-    return asked && replied && replied >= asked ? (replied - asked) / 86400000 : null
+    return asked && asked >= from && replied && replied >= asked ? (replied - asked) / 86400000 : null
   }).filter((d) => d !== null)
   return days.length ? { days: days.reduce((a, b) => a + b, 0) / days.length, count: days.length } : null
 }

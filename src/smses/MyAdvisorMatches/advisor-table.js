@@ -39,7 +39,7 @@ import {
 } from "../../utils/application-scope"
 import AdvisorDetailsModal from "./AdvisorDetailsModal"
 import { AskAdvisorDialog, ConfirmWorkDialog } from "./AdvisorWorkDialogs"
-import { confirmWork } from "../../advisors/confirmWork"
+import { confirmWork, onGrowthSuite } from "../../advisors/confirmWork"
 import SmartTable from "../../components/smartTable/SmartTable"
 import { ACCENTS, INK, ROLE, STATUS } from "../../design/kit"
 import { NOT_ASKED, availabilityOf, readable, shownToSmes, smeStageLabel, smeStageOf, verifiedByBig } from "../../advisors/advisorModel"
@@ -1039,7 +1039,8 @@ export function AdvisorTable({
     const user = auth.currentUser
     if (!user || !effectiveUserId) return false
     try {
-      const { engaged } = await confirmWork({ advisorId: advisor.id, smeId: effectiveUserId, by: "sme" })
+      const growthSuite = await onGrowthSuite(effectiveUserId)
+      const { engaged } = await confirmWork({ advisorId: advisor.id, smeId: effectiveUserId, by: "sme", growthSuite })
       try {
         const smeDoc = await getDoc(doc(db, "universalProfiles", effectiveUserId))
         const smeName = (smeDoc.exists() && smeDoc.data().entityOverview?.registeredName) || "Your SME/NGO"

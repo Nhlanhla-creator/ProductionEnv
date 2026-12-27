@@ -8,6 +8,8 @@
    Generated in the browser; nothing is sent anywhere.
    ════════════════════════════════════════════════════════════════════════ */
 import { formatYearEnd } from "./fyEnd"
+import { sharedProfile } from "./profileViewModel"
+import { drawCompanyProfile } from "./companyProfilePdf"
 
 const INK = [28, 28, 28]
 const MUTE = [107, 107, 107]
@@ -151,59 +153,35 @@ function table(doc, autoTable, head, body, y, opts = {}) {
 
 const companyOf = (fd) => clean(fd.entityOverview?.registeredName) || clean(fd.entityOverview?.tradingName) || "Your company"
 
+/** Saves the file, or opens the print window with it. Phones can't print from inside a page, so the PDF opens instead. */
+function deliver(doc, name, print) {
+  if (!print) { doc.save(name); return "saved" }
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    const tab = window.open(doc.output("bloburl"), "_blank")
+    if (tab) return "opened"
+    doc.save(name)
+    return "saved"
+  }
+  document.getElementById("big-print")?.remove()
+  const frame = document.createElement("iframe")
+  frame.id = "big-print"
+  frame.title = "Printing"
+  Object.assign(frame.style, { position: "fixed", right: 0, bottom: 0, width: "1px", height: "1px", border: 0, opacity: 0 })
+  return new Promise((resolve) => {
+    frame.onload = () => {
+      try { frame.contentWindow.focus(); frame.contentWindow.print(); resolve("printing") } catch { doc.save(name); resolve("saved") }
+    }
+    frame.src = doc.output("bloburl")
+    document.body.appendChild(frame)
+  })
+}
+
 /* 1. Company Profile: for customers and partners. Nothing sensitive (no IDs, demographics or financials). */
-export async function downloadCompanyProfile(fd = {}, { isNGO = false } = {}) {
-  const { jsPDF, autoTable } = await libs()
-  const eo = fd.entityOverview || {}, cd = fd.contactDetails || {}, ps = fd.productsServices || {}, om = fd.ownershipManagement || {}, lc = fd.legalCompliance || {}, ops = fd.operationsOverview || {}
-  const company = companyOf(fd)
-  const logo = await loadImage(fd.brandAssets?.companyLogo)
-  const doc = makeDoc(jsPDF)
-  cover(doc, { title: isNGO ? "Organisation Profile" : "Company Profile", subtitle: clean(eo.businessDescription || fd.brandAssets?.mission), company, logo })
-
-  doc.addPage()
-  let y = heading(doc, isNGO ? "About the organisation" : "About us", M + 10)
-  y = para(doc, eo.businessDescription || fd.brandAssets?.mission, y)
-  y = facts(doc, autoTable, [
-    ["Registered name", eo.registeredName],
-    ["Trading as", eo.tradingName && eo.tradingName !== eo.registeredName ? eo.tradingName : ""],
-    ["Registration number", eo.registrationNumber],
-    ["Years in operation", eo.yearsInOperation],
-    ["Sectors", list(eo.economicSectors)],
-    ["Countries", list(eo.operatingCountries)],
-    ["Provinces", list(eo.operatingProvinces)],
-    ["B-BBEE level", isNGO ? "" : lc.bbbeeLevel],
-    ["Accreditations", list(ops.industryAccreditations)],
-  ], y)
-
-  const offerings = Array.isArray(ps.offerings) ? ps.offerings.filter((o) => has(o?.name)) : []
-  if (offerings.length) {
-    y = heading(doc, isNGO ? "Programmes and services" : "Products and services", y)
-    const sorted = [...offerings].sort((a, b) => (b.isPrimary ? 1 : 0) - (a.isPrimary ? 1 : 0))
-    y = table(doc, autoTable, ["Offering", "What it is", "Industries"], sorted.map((o) => [`${o.name}${o.isPrimary ? " (main offering)" : ""}`, clean(o.description), list(o.industries)]), y, { extra: { columnStyles: { 0: { cellWidth: 130, fontStyle: "bold" }, 2: { cellWidth: 120 } } } })
-  }
-
-  // One line per person, with every role they hold.
-  const byName = new Map()
-  ;[...named(om.directors).map((d) => [d.name.trim(), position(d) || "Director"]), ...named(om.executives).map((e) => [e.name.trim(), position(e)])]
-    .forEach(([n, r]) => { const roles = byName.get(n) || []; if (r && !roles.includes(r)) roles.push(r); byName.set(n, roles) })
-  const leaders = [...byName.entries()].map(([n, roles]) => [n, roles.join(", ")])
-  if (leaders.length) {
-    y = heading(doc, "Leadership", y)
-    y = table(doc, autoTable, ["Name", "Role"], leaders, y)
-  }
-
-  y = heading(doc, "Contact us", y)
-  y = facts(doc, autoTable, [
-    ["Contact person", [cd.contactName, cd.position].filter(has).join(", ")],
-    ["Phone", cd.businessPhone],
-    ["Email", cd.email],
-    ["Website", cd.website],
-    ["Address", cd.physicalAddress],
-    ["LinkedIn", cd.linkedin],
-  ], y)
-
-  footers(doc, company, isNGO ? "Organisation Profile" : "Company Profile")
-  doc.save(`${fileSafe(company)} ${isNGO ? "Organisation" : "Company"} Profile.pdf`)
+export async function downloadCompanyProfile(fd = {}, { isNGO = false, print = false } = {}) {
+  const { jsPDF } = await libs()
+  const profile = sharedProfile(fd, isNGO)
+  const doc = drawCompanyProfile(makeDoc(jsPDF), profile, { logo: await loadImage(profile.logo), isNGO, date: today() })
+  return deliver(doc, `${fileSafe(profile.name)} ${isNGO ? "Organisation" : "Company"} Profile.pdf`, print)
 }
 
 /* 2. Full Universal Profile: every section, for the owner only. */
@@ -218,7 +196,7 @@ const scalar = (v) => {
   return clean(v)
 }
 
-export async function downloadFullProfile(fd = {}, { sections = [] } = {}) {
+export async function downloadFullProfile(fd = {}, { sections = [], print = false } = {}) {
   const { jsPDF, autoTable } = await libs()
   const company = companyOf(fd)
   const logo = await loadImage(fd.brandAssets?.companyLogo)
@@ -268,7 +246,7 @@ export async function downloadFullProfile(fd = {}, { sections = [] } = {}) {
   })
 
   footers(doc, company, "Full Universal Profile (confidential)")
-  doc.save(`${fileSafe(company)} Full Universal Profile.pdf`)
+  return deliver(doc, `${fileSafe(company)} Full Universal Profile.pdf`, print)
 }
 
 /* 3. Company Registers: shareholders, directors, executives. */
@@ -289,7 +267,7 @@ function registerRows(fd = {}) {
   return { shareholders, directors, executives }
 }
 
-export async function downloadRegistersPdf(fd = {}) {
+export async function downloadRegistersPdf(fd = {}, { print = false } = {}) {
   const { jsPDF, autoTable } = await libs()
   const company = companyOf(fd)
   const logo = await loadImage(fd.brandAssets?.companyLogo)
@@ -327,7 +305,7 @@ export async function downloadRegistersPdf(fd = {}) {
     doc.text(`${company} | Company Registers | ${today()}`, M, ph - 30)
     doc.text(`Page ${i} of ${n}`, pw - M, ph - 30, { align: "right" })
   }
-  doc.save(`${fileSafe(company)} Company Registers.pdf`)
+  return deliver(doc, `${fileSafe(company)} Company Registers.pdf`, print)
 }
 
 export async function downloadRegistersXlsx(fd = {}) {

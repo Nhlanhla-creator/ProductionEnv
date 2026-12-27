@@ -38,6 +38,8 @@ import { collection, query, where, getDocs, doc, getDoc, updateDoc, deleteDoc } 
 import * as XLSX from 'xlsx';
 import databaseService from "../../services/databaseService"
 import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
+import DeletionNote from "../../components/account/DeletionNote"
+import { deletionNote } from "../../utils/listable"
 
 
 function AllCatalysts() {
@@ -139,6 +141,7 @@ function AllCatalysts() {
         return {
           id: index + 1,
           firestoreId: doc.id, // Store for updates
+          deletion: deletionNote(doc.data()),
           username: username,
           email: email,
           companyName: companyName,
@@ -830,7 +833,7 @@ useEffect(() => {
                   </div>
                 </td>
                 <td>{catalyst.email}</td>
-                <td className={styles.companyName}>{catalyst.companyName}</td>
+                <td className={styles.companyName}>{catalyst.companyName}<DeletionNote note={catalyst.deletion} /></td>
                 <td>{formatDate(catalyst.created)}</td>
                 <td>{formatDate(catalyst.lastEdited)}</td>
                 <td>{getStatusBadge(catalyst.status)}</td>

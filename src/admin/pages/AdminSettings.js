@@ -18,14 +18,12 @@ import {
   Clock,
   FileText,
   Database,
-  Key,
   Bell,
   Globe,
   Lock,
   Eye,
   EyeOff,
   Upload,
-  Search,
   Filter,
   MoreHorizontal,
   AlertTriangle,
@@ -35,6 +33,7 @@ import {
   Copy,
   ExternalLink,
 } from "lucide-react"
+import AdminUserManagement from "./AdminUserManagement"
 import styles from "./admin-settings.module.css"
 
 function AdminSettings() {
@@ -42,42 +41,8 @@ function AdminSettings() {
   const [activeTab, setActiveTab] = useState("admin-users")
   const [unsavedChanges, setUnsavedChanges] = useState(false)
   const [showPassword, setShowPassword] = useState({})
-  const [searchTerm, setSearchTerm] = useState("")
 
-  // Mock data states
-  const [adminUsers, setAdminUsers] = useState([
-    {
-      id: 1,
-      name: "John Smith",
-      email: "john@platform.co.za",
-      role: "Super Admin",
-      permissions: ["all"],
-      lastLogin: "2024-06-24",
-      status: "active",
-      twoFaEnabled: true,
-    },
-    {
-      id: 2,
-      name: "Sarah Johnson",
-      email: "sarah@platform.co.za",
-      role: "Moderator",
-      permissions: ["approve_applications", "manage_users"],
-      lastLogin: "2024-06-23",
-      status: "active",
-      twoFaEnabled: false,
-    },
-    {
-      id: 3,
-      name: "Mike Wilson",
-      email: "mike@platform.co.za",
-      role: "Viewer",
-      permissions: ["view_only"],
-      lastLogin: "2024-06-20",
-      status: "inactive",
-      twoFaEnabled: true,
-    },
-  ])
-
+  // Sample content, not yet connected (QA ADM-06)
   const [approvalWorkflows, setApprovalWorkflows] = useState([
     {
       id: 1,
@@ -162,117 +127,6 @@ function AdminSettings() {
       [field]: !prev[field]
     }))
   }
-
-  const AdminUserManagement = () => (
-    <div className={styles.settingsSection}>
-      <div className={styles.sectionHeader}>
-        <h2>Admin User Management</h2>
-        <button className={styles.primaryButton}>
-          <Plus size={16} />
-          Add Admin User
-        </button>
-      </div>
-
-      <div className={styles.settingsCard}>
-        <div className={styles.cardHeader}>
-          <h3>Current Admin Users</h3>
-          <div className={styles.searchContainer}>
-            <Search size={16} className={styles.searchIcon} />
-            <input
-              type="text"
-              placeholder="Search admin users..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className={styles.searchInput}
-            />
-          </div>
-        </div>
-
-        <div className={styles.tableContainer}>
-          <table className={styles.settingsTable}>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Last Login</th>
-                <th>2FA</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {adminUsers.map(user => (
-                <tr key={user.id}>
-                  <td>{user.name}</td>
-                  <td>{user.email}</td>
-                  <td>
-                    <span className={`${styles.roleBadge} ${styles[user.role.replace(' ', '').toLowerCase()]}`}>
-                      {user.role}
-                    </span>
-                  </td>
-                  <td>{user.lastLogin}</td>
-                  <td>
-                    <span className={`${styles.statusBadge} ${user.twoFaEnabled ? styles.enabled : styles.disabled}`}>
-                      {user.twoFaEnabled ? 'Enabled' : 'Disabled'}
-                    </span>
-                  </td>
-                  <td>
-                    <span className={`${styles.statusBadge} ${styles[user.status]}`}>
-                      {user.status}
-                    </span>
-                  </td>
-                  <td>
-                    <div className={styles.actionButtons}>
-                      <button className={styles.actionBtn} title="Edit">
-                        <Edit size={14} />
-                      </button>
-                      <button className={styles.actionBtn} title="Reset Password">
-                        <Key size={14} />
-                      </button>
-                      <button className={styles.actionBtn} title="Delete">
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className={styles.settingsCard}>
-        <h3>Role Permissions</h3>
-        <div className={styles.permissionMatrix}>
-          <div className={styles.permissionRow}>
-            <span className={styles.permissionLabel}>Approve Applications</span>
-            <div className={styles.permissionControls}>
-              <label><input type="checkbox" defaultChecked /> Super Admin</label>
-              <label><input type="checkbox" defaultChecked /> Moderator</label>
-              <label><input type="checkbox" /> Viewer</label>
-            </div>
-          </div>
-          <div className={styles.permissionRow}>
-            <span className={styles.permissionLabel}>Manage Payments</span>
-            <div className={styles.permissionControls}>
-              <label><input type="checkbox" defaultChecked /> Super Admin</label>
-              <label><input type="checkbox" /> Moderator</label>
-              <label><input type="checkbox" /> Viewer</label>
-            </div>
-          </div>
-          <div className={styles.permissionRow}>
-            <span className={styles.permissionLabel}>System Settings</span>
-            <div className={styles.permissionControls}>
-              <label><input type="checkbox" defaultChecked /> Super Admin</label>
-              <label><input type="checkbox" /> Moderator</label>
-              <label><input type="checkbox" /> Viewer</label>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
 
   const ApprovalWorkflows = () => (
     <div className={styles.settingsSection}>
@@ -770,7 +624,7 @@ Website: www.platform.co.za"
         </nav>
 
         <div className={styles.settingsContent}>
-          {settingsTabs.find(tab => tab.id === activeTab)?.component()}
+          {activeTab === "admin-users" ? <AdminUserManagement /> : settingsTabs.find(tab => tab.id === activeTab)?.component()}
         </div>
       </div>
     </div>

@@ -11,7 +11,7 @@ jest.mock("firebase/firestore", () => ({
 import { runTransaction } from "firebase/firestore"
 import { updateMeetingStatus } from "../../shared/calendar/calendarService"
 import { sessionsWith, timesProblem } from "../advisorModel"
-import { cancelSession, proposeSession } from "../AdvisorRequests/requestActions"
+import { cancelSession, moveRequest, proposeSession } from "../AdvisorRequests/requestActions"
 import { buildConversations, pendingInvite } from "../../messages/model"
 
 const user = { uid: "adv" }
@@ -84,4 +84,13 @@ test("times are checked before they are sent", () => {
   expect(timesProblem(["2026-12-01T10:00"], NOW)).toMatch("still to come")
   expect(timesProblem(["2099-01-05T10:00", "2099-01-05T10:00"], NOW)).toMatch("same")
   expect(timesProblem(["2099-01-05T10:00", ""], NOW)).toBe("")
+})
+
+test("an intro call tells the SME/NGO where it is, with only fields the rules allow", async () => {
+  const step = { id: "accept", label: "Accept", to: "Intro call" }
+  await moveRequest({ user, row, step, message: "Hello", times: ["2099-01-05T10:00"], location: "In person: 1 Main Rd", timeZone: "Africa/Johannesburg" })
+  const [, event] = mockWrites.find(([p]) => p.startsWith("smeCalendarEvents"))
+  expect(event.location).toBe("In person: 1 Main Rd")
+  expect(Object.keys(event).filter((k) => !ALLOWED.includes(k))).toEqual([])
+  expect(mockWrites.map(([, d]) => d).find((d) => d.type === "inbox").content).toMatch("Where: In person: 1 Main Rd")
 })

@@ -335,7 +335,8 @@ service cloud.firestore {
    return unchanged(['smeId', 'advisorId', 'submittedBy', 'submittedByRole', 'createdAt', 'fundName', 'fundKey'])
     && engagedByBoth()
     && ((applicationWriter(resource.data.smeId) && confirmationStamp('smeConfirmedAt')
-      && changesOnly(['status', 'updatedAt', 'smeActedAt', 'meetingStatus', 'meetingDetails', 'lastUpdated', 'lastActivity', 'smeConfirmedAt', 'engagedAt']))
+      && changesOnly(['status', 'updatedAt', 'smeActedAt', 'meetingStatus', 'meetingDetails', 'lastUpdated', 'lastActivity', 'smeConfirmedAt', 'engagedAt', 'smeGrowthSuite'])
+      && request.resource.data.get('smeGrowthSuite', false) is bool)
      || (self(resource.data.get('advisorId', '')) && confirmationStamp('advisorConfirmedAt')
       && changesOnly(stageFields().concat(['advisorConfirmedAt', 'engagedAt', 'archived']))));
   }
@@ -1246,6 +1247,12 @@ match /invitations/{id} {
       && request.resource.data.termsheetResponse.respondedBy == request.auth.uid
       && request.resource.data.termsheetResponse.status in ['accepted', 'accepted_with_conditions', 'declined']);
    allow delete: if admin() || mailboxOwner(resource.data);
+  }
+  // B23 (27 Dec 2026, additive): the receiver of a billing message may mark it read, or move it to Deleted.
+  match /messages/{id} {
+   allow update: if signedIn() && resource.data.type == 'billing' && resource.data.to == request.auth.uid
+     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'deleted', 'deletedAt'])
+     && request.resource.data.read is bool && request.resource.data.get('deleted', false) is bool;
   }
   // Messages between people may also carry a link inside BIG and a few context fields (QA, 21 Dec 2026).
   // Additive: the block above still governs everything else.

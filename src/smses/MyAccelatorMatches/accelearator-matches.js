@@ -10,6 +10,7 @@ import { X, ArrowRight } from 'lucide-react'
 import { collection, getDocs, query, where } from "firebase/firestore"
 import { db } from "../../firebaseConfig"
 import { resolveMatchUserId } from "../../utils/application-scope"
+import { visibleDocs } from "../../utils/listable"
 
 const onboardingSteps = [
   {
@@ -96,7 +97,7 @@ export default function SupportProgramsPage() {
   const fetchAccelerators = async () => {
     try {
       const snapshot = await getDocs(collection(db, "catalystProfiles"));
-      const acceleratorsData = snapshot.docs.map(doc => ({
+      const acceleratorsData = visibleDocs(snapshot.docs).map(doc => ({
         id: doc.id,
         ...doc.data()
       }));

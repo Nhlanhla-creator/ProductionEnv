@@ -278,7 +278,8 @@ export default function AdvisorMyProfile({ onEdit, saved = false }) {
   const [uid, setUid] = useState(null)
   const [profile, setProfile] = useState(null)
   const [userDoc, setUserDoc] = useState({})
-  const [requests, setRequests] = useState([])
+  // null until the requests load, so the score never shows without its track-record points.
+  const [requests, setRequests] = useState(null)
   const [priv, setPriv] = useState({})
   const [open, setOpen] = useState(null)
 
@@ -299,9 +300,9 @@ export default function AdvisorMyProfile({ onEdit, saved = false }) {
     if (uid && profile) makePrivate(uid, profile).catch(() => {})
   }, [uid, profile])
   const full = useMemo(() => mergePrivate(profile || {}, priv), [profile, priv])
-  const v = useMemo(() => verificationScore(full, requests), [full, requests])
+  const v = useMemo(() => verificationScore(full, requests || []), [full, requests])
   const alerts = useMemo(() => documentAlerts(full), [full])
-  if (!profile) return <main className="big-kit" style={{ padding: 32, fontFamily: "Inter, sans-serif", color: INK.muted }}>Loading your profile…</main>
+  if (!profile || !requests) return <main className="big-kit" style={{ padding: 32, fontFamily: "Inter, sans-serif", color: INK.muted }}>Loading your profile…</main>
 
   const name = advisorName(profile, userDoc, "Your name")
   const part = (id) => v.parts.find((p) => p.id === id)

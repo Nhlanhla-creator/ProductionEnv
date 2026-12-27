@@ -30,6 +30,7 @@ import {
 import * as XLSX from 'xlsx';
 import { db, auth } from '../../firebaseConfig';
 import { collection, query, where, getDocs, getDoc, doc } from 'firebase/firestore';
+import { visibleDocs } from "../../utils/listable"
 
 // ---------- CATALYST DETAILS MODAL ----------
 const CatalystDetailsModal = ({ catalyst, isOpen, onClose }) => {
@@ -674,7 +675,7 @@ function CatalystEcosystem() {
         const querySnapshot = await getDocs(profilesRef);
         const matchingCatalysts = [];
         
-        for (const docSnap of querySnapshot.docs) {
+        for (const docSnap of visibleDocs(querySnapshot.docs)) {
           const data = docSnap.data();
           const formData = data.formData || {};
           const entityOverview = formData.entityOverview || {};

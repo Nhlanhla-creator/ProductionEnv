@@ -37,6 +37,7 @@ import {
 import * as XLSX from 'xlsx';
 import { db, auth } from '../../firebaseConfig';
 import { collection, query, where, getDocs, getDoc, doc } from 'firebase/firestore';
+import { visibleDocs } from "../../utils/listable"
 
 // ---------- CUSTOMER DETAILS MODAL (same as before) ----------
 const CustomerDetailsModal = ({ customer, isOpen, onClose }) => {
@@ -370,7 +371,7 @@ function SMSEEcosystem() {
         const querySnapshot = await getDocs(q);
         const matchingSMEs = [];
         
-        for (const docSnap of querySnapshot.docs) {
+        for (const docSnap of visibleDocs(querySnapshot.docs)) {
           const data = docSnap.data();
           const industryAssociations = data.entityOverview?.industryAssociations || [];
           
@@ -426,8 +427,7 @@ function SMSEEcosystem() {
   const stats = { 
     total: smseData.length, 
     active: activeCount, 
-    industries: uniqueIndustries.size, 
-    avgGrowth: 23.5 
+    industries: uniqueIndustries.size
   };
 
   // Get unique industries for filter
@@ -579,13 +579,6 @@ function SMSEEcosystem() {
           <div style={styles.statInfo}>
             <h3 style={{ margin: 0, fontSize: '24px', color: '#4a352f' }}>{stats.industries}</h3>
             <p style={{ margin: 0, color: '#7d5a50', fontSize: '14px' }}>Industries</p>
-          </div>
-        </div>
-        <div style={styles.statCard}>
-          <Award size={24} style={styles.statIcon} />
-          <div style={styles.statInfo}>
-            <h3 style={{ margin: 0, fontSize: '24px', color: '#4a352f' }}>{stats.avgGrowth}%</h3>
-            <p style={{ margin: 0, color: '#7d5a50', fontSize: '14px' }}>Avg. Growth Rate</p>
           </div>
         </div>
       </div>

@@ -9,17 +9,18 @@ export const COPIES = ["aiLegitimacyEvaluation", "aiLeadershipEvaluation", "aiGo
 const isPlain = (v) => v && typeof v === "object" && (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null)
 const dirty = (row) => isPlain(row) && PRIVATE_FIELDS.some((f) => f in row)
 
+// Object.is, because NaN !== NaN: an invalid number in a record used to look like a change.
 /** The same value with the private fields removed from every copied profile in it, or the very same object if there are none. */
 export function scrub(value, key = "") {
   if (Array.isArray(value)) {
     const people = PEOPLE_LISTS.includes(key)
     const next = value.map((v) => (people && dirty(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => !PRIVATE_FIELDS.includes(k))) : scrub(v)))
-    return next.some((v, i) => v !== value[i]) ? next : value
+    return next.some((v, i) => !Object.is(v, value[i])) ? next : value
   }
   if (!isPlain(value)) return value // dates, references and other Firestore values stay as they are
   let changed = false
   const next = {}
-  for (const [k, v] of Object.entries(value)) { next[k] = scrub(v, k); if (next[k] !== v) changed = true }
+  for (const [k, v] of Object.entries(value)) { next[k] = scrub(v, k); if (!Object.is(next[k], v)) changed = true }
   return changed ? next : value
 }
 

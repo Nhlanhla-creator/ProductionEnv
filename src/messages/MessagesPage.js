@@ -7,7 +7,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom"
 import { ArrowLeft, CalendarDays, Check, FileText, Forward, Paperclip, PenLine, RotateCcw, Search, Send, Trash2, X } from "lucide-react"
 import { ACCENTS, BRAND, FONT, INK, KIT_CSS, RADIUS, STATUS, TYPE, ui } from "../design/kit"
 import { linkSetting, PERSON, saveSetting } from "../services/settingsSync"
-import { buildConversations, canMarkRead, filesOf, forwardedRequest, isAgreement, openSlots, search, subjectFor, timeOf, when } from "./model"
+import { bookedTime, buildConversations, canMarkRead, filesOf, forwardedRequest, isAgreement, openSlots, search, subjectFor, timeOf, when } from "./model"
 import * as api from "./service"
 import { dashboardOf, linkFor, linkLabel, pathOn } from "./links"
 
@@ -158,7 +158,7 @@ function ForwardCard({ invite, name, me, onForward, onClose }) {
         <label style={{ display: "grid", gap: 6, fontSize: 14, fontWeight: 600, color: INK.ink }}>Add a note (optional)
           <textarea rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} style={{ ...ui.field, fontWeight: 400 }} />
         </label>
-        <div style={{ fontSize: 13, color: INK.muted }}>They get the details and the times in their Messages. You still confirm the time here.</div>
+        <div style={{ fontSize: 13, color: INK.muted }}>They get the details and the times in their Messages. {invite.status === "scheduled" ? "The meeting stays in your calendar." : "You still confirm the time here."}</div>
       </>}
       <Problem>{problem}</Problem>
       <Row>
@@ -213,6 +213,25 @@ function MeetCard({ invite, name, me, calendar, onConfirm, onDecline, onForward 
         {onDecline && <button type="button" disabled={busy} onClick={() => setReason("")} style={PLAIN}>None of these suit me</button>}
         {onForward && <button type="button" disabled={busy} onClick={() => setForwarding(true)} style={PLAIN}><Forward size={16} aria-hidden="true" />Forward to my team</button>}
         <a href={calendar} style={{ ...PLAIN, borderColor: "transparent" }}>Open my calendar</a>
+      </Row>
+    </ActionCard>
+  )
+}
+
+/** A confirmed meeting. It stays until the meeting is over, so it can still be forwarded. */
+function BookedCard({ invite, name, me, calendar, onForward }) {
+  const [forwarding, setForwarding] = useState(false)
+  if (forwarding) return <ForwardCard invite={invite} name={name} me={me} onClose={() => setForwarding(false)} onForward={async (...a) => { await onForward(...a); setForwarding(false) }} />
+  const t = bookedTime(invite)
+  return (
+    <ActionCard colour={STATUS.good} icon={Check} title="Meeting booked" side={invite.location || ""}>
+      <div style={{ color: INK.ink }}>
+        {invite.title && <div style={{ fontWeight: 600 }}>{invite.title}</div>}
+        <div style={{ fontSize: 15, marginTop: 2 }}>{t.at.toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long" })}, {t.start}{t.end ? ` to ${t.end}` : ""}</div>
+      </div>
+      <Row>
+        {onForward && <button type="button" onClick={() => setForwarding(true)} style={PRIMARY}><Forward size={16} aria-hidden="true" />Forward to my team</button>}
+        <a href={calendar} style={PLAIN}>Open my calendar</a>
       </Row>
     </ActionCard>
   )
@@ -313,6 +332,17 @@ export default function MessagesPage() {
 
   const all = useMemo(() => buildConversations({ messages: messages || [], me: uid, people, names, invites }), [messages, uid, people, names, invites])
 
+  // ADM-11 PR B: who is being deleted. Their threads stay, marked; they aren't offered as new contacts.
+  const [leaving, setLeaving] = useState({})
+  const checked = useRef(new Set())
+  useEffect(() => {
+    const ids = [...all.people.map((c) => c.id), ...Object.keys(people)].filter((x) => x && !checked.current.has(x))
+    ids.forEach((x) => {
+      checked.current.add(x)
+      api.isLeaving(x).then((yes) => yes && setLeaving((s) => ({ ...s, [x]: true }))).catch(() => {})
+    })
+  }, [all.people, people])
+
   // Look up a name only for people whose messages don't carry one.
   useEffect(() => {
     all.people.filter((c) => c.name === "Someone on BIG" && !asked.current.has(c.id)).forEach((c) => {
@@ -323,7 +353,7 @@ export default function MessagesPage() {
 
   const view = tab || (all.needs.length ? "need" : "people")
   const list = search(view === "need" ? all.needs : view === "people" ? all.people : view === "big" ? all.big : [], text)
-  const fresh = id && !id.startsWith("big:") && !all.people.some((c) => c.id === id) && people[id]
+  const fresh = id && !id.startsWith("big:") && !leaving[id] && !all.people.some((c) => c.id === id) && people[id]
     ? { id, ...people[id], items: [], invites: [], files: [], need: null, unread: 0, last: "", at: 0, subject: "" } : null
   const open = all.people.find((c) => c.id === id) || all.big.find((c) => c.id === id) || fresh || (reading ? null : list[0]) || null
   const big = open?.message
@@ -352,9 +382,14 @@ export default function MessagesPage() {
     catch { setNote("It wasn't deleted. Please try again.") }
   }
 
+  const forward = dashboard.personal ? undefined : async (person, { subject, text: words }) => {
+    await api.sendMessage({ me: uid, name: me || (await api.myName(uid)), to: person.uid, toName: person.name || person.email, subject, text: words })
+    setNote(`Forwarded to ${person.name || person.email}.`)
+  }
+
   if (!uid) return null
   const tabs = [["need", "Needs you", all.needs.length], ["people", "People", 0], ["big", "From BIG", all.big.filter((b) => b.unread).length]]
-  const contacts = Object.entries(people).map(([k, p]) => ({ id: k, ...p })).filter((p) => p.name && p.name.toLowerCase().includes(text.trim().toLowerCase())).sort((a, b) => a.name.localeCompare(b.name))
+  const contacts = Object.entries(people).map(([k, p]) => ({ id: k, ...p })).filter((p) => !leaving[p.id]).filter((p) => p.name && p.name.toLowerCase().includes(text.trim().toLowerCase())).sort((a, b) => a.name.localeCompare(b.name))
   const answered = open?.items?.filter((m) => !m.mine && m.termsheetResponse) || []
 
   return (
@@ -401,6 +436,7 @@ export default function MessagesPage() {
                         <span style={{ display: "flex", gap: 8, alignItems: "baseline" }}><span style={{ ...rowName, flex: 1, fontWeight: c.unread ? 700 : 600 }}>{c.name}</span><span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted, flex: "none" }}>{when(c.at)}</span></span>
                         <span style={{ fontSize: 13, color: c.unread ? INK.ink : INK.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.last}</span>
                         {c.need && <Tag>{c.need.label}</Tag>}
+                        {leaving[c.id] && <Tag>Being deleted</Tag>}
                         {c.message && c.unread > 0 && <Tag>New</Tag>}
                       </span>
                     </button>
@@ -422,19 +458,17 @@ export default function MessagesPage() {
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: "14px 18px", borderBottom: `1px solid ${INK.line}` }}>
                 <button type="button" className="msg-back" aria-label="Back to conversations" onClick={() => { setReading(false); setId("") }} style={{ ...TAP, width: 44, border: "none", background: "none", cursor: "pointer", alignItems: "center", justifyContent: "center" }}><ArrowLeft size={20} aria-hidden="true" /></button>
                 <Avatar name={big ? "BIG" : open.name} role={open.role} />
-                <div style={{ flex: "1 1 140px", minWidth: 0 }}><h2 style={{ ...TYPE.h3, margin: 0, color: INK.ink, overflowWrap: "anywhere" }}>{open.name}</h2><div style={{ fontSize: 13, color: INK.muted }}>{big ? "Update from BIG Marketplace" : [open.role, open.stage].filter(Boolean).join(", ")}</div></div>
+                <div style={{ flex: "1 1 140px", minWidth: 0 }}><h2 style={{ ...TYPE.h3, margin: 0, color: INK.ink, overflowWrap: "anywhere" }}>{open.name}</h2><div style={{ fontSize: 13, color: INK.muted }}>{big ? "Update from BIG Marketplace" : [open.role, open.stage, leaving[open.id] ? "Being deleted" : ""].filter(Boolean).join(", ")}</div></div>
                 {!big && <button type="button" className="msg-about-btn" aria-expanded={about} onClick={() => setAbout((a) => !a)} style={PLAIN}>About</button>}
                 {!readOnly && (big ? canMarkRead(big) : count > 0) && <button type="button" aria-label="Delete this conversation" title="Move to Deleted" onClick={remove} style={{ ...PLAIN, padding: "0 12px" }}><Trash2 size={17} aria-hidden="true" /></button>}
               </div>
               <div ref={endRef} className="msg-thread" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12, padding: 18, background: "#FBFAF8" }}>
                 {(big ? [big] : open.items).map((m, i, l) => <Bubble key={m.id} m={m} dashboard={dashboard} showSubject={!!m.subject && !/^re:/i.test(m.subject) && m.subject !== l[i - 1]?.subject && !String(m.content || "").startsWith(m.subject)} />)}
-                {!big && !open.items.length && !open.need && <div style={{ margin: "auto", color: INK.muted, fontSize: 14 }}>Say hello to start the conversation.</div>}
+                {!big && !open.items.length && !open.need && !open.booked?.length && <div style={{ margin: "auto", color: INK.muted, fontSize: 14 }}>Say hello to start the conversation.</div>}
                 {answered.map((m) => <div key={m.id} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14, fontWeight: 600, color: m.termsheetResponse.status === "declined" ? STATUS.bad : STATUS.good }}><Check size={18} aria-hidden="true" />{ANSWER[m.termsheetResponse.status] || "You answered"} the {isAgreement(m) ? "agreement" : "term sheet"}</div>)}
+                {!readOnly && open.booked?.map((e) => <BookedCard key={`booked-${e.docId}`} invite={e} name={open.name} me={uid} calendar={pathOn(dashboard, "/calendar")} onForward={forward} />)}
                 {!readOnly && open.need?.kind === "sign" && <SignCard key={open.need.message.id} message={open.need.message} upload={(mid, f) => api.uploadSigned(uid, mid, f)} onAsk={() => ask("")} onAnswer={(a) => api.answerTermSheet({ ...a, me: uid, name: me, toName: open.name })} />}
-                {!readOnly && open.need?.kind === "meet" && <MeetCard key={open.need.invite.docId} invite={open.need.invite} name={open.name} me={uid} onForward={dashboard.personal ? undefined : async (person, { subject, text: words }) => {
-                  await api.sendMessage({ me: uid, name: me || (await api.myName(uid)), to: person.uid, toName: person.name || person.email, subject, text: words })
-                  setNote(`Forwarded to ${person.name || person.email}.`)
-                }} calendar={pathOn(dashboard, "/calendar")} onConfirm={async (invite, slot) => { const done = await api.confirmTime({ invite, slot, me: uid, name: me }); setNote(done?.told === false ? `Booked. It's in your calendar, but the message to ${open.name} wasn't sent. Please send them one.` : `Booked. It's in your calendar, and ${open.name} has been told.`) }}
+                {!readOnly && open.need?.kind === "meet" && <MeetCard key={open.need.invite.docId} invite={open.need.invite} name={open.name} me={uid} onForward={forward} calendar={pathOn(dashboard, "/calendar")} onConfirm={async (invite, slot) => { setId(open.id); setReading(true); const done = await api.confirmTime({ invite, slot, me: uid, name: me }); setNote(done?.told === false ? `Booked. It's in your calendar, but the message to ${open.name} wasn't sent. Please send them one.` : `Booked. It's in your calendar, and ${open.name} has been told.`) }}
                   onDecline={api.isInterview(open.need.invite) ? async (invite, reason) => { const done = await api.answerInvite({ invite, reason, me: uid, name: me }); setNote(done.told ? `Declined. ${open.name} has been told and can suggest other times.` : `Declined, but the message to ${open.name} wasn't sent. Please send them one.`) } : undefined} />}
                 {!readOnly && open.need?.kind === "quote" && (
                   <ActionCard colour={ACCENTS.teal} icon={FileText} title="They want a quote">

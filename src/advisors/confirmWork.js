@@ -9,11 +9,26 @@ import { arrayUnion, doc, getDoc, runTransaction, serverTimestamp } from "fireba
 import { db } from "../firebaseConfig"
 import { confirmState, stageOf } from "./advisorModel"
 import { contactRef } from "./advisorPrivate"
+import { effectivePlanName } from "../billing/billingLogic"
+
+/** Growth Suite is stored as "Premium" for SMEs and NGOs. */
+export const GROWTH_SUITE_PLAN = "Premium"
+
+/** Whether the SME/NGO's own account is on Growth Suite today (a lapsed trial or voucher doesn't count). */
+export async function onGrowthSuite(smeId) {
+  try {
+    const snap = await getDoc(doc(db, "users", smeId))
+    return snap.exists() && effectivePlanName(snap.data().currentSubscription || {}) === GROWTH_SUITE_PLAN
+  } catch {
+    return false
+  }
+}
 
 const ENGAGED = "Engaged/Placed"
 
-/** Records one side's confirmation. Returns { engaged }: true once both have confirmed. */
-export function confirmWork({ advisorId, smeId, by, message = "" }) {
+/** Records one side's confirmation. Returns { engaged }: true once both have confirmed. `growthSuite` (SME/NGO side only) records that the SME/NGO was on Growth Suite,
+ * so My Plan shows the match fee as included. Display only: charging must check the plan on the server. */
+export function confirmWork({ advisorId, smeId, by, message = "", growthSuite = false }) {
   const forAdvisor = doc(db, "AdvisorApplications", `${advisorId}_${smeId}`)
   const forSme = doc(db, "SmeAdvisorApplications", `${smeId}_${advisorId}`)
   return runTransaction(db, async (tx) => {
@@ -30,7 +45,7 @@ export function confirmWork({ advisorId, smeId, by, message = "" }) {
       updatedAt: serverTimestamp(),
       lastActivity: at,
       ...(engaged && { status: ENGAGED, engagedAt: serverTimestamp() }),
-      ...(by === "sme" && { smeActedAt: serverTimestamp() }),
+      ...(by === "sme" && { smeActedAt: serverTimestamp(), smeGrowthSuite: !!growthSuite }),
       ...(by === "advisor" && {
         ...(message && { lastMessage: String(message).slice(0, 2000) }),
         ...(engaged && { pipelineStage: ENGAGED, statusHistory: arrayUnion({ status: ENGAGED, step: "confirm", by: "advisor", at }) }),

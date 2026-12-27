@@ -242,7 +242,7 @@ const getObjectivesForRole = (roleId) => {
   if (roleId === "SMSEs" || roleId === "SMSE" || roleId === "SMEs") return ROLE_OBJECTIVES.Business;
   if (roleId === "Accelerators") return ROLE_OBJECTIVES.Catalyst;
   if (roleId === "ProgramSponsor") return ROLE_OBJECTIVES.Corporate;
-  if (roleId === "Association") return ROLE_OBJECTIVES.BusinessAssociation;
+  if (roleId === "Association" || roleId === "Associator") return ROLE_OBJECTIVES.BusinessAssociation;
   return [];
 };
 
@@ -761,6 +761,7 @@ const isProfileComplete = (snap) => {
       Interns: <GraduationCap size={16} />,
       ProgramSponsor: <Award size={16} />,
       Association: <Globe size={16} />,
+      Associator: <Globe size={16} />,
       Admin: <TrendingUp size={16} />,
     };
     return iconMap[roleValue] || <Smile size={16} />;
@@ -768,9 +769,9 @@ const isProfileComplete = (snap) => {
 
   const navigateToRoleDashboard = (role) => {
     const routeMap = {
-      "Business": "/profile",
-      "Non-Profit": "/profile",
-      "NonProfit": "/profile",
+      "Business": "/my-home",
+      "Non-Profit": "/my-home",
+      "NonProfit": "/my-home",
       "Investor/Funder": "/investor-profile",
       // Corporates work in BIG Prism; procurement is one of its modules
       "Corporate": "/procurement/home",
@@ -789,11 +790,11 @@ const isProfileComplete = (snap) => {
       // Backward compatibility with older stored role ids
       Investor: "/investor-profile",
       INVESTOR: "/investor-profile",
-      "Small and Medium Social Enterprises": "/profile",
-      SMSEs: "/profile",
-      SMSE: "/profile",
-      SMEs: "/profile",
-      "SME/BUSINESS": "/profile",
+      "Small and Medium Social Enterprises": "/my-home",
+      SMSEs: "/my-home",
+      SMSE: "/my-home",
+      SMEs: "/my-home",
+      "SME/BUSINESS": "/my-home",
       Advisors: "/advisor-home",
       ADVISOR: "/advisor-home",
       Accelerators: "/support-profile",
@@ -802,6 +803,7 @@ const isProfileComplete = (snap) => {
       ProgramSponsor: "/program-sponsor-profile",
       PROGRAM_SPONSOR: "/program-sponsor-profile",
       Association: "/associator-profile",
+      Associator: "/associator-profile",
       Admin: "/admin/dashboard",
       admin: "/admin/dashboard",
       ADMIN: "/admin/dashboard",
@@ -1510,8 +1512,8 @@ const getRoleDashboardName = (role) => {
     "Intern": "Intern Dashboard",
     "Intern Sponsor": "Intern Sponsor Dashboard",
     "InternSponsor": "Intern Sponsor Dashboard",
-    "Business Association": "Association and Member Organisations Dashboard",
-    "BusinessAssociation": "Association and Member Organisations Dashboard",
+    "Business Association": "Association Dashboard",
+    "BusinessAssociation": "Association Dashboard",
     // Backward compatibility
     "Small and Medium Social Enterprises": "SMEs/NGOs Dashboard",
     SMSEs: "SMEs/NGOs Dashboard",
@@ -1524,6 +1526,7 @@ const getRoleDashboardName = (role) => {
     Interns: "Intern Dashboard",
     ProgramSponsor: "Program Sponsor Dashboard",
     Association: "Association Dashboard",
+    Associator: "Association Dashboard",
     Admin: "Admin Dashboard",
     admin: "Admin Dashboard",
     ADMIN: "Admin Dashboard",
@@ -1573,6 +1576,7 @@ const getRoleDescription = (role) => {
     Interns: "Access internship opportunities and career development",
     ProgramSponsor: "Manage intern programs and track placements",
     Association: "Network, collaborate, and build meaningful partnerships",
+    Associator: "Network, collaborate, and build meaningful partnerships",
     Admin: "Manage platform users, settings, and analytics",
     admin: "Manage platform users, settings, and analytics",
   };

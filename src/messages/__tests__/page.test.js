@@ -7,13 +7,13 @@ let mockPush, mockInvites
 jest.mock("react-router-dom", () => ({ __esModule: true, useLocation: () => ({ search: "" }), useNavigate: () => () => {}, Link: ({ children }) => children }), { virtual: true })
 jest.mock("../../services/settingsSync", () => ({ PERSON: "p", linkSetting: () => () => {}, saveSetting: (a, b, c, k, v) => global.localStorage.setItem(k, JSON.stringify(v)) }))
 jest.mock("../../shared/calendar/calendarUtils", () => ({ toDate: (v) => new Date(v), slotKey: (s) => `${s.date}_${s.timeSlots[0].start}` }))
-jest.mock("../service", () => ({ MAX_FILE: 10, mailbox: jest.fn(), watchMessages: jest.fn(), watchInvites: jest.fn(), loadPeople: jest.fn(), myName: jest.fn(), lookUpName: jest.fn(), sendMessage: jest.fn(), teammates: jest.fn(), markRead: jest.fn(), answerTermSheet: jest.fn(), uploadSigned: jest.fn(), confirmTime: jest.fn(), isInterview: (i) => i?.collection === "internCalendarEvents", answerInvite: jest.fn(), setDeleted: jest.fn() }))
+jest.mock("../service", () => ({ MAX_FILE: 10, mailbox: jest.fn(), watchMessages: jest.fn(), watchInvites: jest.fn(), loadPeople: jest.fn(), myName: jest.fn(), lookUpName: jest.fn(), sendMessage: jest.fn(), teammates: jest.fn(), markRead: jest.fn(), answerTermSheet: jest.fn(), uploadSigned: jest.fn(), confirmTime: jest.fn(), isInterview: (i) => i?.collection === "internCalendarEvents", answerInvite: jest.fn(), setDeleted: jest.fn(), isLeaving: jest.fn() }))
 
-const start = async (box = { uid: "me", readOnly: false }) => {
+const start = async (box = { uid: "me", readOnly: false }, leaving = []) => {
   localStorage.clear()
   api.mailbox.mockReturnValue(box); api.watchMessages.mockImplementation((u, f) => { mockPush = f; return () => {} }); api.watchInvites.mockImplementation((u, f) => { mockInvites = f; return () => {} })
   api.loadPeople.mockResolvedValue({ fund: { name: "Test Fund", role: "Funder", about: { path: "/x", action: "Open funding" }, stage: "Term sheet" } })
-  api.myName.mockResolvedValue("My Co"); api.lookUpName.mockResolvedValue(""); api.markRead.mockResolvedValue(); api.sendMessage.mockResolvedValue(); api.answerTermSheet.mockResolvedValue(); api.uploadSigned.mockResolvedValue("https://f/signed.pdf"); api.confirmTime.mockResolvedValue()
+  api.myName.mockResolvedValue("My Co"); api.lookUpName.mockResolvedValue(""); api.markRead.mockResolvedValue(); api.sendMessage.mockResolvedValue(); api.answerTermSheet.mockResolvedValue(); api.uploadSigned.mockResolvedValue("https://f/signed.pdf"); api.confirmTime.mockResolvedValue(); api.isLeaving.mockImplementation(async (id) => leaving.includes(id))
   await act(async () => { render(<MessagesPage />) })
 }
 const sheet = { id: "1", type: "inbox", from: "fund", to: "me", subject: "Termsheet Shared: Test", content: "Here it is", date: "2026-12-19T08:00:00Z", read: false, applicationId: "a1", attachments: ["https://f/sheet.pdf"] }
@@ -114,4 +114,36 @@ test("with no teammates, forwarding explains how to add them", async () => {
   await act(async () => { fireEvent.click(button("Forward to my team")) })
   expect(screen.getByText(/has their own sign-in yet/)).toBeTruthy()
   expect(screen.queryByRole("button", { name: "Forward" })).toBeNull()
+})
+
+test("someone being deleted keeps the thread, marked, but isn't offered as a new contact (ADM-11)", async () => {
+  await start(undefined, ["fund"])
+  await act(async () => mockPush([sheet]))
+  expect(screen.getAllByText("Being deleted").length).toBeGreaterThan(0)
+})
+
+test("after a time is confirmed the meeting stays, and can still be forwarded", async () => {
+  await start(); api.teammates.mockResolvedValue([{ uid: "busi", name: "Busi Mthembu" }]); api.confirmTime.mockResolvedValue({})
+  await act(async () => { mockPush([]); mockInvites([request]) })
+  fireEvent.click(screen.getByRole("button", { name: /10:00 to 11:00/ }))
+  await act(async () => { fireEvent.click(button("Confirm this time")) })
+  // The saved meeting comes back from the database, with no messages in the conversation.
+  await act(async () => mockInvites([{ ...request, status: "scheduled", scheduledDate: "2099-01-05T00:00:00Z", scheduledTimeSlot: { start: "10:00", end: "11:00" } }]))
+  expect(screen.getByRole("region", { name: "Meeting booked" }).textContent).toMatch(/Growth plan.*10:00 to 11:00/)
+  expect(screen.queryByRole("button", { name: "Confirm this time" })).toBeNull()
+  await act(async () => { fireEvent.click(button("Forward to my team")) })
+  fireEvent.change(screen.getByLabelText("Who should see this?"), { target: { value: "busi" } })
+  await act(async () => { fireEvent.click(button("Forward")) })
+  const sent = api.sendMessage.mock.calls.pop()[0]
+  expect(sent).toMatchObject({ to: "busi", subject: "Meeting booked: Growth plan" })
+  expect(sent.text).toMatch(/Booked for .*5 January.*, 10:00 to 11:00\./)
+  expect(sent.text).not.toMatch(/Times offered/)
+  expect(button("Forward to my team")).toBeTruthy()
+})
+
+test("a meeting that is over, or was cancelled, no longer shows as booked", async () => {
+  await start()
+  const slot = { scheduledTimeSlot: { start: "10:00", end: "11:00" } }
+  await act(async () => { mockPush([]); mockInvites([{ ...request, ...slot, status: "scheduled", scheduledDate: "2020-01-05T00:00:00Z" }, { ...request, ...slot, docId: "f", status: "cancelled", scheduledDate: "2099-01-05T00:00:00Z" }]) })
+  expect(screen.queryByRole("region", { name: "Meeting booked" })).toBeNull()
 })

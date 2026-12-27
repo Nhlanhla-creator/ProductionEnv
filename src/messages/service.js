@@ -8,6 +8,7 @@ import { answerInterview, answerMessage, INTERVIEWS, watchInterviews } from "../
 import { resolveOwner } from "../calendar/calendarStore"
 import { loadTeam } from "../mos/services/companyMeetings"
 import { isGenericName } from "./model"
+import { shownToOthers } from "../utils/listable"
 
 const messages = () => collection(db, "messages")
 export const MAX_FILE = 10 * 1024 * 1024
@@ -62,6 +63,16 @@ export async function lookUpName(uid) {
     } catch { /* not allowed to read it: try the next */ }
   }
   return ""
+}
+
+// ADM-11 PR B (27 Dec 2026): someone being deleted, or already anonymised, keeps their old conversations
+// (marked "Being deleted") but is no longer offered as a new contact.
+const PROFILE_KINDS = ["universalProfiles", "catalystProfiles", "cmfProfiles", "advisorProfiles", "investorProfiles", "internProfiles"]
+export async function isLeaving(uid) {
+  const found = await Promise.all(PROFILE_KINDS.map(async (name) => {
+    try { const snap = await getDoc(doc(db, name, uid)); return snap.exists() && !shownToOthers(snap) } catch { return false }
+  }))
+  return found.some(Boolean)
 }
 
 export async function myName(uid) {

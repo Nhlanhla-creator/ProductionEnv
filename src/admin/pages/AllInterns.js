@@ -36,6 +36,8 @@ import { collection, query, where, getDocs, doc, getDoc, updateDoc, deleteDoc } 
 import databaseService from "../../services/databaseService"
 import * as XLSX from 'xlsx';
 import DeleteRolesDialog from "../../components/account/DeleteRolesDialog"
+import DeletionNote from "../../components/account/DeletionNote"
+import { deletionNote } from "../../utils/listable"
 
 
 function AllInterns() {
@@ -152,6 +154,7 @@ const [internData, setInternData] = useState([]);
         return {
           id: index + 1,
           firestoreId: doc.id, 
+          deletion: deletionNote(doc.data()),
           username: fullName.toLowerCase().replace(/\s+/g, '_') + "_2024" || `intern_${index + 1}`,
           email: data.userEmail || formData.email || personalOverview.email || 'N/A', 
           fullName: fullName,
@@ -775,7 +778,7 @@ const handleBlock = async (intern) => {
                 <div className={styles.profileItem}>
                   <User size={16} />
                   <span>Full Name:</span>
-                  <span>{intern.fullName}</span>
+                  <span>{intern.fullName}<DeletionNote note={intern.deletion} /></span>
                 </div>
                 <div className={styles.profileItem}>
                   <Mail size={16} />
