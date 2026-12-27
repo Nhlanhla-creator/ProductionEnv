@@ -1,4 +1,7 @@
 export const roleRoutes = {
+  // BIG admins switch to the admin area from the profile menu (24 Dec 2026). Not offered in "Add New Role".
+  Admin: "/admin/dashboard",
+  admin: "/admin/dashboard",
   Investor: "/investor-profile",
   SME: "/profile",
   SMSE: "/profile",
