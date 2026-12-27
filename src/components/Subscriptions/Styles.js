@@ -591,25 +591,21 @@ const getBillingHistoryStyles = (userType = "investor") => {
       tabLabels: ["Subscription History", "Success Fee History"],
       tabKeys: ["billing-history", "billing-info"],
       showGrowthTools: false,
-      successFeeColumnNames: { transactionId: "Transaction ID", counterparty: "SMSE", dealValue: "Deal value", successFeeAmount: "Success fee amount(3%)" },
     },
     catalyst: {
       tabLabels: ["Subscription History", "Success Fee History"],
       tabKeys: ["billing-history", "billing-info"],
       showGrowthTools: false,
-      successFeeColumnNames: { transactionId: "Transaction ID", counterparty: "SMSE", dealValue: "Deal value", successFeeAmount: "Success fee amount(3%)" },
     },
     sme: {
       tabLabels: ["Subscription History", "Success Fee History", "Growth Tools"],
       tabKeys: ["billing-history", "billing-info", "payment-methods"],
       showGrowthTools: true,
-      successFeeColumnNames: { transactionId: "Transaction ID", counterparty: "Investor", dealValue: "Deal Value", successFeeAmount: "Success Fee Amount" },
     },
     cmf: {
       tabLabels: ["Subscription History", "Facilitation Fee History"],
       tabKeys: ["billing-history", "billing-info"],
       showGrowthTools: false,
-      successFeeColumnNames: { transactionId: "Transaction ID", counterparty: "Counterparty (SME / Funder)", dealValue: "Deal Value", successFeeAmount: "Facilitation Fee Amount" },
     },
   };
 

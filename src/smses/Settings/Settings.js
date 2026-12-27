@@ -7,7 +7,6 @@ import {
   collection, addDoc, query, where, 
   getDocs, onSnapshot, arrayUnion, arrayRemove, writeBatch, setDoc
 } from "firebase/firestore"
-import TwoFactorSetup from '../../TwoFactorSetup';
 import SmeAccessEditor from "./SmeAccessEditor"
 import {
   createDefaultSmeAccessPermissions,
@@ -76,9 +75,6 @@ export default function Settings() {
     roles: [],
   });
   // Add these state variables with your other useState declarations
-const [show2FASetup, setShow2FASetup] = useState(false);
-const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
-const [disabling2FA, setDisabling2FA] = useState(false);
 // Add these with your existing state declarations
 const [companyMembers, setCompanyMembers] = useState([]);
 const [showAddMemberModal, setShowAddMemberModal] = useState(false);
@@ -123,52 +119,6 @@ const updateEmailPreference = async (enabled) => {
   } finally {
     setLoading(false);
   }
-};
-
-// Add this useEffect to check 2FA status
-useEffect(() => {
-  const check2FAStatus = async () => {
-    const user = auth.currentUser;
-    if (user) {
-      const docRef = doc(db, "users", user.uid);
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) {
-        const data = docSnap.data();
-        setTwoFactorEnabled(data?.twoFactorEnabled || false);
-      }
-    }
-  };
-  check2FAStatus();
-}, []);
-
-// Add handler for disabling 2FA
-const handleDisable2FA = async () => {
-  if (!window.confirm('Are you sure you want to disable two-factor authentication? This will make your account less secure.')) {
-    return;
-  }
-
-  setDisabling2FA(true);
-  try {
-    const user = auth.currentUser;
-    await updateDoc(doc(db, "users", user.uid), {
-      twoFactorEnabled: false,
-      twoFactorSecret: null,
-      twoFactorSetupDate: null
-    });
-    setTwoFactorEnabled(false);
-    alert('Two-factor authentication has been disabled.');
-  } catch (error) {
-    console.error('Error disabling 2FA:', error);
-    alert('Failed to disable 2FA. Please try again.');
-  } finally {
-    setDisabling2FA(false);
-  }
-};
-
-// Handler for successful 2FA setup
-const handle2FASetupSuccess = () => {
-  setTwoFactorEnabled(true);
-  alert('Two-factor authentication has been enabled successfully!');
 };
 
 // Call this in your useEffect when companyId changes
@@ -1871,133 +1821,6 @@ const handleUpdateRole = async (memberId, newRole) => {
       </p>
     </div>
 
-    {/* Two-Factor Authentication Section */}
-    <div style={{
-      backgroundColor: colors.backgroundBrown,
-      borderRadius: "12px",
-      padding: "1.5rem",
-      marginBottom: "2rem",
-      border: `1px solid ${colors.lightBrown}`,
-    }}>
-      <div style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: "1rem",
-      }}>
-        <div>
-          <h3 style={{
-            color: colors.textBrown,
-            fontSize: "1.1rem",
-            fontWeight: "600",
-            margin: "0 0 0.5rem 0",
-          }}>
-            Two-Factor Authentication
-          </h3>
-          <p style={{
-            color: "#6B6B6B",
-            fontSize: "0.95rem",
-            margin: 0,
-            lineHeight: 1.5,
-          }}>
-            Add an extra layer of security to your account by requiring a code from your authenticator app in addition to your password.
-          </p>
-        </div>
-        <div style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "0.75rem",
-        }}>
-          <span style={{
-            padding: "0.5rem 1rem",
-            backgroundColor: twoFactorEnabled ? "#E6F3EC" : "#fee2e2",
-            color: twoFactorEnabled ? "#065f46" : "#991b1b",
-            borderRadius: "8px",
-            fontSize: "0.875rem",
-            fontWeight: "600",
-          }}>
-            {twoFactorEnabled ? "Enabled" : "Disabled"}
-          </span>
-        </div>
-      </div>
-
-      {twoFactorEnabled ? (
-        <div style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "1rem",
-          padding: "1rem",
-          backgroundColor: "#E6F3EC",
-          borderRadius: "8px",
-          border: "1px solid #a7f3d0",
-        }}>
-          <div style={{ flex: 1 }}>
-            <p style={{
-              color: "#065f46",
-              fontSize: "0.95rem",
-              margin: 0,
-              fontWeight: "500",
-            }}>
-              ✓ Two-factor authentication is active and protecting your account
-            </p>
-          </div>
-          <button
-            onClick={handleDisable2FA}
-            disabled={disabling2FA}
-            style={{
-              padding: "0.75rem 1.5rem",
-              backgroundColor: "#dc2626",
-              color: "white",
-              border: "none",
-              borderRadius: "8px",
-              fontSize: "0.9rem",
-              fontWeight: "500",
-              cursor: disabling2FA ? "not-allowed" : "pointer",
-              opacity: disabling2FA ? 0.7 : 1,
-            }}
-          >
-            {disabling2FA ? "Disabling..." : "Disable 2FA"}
-          </button>
-        </div>
-      ) : (
-        <div style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "1rem",
-          padding: "1rem",
-          backgroundColor: "#FFF1DC",
-          borderRadius: "8px",
-          border: "1px solid #F5D7A8",
-        }}>
-          <div style={{ flex: 1 }}>
-            <p style={{
-              color: "#92400e",
-              fontSize: "0.95rem",
-              margin: 0,
-              fontWeight: "500",
-            }}>
-              ⚠ Your account is not protected by two-factor authentication
-            </p>
-          </div>
-          <button
-            onClick={() => setShow2FASetup(true)}
-            style={{
-              padding: "0.75rem 1.5rem",
-              backgroundColor: colors.primaryBrown,
-              color: "white",
-              border: "none",
-              borderRadius: "8px",
-              fontSize: "0.9rem",
-              fontWeight: "500",
-              cursor: "pointer",
-            }}
-          >
-            Enable 2FA
-          </button>
-        </div>
-      )}
-    </div>
-
     {/* Password Change Section */}
     <form onSubmit={handleSubmit}>
       <div style={{ display: "grid", gap: "2rem", maxWidth: "600px" }}>
@@ -2694,13 +2517,6 @@ const handleUpdateRole = async (memberId, newRole) => {
   }
 `}</style>
 
-{show2FASetup && (
-  <TwoFactorSetup
-    isOpen={show2FASetup}
-    onClose={() => setShow2FASetup(false)}
-    onSuccess={handle2FASetupSuccess}
-  />
-)}
     </div>
     
   )
