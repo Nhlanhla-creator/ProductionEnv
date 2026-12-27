@@ -33,3 +33,22 @@ test("once opened, the tender can't be changed or reopened", () => {
   expect(screen.queryByText("Open again")).toBeNull();
   expect(screen.getByText(/can't be changed or opened again/)).toBeTruthy();
 });
+
+test("bids that are still loading, or didn't load, never read as no bids", () => {
+  const opened = { ...base, computedStatus: "Closed", sealed: false, opened: true };
+  mockTender = { ...opened, bidsWait: "failed" };
+  const { unmount } = render(<ProcurementRequestsPage />);
+  fireEvent.click(screen.getByText("Bids not loaded"));
+  expect(screen.getByRole("alert").textContent).toMatch(/couldn't load the bids/);
+  expect(screen.queryByText("No bids were sent.")).toBeNull();
+  unmount();
+  mockTender = { ...opened, bidsWait: "loading" };
+  const again = render(<ProcurementRequestsPage />);
+  fireEvent.click(screen.getByText("Loading bids"));
+  expect(screen.queryByText("No bids were sent.")).toBeNull();
+  again.unmount();
+  mockTender = { ...opened, bidsWait: null };
+  render(<ProcurementRequestsPage />);
+  fireEvent.click(screen.getByText("0 bids"));
+  expect(screen.getByText("No bids were sent.")).toBeTruthy();
+});

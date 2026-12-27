@@ -42,7 +42,7 @@ const PHONE_CSS = `
 
 const sealedText = { margin: 0, padding: "18px 0", fontSize: "0.95rem", lineHeight: 1.55, color: "var(--wl-text, #4A352F)" }
 
-const bidsLabel = (t) => (t.outside ? "Outside BIG" : t.sealed ? "Sealed" : `${t.bidsCount} ${t.bidsCount === 1 ? "bid" : "bids"}`)
+const bidsLabel = (t) => (t.outside ? "Outside BIG" : t.sealed ? "Sealed" : t.bidsWait === "failed" ? "Bids not loaded" : t.bidsWait ? "Loading bids" : `${t.bidsCount} ${t.bidsCount === 1 ? "bid" : "bids"}`)
 
 function ScorePill({ value, highlight = false, onClick, title }) {
   const known = value !== null && value !== undefined && Number.isFinite(Number(value))
@@ -649,7 +649,7 @@ export default function ProcurementRequestsPage() {
                       gap: "6px",
                     }}
                   >
-                    <Users size={14} /> {activeTender.sealed || activeTender.outside ? "About the bids" : `View ${bidsLabel(activeTender)}`}
+                    <Users size={14} /> {activeTender.sealed || activeTender.outside || activeTender.bidsWait ? "About the bids" : `View ${bidsLabel(activeTender)}`}
                   </button>
 
                   {/* Manual Status Override Action */}
@@ -764,7 +764,7 @@ export default function ProcurementRequestsPage() {
                   {activeBidsTender.tenderNumber} • {activeBidsTender.department}
                 </div>
                 <h2 style={{ margin: "2px 0 0", fontSize: "1.18rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
-                  {activeBidsTender.sealed || activeBidsTender.outside ? "Bids" : bidsLabel(activeBidsTender)} for {activeBidsTender.tenderName}
+                  {activeBidsTender.sealed || activeBidsTender.outside || activeBidsTender.bidsWait ? "Bids" : bidsLabel(activeBidsTender)} for {activeBidsTender.tenderName}
                 </h2>
               </div>
 
@@ -791,7 +791,7 @@ export default function ProcurementRequestsPage() {
                     <>
                       <span><strong style={{ fontWeight: 600 }}>Open the bids now?</strong> After this, the tender can't be changed or opened to new bids, and suppliers can't change theirs.</span>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-                        <button type="button" disabled={opening === "busy"} onClick={async () => { setOpening("busy"); await openTenderBids(activeBidsTender.id); setOpening(null) }} style={mainButton}>{opening === "busy" ? "Opening…" : "Yes, open the bids"}</button>
+                        <button type="button" disabled={opening === "busy"} onClick={async () => { setOpening("busy"); if (!(await openTenderBids(activeBidsTender.id))) setOpening(null) }} style={mainButton}>{opening === "busy" ? "Opening…" : "Yes, open the bids"}</button>
                         <button type="button" onClick={() => setOpening(null)} style={plainButton}>Not yet</button>
                       </div>
                     </>
@@ -802,6 +802,8 @@ export default function ProcurementRequestsPage() {
                     </>
                   )}
                 </div>
+              ) : activeBidsTender.bidsWait ? (
+                <p role={activeBidsTender.bidsWait === "failed" ? "alert" : "status"} style={sealedText}>{activeBidsTender.bidsWait === "failed" ? "We couldn't load the bids. Refresh the page to try again." : "Loading the bids…"}</p>
               ) : activeBidsTender.respondents.length === 0 ? (
                 <div
                   style={{
