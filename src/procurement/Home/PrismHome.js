@@ -6,7 +6,9 @@ import { Link } from "react-router-dom"
 import { ArrowRight, CheckCircle2 } from "lucide-react"
 import { BRAND, INK, KIT_CSS, RADIUS, TYPE, ui } from "../../design/kit"
 import { firstName, greeting } from "../../advisors/advisorModel"
-import { GOALS, MODULES, daysTo, needsYou } from "../data/modules"
+import { publicId, useMyPublished } from "../../opportunities/corporateTenders"
+import { auth } from "../../firebaseConfig"
+import { GOALS, MODULES, daysTo, isOpenTender, needsYou } from "../data/modules"
 import { profileProgress } from "../data/profileSteps"
 import { usePrismGoals } from "../hooks/usePrismGoals"
 import { usePrismRecords } from "../hooks/prismRecords"
@@ -16,7 +18,6 @@ const h2 = { ...TYPE.h2, margin: 0, color: INK.ink }
 const colourOf = (id) => MODULES.find((m) => m.id === id)?.colour
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 const dueOf = (t) => t.revisedDueDate || t.dueDate
-const isOpen = (t) => t.statusOverride !== "Closed" && (daysTo(dueOf(t)) ?? 0) >= 0
 
 function Ring({ value }) {
   const c = 2 * Math.PI * 42
@@ -64,6 +65,8 @@ export default function PrismHome() {
   const programmes = usePrismRecords("programmes")
   const requests = usePrismRecords("requests")
   const shortlist = usePrismRecords("shortlist")
+  const uid = auth.currentUser?.uid || null
+  const shared = useMyPublished(uid)
 
   const page = { background: INK.canvas, minHeight: "100%", padding: "24px clamp(12px, 3vw, 32px) 48px", boxSizing: "border-box", fontFamily: TYPE.body.fontFamily, fontSize: 15, color: INK.body, display: "grid", gap: 24, alignContent: "start" }
 
@@ -76,9 +79,9 @@ export default function PrismHome() {
     )
   }
 
-  const open = tenders.records.filter(isOpen)
+  const open = tenders.records.filter((t) => isOpenTender(t))
   const members = programmes.records.reduce((n, p) => n + (p.members || []).length, 0)
-  const todo = needsYou({ tenders: tenders.records, requests: requests.records })
+  const todo = needsYou({ tenders: tenders.records, requests: requests.records, published: Object.fromEntries(tenders.records.map((t) => [t.id, shared[publicId(uid, t.id)]])) })
   const progress = profileProgress(goals, profile)
   const contact = firstName(profile?.organisation?.primaryContact?.name)
   const coming = open.filter((t) => daysTo(dueOf(t)) !== null).sort((a, b) => daysTo(dueOf(a)) - daysTo(dueOf(b))).slice(0, 4)

@@ -40,6 +40,11 @@ const idOf = (name) => activeLeaves.find((l) => l.category.toLowerCase() === nam
 export const offeringsIn = (category) => (OFFERINGS[category] ? OFFERINGS[category].map(idOf).filter(Boolean) : suggestOfferings(category || "", { limit: 4 }).map((l) => l.id));
 export const offeringsFor = (categories = []) => [...new Set((categories || []).flatMap(offeringsIn))];
 
+/** The profile as matching reads it, without its target market: who a supplier sells to isn't what it sells. */
+export const offerOnly = (profile) => (profile?.productsServices?.targetMarket ? { ...profile, productsServices: { ...profile.productsServices, targetMarket: "" } } : profile || {});
+/** Has it said what it sells? Without that there is nothing to match. */
+export const saysWhatItSells = (profile) => !!extractSupplierDescriptiveText(offerOnly(profile));
+
 /** One document's status from My Documents: verified, checking (uploaded, not yet checked), rejected or missing. */
 export const docStatusFrom = (profile) => (label) => {
   const url = getDocumentUrlFromAnyLocation(label, profile);
@@ -87,8 +92,8 @@ const tone = (f) => (f === null ? "unknown" : f >= 0.7 ? "good" : f >= 0.4 ? "pa
  * corporate. The corporate's line never gives the supplier's turnover, only whether the size suits it.
  */
 export function tenderMatch(tender, profile) {
-  const p = profile || {};
-  if (!extractSupplierDescriptiveText(p)) {
+  const p = offerOnly(profile);
+  if (!saysWhatItSells(p)) {
     return { score: null, reasons: [{ key: "offer", tone: "unknown", you: "Add your products and services to your profile to see how well this fits.", them: "This supplier hasn't said what it offers." }] };
   }
   const offer = offerFit(tender, p);

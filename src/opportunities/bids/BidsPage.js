@@ -344,7 +344,7 @@ function TenderPage({ a, paid, mine, bid, sent, toggleSave, onBack, backLabel, o
             <div style={{ display: "flex", gap: 14, alignItems: "center" }}>{readyOf(a).total > 0 && <Ring value={readyOf(a).ready} total={readyOf(a).total} size={64} colour={readyOf(a).ready === readyOf(a).total ? STATUS.good : STATUS.warn} label={a.readWord} />}<div style={{ display: "grid", gap: 2 }}><h2 style={{ ...TYPE.h3, margin: 0, color: INK.ink }}>Can we bid?</h2><span style={{ ...TYPE.meta, fontWeight: 400, color: INK.muted }}>{a.readWord}</span></div></div>
             <Gates a={a} />
             {a.partner && <div style={{ background: INK.warm, borderRadius: 10, padding: "12px 14px", ...TYPE.small, display: "grid", gap: 8 }}><span><strong style={{ color: INK.ink }}>Partner route.</strong> A joint venture or subcontract with a firm that holds the grading or certificate can close this gap.</span><a href="/requests/products-services" style={{ ...ui.button, justifySelf: "start" }}>Find a partner</a></div>}
-            <a href="/my-documents" style={{ ...ui.button, justifySelf: "start" }}>Fix gaps in My Documents</a>
+            {readyOf(a).total > readyOf(a).ready && <a href="/my-documents" style={{ ...ui.button, justifySelf: "start" }}>Fix gaps in My Documents</a>}
           </Card>
         </aside>
       </div>

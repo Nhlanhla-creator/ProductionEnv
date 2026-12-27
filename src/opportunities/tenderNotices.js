@@ -48,12 +48,9 @@ export const corporateNotices = (tenders, now = Date.now()) =>
     title: "Your tender has closed", message: `${t.title} has closed. Open the bids when you're ready to compare them.`,
   }));
 
-export function useSupplierNotices() {
-  const sme = useSme();
-  const profile = sme.profile || {};
-  const { tenders, sent } = useCorporateTenders(sme.uid || null, !!sme.uid && mayBidForCorporates(profile, isNgoProfileData(profile)));
+/** The buyers' side of recent bids, by tender id. A supplier may read any tender it has bid on. */
+export function useTendersBidOn(sent) {
   const [asked, setAsked] = useState({});
-  // The buyers' side of recent bids. A supplier may read any tender it has bid on.
   const recent = sent.filter((b) => Date.now() - date(b.sentAt) < 180 * DAY).map((b) => b.tenderId).sort().slice(0, 30).join(",");
   useEffect(() => {
     let live = true;
@@ -62,6 +59,14 @@ export function useSupplierNotices() {
       .then((rows) => live && setAsked(Object.fromEntries(rows)));
     return () => { live = false; };
   }, [recent]);
+  return asked;
+}
+
+export function useSupplierNotices() {
+  const sme = useSme();
+  const profile = sme.profile || {};
+  const { tenders, sent } = useCorporateTenders(sme.uid || null, !!sme.uid && mayBidForCorporates(profile, isNgoProfileData(profile)));
+  const asked = useTendersBidOn(sent);
   const key = JSON.stringify([tenders.map((t) => [t.id, t.updated_at]), sent.map((b) => b.id), Object.keys(asked)]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => [...supplierNotices(tenders, sent, profile), ...openedNotices(sent, asked)], [key, sme.profile]);

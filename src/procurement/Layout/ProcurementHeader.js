@@ -31,7 +31,7 @@ function ProcurementHeader() {
   const name = useOurName(profile) || userName
 
   const { unreadCount } = useMessages(user)
-  const { availableRoles, selectedRole, addRole, removeRole } = useRoles()
+  const { availableRoles, selectedRole, addRole } = useRoles()
 
   return (
     <Header

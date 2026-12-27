@@ -13,9 +13,10 @@ import { DEFAULT_PROCUREMENT_DEMAND } from "../data/defaultDemandContext"
 import { FALLBACK_MOCK_SUPPLIERS, SAMPLE_SUPPLIERS } from "../data/mockSuppliersFallback"
 import { annualRevenueRand } from "../../utils/revenueFigures"
 import { NOT_PROVIDED, bbbeeLabel, categoriesOf, documentsOnRecord, given, isNgoSupplier, isSupplier, leadTimeOf, passportFor } from "../data/supplierFacts"
+import { visibleDocs } from "../../utils/listable"
 import { samplesAllowed } from "../../utils/siteMode"
 import { accountKey } from "./prismRecords"
-import { offeringsFor } from "../../opportunities/tenderMatch"
+import { offerOnly, offeringsFor, saysWhatItSells } from "../../opportunities/tenderMatch"
 import { useTenantScope } from "../../context/TenantScopeContext"
 
 /**
@@ -61,7 +62,7 @@ export const mapProcurementSupplier = (data, id, demandContext, ratingsData = {}
 
   // Some provinces are saved as codes: "northern_cape" is Northern Cape
   const words = (v) => (typeof v === "string" ? v.replace(/_/g, " ") : v)
-  const spoken = { ...data, entityOverview: { ...entity, province: words(entity.province), location: words(entity.location) } }
+  const spoken = { ...offerOnly(data), entityOverview: { ...entity, province: words(entity.province), location: words(entity.location) } }
   const matchResult = calculateEnhancedMatchScore(nearest(demandContext, spoken), spoken, ratingsData)
   const aiData = cachedAi[id] || null
   const primaryScore = matchResult.totalScore || 0
@@ -271,11 +272,13 @@ export function useProcurementMatches(customDemand = null) {
 
       // 3. Map & score live suppliers: SMEs, and NGOs that earn income
       const otherIds = new Set(others.flatMap((o) => (o?.docs || []).map((d) => d.id.replace(/_cmf$/, ""))))
-      const liveSuppliers = (profilesSnap?.docs || [])
+      const liveSuppliers = visibleDocs(profilesSnap?.docs)
         .filter((d) => d.id !== currentUserId && isSupplier({ ...d.data(), id: d.id }, otherIds))
         .map((d) => {
           const rawData = { id: d.id, ...d.data() }
-          return mapProcurementSupplier(rawData, d.id, demandContext, ratingsData, cachedAi)
+          const row = mapProcurementSupplier(rawData, d.id, demandContext, ratingsData, cachedAi)
+          // A supplier that hasn't said what it sells can't be matched, so it can't be preferred either
+          return saysWhatItSells(rawData) ? row : withoutMatch(row)
         })
 
       // 4. Samples join real suppliers in white-label demos and on the test site only
