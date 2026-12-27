@@ -24,7 +24,8 @@ class DatabaseService {
 
   toggleDatabase() {
     const newDatabase = this.currentDatabase === 'testing' ? 'production' : 'testing';
-    return this.setDatabase(newDatabase);
+    this.setDatabase(newDatabase);
+    return newDatabase; // callers compare the name, to warn before live data is changed
   }
 
   getFirestore() {

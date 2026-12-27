@@ -5,7 +5,6 @@ import {
   Search,
   Filter,
   Download,
-  Plus,
   Eye,
   Edit,
   Trash2,
@@ -57,14 +56,7 @@ function MainUsers() {
   const [selectedUser, setSelectedUser] = useState(null)
   const [showViewModal, setShowViewModal] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
-  const [showAddModal, setShowAddModal] = useState(false)
   const [editFormData, setEditFormData] = useState({})
-  const [addFormData, setAddFormData] = useState({
-    username: "",
-    email: "",
-    companyName: "",
-    status: "pending",
-  })
   const [activeTab, setActiveTab] = useState("profile")
   const [currentPage, setCurrentPage] = useState(1)
   const [itemsPerPage] = useState(10)
@@ -106,7 +98,7 @@ function MainUsers() {
           if (timestamp && timestamp.toDate) {
             return timestamp.toDate().toISOString().split('T')[0];
           }
-          return timestamp || new Date().toISOString().split('T')[0];
+          return timestamp || null; // never today's date in place of a missing one
         };
         
         const createdAt = formatFirestoreDate(userData.createdAt);
@@ -345,40 +337,6 @@ function MainUsers() {
     }
   };
 
-  const handleAddUser = async () => {
-    try {
-      setLoading(true);
-      // Note: This just adds to Firestore, not to Firebase Auth
-      const db = getCurrentDb();
-      const usersRef = collection(db, 'users');
-      const newUserRef = doc(usersRef);
-      
-      await updateDoc(newUserRef, {
-        username: addFormData.username,
-        email: addFormData.email,
-        companyName: addFormData.companyName,
-        status: addFormData.status,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      });
-      
-      await fetchMainUsers();
-      setShowAddModal(false);
-      setAddFormData({
-        username: "",
-        email: "",
-        companyName: "",
-        status: "pending",
-      });
-      alert("User created successfully!");
-    } catch (error) {
-      console.error("Error creating user:", error);
-      alert(`Error creating user: ${error.message}`);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const exportToExcel = () => {
     try {
       const dataToExport = filteredUsers;
@@ -459,7 +417,7 @@ function MainUsers() {
   };
 
   const formatDate = (dateString) => {
-    if (!dateString) return "N/A";
+    if (!dateString || Number.isNaN(new Date(dateString).getTime())) return "Not recorded";
     return new Date(dateString).toLocaleDateString("en-US", {
       year: "numeric",
       month: "short",
@@ -538,10 +496,6 @@ function MainUsers() {
           <button className={styles.actionButton} onClick={exportToExcel}>
             <Download size={16} />
             Export to Excel
-          </button>
-          <button className={styles.primaryButton} onClick={() => setShowAddModal(true)}>
-            <Plus size={16} />
-            Add User
           </button>
         </div>
       </div>
@@ -819,96 +773,6 @@ function MainUsers() {
                   >
                     <Save size={16} />
                     Save Changes
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Add User Modal */}
-      {showAddModal && (
-        <div className={styles.modalOverlay} onClick={() => setShowAddModal(false)}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <div className={styles.modalHeader}>
-              <div className={styles.modalTitle}>
-                <h2>Add New User</h2>
-                <p>Create a new authentication user</p>
-              </div>
-              <button
-                className={styles.closeButton}
-                onClick={() => setShowAddModal(false)}
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className={styles.modalBody}>
-              <div className={styles.editForm}>
-                <div className={styles.formSection}>
-                  <h3>User Information</h3>
-                  <div className={styles.formGrid}>
-                    <div className={styles.formGroup}>
-                      <label>Username *</label>
-                      <input
-                        type="text"
-                        value={addFormData.username}
-                        onChange={(e) => setAddFormData({...addFormData, username: e.target.value})}
-                        className={styles.formInput}
-                        placeholder="Enter username"
-                      />
-                    </div>
-                    <div className={styles.formGroup}>
-                      <label>Email *</label>
-                      <input
-                        type="email"
-                        value={addFormData.email}
-                        onChange={(e) => setAddFormData({...addFormData, email: e.target.value})}
-                        className={styles.formInput}
-                        placeholder="Enter email"
-                      />
-                    </div>
-                    <div className={styles.formGroup}>
-                      <label>Company Name *</label>
-                      <input
-                        type="text"
-                        value={addFormData.companyName}
-                        onChange={(e) => setAddFormData({...addFormData, companyName: e.target.value})}
-                        className={styles.formInput}
-                        placeholder="Enter company name"
-                      />
-                    </div>
-                    <div className={styles.formGroup}>
-                      <label>Status</label>
-                      <select
-                        value={addFormData.status}
-                        onChange={(e) => setAddFormData({...addFormData, status: e.target.value})}
-                        className={styles.formSelect}
-                      >
-                        <option value="pending">Pending</option>
-                        <option value="active">Active</option>
-                        <option value="blocked">Blocked</option>
-                        <option value="suspended">Suspended</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                <div className={styles.formActions}>
-                  <button
-                    className={styles.cancelButton}
-                    onClick={() => setShowAddModal(false)}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    className={styles.saveButton}
-                    onClick={handleAddUser}
-                    disabled={!addFormData.username || !addFormData.email || !addFormData.companyName}
-                  >
-                    <Check size={16} />
-                    Create User
                   </button>
                 </div>
               </div>

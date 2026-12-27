@@ -25,7 +25,7 @@ test("an account saved under two spellings lists the role once", () => {
 
 test("people don't see the word Associator on these pages", () => {
   const read = (f) => fs.readFileSync(path.join(__dirname, "../..", f), "utf8");
-  ["associator/AssociateSidebar/sidebar.js", "associator/MyBillings/billings.js", "associator/MyDashboard/dashboard.js", "App.js"].forEach((f) =>
+  ["associator/AssociateSidebar/sidebar.js", "associator/MyDashboard/dashboard.js", "App.js"].forEach((f) =>
     expect(read(f)).not.toMatch(/["'>]Associator (Portal|Pro|Dashboard|Profile)["'<]/));
 });
 

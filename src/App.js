@@ -66,6 +66,7 @@ const AdminSidebar = lazyPage(() => import("./admin/layout/AdminSidebar"))
 const AdminHeader = lazyPage(() => import("./admin/layout/AdminHeader"))
 const AdminDashboard = lazyPage(() => import("./admin/pages/AdminDashboard"))
 const AllSMEs = lazyPage(() => import("./admin/pages/AllSMEs"))
+const MainUsers = lazyPage(() => import("./admin/pages/MainUsers"))
 const AllInvestors = lazyPage(() => import("./admin/pages/AllInvestors"))
 const AllCatalysts = lazyPage(() => import("./admin/pages/AllCatalysts"))
 const AllAdvisors = lazyPage(() => import("./admin/pages/AllAdvisors"))
@@ -180,14 +181,11 @@ const ProfileTracker = lazyPage(() => import("./advisors/AdvisorProfile/advisorT
 const AssociateHeader = lazyPage(() => import("./associator/AssociateHeader/header"))
 const AssociateSidebar = lazyPage(() => import("./associator/AssociateSidebar/sidebar"))
 const AssociatorDashboard = lazyPage(() => import("./associator/MyDashboard/dashboard"))
-const AssociatorMatches = lazyPage(() => import("./associator/MyMatches/matches"))
 const AssociatorEcosystem = lazyPage(() => import("./associator/MyMemberEcosystem/ecosystem"))
 const AssociatorMessages = lazyPage(() => import("./associator/MyMessages/messages"))
 const AssociatorCalendar = lazyPage(() => import("./associator/MyCalender/calender"))
 const AssociatorDocuments = lazyPage(() => import("./associator/MyDocuments/documents"))
-const AssociatorBillings = lazyPage(() => import("./associator/MyBillings/billings"))
 const AssociatorPortfolio = lazyPage(() => import("./associator/MyPortfolios/portfolio"))
-const AssociatorInsights = lazyPage(() => import("./associator/BigInsights/insights"))
 const AssociateSettings = lazyPage(() => import("associator/Settings/settings"))
 const AssociatorUniversalProfile = lazyPage(() => import("./associator/UniversalProfile/AssociatorUniversalProfile"))
 const AssociatorInstructions = lazyPage(() => import("./associator/UniversalProfile/Instructions"))
@@ -199,10 +197,6 @@ const InvestorEcosystem = lazyPage(() => import("./associator/MyMemberEcosystem/
 const AdvisorEcosystem = lazyPage(() => import("./associator/MyMemberEcosystem/AdvisorEcosystem"))
 const CatalystEcosystem = lazyPage(() => import("./associator/MyMemberEcosystem/CatalystEcosystem"))
 const AssociationSubscriptions = lazyPage(() => import("./associator/MyDashboard/Subscriptions"))
-const AssociationAdminGovernance = lazyPage(() => import("./associator/MyDashboard/AdminGovernance"))
-const AssociationUsersMarketplace = lazyPage(() => import("./associator/MyDashboard/UsersMarketplace"))
-const AssociationPilotsCaseStudies = lazyPage(() => import("./associator/MyDashboard/PilotsCaseStudies"))
-const AssociationSurveys = lazyPage(() => import("./associator/MyDashboard/Surveys"))
 const CMFSidebar = lazyPage(() => import("./cmf/CMFSidebar/CMFSidebar"))
 const CMFHeader = lazyPage(() => import("./cmf/CMFHeader/CMFHeader"))
 const CMFUniversalProfile = lazyPage(() => import("./cmf/CMFUniversalProfile/CMFUniversalProfile"))
@@ -1534,6 +1528,7 @@ function App() {
         <Route path="/admin/dashboard" element={withAdminProtection(AdminDashboard)} />
         <Route path="/admin/team" element={withAdminProtection(Team)} />
         <Route path="/admin/smes" element={withAdminProtection(AllSMEs)} />
+        <Route path="/admin/main-users" element={withAdminProtection(MainUsers)} />
         <Route path="/admin/investors" element={withAdminProtection(AllInvestors)} />
         <Route path="/admin/catalysts" element={withAdminProtection(AllCatalysts)} />
         <Route path="/admin/advisors" element={withAdminProtection(AllAdvisors)} />
@@ -1851,14 +1846,14 @@ function App() {
         {/* ─── Associator Dashboard Routes ──────────────────────────────────────── */}
         <Route path="/associator-dashboard" element={withProtection(AssociatorDashboard, {}, renderAssociatorRoute)} />
         <Route path="/associator-profile" element={withProtection(AssociatorUniversalProfile, {}, renderAssociatorRoute)} />
-        <Route path="/associator-matches" element={withProtection(AssociatorMatches, {}, renderAssociatorRoute)} />
+        <Route path="/associator-matches" element={<Navigate to="/associator-ecosystem" replace />} />
         <Route path="/associator-ecosystem" element={withProtection(AssociatorEcosystem, {}, renderAssociatorRoute)} />
         <Route path="/associator-messages" element={withProtection(AssociatorMessages, {}, renderAssociatorRoute)} />
         <Route path="/associator-calendar" element={withProtection(Calendar, { role: "associator" }, renderAssociatorRoute)} />
         <Route path="/associator-documents" element={withProtection(AssociatorDocuments, {}, renderAssociatorRoute)} />
-        <Route path="/associator-billings" element={withProtection(AssociatorBillings, {}, renderAssociatorRoute)} />
+        <Route path="/associator-billings" element={<Navigate to="/associator/billing/info" replace />} />
         <Route path="/associator-portfolio" element={withProtection(AssociatorPortfolio, {}, renderAssociatorRoute)} />
-        <Route path="/associator-insights" element={withProtection(AssociatorInsights, {}, renderAssociatorRoute)} />
+        <Route path="/associator-insights" element={<Navigate to="/associator-portfolio" replace />} />
         <Route path = "/associator-settings" element = {withProtection(AssociateSettings, {}, renderAssociatorRoute)} />
 
         {/* Associator Universal Profile Sub-Routes */}
@@ -1880,10 +1875,10 @@ function App() {
 
         {/* ─── Associator Admin Dashboard Routes (New) ───────────────────────────── */}
         <Route path="/associator-dashboard/subscriptions" element={withProtection(AssociationSubscriptions, {}, renderAssociatorRoute)} />
-        <Route path="/associator-dashboard/governance" element={withProtection(AssociationAdminGovernance, {}, renderAssociatorRoute)} />
-        <Route path="/associator-dashboard/marketplace" element={withProtection(AssociationUsersMarketplace, {}, renderAssociatorRoute)} />
-        <Route path="/associator-dashboard/pilot" element={withProtection(AssociationPilotsCaseStudies, {}, renderAssociatorRoute)} />
-        <Route path="/associator-dashboard/surveys" element={withProtection(AssociationSurveys, {}, renderAssociatorRoute)} />
+        <Route path="/associator-dashboard/governance" element={<Navigate to="/associator-documents" replace />} />
+        <Route path="/associator-dashboard/marketplace" element={<Navigate to="/associator-ecosystem" replace />} />
+        <Route path="/associator-dashboard/pilot" element={<Navigate to="/associator-dashboard" replace />} />
+        <Route path="/associator-dashboard/surveys" element={<Navigate to="/associator-dashboard" replace />} />
         {/* ──────────────────────────────────────────────────────────────────────── */}
 
         {/* Protected Capital Market Facilitator (CMF) Routes */}
