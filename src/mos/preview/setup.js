@@ -473,7 +473,7 @@ function SectorPackPage({ go }) {
         ) : <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{pack.downtime.map((d) => <Pill key={d} color={T.ink} bg="#F2F2F2">{d}</Pill>)}</div>}
         <Note>Each code maps to a time bucket, so every lost hour lands in availability or utilisation automatically.</Note>
       </Card>
-      <Note>Default KPIs for each sector and service are switched on under MOS, KPIs and targets, so they are set up in one place.</Note>
+      <Note>Default KPIs for each sector and service are switched on under KPIs and targets, so they are set up in one place.</Note>
     </div>
   );
 }
@@ -709,24 +709,30 @@ const SETUP_PAGES = {
   "/mos/setup/access": AccessPage,
 };
 
-// Side by side on a computer; on a phone the menu sits above the page and the checklist uses the full width.
+// Side by side on a computer; on a phone the menu is one row to swipe above the page and the checklist uses the full width.
 const SETUP_CSS = `.gs-setup{display:grid;grid-template-columns:minmax(200px,230px) minmax(0,1fr);gap:16px;align-items:start}
 .gs-setup>nav{position:sticky;top:12px}.gs-step{grid-template-columns:34px minmax(0,1fr) auto}
-@media (max-width:760px){.gs-setup{grid-template-columns:minmax(0,1fr)}.gs-setup>nav{position:static}.gs-step{grid-template-columns:34px minmax(0,1fr)}.gs-step>:last-child{grid-column:2}}`;
+@media (max-width:760px){.gs-setup{grid-template-columns:minmax(0,1fr)}.gs-setup>nav{position:static;display:flex;gap:4px;overflow-x:auto}.gs-setup>nav>button{width:auto!important;flex:none;min-height:44px;white-space:nowrap}.gs-step{grid-template-columns:34px minmax(0,1fr)}.gs-step>:last-child{grid-column:2}}`;
 
 /** Settings-style layout: menu on the left, the chosen setup page on the right. */
-export function SetupArea({ path, go }) {
+// On a phone, brings the open page into view in the row without moving the screen.
+const showInRow = (el) => { const row = el?.parentElement; if (row && row.scrollWidth > row.clientWidth) row.scrollLeft = el.offsetLeft - row.offsetLeft - 12; };
+
+export function SetupArea({ path, go, children }) {
   const Page = SETUP_PAGES[path] || Checklist;
+  const acc = useAccess();
+  // KPIs and targets is also open to function heads, who do not open the rest of Setup.
+  const pages = SETUP.pages.filter((p) => (p.path.startsWith("/mos/setup") ? acc.setup : acc.canPage(p.path)));
   const [steps] = useSetupSteps();
   const statusOf = (p) => steps.find((s) => s.path === p)?.status;
   return (
     <div className="gs-setup">
       <style>{SETUP_CSS}</style>
       <nav aria-label="Setup" style={{ background: "#fff", border: `1px solid ${T.line}`, borderRadius: 14, padding: 8 }}>
-        {SETUP.pages.map((p) => {
+        {pages.map((p) => {
           const on = p.path === path; const s = statusOf(p.path); const I = s ? STEP_STATUS[s].icon : null;
           return (
-            <button key={p.path} onClick={() => go(p.path)} aria-current={on ? "page" : undefined} style={{
+            <button key={p.path} ref={on ? showInRow : undefined} onClick={() => go(p.path)} aria-current={on ? "page" : undefined} style={{
               width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, textAlign: "left", cursor: "pointer",
               border: "none", borderRadius: 9, padding: "9px 10px", fontSize: 13, fontWeight: on ? 700 : 500,
               background: on ? T.creamDeep : "transparent", color: T.ink,
@@ -737,7 +743,7 @@ export function SetupArea({ path, go }) {
           );
         })}
       </nav>
-      <Page go={go} />
+      {children ? <div style={{ minWidth: 0 }}>{children}</div> : <Page go={go} />}
     </div>
   );
 }

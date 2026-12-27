@@ -60,7 +60,7 @@ export const GUIDES = {
     ["plan", "Plan and forecast", "Weekly plans that add up to the forecast.", "/mos/plan", "Every week"],
   ]], ["Every week", [
     ["approve", "Approve sign-offs and change requests", "Records are locked after sign-off; changes need your approval with a reason.", "/mos/execute", "Daily"],
-    ["present", "Present your section", "Use the meeting screens in Review and actions.", "/mos/review", "Weekly and monthly"],
+    ["present", "Present your section", "Use the meeting screens in Review.", "/mos/review", "Weekly and monthly"],
     ["own", "Close your actions", "Every action you own has a date. Overdue ones show in the queue.", "/mos/review", "Weekly"],
   ]], ["Improve", IMPROVE.slice(0, 2)]] },
   supervisor: { label: "Supervisor", intro: "You make sure every shift is captured correctly and signed off, and you run the shift and daily meetings.", phases: [["Each shift", [

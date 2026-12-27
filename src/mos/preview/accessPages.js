@@ -24,7 +24,7 @@ function Chips({ all, value, onChange, label }) {
 
 function RoleEditor({ settings, setSettings }) {
   const [f, setF] = useState(null);
-  const pages = [["/mos/start", "Start here"], ["/mos", "Overview"], ["/mos/strategy", "Strategy"], ["/mos/kpis", "KPIs and targets"], ["/mos/forecast", "Forecast"], ["/mos/plan", "Plan"], ["/mos/execute", "Execute"], ["/mos/report", "Report"], ["/mos/review", "Review and actions"], ["/mos/improvement", "Continuous improvement"], ["/mos/academy", "Academy"]];
+  const pages = [["/mos/start", "Start here"], ["/mos", "Overview"], ["/mos/strategy", "Strategy"], ["/mos/kpis", "KPIs and targets"], ["/mos/forecast", "Forecast"], ["/mos/plan", "Plan"], ["/mos/execute", "Execute"], ["/mos/report", "Report"], ["/mos/review", "Review"], ["/mos/improvement", "Continuous improvement"], ["/mos/academy", "Academy"]];
   return (
     <Card title="Roles" aside="Five to start with; add your own">
       <table style={{ width: "100%", borderCollapse: "collapse" }}>

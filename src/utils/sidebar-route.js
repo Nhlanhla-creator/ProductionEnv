@@ -9,5 +9,6 @@ export function sidebarRouteMatches(route,location,descendants=false){
   return [...target.searchParams].every(([key,value])=>query.get(key)===value);
 }
 export function sidebarItemMatches(item,location,descendants=false){
+  if(typeof item.isActive==='function')return item.isActive(location.pathname);
   return sidebarRouteMatches(item.route,location,descendants)||Boolean(item.defaultRoute&&!new URLSearchParams(location.search||'').has('section')&&sidebarRouteMatches(item.defaultRoute,location));
 }
