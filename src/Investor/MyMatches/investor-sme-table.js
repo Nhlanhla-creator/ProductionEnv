@@ -1737,7 +1737,11 @@ export function InvestorSMETable({ filters, stageFilter, onDealComplete, onSMEsL
         if (smeEmail) {
           await fetch("https://us-central1-tuts-7ea8c.cloudfunctions.net/sendInvestorUpdateEmail", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              // The server only sends for someone who is signed in.
+              Authorization: `Bearer ${await auth.currentUser.getIdToken()}`,
+            },
             body: JSON.stringify({
               data: {
                 to: smeEmail,
