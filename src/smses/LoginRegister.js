@@ -242,7 +242,7 @@ const getObjectivesForRole = (roleId) => {
   if (roleId === "SMSEs" || roleId === "SMSE" || roleId === "SMEs") return ROLE_OBJECTIVES.Business;
   if (roleId === "Accelerators") return ROLE_OBJECTIVES.Catalyst;
   if (roleId === "ProgramSponsor") return ROLE_OBJECTIVES.Corporate;
-  if (roleId === "Association") return ROLE_OBJECTIVES.BusinessAssociation;
+  if (roleId === "Association" || roleId === "Associator") return ROLE_OBJECTIVES.BusinessAssociation;
   return [];
 };
 
@@ -761,6 +761,7 @@ const isProfileComplete = (snap) => {
       Interns: <GraduationCap size={16} />,
       ProgramSponsor: <Award size={16} />,
       Association: <Globe size={16} />,
+      Associator: <Globe size={16} />,
       Admin: <TrendingUp size={16} />,
     };
     return iconMap[roleValue] || <Smile size={16} />;
@@ -802,6 +803,7 @@ const isProfileComplete = (snap) => {
       ProgramSponsor: "/program-sponsor-profile",
       PROGRAM_SPONSOR: "/program-sponsor-profile",
       Association: "/associator-profile",
+      Associator: "/associator-profile",
       Admin: "/admin/dashboard",
       admin: "/admin/dashboard",
       ADMIN: "/admin/dashboard",
@@ -1510,8 +1512,8 @@ const getRoleDashboardName = (role) => {
     "Intern": "Intern Dashboard",
     "Intern Sponsor": "Intern Sponsor Dashboard",
     "InternSponsor": "Intern Sponsor Dashboard",
-    "Business Association": "Association and Member Organisations Dashboard",
-    "BusinessAssociation": "Association and Member Organisations Dashboard",
+    "Business Association": "Association Dashboard",
+    "BusinessAssociation": "Association Dashboard",
     // Backward compatibility
     "Small and Medium Social Enterprises": "SMEs/NGOs Dashboard",
     SMSEs: "SMEs/NGOs Dashboard",
@@ -1524,6 +1526,7 @@ const getRoleDashboardName = (role) => {
     Interns: "Intern Dashboard",
     ProgramSponsor: "Program Sponsor Dashboard",
     Association: "Association Dashboard",
+    Associator: "Association Dashboard",
     Admin: "Admin Dashboard",
     admin: "Admin Dashboard",
     ADMIN: "Admin Dashboard",
@@ -1573,6 +1576,7 @@ const getRoleDescription = (role) => {
     Interns: "Access internship opportunities and career development",
     ProgramSponsor: "Manage intern programs and track placements",
     Association: "Network, collaborate, and build meaningful partnerships",
+    Associator: "Network, collaborate, and build meaningful partnerships",
     Admin: "Manage platform users, settings, and analytics",
     admin: "Manage platform users, settings, and analytics",
   };

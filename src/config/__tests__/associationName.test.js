@@ -28,3 +28,9 @@ test("people don't see the word Associator on these pages", () => {
   ["associator/AssociateSidebar/sidebar.js", "associator/MyBillings/billings.js", "associator/MyDashboard/dashboard.js", "App.js"].forEach((f) =>
     expect(read(f)).not.toMatch(/["'>]Associator (Portal|Pro|Dashboard|Profile)["'<]/));
 });
+
+test("the sign-in page knows the older name: right dashboard, right words", () => {
+  const signIn = fs.readFileSync(path.join(__dirname, "../../smses/LoginRegister.js"), "utf8");
+  expect(signIn).toContain('Associator: "/associator-profile"');
+  expect(signIn).toContain('Associator: "Association Dashboard"');
+});
