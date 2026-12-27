@@ -1,7 +1,7 @@
 /**
  * Health over time: the company score as a graphic, by month, quarter or year over any range. Select it to
  * break the score down by area in the heat map. History before the baseline comes from the data loaded for
- * the diagnostic; after it, from the live MOS. Sample figures.
+ * the diagnostic; after it, from the live Growth Suite. Sample figures.
  */
 import React, { useMemo, useState } from "react";
 import { Flag } from "lucide-react";
@@ -101,7 +101,7 @@ export function HealthOverTime({ breakdown = true, extra = null, area = null, co
       </div>
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: 12, color: T.muted, marginTop: 6 }}>
         <span><span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 5, border: `2px solid ${T.warn}`, marginRight: 5, verticalAlign: -1 }} />Before the baseline: history loaded for the diagnostic</span>
-        <span><span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 5, background: T.warn, marginRight: 5, verticalAlign: -1 }} />After the baseline: live MOS data</span>
+        <span><span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 5, background: T.warn, marginRight: 5, verticalAlign: -1 }} />After the baseline: live Growth Suite data</span>
         <span><Flag size={11} color={T.brand} aria-hidden="true" style={{ verticalAlign: -1, marginRight: 4 }} />Baseline frozen {DIAGNOSTIC.frozen}</span>
         <span>{grain === "month" ? "Monthly scores" : `Average of the months in each ${grain}`}</span>
       </div>

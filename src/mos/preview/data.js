@@ -42,7 +42,7 @@ export const moduleById = (id) => MODULES.find((m) => m.id === id) || null;
 export const BUCKETS = [
   { id: "overview", label: "Overview", question: "Where do we stand against our baseline, our strategy and our risks?", icon: "grid",
     pages: [
-      { path: "/mos", label: "At a glance" },
+      { path: "/mos", label: "Today" },
       { path: "/mos/diagnostic", label: "Diagnostic" },
       { path: "/mos/fundability", label: "Fundability" },
       { path: "/mos/passport", label: "Supplier passport" },

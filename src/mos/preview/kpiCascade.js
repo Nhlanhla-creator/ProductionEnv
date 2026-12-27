@@ -52,7 +52,7 @@ export function reached([, , actual, target, better]) {
 }
 
 /** Every KPI by function at the current Where, with its figures when it has any. */
-function useKpis() {
+export function useKpis() {
   const sc = useContext(ScopeContext) || { register: "ob" };
   const { fnModes, divisions } = useSetup();
   const reg = useKpiRegister();

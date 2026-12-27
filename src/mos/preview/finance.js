@@ -107,16 +107,25 @@ const SCENARIOS = {
 const BUFFER = 30;
 /** The first week the balance is below the buffer. The lowest week can come much later, so warn on this one. */
 export const firstBelow = (rows, buffer) => rows.find((r) => r.balance < buffer) || null;
+/** The next 13 weeks for one scenario, with anything people added to the forecast. */
+export function cashRows(scenario = "base", adds = []) {
+  const delta = { ...SCENARIOS[scenario][1] };
+  adds.forEach((a) => { const i = WEEKS.indexOf(a.week); const v = Math.abs(Number(a.amount) || 0); if (i >= 0) delta[i] = (delta[i] || 0) + (a.kind === "Receipt" ? v : -v); });
+  let b = 44.8;
+  return WEEKS.map((w, i) => { const net = IN[i] - OUT[i] + (delta[i] || 0); b = +(b + net).toFixed(1); return { w, in: IN[i] + Math.max(0, delta[i] || 0), out: -(OUT[i] - Math.min(0, delta[i] || 0)), balance: b }; });
+}
+/** The first cash warning worth showing: the forecast itself, then a late customer payment. Null when both stay above the buffer. */
+export function cashWarning(adds) {
+  for (const id of ["base", "late"]) { const rows = cashRows(id, adds), breach = firstBelow(rows, BUFFER); if (breach) return { scenario: id, rows, breach, lowest: rows.reduce((a, r) => (r.balance < a.balance ? r : a)), buffer: BUFFER }; }
+  return null;
+}
 const weekYear = (w) => `${w} ${/^W5\d$/.test(w) ? 2026 : 2027}`;
 /** Forecast, Finance: the next 13 weeks of cash, its lowest point, the date and how far above the buffer it stays. */
 export function CashForecast() {
   const [sc, setSc] = useState("base");
   const [adds, setAdds] = useSession("finance:cashAdds", []);
-  const [label, delta0, why] = SCENARIOS[sc];
-  const delta = { ...delta0 };
-  adds.forEach((a) => { const i = WEEKS.indexOf(a.week); const v = Math.abs(Number(a.amount) || 0); if (i >= 0) delta[i] = (delta[i] || 0) + (a.kind === "Receipt" ? v : -v); });
-  let b = 44.8;
-  const rows = WEEKS.map((w, i) => { const net = IN[i] - OUT[i] + (delta[i] || 0); b = +(b + net).toFixed(1); return { w, in: IN[i] + Math.max(0, delta[i] || 0), out: -(OUT[i] - Math.min(0, delta[i] || 0)), balance: b }; });
+  const [label, , why] = SCENARIOS[sc];
+  const rows = cashRows(sc, adds);
   const low = Math.min(...rows.map((r) => r.balance)); const lowW = rows.find((r) => r.balance === low).w; const head = +(low - BUFFER).toFixed(1);
   const breach = firstBelow(rows, BUFFER);
   return (
@@ -269,7 +278,7 @@ function Loans() {
         cols={[{ key: "l", label: "Lender" }, { key: "f", label: "What for", width: 190 }, { key: "b", label: "Balance (R m)", num: true }, { key: "r", label: "Rate" }, { key: "m", label: "Instalment a month (R m)", num: true }, { key: "e", label: "Ends" }, { key: "sec", label: "Security", width: 170 }]}
         rows={loans} setRows={setLoans} blank={{ l: "", f: "", b: "", r: "", m: "", e: "", sec: "" }}
         render={{ b: (v) => <strong>{rm(num(v))}</strong>, m: (v) => (num(v) ? rm(num(v)) : "None") }}
-        note="Overdraft facility: R20m limit, nothing drawn. Balances update from the lenders' statements when the MOS is live; edit them here until then." />
+        note="Overdraft facility: R20m limit, nothing drawn. Balances update from the lenders' statements when Growth Suite is live; edit them here until then." />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 16, alignItems: "start" }}>
         <EditableCard title="Bank covenants" aside="Checked monthly" label="covenant"
           cols={[{ key: "k", label: "Covenant", width: 190 }, { key: "need", label: "Requirement" }, { key: "now", label: "Now" }, { key: "st", label: "Status", options: ["Met", "At risk", "Breach"] }]}

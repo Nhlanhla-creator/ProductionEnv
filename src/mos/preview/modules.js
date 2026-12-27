@@ -535,7 +535,7 @@ function Legal() {
 
 // ─── IT and data ──────────────────────────────────────────────────────────────
 function It() {
-  const systems = [["Fleet telematics", "99.8%", "2 min ago", true], ["Weighbridge feed", "99.1%", "14 min ago", true], ["MOS (shift capture)", "99.9%", "Live", true], ["Sage accounting", "99.6%", "Synced 06:00", true], ["Site network and Wi-Fi", "96.2%", "Pit 2 South patchy", false], ["Email and Microsoft 365", "99.9%", "Live", true]];
+  const systems = [["Fleet telematics", "99.8%", "2 min ago", true], ["Weighbridge feed", "99.1%", "14 min ago", true], ["Growth Suite (shift capture)", "99.9%", "Live", true], ["Sage accounting", "99.6%", "Synced 06:00", true], ["Site network and Wi-Fi", "96.2%", "Pit 2 South patchy", false], ["Email and Microsoft 365", "99.9%", "Live", true]];
   const cyber = [["Backups tested this month", "Yes", true], ["Multi-factor sign-in on all accounts", "78%", false], ["Laptops with up-to-date security", "88%", false], ["Staff with security training", "64%", false], ["Phishing test click rate", "12%", false]];
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.2fr) minmax(0, 1fr)", gap: 16 }}>
@@ -588,7 +588,7 @@ export default function ModuleOverview({ mod, go }) {
       <section style={{ background: `linear-gradient(120deg, ${mod.color}22, #fff 70%)`, border: `1px solid ${T.line}`, borderRadius: 14, padding: 20, display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
         <span style={{ width: 56, height: 56, borderRadius: 14, background: mod.color, display: "grid", placeItems: "center", flexShrink: 0 }}><Icon name={mod.icon} size={28} color="#fff" /></span>
         <div style={{ flex: 1, minWidth: 240 }}>
-          <div style={{ fontSize: 22, fontWeight: 700, color: T.ink }}>{mod.label} MOS</div>
+          <div style={{ fontSize: 22, fontWeight: 700, color: T.ink }}>{mod.label}</div>
           <div style={{ fontSize: 14, color: T.body, marginTop: 2 }}>{mod.focus}</div>
           <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>Led by the {mod.lead.replace(/^([A-Z])(?![A-Z])/, (c) => c.toLowerCase())}</div>
         </div>

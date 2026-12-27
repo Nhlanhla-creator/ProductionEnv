@@ -9,6 +9,7 @@ import { ResponsiveContainer } from "./chartKit";
 import { Sparkles, RefreshCw, Flag, Target } from "lucide-react";
 import { useSectionLabel } from "./orgWords";
 import { KpiChooser } from "./kpiCascade";
+import { Home } from "./home";
 import {
   T, Card, Grid, KpiCard, StatusDot, Pill, ModuleTag, Progress, ScoreGauge, Icon, STATUS,
   BuildsOn, th, td, fmt, statusOfKpi, ViewSwitch, Banner,
@@ -88,7 +89,7 @@ function MosWheel({ go }) {
       <circle cx={c} cy={c} r={r} fill="none" stroke={T.line} strokeWidth="18" />
       <circle cx={c} cy={c} r={r} fill="none" stroke={T.hivis} strokeWidth="18" strokeDasharray={`${(2 * Math.PI * r) / 5 - 6} 6`} transform={`rotate(-90 ${c} ${c})`} opacity="0.95" />
       <circle cx={c} cy={c} r="54" fill={T.shale} />
-      <text x={c} y={c - 4} textAnchor="middle" fontSize="20" fontWeight="700" fill="#fff">MOS</text>
+      <text x={c} y={c - 4} textAnchor="middle" fontSize="20" fontWeight="700" fill="#fff">Run</text>
       <text x={c} y={c + 14} textAnchor="middle" fontSize="9.5" fill="#E0E0E0">every shift,</text>
       <text x={c} y={c + 26} textAnchor="middle" fontSize="9.5" fill="#E0E0E0">every week</text>
       {RHYTHM.map((s, i) => {
@@ -154,7 +155,7 @@ export function Overview({ mod, go, initial }) {
     <div style={{ display: "grid", gap: 16 }}>
       <Grid min={240}>{COMPANY_KPI_IDS.map((id) => <KpiCard key={id} k={kpi(id)} />)}</Grid>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr)", gap: 16 }}>
-        <Card title="Functions" aside="Each runs the same MOS rhythm; select one to open it">
+        <Card title="Functions" aside="Each runs the same weekly rhythm; select one to open it">
           <Grid min={180} gap={10}>
             {MODULES.map((m) => {
               const head = KPIS.find((k) => k.module === m.id);
@@ -185,7 +186,7 @@ export function Overview({ mod, go, initial }) {
       </Card>
     </div>
   );
-  return <AtAGlance go={go} byFunction={byFunction} howItRuns={howItRuns} healthNow={<HealthPage go={go} />} initial={initial} />;
+  return <Home go={go} startOpen={!!initial}><AtAGlance go={go} byFunction={byFunction} howItRuns={howItRuns} healthNow={<HealthPage go={go} />} initial={initial} /></Home>;
 }
 
 function Insights() {
@@ -196,7 +197,7 @@ function Insights() {
   ];
   return (
     <section style={{ background: T.shale, color: "#fff", borderRadius: 14, padding: 18 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, marginBottom: 12 }}><Sparkles size={17} color={T.hivis} aria-hidden="true" /> MOS insights</div>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, marginBottom: 12 }}><Sparkles size={17} color={T.hivis} aria-hidden="true" /> Growth Suite insights</div>
       {items.map((x, i) => {
         const I = x.icon;
         return (
@@ -577,7 +578,7 @@ function ReviewMeetings({ mod, go }) {
               <span style={{ color: T.body, fontWeight: 600 }}>{value}</span>
             </div>
           ))}
-          <Note>The MOS checks the pack before the meeting so the time is spent on decisions.</Note>
+          <Note>Growth Suite checks the pack before the meeting so the time is spent on decisions.</Note>
         </Card>
         <Card title="RAP attendance and punctuality" aside="Last 4 weeks. Attending, on time and prepared is part of the culture we are building.">
         <Table>
