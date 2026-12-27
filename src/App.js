@@ -159,10 +159,6 @@ const InternSkillsInterests = lazyPage(() => import("./Interns/UniversalProfileI
 const InternProgramAffiliation = lazyPage(() => import("./Interns/UniversalProfileIntern/ProgramAffiliation"))
 const InternRequiredDocuments = lazyPage(() => import("./Interns/UniversalProfileIntern/RequiredDocuments"))
 const InternDeclarationConsent = lazyPage(() => import("./Interns/UniversalProfileIntern/Declaration&Consent"))
-const InternApplicationManager = lazyPage(() => import("./smses/InternApplication/InternApplicationManager"))
-const InternJobOverview = lazyPage(() => import("./smses/InternApplication/JobOverview"))
-const InternInternshipRequest = lazyPage(() => import("./smses/InternApplication/InternshipRequest"))
-const InternMatchingAgreement = lazyPage(() => import("./smses/InternApplication/MatchingAgreement"))
 const ProgramSponsorSidebar = lazyPage(() => import("./program_sponsor/sidebar/ProgramSponsorSidebar"))
 const ProgramSponsorHeader = lazyPage(() => import("./program_sponsor/header/ProgramSponsorHeader"))
 const ProgramSponsorCalendar = lazyPage(() => import("./program_sponsor/Calender/calendar"))
@@ -1755,11 +1751,8 @@ function App() {
         {/* Intern Application Routes */}
         <Route path="/applications/intern" element={<MovedTo to="/requests/interns" />} />
         <Route path="/applications/interns" element={<MovedTo to="/requests/interns" />} />
-        <Route path="/applications/intern/:section" element={withObjectiveProtection(InternApplicationManager)} />
-        <Route path="/applications/intern/instructions" element={withObjectiveProtection(Instructions)} />
-        <Route path="/applications/intern/job-overview" element={withObjectiveProtection(InternJobOverview)} />
-        <Route path="/applications/intern/internship-request" element={withObjectiveProtection(InternInternshipRequest)} />
-        <Route path="/applications/intern/matching-agreement" element={withObjectiveProtection(InternMatchingAgreement)} />
+        {/* The steps of the request form can't open on their own: they need the request they belong to. */}
+        <Route path="/applications/intern/:section" element={<MovedTo to="/requests/interns" />} />
 
         {/* SME Universal Profile Sub-Routes */}
         <Route path="/profile/instructions" element={<Navigate to="/profile?section=instructions" replace />} />

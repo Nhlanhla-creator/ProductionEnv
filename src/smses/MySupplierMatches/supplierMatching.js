@@ -70,27 +70,17 @@ export const PREFERENCE_WEIGHTS = {
 
 const toArr = (v) => (Array.isArray(v) ? v : v ? [v] : [])
 
-export const getFirstCategory = (productsServices) => {
-  if (!productsServices) return "Not specified"
+const word = (v) => (typeof v === "string" ? v.trim() : "")
+/** What a supplier lists, in its own words. A group with no name counts as the products or services inside it (SME-34). */
+const offerNames = (ps = {}) =>
+  [...toArr(ps?.productCategories), ...toArr(ps?.serviceCategories), ...toArr(ps?.categories)].flatMap((c) => {
+    const own = word(c) || word(c?.name) || word(c?.category)
+    return own ? [own] : [...toArr(c?.products), ...toArr(c?.services)].map((x) => word(x) || word(x?.name)).filter(Boolean)
+  })
 
-  const first = (list) => {
-    if (!Array.isArray(list) || list.length === 0) return null
-    const entry = list[0]
-    return typeof entry === "string" ? entry : entry?.name || entry?.category || null
-  }
+export const getFirstCategory = (productsServices) => offerNames(productsServices)[0] || "Not specified"
 
-  return (
-    first(productsServices.productCategories) ||
-    first(productsServices.serviceCategories) ||
-    first(productsServices.categories) ||
-    "Not specified"
-  )
-}
-
-export const countCategories = (productsServices = {}) =>
-  toArr(productsServices.productCategories).length +
-  toArr(productsServices.serviceCategories).length +
-  toArr(productsServices.categories).length
+export const countCategories = (productsServices) => offerNames(productsServices).length
 
 export function extractSupplierDescriptiveText(supplier) {
   let text = ""

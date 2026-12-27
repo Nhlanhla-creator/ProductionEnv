@@ -7,6 +7,7 @@ import { INK, STATUS, TYPE, ui } from "../../design/kit";
 import { getDocumentUrlFromAnyLocation } from "../../utils/documentSyncService";
 import { fmtDate } from "../engine";
 import { isBigFile, rand, sendBid, showRand, withdrawBid } from "../corporateTenders";
+import { useTendersBidOn } from "../tenderNotices";
 
 const small = { ...TYPE.small, color: INK.muted };
 const error = { ...TYPE.small, color: "#9C2A22" };
@@ -93,6 +94,7 @@ export function SentBid({ bid, tender, onChange }) {
 
 /** Every bid sent on BIG, closed tenders included. Free on every plan. */
 export function BidsSent({ sent, known, onOpen }) {
+  const asked = useTendersBidOn(sent);
   if (!sent.length) return null;
   return (
     <section style={{ ...ui.card, padding: 20, display: "grid", gap: 4 }}>
@@ -100,7 +102,7 @@ export function BidsSent({ sent, known, onOpen }) {
       {[...sent].sort((a, b) => String(b.sentAt).localeCompare(String(a.sentAt))).map((b) => (
         <div key={b.id} style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", alignItems: "center", justifyContent: "space-between", padding: "10px 0", borderTop: `1px solid ${INK.line}` }}>
           <span style={{ display: "grid", gap: 2, minWidth: 0 }}><strong style={{ fontWeight: 600, color: INK.ink }}>{b.tenderTitle}</strong><span style={small}>{b.issuerName}, sent {fmtDate(b.sentAt, false)}</span></span>
-          <span style={{ display: "flex", gap: 12, alignItems: "center" }}><strong style={{ fontWeight: 600 }}>{showRand(b.price)}</strong>{known(b.tenderId) ? <button type="button" onClick={() => onOpen(b.tenderId)} style={ui.button}>Open</button> : <span style={small}>Closed</span>}</span>
+          <span style={{ display: "flex", gap: 12, alignItems: "center" }}><strong style={{ fontWeight: 600 }}>{showRand(b.price)}</strong>{known(b.tenderId) ? <button type="button" onClick={() => onOpen(b.tenderId)} style={ui.button}>Open</button> : <span style={small}>{asked[b.tenderId]?.bids_opened_at ? "Bids opened" : "Closed"}</span>}</span>
         </div>
       ))}
     </section>

@@ -5,19 +5,15 @@ import { Mail, Calendar, Settings, LogOut, User, Upload, X, ChevronRight } from 
 import styles from "./Header.module.css"
 import { auth, db, storage } from "../../../firebaseConfig"
 import { collection, query, where, onSnapshot, getDoc, updateDoc, doc, orderBy, limit, getDocs, writeBatch } from "firebase/firestore"
-import { roleRoutes } from "../../../config/headerConfig"
 import { useHeaderProfile } from "../../../hooks/useHeaderProfile"
 import { useRoles } from "../../../hooks/useRoles"
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage"
 import Feedback from "../../../Feedback"
 import BookSession from "../../../main_pages/BookSession"
 import DeleteRolesDialog from "../../account/DeleteRolesDialog"
-import { getRoleRoute, hasRole, isSameRole } from "../../../config/headerConfig"
+import { getRoleRoute, hasRole, isSameRole, roleInUse, roleLabel, settingsFor } from "../../../config/headerConfig"
 import { isNgoProfileData, organisationName } from "../../../smses/UniversalProfile/ngoTaxonomy"
 
-// What people see for a role. The stored role names (such as "SMSEs") stay the same, because access depends on them.
-const ROLE_LABELS = { SMSE: "SME/NGO", SMSEs: "SME/NGO", SME: "SME/NGO", SMEs: "SME/NGO", "SMSE Dashboard": "My dashboard", Corporate: "BIG Prism", Procurement: "BIG Prism", "Procurement Manager": "BIG Prism", Buyer: "BIG Prism", Associator: "Association", BusinessAssociation: "Association" }
-const roleLabel = (r) => ROLE_LABELS[r] || r
 /**
  * Reusable Header Component with Advanced Messages Feature
  * @param {Object} props
@@ -30,7 +26,7 @@ const roleLabel = (r) => ROLE_LABELS[r] || r
  * @param {Function} props.onRoleSwitch - Custom role switch handler
  * @param {boolean} props.enableAdvancedMessages - Enable advanced messages dropdown
  * @param {string} props.messagesRoute - Custom route for messages page
- * @param {string} props.settingsRoute - Settings page for this dashboard
+ * @param {string} props.settingsRoute - Settings page, when it is not the one in headerConfig
  * @param {string} props.messageSenderCollection - Collection to fetch sender names from
  */
 function Header({
@@ -48,7 +44,7 @@ function Header({
   onRoleSwitch,
   enableAdvancedMessages = true,
   messagesRoute = "/support-messages",
-  settingsRoute = "/settings",
+  settingsRoute: propSettingsRoute = null,
   messageSenderCollection = "MyuniversalProfiles",
   customDocId = null,
   // Pages with their own greeting (advisors, 23 Dec 2026): show the logo only, without "Welcome back", the date,
@@ -56,6 +52,7 @@ function Header({
   plain = false,
 }) {
   const navigate = useNavigate()
+  const settingsRoute = propSettingsRoute || settingsFor(portalName)
   const [date, setDate] = useState(new Date())
   const { user, userName, profileLogo, profileData, loading, error, refreshProfile } = useHeaderProfile(
     userCollection,
@@ -76,31 +73,11 @@ function Header({
   const [newRoleInput, setNewRoleInput] = useState("")
   const [roleToDelete, setRoleToDelete] = useState("")
 
-  // Determine active role based on portalName, pathname, or explicit selectedRole
-  const activeRole = useMemo(() => {
-    // 1. Explicit prop passed to Header that matches user's available roles
-    if (propSelectedRole && hasRole(availableRoles, propSelectedRole)) {
-      return availableRoles.find((r) => isSameRole(r, propSelectedRole)) || propSelectedRole
-    }
-    // 2. Portal name passed to Header (e.g. "CMF Dashboard", "Investor Portal", etc.)
-    if (portalName && portalName !== "Portal") {
-      const matchByPortal = availableRoles.find((r) => isSameRole(r, portalName))
-      if (matchByPortal) return matchByPortal
-    }
-    // 3. Current URL route pathname
-    const currentPath = typeof window !== "undefined" ? window.location.pathname : ""
-    if (currentPath && currentPath !== "/") {
-      const matchByPath = availableRoles.find((r) => {
-        const route = getRoleRoute(r)
-        if (!route) return false
-        const segment = route.split("/")[1]
-        return segment && currentPath.includes(segment)
-      })
-      if (matchByPath) return matchByPath
-    }
-    // 4. Fallback to hook's selectedRole or localStorage
-    return selectedRole || roleFromLocalStorage || ""
-  }, [propSelectedRole, portalName, availableRoles, selectedRole, roleFromLocalStorage])
+  // The dashboard that is open decides which role is in use
+  const activeRole = useMemo(
+    () => roleInUse(availableRoles, portalName, propSelectedRole || selectedRole || roleFromLocalStorage),
+    [propSelectedRole, portalName, availableRoles, selectedRole, roleFromLocalStorage]
+  )
 
   // Keep localStorage selectedRole aligned with active portal role
   useEffect(() => {

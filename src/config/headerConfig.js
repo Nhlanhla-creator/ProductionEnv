@@ -74,6 +74,7 @@ export const headerProfiles = {
     nameField: "formData.contactDetails.primaryContactName",
     logoField: "formData.entityOverview.companyLogo",
     portalName: "Investor Portal",
+    settingsRoute: "/investor-settings",
     fallbackName: "Company",
   },
   intern: {
@@ -81,6 +82,7 @@ export const headerProfiles = {
     nameField: "formData.personalOverview.fullName",
     logoField: "formData.entityOverview.companyLogo",
     portalName: "Intern Dashboard",
+    settingsRoute: "/intern-settings",
     fallbackName: "Intern",
   },
   advisor: {
@@ -88,6 +90,7 @@ export const headerProfiles = {
     nameField: "formData.entityOverview.registeredName",
     logoField: "formData.entityOverview.companyLogo",
     portalName: "Advisor Portal",
+    settingsRoute: "/advisor-settings",
     fallbackName: "Advisor",
   },
   catalyst: {
@@ -95,6 +98,7 @@ export const headerProfiles = {
     nameField: "formData.entityOverview.registeredName",
     logoField: "formData.entityOverview.companyLogo",
     portalName: "Catalyst Dashboard",
+    settingsRoute: "/support-settings",
     fallbackName: "Catalyst",
   },
   sme: {
@@ -102,6 +106,7 @@ export const headerProfiles = {
     nameField: "contactDetails.contactName",
     logoField: "entityOverview.companyLogo",
     portalName: "SMSE Dashboard",
+    settingsRoute: "/settings",
     fallbackName: "Company",
   },
   programSponsor: {
@@ -109,6 +114,7 @@ export const headerProfiles = {
     nameField: "formData.contactDetails.primaryContactName",
     logoField: "formData.entityOverview.companyLogo",
     portalName: "Program Sponsor",
+    settingsRoute: "/program-sponsor-settings",
     fallbackName: "Program Sponsor",
   },
   associator: {
@@ -116,6 +122,7 @@ export const headerProfiles = {
     nameField: "formData.contactDetails.primaryContactName",
     logoField: "formData.entityOverview.companyLogo",
     portalName: "Association Dashboard",
+    settingsRoute: "/associator-settings",
     fallbackName: "Association",
   },
   capitalMarketFacilitator: {
@@ -123,6 +130,7 @@ export const headerProfiles = {
     nameField: "formData.entityOverview.registeredName",
     logoField: "formData.entityOverview.companyLogo",
     portalName: "CMF Dashboard",
+    settingsRoute: "/cmf-settings",
     fallbackName: "Facilitator",
   },
   procurement: {
@@ -130,6 +138,7 @@ export const headerProfiles = {
     nameField: "contactDetails.contactName",
     logoField: "entityOverview.companyLogo",
     portalName: "BIG Prism",
+    settingsRoute: "/procurement/settings",
     fallbackName: "your organisation",
   },
 }
@@ -171,3 +180,21 @@ export const isSameRole = (a, b) => {
 }
 
 export const hasRole = (list, role) => (list || []).some((r) => isSameRole(r, role))
+
+/** Each dashboard's own Settings page, so the profile menu never drops a member into another dashboard. */
+export const settingsFor = (portalName) =>
+  Object.values(headerProfiles).find((p) => p.portalName === portalName)?.settingsRoute || "/settings"
+
+// What people see for a role. The stored role names (such as "SMSEs") stay the same, because access depends on them.
+const ROLE_LABELS = { SMSE: "SME/NGO", SMSEs: "SME/NGO", SME: "SME/NGO", SMEs: "SME/NGO", "SMSE Dashboard": "My dashboard", Corporate: "BIG Prism", Procurement: "BIG Prism", "Procurement Manager": "BIG Prism", Buyer: "BIG Prism", Associator: "Association", BusinessAssociation: "Association" }
+export const roleLabel = (r) => ROLE_LABELS[r] || r
+
+/**
+ * The role whose dashboard is open. The dashboard itself decides, not the last saved role: the two differ when
+ * someone signs in to another role or opens a link, and the menu then locked the role they wanted to switch to.
+ */
+export const roleInUse = (roles, portalName, savedRole) => {
+  const list = roles || []
+  const match = (name) => (name ? list.find((r) => isSameRole(r, name)) : undefined)
+  return match(portalName) || (portalName && portalName !== "Portal" ? "" : match(savedRole) || savedRole || "")
+}

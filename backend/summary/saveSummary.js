@@ -3,12 +3,12 @@
  * Takes the database as an argument, so tests run without one.
  */
 const crypto = require("crypto");
-const { companySummary } = require("../generated/companySummary");
+const { companySummary, offeringsCarried } = require("../generated/companySummary");
 
 const PAGE = 200;
 const hashOf = (value) => crypto.createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 32);
 
-/** "saved", "same" or "removed". Reads and writes in one transaction, so an older profile can't overwrite a newer one. */
+/** { result: "saved", "same" or "removed", offerings }. Reads and writes in one transaction, so an older profile can't overwrite a newer one. */
 async function saveSummary(db, id, now = new Date()) {
   const ref = db.collection("companySummaries").doc(id);
   return db.runTransaction(async (tx) => {
@@ -17,14 +17,15 @@ async function saveSummary(db, id, now = new Date()) {
     const bigScore = score.exists ? score.data().scores?.bigScore : undefined;
     const summary = profile.exists ? companySummary(profile.data(), { bigScore, now: now.getTime() }) : null;
     if (!summary) {
-      if (!before.exists) return "same";
+      if (!before.exists) return { result: "same" };
       tx.delete(ref);
-      return "removed";
+      return { result: "removed" };
     }
+    const offerings = offeringsCarried(profile.data(), summary);
     const hash = hashOf(summary);
-    if (before.exists && before.get("hash") === hash) return "same";
+    if (before.exists && before.get("hash") === hash) return { result: "same", offerings };
     tx.set(ref, { ...summary, hash, updatedAt: now.toISOString() }); // replaced whole, so nothing old is left behind
-    return "saved";
+    return { result: "saved", offerings };
   });
 }
 
@@ -43,11 +44,16 @@ async function eachId(db, name, fn) {
 
 /** The daily run: brings every company up to date, and removes summaries whose company has gone. Counts only. */
 async function saveAllSummaries(db, now = new Date()) {
-  const counts = { saved: 0, same: 0, removed: 0, failed: 0 };
+  const counts = { saved: 0, same: 0, removed: 0, failed: 0, offeringsBlank: 0, offeringsLost: 0 };
   const seen = new Set();
   const one = async (id) => {
     seen.add(id);
-    try { counts[await saveSummary(db, id, now)] += 1; } catch (error) { counts.failed += 1; console.error("Summary not saved:", id, error.message); }
+    try {
+      const { result, offerings } = await saveSummary(db, id, now);
+      counts[result] += 1;
+      if (offerings === "blank") counts.offeringsBlank += 1;
+      if (offerings === "lost") { counts.offeringsLost += 1; console.error("Offerings didn't reach the summary:", id); }
+    } catch (error) { counts.failed += 1; console.error("Summary not saved:", id, error.message); }
   };
   await eachId(db, "universalProfiles", one);
   await eachId(db, "companySummaries", (id) => (seen.has(id) ? null : one(id)));

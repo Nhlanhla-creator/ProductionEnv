@@ -5,6 +5,7 @@ import { createPortal } from "react-dom"
 import { collection, doc, getDoc, getDocs } from "firebase/firestore"
 import { onAuthStateChanged } from "firebase/auth"
 import { auth, db } from "../../firebaseConfig"
+import { shownToOthers } from "../../utils/listable"
 import {
   Target,
   Send,
@@ -217,6 +218,8 @@ export function InternDealflow({ matches: matchesProp, onStageClick, className =
           profilesByUid[d.id] = d.data() || {}
         })
 
+        // As in the table: companies being deleted leave the counts, unless the intern already applied.
+        const leaving = new Set(profilesSnap.docs.filter((d) => !shownToOthers(d)).map((d) => d.id))
         const v2SmeIds = new Set()
 
         const v2Statuses = await Promise.all(
@@ -229,7 +232,8 @@ export function InternDealflow({ matches: matchesProp, onStageClick, className =
               if (AppData.status && AppData.status.toLowerCase() === "draft") return []
 
               v2SmeIds.add(sponsorId)
-              const { status } = await checkApplicationStatus(internId, sponsorId, appId)
+              const { status, exists } = await checkApplicationStatus(internId, sponsorId, appId)
+              if (!exists && leaving.has(sponsorId)) return []
               return [status]
             } catch {
               return []
@@ -259,7 +263,8 @@ export function InternDealflow({ matches: matchesProp, onStageClick, className =
 
               if (!hasRelevantData) return []
 
-              const { status } = await checkApplicationStatus(internId, sponsorId, sponsorId)
+              const { status, exists } = await checkApplicationStatus(internId, sponsorId, sponsorId)
+              if (!exists && leaving.has(sponsorId)) return []
               const rowCount = programs.length > 0 ? programs.length : 1
               return Array(rowCount).fill(status)
             } catch {

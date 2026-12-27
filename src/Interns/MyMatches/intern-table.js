@@ -29,6 +29,7 @@ import {
   Info,
 } from "lucide-react"
 import { collection, getDocs, doc, getDoc, setDoc, addDoc, serverTimestamp, updateDoc, query, where } from "firebase/firestore"
+import { shownToOthers } from "../../utils/listable"
 import { auth, db } from "../../firebaseConfig"
 import emailjs from "@emailjs/browser"
 import { API_KEYS } from "../../API"
@@ -876,6 +877,9 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       // The intern's own applications, read once (the rules allow this query), so every row shows its real stage.
       const myApps = (await getDocs(query(collection(db, "internshipApplications"), where("applicantId", "==", userId))).catch(() => ({ docs: [] }))).docs
         .map((d) => ({ docId: d.id, ...d.data() }))
+      // Companies being deleted leave the list, but an internship the intern already applied to stays.
+      const leaving = new Set(profilesSnap.docs.filter((d) => !shownToOthers(d)).map((d) => d.id))
+      const hidden = (sponsorId) => leaving.has(sponsorId) && !myApps.some((a) => a.sponsorId === sponsorId)
       // An application that names its internship goes on that row. An older one that names only the host goes on one
       // of that host's rows (the same role first), never on all of them.
       const claimed = new Set()
@@ -901,6 +905,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
             if (AppData.status && AppData.status.toLowerCase() === "draft") return []
 
             v2SmeIds.add(sponsorId)
+            if (hidden(sponsorId)) return []
 
             const formData = profilesByUid[sponsorId] || {}
             const Application = AppData.internshipRequest || AppData || {}
@@ -1015,7 +1020,7 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
         legacyAppsSnap.docs.map(async (appDocSnap) => {
           try {
             const sponsorId = appDocSnap.id
-            if (sponsorId === userId || v2SmeIds.has(sponsorId)) {
+            if (sponsorId === userId || v2SmeIds.has(sponsorId) || hidden(sponsorId)) {
               return []
             }
 

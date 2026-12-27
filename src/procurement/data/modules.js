@@ -4,6 +4,7 @@
  * Goal ids are the ones saved at sign-up (LoginRegister.js, Corporate).
  */
 import { ACCENTS } from "../../design/kit"
+import { tenderCloses } from "../../opportunities/corporateTenders"
 
 export const MODULES = [
   { id: "procurement", label: "Procurement", colour: ACCENTS.sienna, route: "/procurement/requests" },
@@ -72,11 +73,21 @@ export function daysTo(date, today = new Date()) {
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
-/** What needs the corporate now, from its own saved records only. Most urgent first. */
-export function needsYou({ tenders = [], requests = [] }, today = new Date()) {
+/** Still open: not closed by the corporate, and its closing day and time haven't passed. */
+export const isOpenTender = (t, now = new Date()) =>
+  t.statusOverride !== "Closed" && (daysTo(t.revisedDueDate || t.dueDate, now) ?? 0) >= 0 && !(t.dueTime && tenderCloses(t) <= now)
+
+/**
+ * What needs the corporate now, from its own saved records only. Most urgent first.
+ * published: how the suppliers' copies stand, by tender id: { opened }. A closed tender whose bids are still sealed comes first.
+ */
+export function needsYou({ tenders = [], requests = [], published = {} }, today = new Date()) {
+  const sealed = tenders
+    .filter((t) => published[t.id] && published[t.id].status !== "removed" && !published[t.id].opened && !isOpenTender(t, today) && (t.respondBy || "big") === "big")
+    .map((t) => ({ id: `sealed-${t.id}`, module: "procurement", title: t.tenderName || "Tender", text: "Closed. The bids are still sealed", action: "Open the bids", route: "/procurement/requests" }))
   const closing = tenders
     .map((t) => ({ t, days: daysTo(t.revisedDueDate || t.dueDate, today) }))
-    .filter(({ t, days }) => days !== null && days >= 0 && days <= 7 && t.statusOverride !== "Closed")
+    .filter(({ t, days }) => days !== null && days >= 0 && days <= 7 && isOpenTender(t, today))
     .sort((a, b) => a.days - b.days)
     .map(({ t, days }) => ({
       id: `tender-${t.id}`,
@@ -96,5 +107,5 @@ export function needsYou({ tenders = [], requests = [] }, today = new Date()) {
       action: "Read the reply",
       route: "/procurement/interactions",
     }))
-  return [...closing, ...replies]
+  return [...sealed, ...closing, ...replies]
 }

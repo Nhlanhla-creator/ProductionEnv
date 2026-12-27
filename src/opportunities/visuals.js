@@ -303,8 +303,8 @@ export function DateTile({ iso, style }) {
   if (Number.isNaN(d.getTime())) return null;
   return (
     <span style={{ display: "grid", justifyItems: "center", minWidth: 46, background: "#FFFFFF", borderRadius: 10, padding: "4px 8px", boxShadow: SHADOW.raised, fontFamily: FONT.body, ...style }}>
-      <span style={{ fontSize: 11, fontWeight: 600, color: STATUS.bad, textTransform: "uppercase", letterSpacing: "0.04em" }}>{d.toLocaleDateString("en-ZA", { month: "short" })}</span>
-      <span style={{ fontSize: 20, fontWeight: 700, color: INK.ink, lineHeight: 1.1 }}>{d.getDate()}</span>
+      <span style={{ fontSize: 11, fontWeight: 600, color: STATUS.bad, textTransform: "uppercase", letterSpacing: "0.04em" }}>{d.toLocaleDateString("en-ZA", { month: "short", timeZone: "Africa/Johannesburg" })}</span>
+      <span style={{ fontSize: 20, fontWeight: 700, color: INK.ink, lineHeight: 1.1 }}>{d.toLocaleDateString("en-ZA", { day: "numeric", timeZone: "Africa/Johannesburg" })}</span>
     </span>
   );
 }

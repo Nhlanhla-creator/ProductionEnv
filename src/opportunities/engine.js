@@ -54,8 +54,12 @@ export const dedupeKey = (o) => o.type === "tender" && o.tender_number
   ? `${(o.issuer_name || "").toLowerCase().replace(/[^a-z0-9]/g, "")}|${o.tender_number.toLowerCase().replace(/\s/g, "")}`
   : `${(o.title || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40)}|${(o.closing_datetime || o.event_start || "").slice(0, 10)}`;
 
-export const daysTo = (iso) => (iso ? Math.ceil((new Date(iso) - Date.now()) / DAY) : null);
-export const fmtDate = (iso, time = true) => (iso ? new Date(iso).toLocaleString("en-ZA", { day: "numeric", month: "short", year: "numeric", ...(time ? { hour: "2-digit", minute: "2-digit" } : {}) }) : "–");
+// Dates and times are South African, wherever the reader is: a closing time is the buyer's, not the reader's
+const SA = "Africa/Johannesburg";
+const saDay = (when) => Date.parse(new Date(when).toLocaleDateString("en-CA", { timeZone: SA, year: "numeric", month: "2-digit", day: "2-digit" }));
+/** Calendar days from today: 0 is today, 1 is tomorrow, below 0 is past. */
+export const daysTo = (iso) => (iso && !Number.isNaN(new Date(iso).getTime()) ? Math.round((saDay(iso) - saDay(Date.now())) / DAY) : null);
+export const fmtDate = (iso, time = true) => (iso ? new Date(iso).toLocaleString("en-ZA", { day: "numeric", month: "short", year: "numeric", timeZone: SA, ...(time ? { hour: "2-digit", minute: "2-digit" } : {}) }) : "–");
 export const fmtRand = (n) => (n == null ? "" : n >= 1e6 ? `R${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}m` : `R${Math.round(n / 1e3)}k`);
 export const valueText = (o) => (o.estimated_value_min || o.estimated_value_max ? [o.estimated_value_min, o.estimated_value_max].filter((x) => x != null).map(fmtRand).join(" to ") : "Not stated");
 

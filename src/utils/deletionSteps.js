@@ -248,6 +248,13 @@ export async function removeRoles(store, uid, roles, { now = Date.now(), force =
     } catch (error) { report.problems.push(`${name}: ${error?.message || error}`) }
   }
 
+  // 1b. The intern's summary card, which companies read. It holds only personal details, so it goes altogether.
+  if (roles.some((r) => canon(r) === "intern")) {
+    try {
+      if ((await store.get(["internSummaries", uid])).exists) { await store.remove(["internSummaries", uid]); report.records++ }
+    } catch (error) { report.problems.push(`internSummaries: ${error?.message || error}`) }
+  }
+
   // 2. Other members' records: their deal stays, the member's name becomes "Former member".
   if (wholeAccount) {
     for (const name of LINKED_RECORDS) {
