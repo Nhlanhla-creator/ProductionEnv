@@ -15,7 +15,7 @@ export async function call(path, body) {
     ...(body ? { body: JSON.stringify(body) } : {}),
   })
   const answer = await r.json().catch(() => null)
-  if (!r.ok || !answer?.success) throw Object.assign(new Error(answer?.error || "The simulator's server didn't answer."), { code: answer?.code })
+  if (!r.ok || !answer?.success) throw Object.assign(new Error(answer?.error || "The simulator's server didn't answer."), { code: answer?.code, problems: answer?.problems || [] })
   return answer
 }
 

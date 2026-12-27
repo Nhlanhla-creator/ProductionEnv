@@ -2,7 +2,9 @@
  * Switches and sign-in checks for API routes that can move money, change a plan or send mail.
  * Both switches are off unless the server setting is exactly "true".
  */
-const FIREBASE_PROJECT = process.env.FIREBASE_PROJECT_ID || "tuts-7ea8c";
+const { projectName } = require("../services/firebaseSettings");
+
+const FIREBASE_PROJECT = projectName();
 
 function requireSwitch(setting, code, message) {
   return (req, res, next) => {
