@@ -73,6 +73,18 @@ export const inviteIsFor = (e, me) => !!me && (e.to ? e.to === me : !!e.advisorI
 export const pendingInvite = (e, me) =>
   !!e && e.isInvitation === true && inviteIsFor(e, me) && e.createdBy !== me && (e.status || e.meetingStatus || "pending") === "pending"
 
+/** The day and time a meeting was booked for, or null. */
+export function bookedTime(e) {
+  const day = toDate(e?.scheduledDate)
+  const slot = e?.scheduledTimeSlot
+  if (!day || Number.isNaN(day.getTime()) || !slot?.start) return null
+  const at = (clock) => { const [h, m] = clock.split(":").map(Number); const d = new Date(day); d.setHours(h || 0, m || 0, 0, 0); return d }
+  return { at: at(slot.start), until: slot.end ? at(slot.end) : new Date(at(slot.start).getTime() + 36e5), start: slot.start, end: slot.end || "" }
+}
+/** An invitation this person confirmed that hasn't finished yet. It stays in the conversation, so it can still be forwarded. */
+export const bookedInvite = (e, me, now = Date.now()) =>
+  !!e && e.isInvitation === true && inviteIsFor(e, me) && e.createdBy !== me && (e.status || e.meetingStatus) === "scheduled" && bookedTime(e)?.until.getTime() > now
+
 /** The one thing to do next in a conversation, or null. */
 function needOf(items, invites, me, now) {
   const inbox = items.filter((m) => !m.mine)
@@ -107,7 +119,7 @@ export function buildConversations({ messages, me, people = {}, names = {}, invi
     groups.get(other).push({ ...m, mine })
   }
   // An invitation can arrive before any message does.
-  invites.filter((e) => pendingInvite(e, me) && e.createdBy && openSlots(e, now).length).forEach((e) => { if (!groups.has(e.createdBy)) groups.set(e.createdBy, []) })
+  invites.filter((e) => e.createdBy && ((pendingInvite(e, me) && openSlots(e, now).length) || bookedInvite(e, me, now))).forEach((e) => { if (!groups.has(e.createdBy)) groups.set(e.createdBy, []) })
 
   const conversations = [...groups].map(([id, list]) => {
     const items = list.sort((a, b) => timeOf(a) - timeOf(b))
@@ -120,6 +132,7 @@ export function buildConversations({ messages, me, people = {}, names = {}, invi
     return {
       id, name, role: known.role || "", about: known.about || null, stage: known.stage || "",
       items, invites: theirInvites, need: needOf(items, theirInvites, me, now),
+      booked: theirInvites.filter((e) => bookedInvite(e, me, now)).sort((a, b) => bookedTime(a).at - bookedTime(b).at),
       unread: items.filter((m) => !m.mine && !m.read).length,
       files: filesIn(items),
       last: last ? (last.mine ? "You: " : "") + preview(last) : "Invited you to meet",
@@ -184,10 +197,12 @@ export function when(ms, now = new Date()) {
 
 /** The words a teammate gets when a meeting request is forwarded to them. Only what the request itself says. */
 export function forwardedRequest(invite, from, note = "", now = Date.now()) {
-  const times = openSlots(invite, now).map((s) => `- ${s.at.toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long" })}, ${s.start}${s.end ? ` to ${s.end}` : ""}`)
+  const day = (d) => d.toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long" })
+  const booked = invite.status === "scheduled" ? bookedTime(invite) : null
+  const times = booked ? [] : openSlots(invite, now).map((s) => `- ${day(s.at)}, ${s.start}${s.end ? ` to ${s.end}` : ""}`)
   const title = invite.title || "Meeting"
   return {
-    subject: `Meeting request: ${title}`.slice(0, 300),
-    text: [note.trim(), `${from} asked to meet: ${title}.`, invite.location && `Where: ${invite.location}`, invite.description, times.length && `Times offered:\n${times.join("\n")}`].filter(Boolean).join("\n\n"),
+    subject: `${booked ? "Meeting booked" : "Meeting request"}: ${title}`.slice(0, 300),
+    text: [note.trim(), `${from} asked to meet: ${title}.`, invite.location && `Where: ${invite.location}`, invite.description, booked && `Booked for ${day(booked.at)}, ${booked.start}${booked.end ? ` to ${booked.end}` : ""}.`, times.length && `Times offered:\n${times.join("\n")}`].filter(Boolean).join("\n\n"),
   }
 }

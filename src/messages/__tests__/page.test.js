@@ -121,3 +121,29 @@ test("someone being deleted keeps the thread, marked, but isn't offered as a new
   await act(async () => mockPush([sheet]))
   expect(screen.getAllByText("Being deleted").length).toBeGreaterThan(0)
 })
+
+test("after a time is confirmed the meeting stays, and can still be forwarded", async () => {
+  await start(); api.teammates.mockResolvedValue([{ uid: "busi", name: "Busi Mthembu" }]); api.confirmTime.mockResolvedValue({})
+  await act(async () => { mockPush([]); mockInvites([request]) })
+  fireEvent.click(screen.getByRole("button", { name: /10:00 to 11:00/ }))
+  await act(async () => { fireEvent.click(button("Confirm this time")) })
+  // The saved meeting comes back from the database, with no messages in the conversation.
+  await act(async () => mockInvites([{ ...request, status: "scheduled", scheduledDate: "2099-01-05T00:00:00Z", scheduledTimeSlot: { start: "10:00", end: "11:00" } }]))
+  expect(screen.getByRole("region", { name: "Meeting booked" }).textContent).toMatch(/Growth plan.*10:00 to 11:00/)
+  expect(screen.queryByRole("button", { name: "Confirm this time" })).toBeNull()
+  await act(async () => { fireEvent.click(button("Forward to my team")) })
+  fireEvent.change(screen.getByLabelText("Who should see this?"), { target: { value: "busi" } })
+  await act(async () => { fireEvent.click(button("Forward")) })
+  const sent = api.sendMessage.mock.calls.pop()[0]
+  expect(sent).toMatchObject({ to: "busi", subject: "Meeting booked: Growth plan" })
+  expect(sent.text).toMatch(/Booked for .*5 January.*, 10:00 to 11:00\./)
+  expect(sent.text).not.toMatch(/Times offered/)
+  expect(button("Forward to my team")).toBeTruthy()
+})
+
+test("a meeting that is over, or was cancelled, no longer shows as booked", async () => {
+  await start()
+  const slot = { scheduledTimeSlot: { start: "10:00", end: "11:00" } }
+  await act(async () => { mockPush([]); mockInvites([{ ...request, ...slot, status: "scheduled", scheduledDate: "2020-01-05T00:00:00Z" }, { ...request, ...slot, docId: "f", status: "cancelled", scheduledDate: "2099-01-05T00:00:00Z" }]) })
+  expect(screen.queryByRole("region", { name: "Meeting booked" })).toBeNull()
+})
