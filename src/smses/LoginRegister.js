@@ -49,7 +49,7 @@ import FormInput from "./FormInput";
 import RoleCard from "./RoleCard";
 import AdvisorCriteriaModal from "./AdvisorCriteriaModal";
 import { canSkipEmailVerification } from "./verifySkip";
-import { accountDeletionState } from "../utils/accountDeletion";
+import { rolesToOpen } from "../utils/accountDeletion";
 import StaySignedInTick from "./StaySignedInTick";
 import { rememberSignIn } from "./hooks/staySignedIn";
 
@@ -1320,12 +1320,12 @@ const isProfileComplete = (snap) => {
 
       // Account deletion (ADM-11): a deleted role can still be opened for its first 7 days (with a
       // countdown); after that it's closed, and with nothing open the member sees the deletion notice.
-      const deletion = accountDeletionState(userData);
+      const deletion = rolesToOpen(userData);
       if (deletion.nothingOpen) {
         navigate("/RetrieveAccount");
         return;
       }
-      const activeRoles = deletion.open.map((name) => ({ name }));
+      const activeRoles = deletion.active.map((name) => ({ name }));
       const deletedRoles = deletion.closed.map((r) => ({
         name: r.role,
         deletedStatus: true,
