@@ -20,6 +20,7 @@ import {
 } from "lucide-react"
 import { turnoverText } from "../../utils/turnoverForMatching"
 import { useFullProfile } from "../hooks/useFullProfile"
+import { getFirstCategory } from "../MySupplierMatches/supplierMatching"
 
 const CustomerDetailsModal = ({ customer, dealing = false, isOpen, onClose }) => {
     const full = useFullProfile(customer?.id, dealing) // contact details and the turnover figure, once they are dealing with each other
@@ -64,22 +65,6 @@ const CustomerDetailsModal = ({ customer, dealing = false, isOpen, onClose }) =>
     }
 
     const formatBoolean = (value) => (value ? "Yes" : "No")
-
-    const getFirstCategory = (productsServices) => {
-        if (!productsServices) return "Not specified"
-
-        if (Array.isArray(productsServices.productCategories) && productsServices.productCategories.length > 0) {
-            const firstProductCat = productsServices.productCategories[0]
-            return typeof firstProductCat === "string" ? firstProductCat : firstProductCat?.name || "Not specified"
-        }
-
-        if (Array.isArray(productsServices.serviceCategories) && productsServices.serviceCategories.length > 0) {
-            const firstServiceCat = productsServices.serviceCategories[0]
-            return typeof firstServiceCat === "string" ? firstServiceCat : firstServiceCat?.name || "Not specified"
-        }
-
-        return "Not specified"
-    }
 
     const ownershipPercentages = customer.ownershipManagement?.totals
 

@@ -392,7 +392,7 @@ const ADDITIONS = [
   ["Professional & Specialist Services", "Printing", ["print", "brochures", "signage", "banners", "business cards"], ["Service", "Product"]],
   ["Professional & Specialist Services", "Translation", ["translator", "interpreting"], ["Service"]],
   ["Professional & Specialist Services", "Events management", ["events", "conference organiser", "functions"], ["Service"]],
-  ["Technical & Maintenance Services", "Mobile plant maintenance", ["excavator", "excavator servicing", "excavator maintenance", "excavator repair", "yellow plant", "plant maintenance", "haul truck maintenance", "loader repair", "earthmoving equipment repair", "komatsu", "cat"], ["Service"]],
+  ["Technical & Maintenance Services", "Mobile plant maintenance", ["excavator", "excavator servicing", "excavator maintenance", "excavator repair", "yellow plant", "plant maintenance", "haul truck maintenance", "loader repair", "earthmoving equipment repair", "earthmoving equipment maintenance", "mining equipment maintenance", "mining equipment repair", "mining machinery maintenance", "mining machinery repair", "heavy equipment maintenance", "heavy machinery maintenance", "mobile equipment maintenance", "komatsu", "cat"], ["Service"]],
   ["Technical & Maintenance Services", "Vehicle and fleet maintenance", ["fleet maintenance", "vehicle servicing", "light vehicles", "bakkie service", "fleet"], ["Service"]],
   ["Technical & Maintenance Services", "Tyre fitment and management", ["tyre fitment", "tyre inspections", "tyre management", "tyre repair", "otr tyres"], ["Service"]],
   ["Technical & Maintenance Services", "Auto-electrical", ["auto electrician", "vehicle electrical"], ["Service"]],
