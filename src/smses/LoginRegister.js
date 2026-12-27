@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import "./LoginRegister.css";
 import { GOALS as CORPORATE_GOALS } from "../procurement/data/modules";
 import { goalsProblem, toggleGoal } from "./signUpGoals";
+import { CATALYST_KINDS, CATALYST_GOALS, goalsForKinds, keepGoalsFor, toggleKind, isCatalystRole } from "../catalyst/catalystKinds";
 import RetrieveAccount from "./RetrieveAccount.js";
 import {
   Mail,
@@ -192,16 +193,8 @@ const ROLE_OBJECTIVES = {
     { id: "monitor-portfolio", title: "Monitor and support an existing portfolio", service: "Portfolio Intelligence + Growth Suite" },
     { id: "co-invest", title: "Refer or co-invest with other capital providers", service: "Funding Matchmaking + Referral Engine" },
   ],
-  Catalyst: [
-    { id: "recruit-cohort", title: "Recruit or onboard a new cohort", service: "Cohort Management" },
-    { id: "assess-participants", title: "Assess and select programme participants", service: "BIG Score + Programme Assessment" },
-    { id: "help-compliance", title: "Help participants fix compliance and accreditation gaps", service: "Compliance & Accreditation Support + Compliance Vault" },
-    { id: "deliver-support", title: "Deliver and track business-development support", service: "Growth Suite + Programme Intelligence" },
-    { id: "match-participants", title: "Match participants to markets, capital, advisors or interns", service: "Marketplace Matching" },
-    { id: "manage-providers", title: "Manage service providers and interventions", service: "Cohort Management + Growth Suite" },
-    { id: "report-outcomes", title: "Report outcomes to a corporate, funder or public sponsor", service: "Programme Intelligence + Portfolio Intelligence" },
-    { id: "sponsor-internships", title: "Sponsor or manage internships and graduate placements", service: "Internship Management + Internship Marketplace" },
-  ],
+  // Kinds of catalyst (27 Dec): the goals offered follow the kinds picked, from src/catalyst/catalystKinds.js.
+  Catalyst: CATALYST_GOALS,
   CapitalMarketFacilitators: [
     { id: "onboard-clients", title: "Onboard and manage SME clients", service: "Client & Portfolio Management" },
     { id: "prepare-capital", title: "Prepare clients for capital", service: "BIG Score + Growth Suite + Compliance Support" },
@@ -577,6 +570,7 @@ export default function LoginRegister() {
   const [primaryRole, setPrimaryRole] = useState("");
   const [selectedObjectives, setSelectedObjectives] = useState([]); // objective ids, scoped to primaryRole
   const [primaryObjective, setPrimaryObjective] = useState("");
+  const [catalystKinds, setCatalystKinds] = useState([]); // kinds of catalyst, asked before the catalyst goals
 
   // NEW: per-role objectives cache so switching roles doesn't lose earlier
   // picks — { [roleId]: { selected: [...], primary: "id" } }
@@ -641,6 +635,7 @@ const isProfileComplete = (snap) => {
     setSelectedObjectives([]);
     setPrimaryObjective("");
     setObjectivesByRole({});
+    setCatalystKinds([]);
     setRoleDropdownOpen(false);
     setShowObjectiveModal(false);
     setExpandedRoleId(null);
@@ -910,9 +905,20 @@ const isProfileComplete = (snap) => {
     setErrors((prev) => ({ ...prev, objective: "" }));
   };
 
+  // A catalyst first says what kind it is; goals no longer offered for the kinds picked are dropped.
+  const handleKindToggle = (kindId) => {
+    const kinds = toggleKind(catalystKinds, kindId);
+    const kept = keepGoalsFor(kinds, { selected: selectedObjectives, primary: primaryObjective });
+    setCatalystKinds(kinds);
+    setSelectedObjectives(kept.selected);
+    setPrimaryObjective(kept.primary);
+    setErrors((prev) => ({ ...prev, objective: "" }));
+  };
+  const kindsProblem = () => (isCatalystRole(primaryRole) && catalystKinds.length === 0 ? "Pick what kind of catalyst you are." : "");
+
   // Done closes the window only once a main goal is starred. The X still closes it at any time.
   const handleObjectivesDone = () => {
-    const problem = goalsProblem({ selected: selectedObjectives, primary: primaryObjective });
+    const problem = kindsProblem() || goalsProblem({ selected: selectedObjectives, primary: primaryObjective });
     setErrors((prev) => ({ ...prev, objective: problem }));
     if (!problem) setShowObjectiveModal(false);
   };
@@ -1026,6 +1032,7 @@ const isProfileComplete = (snap) => {
       // NEW: outcome-first objectives captured on this screen
       roleObjectives: profile.roleObjectives || [],
       primaryObjective: profile.primaryObjective || "",
+      ...(profile.catalystTypes?.length ? { catalystTypes: profile.catalystTypes } : {}),
       currentRole: profile.currentRole || profile.roleArray?.[0] || "",
       termsAccepted: true,
       termsAcceptedDate: acceptedAt,
@@ -1082,6 +1089,7 @@ const isProfileComplete = (snap) => {
         // NEW: objectives captured on this screen
         roleObjectives: selectedObjectives,
         primaryObjective: primaryObjective,
+        catalystTypes: isCatalystRole(primaryRole) ? catalystKinds : [],
         currentRole: primaryRole,
       });
       profileSaved = true;
@@ -1124,6 +1132,8 @@ const isProfileComplete = (snap) => {
       newErrors.confirmPassword = "Passwords do not match!";
     if (roles.length === 0) {
       newErrors.role = "Please select at least one role.";
+    } else if (kindsProblem()) {
+      newErrors.objective = kindsProblem();
     } else if (getObjectivesForRole(primaryRole).length > 0 && !primaryObjective) {
       newErrors.objective = goalsProblem({ selected: selectedObjectives, primary: primaryObjective });
     }
@@ -1638,6 +1648,7 @@ const handleRegistrationComplete = async (ndaData) => {
         // NEW: objectives captured on this screen
         roleObjectives: selectedObjectives,
         primaryObjective: primaryObjective,
+        ...(isCatalystRole(primaryRole) && catalystKinds.length ? { catalystTypes: catalystKinds } : {}),
         currentRole: primaryRole && finalRoles.includes(primaryRole) ? primaryRole : finalRoles[0],
         ndaAgreed: true,
         ndaAgreedDate: new Date().toISOString(),
@@ -2118,8 +2129,9 @@ const handleAdvisorCriteriaCancel = () => {
   // objectives) is selected, so the login screen itself stays minimal.
   const renderObjectiveModal = () => {
     if (!showObjectiveModal || !primaryRole) return null;
-    const objectives = getObjectivesForRole(primaryRole);
-    if (objectives.length === 0) return null;
+    const catalyst = isCatalystRole(primaryRole);
+    const objectives = catalyst ? goalsForKinds(catalystKinds) : getObjectivesForRole(primaryRole);
+    if (!catalyst && objectives.length === 0) return null;
     const primaryRoleTitle = ROLE_CARDS.find((c) => c.id === primaryRole)?.title || primaryRole;
 
     return (
@@ -2134,6 +2146,26 @@ const handleAdvisorCriteriaCancel = () => {
             <h3 id="objective-modal-title">What do you want BIG to help your organisation with?</h3>
             <p>Pick what matters now and star your main goal. We only switch on what you choose.</p>
           </div>
+
+          {catalyst && (
+            <fieldset className="catalyst-kinds">
+              <legend>What kind of catalyst are you? Pick all that apply.</legend>
+              <div className="catalyst-kind-options">
+                {CATALYST_KINDS.map((k) => {
+                  const on = catalystKinds.includes(k.id);
+                  return (
+                    <label key={k.id} className={`catalyst-kind ${on ? "selected" : ""}`}>
+                      <input type="checkbox" checked={on} onChange={() => handleKindToggle(k.id)} />
+                      <span><b>{k.label}</b><span className="catalyst-kind-text">{k.text}</span></span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+          {catalyst && catalystKinds.length === 0 && (
+            <p className="catalyst-kinds-hint">Your goals appear here once you pick a kind.</p>
+          )}
 
           <div className="objective-options">
             {objectives.map((obj) => {
@@ -2190,6 +2222,15 @@ const handleAdvisorCriteriaCancel = () => {
             .objective-primary-btn { flex-shrink: 0; font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #6B6B6B; cursor: pointer; white-space: nowrap; }
             .objective-primary-btn.active { background: #372C27; border-color: #372C27; color: #FFFFFF; }
             .objective-modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 24px; }
+            .catalyst-kinds { border: none; margin: 20px 0 0; padding: 0; min-width: 0; }
+            .catalyst-kinds legend { padding: 0; font-size: 15px; font-weight: 600; color: #1C1C1C; margin-bottom: 10px; }
+            .catalyst-kind-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+            .catalyst-kind { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid #E4E4E4; border-radius: 12px; background: #FFFFFF; cursor: pointer; font-size: 14px; color: #1C1C1C; }
+            .catalyst-kind.selected { border: 2px solid #372C27; padding: 11px 13px; background: #F6F5F2; }
+            .catalyst-kind input { width: 18px; height: 18px; margin-top: 1px; accent-color: #372C27; flex-shrink: 0; }
+            .catalyst-kind b { display: block; font-weight: 600; }
+            .catalyst-kind-text { display: block; font-size: 13px; color: #6B6B6B; line-height: 1.4; margin-top: 2px; }
+            .catalyst-kinds-hint { margin: 16px 0 0; font-size: 14px; color: #6B6B6B; }
             .objective-modal-count { font-size: 13px; color: #6B6B6B; }
             .objective-done-btn { width: auto !important; min-width: 160px; margin: 0 !important; }
             @media (max-width: 640px) {
@@ -2558,6 +2599,9 @@ const handleAdvisorCriteriaCancel = () => {
             </span>
           ) : (
             <>
+              {isCatalystRole(primaryRole) && catalystKinds.length > 0 && (
+                <>{CATALYST_KINDS.filter((k) => catalystKinds.includes(k.id)).map((k) => k.label).join(", ")}. </>
+              )}
               <strong>{selectedObjectives.length}</strong> goal
               {selectedObjectives.length !== 1 ? "s" : ""} picked
               {primaryObjTitle && <>. Main goal: {primaryObjTitle}</>}
