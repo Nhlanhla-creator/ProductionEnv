@@ -36,6 +36,7 @@ import {
   Send,
   ChevronDown,
 } from "lucide-react"
+import { matchQuery } from "../Hub/matchLink"
 
 /**
  * InternApplicationsList Component
@@ -303,22 +304,18 @@ const InternApplicationsList = ({
      handler wins when there is one, so a tabbed layout can switch panes
      without a route change. */
   const openMatchTable = (appId, bandKey = "all") => {
-    const band = bandOf(bandKey)
+    const range = bandOf(bandKey).range
+    const query = matchQuery(appId, matchScores[appId], range)
 
-    window.dispatchEvent(new CustomEvent(INTERN_APPLICATION_FILTER_EVENT, { detail: appId }))
-    window.dispatchEvent(new CustomEvent(INTERN_MATCH_RANGE_EVENT, { detail: band.range }))
+    window.dispatchEvent(new CustomEvent(INTERN_APPLICATION_FILTER_EVENT, { detail: query ? appId : null }))
+    window.dispatchEvent(new CustomEvent(INTERN_MATCH_RANGE_EVENT, { detail: query ? range : [0, 100] }))
 
     if (typeof onNavigateToMatches === "function") {
-      onNavigateToMatches(appId, band.range)
+      onNavigateToMatches(appId, range)
       return
     }
 
-    const params = new URLSearchParams({
-      applicationId: appId,
-      matchMin: String(band.range[0]),
-      matchMax: String(band.range[1]),
-    })
-    navigate(`${MATCHES_ROUTE}?${params.toString()}`)
+    navigate(query ? `${MATCHES_ROUTE}?${query}` : MATCHES_ROUTE)
   }
 
   const openQuickActions = (app, event) => {
@@ -344,7 +341,7 @@ const InternApplicationsList = ({
   /* Smart Table columns (Platform QA brief v2, 5.3): role, required skills, start date, matches, status and next
      action show by default. Request ID and last updated can be switched on. */
   const nextAction = (app) => {
-    if (app.status === "submitted") return totalMatches(app.id) ? { label: "Review matches", run: () => openMatchTable(app.id, rowBand[app.id] || "all") } : { label: "Matching", run: null }
+    if (app.status === "submitted") return { label: "Review matches", run: () => openMatchTable(app.id, rowBand[app.id] || "all") }
     if (app.isComplete) return { label: "Submit request", run: () => handleSubmit(app) }
     return { label: "Finish request", run: () => openApplication(app) }
   }
@@ -363,7 +360,9 @@ const InternApplicationsList = ({
     { key: "start", label: "Start date", width: 130, sortValue: (a) => a.startSort, exportValue: (a) => a.startLabel, render: (a) => a.startLabel || <span style={{ color: "#6B6B6B" }}>Not set</span> },
     { key: "matches", label: "Matches", width: 220, hint: COLUMN_TOOLTIPS.matches, sortValue: (a) => totalMatches(a.id), exportValue: (a) => totalMatches(a.id),
       render: (app) => {
-        if (!totalMatches(app.id)) return <span style={{ fontSize: 13, color: "#6B6B6B" }}>None yet</span>
+        if (!totalMatches(app.id)) return app.status === "submitted"
+          ? <button type="button" onClick={() => openMatchTable(app.id)} aria-label={`See intern matches for ${app.name}`} style={{ background: "none", border: "none", padding: 0, color: "#754A2D", fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: "inherit" }}>See matches</button>
+          : <span style={{ fontSize: 13, color: "#6B6B6B" }}>After you submit</span>
         const bandKey = rowBand[app.id] || "all"
         const bandTotal = countInBand(app.id, bandKey)
         return (

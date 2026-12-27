@@ -35,6 +35,7 @@ import {
   getScopedApplicationDocuments,
   resolveApplicationScope,
 } from "../../utils/application-scope"
+import { linkRequests, rowsForRequest } from "../Hub/matchLink"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { storage } from "../../firebaseConfig"
 import { summaryAsProfile } from "../../Interns/sharing/sharing"
@@ -525,7 +526,7 @@ export function InternTablePage({ filters, stageFilter, applicationFilter, profi
   }, [])
   const activeStageFilter = stageFilter ?? eventStageFilter
 
-  /* internId -> { applicationFullId, applicationId, applicationRequest }.
+  /* internId -> { latest, all }: the requests they were matched to (Hub/matchLink.js).
      Built from internMatchResults, which is the only collection that ties a
      candidate back to an internApplicationsV2 document. */
   const [applicationsByIntern, setApplicationsByIntern] = useState({})
@@ -743,24 +744,19 @@ const sendMessageToIntern = useCallback(
           titleByAppId[d.id] = jobOverview.internshipTitle?.trim() || "Internship Application"
         })
 
-        const links = {}
-        matchSnap.forEach((d) => {
+        const links = linkRequests(matchSnap.docs.map((d) => {
           const data = d.data()
-          // Field name varies by writer, so try the ones in use rather than
-          // assuming one and silently linking nothing.
-          const internId = data.internId || data.applicantId || data.internProfileId || data.candidateId
-          const appFullId = data.applicationId
-          if (!internId || !appFullId) return
-          const stamp = data.createdAt?.toMillis?.() || 0
-          const existing = links[internId]
-          if (existing && existing.stamp > stamp) return
-          links[internId] = {
-            stamp,
+          const appFullId = data.applicationId || ""
+          return {
+            // Field name varies by writer, so try the ones in use rather than
+            // assuming one and silently linking nothing.
+            personId: data.internId || data.applicantId || data.internProfileId || data.candidateId,
+            stamp: data.createdAt?.toMillis?.() || 0,
             applicationFullId: appFullId,
-            applicationId: appFullId.slice(-8).toUpperCase(),
+            applicationRefId: appFullId.slice(-8).toUpperCase(),
             applicationRequest: titleByAppId[appFullId] || "-",
           }
-        })
+        }))
 
         if (!cancelled) setApplicationsByIntern(links)
       } catch (error) {
@@ -1081,9 +1077,10 @@ const sendMessageToIntern = useCallback(
           const link = applicationsByIntern[row.internId]
           return {
             ...row,
-            applicationRefId: link ? link.applicationId : "-",
-            applicationFullId: link ? link.applicationFullId : null,
-            applicationRequest: link ? link.applicationRequest : "-",
+            applicationRefId: "-",
+            applicationFullId: null,
+            applicationRequest: "-",
+            ...(link ? { ...link.latest, requests: link.all } : {}),
           }
         })
         allInterns.sort((a, b) => (b.matchPercentage || 0) - (a.matchPercentage || 0))
@@ -1959,9 +1956,8 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
   /* ─── Filtering + sorting ───────────────────────────────────────────── */
   const preStageInterns = useMemo(() => {
     const user = auth.currentUser
-    return interns.filter((intern) => {
-      // Arriving from a request's matches narrows to that request; "View all matches" clears it.
-      if (activeApplicationFilter && intern.applicationFullId !== activeApplicationFilter) return false
+    // Arriving from a request's matches narrows to that request; "View all matches" clears it.
+    return rowsForRequest(interns, activeApplicationFilter).filter((intern) => {
       if ((user && intern.internId === user.uid) || (effectiveUserId && intern.internId === effectiveUserId))
         return false
       if (hasTooManyMissingFields(intern)) return false
