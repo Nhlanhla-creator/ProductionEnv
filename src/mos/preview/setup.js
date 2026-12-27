@@ -9,9 +9,12 @@ import { CircleCheck, CircleDashed, Circle, ChevronRight, Plus, Upload, Download
 import { T, Card, Grid, Pill, ModuleTag, Progress, BuildsOn, th, td, tint } from "./ui";
 import {
   SETUP, SETUP_STEPS, COMPANY, MODULES, SITES, CONTRACT, DOWNTIME_CODES, ASSETS, SHIFT_PATTERN, ROLES,
-  MEETING_SETUP, SEVEN_PS, moduleById, BENCHMARKS, BENCHMARK_TYPES, benchName, BENCHMARK_SOURCES, KPIS,
-  SECTOR_PACKS, STRUCTURES, ASSET_MODELS, TIERS,
+  SEVEN_PS, moduleById, BENCHMARKS, BENCHMARK_TYPES, benchName, BENCHMARK_SOURCES, KPIS,
+  SECTOR_PACKS, STRUCTURES, ASSET_MODELS,
 } from "./data";
+import { MEETINGS_DEFAULT, hasDate, mergeMeetings, newCompanyMeeting } from "./meetingList";
+import { useCompanyRecords } from "./company";
+import { REPEAT_OPTIONS } from "../../smses/MyGrowthTools/shared/recurrence";
 import { CompanyDetails, SiteTree, ContractsEditor, EditableCard, ImportCsv, downloadCsv, useSession, btn, dark, fld } from "./setupEdit";
 import { SAMPLE_REGISTERS } from "./sample";
 import { DiagramTree, STRUCTURE_NODES, ORG_NODES } from "./views";
@@ -104,10 +107,6 @@ function FunctionsGrid() {
     </Card>
   );
 }
-// The company's meetings: tiered RAPs plus the weekly management scorecard, with their 7Ps.
-export const MEETINGS_DEFAULT = [...TIERS.slice(0, 3), { tier: 2, id: "scorecard", name: "Weekly management scorecard", cadence: "Monday 08:00, 60 min", chair: "Managing director", module: null }, ...TIERS.slice(3)]
-  .map((m, i) => ({ ...m, id: m.id || `m${i}`, ps: (MEETING_SETUP.find((x) => x.name === m.name) || { ps: [true, true, true, true, true, true, false] }).ps }));
-
 /** Which company is set up: Ocean Blue, a sample company, or another. */
 export function useCompany() {
   const { divisions } = useSetup();
@@ -479,40 +478,78 @@ function SectorPackPage({ go }) {
   );
 }
 
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const BLANK_MEETING = { name: "", tier: "2", chair: "", module: "", repeat: "weekly", startDate: "", time: "09:00" };
+const REPEAT_TIER = { daily: "1", weekdays: "1", weekly: "2", monthly: "3", quarterly: "3" };
+const TIER_WORDS = ["0: shift", "1: daily", "2: weekly", "3: monthly", "4: board"];
+const flabel = { display: "grid", gap: 4, fontSize: 12, fontWeight: 600, color: T.body };
+
 export function MeetingsSetupPage({ go }) {
-  const { meetings, setMeetings } = useSetup();
+  const { meetings: starting, setMeetings } = useSetup();
+  const { meetings: company, change, state } = useCompanyRecords();
+  const meetings = mergeMeetings(starting, company);
   const [f, setF] = useState(null);
-  const toggle = (i, j) => setMeetings(meetings.map((m, n) => (n === i ? { ...m, ps: m.ps.map((x, k) => (k === j ? !x : x)) } : m)));
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null); // { text, bad }
+  const failed = (e) => { console.error("Could not save the meeting:", e?.code || e?.message); setMsg({ bad: true, text: e?.code || !e?.message ? "We couldn't save this meeting. Check your connection and try again." : e.message }); };
+  // Booked as a company meeting, the same record My Calendar uses.
+  const book = async (e) => {
+    e.preventDefault();
+    if (!f.name.trim() || !f.chair.trim() || !f.startDate || busy) return;
+    setBusy(true); setMsg(null);
+    try {
+      const m = newCompanyMeeting(f);
+      await change((list) => [...list, m]);
+      setMsg({ text: `${m.title} is booked. It is on My Calendar and in Meeting screens.` }); setF(null);
+    } catch (x) { failed(x); }
+    setBusy(false);
+  };
+  const openInCalendar = (m) => go(`/calendar?meeting=${encodeURIComponent(m.companyMeetingId)}#company-meetings`, null, true);
+  const toggle = (m, j) => {
+    if (!m.companyMeetingId) { setMeetings(starting.map((x) => (x.id === m.id ? { ...x, ps: x.ps.map((v, k) => (k === j ? !v : v)) } : x))); return; }
+    const field = { 5: "placeSet", 6: "payoffSet" }[j];
+    if (!field) { openInCalendar(m); return; }
+    change((list) => list.map((x) => (x.id === m.companyMeetingId ? { ...x, [field]: !x[field], updatedAt: new Date().toISOString() } : x))).catch(failed);
+  };
+  const startForm = (patch) => { setMsg(null); setF({ ...BLANK_MEETING, ...patch }); };
+  const on = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const ready = f && f.name.trim() && f.chair.trim() && f.startDate && !busy;
   return (
     <div style={{ display: "grid", gap: 16 }}>
       <BuildsOn go={go} items={[["Company meetings and actions", "/calendar#company-meetings"]]} />
-      <Card title="RAP meetings and the 7Ps" aside="A meeting is ready when all seven are set. These are the meetings on Review and actions, Meeting screens. They don't show on the calendar yet.">
-        <div style={{ marginBottom: 14, display: "flex", gap: 8 }}><button onClick={() => setF({ name: "", tier: "2", cadence: "", chair: "", module: "" })} style={btn}><Plus size={15} aria-hidden="true" /> Add meeting</button></div>
+      <Card title="Meetings and the 7Ps" aside="The same meetings show on My Calendar, the meeting screens and each function's page. A meeting is ready when all seven are set.">
+        <div style={{ marginBottom: 14, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+          <button onClick={() => startForm({})} disabled={state === "unavailable"} style={btn}><Plus size={15} aria-hidden="true" /> Add meeting</button>
+          {state === "unavailable" && <span role="status" style={{ fontSize: 12, color: T.warn }}>We can't reach your company meetings right now. Reload the page to try again.</span>}
+          {msg && <span role={msg.bad ? "alert" : "status"} style={{ fontSize: 13, color: msg.bad ? T.bad : T.good }}>{msg.text}</span>}
+        </div>
         {f && (
-          <form onSubmit={(e) => { e.preventDefault(); if (f.name.trim() && f.chair.trim()) { setMeetings([...meetings, { id: `new${Date.now()}`, name: f.name.trim(), tier: Number(f.tier), cadence: f.cadence || "To set", chair: f.chair.trim(), module: f.module || null, ps: [true, false, false, false, false, false, false] }]); setF(null); } }} style={{ display: "flex", gap: 8, flexWrap: "wrap", background: T.cream, borderRadius: 12, padding: 12, marginBottom: 12 }}>
-            <input aria-label="Meeting name" placeholder="Meeting, e.g. Weekly fuel review" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} style={{ ...fld, width: 220 }} />
-            <select aria-label="Tier" value={f.tier} onChange={(e) => setF({ ...f, tier: e.target.value })} style={{ ...fld, width: 110 }}>{[0, 1, 2, 3, 4].map((t) => <option key={t} value={t}>Tier {t}</option>)}</select>
-            <input aria-label="When" placeholder="When, e.g. Friday 09:00, 45 min" value={f.cadence} onChange={(e) => setF({ ...f, cadence: e.target.value })} style={{ ...fld, width: 210 }} />
-            <input aria-label="Chair" placeholder="Chair, e.g. Stores officer" value={f.chair} onChange={(e) => setF({ ...f, chair: e.target.value })} style={{ ...fld, width: 180 }} />
-            <select aria-label="Function" value={f.module} onChange={(e) => setF({ ...f, module: e.target.value })} style={{ ...fld, width: 170 }}><option value="">Whole company</option>{MODULES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select>
-            <button type="submit" style={dark}>Add</button><button type="button" onClick={() => setF(null)} style={btn}>Cancel</button>
+          <form onSubmit={book} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10, alignItems: "end", background: T.cream, borderRadius: 12, padding: 12, marginBottom: 12 }}>
+            <label style={flabel}>Meeting<input placeholder="e.g. Weekly fuel review" value={f.name} onChange={on("name")} style={fld} /></label>
+            <label style={flabel}>Chair<input placeholder="e.g. Stores officer" value={f.chair} onChange={on("chair")} style={fld} /></label>
+            <label style={flabel}>Function<select value={f.module} onChange={on("module")} style={fld}><option value="">Whole company</option>{MODULES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select></label>
+            <label style={flabel}>How often<select value={f.repeat} onChange={(e) => setF({ ...f, repeat: e.target.value, tier: REPEAT_TIER[e.target.value] || f.tier })} style={fld}>{REPEAT_OPTIONS.filter((o) => o.value !== "custom").map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+            <label style={flabel}>First date<input type="date" min={todayISO()} value={f.startDate} onChange={on("startDate")} style={fld} /></label>
+            <label style={flabel}>Time<input type="time" value={f.time} onChange={on("time")} style={fld} /></label>
+            <label style={flabel}>Tier<select value={f.tier} onChange={on("tier")} style={fld}>{TIER_WORDS.map((l, t) => <option key={t} value={t}>{l}</option>)}</select></label>
+            <div style={{ display: "flex", gap: 6 }}><button type="submit" disabled={!ready} style={{ ...dark, opacity: ready ? 1 : 0.5 }}>{busy ? "Booking…" : "Book meeting"}</button><button type="button" onClick={() => setF(null)} style={btn}>Cancel</button></div>
           </form>
         )}
         <Table>
           <thead><tr><th style={th}>Meeting</th>{SEVEN_PS.map((p) => <th key={p} style={{ ...th, textAlign: "center" }}>{p}</th>)}<th style={th}>Ready</th><th style={th}><span style={{ position: "absolute", left: -9999 }}>Remove</span></th></tr></thead>
-          <tbody>{meetings.map((m, i) => {
+          <tbody>{meetings.map((m) => {
             const ready = m.ps.every(Boolean);
             return (
               <tr key={m.id}>
-                <td style={td}><span style={{ display: "inline-grid", placeItems: "center", width: 28, height: 28, borderRadius: 8, background: T.shale, color: "#fff", fontWeight: 700, fontSize: 11, marginRight: 8 }}>T{m.tier}</span><strong style={{ color: T.ink }}>{m.name}</strong><div style={{ fontSize: 11, color: T.muted, marginLeft: 36 }}>{m.cadence} · {m.chair}</div></td>
-                {m.ps.map((ok, j) => <td key={j} style={{ ...td, textAlign: "center" }}><button onClick={() => toggle(i, j)} aria-label={`${SEVEN_PS[j]} for ${m.name}: ${ok ? "set" : "not set"}`} aria-pressed={ok} style={{ all: "unset", cursor: "pointer" }}>{ok ? <CircleCheck size={18} color={T.good} aria-hidden="true" /> : <Circle size={18} color="#D0D0D0" aria-hidden="true" />}</button></td>)}
+                <td style={td}><span style={{ display: "inline-grid", placeItems: "center", width: 28, height: 28, borderRadius: 8, background: T.shale, color: "#fff", fontWeight: 700, fontSize: 11, marginRight: 8 }}>T{m.tier}</span><strong style={{ color: T.ink }}>{m.name}</strong><div style={{ fontSize: 11, color: T.muted, marginLeft: 36 }}>{m.cadence} · {m.chair}{!hasDate(m) && <> · <strong style={{ color: T.warn }}>No date, so not on the calendar</strong> <button onClick={() => { startForm({ name: m.name, chair: m.chair, module: m.module || "", tier: String(m.tier), screenId: m.id }); window.scrollTo(0, 0); }} style={{ ...btn, padding: "2px 8px", fontSize: 11 }}>Give it a date</button></>}</div></td>
+                {m.ps.map((ok, j) => <td key={j} style={{ ...td, textAlign: "center" }}><button onClick={() => toggle(m, j)} aria-label={`${SEVEN_PS[j]} for ${m.name}: ${ok ? "set" : "not set"}`} aria-pressed={ok} style={{ all: "unset", cursor: "pointer" }}>{ok ? <CircleCheck size={18} color={T.good} aria-hidden="true" /> : <Circle size={18} color="#D0D0D0" aria-hidden="true" />}</button></td>)}
                 <td style={td}><Pill color={ready ? T.good : T.warn} bg={ready ? T.goodSoft : T.warnSoft}>{ready ? "Ready" : "Incomplete"}</Pill></td>
-                <td style={td}><button onClick={() => setMeetings(meetings.filter((_, n) => n !== i))} aria-label={`Remove ${m.name}`} style={{ ...btn, padding: "4px 7px" }}><X size={13} aria-hidden="true" /></button></td>
+                <td style={td}>{m.companyMeetingId ? <button onClick={() => openInCalendar(m)} aria-label={`Open ${m.name} in My Calendar`} style={{ ...btn, padding: "4px 9px" }}>Open</button> : <button onClick={() => setMeetings(starting.filter((x) => x.id !== m.id))} aria-label={`Remove ${m.name}`} style={{ ...btn, padding: "4px 7px" }}><X size={13} aria-hidden="true" /></button>}</td>
               </tr>
             );
           })}</tbody>
         </Table>
-        <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>Click a circle to mark one of the 7Ps as set or not set.</div>
+        <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>Click a circle to mark one of the 7Ps as set or not set. For a meeting booked with a date, the first five fill in from the meeting itself: click one to open it.</div>
       </Card>
     </div>
   );

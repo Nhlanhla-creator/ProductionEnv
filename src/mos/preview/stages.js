@@ -7,8 +7,11 @@ import { ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend 
 import { ResponsiveContainer } from "./chartKit";
 import { ArrowRight, CalendarRange } from "lucide-react";
 import { T, Card, Pill, Icon, StatusDot, STATUS, Banner, tint, th, td } from "./ui";
-import { MODULES, moduleById, FUNCTION_STRATEGY, TIERS } from "./data";
-import { functionKpis, PLAN_KPIS, isPlanKpi } from "./report";
+import { MODULES, moduleById, FUNCTION_STRATEGY } from "./data";
+import { useMeetings } from "./company";
+import { forFunction } from "./meetingList";
+import { functionKpis } from "./report";
+import { isForecastKpi, planKpis } from "./kpiRegister";
 import { legend } from "./period";
 import { SupplyForecast, ProcurementPlan, SourcingWorkspace, SupplierManagement } from "./supply";
 import { CommercialExecute } from "./commercialMos";
@@ -69,13 +72,13 @@ const unitShow = (v, u) => (u === "R m" ? `R${v}m` : u === "R k" ? `R${v}k` : u 
 /** Forecast for one function: each KPI projected three months ahead from its last six months. */
 function FunctionOutlook({ mod }) {
   const all = Object.values(functionKpis(mod.id)).flat();
-  const rows = all.filter((k) => isPlanKpi(mod.id, k[0]));
+  const rows = all.filter((k) => isForecastKpi(mod.id, k[0]));
   return (
     <Card title={`${mod.label} forecast KPIs`} aside={`The ${rows.length} KPIs ${mod.label} forecasts; the other ${all.length - rows.length} are reported in Report`} accent={mod.color}>
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead><tr>{["KPI", "Now", "Target", "In 3 months", "Outlook"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-          <tbody>{rows.map(([name, unit, now, target, better, trend]) => {
+          <tbody>{!rows.length && <tr><td colSpan={5} style={{ ...td, color: T.muted }}>No KPIs are forecast for {mod.label}. Choose them in KPI setup.</td></tr>}{rows.map(([name, unit, now, target, better, trend]) => {
             const slope = (trend[5] - trend[0]) / 5;
             const proj = +(now + slope * 3).toFixed(unit === "%" || now < 20 ? 1 : 0);
             const hits = better === "up" ? proj >= target : proj <= target;
@@ -97,7 +100,7 @@ function FunctionOutlook({ mod }) {
 function FunctionPlanDue({ mod }) {
   const fn = FUNCTION_STRATEGY.find((f) => f.module === mod.id);
   const due = fn ? fn.priorities.flatMap((p) => p.milestones.filter(([q, , st]) => st !== "done" && (q === "Q1 2027" || q === "Q2 2027")).map(([q, t, st]) => ({ q, t, st, p: p.title }))) : [];
-  const meetings = TIERS.filter((t) => t.module === mod.id || t.module === null || (t.alsoFor || []).includes(mod.id));
+  const meetings = forFunction(useMeetings(), mod);
   const msc = { on_track: [T.good, "On track"], planned: [T.body, "Planned"], late: [T.bad, "Late"] };
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
@@ -111,7 +114,7 @@ function FunctionPlanDue({ mod }) {
         )) : <div style={{ fontSize: 13, color: T.muted }}>No milestones due. Push {mod.label}'s strategy from Strategy to plan its milestones.</div>}
       </Card>
       <Card title={`What ${mod.label} plans, and how far down`} aside="Its planning KPIs">
-        {PLAN_KPIS[mod.id].map(([k, levels]) => (
+        {planKpis(mod.id).map(([k, levels]) => (
           <div key={k} style={{ padding: "7px 0", borderBottom: `1px solid ${T.line}` }}>
             <div style={{ fontSize: 13, fontWeight: 600, color: T.ink }}>{k}</div>
             <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}>{levels.map((l) => <Pill key={l} color="#fff" bg={mod.color} style={{ fontSize: 11 }}>{l}</Pill>)}</div>
@@ -120,7 +123,7 @@ function FunctionPlanDue({ mod }) {
       </Card>
       <Card title={`Where ${mod.label}'s plan is reviewed`} aside="Its RAPs and meetings">
         {meetings.map((t) => (
-          <div key={t.name} style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "7px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}>
+          <div key={t.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "7px 0", borderBottom: `1px solid ${T.line}`, fontSize: 13 }}>
             <span style={{ color: T.ink, fontWeight: 600 }}>{t.name}</span><span style={{ color: T.muted, whiteSpace: "nowrap" }}>{t.cadence}</span>
           </div>
         ))}
