@@ -7,7 +7,7 @@ function AssociatorSidebar() {
   const { userName } = useUserProfile(
     "associatorProfiles",
     "formData.contactDetails.primaryContactName",
-    "Associator Portal"
+    "Association"
   );
 
   return (

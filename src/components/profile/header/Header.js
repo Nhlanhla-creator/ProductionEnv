@@ -14,7 +14,7 @@ import { getRoleRoute, hasRole, isSameRole } from "../../../config/headerConfig"
 import { isNgoProfileData, organisationName } from "../../../smses/UniversalProfile/ngoTaxonomy"
 
 // What people see for a role. The stored role names (such as "SMSEs") stay the same, because access depends on them.
-const ROLE_LABELS = { SMSE: "SME/NGO", SMSEs: "SME/NGO", SME: "SME/NGO", SMEs: "SME/NGO", "SMSE Dashboard": "My dashboard", Corporate: "BIG Prism", Procurement: "BIG Prism", "Procurement Manager": "BIG Prism", Buyer: "BIG Prism" }
+const ROLE_LABELS = { SMSE: "SME/NGO", SMSEs: "SME/NGO", SME: "SME/NGO", SMEs: "SME/NGO", "SMSE Dashboard": "My dashboard", Corporate: "BIG Prism", Procurement: "BIG Prism", "Procurement Manager": "BIG Prism", Buyer: "BIG Prism", Associator: "Association", BusinessAssociation: "Association" }
 const roleLabel = (r) => ROLE_LABELS[r] || r
 /**
  * Reusable Header Component with Advanced Messages Feature
@@ -683,7 +683,7 @@ const getAvailableRoleOptions = () =>
                               type="button"
                               onClick={async (e) => {
                                 e.stopPropagation()
-                                if (window.confirm(`Remove ${role} profile from this account?`)) {
+                                if (window.confirm(`Remove ${roleLabel(role)} profile from this account?`)) {
                                   try {
                                     await removeRole(role)
                                   } catch (err) {
@@ -691,7 +691,7 @@ const getAvailableRoleOptions = () =>
                                   }
                                 }
                               }}
-                              title={`Remove ${role} role`}
+                              title={`Remove ${roleLabel(role)} role`}
                               style={{
                                 background: "none",
                                 border: "none",

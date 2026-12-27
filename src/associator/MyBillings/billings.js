@@ -6,7 +6,7 @@ const AssociatorBillings = () => {
   const [activeTab, setActiveTab] = useState('current');
 
   const subscription = {
-    plan: 'Associator Pro',
+    plan: 'Association Pro',
     status: 'Active',
     nextBilling: '2025-01-15',
     amount: '$49/month',

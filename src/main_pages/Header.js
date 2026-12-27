@@ -33,6 +33,7 @@ const ROLE_ROUTES = {
   'Business Association': '/associator-profile',
   BusinessAssociation: '/associator-profile',
   Association: '/associator-profile',
+  Associator: '/associator-profile',
   'Small and Medium Social Enterprises': '/profile',
   SMSEs: '/profile',
   SMSE: '/profile',

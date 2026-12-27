@@ -51,6 +51,8 @@ import AdvisorCriteriaModal from "./AdvisorCriteriaModal";
 import { canSkipEmailVerification } from "./verifySkip";
 import { rolesToOpen } from "../utils/accountDeletion";
 import StaySignedInTick from "./StaySignedInTick";
+import OwnTabTick from "./OwnTabTick";
+import { isOwnTab } from "../utils/ownTabLogin";
 import { rememberSignIn } from "./hooks/staySignedIn";
 
 // Set to false if you have not deployed the optional recoverIncompleteSignup
@@ -2663,6 +2665,8 @@ const handleAdvisorCriteriaCancel = () => {
         handleLogin();
       }}
     >
+      <OwnTabTick />
+
       <FormInput
         type="email"
         placeholder="Enter your email"
@@ -2683,7 +2687,7 @@ const handleAdvisorCriteriaCancel = () => {
         onTogglePassword={() => setShowPassword(!showPassword)}
       />
 
-      <StaySignedInTick checked={staySignedIn} onChange={setStaySignedIn} />
+      {!isOwnTab() && <StaySignedInTick checked={staySignedIn} onChange={setStaySignedIn} />}
 
       <button type="submit" className="primary-btn" disabled={isLoading}>
         {isLoading ? (
