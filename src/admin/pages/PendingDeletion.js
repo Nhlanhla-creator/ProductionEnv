@@ -38,7 +38,7 @@ export default function PendingDeletion() {
     setBusy(item.uid); setDone("")
     try {
       const r = await removePersonalData(item.uid, roles)
-      setDone(`${item.name}: ${r.records} records made anonymous, ${r.linked} other members' records updated, ${r.messages} messages and ${r.files} files removed${r.tenders ? `, ${r.tenders} tender records dealt with` : ""}.${r.wholeAccount ? " The sign-in account stays until the server step (it still holds the email)." : ""}${r.problems.length ? ` Not done: ${r.problems.join("; ")}` : ""}`)
+      setDone(`${item.name}: ${r.records} records made anonymous, ${r.linked} other members' records updated, ${r.messages} messages and ${r.files} files removed${r.tenders ? `, ${r.tenders} tender records dealt with` : ""}.${r.finished && r.wholeAccount ? " The sign-in account stays until the server step (it still holds the email)." : ""}${r.problems.length ? ` Not finished, so it stays in this list to try again. Not done: ${r.problems.join("; ")}` : ""}`)
     } catch (e) { setProblem(`Nothing removed: ${e?.message || e}`) }
     setBusy(""); load()
   }
