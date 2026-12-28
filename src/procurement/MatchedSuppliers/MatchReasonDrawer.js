@@ -315,9 +315,9 @@ export default function MatchReasonDrawer({
 
             {[
               ["categoryMatch", "Offers what you need", either(asked.categories), given(supplier.offeringCategory)],
-              ["locationMatch", "Works where you need it", either(prefs.location, asked.location), given(supplier.location)],
+              ["locationMatch", "Works where you need it", demandContext?.provinces?.length > 1 ? `Any of ${demandContext.provinces.join(", ")}` : either(prefs.location, asked.location), given(supplier.location)],
               ["deliveryMatch", "Delivers the way you want", either(prefs.deliveryModes, asked.deliveryModes), given(supplier.deliveryCapability)],
-              ["bbbeeMatch", "B-BBEE level", either(prefs.bbeeLevel), given(supplier.bbbeeLevel)],
+              ["bbbeeMatch", "B-BBEE level", /^Level [2-8]$/.test(prefs.bbeeLevel || "") ? `${prefs.bbeeLevel} or better` : either(prefs.bbeeLevel), given(supplier.bbbeeLevel)],
               ["budgetMatch", "Fits your budget", [asked.minBudget, asked.maxBudget].filter(Boolean).map(showRand).join(" to "), `Turnover: ${given(supplier.turnover)}`],
               ["ownershipMatch", "Ownership", either(prefs.ownershipPrefs), given(supplier.ownershipProfile)],
               ["ratingMatch", "Reviews and BIG Score", null, supplier.ratingCount > 0 ? `${Number(supplier.rating).toFixed(1)}/5 (${supplier.ratingCount} reviews)` : "No reviews yet"],
