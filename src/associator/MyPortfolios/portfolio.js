@@ -1,88 +1,79 @@
-// src/associator/MyPortfolios/portfolio.js
-import React, { useState } from "react";
-import { FiDollarSign, FiHeart, FiTrendingUp, FiLogOut as FiExit } from "react-icons/fi";
-import { PortfolioProvider } from "../../context/PortfolioContext";
-import { AssociationAnalyticsProvider } from "../../context/AssociationAnalyticsContext";
-import Performance from "./Performance";
-import CapitalFlow from "./CapitalFlow";
-import InclusionImpact from "./InclusionImpact";
-import LiquidityExits from "./LiquidityExits";
+"use client"
+import React, { useEffect, useState } from "react"
+import { onAuthStateChanged } from "firebase/auth"
+import { Link } from "react-router-dom"
+import { auth } from "../../firebaseConfig"
+import { TYPE, ui } from "../../design/kit"
+import { Bars, Message, Panel, RecordPage, Tile, loading } from "../../components/records/RecordParts"
+import { TURNOVER_BANDS } from "../../smses/UniversalProfile/companySummary"
+import { countBy, loadMembers } from "../members"
 
-const MY_PORTFOLIO_TABS = [
-  { id: "capital-flow",      label: "Capital Flow",      icon: FiDollarSign, purpose: "Track capital deployment, fundraising trends, market structure, deal structure, and investment sources across the ecosystem." },
-  { id: "inclusion-impact",  label: "Inclusion & Impact",icon: FiHeart,      purpose: "Measure beneficiary demographics, job creation, cohort selection metrics, support program outcomes, and key learnings from SME engagements." },
-  { id: "performance",       label: "Performance",       icon: FiTrendingUp, purpose: "Track financial growth, revenue, profitability, key clients, and top/bottom performers across the portfolio." },
-  { id: "liquidity-exits",   label: "Liquidity & Exits", icon: FiExit,       purpose: "Monitor exit activity, returns, and time to exit across sectors." },
-];
+// The same lines supplier matching uses for its ownership labels
+const OWNED = [["blackOwnership", 51, "Black-owned"], ["womenOwnership", 30, "Women-owned"], ["youthOwnership", 25, "Youth-owned"], ["disabilityOwnership", 5, "Owned by people with disabilities"]]
 
-const AssociatorPortfolioContent = () => {
-  const [activeSubTab, setActiveSubTab] = useState("capital-flow");
+/** Totals only, counted from the members' summaries. A blank answer is counted as "Not given", never guessed. */
+export function insightsOf(members) {
+  const bands = countBy(members, "turnover")
+  const order = [...TURNOVER_BANDS.map((b) => b.label), "Not given"]
+  const withStaff = members.map((m) => Number.parseInt(m.employees, 10)).filter((n) => Number.isFinite(n) && n >= 0)
+  const owners = members.map((m) => m.company?.ownershipManagement?.totals).filter(Boolean)
+  return {
+    sector: countBy(members, "sector"), province: countBy(members, "province"), size: countBy(members, "size"),
+    turnover: order.map((label) => bands.find((b) => b.label === label)).filter(Boolean),
+    jobs: withStaff.reduce((a, b) => a + b, 0), jobsFrom: withStaff.length,
+    ownership: OWNED.map(([key, least, name]) => ({ label: `${name} (${least}% or more)`, value: owners.filter((o) => o[key] >= least).length })), ownersFrom: owners.length,
+  }
+}
 
-  const renderSubTab = () => {
-    switch (activeSubTab) {
-      case "capital-flow":        return <CapitalFlow />;
-      case "inclusion-impact":    return <InclusionImpact />;
-      case "performance":         return <Performance />;
-      case "liquidity-exits":     return <LiquidityExits />;
-      default:                    return <CapitalFlow />;
-    }
-  };
+const note = { ...TYPE.small, margin: "14px 0 0" }
+const primary = { ...ui.primary, minHeight: 44, boxSizing: "border-box", textDecoration: "none" }
 
-  const currentSubTab = MY_PORTFOLIO_TABS.find(t => t.id === activeSubTab);
+/** Market Insights for an association: its own members as a group. No member is named and nothing is estimated. */
+export default function AssociatorPortfolio() {
+  const [data, setData] = useState(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    let on = true
+    const stop = onAuthStateChanged(auth, (user) => {
+      if (user) loadMembers(user.uid).then((d) => on && setData(d)).catch(() => on && setFailed(true))
+    })
+    return () => { on = false; stop() }
+  }, [])
+
+  const members = data?.members || []
+  const x = insightsOf(members)
+  const of = (n) => `${n} of ${members.length} ${members.length === 1 ? "member" : "members"}`
 
   return (
-    <div className="min-h-screen p-6 pb-8 transition-[padding-left] duration-300 box-border w-full">
-      <div className="mb-5">
-        <h1 className="text-2xl font-bold text-darkBrown tracking-tight">Market Insights</h1>
-        <p className="text-xs text-textBrown mt-1">Overview of capital, performance and portfolio analytics</p>
-      </div>
-
-      <div className="flex gap-[5px] flex-wrap bg-white rounded-xl p-1.5 border border-paleBrown shadow-[0_2px_8px_rgba(59,36,9,0.06)] mb-0">
-        {MY_PORTFOLIO_TABS.map(tab => {
-          const active = activeSubTab === tab.id;
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveSubTab(tab.id)}
-              className={`
-                flex items-center gap-[7px] px-[15px] py-[9px] rounded-lg border-none cursor-pointer
-                text-xs whitespace-nowrap flex-1 justify-center transition-all duration-150
-                ${active
-                  ? 'bg-primaryBrown text-white font-bold shadow-[0_3px_10px_rgba(166,124,82,0.3)]'
-                  : 'bg-transparent text-primaryBrown font-medium hover:bg-primaryBrown/10'
-                }
-              `}
-            >
-              <Icon size={14} />
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="h-[3px] bg-primaryBrown rounded-b-[4px] mb-4" />
-
-      <div className="bg-white border-l-4 border-primaryBrown rounded-r-lg px-4 py-[11px] mb-5 text-xs text-textBrown shadow-[0_1px_4px_rgba(59,36,9,0.05)]">
-        <strong className="text-darkBrown">Purpose: </strong>
-        {currentSubTab?.purpose}
-      </div>
-
-      {renderSubTab()}
-    </div>
-  );
-};
-
-const AssociatorPortfolio = () => (
-  <AssociationAnalyticsProvider>
-    <AssociatorPortfolioContent />
-  </AssociationAnalyticsProvider>
-);
-
-const MyPortfolio = () => (
-  <PortfolioProvider>
-    <AssociatorPortfolio />
-  </PortfolioProvider>
-);
-
-export default MyPortfolio;
+    <RecordPage title="Market Insights" text="Your members as a group, counted from the profiles they keep on BIG.">
+      {failed ? <Message problem title="Your insights couldn't be loaded" text="Reload the page to try again. Nothing was changed." />
+        : !data ? loading("your insights")
+          : !data.name ? (
+            <Message title="Complete your profile first" text="Choose your association's name in your profile. BIG uses it to find your members.">
+              <Link to="/associator-profile/instructions" style={primary}>Open my profile</Link>
+            </Message>
+          ) : !members.length ? (
+            <Message title="Nothing to show yet" text={`Your insights start when members choose “${data.name}” under industry associations in their profile.`} />
+          ) : (
+            <>
+              <div className="rp-tiles">
+                <Tile label="Members on BIG" value={members.length} />
+                <Tile label="People employed" value={x.jobsFrom ? x.jobs : "Not given"} note={`Full-time, from ${of(x.jobsFrom)}`} />
+              </div>
+              <div className="rp-two">
+                <Panel title="Members by main sector"><Bars rows={x.sector.slice(0, 10)} /></Panel>
+                <Panel title="Members by province"><Bars rows={x.province} /></Panel>
+                <Panel title="Members by size"><Bars rows={x.size} /></Panel>
+                <Panel title="Members by yearly turnover"><Bars rows={x.turnover} /></Panel>
+                <Panel title="Members by ownership">
+                  {x.ownersFrom ? <Bars rows={x.ownership} /> : <p style={{ ...TYPE.body, margin: 0 }}>No member has recorded its shareholders yet.</p>}
+                  {x.ownersFrom > 0 && <p style={note}>From {of(x.ownersFrom)}. One member can be in more than one group.</p>}
+                </Panel>
+              </div>
+              <div><Link to="/associator-ecosystem/smse" style={primary}>See your members</Link></div>
+            </>
+          )}
+    </RecordPage>
+  )
+}

@@ -22,7 +22,7 @@ import { turnoverText } from "../../utils/turnoverForMatching"
 import { useFullProfile } from "../hooks/useFullProfile"
 import { getFirstCategory, groupTitle } from "./supplierMatching"
 
-const SupplierDetailsModal = ({ supplier, dealing = false, isOpen, onClose }) => {
+const SupplierDetailsModal = ({ supplier, dealing = false, isOpen, onClose, contactNote }) => {
     const full = useFullProfile(supplier?.id, dealing) // contact details and the turnover figure, once they are dealing with each other
     const contact = full?.contactDetails
     const [activeTab, setActiveTab] = useState("overview")
@@ -371,7 +371,7 @@ const SupplierDetailsModal = ({ supplier, dealing = false, isOpen, onClose }) =>
                     {activeTab === "contact" && !contact && (
                         <div style={tabContentStyle}>
                             <div style={emptyStateStyle}>
-                                {dealing ? "Contact details aren't available right now." : "Contact details show here once they answer you. Until then, reach them through BIG Messages."}
+                                {dealing ? "Contact details aren't available right now." : contactNote || "Contact details show here once they answer you. Until then, reach them through BIG Messages."}
                             </div>
                         </div>
                     )}

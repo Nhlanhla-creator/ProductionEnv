@@ -1,20 +1,22 @@
-import React from 'react';
+import React, { useEffect, useState } from "react"
+import { onAuthStateChanged } from "firebase/auth"
+import { auth } from "../../firebaseConfig"
 import MessagesComponent from "../../components/Messages/MessagesComponent"
-const AssociatorMessages = () => {
-  const config = {
-    // Set to true if you want to show search icon
-    showSearchIcon: true,
-    // Set to true if you want recipient dropdown functionality
-    hasRecipientDropdown: false,
-    // If hasRecipientDropdown is true, provide a loader function
-    recipientsLoader: null,
-    // Set to true if you want attachment support
-    supportAttachments: true,
-  };
+import { loadMembers } from "../members"
 
-  return (
-    <MessagesComponent config={config} />
-  );
-};
+const CONFIG = { showSearchIcon: true, hasRecipientDropdown: true, supportAttachments: true }
 
-export default AssociatorMessages;
+/** Messages for an association. It can write to its own members, chosen by name; it doesn't see their email addresses. */
+export default function AssociatorMessages() {
+  const [members, setMembers] = useState([])
+
+  useEffect(() => {
+    let on = true
+    const stop = onAuthStateChanged(auth, (user) => {
+      if (user) loadMembers(user.uid).then((d) => on && setMembers(d.members.map(({ id, name }) => ({ id, name })))).catch((e) => console.warn("Members not loaded:", e?.message || e))
+    })
+    return () => { on = false; stop() }
+  }, [])
+
+  return <MessagesComponent config={CONFIG} recipientsList={members} />
+}
