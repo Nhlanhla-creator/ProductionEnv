@@ -11,10 +11,7 @@ import { useEffect, useState } from "react";
 import { collection, deleteDoc, doc, getDoc, onSnapshot, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 import { auth, db } from "../firebaseConfig";
 
-export const TENDER_DOCUMENTS = [
-  "Company Registration Certificate", "Tax Clearance Certificate", "B-BBEE Certificate", "COIDA Letter of Good Standing", "Bank Details Confirmation Letter",
-  "Financial Statements", "Company Profile / Brochure", "Industry Accreditations", "Client references / Support Letters",
-];
+export { TENDER_DOCUMENTS } from "../smses/UniversalProfile/documentFacts";
 export const AUDIENCE_CHOICES = [
   ["big_ecosystem", "All matching SMEs/NGOs", "Every SME, and NGOs that earn income, can find it. Those it fits see it first."],
   ["preferred_suppliers", "Preferred suppliers only", "Only suppliers with an active passport and a match of 50% or more."],
