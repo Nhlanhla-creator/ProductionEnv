@@ -56,8 +56,8 @@ export const TABS = [
 // Kept for the BIG BIDS admin console's returnables list.
 export const PACKS = [...FUNDABILITY, ...PASSPORT].map(([title, docs]) => ({ title, docs }));
 
-const STATUS = { verified: ["Checked", C.good, C.goodSoft], checking: ["Being checked", C.warn, C.warnSoft], rejected: ["Needs attention", C.bad, C.badSoft], missing: ["Missing", C.muted, "#F2F2F2"] };
-const ready = (s) => s === "verified" || s === "checking";
+const STATUS = { verified: ["Checked", C.good, C.goodSoft], checking: ["Being checked", C.warn, C.warnSoft], unchecked: ["Not checked yet", C.warn, C.warnSoft], rejected: ["Needs attention", C.bad, C.badSoft], missing: ["Missing", C.muted, "#F2F2F2"] };
+const ready = (s) => s === "verified" || s === "checking" || s === "unchecked";
 const btn = { display: "inline-flex", alignItems: "center", gap: 5, border: `1px solid ${C.muted}`, background: "#fff", color: C.body, borderRadius: 8, padding: "5px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", textDecoration: "none", whiteSpace: "nowrap" };
 const Pill = ({ s }) => { const [l, fg, bg] = STATUS[s] || STATUS.missing; return <span style={{ fontSize: 12, fontWeight: 700, color: fg, background: bg, borderRadius: 999, padding: "3px 9px", whiteSpace: "nowrap" }}>{l}</span>; };
 
@@ -84,7 +84,7 @@ function Row({ label, why, cat, h, readOnly, uploading, places = DEFAULT_PLACES 
   const files = h.filesOf(label).filter((f) => f.url);
   const multi = h.isMulti(label);
   const exp = h.expiryOf(label);
-  const msg = s === "rejected" ? h.messageOf(label) : "";
+  const msg = s === "rejected" ? h.messageOf(label) : s === "unchecked" ? "Saved, but we couldn't check it. Upload it again later to have it checked." : "";
   const [renaming, setRenaming] = useState(null);
   const also = uniq(places[label] || []).filter((p) => p !== cat);
   const privateNote = h.privateNoteOf ? h.privateNoteOf(label) : "";
@@ -94,7 +94,7 @@ function Row({ label, why, cat, h, readOnly, uploading, places = DEFAULT_PLACES 
         <div style={{ fontSize: 14, fontWeight: 600, color: C.ink }}>{label}</div>
         <div style={{ fontSize: 12, color: C.body }}>{why}</div>
         {also.length > 0 && <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>Also counts for: {also.slice(0, 4).join(", ")}{also.length > 4 ? ` and ${also.length - 4} more` : ""}</div>}
-        {msg && <div style={{ fontSize: 12, color: C.bad, marginTop: 4 }}>{msg}</div>}
+        {msg && <div style={{ fontSize: 12, color: s === "rejected" ? C.bad : C.warn, marginTop: 4 }}>{msg}</div>}
         {files.length > 0 && (
           <div style={{ display: "grid", gap: 4, marginTop: 6 }}>
             {files.map((f, i) => (
@@ -189,7 +189,7 @@ export default function UnifiedDocuments({ h, readOnly = false, uploading = fals
             ) : <div style={{ background: C.goodSoft, borderRadius: 10, padding: "10px 12px", fontSize: 13, color: C.good, fontWeight: 600 }}>{curCat}: every document is uploaded.</div>
           )}
           <div role="group" aria-label="Status and search" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-            <select aria-label="Status" value={status} onChange={(e) => { if (!tab) setTab(active.id); setStatus(e.target.value); }} style={{ border: `1px solid ${C.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", color: C.ink, background: "#fff" }}><option value="all">All statuses</option><option value="missing">Missing</option><option value="rejected">Needs attention</option><option value="checking">Being checked</option><option value="verified">Checked</option></select>
+            <select aria-label="Status" value={status} onChange={(e) => { if (!tab) setTab(active.id); setStatus(e.target.value); }} style={{ border: `1px solid ${C.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", color: C.ink, background: "#fff" }}><option value="all">All statuses</option><option value="missing">Missing</option><option value="rejected">Needs attention</option><option value="checking">Being checked</option><option value="unchecked">Not checked yet</option><option value="verified">Checked</option></select>
             <input type="search" aria-label="Search documents" placeholder="Search documents" value={q} onChange={(e) => setQ(e.target.value)} style={{ border: `1px solid ${C.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", minWidth: 200 }} />
             <span style={{ fontSize: 12, color: C.muted, marginLeft: "auto" }}>{rows.length} document{rows.length === 1 ? "" : "s"}</span>
             {!readOnly && planNote && me.plan === "Free" && <span style={{ fontSize: 12, color: C.muted, flexBasis: "100%" }}>{tabsOverride

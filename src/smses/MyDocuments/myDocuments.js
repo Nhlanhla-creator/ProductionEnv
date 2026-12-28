@@ -25,6 +25,7 @@ import { useSmeAccess } from "../SMEAccess";
 import UnifiedDocuments, { PASSPORT, POLICIES } from "./unifiedDocuments";
 import { useNgoAccount } from "../ngo/useNgoAccount";
 import { usePrivateDocuments } from "../ngo/privateDocuments";
+import { notCheckedCv } from "../../services/documentValidationService";
 import { NGO_NEW_DOCUMENT_IDS, NGO_PRIVATE_DOCUMENTS, ngoDocumentTabs, ngoDocumentLabels, ngoExpiryDate, uploadedAtOf } from "../ngo/ngoDocuments";
 import {
   getObjectiveDocumentCategories,
@@ -592,15 +593,8 @@ const validateDocumentWithAI = async (docLabel, file, registeredName, downloadUr
   } catch (error) {
     console.error("AI validation failed:", error);
     
-    // For CVs, allow upload even if validation fails
-    if (docLabel === "CV") {
-      return {
-        isValid: true,
-        status: "verified",
-        message: "CV uploaded successfully",
-        warnings: ["AI validation unavailable, document saved without verification"]
-      };
-    }
+    // The CV is kept when the check can't run, but it must not count as checked.
+    if (docLabel === "CV") return notCheckedCv();
     
     throw new Error("Network error - please check your connection and try again");
   }
@@ -963,6 +957,7 @@ console.info("Download URL retrieved successfully");
     const uploaded = MULTI_UPLOAD_DOCUMENTS.includes(docLabel)
       ? getMultipleDocumentData(docLabel, profileData).some((d) => d.url)
       : Boolean(getMyDocumentUrl(docLabel, profileData));
+    if (uploaded && MULTI_UPLOAD_DOCUMENTS.includes(docLabel) && getMultipleDocumentData(docLabel, profileData).some((d) => d.url && d.status === "not_checked")) return "unchecked";
     return uploaded ? "checking" : "missing";
   };
 
@@ -990,7 +985,7 @@ console.info("Download URL retrieved successfully");
       url: "private", index, name: f.name, status: "checking", noRename: true, onOpen: () => trusteeIds.open(f.path),
     })) : getMultipleDocumentData(docLabel, profileData).map((d, index) => ({
       url: d.url, index, name: d.customName || (MULTI_UPLOAD_DOCUMENTS.includes(docLabel) ? `${docLabel} ${index + 1}` : docLabel),
-      status: !d.url ? "missing" : d.status === "verified" || d.status === "verified:not_audited" ? "verified" : ["wrong_type", "name_mismatch", "incomplete", "rejected", "expired"].includes(d.status) ? "rejected" : "checking",
+      status: !d.url ? "missing" : d.status === "verified" || d.status === "verified:not_audited" ? "verified" : ["wrong_type", "name_mismatch", "incomplete", "rejected", "expired"].includes(d.status) ? "rejected" : d.status === "not_checked" ? "unchecked" : "checking",
     })),
     expiryOf,
     messageOf: (docLabel) => isPrivateDoc(docLabel) ? (trusteeIds.error || "Private: only you and BIG admins can open these files.") : validationResults[docLabel]?.message || profileData.verification?.[getMyDocumentId(docLabel)]?.message || "",

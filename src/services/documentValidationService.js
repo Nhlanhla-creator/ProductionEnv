@@ -1,5 +1,13 @@
 import { getFunctions, httpsCallable } from 'firebase/functions';
 
+/** A CV that is saved while the check can't run. The server answers the same (`notCheckedReply`, big-functions). */
+export const notCheckedCv = () => ({
+  isValid: false,
+  status: "not_checked",
+  message: "Your CV is saved, but we couldn't check it just now",
+  warnings: [],
+});
+
 /**
  * Validates a document using the Firebase Cloud Function
  * @param {string} documentLabel - The type of document (e.g., "CV", "Company Registration Certificate")
@@ -31,15 +39,8 @@ export const validateDocument = async (documentLabel, file, registeredName = "",
   } catch (error) {
     console.error("Error validating document:", error);
     
-    // Special handling for CVs - be forgiving on network errors
-    if (documentLabel === "CV") {
-      return {
-        isValid: true,
-        status: "verified",
-        message: "CV accepted (offline mode)",
-        warnings: ["Document was accepted without AI validation due to connection issues"]
-      };
-    }
+    // The CV is kept when the check can't run, but it must not count as checked.
+    if (documentLabel === "CV") return notCheckedCv();
     
     // Re-throw the error for other document types
     throw new Error(error?.message || "Failed to validate document");

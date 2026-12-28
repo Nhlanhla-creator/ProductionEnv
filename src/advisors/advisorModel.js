@@ -442,7 +442,8 @@ export function documentState(stored, aiCheck, bigCheck, meta, now = Date.now())
   const exp = expiryOf(aiCheck, meta, now)
   if (exp && exp.daysLeft < 0) return "expired"
   if (bigCheck && bigCheck.status === "checked") return "checked"
-  if (aiCheck && aiCheck.fileUrl === url) return aiCheck.passed === true ? "ai-passed" : "ai-failed"
+  // "error" and "not_checked" mean the check couldn't run, which says nothing about the document.
+  if (aiCheck && aiCheck.fileUrl === url && !["error", "not_checked"].includes(aiCheck.status)) return aiCheck.passed === true ? "ai-passed" : "ai-failed"
   return "waiting"
 }
 
