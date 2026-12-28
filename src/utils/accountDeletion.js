@@ -188,15 +188,12 @@ function webStore(database) {
   }
 }
 
+/** A file that can't be removed is an error, never a quiet zero: the caller reports it and the role stays due. */
 async function removeFolder(path) {
-  let count = 0
-  try {
-    const listing = await storage.ref(path).listAll()
-    for (const item of listing.items) { await item.delete(); count++ }
-    for (const sub of listing.prefixes) count += await removeFolder(sub.fullPath)
-  } catch (error) {
-    console.warn(`Couldn't clear ${path}:`, error?.message || error)
-  }
+  const listing = await storage.ref(path).listAll()
+  for (const item of listing.items) await item.delete()
+  let count = listing.items.length
+  for (const sub of listing.prefixes) count += await removeFolder(sub.fullPath)
   return count
 }
 

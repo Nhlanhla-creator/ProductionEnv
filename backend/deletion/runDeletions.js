@@ -62,7 +62,7 @@ async function runDeletions(db, { auth, bucket = null, live = false, now = Date.
       out.due += due.length;
       try {
         result = await steps.removeRoles(live ? store : steps.reportOnly(store), item.uid, due, { now });
-        if (live) {
+        if (live && result.finished) {
           out.removed += due.length;
           if (result.wholeAccount && auth) {
             try {
