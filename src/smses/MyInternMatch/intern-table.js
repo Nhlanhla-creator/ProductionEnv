@@ -36,6 +36,7 @@ import {
   resolveApplicationScope,
 } from "../../utils/application-scope"
 import { linkRequests, rowsForRequest } from "../Hub/matchLink"
+import { hasTooLittleToJudge } from "./missingInfo"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { storage } from "../../firebaseConfig"
 import { summaryAsProfile } from "../../Interns/sharing/sharing"
@@ -427,48 +428,6 @@ const persistSavedMatches = (saved) => {
   } catch {
     // Non-fatal.
   }
-}
-
-/* Rows with barely any data are noise. Kept identical to the pipeline's copy —
-   if you change it, change it there too, or the counts drift apart. */
-const hasTooManyMissingFields = (intern) => {
-  const fieldsToCheck = [
-    intern.internName,
-    intern.location,
-    intern.institution,
-    intern.degree,
-    intern.field,
-    intern.locationFlexibility,
-    intern.role,
-    intern.sponsorName,
-    intern.fundingProgramType,
-    intern.startDate,
-    intern.matchPercentage?.toString(),
-    intern.bigScore?.toString(),
-  ]
-
-  const missingCount = fieldsToCheck.filter((field) => {
-    if (field === null || field === undefined) return true
-    const stringField = field.toString().trim()
-    return (
-      stringField === "" ||
-      stringField === "-" ||
-      stringField === "Not specified" ||
-      stringField === "Various" ||
-      stringField === "unspecified" ||
-      stringField === "Unknown" ||
-      stringField === "N/A" ||
-      stringField === "Not Provided" ||
-      stringField === "0" ||
-      stringField.toLowerCase() === "null" ||
-      stringField.toLowerCase().includes("not specified") ||
-      stringField.toLowerCase().includes("unspecified") ||
-      stringField.toLowerCase().includes("tbd") ||
-      stringField.toLowerCase().includes("anonymous")
-    )
-  }).length
-
-  return missingCount > 4
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1960,7 +1919,7 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
     return rowsForRequest(interns, activeApplicationFilter).filter((intern) => {
       if ((user && intern.internId === user.uid) || (effectiveUserId && intern.internId === effectiveUserId))
         return false
-      if (hasTooManyMissingFields(intern)) return false
+      if (hasTooLittleToJudge(intern)) return false
       if (showSavedOnly && !savedMatches[intern.id]) return false
       if (filters?.search && !intern.internName.toLowerCase().includes(filters.search.toLowerCase())) return false
       const m = intern.matchPercentage || 0
@@ -1977,6 +1936,8 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
     window.addEventListener(INTERN_ROWS_REQUEST_EVENT, emit)
     return () => window.removeEventListener(INTERN_ROWS_REQUEST_EVENT, emit)
   }, [preStageInterns, statusOf])
+
+  const narrowed = Boolean(activeApplicationFilter || activeStageFilter || matchRange[0] > 0 || matchRange[1] < 100 || filters?.search)
 
   const filteredInterns = useMemo(
     () =>
@@ -2392,8 +2353,8 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
         }
         empty={
           <div style={{ display: "grid", gap: 6, justifyItems: "center" }}>
-            <strong style={{ color: "#1C1C1C" }}>{interns.length === 0 ? "No intern matches yet" : showSavedOnly ? "Nothing saved yet" : "No candidates in this view"}</strong>
-            <span style={{ color: "#6B6B6B" }}>{interns.length === 0 ? "Post an internship request and we'll match it." : "Clear the score band or the request filter to see more."}</span>
+            <strong style={{ color: "#1C1C1C" }}>{interns.length === 0 ? "No intern matches yet" : showSavedOnly ? "Nothing saved yet" : narrowed ? "No candidates in this view" : "No interns to show yet"}</strong>
+            <span style={{ color: "#6B6B6B" }}>{interns.length === 0 ? "Post an internship request and we'll match it." : narrowed || showSavedOnly ? "Clear the filters above to see more." : "Interns appear here once their studies or skills are on their profile."}</span>
           </div>
         }
       />

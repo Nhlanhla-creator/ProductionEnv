@@ -34,50 +34,7 @@ import {
   INTERN_ROWS_EVENT,
   INTERN_ROWS_REQUEST_EVENT,
 } from "./intern-table"
-
-/* ────────────────────────────────────────────────────────────────────────────
-   Row-emptiness rule. Exported so intern-table.jsx can import it instead of
-   keeping its own copy — two copies is how the counts drifted apart.
-   ──────────────────────────────────────────────────────────────────────── */
-export const hasTooManyMissingFields = (intern) => {
-  const fieldsToCheck = [
-    intern.internName,
-    intern.location,
-    intern.institution,
-    intern.degree,
-    intern.field,
-    intern.locationFlexibility,
-    intern.role,
-    intern.sponsorName,
-    intern.fundingProgramType,
-    intern.startDate,
-    intern.matchPercentage?.toString(),
-    intern.bigScore?.toString(),
-  ]
-
-  const missingCount = fieldsToCheck.filter((field) => {
-    if (field === null || field === undefined) return true
-    const stringField = field.toString().trim()
-    return (
-      stringField === "" ||
-      stringField === "-" ||
-      stringField === "Not specified" ||
-      stringField === "Various" ||
-      stringField === "unspecified" ||
-      stringField === "Unknown" ||
-      stringField === "N/A" ||
-      stringField === "Not Provided" ||
-      stringField === "0" ||
-      stringField.toLowerCase() === "null" ||
-      stringField.toLowerCase().includes("not specified") ||
-      stringField.toLowerCase().includes("unspecified") ||
-      stringField.toLowerCase().includes("tbd") ||
-      stringField.toLowerCase().includes("anonymous")
-    )
-  }).length
-
-  return missingCount > 4
-}
+import { hasTooLittleToJudge } from "./missingInfo"
 
 /* ────────────────────────────────────────────────────────────────────────────
    Stage definitions — array order is display order.
@@ -440,7 +397,7 @@ export function InternDealflowPage({ interns: internsProp, onStageSelect, classN
         const user = auth.currentUser
         const allInterns = [...applicationInterns, ...profileInterns].filter(Boolean).filter((intern) => {
           if ((user && intern.internId === user.uid) || intern.internId === effectiveUserId) return false
-          if (hasTooManyMissingFields(intern)) return false
+          if (hasTooLittleToJudge(intern)) return false
           return true
         })
 

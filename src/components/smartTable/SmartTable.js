@@ -19,14 +19,14 @@
  *   { key, label, width = 160, minWidth = 90, render(row), sortValue(row), exportValue(row), filter: "options",
  *     options(rows) -> [values], defaultVisible = true, pinned = false, align: "left" | "right", hint }
  */
-import React, { useEffect, useMemo, useRef, useState } from "react"
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { BRAND, INK, STATUS, FONT, RADIUS, ui, KIT_CSS } from "../../design/kit"
 import { useTablePrefs } from "./useTablePrefs"
 
 const TABLE_CSS = `
 .bst { font-family: ${FONT.body}; color: ${INK.body}; }
 .bst-scroll { overflow-x: auto; border: 1px solid ${INK.line}; border-radius: ${RADIUS.card}px; background: ${INK.card}; -webkit-overflow-scrolling: touch; }
-.bst table { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: max-content; min-width: 100%; }
+.bst table { border-collapse: separate; border-spacing: 0; table-layout: fixed; min-width: 100%; }
 .bst th { position: sticky; top: 0; z-index: 2; background: ${INK.canvas}; color: ${INK.muted}; font-size: 12.5px; font-weight: 600; text-align: left; padding: 0; border-bottom: 1px solid ${INK.line}; white-space: nowrap; }
 .bst td { padding: 12px 14px; border-bottom: 1px solid ${INK.line}; font-size: 14px; vertical-align: middle; background: ${INK.card}; overflow: hidden; text-overflow: ellipsis; }
 .bst tbody tr:last-child td { border-bottom: none; }
@@ -54,6 +54,8 @@ const TABLE_CSS = `
 `
 
 const cardStyle = { border: `1px solid ${INK.line}`, borderRadius: RADIUS.card, padding: 14, display: "grid", gap: 10, background: INK.card }
+const ACTIONS = "__actions"
+const GROW = 80
 const DIR_LABEL = { asc: "ascending", desc: "descending" }
 const text = (v) => (v === null || v === undefined ? "" : String(v))
 const cmp = (a, b) => {
@@ -103,6 +105,7 @@ export default function SmartTable({
   // On a phone a pinned column would fill the screen, so pinning only applies from 640px wide.
   const scrollRef = useRef(null)
   const [wide, setWide] = useState(true)
+  const [grown, setGrown] = useState({}) // column key -> the width its buttons need
   useEffect(() => {
     const el = scrollRef.current
     if (!el || typeof ResizeObserver === "undefined") return undefined
@@ -112,7 +115,7 @@ export default function SmartTable({
   }, [])
   const pinnedVisible = wide ? visible.filter((c) => layout.pinned.includes(c.key)) : []
   const ordered = [...pinnedVisible, ...visible.filter((c) => !pinnedVisible.includes(c))]
-  const width = (c) => layout.widths[c.key] || c.width || 160
+  const width = (c) => layout.widths[c.key] || Math.max(c.width || 160, grown[c.key] || 0)
 
   const [query, setQuery] = useState("")
   const [filters, setFilters] = useState({}) // key -> array of allowed values
@@ -217,6 +220,22 @@ export default function SmartTable({
   const pinLeft = {}
   pinnedVisible.forEach((c) => { pinLeft[c.key] = left; left += width(c) })
   const lastPinned = pinnedVisible[pinnedVisible.length - 1]?.key
+  // An exact width, so columns keep their set widths. With max-content the browser ignored them, and one long
+  // description pushed every other column off the screen.
+  const actionsWidth = Math.max(rowActionsWidth, grown[ACTIONS] || 0)
+  const tableWidth = (hasBulk ? SEL_W : 0) + ordered.reduce((sum, c) => sum + width(c), 0) + (rowActions ? actionsWidth : 0)
+  // Buttons are never cut off: a column whose buttons don't fit grows, by up to GROW px so long text can't push the
+  // rest away again. A width the member set by hand is kept.
+  useLayoutEffect(() => {
+    const next = { ...grown }
+    ;(scrollRef.current?.querySelectorAll("td[data-col]") || []).forEach((td) => {
+      const key = td.dataset.col
+      if (td.scrollWidth <= td.clientWidth + 1 || !td.querySelector("button, select")) return
+      const set = key === ACTIONS ? rowActionsWidth : byKey[key]?.width || 160
+      next[key] = Math.max(next[key] || 0, Math.min(td.scrollWidth + 14, set + GROW))
+    })
+    if (Object.keys(next).some((k) => next[k] !== grown[k])) setGrown(next)
+  })
 
   const viewName = prefs.activeView ? prefs.views[prefs.activeView]?.name : "Default view"
   const changed = prefs.activeView ? JSON.stringify(prefs.views[prefs.activeView]?.layout) !== JSON.stringify(layout) : !prefs.isDefault
@@ -270,12 +289,12 @@ export default function SmartTable({
       <div ref={scrollRef} style={{ minWidth: 0 }}>
         {wide ? (
         <div className="bst-scroll">
-        <table aria-label={title || caption} aria-rowcount={sorted.length}>
+        <table style={{ width: tableWidth }} aria-label={title || caption} aria-rowcount={sorted.length}>
           {caption && <caption style={{ position: "absolute", left: -9999 }}>{caption}</caption>}
           <colgroup>
             {hasBulk && <col style={{ width: SEL_W }} />}
             {ordered.map((c) => <col key={c.key} style={{ width: width(c) }} />)}
-            {rowActions && <col style={{ width: rowActionsWidth }} />}
+            {rowActions && <col style={{ width: actionsWidth }} />}
           </colgroup>
           <thead>
             <tr>
@@ -335,13 +354,13 @@ export default function SmartTable({
                   {ordered.map((c) => {
                     const pinned = pinLeft[c.key] !== undefined
                     return (
-                      <td key={c.key} className={[pinned && "bst-pin", c.key === lastPinned && "bst-pin-edge"].filter(Boolean).join(" ")}
+                      <td key={c.key} data-col={c.key} className={[pinned && "bst-pin", c.key === lastPinned && "bst-pin-edge"].filter(Boolean).join(" ")}
                         style={{ left: pinned ? pinLeft[c.key] : undefined, textAlign: c.align === "right" ? "right" : undefined, whiteSpace: c.wrap ? "normal" : "nowrap" }}>
                         {c.render ? c.render(r) : text(r[c.key]) || <span style={{ color: INK.muted }}>Not given</span>}
                       </td>
                     )
                   })}
-                  {rowActions && <td className="bst-act" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{rowActions(r)}</td>}
+                  {rowActions && <td data-col={ACTIONS} className="bst-act" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{rowActions(r)}</td>}
                 </tr>
               )
             })}
