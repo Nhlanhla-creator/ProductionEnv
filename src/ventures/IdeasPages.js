@@ -11,6 +11,7 @@ import Footer from "../main_pages/Footer";
 import { VENTURES } from "./ventures";
 import { GATES } from "./cases";
 import { BRAND, INK, STATUS, ACCENTS } from "../design/kit";
+import { VentureCover } from "./covers";
 import { ROUTES, SUPPORT, SUPPORT_MODE, COMP, PROPOSED_STAKE, compLabel, SECTORS, STAGE_OPTIONS, LIMITS, validate, newRef, newClaimCode, slugOf, EMPTY_DRAFT, useDraft, useIdeas, VISIBILITY, STATUS_LABEL, stamp } from "./ideas";
 
 // Colours from the shared design kit (src/design/kit.js).
@@ -46,16 +47,16 @@ export function IdeasLanding() {
   return (
     <Page>
       <header style={{ display: "grid", gap: 10 }}>
-        <h1 style={{ margin: 0, fontSize: 36, color: C.ink, lineHeight: 1.15 }}>Have a business idea?</h1>
+        <h1 style={{ margin: 0, fontSize: "clamp(28px, 5vw, 38px)", fontWeight: 700, color: C.ink, lineHeight: 1.15 }}>Have a business idea?</h1>
         <p style={{ margin: 0, fontSize: 17, color: C.body, maxWidth: 680 }}>Build it with BIG's support or let us find a founder. You choose what we can share. Submit for free.</p>
         <a href="/me/ideas" style={{ ...btn, justifySelf: "start" }}>Track my ideas</a>
       </header>
       <section aria-label="Choose a route" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14 }}>
         {Object.entries(ROUTES).map(([k, r]) => (
           <article key={k} style={{ background: "#fff", border: `1px solid ${C.line}`, borderTop: `6px solid ${k === "run" ? C.teal : C.plum}`, borderRadius: 14, padding: 20, display: "grid", gap: 10, alignContent: "start" }}>
-            <h2 style={{ margin: 0, fontSize: 22, color: C.ink }}>{r.label}</h2>
+            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: C.ink }}>{r.label}</h2>
             <p style={{ margin: 0, fontSize: 15, color: C.body }}>{r.intent}</p>
-            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14, color: C.body, display: "grid", gap: 4 }}>
+            <ul style={{ listStyle: "disc", margin: 0, paddingLeft: 18, fontSize: 14, color: C.body, display: "grid", gap: 4 }}>
               {(k === "run" ? ["Ask for validation, feasibility, a full package, an MVP or funding readiness", "BIG assesses the idea and you as its founder", "Another founder only with your written agreement, and you keep a stake"] : ["BIG tests demand, costs the business and packages it", "A founder is chosen by reviewers and a panel", `Keep a stake (proposed ${PROPOSED_STAKE}%), stay involved, or donate the idea`]).map((x) => <li key={x}>{x}</li>)}
             </ul>
             <a href={`/ideas/new?route=${k}`} style={{ ...dark, justifySelf: "start" }}>{k === "run" ? "Start: I want to run it" : "Start: find a founder"}</a>
@@ -63,8 +64,8 @@ export function IdeasLanding() {
         ))}
       </section>
       <section style={{ display: "grid", gap: 10 }}>
-        <h2 style={{ margin: 0, fontSize: 22, color: C.ink }}>How BIG assesses ideas</h2>
-        <ol style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: C.body, display: "grid", gap: 4 }}>
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: C.ink }}>How BIG assesses ideas</h2>
+        <ol style={{ listStyle: "decimal", margin: 0, paddingLeft: 20, fontSize: 14, color: C.body, display: "grid", gap: 4 }}>
           <li>Intake: we check consent, completeness and similar ideas, and confirm the concept.</li>
           <li>Feasibility: we test demand with people who are not connected to you, and check technical, operational and legal limits.</li>
           <li>Competition: who else solves this, at what price, and why someone would switch.</li>
@@ -76,7 +77,7 @@ export function IdeasLanding() {
         <p style={{ margin: 0, fontSize: 13, color: C.muted }}>Every decision has a named reviewer and a reason you can see. You can ask for reconsideration.</p>
       </section>
       {teasers.length > 0 && <section style={{ display: "grid", gap: 10 }}>
-        <h2 style={{ margin: 0, fontSize: 22, color: C.ink }}>Ideas in progress</h2>
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: C.ink }}>Ideas in progress</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 12 }}>{teasers.map((i) => (
           <a key={i.ref} href={`/ideas/i/${i.teaser.slug}`} style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, padding: 14, display: "grid", gap: 6, textDecoration: "none" }}>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><Pill>{i.sector}</Pill><Pill fg="#fff" bg={i.route === "run" ? C.teal : C.plum}>{ROUTES[i.route].short}</Pill></div>
@@ -89,7 +90,7 @@ export function IdeasLanding() {
         <a href="/big-opportunities" style={btn}>See BIG Opportunities</a>
       </section>
       <section style={{ display: "grid", gap: 8 }}>
-        <h2 style={{ margin: 0, fontSize: 22, color: C.ink }}>Rewards and credit</h2>
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: C.ink }}>Rewards and credit</h2>
         {FAQ.map(([q, a]) => <details key={q} style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 10, padding: "10px 14px" }}><summary style={{ cursor: "pointer", fontWeight: 700, color: C.ink, fontSize: 14 }}>{q}</summary><p style={{ margin: "8px 0 0", fontSize: 14, color: C.body }}>{a}</p></details>)}
       </section>
     </Page>
@@ -97,36 +98,42 @@ export function IdeasLanding() {
 }
 
 // ---------- /big-opportunities ----------
+/** "2027-02-28" as "28 Feb 2027". */
+export const plainDate = (iso) => { const [y, m, d] = String(iso).split("-").map(Number); return `${d} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}`; };
 export function OpportunitiesPublic() {
+  const user = useUser();
   const open = VENTURES.filter((v) => v.status === "open");
   const soon = VENTURES.filter((v) => v.status !== "open");
   return (
     <Page>
       <header style={{ display: "grid", gap: 10 }}>
-        <h1 style={{ margin: 0, fontSize: 36, color: C.ink, lineHeight: 1.15 }}>BIG Opportunities</h1>
+        <h1 style={{ margin: 0, fontSize: "clamp(28px, 5vw, 38px)", fontWeight: 700, color: C.ink, lineHeight: 1.15 }}>BIG Opportunities</h1>
         <p style={{ margin: 0, fontSize: 17, color: C.body, maxWidth: 700 }}>Ventures BIG has researched and packaged, looking for founders to run them. The founder leads the company. BIG contributes research, a business package and support for an agreed stake.</p>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><a href="/opportunities/ventures" style={dark}>Sign in to apply</a><a href="/ideas" style={btn}>Have an idea instead?</a></div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><a href="/opportunities/ventures" style={dark}>{user ? "See and apply" : "Sign in to apply"}</a><a href="/ideas" style={btn}>Have an idea instead?</a></div>
       </header>
       <section style={{ display: "grid", gap: 10 }}>
-        <h2 style={{ margin: 0, fontSize: 22, color: C.ink }}>Looking for founders</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 12 }}>{open.map((v) => (
-          <article key={v.id} style={{ background: "#fff", border: `1px solid ${C.line}`, borderTop: `5px solid ${C.plum}`, borderRadius: 12, padding: 16, display: "grid", gap: 6, alignContent: "start" }}>
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: C.ink }}>Looking for founders</h2>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 400px), 1fr))", gap: 16 }}>{open.map((v) => (
+          <article key={v.id} style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, overflow: "hidden", display: "grid", gridTemplateRows: "auto 1fr" }}>
+            <VentureCover v={v} height={130} rounded={false} />
+            <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><Pill>{v.sector}</Pill><Pill>{v.province}</Pill></div>
             <strong style={{ fontSize: 18, color: C.ink }}>{v.name}</strong><span style={{ fontSize: 14, color: C.body }}>{v.oneLiner}</span>
             <span style={{ fontSize: 13, color: C.body }}><strong style={{ color: C.ink }}>Open role:</strong> {v.role}</span>
             <span style={{ fontSize: 13, color: C.body }}><strong style={{ color: C.ink }}>Stage:</strong> {v.stage}</span>
             <span style={{ fontSize: 13, color: C.body }}><strong style={{ color: C.ink }}>Proposed equity:</strong> {v.equity}</span>
-            <span style={{ fontSize: 13, color: C.muted }}>Applications close {v.closes}. No application fee.</span>
-            <a href="/opportunities/ventures" style={{ ...btn, justifySelf: "start", fontSize: 13 }} aria-label={`See more about ${v.name}`}>Sign in to see more</a>
+            <span style={{ fontSize: 13, color: C.muted }}>Applications close {plainDate(v.closes)}. No application fee.</span>
+            <a href="/opportunities/ventures" style={{ ...btn, alignSelf: "flex-start", marginTop: "auto", fontSize: 13 }} aria-label={`${user ? "See" : "Sign in to see"} more about ${v.name}`}>{user ? "See more" : "Sign in to see more"}</a>
+            </div>
           </article>
         ))}</div>
       </section>
       {soon.length > 0 && <section style={{ display: "grid", gap: 8 }}>
-        <h2 style={{ margin: 0, fontSize: 22, color: C.ink }}>Coming soon</h2>
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: C.ink }}>Coming soon</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 10 }}>{soon.map((v) => <div key={v.id} style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, padding: 12, display: "grid", gap: 4 }}><strong style={{ color: C.ink }}>{v.name}</strong><span style={{ fontSize: 13, color: C.body }}>{v.oneLiner}</span><span style={{ fontSize: 12, color: C.muted }}>Founder profile: {v.role}</span></div>)}</div>
       </section>}
       <section style={{ display: "grid", gap: 6 }}>
-        <h2 style={{ margin: 0, fontSize: 22, color: C.ink }}>How founders are chosen</h2>
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: C.ink }}>How founders are chosen</h2>
         <p style={{ margin: 0, fontSize: 14, color: C.body, maxWidth: 760 }}>First, a free founder BIG Score pre-vets you. For each venture, two independent reviewers then score a practical task on a rubric published before applications open, and a panel decides. Paid BIG members see the full invitation, deck and model summary. No payment buys selection.</p>
       </section>
     </Page>

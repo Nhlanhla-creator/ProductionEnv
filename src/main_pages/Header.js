@@ -45,6 +45,9 @@ const ROLE_ROUTES = {
   ADMIN: '/admin/dashboard',
 };
 
+// The narrowest window the whole menu fits in on one line; below it the menu button shows
+const MENU_FITS = 1280;
+
 const normalizeRoles = (input) => {
   if (!input) return [];
   let list = [];
@@ -91,7 +94,7 @@ const Header = ({ onLoginClick }) => {
   // Check if device is mobile on mount and resize
   useEffect(() => {
     const checkIsMobile = () => {
-      setIsMobile(window.innerWidth <= 768);
+      setIsMobile(window.innerWidth < MENU_FITS);
     };
 
     checkIsMobile();
@@ -103,7 +106,7 @@ const Header = ({ onLoginClick }) => {
   // Close mobile menu on window resize
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth > 768) {
+      if (window.innerWidth >= MENU_FITS) {
         setIsMobileMenuOpen(false);
       }
     };
@@ -269,7 +272,7 @@ const handleLoginClick = async () => {
       flex: '1 1 auto',
       justifyContent: 'center',
       alignItems: 'center',
-      margin: '0 1.2rem',
+      margin: '0 0.75rem',
     },
     nav: {
       display: 'flex',
@@ -573,7 +576,7 @@ const handleLoginClick = async () => {
 
   return (
     <>
-      <header style={styles.header}>
+      <header className="site-header" style={styles.header}>
         {/* Logo */}
         <div style={styles.logoContainer}>
           <picture onClick={() => handleNavigation('/')}>
@@ -1225,8 +1228,8 @@ const handleLoginClick = async () => {
 
       {/* CSS Styles */}
       <style>{`
-        /* Header fixed at top */
-        header {
+        /* Only the site menu stays at the top. A bare "header" here also pinned every page's own title block over the menu (28 Dec 2026). */
+        .site-header {
           position: fixed;
           top: 0;
           left: 0;
@@ -1297,8 +1300,8 @@ const handleLoginClick = async () => {
         }
 
         /* Large screens */
-        @media (min-width: 1400px) {
-          header {
+        @media (min-width: 1640px) {
+          .site-header {
             padding: 0.8rem 3rem !important;
           }
 
@@ -1315,29 +1318,38 @@ const handleLoginClick = async () => {
           }
         }
 
-        /* Small desktop screens */
-        @media (max-width: 1024px) {
+        /* Laptops: all eight items and the sign-in button on one line. Narrower than MENU_FITS, the menu button takes over. */
+        @media (max-width: 1639px) {
+          .site-header {
+            padding-left: 1.25rem !important;
+            padding-right: 1.25rem !important;
+          }
+
+          .site-header nav {
+            gap: 0.35rem !important;
+          }
+
           .nav-btn {
-            font-size: 0.68rem !important;
-            padding: 0.3rem 0.45rem !important;
-            min-width: 62px !important;
+            font-size: 0.8rem !important;
+            padding: 0.45rem 0.5rem !important;
+            min-width: 0 !important;
           }
 
           .login-btn {
-            font-size: 0.75rem !important;
-            padding: 0.3rem 0.9rem !important;
-            min-width: 95px !important;
+            font-size: 0.8rem !important;
+            padding: 0.45rem 0.8rem !important;
+            min-width: 0 !important;
           }
         }
 
         @media (max-width: 480px) {
-          header {
+          .site-header {
             padding: 0.5rem 0.8rem !important;
           }
         }
 
         @media (max-width: 360px) {
-          header {
+          .site-header {
             padding: 0.4rem 0.6rem !important;
           }
         }
