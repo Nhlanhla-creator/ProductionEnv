@@ -65,6 +65,18 @@ test("offerings reach the summary in every shape they were saved in, and a loss 
   expect(offeringsCarried({ productsServices: { serviceCategories: [{ categories: ["Construction"], services: [{ name: "Paving" }] }] } }, { productsServices: { serviceCategories: [{ services: [{ name: "Paving" }] }] } })).toBe("lost")
 })
 
+test("documents: only whether each is on file, never the file, the number or that BIG found a problem", () => {
+  const file = "https://files.example/PRIVATE-x.pdf"
+  const s = companySummary({
+    entityOverview: { registeredName: "X", registrationNumber: S("reg") }, financialOverview: { bankName: S("bank") }, isAssociation: true, procurementProfile: { secret: S("p") },
+    documents: { taxClearanceCert: file, financialStatements: file }, verification: { financialStatements: { status: "rejected", message: S("why") } }, updatedAt: { toDate: () => new Date("2026-12-01T10:00:00Z") },
+  })
+  expect(s.coreDocuments).toEqual({ cipc: "stated", tax: "uploaded", bank: "stated" })
+  expect(s.documentsReady).toEqual(["Tax Clearance Certificate"])
+  expect(s).toMatchObject({ isAssociation: true, isCorporate: true, profileUpdatedOn: "2026-12-01" })
+  expect(JSON.stringify(s)).not.toMatch(/PRIVATE|rejected/)
+})
+
 test("every turnover lands in exactly one band, and an unknown one in none", () => {
   expect([1, 999999, 1e6, 5e6, 10e6, 50e6, 250e6].map((n) => turnoverBand(n).label)).toEqual(["Under R1m", "Under R1m", "R1m to R5m", "R5m to R10m", "R10m to R50m", "R50m to R250m", "Over R250m"])
   expect(turnoverBand(0)).toBeNull()

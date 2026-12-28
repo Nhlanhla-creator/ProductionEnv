@@ -5,39 +5,11 @@
  */
 import { canonicalLeafId, getLeafById } from "../../smses/UniversalProfile/taxonomyData"
 import { isNgoProfileData } from "../../smses/UniversalProfile/ngoTaxonomy"
+import { CORE_DOCUMENTS, NOT_PROVIDED, blank } from "../../smses/UniversalProfile/documentFacts"
 
-export const NOT_PROVIDED = "Not provided"
+export { CORE_DOCUMENTS, NOT_PROVIDED, documentsOnRecord, hasFile } from "../../smses/UniversalProfile/documentFacts"
 
-const blank = (v) => v === null || v === undefined || ["", "-", "not specified", "not provided"].includes(String(v).trim().toLowerCase())
 const list = (v) => (Array.isArray(v) ? v : blank(v) ? [] : [v])
-
-/** A saved file: a link, an object holding a link, or a list of either. An empty list is not a file. */
-export const hasFile = (v) => {
-  if (Array.isArray(v)) return v.some(hasFile)
-  if (v && typeof v === "object") return [v.url, v.downloadURL, v.fileUrl, v.path].some(hasFile)
-  return typeof v === "string" && !blank(v)
-}
-
-// The documents a corporate asks for first. `keys` are the names the profile has used for each over time.
-export const CORE_DOCUMENTS = [
-  { id: "cipc", label: "Company registration certificate", keys: ["registrationCertificate", "cipcCertificate"], numbers: ["registrationNumber"], number: "Registration number given" },
-  { id: "tax", label: "Tax clearance certificate", keys: ["taxClearanceCert", "taxClearance"], numbers: ["taxClearancePin", "taxPin"], number: "Tax PIN given" },
-  { id: "bbbee", label: "B-BBEE certificate or affidavit", keys: ["bbbeeCert", "bbbeeCertificate"], numbers: ["bbbeeLevel"], number: "Level stated by the supplier" },
-  { id: "coida", label: "COIDA letter of good standing", keys: ["coidaLetter", "coidaCertificate"], numbers: ["coidaNumber", "coidaRegistrationNumber"], number: "COIDA number given" },
-  { id: "bank", label: "Bank confirmation letter", keys: ["bankConfirmationLetter", "bankConfirmation"], numbers: ["bankName"], number: "Bank name given" },
-]
-
-const SECTIONS = ["documents", "entityOverview", "legalCompliance", "financialOverview", "documentUpload"]
-
-/** Each core document with what is on record for it. */
-export const documentsOnRecord = (profile = {}) => {
-  const places = SECTIONS.map((s) => profile?.[s] || {})
-  return CORE_DOCUMENTS.map(({ id, label, keys, numbers, number }) => {
-    const uploaded = places.some((p) => keys.some((k) => hasFile(p[k])))
-    const stated = places.some((p) => numbers.some((k) => !blank(p[k])))
-    return { id, label, uploaded, status: uploaded ? "Uploaded" : stated ? `${number}, no document` : NOT_PROVIDED }
-  })
-}
 
 /**
  * The supplier passport. Active: all core documents uploaded and a BIG Score of 50 or more.
@@ -75,7 +47,11 @@ export const bbbeeNumber = (value) => {
 
 const nameOf = (c) => (typeof c === "string" ? c : c?.name || c?.category || "")
 /** A group's name, or, where it was saved without one, the products or services inside it (as in supplier matches, SME-34). */
-const namesIn = (group) => (blank(nameOf(group)) ? [...list(group?.products), ...list(group?.services)].map(nameOf) : [nameOf(group)])
+const namesIn = (group) => {
+  if (!blank(nameOf(group))) return [nameOf(group)]
+  const inside = [...list(group?.products), ...list(group?.services)].map(nameOf).filter((n) => !blank(n))
+  return inside.length ? inside : list(group?.categories).map(nameOf) // some older profiles list only categories here
+}
 const offerings = (ps = {}) => list(ps.offerings).filter((o) => o && (o.taxonomyLeafId || o.name || o.customCategoryRequest))
 
 /** Everything the supplier says it offers, by category. */
@@ -130,7 +106,7 @@ export const isSupplier = (profile = {}, otherAccounts = new Set()) => {
   if (categoriesOf(profile.productsServices).length > 0) return true
   // Associations save here too, marked isAssociation (AssociatorUniversalProfile.js)
   if (profile.isAssociation === true || profile.userType === "association") return false
-  return !profile.procurementProfile && !otherAccounts.has(profile.id)
+  return !profile.procurementProfile && !profile.isCorporate && !otherAccounts.has(profile.id)
 }
 
 /** A programme's average scores and change, from the members that have both a starting and a current score. */

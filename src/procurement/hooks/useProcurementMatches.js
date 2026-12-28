@@ -13,7 +13,8 @@ import { DEFAULT_PROCUREMENT_DEMAND } from "../data/defaultDemandContext"
 import { FALLBACK_MOCK_SUPPLIERS, SAMPLE_SUPPLIERS } from "../data/mockSuppliersFallback"
 import { annualRevenueRand } from "../../utils/revenueFigures"
 import { NOT_PROVIDED, bbbeeLabel, categoriesOf, documentsOnRecord, given, isNgoSupplier, isSupplier, leadTimeOf, passportFor } from "../data/supplierFacts"
-import { visibleDocs } from "../../utils/listable"
+import { loadCompanySummaries } from "../../services/companySummary"
+import { turnoverText } from "../../utils/turnoverForMatching"
 import { samplesAllowed } from "../../utils/siteMode"
 import { accountKey } from "./prismRecords"
 import { offerOnly, offeringsFor, saysWhatItSells } from "../../opportunities/tenderMatch"
@@ -116,11 +117,11 @@ export const mapProcurementSupplier = (data, id, demandContext, ratingsData = {}
     capacity: given(ps.capacity, ps.productionCapacity, flat.capacity),
     leadTime: given(leadTimeOf(ps), flat.leadTime),
     deliveryCapability: given(ps.deliveryModes, flat.deliveryCapability),
-    // Who may see another company's turnover isn't decided yet (QA SME-52), so say only whether it is on record
-    turnover: annualRevenueRand(data) > 0 ? "On record" : NOT_PROVIDED,
+    // A band, never the figure (profile privacy plan). A corporate's own supplier list says only that it is on record
+    turnover: data.financialOverview?.turnoverBand ? turnoverText(data) : annualRevenueRand(data) > 0 ? "On record" : NOT_PROVIDED,
     rating: rating ? rating.average : null,
     ratingCount: rating ? rating.count : 0,
-    lastUpdated: data.updatedAt?.toDate?.()?.toISOString?.() || data.lastEditedAt || null,
+    lastUpdated: data.profileUpdatedOn || data.updatedAt?.toDate?.()?.toISOString?.() || data.lastEditedAt || null,
     raw: data,
   }
 }
@@ -235,12 +236,12 @@ export function useProcurementMatches(customDemand = null) {
 
       const currentUserId = auth.currentUser?.uid || null
 
-      // Parallel fetch: Universal Profiles, Reviews, and AI Cache
-      const [profilesSnap, reviewsSnap, aiSnap, ...others] = await Promise.all([
-        getDocs(collection(db, "universalProfiles")).catch((e) => {
+      // Parallel fetch: company summaries (never full profiles), reviews and AI cache
+      const [companies, reviewsSnap, aiSnap, ...others] = await Promise.all([
+        loadCompanySummaries().catch((e) => {
           console.warn("[useProcurementMatches] Could not read suppliers:", e?.message || e)
           setError("We couldn't load BIG suppliers. Refresh to try again.")
-          return { docs: [] }
+          return []
         }),
         getDocs(collection(db, "supplierReviews")).catch(() => ({ docs: [] })),
         demandContext?.id
@@ -272,11 +273,10 @@ export function useProcurementMatches(customDemand = null) {
 
       // 3. Map & score live suppliers: SMEs, and NGOs that earn income
       const otherIds = new Set(others.flatMap((o) => (o?.docs || []).map((d) => d.id.replace(/_cmf$/, ""))))
-      const liveSuppliers = visibleDocs(profilesSnap?.docs)
-        .filter((d) => d.id !== currentUserId && isSupplier({ ...d.data(), id: d.id }, otherIds))
-        .map((d) => {
-          const rawData = { id: d.id, ...d.data() }
-          const row = mapProcurementSupplier(rawData, d.id, demandContext, ratingsData, cachedAi)
+      const liveSuppliers = companies
+        .filter((c) => c.id !== currentUserId && isSupplier(c, otherIds))
+        .map((rawData) => {
+          const row = mapProcurementSupplier(rawData, rawData.id, demandContext, ratingsData, cachedAi)
           // A supplier that hasn't said what it sells can't be matched, so it can't be preferred either
           return saysWhatItSells(rawData) ? row : withoutMatch(row)
         })
