@@ -20,7 +20,7 @@ import {
 } from "lucide-react"
 import { turnoverText } from "../../utils/turnoverForMatching"
 import { useFullProfile } from "../hooks/useFullProfile"
-import { getFirstCategory } from "../MySupplierMatches/supplierMatching"
+import { getFirstCategory, groupTitle } from "../MySupplierMatches/supplierMatching"
 
 const CustomerDetailsModal = ({ customer, dealing = false, isOpen, onClose }) => {
     const full = useFullProfile(customer?.id, dealing) // contact details and the turnover figure, once they are dealing with each other
@@ -225,7 +225,7 @@ const CustomerDetailsModal = ({ customer, dealing = false, isOpen, onClose }) =>
                                         {customer.productsServices.productCategories.map((category, index) => (
                                             <div key={index} style={categoryCardStyle}>
                                                 <h4 style={categoryTitleStyle}>
-                                                    {typeof category === 'string' ? category : category.name}
+                                                    {groupTitle(category)}
                                                 </h4>
                                                 {category.products && category.products.length > 0 && (
                                                     <div style={productsListStyle}>
@@ -255,7 +255,7 @@ const CustomerDetailsModal = ({ customer, dealing = false, isOpen, onClose }) =>
                                         {customer.productsServices.serviceCategories.map((category, index) => (
                                             <div key={index} style={categoryCardStyle}>
                                                 <h4 style={categoryTitleStyle}>
-                                                    {typeof category === 'string' ? category : category.name}
+                                                    {groupTitle(category)}
                                                 </h4>
                                                 {category.services && category.services.length > 0 && (
                                                     <div style={productsListStyle}>

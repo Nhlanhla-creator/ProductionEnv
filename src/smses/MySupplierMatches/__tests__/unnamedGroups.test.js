@@ -1,4 +1,4 @@
-import { calculateCategoryMatch, countCategories, getFirstCategory } from "../supplierMatching"
+import { calculateCategoryMatch, countCategories, getFirstCategory, groupTitle } from "../supplierMatching"
 
 jest.mock("../../../firebaseConfig", () => ({ db: {}, auth: {} }))
 
@@ -27,4 +27,10 @@ test("it still doesn't fit tyres or a website, and office equipment maintenance 
   expect(fit("replacement tyres for our haul truck fleet (27.00R49)").matches).toEqual([])
   expect(fit("redesign our company website").matches).toEqual([])
   expect(fit("servicing for 3 excavators", { productsServices: { serviceCategories: [{ services: [{ name: "Office equipment maintenance" }] }] } }).matches).toEqual([])
+})
+test("a group that only holds a list of categories shows and matches on them", () => {
+  const ps = { serviceCategories: [{ categories: ["Marketing / Advertising / PR"], services: [] }] }
+  expect(getFirstCategory(ps)).toBe("Marketing / Advertising / PR"); expect(groupTitle(ps.serviceCategories[0])).toBe("Marketing / Advertising / PR")
+  expect(fit("A marketing campaign for our new product", { productsServices: ps }).score).toBeGreaterThan(0)
+  expect(fit("servicing for 3 excavators", { productsServices: ps }).score).toBe(0)
 })
