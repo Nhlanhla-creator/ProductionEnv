@@ -1,6 +1,6 @@
 "use client"
 import { useState } from "react"
-import { CATALYST_KINDS } from "../catalystKinds"
+import { CATALYST_KINDS, goalTitle } from "../catalystKinds"
 import CatalystVerificationScoreCard from "./CatalystVerificationScoreCard"
 import {
   ChevronDown,
@@ -153,7 +153,8 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
       catalystActivities: formData?.objectives?.catalystTypes?.length
         ? CATALYST_KINDS.filter((k) => formData.objectives.catalystTypes.includes(k.id)).map((k) => k.label)
         : formData?.objectives?.catalystActivities || formData?.entityOverview?.catalystActivities || [],
-      platformObjectives: formData?.objectives?.platformObjectives || [],
+      // One goals list (28 Dec 2026): the sign-up goals by name; older profiles show their old objectives.
+      platformObjectives: formData?.objectives?.catalystGoals?.length ? formData.objectives.catalystGoals.map(goalTitle) : formData?.objectives?.platformObjectives || [],
 
       // Multi-Programme Setup
       programmes: formData?.programmeSetup?.programmes || [],
@@ -456,7 +457,7 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
                       </span>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                         {(summaryData?.catalystActivities || []).map((act, idx) => (
-                          <span key={idx} style={{ background: "#7d5a50", color: "#ffffff", padding: "4px 12px", borderRadius: "999px", fontSize: "13px", fontWeight: "500", textTransform: "capitalize" }}>
+                          <span key={idx} style={{ background: "#7d5a50", color: "#ffffff", padding: "4px 12px", borderRadius: "999px", fontSize: "13px", fontWeight: "500", textTransform: "none" }}>
                             {act.replace(/_/g, " ")}
                           </span>
                         ))}
@@ -467,11 +468,11 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
                     </div>
                     <div style={{ background: "rgba(250, 247, 242, 0.8)", borderRadius: "12px", padding: "20px", border: "1px solid rgba(200, 182, 166, 0.2)" }}>
                       <span style={{ display: "block", fontSize: "13px", color: "#7d5a50", marginBottom: "10px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                        Platform Objectives
+                        Goals on BIG
                       </span>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                         {(summaryData?.platformObjectives || []).map((obj, idx) => (
-                          <span key={idx} style={{ background: "#a67c52", color: "#ffffff", padding: "4px 12px", borderRadius: "999px", fontSize: "13px", fontWeight: "500", textTransform: "capitalize" }}>
+                          <span key={idx} style={{ background: "#a67c52", color: "#ffffff", padding: "4px 12px", borderRadius: "999px", fontSize: "13px", fontWeight: "500", textTransform: "none" }}>
                             {obj.replace(/_/g, " ")}
                           </span>
                         ))}

@@ -15,8 +15,10 @@ const LATER = "big:catalystKindsLater"
 export async function loadKindsState(uid, database = db) {
   const [user, profile] = await Promise.all([getDoc(doc(database, "users", uid)), getDoc(doc(database, "catalystProfiles", uid))])
   const p = profile.exists() ? profile.data() : null
-  const saved = kindsOf(user.exists() ? user.data() : null, p)
-  return { saved, guess: saved.length ? saved : guessKinds(p) }
+  const userData = user.exists() ? user.data() : null
+  const saved = kindsOf(userData, p)
+  // The sign-up goals come along, so the profile can start from them.
+  return { saved, guess: saved.length ? saved : guessKinds(p), userGoals: { roleObjectives: userData?.roleObjectives || [], primaryObjective: userData?.primaryObjective || "" } }
 }
 
 export const saveKinds = (uid, kinds, database = db) =>

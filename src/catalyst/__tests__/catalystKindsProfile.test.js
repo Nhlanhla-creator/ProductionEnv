@@ -51,7 +51,7 @@ describe("Objectives step", () => {
   test("asks the kinds and the questions for the kinds picked", () => {
     const onKindsChange = jest.fn()
     const updateData = jest.fn()
-    render(<CatalystObjectives data={{ platformObjectives: [] }} updateData={updateData} kinds={["university"]} onKindsChange={onKindsChange} />)
+    render(<CatalystObjectives data={{ catalystGoals: [] }} updateData={updateData} kinds={["university"]} onKindsChange={onKindsChange} />)
     expect(screen.getByRole("checkbox", { name: /University or college/ }).checked).toBe(true)
     expect(screen.getByRole("heading", { name: /About your university or college/ })).toBeTruthy()
     expect(screen.queryByRole("heading", { name: /About your accelerator/ })).toBeNull()
@@ -61,8 +61,25 @@ describe("Objectives step", () => {
     expect(updateData).toHaveBeenCalledWith({ kindDetails: { university: { faculties: "Engineering" } } })
   })
 
+  test("goals are the sign-up goals for the kinds picked, starting from what was picked at sign-up", () => {
+    const updateData = jest.fn()
+    render(<CatalystObjectives data={{}} updateData={updateData} kinds={["university"]} userGoals={{ roleObjectives: ["place-students", "recruit-cohort"], primaryObjective: "place-students" }} />)
+    expect(screen.getByRole("checkbox", { name: /Place students in internships/ }).checked).toBe(true)
+    expect(screen.queryByRole("checkbox", { name: /Recruit or onboard a new cohort/ })).toBeNull()
+    expect(screen.queryByText("Find suitable SMEs/NGOs")).toBeNull()
+    fireEvent.click(screen.getByRole("checkbox", { name: /Run an entrepreneurship programme/ }))
+    expect(updateData).toHaveBeenCalledWith({ catalystGoals: ["place-students", "run-entrepreneurship"], primaryGoal: "place-students" })
+  })
+
+  test("removing a kind drops its goals", () => {
+    const updateData = jest.fn()
+    render(<CatalystObjectives data={{ catalystGoals: ["place-students", "demo-day"], primaryGoal: "demo-day" }} updateData={updateData} kinds={["university", "accelerator"]} onKindsChange={() => {}} />)
+    fireEvent.click(screen.getByRole("checkbox", { name: /Accelerator/ }))
+    expect(updateData).toHaveBeenCalledWith({ catalystGoals: ["place-students"], primaryGoal: "" })
+  })
+
   test("Continue needs a kind and a goal", () => {
-    render(<CatalystObjectives data={{ platformObjectives: ["track_outcomes"] }} updateData={() => {}} kinds={[]} onContinue={() => {}} />)
+    render(<CatalystObjectives data={{ catalystGoals: ["report-outcomes"] }} updateData={() => {}} kinds={[]} onContinue={() => {}} />)
     expect(screen.getByRole("button", { name: /Continue to Entity Overview/ }).disabled).toBe(true)
   })
 })

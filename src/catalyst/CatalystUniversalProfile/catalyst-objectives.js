@@ -4,13 +4,13 @@
  * Objectives step of the catalyst profile (rebuilt on the kit, 28 Dec 2026).
  * 1. What kind of catalyst you are: the same five kinds as sign-up (src/catalyst/catalystKinds.js).
  *    This replaces "Catalyst Activities", which was also asked again in Entity Overview.
- * 2. Platform objectives (unchanged).
+ * 2. Goals: the same list as sign-up, for the kinds picked (product owner, 28 Dec 2026: one list, not two).
+ *    Saved as `catalystGoals` and `primaryGoal`; until then it starts from the sign-up goals.
  * 3. Questions for the kinds picked, saved under `kindDetails`.
  */
 import React from "react"
 import { ArrowRight, CheckCircle2 } from "lucide-react"
-import { PLATFORM_OBJECTIVES } from "./catalystTaxonomy"
-import { CATALYST_KINDS, KIND_QUESTIONS, cleanKinds, toggleKind } from "../catalystKinds"
+import { CATALYST_KINDS, KIND_QUESTIONS, cleanKinds, goalsForKinds, goalsOf, keepGoalsFor, toggleKind } from "../catalystKinds"
 import { INK, ROLE, RADIUS, STATUS, TYPE, ui } from "../../design/kit"
 
 const card = (on) => ({
@@ -61,18 +61,26 @@ function KindField({ field, value, onChange }) {
   )
 }
 
-export default function CatalystObjectives({ data = {}, updateData, kinds = [], onKindsChange, onContinue, onSave }) {
+export default function CatalystObjectives({ data = {}, updateData, kinds = [], onKindsChange, userGoals = {}, onContinue, onSave }) {
   const picked = cleanKinds(kinds)
-  const selectedObjectives = data.platformObjectives || []
   const details = data.kindDetails || {}
+  const offered = goalsForKinds(picked)
+  const { selected, primary } = goalsOf({ objectives: data, userData: userGoals, kinds: picked })
 
-  const toggleObjective = (objectiveId) => {
-    const updated = selectedObjectives.includes(objectiveId) ? selectedObjectives.filter((id) => id !== objectiveId) : [...selectedObjectives, objectiveId]
-    updateData({ platformObjectives: updated })
+  const saveGoals = (next) => updateData({ catalystGoals: next.selected, primaryGoal: next.primary })
+  const toggleGoal = (id) => {
+    const list = selected.includes(id) ? selected.filter((g) => g !== id) : [...selected, id]
+    saveGoals({ selected: list, primary: list.includes(primary) ? primary : "" })
+  }
+  // Kinds that no longer apply take their goals with them, as at sign-up.
+  const changeKinds = (next) => {
+    onKindsChange?.(next)
+    const kept = keepGoalsFor(next, { selected, primary })
+    if (kept.selected.length !== selected.length || kept.primary !== primary) saveGoals(kept)
   }
   const setDetail = (kind, id, value) => updateData({ kindDetails: { ...details, [kind]: { ...(details[kind] || {}), [id]: value } } })
 
-  const isComplete = picked.length > 0 && selectedObjectives.length > 0
+  const isComplete = picked.length > 0 && selected.length > 0
 
   return (
     <div style={{ display: "grid", gap: 28, fontFamily: TYPE.body.fontFamily }}>
@@ -91,7 +99,7 @@ export default function CatalystObjectives({ data = {}, updateData, kinds = [], 
             const on = picked.includes(k.id)
             return (
               <label key={k.id} style={card(on)}>
-                <input type="checkbox" checked={on} onChange={() => onKindsChange?.(toggleKind(picked, k.id))} style={tick} />
+                <input type="checkbox" checked={on} onChange={() => changeKinds(toggleKind(picked, k.id))} style={tick} />
                 <span style={{ ...TYPE.small, color: INK.muted }}><b style={{ display: "block", fontSize: 14, fontWeight: 600, color: INK.ink }}>{k.label}</b>{k.text}</span>
               </label>
             )
@@ -100,19 +108,32 @@ export default function CatalystObjectives({ data = {}, updateData, kinds = [], 
       </section>
 
       <section aria-labelledby="obj-goals">
-        <h3 id="obj-goals" style={h3}>2. What you want to achieve on BIG <span style={{ color: STATUS.bad }}>*</span></h3>
-        <p style={hint}>Pick all that apply.</p>
-        <div style={grid}>
-          {PLATFORM_OBJECTIVES.map((obj) => {
-            const on = selectedObjectives.includes(obj.id)
-            return (
-              <label key={obj.id} style={card(on)}>
-                <input type="checkbox" checked={on} onChange={() => toggleObjective(obj.id)} style={tick} />
-                <span style={{ ...TYPE.small, color: INK.muted }}><b style={{ display: "block", fontSize: 14, fontWeight: 600, color: INK.ink }}>{obj.label}</b>{obj.description}</span>
-              </label>
-            )
-          })}
-        </div>
+        <h3 id="obj-goals" style={h3}>2. Your goals on BIG <span style={{ color: STATUS.bad }}>*</span></h3>
+        <p style={hint}>The goals for the kinds you picked, the same as at sign-up. Pick all that apply.</p>
+        {offered.length === 0 ? (
+          <p style={{ ...TYPE.small, color: INK.muted, margin: 0 }}>Your goals appear here once you pick a kind.</p>
+        ) : (
+          <div style={grid}>
+            {offered.map((g) => {
+              const on = selected.includes(g.id)
+              return (
+                <label key={g.id} style={card(on)}>
+                  <input type="checkbox" checked={on} onChange={() => toggleGoal(g.id)} style={tick} />
+                  <span style={{ ...TYPE.small, color: INK.muted }}><b style={{ display: "block", fontSize: 14, fontWeight: 600, color: INK.ink }}>{g.title}</b>{g.service}</span>
+                </label>
+              )
+            })}
+          </div>
+        )}
+        {selected.length > 1 && (
+          <label htmlFor="obj-main" style={{ ...ui.label, marginTop: 14, maxWidth: 480 }}>
+            Your main goal
+            <select id="obj-main" value={primary} onChange={(e) => saveGoals({ selected, primary: e.target.value })} style={{ ...ui.field, fontWeight: 400 }}>
+              <option value="">Select</option>
+              {offered.filter((g) => selected.includes(g.id)).map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}
+            </select>
+          </label>
+        )}
       </section>
 
       {picked.map((kind, i) => {

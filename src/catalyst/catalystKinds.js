@@ -150,3 +150,25 @@ export const KIND_QUESTIONS = {
     ],
   },
 }
+
+/** The profile's old "platform objectives", replaced by the sign-up goals (product owner, 28 Dec 2026: one list). */
+const OLD_OBJECTIVES = {
+  find_businesses: "recruit-cohort", onboard_participants: "recruit-cohort", diagnose_needs: "assess-participants",
+  manage_actions: "deliver-support", track_outcomes: "report-outcomes", connect_opportunities: "match-participants",
+}
+
+/**
+ * The catalyst's goals as the profile shows them: saved on the profile once edited there (`catalystGoals`, `primaryGoal`);
+ * before that, the goals picked at sign-up, then the old platform objectives. Only goals offered for the kinds count.
+ */
+export function goalsOf({ objectives = {}, userData = {}, kinds = [] }) {
+  const ids = new Set(CATALYST_GOALS.map((g) => g.id))
+  const saved = Array.isArray(objectives.catalystGoals) ? objectives.catalystGoals : null
+  const fromSignUp = (Array.isArray(userData?.roleObjectives) ? userData.roleObjectives : []).filter((id) => ids.has(id))
+  const fromOld = (Array.isArray(objectives.platformObjectives) ? objectives.platformObjectives : []).map((id) => OLD_OBJECTIVES[id]).filter(Boolean)
+  const selected = [...new Set(saved ?? (fromSignUp.length ? fromSignUp : fromOld))]
+  const primary = saved ? objectives.primaryGoal || "" : ids.has(userData?.primaryObjective) ? userData.primaryObjective : ""
+  return keepGoalsFor(kinds, { selected, primary })
+}
+
+export const goalTitle = (id) => CATALYST_GOALS.find((g) => g.id === id)?.title || id
