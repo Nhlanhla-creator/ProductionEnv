@@ -106,6 +106,19 @@ test("day 30 also removes an intern's summary card, which companies could read",
   expect(JSON.stringify([...db.docs.values()])).not.toMatch("Naledi")
 })
 
+test("day 30: an intern stops sharing with their university; only which university it was stays, anonymously", async () => {
+  const db = fakeDb({
+    "users/i": { roleArray: ["Intern"], roles: { Intern: { deletedStatus: true, deletedAt: start } }, deletionRoles: ["Intern"], deletionPending: true },
+    "internProfiles/i": { formData: { personalOverview: { fullName: "Naledi Simelane-Test" } } },
+    "universityLinks/i": { universityId: "uni1", universityName: "Sandton University", otherName: null, share: true, updatedAt: start },
+    "universityLinks/other": { universityId: "uni1", share: true },
+  })
+  const report = await removeRoles(store(db), "i", ["Intern"], { now: day31 })
+  expect(report.problems).toEqual([])
+  expect(db.docs.get("universityLinks/i")).toEqual({ universityId: "uni1", universityName: "Sandton University", otherName: null, share: false, anonymised: true, anonymisedAt: new Date(day31).toISOString() })
+  expect(db.docs.get("universityLinks/other").share).toBe(true)
+})
+
 describe("an association shares its record with SME/NGO and Corporate", () => {
   const goes = { deletedStatus: true, deletedAt: start }
   const record = () => ({
