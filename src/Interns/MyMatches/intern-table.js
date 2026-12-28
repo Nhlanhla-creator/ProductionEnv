@@ -29,7 +29,7 @@ import {
   Info,
 } from "lucide-react"
 import { collection, getDocs, doc, getDoc, setDoc, addDoc, serverTimestamp, updateDoc, query, where } from "firebase/firestore"
-import { shownToOthers } from "../../utils/listable"
+import { loadHosts } from "../hosts"
 import { auth, db } from "../../firebaseConfig"
 import emailjs from "@emailjs/browser"
 import { API_KEYS } from "../../API"
@@ -852,14 +852,14 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
       const userData = userDoc.exists() ? userDoc.data() : {}
       setHasProfile(userDoc.exists())
 
-      // Fetch universalProfiles, internApplicationsV2 and legacy internApplications in parallel
-      const [profilesSnap, v2AppsSnap, legacyAppsSnap] = await Promise.all([
-        getDocs(collection(db, "universalProfiles")),
+      // The hosts' summaries, internApplicationsV2 and legacy internApplications in parallel
+      const [hosts, v2AppsSnap, legacyAppsSnap] = await Promise.all([
+        loadHosts(),
         getDocs(query(collection(db, "internApplicationsV2"), where("status", "in", ["submitted", "Submitted"]))).catch(() => ({ docs: [] })),
         getDocs(collection(db, "internApplications")).catch(() => ({ docs: [] })),
       ])
 
-      if (profilesSnap.empty && v2AppsSnap.docs.length === 0 && legacyAppsSnap.docs.length === 0) {
+      if (v2AppsSnap.docs.length === 0 && legacyAppsSnap.docs.length === 0) {
         setProgramSponsors([])
         setNotification({ type: "info", message: "No internship opportunities found." })
         setTimeout(() => setNotification(null), 3000)
@@ -867,19 +867,14 @@ export function InternTable({ interns = [], stageFilter: stageFilterProp = null,
         return
       }
 
-      const profilesByUid = {}
-      profilesSnap.docs.forEach((d) => {
-        profilesByUid[d.id] = d.data() || {}
-      })
-
+      const profilesByUid = hosts.byId
       const v2SmeIds = new Set()
 
       // The intern's own applications, read once (the rules allow this query), so every row shows its real stage.
       const myApps = (await getDocs(query(collection(db, "internshipApplications"), where("applicantId", "==", userId))).catch(() => ({ docs: [] }))).docs
         .map((d) => ({ docId: d.id, ...d.data() }))
       // Companies being deleted leave the list, but an internship the intern already applied to stays.
-      const leaving = new Set(profilesSnap.docs.filter((d) => !shownToOthers(d)).map((d) => d.id))
-      const hidden = (sponsorId) => leaving.has(sponsorId) && !myApps.some((a) => a.sponsorId === sponsorId)
+      const hidden = (sponsorId) => hosts.hidden(sponsorId, myApps.some((a) => a.sponsorId === sponsorId))
       // An application that names its internship goes on that row. An older one that names only the host goes on one
       // of that host's rows (the same role first), never on all of them.
       const claimed = new Set()

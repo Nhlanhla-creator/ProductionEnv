@@ -5,7 +5,7 @@ import { createPortal } from "react-dom"
 import { collection, doc, getDoc, getDocs } from "firebase/firestore"
 import { onAuthStateChanged } from "firebase/auth"
 import { auth, db } from "../../firebaseConfig"
-import { shownToOthers } from "../../utils/listable"
+import { loadHosts } from "../hosts"
 import {
   Target,
   Send,
@@ -31,7 +31,7 @@ import {
    InternDealflow — same visual language as AdvisorFlowPipeline.
 
    Nothing about how the numbers are produced has changed: the Firestore walk
-   below (universalProfiles → internApplications gate → checkApplicationStatus
+   below (company summaries → internApplications gate → checkApplicationStatus
    → one row per program) is the same one InternTable.jsx runs, so the cards
    still agree with the rows beneath them.
 
@@ -207,19 +207,14 @@ export function InternDealflow({ matches: matchesProp, onStageClick, className =
 
     const fetchDealflowData = async () => {
       try {
-        const [profilesSnap, v2AppsSnap, legacyAppsSnap] = await Promise.all([
-          getDocs(collection(db, "universalProfiles")),
+        const [hosts, v2AppsSnap, legacyAppsSnap] = await Promise.all([
+          loadHosts(),
           getDocs(collection(db, "internApplicationsV2")).catch(() => ({ docs: [] })),
           getDocs(collection(db, "internApplications")).catch(() => ({ docs: [] })),
         ])
 
-        const profilesByUid = {}
-        profilesSnap.docs.forEach((d) => {
-          profilesByUid[d.id] = d.data() || {}
-        })
-
+        const profilesByUid = hosts.byId
         // As in the table: companies being deleted leave the counts, unless the intern already applied.
-        const leaving = new Set(profilesSnap.docs.filter((d) => !shownToOthers(d)).map((d) => d.id))
         const v2SmeIds = new Set()
 
         const v2Statuses = await Promise.all(
@@ -233,7 +228,7 @@ export function InternDealflow({ matches: matchesProp, onStageClick, className =
 
               v2SmeIds.add(sponsorId)
               const { status, exists } = await checkApplicationStatus(internId, sponsorId, appId)
-              if (!exists && leaving.has(sponsorId)) return []
+              if (hosts.hidden(sponsorId, exists)) return []
               return [status]
             } catch {
               return []
@@ -264,7 +259,7 @@ export function InternDealflow({ matches: matchesProp, onStageClick, className =
               if (!hasRelevantData) return []
 
               const { status, exists } = await checkApplicationStatus(internId, sponsorId, sponsorId)
-              if (!exists && leaving.has(sponsorId)) return []
+              if (hosts.hidden(sponsorId, exists)) return []
               const rowCount = programs.length > 0 ? programs.length : 1
               return Array(rowCount).fill(status)
             } catch {
