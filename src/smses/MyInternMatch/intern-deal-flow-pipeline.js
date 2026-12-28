@@ -35,6 +35,7 @@ import {
   INTERN_ROWS_REQUEST_EVENT,
 } from "./intern-table"
 import { hasTooLittleToJudge } from "./missingInfo"
+import { applicantFacts } from "./applicantFacts"
 
 /* ────────────────────────────────────────────────────────────────────────────
    Stage definitions — array order is display order.
@@ -243,19 +244,20 @@ export function InternDealflowPage({ interns: internsProp, onStageSelect, classN
 
               let profileData = { formData: {} }
               try {
-                const internProfileSnap = await getDoc(doc(db, "internProfiles", internId))
-                if (internProfileSnap.exists()) profileData = internProfileSnap.data()
+                // The summary card, as in the table: full intern profiles are private (S3).
+                const summarySnap = await getDoc(doc(db, "internSummaries", internId))
+                if (summarySnap.exists()) profileData = summaryAsProfile(summarySnap.data(), applicationData.shared)
               } catch (profileError) {
                 console.error(`Failed to fetch profile for intern ${internId}:`, profileError)
               }
 
               const formData = profileData.formData || {}
               const personalOverview = formData.personalOverview || {}
-              const educationalBackground = formData.educationalBackground || {}
               const skillsInterests = formData.skillsInterests || {}
               const programAffiliation = formData.programAffiliation || {}
 
-              let bigScore = applicationData.bigScore || applicationData.bigInternScore || 0
+              const facts = applicantFacts(applicationData, profileData)
+              let bigScore = facts.bigScore
               try {
                 const evalDoc = await getDoc(doc(db, "internEvaluations", internId))
                 if (evalDoc.exists()) {
@@ -272,19 +274,10 @@ export function InternDealflowPage({ interns: internsProp, onStageSelect, classN
                   applicationData.internName ||
                   `${personalOverview.firstName || ""} ${personalOverview.lastName || ""}`.trim() ||
                   "Unnamed Intern",
-                location:
-                  applicationData.location || personalOverview.province || personalOverview.city || "Not specified",
-                institution: applicationData.institution || educationalBackground.institution || "Not specified",
-                degree:
-                  applicationData.degree ||
-                  educationalBackground.qualification ||
-                  educationalBackground.degree ||
-                  "Not specified",
-                field:
-                  applicationData.field ||
-                  educationalBackground.fieldOfStudy ||
-                  skillsInterests.industryInterests?.[0] ||
-                  "Not specified",
+                location: facts.location,
+                institution: facts.institution,
+                degree: facts.degree,
+                field: facts.field,
                 role: applicationData.role || skillsInterests.careerGoals || "Not specified",
                 sponsorName: programAffiliation.sponsorName || "Not specified",
                 fundingProgramType: applicationData.funding || programAffiliation.fundingType || "Not specified",

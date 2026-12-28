@@ -37,6 +37,7 @@ import {
 } from "../../utils/application-scope"
 import { linkRequests, rowsForRequest } from "../Hub/matchLink"
 import { hasTooLittleToJudge } from "./missingInfo"
+import { applicantFacts } from "./applicantFacts"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { storage } from "../../firebaseConfig"
 import { summaryAsProfile } from "../../Interns/sharing/sharing"
@@ -766,7 +767,6 @@ const sendMessageToIntern = useCallback(
               let profileData = {
                 formData: {
                   personalOverview: {},
-                  educationalBackground: {},
                   skillsInterests: {},
                   programAffiliation: {},
                   requiredDocuments: {},
@@ -786,7 +786,7 @@ const sendMessageToIntern = useCallback(
 
               const formData = profileData.formData || {}
               const personalOverview = formData.personalOverview || {}
-              const educationalBackground = formData.educationalBackground || {}
+              const facts = applicantFacts(applicationData, profileData)
               const academicOverview = formData.academicOverview || {}
               const skillsInterests = formData.skillsInterests || {}
               const programAffiliation = formData.programAffiliation || {}
@@ -794,7 +794,7 @@ const sendMessageToIntern = useCallback(
 
               let evaluationScores = {
                 academic: applicationData.aiAcademicScore || 0,
-                bigInternScore: applicationData.bigScore || applicationData.bigInternScore || 0,
+                bigInternScore: facts.bigScore,
                 professionalPresentation: applicationData.aiPresentationScore || 0,
                 professionalSkills: applicationData.aiProfessionalSkillsScore || 0,
                 workExperience: applicationData.aiWorkExperienceScore || 0,
@@ -835,25 +835,15 @@ const sendMessageToIntern = useCallback(
                   applicationData.internName ||
                   `${personalOverview.firstName || ""} ${personalOverview.lastName || ""}`.trim() ||
                   "Unnamed Intern",
-                location:
-                  applicationData.location || personalOverview.province || personalOverview.city || "Not specified",
-                institution: applicationData.institution || educationalBackground.institution || "Not specified",
-                degree:
-                  applicationData.degree ||
-                  educationalBackground.qualification ||
-                  educationalBackground.degree ||
-                  "Not specified",
-                field:
-                  applicationData.field ||
-                  educationalBackground.fieldOfStudy ||
-                  skillsInterests.industryInterests?.[0] ||
-                  "Not specified",
+                location: facts.location,
+                institution: facts.institution,
+                degree: facts.degree,
+                field: facts.field,
                 internType:
                   applicationData.internType ||
-                  educationalBackground.currentLevel ||
                   skillsInterests.internTypePreference ||
                   "Not specified",
-                yearOfStudy: academicOverview.yearOfStudy || educationalBackground.currentLevel || "Not specified",
+                yearOfStudy: academicOverview.yearOfStudy || "Not specified",
                 graduationYear: academicOverview.graduationYear || "Not specified",
                 role: applicationData.role || skillsInterests.careerGoals || "Not specified",
                 sponsorName: programAffiliation.sponsorName || "Not specified",
@@ -2040,8 +2030,8 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
                 />
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                <span style={{ color: getScoreColor(intern.bigScore), fontWeight: "500", fontSize: "0.75rem" }}>
-                  {intern.bigScore}%
+                <span style={{ color: intern.bigScore ? getScoreColor(intern.bigScore) : "#6B6B6B", fontWeight: "500", fontSize: "0.75rem" }}>
+                  {intern.bigScore ? `${intern.bigScore}%` : "Not scored"}
                 </span>
                 <button
                   onClick={(e) => openPopupFromEvent("bigScore", intern, e)}
