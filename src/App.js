@@ -132,6 +132,7 @@ const BillingHistoryInvestor = lazyPage(() => import("./Investor/BillingAndPayme
 const BillingHistorySMSE = lazyPage(() => import("./smses/BillingInformation/billing-history"))
 const BillingInformationSMSE = lazyPage(() => import("./smses/BillingInformation/billing-info"))
 const CatalystDocuments = lazyPage(() => import("./catalyst/CatalystDocuments/support-documents"))
+const CatalystMyStudents = lazyPage(() => import("./catalyst/MyStudents/MyStudents"))
 const SMESidebar = lazyPage(() => import("./smses/Sidebar/Sidebar"))
 const InvestorSidebar = lazyPage(() => import("./Investor/Sidebar/InvestorSidebar"))
 const SupportProgramSidebar = lazyPage(() => import("./catalyst/CatalystSidebar/AcceleratorSidebar"))
@@ -1672,6 +1673,7 @@ function App() {
         <Route path="/support-documents" element={withProtection(CatalystDocuments, {}, renderSupportProgramRoute)} />
         <Route path="/support-messages" element={withProtection(CatalystMessages, {}, renderSupportProgramRoute)} />
         <Route path="/support-calendar" element={withProtection(GovernanceCalendar, {}, renderSupportProgramRoute)} />
+        <Route path="/support-students" element={withProtection(CatalystMyStudents, {}, renderSupportProgramRoute)} />
         <Route path="/support-actions" element={withProtection(RapsActions, {}, renderSupportProgramRoute)} />
         <Route path="/catalyst/actions" element={withProtection(RapsActions, {}, renderSupportProgramRoute)} />
         <Route path="/support-analytics" element={withProtection(GrowthEnabler, {}, renderSupportProgramRoute)} />

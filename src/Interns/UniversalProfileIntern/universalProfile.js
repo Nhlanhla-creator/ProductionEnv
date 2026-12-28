@@ -24,6 +24,7 @@ import PlacementPreferences from "./PlacementPreferences"
 import ConsentStep, { consentComplete } from "./ConsentStep"
 import InternDocuments from "../MyDocuments/intern-documents"
 import VisibilityPanel, { saveSummary } from "../sharing/VisibilityPanel"
+import UniversityShare from "../sharing/UniversityShare"
 import { applicationStatus, profileChecklist, stageOf } from "../internModel"
 
 export const STEPS = [
@@ -217,7 +218,7 @@ export default function UniversalProfile() {
       case "skillsInterests": return <SkillsInterests {...props} />
       case "professionalPresentation": return <ProfessionalPresentation {...props} />
       case "documents": return <InternDocuments embedded excludeTypes={["Placement"]} onSaved={docSaved} />
-      case "visibility": return <VisibilityPanel formData={formData} />
+      case "visibility": return <><VisibilityPanel formData={formData} /><UniversityShare /></>
       case "declarationConsent": return <ConsentStep {...props} />
       default: return null
     }
