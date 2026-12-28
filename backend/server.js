@@ -83,6 +83,7 @@ app.use("/api/email", emailSwitch, requireUser, lazy("email", () => require("./r
 app.use("/api/calendar", lazy("calendar", () => require("./routes/calendarFeed")));
 app.use("/api/score", requireUser, lazy("score", () => require("./routes/score")));
 app.use("/api/summary", lazy("summary", () => require("./routes/summary")));
+app.use("/api/matching", lazy("matching", () => require("./routes/matching")));
 app.use("/api/deletion", lazy("deletion", () => require("./routes/deletion")));
 app.use("/api/university", lazy("university", () => require("./routes/university")));
 app.use("/api/simulator", requireUser, lazy("simulator", () => require("./routes/simulator")));

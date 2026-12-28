@@ -351,7 +351,7 @@ const FAQPage = () => {
       },
       {
         question: "How do I contact support?",
-        answer: "For all technical, billing, or policy-related inquiries:\n📧 support@bigmarketplace.africa",
+        answer: "For all technical, billing, or policy-related inquiries:\n📧 hello@bigmarketplace.africa",
         icon: <FaEnvelope />
       }
     ],
@@ -507,7 +507,7 @@ const FAQPage = () => {
           },
           {
             question: "How can I request that my personal data be deleted or updated?",
-            answer: "You can update most information through your account settings. For data deletion requests, please contact our support team at support@bigmarketplace.africa.",
+            answer: "You can update most information through your account settings. For data deletion requests, please contact our support team at hello@bigmarketplace.africa.",
             icon: <FaSyncAlt />
           },
           {
@@ -542,7 +542,7 @@ const FAQPage = () => {
           },
           {
             question: "Who do I contact if I haven't received my refund yet?",
-            answer: "Contact our support team at support@bigmarketplace.africa with your transaction details if you haven't received your refund within 10 business days.",
+            answer: "Contact our support team at hello@bigmarketplace.africa with your transaction details if you haven't received your refund within 10 business days.",
             icon: <FaEnvelope />
           },
           {
@@ -577,7 +577,7 @@ const FAQPage = () => {
           },
           {
             question: "How do I report a policy violation or fraudulent activity?",
-            answer: "Use the 'Help' feature on any listing or profile, or contact our support team immediately at support@bigmarketplace.africa with details of the violation.",
+            answer: "Use the 'Help' feature on any listing or profile, or contact our support team immediately at hello@bigmarketplace.africa with details of the violation.",
             icon: <FaEnvelope />
           },
           {
