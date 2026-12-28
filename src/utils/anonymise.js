@@ -130,6 +130,8 @@ const SIDE_KEYS = {
   advisor: ["advisorName", "advisorEmail", "advisorPhone", "Employer"],
   sponsor: ["sponsorName", "sponsorEmail", "hostName"],
   customer: ["customerName", "customerEmail", "buyerName"],
+  supplier: ["supplierName", "supplierEmail", "supplierPhone", "supplierContact"],
+  cmf: ["facilitatorName", "facilitatorEmail", "cmfName", "cmfEmail"],
 }
 const SIDE_SNAPSHOTS = {
   applicant: ["smeProfile", "applicantProfile", "smeDetails", "companyDetails", "applicant", "sme", "intern", "internProfile"],
@@ -138,6 +140,8 @@ const SIDE_SNAPSHOTS = {
   advisor: ["advisorProfile", "advisor"],
   sponsor: ["sponsorProfile", "sponsor", "host"],
   customer: ["customerProfile", "customer", "buyer"],
+  supplier: ["supplierProfile", "supplier"],
+  cmf: ["facilitator", "cmfProfile", "cmf"],
 }
 
 /** Which side a link field puts the removed member on. */
@@ -148,6 +152,8 @@ export const LINK_FIELDS = {
   advisorId: "advisor",
   sponsorId: "sponsor",
   customerId: "customer", buyerId: "customer",
+  supplierId: "supplier",
+  facilitatorId: "cmf", cmfId: "cmf",
 }
 
 /**
@@ -167,3 +173,66 @@ export function scrubLinkedRecord(record, side) {
   if (!Object.keys(changes).length) return null
   return { ...changes, formerMember: side }
 }
+
+const isPlain = (v) => Array.isArray(v) || (!!v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype)
+
+const NAME_FIELD = /^(registeredName|tradingName|companyName|organi[sz]ationName|businessName|displayName|fullName|name|contactName|primaryContactName)$/i
+const REACH_FIELD = /^(email|e-?mailAddress|businessEmail|contactEmail|primaryContactEmail|phone|phoneNumber|mobile|cell|cellphone|contactPhone|businessPhone|primaryContactMobile)$/i
+const OWN_SECTIONS = ["formData", "entityOverview", "contactDetails", "personalOverview", "personalDetails"]
+
+/**
+ * The member's own names, emails and phone numbers, from their user record and profiles, so they can be taken out of
+ * records other members keep. Only the member's own sections are read: a profile also names customers and partners.
+ */
+export function identityOf(records = []) {
+  const names = new Set()
+  const reach = new Set()
+  const read = (r, depth) => {
+    for (const [key, v] of Object.entries(isPlain(r) ? r : {})) {
+      if (typeof v === "string") {
+        const s = v.trim()
+        if (s.length < 5 || s === FORMER_MEMBER) continue
+        if (REACH_FIELD.test(key)) reach.add(s)
+        else if (NAME_FIELD.test(key)) (s.includes("@") ? reach : names).add(s)
+      } else if (depth < 2 && OWN_SECTIONS.includes(key)) read(v, depth + 1)
+    }
+  }
+  records.forEach((r) => read(r, 0))
+  const longestFirst = (set) => [...set].sort((a, b) => b.length - a.length)
+  return { names: longestFirst(names), reach: longestFirst(reach) }
+}
+
+const whole = (s) => new RegExp(`(?<![\\p{L}\\p{N}])${s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "giu")
+/** A function that takes the member's names, emails and phone numbers out of any text, however deep it sits in a record. */
+export function identityRemover({ names, reach }) {
+  const rules = [...reach.map((s) => [whole(s), "removed"]), ...names.map((s) => [whole(s), FORMER_MEMBER])]
+  const clean = (v) => {
+    if (typeof v === "string") return rules.reduce((t, [find, put]) => t.replace(find, put), v)
+    if (Array.isArray(v)) return v.map(clean)
+    if (isPlain(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)]))
+    return v
+  }
+  /** Only the top-level fields that changed, ready to save. */
+  return (record) => Object.fromEntries(Object.entries(record || {}).map(([k, v]) => [k, v, clean(v)])
+    .filter(([, before, after]) => JSON.stringify(before) !== JSON.stringify(after)).map(([k, , after]) => [k, after]))
+}
+
+const LINK_KEYS = ["userId", "smeId", "applicantId", "ownerId", "internId", "sponsorId", "applicationId", "requestId", "currentStatus", "pipelineStage"]
+/** One of the member's own requests: what was asked for, when and for how much, with the links other records use. */
+export const anonymousRequest = (record = {}, at = new Date().toISOString()) => ({
+  ...anonymise(record), ...Object.fromEntries(LINK_KEYS.filter((k) => record[k] !== undefined).map((k) => [k, record[k]])),
+  anonymised: true, anonymisedAt: at,
+})
+
+/** An ownership table: how many holders and their figures, never who. My Portfolio counts the holders. */
+export const anonymousCapTable = (record = {}, at = new Date().toISOString()) => ({
+  ...anonymise(record), ...(record.smeId ? { smeId: record.smeId } : {}),
+  investors: (Array.isArray(record.investors) ? record.investors : []).map((i) => ({ ...(isPlain(i) ? anonymise(i) : {}), name: "Shareholder" })),
+  anonymised: true, anonymisedAt: at,
+})
+
+/** Loan repayments: My Portfolio reads the status and the warning flags. */
+export const anonymousLoans = (record = {}, at = new Date().toISOString()) => ({
+  ...anonymise(record), ...(Array.isArray(record.flags) ? { flags: record.flags.filter((f) => typeof f === "string" && f.length <= 60 && !looksPersonal(f)) } : {}),
+  anonymised: true, anonymisedAt: at,
+})

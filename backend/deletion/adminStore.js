@@ -9,6 +9,12 @@ function adminStore(db, bucket) {
     const [list] = await bucket.getFiles({ prefix: `${prefix}/` });
     return list;
   };
+  /** The first level below a record is counted; everything under it goes too. */
+  const below = async (path) => {
+    const kinds = await db.doc(path.join("/")).listCollections();
+    const counts = await Promise.all(kinds.map(async (k) => (await k.count().get()).data().count));
+    return { kinds, count: counts.reduce((a, b) => a + b, 0) };
+  };
   return {
     get: async (path) => { const s = await db.doc(path.join("/")).get(); return { exists: s.exists, data: s.exists ? s.data() : null }; },
     set: (path, data) => db.doc(path.join("/")).set(data),
@@ -16,13 +22,20 @@ function adminStore(db, bucket) {
     remove: (path) => db.doc(path.join("/")).delete(),
     find: async (path, filters = []) => {
       let q = db.collection(path.join("/"));
-      for (const [field, value] of filters) q = q.where(field, "==", value);
+      for (const [field, value, how = "=="] of filters) q = q.where(field, how, value);
       const { docs } = await q.get();
       return docs.map(one);
     },
+    startingWith: async (name, text) => (await db.collection(name).orderBy("__name__").startAt(text).endAt(`${text}\uf8ff`).get()).docs.map(one),
+    clearBelow: async (path) => {
+      const { kinds, count } = await below(path);
+      for (const kind of kinds) await db.recursiveDelete(kind);
+      return count;
+    },
+    countBelow: async (path) => (await below(path)).count,
     clearFolder: async (prefix) => {
       const list = await files(prefix);
-      for (const f of list) await f.delete({ ignoreNotFound: true });
+      for (let i = 0; i < list.length; i += 20) await Promise.all(list.slice(i, i + 20).map((f) => f.delete({ ignoreNotFound: true })));
       return list.length;
     },
     countFiles: async (prefix) => (await files(prefix)).length,

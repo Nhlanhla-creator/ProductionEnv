@@ -6,8 +6,8 @@
  *   shows a countdown with "Keep my account".
  * - Days 7 to 30: hidden, and the role can't be opened. A BIG admin can still restore it.
  * - Day 30: personal information is removed and an anonymous record is kept for BIG Insights and
- *   My Portfolio (see anonymise.js). The server's daily run does this on day 30 and deletes the sign-in account
- *   (B33, backend/deletion/); BIG admins can still press "Remove personal data". The steps live in deletionSteps.js.
+ *   My Portfolio (see anonymise.js). BIG's server does this (backend/deletion/), on its daily run or when a BIG admin
+ *   presses "Remove personal data". The steps are in deletionSteps.js, and the list of records in memberRecords.js.
  *
  * Saved on `users/{uid}`:
  *   roles[role] = { ...as before, deletedStatus: true, deletedAt, signInUntil, removeOn, deletedBy, deletedByUid }
@@ -22,10 +22,10 @@
  *   bigPrism/{uid}/..., and its invitations are deleted; bids sent to it lose its name.
  * - Day 30, SME/NGO: its bids keep the price and dates, and lose its name, message and files; its invitations go.
  */
-import { doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, deleteDoc, deleteField, serverTimestamp } from "firebase/firestore"
-import { auth, db, storage } from "../firebaseConfig"
+import { doc, getDoc, updateDoc, collection, query, where, getDocs, deleteField, serverTimestamp } from "firebase/firestore"
+import { auth, db } from "../firebaseConfig"
 import { normaliseRoles } from "./roleRoutes"
-import { ROLE_RECORDS, sameRecords, isAssociation, SIGN_IN_DAYS, REMOVE_DAYS, listRoles, roleDeletion, isOneOf, hasAdminRole, pendingItem, removeRoles } from "./deletionSteps"
+import { ROLE_RECORDS, sameRecords, isAssociation, SIGN_IN_DAYS, REMOVE_DAYS, listRoles, roleDeletion, isOneOf, hasAdminRole, pendingItem, profileIds } from "./deletionSteps"
 
 export { SIGN_IN_DAYS, REMOVE_DAYS, roleLabel, isOneOf, listRoles, roleDeletion, noticesDue, noticeText, formatDay } from "./deletionSteps"
 
@@ -67,9 +67,9 @@ export function rolesToOpen(userData, now = Date.now()) {
 }
 
 async function markRecords(database, uid, roles, fields) {
-  for (const name of sameRecords(roles)) {
+  for (const [name, id] of sameRecords(roles).flatMap((n) => profileIds(n, uid).map((i) => [n, i]))) {
     try {
-      const ref = doc(database, name, uid)
+      const ref = doc(database, name, id)
       const snap = await getDoc(ref)
       if (snap.exists()) await updateDoc(ref, fields)
     } catch (error) {
@@ -171,37 +171,19 @@ export async function restoreRoles(uid, roles, database = db) {
   }
 }
 
-/** The website's side of the store that deletionSteps.js uses. */
-function webStore(database) {
-  const one = (d) => ({ id: d.id, path: d.ref.path.split("/"), data: d.data() })
-  return {
-    get: async (path) => { const s = await getDoc(doc(database, ...path)); return { exists: s.exists(), data: s.exists() ? s.data() : null } },
-    set: (path, data) => setDoc(doc(database, ...path), data),
-    update: (path, changes) => updateDoc(doc(database, ...path), changes),
-    remove: (path) => deleteDoc(doc(database, ...path)),
-    find: async (path, filters = []) => {
-      const ref = collection(database, ...path)
-      const found = await getDocs(filters.length ? query(ref, ...filters.map(([f, v]) => where(f, "==", v))) : ref)
-      return found.docs.map(one)
-    },
-    clearFolder: (prefix) => removeFolder(prefix),
-  }
-}
-
-/** A file that can't be removed is an error, never a quiet zero: the caller reports it and the role stays due. */
-async function removeFolder(path) {
-  const listing = await storage.ref(path).listAll()
-  for (const item of listing.items) await item.delete()
-  let count = listing.items.length
-  for (const sub of listing.prefixes) count += await removeFolder(sub.fullPath)
-  return count
-}
-
 /**
- * Day 30: remove personal information for the given roles and keep the anonymous record.
- * BIG admins run it from Pending deletion; the server's daily run uses the same steps. Returns a short report.
+ * Day 30: a BIG admin presses "Remove personal data". BIG's server does it, because a browser may not delete another
+ * member's files. The server works out which roles are due. Resolves to a short report, or throws with words to show.
  */
-export const removePersonalData = (uid, roles, options = {}, database = db) => removeRoles(webStore(database), uid, roles, options)
+export async function removePersonalData(uid) {
+  const token = await auth.currentUser?.getIdToken()
+  const r = await fetch("/api/deletion/remove", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ uid }),
+  })
+  const body = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(body.error || "The server didn't answer in time. Some of it may be removed already. Press the button again to finish.")
+  return body
+}
 
 /** Accounts waiting for deletion, for BIG admins. */
 export async function loadPendingDeletions(database = db, now = Date.now()) {

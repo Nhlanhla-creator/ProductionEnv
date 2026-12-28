@@ -46,6 +46,28 @@ async function deleteSignIn(auth, uid) {
   }
 }
 
+const nothing = (problem) => ({ records: 0, linked: 0, messages: 0, files: 0, tenders: 0, finished: false, problems: [problem] });
+
+/** Removes one account's due roles for real, and the sign-in when no member role is left. The daily run and the admin's button both use it. */
+async function removeDue(db, store, auth, uid, roles, now) {
+  let result;
+  try { result = await steps.removeRoles(store, uid, roles, { now }); } catch (error) { return nothing(error.message); }
+  if (!result.finished || !result.wholeAccount || !auth) return result;
+  try {
+    result.signInRemoved = await deleteSignIn(auth, uid);
+    await db.collection("users").doc(uid).update({ signInAccountRemoved: true });
+  } catch (error) { result.problems.push(`sign-in: ${error.message}`); }
+  return result;
+}
+
+/** "Remove personal data": the roles come from the member's record, never from the browser. */
+async function removeNow(db, { auth, bucket = null, uid, now = Date.now() }) {
+  const snap = await db.collection("users").doc(uid).get();
+  const roles = snap.exists ? steps.dueRoles(steps.pendingItem(uid, snap.data(), now)) : [];
+  if (!roles.length) return null;
+  return { ...(await removeDue(db, adminStore(db, bucket), auth, uid, roles, now)), roles };
+}
+
 async function runDeletions(db, { auth, bucket = null, live = false, now = Date.now() } = {}) {
   const store = adminStore(db, bucket);
   const run = live ? "live" : "report";
@@ -60,20 +82,12 @@ async function runDeletions(db, { auth, bucket = null, live = false, now = Date.
     let result = null;
     if (due.length) {
       out.due += due.length;
-      try {
-        result = await steps.removeRoles(live ? store : steps.reportOnly(store), item.uid, due, { now });
-        if (live && result.finished) {
-          out.removed += due.length;
-          if (result.wholeAccount && auth) {
-            try {
-              result.signInRemoved = await deleteSignIn(auth, item.uid);
-              await db.collection("users").doc(item.uid).update({ signInAccountRemoved: true });
-              out.signInRemoved++;
-            } catch (error) { result.problems.push(`sign-in: ${error.message}`); }
-          }
-        }
-      } catch (error) {
-        result = { records: 0, linked: 0, messages: 0, files: 0, tenders: 0, problems: [error.message] };
+      if (live) {
+        result = await removeDue(db, store, auth, item.uid, due, now);
+        if (result.finished) out.removed += due.length;
+        if (result.signInRemoved) out.signInRemoved++;
+      } else {
+        try { result = await steps.removeRoles(steps.reportOnly(store), item.uid, due, { now }); } catch (error) { result = nothing(error.message); }
       }
       if (result.problems.length) {
         out.problems += result.problems.length;
@@ -94,7 +108,17 @@ async function runDeletions(db, { auth, bucket = null, live = false, now = Date.
       }
     }
   }
+  // Accounts whose data is gone but whose sign-in couldn't be deleted at the time: try again.
+  if (live && auth) {
+    const left = await db.collection("users").where("signInAccountRemoved", "==", false).get();
+    for (const d of left.docs) {
+      try { await deleteSignIn(auth, d.id); await d.ref.update({ signInAccountRemoved: true }); out.signInRemoved++; } catch (error) {
+        out.problems++;
+        console.error("Sign-in not deleted:", d.id, error.message);
+      }
+    }
+  }
   return out;
 }
 
-module.exports = { runDeletions, adminIds };
+module.exports = { runDeletions, removeNow, adminIds };
