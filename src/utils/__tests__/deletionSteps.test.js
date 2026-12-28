@@ -40,6 +40,7 @@ function fakeDb(seed) {
     path: col,
     where: (f, op, v) => query(col, [...filters, [f, op, v]], range),
     orderBy: () => query(col, filters, range),
+    listDocuments: async () => [...new Set(below(col).map((k) => k.slice(col.length + 1).split("/")[0]))].map((id) => ({ ...ref(`${col}/${id}`) })),
     startAt: (from) => query(col, filters, [from, "\uffff"]),
     endAt: (to) => query(col, filters, [range[0], to]),
     count: () => ({ get: async () => ({ data: () => ({ count: below(col).length }) }) }),
@@ -53,10 +54,11 @@ function fakeDb(seed) {
   })
   return {
     docs,
+    getAll: async (...refs) => refs.map((x) => ({ exists: docs.has(x.path), ref: x, data: () => docs.get(x.path) })),
     doc: (p) => ({ ...ref(p), listCollections: async () => [...new Set(below(p).map((k) => k.slice(p.length + 1).split("/")[0]))].map((k) => query(`${p}/${k}`)) }),
     collection: (col) => query(col),
-    recursiveDelete: async (c) => below(c.path).forEach((k) => docs.delete(k)),
-    batch: () => { const ops = []; return { set: (r, d) => ops.push(() => r.set(d)), commit: async () => { for (const o of ops) await o() } } },
+    recursiveDelete: async (c) => [c.path, ...below(c.path)].forEach((k) => docs.delete(k)),
+    batch: () => { const ops = []; return { set: (r, d) => ops.push(() => r.set(d)), delete: (r) => ops.push(() => r.delete()), commit: async () => { for (const o of ops) await o() } } },
   }
 }
 
@@ -220,13 +222,13 @@ describe("files and private records on day 30", () => {
   test("the last role: every file and private record of the member goes, and nobody else's", async () => {
     const { left, nested } = await run({ SME: goes, Advisor: goes }, ["SME", "Advisor"])
     expect(left).toEqual(["universalProfiles/documents/other"])
-    expect(nested).toEqual(["universalProfiles/other/private/registers"])
+    expect(nested).toEqual(["universalProfiles/other/private/registers", "users/a/pipelineRecords/p1"]) // the sales record stays, without the customer
   })
 
   test("SME/NGO goes and Advisor stays: the advisor's ID files and private records stay", async () => {
     const { left, nested } = await run({ SME: goes, Advisor: {} }, ["SME"])
     expect(left).toEqual(["privateDocuments/a/advisorDocs", "universalProfiles/documents/other"])
-    expect(nested).toEqual(["advisorProfiles/a/private/clients", "advisorProfiles/a/private/contact", "advisorProfiles/a/private/verification", "universalProfiles/other/private/registers"])
+    expect(nested).toEqual(["advisorProfiles/a/private/clients", "advisorProfiles/a/private/contact", "advisorProfiles/a/private/verification", "universalProfiles/other/private/registers", "users/a/pipelineRecords/p1"])
   })
 
   test("Advisor goes and SME/NGO stays: only the advisor's go", async () => {
@@ -253,7 +255,7 @@ describe("files and private records on day 30", () => {
   })
 })
 
-describe("market data stays without a name, and the rest goes (product owner, 28 Dec 2026)", () => {
+describe("everything that isn't personal stays, without a name (product owner, 28 Dec 2026)", () => {
   const goes = { deletedStatus: true, deletedAt: start }
   const all = (roles = { SME: goes }) => ({
     "users/a": { email: "owner@kopano.test", companyName: "Kopano Test Supplies", companyId: "c1", onboardedBy: "cmf1", roleArray: Object.keys(roles), roles, deletionPending: true, deletionRoles: ["SME"] },
@@ -264,10 +266,10 @@ describe("market data stays without a name, and the rest goes (product owner, 28
     "loan-repayments/a": { status: "repaid", flags: ["Late payment", "call owner@kopano.test"], lender: "Example Bank" },
     "fundingApplicationsV2/f1": { userId: "a", amountRequested: 1234567, purpose: "Naledi wants a truck", contactName: "Naledi Example", status: "Submitted" },
     "aiSecondaryMatches/f1": { reasons: "Kopano fits" },
-    // Not read by them
-    "financialData/a_pnlManual_2025": { revenue: 1234567 }, "financialData/ab_pnlManual_2025": { revenue: 1 }, "peopleData/a_workforceRegister": { rows: [{ name: "Staff Example" }] },
-    "financialData/a_dividends/dividendHistory/h1": { amount: 1 }, "milestones/m1": { userId: "a", title: "x" }, "milestones/m2": { userId: "b", title: "x" },
-    "mos/a/actions/x1": { title: "x" }, "digitalTwinTenants/a": { name: "x" }, "digitalTwinTenants/a/shifts/s1": { people: ["Staff Example"] }, "digitalTwinTenants/b/shifts/s1": { people: ["y"] },
+    // Not read by them yet
+    "financialData/a_pnlManual_2025": { revenue: 1234567 }, "financialData/ab_pnlManual_2025": { revenue: 1 }, "peopleData/a_workforceRegister": { headcount: 14, rows: [{ name: "Staff Example", active: true, hours: 40, manager: "Naledi" }] },
+    "financialData/a_dividends/dividendHistory/h1": { amount: 1 }, "milestones/m1": { userId: "a", title: "Ask Naledi Example", status: "in_progress", dueDate: "2026-11-01", taxPin: "ABC123" }, "milestones/m2": { userId: "b", title: "x" },
+    "mos/a/actions/x1": { title: "Call Staff Example", priority: "high", cost: 1234 }, "digitalTwinTenants/a": { name: "x" }, "digitalTwinTenants/a/shifts/s1": { people: ["Staff Example"], hours: 8, downtimeReason: "mechanical", reason: "Staff Example was ill" }, "payments/p1": { userId: "a", customerName: "Kopano Test Supplies", amount: 199 }, "digitalTwinTenants/b/shifts/s1": { people: ["y"] },
     // Shared with others
     "investorApplications/d1": { smeId: "a", funderId: "inv1", smeName: "Kopano Test Supplies", funderName: "Example Capital", amount: 900000, notes: "Met Naledi Example of KOPANO TEST SUPPLIES, 082 555 0101", history: [{ text: "Sent to owner@kopano.test" }] },
     "smeCalendarEvents/e1": { smeId: "a", funderId: "inv1", title: "Intro call with Kopano Test Supplies", date: "2026-10-01" }, "smeCalendarEvents/e2": { smeId: "a", createdBy: "a", title: "Board pack" },
@@ -291,11 +293,20 @@ describe("market data stays without a name, and the rest goes (product owner, 28
     expect(d.get("universalProfiles/a").entityOverview.province).toBe("Gauteng")
   })
 
-  test("what they don't read goes, and nobody else's does", async () => {
-    const d = await run(all())
-    const left = [...d.keys()]
-    for (const gone of ["financialData/a_dividends/dividendHistory/h1", "financialData/a_pnlManual_2025", "peopleData/a_workforceRegister", "milestones/m1", "mos/a/actions/x1", "digitalTwinTenants/a", "digitalTwinTenants/a/shifts/s1", "aiSecondaryMatches/f1", "smeCalendarEvents/e2", "invitations/i1"]) expect(left).not.toContain(gone)
-    for (const stays of ["financialData/ab_pnlManual_2025", "milestones/m2", "digitalTwinTenants/b/shifts/s1", "invitations/i2"]) expect(left).toContain(stays)
+  test("what they don't read yet stays too, without anything personal; nobody else's records change", async () => {
+    const before = all(); const d = await run(all())
+    expect(d.get("financialData/a_pnlManual_2025")).toMatchObject({ revenue: 1000000, anonymised: true })
+    expect(d.get("financialData/a_dividends/dividendHistory/h1")).toMatchObject({ amount: 1, anonymised: true })
+    expect(d.get("peopleData/a_workforceRegister")).toMatchObject({ headcount: 15, rows: [{ active: true, hours: 40 }] })
+    expect(d.get("milestones/m1")).toEqual({ userId: "a", status: "in_progress", dueDate: "2026-11-01", anonymised: true, anonymisedAt: expect.any(String) })
+    expect(d.get("mos/a/actions/x1")).toEqual({ priority: "high", cost: 1234, anonymised: true, anonymisedAt: expect.any(String) })
+    expect(d.get("digitalTwinTenants/a/shifts/s1")).toEqual({ hours: 8, downtimeReason: "mechanical", anonymised: true, anonymisedAt: expect.any(String) })
+    for (const same of ["financialData/ab_pnlManual_2025", "milestones/m2", "digitalTwinTenants/b/shifts/s1", "invitations/i2"]) expect(d.get(same)).toEqual(before[same])
+    expect(d.has("invitations/i1")).toBe(false)
+  })
+
+  test("payment records stay exactly as they were", async () => {
+    expect((await run(all())).get("payments/p1")).toEqual({ userId: "a", customerName: "Kopano Test Supplies", amount: 199 })
   })
 
   test("other members keep their records, without this member's name, email or phone; their own names stay", async () => {
@@ -314,7 +325,7 @@ describe("market data stays without a name, and the rest goes (product owner, 28
 
   test("nothing else names the member", async () => {
     const d = await run(all())
-    d.delete("shared_nda/n1"); d.delete("companies/c1")
+    d.delete("shared_nda/n1"); d.delete("companies/c1"); d.delete("payments/p1")
     expect(JSON.stringify([...d])).not.toMatch(/Kopano|Naledi|Thabo|Staff Example|owner@|082 555/i)
   })
 
@@ -358,6 +369,45 @@ describe("Remove personal data, pressed by a BIG admin", () => {
     expect(await removeNow(db, { auth, bucket: fakeBucket({}), uid: "admin1", now: day31 })).toBeNull()
     expect(JSON.stringify([...db.docs])).toBe(before)
     expect(auth.deleted).toEqual([])
+  })
+})
+
+describe("the trial on a made-up member", () => {
+  const trial = require("../../../backend/deletion/trial")
+  const parts = () => {
+    const files = new Set(); const people = new Set()
+    const file = (p) => ({ save: async () => files.add(p), exists: async () => [files.has(p)], delete: async () => { files.delete(p) } })
+    return {
+      db: fakeDb({ "users/real": { roleArray: ["SME"] }, "universalProfiles/real": { x: 1 } }), files,
+      bucket: { file, getFiles: async ({ prefix }) => [[...files].filter((f) => f.startsWith(prefix)).map(file)] },
+      auth: {
+        createUser: async ({ uid }) => { people.add(uid) }, deleteUser: async (uid) => { people.delete(uid) },
+        getUser: async (uid) => { if (!people.has(uid)) throw Object.assign(new Error("no"), { code: "auth/user-not-found" }) },
+      },
+    }
+  }
+  test("made, removed, every check passes, then cleared without a trace", async () => {
+    const p = parts(); const before = JSON.stringify([...p.db.docs])
+    const { uid } = await trial.start(p, "boss")
+    expect((await trial.list(p))[0]).toEqual({ uid, removed: false, rows: [] })
+    const r = await removeNow(p.db, { auth: p.auth, bucket: p.bucket, uid })
+    expect(r).toMatchObject({ finished: true, problems: [], signInRemoved: true })
+    const [result] = await trial.list(p)
+    expect(result.rows.filter((x) => !x.ok)).toEqual([])
+    expect(result.rows.length).toBe(19)
+    await trial.clear(p, uid)
+    expect(JSON.stringify([...p.db.docs])).toBe(before)
+    expect(p.files.size).toBe(0)
+  })
+  test("the checks do fail when something personal is left", async () => {
+    const p = parts(); const { uid } = await trial.start(p, "boss")
+    await removeNow(p.db, { auth: p.auth, bucket: p.bucket, uid })
+    p.db.docs.set(`mos/${uid}/actions/a1`, { note: "Sipho Trial" })
+    expect((await trial.check(p, uid)).rows.filter((x) => !x.ok)).toEqual([{ what: "Growth Suite action", state: "kept", left: ["Sipho Trial"], ok: false }])
+  })
+  test("it never touches an account that isn't a trial", async () => {
+    await expect(trial.clear(parts(), "real")).rejects.toThrow("isn't a trial")
+    await expect(trial.check(parts(), "real")).rejects.toThrow("isn't a trial")
   })
 })
 

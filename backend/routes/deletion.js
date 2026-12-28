@@ -2,6 +2,7 @@
  * GET /api/deletion/daily   Vercel's daily job only: it sends the CRON_SECRET setting (B33, account deletion step 2).
  * POST /api/deletion/remove  BIG admins only   body: { uid }   "Remove personal data" in Pending deletion: removes that account's
  *                            roles that reached day 30, now. It isn't held back by the daily run's report-only setting.
+ * GET /trial, POST /trial/start, POST /trial/clear   BIG admins, test project only: a made-up member to try the removal on.
  * The daily run is report-only until the Vercel setting DELETION_RUN_LIVE is "true". Counts come back, never names.
  */
 const crypto = require("crypto");
@@ -10,6 +11,8 @@ const { connectFirebase } = require("../services/firebaseSettings");
 const { rateLimit } = require("express-rate-limit");
 const { requireUser } = require("../middleware/gates");
 const { isAdmin } = require("../services/isAdmin");
+const { onTestProject } = require("./simulator");
+const trial = require("../deletion/trial");
 const { runDeletions, removeNow } = require("../deletion/runDeletions");
 
 const router = express.Router();
@@ -43,7 +46,7 @@ router.get("/daily", async (req, res) => {
 });
 
 const perPerson = rateLimit({
-  windowMs: 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false, validate: false,
+  windowMs: 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false, validate: false,
   keyGenerator: (req) => req.user.uid,
   message: { success: false, code: "slow_down", error: "Too many removals at once. Try again in a minute." },
 });
@@ -66,6 +69,27 @@ router.post("/remove", requireUser, perPerson, async (req, res) => {
     res.status(500).json({ success: false, code: "not_done", error: "The removal stopped before it finished. The account stays in the list, so try again." });
   }
 });
+
+const forTrial = (work) => [requireUser, perPerson, async (req, res) => {
+  if (!onTestProject()) return res.status(403).json({ success: false, code: "test_site_only", error: "The deletion trial runs on the test site only." });
+  const app = connectFirebase();
+  if (!app) return res.status(503).json({ success: false, code: "deletion_off", error: "BIG's server isn't connected to the test database." });
+  const parts = { db: app.firestore(), auth: app.auth(), bucket: bucketOf(app) };
+  try {
+    if (!(await isAdmin(parts.db, req.user))) return res.status(403).json({ success: false, code: "admins_only", error: "Only BIG admins can do this." });
+    res.json({ success: true, ...(await work(parts, req.user.uid)) });
+  } catch (error) {
+    console.error("Deletion trial:", error.message);
+    res.status(500).json({ success: false, code: "not_done", error: "The trial stopped before it finished. Clear it and try again." });
+  }
+}];
+router.get("/trial", ...forTrial(async (parts) => ({ trials: await trial.list(parts) })));
+router.post("/trial/start", ...forTrial(async (parts, by) => ({ trial: await trial.start(parts, by) })));
+router.post("/trial/clear", ...forTrial(async (parts) => {
+  const all = await trial.list(parts);
+  for (const t of all) await trial.clear(parts, t.uid);
+  return { cleared: all.length };
+}));
 
 module.exports = router;
 module.exports.bucketOf = bucketOf;

@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useState } from "react"
 import { FONT, INK, KIT_CSS, STATUS, TYPE, ui } from "../../design/kit"
 import { loadPendingDeletions, restoreRoles, removePersonalData, roleLabel, formatDay } from "../../utils/accountDeletion"
+import DeletionTrial from "./DeletionTrial"
 import { askServerToSaveSummary } from "../../services/companySummary"
 
 const TAP = { minHeight: 44 }
@@ -20,9 +21,10 @@ export default function PendingDeletion() {
   const [busy, setBusy] = useState("")
   const [problem, setProblem] = useState("")
   const [done, setDone] = useState("")
+  const [loads, setLoads] = useState(0)
 
   const load = useCallback(async () => {
-    try { setItems(await loadPendingDeletions()) } catch (e) { setProblem(`We couldn't load the list (${e?.code || e?.message || "no connection"}).`) }
+    try { setItems(await loadPendingDeletions()); setLoads((n) => n + 1) } catch (e) { setProblem(`We couldn't load the list (${e?.code || e?.message || "no connection"}).`) }
   }, [])
   useEffect(() => { load() }, [load])
 
@@ -33,7 +35,7 @@ export default function PendingDeletion() {
     setBusy(""); load()
   }
   const remove = async (item, roles) => {
-    if (!window.confirm(`Remove the personal data of ${item.name} (${roles.map(roleLabel).join(", ")})?\n\nNames, contacts, documents, messages and working records go for good. Anonymous figures stay in BIG Insights and My Portfolio. This can't be undone.`)) return
+    if (!window.confirm(`Remove the personal data of ${item.name} (${roles.map(roleLabel).join(", ")})?\n\nNames, contact details, documents, messages and free text go for good. Figures stay without a name. Payment records are kept as they are. This can't be undone.`)) return
     setBusy(item.uid); setDone(""); setProblem("")
     try {
       const r = await removePersonalData(item.uid)
@@ -82,6 +84,7 @@ export default function PendingDeletion() {
           </section>
         )
       })}
+      <DeletionTrial changed={loads} onChange={load} />
     </div>
   )
 }

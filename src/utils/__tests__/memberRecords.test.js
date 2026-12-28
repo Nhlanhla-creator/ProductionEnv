@@ -23,8 +23,8 @@ function used() {
   return out
 }
 const listed = new Set([
-  ...Object.values(records.ROLE_RECORDS).flat(), ...Object.values(records.KEPT_WITH).flat(), ...Object.values(records.DELETED_WITH).flat(),
-  ...records.DELETED_WITH_ACCOUNT, ...Object.keys(records.DELETED_BY_FIELD), ...records.KEPT_WITH_ACCOUNT, ...records.OWN_REQUESTS, ...records.BY_REQUEST,
+  ...Object.values(records.ROLE_RECORDS).flat(), ...Object.values(records.KEPT_WITH).flat(), ...Object.values(records.DELETED_WITH).flat(), ...Object.values(records.ANONYMISED_WITH).flat(),
+  ...records.DELETED_WITH_ACCOUNT, ...Object.keys(records.DELETED_BY_FIELD), ...records.ANONYMISED_WITH_ACCOUNT, ...Object.keys(records.ANONYMISED_BY_FIELD), ...records.OWN_REQUESTS, ...records.BY_REQUEST,
   ...records.SHARED_RECORDS, ...records.CALENDARS, ...records.OWN_STEP, ...Object.values(records.LEFT_ALONE).flat(),
 ])
 
@@ -39,4 +39,12 @@ test("nothing BIG Insights or My Portfolio reads is on a delete list", () => {
   expect(pages.length).toBeGreaterThan(20)
   const read = pages.flatMap(([f, t]) => [...t.matchAll(/\b(?:doc|collection)\(\s*db\s*,\s*["']([\w-]+)["']/g)].map((m) => [m[1], f]))
   expect(read.filter(([name]) => deleted.has(name))).toEqual([])
+})
+
+test("payment records are never on a list that changes or deletes them", () => {
+  const kept = records.LEFT_ALONE["payment records must be kept (product owner, 28 Dec 2026)"]
+  expect(kept).toEqual(expect.arrayContaining(["payments", "subscriptions", "billingProfiles", "orders"]))
+  const touched = [records.ROLE_RECORDS, records.KEPT_WITH, records.ANONYMISED_WITH, records.DELETED_WITH].flatMap((t) => Object.values(t).flat())
+    .concat(records.ANONYMISED_WITH_ACCOUNT, records.DELETED_WITH_ACCOUNT, Object.keys(records.ANONYMISED_BY_FIELD), Object.keys(records.DELETED_BY_FIELD), records.OWN_REQUESTS, records.BY_REQUEST, records.SHARED_RECORDS, records.CALENDARS)
+  expect(kept.filter((name) => touched.includes(name))).toEqual([])
 })
