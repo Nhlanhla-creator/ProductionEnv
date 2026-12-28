@@ -7,10 +7,9 @@ import {
   query,
   where,
   getDocs,
-  limit,
 } from "firebase/firestore"
 import { db } from "../../firebaseConfig"
-import { visibleDocs } from "../../utils/listable"
+import { loadCompanySummaries } from "../../services/companySummary"
 import MessagesComponent from "../../components/Messages/MessagesComponent"
 
 export default function ProcurementMessages() {
@@ -67,27 +66,14 @@ export default function ProcurementMessages() {
           console.warn("RFI query warning:", err)
         }
 
-        // 3. Fallback: also pull verified universalProfiles to ensure directory availability
+        // 3. Fallback: also list companies from their summaries (never full profiles)
         if (recipientsMap.size < 10) {
           try {
-            const profileSnap = await getDocs(
-              query(collection(db, "universalProfiles"), limit(30))
-            )
-            visibleDocs(profileSnap.docs).forEach((docSnap) => {
-              const data = docSnap.data()
-              const id = docSnap.id
-              const name =
-                data.entityOverview?.registeredName ||
-                data.entityOverview?.tradingName ||
-                data.businessName ||
-                data.name ||
-                "Registered Supplier"
-              if (id && !recipientsMap.has(id)) {
-                recipientsMap.set(id, { id, name })
-              }
+            ;(await loadCompanySummaries()).slice(0, 30).forEach(({ id, entityOverview: e = {} }) => {
+              if (id && !recipientsMap.has(id)) recipientsMap.set(id, { id, name: e.registeredName || e.tradingName || "Registered Supplier" })
             })
           } catch (err) {
-            console.warn("Universal profiles query warning:", err)
+            console.warn("Company list warning:", err)
           }
         }
 

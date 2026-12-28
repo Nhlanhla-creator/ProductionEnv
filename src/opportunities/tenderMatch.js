@@ -8,9 +8,12 @@
  */
 import { activeLeaves, suggestOfferings } from "../smses/UniversalProfile/taxonomyData";
 import { calculateCategoryMatch, categoryRelevanceFactor, extractSupplierDescriptiveText } from "../smses/MySupplierMatches/supplierMatching";
-import { getDocumentUrlFromAnyLocation } from "../utils/documentSyncService";
-import { getDocumentId } from "../utils/documentMapping";
+import { docStatusFrom } from "../smses/UniversalProfile/documentFacts";
+import { turnoverBand } from "../smses/UniversalProfile/companySummary";
 import { annualRevenueRand } from "../utils/revenueFigures";
+import { turnoverForMatching } from "../utils/turnoverForMatching";
+
+export { docStatusFrom };
 
 /** A match from here up is shown as a match, on both sides. */
 export const TENDER_MATCH = 50;
@@ -45,14 +48,6 @@ export const offerOnly = (profile) => (profile?.productsServices?.targetMarket ?
 /** Has it said what it sells? Without that there is nothing to match. */
 export const saysWhatItSells = (profile) => !!extractSupplierDescriptiveText(offerOnly(profile));
 
-/** One document's status from My Documents: verified, checking (uploaded, not yet checked), rejected or missing. */
-export const docStatusFrom = (profile) => (label) => {
-  const url = getDocumentUrlFromAnyLocation(label, profile);
-  if (!url) return "missing";
-  const v = profile.verification?.[getDocumentId(label)]?.status;
-  return v === "verified" || v === "verified:not_audited" ? "verified" : v && v !== "pending" ? "rejected" : "checking";
-};
-
 const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
 const plain = (v) => String(v).toLowerCase().replace(/_/g, " ");
 
@@ -79,7 +74,9 @@ function placeFit(tender, profile) {
 function sizeFit(tender, profile) {
   const value = Number(tender.estimated_value_max || tender.estimated_value_min) || 0;
   if (!value) return 1;
-  const turnover = annualRevenueRand(profile);
+  // The corporate knows only the band, so the supplier's own page uses the band too: both see the same figure
+  const band = profile.financialOverview?.turnoverBand || turnoverBand(annualRevenueRand(profile));
+  const turnover = band ? turnoverForMatching({ financialOverview: { turnoverBand: band } }) : 0;
   if (!(turnover > 0)) return null;
   return value <= turnover * 1.5 ? 1 : value <= turnover * 3 ? 0.5 : 0.15;
 }
