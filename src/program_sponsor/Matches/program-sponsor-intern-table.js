@@ -536,18 +536,14 @@ export function ProgramSponsorInternTable({ filters = {}, stageFilter, onCountCh
               ) return null;
 
               // Role brief context. Failures here shouldn't drop the row.
-              let overview = {};
               let application = {};
               let applicationOverview = {};
               let internType = "Unspecified";
               try {
                 const appDoc = await getDoc(doc(db, "internApplications", data.sponsorId));
                 const appData = appDoc.data() || {};
-                const snapshot = await getDocs(collection(db, "universalProfiles"));
-                const smeData = snapshot.docs.length > 0 ? snapshot.docs[0].data() : {};
                 application = appData.internshipRequest || appData || {};
                 applicationOverview = appData.jobOverview || appData || {};
-                overview = smeData.entityOverview || {};
                 internType = application.internType || "Unspecified";
               } catch (briefError) {
                 console.warn(`Error fetching brief data for ${internId}:`, briefError);
@@ -609,8 +605,9 @@ export function ProgramSponsorInternTable({ filters = {}, stageFilter, onCountCh
                 ratingValue: avgRating,
                 updatedAt: data.updatedAt || null,
                 briefDescription: {
-                  title: `Internship at ${overview.registeredName || overview.organizationName || "Organization"}`,
-                  company: overview.registeredName || overview.organizationName || "Organization",
+                  // The host saved on this application (this used to show the first company in the database)
+                  title: `Internship at ${data.sponsorName || "Organization"}`,
+                  company: data.sponsorName || "Organization",
                   duration: application.duration || "Unspecified",
                   requirements: applicationOverview.briefDescription || null,
                   responsibilities: applicationOverview.keyTasks || null,
