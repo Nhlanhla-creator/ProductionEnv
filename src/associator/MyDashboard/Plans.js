@@ -10,7 +10,7 @@ import { ASSOCIATION_PLANS, ASSOCIATION_TRIAL_DAYS, planFor, yearly } from "../p
 
 const rand = (n) => `R${n.toLocaleString("en-US").replace(/,/g, " ")}`
 const number = (n) => n.toLocaleString("en-US").replace(/,/g, " ")
-const TOOLS = ["Your members by sector and province", "Investors, catalysts and advisors who can support them", "Market insights about your members", "Messages and calendar"]
+const TOOLS = ["Your members by sector and province", "Investors, catalysts and advisors who belong to your association", "Market insights about your members", "Messages and calendar"]
 
 /** Prices only: nothing can be bought yet, and no plan is switched on or off here. */
 export default function Plans() {

@@ -6,6 +6,7 @@ import { auth } from "../../firebaseConfig"
 import { TYPE, ui } from "../../design/kit"
 import { Bars, Message, Panel, RecordPage, Tile, loading } from "../../components/records/RecordParts"
 import { TURNOVER_BANDS } from "../../smses/UniversalProfile/companySummary"
+import NameNeeded from "../NameNeeded"
 import { countBy, loadMembers } from "../members"
 
 // The same lines supplier matching uses for its ownership labels
@@ -49,11 +50,7 @@ export default function AssociatorPortfolio() {
     <RecordPage title="Market Insights" text="Your members as a group, counted from the profiles they keep on BIG.">
       {failed ? <Message problem title="Your insights couldn't be loaded" text="Reload the page to try again. Nothing was changed." />
         : !data ? loading("your insights")
-          : !data.name ? (
-            <Message title="Complete your profile first" text="Choose your association's name in your profile. BIG uses it to find your members.">
-              <Link to="/associator-profile/instructions" style={primary}>Open my profile</Link>
-            </Message>
-          ) : !members.length ? (
+          : !data.name ? <NameNeeded {...data} /> : !members.length ? (
             <Message title="Nothing to show yet" text={`Your insights start when members choose “${data.name}” under industry associations in their profile.`} />
           ) : (
             <>

@@ -5,6 +5,7 @@ import { Link } from "react-router-dom"
 import { auth } from "../../firebaseConfig"
 import { ui } from "../../design/kit"
 import { Bars, Message, Panel, RecordPage, RecordTable, Tile, loading } from "../../components/records/RecordParts"
+import NameNeeded from "../NameNeeded"
 import { countBy, loadMembers } from "../members"
 
 const button = { ...ui.primary, minHeight: 44, boxSizing: "border-box" }
@@ -32,11 +33,7 @@ export default function AssociatorDashboard() {
     <RecordPage title="Your members" text={data?.name ? `SMEs/NGOs on BIG that say they belong to ${data.name}.` : "SMEs/NGOs on BIG that belong to your association."}>
       {failed ? <Message problem title="Your members couldn't be loaded" text="Reload the page to try again. Nothing was changed." />
         : !data ? loading("your members")
-          : !data.name ? (
-            <Message title="Complete your profile first" text="Choose your association's name in your profile. BIG uses it to find the members who say they belong to you.">
-              <Link to="/associator-profile" style={{ ...button, textDecoration: "none" }}>Open my profile</Link>
-            </Message>
-          ) : !members.length ? (
+          : !data.name ? <NameNeeded {...data} /> : !members.length ? (
             <Message title="No members on BIG yet" text={`Ask your members to choose “${data.name}” under industry associations in their BIG profile. They then appear here.`} />
           ) : (
             <>

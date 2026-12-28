@@ -1,24 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  FaBuilding, 
-  FaUsers, 
-  FaHandshake, 
-  FaRocket, 
-  FaChartBar,
-  FaArrowRight, 
-  FaCheckCircle,
-  FaRegClock,
-  FaGlobeAfrica,
-  FaShieldAlt,
-  FaNetworkWired,
-  FaClock,
-  FaUserEdit,
-  FaFileContract,
-  FaLock,
-  FaUserSecret,
-  FaDatabase
-} from 'react-icons/fa';
+import { FaBuilding, FaUsers, FaHandshake, FaRocket, FaChartBar, FaArrowRight, FaCheckCircle, FaGlobeAfrica, FaShieldAlt, FaClock, FaFileContract, FaUserSecret, FaDatabase } from 'react-icons/fa';
 import Header from './Header';
 import Footer from './Footer';
 
@@ -54,53 +36,53 @@ const HowItWorksAssociations = () => {
   const steps = [
     {
       number: '01',
-      title: 'Step 1',
-      description: 'Configure membership categories, fees, approval workflows, committees, events, branding, and communications.',
+      title: "Set up your profile",
+      description: "Tell BIG who you are and choose your association's name from the list.",
       image: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=400&h=250&fit=crop',
       icon: <FaBuilding size={22} />,
       color: colors.primary,
-      details: ['Membership categories', 'Fees & billing', 'Approval workflows', 'Committees & Events', 'Branding & Communications'],
-      subtext: '🔧 Fully digital administration'
+      details: ["Free to join", "No card needed", "One short profile"],
+      subtext: "Not on the list yet? Ask us to add you."
     },
     {
       number: '02',
-      title: 'Step 2',
-      description: 'Members create rich profiles while BIG verifies key information. Upload compliance docs, certifications, and capabilities.',
+      title: "Your members choose you",
+      description: "SMEs/NGOs on BIG pick your association in their own profile. They then show in your list.",
       image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=400&h=250&fit=crop',
       icon: <FaUsers size={22} />,
       color: colors.brown,
-      details: ['Compliance documents', 'Certifications', 'Products & services', 'Industry capabilities', 'Funding & procurement interests'],
-      subtext: '🔒 Verified & secure network'
+      details: ["Members sign up themselves", "They keep their own profile"],
+      subtext: "Members keep their own BIG plans."
     },
     {
       number: '03',
-      title: 'Step 3',
-      description: 'BIG intelligently connects members with customers, investors, procurement, advisors, interns, and strategic partners.',
+      title: "See who your members are",
+      description: "One list of your members on BIG, by sector, province, size and yearly turnover range.",
       image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&h=250&fit=crop',
       icon: <FaHandshake size={22} />,
       color: colors.amber,
-      details: ['Customers & Investors', 'Procurement opportunities', 'Advisors & Service providers', 'Interns & Graduates', 'Strategic partnerships'],
-      subtext: '🤝 Data-driven connections'
+      details: ["Search and filter", "Download to Excel"],
+      subtext: "Contact details stay private."
     },
     {
       number: '04',
-      title: 'Step 4',
-      description: 'Support members with funding readiness, supplier readiness, AI-powered insights, growth support, and business tools.',
+      title: "Write to them",
+      description: "Send messages to your members on BIG, and keep your own dates in the calendar.",
       image: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=400&h=250&fit=crop',
       icon: <FaRocket size={22} />,
       color: colors.green,
-      details: ['Funding readiness', 'Supplier readiness', 'AI-powered insights', 'Growth support', 'Business tools & knowledge'],
-      subtext: '📈 Beyond event engagement'
+      details: ["BIG Messages", "Calendar"],
+      subtext: "Replies come back to the same place."
     },
     {
       number: '05',
-      title: 'Step 5',
-      description: 'Monitor membership growth, renewal rates, engagement, programme participation, opportunity outcomes, and ecosystem health.',
+      title: "Understand the group",
+      description: "Market Insights adds up your members' answers: sectors, provinces, jobs, turnover and ownership.",
       image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=250&fit=crop',
       icon: <FaChartBar size={22} />,
       color: colors.blue,
-      details: ['Membership growth', 'Renewal rates', 'Engagement tracking', 'Programme outcomes', 'Ecosystem health insights'],
-      subtext: '📊 Real-time analytics'
+      details: ["Totals only", "No member named"],
+      subtext: "Blank answers are never guessed."
     }
   ];
 
@@ -131,7 +113,7 @@ const HowItWorksAssociations = () => {
           background: `linear-gradient(135deg, ${colors.dark} 0%, rgba(28,20,16,0.92) 100%)`,
           display: 'flex',
           alignItems: 'center',
-          padding: '40px 50px',
+          padding: '40px clamp(20px, 5vw, 50px)',
         }}>
           <div style={{
             position: 'absolute',
@@ -219,7 +201,7 @@ const HowItWorksAssociations = () => {
               margin: '0 0 28px',
               maxWidth: '500px',
             }}>
-              Manage your association, activate your ecosystem, and measure your impact — all from one platform.
+              See which of your members are on BIG, write to them, and understand them as a group.
             </p>
 
             <div style={{
@@ -277,60 +259,18 @@ const HowItWorksAssociations = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <FaCheckCircle size={14} color={colors.amber} />
                 <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem' }}>
-                  Trusted by leading associations
+                  Members' contact details stay private
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <FaShieldAlt size={14} color={colors.amber} />
                 <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem' }}>
-                  Data-driven insights
+                  Counted from members' own profiles
                 </span>
               </div>
             </div>
           </div>
 
-          <div style={{
-            position: 'relative',
-            zIndex: 1,
-            marginLeft: 'auto',
-            display: 'none',
-            '@media (min-width: 1024px)': {
-              display: 'block',
-            },
-          }}>
-            <div style={{
-              width: '240px',
-              height: '240px',
-              borderRadius: '50%',
-              overflow: 'hidden',
-              border: `3px solid ${colors.amber}40`,
-              boxShadow: `0 20px 60px rgba(0,0,0,0.3)`,
-            }}>
-              <img
-                src="https://images.unsplash.com/photo-1557804506-669a67965ba0?w=240&h=240&fit=crop&crop=center"
-                alt="Association Collaboration"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                }}
-              />
-            </div>
-            <div style={{
-              position: 'absolute',
-              bottom: -5,
-              right: -5,
-              background: colors.amber,
-              color: colors.white,
-              padding: '6px 14px',
-              borderRadius: '50px',
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
-            }}>
-              ⭐ 4.9/5 Rating
-            </div>
-          </div>
         </section>
 
         {/* Steps Section - 5 steps with images */}
@@ -353,20 +293,20 @@ const HowItWorksAssociations = () => {
               margin: 0,
               letterSpacing: '-0.01em',
             }}>
-              Manage Your Association. <span style={{ color: colors.primary }}>Grow Your Ecosystem.</span>
+              Know Your Members. <span style={{ color: colors.primary }}>Help Them Grow.</span>
             </h2>
             <p style={{
               fontSize: '0.95rem',
               color: colors.muted,
               marginTop: '8px',
             }}>
-              From onboarding members to measuring impact — a complete platform for association success
+              Five steps, all working today
             </p>
           </div>
           
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(5, 1fr)',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
             gap: '16px',
           }}>
             {steps.map((step, index) => (
@@ -463,21 +403,19 @@ const HowItWorksAssociations = () => {
                       {step.icon}
                     </div>
                     <h4 style={{
-                      fontSize: '0.7rem',
+                      fontSize: '0.92rem',
                       fontWeight: 700,
                       color: step.color,
                       margin: 0,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
                     }}>
                       {step.title}
                     </h4>
                   </div>
                   
                   <p style={{
-                    fontSize: '0.7rem',
+                    fontSize: '0.88rem',
                     color: colors.muted,
-                    lineHeight: 1.4,
+                    lineHeight: 1.5,
                     margin: '0 0 8px',
                     minHeight: '40px',
                   }}>
@@ -498,7 +436,7 @@ const HowItWorksAssociations = () => {
                           color: step.color,
                           padding: '1px 6px',
                           borderRadius: '50px',
-                          fontSize: '0.5rem',
+                          fontSize: '0.75rem',
                           fontWeight: 600,
                         }}
                       >
@@ -508,7 +446,7 @@ const HowItWorksAssociations = () => {
                   </div>
 
                   <p style={{
-                    fontSize: '0.62rem',
+                    fontSize: '0.78rem',
                     color: colors.muted,
                     fontStyle: 'italic',
                     margin: 0,
@@ -537,7 +475,7 @@ const HowItWorksAssociations = () => {
             color: colors.white,
             margin: '0 0 12px',
           }}>
-            Ready to Transform Your Association?
+            Bring Your Association to BIG
           </h2>
           <p style={{
             fontSize: '1rem',
@@ -547,7 +485,7 @@ const HowItWorksAssociations = () => {
             marginLeft: 'auto',
             marginRight: 'auto',
           }}>
-            Join leading associations already using BIG to streamline operations and grow their ecosystems.
+            It is free for up to 25 members on BIG.
           </p>
           <button
             onClick={handleGetScoreClick}
@@ -626,13 +564,13 @@ const HowItWorksAssociations = () => {
               maxWidth: '600px',
               margin: '0 auto',
             }}>
-              We protect your association and member data with enterprise-grade security.
+              What you can see about members, and what stays private.
             </p>
           </div>
 
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(4, 1fr)',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
             gap: '20px',
           }}>
             <div style={{
@@ -669,7 +607,7 @@ const HowItWorksAssociations = () => {
                 color: colors.dark,
                 margin: '0 0 6px',
               }}>
-                Enterprise Encryption
+                Encrypted
               </h4>
               <p style={{
                 fontSize: '0.82rem',
@@ -677,7 +615,7 @@ const HowItWorksAssociations = () => {
                 lineHeight: 1.6,
                 margin: 0,
               }}>
-                All association and member data is encrypted both in transit and at rest using enterprise-grade security standards.
+                Data is encrypted while it travels and where it is stored.
               </p>
             </div>
 
@@ -715,7 +653,7 @@ const HowItWorksAssociations = () => {
                 color: colors.dark,
                 margin: '0 0 6px',
               }}>
-                POPIA Compliance
+                Consent First
               </h4>
               <p style={{
                 fontSize: '0.82rem',
@@ -723,7 +661,7 @@ const HowItWorksAssociations = () => {
                 lineHeight: 1.6,
                 margin: 0,
               }}>
-                Designed with privacy and compliance in mind, including consent management and secure handling of personal information in accordance with POPIA.
+                People choose your association themselves. BIG never adds a member for you.
               </p>
             </div>
 
@@ -761,7 +699,7 @@ const HowItWorksAssociations = () => {
                 color: colors.dark,
                 margin: '0 0 6px',
               }}>
-                Role-Based Access Controls
+                Contact Details Stay Private
               </h4>
               <p style={{
                 fontSize: '0.82rem',
@@ -769,7 +707,7 @@ const HowItWorksAssociations = () => {
                 lineHeight: 1.6,
                 margin: 0,
               }}>
-                Sensitive information is only accessible to authorised users based on permissions and roles. Your data stays protected.
+                You see a turnover range and not the exact figure, and you write to members through BIG Messages.
               </p>
             </div>
 
@@ -807,7 +745,7 @@ const HowItWorksAssociations = () => {
                 color: colors.dark,
                 margin: '0 0 6px',
               }}>
-                You Own Your Data
+                Leave When You Want
               </h4>
               <p style={{
                 fontSize: '0.82rem',
@@ -815,36 +753,11 @@ const HowItWorksAssociations = () => {
                 lineHeight: 1.6,
                 margin: 0,
               }}>
-                Your association data remains yours. You can export or request deletion of your data at any time.
+                You can delete your role or your whole account in Settings at any time.
               </p>
             </div>
           </div>
 
-          <div style={{
-            marginTop: '24px',
-            padding: '16px 24px',
-            background: `${colors.blue}08`,
-            borderRadius: '12px',
-            border: `1px solid ${colors.blue}20`,
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: '24px',
-            flexWrap: 'wrap',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <FaLock size={16} color={colors.blue} />
-              <span style={{ fontSize: '0.8rem', color: colors.muted }}>Multi-Factor Authentication</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <FaShieldAlt size={16} color={colors.green} />
-              <span style={{ fontSize: '0.8rem', color: colors.muted }}>Strict Access Controls</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <FaRegClock size={16} color={colors.amber} />
-              <span style={{ fontSize: '0.8rem', color: colors.muted }}>Continuous Monitoring</span>
-            </div>
-          </div>
         </section>
       </div>
 

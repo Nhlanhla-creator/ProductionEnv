@@ -85,6 +85,7 @@ app.use("/api/score", requireUser, lazy("score", () => require("./routes/score")
 app.use("/api/summary", lazy("summary", () => require("./routes/summary")));
 app.use("/api/matching", lazy("matching", () => require("./routes/matching")));
 app.use("/api/deletion", lazy("deletion", () => require("./routes/deletion")));
+app.use("/api/association", lazy("association", () => require("./routes/association")));
 app.use("/api/university", lazy("university", () => require("./routes/university")));
 app.use("/api/simulator", requireUser, lazy("simulator", () => require("./routes/simulator")));
 app.use("/api/website", requireUser, lazy("website", () => require("./routes/websiteCheck")));
