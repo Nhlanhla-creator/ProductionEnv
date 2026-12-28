@@ -55,7 +55,7 @@ const NeedHelp = ({ disabled }) => {
           from_email: email,
           subject: 'Help Request',
           message: helpMessage,
-          to_email: 'support@bigmarketplace.africa'
+          to_email: 'hello@bigmarketplace.africa'
         },
         emailjsConfig.publicKey
       );

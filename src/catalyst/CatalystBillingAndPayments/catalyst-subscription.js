@@ -259,7 +259,7 @@ const CatalystSubscriptions = () => {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            to: "sales@bigmarketplace.africa",
+            to: "hello@bigmarketplace.africa",
             subject: `New Catalyst Proposal Request – ${form.organisationName}`,
             formData: form,
           }),

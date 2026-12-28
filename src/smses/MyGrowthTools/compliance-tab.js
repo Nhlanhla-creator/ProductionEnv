@@ -821,7 +821,7 @@ const ComplianceTab = ({ paystackLoaded, isPaymentLoading, setIsPaymentLoading, 
               <p style={styles.successText}>
                 <strong>Important Information:</strong><br /><br />
                 It will take approximately 5 days to assist, once payment has been made.<br /><br />
-                You can forward any queries to <strong>help@bigmarketplace.africa</strong> at any time.<br /><br />
+                You can forward any queries to <strong>hello@bigmarketplace.africa</strong> at any time.<br /><br />
                 Once payment is confirmed, your request will be forwarded to our compliance team for processing.
               </p>
             </div>
@@ -875,7 +875,7 @@ const ComplianceTab = ({ paystackLoaded, isPaymentLoading, setIsPaymentLoading, 
                     • Your request has been forwarded to our compliance team<br />
                     • It will take approximately 5 days to assist<br />
                     • You'll receive updates via email<br /><br />
-                    For any queries, contact: <strong>help@bigmarketplace.africa</strong>
+                    For any queries, contact: <strong>hello@bigmarketplace.africa</strong>
                   </p>
                 </div>
                 <button

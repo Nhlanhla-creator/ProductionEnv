@@ -73,7 +73,7 @@ const EmbeddedCheckout = ({
           user_name: userName || paymentData.customerName || "Customer",
           // ADD: Same professional fields as growth tools
           from_name: "BIG Marketplace Africa",
-          reply_to: "support@bigmarketplace.africa"
+          reply_to: "hello@bigmarketplace.africa"
         }
         templateId = "template_xrrdplp"
 
@@ -98,7 +98,7 @@ const EmbeddedCheckout = ({
           user_name: userName || paymentData.customerName || "Customer",
           // ADD: More professional email fields to avoid spam
           from_name: "BIG Marketplace Africa",
-          reply_to: "support@bigmarketplace.africa"
+          reply_to: "hello@bigmarketplace.africa"
         }
         templateId = "template_z3fw55r"
       }

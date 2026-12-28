@@ -41,7 +41,7 @@ class CommunityDisputeService {
         <p style="color: #666; font-size: 12px; margin: 0; line-height: 1.6;">
           This is an automated message from BigMarketplace.<br>
           ${actionNote}<br>
-          Questions? Contact our team at <a href="mailto:support@bigmarketplace.africa" style="color: ${this.colors.primary}; text-decoration: none;">support@bigmarketplace.africa</a>
+          Questions? Contact our team at <a href="mailto:hello@bigmarketplace.africa" style="color: ${this.colors.primary}; text-decoration: none;">hello@bigmarketplace.africa</a>
         </p>
       </div>
     `;
