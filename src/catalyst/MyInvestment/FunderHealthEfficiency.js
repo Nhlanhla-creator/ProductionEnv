@@ -959,14 +959,10 @@ const fetchCoFundersData = async () => {
         console.log('🏢 STEP 2: Found registered name:', registeredName);
         
         // STEP 3: Get cap-table data for this SME
-        const capTableQuery = query(
-          collection(db, "cap-table"),
-          where("smeId", "==", smeId)
-        );
+        // One cap table for each company, saved under the company's own id.
+        const capTableDoc = await getDoc(doc(db, "cap-table", smeId));
         
-        const capTableSnapshot = await getDocs(capTableQuery);
-        
-        if (capTableSnapshot.empty) {
+        if (!capTableDoc.exists()) {
           console.log('❌ STEP 3: No cap-table found for SME:', smeId);
           // If no cap-table, assume only current user as investor
           smeCoFunders.push({
@@ -977,21 +973,7 @@ const fetchCoFundersData = async () => {
         }
         
         // STEP 4: COUNT ARRAYS UNDER INVESTORS - SIMPLE COUNT OF ARRAY ITEMS
-        let totalInvestorArrays = 0;
-        
-        capTableSnapshot.docs.forEach(capTableDoc => {
-          const capTableData = capTableDoc.data();
-          const investors = capTableData.investors || [];
-          
-          console.log('👥 STEP 4: Raw investors array:', investors);
-          console.log('👥 STEP 4: Number of arrays/items in investors:', investors.length);
-          
-          // SIMPLE COUNT: Just count the number of items in the investors array
-          // Each item in the array represents a co-funder position
-          totalInvestorArrays += investors.length;
-          
-          console.log(`👥 STEP 4: Added ${investors.length} investor arrays to count`);
-        });
+        const totalInvestorArrays = (capTableDoc.data().investors || []).length;
         
         // Ensure at least 1 investor (the current user)
         const coFunderCount = Math.max(1, totalInvestorArrays);

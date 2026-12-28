@@ -766,11 +766,6 @@ export function useInvestorPortfolioData() {
       ];
 
       // 3. Batch-fetch universalProfiles, bigEvaluations, loan-repayments, and cap-table in parallel
-      const chunks = [];
-      for (let i = 0; i < smeIds.length; i += 10) {
-        chunks.push(smeIds.slice(i, i + 10));
-      }
-
       const [profileEntries, bigEvalEntries, repaymentEntries, capTableSnaps] =
         await Promise.all([
           Promise.all(
@@ -803,12 +798,9 @@ export function useInvestorPortfolioData() {
               }
             })
           ),
+          // One cap table for each company, saved under the company's own id.
           Promise.all(
-            chunks.map((chunk) =>
-              getDocs(
-                query(collection(db, "cap-table"), where("smeId", "in", chunk))
-              ).catch(() => ({ docs: [] }))
-            )
+            smeIds.map((id) => getDoc(doc(db, "cap-table", id)).catch(() => null))
           ),
         ]);
 
@@ -818,13 +810,7 @@ export function useInvestorPortfolioData() {
 
       const capTableBySme = {};
       capTableSnaps.forEach((snap) => {
-        snap.docs.forEach((d) => {
-          const data = d.data();
-          if (data.smeId) {
-            if (!capTableBySme[data.smeId]) capTableBySme[data.smeId] = [];
-            capTableBySme[data.smeId].push({ id: d.id, ...data });
-          }
-        });
+        if (snap?.exists()) capTableBySme[snap.id] = [{ id: snap.id, ...snap.data() }];
       });
 
       // 4. Enrich every application with profile, scores, dates, amounts, flags, and cap-table
