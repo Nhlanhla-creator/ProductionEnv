@@ -229,6 +229,13 @@ function calculateTextCategoryMatch(application, supplier) {
   }
 }
 
+/* Everyday words that are also search words on one offering ("testing" on Electrical maintenance). They help a buyer find the
+   offering, but in a supplier's own text they prove nothing: "Soil testing kits" isn't electrical work (28 Dec 2026). */
+const EVERYDAY_WORDS = new Set(`accounts advisory alignment app audits books cat charging civil clinical collection commercial concentration
+  controls cover domain events execution eye finance fleet foot functions general get governance grading hand head hearing industrial
+  initiation inspection installation lighting loading medical mining operations power print process recovery rehabilitation repair roads
+  screening servicing strategy structures testing training wellness`.split(/\s+/))
+
 /* What the supplier offers against what the buyer asked for. A request names offerings from the master list
    (old requests are mapped from their categories). Per offering: the same offering scores 1; the offering's
    name or aliases in the supplier's own words 0.7; the same area 0.3. The best offering counts most, so a
@@ -247,7 +254,7 @@ export function calculateCategoryMatch(application, supplier) {
   const per = wanted.map((leaf) => {
     let fit = 0
     if (theirs.includes(leaf.id)) fit = 1
-    else if ((leaf.ownTerms || [leaf.category.toLowerCase()]).some(said)) fit = 0.7
+    else if ((leaf.ownTerms || [leaf.category.toLowerCase()]).some((t) => !EVERYDAY_WORDS.has(t) && said(t))) fit = 0.7
     else if (theirLeaves.some((l) => l.domain === leaf.domain)) fit = 0.3
     if (fit >= 0.7) matches.push(leaf.category)
     else unmatched.push(leaf.category)
