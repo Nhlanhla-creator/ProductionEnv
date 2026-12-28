@@ -10,6 +10,7 @@ import { annualRevenueRand } from "../../utils/revenueFigures"
 import { calculateOwnership } from "./ownershipTotals"
 import { isNgoProfileData } from "./ngoTaxonomy"
 import { complianceRows } from "./profileViewModel"
+import { coreDocumentsHeld, documentsReady } from "./documentFacts"
 
 const M = 1e6
 /** Yearly turnover in rand: from `min` up to, but not including, `max`. */
@@ -52,6 +53,8 @@ const categories = (list, inside) => (Array.isArray(list) ? list : []).map((c) =
   return { ...pickFrom(c, NAMED), ...(within.length ? { categories: within } : {}), ...(items.length ? { [inside]: items } : {}) }
 }).filter((x) => !empty(x))
 const link = (v) => (typeof v === "string" && /^https:\/\//.test(v) ? v : "")
+/** The day only, from a database time or a saved date. "" when there is none. */
+const dayOf = (v) => { const d = v?.toDate ? v.toDate() : typeof v === "string" ? new Date(v) : null; return d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : "" }
 const tidy = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => !empty(v)))
 
 const OFFERS = ["offerings", "programmes", "productCategories", "serviceCategories", "categories"]
@@ -96,6 +99,10 @@ export function companySummary(profile, { bigScore, now = Date.now() } = {}) {
     financialOverview: tidy({ ...pickFrom(p.financialOverview, FINANCE), turnoverBand: band && { ...band } }),
     ownership: calculateOwnership(p.ownershipManagement),
     documentsOnFile: complianceRows(p, isNGO, now).filter((d) => d.state !== "expired").map((d) => d.label),
+    // For BIG Prism: the supplier passport, tenders, and who isn't a supplier. A document with a problem is left out, not named.
+    coreDocuments: coreDocumentsHeld(p), documentsReady: documentsReady(p),
+    isAssociation: p.isAssociation === true || p.userType === "association" || undefined, isCorporate: !!p.procurementProfile || undefined,
+    profileUpdatedOn: dayOf(p.updatedAt) || dayOf(p.lastEditedAt) || undefined,
     logo: link(p.brandAssets?.companyLogo) || link(eo.companyLogo),
     earnsIncome: typeof p.earnsIncome === "boolean" ? p.earnsIncome : undefined,
     bigScore: Number.isFinite(bigScore) ? bigScore : undefined,

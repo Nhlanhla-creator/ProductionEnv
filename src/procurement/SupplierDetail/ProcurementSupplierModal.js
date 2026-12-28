@@ -362,7 +362,7 @@ export default function ProcurementSupplierModal({
                   <div>Trading name: <strong>{given(entity.tradingName, supplier.name)}</strong></div>
                   <div>Registered name: <strong>{given(entity.registeredName, supplier.registeredName)}</strong></div>
                   <div>CIPC registration number: <strong>{given(entity.registrationNumber, legal.registrationNumber)}</strong></div>
-                  <div>Tax number: <strong>{given(legal.taxNumber) === NOT_PROVIDED ? NOT_PROVIDED : "On record"}</strong></div>
+                  <div>Tax number: <strong>{raw.onRecord?.tax || given(legal.taxNumber) !== NOT_PROVIDED ? "On record" : NOT_PROVIDED}</strong></div>
                   <div>B-BBEE level: <strong>{bbbeeLevel}</strong></div>
                   <div>Type of business: <strong>{given(entity.entityType)}</strong></div>
                 </div>
