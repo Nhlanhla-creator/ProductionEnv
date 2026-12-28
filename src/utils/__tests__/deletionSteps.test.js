@@ -179,7 +179,64 @@ test("notices: day 7 once, then day 30", () => {
   expect(noticeText(later, noticesDue(later)[0], { run: "report", result: { records: 1, wholeAccount: true } }).text).toContain("report-only mode")
 })
 
+describe("files and private records on day 30", () => {
+  const goes = { deletedStatus: true, deletedAt: start }
+  const account = (roles) => ({
+    "users/a": { roleArray: Object.keys(roles), roles, deletionPending: true, deletionRoles: Object.keys(roles).filter((r) => roles[r].deletedStatus) },
+    "universalProfiles/a": { entityOverview: { registeredName: "Kopano" } }, "advisorProfiles/a": { name: "Kopano" },
+    "universalProfiles/a/private/registers": { people: {} }, "userCVData/a/cvs/c1": { name: "x" },
+    "advisorProfiles/a/private/contact": { phone: "x" }, "advisorProfiles/a/private/clients": { notes: {} }, "advisorProfiles/a/private/verification": {},
+    "users/a/pipelineRecords/p1": { customer: "x" }, "universalProfiles/other/private/registers": { people: {} },
+  })
+  const files = () => ({
+    "universalProfile/a": 1, "universalProfiles/documents/a": 2, "cv_documents/a": 1, "company_logos/a": 1,
+    "privateDocuments/a/trusteeIds": 1, "privateDocuments/a/advisorDocs": 1, "universalProfiles/documents/other": 1,
+  })
+  const run = async (roles, go) => {
+    const db = fakeDb(account(roles)); const left = files()
+    const report = await removeRoles(store(db, left), "a", go, { now: day31 })
+    expect(report.problems).toEqual([])
+    return { report, left: Object.keys(left).sort(), nested: [...db.docs.keys()].filter((k) => k.split("/").length === 4).sort() }
+  }
+
+  test("the last role: every file and private record of the member goes, and nobody else's", async () => {
+    const { left, nested } = await run({ SME: goes, Advisor: goes }, ["SME", "Advisor"])
+    expect(left).toEqual(["universalProfiles/documents/other"])
+    expect(nested).toEqual(["universalProfiles/other/private/registers"])
+  })
+
+  test("SME/NGO goes and Advisor stays: the advisor's ID files and private records stay", async () => {
+    const { left, nested } = await run({ SME: goes, Advisor: {} }, ["SME"])
+    expect(left).toEqual(["privateDocuments/a/advisorDocs", "universalProfiles/documents/other"])
+    expect(nested).toEqual(["advisorProfiles/a/private/clients", "advisorProfiles/a/private/contact", "advisorProfiles/a/private/verification", "universalProfiles/other/private/registers", "users/a/pipelineRecords/p1"])
+  })
+
+  test("Advisor goes and SME/NGO stays: only the advisor's go", async () => {
+    const { left, nested } = await run({ Advisor: goes, SME: {} }, ["Advisor"])
+    expect(left).toEqual(Object.keys(files()).filter((f) => f !== "privateDocuments/a/advisorDocs").sort())
+    expect(nested.some((k) => k.startsWith("advisorProfiles"))).toBe(false)
+    expect(nested).toContain("universalProfiles/a/private/registers")
+  })
+
+  test("Corporate goes and SME/NGO stays: the files and private records they share stay", async () => {
+    const { left, nested } = await run({ Corporate: goes, SME: {} }, ["Corporate"])
+    expect(left).toEqual(Object.keys(files()).sort())
+    expect(nested).toContain("universalProfiles/a/private/registers")
+  })
+
+  test("a file that can't be deleted keeps the role due, and the next run finishes", async () => {
+    const db = fakeDb(account({ SME: goes })); const left = files(); const s = store(db, left)
+    const first = await removeRoles({ ...s, clearFolder: async (p) => { if (p.startsWith("company_logos")) throw new Error("no permission"); return s.clearFolder(p) } }, "a", ["SME"], { now: day31 })
+    expect(first).toMatchObject({ finished: false, problems: ["files in company_logos: no permission"] })
+    expect(dueRoles(pendingItem("a", db.docs.get("users/a"), day31))).toEqual(["SME"])
+    expect((await removeRoles(s, "a", ["SME"], { now: day31 })).finished).toBe(true)
+    expect(db.docs.get("users/a").anonymised).toBe(true)
+    expect(left).not.toHaveProperty("company_logos/a")
+  })
+})
+
 describe("the daily run", () => {
+  const bucket = { getFiles: async () => [[]] }
   const auth = () => ({ deleted: [], deleteUser: async function (uid) { this.deleted.push(uid) } })
 
   test("report-only: tells every admin once, removes nothing", async () => {
@@ -197,10 +254,18 @@ describe("the daily run", () => {
     expect(again.messages).toBe(0)
   })
 
+  test("live: a failed step doesn't delete the sign-in or count as removed", async () => {
+    const db = fakeDb(seed()); const a = auth()
+    const out = await runDeletions(db, { auth: a, bucket: { getFiles: async () => { throw new Error("storage is down") } }, live: true, now: day31 })
+    expect(out).toMatchObject({ removed: 0, signInRemoved: 0 })
+    expect(a.deleted).toEqual([])
+    expect(db.docs.get("users/sme1").deletionPending).toBe(true)
+  })
+
   test("live: removes, deletes the sign-in only for a whole account, and reports to admins", async () => {
     const db = fakeDb(seed())
     const a = auth()
-    const out = await runDeletions(db, { auth: a, live: true, now: day31 })
+    const out = await runDeletions(db, { auth: a, bucket, live: true, now: day31 })
     expect(out).toMatchObject({ live: true, removed: 3, signInRemoved: 1 })
     expect(a.deleted).toEqual(["sme1"])
     expect(db.docs.get("users/sme1").signInAccountRemoved).toBe(true)
