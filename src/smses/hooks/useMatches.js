@@ -11,6 +11,7 @@ import {
 } from "../MySupplierMatches/supplier-table"
 import { categoryRelevanceFactor } from "../MySupplierMatches/supplierMatching"
 import { readAiResults } from "./aiMatchSessionCache"
+import { loadCompanySummaries } from "../../services/companySummary"
 
 /**
  * Derive a short AppID from a Firestore doc id.

@@ -17,6 +17,9 @@ import {
   ExternalLink,
 } from "lucide-react"
 
+/** Older profiles saved some answers as a list or a number, not text. */
+const filled = (value) => (Array.isArray(value) ? value.length > 0 : String(value ?? "").trim() !== "")
+
 export default function CatalystVerificationScoreCard({ profileData = {}, onEdit }) {
   const [showModal, setShowModal] = useState(false)
   const [verificationScore, setVerificationScore] = useState(0)
@@ -45,9 +48,9 @@ export default function CatalystVerificationScoreCard({ profileData = {}, onEdit
     // 1. Checklist extraction
     const checklistData = {
       essentials: {
-        legalName: !!(entity.registeredName && entity.registeredName.trim()),
-        legalStructure: !!(entity.legalEntityType && entity.legalEntityType.trim()),
-        registrationNumber: !!(entity.registrationNumber && entity.registrationNumber.trim()),
+        legalName: filled(entity.registeredName),
+        legalStructure: filled(entity.legalEntityType),
+        registrationNumber: filled(entity.registrationNumber),
         accountableLeadership: !!(
           (contacts.primaryName || contacts.primaryContactName) &&
           (contacts.primaryPosition || contacts.primaryContactPosition) &&
@@ -135,9 +138,9 @@ export default function CatalystVerificationScoreCard({ profileData = {}, onEdit
           ) || !!legacyApp.cohortCapacity,
       },
       operatingCapacity: {
-        operatingHistory: !!(entity.yearEstablished && entity.yearEstablished.toString().trim()),
-        industrySector: !!(entity.industrySector && entity.industrySector.trim()),
-        companySize: !!(entity.companySize && entity.companySize.trim()),
+        operatingHistory: filled(entity.yearEstablished),
+        industrySector: filled(entity.industrySector),
+        companySize: filled(entity.companySize),
         networkAffiliations:
           (entity.memberOfAssociation === "yes" && entity.industryAssociations?.length > 0) ||
           entity.memberOfAssociation === "no" ||
